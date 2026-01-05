@@ -23,7 +23,7 @@ describe('homepage/duels services teams', () => {
     } as unknown as SupabaseClientType;
 
     const res = await fetchTeamById('7', client);
-    expect(res).toEqual({ id: '7', name: 'Team A', logo: null });
+    expect(res).toEqual({ id: '7', name: 'Team A', logo: null, shortCode: null });
   });
 
   it('fetchTeamById returns null on invalid id', async () => {

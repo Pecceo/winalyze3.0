@@ -1,9 +1,9 @@
+import { ThemeProvider } from '@shopify/restyle';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
-import { ThemeProvider } from '@shopify/restyle';
 import React from 'react';
 
-import { baseTheme } from '@/src/core/theme';
+import { baseTheme } from '@/core/theme/theme';
 const mockPush = jest.fn();
 const mockBack = jest.fn();
 const mockUseLeaguesList = jest.fn();
@@ -13,12 +13,17 @@ jest.mock('expo-router', () => ({
   useRouter: () => ({ push: mockPush, back: mockBack }),
 }));
 
+jest.mock('react-native-safe-area-context', () => ({
+  SafeAreaView: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+  useSafeAreaInsets: () => ({ bottom: 0, left: 0, right: 0, top: 0 }),
+}));
+
 jest.mock('@/src/core/analytics', () => ({ track: jest.fn() }));
 jest.mock('@/src/core/i18n', () => ({
   t: (key: string, fallback?: string) => fallback ?? key,
 }));
 jest.mock('@/src/core/logger/logger', () => ({
-  logger: { info: jest.fn(), warn: jest.fn(), error: jest.fn() },
+  logger: { debug: jest.fn(), info: jest.fn(), warn: jest.fn(), error: jest.fn() },
 }));
 jest.mock('../i18n/register', () => ({
   hd: (key: string, fallback?: string) => fallback ?? key,

@@ -49,6 +49,6 @@ describe('homepage/duels services queries', () => {
     } as unknown as SupabaseClientType;
 
     const res = await fetchTeamsByLeague('10', { client });
-    expect(res).toEqual([{ id: '10', name: 'Team A', logo: null }]);
+    expect(res).toEqual([{ id: '10', name: 'Team A', logo: null, shortCode: null }]);
   });
 });

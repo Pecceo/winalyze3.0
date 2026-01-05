@@ -5,7 +5,8 @@
 
 import { Image } from 'expo-image';
 import React, { useMemo } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
+import type { ImageStyle, TextStyle, ViewStyle } from 'react-native';
 import { Button, TouchableRipple } from 'react-native-paper';
 
 import { t } from '@/src/core/i18n';
@@ -43,39 +44,47 @@ function SelectableGrid<T>({
   maxLines = 2,
 }: GridProps<T>) {
   const theme = useAppTheme();
-  const itemWidth = `${100 / columns}%`;
+  const itemWidth = `${100 / columns}%` as ViewStyle['width'];
 
-  const styles = useMemo(
-    () =>
-      StyleSheet.create({
-        grid: { flexDirection: 'row', flexWrap: 'wrap' },
-        gridItem: { padding: theme.spacing.xs, width: itemWidth },
-        card: {
-          alignItems: 'center',
-          backgroundColor: theme.colors.transparent,
-          borderRadius: theme.radius.md,
-          overflow: 'hidden',
-          padding: theme.spacing.sm,
-        },
-        cardSelected: {
-          borderColor: theme.colors.accent,
-          borderWidth: 1.5,
-        },
-        cardContent: { alignItems: 'center' },
-        logo: {
-          height: logoSize,
-          marginBottom: theme.spacing.xs,
-          width: logoSize,
-        },
-        title: {
-          color: theme.colors.textPrimary,
-          fontFamily: theme.fonts.semibold,
-          fontSize: titleSize,
-          textAlign: 'center',
-        },
-      }),
-    [theme, itemWidth, titleSize, logoSize],
-  );
+  const styles = useMemo(() => {
+    const next: {
+      card: ViewStyle;
+      cardContent: ViewStyle;
+      cardSelected: ViewStyle;
+      grid: ViewStyle;
+      gridItem: ViewStyle;
+      logo: ImageStyle;
+      title: TextStyle;
+    } = {
+      card: {
+        alignItems: 'center',
+        backgroundColor: theme.colors.transparent,
+        borderRadius: theme.radius.md,
+        overflow: 'hidden',
+        padding: theme.spacing.sm,
+      },
+      cardContent: { alignItems: 'center' },
+      cardSelected: {
+        borderColor: theme.colors.accent,
+        borderWidth: 1.5,
+      },
+      grid: { flexDirection: 'row', flexWrap: 'wrap' },
+      gridItem: { padding: theme.spacing.xs, width: itemWidth },
+      logo: {
+        height: logoSize,
+        marginBottom: theme.spacing.xs,
+        width: logoSize,
+      },
+      title: {
+        color: theme.colors.textPrimary,
+        fontFamily: theme.fonts.semibold,
+        fontSize: titleSize,
+        textAlign: 'center',
+      },
+    };
+
+    return next;
+  }, [theme, itemWidth, titleSize, logoSize]);
 
   return (
     <View style={styles.grid}>
@@ -193,56 +202,72 @@ export function Confirmation({
   const proceedDetailed = hd('wizard.cta.proceedDetailed', '');
   const proceedFallback = hd('wizard.cta.proceed', 'Procedi');
   const proceedText = proceedDetailed || proceedFallback;
-  const styles = useMemo(
-    () =>
-      StyleSheet.create({
-        avatar: {
-          backgroundColor: theme.colors.surface,
-          borderRadius: theme.radius.xl,
-          height: theme.spacing['6xl'],
-          marginBottom: theme.spacing.sm,
-          width: theme.spacing['6xl'],
-        },
-        cardTitle: {
-          color: theme.colors.textPrimary,
-          fontFamily: theme.fonts.semibold,
-          fontSize: theme.fontSizes.md,
-        },
-        centerAligned: { alignItems: 'center' },
-        confirmBox: {
-          alignItems: 'center',
-          backgroundColor: theme.colors.surface,
-          borderRadius: theme.radius.lg,
-          flexDirection: 'row',
-          justifyContent: 'center',
-          marginBottom: theme.spacing.lg,
-          padding: theme.spacing.lg,
-          width: '100%',
-        },
-        primaryCta: {
-          alignItems: 'center',
-          borderRadius: theme.radius.pill,
-          width: 256,
-        },
-        primaryCtaContent: { paddingHorizontal: theme.spacing.lg, paddingVertical: theme.spacing.sm },
-        primaryCtaText: {
-          color: theme.colors.accentContrast,
-          fontFamily: theme.fonts.semibold,
-          fontSize: theme.fontSizes.md,
-          textTransform: 'none',
-        },
-        rowCenter: { alignItems: 'center', flexDirection: 'row', marginTop: theme.spacing.sm },
-        smallLogo: {
-          backgroundColor: theme.colors.surface,
-          borderRadius: theme.radius.sm,
-          height: theme.spacing.md,
-          marginRight: theme.spacing.xs,
-          width: theme.spacing.md,
-        },
-        vs: { color: theme.colors.textPrimary, fontSize: theme.fontSizes['2xl'], fontFamily: theme.fonts.bold, marginHorizontal: theme.spacing.md },
-      }),
-    [theme],
-  );
+  const styles = useMemo(() => {
+    const next: {
+      avatar: ImageStyle;
+      cardTitle: TextStyle;
+      centerAligned: ViewStyle;
+      confirmBox: ViewStyle;
+      primaryCta: ViewStyle;
+      primaryCtaContent: ViewStyle;
+      primaryCtaText: TextStyle;
+      rowCenter: ViewStyle;
+      smallLogo: ImageStyle;
+      vs: TextStyle;
+    } = {
+      avatar: {
+        backgroundColor: theme.colors.surface,
+        borderRadius: theme.radius.xl,
+        height: theme.spacing['6xl'],
+        marginBottom: theme.spacing.sm,
+        width: theme.spacing['6xl'],
+      },
+      cardTitle: {
+        color: theme.colors.textPrimary,
+        fontFamily: theme.fonts.semibold,
+        fontSize: theme.fontSizes.md,
+      },
+      centerAligned: { alignItems: 'center' },
+      confirmBox: {
+        alignItems: 'center',
+        backgroundColor: theme.colors.surface,
+        borderRadius: theme.radius.lg,
+        flexDirection: 'row',
+        justifyContent: 'center',
+        marginBottom: theme.spacing.lg,
+        padding: theme.spacing.lg,
+        width: '100%',
+      },
+      primaryCta: {
+        alignItems: 'center',
+        borderRadius: theme.radius.pill,
+        width: 256,
+      },
+      primaryCtaContent: { paddingHorizontal: theme.spacing.lg, paddingVertical: theme.spacing.sm },
+      primaryCtaText: {
+        color: theme.colors.accentContrast,
+        fontFamily: theme.fonts.semibold,
+        fontSize: theme.fontSizes.md,
+        textTransform: 'none',
+      },
+      rowCenter: { alignItems: 'center', flexDirection: 'row', marginTop: theme.spacing.sm },
+      smallLogo: {
+        backgroundColor: theme.colors.surface,
+        borderRadius: theme.radius.sm,
+        height: theme.spacing.md,
+        marginRight: theme.spacing.xs,
+        width: theme.spacing.md,
+      },
+      vs: {
+        color: theme.colors.textPrimary,
+        fontFamily: theme.fonts.bold,
+        fontSize: theme.fontSizes['2xl'],
+        marginHorizontal: theme.spacing.md,
+      },
+    };
+
+    return next;
+  }, [theme]);
 
   return (
     <View style={styles.centerAligned}>

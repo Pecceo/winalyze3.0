@@ -1,8 +1,9 @@
-import { fireEvent, render } from '@testing-library/react-native';
 import { ThemeProvider } from '@shopify/restyle';
+import { fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
 
-import { baseTheme } from '@/src/core/theme';
+import { baseTheme } from '@/core/theme/theme';
+
 import { Confirmation, LeagueGrid, TeamGrid } from '../components/DuelsWizard';
 import { LoadingState } from '../components/LoadingState';
 
@@ -20,7 +21,7 @@ describe('homepage/duels components', () => {
     render(<ThemeProvider theme={baseTheme}>{ui}</ThemeProvider>);
 
   it('renders LoadingState and grid skeleton', () => {
-    const { getByText, getByLabelText } = renderWithTheme(
+    const { getAllByLabelText, getByText } = renderWithTheme(
       <>
         <LoadingState message="Loading list" />
         <LoadingState variant="grid" items={2} />
@@ -28,7 +29,7 @@ describe('homepage/duels components', () => {
     );
 
     expect(getByText('Loading list')).toBeTruthy();
-    expect(getByLabelText('Caricamento')).toBeTruthy();
+    expect(getAllByLabelText('Caricamento').length).toBeGreaterThan(0);
   });
 
   it('renders LeagueGrid and TeamGrid with selections', () => {

@@ -3,15 +3,16 @@
 // Responsabilita: Orchestrare il wizard a 5 step usando hooks/services del modulo.
 // Utilizzo: Invocata dal route file app/homepage/duels/index.tsx (thin screen).
 
+import { useQueryClient } from '@tanstack/react-query';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { ArrowLeft, Home } from 'lucide-react-native';
 import React, { useEffect, useMemo } from 'react';
 import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import type { ImageStyle, TextStyle, ViewStyle } from 'react-native';
 import { Button, TouchableRipple } from 'react-native-paper';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useQueryClient } from '@tanstack/react-query';
 
 const SafeAreaViewWithStyle = SafeAreaView as unknown as React.ComponentType<
   React.ComponentProps<typeof SafeAreaView> & {
@@ -82,110 +83,135 @@ export function DuelsTeamsScreen() {
 
   const contentTop = Math.round(height * 0.08);
   const topOffset = Math.round(insets.top + theme.spacing.md);
-  const styles = useMemo(
-    () =>
-      StyleSheet.create({
-        safeArea: { backgroundColor: theme.colors.transparent, flex: 1 },
-        content: {
-          paddingBottom: theme.spacing['4xl'],
-          paddingHorizontal: theme.spacing.lg,
-          paddingTop: contentTop,
-        },
-        topControls: {
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          left: theme.spacing.lg,
-          position: 'absolute',
-          right: theme.spacing.lg,
-          top: topOffset,
-          zIndex: 5,
-        },
-        header: {
-          paddingBottom: theme.spacing.xxl,
-          paddingTop: theme.spacing.sm,
-        },
-        backButton: {
-          alignItems: 'center',
-          borderRadius: theme.radius.pill,
-          height: theme.spacing['4xl'],
-          justifyContent: 'center',
-          width: theme.spacing['4xl'],
-        },
-        homeButton: {
-          alignItems: 'center',
-          borderRadius: theme.radius.pill,
-          height: theme.spacing['4xl'],
-          justifyContent: 'center',
-          width: theme.spacing['4xl'],
-        },
-        headerRow: {
-          alignItems: 'center',
-          flexDirection: 'row',
-          justifyContent: 'center',
-          paddingHorizontal: theme.spacing.lg,
-        },
-        vs: {
-          color: theme.colors.textMuted,
-          fontFamily: theme.fonts.semibold,
-          fontSize: theme.fontSizes.sm,
-          marginHorizontal: theme.spacing.sm,
-        },
-        stepsRow: {
-          flexDirection: 'row',
-          justifyContent: 'center',
-          marginBottom: theme.spacing.xl,
-        },
-        stepDot: {
-          borderRadius: theme.radius.pill,
-          height: theme.spacing.sm,
-          marginHorizontal: theme.spacing.xs,
-          width: theme.spacing.sm,
-        },
-        stepDotFill: { flex: 1, borderRadius: theme.radius.pill },
-        stepDotActive: { backgroundColor: theme.colors.accent },
-        stepDotDone: { backgroundColor: theme.colors.accentSoft },
-        stepDotIdle: { backgroundColor: theme.colors.border },
-        title: {
-          marginBottom: theme.spacing.md,
-          marginTop: theme.spacing.sm,
-        },
-        glassPanel: {
-          borderRadius: theme.radius.lg,
-          overflow: 'hidden',
-        },
-        glassContent: { padding: theme.spacing.sm },
-        proceedButton: {
-          alignSelf: 'center',
-          borderRadius: theme.radius.pill,
-          marginBottom: theme.spacing.lg,
-          marginTop: theme.spacing.sm,
-        },
-        proceedContent: { paddingHorizontal: theme.spacing['2xl'], paddingVertical: theme.spacing.sm },
-        proceedLabel: {
-          color: theme.colors.accentContrast,
-          fontFamily: theme.fonts.semibold,
-          fontSize: theme.fontSizes.md,
-          textTransform: 'none',
-        },
-        actionRow: {
-          flexDirection: 'row',
-          justifyContent: 'center',
-          marginBottom: theme.spacing.lg,
-        },
-        actionButton: {
-          borderRadius: theme.radius.pill,
-          marginHorizontal: theme.spacing.xs,
-        },
-        actionContent: { paddingHorizontal: theme.spacing.xl, paddingVertical: theme.spacing.xs },
-        actionLabel: {
-          color: theme.colors.textPrimary,
-          fontFamily: theme.fonts.medium,
-          fontSize: theme.fontSizes.sm,
-          textTransform: 'none',
-        },
-      }),
-    [theme, contentTop, topOffset],
-  );
+  const styles = useMemo(() => {
+    const next: {
+      actionButton: ViewStyle;
+      actionContent: ViewStyle;
+      actionLabel: TextStyle;
+      actionRow: ViewStyle;
+      backButton: ViewStyle;
+      content: ViewStyle;
+      glassContent: ViewStyle;
+      glassPanel: ViewStyle;
+      header: ViewStyle;
+      headerRow: ViewStyle;
+      homeButton: ViewStyle;
+      proceedButton: ViewStyle;
+      proceedContent: ViewStyle;
+      proceedLabel: TextStyle;
+      safeArea: ViewStyle;
+      stepDot: ViewStyle;
+      stepDotActive: ViewStyle;
+      stepDotDone: ViewStyle;
+      stepDotFill: ViewStyle;
+      stepDotIdle: ViewStyle;
+      stepsRow: ViewStyle;
+      title: ViewStyle;
+      topControls: ViewStyle;
+      vs: TextStyle;
+    } = {
+      actionButton: {
+        borderRadius: theme.radius.pill,
+        marginHorizontal: theme.spacing.xs,
+      },
+      actionContent: { paddingHorizontal: theme.spacing.xl, paddingVertical: theme.spacing.xs },
+      actionLabel: {
+        color: theme.colors.textPrimary,
+        fontFamily: theme.fonts.medium,
+        fontSize: theme.fontSizes.sm,
+        textTransform: 'none',
+      },
+      actionRow: {
+        flexDirection: 'row',
+        justifyContent: 'center',
+        marginBottom: theme.spacing.lg,
+      },
+      backButton: {
+        alignItems: 'center',
+        borderRadius: theme.radius.pill,
+        height: theme.spacing['4xl'],
+        justifyContent: 'center',
+        width: theme.spacing['4xl'],
+      },
+      content: {
+        paddingBottom: theme.spacing['4xl'],
+        paddingHorizontal: theme.spacing.lg,
+        paddingTop: contentTop,
+      },
+      glassContent: { padding: theme.spacing.sm },
+      glassPanel: {
+        borderRadius: theme.radius.lg,
+        overflow: 'hidden',
+      },
+      header: {
+        paddingBottom: theme.spacing.xxl,
+        paddingTop: theme.spacing.sm,
+      },
+      headerRow: {
+        alignItems: 'center',
+        flexDirection: 'row',
+        justifyContent: 'center',
+        paddingHorizontal: theme.spacing.lg,
+      },
+      homeButton: {
+        alignItems: 'center',
+        borderRadius: theme.radius.pill,
+        height: theme.spacing['4xl'],
+        justifyContent: 'center',
+        width: theme.spacing['4xl'],
+      },
+      proceedButton: {
+        alignSelf: 'center',
+        borderRadius: theme.radius.pill,
+        marginBottom: theme.spacing.lg,
+        marginTop: theme.spacing.sm,
+      },
+      proceedContent: { paddingHorizontal: theme.spacing['2xl'], paddingVertical: theme.spacing.sm },
+      proceedLabel: {
+        color: theme.colors.accentContrast,
+        fontFamily: theme.fonts.semibold,
+        fontSize: theme.fontSizes.md,
+        textTransform: 'none',
+      },
+      safeArea: { backgroundColor: theme.colors.transparent, flex: 1 },
+      stepDot: {
+        borderRadius: theme.radius.pill,
+        height: theme.spacing.sm,
+        marginHorizontal: theme.spacing.xs,
+        width: theme.spacing.sm,
+      },
+      stepDotActive: { backgroundColor: theme.colors.accent },
+      stepDotDone: { backgroundColor: theme.colors.accentSoft },
+      stepDotFill: { borderRadius: theme.radius.pill, flex: 1 },
+      stepDotIdle: { backgroundColor: theme.colors.border },
+      stepsRow: {
+        flexDirection: 'row',
+        justifyContent: 'center',
+        marginBottom: theme.spacing.xl,
+      },
+      title: {
+        marginBottom: theme.spacing.md,
+        marginTop: theme.spacing.sm,
+      },
+      topControls: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        left: theme.spacing.lg,
+        position: 'absolute',
+        right: theme.spacing.lg,
+        top: topOffset,
+        zIndex: 5,
+      },
+      vs: {
+        color: theme.colors.textMuted,
+        fontFamily: theme.fonts.semibold,
+        fontSize: theme.fontSizes.sm,
+        marginHorizontal: theme.spacing.sm,
+      },
+    };
+
+    return next;
+  }, [theme, contentTop, topOffset]);
 
   const onBack = () => {
     if (flow.currentStep > STEP.HomeLeague) {
@@ -383,7 +409,7 @@ export function DuelsTeamsScreen() {
               onPress={() => flow.goTo(STEP.HomeTeam)}
               disabled={!flow.homeTeam}
             />
-            <AppText style={styles.vs}>VS</AppText>
+            <AppText style={styles.vs}>{t('common.vs')}</AppText>
             <TeamHeaderSlot
               side="away"
               team={flow.awayTeam}
@@ -534,46 +560,57 @@ function TeamHeaderSlot({
   const filled = !!team && !!league;
   const logoSize = Math.round(theme.spacing['5xl']);
 
-  const styles = useMemo(
-    () =>
-      StyleSheet.create({
-        slot: {
-          backgroundColor: theme.colors.transparent,
-          borderColor: theme.colors.border,
-          borderRadius: theme.radius.lg,
-          borderWidth: StyleSheet.hairlineWidth,
-          flex: 1,
-          minHeight: theme.spacing['7xl'],
-          overflow: 'hidden',
-          padding: theme.spacing.sm,
-        },
-        slotFilled: { borderColor: theme.colors.transparent, borderWidth: 0 },
-        slotContent: {
-          alignItems: 'center',
-          justifyContent: 'center',
-          minHeight: theme.spacing['5xl'],
-          width: '100%',
-        },
-        slotPlaceholder: {
-          color: theme.colors.textMuted,
-          fontFamily: theme.fonts.medium,
-          fontSize: theme.fontSizes.sm,
-          textAlign: 'center',
-        },
-        slotTitle: {
-          color: theme.colors.textPrimary,
-          fontFamily: theme.fonts.semibold,
-          fontSize: theme.fontSizes.md,
-          textAlign: 'center',
-          width: '100%',
-          flexShrink: 1,
-        },
-        logo: { height: logoSize, marginBottom: theme.spacing.xs, width: logoSize },
-      }),
-    [theme, logoSize],
-  );
+  const styles = useMemo(() => {
+    const next: {
+      logo: ImageStyle;
+      slot: ViewStyle;
+      slotContent: ViewStyle;
+      slotFilled: ViewStyle;
+      slotPlaceholder: TextStyle;
+      slotTitle: TextStyle;
+    } = {
+      logo: { height: logoSize, marginBottom: theme.spacing.xs, width: logoSize },
+      slot: {
+        backgroundColor: theme.colors.transparent,
+        borderColor: theme.colors.border,
+        borderRadius: theme.radius.lg,
+        borderWidth: StyleSheet.hairlineWidth,
+        flex: 1,
+        minHeight: theme.spacing['7xl'],
+        overflow: 'hidden',
+        padding: theme.spacing.sm,
+      },
+      slotContent: {
+        alignItems: 'center',
+        justifyContent: 'center',
+        minHeight: theme.spacing['5xl'],
+        width: '100%',
+      },
+      slotFilled: { borderColor: theme.colors.transparent, borderWidth: 0 },
+      slotPlaceholder: {
+        color: theme.colors.textMuted,
+        fontFamily: theme.fonts.medium,
+        fontSize: theme.fontSizes.sm,
+        textAlign: 'center',
+      },
+      slotTitle: {
+        color: theme.colors.textPrimary,
+        flexShrink: 1,
+        fontFamily: theme.fonts.semibold,
+        fontSize: theme.fontSizes.md,
+        textAlign: 'center',
+        width: '100%',
+      },
+    };
 
-  const logoUri = team?.logo || (team?.name ? `https://api.dicebear.com/7.x/initials/png?seed=${encodeURIComponent(team.name)}` : undefined);
+    return next;
+  }, [theme, logoSize]);
+
+  const logoUri =
+    team?.logo ||
+    (team?.name
+      ? `https://api.dicebear.com/7.x/initials/png?seed=${encodeURIComponent(team.name)}`
+      : undefined);
 
   return (
     <TouchableRipple

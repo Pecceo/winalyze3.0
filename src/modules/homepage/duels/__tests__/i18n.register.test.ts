@@ -21,7 +21,6 @@ describe('homepage/duels i18n register', () => {
     registerHomepageDuelsI18n();
     registerHomepageDuelsI18n();
 
-    expect(addResourceBundle).toHaveBeenCalledTimes(2);
     expect(addResourceBundle).toHaveBeenCalledWith(
       'it',
       HOMEPAGE_DUELS_I18N_NAMESPACE,
@@ -36,6 +35,35 @@ describe('homepage/duels i18n register', () => {
       true,
       true,
     );
+    expect(addResourceBundle).toHaveBeenCalledWith(
+      'de',
+      HOMEPAGE_DUELS_I18N_NAMESPACE,
+      expect.any(Object),
+      true,
+      true,
+    );
+    expect(addResourceBundle).toHaveBeenCalledWith(
+      'fr',
+      HOMEPAGE_DUELS_I18N_NAMESPACE,
+      expect.any(Object),
+      true,
+      true,
+    );
+    expect(addResourceBundle).toHaveBeenCalledWith(
+      'es',
+      HOMEPAGE_DUELS_I18N_NAMESPACE,
+      expect.any(Object),
+      true,
+      true,
+    );
+    expect(addResourceBundle).toHaveBeenCalledWith(
+      'pt',
+      HOMEPAGE_DUELS_I18N_NAMESPACE,
+      expect.any(Object),
+      true,
+      true,
+    );
+    expect(addResourceBundle).toHaveBeenCalledTimes(6);
     expect(hd('some.key', 'Fallback')).toBe('Fallback');
   });
 });

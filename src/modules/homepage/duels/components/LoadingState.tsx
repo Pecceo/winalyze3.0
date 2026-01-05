@@ -5,6 +5,7 @@
 
 import React, { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
+import type { TextStyle, ViewStyle } from 'react-native';
 
 import { t } from '@/src/core/i18n';
 import { Text as AppText, useAppTheme } from '@/src/core/theme';
@@ -18,6 +19,18 @@ type LoadingStateProps = {
   items?: number;
 };
 
+type LoadingStateStyles = {
+  caption: TextStyle;
+  card: ViewStyle;
+  container: ViewStyle;
+  fullScreen: ViewStyle;
+  grid: ViewStyle;
+  gridCard: ViewStyle;
+  line: ViewStyle;
+  lineShort: ViewStyle;
+  logo: ViewStyle;
+};
+
 export function LoadingState({
   message,
   fullScreen = false,
@@ -27,51 +40,51 @@ export function LoadingState({
   const theme = useAppTheme();
   const label = message ?? t('common.loading', 'Caricamento');
 
-  const styles = useMemo(
-    () =>
-      StyleSheet.create({
-        caption: { color: theme.colors.textMuted, marginTop: theme.spacing.md, textAlign: 'center' },
-        card: {
-          backgroundColor: theme.colors.surface,
-          borderRadius: theme.radius.md,
-          height: 120,
-          marginBottom: theme.spacing.md,
-          width: '100%',
-        },
-        container: {
-          alignItems: 'center',
-          justifyContent: 'center',
-          paddingVertical: theme.spacing.lg,
-        },
-        fullScreen: { flex: 1 },
-        grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
-        gridCard: {
-          backgroundColor: theme.colors.surface,
-          borderColor: theme.colors.border,
-          borderRadius: theme.radius.md,
-          borderWidth: StyleSheet.hairlineWidth,
-          marginBottom: theme.spacing.md,
-          padding: theme.spacing.md,
-          width: '48%',
-        },
-        line: {
-          backgroundColor: theme.colors.border,
-          borderRadius: theme.radius.sm,
-          height: 12,
-          marginTop: 4,
-        },
-        lineShort: { width: '60%' },
-        logo: {
-          alignSelf: 'center',
-          backgroundColor: theme.colors.border,
-          borderRadius: theme.radius.pill,
-          height: 64,
-          marginBottom: theme.spacing.sm,
-          width: 64,
-        },
-      }),
-    [theme],
-  );
+  const styles = useMemo(() => {
+    const next: LoadingStateStyles = {
+      caption: { color: theme.colors.textMuted, marginTop: theme.spacing.md, textAlign: 'center' },
+      card: {
+        backgroundColor: theme.colors.surface,
+        borderRadius: theme.radius.md,
+        height: 120,
+        marginBottom: theme.spacing.md,
+        width: '100%',
+      },
+      container: {
+        alignItems: 'center',
+        justifyContent: 'center',
+        paddingVertical: theme.spacing.lg,
+      },
+      fullScreen: { flex: 1 },
+      grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
+      gridCard: {
+        backgroundColor: theme.colors.surface,
+        borderColor: theme.colors.border,
+        borderRadius: theme.radius.md,
+        borderWidth: StyleSheet.hairlineWidth,
+        marginBottom: theme.spacing.md,
+        padding: theme.spacing.md,
+        width: '48%',
+      },
+      line: {
+        backgroundColor: theme.colors.border,
+        borderRadius: theme.radius.sm,
+        height: 12,
+        marginTop: 4,
+      },
+      lineShort: { width: '60%' },
+      logo: {
+        alignSelf: 'center',
+        backgroundColor: theme.colors.border,
+        borderRadius: theme.radius.pill,
+        height: 64,
+        marginBottom: theme.spacing.sm,
+        width: 64,
+      },
+    };
+
+    return next;
+  }, [theme]);
 
   return (
     <View
@@ -101,7 +114,7 @@ function SkeletonGrid({
   styles,
 }: {
   items: number;
-  styles: ReturnType<typeof StyleSheet.create>;
+  styles: LoadingStateStyles;
 }) {
   return (
     <View style={styles.grid} accessibilityLabel="Caricamento" accessibilityRole="progressbar">

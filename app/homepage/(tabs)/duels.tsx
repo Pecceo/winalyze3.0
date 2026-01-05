@@ -5,7 +5,8 @@
 
 import { useRouter } from 'expo-router';
 import React, { useMemo } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
+import type { TextStyle, ViewStyle } from 'react-native';
 
 import { DuelsTeamsScreen } from '@/modules/homepage/duels/screens/DuelsTeamsScreen';
 import { isDuelsEnabled } from '@/src/core/flags';
@@ -15,25 +16,29 @@ import { Text as AppText, useAppTheme } from '@/src/core/theme';
 export default function Route() {
   const router = useRouter();
   const theme = useAppTheme();
-  const styles = useMemo(
-    () =>
-      StyleSheet.create({
-        backText: { color: theme.colors.accent, fontFamily: theme.fonts.semibold },
-        disabledContainer: {
-          alignItems: 'center',
-          backgroundColor: theme.colors.transparent,
-          flex: 1,
-          justifyContent: 'center',
-          padding: theme.spacing.lg,
-        },
-        disabledText: {
-          color: theme.colors.textPrimary,
-          marginBottom: theme.spacing.sm,
-          textAlign: 'center',
-        },
-      }),
-    [theme],
-  );
+  const styles = useMemo(() => {
+    const next: {
+      backText: TextStyle;
+      disabledContainer: ViewStyle;
+      disabledText: TextStyle;
+    } = {
+      backText: { color: theme.colors.accent, fontFamily: theme.fonts.semibold },
+      disabledContainer: {
+        alignItems: 'center',
+        backgroundColor: theme.colors.transparent,
+        flex: 1,
+        justifyContent: 'center',
+        padding: theme.spacing.lg,
+      },
+      disabledText: {
+        color: theme.colors.textPrimary,
+        marginBottom: theme.spacing.sm,
+        textAlign: 'center',
+      },
+    };
+
+    return next;
+  }, [theme]);
 
   if (!isDuelsEnabled()) {
     return (

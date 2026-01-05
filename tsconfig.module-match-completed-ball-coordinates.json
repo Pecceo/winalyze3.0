@@ -1,0 +1,29 @@
+{
+  // File: tsconfig.module-match-completed-ball-coordinates.json
+  // Descrizione: Typecheck isolato per il modulo match/completed/ball-coordinates.
+  // Responsabilità: Limitare l'ambito del typecheck ai file del modulo per evitare errori di altri moduli.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "strict": true,
+    "exactOptionalPropertyTypes": true,
+    "noUncheckedIndexedAccess": true,
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["src/*"],
+      "@/(core|modules|shared)/*": ["src/$1/*"]
+    }
+  },
+  "include": [
+    "src/modules/match/completed/ball-coordinates/**/*.ts",
+    "src/modules/match/completed/ball-coordinates/**/*.tsx",
+    "src/core/**/*.d.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "android",
+    "ios",
+    "src/modules/match/completed/ball-coordinates/__tests__/**"
+  ]
+}

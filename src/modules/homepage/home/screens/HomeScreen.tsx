@@ -1,0 +1,172 @@
+// File: src/modules/homepage/home/screens/HomeScreen.tsx
+// Descrizione: Home screen aggiornata secondo il mockup (header, search, leghe, news).
+
+import React, { useEffect, useMemo } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { Button } from 'react-native-paper';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { AppEmptyState, AppErrorState } from '@/shared/ui/states';
+import { track } from '@/src/core/analytics';
+import { t } from '@/src/core/i18n';
+import { logger } from '@/src/core/logger/logger';
+
+
+import {
+  HomeHeader,
+  LeagueCarousel,
+  LoadingState,
+  NewsList,
+  SearchBar,
+  SectionTitle,
+} from '../components';
+import { useHomeLeagues, useHomeSearch, useHomeTokens } from '../hooks';
+import { hh, registerHomepageHomeI18n } from '../i18n/register';
+
+export function HomeScreen() {
+  registerHomepageHomeI18n();
+  const { leagues, loading, refresh, error } = useHomeLeagues();
+  const {
+    searchQuery,
+    setSearchQuery,
+    searchResults,
+    searching,
+    isSlow,
+    performSearch,
+    clearSearch,
+  } = useHomeSearch();
+  const { theme, layout } = useHomeTokens();
+  const insets = useSafeAreaInsets();
+  const bottomPadding = Math.max(
+    layout.sectionGap * 2,
+    theme.spacing['7xl'] + theme.spacing['5xl'] + insets.bottom,
+  );
+
+  const buttonStyles = useMemo(
+    () =>
+      StyleSheet.create({
+        primaryButton: {
+          borderRadius: theme.radius.md,
+          marginTop: theme.spacing.md,
+        },
+        primaryButtonContent: { paddingHorizontal: theme.spacing.lg, paddingVertical: theme.spacing.sm },
+        primaryButtonText: { fontWeight: '600', textTransform: 'none' },
+      }),
+    [theme],
+  );
+
+  useEffect(() => {
+    track('Homepage.Home.Opened');
+  }, []);
+
+  const isEmpty = (leagues?.length ?? 0) === 0;
+
+  const renderLeaguesSection = () => {
+    if (loading) {
+      return <LoadingState message={hh('loading', 'Caricamento campionati...')} />;
+    }
+
+    if (error) {
+      const fallbackMessage = t('common.error');
+      const rawMessage = (error as Error | null)?.message;
+      const safeMessage =
+        typeof rawMessage === 'string' && rawMessage.trim().length > 0
+          ? rawMessage
+          : fallbackMessage;
+      return (
+        <View style={{ paddingHorizontal: layout.pagePadding }}>
+          <AppErrorState
+            title={t('common.errorTitle')}
+            subtitle={safeMessage}
+            onRetry={() => {
+              track('Homepage.Home.Reload.Error');
+              refresh();
+            }}
+            retryLabel={t('common.retry')}
+            debugMessage={typeof rawMessage === 'string' ? rawMessage : undefined}
+            testID="home-error-view"
+          />
+        </View>
+      );
+    }
+
+    if (isEmpty) {
+      return (
+        <View style={{ paddingHorizontal: layout.pagePadding }}>
+          <AppEmptyState title={getSafeEmptyTitle()} />
+          <Button
+            mode="contained"
+            buttonColor={theme.colors.accent}
+            textColor={theme.colors.accentContrast}
+            style={buttonStyles.primaryButton}
+            contentStyle={buttonStyles.primaryButtonContent}
+            labelStyle={buttonStyles.primaryButtonText}
+            testID="home-reload-button"
+            accessibilityLabel={hh('reload', 'Ricarica')}
+            onPress={() => {
+              logger.info('homepage.home', 'home:reload:pressed');
+              track('Homepage.Home.Reload.Empty');
+              refresh();
+            }}
+          >
+            {hh('reload', 'Ricarica')}
+          </Button>
+        </View>
+      );
+    }
+
+    return <LeagueCarousel leagues={leagues || []} />;
+  };
+
+  return (
+    <View style={styles.screen}>
+      <ScrollView
+        contentContainerStyle={[
+          styles.scrollContent,
+          { paddingBottom: bottomPadding },
+        ]}
+        showsVerticalScrollIndicator={false}
+      >
+        <HomeHeader />
+
+        <View style={{ paddingHorizontal: layout.pagePadding }}>
+          <SearchBar
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            onSearch={performSearch}
+            searchResults={searchResults}
+            searching={searching}
+            isSlow={isSlow}
+            onClear={clearSearch}
+          />
+        </View>
+
+        <View style={{ paddingHorizontal: layout.pagePadding, marginTop: layout.sectionGap }}>
+          <SectionTitle>{hh('sections.leagues', 'Leghe')}</SectionTitle>
+        </View>
+
+        <View style={{ marginTop: theme.spacing.lg }}>{renderLeaguesSection()}</View>
+
+        <View style={{ paddingHorizontal: layout.pagePadding, marginTop: layout.sectionGap }}>
+          <SectionTitle>{hh('sections.news', 'Notizie e Aggiornamenti')}</SectionTitle>
+          <View style={{ marginTop: theme.spacing.lg }}>
+            <NewsList />
+          </View>
+        </View>
+      </ScrollView>
+    </View>
+  );
+}
+
+function getSafeEmptyTitle(): string {
+  const title = hh('empty.title', 'Nessun campionato disponibile');
+  const fallback = 'Nessun campionato disponibile';
+  return title && title.trim().length > 0 ? title : fallback;
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1 },
+  scrollContent: {
+    flexGrow: 1,
+  },
+});

@@ -1,0 +1,47 @@
+{
+  "disabled": "Função temporariamente desativada",
+  "loading": "Carregando planos...",
+  "empty": "Nenhum plano disponível",
+  "title": "Assinaturas",
+  "popular": "Mais popular",
+  "cta": {
+    "proceed": "Prosseguir com o plano",
+    "subscribe": "Assinar"
+  },
+  "plans": {
+    "bronze": {
+      "name": "Bronze",
+      "label": "BRONZE",
+      "features": [
+        "Atualizações para uma liga à sua escolha",
+        "Resultados ao vivo"
+      ]
+    },
+    "silver": {
+      "name": "Prata",
+      "label": "SILVER",
+      "features": [
+        "Atualizações para todas as principais ligas",
+        "Resultados e estatísticas detalhados",
+        "Notícias e insights exclusivos"
+      ]
+    },
+    "gold": {
+      "name": "Ouro",
+      "label": "GOLD",
+      "features": [
+        "Todos os benefícios do plano Silver",
+        "Acesso a streaming ao vivo",
+        "Conteúdo e entrevistas exclusivas",
+        "Sem anúncios"
+      ]
+    }
+  },
+  "info": {
+    "title": "💡 Informações importantes",
+    "body": "Planos e funcionalidades podem variar. Sempre verifique termos e condições antes da compra."
+  },
+  "error": {
+    "generic": "Algo deu errado. Tente novamente mais tarde."
+  }
+}

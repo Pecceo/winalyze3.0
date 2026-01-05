@@ -1,0 +1,62 @@
+{
+  "loading": "Caricamento panoramica...",
+  "error": {
+    "title": "Errore",
+    "generic": "Errore nel caricamento dei dati",
+    "retry": "Riprova"
+  },
+  "form": {
+    "title": "Forma (ultime 5)",
+    "summary": "{{wins}}V {{draws}}N {{losses}}P",
+    "empty": "Dati forma non disponibili"
+  },
+  "performance": {
+    "title": "Indicatori di performance",
+    "empty": "Nessun dato di performance disponibile",
+    "noLeague": "Performance non disponibili: lega non specificata",
+    "rank": "In classifica",
+    "sentence": "{{ordinal}} per {{label}}{{value}}",
+    "ordinals": {
+      "top": {
+        "first": "Prima",
+        "second": "Seconda",
+        "third": "Terza",
+        "fourth": "Quarta",
+        "fifth": "Quinta"
+      },
+      "bottom": {
+        "first": "Ultima",
+        "second": "Penultima",
+        "third": "Terzultima",
+        "fourth": "Quartultima",
+        "fifth": "Quintultima"
+      }
+    },
+    "labels": {
+      "possession": "Possesso palla (%)",
+      "shotsFor": "Tiri effettuati",
+      "shotsAgainst": "Tiri subiti",
+      "shotsOnFor": "Tiri in porta effettuati",
+      "cornersFor": "Calci d'angolo",
+      "foulsFor": "Falli commessi",
+      "yellowFor": "Gialli ricevuti",
+      "redFor": "Rossi ricevuti"
+    }
+  },
+  "leaders": {
+    "title": "Giocatori chiave",
+    "goals": "Capocannoniere",
+    "goalsSuffix": "gol",
+    "assists": "Assistman",
+    "assistsSuffix": "assist",
+    "rating": "Miglior valutazione",
+    "matches": "in {{count}} partite",
+    "empty": "Dato non disponibile"
+  },
+  "insights": {
+    "title": "Insight Statistici"
+  },
+  "next": {
+    "title": "Prossima Partita"
+  }
+}

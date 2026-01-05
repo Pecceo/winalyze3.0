@@ -1,0 +1,285 @@
+// File: src/modules/auth/screens/LoginScreen.tsx
+// Descrizione: Screen login con Supabase Auth.
+
+import { useRouter } from 'expo-router';
+import { Eye, EyeOff, Fingerprint, Lock, Mail } from 'lucide-react-native';
+import React, { useState } from 'react';
+import {
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native';
+
+import { useForm } from '@/app-lib/hooks/useForm';
+import { useToggle } from '@/app-lib/hooks/useToggle';
+import { useAuth } from '@/core/auth/useAuth';
+import { Text, useAppTheme } from '@/core/theme';
+
+import { AuthCard } from '../components/AuthCard';
+import { AuthPrimaryButton } from '../components/AuthPrimaryButton';
+import { AuthShell } from '../components/AuthShell';
+import { AuthTextField } from '../components/AuthTextField';
+import { COPY } from '../constants/copy';
+import { registerAuthI18n } from '../i18n/register';
+import { mapAuthErrorMessage } from '../utils/mapAuthErrorMessage';
+
+export function LoginScreen(): React.JSX.Element {
+  registerAuthI18n();
+  const router = useRouter();
+  const auth = useAuth();
+  const theme = useAppTheme();
+  const styles = createStyles(theme);
+  const showPassword = useToggle(false);
+  const [biometricError, setBiometricError] = useState<string | null>(null);
+  const [biometricLoading, setBiometricLoading] = useState(false);
+  const canUseBiometric =
+    auth.biometricEnabled && auth.biometricAvailable && Boolean(auth.session?.user);
+
+  const form = useForm(
+    {
+      email: {
+        initialValue: '',
+        validation: {
+          required: true,
+          custom: (value) =>
+            /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim()) ? null : COPY.errorInvalidEmail,
+        },
+      },
+      password: {
+        initialValue: '',
+        validation: {
+          required: true,
+          custom: (value) => (value.length >= 8 ? null : COPY.errorInvalidPassword),
+        },
+      },
+    },
+    {
+      onSubmit: handleLogin,
+      validateOnBlur: true,
+      validateOnChange: false,
+    },
+  );
+
+  async function handleLogin(values: Record<string, string>) {
+    const email = (values.email ?? '').trim().toLowerCase();
+    const password = values.password ?? '';
+
+    try {
+      setBiometricError(null);
+      await auth.signIn(email, password);
+    } catch (err) {
+      throw new Error(mapAuthErrorMessage(err));
+    }
+  }
+
+  const handleBiometricLogin = async () => {
+    if (!canUseBiometric) return;
+    setBiometricError(null);
+    setBiometricLoading(true);
+    try {
+      await auth.unlockWithBiometrics({
+        promptMessage: COPY.biometricAuthPrompt,
+        cancelLabel: COPY.biometricAuthCancel,
+        fallbackLabel: COPY.biometricAuthFallback,
+      });
+    } catch (err) {
+      const message = mapBiometricError(err);
+      if (message) {
+        setBiometricError(message);
+      }
+    } finally {
+      setBiometricLoading(false);
+    }
+  };
+
+  const mapBiometricError = (err: unknown): string | null => {
+    const message = err instanceof Error ? err.message : '';
+    switch (message) {
+      case 'biometric:cancelled':
+        return null;
+      case 'biometric:not_available':
+        return COPY.biometricErrorUnavailable;
+      case 'biometric:not_enabled':
+        return COPY.biometricErrorUnavailable;
+      case 'biometric:no_session':
+        return COPY.biometricErrorNoSession;
+      case 'biometric:locked':
+        return COPY.biometricErrorLocked;
+      case 'biometric:failed':
+        return COPY.biometricErrorFailed;
+      default:
+        return COPY.biometricErrorUnknown;
+    }
+  };
+
+  const errorMessage = biometricError ?? form.submitError;
+
+  return (
+    <AuthShell
+      footer={
+        <Text variant="caption" style={styles.footerText}>
+          {COPY.footerTerms}
+        </Text>
+      }
+    >
+      <KeyboardAvoidingView
+        style={styles.keyboard}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+          <AuthCard title={COPY.loginTitle} subtitle={COPY.loginSubtitle}>
+            {errorMessage ? (
+              <Text variant="bodyMuted" style={styles.error}>
+                {errorMessage}
+              </Text>
+            ) : null}
+            <AuthTextField
+              label={COPY.fieldEmail}
+              placeholder={COPY.placeholderEmail}
+              value={form.values.email}
+              onChangeText={(value) => form.setFieldValue('email', value)}
+              onBlur={() => form.setFieldTouched('email')}
+              error={form.errors.email}
+              keyboardType="email-address"
+              autoCapitalize="none"
+              textContentType="emailAddress"
+              autoComplete="email"
+              leftAccessory={<Mail size={18} color={theme.colors.textMuted} />}
+            />
+            <AuthTextField
+              label={COPY.fieldPassword}
+              placeholder={COPY.placeholderPassword}
+              value={form.values.password}
+              onChangeText={(value) => form.setFieldValue('password', value)}
+              onBlur={() => form.setFieldTouched('password')}
+              error={form.errors.password}
+              secureTextEntry={!showPassword.value}
+              textContentType="password"
+              autoComplete="password"
+              leftAccessory={<Lock size={18} color={theme.colors.textMuted} />}
+              rightAccessory={
+                <Pressable onPress={showPassword.toggle} accessibilityRole="button">
+                  {showPassword.value ? (
+                    <EyeOff size={18} color={theme.colors.textMuted} />
+                  ) : (
+                    <Eye size={18} color={theme.colors.textMuted} />
+                  )}
+                </Pressable>
+              }
+            />
+            <Pressable
+              onPress={() => router.push('/auth/forgot-password')}
+              style={styles.linkRow}
+            >
+              <Text variant="caption" style={styles.link}>
+                {COPY.loginForgot}
+              </Text>
+            </Pressable>
+            <View style={styles.ctaRow}>
+              <View style={styles.ctaPrimary}>
+                <AuthPrimaryButton
+                  label={COPY.loginCta}
+                  onPress={form.handleSubmit}
+                  loading={form.isSubmitting}
+                  disabled={!form.isTouched}
+                />
+              </View>
+              {canUseBiometric ? (
+                <Pressable
+                  onPress={handleBiometricLogin}
+                  disabled={biometricLoading}
+                  accessibilityRole="button"
+                  accessibilityLabel={COPY.biometricCta}
+                  style={({ pressed }) => [
+                    styles.biometricButton,
+                    pressed && !biometricLoading && styles.biometricPressed,
+                  ]}
+                >
+                  {biometricLoading ? (
+                    <ActivityIndicator color={theme.colors.accentContrast} />
+                  ) : (
+                    <Fingerprint size={20} color={theme.colors.accentContrast} />
+                  )}
+                </Pressable>
+              ) : null}
+            </View>
+            <View style={styles.footerRow}>
+              <Text variant="caption" style={styles.footerHint}>
+                {COPY.loginNoAccount}
+              </Text>
+              <Pressable onPress={() => router.push('/auth/register')}>
+                <Text variant="caption" style={styles.linkStrong}>
+                  {COPY.loginCreateAccount}
+                </Text>
+              </Pressable>
+            </View>
+          </AuthCard>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </AuthShell>
+  );
+}
+
+const createStyles = (theme: ReturnType<typeof useAppTheme>) =>
+  StyleSheet.create({
+    keyboard: {
+      flex: 1,
+      justifyContent: 'center',
+    },
+    scroll: {
+      flexGrow: 1,
+      justifyContent: 'center',
+    },
+    error: {
+      color: theme.colors.danger,
+    },
+    ctaRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: theme.spacing.sm,
+      marginTop: theme.spacing.md,
+    },
+    ctaPrimary: {
+      flex: 1,
+    },
+    biometricButton: {
+      alignItems: 'center',
+      justifyContent: 'center',
+      minHeight: 52,
+      width: 52,
+      borderRadius: theme.radius.md,
+      backgroundColor: theme.colors.accent,
+    },
+    biometricPressed: {
+      opacity: 0.9,
+      transform: [{ scale: 0.98 }],
+    },
+    linkRow: {
+      alignItems: 'flex-end',
+      marginTop: theme.spacing.xs,
+    },
+    link: {
+      color: theme.colors.textSecondary,
+    },
+    footerRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: theme.spacing.xs,
+      marginTop: theme.spacing.sm,
+    },
+    footerHint: {
+      color: theme.colors.textMuted,
+    },
+    linkStrong: {
+      color: theme.colors.accent,
+    },
+    footerText: {
+      textAlign: 'center',
+      color: theme.colors.textMuted,
+    },
+  });

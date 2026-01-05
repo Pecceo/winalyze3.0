@@ -1,0 +1,16 @@
+// File: src/modules/match/upcoming/compare/services/queryKeys.ts
+// Descrizione: Factory per le chiavi di TanStack Query del modulo Compare Pre-Match.
+// Responsabilità: Generare chiavi stabili e tipizzate per caching/invalidation.
+// Utilizzo: Usato dai hook di query (useCompareStatsQuery) e da invalidateQueries.
+
+import type { FilterMode } from '../types/filters';
+
+export type CompareStatsKeyParams = {
+  leagueId: string;
+  homeTeamId: string;
+  awayTeamId: string;
+  filterMode: FilterMode;
+};
+
+export const compareStatsKey = (p: CompareStatsKeyParams) =>
+  ['match', 'prematch', 'compare', p.leagueId, p.homeTeamId, p.awayTeamId, p.filterMode] as const;

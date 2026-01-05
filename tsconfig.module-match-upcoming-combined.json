@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "baseUrl": "."
+  },
+  "include": ["src/modules/match/upcoming/combined-formations/**/*", "src/core/i18n/**/*"],
+  "exclude": ["src/modules/match/upcoming/combined-formations/__tests__/**", "app/**"]
+}

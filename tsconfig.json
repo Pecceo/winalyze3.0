@@ -1,0 +1,19 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    // Ensure path aliases work in both editor (tsserver) and builds
+    "baseUrl": ".",
+    "paths": {
+      "@/core/*": ["src/core/*"],
+      "@/modules/*": ["src/modules/*"],
+      "@/shared/*": ["src/shared/*"],
+      "@/types/*": ["src/types/*"],
+      "@/src/*": ["src/*"],
+      "@/app/*": ["app/*"],
+      "@/app-lib/*": ["src/app-lib/*"]
+    }
+  },
+  "include": ["**/*.ts", "**/*.tsx", "**/*.d.ts"],
+  "exclude": ["supabase/functions/**", "src/modules/homepage/price/types/stubs/zod.d.ts", "node_modules", "dist"]
+}

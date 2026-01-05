@@ -1,0 +1,43 @@
+// File: src/modules/leagues/statistics/utils/formatters.ts
+// Descrizione: Formatter riutilizzabili per valori e nomi nel modulo statistics.
+// Responsabilità: Fornire funzioni di formattazione coerenti e sicure con fallback.
+
+// Import helper/utilità (non-type first per rispettare lint ordering)
+import { formatPlayerName as sharedFormat } from '@/shared/utils/format';
+
+import type { CategoryField } from '../services/schemas';
+
+export type ValueFormatter = (v: number) => string;
+
+// Formatter di default (fallback): numero intero come stringa
+export const defaultFormatter: ValueFormatter = (x: number) => `${x}`;
+
+// Dizionario formatter per ogni categoria
+export const CATEGORY_FORMATTERS: Record<CategoryField, ValueFormatter> = {
+  total_goals: (v) => `${v}`,
+  total_assists: (v) => `${v}`,
+  rating_avg: (v) => v.toFixed(1),
+  minutes_played_avg: (v) => `${Math.round(v)}`,
+  shots_total_avg: (v) => v.toFixed(1),
+  shots_on_target_avg: (v) => v.toFixed(1),
+  key_passes_avg: (v) => v.toFixed(1),
+  successful_dribbles_avg: (v) => v.toFixed(1),
+  fouls_avg: (v) => v.toFixed(1),
+  fouls_drawn_avg: (v) => v.toFixed(1),
+  tackles_avg: (v) => v.toFixed(1),
+};
+
+// Helper per ottenere un formatter con fallback
+export function getCategoryFormatter(field: CategoryField | null | undefined): ValueFormatter {
+  if (!field) return defaultFormatter;
+  return CATEGORY_FORMATTERS[field] ?? defaultFormatter;
+}
+
+// Wrapper sicuro per formattazione del nome giocatore
+export function formatPlayerName(name: string): string {
+  try {
+    return sharedFormat(name);
+  } catch {
+    return name;
+  }
+}

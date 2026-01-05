@@ -1,0 +1,36 @@
+// Thin route: app/player/[id]/synopsis
+// Legge il parametro id e monta la Screen del modulo src (player/synopsis)
+
+import { useLocalSearchParams } from 'expo-router';
+import React from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { z } from 'zod';
+
+import { usePlayerContext } from '@/app-lib/player/PlayerContext';
+import { PlayerTabFrame } from '@/app-lib/player/PlayerTabFrame';
+import { PlayerSynopsisTabScreen } from '@/modules/player/synopsis/screens/PlayerSynopsisTabScreen';
+
+const Params = z.object({ id: z.string().min(1) });
+
+export default function PlayerSynopsisRoute() {
+  const player = usePlayerContext();
+  const { id } = useLocalSearchParams();
+  const parsed = Params.safeParse({ id: Array.isArray(id) ? id[0] : id ?? '' });
+  const playerId = player?.playerId ?? (parsed.success ? parsed.data.id : '');
+  return (
+    <PlayerTabFrame>
+      {playerId ? (
+        <PlayerSynopsisTabScreen playerId={playerId} />
+      ) : (
+        <View style={styles.center}>
+          <Text style={styles.message}>Giocatore non disponibile</Text>
+        </View>
+      )}
+    </PlayerTabFrame>
+  );
+}
+
+const styles = StyleSheet.create({
+  center: { alignItems: 'center', flex: 1, justifyContent: 'center' },
+  message: { color: '#E0E0E0' },
+});

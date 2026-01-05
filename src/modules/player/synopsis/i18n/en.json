@@ -1,0 +1,119 @@
+{
+  "title": "Overview",
+  "loading": "Loading overview...",
+  "empty": {
+    "generic": "No items available.",
+    "disabled": "Feature temporarily disabled"
+  },
+  "error": {
+    "generic": "An error occurred"
+  },
+  "cards": {
+    "matches": "Matches",
+    "minutes": "Minutes",
+    "rating": "Rating",
+    "goals": "Goals",
+    "assists": "Assists",
+    "cards": "Cards",
+    "error": "Unable to load statistics"
+  },
+  "superpowers": {
+    "title": "Superpowers",
+    "error": "Unable to load",
+    "empty": "No superpowers"
+  },
+  "positions": {
+    "title": "Positions and rating field",
+    "tap": "info",
+    "tooltip": "Average",
+    "tooltipMatches": "over",
+    "tooltipUnit": "matches",
+    "error": "Unable to load ratings",
+    "legend": "Average rating (matches)"
+  },
+  "pros": "PRO",
+  "cons": "CONS",
+  "prosCons": {
+    "clean": {
+      "title": "Clean tackler",
+      "desc": "More tackles ({{tackles}}) than fouls ({{fouls}})."
+    },
+    "foul": {
+      "title": "Too many fouls",
+      "desc": "More fouls ({{fouls}}) than tackles ({{tackles}})."
+    },
+    "fighter": {
+      "title": "Duel fighter",
+      "desc": "Wins {{won}} of {{total}} duels."
+    },
+    "fragile": {
+      "title": "Fragile in duels",
+      "desc": "Loses {{lost}} of {{total}} duels."
+    },
+    "dominant": {
+      "title": "Aerially dominant",
+      "desc": "Wins {{won}} of {{total}} aerial duels."
+    },
+    "vulnerable": {
+      "title": "Aerially vulnerable",
+      "desc": "Loses {{lost}} of {{total}} aerial duels."
+    },
+    "dribbler": {
+      "title": "Effective dribbler",
+      "desc": "Completes {{success}} dribbles out of {{attempts}}."
+    },
+    "wasteful": {
+      "title": "Wasteful dribbles",
+      "desc": "Dribble success rate {{pct}}%."
+    },
+    "clinical": {
+      "title": "Clinical finisher",
+      "desc": "Goals average {{avg}}."
+    },
+    "generous": {
+      "title": "Generous assists",
+      "desc": "Assists average {{avg}}."
+    },
+    "workhorse": {
+      "title": "Workhorse",
+      "desc": "Average {{minutes}} minutes per match."
+    },
+    "injured": {
+      "title": "Often injured",
+      "desc": "Frequently sidelined with injuries."
+    },
+    "playmaker": {
+      "title": "Playmaker",
+      "desc": "Accuracy {{accuracy}}% on {{passes}} passes."
+    },
+    "careless": {
+      "title": "Careless passing",
+      "desc": "Passing accuracy {{accuracy}}%."
+    },
+    "solid": {
+      "title": "Solid recovery",
+      "desc": "Recoveries {{recovery}} > losses {{losses}}."
+    },
+    "reckless": {
+      "title": "Too many losses",
+      "desc": "Losses {{losses}} > recoveries {{recovery}}."
+    },
+    "tooManyFouls": {
+      "title": "Too many fouls",
+      "desc": "Fouls per match {{fouls}} above the threshold."
+    }
+  },
+  "stats": {
+    "labels": {
+      "total_goals": "Total Goals",
+      "total_assists": "Total Assists",
+      "shots_total_avg": "Total Shots",
+      "shots_on_target_avg": "Shots on Target",
+      "key_passes_avg": "Key Passes",
+      "successful_dribbles_avg": "Successful Dribbles",
+      "fouls_avg": "Fouls Committed",
+      "fouls_drawn_avg": "Fouls Drawn",
+      "tackles_avg": "Tackles"
+    }
+  }
+}

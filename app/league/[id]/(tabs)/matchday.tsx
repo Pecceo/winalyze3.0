@@ -1,0 +1,32 @@
+// File: app/league/[id]/matchday/index.tsx
+// Thin route per la vista "Giornata" del dominio leagues.
+// Responsabilità: leggere il parametro dinamico id, validarlo e delegare a MatchdayScreen dal modulo src.
+
+import React from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+
+import { useLeagueContext } from '@/app-lib/league/LeagueContext';
+import { LeagueTabFrame } from '@/app-lib/league/LeagueTabFrame';
+import { MatchdayScreen } from '@/modules/leagues/matchday';
+
+export default function LeagueMatchdayRoute() {
+  const league = useLeagueContext();
+  const leagueId = league?.leagueId;
+
+  return (
+    <LeagueTabFrame>
+      {leagueId ? (
+        <MatchdayScreen leagueId={leagueId} />
+      ) : (
+        <View style={styles.center}>
+          <Text style={styles.message}>Lega non disponibile</Text>
+        </View>
+      )}
+    </LeagueTabFrame>
+  );
+}
+
+const styles = StyleSheet.create({
+  center: { alignItems: 'center', flex: 1, justifyContent: 'center' },
+  message: { color: '#E0E0E0' },
+});

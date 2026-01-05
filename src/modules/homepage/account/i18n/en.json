@@ -1,0 +1,118 @@
+{
+  "logout": {
+    "label": "Log out",
+    "confirmTitle": "Confirm logout?",
+    "confirmMessage": "Logging out will redirect you to the login screen.",
+    "cancel": "Cancel",
+    "ok": "Log out"
+  },
+  "disabled": "Feature temporarily disabled",
+  "back": "Go Back",
+  "home": "Home",
+  "preferences": {
+    "save": "Save changes",
+    "saved": "Preferences saved"
+  },
+  "email": {
+    "changeTitle": "Change Email",
+    "changeCta": "Change Email",
+    "newPlaceholder": "New email",
+    "verifyTitle": "Verify Email",
+    "verifyMessage": "If needed, check your new email to confirm the change."
+  },
+  "password": {
+    "changeTitle": "Change Password",
+    "changeCta": "Change Password",
+    "newPlaceholder": "New password",
+    "confirmPlaceholder": "Confirm password",
+    "mismatchTitle": "Error",
+    "mismatchMessage": "Passwords do not match",
+    "changedTitle": "Password updated",
+    "changedMessage": "Your password has been updated."
+  },
+  "backupCodes": {
+    "title": "Backup codes",
+    "caption": "Use a code if you can't access 2FA.",
+    "regenerateCta": "Regenerate codes",
+    "regeneratedTitle": "New codes generated",
+    "regeneratedMessage": "Save them in a safe place."
+  },
+  "menu": {
+    "profile": {
+      "title": "Personal Profile",
+      "subtitle": "Edit your information"
+    },
+    "changePassword": {
+      "title": "Change Password",
+      "subtitle": "Update your password"
+    },
+    "changeEmail": {
+      "title": "Change Email",
+      "subtitle": "Update your email address"
+    },
+    "backupCodes": {
+      "title": "Backup Codes",
+      "subtitle": "Generate and save emergency codes"
+    }
+  },
+  "profile": {
+    "title": "Profile",
+    "birthDate": {
+      "title": "Date of birth",
+      "placeholder": "DD-MM-YYYY",
+      "missing": "Not set",
+      "invalid": "Invalid date",
+      "cta": "Save date",
+      "saved": "Birth date updated"
+    },
+    "badge": {
+      "minor": "Limited access",
+      "adult": "18+"
+    }
+  },
+  "sections": {
+    "preferences": "Preferences",
+    "security": "Security",
+    "legal": "Legal"
+  },
+  "language": {
+    "title": "Language",
+    "subtitle": "Choose your preferred language",
+    "placeholder": "Select a language",
+    "it": "Italian",
+    "en": "English",
+    "de": "German",
+    "fr": "French",
+    "es": "Spanish",
+    "pt": "Portuguese"
+  },
+  "legal": {
+    "terms": "Terms of Service",
+    "privacy": "Privacy Policy",
+    "responsible": "Responsible Gaming"
+  },
+  "user": {
+    "unknownName": "User",
+    "demoEmail": "demo@winalyze.com"
+  },
+  "plan": {
+    "label": "Plan",
+    "unknown": "Unavailable",
+    "free": "Free Plan"
+  },
+  "loading": "Loading…",
+  "empty": {
+    "title": "No data available",
+    "subtitle": "There is no information to show at the moment.",
+    "cta": "Try again"
+  },
+  "error": {
+    "genericTitle": "Error",
+    "title": "An error occurred",
+    "subtitle": "Something went wrong. Please try again later.",
+    "network": "Connection problem. Check your network and try again.",
+    "session": "Session expired or invalid. Please sign in again.",
+    "rateLimit": "Too many requests. Please wait a moment and try again."
+  },
+  "retry": "Retry"
+}

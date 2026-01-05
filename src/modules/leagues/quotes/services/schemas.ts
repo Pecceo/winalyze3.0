@@ -1,0 +1,78 @@
+// File: src/modules/leagues/quotes/services/schemas.ts
+// Descrizione: Schemi Zod per fixtures, teams, players e bookmakers del modulo Quotes.
+// Responsabilità: Validare payload esterni prima dell'uso.
+
+import { z } from 'zod';
+import type { infer as ZInfer } from 'zod';
+
+export const TeamSchema = z.object({
+  id: z.union([z.string(), z.number()]).transform(String),
+  name: z.string().min(1),
+  logo: z.string().url().nullable().optional(),
+});
+
+export type Team = ZInfer<typeof TeamSchema>;
+
+export const PlayerPositionSchema = z.object({
+  id: z.union([z.string(), z.number()]).transform(String),
+  name: z.string().min(1),
+});
+
+export const PlayerSchema = z.object({
+  id: z.union([z.string(), z.number()]).transform(String),
+  display_name: z.string().min(1),
+  position_id: z.union([z.string(), z.number()]).nullable().optional(),
+  position: z
+    .object({
+      name: z.string().optional(),
+    })
+    .nullable()
+    .optional(),
+});
+
+export type Player = ZInfer<typeof PlayerSchema>;
+
+export const FixtureSchema = z.object({
+  id: z.union([z.string(), z.number()]).transform(String),
+  league_id: z.union([z.string(), z.number()]).transform(String),
+  date: z
+    .union([z.string(), z.date()])
+    .transform((v: string | Date) => (v instanceof Date ? v.toISOString() : v)),
+
+  round: z.string().min(1),
+  status: z.string(),
+  home_team: TeamSchema.nullable().optional(),
+  away_team: TeamSchema.nullable().optional(),
+});
+
+export type Fixture = ZInfer<typeof FixtureSchema>;
+
+// Odds: chiavi ammesse solo queste; tutte opzionali.
+const OddValueSchema = z.union([
+  z.number(),
+  z.object({
+    quote: z.number(),
+    line: z.number().nullable().optional(),
+  }),
+]);
+
+export const BookmakerOddsSchema = z.object({
+  '1': OddValueSchema.optional(),
+  X: OddValueSchema.optional(),
+  '2': OddValueSchema.optional(),
+  Under: OddValueSchema.optional(),
+  Over: OddValueSchema.optional(),
+});
+
+export const BookmakerSchema = z.object({
+  id: z.union([z.string(), z.number()]).transform(String),
+  name: z.string().min(1),
+  odds: BookmakerOddsSchema,
+});
+
+export type Bookmaker = ZInfer<typeof BookmakerSchema>;
+
+export const FixturesListSchema = z.array(FixtureSchema);
+export const TeamsListSchema = z.array(TeamSchema);
+export const PlayersListSchema = z.array(PlayerSchema);
+export const BookmakersListSchema = z.array(BookmakerSchema);

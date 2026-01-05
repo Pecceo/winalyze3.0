@@ -1,0 +1,23 @@
+{
+  "disabled": {
+    "title": "Standings not available",
+    "description": "Standings are temporarily disabled."
+  },
+  "view": {
+    "simple": "Simple",
+    "full": "Full"
+  },
+  "empty": "No data available",
+  "table": {
+    "team": "Team",
+    "played": "P",
+    "won": "W",
+    "draw": "D",
+    "lost": "L",
+    "goalsFor": "GF",
+    "goalsAgainst": "GA",
+    "goalDiff": "GD",
+    "form": "Form",
+    "points": "Pts"
+  }
+}

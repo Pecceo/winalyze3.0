@@ -1,0 +1,55 @@
+// File: src/modules/homepage/home/components/LeaguesHeader.tsx
+// Descrizione: Header riusabile con SearchBar per schermata Home (legacy).
+
+import React, { memo } from 'react';
+import { View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { isHomeSearchEnabled } from '@/src/core/flags';
+
+import { useHomeTokens } from '../hooks/useHomeTokens';
+import type { SearchResult } from '../types';
+
+import { SearchBar } from './SearchBar';
+
+interface LeaguesHeaderProps {
+  searchQuery: string;
+  setSearchQuery: (q: string) => void;
+  performSearch: (q: string) => void;
+  searchResults: SearchResult[];
+  searching: boolean;
+  isSlow?: boolean;
+  clearSearch: () => void;
+}
+
+export const LeaguesHeader = memo(function LeaguesHeader({
+  searchQuery,
+  setSearchQuery,
+  performSearch,
+  searchResults,
+  searching,
+  isSlow,
+  clearSearch,
+}: LeaguesHeaderProps) {
+  const { layout } = useHomeTokens();
+
+  return (
+    <View accessibilityRole="header" testID="home-header">
+      <SafeAreaView edges={['top']}>
+        <View style={{ paddingHorizontal: layout.pagePadding, paddingVertical: layout.headerGap }}>
+          {isHomeSearchEnabled() && (
+            <SearchBar
+              searchQuery={searchQuery}
+              onSearchChange={setSearchQuery}
+              onSearch={performSearch}
+              searchResults={searchResults}
+              searching={searching}
+              isSlow={isSlow}
+              onClear={clearSearch}
+            />
+          )}
+        </View>
+      </SafeAreaView>
+    </View>
+  );
+});

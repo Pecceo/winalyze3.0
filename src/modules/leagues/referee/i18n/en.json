@@ -1,0 +1,27 @@
+{
+  "loading": "Loading referees...",
+  "disabled": "Feature temporarily disabled",
+  "empty": "No referee data available for this league",
+  "emptyNoStats": "Referee statistics are not available for this league",
+  "error": {
+    "generic": "Unable to load referees",
+    "league": "Unable to load league data",
+    "country": "League country not available",
+    "referees": "Error while loading referees",
+    "invalid": "Invalid referee data",
+    "timeout": "Connection is slow or the server is not responding"
+  },
+  "averages": {
+    "title": "League Averages",
+    "fouls": "Fouls",
+    "yellow": "Yellow",
+    "red": "Red"
+  },
+  "table": {
+    "name": "Referee",
+    "matches": "Matches",
+    "fouls": "Fouls",
+    "yellow": "Yellow",
+    "red": "Red"
+  }
+}

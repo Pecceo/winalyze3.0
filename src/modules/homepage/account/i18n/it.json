@@ -1,0 +1,118 @@
+{
+  "logout": {
+    "label": "Esci dall'Account",
+    "confirmTitle": "Confermi logout?",
+    "confirmMessage": "Uscendo verrai reindirizzato alla schermata di login.",
+    "cancel": "Annulla",
+    "ok": "Esci"
+  },
+  "disabled": "Funzione temporaneamente disabilitata",
+  "back": "Torna Indietro",
+  "home": "Home",
+  "preferences": {
+    "save": "Salva modifiche",
+    "saved": "Preferenze salvate"
+  },
+  "email": {
+    "changeTitle": "Cambia Email",
+    "changeCta": "Cambia Email",
+    "newPlaceholder": "Nuova email",
+    "verifyTitle": "Verifica Email",
+    "verifyMessage": "Se necessario, controlla la tua nuova email per confermare il cambio."
+  },
+  "password": {
+    "changeTitle": "Cambia Password",
+    "changeCta": "Cambia Password",
+    "newPlaceholder": "Nuova password",
+    "confirmPlaceholder": "Conferma password",
+    "mismatchTitle": "Errore",
+    "mismatchMessage": "Le password non coincidono",
+    "changedTitle": "Password aggiornata",
+    "changedMessage": "La tua password è stata aggiornata."
+  },
+  "backupCodes": {
+    "title": "Codici di backup",
+    "caption": "Usa un codice se non puoi accedere al 2FA.",
+    "regenerateCta": "Rigenera codici",
+    "regeneratedTitle": "Nuovi codici generati",
+    "regeneratedMessage": "Salvali in un luogo sicuro."
+  },
+  "menu": {
+    "profile": {
+      "title": "Profilo Personale",
+      "subtitle": "Modifica le tue informazioni"
+    },
+    "changePassword": {
+      "title": "Cambia Password",
+      "subtitle": "Aggiorna la tua password"
+    },
+    "changeEmail": {
+      "title": "Cambia Email",
+      "subtitle": "Modifica il tuo indirizzo email"
+    },
+    "backupCodes": {
+      "title": "Codici di Backup",
+      "subtitle": "Genera e salva i codici di emergenza"
+    }
+  },
+  "profile": {
+    "title": "Profilo",
+    "birthDate": {
+      "title": "Data di nascita",
+      "placeholder": "GG-MM-YYYY",
+      "missing": "Non impostata",
+      "invalid": "Data non valida",
+      "cta": "Salva data",
+      "saved": "Data di nascita aggiornata"
+    },
+    "badge": {
+      "minor": "Accesso limitato",
+      "adult": "18+"
+    }
+  },
+  "sections": {
+    "preferences": "Preferenze",
+    "security": "Sicurezza",
+    "legal": "Legale"
+  },
+  "language": {
+    "title": "Lingua",
+    "subtitle": "Seleziona la lingua preferita",
+    "placeholder": "Seleziona una lingua",
+    "it": "Italiano",
+    "en": "Inglese",
+    "de": "Tedesco",
+    "fr": "Francese",
+    "es": "Spagnolo",
+    "pt": "Portoghese"
+  },
+  "legal": {
+    "terms": "Termini di Servizio",
+    "privacy": "Privacy Policy",
+    "responsible": "Gioco Responsabile"
+  },
+  "user": {
+    "unknownName": "Utente",
+    "demoEmail": "demo@winalyze.com"
+  },
+  "plan": {
+    "label": "Piano",
+    "unknown": "Non disponibile",
+    "free": "Piano Free"
+  },
+  "loading": "Caricamento…",
+  "empty": {
+    "title": "Nessun dato disponibile",
+    "subtitle": "Non ci sono informazioni da mostrare in questo momento.",
+    "cta": "Riprova"
+  },
+  "error": {
+    "genericTitle": "Errore",
+    "title": "Si è verificato un errore",
+    "subtitle": "Qualcosa è andato storto. Riprova più tardi.",
+    "network": "Problema di connessione. Controlla la rete e riprova.",
+    "session": "Sessione scaduta o non valida. Esegui nuovamente l’accesso.",
+    "rateLimit": "Troppe richieste. Attendi qualche istante e riprova."
+  },
+  "retry": "Riprova"
+}

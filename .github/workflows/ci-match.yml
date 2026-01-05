@@ -1,0 +1,58 @@
+name: CI (match/completed)
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'src/modules/match/completed/events/**'
+      - 'src/modules/match/completed/ball-coordinates/**'
+      - 'src/shared/**'
+      - 'src/core/**'
+      - 'app/lib/supabase.ts'
+      - 'tsconfig.module-match.json'
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'src/modules/match/completed/events/**'
+      - 'src/modules/match/completed/ball-coordinates/**'
+      - 'src/shared/**'
+      - 'src/core/**'
+      - 'app/lib/supabase.ts'
+      - 'tsconfig.module-match.json'
+
+jobs:
+  typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - run: npm ci
+      - name: Typecheck module
+        run: npx tsc -p tsconfig.module-match.json --noEmit
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - run: npm ci
+      - name: Lint module (no warnings)
+        run: npx eslint "src/modules/match/completed/events/**/*.{ts,tsx}" "src/modules/match/completed/ball-coordinates/**/*.{ts,tsx}" --max-warnings=0
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - run: npm ci
+      - name: Run tests (module scope)
+        run: npm test -- --ci --reporters=default --reporters=jest-junit --testPathPattern="src/modules/match/completed/(events|ball-coordinates)/__tests__"

@@ -1,0 +1,59 @@
+{
+  "disabled": "Coordinate tiri non disponibili",
+  "disabledSubtitle": "La funzione è temporaneamente disabilitata per questo incontro.",
+  "loading": "Caricamento coordinate dei tiri...",
+  "error": {
+    "generic": "Non è stato possibile caricare i dati dei tiri.",
+    "tryAgain": "Riprova più tardi: i dati verranno presto aggiornati."
+  },
+  "tableMissing": {
+    "title": "Dati non sincronizzati",
+    "subtitle": "Le coordinate non sono ancora disponibili per questo match. Torna più tardi."
+  },
+  "empty": "Nessun tiro registrato per questa partita.",
+  "unknown": "Dato non disponibile",
+  "outcome": {
+    "goal": "Gol",
+    "save": "Parata",
+    "miss": "Tiro fuori",
+    "block": "Tiro murato",
+    "post": "Palo / traversa",
+    "assisted": "Assistito"
+  },
+  "situation": {
+    "freeKick": "Punizione",
+    "setPiece": "Palla inattiva",
+    "fastBreak": "Contropiede",
+    "corner": "Calcio d'angolo",
+    "openPlay": "Azione manovrata",
+    "penalty": "Rigore"
+  },
+  "bodyPart": {
+    "head": "Testa",
+    "leftFoot": "Piede sinistro",
+    "rightFoot": "Piede destro",
+    "chest": "Petto",
+    "other": "Altro"
+  },
+  "modal": {
+    "player": "Giocatore",
+    "team": "Squadra",
+    "minute": "Minuto",
+    "situation": "Situazione",
+    "bodyPart": "Parte del corpo"
+  },
+  "navigator": {
+    "prev": "Tiro precedente",
+    "next": "Tiro successivo",
+    "label": "Tiro {x} di {y}"
+  },
+  "filters": {
+    "home": "Casa",
+    "away": "Trasferta"
+  },
+  "a11y": {
+    "marker": "Tiro al minuto {m}, esito {o}",
+    "modalOpened": "Dettagli tiro aperti",
+    "modalClosed": "Dettagli tiro chiusi"
+  }
+}

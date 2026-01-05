@@ -1,0 +1,10 @@
+{
+  "emptyRecent": "No recent matches found",
+  "emptyRecentSuggestion": "Tip: try selecting another team or widen the date range.",
+  "disabled": "Feature not available right now",
+  "disabledSuggestion": "We’re working to enable it soon. Check the FAQ or try again later.",
+  "loading": "Loading form...",
+  "errorGeneric": "Could not load player form",
+  "matchesHeader": "All Matches ({{count}})",
+  "sidelinedDefault": "Suspended/Injured"
+}

@@ -1,0 +1,26 @@
+// File: src/modules/match/upcoming/analysis/services/queries.ts
+
+import { useQuery } from '@tanstack/react-query';
+
+import { getAnalysisMatches } from './getAnalysisMatches';
+import type { GetAnalysisMatchesParams, GetAnalysisMatchesResult } from './getAnalysisMatches';
+import { analysisFixturesKey } from './queryKeys';
+
+export function useAnalysisMatchesQuery(
+  params: GetAnalysisMatchesParams & { page?: number },
+) {
+  const page = params.page ?? 1;
+  const key = analysisFixturesKey(params.homeTeamId, params.awayTeamId, page);
+  return useQuery<GetAnalysisMatchesResult, Error>({
+    queryKey: key,
+    queryFn: () => getAnalysisMatches(params),
+    staleTime: 60_000, // cache breve: 1m
+    gcTime: 5 * 60_000,
+    retry: 1,
+    refetchOnReconnect: true,
+    refetchOnWindowFocus: false,
+    enabled: Boolean(params.homeTeamId && params.awayTeamId),
+  // v5: usa placeholderData per simulare keepPreviousData
+  placeholderData: (prev: GetAnalysisMatchesResult | undefined) => prev as GetAnalysisMatchesResult,
+  });
+}

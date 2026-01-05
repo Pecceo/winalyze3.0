@@ -1,0 +1,77 @@
+import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';
+import { withLayoutContext } from 'expo-router';
+import React from 'react';
+import { StyleSheet } from 'react-native';
+
+import { useAppTheme } from '@/core/theme';
+import { ld } from '@/src/modules/leagues/detail/i18n/register';
+
+import { useLeagueContext } from '@/app-lib/league/LeagueContext';
+
+const TopTabs = withLayoutContext(createMaterialTopTabNavigator().Navigator);
+
+const normalizeHexColor = (value?: string | null): string | undefined => {
+  if (!value) return undefined;
+  const trimmed = value.trim();
+  if (!trimmed) return undefined;
+  const normalized = trimmed.startsWith('#') ? trimmed : `#${trimmed}`;
+  if (!/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(normalized)) return undefined;
+  if (normalized.length === 4) {
+    const [, r, g, b] = normalized;
+    return `#${r}${r}${g}${g}${b}${b}`;
+  }
+  return normalized;
+};
+
+const withAlpha = (hex: string, alpha: number): string => {
+  const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+  if (!m) return hex;
+  const r = parseInt(m[1], 16);
+  const g = parseInt(m[2], 16);
+  const b = parseInt(m[3], 16);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+};
+
+export default function LeagueTabsLayout() {
+  const theme = useAppTheme();
+  const league = useLeagueContext();
+  const backgroundColor = normalizeHexColor(league?.leagueData?.backgroundColor);
+  const textColor = normalizeHexColor(league?.leagueData?.textColor);
+  const activeTint = textColor ?? theme.colors.textPrimary;
+  const inactiveTint = textColor ? withAlpha(textColor, 0.6) : theme.colors.textMuted;
+  const indicatorColor = textColor ?? theme.colors.textPrimary;
+
+  return (
+    <TopTabs
+      screenOptions={{
+        tabBarStyle: {
+          backgroundColor: backgroundColor ?? theme.colors.surfaceAlt,
+          borderBottomColor: theme.colors.border,
+          borderBottomWidth: StyleSheet.hairlineWidth,
+        },
+        sceneContainerStyle: { backgroundColor: theme.colors.transparent },
+        tabBarIndicatorStyle: { backgroundColor: indicatorColor },
+        tabBarActiveTintColor: activeTint,
+        tabBarInactiveTintColor: inactiveTint,
+        tabBarScrollEnabled: true,
+        tabBarItemStyle: { width: 'auto' },
+        tabBarLabelStyle: {
+          fontFamily: theme.textVariants.tabLabel.fontFamily,
+          fontSize: theme.textVariants.tabLabel.fontSize,
+          textTransform: 'none',
+        },
+      }}
+    >
+      <TopTabs.Screen name="matchday" options={{ title: ld('tabs.matchday', 'Giornata') }} />
+      <TopTabs.Screen name="standings" options={{ title: ld('tabs.standings', 'Classifica') }} />
+      <TopTabs.Screen name="teams" options={{ title: ld('tabs.teams', 'Squadre') }} />
+      <TopTabs.Screen name="statistics" options={{ title: ld('tabs.statistics', 'Statistiche') }} />
+      <TopTabs.Screen
+        name="performance"
+        options={{ title: ld('tabs.performance', 'Rendimenti') }}
+      />
+      <TopTabs.Screen name="referee" options={{ title: ld('tabs.referee', 'Arbitri') }} />
+      <TopTabs.Screen name="quotes" options={{ title: ld('tabs.quotes', 'Quote') }} />
+    </TopTabs>
+  );
+}

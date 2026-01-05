@@ -1,0 +1,120 @@
+// File: src/modules/leagues/standings/__tests__/StandingsTable.ui.spec.tsx
+// Descrizione: Test UI minimi per StandingsTable (header sort, row press, empty/error).
+// Responsabilità: Verificare render headers, toggle sort, chiamata onRowPress e fallback UI.
+// Utilizzo: npm run test:leagues-standings
+
+import { ThemeProvider } from '@shopify/restyle';
+import { fireEvent, render } from '@testing-library/react-native';
+import React from 'react';
+
+import { baseTheme } from '@/core/theme/theme';
+
+import { StandingsTable } from '../components/StandingsTable';
+
+const sample = [
+  {
+    team_id: '1',
+    league_id: 'league-1',
+    points: 10,
+    played: 5,
+    won: 3,
+    draw: 1,
+    lost: 1,
+    goals_for: 8,
+    goals_against: 4,
+    form: 'WWDLW',
+    goalDifference: 4,
+    team: { id: '1', name: 'Team A', logo: null },
+  },
+  {
+    team_id: '2',
+    league_id: 'league-1',
+    points: 12,
+    played: 5,
+    won: 4,
+    draw: 0,
+    lost: 1,
+    goals_for: 9,
+    goals_against: 3,
+    form: 'LWWWW',
+    goalDifference: 6,
+    team: { id: '2', name: 'Team B', logo: null },
+  },
+];
+
+describe('StandingsTable UI', () => {
+  const renderWithTheme = (ui: React.ReactElement) =>
+    render(<ThemeProvider theme={baseTheme}>{ui}</ThemeProvider>);
+
+  it('toggles sort on header press using testID', () => {
+    const onSort = jest.fn();
+    const onRowPress = jest.fn();
+    const { getByTestId } = renderWithTheme(
+      <StandingsTable
+        data={sample}
+        sortColumn="points"
+        sortDirection="desc"
+        onSort={onSort}
+        viewMode="compact"
+        onRowPress={onRowPress}
+      />,
+    );
+
+    const playedHeader = getByTestId('sort-played');
+    fireEvent.press(playedHeader);
+    expect(onSort).toHaveBeenCalled();
+  });
+
+  it('calls onRowPress when a row is pressed (by index testID)', () => {
+    const onRowPress = jest.fn();
+    const { getByTestId } = renderWithTheme(
+      <StandingsTable
+        data={sample}
+        sortColumn="points"
+        sortDirection="desc"
+        onSort={() => {}}
+        viewMode="compact"
+        onRowPress={onRowPress}
+      />,
+    );
+
+    // Expect rows expose a stable testID like row-0, row-1
+    const row0 = getByTestId('row-0');
+    fireEvent.press(row0);
+    expect(onRowPress).toHaveBeenCalled();
+  });
+
+  it('renders gracefully with empty data array', () => {
+    const onRowPress = jest.fn();
+    const { queryByTestId } = renderWithTheme(
+      <StandingsTable
+        data={[]}
+        sortColumn="points"
+        sortDirection="desc"
+        onSort={() => {}}
+        viewMode="compact"
+        onRowPress={onRowPress}
+      />,
+    );
+
+    expect(queryByTestId('row-0')).toBeNull();
+  });
+
+  it('shows extra headers when viewMode is "full"', () => {
+    const onSort = jest.fn();
+    const onRowPress = jest.fn();
+    const { getByTestId } = renderWithTheme(
+      <StandingsTable
+        data={sample}
+        sortColumn="points"
+        sortDirection="desc"
+        onSort={onSort}
+        viewMode="full"
+        onRowPress={onRowPress}
+      />,
+    );
+
+    expect(getByTestId('sort-goals_for')).toBeTruthy();
+    expect(getByTestId('sort-goalDifference')).toBeTruthy();
+  });
+});

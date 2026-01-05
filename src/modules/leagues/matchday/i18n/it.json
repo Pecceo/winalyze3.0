@@ -1,0 +1,13 @@
+{
+  "empty": "Nessuna partita disponibile per questa giornata",
+  "emptyForRound": "Nessuna partita disponibile per la {{round}}",
+  "error": "Si è verificato un errore",
+  "loading": "Caricamento partite...",
+  "disabled": "Funzione temporaneamente disabilitata",
+  "selectRound": "Seleziona giornata",
+  "selectRoundPrev": "Seleziona giornata precedente",
+  "selectRoundNext": "Seleziona giornata successiva",
+  "searchRoundPlaceholder": "Cerca giornata...",
+  "selectRoundHint": "Apri il menu a tendina per scegliere la giornata",
+  "selectRoundItem": "Seleziona {{round}}"
+}

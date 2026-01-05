@@ -1,0 +1,18 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "baseUrl": "."
+  },
+  "include": [
+    "src/modules/team/formations/**/*",
+    "src/core/logger/**/*",
+    "src/core/analytics/**/*",
+    "src/core/i18n/**/*",
+    "src/core/flags/**/*"
+  ],
+  "exclude": [
+    "src/modules/team/formations/__tests__/**"
+  ]
+}

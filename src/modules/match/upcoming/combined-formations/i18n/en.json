@@ -1,0 +1,52 @@
+{
+  "disabled": "Feature disabled",
+  "empty": "No data available",
+  "loading": "Loading lineups…",
+  "home": "Home",
+  "away": "Away",
+  "title_official": "Official lineups",
+  "title_probable": "Probable lineups",
+  "badge_official": "Official",
+  "badge_estimated": "Estimated",
+  "hint": "Tip: tap a player to highlight nearby opponents and view related stats.",
+  "stats_unavailable": "Limited stats: some values may not be available.",
+  "stats_unavailable_short": "Partial stats: some features may not be available.",
+  "error_generic": "An error occurred",
+  "stats": {
+    "header": "Stats",
+    "fouls": "Fouls committed",
+    "fouled": "Fouls suffered",
+    "tackles": "Tackles",
+    "x90_on": "x90: On",
+    "x90_off": "x90: Off"
+  },
+  "selected": {
+    "header": "Selected player"
+  },
+  "x90": {
+    "suffix": "(x90)"
+  },
+  "nearby": {
+    "fouled": "Fouls drawn by nearby opponents",
+    "fouls": "Fouls committed by nearby opponents",
+    "tackles": "Tackles by nearby opponents"
+  },
+  "select_player": "Select a player to view the stats",
+  "predictions": {
+    "header": "Predictions",
+    "cta": "Generate predictions",
+    "generating": "Generating predictions…",
+    "fouls_both_high": "{{name}} ({{playerValue}} fouls/match) may commit several fouls: nearby opponents draw on average {{opponentAvg}} fouls.",
+    "fouls_player_high": "{{name}} ({{playerValue}} fouls/match) could find fewer contacts: nearby opponents draw only {{opponentAvg}} fouls.",
+    "fouls_opponent_high": "{{name}} commits few fouls ({{playerValue}}/match), but nearby opponents draw many fouls ({{opponentAvg}}).",
+    "fouled_both_high": "{{name}} ({{playerValue}} fouls drawn/match) may be stopped often: nearby opponents commit {{opponentAvg}} fouls on average.",
+    "fouled_player_high": "{{name}} draws many fouls ({{playerValue}}/match), but nearby opponents commit only {{opponentAvg}} fouls.",
+    "fouled_opponent_high": "{{name}} draws few fouls ({{playerValue}}/match), but nearby opponents are aggressive ({{opponentAvg}} fouls).",
+    "tackles_both_high": "{{name}} ({{playerValue}} tackles/match) will play in a very contested zone (opponents {{opponentAvg}} tackles).",
+    "tackles_player_high": "{{name}} is very active in tackles ({{playerValue}}/match) against less physical opponents ({{opponentAvg}}).",
+    "tackles_opponent_high": "{{name}} makes few tackles ({{playerValue}}/match) against aggressive opponents ({{opponentAvg}})."
+  },
+  "player": {
+    "selected_tag": "(selected)"
+  }
+}

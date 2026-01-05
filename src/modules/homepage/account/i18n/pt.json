@@ -1,0 +1,118 @@
+{
+  "logout": {
+    "label": "Sair",
+    "confirmTitle": "Confirmar saída?",
+    "confirmMessage": "Ao sair você será redirecionado para a tela de login.",
+    "cancel": "Cancelar",
+    "ok": "Sair"
+  },
+  "disabled": "Função temporariamente desativada",
+  "back": "Voltar",
+  "home": "Início",
+  "preferences": {
+    "save": "Salvar alterações",
+    "saved": "Preferências salvas"
+  },
+  "email": {
+    "changeTitle": "Alterar email",
+    "changeCta": "Alterar email",
+    "newPlaceholder": "Novo email",
+    "verifyTitle": "Verificar email",
+    "verifyMessage": "Se necessário, verifique seu novo email para confirmar a mudança."
+  },
+  "password": {
+    "changeTitle": "Alterar senha",
+    "changeCta": "Alterar senha",
+    "newPlaceholder": "Nova senha",
+    "confirmPlaceholder": "Confirmar senha",
+    "mismatchTitle": "Erro",
+    "mismatchMessage": "As senhas não coincidem",
+    "changedTitle": "Senha atualizada",
+    "changedMessage": "Sua senha foi atualizada."
+  },
+  "backupCodes": {
+    "title": "Códigos de backup",
+    "caption": "Use um código se não conseguir acessar o 2FA.",
+    "regenerateCta": "Gerar novos códigos",
+    "regeneratedTitle": "Novos códigos gerados",
+    "regeneratedMessage": "Guarde-os em um local seguro."
+  },
+  "menu": {
+    "profile": {
+      "title": "Perfil pessoal",
+      "subtitle": "Edite suas informações"
+    },
+    "changePassword": {
+      "title": "Alterar senha",
+      "subtitle": "Atualize sua senha"
+    },
+    "changeEmail": {
+      "title": "Alterar email",
+      "subtitle": "Atualize seu endereço de email"
+    },
+    "backupCodes": {
+      "title": "Códigos de backup",
+      "subtitle": "Gere e salve códigos de emergência"
+    }
+  },
+  "profile": {
+    "title": "Perfil",
+    "birthDate": {
+      "title": "Data de nascimento",
+      "placeholder": "DD-MM-AAAA",
+      "missing": "Não definida",
+      "invalid": "Data inválida",
+      "cta": "Salvar data",
+      "saved": "Data de nascimento atualizada"
+    },
+    "badge": {
+      "minor": "Acesso limitado",
+      "adult": "18+"
+    }
+  },
+  "sections": {
+    "preferences": "Preferências",
+    "security": "Segurança",
+    "legal": "Jurídico"
+  },
+  "language": {
+    "title": "Idioma",
+    "subtitle": "Escolha seu idioma preferido",
+    "placeholder": "Selecione um idioma",
+    "it": "Italiano",
+    "en": "Inglês",
+    "de": "Alemão",
+    "fr": "Francês",
+    "es": "Espanhol",
+    "pt": "Português"
+  },
+  "legal": {
+    "terms": "Termos de serviço",
+    "privacy": "Política de privacidade",
+    "responsible": "Jogo responsável"
+  },
+  "user": {
+    "unknownName": "Usuário",
+    "demoEmail": "demo@winalyze.com"
+  },
+  "plan": {
+    "label": "Plano",
+    "unknown": "Indisponível",
+    "free": "Plano gratuito"
+  },
+  "loading": "Carregando…",
+  "empty": {
+    "title": "Nenhum dado disponível",
+    "subtitle": "Não há informações para mostrar no momento.",
+    "cta": "Tentar novamente"
+  },
+  "error": {
+    "genericTitle": "Erro",
+    "title": "Ocorreu um erro",
+    "subtitle": "Algo deu errado. Tente novamente mais tarde.",
+    "network": "Problema de conexão. Verifique a rede e tente novamente.",
+    "session": "Sessão expirada ou inválida. Faça login novamente.",
+    "rateLimit": "Muitas solicitações. Aguarde um pouco e tente novamente."
+  },
+  "retry": "Tentar novamente"
+}

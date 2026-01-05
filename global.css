@@ -1,0 +1,21 @@
+/* Basic CSS for web support only */
+:root {
+  --color-primary: #007bff;
+  --color-primary-dark: #0056b3;
+  --color-primary-light: #66b0ff;
+  --color-secondary: #af40ff;
+  --color-accent: #00ddeb;
+  --color-background-dark: #000000;
+  --color-background-medium: #0a0a2a;
+}
+
+body {
+  background-color: #000000;
+  margin: 0;
+  padding: 0;
+}
+
+#root {
+  background-color: #000000;
+  min-height: 100vh;
+}

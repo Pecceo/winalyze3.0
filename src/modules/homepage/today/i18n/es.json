@@ -1,0 +1,25 @@
+{
+  "header": {
+    "title": "Partidos de hoy"
+  },
+  "empty": {
+    "title": "No hay partidos programados para hoy",
+    "accessibility": "No hay partidos disponibles"
+  },
+  "error": {
+    "accessibility": "Error al cargar los partidos"
+  },
+  "league": {
+    "section": "Sección de liga",
+    "unknown": "Liga",
+    "toggleHint": "Toca para expandir o contraer la lista de partidos"
+  },
+  "card": {
+    "accessibility": "Partido",
+    "hint": "Abrir detalles del partido"
+  },
+  "status": {
+    "finished": "Final",
+    "live": "En vivo"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    // Inherit alias mapping from root tsconfig.json (no override here)
+    "baseUrl": "."
+  },
+  "include": ["src/modules/homepage/account/**/*", "src/core/i18n/**/*"],
+  "exclude": ["src/modules/homepage/account/__tests__/**", "app/**"]
+}

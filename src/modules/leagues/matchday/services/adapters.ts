@@ -1,0 +1,109 @@
+// File: src/modules/leagues/matchday/services/adapters.ts
+// Descrizione: Funzioni di adattamento/normalizzazione dati Supabase -> modelli dominio.
+// Responsabilità: Validare round e fixture, filtrare valori non validi, loggare anomalie senza interrompere il flusso.
+// Utilizzo: import { normalizeRounds, mapFixturesSafe, normalizeRoundValue } from '@/modules/leagues/matchday/services/adapters';
+
+// Import helper/utilità
+import { logger } from '@/src/core/logger/logger';
+
+// Import componenti/moduli interni
+import { FixtureSchema, RoundSchema, type Fixture, type Round } from './schemas';
+
+export type MapFixturesReason = string;
+export interface MapFixturesStats {
+  validCount: number;
+  invalidCount: number;
+  reasons: Record<MapFixturesReason, number>;
+}
+
+export interface MapFixturesOptions {
+  onStats?: (stats: MapFixturesStats) => void;
+  context?: { leagueId?: string; round?: string };
+}
+
+function summarizeReason(error: unknown): MapFixturesReason {
+  const fallback = 'unknown';
+  if (!error) return fallback;
+  // ZodError compatibile: preferisci il primo issue.path
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const maybeZod = error as any;
+  const firstIssue = maybeZod?.issues?.[0];
+  const pathStr = Array.isArray(firstIssue?.path) && firstIssue.path.length > 0
+    ? firstIssue.path.join('.')
+    : undefined;
+  if (pathStr) return pathStr;
+  if (typeof firstIssue?.message === 'string') return firstIssue.message;
+  if (typeof error === 'object' && 'message' in (error as Record<string, unknown>)) {
+    const msg = (error as { message?: unknown }).message;
+    if (typeof msg === 'string' && msg.trim()) return msg;
+  }
+  return fallback;
+}
+
+export function normalizeRoundValue(value: unknown): Round | null {
+  if (value === null || value === undefined) return null;
+  const raw = String(value).trim();
+  if (!raw) return null;
+  try {
+    return RoundSchema.parse(raw);
+  } catch (err) {
+    logger.warn('matchday.adapters: invalid round value', { value: raw, error: err });
+    return null;
+  }
+}
+
+export function normalizeRounds(rows: Array<{ round: unknown }>): Round[] {
+  const unique = Array.from(
+    new Set(rows.map((r) => normalizeRoundValue(r.round)).filter((v): v is Round => v !== null)),
+  );
+  return unique.sort((a, b) => {
+    const aNum = parseInt(a.replace(/\D/g, ''), 10) || 0;
+    const bNum = parseInt(b.replace(/\D/g, ''), 10) || 0;
+    return aNum - bNum;
+  });
+}
+
+export function toFixture(row: unknown): Fixture | null {
+  const { fixture } = parseFixture(row);
+  return fixture;
+}
+
+function parseFixture(row: unknown): { fixture: Fixture | null; reason?: MapFixturesReason } {
+  try {
+    const fixture = FixtureSchema.parse(row);
+    return { fixture };
+  } catch (err) {
+    logger.warn('matchday.adapters: invalid fixture row', err);
+    return { fixture: null, reason: summarizeReason(err) };
+  }
+}
+
+export function mapFixturesSafe(rows: unknown[], opt: MapFixturesOptions = {}): Fixture[] {
+  const stats: MapFixturesStats = { validCount: 0, invalidCount: 0, reasons: {} };
+
+  const fixtures = rows
+    .map((row) => {
+      const { fixture, reason } = parseFixture(row);
+      if (fixture) {
+        stats.validCount += 1;
+        return fixture;
+      }
+      stats.invalidCount += 1;
+      if (reason) stats.reasons[reason] = (stats.reasons[reason] ?? 0) + 1;
+      return null;
+    })
+    .filter((f): f is Fixture => f !== null);
+
+  if (opt.onStats) opt.onStats(stats);
+
+  if (__DEV__ && stats.invalidCount > 0) {
+    logger.warn('matchday.adapters: discarded invalid fixtures', {
+      context: opt.context,
+      stats,
+    });
+  }
+
+  return fixtures;
+}
+
+export type { Fixture, Round };

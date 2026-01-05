@@ -1,0 +1,55 @@
+{
+  "loading": "Loading statistics...",
+  "empty": "No statistics available for this league",
+  "error": {
+    "generic": "Something went wrong",
+    "network": "Connection issue. Please retry.",
+    "abort": "Operation cancelled.",
+    "validation": "Invalid data."
+  },
+  "team": "Team",
+  "general": "GENERAL",
+  "home": "HOME",
+  "away": "AWAY",
+  "selectSecond": "Select the second team",
+  "reset": "Reset Selection",
+  "fullscreen": {
+    "enter": "Fullscreen",
+    "close": "Close fullscreen"
+  },
+  "a11y": {
+    "select": "Tap to select",
+    "deselect": "Tap to deselect"
+  },
+  "columns": {
+    "possession": "Possession (%)",
+    "shotsFor": "Total shots for",
+    "shotsAgainst": "Total shots against",
+    "shotsOnFor": "Shots on target for",
+    "shotsOnAgainst": "Shots on target against",
+    "shotsOffFor": "Shots off target for",
+    "shotsOffAgainst": "Shots off target against",
+    "shotsInFor": "Shots inside box for",
+    "shotsInAgainst": "Shots inside box against",
+    "shotsOutFor": "Shots outside box for",
+    "shotsOutAgainst": "Shots outside box against",
+    "blockedFor": "Blocked shots for",
+    "blockedAgainst": "Blocked shots against",
+    "cornersFor": "Corners for",
+    "cornersAgainst": "Corners against",
+    "foulsFor": "Fouls committed",
+    "foulsAgainst": "Fouls drawn",
+    "offsidesFor": "Offsides for",
+    "offsidesAgainst": "Offsides against",
+    "savesFor": "Saves made",
+    "savesAgainst": "Saves conceded",
+    "tacklesFor": "Tackles for",
+    "tacklesAgainst": "Tackles against",
+    "interceptionsFor": "Interceptions for",
+    "interceptionsAgainst": "Interceptions against",
+    "yellowFor": "Yellow cards for",
+    "yellowAgainst": "Yellow cards against",
+    "redFor": "Red cards for",
+    "redAgainst": "Red cards against"
+  }
+}

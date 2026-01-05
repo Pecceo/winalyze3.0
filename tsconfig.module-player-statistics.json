@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true
+  },
+  "include": [
+    "src/modules/player/statistics/**/*",
+    "src/core/analytics/**/*",
+    "src/core/flags/**/*",
+    "src/core/i18n/**/*",
+    "src/shared/list/**/*"
+  ]
+}

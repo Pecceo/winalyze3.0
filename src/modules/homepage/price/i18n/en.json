@@ -1,0 +1,47 @@
+{
+  "disabled": "Feature temporarily disabled",
+  "loading": "Loading plans...",
+  "empty": "No plans available",
+  "title": "Subscriptions",
+  "popular": "Most Popular",
+  "cta": {
+    "proceed": "Proceed with the plan",
+    "subscribe": "Subscribe"
+  },
+  "plans": {
+    "bronze": {
+      "name": "Bronze",
+      "label": "BRONZE",
+      "features": [
+        "Updates for one league of your choice",
+        "Live results"
+      ]
+    },
+    "silver": {
+      "name": "Silver",
+      "label": "SILVER",
+      "features": [
+        "Updates for all major leagues",
+        "Detailed results and statistics",
+        "Exclusive news and insights"
+      ]
+    },
+    "gold": {
+      "name": "Gold",
+      "label": "GOLD",
+      "features": [
+        "All Silver plan benefits",
+        "Access to live streaming",
+        "Exclusive content and interviews",
+        "No ads"
+      ]
+    }
+  },
+  "info": {
+    "title": "💡 Important Information",
+    "body": "Plans and features may vary. Always review terms and conditions before purchase."
+  },
+  "error": {
+    "generic": "Something went wrong. Please try again later."
+  }
+}

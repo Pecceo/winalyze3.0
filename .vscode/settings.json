@@ -1,0 +1,5 @@
+{
+    "git.enabled": true,
+    "chat.agent.maxRequests": 45,
+    "typescript.tsdk": "node_modules\\typescript\\lib"
+}

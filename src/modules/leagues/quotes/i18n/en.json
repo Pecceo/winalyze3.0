@@ -1,0 +1,83 @@
+{
+  "selectMatch": "Select Match",
+  "emptyMatches": "No matches available for this league",
+  "retry": "Retry",
+  "error": {
+    "generic": "An error occurred"
+  },
+  "selectTeam": "Select Team",
+  "emptyTeams": "No teams available",
+  "emptyTeamsSubtitle": "Select another match to continue",
+  "selectCategory": "Select Category",
+  "selectPlayer": "Select Player",
+  "emptyPlayers": "No players available",
+  "emptyPlayersSubtitle": "Refresh the list or choose another team",
+  "emptyPlayersFiltered": "No players for this role",
+  "emptyPlayersFilteredSubtitle": "Try selecting a different role",
+  "positions": {
+    "goalkeepers": "GOALKEEPERS",
+    "defenders": "DEFENDERS",
+    "midfielders": "MIDFIELDERS",
+    "forwards": "FORWARDS"
+  },
+  "all": "All",
+  "filterPositionPrefix": "Filter by role",
+  "filterAllPositions": "Show all roles",
+  "filterQuotePrefix": "Filter odds",
+  "selectStat": "Select Stat",
+  "selectBetType": "Select Bet Type",
+  "bookmakers": "Bookmaker Odds",
+  "emptyBookmakers": "No odds available",
+  "emptyBookmakersSubtitle": "Refresh odds or try a different filter",
+  "label": {
+    "linea": "Line"
+  },
+  "categories": {
+    "partita": "Match",
+    "squadra": "Team",
+    "giocatore": "Player"
+  },
+  "betTypes": {
+    "1x2": "1X2",
+    "underOver": "Under/Over"
+  },
+  "stats": {
+    "tiri": "Shots",
+    "tiriInPorta": "Shots on Target",
+    "falliCommessi": "Fouls Committed",
+    "falliSubiti": "Fouls Received",
+    "cartellini": "Cards",
+    "fuorigioco": "Offsides",
+    "parate": "Saves",
+    "contrasti": "Tackles",
+    "falli": "Fouls",
+    "calciDAngolo": "Corner Kicks"
+  },
+  "breadcrumb": {
+    "match": "Match",
+    "category": "Category",
+    "team": "Team",
+    "player": "Player",
+    "stat": "Stat",
+    "betType": "Bet type",
+    "filter": "Filter"
+  },
+  "guards": {
+    "stepNotRelevant": "This step is not available for the current selection",
+    "matchMissing": "Select a match first",
+    "categoryMissing": "Select a category first",
+    "teamMissing": "Select a team first",
+    "playerMissing": "Select a player first",
+    "statMissing": "Select a stat first",
+    "betTypeMissing": "Select a bet type first"
+  },
+  "a11y": {
+    "playerPrefix": "Player",
+    "rolePrefix": "Role",
+    "bookmakerPrefix": "Bookmaker",
+    "linePrefix": "Line",
+    "oddPrefix": "Odd",
+    "bestBookmakerPrefix": "Best bookmaker"
+  },
+  "bestBookmakerBadge": "Best odds"
+}

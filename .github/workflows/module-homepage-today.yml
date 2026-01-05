@@ -1,0 +1,27 @@
+name: module-homepage-today
+
+on:
+  pull_request:
+    paths:
+      - 'src/modules/homepage/today/**'
+      - 'tsconfig.module-homepage-today.json'
+      - '.eslintrc.cjs'
+      - 'package.json'
+      - 'jest.config.*'
+      - 'tsconfig.json'
+
+jobs:
+  lint-type-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci
+      - name: Typecheck (module)
+        run: npx tsc -p tsconfig.module-homepage-today.json --noEmit
+      - name: Lint (module)
+        run: npx eslint "src/modules/homepage/today/**/*.{ts,tsx}" --max-warnings=0
+      - name: Test (module)
+        run: npx jest --ci --runInBand --detectOpenHandles --testPathPattern=src/modules/homepage/today/__tests__

@@ -1,0 +1,182 @@
+// File: src/modules/homepage/today/services/queries.ts
+// Descrizione: Servizio per il fetch della lista partite (finestra temporale) con validazione Zod.
+// Responsabilità: Query su fixtures + join teams/leagues, normalizzazione shape e validazione.
+// Utilizzo: import { fetchTodayMatches } from './queries';
+
+import { getSupabaseClient, type SupabaseClientType } from '@/core/supabase';
+import { logger } from '@/src/core/logger/logger';
+
+import { MatchListSchema, type Match } from './schemas';
+
+const SCOPE = 'Homepage.Today';
+
+type RawTeam = {
+  id?: number | string | null;
+  name?: string | null;
+  logo?: string | null;
+  image_path?: string | null; // fallback compat
+};
+
+type RawLeague = {
+  id?: number | string | null;
+  name?: string | null;
+  logo?: string | null;
+  image_path?: string | null; // fallback compat
+};
+
+type RawMatchRow = {
+  id?: number | string | null;
+  date?: string | null;
+  status?: string | null;
+  score_home?: number | null;
+  score_away?: number | null;
+  home_team?: RawTeam | null;
+  away_team?: RawTeam | null;
+  league?: RawLeague | null;
+};
+
+type FetchTodayMatchesParams = {
+  from: string;
+  to: string;
+  signal?: AbortSignal;
+  client?: SupabaseClientType;
+};
+
+export async function fetchTodayMatches(params: FetchTodayMatchesParams): Promise<Match[]> {
+  const supabaseClient = params.client ?? getSupabaseClient();
+
+  if (!supabaseClient) {
+    logger.error(`${SCOPE}.Fetch.Error`, { error: 'no-supabase-client' });
+    return [];
+  }
+
+  try {
+    const select = `
+      id,
+      date,
+      status,
+      score_home,
+      score_away,
+      home_team:teams!home_team_id(id, name, logo),
+      away_team:teams!away_team_id(id, name, logo),
+      league:leagues(id, name, logo)
+    `;
+
+    // Usa direttamente il range ISO UTC calcolato dal client (copre l'intera giornata locale dell'utente)
+    // Evitiamo conversioni a solo-data che possono introdurre off-by-one con i fusi orari.
+    const fromISO = params.from;
+    const toISO = params.to;
+    // Per log diagnostici manteniamo anche la sola data (utile per confronti rapidi nei log)
+    const dayFrom = new Date(fromISO).toISOString().slice(0, 10);
+    const nextDayIso = new Date(toISO).toISOString().slice(0, 10);
+
+    let query = supabaseClient
+      .from('fixtures')
+      .select(select)
+      .gte('date', fromISO)
+      .lt('date', toISO)
+      .order('date', { ascending: true });
+
+    // Collega AbortSignal se supportato dalla versione di postgrest-js
+    if (
+      params.signal &&
+      typeof (query as { abortSignal?: (signal: AbortSignal) => typeof query }).abortSignal ===
+        'function'
+    ) {
+      query = (query as { abortSignal: (signal: AbortSignal) => typeof query }).abortSignal(
+        params.signal,
+      );
+    }
+
+    const { data, error } = (await query) as { data: unknown; error: unknown };
+
+    if (error) {
+      logger.error(`${SCOPE}.Fetch.Error`, {
+        error: error instanceof Error ? error.message : String(error),
+        from: params.from,
+        to: params.to,
+      });
+      return [];
+    }
+
+    const rows = (Array.isArray(data) ? data : []) as RawMatchRow[];
+
+    const normalized: Match[] = rows.map((row, idx) => {
+      const home = row.home_team ?? null;
+      const away = row.away_team ?? null;
+      const league = row.league ?? null;
+
+      return {
+        id: String(row.id ?? idx),
+        date: row.date ?? null,
+        status: row.status ?? null,
+        score_home:
+          typeof row.score_home === 'number' && Number.isFinite(row.score_home)
+            ? row.score_home
+            : null,
+        score_away:
+          typeof row.score_away === 'number' && Number.isFinite(row.score_away)
+            ? row.score_away
+            : null,
+        home_team: home
+          ? {
+              id: String(home.id ?? ''),
+              name: String(home.name ?? ''),
+              logo: (home.logo ?? home.image_path ?? null) as string | null,
+            }
+          : null,
+        away_team: away
+          ? {
+              id: String(away.id ?? ''),
+              name: String(away.name ?? ''),
+              logo: (away.logo ?? away.image_path ?? null) as string | null,
+            }
+          : null,
+        league: league
+          ? {
+              id: String(league.id ?? ''),
+              name: String(league.name ?? ''),
+              logo: (league.logo ?? league.image_path ?? null) as string | null,
+            }
+          : null,
+      };
+    });
+
+    const parsed = MatchListSchema.safeParse(normalized);
+
+    if (!parsed.success) {
+      logger.error(`${SCOPE}.Fetch.Error`, {
+        error: parsed.error.message,
+        from: params.from,
+        to: params.to,
+      });
+      return [];
+    }
+
+    if (parsed.data.length === 0) {
+      logger.info(`${SCOPE}.Fetch.Empty`, {
+        from: params.from,
+        to: params.to,
+        dayFrom,
+        nextDayIso,
+      });
+    } else {
+      logger.info(`${SCOPE}.Fetch.Success`, {
+        from: params.from,
+        to: params.to,
+        dayFrom,
+        nextDayIso,
+        count: parsed.data.length,
+      });
+    }
+
+    return parsed.data;
+  } catch (err) {
+    logger.error(`${SCOPE}.Fetch.Error`, {
+      error: err instanceof Error ? err.message : String(err),
+      from: params.from,
+      to: params.to,
+    });
+    return [];
+  }
+}

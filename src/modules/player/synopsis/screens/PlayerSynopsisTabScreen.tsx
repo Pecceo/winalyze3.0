@@ -1,0 +1,235 @@
+// File: src/modules/player/synopsis/screens/PlayerSynopsisTabScreen.tsx
+// Descrizione: Schermata della tab “Panoramica” del giocatore (player/synopsis).
+// Responsabilità: Orchestrare fetching (usePlayerSynopsis), validare parametri, comporre UI (cards, superpoteri, campo posizioni, pro/contro).
+// Utilizzo: Invocata dalla route thin in app/ (tab Player), sostituisce solo la tab Panoramica mantenendo header/tabs legacy.
+
+// Import librerie di base
+import { useQueryClient } from '@tanstack/react-query';
+import React, { useEffect } from 'react';
+import { ScrollView, View, StyleSheet, Text } from 'react-native';
+import { z } from 'zod';
+
+// Import helper/utilità
+import { track } from '@/core/analytics';
+import { isPlayerSynopsisEnabled } from '@/core/flags';
+import { t } from '@/core/i18n';
+import { logger } from '@/core/logger/logger';
+import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
+
+// Import componenti/moduli interni
+// import { LoadingState } from '../components/LoadingState';
+import { PositionRatingsField, type PositionAverages } from '../components/PositionRatingsField';
+import { PositionRatingsFieldSkeleton } from '../components/PositionRatingsFieldSkeleton';
+import { ProsCons } from '../components/ProsCons';
+import { StatsCards, type StatCard } from '../components/StatsCards';
+import { StatsCardsSkeleton } from '../components/StatsCardsSkeleton';
+import { SuperpowersList } from '../components/SuperpowersList';
+import { colors, spacing } from '../constants/ui';
+import { usePlayerSynopsis } from '../hooks/usePlayerSynopsis';
+import { psy, registerPlayerSynopsisI18n } from '../i18n/register';
+
+// Schema Zod per validare i parametri della screen (guard locale)
+const ParamsSchema = z.object({
+  // accettiamo id numerico come stringa (coercion) e richiediamo positivo
+  playerId: z.union([
+    z.string().regex(/^\d+$/, 'numeric-string'),
+    z.coerce.number().int().positive(),
+  ]),
+  playerPositionName: z.string().optional(),
+});
+
+export function PlayerSynopsisTabScreen({
+  playerId,
+  playerPositionName,
+}: {
+  playerId: string;
+  playerPositionName?: string;
+}) {
+  registerPlayerSynopsisI18n();
+  // Stato e variabili locali — Feature flag
+  if (!isPlayerSynopsisEnabled()) {
+    track('Player.Synopsis.Disabled');
+    return <AppEmptyState title={psy('empty.disabled', 'Funzione non disponibile')} />;
+  }
+
+  // Route guard/param validation (locale alla screen)
+  const parsed = ParamsSchema.safeParse({ playerId, playerPositionName });
+  if (!parsed.success) {
+    logger.warn('PlayerSynopsisTabScreen: invalid params', { issues: parsed.error.issues });
+    track('Player.Synopsis.InvalidParams');
+    return <AppEmptyState title={psy('empty.generic', 'Nessun elemento disponibile.')} />;
+  }
+
+  const normalizedPlayerId = String(parsed.data.playerId);
+
+  // Stato: data fetching orchestrato dall’hook del modulo
+  const { overview, detailed, sidelined, ratings, superpowers, prosCons } = usePlayerSynopsis(
+    normalizedPlayerId,
+    parsed.data.playerPositionName,
+  );
+
+  // Prefetch: quando la screen si monta, anticipa overview/detailed/sidelined/superpowers
+  const queryClient = useQueryClient();
+  useEffect(() => {
+    const id = normalizedPlayerId;
+    // Evita prefetch se già in cache con dati
+    if (!(overview.data && detailed.data)) {
+      // Chiavi dal modulo
+      // Nota: importiamo queryKeys dal barrel del modulo per evitare path lunghi
+      import('../services/queryKeys').then(({ queryKeys }) => {
+        queryClient.prefetchQuery({ queryKey: queryKeys.overview(id) });
+        queryClient.prefetchQuery({ queryKey: queryKeys.detailed(id) });
+        queryClient.prefetchQuery({ queryKey: queryKeys.sidelinedCount(id) });
+        queryClient.prefetchQuery({ queryKey: queryKeys.superpowers(id) });
+      });
+    }
+  }, [normalizedPlayerId]);
+
+  const isLoading =
+    overview.isLoading ||
+    detailed.isLoading ||
+    sidelined.isLoading ||
+    ratings.isLoading ||
+    superpowers.isLoading;
+  const error =
+    overview.error || detailed.error || sidelined.error || ratings.error || superpowers.error;
+  const isError = Boolean(error);
+  const isEmpty = !overview.data && !detailed.data;
+
+  // Render: stati globali gestiti da QueryState
+
+  // Derivati UI
+  // overview.data è un array di righe validate (OverviewStats[]).
+  const overviewRow = Array.isArray(overview.data) ? overview.data[0] : undefined;
+  const nf2 = new Intl.NumberFormat('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const nf0 = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 0 });
+  const nd = t('common.nd', 'N/D');
+
+  const cards: StatCard[] = overviewRow
+    ? [
+        {
+          key: 'matches',
+          label: psy('cards.matches', 'Partite'),
+          value: nf0.format(overviewRow.matches_played ?? 0),
+        },
+        {
+          key: 'minutes',
+          label: psy('cards.minutes', 'Minuti'),
+          value: nf0.format(overviewRow.minutes_played_avg ?? 0),
+        },
+        {
+          key: 'rating',
+          label: psy('cards.rating', 'Valutazione'),
+          value:
+            overviewRow.rating_avg === null || overviewRow.rating_avg === undefined
+              ? nd
+              : nf2.format(Number(overviewRow.rating_avg)),
+        },
+        {
+          key: 'goals',
+          label: psy('cards.goals', 'Gol'),
+          value: nf0.format(overviewRow.total_goals ?? 0),
+        },
+        {
+          key: 'assists',
+          label: psy('cards.assists', 'Assist'),
+          value: nf0.format(overviewRow.total_assists ?? 0),
+        },
+        {
+          key: 'cards',
+          label: psy('cards.cards', 'Cartellini'),
+          value: `${nf0.format(overviewRow.total_yellow_cards ?? 0)}/${nf0.format(overviewRow.total_red_cards ?? 0)}`,
+        },
+      ]
+    : [];
+
+  const positionMap: PositionAverages = (ratings.data ?? []).reduce<PositionAverages>((acc, r) => {
+    acc[r.position] = { avg: r.averageRating, count: r.matchesPlayed };
+    return acc;
+  }, {});
+
+  // Render JSX
+  return (
+    <QueryState
+      isLoading={isLoading}
+      error={isError ? error : null}
+      isEmpty={isEmpty}
+      renderLoading={() => (
+        <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+          <Text style={styles.header}>{psy('title', 'Panoramica')}</Text>
+          <StatsCardsSkeleton />
+          <SuperpowersList
+            items={[]}
+            error={Boolean(superpowers.error)}
+            onRetry={() => superpowers.refetch()}
+          />
+          <PositionRatingsFieldSkeleton />
+          <ProsCons data={{ pros: [], cons: [] }} />
+          <View style={{ height: spacing.xl }} />
+        </ScrollView>
+      )}
+      renderError={() => (
+        <AppErrorState title={psy('error.generic', 'Si è verificato un errore')} />
+      )}
+      renderEmpty={() => (
+        <AppEmptyState title={psy('empty.generic', 'Nessun elemento disponibile.')} />
+      )}
+    >
+      <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+        <Text style={styles.header}>{psy('title', 'Panoramica')}</Text>
+
+        {/* Stats cards con fallback locale */}
+        {overview.error ? (
+          <View style={styles.errorCardRow}>
+            <Text style={styles.errorText}>
+              {psy('cards.error', 'Impossibile caricare statistiche')}
+            </Text>
+            <Text
+              accessibilityRole="button"
+              style={styles.retryLink}
+              onPress={() => overview.refetch?.()}
+            >
+              {t('common.retry', 'Riprova')}
+            </Text>
+          </View>
+        ) : cards.length > 0 ? (
+          <StatsCards cards={cards} />
+        ) : null}
+
+        {/* Superpowers */}
+        <SuperpowersList
+          items={superpowers.data ?? []}
+          error={Boolean(superpowers.error)}
+          onRetry={() => superpowers.refetch()}
+        />
+
+        {/* Field ratings */}
+        <PositionRatingsField
+          positions={positionMap}
+          error={Boolean(ratings.error)}
+          onRetry={() => ratings.lineupsQuery.refetch()}
+        />
+
+        {/* Pros & Cons */}
+        <ProsCons data={prosCons} />
+
+        <View style={{ height: spacing.xl }} />
+      </ScrollView>
+    </QueryState>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { backgroundColor: colors.bg, flex: 1 },
+  content: { padding: spacing.lg },
+  errorCardRow: { alignItems: 'center', backgroundColor: colors.bg, borderRadius: 12, flexDirection: 'row', gap: spacing.sm, justifyContent: 'center', marginBottom: spacing.xl, padding: spacing.lg },
+  errorText: { color: colors.danger, fontSize: 14 },
+  header: {
+    color: colors.accent,
+    fontSize: 20,
+    fontWeight: '700',
+    marginBottom: spacing.lg,
+    textAlign: 'center',
+  },
+  retryLink: { color: colors.accent, fontSize: 14, fontWeight: '600', textDecorationLine: 'underline' },
+});

@@ -1,0 +1,26 @@
+import { render } from '@testing-library/react-native';
+import React from 'react';
+
+import { MatchCard } from '../components/MatchCard';
+import type { MatchData } from '../types';
+
+const match: MatchData = {
+  id: 1,
+  date: '2024-01-01T00:00:00Z',
+  home_team_id: 10,
+  away_team_id: 20,
+  home_team: { name: 'Home', logo: '' },
+  away_team: { name: 'Away', logo: '' },
+  match_statistics: { shots_home: 8, shots_away: 5 },
+};
+
+const getValue = () => '8 - 5';
+const getBorderColor = () => '#10b981';
+
+test('MatchCard renders opponent and value', () => {
+  const { getByText } = render(
+    <MatchCard match={match} teamId={'10'} getValue={getValue} getBorderColor={getBorderColor} />,
+  );
+  expect(getByText(/Away/)).toBeTruthy();
+  expect(getByText(/8 - 5/)).toBeTruthy();
+});

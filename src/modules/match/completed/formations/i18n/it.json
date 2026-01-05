@@ -1,0 +1,23 @@
+{
+  "disabled": "Funzione temporaneamente disabilitata",
+  "loading": "Caricamento formazioni...",
+  "error": {
+    "generic": "Si e verificato un errore"
+  },
+  "subs": {
+    "loading": "Caricamento sostituzioni...",
+    "error": {
+      "generic": "Errore nel caricamento sostituzioni"
+    },
+    "empty": "Nessuna sostituzione disponibile",
+    "filter": {
+      "home": "Casa",
+      "away": "Trasferta",
+      "all": "Tutte"
+    }
+  },
+  "modal": {
+    "close": "Chiudi",
+    "openProfile": "Apri profilo"
+  }
+}

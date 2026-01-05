@@ -1,0 +1,118 @@
+{
+  "logout": {
+    "label": "Se déconnecter",
+    "confirmTitle": "Confirmer la déconnexion ?",
+    "confirmMessage": "La déconnexion vous redirigera vers l'écran de connexion.",
+    "cancel": "Annuler",
+    "ok": "Se déconnecter"
+  },
+  "disabled": "Fonction temporairement désactivée",
+  "back": "Retour",
+  "home": "Accueil",
+  "preferences": {
+    "save": "Enregistrer les modifications",
+    "saved": "Préférences enregistrées"
+  },
+  "email": {
+    "changeTitle": "Changer l'email",
+    "changeCta": "Changer l'email",
+    "newPlaceholder": "Nouvel email",
+    "verifyTitle": "Vérifier l'email",
+    "verifyMessage": "Si nécessaire, vérifiez votre nouvel email pour confirmer le changement."
+  },
+  "password": {
+    "changeTitle": "Changer le mot de passe",
+    "changeCta": "Changer le mot de passe",
+    "newPlaceholder": "Nouveau mot de passe",
+    "confirmPlaceholder": "Confirmer le mot de passe",
+    "mismatchTitle": "Erreur",
+    "mismatchMessage": "Les mots de passe ne correspondent pas",
+    "changedTitle": "Mot de passe mis à jour",
+    "changedMessage": "Votre mot de passe a été mis à jour."
+  },
+  "backupCodes": {
+    "title": "Codes de sauvegarde",
+    "caption": "Utilisez un code si vous n'avez pas accès au 2FA.",
+    "regenerateCta": "Régénérer les codes",
+    "regeneratedTitle": "Nouveaux codes générés",
+    "regeneratedMessage": "Conservez-les en lieu sûr."
+  },
+  "menu": {
+    "profile": {
+      "title": "Profil personnel",
+      "subtitle": "Modifiez vos informations"
+    },
+    "changePassword": {
+      "title": "Changer le mot de passe",
+      "subtitle": "Mettre à jour votre mot de passe"
+    },
+    "changeEmail": {
+      "title": "Changer l'email",
+      "subtitle": "Mettre à jour votre adresse email"
+    },
+    "backupCodes": {
+      "title": "Codes de sauvegarde",
+      "subtitle": "Générez et enregistrez les codes d'urgence"
+    }
+  },
+  "profile": {
+    "title": "Profil",
+    "birthDate": {
+      "title": "Date de naissance",
+      "placeholder": "JJ-MM-AAAA",
+      "missing": "Non définie",
+      "invalid": "Date invalide",
+      "cta": "Enregistrer la date",
+      "saved": "Date de naissance mise à jour"
+    },
+    "badge": {
+      "minor": "Accès limité",
+      "adult": "18+"
+    }
+  },
+  "sections": {
+    "preferences": "Préférences",
+    "security": "Sécurité",
+    "legal": "Mentions légales"
+  },
+  "language": {
+    "title": "Langue",
+    "subtitle": "Choisissez votre langue préférée",
+    "placeholder": "Sélectionnez une langue",
+    "it": "Italien",
+    "en": "Anglais",
+    "de": "Allemand",
+    "fr": "Français",
+    "es": "Espagnol",
+    "pt": "Portugais"
+  },
+  "legal": {
+    "terms": "Conditions d'utilisation",
+    "privacy": "Politique de confidentialité",
+    "responsible": "Jeu responsable"
+  },
+  "user": {
+    "unknownName": "Utilisateur",
+    "demoEmail": "demo@winalyze.com"
+  },
+  "plan": {
+    "label": "Offre",
+    "unknown": "Indisponible",
+    "free": "Offre gratuite"
+  },
+  "loading": "Chargement…",
+  "empty": {
+    "title": "Aucune donnée disponible",
+    "subtitle": "Il n'y a aucune information à afficher pour le moment.",
+    "cta": "Réessayer"
+  },
+  "error": {
+    "genericTitle": "Erreur",
+    "title": "Une erreur est survenue",
+    "subtitle": "Un problème est survenu. Veuillez réessayer plus tard.",
+    "network": "Problème de connexion. Vérifiez votre réseau et réessayez.",
+    "session": "Session expirée ou invalide. Veuillez vous reconnecter.",
+    "rateLimit": "Trop de requêtes. Veuillez patienter et réessayer."
+  },
+  "retry": "Réessayer"
+}

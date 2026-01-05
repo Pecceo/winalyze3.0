@@ -1,0 +1,19 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "baseUrl": "."
+  },
+  "include": [
+    "src/modules/team/roster/**/*",
+    "src/shared/utils/**/*",
+    "src/shared/i18n/**/*",
+    "src/core/flags/**/*",
+    "src/core/i18n/**/*",
+    "src/core/analytics/**/*"
+  ],
+  "exclude": [
+    "src/modules/team/roster/tests/**"
+  ]
+}

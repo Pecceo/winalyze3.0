@@ -1,0 +1,29 @@
+name: ci-team-formations
+
+on:
+  pull_request:
+    paths:
+      - 'src/modules/team/formations/**'
+      - 'tsconfig.module-team-formations.json'
+      - 'package.json'
+      - 'yarn.lock'
+      - 'pnpm-lock.yaml'
+      - 'docs/**'
+  push:
+    branches: [ main ]
+    paths:
+      - 'src/modules/team/formations/**'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - run: npm ci
+      - run: npm run typecheck:team-formations
+      - run: npm run lint:team-formations -- --max-warnings=0
+      - run: npm run test:team-formations

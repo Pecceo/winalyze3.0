@@ -1,0 +1,62 @@
+{
+  "loading": "Caricamento statistiche...",
+  "empty": "Nessun dato disponibile",
+  "error": {
+    "generic": "Si è verificato un errore"
+  },
+  "retry": "Riprova",
+  "filters": {
+    "all": "Tutte",
+    "home": "Casa",
+    "away": "Trasferta"
+  },
+  "toggle": {
+    "avg": "Media"
+  },
+  "suggest": {
+    "filter": "Cambia filtro",
+    "per90": "Disattiva per90"
+  },
+  "fallback": {
+    "per90ToAvg": "Dati per90 non disponibili: mostrando media"
+  },
+  "sections": {
+    "offensive": "Offensiva",
+    "passing": "Passaggi",
+    "duels": "Duelli",
+    "defense": "Difesa",
+    "goalkeeper": "Portiere"
+  },
+  "fields": {
+    "shots_total": "Tiri Totali",
+    "shots_on_target": "Tiri in Porta",
+    "shots_off_target": "Tiri fuori",
+    "key_passes": "Passaggi chiave",
+    "accurate_passes": "Passaggi riusciti",
+    "accurate_passes_percentage": "Precisione passaggi",
+    "passes": "Passaggi",
+    "passes_in_final_third": "Passaggi terzo finale",
+    "dribble_attemps": "Dribbling tentati",
+    "successful_dribbles": "Dribbling riusciti",
+    "dribbled_past": "Dribbling subiti",
+    "interceptions": "Intercetti",
+    "tackles": "Contrasti",
+    "tackles_won": "Contrasti vinti",
+    "tackles_won_percentage": "Contrasti vinti %",
+    "total_duels": "Duelli totali",
+    "duels_won": "Duelli vinti",
+    "duels_lost": "Duelli persi",
+    "areals_won": "Duelli aerei vinti",
+    "areals_lost": "Duelli aerei persi",
+    "areals_won_percentage": "Duelli aerei vinti %",
+    "fouls": "Falli",
+    "fouls_drawn": "Falli subiti",
+    "long_balls": "Lanci lunghi",
+    "long_balls_won": "Lanci lunghi riusciti",
+    "long_balls_percentage": "Lanci lunghi %",
+    "backward_passes": "Retropassaggi",
+    "possession_lost": "Palle perse",
+    "ball_recovery": "Palle recuperate",
+    "saves": "Parate"
+  }
+}

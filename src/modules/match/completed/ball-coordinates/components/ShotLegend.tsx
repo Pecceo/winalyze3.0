@@ -1,0 +1,66 @@
+// File: src/modules/match/completed/ball-coordinates/components/ShotLegend.tsx
+// Descrizione: Legenda dei colori associati all'esito dei tiri (goal, parata, fuori, ecc.).
+// Responsabilità: Mostrare palette e label i18n degli esiti possibili.
+// Utilizzo: Componente presentazionale usato da MatchBallCoordinatesTabScreen.
+
+// Import librerie di base
+import React from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+
+// Import stili o tema
+import { colors, radius, spacing, typography } from '../constants/ui';
+// Import componenti/moduli interni
+import { bc } from '../i18n/register';
+import { SHOT_OUTCOME_COLORS } from '../utils/shots';
+
+// Nome e ruolo: ShotLegend — legenda di supporto alla lettura dei marker.
+// Quando viene usata: sotto al navigatore dei tiri.
+// Note tecniche: keys e label i18n mantenute in utils/ui.
+export function ShotLegend() {
+  const rows: Array<{ key: keyof typeof SHOT_OUTCOME_COLORS; labelKey: string }> = [
+    { key: 'goal', labelKey: 'outcome.goal' },
+    { key: 'save', labelKey: 'outcome.save' },
+    { key: 'miss', labelKey: 'outcome.miss' },
+    { key: 'block', labelKey: 'outcome.block' },
+    { key: 'post', labelKey: 'outcome.post' },
+  ];
+  return (
+    <View style={styles.container}>
+      {rows.map((r) => (
+        <View key={r.key} style={styles.row}>
+          <View style={[styles.dot, { backgroundColor: SHOT_OUTCOME_COLORS[r.key] }]} />
+          <Text allowFontScaling maxFontSizeMultiplier={2} style={styles.text}>
+            {bc(r.labelKey)}
+          </Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    backgroundColor: colors.card,
+    borderColor: colors.border,
+    borderRadius: radius.sm,
+    borderWidth: 1,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.md,
+    padding: spacing.md,
+  },
+  dot: {
+    borderRadius: radius.pill,
+    height: 10,
+    marginRight: spacing.xs,
+    width: 10,
+  },
+  row: {
+    alignItems: 'center',
+    flexDirection: 'row',
+  },
+  text: {
+    color: colors.subText,
+    fontSize: typography.caption,
+  },
+});

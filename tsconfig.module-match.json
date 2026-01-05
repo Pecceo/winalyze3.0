@@ -1,0 +1,20 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true
+  },
+  "include": [
+    "src/modules/match/**/*",
+    "src/modules/match/completed/events/types/stubs/react-native.d.ts",
+    "src/core/logger/**/*",
+    "src/core/analytics/**/*",
+    "src/core/flags/**/*",
+    "src/core/i18n/**/*",
+    "src/core/supabase/**/*",
+    "src/shared/**/*",
+    "app/components/EventIcon.tsx"
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "disabled": "Shot coordinates unavailable",
+  "disabledSubtitle": "The feature is temporarily disabled for this match.",
+  "loading": "Loading shot coordinates...",
+  "error": {
+    "generic": "We could not load the shot data.",
+    "tryAgain": "Please try again later while we refresh the data."
+  },
+  "tableMissing": {
+    "title": "Data not synced yet",
+    "subtitle": "Shot coordinates are not available for this match yet. Come back soon."
+  },
+  "empty": "No shots were recorded for this match.",
+  "unknown": "Not available",
+  "outcome": {
+    "goal": "Goal",
+    "save": "Save",
+    "miss": "Missed shot",
+    "block": "Blocked shot",
+    "post": "Post / Bar",
+    "assisted": "Assisted"
+  },
+  "situation": {
+    "freeKick": "Free kick",
+    "setPiece": "Set piece",
+    "fastBreak": "Fast break",
+    "corner": "Corner kick",
+    "openPlay": "Open play",
+    "penalty": "Penalty"
+  },
+  "bodyPart": {
+    "head": "Head",
+    "leftFoot": "Left foot",
+    "rightFoot": "Right foot",
+    "chest": "Chest",
+    "other": "Other"
+  },
+  "modal": {
+    "player": "Player",
+    "team": "Team",
+    "minute": "Minute",
+    "situation": "Situation",
+    "bodyPart": "Body part"
+  },
+  "navigator": {
+    "prev": "Previous shot",
+    "next": "Next shot",
+    "label": "Shot {x} of {y}"
+  },
+  "filters": {
+    "home": "Home",
+    "away": "Away"
+  },
+  "a11y": {
+    "marker": "Shot at minute {m}, outcome {o}",
+    "modalOpened": "Shot details opened",
+    "modalClosed": "Shot details closed"
+  }
+}

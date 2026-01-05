@@ -1,0 +1,106 @@
+{
+  "brand": "WinAlyze",
+  "tagline": "Sports data, sharper decisions",
+  "login": {
+    "title": "Welcome back",
+    "subtitle": "Sign in to continue",
+    "cta": "Sign in",
+    "noAccount": "No account yet?",
+    "createAccount": "Create account",
+    "forgot": "Forgot password?"
+  },
+  "biometric": {
+    "cta": "Use biometrics",
+    "prompt": {
+      "title": "Enable biometric login?",
+      "message": "You can sign in faster with Face ID or Touch ID.",
+      "allow": "Yes, enable",
+      "skip": "Not now"
+    },
+    "auth": {
+      "prompt": "Unlock with biometrics",
+      "cancel": "Cancel",
+      "fallback": "Use device passcode"
+    },
+    "errors": {
+      "unavailable": "Biometrics are not available on this device.",
+      "noSession": "No saved session. Sign in with email and password.",
+      "failed": "Authentication failed",
+      "locked": "Biometrics are locked. Sign in with email and password.",
+      "unknown": "Something went wrong"
+    }
+  },
+  "register": {
+    "title": "Create your account",
+    "subtitle": "Essential details to get started",
+    "cta": "Create account",
+    "haveAccount": "Already have an account?",
+    "goLogin": "Sign in",
+    "usernameHint": "Letters and numbers only, 3-20"
+  },
+  "forgot": {
+    "title": "Reset your password",
+    "subtitle": "We will send you a secure link",
+    "cta": "Send link"
+  },
+  "checkEmail": {
+    "title": "Check your email",
+    "signupSubtitle": "We sent a confirmation link to {{email}}",
+    "resetSubtitle": "We sent a reset link to {{email}}",
+    "cta": "Back to login"
+  },
+  "confirm": {
+    "title": "Confirm email",
+    "subtitle": "We are verifying your email",
+    "successTitle": "Email confirmed",
+    "successSubtitle": "You can now access your account.",
+    "invalidLink": "Invalid or expired link",
+    "cta": "Continue"
+  },
+  "reset": {
+    "title": "New password",
+    "subtitle": "Set a strong password",
+    "cta": "Update password",
+    "successTitle": "Password updated",
+    "successSubtitle": "You can now sign in with your new password.",
+    "invalidLink": "Invalid or expired link"
+  },
+  "fields": {
+    "email": "Email",
+    "password": "Password",
+    "confirmPassword": "Confirm password",
+    "birthDate": "Birth date",
+    "username": "Username",
+    "country": "Nationality"
+  },
+  "placeholders": {
+    "email": "name@example.com",
+    "password": "Minimum 8 characters",
+    "confirmPassword": "Repeat your password",
+    "birthDate": "DD-MM-YYYY",
+    "username": "Your username",
+    "country": "Select nationality"
+  },
+  "errors": {
+    "invalidEmail": "Invalid email",
+    "invalidPassword": "Password too short",
+    "passwordMismatch": "Passwords do not match",
+    "invalidUsername": "Invalid username",
+    "usernameTaken": "Username already in use",
+    "invalidBirthDate": "Invalid birth date",
+    "countryRequired": "Select a nationality",
+    "invalidCredentials": "Incorrect email or password",
+    "emailNotConfirmed": "Email not confirmed. Check your inbox.",
+    "weakPassword": "Password too weak",
+    "emailInUse": "An account with this email already exists",
+    "network": "Network error. Try again.",
+    "unknown": "Something went wrong"
+  },
+  "country": {
+    "search": "Search country",
+    "empty": "No results"
+  },
+  "footer": {
+    "terms": "By continuing you accept Terms and Privacy"
+  }
+}

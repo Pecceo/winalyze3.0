@@ -1,0 +1,62 @@
+name: CI (match/upcoming/compare)
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'src/modules/match/upcoming/compare/**'
+      - 'src/modules/match/shared/**'
+      - 'src/modules/match/upcoming/shared/**'
+      - 'src/modules/match/completed/shared/**'
+      - 'src/shared/**'
+      - 'src/core/**'
+      - 'app/lib/supabase.ts'
+      - 'tsconfig.module-match-upcoming-compare.json'
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'src/modules/match/upcoming/compare/**'
+      - 'src/modules/match/shared/**'
+      - 'src/modules/match/upcoming/shared/**'
+      - 'src/modules/match/completed/shared/**'
+      - 'src/shared/**'
+      - 'src/core/**'
+      - 'app/lib/supabase.ts'
+      - 'tsconfig.module-match-upcoming-compare.json'
+
+jobs:
+  typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - run: npm ci
+      - name: Typecheck module
+        run: npx tsc -p tsconfig.module-match-upcoming-compare.json --noEmit
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - run: npm ci
+      - name: Lint module (no warnings)
+        run: npx eslint "src/modules/match/upcoming/compare/**/*.{ts,tsx}" --max-warnings=0
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - run: npm ci
+      - name: Run tests (module scope)
+        run: npm test -- --ci --reporters=default --reporters=jest-junit --testPathPattern="src/modules/match/upcoming/compare/__tests__"

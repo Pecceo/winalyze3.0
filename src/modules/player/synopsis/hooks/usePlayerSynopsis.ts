@@ -1,0 +1,195 @@
+// File: src/modules/player/synopsis/hooks/usePlayerSynopsis.ts
+// Descrizione: Hook orchestratore per la tab Panoramica del giocatore.
+// Responsabilità: Combinare overview, detailed, sidelined, superpowers e position ratings; tracciare analytics; log errori.
+// Utilizzo: Usato dalla screen PlayerSynopsisTabScreen.
+
+import { useQuery } from '@tanstack/react-query';
+import { useEffect } from 'react';
+
+// Import helper/utilità
+import { track } from '@/core/analytics';
+import { logger } from '@/core/logger/logger';
+
+// Import interni modulo
+import { psy } from '../i18n/register';
+import { getDetailedStats } from '../services/getDetailedStats';
+import { getOverviewStats } from '../services/getOverviewStats';
+import { getSidelinedCount } from '../services/getSidelinedCount';
+import { getSuperpowers } from '../services/getSuperpowers';
+import { queryKeys } from '../services/queryKeys';
+import type { OverviewStats, DetailedStats } from '../services/schemas';
+
+import { usePositionRatings } from './usePositionRatings';
+import { useProsCons } from './useProsCons';
+
+function mapRole(positionName?: string): 'GK' | 'DEF' | 'MID' | 'FWD' | undefined {
+  const name = (positionName ?? '').toLowerCase();
+  if (!name) return undefined;
+  if (name.includes('goalkeeper') || name.includes('portiere')) return 'GK';
+  if (name.includes('defender') || name.includes('difensore') || name.includes('back')) return 'DEF';
+  if (
+    name.includes('midfielder') ||
+    name.includes('centrocampista') ||
+    name.includes('mezzala') ||
+    name.includes('regista')
+  )
+    return 'MID';
+  if (name.includes('forward') || name.includes('attaccante') || name.includes('wing')) return 'FWD';
+  return undefined;
+}
+
+export function usePlayerSynopsis(playerId: string, playerPositionName?: string) {
+  const t = psy;
+  // Stato: query principali
+  const overview = useQuery<OverviewStats[]>({
+    queryKey: queryKeys.overview(playerId),
+    queryFn: ({ signal }: { signal?: AbortSignal }) => getOverviewStats(playerId, signal),
+    staleTime: 20 * 60 * 1000, // 20 min
+    gcTime: 24 * 60 * 60 * 1000, // 24 h
+    enabled: !!playerId,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: true,
+    // Callbacks spostati in useEffect per compatibilità con la versione di React Query
+  });
+
+  const detailed = useQuery<DetailedStats[]>({
+    queryKey: queryKeys.detailed(playerId),
+    queryFn: ({ signal }: { signal?: AbortSignal }) => getDetailedStats(playerId, signal),
+    staleTime: 20 * 60 * 1000,
+    gcTime: 24 * 60 * 60 * 1000,
+    enabled: !!playerId,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: true,
+    // Callbacks spostati in useEffect per compatibilità
+  });
+
+  const sidelined = useQuery<number>({
+    queryKey: queryKeys.sidelinedCount(playerId),
+    queryFn: ({ signal }: { signal?: AbortSignal }) => getSidelinedCount(playerId, signal),
+    staleTime: 20 * 60 * 1000,
+    gcTime: 24 * 60 * 60 * 1000,
+    enabled: !!playerId,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: true,
+    // Callbacks spostati in useEffect
+  });
+
+  const superpowers = useQuery<string[]>({
+    queryKey: queryKeys.superpowers(playerId),
+    queryFn: ({ signal }: { signal?: AbortSignal }) => getSuperpowers(playerId, signal),
+    staleTime: 20 * 60 * 1000,
+    gcTime: 24 * 60 * 60 * 1000,
+    enabled: !!playerId,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: true,
+    // Callbacks spostati in useEffect
+  });
+
+  const ratings = usePositionRatings(playerId);
+
+  // Derivati: pro/contro
+  const roleVal = mapRole(playerPositionName);
+  const prosCons = useProsCons(
+    (Array.isArray(detailed.data) ? detailed.data[0] : null) ?? null,
+    (Array.isArray(overview.data) ? overview.data[0] : null) ?? null,
+    {
+      isGoalkeeper: playerPositionName === 'Goalkeeper',
+      sidelinedCount: typeof sidelined.data === 'number' ? sidelined.data : 0,
+      ...(roleVal ? { role: roleVal } : {}),
+    },
+  );
+
+  // Effetti: analytics e logging
+  useEffect(() => {
+    track('Player.Synopsis.Opened');
+  }, []);
+
+  useEffect(() => {
+    if (prosCons.pros.length || prosCons.cons.length) {
+      track('Player.Synopsis.ProsCons.Generated');
+    }
+  }, [prosCons.pros.length, prosCons.cons.length]);
+  // Effetti: logging di successo/errore per singole query
+  useEffect(() => {
+    if (Array.isArray(overview.data)) {
+      logger.info('Player.Synopsis.Overview.onSuccess', { playerId, count: overview.data.length });
+      track('Player.Synopsis.Overview.Success');
+    }
+    if (overview.error) {
+      logger.error('Player.Synopsis.Overview.onError', { playerId, error: overview.error });
+      track('Player.Synopsis.Overview.Error');
+    }
+  }, [overview.data, overview.error]);
+
+  useEffect(() => {
+    if (Array.isArray(detailed.data)) {
+      logger.info('Player.Synopsis.Detailed.onSuccess', { playerId, count: detailed.data.length });
+      track('Player.Synopsis.Detailed.Success');
+    }
+    if (detailed.error) {
+      logger.error('Player.Synopsis.Detailed.onError', { playerId, error: detailed.error });
+      track('Player.Synopsis.Detailed.Error');
+    }
+  }, [detailed.data, detailed.error]);
+
+  useEffect(() => {
+    if (typeof sidelined.data === 'number') {
+      logger.info('Player.Synopsis.Sidelined.onSuccess', { playerId, count: sidelined.data });
+      track('Player.Synopsis.Sidelined.Success');
+    }
+    if (sidelined.error) {
+      logger.error('Player.Synopsis.Sidelined.onError', { playerId, error: sidelined.error });
+      track('Player.Synopsis.Sidelined.Error');
+    }
+  }, [sidelined.data, sidelined.error]);
+
+  useEffect(() => {
+    if (Array.isArray(superpowers.data)) {
+      logger.info('Player.Synopsis.Superpowers.onSuccess', { playerId, count: superpowers.data.length });
+      track('Player.Synopsis.Superpowers.Success');
+    }
+    if (superpowers.error) {
+      logger.error('Player.Synopsis.Superpowers.onError', { playerId, error: superpowers.error });
+      track('Player.Synopsis.Superpowers.Error');
+    }
+  }, [superpowers.data, superpowers.error]);
+
+  useEffect(() => {
+    if ((ratings.data ?? []).length > 0) {
+      track('Player.Synopsis.PositionRatings.Rendered');
+    }
+  }, [ratings.data]);
+
+  // Log error analytics
+  useEffect(() => {
+    const anyError =
+      overview.error || detailed.error || sidelined.error || ratings.error || superpowers.error;
+    if (anyError) {
+      logger.error('Player.Synopsis.Error', {
+        scope: 'usePlayerSynopsis',
+        message: (anyError as Error)?.message,
+        overviewError: overview.error,
+        detailedError: detailed.error,
+        sidelinedError: sidelined.error,
+        ratingsError: ratings.error,
+        superpowersError: superpowers.error,
+      });
+    }
+  }, [overview.error, detailed.error, sidelined.error, ratings.error, superpowers.error]);
+
+  // Stato aggregato
+  const loading = overview.isLoading || detailed.isLoading || sidelined.isLoading || ratings.isLoading || superpowers.isLoading;
+  const error = overview.error || detailed.error || sidelined.error || ratings.error || superpowers.error || null;
+
+  return {
+    t,
+    overview,
+    detailed,
+    sidelined,
+    ratings,
+    superpowers,
+    prosCons,
+    loading,
+    error,
+  } as const;
+}

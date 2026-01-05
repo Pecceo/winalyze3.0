@@ -1,0 +1,174 @@
+// File: src/modules/homepage/price/screens/PriceScreen.tsx
+// Descrizione: Schermata UI della tab "Prezzi" con slider orizzontale dei piani.
+// Responsabilità: Caricare piani, tracciare opened, applicare guard e mostrare UI.
+
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { FlatList, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { isPriceEnabled } from '@/core/flags';
+import { Text as AppText, useAppTheme } from '@/core/theme';
+import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
+
+import { LoadingState } from '../components/LoadingState';
+import { PlanCard } from '../components/PlanCard';
+import { hp, registerHomepagePriceI18n } from '../i18n/register';
+import {
+  trackOpened,
+  trackNavigateCheckout,
+  trackPlanSelected,
+  trackTimeOnPage,
+} from '../services/queries';
+import type { Plan } from '../services/schemas';
+import { usePlans } from '../hooks/usePlans';
+
+export function PriceScreen(): React.JSX.Element {
+  registerHomepagePriceI18n();
+  const theme = useAppTheme();
+  const { width, height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const [selected, setSelected] = useState<string | null>(null);
+  const listRef = useRef<FlatList<Plan> | null>(null);
+  const enabled = isPriceEnabled();
+  const { data: plans, loading, error, refetch } = usePlans(enabled);
+
+  useEffect(() => {
+    if (enabled) trackOpened();
+  }, [enabled]);
+
+  useEffect(() => {
+    if (!enabled) return;
+    const start = Date.now();
+    return () => {
+      const ms = Date.now() - start;
+      trackTimeOnPage(ms);
+    };
+  }, [enabled]);
+
+  useEffect(() => {
+    if (!selected) return;
+    const keys = new Set(plans.map((p: Plan) => p.id ?? p.name));
+    if (!keys.has(selected)) setSelected(null);
+  }, [plans, selected]);
+
+  const layout = useMemo(() => {
+    const safeWidth = Math.max(width, 320);
+    const safeHeight = Math.max(height, 640);
+    const cardGap = theme.spacing.md;
+    const peek = Math.max(theme.spacing['2xl'], cardGap + theme.spacing.sm);
+    const maxCardWidth = 420;
+    const cardWidth = Math.min(safeWidth - peek * 2, maxCardWidth);
+    const sidePadding = Math.max((safeWidth - cardWidth) / 2, peek);
+    const cardHeight = Math.min(safeHeight * 0.68, 560);
+    return { sidePadding, cardGap, cardWidth, cardHeight };
+  }, [height, theme, width]);
+
+  const styles = useMemo(() => {
+    return StyleSheet.create({
+      center: { alignItems: 'center', flex: 1, justifyContent: 'center' },
+      disabledWrap: { alignItems: 'center', flex: 1, justifyContent: 'center' },
+      header: {
+        paddingHorizontal: theme.spacing.lg,
+        paddingTop: theme.spacing.lg,
+      },
+      listContent: {
+        paddingTop: theme.spacing.xl,
+      },
+      safeArea: { flex: 1 },
+    });
+  }, [theme]);
+
+  const onSelect = useCallback(
+    (key: string, index: number) => {
+      setSelected((prev) => (prev === key ? null : key));
+      trackPlanSelected(key);
+      listRef.current?.scrollToIndex({ index, animated: true });
+    },
+    [setSelected],
+  );
+
+  const snapOffsets = useMemo(() => {
+    const interval = layout.cardWidth + layout.cardGap;
+    return plans.map((_, index) => index * interval);
+  }, [layout.cardGap, layout.cardWidth, plans]);
+
+  const getItemLayout = useCallback(
+    (_: ArrayLike<Plan> | null | undefined, index: number) => {
+      const length = layout.cardWidth + layout.cardGap;
+      return { length, offset: length * index, index };
+    },
+    [layout.cardGap, layout.cardWidth],
+  );
+
+  if (!enabled) {
+    return (
+      <View style={styles.disabledWrap}>
+        <AppEmptyState title={hp('disabled', 'Funzione temporaneamente disabilitata')} />
+      </View>
+    );
+  }
+
+  return (
+    <SafeAreaView style={styles.safeArea} edges={['top']}>
+      <View style={styles.header}>
+        <AppText variant="header">{hp('title', 'Abbonamenti')}</AppText>
+      </View>
+      <QueryState
+        isLoading={loading}
+        error={error}
+        isEmpty={plans.length === 0}
+        renderLoading={() => (
+          <LoadingState cardWidth={layout.cardWidth} cardHeight={layout.cardHeight} />
+        )}
+        renderError={(err) => (
+          <View style={styles.center}>
+            <AppErrorState
+              title={hp('error.generic', 'Qualcosa è andato storto. Riprova più tardi.')}
+              onRetry={() => refetch()}
+              debugMessage={err instanceof Error ? err.message : undefined}
+            />
+          </View>
+        )}
+        renderEmpty={() => (
+          <View style={styles.center}>
+            <AppEmptyState title={hp('empty', 'Nessun piano disponibile')} />
+          </View>
+        )}
+      >
+        <FlatList
+          ref={listRef}
+          data={plans}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          keyExtractor={(item) => item.id ?? item.name}
+          decelerationRate="fast"
+          snapToOffsets={snapOffsets}
+          contentContainerStyle={[
+            styles.listContent,
+            {
+              paddingHorizontal: layout.sidePadding,
+              paddingBottom: theme.spacing['7xl'] + insets.bottom,
+            },
+          ]}
+          getItemLayout={getItemLayout}
+          renderItem={({ item, index }) => (
+            <View
+              style={{
+                width: layout.cardWidth,
+                marginRight: index === plans.length - 1 ? 0 : layout.cardGap,
+              }}
+            >
+              <PlanCard
+                plan={item}
+                selected={selected === (item.id ?? item.name)}
+                onSelect={(key) => onSelect(key, index)}
+                onCheckout={(name) => trackNavigateCheckout(name)}
+                cardHeight={layout.cardHeight}
+              />
+            </View>
+          )}
+        />
+      </QueryState>
+    </SafeAreaView>
+  );
+}

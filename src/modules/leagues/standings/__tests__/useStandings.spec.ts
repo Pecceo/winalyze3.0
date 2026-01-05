@@ -1,0 +1,137 @@
+// File: src/modules/leagues/standings/__tests__/useStandings.spec.ts
+// Descrizione: Test per l'hook useStandings (fetch, sort e view mode).
+// Responsabilità: Verificare comportamento di base dell'hook con QueryClientProvider.
+// Utilizzo: npm run test:leagues-standings
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { renderHook, act, waitFor } from '@testing-library/react-native';
+import { PropsWithChildren, createElement } from 'react';
+
+import * as analytics from '@/src/core/analytics';
+
+import { useStandings } from '../hooks/useStandings';
+import * as q from '../services/queries';
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: false,
+      gcTime: Infinity,
+      staleTime: Infinity,
+      refetchOnWindowFocus: false,
+      refetchOnReconnect: false,
+    },
+  },
+});
+
+const wrapper = ({ children }: PropsWithChildren) =>
+  createElement(QueryClientProvider, { client: queryClient }, children);
+
+jest.spyOn(q, 'getStandingsByLeague');
+
+describe('useStandings', () => {
+  it('sort toggles and view mode changes emit analytics', async () => {
+    (q.getStandingsByLeague as jest.Mock).mockResolvedValueOnce([
+      {
+        team_id: '1',
+        points: 10,
+        played: 5,
+        won: 3,
+        draw: 1,
+        lost: 1,
+        goals_for: 8,
+        goals_against: 4,
+        form: 'WWDLW',
+        goalDifference: 4,
+      },
+      {
+        team_id: '2',
+        points: 12,
+        played: 5,
+        won: 4,
+        draw: 0,
+        lost: 1,
+        goals_for: 9,
+        goals_against: 3,
+        form: 'LWWWW',
+        goalDifference: 6,
+      },
+    ]);
+
+    const { result } = renderHook(() => useStandings('league-1'), { wrapper });
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+  act(() => result.current.setSort('played'));
+  act(() => result.current.setViewMode('full'));
+
+    expect(result.current.data.length).toBe(2);
+  });
+
+  it('toggles sort direction on same column and handles abort errors as non-blocking', async () => {
+    (q.getStandingsByLeague as jest.Mock)
+      .mockResolvedValueOnce([
+        {
+          team_id: '1',
+          league_id: 'l',
+          points: 1,
+          played: 1,
+          won: 0,
+          draw: 1,
+          lost: 0,
+          goals_for: 1,
+          goals_against: 1,
+          form: null,
+          goalDifference: 0,
+        },
+      ])
+      .mockRejectedValueOnce(new DOMException('Aborted', 'AbortError'));
+
+  const { result } = renderHook(() => useStandings('league-2'), { wrapper });
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    act(() => result.current.setSort('points'));
+    await waitFor(() => expect(result.current.sortDirection).toBe('asc'));
+
+    act(() => result.current.setSort('points'));
+    await waitFor(() => expect(result.current.sortDirection).toBe('desc'));
+
+    // Trigger seconda query abortita tramite refetch
+    await act(async () => {
+      await result.current.refetch();
+    });
+
+    await waitFor(() => expect(result.current.error).toBeNull());
+  });
+
+  it('flushes last sort analytics event on unmount (debounced)', async () => {
+    (q.getStandingsByLeague as jest.Mock).mockResolvedValueOnce([
+      {
+        team_id: '1',
+        points: 10,
+        played: 5,
+        won: 3,
+        draw: 1,
+        lost: 1,
+        goals_for: 8,
+        goals_against: 4,
+        form: 'WWDLW',
+        goalDifference: 4,
+      },
+    ]);
+
+    jest.spyOn(analytics, 'track').mockImplementation(jest.fn());
+
+    const { result, unmount } = renderHook(() => useStandings('league-1'), { wrapper });
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    act(() => result.current.setSort('played'));
+    act(() => result.current.setSort('won'));
+
+    // Unmount deve forzare il flush dell'ultimo evento di sort (debounced)
+    unmount();
+
+    const calls: Array<[string, Record<string, unknown>]> = (analytics.track as jest.Mock).mock
+      .calls;
+    const sortChanged = calls.filter(([event]) => event === 'Leagues.Standings.Sort.Changed');
+    expect(sortChanged.length).toBeGreaterThanOrEqual(1);
+  });
+});

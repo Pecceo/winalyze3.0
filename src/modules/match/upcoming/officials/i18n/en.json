@@ -1,0 +1,37 @@
+{
+  "title": "Lineups",
+  "officialTitle": "Official lineups",
+  "frequentTitle": "Frequent lineups",
+  "formation": {
+    "vs": "vs"
+  },
+  "loading": {
+    "lineups": "Loading lineups..."
+  },
+  "error": {
+    "generic": "An error occurred"
+  },
+  "disabled": "Feature temporarily disabled",
+  "empty": "Data not available for this match",
+  "noFormation": "Lineup not available",
+  "unavailable": {
+    "title": "Unavailable",
+    "countTitle": "Unavailable",
+    "none": "No unavailable players",
+    "unknownPlayer": "Unknown",
+    "defaultReason": "Unavailable",
+    "unknownJersey": "?",
+    "loading": "Loading unavailable players..."
+  },
+  "playerStats": {
+    "title": "Player statistics",
+    "loading": "Loading statistics...",
+    "error": "An error occurred",
+    "rating": "Average rating",
+    "goals": "Total goals",
+    "assists": "Total assists",
+    "minutes": "Average minutes",
+    "empty": "No data available",
+    "close": "Close"
+  }
+}

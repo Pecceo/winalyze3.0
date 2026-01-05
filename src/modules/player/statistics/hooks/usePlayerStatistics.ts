@@ -1,0 +1,142 @@
+// File: src/modules/player/statistics/hooks/usePlayerStatistics.ts
+// Descrizione: Hook orchestratore del tab Statistiche giocatore.
+// Responsabilità: Gestire stato filtro/per90, eseguire query TanStack, tracciare interazioni.
+// Utilizzo: Usato dallo screen PlayerStatisticsTabScreen.
+
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMemo, useState, useCallback, useEffect } from 'react';
+
+import { track } from '@/core/analytics';
+import { logger } from '@/core/logger/logger';
+
+// SCOPE locale per analytics del modulo statistics
+const SCOPE = 'Player.Statistics' as const;
+
+import { getPlayerStats } from '../services/getPlayerStats';
+import { queryKeys } from '../services/queryKeys';
+import { PlayerStatsRowSchema } from '../services/schemas';
+import type { PlayerStatsRow } from '../types';
+
+export function usePlayerStatistics(playerId: string | number) {
+  // Stato e variabili locali
+  const [filter, setFilter] = useState<'all' | 'home' | 'away'>('all');
+  const [per90, setPer90] = useState(false);
+  const queryClient = useQueryClient();
+
+  // Normalizzazione completa: qualsiasi numero non valido diventa 0 (fail-soft)
+  const normalizeNumber = (v: unknown) => (typeof v === 'number' ? v : 0);
+  const normalizeAll = (r: PlayerStatsRow) => {
+    const out: PlayerStatsRow = { ...r };
+    (Object.keys(out) as Array<keyof PlayerStatsRow>).forEach((key) => {
+      if (key === 'player_id') return;
+      const val = out[key];
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const o: any = out;
+      if (val === undefined) {
+        o[key] = 0;
+      } else if (typeof val === 'number' || val === null) {
+        o[key] = normalizeNumber(val as number | null);
+      }
+    });
+    // Alias interno: gestire typo dribble_attemps_* → dribble_attempts_*
+    if ((out as PlayerStatsRow).dribble_attempts_avg === undefined) {
+      (out as PlayerStatsRow).dribble_attempts_avg =
+        (out as PlayerStatsRow).dribble_attemps_avg ?? 0;
+    }
+    if ((out as PlayerStatsRow).dribble_attempts_per90 === undefined) {
+      (out as PlayerStatsRow).dribble_attempts_per90 =
+        (out as PlayerStatsRow).dribble_attemps_per90 ?? 0;
+    }
+    return out;
+  };
+
+  // Data fetching
+  const query = useQuery({
+    queryKey: queryKeys.stats(playerId, filter, per90),
+    queryFn: ({ signal }: { signal?: AbortSignal }) =>
+      getPlayerStats({ playerId, filter, per90, signal }),
+    // Cache strategy: dati poco dinamici → aumentiamo l'intervallo
+    staleTime: 6 * 60 * 60 * 1000, // 6 ore
+    gcTime: 24 * 60 * 60 * 1000, // 24 ore
+    // UX: evitiamo refetch su focus per prevenire flicker, manteniamo reconnect
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: true,
+    // Evita fetch prematuro finché l'ID non è disponibile
+    enabled: !!playerId,
+    // Normalizziamo/ordiniamo i dati prima del rendering
+    select: (row: PlayerStatsRow | null) => {
+      if (!row) return null;
+      const parsed = PlayerStatsRowSchema.safeParse(row);
+      if (!parsed.success) {
+        logger.warn(`${SCOPE}.Hook.Select.ParseWarn`, parsed.error);
+        track(`${SCOPE}.Hook.Select.ZodWarn`, { code: 'zod', msg: 'row-invalid' });
+      }
+      return normalizeAll(row as PlayerStatsRow);
+    },
+  });
+
+  // Prefetch di entrambe le varianti (avg e per90) all'apertura tab per toggle istantaneo
+  useEffect(() => {
+    if (!playerId) return;
+    const variants: boolean[] = [false, true];
+    variants.forEach((p) => {
+      const key = queryKeys.stats(playerId, filter, p);
+      queryClient.prefetchQuery({
+        queryKey: key,
+        queryFn: ({ signal }: { signal?: AbortSignal }) =>
+          getPlayerStats({ playerId, filter, per90: p, signal }),
+        staleTime: 6 * 60 * 60 * 1000,
+      });
+    });
+    // Prefetch una sola volta al cambio playerId
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [playerId]);
+
+  // Telemetria separata via effetti (compatibile con versioni che non accettano onSuccess/onError nelle options)
+  useEffect(() => {
+    if (query.isSuccess) {
+      if (query.data) {
+        track(`${SCOPE}.Fetch.Hook.Success`, { playerId, filter, per90, count: 1 });
+      } else {
+        track(`${SCOPE}.Fetch.Hook.Empty`, { playerId, filter, per90 });
+      }
+    }
+  }, [query.isSuccess, query.data, playerId, filter, per90]);
+
+  useEffect(() => {
+    if (query.isError) {
+      const err = query.error as unknown;
+      track(`${SCOPE}.Fetch.Hook.Error`, {
+        playerId,
+        filter,
+        per90,
+        msg: err instanceof Error ? err.message : 'unknown',
+      });
+    }
+  }, [query.isError, query.error, playerId, filter, per90]);
+
+  const row: PlayerStatsRow | null = query.data ?? null;
+  const suffix = (per90 ? '_per90' : '_avg') as '_per90' | '_avg';
+
+  // Handlers + analytics
+  const setFilterStable = useCallback((f: 'all' | 'home' | 'away') => {
+    track(`${SCOPE}.Filter.Changed`, { filter: f });
+    setFilter(f);
+  }, []);
+
+  const togglePer90Stable = useCallback(() => {
+    const next = !per90;
+    track(`${SCOPE}.Per90.Toggled`, { isPer90: next });
+    setPer90(next);
+  }, [per90]);
+
+  const actions = useMemo(
+    () => ({
+      setFilter: setFilterStable,
+      togglePer90: togglePer90Stable,
+    }),
+    [setFilterStable, togglePer90Stable],
+  );
+
+  return { filter, per90, suffix, row, query, actions } as const;
+}

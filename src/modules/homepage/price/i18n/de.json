@@ -1,0 +1,47 @@
+{
+  "disabled": "Funktion vorübergehend deaktiviert",
+  "loading": "Pläne werden geladen...",
+  "empty": "Keine Pläne verfügbar",
+  "title": "Abonnements",
+  "popular": "Am beliebtesten",
+  "cta": {
+    "proceed": "Mit dem Plan fortfahren",
+    "subscribe": "Abonnieren"
+  },
+  "plans": {
+    "bronze": {
+      "name": "Bronze",
+      "label": "BRONZE",
+      "features": [
+        "Updates für eine Liga deiner Wahl",
+        "Live-Ergebnisse"
+      ]
+    },
+    "silver": {
+      "name": "Silber",
+      "label": "SILVER",
+      "features": [
+        "Updates für alle Top-Ligen",
+        "Detaillierte Ergebnisse und Statistiken",
+        "Exklusive News und Insights"
+      ]
+    },
+    "gold": {
+      "name": "Gold",
+      "label": "GOLD",
+      "features": [
+        "Alle Vorteile des Silber-Plans",
+        "Zugang zu Livestreams",
+        "Exklusive Inhalte und Interviews",
+        "Keine Werbung"
+      ]
+    }
+  },
+  "info": {
+    "title": "💡 Wichtige Informationen",
+    "body": "Pläne und Funktionen können variieren. Prüfe immer die Geschäftsbedingungen vor dem Kauf."
+  },
+  "error": {
+    "generic": "Etwas ist schiefgelaufen. Bitte versuche es später erneut."
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "disabled": "Feature temporarily disabled",
+  "loading": "Loading formations...",
+  "error": {
+    "generic": "Something went wrong"
+  },
+  "subs": {
+    "loading": "Loading substitutions...",
+    "error": {
+      "generic": "Error while loading substitutions"
+    },
+    "empty": "No substitutions available",
+    "filter": {
+      "home": "Home",
+      "away": "Away",
+      "all": "All"
+    }
+  },
+  "modal": {
+    "close": "Close",
+    "openProfile": "Open profile"
+  }
+}

@@ -1,0 +1,118 @@
+{
+  "logout": {
+    "label": "Abmelden",
+    "confirmTitle": "Abmeldung bestätigen?",
+    "confirmMessage": "Durch das Abmelden wirst du zum Login weitergeleitet.",
+    "cancel": "Abbrechen",
+    "ok": "Abmelden"
+  },
+  "disabled": "Funktion vorübergehend deaktiviert",
+  "back": "Zurück",
+  "home": "Home",
+  "preferences": {
+    "save": "Änderungen speichern",
+    "saved": "Einstellungen gespeichert"
+  },
+  "email": {
+    "changeTitle": "E-Mail ändern",
+    "changeCta": "E-Mail ändern",
+    "newPlaceholder": "Neue E-Mail",
+    "verifyTitle": "E-Mail verifizieren",
+    "verifyMessage": "Falls nötig, prüfe deine neue E-Mail, um die Änderung zu bestätigen."
+  },
+  "password": {
+    "changeTitle": "Passwort ändern",
+    "changeCta": "Passwort ändern",
+    "newPlaceholder": "Neues Passwort",
+    "confirmPlaceholder": "Passwort bestätigen",
+    "mismatchTitle": "Fehler",
+    "mismatchMessage": "Passwörter stimmen nicht überein",
+    "changedTitle": "Passwort aktualisiert",
+    "changedMessage": "Dein Passwort wurde aktualisiert."
+  },
+  "backupCodes": {
+    "title": "Backup-Codes",
+    "caption": "Verwende einen Code, wenn du keinen Zugriff auf 2FA hast.",
+    "regenerateCta": "Codes neu generieren",
+    "regeneratedTitle": "Neue Codes erstellt",
+    "regeneratedMessage": "Bewahre sie an einem sicheren Ort auf."
+  },
+  "menu": {
+    "profile": {
+      "title": "Persönliches Profil",
+      "subtitle": "Bearbeite deine Informationen"
+    },
+    "changePassword": {
+      "title": "Passwort ändern",
+      "subtitle": "Aktualisiere dein Passwort"
+    },
+    "changeEmail": {
+      "title": "E-Mail ändern",
+      "subtitle": "Aktualisiere deine E-Mail-Adresse"
+    },
+    "backupCodes": {
+      "title": "Backup-Codes",
+      "subtitle": "Generiere und sichere Notfall-Codes"
+    }
+  },
+  "profile": {
+    "title": "Profil",
+    "birthDate": {
+      "title": "Geburtsdatum",
+      "placeholder": "TT-MM-JJJJ",
+      "missing": "Nicht festgelegt",
+      "invalid": "Ungültiges Datum",
+      "cta": "Datum speichern",
+      "saved": "Geburtsdatum aktualisiert"
+    },
+    "badge": {
+      "minor": "Eingeschränkter Zugang",
+      "adult": "18+"
+    }
+  },
+  "sections": {
+    "preferences": "Einstellungen",
+    "security": "Sicherheit",
+    "legal": "Rechtliches"
+  },
+  "language": {
+    "title": "Sprache",
+    "subtitle": "Wähle deine bevorzugte Sprache",
+    "placeholder": "Sprache auswählen",
+    "it": "Italienisch",
+    "en": "Englisch",
+    "de": "Deutsch",
+    "fr": "Französisch",
+    "es": "Spanisch",
+    "pt": "Portugiesisch"
+  },
+  "legal": {
+    "terms": "Nutzungsbedingungen",
+    "privacy": "Datenschutzrichtlinie",
+    "responsible": "Verantwortungsbewusstes Spielen"
+  },
+  "user": {
+    "unknownName": "Benutzer",
+    "demoEmail": "demo@winalyze.com"
+  },
+  "plan": {
+    "label": "Plan",
+    "unknown": "Nicht verfügbar",
+    "free": "Gratis-Plan"
+  },
+  "loading": "Lädt…",
+  "empty": {
+    "title": "Keine Daten verfügbar",
+    "subtitle": "Es gibt derzeit keine Informationen anzuzeigen.",
+    "cta": "Erneut versuchen"
+  },
+  "error": {
+    "genericTitle": "Fehler",
+    "title": "Ein Fehler ist aufgetreten",
+    "subtitle": "Etwas ist schiefgelaufen. Bitte versuche es später erneut.",
+    "network": "Verbindungsproblem. Prüfe deine Verbindung und versuche es erneut.",
+    "session": "Sitzung abgelaufen oder ungültig. Bitte melde dich erneut an.",
+    "rateLimit": "Zu viele Anfragen. Bitte warte einen Moment und versuche es erneut."
+  },
+  "retry": "Erneut versuchen"
+}

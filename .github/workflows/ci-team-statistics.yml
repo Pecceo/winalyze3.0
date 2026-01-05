@@ -1,0 +1,26 @@
+name: CI - Team Statistics Module
+
+on:
+  pull_request:
+    paths:
+      - 'src/modules/team/statistics/**'
+      - 'tsconfig.module-team-statistics.json'
+      - '.eslintrc.cjs'
+      - 'package.json'
+
+jobs:
+  team_statistics:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - run: npm ci
+      - name: Typecheck (module)
+        run: npx tsc -p tsconfig.module-team-statistics.json --noEmit
+      - name: Lint (module)
+        run: npx eslint "src/modules/team/statistics/**/*.{ts,tsx}" --max-warnings=0
+      - name: Tests (module)
+        run: npx jest --ci --runInBand --testPathPattern=src/modules/team/statistics/tests

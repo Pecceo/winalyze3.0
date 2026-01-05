@@ -1,0 +1,25 @@
+{
+  "header": {
+    "title": "Today's Matches"
+  },
+  "empty": {
+    "title": "No matches scheduled for today",
+    "accessibility": "No matches available"
+  },
+  "error": {
+    "accessibility": "Error loading matches"
+  },
+  "league": {
+    "section": "League section",
+    "unknown": "League",
+    "toggleHint": "Tap to expand or collapse the matches list"
+  },
+  "card": {
+    "accessibility": "Match",
+    "hint": "Open match details"
+  },
+  "status": {
+    "finished": "Final",
+    "live": "Live"
+  }
+}

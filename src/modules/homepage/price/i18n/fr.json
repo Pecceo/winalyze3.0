@@ -1,0 +1,47 @@
+{
+  "disabled": "Fonction temporairement désactivée",
+  "loading": "Chargement des offres...",
+  "empty": "Aucune offre disponible",
+  "title": "Abonnements",
+  "popular": "Le plus populaire",
+  "cta": {
+    "proceed": "Continuer avec l'offre",
+    "subscribe": "S'abonner"
+  },
+  "plans": {
+    "bronze": {
+      "name": "Bronze",
+      "label": "BRONZE",
+      "features": [
+        "Mises à jour pour une ligue de votre choix",
+        "Résultats en direct"
+      ]
+    },
+    "silver": {
+      "name": "Silver",
+      "label": "SILVER",
+      "features": [
+        "Mises à jour pour toutes les principales ligues",
+        "Résultats et statistiques détaillés",
+        "Actualités et analyses exclusives"
+      ]
+    },
+    "gold": {
+      "name": "Gold",
+      "label": "GOLD",
+      "features": [
+        "Tous les avantages du plan Silver",
+        "Accès au streaming en direct",
+        "Contenus et interviews exclusifs",
+        "Sans publicité"
+      ]
+    }
+  },
+  "info": {
+    "title": "💡 Informations importantes",
+    "body": "Les offres et fonctionnalités peuvent varier. Vérifiez toujours les conditions avant l'achat."
+  },
+  "error": {
+    "generic": "Une erreur s'est produite. Veuillez réessayer plus tard."
+  }
+}

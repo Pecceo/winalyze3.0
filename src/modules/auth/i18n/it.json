@@ -1,0 +1,106 @@
+{
+  "brand": "WinAlyze",
+  "tagline": "Dati sportivi, decisioni migliori",
+  "login": {
+    "title": "Bentornato",
+    "subtitle": "Accedi per continuare",
+    "cta": "Accedi",
+    "noAccount": "Non hai un account?",
+    "createAccount": "Crea account",
+    "forgot": "Password dimenticata?"
+  },
+  "biometric": {
+    "cta": "Accedi con biometria",
+    "prompt": {
+      "title": "Vuoi abilitare l'accesso biometrico?",
+      "message": "Potrai accedere piu velocemente con Face ID o Touch ID.",
+      "allow": "Si, attiva",
+      "skip": "Non ora"
+    },
+    "auth": {
+      "prompt": "Sblocca con biometria",
+      "cancel": "Annulla",
+      "fallback": "Usa codice"
+    },
+    "errors": {
+      "unavailable": "Biometria non disponibile",
+      "noSession": "Nessuna sessione salvata. Accedi con email e password.",
+      "failed": "Autenticazione non riuscita",
+      "locked": "Biometria bloccata. Accedi con email e password.",
+      "unknown": "Si e verificato un errore"
+    }
+  },
+  "register": {
+    "title": "Crea il tuo account",
+    "subtitle": "Dati essenziali per iniziare",
+    "cta": "Crea account",
+    "haveAccount": "Hai gia un account?",
+    "goLogin": "Accedi",
+    "usernameHint": "Solo lettere e numeri, 3-20"
+  },
+  "forgot": {
+    "title": "Recupera password",
+    "subtitle": "Ti invieremo un link sicuro",
+    "cta": "Invia link"
+  },
+  "checkEmail": {
+    "title": "Controlla la tua email",
+    "signupSubtitle": "Abbiamo inviato un link di conferma a {{email}}",
+    "resetSubtitle": "Link per reimpostare la password inviato a {{email}}",
+    "cta": "Torna al login"
+  },
+  "confirm": {
+    "title": "Conferma email",
+    "subtitle": "Stiamo verificando la tua email",
+    "successTitle": "Email confermata",
+    "successSubtitle": "Ora puoi accedere alla tua area.",
+    "invalidLink": "Link non valido o scaduto",
+    "cta": "Continua"
+  },
+  "reset": {
+    "title": "Nuova password",
+    "subtitle": "Imposta una password sicura",
+    "cta": "Aggiorna password",
+    "successTitle": "Password aggiornata",
+    "successSubtitle": "Ora puoi accedere con la nuova password.",
+    "invalidLink": "Link non valido o scaduto"
+  },
+  "fields": {
+    "email": "Email",
+    "password": "Password",
+    "confirmPassword": "Conferma password",
+    "birthDate": "Data di nascita",
+    "username": "Username",
+    "country": "Nazionalita"
+  },
+  "placeholders": {
+    "email": "nome@esempio.com",
+    "password": "Minimo 8 caratteri",
+    "confirmPassword": "Ripeti la password",
+    "birthDate": "GG-MM-YYYY",
+    "username": "Il tuo username",
+    "country": "Seleziona nazionalita"
+  },
+  "errors": {
+    "invalidEmail": "Email non valida",
+    "invalidPassword": "Password troppo corta",
+    "passwordMismatch": "Le password non coincidono",
+    "invalidUsername": "Username non valido",
+    "usernameTaken": "Username gia in uso",
+    "invalidBirthDate": "Data di nascita non valida",
+    "countryRequired": "Seleziona una nazionalita",
+    "invalidCredentials": "Email o password non corretta",
+    "emailNotConfirmed": "Email non confermata. Controlla la tua casella.",
+    "weakPassword": "Password troppo debole",
+    "emailInUse": "Esiste gia un account con questa email",
+    "network": "Problema di connessione. Riprova.",
+    "unknown": "Si e verificato un errore"
+  },
+  "country": {
+    "search": "Cerca paese",
+    "empty": "Nessun risultato"
+  },
+  "footer": {
+    "terms": "Continuando accetti Termini e Privacy"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "title": "Statistiche Squadra",
+  "heatmap": {
+    "title": "Heatmap Tiri"
+  },
+  "filters": {
+    "all": "Tutte",
+    "home": "Casa",
+    "away": "Trasferta"
+  },
+  "empty": "Nessun dato disponibile.",
+  "error": "Si è verificato un errore.",
+  "errorHelper": "Controlla la connessione e riprova. Se il problema persiste, prova più tardi.",
+  "shotZone": {
+    "total": "Totale tiri"
+  },
+  "labels": {
+    "possession": "Possesso medio",
+    "shotsFor": "Tiri a favore",
+    "shotsAgainst": "Tiri subiti",
+    "shotsOnFor": "Tiri in porta a favore",
+    "shotsOnAgainst": "Tiri in porta subiti",
+    "shotsOffFor": "Tiri fuori a favore",
+    "shotsOffAgainst": "Tiri fuori subiti",
+    "cornersFor": "Corner a favore",
+    "cornersAgainst": "Corner subiti",
+    "foulsFor": "Falli commessi",
+    "foulsAgainst": "Falli subiti",
+    "offsidesFor": "Fuorigioco a favore",
+    "offsidesAgainst": "Fuorigioco subiti",
+    "yellowFor": "Ammonizioni a favore",
+    "yellowAgainst": "Ammonizioni contro",
+    "redFor": "Espulsioni a favore",
+    "redAgainst": "Espulsioni contro",
+    "savesFor": "Parate a favore",
+    "savesAgainst": "Parate contro",
+    "tacklesFor": "Contrasti a favore",
+    "tacklesAgainst": "Contrasti contro",
+    "interceptionsFor": "Intercetti a favore",
+    "interceptionsAgainst": "Intercetti contro",
+    "throwinsFor": "Rimesse laterali a favore",
+    "throwinsAgainst": "Rimesse laterali contro"
+  }
+}

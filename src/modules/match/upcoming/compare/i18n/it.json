@@ -1,0 +1,48 @@
+{
+  "disabled": "Confronto temporaneamente disabilitato",
+  "loading": "Caricamento confronto...",
+  "empty": {
+    "title": "Statistiche non disponibili",
+    "subtitle": "Prova a cambiare filtro o ricarica per vedere se arrivano nuovi dati."
+  },
+  "error": {
+    "generic": "Si è verificato un errore durante il caricamento delle statistiche",
+    "timeout": "Timeout nel caricamento delle statistiche. Riprova più tardi.",
+    "unavailable": "Servizio non disponibile"
+  },
+  "filters": {
+    "all": "Tutte",
+    "last5": "Ultime 5",
+    "last10": "Ultime 10"
+  },
+  "cards": {
+    "shotsTotal": "Tiri Totali",
+    "shotsOn": "Tiri in Porta",
+    "fouls": "Falli Commessi",
+    "tackles": "Contrasti",
+    "offsides": "Fuorigioco",
+    "corners": "Calci d'Angolo",
+    "yellow": "Cartellini Gialli",
+    "red": "Cartellini Rossi",
+    "saves": "Parate",
+    "possession": "Possesso Palla"
+  },
+  "labels": {
+    "for": "Effettuati",
+    "against": "Subiti",
+    "committed": "Commessi",
+    "caused": "Provocati",
+    "received": "Ricevuti",
+    "opponent": "Avversarie",
+    "made": "Effettuate",
+    "home": "Casa",
+    "away": "Trasferta",
+    "match": "Partita",
+    "possession": "Possesso",
+    "expectedValues": "Valori Attesi"
+  },
+  "summary": {
+    "title": "Tabella Riassuntiva Valori Attesi",
+    "stat": "Statistica"
+  }
+}

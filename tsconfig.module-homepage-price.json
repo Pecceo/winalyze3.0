@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "composite": false,
+    "noEmit": true,
+    "strict": true
+  },
+  "include": ["src/modules/homepage/price/**/*.ts", "src/modules/homepage/price/**/*.tsx"]
+}

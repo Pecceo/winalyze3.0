@@ -1,0 +1,14 @@
+{
+  "title": "Events",
+  "disabled": "Feature temporarily disabled",
+  "loading": "Loading events...",
+  "empty": "No events available",
+  "var": "VAR",
+  "error": {
+    "generic": "Something went wrong"
+  },
+  "halves": {
+    "first": "First half",
+    "second": "Second half"
+  }
+}

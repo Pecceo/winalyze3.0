@@ -1,0 +1,27 @@
+name: Module - Homepage Account
+
+on:
+  pull_request:
+    paths:
+      - 'src/modules/homepage/account/**'
+      - 'tsconfig.module-homepage-account.json'
+      - '.eslintrc.cjs'
+      - 'package.json'
+      - 'app/homepage/account/**'
+
+jobs:
+  lint_type_test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - run: npm ci
+      - name: Typecheck (module)
+        run: npx tsc -p tsconfig.module-homepage-account.json --noEmit
+      - name: Lint (module)
+        run: npx eslint "src/modules/homepage/account/**/*.{ts,tsx}" --max-warnings=0
+      - name: Test (module)
+        run: npx jest --ci --runInBand --testPathPattern=src/modules/homepage/account/__tests__

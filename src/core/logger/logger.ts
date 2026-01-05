@@ -1,0 +1,151 @@
+// File: src/core/logger/logger.ts
+// Descrizione: Logger centralizzato con livelli e integrazione Sentry (lazy).
+// Note: safe per Expo/RN e per ambienti Node (Jest) grazie al fallback su NODE_ENV.
+
+type SentrySDK = typeof import('@sentry/react-native');
+
+// Expo/RN definisce __DEV__ (boolean). In Node potrebbe non esistere.
+export const isProd =
+  typeof __DEV__ !== 'undefined'
+    ? !__DEV__
+    : process.env.NODE_ENV === 'production';
+
+let _sentry: SentrySDK | null | undefined; // undefined = non ancora tentato
+
+async function loadSentry(): Promise<SentrySDK | null> {
+  if (_sentry !== undefined) return _sentry ?? null;
+
+  try {
+    const sentry = await import('@sentry/react-native');
+    _sentry = sentry;
+    return sentry;
+  } catch (e) {
+    _sentry = null;
+    if (!isProd) {
+      console.warn('[logger] Sentry not available:', e);
+    }
+    return null;
+  }
+}
+
+// Se vuoi vedere console anche in prod, metti true (di default NO).
+const allowProdConsole = false;
+
+function safeConsole(
+  level: 'debug' | 'info' | 'warn' | 'error',
+  ...args: unknown[]
+) {
+  if (isProd && !allowProdConsole) return;
+
+  const prefix =
+    level === 'debug'
+      ? '[D]'
+      : level === 'info'
+        ? '[I]'
+        : level === 'warn'
+          ? '[W]'
+          : '[E]';
+
+  const ts = new Date().toISOString();
+
+  // eslint-disable-next-line no-console
+  console[level](prefix, ts, ...args);
+}
+
+function toMessage(args: unknown[]): string {
+  const first = args[0];
+  if (typeof first === 'string') return first;
+  if (first instanceof Error) return first.message;
+  try {
+    return JSON.stringify(first);
+  } catch {
+    return String(first);
+  }
+}
+
+function findError(args: unknown[]): Error | undefined {
+  return args.find((a) => a instanceof Error) as Error | undefined;
+}
+
+export const logger = {
+  debug: (...args: unknown[]) => {
+    if (!isProd) safeConsole('debug', ...args);
+  },
+
+  info: (...args: unknown[]) => {
+    if (!isProd) safeConsole('info', ...args);
+  },
+
+  warn: (...args: unknown[]) => {
+    safeConsole('warn', ...args);
+
+    if (!isProd) return;
+
+    void (async () => {
+      const s = await loadSentry();
+      if (!s) return;
+
+      s.captureMessage(`[W] ${toMessage(args)}`, { level: 'warning' });
+    })();
+  },
+
+  error: (...args: unknown[]) => {
+    safeConsole('error', ...args);
+
+    if (!isProd) return;
+
+    void (async () => {
+      const s = await loadSentry();
+      if (!s) return;
+
+      const err = findError(args);
+      if (err) {
+        s.captureException(err);
+      } else {
+        s.captureMessage(`[E] ${toMessage(args)}`, { level: 'error' });
+      }
+    })();
+  },
+
+  init: (opts: { dsn?: string; release?: string; environment?: string } = {}) => {
+    // Evita di importare Sentry in ambiente dev o se manca la DSN, così da non crashare Expo Go / Metro.
+    if (!isProd) return;
+    if (!opts.dsn) return;
+    const { dsn } = opts;
+
+    void (async () => {
+      const s = await loadSentry();
+      if (!s) return;
+
+      try {
+        const config: Parameters<SentrySDK['init']>[0] = {
+          enableNative: true,
+          dsn,
+        };
+
+        if (opts.release) config.release = opts.release;
+        if (opts.environment) config.environment = opts.environment;
+
+        s.init(config);
+      } catch (e) {
+        if (!isProd) safeConsole('warn', '[logger] Sentry init failed:', e);
+      }
+    })();
+  },
+
+  setUser: (user: { id?: string | number; email?: string } | null) => {
+    void (async () => {
+      const s = await loadSentry();
+      if (!s) return;
+
+      try {
+        const sentryUser = user && user.id
+          ? { id: user.id, ...(user.email ? { email: user.email } : {}) }
+          : null;
+        s.setUser(sentryUser);
+      } catch (e) {
+        if (!isProd) safeConsole('warn', '[logger] setUser failed:', e);
+      }
+    })();
+  },
+};

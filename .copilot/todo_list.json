@@ -1,0 +1,17 @@
+[
+  {
+    "id": "doc-summary",
+    "task": "Redigere summary per refactor match/completed/statistics (#19)",
+    "status": "done"
+  },
+  {
+    "id": "doc-adr",
+    "task": "Scrivere ADR per decisioni del modulo statistics (#19)",
+    "status": "done"
+  },
+  {
+    "id": "doc-todo",
+    "task": "Aggiornare TODO follow-up per modulo statistics",
+    "status": "done"
+  }
+]

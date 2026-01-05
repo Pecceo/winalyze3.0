@@ -1,0 +1,300 @@
+// File: src/modules/homepage/account/screens/AccountScreen.tsx
+// Descrizione: Schermata principale della tab "Account" (thin orchestrator).
+
+import { useRouter } from 'expo-router';
+import { ArrowLeft, Home } from 'lucide-react-native';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Button, TouchableRipple } from 'react-native-paper';
+
+import { track } from '@/core/analytics';
+import { getLocale, setLocale, type Locale } from '@/core/i18n';
+import { Text, useAppTheme, useThemeMode, type ThemeMode } from '@/core/theme';
+import { AccountMenu, useAccountMenuItems } from '@/modules/homepage/account/components/AccountMenu';
+import { BackupCodesModal } from '@/modules/homepage/account/components/BackupCodesModal';
+import { ChangeEmailModal } from '@/modules/homepage/account/components/ChangeEmailModal';
+import { ChangePasswordModal } from '@/modules/homepage/account/components/ChangePasswordModal';
+import { LanguageCard, type LanguageOption } from '@/modules/homepage/account/components/LanguageCard';
+import { LegalLinksCard } from '@/modules/homepage/account/components/LegalLinksCard';
+import { LoadingState } from '@/modules/homepage/account/components/LoadingState';
+import { ProfileHeaderCard } from '@/modules/homepage/account/components/ProfileHeaderCard';
+import { ThemeToggleCard } from '@/modules/homepage/account/components/ThemeToggleCard';
+import { COPY } from '@/modules/homepage/account/constants';
+import { registerHomepageAccountI18n } from '@/modules/homepage/account/i18n/register';
+import { useCountryFlagsQuery } from '@/modules/homepage/account/services/countries';
+import { useUpdateProfile } from '@/modules/homepage/account/services/mutations';
+import { usePlanName } from '@/modules/homepage/account/services/plans';
+import { useLogout, useProfileQuery } from '@/modules/homepage/account/services/queries';
+import { mapErrorToUserMessage } from '@/modules/homepage/account/utils/mapErrorToUserMessage';
+import { showToast } from '@/modules/homepage/account/utils/toast';
+import { QueryState } from '@/shared/ui/states';
+
+const SafeAreaViewWithStyle = SafeAreaView as unknown as React.ComponentType<
+  React.ComponentProps<typeof SafeAreaView> & { style?: object }
+>;
+
+export function AccountScreen(): React.JSX.Element {
+  registerHomepageAccountI18n();
+  const router = useRouter();
+  const theme = useAppTheme();
+  const { mode, setMode } = useThemeMode();
+  const profile = useProfileQuery();
+  const logout = useLogout();
+  const flagsQuery = useCountryFlagsQuery();
+  const updateProfile = useUpdateProfile();
+  const planQuery = usePlanName(profile.data?.planId ?? null);
+  const [showEmail, setShowEmail] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showBackup, setShowBackup] = useState(false);
+  const [savingPreferences, setSavingPreferences] = useState(false);
+
+  const menuItems = useAccountMenuItems({
+    onEmail: () => setShowEmail(true),
+    onPassword: () => setShowPassword(true),
+    onBackup: () => setShowBackup(true),
+  });
+
+  useEffect(() => {
+    track('Account.Opened');
+  }, []);
+
+  const handleBack = useCallback(() => {
+    if (router.canGoBack?.()) {
+      router.back();
+      return;
+    }
+    router.replace('/homepage/home');
+  }, [router]);
+
+  const handleHome = useCallback(() => {
+    router.replace('/homepage/home');
+  }, [router]);
+
+  const onLogout = useCallback(() => {
+    track('Account.Logout.Clicked');
+    Alert.alert(COPY.logoutConfirmTitle, COPY.logoutConfirmMessage, [
+      { text: COPY.logoutCancel, style: 'cancel' },
+      {
+        text: COPY.logoutOk,
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await logout.mutateAsync();
+            track('Account.Logout.Success');
+          } catch (e) {
+            track('Account.Logout.Error', { message: (e as Error).message });
+          }
+        },
+      },
+    ]);
+  }, [logout]);
+
+  const flagsById = useMemo(() => {
+    const items = flagsQuery.data ?? [];
+    return items.reduce<Record<number, string | null>>((acc, row) => {
+      acc[row.id] = row.flagImage ?? null;
+      return acc;
+    }, {});
+  }, [flagsQuery.data]);
+
+  const locale = profile.data?.locale ?? getLocale();
+  const [draftLocale, setDraftLocale] = useState<Locale>(locale);
+  const [draftTheme, setDraftTheme] = useState<ThemeMode>(mode);
+  const isDirty = draftLocale !== locale || draftTheme !== mode;
+  const planName = planQuery.isLoading ? COPY.loading : planQuery.data?.name ?? null;
+
+  useEffect(() => {
+    setDraftLocale(locale);
+  }, [locale]);
+
+  useEffect(() => {
+    setDraftTheme(mode);
+  }, [mode]);
+
+  const languageOptions: LanguageOption[] = [
+    { id: 251, locale: 'it', label: COPY.languageItalian, shortLabel: 'IT' },
+    { id: 462, locale: 'en', label: COPY.languageEnglish, shortLabel: 'EN' },
+    { id: 11, locale: 'de', label: COPY.languageGerman, shortLabel: 'DE' },
+    { id: 17, locale: 'fr', label: COPY.languageFrench, shortLabel: 'FR' },
+    { id: 32, locale: 'es', label: COPY.languageSpanish, shortLabel: 'ES' },
+    { id: 20, locale: 'pt', label: COPY.languagePortuguese, shortLabel: 'PT' },
+  ];
+
+  const onSavePreferences = useCallback(async () => {
+    if (!isDirty || savingPreferences) return;
+    setSavingPreferences(true);
+    try {
+      if (draftLocale !== locale) {
+        await updateProfile.mutateAsync({ locale: draftLocale });
+        setLocale(draftLocale);
+      }
+      if (draftTheme !== mode) {
+        setMode(draftTheme);
+      }
+      showToast(COPY.preferencesSaved);
+    } catch (err) {
+      const message = mapErrorToUserMessage((err as Error | null)?.message);
+      showToast(message);
+    } finally {
+      setSavingPreferences(false);
+    }
+  }, [draftLocale, draftTheme, isDirty, locale, mode, savingPreferences, setMode, updateProfile]);
+
+  const styles = useMemo(
+    () =>
+      StyleSheet.create({
+        content: {
+          paddingBottom: theme.spacing['4xl'],
+          paddingTop: theme.spacing.lg,
+        },
+        safeArea: {
+          flex: 1,
+          backgroundColor: theme.colors.background,
+        },
+        topControls: {
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          marginHorizontal: theme.spacing.xl,
+          paddingTop: theme.spacing.sm,
+        },
+        topButton: {
+          alignItems: 'center',
+          borderRadius: theme.radius.md,
+          height: 44,
+          justifyContent: 'center',
+          width: 44,
+        },
+        saveButton: {
+          alignSelf: 'flex-end',
+          marginHorizontal: theme.spacing.xl,
+          marginTop: theme.spacing.lg,
+        },
+        logoutBtn: {
+          alignItems: 'center',
+          backgroundColor: theme.colors.danger,
+          borderRadius: theme.radius.lg,
+          marginHorizontal: theme.spacing.xl,
+          marginTop: theme.spacing.xl,
+        },
+        logoutContent: { padding: theme.spacing.xl },
+        logoutText: {
+          color: theme.colors.white,
+          fontSize: theme.fontSizes.md,
+          fontWeight: '600',
+          textTransform: 'none',
+        },
+        sectionLabel: {
+          color: theme.colors.textSecondary,
+          fontSize: theme.fontSizes.sm,
+          fontWeight: '600',
+          marginHorizontal: theme.spacing.xl,
+          marginTop: theme.spacing.xl,
+          textTransform: 'uppercase',
+        },
+      }),
+    [theme],
+  );
+
+  return (
+    <QueryState
+      isLoading={profile.isLoading}
+      error={profile.isError ? profile.error : null}
+      isEmpty={!profile.data}
+      renderLoading={() => <LoadingState />}
+      getErrorConfig={(error) => ({
+        title: COPY.errorTitle,
+        subtitle: mapErrorToUserMessage((error as Error | null)?.message),
+        onRetry: () => profile.refetch(),
+        debugMessage: (error as Error | null)?.message,
+      })}
+      empty={{
+        title: COPY.emptyTitle,
+        subtitle: COPY.emptySubtitle,
+        actionLabel: COPY.emptyCta,
+        onAction: () => profile.refetch(),
+      }}
+    >
+      <SafeAreaViewWithStyle edges={['top']} style={styles.safeArea}>
+        <View style={styles.topControls}>
+          <TouchableRipple
+            onPress={handleBack}
+            accessibilityRole="button"
+            accessibilityLabel={COPY.back}
+            style={styles.topButton}
+          >
+            <ArrowLeft size={28} color={theme.colors.textPrimary} />
+          </TouchableRipple>
+          <TouchableRipple
+            onPress={handleHome}
+            accessibilityRole="button"
+            accessibilityLabel={COPY.home}
+            style={styles.topButton}
+          >
+            <Home size={28} color={theme.colors.textPrimary} />
+          </TouchableRipple>
+        </View>
+
+        <ScrollView contentContainerStyle={styles.content}>
+          <ProfileHeaderCard
+            email={profile.data?.email}
+            username={profile.data?.username}
+            planName={planName}
+          />
+
+          <Text variant="caption" style={styles.sectionLabel}>
+            {COPY.sectionPreferences}
+          </Text>
+          <ThemeToggleCard value={draftTheme} onChange={setDraftTheme} />
+          <LanguageCard
+            value={draftLocale}
+            options={languageOptions}
+            flags={flagsById}
+            onChange={setDraftLocale}
+          />
+          <Button
+            mode="contained"
+            buttonColor={theme.colors.accent}
+            textColor={theme.colors.accentContrast}
+            style={styles.saveButton}
+            disabled={!isDirty || savingPreferences}
+            loading={savingPreferences}
+            onPress={onSavePreferences}
+            accessibilityLabel={COPY.preferencesSave}
+          >
+            {COPY.preferencesSave}
+          </Button>
+
+          <Text variant="caption" style={styles.sectionLabel}>
+            {COPY.sectionSecurity}
+          </Text>
+          <AccountMenu items={menuItems} />
+
+          <Text variant="caption" style={styles.sectionLabel}>
+            {COPY.sectionLegal}
+          </Text>
+          <LegalLinksCard />
+
+          <Button
+            mode="contained"
+            buttonColor={theme.colors.danger}
+            textColor={theme.colors.white}
+            style={styles.logoutBtn}
+            contentStyle={styles.logoutContent}
+            labelStyle={styles.logoutText}
+            onPress={onLogout}
+            accessibilityLabel={COPY.logout}
+          >
+            {COPY.logout}
+          </Button>
+        </ScrollView>
+
+        <ChangeEmailModal visible={showEmail} onClose={() => setShowEmail(false)} />
+        <ChangePasswordModal visible={showPassword} onClose={() => setShowPassword(false)} />
+        <BackupCodesModal visible={showBackup} onClose={() => setShowBackup(false)} />
+      </SafeAreaViewWithStyle>
+    </QueryState>
+  );
+}
+
+export { AccountScreen as Screen };

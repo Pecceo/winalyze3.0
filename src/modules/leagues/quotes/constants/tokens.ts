@@ -1,0 +1,39 @@
+// File: src/modules/leagues/quotes/constants/tokens.ts
+// Descrizione: Design tokens locali del modulo Quotes.
+// Responsabilità: Centralizzare colori, spaziature e tipografia per evitare literal hard-coded.
+// Utilizzo: import { tokens, colors } from '@/modules/leagues/quotes/constants/tokens';
+
+import { theme } from '@/core/theme';
+import { withAlpha } from '@/modules/leagues/utils/colors';
+
+const glassOverlay = withAlpha(theme.colors.white, 0.16);
+const glassBorder = withAlpha(theme.colors.white, 0.24);
+const panel = glassOverlay;
+
+export const colors = {
+  background: panel,
+  cardMuted: theme.colors.textMuted,
+  divider: glassBorder,
+  highlight: theme.colors.accent,
+  shadow: theme.colors.black,
+  text: theme.colors.textPrimary,
+  textDim: theme.colors.textSecondary,
+  textMuted: theme.colors.textMuted,
+} as const;
+
+export const spacing = {
+  xs: 4,
+  sm: 8,
+  md: 12,
+  lg: 16,
+  xl: 20,
+} as const;
+
+export const radius = {
+  sm: 6,
+  md: 8,
+  lg: 12,
+  xl: 16,
+} as const;
+
+export const tokens = { colors, spacing, radius } as const;

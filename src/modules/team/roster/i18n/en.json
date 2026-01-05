@@ -1,0 +1,20 @@
+{
+  "filters": {
+    "all": "All"
+  },
+  "roles": {
+    "goalkeeper": "Goalkeepers",
+    "defender": "Defenders",
+    "midfielder": "Midfielders",
+    "attacker": "Forwards"
+  },
+  "empty": "No players available",
+  "loading": "Loading roster...",
+  "error": {
+    "generic": "An error occurred"
+  },
+  "retry": "Try again",
+  "hint": {
+    "openProfile": "Open player profile"
+  }
+}

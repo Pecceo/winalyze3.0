@@ -1,0 +1,26 @@
+{
+  "title": "Statistics",
+  "loading": "Loading statistics...",
+  "empty": "No statistics available",
+  "error": {
+    "generic": "Something went wrong"
+  },
+  "fields": {
+    "possession": "Possession",
+    "shots": "Shots",
+    "shots_on_target": "Shots on target",
+    "shots_inside": "Shots inside box",
+    "shots_outside": "Shots outside box",
+    "shots_blocked": "Blocked shots",
+    "shots_off": "Shots off target",
+    "corners": "Corners",
+    "fouls": "Fouls",
+    "tackles": "Tackles",
+    "interceptions": "Interceptions",
+    "offsides": "Offsides",
+    "throwins": "Throw-ins",
+    "yellow_cards": "Yellow cards",
+    "red_cards": "Red cards",
+    "saves": "Saves"
+  }
+}

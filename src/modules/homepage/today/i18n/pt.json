@@ -1,0 +1,25 @@
+{
+  "header": {
+    "title": "Jogos de hoje"
+  },
+  "empty": {
+    "title": "Nenhum jogo marcado para hoje",
+    "accessibility": "Nenhum jogo disponível"
+  },
+  "error": {
+    "accessibility": "Erro ao carregar os jogos"
+  },
+  "league": {
+    "section": "Seção da liga",
+    "unknown": "Liga",
+    "toggleHint": "Toque para expandir ou recolher a lista de jogos"
+  },
+  "card": {
+    "accessibility": "Jogo",
+    "hint": "Abrir detalhes do jogo"
+  },
+  "status": {
+    "finished": "Final",
+    "live": "Ao vivo"
+  }
+}

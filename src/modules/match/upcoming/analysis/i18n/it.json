@@ -1,0 +1,65 @@
+{
+  "loading": "Caricamento analisi...",
+  "error": {
+    "timeout": "Timeout nel caricamento dei dati. Riprova più tardi.",
+    "generic": "Si è verificato un errore durante il caricamento dei dati"
+  },
+  "uiTitles": {
+    "mode": "Modalità Analisi",
+    "filter": "Filtro Partite",
+    "stats": "Statistiche"
+  },
+  "modes": {
+    "uoTeam": "U/O Squadra",
+    "uoMatch": "U/O Partita",
+    "oneXtwo": "1X2"
+  },
+  "filters": {
+    "location": {
+      "all": "Tutte",
+      "homeAway": "Casa/Trasferta"
+    }
+  },
+  "stats": {
+    "tiriTotali": "Tiri Totali",
+    "tiriInPorta": "Tiri In Porta",
+    "falli": "Falli",
+    "contrasti": "Contrasti",
+    "fuorigioco": "Fuorigioco",
+    "corner": "Calci d'Angolo",
+    "gialli": "Cartellini Gialli",
+    "rossi": "Cartellini Rossi",
+    "parate": "Parate",
+    "possesso": "Possesso Palla"
+  },
+  "labels": {
+    "linea": "Linea",
+    "lineaPlaceholder": "es. 6.5",
+    "lineaPlaceholderPossesso": "es. 60.5%",
+    "superata": "Linea superata",
+    "vittoria": "Vittoria",
+    "tutte": "Tutte",
+    "casa": "Casa",
+    "trasferta": "Trasferta",
+    "partita": "Partita",
+    "na": "N/A",
+    "vs": "VS",
+    "retry": "Riprova",
+    "incrementa": "Incrementa",
+    "decrementa": "Decrementa",
+    "effettuati": "Effettuati",
+    "subiti": "Subiti"
+  },
+  "empty": {
+    "message": "Nessuna partita trovata con questi filtri. Prova a cambiare modalità/statistica o togliere Casa/Trasferta.",
+    "reset": "Reset filtri"
+  },
+  "pagination": {
+    "prev": "Pagina precedente",
+    "prevShort": "← Prev",
+    "page": "Pagina",
+    "next": "Pagina successiva",
+    "nextShort": "Next →"
+  },
+  "date": { "format": "dd/MM/yy" }
+}

@@ -1,0 +1,117 @@
+// File: src/modules/match/upcoming/combined-formations/services/fetchFrequentLineups.ts
+// Descrizione: Fallback formazioni frequenti (timeout 8s).
+// Responsabilità: Recuperare formazioni frequenti per home/away e validarle.
+// Utilizzo: Usato dalle query TanStack come fallback se mancano le formazioni ufficiali.
+
+// Import librerie di base
+import { z } from 'zod';
+
+// Import helper/utilità
+import { track } from '@/core/analytics';
+import { logger } from '@/core/logger/logger';
+import { getSupabaseClient, type SupabaseClientType } from '@/core/supabase';
+
+// Import componenti/moduli interni
+import { FrequentLineupRowSchema, type FrequentLineupRow } from './schemas';
+
+const SCOPE = 'Match.PreMatch.Combined.Frequent';
+const TIMEOUT_MS = 8000;
+
+const ResponseSchema = z.array(FrequentLineupRowSchema);
+
+export async function fetchFrequentLineups(
+  homeId: string | number,
+  awayId: string | number,
+  signal?: AbortSignal,
+  client?: SupabaseClientType,
+): Promise<{ home: FrequentLineupRow[]; away: FrequentLineupRow[] }> {
+  const supabase = client ?? getSupabaseClient();
+  if (!supabase) {
+    track(`${SCOPE}.Fetch.Error`, { code: 'NO_SUPABASE' });
+    logger.error(`${SCOPE}.Fetch.Error`, { code: 'NO_SUPABASE' });
+    return { home: [], away: [] };
+  }
+
+  const ac = new AbortController();
+  const abortFromSignal = () => ac.abort((signal as { reason?: unknown } | undefined)?.reason);
+  if (signal?.aborted) {
+    return { home: [], away: [] };
+  }
+  signal?.addEventListener('abort', abortFromSignal);
+  const timeoutId = setTimeout(() => ac.abort(), TIMEOUT_MS);
+
+  const homeIdNum = Number(homeId);
+  const awayIdNum = Number(awayId);
+  if (!Number.isFinite(homeIdNum) || !Number.isFinite(awayIdNum)) {
+    clearTimeout(timeoutId);
+    signal?.removeEventListener('abort', abortFromSignal);
+    logger.warn(`${SCOPE}.Fetch.Error`, { code: 'INVALID_TEAM_ID', homeId, awayId });
+    return { home: [], away: [] };
+  }
+
+  try {
+    const [home, away] = await Promise.all([
+      supabase
+        .from('frequent_lineups')
+        .select('*, player:players(id, display_name, jersey, image_path, team_id)')
+        .eq('team_id', homeIdNum)
+        .abortSignal(ac.signal),
+      supabase
+        .from('frequent_lineups')
+        .select('*, player:players(id, display_name, jersey, image_path, team_id)')
+        .eq('team_id', awayIdNum)
+        .abortSignal(ac.signal),
+    ]);
+
+    clearTimeout(timeoutId);
+    signal?.removeEventListener('abort', abortFromSignal);
+
+    if (home.error) throw home.error;
+    if (away.error) throw away.error;
+
+    const parsedHome = ResponseSchema.safeParse(home.data ?? []);
+    const parsedAway = ResponseSchema.safeParse(away.data ?? []);
+
+    if (!parsedHome.success || !parsedAway.success) {
+      track(`${SCOPE}.ZodInvalid`, {
+        home: parsedHome.success,
+        away: parsedAway.success,
+      });
+      logger.warn(`${SCOPE}.ZodInvalid`, {
+        homeError: parsedHome.success ? undefined : parsedHome.error.message,
+        awayError: parsedAway.success ? undefined : parsedAway.error.message,
+      });
+      return { home: [], away: [] };
+    }
+
+    track(`${SCOPE}.Success`, {
+      homeId: homeIdNum,
+      awayId: awayIdNum,
+      homeCount: parsedHome.data.length,
+      awayCount: parsedAway.data.length,
+    });
+
+    logger.info(`${SCOPE}.Success`, {
+      homeId: homeIdNum,
+      awayId: awayIdNum,
+      homeCount: parsedHome.data.length,
+      awayCount: parsedAway.data.length,
+    });
+
+    return {
+      home: parsedHome.data as FrequentLineupRow[],
+      away: parsedAway.data as FrequentLineupRow[],
+    };
+  } catch (err) {
+    clearTimeout(timeoutId);
+    signal?.removeEventListener('abort', abortFromSignal);
+    if ((err as { name?: string } | null)?.name === 'AbortError') {
+      logger.info(`${SCOPE}.Fetch.Aborted`, { homeId, awayId });
+      return { home: [], away: [] };
+    }
+    const msg = err instanceof Error ? err.message : String(err);
+    track(`${SCOPE}.Fetch.Error`, { msg });
+    logger.error(`${SCOPE}.Fetch.Error`, { error: msg });
+    return { home: [], away: [] };
+  }
+}

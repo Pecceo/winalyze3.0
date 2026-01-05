@@ -1,0 +1,10 @@
+{
+  "emptyRecent": "Nessuna partita recente trovata",
+  "emptyRecentSuggestion": "Suggerimento: prova a selezionare un’altra squadra o aumenta l’intervallo.",
+  "disabled": "Funzione non disponibile al momento",
+  "disabledSuggestion": "Stiamo lavorando per abilitarla presto. Consulta le FAQ o riprova più tardi.",
+  "loading": "Caricamento forma...",
+  "errorGeneric": "Impossibile caricare la forma del giocatore",
+  "matchesHeader": "Tutte le Partite ({{count}})",
+  "sidelinedDefault": "Squalificato/Infortunato"
+}

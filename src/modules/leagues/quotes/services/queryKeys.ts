@@ -1,0 +1,20 @@
+// File: src/modules/leagues/quotes/services/queryKeys.ts
+// Descrizione: Factory di chiavi per TanStack Query del modulo quotes.
+// Responsabilità: Creare chiavi stabili e prevedibili.
+// Utilizzo: queryKeys.matches.byLeague(leagueId)
+
+export const queryKeys = {
+  base: ['leagues', 'quotes'] as const,
+  matches: {
+    byLeague: (leagueId: string) => [...queryKeys.base, 'matches', leagueId] as const,
+  },
+  teams: {
+    byLeague: (leagueId: string) => [...queryKeys.base, 'teams', leagueId] as const,
+  },
+  players: {
+    byTeam: (teamId: string) => [...queryKeys.base, 'players', teamId] as const,
+  },
+  bookmakers: {
+    current: (scope: string) => [...queryKeys.base, 'bookmakers', scope] as const,
+  },
+};

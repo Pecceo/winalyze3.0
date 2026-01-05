@@ -1,0 +1,20 @@
+{
+  "filters": {
+    "all": "Tutti"
+  },
+  "roles": {
+    "goalkeeper": "Portieri",
+    "defender": "Difensori",
+    "midfielder": "Centrocampisti",
+    "attacker": "Attaccanti"
+  },
+  "empty": "Nessun giocatore disponibile",
+  "loading": "Caricamento rosa...",
+  "error": {
+    "generic": "Si è verificato un errore"
+  },
+  "retry": "Riprova",
+  "hint": {
+    "openProfile": "Apri il profilo del giocatore"
+  }
+}

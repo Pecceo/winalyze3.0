@@ -1,0 +1,48 @@
+{
+  "disabled": "Comparison temporarily disabled",
+  "loading": "Loading comparison...",
+  "empty": {
+    "title": "Statistics not available",
+    "subtitle": "Try changing the filter or reload to see if new data arrives."
+  },
+  "error": {
+    "generic": "An error occurred while loading statistics",
+    "timeout": "Timeout while loading statistics. Please try again later.",
+    "unavailable": "Service unavailable"
+  },
+  "filters": {
+    "all": "All",
+    "last5": "Last 5",
+    "last10": "Last 10"
+  },
+  "cards": {
+    "shotsTotal": "Total Shots",
+    "shotsOn": "Shots on Target",
+    "fouls": "Fouls Committed",
+    "tackles": "Tackles",
+    "offsides": "Offsides",
+    "corners": "Corner Kicks",
+    "yellow": "Yellow Cards",
+    "red": "Red Cards",
+    "saves": "Saves",
+    "possession": "Ball Possession"
+  },
+  "labels": {
+    "for": "For",
+    "against": "Against",
+    "committed": "Committed",
+    "caused": "Caused",
+    "received": "Received",
+    "opponent": "Opponents",
+    "made": "Made",
+    "home": "Home",
+    "away": "Away",
+    "match": "Match",
+    "possession": "Possession",
+    "expectedValues": "Expected Values"
+  },
+  "summary": {
+    "title": "Expected Values Summary Table",
+    "stat": "Statistic"
+  }
+}

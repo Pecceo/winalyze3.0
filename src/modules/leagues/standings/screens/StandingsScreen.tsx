@@ -1,0 +1,134 @@
+// File: src/modules/leagues/standings/screens/StandingsScreen.tsx
+// Descrizione: Orchestratore della tab "Classifica" per il dominio leagues.
+// Responsabilità: Collegare hook di dati, logger/analytics e render table + toggle view.
+// Utilizzo: import { StandingsScreen } from '@/src/modules/leagues/standings/screens/StandingsScreen';
+
+// Import librerie di base
+import { useQueryClient } from '@tanstack/react-query';
+import React, { useEffect, useMemo } from 'react';
+import { View } from 'react-native';
+import type { ViewStyle } from 'react-native';
+
+// Import helper/utilità
+import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
+import { track } from '@/src/core/analytics';
+import { isLeaguesStandingsEnabled } from '@/src/core/flags';
+import { t } from '@/src/core/i18n';
+import { useAppTheme } from '@/src/core/theme';
+// Prefetch Team Overview (per navigazione più rapida dalla classifica)
+import { prefetchTeamOverview } from '@/src/modules/team/overview/services/prefetch';
+import { FeatureDisabledView } from '@/src/shared/components/FeatureDisabledView';
+
+// Import componenti/moduli interni
+import { LoadingState } from '../components/LoadingState';
+import { StandingsTable } from '../components/StandingsTable';
+import { ViewModeToggle } from '../components/ViewModeToggle';
+import { useStandings } from '../hooks/useStandings';
+import { registerStandingsI18n, st } from '../i18n/register';
+
+export interface StandingsScreenProps {
+  leagueId: string;
+  onNavigateTeam?: (teamId: string) => void;
+}
+
+export function StandingsScreen({ leagueId, onNavigateTeam }: StandingsScreenProps) {
+  registerStandingsI18n();
+  const s = useStandings(leagueId);
+  const queryClient = useQueryClient();
+  const theme = useAppTheme();
+  const styles = useMemo(() => {
+    const next: { container: ViewStyle } = {
+      container: { backgroundColor: theme.colors.transparent, padding: theme.spacing.lg },
+    };
+    return next;
+  }, [theme]);
+
+  // Calcola una piccola shortlist di team su cui fare prefetch (top N)
+  const shortlist = useMemo(() => {
+    if (!s.data || s.data.length === 0) return [] as Array<{ id: string; name?: string }>;
+    // Nota: con max ~20 squadre, prefetch limitato a 6 mantiene costi bassi e buon impatto UX
+    return s.data.slice(0, 6).map((row) => ({ id: row.team_id, name: row.team?.name }));
+  }, [s.data]);
+
+  useEffect(() => {
+    if (!isLeaguesStandingsEnabled()) return;
+    track('Leagues.Standings.Opened', { leagueId });
+  }, [leagueId]);
+
+  // Prefetch dei dati principali della schermata Team Overview per i primi team in classifica
+  useEffect(() => {
+    if (!shortlist.length) return;
+    shortlist.forEach(({ id, name }) => {
+      void prefetchTeamOverview(queryClient, { teamId: id, teamName: name });
+    });
+  }, [queryClient, shortlist]);
+
+  if (!isLeaguesStandingsEnabled()) {
+    return (
+      <View style={styles.container}>
+        <FeatureDisabledView
+          title={st('disabled.title', 'Classifica non disponibile')}
+          description={st('disabled.description', 'La classifica è temporaneamente disabilitata.')}
+        />
+      </View>
+    );
+  }
+
+  return (
+    <QueryState
+      isLoading={s.isLoading}
+      error={s.error ?? null}
+      isEmpty={!s.data || s.data.length === 0}
+      renderLoading={() => (
+        <View style={styles.container}>
+          <LoadingState />
+        </View>
+      )}
+      renderError={(error) => (
+        <View style={styles.container}>
+          <AppErrorState
+            title={t('common.errorTitle', 'Errore')}
+            subtitle={
+              typeof error === 'string'
+                ? error
+                : s.error ?? t('common.error', 'Si è verificato un errore')
+            }
+            onRetry={() => s.refetch()}
+            retryLabel={t('common.retry', 'Riprova')}
+            debugMessage={typeof error === 'string' ? error : undefined}
+          />
+        </View>
+      )}
+      renderEmpty={() => (
+        <View style={styles.container}>
+          <AppEmptyState title={st('empty', 'Nessun dato disponibile')} />
+        </View>
+      )}
+    >
+      <View style={styles.container}>
+        <ViewModeToggle mode={s.viewMode} onChange={s.setViewMode} />
+        <StandingsTable
+          data={s.data}
+          sortColumn={s.sortColumn}
+          sortDirection={s.sortDirection}
+          onSort={s.setSort}
+          viewMode={s.viewMode}
+          onRowPress={(tid) => {
+            if (tid) {
+              const row = s.data.find((r) => r.team_id === tid);
+              const teamName = row?.team?.name;
+              void prefetchTeamOverview(queryClient, {
+                teamId: tid,
+                teamName,
+                force: true,
+                cooldownMs: 0,
+              });
+            }
+            track('Leagues.Standings.Navigate.Team', { leagueId, teamId: tid });
+            onNavigateTeam?.(tid);
+          }}
+        />
+      </View>
+    </QueryState>
+  );
+}

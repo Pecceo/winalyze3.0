@@ -1,0 +1,151 @@
+// File: src/modules/auth/screens/ConfirmEmailScreen.tsx
+// Descrizione: Screen conferma email con deep link.
+
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import React, { useEffect, useRef, useState } from 'react';
+import { KeyboardAvoidingView, Linking, Platform, ScrollView, StyleSheet } from 'react-native';
+
+import { Text, useAppTheme } from '@/core/theme';
+
+import { AuthCard } from '../components/AuthCard';
+import { AuthPrimaryButton } from '../components/AuthPrimaryButton';
+import { AuthShell } from '../components/AuthShell';
+import { COPY } from '../constants/copy';
+import { registerAuthI18n } from '../i18n/register';
+import { setRecoverySession } from '../services/recovery';
+import { parseAuthTokens } from '../utils/parseAuthTokens';
+
+export function ConfirmEmailScreen(): React.JSX.Element {
+  registerAuthI18n();
+  const router = useRouter();
+  const theme = useAppTheme();
+  const styles = createStyles(theme);
+  const params = useLocalSearchParams();
+
+  const [url, setUrl] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState(false);
+  const handledRef = useRef(false);
+
+  useEffect(() => {
+    Linking.getInitialURL()
+      .then((initial) => setUrl(initial))
+      .catch(() => setUrl(null));
+    const sub = Linking.addEventListener('url', (event) => setUrl(event.url));
+    return () => sub.remove();
+  }, []);
+
+  useEffect(() => {
+    if (handledRef.current) return;
+    const tokens = parseAuthTokens(params as Record<string, string | string[] | undefined>, url);
+    if (!tokens.accessToken || !tokens.refreshToken) {
+      setLoading(false);
+      setError(COPY.confirmInvalidLink);
+      return;
+    }
+    handledRef.current = true;
+    setLoading(true);
+    setRecoverySession({ accessToken: tokens.accessToken, refreshToken: tokens.refreshToken })
+      .then(() => {
+        setSuccess(true);
+      })
+      .catch(() => {
+        setError(COPY.confirmInvalidLink);
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  }, [params, url]);
+
+  if (loading) {
+    return (
+      <AuthShell>
+        <KeyboardAvoidingView
+          style={styles.keyboard}
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        >
+          <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+            <AuthCard title={COPY.confirmTitle} subtitle={COPY.confirmSubtitle}>
+              <Text variant="bodyMuted" style={styles.loadingText}>
+                {COPY.confirmSubtitle}
+              </Text>
+            </AuthCard>
+          </ScrollView>
+        </KeyboardAvoidingView>
+      </AuthShell>
+    );
+  }
+
+  if (error) {
+    return (
+      <AuthShell>
+        <KeyboardAvoidingView
+          style={styles.keyboard}
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        >
+          <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+            <AuthCard title={COPY.confirmTitle} subtitle={error}>
+              <AuthPrimaryButton
+                label={COPY.checkEmailCta}
+                onPress={() => router.replace('/auth/login')}
+              />
+            </AuthCard>
+          </ScrollView>
+        </KeyboardAvoidingView>
+      </AuthShell>
+    );
+  }
+
+  if (success) {
+    return (
+      <AuthShell>
+        <KeyboardAvoidingView
+          style={styles.keyboard}
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        >
+          <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+            <AuthCard title={COPY.confirmSuccessTitle} subtitle={COPY.confirmSuccessSubtitle}>
+              <AuthPrimaryButton
+                label={COPY.confirmCta}
+                onPress={() => router.replace('/homepage/')}
+              />
+            </AuthCard>
+          </ScrollView>
+        </KeyboardAvoidingView>
+      </AuthShell>
+    );
+  }
+
+  return (
+    <AuthShell>
+      <KeyboardAvoidingView
+        style={styles.keyboard}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+          <AuthCard title={COPY.confirmTitle} subtitle={COPY.confirmSubtitle}>
+            <Text variant="bodyMuted" style={styles.loadingText}>
+              {COPY.confirmSubtitle}
+            </Text>
+          </AuthCard>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </AuthShell>
+  );
+}
+
+const createStyles = (theme: ReturnType<typeof useAppTheme>) =>
+  StyleSheet.create({
+    keyboard: {
+      flex: 1,
+      justifyContent: 'center',
+    },
+    scroll: {
+      flexGrow: 1,
+      justifyContent: 'center',
+    },
+    loadingText: {
+      color: theme.colors.textMuted,
+    },
+  });

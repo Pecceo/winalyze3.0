@@ -1,0 +1,24 @@
+{
+  "loading": "Caricamento partite...",
+  "error": {
+    "title": "Errore",
+    "generic": "Errore nel caricamento delle partite",
+    "retry": "Riprova"
+  },
+  "empty": "Non ci sono partite per questa stagione",
+  "season": "Stagione",
+  "sections": {
+    "upcoming": "Prossime partite",
+    "played": "Partite giocate"
+  },
+  "emptyStates": {
+    "upcoming": "Nessuna partita in calendario",
+    "played": "Non ci sono partite concluse per ora"
+  },
+  "status": {
+    "final": "Finale",
+    "scheduled": "In programma",
+    "live": "Live",
+    "liveShort": "LIVE"
+  }
+}

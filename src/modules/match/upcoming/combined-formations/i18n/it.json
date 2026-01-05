@@ -1,0 +1,52 @@
+{
+  "disabled": "Funzionalità disabilitata",
+  "empty": "Nessun dato disponibile",
+  "loading": "Caricamento formazioni…",
+  "home": "Casa",
+  "away": "Ospiti",
+  "title_official": "Formazioni ufficiali",
+  "title_probable": "Formazioni probabili",
+  "badge_official": "Ufficiale",
+  "badge_estimated": "Stimate",
+  "hint": "Suggerimento: tocca un giocatore per evidenziare gli avversari vicini e vedere le statistiche correlate.",
+  "stats_unavailable": "Statistiche limitate: alcuni valori potrebbero non essere disponibili.",
+  "stats_unavailable_short": "Statistiche parziali: alcune funzioni potrebbero non essere disponibili.",
+  "error_generic": "Si è verificato un errore",
+  "stats": {
+    "header": "Statistiche",
+    "fouls": "Falli fatti",
+    "fouled": "Falli subiti",
+    "tackles": "Contrasti",
+    "x90_on": "x90: On",
+    "x90_off": "x90: Off"
+  },
+  "selected": {
+    "header": "Giocatore selezionato"
+  },
+  "x90": {
+    "suffix": "(x90)"
+  },
+  "nearby": {
+    "fouled": "Falli subiti giocatori vicini",
+    "fouls": "Falli fatti giocatori vicini",
+    "tackles": "Contrasti giocatori vicini"
+  },
+  "select_player": "Seleziona un giocatore per visualizzare le statistiche",
+  "predictions": {
+    "header": "Previsioni",
+    "cta": "Genera previsioni",
+    "generating": "Generazione previsioni…",
+    "fouls_both_high": "{{name}} ({{playerValue}} falli/partita) potrebbe commettere diversi falli: i vicini avversari subiscono mediamente {{opponentAvg}} falli.",
+    "fouls_player_high": "{{name}} ({{playerValue}} falli/partita) potrebbe trovare meno contatti: i vicini avversari subiscono solo {{opponentAvg}} falli.",
+    "fouls_opponent_high": "{{name}} commette pochi falli ({{playerValue}}/partita), ma i vicini avversari subiscono molti falli ({{opponentAvg}}).",
+    "fouled_both_high": "{{name}} ({{playerValue}} falli subiti/partita) potrebbe essere spesso fermato fallosamente: i vicini avversari commettono {{opponentAvg}} falli in media.",
+    "fouled_player_high": "{{name}} subisce molti falli ({{playerValue}}/partita), ma i vicini avversari commettono solo {{opponentAvg}} falli.",
+    "fouled_opponent_high": "{{name}} subisce pochi falli ({{playerValue}}/partita), ma i vicini avversari sono aggressivi ({{opponentAvg}} falli).",
+    "tackles_both_high": "{{name}} ({{playerValue}} contrasti/partita) giocherà in una zona molto combattuta (avversari {{opponentAvg}} contrasti).",
+    "tackles_player_high": "{{name}} è molto attivo nei contrasti ({{playerValue}}/partita) contro avversari meno fisici ({{opponentAvg}}).",
+    "tackles_opponent_high": "{{name}} effettua pochi contrasti ({{playerValue}}/partita) contro avversari aggressivi ({{opponentAvg}})."
+  },
+  "player": {
+    "selected_tag": "(selezionato)"
+  }
+}

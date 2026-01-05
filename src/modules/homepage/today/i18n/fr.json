@@ -1,0 +1,25 @@
+{
+  "header": {
+    "title": "Matchs du jour"
+  },
+  "empty": {
+    "title": "Aucun match prévu aujourd'hui",
+    "accessibility": "Aucun match disponible"
+  },
+  "error": {
+    "accessibility": "Erreur lors du chargement des matchs"
+  },
+  "league": {
+    "section": "Section ligue",
+    "unknown": "Ligue",
+    "toggleHint": "Appuyez pour développer ou réduire la liste des matchs"
+  },
+  "card": {
+    "accessibility": "Match",
+    "hint": "Ouvrir les détails du match"
+  },
+  "status": {
+    "finished": "Terminé",
+    "live": "En direct"
+  }
+}

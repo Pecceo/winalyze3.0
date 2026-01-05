@@ -1,0 +1,63 @@
+// File: src/modules/homepage/account/screens/AccountRoute.tsx
+// Descrizione: Guard per la tab Account (feature flag + fallback UI).
+// Responsabilità: Verificare lo stato della feature e delegare alla Screen del modulo.
+
+import { useRouter } from 'expo-router';
+import React, { useCallback, useMemo } from 'react';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
+
+import { Text, useAppTheme } from '@/core/theme';
+
+import { COPY } from '../constants';
+import { isAccountEnabled } from '../services/flags';
+import { AccountScreen } from './AccountScreen';
+
+export function AccountRoute(): React.JSX.Element {
+  const router = useRouter();
+  const theme = useAppTheme();
+  const styles = useMemo(
+    () =>
+      StyleSheet.create({
+        backText: { color: theme.colors.accent, fontWeight: '600' },
+        disabledContainer: {
+          alignItems: 'center',
+          backgroundColor: theme.colors.background,
+          flex: 1,
+          justifyContent: 'center',
+          padding: theme.spacing.md,
+        },
+        disabledText: {
+          color: theme.colors.textPrimary,
+          marginBottom: theme.spacing.sm,
+          textAlign: 'center',
+        },
+      }),
+    [theme],
+  );
+
+  const handleBack = useCallback(() => {
+    if (router.canGoBack?.()) {
+      router.back();
+      return;
+    }
+    router.replace('/homepage/home');
+  }, [router]);
+
+  if (!isAccountEnabled()) {
+    return (
+      <View style={styles.disabledContainer}>
+        <Text style={styles.disabledText}>{COPY.disabled}</Text>
+        <TouchableOpacity
+          onPress={handleBack}
+          accessibilityRole="button"
+          accessibilityLabel={COPY.back}
+          accessibilityHint="Torna alla schermata precedente"
+        >
+          <Text style={styles.backText}>{COPY.back}</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
+
+  return <AccountScreen />;
+}

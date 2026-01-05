@@ -1,0 +1,65 @@
+{
+  "loading": "Loading analysis...",
+  "error": {
+    "timeout": "Timed out while loading data. Please try again later.",
+    "generic": "An error occurred while loading data"
+  },
+  "uiTitles": {
+    "mode": "Analysis Mode",
+    "filter": "Match Filter",
+    "stats": "Statistics"
+  },
+  "modes": {
+    "uoTeam": "U/O Team",
+    "uoMatch": "U/O Match",
+    "oneXtwo": "1X2"
+  },
+  "filters": {
+    "location": {
+      "all": "All",
+      "homeAway": "Home/Away"
+    }
+  },
+  "stats": {
+    "tiriTotali": "Total Shots",
+    "tiriInPorta": "Shots on Target",
+    "falli": "Fouls",
+    "contrasti": "Tackles",
+    "fuorigioco": "Offsides",
+    "corner": "Corner Kicks",
+    "gialli": "Yellow Cards",
+    "rossi": "Red Cards",
+    "parate": "Saves",
+    "possesso": "Possession"
+  },
+  "labels": {
+    "linea": "Line",
+    "lineaPlaceholder": "e.g. 6.5",
+    "lineaPlaceholderPossesso": "e.g. 60.5%",
+    "superata": "Line exceeded",
+    "vittoria": "Win",
+    "tutte": "All",
+    "casa": "Home",
+    "trasferta": "Away",
+    "partita": "Match",
+    "na": "N/A",
+    "vs": "VS",
+    "retry": "Retry",
+    "incrementa": "Increase",
+    "decrementa": "Decrease",
+    "effettuati": "For",
+    "subiti": "Against"
+  },
+  "empty": {
+    "message": "No matches found with these filters. Try changing mode/stat or disabling Home/Away.",
+    "reset": "Reset filters"
+  },
+  "pagination": {
+    "prev": "Previous page",
+    "prevShort": "← Prev",
+    "page": "Page",
+    "next": "Next page",
+    "nextShort": "Next →"
+  },
+  "date": { "format": "dd/MM/yy" }
+}

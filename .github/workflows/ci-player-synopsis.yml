@@ -1,0 +1,34 @@
+name: CI Player Synopsis
+on:
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'src/modules/player/synopsis/**'
+      - 'src/core/analytics/**'
+      - 'src/core/flags/**'
+      - 'src/core/i18n/**'
+      - 'app/lib/supabase.ts'
+      - 'tsconfig.module-player-synopsis.json'
+  push:
+    branches: [ refactor/* ]
+    paths:
+      - 'src/modules/player/synopsis/**'
+      - 'src/core/analytics/**'
+      - 'src/core/flags/**'
+      - 'src/core/i18n/**'
+      - 'app/lib/supabase.ts'
+      - 'tsconfig.module-player-synopsis.json'
+
+jobs:
+  typecheck-lint-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - run: npm ci
+      - run: npm run typecheck:player-synopsis
+      - run: npm run lint:player-synopsis
+      - run: npm run test:player-synopsis

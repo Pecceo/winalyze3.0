@@ -1,0 +1,54 @@
+import type { SupabaseClientType } from '@/core/supabase';
+
+import { fetchLeagues, fetchTeamsByLeague } from '../services/queries';
+
+jest.mock('@/src/core/logger/logger', () => ({
+  logger: { error: jest.fn(), warn: jest.fn(), info: jest.fn() },
+}));
+
+describe('homepage/duels services queries', () => {
+  it('fetchLeagues adapts rows', async () => {
+    const client = {
+      from: () => ({
+        select: () => ({
+          order: () =>
+            Promise.resolve({
+              data: [
+                { id: 1, name: 'Serie A', logo: 'logo.png', country: { name: 'Italy' } },
+              ],
+              error: null,
+            }),
+        }),
+      }),
+    } as unknown as SupabaseClientType;
+
+    const res = await fetchLeagues({ client });
+    expect(res).toEqual([
+      { id: '1', name: 'Serie A', country: 'Italy', logo: 'logo.png' },
+    ]);
+  });
+
+  it('fetchTeamsByLeague returns [] on invalid id', async () => {
+    const res = await fetchTeamsByLeague('abc', { client: undefined });
+    expect(res).toEqual([]);
+  });
+
+  it('fetchTeamsByLeague adapts rows', async () => {
+    const client = {
+      from: () => ({
+        select: () => ({
+          eq: () => ({
+            order: () =>
+              Promise.resolve({
+                data: [{ id: 10, name: 'Team A', logo: null }],
+                error: null,
+              }),
+          }),
+        }),
+      }),
+    } as unknown as SupabaseClientType;
+
+    const res = await fetchTeamsByLeague('10', { client });
+    expect(res).toEqual([{ id: '10', name: 'Team A', logo: null }]);
+  });
+});

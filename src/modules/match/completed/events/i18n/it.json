@@ -1,0 +1,14 @@
+{
+  "title": "Eventi",
+  "disabled": "Funzione temporaneamente disabilitata",
+  "loading": "Caricamento eventi...",
+  "empty": "Nessun evento disponibile",
+  "var": "VAR",
+  "error": {
+    "generic": "Si e verificato un errore"
+  },
+  "halves": {
+    "first": "Primo tempo",
+    "second": "Secondo tempo"
+  }
+}

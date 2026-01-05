@@ -1,0 +1,198 @@
+// File: src/modules/match/upcoming/compare/__tests__/getCompareStats.test.ts
+// Descrizione: Test unitari per il servizio getCompareStats.
+// Responsabilità: Validare mapping supabase -> TeamStats, gestione errori/timeout e fallback.
+// Utilizzo: Eseguiti in CI per garantire affidabilità del servizio pre-match compare.
+
+// Import componenti/moduli interni
+import { getCompareStats } from '../services/getCompareStats';
+import { defaultTeamStats } from '../types/teamStats';
+
+jest.mock('@/core/analytics', () => ({ track: jest.fn() }));
+const mockWarn = jest.fn();
+const mockError = jest.fn();
+jest.mock('@/core/logger/logger', () => ({
+  logger: {
+    warn: (...args: unknown[]) => mockWarn(...args),
+    error: (...args: unknown[]) => mockError(...args),
+  },
+}));
+
+const mockGetSupabaseClient = jest.fn();
+jest.mock('@/core/supabase', () => ({
+  getSupabaseClient: (...args: unknown[]) => mockGetSupabaseClient(...args),
+  mapSupabaseError: (error: { code?: string; message?: string } | null) => {
+    if (!error) return { code: 'unknown' };
+    if (error.code === 'PGRST116') return { code: 'no-rows', supabaseCode: error.code };
+    if (error.code === 'PGRST301' || error.code === '42P01') {
+      return { code: 'relation-missing', supabaseCode: error.code };
+    }
+    return { code: 'unknown', supabaseCode: error.code, message: error.message };
+  },
+}));
+
+function makeResult(data: unknown, err: unknown = null) {
+  return { data, error: err };
+}
+
+function createSupabaseStub(
+  homeResolver: (signal: AbortSignal) => Promise<unknown>,
+  awayResolver: (signal: AbortSignal) => Promise<unknown>,
+) {
+  let currentSignal: AbortSignal | null = null;
+  const chain = (resolver: (signal: AbortSignal) => Promise<unknown>) => ({
+    select: () => chain(resolver),
+    eq: () => chain(resolver),
+    abortSignal: (signal: AbortSignal) => {
+      currentSignal = signal;
+      return chain(resolver);
+    },
+    maybeSingle: () => resolver(currentSignal as AbortSignal),
+  });
+  return {
+    from: (table: string) => (table.includes('home') ? chain(homeResolver) : chain(awayResolver)),
+  };
+}
+
+const baseParams = {
+  homeTeamId: '1',
+  awayTeamId: '2',
+  leagueId: '3',
+  filterMode: 'tutte' as const,
+};
+
+describe('getCompareStats', () => {
+  beforeEach(() => {
+    jest.useRealTimers();
+    mockGetSupabaseClient.mockReset();
+    mockWarn.mockReset();
+    mockError.mockReset();
+  });
+
+  it('returns home/away stats on success', async () => {
+    const homeData = { ...defaultTeamStats, avg_shots_for: 11 };
+    const awayData = { ...defaultTeamStats, avg_shots_for: 7 };
+
+    mockGetSupabaseClient.mockReturnValue(
+      createSupabaseStub(
+        async () => makeResult(homeData),
+        async () => makeResult(awayData),
+      ),
+    );
+
+    const res = await getCompareStats(baseParams);
+    expect(res.homeStats.avg_shots_for).toBe(11);
+    expect(res.awayStats.avg_shots_for).toBe(7);
+  });
+
+  it('maps PGRST116 to default stats', async () => {
+    const awayData = { ...defaultTeamStats, avg_corners_for: 4 };
+
+    mockGetSupabaseClient.mockReturnValue(
+      createSupabaseStub(
+        async () => makeResult(null, { code: 'PGRST116', message: 'No rows' }),
+        async () => makeResult(awayData),
+      ),
+    );
+
+    const res = await getCompareStats(baseParams);
+    expect(res.homeStats).toEqual(defaultTeamStats);
+    expect(res.awayStats.avg_corners_for).toBe(4);
+    expect(mockWarn).toHaveBeenCalled();
+  });
+
+  it('throws timeout error when aborts after 10s', async () => {
+    jest.useFakeTimers();
+
+    const neverResolving = (signal: AbortSignal) =>
+      new Promise((_, reject) => {
+        const onAbort = () => {
+          signal.removeEventListener('abort', onAbort);
+          reject({ name: 'AbortError' });
+        };
+        signal.addEventListener('abort', onAbort);
+      });
+
+    mockGetSupabaseClient.mockReturnValue(createSupabaseStub(neverResolving, neverResolving));
+
+    const p = getCompareStats(baseParams);
+
+    jest.advanceTimersByTime(10_000);
+
+    await expect(p).rejects.toThrow(/Timeout/);
+    expect(mockWarn).toHaveBeenCalled();
+  });
+
+  it('propagates generic errors', async () => {
+    mockGetSupabaseClient.mockReturnValue(
+      createSupabaseStub(
+        async () => makeResult(defaultTeamStats),
+        async () => makeResult(null, { code: 'XX', message: 'boom' }),
+      ),
+    );
+
+    await expect(getCompareStats(baseParams)).rejects.toThrow('boom');
+    expect(mockError).toHaveBeenCalled();
+  });
+
+  it('riempie i campi mancanti con 0 senza scartare i valori presenti', async () => {
+    const partial: Record<string, unknown> = { avg_shots_for: 5 }; // altri campi assenti
+
+    mockGetSupabaseClient.mockReturnValue(
+      createSupabaseStub(
+        async () => makeResult(partial),
+        async () => makeResult(defaultTeamStats),
+      ),
+    );
+
+    const res = await getCompareStats(baseParams);
+    expect(res.homeStats.avg_shots_for).toBe(5);
+    expect(res.homeStats.avg_corners_for).toBe(0);
+    expect(res.awayStats).toEqual(defaultTeamStats);
+    expect(mockWarn).not.toHaveBeenCalled();
+  });
+
+  it('coerces numeric strings e sostituisce i NaN con 0 senza perdere gli altri valori', async () => {
+    const homeData: Record<string, unknown> = { ...defaultTeamStats, avg_shots_for: '12' };
+    const awayData: Record<string, unknown> = {
+      ...defaultTeamStats,
+      avg_offsides_against: NaN,
+      avg_corners_for: 3,
+    };
+
+    mockGetSupabaseClient.mockReturnValue(
+      createSupabaseStub(
+        async () => makeResult(homeData),
+        async () => makeResult(awayData),
+      ),
+    );
+
+    const res = await getCompareStats(baseParams);
+    expect(res.homeStats.avg_shots_for).toBe(12);
+    expect(res.awayStats.avg_offsides_against).toBe(0);
+    expect(res.awayStats.avg_corners_for).toBe(3);
+    // Con NaN in input, Zod può fallire la validazione (NaN non è un number valido),
+    // e il service fa fallback su sanitizeTeamStats loggando un warn.
+    expect(mockWarn).toHaveBeenCalled();
+  });
+
+  it('aborts when external signal is cancelled', async () => {
+    const abortController = new AbortController();
+
+    const neverResolving = (signal: AbortSignal) =>
+      new Promise((_, reject) => {
+        const onAbort = () => {
+          signal.removeEventListener('abort', onAbort);
+          reject({ name: 'AbortError' });
+        };
+        signal.addEventListener('abort', onAbort);
+      });
+
+    mockGetSupabaseClient.mockReturnValue(createSupabaseStub(neverResolving, neverResolving));
+
+    const p = getCompareStats({ ...baseParams, signal: abortController.signal });
+    abortController.abort();
+
+    await expect(p).rejects.toThrow();
+    expect(mockWarn).toHaveBeenCalled();
+  });
+});

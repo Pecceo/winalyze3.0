@@ -1,0 +1,25 @@
+{
+  "header": {
+    "title": "Spiele von heute"
+  },
+  "empty": {
+    "title": "Keine Spiele für heute geplant",
+    "accessibility": "Keine Spiele verfügbar"
+  },
+  "error": {
+    "accessibility": "Fehler beim Laden der Spiele"
+  },
+  "league": {
+    "section": "Ligabereich",
+    "unknown": "Liga",
+    "toggleHint": "Zum Ein- oder Ausklappen der Spielesliste tippen"
+  },
+  "card": {
+    "accessibility": "Spiel",
+    "hint": "Spieldetails öffnen"
+  },
+  "status": {
+    "finished": "Beendet",
+    "live": "Live"
+  }
+}

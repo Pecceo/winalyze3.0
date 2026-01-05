@@ -1,0 +1,28 @@
+{
+  "loading": "Loading leagues...",
+  "reload": "Reload",
+  "empty": {
+    "title": "No leagues available"
+  },
+  "card": {
+    "open": "Open league"
+  },
+  "sections": {
+    "leagues": "Leagues",
+    "news": "News & Updates"
+  },
+  "search": {
+    "placeholder": "Search teams, players...",
+    "accessibilityLabel": "Search teams, players",
+    "clearLabel": "Clear search",
+    "searchingSlow": "Searching, this may take a few seconds...",
+    "searching": "Searching...",
+    "noResults": "No results found",
+    "minChars": "Minimum characters",
+    "recents": "Recent searches",
+    "clearAll": "Clear all",
+    "team": "Team",
+    "player": "Player",
+    "referee": "Referee"
+  }
+}

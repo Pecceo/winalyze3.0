@@ -1,0 +1,16 @@
+{
+  "tabs": {
+    "matchday": "Giornata",
+    "standings": "Classifica",
+    "teams": "Squadre",
+    "statistics": "Statistiche",
+    "performance": "Rendimenti",
+    "referee": "Arbitri",
+    "quotes": "Quote"
+  },
+  "header": {
+    "season": "Stagione",
+    "start": "Inizio",
+    "end": "Fine"
+  }
+}

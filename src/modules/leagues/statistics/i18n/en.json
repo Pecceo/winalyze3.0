@@ -1,0 +1,25 @@
+{
+  "loading": "Loading statistics...",
+  "empty": "No data available",
+  "error": "Something went wrong",
+  "unknownTeam": "Unknown team",
+  "skeletonRow": "Loading player row",
+  "retryCategory": "Retry category",
+  "more": "Show more",
+  "less": "Show less",
+  "top": "Top",
+  "topList": "Top 20 list",
+  "fields": {
+    "total_goals": "Goals",
+    "total_assists": "Assists",
+    "rating_avg": "Rating",
+    "minutes_played_avg": "Minutes",
+    "shots_total_avg": "Total shots",
+    "shots_on_target_avg": "Shots on target",
+    "key_passes_avg": "Key passes",
+    "successful_dribbles_avg": "Dribbles",
+    "fouls_avg": "Fouls committed",
+    "fouls_drawn_avg": "Fouls drawn",
+    "tackles_avg": "Tackles"
+  }
+}

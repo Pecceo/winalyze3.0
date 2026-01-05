@@ -1,0 +1,45 @@
+name: Module — Player Statistics
+
+on:
+  pull_request:
+    branches: ["**"]
+    paths:
+      - 'src/modules/player/statistics/**'
+      - 'app/player/**'
+      - 'src/core/**'
+      - 'package.json'
+      - 'tsconfig.module-player-statistics.json'
+
+jobs:
+  typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+      - run: npm ci
+      - run: npm run typecheck:player-statistics
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+      - run: npm ci
+      - run: npm run lint:player-statistics
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+      - run: npm ci
+      - run: npm run test:player-statistics

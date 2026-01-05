@@ -1,0 +1,62 @@
+{
+  "loading": "Loading overview...",
+  "error": {
+    "title": "Error",
+    "generic": "Error loading data",
+    "retry": "Try again"
+  },
+  "form": {
+    "title": "Form (last 5)",
+    "summary": "{{wins}}W {{draws}}D {{losses}}L",
+    "empty": "Form data unavailable"
+  },
+  "performance": {
+    "title": "Performance highlights",
+    "empty": "No performance data available",
+    "noLeague": "Performance unavailable: league not specified",
+    "rank": "In the standings",
+    "sentence": "{{ordinal}} for {{label}}{{value}}",
+    "ordinals": {
+      "top": {
+        "first": "First",
+        "second": "Second",
+        "third": "Third",
+        "fourth": "Fourth",
+        "fifth": "Fifth"
+      },
+      "bottom": {
+        "first": "Last",
+        "second": "Second last",
+        "third": "Third last",
+        "fourth": "Fourth last",
+        "fifth": "Fifth last"
+      }
+    },
+    "labels": {
+      "possession": "Ball possession (%)",
+      "shotsFor": "Shots taken",
+      "shotsAgainst": "Shots conceded",
+      "shotsOnFor": "Shots on target",
+      "cornersFor": "Corners won",
+      "foulsFor": "Fouls committed",
+      "yellowFor": "Yellow cards",
+      "redFor": "Red cards"
+    }
+  },
+  "leaders": {
+    "title": "Key players",
+    "goals": "Top scorer",
+    "goalsSuffix": "goals",
+    "assists": "Top assists",
+    "assistsSuffix": "assists",
+    "rating": "Best rating",
+    "matches": "in {{count}} matches",
+    "empty": "Data unavailable"
+  },
+  "insights": {
+    "title": "Stat insights"
+  },
+  "next": {
+    "title": "Next match"
+  }
+}

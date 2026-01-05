@@ -1,0 +1,47 @@
+{
+  "disabled": "Funzione temporaneamente disabilitata",
+  "loading": "Caricamento piani...",
+  "empty": "Nessun piano disponibile",
+  "title": "Abbonamenti",
+  "popular": "Più Popolare",
+  "cta": {
+    "proceed": "Procedi con il piano",
+    "subscribe": "Abbonati"
+  },
+  "plans": {
+    "bronze": {
+      "name": "Bronze",
+      "label": "BRONZE",
+      "features": [
+        "Aggiornamenti per una lega a scelta",
+        "Risultati in tempo reale"
+      ]
+    },
+    "silver": {
+      "name": "Silver",
+      "label": "SILVER",
+      "features": [
+        "Aggiornamenti per tutte le maggiori leghe",
+        "Risultati e statistiche dettagliate",
+        "Notizie esclusive e approfondimenti"
+      ]
+    },
+    "gold": {
+      "name": "Gold",
+      "label": "GOLD",
+      "features": [
+        "Tutti i vantaggi del piano Silver",
+        "Accesso alle dirette streaming",
+        "Contenuti esclusivi e interviste",
+        "Nessuna pubblicità"
+      ]
+    }
+  },
+  "info": {
+    "title": "💡 Informazioni Importanti",
+    "body": "I piani e le funzionalità possono variare. Verifica sempre termini e condizioni prima dell’acquisto."
+  },
+  "error": {
+    "generic": "Qualcosa è andato storto. Riprova più tardi."
+  }
+}

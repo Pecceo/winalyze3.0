@@ -1,0 +1,32 @@
+import { useLocalSearchParams } from 'expo-router';
+import React from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+
+import { useTeamContext } from '@/app-lib/team/TeamContext';
+import { TeamTabFrame } from '@/app-lib/team/TeamTabFrame';
+import { RosterTabScreen } from '@/src/modules/team/roster';
+
+// Thin route per la tab "Rosa": legge l'id dalla route e delega alla Screen del modulo
+export default function RosterRoute() {
+  const team = useTeamContext();
+  const params = useLocalSearchParams() as { id?: string | string[] };
+  const paramId = Array.isArray(params.id) ? params.id?.[0] : params.id ?? '';
+  const teamId = team?.teamId ?? paramId;
+
+  return (
+    <TeamTabFrame>
+      {teamId ? (
+        <RosterTabScreen teamId={String(teamId)} />
+      ) : (
+        <View style={styles.center}>
+          <Text style={styles.message}>Squadra non disponibile</Text>
+        </View>
+      )}
+    </TeamTabFrame>
+  );
+}
+
+const styles = StyleSheet.create({
+  center: { alignItems: 'center', flex: 1, justifyContent: 'center' },
+  message: { color: '#E0E0E0' },
+});

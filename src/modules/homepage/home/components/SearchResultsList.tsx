@@ -1,0 +1,117 @@
+// File: src/modules/homepage/home/components/SearchResultsList.tsx
+// Lista riusabile per i risultati della ricerca Home.
+
+import { Image } from 'expo-image';
+import React, { memo, useMemo } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { List } from 'react-native-paper';
+
+import { Box, Text, useAppTheme } from '@/core/theme';
+import { VirtualList } from '@/src/shared/list/VirtualList';
+import { isHttpUrl } from '@/src/shared/utils/url';
+
+import { useHomeTokens } from '../hooks/useHomeTokens';
+import { hh } from '../i18n/register';
+import type { SearchResult } from '../types';
+
+interface Props {
+  items: SearchResult[];
+  onPressItem: (item: SearchResult) => void;
+  emptyLabel?: string;
+}
+
+export const SearchResultsList = memo(function SearchResultsList({
+  items,
+  onPressItem,
+  emptyLabel,
+}: Props) {
+  const theme = useAppTheme();
+  const { layout } = useHomeTokens();
+  const styles = useMemo(
+    () =>
+      StyleSheet.create({
+        resultImage: {
+          borderRadius: theme.radius.md,
+          height: layout.searchResultImage,
+          width: layout.searchResultImage,
+        },
+        resultImageWrap: {
+          alignItems: 'center',
+          justifyContent: 'center',
+          marginRight: theme.spacing.md,
+        },
+        resultItem: { padding: theme.spacing.md },
+        resultItemBorder: {
+          borderBottomColor: theme.colors.border,
+          borderBottomWidth: StyleSheet.hairlineWidth,
+        },
+        resultSubtitle: {
+          color: theme.colors.textMuted,
+          fontFamily: theme.fonts.medium,
+          fontSize: theme.fontSizes.sm,
+          marginTop: Math.round(theme.spacing.xs / 2),
+        },
+        resultTitle: {
+          color: theme.colors.textPrimary,
+          fontFamily: theme.fonts.semibold,
+          fontSize: theme.fontSizes.md,
+        },
+      }),
+    [theme, layout.searchResultImage],
+  );
+
+  if (!items || items.length === 0) {
+    return (
+      <Box padding="lg">
+        <Text variant="caption" textAlign="center">
+          {emptyLabel ?? hh('search.searching', 'Ricerca in corso...')}
+        </Text>
+      </Box>
+    );
+  }
+
+  return (
+    <VirtualList
+      data={items}
+      keyExtractor={(item: SearchResult) => `${item.type}-${item.id}`}
+      estimatedItemSize={64}
+      keyboardShouldPersistTaps="handled"
+      renderItem={({ item }: { item: SearchResult }) => (
+        <List.Item
+          title={item.name}
+          description={
+            item.type === 'team'
+              ? hh('search.team', 'Squadra')
+              : item.type === 'player'
+              ? item.teamName
+                ? `${hh('search.player', 'Giocatore')} - ${item.teamName}`
+                : hh('search.player', 'Giocatore')
+              : hh('search.referee', 'Arbitro')
+          }
+          titleStyle={styles.resultTitle}
+          descriptionStyle={styles.resultSubtitle}
+          titleNumberOfLines={2}
+          descriptionNumberOfLines={2}
+          onPress={() => onPressItem(item)}
+          style={styles.resultItem}
+          left={() => (
+            <View style={styles.resultImageWrap}>
+              <Image
+                source={{
+                  uri: isHttpUrl(item.image)
+                    ? (item.image as string)
+                    : `https://api.dicebear.com/7.x/avataaars/svg?seed=${item.name}`,
+                }}
+                style={styles.resultImage}
+                contentFit="cover"
+                cachePolicy="memory-disk"
+              />
+            </View>
+          )}
+        />
+      )}
+      ItemSeparatorComponent={() => <View style={styles.resultItemBorder} />}
+      showsVerticalScrollIndicator={false}
+    />
+  );
+});

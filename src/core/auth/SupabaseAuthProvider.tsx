@@ -1,0 +1,476 @@
+// File: src/core/auth/SupabaseAuthProvider.tsx
+// Descrizione: Provider Auth Supabase con sincronizzazione profilo.
+// Responsabilità: Gestire sessione, profilo e API auth per l'app.
+
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import type { Session, User as SupabaseUser } from '@supabase/supabase-js';
+
+import { setLocale, type Locale } from '@/core/i18n';
+import { logger } from '@/core/logger/logger';
+import { getSupabaseClient } from '@/core/supabase';
+
+import {
+  authenticateBiometric,
+  getBiometricPreferences,
+  isBiometricAvailable,
+  setBiometricEnabled as persistBiometricEnabled,
+  setBiometricPrompted as persistBiometricPrompted,
+} from './biometrics';
+
+type User = {
+  id?: string;
+  email?: string | null;
+  emailConfirmedAt?: string | null;
+  username?: string | null;
+  birthDate?: string | null;
+  countryId?: number | null;
+  planId?: string | null;
+  locale?: Locale | null;
+} | null;
+
+type Profile = {
+  username: string | null;
+  birthDate: string | null;
+  countryId: number | null;
+  planId: string | null;
+  locale: Locale | null;
+} | null;
+
+type ProfileMeta = {
+  username: string;
+  birth_date: string;
+  country_id: number;
+  plan_id?: string;
+  locale?: Locale;
+};
+
+type ProfileUpdate = {
+  username?: string;
+  birth_date?: string;
+  country_id?: number;
+  plan_id?: string;
+  locale?: Locale;
+};
+
+type BiometricPromptOptions = {
+  promptMessage: string;
+  cancelLabel?: string;
+  fallbackLabel?: string;
+};
+
+type AuthContextValue = {
+  user: User;
+  profile: Profile;
+  session: Session | null;
+  isSignedIn: boolean;
+  loading: boolean;
+  biometricAvailable: boolean;
+  biometricEnabled: boolean;
+  biometricPrompted: boolean;
+  signIn: (email: string, password: string) => Promise<void>;
+  signUp: (
+    email: string,
+    password: string,
+    meta: ProfileMeta,
+    redirectTo?: string,
+  ) => Promise<{ session: boolean }>;
+  resetPassword: (email: string, redirectTo?: string) => Promise<void>;
+  signOut: () => Promise<void>;
+  enableBiometric: () => Promise<void>;
+  disableBiometric: () => Promise<void>;
+  unlockWithBiometrics: (options: BiometricPromptOptions) => Promise<void>;
+  markBiometricPrompted: () => Promise<void>;
+  updateEmail: (email: string) => Promise<void>;
+  updatePassword: (password: string) => Promise<void>;
+  updateProfile: (meta: ProfileUpdate) => Promise<void>;
+  refreshProfile: () => Promise<void>;
+};
+
+const defaultValue: AuthContextValue = {
+  user: null,
+  profile: null,
+  session: null,
+  isSignedIn: false,
+  loading: true,
+  biometricAvailable: false,
+  biometricEnabled: false,
+  biometricPrompted: false,
+  signIn: async () => {},
+  signUp: async () => ({ session: false }),
+  resetPassword: async () => {},
+  signOut: async () => {},
+  enableBiometric: async () => {},
+  disableBiometric: async () => {},
+  unlockWithBiometrics: async () => {},
+  markBiometricPrompted: async () => {},
+  updateEmail: async () => {},
+  updatePassword: async () => {},
+  updateProfile: async () => {},
+  refreshProfile: async () => {},
+};
+
+export const SupabaseAuthContext = createContext<AuthContextValue>(defaultValue);
+
+const supabase = getSupabaseClient();
+
+type ProfileRow = {
+  username: string | null;
+  birth_date: string | null;
+  country_id: number | null;
+  plan_id: string | null;
+  locale: string | null;
+};
+
+function normalizeLocale(value?: string | null): Locale | null {
+  if (value === 'it' || value === 'en' || value === 'de' || value === 'fr' || value === 'es' || value === 'pt') {
+    return value;
+  }
+  return null;
+}
+
+function mapUser(authUser: SupabaseUser | null, profile: ProfileRow | null): User {
+  if (!authUser) return null;
+  const meta = (authUser.user_metadata ?? {}) as Record<string, unknown>;
+  const metaUsername = typeof meta.username === 'string' ? meta.username : null;
+  const metaBirthDate = typeof meta.birth_date === 'string' ? meta.birth_date : null;
+  const metaCountryId =
+    meta.country_id == null
+      ? null
+      : typeof meta.country_id === 'number'
+      ? meta.country_id
+      : Number(meta.country_id);
+  const metaPlanId = typeof meta.plan_id === 'string' ? meta.plan_id : null;
+  const metaLocale = typeof meta.locale === 'string' ? meta.locale : null;
+
+  return {
+    id: authUser.id,
+    email: authUser.email ?? null,
+    emailConfirmedAt: authUser.email_confirmed_at ?? null,
+    username: profile?.username ?? metaUsername ?? null,
+    birthDate: profile?.birth_date ?? metaBirthDate ?? null,
+    countryId:
+      profile?.country_id ?? (Number.isFinite(metaCountryId ?? NaN) ? metaCountryId : null),
+    planId: profile?.plan_id ?? metaPlanId ?? null,
+    locale: normalizeLocale(profile?.locale ?? metaLocale),
+  };
+}
+
+function mapProfile(row: ProfileRow | null): Profile {
+  if (!row) return null;
+  return {
+    username: row.username ?? null,
+    birthDate: row.birth_date ?? null,
+    countryId: row.country_id ?? null,
+    planId: row.plan_id ?? null,
+    locale: normalizeLocale(row.locale),
+  };
+}
+
+export function SupabaseAuthProvider({ children }: { children: React.ReactNode }) {
+  const [authUser, setAuthUser] = useState<SupabaseUser | null>(null);
+  const [profileRow, setProfileRow] = useState<ProfileRow | null>(null);
+  const [session, setSession] = useState<Session | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [profileLoading, setProfileLoading] = useState(false);
+  const [biometricAvailable, setBiometricAvailable] = useState(false);
+  const [biometricEnabled, setBiometricEnabled] = useState(false);
+  const [biometricPrompted, setBiometricPrompted] = useState(false);
+  const [biometricUnlocked, setBiometricUnlocked] = useState(false);
+  const [biometricLoading, setBiometricLoading] = useState(true);
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    let active = true;
+    setBiometricLoading(true);
+    Promise.all([getBiometricPreferences(), isBiometricAvailable()])
+      .then(([prefs, available]) => {
+        if (!active) return;
+        setBiometricAvailable(available);
+        setBiometricEnabled(prefs.enabled);
+        setBiometricPrompted(prefs.prompted);
+        setBiometricUnlocked(!prefs.enabled);
+      })
+      .finally(() => {
+        if (active) {
+          setBiometricLoading(false);
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const fetchProfile = useCallback(async (userId: string | null) => {
+    if (!supabase || !userId) {
+      if (mountedRef.current) {
+        setProfileRow(null);
+        setProfileLoading(false);
+      }
+      return;
+    }
+    if (mountedRef.current) {
+      setProfileLoading(true);
+    }
+    try {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('username,birth_date,country_id,plan_id,locale')
+        .eq('id', userId)
+        .maybeSingle();
+      if (error) {
+        logger.warn('auth.profile.fetch_failed', { message: error.message, code: error.code });
+        if (mountedRef.current) {
+          setProfileRow(null);
+        }
+        return;
+      }
+      if (mountedRef.current) {
+        setProfileRow(data ?? null);
+      }
+    } catch (err) {
+      logger.warn('auth.profile.fetch_failed', { err });
+      if (mountedRef.current) {
+        setProfileRow(null);
+      }
+    } finally {
+      if (mountedRef.current) {
+        setProfileLoading(false);
+      }
+    }
+  }, []);
+
+  const refreshAuthUser = useCallback(async () => {
+    if (!supabase) return;
+    try {
+      const { data, error } = await supabase.auth.getUser();
+      if (error) {
+        logger.warn('auth.user.refresh_failed', { message: error.message, code: error.code });
+        return;
+      }
+      if (mountedRef.current) {
+        setAuthUser(data.user ?? null);
+      }
+    } catch (err) {
+      logger.warn('auth.user.refresh_failed', { err });
+    }
+  }, []);
+
+  const refreshProfile = useCallback(async () => {
+    await fetchProfile(authUser?.id ?? null);
+  }, [authUser?.id, fetchProfile]);
+
+  const enableBiometric = useCallback(async () => {
+    if (!biometricAvailable) {
+      throw new Error('biometric:not_available');
+    }
+    await persistBiometricEnabled(true);
+    await persistBiometricPrompted(true);
+    if (mountedRef.current) {
+      setBiometricEnabled(true);
+      setBiometricPrompted(true);
+      setBiometricUnlocked(true);
+    }
+  }, [biometricAvailable]);
+
+  const disableBiometric = useCallback(async () => {
+    await persistBiometricEnabled(false);
+    await persistBiometricPrompted(true);
+    if (mountedRef.current) {
+      setBiometricEnabled(false);
+      setBiometricPrompted(true);
+      setBiometricUnlocked(true);
+    }
+  }, []);
+
+  const markBiometricPrompted = useCallback(async () => {
+    await persistBiometricPrompted(true);
+    if (mountedRef.current) {
+      setBiometricPrompted(true);
+    }
+  }, []);
+
+  const unlockWithBiometrics = useCallback(
+    async (options: BiometricPromptOptions) => {
+      if (!biometricEnabled) {
+        throw new Error('biometric:not_enabled');
+      }
+      if (!biometricAvailable) {
+        throw new Error('biometric:not_available');
+      }
+      if (!session?.user) {
+        throw new Error('biometric:no_session');
+      }
+      const result = await authenticateBiometric(options);
+      if (!result.success) {
+        const error = (result.error ?? '').toLowerCase();
+        if (error.includes('cancel')) {
+          throw new Error('biometric:cancelled');
+        }
+        if (error.includes('lockout')) {
+          throw new Error('biometric:locked');
+        }
+        throw new Error('biometric:failed');
+      }
+      if (mountedRef.current) {
+        setBiometricUnlocked(true);
+      }
+    },
+    [biometricAvailable, biometricEnabled, session?.user],
+  );
+
+  useEffect(() => {
+    if (!supabase) {
+      setAuthLoading(false);
+      return;
+    }
+    mountedRef.current = true;
+
+    supabase.auth.getSession().then(async ({ data }) => {
+      if (!mountedRef.current) return;
+      const nextSession = data.session ?? null;
+      setSession(nextSession);
+      setAuthUser(nextSession?.user ?? null);
+      if (nextSession?.user?.id) {
+        await fetchProfile(nextSession.user.id);
+      } else {
+        setProfileRow(null);
+      }
+      setAuthLoading(false);
+    });
+
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      setSession(session ?? null);
+      setAuthUser(session?.user ?? null);
+      if (session?.user?.id) {
+        void fetchProfile(session.user.id);
+      } else {
+        setProfileRow(null);
+        setProfileLoading(false);
+      }
+    });
+
+    return () => {
+      mountedRef.current = false;
+      sub.subscription.unsubscribe();
+    };
+  }, [fetchProfile]);
+
+  useEffect(() => {
+    const locale = normalizeLocale(profileRow?.locale);
+    if (locale) {
+      setLocale(locale);
+    }
+  }, [profileRow?.locale]);
+
+  useEffect(() => {
+    if (!session?.user && biometricEnabled) {
+      setBiometricUnlocked(false);
+    }
+  }, [biometricEnabled, session?.user]);
+
+  const biometricLocked =
+    biometricEnabled && biometricAvailable && !!session?.user && !biometricUnlocked;
+
+  const value = useMemo<AuthContextValue>(
+    () => ({
+      user: mapUser(authUser, profileRow),
+      profile: mapProfile(profileRow),
+      session,
+      loading: authLoading || profileLoading || biometricLoading,
+      isSignedIn: !!session?.user && !biometricLocked,
+      biometricAvailable,
+      biometricEnabled,
+      biometricPrompted,
+      signIn: async (email: string, password: string) => {
+        if (!supabase) {
+          throw new Error('Supabase non configurato');
+        }
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        setBiometricUnlocked(true);
+      },
+      signUp: async (email: string, password: string, meta: ProfileMeta, redirectTo?: string) => {
+        if (!supabase) {
+          throw new Error('Supabase non configurato');
+        }
+        const { data, error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            data: meta,
+            emailRedirectTo: redirectTo,
+          },
+        });
+        if (error) throw error;
+        setBiometricUnlocked(true);
+        return { session: !!data.session };
+      },
+      resetPassword: async (email: string, redirectTo?: string) => {
+        if (!supabase) {
+          throw new Error('Supabase non configurato');
+        }
+        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+          redirectTo,
+        });
+        if (error) throw error;
+      },
+      signOut: async () => {
+        if (!supabase) return;
+        await supabase.auth.signOut();
+        setProfileRow(null);
+        setBiometricUnlocked(false);
+      },
+      enableBiometric,
+      disableBiometric,
+      unlockWithBiometrics,
+      markBiometricPrompted,
+      updateEmail: async (email: string) => {
+        if (!supabase) return;
+        const { error } = await supabase.auth.updateUser({ email });
+        if (error) throw error;
+        await refreshAuthUser();
+      },
+      updatePassword: async (password: string) => {
+        if (!supabase) return;
+        const { error } = await supabase.auth.updateUser({ password });
+        if (error) throw error;
+      },
+      updateProfile: async (meta: ProfileUpdate) => {
+        if (!supabase) return;
+        const userId = authUser?.id;
+        if (!userId) {
+          throw new Error('Sessione non valida');
+        }
+        const { error } = await supabase.from('profiles').update(meta).eq('id', userId);
+        if (error) throw error;
+        await fetchProfile(userId);
+      },
+      refreshProfile,
+    }),
+    [
+      authUser,
+      profileRow,
+      session,
+      authLoading,
+      profileLoading,
+      biometricAvailable,
+      biometricEnabled,
+      biometricPrompted,
+      biometricLoading,
+      biometricLocked,
+      enableBiometric,
+      disableBiometric,
+      unlockWithBiometrics,
+      markBiometricPrompted,
+      fetchProfile,
+      refreshProfile,
+      refreshAuthUser,
+    ],
+  );
+
+  return <SupabaseAuthContext.Provider value={value}>{children}</SupabaseAuthContext.Provider>;
+}
+
+export function useSupabaseAuth() {
+  return useContext(SupabaseAuthContext);
+}

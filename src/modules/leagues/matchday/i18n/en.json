@@ -1,0 +1,13 @@
+{
+  "empty": "No matches available for this round",
+  "emptyForRound": "No matches available for {{round}}",
+  "error": "An error occurred",
+  "loading": "Loading matches...",
+  "disabled": "Feature temporarily disabled",
+  "selectRound": "Select round",
+  "selectRoundPrev": "Select previous round",
+  "selectRoundNext": "Select next round",
+  "searchRoundPlaceholder": "Search round...",
+  "selectRoundHint": "Open the dropdown to choose the round",
+  "selectRoundItem": "Select {{round}}"
+}

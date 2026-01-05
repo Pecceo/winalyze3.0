@@ -1,0 +1,83 @@
+{
+  "selectMatch": "Seleziona Partita",
+  "emptyMatches": "Nessuna partita disponibile per questo campionato",
+  "retry": "Riprova",
+  "error": {
+    "generic": "Si è verificato un errore"
+  },
+  "selectTeam": "Seleziona Squadra",
+  "emptyTeams": "Nessuna squadra disponibile",
+  "emptyTeamsSubtitle": "Seleziona un'altra partita per continuare",
+  "selectCategory": "Seleziona Categoria",
+  "selectPlayer": "Seleziona Giocatore",
+  "emptyPlayers": "Nessun giocatore disponibile",
+  "emptyPlayersSubtitle": "Aggiorna la lista o scegli un'altra squadra",
+  "emptyPlayersFiltered": "Nessun giocatore per questo ruolo",
+  "emptyPlayersFilteredSubtitle": "Prova a selezionare un ruolo diverso",
+  "positions": {
+    "goalkeepers": "PORTIERI",
+    "defenders": "DIFENSORI",
+    "midfielders": "CENTROCAMPISTI",
+    "forwards": "ATTACCANTI"
+  },
+  "all": "Tutti",
+  "filterPositionPrefix": "Filtra per ruolo",
+  "filterAllPositions": "Mostra tutti i ruoli",
+  "filterQuotePrefix": "Filtra quote",
+  "selectStat": "Seleziona Statistica",
+  "selectBetType": "Seleziona Tipo di Scommessa",
+  "bookmakers": "Quote Bookmaker",
+  "emptyBookmakers": "Nessuna quota disponibile",
+  "emptyBookmakersSubtitle": "Aggiorna le quote o prova un filtro diverso",
+  "label": {
+    "linea": "Linea"
+  },
+  "categories": {
+    "partita": "Partita",
+    "squadra": "Squadra",
+    "giocatore": "Giocatore"
+  },
+  "betTypes": {
+    "1x2": "1X2",
+    "underOver": "Under/Over"
+  },
+  "stats": {
+    "tiri": "Tiri",
+    "tiriInPorta": "Tiri in Porta",
+    "falliCommessi": "Falli Commessi",
+    "falliSubiti": "Falli Subiti",
+    "cartellini": "Cartellini",
+    "fuorigioco": "Fuorigioco",
+    "parate": "Parate",
+    "contrasti": "Contrasti",
+    "falli": "Falli",
+    "calciDAngolo": "Calci d'Angolo"
+  },
+  "breadcrumb": {
+    "match": "Partita",
+    "category": "Categoria",
+    "team": "Squadra",
+    "player": "Giocatore",
+    "stat": "Statistica",
+    "betType": "Tipo scommessa",
+    "filter": "Filtro"
+  },
+  "guards": {
+    "stepNotRelevant": "Questo step non è disponibile per la selezione corrente",
+    "matchMissing": "Seleziona prima una partita",
+    "categoryMissing": "Seleziona prima una categoria",
+    "teamMissing": "Seleziona prima una squadra",
+    "playerMissing": "Seleziona prima un giocatore",
+    "statMissing": "Seleziona prima una statistica",
+    "betTypeMissing": "Seleziona prima un tipo di scommessa"
+  },
+  "a11y": {
+    "playerPrefix": "Giocatore",
+    "rolePrefix": "Ruolo",
+    "bookmakerPrefix": "Bookmaker",
+    "linePrefix": "Linea",
+    "oddPrefix": "Quota",
+    "bestBookmakerPrefix": "Miglior bookmaker"
+  },
+  "bestBookmakerBadge": "Miglior quota"
+}

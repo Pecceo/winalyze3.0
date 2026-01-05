@@ -1,0 +1,42 @@
+name: CI - Homepage Duels Module
+
+on:
+  pull_request:
+    branches: [ 'main' ]
+    paths:
+      - 'src/modules/homepage/duels/**'
+      - 'app/homepage/duels/**'
+      - 'src/core/**'
+      - 'package.json'
+      - 'tsconfig.module-homepage-duels.json'
+      - '.eslintrc.cjs'
+      - 'jest.config.*'
+      - 'jest.*'
+  push:
+    branches: [ 'feat/**', 'feature/**', 'refactor/*' ]
+    paths:
+      - 'src/modules/homepage/duels/**'
+      - 'app/homepage/duels/**'
+      - 'src/core/**'
+      - 'package.json'
+      - 'tsconfig.module-homepage-duels.json'
+      - '.eslintrc.cjs'
+      - 'jest.config.*'
+      - 'jest.*'
+
+jobs:
+  homepage_duels:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - run: npm ci
+      - name: Typecheck (module)
+        run: npm run typecheck:homepage-duels
+      - name: Lint (module)
+        run: npm run lint:homepage-duels -- --max-warnings=0
+      - name: Test (module)
+        run: npm run test:homepage-duels -- --ci --reporters=default --reporters=jest-junit

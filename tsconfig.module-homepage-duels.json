@@ -1,0 +1,26 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "baseUrl": ".",
+    "paths": {
+      "@/core/*": ["src/core/*"],
+      "@/modules/*": ["src/modules/*"],
+      "@/shared/*": ["src/shared/*"],
+      "@/types/*": ["src/types/*"],
+      "@/src/*": ["src/*"],
+      "@/app/*": ["app/*"]
+    }
+  },
+  "include": [
+    "src/modules/homepage/duels/**/*",
+    "src/core/i18n/**/*",
+    "src/modules/homepage/duels/types/stubs/**/*",
+    "src/modules/match/upcoming/**/*",
+    "src/modules/match/completed/statistics/**/*",
+    "src/shared/**/*",
+    "src/core/**/*"
+  ],
+  "exclude": ["src/modules/homepage/duels/__tests__/**", "app/**"]
+}

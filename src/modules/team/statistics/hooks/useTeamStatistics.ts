@@ -1,0 +1,46 @@
+// File: src/modules/team/statistics/hooks/useTeamStatistics.ts
+// Descrizione: Hook per recuperare e gestire le statistiche squadra con filtro.
+// Responsabilità: Gestire stato del filtro e orchestrare TanStack Query.
+// Utilizzo: Usato dallo screen TeamStatisticsTabScreen.
+
+// Import librerie di base
+import { useQuery } from '@tanstack/react-query';
+import { useCallback, useState } from 'react';
+
+// Import componenti/moduli interni
+import { track, type EventName } from '@/core/analytics';
+
+import { getTeamStats } from '../services/getTeamStats';
+import { teamStatisticsKeys } from '../services/queryKeys';
+import type { Filter, TeamStatsRow } from '../services/schemas';
+
+export function useTeamStatistics(teamId: string) {
+  const [filter, setFilter] = useState<Filter>('all');
+  const onSetFilter = useCallback(
+    (f: Filter) => {
+      setFilter(f);
+      track('Team.Statistics.Filter.Changed' as EventName, { teamId, filter: f });
+    },
+    [teamId],
+  );
+
+  const { data, isLoading, error, refetch } = useQuery<TeamStatsRow | null>({
+    queryKey: teamStatisticsKeys.stats(teamId, filter),
+    queryFn: ({ signal }: { signal?: AbortSignal }) => getTeamStats(teamId, filter, signal),
+    enabled: !!teamId,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: true,
+    staleTime: 6 * 60 * 60 * 1000, // 6h
+    gcTime: 24 * 60 * 60 * 1000, // 24h
+    retry: 1,
+  });
+
+  return {
+    filter,
+    setFilter: onSetFilter,
+    data: data ?? null,
+    isLoading,
+    error,
+    refetch,
+  } as const;
+}

@@ -1,0 +1,27 @@
+{
+  "loading": "Caricamento arbitri...",
+  "disabled": "Funzione temporaneamente disabilitata",
+  "empty": "Nessun dato sugli arbitri disponibile per questo campionato",
+  "emptyNoStats": "Statistiche arbitri non disponibili per questa lega",
+  "error": {
+    "generic": "Impossibile caricare gli arbitri",
+    "league": "Errore nel caricamento del campionato",
+    "country": "Dati del campionato non disponibili",
+    "referees": "Errore nel caricamento degli arbitri",
+    "invalid": "Dati arbitri non validi",
+    "timeout": "Connessione lenta o server non risponde"
+  },
+  "averages": {
+    "title": "Medie del Campionato",
+    "fouls": "Falli",
+    "yellow": "Gialli",
+    "red": "Rossi"
+  },
+  "table": {
+    "name": "Arbitro",
+    "matches": "Partite",
+    "fouls": "Falli",
+    "yellow": "Gialli",
+    "red": "Rossi"
+  }
+}

@@ -1,0 +1,57 @@
+import React, { createContext, useContext } from 'react';
+
+export type MatchTeamInfo = { id: number; name?: string | null; logo?: string | null };
+export type MatchRefereeInfo = { common_name?: string | null };
+
+export type MatchData = {
+  id: number;
+  status: 'FT' | string;
+  date: string;
+  league_id: number;
+  home_team_id: number;
+  away_team_id: number;
+  referee_id?: number | null;
+  score_home?: number | null;
+  score_away?: number | null;
+  home_team?: MatchTeamInfo | null;
+  away_team?: MatchTeamInfo | null;
+  referee?: MatchRefereeInfo | null;
+};
+
+export type MatchEventItem = {
+  id: number;
+  type?: number | null;
+  name?: string | null;
+  display_name?: string | null;
+  minute: number | string;
+  player_id?: number | null;
+};
+
+export type MatchEvents = {
+  home: MatchEventItem[];
+  away: MatchEventItem[];
+};
+
+export type MatchContextValue = {
+  matchId: string;
+  isFinished: boolean;
+  loading: boolean;
+  matchData: MatchData | null;
+  matchEvents: MatchEvents;
+};
+
+const MatchContext = createContext<MatchContextValue | null>(null);
+
+export function MatchProvider({
+  children,
+  value,
+}: {
+  children: React.ReactNode;
+  value: MatchContextValue;
+}) {
+  return <MatchContext.Provider value={value}>{children}</MatchContext.Provider>;
+}
+
+export function useMatchContext() {
+  return useContext(MatchContext);
+}

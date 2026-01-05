@@ -1,0 +1,118 @@
+// File: src/modules/leagues/matchday/__tests__/MatchdayScreen.test.tsx
+// Obiettivo: coprire gli stati principali di MatchdayScreen (feature flag, loading/error/empty) e le interazioni prev/next round.
+
+import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import React from 'react';
+
+import { MatchdayScreen } from '../screens/MatchdayScreen';
+
+jest.mock('../hooks/useMatchdayMatches');
+jest.mock('@/src/core/flags');
+jest.mock('@/src/core/analytics');
+jest.mock('@/src/core/i18n', () => ({
+  t: (_k: string, fallback?: string) => fallback ?? _k,
+}));
+jest.mock('../i18n/register', () => ({
+  md: (_k: string, fallback: string, params?: Record<string, unknown>) => {
+    if (params?.round) return fallback.replace('{{round}}', String(params.round));
+    return fallback;
+  },
+  registerMatchdayI18n: jest.fn(),
+}));
+jest.mock('expo-router', () => ({
+  router: { push: jest.fn() },
+}));
+
+type QueryMock = {
+  data: unknown;
+  isLoading: boolean;
+  isFetching: boolean;
+  error: unknown;
+  refetch: jest.Mock;
+};
+
+const { useRounds, useDefaultRound, useFixtures } = jest.requireMock('../hooks/useMatchdayMatches') as {
+  useRounds: jest.Mock;
+  useDefaultRound: jest.Mock;
+  useFixtures: jest.Mock;
+};
+const { isLeaguesMatchdayEnabled } = jest.requireMock('@/src/core/flags') as {
+  isLeaguesMatchdayEnabled: jest.Mock;
+};
+
+function makeQueryMock(overrides: Partial<QueryMock> = {}): QueryMock {
+  return {
+    data: [],
+    isLoading: false,
+    isFetching: false,
+    error: null,
+    refetch: jest.fn(),
+    ...overrides,
+  };
+}
+
+describe('MatchdayScreen', () => {
+  beforeEach(() => {
+    isLeaguesMatchdayEnabled.mockReturnValue(true);
+    useRounds.mockReturnValue(makeQueryMock({ data: [] }));
+    useDefaultRound.mockReturnValue(makeQueryMock({ data: null }));
+    useFixtures.mockReturnValue(makeQueryMock({ data: [] }));
+  });
+
+  it('mostra empty state se la feature è disabilitata', () => {
+    isLeaguesMatchdayEnabled.mockReturnValue(false);
+
+    const { getByText } = render(<MatchdayScreen leagueId="1" />);
+
+    expect(getByText('Feature temporaneamente disabilitata')).toBeTruthy();
+  });
+
+  it('renderizza lo stato di loading', () => {
+    useFixtures.mockReturnValue(makeQueryMock({ isLoading: true, isFetching: true, data: undefined }));
+
+    const { getByLabelText } = render(<MatchdayScreen leagueId="1" />);
+
+    expect(getByLabelText('Caricamento partite...')).toBeTruthy();
+  });
+
+  it('renderizza lo stato di errore e chiama refetch su retry', () => {
+    const refetch = jest.fn();
+    useFixtures.mockReturnValue(makeQueryMock({ error: new Error('boom'), refetch, data: [] }));
+    useRounds.mockReturnValue(makeQueryMock({ refetch }));
+    useDefaultRound.mockReturnValue(makeQueryMock({ refetch }));
+
+    const { getByText } = render(<MatchdayScreen leagueId="1" />);
+
+    fireEvent.press(getByText('Riprova'));
+
+    expect(refetch).toHaveBeenCalledTimes(3);
+  });
+
+  it('renderizza lo stato empty con round selezionato', async () => {
+    useRounds.mockReturnValue(makeQueryMock({ data: ['Giornata 1'] }));
+    useDefaultRound.mockReturnValue(makeQueryMock({ data: 'Giornata 1' }));
+    useFixtures.mockReturnValue(makeQueryMock({ data: [] }));
+
+    const { getByText } = render(<MatchdayScreen leagueId="1" />);
+
+    await waitFor(() => {
+      expect(getByText('Nessuna partita disponibile per la Giornata 1')).toBeTruthy();
+    });
+  });
+
+  it('permette la navigazione prev/next tra i round', async () => {
+    useRounds.mockReturnValue(makeQueryMock({ data: ['1', '2', '3'] }));
+    useDefaultRound.mockReturnValue(makeQueryMock({ data: '2' }));
+    useFixtures.mockReturnValue(makeQueryMock({ data: [] }));
+
+    const { getByTestId, getByText } = render(<MatchdayScreen leagueId="1" />);
+
+    await waitFor(() => getByText('Giornata 2'));
+
+    fireEvent.press(getByTestId('matchday.nextRoundButton'));
+    await waitFor(() => getByText('Giornata 3'));
+
+    fireEvent.press(getByTestId('matchday.prevRoundButton'));
+    await waitFor(() => getByText('Giornata 2'));
+  });
+});

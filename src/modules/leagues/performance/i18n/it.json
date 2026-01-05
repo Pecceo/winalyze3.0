@@ -1,0 +1,55 @@
+{
+  "loading": "Caricamento statistiche...",
+  "empty": "Nessuna statistica disponibile per questo campionato",
+  "error": {
+    "generic": "Si e verificato un errore",
+    "network": "Problema di connessione. Riprova.",
+    "abort": "Operazione annullata.",
+    "validation": "Dati non validi."
+  },
+  "team": "Squadra",
+  "general": "GENERALE",
+  "home": "CASA",
+  "away": "TRASFERTA",
+  "selectSecond": "Seleziona la seconda squadra",
+  "reset": "Reset Selezione",
+  "fullscreen": {
+    "enter": "Schermo intero",
+    "close": "Chiudi schermo intero"
+  },
+  "a11y": {
+    "select": "Tocca per selezionare",
+    "deselect": "Tocca per deselezionare"
+  },
+  "columns": {
+    "possession": "Possesso Palla (%)",
+    "shotsFor": "Tiri Totali Effettuati",
+    "shotsAgainst": "Tiri Totali Subiti",
+    "shotsOnFor": "Tiri in Porta Effettuati",
+    "shotsOnAgainst": "Tiri in Porta Subiti",
+    "shotsOffFor": "Tiri fuori Porta Effettuati",
+    "shotsOffAgainst": "Tiri fuori Porta Subiti",
+    "shotsInFor": "Tiri in Area Effettuati",
+    "shotsInAgainst": "Tiri in Area Subiti",
+    "shotsOutFor": "Tiri fuori Area Effettuati",
+    "shotsOutAgainst": "Tiri fuori Area Subiti",
+    "blockedFor": "Tiri Bloccati Effettuati",
+    "blockedAgainst": "Tiri Bloccati Subiti",
+    "cornersFor": "Calci d'Angolo Effettuati",
+    "cornersAgainst": "Calci d'Angolo Subiti",
+    "foulsFor": "Falli Effettuati",
+    "foulsAgainst": "Falli Subiti",
+    "offsidesFor": "Fuorigioco Effettuati",
+    "offsidesAgainst": "Fuorigioco Subiti",
+    "savesFor": "Parate Effettuate",
+    "savesAgainst": "Parate Subite",
+    "tacklesFor": "Contrasti Effettuati",
+    "tacklesAgainst": "Contrasti Subiti",
+    "interceptionsFor": "Intercetti Effettuati",
+    "interceptionsAgainst": "Intercetti Subiti",
+    "yellowFor": "Cartellini Gialli Effettuati",
+    "yellowAgainst": "Cartellini Gialli Subiti",
+    "redFor": "Cartellini Rossi Effettuati",
+    "redAgainst": "Cartellini Rossi Subiti"
+  }
+}

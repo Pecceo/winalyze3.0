@@ -1,0 +1,37 @@
+{
+  "title": "Formazioni",
+  "officialTitle": "Formazioni ufficiali",
+  "frequentTitle": "Formazioni frequenti",
+  "formation": {
+    "vs": "vs"
+  },
+  "loading": {
+    "lineups": "Caricamento formazioni..."
+  },
+  "error": {
+    "generic": "Si è verificato un errore"
+  },
+  "disabled": "Funzione temporaneamente disabilitata",
+  "empty": "Dati non disponibili per questa partita",
+  "noFormation": "Formazione non disponibile",
+  "unavailable": {
+    "title": "Assenti",
+    "countTitle": "Assenti",
+    "none": "Nessun giocatore indisponibile",
+    "unknownPlayer": "Sconosciuto",
+    "defaultReason": "Indisponibile",
+    "unknownJersey": "?",
+    "loading": "Caricamento indisponibili..."
+  },
+  "playerStats": {
+    "title": "Statistiche giocatore",
+    "loading": "Caricamento statistiche...",
+    "error": "Si è verificato un errore",
+    "rating": "Valutazione media",
+    "goals": "Gol totali",
+    "assists": "Assist totali",
+    "minutes": "Minuti medi",
+    "empty": "Nessun dato disponibile",
+    "close": "Chiudi"
+  }
+}

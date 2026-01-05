@@ -1,0 +1,25 @@
+{
+  "header": {
+    "title": "In Programma Oggi"
+  },
+  "empty": {
+    "title": "Nessuna partita prevista per oggi",
+    "accessibility": "Nessuna partita disponibile"
+  },
+  "error": {
+    "accessibility": "Errore caricamento partite"
+  },
+  "league": {
+    "section": "Sezione lega",
+    "unknown": "Campionato",
+    "toggleHint": "Tocca per espandere o comprimere la lista delle partite"
+  },
+  "card": {
+    "accessibility": "Partita",
+    "hint": "Apri i dettagli della partita"
+  },
+  "status": {
+    "finished": "Finale",
+    "live": "Live"
+  }
+}

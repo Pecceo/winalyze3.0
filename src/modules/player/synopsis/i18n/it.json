@@ -1,0 +1,119 @@
+{
+  "title": "Panoramica",
+  "loading": "Caricamento panoramica...",
+  "empty": {
+    "generic": "Nessun elemento disponibile.",
+    "disabled": "Funzione temporaneamente disabilitata"
+  },
+  "error": {
+    "generic": "Si è verificato un errore"
+  },
+  "cards": {
+    "matches": "Partite",
+    "minutes": "Minuti",
+    "rating": "Valutazione",
+    "goals": "Gol",
+    "assists": "Assist",
+    "cards": "Cartellini",
+    "error": "Impossibile caricare statistiche"
+  },
+  "superpowers": {
+    "title": "Superpoteri",
+    "error": "Impossibile caricare",
+    "empty": "Nessun superpotere"
+  },
+  "positions": {
+    "title": "Campo posizioni e rating",
+    "tap": "info",
+    "tooltip": "Media",
+    "tooltipMatches": "su",
+    "tooltipUnit": "partite",
+    "error": "Impossibile caricare rating",
+    "legend": "Valutazione media (partite)"
+  },
+  "pros": "PRO",
+  "cons": "CONTRO",
+  "prosCons": {
+    "clean": {
+      "title": "Pulito nei contrasti",
+      "desc": "Tenta più contrasti ({{tackles}}) che falli ({{fouls}})."
+    },
+    "foul": {
+      "title": "Troppi falli",
+      "desc": "Commette più falli ({{fouls}}) che contrasti ({{tackles}})."
+    },
+    "fighter": {
+      "title": "Guerriero nei duelli",
+      "desc": "Vince {{won}} su {{total}} duelli."
+    },
+    "fragile": {
+      "title": "Fragile nei duelli",
+      "desc": "Perde {{lost}} su {{total}} duelli."
+    },
+    "dominant": {
+      "title": "Dominante nei duelli aerei",
+      "desc": "Vince {{won}} su {{total}} duelli aerei."
+    },
+    "vulnerable": {
+      "title": "Vulnerabile nei duelli aerei",
+      "desc": "Perde {{lost}} su {{total}} duelli aerei."
+    },
+    "dribbler": {
+      "title": "Dribblatore efficace",
+      "desc": "Completa {{success}} dribbling su {{attempts}}."
+    },
+    "wasteful": {
+      "title": "Dribbling poco efficaci",
+      "desc": "Percentuale dribbling {{pct}}%."
+    },
+    "clinical": {
+      "title": "Finalizzatore",
+      "desc": "Media gol {{avg}}."
+    },
+    "generous": {
+      "title": "Generoso negli assist",
+      "desc": "Media assist {{avg}}."
+    },
+    "workhorse": {
+      "title": "Instancabile",
+      "desc": "Media {{minutes}} minuti/partita."
+    },
+    "injured": {
+      "title": "Spesso infortunato",
+      "desc": "È spesso fermo in infermeria."
+    },
+    "playmaker": {
+      "title": "Playmaker",
+      "desc": "Precisione {{accuracy}}% su {{passes}} passaggi."
+    },
+    "careless": {
+      "title": "Impreciso nei passaggi",
+      "desc": "Precisione {{accuracy}}% nei passaggi."
+    },
+    "solid": {
+      "title": "Solido nel recupero",
+      "desc": "Recuperi {{recovery}} > perdite {{losses}}."
+    },
+    "reckless": {
+      "title": "Perde troppi palloni",
+      "desc": "Perdite {{losses}} > recuperi {{recovery}}."
+    },
+    "tooManyFouls": {
+      "title": "Troppi falli",
+      "desc": "Falli a partita {{fouls}} oltre la soglia."
+    }
+  },
+  "stats": {
+    "labels": {
+      "total_goals": "Gol Totali",
+      "total_assists": "Assist Totali",
+      "shots_total_avg": "Tiri Totali",
+      "shots_on_target_avg": "Tiri in Porta",
+      "key_passes_avg": "Passaggi Chiave",
+      "successful_dribbles_avg": "Dribbling Riusciti",
+      "fouls_avg": "Falli Comessi",
+      "fouls_drawn_avg": "Falli Subiti",
+      "tackles_avg": "Tackle"
+    }
+  }
+}

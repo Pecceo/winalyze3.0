@@ -1,0 +1,10 @@
+# CODEOWNERS
+# Proprietari suggeriti per cartelle critiche
+
+/src/ @Pecceo
+/app/ @Pecceo
+/docs/ @Pecceo
+/src/modules/leagues/quotes/ @Pecceo
+
+# Default owner per tutto il repository
+* @Pecceo

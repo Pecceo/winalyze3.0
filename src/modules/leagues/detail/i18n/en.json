@@ -1,0 +1,16 @@
+{
+  "tabs": {
+    "matchday": "Matchday",
+    "standings": "Standings",
+    "teams": "Teams",
+    "statistics": "Statistics",
+    "performance": "Performance",
+    "referee": "Referees",
+    "quotes": "Odds"
+  },
+  "header": {
+    "season": "Season",
+    "start": "Start",
+    "end": "End"
+  }
+}

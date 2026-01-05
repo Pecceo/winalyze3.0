@@ -1,0 +1,28 @@
+{
+  "loading": "Ligen werden geladen...",
+  "reload": "Neu laden",
+  "empty": {
+    "title": "Keine Ligen verfügbar"
+  },
+  "card": {
+    "open": "Liga öffnen"
+  },
+  "sections": {
+    "leagues": "Ligen",
+    "news": "Nachrichten & Updates"
+  },
+  "search": {
+    "placeholder": "Teams, Spieler suchen...",
+    "accessibilityLabel": "Teams, Spieler suchen",
+    "clearLabel": "Suche löschen",
+    "searchingSlow": "Suche läuft, das kann ein paar Sekunden dauern...",
+    "searching": "Suche läuft...",
+    "noResults": "Keine Ergebnisse gefunden",
+    "minChars": "Minimale Zeichen",
+    "recents": "Letzte Suchen",
+    "clearAll": "Alles löschen",
+    "team": "Team",
+    "player": "Spieler",
+    "referee": "Schiedsrichter"
+  }
+}

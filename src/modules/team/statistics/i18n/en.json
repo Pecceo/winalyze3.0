@@ -1,0 +1,44 @@
+{
+  "title": "Team Statistics",
+  "heatmap": {
+    "title": "Shot Heatmap"
+  },
+  "filters": {
+    "all": "All",
+    "home": "Home",
+    "away": "Away"
+  },
+  "empty": "No data available.",
+  "error": "An error occurred.",
+  "errorHelper": "Check your connection and try again. If the problem persists, try later.",
+  "shotZone": {
+    "total": "Total shots"
+  },
+  "labels": {
+    "possession": "Average possession",
+    "shotsFor": "Shots for",
+    "shotsAgainst": "Shots against",
+    "shotsOnFor": "Shots on target (for)",
+    "shotsOnAgainst": "Shots on target (against)",
+    "shotsOffFor": "Shots off target (for)",
+    "shotsOffAgainst": "Shots off target (against)",
+    "cornersFor": "Corners for",
+    "cornersAgainst": "Corners against",
+    "foulsFor": "Fouls committed",
+    "foulsAgainst": "Fouls suffered",
+    "offsidesFor": "Offsides for",
+    "offsidesAgainst": "Offsides against",
+    "yellowFor": "Yellow cards for",
+    "yellowAgainst": "Yellow cards against",
+    "redFor": "Red cards for",
+    "redAgainst": "Red cards against",
+    "savesFor": "Saves for",
+    "savesAgainst": "Saves against",
+    "tacklesFor": "Tackles for",
+    "tacklesAgainst": "Tackles against",
+    "interceptionsFor": "Interceptions for",
+    "interceptionsAgainst": "Interceptions against",
+    "throwinsFor": "Throw-ins for",
+    "throwinsAgainst": "Throw-ins against"
+  }
+}

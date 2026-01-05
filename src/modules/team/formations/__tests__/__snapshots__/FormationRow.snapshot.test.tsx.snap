@@ -1,0 +1,187 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`FormationRow snapshot renders stable layout with two players 1`] = `
+<View
+  accessibilityLabel="Riga formazione: 2 giocatori"
+  accessible={true}
+  style={
+    {
+      "alignItems": "center",
+      "flexDirection": "row",
+      "justifyContent": "space-around",
+      "marginVertical": 4,
+    }
+  }
+>
+  <View
+    accessibilityHint="Tocca per aprire il profilo del giocatore"
+    accessibilityLabel="A numero 1"
+    accessibilityRole="button"
+    accessibilityState={
+      {
+        "busy": undefined,
+        "checked": undefined,
+        "disabled": undefined,
+        "expanded": undefined,
+        "selected": undefined,
+      }
+    }
+    accessibilityValue={
+      {
+        "max": undefined,
+        "min": undefined,
+        "now": undefined,
+        "text": undefined,
+      }
+    }
+    accessible={true}
+    collapsable={false}
+    focusable={true}
+    onClick={[Function]}
+    onResponderGrant={[Function]}
+    onResponderMove={[Function]}
+    onResponderRelease={[Function]}
+    onResponderTerminate={[Function]}
+    onResponderTerminationRequest={[Function]}
+    onStartShouldSetResponder={[Function]}
+    style={
+      {
+        "alignItems": "center",
+        "opacity": 1,
+        "position": "relative",
+      }
+    }
+  >
+    <View
+      style={
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "#272C32",
+            "borderColor": "#00FF88",
+            "borderRadius": 999,
+            "borderWidth": 2,
+            "justifyContent": "center",
+          },
+          {
+            "height": 36,
+            "width": 36,
+          },
+        ]
+      }
+    >
+      <Text
+        style={
+          {
+            "color": "#00FF88",
+            "fontSize": 12,
+            "fontWeight": "bold",
+          }
+        }
+      >
+        1
+      </Text>
+    </View>
+    <Text
+      numberOfLines={1}
+      style={
+        {
+          "color": "#E0E0E0",
+          "fontSize": 10,
+          "fontWeight": "500",
+          "marginTop": 2,
+          "maxWidth": 88,
+          "textAlign": "center",
+        }
+      }
+    >
+      A
+    </Text>
+  </View>
+  <View
+    accessibilityHint="Tocca per aprire il profilo del giocatore"
+    accessibilityLabel="B numero 2"
+    accessibilityRole="button"
+    accessibilityState={
+      {
+        "busy": undefined,
+        "checked": undefined,
+        "disabled": undefined,
+        "expanded": undefined,
+        "selected": undefined,
+      }
+    }
+    accessibilityValue={
+      {
+        "max": undefined,
+        "min": undefined,
+        "now": undefined,
+        "text": undefined,
+      }
+    }
+    accessible={true}
+    collapsable={false}
+    focusable={true}
+    onClick={[Function]}
+    onResponderGrant={[Function]}
+    onResponderMove={[Function]}
+    onResponderRelease={[Function]}
+    onResponderTerminate={[Function]}
+    onResponderTerminationRequest={[Function]}
+    onStartShouldSetResponder={[Function]}
+    style={
+      {
+        "alignItems": "center",
+        "opacity": 1,
+        "position": "relative",
+      }
+    }
+  >
+    <View
+      style={
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "#272C32",
+            "borderColor": "#00FF88",
+            "borderRadius": 999,
+            "borderWidth": 2,
+            "justifyContent": "center",
+          },
+          {
+            "height": 36,
+            "width": 36,
+          },
+        ]
+      }
+    >
+      <Text
+        style={
+          {
+            "color": "#00FF88",
+            "fontSize": 12,
+            "fontWeight": "bold",
+          }
+        }
+      >
+        2
+      </Text>
+    </View>
+    <Text
+      numberOfLines={1}
+      style={
+        {
+          "color": "#E0E0E0",
+          "fontSize": 10,
+          "fontWeight": "500",
+          "marginTop": 2,
+          "maxWidth": 88,
+          "textAlign": "center",
+        }
+      }
+    >
+      B
+    </Text>
+  </View>
+</View>
+`;

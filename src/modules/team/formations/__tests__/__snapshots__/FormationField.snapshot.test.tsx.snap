@@ -1,0 +1,92 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`FormationField snapshot renders stable layout 1`] = `
+<View
+  style={
+    {
+      "backgroundColor": "#272C32",
+      "borderRadius": 8,
+      "flex": 1,
+      "overflow": "hidden",
+      "position": "relative",
+    }
+  }
+>
+  <View
+    pointerEvents="none"
+    style={
+      {
+        "alignItems": "center",
+        "bottom": 0,
+        "justifyContent": "center",
+        "left": 0,
+        "position": "absolute",
+        "right": 0,
+        "top": 0,
+      }
+    }
+  >
+    <View
+      style={
+        {
+          "borderBottomWidth": 1,
+          "borderColor": "#FFFFFF",
+          "borderLeftWidth": 1,
+          "borderRightWidth": 1,
+          "height": 80,
+          "position": "absolute",
+          "top": 0,
+          "width": "70%",
+        }
+      }
+    />
+    <View
+      style={
+        {
+          "borderBottomWidth": 1,
+          "borderColor": "#FFFFFF",
+          "borderLeftWidth": 1,
+          "borderRightWidth": 1,
+          "height": 40,
+          "position": "absolute",
+          "top": 0,
+          "width": "40%",
+        }
+      }
+    />
+    <View
+      style={
+        {
+          "backgroundColor": "#FFFFFF",
+          "bottom": 0,
+          "height": 1,
+          "position": "absolute",
+          "width": "100%",
+        }
+      }
+    />
+    <View
+      style={
+        {
+          "borderColor": "#FFFFFF",
+          "borderRadius": 30,
+          "borderWidth": 1,
+          "bottom": -30,
+          "height": 60,
+          "position": "absolute",
+          "width": 60,
+        }
+      }
+    />
+  </View>
+  <View
+    style={
+      {
+        "flex": 1,
+        "justifyContent": "space-around",
+        "paddingVertical": 16,
+      }
+    }
+  />
+</View>
+`;

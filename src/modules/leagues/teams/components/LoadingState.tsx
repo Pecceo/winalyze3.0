@@ -5,7 +5,8 @@
 
 // Import librerie di base
 import { useMemo } from 'react';
-import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { View, useWindowDimensions } from 'react-native';
+import type { TextStyle, ViewStyle } from 'react-native';
 
 import { Text, useAppTheme } from '@/core/theme';
 
@@ -20,40 +21,46 @@ export function LoadingState({ message }: LoadingStateProps) {
   const smallSize = Math.round(Math.min(width * 0.16, 54));
   const skeletonColor =
     theme.mode === 'dark' ? 'rgba(255, 255, 255, 0.08)' : 'rgba(14, 17, 20, 0.1)';
-  const styles = useMemo(
-    () =>
-      StyleSheet.create({
-        caption: {
-          color: theme.colors.textMuted,
-          fontSize: theme.fontSizes.sm,
-          marginTop: theme.spacing.md,
-          textAlign: 'center',
-        },
-        container: {
-          alignItems: 'center',
-          paddingHorizontal: theme.spacing.lg,
-          paddingVertical: theme.spacing.xl,
-        },
-        largeSkeleton: {
-          backgroundColor: skeletonColor,
-          borderRadius: largeSize,
-          height: largeSize,
-          width: largeSize,
-        },
-        row: {
-          flexDirection: 'row',
-          marginTop: theme.spacing.xl,
-        },
-        smallSkeleton: {
-          backgroundColor: skeletonColor,
-          borderRadius: theme.radius.md,
-          height: smallSize,
-          marginRight: theme.spacing.sm,
-          width: smallSize,
-        },
-      }),
-    [largeSize, skeletonColor, smallSize, theme],
-  );
+  const styles = useMemo(() => {
+    const next: {
+      caption: TextStyle;
+      container: ViewStyle;
+      largeSkeleton: ViewStyle;
+      row: ViewStyle;
+      smallSkeleton: ViewStyle;
+    } = {
+      caption: {
+        color: theme.colors.textMuted,
+        fontSize: theme.fontSizes.sm,
+        marginTop: theme.spacing.md,
+        textAlign: 'center',
+      },
+      container: {
+        alignItems: 'center',
+        paddingHorizontal: theme.spacing.lg,
+        paddingVertical: theme.spacing.xl,
+      },
+      largeSkeleton: {
+        backgroundColor: skeletonColor,
+        borderRadius: largeSize,
+        height: largeSize,
+        width: largeSize,
+      },
+      row: {
+        flexDirection: 'row',
+        marginTop: theme.spacing.xl,
+      },
+      smallSkeleton: {
+        backgroundColor: skeletonColor,
+        borderRadius: theme.radius.md,
+        height: smallSize,
+        marginRight: theme.spacing.sm,
+        width: smallSize,
+      },
+    };
+
+    return next;
+  }, [largeSize, skeletonColor, smallSize, theme]);
   const label = message ?? lt('loading', 'Caricamento squadre...');
   return (
     <View style={styles.container} accessibilityRole="progressbar" accessibilityLabel={label}>

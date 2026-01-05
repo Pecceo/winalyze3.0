@@ -11,7 +11,6 @@ import { baseTheme } from '@/core/theme/theme';
 
 import * as useTeamsHook from '../hooks/useTeams';
 import { TeamsScreen } from '../screens/TeamsScreen';
-import * as queries from '../services/queries';
 
 // Mock i18n per messaggi UI
 jest.mock('@/core/i18n', () => ({
@@ -34,6 +33,13 @@ describe('TeamsScreen flag behavior', () => {
 
   it('renders disabled message when flag is off', () => {
     jest.spyOn(flags, 'isLeaguesTeamsEnabled').mockReturnValue(false);
+    jest.spyOn(useTeamsHook, 'useTeams').mockReturnValue({
+      data: [],
+      loading: false,
+      errorMessage: null,
+      rawError: null,
+      refresh: jest.fn(),
+    } as unknown as ReturnType<typeof useTeamsHook.useTeams>);
 
     render(
       <Providers>
@@ -46,9 +52,13 @@ describe('TeamsScreen flag behavior', () => {
 
   it('renders list when flag is on', async () => {
     jest.spyOn(flags, 'isLeaguesTeamsEnabled').mockReturnValue(true);
-    jest
-      .spyOn(queries, 'fetchTeamsByLeague')
-      .mockResolvedValueOnce([{ id: '1', name: 'Team A', logo: null }]);
+    jest.spyOn(useTeamsHook, 'useTeams').mockReturnValue({
+      data: [{ id: '1', name: 'Team A', logo: null, primaryColor: null, secondaryColor: null }],
+      loading: false,
+      errorMessage: null,
+      rawError: null,
+      refresh: jest.fn(),
+    } as unknown as ReturnType<typeof useTeamsHook.useTeams>);
 
     render(
       <Providers>

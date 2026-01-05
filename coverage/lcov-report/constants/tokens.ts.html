@@ -91,40 +91,7 @@
 <a name='L26'></a><a href='#L26'>26</a>
 <a name='L27'></a><a href='#L27'>27</a>
 <a name='L28'></a><a href='#L28'>28</a>
-<a name='L29'></a><a href='#L29'>29</a>
-<a name='L30'></a><a href='#L30'>30</a>
-<a name='L31'></a><a href='#L31'>31</a>
-<a name='L32'></a><a href='#L32'>32</a>
-<a name='L33'></a><a href='#L33'>33</a>
-<a name='L34'></a><a href='#L34'>34</a>
-<a name='L35'></a><a href='#L35'>35</a>
-<a name='L36'></a><a href='#L36'>36</a>
-<a name='L37'></a><a href='#L37'>37</a>
-<a name='L38'></a><a href='#L38'>38</a>
-<a name='L39'></a><a href='#L39'>39</a>
-<a name='L40'></a><a href='#L40'>40</a>
-<a name='L41'></a><a href='#L41'>41</a>
-<a name='L42'></a><a href='#L42'>42</a>
-<a name='L43'></a><a href='#L43'>43</a>
-<a name='L44'></a><a href='#L44'>44</a>
-<a name='L45'></a><a href='#L45'>45</a>
-<a name='L46'></a><a href='#L46'>46</a>
-<a name='L47'></a><a href='#L47'>47</a>
-<a name='L48'></a><a href='#L48'>48</a>
-<a name='L49'></a><a href='#L49'>49</a>
-<a name='L50'></a><a href='#L50'>50</a>
-<a name='L51'></a><a href='#L51'>51</a>
-<a name='L52'></a><a href='#L52'>52</a>
-<a name='L53'></a><a href='#L53'>53</a>
-<a name='L54'></a><a href='#L54'>54</a>
-<a name='L55'></a><a href='#L55'>55</a>
-<a name='L56'></a><a href='#L56'>56</a>
-<a name='L57'></a><a href='#L57'>57</a>
-<a name='L58'></a><a href='#L58'>58</a>
-<a name='L59'></a><a href='#L59'>59</a>
-<a name='L60'></a><a href='#L60'>60</a>
-<a name='L61'></a><a href='#L61'>61</a>
-<a name='L62'></a><a href='#L62'>62</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L29'></a><a href='#L29'>29</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -152,99 +119,33 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">// File: src/modules/leagues/standings/constants/tokens.ts
-// Descrizione: Design tokens locali del modulo standings (colori, spaziature, tipografia) derivati dallo stile esistente.
-// Responsabilità: Eliminare hard-coded e centralizzare i valori UI, senza cambiare la grafica.
-// Utilizzo: import { tokens } from '@/src/modules/leagues/standings/constants/tokens';
+<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">// File: src/modules/leagues/teams/constants/tokens.ts
+// Descrizione: Design tokens locali del modulo (colori/spaziatura/typography) per evitare inline styles.
+// Responsabilità: Esporre costanti usate dai componenti UI del modulo.
+// Utilizzo: Importare da components e screens.
 &nbsp;
 import { theme } from '@/core/theme';
 import { withAlpha } from '@/modules/leagues/utils/colors';
 &nbsp;
 const glassOverlay = <span class="cstat-no" title="statement not covered" >withAlpha(theme.colors.white, 0.16);</span>
 const glassBorder = <span class="cstat-no" title="statement not covered" >withAlpha(theme.colors.white, 0.24);</span>
-const surface = <span class="cstat-no" title="statement not covered" >glassOverlay;</span>
+const card = <span class="cstat-no" title="statement not covered" >glassOverlay;</span>
 &nbsp;
 export const tokens = <span class="cstat-no" title="statement not covered" >{</span>
   colors: {
     background: theme.colors.transparent,
-    surface,
-    highlight: theme.colors.accent,
-    textPrimary: theme.colors.textPrimary,
-    textSecondary: theme.colors.textSecondary,
-    textMuted: theme.colors.textMuted,
-    divider: glassBorder,
-    icon: theme.colors.textMuted,
-    accent: theme.colors.info,
+    text: theme.colors.textPrimary,
+    textMuted: theme.colors.textSecondary,
+    card,
+    border: glassBorder,
     error: theme.colors.danger,
-    win: theme.colors.success,
-    draw: theme.colors.warning,
-    loss: theme.colors.danger,
-    dotDefault: theme.colors.textMuted,
+    info: theme.colors.info,
+    highlight: theme.colors.accent,
+    shadow: theme.colors.black,
   },
-  spacing: {
-    xs: 4,
-    sm: 8,
-    md: 16,
-    lg: 24,
-  },
-  radius: {
-    sm: 8,
-    full: 999,
-  },
-  typography: {
-    caption: { fontSize: 12 as const },
-    small: { fontSize: 14 as const },
-    medium: { fontSize: 16 as const },
-    semi: { fontWeight: '600' as const },
-    bold: { fontWeight: 'bold' as const },
-  },
-  layout: {
-    col: {
-      rank: 25,
-      team: 200,
-      small: 35,
-      form: 70,
-    },
-    dot: { size: 8, radius: 4 },
-    gap: {
-      xs: 4,
-    },
-    logo: { size: 24 },
-    header: { height: 30 },
-  },
+  spacing: { xs: 4, sm: 8, md: 12, lg: 16 },
+  radii: { sm: 8, md: 10, lg: 28 },
+  size: { logo: 56, flag: 20 },
 } as const;
 &nbsp;</pre></td></tr></table></pre>
 
@@ -253,7 +154,7 @@ export const tokens = <span class="cstat-no" title="statement not covered" >{</s
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-01-05T08:23:19.492Z
+                at 2026-01-05T09:12:31.390Z
             </div>
         <script src="../prettify.js"></script>
         <script>

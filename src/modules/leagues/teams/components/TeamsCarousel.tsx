@@ -8,10 +8,10 @@ import {
   NativeScrollEvent,
   NativeSyntheticEvent,
   Pressable,
-  StyleSheet,
   View,
   useWindowDimensions,
 } from 'react-native';
+import type { ImageStyle, TextStyle, ViewStyle } from 'react-native';
 import SvgBase, { Defs, LinearGradient, Mask, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 import { Text, useAppTheme } from '@/core/theme';
@@ -65,22 +65,22 @@ function SpotlightOverlay({ color, height, width }: SpotlightOverlayProps) {
   const sideFadeEndPct = `${(1 - sideFade) * 100}%`;
   const glowStart = Math.min(glowHeight * 0.35, glowHeight * (topFade + topRamp + 0.06));
   const glowHeightAdjusted = Math.max(glowHeight - glowStart, 0);
-  const styles = useMemo(
-    () =>
-      StyleSheet.create({
-        container: {
-          alignItems: 'center',
-          bottom: 0,
-          justifyContent: 'center',
-          left: 0,
-          position: 'absolute',
-          right: 0,
-          top: 0,
-        },
-        glow: { height: glowHeight, width: glowWidth },
-      }),
-    [glowHeight, glowWidth],
-  );
+  const styles = useMemo(() => {
+    const next: { container: ViewStyle; glow: ViewStyle } = {
+      container: {
+        alignItems: 'center',
+        bottom: 0,
+        justifyContent: 'center',
+        left: 0,
+        position: 'absolute',
+        right: 0,
+        top: 0,
+      },
+      glow: { height: glowHeight, width: glowWidth },
+    };
+
+    return next;
+  }, [glowHeight, glowWidth]);
 
   return (
     <View pointerEvents="none" style={styles.container}>
@@ -174,110 +174,129 @@ export function TeamsCarousel({ teams, onTeamPress }: TeamsCarouselProps) {
 
   const activeTeam = teams[activeIndex];
 
-  const styles = useMemo(
-    () =>
-      StyleSheet.create({
-        container: {
-          flexGrow: 1,
-          justifyContent: 'center',
-          minHeight: height,
-          paddingBottom: theme.spacing.xl,
-          paddingTop: theme.spacing.sm,
-        },
-        largeArea: {
-          alignItems: 'center',
-          height: largeAreaHeight,
-          justifyContent: 'center',
-          position: 'relative',
-          width: '100%',
-        },
-        largeItem: {
-          alignItems: 'center',
-          justifyContent: 'center',
-          width: largeItemWidth,
-        },
-        largeItemActive: { opacity: 1, transform: [{ scale: 1 }] },
-        largeItemInactive: { opacity: 0.4, transform: [{ scale: 0.82 }] },
-        largeList: { flexGrow: 0, width: '100%' },
-        largeListContent: { paddingHorizontal: sidePadding },
-        largeLogo: {
-          height: largeLogoSize,
-          width: largeLogoSize,
-        },
-        largeLogoPlaceholder: {
-          alignItems: 'center',
-          backgroundColor: theme.colors.glassOverlay,
-          borderColor: theme.colors.glassBorder,
-          borderRadius: theme.radius.lg,
-          borderWidth: 1,
-          height: largeLogoSize,
-          justifyContent: 'center',
-          width: largeLogoSize,
-        },
-        largeLogoText: {
-          color: theme.colors.textPrimary,
-          fontFamily: theme.textVariants.header.fontFamily,
-          fontSize: theme.fontSizes['2xl'],
-        },
-        teamName: {
-          color: theme.colors.textPrimary,
-          fontFamily: theme.textVariants.sectionTitle.fontFamily,
-          fontSize: theme.fontSizes.xl,
-          marginTop: theme.spacing.md,
-          textAlign: 'center',
-        },
-        thumbList: { flexGrow: 0, marginTop: theme.spacing['3xl'] },
-        thumbListContent: {
-          paddingHorizontal: theme.spacing.lg,
-        },
-        thumbItem: {
-          alignItems: 'center',
-          borderRadius: theme.radius.md,
-          height: smallLogoSize,
-          justifyContent: 'center',
-          width: smallLogoSize,
-        },
-        thumbItemActive: {
-          backgroundColor: theme.colors.transparent,
-          borderColor: theme.colors.accent,
-          borderWidth: 1.5,
-        },
-        thumbItemInactive: {
-          backgroundColor: theme.colors.transparent,
-          borderColor: theme.colors.transparent,
-          borderWidth: 1,
-        },
-        thumbSeparator: { width: smallItemGap },
-        thumbLogo: {
-          height: smallLogoSize * 0.78,
-          width: smallLogoSize * 0.78,
-        },
-        thumbLogoPlaceholder: {
-          alignItems: 'center',
-          backgroundColor: theme.colors.surfaceAlt,
-          borderRadius: theme.radius.sm,
-          height: smallLogoSize * 0.78,
-          justifyContent: 'center',
-          width: smallLogoSize * 0.78,
-        },
-        thumbLogoText: {
-          color: theme.colors.textMuted,
-          fontFamily: theme.textVariants.label.fontFamily,
-          fontSize: theme.fontSizes.xs,
-        },
-      }),
-    [
-      largeAreaHeight,
-      largeItemWidth,
-      largeLogoSize,
-      height,
-      pageWidth,
-      sidePadding,
-      smallItemGap,
-      smallLogoSize,
-      theme,
-    ],
-  );
+  const styles = useMemo(() => {
+    const next: {
+      container: ViewStyle;
+      largeArea: ViewStyle;
+      largeItem: ViewStyle;
+      largeItemActive: ViewStyle;
+      largeItemInactive: ViewStyle;
+      largeList: ViewStyle;
+      largeListContent: ViewStyle;
+      largeLogo: ImageStyle;
+      largeLogoPlaceholder: ViewStyle;
+      largeLogoText: TextStyle;
+      teamName: TextStyle;
+      thumbItem: ViewStyle;
+      thumbItemActive: ViewStyle;
+      thumbItemInactive: ViewStyle;
+      thumbList: ViewStyle;
+      thumbListContent: ViewStyle;
+      thumbLogo: ImageStyle;
+      thumbLogoPlaceholder: ViewStyle;
+      thumbLogoText: TextStyle;
+      thumbSeparator: ViewStyle;
+    } = {
+      container: {
+        flexGrow: 1,
+        justifyContent: 'center',
+        minHeight: height,
+        paddingBottom: theme.spacing.xl,
+        paddingTop: theme.spacing.sm,
+      },
+      largeArea: {
+        alignItems: 'center',
+        height: largeAreaHeight,
+        justifyContent: 'center',
+        position: 'relative',
+        width: '100%',
+      },
+      largeItem: {
+        alignItems: 'center',
+        justifyContent: 'center',
+        width: largeItemWidth,
+      },
+      largeItemActive: { opacity: 1, transform: [{ scale: 1 }] },
+      largeItemInactive: { opacity: 0.4, transform: [{ scale: 0.82 }] },
+      largeList: { flexGrow: 0, width: '100%' },
+      largeListContent: { paddingHorizontal: sidePadding },
+      largeLogo: {
+        height: largeLogoSize,
+        width: largeLogoSize,
+      },
+      largeLogoPlaceholder: {
+        alignItems: 'center',
+        backgroundColor: theme.colors.glassOverlay,
+        borderColor: theme.colors.glassBorder,
+        borderRadius: theme.radius.lg,
+        borderWidth: 1,
+        height: largeLogoSize,
+        justifyContent: 'center',
+        width: largeLogoSize,
+      },
+      largeLogoText: {
+        color: theme.colors.textPrimary,
+        fontFamily: theme.textVariants.header.fontFamily,
+        fontSize: theme.fontSizes['2xl'],
+      },
+      teamName: {
+        color: theme.colors.textPrimary,
+        fontFamily: theme.textVariants.sectionTitle.fontFamily,
+        fontSize: theme.fontSizes.xl,
+        marginTop: theme.spacing.md,
+        textAlign: 'center',
+      },
+      thumbItem: {
+        alignItems: 'center',
+        borderRadius: theme.radius.md,
+        height: smallLogoSize,
+        justifyContent: 'center',
+        width: smallLogoSize,
+      },
+      thumbItemActive: {
+        backgroundColor: theme.colors.transparent,
+        borderColor: theme.colors.accent,
+        borderWidth: 1.5,
+      },
+      thumbItemInactive: {
+        backgroundColor: theme.colors.transparent,
+        borderColor: theme.colors.transparent,
+        borderWidth: 1,
+      },
+      thumbList: { flexGrow: 0, marginTop: theme.spacing['3xl'] },
+      thumbListContent: { paddingHorizontal: theme.spacing.lg },
+      thumbLogo: {
+        height: smallLogoSize * 0.78,
+        width: smallLogoSize * 0.78,
+      },
+      thumbLogoPlaceholder: {
+        alignItems: 'center',
+        backgroundColor: theme.colors.surfaceAlt,
+        borderRadius: theme.radius.sm,
+        height: smallLogoSize * 0.78,
+        justifyContent: 'center',
+        width: smallLogoSize * 0.78,
+      },
+      thumbLogoText: {
+        color: theme.colors.textMuted,
+        fontFamily: theme.textVariants.label.fontFamily,
+        fontSize: theme.fontSizes.xs,
+      },
+      thumbSeparator: { width: smallItemGap },
+    };
+
+    return next;
+  }, [
+    largeAreaHeight,
+    largeItemWidth,
+    largeLogoSize,
+    height,
+    pageWidth,
+    sidePadding,
+    smallItemGap,
+    smallLogoSize,
+    theme,
+  ]);
 
   const getIndexFromOffset = useCallback(
     (offsetX: number) =>
@@ -444,7 +463,7 @@ export function TeamsCarousel({ teams, onTeamPress }: TeamsCarouselProps) {
   return (
     <View style={styles.container}>
       <SpotlightOverlay
-        color={activeTeam?.primaryColor ?? activeTeam?.secondaryColor}
+        color={activeTeam?.primaryColor ?? activeTeam?.secondaryColor ?? null}
         height={height}
         width={width}
       />

@@ -6,7 +6,8 @@
 // Import librerie di base
 import { useRouter } from 'expo-router';
 import { useEffect, useMemo } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
+import type { TextStyle, ViewStyle } from 'react-native';
 
 // Import helper/utilità
 import { track } from '@/core/analytics';
@@ -25,18 +26,18 @@ export function TeamsScreen({ leagueId }: TeamsScreenProps) {
   const router = useRouter();
   const theme = useAppTheme();
   const { data, loading, errorMessage, refresh } = useTeams(leagueId);
-  const styles = useMemo(
-    () =>
-      StyleSheet.create({
-        disabledText: { color: theme.colors.textMuted, fontSize: theme.fontSizes.sm },
-        disabledWrap: {
-          alignItems: 'center',
-          backgroundColor: theme.colors.transparent,
-          padding: theme.spacing.lg,
-        },
-      }),
-    [theme],
-  );
+  const styles = useMemo(() => {
+    const next: { disabledText: TextStyle; disabledWrap: ViewStyle } = {
+      disabledText: { color: theme.colors.textMuted, fontSize: theme.fontSizes.sm },
+      disabledWrap: {
+        alignItems: 'center',
+        backgroundColor: theme.colors.transparent,
+        padding: theme.spacing.lg,
+      },
+    };
+
+    return next;
+  }, [theme]);
 
   // Effetti (useEffect)
   useEffect(() => {

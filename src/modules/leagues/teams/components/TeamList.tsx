@@ -5,7 +5,8 @@
 
 // Import librerie di base
 import { useMemo } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
+import type { ViewStyle } from 'react-native';
 
 // Import componenti/moduli interni
 import { useAppTheme } from '@/core/theme';
@@ -30,22 +31,22 @@ export type TeamListProps = {
 
 export function TeamList({ teams, loading, error, onTeamPress, onRefresh }: TeamListProps) {
   const theme = useAppTheme();
-  const styles = useMemo(
-    () =>
-      StyleSheet.create({
-        container: {
-          flexGrow: 1,
-          paddingBottom: theme.spacing['2xl'],
-          paddingTop: theme.spacing.md,
-        },
-        emptyWrap: {
-          flexGrow: 1,
-          justifyContent: 'center',
-          paddingHorizontal: theme.spacing.lg,
-        },
-      }),
-    [theme],
-  );
+  const styles = useMemo(() => {
+    const next: { container: ViewStyle; emptyWrap: ViewStyle } = {
+      container: {
+        flexGrow: 1,
+        paddingBottom: theme.spacing['2xl'],
+        paddingTop: theme.spacing.md,
+      },
+      emptyWrap: {
+        flexGrow: 1,
+        justifyContent: 'center',
+        paddingHorizontal: theme.spacing.lg,
+      },
+    };
+
+    return next;
+  }, [theme]);
 
   return (
     <QueryState

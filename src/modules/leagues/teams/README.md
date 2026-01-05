@@ -54,7 +54,6 @@ L’entry point del modulo è `./index.ts`, che esporta:
 - `TeamList` da `./components/TeamList`
 - `leaguesTeamsQueryKeys` da `./services/queryKeys`
 - `TeamSchema`, `TeamListSchema`, `Team` da `./services/schemas`
-- `teamsTokens` da `./constants/tokens`
 
 **Import:**
 
@@ -220,10 +219,7 @@ Riferimenti:
 
 ### `constants/`
 
-- `./constants/tokens.ts`
-  - Tokens UI locali del modulo (colori, spacing, radii, size logo, ecc.).
-
-Riferimento: `./constants/tokens.ts`
+- Non ci sono tokens locali: il modulo usa il theme centralizzato.
 
 ### `i18n/`
 
@@ -318,9 +314,7 @@ Riferimento: `./screens/TeamsScreen.tsx`
 
 ### Tokens / design system
 
-- Tokens locali in `./constants/tokens.ts`, esportati anche come `teamsTokens` dal barrel.
-
-Riferimento: `./constants/tokens.ts`
+- Il modulo usa il theme centralizzato (nessun token locale).
 
 ### Analytics / logger
 
@@ -388,7 +382,6 @@ Copre lint + typecheck + test del modulo.
 | `./components/TeamList.tsx` | Lista team: loading/error/empty/success + onTeamPress |
 | `./components/LoadingState.tsx` | Skeleton loading |
 | (stati errore/vuoto) | Usa `AppErrorState`/`AppEmptyState` dal shared |
-| `./constants/tokens.ts` | tokens UI locali del modulo |
 | `./i18n/register.ts` | Registrazione bundle i18n (it/en) + helper `lt(...)` |
 | `./i18n/it.json` | Traduzioni italiane per il modulo |
 | `./i18n/en.json` | Traduzioni inglesi per il modulo |

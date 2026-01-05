@@ -51,3 +51,6 @@ app-example
 **/.tmp/
 jest_0/
 **/jest_0/
+
+# Coverage reports
+coverage/

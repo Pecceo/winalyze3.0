@@ -4,6 +4,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
+import type { ViewStyle } from 'react-native';
 
 import { useAppTheme } from '@/core/theme';
 
@@ -15,7 +16,11 @@ export function HomeBackground() {
     const glowOffset = theme.spacing['5xl'] * -2;
     const secondarySize = theme.spacing['5xl'] * 4.5;
 
-    return StyleSheet.create({
+    const next: {
+      glowPrimary: ViewStyle;
+      glowSecondary: ViewStyle;
+      root: ViewStyle;
+    } = {
       glowPrimary: {
         backgroundColor: theme.colors.glow,
         borderRadius: glowSize,
@@ -30,16 +35,18 @@ export function HomeBackground() {
         backgroundColor: theme.colors.glassShadow,
         borderRadius: secondarySize,
         height: secondarySize,
+        left: glowOffset,
         opacity: 0.2,
         position: 'absolute',
-        left: glowOffset,
         top: theme.spacing['4xl'] * 3,
         width: secondarySize,
       },
       root: {
         ...StyleSheet.absoluteFillObject,
       },
-    });
+    };
+
+    return next;
   }, [theme]);
 
   return (

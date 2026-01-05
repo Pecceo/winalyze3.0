@@ -161,6 +161,17 @@ const MODULES = {
   'homepage-home': {
     eslint: { args: ['src/modules/homepage/home/**/*.{ts,tsx,js,jsx}'] },
     tsc: { args: ['-p', 'tsconfig.module-homepage-home.json', '--noEmit'] },
+    jest: {
+      args: [
+        '--config',
+        'jest.config.cjs',
+        '--ci',
+        '--runInBand',
+        '--detectOpenHandles',
+        '--testPathPatterns=src/modules/homepage/home/__tests__',
+      ],
+      env: { JEST_COVERAGE_SCOPE: 'src/modules/homepage/home' },
+    },
   },
 
   'homepage-account': {

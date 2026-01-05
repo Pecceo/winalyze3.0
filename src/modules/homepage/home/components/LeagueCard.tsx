@@ -79,7 +79,7 @@ export const LeagueCard = memo(function LeagueCard({
       }),
     [theme, size],
   );
-  const backgroundColors = useMemo(
+  const backgroundColors = useMemo<[string, string]>(
     () =>
       resolvedColor
         ? [resolvedColor, resolvedColor]

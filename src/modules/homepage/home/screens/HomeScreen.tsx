@@ -3,6 +3,7 @@
 
 import React, { useEffect, useMemo } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
+import type { TextStyle, ViewStyle } from 'react-native';
 import { Button } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -10,7 +11,6 @@ import { AppEmptyState, AppErrorState } from '@/shared/ui/states';
 import { track } from '@/src/core/analytics';
 import { t } from '@/src/core/i18n';
 import { logger } from '@/src/core/logger/logger';
-
 
 import {
   HomeHeader,
@@ -42,18 +42,25 @@ export function HomeScreen() {
     theme.spacing['7xl'] + theme.spacing['5xl'] + insets.bottom,
   );
 
-  const buttonStyles = useMemo(
-    () =>
-      StyleSheet.create({
-        primaryButton: {
-          borderRadius: theme.radius.md,
-          marginTop: theme.spacing.md,
-        },
-        primaryButtonContent: { paddingHorizontal: theme.spacing.lg, paddingVertical: theme.spacing.sm },
-        primaryButtonText: { fontWeight: '600', textTransform: 'none' },
-      }),
-    [theme],
-  );
+  const buttonStyles = useMemo(() => {
+    const next: {
+      primaryButton: ViewStyle;
+      primaryButtonContent: ViewStyle;
+      primaryButtonText: TextStyle;
+    } = {
+      primaryButton: {
+        borderRadius: theme.radius.md,
+        marginTop: theme.spacing.md,
+      },
+      primaryButtonContent: {
+        paddingHorizontal: theme.spacing.lg,
+        paddingVertical: theme.spacing.sm,
+      },
+      primaryButtonText: { fontWeight: '600', textTransform: 'none' },
+    };
+
+    return next;
+  }, [theme]);
 
   useEffect(() => {
     track('Homepage.Home.Opened');

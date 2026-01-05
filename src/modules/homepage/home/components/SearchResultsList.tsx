@@ -4,6 +4,7 @@
 import { Image } from 'expo-image';
 import React, { memo, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
+import type { ImageStyle, TextStyle, ViewStyle } from 'react-native';
 import { List } from 'react-native-paper';
 
 import { Box, Text, useAppTheme } from '@/core/theme';
@@ -27,38 +28,45 @@ export const SearchResultsList = memo(function SearchResultsList({
 }: Props) {
   const theme = useAppTheme();
   const { layout } = useHomeTokens();
-  const styles = useMemo(
-    () =>
-      StyleSheet.create({
-        resultImage: {
-          borderRadius: theme.radius.md,
-          height: layout.searchResultImage,
-          width: layout.searchResultImage,
-        },
-        resultImageWrap: {
-          alignItems: 'center',
-          justifyContent: 'center',
-          marginRight: theme.spacing.md,
-        },
-        resultItem: { padding: theme.spacing.md },
-        resultItemBorder: {
-          borderBottomColor: theme.colors.border,
-          borderBottomWidth: StyleSheet.hairlineWidth,
-        },
-        resultSubtitle: {
-          color: theme.colors.textMuted,
-          fontFamily: theme.fonts.medium,
-          fontSize: theme.fontSizes.sm,
-          marginTop: Math.round(theme.spacing.xs / 2),
-        },
-        resultTitle: {
-          color: theme.colors.textPrimary,
-          fontFamily: theme.fonts.semibold,
-          fontSize: theme.fontSizes.md,
-        },
-      }),
-    [theme, layout.searchResultImage],
-  );
+  const styles = useMemo(() => {
+    const next: {
+      resultImage: ImageStyle;
+      resultImageWrap: ViewStyle;
+      resultItem: ViewStyle;
+      resultItemBorder: ViewStyle;
+      resultSubtitle: TextStyle;
+      resultTitle: TextStyle;
+    } = {
+      resultImage: {
+        borderRadius: theme.radius.md,
+        height: layout.searchResultImage,
+        width: layout.searchResultImage,
+      },
+      resultImageWrap: {
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginRight: theme.spacing.md,
+      },
+      resultItem: { padding: theme.spacing.md },
+      resultItemBorder: {
+        borderBottomColor: theme.colors.border,
+        borderBottomWidth: StyleSheet.hairlineWidth,
+      },
+      resultSubtitle: {
+        color: theme.colors.textMuted,
+        fontFamily: theme.fonts.medium,
+        fontSize: theme.fontSizes.sm,
+        marginTop: Math.round(theme.spacing.xs / 2),
+      },
+      resultTitle: {
+        color: theme.colors.textPrimary,
+        fontFamily: theme.fonts.semibold,
+        fontSize: theme.fontSizes.md,
+      },
+    };
+
+    return next;
+  }, [theme, layout.searchResultImage]);
 
   if (!items || items.length === 0) {
     return (

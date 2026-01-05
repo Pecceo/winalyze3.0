@@ -6,6 +6,7 @@ import { useRouter } from 'expo-router';
 import { Search, X } from 'lucide-react-native';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Keyboard, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import type { TextStyle, ViewStyle } from 'react-native';
 import { Portal, Searchbar, Surface } from 'react-native-paper';
 
 import { track } from '@/src/core/analytics';
@@ -131,39 +132,51 @@ export const SearchBar = ({
     onSearch(query);
   }, [onSearch, searchQuery]);
 
-  const themedStyles = useMemo(
-    () =>
-      StyleSheet.create({
-        input: {
-          paddingLeft: 0,
-          paddingVertical: 0,
-        },
-        overlayBackdrop: {
-          backgroundColor: theme.colors.black,
-          opacity: 0.2,
-          ...StyleSheet.absoluteFillObject,
-        },
-        overlayContainer: {
-          borderColor: theme.colors.glassBorder,
-          borderRadius: theme.radius.lg,
-          borderWidth: StyleSheet.hairlineWidth,
-          overflow: 'hidden',
-        },
-        overlayFill: {
-          backgroundColor: theme.colors.glassOverlay,
-          borderRadius: theme.radius.lg,
-          ...StyleSheet.absoluteFillObject,
-        },
-        overlayRoot: {
-          ...StyleSheet.absoluteFillObject,
-        },
-        row: { alignItems: 'center', flexDirection: 'row' },
-        searchbar: {
-          flex: 1,
-        },
-      }),
-    [theme],
-  );
+  const themedStyles = useMemo(() => {
+    const next: {
+      input: TextStyle;
+      overlayBackdrop: ViewStyle;
+      overlayContainer: ViewStyle;
+      overlayFill: ViewStyle;
+      overlayRoot: ViewStyle;
+      overlaySurface: ViewStyle;
+      row: ViewStyle;
+      searchbar: ViewStyle;
+    } = {
+      input: {
+        paddingLeft: 0,
+        paddingVertical: 0,
+      },
+      overlayBackdrop: {
+        backgroundColor: theme.colors.black,
+        opacity: 0.2,
+        ...StyleSheet.absoluteFillObject,
+      },
+      overlayContainer: {
+        borderColor: theme.colors.glassBorder,
+        borderRadius: theme.radius.lg,
+        borderWidth: StyleSheet.hairlineWidth,
+        overflow: 'hidden',
+        position: 'absolute',
+        zIndex: 2,
+      },
+      overlayFill: {
+        backgroundColor: theme.colors.glassOverlay,
+        borderRadius: theme.radius.lg,
+        ...StyleSheet.absoluteFillObject,
+      },
+      overlayRoot: {
+        ...StyleSheet.absoluteFillObject,
+      },
+      overlaySurface: { backgroundColor: theme.colors.transparent },
+      row: { alignItems: 'center', flexDirection: 'row' },
+      searchbar: {
+        flex: 1,
+      },
+    };
+
+    return next;
+  }, [theme]);
 
   const searchBarStyle = useMemo(
     () => [
@@ -178,20 +191,17 @@ export const SearchBar = ({
     [themedStyles, theme.colors.searchPill, theme.radius.pill, layout.searchHeight],
   );
 
-  const inputStyle = useMemo(
-    () => [
-      themedStyles.input,
-      {
-        color: theme.colors.searchPillText,
-        fontFamily: theme.textVariants.search.fontFamily,
-        fontSize: theme.textVariants.search.fontSize,
-        height: layout.searchHeight,
-        includeFontPadding: false,
-        textAlignVertical: 'center',
-      },
-    ],
-    [themedStyles, theme],
-  );
+  const inputStyle = useMemo(() => {
+    const textStyle: TextStyle = {
+      color: theme.colors.searchPillText,
+      fontFamily: theme.textVariants.search.fontFamily,
+      fontSize: theme.textVariants.search.fontSize,
+      height: layout.searchHeight,
+      includeFontPadding: false,
+      textAlignVertical: 'center',
+    };
+    return [themedStyles.input, textStyle];
+  }, [themedStyles, theme, layout.searchHeight]);
 
   const showResults =
     searchResults.length > 0 &&
@@ -220,6 +230,25 @@ export const SearchBar = ({
   const overlayMaxHeight = Math.max(
     0,
     Math.min(layout.searchResultsMaxHeight, screenHeight - overlayTop - theme.spacing.xl),
+  );
+
+  const overlayBlurStyle = useMemo<ViewStyle>(() => ({ top: overlayBlurTop }), [overlayBlurTop]);
+  const overlayBackdropStyle = useMemo<ViewStyle>(() => ({ top: overlayBlurTop }), [overlayBlurTop]);
+  const overlayDismissStyle = useMemo<ViewStyle>(
+    () => ({
+      top: overlayBlurTop,
+      zIndex: 1,
+    }),
+    [overlayBlurTop],
+  );
+  const overlayContainerStyle = useMemo<ViewStyle>(
+    () => ({
+      left: overlayLeft,
+      maxHeight: overlayMaxHeight,
+      top: overlayTop,
+      width: overlayWidth,
+    }),
+    [overlayLeft, overlayMaxHeight, overlayTop, overlayWidth],
   );
 
   const handleClearAll = useCallback(() => {
@@ -284,32 +313,22 @@ export const SearchBar = ({
             <BlurView
               intensity={18}
               tint={theme.mode === 'dark' ? 'dark' : 'light'}
-              style={[StyleSheet.absoluteFill, { top: overlayBlurTop }]}
+              style={[StyleSheet.absoluteFill, overlayBlurStyle]}
               pointerEvents="none"
             />
             <View
-              style={[themedStyles.overlayBackdrop, { top: overlayBlurTop }]}
+              style={[themedStyles.overlayBackdrop, overlayBackdropStyle]}
               pointerEvents="none"
             />
             <Pressable
-              style={[StyleSheet.absoluteFill, { top: overlayBlurTop, zIndex: 1 }]}
+              style={[StyleSheet.absoluteFill, overlayDismissStyle]}
               onPress={() => {
                 Keyboard.dismiss();
                 setFocused(false);
               }}
             />
             <View
-              style={[
-                themedStyles.overlayContainer,
-                {
-                  left: overlayLeft,
-                  top: overlayTop,
-                  width: overlayWidth,
-                  maxHeight: overlayMaxHeight,
-                  position: 'absolute',
-                  zIndex: 2,
-                },
-              ]}
+              style={[themedStyles.overlayContainer, overlayContainerStyle]}
             >
               <BlurView
                 intensity={40}
@@ -318,7 +337,7 @@ export const SearchBar = ({
                 pointerEvents="none"
               />
               <View style={themedStyles.overlayFill} pointerEvents="none" />
-              <Surface style={{ backgroundColor: 'transparent' }}>
+              <Surface style={themedStyles.overlaySurface}>
                 {showResults && (
                   <SearchResultsList items={searchResults} onPressItem={handleResultPress} />
                 )}

@@ -70,7 +70,7 @@ export const useSearch = (): UseSearchReturn => {
         let results: SearchResult[] = [];
         try {
           results = await searchAll(query, { signal });
-        } catch (err) {
+        } catch {
           // retry soft una sola volta dopo ~1s
           await new Promise((r) => setTimeout(r, 1000));
           results = await searchAll(query, { signal });

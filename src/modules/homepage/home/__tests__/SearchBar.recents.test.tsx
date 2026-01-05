@@ -1,5 +1,8 @@
+import { ThemeProvider } from '@shopify/restyle';
 import { fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
+
+import { baseTheme } from '@/core/theme/theme';
 
 import { SearchBar } from '../components/SearchBar';
 
@@ -10,11 +13,14 @@ jest.mock('../lib/recents', () => ({
 }));
 
 describe('SearchBar recent searches', () => {
+  const renderWithTheme = (ui: React.ReactElement) =>
+    render(<ThemeProvider theme={baseTheme}>{ui}</ThemeProvider>);
+
   it('shows recent searches on focus when query empty and triggers onSearch on press', async () => {
     const onSearchChange = jest.fn();
     const onSearch = jest.fn();
     const onClear = jest.fn();
-    const { getByTestId, findByText } = render(
+    const { getAllByTestId, findByText } = renderWithTheme(
       <SearchBar
         searchQuery=""
         onSearchChange={onSearchChange}
@@ -26,7 +32,7 @@ describe('SearchBar recent searches', () => {
       />,
     );
 
-    const input = getByTestId('home-search-input');
+    const [input] = getAllByTestId('home-search-input');
     fireEvent(input, 'focus');
 
     expect(await findByText('Milan')).toBeTruthy();

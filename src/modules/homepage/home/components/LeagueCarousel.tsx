@@ -2,7 +2,8 @@
 // Descrizione: Carousel orizzontale per le leghe con effetto focus al centro.
 
 import React, { memo, useMemo, useRef } from 'react';
-import { Animated, StyleSheet, View } from 'react-native';
+import { Animated, View } from 'react-native';
+import type { ViewStyle } from 'react-native';
 
 import { useHomeTokens } from '../hooks/useHomeTokens';
 import type { League } from '../types';
@@ -17,19 +18,19 @@ export const LeagueCarousel = memo(function LeagueCarousel({ leagues }: LeagueCa
   const { layout } = useHomeTokens();
   const scrollX = useRef(new Animated.Value(0)).current;
 
-  const styles = useMemo(
-    () =>
-      StyleSheet.create({
-        container: {
-          paddingHorizontal: layout.pagePadding,
-        },
-        item: {
-          marginRight: layout.cardSpacing,
-          width: layout.cardSize,
-        },
-      }),
-    [layout],
-  );
+  const styles = useMemo(() => {
+    const next: { container: ViewStyle; item: ViewStyle } = {
+      container: {
+        paddingHorizontal: layout.pagePadding,
+      },
+      item: {
+        marginRight: layout.cardSpacing,
+        width: layout.cardSize,
+      },
+    };
+
+    return next;
+  }, [layout]);
 
   return (
     <Animated.FlatList

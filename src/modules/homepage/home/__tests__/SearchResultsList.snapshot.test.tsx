@@ -1,10 +1,16 @@
+import { ThemeProvider } from '@shopify/restyle';
 import { render } from '@testing-library/react-native';
 import React from 'react';
+
+import { baseTheme } from '@/core/theme/theme';
 
 import { SearchResultsList } from '../components/SearchResultsList';
 import type { SearchResult } from '../types';
 
 describe('SearchResultsList snapshot', () => {
+  const renderWithTheme = (ui: React.ReactElement) =>
+    render(<ThemeProvider theme={baseTheme}>{ui}</ThemeProvider>);
+
   it('matches snapshot with mixed items', () => {
     const items: SearchResult[] = [
       { id: 't1', name: 'Team One', type: 'team', image: 'http://img' } as SearchResult,
@@ -18,7 +24,9 @@ describe('SearchResultsList snapshot', () => {
       { id: 'r1', name: 'Ref One', type: 'referee', image: '' } as SearchResult,
     ];
 
-    const { getByText } = render(<SearchResultsList items={items} onPressItem={jest.fn()} />);
+    const { getByText } = renderWithTheme(
+      <SearchResultsList items={items} onPressItem={jest.fn()} />,
+    );
     const labels = [
       getByText('Team One').props?.children,
       getByText('Player One').props?.children,

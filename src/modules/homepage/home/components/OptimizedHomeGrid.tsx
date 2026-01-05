@@ -2,18 +2,16 @@
 // Descrizione: Virtualized grid per schermata Home (legacy).
 
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Dimensions, View } from 'react-native';
+import type { ViewStyle } from 'react-native';
 
 import { useAppTheme } from '@/core/theme';
 import { VirtualList } from '@/src/shared/list/VirtualList';
 
 import { useHomeTokens } from '../hooks/useHomeTokens';
-import { League } from '../types';
-import { LeagueCard as HomeLeagueCard } from './LeagueCard';
+import type { League } from '../types';
 
-// fallback compat: usiamo Dimensions per reagire a rotazioni
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const { Dimensions } = require('react-native');
+import { LeagueCard as HomeLeagueCard } from './LeagueCard';
 
 interface OptimizedHomeGridProps {
   leagues: League[];
@@ -34,7 +32,9 @@ export const OptimizedHomeGrid = memo(function OptimizedHomeGrid({
       if (throttleRef.current) return;
       throttleRef.current = setTimeout(() => {
         setWidth(window.width);
-        throttleRef.current && clearTimeout(throttleRef.current);
+        if (throttleRef.current) {
+          clearTimeout(throttleRef.current);
+        }
         throttleRef.current = null;
       }, 100);
     };
@@ -55,24 +55,23 @@ export const OptimizedHomeGrid = memo(function OptimizedHomeGrid({
     [width, numColumns, layout.pagePadding],
   );
 
-  const styles = useMemo(
-    () =>
-      StyleSheet.create({
-        container: {
-          paddingBottom: theme.spacing.xl,
-          paddingHorizontal: layout.pagePadding,
-          paddingTop: theme.spacing.md,
-        },
-        itemWrap: { paddingBottom: theme.spacing.md, paddingHorizontal: theme.spacing.sm },
-        row: { justifyContent: 'space-between' },
-      }),
-    [theme, layout.pagePadding],
-  );
+  const styles = useMemo(() => {
+    const next: { container: ViewStyle; itemWrap: ViewStyle; row: ViewStyle } = {
+      container: {
+        paddingBottom: theme.spacing.xl,
+        paddingHorizontal: layout.pagePadding,
+        paddingTop: theme.spacing.md,
+      },
+      itemWrap: { paddingBottom: theme.spacing.md, paddingHorizontal: theme.spacing.sm },
+      row: { justifyContent: 'space-between' },
+    };
+
+    return next;
+  }, [theme, layout.pagePadding]);
 
   const renderItem = useCallback(
     ({ item }: { item: League }) => (
-      <View style={[styles.itemWrap, { width: itemWidth }]}
-      >
+      <View style={[styles.itemWrap, { width: itemWidth }]}>
         <HomeLeagueCard
           id={String(item.id)}
           name={item.name ?? ''}

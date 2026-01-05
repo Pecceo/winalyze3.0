@@ -3,11 +3,12 @@
 // Responsabilità: Validare callback (onSelect/onCheckout) e rendering di base.
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { fireEvent, render } from '@testing-library/react-native';
 import { ThemeProvider } from '@shopify/restyle';
+import { fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
 
-import { baseTheme } from '@/core/theme';
+import { baseTheme } from '@/core/theme/theme';
+
 import { PlanCard } from '../../components/PlanCard';
 
 jest.mock('../../i18n/register', () => ({
@@ -70,7 +71,7 @@ describe('PlanCard', () => {
         />
       </ThemeProvider>,
     );
-    expect(getByText('Più Popolare')).toBeTruthy();
+    expect(getByText('PIÙ POPOLARE')).toBeTruthy();
   });
 
   it('chiama onSelect quando si preme la card', () => {

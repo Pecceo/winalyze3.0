@@ -3,7 +3,8 @@
 // Responsabilità: Caricare piani, tracciare opened, applicare guard e mostrare UI.
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { FlatList, View, useWindowDimensions } from 'react-native';
+import type { ViewStyle } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { isPriceEnabled } from '@/core/flags';
@@ -12,6 +13,7 @@ import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
 import { LoadingState } from '../components/LoadingState';
 import { PlanCard } from '../components/PlanCard';
+import { usePlans } from '../hooks/usePlans';
 import { hp, registerHomepagePriceI18n } from '../i18n/register';
 import {
   trackOpened,
@@ -20,7 +22,6 @@ import {
   trackTimeOnPage,
 } from '../services/queries';
 import type { Plan } from '../services/schemas';
-import { usePlans } from '../hooks/usePlans';
 
 export function PriceScreen(): React.JSX.Element {
   registerHomepagePriceI18n();
@@ -64,7 +65,19 @@ export function PriceScreen(): React.JSX.Element {
   }, [height, theme, width]);
 
   const styles = useMemo(() => {
-    return StyleSheet.create({
+    const next: {
+      cardItem: ViewStyle;
+      cardItemLast: ViewStyle;
+      cardItemSpacing: ViewStyle;
+      center: ViewStyle;
+      disabledWrap: ViewStyle;
+      header: ViewStyle;
+      listContent: ViewStyle;
+      safeArea: ViewStyle;
+    } = {
+      cardItem: { width: layout.cardWidth },
+      cardItemLast: { marginRight: 0 },
+      cardItemSpacing: { marginRight: layout.cardGap },
       center: { alignItems: 'center', flex: 1, justifyContent: 'center' },
       disabledWrap: { alignItems: 'center', flex: 1, justifyContent: 'center' },
       header: {
@@ -72,11 +85,15 @@ export function PriceScreen(): React.JSX.Element {
         paddingTop: theme.spacing.lg,
       },
       listContent: {
+        paddingBottom: theme.spacing['7xl'] + insets.bottom,
+        paddingHorizontal: layout.sidePadding,
         paddingTop: theme.spacing.xl,
       },
       safeArea: { flex: 1 },
-    });
-  }, [theme]);
+    };
+
+    return next;
+  }, [insets.bottom, layout.cardGap, layout.cardWidth, layout.sidePadding, theme]);
 
   const onSelect = useCallback(
     (key: string, index: number) => {
@@ -143,20 +160,14 @@ export function PriceScreen(): React.JSX.Element {
           keyExtractor={(item) => item.id ?? item.name}
           decelerationRate="fast"
           snapToOffsets={snapOffsets}
-          contentContainerStyle={[
-            styles.listContent,
-            {
-              paddingHorizontal: layout.sidePadding,
-              paddingBottom: theme.spacing['7xl'] + insets.bottom,
-            },
-          ]}
+          contentContainerStyle={styles.listContent}
           getItemLayout={getItemLayout}
           renderItem={({ item, index }) => (
             <View
-              style={{
-                width: layout.cardWidth,
-                marginRight: index === plans.length - 1 ? 0 : layout.cardGap,
-              }}
+              style={[
+                styles.cardItem,
+                index === plans.length - 1 ? styles.cardItemLast : styles.cardItemSpacing,
+              ]}
             >
               <PlanCard
                 plan={item}

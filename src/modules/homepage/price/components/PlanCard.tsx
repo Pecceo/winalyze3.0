@@ -5,6 +5,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { useEffect, useMemo, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
+import type { TextStyle, ViewStyle } from 'react-native';
 import { Button, TouchableRipple } from 'react-native-paper';
 
 import { Text as AppText, useAppTheme } from '@/core/theme';
@@ -77,111 +78,134 @@ export function PlanCard({ plan, selected, onSelect, onCheckout, cardHeight }: P
       : plan.buttonText || hp('cta.subscribe', 'Abbonati');
   const resolvedHeight = cardHeight ?? Math.round(theme.spacing.giant * 3.5);
 
-  const styles = useMemo(
-    () =>
-      StyleSheet.create({
-        badge: {
-          alignSelf: 'center',
-          backgroundColor: withAlpha(tone, 0.25),
-          borderRadius: theme.radius.xl,
-          borderWidth: 1,
-          borderColor: withAlpha(tone, 0.45),
-          paddingHorizontal: theme.spacing.lg,
-          paddingVertical: theme.spacing.xs,
-          position: 'absolute',
-          top: -theme.spacing.md,
-          zIndex: 2,
-        },
-        badgeText: {
-          color: tone,
-          fontFamily: theme.fonts.semibold,
-          fontSize: theme.fontSizes.sm,
-          letterSpacing: 0.4,
-        },
-        cardWrap: { paddingTop: theme.spacing.md },
-        card: {
-          backgroundColor: theme.colors.surfaceAlt,
-          borderColor: selected ? tone : theme.colors.borderStrong,
-          borderRadius: theme.radius.xl,
-          borderWidth: 1,
-          height: resolvedHeight,
-          overflow: 'hidden',
-          padding: theme.spacing.xl,
-        },
-        cardContent: { flex: 1, justifyContent: 'space-between' },
-        contentTop: {},
-        featureDot: {
-          backgroundColor: tone,
-          borderRadius: theme.radius.pill,
-          height: 8,
-          marginRight: theme.spacing.sm,
-          marginTop: 6,
-          width: 8,
-        },
-        featureRow: {
-          alignItems: 'flex-start',
-          flexDirection: 'row',
-          marginBottom: theme.spacing.md,
-        },
-        featureText: {
-          color: theme.colors.textPrimary,
-          flex: 1,
-          fontFamily: theme.fonts.medium,
-          fontSize: theme.fontSizes.md,
-          lineHeight: theme.fontSizes.lg + 6,
-        },
-        features: { marginBottom: theme.spacing.lg, marginTop: theme.spacing.lg },
-        labelPill: {
-          alignSelf: 'flex-start',
-          backgroundColor: withAlpha(tone, 0.18),
-          borderColor: withAlpha(tone, 0.4),
-          borderRadius: theme.radius.xl,
-          borderWidth: 1,
-          paddingHorizontal: theme.spacing.lg,
-          paddingVertical: theme.spacing.xs,
-        },
-        labelText: {
-          color: tone,
-          fontFamily: theme.fonts.semibold,
-          fontSize: theme.fontSizes.sm,
-          letterSpacing: 0.4,
-        },
-        planName: {
-          color: theme.colors.textPrimary,
-          fontFamily: theme.fonts.semibold,
-          fontSize: theme.fontSizes['2xl'],
-          marginTop: theme.spacing.lg,
-        },
-        priceRow: {
-          alignItems: 'baseline',
-          flexDirection: 'row',
-          marginTop: theme.spacing.md,
-        },
-        priceText: {
-          color: theme.colors.textPrimary,
-          fontFamily: theme.fonts.semibold,
-          fontSize: theme.fontSizes['2xl'],
-        },
-        periodText: {
-          color: theme.colors.textSecondary,
-          fontFamily: theme.fonts.medium,
-          fontSize: theme.fontSizes.sm,
-          marginLeft: theme.spacing.xs,
-        },
-        ctaWrap: { paddingBottom: theme.spacing.sm },
-        cta: {
-          borderRadius: theme.radius.lg,
-        },
-        ctaContent: { paddingVertical: theme.spacing.sm },
-        ctaLabel: {
-          color: theme.colors.black,
-          fontFamily: theme.fonts.semibold,
-          fontSize: theme.fontSizes.md,
-          textTransform: 'none',
-        },
-      }),
-    [theme, tone, resolvedHeight, selected],
-  );
+  const styles = useMemo(() => {
+    const next: {
+      badge: ViewStyle;
+      badgeText: TextStyle;
+      card: ViewStyle;
+      cardContent: ViewStyle;
+      cardWrap: ViewStyle;
+      contentTop: ViewStyle;
+      cta: ViewStyle;
+      ctaContent: ViewStyle;
+      ctaLabel: TextStyle;
+      ctaLabelDisabled: TextStyle;
+      ctaWrap: ViewStyle;
+      featureDot: ViewStyle;
+      featureRow: ViewStyle;
+      featureText: TextStyle;
+      features: ViewStyle;
+      labelPill: ViewStyle;
+      labelText: TextStyle;
+      periodText: TextStyle;
+      planName: TextStyle;
+      priceRow: ViewStyle;
+      priceText: TextStyle;
+    } = {
+      badge: {
+        alignSelf: 'center',
+        backgroundColor: withAlpha(tone, 0.25),
+        borderColor: withAlpha(tone, 0.45),
+        borderRadius: theme.radius.xl,
+        borderWidth: 1,
+        paddingHorizontal: theme.spacing.lg,
+        paddingVertical: theme.spacing.xs,
+        position: 'absolute',
+        top: -theme.spacing.md,
+        zIndex: 2,
+      },
+      badgeText: {
+        color: tone,
+        fontFamily: theme.fonts.semibold,
+        fontSize: theme.fontSizes.sm,
+        letterSpacing: 0.4,
+      },
+      card: {
+        backgroundColor: theme.colors.surfaceAlt,
+        borderColor: selected ? tone : theme.colors.borderStrong,
+        borderRadius: theme.radius.xl,
+        borderWidth: 1,
+        height: resolvedHeight,
+        overflow: 'hidden',
+        padding: theme.spacing.xl,
+      },
+      cardContent: { flex: 1, justifyContent: 'space-between' },
+      cardWrap: { paddingTop: theme.spacing.md },
+      contentTop: {},
+      cta: { borderRadius: theme.radius.lg },
+      ctaContent: { paddingVertical: theme.spacing.sm },
+      ctaLabel: {
+        color: theme.colors.black,
+        fontFamily: theme.fonts.semibold,
+        fontSize: theme.fontSizes.md,
+        textTransform: 'none',
+      },
+      ctaLabelDisabled: {
+        color: theme.colors.disabled,
+      },
+      ctaWrap: { paddingBottom: theme.spacing.sm },
+      featureDot: {
+        backgroundColor: tone,
+        borderRadius: theme.radius.pill,
+        height: 8,
+        marginRight: theme.spacing.sm,
+        marginTop: 6,
+        width: 8,
+      },
+      featureRow: {
+        alignItems: 'flex-start',
+        flexDirection: 'row',
+        marginBottom: theme.spacing.md,
+      },
+      featureText: {
+        color: theme.colors.textPrimary,
+        flex: 1,
+        fontFamily: theme.fonts.medium,
+        fontSize: theme.fontSizes.md,
+        lineHeight: theme.fontSizes.lg + 6,
+      },
+      features: { marginBottom: theme.spacing.lg, marginTop: theme.spacing.lg },
+      labelPill: {
+        alignSelf: 'flex-start',
+        backgroundColor: withAlpha(tone, 0.18),
+        borderColor: withAlpha(tone, 0.4),
+        borderRadius: theme.radius.xl,
+        borderWidth: 1,
+        paddingHorizontal: theme.spacing.lg,
+        paddingVertical: theme.spacing.xs,
+      },
+      labelText: {
+        color: tone,
+        fontFamily: theme.fonts.semibold,
+        fontSize: theme.fontSizes.sm,
+        letterSpacing: 0.4,
+      },
+      periodText: {
+        color: theme.colors.textSecondary,
+        fontFamily: theme.fonts.medium,
+        fontSize: theme.fontSizes.sm,
+        marginLeft: theme.spacing.xs,
+      },
+      planName: {
+        color: theme.colors.textPrimary,
+        fontFamily: theme.fonts.semibold,
+        fontSize: theme.fontSizes['2xl'],
+        marginTop: theme.spacing.lg,
+      },
+      priceRow: {
+        alignItems: 'baseline',
+        flexDirection: 'row',
+        marginTop: theme.spacing.md,
+      },
+      priceText: {
+        color: theme.colors.textPrimary,
+        fontFamily: theme.fonts.semibold,
+        fontSize: theme.fontSizes['2xl'],
+      },
+    };
+
+    return next;
+  }, [theme, tone, resolvedHeight, selected]);
 
   return (
     <TouchableRipple
@@ -244,7 +268,7 @@ export function PlanCard({ plan, selected, onSelect, onCheckout, cardHeight }: P
                   mode="outlined"
                   style={styles.cta}
                   contentStyle={styles.ctaContent}
-                  labelStyle={[styles.ctaLabel, { color: theme.colors.disabled }]}
+                  labelStyle={[styles.ctaLabel, styles.ctaLabelDisabled]}
                   disabled
                   accessibilityState={{ disabled: true }}
                 >

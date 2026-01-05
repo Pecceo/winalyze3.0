@@ -1,16 +1,16 @@
 // File: src/modules/homepage/price/__tests__/unit/PriceScreen.spec.tsx
 // Descrizione: Test di rendering e integrazione base della PriceScreen (unit-ish con mock query).
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ThemeProvider } from '@shopify/restyle';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, fireEvent } from '@testing-library/react-native';
 import React from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import * as flags from '@/core/flags';
+import { baseTheme } from '@/core/theme/theme';
 
-import { baseTheme } from '@/core/theme';
+import { usePlans } from '../../hooks/usePlans';
 import { PriceScreen } from '../../screens/PriceScreen';
 import * as queries from '../../services/queries';
 
@@ -45,24 +45,10 @@ jest.mock('../../i18n/register', () => ({
 }));
 
 jest.mock('../../hooks/usePlans', () => ({
-  usePlans: () => ({
-    data: [
-      {
-        id: 'bronze',
-        name: 'Bronze',
-        price: '€4,99',
-        period: '/mese',
-        description: 'x',
-        features: [],
-        buttonText: 'Abbonati',
-        color: '#fff',
-        checkoutEnabled: true,
-      },
-    ],
-    loading: false,
-    error: null,
-  }),
+  usePlans: jest.fn(),
 }));
+
+const mockUsePlans = usePlans as jest.MockedFunction<typeof usePlans>;
 
 function wrapper({ children }: { children: React.ReactNode }) {
   const client = new QueryClient();
@@ -80,24 +66,88 @@ function wrapper({ children }: { children: React.ReactNode }) {
 }
 
 describe('PriceScreen', () => {
+  beforeEach(() => {
+    mockUsePlans.mockReturnValue({
+      data: [
+        {
+          id: 'bronze',
+          name: 'Bronze',
+          price: '€4,99',
+          period: '/mese',
+          description: 'x',
+          features: [],
+          buttonText: 'Abbonati',
+          color: '#fff',
+          popular: false,
+          checkoutEnabled: true,
+        },
+      ],
+      loading: false,
+      error: null,
+      refetch: jest.fn(),
+    });
+  });
+
   it('renders title and plan', async () => {
-    const { findByText, getByText } = render(<PriceScreen />, { wrapper });
-    expect(await findByText('Abbonamenti')).toBeTruthy();
+    const { getByText } = render(<PriceScreen />, { wrapper });
+    expect(getByText('Abbonamenti')).toBeTruthy();
     expect(getByText('Abbonati')).toBeTruthy();
   });
 
   it('tracks selection when user taps a plan card', async () => {
-    const { findByText, getByLabelText } = render(<PriceScreen />, { wrapper });
-    expect(await findByText('Abbonamenti')).toBeTruthy();
+    const { getByLabelText, getByText } = render(<PriceScreen />, { wrapper });
+    expect(getByText('Abbonamenti')).toBeTruthy();
     const card = getByLabelText('Bronze. €4,99 /mese');
     fireEvent.press(card);
     expect(queries.trackPlanSelected).toHaveBeenCalledWith('bronze');
   });
 
+  it('renders loading state', () => {
+    mockUsePlans.mockReturnValueOnce({
+      data: [],
+      loading: true,
+      error: null,
+      refetch: jest.fn(),
+    });
+    const { getByText } = render(<PriceScreen />, { wrapper });
+    expect(getByText('Caricamento piani...')).toBeTruthy();
+  });
+
+  it('renders empty state', () => {
+    mockUsePlans.mockReturnValueOnce({
+      data: [],
+      loading: false,
+      error: null,
+      refetch: jest.fn(),
+    });
+    const { getByText } = render(<PriceScreen />, { wrapper });
+    expect(getByText('Nessun piano disponibile')).toBeTruthy();
+  });
+
+  it('renders error state and retries', () => {
+    const refetch = jest.fn();
+    mockUsePlans.mockReturnValueOnce({
+      data: [],
+      loading: false,
+      error: new Error('Boom'),
+      refetch,
+    });
+    const { getByText } = render(<PriceScreen />, { wrapper });
+    expect(getByText('Qualcosa è andato storto. Riprova più tardi.')).toBeTruthy();
+    fireEvent.press(getByText('Riprova'));
+    expect(refetch).toHaveBeenCalled();
+  });
+
+  it('tracks time on page on unmount', () => {
+    const { unmount } = render(<PriceScreen />, { wrapper });
+    unmount();
+    expect(queries.trackTimeOnPage).toHaveBeenCalled();
+  });
+
   it('mostra il messaggio di funzione disabilitata quando il flag è OFF', async () => {
     (flags.isPriceEnabled as unknown as jest.Mock).mockReturnValue(false);
-    const { findByText } = render(<PriceScreen />, { wrapper });
-    expect(await findByText('Funzione temporaneamente disabilitata')).toBeTruthy();
+    const { getByText } = render(<PriceScreen />, { wrapper });
+    expect(getByText('Funzione temporaneamente disabilitata')).toBeTruthy();
     // Reset
     (flags.isPriceEnabled as unknown as jest.Mock).mockReturnValue(true);
   });

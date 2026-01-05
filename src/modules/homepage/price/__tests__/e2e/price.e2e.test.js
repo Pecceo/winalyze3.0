@@ -2,7 +2,7 @@
 // NOTE: E2E Detox per il flusso Price (navigazione, selezione piano, CTA)
 // Richiede build nativa (expo prebuild) e JAVA_HOME configurato.
 
-// eslint-disable-next-line @typescript-eslint/no-var-requires
+/* eslint-disable @typescript-eslint/no-require-imports */
 const { by, device, element, expect } = require('detox');
 
 /* global describe, it, beforeAll */
@@ -14,7 +14,7 @@ describe('Price screen basic flow', () => {
   it('naviga alla schermata Price e seleziona piano Gold', async () => {
     try {
       await element(by.id('nav-price')).tap();
-    } catch (e) {
+    } catch {
       // Già nella schermata: ignora
     }
 

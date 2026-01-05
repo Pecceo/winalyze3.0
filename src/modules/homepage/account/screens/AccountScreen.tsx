@@ -4,9 +4,10 @@
 import { useRouter } from 'expo-router';
 import { ArrowLeft, Home } from 'lucide-react-native';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Alert, ScrollView, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Alert, ScrollView, View } from 'react-native';
+import type { TextStyle, ViewStyle } from 'react-native';
 import { Button, TouchableRipple } from 'react-native-paper';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { track } from '@/core/analytics';
 import { getLocale, setLocale, type Locale } from '@/core/i18n';
@@ -141,60 +142,70 @@ export function AccountScreen(): React.JSX.Element {
     }
   }, [draftLocale, draftTheme, isDirty, locale, mode, savingPreferences, setMode, updateProfile]);
 
-  const styles = useMemo(
-    () =>
-      StyleSheet.create({
-        content: {
-          paddingBottom: theme.spacing['4xl'],
-          paddingTop: theme.spacing.lg,
-        },
-        safeArea: {
-          flex: 1,
-          backgroundColor: theme.colors.background,
-        },
-        topControls: {
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          marginHorizontal: theme.spacing.xl,
-          paddingTop: theme.spacing.sm,
-        },
-        topButton: {
-          alignItems: 'center',
-          borderRadius: theme.radius.md,
-          height: 44,
-          justifyContent: 'center',
-          width: 44,
-        },
-        saveButton: {
-          alignSelf: 'flex-end',
-          marginHorizontal: theme.spacing.xl,
-          marginTop: theme.spacing.lg,
-        },
-        logoutBtn: {
-          alignItems: 'center',
-          backgroundColor: theme.colors.danger,
-          borderRadius: theme.radius.lg,
-          marginHorizontal: theme.spacing.xl,
-          marginTop: theme.spacing.xl,
-        },
-        logoutContent: { padding: theme.spacing.xl },
-        logoutText: {
-          color: theme.colors.white,
-          fontSize: theme.fontSizes.md,
-          fontWeight: '600',
-          textTransform: 'none',
-        },
-        sectionLabel: {
-          color: theme.colors.textSecondary,
-          fontSize: theme.fontSizes.sm,
-          fontWeight: '600',
-          marginHorizontal: theme.spacing.xl,
-          marginTop: theme.spacing.xl,
-          textTransform: 'uppercase',
-        },
-      }),
-    [theme],
-  );
+  const styles = useMemo(() => {
+    const next: {
+      content: ViewStyle;
+      logoutBtn: ViewStyle;
+      logoutContent: ViewStyle;
+      logoutText: TextStyle;
+      safeArea: ViewStyle;
+      saveButton: ViewStyle;
+      sectionLabel: TextStyle;
+      topButton: ViewStyle;
+      topControls: ViewStyle;
+    } = {
+      content: {
+        paddingBottom: theme.spacing['4xl'],
+        paddingTop: theme.spacing.lg,
+      },
+      logoutBtn: {
+        alignItems: 'center',
+        backgroundColor: theme.colors.danger,
+        borderRadius: theme.radius.lg,
+        marginHorizontal: theme.spacing.xl,
+        marginTop: theme.spacing.xl,
+      },
+      logoutContent: { padding: theme.spacing.xl },
+      logoutText: {
+        color: theme.colors.white,
+        fontSize: theme.fontSizes.md,
+        fontWeight: '600',
+        textTransform: 'none',
+      },
+      safeArea: {
+        backgroundColor: theme.colors.background,
+        flex: 1,
+      },
+      saveButton: {
+        alignSelf: 'flex-end',
+        marginHorizontal: theme.spacing.xl,
+        marginTop: theme.spacing.lg,
+      },
+      sectionLabel: {
+        color: theme.colors.textSecondary,
+        fontSize: theme.fontSizes.sm,
+        fontWeight: '600',
+        marginHorizontal: theme.spacing.xl,
+        marginTop: theme.spacing.xl,
+        textTransform: 'uppercase',
+      },
+      topButton: {
+        alignItems: 'center',
+        borderRadius: theme.radius.md,
+        height: 44,
+        justifyContent: 'center',
+        width: 44,
+      },
+      topControls: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        marginHorizontal: theme.spacing.xl,
+        paddingTop: theme.spacing.sm,
+      },
+    };
+
+    return next;
+  }, [theme]);
 
   return (
     <QueryState

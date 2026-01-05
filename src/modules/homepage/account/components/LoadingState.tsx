@@ -2,7 +2,8 @@
 // Descrizione: Skeleton di caricamento per Account.
 
 import React, { useMemo } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
+import type { TextStyle, ViewStyle } from 'react-native';
 
 import { Text, useAppTheme } from '@/core/theme';
 
@@ -11,44 +12,56 @@ import { COPY } from '../constants';
 export function LoadingState() {
   const theme = useAppTheme();
 
-  const styles = useMemo(
-    () =>
-      StyleSheet.create({
-        caption: { color: theme.colors.textSecondary, marginTop: theme.spacing.lg, textAlign: 'center' },
-        container: { flex: 1, justifyContent: 'center', padding: theme.spacing.xl },
-        headerLine: {
-          backgroundColor: theme.colors.border,
-          borderRadius: theme.radius.sm,
-          height: theme.spacing.sm,
-          marginTop: theme.spacing.sm,
-        },
-        headerWrap: {
-          backgroundColor: theme.colors.surface,
-          borderRadius: theme.radius.md,
-          gap: theme.spacing.sm,
-          marginTop: theme.spacing.lg,
-          padding: theme.spacing.lg,
-        },
-        item: {
-          backgroundColor: theme.colors.border,
-          borderRadius: theme.radius.sm,
-          height: theme.spacing.sm,
-        },
-        row: {
-          backgroundColor: theme.colors.surface,
-          borderRadius: theme.radius.md,
-          marginTop: theme.spacing.lg,
-          padding: theme.spacing.lg,
-        },
-        titleLine: {
-          backgroundColor: theme.colors.border,
-          borderRadius: theme.radius.sm,
-          height: theme.spacing.sm,
-          width: theme.spacing['4xl'] * 2,
-        },
-      }),
-    [theme],
-  );
+  const styles = useMemo(() => {
+    const next: {
+      caption: TextStyle;
+      container: ViewStyle;
+      headerLine: ViewStyle;
+      headerWrap: ViewStyle;
+      item: ViewStyle;
+      row: ViewStyle;
+      titleLine: ViewStyle;
+    } = {
+      caption: {
+        color: theme.colors.textSecondary,
+        marginTop: theme.spacing.lg,
+        textAlign: 'center',
+      },
+      container: { flex: 1, justifyContent: 'center', padding: theme.spacing.xl },
+      headerLine: {
+        backgroundColor: theme.colors.border,
+        borderRadius: theme.radius.sm,
+        height: theme.spacing.sm,
+        marginTop: theme.spacing.sm,
+      },
+      headerWrap: {
+        backgroundColor: theme.colors.surface,
+        borderRadius: theme.radius.md,
+        gap: theme.spacing.sm,
+        marginTop: theme.spacing.lg,
+        padding: theme.spacing.lg,
+      },
+      item: {
+        backgroundColor: theme.colors.border,
+        borderRadius: theme.radius.sm,
+        height: theme.spacing.sm,
+      },
+      row: {
+        backgroundColor: theme.colors.surface,
+        borderRadius: theme.radius.md,
+        marginTop: theme.spacing.lg,
+        padding: theme.spacing.lg,
+      },
+      titleLine: {
+        backgroundColor: theme.colors.border,
+        borderRadius: theme.radius.sm,
+        height: theme.spacing.sm,
+        width: theme.spacing['4xl'] * 2,
+      },
+    };
+
+    return next;
+  }, [theme]);
 
   return (
     <View style={styles.container} accessibilityRole="progressbar" accessibilityLabel={COPY.loading}>

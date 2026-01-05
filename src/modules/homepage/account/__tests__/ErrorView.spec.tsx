@@ -1,6 +1,6 @@
 // File: src/modules/homepage/account/__tests__/ErrorView.spec.tsx
-import { mapErrorToUserMessage } from '../utils/mapErrorToUserMessage';
 import { COPY } from '../constants';
+import { mapErrorToUserMessage } from '../utils/mapErrorToUserMessage';
 
 describe('mapErrorToUserMessage', () => {
   it('maps network errors to a friendly message', () => {

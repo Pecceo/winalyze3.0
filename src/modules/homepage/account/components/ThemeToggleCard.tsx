@@ -2,7 +2,8 @@
 // Descrizione: Toggle per dark/light mode nella tab Account.
 
 import React, { useMemo } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
+import type { TextStyle, ViewStyle } from 'react-native';
 import { Surface, Switch } from 'react-native-paper';
 
 import { Text, useAppTheme, type ThemeMode } from '@/core/theme';
@@ -18,31 +19,36 @@ export function ThemeToggleCard({ value, onChange }: Props) {
   const theme = useAppTheme();
   const isDark = value === 'dark';
 
-  const styles = useMemo(
-    () =>
-      StyleSheet.create({
-        container: {
-          backgroundColor: theme.colors.surface,
-          borderRadius: theme.radius.lg,
-          marginHorizontal: theme.spacing.xl,
-          marginTop: theme.spacing.xl,
-          padding: theme.spacing.xl,
-        },
-        row: {
-          alignItems: 'center',
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-        },
-        subtitle: {
-          color: theme.colors.textMuted,
-          marginTop: theme.spacing.xs,
-        },
-        title: {
-          color: theme.colors.textPrimary,
-        },
-      }),
-    [theme],
-  );
+  const styles = useMemo(() => {
+    const next: {
+      container: ViewStyle;
+      row: ViewStyle;
+      subtitle: TextStyle;
+      title: TextStyle;
+    } = {
+      container: {
+        backgroundColor: theme.colors.surface,
+        borderRadius: theme.radius.lg,
+        marginHorizontal: theme.spacing.xl,
+        marginTop: theme.spacing.xl,
+        padding: theme.spacing.xl,
+      },
+      row: {
+        alignItems: 'center',
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+      },
+      subtitle: {
+        color: theme.colors.textMuted,
+        marginTop: theme.spacing.xs,
+      },
+      title: {
+        color: theme.colors.textPrimary,
+      },
+    };
+
+    return next;
+  }, [theme]);
 
   return (
     <Surface style={styles.container} elevation={1}>

@@ -4,6 +4,7 @@
 import { RefreshCw, X } from 'lucide-react-native';
 import React, { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
+import type { TextStyle, ViewStyle } from 'react-native';
 import { Appbar, Button, Divider, Modal, Portal } from 'react-native-paper';
 
 import { Text, useAppTheme } from '@/core/theme';
@@ -22,43 +23,53 @@ export function BackupCodesModal({ visible, onClose }: Props) {
   const iconSize = Math.round(theme.fontSizes.md);
   const closeIconSize = Math.round(theme.fontSizes.xl);
 
-  const styles = useMemo(
-    () =>
-      StyleSheet.create({
-        caption: {
-          color: theme.colors.textSecondary,
-          marginHorizontal: theme.spacing.xl,
-          marginTop: theme.spacing.md,
-        },
-        codeChip: {
-          backgroundColor: theme.colors.surface,
-          borderColor: theme.colors.border,
-          borderRadius: theme.radius.md,
-          borderWidth: StyleSheet.hairlineWidth,
-          marginBottom: theme.spacing.sm,
-          paddingHorizontal: theme.spacing.lg,
-          paddingVertical: theme.spacing.md,
-        },
-        codeText: { color: theme.colors.textPrimary, fontWeight: '700', letterSpacing: 1 },
-        container: { backgroundColor: theme.colors.background, flex: 1 },
-        header: {
-          backgroundColor: theme.colors.surface,
-          borderBottomColor: theme.colors.border,
-          borderBottomWidth: StyleSheet.hairlineWidth,
-        },
-        listContent: { padding: theme.spacing.xl },
-        regenButton: {
-          borderColor: theme.colors.accent,
-          borderRadius: theme.radius.lg,
-          borderWidth: StyleSheet.hairlineWidth,
-          margin: theme.spacing.xl,
-          padding: theme.spacing.lg,
-        },
-        regenLabel: { fontWeight: '700', textTransform: 'none' },
-        title: { color: theme.colors.textPrimary, fontSize: theme.fontSizes.lg, fontWeight: '700' },
-      }),
-    [theme],
-  );
+  const styles = useMemo(() => {
+    const next: {
+      caption: TextStyle;
+      codeChip: ViewStyle;
+      codeText: TextStyle;
+      container: ViewStyle;
+      header: ViewStyle;
+      listContent: ViewStyle;
+      regenButton: ViewStyle;
+      regenLabel: TextStyle;
+      title: TextStyle;
+    } = {
+      caption: {
+        color: theme.colors.textSecondary,
+        marginHorizontal: theme.spacing.xl,
+        marginTop: theme.spacing.md,
+      },
+      codeChip: {
+        backgroundColor: theme.colors.surface,
+        borderColor: theme.colors.border,
+        borderRadius: theme.radius.md,
+        borderWidth: StyleSheet.hairlineWidth,
+        marginBottom: theme.spacing.sm,
+        paddingHorizontal: theme.spacing.lg,
+        paddingVertical: theme.spacing.md,
+      },
+      codeText: { color: theme.colors.textPrimary, fontWeight: '700', letterSpacing: 1 },
+      container: { backgroundColor: theme.colors.background, flex: 1 },
+      header: {
+        backgroundColor: theme.colors.surface,
+        borderBottomColor: theme.colors.border,
+        borderBottomWidth: StyleSheet.hairlineWidth,
+      },
+      listContent: { padding: theme.spacing.xl },
+      regenButton: {
+        borderColor: theme.colors.accent,
+        borderRadius: theme.radius.lg,
+        borderWidth: StyleSheet.hairlineWidth,
+        margin: theme.spacing.xl,
+        padding: theme.spacing.lg,
+      },
+      regenLabel: { fontWeight: '700', textTransform: 'none' },
+      title: { color: theme.colors.textPrimary, fontSize: theme.fontSizes.lg, fontWeight: '700' },
+    };
+
+    return next;
+  }, [theme]);
 
   return (
     <Portal>

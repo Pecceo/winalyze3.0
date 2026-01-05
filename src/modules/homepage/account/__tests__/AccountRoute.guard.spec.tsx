@@ -14,17 +14,17 @@ describe('AccountRoute guard', () => {
     jest.resetModules();
   });
 
-  it('shows disabled view when feature is disabled', () => {
+  it('shows disabled view when feature is disabled', async () => {
     jest.doMock('../services/flags', () => ({
       isAccountEnabled: () => false,
     }));
 
-    const { AccountRoute } = require('../screens/AccountRoute');
+    const { AccountRoute } = await import('../screens/AccountRoute');
     const { getByText } = render(<AccountRoute />);
     expect(getByText('Funzione temporaneamente disabilitata')).toBeTruthy();
   });
 
-  it('renders AccountScreen when feature is enabled', () => {
+  it('renders AccountScreen when feature is enabled', async () => {
     jest.doMock('../services/flags', () => ({
       isAccountEnabled: () => true,
     }));
@@ -32,7 +32,7 @@ describe('AccountRoute guard', () => {
       AccountScreen: () => <></>,
     }));
 
-    const { AccountRoute } = require('../screens/AccountRoute');
+    const { AccountRoute } = await import('../screens/AccountRoute');
     const { toJSON } = render(<AccountRoute />);
     expect(toJSON()).toBeTruthy();
   });

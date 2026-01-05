@@ -5,10 +5,11 @@ import * as Haptics from 'expo-haptics';
 import { ChevronRight, KeyRound, Mail, Shield, User as UserIcon } from 'lucide-react-native';
 import React, { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
+import type { TextStyle, ViewStyle } from 'react-native';
 import { Divider, List, Surface } from 'react-native-paper';
 
-import { useAppTheme } from '@/core/theme';
 import { getFlag } from '@/core/flags';
+import { useAppTheme } from '@/core/theme';
 
 import { COPY } from '../constants';
 import type { AccountMenuItem } from '../types';
@@ -17,24 +18,32 @@ export function AccountMenu({ items }: { items: AccountMenuItem[] }): React.JSX.
   const theme = useAppTheme();
   const iconSize = Math.round(theme.fontSizes.md);
 
-  const styles = useMemo(
-    () =>
-      StyleSheet.create({
-        container: {
-          backgroundColor: theme.colors.surface,
-          borderRadius: theme.radius.lg,
-          marginHorizontal: theme.spacing.xl,
-          marginTop: theme.spacing.xl,
-        },
-        divider: { backgroundColor: theme.colors.border, height: StyleSheet.hairlineWidth },
-        inner: { borderRadius: theme.radius.lg, overflow: 'hidden' },
-        row: { paddingHorizontal: theme.spacing.xl, paddingVertical: theme.spacing.lg },
-        rowIcon: { marginRight: theme.spacing.md },
-        subtitle: { color: theme.colors.textSecondary, fontSize: theme.fontSizes.md },
-        title: { color: theme.colors.textPrimary, fontSize: theme.fontSizes.lg, fontWeight: '600' },
-      }),
-    [theme],
-  );
+  const styles = useMemo(() => {
+    const next: {
+      container: ViewStyle;
+      divider: ViewStyle;
+      inner: ViewStyle;
+      row: ViewStyle;
+      rowIcon: ViewStyle;
+      subtitle: TextStyle;
+      title: TextStyle;
+    } = {
+      container: {
+        backgroundColor: theme.colors.surface,
+        borderRadius: theme.radius.lg,
+        marginHorizontal: theme.spacing.xl,
+        marginTop: theme.spacing.xl,
+      },
+      divider: { backgroundColor: theme.colors.border, height: StyleSheet.hairlineWidth },
+      inner: { borderRadius: theme.radius.lg, overflow: 'hidden' },
+      row: { paddingHorizontal: theme.spacing.xl, paddingVertical: theme.spacing.lg },
+      rowIcon: { marginRight: theme.spacing.md },
+      subtitle: { color: theme.colors.textSecondary, fontSize: theme.fontSizes.md },
+      title: { color: theme.colors.textPrimary, fontSize: theme.fontSizes.lg, fontWeight: '600' },
+    };
+
+    return next;
+  }, [theme]);
 
   return (
     <Surface style={styles.container} elevation={1}>
@@ -112,7 +121,7 @@ function RowIcon({
   id: AccountMenuItem['id'];
   color: string;
   size: number;
-  style: { marginRight: number };
+  style: ViewStyle;
 }) {
   switch (id) {
     case 'profile':

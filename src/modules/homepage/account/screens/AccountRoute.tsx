@@ -4,36 +4,42 @@
 
 import { useRouter } from 'expo-router';
 import React, { useCallback, useMemo } from 'react';
-import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
+import type { TextStyle, ViewStyle } from 'react-native';
 
 import { Text, useAppTheme } from '@/core/theme';
 
 import { COPY } from '../constants';
 import { isAccountEnabled } from '../services/flags';
+
 import { AccountScreen } from './AccountScreen';
 
 export function AccountRoute(): React.JSX.Element {
   const router = useRouter();
   const theme = useAppTheme();
-  const styles = useMemo(
-    () =>
-      StyleSheet.create({
-        backText: { color: theme.colors.accent, fontWeight: '600' },
-        disabledContainer: {
-          alignItems: 'center',
-          backgroundColor: theme.colors.background,
-          flex: 1,
-          justifyContent: 'center',
-          padding: theme.spacing.md,
-        },
-        disabledText: {
-          color: theme.colors.textPrimary,
-          marginBottom: theme.spacing.sm,
-          textAlign: 'center',
-        },
-      }),
-    [theme],
-  );
+  const styles = useMemo(() => {
+    const next: {
+      backText: TextStyle;
+      disabledContainer: ViewStyle;
+      disabledText: TextStyle;
+    } = {
+      backText: { color: theme.colors.accent, fontWeight: '600' },
+      disabledContainer: {
+        alignItems: 'center',
+        backgroundColor: theme.colors.background,
+        flex: 1,
+        justifyContent: 'center',
+        padding: theme.spacing.md,
+      },
+      disabledText: {
+        color: theme.colors.textPrimary,
+        marginBottom: theme.spacing.sm,
+        textAlign: 'center',
+      },
+    };
+
+    return next;
+  }, [theme]);
 
   const handleBack = useCallback(() => {
     if (router.canGoBack?.()) {

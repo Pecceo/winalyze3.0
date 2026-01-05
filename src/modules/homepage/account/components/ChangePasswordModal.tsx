@@ -4,6 +4,7 @@
 import { Lock, X } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import type { TextStyle, ViewStyle } from 'react-native';
 import { Appbar, Button, Modal, Portal, TextInput } from 'react-native-paper';
 
 import { Text, useAppTheme } from '@/core/theme';
@@ -27,27 +28,35 @@ export function ChangePasswordModal({ visible, onClose }: Props) {
   const iconSize = Math.round(theme.fontSizes.md);
   const closeIconSize = Math.round(theme.fontSizes.xl);
 
-  const styles = useMemo(
-    () =>
-      StyleSheet.create({
-        container: { backgroundColor: theme.colors.background, flex: 1 },
-        errorText: { color: theme.colors.danger, marginBottom: theme.spacing.md },
-        form: { padding: theme.spacing.xl },
-        header: {
-          backgroundColor: theme.colors.surface,
-          borderBottomColor: theme.colors.border,
-          borderBottomWidth: StyleSheet.hairlineWidth,
-        },
-        input: { backgroundColor: theme.colors.surface, marginBottom: theme.spacing.lg },
-        submitButton: {
-          borderColor: theme.colors.accent,
-          borderRadius: theme.radius.md,
-          borderWidth: StyleSheet.hairlineWidth,
-        },
-        title: { color: theme.colors.textPrimary, fontSize: theme.fontSizes.lg, fontWeight: '700' },
-      }),
-    [theme],
-  );
+  const styles = useMemo(() => {
+    const next: {
+      container: ViewStyle;
+      errorText: TextStyle;
+      form: ViewStyle;
+      header: ViewStyle;
+      input: ViewStyle;
+      submitButton: ViewStyle;
+      title: TextStyle;
+    } = {
+      container: { backgroundColor: theme.colors.background, flex: 1 },
+      errorText: { color: theme.colors.danger, marginBottom: theme.spacing.md },
+      form: { padding: theme.spacing.xl },
+      header: {
+        backgroundColor: theme.colors.surface,
+        borderBottomColor: theme.colors.border,
+        borderBottomWidth: StyleSheet.hairlineWidth,
+      },
+      input: { backgroundColor: theme.colors.surface, marginBottom: theme.spacing.lg },
+      submitButton: {
+        borderColor: theme.colors.accent,
+        borderRadius: theme.radius.md,
+        borderWidth: StyleSheet.hairlineWidth,
+      },
+      title: { color: theme.colors.textPrimary, fontSize: theme.fontSizes.lg, fontWeight: '700' },
+    };
+
+    return next;
+  }, [theme]);
 
   return (
     <Portal>

@@ -7,6 +7,7 @@ import { Image } from 'expo-image';
 import { ArrowBigDown, ArrowBigUp } from 'lucide-react-native';
 import React, { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
+import type { ImageStyle, TextStyle, ViewStyle } from 'react-native';
 import { Surface, TouchableRipple } from 'react-native-paper';
 
 // Import helper/utilità
@@ -45,47 +46,55 @@ export function LeagueHeader({
     (league?.name
       ? `https://api.dicebear.com/7.x/initials/png?seed=${encodeURIComponent(league.name)}`
       : undefined);
-  const styles = useMemo(
-    () =>
-      StyleSheet.create({
-        container: {
-          backgroundColor: theme.colors.transparent,
-          borderRadius: cardRadius,
-          borderWidth: StyleSheet.hairlineWidth,
-          marginBottom: theme.spacing.sm,
-          overflow: 'hidden',
-          width: '100%',
-        },
-        logo: {
-          borderRadius: theme.radius.sm,
-          height: logoSize,
-          marginRight: theme.spacing.sm,
-          width: logoSize,
-        },
-        row: {
-          alignItems: 'center',
-          flex: 1,
-          flexDirection: 'row',
-          minWidth: 0,
-        },
-        title: {
-          color: theme.colors.textPrimary,
-          flexShrink: 1,
-          fontFamily: theme.fonts.semibold,
-          fontSize: titleSize,
-        },
-        touch: { borderRadius: cardRadius, width: '100%' },
-        touchContent: {
-          alignItems: 'center',
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          padding: theme.spacing.md,
-          width: '100%',
-        },
-        iconWrap: { alignItems: 'center', justifyContent: 'center' },
-      }),
-    [theme, cardRadius, logoSize, titleSize],
-  );
+  const styles = useMemo(() => {
+    const next: {
+      container: ViewStyle;
+      iconWrap: ViewStyle;
+      logo: ImageStyle;
+      row: ViewStyle;
+      title: TextStyle;
+      touch: ViewStyle;
+      touchContent: ViewStyle;
+    } = {
+      container: {
+        backgroundColor: theme.colors.transparent,
+        borderRadius: cardRadius,
+        borderWidth: StyleSheet.hairlineWidth,
+        marginBottom: theme.spacing.sm,
+        overflow: 'hidden',
+        width: '100%',
+      },
+      iconWrap: { alignItems: 'center', justifyContent: 'center' },
+      logo: {
+        borderRadius: theme.radius.sm,
+        height: logoSize,
+        marginRight: theme.spacing.sm,
+        width: logoSize,
+      },
+      row: {
+        alignItems: 'center',
+        flex: 1,
+        flexDirection: 'row',
+        minWidth: 0,
+      },
+      title: {
+        color: theme.colors.textPrimary,
+        flexShrink: 1,
+        fontFamily: theme.fonts.semibold,
+        fontSize: titleSize,
+      },
+      touch: { borderRadius: cardRadius, width: '100%' },
+      touchContent: {
+        alignItems: 'center',
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        padding: theme.spacing.md,
+        width: '100%',
+      },
+    };
+
+    return next;
+  }, [theme, cardRadius, logoSize, titleSize]);
 
   return (
     <Surface

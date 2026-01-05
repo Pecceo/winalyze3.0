@@ -6,7 +6,8 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { RefreshControl, ScrollView, View } from 'react-native';
+import type { ViewStyle } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const SafeAreaViewWithStyle = SafeAreaView as unknown as React.ComponentType<
@@ -63,32 +64,39 @@ export function TodayScreen() {
     queryClientU = null;
   }
   const prefetchFn = queryClientU?.prefetchQuery?.bind(queryClientU);
-  const styles = useMemo(
-    () =>
-      StyleSheet.create({
-        content: {
-          backgroundColor: theme.colors.transparent,
-          flex: 1,
-          paddingHorizontal: theme.spacing.lg,
-          paddingTop: theme.spacing.lg,
-        },
-        contentContainer: { paddingBottom: theme.spacing['9xl'] + insets.bottom },
-        safeArea: { backgroundColor: theme.colors.transparent, flex: 1 },
-        section: { marginBottom: theme.spacing.lg },
-        simpleHeader: {
-          paddingBottom: theme.spacing.md,
-          paddingHorizontal: theme.spacing.lg,
-          paddingTop: theme.spacing['2xl'],
-        },
-        stateContainer: {
-          alignItems: 'center',
-          flex: 1,
-          justifyContent: 'center',
-          minHeight: 300,
-        },
-      }),
-    [theme, insets.bottom],
-  );
+  const styles = useMemo(() => {
+    const next: {
+      content: ViewStyle;
+      contentContainer: ViewStyle;
+      safeArea: ViewStyle;
+      section: ViewStyle;
+      simpleHeader: ViewStyle;
+      stateContainer: ViewStyle;
+    } = {
+      content: {
+        backgroundColor: theme.colors.transparent,
+        flex: 1,
+        paddingHorizontal: theme.spacing.lg,
+        paddingTop: theme.spacing.lg,
+      },
+      contentContainer: { paddingBottom: theme.spacing['9xl'] + insets.bottom },
+      safeArea: { backgroundColor: theme.colors.transparent, flex: 1 },
+      section: { marginBottom: theme.spacing.lg },
+      simpleHeader: {
+        paddingBottom: theme.spacing.md,
+        paddingHorizontal: theme.spacing.lg,
+        paddingTop: theme.spacing['2xl'],
+      },
+      stateContainer: {
+        alignItems: 'center',
+        flex: 1,
+        justifyContent: 'center',
+        minHeight: 300,
+      },
+    };
+
+    return next;
+  }, [theme, insets.bottom]);
 
   useEffect(() => {
     track(`${SCOPE}.Opened`);

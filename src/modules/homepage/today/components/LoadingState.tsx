@@ -5,7 +5,8 @@
 
 // Import librerie di base
 import React, { useMemo } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
+import type { TextStyle, ViewStyle } from 'react-native';
 
 // Import helper/utilità
 import { t } from '@/core/i18n';
@@ -13,51 +14,62 @@ import { Text as AppText, useAppTheme } from '@/core/theme';
 
 export function LoadingState() {
   const theme = useAppTheme();
-  const styles = useMemo(
-    () =>
-      StyleSheet.create({
-        caption: { color: theme.colors.textSecondary, marginTop: theme.spacing.md, textAlign: 'center' },
-        container: { flex: 1, justifyContent: 'center', paddingVertical: theme.spacing['3xl'] },
-        card: {
-          alignItems: 'center',
-          backgroundColor: theme.colors.surfaceElevated,
-          borderRadius: theme.radius.sm,
-          flexDirection: 'row',
-          marginBottom: theme.spacing.sm,
-          padding: theme.spacing.sm,
-        },
-        leagueBar: {
-          backgroundColor: theme.colors.border,
-          borderRadius: theme.radius.sm,
-          height: 18,
-          marginBottom: theme.spacing.sm,
-        },
-        line: {
-          backgroundColor: theme.colors.border,
-          borderRadius: theme.radius.sm,
-          height: 10,
-          marginBottom: theme.spacing.xs,
-        },
-        lineShort: {
-          backgroundColor: theme.colors.border,
-          borderRadius: theme.radius.sm,
-          height: 10,
-          marginBottom: theme.spacing.xs,
-          width: '60%',
-        },
-        logo: {
-          backgroundColor: theme.colors.border,
-          borderRadius: theme.radius.pill,
-          height: theme.spacing['4xl'],
-          marginRight: theme.spacing.md,
-          width: theme.spacing['4xl'],
-        },
-        section: { marginBottom: theme.spacing.lg },
-        skeletonContainer: { padding: theme.spacing.md },
-        textCol: { flex: 1 },
-      }),
-    [theme],
-  );
+  const styles = useMemo(() => {
+    const next: {
+      caption: TextStyle;
+      card: ViewStyle;
+      container: ViewStyle;
+      leagueBar: ViewStyle;
+      line: ViewStyle;
+      lineShort: ViewStyle;
+      logo: ViewStyle;
+      section: ViewStyle;
+      skeletonContainer: ViewStyle;
+      textCol: ViewStyle;
+    } = {
+      caption: { color: theme.colors.textSecondary, marginTop: theme.spacing.md, textAlign: 'center' },
+      card: {
+        alignItems: 'center',
+        backgroundColor: theme.colors.surfaceElevated,
+        borderRadius: theme.radius.sm,
+        flexDirection: 'row',
+        marginBottom: theme.spacing.sm,
+        padding: theme.spacing.sm,
+      },
+      container: { flex: 1, justifyContent: 'center', paddingVertical: theme.spacing['3xl'] },
+      leagueBar: {
+        backgroundColor: theme.colors.border,
+        borderRadius: theme.radius.sm,
+        height: 18,
+        marginBottom: theme.spacing.sm,
+      },
+      line: {
+        backgroundColor: theme.colors.border,
+        borderRadius: theme.radius.sm,
+        height: 10,
+        marginBottom: theme.spacing.xs,
+      },
+      lineShort: {
+        backgroundColor: theme.colors.border,
+        borderRadius: theme.radius.sm,
+        height: 10,
+        marginBottom: theme.spacing.xs,
+        width: '60%',
+      },
+      logo: {
+        backgroundColor: theme.colors.border,
+        borderRadius: theme.radius.pill,
+        height: theme.spacing['4xl'],
+        marginRight: theme.spacing.md,
+        width: theme.spacing['4xl'],
+      },
+      section: { marginBottom: theme.spacing.lg },
+      skeletonContainer: { padding: theme.spacing.md },
+      textCol: { flex: 1 },
+    };
+
+    return next;
+  }, [theme]);
 
   const SkeletonList = ({ testID = 'matches-skeleton' }: { testID?: string }) => (
     <View

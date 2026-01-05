@@ -31,7 +31,35 @@ describe('homepage.today i18n register', () => {
       true,
       true,
     );
-    expect(addResourceBundle).toHaveBeenCalledTimes(2);
+    expect(addResourceBundle).toHaveBeenCalledWith(
+      'de',
+      HOMEPAGE_TODAY_I18N_NAMESPACE,
+      expect.any(Object),
+      true,
+      true,
+    );
+    expect(addResourceBundle).toHaveBeenCalledWith(
+      'fr',
+      HOMEPAGE_TODAY_I18N_NAMESPACE,
+      expect.any(Object),
+      true,
+      true,
+    );
+    expect(addResourceBundle).toHaveBeenCalledWith(
+      'es',
+      HOMEPAGE_TODAY_I18N_NAMESPACE,
+      expect.any(Object),
+      true,
+      true,
+    );
+    expect(addResourceBundle).toHaveBeenCalledWith(
+      'pt',
+      HOMEPAGE_TODAY_I18N_NAMESPACE,
+      expect.any(Object),
+      true,
+      true,
+    );
+    expect(addResourceBundle).toHaveBeenCalledTimes(6);
   });
 
   test('ht uses fallback', () => {

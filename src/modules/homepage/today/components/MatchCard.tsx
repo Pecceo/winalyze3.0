@@ -7,6 +7,7 @@ import { BlurView } from 'expo-blur';
 import { Image } from 'expo-image';
 import React, { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import type { ImageStyle, TextStyle, ViewStyle } from 'react-native';
 import { Surface, TouchableRipple } from 'react-native-paper';
 
 // Import helper/utilità
@@ -58,60 +59,84 @@ export function MatchCard({
       ? `https://api.dicebear.com/7.x/initials/png?seed=${encodeURIComponent(match.away_team.name)}`
       : undefined);
 
-  const styles = useMemo(
-    () =>
-      StyleSheet.create({
-        card: {
-          backgroundColor: theme.colors.transparent,
-          borderColor: theme.colors.glassBorder,
-          borderRadius: cardRadius,
-          borderWidth: StyleSheet.hairlineWidth,
-          marginBottom: theme.spacing.sm,
-          overflow: 'hidden',
-        },
-        logo: {
-          backgroundColor: theme.colors.transparent,
-          height: logoSize,
-          marginBottom: theme.spacing.sm,
-          width: logoSize,
-        },
-        score: { color: theme.colors.textPrimary, fontSize: timeFontSize, fontFamily: theme.fonts.bold },
-        scoreCol: { alignItems: 'center', flex: 1 },
-        scoreRow: { alignItems: 'center', flexDirection: 'row' },
-        scoreSep: {
-          color: theme.colors.textPrimary,
-          fontSize: timeFontSize,
-          fontFamily: theme.fonts.bold,
-          marginHorizontal: theme.spacing.sm,
-        },
-        status: {
-          color: theme.colors.textSecondary,
-          fontSize: theme.fontSizes.sm,
-          marginTop: theme.spacing.xs,
-        },
-        teamCol: { alignItems: 'center', flex: 1 },
-        teamName: {
-          color: theme.colors.textPrimary,
-          fontFamily: theme.fonts.medium,
-          fontSize: teamNameSize,
-          textAlign: 'center',
-        },
-        teamsRow: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
-        touch: { borderRadius: cardRadius },
-        touchContent: {
-          paddingHorizontal: theme.spacing.md,
-          paddingVertical: theme.spacing.sm,
-        },
-        time: { color: theme.colors.textPrimary, fontSize: timeFontSize, fontFamily: theme.fonts.semibold },
-        timeCentered: {
-          color: theme.colors.textPrimary,
-          fontSize: timeFontSize,
-          fontFamily: theme.fonts.semibold,
-        },
-        timeRow: { alignItems: 'center', marginBottom: theme.spacing.xs },
-      }),
-    [theme, cardRadius, logoSize, timeFontSize, teamNameSize],
-  );
+  const styles = useMemo(() => {
+    const next: {
+      card: ViewStyle;
+      logo: ImageStyle;
+      score: TextStyle;
+      scoreCol: ViewStyle;
+      scoreRow: ViewStyle;
+      scoreSep: TextStyle;
+      status: TextStyle;
+      teamCol: ViewStyle;
+      teamName: TextStyle;
+      teamsRow: ViewStyle;
+      touch: ViewStyle;
+      touchContent: ViewStyle;
+      time: TextStyle;
+      timeCentered: TextStyle;
+      timeRow: ViewStyle;
+    } = {
+      card: {
+        backgroundColor: theme.colors.transparent,
+        borderColor: theme.colors.glassBorder,
+        borderRadius: cardRadius,
+        borderWidth: StyleSheet.hairlineWidth,
+        marginBottom: theme.spacing.sm,
+        overflow: 'hidden',
+      },
+      logo: {
+        backgroundColor: theme.colors.transparent,
+        height: logoSize,
+        marginBottom: theme.spacing.sm,
+        width: logoSize,
+      },
+      score: {
+        color: theme.colors.textPrimary,
+        fontFamily: theme.fonts.bold,
+        fontSize: timeFontSize,
+      },
+      scoreCol: { alignItems: 'center', flex: 1 },
+      scoreRow: { alignItems: 'center', flexDirection: 'row' },
+      scoreSep: {
+        color: theme.colors.textPrimary,
+        fontFamily: theme.fonts.bold,
+        fontSize: timeFontSize,
+        marginHorizontal: theme.spacing.sm,
+      },
+      status: {
+        color: theme.colors.textSecondary,
+        fontSize: theme.fontSizes.sm,
+        marginTop: theme.spacing.xs,
+      },
+      teamCol: { alignItems: 'center', flex: 1 },
+      teamName: {
+        color: theme.colors.textPrimary,
+        fontFamily: theme.fonts.medium,
+        fontSize: teamNameSize,
+        textAlign: 'center',
+      },
+      teamsRow: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
+      touch: { borderRadius: cardRadius },
+      touchContent: {
+        paddingHorizontal: theme.spacing.md,
+        paddingVertical: theme.spacing.sm,
+      },
+      time: {
+        color: theme.colors.textPrimary,
+        fontFamily: theme.fonts.semibold,
+        fontSize: timeFontSize,
+      },
+      timeCentered: {
+        color: theme.colors.textPrimary,
+        fontFamily: theme.fonts.semibold,
+        fontSize: timeFontSize,
+      },
+      timeRow: { alignItems: 'center', marginBottom: theme.spacing.xs },
+    };
+
+    return next;
+  }, [theme, cardRadius, logoSize, timeFontSize, teamNameSize]);
 
   return (
     <Surface style={styles.card} elevation={1}>

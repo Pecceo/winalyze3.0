@@ -1,6 +1,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { ThemeProvider } from '@shopify/restyle';
 import React from 'react';
 import TestRenderer, { act, create } from 'react-test-renderer';
+
+import { baseTheme } from '@/core/theme/theme';
 
 const mockBack = jest.fn();
 const mockPush = jest.fn();
@@ -16,7 +19,12 @@ jest.mock('expo-router', () => ({ useRouter: () => ({ back: mockBack, push: mock
 jest.mock('@/core/i18n', () => ({ t: (k: string, d?: string) => d ?? k }));
 jest.mock('@/core/analytics', () => ({ track: (...args: unknown[]) => mockTrack(...args) }));
 jest.mock('@/core/logger/logger', () => ({
-  logger: { info: (...args: unknown[]) => mockLoggerInfo(...args), warn: jest.fn(), error: jest.fn() },
+  logger: {
+    debug: jest.fn(),
+    info: (...args: unknown[]) => mockLoggerInfo(...args),
+    warn: jest.fn(),
+    error: jest.fn(),
+  },
 }));
 jest.mock('../i18n/register', () => ({
   ht: (k: string, d?: string) => d ?? k,
@@ -30,6 +38,7 @@ jest.mock('react-native-paper', () => {
     return C;
   };
   return {
+    Button: mk('Button'),
     Surface: mk('Surface'),
     TouchableRipple: ({ children, onPress, onPressIn }: any) =>
       ReactLocal.createElement('TouchableRipple', { onPress, onPressIn }, children),
@@ -38,6 +47,7 @@ jest.mock('react-native-paper', () => {
 
 jest.mock('react-native-safe-area-context', () => ({
   SafeAreaView: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+  useSafeAreaInsets: () => ({ bottom: 0, left: 0, right: 0, top: 0 }),
 }));
 
 // Safe mocks per RN native modules
@@ -54,7 +64,8 @@ jest.mock('react-native', () => {
     Text: mk('Text'),
     TouchableOpacity: ({ children, onPress }: any) =>
       ReactLocal.createElement('TouchableOpacity', { onPress }, children),
-    StyleSheet: { create: (s: any) => s },
+    useWindowDimensions: () => ({ width: 375, height: 812, scale: 2, fontScale: 2 }),
+    StyleSheet: { create: (s: any) => s, flatten: (s: any) => s },
     RefreshControl: (_props: any) => null,
   };
 });
@@ -113,7 +124,11 @@ import { SCOPE } from '../constants';
 import { TodayScreen } from '../screens/TodayScreen';
 
 function render() {
-  return create(<TodayScreen />);
+  return create(
+    <ThemeProvider theme={baseTheme}>
+      <TodayScreen />
+    </ThemeProvider>,
+  );
 }
 
 describe('TodayScreen', () => {

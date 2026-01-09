@@ -1,0 +1,25 @@
+{
+  "loading": "Chargement des statistiques...",
+  "empty": "Aucune donnée disponible",
+  "error": "Une erreur s'est produite",
+  "unknownTeam": "Équipe inconnue",
+  "skeletonRow": "Chargement de la ligne joueur",
+  "retryCategory": "Réessayer la catégorie",
+  "more": "Afficher plus",
+  "less": "Afficher moins",
+  "top": "Top",
+  "topList": "Top 20",
+  "fields": {
+    "total_goals": "Buts",
+    "total_assists": "Passes décisives",
+    "rating_avg": "Note",
+    "minutes_played_avg": "Minutes",
+    "shots_total_avg": "Tirs totaux",
+    "shots_on_target_avg": "Tirs cadrés",
+    "key_passes_avg": "Passes clés",
+    "successful_dribbles_avg": "Dribbles",
+    "fouls_avg": "Fautes commises",
+    "fouls_drawn_avg": "Fautes subies",
+    "tackles_avg": "Tacles"
+  }
+}

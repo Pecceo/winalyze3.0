@@ -12,7 +12,9 @@
   "home": "CASA",
   "away": "TRASFERTA",
   "selectSecond": "Seleziona la seconda squadra",
+  "selectFirst": "Seleziona una squadra",
   "reset": "Reset Selezione",
+  "leagueAverage": "Media campionato",
   "fullscreen": {
     "enter": "Schermo intero",
     "close": "Chiudi schermo intero"
@@ -22,7 +24,7 @@
     "deselect": "Tocca per deselezionare"
   },
   "columns": {
-    "possession": "Possesso Palla (%)",
+    "possession": "Possesso Palla",
     "shotsFor": "Tiri Totali Effettuati",
     "shotsAgainst": "Tiri Totali Subiti",
     "shotsOnFor": "Tiri in Porta Effettuati",

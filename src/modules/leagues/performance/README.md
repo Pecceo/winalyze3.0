@@ -105,6 +105,7 @@ Requisiti/dipendenze funzionali:
 - Deve esistere un Supabase client inizializzato (`getSupabaseClient()`), altrimenti viene lanciato un errore.
 
 Riferimenti:
+
 - `./hooks/useTeamPerformance.ts`
 - `./services/queries.ts`
 
@@ -154,6 +155,7 @@ Componenti principali e responsabilità:
 - `./components/EmptyState.tsx`
 
 Riferimenti:
+
 - `./components/PerformanceTable.tsx`
 - `./components/ViewModeToggle.tsx`
 - `./components/ComparisonBanner.tsx`
@@ -221,6 +223,7 @@ Riferimento: `./hooks/useTeamPerformance.ts`
   - `adaptTeamStats(raw)`.
 
 Riferimenti:
+
 - `./services/queryKeys.ts`
 - `./services/queries.ts`
 - `./services/schemas.ts`
@@ -234,15 +237,16 @@ Riferimenti:
   - `formatNumber`, `formatPercent` e `formatValue` con `Intl.NumberFormat('it-IT')`.
 
 Riferimenti:
+
 - `./utils/columns.ts`
 - `./utils/format.ts`
 
 ### `constants/`
 
-- `./constants/tokens.ts`
-  - Tokens UI locali (colori/spaziatura/dimensioni) del modulo.
+- `./constants/layout.ts`
+  - Layout scalabile per tabella (dimensioni colonne/righe/logo).
 
-Riferimento: `./constants/tokens.ts`
+Riferimento: `./constants/layout.ts`
 
 ### `__tests__/`
 
@@ -320,6 +324,7 @@ Riferimento: `./hooks/useTeamPerformance.ts`
   - normalizza `query.error` in `error` (user-facing) e `errorType`.
 
 Riferimenti:
+
 - `./services/queries.ts`
 - `./hooks/useTeamPerformance.ts`
 - `./components/ErrorView.tsx`
@@ -331,6 +336,7 @@ Riferimenti:
 - Risorse in `./i18n/it.json` e `./i18n/en.json`.
 
 Riferimenti:
+
 - `./screens/PerformanceScreen.tsx`
 - `./components/*`
 
@@ -344,13 +350,14 @@ Riferimenti:
   - Dizionari di stringhe UI per il modulo.
 
 Riferimenti:
+
 - `./i18n/register.ts`
 - `./i18n/it.json`
 - `./i18n/en.json`
 
-### Tokens / design system
+### Design system
 
-- Tokens locali in `./constants/tokens.ts` usati per consistenza visiva.
+- Il modulo usa il theme centralizzato (`useAppTheme`) per colori/spaziatura/typo.
 
 ### Analytics / logger
 
@@ -376,6 +383,7 @@ Eventi osservabili dal codice:
 - `Leagues.Performance.Data.Inconsistent`
 
 Riferimenti:
+
 - `./screens/PerformanceScreen.tsx`
 - `./hooks/useTeamPerformance.ts`
 - `./services/queries.ts`
@@ -423,28 +431,28 @@ Nel repo i test sono Jest (vedi `jest.config.cjs`). I file del modulo sono sotto
 
 ### File map (file → ruolo)
 
-| File | Ruolo |
-|------|------|
-| `./index.ts` | API pubblica del modulo (barrel export) |
-| `./screens/PerformanceScreen.tsx` | Screen principale: provider + stati UI + composizione UI |
-| `./context/PerformanceProvider.tsx` | Context provider e hook `usePerformance` |
-| `./hooks/useTeamPerformance.ts` | Hook: fetch (TanStack Query), caching, sort, view mode, selezione, analytics |
-| `./services/queryKeys.ts` | Factory query keys |
-| `./services/queries.ts` | Fetch Supabase + validazione Zod + mapping domain + logging/analytics |
-| `./services/schemas.ts` | Schemi Zod e tipi TS (`TeamStats`, `ViewMode`) + adapter `adaptTeamStats` |
-| `./components/PerformanceTable.tsx` | Tabella (sticky + scroll), sort, selection |
-| `./components/ViewModeToggle.tsx` | Toggle UI per view mode |
-| `./components/ComparisonBanner.tsx` | Banner selezione confronto (hint/reset) |
-| `./components/LoadingState.tsx` | Stato loading |
-| `./components/ErrorView.tsx` | Stato errore |
-| `./components/EmptyState.tsx` | Stato vuoto |
-| `./utils/columns.ts` | Definizione colonne tabella |
-| `./utils/format.ts` | Formatter numeri/percentuali |
-| `./constants/tokens.ts` | Tokens UI locali |
-| `./i18n/register.ts` | Registrazione bundle i18n (it/en) + helper `lp(...)` |
-| `./i18n/it.json` | Traduzioni italiane per il modulo |
-| `./i18n/en.json` | Traduzioni inglesi per il modulo |
-| `./__tests__/*` | Test hook/services/UI |
+| File                                | Ruolo                                                                        |
+| ----------------------------------- | ---------------------------------------------------------------------------- |
+| `./index.ts`                        | API pubblica del modulo (barrel export)                                      |
+| `./screens/PerformanceScreen.tsx`   | Screen principale: provider + stati UI + composizione UI                     |
+| `./context/PerformanceProvider.tsx` | Context provider e hook `usePerformance`                                     |
+| `./hooks/useTeamPerformance.ts`     | Hook: fetch (TanStack Query), caching, sort, view mode, selezione, analytics |
+| `./services/queryKeys.ts`           | Factory query keys                                                           |
+| `./services/queries.ts`             | Fetch Supabase + validazione Zod + mapping domain + logging/analytics        |
+| `./services/schemas.ts`             | Schemi Zod e tipi TS (`TeamStats`, `ViewMode`) + adapter `adaptTeamStats`    |
+| `./components/PerformanceTable.tsx` | Tabella (sticky + scroll), sort, selection                                   |
+| `./components/ViewModeToggle.tsx`   | Toggle UI per view mode                                                      |
+| `./components/ComparisonBanner.tsx` | Banner selezione confronto (hint/reset)                                      |
+| `./components/LoadingState.tsx`     | Stato loading                                                                |
+| `./components/ErrorView.tsx`        | Stato errore                                                                 |
+| `./components/EmptyState.tsx`       | Stato vuoto                                                                  |
+| `./utils/columns.ts`                | Definizione colonne tabella                                                  |
+| `./utils/format.ts`                 | Formatter numeri/percentuali                                                 |
+| `./constants/layout.ts`             | Layout scalabile tabella                                                     |
+| `./i18n/register.ts`                | Registrazione bundle i18n (it/en) + helper `lp(...)`                         |
+| `./i18n/it.json`                    | Traduzioni italiane per il modulo                                            |
+| `./i18n/en.json`                    | Traduzioni inglesi per il modulo                                             |
+| `./__tests__/*`                     | Test hook/services/UI                                                        |
 
 ### Assunzioni
 

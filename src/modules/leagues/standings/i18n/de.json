@@ -1,0 +1,23 @@
+{
+  "disabled": {
+    "title": "Tabelle nicht verfügbar",
+    "description": "Die Tabelle ist vorübergehend deaktiviert."
+  },
+  "view": {
+    "simple": "Einfach",
+    "full": "Vollständig"
+  },
+  "empty": "Keine Daten verfügbar",
+  "table": {
+    "team": "Team",
+    "played": "Sp",
+    "won": "S",
+    "draw": "U",
+    "lost": "N",
+    "goalsFor": "TF",
+    "goalsAgainst": "TA",
+    "goalDiff": "TD",
+    "form": "Form",
+    "points": "Pkt"
+  }
+}

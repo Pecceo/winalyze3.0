@@ -1,0 +1,57 @@
+{
+  "loading": "Chargement des statistiques...",
+  "empty": "Aucune statistique disponible pour cette ligue",
+  "error": {
+    "generic": "Une erreur s'est produite",
+    "network": "Problème de connexion. Réessaie.",
+    "abort": "Opération annulée.",
+    "validation": "Données invalides."
+  },
+  "team": "Équipe",
+  "general": "GÉNÉRAL",
+  "home": "DOMICILE",
+  "away": "EXTÉRIEUR",
+  "selectSecond": "Sélectionne la deuxième équipe",
+  "selectFirst": "Sélectionne une équipe",
+  "reset": "Réinitialiser la sélection",
+  "leagueAverage": "Moyenne du championnat",
+  "fullscreen": {
+    "enter": "Plein écran",
+    "close": "Fermer le plein écran"
+  },
+  "a11y": {
+    "select": "Appuie pour sélectionner",
+    "deselect": "Appuie pour désélectionner"
+  },
+  "columns": {
+    "possession": "Possession",
+    "shotsFor": "Tirs totaux pour",
+    "shotsAgainst": "Tirs totaux contre",
+    "shotsOnFor": "Tirs cadrés pour",
+    "shotsOnAgainst": "Tirs cadrés contre",
+    "shotsOffFor": "Tirs hors cadre pour",
+    "shotsOffAgainst": "Tirs hors cadre contre",
+    "shotsInFor": "Tirs dans la surface pour",
+    "shotsInAgainst": "Tirs dans la surface contre",
+    "shotsOutFor": "Tirs hors surface pour",
+    "shotsOutAgainst": "Tirs hors surface contre",
+    "blockedFor": "Tirs contrés pour",
+    "blockedAgainst": "Tirs contrés contre",
+    "cornersFor": "Corners pour",
+    "cornersAgainst": "Corners contre",
+    "foulsFor": "Fautes commises",
+    "foulsAgainst": "Fautes subies",
+    "offsidesFor": "Hors-jeu pour",
+    "offsidesAgainst": "Hors-jeu contre",
+    "savesFor": "Arrêts pour",
+    "savesAgainst": "Arrêts contre",
+    "tacklesFor": "Tacles pour",
+    "tacklesAgainst": "Tacles contre",
+    "interceptionsFor": "Interceptions pour",
+    "interceptionsAgainst": "Interceptions contre",
+    "yellowFor": "Cartons jaunes pour",
+    "yellowAgainst": "Cartons jaunes contre",
+    "redFor": "Cartons rouges pour",
+    "redAgainst": "Cartons rouges contre"
+  }
+}

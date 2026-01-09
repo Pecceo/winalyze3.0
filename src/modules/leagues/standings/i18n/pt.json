@@ -1,0 +1,23 @@
+{
+  "disabled": {
+    "title": "Classificação indisponível",
+    "description": "A classificação está temporariamente desativada."
+  },
+  "view": {
+    "simple": "Simples",
+    "full": "Completa"
+  },
+  "empty": "Nenhum dado disponível",
+  "table": {
+    "team": "Equipe",
+    "played": "J",
+    "won": "V",
+    "draw": "E",
+    "lost": "D",
+    "goalsFor": "GP",
+    "goalsAgainst": "GC",
+    "goalDiff": "SG",
+    "form": "Forma",
+    "points": "Pts"
+  }
+}

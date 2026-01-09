@@ -7,15 +7,16 @@
 import { Image } from 'expo-image';
 import { ArrowDown, ArrowUp } from 'lucide-react-native';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
-import { FlatList, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { FlatList, ScrollView, View } from 'react-native';
+import type { ImageStyle, TextStyle, ViewStyle } from 'react-native';
 import { TouchableRipple } from 'react-native-paper';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
 // Import helper/utilità
 import { t } from '@/core/i18n';
+import { Text, useAppTheme } from '@/core/theme';
 
-// Import stili o tema
-import { tokens } from '../constants/tokens';
+import { getPerformanceLayout } from '../constants/layout';
 // Import componenti/moduli interni
 import { usePerformance } from '../context/PerformanceProvider';
 import { lp } from '../i18n/register';
@@ -23,26 +24,33 @@ import type { TeamStats } from '../services/schemas';
 import { getColumns } from '../utils/columns';
 
 export type SortDirection = 'asc' | 'desc';
+type TableDensity = 'default' | 'fullscreen';
+type LeagueInfo = { name?: string | null; logo?: string | null };
 
 // Blurhash generico per caricamento progressivo (11)
 const GENERIC_BLURHASH = 'LEHV6nWB2yk8pyo0adR*.7kCMdnj';
 
 type ScrollEventLike = { nativeEvent: { contentOffset: { y: number } } };
-type ScrollToOffsetRef = { scrollToOffset?: (opts: { offset: number; animated?: boolean }) => void };
+type ScrollToOffsetRef = {
+  scrollToOffset?: (opts: { offset: number; animated?: boolean }) => void;
+};
 
 function useSyncedScroll() {
   const leftRef = useRef<ScrollToOffsetRef | null>(null);
   const rightRef = useRef<ScrollToOffsetRef | null>(null);
   const syncing = useRef(false);
 
-  const syncTo = useCallback((ref: React.MutableRefObject<ScrollToOffsetRef | null>, y: number) => {
-    if (syncing.current) return;
-    syncing.current = true;
-    ref.current?.scrollToOffset?.({ offset: y, animated: false });
-    requestAnimationFrame(() => {
-      syncing.current = false;
-    });
-  }, []);
+  const syncTo = useCallback(
+    (ref: React.MutableRefObject<ScrollToOffsetRef | null>, y: number, animated = false) => {
+      if (syncing.current) return;
+      syncing.current = true;
+      ref.current?.scrollToOffset?.({ offset: y, animated });
+      requestAnimationFrame(() => {
+        syncing.current = false;
+      });
+    },
+    [],
+  );
 
   const handleLeftScroll = useCallback(
     (event: ScrollEventLike) => syncTo(rightRef, event.nativeEvent.contentOffset.y),
@@ -50,6 +58,14 @@ function useSyncedScroll() {
   );
   const handleRightScroll = useCallback(
     (event: ScrollEventLike) => syncTo(leftRef, event.nativeEvent.contentOffset.y),
+    [syncTo],
+  );
+  const handleLeftScrollEnd = useCallback(
+    (event: ScrollEventLike) => syncTo(rightRef, event.nativeEvent.contentOffset.y, true),
+    [syncTo],
+  );
+  const handleRightScrollEnd = useCallback(
+    (event: ScrollEventLike) => syncTo(leftRef, event.nativeEvent.contentOffset.y, true),
     [syncTo],
   );
 
@@ -65,16 +81,32 @@ function useSyncedScroll() {
     setRightRef,
     handleLeftScroll,
     handleRightScroll,
+    handleLeftScrollEnd,
+    handleRightScrollEnd,
   } as const;
 }
 
-function TeamLogo({ uri, name }: { uri?: string | null; name: string }) {
+type LogoStyles = {
+  logo: ImageStyle;
+  logoInitial: TextStyle;
+  logoPlaceholder: ViewStyle;
+};
+
+function TeamLogo({
+  uri,
+  name,
+  styles,
+}: {
+  uri?: string | null;
+  name: string;
+  styles: LogoStyles;
+}) {
   const initial = (name?.trim()?.[0] || '?').toUpperCase();
   if (uri && uri.length > 0) {
     return (
       <Image
         source={{ uri }}
-        style={ui.logo}
+        style={styles.logo}
         contentFit="cover"
         cachePolicy="memory-disk"
         placeholder={GENERIC_BLURHASH}
@@ -83,32 +115,308 @@ function TeamLogo({ uri, name }: { uri?: string | null; name: string }) {
     );
   }
   return (
-    <View style={[ui.logo, ui.logoPlaceholder]} accessibilityElementsHidden>
-      <Text style={ui.logoInitial}>{initial}</Text>
+    <View style={[styles.logo, styles.logoPlaceholder]} accessibilityElementsHidden>
+      <Text style={styles.logoInitial}>{initial}</Text>
     </View>
   );
 }
 
 // Nome e ruolo: PerformanceTable — componente presentazionale tabellare.
 // Note tecniche: usa memo per colonne; nessun fetch diretto; sort delegato via props.
-export function PerformanceTable() {
+export function PerformanceTable({
+  density = 'default',
+  leagueInfo,
+  animateRows = true,
+}: {
+  density?: TableDensity;
+  leagueInfo?: LeagueInfo;
+  animateRows?: boolean;
+}) {
+  const theme = useAppTheme();
   const {
-    sortedTeamStats: rows,
+    teamStats,
+    sortedTeamStats: rowsRaw,
     sortColumn,
     sortDirection,
     setSort: onSort,
     toggleTeam: onTeamPress,
     selectedTeams: selected,
   } = usePerformance();
+  const safeTeamStats = teamStats ?? [];
+  const rows = rowsRaw ?? [];
   const teamLabel = lp('team', 'Squadra');
-  // Rimozione dipendenza fittizia (LP-023) — colonne statiche
-  const columns = useMemo(() => getColumns(), []);
-  const RANK_WIDTH = 48;
-  const FIRST_COL_WIDTH = tokens.size.firstColWidth + RANK_WIDTH;
-  const rowHeight = tokens.size.rowHeight;
+  const densityScale = density === 'fullscreen' ? 0.6 : 0.7;
+  const columns = useMemo(() => getColumns(theme, densityScale), [theme, densityScale]);
+  const layout = useMemo(() => getPerformanceLayout(theme, densityScale), [theme, densityScale]);
+  const rowHeight = layout.rowHeight;
   const keyExtractor = useCallback((item: TeamStats) => item.team_id, []);
-  const { setLeftRef, setRightRef, handleLeftScroll, handleRightScroll } = useSyncedScroll();
+  const {
+    setLeftRef,
+    setRightRef,
+    handleLeftScroll,
+    handleRightScroll,
+    handleLeftScrollEnd,
+    handleRightScrollEnd,
+  } = useSyncedScroll();
   const [sortAnimationKey, setSortAnimationKey] = useState(0);
+  const arrowSize = Math.round(theme.fontSizes.sm * densityScale * 1.1);
+  const leagueLabel = leagueInfo?.name ?? lp('leagueAverage', 'Media campionato');
+  const leagueLogo = leagueInfo?.logo ?? null;
+  const splitHeaderLabel = useCallback((label: string) => {
+    const trimmed = label.trim();
+    const parts = trimmed.split(/\s+/);
+    if (parts.length <= 1) return { main: trimmed, tag: null };
+    const last = parts[parts.length - 1] ?? '';
+    const tagCandidates = new Set(['Effettuati', 'Subiti', 'for', 'against']);
+    if (!tagCandidates.has(last)) return { main: trimmed, tag: null };
+    return { main: parts.slice(0, -1).join(' '), tag: last };
+  }, []);
+  const averageStats = useMemo(() => {
+    if (!safeTeamStats.length || !columns.length) return null;
+    const averages: Record<string, number> = {};
+    columns.forEach((col) => {
+      if (col.key === 'avg_possession') return;
+      const values = safeTeamStats
+        .map((row) => Number(row[col.key as keyof TeamStats] ?? 0))
+        .filter((value) => Number.isFinite(value));
+      const sum = values.reduce((acc, value) => acc + value, 0);
+      averages[col.key] = values.length ? sum / values.length : 0;
+    });
+    return averages;
+  }, [columns, safeTeamStats]);
+
+  const getHeatColor = useMemo(() => {
+    const parseHex = (hex: string) => {
+      const match = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+      if (!match) return null;
+      const [, rHex, gHex, bHex] = match;
+      if (!rHex || !gHex || !bHex) return null;
+      return {
+        r: parseInt(rHex, 16),
+        g: parseInt(gHex, 16),
+        b: parseInt(bHex, 16),
+      };
+    };
+    const mix = (from: string, to: string, t: number) => {
+      const start = parseHex(from);
+      const end = parseHex(to);
+      if (!start || !end) return null;
+      const clamp = Math.max(0, Math.min(1, t));
+      const r = Math.round(start.r + (end.r - start.r) * clamp);
+      const g = Math.round(start.g + (end.g - start.g) * clamp);
+      const b = Math.round(start.b + (end.b - start.b) * clamp);
+      return `rgb(${r}, ${g}, ${b})`;
+    };
+    const danger = theme.colors.danger;
+    const warning = theme.colors.warning;
+    const success = theme.colors.success;
+    return (value: number, average: number) => {
+      if (!Number.isFinite(value) || !Number.isFinite(average) || average === 0) return null;
+      const delta = (value - average) / Math.abs(average);
+      const scale = 0.3;
+      const clamped = Math.max(-1, Math.min(1, delta / scale));
+      if (clamped >= 0) return mix(warning, success, clamped);
+      return mix(warning, danger, Math.abs(clamped));
+    };
+  }, [theme]);
+
+  const RowWrapper = useMemo(
+    () => (animateRows ? Animated.View : View),
+    [animateRows],
+  ) as React.ComponentType<React.ComponentProps<typeof View>>;
+  const rowAnimationProps = animateRows
+    ? { entering: FadeIn.duration(800), exiting: FadeOut.duration(800) }
+    : undefined;
+
+  const columnWidths = useMemo(() => {
+    const next: Record<string, ViewStyle> = {};
+    columns.forEach((col) => {
+      next[col.key] = { width: col.width };
+    });
+    return next;
+  }, [columns]);
+
+  const styles = useMemo(() => {
+    const next: {
+      activeCell: ViewStyle;
+      activeCellText: TextStyle;
+      cell: ViewStyle;
+      cellText: TextStyle;
+      dataRow: ViewStyle;
+      averageRow: ViewStyle;
+      averageDataRow: ViewStyle;
+      averageCellText: TextStyle;
+      firstCol: ViewStyle;
+      firstHeaderRow: ViewStyle;
+      firstRow: ViewStyle;
+      firstRowContent: ViewStyle;
+      firstRowSelected: ViewStyle;
+      firstRowContentWrap: ViewStyle;
+      hPad: ViewStyle;
+      headerCell: ViewStyle;
+      headerCellActive: ViewStyle;
+      headerCellContent: ViewStyle;
+      headerLabel: TextStyle;
+      headerLabelActive: TextStyle;
+      headerTag: TextStyle;
+      headerRow: ViewStyle;
+      logo: ImageStyle;
+      logoInitial: TextStyle;
+      logoPlaceholder: ViewStyle;
+      scroll: ViewStyle;
+      teamHeader: TextStyle;
+      teamHeaderCell: ViewStyle;
+      teamName: TextStyle;
+      wrap: ViewStyle;
+    } = {
+      activeCell: { backgroundColor: theme.colors.surfaceElevated },
+      activeCellText: {
+        color: theme.colors.textPrimary,
+        fontFamily: theme.fonts.semibold,
+      },
+      cell: {
+        alignItems: 'center',
+        borderBottomColor: theme.colors.glassBorder,
+        borderBottomWidth: 1,
+        height: layout.rowHeight,
+        justifyContent: 'center',
+        marginRight: theme.spacing.sm,
+      },
+      cellText: {
+        color: theme.colors.textPrimary,
+        fontFamily: theme.fonts.medium,
+        fontSize: Math.round(theme.fontSizes.sm * densityScale),
+      },
+      dataRow: { flexDirection: 'row' },
+      averageRow: {
+        alignItems: 'center',
+        backgroundColor: theme.colors.surfaceElevated,
+        borderBottomColor: theme.colors.glassBorder,
+        borderBottomWidth: 1,
+        borderRightColor: theme.colors.glassBorder,
+        borderRightWidth: 1,
+        flexDirection: 'row',
+        height: layout.rowHeight,
+        paddingHorizontal: theme.spacing.sm,
+        paddingVertical: theme.spacing.sm,
+      },
+      averageDataRow: {
+        backgroundColor: theme.colors.surfaceElevated,
+        flexDirection: 'row',
+      },
+      averageCellText: {
+        color: theme.colors.textPrimary,
+        fontFamily: theme.fonts.semibold,
+        fontSize: Math.round(theme.fontSizes.sm * densityScale),
+      },
+      firstCol: {
+        backgroundColor: theme.colors.transparent,
+        width: layout.firstColWidth,
+        zIndex: 10,
+      },
+      firstHeaderRow: {
+        alignItems: 'center',
+        backgroundColor: theme.colors.transparent,
+        borderRightColor: theme.colors.glassBorder,
+        borderRightWidth: 1,
+        flexDirection: 'row',
+        gap: theme.spacing.xs,
+        height: layout.headerHeight,
+        paddingHorizontal: theme.spacing.sm,
+        paddingVertical: theme.spacing.sm,
+      },
+      firstRow: {
+        alignItems: 'center',
+        backgroundColor: theme.colors.transparent,
+        borderBottomColor: theme.colors.glassBorder,
+        borderBottomWidth: 1,
+        borderRightColor: theme.colors.glassBorder,
+        borderRightWidth: 1,
+        flexDirection: 'row',
+        height: layout.rowHeight,
+        paddingHorizontal: theme.spacing.sm,
+        paddingVertical: theme.spacing.sm,
+      },
+      firstRowSelected: {
+        backgroundColor: theme.colors.accentSoft,
+      },
+      firstRowContent: {
+        alignItems: 'center',
+        flexDirection: 'row',
+        width: layout.teamColWidth,
+      },
+      firstRowContentWrap: { alignItems: 'center', flexDirection: 'row' },
+      hPad: { paddingRight: theme.spacing.lg },
+      headerCell: {
+        alignItems: 'center',
+        flexDirection: 'row',
+        gap: theme.spacing.xs,
+        height: '100%',
+        justifyContent: 'center',
+        marginRight: theme.spacing.sm,
+      },
+      headerCellActive: { backgroundColor: theme.colors.surfaceElevated },
+      headerCellContent: { alignItems: 'center', flexDirection: 'column', gap: theme.spacing.xs },
+      headerLabel: {
+        color: theme.colors.textPrimary,
+        fontFamily: theme.fonts.semibold,
+        fontSize: Math.round(theme.fontSizes.xs * densityScale),
+        lineHeight: Math.round(theme.fontSizes.xs * densityScale * 1.2),
+        textAlign: 'center',
+      },
+      headerLabelActive: { color: theme.colors.accent },
+      headerTag: {
+        color: theme.colors.textSecondary,
+        fontFamily: theme.fonts.semibold,
+        fontSize: Math.round(theme.fontSizes.xs * densityScale),
+        textAlign: 'center',
+      },
+      headerRow: {
+        backgroundColor: theme.colors.transparent,
+        flexDirection: 'row',
+        height: layout.headerHeight,
+        paddingHorizontal: theme.spacing.sm,
+        paddingVertical: theme.spacing.sm,
+      },
+      logo: {
+        height: layout.logoSize,
+        marginRight: theme.spacing.sm,
+        width: layout.logoSize,
+      },
+      logoInitial: {
+        color: theme.colors.textMuted,
+        fontFamily: theme.fonts.semibold,
+        fontSize: Math.round(theme.fontSizes.xs * densityScale),
+      },
+      logoPlaceholder: {
+        alignItems: 'center',
+        backgroundColor: theme.colors.divider,
+        borderRadius: theme.borderRadii.xs,
+        justifyContent: 'center',
+      },
+      scroll: { flex: 1 },
+      teamHeader: { paddingLeft: theme.spacing.sm },
+      teamHeaderCell: { justifyContent: 'center', width: layout.teamColWidth },
+      teamName: {
+        color: theme.colors.textPrimary,
+        flex: 1,
+        flexShrink: 1,
+        fontFamily: theme.fonts.semibold,
+        fontSize: Math.round(theme.fontSizes.sm * densityScale),
+      },
+      wrap: {
+        backgroundColor: theme.colors.glassOverlay,
+        borderColor: theme.colors.glassBorder,
+        borderRadius: theme.borderRadii.md,
+        borderWidth: 1,
+        flex: 1,
+        flexDirection: 'row',
+        overflow: 'hidden',
+      },
+    };
+
+    return next;
+  }, [densityScale, layout, theme]);
 
   const handleSortPress = useCallback(
     (columnKey: keyof TeamStats) => {
@@ -120,17 +428,26 @@ export function PerformanceTable() {
 
   // Render JSX
   return (
-    <View style={ui.wrap}>
+    <View style={styles.wrap}>
       {/* First sticky column */}
-      <View style={[ui.firstCol, { width: FIRST_COL_WIDTH }]} testID="first-col">
-        <View style={ui.firstHeaderRow}>
-          <View style={[ui.rankHeaderCell, { width: RANK_WIDTH }]}> 
-            <Text style={ui.headerLabel}>#</Text>
-          </View>
-          <View style={[ui.teamHeaderCell, { width: tokens.size.firstColWidth }]}>
-            <Text style={[ui.headerLabel, ui.teamHeader]}>{teamLabel}</Text>
+      <View style={styles.firstCol} testID="first-col">
+        <View style={styles.firstHeaderRow}>
+          <View style={styles.teamHeaderCell}>
+            <Text style={[styles.headerLabel, styles.teamHeader]}>{teamLabel}</Text>
           </View>
         </View>
+        {averageStats ? (
+          <View style={styles.averageRow} testID="league-average-row">
+            <View style={styles.firstRowContentWrap}>
+              <View style={styles.firstRowContent}>
+                <TeamLogo uri={leagueLogo} name={leagueLabel} styles={styles} />
+                <Text numberOfLines={1} ellipsizeMode="tail" style={styles.teamName}>
+                  {leagueLabel}
+                </Text>
+              </View>
+            </View>
+          </View>
+        ) : null}
         <FlatList
           testID="first-col-list"
           ref={(node: unknown) => {
@@ -143,15 +460,11 @@ export function PerformanceTable() {
             offset: rowHeight * index,
             index,
           })}
-          renderItem={({ item: r, index: idx }: { item: TeamStats; index: number }) => {
-            const isSelected = selected.length > 0 && selected.includes(r.team_id);
+          renderItem={({ item: r }: { item: TeamStats }) => {
+            const isSelected = selected[0] === r.team_id;
             const name = r.team?.name?.trim() || t('common.unknown', 'Sconosciuto');
             return (
-              <Animated.View
-                key={`${r.team_id}-${sortAnimationKey}`}
-                entering={FadeIn.duration(1000)}
-                exiting={FadeOut.duration(1000)}
-              >
+              <RowWrapper key={`${r.team_id}-${sortAnimationKey}`} {...rowAnimationProps}>
                 <TouchableRipple
                   testID={`row-${r.team_id}`}
                   accessibilityState={{ selected: isSelected }}
@@ -161,25 +474,24 @@ export function PerformanceTable() {
                       ? lp('a11y.deselect', 'Tocca per deselezionare')
                       : lp('a11y.select', 'Tocca per selezionare')
                   }
-                  style={[ui.firstRow, selected.length === 1 && isSelected && ui.selected]}
+                  style={[styles.firstRow, isSelected ? styles.firstRowSelected : null]}
                   onPress={() => onTeamPress(r.team_id)}
                 >
-                  <View style={ui.firstRowContentWrap}>
-                    <View style={[ui.rankCell, { width: RANK_WIDTH }]}> 
-                      <Text style={ui.cellText}>{idx + 1}</Text>
-                    </View>
-                    <View style={[ui.firstRowContent, { width: tokens.size.firstColWidth }]}>
-                      <TeamLogo uri={r.team?.logo ?? null} name={name} />
-                      <Text numberOfLines={1} ellipsizeMode="tail" style={ui.teamName}>
+                  <View style={styles.firstRowContentWrap}>
+                    <View style={styles.firstRowContent}>
+                      <TeamLogo uri={r.team?.logo ?? null} name={name} styles={styles} />
+                      <Text numberOfLines={1} ellipsizeMode="tail" style={styles.teamName}>
                         {name}
                       </Text>
                     </View>
                   </View>
                 </TouchableRipple>
-              </Animated.View>
+              </RowWrapper>
             );
           }}
           onScroll={handleLeftScroll}
+          onScrollEndDrag={handleLeftScrollEnd}
+          onMomentumScrollEnd={handleLeftScrollEnd}
           scrollEventThrottle={16}
           removeClippedSubviews
           initialNumToRender={20}
@@ -191,28 +503,45 @@ export function PerformanceTable() {
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={ui.hPad}
-        style={ui.scroll}
+        contentContainerStyle={styles.hPad}
+        style={styles.scroll}
         testID="scroll-area"
       >
         <View>
-          <View style={ui.headerRow}>
+          <View style={styles.headerRow}>
             {columns.map((c) => {
               const active = sortColumn === (c.key as keyof TeamStats);
+              const headerParts = splitHeaderLabel(c.label);
               return (
                 <TouchableRipple
                   key={c.key}
                   testID={`col-header-${c.key}`}
-                  style={[ui.headerCell, active && ui.headerCellActive, { width: c.width }]}
+                  style={[
+                    styles.headerCell,
+                    active && styles.headerCellActive,
+                    columnWidths[c.key],
+                  ]}
+                  accessibilityLabel={c.label}
                   onPress={() => handleSortPress(c.key as keyof TeamStats)}
                 >
-                  <View style={ui.headerCellContent}>
-                    <Text style={[ui.headerLabel, active && ui.headerLabelActive]}>{c.label}</Text>
+                  <View style={styles.headerCellContent}>
+                    {headerParts.tag ? (
+                      <Text style={styles.headerTag} numberOfLines={1} ellipsizeMode="tail">
+                        {headerParts.tag}
+                      </Text>
+                    ) : null}
+                    <Text
+                      style={[styles.headerLabel, active && styles.headerLabelActive]}
+                      numberOfLines={1}
+                      ellipsizeMode="tail"
+                    >
+                      {headerParts.main}
+                    </Text>
                     {active ? (
                       sortDirection === 'asc' ? (
-                        <ArrowUp size={16} color={tokens.colors.highlight} />
+                        <ArrowUp size={arrowSize} color={theme.colors.accent} />
                       ) : (
-                        <ArrowDown size={16} color={tokens.colors.highlight} />
+                        <ArrowDown size={arrowSize} color={theme.colors.accent} />
                       )
                     ) : null}
                   </View>
@@ -220,6 +549,26 @@ export function PerformanceTable() {
               );
             })}
           </View>
+          {averageStats ? (
+            <View style={styles.averageDataRow}>
+              {columns.map((c) => {
+                if (c.key === 'avg_possession') {
+                  return (
+                    <View key={c.key} style={[styles.cell, columnWidths[c.key]]}>
+                      <Text style={styles.averageCellText} />
+                    </View>
+                  );
+                }
+                const raw = averageStats[c.key];
+                const display = c.format ? c.format(raw) : String(raw ?? '');
+                return (
+                  <View key={c.key} style={[styles.cell, columnWidths[c.key]]}>
+                    <Text style={styles.averageCellText}>{display}</Text>
+                  </View>
+                );
+              })}
+            </View>
+          ) : null}
 
           <FlatList
             testID="data-list"
@@ -234,28 +583,40 @@ export function PerformanceTable() {
               index,
             })}
             renderItem={({ item: r }: { item: TeamStats }) => (
-              <Animated.View
+              <RowWrapper
                 key={`${r.team_id}-${sortAnimationKey}`}
-                entering={FadeIn.duration(1000)}
-                exiting={FadeOut.duration(1000)}
-                style={ui.dataRow}
+                {...rowAnimationProps}
+                style={styles.dataRow}
               >
                 {columns.map((c) => {
                   const active = sortColumn === (c.key as keyof TeamStats);
                   const raw = r[c.key as keyof TeamStats];
                   const display = c.format ? c.format(raw) : String(raw ?? '');
+                  const avg = averageStats?.[c.key];
+                  const valueNum = Number(raw ?? 0);
+                  const heatColor = avg !== undefined ? getHeatColor(valueNum, avg) : null;
                   return (
                     <View
                       key={c.key}
-                      style={[ui.cell, active && ui.activeCell, { width: c.width }]}
+                      style={[styles.cell, active && styles.activeCell, columnWidths[c.key]]}
                     >
-                      <Text style={[ui.cellText, active && ui.activeCellText]}>{display}</Text>
+                      <Text
+                        style={[
+                          styles.cellText,
+                          active && styles.activeCellText,
+                          heatColor ? { color: heatColor } : null,
+                        ]}
+                      >
+                        {display}
+                      </Text>
                     </View>
                   );
                 })}
-              </Animated.View>
+              </RowWrapper>
             )}
             onScroll={handleRightScroll}
+            onScrollEndDrag={handleRightScrollEnd}
+            onMomentumScrollEnd={handleRightScrollEnd}
             scrollEventThrottle={16}
             removeClippedSubviews
             initialNumToRender={20}
@@ -266,86 +627,4 @@ export function PerformanceTable() {
     </View>
   );
 }
-
-// Stili locali (nessun hard-coded: utilizzo tokens)
-const ui = StyleSheet.create({
-  activeCell: { backgroundColor: tokens.colors.activeColumnBg },
-  activeCellText: { color: tokens.colors.text },
-  cell: {
-    alignItems: 'center',
-    borderBottomColor: tokens.colors.border,
-    borderBottomWidth: 1,
-    height: tokens.size.rowHeight,
-    justifyContent: 'center',
-    marginRight: tokens.spacing.sm,
-  },
-  cellText: { color: tokens.colors.text },
-  dataRow: { flexDirection: 'row' },
-  firstCol: {
-    backgroundColor: tokens.colors.background,
-    zIndex: 10,
-  },
-  firstHeaderRow: {
-    alignItems: 'center',
-    backgroundColor: tokens.colors.background,
-    borderRightColor: tokens.colors.border,
-    borderRightWidth: 1,
-    flexDirection: 'row',
-    gap: tokens.spacing.xs,
-    height: tokens.size.headerHeight,
-    paddingHorizontal: tokens.spacing.sm,
-    paddingVertical: tokens.spacing.sm,
-  },
-  firstRow: {
-    alignItems: 'center',
-    backgroundColor: tokens.colors.background,
-    borderBottomColor: tokens.colors.border,
-    borderBottomWidth: 1,
-    borderRightColor: tokens.colors.border,
-    borderRightWidth: 1,
-    flexDirection: 'row',
-    height: tokens.size.rowHeight,
-    paddingHorizontal: tokens.spacing.sm,
-    paddingVertical: tokens.spacing.sm,
-  },
-  firstRowContent: { alignItems: 'center', flex: 1, flexDirection: 'row' },
-  firstRowContentWrap: { alignItems: 'center', flexDirection: 'row' },
-  hPad: { paddingRight: tokens.spacing.lg },
-  headerCell: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: tokens.spacing.xs,
-    height: '100%',
-    justifyContent: 'center',
-    marginRight: tokens.spacing.sm,
-  },
-  headerCellActive: { backgroundColor: tokens.colors.activeColumnBg },
-  headerCellContent: { alignItems: 'center', flexDirection: 'row', gap: tokens.spacing.xs },
-  headerLabel: { color: tokens.colors.text, fontWeight: '500', textAlign: 'center' },
-  headerLabelActive: { color: tokens.colors.highlight },
-  headerRow: {
-    backgroundColor: tokens.colors.background,
-    flexDirection: 'row',
-    height: tokens.size.headerHeight,
-    paddingHorizontal: tokens.spacing.sm,
-    paddingVertical: tokens.spacing.sm,
-  },
-  logo: { height: tokens.size.logo, marginRight: tokens.spacing.sm, width: tokens.size.logo },
-  logoInitial: { color: tokens.colors.textMuted, fontWeight: '600' },
-  logoPlaceholder: {
-    alignItems: 'center',
-    backgroundColor: tokens.colors.divider,
-    borderRadius: 4,
-    justifyContent: 'center',
-  },
-  rankCell: { justifyContent: 'center' },
-  rankHeaderCell: { justifyContent: 'center' },
-  scroll: { flex: 1 },
-  selected: { borderColor: tokens.colors.highlight, borderWidth: 2 },
-  teamHeader: { paddingLeft: tokens.spacing.sm },
-  teamHeaderCell: { justifyContent: 'center' },
-  teamName: { color: tokens.colors.text, flexShrink: 1, flex: 1 },
-  wrap: { flex: 1, flexDirection: 'row' },
-});
-
 // Esportazioni: named export PerformanceTable.

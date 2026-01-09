@@ -5,38 +5,78 @@
 
 // Import librerie di base
 import { RotateCcw } from 'lucide-react-native';
-import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import React, { useMemo } from 'react';
+import { View } from 'react-native';
+import type { TextStyle, ViewStyle } from 'react-native';
 import { Button } from 'react-native-paper';
 
-// Import stili o tema
-import { tokens } from '../constants/tokens';
+import { Text, useAppTheme } from '@/core/theme';
+
 import { lp } from '../i18n/register';
 
-type Props = { count: number; onReset: () => void };
+type Props = { count: number; onReset: () => void; showHints?: boolean };
 
 // Nome e ruolo: ComparisonBanner — feedback utente su selezione confronto.
-export function ComparisonBanner({ count, onReset }: Props) {
-  if (count === 0) return null;
-  if (count === 1) {
+export function ComparisonBanner({ count, onReset, showHints = true }: Props) {
+  const theme = useAppTheme();
+  const styles = useMemo(() => {
+    const next: {
+      center: ViewStyle;
+      message: TextStyle;
+      resetBtn: ViewStyle;
+      resetContent: ViewStyle;
+      resetLabel: TextStyle;
+    } = {
+      center: { alignItems: 'center', marginBottom: theme.spacing.lg },
+      message: {
+        color: theme.colors.textPrimary,
+        fontFamily: theme.fonts.medium,
+        fontSize: theme.fontSizes.md,
+      },
+      resetBtn: {
+        alignItems: 'center',
+        backgroundColor: theme.colors.glassOverlay,
+        borderColor: theme.colors.glassBorder,
+        borderRadius: theme.borderRadii.sm,
+        borderWidth: 1,
+        flexDirection: 'row',
+      },
+      resetContent: { paddingHorizontal: theme.spacing.lg, paddingVertical: theme.spacing.sm },
+      resetLabel: {
+        color: theme.colors.textPrimary,
+        fontFamily: theme.fonts.semibold,
+        textTransform: 'none',
+      },
+    };
+
+    return next;
+  }, [theme]);
+  if (count === 0) {
+    if (!showHints) return null;
     return (
-      <View style={ui.center} testID="performance-banner-one">
-        <Text style={ui.message}>
-          {lp('selectSecond', 'Seleziona la seconda squadra')}
-        </Text>
+      <View style={styles.center} testID="performance-banner-zero">
+        <Text style={styles.message}>{lp('selectFirst', 'Seleziona una squadra')}</Text>
+      </View>
+    );
+  }
+  if (count === 1) {
+    if (!showHints) return null;
+    return (
+      <View style={styles.center} testID="performance-banner-one">
+        <Text style={styles.message}>{lp('selectSecond', 'Seleziona la seconda squadra')}</Text>
       </View>
     );
   }
   return (
-    <View style={ui.center} testID="performance-banner-two">
+    <View style={styles.center} testID="performance-banner-two">
       <Button
         mode="contained"
-        buttonColor={tokens.colors.highlight}
-        textColor={tokens.colors.background}
-        style={ui.resetBtn}
-        contentStyle={ui.resetContent}
-        labelStyle={ui.resetLabel}
-        icon={() => <RotateCcw size={16} color={tokens.colors.background} />}
+        buttonColor={theme.colors.glassOverlay}
+        textColor={theme.colors.textPrimary}
+        style={styles.resetBtn}
+        contentStyle={styles.resetContent}
+        labelStyle={styles.resetLabel}
+        icon={() => <RotateCcw size={16} color={theme.colors.textPrimary} />}
         onPress={onReset}
         accessibilityRole="button"
         testID="performance-banner-reset"
@@ -46,19 +86,4 @@ export function ComparisonBanner({ count, onReset }: Props) {
     </View>
   );
 }
-
-// Stili locali
-const ui = StyleSheet.create({
-  center: { alignItems: 'center', marginBottom: tokens.spacing.lg },
-  message: { color: tokens.colors.highlight, fontSize: 16, fontWeight: '500' },
-  resetBtn: {
-    alignItems: 'center',
-    backgroundColor: tokens.colors.highlight,
-    borderRadius: tokens.radii.sm,
-    flexDirection: 'row',
-  },
-  resetContent: { paddingHorizontal: tokens.spacing.lg, paddingVertical: tokens.spacing.sm },
-  resetLabel: { color: tokens.colors.background, fontWeight: '600', textTransform: 'none' },
-});
-
 // Esportazioni: named export ComparisonBanner.

@@ -12,7 +12,9 @@
   "home": "HOME",
   "away": "AWAY",
   "selectSecond": "Select the second team",
+  "selectFirst": "Select a team",
   "reset": "Reset Selection",
+  "leagueAverage": "League average",
   "fullscreen": {
     "enter": "Fullscreen",
     "close": "Close fullscreen"
@@ -22,7 +24,7 @@
     "deselect": "Tap to deselect"
   },
   "columns": {
-    "possession": "Possession (%)",
+    "possession": "Possession",
     "shotsFor": "Total shots for",
     "shotsAgainst": "Total shots against",
     "shotsOnFor": "Shots on target for",

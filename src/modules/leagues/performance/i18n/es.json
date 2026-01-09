@@ -1,0 +1,57 @@
+{
+  "loading": "Cargando estadísticas...",
+  "empty": "No hay estadísticas disponibles para esta liga",
+  "error": {
+    "generic": "Algo salió mal",
+    "network": "Problema de conexión. Inténtalo de nuevo.",
+    "abort": "Operación cancelada.",
+    "validation": "Datos no válidos."
+  },
+  "team": "Equipo",
+  "general": "GENERAL",
+  "home": "CASA",
+  "away": "FUERA",
+  "selectSecond": "Selecciona el segundo equipo",
+  "selectFirst": "Selecciona un equipo",
+  "reset": "Reiniciar selección",
+  "leagueAverage": "Media de la liga",
+  "fullscreen": {
+    "enter": "Pantalla completa",
+    "close": "Cerrar pantalla completa"
+  },
+  "a11y": {
+    "select": "Toca para seleccionar",
+    "deselect": "Toca para deseleccionar"
+  },
+  "columns": {
+    "possession": "Posesión",
+    "shotsFor": "Tiros totales a favor",
+    "shotsAgainst": "Tiros totales en contra",
+    "shotsOnFor": "Tiros a puerta a favor",
+    "shotsOnAgainst": "Tiros a puerta en contra",
+    "shotsOffFor": "Tiros fuera a favor",
+    "shotsOffAgainst": "Tiros fuera en contra",
+    "shotsInFor": "Tiros en el área a favor",
+    "shotsInAgainst": "Tiros en el área en contra",
+    "shotsOutFor": "Tiros fuera del área a favor",
+    "shotsOutAgainst": "Tiros fuera del área en contra",
+    "blockedFor": "Disparos bloqueados a favor",
+    "blockedAgainst": "Disparos bloqueados en contra",
+    "cornersFor": "Córners a favor",
+    "cornersAgainst": "Córners en contra",
+    "foulsFor": "Faltas cometidas",
+    "foulsAgainst": "Faltas recibidas",
+    "offsidesFor": "Fueras de juego a favor",
+    "offsidesAgainst": "Fueras de juego en contra",
+    "savesFor": "Paradas a favor",
+    "savesAgainst": "Paradas en contra",
+    "tacklesFor": "Entradas a favor",
+    "tacklesAgainst": "Entradas en contra",
+    "interceptionsFor": "Intercepciones a favor",
+    "interceptionsAgainst": "Intercepciones en contra",
+    "yellowFor": "Tarjetas amarillas a favor",
+    "yellowAgainst": "Tarjetas amarillas en contra",
+    "redFor": "Tarjetas rojas a favor",
+    "redAgainst": "Tarjetas rojas en contra"
+  }
+}

@@ -4,12 +4,12 @@
 // Utilizzo: Incluso nella top bar di `PerformanceScreen`.
 
 // Import librerie di base
-import React from 'react';
-import { StyleSheet } from 'react-native';
-import { SegmentedButtons } from 'react-native-paper';
+import React, { useMemo } from 'react';
+import { Pressable, View } from 'react-native';
+import type { TextStyle, ViewStyle } from 'react-native';
 
-// Import stili o tema
-import { tokens } from '../constants/tokens';
+import { Text, useAppTheme } from '@/core/theme';
+
 // Import componenti/moduli interni
 import { lp } from '../i18n/register';
 import type { ViewMode } from '../services/schemas';
@@ -18,23 +18,71 @@ type Props = { value: ViewMode; onChange: (m: ViewMode) => void };
 
 // Nome e ruolo: ViewModeToggle — controllo filtro modalità statistiche.
 export function ViewModeToggle({ value, onChange }: Props) {
+  const theme = useAppTheme();
+  const styles = useMemo(() => {
+    const next: {
+      button: ViewStyle;
+      buttonActive: ViewStyle;
+      label: TextStyle;
+      labelActive: TextStyle;
+      root: ViewStyle;
+    } = {
+      button: {
+        alignItems: 'center',
+        flex: 1,
+        paddingBottom: theme.spacing.xs,
+        paddingTop: theme.spacing.sm,
+      },
+      buttonActive: {
+        borderBottomColor: theme.colors.textPrimary,
+        borderBottomWidth: 2,
+      },
+      label: {
+        color: theme.colors.textSecondary,
+        fontFamily: theme.fonts.semibold,
+        fontSize: theme.fontSizes.sm,
+        letterSpacing: 0.6,
+      },
+      labelActive: { color: theme.colors.textPrimary },
+      root: {
+        alignSelf: 'stretch',
+        flexDirection: 'row',
+        gap: theme.spacing.md,
+        justifyContent: 'center',
+        marginBottom: theme.spacing.lg,
+        width: '100%',
+      },
+    };
+
+    return next;
+  }, [theme]);
+
+  const options: { label: string; value: ViewMode }[] = [
+    { value: 'generale', label: lp('general', 'Generale') },
+    { value: 'casa', label: lp('home', 'Casa') },
+    { value: 'trasferta', label: lp('away', 'Trasferta') },
+  ];
+
   return (
-    <SegmentedButtons
-      value={value}
-      onValueChange={(next) => onChange(next as ViewMode)}
-      style={ui.row}
-      buttons={[
-        { value: 'generale', label: lp('general', 'GENERALE') },
-        { value: 'casa', label: lp('home', 'CASA') },
-        { value: 'trasferta', label: lp('away', 'TRASFERTA') },
-      ]}
-    />
+    <View style={styles.root}>
+      {options.map((option) => {
+        const selected = option.value === value;
+        return (
+          <Pressable
+            key={option.value}
+            accessibilityRole="button"
+            accessibilityState={{ selected }}
+            accessibilityLabel={option.label}
+            onPress={() => onChange(option.value)}
+            style={[styles.button, selected ? styles.buttonActive : null]}
+          >
+            <Text style={[styles.label, selected ? styles.labelActive : null]}>
+              {option.label.toUpperCase()}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
   );
 }
-
-// Stili locali (tokens al posto di valori raw)
-const ui = StyleSheet.create({
-  row: { flexDirection: 'row', marginBottom: tokens.spacing.lg },
-});
-
 // Esportazioni: named export ViewModeToggle.

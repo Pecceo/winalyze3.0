@@ -2,9 +2,12 @@
 // Descrizione: Test UI per PerformanceScreen (toggle, banner reset, caricamento discreto)
 
 // Import librerie di test
+import { ThemeProvider } from '@shopify/restyle';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import React from 'react';
+
+import { baseTheme } from '@/core/theme/theme';
 
 // Mock
 jest.mock('expo-image', () => ({ Image: 'Image' }));
@@ -17,7 +20,11 @@ import type { TeamStats } from '../services/schemas';
 
 function wrapper(children: React.ReactNode) {
   const client = new QueryClient();
-  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+  return (
+    <ThemeProvider theme={baseTheme}>
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    </ThemeProvider>
+  );
 }
 
 const sample: TeamStats[] = [

@@ -1,0 +1,57 @@
+{
+  "loading": "Carregando estatísticas...",
+  "empty": "Nenhuma estatística disponível para esta liga",
+  "error": {
+    "generic": "Algo deu errado",
+    "network": "Problema de conexão. Tente novamente.",
+    "abort": "Operação cancelada.",
+    "validation": "Dados inválidos."
+  },
+  "team": "Equipe",
+  "general": "GERAL",
+  "home": "CASA",
+  "away": "FORA",
+  "selectSecond": "Selecione o segundo time",
+  "selectFirst": "Selecione um time",
+  "reset": "Resetar seleção",
+  "leagueAverage": "Média da liga",
+  "fullscreen": {
+    "enter": "Tela cheia",
+    "close": "Fechar tela cheia"
+  },
+  "a11y": {
+    "select": "Toque para selecionar",
+    "deselect": "Toque para desselecionar"
+  },
+  "columns": {
+    "possession": "Posse de bola",
+    "shotsFor": "Chutes totais a favor",
+    "shotsAgainst": "Chutes totais contra",
+    "shotsOnFor": "Chutes no alvo a favor",
+    "shotsOnAgainst": "Chutes no alvo contra",
+    "shotsOffFor": "Chutes para fora a favor",
+    "shotsOffAgainst": "Chutes para fora contra",
+    "shotsInFor": "Chutes na área a favor",
+    "shotsInAgainst": "Chutes na área contra",
+    "shotsOutFor": "Chutes fora da área a favor",
+    "shotsOutAgainst": "Chutes fora da área contra",
+    "blockedFor": "Chutes bloqueados a favor",
+    "blockedAgainst": "Chutes bloqueados contra",
+    "cornersFor": "Escanteios a favor",
+    "cornersAgainst": "Escanteios contra",
+    "foulsFor": "Faltas cometidas",
+    "foulsAgainst": "Faltas sofridas",
+    "offsidesFor": "Impedimentos a favor",
+    "offsidesAgainst": "Impedimentos contra",
+    "savesFor": "Defesas a favor",
+    "savesAgainst": "Defesas contra",
+    "tacklesFor": "Desarmes a favor",
+    "tacklesAgainst": "Desarmes contra",
+    "interceptionsFor": "Interceptações a favor",
+    "interceptionsAgainst": "Interceptações contra",
+    "yellowFor": "Cartões amarelos a favor",
+    "yellowAgainst": "Cartões amarelos contra",
+    "redFor": "Cartões vermelhos a favor",
+    "redAgainst": "Cartões vermelhos contra"
+  }
+}

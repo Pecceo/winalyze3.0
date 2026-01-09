@@ -4,14 +4,65 @@
 // Utilizzo: Render condizionale in `PerformanceScreen`.
 
 // Import librerie di base
-import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import React, { useMemo } from 'react';
+import { View } from 'react-native';
+import type { TextStyle, ViewStyle } from 'react-native';
 
-import { tokens } from '../constants/tokens';
+import { Text, useAppTheme } from '@/core/theme';
+
+import { getPerformanceLayout } from '../constants/layout';
 import { lp } from '../i18n/register';
 
 // Nome e ruolo: LoadingState — componente informativo.
 export function LoadingState() {
+  const theme = useAppTheme();
+  const styles = useMemo(() => {
+    const layout = getPerformanceLayout(theme);
+    const next: {
+      caption: TextStyle;
+      cellNarrow: ViewStyle;
+      cellWide: ViewStyle;
+      container: ViewStyle;
+      headerRow: ViewStyle;
+      row: ViewStyle;
+      table: ViewStyle;
+    } = {
+      caption: {
+        color: theme.colors.textMuted,
+        marginTop: theme.spacing.md,
+        textAlign: 'center',
+      },
+      cellNarrow: {
+        backgroundColor: theme.colors.divider,
+        borderRadius: theme.borderRadii.sm,
+        height: Math.round(theme.fontSizes.sm * 1.1),
+        width: Math.round(theme.spacing['5xl']),
+      },
+      cellWide: {
+        backgroundColor: theme.colors.divider,
+        borderRadius: theme.borderRadii.sm,
+        height: Math.round(theme.fontSizes.sm * 1.2),
+        width: layout.teamColWidth - theme.spacing.lg,
+      },
+      container: { padding: theme.spacing.lg },
+      headerRow: {
+        backgroundColor: theme.colors.divider,
+        borderRadius: theme.borderRadii.sm,
+        height: Math.round(theme.fontSizes.sm * 1.3),
+        marginBottom: theme.spacing.md,
+        width: '60%',
+      },
+      row: {
+        alignItems: 'center',
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        marginBottom: theme.spacing.sm,
+      },
+      table: { gap: theme.spacing.sm },
+    };
+
+    return next;
+  }, [theme]);
   const label = lp('loading', 'Caricamento statistiche...');
   const rows = Array.from({ length: 6 });
   return (
@@ -36,34 +87,3 @@ export function LoadingState() {
 }
 
 // Esportazioni: named export LoadingState.
-
-const styles = StyleSheet.create({
-  caption: { color: tokens.colors.textMuted, marginTop: tokens.spacing.md, textAlign: 'center' },
-  cellNarrow: {
-    backgroundColor: tokens.colors.border,
-    borderRadius: tokens.radii.sm,
-    height: 12,
-    width: 48,
-  },
-  cellWide: {
-    backgroundColor: tokens.colors.border,
-    borderRadius: tokens.radii.sm,
-    height: 14,
-    width: tokens.size.firstColWidth - 24,
-  },
-  container: { padding: tokens.spacing.lg },
-  headerRow: {
-    backgroundColor: tokens.colors.border,
-    borderRadius: tokens.radii.sm,
-    height: 16,
-    marginBottom: tokens.spacing.md,
-    width: '60%',
-  },
-  row: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: tokens.spacing.sm,
-  },
-  table: { gap: tokens.spacing.sm },
-});

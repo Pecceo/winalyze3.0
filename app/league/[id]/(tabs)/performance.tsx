@@ -12,11 +12,14 @@ import { PerformanceScreen } from '@/src/modules/leagues/performance';
 export default function LeaguePerformanceRoute() {
   const league = useLeagueContext();
   const leagueId = league?.leagueId;
+  const leagueInfo = league?.leagueData
+    ? { name: league.leagueData.name, logo: league.leagueData.logo }
+    : undefined;
 
   return (
     <LeagueTabFrame>
       {leagueId ? (
-        <PerformanceScreen leagueId={leagueId} />
+        <PerformanceScreen leagueId={leagueId} leagueInfo={leagueInfo} />
       ) : (
         <View style={styles.center}>
           <Text style={styles.message}>Lega non disponibile</Text>

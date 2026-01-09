@@ -1,0 +1,25 @@
+{
+  "loading": "Statistiken werden geladen...",
+  "empty": "Keine Daten verfügbar",
+  "error": "Etwas ist schiefgelaufen",
+  "unknownTeam": "Unbekanntes Team",
+  "skeletonRow": "Spielerzeile wird geladen",
+  "retryCategory": "Kategorie erneut versuchen",
+  "more": "Mehr anzeigen",
+  "less": "Weniger anzeigen",
+  "top": "Top",
+  "topList": "Top-20-Liste",
+  "fields": {
+    "total_goals": "Tore",
+    "total_assists": "Vorlagen",
+    "rating_avg": "Bewertung",
+    "minutes_played_avg": "Minuten",
+    "shots_total_avg": "Schüsse gesamt",
+    "shots_on_target_avg": "Schüsse aufs Tor",
+    "key_passes_avg": "Schlüsselpässe",
+    "successful_dribbles_avg": "Dribblings",
+    "fouls_avg": "Begangene Fouls",
+    "fouls_drawn_avg": "Erlittene Fouls",
+    "tackles_avg": "Zweikämpfe"
+  }
+}

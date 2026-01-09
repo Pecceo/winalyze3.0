@@ -7,8 +7,12 @@ import i18next from 'i18next';
 
 import { t } from '@/src/core/i18n';
 
+import de from './de.json';
 import en from './en.json';
+import es from './es.json';
+import fr from './fr.json';
 import it from './it.json';
+import pt from './pt.json';
 
 export const STANDINGS_I18N_NAMESPACE = 'leagues.standings';
 
@@ -20,17 +24,17 @@ export function registerStandingsI18n() {
     void t('common.vs');
     i18next.addResourceBundle('it', STANDINGS_I18N_NAMESPACE, it, true, true);
     i18next.addResourceBundle('en', STANDINGS_I18N_NAMESPACE, en, true, true);
+    i18next.addResourceBundle('de', STANDINGS_I18N_NAMESPACE, de, true, true);
+    i18next.addResourceBundle('fr', STANDINGS_I18N_NAMESPACE, fr, true, true);
+    i18next.addResourceBundle('es', STANDINGS_I18N_NAMESPACE, es, true, true);
+    i18next.addResourceBundle('pt', STANDINGS_I18N_NAMESPACE, pt, true, true);
     registered = true;
   } catch {
     // ignore i18n registration errors
   }
 }
 
-export function st(
-  key: string,
-  fallback?: string,
-  params?: Record<string, unknown>,
-): string {
+export function st(key: string, fallback?: string, params?: Record<string, unknown>): string {
   registerStandingsI18n();
   return t(key, fallback, { ns: STANDINGS_I18N_NAMESPACE, ...(params ?? {}) });
 }

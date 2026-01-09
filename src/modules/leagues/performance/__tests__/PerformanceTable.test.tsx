@@ -2,10 +2,13 @@
 // Descrizione: Test UI per PerformanceTable (render colonne, sort indicator, selection highlight)
 
 // Import librerie esterne
+import { ThemeProvider } from '@shopify/restyle';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 // Import librerie di test
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import React from 'react';
+
+import { baseTheme } from '@/core/theme/theme';
 
 // Mock
 jest.mock('expo-image', () => ({ Image: 'Image' }));
@@ -57,9 +60,11 @@ const rows: TeamStats[] = [
 function wrapper(children: React.ReactNode) {
   const client = new QueryClient();
   return (
-    <QueryClientProvider client={client}>
-      <PerformanceProvider leagueId="l1">{children}</PerformanceProvider>
-    </QueryClientProvider>
+    <ThemeProvider theme={baseTheme}>
+      <QueryClientProvider client={client}>
+        <PerformanceProvider leagueId="l1">{children}</PerformanceProvider>
+      </QueryClientProvider>
+    </ThemeProvider>
   );
 }
 

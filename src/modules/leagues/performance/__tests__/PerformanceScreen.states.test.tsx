@@ -1,8 +1,11 @@
 // File: src/modules/leagues/performance/__tests__/PerformanceScreen.states.test.tsx
 // Descrizione: Copre stati Loading/Error/Empty/Refreshing di PerformanceScreen con hook mockato.
 
+import { ThemeProvider } from '@shopify/restyle';
 import { render } from '@testing-library/react-native';
 import React from 'react';
+
+import { baseTheme } from '@/core/theme/theme';
 
 jest.mock('../context/PerformanceProvider', () => {
   return {
@@ -33,7 +36,11 @@ describe('PerformanceScreen (stati)', () => {
 
   it('render loading state', () => {
     (usePerformance as jest.Mock).mockReturnValue({ ...baseState, isLoading: true });
-    const { getByTestId } = render(<PerformanceScreen leagueId="l1" />);
+    const { getByTestId } = render(
+      <ThemeProvider theme={baseTheme}>
+        <PerformanceScreen leagueId="l1" />
+      </ThemeProvider>,
+    );
     expect(getByTestId('performance-loading')).toBeTruthy();
   });
 
@@ -43,14 +50,22 @@ describe('PerformanceScreen (stati)', () => {
       error: 'Boom',
       errorType: 'network',
     });
-    const { getByTestId, getByText } = render(<PerformanceScreen leagueId="l1" />);
+    const { getByTestId, getByText } = render(
+      <ThemeProvider theme={baseTheme}>
+        <PerformanceScreen leagueId="l1" />
+      </ThemeProvider>,
+    );
     expect(getByTestId('performance-error')).toBeTruthy();
     expect(getByText('Boom')).toBeTruthy();
   });
 
   it('render empty state', () => {
     (usePerformance as jest.Mock).mockReturnValue({ ...baseState });
-    const { getByTestId } = render(<PerformanceScreen leagueId="l1" />);
+    const { getByTestId } = render(
+      <ThemeProvider theme={baseTheme}>
+        <PerformanceScreen leagueId="l1" />
+      </ThemeProvider>,
+    );
     expect(getByTestId('performance-empty')).toBeTruthy();
   });
 
@@ -60,7 +75,11 @@ describe('PerformanceScreen (stati)', () => {
       sortedTeamStats: [{ team_id: 't1' }],
       isRefreshing: true,
     });
-    const { getByTestId } = render(<PerformanceScreen leagueId="l1" />);
+    const { getByTestId } = render(
+      <ThemeProvider theme={baseTheme}>
+        <PerformanceScreen leagueId="l1" />
+      </ThemeProvider>,
+    );
     expect(getByTestId('performance-refresh-indicator')).toBeTruthy();
   });
 });

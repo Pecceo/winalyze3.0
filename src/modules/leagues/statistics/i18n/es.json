@@ -1,0 +1,25 @@
+{
+  "loading": "Cargando estadísticas...",
+  "empty": "No hay datos disponibles",
+  "error": "Algo salió mal",
+  "unknownTeam": "Equipo desconocido",
+  "skeletonRow": "Cargando fila de jugador",
+  "retryCategory": "Reintentar categoría",
+  "more": "Mostrar más",
+  "less": "Mostrar menos",
+  "top": "Top",
+  "topList": "Lista Top 20",
+  "fields": {
+    "total_goals": "Goles",
+    "total_assists": "Asistencias",
+    "rating_avg": "Valoración",
+    "minutes_played_avg": "Minutos",
+    "shots_total_avg": "Tiros totales",
+    "shots_on_target_avg": "Tiros a puerta",
+    "key_passes_avg": "Pases clave",
+    "successful_dribbles_avg": "Regates",
+    "fouls_avg": "Faltas cometidas",
+    "fouls_drawn_avg": "Faltas recibidas",
+    "tackles_avg": "Entradas"
+  }
+}

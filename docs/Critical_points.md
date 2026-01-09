@@ -57,7 +57,7 @@ SOLUZIONE APPORTATA:
 
 5. Commenti espliciti di disabilutazione lint (⚠️⚠️)
    javascript
-   /_ eslint-disable no-console, import/order, react-native/no-color-literals _/
+   /_eslint-disable no-console, import/order, react-native/no-color-literals_/
    Vedo diversi file con disabilutazioni. Alcuni legittimi, altri che indicano "non ho voglia di sistemare".
 
 STATO: Da fare
@@ -124,10 +124,10 @@ Confusione su quale sistema usare
 STATO: Da fare
 SOLUZIONE APPORTATA:
 
-11. /_ eslint-disable _/ totale in un hook complesso ⚠️⚠️⚠️⚠️
+11. /_eslint-disable_/ totale in un hook complesso ⚠️⚠️⚠️⚠️
     typescript
     // src/modules/player/synopsis/hooks/useProsCons.ts
-    /_ eslint-disable _/
+    /_eslint-disable_/
     Questo file di 341 righe con logica business complessa ha TUTTE le regole ESLint disabilitate. È la base per calcolare pro/contro dei giocatori. Zero controlli su:
 
 Unused vars
@@ -143,8 +143,8 @@ SOLUZIONE APPORTATA:
     Ho trovato 80+ occorrenze di:
 
 eslint-disable-next-line
-/_ eslint-disable @typescript-eslint/no-explicit-any _/
-/_ eslint-disable import/order _/
+/_eslint-disable @typescript-eslint/no-explicit-any_/
+/_eslint-disable import/order_/
 Molte sono legittime nei test, ma altre sono in codice di produzione critico.
 
 STATO: Da fare
@@ -226,7 +226,7 @@ Questo nasconde potenziali bug di stale closures.
 STATO: Da fare
 SOLUZIONE APPORTATA:
 
-15. Nome pacchetto sbagliato
+19. Nome pacchetto sbagliato
     json
     "name": "test-tempo"
     Il
@@ -236,7 +236,7 @@ SOLUZIONE APPORTATA:
 STATO: Da fare
 SOLUZIONE APPORTATA:
 
-16. Inconsistenza linguistica
+20. Inconsistenza linguistica
     Codice: mix italiano/inglese nei commenti
     Messaggi errore: italiani ('Supabase non configurato')
     i18n: parzialmente implementato ma con hardcoded strings

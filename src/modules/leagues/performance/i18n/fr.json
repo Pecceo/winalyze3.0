@@ -13,11 +13,11 @@
   "away": "EXTÉRIEUR",
   "selectSecond": "Sélectionne la deuxième équipe",
   "selectFirst": "Sélectionne une équipe",
-  "reset": "Réinitialiser la sélection",
+  "reset": "Réinitialise la sélection",
   "leagueAverage": "Moyenne du championnat",
   "fullscreen": {
-    "enter": "Plein écran",
-    "close": "Fermer le plein écran"
+    "enter": "Passe en plein écran",
+    "close": "Ferme le plein écran"
   },
   "a11y": {
     "select": "Appuie pour sélectionner",

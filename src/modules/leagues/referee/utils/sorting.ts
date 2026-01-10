@@ -4,17 +4,24 @@
 // Utilizzo: sortReferees(referees, column, direction).
 
 // Import componenti/moduli interni
-import type { Referee, SortColumn, SortDirection } from '../types';
+import type { Referee, RefereeResultsMap, SortColumn, SortDirection } from '../types';
 
 export function sortReferees(
   referees: Referee[],
   column: SortColumn,
   direction: SortDirection,
+  resultsByReferee?: RefereeResultsMap,
 ): Referee[] {
   if (!referees.length) return [];
+  const isResultsColumn =
+    column === 'homeWinPct' || column === 'drawPct' || column === 'awayWinPct';
   const sorted = [...referees].sort((a, b) => {
-    const av = Number(a[column] ?? 0);
-    const bv = Number(b[column] ?? 0);
+    const av = isResultsColumn
+      ? Number(resultsByReferee?.[a.id]?.[column] ?? 0)
+      : Number(a[column] ?? 0);
+    const bv = isResultsColumn
+      ? Number(resultsByReferee?.[b.id]?.[column] ?? 0)
+      : Number(b[column] ?? 0);
     if (av === bv) {
       return a.name.localeCompare(b.name);
     }

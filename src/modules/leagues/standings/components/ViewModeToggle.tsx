@@ -35,7 +35,7 @@ export function ViewModeToggle({ mode, onChange }: ViewModeToggleProps) {
         paddingTop: theme.spacing.sm,
       },
       buttonActive: {
-        borderBottomColor: theme.colors.accent,
+        borderBottomColor: theme.colors.textPrimary,
         borderBottomWidth: 2,
       },
       label: {

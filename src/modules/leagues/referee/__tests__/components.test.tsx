@@ -2,11 +2,17 @@
 // Descrizione: Test mirati ai componenti presentazionali del modulo Arbitri.
 // Responsabilità: Verificare rendering di base, interazioni e fallback i18n.
 
+import { ThemeProvider } from '@shopify/restyle';
 import { fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
 
+import { baseTheme } from '@/core/theme/theme';
+
 jest.mock('@/core/i18n', () => ({
   t: (_key: string, fallback?: string) => fallback ?? _key,
+}));
+jest.mock('react-native-safe-area-context', () => ({
+  useSafeAreaInsets: () => ({ bottom: 0, left: 0, right: 0, top: 0 }),
 }));
 
 import { LeagueAveragesCard } from '../components/LeagueAveragesCard';
@@ -34,8 +40,11 @@ const referees: Referee[] = [
 ];
 
 describe('componenti modulo arbitri', () => {
+  const renderWithTheme = (ui: React.ReactElement) =>
+    render(<ThemeProvider theme={baseTheme}>{ui}</ThemeProvider>);
+
   it('renderizza card medie con valori formattati', () => {
-    const { getByText } = render(
+    const { getByText } = renderWithTheme(
       <LeagueAveragesCard averages={{ fouls: 11.5, yellowCards: 3.75, redCards: 0.28 }} />,
     );
 
@@ -48,9 +57,16 @@ describe('componenti modulo arbitri', () => {
     const onSort = jest.fn();
     const onPress = jest.fn();
 
-    const { getAllByTestId, getByText, getByTestId } = render(
+    const { getAllByTestId, getByText, getByTestId } = renderWithTheme(
       <RefereeTable
         referees={referees}
+        averages={{ fouls: 9.1, yellowCards: 2.3, redCards: 0.2 }}
+        resultsByReferee={{
+          r1: { homeWinPct: 40, drawPct: 30, awayWinPct: 30 },
+          r2: { homeWinPct: 50, drawPct: 20, awayWinPct: 30 },
+        }}
+        resultsAverages={{ homeWinPct: 45, drawPct: 25, awayWinPct: 30 }}
+        viewMode="discipline"
         sortColumn="matchesCount"
         sortDirection="desc"
         onSort={onSort}
@@ -67,9 +83,9 @@ describe('componenti modulo arbitri', () => {
     fireEvent.press(getByTestId('referee-row-r1'));
     expect(onPress).toHaveBeenCalledWith('r1');
   });
-  
+
   it('renderizza loading state con accessibility label', () => {
-    const { getByTestId, getByLabelText } = render(<LoadingState />);
+    const { getByTestId, getByLabelText } = renderWithTheme(<LoadingState />);
 
     expect(getByTestId('referee-loading')).toBeTruthy();
     expect(getByLabelText('Caricamento arbitri...')).toBeTruthy();

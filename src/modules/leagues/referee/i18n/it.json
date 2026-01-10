@@ -3,6 +3,7 @@
   "disabled": "Funzione temporaneamente disabilitata",
   "empty": "Nessun dato sugli arbitri disponibile per questo campionato",
   "emptyNoStats": "Statistiche arbitri non disponibili per questa lega",
+  "retry": "Riprova",
   "error": {
     "generic": "Impossibile caricare gli arbitri",
     "league": "Errore nel caricamento del campionato",
@@ -17,11 +18,18 @@
     "yellow": "Gialli",
     "red": "Rossi"
   },
+  "view": {
+    "discipline": "Disciplina",
+    "results": "Risultati"
+  },
   "table": {
     "name": "Arbitro",
     "matches": "Partite",
     "fouls": "Falli",
     "yellow": "Gialli",
-    "red": "Rossi"
+    "red": "Rossi",
+    "homeWinPct": "% Vittoria Casa",
+    "drawPct": "Pareggio",
+    "awayWinPct": "% Vittoria Trasferta"
   }
 }

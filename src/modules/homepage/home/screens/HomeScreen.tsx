@@ -1,7 +1,7 @@
 // File: src/modules/homepage/home/screens/HomeScreen.tsx
 // Descrizione: Home screen aggiornata secondo il mockup (header, search, leghe, news).
 
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import type { TextStyle, ViewStyle } from 'react-native';
 import { Button } from 'react-native-paper';
@@ -22,6 +22,7 @@ import {
 } from '../components';
 import { useHomeLeagues, useHomeSearch, useHomeTokens } from '../hooks';
 import { hh, registerHomepageHomeI18n } from '../i18n/register';
+import { recordHomePerfMetric } from '../lib/perfRecorder';
 
 export function HomeScreen() {
   registerHomepageHomeI18n();
@@ -37,6 +38,13 @@ export function HomeScreen() {
   } = useHomeSearch();
   const { theme, layout } = useHomeTokens();
   const insets = useSafeAreaInsets();
+  const loggedTTIRef = useRef(false);
+  const ttiStartRef = useRef<number>(
+    typeof performance !== 'undefined' && typeof performance.now === 'function'
+      ? performance.now()
+      : Date.now(),
+  );
+  const prevLoadingRef = useRef<boolean | null>(null);
   const bottomPadding = Math.max(
     layout.sectionGap * 2,
     theme.spacing['7xl'] + theme.spacing['5xl'] + insets.bottom,
@@ -67,6 +75,39 @@ export function HomeScreen() {
   }, []);
 
   const isEmpty = (leagues?.length ?? 0) === 0;
+
+  useEffect(() => {
+    const now =
+      typeof performance !== 'undefined' && typeof performance.now === 'function'
+        ? performance.now()
+        : Date.now();
+
+    // Se entriamo in loading (es. refetch/manuale), resetta il timer e permette un nuovo log TTI.
+    if (loading && prevLoadingRef.current === false) {
+      ttiStartRef.current = now;
+      loggedTTIRef.current = false;
+    }
+
+    if (!loading && !loggedTTIRef.current) {
+      loggedTTIRef.current = true;
+      const ttiMs = now - (ttiStartRef.current ?? now);
+      logger.info('homepage.home', 'perf:tti', {
+        ttiMs,
+        leaguesCount: leagues?.length ?? 0,
+      });
+      track('Homepage.Home.Perf.TTI', {
+        ttiMs,
+        leaguesCount: leagues?.length ?? 0,
+      });
+      recordHomePerfMetric({
+        type: 'tti',
+        ttiMs,
+        leaguesCount: leagues?.length ?? 0,
+      });
+    }
+
+    prevLoadingRef.current = loading;
+  }, [loading, leagues]);
 
   const renderLeaguesSection = () => {
     if (loading) {
@@ -128,10 +169,7 @@ export function HomeScreen() {
   return (
     <View style={styles.screen}>
       <ScrollView
-        contentContainerStyle={[
-          styles.scrollContent,
-          { paddingBottom: bottomPadding },
-        ]}
+        contentContainerStyle={[styles.scrollContent, { paddingBottom: bottomPadding }]}
         showsVerticalScrollIndicator={false}
       >
         <HomeHeader />

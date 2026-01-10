@@ -8,6 +8,7 @@ import { isHomeSearchEnabled } from '@/src/core/flags';
 import { logger } from '@/src/core/logger/logger';
 
 import { SEARCH } from '../constants';
+import { recordHomePerfMetric } from '../lib/perfRecorder';
 import { searchAll } from '../services/search';
 import { SearchResult } from '../types';
 
@@ -83,6 +84,12 @@ export const useSearch = (): UseSearchReturn => {
           durationMs,
         });
         track('Homepage.Home.Search.Completed', { count: results.length, durationMs });
+        recordHomePerfMetric({
+          type: 'search',
+          durationMs,
+          queryLength: query.length,
+          resultsCount: results.length,
+        });
       } catch (error) {
         if ((error as Error)?.name === 'AbortError') {
           logger.warn('homepage.home', 'search:aborted');

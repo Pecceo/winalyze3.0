@@ -2,8 +2,11 @@
 // Descrizione: Test UI per RefereeScreen (stati loading/empty/error e sorting).
 // Responsabilità: Garantire resa corretta della tabella e gestione sort/empty/error.
 
+import { ThemeProvider } from '@shopify/restyle';
 import { fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
+
+import { baseTheme } from '@/core/theme/theme';
 
 // Mock router
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn() }) }));
@@ -11,6 +14,9 @@ jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn() }) }));
 // Mock analytics (noop)
 jest.mock('@/core/analytics', () => ({ track: jest.fn() }));
 jest.mock('@/core/supabase', () => ({ getSupabaseClient: jest.fn() }));
+jest.mock('react-native-safe-area-context', () => ({
+  useSafeAreaInsets: () => ({ bottom: 0, left: 0, right: 0, top: 0 }),
+}));
 
 jest.mock('../hooks/useReferees');
 
@@ -42,6 +48,8 @@ describe('RefereeScreen', () => {
 
   const mockUseReferees = useReferees as jest.MockedFunction<typeof useReferees>;
   const mockSetSort = jest.fn();
+  const renderWithTheme = (ui: React.ReactElement) =>
+    render(<ThemeProvider theme={baseTheme}>{ui}</ThemeProvider>);
   const baseState = {
     referees: sample,
     sortedReferees: sample,
@@ -50,6 +58,11 @@ describe('RefereeScreen', () => {
       yellowCards: 2.5,
       redCards: 0.3,
     },
+    resultsByReferee: {
+      r1: { homeWinPct: 40, drawPct: 30, awayWinPct: 30 },
+      r2: { homeWinPct: 50, drawPct: 20, awayWinPct: 30 },
+    },
+    resultsAverages: { homeWinPct: 45, drawPct: 25, awayWinPct: 30 },
     sortColumn: 'matchesCount' as const,
     sortDirection: 'desc' as const,
     setSort: mockSetSort,
@@ -70,7 +83,7 @@ describe('RefereeScreen', () => {
   afterEach(() => jest.clearAllMocks());
 
   it('mostra tabella e consente sorting per partite', async () => {
-    const { getByTestId, getAllByTestId, getByText } = render(
+    const { getByTestId, getAllByTestId, getByText } = renderWithTheme(
       <RefereeScreen leagueId="l1" />,
     );
 
@@ -90,9 +103,9 @@ describe('RefereeScreen', () => {
       errorMessage: null,
       emptyMessage: null,
     });
-    const { findByTestId } = render(<RefereeScreen leagueId="l1" />);
+    const { findByTestId } = renderWithTheme(<RefereeScreen leagueId="l1" />);
 
-  expect(await findByTestId('empty-state')).toBeTruthy();
+    expect(await findByTestId('empty-state')).toBeTruthy();
   });
 
   it('renderizza stato di errore', async () => {
@@ -103,7 +116,7 @@ describe('RefereeScreen', () => {
       errorMessage: 'Errore',
       emptyMessage: null,
     });
-    const { findByTestId } = render(<RefereeScreen leagueId="l1" />);
+    const { findByTestId } = renderWithTheme(<RefereeScreen leagueId="l1" />);
 
     expect(await findByTestId('error-state')).toBeTruthy();
   });

@@ -269,7 +269,7 @@ export function PerformanceTable({
       teamName: TextStyle;
       wrap: ViewStyle;
     } = {
-      activeCell: { backgroundColor: theme.colors.surfaceElevated },
+      activeCell: { backgroundColor: theme.colors.transparent },
       activeCellText: {
         color: theme.colors.textPrimary,
         fontFamily: theme.fonts.semibold,
@@ -290,7 +290,7 @@ export function PerformanceTable({
       dataRow: { flexDirection: 'row' },
       averageRow: {
         alignItems: 'center',
-        backgroundColor: theme.colors.surfaceElevated,
+        backgroundColor: theme.colors.transparent,
         borderBottomColor: theme.colors.glassBorder,
         borderBottomWidth: 1,
         borderRightColor: theme.colors.glassBorder,
@@ -301,7 +301,7 @@ export function PerformanceTable({
         paddingVertical: theme.spacing.sm,
       },
       averageDataRow: {
-        backgroundColor: theme.colors.surfaceElevated,
+        backgroundColor: theme.colors.transparent,
         flexDirection: 'row',
       },
       averageCellText: {
@@ -355,7 +355,7 @@ export function PerformanceTable({
         justifyContent: 'center',
         marginRight: theme.spacing.sm,
       },
-      headerCellActive: { backgroundColor: theme.colors.surfaceElevated },
+      headerCellActive: { backgroundColor: theme.colors.transparent },
       headerCellContent: { alignItems: 'center', flexDirection: 'column', gap: theme.spacing.xs },
       headerLabel: {
         color: theme.colors.textPrimary,
@@ -405,10 +405,10 @@ export function PerformanceTable({
         fontSize: Math.round(theme.fontSizes.sm * densityScale),
       },
       wrap: {
-        backgroundColor: theme.colors.glassOverlay,
-        borderColor: theme.colors.glassBorder,
-        borderRadius: theme.borderRadii.md,
-        borderWidth: 1,
+        backgroundColor: theme.colors.transparent,
+        borderColor: theme.colors.transparent,
+        borderRadius: 0,
+        borderWidth: 0,
         flex: 1,
         flexDirection: 'row',
         overflow: 'hidden',

@@ -3,6 +3,7 @@
   "disabled": "Feature temporarily disabled",
   "empty": "No referee data available for this league",
   "emptyNoStats": "Referee statistics are not available for this league",
+  "retry": "Retry",
   "error": {
     "generic": "Unable to load referees",
     "league": "Unable to load league data",
@@ -17,11 +18,18 @@
     "yellow": "Yellow",
     "red": "Red"
   },
+  "view": {
+    "discipline": "Discipline",
+    "results": "Results"
+  },
   "table": {
     "name": "Referee",
     "matches": "Matches",
     "fouls": "Fouls",
     "yellow": "Yellow",
-    "red": "Red"
+    "red": "Red",
+    "homeWinPct": "% Home Win",
+    "drawPct": "Draw",
+    "awayWinPct": "% Away Win"
   }
 }

@@ -6,4 +6,5 @@
 export const refereeKeys = {
   all: ['leagues', 'referee'] as const,
   byLeague: (leagueId: string) => [...refereeKeys.all, String(leagueId)] as const,
+  resultsByLeague: (leagueId: string) => [...refereeKeys.all, String(leagueId), 'results'] as const,
 };

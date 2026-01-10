@@ -3,13 +3,26 @@
 // Responsabilità: Incapsulare fetch con TanStack Query, sorting locale, medie di lega e messaggi di errore.
 // Utilizzo: const state = useReferees(leagueId);
 
-import { useQuery, type UseQueryResult } from '@tanstack/react-query';
-import { useCallback, useMemo, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { rf } from '../i18n/register';
-import { getRefereesByLeague, type RefereesFetchResult } from '../services/queries';
+import {
+  getRefereeResultsByLeague,
+  getRefereesByLeague,
+  type RefereeResultsFetchResult,
+  type RefereesFetchResult,
+} from '../services/queries';
 import { refereeKeys } from '../services/queryKeys';
-import type { LeagueAverages, Referee, SortColumn, SortDirection } from '../types';
+import type {
+  LeagueAverages,
+  Referee,
+  RefereeResults,
+  RefereeResultsMap,
+  RefereeViewMode,
+  SortColumn,
+  SortDirection,
+} from '../types';
 import { calculateLeagueAverages } from '../utils/averages';
 import { sortReferees } from '../utils/sorting';
 
@@ -19,6 +32,8 @@ export type UseRefereesReturn = {
   referees: Referee[];
   sortedReferees: Referee[];
   averages: LeagueAverages;
+  resultsByReferee: RefereeResultsMap;
+  resultsAverages: RefereeResults;
   sortColumn: SortColumn;
   sortDirection: SortDirection;
   setSort: (column: SortColumn) => void;
@@ -29,10 +44,15 @@ export type UseRefereesReturn = {
   rawCount: number;
   discardedCount: number;
   source: RefereesFetchResult['source'];
-  refetch: UseQueryResult<RefereesFetchResult, Error>['refetch'];
+  refetch: () => Promise<unknown>;
 };
 
-export function useReferees(leagueId: string): UseRefereesReturn {
+const resultsColumns = new Set<SortColumn>(['matchesCount', 'homeWinPct', 'drawPct', 'awayWinPct']);
+
+export function useReferees(
+  leagueId: string,
+  viewMode: RefereeViewMode = 'discipline',
+): UseRefereesReturn {
   const [sortColumn, setSortColumn] = useState<SortColumn>('matchesCount');
   const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
 
@@ -46,16 +66,45 @@ export function useReferees(leagueId: string): UseRefereesReturn {
     refetchOnReconnect: true,
     meta: { scope: SCOPE },
   });
+  const resultsQuery = useQuery<RefereeResultsFetchResult, Error>({
+    queryKey: refereeKeys.resultsByLeague(leagueId),
+    queryFn: ({ signal }: { signal: AbortSignal }) =>
+      getRefereeResultsByLeague(leagueId, { signal }),
+    enabled: Boolean(leagueId),
+    staleTime: 10 * 60 * 1000,
+    gcTime: 60 * 60 * 1000,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: true,
+    meta: { scope: `${SCOPE}.results` },
+  });
 
   const isAborted = query.error && (query.error as Error).name === 'AbortError';
 
   const referees = query.data?.referees ?? [];
+  const resultsByReferee = resultsQuery.data?.resultsByReferee ?? {};
+  const resultsAverages = resultsQuery.data?.averages ?? {
+    homeWinPct: 0,
+    drawPct: 0,
+    awayWinPct: 0,
+  };
 
   const averages = useMemo(() => calculateLeagueAverages(referees), [referees]);
 
+  useEffect(() => {
+    const isResultsMode = viewMode === 'results';
+    if (isResultsMode && !resultsColumns.has(sortColumn)) {
+      setSortColumn('matchesCount');
+      setSortDirection('desc');
+    }
+    if (!isResultsMode && resultsColumns.has(sortColumn) && sortColumn !== 'matchesCount') {
+      setSortColumn('matchesCount');
+      setSortDirection('desc');
+    }
+  }, [sortColumn, viewMode]);
+
   const sortedReferees = useMemo(
-    () => sortReferees(referees, sortColumn, sortDirection),
-    [referees, sortColumn, sortDirection],
+    () => sortReferees(referees, sortColumn, sortDirection, resultsByReferee),
+    [referees, resultsByReferee, sortColumn, sortDirection],
   );
 
   const handleSort = useCallback(
@@ -70,8 +119,12 @@ export function useReferees(leagueId: string): UseRefereesReturn {
     [sortColumn],
   );
 
-  const isLoading = isAborted || ((query as { isPending?: boolean }).isPending ?? query.isLoading);
-  const isRefreshing = query.isFetching && !isLoading;
+  const isLoading =
+    isAborted ||
+    ((query as { isPending?: boolean }).isPending ?? query.isLoading) ||
+    (viewMode === 'results' &&
+      ((resultsQuery as { isPending?: boolean }).isPending ?? resultsQuery.isLoading));
+  const isRefreshing = (query.isFetching || resultsQuery.isFetching) && !isLoading;
 
   let errorMessage: string | null = null;
   if (query.error) {
@@ -82,6 +135,9 @@ export function useReferees(leagueId: string): UseRefereesReturn {
     } else {
       errorMessage = query.error.message ?? rf('error.generic', 'Impossibile caricare gli arbitri');
     }
+  } else if (viewMode === 'results' && resultsQuery.error) {
+    errorMessage =
+      resultsQuery.error.message ?? rf('error.generic', 'Impossibile caricare gli arbitri');
   }
 
   const hasFilteredAll = (query.data?.rawCount ?? 0) > 0 && referees.length === 0;
@@ -92,11 +148,16 @@ export function useReferees(leagueId: string): UseRefereesReturn {
   const rawCount = query.data?.rawCount ?? 0;
   const discardedCount = query.data?.discardedCount ?? 0;
   const source = query.data?.source ?? 'fallback-country';
+  const refetch = useCallback(() => {
+    return Promise.all([query.refetch(), resultsQuery.refetch()]);
+  }, [query, resultsQuery]);
 
   return {
     referees,
     sortedReferees,
     averages,
+    resultsByReferee,
+    resultsAverages,
     sortColumn,
     sortDirection,
     setSort: handleSort,
@@ -107,6 +168,6 @@ export function useReferees(leagueId: string): UseRefereesReturn {
     rawCount,
     discardedCount,
     source,
-    refetch: query.refetch,
+    refetch,
   };
 }

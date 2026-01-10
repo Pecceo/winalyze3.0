@@ -13,6 +13,10 @@ const mockUseStandings = jest.fn<UseStandingsReturn, [string]>();
 const mockTrack = jest.fn();
 const mockPrefetch = jest.fn();
 
+jest.mock('react-native-safe-area-context', () => ({
+  useSafeAreaInsets: () => ({ bottom: 0, left: 0, right: 0, top: 0 }),
+}));
+
 jest.mock('../hooks/useStandings', () => ({
   useStandings: (leagueId: string) => mockUseStandings(leagueId),
 }));
@@ -75,12 +79,17 @@ describe('StandingsScreen states', () => {
     });
 
     const onNavigateTeam = jest.fn();
-    const { getByTestId } = renderWithClient(<StandingsScreen leagueId="l1" onNavigateTeam={onNavigateTeam} />);
+    const { getByTestId } = renderWithClient(
+      <StandingsScreen leagueId="l1" onNavigateTeam={onNavigateTeam} />,
+    );
 
     fireEvent.press(getByTestId('row-0'));
 
     expect(mockPrefetch).toHaveBeenCalled();
-    expect(mockTrack).toHaveBeenCalledWith('Leagues.Standings.Navigate.Team', { leagueId: 'l1', teamId: 't1' });
+    expect(mockTrack).toHaveBeenCalledWith('Leagues.Standings.Navigate.Team', {
+      leagueId: 'l1',
+      teamId: 't1',
+    });
     expect(onNavigateTeam).toHaveBeenCalledWith('t1');
   });
 

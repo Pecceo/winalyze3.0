@@ -5,32 +5,38 @@
 
 // Import librerie di base
 import { useRouter } from 'expo-router';
-import React, { useEffect } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 
 // Import helper/utilità
 import { track } from '@/core/analytics';
 import { isLeaguesOfficialsEnabled } from '@/core/flags';
+import { Text, useAppTheme } from '@/core/theme';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
 // Import componenti/moduli interni
-import { LeagueAveragesCard } from '../components/LeagueAveragesCard';
 import { LoadingState } from '../components/LoadingState';
 import { RefereeTable } from '../components/RefereeTable';
-import { refereeTokens as tokens } from '../constants/tokens';
+import { ViewModeToggle } from '../components/ViewModeToggle';
 import { useReferees } from '../hooks/useReferees';
 import { registerRefereeI18n, rf } from '../i18n/register';
+import type { RefereeViewMode } from '../types';
 
 export type RefereeScreenProps = {
   leagueId: string;
+  leagueName?: string | null;
 };
 
-export function RefereeScreen({ leagueId }: RefereeScreenProps) {
+export function RefereeScreen({ leagueId, leagueName }: RefereeScreenProps) {
+  const theme = useAppTheme();
   const router = useRouter();
   registerRefereeI18n();
+  const [viewMode, setViewMode] = useState<RefereeViewMode>('discipline');
   const {
     sortedReferees,
     averages,
+    resultsByReferee,
+    resultsAverages,
     sortColumn,
     sortDirection,
     setSort,
@@ -39,7 +45,23 @@ export function RefereeScreen({ leagueId }: RefereeScreenProps) {
     errorMessage,
     emptyMessage,
     refetch,
-  } = useReferees(leagueId);
+  } = useReferees(leagueId, viewMode);
+  const ui = StyleSheet.create({
+    container: {
+      backgroundColor: theme.colors.transparent,
+      flex: 1,
+      padding: theme.spacing.lg,
+    },
+    disabledCard: {
+      alignItems: 'center',
+      backgroundColor: theme.colors.transparent,
+      padding: theme.spacing.lg,
+    },
+    disabledText: {
+      color: theme.colors.textMuted,
+      fontFamily: theme.fonts.medium,
+    },
+  });
 
   useEffect(() => {
     track('Leagues.Referee.Opened', { leagueId });
@@ -63,25 +85,26 @@ export function RefereeScreen({ leagueId }: RefereeScreenProps) {
       renderLoading={() => <LoadingState />}
       renderError={(error) => (
         <AppErrorState
-          title={rf('error', 'Si è verificato un errore')}
-          subtitle={typeof error === 'string' ? error : errorMessage ?? ''}
+          title={rf('error.generic', 'Si è verificato un errore')}
+          subtitle={typeof error === 'string' ? error : (errorMessage ?? '')}
           onRetry={refetch}
           retryLabel={rf('retry', 'Riprova')}
           debugMessage={typeof error === 'string' ? error : undefined}
         />
       )}
       renderEmpty={() => (
-        <AppEmptyState
-          title={
-            emptyMessage ?? rf('empty', 'Nessun arbitro disponibile')
-          }
-        />
+        <AppEmptyState title={emptyMessage ?? rf('empty', 'Nessun arbitro disponibile')} />
       )}
     >
       <View style={ui.container}>
-        <LeagueAveragesCard averages={averages} />
+        <ViewModeToggle mode={viewMode} onChange={setViewMode} />
         <RefereeTable
           referees={sortedReferees}
+          averages={averages}
+          resultsByReferee={resultsByReferee}
+          resultsAverages={resultsAverages}
+          leagueName={leagueName ?? null}
+          viewMode={viewMode}
           sortColumn={sortColumn}
           sortDirection={sortDirection}
           refreshing={isRefreshing}
@@ -96,13 +119,3 @@ export function RefereeScreen({ leagueId }: RefereeScreenProps) {
     </QueryState>
   );
 }
-
-const ui = StyleSheet.create({
-  container: { flex: 1, padding: tokens.spacing.lg, backgroundColor: 'transparent' },
-  disabledCard: {
-    alignItems: 'center',
-    padding: tokens.spacing.lg,
-    backgroundColor: 'transparent',
-  },
-  disabledText: { color: tokens.colors.textMuted },
-});

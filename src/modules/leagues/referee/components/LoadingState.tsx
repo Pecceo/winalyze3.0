@@ -4,14 +4,63 @@
 // Utilizzo: usato da RefereeScreen in fase di fetch iniziale.
 
 // Import librerie di base
-import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import React, { useMemo } from 'react';
+import { View } from 'react-native';
+import type { TextStyle, ViewStyle } from 'react-native';
 
-import { refereeTokens as tokens } from '../constants/tokens';
+import { Text, useAppTheme } from '@/core/theme';
+
 import { rf } from '../i18n/register';
 
 export function LoadingState() {
+  const theme = useAppTheme();
   const label = rf('loading', 'Caricamento arbitri...');
+  const nameWidth = Math.round(theme.fontSizes.md * 10);
+  const valueWidth = Math.round(theme.fontSizes.md * 4.5);
+  const styles = useMemo(() => {
+    const next: {
+      caption: TextStyle;
+      container: ViewStyle;
+      headerRow: ViewStyle;
+      name: ViewStyle;
+      row: ViewStyle;
+      value: ViewStyle;
+    } = {
+      caption: {
+        color: theme.colors.textSecondary,
+        marginTop: theme.spacing.md,
+        textAlign: 'center',
+      },
+      container: { padding: theme.spacing.lg },
+      headerRow: {
+        backgroundColor: theme.colors.glassBorder,
+        borderRadius: theme.borderRadii.sm,
+        height: Math.round(theme.fontSizes.sm * 1.2),
+        marginBottom: theme.spacing.md,
+        width: '50%',
+      },
+      name: {
+        backgroundColor: theme.colors.glassBorder,
+        borderRadius: theme.borderRadii.sm,
+        height: Math.round(theme.fontSizes.sm * 1.1),
+        width: nameWidth - theme.spacing.lg,
+      },
+      row: {
+        alignItems: 'center',
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        marginBottom: theme.spacing.sm,
+      },
+      value: {
+        backgroundColor: theme.colors.glassBorder,
+        borderRadius: theme.borderRadii.sm,
+        height: Math.round(theme.fontSizes.sm),
+        width: valueWidth - theme.spacing.md,
+      },
+    };
+
+    return next;
+  }, [nameWidth, theme, valueWidth]);
   const rows = Array.from({ length: 5 });
   return (
     <View
@@ -31,33 +80,3 @@ export function LoadingState() {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  caption: { color: tokens.colors.textSecondary, marginTop: tokens.spacing.md, textAlign: 'center' },
-  container: { padding: tokens.spacing.lg },
-  headerRow: {
-    backgroundColor: tokens.colors.divider,
-    borderRadius: tokens.layout.radius,
-    height: 16,
-    marginBottom: tokens.spacing.md,
-    width: '50%',
-  },
-  name: {
-    backgroundColor: tokens.colors.divider,
-    borderRadius: tokens.layout.radius,
-    height: 14,
-    width: tokens.layout.column.name - 24,
-  },
-  row: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: tokens.spacing.sm,
-  },
-  value: {
-    backgroundColor: tokens.colors.divider,
-    borderRadius: tokens.layout.radius,
-    height: 12,
-    width: tokens.layout.column.value - 12,
-  },
-});

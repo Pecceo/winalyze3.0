@@ -8,6 +8,7 @@ import { logger } from '@/core/logger/logger';
 import { getSupabaseClient, type SupabaseClientType } from '@/core/supabase';
 
 import { rf } from '../i18n/register';
+import type { RefereeResults, RefereeResultsMap } from '../types';
 
 import { adaptReferees, type AdaptedRefereesResult } from './adapters';
 import { RawRefereeListSchema } from './schemas';
@@ -29,6 +30,12 @@ export type RefereesFetchResult = AdaptedRefereesResult & {
   rpcFailed: boolean;
   rpcErrorCode?: string;
   rpcErrorMessage?: string;
+};
+
+export type RefereeResultsFetchResult = {
+  resultsByReferee: RefereeResultsMap;
+  averages: RefereeResults;
+  totalMatches: number;
 };
 
 const leagueCountryCache = new Map<string, number>();
@@ -71,7 +78,11 @@ async function tryFetchRefereesViaRpc(
   signal: AbortSignal,
   started: number,
   leagueId: string,
-): Promise<{ result: AdaptedRefereesResult | null; durationMs?: number; errorInfo?: { code?: string; message?: string } }> {
+): Promise<{
+  result: AdaptedRefereesResult | null;
+  durationMs?: number;
+  errorInfo?: { code?: string; message?: string };
+}> {
   if (!supabase) return { result: null };
   const rpc = (supabase as unknown as { rpc?: (fn: string, args?: unknown) => unknown }).rpc;
   if (typeof rpc !== 'function') return { result: null };
@@ -119,7 +130,10 @@ async function tryFetchRefereesViaRpc(
       return {
         result: null,
         durationMs,
-        errorInfo: { code: 'INVALID_RPC_PAYLOAD', message: safe.error.message ?? 'invalid_payload' },
+        errorInfo: {
+          code: 'INVALID_RPC_PAYLOAD',
+          message: safe.error.message ?? 'invalid_payload',
+        },
       };
     }
 
@@ -151,11 +165,11 @@ async function tryFetchRefereesViaRpc(
     ) {
       logger.warn(`[${SCOPE}] rpc referees_by_league non disponibile, fallback su doppia query`);
       track('Leagues.Referee.Fetch.Rpc.Fallback', { leagueId });
-  return { result: null, errorInfo: { code, message: errObj?.message ?? 'rpc_fallback' } };
+      return { result: null, errorInfo: { code, message: errObj?.message ?? 'rpc_fallback' } };
     }
     logger.error(`[${SCOPE}] rpc referees_by_league fallito, fallback su doppia query`, err);
     track('Leagues.Referee.Fetch.Rpc.Fallback', { leagueId });
-  return { result: null, errorInfo: { code, message: errObj?.message ?? 'rpc_error' } };
+    return { result: null, errorInfo: { code, message: errObj?.message ?? 'rpc_error' } };
   }
 }
 
@@ -202,7 +216,13 @@ export async function getRefereesByLeague(
     }
     const leagueFilter = leagueNumeric;
 
-    const rpcResult = await tryFetchRefereesViaRpc(supabase, leagueFilter, ac.signal, started, leagueId);
+    const rpcResult = await tryFetchRefereesViaRpc(
+      supabase,
+      leagueFilter,
+      ac.signal,
+      started,
+      leagueId,
+    );
     if (rpcResult?.result) {
       const totalMs = Date.now() - started;
       return {
@@ -274,7 +294,7 @@ export async function getRefereesByLeague(
           )
         `,
       )
-  .eq('country_id', countryIdNum);
+      .eq('country_id', countryIdNum);
 
     const refereesQueryWithAbort = withAbortSignal(refereesQuery, ac.signal) as unknown;
 
@@ -325,12 +345,8 @@ export async function getRefereesByLeague(
       source: 'fallback-country',
       rpcAttempted: Boolean(rpcResult),
       rpcFailed: Boolean(rpcResult?.result === null),
-      ...(rpcResult?.errorInfo?.code
-        ? { rpcErrorCode: rpcResult.errorInfo.code }
-        : {}),
-      ...(rpcResult?.errorInfo?.message
-        ? { rpcErrorMessage: rpcResult.errorInfo.message }
-        : {}),
+      ...(rpcResult?.errorInfo?.code ? { rpcErrorCode: rpcResult.errorInfo.code } : {}),
+      ...(rpcResult?.errorInfo?.message ? { rpcErrorMessage: rpcResult.errorInfo.message } : {}),
       timings: {
         ...(rpcResult?.durationMs !== null && rpcResult?.durationMs !== undefined
           ? { rpcDurationMs: rpcResult.durationMs }
@@ -357,9 +373,139 @@ export async function getRefereesByLeague(
       message: err instanceof Error ? err.message : 'unknown',
     });
 
-    throw err instanceof Error ? err : new Error(rf('error.generic', 'Impossibile caricare gli arbitri'));
+    throw err instanceof Error
+      ? err
+      : new Error(rf('error.generic', 'Impossibile caricare gli arbitri'));
   } finally {
     clearTimeout(timeoutId);
     if (opts?.signal) opts.signal.removeEventListener('abort', forwardAbort);
+  }
+}
+
+export async function getRefereeResultsByLeague(
+  leagueId: string,
+  opts?: QueryOptions,
+): Promise<RefereeResultsFetchResult> {
+  if (!leagueId) {
+    return {
+      resultsByReferee: {},
+      averages: { homeWinPct: 0, drawPct: 0, awayWinPct: 0 },
+      totalMatches: 0,
+    };
+  }
+
+  const supabase = getClientOrThrow(opts?.client);
+  const ac = new AbortController();
+  let timedOut = false;
+  const timeoutId = setTimeout(() => {
+    timedOut = true;
+    ac.abort();
+  }, opts?.timeoutMs ?? TIMEOUT_MS);
+
+  const forwardAbort = () => ac.abort();
+  if (opts?.signal) {
+    if (opts.signal.aborted) {
+      clearTimeout(timeoutId);
+      throw makeAbortError();
+    }
+    opts.signal.addEventListener('abort', forwardAbort, { once: true });
+  }
+
+  try {
+    const leagueNumeric = Number(leagueId);
+    if (!Number.isFinite(leagueNumeric)) {
+      throw new Error(rf('error.league', 'ID campionato non valido'));
+    }
+
+    const fixturesQuery = supabase
+      .from('fixtures')
+      .select('referee_id, score_home, score_away')
+      .eq('league_id', leagueNumeric)
+      .not('referee_id', 'is', null)
+      .not('score_home', 'is', null)
+      .not('score_away', 'is', null);
+
+    const fixturesQueryWithAbort = withAbortSignal(fixturesQuery, ac.signal) as unknown;
+    const { data: fixturesData, error: fixturesError } = (await fixturesQueryWithAbort) as {
+      data?: Array<{
+        referee_id: number | string | null;
+        score_home: number | null;
+        score_away: number | null;
+      }> | null;
+      error?: unknown;
+    };
+
+    if (ac.signal.aborted) throw makeAbortError();
+    if (fixturesError) {
+      logger.error(`[${SCOPE}] errore nel recupero risultati arbitri`, fixturesError);
+      throw new Error(rf('error.referees', 'Errore nel caricamento degli arbitri'));
+    }
+
+    const resultsCounts: Record<
+      string,
+      { home: number; draw: number; away: number; total: number }
+    > = {};
+    let totalHome = 0;
+    let totalDraw = 0;
+    let totalAway = 0;
+
+    (fixturesData ?? []).forEach((fixture) => {
+      const refereeId = fixture.referee_id;
+      if (refereeId === null || refereeId === undefined) return;
+      const home = Number(fixture.score_home);
+      const away = Number(fixture.score_away);
+      if (!Number.isFinite(home) || !Number.isFinite(away)) return;
+      const key = String(refereeId);
+      if (!resultsCounts[key]) {
+        resultsCounts[key] = { home: 0, draw: 0, away: 0, total: 0 };
+      }
+      if (home > away) {
+        resultsCounts[key].home += 1;
+        totalHome += 1;
+      } else if (home < away) {
+        resultsCounts[key].away += 1;
+        totalAway += 1;
+      } else {
+        resultsCounts[key].draw += 1;
+        totalDraw += 1;
+      }
+      resultsCounts[key].total += 1;
+    });
+
+    const resultsByReferee: RefereeResultsMap = {};
+    Object.entries(resultsCounts).forEach(([id, counts]) => {
+      const total = counts.total;
+      resultsByReferee[id] = {
+        homeWinPct: total ? (counts.home / total) * 100 : 0,
+        drawPct: total ? (counts.draw / total) * 100 : 0,
+        awayWinPct: total ? (counts.away / total) * 100 : 0,
+      };
+    });
+
+    const totalMatches = totalHome + totalDraw + totalAway;
+    const averages: RefereeResults = totalMatches
+      ? {
+          homeWinPct: (totalHome / totalMatches) * 100,
+          drawPct: (totalDraw / totalMatches) * 100,
+          awayWinPct: (totalAway / totalMatches) * 100,
+        }
+      : { homeWinPct: 0, drawPct: 0, awayWinPct: 0 };
+
+    return { resultsByReferee, averages, totalMatches };
+  } catch (err) {
+    if (err instanceof Error && err.name === 'AbortError') {
+      if (timedOut) {
+        throw makeTimeoutError();
+      }
+      throw err;
+    }
+    throw err instanceof Error
+      ? err
+      : new Error(rf('error.generic', 'Impossibile caricare gli arbitri'));
+  } finally {
+    clearTimeout(timeoutId);
+    if (opts?.signal) {
+      opts.signal.removeEventListener('abort', forwardAbort);
+    }
   }
 }

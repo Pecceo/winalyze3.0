@@ -49,13 +49,21 @@ describe('useReferees', () => {
       rpcFailed: false,
       timings: { totalMs: 1 },
     });
+    jest.spyOn(queries, 'getRefereeResultsByLeague').mockResolvedValue({
+      resultsByReferee: {
+        a: { homeWinPct: 40, drawPct: 30, awayWinPct: 30 },
+        b: { homeWinPct: 45, drawPct: 25, awayWinPct: 30 },
+      },
+      averages: { homeWinPct: 42.5, drawPct: 27.5, awayWinPct: 30 },
+      totalMatches: 10,
+    });
     const client = new QueryClient({
       defaultOptions: { queries: { retry: false, gcTime: 0, staleTime: 0 } },
     });
     let hookState: ReturnType<typeof useReferees> | null = null;
 
     function Consumer() {
-      hookState = useReferees('l1');
+      hookState = useReferees('l1', 'discipline');
       return null;
     }
 
@@ -72,13 +80,18 @@ describe('useReferees', () => {
 
   it('propaga errori come messaggio', async () => {
     jest.spyOn(queries, 'getRefereesByLeague').mockRejectedValue(new Error('boom'));
+    jest.spyOn(queries, 'getRefereeResultsByLeague').mockResolvedValue({
+      resultsByReferee: {},
+      averages: { homeWinPct: 0, drawPct: 0, awayWinPct: 0 },
+      totalMatches: 0,
+    });
     const client = new QueryClient({
       defaultOptions: { queries: { retry: false, gcTime: 0, staleTime: 0 } },
     });
     let hookState: ReturnType<typeof useReferees> | null = null;
 
     function Consumer() {
-      hookState = useReferees('l1');
+      hookState = useReferees('l1', 'discipline');
       return null;
     }
 

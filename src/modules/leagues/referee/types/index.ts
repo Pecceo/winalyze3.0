@@ -18,10 +18,23 @@ export type LeagueAverages = {
   redCards: number;
 };
 
+export type RefereeResults = {
+  homeWinPct: number;
+  drawPct: number;
+  awayWinPct: number;
+};
+
+export type RefereeResultsMap = Record<string, RefereeResults>;
+
+export type RefereeViewMode = 'discipline' | 'results';
+
 export type SortColumn =
   | 'matchesCount'
   | 'avgFoulsPerMatch'
   | 'avgYellowCardsPerMatch'
-  | 'avgRedCardsPerMatch';
+  | 'avgRedCardsPerMatch'
+  | 'homeWinPct'
+  | 'drawPct'
+  | 'awayWinPct';
 
 export type SortDirection = 'asc' | 'desc';

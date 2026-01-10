@@ -18,7 +18,7 @@ export default function LeagueRefereeRoute() {
   return (
     <LeagueTabFrame>
       {leagueId ? (
-        <RefereeScreen leagueId={leagueId} />
+        <RefereeScreen leagueId={leagueId} leagueName={league?.leagueData?.name ?? null} />
       ) : (
         <View style={ui.center}>
           <Text style={ui.message}>Lega non disponibile</Text>

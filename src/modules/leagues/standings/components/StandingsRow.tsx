@@ -21,14 +21,16 @@ export interface StandingsRowProps {
   index: number;
   viewMode: ViewMode;
   onPress: (teamId: string) => void;
+  layout?: ReturnType<typeof getStandingsLayout>;
 }
 
-function StandingsRowInner({ item, index, onPress, viewMode }: StandingsRowProps) {
+function StandingsRowInner({ item, index, onPress, viewMode, layout }: StandingsRowProps) {
   const theme = useAppTheme();
+  const resolvedLayout = useMemo(() => layout ?? getStandingsLayout(theme), [layout, theme]);
   const styles = useMemo(() => {
-    const layout = getStandingsLayout(theme);
+    const layout = resolvedLayout;
     const paddingHorizontal = theme.spacing.xs;
-    const rowPaddingVertical = Math.round(theme.spacing.xs * 1.25);
+    const rowPaddingVertical = layout.row.paddingVertical;
     const numberFontSize = theme.fontSizes.xs;
     const teamFontSize = theme.fontSizes.sm;
     const next: {
@@ -50,9 +52,11 @@ function StandingsRowInner({ item, index, onPress, viewMode }: StandingsRowProps
       teamRow: ViewStyle;
     } = {
       bodyRow: {
+        backgroundColor: theme.colors.transparent,
         borderBottomColor: theme.colors.divider,
         borderBottomWidth: 1,
         flexDirection: 'row',
+        height: layout.row.height,
         paddingHorizontal,
         paddingVertical: rowPaddingVertical,
       },
@@ -105,7 +109,7 @@ function StandingsRowInner({ item, index, onPress, viewMode }: StandingsRowProps
     };
 
     return next;
-  }, [theme]);
+  }, [resolvedLayout, theme]);
 
   // Nota: con massimo ~20 squadre l'allocazione di piccole array di stile per i dot è trascurabile.
   const formDots = useMemo(() => getFormDots(item.form ?? null), [item.form]);
@@ -152,10 +156,10 @@ function StandingsRowInner({ item, index, onPress, viewMode }: StandingsRowProps
                     d.result === 'W'
                       ? styles.dotWin
                       : d.result === 'D'
-                      ? styles.dotDraw
-                      : d.result === 'L'
-                      ? styles.dotLoss
-                      : styles.dotDefault;
+                        ? styles.dotDraw
+                        : d.result === 'L'
+                          ? styles.dotLoss
+                          : styles.dotDefault;
                   return <View key={d.key} style={[styles.dot, dotVariant]} />;
                 })}
               </View>

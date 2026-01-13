@@ -1,8 +1,11 @@
 // File: src/modules/leagues/matchday/__tests__/MatchdayScreen.test.tsx
 // Obiettivo: coprire gli stati principali di MatchdayScreen (feature flag, loading/error/empty) e le interazioni prev/next round.
 
+import { ThemeProvider } from '@shopify/restyle';
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import React from 'react';
+
+import { baseTheme } from '@/core/theme/theme';
 
 import { MatchdayScreen } from '../screens/MatchdayScreen';
 
@@ -31,7 +34,9 @@ type QueryMock = {
   refetch: jest.Mock;
 };
 
-const { useRounds, useDefaultRound, useFixtures } = jest.requireMock('../hooks/useMatchdayMatches') as {
+const { useRounds, useDefaultRound, useFixtures } = jest.requireMock(
+  '../hooks/useMatchdayMatches',
+) as {
   useRounds: jest.Mock;
   useDefaultRound: jest.Mock;
   useFixtures: jest.Mock;
@@ -59,18 +64,23 @@ describe('MatchdayScreen', () => {
     useFixtures.mockReturnValue(makeQueryMock({ data: [] }));
   });
 
+  const renderWithTheme = (ui: React.ReactElement) =>
+    render(<ThemeProvider theme={baseTheme}>{ui}</ThemeProvider>);
+
   it('mostra empty state se la feature è disabilitata', () => {
     isLeaguesMatchdayEnabled.mockReturnValue(false);
 
-    const { getByText } = render(<MatchdayScreen leagueId="1" />);
+    const { getByText } = renderWithTheme(<MatchdayScreen leagueId="1" />);
 
     expect(getByText('Feature temporaneamente disabilitata')).toBeTruthy();
   });
 
   it('renderizza lo stato di loading', () => {
-    useFixtures.mockReturnValue(makeQueryMock({ isLoading: true, isFetching: true, data: undefined }));
+    useFixtures.mockReturnValue(
+      makeQueryMock({ isLoading: true, isFetching: true, data: undefined }),
+    );
 
-    const { getByLabelText } = render(<MatchdayScreen leagueId="1" />);
+    const { getByLabelText } = renderWithTheme(<MatchdayScreen leagueId="1" />);
 
     expect(getByLabelText('Caricamento partite...')).toBeTruthy();
   });
@@ -81,7 +91,7 @@ describe('MatchdayScreen', () => {
     useRounds.mockReturnValue(makeQueryMock({ refetch }));
     useDefaultRound.mockReturnValue(makeQueryMock({ refetch }));
 
-    const { getByText } = render(<MatchdayScreen leagueId="1" />);
+    const { getByText } = renderWithTheme(<MatchdayScreen leagueId="1" />);
 
     fireEvent.press(getByText('Riprova'));
 
@@ -93,7 +103,7 @@ describe('MatchdayScreen', () => {
     useDefaultRound.mockReturnValue(makeQueryMock({ data: 'Giornata 1' }));
     useFixtures.mockReturnValue(makeQueryMock({ data: [] }));
 
-    const { getByText } = render(<MatchdayScreen leagueId="1" />);
+    const { getByText } = renderWithTheme(<MatchdayScreen leagueId="1" />);
 
     await waitFor(() => {
       expect(getByText('Nessuna partita disponibile per la Giornata 1')).toBeTruthy();
@@ -105,7 +115,7 @@ describe('MatchdayScreen', () => {
     useDefaultRound.mockReturnValue(makeQueryMock({ data: '2' }));
     useFixtures.mockReturnValue(makeQueryMock({ data: [] }));
 
-    const { getByTestId, getByText } = render(<MatchdayScreen leagueId="1" />);
+    const { getByTestId, getByText } = renderWithTheme(<MatchdayScreen leagueId="1" />);
 
     await waitFor(() => getByText('Giornata 2'));
 

@@ -5,12 +5,14 @@
 
 // Import librerie di base
 import { router } from 'expo-router';
-import { ChevronDown } from 'lucide-react-native';
+import { ChevronDown, Minus, Plus } from 'lucide-react-native';
 import React, { useEffect, useMemo, useState } from 'react';
-import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { TextInput, TouchableRipple } from 'react-native-paper';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import type { TextStyle, ViewStyle } from 'react-native';
+import { TouchableRipple } from 'react-native-paper';
 
 // Import helper/utilità
+import { useAppTheme } from '@/core/theme';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 import { track } from '@/src/core/analytics';
 import { isLeaguesMatchdayEnabled } from '@/src/core/flags';
@@ -20,11 +22,10 @@ import { t } from '@/src/core/i18n';
 import { LoadingState } from '../components/LoadingState';
 import { MatchdayMatches } from '../components/MatchdayMatches';
 import {
-  tokens,
   MATCHDAY_DROPDOWN_MAX_HEIGHT,
-  MATCHDAY_DROPDOWN_WIDTH,
   MATCHDAY_DROPDOWN_TOP,
-} from '../constants/tokens';
+  MATCHDAY_DROPDOWN_WIDTH,
+} from '../constants/layout';
 import { useFixtures, useRounds, useDefaultRound } from '../hooks/useMatchdayMatches';
 import { md, registerMatchdayI18n } from '../i18n/register';
 
@@ -32,71 +33,107 @@ export interface MatchdayScreenProps {
   leagueId: string;
 }
 
-const ui = StyleSheet.create({
-  container: { paddingHorizontal: tokens.spacing.md, backgroundColor: 'transparent' },
-  dropdown: {
-    backgroundColor: tokens.colors.surface,
-    borderRadius: tokens.radius.sm,
-    elevation: 3,
-    left: tokens.spacing.md,
-    maxHeight: MATCHDAY_DROPDOWN_MAX_HEIGHT,
-    position: 'absolute',
-    top: MATCHDAY_DROPDOWN_TOP,
-    width: MATCHDAY_DROPDOWN_WIDTH,
-    zIndex: 10,
-  },
-  dropdownItem: { paddingHorizontal: tokens.spacing.md, paddingVertical: tokens.spacing.sm },
-  dropdownItemText: { color: tokens.colors.textPrimary },
-  dropdownItemTextSelected: { color: tokens.colors.textPrimary, ...tokens.typography.bold },
-  dropdownScroll: { maxHeight: MATCHDAY_DROPDOWN_MAX_HEIGHT },
-  dropdownSearchInput: {
-    backgroundColor: tokens.colors.surfaceLight,
-    ...tokens.typography.medium,
-  },
-  dropdownSearchWrap: { paddingHorizontal: tokens.spacing.md, paddingTop: tokens.spacing.sm },
-  flexRowCenter: { alignItems: 'center', flexDirection: 'row' },
-  navButton: {
-    backgroundColor: tokens.colors.surface,
-    borderRadius: tokens.radius.sm,
-    paddingHorizontal: tokens.spacing.sm,
-    paddingVertical: tokens.spacing.xs,
-  },
-  navButtonContent: { alignItems: 'center', justifyContent: 'center' },
-  navTouch: { borderRadius: tokens.radius.sm },
-  roundButton: {
-    alignItems: 'center',
-    backgroundColor: tokens.colors.surface,
-    borderRadius: tokens.radius.sm,
-    flexDirection: 'row',
-    marginHorizontal: tokens.spacing.xs,
-  },
-  roundText: {
-    color: tokens.colors.textPrimary,
-    marginRight: tokens.spacing.xs,
-    ...tokens.typography.medium,
-  },
-  roundTouch: { borderRadius: tokens.radius.sm },
-  roundTouchContent: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    marginHorizontal: tokens.spacing.xs,
-    paddingHorizontal: tokens.spacing.md,
-    paddingVertical: tokens.spacing.xs,
-  },
-  toolbar: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  toolbarWrap: { marginBottom: tokens.spacing.xs, marginTop: tokens.spacing.xs },
-});
-
 export function MatchdayScreen({ leagueId }: MatchdayScreenProps) {
   registerMatchdayI18n();
+  const theme = useAppTheme();
   const [selectedRound, setSelectedRound] = useState('');
   const [showDropdown, setShowDropdown] = useState(false);
-  const [roundSearch, setRoundSearch] = useState('');
   const enabled = isLeaguesMatchdayEnabled();
+  const iconSize = Math.round(theme.fontSizes.lg);
+
+  const styles = useMemo(() => {
+    const next: {
+      container: ViewStyle;
+      dropdown: ViewStyle;
+      dropdownOverlay: ViewStyle;
+      dropdownItem: ViewStyle;
+      dropdownItemText: TextStyle;
+      dropdownItemTextSelected: TextStyle;
+      dropdownScroll: ViewStyle;
+      roundLabelRow: ViewStyle;
+      roundLabelText: TextStyle;
+      roundButton: ViewStyle;
+      scrollContent: ViewStyle;
+      tabButton: ViewStyle;
+      tabButtonDisabled: ViewStyle;
+      tabLabel: TextStyle;
+      tabLabelActive: TextStyle;
+      toolbar: ViewStyle;
+    } = {
+      container: {
+        backgroundColor: theme.colors.transparent,
+        flex: 1,
+        paddingHorizontal: theme.spacing.lg,
+        paddingTop: theme.spacing.sm,
+      },
+      dropdown: {
+        backgroundColor: theme.colors.surface,
+        borderColor: theme.colors.border,
+        borderRadius: theme.radius.sm,
+        borderWidth: StyleSheet.hairlineWidth,
+        elevation: 4,
+        left: theme.spacing.lg,
+        maxHeight: MATCHDAY_DROPDOWN_MAX_HEIGHT,
+        position: 'absolute',
+        top: MATCHDAY_DROPDOWN_TOP,
+        width: MATCHDAY_DROPDOWN_WIDTH,
+        zIndex: 10,
+      },
+      dropdownOverlay: {
+        ...StyleSheet.absoluteFillObject,
+        zIndex: 20,
+      },
+      dropdownItem: { paddingHorizontal: theme.spacing.md, paddingVertical: theme.spacing.sm },
+      dropdownItemText: {
+        color: theme.colors.textPrimary,
+        fontFamily: theme.fonts.medium,
+        fontSize: theme.fontSizes.sm,
+      },
+      dropdownItemTextSelected: {
+        color: theme.colors.textPrimary,
+        fontFamily: theme.fonts.bold,
+        fontSize: theme.fontSizes.sm,
+      },
+      dropdownScroll: { maxHeight: MATCHDAY_DROPDOWN_MAX_HEIGHT },
+      roundLabelRow: {
+        alignItems: 'center',
+        flexDirection: 'row',
+        gap: theme.spacing.xs,
+        justifyContent: 'center',
+      },
+      roundLabelText: { flexShrink: 1, textAlign: 'center' },
+      roundButton: {
+        flex: 2,
+        minWidth: MATCHDAY_DROPDOWN_WIDTH,
+      },
+      scrollContent: { paddingBottom: theme.spacing['6xl'] },
+      tabButton: {
+        alignItems: 'center',
+        flex: 1,
+        paddingBottom: theme.spacing.xs,
+        paddingTop: theme.spacing.sm,
+      },
+      tabButtonDisabled: { opacity: 0.6 },
+      tabLabel: {
+        color: theme.colors.textSecondary,
+        fontFamily: theme.fonts.semibold,
+        fontSize: theme.fontSizes.sm,
+        letterSpacing: 0.6,
+        textTransform: 'uppercase',
+      },
+      tabLabelActive: { color: theme.colors.textPrimary },
+      toolbar: {
+        alignItems: 'center',
+        flexDirection: 'row',
+        gap: theme.spacing.lg,
+        justifyContent: 'center',
+        marginBottom: theme.spacing.md,
+        marginTop: theme.spacing.xs,
+      },
+    };
+
+    return next;
+  }, [theme]);
 
   const roundsQ = useRounds(leagueId, { enabled });
   const defaultRoundQ = useDefaultRound(leagueId, { enabled });
@@ -106,7 +143,9 @@ export function MatchdayScreen({ leagueId }: MatchdayScreenProps) {
   });
 
   const { prevRound, nextRound } = useMemo(() => {
-    const rounds = roundsQ.data ?? [];
+    const rounds = (roundsQ.data ?? []).filter(
+      (round): round is string => typeof round === 'string',
+    );
     const idx = rounds.indexOf(selectedRound);
     return {
       prevRound: idx > 0 ? rounds[idx - 1] : undefined,
@@ -116,23 +155,23 @@ export function MatchdayScreen({ leagueId }: MatchdayScreenProps) {
 
   // Helper per etichetta coerente dei round: se numerico puro, prefissa "Giornata"
   const formatRoundLabel = (round: string) => {
-    return /^\s*\d+\s*$/.test(round) ? `Giornata ${round.trim()}` : round;
+    const trimmed = round.trim();
+    return /^\d+$/.test(trimmed)
+      ? md('roundNumberLabel', 'Giornata {{round}}', { round: trimmed })
+      : round;
   };
 
-  // Lista round da mostrare nel dropdown: filtro per ricerca e "sticky" del selezionato
+  // Lista round da mostrare nel dropdown: "sticky" del selezionato
   const displayedRounds = useMemo(() => {
-    const all: string[] = roundsQ.data ?? [];
-    const term = roundSearch.trim().toLowerCase();
-    const filtered = term ? all.filter((r: string) => r.toLowerCase().includes(term)) : all.slice();
+    const all = (roundsQ.data ?? []).filter((round): round is string => typeof round === 'string');
+    if (!selectedRound) return all;
 
-    if (!selectedRound) return filtered;
+    const hasSelected = all.includes(selectedRound);
+    if (!hasSelected) return all;
 
-    const hasSelected = filtered.includes(selectedRound);
-    if (!hasSelected) return filtered;
-
-    const rest = filtered.filter((r: string) => r !== selectedRound);
+    const rest = all.filter((r: string) => r !== selectedRound);
     return [selectedRound, ...rest];
-  }, [roundsQ.data, roundSearch, selectedRound]);
+  }, [roundsQ.data, selectedRound]);
 
   // Stato di refreshing: fetching in corso ma non primo loading
   const refreshing = useMemo(() => {
@@ -171,143 +210,135 @@ export function MatchdayScreen({ leagueId }: MatchdayScreenProps) {
     if (selectedRound) return;
 
     const preferred = defaultRoundQ.data;
-    if (preferred) {
+    if (typeof preferred === 'string' && preferred.trim()) {
       setSelectedRound(preferred);
       return;
     }
 
     if (!defaultRoundQ.isLoading && roundsQ.data && roundsQ.data.length > 0) {
-      const first = roundsQ.data[0];
-      if (first) setSelectedRound((prev) => prev || first);
+      const first = roundsQ.data.find((round) => typeof round === 'string' && round.trim());
+      if (typeof first === 'string') setSelectedRound((prev) => prev || first);
     }
   }, [defaultRoundQ.data, defaultRoundQ.isLoading, roundsQ.data, selectedRound]);
 
   if (!enabled) {
-    return (
-      <AppEmptyState title={md('disabled', 'Feature temporaneamente disabilitata')} />
-    );
+    return <AppEmptyState title={md('disabled', 'Feature temporaneamente disabilitata')} />;
   }
 
+  const roundLabel = selectedRound
+    ? formatRoundLabel(selectedRound)
+    : md('selectRound', 'Seleziona giornata');
+
   return (
-    <View style={ui.container}>
-      <View style={ui.toolbarWrap}>
-        <View style={ui.toolbar}>
-          <View style={ui.flexRowCenter}>
-            <View style={ui.navButton}>
-              <TouchableRipple
-                accessibilityRole="button"
-                accessibilityLabel={md('selectRoundPrev', 'Seleziona giornata precedente')}
-                accessibilityState={{ disabled: !prevRound }}
-                testID="matchday.prevRoundButton"
-                style={ui.navTouch}
-                disabled={!prevRound}
-                onPress={() => {
-                  if (prevRound) setSelectedRound(prevRound);
-                }}
-              >
-                <View style={ui.navButtonContent}>
-                  <Text style={tokens.typography.bold}>-</Text>
-                </View>
-              </TouchableRipple>
-            </View>
+    <View style={styles.container}>
+      <View style={styles.toolbar}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={md('selectRoundPrev', 'Seleziona giornata precedente')}
+          accessibilityState={{ disabled: !prevRound }}
+          testID="matchday.prevRoundButton"
+          disabled={!prevRound}
+          onPress={() => {
+            if (prevRound) setSelectedRound(prevRound);
+          }}
+          style={[styles.tabButton, !prevRound ? styles.tabButtonDisabled : null]}
+        >
+          <Minus
+            size={iconSize}
+            color={prevRound ? theme.colors.textPrimary : theme.colors.textMuted}
+          />
+        </Pressable>
 
-            <View style={ui.roundButton}>
-              <TouchableRipple
-                accessibilityRole="button"
-                style={ui.roundTouch}
-                onPress={() => setShowDropdown((s) => !s)}
-                accessibilityLabel={md('selectRound', 'Seleziona giornata')}
-                accessibilityHint={md(
-                  'selectRoundHint',
-                  'Apri il menu a tendina per scegliere la giornata',
-                )}
-                accessibilityState={{ expanded: showDropdown }}
-                testID="matchday.roundSelector"
-              >
-                <View style={ui.roundTouchContent}>
-                  <Text style={ui.roundText}>
-                    {selectedRound
-                      ? formatRoundLabel(selectedRound)
-                      : md('selectRound', 'Seleziona giornata')}
-                  </Text>
-                  <ChevronDown size={tokens.size.icon} color={tokens.colors.textPrimary} />
-                </View>
-              </TouchableRipple>
-            </View>
-
-            <View style={ui.navButton}>
-              <TouchableRipple
-                accessibilityRole="button"
-                accessibilityLabel={md('selectRoundNext', 'Seleziona giornata successiva')}
-                accessibilityState={{ disabled: !nextRound }}
-                testID="matchday.nextRoundButton"
-                style={ui.navTouch}
-                disabled={!nextRound}
-                onPress={() => {
-                  if (nextRound) setSelectedRound(nextRound);
-                }}
-              >
-                <View style={ui.navButtonContent}>
-                  <Text style={tokens.typography.bold}>+</Text>
-                </View>
-              </TouchableRipple>
-            </View>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => setShowDropdown((s) => !s)}
+          accessibilityLabel={md('selectRound', 'Seleziona giornata')}
+          accessibilityHint={md(
+            'selectRoundHint',
+            'Apri il menu a tendina per scegliere la giornata',
+          )}
+          accessibilityState={{ expanded: showDropdown }}
+          testID="matchday.roundSelector"
+          style={[styles.tabButton, styles.roundButton]}
+        >
+          <View style={styles.roundLabelRow}>
+            <Text
+              style={[styles.tabLabel, styles.tabLabelActive, styles.roundLabelText]}
+              numberOfLines={1}
+              ellipsizeMode="tail"
+            >
+              {roundLabel}
+            </Text>
+            <ChevronDown size={iconSize} color={theme.colors.textPrimary} />
           </View>
-        </View>
+        </Pressable>
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={md('selectRoundNext', 'Seleziona giornata successiva')}
+          accessibilityState={{ disabled: !nextRound }}
+          testID="matchday.nextRoundButton"
+          disabled={!nextRound}
+          onPress={() => {
+            if (nextRound) setSelectedRound(nextRound);
+          }}
+          style={[styles.tabButton, !nextRound ? styles.tabButtonDisabled : null]}
+        >
+          <Plus
+            size={iconSize}
+            color={nextRound ? theme.colors.textPrimary : theme.colors.textMuted}
+          />
+        </Pressable>
       </View>
 
       {showDropdown && roundsQ.data && (
-        <View style={ui.dropdown}>
-          <View style={ui.dropdownSearchWrap}>
-            <TextInput
-              mode="outlined"
-              value={roundSearch}
-              onChangeText={setRoundSearch}
-              placeholder={md('searchRoundPlaceholder', 'Cerca giornata...')}
-              placeholderTextColor={tokens.colors.textSecondary}
-              style={ui.dropdownSearchInput}
-              testID="matchday.roundSearchInput"
-              textColor={tokens.colors.textPrimary}
-              outlineColor={tokens.colors.border}
-              activeOutlineColor={tokens.colors.info}
-            />
-          </View>
-          <ScrollView
-            style={ui.dropdownScroll}
-            testID="matchday.roundDropdown"
-            accessibilityRole="menu"
-            accessibilityLabel={md('roundMenu', 'Menu delle giornate')}
-          >
-            {displayedRounds.map((round: string) => (
-              <TouchableRipple
-                key={round}
-                style={ui.dropdownItem}
-                onPress={() => {
-                  setSelectedRound(round);
-                  setShowDropdown(false);
-                  setRoundSearch('');
-                }}
-                accessibilityRole="menuitem"
-                accessibilityLabel={md('selectRoundItem', 'Seleziona {{round}}', { round })}
-                accessibilityState={{ selected: selectedRound === round }}
-                testID={`matchday.roundOption.${round}`}
-              >
-                <Text
-                  style={
-                    selectedRound === round ? ui.dropdownItemTextSelected : ui.dropdownItemText
-                  }
+        <View style={styles.dropdownOverlay} pointerEvents="box-none">
+          <Pressable
+            style={StyleSheet.absoluteFill}
+            accessibilityRole="button"
+            accessibilityLabel={t('common.close', 'Chiudi')}
+            testID="matchday.roundOverlay"
+            onPress={() => setShowDropdown(false)}
+          />
+          <View style={styles.dropdown}>
+            <ScrollView
+              style={styles.dropdownScroll}
+              testID="matchday.roundDropdown"
+              accessibilityRole="menu"
+              accessibilityLabel={md('roundMenu', 'Menu delle giornate')}
+            >
+              {displayedRounds.map((round: string) => (
+                <TouchableRipple
+                  key={round}
+                  style={styles.dropdownItem}
+                  onPress={() => {
+                    setSelectedRound(round);
+                    setShowDropdown(false);
+                  }}
+                  accessibilityRole="menuitem"
+                  accessibilityLabel={md('selectRoundItem', 'Seleziona {{round}}', { round })}
+                  accessibilityState={{ selected: selectedRound === round }}
+                  testID={`matchday.roundOption.${round}`}
                 >
-                  {formatRoundLabel(round)}
-                </Text>
-              </TouchableRipple>
-            ))}
-          </ScrollView>
+                  <Text
+                    style={
+                      selectedRound === round
+                        ? styles.dropdownItemTextSelected
+                        : styles.dropdownItemText
+                    }
+                  >
+                    {formatRoundLabel(round)}
+                  </Text>
+                </TouchableRipple>
+              ))}
+            </ScrollView>
+          </View>
         </View>
       )}
 
       <ScrollView
         // Evita che il dropdown venga tagliato
-        contentContainerStyle={{ paddingBottom: tokens.spacing.lg }}
+        contentContainerStyle={styles.scrollContent}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       >
         <QueryState
@@ -318,7 +349,7 @@ export function MatchdayScreen({ leagueId }: MatchdayScreenProps) {
           renderError={(error) => (
             <AppErrorState
               title={t('common.errorTitle', 'Errore')}
-              subtitle={__DEV__ ? (error as Error)?.message ?? '' : ''}
+              subtitle={__DEV__ ? ((error as Error)?.message ?? '') : ''}
               onRetry={onRefresh}
               retryLabel={t('common.retry', 'Riprova')}
               debugMessage={__DEV__ ? (error as Error)?.message : undefined}
@@ -337,7 +368,9 @@ export function MatchdayScreen({ leagueId }: MatchdayScreenProps) {
           )}
         >
           <MatchdayMatches
-            matches={fixturesQ.data as unknown as import('../components/MatchdayMatches').MatchMini[]}
+            matches={
+              fixturesQ.data as unknown as import('../components/MatchdayMatches').MatchMini[]
+            }
             onNavigate={(mid) => {
               track('Leagues.Matchday.Navigate.Match', { leagueId, matchId: mid });
               router.push(`/match/${mid}`);

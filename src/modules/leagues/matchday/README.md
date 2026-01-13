@@ -112,6 +112,7 @@ Nota: se `onNavigate` non è passato, `MatchdayMatches` usa `expo-router` (`rout
 - Feature flag: se `isLeaguesMatchdayEnabled()` restituisce falsy, la screen mostra un `AppEmptyState` con testo `md('disabled', ...)` e non effettua query.
 
 Riferimenti:
+
 - `./hooks/useMatchdayMatches.ts`
 - `./services/queries.ts`
 - `./screens/MatchdayScreen.tsx`
@@ -190,7 +191,7 @@ Riferimenti:
 
 ### `constants/`
 
-- `./constants/tokens.ts` contiene tokens locali + stili comuni + costanti UI (dropdown width/height/top).
+- `./constants/layout.ts` contiene costanti UI (dropdown width/height/top).
 
 ### `i18n/`
 
@@ -281,8 +282,8 @@ Eventi visibili dal codice:
 
 ### Tokens/design system
 
-- Tokens locali in `./constants/tokens.ts`.
-- Costanti UI esplicite (dropdown) per evitare “magic numbers”.
+- UI allineata al tema centralizzato (`useAppTheme`).
+- Costanti UI esplicite (dropdown) in `./constants/layout.ts` per evitare “magic numbers”.
 
 ---
 
@@ -329,26 +330,23 @@ In generale:
 
 ### File map (tabella: file → ruolo)
 
-| File | Ruolo |
-|------|------|
-| `./index.ts` | Export pubblici: screen, componenti, hook |
-| `./screens/MatchdayScreen.tsx` | Screen principale: selezione round + lista fixtures + refresh |
-| `./hooks/useMatchdayMatches.ts` | Hook TanStack Query (rounds/default/fixtures) + prefetch |
-| `./services/queryKeys.ts` | Factory query keys |
-| `./services/queries.ts` | Query Supabase + tracking + error/timeout |
-| `./services/schemas.ts` | Schemi Zod e tipi `Fixture`/`Round` |
-| `./services/adapters.ts` | Normalizzazione (rounds) e parsing safe fixtures |
-| `./types/schemas.ts` | Re-export tipi per consumo esterno |
-| `./components/MatchdayMatches.tsx` | Lista partite raggruppate per giorno, con navigazione |
-| `./components/LoadingState.tsx` | Skeleton/stato loading |
-| `./constants/tokens.ts` | Tokens locali e costanti UI |
-| `./utils/format.ts` | Formatter data/orario con cache |
-| `./i18n/register.ts` | Registrazione namespace i18n + helper `md` |
-| `./i18n/register.ts` | Registrazione i18n modulo + helper `md(...)` |
-| `./i18n/{it,en}.json` | Dizionari i18n del modulo |
-| `./constants/tokens.ts` | Tokens locali + costanti UI |
-| `./utils/format.ts` | Formatter data/orario con cache |
-| `./__tests__/*` | Test hook/component/adapters |
+| File                               | Ruolo                                                         |
+| ---------------------------------- | ------------------------------------------------------------- |
+| `./index.ts`                       | Export pubblici: screen, componenti, hook                     |
+| `./screens/MatchdayScreen.tsx`     | Screen principale: selezione round + lista fixtures + refresh |
+| `./hooks/useMatchdayMatches.ts`    | Hook TanStack Query (rounds/default/fixtures) + prefetch      |
+| `./services/queryKeys.ts`          | Factory query keys                                            |
+| `./services/queries.ts`            | Query Supabase + tracking + error/timeout                     |
+| `./services/schemas.ts`            | Schemi Zod e tipi `Fixture`/`Round`                           |
+| `./services/adapters.ts`           | Normalizzazione (rounds) e parsing safe fixtures              |
+| `./types/schemas.ts`               | Re-export tipi per consumo esterno                            |
+| `./components/MatchdayMatches.tsx` | Lista partite raggruppate per giorno, con navigazione         |
+| `./components/LoadingState.tsx`    | Skeleton/stato loading                                        |
+| `./constants/layout.ts`            | Costanti UI (dropdown)                                        |
+| `./utils/format.ts`                | Formatter data/orario con cache                               |
+| `./i18n/register.ts`               | Registrazione namespace i18n + helper `md`                    |
+| `./i18n/{it,en}.json`              | Dizionari i18n del modulo                                     |
+| `./__tests__/*`                    | Test hook/component/adapters                                  |
 
 ### Assunzioni
 

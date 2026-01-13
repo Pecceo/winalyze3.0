@@ -9,5 +9,23 @@
   "selectRoundNext": "Select next round",
   "searchRoundPlaceholder": "Search round...",
   "selectRoundHint": "Open the dropdown to choose the round",
-  "selectRoundItem": "Select {{round}}"
+  "selectRoundItem": "Select {{round}}",
+  "roundMenu": "Round menu",
+  "roundNumberLabel": "Round {{round}}",
+  "card": {
+    "accessibility": "Match",
+    "hint": "Open match details"
+  },
+  "status": {
+    "finished": "Final",
+    "live": "Live"
+  },
+  "day": {
+    "accessibility": "Matchday {{day}}",
+    "toggleHint": "Tap to expand or collapse the matches for the day"
+  },
+  "nav": {
+    "prev": "Previous",
+    "next": "Next"
+  }
 }

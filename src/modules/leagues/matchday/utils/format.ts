@@ -28,8 +28,9 @@ export function formatMatchdayHeader(dateISO: string, locale = 'it-IT'): string 
     month: '2-digit',
     weekday: 'long',
   });
-  setWithBound(headerCache, key, formatted);
-  return formatted;
+  const normalized = formatted ? formatted.charAt(0).toUpperCase() + formatted.slice(1) : formatted;
+  setWithBound(headerCache, key, normalized);
+  return normalized;
 }
 
 export function formatKickoffTime(dateISO: string, locale = 'it-IT'): string {

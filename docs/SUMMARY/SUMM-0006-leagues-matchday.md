@@ -41,7 +41,7 @@ La tab “Giornata” viveva dentro la route con logica/UI pesanti, molte inline
 
 - Creazione modulo di dominio `src/modules/leagues/matchday`
 - Validazione runtime con Zod; fetching e caching con TanStack Query
-- Tokens/stili centralizzati, nessun valore hard-coded
+- UI basata su theme centralizzato e costanti layout dedicate
 - i18n per testi; analytics e logging centralizzati
 - Feature flag con kill-switch e fallback env
 - ESLint strict solo nel perimetro del modulo; CI di modulo
@@ -51,7 +51,7 @@ La tab “Giornata” viveva dentro la route con logica/UI pesanti, molte inline
 
 ## 5) Cambiamenti principali
 
-- Nuovi file: `components/MatchdayMatches.tsx`, `components/{LoadingState,ErrorView,EmptyState}.tsx`, `hooks/useMatchdayMatches.ts`, `services/{schemas,queries}.ts`, `screens/MatchdayScreen.tsx`, `constants/tokens.ts`, `index.ts`
+- Nuovi file: `components/MatchdayMatches.tsx`, `components/{LoadingState,ErrorView,EmptyState}.tsx`, `hooks/useMatchdayMatches.ts`, `services/{schemas,queries}.ts`, `screens/MatchdayScreen.tsx`, `constants/layout.ts`, `index.ts`
 - Aggiunta `getNextFixtureRoundForLeague` + `useDefaultRound`
 - Route `app/league/[id].tsx` aggiornata per delega su “Giornata”
 - i18n aggiunte chiavi `leagues.matchday.*`

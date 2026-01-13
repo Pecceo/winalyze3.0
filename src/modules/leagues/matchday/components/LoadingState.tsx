@@ -4,10 +4,12 @@
 // Utilizzo: <LoadingState message={t('leagues.matchday.loading')} />
 
 // Import librerie e risorse
-import React from 'react';
+import React, { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import type { ViewStyle } from 'react-native';
 
-import { tokens } from '../constants/tokens';
+import { useAppTheme } from '@/core/theme';
+
 import { md } from '../i18n/register';
 
 interface LoadingStateProps {
@@ -17,9 +19,20 @@ interface LoadingStateProps {
 export function LoadingState({
   message = md('loading', 'Caricamento partite...'),
 }: LoadingStateProps) {
+  const theme = useAppTheme();
+  const styles = StyleSheet.create({
+    caption: {
+      color: theme.colors.textSecondary,
+      marginTop: theme.spacing.md,
+      textAlign: 'center',
+    },
+    container: { paddingVertical: theme.spacing.md },
+  });
+  const ui = useMemo(() => createSkeletonStyles(theme), [theme]);
+
   return (
     <View style={styles.container} accessibilityRole="progressbar" accessibilityLabel={message}>
-      <SkeletonMatchList />
+      <SkeletonMatchList theme={theme} styles={ui} />
       <Text style={styles.caption}>{message}</Text>
     </View>
   );
@@ -27,97 +40,123 @@ export function LoadingState({
 
 type RNDimensionValue = number | `${number}%`;
 
-function Bar({ w, h, r = 8 }: { w: RNDimensionValue; h: number; r?: number }) {
+function Bar({
+  w,
+  h,
+  r = 8,
+  color,
+}: {
+  w: RNDimensionValue;
+  h: number;
+  r?: number;
+  color: string;
+}) {
   return (
     <View
       style={{
         width: w,
         height: h,
         borderRadius: r,
-        backgroundColor: tokens.colors.surfaceLight,
+        backgroundColor: color,
       }}
     />
   );
 }
 
-function SkeletonCard() {
+function SkeletonCard({
+  theme,
+  styles,
+}: {
+  theme: ReturnType<typeof useAppTheme>;
+  styles: ReturnType<typeof createSkeletonStyles>;
+}) {
   return (
-    <View style={ui.card}>
-      <Bar w={60} h={4} r={4} />
-      <View style={ui.row}>
-        <View style={ui.col}>
-          <View style={ui.teamRow}>
-            <Bar w={24} h={24} r={12} />
-            <Bar w={140} h={14} r={6} />
+    <View style={styles.card}>
+      <Bar w={60} h={4} r={4} color={theme.colors.surfaceAlt} />
+      <View style={styles.row}>
+        <View style={styles.col}>
+          <View style={styles.teamRow}>
+            <Bar w={24} h={24} r={12} color={theme.colors.surfaceAlt} />
+            <Bar w={140} h={14} r={6} color={theme.colors.surfaceAlt} />
           </View>
-          <View style={ui.teamRow}>
-            <Bar w={24} h={24} r={12} />
-            <Bar w={120} h={14} r={6} />
+          <View style={styles.teamRow}>
+            <Bar w={24} h={24} r={12} color={theme.colors.surfaceAlt} />
+            <Bar w={120} h={14} r={6} color={theme.colors.surfaceAlt} />
           </View>
         </View>
-        <Bar w={48} h={16} r={6} />
+        <Bar w={48} h={16} r={6} color={theme.colors.surfaceAlt} />
       </View>
     </View>
   );
 }
 
-function SkeletonMatchList() {
+function SkeletonMatchList({
+  theme,
+  styles,
+}: {
+  theme: ReturnType<typeof useAppTheme>;
+  styles: ReturnType<typeof createSkeletonStyles>;
+}) {
   return (
-    <View style={ui.container}>
-      <View style={ui.header}>
-        <Bar w={120} h={16} r={8} />
+    <View style={styles.container}>
+      <View style={styles.header}>
+        <Bar w={120} h={16} r={8} color={theme.colors.surfaceAlt} />
       </View>
-      <SkeletonCard />
-      <SkeletonCard />
-      <SkeletonCard />
+      <SkeletonCard theme={theme} styles={styles} />
+      <SkeletonCard theme={theme} styles={styles} />
+      <SkeletonCard theme={theme} styles={styles} />
 
-      <View style={ui.header}>
-        <Bar w={100} h={16} r={8} />
+      <View style={styles.header}>
+        <Bar w={100} h={16} r={8} color={theme.colors.surfaceAlt} />
       </View>
-      <SkeletonCard />
-      <SkeletonCard />
+      <SkeletonCard theme={theme} styles={styles} />
+      <SkeletonCard theme={theme} styles={styles} />
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  caption: { color: tokens.colors.textSecondary, marginTop: tokens.spacing.md, textAlign: 'center' },
-  container: { paddingVertical: tokens.spacing.md },
-});
+type SkeletonStyles = {
+  card: ViewStyle;
+  col: ViewStyle;
+  container: ViewStyle;
+  header: ViewStyle;
+  row: ViewStyle;
+  teamRow: ViewStyle;
+};
 
-const ui = StyleSheet.create({
+const createSkeletonStyles = (theme: ReturnType<typeof useAppTheme>): SkeletonStyles => ({
   card: {
-    backgroundColor: tokens.colors.surface,
-    borderColor: tokens.colors.border,
-    borderRadius: tokens.radius.md,
-    borderWidth: 1,
-    marginHorizontal: tokens.spacing.md,
-    marginTop: tokens.spacing.xs,
-    padding: tokens.spacing.sm,
+    backgroundColor: theme.colors.transparent,
+    borderColor: theme.colors.glassBorder,
+    borderRadius: theme.radius.md,
+    borderWidth: StyleSheet.hairlineWidth,
+    marginBottom: theme.spacing.sm,
+    padding: theme.spacing.md,
   },
   col: { flex: 1 },
-  container: { paddingBottom: tokens.spacing.md },
+  container: { paddingBottom: theme.spacing.md },
   header: {
     alignItems: 'center',
-    backgroundColor: tokens.colors.surface,
-    borderBottomColor: tokens.colors.border,
-    borderBottomWidth: 1,
+    backgroundColor: theme.colors.transparent,
+    borderColor: theme.colors.glassBorder,
+    borderRadius: theme.radius.md,
+    borderWidth: StyleSheet.hairlineWidth,
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginTop: tokens.spacing.md,
-    paddingHorizontal: tokens.spacing.md,
-    paddingVertical: tokens.spacing.sm,
+    marginBottom: theme.spacing.sm,
+    paddingHorizontal: theme.spacing.md,
+    paddingVertical: theme.spacing.sm,
   },
   row: {
     alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginTop: tokens.spacing.xs,
+    marginTop: theme.spacing.xs,
   },
   teamRow: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: tokens.spacing.sm,
+    gap: theme.spacing.sm,
     paddingVertical: 6,
   },
 });

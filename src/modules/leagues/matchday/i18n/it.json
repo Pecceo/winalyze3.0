@@ -9,5 +9,23 @@
   "selectRoundNext": "Seleziona giornata successiva",
   "searchRoundPlaceholder": "Cerca giornata...",
   "selectRoundHint": "Apri il menu a tendina per scegliere la giornata",
-  "selectRoundItem": "Seleziona {{round}}"
+  "selectRoundItem": "Seleziona {{round}}",
+  "roundMenu": "Menu delle giornate",
+  "roundNumberLabel": "Giornata {{round}}",
+  "card": {
+    "accessibility": "Partita",
+    "hint": "Apri i dettagli della partita"
+  },
+  "status": {
+    "finished": "Finale",
+    "live": "Live"
+  },
+  "day": {
+    "accessibility": "Giornata {{day}}",
+    "toggleHint": "Tocca per espandere o comprimere le partite della giornata"
+  },
+  "nav": {
+    "prev": "Precedente",
+    "next": "Successiva"
+  }
 }

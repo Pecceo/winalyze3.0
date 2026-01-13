@@ -35,7 +35,14 @@ const MODULES = {
     eslint: { args: ['src/modules/match/completed/formations/**/*.{ts,tsx}'] },
     tsc: { args: ['-p', 'tsconfig.module-match-completed-formations.json', '--noEmit'] },
     jest: {
-      args: ['--config', 'src/modules/match/completed/formations/jest.config.cjs', '--ci', '--runInBand', '--detectOpenHandles', '--forceExit'],
+      args: [
+        '--config',
+        'src/modules/match/completed/formations/jest.config.cjs',
+        '--ci',
+        '--runInBand',
+        '--detectOpenHandles',
+        '--forceExit',
+      ],
       env: { JEST_COVERAGE_SCOPE: 'src/modules/match/completed/formations' },
     },
   },
@@ -154,7 +161,7 @@ const MODULES = {
         '--detectOpenHandles',
         '--testPathPatterns=src/modules/homepage/duels/__tests__',
       ],
-        env: { JEST_COVERAGE_SCOPE: 'src/modules/homepage/duels' },
+      env: { JEST_COVERAGE_SCOPE: 'src/modules/homepage/duels' },
     },
   },
 
@@ -309,6 +316,22 @@ const MODULES = {
     },
   },
 
+  'leagues-research': {
+    eslint: { args: ['src/modules/leagues/research/**/*.{ts,tsx}'] },
+    tsc: { args: ['-p', 'tsconfig.module-leagues-research.json', '--noEmit'] },
+    jest: {
+      args: [
+        '--config',
+        'jest.config.cjs',
+        '--ci',
+        '--runInBand',
+        '--detectOpenHandles',
+        '--testPathPatterns=src/modules/leagues/research/__tests__',
+      ],
+      env: { JEST_COVERAGE_SCOPE: 'src/modules/leagues/research', TMPDIR: '/tmp' },
+    },
+  },
+
   'leagues-teams': {
     eslint: { args: ['src/modules/leagues/teams/**/*.{ts,tsx}'] },
     tsc: { args: ['-p', 'tsconfig.module-leagues-teams.json', '--noEmit'] },
@@ -407,7 +430,9 @@ const normalizeJestArgs = (args = []) =>
 
 function usage(exitCode = 0) {
   const known = Object.keys(MODULES).sort().join(', ');
-  console.error(`\nUsage: node scripts/module-runner.js <lint|typecheck|test|verify> <module> [--force]\n\nKnown modules: ${known}\n`);
+  console.error(
+    `\nUsage: node scripts/module-runner.js <lint|typecheck|test|verify> <module> [--force]\n\nKnown modules: ${known}\n`,
+  );
   process.exit(exitCode);
 }
 
@@ -458,7 +483,8 @@ async function main() {
     const shouldForceExit = config?.jest?.skipForceExit ? false : true;
     const base = normalizeJestArgs(args);
     if (force) return shouldForceExit ? [...base, '--forceExit'] : base;
-    if (cmd === 'test' || cmd === 'verify') return shouldForceExit ? [...base, '--forceExit'] : base;
+    if (cmd === 'test' || cmd === 'verify')
+      return shouldForceExit ? [...base, '--forceExit'] : base;
     return base;
   };
 
@@ -483,7 +509,8 @@ async function main() {
   if (cmd === 'verify') {
     if (!skipLint && config.eslint) await run('npx', ['eslint', ...config.eslint.args]);
     if (!skipTypecheck && config.tsc) await run('npx', ['tsc', ...config.tsc.args]);
-    if (!skipTest && config.jest) await run('npx', ['jest', ...jestArgsWithForce(config.jest.args)], { env: config.jest.env });
+    if (!skipTest && config.jest)
+      await run('npx', ['jest', ...jestArgsWithForce(config.jest.args)], { env: config.jest.env });
     return;
   }
 

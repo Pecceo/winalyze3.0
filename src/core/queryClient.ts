@@ -1,7 +1,22 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persister';
 import { persistQueryClient } from '@tanstack/query-persist-client-core';
+import { createSyncStoragePersister } from '@tanstack/query-sync-storage-persister';
 import { QueryClient } from '@tanstack/react-query';
+import type { Query } from '@tanstack/react-query';
+import * as SecureStore from 'expo-secure-store';
+
+const PERSIST_KEY = 'rq-cache-v2';
+const PERSIST_BUSTER = 'v2';
+const PERSIST_MAX_AGE = 1000 * 60 * 60 * 24; // 24 ore
+const MMKV_ID = 'rq-cache';
+const ENCRYPTION_KEY_STORAGE = 'winalyze:mmkv:query-cache-key';
+
+const PERSIST_LEAGUES_MODULES = new Set([
+  'standings',
+  'teams',
+  'matchday',
+  'performance',
+  'referee',
+]);
 
 export const queryClient = new QueryClient({
   defaultOptions: {
@@ -13,27 +28,87 @@ export const queryClient = new QueryClient({
   },
 });
 
-// Abilita persistenza cache (best-effort, non blocca se fallisce o in ambiente test)
-try {
-  const persister = createAsyncStoragePersister({
-    storage: AsyncStorage,
-    throttleTime: 1000,
-    key: 'rq-cache-v1',
-  });
+let persistenceReady = false;
 
-  // maxAge: evita dati troppo vecchi (2 ore)
-  const [, restore] = persistQueryClient({
-    // cast per evitare mismatch di pacchetto tra react-query e core
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    queryClient: queryClient as unknown as any,
-    persister,
-    maxAge: 1000 * 60 * 60 * 2,
-    buster: 'v1',
-  });
-  // Ignora eventuali errori di ripristino (es. in test)
-  // eslint-disable-next-line @typescript-eslint/no-floating-promises
-  (restore as Promise<void>).catch(() => {});
-  // opzionale: si può usare unsubscribe() su un teardown dell'app se necessario
-} catch {
-  // ignore
+const generateRandomKey = (size = 32) => {
+  const bytes = new Uint8Array(size);
+  if (globalThis.crypto?.getRandomValues) {
+    globalThis.crypto.getRandomValues(bytes);
+  } else {
+    const message = 'generateRandomKey: globalThis.crypto.getRandomValues is not available';
+    // Prefer failing fast to avoid predictable keys
+    console.error(message);
+    throw new Error(message);
+  }
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+};
+
+const getOrCreateEncryptionKey = async () => {
+  try {
+    const existing = await SecureStore.getItemAsync(ENCRYPTION_KEY_STORAGE);
+    if (existing) return existing;
+    const next = generateRandomKey(32);
+    await SecureStore.setItemAsync(ENCRYPTION_KEY_STORAGE, next, {
+      keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY,
+    });
+    return next;
+  } catch {
+    return null;
+  }
+};
+
+const shouldPersistQuery = (query: Query) => {
+  if (query.state.status !== 'success') return false;
+  const metaPersist = (query.meta as { persist?: boolean } | undefined)?.persist;
+  if (metaPersist === false) return false;
+  if (metaPersist === true) return true;
+  const key = query.queryKey;
+  if (!Array.isArray(key) || key.length === 0) return false;
+  const root = String(key[0]);
+  if (root === 'leagues_statistics') return true;
+  if (root !== 'leagues') return false;
+  const moduleKey = String(key[1] ?? '');
+  if (moduleKey === 'research') {
+    return String(key[2] ?? '') === 'basePlayers';
+  }
+  return PERSIST_LEAGUES_MODULES.has(moduleKey);
+};
+
+export async function initQueryClientPersistence() {
+  if (persistenceReady || process.env.NODE_ENV === 'test') return;
+  persistenceReady = true;
+
+  try {
+    const encryptionKey = await getOrCreateEncryptionKey();
+    const { MMKV } = await import('react-native-mmkv');
+    const storage = new MMKV({
+      id: MMKV_ID,
+      encryptionKey: encryptionKey ?? undefined,
+    });
+
+    const persister = createSyncStoragePersister({
+      storage: {
+        getItem: (key) => storage.getString(key) ?? null,
+        setItem: (key, value) => storage.set(key, value),
+        removeItem: (key) => storage.delete(key),
+      },
+      throttleTime: 1000,
+      key: PERSIST_KEY,
+    });
+
+    const [, restore] = persistQueryClient({
+      // cast per evitare mismatch di pacchetto tra react-query e core
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      queryClient: queryClient as unknown as any,
+      persister,
+      maxAge: PERSIST_MAX_AGE,
+      buster: PERSIST_BUSTER,
+      dehydrateOptions: { shouldDehydrateQuery: shouldPersistQuery },
+    });
+
+    // Ignora eventuali errori di ripristino (es. in test o storage vuoto)
+    (restore as Promise<void>).catch(() => {});
+  } catch {
+    // ignore
+  }
 }

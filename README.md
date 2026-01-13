@@ -40,8 +40,6 @@ To learn more about developing your project with Expo, look at the following res
 
 Join our community of developers creating universal apps.
 
-
-
 ## Modulo Leagues Performance – Hook `useTeamPerformance`
 
 API principale per la schermata Performance delle leghe. Ritorna stato + azioni:
@@ -69,29 +67,24 @@ const {
 
 Caratteristiche chiave:
 
-
 Per stato vuoto usare il componente `EmptyState` (testID `performance-empty`).
-
 
 ## Scripts: policy e qualità
 
 Questo repo usa un approccio “module-first” per lint/typecheck/test, per evitare duplicazioni e quoting complesso in `package.json`.
 
-
-   - `npm run module:verify -- <modulo>`
-   - `npm run module:lint -- <modulo>`
-   - `npm run module:typecheck -- <modulo>`
+- `npm run module:verify -- <modulo>`
+- `npm run module:lint -- <modulo>`
+- `npm run module:typecheck -- <modulo>`
 - Test di un modulo:
-   - `npm run module:test -- <modulo>`
-   - `npm run module:test -- <modulo> --force` (aggiunge `--forceExit`)
+  - `npm run module:test -- <modulo>`
+  - `npm run module:test -- <modulo> --force` (aggiunge `--forceExit`)
 
+- Esegue `module:verify` su _tutti_ i moduli registrati in `scripts/module-runner.js`:
+  - `npm run verify:ci`
 
-- Esegue `module:verify` su *tutti* i moduli registrati in `scripts/module-runner.js`:
-   - `npm run verify:ci`
-
-
-- Esegue `module:verify` completo (lint + typecheck + test) su *tutti* i moduli:
-   - `npm run verify:ci:strict`
+- Esegue `module:verify` completo (lint + typecheck + test) su _tutti_ i moduli:
+  - `npm run verify:ci:strict`
 - `--skip-typecheck`
 - `--skip-test`
 - `npm run module:verify -- leagues-teams`
@@ -106,13 +99,12 @@ Nota: per evitare che `package.json` esploda con centinaia di righe, gli alias v
 
 ### Aggiungere un nuovo modulo
 
-1) Crea/aggiorna il tsconfig di modulo se serve (es. `tsconfig.module-<area>-<nome>.json`).
-2) Registra il modulo in `scripts/module-runner.js` (chiave in kebab-case) con:
-    - `eslint.args` (glob o path)
-    - `tsc.args` (di solito `-p <tsconfig> --noEmit`)
-    - `jest.args` (quando ci sono test)
-3) (Opzionale) Aggiungi alias legacy in `package.json` se vuoi mantenere comandi “storici” per quel modulo.
-
+1. Crea/aggiorna il tsconfig di modulo se serve (es. `tsconfig.module-<area>-<nome>.json`).
+2. Registra il modulo in `scripts/module-runner.js` (chiave in kebab-case) con:
+   - `eslint.args` (glob o path)
+   - `tsc.args` (di solito `-p <tsconfig> --noEmit`)
+   - `jest.args` (quando ci sono test)
+3. (Opzionale) Aggiungi alias legacy in `package.json` se vuoi mantenere comandi “storici” per quel modulo.
 
 ```
 winalyze
@@ -2832,7 +2824,7 @@ winalyze
 │     ├─ react-logo@3x.png
 │     ├─ splash-icon.png
 │     ├─ stylized-a-logo.png
-│     └─ winAlyze-logo.png
+│     └─ winalyze-logo.png
 ├─ babel.config.js
 ├─ CODEOWNERS
 ├─ coverage

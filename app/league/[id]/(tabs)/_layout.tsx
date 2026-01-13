@@ -3,10 +3,9 @@ import { withLayoutContext } from 'expo-router';
 import React from 'react';
 import { StyleSheet } from 'react-native';
 
+import { useLeagueContext } from '@/app-lib/league/LeagueContext';
 import { useAppTheme } from '@/core/theme';
 import { ld } from '@/src/modules/leagues/detail/i18n/register';
-
-import { useLeagueContext } from '@/app-lib/league/LeagueContext';
 
 const TopTabs = withLayoutContext(createMaterialTopTabNavigator().Navigator);
 
@@ -53,6 +52,7 @@ export default function LeagueTabsLayout() {
         tabBarIndicatorStyle: { backgroundColor: indicatorColor },
         tabBarActiveTintColor: activeTint,
         tabBarInactiveTintColor: inactiveTint,
+        swipeEnabled: false,
         tabBarScrollEnabled: true,
         tabBarItemStyle: { width: 'auto' },
         tabBarLabelStyle: {
@@ -71,6 +71,7 @@ export default function LeagueTabsLayout() {
         options={{ title: ld('tabs.performance', 'Rendimenti') }}
       />
       <TopTabs.Screen name="referee" options={{ title: ld('tabs.referee', 'Arbitri') }} />
+      <TopTabs.Screen name="research" options={{ title: ld('tabs.research', 'Ricerca') }} />
       <TopTabs.Screen name="quotes" options={{ title: ld('tabs.quotes', 'Quote') }} />
     </TopTabs>
   );

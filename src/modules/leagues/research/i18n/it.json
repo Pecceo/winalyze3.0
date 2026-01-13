@@ -1,0 +1,39 @@
+{
+  "categories": {
+    "inceppato": "Inceppato",
+    "graziato": "Graziato"
+  },
+  "filters": {
+    "minMatches": "Minimo partite giocate",
+    "matchesSinceGoal": "Partite senza Gol",
+    "matchesSinceCard": "Partite senza Cartellino",
+    "avgShotsOnTarget": "Media tiri in porta",
+    "avgFoulsCommitted": "Media falli commessi"
+  },
+  "description": "Seleziona i filtri per trovare i giocatori più in ritardo.",
+  "position": {
+    "label": "Posizione",
+    "defender": "D",
+    "midfielder": "C",
+    "attacker": "A"
+  },
+  "units": {
+    "matches": "partite",
+    "minutes": "min"
+  },
+  "searchButton": "Ricerca",
+  "loadingTitle": "Ricerca in corso",
+  "errorTitle": "Errore",
+  "errorSubtitle": "Si è verificato un errore.",
+  "retryLabel": "Riprova",
+  "resultsTitle": "Risultati",
+  "resultsCount": "{{count}} giocatori",
+  "emptyTitle": "Nessun risultato",
+  "emptySubtitle": "Regola i filtri e riprova.",
+  "table": {
+    "player": "Giocatore",
+    "delay": "Ritardo",
+    "last": "Ultima volta",
+    "next": "Prossima partita"
+  }
+}

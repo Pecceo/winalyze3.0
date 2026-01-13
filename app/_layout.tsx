@@ -1,4 +1,4 @@
-/* eslint-disable no-console, import/order, react-native/no-color-literals */
+/* eslint-disable import/order */
 
 import React, { useEffect, useMemo, useState, useRef } from 'react';
 import { Alert, View, StyleSheet } from 'react-native';
@@ -10,7 +10,7 @@ import { ThemeProvider as NavigationThemeProvider } from '@react-navigation/nati
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { PaperProvider } from 'react-native-paper';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { queryClient } from '../src/core/queryClient';
+import { initQueryClientPersistence, queryClient } from '../src/core/queryClient';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { SupabaseAuthProvider } from '../src/core/auth/SupabaseAuthProvider';
@@ -32,8 +32,7 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
 });
 
-const REANIMATED_WARN_FRAGMENT =
-  "shared value's .value inside reanimated inline style";
+const REANIMATED_WARN_FRAGMENT = "shared value's .value inside reanimated inline style";
 
 if (__DEV__) {
   const globalState = globalThis as { __reanimatedWarnPatched?: boolean };
@@ -61,7 +60,6 @@ if (__DEV__) {
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
-
 
 function InitialLayout() {
   const [loaded] = useFonts({
@@ -297,7 +295,10 @@ function AppStack() {
       />
       <Stack.Screen
         name="league"
-        options={{ contentStyle: { backgroundColor: appTheme.colors.transparent } }}
+        options={{
+          contentStyle: { backgroundColor: appTheme.colors.transparent },
+          gestureEnabled: false,
+        }}
       />
       <Stack.Screen name="team" />
       <Stack.Screen name="player" />
@@ -311,6 +312,10 @@ export function RootLayout() {
   // Initialize logger / Sentry once on mount (async init inside logger)
   useEffect(() => {
     logger.init({ dsn: process.env.EXPO_PUBLIC_SENTRY_DSN, environment: process.env.NODE_ENV });
+  }, []);
+
+  useEffect(() => {
+    void initQueryClientPersistence();
   }, []);
 
   return (

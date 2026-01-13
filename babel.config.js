@@ -14,6 +14,7 @@ module.exports = function (api) {
             '@/src': './src',
             '@/app': './app',
             '@/app-lib': './src/app-lib',
+            '@/assets': './assets',
           },
           extensions: ['.ios.js', '.android.js', '.js', '.ts', '.tsx', '.json'],
         },

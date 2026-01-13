@@ -10,6 +10,7 @@ export default function LeagueLayout() {
         headerShown: false,
         contentStyle: { backgroundColor: theme.colors.transparent },
         animation: 'slide_from_right',
+        gestureEnabled: false,
       }}
     />
   );

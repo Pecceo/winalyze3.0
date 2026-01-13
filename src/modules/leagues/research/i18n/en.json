@@ -1,0 +1,39 @@
+{
+  "categories": {
+    "inceppato": "Stalled",
+    "graziato": "Spared"
+  },
+  "filters": {
+    "minMatches": "Minimum matches played",
+    "matchesSinceGoal": "Matches without goals",
+    "matchesSinceCard": "Matches without cards",
+    "avgShotsOnTarget": "Shots on target average",
+    "avgFoulsCommitted": "Fouls committed average"
+  },
+  "description": "Set the filters to find players with the highest delay.",
+  "position": {
+    "label": "Position",
+    "defender": "D",
+    "midfielder": "M",
+    "attacker": "F"
+  },
+  "units": {
+    "matches": "matches",
+    "minutes": "min"
+  },
+  "searchButton": "Search",
+  "loadingTitle": "Search in progress",
+  "errorTitle": "Error",
+  "errorSubtitle": "Something went wrong.",
+  "retryLabel": "Retry",
+  "resultsTitle": "Results",
+  "resultsCount": "{{count}} players",
+  "emptyTitle": "No results",
+  "emptySubtitle": "Adjust the filters and try again.",
+  "table": {
+    "player": "Player",
+    "delay": "Delay",
+    "last": "Last time",
+    "next": "Next match"
+  }
+}

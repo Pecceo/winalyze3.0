@@ -1,0 +1,90 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { getSupabaseClient } from '@/core/supabase';
+import { getTeamLeaders } from '@/modules/team/overview/services/getTeamLeaders';
+
+jest.mock('@/core/supabase', () => {
+  let scenario: any = { result: { data: [], error: null } };
+  const setScenario = (s: any) => (scenario = s);
+
+  const builder = {
+    select: () => builder,
+    eq: () => builder,
+    then: (resolve: any) => resolve(scenario.result),
+  };
+
+  const client: any = {
+    __setScenario: setScenario,
+    from: () => builder,
+  };
+
+  return { __esModule: true, getSupabaseClient: () => client };
+});
+
+jest.mock('@/core/logger/logger', () => ({
+  logger: { info: jest.fn(), warn: jest.fn(), error: jest.fn() },
+}));
+
+function setSupabaseScenario(s: any) {
+  const client = getSupabaseClient();
+  client.__setScenario(s);
+}
+
+describe('getTeamLeaders', () => {
+  it('returns leaders for goals, assists, and rating', async () => {
+    setSupabaseScenario({
+      result: {
+        data: [
+          {
+            player_id: 1,
+            matches_played: 10,
+            total_goals: 5,
+            total_assists: 1,
+            rating_avg: 7.1,
+            players: { id: 1, name: 'Player A', display_name: 'Player A', image_path: null },
+          },
+          {
+            player_id: 2,
+            matches_played: 6,
+            total_goals: 2,
+            total_assists: 4,
+            rating_avg: '8.2',
+            players: { id: 2, name: 'Player B', display_name: null, image_path: 'b.png' },
+          },
+          {
+            player_id: 3,
+            matches_played: 4,
+            total_goals: 10,
+            total_assists: 10,
+            rating_avg: 9.0,
+            players: { id: 3, name: 'Player C', display_name: null, image_path: null },
+          },
+        ],
+        error: null,
+      },
+    });
+
+    const leaders = await getTeamLeaders('10', 99);
+
+    const goalsLeader = leaders.find((l) => l.metric === 'goals');
+    const assistsLeader = leaders.find((l) => l.metric === 'assists');
+    const ratingLeader = leaders.find((l) => l.metric === 'rating');
+
+    expect(goalsLeader?.name).toBe('Player A');
+    expect(goalsLeader?.value).toBe(5);
+    expect(assistsLeader?.name).toBe('Player B');
+    expect(assistsLeader?.value).toBe(4);
+    expect(ratingLeader?.name).toBe('Player B');
+    expect(ratingLeader?.value).toBeCloseTo(8.2, 1);
+  });
+
+  it('returns [] when team id is invalid', async () => {
+    const leaders = await getTeamLeaders('not-a-number');
+    expect(leaders).toEqual([]);
+  });
+
+  it('returns [] on query error', async () => {
+    setSupabaseScenario({ result: { data: null, error: new Error('db') } });
+    const leaders = await getTeamLeaders('10');
+    expect(leaders).toEqual([]);
+  });
+});

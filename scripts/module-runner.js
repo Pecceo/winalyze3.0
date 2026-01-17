@@ -383,6 +383,17 @@ const MODULES = {
   'team-overview': {
     eslint: { args: ['src/modules/team/overview/**/*.{ts,tsx,js,jsx}'] },
     tsc: { args: ['-p', 'tsconfig.module-team-overview.json', '--noEmit'] },
+    jest: {
+      args: [
+        '--config',
+        'jest.config.cjs',
+        '--ci',
+        '--runInBand',
+        '--detectOpenHandles',
+        '--testPathPatterns=src/modules/team/overview/tests',
+      ],
+      env: { JEST_COVERAGE_SCOPE: 'src/modules/team/overview', TMPDIR: '/tmp' },
+    },
   },
 
   'team-roster': {

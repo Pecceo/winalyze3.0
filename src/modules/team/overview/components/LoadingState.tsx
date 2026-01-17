@@ -2,9 +2,33 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { COLORS, RADII, SPACING } from '../constants';
+import { useAppTheme } from '@/core/theme';
 
 export function LoadingState({ message }: { message: string }) {
+  const theme = useAppTheme();
+  const styles = StyleSheet.create({
+    caption: { color: theme.colors.textMuted, marginTop: theme.spacing.md, textAlign: 'center' },
+    container: { padding: theme.spacing.lg },
+    heroCard: {
+      backgroundColor: theme.colors.border,
+      borderRadius: theme.radius.md,
+      height: 140,
+      marginBottom: theme.spacing.lg,
+    },
+    row: {
+      backgroundColor: theme.colors.border,
+      borderRadius: theme.radius.sm,
+      height: 44,
+      marginBottom: theme.spacing.sm,
+    },
+    sectionTitle: {
+      backgroundColor: theme.colors.border,
+      borderRadius: theme.radius.sm,
+      height: 16,
+      marginBottom: theme.spacing.sm,
+      width: '50%',
+    },
+  });
   return (
     <View style={styles.container} accessibilityRole="progressbar" accessibilityLabel={message}>
       <View style={styles.heroCard} />
@@ -15,27 +39,3 @@ export function LoadingState({ message }: { message: string }) {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  caption: { color: COLORS.muted, marginTop: SPACING.md, textAlign: 'center' },
-  container: { padding: SPACING.lg },
-  heroCard: {
-    backgroundColor: COLORS.border,
-    borderRadius: RADII.md,
-    height: 140,
-    marginBottom: SPACING.lg,
-  },
-  row: {
-    backgroundColor: COLORS.border,
-    borderRadius: RADII.sm,
-    height: 44,
-    marginBottom: SPACING.sm,
-  },
-  sectionTitle: {
-    backgroundColor: COLORS.border,
-    borderRadius: RADII.sm,
-    height: 16,
-    marginBottom: SPACING.sm,
-    width: '50%',
-  },
-});

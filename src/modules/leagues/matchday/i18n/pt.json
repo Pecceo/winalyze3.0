@@ -1,0 +1,40 @@
+{
+  "empty": "Nenhuma partida disponível para esta rodada",
+  "emptyForRound": "Nenhuma partida disponível para {{round}}",
+  "error": "Ocorreu um erro",
+  "loading": "Carregando partidas...",
+  "disabled": "Função temporariamente desativada",
+  "selectRound": "Selecionar rodada",
+  "selectRoundPrev": "Selecionar rodada anterior",
+  "selectRoundNext": "Selecionar próxima rodada",
+  "searchRoundPlaceholder": "Buscar rodada...",
+  "selectRoundHint": "Abra o menu para escolher a rodada",
+  "selectRoundItem": "Selecionar {{round}}",
+  "roundMenu": "Menu de rodadas",
+  "roundNumberLabel": "Rodada {{round}}",
+  "card": {
+    "accessibility": "Partida",
+    "hint": "Abrir detalhes da partida"
+  },
+  "status": {
+    "finished": "Final",
+    "live": "Ao vivo"
+  },
+  "day": {
+    "accessibility": "Rodada {{day}}",
+    "toggleHint": "Toque para expandir ou recolher as partidas da rodada"
+  },
+  "nav": {
+    "prev": "Anterior",
+    "next": "Próxima"
+  },
+  "weekdays": {
+    "monday": "Segunda-feira",
+    "tuesday": "Terça-feira",
+    "wednesday": "Quarta-feira",
+    "thursday": "Quinta-feira",
+    "friday": "Sexta-feira",
+    "saturday": "Sábado",
+    "sunday": "Domingo"
+  }
+}

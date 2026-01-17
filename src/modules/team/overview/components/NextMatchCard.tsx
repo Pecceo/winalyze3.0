@@ -8,25 +8,69 @@ import { Surface, TouchableRipple } from 'react-native-paper';
 
 // Import helper/utilità
 import { t } from '@/core/i18n';
+import { useAppTheme } from '@/core/theme';
 
-// Import stili o tema
-import { COLORS, RADII, SPACING, TYPO } from '../constants';
 import { to } from '../i18n/register';
 // Import tipi pubblici del modulo
 import type { FixtureRow } from '../types';
 
-// Costante locale di accento per il bordo sinistro della card
-const ACCENT = '#3b82f6';
-
 export function NextMatchCard({ match }: { match: FixtureRow }) {
   const router = useRouter();
+  const theme = useAppTheme();
+  const styles = StyleSheet.create({
+    card: {
+      backgroundColor: theme.colors.surface,
+      borderRadius: theme.radius.md,
+      elevation: 2,
+    },
+    cardContent: { padding: theme.spacing.md },
+    cardInner: {
+      borderRadius: theme.radius.md,
+      overflow: 'hidden',
+    },
+    centerCol: { alignItems: 'center', flex: 1 },
+    content: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
+    date: { color: theme.colors.textPrimary, fontSize: theme.fontSizes.sm, fontWeight: '600' },
+    leftBorder: {
+      borderBottomLeftRadius: theme.radius.md,
+      borderTopLeftRadius: theme.radius.md,
+      bottom: 0,
+      left: 0,
+      position: 'absolute',
+      top: 0,
+      width: 4,
+    },
+    logo: { borderRadius: 14, height: 28, marginBottom: theme.spacing.xs, width: 28 },
+    teamCol: { alignItems: 'center', flex: 2 },
+    teamName: {
+      color: theme.colors.textPrimary,
+      fontSize: theme.fontSizes.sm,
+      textAlign: 'center',
+    },
+    time: { color: theme.colors.textPrimary, fontSize: theme.fontSizes.sm, marginTop: 2 },
+    title: {
+      color: theme.colors.textPrimary,
+      fontSize: theme.fontSizes.lg,
+      fontWeight: '600',
+      marginBottom: theme.spacing.sm,
+    },
+    touch: { borderRadius: theme.radius.md },
+    vs: {
+      color: theme.colors.textPrimary,
+      fontSize: theme.fontSizes.md,
+      fontWeight: '500',
+      marginTop: theme.spacing.xs,
+    },
+    wrapper: { marginBottom: theme.spacing.md },
+  });
+  const accent = theme.colors.info;
   return (
     <View style={styles.wrapper}>
       <Surface style={styles.card} elevation={2}>
         <View style={styles.cardInner}>
           <TouchableRipple onPress={() => router.push(`/match/${match.id}`)} style={styles.touch}>
             <View style={styles.cardContent}>
-              <View style={[styles.leftBorder, { backgroundColor: ACCENT }]} />
+              <View style={[styles.leftBorder, { backgroundColor: accent }]} />
               <Text style={styles.title}>{to('next.title', 'Prossima Partita')}</Text>
               <View style={styles.content}>
                 <View style={styles.teamCol}>
@@ -71,41 +115,3 @@ export function NextMatchCard({ match }: { match: FixtureRow }) {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  card: {
-    backgroundColor: COLORS.surface,
-    borderRadius: RADII.md,
-    elevation: 2,
-  },
-  cardInner: {
-    borderRadius: RADII.md,
-    overflow: 'hidden',
-  },
-  cardContent: { padding: SPACING.md },
-  centerCol: { alignItems: 'center', flex: 1 },
-  content: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
-  date: { color: COLORS.text, fontSize: TYPO.small, fontWeight: '600' },
-  leftBorder: {
-    borderBottomLeftRadius: RADII.md,
-    borderTopLeftRadius: RADII.md,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
-    top: 0,
-    width: 4,
-  },
-  logo: { borderRadius: 14, height: 28, marginBottom: SPACING.xs, width: 28 },
-  teamCol: { alignItems: 'center', flex: 2 },
-  teamName: { color: COLORS.text, fontSize: TYPO.small, textAlign: 'center' },
-  time: { color: COLORS.text, fontSize: TYPO.small, marginTop: 2 },
-  title: {
-    color: COLORS.text,
-    fontSize: TYPO.heading,
-    fontWeight: '600',
-    marginBottom: SPACING.sm,
-  },
-  vs: { color: COLORS.text, fontSize: TYPO.lead, fontWeight: '500', marginTop: SPACING.xs },
-  touch: { borderRadius: RADII.md },
-  wrapper: { marginBottom: SPACING.md },
-});

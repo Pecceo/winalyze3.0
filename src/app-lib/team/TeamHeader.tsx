@@ -1,131 +1,224 @@
 import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { ArrowLeft, Home } from 'lucide-react-native';
-import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { ArrowLeft, Building2, CalendarClock, Home } from 'lucide-react-native';
+import React, { useMemo } from 'react';
+import { StyleSheet, View, type ColorValue } from 'react-native';
 import { IconButton } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { UI } from '@/src/modules/team/statistics/constants/ui';
-import { translateCountryName } from '@/src/shared/i18n/country';
+import { Text, useAppTheme } from '@/core/theme';
+import { STADIUM_ICON_BLACK, STADIUM_ICON_WHITE } from '@/shared/assets/images';
+import { t } from '@/src/core/i18n';
+import { isHttpUrl } from '@/src/shared/utils/url';
 
 import { useTeamContext } from './TeamContext';
+
+const normalizeHexColor = (value?: string | null): string | undefined => {
+  if (!value) return undefined;
+  const trimmed = value.trim();
+  if (!trimmed) return undefined;
+  const normalized = trimmed.startsWith('#') ? trimmed : `#${trimmed}`;
+  if (!/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(normalized)) return undefined;
+  if (normalized.length === 4) {
+    const [, r, g, b] = normalized;
+    return `#${r}${r}${g}${g}${b}${b}`;
+  }
+  return normalized;
+};
+
+const withAlpha = (hex: string, alpha: number): string => {
+  const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+  if (!m) return hex;
+  const r = parseInt(m[1], 16);
+  const g = parseInt(m[2], 16);
+  const b = parseInt(m[3], 16);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+};
 
 export function TeamHeader() {
   const team = useTeamContext();
   const teamData = team?.teamData;
+  const theme = useAppTheme();
   const insets = useSafeAreaInsets();
+  const displayName = useMemo(() => {
+    const name = teamData?.name;
+    return name && name !== 'undefined' ? name : t('common.unknown');
+  }, [teamData?.name]);
+  const logoUri = useMemo(() => {
+    const logo = teamData?.logo ?? undefined;
+    if (isHttpUrl(logo)) return logo as string;
+    return undefined;
+  }, [teamData?.logo]);
+  const resolvedPrimary = useMemo(
+    () => normalizeHexColor(teamData?.primaryColor),
+    [teamData?.primaryColor],
+  );
+  const resolvedText = useMemo(() => normalizeHexColor(teamData?.textColor), [teamData?.textColor]);
 
   if (!teamData) {
     return null;
   }
+  const textPrimary = resolvedText ?? theme.colors.textPrimary;
+  const textSecondary = resolvedText ? withAlpha(resolvedText, 0.72) : theme.colors.textSecondary;
+  const skeletonBase = resolvedText ?? theme.colors.textPrimary;
+  const skeletonColor = withAlpha(skeletonBase, theme.mode === 'dark' ? 0.18 : 0.12);
+  const textHex = resolvedText?.toLowerCase();
+  const useBlackIcons = textHex === '#000000';
+  const iconColor = useBlackIcons ? '#000000' : '#FFFFFF';
+  const stadiumIconSource = useBlackIcons ? STADIUM_ICON_BLACK : STADIUM_ICON_WHITE;
+  const backgroundColors = useMemo<[ColorValue, ColorValue]>(() => {
+    const primary = resolvedPrimary ?? theme.colors.surface;
+    return [primary, primary];
+  }, [resolvedPrimary, theme.colors.surface]);
+  const logoSize = Math.round(theme.spacing['8xl']);
+  const metaIconSize = Math.round(theme.fontSizes.lg);
+  const stadiumIconSize = Math.round(theme.spacing['2xl']);
+  const foundedIconSize = Math.round(theme.fontSizes.xl);
+  const rankLabel = teamData.leaguePosition
+    ? `${teamData.leaguePosition}° in classifica${
+        teamData.leagueName ? ` ${teamData.leagueName}` : ''
+      }`
+    : 'Classifica non disponibile';
+  const cityLabel = teamData.city || 'N/A';
+  const stadiumLabel = teamData.venue_name || 'N/A';
+  const foundedLabel =
+    teamData.founded !== null && teamData.founded !== undefined ? String(teamData.founded) : 'N/A';
+  const styles = StyleSheet.create({
+    headerBackground: {
+      paddingBottom: theme.spacing.sm,
+      width: '100%',
+    },
+    headerBar: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      paddingBottom: theme.spacing.xs,
+      paddingHorizontal: theme.spacing.sm,
+    },
+    headerBarTitle: {
+      color: textPrimary,
+      fontFamily: theme.textVariants.label.fontFamily,
+      fontSize: theme.fontSizes.lg,
+      textAlign: 'center',
+    },
+    headerBarTitleWrap: {
+      alignItems: 'center',
+      flex: 1,
+      minWidth: 0,
+    },
+    headerRow: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      paddingHorizontal: theme.spacing.sm,
+      paddingTop: 0,
+    },
+    headerText: {
+      flex: 1,
+      marginLeft: theme.spacing.md,
+    },
+    iconButton: { margin: 0 },
+    logo: {
+      borderRadius: theme.radius.md,
+      height: logoSize,
+      width: logoSize,
+    },
+    logoPlaceholder: {
+      backgroundColor: skeletonColor,
+      borderRadius: theme.radius.md,
+      height: logoSize,
+      width: logoSize,
+    },
+    metaIconWrap: { marginRight: theme.spacing.xs },
+    metaRow: { alignItems: 'center', flexDirection: 'row', marginTop: theme.spacing.xs },
+    metaText: { color: textSecondary, fontSize: theme.fontSizes.sm },
+    rankText: { color: textSecondary, fontSize: theme.fontSizes.sm },
+    stadiumIcon: {
+      height: stadiumIconSize,
+      marginBottom: theme.spacing.xs,
+      width: stadiumIconSize,
+    },
+  });
+  const backgroundStyle = [
+    styles.headerBackground,
+    resolvedPrimary ? { backgroundColor: resolvedPrimary } : null,
+  ];
 
   return (
     <View>
-      <View style={[styles.header, { paddingTop: 16 + insets.top }]}>
-        <IconButton
-          icon={({ size, color }) => <ArrowLeft size={size} color={color} />}
-          size={24}
-          iconColor={UI.colors.text}
-          onPress={() => router.back()}
-          accessibilityLabel="Indietro"
-          style={styles.iconButton}
-        />
-        <IconButton
-          icon={({ size, color }) => <Home size={size} color={color} />}
-          size={24}
-          iconColor={UI.colors.text}
-          onPress={() => router.push('/')}
-          accessibilityLabel="Home"
-          style={styles.iconButton}
-        />
-      </View>
+      <LinearGradient
+        colors={backgroundColors}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={backgroundStyle}
+      >
+        <View style={[styles.headerBar, { paddingTop: theme.spacing.md + insets.top }]}>
+          <IconButton
+            icon={({ size, color }: { size: number; color: string }) => (
+              <ArrowLeft size={size} color={color} />
+            )}
+            size={24}
+            iconColor={textPrimary}
+            onPress={() => router.back()}
+            accessibilityLabel="Indietro"
+            style={styles.iconButton}
+          />
+          <View style={styles.headerBarTitleWrap}>
+            <Text style={styles.headerBarTitle} numberOfLines={1}>
+              {displayName}
+            </Text>
+          </View>
+          <IconButton
+            icon={({ size, color }: { size: number; color: string }) => (
+              <Home size={size} color={color} />
+            )}
+            size={24}
+            iconColor={textPrimary}
+            onPress={() => router.push('/')}
+            accessibilityLabel="Home"
+            style={styles.iconButton}
+          />
+        </View>
 
-      <View style={styles.teamHeader}>
-        <View style={styles.teamHeaderRow}>
-          {teamData.logo ? (
-            <Image
-              source={{ uri: String(teamData.logo) }}
-              style={styles.teamLogo}
-              contentFit="cover"
-              cachePolicy="memory-disk"
-            />
-          ) : null}
-          <View style={styles.flex1}>
-            <View style={styles.teamTitleRow}>
-              <Text style={styles.teamName}>{teamData.name}</Text>
-              <Text style={styles.teamFounded}>{teamData.founded || 'N/A'}</Text>
+        <View style={styles.headerRow}>
+          {logoUri ? (
+            <Image source={{ uri: logoUri }} style={styles.logo} contentFit="cover" />
+          ) : (
+            <View style={styles.logoPlaceholder} />
+          )}
+          <View style={styles.headerText}>
+            <Text style={styles.rankText} numberOfLines={2}>
+              {rankLabel}
+            </Text>
+            <View style={styles.metaRow}>
+              <View style={styles.metaIconWrap}>
+                <Building2 size={metaIconSize} color={iconColor} />
+              </View>
+              <Text style={styles.metaText} numberOfLines={1}>
+                {cityLabel}
+              </Text>
             </View>
-            <View style={styles.countryRow}>
-              {teamData.country?.flag_image ? (
-                <Image
-                  source={{ uri: String(teamData.country.flag_image) }}
-                  style={styles.countryFlag}
-                  contentFit="cover"
-                  cachePolicy="memory-disk"
-                />
-              ) : null}
-              <Text style={styles.countryText}>
-                {translateCountryName(teamData.country?.name ?? '')}
+            <View style={styles.metaRow}>
+              <View style={styles.metaIconWrap}>
+                <CalendarClock size={foundedIconSize} color={iconColor} />
+              </View>
+              <Text style={styles.metaText} numberOfLines={1}>
+                {foundedLabel}
+              </Text>
+            </View>
+            <View style={styles.metaRow}>
+              <Image
+                source={stadiumIconSource}
+                style={[styles.stadiumIcon, styles.metaIconWrap]}
+                contentFit="contain"
+              />
+              <Text style={styles.metaText} numberOfLines={2}>
+                {stadiumLabel}
               </Text>
             </View>
           </View>
         </View>
-
-        <View style={styles.teamInfoRow}>
-          <View style={styles.alignCenter}>
-            <Text style={styles.mutedTextSmall}>STADIO</Text>
-            <Text style={styles.teamInfoValue}>{teamData.venue_name || 'N/A'}</Text>
-          </View>
-
-          <View style={styles.alignCenter}>
-            <Text style={styles.mutedTextSmall}>CAPIENZA</Text>
-            <Text style={styles.teamInfoValue}>
-              {typeof teamData.venue_capacity === 'number'
-                ? teamData.venue_capacity.toLocaleString()
-                : teamData.venue_capacity
-                ? String(teamData.venue_capacity)
-                : 'N/A'}
-            </Text>
-          </View>
-        </View>
-      </View>
+      </LinearGradient>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  alignCenter: { alignItems: 'center' },
-  countryFlag: { borderRadius: 10, height: 20, marginRight: 8, width: 20 },
-  countryRow: { alignItems: 'center', flexDirection: 'row' },
-  countryText: { color: UI.colors.textMuted },
-  flex1: { flex: 1 },
-  header: {
-    alignItems: 'center',
-    backgroundColor: UI.colors.background,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    padding: 16,
-  },
-  iconButton: { margin: 0 },
-  mutedTextSmall: { color: UI.colors.textMuted, fontSize: 12 },
-  teamFounded: { color: UI.colors.textMuted, fontSize: 16, fontWeight: '500' },
-  teamHeader: { backgroundColor: UI.colors.background, marginBottom: 8, padding: 16 },
-  teamHeaderRow: { alignItems: 'flex-start', flexDirection: 'row', marginBottom: 16 },
-  teamInfoRow: {
-    borderTopColor: UI.colors.divider,
-    borderTopWidth: 1,
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    paddingVertical: 12,
-  },
-  teamInfoValue: { color: UI.colors.text, fontWeight: '500', marginTop: 4 },
-  teamLogo: { height: 60, marginRight: 16, width: 60 },
-  teamName: { color: UI.colors.text, flex: 1, fontSize: 24, fontWeight: 'bold' },
-  teamTitleRow: {
-    alignItems: 'flex-start',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: 4,
-  },
-});

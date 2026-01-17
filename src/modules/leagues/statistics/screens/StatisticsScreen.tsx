@@ -19,7 +19,7 @@ import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 import { MemoCategorySection as CategorySection } from '../components/CategorySection';
 import { LoadingState } from '../components/LoadingState';
 import { useCategoryModal } from '../hooks/useCategoryModal';
-import { CATEGORIES, useLeagueStatistics } from '../hooks/useLeagueStatistics';
+import { getCategories, useLeagueStatistics } from '../hooks/useLeagueStatistics';
 import { registerLeagueStatisticsI18n, ls } from '../i18n/register';
 import { getCategoryFormatter } from '../utils/formatters';
 
@@ -28,6 +28,7 @@ export function StatisticsScreen({ leagueId }: { leagueId: string }) {
   const { data, loading, error, refresh, failedCategories } = useLeagueStatistics(leagueId);
   const modal = useCategoryModal(leagueId);
   const theme = useAppTheme();
+  const categories = getCategories();
   const styles = useMemo(() => {
     const next: {
       container: ViewStyle;
@@ -83,7 +84,7 @@ export function StatisticsScreen({ leagueId }: { leagueId: string }) {
     >
       <View style={styles.container}>
         <ScrollView style={styles.scroll} contentContainerStyle={styles.pad}>
-          {CATEGORIES.map((cat) => (
+          {categories.map((cat) => (
             <CategorySection
               key={cat.field}
               title={cat.title}

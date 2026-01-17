@@ -5,9 +5,15 @@ export type TeamData = {
   name?: string;
   logo?: string | null;
   founded?: string | number | null;
+  city?: string | null;
   venue_name?: string | null;
   venue_capacity?: number | null;
   league_id?: number | null;
+  leagueName?: string | null;
+  leaguePosition?: number | null;
+  primaryColor?: string | null;
+  secondaryColor?: string | null;
+  textColor?: string | null;
   country?: { name?: string | null; flag_image?: string | null } | null;
 };
 

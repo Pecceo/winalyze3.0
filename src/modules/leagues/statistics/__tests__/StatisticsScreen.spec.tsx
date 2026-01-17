@@ -13,20 +13,27 @@ jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 jest.mock('../hooks/useCategoryModal', () => ({ useCategoryModal: jest.fn() }));
 jest.mock('../hooks/useLeagueStatistics', () => {
   return {
-    CATEGORIES: [
+    getCategories: jest.fn().mockReturnValue([
       { title: 'Gol', field: 'total_goals', excludeGoalkeepers: false },
       { title: 'Assist', field: 'total_assists', excludeGoalkeepers: false },
-    ],
+    ]),
     useLeagueStatistics: jest.fn(),
   };
 });
 
-const useLeagueStatistics = jest.requireMock('../hooks/useLeagueStatistics').useLeagueStatistics as jest.Mock;
-const useCategoryModal = jest.requireMock('../hooks/useCategoryModal').useCategoryModal as jest.Mock;
+const useLeagueStatistics = jest.requireMock('../hooks/useLeagueStatistics')
+  .useLeagueStatistics as jest.Mock;
+const getCategories = jest.requireMock('../hooks/useLeagueStatistics').getCategories as jest.Mock;
+const useCategoryModal = jest.requireMock('../hooks/useCategoryModal')
+  .useCategoryModal as jest.Mock;
 
 describe('StatisticsScreen', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    getCategories.mockReturnValue([
+      { title: 'Gol', field: 'total_goals', excludeGoalkeepers: false },
+      { title: 'Assist', field: 'total_assists', excludeGoalkeepers: false },
+    ]);
   });
 
   it('renders loading state', () => {
@@ -37,7 +44,14 @@ describe('StatisticsScreen', () => {
       refresh: jest.fn(),
       failedCategories: [],
     });
-    useCategoryModal.mockReturnValue({ open: false, title: '', data: [], field: null, onOpen: jest.fn(), onClose: jest.fn() });
+    useCategoryModal.mockReturnValue({
+      open: false,
+      title: '',
+      data: [],
+      field: null,
+      onOpen: jest.fn(),
+      onClose: jest.fn(),
+    });
 
     render(
       <ThemeProvider theme={baseTheme}>
@@ -55,7 +69,14 @@ describe('StatisticsScreen', () => {
       refresh: jest.fn(),
       failedCategories: [],
     });
-    useCategoryModal.mockReturnValue({ open: false, title: '', data: [], field: null, onOpen: jest.fn(), onClose: jest.fn() });
+    useCategoryModal.mockReturnValue({
+      open: false,
+      title: '',
+      data: [],
+      field: null,
+      onOpen: jest.fn(),
+      onClose: jest.fn(),
+    });
 
     render(
       <ThemeProvider theme={baseTheme}>

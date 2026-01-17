@@ -1,0 +1,40 @@
+{
+  "empty": "Keine Spiele für diesen Spieltag verfügbar",
+  "emptyForRound": "Keine Spiele für {{round}} verfügbar",
+  "error": "Ein Fehler ist aufgetreten",
+  "loading": "Spiele werden geladen...",
+  "disabled": "Funktion vorübergehend deaktiviert",
+  "selectRound": "Spieltag wählen",
+  "selectRoundPrev": "Vorherigen Spieltag wählen",
+  "selectRoundNext": "Nächsten Spieltag wählen",
+  "searchRoundPlaceholder": "Spieltag suchen...",
+  "selectRoundHint": "Öffne das Dropdown, um den Spieltag auszuwählen",
+  "selectRoundItem": "Wähle {{round}}",
+  "roundMenu": "Spieltag-Menü",
+  "roundNumberLabel": "Spieltag {{round}}",
+  "card": {
+    "accessibility": "Spiel",
+    "hint": "Spieldetails öffnen"
+  },
+  "status": {
+    "finished": "Endstand",
+    "live": "Live"
+  },
+  "day": {
+    "accessibility": "Spieltag {{day}}",
+    "toggleHint": "Tippe, um die Spiele des Spieltags ein- oder auszuklappen"
+  },
+  "nav": {
+    "prev": "Zurück",
+    "next": "Weiter"
+  },
+  "weekdays": {
+    "monday": "Montag",
+    "tuesday": "Dienstag",
+    "wednesday": "Mittwoch",
+    "thursday": "Donnerstag",
+    "friday": "Freitag",
+    "saturday": "Samstag",
+    "sunday": "Sonntag"
+  }
+}

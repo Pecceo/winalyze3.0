@@ -1,0 +1,40 @@
+{
+  "empty": "Aucun match disponible pour cette journée",
+  "emptyForRound": "Aucun match disponible pour la {{round}}",
+  "error": "Une erreur est survenue",
+  "loading": "Chargement des matchs...",
+  "disabled": "Fonction temporairement désactivée",
+  "selectRound": "Sélectionner la journée",
+  "selectRoundPrev": "Sélectionner la journée précédente",
+  "selectRoundNext": "Sélectionner la journée suivante",
+  "searchRoundPlaceholder": "Rechercher une journée...",
+  "selectRoundHint": "Ouvrez la liste pour choisir la journée",
+  "selectRoundItem": "Sélectionner {{round}}",
+  "roundMenu": "Menu des journées",
+  "roundNumberLabel": "Journée {{round}}",
+  "card": {
+    "accessibility": "Match",
+    "hint": "Ouvrir les détails du match"
+  },
+  "status": {
+    "finished": "Terminé",
+    "live": "En direct"
+  },
+  "day": {
+    "accessibility": "Journée {{day}}",
+    "toggleHint": "Touchez pour afficher ou masquer les matchs de la journée"
+  },
+  "nav": {
+    "prev": "Précédente",
+    "next": "Suivante"
+  },
+  "weekdays": {
+    "monday": "Lundi",
+    "tuesday": "Mardi",
+    "wednesday": "Mercredi",
+    "thursday": "Jeudi",
+    "friday": "Vendredi",
+    "saturday": "Samedi",
+    "sunday": "Dimanche"
+  }
+}

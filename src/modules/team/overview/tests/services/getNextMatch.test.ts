@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { getSupabaseClient } from '@/core/supabase';
 import { getNextMatch } from '@/modules/team/overview/services/getNextMatch';
 
 jest.mock('@/core/supabase', () => {
@@ -35,9 +36,7 @@ jest.mock('../../services/schemas', () => ({
 }));
 
 function setSupabaseScenario(s: any) {
-  // eslint-disable-next-line @typescript-eslint/no-var-requires
-  const core = require('@/core/supabase');
-  const client = core.getSupabaseClient();
+  const client = getSupabaseClient();
   client.__setScenario(s);
 }
 

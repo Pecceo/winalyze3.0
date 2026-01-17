@@ -38,6 +38,7 @@ export type FixtureRow = ZInfer<typeof FixtureRowSchema>;
 export const InsightItemSchema = z.object({
   message: z.string().min(1),
   type: z.enum(['increase', 'decrease']),
+  polarity: z.enum(['positive', 'negative']),
   period: z.enum(['last10', 'last5']),
   context: z.string().min(1),
 });

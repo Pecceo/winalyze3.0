@@ -1,27 +1,26 @@
 import { router, Slot, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useState } from 'react';
-import {
-  ActivityIndicator,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
-
-import { supabase } from '@/core/supabase';
-import { UI } from '@/modules/team/statistics/constants/ui';
+import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 import { TeamProvider } from '@/app-lib/team/TeamContext';
 import { TeamHeader } from '@/app-lib/team/TeamHeader';
+import { supabase } from '@/core/supabase';
+import { UI } from '@/modules/team/statistics/constants/ui';
 
 type Team = {
   id?: number | string;
   name?: string;
   logo?: string | null;
   founded?: string | number | null;
+  city?: string | null;
   venue_name?: string | null;
   venue_capacity?: number | null;
   league_id?: number | null;
+  leagueName?: string | null;
+  leaguePosition?: number | null;
+  primaryColor?: string | null;
+  secondaryColor?: string | null;
+  textColor?: string | null;
   country?: { name?: string | null; flag_image?: string | null } | null;
 };
 
@@ -69,8 +68,67 @@ export default function TeamDetailLayout() {
         return;
       }
 
-      setTeamData((data ?? null) as Team);
-    } catch (_err) {
+      const baseTeam = (data ?? null) as Team | null;
+      if (!baseTeam) {
+        setTeamData(null);
+        return;
+      }
+
+      const leagueId = baseTeam.league_id ?? null;
+      let leagueName: string | null = null;
+      let leaguePosition: number | null = null;
+
+      if (typeof leagueId === 'number' && Number.isFinite(leagueId)) {
+        const { data: leagueRow } = await supabase
+          .from('leagues')
+          .select('name')
+          .eq('id', leagueId)
+          .maybeSingle();
+        leagueName = leagueRow?.name ?? null;
+
+        const { data: standingsRows } = await supabase
+          .from('standings')
+          .select('team_id, points, goals_for, goals_against, team:teams ( id, name )')
+          .eq('league_id', leagueId);
+
+        if (Array.isArray(standingsRows)) {
+          const ranked = standingsRows
+            .map((row) => ({
+              teamId: String(row?.team_id ?? row?.team?.id ?? ''),
+              points: Number(row?.points ?? 0),
+              goalDifference: Number(row?.goals_for ?? 0) - Number(row?.goals_against ?? 0),
+              name: String(row?.team?.name ?? ''),
+            }))
+            .sort((a, b) => {
+              if (a.points !== b.points) return b.points - a.points;
+              if (a.goalDifference !== b.goalDifference) return b.goalDifference - a.goalDifference;
+              return a.name.localeCompare(b.name);
+            });
+          const idx = ranked.findIndex((row) => row.teamId === String(baseTeam.id));
+          leaguePosition = idx >= 0 ? idx + 1 : null;
+        }
+      }
+
+      const { data: colorsRaw } = await supabase
+        .from('team_colors')
+        .select('primary_color, secondary_color, text_color')
+        .eq('id', numericId)
+        .maybeSingle();
+      const colors = colorsRaw as {
+        primary_color?: string | null;
+        secondary_color?: string | null;
+        text_color?: string | null;
+      } | null;
+
+      setTeamData({
+        ...baseTeam,
+        leagueName,
+        leaguePosition,
+        primaryColor: colors?.primary_color ?? null,
+        secondaryColor: colors?.secondary_color ?? null,
+        textColor: colors?.text_color ?? null,
+      });
+    } catch {
       setError('Si è verificato un errore durante il caricamento dei dati');
       setTeamData(null);
     } finally {
@@ -80,7 +138,6 @@ export default function TeamDetailLayout() {
 
   useEffect(() => {
     fetchTeamData();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [idParam]);
 
   if (loading) {

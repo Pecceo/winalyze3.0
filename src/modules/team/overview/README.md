@@ -76,11 +76,14 @@ Esempio realistico (pseudo-codice):
 import { TeamOverviewTabScreen } from '@/src/modules/team/overview';
 
 export function TeamTabOverview({ teamId, team, leagueId }) {
-  return <TeamOverviewTabScreen teamId={teamId} teamData={{ name: team?.name }} leagueId={leagueId} />;
+  return (
+    <TeamOverviewTabScreen teamId={teamId} teamData={{ name: team?.name }} leagueId={leagueId} />
+  );
 }
 ```
 
 Riferimenti:
+
 - `./screens/TeamOverviewTabScreen.tsx`
 
 ### Uso di hook/servizi (se ti serve integrarli altrove)
@@ -112,6 +115,7 @@ Requisiti/dipendenze funzionali:
 - L’app deve avere `QueryClientProvider` configurato per usare `useQuery`.
 
 Riferimenti:
+
 - `./hooks/useTeamOverview.ts`
 - `./services/getTeamMatches.ts`
 - `./services/getTeamInsights.ts`
@@ -128,7 +132,7 @@ Riferimenti:
   - Stati:
     - **Loading:** `LoadingState` con copy i18n.
     - **Error:** `ErrorView` con retry → `refetchAll`.
-    - **Success:** render di `FormCard`, `PerformanceCard`, `LeadersCard`, `InsightsList` (se `insights.length`).
+    - **Success:** render di `PerformanceCard`, `LeadersCard`, `InsightsList` (se `insights.length`).
   - Utilità cross-modulo:
     - `getFormDots` da `@/modules/leagues/standings/utils/formDots` (dots forma)
     - `formatValue` da `@/modules/leagues/performance/utils/format` (format metriche)
@@ -151,6 +155,7 @@ Riferimento: `./screens/TeamOverviewTabScreen.tsx`
   - Card “prossima partita”, naviga a `/match/${match.id}`.
 
 Riferimenti:
+
 - `./components/*`
 
 ### `hooks/`
@@ -220,6 +225,7 @@ Riferimento: `./hooks/useTeamOverview.ts`
   - Error handling: catch → log e ritorna `null`.
 
 Riferimenti:
+
 - `./services/*`
 
 ### `types/`
@@ -232,13 +238,6 @@ Riferimenti:
     - `PlayerLeader` / `PlayerLeaders`
 
 Riferimento: `./types/index.ts`
-
-### `constants/`
-
-- `./constants/index.ts`
-  - Token locali (colori, spacing, radius, typo) usati nelle card.
-
-Riferimento: `./constants/index.ts`
 
 ### `tests/`
 
@@ -262,6 +261,7 @@ Nel modulo sono presenti test dedicati sotto `./tests`.
   - `./tests/services/getNextMatch.test.ts` — mock supabase e `FixtureRowSchema.parse`.
 
 Riferimenti:
+
 - `./tests/**/*`
 
 ---
@@ -281,7 +281,7 @@ UI (TeamOverviewTabScreen)
     - getTeamLeaders (player_general_stats)
     - getTeamInsights (team*_stats + last10/last5)
 → Derivazioni (computeFormSummary + mapping leaders)
-→ UI (FormCard + PerformanceCard + LeadersCard + InsightsList)
+→ UI (PerformanceCard + LeadersCard + InsightsList)
 ```
 
 ### Caching & invalidation (TanStack Query)
@@ -304,6 +304,7 @@ Invalidation: non presente nel modulo (nessuna mutate). Se altrove cambi dati ri
   - Insights: se `insights.length === 0` la lista non viene renderizzata.
 
 Riferimenti:
+
 - `./screens/TeamOverviewTabScreen.tsx`
 - `./components/LoadingState.tsx`
 - `./components/ErrorView.tsx`
@@ -325,6 +326,7 @@ Riferimenti:
 - Screen: logga l’errore in `useEffect` e mostra `ErrorView` con retry.
 
 Riferimenti:
+
 - `./screens/TeamOverviewTabScreen.tsx`
 - `./services/getTeamMatches.ts`
 - `./services/getPerformanceHighlights.ts`
@@ -338,6 +340,7 @@ Riferimenti:
 - Le stringhe UI usano `to(...)` con fallback.
 
 Riferimenti:
+
 - `./screens/TeamOverviewTabScreen.tsx`
 - `./components/InsightsList.tsx`
 - `./components/ErrorView.tsx`
@@ -346,9 +349,7 @@ Riferimenti:
 
 ### Tokens / design system
 
-- Tokens locali in `./constants/index.ts` (`COLORS`, `SPACING`, `RADII`, `TYPO`).
-
-Riferimento: `./constants/index.ts`
+- Il modulo usa il theme centralizzato (`useAppTheme`) e non definisce token locali.
 
 ### Logger
 
@@ -357,6 +358,7 @@ Riferimento: `./constants/index.ts`
   - `getTeamMatches`, `getPerformanceHighlights`, `getTeamLeaders`, `getTeamInsights`, `getNextMatch` (catch)
 
 Riferimenti:
+
 - `./screens/TeamOverviewTabScreen.tsx`
 - `./services/*`
 
@@ -408,30 +410,29 @@ Non c’è un task workspace dedicato a `team/overview` (dalla lista task visibi
 
 ### File map (file → ruolo)
 
-| File | Ruolo |
-|------|------|
-| `./index.ts` | API pubblica del modulo (barrel export) |
-| `./screens/TeamOverviewTabScreen.tsx` | Screen principale: compone hook + card, gestisce loading/error |
-| `./hooks/useTeamOverview.ts` | Hook orchestratore: 4 query + derivazioni + `refetchAll` |
-| `./services/queryKeys.ts` | Factory query keys TanStack Query |
-| `./services/schemas.ts` | Schemi Zod per fixtures e insights |
-| `./services/getTeamMatches.ts` | Fetch fixtures FT (forma) + validazione |
-| `./services/getPerformanceHighlights.ts` | Calcolo highlight top/bottom 5 su stats di lega |
-| `./services/getTeamLeaders.ts` | Leader (gol/assist/rating) da `player_general_stats` |
-| `./services/getTeamInsights.ts` | Insight last10/last5 vs season (general/home/away) |
-| `./services/getNextMatch.ts` | Prossimo match `NS`/`LIVE` |
-| `./components/LoadingState.tsx` | Stato loading |
-| `./components/ErrorView.tsx` | Stato error + retry |
-| `./components/EmptyState.tsx` | Stato empty |
-| `./components/InsightsList.tsx` | Lista insight con ordinamento e bordo colorato |
-| `./components/MatchCard.tsx` | Card match con bordo risultato e navigazione condizionata |
-| `./components/NextMatchCard.tsx` | Card prossima partita + navigazione |
-| `./constants/index.ts` | Token UI locali |
-| `./tests/hooks/useTeamOverview.test.tsx` | Test hook (QueryClientProvider + mocks) |
-| `./tests/screens/TeamOverviewTabScreen.test.tsx` | Smoke UI test screen |
-| `./tests/services/getTeamMatches.test.ts` | Test service fixtures |
-| `./tests/services/getTeamInsights.test.ts` | Test service insights |
-| `./tests/services/getNextMatch.test.ts` | Test service next match |
+| File                                             | Ruolo                                                          |
+| ------------------------------------------------ | -------------------------------------------------------------- |
+| `./index.ts`                                     | API pubblica del modulo (barrel export)                        |
+| `./screens/TeamOverviewTabScreen.tsx`            | Screen principale: compone hook + card, gestisce loading/error |
+| `./hooks/useTeamOverview.ts`                     | Hook orchestratore: 4 query + derivazioni + `refetchAll`       |
+| `./services/queryKeys.ts`                        | Factory query keys TanStack Query                              |
+| `./services/schemas.ts`                          | Schemi Zod per fixtures e insights                             |
+| `./services/getTeamMatches.ts`                   | Fetch fixtures FT (forma) + validazione                        |
+| `./services/getPerformanceHighlights.ts`         | Calcolo highlight top/bottom 5 su stats di lega                |
+| `./services/getTeamLeaders.ts`                   | Leader (gol/assist/rating) da `player_general_stats`           |
+| `./services/getTeamInsights.ts`                  | Insight last10/last5 vs season (general/home/away)             |
+| `./services/getNextMatch.ts`                     | Prossimo match `NS`/`LIVE`                                     |
+| `./components/LoadingState.tsx`                  | Stato loading                                                  |
+| `./components/ErrorView.tsx`                     | Stato error + retry                                            |
+| `./components/EmptyState.tsx`                    | Stato empty                                                    |
+| `./components/InsightsList.tsx`                  | Lista insight con ordinamento e bordo colorato                 |
+| `./components/MatchCard.tsx`                     | Card match con bordo risultato e navigazione condizionata      |
+| `./components/NextMatchCard.tsx`                 | Card prossima partita + navigazione                            |
+| `./tests/hooks/useTeamOverview.test.tsx`         | Test hook (QueryClientProvider + mocks)                        |
+| `./tests/screens/TeamOverviewTabScreen.test.tsx` | Smoke UI test screen                                           |
+| `./tests/services/getTeamMatches.test.ts`        | Test service fixtures                                          |
+| `./tests/services/getTeamInsights.test.ts`       | Test service insights                                          |
+| `./tests/services/getNextMatch.test.ts`          | Test service next match                                        |
 
 ### Assunzioni
 

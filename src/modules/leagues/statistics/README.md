@@ -34,6 +34,7 @@ Include:
 - Formattazione valori per categoria.
 
 Non include (dal codice fornito):
+
 - Invalidation da mutazioni (solo read).
 
 ### Entry point (API pubblica)
@@ -81,6 +82,7 @@ Riferimento: `./screens/StatisticsScreen.tsx`
 - Il modal renderizza `PlayerRow` per tutti i risultati e può essere chiuso.
 
 Riferimenti:
+
 - `./hooks/useCategoryModal.ts`
 - `./components/CategorySection.tsx`
 - `./components/StatisticsModal.tsx`
@@ -97,6 +99,7 @@ Dipendenze runtime necessarie:
 - Supabase client inizializzato (via `getSupabaseClient()`), altrimenti il service lancia errore.
 
 Riferimenti:
+
 - `./services/queries.ts`
 - `./services/queryKeys.ts`
 
@@ -109,7 +112,7 @@ Riferimenti:
 - `./screens/StatisticsScreen.tsx`
   - Orchestratore UI:
     - usa `useLeagueStatistics(leagueId)` per avere `data`, `loading`, `error`, `failedCategories`.
-    - renderizza una `CategorySection` per ogni categoria in `CATEGORIES`.
+    - renderizza una `CategorySection` per ogni categoria restituita da `getCategories()` (titoli i18n runtime).
     - gestisce gli stati **loading/error/empty** con `QueryState` + `AppEmptyState`/`AppErrorState` (dallo shared).
     - integra `useCategoryModal(leagueId)` per aprire `StatisticsModal`.
     - tracking eventi:
@@ -144,6 +147,7 @@ Riferimento: `./screens/StatisticsScreen.tsx`
   - Spinner + label opzionale.
 
 Riferimenti:
+
 - `./components/CategorySection.tsx`
 - `./components/StatisticsModal.tsx`
 - `./components/PlayerRow.tsx`
@@ -182,6 +186,7 @@ Riferimenti:
     - `Leagues.Statistics.ShowMore.Success|Error` con `durationMs`.
 
 Riferimenti:
+
 - `./hooks/useLeagueStatistics.ts`
 - `./hooks/useCategoryModal.ts`
 
@@ -223,6 +228,7 @@ Riferimenti:
     - `unknownTeamLabel` localizzato (il service passa una stringa i18n del modulo).
 
 Riferimenti:
+
 - `./services/queryKeys.ts`
 - `./services/queries.ts`
 - `./services/schemas.ts`
@@ -234,6 +240,7 @@ Riferimenti:
 - `./constants/excludeGK.ts` — mappa `CATEGORY_EXCLUDE_GK` (quali categorie escludono i portieri).
 
 Riferimenti:
+
 - `./constants/tokens.ts`
 - `./constants/excludeGK.ts`
 
@@ -269,6 +276,7 @@ Riferimento: `./utils/formatters.ts`
   - formato delle query keys e differenze al cambio parametri
 
 Riferimenti:
+
 - `./__tests__/*`
 
 ---
@@ -313,6 +321,7 @@ UI (CategorySection → onMore)
   - Nota: il retry di categoria chiama `retryCategory(field)` e refetcha solo la categoria fallita (invalida la query key dedicata) senza ricaricare tutte le altre.
 
 Riferimenti:
+
 - `./screens/StatisticsScreen.tsx`
 - `./hooks/useLeagueStatistics.ts`
 - `./components/CategorySection.tsx`
@@ -340,6 +349,7 @@ Riferimenti:
   - errore parziale → `failedCategories` + CTA “Riprova” a livello sezione.
 
 Riferimenti:
+
 - `./services/queries.ts`
 - `./hooks/useLeagueStatistics.ts`
 - `./components/ErrorView.tsx`
@@ -351,6 +361,7 @@ Riferimenti:
 - Risorse in `./i18n/it.json` e `./i18n/en.json`.
 
 Riferimenti:
+
 - `./screens/StatisticsScreen.tsx`
 - `./services/queries.ts`
 
@@ -360,6 +371,7 @@ Riferimenti:
 - Usati per stile coerente tra screen, sezioni e modal.
 
 Riferimenti:
+
 - `./constants/tokens.ts`
 
 ### `i18n/`
@@ -372,6 +384,7 @@ Riferimenti:
   - Dizionari di stringhe UI per il modulo.
 
 Riferimenti:
+
 - `./i18n/register.ts`
 - `./i18n/it.json`
 - `./i18n/en.json`
@@ -434,31 +447,31 @@ Il comando dipende dalla configurazione del repo (Jest/runner). In generale:
 
 ### File map (tabella: file → ruolo)
 
-| File | Ruolo |
-|------|------|
-| `./index.ts` | Export pubblico del modulo (`StatisticsScreen`) |
-| `./screens/StatisticsScreen.tsx` | Screen principale: stati UI, sezioni, modal, tracking |
-| `./hooks/useLeagueStatistics.ts` | Fetch categorie (Top 20), espone top3, batching + fallimenti parziali, prefetch |
-| `./hooks/useCategoryModal.ts` | Stato e fetch del modal Top 20 per categoria |
-| `./services/queryKeys.ts` | Factory queryKey primitive-only |
-| `./services/queries.ts` | Fetch Supabase per categoria, join, order, filtro GK |
-| `./services/adapters.ts` | Mapping raw→domain (`PlayerStat`) con fallback immagini |
-| `./services/schemas.ts` | Zod + tipi (`CategoryField`, `PlayerStat`, `Category`) |
-| `./components/CategorySection.tsx` | UI sezione (top3 + CTA + retry categoria) |
-| `./components/StatisticsModal.tsx` | Modal Top 20 |
-| `./components/PlayerRow.tsx` | Riga giocatore (press → callback) |
-| `./components/LoadingState.tsx` | Spinner + label |
-| `./constants/tokens.ts` | Tokens locali |
-| `./constants/excludeGK.ts` | Mappa excludeGK per categoria |
-| `./i18n/register.ts` | Registrazione bundle i18n (it/en) + helper `ls(...)` |
-| `./i18n/it.json` | Traduzioni italiane per il modulo |
-| `./i18n/en.json` | Traduzioni inglesi per il modulo |
-| `./utils/formatters.ts` | Formatter per categoria + wrapper nome giocatore |
-| `./__tests__/useLeagueStatistics.spec.ts` | Test hook orchestratore |
-| `./__tests__/useCategoryModal.spec.tsx` | Test hook modal |
-| `./__tests__/StatisticsModal.spec.tsx` | Test modal |
-| `./__tests__/CategorySection.spec.tsx` | Test sezione categoria |
-| `./__tests__/queryKeys.spec.ts` | Test query keys |
+| File                                      | Ruolo                                                                           |
+| ----------------------------------------- | ------------------------------------------------------------------------------- |
+| `./index.ts`                              | Export pubblico del modulo (`StatisticsScreen`)                                 |
+| `./screens/StatisticsScreen.tsx`          | Screen principale: stati UI, sezioni, modal, tracking                           |
+| `./hooks/useLeagueStatistics.ts`          | Fetch categorie (Top 20), espone top3, batching + fallimenti parziali, prefetch |
+| `./hooks/useCategoryModal.ts`             | Stato e fetch del modal Top 20 per categoria                                    |
+| `./services/queryKeys.ts`                 | Factory queryKey primitive-only                                                 |
+| `./services/queries.ts`                   | Fetch Supabase per categoria, join, order, filtro GK                            |
+| `./services/adapters.ts`                  | Mapping raw→domain (`PlayerStat`) con fallback immagini                         |
+| `./services/schemas.ts`                   | Zod + tipi (`CategoryField`, `PlayerStat`, `Category`)                          |
+| `./components/CategorySection.tsx`        | UI sezione (top3 + CTA + retry categoria)                                       |
+| `./components/StatisticsModal.tsx`        | Modal Top 20                                                                    |
+| `./components/PlayerRow.tsx`              | Riga giocatore (press → callback)                                               |
+| `./components/LoadingState.tsx`           | Spinner + label                                                                 |
+| `./constants/tokens.ts`                   | Tokens locali                                                                   |
+| `./constants/excludeGK.ts`                | Mappa excludeGK per categoria                                                   |
+| `./i18n/register.ts`                      | Registrazione bundle i18n (it/en) + helper `ls(...)`                            |
+| `./i18n/it.json`                          | Traduzioni italiane per il modulo                                               |
+| `./i18n/en.json`                          | Traduzioni inglesi per il modulo                                                |
+| `./utils/formatters.ts`                   | Formatter per categoria + wrapper nome giocatore                                |
+| `./__tests__/useLeagueStatistics.spec.ts` | Test hook orchestratore                                                         |
+| `./__tests__/useCategoryModal.spec.tsx`   | Test hook modal                                                                 |
+| `./__tests__/StatisticsModal.spec.tsx`    | Test modal                                                                      |
+| `./__tests__/CategorySection.spec.tsx`    | Test sezione categoria                                                          |
+| `./__tests__/queryKeys.spec.ts`           | Test query keys                                                                 |
 
 ### Assunzioni
 

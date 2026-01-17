@@ -1,0 +1,40 @@
+{
+  "empty": "No hay partidos disponibles para esta jornada",
+  "emptyForRound": "No hay partidos disponibles para {{round}}",
+  "error": "Ocurrió un error",
+  "loading": "Cargando partidos...",
+  "disabled": "Función temporalmente deshabilitada",
+  "selectRound": "Seleccionar jornada",
+  "selectRoundPrev": "Seleccionar jornada anterior",
+  "selectRoundNext": "Seleccionar jornada siguiente",
+  "searchRoundPlaceholder": "Buscar jornada...",
+  "selectRoundHint": "Abre el menú desplegable para elegir la jornada",
+  "selectRoundItem": "Seleccionar {{round}}",
+  "roundMenu": "Menú de jornadas",
+  "roundNumberLabel": "Jornada {{round}}",
+  "card": {
+    "accessibility": "Partido",
+    "hint": "Abrir detalles del partido"
+  },
+  "status": {
+    "finished": "Final",
+    "live": "En vivo"
+  },
+  "day": {
+    "accessibility": "Jornada {{day}}",
+    "toggleHint": "Toca para expandir o contraer los partidos de la jornada"
+  },
+  "nav": {
+    "prev": "Anterior",
+    "next": "Siguiente"
+  },
+  "weekdays": {
+    "monday": "Lunes",
+    "tuesday": "Martes",
+    "wednesday": "Miércoles",
+    "thursday": "Jueves",
+    "friday": "Viernes",
+    "saturday": "Sábado",
+    "sunday": "Domingo"
+  }
+}

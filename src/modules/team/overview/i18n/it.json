@@ -33,7 +33,7 @@
       }
     },
     "labels": {
-      "possession": "Possesso palla (%)",
+      "possession": "Possesso palla",
       "shotsFor": "Tiri effettuati",
       "shotsAgainst": "Tiri subiti",
       "shotsOnFor": "Tiri in porta effettuati",
@@ -50,11 +50,52 @@
     "assists": "Assistman",
     "assistsSuffix": "assist",
     "rating": "Miglior valutazione",
+    "ratingSuffix": "voto",
     "matches": "in {{count}} partite",
     "empty": "Dato non disponibile"
   },
   "insights": {
-    "title": "Insight Statistici"
+    "title": "Insight Statistici",
+    "subject": "La squadra",
+    "template": "{{subject}} ha {{verb}} {{window}}{{context}} ({{sample}} vs {{season}} di media stagionale)",
+    "context": {
+      "general": "generale",
+      "home": "in casa",
+      "away": "in trasferta"
+    },
+    "window": {
+      "last10": "nelle ultime 10 partite",
+      "last5": "nelle ultime 5 partite"
+    },
+    "verbs": {
+      "shotsFor": { "more": "effettuato più tiri", "less": "effettuato meno tiri" },
+      "shotsAgainst": { "more": "subito più tiri", "less": "subito meno tiri" },
+      "shotsOnFor": {
+        "more": "effettuato più tiri in porta",
+        "less": "effettuato meno tiri in porta"
+      },
+      "shotsOnAgainst": {
+        "more": "subito più tiri in porta",
+        "less": "subito meno tiri in porta"
+      },
+      "foulsFor": { "more": "commesso più falli", "less": "commesso meno falli" },
+      "foulsAgainst": { "more": "subito più falli", "less": "subito meno falli" },
+      "offsidesFor": { "more": "effettuato più fuorigioco", "less": "effettuato meno fuorigioco" },
+      "offsidesAgainst": {
+        "more": "provocato più fuorigioco",
+        "less": "provocato meno fuorigioco"
+      },
+      "yellowFor": {
+        "more": "subito più cartellini gialli",
+        "less": "subito meno cartellini gialli"
+      },
+      "yellowAgainst": {
+        "more": "provocato più cartellini gialli",
+        "less": "provocato meno cartellini gialli"
+      },
+      "savesFor": { "more": "effettuato più parate", "less": "effettuato meno parate" },
+      "savesAgainst": { "more": "subito più parate", "less": "subito meno parate" }
+    }
   },
   "next": {
     "title": "Prossima Partita"

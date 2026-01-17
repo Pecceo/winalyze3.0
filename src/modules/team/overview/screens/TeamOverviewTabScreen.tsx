@@ -1,63 +1,28 @@
 // File: src/modules/team/overview/screens/TeamOverviewTabScreen.tsx
 // Descrizione: Schermo sottile che compone hook e componenti per la tab Panoramica.
 
+import { Image } from 'expo-image';
 import React, { useEffect } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 // Import helper/utilità
 import { logger } from '@/core/logger/logger';
+import { useAppTheme } from '@/core/theme';
 import { formatValue } from '@/modules/leagues/performance/utils/format';
-import { getFormDots } from '@/modules/leagues/standings/utils/formDots';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
+
 import { InsightsList } from '../components/InsightsList';
 import { LoadingState } from '../components/LoadingState';
-// Import stili o tema
-import { COLORS, RADII, SPACING, TYPO } from '../constants';
 import { useTeamOverview } from '../hooks/useTeamOverview';
 import { registerTeamOverviewI18n, to } from '../i18n/register';
 // Import tipi pubblici del modulo
-import type { FormSummary, PerformanceHighlight, PlayerLeader, PlayerLeaders } from '../types';
+import type { PerformanceHighlight, PlayerLeaders } from '../types';
 
 type Props = {
   teamId: string;
   teamData?: { name?: string };
   leagueId?: number | null;
 };
-
-function FormCard({ form }: { form: FormSummary }) {
-  const dots = getFormDots(form.results.join(''));
-  return (
-    <View style={styles.card}>
-      <Text style={styles.title}>{to('form.title', 'Forma (ultime 5)')}</Text>
-      {dots.length ? (
-        <>
-          <View style={styles.formRow}>
-            {dots.map((d) => {
-              const dotStyle =
-                d.result === 'W'
-                  ? styles.formDotWin
-                  : d.result === 'D'
-                  ? styles.formDotDraw
-                  : d.result === 'L'
-                  ? styles.formDotLoss
-                  : styles.formDotMuted;
-              return <View key={d.key} style={[styles.formDot, dotStyle]} />;
-            })}
-          </View>
-          <Text style={styles.subtitle}>
-            {to('form.summary', '{{wins}}V {{draws}}N {{losses}}P', {
-              wins: form.wins,
-              draws: form.draws,
-              losses: form.losses,
-            })}
-          </Text>
-        </>
-      ) : (
-        <AppEmptyState title={to('form.empty', 'Dati forma non disponibili')} />
-      )}
-    </View>
-  );
-}
 
 function PerformanceCard({
   highlights,
@@ -66,6 +31,27 @@ function PerformanceCard({
   highlights: PerformanceHighlight[];
   hasLeague: boolean;
 }) {
+  const theme = useAppTheme();
+  const styles = StyleSheet.create({
+    card: {
+      backgroundColor: theme.colors.transparent,
+      borderRadius: theme.radius.md,
+      marginBottom: theme.spacing.lg,
+      padding: theme.spacing.md,
+    },
+    performanceSentence: {
+      borderRadius: theme.radius.sm,
+      marginBottom: theme.spacing.sm,
+      padding: theme.spacing.sm,
+    },
+    performanceSentenceText: { color: theme.colors.textPrimary, fontSize: theme.fontSizes.md },
+    title: {
+      color: theme.colors.textPrimary,
+      fontSize: theme.fontSizes.lg,
+      fontWeight: '700',
+      marginBottom: theme.spacing.sm,
+    },
+  });
   const title = to('performance.title', 'Indicatori di performance');
   if (!highlights.length) {
     return (
@@ -104,18 +90,13 @@ function PerformanceCard({
         const rankFromBottom = Math.max(1, item.total - item.position + 1);
         const ordinal =
           item.direction === 'top'
-            ? topLabels[item.position - 1] ?? to('performance.rank', 'In classifica')
-            : bottomLabels[rankFromBottom - 1] ??
-              to('performance.rank', 'In classifica');
-        const sentence = to(
-          'performance.sentence',
-          '{{ordinal}} per {{label}}{{value}}',
-          {
-            ordinal,
-            label: item.label,
-            value: formattedValue ? ` (${formattedValue})` : '',
-          },
-        );
+            ? (topLabels[item.position - 1] ?? to('performance.rank', 'In classifica'))
+            : (bottomLabels[rankFromBottom - 1] ?? to('performance.rank', 'In classifica'));
+        const sentence = to('performance.sentence', '{{ordinal}} per {{label}}{{value}}', {
+          ordinal,
+          label: item.label,
+          value: formattedValue ? ` (${formattedValue})` : '',
+        });
         return (
           <View key={`${item.key}-${item.direction}`} style={styles.performanceSentence}>
             <Text style={styles.performanceSentenceText}>{sentence}</Text>
@@ -126,36 +107,38 @@ function PerformanceCard({
   );
 }
 
-function LeaderTile({ title, leader, suffix }: { title: string; leader: PlayerLeader | null; suffix: string }) {
-  const label = leader?.displayName || leader?.name;
-  const valueText =
-    leader?.metric === 'rating'
-      ? leader?.value.toFixed(1)
-      : leader
-      ? `${leader.value} ${suffix}`
-      : '';
-
-  return (
-    <View style={styles.leaderTile}>
-      <Text style={styles.leaderTitle}>{title}</Text>
-      {leader ? (
-        <>
-          <Text style={styles.leaderName}>{label}</Text>
-          <Text style={styles.leaderValue}>{valueText}</Text>
-          <Text style={styles.leaderMeta}>
-            {to('leaders.matches', 'in {{count}} partite', {
-              count: leader.matchesPlayed,
-            })}
-          </Text>
-        </>
-      ) : (
-        <Text style={styles.muted}>{to('leaders.empty', 'Dato non disponibile')}</Text>
-      )}
-    </View>
-  );
-}
-
 function LeadersCard({ leaders }: { leaders: PlayerLeaders }) {
+  const theme = useAppTheme();
+  const styles = StyleSheet.create({
+    card: {
+      backgroundColor: theme.colors.transparent,
+      borderRadius: theme.radius.md,
+      marginBottom: theme.spacing.lg,
+      padding: theme.spacing.md,
+    },
+    leaderAvatar: {
+      backgroundColor: theme.colors.border,
+      borderRadius: theme.radius.pill,
+      marginRight: theme.spacing.sm,
+    },
+    leaderCategory: { color: theme.colors.white, fontSize: theme.fontSizes.sm },
+    leaderIdentity: { alignItems: 'center', flexDirection: 'row', marginTop: theme.spacing.xs },
+    leaderLeft: { flex: 1, marginRight: theme.spacing.md },
+    leaderName: { color: theme.colors.white, fontSize: theme.fontSizes.md },
+    leaderRow: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      paddingVertical: theme.spacing.sm,
+    },
+    leaderValue: { color: theme.colors.white, fontSize: theme.fontSizes.md },
+    leadersTitle: {
+      color: theme.colors.white,
+      fontSize: theme.fontSizes.lg,
+      fontWeight: '700',
+      marginBottom: theme.spacing.sm,
+    },
+  });
   const tiles: Array<{ key: keyof PlayerLeaders; title: string; suffix: string }> = [
     {
       key: 'goals',
@@ -170,31 +153,81 @@ function LeadersCard({ leaders }: { leaders: PlayerLeaders }) {
     {
       key: 'rating',
       title: to('leaders.rating', 'Miglior valutazione'),
-      suffix: '',
+      suffix: to('leaders.ratingSuffix', 'voto'),
     },
   ];
 
   return (
     <View style={styles.card}>
-      <Text style={styles.title}>{to('leaders.title', 'Giocatori chiave')}</Text>
-      <View style={styles.leadersGrid}>
-        {tiles.map((tile) => (
-          <LeaderTile
-            key={tile.key}
-            title={tile.title}
-            leader={leaders[tile.key]}
-            suffix={tile.suffix}
-          />
-        ))}
-      </View>
+      <Text style={styles.leadersTitle}>{to('leaders.title', 'Giocatori chiave')}</Text>
+      {tiles.map((tile) => {
+        const leader = leaders[tile.key];
+        const label = leader?.displayName || leader?.name;
+        const matchesLabel = leader
+          ? to('leaders.matches', 'in {{count}} partite', {
+              count: leader.matchesPlayed,
+            })
+          : '';
+        const metricValue = leader
+          ? tile.key === 'rating'
+            ? leader.value.toFixed(1)
+            : String(leader.value)
+          : '';
+        const baseValue = leader ? `${metricValue}${tile.suffix ? ` ${tile.suffix}` : ''}` : '';
+        const valueLabel = leader
+          ? matchesLabel
+            ? `${baseValue}\n${matchesLabel}`
+            : baseValue
+          : to('leaders.empty', 'Dato non disponibile');
+        const avatarSize = Math.round(theme.spacing.xl);
+
+        return (
+          <View key={tile.key} style={styles.leaderRow}>
+            <View style={styles.leaderLeft}>
+              <Text style={styles.leaderCategory}>{tile.title}</Text>
+              {leader ? (
+                <View style={styles.leaderIdentity}>
+                  {leader.photo ? (
+                    <Image
+                      source={{ uri: leader.photo }}
+                      style={[styles.leaderAvatar, { height: avatarSize, width: avatarSize }]}
+                      contentFit="cover"
+                      cachePolicy="memory-disk"
+                    />
+                  ) : (
+                    <View
+                      style={[styles.leaderAvatar, { height: avatarSize, width: avatarSize }]}
+                    />
+                  )}
+                  <Text style={styles.leaderName} numberOfLines={1}>
+                    {label}
+                  </Text>
+                </View>
+              ) : (
+                <Text style={styles.leaderName}>{to('leaders.empty', 'Dato non disponibile')}</Text>
+              )}
+            </View>
+            <Text style={styles.leaderValue} numberOfLines={2}>
+              {valueLabel}
+            </Text>
+          </View>
+        );
+      })}
     </View>
   );
 }
 
 export function TeamOverviewTabScreen({ teamId, teamData, leagueId }: Props) {
   registerTeamOverviewI18n();
-  const { loading, error, form, performanceHighlights, leaders, insights, refetchAll } =
-    useTeamOverview(teamId, teamData?.name, leagueId);
+  const theme = useAppTheme();
+  const styles = StyleSheet.create({
+    container: { padding: theme.spacing.lg },
+  });
+  const { loading, error, performanceHighlights, leaders, insights, refetchAll } = useTeamOverview(
+    teamId,
+    teamData?.name,
+    leagueId,
+  );
 
   // Effetti (useEffect)
   useEffect(() => {
@@ -217,78 +250,11 @@ export function TeamOverviewTabScreen({ teamId, teamData, leagueId }: Props) {
         />
       )}
     >
-      <View style={styles.container}>
-        <FormCard form={form} />
+      <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
         <PerformanceCard highlights={performanceHighlights} hasLeague={Boolean(leagueId)} />
         <LeadersCard leaders={leaders} />
         {insights.length ? <InsightsList items={insights} /> : null}
-      </View>
+      </ScrollView>
     </QueryState>
   );
 }
-
-const styles = StyleSheet.create({
-  card: {
-    backgroundColor: COLORS.surface,
-    borderColor: COLORS.border,
-    borderRadius: RADII.md,
-    borderWidth: 1,
-    marginBottom: SPACING.lg,
-    padding: SPACING.md,
-  },
-  container: { padding: SPACING.lg },
-  formDot: {
-    borderRadius: 8,
-    height: 16,
-    marginRight: SPACING.sm,
-    width: 16,
-  },
-  formDotDraw: { backgroundColor: COLORS.warning },
-  formDotLoss: { backgroundColor: COLORS.danger },
-  formDotMuted: { backgroundColor: COLORS.muted },
-  formDotWin: { backgroundColor: COLORS.success },
-  formRow: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    marginBottom: SPACING.xs,
-  },
-  leaderMeta: { color: COLORS.muted, fontSize: TYPO.body },
-  leaderName: { color: COLORS.text, fontSize: TYPO.lead, fontWeight: '600' },
-  leaderTile: {
-    backgroundColor: COLORS.surface,
-    borderColor: COLORS.border,
-    borderRadius: RADII.sm,
-    borderWidth: 1,
-    marginBottom: SPACING.sm,
-    padding: SPACING.sm,
-    width: '48%',
-  },
-  leaderTitle: { color: COLORS.muted, fontSize: TYPO.body, marginBottom: SPACING.xs },
-  leaderValue: {
-    color: COLORS.primary,
-    fontSize: TYPO.display,
-    fontWeight: '700',
-    marginBottom: SPACING.xs,
-  },
-  leadersGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-  },
-  muted: { color: COLORS.muted, fontSize: TYPO.body },
-  performanceSentence: {
-    borderColor: COLORS.border,
-    borderRadius: RADII.sm,
-    borderWidth: 1,
-    marginBottom: SPACING.sm,
-    padding: SPACING.sm,
-  },
-  performanceSentenceText: { color: COLORS.text, fontSize: TYPO.lead },
-  subtitle: { color: COLORS.muted, fontSize: TYPO.body },
-  title: {
-    color: COLORS.text,
-    fontSize: TYPO.heading,
-    fontWeight: '700',
-    marginBottom: SPACING.sm,
-  },
-});

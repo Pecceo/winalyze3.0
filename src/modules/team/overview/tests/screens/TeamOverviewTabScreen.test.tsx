@@ -1,6 +1,9 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+import { ThemeProvider } from '@shopify/restyle';
 import React from 'react';
 import TestRenderer, { act, create } from 'react-test-renderer';
+
+import { baseTheme } from '@/core/theme/theme';
+import { TeamOverviewTabScreen } from '@/modules/team/overview/screens/TeamOverviewTabScreen';
 
 jest.mock('../../hooks/useTeamOverview', () => ({
   useTeamOverview: () => ({
@@ -23,7 +26,15 @@ jest.mock('../../hooks/useTeamOverview', () => ({
       assists: null,
       rating: null,
     },
-    insights: [{ message: 'm', type: 'increase', period: 'last10', context: 'generale' }],
+    insights: [
+      {
+        message: 'm',
+        type: 'increase',
+        polarity: 'positive',
+        period: 'last10',
+        context: 'generale',
+      },
+    ],
     refetchAll: jest.fn(),
   }),
 }));
@@ -31,14 +42,14 @@ jest.mock('../../hooks/useTeamOverview', () => ({
 // Mock expo-image Image to avoid RN native linking in tests
 jest.mock('expo-image', () => ({ Image: 'ExpoImageMock' }));
 
-import { TeamOverviewTabScreen } from '@/modules/team/overview/screens/TeamOverviewTabScreen';
-
 describe('TeamOverviewTabScreen', () => {
   test('renders overview content', async () => {
     let tree: TestRenderer.ReactTestRenderer;
     await act(async () => {
       tree = create(
-        <TeamOverviewTabScreen teamId={'10'} teamData={{ name: 'Team X' }} leagueId={99} />,
+        <ThemeProvider theme={baseTheme}>
+          <TeamOverviewTabScreen teamId={'10'} teamData={{ name: 'Team X' }} leagueId={99} />
+        </ThemeProvider>,
       );
     });
     expect(tree!.toJSON()).toBeTruthy();

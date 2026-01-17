@@ -15,10 +15,11 @@
     "upcoming": "No upcoming matches scheduled",
     "played": "No completed matches yet"
   },
+  "round": {
+    "label": "Matchday"
+  },
   "status": {
-    "final": "Final",
-    "scheduled": "Scheduled",
-    "live": "Live",
+    "scheduledShort": "VS",
     "liveShort": "LIVE"
   }
 }

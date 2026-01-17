@@ -42,8 +42,18 @@ export function TeamTabFrame({ children }: { children: React.ReactNode }) {
   const styles = useMemo(
     () => ({
       content: { flex: 1, zIndex: 1 },
-      root: { backgroundColor: theme.colors.transparent, flex: 1, position: 'relative' },
-      tintOverlay: { height: TINT_HEIGHT, left: 0, position: 'absolute', right: 0, top: 0 },
+      root: {
+        backgroundColor: theme.colors.transparent,
+        flex: 1,
+        position: 'relative' as const,
+      },
+      tintOverlay: {
+        height: TINT_HEIGHT,
+        left: 0,
+        position: 'absolute' as const,
+        right: 0,
+        top: 0,
+      },
     }),
     [theme],
   );

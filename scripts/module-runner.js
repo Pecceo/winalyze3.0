@@ -396,6 +396,22 @@ const MODULES = {
     },
   },
 
+  'team-matches': {
+    eslint: { args: ['src/modules/team/matches/**/*.{ts,tsx,js,jsx}'] },
+    tsc: { args: ['-p', 'tsconfig.module-team-matches.json', '--noEmit'] },
+    jest: {
+      args: [
+        '--config',
+        'jest.config.cjs',
+        '--ci',
+        '--runInBand',
+        '--detectOpenHandles',
+        '--testPathPatterns=src/modules/team/matches/tests',
+      ],
+      env: { JEST_COVERAGE_SCOPE: 'src/modules/team/matches', TMPDIR: '/tmp' },
+    },
+  },
+
   'team-roster': {
     eslint: { args: ['src/modules/team/roster/**/*.{ts,tsx,js,jsx}'] },
     tsc: { args: ['-p', 'tsconfig.module-team-roster.json', '--noEmit'] },

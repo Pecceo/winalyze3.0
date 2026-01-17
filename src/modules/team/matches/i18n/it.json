@@ -15,10 +15,11 @@
     "upcoming": "Nessuna partita in calendario",
     "played": "Non ci sono partite concluse per ora"
   },
+  "round": {
+    "label": "Giornata"
+  },
   "status": {
-    "final": "Finale",
-    "scheduled": "In programma",
-    "live": "Live",
+    "scheduledShort": "VS",
     "liveShort": "LIVE"
   }
 }

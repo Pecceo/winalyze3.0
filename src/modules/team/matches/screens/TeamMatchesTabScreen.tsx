@@ -1,14 +1,15 @@
 // File: src/modules/team/matches/screens/TeamMatchesTabScreen.tsx
 // Descrizione: Schermo sottile per la tab "Partite" con elenco completo della stagione.
 
-import React, { useEffect, useMemo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useRef } from 'react';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
 
 import { logger } from '@/core/logger/logger';
+import { useAppTheme } from '@/core/theme';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
+
 import { LoadingState } from '../components/LoadingState';
 import { MatchItem } from '../components/MatchItem';
-import { COLORS, RADII, SPACING, TYPO } from '../constants';
 import { useTeamMatches } from '../hooks/useTeamMatches';
 import { registerTeamMatchesI18n, tm } from '../i18n/register';
 import type { TeamMatch } from '../types';
@@ -18,31 +19,34 @@ type Props = {
   leagueId?: number | null;
 };
 
-function splitMatches(matches: TeamMatch[]) {
-  const sorted = [...matches].sort(
-    (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime(),
-  );
+function sortMatchesDesc(matches: TeamMatch[]) {
+  return [...matches].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+}
 
-  const upcoming: TeamMatch[] = [];
-  const played: TeamMatch[] = [];
+function findNextMatchIndex(matches: TeamMatch[]) {
+  if (!matches.length) return -1;
+  const now = Date.now();
+  let index = -1;
+  let closest = Number.POSITIVE_INFINITY;
 
-  sorted.forEach((m) => {
-    if (m.status === 'FT') {
-      played.push(m);
-    } else {
-      upcoming.push(m);
+  matches.forEach((match, idx) => {
+    const ts = new Date(match.date).getTime();
+    if (!Number.isFinite(ts)) return;
+    if (ts >= now && ts < closest) {
+      closest = ts;
+      index = idx;
     }
   });
 
-  // Per le giocate preferiamo mostrare le più recenti in alto
-  played.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-
-  return { upcoming, played };
+  return index === -1 ? 0 : index;
 }
 
 export function TeamMatchesTabScreen({ teamId, leagueId }: Props) {
   registerTeamMatchesI18n();
+  const theme = useAppTheme();
   const { matches, loading, error, seasonName, refetch } = useTeamMatches(teamId, leagueId);
+  const listRef = useRef<FlatList<TeamMatch>>(null);
+  const hasCenteredRef = useRef(false);
 
   useEffect(() => {
     if (error) {
@@ -50,7 +54,49 @@ export function TeamMatchesTabScreen({ teamId, leagueId }: Props) {
     }
   }, [error]);
 
-  const { upcoming, played } = useMemo(() => splitMatches(matches), [matches]);
+  const sortedMatches = useMemo(() => sortMatchesDesc(matches), [matches]);
+  const nextMatchIndex = useMemo(() => findNextMatchIndex(sortedMatches), [sortedMatches]);
+
+  const handleScrollToIndexFailed = useCallback(
+    (info: { index: number; averageItemLength: number }) => {
+      const offset = info.averageItemLength * info.index;
+      listRef.current?.scrollToOffset({ offset, animated: false });
+      setTimeout(() => {
+        listRef.current?.scrollToIndex({ index: info.index, animated: false, viewPosition: 0.5 });
+      }, 50);
+    },
+    [],
+  );
+
+  useEffect(() => {
+    if (!sortedMatches.length || nextMatchIndex < 0 || hasCenteredRef.current) return;
+    hasCenteredRef.current = true;
+    const timeout = setTimeout(() => {
+      listRef.current?.scrollToIndex({
+        index: nextMatchIndex,
+        animated: false,
+        viewPosition: 0.5,
+      });
+    }, 0);
+    return () => clearTimeout(timeout);
+  }, [sortedMatches.length, nextMatchIndex]);
+
+  const styles = StyleSheet.create({
+    container: { padding: theme.spacing.lg },
+    seasonBadge: {
+      alignSelf: 'flex-start',
+      backgroundColor: theme.colors.border,
+      borderRadius: theme.radius.sm,
+      marginBottom: theme.spacing.sm,
+      paddingHorizontal: theme.spacing.md,
+      paddingVertical: theme.spacing.xs,
+    },
+    seasonText: {
+      color: theme.colors.textPrimary,
+      fontSize: theme.fontSizes.sm,
+      fontWeight: '600',
+    },
+  });
 
   return (
     <QueryState
@@ -62,73 +108,31 @@ export function TeamMatchesTabScreen({ teamId, leagueId }: Props) {
         <AppErrorState
           title={tm('error.generic', 'Errore nel caricamento delle partite')}
           onRetry={refetch}
-          retryLabel={tm('retry', 'Riprova')}
+          retryLabel={tm('error.retry', 'Riprova')}
         />
       )}
       renderEmpty={() => (
         <AppEmptyState title={tm('empty', 'Non ci sono partite per questa stagione')} />
       )}
     >
-      <View style={styles.container}>
-        {seasonName ? (
-          <View style={styles.seasonBadge}>
-            <Text style={styles.seasonText}>
-              {tm('season', 'Stagione')} {seasonName}
-            </Text>
-          </View>
-        ) : null}
-
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>
-            {tm('sections.upcoming', 'Prossime partite')}
-          </Text>
-          {upcoming.length ? (
-            upcoming.map((m) => <MatchItem key={m.id} match={m} teamId={teamId} />)
-          ) : (
-            <AppEmptyState title={tm('emptyStates.upcoming', 'Nessuna partita in calendario')} />
-          )}
-        </View>
-
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>
-            {tm('sections.played', 'Partite giocate')}
-          </Text>
-          {played.length ? (
-            played.map((m) => <MatchItem key={m.id} match={m} teamId={teamId} />)
-          ) : (
-            <AppEmptyState
-              title={tm('emptyStates.played', 'Non ci sono partite concluse per ora')}
-            />
-          )}
-        </View>
-      </View>
+      <FlatList
+        ref={listRef}
+        data={sortedMatches}
+        keyExtractor={(item) => String(item.id)}
+        renderItem={({ item }) => <MatchItem match={item} teamId={teamId} />}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.container}
+        onScrollToIndexFailed={handleScrollToIndexFailed}
+        ListHeaderComponent={
+          seasonName ? (
+            <View style={styles.seasonBadge}>
+              <Text style={styles.seasonText}>
+                {tm('season', 'Stagione')} {seasonName}
+              </Text>
+            </View>
+          ) : null
+        }
+      />
     </QueryState>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { padding: SPACING.lg },
-  seasonBadge: {
-    alignSelf: 'flex-start',
-    backgroundColor: COLORS.divider,
-    borderRadius: RADII.sm,
-    marginBottom: SPACING.sm,
-    paddingHorizontal: SPACING.md,
-    paddingVertical: SPACING.xs,
-  },
-  seasonText: { color: COLORS.text, fontSize: TYPO.body, fontWeight: '600' },
-  section: {
-    backgroundColor: COLORS.background,
-    borderColor: COLORS.divider,
-    borderRadius: RADII.md,
-    borderWidth: 1,
-    marginBottom: SPACING.lg,
-    padding: SPACING.md,
-  },
-  sectionTitle: {
-    color: COLORS.text,
-    fontSize: TYPO.heading,
-    fontWeight: '700',
-    marginBottom: SPACING.sm,
-  },
-});

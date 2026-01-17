@@ -3,7 +3,7 @@
 ## 1) Titolo + TL;DR
 
 **Modulo:** `src/modules/team/matches`  
-**Scopo:** mostrare la lista completa delle **partite di una squadra** per la stagione corrente (giocate + future), con split “Prossime”/“Giocate”, UI card per match e navigazione al dettaglio partita.
+**Scopo:** mostrare la lista completa delle **partite di una squadra** per la stagione corrente (giocate + future), con elenco unico ordinato per data (ultima in cima) e scroll centrato sulla prossima partita.
 
 In pratica:
 
@@ -31,9 +31,8 @@ File chiave:
   - query su `leagues.current_season_id` e `leagues.current_season_name`.
   - se disponibile, filtra le fixtures per `season_id`.
 - Validare i dati runtime con Zod (`TeamMatchListSchema`).
-- Presentare due sezioni:
-  - **Prossime partite** (status diverso da `FT`)
-  - **Partite giocate** (status `FT`, ordinate dalla più recente)
+- Presentare un **elenco unico** ordinato per data desc (ultima partita in cima, prima in fondo).
+- Centratura iniziale sulla **prossima partita** rispetto alla data attuale.
 - Gestire UI states standard (loading/error/empty).
 
 ### Entry point (API pubblica)
@@ -74,8 +73,8 @@ Comportamento UI:
 - Empty: `EmptyState` con messaggio contestuale.
 - Success:
   - badge “Stagione {seasonName}” (se disponibile)
-  - sezione “Prossime partite”
-  - sezione “Partite giocate”
+  - elenco unico (cronologia discendente)
+  - auto-scroll iniziale sulla prossima partita (viewPosition centrale)
 
 Riferimento: `./screens/TeamMatchesTabScreen.tsx`
 
@@ -106,11 +105,10 @@ Riferimento: `./hooks/useTeamMatches.ts`
 
 - `./screens/TeamMatchesTabScreen.tsx`
   - orchestration UI
-  - split e ordinamento locale:
-    - `splitMatches(matches)`
-      - ordina per `date` asc
-      - separa in `upcoming` e `played` in base a `status === 'FT'`
-      - `played` viene riordinato desc (più recenti in alto)
+  - ordinamento locale:
+    - elenco unico `date` desc (ultima partita in cima)
+    - calcolo indice “prossima partita” (più vicina nel futuro)
+    - scroll iniziale centrato su quell’indice
   - logging su errore via `logger.error` (effect)
 
 ### `hooks/`
@@ -160,8 +158,8 @@ TeamMatchesTabScreen(teamId, leagueId?)
               └─ return { matches, seasonName }
 
 Rendering:
-  - splitMatches(matches)
-  - upcoming + played
+  - sortMatchesDesc(matches)
+  - calcolo indice “prossima partita”
   - map → <MatchItem match teamId />
 
 Interazione:
@@ -170,6 +168,7 @@ Interazione:
 ```
 
 Riferimenti:
+
 - `./hooks/useTeamMatches.ts`
 - `./services/getTeamMatches.ts`
 - `./components/MatchItem.tsx`
@@ -179,13 +178,12 @@ Riferimenti:
 ## 6) Convenzioni & pattern del modulo
 
 - **Barrel export**: `./index.ts` re-export di screen/hook/types.
-- **UI tokens locali**: `./constants/index.ts` (COLORS/SPACING/RADII/TYPO + STATUS_COLORS).
 - **i18n locale**: bundle in `./i18n/register.ts` (namespace `team.matches`), helper `tm(...)`.
 - **Runtime validation**: Zod (`TeamMatchListSchema.parse`).
 - **Graceful fallback su errori**:
   - service ritorna `{ matches: [] }` in catch (evita crash), mentre lo screen mostra error solo se query fallisce (via TanStack Query).
 - **Clickable policy**:
-  - `MatchItem` è tappabile solo per match `FT` (giocati), quindi evita deep link a match non conclusi.
+  - `MatchItem` è tappabile per tutte le partite e naviga alla pagina dedicata.
 
 ---
 
@@ -196,7 +194,7 @@ Il modulo è principalmente “integration/UI” e tipicamente viene coperto da 
 
 Se si aggiungono test in futuro, i bersagli naturali sono:
 
-- `splitMatches` (ordinamento e split)
+- ordinamento elenco e calcolo indice “prossima partita”
 - `getResult` e rendering condizionale `MatchItem` (clickable solo per FT)
 - `getTeamMatches` (mock supabase + validazione Zod)
 
@@ -206,21 +204,21 @@ Se si aggiungono test in futuro, i bersagli naturali sono:
 
 ### File map (file → ruolo)
 
-| File | Ruolo |
-|------|------|
-| `./index.ts` | API pubblica del modulo |
-| `./screens/TeamMatchesTabScreen.tsx` | Screen/tab, split upcoming/played, UI states |
-| `./hooks/useTeamMatches.ts` | Hook TanStack Query per matches |
-| `./services/getTeamMatches.ts` | Service Supabase (fixtures) + season meta |
-| `./services/queryKeys.ts` | Query keys factory |
-| `./services/schemas.ts` | Zod schemas + tipi `TeamMatch` |
-| `./types/index.ts` | Re-export tipi pubblici |
-| `./components/MatchItem.tsx` | Card match + status badge + navigazione match FT |
-| `./components/LoadingState.tsx` | Loading UI |
-| `./components/EmptyState.tsx` | Empty UI |
-| `./components/ErrorView.tsx` | Error UI + retry |
-| `./i18n/register.ts` | Registrazione bundle i18n locale |
-| `./constants/index.ts` | UI tokens + palette status |
+| File                                 | Ruolo                                                 |
+| ------------------------------------ | ----------------------------------------------------- |
+| `./index.ts`                         | API pubblica del modulo                               |
+| `./screens/TeamMatchesTabScreen.tsx` | Screen/tab, elenco unico + scroll centrato, UI states |
+| `./hooks/useTeamMatches.ts`          | Hook TanStack Query per matches                       |
+| `./services/getTeamMatches.ts`       | Service Supabase (fixtures) + season meta             |
+| `./services/queryKeys.ts`            | Query keys factory                                    |
+| `./services/schemas.ts`              | Zod schemas + tipi `TeamMatch`                        |
+| `./types/index.ts`                   | Re-export tipi pubblici                               |
+| `./components/MatchItem.tsx`         | Card match + status badge + navigazione match FT      |
+| `./components/LoadingState.tsx`      | Loading UI                                            |
+| `./components/EmptyState.tsx`        | Empty UI                                              |
+| `./components/ErrorView.tsx`         | Error UI + retry                                      |
+| `./i18n/register.ts`                 | Registrazione bundle i18n locale                      |
+| `./constants/index.ts`               | UI tokens + palette status                            |
 
 ### Edge cases rilevanti
 

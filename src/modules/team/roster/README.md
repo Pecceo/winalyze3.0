@@ -89,6 +89,7 @@ Note importanti:
 - Raggruppamento: quando `roleFilter === 'ALL'`, la lista è `grouped` (header per ruolo).
 
 Riferimenti:
+
 - `./screens/RosterTabScreen.tsx`
 - `./services/queryKeys.ts`
 
@@ -167,6 +168,7 @@ Riferimento: `./screens/RosterTabScreen.tsx`
   - stato vuoto (usato anche quando feature flag è off).
 
 Riferimenti:
+
 - `./components/*`
 
 ### `hooks/`
@@ -201,6 +203,7 @@ Riferimento: `./hooks/useRoster.ts`
     - `jersey` → number/null
 
 Riferimenti:
+
 - `./services/*`
 
 ### `types/`
@@ -212,13 +215,6 @@ Riferimenti:
   - `Role` union: `'Goalkeeper' | 'Defender' | 'Midfielder' | 'Attacker'`.
 
 Riferimento: `./types/index.ts`
-
-### `constants/`
-
-- `./constants/ui.ts`
-  - token UI locali del modulo (`rosterTokens`): colori, spacing, sizes, font.
-
-Riferimento: `./constants/ui.ts`
 
 ---
 
@@ -242,6 +238,7 @@ Riferimento: `./constants/ui.ts`
    - su focus della tab, `prefetchQuery` ricarica/riscalda la cache per `rosterKeys.list(teamId)`.
 
 Riferimenti:
+
 - `./screens/RosterTabScreen.tsx`
 - `./hooks/useRoster.ts`
 - `./services/getRoster.ts`
@@ -317,26 +314,25 @@ Cartelle individuate nel modulo:
 
 ### File map (file → ruolo)
 
-| File | Ruolo |
-|------|------|
-| `./index.ts` | API pubblica del modulo (barrel export) |
-| `./screens/RosterTabScreen.tsx` | Screen thin: feature gate + stati UI + prefetch + wiring filtri/lista |
-| `./hooks/useRoster.ts` | Hook: TanStack Query + filtro ruolo + search debounced + analytics |
-| `./services/queryKeys.ts` | Factory query keys TanStack Query |
-| `./services/getRoster.ts` | Service Supabase + normalizzazione ruolo + Zod + analytics |
-| `./services/schemas.ts` | Schemi Zod e coercion (id/jersey) |
-| `./types/index.ts` | Tipi `Player` e `Role` |
-| `./constants/ui.ts` | Token UI locali (`rosterTokens`) |
-| `./components/FiltersChips.tsx` | UI filtro ruolo (chips) |
-| `./components/RosterList.tsx` | VirtualList + raggruppamento per ruolo |
-| `./components/RosterCard.tsx` | Card giocatore + a11y + navigazione `/player/:id` |
-| `./components/LoadingState.tsx` | Stato loading |
-| `./components/ErrorView.tsx` | Stato errore + retry |
-| `./components/EmptyState.tsx` | Stato vuoto |
-| `./i18n/register.ts` | Registrazione bundle i18n locale |
-| `./tests/getRoster.test.ts` | Test service `getRoster` |
-| `./tests/useRoster.test.ts` | Test hook filtro ruolo |
-| `./tests/RosterTabScreen.test.tsx` | Test screen stati UI |
-| `./tests/RosterCard.test.tsx` | Test navigazione card |
-| `./__tests__/a11y.spec.tsx` | Test a11y `RosterCard` |
-| `./__tests__/navigation.smoke.spec.tsx` | Smoke navigazione `RosterCard` |
+| File                                    | Ruolo                                                                 |
+| --------------------------------------- | --------------------------------------------------------------------- |
+| `./index.ts`                            | API pubblica del modulo (barrel export)                               |
+| `./screens/RosterTabScreen.tsx`         | Screen thin: feature gate + stati UI + prefetch + wiring filtri/lista |
+| `./hooks/useRoster.ts`                  | Hook: TanStack Query + filtro ruolo + search debounced + analytics    |
+| `./services/queryKeys.ts`               | Factory query keys TanStack Query                                     |
+| `./services/getRoster.ts`               | Service Supabase + normalizzazione ruolo + Zod + analytics            |
+| `./services/schemas.ts`                 | Schemi Zod e coercion (id/jersey)                                     |
+| `./types/index.ts`                      | Tipi `Player` e `Role`                                                |
+| `./components/FiltersChips.tsx`         | UI filtro ruolo (chips)                                               |
+| `./components/RosterList.tsx`           | VirtualList + raggruppamento per ruolo                                |
+| `./components/RosterCard.tsx`           | Card giocatore + a11y + navigazione `/player/:id`                     |
+| `./components/LoadingState.tsx`         | Stato loading                                                         |
+| `./components/ErrorView.tsx`            | Stato errore + retry                                                  |
+| `./components/EmptyState.tsx`           | Stato vuoto                                                           |
+| `./i18n/register.ts`                    | Registrazione bundle i18n locale                                      |
+| `./tests/getRoster.test.ts`             | Test service `getRoster`                                              |
+| `./tests/useRoster.test.ts`             | Test hook filtro ruolo                                                |
+| `./tests/RosterTabScreen.test.tsx`      | Test screen stati UI                                                  |
+| `./tests/RosterCard.test.tsx`           | Test navigazione card                                                 |
+| `./__tests__/a11y.spec.tsx`             | Test a11y `RosterCard`                                                |
+| `./__tests__/navigation.smoke.spec.tsx` | Smoke navigazione `RosterCard`                                        |

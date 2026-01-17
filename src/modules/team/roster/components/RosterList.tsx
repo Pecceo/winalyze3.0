@@ -8,6 +8,7 @@ import React from 'react';
 import { StyleSheet, View, Text } from 'react-native';
 
 // Import componenti/moduli interni
+import { useAppTheme } from '@/core/theme';
 import { VirtualList } from '@/shared/list/VirtualList';
 
 import { tr } from '../i18n/register';
@@ -59,6 +60,18 @@ function buildItems(data: Player[], grouped: boolean): GroupItem[] {
 // Quando viene usata: nello screen della tab del roster.
 // Note tecniche: usa VirtualList; stima dimensioni item e separatori leggeri.
 export function RosterList({ data, grouped = false, header }: RosterListProps) {
+  const theme = useAppTheme();
+  const styles = StyleSheet.create({
+    content: { paddingBottom: theme.spacing.lg },
+    headerText: {
+      color: theme.colors.textSecondary,
+      fontFamily: theme.fonts.semibold,
+      fontSize: theme.fontSizes.sm,
+      letterSpacing: 0.4,
+    },
+    headerWrap: { paddingBottom: theme.spacing.xs, paddingTop: theme.spacing.sm },
+    sep: { height: theme.spacing.sm },
+  });
   const items = buildItems(data, grouped);
 
   // Render JSX
@@ -94,11 +107,3 @@ export function RosterList({ data, grouped = false, header }: RosterListProps) {
     />
   );
 }
-
-// Stili
-const styles = StyleSheet.create({
-  content: { paddingBottom: 8 },
-  headerText: { fontWeight: '600', opacity: 0.8 },
-  headerWrap: { paddingBottom: 4, paddingTop: 8 },
-  sep: { height: 8 },
-});

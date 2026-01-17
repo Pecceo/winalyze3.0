@@ -2,11 +2,13 @@
 // Descrizione: Test di integrazione leggeri per gli stati della RosterTabScreen.
 // Responsabilità: Verificare rendering per disabled, loading, error, empty e data state.
 
+import { ThemeProvider } from '@shopify/restyle';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react-native';
 import React from 'react';
 
 import * as flags from '@/core/flags';
+import { baseTheme } from '@/core/theme/theme';
 import * as hookModule from '@/modules/team/roster/hooks/useRoster';
 import { RosterTabScreen } from '@/modules/team/roster/screens/RosterTabScreen';
 
@@ -28,7 +30,7 @@ jest.mock('@/src/modules/team/roster/hooks/useRoster', () => ({
     coach: null,
     isLoading: false,
     isError: false,
-    roleFilter: 'TUTTI',
+    roleFilter: 'ALL',
     setRole: jest.fn(),
     search: '',
     setSearch: jest.fn(),
@@ -39,7 +41,11 @@ function renderWithQueryClient(ui: React.ReactElement) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
-  return render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>);
+  return render(
+    <ThemeProvider theme={baseTheme}>
+      <QueryClientProvider client={client}>{ui}</QueryClientProvider>
+    </ThemeProvider>,
+  );
 }
 
 const teamId = 'team-123';
@@ -71,7 +77,7 @@ describe('RosterTabScreen', () => {
       setSearch: jest.fn(),
     } as unknown as ReturnType<typeof hookModule.useRoster>);
 
-  renderWithQueryClient(<RosterTabScreen teamId={teamId} />);
+    renderWithQueryClient(<RosterTabScreen teamId={teamId} />);
 
     expect(screen.getByText(/Caricamento rosa|Loading roster/i)).toBeTruthy();
   });
@@ -90,7 +96,7 @@ describe('RosterTabScreen', () => {
       setSearch: jest.fn(),
     } as unknown as ReturnType<typeof hookModule.useRoster>);
 
-  renderWithQueryClient(<RosterTabScreen teamId={teamId} />);
+    renderWithQueryClient(<RosterTabScreen teamId={teamId} />);
 
     expect(screen.getByText(/Si è verificato un errore|An error occurred/i)).toBeTruthy();
   });
@@ -109,7 +115,7 @@ describe('RosterTabScreen', () => {
       setSearch: jest.fn(),
     } as unknown as ReturnType<typeof hookModule.useRoster>);
 
-  renderWithQueryClient(<RosterTabScreen teamId={teamId} />);
+    renderWithQueryClient(<RosterTabScreen teamId={teamId} />);
 
     expect(screen.getByText(/Nessun giocatore disponibile|No players available/i)).toBeTruthy();
   });
@@ -148,7 +154,7 @@ describe('RosterTabScreen', () => {
       setSearch: jest.fn(),
     } as unknown as ReturnType<typeof hookModule.useRoster>);
 
-  renderWithQueryClient(<RosterTabScreen teamId={teamId} />);
+    renderWithQueryClient(<RosterTabScreen teamId={teamId} />);
 
     expect(await screen.findByText(/Rossi/)).toBeTruthy();
   });
@@ -172,7 +178,7 @@ describe('RosterTabScreen', () => {
       setSearch: jest.fn(),
     } as unknown as ReturnType<typeof hookModule.useRoster>);
 
-  renderWithQueryClient(<RosterTabScreen teamId={teamId} />);
+    renderWithQueryClient(<RosterTabScreen teamId={teamId} />);
 
     expect(await screen.findByLabelText(/Mister Rossi/)).toBeTruthy();
   });

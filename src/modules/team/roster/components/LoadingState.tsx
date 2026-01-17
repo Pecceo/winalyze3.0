@@ -6,10 +6,49 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { rosterTokens as tokens } from '../constants/ui';
+import { useAppTheme } from '@/core/theme';
+
 import { tr } from '../i18n/register';
 
 export function LoadingState() {
+  const theme = useAppTheme();
+  const avatarSize = theme.spacing['6xl'] + theme.spacing.xs;
+  const styles = StyleSheet.create({
+    caption: { color: theme.colors.textMuted, marginTop: theme.spacing.sm },
+    root: {
+      alignItems: 'center',
+      backgroundColor: theme.colors.transparent,
+      justifyContent: 'center',
+      padding: theme.spacing.lg,
+    },
+    skeletonAvatar: {
+      backgroundColor: theme.colors.border,
+      borderRadius: theme.radius.md,
+      height: avatarSize,
+      width: avatarSize,
+    },
+    skeletonInfo: { flex: 1, marginLeft: theme.spacing.md },
+    skeletonLineLarge: {
+      backgroundColor: theme.colors.border,
+      borderRadius: theme.radius.sm,
+      height: 16,
+      marginBottom: theme.spacing.sm,
+      width: '80%',
+    },
+    skeletonLineSmall: {
+      backgroundColor: theme.colors.border,
+      borderRadius: theme.radius.sm,
+      height: 12,
+      width: '50%',
+    },
+    skeletonRow: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      marginBottom: theme.spacing.md,
+      width: '100%',
+    },
+  });
+
   return (
     <View style={styles.root}>
       <View style={styles.skeletonRow}>
@@ -30,39 +69,3 @@ export function LoadingState() {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  caption: { color: tokens.colors.textMuted, marginTop: tokens.spacing.sm },
-  root: {
-    alignItems: 'center',
-    backgroundColor: tokens.colors.bg,
-    justifyContent: 'center',
-    padding: tokens.spacing.lg,
-  },
-  skeletonAvatar: {
-    backgroundColor: tokens.colors.border,
-    borderRadius: tokens.sizes.radius,
-    height: tokens.sizes.avatar,
-    width: tokens.sizes.avatar,
-  },
-  skeletonInfo: { flex: 1, marginLeft: tokens.spacing.md },
-  skeletonLineLarge: {
-    backgroundColor: tokens.colors.border,
-    borderRadius: 6,
-    height: 16,
-    marginBottom: 8,
-    width: '80%',
-  },
-  skeletonLineSmall: {
-    backgroundColor: tokens.colors.border,
-    borderRadius: 6,
-    height: 12,
-    width: '50%',
-  },
-  skeletonRow: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    marginBottom: tokens.spacing.md,
-    width: '100%',
-  },
-});

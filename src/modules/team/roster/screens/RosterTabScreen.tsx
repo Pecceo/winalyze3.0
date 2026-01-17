@@ -13,12 +13,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 // Import helper/utilità
 import { track } from '@/core/analytics';
 import { isTeamRosterEnabled } from '@/core/flags';
+import { useAppTheme } from '@/core/theme';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
+
 import { FiltersChips } from '../components/FiltersChips';
 import { LoadingState } from '../components/LoadingState';
 import { RosterCard } from '../components/RosterCard';
 import { RosterList } from '../components/RosterList';
-import { rosterTokens as tokens } from '../constants/ui';
 import { useRoster } from '../hooks/useRoster';
 import { registerTeamRosterI18n, tr } from '../i18n/register';
 import { getRoster } from '../services/getRoster';
@@ -31,8 +32,20 @@ type Props = { teamId: string; teamData?: unknown; header?: React.ReactElement |
 // Note tecniche: controlla flag feature e renderizza stati (loading/error/empty/data).
 export function RosterTabScreen({ teamId, header }: Props) {
   registerTeamRosterI18n();
+  const theme = useAppTheme();
   const enabled = isTeamRosterEnabled();
   const queryClient = useQueryClient();
+  const styles = StyleSheet.create({
+    container: {
+      flex: 1,
+      paddingBottom: theme.spacing['6xl'],
+      paddingHorizontal: theme.spacing.lg,
+      paddingTop: theme.spacing.md,
+    },
+    listHeader: { marginBottom: theme.spacing.sm },
+    root: { backgroundColor: theme.colors.transparent, flex: 1 },
+    safeArea: { flex: 1 },
+  });
 
   // Effetti
   useEffect(() => {
@@ -56,7 +69,7 @@ export function RosterTabScreen({ teamId, header }: Props) {
   if (!enabled) {
     return (
       <View style={styles.root}>
-        <SafeAreaView>
+        <SafeAreaView style={styles.safeArea} edges={['bottom']}>
           <View style={styles.container}>
             <AppEmptyState title={tr('empty', 'Nessun giocatore disponibile')} />
           </View>
@@ -67,23 +80,24 @@ export function RosterTabScreen({ teamId, header }: Props) {
 
   const showGrouped = roleFilter === 'ALL';
   const hasCoach = !!coach;
+  const showCoach = roleFilter === 'ALL' && hasCoach;
   const hasPlayers = (data?.length ?? 0) > 0;
   const noResults =
     !isLoading && !isError && (rawData?.length ?? 0) > 0 && !hasPlayers && !hasCoach;
   const isEmpty = noResults || (!hasPlayers && !hasCoach);
 
   const listHeader =
-    header || coach ? (
+    header || showCoach ? (
       <View style={styles.listHeader}>
         {header ?? null}
-        {coach ? <RosterCard player={coach} pressable={false} /> : null}
+        {showCoach ? <RosterCard player={coach} pressable={false} /> : null}
       </View>
     ) : undefined;
 
   // Render JSX
   return (
     <View style={styles.root}>
-      <SafeAreaView>
+      <SafeAreaView style={styles.safeArea} edges={['bottom']}>
         <View style={styles.container}>
           <FiltersChips value={roleFilter} onChange={setRole} />
           <QueryState
@@ -102,17 +116,15 @@ export function RosterTabScreen({ teamId, header }: Props) {
               <AppEmptyState title={tr('empty', 'Nessun giocatore disponibile')} />
             )}
           >
-            <RosterList data={data ?? []} grouped={showGrouped} header={listHeader} />
+            <RosterList
+              key={roleFilter}
+              data={data ?? []}
+              grouped={showGrouped}
+              header={listHeader}
+            />
           </QueryState>
         </View>
       </SafeAreaView>
     </View>
   );
 }
-
-// Stili
-const styles = StyleSheet.create({
-  container: { padding: tokens.spacing.lg },
-  listHeader: {},
-  root: { backgroundColor: tokens.colors.bg, flex: 1 },
-});

@@ -5,11 +5,11 @@
 
 // Import librerie di base
 import React from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
-import { Chip } from 'react-native-paper';
+import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
 
 // Import stili/tema
-import { rosterTokens as tokens } from '../constants/ui';
+import { useAppTheme } from '@/core/theme';
+
 // Import tipi
 import type { RoleFilter } from '../hooks/useRoster';
 import { tr } from '../i18n/register';
@@ -22,6 +22,36 @@ export type FiltersChipsProps = {
 const OPTIONS: RoleFilter[] = ['ALL', 'GK', 'DEF', 'MID', 'ATT'];
 
 export function FiltersChips({ value, onChange }: FiltersChipsProps) {
+  const theme = useAppTheme();
+  const filterHeight = Math.round(theme.fontSizes.sm + theme.spacing.sm + theme.spacing.xs + 2);
+  const styles = StyleSheet.create({
+    container: { height: filterHeight, marginBottom: theme.spacing.md },
+    containerContent: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      gap: theme.spacing.lg,
+      paddingHorizontal: theme.spacing.xs,
+    },
+    tab: {
+      alignItems: 'center',
+      borderBottomColor: theme.colors.transparent,
+      borderBottomWidth: 2,
+      paddingBottom: theme.spacing.xs,
+      paddingTop: theme.spacing.sm,
+    },
+    tabActive: {
+      borderBottomColor: theme.colors.textPrimary,
+    },
+    tabLabel: {
+      color: theme.colors.textSecondary,
+      fontFamily: theme.fonts.semibold,
+      fontSize: theme.fontSizes.sm,
+      letterSpacing: 0.6,
+      textAlign: 'center',
+    },
+    tabLabelActive: { color: theme.colors.textPrimary },
+  });
+
   return (
     <ScrollView
       horizontal
@@ -31,42 +61,31 @@ export function FiltersChips({ value, onChange }: FiltersChipsProps) {
     >
       {OPTIONS.map((opt) => {
         const active = value === opt;
-        return (
-          <Chip
-            key={opt}
-            mode="outlined"
-            compact
-            style={[styles.chip, active && styles.chipActive]}
-            onPress={() => onChange(opt)}
-            textStyle={[styles.chipText, active && styles.chipTextActive]}
-          >
-            {opt === 'ALL'
-              ? tr('filters.all', 'Tutti')
-              : opt === 'GK'
+        const label =
+          opt === 'ALL'
+            ? tr('filters.all', 'Tutti')
+            : opt === 'GK'
               ? tr('roles.goalkeeper', 'Portieri')
               : opt === 'DEF'
-              ? tr('roles.defender', 'Difensori')
-              : opt === 'MID'
-              ? tr('roles.midfielder', 'Centrocampisti')
-              : tr('roles.attacker', 'Attaccanti')}
-          </Chip>
+                ? tr('roles.defender', 'Difensori')
+                : opt === 'MID'
+                  ? tr('roles.midfielder', 'Centrocampisti')
+                  : tr('roles.attacker', 'Attaccanti');
+        return (
+          <Pressable
+            key={opt}
+            accessibilityRole="button"
+            accessibilityState={{ selected: active }}
+            accessibilityLabel={label}
+            onPress={() => onChange(opt)}
+            style={[styles.tab, active ? styles.tabActive : null]}
+          >
+            <Text style={[styles.tabLabel, active ? styles.tabLabelActive : null]}>
+              {label.toUpperCase()}
+            </Text>
+          </Pressable>
         );
       })}
     </ScrollView>
   );
 }
-
-const styles = StyleSheet.create({
-  chip: {
-    backgroundColor: tokens.colors.cardBg,
-    borderRadius: tokens.sizes.chipRadius,
-    marginRight: 8,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-  },
-  chipActive: { backgroundColor: tokens.colors.primary },
-  chipText: { color: tokens.colors.textPrimary, fontSize: 14 },
-  chipTextActive: { color: tokens.colors.bg, fontWeight: '600' },
-  container: { marginBottom: tokens.spacing.lg },
-  containerContent: { paddingHorizontal: 4 },
-});

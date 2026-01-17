@@ -1,12 +1,25 @@
 {
   "filters": {
-    "all": "Tutti"
+    "all": "Tutti",
+    "allShort": "T"
   },
   "roles": {
     "goalkeeper": "Portieri",
     "defender": "Difensori",
     "midfielder": "Centrocampisti",
-    "attacker": "Attaccanti"
+    "attacker": "Attaccanti",
+    "short": {
+      "goalkeeper": "P",
+      "defender": "D",
+      "midfielder": "C",
+      "attacker": "A"
+    }
+  },
+  "captain": {
+    "short": "C"
+  },
+  "coach": {
+    "label": "Allenatore"
   },
   "empty": "Nessun giocatore disponibile",
   "loading": "Caricamento rosa...",

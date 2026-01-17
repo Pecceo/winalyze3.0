@@ -12,10 +12,10 @@ import { Surface, TouchableRipple } from 'react-native-paper';
 
 // Import helper/utilità
 import { track } from '@/core/analytics';
+import { useAppTheme } from '@/core/theme';
 import { translateCountryName } from '@/shared/i18n/country';
 import { formatPlayerName } from '@/shared/utils/format';
 
-import { rosterTokens as tokens } from '../constants/ui';
 import { tr } from '../i18n/register';
 import type { Coach, Player } from '../types';
 
@@ -25,11 +25,103 @@ export type RosterCardProps = { player: Player | Coach; pressable?: boolean };
 // Quando viene usata: nelle liste del roster.
 // Note tecniche: usa router per navigare; traccia evento analytics.
 export function RosterCard({ player, pressable = true }: RosterCardProps) {
+  const theme = useAppTheme();
+  const avatarSize = theme.spacing['6xl'] + theme.spacing.xs;
+  const ringPadding = Math.max(2, Math.round(theme.spacing.xs / 2));
+  const avatarInnerSize = avatarSize - ringPadding * 2;
+  const flagSize = theme.spacing.md + theme.spacing.xs;
   const isPressable = pressable === true;
   const jerseyLabel = 'jersey' in player ? player.jersey : null;
+  const hasJersey = jerseyLabel !== null && jerseyLabel !== undefined;
+  const isCoach = !('jersey' in player);
   const accessibilityLabel = [player.display_name, jerseyLabel]
     .filter((value) => value !== null && value !== undefined && value !== '')
     .join(' ');
+
+  const styles = StyleSheet.create({
+    avatar: {
+      alignItems: 'center',
+      backgroundColor: theme.colors.white,
+      borderRadius: avatarSize / 2,
+      height: avatarSize,
+      justifyContent: 'center',
+      overflow: 'hidden',
+      padding: ringPadding,
+      width: avatarSize,
+    },
+    avatarImage: {
+      borderRadius: avatarInnerSize / 2,
+      height: avatarInnerSize,
+      width: avatarInnerSize,
+    },
+    avatarWrap: { position: 'relative' },
+    captainBadge: {
+      alignItems: 'center',
+      backgroundColor: theme.colors.surface,
+      borderColor: theme.colors.warning,
+      borderRadius: theme.radius.pill,
+      borderWidth: 1,
+      bottom: -theme.spacing.xs,
+      paddingHorizontal: theme.spacing.xs,
+      paddingVertical: 2,
+      position: 'absolute',
+      right: -theme.spacing.xs,
+    },
+    captainText: {
+      color: theme.colors.warning,
+      fontFamily: theme.fonts.bold,
+      fontSize: theme.fontSizes.xs,
+      letterSpacing: 0.6,
+    },
+    card: {
+      backgroundColor: theme.colors.transparent,
+      borderRadius: theme.radius.md,
+      marginBottom: theme.spacing.md,
+    },
+    cardContent: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      paddingHorizontal: theme.spacing.md,
+      paddingVertical: theme.spacing.sm,
+    },
+    cardInner: {
+      borderRadius: theme.radius.md,
+      overflow: 'hidden',
+    },
+    coachLabel: {
+      color: theme.colors.textSecondary,
+      fontFamily: theme.fonts.semibold,
+      fontSize: theme.fontSizes.xs,
+      letterSpacing: 0.6,
+      marginBottom: theme.spacing.xs,
+    },
+    country: {
+      color: theme.colors.textMuted,
+      fontFamily: theme.fonts.regular,
+      fontSize: theme.fontSizes.xs,
+    },
+    countryRow: { alignItems: 'center', flexDirection: 'row', marginTop: theme.spacing.xs },
+    flag: {
+      borderRadius: theme.radius.sm,
+      height: flagSize,
+      marginRight: theme.spacing.xs,
+      width: flagSize,
+    },
+    info: { flex: 1, marginLeft: theme.spacing.md },
+    jersey: {
+      color: theme.colors.textSecondary,
+      fontFamily: theme.fonts.semibold,
+      fontSize: theme.fontSizes.sm,
+      marginLeft: theme.spacing.sm,
+    },
+    name: {
+      color: theme.colors.textPrimary,
+      fontFamily: theme.fonts.semibold,
+      fontSize: theme.fontSizes.md,
+    },
+    rowCenter: { alignItems: 'center', flexDirection: 'row' },
+    touch: { borderRadius: theme.radius.md },
+  });
 
   // Handlers
   function onPress() {
@@ -42,137 +134,67 @@ export function RosterCard({ player, pressable = true }: RosterCardProps) {
     router.push(`/player/${player.id}`);
   }
 
-  // Render JSX
-  return (
-    <Surface style={styles.card} elevation={2}>
-      <View style={styles.cardInner}>
-        {isPressable ? (
-          <TouchableRipple
-            accessibilityRole="button"
-            accessibilityHint={tr('hint.openProfile', 'Apri il profilo del giocatore')}
-            accessibilityLabel={accessibilityLabel}
-            onPress={onPress}
-            style={styles.touch}
-          >
-            <View style={styles.cardContent}>
-              <View style={styles.avatar}>
-                {player.image_path ? (
-                  <Image
-                    source={{ uri: player.image_path }}
-                    style={styles.avatarImage}
-                    contentFit="cover"
-                    cachePolicy="memory-disk"
-                  />
-                ) : null}
-              </View>
-
-              <View style={styles.info}>
-                <View style={styles.rowCenter}>
-                  <Text style={styles.name}>{formatPlayerName(player.display_name)}</Text>
-                  {'captain' in player && player.captain && (
-                    <View style={styles.captainBadge}>
-                      <Text style={styles.captainText}>{'C'}</Text>
-                    </View>
-                  )}
-                </View>
-                <View style={[styles.rowCenter, { marginTop: tokens.spacing.xs }]}>
-                  {player.country?.flag_image ? (
-                    <Image
-                      source={{ uri: player.country.flag_image }}
-                      style={styles.flag}
-                      contentFit="cover"
-                      cachePolicy="memory-disk"
-                    />
-                  ) : null}
-                  <Text style={styles.country}>
-                    {translateCountryName(player.country?.name ?? '')}
-                  </Text>
-                </View>
-              </View>
-            </View>
-          </TouchableRipple>
-        ) : (
-          <View style={styles.cardContent}>
-            <View style={styles.avatar}>
-              {player.image_path ? (
-                <Image
-                  source={{ uri: player.image_path }}
-                  style={styles.avatarImage}
-                  contentFit="cover"
-                  cachePolicy="memory-disk"
-                />
-              ) : null}
-            </View>
-
-            <View style={styles.info}>
-              <View style={styles.rowCenter}>
-                <Text style={styles.name}>{formatPlayerName(player.display_name)}</Text>
-                {'captain' in player && player.captain && (
-                  <View style={styles.captainBadge}>
-                    <Text style={styles.captainText}>{'C'}</Text>
-                  </View>
-                )}
-              </View>
-              <View style={[styles.rowCenter, { marginTop: tokens.spacing.xs }]}>
-                {player.country?.flag_image ? (
-                  <Image
-                    source={{ uri: player.country.flag_image }}
-                    style={styles.flag}
-                    contentFit="cover"
-                    cachePolicy="memory-disk"
-                  />
-                ) : null}
-                <Text style={styles.country}>
-                  {translateCountryName(player.country?.name ?? '')}
-                </Text>
-              </View>
-            </View>
+  const content = (
+    <View style={styles.cardContent}>
+      <View style={styles.avatarWrap}>
+        <View style={styles.avatar}>
+          {player.image_path ? (
+            <Image
+              source={{ uri: player.image_path }}
+              style={styles.avatarImage}
+              contentFit="cover"
+              cachePolicy="memory-disk"
+            />
+          ) : null}
+        </View>
+        {'captain' in player && player.captain && (
+          <View style={styles.captainBadge}>
+            <Text style={styles.captainText}>{tr('captain.short', 'C')}</Text>
           </View>
         )}
       </View>
+
+      <View style={styles.info}>
+        {isCoach ? (
+          <Text style={styles.coachLabel}>{tr('coach.label', 'Allenatore').toUpperCase()}</Text>
+        ) : null}
+        <View style={styles.rowCenter}>
+          <Text style={styles.name}>{formatPlayerName(player.display_name)}</Text>
+          {hasJersey ? <Text style={styles.jersey}>{`#${jerseyLabel}`}</Text> : null}
+        </View>
+        <View style={styles.countryRow}>
+          {player.country?.flag_image ? (
+            <Image
+              source={{ uri: player.country.flag_image }}
+              style={styles.flag}
+              contentFit="cover"
+              cachePolicy="memory-disk"
+            />
+          ) : null}
+          <Text style={styles.country}>{translateCountryName(player.country?.name ?? '')}</Text>
+        </View>
+      </View>
+    </View>
+  );
+
+  const inner = isPressable ? (
+    <TouchableRipple
+      accessibilityRole="button"
+      accessibilityHint={tr('hint.openProfile', 'Apri il profilo del giocatore')}
+      accessibilityLabel={accessibilityLabel}
+      onPress={onPress}
+      style={styles.touch}
+    >
+      {content}
+    </TouchableRipple>
+  ) : (
+    <View accessibilityLabel={accessibilityLabel}>{content}</View>
+  );
+
+  // Render JSX
+  return (
+    <Surface style={styles.card} elevation={0}>
+      <View style={styles.cardInner}>{inner}</View>
     </Surface>
   );
 }
-
-// Stili
-const styles = StyleSheet.create({
-  avatar: {
-    alignItems: 'center',
-    backgroundColor: tokens.colors.avatarBg,
-    borderRadius: tokens.sizes.radius,
-    height: tokens.sizes.avatar,
-    justifyContent: 'center',
-    overflow: 'hidden',
-    width: tokens.sizes.avatar,
-  },
-  avatarImage: { height: '100%', width: '100%' },
-  captainBadge: {
-    backgroundColor: tokens.colors.badgeBg,
-    borderRadius: 4,
-    marginLeft: 8,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-  },
-  captainText: { color: tokens.colors.badgeText, fontSize: 12, fontWeight: 'bold' },
-  card: {
-    backgroundColor: tokens.colors.cardBg,
-    borderRadius: tokens.sizes.radius,
-    elevation: 2,
-    marginBottom: tokens.spacing.md,
-  },
-  cardInner: {
-    borderRadius: tokens.sizes.radius,
-    overflow: 'hidden',
-  },
-  cardContent: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    padding: tokens.spacing.md,
-  },
-  country: { color: tokens.colors.textMuted, fontSize: 12 },
-  flag: { borderRadius: 8, height: tokens.sizes.flag, marginRight: 6, width: tokens.sizes.flag },
-  info: { flex: 1, marginLeft: tokens.spacing.md },
-  name: { color: tokens.colors.textPrimary, fontSize: 16, fontWeight: 'bold' },
-  rowCenter: { alignItems: 'center', flexDirection: 'row' },
-  touch: { borderRadius: tokens.sizes.radius },
-});

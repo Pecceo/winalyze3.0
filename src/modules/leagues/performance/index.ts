@@ -10,6 +10,7 @@ export { PerformanceTable } from './components/PerformanceTable';
 export { ViewModeToggle } from './components/ViewModeToggle';
 export { ComparisonBanner } from './components/ComparisonBanner';
 export { PerformanceProvider, usePerformance } from './context/PerformanceProvider';
+export { getTeamStatsByLeague } from './services/queries';
 export * from './services/schemas';
 
 // Esportazioni: componenti UI + hook + tipi dominio (schemas).

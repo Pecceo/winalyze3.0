@@ -3,7 +3,7 @@
 ## 1) Titolo + TL;DR
 
 **Modulo:** `src/modules/team/statistics`  
-**Scopo:** mostrare le **statistiche medie** di una squadra (filtrabili per **Tutte/Casa/Trasferta**) e una **heatmap dei tiri** calcolata lato client (KDE) a partire da coordinate provenienti da Supabase.
+**Scopo:** mostrare le **statistiche medie** di una squadra (filtrabili per **Tutte/Casa/Trasferta**) e una **heatmap dei tiri** calcolata lato client (KDE), con evidenze colore basate sulla posizione (top/bottom 5) rispetto alle altre squadre della lega.
 
 Cosa offre, in breve:
 
@@ -33,7 +33,7 @@ Cosa offre, in breve:
 Include:
 
 - Fetch statistiche squadra dal DB (in base al filtro).
-- Render tabella statistiche con formattazioni e piccoli highlight.
+- Render tabella statistiche con formattazioni e colori valori (top/bottom 5, for/against/possession).
 - Fetch coordinate tiri e calcolo KDE heatmap (derivazione pesante isolata nelle utils).
 - Integrazioni trasversali: analytics (`track`), i18n (`t`), logger (`logger`), Supabase (`getSupabaseClient`).
 
@@ -71,22 +71,23 @@ La screen principale è `TeamStatisticsTabScreen` (`./screens/TeamStatisticsTabS
 Props (dal codice):
 
 - `teamId: string` (**obbligatoria**) — usata per tutte le query.
+- `leagueId?: number | null` (opzionale) — abilita ranking valori rispetto alla lega.
 
 Esempio d’uso (coerente con l’implementazione):
 
 ```tsx
 import { TeamStatisticsTabScreen } from '@/modules/team/statistics';
 
-export function TeamStatsTab({ teamId }: { teamId: string }) {
-  return <TeamStatisticsTabScreen teamId={teamId} />;
+export function TeamStatsTab({ teamId, leagueId }: { teamId: string; leagueId?: number }) {
+  return <TeamStatisticsTabScreen teamId={teamId} leagueId={leagueId ?? null} />;
 }
 ```
 
 Composizione UI nello screen:
 
 - titolo
-- `FiltersToggle` (filtro all/home/away)
-- `StatsTable` (valori medi)
+- `FiltersToggle` (filtro all/home/away con stile “tab”)
+- `StatsTable` (valori medi + colori top/bottom 5)
 - sezione heatmap:
   - loading → `LoadingState variant="heatmap"`
   - success → `Heatmap`
@@ -106,6 +107,7 @@ Riferimento: `./screens/TeamStatisticsTabScreen.tsx`
   - calcolo KDE via `calculateKDEHeatmap(points, override)`.
 
 Riferimenti:
+
 - `./hooks/useTeamStatistics.ts`
 - `./hooks/useShotHeatmap.ts`
 - `./hooks/index.ts`
@@ -136,6 +138,7 @@ Riferimenti:
     - `Team.Stats.Fetch.Heatmap.Aborted`
 
 Riferimenti:
+
 - `./services/getTeamStats.ts`
 - `./services/getShotCoordinates.ts`
 - `./services/schemas.ts`
@@ -170,11 +173,11 @@ Riferimento: `./screens/TeamStatisticsTabScreen.tsx`
     - possesso in % con 1 decimale.
     - interi senza decimali.
     - medie in 1 o 2 decimali.
-  - highlight “low-risk” per alcuni valori (funzione `isAboveSimpleThreshold`).
+  - colori valori basati su top/bottom 5 rispetto alla lega (for/against/possession).
 
 - `./components/Heatmap.tsx`
   - rendering SVG (campo + isobande KDE) con `d3-contour` e `react-native-svg`.
-  - leggenda discreta (thresholds) opzionale (`UI.heatmap.showLegend`).
+  - leggenda discreta (thresholds) opzionale (`HEATMAP_CONFIG.showLegend`).
   - analytics: `Team.Stats.Heatmap.Rendered` e `Team.Stats.Heatmap.Tap`.
 
 - `./components/ShotZoneSummary.tsx`
@@ -210,6 +213,7 @@ Riferimenti: `./components/*`
   - tracking calcolo: `Team.Stats.Heatmap.Calculated`.
 
 Riferimenti:
+
 - `./hooks/useTeamStatistics.ts`
 - `./hooks/useShotHeatmap.ts`
 
@@ -226,6 +230,7 @@ Riferimenti:
   - `ShotCoordinateSchema` e `ShotCoordinateListSchema`.
 
 Riferimenti:
+
 - `./services/queryKeys.ts`
 - `./services/schemas.ts`
 
@@ -235,22 +240,19 @@ Riferimenti:
   - `convertCoordinates` (clamp 0..100 → coordinate schermo con padding).
   - `calculateKDEHeatmap` (KDE grid su field 350x300 con `resolution` e `kernelRadius`).
   - `getDensityColor` (gradient morbido + alpha).
+  - `HEATMAP_CONFIG` + helper `scaleHeatmap`.
 
 Riferimento: `./utils/heatmap.ts`
 
 ### `constants/`
 
-- `./constants/ui.ts`
-  - `UI` (colors/spacing/font) + config heatmap (resolution/kernel/thresholds/legend).
-  - helper `scaleHeatmap`.
-
-Riferimento: `./constants/ui.ts`
+- (rimosse: si usa `useAppTheme` per colori/spacing/font e `HEATMAP_CONFIG` per la heatmap).
 
 ---
 
 ## 5) Data flow (end-to-end)
 
-1. `TeamStatisticsTabScreen(teamId)` monta.
+1. `TeamStatisticsTabScreen(teamId, leagueId?)` monta.
 2. Hook stats:
    - `useTeamStatistics(teamId)`
    - query key: `teamStatisticsKeys.stats(teamId, filter)`
@@ -267,6 +269,7 @@ Riferimento: `./constants/ui.ts`
    - heatmap: loading → `LoadingState(heatmap)`, success → `Heatmap`
 
 Riferimenti:
+
 - `./screens/TeamStatisticsTabScreen.tsx`
 - `./hooks/useTeamStatistics.ts`
 - `./hooks/useShotHeatmap.ts`
@@ -349,30 +352,29 @@ Nella cartella `./__tests__/` esistono test per:
 
 ### File map (file → ruolo)
 
-| File | Ruolo |
-|------|------|
-| `./index.ts` | API pubblica del modulo (barrel export screen + props) |
-| `./screens/TeamStatisticsTabScreen.tsx` | Screen thin: compone filtri + tabella + heatmap e gestisce loading/error |
-| `./hooks/index.ts` | Barrel hooks (`useTeamStatistics`, `useShotHeatmap`) |
-| `./hooks/useTeamStatistics.ts` | Hook stats: filtro locale + TanStack Query + analytics filtro |
-| `./hooks/useShotHeatmap.ts` | Hook heatmap: query coordinate + downsampling + KDE + analytics performance |
-| `./services/queryKeys.ts` | Factory query keys TanStack Query |
-| `./services/schemas.ts` | Schemi Zod + normalizzatori (`normalizeTeamStatsRow`) |
-| `./services/getTeamStats.ts` | Service stats: Supabase tables per filtro + Zod + analytics |
-| `./services/getShotCoordinates.ts` | Service heatmap: Supabase `ballcoordinates` + fallback mancante + Zod |
-| `./constants/ui.ts` | Tokens UI + config heatmap + helper `scaleHeatmap` |
-| `./utils/heatmap.ts` | Conversione coordinate + KDE + mapping colori |
-| `./components/FiltersToggle.tsx` | Toggle filtro (all/home/away) |
-| `./components/StatsTable.tsx` | Tabella stats con grouping, formatting e highlight |
-| `./components/Heatmap.tsx` | Render SVG heatmap con isobande (d3-contour) + overlay campo |
-| `./components/ShotZoneSummary.tsx` | Mini summary (totale) — non usato nello screen attuale |
-| `./components/LoadingState.tsx` | Loading variants: generic/table/heatmap |
-| `./components/ErrorView.tsx` | Error state con retry |
-| `./components/EmptyState.tsx` | Empty state generico |
-| `./__tests__/FiltersToggle.spec.tsx` | Test component toggle |
-| `./__tests__/StatsTable.spec.tsx` | Test component tabella (format/empty) |
-| `./__tests__/useTeamStatistics.spec.tsx` | Test hook stats |
-| `./__tests__/useShotHeatmap.spec.tsx` | Test hook heatmap |
-| `./__tests__/getTeamStats.spec.ts` | Test service stats |
-| `./__tests__/getShotCoordinates.spec.ts` | Test service heatmap fetch |
-| `./__tests__/heatmap.utils.spec.ts` | Test utils heatmap |
+| File                                     | Ruolo                                                                       |
+| ---------------------------------------- | --------------------------------------------------------------------------- |
+| `./index.ts`                             | API pubblica del modulo (barrel export screen + props)                      |
+| `./screens/TeamStatisticsTabScreen.tsx`  | Screen thin: compone filtri + tabella + heatmap e gestisce loading/error    |
+| `./hooks/index.ts`                       | Barrel hooks (`useTeamStatistics`, `useShotHeatmap`)                        |
+| `./hooks/useTeamStatistics.ts`           | Hook stats: filtro locale + TanStack Query + analytics filtro               |
+| `./hooks/useShotHeatmap.ts`              | Hook heatmap: query coordinate + downsampling + KDE + analytics performance |
+| `./services/queryKeys.ts`                | Factory query keys TanStack Query                                           |
+| `./services/schemas.ts`                  | Schemi Zod + normalizzatori (`normalizeTeamStatsRow`)                       |
+| `./services/getTeamStats.ts`             | Service stats: Supabase tables per filtro + Zod + analytics                 |
+| `./services/getShotCoordinates.ts`       | Service heatmap: Supabase `ballcoordinates` + fallback mancante + Zod       |
+| `./utils/heatmap.ts`                     | Conversione coordinate + KDE + mapping colori + config heatmap              |
+| `./components/FiltersToggle.tsx`         | Toggle filtro (all/home/away) con stile tab                                 |
+| `./components/StatsTable.tsx`            | Tabella stats con grouping, formatting e colori top/bottom 5                |
+| `./components/Heatmap.tsx`               | Render SVG heatmap con isobande (d3-contour) + overlay campo                |
+| `./components/ShotZoneSummary.tsx`       | Mini summary (totale) — non usato nello screen attuale                      |
+| `./components/LoadingState.tsx`          | Loading variants: generic/table/heatmap                                     |
+| `./components/ErrorView.tsx`             | Error state con retry                                                       |
+| `./components/EmptyState.tsx`            | Empty state generico                                                        |
+| `./__tests__/FiltersToggle.spec.tsx`     | Test component toggle                                                       |
+| `./__tests__/StatsTable.spec.tsx`        | Test component tabella (format/empty)                                       |
+| `./__tests__/useTeamStatistics.spec.tsx` | Test hook stats                                                             |
+| `./__tests__/useShotHeatmap.spec.tsx`    | Test hook heatmap                                                           |
+| `./__tests__/getTeamStats.spec.ts`       | Test service stats                                                          |
+| `./__tests__/getShotCoordinates.spec.ts` | Test service heatmap fetch                                                  |
+| `./__tests__/heatmap.utils.spec.ts`      | Test utils heatmap                                                          |

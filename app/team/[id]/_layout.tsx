@@ -1,11 +1,11 @@
 import { router, Slot, useLocalSearchParams } from 'expo-router';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 import { TeamProvider } from '@/app-lib/team/TeamContext';
 import { TeamHeader } from '@/app-lib/team/TeamHeader';
 import { supabase } from '@/core/supabase';
-import { UI } from '@/modules/team/statistics/constants/ui';
+import { useAppTheme } from '@/core/theme';
 
 type Team = {
   id?: number | string;
@@ -25,6 +25,7 @@ type Team = {
 };
 
 export default function TeamDetailLayout() {
+  const theme = useAppTheme();
   const paramsRaw = useLocalSearchParams() as unknown as { id?: string | string[] };
   const idParam: string | undefined = Array.isArray(paramsRaw.id)
     ? paramsRaw.id?.[0]
@@ -32,6 +33,26 @@ export default function TeamDetailLayout() {
   const [teamData, setTeamData] = useState<Team | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const styles = useMemo(
+    () =>
+      StyleSheet.create({
+        centered: { alignItems: 'center', flex: 1, justifyContent: 'center' },
+        content: { flex: 1 },
+        errorText: { color: theme.colors.danger },
+        loadingText: { color: theme.colors.textMuted, marginTop: theme.spacing.sm },
+        mutedText: { color: theme.colors.textMuted },
+        primaryBtn: {
+          backgroundColor: theme.colors.info,
+          borderRadius: theme.radius.sm,
+          marginTop: theme.spacing.lg,
+          paddingHorizontal: theme.spacing.lg,
+          paddingVertical: theme.spacing.sm,
+        },
+        primaryBtnText: { color: theme.colors.white },
+        root: { backgroundColor: theme.colors.background, flex: 1 },
+      }),
+    [theme],
+  );
 
   const fetchTeamData = async () => {
     if (!supabase || !idParam) {
@@ -143,7 +164,7 @@ export default function TeamDetailLayout() {
   if (loading) {
     return (
       <View style={[styles.root, styles.centered]}>
-        <ActivityIndicator size="large" color={UI.colors.info} />
+        <ActivityIndicator size="large" color={theme.colors.info} />
         <Text style={styles.loadingText}>Caricamento squadra...</Text>
       </View>
     );
@@ -189,20 +210,3 @@ export default function TeamDetailLayout() {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  centered: { alignItems: 'center', flex: 1, justifyContent: 'center' },
-  content: { flex: 1 },
-  errorText: { color: UI.colors.error },
-  loadingText: { color: UI.colors.textMuted, marginTop: 8 },
-  mutedText: { color: UI.colors.textMuted },
-  primaryBtn: {
-    backgroundColor: UI.colors.info,
-    borderRadius: 8,
-    marginTop: 16,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-  },
-  primaryBtnText: { color: UI.colors.text },
-  root: { backgroundColor: UI.colors.background, flex: 1 },
-});

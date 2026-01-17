@@ -1,16 +1,38 @@
 {
   "title": "Team Statistics",
   "heatmap": {
-    "title": "Shot Heatmap"
+    "title": "Shot Heatmap",
+    "origins": {
+      "title": "Shot origins",
+      "left": "Left",
+      "center": "Center",
+      "right": "Right"
+    },
+    "area": {
+      "inside": "Inside box",
+      "outside": "Outside box"
+    }
   },
   "filters": {
-    "all": "All",
+    "all": "General",
     "home": "Home",
     "away": "Away"
   },
   "empty": "No data available.",
+  "groups": {
+    "general": "General",
+    "shots": "Shots",
+    "fouls": "Fouls",
+    "cards": "Cards",
+    "defense": "Defense"
+  },
+  "legend": {
+    "positive": "Green: first for (for/possession) or last for (against).",
+    "negative": "Red: last for (for/possession) or first for (against)."
+  },
   "error": "An error occurred.",
   "errorHelper": "Check your connection and try again. If the problem persists, try later.",
+  "retry": "Retry",
   "shotZone": {
     "total": "Total shots"
   },

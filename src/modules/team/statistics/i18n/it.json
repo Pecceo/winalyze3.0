@@ -1,16 +1,38 @@
 {
   "title": "Statistiche Squadra",
   "heatmap": {
-    "title": "Heatmap Tiri"
+    "title": "Heatmap Tiri",
+    "origins": {
+      "title": "Provenienza tiri",
+      "left": "Sinistra",
+      "center": "Centro",
+      "right": "Destra"
+    },
+    "area": {
+      "inside": "Dentro area",
+      "outside": "Fuori area"
+    }
   },
   "filters": {
-    "all": "Tutte",
+    "all": "Generale",
     "home": "Casa",
     "away": "Trasferta"
   },
   "empty": "Nessun dato disponibile.",
+  "groups": {
+    "general": "Generale",
+    "shots": "Tiri",
+    "fouls": "Falli",
+    "cards": "Cartellini",
+    "defense": "Difesa"
+  },
+  "legend": {
+    "positive": "Prime per effettuati/possesso o ultime per subiti.",
+    "negative": "Ultime per effettuati/possesso o prime per subiti."
+  },
   "error": "Si è verificato un errore.",
   "errorHelper": "Controlla la connessione e riprova. Se il problema persiste, prova più tardi.",
+  "retry": "Riprova",
   "shotZone": {
     "total": "Totale tiri"
   },

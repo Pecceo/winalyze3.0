@@ -221,7 +221,8 @@ export function TeamOverviewTabScreen({ teamId, teamData, leagueId }: Props) {
   registerTeamOverviewI18n();
   const theme = useAppTheme();
   const styles = StyleSheet.create({
-    container: { padding: theme.spacing.lg },
+    container: { padding: theme.spacing.lg, paddingBottom: theme.spacing['6xl'] },
+    scroll: { flex: 1 },
   });
   const { loading, error, performanceHighlights, leaders, insights, refetchAll } = useTeamOverview(
     teamId,
@@ -250,7 +251,11 @@ export function TeamOverviewTabScreen({ teamId, teamData, leagueId }: Props) {
         />
       )}
     >
-      <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.container}
+        showsVerticalScrollIndicator={false}
+      >
         <PerformanceCard highlights={performanceHighlights} hasLeague={Boolean(leagueId)} />
         <LeadersCard leaders={leaders} />
         {insights.length ? <InsightsList items={insights} /> : null}

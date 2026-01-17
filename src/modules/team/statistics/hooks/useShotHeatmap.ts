@@ -10,11 +10,15 @@ import { useMemo } from 'react';
 // Import componenti/moduli interni
 import { track, type EventName } from '@/core/analytics';
 
-import { UI } from '../constants/ui';
 import { getShotCoordinates } from '../services/getShotCoordinates';
 import { teamStatisticsKeys } from '../services/queryKeys';
 import type { ShotCoordinate } from '../services/schemas';
-import { convertCoordinates, calculateKDEHeatmap, type DensityPoint } from '../utils/heatmap';
+import {
+  HEATMAP_CONFIG,
+  calculateKDEHeatmap,
+  convertCoordinates,
+  type DensityPoint,
+} from '../utils/heatmap';
 
 export function useShotHeatmap(teamId: string) {
   const { data, isLoading, error, refetch } = useQuery<ShotCoordinate[]>({
@@ -48,14 +52,8 @@ export function useShotHeatmap(teamId: string) {
     const override =
       rawShots.length > 1500
         ? {
-            resolution: Math.max(
-              6,
-              Number(UI.heatmap.resolution) - 2,
-            ) as typeof UI.heatmap.resolution,
-            kernelRadius: Math.max(
-              8,
-              Number(UI.heatmap.kernelRadius) - 2,
-            ) as typeof UI.heatmap.kernelRadius,
+            resolution: Math.max(6, Number(HEATMAP_CONFIG.resolution) - 2),
+            kernelRadius: Math.max(8, Number(HEATMAP_CONFIG.kernelRadius) - 2),
           }
         : undefined;
 
@@ -66,8 +64,8 @@ export function useShotHeatmap(teamId: string) {
       teamId,
       pointsIn: rawShots.length,
       pointsSampled: sampled.length,
-      resolution: override?.resolution ?? UI.heatmap.resolution,
-      kernelRadius: override?.kernelRadius ?? UI.heatmap.kernelRadius,
+      resolution: override?.resolution ?? HEATMAP_CONFIG.resolution,
+      kernelRadius: override?.kernelRadius ?? HEATMAP_CONFIG.kernelRadius,
       ms: dt,
     });
     return result;

@@ -2,10 +2,12 @@
 // Descrizione: Test component per FiltersToggle (render etichette e callback onChange).
 
 // Import librerie di base
-import { render, screen, fireEvent } from '@testing-library/react-native';
+import { ThemeProvider } from '@shopify/restyle';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
 
 // Import componenti/moduli interni
+import { baseTheme } from '@/core/theme/theme';
 import { FiltersToggle } from '@/modules/team/statistics/components/FiltersToggle';
 
 // Import helper/utilità
@@ -17,13 +19,17 @@ jest.mock('@/core/i18n', () => ({
 describe('FiltersToggle', () => {
   it('renders labels and triggers onChange', () => {
     const onChange = jest.fn();
-    render(<FiltersToggle value="all" onChange={onChange} />);
+    render(
+      <ThemeProvider theme={baseTheme}>
+        <FiltersToggle value="all" onChange={onChange} />
+      </ThemeProvider>,
+    );
 
-    expect(screen.getByText('Tutte')).toBeTruthy();
-    expect(screen.getByText('Casa')).toBeTruthy();
-    expect(screen.getByText('Trasferta')).toBeTruthy();
+    expect(screen.getByText('GENERALE')).toBeTruthy();
+    expect(screen.getByText('CASA')).toBeTruthy();
+    expect(screen.getByText('TRASFERTA')).toBeTruthy();
 
-    fireEvent.press(screen.getByText('Casa'));
+    fireEvent.press(screen.getByText('CASA'));
     expect(onChange).toHaveBeenCalledWith('home');
   });
 });

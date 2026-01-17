@@ -3,7 +3,38 @@
 // Responsabilità: Incapsulare logica pesante e memorizzabile per rendering Heatmap.
 // Utilizzo: import { convertCoordinates, calculateKDEHeatmap } from '@/modules/team/statistics/utils/heatmap';
 
-import { UI, type HeatmapConfig } from '../constants/ui';
+export type HeatmapConfig = {
+  resolution: number;
+  kernelRadius: number;
+  intensity: number;
+  alphaFloor: number;
+  colorBrightness: number;
+  discrete: boolean;
+  thresholds: readonly number[];
+  showLegend: boolean;
+};
+
+export const HEATMAP_CONFIG: HeatmapConfig = {
+  resolution: 8, // base grid step in px
+  kernelRadius: 10, // base Gaussian kernel radius in px
+  intensity: 0.9, // global alpha multiplier (0-1)
+  alphaFloor: 0.08, // min alpha to keep low-density visible
+  colorBrightness: 0.85, // global color brightness multiplier (0-1) to soften colors
+  // TS-003: opzioni discrete/legend
+  discrete: true,
+  thresholds: [0.12, 0.24, 0.38, 0.52, 0.68, 0.82, 0.92],
+  showLegend: true,
+};
+
+// Helpers per device scale (TS-004)
+export function scaleHeatmap(base: HeatmapConfig, scale: number): HeatmapConfig {
+  const s = Math.max(0.75, Math.min(scale, 1.5));
+  return {
+    ...base,
+    resolution: Math.max(4, Math.round(base.resolution * s)),
+    kernelRadius: Math.max(6, Math.round(base.kernelRadius * s)),
+  };
+}
 
 export function convertCoordinates(
   x: number | null | undefined,
@@ -41,7 +72,7 @@ export function calculateKDEHeatmap(
   const fieldWidth = 350;
   const fieldHeight = 300;
   // Permette di adattare dinamicamente la risoluzione e il kernel
-  const base = UI.heatmap;
+  const base = HEATMAP_CONFIG;
   const merged: HeatmapConfig = { ...base, ...(configOverride ?? {}) } as HeatmapConfig;
   const { resolution, kernelRadius } = merged;
 
@@ -78,7 +109,7 @@ export function getDensityColor(density: number, maxDensity: number) {
   if (maxDensity === 0) return { r: 0, g: 0, b: 0, a: 0 };
 
   const normalized = Math.min(1, Math.max(0, density / maxDensity));
-  const intensity = Math.max(UI.heatmap.alphaFloor, normalized * UI.heatmap.intensity);
+  const intensity = Math.max(HEATMAP_CONFIG.alphaFloor, normalized * HEATMAP_CONFIG.intensity);
 
   // Muted gradient: low -> high = soft green -> soft yellow -> soft orange -> soft red
   // Stops (approx):
@@ -111,7 +142,7 @@ export function getDensityColor(density: number, maxDensity: number) {
   }
 
   // Apply global brightness multiplier
-  const brightness = UI.heatmap.colorBrightness ?? 1;
+  const brightness = HEATMAP_CONFIG.colorBrightness ?? 1;
   r = Math.min(255, Math.max(0, Math.round(r * brightness)));
   g = Math.min(255, Math.max(0, Math.round(g * brightness)));
   b = Math.min(255, Math.max(0, Math.round(b * brightness)));

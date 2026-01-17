@@ -4,25 +4,62 @@
 // Utilizzo: importato da route/schermo superiore per visualizzare le statistiche squadra.
 
 // Import librerie di base
-import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { useQuery } from '@tanstack/react-query';
+import React, { useMemo } from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+
+// Import helper/utilità
+import { useAppTheme } from '@/core/theme';
+import { getTeamStatsByLeague, type TeamStats, type ViewMode } from '@/modules/leagues/performance';
+import { AppErrorState, QueryState } from '@/shared/ui/states';
 
 // Import componenti/moduli interni
 import { FiltersToggle } from '../components/FiltersToggle';
 import { Heatmap } from '../components/Heatmap';
 import { LoadingState } from '../components/LoadingState';
 import { StatsTable } from '../components/StatsTable';
-import { UI } from '../constants/ui';
 import { useShotHeatmap } from '../hooks/useShotHeatmap';
 import { useTeamStatistics } from '../hooks/useTeamStatistics';
-// Import helper/utilità
 import { registerTeamStatisticsI18n, ts } from '../i18n/register';
-import { AppErrorState, QueryState } from '@/shared/ui/states';
+import type { ShotCoordinate } from '../services/schemas';
 
-export type TeamStatisticsScreenProps = { teamId: string };
+type ShotOriginCounts = { left: number; center: number; right: number; total: number };
+type ShotAreaCounts = { inside: number; outside: number; total: number };
 
-export function TeamStatisticsTabScreen({ teamId }: TeamStatisticsScreenProps) {
+function computeShotOrigins(shots: ShotCoordinate[]): ShotOriginCounts {
+  let left = 0;
+  let center = 0;
+  let right = 0;
+  for (const shot of shots) {
+    const lateral = Number(shot.playercoordinates_y);
+    if (!Number.isFinite(lateral)) continue;
+    const normalized = Math.max(0, Math.min(100, lateral));
+    if (normalized < 100 / 3) left += 1;
+    else if (normalized < 200 / 3) center += 1;
+    else right += 1;
+  }
+  return { left, center, right, total: left + center + right };
+}
+
+function computeShotAreas(shots: ShotCoordinate[]): ShotAreaCounts {
+  let inside = 0;
+  let outside = 0;
+  for (const shot of shots) {
+    const x = Number(shot.playercoordinates_x);
+    const y = Number(shot.playercoordinates_y);
+    if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+    const inArea = x <= 16.5 && y >= 30 && y <= 70;
+    if (inArea) inside += 1;
+    else outside += 1;
+  }
+  return { inside, outside, total: inside + outside };
+}
+
+export type TeamStatisticsScreenProps = { teamId: string; leagueId?: number | null };
+
+export function TeamStatisticsTabScreen({ teamId, leagueId }: TeamStatisticsScreenProps) {
   registerTeamStatisticsI18n();
+  const theme = useAppTheme();
   const {
     filter,
     setFilter,
@@ -36,9 +73,74 @@ export function TeamStatisticsTabScreen({ teamId }: TeamStatisticsScreenProps) {
     maxDensity,
     fieldWidth,
     fieldHeight,
+    rawShots,
     isLoading: heatmapLoading,
     // refetch disponibile per integrazioni future (retry heatmap)
   } = useShotHeatmap(teamId);
+  const viewMode: ViewMode =
+    filter === 'home' ? 'casa' : filter === 'away' ? 'trasferta' : 'generale';
+  const { data: leagueStats } = useQuery<TeamStats[]>({
+    queryKey: ['team', 'statistics', 'league', leagueId ?? 'none', viewMode],
+    queryFn: () =>
+      leagueId ? getTeamStatsByLeague(String(leagueId), viewMode) : Promise.resolve([]),
+    enabled: Boolean(leagueId),
+    staleTime: 6 * 60 * 60 * 1000, // 6h
+    gcTime: 24 * 60 * 60 * 1000, // 24h
+    retry: 1,
+  });
+
+  const styles = StyleSheet.create({
+    areaColumnCenter: { flex: 1 },
+    areaColumnLeft: { alignItems: 'flex-end', flex: 1 },
+    areaColumnRight: { alignItems: 'flex-start', flex: 1 },
+    container: { backgroundColor: theme.colors.transparent, flex: 1 },
+    heatmapTitle: {
+      color: theme.colors.textSecondary,
+      fontFamily: theme.fonts.semibold,
+      fontSize: theme.fontSizes.sm,
+      letterSpacing: 0.6,
+      textAlign: 'center',
+      textTransform: 'uppercase',
+    },
+    heatmapWrap: { alignItems: 'center' },
+    originColumn: { alignItems: 'flex-start', flex: 1 },
+    originColumnCenter: { alignItems: 'center', flex: 1 },
+    originColumnRight: { alignItems: 'flex-end', flex: 1 },
+    originGrid: { flexDirection: 'row', marginTop: theme.spacing.md },
+    originLabel: { color: theme.colors.textSecondary, fontSize: theme.fontSizes.sm },
+    originTextCenter: { textAlign: 'center', width: '100%' },
+    originTextLeft: { textAlign: 'left', width: '100%' },
+    originTextRight: { textAlign: 'right', width: '100%' },
+    originValue: {
+      color: theme.colors.textPrimary,
+      fontFamily: theme.fonts.semibold,
+      fontSize: theme.fontSizes.sm,
+      marginTop: theme.spacing.xs,
+    },
+    originWrap: { marginTop: theme.spacing.md },
+    scrollContent: {
+      padding: theme.spacing.lg,
+      paddingBottom: theme.spacing['6xl'],
+    },
+    sectionHeader: { marginBottom: theme.spacing.sm, marginTop: theme.spacing.lg },
+    title: {
+      color: theme.colors.textPrimary,
+      fontSize: theme.fontSizes.xl,
+      fontWeight: '600',
+      marginBottom: theme.spacing.md,
+    },
+  });
+  const origins = useMemo(() => computeShotOrigins(rawShots), [rawShots]);
+  const areas = useMemo(() => computeShotAreas(rawShots), [rawShots]);
+  const originRows = [
+    { key: 'left', label: ts('heatmap.origins.left', 'Sinistra'), count: origins.left },
+    { key: 'center', label: ts('heatmap.origins.center', 'Centro'), count: origins.center },
+    { key: 'right', label: ts('heatmap.origins.right', 'Destra'), count: origins.right },
+  ];
+  const insidePercent = areas.total ? Math.round((areas.inside / areas.total) * 100) : 0;
+  const insideFraction = `${areas.inside}/${areas.total}`;
+  const outsidePercent = areas.total ? Math.round((areas.outside / areas.total) * 100) : 0;
+  const outsideFraction = `${areas.outside}/${areas.total}`;
 
   return (
     <QueryState
@@ -48,7 +150,7 @@ export function TeamStatisticsTabScreen({ teamId }: TeamStatisticsScreenProps) {
       renderLoading={() => <LoadingState variant="table" />}
       renderError={(err) => (
         <AppErrorState
-          title={ts('error.generic', 'Si è verificato un errore')}
+          title={ts('error', 'Si è verificato un errore')}
           subtitle={(err as Error)?.message}
           onRetry={() => refetchStats()}
           retryLabel={ts('retry', 'Riprova')}
@@ -56,38 +158,77 @@ export function TeamStatisticsTabScreen({ teamId }: TeamStatisticsScreenProps) {
         />
       )}
     >
-      <View style={styles.container}>
+      <ScrollView
+        style={styles.container}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
         <Text style={styles.title}>{ts('title', 'Statistiche Squadra')}</Text>
         <FiltersToggle value={filter} onChange={setFilter} />
-        <StatsTable stats={data} />
+        <StatsTable stats={data} teamId={teamId} leagueStats={leagueStats ?? []} />
         <View style={styles.sectionHeader}>
-          <Text style={styles.subtitle}>{ts('heatmap.title', 'Heatmap Tiri')}</Text>
+          <Text style={styles.heatmapTitle}>{ts('heatmap.title', 'Heatmap Tiri')}</Text>
         </View>
-        {heatmapLoading ? (
-          <LoadingState variant="heatmap" />
-        ) : (
-          <Heatmap
-            width={fieldWidth}
-            height={fieldHeight}
-            points={densityPoints}
-            maxDensity={maxDensity}
-          />
-        )}
+        <View style={styles.heatmapWrap}>
+          {heatmapLoading ? (
+            <LoadingState variant="heatmap" />
+          ) : (
+            <Heatmap
+              width={fieldWidth}
+              height={fieldHeight}
+              points={densityPoints}
+              maxDensity={maxDensity}
+            />
+          )}
+        </View>
+        <View style={styles.originWrap}>
+          <View style={styles.originGrid}>
+            {originRows.map((row, index) => {
+              const percent = origins.total ? Math.round((row.count / origins.total) * 100) : 0;
+              const fraction = `${row.count}/${origins.total}`;
+              const columnStyle =
+                index === 0
+                  ? styles.originColumn
+                  : index === 1
+                    ? styles.originColumnCenter
+                    : styles.originColumnRight;
+              const textStyle =
+                index === 0
+                  ? styles.originTextLeft
+                  : index === 1
+                    ? styles.originTextCenter
+                    : styles.originTextRight;
+              return (
+                <View key={row.key} style={columnStyle}>
+                  <Text style={[styles.originLabel, textStyle]}>{row.label}</Text>
+                  <Text style={[styles.originValue, textStyle]}>{`${percent}% (${fraction})`}</Text>
+                </View>
+              );
+            })}
+          </View>
+          <View style={styles.originGrid}>
+            <View style={styles.areaColumnLeft}>
+              <Text style={[styles.originLabel, styles.originTextRight]}>
+                {ts('heatmap.area.inside', 'Dentro area')}
+              </Text>
+              <Text style={[styles.originValue, styles.originTextRight]}>
+                {`${insidePercent}% (${insideFraction})`}
+              </Text>
+            </View>
+            <View style={styles.areaColumnCenter} />
+            <View style={styles.areaColumnRight}>
+              <Text style={[styles.originLabel, styles.originTextLeft]}>
+                {ts('heatmap.area.outside', 'Fuori area')}
+              </Text>
+              <Text style={[styles.originValue, styles.originTextLeft]}>
+                {`${outsidePercent}% (${outsideFraction})`}
+              </Text>
+            </View>
+          </View>
+        </View>
         {/* In caso di problemi heatmap (errore non blocca lo screen), possiamo mostrare retry inline */}
         {/* Nota: qui non abbiamo error esplicito dalla heatmap, ma refetch è disponibile per eventuale pulsante futuro */}
-      </View>
+      </ScrollView>
     </QueryState>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { backgroundColor: UI.colors.background, flex: 1, padding: UI.spacing.lg },
-  sectionHeader: { marginBottom: UI.spacing.sm, marginTop: UI.spacing.lg },
-  subtitle: { color: UI.colors.text, fontSize: UI.font.lead, fontWeight: '500' },
-  title: {
-    color: UI.colors.text,
-    fontSize: UI.font.heading,
-    fontWeight: '600',
-    marginBottom: UI.spacing.md,
-  },
-});

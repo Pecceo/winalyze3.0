@@ -4,16 +4,14 @@
 // Utilizzo: Usato da TeamStatisticsTabScreen per cambiare il filtro della query.
 
 // Import librerie di base
-import React from 'react';
-import { StyleSheet, View } from 'react-native';
-import { SegmentedButtons } from 'react-native-paper';
+import React, { useMemo } from 'react';
+import { Pressable, View } from 'react-native';
+import type { TextStyle, ViewStyle } from 'react-native';
 
-// Import componenti/moduli interni
-import { UI } from '../constants/ui';
+import { Text, useAppTheme } from '@/core/theme';
+
 import { ts } from '../i18n/register';
 import type { Filter } from '../services/schemas';
-
-const FILTERS: Filter[] = ['all', 'home', 'away'];
 
 export function FiltersToggle({
   value,
@@ -22,30 +20,70 @@ export function FiltersToggle({
   value: Filter;
   onChange: (f: Filter) => void;
 }) {
+  const theme = useAppTheme();
+  const styles = useMemo(() => {
+    const next: {
+      button: ViewStyle;
+      buttonActive: ViewStyle;
+      label: TextStyle;
+      labelActive: TextStyle;
+      root: ViewStyle;
+    } = {
+      button: {
+        alignItems: 'center',
+        flex: 1,
+        paddingBottom: theme.spacing.xs,
+        paddingTop: theme.spacing.sm,
+      },
+      buttonActive: {
+        borderBottomColor: theme.colors.textPrimary,
+        borderBottomWidth: 2,
+      },
+      label: {
+        color: theme.colors.textSecondary,
+        fontFamily: theme.fonts.semibold,
+        fontSize: theme.fontSizes.sm,
+        letterSpacing: 0.6,
+      },
+      labelActive: { color: theme.colors.textPrimary },
+      root: {
+        alignSelf: 'stretch',
+        flexDirection: 'row',
+        gap: theme.spacing.md,
+        justifyContent: 'center',
+        marginBottom: theme.spacing.lg,
+        width: '100%',
+      },
+    };
+
+    return next;
+  }, [theme]);
+
+  const options: { label: string; value: Filter }[] = [
+    { value: 'all', label: ts('filters.all', 'Generale') },
+    { value: 'home', label: ts('filters.home', 'Casa') },
+    { value: 'away', label: ts('filters.away', 'Trasferta') },
+  ];
+
   return (
-    <View style={styles.row}>
-      <SegmentedButtons
-        value={value}
-        onValueChange={(next) => onChange(next as Filter)}
-        buttons={FILTERS.map((f) => ({ value: f, label: labelOf(f) }))}
-        style={styles.segmented}
-      />
+    <View style={styles.root}>
+      {options.map((option) => {
+        const selected = option.value === value;
+        return (
+          <Pressable
+            key={option.value}
+            accessibilityRole="button"
+            accessibilityState={{ selected }}
+            accessibilityLabel={option.label}
+            onPress={() => onChange(option.value)}
+            style={[styles.button, selected ? styles.buttonActive : null]}
+          >
+            <Text style={[styles.label, selected ? styles.labelActive : null]}>
+              {option.label.toUpperCase()}
+            </Text>
+          </Pressable>
+        );
+      })}
     </View>
   );
 }
-
-function labelOf(f: Filter) {
-  switch (f) {
-    case 'home':
-      return ts('filters.home', 'Casa');
-    case 'away':
-      return ts('filters.away', 'Trasferta');
-    default:
-      return ts('filters.all', 'Tutte');
-  }
-}
-
-const styles = StyleSheet.create({
-  row: { marginBottom: UI.spacing.md },
-  segmented: { backgroundColor: UI.colors.surface },
-});

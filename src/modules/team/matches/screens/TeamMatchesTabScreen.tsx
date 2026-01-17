@@ -82,7 +82,11 @@ export function TeamMatchesTabScreen({ teamId, leagueId }: Props) {
   }, [sortedMatches.length, nextMatchIndex]);
 
   const styles = StyleSheet.create({
-    container: { padding: theme.spacing.lg },
+    list: { flex: 1 },
+    listContent: {
+      padding: theme.spacing.lg,
+      paddingBottom: theme.spacing['6xl'],
+    },
     seasonBadge: {
       alignSelf: 'flex-start',
       backgroundColor: theme.colors.border,
@@ -121,7 +125,9 @@ export function TeamMatchesTabScreen({ teamId, leagueId }: Props) {
         keyExtractor={(item) => String(item.id)}
         renderItem={({ item }) => <MatchItem match={item} teamId={teamId} />}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.container}
+        style={styles.list}
+        contentContainerStyle={styles.listContent}
+        nestedScrollEnabled
         onScrollToIndexFailed={handleScrollToIndexFailed}
         ListHeaderComponent={
           seasonName ? (

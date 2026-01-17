@@ -7,11 +7,16 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-// Import componenti/moduli interni
-import { UI } from '../constants/ui';
+import { useAppTheme } from '@/core/theme';
+
 import { ts } from '../i18n/register';
 
 export function ShotZoneSummary({ total }: { total: number }) {
+  const theme = useAppTheme();
+  const styles = StyleSheet.create({
+    text: { color: theme.colors.textPrimary },
+    wrap: { paddingVertical: theme.spacing.sm },
+  });
   return (
     <View style={styles.wrap}>
       <Text style={styles.text}>
@@ -20,8 +25,3 @@ export function ShotZoneSummary({ total }: { total: number }) {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  text: { color: UI.colors.text },
-  wrap: { paddingVertical: UI.spacing.sm },
-});

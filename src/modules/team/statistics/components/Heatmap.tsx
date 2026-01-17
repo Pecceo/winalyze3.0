@@ -7,30 +7,45 @@
 import { contours as d3contours } from 'd3-contour';
 import type { ContourMultiPolygon } from 'd3-contour';
 import React, { useEffect, useMemo } from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Rect, Svg, Line, Circle, Path } from 'react-native-svg';
 
 // Import helper/utilità
 import { track } from '@/core/analytics';
+import { useAppTheme } from '@/core/theme';
 
 // Import componenti/moduli interni
-import { UI } from '../constants/ui';
-import type { DensityPoint } from '../utils/heatmap';
-import { getDensityColor } from '../utils/heatmap';
+import { HEATMAP_CONFIG, getDensityColor, type DensityPoint } from '../utils/heatmap';
+
+function withAlpha(hex: string, alpha: number): string {
+  if (!hex.startsWith('#')) return hex;
+  const cleaned = hex.replace('#', '');
+  const parsed =
+    cleaned.length === 3
+      ? cleaned
+          .split('')
+          .map((c) => `${c}${c}`)
+          .join('')
+      : cleaned;
+  const r = parseInt(parsed.slice(0, 2), 16);
+  const g = parseInt(parsed.slice(2, 4), 16);
+  const b = parseInt(parsed.slice(4, 6), 16);
+  if ([r, g, b].some((v) => Number.isNaN(v))) return hex;
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
 
 export function Heatmap({
   width,
   height,
   points,
   maxDensity,
-  showLegend = UI.heatmap.showLegend,
 }: {
   width: number;
   height: number;
   points: DensityPoint[];
   maxDensity: number;
-  showLegend?: boolean;
 }) {
+  const theme = useAppTheme();
   useEffect(() => {
     track('Team.Stats.Heatmap.Rendered', { count: points.length, maxDensity });
   }, [points.length, maxDensity]);
@@ -62,10 +77,15 @@ export function Heatmap({
   const paLeftX = midX - paWidth / 2;
   const gaLeftX = midX - gaWidth / 2;
 
-  const stroke = 'rgba(224,224,224,0.35)';
-  const strokeBold = 'rgba(224,224,224,0.5)';
+  const stroke = withAlpha(theme.colors.textPrimary, 0.35);
+  const strokeBold = withAlpha(theme.colors.textPrimary, 0.5);
+  const backgroundFill = theme.colors.transparent;
+  const displayHeight = Math.round(height / 2);
+  const styles = StyleSheet.create({
+    clip: { height: displayHeight, overflow: 'hidden', width },
+  });
 
-  const cellSize = UI.heatmap.resolution;
+  const cellSize = HEATMAP_CONFIG.resolution;
 
   // Build a normalized grid (0..1) from density points at the current resolution
   const { nx, ny, values } = useMemo(() => {
@@ -88,7 +108,7 @@ export function Heatmap({
   const bands = useMemo<{ d: string; level: number }[]>(() => {
     if (!values.length) return [];
     // Discrete normalized thresholds for banding (TS-003)
-    const thresholds = Array.from(UI.heatmap.thresholds);
+    const thresholds = Array.from(HEATMAP_CONFIG.thresholds);
     const cs = d3contours().size([nx, ny]).thresholds(thresholds)(
       Array.from(values),
     ) as ContourMultiPolygon[];
@@ -115,10 +135,10 @@ export function Heatmap({
   }, [values, nx, ny, cellSize]);
 
   return (
-    <View>
+    <View style={styles.clip}>
       <Svg width={width} height={height}>
         {/* Background */}
-        <Rect x={0} y={0} width={width} height={height} fill={UI.colors.surface} />
+        <Rect x={0} y={0} width={width} height={height} fill={backgroundFill} />
         {/* TS-005: layer per intercettare tap e tracciare interazioni */}
         <Rect
           x={0}
@@ -214,34 +234,6 @@ export function Heatmap({
         />
         {/* Bottom penalty spot */}
         <Circle cx={midX} cy={y1 - usableHeight * SPOT_DIST} r={2} fill={strokeBold} />
-        {/* Legend discreta opzionale (TS-003): inline nello stesso SVG per ridurre overdraw */}
-        {showLegend && (
-          <>
-            {UI.heatmap.thresholds.map((t, i) => {
-              const c = getDensityColor(t * maxDensity, maxDensity);
-              const swOpacity = Math.max(0.4, Math.min(0.85, c.a));
-              const swColor = `rgba(${c.r},${c.g},${c.b},${swOpacity})`;
-              const swW = 16;
-              const swH = 10;
-              const gap = 4;
-              const margin = 8;
-              const lx = width - margin - swW;
-              const ly = height - margin - (i + 1) * (swH + gap);
-              return (
-                <Rect
-                  key={`legend-${i}`}
-                  x={lx}
-                  y={ly}
-                  width={swW}
-                  height={swH}
-                  fill={swColor}
-                  rx={2}
-                  ry={2}
-                />
-              );
-            })}
-          </>
-        )}
       </Svg>
     </View>
   );

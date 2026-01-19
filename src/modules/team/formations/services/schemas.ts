@@ -1,7 +1,7 @@
 // File: src/modules/team/formations/services/schemas.ts
-// Descrizione: Schemi Zod per validare i dati raw (frequent_lineups) e il payload dominio IdealFormation.
+// Descrizione: Schemi Zod per validare i dati raw (lineups) e il payload dominio IdealFormation.
 // Responsabilità: Validazione runtime dei dati da Supabase + struttura finale restituita dal service.
-// Utilizzo: import { FrequentLineupRowsSchema, IdealFormationSchema } from './schemas';
+// Utilizzo: import { LineupRowsSchema, IdealFormationSchema } from './schemas';
 
 // Import librerie di base
 import { z } from 'zod';
@@ -13,30 +13,41 @@ import type { infer as ZInfer } from 'zod';
  * Se cambi lo schema, i tipi vengono aggiornati automaticamente (ricordare un typecheck dopo modifiche sostanziali).
  */
 
-export const FrequentLineupRowSchema = z.object({
-  id: z.number().optional(),
-  team_id: z.number(),
-  player_id: z.number(),
-  formation_field: z.string(), // es. "2:3"
-  player: z
-    .object({
-      id: z.number(),
-      display_name: z.string().nullable().optional(),
-      jersey: z.union([z.string(), z.number()]).nullable().optional(),
-      image_path: z.string().nullable().optional(),
-    })
-    .nullable()
-    .optional(),
-});
+export const LineupRowSchema = z
+  .object({
+    fixture_id: z.union([z.number(), z.string()]),
+    team_id: z.union([z.number(), z.string()]),
+    player_id: z.union([z.number(), z.string()]),
+    type_id: z.union([z.number(), z.string()]).nullable().optional(),
+    formation_field: z.string().nullable().optional(), // es. "2:3"
+    fixture: z
+      .object({
+        home_team_id: z.union([z.number(), z.string()]).nullable().optional(),
+        away_team_id: z.union([z.number(), z.string()]).nullable().optional(),
+      })
+      .nullable()
+      .optional(),
+    player: z
+      .object({
+        id: z.union([z.number(), z.string()]),
+        display_name: z.string().nullable().optional(),
+        jersey: z.union([z.string(), z.number()]).nullable().optional(),
+        image_path: z.string().nullable().optional(),
+        captain: z.union([z.boolean(), z.number()]).nullable().optional(),
+      })
+      .nullable()
+      .optional(),
+  })
+  .passthrough();
 
-export const FrequentLineupRowsSchema = z.array(FrequentLineupRowSchema);
+export const LineupRowsSchema = z.array(LineupRowSchema);
 
 // Tipi derivati da Zod tramite z.infer (type-safety più chiara)
 // Nota: in questo progetto l'uso di z.infer genera problemi di namespace nel typechecker.
 // Manteniamo ReturnType per compatibilità con la toolchain attuale.
 // Usa l'alias type-safe esportato da Zod (evita l'accesso via namespace z.infer)
-export type FrequentLineupRow = ZInfer<typeof FrequentLineupRowSchema>;
-export type FrequentLineupRows = ZInfer<typeof FrequentLineupRowsSchema>;
+export type LineupRow = ZInfer<typeof LineupRowSchema>;
+export type LineupRows = ZInfer<typeof LineupRowsSchema>;
 
 // Schema dominio PlayerInField / IdealFormation centralizzato (miglioria robustezza)
 export const PlayerInFieldSchema = z.object({
@@ -47,6 +58,8 @@ export const PlayerInFieldSchema = z.object({
   team_id: z.number(),
   row: z.number(),
   col: z.number(),
+  isPlaceholder: z.boolean().optional(),
+  isCaptain: z.boolean().optional(),
 });
 
 export const IdealFormationSchema = z.object({

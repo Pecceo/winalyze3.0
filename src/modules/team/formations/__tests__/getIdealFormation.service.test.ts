@@ -1,6 +1,7 @@
 import type { SupabaseClientType } from '@/core/supabase';
 
 import { getIdealFormation } from '../services/getIdealFormation';
+import { getFallbackPositions } from '../utils/formation';
 
 const noopClient = { from: jest.fn() } as unknown as SupabaseClientType;
 
@@ -24,27 +25,22 @@ describe('getIdealFormation service', () => {
   });
 
   test('returns transformed data on success', async () => {
+    const positions = getFallbackPositions();
     const client = createClient({
-      data: [
-        {
-          team_id: 1,
-          player_id: 10,
-          formation_field: '0:0',
-          player: { id: 10, display_name: 'GK', jersey: 1 },
-        },
-        {
-          team_id: 1,
-          player_id: 11,
-          formation_field: '1:0',
-          player: { id: 11, display_name: 'DF', jersey: 3 },
-        },
-      ],
+      data: positions.map((pos, index) => ({
+        fixture_id: 99,
+        team_id: 1,
+        player_id: index + 1,
+        type_id: 11,
+        formation_field: `${pos.row}:${pos.col}`,
+        player: { id: index + 1, display_name: `P${index + 1}`, jersey: index + 1 },
+      })),
       error: null,
     });
 
     const res = await getIdealFormation(1, undefined, client);
-    expect(res.players.length).toBe(2);
-    expect(typeof res.formation).toBe('string');
+    expect(res.players.length).toBe(11);
+    expect(res.formation).toBe('4-4-2');
   });
 
   test('throws on supabase error', async () => {

@@ -1,6 +1,6 @@
 {
   "title": "Ideal Formation",
-  "module": "({module})",
+  "module": "({{module}})",
   "loading": "Loading ideal formation...",
   "empty": {
     "title": "Formation unavailable",
@@ -11,12 +11,20 @@
     "timeout": "The network might be slow. Check your connection and try again.",
     "hint": "Something went wrong. Check your connection or try again."
   },
+  "fallback": {
+    "playerName": "Unknown",
+    "jerseyNumber": "?"
+  },
+  "captain": {
+    "short": "C"
+  },
   "a11y": {
     "empty": "Formation empty state",
     "error": "Formation error",
     "retry": "Retry loading formation",
     "playerLabel": "{{name}} number {{number}}",
     "playerHint": "Tap to open the player profile",
-    "rowLabel": "Formation row: {{count}} players"
+    "placeholder": "Formation position",
+    "skeleton": "Formation skeleton"
   }
 }

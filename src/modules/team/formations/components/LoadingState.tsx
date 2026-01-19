@@ -4,17 +4,31 @@
 // Utilizzo: if (isLoading) return <LoadingState />;
 
 // Import librerie di base
-import React from 'react';
+import React, { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { UI } from '../constants/ui';
-import { FormationField } from './FormationField';
+import { useAppTheme } from '@/core/theme';
+
+import { useResponsiveDotSize } from '../hooks/useResponsiveDotSize';
 import { tf } from '../i18n/register';
+import {
+  computeRowMeta,
+  FORMATION_POSITION_CONFIG,
+  getFallbackPositions,
+  getPositionPercent,
+} from '../utils/formation';
+
+import { FormationField } from './FormationField';
 
 // Nome e ruolo: LoadingState — visualizza uno skeleton durante il fetch della formazione.
 // Quando viene usata: nei branch di loading del tab screen.
 // Note tecniche: Placeholder coerente con lo schema campo.
 export function LoadingState() {
+  const theme = useAppTheme();
+  const styles = StyleSheet.create({
+    caption: { color: theme.colors.textMuted, marginTop: theme.spacing.md },
+    wrap: { alignItems: 'center', justifyContent: 'center' },
+  });
   const label = tf('loading', 'Caricamento formazione ideale...');
   // Render JSX
   return (
@@ -25,44 +39,49 @@ export function LoadingState() {
   );
 }
 
-// Layout scelto: 1 (GK) - 4 (DF) - 3 (MF) - 3 (FW) come rappresentazione generica.
-const LAYOUT = [1, 4, 3, 3];
-
 export function FormationSkeleton() {
+  const theme = useAppTheme();
+  const dotSize = useResponsiveDotSize(36);
+  const positions = useMemo(() => {
+    const slots = getFallbackPositions();
+    const meta = computeRowMeta(slots);
+    return slots.map((slot, index) => ({
+      key: `${slot.row}:${slot.col}:${index}`,
+      ...getPositionPercent(slot.row, slot.col, meta, FORMATION_POSITION_CONFIG),
+    }));
+  }, []);
+  const styles = StyleSheet.create({
+    dot: {
+      backgroundColor: theme.colors.borderStrong,
+      borderRadius: 999,
+      opacity: 0.35,
+      position: 'absolute',
+    },
+    wrap: { flex: 1, position: 'relative', width: '100%' },
+  });
   return (
     <FormationField>
       <View
-        style={styles.rowsWrap}
+        style={styles.wrap}
         accessibilityRole="none"
-        accessibilityLabel="Skeleton formazione"
+        accessibilityLabel={tf('a11y.skeleton', 'Skeleton formazione')}
       >
-        {LAYOUT.map((count, idx) => (
-          <View key={idx} style={styles.row}>
-            {Array.from({ length: count }).map((_, i) => (
-              <View key={i} style={styles.dot} />
-            ))}
-          </View>
+        {positions.map((pos) => (
+          <View
+            key={pos.key}
+            style={[
+              styles.dot,
+              {
+                width: dotSize,
+                height: dotSize,
+                left: `${pos.left}%`,
+                top: `${pos.top}%`,
+                transform: [{ translateX: -dotSize / 2 }, { translateY: -dotSize / 2 }],
+              },
+            ]}
+          />
         ))}
       </View>
     </FormationField>
   );
 }
-
-const styles = StyleSheet.create({
-  caption: { color: UI.colors.textMuted, marginTop: UI.spacing.md },
-  dot: {
-    backgroundColor: UI.colors.divider,
-    borderRadius: UI.radii.round,
-    height: UI.dot.size,
-    opacity: 0.35,
-    width: UI.dot.size,
-  },
-  row: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    marginVertical: UI.spacing.xs,
-  },
-  rowsWrap: { flex: 1, justifyContent: 'space-around' },
-  wrap: { alignItems: 'center', justifyContent: 'center' },
-});

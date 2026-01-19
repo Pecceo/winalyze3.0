@@ -3,15 +3,15 @@
 ## 1) Titolo + TL;DR
 
 **Modulo:** `src/modules/team/formations`  
-**Scopo:** mostrare la **formazione ideale** di una squadra (basata su righe `frequent_lineups` da Supabase) dentro una tab “Formazioni”, con UI a campo da calcio, stati Loading/Error/Empty e navigazione al profilo giocatore.
+**Scopo:** mostrare la **formazione ideale** di una squadra (calcolata dalle righe `lineups` con `type_id=11` da Supabase) dentro una tab “Formazioni”, con UI a campo da calcio, stati Loading/Error/Empty e navigazione al profilo giocatore.
 
 Cosa include:
 
 - Screen pronta: `IdealFormationsTabScreen`.
 - Hook: `useIdealFormation(teamId)` basato su TanStack Query.
 - Service: `getIdealFormation(teamId, signal?)` con timeout, validazione Zod e tracking.
-- Componenti UI: `FormationField`, `FormationRow`, `PlayerDot`, `FormationSkeleton` (in `LoadingState`), `EmptyState`, `ErrorView`.
-- Utils: parsing coordinate `row:col`, grouping e trasformazione delle righe DB in dominio (`transformFrequentLineups`, `groupPlayersByRow`).
+- Componenti UI: `FormationField`, `PlayerDot`, `FormationSkeleton` (in `LoadingState`), `EmptyState`, `ErrorView`.
+- Utils: parsing coordinate `row:col`, calcolo firma formazione e trasformazione delle righe DB in dominio (`buildIdealFormationFromLineups`).
 
 Riferimenti principali:
 
@@ -26,11 +26,11 @@ Riferimenti principali:
 
 ### Responsabilità del modulo
 
-- Recuperare dal backend (Supabase) le righe di formazione più frequente per una squadra (tabella `frequent_lineups`, con join su `players`).
+- Recuperare dal backend (Supabase) le righe di formazione per una squadra (tabella `lineups`, con join su `players`) e filtrare i titolari (`type_id=11`).
 - Trasformare i dati raw in un payload dominio:
   - `IdealFormation`: `{ formation: string, players: PlayerInField[] }`
   - `PlayerInField` contiene `row` e `col` (coordinate campo).
-- Renderizzare un “campo” con righe di giocatori (layout dinamico in base alle righe presenti).
+- Renderizzare un “campo” con posizionamento assoluto dei giocatori (layout dinamico in base alle coordinate presenti).
 - Gestire UX:
   - loading “calmo” (debounce) per evitare flicker
   - error con retry (distinguendo timeout)
@@ -103,6 +103,7 @@ Dettagli:
 - Tracking render quando arrivano i dati: `Team.Formations.Rendered` (conta `rows` e `count`)
 
 Riferimenti:
+
 - `./hooks/useIdealFormation.ts`
 - `./services/queryKeys.ts`
 - `./constants/query.ts`
@@ -117,7 +118,7 @@ Riferimenti:
   - orchestration UI
   - feature gate (`isTeamFormationsEnabled`)
   - wiring hook + stati
-  - grouping righe via `groupPlayersByRow` + `useMemo`
+  - posizionamento assoluto via `computeRowMeta` + `getPositionPercent` con coordinate `row:col`
 
 ### `hooks/`
 
@@ -136,13 +137,13 @@ Riferimenti:
 
 - `./services/getIdealFormation.ts`
   - fetch Supabase:
-    - `.from('frequent_lineups')`
-    - `.select('*, player:players(id, display_name, jersey, image_path)')`
+    - `.from('lineups')`
+    - `.select('fixture_id, team_id, player_id, type_id, formation_field, player:players(id, display_name, jersey, image_path)')`
     - `.eq('team_id', idNum)`
   - timeout con `Promise.race` (`timeoutMs` da `FORMATIONS_QUERY_CONFIG`)
   - supporto `AbortSignal` (listener + cleanup)
   - validazione Zod:
-    - prima `FrequentLineupRowsSchema` (raw)
+    - prima `LineupRowsSchema` (raw)
     - poi `IdealFormationSchema` sulla trasformazione finale
   - tracking/logging:
     - `Team.Formations.Fetch.Success|Empty|Timeout|Abort|Error`
@@ -156,20 +157,18 @@ Riferimenti:
 ### `utils/`
 
 - `./utils/formation.ts`
-  - `parseFormationField('row:col')` con clamp (0..20)
-  - `transformFrequentLineups(rows)`:
-    - mapping `frequent_lineups` → `PlayerInField`
-    - sort per `row` e `col`
-    - calcolo `formation` come count giocatori per riga (escludendo la prima riga)
-  - `groupPlayersByRow(players)`:
-    - raggruppa e ordina per `col` dentro la riga
+  - `parseFormationField('row:col')` con validazione formato (supporta `schema#r-c`)
+  - `buildIdealFormationFromLineups(rows)`:
+    - filtra titolari (`type_id=11`)
+    - calcola firma per `fixture_id` e sceglie la più frequente
+    - fallback 4-4-2 se dati incompleti
+  - `computeFormationString`, `computeRowMeta`, `getPositionPercent` per il layout assoluto
 
 ### `components/`
 
 - `FormationField`: container grafico campo (linee/aree)
-- `FormationRow`: layout orizzontale e memoization
 - `PlayerDot`: bottone con numero/nome + a11y + navigazione `router.push('/player/:id')`
-- `FormationSkeleton` (in `LoadingState`): placeholder (layout 1-4-3-3)
+- `FormationSkeleton` (in `LoadingState`): placeholder (layout 4-4-2)
 - `EmptyState` / `ErrorView`: UI states localizzati
 
 ---
@@ -182,16 +181,15 @@ IdealFormationsTabScreen(teamId)
   └─ useIdealFormation(teamId)
         ├─ queryKey: teamFormationsKeys.ideal(teamId)
         └─ queryFn: getIdealFormation(teamId, signal)
-              ├─ Supabase: frequent_lineups (+ join players)
-              ├─ Zod: FrequentLineupRowsSchema
-              ├─ transformFrequentLineups
+              ├─ Supabase: lineups (+ join players)
+              ├─ Zod: LineupRowsSchema
+              ├─ buildIdealFormationFromLineups
               ├─ Zod: IdealFormationSchema
               └─ return IdealFormation
 
 UI rendering:
-  - groupPlayersByRow(data.players)
-  - sortedRows asc
-  - FormationField → FormationRow(row) → PlayerDot
+  - computeRowMeta + getPositionPercent per ogni giocatore
+  - FormationField → PlayerDot posizionati in assoluto
 
 User action:
   - tap PlayerDot → track + router.push('/player/:id')
@@ -205,6 +203,7 @@ Caching:
 - Service timeout: 8s
 
 Riferimenti:
+
 - `./constants/query.ts`
 - `./services/getIdealFormation.ts`
 
@@ -230,7 +229,7 @@ Riferimenti:
 
 - **A11y**:
   - `PlayerDot` include `accessibilityRole`, label e hint.
-  - `FormationRow` include label “Riga formazione: N giocatori”.
+- `PlayerDot` include label/hint accessibili e gestione placeholder.
 - **i18n locale**:
   - bundle in `./i18n/register.ts` (namespace `team.formations`)
   - helper `tf(...)` per le stringhe del modulo
@@ -252,7 +251,7 @@ Nella cartella `./__tests__/` esistono test per:
 - Utils:
   - `formation.utils.test.ts`
 - Componenti / snapshot:
-  - `FormationField.snapshot.test.tsx`, `FormationRow.snapshot.test.tsx`
+  - `FormationField.snapshot.test.tsx`
   - `FormationSkeleton.test.tsx`, `CalmLoading.test.tsx`
   - `PlayerDot.component.test.tsx`, `PlayerDot.a11y.test.tsx`
 
@@ -264,34 +263,30 @@ Nella cartella `./__tests__/` esistono test per:
 
 ### File map (file → ruolo)
 
-| File | Ruolo |
-|------|------|
-| `./index.ts` | API pubblica del modulo |
-| `./screens/IdealFormationsTabScreen.tsx` | Screen/tab: fetch + UI states + render campo |
-| `./hooks/useIdealFormation.ts` | Hook TanStack Query per IdealFormation |
-| `./services/getIdealFormation.ts` | Fetch Supabase + timeout/abort + Zod + tracking |
-| `./services/queryKeys.ts` | Query keys factory |
-| `./services/schemas.ts` | Schemi Zod raw e dominio |
-| `./utils/formation.ts` | Parsing + trasformazione + grouping |
-| `./components/FormationField.tsx` | Campo e markings |
-| `./components/FormationRow.tsx` | Layout riga (memo) |
-| `./components/PlayerDot.tsx` | Render giocatore + a11y + navigazione |
-| `./components/LoadingState.tsx` | Skeleton UI |
-| `./components/EmptyState.tsx` | Stato vuoto |
-| `./components/ErrorView.tsx` | Stato errore + retry |
-| `./i18n/register.ts` | Registrazione bundle i18n locale |
-| `./constants/query.ts` | stale/gc/timeout |
-| `./constants/ui.ts` | token UI |
-| `./constants/texts.ts` | fallback strings |
-| `./__tests__/*` | test e snapshot |
+| File                                     | Ruolo                                           |
+| ---------------------------------------- | ----------------------------------------------- |
+| `./index.ts`                             | API pubblica del modulo                         |
+| `./screens/IdealFormationsTabScreen.tsx` | Screen/tab: fetch + UI states + render campo    |
+| `./hooks/useIdealFormation.ts`           | Hook TanStack Query per IdealFormation          |
+| `./services/getIdealFormation.ts`        | Fetch Supabase + timeout/abort + Zod + tracking |
+| `./services/queryKeys.ts`                | Query keys factory                              |
+| `./services/schemas.ts`                  | Schemi Zod raw e dominio                        |
+| `./utils/formation.ts`                   | Parsing + calcolo firma + fallback              |
+| `./components/FormationField.tsx`        | Campo e markings                                |
+| `./components/PlayerDot.tsx`             | Render giocatore + a11y + navigazione           |
+| `./components/LoadingState.tsx`          | Skeleton UI                                     |
+| `./i18n/register.ts`                     | Registrazione bundle i18n locale                |
+| `./constants/query.ts`                   | stale/gc/timeout                                |
+| `./constants/texts.ts`                   | fallback strings                                |
+| `./__tests__/*`                          | test e snapshot                                 |
 
 ### Note e edge cases
 
 - `teamId` non numerico → il service logga e ritorna `{ players: [], formation: '' }`.
 - Supabase client non inizializzato → ritorno empty + log.
 - Timeout (8s) → errore `timeout` gestito nello screen.
-- `formation_field` invalido → `parseFormationField` clampa e usa fallback.
+- `formation_field` invalido → `parseFormationField` scarta il record.
 
 ### Assunzione importante
 
-- La tabella Supabase `frequent_lineups` e la relazione `players` devono rispettare i campi usati nel select del service.
+- La tabella Supabase `lineups` e la relazione `players` devono rispettare i campi usati nel select del service.

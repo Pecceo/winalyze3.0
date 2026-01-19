@@ -12,9 +12,9 @@ import { getSupabaseClient, type SupabaseClientType } from '@/core/supabase';
 
 import { FORMATIONS_QUERY_CONFIG } from '../constants/query';
 import type { IdealFormation } from '../types';
-import { transformFrequentLineups } from '../utils/formation';
+import { buildIdealFormationFromLineups } from '../utils/formation';
 
-import { FrequentLineupRowsSchema, IdealFormationSchema } from './schemas';
+import { IdealFormationSchema, LineupRowsSchema } from './schemas';
 
 // Nome e ruolo: getIdealFormation — service asincrono per ottenere la formazione ideale dal backend.
 // Quando viene usata: invocata dai hook/screen del modulo Formations per popolare la UI.
@@ -53,11 +53,16 @@ export async function getIdealFormation(
     });
 
     const queryPromise = supabaseClient
-      .from('frequent_lineups')
+      .from('lineups')
       .select(
         `
-        *,
-        player:players(id, display_name, jersey, image_path)
+        fixture_id,
+        team_id,
+        player_id,
+        type_id,
+        formation_field,
+        fixture:fixtures(home_team_id, away_team_id),
+        player:players(id, display_name, jersey, image_path, captain)
       `,
       )
       .eq('team_id', idNum);
@@ -83,7 +88,7 @@ export async function getIdealFormation(
       throw new Error('supabase');
     }
 
-    const parsed = FrequentLineupRowsSchema.safeParse(data);
+    const parsed = LineupRowsSchema.safeParse(data);
     if (!parsed.success) {
       logger.error(`[${tag}.Error.Validation] Zod validation failed`, parsed.error, {
         teamId: idNum,
@@ -92,7 +97,7 @@ export async function getIdealFormation(
     }
 
     // EX-010: validazione payload finale IdealFormation
-    const transformed = transformFrequentLineups(parsed.data);
+    const transformed = buildIdealFormationFromLineups(parsed.data, idNum);
     const ok = IdealFormationSchema.safeParse(transformed);
     if (!ok.success) {
       logger.error(`[${tag}.Error] IdealFormation validation failed`, ok.error);

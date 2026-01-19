@@ -4,21 +4,23 @@
 // Utilizzo: <IdealFormationsTabScreen teamId={teamId} />
 
 // Import librerie di base
-import React, { useEffect, useMemo } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 
 // Import componenti/moduli interni
 import { track } from '@/core/analytics';
 import { isTeamFormationsEnabled } from '@/core/flags';
+import { useAppTheme } from '@/core/theme';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
+
 import { FormationField } from '../components/FormationField';
-import { FormationRow } from '../components/FormationRow';
 import { FormationSkeleton } from '../components/LoadingState';
-import { UI } from '../constants/ui';
+import { PlayerDot } from '../components/PlayerDot';
 import { useDebouncedLoading } from '../hooks/useDebouncedLoading';
 import { useIdealFormation } from '../hooks/useIdealFormation';
+import { useResponsiveDotSize } from '../hooks/useResponsiveDotSize';
 import { registerTeamFormationsI18n, tf } from '../i18n/register';
-import { groupPlayersByRow } from '../utils/formation';
+import { computeRowMeta, FORMATION_POSITION_CONFIG, getPositionPercent } from '../utils/formation';
 
 type Props = { teamId: string | number };
 
@@ -28,6 +30,37 @@ type Props = { teamId: string | number };
 export function IdealFormationsTabScreen({ teamId }: Props) {
   registerTeamFormationsI18n();
   const formationsEnabled = isTeamFormationsEnabled?.() ?? false;
+  const theme = useAppTheme();
+  const dotSize = useResponsiveDotSize(36);
+  const [fieldWidth, setFieldWidth] = useState(0);
+  const styles = StyleSheet.create({
+    container: {
+      backgroundColor: theme.colors.transparent,
+      flex: 1,
+      padding: theme.spacing.lg,
+    },
+    header: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      justifyContent: 'center',
+      marginBottom: theme.spacing.md,
+    },
+    playerSlot: {
+      alignItems: 'center',
+      position: 'absolute',
+    },
+    subtitle: {
+      color: theme.colors.textSecondary,
+      fontSize: theme.fontSizes.sm,
+      fontWeight: '500',
+      marginLeft: theme.spacing.sm,
+    },
+    title: {
+      color: theme.colors.textPrimary,
+      fontSize: theme.fontSizes.lg,
+      fontWeight: '600',
+    },
+  });
   // Effetti (useEffect)
   useEffect(() => {
     track('Team.Formations.Opened', { teamId });
@@ -39,19 +72,53 @@ export function IdealFormationsTabScreen({ teamId }: Props) {
   }, [formationsEnabled, teamId]);
 
   // Stato e variabili locali
-  const { data, isLoading, isError, error, refetch } = useIdealFormation(
-    teamId,
-    formationsEnabled,
-  );
+  const { data, isLoading, isError, error, refetch } = useIdealFormation(teamId, formationsEnabled);
   const calmLoading = useDebouncedLoading(isLoading, 200);
+  const resolvedError = isError ? (error ?? new Error('generic')) : null;
 
-  const { rowsMap, sortedRows } = useMemo(() => {
-    const map = groupPlayersByRow(data?.players ?? []); // non creare copia per memo interna
-    const rows = Object.keys(map)
-      .map(Number)
-      .sort((a, b) => a - b);
-    return { rowsMap: map, sortedRows: rows };
-  }, [data?.players]);
+  const handleFieldLayout = useCallback(
+    (event: { nativeEvent: { layout: { width: number } } }) => {
+      const nextWidth = event.nativeEvent.layout.width;
+      if (nextWidth && nextWidth !== fieldWidth) {
+        setFieldWidth(nextWidth);
+      }
+    },
+    [fieldWidth],
+  );
+
+  const positionedPlayers = useMemo(() => {
+    const players = data?.players ?? [];
+    if (!players.length) return [];
+    const meta = computeRowMeta(players);
+    return players.map((player, index) => {
+      const { top, left: fallbackLeft } = getPositionPercent(
+        player.row,
+        player.col,
+        meta,
+        FORMATION_POSITION_CONFIG,
+      );
+      const rowCols = meta.colsByRow[player.row] ?? [player.col];
+      const rowSize = rowCols.length || 1;
+      const colIndex = Math.max(0, rowCols.indexOf(player.col));
+      let left = fallbackLeft;
+      let labelWidth: number | undefined;
+      if (fieldWidth > 0) {
+        const gap = Math.max(0, (fieldWidth - rowSize * dotSize) / (rowSize + 1));
+        const centerX = gap + dotSize / 2 + colIndex * (dotSize + gap);
+        left = (centerX / fieldWidth) * 100;
+        const slotWidth = dotSize + gap;
+        labelWidth = Math.max(dotSize * 1.8, slotWidth * 0.95);
+      }
+      return {
+        ...player,
+        top,
+        left,
+        rowSize,
+        labelWidth,
+        key: `${player.row}:${player.col}:${player.id}:${index}`,
+      };
+    });
+  }, [data?.players, dotSize, fieldWidth]);
 
   if (!formationsEnabled) {
     return (
@@ -73,11 +140,10 @@ export function IdealFormationsTabScreen({ teamId }: Props) {
   return (
     <QueryState
       isLoading={false}
-      error={isError ? error : null}
-      isEmpty={!data || data.players.length === 0}
+      error={resolvedError}
+      isEmpty={!isError && (!data || data.players.length === 0)}
       renderError={(err) => {
-        const variant =
-          (err as Error | undefined)?.message === 'timeout' ? 'timeout' : 'generic';
+        const variant = (err as Error | undefined)?.message === 'timeout' ? 'timeout' : 'generic';
         const subtitle =
           variant === 'timeout'
             ? tf(
@@ -116,37 +182,38 @@ export function IdealFormationsTabScreen({ teamId }: Props) {
           </Text>
           {!!data?.formation && (
             <Text style={styles.subtitle}>
-              {tf('module', '({module})', { module: data.formation })}
+              {tf('module', '({{module}})', { module: data.formation })}
             </Text>
           )}
         </View>
 
-        <FormationField>
-          <View style={styles.rowsWrap}>
-            {sortedRows.map((row) => (
-              <FormationRow key={row} players={rowsMap[row]} />
-            ))}
-          </View>
+        <FormationField onLayout={handleFieldLayout}>
+          {positionedPlayers.map((player) => (
+            <View
+              key={player.key}
+              style={[
+                styles.playerSlot,
+                {
+                  left: `${player.left}%`,
+                  top: `${player.top}%`,
+                  transform: [{ translateX: -dotSize / 2 }, { translateY: -dotSize / 2 }],
+                },
+              ]}
+            >
+              <PlayerDot
+                id={player.id}
+                name={player.name}
+                number={player.number}
+                isPlaceholder={player.isPlaceholder}
+                size={dotSize}
+                rowSize={player.rowSize}
+                isCaptain={player.isCaptain}
+                labelWidth={player.labelWidth}
+              />
+            </View>
+          ))}
         </FormationField>
       </View>
     </QueryState>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, padding: UI.spacing.lg },
-  header: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'center',
-    marginBottom: UI.spacing.lg,
-  },
-  rowsWrap: { flex: 1 },
-  subtitle: {
-    color: UI.colors.text,
-    fontSize: UI.font.body,
-    fontWeight: '500',
-    marginLeft: UI.spacing.sm,
-  },
-  title: { color: UI.colors.text, fontSize: UI.font.heading, fontWeight: '500' },
-});

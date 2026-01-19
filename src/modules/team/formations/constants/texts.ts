@@ -1,11 +1,9 @@
 // File: src/modules/team/formations/constants/texts.ts
 // Descrizione: Testi e placeholder locali per il modulo Formazioni squadra.
-// Responsabilità: Evitare stringhe hard-coded nei componenti/utility.
-// Utilizzo: import { FORMATIONS_TEXTS } from './constants/texts';
+// Responsabilità: Centralizzare fallback testuali con i18n.
+// Utilizzo: import { getFallbackPlayerName } from './constants/texts';
 
-export const FORMATIONS_TEXTS = {
-  fallbackPlayerName: 'Unknown',
-  fallbackJerseyNumber: '?',
-} as const;
+import { tf } from '../i18n/register';
 
-export type FormationsTexts = typeof FORMATIONS_TEXTS;
+export const getFallbackPlayerName = () => tf('fallback.playerName', 'Sconosciuto');
+export const getFallbackJerseyNumber = () => tf('fallback.jerseyNumber', '?');

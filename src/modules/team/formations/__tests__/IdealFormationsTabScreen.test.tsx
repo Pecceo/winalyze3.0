@@ -1,11 +1,13 @@
+import { ThemeProvider } from '@shopify/restyle';
 import { render, screen } from '@testing-library/react-native';
 import React from 'react';
+
+import { isTeamFormationsEnabled } from '@/core/flags';
+import { baseTheme } from '@/core/theme/theme';
 
 jest.mock('@/core/analytics', () => ({ track: jest.fn() }));
 jest.mock('@/core/flags', () => ({ isTeamFormationsEnabled: jest.fn(() => true) }));
 jest.mock('../hooks/useIdealFormation', () => ({ useIdealFormation: jest.fn() }));
-
-import { isTeamFormationsEnabled } from '@/core/flags';
 
 import { useIdealFormation } from '../hooks/useIdealFormation';
 import { IdealFormationsTabScreen } from '../screens/IdealFormationsTabScreen';
@@ -23,7 +25,11 @@ describe('IdealFormationsTabScreen', () => {
       isError: false,
       refetch: jest.fn(),
     });
-    render(<IdealFormationsTabScreen teamId={1} />);
+    render(
+      <ThemeProvider theme={baseTheme}>
+        <IdealFormationsTabScreen teamId={1} />
+      </ThemeProvider>,
+    );
   });
 
   test('shows empty state', () => {
@@ -33,7 +39,11 @@ describe('IdealFormationsTabScreen', () => {
       isError: false,
       refetch: jest.fn(),
     });
-    render(<IdealFormationsTabScreen teamId={1} />);
+    render(
+      <ThemeProvider theme={baseTheme}>
+        <IdealFormationsTabScreen teamId={1} />
+      </ThemeProvider>,
+    );
     expect(screen.getByText(/Formazione non disponibile/i)).toBeTruthy();
   });
 
@@ -44,7 +54,11 @@ describe('IdealFormationsTabScreen', () => {
       isError: true,
       refetch: jest.fn(),
     });
-    render(<IdealFormationsTabScreen teamId={1} />);
+    render(
+      <ThemeProvider theme={baseTheme}>
+        <IdealFormationsTabScreen teamId={1} />
+      </ThemeProvider>,
+    );
     expect(screen.getByText(/Errore nel caricamento/i)).toBeTruthy();
   });
 
@@ -52,8 +66,8 @@ describe('IdealFormationsTabScreen', () => {
     (useIdealFormation as unknown as jest.Mock).mockReturnValue({
       data: {
         players: [
-          { id: 10, name: 'GK', number: 1, photo: null, row: 0, col: 0, team_id: 1 },
-          { id: 11, name: 'DF1', number: 3, photo: null, row: 1, col: 0, team_id: 1 },
+          { id: 10, name: 'GK', number: 1, photo: null, row: 1, col: 1, team_id: 1 },
+          { id: 11, name: 'DF1', number: 3, photo: null, row: 2, col: 1, team_id: 1 },
         ],
         formation: '1',
       },
@@ -61,7 +75,11 @@ describe('IdealFormationsTabScreen', () => {
       isError: false,
       refetch: jest.fn(),
     });
-    render(<IdealFormationsTabScreen teamId={1} />);
+    render(
+      <ThemeProvider theme={baseTheme}>
+        <IdealFormationsTabScreen teamId={1} />
+      </ThemeProvider>,
+    );
     expect(screen.getByText(/Formazione Ideale/i)).toBeTruthy();
     expect(screen.getByText(/GK/i)).toBeTruthy();
     expect(screen.getByText(/DF1/i)).toBeTruthy();
@@ -75,7 +93,11 @@ describe('IdealFormationsTabScreen', () => {
       isError: false,
       refetch: jest.fn(),
     });
-    render(<IdealFormationsTabScreen teamId={1} />);
+    render(
+      <ThemeProvider theme={baseTheme}>
+        <IdealFormationsTabScreen teamId={1} />
+      </ThemeProvider>,
+    );
     expect(screen.getByText(/Formazione non disponibile/i)).toBeTruthy();
   });
 });

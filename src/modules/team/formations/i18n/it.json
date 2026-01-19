@@ -1,6 +1,6 @@
 {
   "title": "Formazione Ideale",
-  "module": "({module})",
+  "module": "({{module}})",
   "loading": "Caricamento formazione ideale...",
   "empty": {
     "title": "Formazione non disponibile",
@@ -11,12 +11,20 @@
     "timeout": "La rete potrebbe essere lenta. Controlla la connessione e riprova.",
     "hint": "Si è verificato un problema temporaneo. Controlla la connessione oppure riprova."
   },
+  "fallback": {
+    "playerName": "Sconosciuto",
+    "jerseyNumber": "?"
+  },
+  "captain": {
+    "short": "C"
+  },
   "a11y": {
     "empty": "Stato vuoto formazione",
     "error": "Errore formazione",
     "retry": "Riprova caricamento formazione",
     "playerLabel": "{{name}} numero {{number}}",
     "playerHint": "Tocca per aprire il profilo del giocatore",
-    "rowLabel": "Riga formazione: {{count}} giocatori"
+    "placeholder": "Posizione di formazione",
+    "skeleton": "Scheletro formazione"
   }
 }

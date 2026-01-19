@@ -1,79 +1,143 @@
-import type { FrequentLineupRow } from '../services/schemas';
+import type { LineupRow } from '../services/schemas';
 import {
-  groupPlayersByRow,
+  buildIdealFormationFromLineups,
+  computeFormationString,
+  computeRowMeta,
+  FORMATION_POSITION_CONFIG,
+  getFallbackPositions,
+  getPositionPercent,
   parseFormationField,
-  transformFrequentLineups,
 } from '../utils/formation';
 
-type PlayerInField = {
-  id: number;
-  name: string;
-  number: string | number;
-  photo: string | null;
-  row: number;
-  col: number;
-  team_id: number;
-};
-
 describe('formation utils', () => {
-  test('parseFormationField clamps and parses correctly', () => {
+  test('parseFormationField parses supported formats', () => {
     expect(parseFormationField('2:3')).toEqual({ row: 2, col: 3 });
-    expect(parseFormationField('a:b')).toEqual({ row: 0, col: 0 });
-    expect(parseFormationField('100:-1')).toEqual({ row: 20, col: 0 });
+    expect(parseFormationField('3-5-2#2-3')).toEqual({ row: 2, col: 3 });
+    expect(parseFormationField('a:b')).toBeNull();
   });
 
-  test('transformFrequentLineups computes formation and sorts players', () => {
-    const rows: FrequentLineupRow[] = [
-      {
-        id: 1,
+  test('computeFormationString builds module from positions', () => {
+    const positions = getFallbackPositions();
+    expect(computeFormationString(positions)).toBe('4-4-2');
+  });
+
+  test('computeRowMeta and getPositionPercent handle single row', () => {
+    const meta = computeRowMeta([{ row: 1, col: 1 }]);
+    const { top, left } = getPositionPercent(1, 1, meta);
+    expect(top).toBe(
+      (FORMATION_POSITION_CONFIG.topMarginPct + FORMATION_POSITION_CONFIG.bottomMarginPct) / 2,
+    );
+    expect(left).toBe(50);
+  });
+
+  test('buildIdealFormationFromLineups picks most frequent signature', () => {
+    const positions = getFallbackPositions();
+    const buildRows = (fixtureId: number, offset: number): LineupRow[] =>
+      positions.map((pos, index) => ({
+        fixture_id: fixtureId,
         team_id: 10,
-        player_id: 1,
-        formation_field: '0:0',
-        player: { id: 1, display_name: 'GK', jersey: 1 },
-      },
+        player_id: index + 1 + offset,
+        type_id: 11,
+        formation_field: `${pos.row}:${pos.col}`,
+        player: {
+          id: index + 1 + offset,
+          display_name: `P${index + 1 + offset}`,
+          jersey: index + 1,
+          image_path: null,
+        },
+      }));
+
+    const rows = [...buildRows(1, 0), ...buildRows(2, 20)];
+    const res = buildIdealFormationFromLineups(rows, 10);
+    expect(res.formation).toBe('4-4-2');
+    expect(res.players.length).toBe(11);
+    // In caso di parità, sceglie il player con id più basso
+    expect(res.players[0].id).toBe(1);
+  });
+
+  test('buildIdealFormationFromLineups falls back to placeholders when incomplete', () => {
+    const rows: LineupRow[] = [
       {
-        id: 2,
+        fixture_id: 99,
         team_id: 10,
-        player_id: 2,
-        formation_field: '1:0',
-        player: { id: 2, display_name: 'DF1', jersey: 2 },
-      },
-      {
-        id: 3,
-        team_id: 10,
-        player_id: 3,
+        player_id: 77,
+        type_id: 11,
         formation_field: '1:1',
-        player: { id: 3, display_name: 'DF2', jersey: 3 },
-      },
-      {
-        id: 4,
-        team_id: 10,
-        player_id: 4,
-        formation_field: '2:0',
-        player: { id: 4, display_name: 'MF1', jersey: 4 },
-      },
-      {
-        id: 5,
-        team_id: 10,
-        player_id: 5,
-        formation_field: '3:0',
-        player: { id: 5, display_name: 'FW1', jersey: 5 },
+        player: { id: 77, display_name: 'GK', jersey: 1, image_path: null },
       },
     ];
-
-    const res = transformFrequentLineups(rows);
-    expect(res.formation).toBe('2-1-1');
-    expect(res.players[0].name).toBe('GK');
+    const res = buildIdealFormationFromLineups(rows, 10);
+    expect(res.players.length).toBe(11);
+    const placeholders = res.players.filter((player) => player.isPlaceholder);
+    expect(placeholders.length).toBeGreaterThan(0);
   });
 
-  test('groupPlayersByRow groups and sorts by col', () => {
-    const players: PlayerInField[] = [
-      { id: 1, name: 'A', number: 1, photo: null, row: 2, col: 2, team_id: 1 },
-      { id: 2, name: 'B', number: 2, photo: null, row: 2, col: 1, team_id: 1 },
-      { id: 3, name: 'C', number: 3, photo: null, row: 1, col: 5, team_id: 1 },
+  test('mirrors away positions using fixture home/away', () => {
+    const rows: LineupRow[] = [
+      {
+        fixture_id: 101,
+        team_id: 20,
+        player_id: 1,
+        type_id: 11,
+        formation_field: '2:1',
+        fixture: { home_team_id: 10, away_team_id: 20 },
+        player: { id: 1, display_name: 'R', jersey: 2, image_path: null, captain: false },
+      },
+      {
+        fixture_id: 101,
+        team_id: 20,
+        player_id: 2,
+        type_id: 11,
+        formation_field: '2:2',
+        fixture: { home_team_id: 10, away_team_id: 20 },
+        player: { id: 2, display_name: 'C', jersey: 3, image_path: null, captain: false },
+      },
+      {
+        fixture_id: 101,
+        team_id: 20,
+        player_id: 3,
+        type_id: 11,
+        formation_field: '2:3',
+        fixture: { home_team_id: 10, away_team_id: 20 },
+        player: { id: 3, display_name: 'L', jersey: 4, image_path: null, captain: false },
+      },
     ];
-    const map = groupPlayersByRow(players);
-    expect(Object.keys(map).map(Number).sort()).toEqual([1, 2]);
-    expect(map[2].map((p) => p.col)).toEqual([1, 2]);
+
+    const res = buildIdealFormationFromLineups(rows, 20);
+    const right = res.players.find((p) => p.name === 'R');
+    const left = res.players.find((p) => p.name === 'L');
+    expect(right?.col).toBe(3);
+    expect(left?.col).toBe(1);
+  });
+
+  test('does not mirror away rows with only two positions', () => {
+    const rows: LineupRow[] = [
+      {
+        fixture_id: 202,
+        team_id: 20,
+        player_id: 1,
+        type_id: 11,
+        formation_field: '4:1',
+        fixture: { home_team_id: 88, away_team_id: 20 },
+        player: { id: 1, display_name: 'L', jersey: 7, image_path: null, captain: false },
+      },
+      {
+        fixture_id: 202,
+        team_id: 20,
+        player_id: 2,
+        type_id: 11,
+        formation_field: '4:2',
+        fixture: { home_team_id: 88, away_team_id: 20 },
+        player: { id: 2, display_name: 'R', jersey: 11, image_path: null, captain: false },
+      },
+    ];
+
+    const res = buildIdealFormationFromLineups(rows, 20);
+    const left = res.players.find((player) => player.name === 'L');
+    const right = res.players.find((player) => player.name === 'R');
+    expect(left?.row).toBe(4);
+    expect(left?.col).toBe(1);
+    expect(right?.row).toBe(4);
+    expect(right?.col).toBe(2);
   });
 });

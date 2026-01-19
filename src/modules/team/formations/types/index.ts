@@ -11,6 +11,8 @@ export type PlayerInField = {
   number: string | number;
   photo: string | null;
   team_id: number;
+  isPlaceholder?: boolean;
+  isCaptain?: boolean;
 } & RowCol;
 
 export type IdealFormation = {

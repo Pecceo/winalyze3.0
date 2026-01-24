@@ -1,42 +1,51 @@
-/* eslint-disable react-native/no-inline-styles, react-native/no-color-literals */
 // File: app/player/[id].tsx
 // Descrizione: Layout dettaglio giocatore con loader legacy e Slot per le tab top.
 // Responsabilità: Gestisce il fetch dati e delega il contenuto alle tab del dominio player.
 
 import { router, Slot, useLocalSearchParams } from 'expo-router';
-import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
+import React, { useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
-import { supabase } from '@/core/supabase';
-
-import { PlayerProvider } from '@/app-lib/player/PlayerContext';
+import { PlayerProvider, type PlayerData } from '@/app-lib/player/PlayerContext';
 import { PlayerHeader } from '@/app-lib/player/PlayerHeader';
-
-type PlayerData = {
-  id: string | number;
-  image_path?: string;
-  display_name: string;
-  captain?: boolean;
-  country?: { flag_image?: string; name?: string } | null;
-  position?: { name?: string } | null;
-  detailed_position?: { name?: string } | null;
-  jersey?: string | number | null;
-  date_of_birth?: string | null;
-  height?: number | null;
-  weight?: number | null;
-  team?: { logo?: string; name?: string } | null;
-};
+import { supabase } from '@/core/supabase';
+import { useAppTheme } from '@/core/theme';
 
 export default function PlayerDetailLayout() {
+  const theme = useAppTheme();
   const { id } = useLocalSearchParams();
   const playerIdParam = Array.isArray(id) ? id[0] : id;
 
   const [playerData, setPlayerData] = useState<PlayerData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const styles = useMemo(
+    () =>
+      StyleSheet.create({
+        centered: { alignItems: 'center', flex: 1, justifyContent: 'center' },
+        content: { flex: 1 },
+        errorText: { color: theme.colors.danger },
+        loadingText: { color: theme.colors.textMuted, marginTop: theme.spacing.sm },
+        mutedText: { color: theme.colors.textMuted },
+        primaryBtn: {
+          backgroundColor: theme.colors.info,
+          borderRadius: theme.radius.sm,
+          marginTop: theme.spacing.lg,
+          paddingHorizontal: theme.spacing.lg,
+          paddingVertical: theme.spacing.sm,
+        },
+        primaryBtnText: { color: theme.colors.white },
+        root: { backgroundColor: theme.colors.background, flex: 1 },
+      }),
+    [theme],
+  );
 
   const fetchPlayerData = async () => {
-    if (!supabase || !playerIdParam) return;
+    if (!supabase || !playerIdParam) {
+      setPlayerData(null);
+      setLoading(false);
+      return;
+    }
 
     try {
       setLoading(true);
@@ -50,7 +59,7 @@ export default function PlayerDetailLayout() {
             country:countries(id, name, flag_image),
             position:type!players_position_id_fkey(id, name),
             detailed_position:type!players_detailed_position_id_fkey(id, name),
-            team:teams!fk_player_team(id, name, logo)
+            team:teams!fk_player_team(id, name, logo, short_code)
           `,
         )
         .eq('id', playerIdParam)
@@ -61,7 +70,37 @@ export default function PlayerDetailLayout() {
         return;
       }
 
-      setPlayerData(data as unknown as PlayerData);
+      const basePlayer = data as unknown as PlayerData;
+      const teamId = basePlayer?.team?.id ?? null;
+      let teamColors: { primary_color?: string | null; text_color?: string | null } | null = null;
+
+      if (teamId !== null && teamId !== undefined) {
+        const { data: colorsRaw } = await supabase
+          .from('team_colors')
+          .select('primary_color, text_color')
+          .eq('id', teamId)
+          .maybeSingle();
+        teamColors = (colorsRaw ?? null) as {
+          primary_color?: string | null;
+          text_color?: string | null;
+        } | null;
+      }
+
+      const baseTeam = (basePlayer.team ?? null) as
+        | (PlayerData['team'] & { short_code?: string | null })
+        | null;
+
+      setPlayerData({
+        ...basePlayer,
+        team: baseTeam
+          ? {
+              ...baseTeam,
+              shortCode: baseTeam.shortCode ?? baseTeam.short_code ?? null,
+              primaryColor: teamColors?.primary_color ?? null,
+              textColor: teamColors?.text_color ?? null,
+            }
+          : baseTeam,
+      });
     } catch {
       setError('Si è verificato un errore durante il caricamento dei dati');
     } finally {
@@ -71,69 +110,44 @@ export default function PlayerDetailLayout() {
 
   useEffect(() => {
     fetchPlayerData();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playerIdParam]);
 
   if (loading) {
     return (
-      <View style={{ flex: 1, backgroundColor: '#272C32' }}>
-        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-          <ActivityIndicator size="large" color="#00FF88" />
-          <Text style={{ marginTop: 8, color: '#E0E0E0' }}>Caricamento giocatore...</Text>
-        </View>
+      <View style={[styles.root, styles.centered]}>
+        <ActivityIndicator size="large" color={theme.colors.info} />
+        <Text style={styles.loadingText}>Caricamento giocatore...</Text>
       </View>
     );
   }
 
   if (error) {
     return (
-      <View style={{ flex: 1, backgroundColor: '#272C32' }}>
-        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-          <Text style={{ color: '#ef4444' }}>{error}</Text>
-          <TouchableOpacity
-            style={{
-              marginTop: 16,
-              backgroundColor: '#00FF88',
-              paddingHorizontal: 16,
-              paddingVertical: 8,
-              borderRadius: 8,
-            }}
-            onPress={() => router.back()}
-          >
-            <Text style={{ color: '#272C32', fontWeight: 'bold' }}>Torna Indietro</Text>
-          </TouchableOpacity>
-        </View>
+      <View style={[styles.root, styles.centered]}>
+        <Text style={styles.errorText}>{error}</Text>
+        <TouchableOpacity style={styles.primaryBtn} onPress={() => router.back()}>
+          <Text style={styles.primaryBtnText}>Torna Indietro</Text>
+        </TouchableOpacity>
       </View>
     );
   }
 
   if (!playerData) {
     return (
-      <View style={{ flex: 1, backgroundColor: '#272C32' }}>
-        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-          <Text style={{ color: '#E0E0E0' }}>Nessun dato disponibile per questo giocatore</Text>
-          <TouchableOpacity
-            style={{
-              marginTop: 16,
-              backgroundColor: '#00FF88',
-              paddingHorizontal: 16,
-              paddingVertical: 8,
-              borderRadius: 8,
-            }}
-            onPress={() => router.back()}
-          >
-            <Text style={{ color: '#272C32', fontWeight: 'bold' }}>Torna Indietro</Text>
-          </TouchableOpacity>
-        </View>
+      <View style={[styles.root, styles.centered]}>
+        <Text style={styles.mutedText}>Nessun dato disponibile per questo giocatore</Text>
+        <TouchableOpacity style={styles.primaryBtn} onPress={() => router.back()}>
+          <Text style={styles.primaryBtnText}>Torna Indietro</Text>
+        </TouchableOpacity>
       </View>
     );
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#272C32' }}>
+    <View style={styles.root}>
       <PlayerProvider value={{ playerId: String(playerIdParam ?? ''), playerData }}>
         <PlayerHeader />
-        <View style={{ flex: 1 }}>
+        <View style={styles.content}>
           <Slot />
         </View>
       </PlayerProvider>

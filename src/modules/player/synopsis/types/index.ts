@@ -2,4 +2,10 @@
 // Descrizione: Re-esporta i tipi del modulo derivati dagli schemi Zod dei servizi.
 // Responsabilità: Fornire API tipizzata pubblica per i consumer del modulo.
 // Utilizzo: Importare tipi da '@/modules/player/synopsis'.
-export type { OverviewStats, DetailedStats, LineupRow, MatchRatingRow } from '../services/schemas';
+export type {
+  OverviewStats,
+  DetailedStats,
+  GeneralStats,
+  LineupRow,
+  MatchRatingRow,
+} from '../services/schemas';

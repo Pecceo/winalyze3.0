@@ -17,96 +17,173 @@
     "cards": "Cards",
     "error": "Unable to load statistics"
   },
+  "season": {
+    "title": "Current season",
+    "matches": "Matches",
+    "goals": "Goals",
+    "assists": "Assists",
+    "yellow": "Yellow cards",
+    "red": "Red cards"
+  },
   "superpowers": {
     "title": "Superpowers",
     "error": "Unable to load",
-    "empty": "No superpowers"
+    "empty": "No superpowers",
+    "templates": {
+      "league": "{{rank}} for {{stat}}, as {{role}}",
+      "leagueEurope": "{{rank}} for {{stat}}, {{euroRank}} in Europe's Top 5 leagues, as {{role}}"
+    }
   },
   "positions": {
-    "title": "Positions and rating field",
-    "tap": "info",
-    "tooltip": "Average",
-    "tooltipMatches": "over",
-    "tooltipUnit": "matches",
+    "attack": "ATTACK",
+    "defense": "DEFENSE",
+    "countOne": "{{count}} position played",
+    "countMany": "{{count}} positions played",
     "error": "Unable to load ratings",
     "legend": "Average rating (matches)"
   },
   "pros": "PRO",
   "cons": "CONS",
   "prosCons": {
-    "clean": {
-      "title": "Clean tackler",
-      "desc": "More tackles ({{tackles}}) than fouls ({{fouls}})."
+    "emptyPros": "No pros identified",
+    "emptyCons": "No cons identified",
+    "finalizzatore": {
+      "title": "Finisher",
+      "desc": "Scores consistently."
     },
-    "foul": {
-      "title": "Too many fouls",
-      "desc": "More fouls ({{fouls}}) than tackles ({{tackles}})."
+    "creatore": {
+      "title": "Creator",
+      "desc": "Creates chances and assists."
     },
-    "fighter": {
-      "title": "Duel fighter",
-      "desc": "Wins {{won}} of {{total}} duels."
+    "finalThird": {
+      "title": "Final-third playmaker",
+      "desc": "Moves the ball often in dangerous areas."
     },
-    "fragile": {
-      "title": "Fragile in duels",
-      "desc": "Loses {{lost}} of {{total}} duels."
+    "highShots": {
+      "title": "High shooting volume",
+      "desc": "Looks to shoot frequently."
     },
-    "dominant": {
-      "title": "Aerially dominant",
-      "desc": "Wins {{won}} of {{total}} aerial duels."
+    "shotAccurate": {
+      "title": "Accurate shooting",
+      "desc": "High % of shots on target."
     },
-    "vulnerable": {
-      "title": "Aerially vulnerable",
-      "desc": "Loses {{lost}} of {{total}} aerial duels."
+    "clinical": {
+      "title": "Clinical",
+      "desc": "Converts chances into goals."
     },
     "dribbler": {
       "title": "Effective dribbler",
-      "desc": "Completes {{success}} dribbles out of {{attempts}}."
+      "desc": "Beats his man consistently."
     },
-    "wasteful": {
-      "title": "Wasteful dribbles",
-      "desc": "Dribble success rate {{pct}}%."
+    "safePasser": {
+      "title": "Safe passer",
+      "desc": "High accuracy with good volume."
     },
-    "clinical": {
-      "title": "Clinical finisher",
-      "desc": "Goals average {{avg}}."
+    "longBall": {
+      "title": "Long-ball passer",
+      "desc": "Completes long balls consistently."
     },
-    "generous": {
-      "title": "Generous assists",
-      "desc": "Assists average {{avg}}."
+    "vertical": {
+      "title": "Vertical",
+      "desc": "Pushes the play forward."
+    },
+    "recovery": {
+      "title": "Ball recoveries",
+      "desc": "Wins many balls back."
+    },
+    "interceptions": {
+      "title": "Interceptions",
+      "desc": "Reads passing lanes well."
+    },
+    "tackler": {
+      "title": "Effective tackling",
+      "desc": "High % of tackles won."
+    },
+    "duels": {
+      "title": "Strong in duels",
+      "desc": "Wins duels frequently."
+    },
+    "aerials": {
+      "title": "Strong in the air",
+      "desc": "Wins many aerial duels."
+    },
+    "clearances": {
+      "title": "Defensive wall",
+      "desc": "Plenty of clearances."
+    },
+    "clean": {
+      "title": "Clean",
+      "desc": "Defends without too many fouls."
     },
     "workhorse": {
       "title": "Workhorse",
-      "desc": "Average {{minutes}} minutes per match."
-    },
-    "injured": {
-      "title": "Often injured",
-      "desc": "Frequently sidelined with injuries."
-    },
-    "playmaker": {
-      "title": "Playmaker",
-      "desc": "Accuracy {{accuracy}}% on {{passes}} passes."
-    },
-    "careless": {
-      "title": "Careless passing",
-      "desc": "Passing accuracy {{accuracy}}%."
+      "desc": "Plays many minutes per match."
     },
     "solid": {
-      "title": "Solid recovery",
-      "desc": "Recoveries {{recovery}} > losses {{losses}}."
+      "title": "Solid",
+      "desc": "Recovers more balls than he loses."
     },
-    "reckless": {
-      "title": "Too many losses",
-      "desc": "Losses {{losses}} > recoveries {{recovery}}."
+    "imprudent": {
+      "title": "Imprudent",
+      "desc": "Loses more balls than he recovers."
     },
-    "tooManyFouls": {
-      "title": "Too many fouls",
-      "desc": "Fouls per match {{fouls}} above the threshold."
+    "risky": {
+      "title": "Risky",
+      "desc": "Loses possession frequently."
+    },
+    "sterile": {
+      "title": "Sterile play",
+      "desc": "Many back passes, little creation."
+    },
+    "inaccurate": {
+      "title": "Inaccurate passing",
+      "desc": "Passing accuracy below average."
+    },
+    "shotPoor": {
+      "title": "Poor finishing",
+      "desc": "Low % of shots on target."
+    },
+    "lowOutput": {
+      "title": "Low output",
+      "desc": "Few goals, assists and chances created."
+    },
+    "dribblePoor": {
+      "title": "Ineffective dribbling",
+      "desc": "Low success rate."
+    },
+    "dribbledPast": {
+      "title": "Beaten often",
+      "desc": "Struggles 1v1."
+    },
+    "tacklesPoor": {
+      "title": "Weak tackling",
+      "desc": "Low % of tackles won."
+    },
+    "duelsPoor": {
+      "title": "Weak in duels",
+      "desc": "Loses many challenges."
+    },
+    "aerialsPoor": {
+      "title": "Weak in the air",
+      "desc": "Low % of aerial duels won."
+    },
+    "fouls": {
+      "title": "Foul-prone",
+      "desc": "Commits many fouls."
+    },
+    "cards": {
+      "title": "Undisciplined",
+      "desc": "Too many cards per appearance."
+    },
+    "injured": {
+      "title": "Injury-prone",
+      "desc": "Many injury layoffs."
     }
   },
   "stats": {
     "labels": {
-      "total_goals": "Total Goals",
-      "total_assists": "Total Assists",
+      "total_goals": "Goals",
+      "total_assists": "Assists",
       "shots_total_avg": "Total Shots",
       "shots_on_target_avg": "Shots on Target",
       "key_passes_avg": "Key Passes",

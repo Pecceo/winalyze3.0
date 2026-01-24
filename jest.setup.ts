@@ -1,26 +1,69 @@
 // Global Jest setup to stabilize React Native tests
-/* eslint-disable @typescript-eslint/no-var-requires, @typescript-eslint/no-explicit-any */
+/* eslint-disable @typescript-eslint/no-explicit-any, react/display-name, @typescript-eslint/no-require-imports */
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as rq from '@tanstack/react-query';
+
 import { registerQuotesI18n } from '@/modules/leagues/quotes/i18n/register';
 
-// Registra subito le risorse del modulo Quotes per avere etichette tradotte nei test
 registerQuotesI18n();
-// Nota: Evitiamo import nominali che potrebbero variare tra versioni di React Query.
-try {
-  // eslint-disable-next-line @typescript-eslint/no-var-requires
-  const rq: any = require('@tanstack/react-query');
-  rq?.focusManager?.setEventListener?.(() => {
-    return () => {
-      // no-op unsubscribe
-    };
-  });
-  rq?.onlineManager?.setEventListener?.(() => {
-    return () => {
-      // no-op unsubscribe
-    };
-  });
-} catch {
-  // ignore if not available
-}
+
+const mockTheme = {
+  colors: {
+    transparent: 'transparent',
+    border: '#111111',
+    surfaceElevated: '#222222',
+    surfaceAlt: '#333333',
+    textSecondary: '#999999',
+    textPrimary: '#ffffff',
+    textMuted: '#888888',
+    white: '#ffffff',
+    black: '#000000',
+    accent: '#00ff88',
+    success: '#00ff88',
+    warning: '#facc15',
+    info: '#3b82f6',
+    tierBronze: '#f97316',
+    danger: '#ef4444',
+  },
+  spacing: {
+    xs: 4,
+    sm: 8,
+    md: 12,
+    lg: 16,
+    xl: 24,
+    '2xl': 32,
+    '3xl': 40,
+    '6xl': 64,
+    '7xl': 72,
+    '8xl': 80,
+  },
+  radius: { sm: 4, md: 8 },
+  fontSizes: { xs: 10, sm: 12, md: 14, lg: 16, '2xl': 22 },
+  textVariants: {
+    label: { fontFamily: 'System' },
+    header: { fontFamily: 'System' },
+    body: { fontFamily: 'System' },
+    sectionTitle: { fontFamily: 'System' },
+  },
+  fonts: { bold: 'System' },
+  font: { body: 14, label: 16 },
+};
+
+rq?.focusManager?.setEventListener?.(() => {
+  return () => {
+    // no-op unsubscribe
+  };
+});
+rq?.onlineManager?.setEventListener?.(() => {
+  return () => {
+    // no-op unsubscribe
+  };
+});
+
+jest.mock('@/core/theme', () => ({
+  theme: mockTheme,
+  useAppTheme: () => mockTheme,
+}));
 
 // Ensure timers and mocks do not leak between tests
 afterEach(() => {
@@ -31,10 +74,7 @@ afterEach(() => {
   }
   jest.clearAllMocks();
   try {
-    const AsyncStorage = require('@react-native-async-storage/async-storage').default as {
-      __reset?: () => void;
-    };
-    AsyncStorage.__reset?.();
+    (AsyncStorage as { __reset?: () => void }).__reset?.();
   } catch {
     // ignore
   }
@@ -44,10 +84,10 @@ afterEach(() => {
 // in ambiente di test senza dipendenze native.
 jest.mock('expo-image', () => {
   const React = require('react');
-  const RN = require('react-native');
+  const { View } = require('react-native');
   return {
     // Usa un semplice wrapper View per evitare problemi con host components non registrati
-    Image: (props: any) => React.createElement(RN.View, props),
+    Image: (props: any) => React.createElement(View, props),
   };
 });
 
@@ -60,8 +100,8 @@ jest.mock('expo-image-picker', () => ({
 // Mock leggero per lucide-react-native per evitare problemi di RN SVG in alcuni ambienti CI
 jest.mock('lucide-react-native', () => {
   const React = require('react');
-  const RN = require('react-native');
-  const Icon = (props: any) => React.createElement(RN.View, props);
+  const { View } = require('react-native');
+  const Icon = (props: any) => React.createElement(View, props);
   // Esporta qualsiasi icona come semplice View
   return new Proxy(
     {},
@@ -74,29 +114,36 @@ jest.mock('lucide-react-native', () => {
 // Mock per expo-linear-gradient per evitare dependency native nei test
 jest.mock('expo-linear-gradient', () => {
   const React = require('react');
-  const RN = require('react-native');
+  const { View } = require('react-native');
   return {
-    LinearGradient: (props: any) => React.createElement(RN.View, props),
+    LinearGradient: (props: any) => React.createElement(View, props),
   };
 });
 
 // Mock per expo-blur per evitare dipendenze native nei test
 jest.mock('expo-blur', () => {
   const React = require('react');
-  const RN = require('react-native');
+  const { View } = require('react-native');
   return {
-    BlurView: (props: any) => React.createElement(RN.View, props),
+    BlurView: (props: any) => React.createElement(View, props),
   };
 });
 
 // Mock minimale di react-native-paper per evitare dipendenze native nei test
 jest.mock('react-native-paper', () => {
   const React = require('react');
-  const RN = require('react-native');
-  const View = RN.View ?? ((props: any) => React.createElement('View', props));
-  const Text = RN.Text ?? ((props: any) => React.createElement('Text', props));
-  const Pressable = RN.Pressable ?? RN.TouchableOpacity ?? View;
-  const RNTextInput = RN.TextInput ?? View;
+  const {
+    View: RNView,
+    Text: RNText,
+    Pressable: RNPressable,
+    TouchableOpacity,
+    TextInput: RNTextInputBase,
+  } = require('react-native');
+
+  const View = RNView ?? ((props: any) => React.createElement('View', props));
+  const Text = RNText ?? ((props: any) => React.createElement('Text', props));
+  const Pressable = RNPressable ?? TouchableOpacity ?? View;
+  const RNTextInput = RNTextInputBase ?? View;
 
   const renderLabel = (children: any) =>
     typeof children === 'string' || typeof children === 'number'
@@ -132,15 +179,7 @@ jest.mock('react-native-paper', () => {
   const Card = ({ children, ...props }: any) => React.createElement(View, props, children);
   Card.Content = ({ children, ...props }: any) => React.createElement(View, props, children);
 
-  const ListItem = ({
-    title,
-    description,
-    left,
-    right,
-    onPress,
-    children,
-    ...props
-  }: any) =>
+  const ListItem = ({ title, description, left, right, onPress, children, ...props }: any) =>
     React.createElement(
       Pressable,
       { onPress, ...props },

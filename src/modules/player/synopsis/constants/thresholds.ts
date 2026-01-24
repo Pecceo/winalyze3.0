@@ -2,67 +2,101 @@
 // Soglie dominio per generazione Pros/Cons (tuning centralizzato)
 
 export const THRESHOLDS = {
-  dribble: {
-    successRateGood: 0.5, // >50%
+  base: {
+    minMatches: 6,
+    minMinutes: 30,
   },
-  passing: {
-    accuracyGood: 85,
-    accuracyLow: 70,
-    minPassesVolume: 30,
+  reliability: {
+    min: 0.35,
+  },
+  matches: {
+    standard: 8,
+    extended: 10,
+  },
+  volume: {
+    shots: 1.2,
+    shotsHigh: 2.5,
+    dribbles: 1.0,
+    duels: 4,
+    aerials: 2,
+    tackles: 1.5,
+    passes: 20,
+    longBalls: 2,
+  },
+  goals: {
+    high: 0.4,
+  },
+  assists: {
+    high: 0.25,
+  },
+  keyPasses: {
+    high: 1.4,
+    low: 0.6,
+  },
+  shotAccuracy: {
+    good: 0.45,
+    low: 0.3,
+  },
+  conversion: {
+    good: 0.2,
+  },
+  dribbleSuccess: {
+    good: 0.55,
+    low: 0.45,
+  },
+  duelWin: {
+    good: 0.55,
+    low: 0.45,
+  },
+  aerialWin: {
+    good: 0.55,
+    low: 0.45,
+  },
+  tackleSuccess: {
+    good: 0.55,
+    low: 0.45,
+  },
+  longBallSuccess: {
+    good: 0.55,
+  },
+  passingAccuracy: {
+    good: 85,
+    low: 70,
+  },
+  interceptions: {
+    high: 1.5,
+  },
+  recoveries: {
+    high: 6,
+  },
+  clearances: {
+    high: 3,
+  },
+  fouls: {
+    high: 1.8,
+    low: 0.7,
+  },
+  cardsPerMatch: {
+    high: 0.4,
+    low: 0.2,
+  },
+  dribbledPast: {
+    high: 1.6,
+  },
+  backwardRate: {
+    high: 0.35,
+    low: 0.25,
+  },
+  finalThirdRate: {
+    high: 0.23,
+  },
+  riskIndex: {
+    high: 0.6,
   },
   minutes: {
-    avgPerMatchHigh: 75,
-    minMatches: 10,
-  },
-  goalAssist: {
-    minMatches: 10,
-    goalsAvgHigh: 0.5,
-    assistsAvgHigh: 0.5,
+    stakanovista: 75,
   },
   sidelined: {
     highCount: 8,
-  },
-  // Soglie per ruolo (GK/DEF/MID/FWD) per personalizzare Pros/Cons
-  byRole: {
-    GK: {
-      passingAccuracyGood: 80,
-      passingAccuracyLow: 65,
-      minPassesVolume: 20,
-      duelsWinRateGood: 0.5,
-      duelsWinRateLow: 0.35,
-      dribbleSuccessGood: 0.4,
-      recoveryVsLossDeltaGood: 0.5,
-      foulsPerMatchHigh: 1.2,
-    },
-    DEF: {
-      passingAccuracyGood: 85,
-      passingAccuracyLow: 70,
-      minPassesVolume: 25,
-      duelsWinRateGood: 0.6,
-      duelsWinRateLow: 0.4,
-      dribbleSuccessGood: 0.45,
-      recoveryVsLossDeltaGood: 0.8,
-      foulsPerMatchHigh: 1.5,
-    },
-    MID: {
-      passingAccuracyGood: 88,
-      passingAccuracyLow: 72,
-      minPassesVolume: 35,
-      duelsWinRateGood: 0.55,
-      duelsWinRateLow: 0.4,
-      dribbleSuccessGood: 0.55,
-      recoveryVsLossDeltaGood: 0.6,
-      foulsPerMatchHigh: 1.8,
-    },
-    FWD: {
-      passingAccuracyGood: 82,
-      passingAccuracyLow: 68,
-      minPassesVolume: 20,
-      duelsWinRateGood: 0.5,
-      duelsWinRateLow: 0.35,
-      dribbleSuccessGood: 0.6,
-      recoveryVsLossDeltaGood: 0.4,
-      foulsPerMatchHigh: 1.6,
-    },
   },
 };

@@ -7,4 +7,10 @@ export const STADIUM_ICON_WHITE = require('@/assets/images/stadium_icon_white.pn
 export const STADIUM_ICON_BLACK = require('@/assets/images/stadium_icon_black.png');
 export const HOME_ICON_WHITE = require('@/assets/images/home_icon_white.png');
 export const AWAY_ICON_WHITE = require('@/assets/images/away_icon_white.png');
+export const BODY_ICON_WHITE = require('@/assets/images/body_icon_white.png');
+export const BODY_ICON_BLACK = require('@/assets/images/body_icon_black.png');
+export const SIGN_CONTRACT_ICON_WHITE = require('@/assets/images/sign_contract_icon_white.png');
+export const SIGN_CONTRACT_ICON_BLACK = require('@/assets/images/sign_contract_icon_black.png');
+export const END_CONTRACT_ICON_WHITE = require('@/assets/images/end_contract_icon_white.png');
+export const END_CONTRACT_ICON_BLACK = require('@/assets/images/end_contract_icon_black.png');
 /* eslint-enable @typescript-eslint/no-require-imports */

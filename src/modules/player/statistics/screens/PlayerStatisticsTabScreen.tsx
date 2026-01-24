@@ -88,5 +88,5 @@ export function PlayerStatisticsTabScreen({
 }
 
 const styles = StyleSheet.create({
-  container: { backgroundColor: UI.colors.bg, padding: UI.spacing.lg },
+  container: { backgroundColor: 'transparent', padding: UI.spacing.lg },
 });

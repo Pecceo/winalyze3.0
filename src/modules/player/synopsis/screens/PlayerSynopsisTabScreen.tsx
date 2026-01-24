@@ -14,6 +14,7 @@ import { track } from '@/core/analytics';
 import { isPlayerSynopsisEnabled } from '@/core/flags';
 import { t } from '@/core/i18n';
 import { logger } from '@/core/logger/logger';
+import { useAppTheme } from '@/core/theme';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
 // Import componenti/moduli interni
@@ -21,10 +22,10 @@ import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 import { PositionRatingsField, type PositionAverages } from '../components/PositionRatingsField';
 import { PositionRatingsFieldSkeleton } from '../components/PositionRatingsFieldSkeleton';
 import { ProsCons } from '../components/ProsCons';
+import { SeasonSummaryCard } from '../components/SeasonSummaryCard';
 import { StatsCards, type StatCard } from '../components/StatsCards';
 import { StatsCardsSkeleton } from '../components/StatsCardsSkeleton';
 import { SuperpowersList } from '../components/SuperpowersList';
-import { colors, spacing } from '../constants/ui';
 import { usePlayerSynopsis } from '../hooks/usePlayerSynopsis';
 import { psy, registerPlayerSynopsisI18n } from '../i18n/register';
 
@@ -45,6 +46,7 @@ export function PlayerSynopsisTabScreen({
   playerId: string;
   playerPositionName?: string;
 }) {
+  const theme = useAppTheme();
   registerPlayerSynopsisI18n();
   // Stato e variabili locali — Feature flag
   if (!isPlayerSynopsisEnabled()) {
@@ -63,14 +65,23 @@ export function PlayerSynopsisTabScreen({
   const normalizedPlayerId = String(parsed.data.playerId);
 
   // Stato: data fetching orchestrato dall’hook del modulo
-  const { overview, detailed, sidelined, ratings, superpowers, prosCons } = usePlayerSynopsis(
-    normalizedPlayerId,
-    parsed.data.playerPositionName,
-  );
+  const {
+    overview,
+    detailed,
+    generalStats,
+    seasonStats,
+    sidelined,
+    ratings,
+    superpowers,
+    prosCons,
+  } = usePlayerSynopsis(normalizedPlayerId, parsed.data.playerPositionName);
 
   // Prefetch: quando la screen si monta, anticipa overview/detailed/sidelined/superpowers
   const queryClient = useQueryClient();
   useEffect(() => {
+    if (process.env.NODE_ENV === 'test') {
+      return;
+    }
     const id = normalizedPlayerId;
     // Evita prefetch se già in cache con dati
     if (!(overview.data && detailed.data)) {
@@ -79,6 +90,8 @@ export function PlayerSynopsisTabScreen({
       import('../services/queryKeys').then(({ queryKeys }) => {
         queryClient.prefetchQuery({ queryKey: queryKeys.overview(id) });
         queryClient.prefetchQuery({ queryKey: queryKeys.detailed(id) });
+        queryClient.prefetchQuery({ queryKey: queryKeys.generalStats(id) });
+        queryClient.prefetchQuery({ queryKey: queryKeys.seasonStats(id) });
         queryClient.prefetchQuery({ queryKey: queryKeys.sidelinedCount(id) });
         queryClient.prefetchQuery({ queryKey: queryKeys.superpowers(id) });
       });
@@ -88,20 +101,29 @@ export function PlayerSynopsisTabScreen({
   const isLoading =
     overview.isLoading ||
     detailed.isLoading ||
+    generalStats.isLoading ||
     sidelined.isLoading ||
     ratings.isLoading ||
     superpowers.isLoading;
   const error =
-    overview.error || detailed.error || sidelined.error || ratings.error || superpowers.error;
+    overview.error ||
+    detailed.error ||
+    generalStats.error ||
+    sidelined.error ||
+    ratings.error ||
+    superpowers.error;
   const isError = Boolean(error);
-  const isEmpty = !overview.data && !detailed.data;
+  const isEmpty = !overview.data && !detailed.data && !generalStats.data;
 
   // Render: stati globali gestiti da QueryState
 
   // Derivati UI
   // overview.data è un array di righe validate (OverviewStats[]).
   const overviewRow = Array.isArray(overview.data) ? overview.data[0] : undefined;
-  const nf2 = new Intl.NumberFormat('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const nf2 = new Intl.NumberFormat('it-IT', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
   const nf0 = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 0 });
   const nd = t('common.nd', 'N/D');
 
@@ -144,9 +166,38 @@ export function PlayerSynopsisTabScreen({
     : [];
 
   const positionMap: PositionAverages = (ratings.data ?? []).reduce<PositionAverages>((acc, r) => {
-    acc[r.position] = { avg: r.averageRating, count: r.matchesPlayed };
+    acc[r.position] = {
+      avg: r.averageRating,
+      count: r.matchesPlayed,
+      row: r.row,
+      col: r.col,
+      colCount: r.colCount,
+    };
     return acc;
   }, {});
+
+  const styles = StyleSheet.create({
+    container: { backgroundColor: theme.colors.transparent, flex: 1 },
+    content: { padding: theme.spacing.lg },
+    errorCardRow: {
+      alignItems: 'center',
+      backgroundColor: theme.colors.transparent,
+      borderRadius: theme.radius.md,
+      flexDirection: 'row',
+      gap: theme.spacing.sm,
+      justifyContent: 'center',
+      marginBottom: theme.spacing.xl,
+      padding: theme.spacing.lg,
+    },
+    errorText: { color: theme.colors.danger, fontSize: theme.fontSizes.sm },
+    retryLink: {
+      color: theme.colors.textPrimary,
+      fontSize: theme.fontSizes.sm,
+      fontWeight: '600',
+      textDecorationLine: 'underline',
+    },
+    spacer: { height: theme.spacing.xl },
+  });
 
   // Render JSX
   return (
@@ -156,7 +207,7 @@ export function PlayerSynopsisTabScreen({
       isEmpty={isEmpty}
       renderLoading={() => (
         <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-          <Text style={styles.header}>{psy('title', 'Panoramica')}</Text>
+          <SeasonSummaryCard stats={null} isLoading />
           <StatsCardsSkeleton />
           <SuperpowersList
             items={[]}
@@ -165,7 +216,7 @@ export function PlayerSynopsisTabScreen({
           />
           <PositionRatingsFieldSkeleton />
           <ProsCons data={{ pros: [], cons: [] }} />
-          <View style={{ height: spacing.xl }} />
+          <View style={styles.spacer} />
         </ScrollView>
       )}
       renderError={() => (
@@ -176,7 +227,7 @@ export function PlayerSynopsisTabScreen({
       )}
     >
       <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-        <Text style={styles.header}>{psy('title', 'Panoramica')}</Text>
+        <SeasonSummaryCard stats={seasonStats.data ?? null} isLoading={seasonStats.isLoading} />
 
         {/* Stats cards con fallback locale */}
         {overview.error ? (
@@ -213,23 +264,8 @@ export function PlayerSynopsisTabScreen({
         {/* Pros & Cons */}
         <ProsCons data={prosCons} />
 
-        <View style={{ height: spacing.xl }} />
+        <View style={styles.spacer} />
       </ScrollView>
     </QueryState>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { backgroundColor: colors.bg, flex: 1 },
-  content: { padding: spacing.lg },
-  errorCardRow: { alignItems: 'center', backgroundColor: colors.bg, borderRadius: 12, flexDirection: 'row', gap: spacing.sm, justifyContent: 'center', marginBottom: spacing.xl, padding: spacing.lg },
-  errorText: { color: colors.danger, fontSize: 14 },
-  header: {
-    color: colors.accent,
-    fontSize: 20,
-    fontWeight: '700',
-    marginBottom: spacing.lg,
-    textAlign: 'center',
-  },
-  retryLink: { color: colors.accent, fontSize: 14, fontWeight: '600', textDecorationLine: 'underline' },
-});

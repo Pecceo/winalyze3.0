@@ -6,7 +6,6 @@
 import { render } from '@testing-library/react-native';
 import React from 'react';
 
-
 import { PositionRatingsField } from '../components/PositionRatingsField';
 
 jest.mock('@/core/i18n', () => ({ t: (k: string, d?: string) => d ?? k }));
@@ -17,29 +16,28 @@ describe('PositionRatingsField', () => {
     const { getByTestId, getByText } = render(
       <PositionRatingsField
         positions={{
-          '1:1': { avg: 6.5, count: 3 },
-          '2:3': { avg: 7.25, count: 5 },
+          '1:1:4': { avg: 6.5, count: 3, row: 1, col: 1, colCount: 4 },
+          '2:3:4': { avg: 7.25, count: 5, row: 2, col: 3, colCount: 4 },
         }}
       />,
     );
 
     expect(getByTestId('field-grid')).toBeTruthy();
-  // Text formatting: "avg (count)" con locale it-IT (virgola)
-  expect(getByText('6,50 (3)')).toBeTruthy();
-  expect(getByText('7,25 (5)')).toBeTruthy();
+    // Text formatting: "avg" con locale it-IT (virgola) a 1 decimale
+    expect(getByText('6,5')).toBeTruthy();
+    expect(getByText('7,3')).toBeTruthy();
   });
 
-  it('highlights most played cell when count > 0 (implicit via text presence)', () => {
+  it('renders markers for provided positions', () => {
     const { getByText } = render(
       <PositionRatingsField
         positions={{
-          '3:2': { avg: 7.8, count: 10 }, // most played
-          '1:1': { avg: 6.0, count: 1 },
+          '3:2:3': { avg: 7.8, count: 10, row: 3, col: 2, colCount: 3 },
+          '1:1:4': { avg: 6.0, count: 1, row: 1, col: 1, colCount: 4 },
         }}
       />,
     );
 
-  // We cannot easily assert style objects; instead assert presence of the most played text (locale it-IT)
-  expect(getByText('7,80 (10)')).toBeTruthy();
+    expect(getByText('7,8')).toBeTruthy();
   });
 });

@@ -34,6 +34,67 @@ export const OverviewStatsSchema = z.object({
 });
 export type OverviewStats = ZInfer<typeof OverviewStatsSchema>;
 
+export const SeasonStatsSchema = z.object({
+  matches_played: z.number().int().nonnegative().default(0),
+  total_goals: z.number().int().nonnegative().default(0),
+  total_assists: z.number().int().nonnegative().default(0),
+  total_yellow_cards: z.number().int().nonnegative().default(0),
+  total_red_cards: z.number().int().nonnegative().default(0),
+});
+export type SeasonStats = ZInfer<typeof SeasonStatsSchema>;
+
+export const SuperpowersBaseStatsSchema = z.object({
+  player_id: z.union([z.string(), z.number()]).transform((v: string | number) => String(v)),
+  league_id: z.number().nullable().optional(),
+  season_id: z.number().nullable().optional(),
+  total_goals: z
+    .number()
+    .nullable()
+    .default(0)
+    .transform((v: number | null) => v ?? 0),
+  total_assists: z
+    .number()
+    .nullable()
+    .default(0)
+    .transform((v: number | null) => v ?? 0),
+  shots_total_avg: z
+    .number()
+    .nullable()
+    .default(0)
+    .transform((v: number | null) => v ?? 0),
+  shots_on_target_avg: z
+    .number()
+    .nullable()
+    .default(0)
+    .transform((v: number | null) => v ?? 0),
+  key_passes_avg: z
+    .number()
+    .nullable()
+    .default(0)
+    .transform((v: number | null) => v ?? 0),
+  successful_dribbles_avg: z
+    .number()
+    .nullable()
+    .default(0)
+    .transform((v: number | null) => v ?? 0),
+  fouls_avg: z
+    .number()
+    .nullable()
+    .default(0)
+    .transform((v: number | null) => v ?? 0),
+  fouls_drawn_avg: z
+    .number()
+    .nullable()
+    .default(0)
+    .transform((v: number | null) => v ?? 0),
+  tackles_avg: z
+    .number()
+    .nullable()
+    .default(0)
+    .transform((v: number | null) => v ?? 0),
+});
+export type SuperpowersBaseStats = ZInfer<typeof SuperpowersBaseStatsSchema>;
+
 export const DetailedStatsSchema = z.object({
   tackles_avg: z
     .number()
@@ -103,9 +164,57 @@ export const DetailedStatsSchema = z.object({
 });
 export type DetailedStats = ZInfer<typeof DetailedStatsSchema>;
 
+export const GeneralStatsSchema = z.object({
+  matches_played: z.number().int().nonnegative().default(0),
+  minutes_played_avg: z.number().nullable().optional(),
+  goals_avg: z.number().nullable().optional(),
+  assists_avg: z.number().nullable().optional(),
+  shots_total_avg: z.number().nullable().optional(),
+  shots_on_target_avg: z.number().nullable().optional(),
+  shots_off_target_avg: z.number().nullable().optional(),
+  key_passes_avg: z.number().nullable().optional(),
+  accurate_passes_percentage_avg: z.number().nullable().optional(),
+  passes_avg: z.number().nullable().optional(),
+  passes_in_final_third_avg: z.number().nullable().optional(),
+  dribble_attempts_avg: z.number().nullable().optional(),
+  successful_dribbles_avg: z.number().nullable().optional(),
+  interceptions_avg: z.number().nullable().optional(),
+  tackles_avg: z.number().nullable().optional(),
+  tackles_won_avg: z.number().nullable().optional(),
+  duels_won_avg: z.number().nullable().optional(),
+  duels_lost_avg: z.number().nullable().optional(),
+  total_duels_avg: z.number().nullable().optional(),
+  aerials_won_avg: z.number().nullable().optional(),
+  aerials_lost_avg: z.number().nullable().optional(),
+  fouls_avg: z.number().nullable().optional(),
+  fouls_drawn_avg: z.number().nullable().optional(),
+  dribbled_past_avg: z.number().nullable().optional(),
+  clearances_avg: z.number().nullable().optional(),
+  long_balls_avg: z.number().nullable().optional(),
+  long_balls_won_avg: z.number().nullable().optional(),
+  backward_passes_avg: z.number().nullable().optional(),
+  possession_lost_avg: z.number().nullable().optional(),
+  ball_recovery_avg: z.number().nullable().optional(),
+  total_yellow_cards: z.number().int().nonnegative().optional(),
+  total_red_cards: z.number().int().nonnegative().optional(),
+});
+export type GeneralStats = ZInfer<typeof GeneralStatsSchema>;
+
 export const LineupRowSchema = z.object({
   formation_field: z.string().regex(/^[1-9][0-9]*:[1-9][0-9]*$/),
   fixture_id: z.union([z.string(), z.number()]).transform((v: string | number) => String(v)),
+  team_id: z.coerce
+    .number()
+    .refine((v) => !Number.isNaN(v), { message: 'team_id must be a valid number' }),
+  fixture: z
+    .object({
+      home_team_id: z.number().nullable().optional(),
+      away_team_id: z.number().nullable().optional(),
+      lineups_home: z.string().nullable().optional(),
+      lineups_away: z.string().nullable().optional(),
+    })
+    .nullable()
+    .optional(),
 });
 export type LineupRow = ZInfer<typeof LineupRowSchema>;
 

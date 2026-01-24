@@ -4,12 +4,13 @@
 import { render } from '@testing-library/react-native';
 import React from 'react';
 
+import { AppEmptyState, AppErrorState } from '@/shared/ui/states';
+
 import { LoadingState } from '../components/LoadingState';
 import { PositionRatingsField } from '../components/PositionRatingsField';
 import { ProsCons } from '../components/ProsCons';
 import { StatsCards } from '../components/StatsCards';
 import { SuperpowersList } from '../components/SuperpowersList';
-import { AppEmptyState, AppErrorState } from '@/shared/ui/states';
 
 jest.mock('@/core/i18n', () => ({ t: (k: string, d?: string) => d ?? k }));
 jest.mock('../i18n/register', () => ({ psy: (k: string, d?: string) => d ?? k }));
@@ -58,7 +59,9 @@ describe('player/synopsis components', () => {
 
   it('PositionRatingsField renders grid', () => {
     const { getByTestId } = render(
-      <PositionRatingsField positions={{ '1:1': { avg: 6.5, count: 3 } }} />,
+      <PositionRatingsField
+        positions={{ '1:1:1': { avg: 6.5, count: 3, row: 1, col: 1, colCount: 1 } }}
+      />,
     );
     expect(getByTestId('field-grid')).toBeTruthy();
   });

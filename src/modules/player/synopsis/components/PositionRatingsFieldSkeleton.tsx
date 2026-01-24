@@ -4,56 +4,45 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
 
-import { colors, spacing, shadows } from '../constants/ui';
+import { useAppTheme } from '@/core/theme';
 
 export function PositionRatingsFieldSkeleton() {
-  const rows = 4;
-  const cols = 5;
+  const theme = useAppTheme();
+  const styles = StyleSheet.create({
+    field: {
+      backgroundColor: theme.colors.surfaceAlt,
+      borderRadius: theme.radius.md,
+      height: Math.max(200, Math.round(theme.spacing['8xl'])),
+    },
+    footerSkel: {
+      backgroundColor: theme.colors.surfaceElevated,
+      borderRadius: theme.radius.sm,
+      height: 12,
+      marginTop: theme.spacing.sm,
+      width: 140,
+    },
+    labelSkel: {
+      backgroundColor: theme.colors.surfaceElevated,
+      borderRadius: theme.radius.sm,
+      height: 10,
+      marginBottom: theme.spacing.sm,
+      width: 80,
+    },
+    wrapper: {
+      backgroundColor: theme.colors.transparent,
+      borderColor: theme.colors.border,
+      borderRadius: theme.radius.md,
+      borderWidth: StyleSheet.hairlineWidth,
+      marginBottom: theme.spacing.xl,
+      padding: theme.spacing.lg,
+    },
+  });
   return (
-    <View style={[styles.wrapper, shadows.base]}>
-      <View style={styles.titleSkel} />
-      <View style={styles.field}>
-        <View style={styles.pitch} />
-        {Array.from({ length: rows }).map((_, rIdx) => (
-          <View key={`r-${rIdx}`} style={styles.row}>
-            {Array.from({ length: cols }).map((_, cIdx) => (
-              <View key={`c-${cIdx}`} style={styles.cellSkel} />
-            ))}
-          </View>
-        ))}
-      </View>
-      <View style={styles.legendSkel} />
+    <View style={styles.wrapper}>
+      <View style={styles.labelSkel} />
+      <View style={styles.field} />
+      <View style={styles.labelSkel} />
+      <View style={styles.footerSkel} />
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  cellSkel: {
-    backgroundColor: colors.card,
-    borderRadius: 6,
-    height: 36,
-    margin: 2,
-    minWidth: 44,
-  },
-  field: {
-    backgroundColor: colors.card,
-    borderRadius: 12,
-    overflow: 'hidden',
-    padding: spacing.md,
-    position: 'relative',
-  },
-  legendSkel: { backgroundColor: colors.card, borderRadius: 6, height: 12, marginTop: spacing.sm },
-  pitch: {
-    borderColor: colors.divider,
-    borderRadius: 12,
-    borderWidth: 2,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
-    right: 0,
-    top: 0,
-  },
-  row: { flexDirection: 'row', justifyContent: 'space-between' },
-  titleSkel: { backgroundColor: colors.card, borderRadius: 8, height: 18, marginBottom: spacing.md },
-  wrapper: { backgroundColor: colors.bg, borderRadius: 12, marginBottom: spacing.xl, padding: spacing.lg },
-});

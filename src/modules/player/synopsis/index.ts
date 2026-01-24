@@ -16,6 +16,7 @@ export { usePositionRatings } from './hooks/usePositionRatings';
 export { queryKeys } from './services/queryKeys';
 export { getOverviewStats } from './services/getOverviewStats';
 export { getDetailedStats } from './services/getDetailedStats';
+export { getGeneralStats } from './services/getGeneralStats';
 export { getSidelinedCount } from './services/getSidelinedCount';
 export { getLineups } from './services/getLineups';
 export { getMatchRatings } from './services/getMatchRatings';

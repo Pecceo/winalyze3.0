@@ -6,12 +6,34 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 // Responsabilità: Visualizzare progresso durante il fetch dei dati.
 // Utilizzo: Usato nella screen PlayerSynopsisTabScreen.
 
-import { colors, spacing } from '../constants/ui';
+import { useAppTheme } from '@/core/theme';
+
 import { psy } from '../i18n/register';
+
 import { PositionRatingsFieldSkeleton } from './PositionRatingsFieldSkeleton';
 import { StatsCardsSkeleton } from './StatsCardsSkeleton';
 
 export function LoadingState({ messageKey = 'loading' }: { messageKey?: string }) {
+  const theme = useAppTheme();
+  const styles = StyleSheet.create({
+    container: { backgroundColor: theme.colors.transparent },
+    content: { padding: theme.spacing.lg },
+    listLine: {
+      backgroundColor: theme.colors.surfaceElevated,
+      borderRadius: theme.radius.sm,
+      height: 14,
+      marginTop: theme.spacing.sm,
+      width: '90%',
+    },
+    text: { color: theme.colors.textSecondary, marginTop: theme.spacing.md, textAlign: 'center' },
+    titleLine: {
+      backgroundColor: theme.colors.surfaceElevated,
+      borderRadius: theme.radius.sm,
+      height: 18,
+      marginBottom: theme.spacing.md,
+      width: '50%',
+    },
+  });
   const label = psy(messageKey, 'Caricamento panoramica...');
   return (
     <ScrollView
@@ -31,23 +53,3 @@ export function LoadingState({ messageKey = 'loading' }: { messageKey?: string }
     </ScrollView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { backgroundColor: colors.bg },
-  content: { padding: spacing.lg },
-  listLine: {
-    backgroundColor: colors.card,
-    borderRadius: 8,
-    height: 14,
-    marginTop: spacing.sm,
-    width: '90%',
-  },
-  text: { color: colors.muted, marginTop: spacing.md, textAlign: 'center' },
-  titleLine: {
-    backgroundColor: colors.card,
-    borderRadius: 10,
-    height: 18,
-    marginBottom: spacing.md,
-    width: '50%',
-  },
-});

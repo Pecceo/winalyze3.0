@@ -24,10 +24,21 @@ export async function getLineups(
     const fromUntyped = (table: string): unknown =>
       (supabaseClient as unknown as { from: (t: string) => unknown }).from(table);
 
-    const { data, error } = await (fromUntyped('player_lineups') as {
-      select: (cols: string) => { eq: (col: string, value: string) => Promise<{ data: unknown; error: unknown }> };
-    })
-      .select('fixture_id, formation_field')
+    const { data, error } = await (
+      fromUntyped('lineups') as {
+        select: (cols: string) => {
+          eq: (col: string, value: string) => Promise<{ data: unknown; error: unknown }>;
+        };
+      }
+    )
+      .select(
+        `
+        fixture_id,
+        formation_field,
+        team_id,
+        fixture:fixtures(home_team_id, away_team_id, lineups_home, lineups_away)
+      `,
+      )
       .eq('player_id', playerId);
 
     if (signal?.aborted) {
@@ -37,7 +48,7 @@ export async function getLineups(
     if (error) {
       const mapped = mapSupabaseError(error);
       if (mapped.code === 'relation-missing') {
-        logger.warn(`${SCOPE}.MissingRelation`, { table: 'player_lineups' });
+        logger.warn(`${SCOPE}.MissingRelation`, { table: 'lineups' });
         return [];
       }
       throw error;

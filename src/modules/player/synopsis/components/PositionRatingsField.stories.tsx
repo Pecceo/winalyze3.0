@@ -4,26 +4,27 @@ export const meta = {
   title: 'Player/Synopsis/PositionRatingsField',
   component: PositionRatingsField,
 };
+
 export const Full = {
   args: {
-    ratings: {
-      GK: 6.2,
-      DEF: 6.8,
-      MID: 6.7,
-      FWD: 6.9,
+    positions: {
+      '1:1:1': { avg: 6.2, count: 10, row: 1, col: 1, colCount: 1 },
+      '2:2:4': { avg: 6.8, count: 12, row: 2, col: 2, colCount: 4 },
+      '3:3:3': { avg: 6.7, count: 11, row: 3, col: 3, colCount: 3 },
+      '4:1:2': { avg: 6.9, count: 9, row: 4, col: 1, colCount: 2 },
     },
-    highlight: 'FWD',
   },
 };
+
 export const Empty = {
   args: {
-    ratings: {},
-    highlight: undefined,
+    positions: {},
   },
 };
+
 export const ErrorState = {
   args: {
-    ratings: undefined,
+    positions: {},
     error: true,
     onRetry: () => {},
   },

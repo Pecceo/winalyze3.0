@@ -8,17 +8,15 @@
 import { psy } from '../i18n/register';
 
 const STAT_LABELS: Record<string, string> = {
-  // Totals
-  total_goals: 'Gol Totali',
-  total_assists: 'Assist Totali',
-  // Averages per match
+  total_goals: 'Gol',
+  total_assists: 'Assist',
   shots_total_avg: 'Tiri Totali',
   shots_on_target_avg: 'Tiri in Porta',
   key_passes_avg: 'Passaggi Chiave',
   successful_dribbles_avg: 'Dribbling Riusciti',
-  fouls_avg: 'Falli Comessi',
+  fouls_avg: 'Falli Commessi',
   fouls_drawn_avg: 'Falli Subiti',
-  tackles_avg: 'Tackle',
+  tackles_avg: 'Contrasti',
 };
 
 export function getStatLabel(key: string): string {

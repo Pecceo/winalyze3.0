@@ -10,9 +10,18 @@ export type PlayerData = {
   detailed_position?: { name?: string } | null;
   jersey?: string | number | null;
   date_of_birth?: string | null;
+  start?: string | null;
+  end?: string | null;
   height?: number | null;
   weight?: number | null;
-  team?: { logo?: string; name?: string } | null;
+  team?: {
+    id?: string | number;
+    logo?: string | null;
+    name?: string | null;
+    shortCode?: string | null;
+    primaryColor?: string | null;
+    textColor?: string | null;
+  } | null;
 };
 
 export type PlayerContextValue = {

@@ -1,9 +1,8 @@
-/* eslint-disable import/order, import/newline-after-import */
 import { render } from '@testing-library/react-native';
-
 import React from 'react';
-import { PositionRatingsField } from '../components/PositionRatingsField';
 import Animated from 'react-native-reanimated';
+
+import { PositionRatingsField } from '../components/PositionRatingsField';
 
 jest.mock('../i18n/register', () => ({ psy: (k: string, d?: string) => d ?? k }));
 
@@ -12,23 +11,23 @@ describe('PositionRatingsField structure', () => {
     const { getByText, UNSAFE_getAllByType } = render(
       <PositionRatingsField
         positions={{
-          GK: { avg: 6.2, count: 10 },
-          DEF: { avg: 6.8, count: 12 },
-          MID: { avg: 6.7, count: 11 },
-          FWD: { avg: 6.9, count: 9 },
+          '1:1:1': { avg: 6.2, count: 10, row: 1, col: 1, colCount: 1 },
+          '3:2:4': { avg: 6.8, count: 12, row: 3, col: 2, colCount: 4 },
+          '4:3:3': { avg: 6.7, count: 11, row: 4, col: 3, colCount: 3 },
+          '5:2:2': { avg: 6.9, count: 9, row: 5, col: 2, colCount: 2 },
         }}
       />,
     );
-    getByText('Valutazione media (partite)');
-  // Conta i contenitori per righe (Animated.View) e badge (View)
-  const rows = UNSAFE_getAllByType(Animated.View);
-  expect(rows.length).toBeGreaterThanOrEqual(3);
+    getByText('ATTACCO');
+    getByText('DIFESA');
+    getByText(/posizioni giocate/i);
+    // Conta i contenitori per righe (Animated.View)
+    const rows = UNSAFE_getAllByType(Animated.View);
+    expect(rows.length).toBeGreaterThanOrEqual(3);
   });
 
   it('renders gracefully with empty positions', () => {
-    const { getByText } = render(
-      <PositionRatingsField positions={{}} />,
-    );
-    getByText('Valutazione media (partite)');
+    const { getByText } = render(<PositionRatingsField positions={{}} />);
+    getByText(/posizioni giocate/i);
   });
 });

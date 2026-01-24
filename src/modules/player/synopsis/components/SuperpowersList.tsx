@@ -5,19 +5,78 @@
 
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { Button } from 'react-native-paper';
+import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 
 import { t } from '@/core/i18n';
+import { useAppTheme } from '@/core/theme';
 
-import { colors, spacing, shadows } from '../constants/ui';
 import { psy } from '../i18n/register';
 
-export function SuperpowersList({ items, error, onRetry }: { items: string[]; error?: boolean; onRetry?: () => void }) {
+export function SuperpowersList({
+  items,
+  error,
+  onRetry,
+}: {
+  items: string[];
+  error?: boolean;
+  onRetry?: () => void;
+}) {
+  const theme = useAppTheme();
+  const styles = StyleSheet.create({
+    dot: {
+      backgroundColor: theme.colors.textPrimary,
+      borderRadius: 4,
+      height: 8,
+      marginRight: theme.spacing.sm,
+      width: 8,
+    },
+    empty: { color: theme.colors.textSecondary, fontSize: theme.fontSizes.sm, fontStyle: 'italic' },
+    error: { color: theme.colors.danger, fontSize: theme.fontSizes.sm },
+    retry: {
+      color: theme.colors.textPrimary,
+      fontSize: theme.fontSizes.sm,
+      fontWeight: '600',
+      textDecorationLine: 'underline',
+    },
+    row: { alignItems: 'center', flexDirection: 'row', marginBottom: theme.spacing.sm },
+    rowBetween: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
+    text: {
+      color: theme.colors.textPrimary,
+      flex: 1,
+      fontSize: theme.fontSizes.sm,
+      lineHeight: 20,
+    },
+    textBold: { fontFamily: theme.fonts.bold },
+    wrapper: {
+      backgroundColor: theme.colors.transparent,
+      borderColor: theme.colors.border,
+      borderRadius: theme.radius.md,
+      borderWidth: StyleSheet.hairlineWidth,
+      marginBottom: theme.spacing.xl,
+      padding: theme.spacing.lg,
+    },
+  });
+
+  const renderBoldText = (value: string) => {
+    const parts = value.split('**');
+    return (
+      <Text style={styles.text}>
+        {parts.map((part, idx) =>
+          idx % 2 === 1 ? (
+            <Text key={idx} style={styles.textBold}>
+              {part}
+            </Text>
+          ) : (
+            part
+          ),
+        )}
+      </Text>
+    );
+  };
   if (!items || items.length === 0) {
     return (
-      <Animated.View style={[styles.wrapper, shadows.base]} entering={FadeIn.duration(180)}>
-        <Text style={styles.title}>{psy('superpowers.title', 'Superpoteri')}</Text>
+      <Animated.View style={styles.wrapper} entering={FadeIn.duration(180)}>
         {error ? (
           <View style={styles.rowBetween}>
             <Text style={styles.error}>{psy('superpowers.error', 'Impossibile caricare')}</Text>
@@ -34,51 +93,23 @@ export function SuperpowersList({ items, error, onRetry }: { items: string[]; er
             ) : null}
           </View>
         ) : (
-          <Text style={styles.empty}>
-            {psy('superpowers.empty', 'Nessun superpotere')}
-          </Text>
+          <Text style={styles.empty}>{psy('superpowers.empty', 'Nessun superpotere')}</Text>
         )}
       </Animated.View>
     );
   }
   return (
-    <Animated.View style={[styles.wrapper, shadows.base]} entering={FadeIn.duration(180)}>
-      <Text style={styles.title}>{psy('superpowers.title', 'Superpoteri')}</Text>
+    <Animated.View style={styles.wrapper} entering={FadeIn.duration(180)}>
       {items.map((msg, idx) => (
-        <Animated.View key={idx} style={styles.row} entering={FadeInDown.duration(220).delay(idx * 40)}>
+        <Animated.View
+          key={idx}
+          style={styles.row}
+          entering={FadeInDown.duration(220).delay(idx * 40)}
+        >
           <View style={styles.dot} />
-          <Text style={styles.text}>{msg}</Text>
+          {renderBoldText(msg)}
         </Animated.View>
       ))}
     </Animated.View>
   );
 }
-
-const styles = StyleSheet.create({
-  dot: {
-    backgroundColor: colors.accent,
-    borderRadius: 4,
-    height: 8,
-    marginRight: spacing.sm,
-    width: 8,
-  },
-  empty: { color: colors.muted, fontSize: 14, fontStyle: 'italic' },
-  error: { color: colors.danger, fontSize: 14 },
-  retry: { color: colors.accent, fontSize: 14, fontWeight: '600', textDecorationLine: 'underline' },
-  row: { alignItems: 'center', flexDirection: 'row', marginBottom: spacing.sm },
-  rowBetween: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
-  text: { color: colors.text, flex: 1, fontSize: 14, lineHeight: 20 },
-  title: {
-    color: colors.accent,
-    fontSize: 16,
-    fontWeight: '600',
-    marginBottom: spacing.sm,
-    textAlign: 'center',
-  },
-  wrapper: {
-    backgroundColor: colors.bg,
-    borderRadius: 12,
-    marginBottom: spacing.xl,
-    padding: spacing.lg,
-  },
-});

@@ -126,7 +126,12 @@ const MODULES = {
         '--detectOpenHandles',
         '--testPathPatterns=src/modules/player/synopsis/__tests__',
       ],
-      env: { JEST_COVERAGE_SCOPE: 'src/modules/player/synopsis' },
+      env: {
+        JEST_COVERAGE_SCOPE: 'src/modules/player/synopsis',
+        TMPDIR: '/tmp',
+        TEMP: '/tmp',
+        TMP: '/tmp',
+      },
     },
   },
 

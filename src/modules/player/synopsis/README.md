@@ -79,6 +79,7 @@ Feature flag gate:
 - se `isPlayerSynopsisEnabled()` è false → `EmptyState messageKey="empty.disabled"` + tracking `Player.Synopsis.Disabled`.
 
 Riferimenti:
+
 - `./screens/PlayerSynopsisTabScreen.tsx`
 - `./components/EmptyState.tsx`
 
@@ -89,16 +90,8 @@ Hook orchestratore:
 ```ts
 import { usePlayerSynopsis } from '@/src/modules/player/synopsis';
 
-const {
-  overview,
-  detailed,
-  sidelined,
-  ratings,
-  superpowers,
-  prosCons,
-  loading,
-  error,
-} = usePlayerSynopsis(playerId, playerPositionName);
+const { overview, detailed, sidelined, ratings, superpowers, prosCons, loading, error } =
+  usePlayerSynopsis(playerId, playerPositionName);
 ```
 
 Riferimento: `./hooks/usePlayerSynopsis.ts`
@@ -159,6 +152,7 @@ Riferimento: `./hooks/usePositionRatings.ts`
   - Dedup per `title` per output più leggibile.
 
 Riferimenti:
+
 - `./hooks/useProsCons.ts`
 - `./constants/thresholds.ts`
 
@@ -196,6 +190,7 @@ Skeleton (usati dalla screen nella fase loading):
 - `./components/PositionRatingsFieldSkeleton.tsx`
 
 Riferimenti:
+
 - `./components/StatsCards.tsx`
 - `./components/SuperpowersList.tsx`
 - `./components/PositionRatingsField.tsx`
@@ -236,8 +231,8 @@ Servizi:
   - output: `MatchRatingRow[]`.
 
 - `./services/getSuperpowers.ts`
-  - source: `player_superpowers` (`name`).
-  - output: `string[]` validato con `SuperpowerListSchema`.
+  - source: `player_general_stats` + join `players`/`leagues` (ranking Top 10 campionato + Top 5 leghe EU).
+  - output: `string[]` (frasi “superpoteri”) validato con `SuperpowerListSchema`.
 
 Chiavi TanStack Query:
 
@@ -314,6 +309,7 @@ Test presenti in `./__tests__/`:
   - (Presente nella cartella; focus su variazioni soglie per ruolo.)
 
 Riferimenti:
+
 - `./__tests__/usePlayerSynopsis.test.ts`
 - `./__tests__/services.test.ts`
 - `./__tests__/PlayerSynopsisTabScreen.test.tsx`

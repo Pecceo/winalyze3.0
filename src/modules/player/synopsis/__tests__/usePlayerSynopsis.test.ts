@@ -2,7 +2,7 @@
 // Descrizione: Test di base per l'hook usePlayerSynopsis (solo shape e integrazione analytics/logger mocked).
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { renderHook } from '@testing-library/react-native';
+import { renderHook, waitFor } from '@testing-library/react-native';
 import React, { createElement } from 'react';
 
 jest.mock('@/src/core/analytics', () => ({ track: jest.fn() }));
@@ -21,6 +21,15 @@ jest.mock('../services/getOverviewStats', () => ({
 }));
 jest.mock('../services/getDetailedStats', () => ({
   getDetailedStats: jest.fn().mockResolvedValue({}),
+}));
+jest.mock('../services/getGeneralStats', () => ({
+  getGeneralStats: jest.fn().mockResolvedValue({
+    matches_played: 10,
+    minutes_played_avg: 60,
+  }),
+}));
+jest.mock('../services/getSeasonStats', () => ({
+  getSeasonStats: jest.fn().mockResolvedValue(null),
 }));
 jest.mock('../services/getSidelinedCount', () => ({
   getSidelinedCount: jest.fn().mockResolvedValue(0),
@@ -41,11 +50,13 @@ describe('usePlayerSynopsis', () => {
     const wrapper = ({ children }: { children: React.ReactNode }) =>
       createElement(QueryClientProvider, { client: qc }, children);
     const { result } = renderHook(() => usePlayerSynopsis('1'), { wrapper });
-    expect(result.current.overview).toBeDefined();
-    expect(result.current.detailed).toBeDefined();
-    expect(result.current.sidelined).toBeDefined();
-    expect(result.current.ratings).toBeDefined();
-    expect(result.current.superpowers).toBeDefined();
-    expect(result.current.prosCons).toBeDefined();
+    await waitFor(() => {
+      expect(result.current.overview).toBeDefined();
+      expect(result.current.detailed).toBeDefined();
+      expect(result.current.sidelined).toBeDefined();
+      expect(result.current.ratings).toBeDefined();
+      expect(result.current.superpowers).toBeDefined();
+      expect(result.current.prosCons).toBeDefined();
+    });
   });
 });

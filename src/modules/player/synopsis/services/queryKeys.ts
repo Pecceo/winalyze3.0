@@ -15,6 +15,8 @@ function hashIds(ids: string[]): string {
 export const queryKeys = {
   overview: (playerId: string) => ['player', 'synopsis', 'overview', playerId] as const,
   detailed: (playerId: string) => ['player', 'synopsis', 'detailed', playerId] as const,
+  generalStats: (playerId: string) => ['player', 'synopsis', 'generalStats', playerId] as const,
+  seasonStats: (playerId: string) => ['player', 'synopsis', 'seasonStats', playerId] as const,
   sidelinedCount: (playerId: string) => ['player', 'synopsis', 'sidelinedCount', playerId] as const,
   lineups: (playerId: string) => ['player', 'synopsis', 'lineups', playerId] as const,
   matchRatings: (playerId: string, fixtureIds: string[]) =>

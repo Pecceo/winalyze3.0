@@ -56,7 +56,6 @@ L’entry point del modulo è `./index.ts`, che esporta:
 - `PlayerStatisticsTabScreen` (da `./screens/index`)
 - re-export di `components`, `hooks`, `services`
 - tipi: `PlayerStatsRow`, `Filter`, `Suffix`
-- costanti UI: `UI`
 
 **Import tipico:**
 
@@ -172,6 +171,12 @@ Riferimento: `./screens/PlayerStatisticsTabScreen.tsx`
 
 Riferimento: `./hooks/usePlayerStatistics.ts`
 
+- `./hooks/usePlayerStatHighlights.ts`
+  - Calcola le metriche in **Top 20** (per lega/stagione) per evidenziare i valori in verde.
+  - Usa la stessa tabella del filtro corrente e tenta `*_per90` se attivo.
+
+Riferimento: `./hooks/usePlayerStatHighlights.ts`
+
 ### `services/`
 
 - `./services/queryKeys.ts`
@@ -179,7 +184,7 @@ Riferimento: `./hooks/usePlayerStatistics.ts`
 
 - `./services/schemas.ts`
   - `FilterSchema` (`'all' | 'home' | 'away'`)
-  - `TABLE_BY_FILTER`: 
+  - `TABLE_BY_FILTER`:
     - `all → player_general_stats`
     - `home → player_home_stats`
     - `away → player_away_stats`
@@ -195,6 +200,7 @@ Riferimento: `./hooks/usePlayerStatistics.ts`
     - ritorna `null` su errori (fail-soft lato UI)
 
 Riferimenti:
+
 - `./services/queryKeys.ts`
 - `./services/schemas.ts`
 - `./services/getPlayerStats.ts`
@@ -212,8 +218,8 @@ Riferimenti:
   - formatting:
     - `formatNumber` con `toLocaleString`
     - `formatPercent` con `%`
-  - evidenziazione soft per alcune percentuali (>=70 good, <=40 bad).
-  - usa `VirtualList` (`@/src/shared/list/VirtualList`).
+  - evidenziazione top20 (verde) quando il giocatore rientra nei migliori della lega.
+  - sezioni collassabili, scroll delegato alla pagina.
 
 - `./components/LoadingState.tsx`
   - skeleton shimmer con `react-native-reanimated`.
@@ -222,13 +228,14 @@ Riferimenti:
   - stati UI con CTA opzionali (retry / suggerimenti).
 
 Riferimenti:
+
 - `./components/*`
 
 ### `constants/`
 
-- `./constants/ui.ts` esporta `UI` e/o token usati dai componenti (`colors`, `spacing`, `sizes`, ecc.).
+- `./constants/statsConfig.ts` centralizza config sezioni/campi e direzione ranking (top20).
 
-Riferimento: `./constants/ui.ts`
+Riferimento: `./constants/statsConfig.ts`
 
 ### `types/`
 
@@ -253,7 +260,7 @@ UI (PlayerStatisticsTabScreen)
   → select/normalization (riempie undefined con 0 + alias typo dribble)
 → UI:
   FiltersToggle + Per90Toggle
-  StatsTable (sezioni + format)
+  StatsTable (sezioni collassabili + format + highlight top20)
   Stati (LoadingState / ErrorView / EmptyState)
 ```
 
@@ -301,30 +308,31 @@ Nota di repo: in questa codebase l’esecuzione Jest sembra soggetta a **coverag
 
 ### File map (file → ruolo)
 
-| File | Ruolo |
-|------|------|
-| `./index.ts` | API pubblica del modulo (barrel export + `UI`) |
-| `./screens/PlayerStatisticsTabScreen.tsx` | Screen principale: feature gate + stati + wiring UI |
-| `./hooks/usePlayerStatistics.ts` | Hook: stato filtro/per90 + TanStack Query + prefetch + normalization + analytics |
-| `./services/getPlayerStats.ts` | Fetch Supabase + validazione Zod + fallback per90→avg + logging/analytics |
-| `./services/queryKeys.ts` | Factory query keys |
-| `./services/schemas.ts` | Zod schema + mapping tabelle (`TABLE_BY_FILTER`) + tipi (`PlayerStatsRow`) |
-| `./types/index.ts` | Re-export tipi pubblici |
-| `./i18n/register.ts` | Registrazione bundle i18n locale |
-| `./components/FiltersToggle.tsx` | UI filtro all/home/away |
-| `./components/Per90Toggle.tsx` | Toggle avg vs x90’ |
-| `./components/StatsTable.tsx` | Tabella per sezioni + formatting + goalkeeper extras |
-| `./components/LoadingState.tsx` | Skeleton shimmer (reanimated) |
-| `./components/ErrorView.tsx` | Stato errore + retry |
-| `./components/EmptyState.tsx` | Stato vuoto + suggerimenti |
-| `./__tests__/getPlayerStats.service.test.ts` | test service (mock Supabase) |
-| `./__tests__/usePlayerStatistics.hook.test.ts` | test hook |
-| `./__tests__/PlayerStatisticsTabScreen.test.tsx` | test screen |
-| `./__tests__/StatsTable.component.test.tsx` | test tabella |
+| File                                             | Ruolo                                                                            |
+| ------------------------------------------------ | -------------------------------------------------------------------------------- |
+| `./index.ts`                                     | API pubblica del modulo (barrel export)                                          |
+| `./screens/PlayerStatisticsTabScreen.tsx`        | Screen principale: feature gate + stati + wiring UI                              |
+| `./hooks/usePlayerStatistics.ts`                 | Hook: stato filtro/per90 + TanStack Query + prefetch + normalization + analytics |
+| `./hooks/usePlayerStatHighlights.ts`             | Hook: calcolo top20 per evidenziazioni (verde)                                   |
+| `./services/getPlayerStats.ts`                   | Fetch Supabase + validazione Zod + fallback per90→avg + logging/analytics        |
+| `./services/queryKeys.ts`                        | Factory query keys                                                               |
+| `./services/schemas.ts`                          | Zod schema + mapping tabelle (`TABLE_BY_FILTER`) + tipi (`PlayerStatsRow`)       |
+| `./types/index.ts`                               | Re-export tipi pubblici                                                          |
+| `./i18n/register.ts`                             | Registrazione bundle i18n locale                                                 |
+| `./constants/statsConfig.ts`                     | Config sezioni/campi + direzione ranking                                         |
+| `./components/FiltersToggle.tsx`                 | UI filtro all/home/away                                                          |
+| `./components/Per90Toggle.tsx`                   | Toggle avg vs x90’                                                               |
+| `./components/StatsTable.tsx`                    | Tabella per sezioni + formatting + goalkeeper extras                             |
+| `./components/LoadingState.tsx`                  | Skeleton shimmer (reanimated)                                                    |
+| `./components/ErrorView.tsx`                     | Stato errore + retry                                                             |
+| `./components/EmptyState.tsx`                    | Stato vuoto + suggerimenti                                                       |
+| `./__tests__/getPlayerStats.service.test.ts`     | test service (mock Supabase)                                                     |
+| `./__tests__/usePlayerStatistics.hook.test.ts`   | test hook                                                                        |
+| `./__tests__/PlayerStatisticsTabScreen.test.tsx` | test screen                                                                      |
+| `./__tests__/StatsTable.component.test.tsx`      | test tabella                                                                     |
 
 ### Assunzioni
 
 - Le tabelle Supabase mappate in `TABLE_BY_FILTER` esistono e contengono `player_id`.
 - Le tabelle `*_per90` possono non esistere o non avere righe: il modulo gestisce fallback su avg.
 - L’app ha un `QueryClientProvider` configurato a livello root.
-

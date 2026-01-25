@@ -3,11 +3,13 @@
 // Responsabilità: Consentire la scelta della metrica e riflettere lo stato visivo.
 // Utilizzo: Usato dallo screen PlayerStatisticsTabScreen.
 
-import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import React, { useMemo } from 'react';
+import { View } from 'react-native';
+import type { TextStyle, ViewStyle } from 'react-native';
 import { Switch } from 'react-native-paper';
 
-import { colors, spacing, fontSizes } from '../constants/ui';
+import { Text, useAppTheme } from '@/core/theme';
+
 import { ps } from '../i18n/register';
 
 export function Per90Toggle({
@@ -17,24 +19,39 @@ export function Per90Toggle({
   value: boolean;
   onChange: (v: boolean) => void;
 }) {
+  const theme = useAppTheme();
+  const styles = useMemo<{
+    label: TextStyle;
+    labelActive: TextStyle;
+    row: ViewStyle;
+  }>(
+    () => ({
+      label: {
+        color: theme.colors.textSecondary,
+        fontSize: theme.fontSizes.sm,
+        marginHorizontal: theme.spacing.sm,
+      },
+      labelActive: {
+        color: theme.colors.textPrimary,
+        fontFamily: theme.fonts.semibold,
+      },
+      row: {
+        alignItems: 'center',
+        flexDirection: 'row',
+        justifyContent: 'center',
+        marginBottom: theme.spacing.lg,
+      },
+    }),
+    [theme],
+  );
+
   return (
     <View style={styles.row}>
-      <Text style={[styles.label, !value && styles.labelActive]}>
+      <Text style={[styles.label, !value ? styles.labelActive : null]}>
         {ps('toggle.avg', 'Media')}
       </Text>
-      <Switch value={value} onValueChange={onChange} color={colors.accent} />
-      <Text style={[styles.label, value && styles.labelActive]}>x90’</Text>
+      <Switch value={value} onValueChange={onChange} color={theme.colors.accent} />
+      <Text style={[styles.label, value ? styles.labelActive : null]}>x90’</Text>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  label: { color: colors.text, fontSize: fontSizes.md, marginHorizontal: spacing.sm },
-  labelActive: { fontWeight: '600' },
-  row: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'center',
-    marginBottom: spacing.md,
-  },
-});

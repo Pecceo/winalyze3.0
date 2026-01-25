@@ -1,18 +1,21 @@
 // File: src/modules/player/form/screens/PlayerFormTabScreen.tsx
-// Scopo: Schermata "Forma" del giocatore. Thin screen: header + lista, orchestrata dal hook usePlayerForm.
-// Note: Usa feature flag isPlayerFormEnabled. Log e analytics secondo convenzioni del repo.
+// Scopo: Schermata "Forma" del giocatore, con lista partite stile team-matches e modal stats.
 
-import React, { useEffect } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useMemo, useState } from 'react';
+import { View } from 'react-native';
 
 import { track } from '@/core/analytics';
 import { isPlayerFormEnabled } from '@/core/flags';
+import { Text, useAppTheme } from '@/core/theme';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
+
 import { LoadingState } from '../components/LoadingState';
 import { MatchesList } from '../components/MatchesList';
-import { colors } from '../constants/ui';
+import { PlayerMatchStatsModal } from '../components/PlayerMatchStatsModal';
 import { usePlayerForm } from '../hooks/usePlayerForm';
+import { usePlayerMatchStats } from '../hooks/usePlayerMatchStats';
 import { pf, registerPlayerFormI18n } from '../i18n/register';
+import type { TPlayerFormMatch } from '../services/schemas';
 
 interface Props {
   playerId: string;
@@ -21,6 +24,9 @@ interface Props {
 
 export function PlayerFormTabScreen({ playerId, teamId }: Props) {
   registerPlayerFormI18n();
+  const theme = useAppTheme();
+  const [selectedMatch, setSelectedMatch] = useState<TPlayerFormMatch | null>(null);
+
   useEffect(() => {
     track('Player.Form.Opened', { playerId, teamId: teamId ?? null });
   }, [playerId, teamId]);
@@ -38,11 +44,11 @@ export function PlayerFormTabScreen({ playerId, teamId }: Props) {
     );
   }
 
-  // UX: filtriamo alle ultime 8 settimane per messaggi più utili quando non ci sono match recenti.
+  const hasTeam = teamId !== null && teamId !== undefined && teamId !== '';
+
   const { data, isLoading, isError, error } = usePlayerForm({
     playerId,
     teamId,
-    filterRecentWeeks: 8,
   });
 
   useEffect(() => {
@@ -50,6 +56,38 @@ export function PlayerFormTabScreen({ playerId, teamId }: Props) {
   }, [data]);
 
   const matches = data ?? [];
+
+  const statsQuery = usePlayerMatchStats({
+    fixtureId: selectedMatch?.id ?? null,
+    playerId,
+    enabled: Boolean(selectedMatch),
+  });
+
+  const styles = useMemo(
+    () => ({
+      container: { backgroundColor: theme.colors.transparent, flex: 1 },
+      header: {
+        color: theme.colors.textPrimary,
+        fontFamily: theme.fonts.semibold,
+        fontSize: theme.fontSizes.sm,
+        marginLeft: theme.spacing.lg,
+        marginTop: theme.spacing.md,
+      },
+    }),
+    [theme],
+  );
+
+  if (!hasTeam) {
+    return (
+      <AppEmptyState
+        title={pf('missingTeam', 'Squadra non disponibile')}
+        subtitle={pf(
+          'missingTeamSuggestion',
+          'Assicurati che il giocatore abbia una squadra associata.',
+        )}
+      />
+    );
+  }
 
   return (
     <QueryState
@@ -68,26 +106,33 @@ export function PlayerFormTabScreen({ playerId, teamId }: Props) {
         track('Player.Form.Fetch.Empty', { playerId, teamId: teamId ?? null });
         return (
           <AppEmptyState
-            title={pf('emptyRecent', 'Nessuna partita recente trovata')}
+            title={pf('emptyRecent', 'Nessuna partita trovata')}
             subtitle={pf(
               'emptyRecentSuggestion',
-              'Suggerimento: prova a selezionare un’altra squadra o aumenta l’intervallo.',
+              'Suggerimento: prova a selezionare un’altra squadra o riprova più tardi.',
             )}
           />
         );
       }}
     >
       <View style={styles.container}>
-        <Text style={styles.headerText}>
+        <Text style={styles.header}>
           {pf('matchesHeader', `Tutte le Partite (${matches.length})`, { count: matches.length })}
         </Text>
-        <MatchesList matches={matches} />
+        <MatchesList
+          matches={matches}
+          teamId={teamId as string | number}
+          onMatchPress={(match) => setSelectedMatch(match)}
+        />
+        <PlayerMatchStatsModal
+          open={Boolean(selectedMatch)}
+          match={selectedMatch}
+          loading={statsQuery.isLoading}
+          error={statsQuery.isError ? (statsQuery.error?.message ?? null) : null}
+          data={statsQuery.data}
+          onClose={() => setSelectedMatch(null)}
+        />
       </View>
     </QueryState>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { backgroundColor: colors.bg, flex: 1, paddingHorizontal: 12, paddingTop: 8 },
-  headerText: { color: colors.text, fontWeight: '600', marginBottom: 8 },
-});

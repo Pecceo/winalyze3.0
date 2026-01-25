@@ -9,12 +9,12 @@ Cosa offre, in breve:
 
 - Una screen pronta: `PlayerFormTabScreen`.
 - Un hook `usePlayerForm(...)` basato su **TanStack Query** che fa fetch (`getPlayerFormMatches`) e applica una `select` per **ordinamento** e filtro “ultime N settimane”.
-- Un servizio `getPlayerFormMatches` che interroga Supabase (view/tabella `player_form_matches`), valida i dati con **Zod** (`MatchItem`) e normalizza scartando righe invalide.
-- UI modulare: `MatchesList` (lista virtualizzata), `MatchCard` (card partita), e stati `LoadingState`/`ErrorView`/`EmptyState`.
+- Un servizio `getPlayerFormMatches` che interroga Supabase (tabelle `fixtures`, `lineups`, `player_stats_match`, `sidelined`), valida i dati con **Zod** e normalizza la forma del match.
+- UI modulare: `MatchesList` (FlatList), `MatchCard` (card partita), `PlayerMatchStatsModal` e stati `LoadingState`/`AppEmptyState`/`AppErrorState`.
 
 **Quando usarlo**
 
-- Quando vuoi una tab “Forma” per un player, basata su una vista Supabase che restituisce match + opponent + rating + eventuale sidelined.
+- Quando vuoi una tab “Forma” per un player, basata su fixtures reali della squadra con stato presenze (titolare/sub/assenza).
 - Quando vuoi caching coerente via chiavi TanStack Query (`queryKeys.player.form.matches(playerId)`).
 
 ---
@@ -27,7 +27,7 @@ Include:
 
 - Orchestrazione UI per la tab “Forma” (`PlayerFormTabScreen`).
 - Fetch dei match della forma da Supabase (`getPlayerFormMatches`).
-- Validazione runtime con Zod (`MatchItem`) e scarto righe invalide.
+- Validazione runtime con Zod (`FixtureRow`, `PlayerFormMatch`) e scarto righe invalide.
 - Caching/Retry/stale-time via TanStack Query (`usePlayerForm`).
 - Componenti presentazionali per lista+card e stati.
 - Integrazioni trasversali (dal codice):
@@ -38,7 +38,6 @@ Include:
 
 Non include (dal codice fornito):
 
-- Una navigazione “hard-coded” expo-router: `MatchCard` usa `useNavigation()` e naviga a `'MatchDetail'` (nome route da allineare al navigator dell’app).
 - Mutazioni: è un modulo read-only.
 
 ### Entry point (API pubblica)
@@ -69,12 +68,12 @@ La screen principale è `PlayerFormTabScreen` (`./screens/PlayerFormTabScreen.ts
 Props (dal codice):
 
 - `playerId: string` (**obbligatoria**)
-- `teamId?: string | number | null | undefined` (**opzionale**) — usata solo per analytics e come filtro nel servizio (quando presente).
+- `teamId?: string | number | null | undefined` (**opzionale** come prop, **ma richiesto per mostrare i match**): se `teamId` è assente/null/'' il servizio `getPlayerFormMatches` salta la query e restituisce `[]`, quindi la screen non mostra partite e le analytics relative alla squadra vengono omesse.
 
 Comportamento:
 
-- Se `isPlayerFormEnabled()` è false → mostra `EmptyState` con copy dedicata e non chiama l’hook.
-- Se enabled → chiama `usePlayerForm({ playerId, teamId, filterRecentWeeks: 8 })`.
+- Se `isPlayerFormEnabled()` è false → mostra `AppEmptyState` con copy dedicata e non chiama l’hook.
+- Se enabled → chiama `usePlayerForm({ playerId, teamId })`.
 
 Riferimento: `./screens/PlayerFormTabScreen.tsx`
 
@@ -85,13 +84,13 @@ Uso tipico (interno o riusabile):
 ```ts
 import { usePlayerForm } from '@/src/modules/player/form';
 
-const q = usePlayerForm({ playerId, teamId, filterRecentWeeks: 8 });
+const q = usePlayerForm({ playerId, teamId });
 // q.data, q.isLoading, q.isError, q.error, ...
 ```
 
 Note:
 
-- `queryKey`: `queryKeys.player.form.matches(playerId)` (`./services/queryKeys.ts`).
+- `queryKey`: `queryKeys.player.form.matches(playerId, teamId)` (`./services/queryKeys.ts`).
 - `staleTime`: 6 ore.
 - `retry`: 1 (delay 1000ms).
 - `select`: ordina per `date` decrescente e, se richiesto, filtra alle ultime N settimane.
@@ -120,10 +119,10 @@ Riferimento: `./services/getPlayerFormMatches.ts`
   - Thin screen.
   - Gate su feature flag (`isPlayerFormEnabled`).
   - Stati UI:
-    - disabled → `EmptyState`
+    - disabled → `AppEmptyState`
     - loading → `LoadingState`
-    - error → `ErrorView` (con `details` da `error.message`)
-    - empty → `EmptyState`
+    - error → `AppErrorState` (con `details` da `error.message`)
+    - empty → `AppEmptyState`
     - success → header + `MatchesList`
   - Analytics:
     - `Player.Form.Opened`
@@ -136,7 +135,7 @@ Riferimento: `./screens/PlayerFormTabScreen.tsx`
 ### `hooks/`
 
 - `./hooks/usePlayerForm.ts`
-  - `useQuery<TMatchItem[], Error>`.
+  - `useQuery<TPlayerFormMatch[], Error>`.
   - Query function → `getPlayerFormMatches({ playerId, teamId, signal })`.
   - `onSuccess` → track success/empty.
   - `select`:
@@ -148,28 +147,26 @@ Riferimento: `./hooks/usePlayerForm.ts`
 ### `services/`
 
 - `./services/queryKeys.ts`
-  - `queryKeys.player.form.matches(playerId) = ['player', String(playerId), 'form', 'matches']`.
+  - `queryKeys.player.form.matches(playerId, teamId) = ['player', String(playerId), 'form', 'matches', String(teamId ?? 'all')]`.
 
 - `./services/getPlayerFormMatches.ts`
   - Recupera il client con `getSupabaseClient()` (throw se non inizializzato).
   - Query:
-    - `from('player_form_matches')`
-    - `.eq('player_id', playerId)`
-    - tenta una `select('id,date,opponent,rating,isHomeTeam,sidelined')`
-    - `.order('date', { ascending: false })`
-    - se `teamId` presente → `.eq('team_id', teamId)`
-  - Fallback: se la select esplicita fallisce → riprova con `select('*')`.
-  - Validazione: `MatchItem.parse(row)` e scarto righe invalide (warn).
-  - Error handling:
-    - se `signal?.aborted` → ritorna `[]`
-    - error Supabase → throw
+    - `fixtures` (tutte le partite della squadra)
+    - `lineups` (tipo presenza per player/team)
+    - `player_stats_match` (rating/minuti giocati)
+    - `sidelined` (assenze per infortunio/squalifica)
+  - Mappa le informazioni in `PlayerFormMatch` con stato presenza (`starter/substitute/bench/sidelined/upcoming`).
+  - Validazione: `FixtureRow` e `PlayerFormMatch` (Zod).
 
 - `./services/schemas.ts`
   - Schemi Zod:
-    - `MatchItem` = shape normalizzata consumata dalla UI (con `opponent`, `rating`, `isHomeTeam`, `sidelined`)
-  - Tipi esportati: `TMatchItem`, ecc.
+    - `FixtureRow`, `LineupRow`, `PlayerMatchStatsRow`, `SidelinedRow`
+    - `PlayerFormMatch` = fixture arricchita con rating/minuti + appearance
+  - Tipi esportati: `TPlayerFormMatch`, ecc.
 
 Riferimenti:
+
 - `./services/queryKeys.ts`
 - `./services/getPlayerFormMatches.ts`
 - `./services/schemas.ts`
@@ -177,23 +174,24 @@ Riferimenti:
 ### `components/`
 
 - `./components/MatchesList.tsx`
-  - Lista virtualizzata (`VirtualList` da `@/shared/list/VirtualList`).
-  - `estimatedItemSize` e `getItemLayout` (ottimizzazione scroll).
+  - FlatList per match.
   - Render item → `MatchCard`.
 
 - `./components/MatchCard.tsx`
-  - Card tappabile con logo opponent (`expo-image`), nome, rating (colorato), meta (casa/trasferta + data), badge sidelined.
-  - Navigazione: `useNavigation().navigate('MatchDetail', { matchId: item.id })`.
+  - Card tappabile con logo opponent (`expo-image`), nome, rating (colorato), meta (casa/trasferta + data), badge presenze.
 
-- `./components/LoadingState.tsx`, `./components/ErrorView.tsx`, `./components/EmptyState.tsx`
-  - Stati UI, con styling coerente (`colors`, `spacing`) e copie via i18n modulo (`pf(...)`).
+- `./components/PlayerMatchStatsModal.tsx`
+  - Modal con tutte le statistiche della partita (`player_stats_match`).
+
+- `./components/LoadingState.tsx`
+  - Stato UI loading, con styling coerente via theme centralizzato.
 
 Riferimenti:
+
 - `./components/MatchesList.tsx`
 - `./components/MatchCard.tsx`
 - `./components/LoadingState.tsx`
-- `./components/ErrorView.tsx`
-- `./components/EmptyState.tsx`
+- `./components/PlayerMatchStatsModal.tsx`
 
 ### `i18n/`
 
@@ -202,12 +200,11 @@ Riferimenti:
 
 ### `constants/`
 
-- `./constants/ui.ts` → palette e spaziature.
 - `./constants/injuries.ts` → `injuryTranslations: Record<number, string>` (mappa id → label).
 
 Riferimenti:
+
 - `./i18n/register.ts`
-- `./constants/ui.ts`
 - `./constants/injuries.ts`
 
 ### `utils/`
@@ -216,6 +213,7 @@ Riferimenti:
 - `./utils/rating.ts` → `getRatingColor(rating)` e `isPerfectRating(rating)`.
 
 Riferimenti:
+
 - `./utils/date.ts`
 - `./utils/rating.ts`
 
@@ -224,18 +222,18 @@ Riferimenti:
 ## 5) Data flow (dati → UI)
 
 1. `PlayerFormTabScreen` riceve `playerId` e `teamId`.
-2. Se feature enabled → chiama `usePlayerForm({ playerId, teamId, filterRecentWeeks: 8 })`.
-3. `usePlayerForm` esegue la query con key `queryKeys.player.form.matches(playerId)`.
+2. Se feature enabled → chiama `usePlayerForm({ playerId, teamId })`.
+3. `usePlayerForm` esegue la query con key `queryKeys.player.form.matches(playerId, teamId)`.
 4. La queryFn chiama `getPlayerFormMatches` che:
-   - interroga Supabase (`player_form_matches`)
-   - valida le righe con `MatchItem` (Zod)
-   - restituisce `TMatchItem[]`
-5. `usePlayerForm.select` ordina e filtra i match.
+   - interroga `fixtures`, `lineups`, `player_stats_match`, `sidelined`
+   - valida le righe con `FixtureRow`/`PlayerFormMatch` (Zod)
+   - restituisce `TPlayerFormMatch[]`
+5. `usePlayerForm.select` ordina (e opzionalmente filtra) i match.
 6. `PlayerFormTabScreen` renderizza:
    - loading/error/empty oppure
-   - header + `MatchesList`.
+   - header + `MatchesList` + `PlayerMatchStatsModal`.
 7. `MatchesList` renderizza `MatchCard` per ogni item.
-8. `MatchCard` gestisce press → `navigation.navigate('MatchDetail', { matchId })`.
+8. Tap su `MatchCard` → apre `PlayerMatchStatsModal` con `player_stats_match`.
 
 ---
 
@@ -247,8 +245,7 @@ Riferimenti:
   - `staleTime` lungo (6h) per dati non iper dinamici.
   - `retry` leggero (1) per resilienza.
   - `select` usata per trasformazioni pure (sort/filter) mantenendo `queryFn` focalizzata sul fetch.
-- **Zod come guardrail**: `MatchItem.parse` è usato come validazione forte; righe invalide vengono scartate (warn) per robustezza.
-- **Supabase fallback**: se `select('...')` fallisce, fallback a `select('*')` (utile se la view restituisce oggetti annidati non compatibili con la select esplicita).
+- **Zod come guardrail**: validazione delle righe prima del rendering per robustezza.
 - **Analytics**: eventi in screen e hook per tracciare open/render/fetch.
 
 ---
@@ -257,16 +254,17 @@ Riferimenti:
 
 Test presenti in `./__tests__/` (mappa “cosa copre cosa”):
 
-- `components.ErrorView.test.tsx` → render e copy/styling base di `ErrorView`.
+- `components.ErrorView.test.tsx` → render e copy/styling base di `AppErrorState`.
 - `components.LoadingState.test.tsx` → render di `LoadingState`.
-- `components.MatchCard.test.tsx` → rendering della card (opponent, rating, meta).
-- `components.MatchCard.navigation.test.tsx` → comportamento di navigazione su press (route `'MatchDetail'`).
+- `components.MatchCard.test.tsx` → rendering della card (opponent, rating, meta + badge).
+- `components.MatchCard.navigation.test.tsx` → comportamento di press (callback).
 - `components.MatchesList.test.tsx` → rendering lista e integrazione con `MatchCard`.
+- `components.PlayerMatchStatsModal.test.tsx` → rendering modal statistiche partita.
 - `screens.PlayerFormTabScreen.flag.test.tsx` → gating feature flag (`isPlayerFormEnabled`).
 - `screens.PlayerFormTabScreen.test.tsx` → stati UI (loading/error/empty/success).
 - `usePlayerForm.hook.test.ts` → comportamento del hook (query config, success/empty, ecc.).
 - `usePlayerForm.select.test.ts` → logica `select` (sort e filtro settimane).
-- `getPlayerFormMatches.test.ts` → servizio Supabase + validazione Zod + fallback select.
+- `getPlayerFormMatches.test.ts` → servizio Supabase + validazione Zod.
 
 Riferimento cartella: `./__tests__/`
 
@@ -277,10 +275,12 @@ Riferimento cartella: `./__tests__/`
 - `index.ts` — API pubblica del modulo.
 - `screens/PlayerFormTabScreen.tsx` — screen orchestratrice.
 - `hooks/usePlayerForm.ts` — hook TanStack Query.
+- `hooks/usePlayerMatchStats.ts` — hook stats partita per modal.
 - `services/getPlayerFormMatches.ts` — fetch Supabase + Zod.
+- `services/getPlayerMatchStats.ts` — fetch stats singola partita.
 - `services/queryKeys.ts` — factory query keys.
 - `services/schemas.ts` — Zod schemas + tipi.
-- `components/` — UI (lista/card + stati).
-- `constants/` — i18n keys, UI tokens, mapping injuries.
+- `components/` — UI (lista/card + modal).
+- `constants/` — mapping injuries.
 - `utils/` — date/rating helpers.
 - `types/index.ts` — re-export tipi pubblici.

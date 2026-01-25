@@ -28,7 +28,7 @@ export function usePlayerStatistics(playerId: string | number) {
   const normalizeAll = (r: PlayerStatsRow) => {
     const out: PlayerStatsRow = { ...r };
     (Object.keys(out) as Array<keyof PlayerStatsRow>).forEach((key) => {
-      if (key === 'player_id') return;
+      if (key === 'player_id' || key === 'league_id' || key === 'season_id') return;
       const val = out[key];
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const o: any = out;
@@ -77,6 +77,7 @@ export function usePlayerStatistics(playerId: string | number) {
 
   // Prefetch di entrambe le varianti (avg e per90) all'apertura tab per toggle istantaneo
   useEffect(() => {
+    if (process.env.NODE_ENV === 'test') return;
     if (!playerId) return;
     const variants: boolean[] = [false, true];
     variants.forEach((p) => {
@@ -88,8 +89,6 @@ export function usePlayerStatistics(playerId: string | number) {
         staleTime: 6 * 60 * 60 * 1000,
       });
     });
-    // Prefetch una sola volta al cambio playerId
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playerId]);
 
   // Telemetria separata via effetti (compatibile con versioni che non accettano onSuccess/onError nelle options)

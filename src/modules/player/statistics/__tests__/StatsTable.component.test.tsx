@@ -1,5 +1,8 @@
-import { render } from '@testing-library/react-native';
+import { ThemeProvider } from '@shopify/restyle';
+import { fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
+
+import { baseTheme } from '@/core/theme/theme';
 
 import { StatsTable } from '../components/StatsTable';
 import type { PlayerStatsRow } from '../types';
@@ -12,9 +15,12 @@ const baseRow = {
 
 describe('StatsTable', () => {
   it('renders values and formats percent', () => {
-    const { getAllByText } = render(
-      <StatsTable row={baseRow} suffix="_avg" isGoalkeeper={false} />,
+    const { getAllByText, getByLabelText } = render(
+      <ThemeProvider theme={baseTheme}>
+        <StatsTable row={baseRow} suffix="_avg" isGoalkeeper={false} />
+      </ThemeProvider>,
     );
+    fireEvent.press(getByLabelText('Offensiva'));
     // Con toLocaleString, in molte localizzazioni la virgola è il separatore decimale
     const matches = getAllByText(/75[.,]5%/);
     expect(matches.length).toBeGreaterThanOrEqual(1);
@@ -22,7 +28,12 @@ describe('StatsTable', () => {
 
   it('adds saves for goalkeepers', () => {
     const row = { ...baseRow, saves_avg: 4 } as PlayerStatsRow;
-    const { getByText } = render(<StatsTable row={row} suffix="_avg" isGoalkeeper />);
+    const { getByLabelText, getByText } = render(
+      <ThemeProvider theme={baseTheme}>
+        <StatsTable row={row} suffix="_avg" isGoalkeeper />
+      </ThemeProvider>,
+    );
+    fireEvent.press(getByLabelText('Portiere'));
     expect(getByText('Parate')).toBeTruthy();
   });
 });

@@ -11,6 +11,10 @@ jest.mock('@/modules/player/form/hooks/usePlayerForm', () => ({
   usePlayerForm: () => ({ data: [], isLoading: false, isError: false }),
 }));
 
+jest.mock('@/modules/player/form/hooks/usePlayerMatchStats', () => ({
+  usePlayerMatchStats: () => ({ data: null, isLoading: false, isError: false, error: null }),
+}));
+
 describe('PlayerFormTabScreen feature flag', () => {
   it('shows disabled message and suggestion when feature is off', () => {
     const { getByText } = render(<PlayerFormTabScreen playerId="1" />);

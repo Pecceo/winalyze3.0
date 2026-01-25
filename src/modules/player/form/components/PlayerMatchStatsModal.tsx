@@ -1,0 +1,316 @@
+/* eslint-disable react-native/no-unused-styles */
+// File: src/modules/player/form/components/PlayerMatchStatsModal.tsx
+// Descrizione: Modal con tutte le statistiche del giocatore per una partita.
+// Responsabilità: UI presentazionale (loading/error/empty) con mapping label i18n.
+
+import { BlurView } from 'expo-blur';
+import { Image } from 'expo-image';
+import { X } from 'lucide-react-native';
+import React, { useMemo } from 'react';
+import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+
+import { t } from '@/core/i18n';
+import { Text, useAppTheme } from '@/core/theme';
+
+import { pf } from '../i18n/register';
+import type { PlayerStatsMatchRow } from '../services/getPlayerMatchStats';
+import type { TPlayerFormMatch } from '../services/schemas';
+
+type Props = {
+  open: boolean;
+  match: TPlayerFormMatch | null;
+  loading: boolean;
+  data: PlayerStatsMatchRow | null;
+  error: string | null;
+  onClose: () => void;
+};
+
+type StatEntry = [string, number | string | null];
+
+const SKIP_KEYS = new Set([
+  'fixture_id',
+  'player_id',
+  'player_team_id',
+  'created_at',
+  'updated_at',
+]);
+
+const STAT_KEY_ALIASES: Record<string, string> = {
+  dribble_attempts: 'dribble_attemps',
+  aerials_won: 'areals_won',
+  aerials_lost: 'areals_lost',
+  aerials_won_percentage: 'areals_won_percentage',
+  long_balls_won_percentage: 'long_balls_percentage',
+};
+
+const FALLBACK_LABELS: Record<string, string> = {
+  minutes_played: 'Minuti',
+  rating: 'Valutazione',
+  goals: 'Gol',
+  assists: 'Assist',
+  yellow_cards: 'Cartellini gialli',
+  red_cards: 'Cartellini rossi',
+};
+
+const PRIMARY_ORDER = [
+  'rating',
+  'minutes_played',
+  'goals',
+  'assists',
+  'shots_total',
+  'shots_on_target',
+  'shots_off_target',
+  'key_passes',
+  'passes',
+  'accurate_passes',
+  'accurate_passes_percentage',
+  'dribble_attempts',
+  'successful_dribbles',
+  'dribbled_past',
+  'tackles',
+  'tackles_won',
+  'tackles_won_percentage',
+  'interceptions',
+  'clearances',
+  'ball_recovery',
+  'duels_won',
+  'duels_lost',
+  'total_duels',
+  'aerials_won',
+  'aerials_lost',
+  'aerials_won_percentage',
+  'fouls',
+  'fouls_drawn',
+  'yellow_cards',
+  'red_cards',
+  'saves',
+  'touches',
+  'possession_lost',
+  'backward_passes',
+  'long_balls',
+  'long_balls_won',
+  'long_balls_won_percentage',
+  'passes_in_final_third',
+  'shots_blocked_defensive',
+  'shots_blocked_offensive',
+  'aerials',
+];
+
+const PRIMARY_ORDER_INDEX = new Map(PRIMARY_ORDER.map((key, index) => [key, index]));
+
+function withOpacity(color: string, opacity: number) {
+  const hex = color.replace('#', '');
+  if (!/^[0-9a-fA-F]{6}$/.test(hex)) return color;
+  const r = parseInt(hex.slice(0, 2), 16);
+  const g = parseInt(hex.slice(2, 4), 16);
+  const b = parseInt(hex.slice(4, 6), 16);
+  return `rgba(${r}, ${g}, ${b}, ${opacity})`;
+}
+
+function humanizeKey(key: string) {
+  return key.replace(/_/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase());
+}
+
+function getStatLabel(key: string) {
+  const alias = STAT_KEY_ALIASES[key] ?? key;
+  const fallback = FALLBACK_LABELS[key] ?? humanizeKey(key);
+  return t(`player.statistics.fields.${alias}`, fallback);
+}
+
+function formatStatValue(key: string, value: number | string | null) {
+  if (value === null || value === undefined) return '-';
+  if (typeof value === 'number') {
+    if (key === 'rating') return value.toFixed(1);
+    if (key.endsWith('_percentage')) return `${value.toFixed(1)}%`;
+    if (Number.isInteger(value)) return String(value);
+    return value.toFixed(1);
+  }
+  return String(value);
+}
+
+function buildEntries(data: PlayerStatsMatchRow | null): StatEntry[] {
+  if (!data) return [];
+  const entries = Object.entries(data).filter(([key, value]) => {
+    if (SKIP_KEYS.has(key)) return false;
+    return value !== null && value !== undefined;
+  }) as StatEntry[];
+
+  return entries.sort(([a], [b]) => {
+    const ia = PRIMARY_ORDER_INDEX.get(a) ?? 999;
+    const ib = PRIMARY_ORDER_INDEX.get(b) ?? 999;
+    if (ia !== ib) return ia - ib;
+    return a.localeCompare(b);
+  });
+}
+
+export function PlayerMatchStatsModal({ open, match, loading, data, error, onClose }: Props) {
+  const theme = useAppTheme();
+
+  const entries = useMemo(() => buildEntries(data), [data]);
+  const cardBackground = withOpacity(theme.colors.surfaceElevated, 0.78);
+
+  const styles = useMemo(
+    () =>
+      StyleSheet.create({
+        backdrop: {
+          alignItems: 'center',
+          flex: 1,
+          justifyContent: 'center',
+        },
+        card: {
+          backgroundColor: cardBackground,
+          borderRadius: theme.radius.md,
+          padding: theme.spacing.lg,
+          width: '100%',
+        },
+        cardWrapper: {
+          maxHeight: '80%',
+          position: 'relative',
+          width: '90%',
+        },
+        centered: { alignItems: 'center' },
+        closeHit: {
+          alignItems: 'center',
+          height: 45,
+          justifyContent: 'center',
+          width: 45,
+        },
+        closeWrap: {
+          position: 'absolute',
+          right: 0,
+          top: 0,
+          zIndex: 3,
+        },
+        emptyText: { color: theme.colors.textSecondary, marginTop: theme.spacing.sm },
+        header: {
+          alignItems: 'center',
+          flexDirection: 'row',
+          justifyContent: 'center',
+          marginBottom: theme.spacing.lg,
+        },
+        headerName: {
+          color: theme.colors.textPrimary,
+          fontFamily: theme.fonts.semibold,
+          fontSize: theme.fontSizes.md,
+          maxWidth: 110,
+        },
+        headerSpacer: { color: theme.colors.textSecondary, marginHorizontal: theme.spacing.sm },
+        logo: { height: 28, marginRight: theme.spacing.sm, width: 28 },
+        logoFallback: {
+          alignItems: 'center',
+          backgroundColor: theme.colors.border,
+          height: 28,
+          justifyContent: 'center',
+          marginRight: theme.spacing.sm,
+          width: 28,
+        },
+        logoFallbackText: { color: theme.colors.textPrimary, fontWeight: '700' },
+        overlay: {
+          ...StyleSheet.absoluteFillObject,
+          backgroundColor: theme.colors.black,
+          opacity: 0.45,
+        },
+        row: {
+          alignItems: 'center',
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          paddingVertical: theme.spacing.xs,
+        },
+        rowKey: { color: theme.colors.textSecondary, flex: 1, fontSize: theme.fontSizes.sm },
+        rowValue: {
+          color: theme.colors.textPrimary,
+          fontSize: theme.fontSizes.sm,
+          fontWeight: '600',
+        },
+        teamBlock: { alignItems: 'center', flexDirection: 'row' },
+      }),
+    [cardBackground, theme],
+  );
+
+  if (!open) return null;
+
+  const home = match?.home_team;
+  const away = match?.away_team;
+
+  return (
+    <Modal visible={open} transparent animationType="fade" onRequestClose={onClose}>
+      <View style={styles.backdrop}>
+        <BlurView intensity={30} tint="dark" style={StyleSheet.absoluteFillObject} />
+        <View style={styles.overlay} />
+        <Pressable
+          style={StyleSheet.absoluteFill}
+          onPress={onClose}
+          testID="player-match-stats-backdrop"
+        />
+        <View style={styles.cardWrapper}>
+          <Pressable
+            style={styles.closeWrap}
+            onPress={onClose}
+            accessibilityRole="button"
+            accessibilityLabel={pf('modal.close', 'Chiudi')}
+          >
+            <View style={styles.closeHit}>
+              <X color={theme.colors.white} size={28} />
+            </View>
+          </Pressable>
+          <View style={styles.card}>
+            <View style={styles.header}>
+              <View style={styles.teamBlock}>
+                {home?.logo ? (
+                  <Image source={{ uri: home.logo }} style={styles.logo} contentFit="contain" />
+                ) : (
+                  <View style={styles.logoFallback}>
+                    <Text style={styles.logoFallbackText}>
+                      {(home?.name ?? '-').slice(0, 1).toUpperCase()}
+                    </Text>
+                  </View>
+                )}
+                <Text numberOfLines={1} style={styles.headerName}>
+                  {home?.name ?? pf('unknownTeam', 'Sconosciuto')}
+                </Text>
+              </View>
+              <Text style={styles.headerSpacer}>•</Text>
+              <View style={styles.teamBlock}>
+                {away?.logo ? (
+                  <Image source={{ uri: away.logo }} style={styles.logo} contentFit="contain" />
+                ) : (
+                  <View style={styles.logoFallback}>
+                    <Text style={styles.logoFallbackText}>
+                      {(away?.name ?? '-').slice(0, 1).toUpperCase()}
+                    </Text>
+                  </View>
+                )}
+                <Text numberOfLines={1} style={styles.headerName}>
+                  {away?.name ?? pf('unknownTeam', 'Sconosciuto')}
+                </Text>
+              </View>
+            </View>
+            {loading ? (
+              <View style={styles.centered}>
+                <ActivityIndicator color={theme.colors.accent} />
+                <Text style={styles.emptyText}>
+                  {pf('modal.loading', 'Caricamento statistiche...')}
+                </Text>
+              </View>
+            ) : error ? (
+              <Text style={styles.emptyText}>{pf('modal.error', 'Si è verificato un errore')}</Text>
+            ) : entries.length > 0 ? (
+              <ScrollView showsVerticalScrollIndicator={false}>
+                {entries.map(([key, value]) => (
+                  <View key={key} style={styles.row}>
+                    <Text style={styles.rowKey}>{getStatLabel(key)}</Text>
+                    <Text style={styles.rowValue}>{formatStatValue(key, value)}</Text>
+                  </View>
+                ))}
+              </ScrollView>
+            ) : (
+              <Text style={styles.emptyText}>
+                {pf('modal.empty', 'Nessuna statistica disponibile')}
+              </Text>
+            )}
+          </View>
+        </View>
+      </View>
+    </Modal>
+  );
+}

@@ -9,3 +9,4 @@ export * from './types';
 // DX: esportiamo componenti riutilizzabili
 export { MatchesList } from './components/MatchesList';
 export { MatchCard } from './components/MatchCard';
+export { PlayerMatchStatsModal } from './components/PlayerMatchStatsModal';

@@ -1,16 +1,31 @@
 // File: src/modules/player/form/components/LoadingState.tsx
 // Descrizione: Stato di caricamento riutilizzabile per la tab Form giocatore.
-// Responsabilità: Visualizzare skeleton e messaggio contestuale durante il fetch.
-// Utilizzo: usato da `PlayerFormTabScreen` quando `usePlayerForm` è in loading.
 
-import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import React, { useMemo } from 'react';
+import { StyleSheet, View } from 'react-native';
 
-import { colors, spacing } from '../constants/ui';
+import { Text, useAppTheme } from '@/core/theme';
 
 export function LoadingState({ message }: { message?: string }) {
+  const theme = useAppTheme();
   const label = message ?? 'Caricamento...';
-  const rows = Array.from({ length: 4 });
+  const rows = useMemo(() => Array.from({ length: 4 }), []);
+
+  const styles = StyleSheet.create({
+    caption: {
+      color: theme.colors.textSecondary,
+      marginTop: theme.spacing.md,
+      textAlign: 'center',
+    },
+    card: {
+      backgroundColor: theme.colors.border,
+      borderRadius: theme.radius.md,
+      height: 76,
+      marginBottom: theme.spacing.sm,
+    },
+    container: { padding: theme.spacing.lg },
+  });
+
   return (
     <View style={styles.container} accessibilityRole="progressbar" accessibilityLabel={label}>
       {rows.map((_, idx) => (
@@ -20,14 +35,3 @@ export function LoadingState({ message }: { message?: string }) {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  caption: { color: colors.textSubtle, marginTop: spacing.md, textAlign: 'center' },
-  card: {
-    backgroundColor: colors.separator,
-    borderRadius: 12,
-    height: 76,
-    marginBottom: spacing.sm,
-  },
-  container: { padding: spacing.lg },
-});

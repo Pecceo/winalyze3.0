@@ -1,13 +1,14 @@
 // File: src/modules/player/statistics/components/FiltersToggle.tsx
-// Descrizione: Toggle pill per filtro All/Home/Away nella tab Statistiche giocatore.
+// Descrizione: Toggle filtro (all/home/away) per la tab Statistiche giocatore.
 // Responsabilità: Gestire la selezione del filtro e renderizzare le opzioni localizzate.
 // Utilizzo: Usato dallo screen PlayerStatisticsTabScreen.
 
-import React from 'react';
-import { View, StyleSheet } from 'react-native';
-import { Chip } from 'react-native-paper';
+import React, { useMemo } from 'react';
+import { Pressable, View } from 'react-native';
+import type { TextStyle, ViewStyle } from 'react-native';
 
-import { colors, spacing, sizes, fontSizes } from '../constants/ui';
+import { Text, useAppTheme } from '@/core/theme';
+
 import { ps } from '../i18n/register';
 import type { Filter } from '../types';
 
@@ -24,37 +25,64 @@ export function FiltersToggle({
   value: Filter;
   onChange: (f: Filter) => void;
 }) {
+  const theme = useAppTheme();
+  const styles = useMemo(() => {
+    const next: {
+      button: ViewStyle;
+      buttonActive: ViewStyle;
+      label: TextStyle;
+      labelActive: TextStyle;
+      root: ViewStyle;
+    } = {
+      button: {
+        alignItems: 'center',
+        flex: 1,
+        paddingBottom: theme.spacing.xs,
+        paddingTop: theme.spacing.sm,
+      },
+      buttonActive: {
+        borderBottomColor: theme.colors.textPrimary,
+        borderBottomWidth: 2,
+      },
+      label: {
+        color: theme.colors.textSecondary,
+        fontFamily: theme.fonts.semibold,
+        fontSize: theme.fontSizes.sm,
+        letterSpacing: 0.6,
+      },
+      labelActive: { color: theme.colors.textPrimary },
+      root: {
+        alignSelf: 'stretch',
+        flexDirection: 'row',
+        gap: theme.spacing.md,
+        justifyContent: 'center',
+        marginBottom: theme.spacing.lg,
+        width: '100%',
+      },
+    };
+
+    return next;
+  }, [theme]);
+
   return (
-    <View style={styles.row}>
-      {FILTERS.map((f) => (
-        <Chip
-          key={f.key}
-          mode="outlined"
-          compact
-          style={[styles.pill, value === f.key && styles.pillActive]}
-          onPress={() => onChange(f.key)}
-          textStyle={[styles.pillText, value === f.key && styles.pillTextActive]}
-        >
-          {ps(f.i18nKey, f.label)}
-        </Chip>
-      ))}
+    <View style={styles.root}>
+      {FILTERS.map((f) => {
+        const selected = f.key === value;
+        return (
+          <Pressable
+            key={f.key}
+            accessibilityRole="button"
+            accessibilityState={{ selected }}
+            accessibilityLabel={ps(f.i18nKey, f.label)}
+            onPress={() => onChange(f.key)}
+            style={[styles.button, selected ? styles.buttonActive : null]}
+          >
+            <Text style={[styles.label, selected ? styles.labelActive : null]}>
+              {ps(f.i18nKey, f.label).toUpperCase()}
+            </Text>
+          </Pressable>
+        );
+      })}
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  pill: {
-    backgroundColor: colors.bg,
-    borderColor: colors.border,
-    borderRadius: sizes.pillRadius,
-    borderWidth: 1,
-    marginBottom: spacing.sm,
-    marginRight: spacing.sm,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
-  },
-  pillActive: { backgroundColor: colors.accent },
-  pillText: { color: colors.text, fontSize: fontSizes.md },
-  pillTextActive: { color: colors.bg, fontWeight: '600' },
-  row: { flexDirection: 'row', flexWrap: 'wrap', marginBottom: spacing.md },
-});

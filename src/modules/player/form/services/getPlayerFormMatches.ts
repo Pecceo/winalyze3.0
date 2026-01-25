@@ -1,29 +1,28 @@
 // File: src/modules/player/form/services/getPlayerFormMatches.ts
-// Descrizione: Recupera e valida la lista delle partite recenti per il form del giocatore.
-// Responsabilità: Query a Supabase, validazione Zod e normalizzazione in TMatchItem[]; logging di esiti.
-// Utilizzo: Chiamato dagli hook/screen del modulo Player/Form per popolare la lista dei match.
+// Descrizione: Recupera tutte le partite della squadra e determina lo stato del giocatore (titolare/sub/assenza).
+// Responsabilità: Query a Supabase (fixtures + lineups + player_stats_match + sidelined) e mapping in TPlayerFormMatch.
 
 import { logger } from '@/core/logger/logger';
 import { getSupabaseClient, type SupabaseClientType } from '@/core/supabase';
 
-import { MatchItem, type TMatchItem } from './schemas';
+import { injuryTranslations } from '../constants/injuries';
+
+import {
+  FixtureRow,
+  LineupRow,
+  PlayerFormMatch,
+  PlayerMatchStatsRow,
+  SidelinedRow,
+  type TAppearanceStatus,
+  type TFixtureRow,
+  type TLineupRow,
+  type TPlayerFormMatch,
+  type TPlayerMatchStatsRow,
+  type TSidelinedRow,
+} from './schemas';
 
 const SCOPE = 'Player.Form.Matches';
-
-type QueryLike = {
-  // API reale Supabase (stub minimo per evitare any)
-  eq: (column: string, value: unknown) => QueryLike;
-  select: (columns: string) => QueryLike;
-  order: (column: string, opts: { ascending: boolean }) => QueryLike;
-  execute?: () => Promise<{ data: unknown; error: unknown }>;
-};
-
-async function runQuery(q: unknown): Promise<{ data: unknown; error: unknown }> {
-  const maybe = q as { execute?: () => Promise<{ data: unknown; error: unknown }> };
-  if (typeof maybe.execute === 'function') return maybe.execute();
-  // Fallback: alcuni builder Supabase sono thenable (Promise-like)
-  return (q as Promise<{ data: unknown; error: unknown }>);
-}
+const STARTER_TYPE_ID = 11;
 
 function getClientOrThrow(client?: SupabaseClientType) {
   const resolved = client ?? getSupabaseClient();
@@ -35,106 +34,327 @@ function getClientOrThrow(client?: SupabaseClientType) {
   return resolved;
 }
 
-interface GetPlayerFormMatchesParams {
+function chunkArray<T>(items: T[], size: number) {
+  const out: T[][] = [];
+  for (let i = 0; i < items.length; i += size) {
+    out.push(items.slice(i, i + size));
+  }
+  return out;
+}
+
+function resolveSidelinedLabel(row: TSidelinedRow) {
+  if (row.type_id && injuryTranslations[row.type_id]) return injuryTranslations[row.type_id];
+  const typeName = row.type?.name ?? null;
+  return typeName ?? row.category ?? null;
+}
+
+function resolveSidelinedIsRed(row: TSidelinedRow) {
+  const raw = `${row.category ?? ''} ${row.type?.name ?? ''}`.toLowerCase();
+  return raw.includes('squal') || raw.includes('susp') || raw.includes('red');
+}
+
+function resolveAppearance(params: {
+  match: TFixtureRow;
+  lineupTypeId?: number | null;
+  stats?: TPlayerMatchStatsRow;
+  sidelined?: TSidelinedRow | null;
+}): {
+  status: TAppearanceStatus;
+  label?: string | null;
+  category?: string | null;
+  isRedCard?: boolean;
+} {
+  const { match, lineupTypeId, stats, sidelined } = params;
+  const isFinished = match.status === 'FT';
+  const minutes = stats?.minutes_played;
+  const rating = stats?.rating;
+  const hasPlayed = typeof minutes === 'number' ? minutes > 0 : false;
+  const hasRating = typeof rating === 'number' && !Number.isNaN(rating);
+
+  if (!isFinished) {
+    return { status: 'upcoming' };
+  }
+
+  if (sidelined && !hasPlayed && !hasRating && Number(lineupTypeId) !== STARTER_TYPE_ID) {
+    const label = resolveSidelinedLabel(sidelined);
+    return {
+      status: 'sidelined',
+      label: label ?? null,
+      category: sidelined.category ?? null,
+      isRedCard: resolveSidelinedIsRed(sidelined),
+    };
+  }
+
+  if (Number(lineupTypeId) === STARTER_TYPE_ID) {
+    return { status: 'starter' };
+  }
+
+  if (hasPlayed || hasRating) return { status: 'substitute' };
+
+  return { status: 'bench' };
+}
+
+async function fetchFixtures(params: {
+  teamId: number;
+  signal?: AbortSignal;
+  client: SupabaseClientType;
+}): Promise<TFixtureRow[]> {
+  const { teamId, signal, client } = params;
+
+  const { data, error } = await client
+    .from('fixtures')
+    .select(
+      `
+        id,
+        date,
+        status,
+        round,
+        league_id,
+        season_id,
+        home_team_id,
+        away_team_id,
+        score_home,
+        score_away,
+        home_team:teams!home_team_id(id, name, logo),
+        away_team:teams!away_team_id(id, name, logo)
+      `,
+    )
+    .or(`home_team_id.eq.${teamId},away_team_id.eq.${teamId}`)
+    .order('date', { ascending: false });
+
+  if (signal?.aborted) return [];
+  if (error) {
+    logger.error(`${SCOPE}.Fixtures.Error`, error);
+    throw error as Error;
+  }
+
+  const parsed = FixtureRow.array().safeParse(data ?? []);
+  if (!parsed.success) {
+    logger.warn(`${SCOPE}.Fixtures.Invalid`, parsed.error.flatten());
+    return [];
+  }
+
+  return parsed.data;
+}
+
+async function fetchLineups(params: {
+  playerId: number;
+  teamId: number;
+  fixtureIds: number[];
+  signal?: AbortSignal;
+  client: SupabaseClientType;
+}): Promise<TLineupRow[]> {
+  const { playerId, teamId, fixtureIds, signal, client } = params;
+  if (!fixtureIds.length) return [];
+
+  const chunks = chunkArray(fixtureIds, 200);
+  const out: TLineupRow[] = [];
+
+  for (const chunk of chunks) {
+    const { data, error } = await client
+      .from('lineups')
+      .select('fixture_id,type_id')
+      .eq('player_id', playerId)
+      .eq('team_id', teamId)
+      .in('fixture_id', chunk);
+
+    if (signal?.aborted) return out;
+    if (error) {
+      logger.warn(`${SCOPE}.Lineups.Error`, error);
+      continue;
+    }
+
+    const parsed = LineupRow.array().safeParse(data ?? []);
+    if (!parsed.success) {
+      logger.warn(`${SCOPE}.Lineups.Invalid`, parsed.error.flatten());
+      continue;
+    }
+    out.push(...parsed.data);
+  }
+
+  return out;
+}
+
+async function fetchPlayerMatchStats(params: {
+  playerId: number;
+  fixtureIds: number[];
+  signal?: AbortSignal;
+  client: SupabaseClientType;
+}): Promise<TPlayerMatchStatsRow[]> {
+  const { playerId, fixtureIds, signal, client } = params;
+  if (!fixtureIds.length) return [];
+
+  const chunks = chunkArray(fixtureIds, 200);
+  const out: TPlayerMatchStatsRow[] = [];
+
+  for (const chunk of chunks) {
+    const { data, error } = await client
+      .from('player_stats_match')
+      .select('fixture_id,rating,minutes_played')
+      .eq('player_id', playerId)
+      .in('fixture_id', chunk);
+
+    if (signal?.aborted) return out;
+    if (error) {
+      logger.warn(`${SCOPE}.Stats.Error`, error);
+      continue;
+    }
+
+    const parsed = PlayerMatchStatsRow.array().safeParse(data ?? []);
+    if (!parsed.success) {
+      logger.warn(`${SCOPE}.Stats.Invalid`, parsed.error.flatten());
+      continue;
+    }
+    out.push(...parsed.data);
+  }
+
+  return out;
+}
+
+async function fetchSidelined(params: {
+  playerId: number;
+  teamId: number;
+  fixtureIds: number[];
+  signal?: AbortSignal;
+  client: SupabaseClientType;
+}): Promise<TSidelinedRow[]> {
+  const { playerId, teamId, fixtureIds, signal, client } = params;
+  if (!fixtureIds.length) return [];
+
+  const chunks = chunkArray(fixtureIds, 200);
+  const out: TSidelinedRow[] = [];
+
+  for (const chunk of chunks) {
+    const { data, error } = await client
+      .from('sidelined')
+      .select('fixture_id,category,type_id,type:type_id(name)')
+      .eq('player_id', playerId)
+      .eq('team_id', teamId)
+      .in('fixture_id', chunk);
+
+    if (signal?.aborted) return out;
+    if (error) {
+      logger.warn(`${SCOPE}.Sidelined.Error`, error);
+      continue;
+    }
+
+    const parsed = SidelinedRow.array().safeParse(data ?? []);
+    if (!parsed.success) {
+      logger.warn(`${SCOPE}.Sidelined.Invalid`, parsed.error.flatten());
+      continue;
+    }
+    out.push(...parsed.data);
+  }
+
+  return out;
+}
+
+export async function getPlayerFormMatches(params: {
   playerId: string | number;
   teamId?: string | number | null;
   signal?: AbortSignal;
   client?: SupabaseClientType;
-}
+}): Promise<TPlayerFormMatch[]> {
+  const { playerId, teamId = null, signal, client } = params;
 
-export async function getPlayerFormMatches({
-  playerId,
-  teamId = null,
-  signal,
-  client,
-}: GetPlayerFormMatchesParams): Promise<TMatchItem[]> {
   try {
-    // Se non abbiamo un playerId valido → nessuna chiamata (caso normale in fase di loading)
     if (playerId === null || playerId === undefined || playerId === '') {
       logger.info(`${SCOPE}: skipped - missing playerId`);
       return [];
     }
 
+    if (teamId === null || teamId === undefined || teamId === '') {
+      logger.info(`${SCOPE}: skipped - missing teamId`, { playerId: String(playerId) });
+      return [];
+    }
+
     const supabase = getClientOrThrow(client);
-
-    const fromUntyped = (table: string): unknown =>
-      (supabase as unknown as { from: (t: string) => unknown }).from(table);
-
     const playerIdNum = Number(playerId);
-    if (!Number.isFinite(playerIdNum)) {
+    const teamIdNum = Number(teamId);
+
+    if (!Number.isFinite(playerIdNum) || !Number.isFinite(teamIdNum)) {
       return [];
     }
 
-    // Riduzione payload: tentiamo di selezionare solo le colonne necessarie al nostro schema.
-    // Nota: molte viste Supabase possono già restituire oggetti annidati (opponent, sidelined);
-    // se la select esplicita fallisse, effettuiamo un fallback a `*` mantenendo robustezza.
-    // NB: i typings locali del builder Supabase in questo repo sono incompleti (mancano eq/filter).
-    // Usando uno stub minimale evitiamo `any` e manteniamo l'API reale.
-  const base = (fromUntyped('player_form_matches') as QueryLike).eq('player_id', playerIdNum);
-    let query = base
-      .select('id,date,opponent,rating,isHomeTeam,sidelined')
-      .order('date', { ascending: false });
-
-    if (teamId !== null && teamId !== undefined && teamId !== '') {
-      const teamIdNum = Number(teamId);
-      if (!Number.isFinite(teamIdNum)) {
-        return [];
-      }
-      query = (query as unknown as QueryLike).eq('team_id', teamIdNum);
-    }
-
-    // Se il chiamante ha annullato, interrompiamo presto
-    if (signal?.aborted) {
-      logger.info(`${SCOPE}: aborted`, { playerId: String(playerId), teamId });
+    const fixtures = await fetchFixtures({
+      teamId: teamIdNum,
+      client: supabase,
+      ...(signal ? { signal } : {}),
+    });
+    const finishedFixtures = fixtures.filter((fixture) => fixture.status === 'FT');
+    if (!finishedFixtures.length) {
+      logger.info(`${SCOPE}.empty`, { playerId: String(playerId), teamId: teamIdNum });
       return [];
     }
 
-  let { data, error } = await runQuery(query);
-    // Se la vista non supporta select esplicita (opponent/sidelined annidati), fallback a '*'
-    if (error) {
-      logger.warn(`${SCOPE}: select explicit failed, falling back to *`, error);
-      const fallback = base.select('*').order('date', { ascending: false });
-      const res = await runQuery(fallback);
-      data = res.data;
-      error = res.error;
-    }
+    const fixtureIds = finishedFixtures.map((f) => f.id);
 
-    if (error) {
-      logger.error(`${SCOPE}: supabase error`, error);
-      throw error;
-    }
+    const [lineups, stats, sidelined] = await Promise.all([
+      fetchLineups({
+        playerId: playerIdNum,
+        teamId: teamIdNum,
+        fixtureIds,
+        client: supabase,
+        ...(signal ? { signal } : {}),
+      }),
+      fetchPlayerMatchStats({
+        playerId: playerIdNum,
+        fixtureIds,
+        client: supabase,
+        ...(signal ? { signal } : {}),
+      }),
+      fetchSidelined({
+        playerId: playerIdNum,
+        teamId: teamIdNum,
+        fixtureIds,
+        client: supabase,
+        ...(signal ? { signal } : {}),
+      }),
+    ]);
 
-    const rows = (data ?? []) as unknown[];
+    const lineupsByFixture = new Map<number, TLineupRow>();
+    lineups.forEach((row) => lineupsByFixture.set(row.fixture_id, row));
 
-    const parsed: TMatchItem[] = rows
-      .map((row: unknown): TMatchItem | null => {
-        try {
-          // MatchItem contiene già opponent, rating, sidelined ecc.
-          return MatchItem.parse(row);
-        } catch (err) {
-          logger.warn(`${SCOPE}: invalid row`, err);
-          return null;
-        }
-      })
-      .filter((item: TMatchItem | null): item is TMatchItem => item !== null);
+    const statsByFixture = new Map<number, TPlayerMatchStatsRow>();
+    stats.forEach((row) => statsByFixture.set(row.fixture_id, row));
 
-    if (parsed.length === 0) {
-      logger.info(`${SCOPE}.empty`, { playerId: String(playerId), teamId });
-    } else {
-      logger.info(`${SCOPE}.success`, {
-        playerId: String(playerId),
-        teamId,
-        count: parsed.length,
+    const sidelinedByFixture = new Map<number, TSidelinedRow>();
+    sidelined.forEach((row) => sidelinedByFixture.set(row.fixture_id, row));
+
+    const items: TPlayerFormMatch[] = finishedFixtures.map((match) => {
+      const lineup = lineupsByFixture.get(match.id);
+      const stat = statsByFixture.get(match.id);
+      const sid = sidelinedByFixture.get(match.id) ?? null;
+      const appearance = resolveAppearance({
+        match,
+        lineupTypeId: lineup?.type_id ?? null,
+        ...(stat ? { stats: stat } : {}),
+        sidelined: sid,
       });
+
+      return {
+        ...match,
+        rating: stat?.rating ?? null,
+        minutes_played: stat?.minutes_played ?? null,
+        appearance,
+      };
+    });
+
+    const parsed = PlayerFormMatch.array().safeParse(items);
+    if (!parsed.success) {
+      logger.warn(`${SCOPE}.Invalid`, parsed.error.flatten());
+      return [];
     }
 
-    return parsed;
+    logger.info(`${SCOPE}.success`, {
+      playerId: String(playerId),
+      teamId: teamIdNum,
+      count: parsed.data.length,
+    });
+
+    return parsed.data;
   } catch (err) {
     logger.error(`${SCOPE}.error`, err);
-    // Errore reale → meglio far vedere errore tramite TanStack Query.
-    // Se preferisci fallback silenzioso, puoi tornare [] qui, ma perderesti il segnale.
-    throw err instanceof Error
-      ? err
-      : new Error('Impossibile caricare i match recenti del giocatore');
+    throw err instanceof Error ? err : new Error('Impossibile caricare le partite del giocatore');
   }
 }

@@ -6,5 +6,20 @@
   "loading": "Loading form...",
   "errorGeneric": "Could not load player form",
   "matchesHeader": "All Matches ({{count}})",
-  "sidelinedDefault": "Suspended/Injured"
+  "sidelinedDefault": "Suspended/Injured",
+  "missingTeam": "Team unavailable",
+  "missingTeamSuggestion": "Make sure the player has an associated team.",
+  "unknownTeam": "Unknown",
+  "round.label": "Round",
+  "appearance.starter": "Starter",
+  "appearance.substitute": "Substitute",
+  "appearance.bench": "Unused",
+  "appearance.sidelined": "Injury/Suspension",
+  "appearance.upcoming": "Upcoming",
+  "modal.title": "Match stats",
+  "modal.loading": "Loading stats...",
+  "modal.error": "Something went wrong",
+  "modal.empty": "No stats available",
+  "modal.close": "Close",
+  "modal.section.stats": "Details"
 }

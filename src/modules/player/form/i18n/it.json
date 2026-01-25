@@ -6,5 +6,20 @@
   "loading": "Caricamento forma...",
   "errorGeneric": "Impossibile caricare la forma del giocatore",
   "matchesHeader": "Tutte le Partite ({{count}})",
-  "sidelinedDefault": "Squalificato/Infortunato"
+  "sidelinedDefault": "Squalificato/Infortunato",
+  "missingTeam": "Squadra non disponibile",
+  "missingTeamSuggestion": "Assicurati che il giocatore abbia una squadra associata.",
+  "unknownTeam": "Sconosciuto",
+  "round.label": "Giornata",
+  "appearance.starter": "Titolare",
+  "appearance.substitute": "Subentrato",
+  "appearance.bench": "Non utilizzato",
+  "appearance.sidelined": "Squalificato/Infortunato",
+  "appearance.upcoming": "Da giocare",
+  "modal.title": "Statistiche partita",
+  "modal.loading": "Caricamento statistiche...",
+  "modal.error": "Si è verificato un errore",
+  "modal.empty": "Nessuna statistica disponibile",
+  "modal.close": "Chiudi",
+  "modal.section.stats": "Dettaglio"
 }

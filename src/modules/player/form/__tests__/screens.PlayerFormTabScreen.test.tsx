@@ -3,16 +3,56 @@ import React from 'react';
 
 import { PlayerFormTabScreen } from '@/modules/player/form/screens/PlayerFormTabScreen';
 
-jest.mock('@/src/core/analytics', () => ({ track: jest.fn() }));
-jest.mock('@/src/core/flags', () => ({ isPlayerFormEnabled: () => true }));
+jest.mock('@/core/analytics', () => ({ track: jest.fn() }));
+jest.mock('@/core/flags', () => ({ isPlayerFormEnabled: () => true }));
 
-jest.mock('../../form/hooks/usePlayerForm', () => ({
-  usePlayerForm: () => ({ data: [], isLoading: false, isError: false }),
+const mockUsePlayerForm = jest.fn();
+const mockUsePlayerMatchStats = jest.fn();
+
+jest.mock('@/modules/player/form/hooks/usePlayerForm', () => ({
+  usePlayerForm: (...args: unknown[]) => mockUsePlayerForm(...args),
+}));
+
+jest.mock('@/modules/player/form/hooks/usePlayerMatchStats', () => ({
+  usePlayerMatchStats: (...args: unknown[]) => mockUsePlayerMatchStats(...args),
 }));
 
 describe('PlayerFormTabScreen', () => {
-  it('renders empty state when no data', () => {
+  beforeEach(() => {
+    mockUsePlayerForm.mockReturnValue({ data: [], isLoading: false, isError: false });
+    mockUsePlayerMatchStats.mockReturnValue({ data: null, isLoading: false, isError: false });
+  });
+
+  it('renders missing team state when teamId is absent', () => {
     const { getByText } = render(<PlayerFormTabScreen playerId="1" />);
-    expect(getByText('Nessuna partita recente trovata')).toBeTruthy();
+    expect(getByText('Squadra non disponibile')).toBeTruthy();
+  });
+
+  it('renders header when data is available', () => {
+    mockUsePlayerForm.mockReturnValueOnce({
+      data: [
+        {
+          id: 1,
+          date: '2025-01-01T12:00:00.000Z',
+          status: 'FT',
+          round: '1',
+          league_id: 1,
+          season_id: 2025,
+          home_team_id: 10,
+          away_team_id: 20,
+          score_home: 2,
+          score_away: 1,
+          home_team: { id: 10, name: 'Home', logo: null },
+          away_team: { id: 20, name: 'Away', logo: null },
+          rating: 7.0,
+          minutes_played: 90,
+          appearance: { status: 'starter' },
+        },
+      ],
+      isLoading: false,
+      isError: false,
+    });
+    const { getByText } = render(<PlayerFormTabScreen playerId="1" teamId="10" />);
+    expect(getByText('Tutte le Partite (1)')).toBeTruthy();
   });
 });

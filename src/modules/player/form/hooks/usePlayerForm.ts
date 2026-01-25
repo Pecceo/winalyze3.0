@@ -6,7 +6,7 @@ import { track } from '@/core/analytics';
 
 import { getPlayerFormMatches } from '../services/getPlayerFormMatches';
 import { queryKeys } from '../services/queryKeys';
-import type { TMatchItem } from '../services/schemas';
+import type { TPlayerFormMatch } from '../services/schemas';
 
 export function usePlayerForm({
   playerId,
@@ -18,8 +18,8 @@ export function usePlayerForm({
   /** Opzionale: filtra i match alle ultime N settimane (UX: "nessun dato recente"). */
   filterRecentWeeks?: number;
 }) {
-  const q = useQuery<TMatchItem[], Error>({
-    queryKey: queryKeys.player.form.matches(playerId),
+  const q = useQuery<TPlayerFormMatch[], Error>({
+    queryKey: queryKeys.player.form.matches(playerId, teamId ?? null),
     queryFn: async (ctx: unknown) => {
       const signal = (ctx as { signal?: AbortSignal }).signal;
       const data = await getPlayerFormMatches({
@@ -38,7 +38,7 @@ export function usePlayerForm({
     refetchOnWindowFocus: false,
     refetchOnReconnect: true,
     // Ordina i match per data decrescente e filtra alle ultime N settimane se richiesto
-    select: (items: TMatchItem[]) => {
+    select: (items: TPlayerFormMatch[]) => {
       const sorted = [...items].sort((a, b) => {
         const ta = a?.date ? new Date(a.date).getTime() : 0;
         const tb = b?.date ? new Date(b.date).getTime() : 0;

@@ -4,10 +4,11 @@
 // Utilizzo: Importato dalla route app/player/[id].tsx.
 
 import React, { useEffect } from 'react';
-import { View, StyleSheet } from 'react-native';
+import { ScrollView, StyleSheet } from 'react-native';
 
 import { track } from '@/core/analytics';
 import { isPlayerStatisticsEnabled } from '@/core/flags/player';
+import { useAppTheme } from '@/core/theme';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 // SCOPE locale per analytics del modulo statistics
 const SCOPE = 'Player.Statistics' as const;
@@ -16,7 +17,7 @@ import { FiltersToggle } from '../components/FiltersToggle';
 import { LoadingState } from '../components/LoadingState';
 import { Per90Toggle } from '../components/Per90Toggle';
 import { StatsTable } from '../components/StatsTable';
-import { UI } from '../constants/ui';
+import { usePlayerStatHighlights } from '../hooks/usePlayerStatHighlights';
 import { usePlayerStatistics } from '../hooks/usePlayerStatistics';
 import { ps, registerPlayerStatisticsI18n } from '../i18n/register';
 import type { Suffix } from '../types';
@@ -44,6 +45,21 @@ export function PlayerStatisticsTabScreen({
   const { filter, per90, suffix, row, query, actions } = usePlayerStatistics(playerId);
 
   const isGK = playerPositionName === 'Goalkeeper';
+  const theme = useAppTheme();
+  const { highlightedKeys } = usePlayerStatHighlights({
+    playerId,
+    row,
+    filter,
+    per90,
+    isGoalkeeper: isGK,
+  });
+  const styles = StyleSheet.create({
+    container: { backgroundColor: theme.colors.transparent, flex: 1 },
+    content: {
+      padding: theme.spacing.lg,
+      paddingBottom: theme.spacing['6xl'],
+    },
+  });
 
   // Render JSX
   return (
@@ -51,7 +67,7 @@ export function PlayerStatisticsTabScreen({
       isLoading={query.isPending}
       error={query.isError ? query.error : null}
       isEmpty={!row}
-      renderLoading={() => <LoadingState messageKey="loading" />}
+      renderLoading={() => <LoadingState />}
       renderError={() => (
         <AppErrorState
           title={ps('error.generic', 'Si è verificato un errore')}
@@ -78,15 +94,20 @@ export function PlayerStatisticsTabScreen({
         />
       )}
     >
-      <View style={styles.container}>
+      <ScrollView
+        style={styles.container}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
         <FiltersToggle value={filter} onChange={actions.setFilter} />
         <Per90Toggle value={per90} onChange={actions.togglePer90} />
-        <StatsTable row={row} suffix={suffix as Suffix} isGoalkeeper={isGK} />
-      </View>
+        <StatsTable
+          row={row as NonNullable<typeof row>}
+          suffix={suffix as Suffix}
+          isGoalkeeper={isGK}
+          highlightedKeys={highlightedKeys}
+        />
+      </ScrollView>
     </QueryState>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { backgroundColor: 'transparent', padding: UI.spacing.lg },
-});

@@ -365,7 +365,12 @@ const MODULES = {
         '--detectOpenHandles',
         '--testPathPatterns=src/modules/player/statistics/__tests__',
       ],
-      env: { JEST_COVERAGE_SCOPE: 'src/modules/player/statistics' },
+      env: {
+        JEST_COVERAGE_SCOPE: 'src/modules/player/statistics',
+        TMPDIR: '/tmp',
+        TEMP: '/tmp',
+        TMP: '/tmp',
+      },
     },
   },
 
@@ -381,7 +386,12 @@ const MODULES = {
         '--detectOpenHandles',
         '--testPathPatterns=src/modules/player/form/__tests__',
       ],
-      env: { JEST_COVERAGE_SCOPE: 'src/modules/player/form' },
+      env: {
+        JEST_COVERAGE_SCOPE: 'src/modules/player/form',
+        TMPDIR: '/tmp',
+        TEMP: '/tmp',
+        TMP: '/tmp',
+      },
     },
   },
 

@@ -27,8 +27,8 @@
     "defense": "Difesa"
   },
   "legend": {
-    "positive": "Prime per effettuati/possesso o ultime per subiti.",
-    "negative": "Ultime per effettuati/possesso o prime per subiti."
+    "positive": "Prime 5 per effettuati o ultime 5 per subiti.",
+    "negative": "Ultime 5 per effettuati o prime 5 per subiti."
   },
   "error": "Si è verificato un errore.",
   "errorHelper": "Controlla la connessione e riprova. Se il problema persiste, prova più tardi.",

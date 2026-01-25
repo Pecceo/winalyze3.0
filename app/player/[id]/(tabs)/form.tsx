@@ -18,10 +18,11 @@ export default function PlayerFormRoute() {
   const { id } = useLocalSearchParams();
   const parsed = Params.safeParse({ id: Array.isArray(id) ? id[0] : id });
   const playerId = player?.playerId ?? (parsed.success ? parsed.data.id : '');
+  const teamId = player?.playerData?.team?.id ?? null;
   return (
     <PlayerTabFrame>
       {playerId ? (
-        <PlayerFormTabScreen playerId={playerId} />
+        <PlayerFormTabScreen playerId={playerId} teamId={teamId} />
       ) : (
         <View style={styles.center}>
           <Text style={styles.message}>Giocatore non disponibile</Text>

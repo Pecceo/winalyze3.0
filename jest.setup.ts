@@ -37,6 +37,7 @@ const mockTheme = {
     '7xl': 72,
     '8xl': 80,
   },
+  borderRadii: { xs: 6, sm: 8, md: 12, lg: 16, xl: 20, pill: 999 },
   radius: { sm: 4, md: 8 },
   fontSizes: { xs: 10, sm: 12, md: 14, lg: 16, '2xl': 22 },
   textVariants: {
@@ -45,7 +46,7 @@ const mockTheme = {
     body: { fontFamily: 'System' },
     sectionTitle: { fontFamily: 'System' },
   },
-  fonts: { bold: 'System' },
+  fonts: { regular: 'System', medium: 'System', semibold: 'System', bold: 'System' },
   font: { body: 14, label: 16 },
 };
 
@@ -60,10 +61,18 @@ rq?.onlineManager?.setEventListener?.(() => {
   };
 });
 
-jest.mock('@/core/theme', () => ({
-  theme: mockTheme,
-  useAppTheme: () => mockTheme,
-}));
+jest.mock('@/core/theme', () => {
+  const React = require('react');
+  const { Text: RNText, View: RNView } = require('react-native');
+  const Text = (props: any) => React.createElement(RNText, props, props.children);
+  const Box = (props: any) => React.createElement(RNView, props, props.children);
+  return {
+    theme: mockTheme,
+    useAppTheme: () => mockTheme,
+    Text,
+    Box,
+  };
+});
 
 // Ensure timers and mocks do not leak between tests
 afterEach(() => {

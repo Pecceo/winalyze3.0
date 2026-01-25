@@ -5,7 +5,25 @@ import { createElement, ReactNode } from 'react';
 import { usePlayerForm } from '@/modules/player/form/hooks/usePlayerForm';
 
 jest.mock('@/modules/player/form/services/getPlayerFormMatches', () => ({
-  getPlayerFormMatches: jest.fn(async () => [{ id: 1, opponent: { id: 9 }, date: '2025-01-01' }]),
+  getPlayerFormMatches: jest.fn(async () => [
+    {
+      id: 1,
+      date: '2025-01-01T12:00:00.000Z',
+      status: 'FT',
+      round: '1',
+      league_id: 1,
+      season_id: 2025,
+      home_team_id: 10,
+      away_team_id: 20,
+      score_home: 2,
+      score_away: 1,
+      home_team: { id: 10, name: 'Home', logo: null },
+      away_team: { id: 20, name: 'Away', logo: null },
+      rating: 7.1,
+      minutes_played: 90,
+      appearance: { status: 'starter' },
+    },
+  ]),
 }));
 
 describe('usePlayerForm', () => {

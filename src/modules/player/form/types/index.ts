@@ -4,9 +4,12 @@
 // Utilizzo: importare i tipi direttamente dal modulo (`@/modules/player/form`).
 
 export type {
+  TAppearanceStatus,
   TFixtureRow,
+  TLineupRow,
   TSidelinedRow,
-  TTeamRow,
-  TPlayerMatchRatingRow,
-  TMatchItem,
+  TPlayerFormMatch,
+  TPlayerMatchStatsRow,
 } from '@/modules/player/form/services/schemas';
+
+export type { PlayerStatsMatchRow } from '@/modules/player/form/services/getPlayerMatchStats';

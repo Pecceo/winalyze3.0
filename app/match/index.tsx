@@ -1,7 +1,35 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { useAppTheme } from '@/core/theme';
+
 export default function MatchIndex() {
+  const theme = useAppTheme();
+  const styles = useMemo(
+    () =>
+      StyleSheet.create({
+        root: {
+          alignItems: 'center',
+          backgroundColor: theme.colors.background,
+          flex: 1,
+          justifyContent: 'center',
+          padding: theme.spacing.xl,
+        },
+        subtitle: {
+          color: theme.colors.textMuted,
+          fontSize: theme.fontSizes.sm,
+          marginTop: theme.spacing.sm,
+          textAlign: 'center',
+        },
+        title: {
+          color: theme.colors.textPrimary,
+          fontFamily: theme.textVariants.label.fontFamily,
+          fontSize: theme.fontSizes.xl,
+          textAlign: 'center',
+        },
+      }),
+    [theme],
+  );
   return (
     <View style={styles.root}>
       <Text style={styles.title}>Match</Text>
@@ -9,25 +37,3 @@ export default function MatchIndex() {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  root: {
-    alignItems: 'center',
-    backgroundColor: '#000000',
-    flex: 1,
-    justifyContent: 'center',
-    padding: 24,
-  },
-  subtitle: {
-    color: '#9b9b9b',
-    fontSize: 14,
-    marginTop: 8,
-    textAlign: 'center',
-  },
-  title: {
-    color: '#ffffff',
-    fontSize: 24,
-    fontWeight: '600',
-    textAlign: 'center',
-  },
-});

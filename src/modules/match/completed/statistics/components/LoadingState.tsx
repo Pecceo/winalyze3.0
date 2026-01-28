@@ -4,10 +4,10 @@
 // Utilizzo: Renderizzato mentre la query è in corso.
 
 // Import librerie di base
-import React from 'react';
+import React, { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { matchStatisticsTokens } from '@/core/theme/tokens';
+import { useAppTheme } from '@/core/theme';
 
 // Import helper/utilità
 import { ms } from '../i18n/register';
@@ -16,8 +16,35 @@ import { ms } from '../i18n/register';
 // Quando viene usata: query in esecuzione o refetch in corso.
 // Note tecniche: Placeholder con colori del tema.
 export function LoadingState() {
+  const theme = useAppTheme();
   const label = ms('loading', 'Caricamento statistiche...');
   const rows = Array.from({ length: 6 });
+  const styles = useMemo(
+    () =>
+      StyleSheet.create({
+        bar: {
+          backgroundColor: theme.colors.border,
+          borderRadius: theme.radius.sm,
+          height: 12,
+          opacity: 0.6,
+        },
+        caption: {
+          color: theme.colors.textMuted,
+          marginTop: theme.spacing.md,
+          textAlign: 'center',
+        },
+        container: { padding: theme.spacing.lg },
+        line: {
+          backgroundColor: theme.colors.border,
+          borderRadius: theme.radius.sm,
+          height: 12,
+          marginBottom: theme.spacing.xs,
+          width: '40%',
+        },
+        row: { marginBottom: theme.spacing.md },
+      }),
+    [theme],
+  );
   return (
     <View style={styles.container} accessibilityRole="progressbar" accessibilityLabel={label}>
       {rows.map((_, idx) => (
@@ -30,26 +57,3 @@ export function LoadingState() {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  bar: {
-    backgroundColor: matchStatisticsTokens.colors.divider,
-    borderRadius: matchStatisticsTokens.radius.sm,
-    height: matchStatisticsTokens.bars.height,
-    opacity: 0.6,
-  },
-  caption: {
-    color: matchStatisticsTokens.colors.subText,
-    marginTop: matchStatisticsTokens.spacing.md,
-    textAlign: 'center',
-  },
-  container: { padding: matchStatisticsTokens.spacing.lg },
-  line: {
-    backgroundColor: matchStatisticsTokens.colors.divider,
-    borderRadius: matchStatisticsTokens.radius.sm,
-    height: 12,
-    marginBottom: matchStatisticsTokens.spacing.xs,
-    width: '40%',
-  },
-  row: { marginBottom: matchStatisticsTokens.spacing.md },
-});

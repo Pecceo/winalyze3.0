@@ -18,6 +18,14 @@ export const PlayerSchema = z
   .nullable()
   .optional();
 
+export const ParticipantSchema = z
+  .object({
+    id: z.union([z.string(), z.number()]),
+    name: z.string().nullable().optional(),
+  })
+  .nullable()
+  .optional();
+
 export const EventTypeSchema = z
   .object({
     id: z.number().optional(),
@@ -34,6 +42,9 @@ export const RawEventSchema = z.object({
   player: PlayerSchema,
   related_player: PlayerSchema,
   player_id: z.union([z.string(), z.number()]).nullable().optional(),
+  info: z.string().nullable().optional(),
+  participant_id: z.union([z.string(), z.number()]).nullable().optional(),
+  participant: ParticipantSchema,
 });
 
 export type RawEvent = ZInfer<typeof RawEventSchema>;

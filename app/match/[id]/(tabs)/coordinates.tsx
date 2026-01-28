@@ -1,14 +1,23 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { useMatchContext } from '@/app-lib/match/MatchContext';
 import { MatchTabFrame } from '@/app-lib/match/MatchTabFrame';
-import { leagueTokens } from '@/modules/leagues/detail/constants/tokens';
+import { useAppTheme } from '@/core/theme';
 import { MatchBallCoordinatesTabScreen } from '@/modules/match/completed/ball-coordinates';
 
 export default function CoordinatesTab() {
   const match = useMatchContext();
   const matchData = match?.matchData;
+  const theme = useAppTheme();
+  const styles = useMemo(
+    () =>
+      StyleSheet.create({
+        center: { alignItems: 'center', flex: 1, justifyContent: 'center' },
+        message: { color: theme.colors.textPrimary },
+      }),
+    [theme],
+  );
   return (
     <MatchTabFrame>
       {matchData ? (
@@ -33,8 +42,3 @@ export default function CoordinatesTab() {
     </MatchTabFrame>
   );
 }
-
-const styles = StyleSheet.create({
-  center: { alignItems: 'center', flex: 1, justifyContent: 'center' },
-  message: { color: leagueTokens.colors.text },
-});

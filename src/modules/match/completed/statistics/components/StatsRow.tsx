@@ -7,8 +7,7 @@
 import React, { memo, useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-// Import stili o tema
-import { matchStatisticsTokens } from '@/core/theme/tokens';
+import { useAppTheme } from '@/core/theme';
 
 import { STAT_LABEL_FALLBACKS } from '../constants/statDefinitions';
 import { ms } from '../i18n/register';
@@ -19,29 +18,70 @@ import { formatPercent } from '../utils/format';
 // Quando viene usata: per ogni StatItem della lista.
 // Note tecniche: calcola ratio per barra e formatta percentuali.
 function StatsRowComponent({ item }: { item: StatItem }) {
+  const theme = useAppTheme();
   // Stato e variabili locali
-  const { labelText, leftValue, rightValue, leftFlex, rightFlex, accessibilityLabel } = useMemo(() => {
-    const total = item.home + item.away;
-    const ratio = total > 0 ? item.home / total : 0.5;
-    const normalizedLeftFlex = Math.max(1, Math.round(ratio * 100));
-    const normalizedRightFlex = Math.max(1, 100 - normalizedLeftFlex);
+  const { labelText, leftValue, rightValue, leftFlex, rightFlex, accessibilityLabel } =
+    useMemo(() => {
+      const total = item.home + item.away;
+      const ratio = total > 0 ? item.home / total : 0.5;
+      const normalizedLeftFlex = Math.max(1, Math.round(ratio * 100));
+      const normalizedRightFlex = Math.max(1, 100 - normalizedLeftFlex);
 
-    const fallbackLabel = STAT_LABEL_FALLBACKS[item.key] ?? item.key;
-    const computedLabelText = ms(item.i18nKey, fallbackLabel);
-    const computedLeftValue =
-      item.kind === 'percent' ? formatPercent(item.home) : String(item.home);
-    const computedRightValue =
-      item.kind === 'percent' ? formatPercent(item.away) : String(item.away);
+      const fallbackLabel = STAT_LABEL_FALLBACKS[item.key] ?? item.key;
+      const computedLabelText = ms(item.i18nKey, fallbackLabel);
+      const computedLeftValue =
+        item.kind === 'percent' ? formatPercent(item.home) : String(item.home);
+      const computedRightValue =
+        item.kind === 'percent' ? formatPercent(item.away) : String(item.away);
 
-    return {
-      labelText: computedLabelText,
-      leftValue: computedLeftValue,
-      rightValue: computedRightValue,
-      leftFlex: normalizedLeftFlex,
-      rightFlex: normalizedRightFlex,
-      accessibilityLabel: `${computedLabelText}: ${computedLeftValue} - ${computedRightValue}`,
-    };
-  }, [item.away, item.home, item.i18nKey, item.key, item.kind]);
+      return {
+        labelText: computedLabelText,
+        leftValue: computedLeftValue,
+        rightValue: computedRightValue,
+        leftFlex: normalizedLeftFlex,
+        rightFlex: normalizedRightFlex,
+        accessibilityLabel: `${computedLabelText}: ${computedLeftValue} - ${computedRightValue}`,
+      };
+    }, [item.away, item.home, item.i18nKey, item.key, item.kind]);
+
+  const styles = useMemo(
+    () =>
+      StyleSheet.create({
+        awayValue: {
+          color: theme.colors.danger,
+          fontFamily: theme.textVariants.label.fontFamily,
+          fontSize: theme.fontSizes.sm,
+        },
+        barRow: { flexDirection: 'row', height: 12 },
+        container: { marginBottom: theme.spacing.md },
+        headerRow: {
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          marginBottom: theme.spacing.xs,
+        },
+        homeValue: {
+          color: theme.colors.info,
+          fontFamily: theme.textVariants.label.fontFamily,
+          fontSize: theme.fontSizes.sm,
+        },
+        label: {
+          color: theme.colors.textPrimary,
+          fontFamily: theme.textVariants.body.fontFamily,
+          fontSize: theme.fontSizes.sm,
+        },
+        leftBar: {
+          backgroundColor: theme.colors.info,
+          borderBottomLeftRadius: theme.radius.sm,
+          borderTopLeftRadius: theme.radius.sm,
+        },
+        rightBar: {
+          backgroundColor: theme.colors.danger,
+          borderBottomRightRadius: theme.radius.sm,
+          borderTopRightRadius: theme.radius.sm,
+        },
+      }),
+    [theme],
+  );
 
   // Render JSX
   return (
@@ -67,38 +107,3 @@ function StatsRowComponent({ item }: { item: StatItem }) {
 
 export const StatsRow = memo(StatsRowComponent);
 StatsRow.displayName = 'StatsRow';
-
-const styles = StyleSheet.create({
-  awayValue: {
-    color: matchStatisticsTokens.colors.away,
-    fontSize: matchStatisticsTokens.typography.valueSize,
-    fontWeight: matchStatisticsTokens.typography.valueWeight,
-  },
-  barRow: { flexDirection: 'row', height: matchStatisticsTokens.bars.height },
-  container: { marginBottom: matchStatisticsTokens.spacing.md },
-  headerRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: matchStatisticsTokens.spacing.xs,
-  },
-  homeValue: {
-    color: matchStatisticsTokens.colors.home,
-    fontSize: matchStatisticsTokens.typography.valueSize,
-    fontWeight: matchStatisticsTokens.typography.valueWeight,
-  },
-  label: {
-    color: matchStatisticsTokens.colors.text,
-    fontSize: matchStatisticsTokens.typography.labelSize,
-    fontWeight: matchStatisticsTokens.typography.labelWeight,
-  },
-  leftBar: {
-    backgroundColor: matchStatisticsTokens.colors.home,
-    borderBottomLeftRadius: matchStatisticsTokens.radius.sm,
-    borderTopLeftRadius: matchStatisticsTokens.radius.sm,
-  },
-  rightBar: {
-    backgroundColor: matchStatisticsTokens.colors.away,
-    borderBottomRightRadius: matchStatisticsTokens.radius.sm,
-    borderTopRightRadius: matchStatisticsTokens.radius.sm,
-  },
-});

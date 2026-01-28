@@ -4,23 +4,22 @@
 // Utilizzo: Invocata dal tab di match completato per mostrare il dettaglio cronologico degli eventi.
 
 // Import librerie di base
-import React, { useEffect, useRef } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useRef } from 'react';
+import { View } from 'react-native';
 
 // Import componenti/moduli interni
 import { track } from '@/core/analytics';
 import { isMatchCompletedEventsEnabled } from '@/core/flags';
+import { useAppTheme } from '@/core/theme';
 import { VirtualList } from '@/shared/list/VirtualList';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
+
 import { EventRow } from '../components/EventRow';
 import { HalfHeader } from '../components/HalfHeader';
 import { LoadingState } from '../components/LoadingState';
-import { VarRow } from '../components/VarRow';
-import { colors, spacing } from '../constants/ui';
 import { useMatchEvents } from '../hooks/useMatchEvents';
 import { registerMatchEventsI18n, me } from '../i18n/register';
 import type { MatchEventsTabProps, RawEvent } from '../types';
-import { EVENT_TYPE } from '../utils/events';
 
 // Nome e ruolo: MatchEventsTabScreen — screen contenitore per la tab eventi di un match.
 // Quando viene usata: nella navigazione del match completato, come tab dedicata agli eventi.
@@ -31,6 +30,7 @@ export function MatchEventsTabScreen({ fixtureId, home_team_id }: MatchEventsTab
   const renderedTrackedRef = useRef(false);
   const openedAtRef = useRef<number | null>(null);
   const hasScrolledRef = useRef(false);
+  const theme = useAppTheme();
 
   // Effetti (useEffect)
   useEffect(() => {
@@ -65,16 +65,65 @@ export function MatchEventsTabScreen({ fixtureId, home_team_id }: MatchEventsTab
     }
   }, [isLoading, isError, data, fixtureId]);
 
-  // Handlers
-  const renderItem = ({ item }: { item: RawEvent }) => {
-    if (item?.type?.id === EVENT_TYPE.VAR) return <VarRow event={item} />;
-    return <EventRow event={item} homeTeamId={home_team_id} />;
-  };
+  type ListItem =
+    | { type: 'header'; title: string; key: string }
+    | { type: 'event'; event: RawEvent; nextEvent?: RawEvent | null; key: string };
 
-  const sectionsData = [
-    { title: me('halves.first', 'Primo tempo'), data: sections.first, key: 'first' },
-    { title: me('halves.second', 'Secondo tempo'), data: sections.second, key: 'second' },
-  ];
+  const firstTitle = me('halves.first', 'Primo tempo');
+  const secondTitle = me('halves.second', 'Secondo tempo');
+
+  const listData = useMemo<ListItem[]>(() => {
+    const items: ListItem[] = [];
+    const filteredFirst = sections.first.filter((event) => event.player_id !== null);
+    const filteredSecond = sections.second.filter((event) => event.player_id !== null);
+    const orderedEvents = [...filteredFirst, ...filteredSecond];
+    const nextEventMap = new Map<string, RawEvent | null>();
+    orderedEvents.forEach((event, index) => {
+      const nextEvent = index + 1 < orderedEvents.length ? orderedEvents[index + 1] : null;
+      nextEventMap.set(String(event.id), nextEvent);
+    });
+
+    items.push({ type: 'header', title: firstTitle, key: 'header-first' });
+    filteredFirst.forEach((event) => {
+      items.push({
+        type: 'event',
+        event,
+        nextEvent: nextEventMap.get(String(event.id)) ?? null,
+        key: `event-${event.id}`,
+      });
+    });
+    items.push({ type: 'header', title: secondTitle, key: 'header-second' });
+    filteredSecond.forEach((event) => {
+      items.push({
+        type: 'event',
+        event,
+        nextEvent: nextEventMap.get(String(event.id)) ?? null,
+        key: `event-${event.id}`,
+      });
+    });
+    return items;
+  }, [firstTitle, secondTitle, sections.first, sections.second]);
+
+  const renderItem = useCallback(
+    ({ item }: { item: ListItem }) => {
+      if (item.type === 'header') {
+        return <HalfHeader label={item.title} />;
+      }
+      return <EventRow event={item.event} homeTeamId={home_team_id} nextEvent={item.nextEvent} />;
+    },
+    [home_team_id],
+  );
+
+  const keyExtractor = useCallback((item: ListItem) => item.key, []);
+
+  const styles = useMemo(
+    () =>
+      ({
+        container: { backgroundColor: theme.colors.transparent, flex: 1 },
+        listContent: { paddingBottom: theme.spacing.xl, paddingTop: theme.spacing.xs },
+      }) as const,
+    [theme],
+  );
 
   // Render JSX
   return (
@@ -95,35 +144,21 @@ export function MatchEventsTabScreen({ fixtureId, home_team_id }: MatchEventsTab
       )}
     >
       <View style={styles.container}>
-        <View style={styles.header}>
-          <Text style={styles.title}>{me('title', 'Eventi')}</Text>
-        </View>
-
-        {sectionsData.map((section) => (
-          <View key={section.key}>
-            <HalfHeader label={section.title} />
-            <VirtualList
-              data={section.data}
-              keyExtractor={(item: RawEvent) => String(item.id)}
-              renderItem={({ item }: { item: RawEvent }) => renderItem({ item })}
-              onScrollBeginDrag={() => {
-                if (!hasScrolledRef.current) {
-                  hasScrolledRef.current = true;
-                  track('Match.Completed.Events.FirstScroll', { fixtureId });
-                }
-              }}
-            />
-          </View>
-        ))}
+        <VirtualList<ListItem>
+          data={listData}
+          keyExtractor={keyExtractor}
+          renderItem={renderItem}
+          contentContainerStyle={styles.listContent}
+          onScrollBeginDrag={() => {
+            if (!hasScrolledRef.current) {
+              hasScrolledRef.current = true;
+              track('Match.Completed.Events.FirstScroll', { fixtureId });
+            }
+          }}
+        />
       </View>
     </QueryState>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { backgroundColor: colors.bg, flex: 1 },
-  header: { padding: spacing.lg },
-  title: { color: colors.text, fontSize: 18, fontWeight: '500' },
-});
 
 // Esportazioni: MatchEventsTabScreen è la Screen principale del modulo, usata dal barrel index.ts.

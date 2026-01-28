@@ -1,7 +1,18 @@
 import React, { createContext, useContext } from 'react';
 
-export type MatchTeamInfo = { id: number; name?: string | null; logo?: string | null };
+export type MatchTeamInfo = {
+  id: number;
+  name?: string | null;
+  logo?: string | null;
+  venue_name?: string | null;
+};
 export type MatchRefereeInfo = { common_name?: string | null };
+export type MatchLeagueInfo = {
+  id?: number | null;
+  name?: string | null;
+  season?: number | null;
+  current_season_name?: string | null;
+};
 
 export type MatchData = {
   id: number;
@@ -11,11 +22,13 @@ export type MatchData = {
   home_team_id: number;
   away_team_id: number;
   referee_id?: number | null;
+  round?: string | null;
   score_home?: number | null;
   score_away?: number | null;
   home_team?: MatchTeamInfo | null;
   away_team?: MatchTeamInfo | null;
   referee?: MatchRefereeInfo | null;
+  league?: MatchLeagueInfo | null;
 };
 
 export type MatchEventItem = {

@@ -18,7 +18,7 @@ const buildScale = (width: number) => {
   return clamp(raw, 0.92, isTablet ? 1.2 : 1.08);
 };
 
-  const darkPalette = {
+const darkPalette = {
   background: '#0B0C10',
   surface: '#14171A',
   surfaceElevated: '#1A1F24',
@@ -31,15 +31,16 @@ const buildScale = (width: number) => {
   accentStrong: '#0FD06F',
   accentSoft: 'rgba(24, 195, 107, 0.2)',
   accentContrast: '#08110B',
+  matchBrand: '#111169',
   border: 'rgba(255, 255, 255, 0.08)',
   borderStrong: 'rgba(255, 255, 255, 0.16)',
   divider: 'rgba(255, 255, 255, 0.12)',
-    danger: '#EF4444',
-    warning: '#F7C948',
-    success: '#22C55E',
-    info: '#60A5FA',
-    disabled: 'rgba(245, 247, 250, 0.35)',
-    black: '#000000',
+  danger: '#EF4444',
+  warning: '#F7C948',
+  success: '#22C55E',
+  info: '#60A5FA',
+  disabled: 'rgba(245, 247, 250, 0.35)',
+  black: '#000000',
   white: '#FFFFFF',
   transparent: 'rgba(0,0,0,0)',
   glow: 'rgba(24, 195, 107, 0.25)',
@@ -55,7 +56,7 @@ const buildScale = (width: number) => {
   tierGold: '#E3B958',
 };
 
-  const lightPalette = {
+const lightPalette = {
   background: '#F6F7F9',
   surface: '#FFFFFF',
   surfaceElevated: '#F0F2F5',
@@ -68,15 +69,16 @@ const buildScale = (width: number) => {
   accentStrong: '#0FAE5F',
   accentSoft: 'rgba(22, 180, 100, 0.18)',
   accentContrast: '#F4FFF9',
+  matchBrand: '#0f0f33',
   border: 'rgba(14, 17, 20, 0.08)',
   borderStrong: 'rgba(14, 17, 20, 0.16)',
   divider: 'rgba(14, 17, 20, 0.12)',
-    danger: '#EF4444',
-    warning: '#E5B93C',
-    success: '#16A34A',
-    info: '#3B82F6',
-    disabled: 'rgba(14, 17, 20, 0.35)',
-    black: '#000000',
+  danger: '#EF4444',
+  warning: '#E5B93C',
+  success: '#16A34A',
+  info: '#3B82F6',
+  disabled: 'rgba(14, 17, 20, 0.35)',
+  black: '#000000',
   white: '#FFFFFF',
   transparent: 'rgba(0,0,0,0)',
   glow: 'rgba(22, 180, 100, 0.2)',

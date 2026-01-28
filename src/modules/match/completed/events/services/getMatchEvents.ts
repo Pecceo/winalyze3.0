@@ -70,13 +70,20 @@ export async function getMatchEvents(
       .from('events')
       .select(
         `
-        *,
+        id,
+        fixture_id,
+        minute,
+        info,
+        player_id,
+        related_player_id,
+        participant_id,
         type(id, name),
         player:players!player_id(id, name, display_name, team_id),
-        related_player:players!related_player_id(id, name, display_name, team_id)
+        related_player:players!related_player_id(id, name, display_name, team_id),
+        participant:teams!participant_id(id, name)
       `,
       )
-  .eq('fixture_id', fixtureIdNum)
+      .eq('fixture_id', fixtureIdNum)
       .neq('type', 1697) // esclude un tipo evento specifico
       .order('minute', { ascending: true });
 

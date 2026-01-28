@@ -4,16 +4,15 @@
 // Utilizzo: Invocato dalla route di app/match/[id] con fixtureId.
 
 // Import librerie di base
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 // Import helper/utilità
 import { track } from '@/core/analytics';
 import { getFlag, isMatchCompletedStatisticsEnabled } from '@/core/flags';
 import { logger } from '@/core/logger/logger';
+import { useAppTheme } from '@/core/theme';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
-// Import stili o tema
-import { matchStatisticsTokens } from '@/core/theme/tokens';
 
 // Import componenti/moduli interni
 import { LoadingState } from '../components/LoadingState';
@@ -32,6 +31,7 @@ import { registerMatchStatisticsI18n, ms } from '../i18n/register';
 export function MatchStatisticsTabScreen({ fixtureId }: { fixtureId: string | number }) {
   registerMatchStatisticsI18n();
   const renderedTrackedRef = useRef(false);
+  const theme = useAppTheme();
 
   // Effetti (useEffect)
   useEffect(() => {
@@ -96,6 +96,20 @@ export function MatchStatisticsTabScreen({ fixtureId }: { fixtureId: string | nu
     }
   }, [error, fixtureId, isError, stats]);
 
+  const styles = useMemo(
+    () =>
+      StyleSheet.create({
+        container: { backgroundColor: theme.colors.transparent, flex: 1 },
+        header: { padding: theme.spacing.lg },
+        title: {
+          color: theme.colors.textPrimary,
+          fontFamily: theme.textVariants.label.fontFamily,
+          fontSize: theme.fontSizes.lg,
+        },
+      }),
+    [theme],
+  );
+
   // Render JSX
   return (
     <QueryState
@@ -111,9 +125,7 @@ export function MatchStatisticsTabScreen({ fixtureId }: { fixtureId: string | nu
           retryTestID="match-statistics-retry"
         />
       )}
-      renderEmpty={() => (
-        <AppEmptyState title={ms('empty', 'Nessuna statistica disponibile')} />
-      )}
+      renderEmpty={() => <AppEmptyState title={ms('empty', 'Nessuna statistica disponibile')} />}
     >
       <View style={styles.container}>
         <View style={styles.header}>
@@ -127,13 +139,3 @@ export function MatchStatisticsTabScreen({ fixtureId }: { fixtureId: string | nu
     </QueryState>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { backgroundColor: matchStatisticsTokens.colors.background, flex: 1 },
-  header: { padding: matchStatisticsTokens.spacing.lg },
-  title: {
-    color: matchStatisticsTokens.colors.text,
-    fontSize: matchStatisticsTokens.typography.titleSize,
-    fontWeight: matchStatisticsTokens.typography.titleWeight,
-  },
-});

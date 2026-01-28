@@ -3,7 +3,13 @@
   "disabled": "Funzione temporaneamente disabilitata",
   "loading": "Caricamento eventi...",
   "empty": "Nessun evento disponibile",
-  "var": "VAR",
+  "var": {
+    "label": "VAR",
+    "penalty_assigned": "Rigore assegnato per la squadra {{team}}",
+    "goal_disallowed_foul": "Gol annullato per la squadra {{team}} per un fallo commesso da {{player}}",
+    "goal_disallowed_handball": "Gol annullato per la squadra {{team}} per un fallo di mano commesso da {{player}}",
+    "goal_disallowed_offside": "Gol annullato per la squadra {{team}} per fuorigioco di {{player}}"
+  },
   "error": {
     "generic": "Si e verificato un errore"
   },

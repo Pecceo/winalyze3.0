@@ -1,29 +1,70 @@
-/* eslint-disable react-native/no-inline-styles, react-native/no-color-literals */
 import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { ArrowLeft, Home } from 'lucide-react-native';
-import React from 'react';
-import { Text, View } from 'react-native';
+import { ArrowLeft, ChevronsDown, ChevronsUp, Home } from 'lucide-react-native';
+import React, { useMemo, useState } from 'react';
+import { StyleSheet, View, type ColorValue } from 'react-native';
 import { IconButton, TouchableRipple } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { t } from '@/core/i18n';
+import { Text, useAppTheme } from '@/core/theme';
+import { STADIUM_ICON_WHITE, WHISTLE_ICON_WHITE } from '@/shared/assets/images';
 import { EventIcon } from '@/shared/components/EventIcon';
 
 import { useMatchContext } from './MatchContext';
 import { formatPlayerName } from './utils';
 
+const MAX_SCORERS_VISIBLE = 3;
+
+const withAlpha = (hex: string, alpha: number): string => {
+  const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+  if (!m) return hex;
+  const r = parseInt(m[1], 16);
+  const g = parseInt(m[2], 16);
+  const b = parseInt(m[3], 16);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+};
+
+const getRoundValue = (round?: string | number | null): string | null => {
+  if (round === null || round === undefined) return null;
+  const raw = String(round).trim();
+  if (!raw) return null;
+  const matches = raw.match(/\d+/g);
+  if (matches && matches.length) return matches[matches.length - 1];
+  return raw;
+};
+
 export function MatchHeader() {
   const match = useMatchContext();
   const insets = useSafeAreaInsets();
+  const theme = useAppTheme();
+  const [showAllScorers, setShowAllScorers] = useState(false);
+  const matchEvents = match?.matchEvents;
+  const safeHomeEvents = matchEvents?.home ?? [];
+  const safeAwayEvents = matchEvents?.away ?? [];
+  const visibleHomeEvents = useMemo(
+    () => (showAllScorers ? safeHomeEvents : safeHomeEvents.slice(0, MAX_SCORERS_VISIBLE)),
+    [safeHomeEvents, showAllScorers],
+  );
+  const visibleAwayEvents = useMemo(
+    () => (showAllScorers ? safeAwayEvents : safeAwayEvents.slice(0, MAX_SCORERS_VISIBLE)),
+    [safeAwayEvents, showAllScorers],
+  );
 
   if (!match || !match.matchData) {
     return null;
   }
 
-  const { matchData, matchEvents, isFinished } = match;
+  const { matchData, isFinished } = match;
   const matchDate = new Date(matchData.date);
   const formattedDate = matchDate.toLocaleDateString('it-IT', {
     weekday: 'long',
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  });
+  const formattedDateShort = matchDate.toLocaleDateString('it-IT', {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
@@ -32,277 +73,411 @@ export function MatchHeader() {
     hour: '2-digit',
     minute: '2-digit',
   });
+  const leagueLabel =
+    matchData.league?.name?.trim() || t('match.header.leagueUnknown', 'Campionato');
+  const seasonName = matchData.league?.current_season_name?.trim();
+  const seasonFallback = matchData.league?.season ?? 'N/D';
+  const seasonLabel = t('match.header.seasonLabel', 'Stagione {{season}}', {
+    season: seasonName || seasonFallback,
+  });
+  const roundValue = getRoundValue(matchData.round);
+  const roundLabel = t('match.header.roundLabel', 'Giornata {{round}}', {
+    round: roundValue ?? 'N/D',
+  });
+  const headerMeta = [leagueLabel, seasonLabel].join(' | ');
+  const stadiumLabel = matchData.home_team?.venue_name?.trim() || 'Stadio N/D';
+  const refereeLabel = matchData.referee?.common_name?.trim() || 'N/D';
+  const textPrimary = theme.colors.white;
+  const textSecondary = withAlpha(theme.colors.white, 0.78);
+  const brandBlue = theme.colors.matchBrand ?? theme.colors.info;
+  const backgroundColors = [brandBlue, brandBlue] as [ColorValue, ColorValue];
+  const logoSize = Math.round(theme.spacing['6xl']);
+  const eventIconSize = Math.round(theme.spacing.lg);
+  const hasMoreScorers =
+    safeHomeEvents.length > MAX_SCORERS_VISIBLE || safeAwayEvents.length > MAX_SCORERS_VISIBLE;
+  const scorerRowHeight = theme.spacing.xl + theme.spacing.xs;
+  const chevronsTop = scorerRowHeight * (MAX_SCORERS_VISIBLE - 1);
+  const styles = StyleSheet.create({
+    awayEventRow: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      justifyContent: 'center',
+      marginBottom: theme.spacing.xs,
+      minHeight: theme.spacing.xl,
+      width: '100%',
+    },
+    awayEventsWrap: {
+      alignItems: 'center',
+      flex: 1,
+      paddingRight: 0,
+    },
+    centerColumn: {
+      alignItems: 'center',
+      flex: 0.7,
+      justifyContent: 'flex-start',
+      paddingTop: theme.spacing.sm,
+    },
+    chevronsRow: {
+      alignItems: 'center',
+      justifyContent: 'center',
+      left: '50%',
+      position: 'absolute',
+      top: chevronsTop,
+      transform: [{ translateX: -11 }],
+    },
+    contentSpacer: {
+      height: theme.spacing.sm,
+    },
+    dateStack: {
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    dateText: {
+      color: textSecondary,
+      fontSize: theme.fontSizes.xs,
+    },
+    divider: {
+      backgroundColor: withAlpha(theme.colors.white, 0.35),
+      height: 1,
+      marginTop: 0,
+      width: '100%',
+    },
+    eventIconWrap: {
+      alignItems: 'center',
+      height: eventIconSize,
+      justifyContent: 'center',
+      marginRight: theme.spacing.sm,
+      width: eventIconSize,
+    },
+    eventMinute: {
+      color: textPrimary,
+      fontFamily: theme.textVariants.label.fontFamily,
+      fontSize: theme.fontSizes.xs,
+      marginLeft: 2,
+      minWidth: 14,
+      textAlign: 'left',
+    },
+    eventName: {
+      color: textSecondary,
+      flexShrink: 1,
+      fontSize: theme.fontSizes.xs,
+      marginRight: theme.spacing.xs,
+      textAlign: 'center',
+    },
+    eventRow: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      justifyContent: 'center',
+      marginBottom: theme.spacing.xs,
+      minHeight: theme.spacing.xl,
+      width: '100%',
+    },
+    eventTextRow: { alignItems: 'center', flexDirection: 'row', justifyContent: 'center' },
+    eventTextWrap: { maxWidth: '100%', minWidth: 0 },
+    eventsWrap: {
+      alignItems: 'center',
+      flex: 1,
+      paddingLeft: 0,
+    },
+    headerBackground: {
+      paddingBottom: theme.spacing.xs,
+      width: '100%',
+    },
+    headerBar: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      paddingBottom: theme.spacing.xs,
+      paddingHorizontal: theme.spacing.xs,
+    },
+    headerBarSubtitle: {
+      color: textSecondary,
+      fontFamily: theme.textVariants.body.fontFamily,
+      fontSize: theme.fontSizes.xs,
+      textAlign: 'center',
+    },
+    headerBarTitle: {
+      color: textPrimary,
+      fontFamily: theme.textVariants.body.fontFamily,
+      fontSize: theme.fontSizes.xs,
+      textAlign: 'center',
+    },
+    headerBarTitleWrap: {
+      alignItems: 'center',
+      flex: 1,
+      minWidth: 0,
+    },
+    headerContainer: {
+      marginBottom: 0,
+    },
+    iconButton: { margin: 0 },
+    infoButton: {
+      borderRadius: theme.radius.sm,
+      paddingHorizontal: 2,
+      paddingVertical: 2,
+    },
+    infoCell: {
+      alignItems: 'center',
+      flex: 1,
+      justifyContent: 'center',
+      minWidth: 0,
+    },
+    infoIcon: {
+      height: 23,
+      width: 23,
+    },
+    infoRow: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      paddingBottom: theme.spacing.xs,
+      paddingHorizontal: theme.spacing.xs,
+      paddingTop: theme.spacing.xs,
+    },
+    infoValue: {
+      color: textPrimary,
+      fontFamily: theme.textVariants.body.fontFamily,
+      fontSize: theme.fontSizes.xs,
+      marginTop: 2,
+      textAlign: 'center',
+    },
+    logoButton: { borderRadius: theme.radius.md },
+    scoreCard: {
+      alignItems: 'center',
+      backgroundColor: withAlpha(theme.colors.black, 0.35),
+      borderRadius: theme.radius.md,
+      flexDirection: 'row',
+      justifyContent: 'center',
+      paddingHorizontal: theme.spacing.md,
+      paddingVertical: theme.spacing.xs,
+    },
+    scoreCardColumn: {
+      flexDirection: 'column',
+      paddingVertical: theme.spacing.sm,
+    },
+    scoreRow: { alignItems: 'center', flexDirection: 'row' },
+    scoreSeparator: {
+      color: textPrimary,
+      fontFamily: theme.fonts.bold,
+      fontSize: theme.fontSizes['2xl'],
+      marginHorizontal: theme.spacing.xs,
+    },
+    scoreText: {
+      color: textPrimary,
+      fontFamily: theme.fonts.bold,
+      fontSize: theme.fontSizes['2xl'],
+    },
+    scorersRow: {
+      alignItems: 'stretch',
+      flexDirection: 'row',
+      marginTop: theme.spacing.xs,
+      paddingHorizontal: 0,
+      position: 'relative',
+    },
+    scorersSpacer: {
+      width: theme.spacing.sm,
+    },
+    teamColumn: { alignItems: 'center', flex: 1 },
+    teamLogo: {
+      height: logoSize,
+      width: logoSize,
+    },
+    teamName: {
+      color: textPrimary,
+      fontFamily: theme.textVariants.label.fontFamily,
+      fontSize: theme.fontSizes.sm,
+      marginTop: theme.spacing.xs,
+      minHeight: 40,
+      textAlign: 'center',
+    },
+    teamsRow: {
+      alignItems: 'flex-start',
+      flexDirection: 'row',
+      marginBottom: theme.spacing.sm,
+      marginTop: theme.spacing.sm,
+      paddingHorizontal: theme.spacing.xs,
+    },
+    timeText: {
+      color: textPrimary,
+      fontFamily: theme.textVariants.label.fontFamily,
+      fontSize: theme.fontSizes.sm,
+      marginTop: 2,
+    },
+  });
 
   return (
-    <View>
-      <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          paddingTop: 16 + insets.top,
-          paddingBottom: 16,
-          paddingHorizontal: 16,
-          backgroundColor: '#272C32',
-        }}
+    <View style={styles.headerContainer}>
+      <LinearGradient
+        colors={backgroundColors}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.headerBackground}
       >
-        <IconButton
-          icon={({ size, color }) => <ArrowLeft size={size} color={color} />}
-          size={24}
-          iconColor="#E0E0E0"
-          onPress={() => router.back()}
-          accessibilityLabel="Indietro"
-          style={{ margin: 0 }}
-        />
-        <IconButton
-          icon={({ size, color }) => <Home size={size} color={color} />}
-          size={24}
-          iconColor="#E0E0E0"
-          onPress={() => router.push('/')}
-          accessibilityLabel="Home"
-          style={{ margin: 0 }}
-        />
-      </View>
-
-      <View
-        style={{
-          backgroundColor: '#272C32',
-          padding: 16,
-          marginBottom: 8,
-          shadowColor: '#000',
-          shadowOffset: { width: 0, height: 1 },
-          shadowOpacity: 0.05,
-          shadowRadius: 2,
-          elevation: 1,
-        }}
-      >
-        <View style={{ alignItems: 'center', marginBottom: 16 }}>
-          <Text style={{ color: '#E0E0E0', textTransform: 'capitalize' }}>
-            {formattedDate} - {formattedTime}
-          </Text>
+        <View style={[styles.headerBar, { paddingTop: theme.spacing.md + insets.top }]}>
+          <IconButton
+            icon={({ size, color }) => <ArrowLeft size={size} color={color} />}
+            size={24}
+            iconColor={textPrimary}
+            onPress={() => router.back()}
+            accessibilityLabel="Indietro"
+            style={styles.iconButton}
+          />
+          <View style={styles.headerBarTitleWrap}>
+            <Text style={styles.headerBarTitle} numberOfLines={1}>
+              {headerMeta}
+            </Text>
+            <Text style={styles.headerBarSubtitle} numberOfLines={1}>
+              {roundLabel}
+            </Text>
+          </View>
+          <IconButton
+            icon={({ size, color }) => <Home size={size} color={color} />}
+            size={24}
+            iconColor={textPrimary}
+            onPress={() => router.push('/')}
+            accessibilityLabel="Home"
+            style={styles.iconButton}
+          />
         </View>
 
-        <View style={{ flexDirection: 'row', alignItems: 'flex-start', marginBottom: 16 }}>
-          <View style={{ flex: 1, alignItems: 'center' }}>
+        <View style={styles.contentSpacer} />
+
+        <View style={styles.teamsRow}>
+          <View style={styles.teamColumn}>
             <TouchableRipple
               onPress={() => router.push(`/team/${matchData.home_team_id}`)}
-              style={{ borderRadius: 8 }}
+              style={styles.logoButton}
             >
               <Image
                 source={{ uri: matchData.home_team?.logo ?? undefined }}
-                style={{ width: 64, height: 64 }}
+                style={styles.teamLogo}
                 contentFit="contain"
                 cachePolicy="memory-disk"
                 transition={1000}
               />
             </TouchableRipple>
-            <Text
-              style={{
-                marginTop: 8,
-                fontWeight: '500',
-                color: '#E0E0E0',
-                textAlign: 'center',
-                minHeight: 40,
-              }}
-              numberOfLines={2}
-            >
+            <Text style={styles.teamName} numberOfLines={2}>
               {matchData.home_team?.name}
             </Text>
-            {isFinished && (
-              <View style={{ alignItems: 'center', marginTop: 4, paddingHorizontal: 4 }}>
-                {matchEvents.home.map((event, index) => (
-                  <View
-                    key={index}
-                    style={{
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      justifyContent: 'flex-start',
-                      marginBottom: 6,
-                      minHeight: 24,
-                      width: '100%',
-                    }}
-                  >
-                    <View
-                      style={{
-                        marginRight: 8,
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        width: 16,
-                        height: 16,
-                      }}
-                    >
-                      <EventIcon typeId={event.type ?? 0} size="small" />
-                    </View>
-                    <View style={{ flex: 1, minWidth: 0 }}>
-                      <View
-                        style={{
-                          flexDirection: 'row',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                        }}
-                      >
-                        <Text
-                          style={{ color: '#E0E0E0', fontSize: 11, flex: 1, marginRight: 4 }}
-                          numberOfLines={2}
-                          ellipsizeMode="tail"
-                        >
-                          {formatPlayerName(event.display_name || event.name)}
-                        </Text>
-                        <Text
-                          style={{
-                            color: '#E0E0E0',
-                            fontSize: 11,
-                            fontWeight: '500',
-                            minWidth: 25,
-                            textAlign: 'right',
-                          }}
-                        >
-                          {event.minute}&apos;
-                        </Text>
-                      </View>
-                    </View>
-                  </View>
-                ))}
-              </View>
-            )}
           </View>
 
-          <View
-            style={{
-              flex: 1,
-              alignItems: 'center',
-              justifyContent: 'flex-start',
-              paddingTop: 16,
-            }}
-          >
+          <View style={styles.centerColumn}>
             {isFinished ? (
-              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                <Text style={{ fontSize: 28, fontWeight: 'bold', color: '#E0E0E0' }}>
-                  {matchData.score_home}
-                </Text>
-                <Text
-                  style={{
-                    fontSize: 28,
-                    fontWeight: 'bold',
-                    color: '#E0E0E0',
-                    marginHorizontal: 8,
-                  }}
-                >
-                  -
-                </Text>
-                <Text style={{ fontSize: 28, fontWeight: 'bold', color: '#E0E0E0' }}>
-                  {matchData.score_away}
-                </Text>
+              <View style={styles.scoreCard}>
+                <View style={styles.scoreRow}>
+                  <Text style={styles.scoreText}>{matchData.score_home}</Text>
+                  <Text style={styles.scoreSeparator}>-</Text>
+                  <Text style={styles.scoreText}>{matchData.score_away}</Text>
+                </View>
               </View>
             ) : (
-              <Text style={{ fontSize: 28, fontWeight: 'bold', color: '#E0E0E0' }}>-</Text>
+              <View style={[styles.scoreCard, styles.scoreCardColumn]}>
+                <View style={styles.dateStack}>
+                  <Text style={styles.dateText}>{formattedDateShort}</Text>
+                  <Text style={styles.timeText}>{formattedTime}</Text>
+                </View>
+              </View>
             )}
           </View>
 
-          <View style={{ flex: 1, alignItems: 'center' }}>
+          <View style={styles.teamColumn}>
             <TouchableRipple
               onPress={() => router.push(`/team/${matchData.away_team_id}`)}
-              style={{ borderRadius: 8 }}
+              style={styles.logoButton}
             >
               <Image
                 source={{ uri: matchData.away_team?.logo ?? undefined }}
-                style={{ width: 64, height: 64 }}
+                style={styles.teamLogo}
                 contentFit="contain"
                 cachePolicy="memory-disk"
                 transition={1000}
               />
             </TouchableRipple>
-            <Text
-              style={{
-                marginTop: 8,
-                fontWeight: '500',
-                color: '#E0E0E0',
-                textAlign: 'center',
-                minHeight: 40,
-              }}
-              numberOfLines={2}
-            >
+            <Text style={styles.teamName} numberOfLines={2}>
               {matchData.away_team?.name}
             </Text>
-            {isFinished && (
-              <View style={{ alignItems: 'center', marginTop: 4, paddingHorizontal: 0 }}>
-                {matchEvents.away.map((event, index) => (
-                  <View
-                    key={index}
-                    style={{
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      justifyContent: 'flex-start',
-                      marginBottom: 6,
-                      minHeight: 24,
-                      width: '100%',
-                      marginLeft: -8,
-                    }}
-                  >
-                    <View
-                      style={{
-                        marginRight: 8,
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        width: 16,
-                        height: 16,
-                      }}
-                    >
-                      <EventIcon typeId={event.type ?? 0} size="small" />
-                    </View>
-                    <View style={{ flex: 1, minWidth: 0 }}>
-                      <View
-                        style={{
-                          flexDirection: 'row',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                        }}
-                      >
-                        <Text
-                          style={{ color: '#E0E0E0', fontSize: 11, flex: 1, marginRight: 4 }}
-                          numberOfLines={2}
-                          ellipsizeMode="tail"
-                        >
-                          {formatPlayerName(event.display_name || event.name)}
-                        </Text>
-                        <Text
-                          style={{
-                            color: '#E0E0E0',
-                            fontSize: 11,
-                            fontWeight: '500',
-                            minWidth: 25,
-                            textAlign: 'right',
-                          }}
-                        >
-                          {event.minute}&apos;
-                        </Text>
-                      </View>
-                    </View>
-                  </View>
-                ))}
-              </View>
-            )}
           </View>
         </View>
 
-        <View style={{ alignItems: 'center', marginTop: 24 }}>
-          <Text style={{ fontWeight: '500', color: '#E0E0E0', marginRight: 4, fontSize: 12 }}>
-            Arbitro:
-          </Text>
-          <TouchableRipple
-            onPress={() => {
-              if (matchData?.referee_id) {
-                router.push(`/referee/${matchData.referee_id}`);
-              }
-            }}
-            style={{ borderRadius: 6 }}
-          >
-            <Text style={{ color: '#E0E0E0', fontSize: 12, marginTop: 2 }}>
-              {matchData?.referee?.common_name || 'Informazione non disponibile'}
+        {isFinished ? (
+          <View style={styles.scorersRow}>
+            <View style={styles.eventsWrap}>
+              {visibleHomeEvents.map((event, index) => (
+                <View key={index} style={styles.eventRow}>
+                  <View style={styles.eventIconWrap}>
+                    <EventIcon typeId={event.type ?? 0} size="small" />
+                  </View>
+                  <View style={styles.eventTextWrap}>
+                    <View style={styles.eventTextRow}>
+                      <Text style={styles.eventName} numberOfLines={2} ellipsizeMode="tail">
+                        {formatPlayerName(event.display_name || event.name)}
+                      </Text>
+                      <Text style={styles.eventMinute}>{event.minute}&apos;</Text>
+                    </View>
+                  </View>
+                </View>
+              ))}
+            </View>
+            <View style={styles.scorersSpacer} />
+            <View style={styles.awayEventsWrap}>
+              {visibleAwayEvents.map((event, index) => (
+                <View key={index} style={styles.awayEventRow}>
+                  <View style={styles.eventIconWrap}>
+                    <EventIcon typeId={event.type ?? 0} size="small" />
+                  </View>
+                  <View style={styles.eventTextWrap}>
+                    <View style={styles.eventTextRow}>
+                      <Text style={styles.eventName} numberOfLines={2} ellipsizeMode="tail">
+                        {formatPlayerName(event.display_name || event.name)}
+                      </Text>
+                      <Text style={styles.eventMinute}>{event.minute}&apos;</Text>
+                    </View>
+                  </View>
+                </View>
+              ))}
+            </View>
+            {hasMoreScorers ? (
+              <TouchableRipple
+                onPress={() => setShowAllScorers((prev) => !prev)}
+                style={styles.chevronsRow}
+              >
+                {showAllScorers ? (
+                  <ChevronsUp size={22} color={textPrimary} />
+                ) : (
+                  <ChevronsDown size={22} color={textPrimary} />
+                )}
+              </TouchableRipple>
+            ) : null}
+          </View>
+        ) : null}
+
+        <View style={styles.divider} />
+        <View style={styles.infoRow}>
+          <View style={styles.infoCell}>
+            <Image source={WHISTLE_ICON_WHITE} style={styles.infoIcon} contentFit="contain" />
+            {matchData.referee_id ? (
+              <TouchableRipple
+                onPress={() => router.push(`/referee/${matchData.referee_id}`)}
+                style={styles.infoButton}
+              >
+                <Text style={styles.infoValue} numberOfLines={1}>
+                  {refereeLabel}
+                </Text>
+              </TouchableRipple>
+            ) : (
+              <Text style={styles.infoValue} numberOfLines={1}>
+                {refereeLabel}
+              </Text>
+            )}
+          </View>
+          <View style={styles.infoCell}>
+            <Image source={STADIUM_ICON_WHITE} style={styles.infoIcon} contentFit="contain" />
+            <Text style={styles.infoValue} numberOfLines={1}>
+              {stadiumLabel}
             </Text>
-          </TouchableRipple>
+          </View>
         </View>
-      </View>
+      </LinearGradient>
     </View>
   );
 }

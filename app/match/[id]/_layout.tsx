@@ -1,13 +1,18 @@
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-nocheck
 import { router, Slot, useLocalSearchParams } from 'expo-router';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
-import { MatchData, MatchEventItem, MatchEvents, MatchProvider } from '@/app-lib/match/MatchContext';
+import {
+  MatchData,
+  MatchEventItem,
+  MatchEvents,
+  MatchProvider,
+} from '@/app-lib/match/MatchContext';
 import { MatchHeader } from '@/app-lib/match/MatchHeader';
 import { supabase } from '@/core/supabase';
-import { leagueTokens } from '@/modules/leagues/detail/constants/tokens';
+import { useAppTheme } from '@/core/theme';
 
 export default function MatchDetailLayout() {
   const { id } = useLocalSearchParams();
@@ -15,10 +20,47 @@ export default function MatchDetailLayout() {
   const [matchData, setMatchData] = useState<MatchData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const theme = useAppTheme();
   const [matchEvents, setMatchEvents] = useState<MatchEvents>({
     home: [],
     away: [],
   });
+  const styles = useMemo(
+    () =>
+      StyleSheet.create({
+        backButton: {
+          backgroundColor: theme.colors.accent,
+          borderRadius: theme.radius.sm,
+          marginTop: theme.spacing.md,
+          paddingHorizontal: theme.spacing.lg,
+          paddingVertical: theme.spacing.sm,
+        },
+        backButtonText: {
+          color: theme.colors.accentContrast,
+          fontFamily: theme.textVariants.label.fontFamily,
+        },
+        center: {
+          alignItems: 'center',
+          flex: 1,
+          justifyContent: 'center',
+        },
+        errorText: {
+          color: theme.colors.textMuted,
+        },
+        flex: {
+          flex: 1,
+        },
+        loadingText: {
+          color: theme.colors.textPrimary,
+          marginTop: theme.spacing.sm,
+        },
+        root: {
+          backgroundColor: theme.colors.background,
+          flex: 1,
+        },
+      }),
+    [theme],
+  );
 
   const fetchMatchData = async () => {
     if (!supabase || !matchId) return;
@@ -35,9 +77,10 @@ export default function MatchDetailLayout() {
         .select(
           `
             *,
-            home_team:teams!home_team_id(id, name, logo),
+            home_team:teams!home_team_id(id, name, logo, venue_name),
             away_team:teams!away_team_id(id, name, logo),
-            referee:referees(id, common_name)
+            referee:referees(id, common_name),
+            league:leagues(id, name, season, current_season_name)
           `,
         )
         .eq('id', matchId)
@@ -76,8 +119,14 @@ export default function MatchDetailLayout() {
 
         const homeEvents: MatchEventItem[] = [];
         const awayEvents: MatchEventItem[] = [];
-        const homePlayerGoals: Record<number, MatchEventItem & { minutes: Array<number | string> }> = {};
-        const awayPlayerGoals: Record<number, MatchEventItem & { minutes: Array<number | string> }> = {};
+        const homePlayerGoals: Record<
+          number,
+          MatchEventItem & { minutes: Array<number | string> }
+        > = {};
+        const awayPlayerGoals: Record<
+          number,
+          MatchEventItem & { minutes: Array<number | string> }
+        > = {};
 
         eventsData?.forEach((event) => {
           if (!event.player_id) {
@@ -133,6 +182,14 @@ export default function MatchDetailLayout() {
           });
         });
 
+        const getMinuteSortValue = (value: number | string) => {
+          if (typeof value === 'number') return value;
+          const numbers = String(value).match(/\d+/g);
+          return numbers?.length ? Number(numbers[0]) : 0;
+        };
+        homeEvents.sort((a, b) => getMinuteSortValue(a.minute) - getMinuteSortValue(b.minute));
+        awayEvents.sort((a, b) => getMinuteSortValue(a.minute) - getMinuteSortValue(b.minute));
+
         setMatchEvents({ home: homeEvents, away: awayEvents });
       }
     } catch (_err) {
@@ -144,14 +201,13 @@ export default function MatchDetailLayout() {
 
   useEffect(() => {
     fetchMatchData();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [matchId]);
 
   if (loading) {
     return (
       <View style={styles.root}>
         <View style={styles.center}>
-          <ActivityIndicator size="large" color={leagueTokens.colors.highlight} />
+          <ActivityIndicator size="large" color={theme.colors.accent} />
           <Text style={styles.loadingText}>Caricamento partita...</Text>
         </View>
       </View>
@@ -165,10 +221,7 @@ export default function MatchDetailLayout() {
           <Text style={styles.errorText}>
             {error || 'Nessun dato disponibile per questa partita'}
           </Text>
-          <TouchableOpacity
-            style={styles.backButton}
-            onPress={() => router.back()}
-          >
+          <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
             <Text style={styles.backButtonText}>Torna Indietro</Text>
           </TouchableOpacity>
         </View>
@@ -176,7 +229,14 @@ export default function MatchDetailLayout() {
     );
   }
 
-  const isFinished = matchData.status === 'FT';
+  const statusValue = String(matchData.status ?? '')
+    .trim()
+    .toUpperCase();
+  const isFinished =
+    statusValue === 'FT' ||
+    statusValue === 'AET' ||
+    statusValue === 'PEN' ||
+    statusValue.startsWith('FT');
 
   return (
     <View style={styles.root}>
@@ -197,36 +257,3 @@ export default function MatchDetailLayout() {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  backButton: {
-    backgroundColor: leagueTokens.colors.highlight,
-    borderRadius: 8,
-    marginTop: 16,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-  },
-  backButtonText: {
-    color: leagueTokens.colors.background,
-    fontWeight: 'bold',
-  },
-  center: {
-    alignItems: 'center',
-    flex: 1,
-    justifyContent: 'center',
-  },
-  errorText: {
-    color: leagueTokens.colors.cardMuted,
-  },
-  flex: {
-    flex: 1,
-  },
-  loadingText: {
-    color: leagueTokens.colors.text,
-    marginTop: 8,
-  },
-  root: {
-    backgroundColor: leagueTokens.colors.background,
-    flex: 1,
-  },
-});

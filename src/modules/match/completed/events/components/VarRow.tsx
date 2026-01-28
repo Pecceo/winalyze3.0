@@ -4,11 +4,11 @@
 // Utilizzo: Usata dalla lista eventi quando l'evento ha type VAR.
 
 // Import librerie di base
-import React, { memo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import React, { memo, useMemo } from 'react';
+import { Text, View } from 'react-native';
 
-// Import componenti/moduli interni
-import { colors, spacing } from '../constants/ui';
+import { useAppTheme } from '@/core/theme';
+
 import { me } from '../i18n/register';
 import type { RawEvent } from '../types';
 import { EVENT_TYPE, formatMinuteLabel } from '../utils/events';
@@ -23,36 +23,40 @@ interface Props {
 }
 
 function Row({ event }: Props) {
+  const theme = useAppTheme();
+  const styles = useMemo(
+    () =>
+      ({
+        container: {
+          alignItems: 'center',
+          flexDirection: 'row',
+          justifyContent: 'center',
+          paddingVertical: theme.spacing.sm,
+          width: '100%',
+        },
+        label: {
+          color: theme.colors.info,
+          fontFamily: theme.textVariants.label.fontFamily,
+          fontSize: theme.fontSizes.sm,
+          marginLeft: theme.spacing.sm,
+        },
+        minute: {
+          color: theme.colors.textPrimary,
+          fontFamily: theme.textVariants.label.fontFamily,
+          marginRight: theme.spacing.xs,
+        },
+      }) as const,
+    [theme],
+  );
   // Stato e variabili locali (derivati dall'evento)
   if (event?.type?.id !== EVENT_TYPE.VAR) return null;
   return (
     <View style={styles.container}>
       <Text style={styles.minute}>{formatMinuteLabel(event.minute)}</Text>
       <EventIcon typeId={EVENT_TYPE.VAR} size="medium" />
-      <Text style={styles.label}>{me('var', 'VAR')}</Text>
+      <Text style={styles.label}>{me('var.label', 'VAR')}</Text>
     </View>
   );
 }
 // Esportazioni: VarRow è memoizzata per ridurre i re-render nella lista eventi.
 export const VarRow = memo(Row);
-
-const styles = StyleSheet.create({
-  container: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'center',
-    paddingVertical: spacing.sm,
-    width: '100%',
-  },
-  label: {
-    color: colors.var,
-    fontSize: 14,
-    fontWeight: '500',
-    marginLeft: spacing.sm,
-  },
-  minute: {
-    color: colors.text,
-    fontWeight: 'bold',
-    marginRight: spacing.sm,
-  },
-});

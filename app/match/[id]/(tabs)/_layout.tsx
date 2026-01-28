@@ -3,25 +3,53 @@ import { withLayoutContext } from 'expo-router';
 import React from 'react';
 
 import { useMatchContext } from '@/app-lib/match/MatchContext';
+import { useAppTheme } from '@/core/theme';
 
 const TopTabs = withLayoutContext(createMaterialTopTabNavigator().Navigator);
 
+const withAlpha = (hex: string, alpha: number): string => {
+  const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+  if (!m) return hex;
+  const r = parseInt(m[1], 16);
+  const g = parseInt(m[2], 16);
+  const b = parseInt(m[3], 16);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+};
+
 export default function MatchTabsLayout() {
   const match = useMatchContext();
+  const theme = useAppTheme();
 
   if (!match || match.loading) {
     return null;
   }
 
+  const brandBlue = theme.colors.matchBrand ?? theme.colors.info;
   const screenOptions = {
-    tabBarStyle: { backgroundColor: '#272C32' },
-    sceneContainerStyle: { backgroundColor: '#272C32' },
-    tabBarIndicatorStyle: { backgroundColor: '#00FF88' },
-    tabBarActiveTintColor: '#E0E0E0',
-    tabBarInactiveTintColor: 'rgba(224, 224, 224, 0.6)',
+    tabBarStyle: {
+      backgroundColor: brandBlue,
+      borderBottomWidth: 0,
+      borderBottomColor: 'transparent',
+      borderTopWidth: 0,
+      borderTopColor: 'transparent',
+      elevation: 0,
+      shadowColor: 'transparent',
+      shadowOpacity: 0,
+      shadowRadius: 0,
+      shadowOffset: { width: 0, height: 0 },
+    },
+    sceneContainerStyle: { backgroundColor: theme.colors.transparent },
+    tabBarIndicatorStyle: { backgroundColor: theme.colors.white },
+    tabBarActiveTintColor: theme.colors.white,
+    tabBarInactiveTintColor: withAlpha(theme.colors.white, 0.6),
+    swipeEnabled: false,
     tabBarScrollEnabled: true,
     tabBarItemStyle: { width: 'auto' },
-    tabBarLabelStyle: { fontSize: 12, textTransform: 'none' },
+    tabBarLabelStyle: {
+      fontFamily: theme.textVariants.tabLabel.fontFamily,
+      fontSize: theme.textVariants.tabLabel.fontSize,
+      textTransform: 'none',
+    },
   };
 
   if (match.isFinished) {

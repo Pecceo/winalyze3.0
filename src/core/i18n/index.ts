@@ -29,8 +29,10 @@ const resources: Record<Locale, { translation: Record<string, string> }> = {
 
       // Match - Upcoming Compare
       'match.prematch.compare.loading': 'Caricamento confronto...',
-      'match.prematch.compare.error.generic': 'Si è verificato un errore durante il caricamento delle statistiche',
-      'match.prematch.compare.error.timeout': 'Timeout nel caricamento delle statistiche. Riprova più tardi.',
+      'match.prematch.compare.error.generic':
+        'Si è verificato un errore durante il caricamento delle statistiche',
+      'match.prematch.compare.error.timeout':
+        'Timeout nel caricamento delle statistiche. Riprova più tardi.',
       'match.prematch.compare.error.unavailable': 'Servizio non disponibile',
       'match.prematch.compare.filters.all': 'Tutte',
       'match.prematch.compare.filters.last5': 'Ultime 5',
@@ -66,7 +68,8 @@ const resources: Record<Locale, { translation: Record<string, string> }> = {
         'La funzione è temporaneamente disabilitata per questo incontro.',
       'match.ballCoordinates.loading': 'Caricamento coordinate dei tiri...',
       'match.ballCoordinates.error.generic': 'Non è stato possibile caricare i dati dei tiri.',
-      'match.ballCoordinates.error.tryAgain': 'Riprova più tardi: i dati verranno presto aggiornati.',
+      'match.ballCoordinates.error.tryAgain':
+        'Riprova più tardi: i dati verranno presto aggiornati.',
       'match.ballCoordinates.tableMissing.title': 'Dati non sincronizzati',
       'match.ballCoordinates.tableMissing.subtitle':
         'Le coordinate non sono ancora disponibili per questo match. Torna più tardi.',
@@ -76,7 +79,7 @@ const resources: Record<Locale, { translation: Record<string, string> }> = {
       'match.ballCoordinates.outcome.save': 'Parata',
       'match.ballCoordinates.outcome.miss': 'Tiro fuori',
       'match.ballCoordinates.outcome.block': 'Tiro murato',
-  'match.ballCoordinates.outcome.post': 'Palo / traversa',
+      'match.ballCoordinates.outcome.post': 'Palo / traversa',
       'match.ballCoordinates.outcome.assisted': 'Assistito',
       'match.ballCoordinates.situation.freeKick': 'Punizione',
       'match.ballCoordinates.situation.setPiece': 'Palla inattiva',
@@ -97,9 +100,14 @@ const resources: Record<Locale, { translation: Record<string, string> }> = {
       'match.ballCoordinates.navigator.prev': 'Tiro precedente',
       'match.ballCoordinates.navigator.next': 'Tiro successivo',
       'match.ballCoordinates.navigator.label': 'Tiro {x} di {y}',
-  'match.ballCoordinates.a11y.marker': 'Tiro al minuto {m}, esito {o}',
-  'match.ballCoordinates.a11y.modalOpened': 'Dettagli tiro aperti',
-  'match.ballCoordinates.a11y.modalClosed': 'Dettagli tiro chiusi',
+      'match.ballCoordinates.a11y.marker': 'Tiro al minuto {m}, esito {o}',
+      'match.ballCoordinates.a11y.modalOpened': 'Dettagli tiro aperti',
+      'match.ballCoordinates.a11y.modalClosed': 'Dettagli tiro chiusi',
+
+      // Match - Header
+      'match.header.leagueUnknown': 'Campionato',
+      'match.header.seasonLabel': 'Stagione {{season}}',
+      'match.header.roundLabel': 'Giornata {{round}}',
 
       // Match - Upcoming Combined Formations
       'match.upcoming.combined.title_official': 'Formazioni ufficiali',
@@ -125,7 +133,8 @@ const resources: Record<Locale, { translation: Record<string, string> }> = {
       'match.upcoming.combined.nearby.fouled': 'Falli subiti giocatori vicini',
       'match.upcoming.combined.nearby.fouls': 'Falli fatti giocatori vicini',
       'match.upcoming.combined.nearby.tackles': 'Contrasti giocatori vicini',
-      'match.upcoming.combined.select_player': 'Seleziona un giocatore per visualizzare le statistiche',
+      'match.upcoming.combined.select_player':
+        'Seleziona un giocatore per visualizzare le statistiche',
       'match.upcoming.combined.predictions.header': 'Previsioni',
       'match.upcoming.combined.predictions.cta': 'Genera previsioni',
       'match.upcoming.combined.predictions.generating': 'Generazione previsioni…',
@@ -226,14 +235,14 @@ const resources: Record<Locale, { translation: Record<string, string> }> = {
       'player.statistics.fields.possession_lost': 'Palle perse',
       'player.statistics.fields.ball_recovery': 'Palle recuperate',
       'player.statistics.fields.saves': 'Parate',
-  'player.statistics.filters.home': 'Casa',
-  'player.statistics.filters.away': 'Trasferta',
+      'player.statistics.filters.home': 'Casa',
+      'player.statistics.filters.away': 'Trasferta',
 
       // Common
       'common.vs': 'VS',
       'common.backSymbol': '<',
-  'common.back': 'Indietro',
-  'common.unknown': 'Sconosciuto',
+      'common.back': 'Indietro',
+      'common.unknown': 'Sconosciuto',
       'common.errorTitle': 'Errore',
       'common.retry': 'Riprova',
       'common.loading': 'Caricamento in corso...',
@@ -264,7 +273,8 @@ const resources: Record<Locale, { translation: Record<string, string> }> = {
       // Match - Upcoming Compare
       'match.prematch.compare.loading': 'Loading comparison...',
       'match.prematch.compare.error.generic': 'An error occurred while loading statistics',
-      'match.prematch.compare.error.timeout': 'Timeout while loading statistics. Please try again later.',
+      'match.prematch.compare.error.timeout':
+        'Timeout while loading statistics. Please try again later.',
       'match.prematch.compare.error.unavailable': 'Service unavailable',
       'match.prematch.compare.filters.all': 'All',
       'match.prematch.compare.filters.last5': 'Last 5',
@@ -296,7 +306,8 @@ const resources: Record<Locale, { translation: Record<string, string> }> = {
 
       // Match - Ball Coordinates
       'match.ballCoordinates.disabled': 'Shot coordinates unavailable',
-      'match.ballCoordinates.disabled.subtitle': 'The feature is temporarily disabled for this match.',
+      'match.ballCoordinates.disabled.subtitle':
+        'The feature is temporarily disabled for this match.',
       'match.ballCoordinates.loading': 'Loading shot coordinates...',
       'match.ballCoordinates.error.generic': 'We could not load the shot data.',
       'match.ballCoordinates.error.tryAgain': 'Please try again later while we refresh the data.',
@@ -330,9 +341,14 @@ const resources: Record<Locale, { translation: Record<string, string> }> = {
       'match.ballCoordinates.navigator.prev': 'Previous shot',
       'match.ballCoordinates.navigator.next': 'Next shot',
       'match.ballCoordinates.navigator.label': 'Shot {x} of {y}',
-  'match.ballCoordinates.a11y.marker': 'Shot at minute {m}, outcome {o}',
-  'match.ballCoordinates.a11y.modalOpened': 'Shot details opened',
-  'match.ballCoordinates.a11y.modalClosed': 'Shot details closed',
+      'match.ballCoordinates.a11y.marker': 'Shot at minute {m}, outcome {o}',
+      'match.ballCoordinates.a11y.modalOpened': 'Shot details opened',
+      'match.ballCoordinates.a11y.modalClosed': 'Shot details closed',
+
+      // Match - Header
+      'match.header.leagueUnknown': 'League',
+      'match.header.seasonLabel': 'Season {{season}}',
+      'match.header.roundLabel': 'Matchday {{round}}',
 
       // Match - Upcoming Combined Formations
       'match.upcoming.combined.title_official': 'Official lineups',
@@ -459,14 +475,14 @@ const resources: Record<Locale, { translation: Record<string, string> }> = {
       'player.statistics.fields.possession_lost': 'Possession Lost',
       'player.statistics.fields.ball_recovery': 'Ball Recoveries',
       'player.statistics.fields.saves': 'Saves',
-  'player.statistics.filters.home': 'Home',
-  'player.statistics.filters.away': 'Away',
+      'player.statistics.filters.home': 'Home',
+      'player.statistics.filters.away': 'Away',
 
       // Common
       'common.vs': 'VS',
       'common.backSymbol': '<',
-  'common.back': 'Back',
-  'common.unknown': 'Unknown',
+      'common.back': 'Back',
+      'common.unknown': 'Unknown',
       'common.errorTitle': 'Error',
       'common.retry': 'Retry',
       'common.loading': 'Loading...',
@@ -509,11 +525,7 @@ export function getLocale(): Locale {
   return currentLocale;
 }
 
-export function t(
-  key: string,
-  fallback?: string,
-  params?: Record<string, unknown>,
-): string {
+export function t(key: string, fallback?: string, params?: Record<string, unknown>): string {
   ensureI18nInit(i18next);
   return i18nT(key, { defaultValue: fallback ?? key, ...(params ?? {}) }) as string;
 }

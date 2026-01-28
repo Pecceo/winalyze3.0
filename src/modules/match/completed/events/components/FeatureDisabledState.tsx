@@ -2,36 +2,38 @@
 // Descrizione: Stato UI quando la feature "Match Completed Events" è disabilitata via feature flag.
 // Responsabilità: Comunicare all'utente che la sezione eventi non è disponibile.
 
-import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import React, { useMemo } from 'react';
+import { Text, View } from 'react-native';
 
-import { colors, spacing } from '../constants/ui';
+import { useAppTheme } from '@/core/theme';
+
 import { me } from '../i18n/register';
 
 export function FeatureDisabledState() {
+  const theme = useAppTheme();
+  const styles = useMemo(
+    () =>
+      ({
+        container: {
+          padding: theme.spacing.lg,
+        },
+        subtitle: {
+          color: theme.colors.textPrimary,
+          textAlign: 'center',
+        },
+        title: {
+          color: theme.colors.textPrimary,
+          fontFamily: theme.textVariants.label.fontFamily,
+          fontSize: theme.fontSizes.lg,
+          marginBottom: theme.spacing.lg,
+        },
+      }) as const,
+    [theme],
+  );
   return (
     <View style={styles.container}>
       <Text style={styles.title}>{me('title', 'Eventi')}</Text>
-      <Text style={styles.subtitle}>
-        {me('disabled', 'Funzione temporaneamente disabilitata')}
-      </Text>
+      <Text style={styles.subtitle}>{me('disabled', 'Funzione temporaneamente disabilitata')}</Text>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    backgroundColor: colors.bg,
-    padding: spacing.lg,
-  },
-  subtitle: {
-    color: colors.text,
-    textAlign: 'center',
-  },
-  title: {
-    color: colors.text,
-    fontSize: 18,
-    fontWeight: '500',
-    marginBottom: spacing.lg,
-  },
-});

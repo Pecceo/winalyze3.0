@@ -1,14 +1,54 @@
-import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import React, { useMemo } from 'react';
+import { View } from 'react-native';
 
-const styles = StyleSheet.create({
-  content: { flex: 1 },
-  root: { backgroundColor: '#272C32', flex: 1 },
-});
+import { useAppTheme } from '@/core/theme';
+const TINT_ALPHA = 1;
+const TINT_HEIGHT = 200;
+
+const withAlpha = (hex: string, alpha: number): string => {
+  const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+  if (!m) return hex;
+  const r = parseInt(m[1], 16);
+  const g = parseInt(m[2], 16);
+  const b = parseInt(m[3], 16);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+};
 
 export function MatchTabFrame({ children }: { children: React.ReactNode }) {
+  const theme = useAppTheme();
+  const tintColor = useMemo(
+    () => withAlpha(theme.colors.matchBrand ?? theme.colors.info, TINT_ALPHA),
+    [theme],
+  );
+  const styles = useMemo(
+    () => ({
+      content: { flex: 1, zIndex: 1 },
+      root: {
+        backgroundColor: theme.colors.transparent,
+        flex: 1,
+        position: 'relative' as const,
+      },
+      tintOverlay: {
+        height: TINT_HEIGHT,
+        left: 0,
+        position: 'absolute' as const,
+        right: 0,
+        top: 0,
+      },
+    }),
+    [theme],
+  );
+
   return (
     <View style={styles.root}>
+      <LinearGradient
+        colors={[tintColor, theme.colors.transparent]}
+        end={{ x: 0.5, y: 1 }}
+        pointerEvents="none"
+        start={{ x: 0.5, y: 0 }}
+        style={styles.tintOverlay}
+      />
       <View style={styles.content}>{children}</View>
     </View>
   );

@@ -6,6 +6,18 @@
 import React, { memo, useMemo } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 
+/* eslint-disable @typescript-eslint/no-require-imports */
+const GOAL_ICON = require('@/assets/images/goal.png');
+const MISSED_PENALTY_ICON = require('@/assets/images/missed-penalty.png');
+const OWN_GOAL_ICON = require('@/assets/images/own-goal.png');
+const PENALTY_ICON = require('@/assets/images/penalty.png');
+const RED_CARD_ICON = require('@/assets/images/red-card.png');
+const SECOND_YELLOW_ICON = require('@/assets/images/second-yellow.png');
+const SUBSTITUTION_ICON = require('@/assets/images/substitution.png');
+const VAR_ICON = require('@/assets/images/var.png');
+const YELLOW_CARD_ICON = require('@/assets/images/yellow-card.png');
+/* eslint-enable @typescript-eslint/no-require-imports */
+
 const colors = {
   fallbackBg: '#e5e7eb',
   fallbackText: '#4b5563',
@@ -31,28 +43,28 @@ export const EventIcon = memo(function EventIcon({ typeId, size = 'small' }: Eve
   const iconSource = useMemo(() => {
     switch (typeId) {
       case 14:
-        return { uri: 'https://i.ibb.co/Q3gNN6gs/GOL.png' } as const;
+        return GOAL_ICON;
       case 15:
-        return { uri: 'https://i.ibb.co/QBx3MhM/AUTOGOL.png' } as const;
+        return OWN_GOAL_ICON;
       case 16:
-        return { uri: 'https://i.ibb.co/tT36T9gh/RIGORE.png' } as const;
+        return PENALTY_ICON;
       case 17:
-        return { uri: 'https://i.ibb.co/Zz0XPSSB/RIGORE-SBAGLIATO.png' } as const;
+        return MISSED_PENALTY_ICON;
       case 18:
       case 22:
-        return { uri: 'https://i.ibb.co/7xfbFdNZ/SOSTITUZIONE.png' } as const;
+        return SUBSTITUTION_ICON;
       case 19:
-        return { uri: 'https://i.ibb.co/bgJdZ5rL/CARTELLINO-GIALLO.png' } as const;
+        return YELLOW_CARD_ICON;
       case 20:
       case 1608:
       case 1610:
       case 1611:
       case 1612:
-        return { uri: 'https://i.ibb.co/gMQzyT9F/CARTELLINO-ROSSO.png' } as const;
+        return RED_CARD_ICON;
       case 21:
-        return { uri: 'https://i.ibb.co/kgp7F0cy/DOPPIO-CARTELLINO-GIALLO.png' } as const;
+        return SECOND_YELLOW_ICON;
       case 10:
-        return { uri: 'https://i.ibb.co/fdMKnwNF/VAR.png' } as const;
+        return VAR_ICON;
       case 23:
       case 587:
       case 1918:
@@ -66,7 +78,7 @@ export const EventIcon = memo(function EventIcon({ typeId, size = 'small' }: Eve
       case 1916:
       case 598:
       case 557:
-        return { uri: 'https://i.ibb.co/Pv8DgxM6/INFORTUNIO.png' } as const;
+        return null;
       case 1609:
       case 1613:
       case 1614:
@@ -75,7 +87,7 @@ export const EventIcon = memo(function EventIcon({ typeId, size = 'small' }: Eve
       case 1617:
       case 1618:
       case 1619:
-        return { uri: 'https://i.ibb.co/zT0fLRQb/INDISPONIBILE.png' } as const;
+        return null;
       default:
         return null;
     }

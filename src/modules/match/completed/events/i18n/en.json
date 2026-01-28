@@ -3,7 +3,13 @@
   "disabled": "Feature temporarily disabled",
   "loading": "Loading events...",
   "empty": "No events available",
-  "var": "VAR",
+  "var": {
+    "label": "VAR",
+    "penalty_assigned": "Penalty awarded for {{team}}",
+    "goal_disallowed_foul": "Goal disallowed for {{team}} due to a foul by {{player}}",
+    "goal_disallowed_handball": "Goal disallowed for {{team}} due to handball by {{player}}",
+    "goal_disallowed_offside": "Goal disallowed for {{team}} due to offside by {{player}}"
+  },
   "error": {
     "generic": "Something went wrong"
   },

@@ -33,7 +33,7 @@ describe('StatsList', () => {
 
     const { getByText, getByTestId, getByRole, getByLabelText } = render(<StatsList data={data} />);
 
-    expect(getByText('Tiri')).toBeTruthy();
+    expect(getByText('Tiri Totali')).toBeTruthy();
     expect(getByText('7')).toBeTruthy();
     expect(getByText('9')).toBeTruthy();
     expect(getByText('60%')).toBeTruthy();

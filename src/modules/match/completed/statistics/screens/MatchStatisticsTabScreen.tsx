@@ -5,7 +5,7 @@
 
 // Import librerie di base
 import React, { useEffect, useMemo, useRef } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { View } from 'react-native';
 
 // Import helper/utilità
 import { track } from '@/core/analytics';
@@ -17,10 +17,6 @@ import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 // Import componenti/moduli interni
 import { LoadingState } from '../components/LoadingState';
 import { StatsList } from '../components/StatsList';
-import {
-  MATCH_STATISTICS_TITLE_FALLBACK,
-  MATCH_STATISTICS_TITLE_I18N_KEY,
-} from '../constants/statDefinitions';
 // Import hooks
 import { useMatchStatistics } from '../hooks/useMatchStatistics';
 import { registerMatchStatisticsI18n, ms } from '../i18n/register';
@@ -98,15 +94,10 @@ export function MatchStatisticsTabScreen({ fixtureId }: { fixtureId: string | nu
 
   const styles = useMemo(
     () =>
-      StyleSheet.create({
+      ({
         container: { backgroundColor: theme.colors.transparent, flex: 1 },
-        header: { padding: theme.spacing.lg },
-        title: {
-          color: theme.colors.textPrimary,
-          fontFamily: theme.textVariants.label.fontFamily,
-          fontSize: theme.fontSizes.lg,
-        },
-      }),
+        headerSpacer: { height: theme.spacing.xs },
+      }) as const,
     [theme],
   );
 
@@ -128,11 +119,7 @@ export function MatchStatisticsTabScreen({ fixtureId }: { fixtureId: string | nu
       renderEmpty={() => <AppEmptyState title={ms('empty', 'Nessuna statistica disponibile')} />}
     >
       <View style={styles.container}>
-        <View style={styles.header}>
-          <Text style={styles.title}>
-            {ms(MATCH_STATISTICS_TITLE_I18N_KEY, MATCH_STATISTICS_TITLE_FALLBACK)}
-          </Text>
-        </View>
+        <View style={styles.headerSpacer} />
 
         <StatsList data={stats} />
       </View>

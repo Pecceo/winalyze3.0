@@ -17,13 +17,11 @@ jest.mock('@/core/i18n', () => ({
 describe('StatsRow', () => {
   it('renders count values and label', () => {
     const { getByText, getByTestId } = render(
-      <StatsRow
-        item={{ key: 'shots', i18nKey: 'fields.shots', home: 10, away: 8 }}
-      />,
+      <StatsRow item={{ key: 'shots', i18nKey: 'fields.shots', home: 10, away: 8 }} />,
     );
 
     expect(getByText('10')).toBeTruthy();
-    expect(getByText('Tiri')).toBeTruthy();
+    expect(getByText('Tiri Totali')).toBeTruthy();
     expect(getByText('8')).toBeTruthy();
     expect(getByTestId('match-statistics-row-shots')).toBeTruthy();
   });

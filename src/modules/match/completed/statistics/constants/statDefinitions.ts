@@ -13,7 +13,7 @@ export const MATCH_STATISTICS_TITLE_FALLBACK = 'Statistiche';
 
 export const STAT_LABEL_FALLBACKS: Record<StatKey, string> = {
   possession: 'Possesso',
-  shots: 'Tiri',
+  shots: 'Tiri Totali',
   shots_on_target: 'Tiri in porta',
   shots_inside: 'Tiri in area',
   shots_outside: 'Tiri fuori area',

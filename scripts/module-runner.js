@@ -82,6 +82,22 @@ const MODULES = {
     },
   },
 
+  'match-completed-statistics': {
+    eslint: { args: ['src/modules/match/completed/statistics/**/*.{ts,tsx}'] },
+    tsc: { args: ['-p', 'tsconfig.module-match-completed-statistics.json', '--noEmit'] },
+    jest: {
+      args: [
+        '--config',
+        'jest.config.cjs',
+        '--ci',
+        '--runInBand',
+        '--detectOpenHandles',
+        '--testPathPatterns=src/modules/match/completed/statistics/__tests__',
+      ],
+      env: { JEST_COVERAGE_SCOPE: 'src/modules/match/completed/statistics' },
+    },
+  },
+
   'match-upcoming-analysis': {
     eslint: { args: ['src/modules/match/upcoming/analysis/**/*.{ts,tsx}'] },
     tsc: { args: ['-p', 'tsconfig.module-match-upcoming-analysis.json', '--noEmit'] },

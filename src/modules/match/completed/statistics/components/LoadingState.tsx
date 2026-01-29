@@ -5,7 +5,7 @@
 
 // Import librerie di base
 import React, { useMemo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { useAppTheme } from '@/core/theme';
 
@@ -21,28 +21,28 @@ export function LoadingState() {
   const rows = Array.from({ length: 6 });
   const styles = useMemo(
     () =>
-      StyleSheet.create({
+      ({
         bar: {
           backgroundColor: theme.colors.border,
           borderRadius: theme.radius.sm,
-          height: 12,
+          height: theme.spacing.xs,
           opacity: 0.6,
         },
         caption: {
           color: theme.colors.textMuted,
-          marginTop: theme.spacing.md,
+          marginTop: theme.spacing.sm,
           textAlign: 'center',
         },
-        container: { padding: theme.spacing.lg },
+        container: { padding: theme.spacing.xs },
         line: {
           backgroundColor: theme.colors.border,
           borderRadius: theme.radius.sm,
-          height: 12,
+          height: theme.spacing.xs,
           marginBottom: theme.spacing.xs,
           width: '40%',
         },
-        row: { marginBottom: theme.spacing.md },
-      }),
+        row: { marginBottom: theme.spacing.xs },
+      }) as const,
     [theme],
   );
   return (

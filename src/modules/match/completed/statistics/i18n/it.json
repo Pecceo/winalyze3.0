@@ -7,7 +7,7 @@
   },
   "fields": {
     "possession": "Possesso",
-    "shots": "Tiri",
+    "shots": "Tiri Totali",
     "shots_on_target": "Tiri in porta",
     "shots_inside": "Tiri in area",
     "shots_outside": "Tiri fuori area",

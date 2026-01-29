@@ -5,17 +5,12 @@
 
 const mockGetSupabaseClient = jest.fn();
 
-// Nota: in questo repo il modulo '@/core/supabase' può essere esportato in modi diversi (CJS/ESM).
-// Per evitare che il binding importato risulti "non è una funzione", mockiamo in modo lazy e
-// importiamo getMatchStatistics solo dopo aver registrato i mock.
 const loadSubject = async () => {
   jest.resetModules();
   jest.doMock('@/core/supabase', () => ({
     __esModule: true,
     getSupabaseClient: mockGetSupabaseClient,
   }));
-
-  // re-apply other mocks after resetModules
   jest.doMock('@/core/logger/logger', () => ({
     logger: { info: jest.fn(), error: jest.fn() },
   }));
@@ -23,13 +18,13 @@ const loadSubject = async () => {
     track: jest.fn(),
   }));
 
-  // Usiamo require per evitare il requisito --experimental-vm-modules.
-  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
   const mod = require('../services/getMatchStatistics');
-  return { getMatchStatistics: mod.getMatchStatistics as typeof import('../services/getMatchStatistics').getMatchStatistics };
+  return {
+    getMatchStatistics:
+      mod.getMatchStatistics as typeof import('../services/getMatchStatistics').getMatchStatistics,
+  };
 };
-
-// (logger/analytics) vengono mockati dentro loadSubject() perché usiamo resetModules.
 
 const buildSupabaseMock = (singleImpl: () => Promise<unknown>) => ({
   from: () => ({
@@ -66,7 +61,7 @@ describe('getMatchStatistics', () => {
         error: null,
       }),
     );
-  mockGetSupabaseClient.mockReturnValue(buildSupabaseMock(single));
+    mockGetSupabaseClient.mockReturnValue(buildSupabaseMock(single));
 
     const res = await getMatchStatistics('fx1');
     expect(res.length).toBeGreaterThan(0);
@@ -116,7 +111,7 @@ describe('getMatchStatistics', () => {
         error: null,
       }),
     );
-  mockGetSupabaseClient.mockReturnValue(buildSupabaseMock(single));
+    mockGetSupabaseClient.mockReturnValue(buildSupabaseMock(single));
 
     const res = await getMatchStatistics('fx-zero');
     expect(res).toEqual([]);
@@ -128,11 +123,9 @@ describe('getMatchStatistics', () => {
     const single = jest.fn(
       () =>
         new Promise((_resolve, reject) => {
-          capturedSignal?.addEventListener(
-            'abort',
-            () => reject(new Error('AbortError')),
-            { once: true },
-          );
+          capturedSignal?.addEventListener('abort', () => reject(new Error('AbortError')), {
+            once: true,
+          });
         }),
     );
 

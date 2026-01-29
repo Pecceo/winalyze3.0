@@ -7,7 +7,7 @@
   },
   "fields": {
     "possession": "Possession",
-    "shots": "Shots",
+    "shots": "Total shots",
     "shots_on_target": "Shots on target",
     "shots_inside": "Shots inside box",
     "shots_outside": "Shots outside box",

@@ -22,10 +22,9 @@ export * from './services/getLineups';
 export * from './services/getPlayerMatchStats';
 export * from './services/getSubstitutionEvents';
 export * from './services/getGoalEvents';
+export * from './services/getCardEvents';
+export * from './services/getTeamCoach';
 export * from './services/queryKeys';
 export * from './services/schemas';
 
 export * from './utils/formation';
-export * from './utils/rating';
-
-export * from './constants/ui';

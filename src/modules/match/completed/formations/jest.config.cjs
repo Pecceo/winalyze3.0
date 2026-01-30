@@ -14,7 +14,7 @@ module.exports = {
   ...base,
   rootDir: repoRoot,
   testMatch: ['<rootDir>/src/modules/match/completed/formations/__tests__/**/*.(test|spec).(ts|tsx)'],
-  collectCoverage: false,
+  collectCoverage: true,
   collectCoverageFrom: [
     '<rootDir>/src/modules/match/completed/formations/**/*.{ts,tsx}',
     '!<rootDir>/src/modules/match/completed/formations/**/__tests__/**',

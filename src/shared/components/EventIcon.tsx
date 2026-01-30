@@ -7,6 +7,7 @@ import React, { memo, useMemo } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 
 /* eslint-disable @typescript-eslint/no-require-imports */
+const ASSIST_ICON = require('@/assets/images/assist.png');
 const GOAL_ICON = require('@/assets/images/goal.png');
 const MISSED_PENALTY_ICON = require('@/assets/images/missed-penalty.png');
 const OWN_GOAL_ICON = require('@/assets/images/own-goal.png');
@@ -22,6 +23,8 @@ const colors = {
   fallbackBg: '#e5e7eb',
   fallbackText: '#4b5563',
 } as const;
+
+export const ASSIST_EVENT_TYPE = 9001;
 
 export type EventIconProps = {
   typeId: number;
@@ -42,6 +45,8 @@ export const EventIcon = memo(function EventIcon({ typeId, size = 'small' }: Eve
 
   const iconSource = useMemo(() => {
     switch (typeId) {
+      case ASSIST_EVENT_TYPE:
+        return ASSIST_ICON;
       case 14:
         return GOAL_ICON;
       case 15:

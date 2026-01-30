@@ -19,5 +19,8 @@
   "modal": {
     "close": "Chiudi",
     "openProfile": "Apri profilo"
+  },
+  "captain": {
+    "short": "C"
   }
 }

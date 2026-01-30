@@ -3,21 +3,32 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import React, { createElement } from 'react';
 
+import { ASSIST_EVENT_TYPE } from '@/shared/components/EventIcon';
+
 import { useMatchSubstitutions } from '../hooks/useMatchSubstitutions';
+import * as cardsSvc from '../services/getCardEvents';
 import * as goalsSvc from '../services/getGoalEvents';
 import * as subsSvc from '../services/getSubstitutionEvents';
-import type { TGoalEventRow, TSubEventRow } from '../services/schemas';
+import * as coachSvc from '../services/getTeamCoach';
+import type { TCardEventRow, TGoalEventRow, TSubEventRow } from '../services/schemas';
 
-jest.spyOn(goalsSvc, 'getGoalEvents').mockResolvedValue([] as unknown as TGoalEventRow[]);
-jest
-  .spyOn(subsSvc, 'getSubstitutionEvents')
-  .mockResolvedValue([
+const goalsSpy = jest.spyOn(goalsSvc, 'getGoalEvents');
+const cardsSpy = jest.spyOn(cardsSvc, 'getCardEvents');
+const subsSpy = jest.spyOn(subsSvc, 'getSubstitutionEvents');
+const coachSpy = jest.spyOn(coachSvc, 'getTeamCoach');
+
+beforeEach(() => {
+  goalsSpy.mockResolvedValue([] as unknown as TGoalEventRow[]);
+  cardsSpy.mockResolvedValue([] as unknown as TCardEventRow[]);
+  coachSpy.mockResolvedValue(null);
+  subsSpy.mockResolvedValue([
     {
       minute: 60,
       player: { id: 10, display_name: 'In' },
       related_player: { id: 20, display_name: 'Out', team_id: 1 },
     },
   ] as unknown as TSubEventRow[]);
+});
 
 function wrapper({ children }: { children: React.ReactNode }) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
@@ -25,7 +36,7 @@ function wrapper({ children }: { children: React.ReactNode }) {
 }
 
 describe('useMatchSubstitutions', () => {
-  it('filters by home/away/all', async () => {
+  it('filters by home/away', async () => {
     const { result, rerender } = renderHook(
       () => useMatchSubstitutions({ fixtureId: 'f', homeTeamId: 1, awayTeamId: 2 }),
       { wrapper },
@@ -33,7 +44,7 @@ describe('useMatchSubstitutions', () => {
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(result.current.all.length).toBe(1);
 
-    // default all
+    // default home
     expect(result.current.filtered.length).toBe(1);
     // set home
     act(() => {
@@ -49,5 +60,41 @@ describe('useMatchSubstitutions', () => {
     rerender({});
     await waitFor(() => expect(result.current.filter).toBe('away'));
     expect(result.current.grouped.away.length).toBe(0);
+  });
+
+  it('attaches goal, assist and card icons to incoming player', async () => {
+    subsSpy.mockResolvedValue([
+      {
+        id: 1,
+        minute: 75,
+        team_id: 1,
+        player: { id: 10, display_name: 'In' },
+        related_player: { id: 20, display_name: 'Out' },
+      },
+    ] as unknown as TSubEventRow[]);
+
+    goalsSpy.mockResolvedValue([
+      { player_id: 10, minute: 70, type: 14 },
+      { player_id: 99, related_player_id: 10, minute: 30, type: 14 },
+    ] as unknown as TGoalEventRow[]);
+
+    cardsSpy.mockResolvedValue([
+      { player_id: 10, minute: 10, type: 19 },
+    ] as unknown as TCardEventRow[]);
+
+    const { result } = renderHook(
+      () => useMatchSubstitutions({ fixtureId: 'f', homeTeamId: 1, awayTeamId: 2 }),
+      { wrapper },
+    );
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    const item = result.current.filtered[0];
+    expect(item?.iconsIn).toEqual([
+      { typeId: 19, minute: 10 },
+      { typeId: ASSIST_EVENT_TYPE, minute: 30 },
+      { typeId: 14, minute: 70 },
+    ]);
+    expect(result.current.isEmpty).toBe(false);
   });
 });

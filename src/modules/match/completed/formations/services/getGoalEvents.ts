@@ -1,5 +1,5 @@
 // File: src/modules/match/completed/formations/services/getGoalEvents.ts
-// Descrizione: Service per ottenere eventi gol (incluse autoreti).
+// Descrizione: Service per ottenere eventi gol (incluse autoreti e rigori segnati).
 // Responsabilità: Query su events, filtro type gol, validazione Zod e logging.
 
 import { z } from 'zod';
@@ -32,9 +32,9 @@ export async function getGoalEvents(
   try {
     let query = supabase
       .from('events')
-      .select('*')
+      .select('player_id, related_player_id, minute, type')
       .eq('fixture_id', fixtureIdNum)
-      .in('type', [14, 15]); // goal, own goal ecc.
+      .in('type', [14, 15, 16]); // goal, own goal, penalty goal
 
     if (signal) {
       query = query.abortSignal(signal);

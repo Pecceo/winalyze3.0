@@ -1,5 +1,5 @@
 // File: src/modules/match/completed/formations/screens/MatchFormationsTabScreen.tsx
-// Schermo sottile: header (TeamHeader), campo (FormationField + PlayersGrid), sostituzioni (filter + list)
+// Schermo sottile: campo (FormationField + PlayersGrid), sostituzioni (filter + list)
 
 // Import librerie esterne
 import { router } from 'expo-router';
@@ -9,6 +9,7 @@ import * as RN from 'react-native';
 // Import helper/utilità
 import { track } from '@/core/analytics';
 import { isMatchCompletedFormationsEnabled } from '@/core/flags';
+import { useAppTheme } from '@/core/theme';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
 // Import componenti/moduli interni
@@ -19,7 +20,6 @@ import { PlayerStatsModal } from '../components/PlayerStatsModal';
 import { SubstitutionsFilter } from '../components/SubstitutionsFilter';
 import { SubstitutionsList } from '../components/SubstitutionsList';
 import { TeamHeader } from '../components/TeamHeader';
-import { tokens } from '../constants/ui';
 import { useMatchFormations } from '../hooks/useMatchFormations';
 import { useMatchSubstitutions } from '../hooks/useMatchSubstitutions';
 import { usePlayerMatchStats } from '../hooks/usePlayerMatchStats';
@@ -36,7 +36,42 @@ export function MatchFormationsTabScreen({
   away: { id: string | number; name?: string; logo?: string };
 }) {
   registerMatchFormationsI18n();
-  const [selected, setSelected] = useState<{ id?: string | number; name?: string } | null>(null);
+  const [selected, setSelected] = useState<{
+    id?: string | number;
+    name?: string;
+    photo?: string | null;
+  } | null>(null);
+  const theme = useAppTheme();
+  const styles = useMemo(
+    () =>
+      ({
+        container: { flexGrow: 1, paddingHorizontal: theme.spacing.sm },
+        fieldLogo: {
+          alignItems: 'center',
+          position: 'absolute',
+          right: theme.spacing.sm,
+        },
+        fieldLogoAway: { bottom: theme.spacing.sm, right: theme.spacing.sm },
+        fieldLogoHome: { top: theme.spacing.sm },
+        gridHalf: { flex: 1, justifyContent: 'center' },
+        gridHalfAway: { transform: [{ translateY: theme.spacing.md }] },
+        gridHalfHome: { transform: [{ translateY: theme.spacing.xs }] },
+        grids: { flex: 1, justifyContent: 'space-between', paddingVertical: theme.spacing.sm },
+        subsCard: {
+          backgroundColor: theme.colors.transparent,
+          marginTop: theme.spacing.sm,
+          paddingBottom: theme.spacing.sm,
+        },
+        subsList: { marginTop: theme.spacing.xs },
+        subsTitle: {
+          color: theme.colors.textMuted,
+          fontFamily: theme.textVariants.label.fontFamily,
+          fontSize: theme.fontSizes.xs,
+          marginBottom: theme.spacing.xs,
+        },
+      }) as const,
+    [theme],
+  );
 
   // Feature flag guard
   const enabled = isMatchCompletedFormationsEnabled();
@@ -58,7 +93,7 @@ export function MatchFormationsTabScreen({
     const p = [...formations.playersHome, ...formations.playersAway].find(
       (x) => String(x.id) === String(id),
     );
-    setSelected(p ? { id, name: p.name } : { id });
+    setSelected(p ? { id, name: p.name, photo: p.photo ?? null } : { id });
     track('Match.Completed.Formations.Modal.Opened', { playerId: id });
   };
 
@@ -79,7 +114,7 @@ export function MatchFormationsTabScreen({
 
   const modalStats = useMemo(() => {
     const first: TPlayerMatchStatsRow | null = Array.isArray(playerStatsQ.data)
-      ? playerStatsQ.data[0] ?? null
+      ? (playerStatsQ.data[0] ?? null)
       : null;
     const row = first;
     if (!row) return null;
@@ -103,116 +138,89 @@ export function MatchFormationsTabScreen({
   return (
     <QueryState
       isLoading={formations.isLoading}
-      error={formations.isError ? formations.error : null}
+      error={formations.isError ? true : null}
       isEmpty={false}
-      renderLoading={() => (
-        <LoadingState label={mf('loading', 'Caricamento formazioni...')} />
-      )}
-      renderError={() => (
-        <AppErrorState title={mf('error.generic', 'Si e verificato un errore')} />
-      )}
+      renderLoading={() => <LoadingState label={mf('loading', 'Caricamento formazioni...')} />}
+      renderError={() => <AppErrorState title={mf('error.generic', 'Si e verificato un errore')} />}
     >
       <RN.ScrollView contentContainerStyle={styles.container}>
-        {/* Headers */}
-        <RN.View style={styles.headers}>
-          <RN.View style={styles.headerItem}>
+        {/* Field */}
+        <FormationField>
+          <RN.View pointerEvents="none" style={[styles.fieldLogo, styles.fieldLogoHome]}>
             <TeamHeader
               {...(home.logo ? { logo: home.logo } : {})}
-              {...(home.name ? { name: home.name } : {})}
               {...(formations.formationHome ? { module: `(${formations.formationHome})` } : {})}
+              showName={false}
+              logoSize={theme.spacing['3xl']}
             />
           </RN.View>
-          <RN.View style={styles.headerItem}>
+          <RN.View pointerEvents="none" style={[styles.fieldLogo, styles.fieldLogoAway]}>
             <TeamHeader
               {...(away.logo ? { logo: away.logo } : {})}
-              {...(away.name ? { name: away.name } : {})}
               {...(formations.formationAway ? { module: `(${formations.formationAway})` } : {})}
+              showName={false}
+              logoSize={theme.spacing['3xl']}
             />
           </RN.View>
-        </RN.View>
-
-        {/* Field */}
-        <FormationField
-          {...(home.logo ? { homeLogo: home.logo } : {})}
-          {...(away.logo ? { awayLogo: away.logo } : {})}
-        >
           <RN.View style={styles.grids}>
-            <PlayersGrid
-            players={formations.playersHome}
-            team="home"
-            {...(formations.mvpPlayerId ? { mvpId: formations.mvpPlayerId } : {})}
-            onPress={onPressPlayer}
-          />
-          <PlayersGrid
-            players={formations.playersAway}
-            team="away"
-            {...(formations.mvpPlayerId ? { mvpId: formations.mvpPlayerId } : {})}
-            onPress={onPressPlayer}
-          />
-        </RN.View>
-      </FormationField>
-
-      {/* Substitutions */}
-      <RN.View style={styles.subsCard}>
-        <SubstitutionsFilter
-          value={subs.filter}
-          onChange={subs.setFilter}
-          {...(home.logo ? { homeLogo: home.logo } : {})}
-          {...(away.logo ? { awayLogo: away.logo } : {})}
-        />
-
-        {subs.isLoading ? (
-          <LoadingState label={mf('subs.loading', 'Caricamento sostituzioni...')} />
-        ) : subs.isError ? (
-          <AppErrorState
-            title={mf('subs.error.generic', 'Errore nel caricamento sostituzioni')}
-          />
-        ) : subs.isEmpty ? (
-          <AppEmptyState title={mf('subs.empty', 'Nessuna sostituzione disponibile')} />
-        ) : subs.filter === 'all' ? (
-          <RN.View style={styles.subsAllWrap}>
-            <RN.Text style={styles.subsTitle}>{mf('subs.filter.home', 'Casa')}</RN.Text>
-            <SubstitutionsList items={subs.grouped.home} team="home" />
-            <RN.Text style={[styles.subsTitle, { marginTop: tokens.spacing.lg }]}>
-              {mf('subs.filter.away', 'Trasferta')}
-            </RN.Text>
-            <SubstitutionsList items={subs.grouped.away} team="away" />
+            <RN.View style={[styles.gridHalf, styles.gridHalfHome]}>
+              <PlayersGrid
+                players={formations.playersHome}
+                team="home"
+                {...(formations.mvpPlayerId ? { mvpId: formations.mvpPlayerId } : {})}
+                onPress={onPressPlayer}
+              />
+            </RN.View>
+            <RN.View style={[styles.gridHalf, styles.gridHalfAway]}>
+              <PlayersGrid
+                players={formations.playersAway}
+                team="away"
+                mirror
+                {...(formations.mvpPlayerId ? { mvpId: formations.mvpPlayerId } : {})}
+                onPress={onPressPlayer}
+              />
+            </RN.View>
           </RN.View>
-        ) : (
-          <SubstitutionsList
-            items={subs.filtered}
-            team={subs.filter === 'away' ? 'away' : 'home'}
-          />
-        )}
-      </RN.View>
+        </FormationField>
 
-      <PlayerStatsModal
-        visible={Boolean(selected?.id)}
-        onClose={onCloseModal}
-        onOpenProfile={onOpenProfile}
-        {...(selected?.name ? { playerName: selected.name } : {})}
-        {...(modalStats ? { stats: modalStats } : {})}
-      />
+        {/* Substitutions */}
+        <RN.View style={styles.subsCard}>
+          {subs.isLoading ? (
+            <LoadingState label={mf('subs.loading', 'Caricamento sostituzioni...')} />
+          ) : subs.isError ? (
+            <AppErrorState
+              title={mf('subs.error.generic', 'Errore nel caricamento sostituzioni')}
+            />
+          ) : subs.isEmpty ? (
+            <AppEmptyState title={mf('subs.empty', 'Nessuna sostituzione disponibile')} />
+          ) : (
+            <RN.View>
+              <SubstitutionsFilter
+                value={subs.filter}
+                onChange={subs.setFilter}
+                homeLogo={home.logo}
+                awayLogo={away.logo}
+                showAll={false}
+              />
+              <RN.View style={styles.subsList}>
+                <SubstitutionsList
+                  items={subs.filtered}
+                  coachName={subs.filter === 'away' ? subs.coachAway : subs.coachHome}
+                />
+              </RN.View>
+            </RN.View>
+          )}
+        </RN.View>
+
+        <PlayerStatsModal
+          visible={Boolean(selected?.id)}
+          onClose={onCloseModal}
+          onOpenProfile={onOpenProfile}
+          {...(selected?.name ? { playerName: selected.name } : {})}
+          {...(selected?.photo ? { playerImage: selected.photo } : {})}
+          {...(modalStats ? { stats: modalStats } : {})}
+        />
       </RN.ScrollView>
     </QueryState>
   );
 }
-
-const styles = RN.StyleSheet.create({
-  container: { flexGrow: 1 },
-  grids: { flex: 1, justifyContent: 'space-around', paddingVertical: 10 },
-  headerItem: { alignItems: 'center', flex: 1 },
-  headers: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: tokens.spacing.md,
-    padding: tokens.spacing.lg,
-  },
-  subsCard: {
-    backgroundColor: tokens.colors.bg,
-    marginTop: tokens.spacing.lg,
-    padding: tokens.spacing.lg,
-  },
-  subsAllWrap: { gap: tokens.spacing.sm },
-  subsTitle: { color: tokens.colors.textSecondary, fontWeight: '700', marginBottom: tokens.spacing.sm },
-});

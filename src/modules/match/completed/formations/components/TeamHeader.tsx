@@ -5,27 +5,53 @@
 
 // Import librerie esterne
 import { Image } from 'expo-image';
-import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import React, { useMemo } from 'react';
+import { Text, View } from 'react-native';
 
-// Import stili o tema
-import { tokens } from '../constants/ui';
+import { useAppTheme } from '@/core/theme';
 
 export function TeamHeader({
   logo,
   name,
   module,
+  showName = true,
+  logoSize,
 }: {
   logo?: string;
   name?: string;
   module?: string;
+  showName?: boolean;
+  logoSize?: number;
 }) {
+  const theme = useAppTheme();
+  const resolvedLogoSize = logoSize ?? theme.spacing['4xl'];
+  const styles = useMemo(
+    () =>
+      ({
+        container: { alignItems: 'center' },
+        logo: { height: resolvedLogoSize, width: resolvedLogoSize },
+        module: {
+          color: theme.colors.textMuted,
+          fontFamily: theme.textVariants.body.fontFamily,
+          fontSize: theme.fontSizes.xs,
+          marginTop: 2,
+        },
+        name: {
+          color: theme.colors.textPrimary,
+          fontFamily: theme.textVariants.label.fontFamily,
+          marginTop: theme.spacing.xs,
+        },
+      }) as const,
+    [resolvedLogoSize, theme],
+  );
   return (
     <View style={styles.container}>
       {logo ? <Image source={{ uri: logo }} style={styles.logo} contentFit="contain" /> : null}
-      <Text style={styles.name} numberOfLines={1}>
-        {name ?? ''}
-      </Text>
+      {showName && name ? (
+        <Text style={styles.name} numberOfLines={1}>
+          {name}
+        </Text>
+      ) : null}
       {module ? (
         <Text style={styles.module} numberOfLines={1}>
           {module}
@@ -34,10 +60,3 @@ export function TeamHeader({
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { alignItems: 'center' },
-  logo: { height: 32, width: 32 },
-  module: { color: tokens.colors.textSecondary, fontSize: 12, marginTop: 2 },
-  name: { color: tokens.colors.textPrimary, fontWeight: '500', marginTop: 8 },
-});

@@ -10,12 +10,20 @@ import { useEffect, useMemo } from 'react';
 import { track } from '@/core/analytics';
 import { t } from '@/core/i18n';
 import { logger } from '@/core/logger/logger';
-
 // Import componenti/moduli interni
+import { ASSIST_EVENT_TYPE } from '@/shared/components/EventIcon';
+
+import { getCardEvents } from '../services/getCardEvents';
+import { getGoalEvents } from '../services/getGoalEvents';
 import { getLineups } from '../services/getLineups';
 import { getPlayerMatchStats } from '../services/getPlayerMatchStats';
 import { formationsKeys } from '../services/queryKeys';
-import type { TLineupRow, TPlayerMatchStatsRow } from '../services/schemas';
+import type {
+  TCardEventRow,
+  TGoalEventRow,
+  TLineupRow,
+  TPlayerMatchStatsRow,
+} from '../services/schemas';
 import {
   computeFormationString,
   findMVP,
@@ -23,6 +31,7 @@ import {
   parseRowCol,
   sortPlayers,
   type ParsedPlayer,
+  type PlayerEventIcon,
 } from '../utils/formation';
 
 type QueryError = unknown;
@@ -54,7 +63,26 @@ export function useMatchFormations(params: {
 
   const statsQ = useQuery<TPlayerMatchStatsRow[], QueryError>({
     queryKey: formationsKeys.playerStats(fixtureId, 'all'),
-    queryFn: ({ signal }: { signal?: AbortSignal }) => getPlayerMatchStats(fixtureId, undefined, signal),
+    queryFn: ({ signal }: { signal?: AbortSignal }) =>
+      getPlayerMatchStats(fixtureId, undefined, signal),
+    enabled,
+    staleTime,
+    gcTime,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: true,
+  });
+  const goalsQ = useQuery<TGoalEventRow[], QueryError>({
+    queryKey: formationsKeys.goals(fixtureId),
+    queryFn: ({ signal }: { signal?: AbortSignal }) => getGoalEvents(fixtureId, signal),
+    enabled,
+    staleTime,
+    gcTime,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: true,
+  });
+  const cardsQ = useQuery<TCardEventRow[], QueryError>({
+    queryKey: formationsKeys.cards(fixtureId),
+    queryFn: ({ signal }: { signal?: AbortSignal }) => getCardEvents(fixtureId, signal),
     enabled,
     staleTime,
     gcTime,
@@ -113,6 +141,34 @@ export function useMatchFormations(params: {
         statsByPlayerId.set(String(s.player_id), s);
       }
     }
+    const eventsByPlayerId = new Map<string, PlayerEventIcon[]>();
+    const addEvent = (
+      playerId: string | number | null | undefined,
+      type: unknown,
+      minute: unknown,
+    ) => {
+      if (playerId === null || playerId === undefined) return;
+      const typeNum = Number(type);
+      const minuteNum = Number(minute);
+      if (!Number.isFinite(typeNum) || !Number.isFinite(minuteNum)) return;
+      const key = String(playerId);
+      const existing = eventsByPlayerId.get(key) ?? [];
+      existing.push({ typeId: typeNum, minute: minuteNum });
+      eventsByPlayerId.set(key, existing);
+    };
+    if (goalsQ.data) {
+      for (const g of goalsQ.data) {
+        addEvent(g.player_id ?? null, g.type ?? 14, g.minute);
+        if (g.related_player_id !== null && g.related_player_id !== undefined) {
+          addEvent(g.related_player_id, ASSIST_EVENT_TYPE, g.minute);
+        }
+      }
+    }
+    if (cardsQ.data) {
+      for (const c of cardsQ.data) {
+        addEvent(c.player_id ?? null, c.type, c.minute);
+      }
+    }
 
     if (lineupsQ.data) {
       for (const row of lineupsQ.data) {
@@ -142,6 +198,9 @@ export function useMatchFormations(params: {
           goals: stat?.goals ?? 0,
           assists: stat?.assist ?? 0,
           captain: row.captain ?? false,
+          eventIcons: (eventsByPlayerId.get(String(row.player_id)) ?? []).sort(
+            (a, b) => a.minute - b.minute,
+          ),
         };
         if (String(row.team_id) === String(homeTeamId)) home.push(parsed);
         else if (String(row.team_id) === String(awayTeamId)) away.push(parsed);
@@ -165,7 +224,7 @@ export function useMatchFormations(params: {
       formationAway: fa,
       mvp: mv,
     };
-  }, [lineupsQ.data, statsQ.data, homeTeamId, awayTeamId]);
+  }, [lineupsQ.data, statsQ.data, goalsQ.data, cardsQ.data, homeTeamId, awayTeamId]);
 
   return {
     isLoading,

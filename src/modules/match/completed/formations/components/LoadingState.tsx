@@ -4,12 +4,39 @@
 // Utilizzo: Usato da `MatchFormationsTabScreen` mentre le query sono in loading.
 
 // Import librerie di base
-import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import React, { useMemo } from 'react';
+import { Text, View } from 'react-native';
 
-import { tokens } from '../constants/ui';
+import { useAppTheme } from '@/core/theme';
 
 export function LoadingState({ label }: { label: string }) {
+  const theme = useAppTheme();
+  const styles = useMemo(
+    () =>
+      ({
+        caption: {
+          color: theme.colors.textMuted,
+          marginTop: theme.spacing.sm,
+          textAlign: 'center',
+        },
+        container: { padding: theme.spacing.sm },
+        field: {
+          backgroundColor: theme.colors.border,
+          borderRadius: theme.radius.lg,
+          height: theme.spacing['9xl'],
+          marginBottom: theme.spacing.sm,
+          opacity: 0.25,
+        },
+        listRow: {
+          backgroundColor: theme.colors.border,
+          borderRadius: theme.radius.md,
+          height: theme.spacing['5xl'],
+          marginBottom: theme.spacing.xs,
+          opacity: 0.25,
+        },
+      }) as const,
+    [theme],
+  );
   return (
     <View style={styles.container} accessibilityRole="progressbar" accessibilityLabel={label}>
       <View style={styles.field} />
@@ -19,22 +46,3 @@ export function LoadingState({ label }: { label: string }) {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  caption: { color: tokens.colors.textSecondary, marginTop: tokens.spacing.md, textAlign: 'center' },
-  container: { padding: tokens.spacing.lg },
-  field: {
-    backgroundColor: tokens.colors.muted,
-    borderRadius: tokens.radius.lg,
-    height: 220,
-    marginBottom: tokens.spacing.lg,
-    opacity: 0.25,
-  },
-  listRow: {
-    backgroundColor: tokens.colors.muted,
-    borderRadius: tokens.radius.md,
-    height: 48,
-    marginBottom: tokens.spacing.sm,
-    opacity: 0.25,
-  },
-});

@@ -14,6 +14,12 @@ export type ParsedPlayer = {
   goals?: number | null;
   assists?: number | null;
   captain?: boolean | null;
+  eventIcons?: PlayerEventIcon[];
+};
+
+export type PlayerEventIcon = {
+  typeId: number;
+  minute: number;
 };
 
 export function parseRowCol(formation_field?: string | null): { row: number; col: number } | null {

@@ -3,10 +3,15 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 
+import { ASSIST_EVENT_TYPE } from '@/shared/components/EventIcon';
+
+import { getCardEvents } from '../services/getCardEvents';
 import { getGoalEvents } from '../services/getGoalEvents';
 import { getSubstitutionEvents } from '../services/getSubstitutionEvents';
+import { getTeamCoach } from '../services/getTeamCoach';
 import { formationsKeys } from '../services/queryKeys';
-import type { TGoalEventRow, TSubEventRow } from '../services/schemas';
+import type { TCardEventRow, TGoalEventRow, TSubEventRow } from '../services/schemas';
+import type { PlayerEventIcon } from '../utils/formation';
 
 export type SubFilter = 'home' | 'away' | 'all';
 export type SubstitutionItem = {
@@ -14,11 +19,11 @@ export type SubstitutionItem = {
   minute: string | number;
   player?: { display_name?: string | null; jersey?: string | number | null } | null;
   related_player?: { display_name?: string | null; jersey?: string | number | null } | null;
-  goalsAfterSub?: number;
   team_id?: string | number;
+  iconsIn?: PlayerEventIcon[];
 };
 
-function toNumberOrNull(value: unknown): number | null {
+function toMinuteNumber(value: unknown): number | null {
   const n = Number(value);
   return Number.isFinite(n) ? n : null;
 }
@@ -29,7 +34,7 @@ export function useMatchSubstitutions(params: {
   awayTeamId: string | number;
 }) {
   const { fixtureId, homeTeamId, awayTeamId } = params;
-  const [filter, setFilter] = useState<SubFilter>('all');
+  const [filter, setFilter] = useState<SubFilter>('home');
   const enabled = Boolean(fixtureId);
   const staleTime = 6 * 60 * 60 * 1000; // 6h
   const gcTime = 24 * 60 * 60 * 1000; // 24h
@@ -52,26 +57,68 @@ export function useMatchSubstitutions(params: {
     refetchOnWindowFocus: false,
     refetchOnReconnect: true,
   });
+  const cardsQ = useQuery<TCardEventRow[]>({
+    queryKey: formationsKeys.cards(fixtureId),
+    queryFn: ({ signal }: { signal?: AbortSignal }) => getCardEvents(fixtureId, signal),
+    enabled,
+    staleTime,
+    gcTime,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: true,
+  });
+  const coachHomeQ = useQuery<string | null>({
+    queryKey: formationsKeys.coach(homeTeamId),
+    queryFn: ({ signal }: { signal?: AbortSignal }) => getTeamCoach(homeTeamId, signal),
+    enabled: Boolean(homeTeamId),
+    staleTime,
+    gcTime,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: true,
+  });
+  const coachAwayQ = useQuery<string | null>({
+    queryKey: formationsKeys.coach(awayTeamId),
+    queryFn: ({ signal }: { signal?: AbortSignal }) => getTeamCoach(awayTeamId, signal),
+    enabled: Boolean(awayTeamId),
+    staleTime,
+    gcTime,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: true,
+  });
 
   const processed = useMemo(() => {
     const subs = subsQ.data ?? [];
     const goals = goalsQ.data ?? [];
+    const cards = cardsQ.data ?? [];
+    const eventsByPlayerId = new Map<string, PlayerEventIcon[]>();
+    const addEvent = (
+      playerId: string | number | null | undefined,
+      type: unknown,
+      minute: unknown,
+    ) => {
+      if (playerId === null || playerId === undefined) return;
+      const typeNum = Number(type);
+      const minuteNum = toMinuteNumber(minute);
+      if (!Number.isFinite(typeNum) || minuteNum === null) return;
+      const key = String(playerId);
+      const existing = eventsByPlayerId.get(key) ?? [];
+      existing.push({ typeId: typeNum, minute: minuteNum });
+      eventsByPlayerId.set(key, existing);
+    };
+    for (const g of goals) {
+      addEvent(g.player_id ?? null, g.type ?? 14, g.minute);
+      if (g.related_player_id !== null && g.related_player_id !== undefined) {
+        addEvent(g.related_player_id, ASSIST_EVENT_TYPE, g.minute);
+      }
+    }
+    for (const c of cards) {
+      addEvent(c.player_id ?? null, c.type, c.minute);
+    }
     const withBadges: SubstitutionItem[] = subs.map((e: TSubEventRow) => {
       const playerInId = e.player?.id;
-      const minuteIn = toNumberOrNull(e.minute);
-      const goalsAfter =
-        playerInId === null || playerInId === undefined || minuteIn === null
-          ? []
-          : goals.filter((g: TGoalEventRow) => {
-              const gm = toNumberOrNull(g.minute);
-              if (gm === null) return false;
-              return String(g.player_id ?? '') === String(playerInId) && gm > minuteIn;
-            });
 
       // Best-effort team id: prova più fonti per migliorare consistenza.
-      const eventAny = e as unknown as { team_id?: string | number };
       const teamId =
-        eventAny.team_id ??
+        e.team_id ??
         (e.player as { team_id?: string | number } | null | undefined)?.team_id ??
         (e.related_player as { team_id?: string | number } | null | undefined)?.team_id;
       return {
@@ -86,8 +133,11 @@ export function useMatchSubstitutions(params: {
               jersey: e.related_player.jersey ?? null,
             }
           : null,
-        goalsAfterSub: goalsAfter.length,
         team_id: teamId,
+        iconsIn:
+          playerInId !== undefined
+            ? (eventsByPlayerId.get(String(playerInId)) ?? []).sort((a, b) => a.minute - b.minute)
+            : [],
       } as SubstitutionItem;
     });
     const grouped = {
@@ -103,13 +153,15 @@ export function useMatchSubstitutions(params: {
       isEmpty: withBadges.length === 0,
       hasData: withBadges.length > 0,
     };
-  }, [subsQ.data, goalsQ.data, filter, homeTeamId, awayTeamId]);
+  }, [subsQ.data, goalsQ.data, cardsQ.data, filter, homeTeamId, awayTeamId]);
 
   return {
-    isLoading: subsQ.isLoading || goalsQ.isLoading,
-    isError: subsQ.isError || goalsQ.isError,
+    isLoading: subsQ.isLoading || goalsQ.isLoading || cardsQ.isLoading,
+    isError: subsQ.isError || goalsQ.isError || cardsQ.isError,
     filter,
     setFilter,
+    coachHome: coachHomeQ.data ?? null,
+    coachAway: coachAwayQ.data ?? null,
     ...processed,
   } as const;
 }

@@ -7,24 +7,18 @@ jest.mock('@/core/analytics', () => ({
   track: jest.fn(),
 }));
 
+const mockIsEnabled = jest.fn(() => true);
 jest.mock('@/core/flags', () => ({
-  isMatchCompletedFormationsEnabled: () => true,
+  isMatchCompletedFormationsEnabled: () => mockIsEnabled(),
 }));
 
 jest.mock('expo-router', () => ({
   router: { push: jest.fn() },
 }));
 
+const mockUseMatchFormations = jest.fn();
 jest.mock('../hooks/useMatchFormations', () => ({
-  useMatchFormations: () => ({
-    isLoading: false,
-    isError: false,
-    playersHome: [],
-    playersAway: [],
-    formationHome: null,
-    formationAway: null,
-    mvpPlayerId: null,
-  }),
+  useMatchFormations: (...args: unknown[]) => mockUseMatchFormations(...args),
 }));
 
 const mockUseMatchSubstitutions = jest.fn();
@@ -37,51 +31,100 @@ jest.mock('../hooks/usePlayerMatchStats', () => ({
 }));
 
 describe('MatchFormationsTabScreen substitutions', () => {
-  test('when filter=all renders home + away sections', () => {
+  beforeEach(() => {
+    mockIsEnabled.mockReturnValue(true);
+    mockUseMatchFormations.mockReturnValue({
+      isLoading: false,
+      isError: false,
+      playersHome: [],
+      playersAway: [],
+      formationHome: null,
+      formationAway: null,
+      mvpPlayerId: null,
+    });
+  });
+
+  test('renders substitutions filter, coach row and list for selected team', () => {
     mockUseMatchSubstitutions.mockReturnValue({
-      filter: 'all',
+      filter: 'home',
       setFilter: jest.fn(),
       isLoading: false,
       isError: false,
       isEmpty: false,
       all: [],
-      filtered: [],
+      coachHome: 'Mister Rossi',
+      coachAway: 'Mister Bianchi',
+      filtered: [
+        {
+          id: 1,
+          minute: 60,
+          player: { id: 10, display_name: 'In' },
+          related_player: { id: 20, display_name: 'Out', team_id: 1 },
+        },
+      ],
       grouped: {
-        home: [
-          {
-            id: 1,
-            minute: 60,
-            player: { id: 10, display_name: 'In' },
-            related_player: { id: 20, display_name: 'Out', team_id: 1 },
-          },
-        ],
-        away: [
-          {
-            id: 2,
-            minute: 70,
-            player: { id: 11, display_name: 'In2' },
-            related_player: { id: 21, display_name: 'Out2', team_id: 2 },
-          },
-        ],
+        home: [],
+        away: [],
       },
+    });
+
+    const { getByLabelText, getByText } = render(
+      <MatchFormationsTabScreen
+        fixtureId="f"
+        home={{ id: 1, name: 'Home' }}
+        away={{ id: 2, name: 'Away' }}
+      />,
+    );
+
+    // Filtro (solo loghi ma con a11y label)
+    expect(getByLabelText('Casa')).toBeTruthy();
+    expect(getByLabelText('Trasferta')).toBeTruthy();
+
+    // Coach row
+    expect(getByText('Allenatore')).toBeTruthy();
+    expect(getByText('Mister Rossi')).toBeTruthy();
+
+    // Contenuti lista
+    expect(getByText('In')).toBeTruthy();
+    expect(getByText('Out')).toBeTruthy();
+  });
+
+  test('renders empty state when substitutions are empty', () => {
+    mockUseMatchSubstitutions.mockReturnValue({
+      filter: 'home',
+      setFilter: jest.fn(),
+      isLoading: false,
+      isError: false,
+      isEmpty: true,
+      all: [],
+      coachHome: null,
+      coachAway: null,
+      filtered: [],
+      grouped: { home: [], away: [] },
     });
 
     const { getByText } = render(
       <MatchFormationsTabScreen
         fixtureId="f"
-        home={{ id: 1, name: 'Home', logo: 'home.png' }}
-        away={{ id: 2, name: 'Away', logo: 'away.png' }}
+        home={{ id: 1, name: 'Home' }}
+        away={{ id: 2, name: 'Away' }}
       />,
     );
 
-    // Titoli sezione
-    expect(getByText('Home')).toBeTruthy();
-    expect(getByText('Away')).toBeTruthy();
+    expect(getByText('Nessuna sostituzione disponibile')).toBeTruthy();
+  });
 
-    // Contenuti liste (righe substitutions)
-    expect(getByText('In')).toBeTruthy();
-    expect(getByText('Out')).toBeTruthy();
-    expect(getByText('In2')).toBeTruthy();
-    expect(getByText('Out2')).toBeTruthy();
+  test('renders error when feature flag is disabled', () => {
+    mockIsEnabled.mockReturnValue(false);
+
+    const { getByText } = render(
+      <MatchFormationsTabScreen
+        fixtureId="f"
+        home={{ id: 1, name: 'Home' }}
+        away={{ id: 2, name: 'Away' }}
+      />,
+    );
+
+    expect(getByText('Funzione temporaneamente disabilitata')).toBeTruthy();
   });
 });

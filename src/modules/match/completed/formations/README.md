@@ -31,8 +31,8 @@ Include:
 - MVP derivato dai rating (`findMVP`) con regola: solo rating finiti e > 0.
 - Sostituzioni:
   - fetch eventi sostituzione (type=18)
-  - fetch eventi gol (type in `[14, 15]`)
-  - calcolo badge `goalsAfterSub` per (player IN, gol dopo minuto sostituzione)
+  - fetch eventi gol (type in `[14, 15, 16]`)
+  - associa icone evento (gol/cartellini) al player IN
   - filtro `home`/`away`/`all` + grouping per team
 - Integrazioni trasversali:
   - feature flag `isMatchCompletedFormationsEnabled`
@@ -127,12 +127,14 @@ Comportamenti importanti:
     - error log se query falliscono.
 
 - `./hooks/useMatchSubstitutions.ts`
-  - 2 query TanStack:
+  - query TanStack:
     - `getSubstitutionEvents(fixtureId)` → events type=18
-    - `getGoalEvents(fixtureId)` → events type in `[14, 15]`
+    - `getGoalEvents(fixtureId)` → events type in `[14, 15, 16]`
+    - `getCardEvents(fixtureId)` → events type cartellini
+    - `getTeamCoach(teamId)` → coach per team (home/away)
   - mantiene stato locale `filter: 'home' | 'away' | 'all'`.
   - derivazioni:
-    - arricchisce i sub events con `goalsAfterSub` (gol dello stesso player_id dopo il minuto sub)
+    - arricchisce i sub events con icone evento del player IN
     - calcola un `team_id` “best effort” (da `e.team_id` oppure join player/related_player)
     - produce `grouped.home` / `grouped.away` + `filtered`.
 
@@ -144,7 +146,7 @@ Comportamenti importanti:
 
 - `./services/queryKeys.ts`
   - `formationsKeys.root = ['match','completed','formations']`
-  - keys per lineups/playerStats/substitutions/goals.
+  - keys per lineups/playerStats/substitutions/goals/cards/coach.
 
 - `./services/getLineups.ts`
   - supabase: `from('lineups')`

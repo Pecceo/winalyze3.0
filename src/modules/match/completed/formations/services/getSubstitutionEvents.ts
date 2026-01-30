@@ -40,8 +40,8 @@ export async function getSubstitutionEvents(
       .from('events')
       .select(
         `*,
-         player:players!events_player_id_fkey(id, display_name, jersey),
-         related_player:players!events_related_player_id_fkey(id, display_name, jersey)`,
+         player:players!events_player_id_fkey(id, display_name, jersey, team_id),
+         related_player:players!events_related_player_id_fkey(id, display_name, jersey, team_id)`,
       )
       .eq('fixture_id', fixtureIdNum)
       .eq('type', 18);

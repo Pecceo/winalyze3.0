@@ -3,13 +3,13 @@
 
 // Import librerie esterne
 import { Image } from 'expo-image';
-import React from 'react';
-import { StyleSheet, View } from 'react-native';
-import { Chip } from 'react-native-paper';
+import React, { useMemo } from 'react';
+import { View } from 'react-native';
+import { TouchableRipple } from 'react-native-paper';
 
 // Import helper/utilità
-// Import stili o tema
-import { tokens } from '../constants/ui';
+import { useAppTheme } from '@/core/theme';
+
 import { mf } from '../i18n/register';
 
 export type FilterValue = 'home' | 'away' | 'all';
@@ -19,58 +19,81 @@ export function SubstitutionsFilter({
   onChange,
   homeLogo,
   awayLogo,
+  showAll = true,
 }: {
   value: FilterValue;
   onChange: (v: FilterValue) => void;
   homeLogo?: string;
   awayLogo?: string;
+  showAll?: boolean;
 }) {
+  const theme = useAppTheme();
+  const baseSize = theme.spacing['5xl'] ?? theme.spacing.xl * 2;
+  const buttonSize = Math.round(baseSize + theme.spacing.xl);
+  const logoSize = Math.round(baseSize * 0.85);
+  const styles = useMemo(
+    () =>
+      ({
+        chip: {
+          alignItems: 'center',
+          backgroundColor: theme.colors.transparent,
+          borderRadius: theme.radius.pill,
+          borderWidth: 1,
+          borderColor: theme.colors.border,
+          flexDirection: 'row',
+          height: buttonSize,
+          justifyContent: 'center',
+          padding: 0,
+          width: buttonSize,
+        },
+        chipActive: { borderColor: theme.colors.success, borderWidth: 2 },
+        container: {
+          flexDirection: 'row',
+          gap: theme.spacing.md,
+          justifyContent: 'center',
+          marginBottom: theme.spacing.md,
+        },
+        emptyContent: { height: 0, width: 0 },
+        logo: { height: logoSize, width: logoSize },
+      }) as const,
+    [buttonSize, logoSize, theme],
+  );
   return (
     <View style={styles.container}>
-      <Chip
-        mode="outlined"
-        compact
-        avatar={homeLogo ? <Image source={{ uri: homeLogo }} style={styles.logo} /> : undefined}
-        style={[styles.chip, value === 'home' && styles.chipActive]}
+      <TouchableRipple
+        accessibilityRole="button"
+        accessibilityLabel={mf('subs.filter.home', 'Casa')}
         onPress={() => onChange('home')}
-        textStyle={styles.chipText}
+        style={[styles.chip, value === 'home' && styles.chipActive]}
       >
-        {mf('subs.filter.home', 'Casa')}
-      </Chip>
-      <Chip
-        mode="outlined"
-        compact
-        avatar={awayLogo ? <Image source={{ uri: awayLogo }} style={styles.logo} /> : undefined}
-        style={[styles.chip, value === 'away' && styles.chipActive]}
+        {homeLogo ? (
+          <Image source={{ uri: homeLogo }} style={styles.logo} />
+        ) : (
+          <View style={styles.logo} />
+        )}
+      </TouchableRipple>
+      <TouchableRipple
+        accessibilityRole="button"
+        accessibilityLabel={mf('subs.filter.away', 'Trasferta')}
         onPress={() => onChange('away')}
-        textStyle={styles.chipText}
+        style={[styles.chip, value === 'away' && styles.chipActive]}
       >
-        {mf('subs.filter.away', 'Trasferta')}
-      </Chip>
-      <Chip
-        mode="outlined"
-        compact
-        style={[styles.chip, value === 'all' && styles.chipActive]}
-        onPress={() => onChange('all')}
-        textStyle={styles.chipText}
-      >
-        {mf('subs.filter.all', 'Tutte')}
-      </Chip>
+        {awayLogo ? (
+          <Image source={{ uri: awayLogo }} style={styles.logo} />
+        ) : (
+          <View style={styles.logo} />
+        )}
+      </TouchableRipple>
+      {showAll ? (
+        <TouchableRipple
+          accessibilityRole="button"
+          accessibilityLabel={mf('subs.filter.all', 'Tutte')}
+          onPress={() => onChange('all')}
+          style={[styles.chip, value === 'all' && styles.chipActive]}
+        >
+          <View style={styles.emptyContent} />
+        </TouchableRipple>
+      ) : null}
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  chip: {
-    alignItems: 'center',
-    backgroundColor: tokens.colors.muted,
-    borderRadius: 20,
-    flexDirection: 'row',
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-  },
-  chipActive: { backgroundColor: tokens.colors.brand },
-  chipText: { color: tokens.colors.textPrimary },
-  container: { flexDirection: 'row', gap: 12, justifyContent: 'center', marginBottom: 16 },
-  logo: { height: 16, width: 16 },
-});

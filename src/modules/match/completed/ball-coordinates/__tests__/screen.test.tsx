@@ -1,8 +1,14 @@
+import { ThemeProvider } from '@shopify/restyle';
 import { render } from '@testing-library/react-native';
 import React from 'react';
 
+import { baseTheme } from '@/core/theme/theme';
+
 import { bc } from '../i18n/register';
 import { MatchBallCoordinatesTabScreen } from '../screens/MatchBallCoordinatesTabScreen';
+
+const wrap = (ui: React.ReactElement) => <ThemeProvider theme={baseTheme}>{ui}</ThemeProvider>;
+const renderWithTheme = (ui: React.ReactElement) => render(wrap(ui));
 
 jest.mock('@/core/analytics', () => ({ track: jest.fn() }));
 
@@ -32,7 +38,9 @@ describe('MatchBallCoordinatesTabScreen (smoke)', () => {
   it('mostra stato Disabled quando la feature è off', () => {
     mockFlags.mockReturnValueOnce(false);
     // hook non dovrebbe essere interrogato
-    const { getByText, queryByText } = render(<MatchBallCoordinatesTabScreen {...baseProps} />);
+    const { getByText, queryByText } = renderWithTheme(
+      <MatchBallCoordinatesTabScreen {...baseProps} />,
+    );
     expect(getByText(bc('disabled'))).toBeTruthy();
     expect(queryByText(bc('loading'))).toBeNull();
   });
@@ -47,7 +55,9 @@ describe('MatchBallCoordinatesTabScreen (smoke)', () => {
       isEmpty: false,
       tableMissing: false,
     });
-    const { getByText, rerender } = render(<MatchBallCoordinatesTabScreen {...baseProps} />);
+    const { getByText, rerender } = renderWithTheme(
+      <MatchBallCoordinatesTabScreen {...baseProps} />,
+    );
     expect(getByText(bc('loading'))).toBeTruthy();
 
     // Error
@@ -57,7 +67,7 @@ describe('MatchBallCoordinatesTabScreen (smoke)', () => {
       isEmpty: false,
       tableMissing: false,
     });
-    rerender(<MatchBallCoordinatesTabScreen {...baseProps} />);
+    rerender(wrap(<MatchBallCoordinatesTabScreen {...baseProps} />));
     expect(getByText(bc('error.generic'))).toBeTruthy();
 
     // TableMissing
@@ -67,7 +77,7 @@ describe('MatchBallCoordinatesTabScreen (smoke)', () => {
       isEmpty: false,
       tableMissing: true,
     });
-    rerender(<MatchBallCoordinatesTabScreen {...baseProps} />);
+    rerender(wrap(<MatchBallCoordinatesTabScreen {...baseProps} />));
     expect(getByText(bc('tableMissing.title'))).toBeTruthy();
 
     // Empty
@@ -77,7 +87,7 @@ describe('MatchBallCoordinatesTabScreen (smoke)', () => {
       isEmpty: true,
       tableMissing: false,
     });
-    rerender(<MatchBallCoordinatesTabScreen {...baseProps} />);
+    rerender(wrap(<MatchBallCoordinatesTabScreen {...baseProps} />));
     expect(getByText(bc('empty'))).toBeTruthy();
   });
 
@@ -101,7 +111,7 @@ describe('MatchBallCoordinatesTabScreen (smoke)', () => {
       setFilter: jest.fn(),
     });
 
-    const { getByText } = render(<MatchBallCoordinatesTabScreen {...baseProps} />);
+    const { getByText } = renderWithTheme(<MatchBallCoordinatesTabScreen {...baseProps} />);
     const expected = bc('navigator.label', 'Tiro {x} di {y}')
       .replace('{x}', '1')
       .replace('{y}', '2');

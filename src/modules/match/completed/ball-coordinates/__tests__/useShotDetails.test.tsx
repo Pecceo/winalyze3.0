@@ -1,6 +1,9 @@
-import { render, fireEvent } from '@testing-library/react-native';
+import { ThemeProvider } from '@shopify/restyle';
+import { fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
 import { Text } from 'react-native';
+
+import { baseTheme } from '@/core/theme/theme';
 
 import { useShotDetails } from '../hooks/useShotDetails';
 import type { BallCoordinateShot } from '../types';
@@ -28,6 +31,11 @@ function HookConsumer(props: { fixtureId: string | number; shot: BallCoordinateS
   );
 }
 
+const wrap = (ui: React.ReactElement) => <ThemeProvider theme={baseTheme}>{ui}</ThemeProvider>;
+function renderWithTheme(ui: React.ReactElement) {
+  return render(wrap(ui));
+}
+
 describe('useShotDetails (integration-light)', () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -46,7 +54,7 @@ describe('useShotDetails (integration-light)', () => {
       time: 12,
     };
 
-    const { getByTestId } = render(<HookConsumer fixtureId={123} shot={shot} />);
+    const { getByTestId } = renderWithTheme(<HookConsumer fixtureId={123} shot={shot} />);
 
     expect(getByTestId('visible').props.children).toBe('0');
 
@@ -91,7 +99,7 @@ describe('useShotDetails (integration-light)', () => {
       time: 10,
     };
 
-    const { getByTestId } = render(<HookConsumer fixtureId={55} shot={shot} />);
+    const { getByTestId } = renderWithTheme(<HookConsumer fixtureId={55} shot={shot} />);
 
     fireEvent.press(getByTestId('close'));
     expect(track).not.toHaveBeenCalled();
@@ -110,15 +118,14 @@ describe('useShotDetails (integration-light)', () => {
       time: 20,
     };
 
-    const { getByTestId, rerender } = render(<HookConsumer fixtureId={10} shot={shot} />);
+    const { getByTestId, rerender } = renderWithTheme(<HookConsumer fixtureId={10} shot={shot} />);
 
     fireEvent.press(getByTestId('open'));
     expect(getByTestId('visible').props.children).toBe('1');
 
-    rerender(<HookConsumer fixtureId={11} shot={shot} />);
+    rerender(wrap(<HookConsumer fixtureId={11} shot={shot} />));
 
     expect(getByTestId('visible').props.children).toBe('0');
     expect(getByTestId('hasShot').props.children).toBe('0');
   });
-
 });

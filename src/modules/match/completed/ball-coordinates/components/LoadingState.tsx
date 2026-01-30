@@ -4,10 +4,10 @@
 // Utilizzo: Componente presentazionale usato dallo screen quando isLoading è true.
 
 // Import librerie di base
-import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import React, { useMemo } from 'react';
+import { Text, View } from 'react-native';
 
-import { colors, radius, spacing } from '../constants/ui';
+import { useAppTheme } from '@/core/theme';
 
 type Props = { label: string };
 
@@ -15,6 +15,32 @@ type Props = { label: string };
 // Quando viene usata: durante il fetch dei dati dal servizio.
 // Note tecniche: puro presentazionale con tokens.
 export function LoadingState({ label }: Props) {
+  const theme = useAppTheme();
+  const styles = useMemo(
+    () =>
+      ({
+        caption: {
+          color: theme.colors.textMuted,
+          marginTop: theme.spacing.md,
+          textAlign: 'center',
+        },
+        container: { padding: theme.spacing.lg },
+        field: {
+          backgroundColor: theme.colors.border,
+          borderRadius: theme.radius.md,
+          height: Math.max(220, theme.spacing['9xl'] * 2),
+          marginBottom: theme.spacing.lg,
+          opacity: 0.6,
+        },
+        row: {
+          backgroundColor: theme.colors.border,
+          borderRadius: theme.radius.sm,
+          height: 48,
+          opacity: 0.5,
+        },
+      }) as const,
+    [theme],
+  );
   return (
     <View style={styles.container} accessibilityRole="progressbar" accessibilityLabel={label}>
       <View style={styles.field} />
@@ -23,21 +49,3 @@ export function LoadingState({ label }: Props) {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  caption: { color: colors.subText, marginTop: spacing.md, textAlign: 'center' },
-  container: { padding: spacing.lg },
-  field: {
-    backgroundColor: colors.border,
-    borderRadius: radius.md,
-    height: 220,
-    marginBottom: spacing.lg,
-    opacity: 0.6,
-  },
-  row: {
-    backgroundColor: colors.border,
-    borderRadius: radius.sm,
-    height: 48,
-    opacity: 0.5,
-  },
-});

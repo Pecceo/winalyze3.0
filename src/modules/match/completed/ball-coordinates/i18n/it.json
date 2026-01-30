@@ -17,7 +17,7 @@
     "save": "Parata",
     "miss": "Tiro fuori",
     "block": "Tiro murato",
-    "post": "Palo / traversa",
+    "post": "Palo",
     "assisted": "Assistito"
   },
   "situation": {
@@ -40,7 +40,9 @@
     "team": "Squadra",
     "minute": "Minuto",
     "situation": "Situazione",
-    "bodyPart": "Parte del corpo"
+    "bodyPart": "Parte del corpo",
+    "goalMouth": "Porta",
+    "close": "Chiudi"
   },
   "navigator": {
     "prev": "Tiro precedente",

@@ -13,6 +13,9 @@ export type BallCoordinateShotDBRow = {
   player_id?: string | number | null;
   playercoordinates_x?: number | string | null;
   playercoordinates_y?: number | string | null;
+  goalmouthcoordinates_x?: number | string | null;
+  goalmouthcoordinates_y?: number | string | null;
+  goalmouthcoordinates_z?: number | string | null;
   shottype?: string | null;
   situation?: string | null;
   bodypart?: string | null;
@@ -65,6 +68,9 @@ export const BallCoordinateShotSchema = z.object({
   player_id: IdentifierSchema.nullable().optional(),
   playercoordinates_x: NullableNumber,
   playercoordinates_y: NullableNumber,
+  goalmouthcoordinates_x: NullableNumber,
+  goalmouthcoordinates_y: NullableNumber,
+  goalmouthcoordinates_z: NullableNumber,
   shottype: z.string().nullable().optional(),
   situation: z.string().nullable().optional(),
   bodypart: z.string().nullable().optional(),

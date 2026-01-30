@@ -2,26 +2,18 @@
 // Scopo: gestire stato apertura/chiusura modal e dati arricchiti per un tiro selezionato.
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { AccessibilityInfo } from 'react-native';
 
 import { track } from '@/core/analytics';
+import { useAppTheme } from '@/core/theme';
 
 import { bc } from '../i18n/register';
 import type { BallCoordinateShot } from '../types';
 import { mapShotDetails } from '../utils/shots';
 
 export function useShotDetails(fixtureId: string | number) {
-  // Annunciatore a11y runtime-safe per evitare dipendenze di typing su RN in test/typecheck
-  // eslint-disable-next-line @typescript-eslint/no-var-requires
-  type RNLike = { AccessibilityInfo?: { announceForAccessibility?: (msg: string) => void } };
-  const RN: RNLike = (() => {
-    try {
-      // eslint-disable-next-line @typescript-eslint/no-var-requires
-      return require('react-native') as RNLike;
-    } catch {
-      return {};
-    }
-  })();
-  const announceA11y = (msg: string) => RN?.AccessibilityInfo?.announceForAccessibility?.(msg);
+  const theme = useAppTheme();
+  const announceA11y = (msg: string) => AccessibilityInfo?.announceForAccessibility?.(msg);
   const [visible, setVisible] = useState(false);
   const [shot, setShot] = useState<BallCoordinateShot | null>(null);
 
@@ -39,7 +31,7 @@ export function useShotDetails(fixtureId: string | number) {
         shotId: String(s.id),
       });
       // Annuncio a11y (modal aperta)
-      const details = mapShotDetails(s);
+      const details = mapShotDetails(s, theme);
       const base = bc('a11y.modalOpened', 'Dettagli tiro aperti');
       const msg = details?.labels.outcome ? `${base}: ${details.labels.outcome}` : base;
       setTimeout(() => announceA11y(msg), 0);
@@ -62,8 +54,8 @@ export function useShotDetails(fixtureId: string | number) {
   }, [fixtureId, shot]);
 
   const enriched = useMemo(() => {
-    return mapShotDetails(shot);
-  }, [shot]);
+    return mapShotDetails(shot, theme);
+  }, [shot, theme]);
 
   return { visible, shot, enriched, open, close } as const;
 }

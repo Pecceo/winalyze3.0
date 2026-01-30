@@ -3,18 +3,28 @@
 // Responsabilità: Fornire mapping consistenti per UI e i18n della tab Ball Coordinates.
 // Utilizzo: Componenti e hook del modulo.
 
-import { colors } from '../constants/ui';
+import type { AppTheme } from '@/core/theme';
+
 import { bc, BODY_PART_KEY_MAP, OUTCOME_KEY_MAP, SITUATION_KEY_MAP } from '../i18n/register';
 import type { BallCoordinateShot } from '../types';
 
-export const SHOT_OUTCOME_COLORS = {
-  goal: colors.goal,
-  save: colors.save,
-  miss: colors.miss,
-  block: colors.block,
-  post: colors.post,
-  default: colors.accent,
-} as const;
+export type ShotOutcomeColors = {
+  goal: string;
+  save: string;
+  miss: string;
+  block: string;
+  post: string;
+  default: string;
+};
+
+export const getShotOutcomeColors = (theme: AppTheme): ShotOutcomeColors => ({
+  goal: theme.colors.success,
+  save: theme.colors.warning,
+  miss: theme.colors.danger,
+  block: '#6b7280',
+  post: '#8b5cf6',
+  default: theme.colors.accent,
+});
 
 const OUTCOME_ICONS: Record<string, string> = {
   goal: '⚽',
@@ -31,11 +41,11 @@ function normalizeKey(value: string | null | undefined): string | null {
   return trimmed.replace(/_/g, '-').toLowerCase();
 }
 
-export function getShotColor(outcome: string | null | undefined): string {
+export function getShotColor(outcome: string | null | undefined, theme: AppTheme): string {
+  const colors = getShotOutcomeColors(theme);
   const key = normalizeKey(outcome);
-  if (key && key in SHOT_OUTCOME_COLORS)
-    return SHOT_OUTCOME_COLORS[key as keyof typeof SHOT_OUTCOME_COLORS];
-  return SHOT_OUTCOME_COLORS.default;
+  if (key && key in colors) return colors[key as keyof ShotOutcomeColors];
+  return colors.default;
 }
 
 export function getShotIcon(outcome: string | null | undefined): string {
@@ -71,9 +81,7 @@ export function translateShotSituation(situation: string | null | undefined): st
 export function translateShotBodyPart(bodyPart: string | null | undefined): string | null {
   return (
     translateByMap(bodyPart, BODY_PART_KEY_MAP) ??
-    (typeof bodyPart === 'string' && bodyPart.trim().length > 0
-      ? bodyPart
-      : bc('unknown'))
+    (typeof bodyPart === 'string' && bodyPart.trim().length > 0 ? bodyPart : bc('unknown'))
   );
 }
 
@@ -93,9 +101,10 @@ export type ShotDetailsViewModel = BallCoordinateShot & {
 
 export function mapShotDetails(
   shot: BallCoordinateShot | null | undefined,
+  theme: AppTheme,
 ): ShotDetailsViewModel | null {
   if (!shot) return null;
-  const color = getShotColor(shot.shottype);
+  const color = getShotColor(shot.shottype, theme);
   const icon = getShotIcon(shot.shottype);
   const outcomeLabel = translateShotOutcome(shot.shottype);
   const situationLabel = translateShotSituation(shot.situation);

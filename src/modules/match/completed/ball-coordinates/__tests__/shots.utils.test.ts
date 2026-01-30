@@ -1,3 +1,5 @@
+import { baseTheme } from '@/core/theme/theme';
+
 import { bc } from '../i18n/register';
 import type { BallCoordinateShot } from '../types';
 import {
@@ -9,7 +11,7 @@ import {
 
 describe('shots utils', () => {
   it('ritorna colore per goal', () => {
-    const c = getShotColor('goal');
+    const c = getShotColor('goal', baseTheme);
     expect(typeof c).toBe('string');
   });
   it('traduce outcome goal', () => {
@@ -17,22 +19,17 @@ describe('shots utils', () => {
     expect(label.length).toBeGreaterThan(0);
   });
   it('ha traduzioni complete per outcome/situazioni/bodypart', () => {
-    const keys = [
-      'outcome.goal',
-      'situation.corner',
-      'bodyPart.head',
-      'unknown',
-    ];
+    const keys = ['outcome.goal', 'situation.corner', 'bodyPart.head', 'unknown'];
     keys.forEach((key) => {
       expect(bc(key)).not.toBe(key);
     });
   });
   it('normalizza valori con underscore/case e fornisce fallback body part', () => {
-    expect(getShotColor('GOAL')).toBe(getShotColor('goal'));
+    expect(getShotColor('GOAL', baseTheme)).toBe(getShotColor('goal', baseTheme));
     expect(translateShotBodyPart(null)).toBeDefined();
   });
   it('mapShotDetails arricchisce i dati o ritorna null', () => {
-    expect(mapShotDetails(null)).toBeNull();
+    expect(mapShotDetails(null, baseTheme)).toBeNull();
     const shot: BallCoordinateShot = {
       id: '1',
       fixture_id: '1',
@@ -45,7 +42,7 @@ describe('shots utils', () => {
       bodypart: 'LEFT_FOOT',
       time: 33,
     };
-    const enriched = mapShotDetails(shot);
+    const enriched = mapShotDetails(shot, baseTheme);
     expect(enriched?.labels.outcome).toBeDefined();
     expect(enriched?.icon).toBeDefined();
   });

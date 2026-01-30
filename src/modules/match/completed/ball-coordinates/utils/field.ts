@@ -2,7 +2,8 @@
 // Descrizione: Utility per il campo di gioco (coordinate, clamp, dimensioni).
 // Responsabilità: Convertire coordinate half-field in coordinate schermo e fornire helper matematici.
 // Utilizzo: Usato dal componente ShotField per posizionare i marker.
-import { DEFAULT_FIELD_FALLBACK_X, DEFAULT_FIELD_FALLBACK_Y } from '../constants/ui';
+const DEFAULT_FIELD_FALLBACK_X = 25; // percentuale longitudinale (0-50)
+const DEFAULT_FIELD_FALLBACK_Y = 50; // percentuale trasversale (0-100)
 
 export type ConvertCoordinatesParams = {
   x: number | null | undefined;
@@ -10,6 +11,8 @@ export type ConvertCoordinatesParams = {
   width: number;
   height: number;
   padding: number;
+  heightScale?: number;
+  heightOffsetRatio?: number;
 };
 
 export type Point = { x: number; y: number };
@@ -25,6 +28,8 @@ export function convertCoordinates({
   width,
   height,
   padding,
+  heightScale = 1,
+  heightOffsetRatio = 0,
 }: ConvertCoordinatesParams): Point {
   const usableWidth = Math.max(width - padding * 2, 0);
   const usableHeight = Math.max(height - padding * 2, 0);
@@ -32,7 +37,9 @@ export function convertCoordinates({
   const safeX = typeof x === 'number' && Number.isFinite(x) ? x : DEFAULT_FIELD_FALLBACK_X;
   const safeY = typeof y === 'number' && Number.isFinite(y) ? y : DEFAULT_FIELD_FALLBACK_Y;
 
-  const screenY = padding + (safeX / 50) * usableHeight;
+  const effectiveHeight = usableHeight * Math.max(0, Math.min(1, heightScale));
+  const offset = usableHeight * Math.max(0, Math.min(1, heightOffsetRatio));
+  const screenY = padding + offset + (safeX / 50) * effectiveHeight;
   const screenX = padding + (safeY / 100) * usableWidth;
 
   return {

@@ -17,7 +17,7 @@
     "save": "Save",
     "miss": "Missed shot",
     "block": "Blocked shot",
-    "post": "Post / Bar",
+    "post": "Post",
     "assisted": "Assisted"
   },
   "situation": {
@@ -40,7 +40,9 @@
     "team": "Team",
     "minute": "Minute",
     "situation": "Situation",
-    "bodyPart": "Body part"
+    "bodyPart": "Body part",
+    "goalMouth": "Goal",
+    "close": "Close"
   },
   "navigator": {
     "prev": "Previous shot",

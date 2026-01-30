@@ -48,7 +48,6 @@ async function withRetry<T>(
   const { retries = 1, baseDelayMs = 300 } = options;
 
   let attempt = 0;
-  // eslint-disable-next-line no-constant-condition
   while (true) {
     try {
       return await fn();
@@ -95,22 +94,18 @@ export async function getBallCoordinates(
 
   try {
     // 1) Probe: verifico se la tabella esiste / se ci sono righe
-    const probeQuery = sb
-      .from(TABLE_NAME)
-      .select('id')
-      .eq('fixture_id', fixtureIdStr)
-      .limit(1);
+    const probeQuery = sb.from(TABLE_NAME).select('id').eq('fixture_id', fixtureIdStr).limit(1);
 
     const probe = await withRetry(
       () =>
         withTimeout<SupabaseResponse<Pick<BallCoordinateShotDBRow, 'id'>[]>>(
-          (signal
+          signal
             ? (probeQuery.abortSignal(signal) as unknown as PromiseLike<
                 SupabaseResponse<Pick<BallCoordinateShotDBRow, 'id'>[]>
               >)
             : (probeQuery as unknown as PromiseLike<
                 SupabaseResponse<Pick<BallCoordinateShotDBRow, 'id'>[]>
-              >)),
+              >),
         ),
       { retries: 1, baseDelayMs: 300 },
     );
@@ -141,6 +136,9 @@ export async function getBallCoordinates(
           player_id,
           playercoordinates_x,
           playercoordinates_y,
+          goalmouthcoordinates_x,
+          goalmouthcoordinates_y,
+          goalmouthcoordinates_z,
           shottype,
           situation,
           bodypart,
@@ -155,13 +153,11 @@ export async function getBallCoordinates(
     const response = await withRetry(
       () =>
         withTimeout<SupabaseResponse<BallCoordinateShotDBRow[]>>(
-          (signal
+          signal
             ? (dataQuery.abortSignal(signal) as unknown as PromiseLike<
                 SupabaseResponse<BallCoordinateShotDBRow[]>
               >)
-            : (dataQuery as unknown as PromiseLike<
-                SupabaseResponse<BallCoordinateShotDBRow[]>
-              >)),
+            : (dataQuery as unknown as PromiseLike<SupabaseResponse<BallCoordinateShotDBRow[]>>),
         ),
       { retries: 1, baseDelayMs: 400 },
     );

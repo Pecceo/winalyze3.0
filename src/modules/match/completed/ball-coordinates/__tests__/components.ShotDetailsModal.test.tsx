@@ -1,20 +1,26 @@
+import { ThemeProvider } from '@shopify/restyle';
 import { fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
+
+import { baseTheme } from '@/core/theme/theme';
 
 import { ShotDetailsModal } from '../components/ShotDetailsModal';
 import { bc } from '../i18n/register';
 import type { BallCoordinateShot } from '../types';
 
+const renderWithTheme = (ui: React.ReactElement) =>
+  render(<ThemeProvider theme={baseTheme}>{ui}</ThemeProvider>);
+
 describe('ShotDetailsModal', () => {
   it('non renderizza quando non visibile', () => {
-    const tree = render(
+    const tree = renderWithTheme(
       <ShotDetailsModal visible={false} shot={null} onClose={jest.fn()} />,
     ).toJSON();
     expect(tree).toBeNull();
   });
 
   it('non renderizza se visibile ma senza shot', () => {
-    const tree = render(
+    const tree = renderWithTheme(
       <ShotDetailsModal visible={true} shot={null} onClose={jest.fn()} />,
     ).toJSON();
     expect(tree).toBeNull();
@@ -37,23 +43,20 @@ describe('ShotDetailsModal', () => {
       team: { id: '100', name: 'Home', logo: null },
     };
 
-    const { getByText, getByTestId } = render(
+    const { getByText, getByTestId } = renderWithTheme(
       <ShotDetailsModal visible={true} shot={shot} onClose={onClose} />,
     );
 
-  // Etichetta outcome tradotta presente (contenuta nello stesso Text dell'icona)
-  expect(getByText(new RegExp(bc('outcome.goal')))).toBeTruthy();
+    // Etichetta outcome tradotta presente (contenuta nello stesso Text dell'icona)
+    expect(getByText(new RegExp(bc('outcome.goal')))).toBeTruthy();
     // Minuto con apice primo
     expect(getByText('12′')).toBeTruthy();
     // Nomi player/team
     expect(getByText('Mario Rossi')).toBeTruthy();
     expect(getByText('Home')).toBeTruthy();
 
-    // Azione di chiusura: simuliamo un tap-outside sul backdrop
-    fireEvent(getByTestId('backdrop'), 'onTouchEnd', {
-      target: 'root',
-      currentTarget: 'root',
-    });
+    // Azione di chiusura: tap sul backdrop
+    fireEvent.press(getByTestId('backdrop'));
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

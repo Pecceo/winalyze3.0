@@ -7,7 +7,8 @@
   "uiTitles": {
     "mode": "Modalità Analisi",
     "filter": "Filtro Partite",
-    "stats": "Statistiche"
+    "stats": "Statistiche",
+    "lineHint": "Seleziona la linea per filtrare le partite"
   },
   "modes": {
     "uoTeam": "U/O Squadra",

@@ -3,11 +3,23 @@
 // Responsabilità: Selezione del tipo di statistica con stile attivo.
 // Utilizzo: Toolbar del filtro nella PreMatch Analysis.
 
+import { Image } from 'expo-image';
 import React, { useMemo } from 'react';
-import { View, StyleSheet } from 'react-native';
-import { Chip } from 'react-native-paper';
+import { Pressable, ScrollView, View } from 'react-native';
 
-import { useAppTheme } from '@/core/theme';
+import { Text, useAppTheme } from '@/core/theme';
+import {
+  COMPARE_BALL_POSSESSION_ICON,
+  COMPARE_CORNERS_ICON,
+  COMPARE_FOULS_ICON,
+  COMPARE_OFFSIDES_ICON,
+  COMPARE_RED_CARDS_ICON,
+  COMPARE_SAVES_ICON,
+  COMPARE_SHOTS_ON_TARGET_ICON,
+  COMPARE_TACKLES_ICON,
+  COMPARE_TOTAL_SHOTS_ICON,
+  COMPARE_YELLOW_CARDS_ICON,
+} from '@/shared/assets/images';
 
 import { ta } from '../i18n/register';
 import type { StatType } from '../types';
@@ -23,63 +35,126 @@ export function StatTypeChips({
 }) {
   const theme = useAppTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
+  const storySize = Math.round(theme.spacing['6xl']);
+  const storyImageSize = Math.round(storySize * 0.9);
+  const iconMap: Record<StatType, number> = {
+    'Tiri Totali': COMPARE_TOTAL_SHOTS_ICON,
+    'Tiri In Porta': COMPARE_SHOTS_ON_TARGET_ICON,
+    Falli: COMPARE_FOULS_ICON,
+    Contrasti: COMPARE_TACKLES_ICON,
+    Fuorigioco: COMPARE_OFFSIDES_ICON,
+    "Calci d'Angolo": COMPARE_CORNERS_ICON,
+    'Cartellini Gialli': COMPARE_YELLOW_CARDS_ICON,
+    'Cartellini Rossi': COMPARE_RED_CARDS_ICON,
+    Parate: COMPARE_SAVES_ICON,
+    'Possesso Palla': COMPARE_BALL_POSSESSION_ICON,
+  };
+  const labels: Record<StatType, string> = useMemo(
+    () => ({
+      'Tiri Totali': ta('stats.tiriTotali', 'Tiri Totali'),
+      'Tiri In Porta': ta('stats.tiriInPorta', 'Tiri In Porta'),
+      Falli: ta('stats.falli', 'Falli'),
+      Contrasti: ta('stats.contrasti', 'Contrasti'),
+      Fuorigioco: ta('stats.fuorigioco', 'Fuorigioco'),
+      "Calci d'Angolo": ta('stats.corner', "Calci d'Angolo"),
+      'Cartellini Gialli': ta('stats.gialli', 'Cartellini Gialli'),
+      'Cartellini Rossi': ta('stats.rossi', 'Cartellini Rossi'),
+      Parate: ta('stats.parate', 'Parate'),
+      'Possesso Palla': ta('stats.possesso', 'Possesso Palla'),
+    }),
+    [],
+  );
+  const getLabel = (s: StatType) => labels[s] ?? s;
   return (
-    <View style={styles.wrap}>
-      {options.map((s) => (
-        <Chip
-          key={s}
-          mode="outlined"
-          compact
-          style={[styles.chip, value === s && styles.chipActive]}
-          onPress={() => onChange(s)}
-          accessibilityRole="button"
-          accessibilityLabel={`Tipo statistica: ${s}`}
-          accessibilityState={{ selected: value === s }}
-          testID={`stat-type-${s}`}
-          textStyle={[styles.label, value === s && styles.labelActive]}
-        >
-          {s === 'Tiri Totali'
-            ? ta('stats.tiriTotali', 'Tiri Totali')
-            : s === 'Tiri In Porta'
-              ? ta('stats.tiriInPorta', 'Tiri In Porta')
-              : s === 'Falli'
-                ? ta('stats.falli', 'Falli')
-                : s === 'Contrasti'
-                  ? ta('stats.contrasti', 'Contrasti')
-                  : s === 'Fuorigioco'
-                    ? ta('stats.fuorigioco', 'Fuorigioco')
-                    : s === "Calci d'Angolo"
-                      ? ta('stats.corner', "Calci d'Angolo")
-                      : s === 'Cartellini Gialli'
-                        ? ta('stats.gialli', 'Cartellini Gialli')
-                        : s === 'Cartellini Rossi'
-                          ? ta('stats.rossi', 'Cartellini Rossi')
-                          : s === 'Parate'
-                            ? ta('stats.parate', 'Parate')
-                            : s === 'Possesso Palla'
-                              ? ta('stats.possesso', 'Possesso Palla')
-                              : s}
-        </Chip>
-      ))}
+    <View>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.storiesContent}
+        style={styles.storiesRow}
+      >
+        {options.map((s) => {
+          const selected = value === s;
+          return (
+            <Pressable
+              key={s}
+              onPress={() => onChange(s)}
+              accessibilityRole="button"
+              accessibilityLabel={`${ta('uiTitles.stats', 'Statistiche')}: ${getLabel(s)}`}
+              accessibilityState={{ selected }}
+              testID={`stat-type-${s}`}
+              style={({ pressed }) => [
+                styles.storyButton,
+                selected && styles.storyButtonActive,
+                pressed && styles.storyButtonPressed,
+              ]}
+            >
+              <View style={styles.storyInner}>
+                <Image
+                  source={iconMap[s]}
+                  contentFit="contain"
+                  cachePolicy="memory-disk"
+                  transition={0}
+                  style={{ height: storyImageSize, width: storyImageSize }}
+                />
+              </View>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+      <View style={styles.selectedWrap}>
+        <Text style={styles.selectedLabel}>{getLabel(value)}</Text>
+        <View style={styles.selectedUnderline} />
+      </View>
     </View>
   );
 }
 
 const createStyles = (theme: ReturnType<typeof useAppTheme>) =>
-  StyleSheet.create({
-    chip: {
-      backgroundColor: theme.colors.surfaceAlt,
-      borderRadius: theme.radius.pill,
-      marginBottom: theme.spacing.sm,
-      marginRight: theme.spacing.sm,
-      paddingHorizontal: theme.spacing.lg,
-      paddingVertical: theme.spacing.sm,
+  ({
+    selectedLabel: {
+      color: theme.colors.textPrimary,
+      fontFamily: theme.fonts.bold,
+      fontSize: theme.fontSizes.md,
+      letterSpacing: 1.2,
+      textAlign: 'center',
+      textTransform: 'uppercase',
     },
-    chipActive: { backgroundColor: theme.colors.accent, borderColor: theme.colors.accent },
-    label: { color: theme.colors.textPrimary, fontSize: theme.fontSizes.md },
-    labelActive: {
-      color: theme.colors.accentContrast,
-      fontFamily: theme.fonts.semibold,
+    selectedUnderline: {
+      backgroundColor: theme.colors.accent,
+      borderRadius: 999,
+      height: 2,
+      width: '35%',
     },
-    wrap: { flexDirection: 'row', flexWrap: 'wrap' },
-  });
+    selectedWrap: {
+      alignItems: 'center',
+      gap: theme.spacing.xs,
+      justifyContent: 'center',
+      marginTop: theme.spacing.sm,
+    },
+    storiesContent: {
+      alignItems: 'center',
+      gap: theme.spacing.sm,
+      paddingHorizontal: theme.spacing.sm,
+    },
+    storiesRow: { marginBottom: theme.spacing.sm },
+    storyButton: {
+      alignItems: 'center',
+      borderColor: theme.colors.white,
+      borderRadius: theme.spacing['6xl'] / 2,
+      borderWidth: 2,
+      height: theme.spacing['6xl'],
+      justifyContent: 'center',
+      width: theme.spacing['6xl'],
+    },
+    storyButtonActive: { borderColor: theme.colors.accent },
+    storyButtonPressed: { opacity: 0.8 },
+    storyInner: {
+      alignItems: 'center',
+      backgroundColor: theme.colors.transparent,
+      borderRadius: (theme.spacing['6xl'] - 8) / 2,
+      height: theme.spacing['6xl'] - 8,
+      justifyContent: 'center',
+      width: theme.spacing['6xl'] - 8,
+    },
+  }) as const;

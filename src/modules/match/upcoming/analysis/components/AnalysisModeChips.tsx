@@ -1,9 +1,9 @@
 import React, { useMemo } from 'react';
-import { View, StyleSheet } from 'react-native';
-import { Chip } from 'react-native-paper';
+import { Pressable, View } from 'react-native';
 
-import { useAppTheme } from '@/core/theme';
+import { Text, useAppTheme } from '@/core/theme';
 
+import { ta } from '../i18n/register';
 import type { AnalysisMode } from '../types';
 
 export function AnalysisModeChips({
@@ -16,40 +16,60 @@ export function AnalysisModeChips({
   const theme = useAppTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const modes: AnalysisMode[] = ['U/O Squadra', 'U/O Partita', '1X2'];
+  const getLabel = (mode: AnalysisMode) => {
+    if (mode === 'U/O Squadra') return ta('modes.uoTeam', 'U/O Squadra');
+    if (mode === 'U/O Partita') return ta('modes.uoMatch', 'U/O Partita');
+    return ta('modes.oneXtwo', '1X2');
+  };
   return (
     <View style={styles.wrap}>
       {modes.map((m) => (
-        <Chip
+        <Pressable
           key={m}
-          mode="outlined"
-          compact
-          style={[styles.chip, value === m && styles.chipActive]}
           onPress={() => onChange(m)}
           accessibilityRole="button"
-          accessibilityLabel={`Modalità analisi: ${m}`}
+          accessibilityLabel={`${ta('uiTitles.mode', 'Modalità Analisi')}: ${getLabel(m)}`}
           accessibilityState={{ selected: value === m }}
           testID={`analysis-mode-${m}`}
-          textStyle={[styles.label, value === m && styles.labelActive]}
+          style={({ pressed }) => [
+            styles.chip,
+            value === m && styles.chipActive,
+            pressed && styles.chipPressed,
+          ]}
         >
-          {m}
-        </Chip>
+          <Text style={[styles.label, value === m && styles.labelActive]}>{getLabel(m)}</Text>
+        </Pressable>
       ))}
     </View>
   );
 }
 
 const createStyles = (theme: ReturnType<typeof useAppTheme>) =>
-  StyleSheet.create({
+  ({
     chip: {
-      backgroundColor: theme.colors.surfaceAlt,
+      alignItems: 'center',
+      backgroundColor: theme.colors.transparent,
+      borderColor: theme.colors.white,
       borderRadius: theme.radius.pill,
-      marginBottom: theme.spacing.sm,
-      marginRight: theme.spacing.sm,
-      paddingHorizontal: theme.spacing.lg,
-      paddingVertical: theme.spacing.sm,
+      borderWidth: 1,
+      justifyContent: 'center',
+      minWidth: 84,
+      paddingHorizontal: theme.spacing.md,
+      paddingVertical: Math.max(6, Math.round(theme.spacing.xs)),
     },
-    chipActive: { backgroundColor: theme.colors.accent, borderColor: theme.colors.accent },
-    label: { color: theme.colors.textPrimary, fontSize: theme.fontSizes.md },
-    labelActive: { color: theme.colors.accentContrast, fontFamily: theme.fonts.semibold },
-    wrap: { flexDirection: 'row', flexWrap: 'wrap' },
-  });
+    chipActive: { backgroundColor: theme.colors.transparent, borderColor: theme.colors.accent },
+    chipPressed: { opacity: 0.85 },
+    label: {
+      color: theme.colors.white,
+      fontFamily: theme.fonts.semibold,
+      fontSize: theme.fontSizes.sm,
+    },
+    labelActive: { color: theme.colors.white },
+    wrap: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: theme.spacing.sm,
+      justifyContent: 'center',
+    },
+  }) as const;

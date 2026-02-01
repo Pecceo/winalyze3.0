@@ -3,6 +3,7 @@ import { adjustLineValue, normalizeLineInput } from '../utils/input';
 test('normalizeLineInput filtra caratteri e aggiunge .5 se intero', () => {
   expect(normalizeLineInput('abc12')).toBe('12.5');
   expect(normalizeLineInput('12.5')).toBe('12.5');
+  expect(normalizeLineInput('.5')).toBe('0.5');
   expect(normalizeLineInput('')).toBe('');
 });
 

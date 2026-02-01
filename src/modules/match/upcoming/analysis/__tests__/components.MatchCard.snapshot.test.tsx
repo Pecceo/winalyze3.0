@@ -19,14 +19,23 @@ const match: MatchData = {
 
 const getValue = () => '8 - 5';
 const getBorderColor = () => '#10b981';
+const getNumericValue = () => 8;
 
 const renderWithTheme = (ui: React.ReactElement) =>
   render(<ThemeProvider theme={baseTheme}>{ui}</ThemeProvider>);
 
-test('MatchCard renders opponent and value', () => {
-  const { getByText } = renderWithTheme(
-    <MatchCard match={match} teamId={'10'} getValue={getValue} getBorderColor={getBorderColor} />,
+test('MatchCard renders accessibility label and row', () => {
+  const { getByLabelText, getByTestId } = renderWithTheme(
+    <MatchCard
+      match={match}
+      teamId={10}
+      getValue={getValue}
+      getNumericValue={getNumericValue}
+      getBorderColor={getBorderColor}
+      maxValue={10}
+    />,
   );
-  expect(getByText(/Away/)).toBeTruthy();
-  expect(getByText(/8 - 5/)).toBeTruthy();
+  expect(getByTestId('match-card-1')).toBeTruthy();
+  expect(getByLabelText(/Away/)).toBeTruthy();
+  expect(getByLabelText(/8 - 5/)).toBeTruthy();
 });

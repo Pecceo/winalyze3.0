@@ -5,10 +5,12 @@
 
 import { Minus, Plus } from 'lucide-react-native';
 import React, { useMemo } from 'react';
-import { View, StyleSheet } from 'react-native';
-import { IconButton, TextInput } from 'react-native-paper';
+import { Pressable, TextInput, View } from 'react-native';
 
 import { useAppTheme } from '@/core/theme';
+
+import { ta } from '../i18n/register';
+import { normalizeLineInput } from '../utils/input';
 
 export function LineInput({
   value,
@@ -23,68 +25,76 @@ export function LineInput({
 }) {
   const theme = useAppTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
+  const displayValue = value;
+  const selection = displayValue
+    ? { start: displayValue.length, end: displayValue.length }
+    : undefined;
+  const handleChange = (text: string) => {
+    onChange(normalizeLineInput(text));
+  };
   return (
-    <View style={styles.row}>
-      <IconButton
-        icon={({ size, color }) => <Minus size={size} color={color} />}
-        iconColor={theme.colors.white}
-        size={20}
+    <View style={styles.card}>
+      <Pressable
         onPress={() => onAdjust(false)}
-        accessibilityLabel="Decrementa"
+        accessibilityLabel={ta('labels.decrementa', 'Decrementa')}
+        accessibilityRole="button"
         testID="line-adjust-decrement"
-        style={[styles.btn, styles.btnNegative]}
-      />
+        style={({ pressed }) => [styles.iconButton, pressed && styles.iconButtonPressed]}
+      >
+        <Minus size={18} color={theme.colors.danger} />
+      </Pressable>
       <TextInput
-        mode="outlined"
         style={styles.input}
-        contentStyle={styles.inputContent}
-        outlineColor={theme.colors.accent}
-        activeOutlineColor={theme.colors.accent}
-        value={value}
-        onChangeText={onChange}
+        value={displayValue}
+        selection={selection}
+        onChangeText={handleChange}
         keyboardType="decimal-pad"
         placeholder={placeholder}
         placeholderTextColor={theme.colors.textMuted}
-        accessibilityLabel="Linea"
+        accessibilityLabel={ta('labels.linea', 'Linea')}
         testID="line-input"
       />
-      <IconButton
-        icon={({ size, color }) => <Plus size={size} color={color} />}
-        iconColor={theme.colors.white}
-        size={20}
+      <Pressable
         onPress={() => onAdjust(true)}
-        accessibilityLabel="Incrementa"
+        accessibilityLabel={ta('labels.incrementa', 'Incrementa')}
+        accessibilityRole="button"
         testID="line-adjust-increment"
-        style={[styles.btn, styles.btnPositive]}
-      />
+        style={({ pressed }) => [styles.iconButton, pressed && styles.iconButtonPressed]}
+      >
+        <Plus size={18} color={theme.colors.success} />
+      </Pressable>
     </View>
   );
 }
 
 const createStyles = (theme: ReturnType<typeof useAppTheme>) =>
-  StyleSheet.create({
-    btn: {
-      borderRadius: theme.radius.md,
-      marginHorizontal: theme.spacing.lg,
-      padding: theme.spacing.md,
+  ({
+    card: {
+      alignItems: 'center',
+      backgroundColor: theme.colors.transparent,
+      borderColor: theme.colors.border,
+      borderRadius: theme.radius.pill,
+      borderWidth: 1,
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      paddingHorizontal: theme.spacing.sm,
+      paddingVertical: Math.max(theme.spacing.xs, 6),
+      width: '80%',
     },
-    btnNegative: { backgroundColor: theme.colors.danger },
-    btnPositive: { backgroundColor: theme.colors.success },
+    iconButton: {
+      alignItems: 'center',
+      height: theme.spacing.xl,
+      justifyContent: 'center',
+      width: theme.spacing.xl,
+    },
+    iconButtonPressed: { opacity: 0.7 },
     input: {
-      backgroundColor: theme.colors.surface,
-      borderRadius: theme.radius.md,
-      minWidth: 80,
-    },
-    inputContent: {
       color: theme.colors.textPrimary,
+      flex: 1,
       fontFamily: theme.fonts.semibold,
       fontSize: theme.fontSizes.lg,
+      paddingHorizontal: theme.spacing.md,
+      paddingVertical: 0,
       textAlign: 'center',
     },
-    row: {
-      alignItems: 'center',
-      flexDirection: 'row',
-      justifyContent: 'center',
-      marginBottom: theme.spacing.lg,
-    },
-  });
+  }) as const;

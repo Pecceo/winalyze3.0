@@ -4,8 +4,9 @@
 export function normalizeLineInput(text: string): string {
   const clean = (text ?? '').replace(/[^0-9.]/g, '');
   if (!clean) return '';
-  if (!clean.includes('.')) return `${clean}.5`;
-  return clean;
+  const [integerPart] = clean.split('.');
+  const safeInteger = integerPart && integerPart.length > 0 ? integerPart : '0';
+  return `${safeInteger}.5`;
 }
 
 export function adjustLineValue(current: string, increment: boolean): string {

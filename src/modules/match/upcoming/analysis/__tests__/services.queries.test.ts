@@ -1,0 +1,60 @@
+// File: src/modules/match/upcoming/analysis/__tests__/services.queries.test.ts
+// Descrizione: Test per useAnalysisMatchesQuery.
+// Responsabilita: Verificare wiring di useQuery, key e enabled.
+
+import { renderHook } from '@testing-library/react-native';
+
+import { useAnalysisMatchesQuery } from '../services/queries';
+import { analysisFixturesKey } from '../services/queryKeys';
+
+const mockUseQuery = jest.fn();
+
+jest.mock('@tanstack/react-query', () => ({
+  useQuery: (...args: unknown[]) => mockUseQuery(...args),
+}));
+
+jest.mock('../services/getAnalysisMatches', () => ({
+  getAnalysisMatches: jest.fn(async () => ({ homeMatches: [], awayMatches: [] })),
+}));
+
+describe('useAnalysisMatchesQuery', () => {
+  beforeEach(() => {
+    mockUseQuery.mockReset();
+    mockUseQuery.mockReturnValue({ data: null });
+  });
+
+  it('calls useQuery with correct key and enabled true', () => {
+    renderHook(() => useAnalysisMatchesQuery({ homeTeamId: '10', awayTeamId: '20' }));
+
+    const expectedKey = analysisFixturesKey('10', '20', 1);
+
+    expect(mockUseQuery).toHaveBeenCalledWith(
+      expect.objectContaining({
+        queryKey: expectedKey,
+        enabled: true,
+      }),
+    );
+  });
+
+  it('uses provided page in key', () => {
+    renderHook(() => useAnalysisMatchesQuery({ homeTeamId: '10', awayTeamId: '20', page: 3 }));
+
+    const expectedKey = analysisFixturesKey('10', '20', 3);
+
+    expect(mockUseQuery).toHaveBeenCalledWith(
+      expect.objectContaining({
+        queryKey: expectedKey,
+      }),
+    );
+  });
+
+  it('disables query when required ids are missing', () => {
+    renderHook(() => useAnalysisMatchesQuery({ homeTeamId: '', awayTeamId: '20' }));
+
+    expect(mockUseQuery).toHaveBeenCalledWith(
+      expect.objectContaining({
+        enabled: false,
+      }),
+    );
+  });
+});

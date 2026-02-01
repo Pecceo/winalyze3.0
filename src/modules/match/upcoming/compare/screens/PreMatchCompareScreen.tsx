@@ -4,16 +4,10 @@
 // Utilizzo: Invocata dalla route/tab per mostrare il confronto tra squadre.
 
 // Import librerie di base
+import { Image } from 'expo-image';
 import { ChevronsLeft, ChevronsRight } from 'lucide-react-native';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import {
-  Image,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  type ImageSourcePropType,
-  View,
-} from 'react-native';
+import { Pressable, ScrollView, StyleSheet, type ImageSourcePropType, View } from 'react-native';
 
 // Import helper/utilità
 import { track } from '@/core/analytics';
@@ -407,7 +401,13 @@ export function PreMatchCompareScreen(props: PreMatchCompareScreenProps) {
                   ]}
                 >
                   <View style={styles.storyInner}>
-                    <Image source={category.image} style={styles.storyImage} />
+                    <Image
+                      source={category.image}
+                      style={styles.storyImage}
+                      contentFit="contain"
+                      cachePolicy="memory-disk"
+                      transition={0}
+                    />
                   </View>
                 </Pressable>
               ))}

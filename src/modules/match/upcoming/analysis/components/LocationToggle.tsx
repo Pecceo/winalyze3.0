@@ -4,10 +4,9 @@
 // Utilizzo: Barra filtri della PreMatch Analysis.
 
 import React, { useMemo } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
-import { Switch } from 'react-native-paper';
+import { Pressable, View } from 'react-native';
 
-import { useAppTheme } from '@/core/theme';
+import { Text, useAppTheme } from '@/core/theme';
 
 import { ta } from '../i18n/register';
 import type { LocationFilter } from '../types';
@@ -21,46 +20,76 @@ export function LocationToggle({
 }) {
   const theme = useAppTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
-  const isAll = value === 'Tutte';
-  const toggle = () => onChange(value === 'Casa/Trasferta' ? 'Tutte' : 'Casa/Trasferta');
+  const options: { label: string; value: LocationFilter }[] = [
+    { label: ta('filters.location.homeAway', 'Casa/Trasferta'), value: 'Casa/Trasferta' },
+    { label: ta('filters.location.all', 'Tutte'), value: 'Tutte' },
+  ];
   return (
-    <View style={styles.wrap}>
-      <Text
-        style={[styles.label, value === 'Casa/Trasferta' && styles.bold]}
-        accessibilityRole="text"
-        accessibilityLabel={ta('filters.location.homeAway', 'Casa/Trasferta')}
-      >
-        {ta('filters.location.homeAway', 'Casa/Trasferta')}
-      </Text>
-      <Switch
-        value={isAll}
-        onValueChange={toggle}
-        color={theme.colors.accent}
-        accessibilityLabel={
-          isAll
-            ? ta('filters.location.all', 'Tutte')
-            : ta('filters.location.homeAway', 'Casa/Trasferta')
-        }
-        testID="location-toggle"
-      />
-      <Text
-        style={[styles.label, isAll && styles.bold]}
-        accessibilityRole="text"
-        accessibilityLabel={ta('filters.location.all', 'Tutte')}
-      >
-        {ta('filters.location.all', 'Tutte')}
-      </Text>
+    <View style={styles.card} testID="location-toggle">
+      <Text style={styles.title}>{ta('uiTitles.filter', 'Filtro Partite')}</Text>
+      <View style={styles.toggle}>
+        {options.map((option) => {
+          const selected = value === option.value;
+          return (
+            <Pressable
+              key={option.value}
+              accessibilityRole="button"
+              accessibilityLabel={option.label}
+              accessibilityState={{ selected }}
+              onPress={() => onChange(option.value)}
+              style={({ pressed }) => [
+                styles.toggleButton,
+                selected && styles.toggleButtonActive,
+                pressed && styles.toggleButtonPressed,
+              ]}
+            >
+              <Text style={[styles.toggleLabel, selected && styles.toggleLabelActive]}>
+                {option.label}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
     </View>
   );
 }
 
 const createStyles = (theme: ReturnType<typeof useAppTheme>) =>
-  StyleSheet.create({
-    bold: { fontFamily: theme.fonts.semibold },
-    label: {
-      color: theme.colors.textPrimary,
-      fontSize: theme.fontSizes.sm,
-      marginHorizontal: theme.spacing.lg,
+  ({
+    card: {
+      alignItems: 'center',
+      backgroundColor: theme.colors.transparent,
+      borderRadius: theme.radius.lg,
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      paddingHorizontal: theme.spacing.lg,
+      paddingVertical: theme.spacing.sm,
+      width: '100%',
     },
-    wrap: { alignItems: 'center', flexDirection: 'row', justifyContent: 'center' },
-  });
+    title: {
+      color: theme.colors.textSecondary,
+      fontFamily: theme.fonts.semibold,
+      fontSize: theme.fontSizes.sm,
+    },
+    toggle: {
+      backgroundColor: theme.colors.transparent,
+      borderColor: theme.colors.borderStrong,
+      borderRadius: theme.radius.pill,
+      borderWidth: 1,
+      flexDirection: 'row',
+      padding: Math.max(2, Math.round(theme.spacing.xs / 2)),
+    },
+    toggleButton: {
+      borderRadius: theme.radius.pill,
+      paddingHorizontal: theme.spacing.md,
+      paddingVertical: Math.max(4, Math.round(theme.spacing.xs)),
+    },
+    toggleButtonActive: { backgroundColor: theme.colors.success },
+    toggleButtonPressed: { opacity: 0.85 },
+    toggleLabel: {
+      color: theme.colors.textSecondary,
+      fontFamily: theme.fonts.semibold,
+      fontSize: theme.fontSizes.xs,
+    },
+    toggleLabelActive: { color: theme.colors.accentContrast },
+  }) as const;

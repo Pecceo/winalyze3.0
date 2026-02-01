@@ -6,6 +6,8 @@ import type { AnalysisMode, LocationFilter, StatType } from '../types';
 
 import { STAT_MAPPING } from './statMapping';
 
+export type StatTone = 'success' | 'danger' | 'warning' | 'neutral';
+
 export type GetStatValueParams = {
   match: MatchData;
   teamId: string;
@@ -131,29 +133,40 @@ export function calculateWinStats(matches: MatchData[], teamId: string, statType
   return { wins, total, percentage } as const;
 }
 
-export function getCardBorderColor(
+export function getCardTone(
   match: MatchData,
   ctx: Omit<GetStatValueParams, 'match'> & { lineValue?: string | undefined },
-) {
+): StatTone {
   if (ctx.mode === '1X2') {
-    if (!match.match_statistics) return 'transparent';
+    if (!match.match_statistics) return 'neutral';
     const { homeKey, awayKey } = STAT_MAPPING[ctx.statType];
     const stats = match.match_statistics as Record<string, number | null>;
     const homeValue: number = (stats?.[homeKey as string] ?? 0) as number;
     const awayValue: number = (stats?.[awayKey as string] ?? 0) as number;
     const isHomeTeam = String(match.home_team_id) === String(ctx.teamId);
-    if (homeValue === awayValue) return '#fbbf24'; // giallo
+    if (homeValue === awayValue) return 'warning';
     if ((isHomeTeam && homeValue > awayValue) || (!isHomeTeam && awayValue > homeValue))
-      return '#10b981'; // verde
-    return '#ef4444'; // rosso
+      return 'success';
+    return 'danger';
   }
 
   if (ctx.mode === 'U/O Squadra' || ctx.mode === 'U/O Partita') {
     const threshold = parseFloat(ctx.lineValue ?? '');
     const value = getNumericStatValue({ ...ctx, match });
     if (value !== null && !Number.isNaN(threshold)) {
-      return value > threshold ? '#10b981' : '#ef4444';
+      return value > threshold ? 'success' : 'danger';
     }
   }
+  return 'neutral';
+}
+
+export function getCardBorderColor(
+  match: MatchData,
+  ctx: Omit<GetStatValueParams, 'match'> & { lineValue?: string | undefined },
+) {
+  const tone = getCardTone(match, ctx);
+  if (tone === 'success') return '#10b981';
+  if (tone === 'danger') return '#ef4444';
+  if (tone === 'warning') return '#fbbf24';
   return 'transparent';
 }

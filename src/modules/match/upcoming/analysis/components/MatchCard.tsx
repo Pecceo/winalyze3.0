@@ -1,87 +1,174 @@
 // File: src/modules/match/upcoming/analysis/components/MatchCard.tsx
-// Descrizione: Card riassuntiva per singola partita, mostra data, luogo (home/away), avversaria e valore statistico calcolato.
-// Responsabilità: Presentare i dati di una partita e uno stato di evidenza (bordo) in base ai calcoli.
+// Descrizione: Riga grafica per singola partita con barra colorata e popup valore.
+// Responsabilità: Presentare logo avversaria, barra con colore/linea e valore su tap.
 // Utilizzo: Usata nella lista partite delle colonne Home/Away della PreMatch Analysis.
 
 import { Image } from 'expo-image';
-import React, { memo, useMemo } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { Pressable, View } from 'react-native';
 
-import { useAppTheme } from '@/core/theme';
+import { Text, useAppTheme } from '@/core/theme';
+import {
+  AWAY_ICON_BLACK,
+  AWAY_ICON_WHITE,
+  HOME_ICON_BLACK,
+  HOME_ICON_WHITE,
+} from '@/shared/assets/images';
 
 import { ta } from '../i18n/register';
 import type { MatchData } from '../services/schemas';
+import type { StatTone } from '../utils/compute';
+
+const COLOR_TONE = {
+  success: '#10b981',
+  danger: '#ef4444',
+  warning: '#fbbf24',
+} as const;
+
+type Props = {
+  match: MatchData;
+  teamId: string | number;
+  getValue: (m: MatchData, teamId: string | number) => number | string | null;
+  getNumericValue: (m: MatchData, teamId: string | number) => number | null;
+  getBorderColor: (m: MatchData, teamId: string | number) => string;
+  getTone?: (m: MatchData, teamId: string | number) => StatTone;
+  maxValue: number;
+  showLocationIcon?: boolean;
+  compactBar?: boolean;
+};
 
 function MatchCardBase({
   match,
   teamId,
   getValue,
+  getNumericValue,
   getBorderColor,
-}: {
-  match: MatchData;
-  teamId: string;
-  getValue: (m: MatchData, teamId: string) => number | string | null;
-  getBorderColor: (m: MatchData, teamId: string) => string;
-}) {
+  getTone,
+  maxValue,
+  showLocationIcon = false,
+  compactBar = false,
+}: Props) {
   const theme = useAppTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
-  const matchDate = new Date(match.date ?? Date.now());
+  const iconSize = Math.max(14, Math.round(theme.spacing.sm));
+  const minFillWidth = Math.max(26, Math.round(theme.spacing.xl));
+  const compactWidth = iconSize + theme.spacing.sm * 2;
   const isHomeTeam = String(match.home_team_id) === String(teamId);
   const opponent = isHomeTeam ? match.away_team : match.home_team;
   const statValue = getValue(match, teamId);
+  const numericValue = getNumericValue(match, teamId);
   const borderColor = getBorderColor(match, teamId);
-  const borderStyle =
-    borderColor === 'transparent'
-      ? null
-      : borderColor === '#10b981'
-        ? styles.borderGreen
-        : borderColor === '#ef4444'
-          ? styles.borderRed
-          : borderColor === '#fbbf24'
-            ? styles.borderYellow
-            : null;
+  const toneFromColor =
+    borderColor === COLOR_TONE.success
+      ? 'success'
+      : borderColor === COLOR_TONE.danger
+        ? 'danger'
+        : borderColor === COLOR_TONE.warning
+          ? 'warning'
+          : 'neutral';
+  const tone = getTone ? getTone(match, teamId) : toneFromColor;
+  const barColor =
+    tone === 'success'
+      ? theme.colors.success
+      : tone === 'danger'
+        ? theme.colors.danger
+        : tone === 'warning'
+          ? theme.colors.warning
+          : theme.colors.surfaceAlt;
+  const useDarkIcon = tone === 'success' || tone === 'warning';
+  const iconSource = isHomeTeam
+    ? useDarkIcon
+      ? HOME_ICON_BLACK
+      : HOME_ICON_WHITE
+    : useDarkIcon
+      ? AWAY_ICON_BLACK
+      : AWAY_ICON_WHITE;
+
+  const safeMax = Number.isFinite(maxValue) && maxValue > 0 ? maxValue : 1;
+  const ratio =
+    typeof numericValue === 'number' && Number.isFinite(numericValue)
+      ? Math.min(Math.max(numericValue / safeMax, 0), 1)
+      : 0.45;
+  const [barWidth, setBarWidth] = useState(0);
+  const [showToast, setShowToast] = useState(false);
+  const [toastWidth, setToastWidth] = useState(0);
+  const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (hideTimer.current) clearTimeout(hideTimer.current);
+    };
+  }, []);
+
+  const handlePress = () => {
+    setShowToast(true);
+    if (hideTimer.current) clearTimeout(hideTimer.current);
+    hideTimer.current = setTimeout(() => setShowToast(false), 1600);
+  };
+
+  const fillWidth =
+    barWidth > 0
+      ? compactBar
+        ? compactWidth
+        : Math.max(minFillWidth, Math.round(barWidth * ratio))
+      : undefined;
+  const displayValue = statValue !== null ? String(statValue) : ta('labels.na', 'N/A');
+  const toastAnchor = barWidth > 0 ? Math.min(fillWidth ?? 0, barWidth) : 0;
+  const toastVisible = showToast && barWidth > 0;
+  const toastStyle = useMemo(
+    () => ({
+      left: toastAnchor,
+      transform: [{ translateX: -toastWidth }],
+      opacity: toastWidth ? 1 : 0,
+    }),
+    [toastAnchor, toastWidth],
+  );
 
   return (
-    <View
-      style={[styles.card, borderStyle]}
+    <Pressable
+      onPress={handlePress}
       accessibilityRole="button"
+      accessibilityLabel={`${ta('labels.vs', 'VS')} ${opponent?.name ?? ''}: ${displayValue}`}
       testID={`match-card-${match.id}`}
+      style={styles.row}
     >
-      <View style={styles.row}>
-        <Text style={styles.date}>
-          {matchDate.toLocaleDateString('it-IT', {
-            day: '2-digit',
-            month: '2-digit',
-            year: '2-digit',
-          })}
-        </Text>
-        <Image
-          source={{
-            uri: isHomeTeam
-              ? 'https://i.ibb.co/11ZTPsh/home-icon.png'
-              : 'https://i.ibb.co/3mjvmxL5/away-icon.png',
-          }}
-          style={styles.icon}
-        />
+      <View style={styles.logoWrap}>
+        {opponent?.logo ? (
+          <Image
+            source={{ uri: opponent.logo }}
+            style={styles.logo}
+            contentFit="contain"
+            cachePolicy="memory-disk"
+          />
+        ) : (
+          <View style={styles.logoFallback}>
+            <Text style={styles.logoFallbackText}>
+              {(opponent?.name ?? '?').slice(0, 1).toUpperCase()}
+            </Text>
+          </View>
+        )}
       </View>
-
-      <Text
-        style={styles.opponent}
-        accessibilityLabel={`VS ${opponent?.name ?? ''}`}
-        testID={`match-card-opponent-${match.id}`}
-      >
-        {ta('labels.vs', 'VS')} {opponent?.name ?? ''}
-      </Text>
-
-      <View style={styles.valueBox} testID={`match-card-value-${match.id}`}>
-        <Text
-          style={styles.value}
-          accessibilityLabel={statValue !== null ? String(statValue) : ta('labels.na', 'N/A')}
+      <View style={styles.barWrap}>
+        <View
+          style={styles.barTrack}
+          onLayout={(event) => setBarWidth(Math.round(event.nativeEvent.layout.width))}
         >
-          {statValue !== null ? String(statValue) : ta('labels.na', 'N/A')}
-        </Text>
+          <View style={[styles.barFill, { backgroundColor: barColor, width: fillWidth }]}>
+            {showLocationIcon ? (
+              <Image source={iconSource} style={styles.barIcon} contentFit="contain" />
+            ) : null}
+          </View>
+        </View>
+        {toastVisible ? (
+          <View
+            style={[styles.toast, toastStyle]}
+            onLayout={(e) => setToastWidth(e.nativeEvent.layout.width)}
+          >
+            <Text style={styles.toastText}>{displayValue}</Text>
+          </View>
+        ) : null}
       </View>
-    </View>
+    </Pressable>
   );
 }
 
@@ -95,57 +182,79 @@ export const MatchCard = memo(
     prev.match.home_team_id === next.match.home_team_id &&
     prev.match.away_team_id === next.match.away_team_id &&
     prev.getValue === next.getValue &&
-    prev.getBorderColor === next.getBorderColor,
+    prev.getBorderColor === next.getBorderColor &&
+    prev.getTone === next.getTone &&
+    prev.getNumericValue === next.getNumericValue &&
+    prev.maxValue === next.maxValue &&
+    prev.showLocationIcon === next.showLocationIcon &&
+    prev.compactBar === next.compactBar,
 );
 
-const BORDER_GREEN = '#10b981';
-const BORDER_RED = '#ef4444';
-const BORDER_YELLOW = '#fbbf24';
-const BORDER_TRANSPARENT = 'transparent';
-
-const createStyles = (theme: ReturnType<typeof useAppTheme>) =>
-  StyleSheet.create({
-    borderGreen: { borderColor: BORDER_GREEN },
-    borderRed: { borderColor: BORDER_RED },
-    borderYellow: { borderColor: BORDER_YELLOW },
-    card: {
+const createStyles = (theme: ReturnType<typeof useAppTheme>) => {
+  const barHeight = Math.max(24, Math.round(theme.spacing.lg));
+  const logoSize = Math.max(26, Math.round(theme.spacing.xl));
+  const iconSize = Math.max(14, Math.round(theme.spacing.sm));
+  return {
+    barFill: {
+      alignItems: 'center',
+      borderRadius: theme.radius.pill,
+      flexDirection: 'row',
+      height: '100%',
+      justifyContent: 'flex-start',
+      paddingLeft: theme.spacing.sm,
+    },
+    barIcon: { height: iconSize, width: iconSize },
+    barTrack: {
+      backgroundColor: theme.colors.surfaceAlt,
+      borderRadius: theme.radius.pill,
+      height: barHeight,
+      overflow: 'hidden',
+      width: '100%',
+    },
+    barWrap: { flex: 1, justifyContent: 'center', position: 'relative' },
+    logo: { height: logoSize, width: logoSize },
+    logoFallback: {
+      alignItems: 'center',
       backgroundColor: theme.colors.surface,
-      borderColor: BORDER_TRANSPARENT,
-      borderRadius: theme.radius.md,
-      borderWidth: 2,
-      elevation: 2,
-      marginBottom: theme.spacing.md,
-      padding: theme.spacing.lg,
-      shadowColor: theme.colors.black,
-      shadowOffset: { height: 2, width: 0 },
-      shadowOpacity: 0.1,
-      shadowRadius: 4,
+      borderRadius: theme.radius.pill,
+      height: logoSize,
+      justifyContent: 'center',
+      width: logoSize,
     },
-    date: {
-      color: theme.colors.textSecondary,
-      fontFamily: theme.fonts.medium,
-      fontSize: theme.fontSizes.sm,
-      marginRight: theme.spacing.sm,
-    },
-    icon: { height: 14, width: 14 },
-    opponent: {
-      color: theme.colors.textPrimary,
+    logoFallbackText: {
+      color: theme.colors.textMuted,
       fontFamily: theme.fonts.semibold,
-      fontSize: theme.fontSizes.md,
-      lineHeight: 20,
+      fontSize: theme.fontSizes.xs,
+    },
+    logoWrap: {
+      alignItems: 'center',
+      height: logoSize,
+      justifyContent: 'center',
+      marginRight: theme.spacing.sm,
+      width: logoSize,
+    },
+    row: {
+      alignItems: 'center',
+      flexDirection: 'row',
       marginBottom: theme.spacing.sm,
     },
-    row: { alignItems: 'center', flexDirection: 'row', marginBottom: theme.spacing.sm },
-    value: {
+    toast: {
+      backgroundColor: theme.colors.surfaceElevated,
+      borderRadius: theme.radius.pill,
+      elevation: 3,
+      paddingHorizontal: theme.spacing.sm,
+      paddingVertical: Math.max(4, Math.round(theme.spacing.xs)),
+      position: 'absolute',
+      shadowColor: theme.colors.black,
+      shadowOffset: { height: 2, width: 0 },
+      shadowOpacity: 0.2,
+      shadowRadius: 4,
+      top: -Math.round(theme.spacing.lg),
+    },
+    toastText: {
       color: theme.colors.textPrimary,
-      fontFamily: theme.fonts.bold,
-      fontSize: theme.fontSizes.md,
-      textAlign: 'center',
+      fontFamily: theme.fonts.semibold,
+      fontSize: theme.fontSizes.xs,
     },
-    valueBox: {
-      alignItems: 'center',
-      backgroundColor: theme.colors.surfaceAlt,
-      borderRadius: theme.radius.sm,
-      padding: theme.spacing.md,
-    },
-  });
+  } as const;
+};

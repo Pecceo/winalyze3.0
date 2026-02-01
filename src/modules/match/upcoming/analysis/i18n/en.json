@@ -7,7 +7,8 @@
   "uiTitles": {
     "mode": "Analysis Mode",
     "filter": "Match Filter",
-    "stats": "Statistics"
+    "stats": "Statistics",
+    "lineHint": "Select the line to filter matches"
   },
   "modes": {
     "uoTeam": "U/O Team",

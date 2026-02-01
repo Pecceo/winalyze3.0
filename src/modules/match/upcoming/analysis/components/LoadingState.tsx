@@ -4,7 +4,7 @@
 // Utilizzo: Quando la query è in corso o in refetch.
 
 import React, { useMemo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { useAppTheme } from '@/core/theme';
 
@@ -30,7 +30,7 @@ export function LoadingState() {
 
 const createStyles = (theme: ReturnType<typeof useAppTheme>) => {
   const skeletonColor = theme.colors.surfaceAlt;
-  return StyleSheet.create({
+  return {
     caption: { color: theme.colors.textMuted, marginTop: theme.spacing.lg, textAlign: 'center' },
     card: {
       backgroundColor: skeletonColor,
@@ -48,5 +48,5 @@ const createStyles = (theme: ReturnType<typeof useAppTheme>) => {
     },
     chipsRow: { flexDirection: 'row', gap: theme.spacing.sm, marginBottom: theme.spacing.lg },
     container: { padding: theme.spacing.lg },
-  });
+  } as const;
 };

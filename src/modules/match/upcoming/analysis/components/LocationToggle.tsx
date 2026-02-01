@@ -3,11 +3,11 @@
 // Responsabilità: Permettere la selezione del filtro di location.
 // Utilizzo: Barra filtri della PreMatch Analysis.
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Switch } from 'react-native-paper';
 
-import { UI_COLORS } from '@/modules/match/upcoming/compare/constants/ui';
+import { useAppTheme } from '@/core/theme';
 
 import { ta } from '../i18n/register';
 import type { LocationFilter } from '../types';
@@ -19,6 +19,8 @@ export function LocationToggle({
   value: LocationFilter;
   onChange: (v: LocationFilter) => void;
 }) {
+  const theme = useAppTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const isAll = value === 'Tutte';
   const toggle = () => onChange(value === 'Casa/Trasferta' ? 'Tutte' : 'Casa/Trasferta');
   return (
@@ -33,7 +35,7 @@ export function LocationToggle({
       <Switch
         value={isAll}
         onValueChange={toggle}
-        color={UI_COLORS.accent}
+        color={theme.colors.accent}
         accessibilityLabel={
           isAll
             ? ta('filters.location.all', 'Tutte')
@@ -52,8 +54,13 @@ export function LocationToggle({
   );
 }
 
-const styles = StyleSheet.create({
-  bold: { fontWeight: '600' },
-  label: { color: UI_COLORS.text, fontSize: 14, marginHorizontal: 12 },
-  wrap: { alignItems: 'center', flexDirection: 'row', justifyContent: 'center' },
-});
+const createStyles = (theme: ReturnType<typeof useAppTheme>) =>
+  StyleSheet.create({
+    bold: { fontFamily: theme.fonts.semibold },
+    label: {
+      color: theme.colors.textPrimary,
+      fontSize: theme.fontSizes.sm,
+      marginHorizontal: theme.spacing.lg,
+    },
+    wrap: { alignItems: 'center', flexDirection: 'row', justifyContent: 'center' },
+  });

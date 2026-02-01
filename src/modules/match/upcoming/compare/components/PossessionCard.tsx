@@ -5,18 +5,10 @@
 
 // Import librerie di base
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { StyleSheet, View, Text } from 'react-native';
 
-// Import componenti/moduli interni (relativi)
-import {
-  UI_COLORS,
-  UI_ELEVATION,
-  UI_FONT_SIZE,
-  UI_RADIUS,
-  UI_SHADOW,
-  UI_SIZES,
-  UI_SPACING,
-} from '../constants/ui';
+import { useAppTheme } from '@/core/theme';
+
 import type { PossessionCard as PossessionCardModel } from '../hooks/usePreMatchCompare';
 // Import helper/utilità
 import { mc } from '../i18n/register';
@@ -25,13 +17,65 @@ import { toFixed1 } from '../utils/format';
 type Props = { card: PossessionCardModel };
 
 export function PossessionCard({ card }: Props) {
+  const theme = useAppTheme();
+  const styles = StyleSheet.create({
+    barBg: {
+      backgroundColor: theme.colors.surfaceAlt,
+      borderRadius: theme.radius.pill,
+      flexDirection: 'row',
+      height: Math.max(6, Math.round(theme.spacing.xs)),
+      overflow: 'hidden',
+    },
+    barHeaderRow: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      marginBottom: theme.spacing.xs,
+    },
+    card: {
+      backgroundColor: theme.colors.surface,
+      borderRadius: theme.radius.lg,
+      elevation: 3,
+      marginBottom: theme.spacing.lg,
+      padding: theme.spacing.lg,
+      shadowColor: theme.colors.black,
+      shadowOffset: { height: 2, width: 0 },
+      shadowOpacity: 0.1,
+      shadowRadius: 4,
+    },
+    labelText: {
+      color: theme.colors.textSecondary,
+      fontFamily: theme.fonts.medium,
+      fontSize: theme.fontSizes.sm,
+    },
+    title: {
+      color: theme.colors.textPrimary,
+      fontFamily: theme.fonts.semibold,
+      fontSize: theme.fontSizes.lg,
+      marginBottom: theme.spacing.xl,
+      textAlign: 'center',
+    },
+    valueText: {
+      color: theme.colors.textPrimary,
+      fontFamily: theme.fonts.semibold,
+      fontSize: theme.fontSizes.md,
+    },
+  });
   const total = card.homeValue + card.awayValue;
   const homePct = total > 0 ? (card.homeValue / total) * 100 : 50;
   const awayPct = total > 0 ? (card.awayValue / total) * 100 : 50;
   const homeBetter = card.homeValue > card.awayValue;
   const awayBetter = card.awayValue > card.homeValue;
-  const homeColor = homeBetter ? COLORS.positive : awayBetter ? COLORS.negative : COLORS.neutral;
-  const awayColor = awayBetter ? COLORS.positive : homeBetter ? COLORS.negative : COLORS.neutral;
+  const homeColor = homeBetter
+    ? theme.colors.success
+    : awayBetter
+      ? theme.colors.danger
+      : theme.colors.textMuted;
+  const awayColor = awayBetter
+    ? theme.colors.success
+    : homeBetter
+      ? theme.colors.danger
+      : theme.colors.textMuted;
 
   return (
     <View style={styles.card}>
@@ -50,48 +94,4 @@ export function PossessionCard({ card }: Props) {
   );
 }
 
-const COLORS = {
-  bg: UI_COLORS.bg,
-  neutral: UI_COLORS.neutral,
-  negative: UI_COLORS.negative,
-  positive: UI_COLORS.positive,
-  shadow: UI_COLORS.shadow,
-  text: UI_COLORS.text,
-  track: UI_COLORS.track,
-};
-
-const styles = StyleSheet.create({
-  barBg: {
-    backgroundColor: COLORS.track,
-    borderRadius: UI_RADIUS.bar,
-    flexDirection: 'row',
-    height: UI_SIZES.barHeight,
-    overflow: 'hidden',
-  },
-  barHeaderRow: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: UI_SPACING.xs,
-  },
-  card: {
-    backgroundColor: COLORS.bg,
-    borderRadius: UI_RADIUS.card,
-    elevation: UI_ELEVATION.card,
-    marginBottom: UI_SPACING.lg,
-    padding: UI_SPACING.lg,
-    shadowColor: COLORS.shadow,
-    shadowOffset: { height: UI_SHADOW.offsetY, width: UI_SHADOW.offsetX },
-    shadowOpacity: UI_SHADOW.opacity,
-    shadowRadius: UI_SHADOW.radius,
-  },
-  labelText: { color: COLORS.text, fontSize: UI_FONT_SIZE.sm, fontWeight: '500' },
-  title: {
-    color: COLORS.text,
-    fontSize: UI_FONT_SIZE.lg,
-    fontWeight: '600',
-    marginBottom: UI_SPACING.xl,
-    textAlign: 'center',
-  },
-  valueText: { color: COLORS.text, fontSize: UI_FONT_SIZE.md, fontWeight: '600' },
-});
+// styles created inside component to keep theme typing + lint compatibility

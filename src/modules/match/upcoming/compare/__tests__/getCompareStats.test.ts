@@ -84,6 +84,33 @@ describe('getCompareStats', () => {
     expect(res.awayStats.avg_shots_for).toBe(7);
   });
 
+  it('throws when supabase client is unavailable', async () => {
+    mockGetSupabaseClient.mockReturnValue(null);
+
+    await expect(getCompareStats(baseParams)).rejects.toThrow(/Servizio non disponibile/);
+    expect(mockError).toHaveBeenCalled();
+  });
+
+  it('returns default stats for invalid ids', async () => {
+    mockGetSupabaseClient.mockReturnValue(
+      createSupabaseStub(
+        async () => makeResult(null),
+        async () => makeResult(null),
+      ),
+    );
+
+    const res = await getCompareStats({
+      ...baseParams,
+      homeTeamId: 'x',
+      awayTeamId: 'y',
+      leagueId: 'z',
+    });
+
+    expect(res.homeStats).toEqual(defaultTeamStats);
+    expect(res.awayStats).toEqual(defaultTeamStats);
+    expect(mockWarn).toHaveBeenCalled();
+  });
+
   it('maps PGRST116 to default stats', async () => {
     const awayData = { ...defaultTeamStats, avg_corners_for: 4 };
 
@@ -97,6 +124,20 @@ describe('getCompareStats', () => {
     const res = await getCompareStats(baseParams);
     expect(res.homeStats).toEqual(defaultTeamStats);
     expect(res.awayStats.avg_corners_for).toBe(4);
+    expect(mockWarn).toHaveBeenCalled();
+  });
+
+  it('returns default stats when data is empty', async () => {
+    mockGetSupabaseClient.mockReturnValue(
+      createSupabaseStub(
+        async () => makeResult(null),
+        async () => makeResult(null),
+      ),
+    );
+
+    const res = await getCompareStats(baseParams);
+    expect(res.homeStats).toEqual(defaultTeamStats);
+    expect(res.awayStats).toEqual(defaultTeamStats);
     expect(mockWarn).toHaveBeenCalled();
   });
 
@@ -193,6 +234,25 @@ describe('getCompareStats', () => {
     abortController.abort();
 
     await expect(p).rejects.toThrow();
+    expect(mockWarn).toHaveBeenCalled();
+  });
+
+  it('handles pre-aborted external signal', async () => {
+    const abortController = new AbortController();
+    abortController.abort();
+
+    const resolver = async (signal: AbortSignal) => {
+      if (signal.aborted) {
+        return Promise.reject({ name: 'AbortError' });
+      }
+      return makeResult(defaultTeamStats);
+    };
+
+    mockGetSupabaseClient.mockReturnValue(createSupabaseStub(resolver, resolver));
+
+    await expect(
+      getCompareStats({ ...baseParams, signal: abortController.signal }),
+    ).rejects.toThrow(/Timeout/);
     expect(mockWarn).toHaveBeenCalled();
   });
 });

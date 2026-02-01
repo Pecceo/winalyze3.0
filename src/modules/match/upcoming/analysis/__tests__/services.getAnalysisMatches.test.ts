@@ -33,7 +33,7 @@ describe('getAnalysisMatches', () => {
   test('throws generic error when supabase client is missing', async () => {
     jest.doMock('@/core/supabase', () => ({ getSupabaseClient: () => undefined }));
     await jest.isolateModulesAsync(async () => {
-      // eslint-disable-next-line @typescript-eslint/no-var-requires
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
       const { getAnalysisMatches: run } = require('../services/getAnalysisMatches');
       await expect(run({ homeTeamId: '10', awayTeamId: '20' })).rejects.toThrow(
         'Servizio non disponibile',
@@ -70,7 +70,7 @@ describe('getAnalysisMatches', () => {
     const supabase = { from: (_t: string) => createChain(data) };
     jest.doMock('@/core/supabase', () => ({ getSupabaseClient: () => supabase }));
     await jest.isolateModulesAsync(async () => {
-      // eslint-disable-next-line @typescript-eslint/no-var-requires
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
       const { getAnalysisMatches: run } = require('../services/getAnalysisMatches');
       const res = await run({ homeTeamId: '10', awayTeamId: '20' });
       expect(res.homeMatches.length).toBe(1);
@@ -99,7 +99,7 @@ describe('getAnalysisMatches', () => {
     const supabase = { from: (_t: string) => createChain() };
     jest.doMock('@/core/supabase', () => ({ getSupabaseClient: () => supabase }));
     await jest.isolateModulesAsync(async () => {
-      // eslint-disable-next-line @typescript-eslint/no-var-requires
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
       const { getAnalysisMatches: run } = require('../services/getAnalysisMatches');
       await expect(run({ homeTeamId: '10', awayTeamId: '20' })).rejects.toThrow(
         'Timeout nel caricamento dei dati',

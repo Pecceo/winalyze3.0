@@ -8,15 +8,8 @@ import { Image } from 'expo-image';
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 
-import {
-  UI_COLORS,
-  UI_ELEVATION,
-  UI_FONT_SIZE,
-  UI_RADIUS,
-  UI_SHADOW,
-  UI_SIZES,
-  UI_SPACING,
-} from '../constants/ui';
+import { useAppTheme } from '@/core/theme';
+
 import type { StatCard as StatCardModel } from '../hooks/usePreMatchCompare';
 // Import helper/utilità
 import { mc } from '../i18n/register';
@@ -31,8 +24,80 @@ type Props = {
 
 // Nome e ruolo: SummaryTable — tabella dei valori attesi aggregati.
 // Quando viene usata: chiude lo screen, sotto le card statistiche.
-// Note tecniche: usa i18n per header e token per dimensioni/spaziature.
+// Note tecniche: usa i18n per header e theme per dimensioni/spaziature.
 export function SummaryTable({ statCards, homeTeam, awayTeam }: Props) {
+  const theme = useAppTheme();
+  const styles = StyleSheet.create({
+    card: {
+      backgroundColor: theme.colors.surface,
+      borderRadius: theme.radius.lg,
+      elevation: 3,
+      marginBottom: theme.spacing.lg,
+      padding: theme.spacing.lg,
+      shadowColor: theme.colors.black,
+      shadowOffset: { height: 2, width: 0 },
+      shadowOpacity: 0.1,
+      shadowRadius: 4,
+    },
+    headerCaption: {
+      color: theme.colors.textSecondary,
+      fontSize: theme.fontSizes.xs,
+      textAlign: 'center',
+    },
+    headerColCenter: { alignItems: 'center', flex: 1 },
+    headerColStat: { alignItems: 'flex-start', flex: 1.5 },
+    headerLabel: {
+      color: theme.colors.textPrimary,
+      fontFamily: theme.fonts.semibold,
+      fontSize: theme.fontSizes.sm,
+    },
+    headerRow: {
+      borderBottomColor: theme.colors.border,
+      borderBottomWidth: Math.max(1, Math.round(theme.spacing.xs / 4)),
+      flexDirection: 'row',
+      marginBottom: theme.spacing.md,
+      paddingBottom: theme.spacing.md,
+    },
+    headerTitle: {
+      color: theme.colors.textPrimary,
+      fontFamily: theme.fonts.semibold,
+      fontSize: theme.fontSizes.xl,
+      marginBottom: theme.spacing.xxl,
+      textAlign: 'center',
+    },
+    miniLogosRow: { alignItems: 'center', flexDirection: 'row' },
+    row: { flexDirection: 'row', paddingVertical: theme.spacing.sm },
+    rowCell: { alignItems: 'center', flex: 1 },
+    rowDivider: {
+      borderBottomColor: theme.colors.surfaceAlt,
+      borderBottomWidth: StyleSheet.hairlineWidth,
+    },
+    rowTitle: { alignItems: 'flex-start', flex: 1.5, justifyContent: 'center' },
+    rowTitleText: {
+      color: theme.colors.textPrimary,
+      fontFamily: theme.fonts.medium,
+      fontSize: theme.fontSizes.sm,
+    },
+    rowValue: {
+      color: theme.colors.textPrimary,
+      fontFamily: theme.fonts.semibold,
+      fontSize: theme.fontSizes.md,
+    },
+    teamLogo: {
+      height: Math.round(theme.spacing.xl),
+      width: Math.round(theme.spacing.xl),
+    },
+    teamMiniLogoLeft: {
+      height: Math.round(theme.spacing.sm),
+      marginRight: Math.max(2, Math.round(theme.spacing.xs / 2)),
+      width: Math.round(theme.spacing.sm),
+    },
+    teamMiniLogoRight: {
+      height: Math.round(theme.spacing.sm),
+      marginLeft: Math.max(2, Math.round(theme.spacing.xs / 2)),
+      width: Math.round(theme.spacing.sm),
+    },
+  });
   if (!statCards.length) return null;
   return (
     <View style={styles.card}>
@@ -110,53 +175,3 @@ export function SummaryTable({ statCards, homeTeam, awayTeam }: Props) {
     </View>
   );
 }
-
-const COLORS = {
-  bg: UI_COLORS.bg,
-  border: UI_COLORS.border,
-  shadow: UI_COLORS.shadow,
-  text: UI_COLORS.text,
-  track: UI_COLORS.track,
-};
-
-const styles = StyleSheet.create({
-  card: {
-    backgroundColor: COLORS.bg,
-    borderRadius: UI_RADIUS.card,
-    elevation: UI_ELEVATION.card,
-    marginBottom: UI_SPACING.lg,
-    padding: UI_SPACING.lg,
-    shadowColor: COLORS.shadow,
-    shadowOffset: { height: UI_SHADOW.offsetY, width: UI_SHADOW.offsetX },
-    shadowOpacity: UI_SHADOW.opacity,
-    shadowRadius: UI_SHADOW.radius,
-  },
-  headerCaption: { color: COLORS.text, fontSize: UI_FONT_SIZE.xs, textAlign: 'center' },
-  headerColCenter: { alignItems: 'center', flex: 1 },
-  headerColStat: { alignItems: 'flex-start', flex: 1.5 },
-  headerLabel: { color: COLORS.text, fontSize: UI_FONT_SIZE.sm, fontWeight: '600' },
-  headerRow: {
-    borderBottomColor: COLORS.border,
-    borderBottomWidth: UI_SIZES.summaryDivider,
-    flexDirection: 'row',
-    marginBottom: UI_SPACING.md,
-    paddingBottom: UI_SPACING.md,
-  },
-  headerTitle: {
-    color: COLORS.text,
-    fontSize: UI_FONT_SIZE.xl,
-    fontWeight: '600',
-    marginBottom: UI_SPACING.xxl,
-    textAlign: 'center',
-  },
-  miniLogosRow: { alignItems: 'center', flexDirection: 'row' },
-  row: { flexDirection: 'row', paddingVertical: UI_SIZES.summaryRowPaddingV },
-  rowCell: { alignItems: 'center', flex: 1 },
-  rowDivider: { borderBottomColor: COLORS.track, borderBottomWidth: UI_SIZES.hairline },
-  rowTitle: { alignItems: 'flex-start', flex: 1.5, justifyContent: 'center' },
-  rowTitleText: { color: COLORS.text, fontSize: UI_FONT_SIZE.sm, fontWeight: '500' },
-  rowValue: { color: COLORS.text, fontSize: UI_FONT_SIZE.md, fontWeight: '600' },
-  teamLogo: { height: UI_SIZES.logo, width: UI_SIZES.logo },
-  teamMiniLogoLeft: { height: UI_SIZES.miniLogo, marginRight: UI_SPACING.xxs, width: UI_SIZES.miniLogo },
-  teamMiniLogoRight: { height: UI_SIZES.miniLogo, marginLeft: UI_SPACING.xxs, width: UI_SIZES.miniLogo },
-});

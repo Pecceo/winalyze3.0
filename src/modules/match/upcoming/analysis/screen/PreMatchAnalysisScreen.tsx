@@ -2,10 +2,10 @@
 // Thin screen: usa hook + componenti. UI e calcoli invariati.
 
 import { Image } from 'expo-image';
-import React from 'react';
+import React, { useMemo } from 'react';
 import { ScrollView, View, Text, StyleSheet } from 'react-native';
 
-import { UI_COLORS } from '@/modules/match/upcoming/compare/constants/ui';
+import { useAppTheme } from '@/core/theme';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
 // Import helper/utilità
@@ -29,9 +29,11 @@ export type PreMatchAnalysisScreenProps = {
 
 export function PreMatchAnalysisScreen(props: PreMatchAnalysisScreenProps) {
   registerMatchAnalysisI18n();
+  const theme = useAppTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const {
     loading,
-  // error,
+    // error,
     errorMessage,
     refetch,
 
@@ -41,7 +43,7 @@ export function PreMatchAnalysisScreen(props: PreMatchAnalysisScreenProps) {
     isAwayStats,
     lineaValue,
 
-  availableStatButtons,
+    availableStatButtons,
 
     filteredHomeMatches,
     filteredAwayMatches,
@@ -93,236 +95,264 @@ export function PreMatchAnalysisScreen(props: PreMatchAnalysisScreenProps) {
       )}
     >
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
-      <View style={styles.section}>
-        <Text style={styles.title} testID="title-mode">
-          {ta('uiTitles.mode', 'Modalità Analisi')}
-        </Text>
-        <AnalysisModeChips value={analysisMode} onChange={onChangeMode} />
-      </View>
-      <View style={styles.section}>
-        <Text style={styles.title} testID="title-filter">
-          {ta('uiTitles.filter', 'Filtro Partite')}
-        </Text>
-        <LocationToggle value={locationFilter} onChange={onChangeLocation} />
-      </View>
-
-      <View style={styles.section}>
-        <Text style={styles.title} testID="title-stats">
-          {ta('uiTitles.stats', 'Statistiche')}
-        </Text>
-        <StatTypeChips
-          value={selectedStat}
-          options={availableStatButtons}
-          onChange={onChangeStat}
-        />
-      </View>
-
-      {(analysisMode === 'U/O Squadra' || analysisMode === 'U/O Partita') && (
-        <View style={styles.sectionCenter}>
-          <Text style={styles.title} testID="title-line">
-            {ta('labels.linea', 'Linea')}
+        <View style={styles.section}>
+          <Text style={styles.title} testID="title-mode">
+            {ta('uiTitles.mode', 'Modalità Analisi')}
           </Text>
-          <LineInput
-            value={lineaValue}
-            onChange={onChangeLine}
-            onAdjust={onAdjustLinea}
-            placeholder={
-              selectedStat === 'Possesso Palla'
-                ? ta('labels.lineaPlaceholderPossesso', 'es. 60.5%')
-                : ta('labels.lineaPlaceholder', 'es. 6.5')
-            }
+          <AnalysisModeChips value={analysisMode} onChange={onChangeMode} />
+        </View>
+        <View style={styles.section}>
+          <Text style={styles.title} testID="title-filter">
+            {ta('uiTitles.filter', 'Filtro Partite')}
+          </Text>
+          <LocationToggle value={locationFilter} onChange={onChangeLocation} />
+        </View>
+
+        <View style={styles.section}>
+          <Text style={styles.title} testID="title-stats">
+            {ta('uiTitles.stats', 'Statistiche')}
+          </Text>
+          <StatTypeChips
+            value={selectedStat}
+            options={availableStatButtons}
+            onChange={onChangeStat}
           />
         </View>
-      )}
 
-      {/* Header squadre */}
-      <View style={styles.teamsRow}>
-        <View style={styles.center}>
-          <View style={styles.teamsInnerRow}>
-            <Image
-              source={{ uri: props.homeTeam.logo }}
-              style={styles.teamIconLeft}
-              contentFit="contain"
-              cachePolicy="memory-disk"
-            />
-            <Text style={styles.teamName}>{props.homeTeam.name}</Text>
-            <Text style={styles.teamName}>-</Text>
-            <Text style={styles.teamName}>{props.awayTeam.name}</Text>
-            <Image
-              source={{ uri: props.awayTeam.logo }}
-              style={styles.teamIconRight}
-              contentFit="contain"
-              cachePolicy="memory-disk"
-            />
-          </View>
-        </View>
-      </View>
-
-      {/* Indicatori riepilogo colonne */}
-      <View style={styles.summaryRow}>
-        <View style={styles.flexCenter}>
-          <ColumnSummary _mode={analysisMode !== '1X2' ? 'U/O' : '1X2'} text={homeSummaryText} />
-        </View>
-        <View style={styles.flexCenter}>
-          <ColumnSummary _mode={analysisMode !== '1X2' ? 'U/O' : '1X2'} text={awaySummaryText} />
-        </View>
-      </View>
-
-      {/* Stato vuoto: suggerimenti e reset filtri */}
-      {isEmpty && (
-        <AppEmptyState
-          title={ta(
-            'empty.message',
-            'Nessuna partita trovata con questi filtri. Prova a cambiare modalità/statistica o togliere Casa/Trasferta.',
-          )}
-          actionLabel={ta('empty.reset', 'Reset filtri')}
-          onAction={() => {
-            onChangeLocation('Tutte');
-            onChangeStat('Tiri Totali');
-            onChangeMode('U/O Squadra');
-            onChangeLine('');
-          }}
-        />
-      )}
-
-      {/* Switch Effettuati/Subiti solo per U/O Squadra */}
-      {analysisMode === 'U/O Squadra' && (
-        <View style={styles.switchWrap}>
-          <View style={styles.switchRow}>
-            <View style={styles.flexCenter}>
-              <View style={styles.switchPill}>
-                <Text style={styles.switchLabel} testID="label-eff-sub-left">
-                  {!isAwayStats
-                    ? ta('labels.effettuati', 'Effettuati')
-                    : ta('labels.subiti', 'Subiti')}
-                </Text>
-              </View>
-            </View>
-            <View style={styles.flexCenter}>
-              <View style={styles.switchPill}>
-                <Text style={styles.switchLabel} testID="label-eff-sub-right">
-                  {!isAwayStats
-                    ? ta('labels.subiti', 'Subiti')
-                    : ta('labels.effettuati', 'Effettuati')}
-                </Text>
-              </View>
-            </View>
-          </View>
-          <View style={styles.switchBtnWrap}>
-            <Text
-              onPress={onToggleAwayStats}
-              style={styles.fakeSwitchBtn}
-              accessibilityRole="button"
-              accessibilityLabel="Toggle Effettuati/Subiti"
-              testID="toggle-effettuati-subiti"
-            >
-              ↔
+        {(analysisMode === 'U/O Squadra' || analysisMode === 'U/O Partita') && (
+          <View style={styles.sectionCenter}>
+            <Text style={styles.title} testID="title-line">
+              {ta('labels.linea', 'Linea')}
             </Text>
+            <LineInput
+              value={lineaValue}
+              onChange={onChangeLine}
+              onAdjust={onAdjustLinea}
+              placeholder={
+                selectedStat === 'Possesso Palla'
+                  ? ta('labels.lineaPlaceholderPossesso', 'es. 60.5%')
+                  : ta('labels.lineaPlaceholder', 'es. 6.5')
+              }
+            />
+          </View>
+        )}
+
+        {/* Header squadre */}
+        <View style={styles.teamsRow}>
+          <View style={styles.center}>
+            <View style={styles.teamsInnerRow}>
+              <Image
+                source={{ uri: props.homeTeam.logo }}
+                style={styles.teamIconLeft}
+                contentFit="contain"
+                cachePolicy="memory-disk"
+              />
+              <Text style={styles.teamName}>{props.homeTeam.name}</Text>
+              <Text style={styles.teamName}>-</Text>
+              <Text style={styles.teamName}>{props.awayTeam.name}</Text>
+              <Image
+                source={{ uri: props.awayTeam.logo }}
+                style={styles.teamIconRight}
+                contentFit="contain"
+                cachePolicy="memory-disk"
+              />
+            </View>
           </View>
         </View>
-      )}
 
-      {/* Due colonne cards */}
-      <View style={styles.columnsRow}>
-        <View style={styles.columnLeft}>
-          {filteredHomeMatches.map((m) => (
-            <MatchCard
-              key={`home-${m.id}`}
-              match={m}
-              teamId={props.homeTeam.id}
-              getValue={getStatForMatch}
-              getBorderColor={getCardColor}
-            />
-          ))}
+        {/* Indicatori riepilogo colonne */}
+        <View style={styles.summaryRow}>
+          <View style={styles.flexCenter}>
+            <ColumnSummary text={homeSummaryText} />
+          </View>
+          <View style={styles.flexCenter}>
+            <ColumnSummary text={awaySummaryText} />
+          </View>
         </View>
-        <View style={styles.columnRight}>
-          {filteredAwayMatches.map((m) => (
-            <MatchCard
-              key={`away-${m.id}`}
-              match={m}
-              teamId={props.awayTeam.id}
-              getValue={getStatForMatch}
-              getBorderColor={getCardColor}
-            />
-          ))}
-        </View>
-      </View>
 
-      {/* Paginazione semplice */}
-      <View style={styles.paginationRow}>
-        <Text
-          onPress={loadPrevPage}
-          style={styles.pageBtn}
-          accessibilityRole="button"
-          accessibilityLabel={ta('pagination.prev', 'Pagina precedente')}
-          testID="pagination-prev"
-        >
-          {ta('pagination.prevShort', '← Prev')}
-        </Text>
-        <Text style={styles.pageInfo} testID="pagination-info">
-          {ta('pagination.page', 'Pagina')} {page}
-        </Text>
-        <Text
-          onPress={loadNextPage}
-          style={styles.pageBtn}
-          accessibilityRole="button"
-          accessibilityLabel={ta('pagination.next', 'Pagina successiva')}
-          testID="pagination-next"
-        >
-          {ta('pagination.nextShort', 'Next →')}
-        </Text>
-      </View>
+        {/* Stato vuoto: suggerimenti e reset filtri */}
+        {isEmpty && (
+          <AppEmptyState
+            title={ta(
+              'empty.message',
+              'Nessuna partita trovata con questi filtri. Prova a cambiare modalità/statistica o togliere Casa/Trasferta.',
+            )}
+            actionLabel={ta('empty.reset', 'Reset filtri')}
+            onAction={() => {
+              onChangeLocation('Tutte');
+              onChangeStat('Tiri Totali');
+              onChangeMode('U/O Squadra');
+              onChangeLine('');
+            }}
+          />
+        )}
+
+        {/* Switch Effettuati/Subiti solo per U/O Squadra */}
+        {analysisMode === 'U/O Squadra' && (
+          <View style={styles.switchWrap}>
+            <View style={styles.switchRow}>
+              <View style={styles.flexCenter}>
+                <View style={styles.switchPill}>
+                  <Text style={styles.switchLabel} testID="label-eff-sub-left">
+                    {!isAwayStats
+                      ? ta('labels.effettuati', 'Effettuati')
+                      : ta('labels.subiti', 'Subiti')}
+                  </Text>
+                </View>
+              </View>
+              <View style={styles.flexCenter}>
+                <View style={styles.switchPill}>
+                  <Text style={styles.switchLabel} testID="label-eff-sub-right">
+                    {!isAwayStats
+                      ? ta('labels.subiti', 'Subiti')
+                      : ta('labels.effettuati', 'Effettuati')}
+                  </Text>
+                </View>
+              </View>
+            </View>
+            <View style={styles.switchBtnWrap}>
+              <Text
+                onPress={onToggleAwayStats}
+                style={styles.fakeSwitchBtn}
+                accessibilityRole="button"
+                accessibilityLabel="Toggle Effettuati/Subiti"
+                testID="toggle-effettuati-subiti"
+              >
+                ↔
+              </Text>
+            </View>
+          </View>
+        )}
+
+        {/* Due colonne cards */}
+        <View style={styles.columnsRow}>
+          <View style={styles.columnLeft}>
+            {filteredHomeMatches.map((m) => (
+              <MatchCard
+                key={`home-${m.id}`}
+                match={m}
+                teamId={props.homeTeam.id}
+                getValue={getStatForMatch}
+                getBorderColor={getCardColor}
+              />
+            ))}
+          </View>
+          <View style={styles.columnRight}>
+            {filteredAwayMatches.map((m) => (
+              <MatchCard
+                key={`away-${m.id}`}
+                match={m}
+                teamId={props.awayTeam.id}
+                getValue={getStatForMatch}
+                getBorderColor={getCardColor}
+              />
+            ))}
+          </View>
+        </View>
+
+        {/* Paginazione semplice */}
+        <View style={styles.paginationRow}>
+          <Text
+            onPress={loadPrevPage}
+            style={styles.pageBtn}
+            accessibilityRole="button"
+            accessibilityLabel={ta('pagination.prev', 'Pagina precedente')}
+            testID="pagination-prev"
+          >
+            {ta('pagination.prevShort', '← Prev')}
+          </Text>
+          <Text style={styles.pageInfo} testID="pagination-info">
+            {ta('pagination.page', 'Pagina')} {page}
+          </Text>
+          <Text
+            onPress={loadNextPage}
+            style={styles.pageBtn}
+            accessibilityRole="button"
+            accessibilityLabel={ta('pagination.next', 'Pagina successiva')}
+            testID="pagination-next"
+          >
+            {ta('pagination.nextShort', 'Next →')}
+          </Text>
+        </View>
       </ScrollView>
     </QueryState>
   );
 }
 
-const styles = StyleSheet.create({
-  center: { alignItems: 'center' },
-  columnLeft: { flex: 1, marginRight: 6 },
-  columnRight: { flex: 1, marginLeft: 6 },
-  columnsRow: { flex: 1, flexDirection: 'row' },
-  content: { paddingBottom: 20 },
-  fakeSwitchBtn: {
-    backgroundColor: UI_COLORS.accent,
-    borderRadius: 20,
-    color: UI_COLORS.bg,
-    overflow: 'hidden',
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-  },
-  flexCenter: { alignItems: 'center', flex: 1 },
-  pageBtn: {
-    color: UI_COLORS.accent,
-    fontSize: 14,
-    fontWeight: '600',
-    marginHorizontal: 16,
-  },
-  pageInfo: { color: UI_COLORS.text, fontSize: 14, fontWeight: '600' },
-  paginationRow: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'center',
-    marginVertical: 12,
-  },
-  scroll: { backgroundColor: UI_COLORS.bg, flex: 1 },
-  section: { padding: 16 },
-  sectionCenter: { alignItems: 'center', padding: 16 },
-  summaryRow: { alignItems: 'flex-start', flexDirection: 'row', marginBottom: 12 },
-  switchBtnWrap: { left: '50%', marginLeft: -20, position: 'absolute', top: 0, zIndex: 10 },
-  switchLabel: { color: UI_COLORS.text, fontSize: 18, fontWeight: '600', textAlign: 'center' },
-  switchPill: { paddingHorizontal: 16, paddingVertical: 4 },
-  switchRow: { alignItems: 'center', flexDirection: 'row', marginBottom: 4 },
-  switchWrap: { marginBottom: 16, position: 'relative' },
-  teamIconLeft: { height: 28, marginRight: 8, width: 28 },
-  teamIconRight: { height: 28, marginLeft: 8, width: 28 },
-  teamName: { color: UI_COLORS.text, fontSize: 16, fontWeight: '700', marginHorizontal: 8 },
-  teamsInnerRow: { alignItems: 'center', flexDirection: 'row', marginBottom: 8 },
-  teamsRow: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'center',
-    marginBottom: 12,
-  },
-  title: { color: UI_COLORS.text, fontSize: 16, fontWeight: '600', marginBottom: 8 },
-});
+const createStyles = (theme: ReturnType<typeof useAppTheme>) =>
+  StyleSheet.create({
+    center: { alignItems: 'center' },
+    columnLeft: { flex: 1, marginRight: theme.spacing.xs },
+    columnRight: { flex: 1, marginLeft: theme.spacing.xs },
+    columnsRow: { flex: 1, flexDirection: 'row' },
+    content: { paddingBottom: theme.spacing.xl },
+    fakeSwitchBtn: {
+      backgroundColor: theme.colors.accent,
+      borderRadius: theme.radius.pill,
+      color: theme.colors.accentContrast,
+      overflow: 'hidden',
+      paddingHorizontal: theme.spacing.lg,
+      paddingVertical: theme.spacing.sm,
+    },
+    flexCenter: { alignItems: 'center', flex: 1 },
+    pageBtn: {
+      color: theme.colors.accent,
+      fontFamily: theme.fonts.semibold,
+      fontSize: theme.fontSizes.sm,
+      marginHorizontal: theme.spacing.lg,
+    },
+    pageInfo: {
+      color: theme.colors.textPrimary,
+      fontFamily: theme.fonts.semibold,
+      fontSize: theme.fontSizes.sm,
+    },
+    paginationRow: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      justifyContent: 'center',
+      marginVertical: theme.spacing.md,
+    },
+    scroll: { backgroundColor: theme.colors.background, flex: 1 },
+    section: { padding: theme.spacing.lg },
+    sectionCenter: { alignItems: 'center', padding: theme.spacing.lg },
+    summaryRow: { alignItems: 'flex-start', flexDirection: 'row', marginBottom: theme.spacing.md },
+    switchBtnWrap: { left: '50%', marginLeft: -20, position: 'absolute', top: 0, zIndex: 10 },
+    switchLabel: {
+      color: theme.colors.textPrimary,
+      fontFamily: theme.fonts.semibold,
+      fontSize: theme.fontSizes.lg,
+      textAlign: 'center',
+    },
+    switchPill: { paddingHorizontal: theme.spacing.lg, paddingVertical: theme.spacing.xs },
+    switchRow: { alignItems: 'center', flexDirection: 'row', marginBottom: theme.spacing.xs },
+    switchWrap: { marginBottom: theme.spacing.lg, position: 'relative' },
+    teamIconLeft: {
+      height: theme.spacing.xl,
+      marginRight: theme.spacing.sm,
+      width: theme.spacing.xl,
+    },
+    teamIconRight: {
+      height: theme.spacing.xl,
+      marginLeft: theme.spacing.sm,
+      width: theme.spacing.xl,
+    },
+    teamName: {
+      color: theme.colors.textPrimary,
+      fontFamily: theme.fonts.bold,
+      fontSize: theme.fontSizes.md,
+      marginHorizontal: theme.spacing.sm,
+    },
+    teamsInnerRow: { alignItems: 'center', flexDirection: 'row', marginBottom: theme.spacing.sm },
+    teamsRow: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      justifyContent: 'center',
+      marginBottom: theme.spacing.md,
+    },
+    title: {
+      color: theme.colors.textPrimary,
+      fontFamily: theme.fonts.semibold,
+      fontSize: theme.fontSizes.md,
+      marginBottom: theme.spacing.sm,
+    },
+  });

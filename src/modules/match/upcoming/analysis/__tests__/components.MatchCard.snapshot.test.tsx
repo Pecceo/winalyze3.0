@@ -1,5 +1,8 @@
+import { ThemeProvider } from '@shopify/restyle';
 import { render } from '@testing-library/react-native';
 import React from 'react';
+
+import { baseTheme } from '@/core/theme/theme';
 
 import { MatchCard } from '../components/MatchCard';
 import type { MatchData } from '../types';
@@ -17,8 +20,11 @@ const match: MatchData = {
 const getValue = () => '8 - 5';
 const getBorderColor = () => '#10b981';
 
+const renderWithTheme = (ui: React.ReactElement) =>
+  render(<ThemeProvider theme={baseTheme}>{ui}</ThemeProvider>);
+
 test('MatchCard renders opponent and value', () => {
-  const { getByText } = render(
+  const { getByText } = renderWithTheme(
     <MatchCard match={match} teamId={'10'} getValue={getValue} getBorderColor={getBorderColor} />,
   );
   expect(getByText(/Away/)).toBeTruthy();

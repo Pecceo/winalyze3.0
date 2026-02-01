@@ -18,6 +18,7 @@ import { sanitizeTeamStats, TEAM_STATS_NUMERIC_FIELDS, type TeamStats } from '..
 import { expected, toSafeNumber } from '../utils/expected';
 
 export type StatCard = {
+  id: string;
   title: string;
   homeFor: number;
   awayFor: number;
@@ -84,14 +85,8 @@ export function usePreMatchCompare(params: UsePreMatchCompareParams) {
     }
   }, [enabled, error, filterMode]);
 
-  const homeStats: TeamStats | null = useMemo(
-    () => sanitizeTeamStats(stats?.homeStats),
-    [stats],
-  );
-  const awayStats: TeamStats | null = useMemo(
-    () => sanitizeTeamStats(stats?.awayStats),
-    [stats],
-  );
+  const homeStats: TeamStats | null = useMemo(() => sanitizeTeamStats(stats?.homeStats), [stats]);
+  const awayStats: TeamStats | null = useMemo(() => sanitizeTeamStats(stats?.awayStats), [stats]);
 
   const hasStats = Boolean(homeStats && awayStats);
   const hasAnyValue = useMemo(() => {
@@ -116,6 +111,7 @@ export function usePreMatchCompare(params: UsePreMatchCompareParams) {
     };
     return [
       {
+        id: 'shotsTotal',
         title: mc('cards.shotsTotal', 'Tiri Totali'),
         homeFor: homeStats.avg_shots_for,
         awayFor: awayStats.avg_shots_for,
@@ -128,6 +124,7 @@ export function usePreMatchCompare(params: UsePreMatchCompareParams) {
         againstLabel: labels.againstLabel,
       },
       {
+        id: 'shotsOnTarget',
         title: mc('cards.shotsOn', 'Tiri in Porta'),
         homeFor: homeStats.avg_shots_on_target_for,
         awayFor: awayStats.avg_shots_on_target_for,
@@ -140,7 +137,8 @@ export function usePreMatchCompare(params: UsePreMatchCompareParams) {
         againstLabel: labels.againstLabel,
       },
       {
-        title: mc('cards.fouls', 'Falli Commessi'),
+        id: 'fouls',
+        title: mc('cards.fouls', 'Falli'),
         homeFor: homeStats.avg_fouls_for,
         awayFor: awayStats.avg_fouls_for,
         homeAgainst: homeStats.avg_fouls_against,
@@ -152,6 +150,7 @@ export function usePreMatchCompare(params: UsePreMatchCompareParams) {
         againstLabel: labels.againstLabel,
       },
       {
+        id: 'tackles',
         title: mc('cards.tackles', 'Contrasti'),
         homeFor: homeStats.avg_tackles_for,
         awayFor: awayStats.avg_tackles_for,
@@ -164,6 +163,7 @@ export function usePreMatchCompare(params: UsePreMatchCompareParams) {
         againstLabel: labels.againstLabel,
       },
       {
+        id: 'offsides',
         title: mc('cards.offsides', 'Fuorigioco'),
         homeFor: homeStats.avg_offsides_for,
         awayFor: awayStats.avg_offsides_for,
@@ -176,6 +176,7 @@ export function usePreMatchCompare(params: UsePreMatchCompareParams) {
         againstLabel: labels.againstLabel,
       },
       {
+        id: 'corners',
         title: mc('cards.corners', "Calci d'Angolo"),
         homeFor: homeStats.avg_corners_for,
         awayFor: awayStats.avg_corners_for,
@@ -188,6 +189,7 @@ export function usePreMatchCompare(params: UsePreMatchCompareParams) {
         againstLabel: labels.againstLabel,
       },
       {
+        id: 'yellowCards',
         title: mc('cards.yellow', 'Cartellini Gialli'),
         homeFor: homeStats.avg_yellow_cards_for,
         awayFor: awayStats.avg_yellow_cards_for,
@@ -200,6 +202,7 @@ export function usePreMatchCompare(params: UsePreMatchCompareParams) {
         againstLabel: labels.caused,
       },
       {
+        id: 'redCards',
         title: mc('cards.red', 'Cartellini Rossi'),
         homeFor: homeStats.avg_red_cards_for,
         awayFor: awayStats.avg_red_cards_for,
@@ -212,6 +215,7 @@ export function usePreMatchCompare(params: UsePreMatchCompareParams) {
         againstLabel: labels.caused,
       },
       {
+        id: 'saves',
         title: mc('cards.saves', 'Parate'),
         homeFor: homeStats.avg_saves_for,
         awayFor: awayStats.avg_saves_for,
@@ -255,7 +259,8 @@ export function usePreMatchCompare(params: UsePreMatchCompareParams) {
   );
 
   const errorMessage = error
-    ? error.message || mc('error.generic', 'Si è verificato un errore durante il caricamento delle statistiche')
+    ? error.message ||
+      mc('error.generic', 'Si è verificato un errore durante il caricamento delle statistiche')
     : null;
 
   return {

@@ -4,25 +4,25 @@
 // Utilizzo: Importati da componenti presentazionali (Formations, Unavailable, Modal, States).
 
 // Import componenti/moduli interni
-import { UI_COLORS } from '@/modules/match/upcoming/compare/constants/ui';
+import { theme } from '@/core/theme';
 
 export const OFFICIALS_COLORS = {
-  accent: UI_COLORS.accent,
-  background: UI_COLORS.bg,
-  textPrimary: UI_COLORS.text,
-  textSecondary: 'rgba(224, 224, 224, 0.7)',
-  neutral: UI_COLORS.neutral,
+  accent: theme.colors.accent,
+  background: theme.colors.background,
+  textPrimary: theme.colors.textPrimary,
+  textSecondary: theme.colors.textSecondary,
+  neutral: theme.colors.textMuted,
   neutralStrong: '#9CA3AF',
-  divider: 'rgba(224, 224, 224, 0.2)',
+  divider: theme.colors.border,
   home: '#3b82f6',
   away: '#ef4444',
   ratingStar: '#fbbf24',
-  badgeText: '#ffffff',
-  positive: UI_COLORS.positive,
-  warning: '#f59e0b',
-  info: '#3b82f6',
-  negative: UI_COLORS.negative,
-  shadow: UI_COLORS.shadow,
+  badgeText: theme.colors.white,
+  positive: theme.colors.success,
+  warning: theme.colors.warning ?? '#f59e0b',
+  info: theme.colors.info ?? '#3b82f6',
+  negative: theme.colors.danger,
+  shadow: theme.colors.black,
 } as const;
 
 export const OFFICIALS_SPACING = {

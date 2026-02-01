@@ -3,12 +3,14 @@
 // Responsabilità: Visualizzare un testo riassuntivo (derivato) per Home/Away.
 // Utilizzo: Sotto la lista delle partite in ciascuna colonna.
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 
-import { UI_COLORS } from '@/modules/match/upcoming/compare/constants/ui';
+import { useAppTheme } from '@/core/theme';
 
-export function ColumnSummary({ _mode, text }: { _mode: 'U/O' | '1X2'; text: string }) {
+export function ColumnSummary({ text }: { text: string }) {
+  const theme = useAppTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   return (
     <View style={styles.wrap}>
       <Text style={styles.text}>{text}</Text>
@@ -16,7 +18,13 @@ export function ColumnSummary({ _mode, text }: { _mode: 'U/O' | '1X2'; text: str
   );
 }
 
-const styles = StyleSheet.create({
-  text: { color: UI_COLORS.text, fontSize: 14, fontWeight: '500', textAlign: 'center' },
-  wrap: { alignItems: 'center' },
-});
+const createStyles = (theme: ReturnType<typeof useAppTheme>) =>
+  StyleSheet.create({
+    text: {
+      color: theme.colors.textPrimary,
+      fontFamily: theme.fonts.medium,
+      fontSize: theme.fontSizes.sm,
+      textAlign: 'center',
+    },
+    wrap: { alignItems: 'center' },
+  });

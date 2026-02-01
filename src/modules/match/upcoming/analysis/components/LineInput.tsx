@@ -4,13 +4,11 @@
 // Utilizzo: Nella modalità U/O per impostare la soglia della linea.
 
 import { Minus, Plus } from 'lucide-react-native';
-import React from 'react';
+import React, { useMemo } from 'react';
 import { View, StyleSheet } from 'react-native';
 import { IconButton, TextInput } from 'react-native-paper';
 
-import { UI_COLORS } from '@/modules/match/upcoming/compare/constants/ui';
-
-const INPUT_BORDER = '#3b82f6';
+import { useAppTheme } from '@/core/theme';
 
 export function LineInput({
   value,
@@ -23,11 +21,13 @@ export function LineInput({
   onAdjust: (inc: boolean) => void;
   placeholder?: string;
 }) {
+  const theme = useAppTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   return (
     <View style={styles.row}>
       <IconButton
         icon={({ size, color }) => <Minus size={size} color={color} />}
-        iconColor="white"
+        iconColor={theme.colors.white}
         size={20}
         onPress={() => onAdjust(false)}
         accessibilityLabel="Decrementa"
@@ -38,19 +38,19 @@ export function LineInput({
         mode="outlined"
         style={styles.input}
         contentStyle={styles.inputContent}
-        outlineColor={INPUT_BORDER}
-        activeOutlineColor={INPUT_BORDER}
+        outlineColor={theme.colors.accent}
+        activeOutlineColor={theme.colors.accent}
         value={value}
         onChangeText={onChange}
         keyboardType="decimal-pad"
         placeholder={placeholder}
-        placeholderTextColor={UI_COLORS.neutral}
+        placeholderTextColor={theme.colors.textMuted}
         accessibilityLabel="Linea"
         testID="line-input"
       />
       <IconButton
         icon={({ size, color }) => <Plus size={size} color={color} />}
-        iconColor="white"
+        iconColor={theme.colors.white}
         size={20}
         onPress={() => onAdjust(true)}
         accessibilityLabel="Incrementa"
@@ -61,20 +61,30 @@ export function LineInput({
   );
 }
 
-const styles = StyleSheet.create({
-  btn: { borderRadius: 8, marginHorizontal: 12, padding: 12 },
-  btnNegative: { backgroundColor: UI_COLORS.negative },
-  btnPositive: { backgroundColor: UI_COLORS.positive },
-  input: {
-    backgroundColor: UI_COLORS.bg,
-    borderRadius: 8,
-    minWidth: 80,
-  },
-  inputContent: {
-    color: UI_COLORS.text,
-    fontSize: 18,
-    fontWeight: '600',
-    textAlign: 'center',
-  },
-  row: { alignItems: 'center', flexDirection: 'row', justifyContent: 'center', marginBottom: 16 },
-});
+const createStyles = (theme: ReturnType<typeof useAppTheme>) =>
+  StyleSheet.create({
+    btn: {
+      borderRadius: theme.radius.md,
+      marginHorizontal: theme.spacing.lg,
+      padding: theme.spacing.md,
+    },
+    btnNegative: { backgroundColor: theme.colors.danger },
+    btnPositive: { backgroundColor: theme.colors.success },
+    input: {
+      backgroundColor: theme.colors.surface,
+      borderRadius: theme.radius.md,
+      minWidth: 80,
+    },
+    inputContent: {
+      color: theme.colors.textPrimary,
+      fontFamily: theme.fonts.semibold,
+      fontSize: theme.fontSizes.lg,
+      textAlign: 'center',
+    },
+    row: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      justifyContent: 'center',
+      marginBottom: theme.spacing.lg,
+    },
+  });

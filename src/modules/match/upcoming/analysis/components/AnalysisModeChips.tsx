@@ -1,8 +1,8 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { View, StyleSheet } from 'react-native';
 import { Chip } from 'react-native-paper';
 
-import { UI_COLORS } from '@/modules/match/upcoming/compare/constants/ui';
+import { useAppTheme } from '@/core/theme';
 
 import type { AnalysisMode } from '../types';
 
@@ -13,6 +13,8 @@ export function AnalysisModeChips({
   value: AnalysisMode;
   onChange: (v: AnalysisMode) => void;
 }) {
+  const theme = useAppTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const modes: AnalysisMode[] = ['U/O Squadra', 'U/O Partita', '1X2'];
   return (
     <View style={styles.wrap}>
@@ -36,17 +38,18 @@ export function AnalysisModeChips({
   );
 }
 
-const styles = StyleSheet.create({
-  chip: {
-    backgroundColor: UI_COLORS.bg,
-    borderRadius: 20,
-    marginBottom: 8,
-    marginRight: 8,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-  },
-  chipActive: { backgroundColor: UI_COLORS.accent },
-  label: { color: UI_COLORS.text, fontSize: 14 },
-  labelActive: { color: UI_COLORS.bg, fontWeight: '600' },
-  wrap: { flexDirection: 'row', flexWrap: 'wrap' },
-});
+const createStyles = (theme: ReturnType<typeof useAppTheme>) =>
+  StyleSheet.create({
+    chip: {
+      backgroundColor: theme.colors.surfaceAlt,
+      borderRadius: theme.radius.pill,
+      marginBottom: theme.spacing.sm,
+      marginRight: theme.spacing.sm,
+      paddingHorizontal: theme.spacing.lg,
+      paddingVertical: theme.spacing.sm,
+    },
+    chipActive: { backgroundColor: theme.colors.accent, borderColor: theme.colors.accent },
+    label: { color: theme.colors.textPrimary, fontSize: theme.fontSizes.md },
+    labelActive: { color: theme.colors.accentContrast, fontFamily: theme.fonts.semibold },
+    wrap: { flexDirection: 'row', flexWrap: 'wrap' },
+  });

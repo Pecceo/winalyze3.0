@@ -3,7 +3,7 @@
   "loading": "Caricamento confronto...",
   "empty": {
     "title": "Statistiche non disponibili",
-    "subtitle": "Prova a cambiare filtro o ricarica per vedere se arrivano nuovi dati."
+    "subtitle": "Ricarica la schermata o riprova più tardi per vedere se arrivano nuovi dati."
   },
   "error": {
     "generic": "Si è verificato un errore durante il caricamento delle statistiche",
@@ -18,7 +18,7 @@
   "cards": {
     "shotsTotal": "Tiri Totali",
     "shotsOn": "Tiri in Porta",
-    "fouls": "Falli Commessi",
+    "fouls": "Falli",
     "tackles": "Contrasti",
     "offsides": "Fuorigioco",
     "corners": "Calci d'Angolo",
@@ -40,6 +40,14 @@
     "match": "Partita",
     "possession": "Possesso",
     "expectedValues": "Valori Attesi"
+  },
+  "expected": {
+    "team": "{{stat}} attesi {{team}}",
+    "match": "{{stat}} attesi nell'incontro"
+  },
+  "navigation": {
+    "previous": "Categoria precedente",
+    "next": "Categoria successiva"
   },
   "summary": {
     "title": "Tabella Riassuntiva Valori Attesi",

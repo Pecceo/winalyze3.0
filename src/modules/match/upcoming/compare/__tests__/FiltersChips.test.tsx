@@ -4,16 +4,23 @@
 // Utilizzo: Garantisce regressione zero sul selettore di filtri.
 
 // Import librerie di base
+import { ThemeProvider } from '@shopify/restyle';
 import { render, fireEvent } from '@testing-library/react-native';
+import React from 'react';
+
+import { baseTheme } from '@/core/theme/theme';
 
 // Import componenti/moduli interni
 import { FiltersChips } from '../components/FiltersChips';
+
+const renderWithTheme = (ui: React.ReactElement) =>
+  render(<ThemeProvider theme={baseTheme}>{ui}</ThemeProvider>);
 
 describe('FiltersChips', () => {
   it('renders three chips and calls onChange', () => {
     const onChange = jest.fn();
 
-    const { getByText } = render(<FiltersChips filterMode="tutte" onChange={onChange} />);
+    const { getByText } = renderWithTheme(<FiltersChips filterMode="tutte" onChange={onChange} />);
 
     // Labels (with i18n fallback)
     const all = getByText(/Tutte/i);

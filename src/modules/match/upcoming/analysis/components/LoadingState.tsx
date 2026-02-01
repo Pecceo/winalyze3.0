@@ -3,14 +3,16 @@
 // Responsabilità: Mostrare skeleton e testo di caricamento.
 // Utilizzo: Quando la query è in corso o in refetch.
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { UI_COLORS, UI_RADIUS, UI_SPACING } from '@/modules/match/upcoming/compare/constants/ui';
+import { useAppTheme } from '@/core/theme';
 
 import { ta } from '../i18n/register';
 
 export function LoadingState() {
+  const theme = useAppTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const label = ta('loading', 'Caricamento analisi...');
   return (
     <View style={styles.container} accessibilityRole="progressbar" accessibilityLabel={label}>
@@ -26,22 +28,25 @@ export function LoadingState() {
   );
 }
 
-const styles = StyleSheet.create({
-  caption: { color: UI_COLORS.neutral, marginTop: UI_SPACING.lg, textAlign: 'center' },
-  card: {
-    backgroundColor: UI_COLORS.track,
-    borderRadius: UI_RADIUS.card,
-    height: 120,
-    marginBottom: UI_SPACING.md,
-    opacity: 0.2,
-  },
-  chip: {
-    backgroundColor: UI_COLORS.track,
-    borderRadius: UI_RADIUS.chip,
-    height: 32,
-    opacity: 0.2,
-    width: 80,
-  },
-  chipsRow: { flexDirection: 'row', gap: UI_SPACING.sm, marginBottom: UI_SPACING.lg },
-  container: { padding: UI_SPACING.lg },
-});
+const createStyles = (theme: ReturnType<typeof useAppTheme>) => {
+  const skeletonColor = theme.colors.surfaceAlt;
+  return StyleSheet.create({
+    caption: { color: theme.colors.textMuted, marginTop: theme.spacing.lg, textAlign: 'center' },
+    card: {
+      backgroundColor: skeletonColor,
+      borderRadius: theme.radius.lg,
+      height: 120,
+      marginBottom: theme.spacing.md,
+      opacity: 0.2,
+    },
+    chip: {
+      backgroundColor: skeletonColor,
+      borderRadius: theme.radius.pill,
+      height: 32,
+      opacity: 0.2,
+      width: 80,
+    },
+    chipsRow: { flexDirection: 'row', gap: theme.spacing.sm, marginBottom: theme.spacing.lg },
+    container: { padding: theme.spacing.lg },
+  });
+};

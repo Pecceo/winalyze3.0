@@ -7,15 +7,8 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 
-import {
-  UI_COLORS,
-  UI_ELEVATION,
-  UI_FONT_SIZE,
-  UI_RADIUS,
-  UI_SHADOW,
-  UI_SIZES,
-  UI_SPACING,
-} from '../constants/ui';
+import { useAppTheme } from '@/core/theme';
+
 import type { StatCard as StatCardModel } from '../hooks/usePreMatchCompare';
 // Import helper/utilità
 import { mc } from '../i18n/register';
@@ -23,19 +16,55 @@ import type { ColorLogic } from '../utils/colorLogic';
 import { isLeftBetter } from '../utils/colorLogic';
 import { expected } from '../utils/expected';
 import { toFixed1 } from '../utils/format';
+
 type BarProps = { leftValue: number; rightValue: number; colorLogic: ColorLogic; label: string };
 
 // Nome e ruolo: StatBar — barra doppia per valori home/away.
 // Quando viene usata: all'interno di StatCard per ogni sezione for/against.
 // Note tecniche: calcola percentuali relative e applica color logic.
 function StatBar({ leftValue, rightValue, colorLogic, label }: BarProps) {
+  const theme = useAppTheme();
+  const styles = StyleSheet.create({
+    barBg: {
+      backgroundColor: theme.colors.surfaceAlt,
+      borderRadius: theme.radius.pill,
+      flexDirection: 'row',
+      height: Math.max(6, Math.round(theme.spacing.xs)),
+      overflow: 'hidden',
+    },
+    barHeaderRow: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      marginBottom: theme.spacing.xs,
+    },
+    labelText: {
+      color: theme.colors.textSecondary,
+      fontFamily: theme.fonts.medium,
+      fontSize: theme.fontSizes.sm,
+    },
+    sectionContainer: { marginBottom: theme.spacing.sm },
+    valueText: {
+      color: theme.colors.textPrimary,
+      fontFamily: theme.fonts.semibold,
+      fontSize: theme.fontSizes.md,
+    },
+  });
   const total = leftValue + rightValue;
   const leftPct = total > 0 ? (leftValue / total) * 100 : 50;
   const rightPct = total > 0 ? (rightValue / total) * 100 : 50;
   const leftBetter = isLeftBetter(leftValue, rightValue, colorLogic);
   const rightBetter = isLeftBetter(rightValue, leftValue, colorLogic);
-  const leftColor = leftBetter ? COLORS.positive : rightBetter ? COLORS.negative : COLORS.neutral;
-  const rightColor = rightBetter ? COLORS.positive : leftBetter ? COLORS.negative : COLORS.neutral;
+  const leftColor = leftBetter
+    ? theme.colors.success
+    : rightBetter
+      ? theme.colors.danger
+      : theme.colors.textMuted;
+  const rightColor = rightBetter
+    ? theme.colors.success
+    : leftBetter
+      ? theme.colors.danger
+      : theme.colors.textMuted;
 
   return (
     <View style={styles.sectionContainer}>
@@ -56,8 +85,54 @@ type Props = { card: StatCardModel };
 
 // Nome e ruolo: StatCard — card statistica con barre e valori attesi.
 // Quando viene usata: nella lista principale dello screen pre-match compare.
-// Note tecniche: usa token UI e i18n; mostra expected values solo se richiesto.
+// Note tecniche: usa theme centralizzato e i18n; mostra expected values solo se richiesto.
 export function StatCard({ card }: Props) {
+  const theme = useAppTheme();
+  const styles = StyleSheet.create({
+    card: {
+      backgroundColor: theme.colors.surface,
+      borderRadius: theme.radius.lg,
+      elevation: 3,
+      marginBottom: theme.spacing.lg,
+      padding: theme.spacing.lg,
+      shadowColor: theme.colors.black,
+      shadowOffset: { height: 2, width: 0 },
+      shadowOpacity: 0.1,
+      shadowRadius: 4,
+    },
+    expectedCell: { alignItems: 'center', flex: 1 },
+    expectedCellLabel: {
+      color: theme.colors.textSecondary,
+      fontSize: theme.fontSizes.xs,
+      marginBottom: theme.spacing.xs,
+    },
+    expectedCellValue: {
+      color: theme.colors.textPrimary,
+      fontFamily: theme.fonts.semibold,
+      fontSize: theme.fontSizes.md,
+    },
+    expectedContainer: {
+      borderTopColor: theme.colors.border,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      marginTop: theme.spacing.xl,
+      paddingTop: theme.spacing.xl,
+    },
+    expectedRow: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
+    expectedTitle: {
+      color: theme.colors.textPrimary,
+      fontFamily: theme.fonts.semibold,
+      fontSize: theme.fontSizes.md,
+      marginBottom: theme.spacing.sm,
+      textAlign: 'center',
+    },
+    title: {
+      color: theme.colors.textPrimary,
+      fontFamily: theme.fonts.semibold,
+      fontSize: theme.fontSizes.lg,
+      marginBottom: theme.spacing.xl,
+      textAlign: 'center',
+    },
+  });
   const homeExpected = expected(card.homeFor, card.awayAgainst);
   const awayExpected = expected(card.awayFor, card.homeAgainst);
   const matchExpected = homeExpected + awayExpected;
@@ -103,67 +178,4 @@ export function StatCard({ card }: Props) {
   );
 }
 
-const COLORS = {
-  bg: UI_COLORS.bg,
-  border: UI_COLORS.border,
-  neutral: UI_COLORS.neutral,
-  negative: UI_COLORS.negative,
-  positive: UI_COLORS.positive,
-  track: UI_COLORS.track,
-  shadow: UI_COLORS.shadow,
-  text: UI_COLORS.text,
-};
-
-const styles = StyleSheet.create({
-  barBg: {
-    backgroundColor: COLORS.track,
-    borderRadius: UI_RADIUS.bar,
-    flexDirection: 'row',
-    height: UI_SIZES.barHeight,
-    overflow: 'hidden',
-  },
-  barHeaderRow: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: UI_SPACING.xs,
-  },
-  card: {
-    backgroundColor: COLORS.bg,
-    borderRadius: UI_RADIUS.card,
-    elevation: UI_ELEVATION.card,
-    marginBottom: UI_SPACING.lg,
-    padding: UI_SPACING.lg,
-    shadowColor: COLORS.shadow,
-    shadowOffset: { height: UI_SHADOW.offsetY, width: UI_SHADOW.offsetX },
-    shadowOpacity: UI_SHADOW.opacity,
-    shadowRadius: UI_SHADOW.radius,
-  },
-  expectedCell: { alignItems: 'center', flex: 1 },
-  expectedCellLabel: { color: COLORS.text, fontSize: UI_FONT_SIZE.xs, marginBottom: UI_SPACING.xs },
-  expectedCellValue: { color: COLORS.text, fontSize: UI_FONT_SIZE.md, fontWeight: '600' },
-  expectedContainer: {
-    borderTopColor: COLORS.border,
-    borderTopWidth: UI_SIZES.hairline,
-    marginTop: UI_SPACING.xl,
-    paddingTop: UI_SPACING.xl,
-  },
-  expectedRow: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
-  expectedTitle: {
-    color: COLORS.text,
-    fontSize: UI_FONT_SIZE.md,
-    fontWeight: '600',
-    marginBottom: UI_SPACING.sm,
-    textAlign: 'center',
-  },
-  labelText: { color: COLORS.text, fontSize: UI_FONT_SIZE.sm, fontWeight: '500' },
-  sectionContainer: { marginBottom: UI_SPACING.sm },
-  title: {
-    color: COLORS.text,
-    fontSize: UI_FONT_SIZE.lg,
-    fontWeight: '600',
-    marginBottom: UI_SPACING.xl,
-    textAlign: 'center',
-  },
-  valueText: { color: COLORS.text, fontSize: UI_FONT_SIZE.md, fontWeight: '600' },
-});
+// styles created inside components to keep theme typing + lint compatibility

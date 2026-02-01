@@ -3,7 +3,7 @@
   "loading": "Loading comparison...",
   "empty": {
     "title": "Statistics not available",
-    "subtitle": "Try changing the filter or reload to see if new data arrives."
+    "subtitle": "Reload the screen or try again later to see if new data arrives."
   },
   "error": {
     "generic": "An error occurred while loading statistics",
@@ -18,7 +18,7 @@
   "cards": {
     "shotsTotal": "Total Shots",
     "shotsOn": "Shots on Target",
-    "fouls": "Fouls Committed",
+    "fouls": "Fouls",
     "tackles": "Tackles",
     "offsides": "Offsides",
     "corners": "Corner Kicks",
@@ -40,6 +40,14 @@
     "match": "Match",
     "possession": "Possession",
     "expectedValues": "Expected Values"
+  },
+  "expected": {
+    "team": "{{stat}} expected for {{team}}",
+    "match": "{{stat}} expected in the match"
+  },
+  "navigation": {
+    "previous": "Previous category",
+    "next": "Next category"
   },
   "summary": {
     "title": "Expected Values Summary Table",

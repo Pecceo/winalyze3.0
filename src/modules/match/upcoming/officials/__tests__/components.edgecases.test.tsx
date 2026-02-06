@@ -30,7 +30,6 @@ describe('OfficialFormationsCard edge cases', () => {
     );
 
     expect(getByText('Formazione non disponibile')).toBeTruthy();
-    expect(getByText('4-4-2')).toBeTruthy();
   });
 });
 
@@ -46,7 +45,7 @@ describe('UnavailablePlayersCard edge cases', () => {
     const home = makePlayers(12, 'H');
     const away = makePlayers(13, 'A');
 
-    const { getByText } = render(
+    const { getByText, queryByText, getByLabelText } = render(
       <UnavailablePlayersCard
         matchId="m-edge"
         homeTeamLogo={null}
@@ -56,12 +55,14 @@ describe('UnavailablePlayersCard edge cases', () => {
       />,
     );
 
-    expect(getByText('Assenti (25)')).toBeTruthy();
-    expect(getByText('H Player 0')).toBeTruthy();
-    expect(getByText('A Player 12')).toBeTruthy();
+    expect(getByText('Indisponibili (25)')).toBeTruthy();
+    expect(getByText('H. Player 0')).toBeTruthy();
+    expect(queryByText('A. Player 12')).toBeNull();
 
-    fireEvent.press(getByText('H Player 0'));
-    fireEvent.press(getByText('A Player 12'));
+    fireEvent.press(getByText('H. Player 0'));
+
+    fireEvent.press(getByLabelText('Trasferta'));
+    fireEvent.press(getByText('A. Player 12'));
 
     expect(trackMock).toHaveBeenCalledWith(
       'Match.PreMatch.Officials.Unavailable.Player.Pressed',

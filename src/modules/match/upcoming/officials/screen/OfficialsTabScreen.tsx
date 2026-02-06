@@ -1,26 +1,22 @@
 // File: src/modules/match/upcoming/officials/screen/OfficialsTabScreen.tsx
 // Descrizione: Schermo sottile per la tab "Officials" del pre-partita.
-// Responsabilità: Gestire flag e orchestrare componenti presentazionali (Formations, Unavailable, Modal).
-// Utilizzo: Route di match upcoming -> compone OfficialFormationsCard + UnavailablePlayersCard + PlayerStatsModal.
+// Responsabilita: Gestire flag e orchestrare componenti presentazionali (Formations, Unavailable).
+// Utilizzo: Route di match upcoming -> compone OfficialFormationsCard + UnavailablePlayersCard.
 
-// Import librerie di base
 import { router } from 'expo-router';
-import React, { useCallback, useEffect } from 'react';
-import { ScrollView, View, StyleSheet } from 'react-native';
+import React, { useCallback, useEffect, useMemo } from 'react';
+import { ScrollView, View } from 'react-native';
 
-// Import componenti/moduli interni
 import { track } from '@/core/analytics';
 import { isMatchPreMatchOfficialsEnabled } from '@/core/flags';
-import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 import { logger } from '@/core/logger/logger';
+import { useAppTheme } from '@/core/theme';
+import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
 import { LoadingState } from '../components/LoadingState';
 import { OfficialFormationsCard } from '../components/OfficialFormationsCard';
-import { PlayerStatsModal } from '../components/PlayerStatsModal';
 import { UnavailablePlayersCard } from '../components/UnavailablePlayersCard';
-import { OFFICIALS_COLORS, OFFICIALS_SPACING } from '../constants/ui';
 import { useOfficialFormations } from '../hooks/useOfficialFormations';
-import { usePlayerStatsModal } from '../hooks/usePlayerStatsModal';
 import { useUnavailablePlayers } from '../hooks/useUnavailablePlayers';
 import { of, registerOfficialsI18n } from '../i18n/register';
 import type { MatchDataShape, TeamsOverride } from '../types';
@@ -31,26 +27,39 @@ export type OfficialsTabScreenProps = {
 };
 
 export function OfficialsTabScreen({ matchData, teams }: OfficialsTabScreenProps) {
-  // Registra risorse i18n del modulo
   registerOfficialsI18n();
-  const enabled = isMatchPreMatchOfficialsEnabled();
-  if (!enabled) {
-    logger.info('Officials.Disabled');
-    track('Match.PreMatch.Officials.Disabled', { matchId: matchData.id });
-    return (
-      <AppEmptyState title={of('disabled', 'Funzione temporaneamente disabilitata')} />
-    );
-  }
+  const theme = useAppTheme();
+  const styles = useMemo(
+    () =>
+      ({
+        container: { padding: theme.spacing.lg },
+        scroll: { backgroundColor: theme.colors.transparent, flex: 1 },
+        scrollContent: { paddingBottom: theme.spacing.xl },
+      }) as const,
+    [theme],
+  );
 
-  // Effetti (useEffect): analytics Opened una sola volta all'apertura
+  const enabled = isMatchPreMatchOfficialsEnabled();
+
   useEffect(() => {
     track('Match.PreMatch.Officials.Opened', {
       matchId: matchData.id,
       homeTeamId: teams?.homeTeamId ?? matchData.home_team_id,
       awayTeamId: teams?.awayTeamId ?? matchData.away_team_id,
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [
+    matchData.id,
+    matchData.home_team_id,
+    matchData.away_team_id,
+    teams?.homeTeamId,
+    teams?.awayTeamId,
+  ]);
+
+  useEffect(() => {
+    if (enabled) return;
+    logger.info('Officials.Disabled');
+    track('Match.PreMatch.Officials.Disabled', { matchId: matchData.id });
+  }, [enabled, matchData.id]);
 
   const {
     loading: formationsLoading,
@@ -79,10 +88,6 @@ export function OfficialsTabScreen({ matchData, teams }: OfficialsTabScreenProps
     awayId: teams?.awayTeamId ?? matchData.away_team_id,
   });
 
-  const statsModal = usePlayerStatsModal(matchData.id, {
-    isFT: (matchData.status ?? '').toUpperCase() === 'FT',
-  });
-
   const onPlayerPress = useCallback(
     (pid: string | number) => {
       const isFT = (matchData.status ?? '').toUpperCase() === 'FT';
@@ -91,10 +96,9 @@ export function OfficialsTabScreen({ matchData, teams }: OfficialsTabScreenProps
         playerId: pid,
         isFT,
       });
-      if (isFT) statsModal.onOpen(pid);
-      else router.push(`/player/${pid}`);
+      router.push(`/player/${pid}`);
     },
-    [matchData.id, matchData.status, statsModal],
+    [matchData.id, matchData.status],
   );
 
   const shouldShowInitialLoader = formationsLoading && !formationsHasData;
@@ -103,14 +107,15 @@ export function OfficialsTabScreen({ matchData, teams }: OfficialsTabScreenProps
   const isContentEmpty =
     !shouldShowInitialLoader && !fatalError && formationsIsEmpty && unavailableIsEmpty;
 
+  if (!enabled) {
+    return <AppEmptyState title={of('disabled', 'Funzione temporaneamente disabilitata')} />;
+  }
   const onRetry = useCallback(() => {
     track('Match.PreMatch.Officials.Retry', { matchId: matchData.id });
     refetchFormations();
     refetchUnavailable();
   }, [matchData.id, refetchFormations, refetchUnavailable]);
 
-  // Effetti: analytics Rendered — deve essere dichiarato prima dei return condizionali
-  // per non cambiare l'ordine degli hook tra i render.
   useEffect(() => {
     if (!shouldShowInitialLoader && !fatalError) {
       const hc = homePlayers.length;
@@ -125,7 +130,6 @@ export function OfficialsTabScreen({ matchData, teams }: OfficialsTabScreenProps
         unavailableHasData,
       });
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     shouldShowInitialLoader,
     fatalError,
@@ -168,34 +172,21 @@ export function OfficialsTabScreen({ matchData, teams }: OfficialsTabScreenProps
             awayFormation={awayFormation}
             homeTeamLogo={matchData.home_team?.logo ?? teams?.homeTeam?.logo}
             awayTeamLogo={matchData.away_team?.logo ?? teams?.awayTeam?.logo}
-          onPlayerPress={onPlayerPress}
-        />
+            onPlayerPress={onPlayerPress}
+          />
 
-        <UnavailablePlayersCard
-          matchId={matchData.id}
-          homeTeamLogo={matchData.home_team?.logo ?? teams?.homeTeam?.logo}
-          awayTeamLogo={matchData.away_team?.logo ?? teams?.awayTeam?.logo}
-          home={home}
-          away={away}
-          loading={unavailableLoading}
-          error={nonBlockingUnavailableError}
-          onRetry={nonBlockingUnavailableError ? onRetry : undefined}
-        />
-      </View>
-      <PlayerStatsModal
-        open={statsModal.open}
-        loading={statsModal.loading}
-        data={statsModal.data}
-        error={statsModal.error}
-        onClose={statsModal.onClose}
-      />
+          <UnavailablePlayersCard
+            matchId={matchData.id}
+            homeTeamLogo={matchData.home_team?.logo ?? teams?.homeTeam?.logo}
+            awayTeamLogo={matchData.away_team?.logo ?? teams?.awayTeam?.logo}
+            home={home}
+            away={away}
+            loading={unavailableLoading}
+            error={nonBlockingUnavailableError}
+            onRetry={nonBlockingUnavailableError ? onRetry : undefined}
+          />
+        </View>
       </ScrollView>
     </QueryState>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { padding: OFFICIALS_SPACING.lg },
-  scroll: { backgroundColor: OFFICIALS_COLORS.background, flex: 1 },
-  scrollContent: { paddingBottom: OFFICIALS_SPACING.xl },
-});

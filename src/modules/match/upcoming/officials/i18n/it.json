@@ -1,7 +1,7 @@
 {
   "title": "Formazioni",
-  "officialTitle": "Formazioni ufficiali",
-  "frequentTitle": "Formazioni frequenti",
+  "officialTitle": "Formazioni confermate",
+  "frequentTitle": "Formazioni possibili",
   "formation": {
     "vs": "vs"
   },
@@ -15,13 +15,22 @@
   "empty": "Dati non disponibili per questa partita",
   "noFormation": "Formazione non disponibile",
   "unavailable": {
-    "title": "Assenti",
-    "countTitle": "Assenti",
+    "title": "Indisponibili",
+    "countTitle": "Indisponibili",
     "none": "Nessun giocatore indisponibile",
     "unknownPlayer": "Sconosciuto",
     "defaultReason": "Indisponibile",
     "unknownJersey": "?",
-    "loading": "Caricamento indisponibili..."
+    "loading": "Caricamento indisponibili...",
+    "filter": {
+      "home": "Casa",
+      "away": "Trasferta"
+    },
+    "reason": {
+      "injury": "Infortunio",
+      "suspended": "Squalificato",
+      "unavailable": "Indisponibile"
+    }
   },
   "playerStats": {
     "title": "Statistiche giocatore",

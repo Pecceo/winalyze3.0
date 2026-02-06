@@ -35,6 +35,7 @@ export const LineupRowSchema = z
     team_id: IdSchema,
     player_id: IdSchema,
     formation_field: z.string().nullable().optional(),
+    last_updated: z.string().nullable().optional(),
     player: PlayerRefSchema.nullable().optional(),
   })
   .passthrough();
@@ -56,7 +57,7 @@ export type PlayerStatsRow = ZInfer<typeof PlayerStatsRowSchema>;
 
 export const SidelinedRowSchema = z
   .object({
-    id: IdSchema,
+    id: IdSchema.optional(),
     fixture_id: IdSchema,
     team_id: IdSchema.nullable().optional(),
     player_id: IdSchema.nullable().optional(),

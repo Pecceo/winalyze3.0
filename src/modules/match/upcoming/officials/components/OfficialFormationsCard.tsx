@@ -1,18 +1,16 @@
 // File: src/modules/match/upcoming/officials/components/OfficialFormationsCard.tsx
-// Descrizione: Card presentazionale delle formazioni con layout identico al legacy.
+// Descrizione: Card presentazionale delle formazioni con layout coerente al modulo completed formations.
 
-// Import librerie di base
+import { Image } from 'expo-image';
 import React, { useMemo } from 'react';
-import { View, Text, StyleSheet, useWindowDimensions } from 'react-native';
+import { Pressable, Text, View, useWindowDimensions } from 'react-native';
 import type { ViewStyle } from 'react-native';
-import { TouchableRipple } from 'react-native-paper';
 
-// Import helper/utilità
-// Import componenti/moduli interni
-import { OFFICIALS_COLORS, OFFICIALS_DIMENSIONS, OFFICIALS_SPACING, OFFICIALS_TYPO } from '../constants/ui';
+import { useAppTheme } from '@/core/theme';
+import { formatPlayerName } from '@/shared/utils/format';
+
 import { of } from '../i18n/register';
 import type { PlayerView } from '../types';
-import { getRatingColor } from '../utils/rating';
 
 type Props = {
   isOfficialLineup: boolean;
@@ -26,108 +24,85 @@ type Props = {
 };
 
 const FIELD_LAYOUT = {
-  lineTop: 3,
-  lineStandard: 2,
-  centerCircle: 80,
+  centerCircle: 60,
   penaltyHeight: 80,
   smallBoxHeight: 40,
   penaltyWidth: '70%' as const,
   penaltyOffset: '15%' as const,
   smallBoxWidth: '40%' as const,
   smallBoxOffset: '30%' as const,
-  goalWidth: '16%' as const,
-  goalOffset: '42%' as const,
 };
 
-// Nome e ruolo: OfficialFormationsCard — lavagna formazioni ufficiali/frequenti con MVP.
-// Quando viene usata: tab Officials del pre-match.
-// Note tecniche: layout identico al legacy, colori/token centralizzati in constants/ui.
-export function OfficialFormationsCard(props: Props) {
-  const {
-    isOfficialLineup,
-    homePlayers,
-    awayPlayers,
-    homeFormation,
-    awayFormation,
-    onPlayerPress,
-  } = props;
-  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
-  const baseWidth = OFFICIALS_DIMENSIONS.fieldWidth;
-  const baseHeight = OFFICIALS_DIMENSIONS.fieldHeight;
-  const availableWidth = Math.max(240, windowWidth - OFFICIALS_SPACING.lg * 2);
-  const scaledWidth = Math.min(baseWidth, availableWidth);
-  const scale = scaledWidth / baseWidth;
-  const scaledHeight = Math.min(baseHeight * scale, windowHeight * 0.9);
+export function OfficialFormationsCard({
+  isOfficialLineup,
+  homePlayers,
+  awayPlayers,
+  homeFormation,
+  awayFormation,
+  homeTeamLogo,
+  awayTeamLogo,
+  onPlayerPress,
+}: Props) {
+  const theme = useAppTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
+  const { width: windowWidth } = useWindowDimensions();
+  const fieldWidth = Math.max(240, Math.min(windowWidth - theme.spacing.lg * 2, 520));
 
-  const fieldStyle = useMemo(
-    () => [
-      styles.field,
-      {
-        width: scaledWidth,
-        height: scaledHeight,
-        borderRadius: OFFICIALS_DIMENSIONS.fieldRadius * scale,
-        borderWidth: OFFICIALS_DIMENSIONS.fieldBorderWidth * scale,
-      },
-    ],
-    [scaledWidth, scaledHeight, scale],
-  );
-
-  const fieldLayerStyle = useMemo(
-    () => [
-      styles.fieldLayer,
-      {
-        paddingHorizontal: OFFICIALS_DIMENSIONS.fieldPaddingH * scale,
-        paddingVertical: OFFICIALS_DIMENSIONS.fieldPaddingV * scale,
-      },
-    ],
-    [scale],
-  );
-
-  // MVP calcolato solo in presenza di rating
-  const mvpId = useMemo(() => {
-    const all = [...homePlayers, ...awayPlayers].filter((p) => p.rating && p.rating > 0);
-    if (all.length === 0) return null;
-    return all.reduce((best, p) => (best && best.rating! > (p.rating ?? 0) ? best : p)).id;
-  }, [homePlayers, awayPlayers]);
+  const title = isOfficialLineup
+    ? of('officialTitle', 'Formazioni confermate')
+    : of('frequentTitle', 'Formazioni possibili');
 
   return (
     <View style={styles.container}>
       <View style={styles.titleWrap}>
-        <Text style={styles.title}>
-          {(isOfficialLineup
-            ? of('officialTitle', 'Formazioni ufficiali')
-            : of('frequentTitle', 'Formazioni frequenti')
-          ).toUpperCase()}
-        </Text>
-        <Text style={styles.invisibleText}>
-          {isOfficialLineup
-            ? of('officialTitle', 'Formazioni ufficiali')
-            : of('frequentTitle', 'Formazioni frequenti')}
-        </Text>
+        <Text style={styles.title}>{title}</Text>
+        <Text style={styles.invisibleText}>{title}</Text>
       </View>
 
       <View style={styles.body}>
-        <View style={styles.formationsRow}>
-          <View style={styles.formationItem}>
-            <Text style={styles.formationHome}>{homeFormation}</Text>
-          </View>
-          <View style={styles.formationItem}>
-            <Text style={styles.formationAway}>{awayFormation}</Text>
-          </View>
-        </View>
-        <Text style={styles.invisibleText}>
-          {`${homeFormation} ${of('formation.vs', 'vs')} ${awayFormation}`}
-        </Text>
-
-        <View style={fieldStyle}>
-          <FieldMarkings scale={scale} />
-          <View style={fieldLayerStyle}>
+        <View style={[styles.field, { width: fieldWidth }]}>
+          <FieldMarkings />
+          {homeTeamLogo || homeFormation ? (
+            <View pointerEvents="none" style={[styles.fieldLogo, styles.fieldLogoHome]}>
+              <View style={styles.logoWrap}>
+                {homeTeamLogo ? (
+                  <Image source={{ uri: homeTeamLogo }} style={styles.logo} contentFit="contain" />
+                ) : null}
+                {homeFormation ? (
+                  <Text style={styles.logoModule}>{`(${homeFormation})`}</Text>
+                ) : null}
+              </View>
+            </View>
+          ) : null}
+          {awayTeamLogo || awayFormation ? (
+            <View pointerEvents="none" style={[styles.fieldLogo, styles.fieldLogoAway]}>
+              <View style={styles.logoWrap}>
+                {awayTeamLogo ? (
+                  <Image source={{ uri: awayTeamLogo }} style={styles.logo} contentFit="contain" />
+                ) : null}
+                {awayFormation ? (
+                  <Text style={styles.logoModule}>{`(${awayFormation})`}</Text>
+                ) : null}
+              </View>
+            </View>
+          ) : null}
+          <View style={styles.fieldLayer}>
             <View style={styles.halves}>
               <View style={styles.half}>
-                {renderFormation({ players: homePlayers, isHome: true, onPlayerPress, mvpId })}
+                {renderFormation({
+                  players: homePlayers,
+                  isHome: true,
+                  onPlayerPress,
+                  theme,
+                })}
               </View>
               <View style={styles.half}>
-                {renderFormation({ players: awayPlayers, isHome: false, onPlayerPress, mvpId })}
+                {renderFormation({
+                  players: awayPlayers,
+                  isHome: false,
+                  onPlayerPress,
+                  theme,
+                })}
               </View>
             </View>
           </View>
@@ -137,20 +112,17 @@ export function OfficialFormationsCard(props: Props) {
   );
 }
 
-function FieldMarkings({ scale }: { scale: number }) {
-  const marks = useMemo(() => createFieldStyles(scale), [scale]);
+function FieldMarkings() {
+  const theme = useAppTheme();
+  const marks = useMemo(() => createFieldStyles(theme), [theme]);
   return (
-    <View style={styles.fieldMarkings}>
-      <View style={marks.lineTop} />
-      <View style={marks.lineBottom} />
-      <View style={marks.lineCenter} />
-      <View style={marks.centerCircle} />
+    <View pointerEvents="none" style={marks.markings}>
       <View style={marks.penaltyTop} />
       <View style={marks.smallBoxTop} />
-      <View style={marks.goalTop} />
+      <View style={marks.midline} />
       <View style={marks.penaltyBottom} />
       <View style={marks.smallBoxBottom} />
-      <View style={marks.goalBottom} />
+      <View style={marks.centerCircle} />
     </View>
   );
 }
@@ -159,24 +131,23 @@ function renderFormation({
   players,
   isHome,
   onPlayerPress,
-  mvpId,
+  theme,
 }: {
   players: PlayerView[];
   isHome: boolean;
   onPlayerPress: (id: string | number) => void;
-  mvpId: string | number | null;
+  theme: ReturnType<typeof useAppTheme>;
 }) {
   if (!players || players.length === 0) {
     return (
-      <View style={styles.emptyFormation}>
-        <Text style={styles.emptyFormationText}>
+      <View style={createStyles(theme).emptyFormation}>
+        <Text style={createStyles(theme).emptyFormationText}>
           {of('noFormation', 'Formazione non disponibile')}
         </Text>
       </View>
     );
   }
 
-  // Raggruppa per riga e ordina per colonna
   const playersByRow: Record<number, PlayerView[]> = {};
   players.forEach((p) => {
     playersByRow[p.row] = playersByRow[p.row] ? [...playersByRow[p.row], p] : [p];
@@ -190,58 +161,41 @@ function renderFormation({
     .map(Number)
     .sort((a, b) => (isHome ? a - b : b - a));
 
+  const dotSize = Math.max(theme.spacing['3xl'], 32);
+  const dotRadius = dotSize / 2;
+  const nameWidth = Math.max(dotSize * 3, theme.spacing['8xl']);
+  const dotColor = isHome ? theme.colors.info : theme.colors.danger;
+
+  const styles = createStyles(theme, dotSize, dotRadius, nameWidth, dotColor);
+
   return (
     <View style={styles.rows}>
       {sortedRows.map((row) => (
         <View key={row} style={styles.row}>
           {playersByRow[row].map((player) => (
-            <TouchableRipple
+            <Pressable
               key={String(player.id)}
               style={styles.playerTouch}
               onPress={() => onPlayerPress(player.id)}
+              accessibilityRole="button"
+              accessibilityLabel={`${formatPlayerName(player.name)} ${player.jersey}`}
             >
-              <View>
-                {mvpId !== null && String(mvpId) === String(player.id) && (
-                  <View style={styles.star}>
-                    <Text style={styles.starText}>⭐</Text>
+              <View style={styles.playerStack}>
+                <View style={styles.dotWrap}>
+                  <View style={styles.dot}>
+                    <Text style={styles.dotText}>{player.jersey ?? '?'}</Text>
+                    {player.isCaptain ? (
+                      <View style={styles.captainBadge}>
+                        <Text style={styles.captainText}>{of('captain.short', 'C')}</Text>
+                      </View>
+                    ) : null}
                   </View>
-                )}
-
-                <View
-                  style={[
-                    styles.jersey,
-                    { borderColor: isHome ? OFFICIALS_COLORS.home : OFFICIALS_COLORS.away },
-                  ]}
-                >
-                  <Text style={[styles.jerseyText, isHome ? styles.jerseyTextHome : styles.jerseyTextAway]}>
-                    {player.jersey}
-                  </Text>
                 </View>
-
-                {player.rating && player.rating > 0 && (
-                  <View
-                    style={[
-                      styles.ratingBadge,
-                      { backgroundColor: getRatingColor(player.rating) },
-                    ]}
-                  >
-                    <Text style={styles.ratingBadgeText}>{player.rating.toFixed(1)}</Text>
-                  </View>
-                )}
-
-                <Text
-                  style={[
-                    styles.playerName,
-                    player.rating && player.rating > 0
-                      ? styles.playerNameWithRating
-                      : styles.playerNameWithoutRating,
-                  ]}
-                  numberOfLines={2}
-                >
-                  {player.name}
+                <Text style={styles.playerName} numberOfLines={1}>
+                  {formatPlayerName(player.name)}
                 </Text>
               </View>
-            </TouchableRipple>
+            </Pressable>
           ))}
         </View>
       ))}
@@ -249,182 +203,186 @@ function renderFormation({
   );
 }
 
-const styles = StyleSheet.create({
-  body: { flex: 1, padding: OFFICIALS_SPACING.lg },
-  container: { flex: 1 },
-  emptyFormation: { alignItems: 'center', flex: 1, justifyContent: 'center' },
-  emptyFormationText: { color: OFFICIALS_COLORS.textPrimary },
-  field: {
-    alignSelf: 'center',
-    backgroundColor: OFFICIALS_COLORS.background,
-    borderColor: OFFICIALS_COLORS.neutralStrong,
-    marginBottom: OFFICIALS_SPACING.lg,
-    overflow: 'hidden',
-    position: 'relative',
-  },
-  fieldLayer: {
-    bottom: 0,
-    left: 0,
-    paddingHorizontal: OFFICIALS_DIMENSIONS.fieldPaddingH,
-    paddingVertical: OFFICIALS_DIMENSIONS.fieldPaddingV,
-    position: 'absolute',
-    right: 0,
-    top: 0,
-  },
-  fieldMarkings: { bottom: 0, left: 0, position: 'absolute', right: 0, top: 0 },
-  formationAway: { color: OFFICIALS_COLORS.away, fontWeight: '500' },
-  formationHome: { color: OFFICIALS_COLORS.home, fontWeight: '500' },
-  formationItem: { alignItems: 'center' },
-  formationsRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: OFFICIALS_SPACING.lg,
-  },
-  half: { flex: 0.5, paddingBottom: OFFICIALS_SPACING.md, paddingTop: OFFICIALS_SPACING.lg },
-  halves: { flex: 1, flexDirection: 'column' },
-  invisibleText: { height: 0, opacity: 0, position: 'absolute' },
-  jersey: {
-    alignItems: 'center',
-    backgroundColor: OFFICIALS_COLORS.background,
-    borderRadius: OFFICIALS_DIMENSIONS.jerseyRadius,
-    borderWidth: OFFICIALS_DIMENSIONS.jerseyBorder,
-    height: OFFICIALS_DIMENSIONS.jerseySize,
-    justifyContent: 'center',
-    width: OFFICIALS_DIMENSIONS.jerseySize,
-    zIndex: 1,
-  },
-  jerseyText: { fontSize: OFFICIALS_TYPO.jersey, fontWeight: 'bold' },
-  jerseyTextAway: { color: OFFICIALS_COLORS.away },
-  jerseyTextHome: { color: OFFICIALS_COLORS.home },
-  playerName: {
-    color: OFFICIALS_COLORS.textPrimary,
-    fontSize: OFFICIALS_TYPO.player,
-    fontWeight: '500',
-    textAlign: 'center',
-    width: OFFICIALS_DIMENSIONS.playerNameWidth,
-  },
-  playerNameWithRating: { marginTop: OFFICIALS_SPACING.xs },
-  playerNameWithoutRating: { marginTop: OFFICIALS_SPACING.sm },
-  playerTouch: { alignItems: 'center', position: 'relative', zIndex: 1 },
-  ratingBadge: {
-    alignSelf: 'center',
-    borderRadius: OFFICIALS_DIMENSIONS.ratingBadgeRadius,
-    marginTop: OFFICIALS_SPACING.xs,
-    paddingHorizontal: 4,
-    paddingVertical: 1,
-    zIndex: 1,
-  },
-  ratingBadgeText: { color: OFFICIALS_COLORS.badgeText, fontSize: OFFICIALS_TYPO.badge, fontWeight: 'bold' },
-  row: { flexDirection: 'row', justifyContent: 'space-around', marginVertical: OFFICIALS_SPACING.xs },
-  rows: { flex: 1, justifyContent: 'space-evenly', paddingVertical: OFFICIALS_SPACING.xs },
-  star: { alignSelf: 'center', position: 'absolute', top: -OFFICIALS_DIMENSIONS.starOffset, zIndex: 1 },
-  starText: { color: OFFICIALS_COLORS.ratingStar, fontSize: OFFICIALS_TYPO.jersey },
-  title: {
-    color: OFFICIALS_COLORS.textPrimary,
-    fontSize: OFFICIALS_TYPO.title,
-    fontWeight: 'bold',
-    textAlign: 'center',
-  },
-  titleWrap: { alignItems: 'center', padding: OFFICIALS_SPACING.lg },
-});
+function createStyles(
+  theme: ReturnType<typeof useAppTheme>,
+  dotSize?: number,
+  dotRadius?: number,
+  nameWidth?: number,
+  dotBorderColor?: string,
+) {
+  const borderStrong = theme.colors.borderStrong ?? theme.colors.border;
+  const surface = theme.colors.surface ?? theme.colors.surfaceAlt ?? theme.colors.transparent;
+  const resolvedDotSize = dotSize ?? Math.max(theme.spacing['3xl'], 32);
+  const resolvedDotRadius = dotRadius ?? resolvedDotSize / 2;
+  const resolvedNameWidth = nameWidth ?? Math.max(resolvedDotSize * 3, theme.spacing['8xl']);
+  const borderColor = dotBorderColor ?? theme.colors.info;
 
-function createFieldStyles(scale: number): Record<string, ViewStyle> {
-  const s = (v: number) => v * scale;
-  const border = OFFICIALS_DIMENSIONS.fieldBorderWidth * scale;
+  return {
+    body: { flex: 1, paddingBottom: theme.spacing.lg },
+    captainBadge: {
+      alignItems: 'center',
+      backgroundColor: surface,
+      borderColor: theme.colors.warning,
+      borderRadius: theme.radius.pill,
+      borderWidth: 1,
+      bottom: -2,
+      paddingHorizontal: 3,
+      paddingVertical: 1,
+      position: 'absolute',
+      right: -2,
+    },
+    captainText: {
+      color: theme.colors.warning,
+      fontFamily: theme.fonts.bold,
+      fontSize: Math.max(8, Math.round(theme.fontSizes.xs * 0.7)),
+      letterSpacing: 0.4,
+    },
+    container: { flex: 1 },
+    dot: {
+      alignItems: 'center',
+      backgroundColor: surface,
+      borderColor,
+      borderRadius: resolvedDotRadius,
+      borderWidth: 2,
+      height: resolvedDotSize,
+      justifyContent: 'center',
+      width: resolvedDotSize,
+    },
+    dotText: {
+      color: theme.colors.textPrimary,
+      fontFamily: theme.textVariants.label.fontFamily,
+      fontSize: theme.fontSizes.xs,
+    },
+    dotWrap: { alignItems: 'center', justifyContent: 'center', position: 'relative' },
+    emptyFormation: { alignItems: 'center', flex: 1, justifyContent: 'center' },
+    emptyFormationText: { color: theme.colors.textPrimary },
+    field: {
+      alignSelf: 'center',
+      aspectRatio: 1 / 2.4,
+      backgroundColor: theme.colors.transparent,
+      borderColor: borderStrong,
+      borderRadius: theme.borderRadii.lg,
+      borderWidth: 1,
+      overflow: 'hidden',
+      position: 'relative',
+    },
+    fieldLayer: { flex: 1, position: 'relative' },
+    fieldLogo: {
+      alignItems: 'center',
+      opacity: 0.6,
+      position: 'absolute',
+      right: theme.spacing.sm,
+    },
+    fieldLogoAway: { bottom: theme.spacing.sm },
+    fieldLogoHome: { top: theme.spacing.sm },
+    half: { flex: 0.5, paddingBottom: theme.spacing.md, paddingTop: theme.spacing.lg },
+    halves: { flex: 1, flexDirection: 'column' },
+    invisibleText: { height: 0, opacity: 0, position: 'absolute' },
+    logo: { height: theme.spacing['3xl'], width: theme.spacing['3xl'] },
+    logoModule: {
+      color: theme.colors.textMuted,
+      fontFamily: theme.textVariants.label.fontFamily,
+      fontSize: theme.fontSizes.xs,
+      marginTop: 2,
+    },
+    logoWrap: { alignItems: 'center' },
+    playerName: {
+      color: theme.colors.textPrimary,
+      fontFamily: theme.textVariants.label.fontFamily,
+      fontSize: theme.fontSizes.xs,
+      marginTop: 2,
+      textAlign: 'center',
+      width: resolvedNameWidth,
+    },
+    playerStack: { alignItems: 'center' },
+    playerTouch: { alignItems: 'center', position: 'relative', zIndex: 1 },
+    row: { flexDirection: 'row', justifyContent: 'space-around', marginVertical: theme.spacing.xs },
+    rows: { flex: 1, justifyContent: 'space-evenly', paddingVertical: theme.spacing.xs },
+    title: {
+      color: theme.colors.textPrimary,
+      fontFamily: theme.fonts.bold,
+      fontSize: theme.fontSizes.lg,
+      textAlign: 'center',
+    },
+    titleWrap: { alignItems: 'center', marginBottom: theme.spacing.sm },
+  } as const;
+}
+
+function createFieldStyles(theme: ReturnType<typeof useAppTheme>): Record<string, ViewStyle> {
+  const borderStrong = theme.colors.borderStrong ?? theme.colors.border;
   return {
     centerCircle: {
-      borderColor: OFFICIALS_COLORS.neutralStrong,
-      borderRadius: s(FIELD_LAYOUT.centerCircle) / 2,
-      borderWidth: border,
-      height: s(FIELD_LAYOUT.centerCircle),
+      borderColor: borderStrong,
+      borderRadius: FIELD_LAYOUT.centerCircle / 2,
+      borderWidth: 1,
+      height: FIELD_LAYOUT.centerCircle,
       left: '50%',
-      marginLeft: -s(FIELD_LAYOUT.centerCircle) / 2,
-      marginTop: -s(FIELD_LAYOUT.centerCircle) / 2,
+      marginLeft: -FIELD_LAYOUT.centerCircle / 2,
+      marginTop: -FIELD_LAYOUT.centerCircle / 2,
       position: 'absolute',
       top: '50%',
-      width: s(FIELD_LAYOUT.centerCircle),
+      width: FIELD_LAYOUT.centerCircle,
     },
-    goalBottom: {
-      backgroundColor: OFFICIALS_COLORS.neutralStrong,
-      bottom: -border,
-      height: border * 2,
-      left: FIELD_LAYOUT.goalOffset,
-      position: 'absolute',
-      width: FIELD_LAYOUT.goalWidth,
-    },
-    goalTop: {
-      backgroundColor: OFFICIALS_COLORS.neutralStrong,
-      height: border * 2,
-      left: FIELD_LAYOUT.goalOffset,
-      position: 'absolute',
-      top: -border,
-      width: FIELD_LAYOUT.goalWidth,
-    },
-    lineBottom: {
-      backgroundColor: OFFICIALS_COLORS.neutralStrong,
+    markings: {
+      alignItems: 'center',
       bottom: 0,
-      height: s(FIELD_LAYOUT.lineStandard),
+      justifyContent: 'center',
+      left: 0,
+      opacity: 0.7,
       position: 'absolute',
-      width: '100%',
+      right: 0,
+      top: 0,
     },
-    lineCenter: {
-      backgroundColor: OFFICIALS_COLORS.neutralStrong,
-      height: s(FIELD_LAYOUT.lineStandard),
-      marginTop: -border / 2,
+    midline: {
+      backgroundColor: borderStrong,
+      height: 1,
       position: 'absolute',
       top: '50%',
-      width: '100%',
-    },
-    lineTop: {
-      backgroundColor: OFFICIALS_COLORS.neutralStrong,
-      height: s(FIELD_LAYOUT.lineTop),
-      position: 'absolute',
-      top: 0,
       width: '100%',
     },
     penaltyBottom: {
-      borderColor: OFFICIALS_COLORS.neutralStrong,
-      borderLeftWidth: border,
-      borderRightWidth: border,
-      borderTopWidth: border,
+      alignSelf: 'center',
+      borderColor: borderStrong,
+      borderLeftWidth: 1,
+      borderRightWidth: 1,
+      borderTopWidth: 1,
       bottom: 0,
-      height: s(FIELD_LAYOUT.penaltyHeight),
-      left: FIELD_LAYOUT.penaltyOffset,
+      height: FIELD_LAYOUT.penaltyHeight,
       position: 'absolute',
       width: FIELD_LAYOUT.penaltyWidth,
     },
     penaltyTop: {
-      borderBottomWidth: border,
-      borderColor: OFFICIALS_COLORS.neutralStrong,
-      borderLeftWidth: border,
-      borderRightWidth: border,
-      height: s(FIELD_LAYOUT.penaltyHeight),
-      left: FIELD_LAYOUT.penaltyOffset,
+      alignSelf: 'center',
+      borderBottomWidth: 1,
+      borderColor: borderStrong,
+      borderLeftWidth: 1,
+      borderRightWidth: 1,
+      height: FIELD_LAYOUT.penaltyHeight,
       position: 'absolute',
       top: 0,
       width: FIELD_LAYOUT.penaltyWidth,
     },
     smallBoxBottom: {
-      borderColor: OFFICIALS_COLORS.neutralStrong,
-      borderLeftWidth: border,
-      borderRightWidth: border,
-      borderTopWidth: border,
+      alignSelf: 'center',
+      borderColor: borderStrong,
+      borderLeftWidth: 1,
+      borderRightWidth: 1,
+      borderTopWidth: 1,
       bottom: 0,
-      height: s(FIELD_LAYOUT.smallBoxHeight),
-      left: FIELD_LAYOUT.smallBoxOffset,
+      height: FIELD_LAYOUT.smallBoxHeight,
       position: 'absolute',
       width: FIELD_LAYOUT.smallBoxWidth,
     },
     smallBoxTop: {
-      borderBottomWidth: border,
-      borderColor: OFFICIALS_COLORS.neutralStrong,
-      borderLeftWidth: border,
-      borderRightWidth: border,
-      height: s(FIELD_LAYOUT.smallBoxHeight),
-      left: FIELD_LAYOUT.smallBoxOffset,
+      alignSelf: 'center',
+      borderBottomWidth: 1,
+      borderColor: borderStrong,
+      borderLeftWidth: 1,
+      borderRightWidth: 1,
+      height: FIELD_LAYOUT.smallBoxHeight,
       position: 'absolute',
       top: 0,
       width: FIELD_LAYOUT.smallBoxWidth,
     },
-  };
+  } as const;
 }

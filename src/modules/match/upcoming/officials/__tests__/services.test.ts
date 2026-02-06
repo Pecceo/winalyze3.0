@@ -2,6 +2,7 @@
 // Descrizione: Test unitari per i servizi principali del modulo officials.
 // Responsabilità: Validare esiti happy-path ed error handling con mock di Supabase.
 // Utilizzo: eseguiti tramite script test:match-upcoming-officials.
+/* eslint-disable @typescript-eslint/no-require-imports */
 
 import { fetchUnavailablePlayers } from '../services/fetchUnavailablePlayers';
 
@@ -31,13 +32,12 @@ describe('Officials services', () => {
   describe('fetchLineupsWithPlayers', () => {
     it('ritorna noOfficial=true quando non ci sono righe', async () => {
       jest.doMock('@/core/supabase', () => ({
-        supabase: { from: () => makeChain({ data: [], error: null }) },
+        getSupabaseClient: () => ({ from: () => makeChain({ data: [], error: null }) }),
       }));
       let res: unknown;
       jest.isolateModules(() => {
-        // eslint-disable-next-line @typescript-eslint/no-var-requires
         const mod = require('../services/fetchLineupsWithPlayers');
-        res = mod.fetchLineupsWithPlayers('fx1');
+        res = mod.fetchLineupsWithPlayers(1);
       });
       res = await (res as Promise<unknown>);
       const out = res as LineupsResult;
@@ -48,7 +48,7 @@ describe('Officials services', () => {
 
     it('ritorna ok=false su errore supabase', async () => {
       jest.doMock('@/core/supabase', () => ({
-        supabase: {
+        getSupabaseClient: () => ({
           from: () => ({
             select: () => ({
               eq: () => ({
@@ -56,13 +56,12 @@ describe('Officials services', () => {
               }),
             }),
           }),
-        },
+        }),
       }));
       let res: unknown;
       jest.isolateModules(() => {
-        // eslint-disable-next-line @typescript-eslint/no-var-requires
         const mod = require('../services/fetchLineupsWithPlayers');
-        res = mod.fetchLineupsWithPlayers('fx2');
+        res = mod.fetchLineupsWithPlayers(2);
       });
       res = await (res as Promise<unknown>);
       const out = res as LineupsResult;
@@ -79,13 +78,12 @@ describe('Officials services', () => {
         player: { id: 'p1', display_name: 'A', jersey: 9, image_path: null, team_id: 't1' },
       };
       jest.doMock('@/core/supabase', () => ({
-        supabase: { from: () => makeChain({ data: [row], error: null }) },
+        getSupabaseClient: () => ({ from: () => makeChain({ data: [row], error: null }) }),
       }));
       let res: unknown;
       jest.isolateModules(() => {
-        // eslint-disable-next-line @typescript-eslint/no-var-requires
         const mod = require('../services/fetchLineupsWithPlayers');
-        res = mod.fetchLineupsWithPlayers('fx3');
+        res = mod.fetchLineupsWithPlayers(3);
       });
       res = await (res as Promise<unknown>);
       const out = res as LineupsResult;
@@ -99,7 +97,7 @@ describe('Officials services', () => {
     it('ritorna {} con array vuoti quando zod invalido', async () => {
       // Dati con formato errato per triggerare invalidazione
       jest.doMock('@/core/supabase', () => ({
-        supabase: {
+        getSupabaseClient: () => ({
           from: () => ({
             select: () => ({
               eq: () => ({
@@ -107,13 +105,12 @@ describe('Officials services', () => {
               }),
             }),
           }),
-        },
+        }),
       }));
       let res: unknown;
       jest.isolateModules(() => {
-        // eslint-disable-next-line @typescript-eslint/no-var-requires
         const mod = require('../services/fetchFrequentLineups');
-        res = mod.fetchFrequentLineups('h1', 'a1');
+        res = mod.fetchFrequentLineups(1, 2);
       });
       res = await (res as Promise<unknown>);
       const out = res as FrequentResult;
@@ -124,22 +121,20 @@ describe('Officials services', () => {
     it('ritorna home/away con righe valide', async () => {
       const row = { team_id: 't1', player_id: 'p1', formation_field: '1:1', player: { id: 'p1' } };
       jest.doMock('@/core/supabase', () => ({
-        supabase: {
+        getSupabaseClient: () => ({
           from: () => ({
             select: () => ({
-              eq: (k: string, v: string) => ({
-                abortSignal: () =>
-                  Promise.resolve({ data: v === 'h1' ? [row] : [row], error: null }),
+              eq: () => ({
+                abortSignal: () => Promise.resolve({ data: [row], error: null }),
               }),
             }),
           }),
-        },
+        }),
       }));
       let res: unknown;
       jest.isolateModules(() => {
-        // eslint-disable-next-line @typescript-eslint/no-var-requires
         const mod = require('../services/fetchFrequentLineups');
-        res = mod.fetchFrequentLineups('h1', 'a1');
+        res = mod.fetchFrequentLineups(1, 2);
       });
       res = await (res as Promise<unknown>);
       const out = res as FrequentResult;
@@ -151,7 +146,7 @@ describe('Officials services', () => {
   describe('fetchPlayerStatsForMatch', () => {
     it('rilancia su errore supabase', async () => {
       jest.doMock('@/core/supabase', () => ({
-        supabase: {
+        getSupabaseClient: () => ({
           from: () => ({
             select: () => ({
               eq: () => ({
@@ -159,13 +154,12 @@ describe('Officials services', () => {
               }),
             }),
           }),
-        },
+        }),
       }));
       let res: unknown;
       jest.isolateModules(() => {
-        // eslint-disable-next-line @typescript-eslint/no-var-requires
         const mod = require('../services/fetchPlayerStatsForMatch');
-        res = mod.fetchPlayerStatsForMatch('fx');
+        res = mod.fetchPlayerStatsForMatch(10);
       });
       await expect(res as Promise<unknown>).rejects.toThrow('x');
     });
@@ -180,7 +174,7 @@ describe('Officials services', () => {
         minutes_played: 90,
       };
       jest.doMock('@/core/supabase', () => ({
-        supabase: {
+        getSupabaseClient: () => ({
           from: () => ({
             select: () => ({
               eq: () => ({
@@ -188,13 +182,12 @@ describe('Officials services', () => {
               }),
             }),
           }),
-        },
+        }),
       }));
       let res: unknown;
       jest.isolateModules(() => {
-        // eslint-disable-next-line @typescript-eslint/no-var-requires
         const mod = require('../services/fetchPlayerStatsForMatch');
-        res = mod.fetchPlayerStatsForMatch('fx', 'p1');
+        res = mod.fetchPlayerStatsForMatch(10, 5);
       });
       res = await (res as Promise<unknown>);
       const out = res as PlayerStats;
@@ -211,7 +204,7 @@ describe('Officials services', () => {
 
     it('rilancia su errore supabase', async () => {
       jest.doMock('@/core/supabase', () => ({
-        supabase: {
+        getSupabaseClient: () => ({
           from: () => ({
             select: () => ({
               eq: () => ({
@@ -219,20 +212,19 @@ describe('Officials services', () => {
               }),
             }),
           }),
-        },
+        }),
       }));
       let res: unknown;
       jest.isolateModules(() => {
-        // eslint-disable-next-line @typescript-eslint/no-var-requires
         const mod = require('../services/fetchUnavailablePlayers');
-        res = mod.fetchUnavailablePlayers('fx');
+        res = mod.fetchUnavailablePlayers(10);
       });
       await expect(res as Promise<unknown>).rejects.toThrow('bad');
     });
 
     it('ritorna [] su zod invalido', async () => {
       jest.doMock('@/core/supabase', () => ({
-        supabase: {
+        getSupabaseClient: () => ({
           from: () => ({
             select: () => ({
               eq: () => ({
@@ -240,13 +232,12 @@ describe('Officials services', () => {
               }),
             }),
           }),
-        },
+        }),
       }));
       let res: unknown;
       jest.isolateModules(() => {
-        // eslint-disable-next-line @typescript-eslint/no-var-requires
         const mod = require('../services/fetchUnavailablePlayers');
-        res = mod.fetchUnavailablePlayers('fx');
+        res = mod.fetchUnavailablePlayers(10);
       });
       res = await (res as Promise<unknown>);
       expect(res).toEqual([]);
@@ -254,7 +245,6 @@ describe('Officials services', () => {
 
     it('ritorna righe valide', async () => {
       const row = {
-        id: 's1',
         fixture_id: 'fx',
         team_id: 't1',
         player_id: 'p1',
@@ -269,19 +259,18 @@ describe('Officials services', () => {
         },
       };
       jest.doMock('@/core/supabase', () => ({
-        supabase: {
+        getSupabaseClient: () => ({
           from: () => ({
             select: () => ({
               eq: () => ({ abortSignal: () => Promise.resolve({ data: [row], error: null }) }),
             }),
           }),
-        },
+        }),
       }));
       let res: unknown;
       jest.isolateModules(() => {
-        // eslint-disable-next-line @typescript-eslint/no-var-requires
         const mod = require('../services/fetchUnavailablePlayers');
-        res = mod.fetchUnavailablePlayers('fx');
+        res = mod.fetchUnavailablePlayers(10);
       });
       res = await (res as Promise<unknown>);
       const out = res as Unavailables;
@@ -290,4 +279,3 @@ describe('Officials services', () => {
     });
   });
 });
-

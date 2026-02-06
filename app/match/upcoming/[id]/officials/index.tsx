@@ -19,6 +19,7 @@ export default function OfficialsRoute(props?: Props) {
   const {
     id,
     status,
+    date,
     homeTeamId,
     awayTeamId,
     homeTeamLogo,
@@ -33,6 +34,7 @@ export default function OfficialsRoute(props?: Props) {
       ? {
           id: getParam(id) ?? '',
           status: getParam(status) ?? 'NS',
+          ...(date ? { date: getParam(date) ?? null } : {}),
           home_team_id: getParam(homeTeamId) ?? '',
           away_team_id: getParam(awayTeamId) ?? '',
           home_team: { logo: getParam(homeTeamLogo) ?? null },

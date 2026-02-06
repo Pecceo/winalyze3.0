@@ -1,7 +1,7 @@
 {
   "title": "Lineups",
-  "officialTitle": "Official lineups",
-  "frequentTitle": "Frequent lineups",
+  "officialTitle": "Confirmed lineups",
+  "frequentTitle": "Possible lineups",
   "formation": {
     "vs": "vs"
   },
@@ -21,7 +21,16 @@
     "unknownPlayer": "Unknown",
     "defaultReason": "Unavailable",
     "unknownJersey": "?",
-    "loading": "Loading unavailable players..."
+    "loading": "Loading unavailable players...",
+    "filter": {
+      "home": "Home",
+      "away": "Away"
+    },
+    "reason": {
+      "injury": "Injury",
+      "suspended": "Suspended",
+      "unavailable": "Unavailable"
+    }
   },
   "playerStats": {
     "title": "Player statistics",

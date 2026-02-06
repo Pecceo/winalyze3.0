@@ -28,6 +28,7 @@ export type PlayerView = {
 export type MatchDataShape = {
   id: IdLike;
   status?: string;
+  date?: string | null;
   home_team_id: IdLike;
   away_team_id: IdLike;
   home_team?: { logo?: string | null } | null;

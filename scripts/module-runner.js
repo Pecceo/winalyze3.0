@@ -130,6 +130,27 @@ const MODULES = {
     },
   },
 
+  'match-upcoming-officials': {
+    eslint: { args: ['src/modules/match/upcoming/officials/**/*.{ts,tsx}'] },
+    tsc: { args: ['-p', 'tsconfig.module-match-upcoming-officials.json', '--noEmit'] },
+    jest: {
+      args: [
+        '--config',
+        'jest.config.cjs',
+        '--ci',
+        '--runInBand',
+        '--detectOpenHandles',
+        '--testPathPattern=src/modules/match/upcoming/officials/__tests__',
+      ],
+      env: {
+        JEST_COVERAGE_SCOPE: 'src/modules/match/upcoming/officials',
+        TMPDIR: '/tmp',
+        TEMP: '/tmp',
+        TMP: '/tmp',
+      },
+    },
+  },
+
   'player-synopsis': {
     eslint: { args: ['src/modules/player/synopsis/**/*.{ts,tsx}'] },
     tsc: { args: ['-p', 'tsconfig.module-player-synopsis.json', '--noEmit'] },

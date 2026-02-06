@@ -71,9 +71,13 @@ export async function fetchUnavailablePlayers(
 
     const normalized: NormalizedUnavailablePlayer[] = [];
     for (const row of parsed.data) {
-      const playerId = row.player?.id ?? row.player_id ?? row.id;
+      const playerId = row.player?.id ?? row.player_id;
       if (playerId === undefined || playerId === null) {
-        logger.warn(`${SCOPE}.Fetch.Skip`, { matchId: matchIdNum, reason: 'missingPlayerId', rowId: row.id });
+        logger.warn(`${SCOPE}.Fetch.Skip`, {
+          matchId: matchIdNum,
+          reason: 'missingPlayerId',
+          fixtureId: row.fixture_id,
+        });
         continue;
       }
       const teamId = row.team_id ?? row.player?.team_id ?? null;

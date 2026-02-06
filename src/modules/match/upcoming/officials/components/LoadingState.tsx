@@ -1,15 +1,14 @@
 // File: src/modules/match/upcoming/officials/components/LoadingState.tsx
 // Descrizione: Stato di caricamento generico per il modulo officials.
-// Responsabilità: Presentazionale.
-// Utilizzo: OfficialsTabScreen.
 
-// Import librerie di base
-import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import React, { useMemo } from 'react';
+import { Text, View } from 'react-native';
 
-import { OFFICIALS_COLORS, OFFICIALS_SPACING, OFFICIALS_DIMENSIONS } from '../constants/ui';
+import { useAppTheme } from '@/core/theme';
 
 export function LoadingState({ message }: { message: string }) {
+  const theme = useAppTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   return (
     <View style={styles.container} accessibilityRole="progressbar" accessibilityLabel={message}>
       <View style={styles.field} />
@@ -20,25 +19,28 @@ export function LoadingState({ message }: { message: string }) {
   );
 }
 
-const styles = StyleSheet.create({
-  caption: {
-    color: OFFICIALS_COLORS.textSecondary,
-    marginTop: OFFICIALS_SPACING.md,
-    textAlign: 'center',
-  },
-  container: { padding: OFFICIALS_SPACING.lg },
-  field: {
-    backgroundColor: OFFICIALS_COLORS.divider,
-    borderRadius: OFFICIALS_DIMENSIONS.fieldRadius,
-    height: 220,
-    marginBottom: OFFICIALS_SPACING.lg,
-    opacity: 0.5,
-  },
-  row: {
-    backgroundColor: OFFICIALS_COLORS.divider,
-    borderRadius: OFFICIALS_DIMENSIONS.cardRadius,
-    height: 52,
-    marginBottom: OFFICIALS_SPACING.sm,
-    opacity: 0.5,
-  },
-});
+const createStyles = (theme: ReturnType<typeof useAppTheme>) => {
+  const skeletonColor = theme.colors.surfaceAlt ?? theme.colors.border;
+  return {
+    caption: {
+      color: theme.colors.textSecondary,
+      marginTop: theme.spacing.md,
+      textAlign: 'center',
+    },
+    container: { padding: theme.spacing.lg },
+    field: {
+      backgroundColor: skeletonColor,
+      borderRadius: theme.borderRadii.lg,
+      height: 220,
+      marginBottom: theme.spacing.lg,
+      opacity: 0.5,
+    },
+    row: {
+      backgroundColor: skeletonColor,
+      borderRadius: theme.borderRadii.md,
+      height: 52,
+      marginBottom: theme.spacing.sm,
+      opacity: 0.5,
+    },
+  } as const;
+};

@@ -17,21 +17,24 @@ describe('OfficialFormationsCard (smoke)', () => {
   it('renderizza titolo e formazioni e gestisce onPlayerPress', () => {
     const onPlayerPress = jest.fn();
     const player = { id: 'p1', name: 'P1', jersey: '9', image: null, row: 1, col: 1 };
-    const { getByText } = render(
+    const { getByText, getAllByText } = render(
       <OfficialFormationsCard
         isOfficialLineup
         homePlayers={[player]}
         awayPlayers={[{ ...player, id: 'p2', jersey: '8' }]}
         homeFormation="4-3-3"
         awayFormation="3-5-2"
+        homeTeamLogo="http://home.logo"
+        awayTeamLogo="http://away.logo"
         onPlayerPress={onPlayerPress}
       />,
     );
 
     // titolo
-    expect(getByText('Formazioni ufficiali')).toBeTruthy();
-    // sottotitolo
-    expect(getByText('4-3-3 vs 3-5-2')).toBeTruthy();
+    expect(getAllByText('Formazioni confermate').length).toBeGreaterThan(0);
+    // modulo sotto al logo
+    expect(getByText('(4-3-3)')).toBeTruthy();
+    expect(getByText('(3-5-2)')).toBeTruthy();
 
     // tap sul pill (usa numero maglia)
     fireEvent.press(getByText('9'));
@@ -40,14 +43,14 @@ describe('OfficialFormationsCard (smoke)', () => {
 });
 
 describe('UnavailablePlayersCard (smoke)', () => {
-  it('non renderizza nulla quando non ci sono assenti', () => {
-    const { toJSON } = render(
+  it('mostra sezione vuota quando non ci sono assenti', () => {
+    const { getAllByText } = render(
       <UnavailablePlayersCard homeTeamLogo={null} awayTeamLogo={null} home={[]} away={[]} />,
     );
-    expect(toJSON()).toBeNull();
+    expect(getAllByText('Nessun giocatore indisponibile').length).toBeGreaterThan(0);
   });
 
-  it('renderizza titolo, conteggio e giocatori', () => {
+  it('renderizza titolo, conteggio e giocatori con filtro squadra', () => {
     const home = [
       { player: { id: 'p1', display_name: 'Mario Rossi' }, type_id: 1, type_name: 'Infortunio' },
     ];
@@ -55,12 +58,15 @@ describe('UnavailablePlayersCard (smoke)', () => {
       { player: { id: 'p2', display_name: 'Luca Bianchi' }, type_id: 2, type_name: 'Squalifica' },
     ];
 
-    const { getByText } = render(
+    const { getByText, queryByText, getByLabelText } = render(
       <UnavailablePlayersCard homeTeamLogo={null} awayTeamLogo={null} home={home} away={away} />,
     );
 
-    expect(getByText('Assenti (2)')).toBeTruthy();
-    expect(getByText('Mario Rossi')).toBeTruthy();
-    expect(getByText('Luca Bianchi')).toBeTruthy();
+    expect(getByText('Indisponibili (2)')).toBeTruthy();
+    expect(getByText('M. Rossi')).toBeTruthy();
+    expect(queryByText('L. Bianchi')).toBeNull();
+
+    fireEvent.press(getByLabelText('Trasferta'));
+    expect(getByText('L. Bianchi')).toBeTruthy();
   });
 });

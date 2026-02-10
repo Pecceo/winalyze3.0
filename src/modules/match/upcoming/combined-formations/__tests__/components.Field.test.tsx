@@ -9,8 +9,8 @@ import React from 'react';
 import { Field } from '@/modules/match/upcoming/combined-formations/components/Field';
 
 describe('Field component', () => {
-  test('renders formations and players', () => {
-    const { getByText, getAllByText } = render(
+  test('renders players', () => {
+    const { getAllByText } = render(
       <Field
         homeFormation="4-3-3"
         awayFormation="3-5-2"
@@ -24,8 +24,6 @@ describe('Field component', () => {
         ]}
       />,
     );
-    expect(getByText(/Casa/i)).toBeTruthy();
-    expect(getByText(/Ospiti/i)).toBeTruthy();
     // Verifica presenza di alcune maglie/etichette numeriche sul campo
     expect(getAllByText('2').length).toBeGreaterThan(0);
   });

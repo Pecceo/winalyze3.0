@@ -4,17 +4,16 @@
 // Utilizzo: Richiamata dalla route di match upcoming.
 
 // Import librerie di base
-import React, { useEffect } from 'react';
-import { SafeAreaView, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useMemo } from 'react';
+import { SafeAreaView, ScrollView, Text, View } from 'react-native';
 
 import { track } from '@/core/analytics';
 import { isMatchPreMatchCombinedFormationsEnabled } from '@/core/flags';
+import { useAppTheme } from '@/core/theme';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
-import { ControlCard, Field, LoadingState, PredictionsList } from '../components';
-import { combinedTokens } from '../constants/tokens';
+import { ControlCard, Field, LoadingState } from '../components';
 import { useCombinedFormations } from '../hooks/useCombinedFormations';
-import { usePredictions } from '../hooks/usePredictions';
 import { cf, registerMatchCombinedFormationsI18n } from '../i18n/register';
 
 // Contratto minimo: accetta matchData via props come gli altri tab/screen del match
@@ -23,6 +22,10 @@ export type CombinedFormationsScreenProps = {
     id: string | number;
     home_team_id: string | number;
     away_team_id: string | number;
+    home_team?: { logo?: string | null; image_path?: string | null } | null;
+    away_team?: { logo?: string | null; image_path?: string | null } | null;
+    home_team_logo?: string | null;
+    away_team_logo?: string | null;
   };
 };
 
@@ -30,23 +33,17 @@ export const CombinedFormationsScreen: React.FC<CombinedFormationsScreenProps> =
   matchData,
 }) => {
   registerMatchCombinedFormationsI18n();
-  if (!isMatchPreMatchCombinedFormationsEnabled()) {
-    return (
-      <View>
-        <Text>{cf('disabled', 'Funzionalità disabilitata')}</Text>
-      </View>
-    );
-  }
+  const theme = useAppTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
+  const enabled = isMatchPreMatchCombinedFormationsEnabled();
 
   const {
     loading,
     error,
-    isOfficialLineup,
     homePlayers,
     awayPlayers,
     homeFormation,
     awayFormation,
-    statsMap,
     onPlayerPress,
     selectedPlayer,
     activeStatType,
@@ -63,11 +60,17 @@ export const CombinedFormationsScreen: React.FC<CombinedFormationsScreenProps> =
     statsReady,
   } = useCombinedFormations({ matchData });
 
-  const { predictions, isGenerating, run } = usePredictions();
-
   useEffect(() => {
     track('Match.PreMatch.Combined.Opened', { matchId: matchData.id });
   }, [matchData.id]);
+
+  if (!enabled) {
+    return (
+      <View style={styles.disabledWrap}>
+        <Text style={styles.disabledText}>{cf('disabled', 'Funzionalità disabilitata')}</Text>
+      </View>
+    );
+  }
 
   return (
     <QueryState
@@ -78,47 +81,17 @@ export const CombinedFormationsScreen: React.FC<CombinedFormationsScreenProps> =
       renderError={() => (
         <AppErrorState
           title={
-            typeof error === 'string'
-              ? error
-              : cf('error.generic', 'Si è verificato un errore')
+            typeof error === 'string' ? error : cf('error.generic', 'Si è verificato un errore')
           }
         />
       )}
-      renderEmpty={() => (
-        <AppEmptyState title={cf('empty', 'Nessun dato disponibile')} />
-      )}
+      renderEmpty={() => <AppEmptyState title={cf('empty', 'Nessun dato disponibile')} />}
     >
       <SafeAreaView style={styles.safeArea}>
         <ScrollView
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
         >
-        <View style={styles.header}>
-          <View style={styles.titleRow}>
-            <Text style={styles.title}>
-              {isOfficialLineup
-                ? cf('title_official', 'Formazioni ufficiali')
-                : cf('title_probable', 'Formazioni probabili')}
-            </Text>
-            <View
-              style={[
-                styles.badge,
-                isOfficialLineup ? styles.badgeOfficial : styles.badgeEstimated,
-              ]}
-            >
-              <Text style={styles.badgeText}>
-                {isOfficialLineup
-                  ? cf('badge_official', 'Ufficiale')
-                  : cf('badge_estimated', 'Stimate')}
-              </Text>
-            </View>
-          </View>
-          <Text style={styles.hint}>
-            {cf(
-              'hint',
-              'Suggerimento: tocca un giocatore per evidenziare gli avversari vicini e vedere le statistiche correlate.',
-            )}
-          </Text>
           {!statsReady || !hasStatsData ? (
             <View style={styles.infoBar}>
               <Text style={styles.infoText}>
@@ -129,112 +102,74 @@ export const CombinedFormationsScreen: React.FC<CombinedFormationsScreenProps> =
               </Text>
             </View>
           ) : null}
-        </View>
 
-        <Field
-          homeFormation={homeFormation}
-          awayFormation={awayFormation}
-          homePlayers={homePlayers}
-          awayPlayers={awayPlayers}
-          selectedPlayer={selectedPlayer}
-          nearbyPlayers={nearbyPlayers}
-          getPlayerPosition={getPlayerPosition}
-          onPlayerPress={onPlayerPress}
-        />
-        <ControlCard
-          activeStatType={activeStatType}
-          setActiveStatType={setActiveStatType}
-          isX90Mode={isX90Mode}
-          setIsX90Mode={setIsX90Mode}
-          onGeneratePredictions={() =>
-            run(
-              [...homePlayers, ...awayPlayers],
-              homePlayers,
-              awayPlayers,
-              { home_team_id: matchData.home_team_id, away_team_id: matchData.away_team_id },
-              statsMap,
-              activeStatType,
-              isX90Mode,
-            )
-          }
-          selectedPlayer={selectedPlayer}
-          nearbyPlayers={nearbyPlayers}
-          getStatValue={getStatValue}
-          getOpponentStatValue={getOpponentStatValue}
-          canGeneratePredictions={hasStatsData}
-          statsReady={statsReady}
-        />
-        {/* PredictionsList sarà popolata dal relativo hook nella fase successiva */}
-        <PredictionsList predictions={predictions} />
-        {isGenerating ? (
-          <Text style={styles.footerText}>
-            {cf('predictions.generating', 'Generazione previsioni…')}
-          </Text>
-        ) : null}
+          <Field
+            homeFormation={homeFormation}
+            awayFormation={awayFormation}
+            homePlayers={homePlayers}
+            awayPlayers={awayPlayers}
+            homeTeamLogo={
+              matchData.home_team?.logo ??
+              matchData.home_team?.image_path ??
+              matchData.home_team_logo
+            }
+            awayTeamLogo={
+              matchData.away_team?.logo ??
+              matchData.away_team?.image_path ??
+              matchData.away_team_logo
+            }
+            selectedPlayer={selectedPlayer}
+            nearbyPlayers={nearbyPlayers}
+            getPlayerPosition={getPlayerPosition}
+            onPlayerPress={onPlayerPress}
+          />
+          <ControlCard
+            activeStatType={activeStatType}
+            setActiveStatType={setActiveStatType}
+            isX90Mode={isX90Mode}
+            setIsX90Mode={setIsX90Mode}
+            selectedPlayer={selectedPlayer}
+            nearbyPlayers={nearbyPlayers}
+            getStatValue={getStatValue}
+            getOpponentStatValue={getOpponentStatValue}
+            statsReady={statsReady}
+          />
         </ScrollView>
       </SafeAreaView>
     </QueryState>
   );
 };
 
-const styles = StyleSheet.create({
-  badge: {
-    borderRadius: combinedTokens.radius.pill,
-    marginLeft: combinedTokens.spacing.sm,
-    paddingHorizontal: combinedTokens.spacing.md,
-    paddingVertical: combinedTokens.spacing.xs,
-  },
-  badgeEstimated: {
-    backgroundColor: combinedTokens.colors.nearbyBorder,
-  },
-  badgeOfficial: {
-    backgroundColor: combinedTokens.colors.accent,
-  },
-  badgeText: {
-    color: combinedTokens.colors.text,
-    fontSize: combinedTokens.font.md,
-    fontWeight: '700',
-  },
-  footerText: {
-    color: combinedTokens.colors.text,
-    fontSize: combinedTokens.font.md,
-    marginBottom: combinedTokens.spacing.lg,
-  },
-  header: {
-    marginBottom: combinedTokens.spacing.md,
-    paddingHorizontal: combinedTokens.spacing.md,
-  },
-  hint: {
-    color: combinedTokens.colors.textMuted,
-    fontSize: combinedTokens.font.md,
-    marginTop: combinedTokens.spacing.sm,
-  },
-  infoBar: {
-    backgroundColor: combinedTokens.colors.cardBg,
-    borderColor: combinedTokens.colors.divider,
-    borderRadius: combinedTokens.radius.md,
-    borderWidth: 1,
-    marginTop: combinedTokens.spacing.md,
-    padding: combinedTokens.spacing.md,
-  },
-  infoText: {
-    color: combinedTokens.colors.text,
-    fontSize: combinedTokens.font.md,
-  },
-  safeArea: {
-    backgroundColor: combinedTokens.colors.background,
-    flex: 1,
-  },
-  scrollContent: {
-    paddingVertical: combinedTokens.spacing.md,
-  },
-  title: {
-    color: combinedTokens.colors.text,
-    fontSize: combinedTokens.font.lg,
-    fontWeight: '700',
-  },
-  titleRow: {
-    alignItems: 'center',
-    flexDirection: 'row',
-  },
-});
+const createStyles = (theme: ReturnType<typeof useAppTheme>) =>
+  ({
+    disabledText: {
+      color: theme.colors.textMuted,
+      fontFamily: theme.textVariants.label.fontFamily,
+      fontSize: theme.fontSizes.md,
+    },
+    disabledWrap: {
+      alignItems: 'center',
+      justifyContent: 'center',
+      padding: theme.spacing.lg,
+    },
+    infoBar: {
+      backgroundColor: theme.colors.transparent,
+      borderColor: theme.colors.transparent,
+      borderRadius: theme.radius.md,
+      borderWidth: 0,
+      marginBottom: theme.spacing.sm,
+      marginTop: theme.spacing.xs,
+      padding: theme.spacing.md,
+    },
+    infoText: {
+      color: theme.colors.textPrimary,
+      fontSize: theme.fontSizes.sm,
+    },
+    safeArea: {
+      backgroundColor: theme.colors.transparent,
+      flex: 1,
+    },
+    scrollContent: {
+      paddingVertical: theme.spacing.md,
+    },
+  }) as const;

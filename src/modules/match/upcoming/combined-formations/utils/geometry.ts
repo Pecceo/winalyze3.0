@@ -4,6 +4,9 @@
 // Import componenti/moduli interni
 import type { PlayerView } from '../types';
 
+const FIELD_PADDING_X = 0.0;
+const FIELD_PADDING_Y = 0.11;
+
 export type Cartesian = { x: number; y: number };
 
 export type CartesianMap = Record<string, Cartesian>;
@@ -28,53 +31,64 @@ export function getCartesianCoordinates(
   matchData: { home_team_id: string | number; away_team_id: string | number },
 ): Cartesian {
   const isHomeTeam = String(player.team_id) === String(matchData.home_team_id);
+  if (player.row === 1) {
+    const yGK = FIELD_PADDING_Y / 2;
+    return { x: 0.5, y: isHomeTeam ? yGK : 1 - yGK };
+  }
+  const homeRows = Array.from(
+    new Set(homePlayers.filter((p) => p.row !== 1).map((p) => p.row)),
+  ).sort((a, b) => a - b);
+  const awayRows = Array.from(
+    new Set(awayPlayers.filter((p) => p.row !== 1).map((p) => p.row)),
+  ).sort((a, b) => b - a);
+
+  const awayReserved = awayRows.length > 0 ? awayRows[awayRows.length - 1] : null;
+  const awayWorking = awayRows.length > 0 ? awayRows.slice(0, -1) : [];
+
+  const sequence: Array<{ team: 'home' | 'away'; row: number }> = [];
+  let hi = 0;
+  let ai = 0;
+  while (hi < homeRows.length || ai < awayWorking.length) {
+    if (hi < homeRows.length) {
+      sequence.push({ team: 'home', row: homeRows[hi] });
+      hi += 1;
+    }
+    if (ai < awayWorking.length) {
+      sequence.push({ team: 'away', row: awayWorking[ai] });
+      ai += 1;
+    }
+  }
+  if (awayReserved !== null) {
+    sequence.push({ team: 'away', row: awayReserved });
+  }
+
+  const teamKey: 'home' | 'away' = isHomeTeam ? 'home' : 'away';
+  const lineIndex = sequence.findIndex((line) => line.team === teamKey && line.row === player.row);
+  if (lineIndex === -1) return { x: 0.5, y: 0.5 };
+
   const teamPlayers = isHomeTeam ? homePlayers : awayPlayers;
   const fieldPlayers = teamPlayers.filter((p) => p.row !== 1);
-
-  // Group players by row
   const playersByRow: Record<number, PlayerView[]> = {};
   for (const p of fieldPlayers) {
     if (!playersByRow[p.row]) playersByRow[p.row] = [];
     playersByRow[p.row].push(p);
   }
-
-  // Sort by col within each row
-  for (const row of Object.keys(playersByRow)) {
+  Object.keys(playersByRow).forEach((row) => {
     playersByRow[Number(row)].sort((a, b) => a.col - b.col);
-  }
+  });
 
-  // Sort rows: home asc, away desc
-  const sortedRows = Object.keys(playersByRow)
-    .map(Number)
-    .sort((a, b) => (isHomeTeam ? a - b : b - a));
+  const rowPlayers = playersByRow[player.row] ?? [];
+  const colIndex = rowPlayers.findIndex((p) => String(p.id) === String(player.id));
+  if (colIndex === -1 || rowPlayers.length === 0) return { x: 0.5, y: 0.5 };
 
-  // Find player's row/col index
-  let rowIndex = -1;
-  let colIndex = -1;
-  let playersInRow = 0;
-  for (let i = 0; i < sortedRows.length; i++) {
-    const r = sortedRows[i];
-    const arr = playersByRow[r] ?? [];
-    const idx = arr.findIndex((p) => String(p.id) === String(player.id));
-    if (idx !== -1) {
-      rowIndex = i;
-      colIndex = idx;
-      playersInRow = arr.length;
-      break;
-    }
-  }
+  const totalLines = sequence.length;
+  const yMin = FIELD_PADDING_Y;
+  const yMax = 1 - FIELD_PADDING_Y;
+  const y =
+    totalLines <= 1 ? (yMin + yMax) / 2 : yMin + (lineIndex / (totalLines - 1)) * (yMax - yMin);
 
-  if (rowIndex === -1) return { x: 0.5, y: 0.5 };
-
-  const totalRows = sortedRows.length;
-
-  // Y legacy: campo unico. Home 0..1, Away con offset 0.1 (può superare 1.0 come in legacy 110%).
-  const yPercentHome = ((rowIndex + 1) * 100) / (totalRows + 1); // 0..100
-  const yPercentAway = 10 + ((rowIndex + 1) * 100) / (totalRows + 1); // 10..110
-  const y = (isHomeTeam ? yPercentHome : yPercentAway) / 100; // può essere >1 per away
-
-  // X legacy: nessun mirroring, distribuzione uniforme nella riga
-  const x = (colIndex + 1) / (playersInRow + 1);
+  const xBase = rowPlayers.length <= 1 ? 0.5 : (colIndex + 0.5) / rowPlayers.length;
+  const x = FIELD_PADDING_X + xBase * (1 - FIELD_PADDING_X * 2);
 
   return { x, y };
 }
@@ -91,7 +105,7 @@ export function findNearbyPlayersCartesian(
   homePlayers: PlayerView[],
   awayPlayers: PlayerView[],
   matchData: { home_team_id: string | number; away_team_id: string | number },
-  maxDistance = 0.27,
+  maxDistance?: number,
   coordinatesMap?: CartesianMap,
 ): PlayerView[] {
   if (!selected) return [];
@@ -110,9 +124,14 @@ export function findNearbyPlayersCartesian(
           getCartesianCoordinates(p, homePlayers, awayPlayers, matchData),
       ),
     }))
-    .filter(({ d }) => d <= maxDistance)
-    .sort((a, b) => a.d - b.d)
+    .sort((a, b) => a.d - b.d);
+
+  const baseDistance = ranked.length > 0 ? ranked[Math.min(2, ranked.length - 1)].d : 0.28;
+  const dynamicMax = Math.min(0.4, Math.max(0.15, baseDistance * 1));
+  const threshold = maxDistance ?? dynamicMax;
+
+  return ranked
+    .filter(({ d }) => d <= threshold)
     .slice(0, 8)
     .map(({ p }) => p);
-  return ranked;
 }

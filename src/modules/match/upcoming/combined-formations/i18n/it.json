@@ -29,7 +29,21 @@
   "nearby": {
     "fouled": "Falli subiti giocatori vicini",
     "fouls": "Falli fatti giocatori vicini",
-    "tackles": "Contrasti giocatori vicini"
+    "tackles": "Contrasti giocatori vicini",
+    "avg_fouled": "Media falli subiti giocatori vicini",
+    "avg_fouls": "Media falli fatti giocatori vicini",
+    "avg_tackles": "Media contrasti giocatori vicini"
+  },
+  "expected": {
+    "prefix": "Valore atteso",
+    "player_avg": "media giocatore",
+    "nearby_avg": "media vicini",
+    "nearby_mean": "media vicini",
+    "context_weight": "peso contesto",
+    "confidence": "affidabilità",
+    "match_sentence": "Valore atteso di {{value}} {{category}} in questa partita",
+    "match_prefix": "Valore atteso di",
+    "match_suffix": "{{category}} in questa partita"
   },
   "select_player": "Seleziona un giocatore per visualizzare le statistiche",
   "predictions": {

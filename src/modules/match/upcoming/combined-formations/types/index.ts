@@ -43,5 +43,7 @@ export type CombinedFormationsParams = {
     status?: string;
     home_team?: { logo?: string | null } | null;
     away_team?: { logo?: string | null } | null;
+    home_team_logo?: string | null;
+    away_team_logo?: string | null;
   } | null;
 };

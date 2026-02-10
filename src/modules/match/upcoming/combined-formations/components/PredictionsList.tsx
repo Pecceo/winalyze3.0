@@ -4,11 +4,11 @@
 // Utilizzo: Montato nella CombinedFormationsScreen.
 
 // Import librerie di base
-import React, { memo } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import React, { memo, useMemo } from 'react';
+import { View, Text } from 'react-native';
 
-// Import stili o tema
-import { combinedTokens } from '../constants/tokens';
+import { useAppTheme } from '@/core/theme';
+
 // Import helper/utilità
 import { cf } from '../i18n/register';
 
@@ -19,12 +19,12 @@ export type PredictionsListProps = {
 export const PredictionsList = memo(function PredictionsList({
   predictions,
 }: PredictionsListProps) {
+  const theme = useAppTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   if (!predictions || predictions.length === 0) return null;
   return (
     <View style={styles.card} testID="combined-predictions-list">
-      <Text style={styles.cardTitle}>
-        {cf('predictions.header', 'Previsioni')}
-      </Text>
+      <Text style={styles.cardTitle}>{cf('predictions.header', 'Previsioni')}</Text>
       {predictions.map((prediction, i) => (
         <View key={`${i}-${prediction}`} style={styles.row}>
           <Text style={styles.bullet}>{'•'}</Text>
@@ -37,34 +37,35 @@ export const PredictionsList = memo(function PredictionsList({
 
 PredictionsList.displayName = 'PredictionsList';
 
-const styles = StyleSheet.create({
-  bullet: {
-    color: combinedTokens.colors.textMuted,
-    fontSize: combinedTokens.font.lg,
-    marginRight: combinedTokens.spacing.sm,
-  },
-  card: {
-    backgroundColor: combinedTokens.colors.cardBg,
-    borderColor: combinedTokens.colors.divider,
-    borderRadius: combinedTokens.radius.md,
-    borderWidth: 1,
-    marginBottom: combinedTokens.spacing.lg,
-    padding: combinedTokens.spacing.md,
-  },
-  cardTitle: {
-    color: combinedTokens.colors.text,
-    fontSize: combinedTokens.font.lg,
-    fontWeight: '600',
-    marginBottom: combinedTokens.spacing.md,
-  },
-  row: {
-    alignItems: 'flex-start',
-    flexDirection: 'row',
-    marginBottom: combinedTokens.spacing.sm,
-  },
-  text: {
-    color: combinedTokens.colors.text,
-    flex: 1,
-    fontSize: combinedTokens.font.md,
-  },
-});
+const createStyles = (theme: ReturnType<typeof useAppTheme>) =>
+  ({
+    bullet: {
+      color: theme.colors.textMuted,
+      fontSize: theme.fontSizes.lg,
+      marginRight: theme.spacing.sm,
+    },
+    card: {
+      backgroundColor: theme.colors.transparent,
+      borderColor: theme.colors.transparent,
+      borderRadius: theme.radius.md,
+      borderWidth: 0,
+      marginBottom: theme.spacing.lg,
+      padding: theme.spacing.md,
+    },
+    cardTitle: {
+      color: theme.colors.textPrimary,
+      fontFamily: theme.fonts.semibold,
+      fontSize: theme.fontSizes.lg,
+      marginBottom: theme.spacing.md,
+    },
+    row: {
+      alignItems: 'flex-start',
+      flexDirection: 'row',
+      marginBottom: theme.spacing.sm,
+    },
+    text: {
+      color: theme.colors.textPrimary,
+      flex: 1,
+      fontSize: theme.fontSizes.md,
+    },
+  }) as const;

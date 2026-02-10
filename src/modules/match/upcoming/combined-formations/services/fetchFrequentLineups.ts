@@ -19,6 +19,26 @@ const TIMEOUT_MS = 8000;
 
 const ResponseSchema = z.array(FrequentLineupRowSchema);
 
+type RawQueryResult = {
+  data: unknown;
+  error: unknown;
+};
+
+type RawFromBuilder = {
+  select: (columns: string) => {
+    eq: (
+      column: string,
+      value: number,
+    ) => {
+      abortSignal: (signal: AbortSignal) => Promise<RawQueryResult>;
+    };
+  };
+};
+
+type RawSupabaseClient = {
+  from: (table: string) => RawFromBuilder;
+};
+
 export async function fetchFrequentLineups(
   homeId: string | number,
   awayId: string | number,
@@ -26,6 +46,7 @@ export async function fetchFrequentLineups(
   client?: SupabaseClientType,
 ): Promise<{ home: FrequentLineupRow[]; away: FrequentLineupRow[] }> {
   const supabase = client ?? getSupabaseClient();
+  const rawSupabase = supabase as unknown as RawSupabaseClient;
   if (!supabase) {
     track(`${SCOPE}.Fetch.Error`, { code: 'NO_SUPABASE' });
     logger.error(`${SCOPE}.Fetch.Error`, { code: 'NO_SUPABASE' });
@@ -51,12 +72,12 @@ export async function fetchFrequentLineups(
 
   try {
     const [home, away] = await Promise.all([
-      supabase
+      rawSupabase
         .from('frequent_lineups')
         .select('*, player:players(id, display_name, jersey, image_path, team_id)')
         .eq('team_id', homeIdNum)
         .abortSignal(ac.signal),
-      supabase
+      rawSupabase
         .from('frequent_lineups')
         .select('*, player:players(id, display_name, jersey, image_path, team_id)')
         .eq('team_id', awayIdNum)

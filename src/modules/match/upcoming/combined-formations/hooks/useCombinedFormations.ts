@@ -105,7 +105,7 @@ export function useCombinedFormations({ matchData }: CombinedFormationsParams) {
         homePlayers,
         awayPlayers,
         teamContext,
-        0.27,
+        undefined,
         coordinatesMap,
       ),
     [
@@ -119,12 +119,9 @@ export function useCombinedFormations({ matchData }: CombinedFormationsParams) {
     ],
   );
 
-  const onPlayerPress = useCallback(
-    (p: PlayerView) => {
-      setSelectedPlayer((prev) => (prev && String(prev.id) === String(p.id) ? null : p));
-    },
-    [],
-  );
+  const onPlayerPress = useCallback((p: PlayerView) => {
+    setSelectedPlayer((prev) => (prev && String(prev.id) === String(p.id) ? null : p));
+  }, []);
 
   const getPlayerPosition = useCallback(
     (p: PlayerView) =>
@@ -135,13 +132,7 @@ export function useCombinedFormations({ matchData }: CombinedFormationsParams) {
 
   const getStatValue = useCallback(
     (p: PlayerView, type?: StatType) =>
-      getPlayerStatValue(
-        statsMap,
-        p,
-        teamContext,
-        type ?? activeStatType,
-        isX90Mode,
-      ),
+      getPlayerStatValue(statsMap, p, teamContext, type ?? activeStatType, isX90Mode),
     [activeStatType, isX90Mode, statsMap, teamContext],
   );
 
@@ -164,14 +155,9 @@ export function useCombinedFormations({ matchData }: CombinedFormationsParams) {
       return lineupsQuery.error?.message ?? 'lineups_error';
     }
     return null;
-  }, [
-    matchData,
-    lineupsQuery.error,
-    lineupsQuery.isError,
-  ]);
+  }, [matchData, lineupsQuery.error, lineupsQuery.isError]);
 
-  const loading =
-    lineupsQuery.isPending || (playerIds.length > 0 && playerAggQuery.isPending);
+  const loading = lineupsQuery.isPending || (playerIds.length > 0 && playerAggQuery.isPending);
 
   const error = useMemo(() => {
     if (!matchData) {

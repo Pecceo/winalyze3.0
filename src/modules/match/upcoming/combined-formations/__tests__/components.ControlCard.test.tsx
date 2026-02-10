@@ -12,7 +12,7 @@ describe('ControlCard component', () => {
   test('renders and toggles x90', () => {
     const setActiveStatType = jest.fn();
     const setIsX90Mode = jest.fn();
-    const { getAllByText, getByText } = render(
+    const { getByText, getByTestId } = render(
       <ControlCard
         activeStatType="FALLI_FATTI"
         setActiveStatType={setActiveStatType}
@@ -20,8 +20,8 @@ describe('ControlCard component', () => {
         setIsX90Mode={setIsX90Mode}
       />,
     );
-    expect(getAllByText(/Statistiche/i).length).toBeGreaterThan(0);
-    fireEvent.press(getByText(/x90/i));
+    expect(getByText(/Falli fatti/i)).toBeTruthy();
+    fireEvent(getByTestId('combined-toggle-x90'), 'valueChange', true);
     expect(setIsX90Mode).toHaveBeenCalledWith(true);
   });
 });

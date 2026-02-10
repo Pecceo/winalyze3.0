@@ -151,6 +151,29 @@ const MODULES = {
     },
   },
 
+  'match-upcoming-combined-formations': {
+    eslint: { args: ['src/modules/match/upcoming/combined-formations/**/*.{ts,tsx}'] },
+    tsc: {
+      args: ['-p', 'tsconfig.module-match-upcoming-combined-formations.json', '--noEmit'],
+    },
+    jest: {
+      args: [
+        '--config',
+        'jest.config.cjs',
+        '--ci',
+        '--runInBand',
+        '--detectOpenHandles',
+        '--testPathPattern=src/modules/match/upcoming/combined-formations/__tests__',
+      ],
+      env: {
+        JEST_COVERAGE_SCOPE: 'src/modules/match/upcoming/combined-formations',
+        TMPDIR: '/tmp',
+        TEMP: '/tmp',
+        TMP: '/tmp',
+      },
+    },
+  },
+
   'player-synopsis': {
     eslint: { args: ['src/modules/player/synopsis/**/*.{ts,tsx}'] },
     tsc: { args: ['-p', 'tsconfig.module-player-synopsis.json', '--noEmit'] },

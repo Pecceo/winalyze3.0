@@ -4,11 +4,11 @@
 // Utilizzo: Usato in Field.
 
 // Import librerie di base
-import React from 'react';
-import { Text, StyleSheet } from 'react-native';
+import React, { useMemo } from 'react';
+import { Text } from 'react-native';
 
-// Import stili o tema
-import { combinedTokens } from '../constants/tokens';
+import { useAppTheme } from '@/core/theme';
+
 // Import helper/utilità
 import { cf } from '../i18n/register';
 // Import tipi interni
@@ -21,6 +21,8 @@ export type PlayerBadgeProps = {
 };
 
 export const PlayerBadge: React.FC<PlayerBadgeProps> = ({ player, selected, onPress }) => {
+  const theme = useAppTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   return (
     <Text
       style={styles.text}
@@ -34,9 +36,9 @@ export const PlayerBadge: React.FC<PlayerBadgeProps> = ({ player, selected, onPr
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ReturnType<typeof useAppTheme>) => ({
   text: {
-    color: combinedTokens.colors.text,
-    fontSize: combinedTokens.font.md,
+    color: theme.colors.textPrimary,
+    fontSize: theme.fontSizes.md,
   },
 });

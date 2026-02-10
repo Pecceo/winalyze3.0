@@ -4,13 +4,17 @@
 // Utilizzo: Riutilizzabile.
 
 // Import librerie di base
-import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import { combinedFormationsTokens as tokens } from '@/core/theme/tokens';
+import React, { useMemo } from 'react';
+import { Text, View } from 'react-native';
+
+import { useAppTheme } from '@/core/theme';
+
 // Import helper/utilità
 import { cf } from '../i18n/register';
 
 export const LoadingState: React.FC<{ message?: string }> = ({ message }) => {
+  const theme = useAppTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const label = message ?? cf('loading', 'Caricamento formazioni…');
   return (
     <View style={styles.container} accessibilityRole="progressbar" accessibilityLabel={label}>
@@ -22,21 +26,28 @@ export const LoadingState: React.FC<{ message?: string }> = ({ message }) => {
   );
 };
 
-const styles = StyleSheet.create({
-  caption: { color: tokens.colors.textMuted, marginTop: tokens.spacing.md, textAlign: 'center' },
-  cardRow: {
-    backgroundColor: tokens.colors.divider,
-    borderRadius: tokens.radius.md,
-    height: 52,
-    marginBottom: tokens.spacing.sm,
-    opacity: 0.6,
-  },
-  container: { padding: tokens.spacing.lg },
-  field: {
-    backgroundColor: tokens.colors.fieldBg,
-    borderRadius: tokens.radius.lg,
-    height: 200,
-    marginBottom: tokens.spacing.lg,
-    opacity: 0.6,
-  },
-});
+const createStyles = (theme: ReturnType<typeof useAppTheme>) => {
+  const skeletonColor = theme.colors.surfaceAlt ?? theme.colors.border;
+  return {
+    caption: {
+      color: theme.colors.textMuted,
+      marginTop: theme.spacing.md,
+      textAlign: 'center',
+    },
+    cardRow: {
+      backgroundColor: skeletonColor,
+      borderRadius: theme.borderRadii.md,
+      height: 52,
+      marginBottom: theme.spacing.sm,
+      opacity: 0.6,
+    },
+    container: { padding: theme.spacing.lg },
+    field: {
+      backgroundColor: skeletonColor,
+      borderRadius: theme.borderRadii.lg,
+      height: 200,
+      marginBottom: theme.spacing.lg,
+      opacity: 0.6,
+    },
+  } as const;
+};

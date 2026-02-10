@@ -16,10 +16,12 @@ const mkP = (id: number, name: string, row: number, col: number, team: string): 
 
 describe('predictions utils', () => {
   test('produces texts for high fouls made with nearby opponents', () => {
-    const pHome = mkP(1, 'A', 2, 1, 'H');
-    const pAway = mkP(2, 'B', 2, 1, 'A');
-    const home = [pHome];
-    const away = [pAway];
+    const pHomeAnchor = mkP(3, 'H-anchor', 2, 1, 'H');
+    const pHome = mkP(1, 'A', 3, 1, 'H');
+    const pAway = mkP(2, 'B', 4, 1, 'A');
+    const pAwayAnchor = mkP(4, 'A-anchor', 2, 1, 'A');
+    const home = [pHomeAnchor, pHome];
+    const away = [pAway, pAwayAnchor];
     const all = [...home, ...away];
     const statsMap: AggregatedPlayerStats = {
       1: { home_fouls_avg: 2.0 },

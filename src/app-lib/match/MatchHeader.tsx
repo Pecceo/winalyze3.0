@@ -58,12 +58,6 @@ export function MatchHeader() {
 
   const { matchData, isFinished } = match;
   const matchDate = new Date(matchData.date);
-  const formattedDate = matchDate.toLocaleDateString('it-IT', {
-    weekday: 'long',
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-  });
   const formattedDateShort = matchDate.toLocaleDateString('it-IT', {
     day: '2-digit',
     month: '2-digit',
@@ -116,6 +110,10 @@ export function MatchHeader() {
       flex: 0.7,
       justifyContent: 'flex-start',
       paddingTop: theme.spacing.sm,
+    },
+    centerColumnUpcoming: {
+      flex: 0.82,
+      minWidth: 120,
     },
     chevronsRow: {
       alignItems: 'center',
@@ -255,6 +253,10 @@ export function MatchHeader() {
       flexDirection: 'column',
       paddingVertical: theme.spacing.sm,
     },
+    scoreCardUpcoming: {
+      minWidth: 120,
+      paddingHorizontal: theme.spacing.lg,
+    },
     scoreRow: { alignItems: 'center', flexDirection: 'row' },
     scoreSeparator: {
       color: textPrimary,
@@ -361,7 +363,7 @@ export function MatchHeader() {
             </Text>
           </View>
 
-          <View style={styles.centerColumn}>
+          <View style={[styles.centerColumn, !isFinished && styles.centerColumnUpcoming]}>
             {isFinished ? (
               <View style={styles.scoreCard}>
                 <View style={styles.scoreRow}>
@@ -371,10 +373,14 @@ export function MatchHeader() {
                 </View>
               </View>
             ) : (
-              <View style={[styles.scoreCard, styles.scoreCardColumn]}>
+              <View style={[styles.scoreCard, styles.scoreCardColumn, styles.scoreCardUpcoming]}>
                 <View style={styles.dateStack}>
-                  <Text style={styles.dateText}>{formattedDateShort}</Text>
-                  <Text style={styles.timeText}>{formattedTime}</Text>
+                  <Text style={styles.dateText} numberOfLines={1}>
+                    {formattedDateShort}
+                  </Text>
+                  <Text style={styles.timeText} numberOfLines={1}>
+                    {formattedTime}
+                  </Text>
                 </View>
               </View>
             )}

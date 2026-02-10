@@ -29,7 +29,21 @@
   "nearby": {
     "fouled": "Fouls drawn by nearby opponents",
     "fouls": "Fouls committed by nearby opponents",
-    "tackles": "Tackles by nearby opponents"
+    "tackles": "Tackles by nearby opponents",
+    "avg_fouled": "Average fouls suffered by nearby players",
+    "avg_fouls": "Average fouls committed by nearby players",
+    "avg_tackles": "Average tackles by nearby players"
+  },
+  "expected": {
+    "prefix": "Expected value",
+    "player_avg": "player average",
+    "nearby_avg": "nearby average",
+    "nearby_mean": "nearby average",
+    "context_weight": "context weight",
+    "confidence": "confidence",
+    "match_sentence": "Expected value of {{value}} {{category}} in this match",
+    "match_prefix": "Expected value of",
+    "match_suffix": "{{category}} in this match"
   },
   "select_player": "Select a player to view the stats",
   "predictions": {

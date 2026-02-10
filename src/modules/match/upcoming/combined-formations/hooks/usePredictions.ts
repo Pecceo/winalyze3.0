@@ -16,6 +16,7 @@ import { generatePredictions } from '../utils/predictions';
 export function usePredictions() {
   const [predictions, setPredictions] = useState<string[]>([]);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [hasRun, setHasRun] = useState(false);
   const isMountedRef = useRef(true);
 
   useEffect(
@@ -37,6 +38,7 @@ export function usePredictions() {
     ) => {
       if (!isMountedRef.current) return;
       setIsGenerating(true);
+      setHasRun(true);
       try {
         track('Match.PreMatch.Combined.Predictions.Run', {
           players: allPlayers.length,
@@ -66,5 +68,5 @@ export function usePredictions() {
     [],
   );
 
-  return { predictions, isGenerating, run } as const;
+  return { predictions, isGenerating, hasRun, run } as const;
 }

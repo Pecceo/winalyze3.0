@@ -68,7 +68,7 @@ export default function MatchTabsLayout() {
       <TopTabs.Screen name="compare" options={{ title: 'Confronta' }} />
       <TopTabs.Screen name="analysis" options={{ title: 'Analisi' }} />
       <TopTabs.Screen name="officials" options={{ title: 'Ufficiali' }} />
-      <TopTabs.Screen name="prova" options={{ title: 'Prova' }} />
+      <TopTabs.Screen name="prova" options={{ title: 'Duelli' }} />
     </TopTabs>
   );
 }

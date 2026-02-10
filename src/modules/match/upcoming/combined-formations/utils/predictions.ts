@@ -33,7 +33,7 @@ export function generatePredictions(
       homePlayers,
       awayPlayers,
       matchData,
-      0.27,
+      undefined,
       coordsMap,
     );
     if (!nearby.length) continue;

@@ -335,6 +335,22 @@ const MODULES = {
   'leagues-predictions': {
     eslint: { args: ['src/modules/leagues/predictions/**/*.{ts,tsx,js,jsx}'] },
     tsc: { args: ['-p', 'tsconfig.module-leagues-predictions.json', '--noEmit'] },
+    jest: {
+      args: [
+        '--config',
+        'jest.config.cjs',
+        '--ci',
+        '--runInBand',
+        '--detectOpenHandles',
+        '--testPathPatterns=src/modules/leagues/predictions/__tests__',
+      ],
+      env: {
+        JEST_COVERAGE_SCOPE: 'src/modules/leagues/predictions',
+        TMPDIR: '/tmp',
+        TEMP: '/tmp',
+        TMP: '/tmp',
+      },
+    },
   },
 
   'leagues-referee': {

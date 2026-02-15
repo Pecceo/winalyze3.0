@@ -304,4 +304,81 @@ describe('leagues/predictions engine', () => {
     expect(cards.some((card) => card.marketKey === 'player_saves')).toBe(false);
     expect(cards.some((card) => card.marketKey === 'player_shots')).toBe(true);
   });
+
+  test('emits market-like telemetry for selected and skipped branches', () => {
+    const events: Array<{ kind: string; marketKey: string }> = [];
+
+    const selectedCards = generateTeamPredictionCards({
+      fixtureId: 501,
+      team: {
+        teamId: 44,
+        teamName: 'Telemetry FC',
+        side: 'home',
+        sampleMatches: 11,
+        prior: {
+          shots: 11.4,
+          shots_on_target: 4.8,
+          corners: 5.2,
+          fouls: 11.1,
+          offsides: 1.6,
+          yellow_cards: 2.3,
+          red_cards: 0.2,
+          possession_pct: 54,
+        },
+        recent: {
+          shots: 12.1,
+          shots_on_target: 4.9,
+          corners: 5.4,
+          fouls: 11.8,
+          offsides: 1.9,
+          yellow_cards: 2.1,
+          red_cards: 0.1,
+          possession_pct: 55,
+        },
+      },
+      onMarketLikeTelemetry: (event) => {
+        events.push({ kind: event.kind, marketKey: String(event.marketKey) });
+      },
+    });
+    expect(selectedCards.length).toBeGreaterThan(0);
+    expect(events.some((event) => event.kind === 'selected')).toBe(true);
+
+    const skippedEvents: Array<{ kind: string; marketKey: string }> = [];
+    generatePlayerPredictionCards({
+      fixtureId: 502,
+      player: {
+        playerId: 77,
+        playerName: 'Sparse GK',
+        teamId: 9,
+        teamName: 'Sparse',
+        sampleMatches: 8,
+        expectedMinutes: 90,
+        priorPer90: {
+          shots: 0.2,
+          shots_on_target: 0.05,
+          tackles: 0.1,
+          fouls: 0.2,
+          passes: 10,
+          yellow_cards: 0.05,
+          saves: 0.1,
+        },
+        recentPer90: {
+          shots: 0.1,
+          shots_on_target: 0.02,
+          tackles: 0.1,
+          fouls: 0.1,
+          passes: 11,
+          yellow_cards: 0.05,
+          saves: 0.1,
+        },
+        isGoalkeeper: true,
+        priorPct: { accurate_pass_pct: 70 },
+        recentPct: { accurate_pass_pct: 71 },
+      },
+      onMarketLikeTelemetry: (event) => {
+        skippedEvents.push({ kind: event.kind, marketKey: String(event.marketKey) });
+      },
+    });
+    expect(skippedEvents.some((event) => event.kind === 'skipped_tolerance')).toBe(true);
+  });
 });

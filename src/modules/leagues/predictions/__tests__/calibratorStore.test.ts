@@ -1,5 +1,9 @@
-import { applyCalibrationToCards, buildRuntimeCalibrators } from './calibratorStore';
-import type { PredictionCard } from './engine';
+import {
+  applyCalibrationToCards,
+  buildRuntimeCalibrators,
+  CalibratorStore,
+} from '../services/calibratorStore';
+import type { PredictionCard } from '../services/engine';
 
 function mkCard(partial: Partial<PredictionCard>): PredictionCard {
   return {
@@ -138,5 +142,58 @@ describe('calibrator store', () => {
     expect(out.stats.total).toBe(2);
     expect(out.stats.calibrated).toBe(1);
     expect(out.stats.missing).toBe(1);
+  });
+
+  test('CalibratorStore caches loaded calibrators until ttl expiry', async () => {
+    const query = {
+      order: jest.fn(),
+      then: (resolve: (value: { data: unknown[] }) => unknown) =>
+        Promise.resolve({
+          data: [
+            {
+              id: 50,
+              scope: 'team',
+              market_key: 'team_shots',
+              kind: 'isotonic',
+              sample_size: 200,
+              model: { kind: 'isotonic', blocks: [{ xMin: 0, xMax: 1, y: 0.66 }] },
+            },
+          ],
+        }).then(resolve),
+    };
+    query.order.mockImplementation(() => query);
+
+    const select = jest.fn(() => query);
+    const from = jest.fn(() => ({ select }));
+    const client = { from } as never;
+
+    const store = new CalibratorStore({ ttlMs: 120_000, minSampleSize: 100 });
+    const first = await store.getCalibrators(client);
+    const second = await store.getCalibrators(client);
+
+    expect(first.size).toBe(1);
+    expect(second.size).toBe(1);
+    expect(from).toHaveBeenCalledTimes(1);
+  });
+
+  test('CalibratorStore handles load errors by returning empty map', async () => {
+    const query = {
+      order: jest.fn(),
+      then: (resolve: (value: unknown) => unknown, reject: (reason: unknown) => unknown) =>
+        Promise.reject(new Error('db down')).then(resolve, reject),
+    };
+    query.order.mockImplementation(() => query);
+
+    const client = {
+      from: jest.fn(() => ({ select: jest.fn(() => query) })),
+    } as never;
+    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    const store = new CalibratorStore({ ttlMs: 60_000, minSampleSize: 100 });
+    const out = await store.getCalibrators(client);
+
+    expect(out.size).toBe(0);
+    expect(errorSpy).toHaveBeenCalled();
+    errorSpy.mockRestore();
   });
 });

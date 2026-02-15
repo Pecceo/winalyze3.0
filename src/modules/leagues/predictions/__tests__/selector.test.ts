@@ -1,5 +1,5 @@
-import type { PredictionCard } from './engine';
-import { selectFinalPredictions } from './selector';
+import type { PredictionCard } from '../services/engine';
+import { selectFinalPredictions } from '../services/selector';
 
 function mkCard(partial: Partial<PredictionCard>): PredictionCard {
   return {

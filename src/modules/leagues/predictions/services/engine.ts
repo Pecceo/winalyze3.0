@@ -109,11 +109,6 @@ export type MarketLikeSelectionTelemetry = {
   prob?: number;
 };
 
-type MarketLikePolicy = {
-  targetProb: number;
-  targetTolerance: number;
-};
-
 type ResolvedMarketLikePolicy = {
   targetProb: number;
   targetTolerance: number;
@@ -1514,3 +1509,32 @@ function erf(x: number): number {
   const y = 1 - ((((a5 * t + a4) * t + a3) * t + a2) * t + a1) * t * Math.exp(-absX * absX);
   return sign * y;
 }
+
+// Internal-only surface for branch-heavy unit tests.
+// Not exported from module barrel.
+export const __engineInternals = {
+  selectDirectionalLineCandidates,
+  resolveMarketLikePolicy,
+  getAllowedDirections,
+  buildLambdaLines,
+  computeConfidence,
+  blend,
+  formatLine,
+  probOverLinesPercent,
+  betaParamsFromModelSigma,
+  betaBinomialCdfBatch,
+  probOverLinesCount,
+  negativeBinomialCdfBatch,
+  poissonCdfBatch,
+  approximateBetaBinomialCdfMap,
+  approximateDiscreteCdf,
+  approximateDiscreteCdfMap,
+  sortedUniqueIntegers,
+  getCountDispersion,
+  getMinSampleMatches,
+  getMinExpectedMinutesForMarket,
+  normalCdf,
+  safeNum,
+  clamp,
+  erf,
+};

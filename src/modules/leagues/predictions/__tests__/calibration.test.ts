@@ -1,4 +1,4 @@
-import { fitIsotonic, fromModel } from './calibration';
+import { fitIsotonic, fromModel } from '../services/calibration';
 
 describe('calibration', () => {
   test('fitIsotonic returns monotonic mapping', () => {

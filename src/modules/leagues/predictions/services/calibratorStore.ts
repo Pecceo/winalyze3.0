@@ -221,11 +221,16 @@ export class CalibratorStore {
   }
 
   private async loadFromDb(client: SupabaseClientType): Promise<Map<string, RuntimeCalibrator>> {
+    type OrderedPredictionCalibratorsQuery = PromiseLike<{ data?: unknown[] | null }> & {
+      order: (
+        column: string,
+        options?: { ascending?: boolean },
+      ) => OrderedPredictionCalibratorsQuery;
+    };
+
     const dynamicClient = client as unknown as {
       from: (relation: string) => {
-        select: (...args: unknown[]) => {
-          order: (column: string, options?: { ascending?: boolean }) => any;
-        };
+        select: (...args: unknown[]) => OrderedPredictionCalibratorsQuery;
       };
     };
 

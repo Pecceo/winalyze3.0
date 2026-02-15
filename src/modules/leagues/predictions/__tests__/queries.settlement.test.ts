@@ -1,4 +1,4 @@
-import { resolveSettlementOutcome, SETTLEMENT_EPSILON } from './queries.settlement';
+import { resolveSettlementOutcome, SETTLEMENT_EPSILON } from '../services/queries.settlement';
 
 describe('queries settlement helper', () => {
   test('actual equals line settles as void with settled value', () => {

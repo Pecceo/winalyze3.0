@@ -1,0 +1,66 @@
+{
+  "header": {
+    "title": "Pronostici prossima giornata",
+    "subtitle": "Prossima giornata disponibile",
+    "round": "Giornata {{round}}"
+  },
+  "actions": {
+    "show": "Mostra pronostici",
+    "hide": "Nascondi pronostici"
+  },
+  "card": {
+    "toggleHint": "Mostra o nasconde i pronostici della partita",
+    "summary": {
+      "win": "🟢 {{count}}",
+      "loss": "🔴 {{count}}",
+      "void": "⚪ {{count}}"
+    }
+  },
+  "round": {
+    "select": "Seleziona giornata",
+    "prev": "Seleziona giornata precedente",
+    "next": "Seleziona giornata successiva",
+    "hint": "Apri il menu a tendina per scegliere la giornata",
+    "menu": "Menu delle giornate",
+    "selectItem": "Seleziona {{round}}"
+  },
+  "filters": {
+    "risk": {
+      "title": "Filtro rischio",
+      "safe": "Sicuri",
+      "risky": "Rischiosi",
+      "crazy": "Pazzi"
+    },
+    "scope": {
+      "title": "Categoria",
+      "player": "Giocatore",
+      "team": "Squadra",
+      "match": "Partita"
+    },
+    "team": {
+      "title": "Squadra",
+      "selectA11y": "Filtra i pronostici per {{team}}"
+    },
+    "hints": {
+      "selectRisk": "Seleziona Sicuri, Rischiosi o Pazzi per visualizzare i pronostici.",
+      "selectScope": "Seleziona Giocatore, Squadra o Partita per visualizzare i pronostici filtrati."
+    }
+  },
+  "status": {
+    "live": "Live",
+    "finished": "Finale"
+  },
+  "states": {
+    "loadingMatches": "Caricamento partite in corso...",
+    "loadingPredictions": "Generazione pronostici in corso...",
+    "emptyMatches": "Nessuna partita disponibile per la giornata selezionata",
+    "emptyPredictions": "Nessun pronostico disponibile per questa partita",
+    "emptyFiltered": "Nessun pronostico disponibile per il filtro selezionato",
+    "errorMatches": "Impossibile caricare le partite della giornata selezionata",
+    "errorPredictions": "Impossibile generare i pronostici per questa partita",
+    "disabled": "Feature temporaneamente disabilitata"
+  },
+  "disclaimer": {
+    "lines": "Le linee proposte sono ipotesi statistiche: non sono reali, non provengono da bookmaker e non rappresentano certezze. Se trovi la stessa linea, la probabilità stimata è quella indicata."
+  }
+}

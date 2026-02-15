@@ -1,0 +1,66 @@
+{
+  "header": {
+    "title": "Predicciones de la próxima jornada",
+    "subtitle": "Próxima jornada disponible",
+    "round": "Jornada {{round}}"
+  },
+  "actions": {
+    "show": "Mostrar predicciones",
+    "hide": "Ocultar predicciones"
+  },
+  "card": {
+    "toggleHint": "Mostrar u ocultar predicciones de este partido",
+    "summary": {
+      "win": "🟢 {{count}}",
+      "loss": "🔴 {{count}}",
+      "void": "⚪ {{count}}"
+    }
+  },
+  "round": {
+    "select": "Seleccionar jornada",
+    "prev": "Seleccionar jornada anterior",
+    "next": "Seleccionar jornada siguiente",
+    "hint": "Abre el desplegable para elegir la jornada",
+    "menu": "Menú de jornadas",
+    "selectItem": "Seleccionar {{round}}"
+  },
+  "filters": {
+    "risk": {
+      "title": "Filtro de riesgo",
+      "safe": "Seguras",
+      "risky": "Arriesgadas",
+      "crazy": "Locas"
+    },
+    "scope": {
+      "title": "Categoría",
+      "player": "Jugador",
+      "team": "Equipo",
+      "match": "Partido"
+    },
+    "team": {
+      "title": "Equipo",
+      "selectA11y": "Filtrar predicciones por {{team}}"
+    },
+    "hints": {
+      "selectRisk": "Selecciona Seguras, Arriesgadas o Locas para ver predicciones.",
+      "selectScope": "Selecciona Jugador, Equipo o Partido para ver predicciones filtradas."
+    }
+  },
+  "status": {
+    "live": "Live",
+    "finished": "Final"
+  },
+  "states": {
+    "loadingMatches": "Cargando partidos...",
+    "loadingPredictions": "Generando predicciones...",
+    "emptyMatches": "No hay partidos disponibles para la jornada seleccionada",
+    "emptyPredictions": "No hay predicciones disponibles para este partido",
+    "emptyFiltered": "No hay predicciones disponibles para el filtro seleccionado",
+    "errorMatches": "No se pudieron cargar los partidos de la jornada seleccionada",
+    "errorPredictions": "No se pudieron generar las predicciones para este partido",
+    "disabled": "Función deshabilitada temporalmente"
+  },
+  "disclaimer": {
+    "lines": "Las líneas propuestas son hipótesis estadísticas: no son líneas reales de casas de apuestas ni representan certezas. Si encuentras la misma línea, la probabilidad estimada es la que se indica aquí."
+  }
+}

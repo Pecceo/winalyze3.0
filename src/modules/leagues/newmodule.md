@@ -230,10 +230,10 @@ referee factor (per foul/cards: referee_statistics + referee_team_statistics)
 minutes (da minutes_played e/o starter status se lo hai; altrimenti stima dai match recenti)
 
 Esempio (pseudo) per falli player:
-lambda = player_fouls_per90 _ (expected_minutes / 90)
-lambda _= referee_foul_multiplier
-lambda _= opponent_foul_environment_multiplier
-lambda _= recent_form_multiplier (clamp)
+lambda = player*fouls_per90 * (expected*minutes / 90)
+lambda *= referee*foul_multiplier
+lambda *= opponent*foul_environment_multiplier
+lambda *= recent_form_multiplier (clamp)
 
 Il “referee effect” su cartellini/falli è reale e studiato; non sempre impatta nello stesso modo su fouls vs cards, quindi ha senso modellarlo separatamente.
 
@@ -655,9 +655,9 @@ const expectedPct = shrink(seasonPct, recentPct, wRecent);
 
 // boolean cards: prob di “almeno 1”
 if (m.model === "boolean") {
-const statKey = m.key === "player_yellow_card" ? "yellow_cards" : "red_cards";
+const statKey = m.key === "player*yellow_card" ? "yellow_cards" : "red_cards";
 const basePer90 = shrink(priorPer90(statKey as any), recentPer90Map[statKey] ?? 0, wRecent);
-const lambda = basePer90 _ (expectedMinutes / 90) _ refFactor.mult;
+const lambda = basePer90 * (expectedMinutes / 90) \_ (refFactor?.mult ?? 1);
 
     // P(X>=1) = 1 - e^-lambda (Poisson)
     const probYes = 1 - Math.exp(-clamp(lambda, 0, 20));
@@ -861,7 +861,7 @@ const { data: recent } = await db
 const sampleMatches = Array.isArray(recent) ? recent.length : 0;
 const wRecent = clamp(sampleMatches / 10, 0, 1);
 
-// prior map (avg*for) dal team_general_stats
+// prior map (avg\*for) dal team*general_stats
 const prior = (k: string) => safeNum(tgs?.[`avg*${k}\_for`], 0);
 const priorPoss = safeNum(tgs?.possession_avg_for ?? tgs?.avg_possession_for ?? 0, 0); // dipende dal naming che hai
 
@@ -1208,7 +1208,7 @@ const sampleMatches = ms.length;
 
 const wRecent = clamp(sampleMatches / 10, 0, 1);
 
-// 4) prior getters (team*general_stats)
+// 4) prior getters (team\*general*stats)
 const priorFor = (k: string) => safeNum(tgs?.[`avg*${k}\_for`], 0);
 
 // alcuni campi nel tuo team_general_stats potrebbero avere naming diverso:

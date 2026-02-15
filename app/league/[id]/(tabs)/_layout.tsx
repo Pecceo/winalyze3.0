@@ -71,6 +71,10 @@ export default function LeagueTabsLayout() {
         options={{ title: ld('tabs.performance', 'Rendimenti') }}
       />
       <TopTabs.Screen name="referee" options={{ title: ld('tabs.referee', 'Arbitri') }} />
+      <TopTabs.Screen
+        name="predictions"
+        options={{ title: ld('tabs.predictions', 'Pronostici') }}
+      />
       <TopTabs.Screen name="research" options={{ title: ld('tabs.research', 'Ricerca') }} />
       <TopTabs.Screen name="quotes" options={{ title: ld('tabs.quotes', 'Quote') }} />
     </TopTabs>

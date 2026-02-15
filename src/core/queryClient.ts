@@ -14,6 +14,7 @@ const PERSIST_LEAGUES_MODULES = new Set([
   'standings',
   'teams',
   'matchday',
+  'predictions',
   'performance',
   'referee',
 ]);

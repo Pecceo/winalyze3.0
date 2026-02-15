@@ -310,7 +310,6 @@ export type Database = {
       fixtures: {
         Row: {
           away_team_id: number | null;
-          data: Json | null;
           date: string | null;
           home_team_id: number | null;
           id: number;
@@ -328,7 +327,6 @@ export type Database = {
         };
         Insert: {
           away_team_id?: number | null;
-          data?: Json | null;
           date?: string | null;
           home_team_id?: number | null;
           id: number;
@@ -346,7 +344,6 @@ export type Database = {
         };
         Update: {
           away_team_id?: number | null;
-          data?: Json | null;
           date?: string | null;
           home_team_id?: number | null;
           id?: number;
@@ -610,7 +607,6 @@ export type Database = {
           passes_home: number | null;
           possession_away: number | null;
           possession_home: number | null;
-          raw_data: Json | null;
           red_cards_away: number | null;
           red_cards_home: number | null;
           saves_away: number | null;
@@ -676,7 +672,6 @@ export type Database = {
           passes_home?: number | null;
           possession_away?: number | null;
           possession_home?: number | null;
-          raw_data?: Json | null;
           red_cards_away?: number | null;
           red_cards_home?: number | null;
           saves_away?: number | null;
@@ -742,7 +737,6 @@ export type Database = {
           passes_home?: number | null;
           possession_away?: number | null;
           possession_home?: number | null;
-          raw_data?: Json | null;
           red_cards_away?: number | null;
           red_cards_home?: number | null;
           saves_away?: number | null;
@@ -810,6 +804,48 @@ export type Database = {
           params?: Json;
           season_bucket?: string | null;
           stat?: string;
+        };
+        Relationships: [];
+      };
+      odds_snapshots: {
+        Row: {
+          book: string | null;
+          captured_at: string;
+          direction: string;
+          entity_id: number;
+          fixture_id: number;
+          id: number;
+          line: number;
+          market_key: string;
+          odds_decimal: number;
+          raw: Json | null;
+          scope: string;
+        };
+        Insert: {
+          book?: string | null;
+          captured_at?: string;
+          direction: string;
+          entity_id: number;
+          fixture_id: number;
+          id?: number;
+          line: number;
+          market_key: string;
+          odds_decimal: number;
+          raw?: Json | null;
+          scope: string;
+        };
+        Update: {
+          book?: string | null;
+          captured_at?: string;
+          direction?: string;
+          entity_id?: number;
+          fixture_id?: number;
+          id?: number;
+          line?: number;
+          market_key?: string;
+          odds_decimal?: number;
+          raw?: Json | null;
+          scope?: string;
         };
         Relationships: [];
       };
@@ -3458,6 +3494,160 @@ export type Database = {
             columns: ['position_id'];
             isOneToOne: false;
             referencedRelation: 'type';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      prediction_calibrators: {
+        Row: {
+          brier_after: number | null;
+          brier_before: number | null;
+          created_at: string;
+          id: number;
+          kind: string;
+          market_key: string;
+          model: Json;
+          sample_size: number;
+          scope: string;
+          trained_from: string;
+          trained_to: string;
+        };
+        Insert: {
+          brier_after?: number | null;
+          brier_before?: number | null;
+          created_at?: string;
+          id?: number;
+          kind: string;
+          market_key: string;
+          model: Json;
+          sample_size: number;
+          scope: string;
+          trained_from: string;
+          trained_to: string;
+        };
+        Update: {
+          brier_after?: number | null;
+          brier_before?: number | null;
+          created_at?: string;
+          id?: number;
+          kind?: string;
+          market_key?: string;
+          model?: Json;
+          sample_size?: number;
+          scope?: string;
+          trained_from?: string;
+          trained_to?: string;
+        };
+        Relationships: [];
+      };
+      prediction_emissions: {
+        Row: {
+          calibrator_id: number | null;
+          card_id: string;
+          confidence: number;
+          created_at: string;
+          direction: string;
+          entity_id: number;
+          expected: number;
+          fixture_id: number;
+          id: number;
+          line: number;
+          market_key: string;
+          meta: Json | null;
+          odds_decimal: number | null;
+          prob: number;
+          prob_cal: number | null;
+          prob_raw: number | null;
+          scope: string;
+          side: string | null;
+          team_id: number | null;
+        };
+        Insert: {
+          calibrator_id?: number | null;
+          card_id: string;
+          confidence: number;
+          created_at?: string;
+          direction: string;
+          entity_id: number;
+          expected: number;
+          fixture_id: number;
+          id?: number;
+          line: number;
+          market_key: string;
+          meta?: Json | null;
+          odds_decimal?: number | null;
+          prob: number;
+          prob_cal?: number | null;
+          prob_raw?: number | null;
+          scope: string;
+          side?: string | null;
+          team_id?: number | null;
+        };
+        Update: {
+          calibrator_id?: number | null;
+          card_id?: string;
+          confidence?: number;
+          created_at?: string;
+          direction?: string;
+          entity_id?: number;
+          expected?: number;
+          fixture_id?: number;
+          id?: number;
+          line?: number;
+          market_key?: string;
+          meta?: Json | null;
+          odds_decimal?: number | null;
+          prob?: number;
+          prob_cal?: number | null;
+          prob_raw?: number | null;
+          scope?: string;
+          side?: string | null;
+          team_id?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'prediction_emissions_calibrator_id_fkey';
+            columns: ['calibrator_id'];
+            isOneToOne: false;
+            referencedRelation: 'prediction_calibrators';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      prediction_settlements: {
+        Row: {
+          emission_id: number;
+          fixture_id: number;
+          id: number;
+          outcome: string;
+          profit_per_unit: number | null;
+          settled_at: string;
+          settled_value: number | null;
+        };
+        Insert: {
+          emission_id: number;
+          fixture_id: number;
+          id?: number;
+          outcome: string;
+          profit_per_unit?: number | null;
+          settled_at?: string;
+          settled_value?: number | null;
+        };
+        Update: {
+          emission_id?: number;
+          fixture_id?: number;
+          id?: number;
+          outcome?: string;
+          profit_per_unit?: number | null;
+          settled_at?: string;
+          settled_value?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'prediction_settlements_emission_id_fkey';
+            columns: ['emission_id'];
+            isOneToOne: false;
+            referencedRelation: 'prediction_emissions';
             referencedColumns: ['id'];
           },
         ];

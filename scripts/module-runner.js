@@ -332,6 +332,11 @@ const MODULES = {
     },
   },
 
+  'leagues-predictions': {
+    eslint: { args: ['src/modules/leagues/predictions/**/*.{ts,tsx,js,jsx}'] },
+    tsc: { args: ['-p', 'tsconfig.module-leagues-predictions.json', '--noEmit'] },
+  },
+
   'leagues-referee': {
     eslint: { args: ['src/modules/leagues/referee/**/*.{ts,tsx}'] },
     tsc: { args: ['-p', 'tsconfig.module-leagues-referee.json', '--noEmit'] },

@@ -1,0 +1,66 @@
+{
+  "header": {
+    "title": "Vorhersagen für den nächsten Spieltag",
+    "subtitle": "Nächster verfügbarer Spieltag",
+    "round": "Spieltag {{round}}"
+  },
+  "actions": {
+    "show": "Vorhersagen anzeigen",
+    "hide": "Vorhersagen ausblenden"
+  },
+  "card": {
+    "toggleHint": "Vorhersagen für dieses Spiel ein- oder ausblenden",
+    "summary": {
+      "win": "🟢 {{count}}",
+      "loss": "🔴 {{count}}",
+      "void": "⚪ {{count}}"
+    }
+  },
+  "round": {
+    "select": "Spieltag auswählen",
+    "prev": "Vorherigen Spieltag auswählen",
+    "next": "Nächsten Spieltag auswählen",
+    "hint": "Dropdown öffnen, um den Spieltag auszuwählen",
+    "menu": "Spieltag-Menü",
+    "selectItem": "{{round}} auswählen"
+  },
+  "filters": {
+    "risk": {
+      "title": "Risikofilter",
+      "safe": "Sicher",
+      "risky": "Riskant",
+      "crazy": "Verrückt"
+    },
+    "scope": {
+      "title": "Kategorie",
+      "player": "Spieler",
+      "team": "Team",
+      "match": "Spiel"
+    },
+    "team": {
+      "title": "Team",
+      "selectA11y": "Vorhersagen nach {{team}} filtern"
+    },
+    "hints": {
+      "selectRisk": "Wähle Sicher, Riskant oder Verrückt, um Vorhersagen zu sehen.",
+      "selectScope": "Wähle Spieler, Team oder Spiel, um gefilterte Vorhersagen zu sehen."
+    }
+  },
+  "status": {
+    "live": "Live",
+    "finished": "Endstand"
+  },
+  "states": {
+    "loadingMatches": "Spiele werden geladen...",
+    "loadingPredictions": "Vorhersagen werden erstellt...",
+    "emptyMatches": "Für den ausgewählten Spieltag sind keine Spiele verfügbar",
+    "emptyPredictions": "Für dieses Spiel sind keine Vorhersagen verfügbar",
+    "emptyFiltered": "Für den ausgewählten Filter sind keine Vorhersagen verfügbar",
+    "errorMatches": "Spiele für den ausgewählten Spieltag konnten nicht geladen werden",
+    "errorPredictions": "Vorhersagen für dieses Spiel konnten nicht erstellt werden",
+    "disabled": "Funktion vorübergehend deaktiviert"
+  },
+  "disclaimer": {
+    "lines": "Die vorgeschlagenen Linien sind statistische Hypothesen: Sie sind keine echten Buchmacherlinien und keine Gewissheiten. Wenn du dieselbe Linie findest, gilt die hier angezeigte geschätzte Wahrscheinlichkeit."
+  }
+}

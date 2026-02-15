@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true
+  },
+  "include": [
+    "src/modules/leagues/predictions/**/*",
+    "src/modules/leagues/matchday/**/*",
+    "src/core/flags/**/*",
+    "src/core/i18n/**/*"
+  ]
+}

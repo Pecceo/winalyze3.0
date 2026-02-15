@@ -9,6 +9,7 @@ import { LeagueListSchema, type LeagueList } from './schemas';
 import { isHttpUrl } from '@/src/shared/utils/url';
 
 const SCOPE = 'Homepage.Home';
+const SUPABASE_EGRESS_QUOTA_CODE = 'exceed_egress_quota';
 
 type RawLeague = {
   id?: string | number;
@@ -47,12 +48,35 @@ const normalizeHexColor = (value: unknown): string | undefined => {
 };
 // usa util condivisa isHttpUrl (rimosso helper locale)
 
+function isSupabaseEgressQuotaExceeded(message: unknown): boolean {
+  if (typeof message !== 'string') return false;
+  const normalized = message.toLowerCase();
+  return normalized.includes(SUPABASE_EGRESS_QUOTA_CODE);
+}
+
+function logSupabaseQueryIssue(params: {
+  reason: 'query-failed' | 'league-colors-query-failed';
+  message: string;
+}) {
+  const payload = { reason: params.reason, message: params.message };
+  if (isSupabaseEgressQuotaExceeded(params.message)) {
+    logger.warn(`${SCOPE}.GetLeagues.Warn`, {
+      reason: 'service-restricted',
+      queryReason: params.reason,
+      code: SUPABASE_EGRESS_QUOTA_CODE,
+      message: params.message,
+    });
+    return;
+  }
+  logger.error(`${SCOPE}.GetLeagues.Error`, payload);
+}
+
 async function fetchLeagueColors(supabase: SupabaseClientType): Promise<Map<string, string>> {
   const colorMap = new Map<string, string>();
   const { data, error } = await supabase.from('league_colors').select('id,background_color');
 
   if (error) {
-    logger.error(`${SCOPE}.GetLeagues.Error`, {
+    logSupabaseQueryIssue({
       reason: 'league-colors-query-failed',
       message: error.message,
     });
@@ -71,9 +95,10 @@ async function fetchLeagueColors(supabase: SupabaseClientType): Promise<Map<stri
   return colorMap;
 }
 
-export async function getLeagues(
-  opts?: { signal?: AbortSignal; client?: SupabaseClientType },
-): Promise<LeagueList> {
+export async function getLeagues(opts?: {
+  signal?: AbortSignal;
+  client?: SupabaseClientType;
+}): Promise<LeagueList> {
   try {
     if (opts?.signal?.aborted) return [];
     const supabase = opts?.client ?? getSupabaseClient();
@@ -96,7 +121,7 @@ export async function getLeagues(
       );
 
     if (error) {
-      logger.error(`${SCOPE}.GetLeagues.Error`, { reason: 'query-failed', message: error.message });
+      logSupabaseQueryIssue({ reason: 'query-failed', message: error.message });
       return [];
     }
 

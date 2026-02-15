@@ -8,6 +8,7 @@ jest.mock('@/src/core/logger/logger', () => ({
   logger: {
     error: jest.fn(),
     info: jest.fn(),
+    warn: jest.fn(),
   },
 }));
 
@@ -41,7 +42,10 @@ describe('getLeagues', () => {
   });
 
   it('returns [] on query error', async () => {
-    const client = createClient({ data: [], error: { message: 'fail' } }, { data: [], error: null });
+    const client = createClient(
+      { data: [], error: { message: 'fail' } },
+      { data: [], error: null },
+    );
     (supabase.getSupabaseClient as jest.Mock).mockReturnValue(client);
 
     const result = await getLeagues();
@@ -51,6 +55,30 @@ describe('getLeagues', () => {
       reason: 'query-failed',
       message: 'fail',
     });
+  });
+
+  it('downgrades egress quota query error to warn', async () => {
+    const quotaMessage =
+      'Service for this project is restricted due to the following violations: exceed_egress_quota.';
+    const client = createClient(
+      { data: [], error: { message: quotaMessage } },
+      { data: [], error: null },
+    );
+    (supabase.getSupabaseClient as jest.Mock).mockReturnValue(client);
+
+    const result = await getLeagues();
+
+    expect(result).toEqual([]);
+    expect(logger.warn).toHaveBeenCalledWith('Homepage.Home.GetLeagues.Warn', {
+      reason: 'service-restricted',
+      queryReason: 'query-failed',
+      code: 'exceed_egress_quota',
+      message: quotaMessage,
+    });
+    expect(logger.error).not.toHaveBeenCalledWith(
+      'Homepage.Home.GetLeagues.Error',
+      expect.objectContaining({ message: quotaMessage }),
+    );
   });
 
   it('maps colors and flags', async () => {
@@ -64,7 +92,10 @@ describe('getLeagues', () => {
       },
     ];
     const colorsData = [{ id: 7, background_color: 'ff0000' }];
-    const client = createClient({ data: leaguesData, error: null }, { data: colorsData, error: null });
+    const client = createClient(
+      { data: leaguesData, error: null },
+      { data: colorsData, error: null },
+    );
     (supabase.getSupabaseClient as jest.Mock).mockReturnValue(client);
 
     const result = await getLeagues();

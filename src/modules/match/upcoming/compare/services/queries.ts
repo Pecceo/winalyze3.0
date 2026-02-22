@@ -9,7 +9,9 @@ import { useQuery } from '@tanstack/react-query';
 // Import componenti/moduli interni
 import type { GetCompareStatsParams, GetCompareStatsResult } from './getCompareStats';
 import { getCompareStats } from './getCompareStats';
-import { compareStatsKey } from './queryKeys';
+import type { GetHalfTimeCalibrationParams } from './getHalfTimeCalibration';
+import { getHalfTimeCalibration } from './getHalfTimeCalibration';
+import { compareHalfTimeCalibrationKey, compareStatsKey } from './queryKeys';
 
 // Nome e ruolo: useCompareStatsQuery — wrapper TanStack Query per stats confronto pre-match.
 // Quando viene usato: dagli screen/hook del modulo per ottenere i dati con caching.
@@ -20,8 +22,7 @@ export function useCompareStatsQuery(params: UseCompareStatsQueryParams) {
   const { enabled = true, ...queryParams } = params;
   const key = compareStatsKey(queryParams);
   const shouldRun =
-    enabled &&
-    Boolean(queryParams.homeTeamId && queryParams.awayTeamId && queryParams.leagueId);
+    enabled && Boolean(queryParams.homeTeamId && queryParams.awayTeamId && queryParams.leagueId);
 
   return useQuery<GetCompareStatsResult, Error>({
     queryKey: key,
@@ -31,6 +32,29 @@ export function useCompareStatsQuery(params: UseCompareStatsQueryParams) {
     // Impostazioni conservative per mobile, ottimizzabili in seguito
     staleTime: 60_000, // 1 minuto
     gcTime: 5 * 60_000, // 5 minuti
+    retry: 1,
+    refetchOnReconnect: true,
+    refetchOnWindowFocus: false,
+    enabled: shouldRun,
+  });
+}
+
+type UseCompareHalfTimeCalibrationParams = Omit<GetHalfTimeCalibrationParams, 'signal'> & {
+  enabled?: boolean;
+};
+
+export function useCompareHalfTimeCalibrationQuery(params: UseCompareHalfTimeCalibrationParams) {
+  const { enabled = true, ...queryParams } = params;
+  const key = compareHalfTimeCalibrationKey(queryParams);
+  const shouldRun =
+    enabled && Boolean(queryParams.homeTeamId && queryParams.awayTeamId && queryParams.leagueId);
+
+  return useQuery({
+    queryKey: key,
+    queryFn: ({ signal }: { signal: AbortSignal }) =>
+      getHalfTimeCalibration({ ...queryParams, signal }),
+    staleTime: 10 * 60_000,
+    gcTime: 30 * 60_000,
     retry: 1,
     refetchOnReconnect: true,
     refetchOnWindowFocus: false,

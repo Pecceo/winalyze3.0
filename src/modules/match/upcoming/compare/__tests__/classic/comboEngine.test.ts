@@ -1,6 +1,8 @@
 import { describe, expect, it } from '@jest/globals';
 
 import {
+  CLASSIC_COMBO_CHANCE_OPTIONS,
+  CLASSIC_COMBO_MARKET_OPTIONS,
   buildComboChanceOutcomeDefinitions,
   buildComboOutcomeDefinitions,
   computeComboProbability,
@@ -76,13 +78,42 @@ describe('comboEngine', () => {
     expect(defs.map((item) => item.label)).toEqual(['SI', 'NO']);
   });
 
+  it('builds outcome definitions for all combo and combo chance markets', () => {
+    expect(CLASSIC_COMBO_MARKET_OPTIONS).toHaveLength(22);
+    expect(CLASSIC_COMBO_CHANCE_OPTIONS).toHaveLength(19);
+
+    CLASSIC_COMBO_MARKET_OPTIONS.forEach((option) => {
+      const defs = buildComboOutcomeDefinitions({
+        ...baseComboParams,
+        comboKey: option.key,
+      });
+      expect(defs.length).toBeGreaterThan(0);
+    });
+
+    CLASSIC_COMBO_CHANCE_OPTIONS.forEach((option) => {
+      const defs = buildComboChanceOutcomeDefinitions({
+        comboChanceKey: option.key,
+        comboLine: 2.5,
+      });
+      expect(defs.length).toBeGreaterThan(0);
+    });
+  });
+
   it('keeps combo probability in [0, 1]', () => {
-    const matrix = [
+    const firstHalfMatrix = [
       [0.55, 0.25],
       [0.1, 0.1],
     ];
+    const secondHalfMatrix = [
+      [0.52, 0.26],
+      [0.12, 0.1],
+    ];
 
-    const probability = computeComboProbability(matrix, (state) => state.hf >= state.af);
+    const probability = computeComboProbability(
+      firstHalfMatrix,
+      secondHalfMatrix,
+      (state) => state.hf >= state.af,
+    );
     expect(probability).toBeGreaterThanOrEqual(0);
     expect(probability).toBeLessThanOrEqual(1);
   });

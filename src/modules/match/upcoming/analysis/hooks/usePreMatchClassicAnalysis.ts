@@ -2,12 +2,21 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { track, type EventName } from '@/core/analytics';
 import {
+  buildComboChanceOutcomeDefinitions,
+  buildComboOutcomeDefinitions,
+  CLASSIC_COMBO_CHANCE_OPTIONS,
+  CLASSIC_COMBO_MARKET_OPTIONS,
+  DEFAULT_COMBO_CHANCE_MARKET_KEY,
+  DEFAULT_COMBO_MARKET_KEY,
+  settleComboOutcome,
   settleSelection,
-  type ClassicSelection,
-  type Settlement,
+  type ComboOutcomeDefinition,
+  type TeamSide,
 } from '@/modules/match/upcoming/classic';
 import type {
-  ClassicComboKey,
+  ClassicComboChanceMarketKey,
+  ClassicComboMarketKey,
+  ClassicComboOutcomeId,
   ClassicMarketKey,
   ClassicMatchLinePreset,
   ClassicMultigolPreset,
@@ -20,7 +29,7 @@ import type { LocationFilter, Team } from '../types';
 
 export type ClassicAnalyzedMatch = {
   match: MatchData;
-  settlement: Settlement;
+  settlement: 'win' | 'loss' | 'void';
   scoreLabel: string;
 };
 
@@ -38,6 +47,7 @@ export type UsePreMatchClassicAnalysisParams = {
 };
 
 const MATCH_LINES: ClassicMatchLinePreset[] = [0.5, 1.5, 2.5, 3.5, 4.5];
+const MATCH_LINES_FIRST_HALF: ClassicMatchLinePreset[] = [0.5, 1.5, 2.5];
 const TEAM_LINES: ClassicTeamLinePreset[] = [0.5, 1.5, 2.5, 3.5, 4.5];
 const MULTIGOL_LINES: ClassicMultigolPreset[] = [
   '1-2',
@@ -56,18 +66,11 @@ const MULTIGOL_LINES: ClassicMultigolPreset[] = [
   '5-6',
 ];
 
-const toNumber = (value: unknown): number | null => {
+const toInteger = (value: unknown): number | null => {
   const numeric = typeof value === 'number' ? value : Number(value);
-  if (!Number.isFinite(numeric)) return null;
+  if (!Number.isFinite(numeric) || numeric < 0 || !Number.isInteger(numeric)) return null;
   return numeric;
 };
-
-function isSelectionWithSide(selection: ClassicSelection): boolean {
-  if (selection.market === 'combo_base') {
-    return selection.combo !== 'no_draw_over_1_5';
-  }
-  return selection.market === 'uo_team' || selection.market === 'multigol_team';
-}
 
 function buildSummary(matches: ClassicAnalyzedMatch[]): ClassicSummary {
   const wins = matches.filter((item) => item.settlement === 'win').length;
@@ -92,7 +95,13 @@ export function usePreMatchClassicAnalysis(params: UsePreMatchClassicAnalysisPar
   const [matchLine, setMatchLine] = useState<ClassicMatchLinePreset>(2.5);
   const [teamLine, setTeamLine] = useState<ClassicTeamLinePreset>(1.5);
   const [multigolLine, setMultigolLine] = useState<ClassicMultigolPreset>('1-3');
-  const [comboKey, setComboKey] = useState<ClassicComboKey>('team_or_draw_over_1_5');
+  const [comboMarketKey, setComboMarketKey] =
+    useState<ClassicComboMarketKey>(DEFAULT_COMBO_MARKET_KEY);
+  const [comboChanceMarketKey, setComboChanceMarketKey] = useState<ClassicComboChanceMarketKey>(
+    DEFAULT_COMBO_CHANCE_MARKET_KEY,
+  );
+  const [comboOutcomeId, setComboOutcomeId] = useState<ClassicComboOutcomeId>('');
+  const [comboSegnaSide, setComboSegnaSide] = useState<TeamSide>('home');
 
   const openedTrackedRef = useRef(false);
   useEffect(() => {
@@ -112,49 +121,121 @@ export function usePreMatchClassicAnalysis(params: UsePreMatchClassicAnalysisPar
 
   const homeMatches = data?.homeMatches ?? [];
   const awayMatches = data?.awayMatches ?? [];
+  const defaultComboOption = CLASSIC_COMBO_MARKET_OPTIONS[0];
+  const defaultComboChanceOption = CLASSIC_COMBO_CHANCE_OPTIONS[0];
 
-  const buildSelection = useCallback(
-    (side: 'home' | 'away'): ClassicSelection => {
-      if (market === 'one_x_two') {
-        return { market: 'one_x_two', pick: side };
-      }
-      if (market === 'double_chance') {
-        return { market: 'double_chance', pick: side === 'home' ? '1x' : 'x2' };
-      }
-      if (market === 'dnb') {
-        return { market: 'dnb', pick: side };
-      }
-      if (market === 'btts') {
-        return { market: 'btts', pick: bttsPick };
-      }
-      if (market === 'uo_match') {
-        return { market: 'uo_match', pick: uoDirection, line: matchLine };
-      }
-      if (market === 'uo_team') {
-        return { market: 'uo_team', side, pick: uoDirection, line: teamLine };
-      }
-      if (market === 'multigol_match') {
-        return { market: 'multigol_match', range: multigolLine };
-      }
-      if (market === 'multigol_team') {
-        return { market: 'multigol_team', side, range: multigolLine };
-      }
-      if (market === 'combo_chance') {
-        if (comboKey === 'no_draw_over_1_5') {
-          return { market: 'combo_base', combo: comboKey };
-        }
-        return { market: 'combo_base', combo: comboKey, side };
-      }
-      if (comboKey === 'no_draw_over_1_5') {
-        return { market: 'combo_base', combo: comboKey };
-      }
-      return { market: 'combo_base', combo: comboKey, side };
-    },
-    [bttsPick, comboKey, market, matchLine, multigolLine, teamLine, uoDirection],
+  const selectedComboOption = useMemo(
+    () =>
+      CLASSIC_COMBO_MARKET_OPTIONS.find((option) => option.key === comboMarketKey) ??
+      defaultComboOption,
+    [comboMarketKey, defaultComboOption],
   );
 
-  const homeSelection = useMemo(() => buildSelection('home'), [buildSelection]);
-  const awaySelection = useMemo(() => buildSelection('away'), [buildSelection]);
+  const selectedComboChanceOption = useMemo(
+    () =>
+      CLASSIC_COMBO_CHANCE_OPTIONS.find((option) => option.key === comboChanceMarketKey) ??
+      defaultComboChanceOption,
+    [comboChanceMarketKey, defaultComboChanceOption],
+  );
+
+  const comboOutcomeDefinitions = useMemo<ComboOutcomeDefinition[]>(() => {
+    if (market === 'combo_base') {
+      return buildComboOutcomeDefinitions({
+        comboKey: selectedComboOption.key,
+        comboLine: matchLine,
+        comboTeamLine: teamLine,
+        multigolLine,
+        segnaSide: comboSegnaSide,
+        homeLabel: homeTeam.name,
+        awayLabel: awayTeam.name,
+      });
+    }
+    if (market === 'combo_chance') {
+      return buildComboChanceOutcomeDefinitions({
+        comboChanceKey: selectedComboChanceOption.key,
+        comboLine: matchLine,
+      });
+    }
+    return [];
+  }, [
+    awayTeam.name,
+    comboSegnaSide,
+    homeTeam.name,
+    market,
+    matchLine,
+    multigolLine,
+    selectedComboChanceOption.key,
+    selectedComboOption.key,
+    teamLine,
+  ]);
+
+  const comboOutcomeOptions = useMemo(
+    () =>
+      comboOutcomeDefinitions.map((item) => ({
+        id: item.id,
+        label: item.label,
+      })),
+    [comboOutcomeDefinitions],
+  );
+
+  const selectedComboOutcome = useMemo(
+    () => comboOutcomeDefinitions.find((item) => item.id === comboOutcomeId) ?? null,
+    [comboOutcomeDefinitions, comboOutcomeId],
+  );
+
+  useEffect(() => {
+    if (market !== 'combo_base' && market !== 'combo_chance') return;
+    if (!comboOutcomeDefinitions.length) return;
+    if (selectedComboOutcome) return;
+    const firstOutcome = comboOutcomeDefinitions[0];
+    if (!firstOutcome) return;
+    setComboOutcomeId(firstOutcome.id);
+  }, [comboOutcomeDefinitions, market, selectedComboOutcome]);
+
+  const defaultComboOutcomeId = useMemo(() => {
+    const defs = buildComboOutcomeDefinitions({
+      comboKey: defaultComboOption.key,
+      comboLine: 2.5,
+      comboTeamLine: 1.5,
+      multigolLine: '1-3',
+      segnaSide: 'home',
+      homeLabel: homeTeam.name,
+      awayLabel: awayTeam.name,
+    });
+    return defs[0]?.id ?? '';
+  }, [awayTeam.name, defaultComboOption.key, homeTeam.name]);
+
+  const comboRequiresHalfTimeData =
+    market === 'combo_base'
+      ? selectedComboOption.requiresHalfTimeData
+      : market === 'combo_chance'
+        ? selectedComboChanceOption.requiresHalfTimeData
+        : false;
+
+  const comboLineOptions = useMemo(() => {
+    if (market === 'combo_base') {
+      if (
+        selectedComboOption.requiresUoLine === '1t' ||
+        selectedComboOption.requiresUoLine === '2t'
+      ) {
+        return MATCH_LINES_FIRST_HALF;
+      }
+      if (selectedComboOption.requiresUoLine === 'ft') {
+        return MATCH_LINES;
+      }
+      return [];
+    }
+    if (market === 'combo_chance' && selectedComboChanceOption.requiresUoLine) {
+      return MATCH_LINES;
+    }
+    return [];
+  }, [market, selectedComboChanceOption.requiresUoLine, selectedComboOption.requiresUoLine]);
+
+  useEffect(() => {
+    if (!comboLineOptions.length) return;
+    if (comboLineOptions.includes(matchLine)) return;
+    setMatchLine(comboLineOptions[0] ?? 2.5);
+  }, [comboLineOptions, matchLine]);
 
   const filterMatchesByLocation = useCallback(
     (matches: MatchData[], teamId: string, role: 'home' | 'away') => {
@@ -178,13 +259,64 @@ export function usePreMatchClassicAnalysis(params: UsePreMatchClassicAnalysisPar
     [awayMatches, awayTeam.id, filterMatchesByLocation],
   );
 
+  const buildSelection = useCallback(
+    (side: 'home' | 'away') => {
+      if (market === 'one_x_two') {
+        return { market: 'one_x_two', pick: side } as const;
+      }
+      if (market === 'double_chance') {
+        return { market: 'double_chance', pick: side === 'home' ? '1x' : 'x2' } as const;
+      }
+      if (market === 'dnb') {
+        return { market: 'dnb', pick: side } as const;
+      }
+      if (market === 'btts') {
+        return { market: 'btts', pick: bttsPick } as const;
+      }
+      if (market === 'uo_match') {
+        return { market: 'uo_match', pick: uoDirection, line: matchLine } as const;
+      }
+      if (market === 'uo_team') {
+        return { market: 'uo_team', side, pick: uoDirection, line: teamLine } as const;
+      }
+      if (market === 'multigol_match') {
+        return { market: 'multigol_match', range: multigolLine } as const;
+      }
+      if (market === 'multigol_team') {
+        return { market: 'multigol_team', side, range: multigolLine } as const;
+      }
+      return null;
+    },
+    [bttsPick, market, matchLine, multigolLine, teamLine, uoDirection],
+  );
+
   const analyze = useCallback(
-    (matches: MatchData[], selection: ClassicSelection): ClassicAnalyzedMatch[] => {
+    (matches: MatchData[], side: 'home' | 'away'): ClassicAnalyzedMatch[] => {
       return matches
         .map((match) => {
-          const scoreHome = toNumber(match.score_home);
-          const scoreAway = toNumber(match.score_away);
+          const scoreHome = toInteger(match.score_home);
+          const scoreAway = toInteger(match.score_away);
           if (scoreHome === null || scoreAway === null) return null;
+
+          if (market === 'combo_base' || market === 'combo_chance') {
+            if (!selectedComboOutcome) return null;
+            const settlement = settleComboOutcome({
+              outcome: selectedComboOutcome,
+              scoreHome,
+              scoreAway,
+              htHome: match.ht_home ?? null,
+              htAway: match.ht_away ?? null,
+              requiresHalfTimeData: comboRequiresHalfTimeData,
+            });
+            return {
+              match,
+              settlement,
+              scoreLabel: `${scoreHome}-${scoreAway}`,
+            };
+          }
+
+          const selection = buildSelection(side);
+          if (!selection) return null;
 
           return {
             match,
@@ -194,16 +326,16 @@ export function usePreMatchClassicAnalysis(params: UsePreMatchClassicAnalysisPar
         })
         .filter((item): item is ClassicAnalyzedMatch => item !== null);
     },
-    [],
+    [buildSelection, comboRequiresHalfTimeData, market, selectedComboOutcome],
   );
 
   const homeAnalyzedMatches = useMemo(
-    () => analyze(filteredHomeMatches, homeSelection),
-    [analyze, filteredHomeMatches, homeSelection],
+    () => analyze(filteredHomeMatches, 'home'),
+    [analyze, filteredHomeMatches],
   );
   const awayAnalyzedMatches = useMemo(
-    () => analyze(filteredAwayMatches, awaySelection),
-    [analyze, awaySelection, filteredAwayMatches],
+    () => analyze(filteredAwayMatches, 'away'),
+    [analyze, filteredAwayMatches],
   );
 
   const homeSummary = useMemo(() => buildSummary(homeAnalyzedMatches), [homeAnalyzedMatches]);
@@ -219,12 +351,20 @@ export function usePreMatchClassicAnalysis(params: UsePreMatchClassicAnalysisPar
       return `${uoDirection === 'over' ? 'Over' : 'Under'} Team ${teamLine}`;
     if (market === 'multigol_match') return `Multigol Partita ${multigolLine}`;
     if (market === 'multigol_team') return `Multigol Squadra ${multigolLine}`;
-    if (market === 'combo_chance') return `Combo Chance ${comboKey}`;
-    if (comboKey === 'team_or_draw_over_1_5') return 'TeamOrDraw+Over1.5';
-    if (comboKey === 'team_win_over_1_5') return 'TeamWin+Over1.5';
-    if (comboKey === 'team_win_btts') return 'TeamWin+BTTS';
-    return 'NoDraw+Over1.5';
-  }, [comboKey, market, matchLine, multigolLine, teamLine, uoDirection]);
+    if (market === 'combo_base') {
+      return `${selectedComboOption.label}${selectedComboOutcome ? ` · ${selectedComboOutcome.label}` : ''}`;
+    }
+    return `${selectedComboChanceOption.label}${selectedComboOutcome ? ` · ${selectedComboOutcome.label}` : ''}`;
+  }, [
+    market,
+    matchLine,
+    multigolLine,
+    selectedComboChanceOption.label,
+    selectedComboOption.label,
+    selectedComboOutcome,
+    teamLine,
+    uoDirection,
+  ]);
 
   const onChangeMarket = useCallback((next: ClassicMarketKey) => {
     setMarket(next);
@@ -234,6 +374,22 @@ export function usePreMatchClassicAnalysis(params: UsePreMatchClassicAnalysisPar
   const onChangeLocation = useCallback((next: LocationFilter) => {
     setLocationFilter(next);
     track('Match.PreMatch.Analysis.Classic.Location.Changed' as EventName, { location: next });
+  }, []);
+
+  const onChangeComboMarketKey = useCallback((next: ClassicComboMarketKey) => {
+    setComboMarketKey(next);
+    track('Match.PreMatch.Analysis.Classic.Combo.Market.Changed' as EventName, {
+      market: next,
+      family: 'combo_base',
+    });
+  }, []);
+
+  const onChangeComboChanceMarketKey = useCallback((next: ClassicComboChanceMarketKey) => {
+    setComboChanceMarketKey(next);
+    track('Match.PreMatch.Analysis.Classic.Combo.Market.Changed' as EventName, {
+      market: next,
+      family: 'combo_chance',
+    });
   }, []);
 
   return {
@@ -250,10 +406,17 @@ export function usePreMatchClassicAnalysis(params: UsePreMatchClassicAnalysisPar
     matchLine,
     teamLine,
     multigolLine,
-    comboKey,
+    comboMarketKey,
+    comboChanceMarketKey,
+    comboOutcomeId,
+    comboSegnaSide,
+    comboMarketOptions: CLASSIC_COMBO_MARKET_OPTIONS,
+    comboChanceMarketOptions: CLASSIC_COMBO_CHANCE_OPTIONS,
+    comboOutcomeOptions,
+    defaultComboOutcomeId,
+    selectedComboOption,
+    selectedComboChanceOption,
 
-    homeSelection,
-    awaySelection,
     homeMatches: homeAnalyzedMatches,
     awayMatches: awayAnalyzedMatches,
     homeSummary,
@@ -267,13 +430,17 @@ export function usePreMatchClassicAnalysis(params: UsePreMatchClassicAnalysisPar
     onChangeMatchLine: setMatchLine,
     onChangeTeamLine: setTeamLine,
     onChangeMultigolLine: setMultigolLine,
-    onChangeComboKey: setComboKey,
+    onChangeComboMarketKey,
+    onChangeComboChanceMarketKey,
+    onChangeComboOutcomeId: setComboOutcomeId,
+    onChangeComboSegnaSide: setComboSegnaSide,
 
     lineOptions: {
       match: MATCH_LINES,
+      matchFirstHalf: MATCH_LINES_FIRST_HALF,
       team: TEAM_LINES,
       multigol: MULTIGOL_LINES,
+      comboUo: comboLineOptions,
     },
-    isSelectionWithSide,
   } as const;
 }

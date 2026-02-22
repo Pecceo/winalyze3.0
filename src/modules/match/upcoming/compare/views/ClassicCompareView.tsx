@@ -1,8 +1,9 @@
 import { Image } from 'expo-image';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
 import { t } from '@/core/i18n';
+import { logger } from '@/core/logger/logger';
 import { Text, useAppTheme } from '@/core/theme';
 import {
   buildPoissonMatrix,
@@ -20,7 +21,8 @@ import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
 import { LoadingState } from '../components/LoadingState';
 import { mc } from '../i18n/register';
-import { useCompareStatsQuery } from '../services/queries';
+import { DEFAULT_FIRST_HALF_SHARE } from '../services/halfTimeCalibration';
+import { useCompareHalfTimeCalibrationQuery, useCompareStatsQuery } from '../services/queries';
 import { sanitizeTeamStats } from '../types/teamStats';
 
 import { resolveComboRingColor, resolveOutcomeRingColor } from './classic/colors';
@@ -72,20 +74,22 @@ export function ClassicCompareView(props: ClassicCompareViewProps) {
   const [matchLine, setMatchLine] = useState<ClassicMatchLinePreset>(2.5);
   const [teamLine, setTeamLine] = useState<ClassicTeamLinePreset>(1.5);
   const [multigolLine, setMultigolLine] = useState<ClassicMultigolPreset>('1-3');
-  const [comboKey, setComboKey] = useState<ComboMarketKey>('c01_1x2_uo');
-  const [comboChanceKey, setComboChanceKey] = useState<ComboChanceMarketKey>('cc_goal_or_over');
+  const [comboKey, setComboKey] = useState<ComboMarketKey>(COMBO_OPTIONS[0]?.key ?? 'c01_1x2_uo');
+  const [comboChanceKey, setComboChanceKey] = useState<ComboChanceMarketKey>(
+    COMBO_CHANCE_OPTIONS[0]?.key ?? 'cc_goal_or_over',
+  );
   const [comboSegnaSide, setComboSegnaSide] = useState<TeamSide>('home');
   const [uoPeriod, setUoPeriod] = useState<UoPeriod>('full');
   const [isComboMenuOpen, setIsComboMenuOpen] = useState(false);
 
-  const selectedMarketOption = MARKET_OPTIONS[selectedMarketIndex] ?? MARKET_OPTIONS[0];
+  const selectedMarketOption = MARKET_OPTIONS[selectedMarketIndex] ?? MARKET_OPTIONS[0]!;
   const selectedMarket = selectedMarketOption.key;
   const selectedComboOption = COMBO_OPTIONS.find((option) => option.key === comboKey);
-  const comboOption = selectedComboOption ?? COMBO_OPTIONS[0];
+  const comboOption = selectedComboOption ?? COMBO_OPTIONS[0]!;
   const selectedComboChanceOption = COMBO_CHANCE_OPTIONS.find(
     (option) => option.key === comboChanceKey,
   );
-  const comboChanceOption = selectedComboChanceOption ?? COMBO_CHANCE_OPTIONS[0];
+  const comboChanceOption = selectedComboChanceOption ?? COMBO_CHANCE_OPTIONS[0]!;
   const isComboMarket = selectedMarket === 'combo_base' || selectedMarket === 'combo_chance';
   const comboMenuOptions = selectedMarket === 'combo_chance' ? COMBO_CHANCE_OPTIONS : COMBO_OPTIONS;
   const selectedComboMenuLabel =
@@ -102,6 +106,13 @@ export function ClassicCompareView(props: ClassicCompareViewProps) {
     filterMode: FILTER_MODE_FIXED,
     enabled: true,
   });
+  const calibrationQuery = useCompareHalfTimeCalibrationQuery({
+    homeTeamId: props.homeTeamId,
+    awayTeamId: props.awayTeamId,
+    leagueId: props.leagueId,
+    enabled: true,
+  });
+  const calibrationWarnedRef = useRef(false);
 
   const homeStats = useMemo(() => sanitizeTeamStats(statsQuery.data?.homeStats), [statsQuery.data]);
   const awayStats = useMemo(() => sanitizeTeamStats(statsQuery.data?.awayStats), [statsQuery.data]);
@@ -136,26 +147,34 @@ export function ClassicCompareView(props: ClassicCompareViewProps) {
     return { ...modelOutput, matrix };
   }, [awayStats, homeStats]);
 
+  useEffect(() => {
+    if (!calibrationQuery.error || calibrationWarnedRef.current) return;
+    calibrationWarnedRef.current = true;
+    logger.warn('Match.PreMatch.Compare.Classic.HalfTimeCalibration.Fallback', {
+      homeTeamId: props.homeTeamId,
+      awayTeamId: props.awayTeamId,
+      leagueId: props.leagueId,
+      message: calibrationQuery.error.message,
+    });
+  }, [calibrationQuery.error, props.awayTeamId, props.homeTeamId, props.leagueId]);
+
+  const homeFirstHalfShare = calibrationQuery.data?.homeShare ?? DEFAULT_FIRST_HALF_SHARE;
+  const awayFirstHalfShare = calibrationQuery.data?.awayShare ?? DEFAULT_FIRST_HALF_SHARE;
+
   const firstHalfMatrix = useMemo(() => {
     if (!model) return null;
-    // ⚠️ Non assumiamo 50/50: in media i goal non sono perfettamente equi-distribuiti tra i due tempi.
-    // Usiamo una quota 1T prudente ma più realistica (≈45%).
-    const FIRST_HALF_SHARE = 0.45;
     return buildPoissonMatrix(
-      model.lambdaHome * FIRST_HALF_SHARE,
-      model.lambdaAway * FIRST_HALF_SHARE,
+      model.lambdaHome * homeFirstHalfShare,
+      model.lambdaAway * awayFirstHalfShare,
     ).matrix;
-  }, [model]);
+  }, [awayFirstHalfShare, homeFirstHalfShare, model]);
 
   const secondHalfMatrix = useMemo(() => {
     if (!model) return null;
-    const FIRST_HALF_SHARE = 0.45;
-    // Modello a incrementi indipendenti: 2T ~ Poisson(λFT - λ1T)
-    // Clamp a 0 per evitare valori negativi da arrotondamenti.
-    const lambdaHome2T = Math.max(model.lambdaHome * (1 - FIRST_HALF_SHARE), 0);
-    const lambdaAway2T = Math.max(model.lambdaAway * (1 - FIRST_HALF_SHARE), 0);
+    const lambdaHome2T = Math.max(model.lambdaHome * (1 - homeFirstHalfShare), 0);
+    const lambdaAway2T = Math.max(model.lambdaAway * (1 - awayFirstHalfShare), 0);
     return buildPoissonMatrix(lambdaHome2T, lambdaAway2T).matrix;
-  }, [model]);
+  }, [awayFirstHalfShare, homeFirstHalfShare, model]);
 
   const activeUoMatrix = uoPeriod === 'first_half' ? firstHalfMatrix : (model?.matrix ?? null);
   const activeMatchLines = uoPeriod === 'first_half' ? MATCH_LINES_FIRST_HALF : MATCH_LINES_FULL;

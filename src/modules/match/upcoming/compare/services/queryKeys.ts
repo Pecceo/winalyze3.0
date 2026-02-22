@@ -14,3 +14,14 @@ export type CompareStatsKeyParams = {
 
 export const compareStatsKey = (p: CompareStatsKeyParams) =>
   ['match', 'prematch', 'compare', p.leagueId, p.homeTeamId, p.awayTeamId, p.filterMode] as const;
+
+export const compareHalfTimeCalibrationKey = (p: Omit<CompareStatsKeyParams, 'filterMode'>) =>
+  [
+    'match',
+    'prematch',
+    'compare',
+    'half-time-calibration',
+    p.leagueId,
+    p.homeTeamId,
+    p.awayTeamId,
+  ] as const;

@@ -46,33 +46,41 @@ export async function getAnalysisMatches(
 
   try {
     const select = `
-      *,
+      id,
+      league_id,
+      season_id,
+      home_team_id,
+      away_team_id,
+      date,
+      status,
+      round,
+      score_home,
+      score_away,
+      ht_home,
+      ht_away,
       home_team:teams!home_team_id(name, logo),
       away_team:teams!away_team_id(name, logo),
       match_statistics(*)
     `;
 
-    const fetchPair = async (): Promise<[
-      SupabaseList<MatchData>,
-      SupabaseList<MatchData>,
-    ]> => {
+    const fetchPair = async (): Promise<[SupabaseList<MatchData>, SupabaseList<MatchData>]> => {
       return Promise.all([
-        (supabase
+        supabase
           .from('fixtures')
           .select(select)
           .or(`home_team_id.eq.${homeTeamId},away_team_id.eq.${homeTeamId}`)
           .eq('status', 'FT')
           .order('date', { ascending: false })
           .limit(50)
-          .abortSignal(abortController.signal) as unknown) as Promise<SupabaseList<MatchData>>,
-        (supabase
+          .abortSignal(abortController.signal) as unknown as Promise<SupabaseList<MatchData>>,
+        supabase
           .from('fixtures')
           .select(select)
           .or(`home_team_id.eq.${awayTeamId},away_team_id.eq.${awayTeamId}`)
           .eq('status', 'FT')
           .order('date', { ascending: false })
           .limit(50)
-          .abortSignal(abortController.signal) as unknown) as Promise<SupabaseList<MatchData>>,
+          .abortSignal(abortController.signal) as unknown as Promise<SupabaseList<MatchData>>,
       ]);
     };
 
@@ -85,10 +93,9 @@ export async function getAnalysisMatches(
       // euristiche semplici per errori transitori
       return (
         !!res.error &&
-        (
-          (code && (code.includes('timeout') || code.includes('fetch') || code.includes('network')))
-          || (msg && (msg.includes('timeout') || msg.includes('network') || msg.includes('offline')))
-        )
+        ((code &&
+          (code.includes('timeout') || code.includes('fetch') || code.includes('network'))) ||
+          (msg && (msg.includes('timeout') || msg.includes('network') || msg.includes('offline'))))
       );
     };
 
@@ -103,24 +110,24 @@ export async function getAnalysisMatches(
       try {
         // esegue il pair con nuovo abort controller
         const res = await Promise.all([
-          (supabase
+          supabase
             .from('fixtures')
             .select(select)
             .or(`home_team_id.eq.${homeTeamId},away_team_id.eq.${homeTeamId}`)
             .eq('status', 'FT')
             .order('date', { ascending: false })
             .limit(50)
-            .abortSignal(retryAbort.signal) as unknown) as Promise<SupabaseList<MatchData>>,
-          (supabase
+            .abortSignal(retryAbort.signal) as unknown as Promise<SupabaseList<MatchData>>,
+          supabase
             .from('fixtures')
             .select(select)
             .or(`home_team_id.eq.${awayTeamId},away_team_id.eq.${awayTeamId}`)
             .eq('status', 'FT')
             .order('date', { ascending: false })
             .limit(50)
-            .abortSignal(retryAbort.signal) as unknown) as Promise<SupabaseList<MatchData>>,
+            .abortSignal(retryAbort.signal) as unknown as Promise<SupabaseList<MatchData>>,
         ]);
-        ;[homeRes, awayRes] = res;
+        [homeRes, awayRes] = res;
       } finally {
         clearTimeout(retryTimeoutId);
       }
@@ -133,10 +140,7 @@ export async function getAnalysisMatches(
 
       if (error) {
         logger.error(`${SCOPE}.Fetch.Error`, { role, error });
-        throw new Error(
-          error.message ||
-            ta('error.generic', 'Errore nel caricamento dati'),
-        );
+        throw new Error(error.message || ta('error.generic', 'Errore nel caricamento dati'));
       }
 
       if (!data) return [];
@@ -198,9 +202,7 @@ export async function getAnalysisMatches(
 
     if (e?.name === 'AbortError') {
       logger.warn(`${SCOPE}.Fetch.Timeout`, { homeTeamId, awayTeamId });
-      throw new Error(
-        ta('error.timeout', 'Timeout nel caricamento dei dati'),
-      );
+      throw new Error(ta('error.timeout', 'Timeout nel caricamento dei dati'));
     }
 
     track('Match.PreMatch.Analysis.Fetch.Error' as EventName, {

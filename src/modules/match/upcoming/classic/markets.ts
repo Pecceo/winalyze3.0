@@ -56,7 +56,7 @@ export const CLASSIC_MARKET_REGISTRY: ReadonlyArray<{ key: ClassicMarketKey; ena
   { key: 'multigol_match', enabled: true },
   { key: 'multigol_team', enabled: true },
   { key: 'combo_base', enabled: true },
-  { key: 'combo_chance', enabled: false },
+  { key: 'combo_chance', enabled: true },
 ] as const;
 
 export const CLASSIC_MARKETS_PHASE2_PENDING = ['correct_score'] as const;
@@ -115,24 +115,9 @@ export function probabilityForSelection(matrix: number[][], selection: ClassicSe
         return inMultigolRange(sideGoals, selection.range);
       }
 
-      case 'combo_base': {
-        if (selection.combo === 'team_or_draw_over_1_5') {
-          const side = selection.side ?? 'home';
-          const notLosing = side === 'home' ? home >= away : away >= home;
-          return notLosing && total > 1.5;
-        }
-        if (selection.combo === 'team_win_over_1_5') {
-          const side = selection.side ?? 'home';
-          const winning = side === 'home' ? home > away : away > home;
-          return winning && total > 1.5;
-        }
-        if (selection.combo === 'team_win_btts') {
-          const side = selection.side ?? 'home';
-          const winning = side === 'home' ? home > away : away > home;
-          return winning && home > 0 && away > 0;
-        }
-        return home !== away && total > 1.5;
-      }
+      case 'combo_base':
+        // Full combo markets are handled by the dedicated combo engine (classic/comboEngine.ts).
+        return false;
 
       default:
         return false;
@@ -187,24 +172,11 @@ export function settleSelection(
       return inMultigolRange(sideGoals, selection.range) ? 'win' : 'loss';
     }
 
-    case 'combo_base': {
-      if (selection.combo === 'team_or_draw_over_1_5') {
-        const side = selection.side ?? 'home';
-        const notLosing = side === 'home' ? scoreHome >= scoreAway : scoreAway >= scoreHome;
-        return notLosing && total > 1.5 ? 'win' : 'loss';
-      }
-      if (selection.combo === 'team_win_over_1_5') {
-        const side = selection.side ?? 'home';
-        const win = side === 'home' ? scoreHome > scoreAway : scoreAway > scoreHome;
-        return win && total > 1.5 ? 'win' : 'loss';
-      }
-      if (selection.combo === 'team_win_btts') {
-        const side = selection.side ?? 'home';
-        const win = side === 'home' ? scoreHome > scoreAway : scoreAway > scoreHome;
-        return win && scoreHome > 0 && scoreAway > 0 ? 'win' : 'loss';
-      }
-      return scoreHome !== scoreAway && total > 1.5 ? 'win' : 'loss';
-    }
+    case 'combo_base':
+      throw new Error(
+        `[markets.ts] combo_base should be settled by comboEngine; misrouted to markets.ts. ` +
+          `Use classic/comboEngine.ts (market+outcome mode).`,
+      );
 
     default:
       return 'loss';

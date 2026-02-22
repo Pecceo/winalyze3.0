@@ -5,7 +5,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { getLocale } from '@/core/i18n';
 import { Text, useAppTheme } from '@/core/theme';
-import type { ClassicComboKey, ClassicMarketKey } from '@/shared/markets/types';
+import type { ClassicMarketKey } from '@/shared/markets/types';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
 import { ColumnSummary } from '../components/ColumnSummary';
@@ -34,13 +34,6 @@ const MARKET_OPTIONS: Array<{
   { key: 'combo_chance', label: 'COMBO CHANCE', storyTop: 'C', storyBottom: 'Chance' },
 ];
 
-const COMBO_OPTIONS: Array<{ key: ClassicComboKey; label: string }> = [
-  { key: 'team_or_draw_over_1_5', label: 'TeamOrDraw+Over1.5' },
-  { key: 'team_win_over_1_5', label: 'TeamWin+Over1.5' },
-  { key: 'team_win_btts', label: 'TeamWin+BTTS' },
-  { key: 'no_draw_over_1_5', label: 'NoDraw+Over1.5' },
-];
-
 export type ClassicAnalysisViewProps = {
   homeTeam: Team;
   awayTeam: Team;
@@ -51,6 +44,7 @@ export function ClassicAnalysisView(props: ClassicAnalysisViewProps) {
   const theme = useAppTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const [isComboMenuOpen, setIsComboMenuOpen] = useState(false);
+  const [isOutcomeMenuOpen, setIsOutcomeMenuOpen] = useState(false);
   const {
     loading,
     errorMessage,
@@ -63,7 +57,16 @@ export function ClassicAnalysisView(props: ClassicAnalysisViewProps) {
     matchLine,
     teamLine,
     multigolLine,
-    comboKey,
+    comboMarketKey,
+    comboChanceMarketKey,
+    comboOutcomeId,
+    comboSegnaSide,
+    comboMarketOptions,
+    comboChanceMarketOptions,
+    comboOutcomeOptions,
+    defaultComboOutcomeId,
+    selectedComboOption,
+    selectedComboChanceOption,
 
     homeMatches,
     awayMatches,
@@ -78,7 +81,10 @@ export function ClassicAnalysisView(props: ClassicAnalysisViewProps) {
     onChangeMatchLine,
     onChangeTeamLine,
     onChangeMultigolLine,
-    onChangeComboKey,
+    onChangeComboMarketKey,
+    onChangeComboChanceMarketKey,
+    onChangeComboOutcomeId,
+    onChangeComboSegnaSide,
     lineOptions,
   } = usePreMatchClassicAnalysis(props);
 
@@ -107,7 +113,14 @@ export function ClassicAnalysisView(props: ClassicAnalysisViewProps) {
   );
 
   const selectedMarket = MARKET_OPTIONS.find((option) => option.key === market);
-  const selectedComboOption = COMBO_OPTIONS.find((option) => option.key === comboKey);
+  const selectedComboMenuLabel =
+    market === 'combo_chance'
+      ? (selectedComboChanceOption?.label ?? 'Combo Chance')
+      : (selectedComboOption?.label ?? 'Combo');
+  const selectedOutcomeLabel =
+    comboOutcomeOptions.find((option) => option.id === comboOutcomeId)?.label ??
+    comboOutcomeOptions[0]?.label ??
+    '-';
 
   return (
     <QueryState
@@ -143,6 +156,7 @@ export function ClassicAnalysisView(props: ClassicAnalysisViewProps) {
                 onPress={() => {
                   onChangeMarket(option.key);
                   setIsComboMenuOpen(false);
+                  setIsOutcomeMenuOpen(false);
                 }}
                 accessibilityRole="button"
                 accessibilityLabel={option.label}
@@ -281,14 +295,18 @@ export function ClassicAnalysisView(props: ClassicAnalysisViewProps) {
               <Pressable
                 onPress={() => setIsComboMenuOpen((prev) => !prev)}
                 accessibilityRole="button"
-                accessibilityLabel={ta('classic.combo.selector', 'Seleziona combo')}
+                accessibilityLabel={
+                  market === 'combo_chance'
+                    ? ta('classic.comboChance.selector', 'Seleziona combo chance')
+                    : ta('classic.combo.selector', 'Seleziona combo')
+                }
                 style={({ pressed }) => [
                   styles.comboDropdownTrigger,
                   pressed && styles.comboDropdownPressed,
                 ]}
               >
                 <Text style={styles.comboDropdownLabel} numberOfLines={1} adjustsFontSizeToFit>
-                  {selectedComboOption?.label ?? 'Combo'}
+                  {selectedComboMenuLabel}
                 </Text>
                 {isComboMenuOpen ? (
                   <ChevronUp size={16} color={theme.colors.textSecondary} />
@@ -298,14 +316,81 @@ export function ClassicAnalysisView(props: ClassicAnalysisViewProps) {
               </Pressable>
               {isComboMenuOpen ? (
                 <View style={styles.comboDropdownMenu}>
-                  {COMBO_OPTIONS.map((option) => {
-                    const selected = option.key === comboKey;
+                  {(market === 'combo_chance' ? comboChanceMarketOptions : comboMarketOptions).map(
+                    (option) => {
+                      const selected =
+                        market === 'combo_chance'
+                          ? option.key === comboChanceMarketKey
+                          : option.key === comboMarketKey;
+                      return (
+                        <Pressable
+                          key={option.key}
+                          onPress={() => {
+                            if (market === 'combo_chance') {
+                              onChangeComboChanceMarketKey(
+                                option.key as typeof comboChanceMarketKey,
+                              );
+                            } else {
+                              onChangeComboMarketKey(option.key as typeof comboMarketKey);
+                            }
+                            setIsComboMenuOpen(false);
+                            setIsOutcomeMenuOpen(false);
+                          }}
+                          accessibilityRole="button"
+                          accessibilityState={{ selected }}
+                          style={({ pressed }) => [
+                            styles.comboDropdownItem,
+                            selected && styles.comboDropdownItemActive,
+                            pressed && styles.comboDropdownPressed,
+                          ]}
+                        >
+                          <Text
+                            style={[
+                              styles.comboDropdownItemLabel,
+                              selected && styles.comboDropdownItemLabelActive,
+                            ]}
+                            numberOfLines={1}
+                            adjustsFontSizeToFit
+                          >
+                            {option.label}
+                          </Text>
+                        </Pressable>
+                      );
+                    },
+                  )}
+                </View>
+              ) : null}
+            </View>
+
+            <View style={[styles.comboDropdownWrap, styles.comboOutcomeWrap]}>
+              <Pressable
+                onPress={() => setIsOutcomeMenuOpen((prev) => !prev)}
+                accessibilityRole="button"
+                accessibilityLabel={ta('classic.combo.outcome', 'Seleziona esito')}
+                style={({ pressed }) => [
+                  styles.comboDropdownTrigger,
+                  pressed && styles.comboDropdownPressed,
+                ]}
+              >
+                <Text style={styles.comboDropdownLabel} numberOfLines={1} adjustsFontSizeToFit>
+                  {selectedOutcomeLabel}
+                </Text>
+                {isOutcomeMenuOpen ? (
+                  <ChevronUp size={16} color={theme.colors.textSecondary} />
+                ) : (
+                  <ChevronDown size={16} color={theme.colors.textSecondary} />
+                )}
+              </Pressable>
+              {isOutcomeMenuOpen ? (
+                <View style={styles.comboDropdownMenu}>
+                  {comboOutcomeOptions.map((option) => {
+                    const selected = option.id === comboOutcomeId;
                     return (
                       <Pressable
-                        key={option.key}
+                        key={option.id}
                         onPress={() => {
-                          onChangeComboKey(option.key);
-                          setIsComboMenuOpen(false);
+                          onChangeComboOutcomeId(option.id);
+                          setIsOutcomeMenuOpen(false);
                         }}
                         accessibilityRole="button"
                         accessibilityState={{ selected }}
@@ -331,6 +416,105 @@ export function ClassicAnalysisView(props: ClassicAnalysisViewProps) {
                 </View>
               ) : null}
             </View>
+
+            {market === 'combo_base' && selectedComboOption?.requiresSegnaSide ? (
+              <View style={styles.section}>
+                <View style={styles.wrapCentered}>
+                  {chipButton(
+                    'combo-segna-home',
+                    props.homeTeam.name,
+                    comboSegnaSide === 'home',
+                    () => onChangeComboSegnaSide('home'),
+                  )}
+                  {chipButton(
+                    'combo-segna-away',
+                    props.awayTeam.name,
+                    comboSegnaSide === 'away',
+                    () => onChangeComboSegnaSide('away'),
+                  )}
+                </View>
+              </View>
+            ) : null}
+
+            {((market === 'combo_base' &&
+              selectedComboOption?.requiresUoLine &&
+              selectedComboOption.requiresUoLine !== 'team') ||
+              (market === 'combo_chance' && selectedComboChanceOption?.requiresUoLine)) &&
+            lineOptions.comboUo.length > 0 ? (
+              <View style={styles.section}>
+                <View style={styles.linesRow}>
+                  {lineOptions.comboUo.map((line) => {
+                    const selected = line === matchLine;
+                    return (
+                      <Pressable
+                        key={`combo-line-${line}`}
+                        onPress={() => onChangeMatchLine(line)}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Linea ${line}`}
+                        accessibilityState={{ selected }}
+                        style={({ pressed }) => [
+                          styles.lineChip,
+                          selected && styles.lineChipActive,
+                          pressed && styles.chipPressed,
+                        ]}
+                      >
+                        <Text
+                          style={[styles.lineChipLabel, selected && styles.lineChipLabelActive]}
+                        >
+                          {line}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              </View>
+            ) : null}
+
+            {market === 'combo_base' && selectedComboOption?.requiresUoLine === 'team' ? (
+              <View style={styles.section}>
+                <View style={styles.linesRow}>
+                  {lineOptions.team.map((line) => {
+                    const selected = line === teamLine;
+                    return (
+                      <Pressable
+                        key={`combo-team-line-${line}`}
+                        onPress={() => onChangeTeamLine(line)}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Linea squadra ${line}`}
+                        accessibilityState={{ selected }}
+                        style={({ pressed }) => [
+                          styles.lineChip,
+                          selected && styles.lineChipActive,
+                          pressed && styles.chipPressed,
+                        ]}
+                      >
+                        <Text
+                          style={[styles.lineChipLabel, selected && styles.lineChipLabelActive]}
+                        >
+                          {line}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              </View>
+            ) : null}
+
+            {market === 'combo_base' && selectedComboOption?.requiresMultigolLine ? (
+              <View style={styles.section}>
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  contentContainerStyle={styles.singleRowFilters}
+                >
+                  {lineOptions.multigol.map((line) =>
+                    chipButton(`combo-multigol-${line}`, line, line === multigolLine, () =>
+                      onChangeMultigolLine(line),
+                    ),
+                  )}
+                </ScrollView>
+              </View>
+            ) : null}
           </View>
         ) : null}
 
@@ -365,7 +549,9 @@ export function ClassicAnalysisView(props: ClassicAnalysisViewProps) {
               onChangeMatchLine(2.5);
               onChangeTeamLine(1.5);
               onChangeMultigolLine('1-3');
-              onChangeComboKey('team_or_draw_over_1_5');
+              onChangeComboMarketKey(comboMarketOptions[0]?.key ?? 'c01_1x2_uo');
+              onChangeComboChanceMarketKey(comboChanceMarketOptions[0]?.key ?? 'cc_goal_or_over');
+              onChangeComboOutcomeId(defaultComboOutcomeId);
             }}
           />
         ) : null}
@@ -562,6 +748,9 @@ const createStyles = (theme: ReturnType<typeof useAppTheme>) => {
     comboDropdownWrap: {
       alignItems: 'center',
       width: '100%',
+    },
+    comboOutcomeWrap: {
+      marginTop: theme.spacing.sm,
     },
     content: {
       paddingBottom: theme.spacing.xxxl,

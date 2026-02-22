@@ -30,6 +30,8 @@ export const MatchDataSchema = z.object({
   round: z.string().nullable().optional(),
   score_home: z.number().nullable().optional(),
   score_away: z.number().nullable().optional(),
+  ht_home: z.number().nullable().optional(),
+  ht_away: z.number().nullable().optional(),
 
   home_team: TeamRefSchema.nullable().optional(),
   away_team: TeamRefSchema.nullable().optional(),

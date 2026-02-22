@@ -312,6 +312,8 @@ export type Database = {
           away_team_id: number | null;
           date: string | null;
           home_team_id: number | null;
+          ht_away: number | null;
+          ht_home: number | null;
           id: number;
           last_updated: string | null;
           league_id: number | null;
@@ -329,6 +331,8 @@ export type Database = {
           away_team_id?: number | null;
           date?: string | null;
           home_team_id?: number | null;
+          ht_away?: number | null;
+          ht_home?: number | null;
           id: number;
           last_updated?: string | null;
           league_id?: number | null;
@@ -346,6 +350,8 @@ export type Database = {
           away_team_id?: number | null;
           date?: string | null;
           home_team_id?: number | null;
+          ht_away?: number | null;
+          ht_home?: number | null;
           id?: number;
           last_updated?: string | null;
           league_id?: number | null;
@@ -5751,6 +5757,10 @@ export type Database = {
       };
       sync_fixture_formation: {
         Args: { p_fixture_id: number; p_team_id: number };
+        Returns: undefined;
+      };
+      sync_lineups_for_fixture: {
+        Args: { p_fixture_id: number; p_rows: Json };
         Returns: undefined;
       };
       update_referee_stats_from_fixture: {

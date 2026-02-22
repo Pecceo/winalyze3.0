@@ -7,9 +7,12 @@ import { baseTheme } from '@/core/theme/theme';
 import { ClassicCompareView } from '../views/ClassicCompareView';
 
 const mockUseCompareStatsQuery = jest.fn();
+const mockUseCompareHalfTimeCalibrationQuery = jest.fn();
 
 jest.mock('../services/queries', () => ({
   useCompareStatsQuery: (...args: unknown[]) => mockUseCompareStatsQuery(...args),
+  useCompareHalfTimeCalibrationQuery: (...args: unknown[]) =>
+    mockUseCompareHalfTimeCalibrationQuery(...args),
 }));
 
 jest.mock('../i18n/register', () => ({
@@ -56,10 +59,26 @@ const makeStats = (over: Record<string, number> = {}) => ({
 describe('ClassicCompareView', () => {
   beforeEach(() => {
     mockUseCompareStatsQuery.mockReset();
+    mockUseCompareHalfTimeCalibrationQuery.mockReset();
     mockUseCompareStatsQuery.mockReturnValue({
       data: {
         homeStats: makeStats(),
         awayStats: makeStats({ avg_goals_for: 1.2, avg_goals_against: 1.3 }),
+      },
+      isLoading: false,
+      isFetching: false,
+      error: null,
+      refetch: jest.fn(),
+    });
+    mockUseCompareHalfTimeCalibrationQuery.mockReturnValue({
+      data: {
+        homeShare: 0.45,
+        awayShare: 0.45,
+        leagueShare: 0.45,
+        homeTeamShare: 0.45,
+        awayTeamShare: 0.45,
+        homeValidMatches: 0,
+        awayValidMatches: 0,
       },
       isLoading: false,
       isFetching: false,

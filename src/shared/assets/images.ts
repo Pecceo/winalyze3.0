@@ -26,6 +26,8 @@ export const COMPARE_YELLOW_CARDS_ICON = require('@/assets/images/yellow_cards.p
 export const COMPARE_RED_CARDS_ICON = require('@/assets/images/red_cards.png');
 export const COMPARE_SAVES_ICON = require('@/assets/images/saves.png');
 export const COMPARE_BALL_POSSESSION_ICON = require('@/assets/images/ball_possession.png');
+export const CLASSIC_MARKETS_PICKER_IMAGE = require('@/assets/images/classic_markets.png');
+export const STATISTICS_MARKETS_PICKER_IMAGE = require('@/assets/images/statistics_markets.png');
 export const RED_CARD_ICON = require('@/assets/images/red-card.png');
 export const INJURED_ICON = require('@/assets/images/injured_icon.png');
 /* eslint-enable @typescript-eslint/no-require-imports */

@@ -19,6 +19,52 @@ const TIMEOUT_MS = 8000;
 
 const ResponseSchema = z.array(LineupWithPlayerRowSchema);
 
+type UnknownErrorInfo = {
+  message: string;
+  name?: string;
+  code?: string;
+  details?: string;
+  hint?: string;
+};
+
+function getUnknownErrorInfo(error: unknown): UnknownErrorInfo {
+  if (error instanceof Error) {
+    const withExtras = error as Error & {
+      code?: unknown;
+      details?: unknown;
+      hint?: unknown;
+    };
+    return {
+      message: error.message,
+      name: error.name,
+      code: typeof withExtras.code === 'string' ? withExtras.code : undefined,
+      details: typeof withExtras.details === 'string' ? withExtras.details : undefined,
+      hint: typeof withExtras.hint === 'string' ? withExtras.hint : undefined,
+    };
+  }
+  if (error && typeof error === 'object') {
+    const obj = error as Record<string, unknown>;
+    const message =
+      typeof obj.message === 'string'
+        ? obj.message
+        : (() => {
+            try {
+              return JSON.stringify(obj);
+            } catch {
+              return '[unserializable-error-object]';
+            }
+          })();
+    return {
+      message,
+      name: typeof obj.name === 'string' ? obj.name : undefined,
+      code: typeof obj.code === 'string' ? obj.code : undefined,
+      details: typeof obj.details === 'string' ? obj.details : undefined,
+      hint: typeof obj.hint === 'string' ? obj.hint : undefined,
+    };
+  }
+  return { message: String(error) };
+}
+
 export type OfficialLineupsResponse = {
   ok: boolean;
   data: LineupWithPlayerRow[];
@@ -88,13 +134,19 @@ export async function fetchLineupsWithPlayers(
   } catch (err) {
     clearTimeout(timeoutId);
     signal?.removeEventListener('abort', abortFromSignal);
-    if ((err as { name?: string } | null)?.name === 'AbortError') {
+    const errorInfo = getUnknownErrorInfo(err);
+    if (errorInfo.name === 'AbortError') {
       logger.info(`${SCOPE}.Fetch.Aborted`, { matchId });
       return { ok: false, data: [], noOfficial: true, error: 'aborted' };
     }
-    const msg = err instanceof Error ? err.message : String(err);
-    track('Match.PreMatch.Combined.Fetch.Error', { msg });
-    logger.error(`${SCOPE}.Fetch.Error`, { error: msg });
-    return { ok: false, data: [], noOfficial: true, error: msg };
+
+    track('Match.PreMatch.Combined.Fetch.Error', { msg: errorInfo.message, code: errorInfo.code });
+    logger.error(`${SCOPE}.Fetch.Error`, {
+      error: errorInfo.message,
+      code: errorInfo.code,
+      details: errorInfo.details,
+      hint: errorInfo.hint,
+    });
+    return { ok: false, data: [], noOfficial: true, error: errorInfo.message };
   }
 }

@@ -43,6 +43,8 @@ const STAT_COLUMNS = [
   'avg_shots_on_target_against',
   'avg_fouls_for',
   'avg_fouls_against',
+  'avg_goals_for',
+  'avg_goals_against',
   'avg_tackles_for',
   'avg_tackles_against',
   'avg_offsides_for',
@@ -56,6 +58,7 @@ const STAT_COLUMNS = [
   'avg_saves_for',
   'avg_saves_against',
   'avg_possession',
+  'matches_played',
 ].join(',');
 
 const bindExternalAbort = (signal: AbortSignal | undefined, controller: AbortController) => {
@@ -99,8 +102,18 @@ export async function getCompareStats(
   const homeTeamIdNum = Number(homeTeamId);
   const awayTeamIdNum = Number(awayTeamId);
   const leagueIdNum = Number(leagueId);
-  if (!Number.isFinite(homeTeamIdNum) || !Number.isFinite(awayTeamIdNum) || !Number.isFinite(leagueIdNum)) {
-    logger.warn(`${SCOPE}.Fetch.Error`, { reason: 'invalid-ids', homeTeamId, awayTeamId, leagueId, filterMode });
+  if (
+    !Number.isFinite(homeTeamIdNum) ||
+    !Number.isFinite(awayTeamIdNum) ||
+    !Number.isFinite(leagueIdNum)
+  ) {
+    logger.warn(`${SCOPE}.Fetch.Error`, {
+      reason: 'invalid-ids',
+      homeTeamId,
+      awayTeamId,
+      leagueId,
+      filterMode,
+    });
     return { homeStats: defaultTeamStats, awayStats: defaultTeamStats };
   }
 
@@ -199,11 +212,8 @@ export async function getCompareStats(
     }
 
     const message = String(
-      e?.message
-        ?? mc(
-          'error.generic',
-          'Si è verificato un errore durante il caricamento delle statistiche',
-        ),
+      e?.message ??
+        mc('error.generic', 'Si è verificato un errore durante il caricamento delle statistiche'),
     );
 
     track('Match.PreMatch.Compare.Fetch.Error', {

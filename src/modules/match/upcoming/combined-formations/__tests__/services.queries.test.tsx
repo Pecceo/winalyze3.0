@@ -193,7 +193,7 @@ describe('combined-formations queries hooks', () => {
     await expect(lastOptions.queryFn({})).rejects.toThrow('lineups_unavailable');
 
     await waitFor(() => {
-      expect(logger.error).toHaveBeenCalledWith(
+      expect(logger.warn).toHaveBeenCalledWith(
         'Match.PreMatch.Combined.Fetch.Error',
         expect.objectContaining({ matchId: 10, homeId: 'H', awayId: 'A' }),
       );

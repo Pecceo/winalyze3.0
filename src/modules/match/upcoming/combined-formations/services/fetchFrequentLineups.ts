@@ -39,6 +39,41 @@ type RawSupabaseClient = {
   from: (table: string) => RawFromBuilder;
 };
 
+type UnknownErrorInfo = {
+  message: string;
+  name?: string;
+  code?: string;
+  details?: string;
+  hint?: string;
+};
+
+function getUnknownErrorInfo(error: unknown): UnknownErrorInfo {
+  if (error instanceof Error) {
+    return { message: error.message, name: error.name };
+  }
+  if (error && typeof error === 'object') {
+    const obj = error as Record<string, unknown>;
+    const message =
+      typeof obj.message === 'string'
+        ? obj.message
+        : (() => {
+            try {
+              return JSON.stringify(obj);
+            } catch {
+              return '[unserializable-error-object]';
+            }
+          })();
+    return {
+      message,
+      name: typeof obj.name === 'string' ? obj.name : undefined,
+      code: typeof obj.code === 'string' ? obj.code : undefined,
+      details: typeof obj.details === 'string' ? obj.details : undefined,
+      hint: typeof obj.hint === 'string' ? obj.hint : undefined,
+    };
+  }
+  return { message: String(error) };
+}
+
 export async function fetchFrequentLineups(
   homeId: string | number,
   awayId: string | number,
@@ -126,13 +161,19 @@ export async function fetchFrequentLineups(
   } catch (err) {
     clearTimeout(timeoutId);
     signal?.removeEventListener('abort', abortFromSignal);
-    if ((err as { name?: string } | null)?.name === 'AbortError') {
+    const errorInfo = getUnknownErrorInfo(err);
+    if (errorInfo.name === 'AbortError') {
       logger.info(`${SCOPE}.Fetch.Aborted`, { homeId, awayId });
       return { home: [], away: [] };
     }
-    const msg = err instanceof Error ? err.message : String(err);
-    track(`${SCOPE}.Fetch.Error`, { msg });
-    logger.error(`${SCOPE}.Fetch.Error`, { error: msg });
+
+    track(`${SCOPE}.Fetch.Error`, { msg: errorInfo.message, code: errorInfo.code });
+    logger.error(`${SCOPE}.Fetch.Error`, {
+      error: errorInfo.message,
+      code: errorInfo.code,
+      details: errorInfo.details,
+      hint: errorInfo.hint,
+    });
     return { home: [], away: [] };
   }
 }

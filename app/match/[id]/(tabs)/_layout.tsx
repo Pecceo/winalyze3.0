@@ -5,7 +5,7 @@ import React from 'react';
 import { useMatchContext } from '@/app-lib/match/MatchContext';
 import { useAppTheme } from '@/core/theme';
 
-const TopTabs = withLayoutContext(createMaterialTopTabNavigator().Navigator);
+const TopTabs = withLayoutContext(createMaterialTopTabNavigator().Navigator, undefined, true);
 
 const withAlpha = (hex: string, alpha: number): string => {
   const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);

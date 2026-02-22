@@ -1,0 +1,102 @@
+import { ThemeProvider } from '@shopify/restyle';
+import { fireEvent, render } from '@testing-library/react-native';
+import React from 'react';
+
+import { baseTheme } from '@/core/theme/theme';
+
+import { ClassicCompareView } from '../views/ClassicCompareView';
+
+const mockUseCompareStatsQuery = jest.fn();
+
+jest.mock('../services/queries', () => ({
+  useCompareStatsQuery: (...args: unknown[]) => mockUseCompareStatsQuery(...args),
+}));
+
+jest.mock('../i18n/register', () => ({
+  mc: (_key: string, fallback?: string) => fallback ?? _key,
+}));
+
+const renderWithTheme = (ui: React.ReactElement) =>
+  render(<ThemeProvider theme={baseTheme}>{ui}</ThemeProvider>);
+
+const baseProps = {
+  homeTeamId: '10',
+  awayTeamId: '20',
+  leagueId: '30',
+  homeTeam: { name: 'Home', logo: 'http://home' },
+  awayTeam: { name: 'Away', logo: 'http://away' },
+};
+
+const makeStats = (over: Record<string, number> = {}) => ({
+  avg_shots_for: 10,
+  avg_shots_against: 8,
+  avg_shots_on_target_for: 5,
+  avg_shots_on_target_against: 4,
+  avg_fouls_for: 12,
+  avg_fouls_against: 14,
+  avg_goals_for: 1.4,
+  avg_goals_against: 1.1,
+  avg_tackles_for: 16,
+  avg_tackles_against: 10,
+  avg_offsides_for: 2,
+  avg_offsides_against: 3,
+  avg_corners_for: 6,
+  avg_corners_against: 5,
+  avg_yellow_cards_for: 2,
+  avg_yellow_cards_against: 3,
+  avg_red_cards_for: 0.2,
+  avg_red_cards_against: 0.3,
+  avg_saves_for: 3,
+  avg_saves_against: 2.5,
+  avg_possession: 55,
+  matches_played: 30,
+  ...over,
+});
+
+describe('ClassicCompareView', () => {
+  beforeEach(() => {
+    mockUseCompareStatsQuery.mockReset();
+    mockUseCompareStatsQuery.mockReturnValue({
+      data: {
+        homeStats: makeStats(),
+        awayStats: makeStats({ avg_goals_for: 1.2, avg_goals_against: 1.3 }),
+      },
+      isLoading: false,
+      isFetching: false,
+      error: null,
+      refetch: jest.fn(),
+    });
+  });
+
+  it('renders base market with rings', () => {
+    const { getAllByText } = renderWithTheme(<ClassicCompareView {...baseProps} />);
+
+    expect(getAllByText('1X2').length).toBeGreaterThan(0);
+    expect(getAllByText('1').length).toBeGreaterThan(0);
+    expect(getAllByText('X').length).toBeGreaterThan(0);
+    expect(getAllByText('2').length).toBeGreaterThan(0);
+  });
+
+  it('changes market by pressing stories', () => {
+    const { getByLabelText, getByText } = renderWithTheme(<ClassicCompareView {...baseProps} />);
+
+    fireEvent.press(getByLabelText('BTTS'));
+    expect(getByText('SI')).toBeTruthy();
+    expect(getByText('NO')).toBeTruthy();
+  });
+
+  it('opens and closes combo dropdown', () => {
+    const { getByLabelText, getByText, queryByText } = renderWithTheme(
+      <ClassicCompareView {...baseProps} />,
+    );
+
+    fireEvent.press(getByLabelText('Combo'));
+
+    const trigger = getByLabelText('Seleziona combo');
+    fireEvent.press(trigger);
+    expect(getByText('DC IN Tempo X + U/O Tempo Y')).toBeTruthy();
+
+    fireEvent.press(trigger);
+    expect(queryByText('DC IN Tempo X + U/O Tempo Y')).toBeNull();
+  });
+});

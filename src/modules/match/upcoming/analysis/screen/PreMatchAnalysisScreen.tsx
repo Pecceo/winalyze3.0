@@ -1,367 +1,41 @@
 // File: src/modules/match/upcoming/analysis/screen/PreMatchAnalysisScreen.tsx
-// Thin screen: usa hook + componenti. UI e calcoli invariati.
+// Descrizione: Orchestratore schermata Analysis pre-match (statistics/classic).
 
-import { ArrowLeftRight } from 'lucide-react-native';
-import React, { useMemo, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
-import SvgBase, { Line as SvgLine } from 'react-native-svg';
+import React from 'react';
 
-import { Text, useAppTheme } from '@/core/theme';
-import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
+import { isMatchPreMatchClassicMarketsEnabled } from '@/core/flags';
+import type { MarketFamily } from '@/shared/markets/types';
 
-// Import helper/utilita
-
-import { AnalysisModeChips } from '../components/AnalysisModeChips';
-import { ColumnSummary } from '../components/ColumnSummary';
-import { LineInput } from '../components/LineInput';
-import { LoadingState } from '../components/LoadingState';
-import { LocationToggle } from '../components/LocationToggle';
-import { MatchCard } from '../components/MatchCard';
-import { StatTypeChips } from '../components/StatTypeChips';
-import { usePreMatchAnalysis } from '../hooks/usePreMatchAnalysis';
-import { registerMatchAnalysisI18n, ta } from '../i18n/register';
+import { registerMatchAnalysisI18n } from '../i18n/register';
 import type { Team } from '../types';
+import { ClassicAnalysisView } from '../views/ClassicAnalysisView';
+import { StatisticsAnalysisView } from '../views/StatisticsAnalysisView';
 
 export type PreMatchAnalysisScreenProps = {
   homeTeam: Team;
   awayTeam: Team;
   leagueId: string;
+  marketFamily?: MarketFamily;
 };
-
-type SummaryData = { value: number; total: number; percentage: number };
 
 export function PreMatchAnalysisScreen(props: PreMatchAnalysisScreenProps) {
   registerMatchAnalysisI18n();
-  const theme = useAppTheme();
-  const styles = useMemo(() => createStyles(theme), [theme]);
-  const [homeColumnWidth, setHomeColumnWidth] = useState(0);
-  const [awayColumnWidth, setAwayColumnWidth] = useState(0);
-  const [homeColumnHeight, setHomeColumnHeight] = useState(0);
-  const [awayColumnHeight, setAwayColumnHeight] = useState(0);
-  const {
-    loading,
-    errorMessage,
-    refetch,
-
-    analysisMode,
-    locationFilter,
-    selectedStat,
-    isAwayStats,
-    lineaValue,
-
-    availableStatButtons,
-
-    filteredHomeMatches,
-    filteredAwayMatches,
-
-    homeSummary,
-    awaySummary,
-
-    getStatForMatch,
-    getNumericForMatch,
-    getCardColor,
-    getCardTone,
-
-    onChangeMode,
-    onChangeLocation,
-    onChangeStat,
-    onToggleAwayStats,
-    onChangeLine,
-    onAdjustLinea,
-    isEmpty,
-  } = usePreMatchAnalysis(props);
-
-  const isLineMode = analysisMode === 'U/O Squadra' || analysisMode === 'U/O Partita';
-  const toSummaryData = (summary: typeof homeSummary): SummaryData => {
-    if ('wins' in summary)
-      return { value: summary.wins, total: summary.total, percentage: summary.percentage };
-    if ('exceeded' in summary)
-      return { value: summary.exceeded, total: summary.total, percentage: summary.percentage };
-    return { value: 0, total: 0, percentage: 0 };
+  const classicEnabled = isMatchPreMatchClassicMarketsEnabled();
+  const requestedFamily = props.marketFamily ?? 'statistics';
+  const viewProps = {
+    homeTeam: props.homeTeam,
+    awayTeam: props.awayTeam,
+    leagueId: props.leagueId,
   };
-  const homeData = toSummaryData(homeSummary);
-  const awayData = toSummaryData(awaySummary);
-  const leftLabel =
-    analysisMode === 'U/O Squadra'
-      ? !isAwayStats
-        ? ta('labels.effettuati', 'Effettuati')
-        : ta('labels.subiti', 'Subiti')
-      : ta('labels.casa', 'Casa');
-  const rightLabel =
-    analysisMode === 'U/O Squadra'
-      ? !isAwayStats
-        ? ta('labels.subiti', 'Subiti')
-        : ta('labels.effettuati', 'Effettuati')
-      : ta('labels.trasferta', 'Trasferta');
 
-  const maxBarValue = useMemo(() => {
-    const values: number[] = [];
-    filteredHomeMatches.forEach((m) => {
-      const v = getNumericForMatch(m, props.homeTeam.id);
-      if (typeof v === 'number' && Number.isFinite(v)) values.push(v);
-    });
-    filteredAwayMatches.forEach((m) => {
-      const v = getNumericForMatch(m, props.awayTeam.id);
-      if (typeof v === 'number' && Number.isFinite(v)) values.push(v);
-    });
-    return values.length ? Math.max(...values) : 0;
-  }, [
-    filteredHomeMatches,
-    filteredAwayMatches,
-    getNumericForMatch,
-    props.awayTeam.id,
-    props.homeTeam.id,
-  ]);
-
-  const lineValueNumber = Number.parseFloat(lineaValue);
-  const lineRatio =
-    isLineMode && Number.isFinite(lineValueNumber) && maxBarValue > 0
-      ? Math.min(Math.max(lineValueNumber / maxBarValue, 0), 1)
-      : null;
-  const showLocationIcon = locationFilter === 'Tutte';
-  const logoSize = Math.max(26, Math.round(theme.spacing.xl));
-  const barOffset = logoSize + theme.spacing.sm;
-  const homeLineLeft =
-    lineRatio !== null && homeColumnWidth > 0
-      ? barOffset + Math.max(0, homeColumnWidth - barOffset) * lineRatio
-      : null;
-  const awayLineLeft =
-    lineRatio !== null && awayColumnWidth > 0
-      ? barOffset + Math.max(0, awayColumnWidth - barOffset) * lineRatio
-      : null;
+  if (requestedFamily === 'classic' && classicEnabled) {
+    return <ClassicAnalysisView {...viewProps} />;
+  }
 
   return (
-    <QueryState
-      isLoading={loading}
-      error={errorMessage ?? null}
-      isEmpty={false}
-      renderLoading={() => <LoadingState />}
-      renderError={() => (
-        <AppErrorState
-          title={errorMessage ?? ta('error.generic', 'Si è verificato un errore')}
-          onRetry={refetch}
-          retryLabel={ta('retry', 'Riprova')}
-          debugMessage={errorMessage ?? undefined}
-        />
-      )}
-    >
-      <ScrollView
-        style={styles.scroll}
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
-      >
-        <View style={styles.section}>
-          <AnalysisModeChips value={analysisMode} onChange={onChangeMode} />
-        </View>
-
-        <View style={styles.section}>
-          <LocationToggle value={locationFilter} onChange={onChangeLocation} />
-        </View>
-
-        <View style={styles.section}>
-          <StatTypeChips
-            value={selectedStat}
-            options={availableStatButtons}
-            onChange={onChangeStat}
-          />
-        </View>
-
-        {isLineMode ? (
-          <View style={styles.lineSection}>
-            <Text style={styles.lineHelp}>
-              {ta('uiTitles.lineHint', 'Seleziona la linea per filtrare le partite')}
-            </Text>
-            <LineInput
-              value={lineaValue}
-              onChange={onChangeLine}
-              onAdjust={onAdjustLinea}
-              placeholder={
-                selectedStat === 'Possesso Palla'
-                  ? ta('labels.lineaPlaceholderPossesso', 'es. 60.5%')
-                  : ta('labels.lineaPlaceholder', 'es. 6.5')
-              }
-            />
-          </View>
-        ) : null}
-
-        <View style={styles.ringsRow}>
-          <View style={styles.ringColumn}>
-            <ColumnSummary
-              fraction={`${homeData.value}/${homeData.total}`}
-              percentage={homeData.percentage}
-              label={leftLabel}
-            />
-          </View>
-          <View style={styles.ringColumn}>
-            <ColumnSummary
-              fraction={`${awayData.value}/${awayData.total}`}
-              percentage={awayData.percentage}
-              label={rightLabel}
-            />
-          </View>
-          {analysisMode === 'U/O Squadra' ? (
-            <Pressable
-              onPress={onToggleAwayStats}
-              accessibilityRole="button"
-              accessibilityLabel={ta(
-                'accessibility.toggleEffettuatiSubiti',
-                'Toggle Effettuati/Subiti',
-              )}
-              testID="toggle-effettuati-subiti"
-              style={({ pressed }) => [styles.switchBtnWrap, pressed && styles.switchBtnPressed]}
-            >
-              <ArrowLeftRight size={22} color={theme.colors.textPrimary} />
-            </Pressable>
-          ) : null}
-        </View>
-
-        {isEmpty && (
-          <AppEmptyState
-            title={ta(
-              'empty.message',
-              'Nessuna partita trovata con questi filtri. Prova a cambiare modalità/statistica o togliere Casa/Trasferta.',
-            )}
-            actionLabel={ta('empty.reset', 'Reset filtri')}
-            onAction={() => {
-              onChangeLocation('Tutte');
-              onChangeStat('Tiri Totali');
-              onChangeMode('U/O Squadra');
-              onChangeLine('');
-            }}
-          />
-        )}
-
-        <View style={styles.columnsRow}>
-          <View
-            style={styles.columnLeft}
-            onLayout={(event) => {
-              const { width, height } = event.nativeEvent.layout;
-              setHomeColumnWidth(Math.round(width));
-              setHomeColumnHeight(Math.round(height));
-            }}
-          >
-            {homeLineLeft !== null && homeColumnHeight > 0 ? (
-              <View pointerEvents="none" style={[styles.columnLineWrap, { left: homeLineLeft }]}>
-                <SvgBase width={4} height={homeColumnHeight}>
-                  <SvgLine
-                    x1={2}
-                    y1={0}
-                    x2={2}
-                    y2={homeColumnHeight}
-                    stroke={theme.colors.white}
-                    strokeWidth={2}
-                    strokeDasharray="6 6"
-                  />
-                </SvgBase>
-              </View>
-            ) : null}
-            {filteredHomeMatches.map((m) => (
-              <MatchCard
-                key={`home-${m.id}`}
-                match={m}
-                teamId={props.homeTeam.id}
-                getValue={getStatForMatch}
-                getNumericValue={getNumericForMatch}
-                getBorderColor={getCardColor}
-                getTone={getCardTone}
-                maxValue={maxBarValue}
-                showLocationIcon={showLocationIcon}
-                compactBar={analysisMode === '1X2'}
-              />
-            ))}
-          </View>
-          <View
-            style={styles.columnRight}
-            onLayout={(event) => {
-              const { width, height } = event.nativeEvent.layout;
-              setAwayColumnWidth(Math.round(width));
-              setAwayColumnHeight(Math.round(height));
-            }}
-          >
-            {awayLineLeft !== null && awayColumnHeight > 0 ? (
-              <View pointerEvents="none" style={[styles.columnLineWrap, { left: awayLineLeft }]}>
-                <SvgBase width={4} height={awayColumnHeight}>
-                  <SvgLine
-                    x1={2}
-                    y1={0}
-                    x2={2}
-                    y2={awayColumnHeight}
-                    stroke={theme.colors.white}
-                    strokeWidth={2}
-                    strokeDasharray="6 6"
-                  />
-                </SvgBase>
-              </View>
-            ) : null}
-            {filteredAwayMatches.map((m) => (
-              <MatchCard
-                key={`away-${m.id}`}
-                match={m}
-                teamId={props.awayTeam.id}
-                getValue={getStatForMatch}
-                getNumericValue={getNumericForMatch}
-                getBorderColor={getCardColor}
-                getTone={getCardTone}
-                maxValue={maxBarValue}
-                showLocationIcon={showLocationIcon}
-                compactBar={analysisMode === '1X2'}
-              />
-            ))}
-          </View>
-        </View>
-      </ScrollView>
-    </QueryState>
+    <StatisticsAnalysisView
+      {...viewProps}
+      showClassicFallbackNotice={requestedFamily === 'classic' && !classicEnabled}
+    />
   );
 }
-
-const createStyles = (theme: ReturnType<typeof useAppTheme>) =>
-  ({
-    columnLeft: { flex: 1, marginRight: theme.spacing.sm, position: 'relative' },
-    columnLineWrap: {
-      opacity: 0.95,
-      position: 'absolute',
-      top: 0,
-      width: 4,
-      zIndex: 5,
-    },
-    columnRight: { flex: 1, marginLeft: theme.spacing.sm, position: 'relative' },
-    columnsRow: { flex: 1, flexDirection: 'row', marginTop: theme.spacing.lg },
-    content: {
-      paddingBottom: theme.spacing.xxxl,
-      paddingHorizontal: theme.spacing.lg,
-      paddingTop: theme.spacing.md,
-    },
-    lineHelp: {
-      color: theme.colors.textSecondary,
-      fontFamily: theme.fonts.semibold,
-      fontSize: theme.fontSizes.sm,
-      marginBottom: theme.spacing.sm,
-      textAlign: 'center',
-    },
-    lineSection: { alignItems: 'center', marginBottom: theme.spacing.lg },
-    ringColumn: { alignItems: 'center', flex: 1 },
-    ringsRow: {
-      alignItems: 'center',
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      marginBottom: theme.spacing.lg,
-      position: 'relative',
-    },
-    scroll: { backgroundColor: theme.colors.transparent, flex: 1 },
-    section: { marginBottom: theme.spacing.lg },
-    switchBtnPressed: { opacity: 0.7 },
-    switchBtnWrap: {
-      alignItems: 'center',
-      height: Math.round(theme.spacing['4xl']),
-      justifyContent: 'center',
-      left: '50%',
-      position: 'absolute',
-      top: '50%',
-      transform: [
-        { translateX: -Math.round(theme.spacing['2xl']) },
-        { translateY: -Math.round(theme.spacing['2xl']) },
-      ],
-      width: Math.round(theme.spacing['4xl']),
-      zIndex: 10,
-    },
-  }) as const;

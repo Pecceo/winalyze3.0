@@ -16,10 +16,7 @@ import type { AggregatedPlayerStats, CombinedFormationsParams } from '../types';
 
 import { adaptFrequentLineups, adaptOfficialLineups, type NormalizedLineups } from './adapters';
 import { fetchFrequentLineups } from './fetchFrequentLineups';
-import {
-  fetchLineupsWithPlayers,
-  type OfficialLineupsResponse,
-} from './fetchLineupsWithPlayers';
+import { fetchLineupsWithPlayers, type OfficialLineupsResponse } from './fetchLineupsWithPlayers';
 import { fetchPlayerStatsAggregates } from './fetchPlayerStatsAggregates';
 import {
   combinedFrequentKey,
@@ -117,6 +114,10 @@ type NormalizedLineupsResult = {
   source: 'official' | 'frequent';
 };
 
+function isExpectedCombinedError(message: string | null | undefined) {
+  return message === 'lineups_unavailable' || message === 'missing_match';
+}
+
 export function useCombinedLineupsQuery(
   matchData: CombinedFormationsParams['matchData'],
   options?: UseCombinedLineupsOptions,
@@ -130,7 +131,11 @@ export function useCombinedLineupsQuery(
       : null;
 
   const query = useQuery<NormalizedLineupsResult, Error>({
-    queryKey: combinedNormalizedLineupsKey(matchId ?? 'missing', homeId ?? 'missing', awayId ?? 'missing'),
+    queryKey: combinedNormalizedLineupsKey(
+      matchId ?? 'missing',
+      homeId ?? 'missing',
+      awayId ?? 'missing',
+    ),
     enabled: Boolean(matchTeams) && (options?.enabled ?? true),
     queryFn: async ({ signal }: { signal?: AbortSignal }) => {
       if (!matchTeams || !matchId || !homeId || !awayId) {
@@ -144,12 +149,12 @@ export function useCombinedLineupsQuery(
         }
       }
 
-      const frequent = await fetchFrequentLineups(homeId as string | number, awayId as string | number, signal);
-      const normalizedFrequent = adaptFrequentLineups(
-        frequent.home,
-        frequent.away,
-        matchTeams,
+      const frequent = await fetchFrequentLineups(
+        homeId as string | number,
+        awayId as string | number,
+        signal,
       );
+      const normalizedFrequent = adaptFrequentLineups(frequent.home, frequent.away, matchTeams);
       if (normalizedFrequent) {
         return { normalized: normalizedFrequent, source: 'frequent' };
       }
@@ -157,7 +162,10 @@ export function useCombinedLineupsQuery(
     },
     staleTime: 60_000,
     gcTime: 5 * 60_000,
-    retry: 1,
+    retry: (failureCount, error) => {
+      if (isExpectedCombinedError(error?.message)) return false;
+      return failureCount < 1;
+    },
     refetchOnWindowFocus: false,
     refetchOnReconnect: true,
   });
@@ -183,12 +191,18 @@ export function useCombinedLineupsQuery(
 
   useEffect(() => {
     if (!query.error) return;
-    logger.error('Match.PreMatch.Combined.Fetch.Error', {
+    const errorMessage = query.error.message;
+    const payload = {
       matchId,
       homeId,
       awayId,
-      error: query.error.message,
-    });
+      error: errorMessage,
+    };
+    if (isExpectedCombinedError(errorMessage)) {
+      logger.warn('Match.PreMatch.Combined.Fetch.Error', payload);
+      return;
+    }
+    logger.error('Match.PreMatch.Combined.Fetch.Error', payload);
   }, [awayId, homeId, matchId, query.error]);
 
   return query;

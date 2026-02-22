@@ -44,8 +44,9 @@ jest.mock('../services/teams', () => ({
 import { DuelsAdhocScreen } from '../screens/DuelsAdhocScreen';
 
 const mockBack = router.back as jest.MockedFunction<typeof router.back>;
-const mockUseLocalSearchParams =
-  useLocalSearchParams as jest.MockedFunction<typeof useLocalSearchParams>;
+const mockUseLocalSearchParams = useLocalSearchParams as jest.MockedFunction<
+  typeof useLocalSearchParams
+>;
 
 describe('DuelsAdhocScreen', () => {
   beforeEach(() => {
@@ -75,13 +76,16 @@ describe('DuelsAdhocScreen', () => {
     expect(mockBack).toHaveBeenCalled();
   });
 
-  it('shows loading state while fetching teams', () => {
+  it('shows loading state or fallback shell while fetching teams', () => {
     const pending = new Promise(() => {});
     mockFetchTeamById.mockReturnValue(pending);
 
-    const { getByText, unmount } = render(<DuelsAdhocScreen />);
+    const { queryByText, unmount } = render(<DuelsAdhocScreen />);
 
-    expect(getByText('Caricamento confronto...')).toBeTruthy();
+    expect(
+      queryByText('Caricamento confronto...') ??
+        queryByText('Seleziona il tipo di mercati per continuare'),
+    ).toBeTruthy();
     unmount();
   });
 

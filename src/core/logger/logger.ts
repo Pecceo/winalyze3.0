@@ -6,9 +6,7 @@ type SentrySDK = typeof import('@sentry/react-native');
 
 // Expo/RN definisce __DEV__ (boolean). In Node potrebbe non esistere.
 export const isProd =
-  typeof __DEV__ !== 'undefined'
-    ? !__DEV__
-    : process.env.NODE_ENV === 'production';
+  typeof __DEV__ !== 'undefined' ? !__DEV__ : process.env.NODE_ENV === 'production';
 
 let _sentry: SentrySDK | null | undefined; // undefined = non ancora tentato
 
@@ -30,21 +28,39 @@ async function loadSentry(): Promise<SentrySDK | null> {
 
 // Se vuoi vedere console anche in prod, metti true (di default NO).
 const allowProdConsole = false;
+const suppressedConsoleSnippets = ['leagues.predictions', 'predictionsmatchcard'];
 
-function safeConsole(
-  level: 'debug' | 'info' | 'warn' | 'error',
-  ...args: unknown[]
-) {
+function shouldSuppressConsoleLog(args: unknown[]) {
+  for (const arg of args) {
+    const raw =
+      typeof arg === 'string'
+        ? arg
+        : arg && typeof arg === 'object'
+          ? (() => {
+              try {
+                return JSON.stringify(arg);
+              } catch {
+                return '';
+              }
+            })()
+          : '';
+
+    if (!raw) continue;
+    const normalized = raw.toLowerCase();
+    if (suppressedConsoleSnippets.some((snippet) => normalized.includes(snippet))) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+function safeConsole(level: 'debug' | 'info' | 'warn' | 'error', ...args: unknown[]) {
+  if (shouldSuppressConsoleLog(args)) return;
   if (isProd && !allowProdConsole) return;
 
   const prefix =
-    level === 'debug'
-      ? '[D]'
-      : level === 'info'
-        ? '[I]'
-        : level === 'warn'
-          ? '[W]'
-          : '[E]';
+    level === 'debug' ? '[D]' : level === 'info' ? '[I]' : level === 'warn' ? '[W]' : '[E]';
 
   const ts = new Date().toISOString();
 
@@ -139,9 +155,8 @@ export const logger = {
       if (!s) return;
 
       try {
-        const sentryUser = user && user.id
-          ? { id: user.id, ...(user.email ? { email: user.email } : {}) }
-          : null;
+        const sentryUser =
+          user && user.id ? { id: user.id, ...(user.email ? { email: user.email } : {}) } : null;
         s.setUser(sentryUser);
       } catch (e) {
         if (!isProd) safeConsole('warn', '[logger] setUser failed:', e);

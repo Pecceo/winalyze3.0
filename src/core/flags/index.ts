@@ -134,6 +134,12 @@ export function isMatchPreMatchCompareEnabled(): boolean {
   // Convenzione: feature key per la schermata confronto pre-match
   return isFeatureEnabled('match_prematch_compare');
 }
+export function isMatchPreMatchMarketPickerEnabled(): boolean {
+  return isFeatureEnabled('match_prematch_market_picker');
+}
+export function isMatchPreMatchClassicMarketsEnabled(): boolean {
+  return isFeatureEnabled('match_prematch_classic_markets');
+}
 
 // Player
 export function isPlayerFormEnabled(): boolean {

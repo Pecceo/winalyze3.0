@@ -252,8 +252,8 @@ export function usePreMatchCompare(params: UsePreMatchCompareParams) {
   const onChangeFilter = useCallback(
     (mode: FilterMode) => {
       if (mode === filterMode) return;
-      track('Match.PreMatch.Compare.Filter.Changed', { mode });
       setFilterMode(mode);
+      track('Match.PreMatch.Compare.Filter.Changed', { mode });
     },
     [filterMode, setFilterMode],
   );

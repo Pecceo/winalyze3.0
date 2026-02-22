@@ -1,5 +1,7 @@
 import React, { createContext, useContext } from 'react';
 
+import type { MarketFamily } from '@/shared/markets/types';
+
 export type MatchTeamInfo = {
   id: number;
   name?: string | null;
@@ -51,6 +53,8 @@ export type MatchContextValue = {
   loading: boolean;
   matchData: MatchData | null;
   matchEvents: MatchEvents;
+  prematchMarketFamily: MarketFamily | null;
+  setPrematchMarketFamily: (value: MarketFamily | null) => void;
 };
 
 const MatchContext = createContext<MatchContextValue | null>(null);

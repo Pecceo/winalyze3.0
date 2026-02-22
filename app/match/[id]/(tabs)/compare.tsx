@@ -3,12 +3,16 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { useMatchContext } from '@/app-lib/match/MatchContext';
 import { MatchTabFrame } from '@/app-lib/match/MatchTabFrame';
+import { isMatchPreMatchMarketPickerEnabled } from '@/core/flags';
+import { t } from '@/core/i18n';
 import { useAppTheme } from '@/core/theme';
 import { PreMatchCompareScreen } from '@/modules/match/upcoming/compare';
 
 export default function CompareTab() {
   const match = useMatchContext();
   const matchData = match?.matchData;
+  const pickerEnabled = isMatchPreMatchMarketPickerEnabled();
+  const marketFamily = pickerEnabled ? (match?.prematchMarketFamily ?? null) : 'statistics';
   const theme = useAppTheme();
   const styles = useMemo(
     () =>
@@ -20,11 +24,12 @@ export default function CompareTab() {
   );
   return (
     <MatchTabFrame>
-      {matchData ? (
+      {matchData && marketFamily ? (
         <PreMatchCompareScreen
           homeTeamId={String(matchData.home_team_id)}
           awayTeamId={String(matchData.away_team_id)}
           leagueId={String(matchData.league_id)}
+          marketFamily={marketFamily}
           homeTeam={{
             name: matchData.home_team?.name ?? '',
             logo: matchData.home_team?.logo ?? '',
@@ -36,7 +41,14 @@ export default function CompareTab() {
         />
       ) : (
         <View style={styles.center}>
-          <Text style={styles.message}>Partita non disponibile</Text>
+          <Text style={styles.message}>
+            {matchData
+              ? t(
+                  'match.prematch.marketPicker.waitingSelection',
+                  'Seleziona il tipo di mercati per continuare',
+                )
+              : t('match.prematch.marketPicker.matchUnavailable', 'Partita non disponibile')}
+          </Text>
         </View>
       )}
     </MatchTabFrame>

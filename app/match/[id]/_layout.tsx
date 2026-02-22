@@ -11,8 +11,11 @@ import {
   MatchProvider,
 } from '@/app-lib/match/MatchContext';
 import { MatchHeader } from '@/app-lib/match/MatchHeader';
+import { isMatchPreMatchMarketPickerEnabled } from '@/core/flags';
 import { supabase } from '@/core/supabase';
 import { useAppTheme } from '@/core/theme';
+import { MarketFamilyPickerModal } from '@/shared/components/MarketFamilyPickerModal';
+import type { MarketFamily } from '@/shared/markets/types';
 
 export default function MatchDetailLayout() {
   const { id } = useLocalSearchParams();
@@ -25,6 +28,8 @@ export default function MatchDetailLayout() {
     home: [],
     away: [],
   });
+  const [prematchMarketFamily, setPrematchMarketFamily] = useState<MarketFamily | null>(null);
+  const pickerEnabled = isMatchPreMatchMarketPickerEnabled();
   const styles = useMemo(
     () =>
       StyleSheet.create({
@@ -203,6 +208,26 @@ export default function MatchDetailLayout() {
     fetchMatchData();
   }, [matchId]);
 
+  useEffect(() => {
+    setPrematchMarketFamily(null);
+  }, [matchId]);
+
+  const statusValue = String(matchData?.status ?? '')
+    .trim()
+    .toUpperCase();
+  const isFinished =
+    statusValue === 'FT' ||
+    statusValue === 'AET' ||
+    statusValue === 'PEN' ||
+    statusValue.startsWith('FT');
+
+  useEffect(() => {
+    if (!matchData || isFinished) return;
+    if (!pickerEnabled) {
+      setPrematchMarketFamily('statistics');
+    }
+  }, [isFinished, matchData, pickerEnabled]);
+
   if (loading) {
     return (
       <View style={styles.root}>
@@ -229,15 +254,6 @@ export default function MatchDetailLayout() {
     );
   }
 
-  const statusValue = String(matchData.status ?? '')
-    .trim()
-    .toUpperCase();
-  const isFinished =
-    statusValue === 'FT' ||
-    statusValue === 'AET' ||
-    statusValue === 'PEN' ||
-    statusValue.startsWith('FT');
-
   return (
     <View style={styles.root}>
       <MatchProvider
@@ -247,12 +263,18 @@ export default function MatchDetailLayout() {
           loading,
           matchData,
           matchEvents,
+          prematchMarketFamily,
+          setPrematchMarketFamily,
         }}
       >
         <MatchHeader />
         <View style={styles.flex}>
           <Slot />
         </View>
+        <MarketFamilyPickerModal
+          visible={!isFinished && pickerEnabled && prematchMarketFamily === null}
+          onSelect={setPrematchMarketFamily}
+        />
       </MatchProvider>
     </View>
   );

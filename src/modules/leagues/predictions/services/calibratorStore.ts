@@ -1,6 +1,7 @@
 // File: src/modules/leagues/predictions/services/calibratorStore.ts
 // Description: Runtime calibrator loading/caching + prediction probability calibration.
 
+import { logger } from '@/core/logger/logger';
 import type { SupabaseClientType } from '@/core/supabase';
 
 import { fromModel, identityCalibrator, isIsotonicModel, type Calibrator } from './calibration';
@@ -248,7 +249,7 @@ export class CalibratorStore {
       const rows = (Array.isArray(data) ? data : []) as PredictionCalibratorRow[];
       return buildRuntimeCalibrators(rows, this.minSampleSize);
     } catch (err) {
-      console.error('[leagues.predictions.calibratorStore] loadFromDb failed', {
+      logger.error('[leagues.predictions.calibratorStore] loadFromDb failed', {
         relation: 'prediction_calibrators',
         minSampleSize: this.minSampleSize,
         error: err instanceof Error ? err.message : String(err),

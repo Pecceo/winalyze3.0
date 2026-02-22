@@ -14,6 +14,12 @@ export type AnalyticsClientLike = {
 };
 
 let client: AnalyticsClientLike | null = null;
+const suppressedDevEventPrefixes = ['Leagues.Predictions.'];
+
+function shouldSuppressAnalyticsConsole(event: EventName) {
+  const normalized = event.toLowerCase();
+  return suppressedDevEventPrefixes.some((prefix) => normalized.startsWith(prefix.toLowerCase()));
+}
 
 export function setAnalyticsClient(next: AnalyticsClientLike | null) {
   client = next;
@@ -29,7 +35,7 @@ export function track(event: EventName, props?: Record<string, unknown>) {
   } catch {
     // fall-through to console in dev
   }
-  if (process.env.NODE_ENV !== 'production') {
+  if (process.env.NODE_ENV !== 'production' && !shouldSuppressAnalyticsConsole(event)) {
     // eslint-disable-next-line no-console
     console.info('[Analytics]', event, props ?? {});
   }

@@ -24,6 +24,58 @@ type MatchStatisticsResponse = PostgrestSingleResponse<
   Database['public']['Tables']['match_statistics']['Row']
 >;
 
+type UnknownErrorInfo = {
+  message: string;
+  name?: string;
+  code?: string;
+  details?: string;
+  hint?: string;
+};
+
+function getUnknownErrorInfo(error: unknown): UnknownErrorInfo {
+  if (error instanceof Error) {
+    return {
+      message: error.message,
+      name: error.name,
+    };
+  }
+
+  if (error && typeof error === 'object') {
+    const obj = error as Record<string, unknown>;
+    const message =
+      typeof obj.message === 'string'
+        ? obj.message
+        : (() => {
+            try {
+              return JSON.stringify(obj);
+            } catch {
+              return '[unserializable-error-object]';
+            }
+          })();
+
+    return {
+      message,
+      name: typeof obj.name === 'string' ? obj.name : undefined,
+      code: typeof obj.code === 'string' ? obj.code : undefined,
+      details: typeof obj.details === 'string' ? obj.details : undefined,
+      hint: typeof obj.hint === 'string' ? obj.hint : undefined,
+    };
+  }
+
+  return { message: String(error) };
+}
+
+function isNoRowsSingleError(info: UnknownErrorInfo) {
+  if (info.code === 'PGRST116') return true;
+  const details = (info.details ?? '').toLowerCase();
+  const message = info.message.toLowerCase();
+  return (
+    details.includes('0 rows') ||
+    message.includes('json object requested') ||
+    message.includes('no rows')
+  );
+}
+
 // Helpers: genera un AbortSignal che si annulla su timeout o su segnale esterno.
 function createAbortSignalWithTimeout(timeoutMs: number, externalSignal?: AbortSignal) {
   const controller = new AbortController();
@@ -90,22 +142,36 @@ export async function getMatchStatistics(
   }
 
   if (resp.error) {
+    const errorInfo = getUnknownErrorInfo(resp.error);
     const isAbortError =
-      (resp.error as { name?: string; message?: string })?.name === 'AbortError' ||
-      (resp.error as { message?: string })?.message === 'AbortError' ||
-      (resp.error as { message?: string })?.message === 'timeout';
+      errorInfo.name === 'AbortError' ||
+      errorInfo.message === 'AbortError' ||
+      errorInfo.message === 'timeout';
+
     if (isAbortError) {
       logger.info(`${MATCH_STATISTICS_SCOPE}.Fetch.Abort`, { fixtureId: fixtureIdStr });
       return [];
     }
+
+    if (isNoRowsSingleError(errorInfo)) {
+      logger.info(`${MATCH_STATISTICS_SCOPE}.Fetch.Empty`, {
+        fixtureId: fixtureIdStr,
+        reason: 'no_rows',
+      });
+      return [];
+    }
+
     logger.error(`${MATCH_STATISTICS_SCOPE}.Fetch.Error`, {
       fixtureId: fixtureIdStr,
-      error: String(resp.error),
+      error: errorInfo.message,
+      code: errorInfo.code,
+      details: errorInfo.details,
+      hint: errorInfo.hint,
     });
     track(`${MATCH_STATISTICS_SCOPE}.Error`, {
       fixtureId: fixtureIdStr,
       code: 'fetch',
-      msg: String(resp.error),
+      msg: errorInfo.message,
     });
     return [];
   }

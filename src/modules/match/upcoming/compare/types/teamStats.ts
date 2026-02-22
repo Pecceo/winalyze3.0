@@ -15,6 +15,8 @@ export const TEAM_STATS_NUMERIC_FIELDS = [
   'avg_shots_on_target_against',
   'avg_fouls_for',
   'avg_fouls_against',
+  'avg_goals_for',
+  'avg_goals_against',
   'avg_tackles_for',
   'avg_tackles_against',
   'avg_offsides_for',
@@ -28,6 +30,7 @@ export const TEAM_STATS_NUMERIC_FIELDS = [
   'avg_saves_for',
   'avg_saves_against',
   'avg_possession',
+  'matches_played',
 ] as const;
 
 type TeamStatsField = (typeof TEAM_STATS_NUMERIC_FIELDS)[number];
@@ -45,6 +48,8 @@ export const defaultTeamStats: TeamStats = {
   avg_shots_on_target_against: 0,
   avg_fouls_for: 0,
   avg_fouls_against: 0,
+  avg_goals_for: 0,
+  avg_goals_against: 0,
   avg_tackles_for: 0,
   avg_tackles_against: 0,
   avg_offsides_for: 0,
@@ -58,6 +63,7 @@ export const defaultTeamStats: TeamStats = {
   avg_saves_for: 0,
   avg_saves_against: 0,
   avg_possession: 0,
+  matches_played: 0,
 };
 
 export function sanitizeTeamStats(stats?: Partial<TeamStats> | null): TeamStats | null {

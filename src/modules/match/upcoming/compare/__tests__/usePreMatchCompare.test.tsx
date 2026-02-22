@@ -30,6 +30,8 @@ const makeStats = (over: Partial<import('../types/teamStats').TeamStats> = {}) =
   avg_shots_on_target_against: 4,
   avg_fouls_for: 12,
   avg_fouls_against: 14,
+  avg_goals_for: 1.4,
+  avg_goals_against: 1.1,
   avg_tackles_for: 16,
   avg_tackles_against: 10,
   avg_offsides_for: 2,
@@ -43,6 +45,7 @@ const makeStats = (over: Partial<import('../types/teamStats').TeamStats> = {}) =
   avg_saves_for: 3,
   avg_saves_against: 2.5,
   avg_possession: 55,
+  matches_played: 30,
   ...over,
 });
 

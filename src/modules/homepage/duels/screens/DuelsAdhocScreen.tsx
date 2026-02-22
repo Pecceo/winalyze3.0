@@ -11,8 +11,11 @@ import { Button, SegmentedButtons, Surface, TouchableRipple } from 'react-native
 import { z } from 'zod';
 
 import { track } from '@/src/core/analytics';
+import { isMatchPreMatchMarketPickerEnabled } from '@/src/core/flags';
 import { t } from '@/src/core/i18n';
 import { logger } from '@/src/core/logger/logger';
+import { MarketFamilyPickerModal } from '@/src/shared/components/MarketFamilyPickerModal';
+import type { MarketFamily } from '@/src/shared/markets/types';
 
 import { COLORS, RADII, SPACING, TYPO } from '../constants';
 import { DUELS_SCOPE } from '../constants/scope';
@@ -50,26 +53,26 @@ export function DuelsAdhocScreen() {
       typeof params.homeTeamId === 'string'
         ? params.homeTeamId
         : Array.isArray(params.homeTeamId)
-        ? params.homeTeamId[0]
-        : undefined,
+          ? params.homeTeamId[0]
+          : undefined,
     awayTeamId:
       typeof params.awayTeamId === 'string'
         ? params.awayTeamId
         : Array.isArray(params.awayTeamId)
-        ? params.awayTeamId[0]
-        : undefined,
+          ? params.awayTeamId[0]
+          : undefined,
     homeLeagueId:
       typeof params.homeLeagueId === 'string'
         ? params.homeLeagueId
         : Array.isArray(params.homeLeagueId)
-        ? params.homeLeagueId[0]
-        : undefined,
+          ? params.homeLeagueId[0]
+          : undefined,
     awayLeagueId:
       typeof params.awayLeagueId === 'string'
         ? params.awayLeagueId
         : Array.isArray(params.awayLeagueId)
-        ? params.awayLeagueId[0]
-        : undefined,
+          ? params.awayLeagueId[0]
+          : undefined,
   });
 
   const [activeTab, setActiveTab] = useState<'confronta' | 'analisi'>('confronta');
@@ -85,6 +88,8 @@ export function DuelsAdhocScreen() {
   } | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [marketFamily, setMarketFamily] = useState<MarketFamily | null>(null);
+  const pickerEnabled = isMatchPreMatchMarketPickerEnabled();
 
   const sameLeague = useMemo(
     () =>
@@ -98,12 +103,24 @@ export function DuelsAdhocScreen() {
     () => (parsed.success ? String(parsed.data.homeLeagueId ?? '') : ''),
     [parsed.success, parsed.data],
   );
+  const paramsHomeTeamId = parsed.success ? String(parsed.data.homeTeamId) : '';
+  const paramsAwayTeamId = parsed.success ? String(parsed.data.awayTeamId) : '';
 
   useEffect(() => {
+    const buildFallbackTeam = (id: string) => ({
+      id: String(id),
+      name: `Team ${id}`,
+      logo: null,
+    });
+
     async function run(p: { homeTeamId: string; awayTeamId: string }) {
       try {
         setLoading(true);
         setError(null);
+        setHomeTeam(buildFallbackTeam(p.homeTeamId));
+        setAwayTeam(buildFallbackTeam(p.awayTeamId));
+        setLoading(false);
+
         const [h, a] = await Promise.all([
           fetchTeamById(String(p.homeTeamId)),
           fetchTeamById(String(p.awayTeamId)),
@@ -112,18 +129,28 @@ export function DuelsAdhocScreen() {
         setAwayTeam(a);
       } catch {
         setError(hd('compare.error', 'Si e verificato un errore durante il caricamento dei dati'));
-      } finally {
-        setLoading(false);
       }
     }
 
-    if (!parsed.success) {
+    if (!paramsHomeTeamId || !paramsAwayTeamId) {
       setError(hd('compare.missingIds', 'ID squadre mancanti'));
       setLoading(false);
       return;
     }
-    run({ homeTeamId: String(parsed.data.homeTeamId), awayTeamId: String(parsed.data.awayTeamId) });
-  }, [parsed.success]);
+    run({ homeTeamId: paramsHomeTeamId, awayTeamId: paramsAwayTeamId });
+  }, [paramsAwayTeamId, paramsHomeTeamId]);
+
+  useEffect(() => {
+    if (!paramsHomeTeamId || !paramsAwayTeamId) {
+      setMarketFamily(null);
+      return;
+    }
+    if (!pickerEnabled) {
+      setMarketFamily('statistics');
+      return;
+    }
+    setMarketFamily(null);
+  }, [paramsAwayTeamId, paramsHomeTeamId, pickerEnabled]);
 
   // Effetti (useEffect): tracking ingresso screen
   useEffect(() => {
@@ -152,8 +179,7 @@ export function DuelsAdhocScreen() {
     return (
       <View style={styles.centered}>
         <Text style={error ? styles.error : styles.muted}>
-          {error ??
-            hd('compare.error.dataUnavailable', 'Dati delle squadre non disponibili')}
+          {error ?? hd('compare.error.dataUnavailable', 'Dati delle squadre non disponibili')}
         </Text>
         <Button
           mode="contained"
@@ -264,14 +290,26 @@ export function DuelsAdhocScreen() {
           <View style={styles.panel}>
             {/* Tabs Confronta/Analisi già presenti */}
             {activeTab === 'confronta' ? (
-              <PreMatchCompareScreenLazy
-                homeTeamId={String(homeTeam.id)}
-                awayTeamId={String(awayTeam.id)}
-                leagueId={leagueIdToUse}
-                homeTeam={{ name: homeTeam.name, logo: homeTeam.logo ?? '' }}
-                awayTeam={{ name: awayTeam.name, logo: awayTeam.logo ?? '' }}
-              />
-            ) : (
+              marketFamily ? (
+                <PreMatchCompareScreenLazy
+                  homeTeamId={String(homeTeam.id)}
+                  awayTeamId={String(awayTeam.id)}
+                  leagueId={leagueIdToUse}
+                  marketFamily={marketFamily}
+                  homeTeam={{ name: homeTeam.name, logo: homeTeam.logo ?? '' }}
+                  awayTeam={{ name: awayTeam.name, logo: awayTeam.logo ?? '' }}
+                />
+              ) : (
+                <View style={styles.centered}>
+                  <Text style={styles.muted}>
+                    {t(
+                      'match.prematch.marketPicker.waitingSelection',
+                      'Seleziona il tipo di mercati per continuare',
+                    )}
+                  </Text>
+                </View>
+              )
+            ) : marketFamily ? (
               <PreMatchAnalysisScreenLazy
                 homeTeam={{
                   id: String(homeTeam.id),
@@ -284,7 +322,17 @@ export function DuelsAdhocScreen() {
                   logo: awayTeam.logo ?? '',
                 }}
                 leagueId={leagueIdToUse}
+                marketFamily={marketFamily}
               />
+            ) : (
+              <View style={styles.centered}>
+                <Text style={styles.muted}>
+                  {t(
+                    'match.prematch.marketPicker.waitingSelection',
+                    'Seleziona il tipo di mercati per continuare',
+                  )}
+                </Text>
+              </View>
             )}
 
             {/* Sezione Ufficiali / Prova sempre disponibile */}
@@ -310,11 +358,14 @@ export function DuelsAdhocScreen() {
                   awayTeam: { name: awayTeam.name, logo: awayTeam.logo ?? '' },
                 }}
               />
-
             </View>
           </View>
         </Suspense>
       </ScrollView>
+      <MarketFamilyPickerModal
+        visible={pickerEnabled && marketFamily === null}
+        onSelect={setMarketFamily}
+      />
     </View>
   );
 }
@@ -332,7 +383,11 @@ const styles = StyleSheet.create({
     padding: SPACING.md,
   },
   headerBack: { color: COLORS.text, fontSize: 20, fontWeight: 'bold' },
-  headerBackButton: { borderRadius: 16, paddingHorizontal: SPACING.xs, paddingVertical: SPACING.xs },
+  headerBackButton: {
+    borderRadius: 16,
+    paddingHorizontal: SPACING.xs,
+    paddingVertical: SPACING.xs,
+  },
   headerSpacer: { width: 24 },
   headerTitle: {
     color: COLORS.text,

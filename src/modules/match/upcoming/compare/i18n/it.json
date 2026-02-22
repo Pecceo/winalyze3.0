@@ -52,5 +52,28 @@
   "summary": {
     "title": "Tabella Riassuntiva Valori Attesi",
     "stat": "Statistica"
+  },
+  "classic": {
+    "markets": {
+      "doubleChance": "Doppia Chance",
+      "multigolMatch": "Multigol Partita",
+      "multigolTeam": "Multigol Squadra"
+    },
+    "combo": {
+      "selector": "Seleziona combo"
+    },
+    "comboChance": {
+      "selector": "Seleziona combo chance"
+    },
+    "controls": {
+      "period": "Periodo",
+      "uo_match_label": "Partita intera",
+      "uo_full_label": "Partita",
+      "uo_first_half_label": "Primo tempo",
+      "uo_1t_label": "1T",
+      "line_match": "Linea {{line}}",
+      "line_team": "Linea squadra {{line}}",
+      "line_multigol": "Linea multigol {{line}}"
+    }
   }
 }

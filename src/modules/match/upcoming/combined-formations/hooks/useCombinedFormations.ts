@@ -29,6 +29,10 @@ import { getOpponentStatValueForSelected, getPlayerStatValue } from '../utils/st
 const SCOPE = 'Match.PreMatch.Combined';
 const EMPTY_STATS: AggregatedPlayerStats = {};
 
+function isExpectedCombinedError(error: string | null | undefined) {
+  return error === 'lineups_unavailable' || error === 'missing_match';
+}
+
 export function useCombinedFormations({ matchData }: CombinedFormationsParams) {
   const [activeStatType, setActiveStatType] = useState<StatType>('FALLI_FATTI');
   const [isX90Mode, setIsX90Mode] = useState(false);
@@ -171,13 +175,20 @@ export function useCombinedFormations({ matchData }: CombinedFormationsParams) {
 
   useEffect(() => {
     if (!lineupsQuery.isError || !rawError) return;
-    logger.error(`${SCOPE}.Fetch.Error`, {
+    const payload = {
       matchId: matchData?.id ?? null,
       homeTeamId: matchData?.home_team_id ?? null,
       awayTeamId: matchData?.away_team_id ?? null,
       error: rawError,
       source: lineupsSource,
-    });
+    };
+
+    if (isExpectedCombinedError(rawError)) {
+      logger.warn(`${SCOPE}.Fetch.Error`, payload);
+      return;
+    }
+
+    logger.error(`${SCOPE}.Fetch.Error`, payload);
     track(`${SCOPE}.Fetch.Error`, {
       matchId: matchData?.id ?? null,
       source: lineupsSource,

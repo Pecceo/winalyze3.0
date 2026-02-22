@@ -61,6 +61,19 @@ const resources: Record<Locale, { translation: Record<string, string> }> = {
       'match.prematch.compare.labels.expectedValues': 'Valori Attesi',
       'match.prematch.compare.summary.title': 'Tabella Riassuntiva Valori Attesi',
       'match.prematch.compare.summary.stat': 'Statistica',
+      'match.prematch.marketPicker.title': 'Scegli i mercati da visualizzare',
+      'match.prematch.marketPicker.description':
+        'La scelta si applica alle tab Compare e Analysis per questa sessione.',
+      'match.prematch.marketPicker.classic.title': 'Mercati classici',
+      'match.prematch.marketPicker.classic.subtitle': '1X2, Doppia Chance, DNB, BTTS, U/O, Combo',
+      'match.prematch.marketPicker.statistics.title': 'Mercati statistici',
+      'match.prematch.marketPicker.statistics.subtitle':
+        'Falli, tiri, fuorigioco, corner, possesso e altre metriche',
+      'match.prematch.marketPicker.waitingSelection': 'Seleziona il tipo di mercati per continuare',
+      'match.prematch.marketPicker.matchUnavailable': 'Partita non disponibile',
+      'match.prematch.classic.fallback.title': 'Mercati classici temporaneamente non disponibili',
+      'match.prematch.classic.fallback.description':
+        'Mostriamo i mercati statistici per questa visualizzazione.',
 
       // Match - Ball Coordinates
       'match.ballCoordinates.disabled': 'Coordinate tiri non disponibili',
@@ -303,6 +316,18 @@ const resources: Record<Locale, { translation: Record<string, string> }> = {
       'match.prematch.compare.labels.expectedValues': 'Expected Values',
       'match.prematch.compare.summary.title': 'Expected Values Summary Table',
       'match.prematch.compare.summary.stat': 'Statistic',
+      'match.prematch.marketPicker.title': 'Choose which markets to view',
+      'match.prematch.marketPicker.description':
+        'This selection applies to the Compare and Analysis tabs for this session.',
+      'match.prematch.marketPicker.classic.title': 'Classic markets',
+      'match.prematch.marketPicker.classic.subtitle': '1X2, Double Chance, DNB, BTTS, O/U, Combo',
+      'match.prematch.marketPicker.statistics.title': 'Statistics markets',
+      'match.prematch.marketPicker.statistics.subtitle':
+        'Fouls, shots, offsides, corners, possession and more',
+      'match.prematch.marketPicker.waitingSelection': 'Select market type to continue',
+      'match.prematch.marketPicker.matchUnavailable': 'Match not available',
+      'match.prematch.classic.fallback.title': 'Classic markets are temporarily unavailable',
+      'match.prematch.classic.fallback.description': 'Showing statistics markets for this view.',
 
       // Match - Ball Coordinates
       'match.ballCoordinates.disabled': 'Shot coordinates unavailable',

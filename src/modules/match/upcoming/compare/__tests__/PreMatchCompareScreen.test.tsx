@@ -16,6 +16,7 @@ const mockIsEnabled = jest.fn();
 
 jest.mock('@/core/flags', () => ({
   isMatchPreMatchCompareEnabled: () => mockIsEnabled(),
+  isMatchPreMatchClassicMarketsEnabled: () => true,
 }));
 
 jest.mock('@/core/analytics', () => ({ track: jest.fn() }));

@@ -22,6 +22,9 @@ type Props = {
   strokeWidth?: number;
   valueFormatter?: (value: number) => string;
   segments?: { value: number; color: string }[];
+  showLabel?: boolean;
+  labelPosition?: 'top' | 'bottom';
+  showValue?: boolean;
 };
 
 export function ExpectedRing({
@@ -34,6 +37,9 @@ export function ExpectedRing({
   strokeWidth = DEFAULT_STROKE,
   valueFormatter,
   segments,
+  showLabel = true,
+  labelPosition = 'bottom',
+  showValue = true,
 }: Props) {
   const theme = useAppTheme();
   const styles = StyleSheet.create({
@@ -42,6 +48,13 @@ export function ExpectedRing({
       fontFamily: theme.fonts.medium,
       fontSize: theme.fontSizes.xs,
       marginTop: theme.spacing.xs,
+      textAlign: 'center',
+    },
+    labelTop: {
+      color: theme.colors.textSecondary,
+      fontFamily: theme.fonts.medium,
+      fontSize: theme.fontSizes.xs,
+      marginBottom: theme.spacing.xs,
       textAlign: 'center',
     },
     root: { alignItems: 'center' },
@@ -86,6 +99,11 @@ export function ExpectedRing({
       accessibilityRole="text"
       accessibilityLabel={`${label}: ${displayValue}`}
     >
+      {showLabel && labelPosition === 'top' ? (
+        <Text style={styles.labelTop} numberOfLines={2}>
+          {label}
+        </Text>
+      ) : null}
       <View style={{ height: size, width: size }}>
         <SvgBase width={size} height={size} style={{ transform: [{ rotate: '-90deg' }] }}>
           <Circle
@@ -125,13 +143,17 @@ export function ExpectedRing({
             />
           )}
         </SvgBase>
-        <View style={styles.valueWrap}>
-          <Text style={styles.valueText}>{displayValue}</Text>
-        </View>
+        {showValue ? (
+          <View style={styles.valueWrap}>
+            <Text style={styles.valueText}>{displayValue}</Text>
+          </View>
+        ) : null}
       </View>
-      <Text style={styles.label} numberOfLines={2}>
-        {label}
-      </Text>
+      {showLabel && labelPosition === 'bottom' ? (
+        <Text style={styles.label} numberOfLines={2}>
+          {label}
+        </Text>
+      ) : null}
     </View>
   );
 }

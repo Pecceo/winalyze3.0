@@ -4,6 +4,7 @@
 import i18next from 'i18next';
 
 import { t } from '@/core/i18n';
+import { logger } from '@/core/logger/logger';
 
 import de from './de.json';
 import en from './en.json';
@@ -28,7 +29,7 @@ export function registerPredictionsI18n() {
     i18next.addResourceBundle('pt', PREDICTIONS_I18N_NAMESPACE, pt, true, true);
     registered = true;
   } catch (err) {
-    console.warn('i18n registration failed for predictions translations:', err);
+    logger.warn('[leagues.predictions.i18n] registration failed', err);
   }
 }
 

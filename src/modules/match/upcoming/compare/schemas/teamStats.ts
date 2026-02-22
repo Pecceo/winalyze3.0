@@ -22,6 +22,8 @@ export const TeamStatsSchema = z
     avg_shots_on_target_against: numericStat,
     avg_fouls_for: numericStat,
     avg_fouls_against: numericStat,
+    avg_goals_for: numericStat,
+    avg_goals_against: numericStat,
     avg_tackles_for: numericStat,
     avg_tackles_against: numericStat,
     avg_offsides_for: numericStat,
@@ -35,5 +37,6 @@ export const TeamStatsSchema = z
     avg_saves_for: numericStat,
     avg_saves_against: numericStat,
     avg_possession: numericStat,
+    matches_played: numericStat,
   })
   .strict();

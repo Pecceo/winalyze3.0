@@ -52,5 +52,28 @@
   "summary": {
     "title": "Expected Values Summary Table",
     "stat": "Statistic"
+  },
+  "classic": {
+    "markets": {
+      "doubleChance": "Double Chance",
+      "multigolMatch": "Match Multigoal",
+      "multigolTeam": "Team Multigoal"
+    },
+    "combo": {
+      "selector": "Select combo"
+    },
+    "comboChance": {
+      "selector": "Select combo chance"
+    },
+    "controls": {
+      "period": "Period",
+      "uo_match_label": "Full match",
+      "uo_full_label": "Match",
+      "uo_first_half_label": "First half",
+      "uo_1t_label": "1H",
+      "line_match": "Line {{line}}",
+      "line_team": "Team line {{line}}",
+      "line_multigol": "Multigoal line {{line}}"
+    }
   }
 }

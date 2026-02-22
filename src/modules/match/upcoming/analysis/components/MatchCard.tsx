@@ -77,12 +77,16 @@ function MatchCardBase({
           : theme.colors.surfaceAlt;
   const useDarkIcon = tone === 'success' || tone === 'warning';
   const iconSource = isHomeTeam
-    ? useDarkIcon
-      ? HOME_ICON_BLACK
-      : HOME_ICON_WHITE
-    : useDarkIcon
-      ? AWAY_ICON_BLACK
-      : AWAY_ICON_WHITE;
+    ? showLocationIcon
+      ? HOME_ICON_WHITE
+      : useDarkIcon
+        ? HOME_ICON_BLACK
+        : HOME_ICON_WHITE
+    : showLocationIcon
+      ? AWAY_ICON_WHITE
+      : useDarkIcon
+        ? AWAY_ICON_BLACK
+        : AWAY_ICON_WHITE;
 
   const safeMax = Number.isFinite(maxValue) && maxValue > 0 ? maxValue : 1;
   const ratio =

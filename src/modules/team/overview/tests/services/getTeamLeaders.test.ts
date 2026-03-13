@@ -36,6 +36,8 @@ describe('getTeamLeaders', () => {
         data: [
           {
             player_id: 1,
+            league_id: 99,
+            season_id: 2024,
             matches_played: 10,
             total_goals: 5,
             total_assists: 1,
@@ -44,6 +46,8 @@ describe('getTeamLeaders', () => {
           },
           {
             player_id: 2,
+            league_id: 99,
+            season_id: 2024,
             matches_played: 6,
             total_goals: 2,
             total_assists: 4,
@@ -52,6 +56,8 @@ describe('getTeamLeaders', () => {
           },
           {
             player_id: 3,
+            league_id: 99,
+            season_id: 2024,
             matches_played: 4,
             total_goals: 10,
             total_assists: 10,
@@ -63,7 +69,11 @@ describe('getTeamLeaders', () => {
       },
     });
 
-    const leaders = await getTeamLeaders('10', 99);
+    const leaders = await getTeamLeaders('10', {
+      mode: 'single',
+      pairs: [{ leagueId: 99, seasonId: 2024 }],
+      cacheKey: 'single:99:2024',
+    });
 
     const goalsLeader = leaders.find((l) => l.metric === 'goals');
     const assistsLeader = leaders.find((l) => l.metric === 'assists');
@@ -84,7 +94,11 @@ describe('getTeamLeaders', () => {
 
   it('returns [] on query error', async () => {
     setSupabaseScenario({ result: { data: null, error: new Error('db') } });
-    const leaders = await getTeamLeaders('10');
+    const leaders = await getTeamLeaders('10', {
+      mode: 'all',
+      pairs: [],
+      cacheKey: 'all:none',
+    });
     expect(leaders).toEqual([]);
   });
 });

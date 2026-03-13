@@ -6,8 +6,15 @@
 export const queryKeys = {
   player: {
     form: {
-      matches: (playerId: string | number, teamId?: string | number | null) =>
-        ['player', String(playerId), 'form', 'matches', String(teamId ?? 'all')] as const,
+      matches: (playerId: string | number, teamId?: string | number | null, scopeKey?: string) =>
+        [
+          'player',
+          String(playerId),
+          'form',
+          'matches',
+          String(teamId ?? 'all'),
+          String(scopeKey ?? 'all:none'),
+        ] as const,
       matchStats: (fixtureId: string | number, playerId: string | number) =>
         ['player', String(playerId), 'form', 'match-stats', String(fixtureId)] as const,
     },

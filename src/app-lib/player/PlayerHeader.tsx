@@ -5,12 +5,22 @@ import {
   ArrowLeft,
   BicepsFlexed,
   CalendarClock,
+  ChevronDown,
   Home,
   PencilLine,
   PencilOff,
 } from 'lucide-react-native';
-import React, { useMemo } from 'react';
-import { StyleSheet, View, type ColorValue, type StyleProp, type ViewStyle } from 'react-native';
+import React, { useMemo, useState } from 'react';
+import {
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+  type ColorValue,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 import { IconButton } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -19,6 +29,7 @@ import { Text, useAppTheme } from '@/core/theme';
 import { t } from '@/src/core/i18n';
 import { isHttpUrl } from '@/src/shared/utils/url';
 
+import { pd } from './i18n/register';
 import { usePlayerContext } from './PlayerContext';
 
 const normalizeHexColor = (value?: string | null): string | undefined => {
@@ -46,6 +57,10 @@ const withAlpha = (hex: string, alpha: number): string => {
 export function PlayerHeader() {
   const context = usePlayerContext();
   const playerData = context?.playerData;
+  const competitionOptions = context?.competitionOptions ?? [];
+  const selectedCompetitionId = context?.selectedCompetitionId ?? null;
+  const canSelectCompetition = competitionOptions.length > 0;
+  const [competitionModalVisible, setCompetitionModalVisible] = useState(false);
   const theme = useAppTheme();
   const insets = useSafeAreaInsets();
 
@@ -82,6 +97,14 @@ export function PlayerHeader() {
   const detailedPositionLabel = playerData?.detailed_position?.name
     ? translateDetailedPosition(playerData.detailed_position?.name)
     : null;
+  const selectedCompetitionLabel = useMemo(() => {
+    if (selectedCompetitionId === null) {
+      return pd('header.competitionAll', 'Tutte le competizioni');
+    }
+    const selected =
+      competitionOptions.find((option) => option.leagueId === selectedCompetitionId) ?? null;
+    return selected?.leagueName ?? pd('header.competitionAll', 'Tutte le competizioni');
+  }, [competitionOptions, selectedCompetitionId]);
 
   if (!playerData) {
     return null;
@@ -137,6 +160,69 @@ export function PlayerHeader() {
       fontSize: theme.fontSizes.xs,
       letterSpacing: 0.6,
     },
+    competitionBackdrop: {
+      alignItems: 'center',
+      backgroundColor: 'rgba(0, 0, 0, 0.64)',
+      flex: 1,
+      justifyContent: 'center',
+      paddingHorizontal: theme.spacing.lg,
+      paddingVertical: theme.spacing.xl,
+    },
+    competitionList: {
+      paddingBottom: theme.spacing.md,
+      paddingTop: theme.spacing.xs,
+    },
+    competitionModalCard: {
+      backgroundColor: theme.colors.surface,
+      borderColor: theme.colors.border,
+      borderRadius: theme.radius.lg,
+      borderWidth: StyleSheet.hairlineWidth,
+      maxHeight: '70%',
+      width: '100%',
+    },
+    competitionModalTitle: {
+      color: theme.colors.textPrimary,
+      fontFamily: theme.fonts.semibold,
+      fontSize: theme.fontSizes.md,
+      paddingHorizontal: theme.spacing.md,
+      paddingTop: theme.spacing.md,
+    },
+    competitionOption: {
+      paddingHorizontal: theme.spacing.md,
+      paddingVertical: theme.spacing.sm,
+    },
+    competitionOptionActive: {
+      backgroundColor: theme.colors.surfaceAlt,
+    },
+    competitionOptionText: {
+      color: theme.colors.textPrimary,
+      fontSize: theme.fontSizes.md,
+    },
+    competitionOptionTextActive: {
+      fontFamily: theme.fonts.semibold,
+    },
+    competitionPill: {
+      alignItems: 'center',
+      alignSelf: 'center',
+      backgroundColor: withAlpha(textPrimary, 0.14),
+      borderColor: withAlpha(textPrimary, 0.36),
+      borderRadius: theme.radius.pill,
+      borderWidth: StyleSheet.hairlineWidth,
+      flexDirection: 'row',
+      gap: theme.spacing.xs,
+      marginTop: 2,
+      maxWidth: '100%',
+      paddingHorizontal: theme.spacing.sm,
+      paddingVertical: 4,
+    },
+    competitionPillDisabled: {
+      opacity: 0.72,
+    },
+    competitionPillText: {
+      color: textPrimary,
+      fontFamily: theme.fonts.semibold,
+      fontSize: theme.fontSizes.sm,
+    },
     countryFlag: {
       borderRadius: Math.round(flagIconSize / 2),
       height: flagIconSize,
@@ -169,6 +255,7 @@ export function PlayerHeader() {
       alignItems: 'center',
       flexDirection: 'row',
       justifyContent: 'center',
+      marginTop: 4,
     },
     headerBarTitle: {
       color: textPrimary,
@@ -190,6 +277,12 @@ export function PlayerHeader() {
     headerText: {
       flex: 1,
       marginLeft: theme.spacing.md,
+    },
+    headerTitlePressable: {
+      alignItems: 'center',
+      minWidth: 0,
+      paddingHorizontal: theme.spacing.xs,
+      paddingVertical: 2,
     },
     iconButton: { margin: 0 },
     infoCell: {
@@ -240,7 +333,8 @@ export function PlayerHeader() {
   const birthDateLabel = formatDate(playerData.date_of_birth ?? null);
   const heightLabel = playerData.height ? `${playerData.height} cm` : null;
   const weightLabel = playerData.weight ? `${playerData.weight} kg` : null;
-  const bodyLabel = [heightLabel, weightLabel].filter(Boolean).join(' / ') || t('common.na');
+  const bodyLabel =
+    [heightLabel, weightLabel].filter(Boolean).join(' / ') || t('common.unknown', 'N/A');
   const contractStartLabel = formatDate(playerData.start ?? null);
   const contractEndLabel = formatDate(playerData.end ?? null);
 
@@ -260,13 +354,32 @@ export function PlayerHeader() {
             size={24}
             iconColor={textPrimary}
             onPress={() => router.back()}
-            accessibilityLabel={t('player.back', 'Indietro')}
+            accessibilityLabel={pd('header.back', 'Indietro')}
             style={styles.iconButton}
           />
           <View style={styles.headerBarTitleWrap}>
-            <Text style={styles.headerBarTitle} numberOfLines={1}>
-              {displayName}
-            </Text>
+            <Pressable
+              disabled={!canSelectCompetition}
+              onPress={() => setCompetitionModalVisible(true)}
+              style={styles.headerTitlePressable}
+              accessibilityRole="button"
+              accessibilityHint={pd('header.selectCompetition', 'Seleziona competizione')}
+            >
+              <Text style={styles.headerBarTitle} numberOfLines={1}>
+                {displayName}
+              </Text>
+              <View
+                style={[
+                  styles.competitionPill,
+                  !canSelectCompetition ? styles.competitionPillDisabled : null,
+                ]}
+              >
+                <Text style={styles.competitionPillText} numberOfLines={1}>
+                  {selectedCompetitionLabel}
+                </Text>
+                <ChevronDown size={14} color={textPrimary} />
+              </View>
+            </Pressable>
             <View style={styles.headerBarSubtitleRow}>
               {teamLogoUri ? (
                 <Image
@@ -287,7 +400,7 @@ export function PlayerHeader() {
             size={24}
             iconColor={textPrimary}
             onPress={() => router.push('/')}
-            accessibilityLabel={t('player.home', 'Home')}
+            accessibilityLabel={pd('header.home', 'Home')}
             style={styles.iconButton}
           />
         </View>
@@ -358,6 +471,72 @@ export function PlayerHeader() {
           </View>
         </View>
       </LinearGradient>
+
+      <Modal
+        visible={competitionModalVisible}
+        transparent
+        animationType="fade"
+        statusBarTranslucent
+        onRequestClose={() => setCompetitionModalVisible(false)}
+      >
+        <Pressable
+          style={styles.competitionBackdrop}
+          onPress={() => setCompetitionModalVisible(false)}
+        >
+          <Pressable style={styles.competitionModalCard} onPress={() => {}}>
+            <Text style={styles.competitionModalTitle}>
+              {pd('header.selectCompetition', 'Seleziona competizione')}
+            </Text>
+            <ScrollView contentContainerStyle={styles.competitionList}>
+              <Pressable
+                onPress={() => {
+                  context?.setSelectedCompetitionId(null);
+                  setCompetitionModalVisible(false);
+                }}
+                style={[
+                  styles.competitionOption,
+                  selectedCompetitionId === null ? styles.competitionOptionActive : null,
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.competitionOptionText,
+                    selectedCompetitionId === null ? styles.competitionOptionTextActive : null,
+                  ]}
+                >
+                  {pd('header.competitionAll', 'Tutte le competizioni')}
+                </Text>
+              </Pressable>
+
+              {competitionOptions.map((option) => {
+                const selected = selectedCompetitionId === option.leagueId;
+                return (
+                  <Pressable
+                    key={String(option.leagueId)}
+                    onPress={() => {
+                      context?.setSelectedCompetitionId(option.leagueId);
+                      setCompetitionModalVisible(false);
+                    }}
+                    style={[
+                      styles.competitionOption,
+                      selected ? styles.competitionOptionActive : null,
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.competitionOptionText,
+                        selected ? styles.competitionOptionTextActive : null,
+                      ]}
+                    >
+                      {option.leagueName}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+          </Pressable>
+        </Pressable>
+      </Modal>
     </View>
   );
 }

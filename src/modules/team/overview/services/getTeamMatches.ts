@@ -4,24 +4,34 @@
 // Import helper/utilità
 import { logger } from '@/core/logger/logger';
 import { getSupabaseClient, type SupabaseClientType } from '@/core/supabase';
+import {
+  filterRowsByCompetitionScopeWithFallback,
+  getCompetitionLeagueIds,
+  type TeamCompetitionScope,
+} from '@/modules/team/common/competitionScope';
 
 import { FixtureListSchema, type FixtureRow } from './schemas';
 
 export async function getTeamMatches(
   teamId: string,
+  competitionScope?: TeamCompetitionScope,
   limit = 10,
   client?: SupabaseClientType,
 ): Promise<FixtureRow[]> {
   try {
     const supabaseClient = client ?? getSupabaseClient();
     if (!teamId || !supabaseClient) return [];
+    const singlePair = competitionScope?.mode === 'single' ? competitionScope.pairs[0] : null;
+    const scopeLeagueIds = getCompetitionLeagueIds(competitionScope);
 
-    const { data, error } = await supabaseClient
+    let query = supabaseClient
       .from('fixtures')
       .select(
         `
         id,
         date,
+        league_id,
+        season_id,
         home_team_id,
         away_team_id,
         score_home,
@@ -33,15 +43,30 @@ export async function getTeamMatches(
       )
       .or(`home_team_id.eq.${teamId},away_team_id.eq.${teamId}`)
       .eq('status', 'FT')
-      .order('date', { ascending: false })
-      .limit(limit);
+      .order('date', { ascending: false });
+
+    if (singlePair?.leagueId) {
+      query = query.eq('league_id', singlePair.leagueId);
+    } else if (scopeLeagueIds.length > 0) {
+      query = query.in('league_id', scopeLeagueIds);
+    }
+
+    const { data, error } = await query.limit(limit);
 
     if (error) throw error;
 
     // Validate and coerce
     const parsed = FixtureListSchema.parse(data ?? []);
+    const scoped = filterRowsByCompetitionScopeWithFallback(
+      parsed,
+      competitionScope,
+      (fixture) => ({
+        league_id: fixture.league_id ?? null,
+        season_id: fixture.season_id ?? null,
+      }),
+    );
     // Normalize logo possibly null -> undefined already handled in schema
-    return parsed;
+    return scoped.rows;
   } catch (err) {
     logger.error('[team.overview.getTeamMatches] error', err);
     return [];

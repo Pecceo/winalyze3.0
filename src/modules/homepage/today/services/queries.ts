@@ -22,6 +22,14 @@ type RawLeague = {
   name?: string | null;
   logo?: string | null;
   image_path?: string | null; // fallback compat
+  country?:
+    | {
+        flag_image?: string | null;
+      }
+    | Array<{
+        flag_image?: string | null;
+      }>
+    | null;
 };
 
 type RawMatchRow = {
@@ -59,7 +67,12 @@ export async function fetchTodayMatches(params: FetchTodayMatchesParams): Promis
       score_away,
       home_team:teams!home_team_id(id, name, logo),
       away_team:teams!away_team_id(id, name, logo),
-      league:leagues(id, name, logo)
+      league:leagues(
+        id,
+        name,
+        logo,
+        country:countries(flag_image)
+      )
     `;
 
     // Usa direttamente il range ISO UTC calcolato dal client (copre l'intera giornata locale dell'utente)
@@ -137,6 +150,9 @@ export async function fetchTodayMatches(params: FetchTodayMatchesParams): Promis
               id: String(league.id ?? ''),
               name: String(league.name ?? ''),
               logo: (league.logo ?? league.image_path ?? null) as string | null,
+              countryFlag: (Array.isArray(league.country)
+                ? league.country[0]?.flag_image
+                : league.country?.flag_image) as string | null,
             }
           : null,
       };

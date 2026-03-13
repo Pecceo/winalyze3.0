@@ -23,21 +23,24 @@ const OPTIONS: RoleFilter[] = ['ALL', 'GK', 'DEF', 'MID', 'ATT'];
 
 export function FiltersChips({ value, onChange }: FiltersChipsProps) {
   const theme = useAppTheme();
-  const filterHeight = Math.round(theme.fontSizes.sm + theme.spacing.sm + theme.spacing.xs + 2);
   const styles = StyleSheet.create({
-    container: { height: filterHeight, marginBottom: theme.spacing.md },
+    container: { marginBottom: theme.spacing.md, minHeight: 38 },
     containerContent: {
       alignItems: 'center',
       flexDirection: 'row',
-      gap: theme.spacing.lg,
+      gap: theme.spacing.md,
+      paddingBottom: theme.spacing.xs,
       paddingHorizontal: theme.spacing.xs,
+      paddingTop: 0,
     },
     tab: {
       alignItems: 'center',
       borderBottomColor: theme.colors.transparent,
       borderBottomWidth: 2,
-      paddingBottom: theme.spacing.xs,
-      paddingTop: theme.spacing.sm,
+      justifyContent: 'center',
+      minHeight: 34,
+      paddingBottom: 4,
+      paddingTop: 4,
     },
     tabActive: {
       borderBottomColor: theme.colors.textPrimary,
@@ -47,6 +50,7 @@ export function FiltersChips({ value, onChange }: FiltersChipsProps) {
       fontFamily: theme.fonts.semibold,
       fontSize: theme.fontSizes.sm,
       letterSpacing: 0.6,
+      lineHeight: theme.fontSizes.sm + 2,
       textAlign: 'center',
     },
     tabLabelActive: { color: theme.colors.textPrimary },

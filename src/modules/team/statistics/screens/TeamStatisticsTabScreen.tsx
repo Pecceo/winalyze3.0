@@ -11,6 +11,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 // Import helper/utilità
 import { useAppTheme } from '@/core/theme';
 import { getTeamStatsByLeague, type TeamStats, type ViewMode } from '@/modules/leagues/performance';
+import type { TeamCompetitionScope } from '@/modules/team/common/competitionScope';
 import { AppErrorState, QueryState } from '@/shared/ui/states';
 
 // Import componenti/moduli interni
@@ -55,11 +56,17 @@ function computeShotAreas(shots: ShotCoordinate[]): ShotAreaCounts {
   return { inside, outside, total: inside + outside };
 }
 
-export type TeamStatisticsScreenProps = { teamId: string; leagueId?: number | null };
+export type TeamStatisticsScreenProps = {
+  teamId: string;
+  competitionScope?: TeamCompetitionScope;
+};
 
-export function TeamStatisticsTabScreen({ teamId, leagueId }: TeamStatisticsScreenProps) {
+export function TeamStatisticsTabScreen({ teamId, competitionScope }: TeamStatisticsScreenProps) {
   registerTeamStatisticsI18n();
   const theme = useAppTheme();
+  const singleCompetition = competitionScope?.mode === 'single' ? competitionScope.pairs[0] : null;
+  const singleLeagueId = singleCompetition?.leagueId ?? null;
+  const scopeKey = competitionScope?.cacheKey ?? 'all:none';
   const {
     filter,
     setFilter,
@@ -67,7 +74,7 @@ export function TeamStatisticsTabScreen({ teamId, leagueId }: TeamStatisticsScre
     isLoading,
     error,
     refetch: refetchStats,
-  } = useTeamStatistics(teamId);
+  } = useTeamStatistics(teamId, competitionScope);
   const {
     densityPoints,
     maxDensity,
@@ -76,14 +83,14 @@ export function TeamStatisticsTabScreen({ teamId, leagueId }: TeamStatisticsScre
     rawShots,
     isLoading: heatmapLoading,
     // refetch disponibile per integrazioni future (retry heatmap)
-  } = useShotHeatmap(teamId);
+  } = useShotHeatmap(teamId, competitionScope);
   const viewMode: ViewMode =
     filter === 'home' ? 'casa' : filter === 'away' ? 'trasferta' : 'generale';
   const { data: leagueStats } = useQuery<TeamStats[]>({
-    queryKey: ['team', 'statistics', 'league', leagueId ?? 'none', viewMode],
+    queryKey: ['team', 'statistics', 'league', singleLeagueId ?? 'none', viewMode, scopeKey],
     queryFn: () =>
-      leagueId ? getTeamStatsByLeague(String(leagueId), viewMode) : Promise.resolve([]),
-    enabled: Boolean(leagueId),
+      singleLeagueId ? getTeamStatsByLeague(String(singleLeagueId), viewMode) : Promise.resolve([]),
+    enabled: Boolean(singleLeagueId),
     staleTime: 6 * 60 * 60 * 1000, // 6h
     gcTime: 24 * 60 * 60 * 1000, // 24h
     retry: 1,
@@ -165,7 +172,11 @@ export function TeamStatisticsTabScreen({ teamId, leagueId }: TeamStatisticsScre
       >
         <Text style={styles.title}>{ts('title', 'Statistiche Squadra')}</Text>
         <FiltersToggle value={filter} onChange={setFilter} />
-        <StatsTable stats={data} teamId={teamId} leagueStats={leagueStats ?? []} />
+        <StatsTable
+          stats={data}
+          teamId={teamId}
+          leagueStats={singleLeagueId ? (leagueStats ?? []) : []}
+        />
         <View style={styles.sectionHeader}>
           <Text style={styles.heatmapTitle}>{ts('heatmap.title', 'Heatmap Tiri')}</Text>
         </View>

@@ -4,6 +4,11 @@
 
 import { logger } from '@/core/logger/logger';
 import { getSupabaseClient, type SupabaseClientType } from '@/core/supabase';
+import {
+  filterRowsByPlayerCompetitionScopeWithFallback,
+  getPlayerCompetitionLeagueIds,
+  type PlayerCompetitionScope,
+} from '@/modules/player/common/competitionScope';
 
 import { injuryTranslations } from '../constants/injuries';
 
@@ -96,12 +101,15 @@ function resolveAppearance(params: {
 
 async function fetchFixtures(params: {
   teamId: number;
+  competitionScope?: PlayerCompetitionScope;
   signal?: AbortSignal;
   client: SupabaseClientType;
 }): Promise<TFixtureRow[]> {
-  const { teamId, signal, client } = params;
+  const { teamId, competitionScope, signal, client } = params;
+  const singlePair = competitionScope?.mode === 'single' ? competitionScope.pairs[0] : null;
+  const scopeLeagueIds = getPlayerCompetitionLeagueIds(competitionScope);
 
-  const { data, error } = await client
+  let query = client
     .from('fixtures')
     .select(
       `
@@ -119,8 +127,15 @@ async function fetchFixtures(params: {
         away_team:teams!away_team_id(id, name, logo)
       `,
     )
-    .or(`home_team_id.eq.${teamId},away_team_id.eq.${teamId}`)
-    .order('date', { ascending: false });
+    .or(`home_team_id.eq.${teamId},away_team_id.eq.${teamId}`);
+  if (singlePair?.leagueId) {
+    query = query.eq('league_id', singlePair.leagueId);
+  } else if (scopeLeagueIds.length > 0) {
+    query = query.in('league_id', scopeLeagueIds);
+  }
+  query = query.order('date', { ascending: false });
+
+  const { data, error } = await query;
 
   if (signal?.aborted) return [];
   if (error) {
@@ -134,7 +149,8 @@ async function fetchFixtures(params: {
     return [];
   }
 
-  return parsed.data;
+  return filterRowsByPlayerCompetitionScopeWithFallback(parsed.data, competitionScope, (row) => row)
+    .rows;
 }
 
 async function fetchLineups(params: {
@@ -252,10 +268,11 @@ async function fetchSidelined(params: {
 export async function getPlayerFormMatches(params: {
   playerId: string | number;
   teamId?: string | number | null;
+  competitionScope?: PlayerCompetitionScope;
   signal?: AbortSignal;
   client?: SupabaseClientType;
 }): Promise<TPlayerFormMatch[]> {
-  const { playerId, teamId = null, signal, client } = params;
+  const { playerId, teamId = null, competitionScope, signal, client } = params;
 
   try {
     if (playerId === null || playerId === undefined || playerId === '') {
@@ -278,6 +295,7 @@ export async function getPlayerFormMatches(params: {
 
     const fixtures = await fetchFixtures({
       teamId: teamIdNum,
+      competitionScope,
       client: supabase,
       ...(signal ? { signal } : {}),
     });

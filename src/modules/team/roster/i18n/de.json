@@ -1,0 +1,33 @@
+{
+  "filters": {
+    "all": "All",
+    "allShort": "A"
+  },
+  "roles": {
+    "goalkeeper": "Goalkeepers",
+    "defender": "Defenders",
+    "midfielder": "Midfielders",
+    "attacker": "Forwards",
+    "short": {
+      "goalkeeper": "G",
+      "defender": "D",
+      "midfielder": "M",
+      "attacker": "F"
+    }
+  },
+  "captain": {
+    "short": "C"
+  },
+  "coach": {
+    "label": "Coach"
+  },
+  "empty": "No players available",
+  "loading": "Loading roster...",
+  "error": {
+    "generic": "An error occurred"
+  },
+  "retry": "Try again",
+  "hint": {
+    "openProfile": "Open player profile"
+  }
+}

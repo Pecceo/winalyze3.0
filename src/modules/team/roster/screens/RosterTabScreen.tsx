@@ -4,9 +4,7 @@
 // Utilizzo: <RosterTabScreen teamId={id} header={<CustomHeader />} />
 
 // Import librerie di base
-import { useFocusEffect } from '@react-navigation/native';
-import { useQueryClient } from '@tanstack/react-query';
-import React, { useCallback, useEffect } from 'react';
+import React, { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -22,8 +20,6 @@ import { RosterCard } from '../components/RosterCard';
 import { RosterList } from '../components/RosterList';
 import { useRoster } from '../hooks/useRoster';
 import { registerTeamRosterI18n, tr } from '../i18n/register';
-import { getRoster } from '../services/getRoster';
-import { rosterKeys } from '../services/queryKeys';
 
 type Props = { teamId: string; teamData?: unknown; header?: React.ReactElement | null };
 
@@ -34,7 +30,6 @@ export function RosterTabScreen({ teamId, header }: Props) {
   registerTeamRosterI18n();
   const theme = useAppTheme();
   const enabled = isTeamRosterEnabled();
-  const queryClient = useQueryClient();
   const styles = StyleSheet.create({
     container: {
       flex: 1,
@@ -54,17 +49,6 @@ export function RosterTabScreen({ teamId, header }: Props) {
 
   const { data, rawData, coach, isLoading, isError, roleFilter, setRole, refetch } =
     useRoster(teamId);
-  // Prefetch on focus of the tab (Option 2)
-  useFocusEffect(
-    useCallback(() => {
-      if (!enabled || !teamId) return;
-      queryClient.prefetchQuery({
-        queryKey: rosterKeys.list(teamId),
-        queryFn: (ctx: { signal?: AbortSignal }) => getRoster(teamId, ctx.signal),
-        staleTime: 5 * 60 * 1000,
-      });
-    }, [enabled, teamId, queryClient]),
-  );
 
   if (!enabled) {
     return (
@@ -116,12 +100,7 @@ export function RosterTabScreen({ teamId, header }: Props) {
               <AppEmptyState title={tr('empty', 'Nessun giocatore disponibile')} />
             )}
           >
-            <RosterList
-              key={roleFilter}
-              data={data ?? []}
-              grouped={showGrouped}
-              header={listHeader}
-            />
+            <RosterList data={data ?? []} grouped={showGrouped} header={listHeader} />
           </QueryState>
         </View>
       </SafeAreaView>

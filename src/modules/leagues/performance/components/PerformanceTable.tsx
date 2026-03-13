@@ -162,7 +162,10 @@ export function PerformanceTable({
   const arrowSize = Math.round(theme.fontSizes.sm * densityScale * 1.1);
   const leagueLabel = leagueInfo?.name ?? lp('leagueAverage', 'Media campionato');
   const leagueLogo = leagueInfo?.logo ?? null;
-  const splitHeaderLabel = useCallback((label: string) => {
+  const splitHeaderLabel = useCallback((key: string, label: string) => {
+    if (key === 'avg_saves_for' || key === 'avg_saves_against') {
+      return { main: label.trim(), tag: null };
+    }
     const trimmed = label.trim();
     const parts = trimmed.split(/\s+/);
     if (parts.length <= 1) return { main: trimmed, tag: null };
@@ -511,7 +514,7 @@ export function PerformanceTable({
           <View style={styles.headerRow}>
             {columns.map((c) => {
               const active = sortColumn === (c.key as keyof TeamStats);
-              const headerParts = splitHeaderLabel(c.label);
+              const headerParts = splitHeaderLabel(c.key, c.label);
               return (
                 <TouchableRipple
                   key={c.key}
@@ -525,11 +528,6 @@ export function PerformanceTable({
                   onPress={() => handleSortPress(c.key as keyof TeamStats)}
                 >
                   <View style={styles.headerCellContent}>
-                    {headerParts.tag ? (
-                      <Text style={styles.headerTag} numberOfLines={1} ellipsizeMode="tail">
-                        {headerParts.tag}
-                      </Text>
-                    ) : null}
                     <Text
                       style={[styles.headerLabel, active && styles.headerLabelActive]}
                       numberOfLines={1}
@@ -537,6 +535,11 @@ export function PerformanceTable({
                     >
                       {headerParts.main}
                     </Text>
+                    {headerParts.tag ? (
+                      <Text style={styles.headerTag} numberOfLines={1} ellipsizeMode="tail">
+                        {headerParts.tag}
+                      </Text>
+                    ) : null}
                     {active ? (
                       sortDirection === 'asc' ? (
                         <ArrowUp size={arrowSize} color={theme.colors.accent} />

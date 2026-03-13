@@ -1,7 +1,26 @@
 {
+  "card": {
+    "matchTitle": "1. Seleziona Partita",
+    "categoryTitle": "2. Seleziona Filtro",
+    "marketTitle": "3. Seleziona Mercato",
+    "tapToChoose": "Tocca per scegliere",
+    "locked": "Completa prima la scheda precedente",
+    "editCta": "Modifica"
+  },
   "selectMatch": "Seleziona Partita",
   "emptyMatches": "Nessuna partita disponibile per questo campionato",
+  "emptyMarkets": "Nessun mercato disponibile",
+  "emptyMarketsSubtitle": "Cambia partita o categoria e riprova",
+  "oddsListTitle": "Quote disponibili",
+  "emptyOdds": "Nessuna quota disponibile",
+  "emptyOddsSubtitle": "Prova un altro mercato",
   "retry": "Riprova",
+  "cancel": "Annulla",
+  "resetAllA11y": "Azzera selezioni quote",
+  "resetAllTitle": "Azzera tutto?",
+  "resetAllDescription": "Questo cancellerà tutte le selezioni salvate per questa lega.",
+  "resetConfirm": "Sì, azzera",
+  "resetAllCta": "Tocca qui per azzerare tutte le selezioni",
   "error": {
     "generic": "Si è verificato un errore"
   },
@@ -31,6 +50,11 @@
   "emptyBookmakersSubtitle": "Aggiorna le quote o prova un filtro diverso",
   "label": {
     "linea": "Linea"
+  },
+  "odds": {
+    "probability": "Prob.",
+    "expand": "Mostra altre {{count}} quote",
+    "collapse": "Nascondi quote"
   },
   "categories": {
     "partita": "Partita",

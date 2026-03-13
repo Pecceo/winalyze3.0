@@ -1,126 +1,129 @@
-// File: src/modules/leagues/quotes/__tests__/QuotesScreen.int.test.tsx
-// Descrizione: Test di integrazione della QuotesScreen end-to-end (happy path e stato errore).
-// Note: Mocka i services/queries; usa QueryClientProvider per React Query.
-
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import React from 'react';
 
 import { QuotesScreen } from '../screens/QuotesScreen';
 import * as queries from '../services/queries';
-import type { Bookmaker, Fixture, Player, Team } from '../services/schemas';
 
-// Mock dei services/queries utilizzati dalla screen
 jest.mock('../services/queries', () => {
-  const fixtures: Array<Pick<Fixture, 'id' | 'home_team' | 'away_team'>> = [
+  const fixtures = [
     {
       id: 'm1',
-      home_team: { id: 't1', name: 'Milan', logo: null } as Team,
-      away_team: { id: 't2', name: 'Inter', logo: null } as Team,
+      league_id: '1',
+      date: '2026-03-10T20:00:00.000Z',
+      round: '25',
+      status: 'DA GIOCARE',
+      home_team: { id: 't1', name: 'Milan', logo: null },
+      away_team: { id: 't2', name: 'Inter', logo: null },
     },
   ];
-  const playersByTeam: Record<
-    string,
-    Array<Pick<Player, 'id' | 'display_name' | 'position' | 'position_id'>>
-  > = {
-    t1: [
-      { id: 'p1', display_name: 'Leao', position: { name: 'FW' }, position_id: '4' },
-      { id: 'p2', display_name: 'Theo', position: { name: 'DF' }, position_id: '2' },
-    ],
-    t2: [{ id: 'p3', display_name: 'Lautaro', position: { name: 'FW' }, position_id: '4' }],
-  };
-  const booksGiocatore: Bookmaker[] = [
+
+  const markets = [
+    { id: '2', name: '1X2', developer_name: 'one_x_two' },
+    { id: '3', name: 'Over/Under 2.5', developer_name: 'ou_25' },
+  ];
+
+  const odds = [
     {
-      id: 'b1',
-      name: 'BK1',
-      odds: { Over: { quote: 1.9, line: 2.5 }, Under: { quote: 1.9, line: 2.5 } },
+      id: 'o1',
+      fixture_id: 'm1',
+      market_id: '2',
+      bookmaker_id: 'b1',
+      bookmaker_name: 'Book A',
+      label: '1',
+      name: 'Home',
+      line: null,
+      value: 2.2,
     },
     {
-      id: 'b2',
-      name: 'BK2',
-      odds: { Over: { quote: 2.0, line: 2.0 }, Under: { quote: 1.85, line: 2.0 } },
-    },
-    {
-      id: 'b3',
-      name: 'BK3',
-      odds: { Over: { quote: 1.95, line: 3.0 }, Under: { quote: 1.95, line: 3.0 } },
+      id: 'o2',
+      fixture_id: 'm1',
+      market_id: '2',
+      bookmaker_id: 'b2',
+      bookmaker_name: 'Book B',
+      label: '1',
+      name: 'Home',
+      line: null,
+      value: 2.05,
     },
   ];
+
   return {
     __esModule: true,
     getUpcomingMatchesForNextRound: jest.fn(async () => fixtures),
-    getTeamsByLeague: jest.fn(
-      async () =>
-        [
-          { id: 't1', name: 'Milan', logo: null },
-          { id: 't2', name: 'Inter', logo: null },
-        ] as Team[],
-    ),
-    getPlayersByTeam: jest.fn(async (teamId: string) => playersByTeam[teamId] ?? []),
-    getMockBookmakers: jest.fn(async (_category: string) => {
-      // Per categoria Giocatore restituiamo booksGiocatore
-      return booksGiocatore;
-    }),
+    getMarketsForFixtureByCategory: jest.fn(async () => markets),
+    getOddsForFixtureMarket: jest.fn(async () => odds),
   };
 });
 
 function renderWithClient(ui: React.ReactElement) {
   const client = new QueryClient({
-    // Nota: React Query v5 usa gcTime al posto di cacheTime.
     defaultOptions: { queries: { retry: false, gcTime: 0, staleTime: 0 } },
   });
+
   return render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>);
 }
 
-describe('QuotesScreen integration', () => {
-  it('segue il flusso Giocatore e ordina i bookmaker con filtro Over', async () => {
-    const { getByText, findByText, getAllByTestId } = renderWithClient(
+describe('QuotesScreen integration (3-card)', () => {
+  beforeEach(() => {
+    (AsyncStorage.getItem as jest.MockedFunction<typeof AsyncStorage.getItem>).mockResolvedValue(
+      null,
+    );
+  });
+
+  it('selects match/category/market and renders sorted odds list', async () => {
+    const { findByTestId, findByText, getByText, getAllByTestId } = renderWithClient(
       <QuotesScreen leagueId="L1" />,
     );
 
-    // Step1: seleziona match
-    const matchLabel = await findByText('Milan vs Inter');
-    fireEvent.press(matchLabel);
+    const match = await findByTestId('match-m1');
+    fireEvent.press(match);
 
-    // Step2: seleziona categoria Giocatore
     fireEvent.press(getByText('Giocatore'));
 
-    // Step3: seleziona squadra
-    fireEvent.press(getByText('Milan'));
-
-    // Step4: seleziona giocatore
-    const player = await findByText('Leao');
-    fireEvent.press(player);
-
-    // Step5: seleziona statistica (usa i18n: "Tiri")
-    fireEvent.press(getByText('Tiri'));
-
-    // Step7: scegli filtro Over e verifica ranking (il filtro Over usa linee crescenti)
-    fireEvent.press(getByText('Over'));
+    const market = await findByText('Doppia Chance');
+    fireEvent.press(market);
 
     await waitFor(() => {
-      const items = getAllByTestId(/bookmaker-/);
-      // Atteso ordine: BK2 (linea 2.0), BK1 (linea 2.5), BK3 (linea 3.0)
-      const ids = items.map((n) => (n.props?.testID as string).replace('bookmaker-', ''));
-      expect(ids[0]).toBe('b2');
-      expect(ids[1]).toBe('b1');
-      expect(ids[2]).toBe('b3');
+      const rows = getAllByTestId(/odd-/);
+      const ids = rows.map((node) => String(node.props.testID).replace('odd-', ''));
+      expect(ids).toEqual(['o1']);
     });
+
+    fireEvent.press(getAllByTestId(/odd-/)[0]!);
+    await findByText('Book B');
   });
 
-  it('mostra errore partite e consente retry', async () => {
-    // Prima chiamata: errore; poi successo
+  it('reveals cards progressively (match -> category -> market)', async () => {
+    const { findByTestId, queryByTestId, getByText } = renderWithClient(
+      <QuotesScreen leagueId="L1" />,
+    );
+
+    expect(queryByTestId('card-category')).toBeNull();
+    expect(queryByTestId('card-market')).toBeNull();
+
+    const match = await findByTestId('match-m1');
+    fireEvent.press(match);
+
+    await findByTestId('card-category');
+    expect(queryByTestId('card-market')).toBeNull();
+
+    fireEvent.press(getByText('Partita'));
+    await findByTestId('card-market');
+  });
+
+  it('shows match error state and allows retry', async () => {
     (queries.getUpcomingMatchesForNextRound as jest.Mock).mockImplementationOnce(async () => {
       throw new Error('boom');
     });
 
-    const { findByText, getByText } = renderWithClient(<QuotesScreen leagueId="L1" />);
+    const { findByText, findByTestId } = renderWithClient(<QuotesScreen leagueId="L1" />);
 
-    // Step1: ErrorView con Riprova
     const retryButton = await findByText('Riprova');
     fireEvent.press(retryButton);
 
-    // Dopo retry, lista caricata
-    await waitFor(() => expect(getByText('Milan vs Inter')).toBeTruthy());
-  }, 15000);
+    const match = await findByTestId('match-m1');
+    expect(match).toBeTruthy();
+  });
 });

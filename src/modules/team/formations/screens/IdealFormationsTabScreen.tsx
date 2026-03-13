@@ -11,6 +11,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { track } from '@/core/analytics';
 import { isTeamFormationsEnabled } from '@/core/flags';
 import { useAppTheme } from '@/core/theme';
+import type { TeamCompetitionScope } from '@/modules/team/common/competitionScope';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
 import { FormationField } from '../components/FormationField';
@@ -22,12 +23,15 @@ import { useResponsiveDotSize } from '../hooks/useResponsiveDotSize';
 import { registerTeamFormationsI18n, tf } from '../i18n/register';
 import { computeRowMeta, FORMATION_POSITION_CONFIG, getPositionPercent } from '../utils/formation';
 
-type Props = { teamId: string | number };
+type Props = {
+  teamId: string | number;
+  competitionScope?: TeamCompetitionScope;
+};
 
 // Nome e ruolo: IdealFormationsTabScreen — schermata sottile che orchestra UI e fetch.
 // Quando viene usata: nella tab Formazioni della sezione Team.
 // Note tecniche: applica feature flag + branch per loading/error/empty.
-export function IdealFormationsTabScreen({ teamId }: Props) {
+export function IdealFormationsTabScreen({ teamId, competitionScope }: Props) {
   registerTeamFormationsI18n();
   const formationsEnabled = isTeamFormationsEnabled?.() ?? false;
   const theme = useAppTheme();
@@ -72,7 +76,11 @@ export function IdealFormationsTabScreen({ teamId }: Props) {
   }, [formationsEnabled, teamId]);
 
   // Stato e variabili locali
-  const { data, isLoading, isError, error, refetch } = useIdealFormation(teamId, formationsEnabled);
+  const { data, isLoading, isError, error, refetch } = useIdealFormation(
+    teamId,
+    competitionScope,
+    formationsEnabled,
+  );
   const calmLoading = useDebouncedLoading(isLoading, 200);
   const resolvedError = isError ? (error ?? new Error('generic')) : null;
 

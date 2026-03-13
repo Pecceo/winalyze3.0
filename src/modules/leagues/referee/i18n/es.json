@@ -1,0 +1,35 @@
+{
+  "loading": "Cargando árbitros...",
+  "disabled": "Función temporalmente deshabilitada",
+  "empty": "No hay datos de árbitros disponibles para esta liga",
+  "emptyNoStats": "Las estadísticas de árbitros no están disponibles para esta liga",
+  "retry": "Reintentar",
+  "error": {
+    "generic": "No se pueden cargar los árbitros",
+    "league": "No se pueden cargar los datos de la liga",
+    "country": "País de la liga no disponible",
+    "referees": "Error al cargar árbitros",
+    "invalid": "Datos de árbitros no válidos",
+    "timeout": "La conexión es lenta o el servidor no responde"
+  },
+  "averages": {
+    "title": "Promedios de la liga",
+    "fouls": "Faltas",
+    "yellow": "Amarillas",
+    "red": "Rojas"
+  },
+  "view": {
+    "discipline": "Disciplina",
+    "results": "Resultados"
+  },
+  "table": {
+    "name": "Árbitro",
+    "matches": "Partidos",
+    "fouls": "Faltas",
+    "yellow": "Amarillas",
+    "red": "Rojas",
+    "homeWinPct": "% Victoria local",
+    "drawPct": "Empate",
+    "awayWinPct": "% Victoria visitante"
+  }
+}

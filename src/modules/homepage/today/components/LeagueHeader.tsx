@@ -46,16 +46,25 @@ export function LeagueHeader({
     (league?.name
       ? `https://api.dicebear.com/7.x/initials/png?seed=${encodeURIComponent(league.name)}`
       : undefined);
+  const countryFlagUri = league?.countryFlag ?? undefined;
   const styles = useMemo(() => {
     const next: {
+      countryFlag: ImageStyle;
       container: ViewStyle;
       iconWrap: ViewStyle;
       logo: ImageStyle;
       row: ViewStyle;
+      titleRow: ViewStyle;
       title: TextStyle;
       touch: ViewStyle;
       touchContent: ViewStyle;
     } = {
+      countryFlag: {
+        borderRadius: theme.radius.xs,
+        height: Math.round(logoSize * 0.6),
+        marginLeft: theme.spacing.sm,
+        width: Math.round(logoSize * 0.9),
+      },
       container: {
         backgroundColor: theme.colors.transparent,
         borderRadius: cardRadius,
@@ -72,6 +81,12 @@ export function LeagueHeader({
         width: logoSize,
       },
       row: {
+        alignItems: 'center',
+        flex: 1,
+        flexDirection: 'row',
+        minWidth: 0,
+      },
+      titleRow: {
         alignItems: 'center',
         flex: 1,
         flexDirection: 'row',
@@ -97,10 +112,7 @@ export function LeagueHeader({
   }, [theme, cardRadius, logoSize, titleSize]);
 
   return (
-    <Surface
-      style={[styles.container, { borderColor: theme.colors.glassBorder }]}
-      elevation={1}
-    >
+    <Surface style={[styles.container, { borderColor: theme.colors.glassBorder }]} elevation={1}>
       <BlurView
         intensity={blurIntensity}
         tint={theme.mode === 'dark' ? 'dark' : 'light'}
@@ -140,9 +152,14 @@ export function LeagueHeader({
                 logger.warn('LeagueHeader.logo:error', { uri: leagueLogoUri, id: league?.id })
               }
             />
-            <AppText style={styles.title} numberOfLines={1} ellipsizeMode="tail">
-              {league?.name ?? ht('league.unknown', 'Campionato')}
-            </AppText>
+            <View style={styles.titleRow}>
+              <AppText style={styles.title} numberOfLines={1} ellipsizeMode="tail">
+                {league?.name ?? ht('league.unknown', 'Campionato')}
+              </AppText>
+              {countryFlagUri ? (
+                <Image source={countryFlagUri} style={styles.countryFlag} contentFit="cover" />
+              ) : null}
+            </View>
           </View>
           <View style={styles.iconWrap}>
             <Icon

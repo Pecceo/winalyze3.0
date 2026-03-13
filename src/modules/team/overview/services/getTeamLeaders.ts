@@ -5,6 +5,11 @@
 
 import { logger } from '@/core/logger/logger';
 import { getSupabaseClient, type SupabaseClientType } from '@/core/supabase';
+import {
+  filterRowsByCompetitionScopeWithFallback,
+  getCompetitionLeagueIds,
+  type TeamCompetitionScope,
+} from '@/modules/team/common/competitionScope';
 
 import type { PlayerLeader, PlayerLeaderMetric } from '../types';
 
@@ -12,6 +17,8 @@ const MIN_MATCHES = 5;
 
 type RawPlayerRow = {
   player_id?: string | number | null;
+  league_id?: number | null;
+  season_id?: number | null;
   matches_played?: number | null;
   total_goals?: number | null;
   total_assists?: number | null;
@@ -80,7 +87,7 @@ function buildLeader(
 
 export async function getTeamLeaders(
   teamId: string,
-  leagueId?: string | number | null,
+  competitionScope?: TeamCompetitionScope,
   client?: SupabaseClientType,
 ): Promise<PlayerLeader[]> {
   try {
@@ -89,14 +96,16 @@ export async function getTeamLeaders(
 
     const teamIdNum = Number(teamId);
     if (!Number.isFinite(teamIdNum)) return [];
-
-    const leagueIdNum = leagueId !== undefined && leagueId !== null ? Number(leagueId) : null;
+    const singlePair = competitionScope?.mode === 'single' ? competitionScope.pairs[0] : null;
+    const scopeLeagueIds = getCompetitionLeagueIds(competitionScope);
 
     let query = supabase
       .from('player_general_stats')
       .select(
         `
           player_id,
+          league_id,
+          season_id,
           matches_played,
           total_goals,
           total_assists,
@@ -106,8 +115,10 @@ export async function getTeamLeaders(
       )
       .eq('team_id', teamIdNum);
 
-    if (leagueIdNum !== null && Number.isFinite(leagueIdNum)) {
-      query = query.eq('league_id', leagueIdNum);
+    if (singlePair?.leagueId) {
+      query = query.eq('league_id', singlePair.leagueId);
+    } else if (scopeLeagueIds.length > 0) {
+      query = query.in('league_id', scopeLeagueIds);
     }
 
     const { data, error } = await query;
@@ -117,7 +128,60 @@ export async function getTeamLeaders(
     }
 
     const rows = (data ?? []) as RawPlayerRow[];
-    const normalized = rows.map(normalizeRow).filter((r) => r.id);
+    const scopedRows = filterRowsByCompetitionScopeWithFallback(
+      rows,
+      competitionScope,
+      (row) => row,
+    ).rows;
+    const aggregateByPlayer = new Map<
+      string,
+      ReturnType<typeof normalizeRow> & { ratingNumerator: number; ratingDenominator: number }
+    >();
+
+    for (const row of scopedRows) {
+      const normalized = normalizeRow(row);
+      if (!normalized.id) continue;
+
+      const current = aggregateByPlayer.get(normalized.id) ?? {
+        ...normalized,
+        matchesPlayed: 0,
+        goals: 0,
+        assists: 0,
+        rating: null,
+        ratingNumerator: 0,
+        ratingDenominator: 0,
+      };
+
+      current.matchesPlayed += normalized.matchesPlayed;
+      current.goals += normalized.goals;
+      current.assists += normalized.assists;
+
+      if (normalized.rating !== null) {
+        const weight = normalized.matchesPlayed > 0 ? normalized.matchesPlayed : 1;
+        current.ratingNumerator += normalized.rating * weight;
+        current.ratingDenominator += weight;
+      }
+
+      if (!current.name && normalized.name) current.name = normalized.name;
+      if (!current.displayName && normalized.displayName)
+        current.displayName = normalized.displayName;
+      if (!current.photo && normalized.photo) current.photo = normalized.photo;
+
+      current.rating =
+        current.ratingDenominator > 0 ? current.ratingNumerator / current.ratingDenominator : null;
+      aggregateByPlayer.set(normalized.id, current);
+    }
+
+    const normalized = Array.from(aggregateByPlayer.values()).map((row) => ({
+      id: row.id,
+      matchesPlayed: row.matchesPlayed,
+      goals: row.goals,
+      assists: row.assists,
+      rating: row.rating,
+      name: row.name,
+      displayName: row.displayName,
+      photo: row.photo,
+    }));
     if (!normalized.length) return [];
 
     const scorer = buildLeader(normalized, 'goals', 'goals');

@@ -1,0 +1,29 @@
+{
+  "tabs": {
+    "overview": "Overview",
+    "matches": "Matches",
+    "statistics": "Statistics",
+    "roster": "Roster",
+    "formations": "Formation"
+  },
+  "header": {
+    "back": "Back",
+    "home": "Home",
+    "rankInLeague": "{{position}} in {{league}} standings",
+    "rankUnavailable": "Standings unavailable",
+    "cityUnavailable": "N/A",
+    "stadiumUnavailable": "N/A",
+    "foundedUnavailable": "N/A",
+    "competitionAll": "All competitions",
+    "selectCompetition": "Select competition"
+  },
+  "layout": {
+    "invalidId": "Invalid team ID",
+    "loadTeamError": "An error occurred while loading the team",
+    "loadDataError": "An error occurred while loading data",
+    "loadingTeam": "Loading team...",
+    "noData": "No data available for this team",
+    "retry": "Retry",
+    "goBack": "Go back"
+  }
+}

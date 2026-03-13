@@ -14,7 +14,7 @@ export default function TeamOverviewTab() {
         <TeamOverviewTabScreen
           teamId={team.teamId}
           teamData={{ name: team.teamName }}
-          leagueId={team.leagueId}
+          competitionScope={team.competitionScope}
         />
       ) : (
         <View style={styles.center}>

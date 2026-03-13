@@ -88,7 +88,13 @@ describe('getLeagues', () => {
         name: 'Serie A',
         logo: 'https://cdn/logo.png',
         current_season_name: '2024/25',
-        countries: { name: 'Italia', flag_image: 'https://cdn/flag.png' },
+        countries: {
+          id: 11,
+          name: 'Italia',
+          flag_image: 'https://cdn/flag.png',
+          code: 'IT',
+          continent: 'Europe',
+        },
       },
     ];
     const colorsData = [{ id: 7, background_color: 'ff0000' }];
@@ -107,6 +113,9 @@ describe('getLeagues', () => {
         logo: 'https://cdn/logo.png',
         color: '#ff0000',
         country: 'Italia',
+        country_id: 11,
+        country_code: 'IT',
+        country_continent: 'Europe',
         flag: 'https://cdn/flag.png',
         current_season: '2024/25',
       },

@@ -81,6 +81,27 @@ export type Database = {
           },
         ];
       };
+      bookmakers: {
+        Row: {
+          id: number;
+          last_updated: string;
+          legacy_id: number | null;
+          name: string | null;
+        };
+        Insert: {
+          id: number;
+          last_updated?: string;
+          legacy_id?: number | null;
+          name?: string | null;
+        };
+        Update: {
+          id?: number;
+          last_updated?: string;
+          legacy_id?: number | null;
+          name?: string | null;
+        };
+        Relationships: [];
+      };
       coaches: {
         Row: {
           common_name: string | null;
@@ -481,6 +502,8 @@ export type Database = {
           name: string;
           season: number | null;
           starting_at: string | null;
+          sub_type: string | null;
+          type: string | null;
         };
         Insert: {
           country?: number | null;
@@ -494,6 +517,8 @@ export type Database = {
           name: string;
           season?: number | null;
           starting_at?: string | null;
+          sub_type?: string | null;
+          type?: string | null;
         };
         Update: {
           country?: number | null;
@@ -507,6 +532,8 @@ export type Database = {
           name?: string;
           season?: number | null;
           starting_at?: string | null;
+          sub_type?: string | null;
+          type?: string | null;
         };
         Relationships: [
           {
@@ -573,6 +600,33 @@ export type Database = {
             referencedColumns: ['id'];
           },
         ];
+      };
+      markets: {
+        Row: {
+          developer_name: string;
+          has_winning_calculations: boolean;
+          id: number;
+          last_updated: string;
+          legacy_id: number | null;
+          name: string;
+        };
+        Insert: {
+          developer_name: string;
+          has_winning_calculations?: boolean;
+          id: number;
+          last_updated?: string;
+          legacy_id?: number | null;
+          name: string;
+        };
+        Update: {
+          developer_name?: string;
+          has_winning_calculations?: boolean;
+          id?: number;
+          last_updated?: string;
+          legacy_id?: number | null;
+          name?: string;
+        };
+        Relationships: [];
       };
       match_statistics: {
         Row: {
@@ -3654,6 +3708,113 @@ export type Database = {
             columns: ['emission_id'];
             isOneToOne: false;
             referencedRelation: 'prediction_emissions';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      premium_odds: {
+        Row: {
+          american: number | null;
+          bookmaker_id: number;
+          dp3: number | null;
+          fixture_id: number;
+          fractional: string | null;
+          handicap: number | null;
+          id: number;
+          label: string | null;
+          last_updated: string;
+          latest_bookmaker_update: string | null;
+          league_id: number | null;
+          market_description: string | null;
+          market_id: number;
+          name: string | null;
+          participants: string | null;
+          probability: string | null;
+          sort_order: number | null;
+          source_created_at: string | null;
+          source_updated_at: string | null;
+          stopped: boolean;
+          total: number | null;
+          value: number | null;
+          winning: boolean | null;
+        };
+        Insert: {
+          american?: number | null;
+          bookmaker_id: number;
+          dp3?: number | null;
+          fixture_id: number;
+          fractional?: string | null;
+          handicap?: number | null;
+          id: number;
+          label?: string | null;
+          last_updated?: string;
+          latest_bookmaker_update?: string | null;
+          league_id?: number | null;
+          market_description?: string | null;
+          market_id: number;
+          name?: string | null;
+          participants?: string | null;
+          probability?: string | null;
+          sort_order?: number | null;
+          source_created_at?: string | null;
+          source_updated_at?: string | null;
+          stopped?: boolean;
+          total?: number | null;
+          value?: number | null;
+          winning?: boolean | null;
+        };
+        Update: {
+          american?: number | null;
+          bookmaker_id?: number;
+          dp3?: number | null;
+          fixture_id?: number;
+          fractional?: string | null;
+          handicap?: number | null;
+          id?: number;
+          label?: string | null;
+          last_updated?: string;
+          latest_bookmaker_update?: string | null;
+          league_id?: number | null;
+          market_description?: string | null;
+          market_id?: number;
+          name?: string | null;
+          participants?: string | null;
+          probability?: string | null;
+          sort_order?: number | null;
+          source_created_at?: string | null;
+          source_updated_at?: string | null;
+          stopped?: boolean;
+          total?: number | null;
+          value?: number | null;
+          winning?: boolean | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'premium_odds_bookmaker_fkey';
+            columns: ['bookmaker_id'];
+            isOneToOne: false;
+            referencedRelation: 'bookmakers';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'premium_odds_fixture_fkey';
+            columns: ['fixture_id'];
+            isOneToOne: false;
+            referencedRelation: 'fixtures';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'premium_odds_league_id_fkey';
+            columns: ['league_id'];
+            isOneToOne: false;
+            referencedRelation: 'leagues';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'premium_odds_market_fkey';
+            columns: ['market_id'];
+            isOneToOne: false;
+            referencedRelation: 'markets';
             referencedColumns: ['id'];
           },
         ];

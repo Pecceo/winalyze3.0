@@ -5,7 +5,6 @@
   "disabledSuggestion": "Stiamo lavorando per abilitarla presto. Consulta le FAQ o riprova più tardi.",
   "loading": "Caricamento forma...",
   "errorGeneric": "Impossibile caricare la forma del giocatore",
-  "matchesHeader": "Tutte le Partite ({{count}})",
   "sidelinedDefault": "Squalificato/Infortunato",
   "missingTeam": "Squadra non disponibile",
   "missingTeamSuggestion": "Assicurati che il giocatore abbia una squadra associata.",

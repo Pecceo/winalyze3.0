@@ -11,10 +11,17 @@ jest.mock('@/src/core/logger/logger', () => ({
 
 describe('player/synopsis services (general)', () => {
   it('getGeneralStats returns parsed row', async () => {
-    const query = {
-      order: jest.fn().mockReturnThis(),
-      limit: jest.fn().mockResolvedValue({ data: [{ matches_played: 7 }], error: null }),
+    const query: {
+      in: jest.Mock;
+      order: jest.Mock;
+      then: (resolve: (value: { data: unknown; error: unknown }) => unknown) => unknown;
+    } = {
+      in: jest.fn(),
+      order: jest.fn(),
+      then: (resolve) => resolve({ data: [{ matches_played: 7 }], error: null }),
     };
+    query.in.mockReturnValue(query);
+    query.order.mockReturnValue(query);
     const client = {
       from: () => ({
         select: () => ({
@@ -22,26 +29,39 @@ describe('player/synopsis services (general)', () => {
         }),
       }),
     };
-    const res = await getGeneralStats('1', undefined, client as unknown as SupabaseClientType);
+    const res = await getGeneralStats(
+      '1',
+      undefined,
+      undefined,
+      client as unknown as SupabaseClientType,
+    );
     expect(res?.matches_played).toBe(7);
   });
 
   it('getSeasonStats returns parsed row', async () => {
-    const query = {
-      order: jest.fn().mockReturnThis(),
-      limit: jest.fn().mockResolvedValue({
-        data: [
-          {
-            matches_played: 10,
-            total_goals: 2,
-            total_assists: 1,
-            total_yellow_cards: 0,
-            total_red_cards: 0,
-          },
-        ],
-        error: null,
-      }),
+    const query: {
+      in: jest.Mock;
+      order: jest.Mock;
+      then: (resolve: (value: { data: unknown; error: unknown }) => unknown) => unknown;
+    } = {
+      in: jest.fn(),
+      order: jest.fn(),
+      then: (resolve) =>
+        resolve({
+          data: [
+            {
+              matches_played: 10,
+              total_goals: 2,
+              total_assists: 1,
+              total_yellow_cards: 0,
+              total_red_cards: 0,
+            },
+          ],
+          error: null,
+        }),
     };
+    query.in.mockReturnValue(query);
+    query.order.mockReturnValue(query);
     const client = {
       from: () => ({
         select: () => ({
@@ -49,7 +69,12 @@ describe('player/synopsis services (general)', () => {
         }),
       }),
     };
-    const res = await getSeasonStats('1', undefined, client as unknown as SupabaseClientType);
+    const res = await getSeasonStats(
+      '1',
+      undefined,
+      undefined,
+      client as unknown as SupabaseClientType,
+    );
     expect(res?.matches_played).toBe(10);
   });
 
@@ -76,7 +101,12 @@ describe('player/synopsis services (general)', () => {
         }),
       }),
     };
-    const res = await getLineups('1', undefined, client as unknown as SupabaseClientType);
+    const res = await getLineups(
+      '1',
+      undefined,
+      undefined,
+      client as unknown as SupabaseClientType,
+    );
     expect(res).toHaveLength(1);
     expect(res[0]?.fixture_id).toBe('11');
   });

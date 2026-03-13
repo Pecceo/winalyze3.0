@@ -62,7 +62,14 @@ describe('TeamStatisticsTabScreen', () => {
 
     render(
       <ThemeProvider theme={baseTheme}>
-        <TeamStatisticsTabScreen teamId="1" leagueId={10} />
+        <TeamStatisticsTabScreen
+          teamId="1"
+          competitionScope={{
+            mode: 'single',
+            pairs: [{ leagueId: 10, seasonId: 2024 }],
+            cacheKey: 'single:10:2024',
+          }}
+        />
       </ThemeProvider>,
     );
 

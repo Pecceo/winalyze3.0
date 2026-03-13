@@ -1,0 +1,29 @@
+{
+  "tabs": {
+    "overview": "Panoramica",
+    "matches": "Partite",
+    "statistics": "Statistiche",
+    "roster": "Rosa",
+    "formations": "Formazione"
+  },
+  "header": {
+    "back": "Indietro",
+    "home": "Home",
+    "rankInLeague": "{{position}} in classifica {{league}}",
+    "rankUnavailable": "Classifica non disponibile",
+    "cityUnavailable": "N/A",
+    "stadiumUnavailable": "N/A",
+    "foundedUnavailable": "N/A",
+    "competitionAll": "Tutte le competizioni",
+    "selectCompetition": "Seleziona competizione"
+  },
+  "layout": {
+    "invalidId": "ID squadra non valido",
+    "loadTeamError": "Si è verificato un errore durante il caricamento della squadra",
+    "loadDataError": "Si è verificato un errore durante il caricamento dei dati",
+    "loadingTeam": "Caricamento squadra...",
+    "noData": "Nessun dato disponibile per questa squadra",
+    "retry": "Riprova",
+    "goBack": "Torna indietro"
+  }
+}

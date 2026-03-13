@@ -25,6 +25,8 @@ export const FixtureRowSchema = z.object({
   id: z.coerce.number(),
   date: z.string().min(1), // ISO string expected
   status: StatusSchema,
+  league_id: z.number().nullable().optional(),
+  season_id: z.number().nullable().optional(),
   score_home: z.number().nullable().optional(),
   score_away: z.number().nullable().optional(),
   home_team_id: z.coerce.number(),

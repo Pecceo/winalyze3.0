@@ -1,17 +1,24 @@
 // File: src/modules/player/synopsis/services/getSidelinedCount.ts
 
 import { logger } from '@/core/logger/logger';
-import { getSupabaseClient, type SupabaseClientType } from '@/core/supabase';
+import { mapSupabaseError, type SupabaseClientType } from '@/core/supabase';
+import {
+  filterRowsByPlayerCompetitionScopeWithFallback,
+  type PlayerCompetitionScope,
+} from '@/modules/player/common/competitionScope';
+
+import { resolveSynopsisSupabaseClient } from './client';
 
 const SCOPE = 'Player.Synopsis.Sidelined';
 
 export async function getSidelinedCount(
   playerId: string,
+  competitionScope?: PlayerCompetitionScope,
   signal?: AbortSignal,
   client?: SupabaseClientType,
 ): Promise<number> {
   try {
-    const supabaseClient = client ?? getSupabaseClient();
+    const supabaseClient = resolveSynopsisSupabaseClient(client);
     if (!playerId || !supabaseClient) {
       return 0;
     }
@@ -19,13 +26,14 @@ export async function getSidelinedCount(
     const fromUntyped = (table: string): unknown =>
       (supabaseClient as unknown as { from: (t: string) => unknown }).from(table);
 
-    const { count, error } = await (fromUntyped('player_sidelined') as {
-      select: (
-        cols: string,
-        opts: { count: 'exact'; head: true },
-      ) => { eq: (col: string, value: string) => Promise<{ count: unknown; error: unknown }> };
-    })
-      .select('*', { count: 'exact', head: true })
+    const { data, error } = await (
+      fromUntyped('player_sidelined') as {
+        select: (cols: string) => {
+          eq: (col: string, value: string) => Promise<{ data: unknown; error: unknown }>;
+        };
+      }
+    )
+      .select('league_id,season_id,fixture_id,fixture:fixtures(league_id,season_id)')
       .eq('player_id', playerId);
 
     if (signal?.aborted) {
@@ -33,10 +41,28 @@ export async function getSidelinedCount(
     }
 
     if (error) {
+      const mapped = mapSupabaseError(error);
+      if (mapped.code === 'relation-missing') {
+        logger.warn(`${SCOPE}.MissingRelation`, { table: 'player_sidelined' });
+        return 0;
+      }
       throw error;
     }
 
-    const safeCount = typeof count === 'number' ? count : 0;
+    const rows = (Array.isArray(data) ? data : []) as Array<{
+      league_id?: number | null;
+      season_id?: number | null;
+      fixture?: { league_id?: number | null; season_id?: number | null } | null;
+    }>;
+    const scopedRows = filterRowsByPlayerCompetitionScopeWithFallback(
+      rows,
+      competitionScope,
+      (row) => ({
+        league_id: row.league_id ?? row.fixture?.league_id ?? null,
+        season_id: row.season_id ?? row.fixture?.season_id ?? null,
+      }),
+    ).rows;
+    const safeCount = scopedRows.length;
 
     logger.info(safeCount === 0 ? `${SCOPE}.Empty` : `${SCOPE}.Success`, {
       playerId,

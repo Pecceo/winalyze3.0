@@ -15,7 +15,15 @@ function wrapper({ children }: { children: React.ReactNode }) {
 
 describe('useTeamMatches', () => {
   it('returns matches and season name', async () => {
-    const { result } = renderHook(() => useTeamMatches('10', 99), { wrapper });
+    const { result } = renderHook(
+      () =>
+        useTeamMatches('10', {
+          mode: 'single',
+          pairs: [{ leagueId: 99, seasonId: 3 }],
+          cacheKey: 'single:99:3',
+        }),
+      { wrapper },
+    );
 
     await waitFor(() => expect(result.current.loading).toBe(false));
 

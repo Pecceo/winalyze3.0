@@ -7,6 +7,7 @@
 import React from 'react';
 
 // Import componenti/moduli interni (percorso relativo diretto alla screen)
+import type { TeamCompetitionScope } from '@/modules/team/common/competitionScope';
 import { TeamOverviewTabScreen } from '@/src/modules/team/overview/screens/TeamOverviewTabScreen';
 
 // Nome e ruolo: TeamOverviewTab — wrapper che inoltra props alla Screen del modulo.
@@ -15,11 +16,17 @@ import { TeamOverviewTabScreen } from '@/src/modules/team/overview/screens/TeamO
 export default function TeamOverviewTab({
   teamId,
   teamData,
-  leagueId,
+  competitionScope,
 }: {
   teamId: string;
   teamData: { name?: string };
-  leagueId?: number | null;
+  competitionScope?: TeamCompetitionScope;
 }) {
-  return <TeamOverviewTabScreen teamId={teamId} teamData={teamData} leagueId={leagueId} />;
+  return (
+    <TeamOverviewTabScreen
+      teamId={teamId}
+      teamData={teamData}
+      competitionScope={competitionScope}
+    />
+  );
 }

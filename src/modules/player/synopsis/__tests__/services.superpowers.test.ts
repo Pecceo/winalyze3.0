@@ -28,6 +28,10 @@ describe('player/synopsis superpowers', () => {
                 gt: () => typeof query;
                 order: () => typeof query;
                 limit: () => Promise<{ data: unknown; error: unknown }>;
+                then: (
+                  resolve: (value: { data: unknown; error: unknown }) => unknown,
+                  reject?: (reason: unknown) => unknown,
+                ) => unknown;
               } = {
                 _leagueIds: null,
                 eq: function (col: string, value: number | string) {
@@ -75,6 +79,9 @@ describe('player/synopsis superpowers', () => {
                     error: null,
                   };
                 },
+                then: function (resolve, reject) {
+                  return this.limit().then(resolve, reject);
+                },
               };
               return query;
             },
@@ -109,7 +116,12 @@ describe('player/synopsis superpowers', () => {
       },
     };
 
-    const res = await getSuperpowers('7', undefined, client as unknown as SupabaseClientType);
+    const res = await getSuperpowers(
+      '7',
+      { mode: 'single', pairs: [{ leagueId: 384, seasonId: 2024 }], cacheKey: 'single:384:2024' },
+      undefined,
+      client as unknown as SupabaseClientType,
+    );
     expect(res.length).toBeGreaterThan(0);
     expect(res[0]).toMatch(/Serie A/i);
   });

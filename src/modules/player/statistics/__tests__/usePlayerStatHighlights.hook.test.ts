@@ -85,4 +85,27 @@ describe('usePlayerStatHighlights', () => {
 
     await waitFor(() => expect(result.current.highlightedKeys).toEqual(expected));
   });
+
+  it('disables highlights in all-competitions scope', async () => {
+    const row = { player_id: 1, league_id: 10, season_id: 2024 } as PlayerStatsRow;
+    const { result } = renderHook(
+      () =>
+        usePlayerStatHighlights({
+          playerId: 1,
+          row,
+          filter: 'all',
+          per90: false,
+          isGoalkeeper: false,
+          competitionScope: {
+            mode: 'all',
+            pairs: [{ leagueId: 10 }],
+            cacheKey: 'all:10:any',
+          },
+        }),
+      { wrapper: createWrapper() },
+    );
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    expect(result.current.highlightedKeys.size).toBe(0);
+  });
 });

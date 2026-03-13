@@ -1,0 +1,18 @@
+{
+  "tabs": {
+    "matchday": "Spieltag",
+    "predictions": "Prognosen",
+    "standings": "Tabelle",
+    "teams": "Teams",
+    "statistics": "Statistiken",
+    "performance": "Leistung",
+    "referee": "Schiedsrichter",
+    "research": "Recherche",
+    "quotes": "Quoten"
+  },
+  "header": {
+    "season": "Saison",
+    "start": "Start",
+    "end": "Ende"
+  }
+}

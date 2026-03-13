@@ -6,9 +6,9 @@
 // Import librerie di base
 import { Image } from 'expo-image';
 import { ArrowDown, ArrowUp } from 'lucide-react-native';
-import React, { useCallback, useMemo, useRef } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { ScrollView, View, useWindowDimensions } from 'react-native';
-import type { ImageStyle, TextStyle, ViewStyle } from 'react-native';
+import type { ImageStyle, LayoutChangeEvent, TextStyle, ViewStyle } from 'react-native';
 import { TouchableRipple } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -100,7 +100,11 @@ export function StandingsTable({
   const theme = useAppTheme();
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const availableWidth = Math.max(0, width - theme.spacing.lg * 2);
+  const [containerWidth, setContainerWidth] = useState(0);
+  const availableWidth = Math.max(
+    0,
+    (containerWidth > 0 ? containerWidth : width - theme.spacing.lg * 2) - theme.spacing.xs * 2,
+  );
   const smallColumns = viewMode === 'compact' ? 5 : 8;
   const layout = useMemo(
     () =>
@@ -290,6 +294,10 @@ export function StandingsTable({
 
     return next;
   }, [insets.bottom, layout, theme, viewMode]);
+  const handleContainerLayout = useCallback((event: LayoutChangeEvent) => {
+    const nextWidth = Math.round(event.nativeEvent.layout.width);
+    setContainerWidth((prev) => (Math.abs(prev - nextWidth) > 1 ? nextWidth : prev));
+  }, []);
   const labels = {
     team: st('table.team', 'Squadra'),
     played: st('table.played', 'G'),
@@ -463,7 +471,7 @@ export function StandingsTable({
 
   if (viewMode === 'full') {
     return (
-      <View style={styles.fullWrap}>
+      <View style={styles.fullWrap} onLayout={handleContainerLayout}>
         <View style={styles.fullLeft}>
           <View style={[styles.headerBase, styles.headerLeft]}>
             <View style={styles.headerCellRank}>
@@ -662,7 +670,7 @@ export function StandingsTable({
   }
 
   return (
-    <View>
+    <View onLayout={handleContainerLayout}>
       {headerRow}
       {rowsList}
     </View>

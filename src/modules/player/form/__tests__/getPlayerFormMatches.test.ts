@@ -23,13 +23,26 @@ jest.mock('@/core/logger/logger', () => ({
 const createClient = (responses: Record<string, { data: unknown; error: unknown }>) => {
   const makeBuilder = (table: string) => {
     const response = responses[table] ?? { data: [], error: null };
-    const builder = {
-      select: jest.fn().mockReturnThis(),
-      or: jest.fn().mockReturnThis(),
-      order: jest.fn(() => Promise.resolve(response)),
-      eq: jest.fn().mockReturnThis(),
-      in: jest.fn(() => Promise.resolve(response)),
+    const builder: {
+      select: jest.Mock;
+      or: jest.Mock;
+      order: jest.Mock;
+      eq: jest.Mock;
+      in: jest.Mock;
+      then: (resolve: (value: { data: unknown; error: unknown }) => unknown) => unknown;
+    } = {
+      select: jest.fn(),
+      or: jest.fn(),
+      order: jest.fn(),
+      eq: jest.fn(),
+      in: jest.fn(),
+      then: (resolve) => resolve(response),
     };
+    builder.select.mockReturnValue(builder);
+    builder.or.mockReturnValue(builder);
+    builder.order.mockReturnValue(builder);
+    builder.eq.mockReturnValue(builder);
+    builder.in.mockReturnValue(builder);
     return builder;
   };
 
@@ -117,6 +130,48 @@ describe('getPlayerFormMatches', () => {
       playerId: '123',
       teamId: 10,
     });
+  });
+
+  test('falls back to seasonless scope when strict season has no fixtures', async () => {
+    const fixtures = [
+      {
+        id: 3,
+        date: '2025-03-01T12:00:00.000Z',
+        status: 'FT',
+        round: '12',
+        league_id: 390,
+        season_id: 2024,
+        home_team_id: 10,
+        away_team_id: 20,
+        score_home: 1,
+        score_away: 1,
+        home_team: { id: 10, name: 'Home', logo: null },
+        away_team: { id: 20, name: 'Away', logo: null },
+      },
+    ];
+    const client = createClient({
+      fixtures: { data: fixtures, error: null },
+      lineups: { data: [], error: null },
+      player_stats_match: {
+        data: [{ fixture_id: 3, rating: 6.9, minutes_played: 30 }],
+        error: null,
+      },
+      sidelined: { data: [], error: null },
+    });
+
+    const res = await getPlayerFormMatches({
+      playerId: 123,
+      teamId: 10,
+      competitionScope: {
+        mode: 'single',
+        pairs: [{ leagueId: 390, seasonId: 2025 }],
+        cacheKey: 'single:390:2025',
+      },
+      client,
+    });
+
+    expect(res).toHaveLength(1);
+    expect(res[0]?.id).toBe(3);
   });
 
   test('throws when supabase client missing', async () => {

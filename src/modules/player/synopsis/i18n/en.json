@@ -29,6 +29,7 @@
     "title": "Superpowers",
     "error": "Unable to load",
     "empty": "No superpowers",
+    "selectCompetition": "Select a competition",
     "templates": {
       "league": "{{rank}} for {{stat}}, as {{role}}",
       "leagueEurope": "{{rank}} for {{stat}}, {{euroRank}} in Europe's Top 5 leagues, as {{role}}"

@@ -5,6 +5,8 @@ import { z } from 'zod';
 import type { infer as ZInfer } from 'zod';
 
 export const OverviewStatsSchema = z.object({
+  league_id: z.number().nullable().optional(),
+  season_id: z.number().nullable().optional(),
   matches_played: z.number().int().nonnegative().default(0),
   minutes_played_avg: z.number().nonnegative().default(0),
   rating_avg: z
@@ -35,6 +37,8 @@ export const OverviewStatsSchema = z.object({
 export type OverviewStats = ZInfer<typeof OverviewStatsSchema>;
 
 export const SeasonStatsSchema = z.object({
+  league_id: z.number().nullable().optional(),
+  season_id: z.number().nullable().optional(),
   matches_played: z.number().int().nonnegative().default(0),
   total_goals: z.number().int().nonnegative().default(0),
   total_assists: z.number().int().nonnegative().default(0),
@@ -47,6 +51,7 @@ export const SuperpowersBaseStatsSchema = z.object({
   player_id: z.union([z.string(), z.number()]).transform((v: string | number) => String(v)),
   league_id: z.number().nullable().optional(),
   season_id: z.number().nullable().optional(),
+  matches_played: z.number().nullable().optional(),
   total_goals: z
     .number()
     .nullable()
@@ -96,6 +101,9 @@ export const SuperpowersBaseStatsSchema = z.object({
 export type SuperpowersBaseStats = ZInfer<typeof SuperpowersBaseStatsSchema>;
 
 export const DetailedStatsSchema = z.object({
+  league_id: z.number().nullable().optional(),
+  season_id: z.number().nullable().optional(),
+  matches_played: z.number().nullable().optional(),
   tackles_avg: z
     .number()
     .nullable()
@@ -165,6 +173,8 @@ export const DetailedStatsSchema = z.object({
 export type DetailedStats = ZInfer<typeof DetailedStatsSchema>;
 
 export const GeneralStatsSchema = z.object({
+  league_id: z.number().nullable().optional(),
+  season_id: z.number().nullable().optional(),
   matches_played: z.number().int().nonnegative().default(0),
   minutes_played_avg: z.number().nullable().optional(),
   goals_avg: z.number().nullable().optional(),
@@ -212,6 +222,8 @@ export const LineupRowSchema = z.object({
       away_team_id: z.number().nullable().optional(),
       lineups_home: z.string().nullable().optional(),
       lineups_away: z.string().nullable().optional(),
+      league_id: z.number().nullable().optional(),
+      season_id: z.number().nullable().optional(),
     })
     .nullable()
     .optional(),

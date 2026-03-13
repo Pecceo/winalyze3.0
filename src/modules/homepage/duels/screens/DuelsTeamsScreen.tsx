@@ -78,8 +78,8 @@ export function DuelsTeamsScreen() {
             hd('compare.error', 'Si e verificato un errore durante il caricamento dei dati'),
         )
       : rawError
-      ? hd('compare.error', 'Si e verificato un errore durante il caricamento dei dati')
-      : null;
+        ? hd('compare.error', 'Si e verificato un errore durante il caricamento dei dati')
+        : null;
 
   const contentTop = Math.round(height * 0.08);
   const topOffset = Math.round(insets.top + theme.spacing.md);
@@ -134,7 +134,7 @@ export function DuelsTeamsScreen() {
         width: theme.spacing['4xl'],
       },
       content: {
-        paddingBottom: theme.spacing['4xl'],
+        paddingBottom: theme.spacing['9xl'] + insets.bottom,
         paddingHorizontal: theme.spacing.lg,
         paddingTop: contentTop,
       },
@@ -166,7 +166,10 @@ export function DuelsTeamsScreen() {
         marginBottom: theme.spacing.lg,
         marginTop: theme.spacing.sm,
       },
-      proceedContent: { paddingHorizontal: theme.spacing['2xl'], paddingVertical: theme.spacing.sm },
+      proceedContent: {
+        paddingHorizontal: theme.spacing['2xl'],
+        paddingVertical: theme.spacing.sm,
+      },
       proceedLabel: {
         color: theme.colors.accentContrast,
         fontFamily: theme.fonts.semibold,
@@ -211,7 +214,7 @@ export function DuelsTeamsScreen() {
     };
 
     return next;
-  }, [theme, contentTop, topOffset]);
+  }, [theme, contentTop, topOffset, insets.bottom]);
 
   const onBack = () => {
     if (flow.currentStep > STEP.HomeLeague) {
@@ -435,8 +438,8 @@ export function DuelsTeamsScreen() {
                   s === activeStep
                     ? styles.stepDotActive
                     : s < activeStep
-                    ? styles.stepDotDone
-                    : styles.stepDotIdle,
+                      ? styles.stepDotDone
+                      : styles.stepDotIdle,
                 ]}
                 accessibilityRole="button"
                 accessibilityLabel={`Step ${s}`}
@@ -502,7 +505,9 @@ export function DuelsTeamsScreen() {
             <LoadingState
               message={safeT('wizard.loading.generic', 'Caricamento...')}
               variant="grid"
-              items={flow.currentStep === STEP.HomeTeam || flow.currentStep === STEP.AwayTeam ? 10 : 6}
+              items={
+                flow.currentStep === STEP.HomeTeam || flow.currentStep === STEP.AwayTeam ? 10 : 6
+              }
             />
           )}
           renderError={(error) => (
@@ -617,7 +622,7 @@ function TeamHeaderSlot({
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
-      accessibilityLabel={filled ? team?.name ?? placeholder : placeholder}
+      accessibilityLabel={filled ? (team?.name ?? placeholder) : placeholder}
       accessibilityState={{ disabled }}
       style={[styles.slot, filled && styles.slotFilled]}
     >
@@ -645,9 +650,7 @@ function TeamHeaderSlot({
 function getEmptyDescription(variant: 'leagues' | 'teams' | 'filtered'): string {
   switch (variant) {
     case 'leagues':
-      return (
-        hd('compare.empty.leagues.hint', 'Nessuna lega disponibile. Riprova piu tardi.') || ''
-      );
+      return hd('compare.empty.leagues.hint', 'Nessuna lega disponibile. Riprova piu tardi.') || '';
     case 'teams':
       return hd('compare.empty.teams.hint', 'Nessuna squadra trovata per questa lega.') || '';
     case 'filtered':

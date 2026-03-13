@@ -16,7 +16,7 @@ const Params = z.object({ id: z.string().min(1) });
 export default function PlayerStatisticsRoute() {
   const player = usePlayerContext();
   const { id } = useLocalSearchParams();
-  const parsed = Params.safeParse({ id: Array.isArray(id) ? id[0] : id ?? '' });
+  const parsed = Params.safeParse({ id: Array.isArray(id) ? id[0] : (id ?? '') });
   const playerId = player?.playerId ?? (parsed.success ? parsed.data.id : '');
   const positionName = player?.playerData?.position?.name ?? null;
   return (
@@ -25,6 +25,7 @@ export default function PlayerStatisticsRoute() {
         <PlayerStatisticsTabScreen
           playerId={playerId}
           playerPositionName={positionName}
+          competitionScope={player?.competitionScope}
         />
       ) : (
         <View style={styles.center}>

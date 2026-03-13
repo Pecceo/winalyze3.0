@@ -8,6 +8,15 @@ export const queryKeys = {
   matches: {
     byLeague: (leagueId: string) => [...queryKeys.base, 'matches', leagueId] as const,
   },
+  markets: {
+    byFixtureCategory: (fixtureId: string, category: string) =>
+      [...queryKeys.base, 'markets', fixtureId, category] as const,
+  },
+  odds: {
+    byFixtureMarket: (fixtureId: string, marketId: string) =>
+      [...queryKeys.base, 'odds', fixtureId, marketId] as const,
+  },
+  // Legacy keys mantenute per retrocompatibilità interna.
   teams: {
     byLeague: (leagueId: string) => [...queryKeys.base, 'teams', leagueId] as const,
   },

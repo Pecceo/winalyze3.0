@@ -7,12 +7,18 @@
 import { track, type EventName } from '@/core/analytics';
 import { logger } from '@/core/logger/logger';
 import { getSupabaseClient, mapSupabaseError, type SupabaseClientType } from '@/core/supabase';
+import {
+  filterRowsByCompetitionScopeWithFallback,
+  getCompetitionLeagueIds,
+  type TeamCompetitionScope,
+} from '@/modules/team/common/competitionScope';
 
 // Import componenti/moduli interni
 import { ShotCoordinateListSchema, type ShotCoordinate } from './schemas';
 
 export async function getShotCoordinates(
   teamId: string,
+  competitionScope?: TeamCompetitionScope,
   _signal?: AbortSignal,
   client?: SupabaseClientType,
 ): Promise<ShotCoordinate[]> {
@@ -28,10 +34,23 @@ export async function getShotCoordinates(
       return [];
     }
 
-    const { data, error } = await supabaseClient
+    const singlePair = competitionScope?.mode === 'single' ? competitionScope.pairs[0] : null;
+    const scopeLeagueIds = getCompetitionLeagueIds(competitionScope);
+
+    let query = supabaseClient
       .from('ballcoordinates')
-      .select('playercoordinates_x, playercoordinates_y, shottype')
+      .select(
+        'playercoordinates_x, playercoordinates_y, shottype, fixture:fixtures!inner(league_id, season_id)',
+      )
       .eq('team_id', teamIdNum);
+
+    if (singlePair?.leagueId) {
+      query = query.eq('fixtures.league_id', singlePair.leagueId);
+    } else if (scopeLeagueIds.length > 0) {
+      query = query.in('fixtures.league_id', scopeLeagueIds);
+    }
+
+    const { data, error } = await query;
 
     if (error) {
       const mapped = mapSupabaseError(error);
@@ -59,15 +78,30 @@ export async function getShotCoordinates(
     }
 
     // Filtra shottype presente e coordinate valide
-    const filteredRaw = (Array.isArray(data) ? data : []).filter(
+    const rawRows = (Array.isArray(data) ? data : []).filter(
       (row) =>
-        row &&
-        row.shottype &&
+        Boolean(row) &&
+        Boolean(row.shottype) &&
         row.playercoordinates_x !== null &&
         row.playercoordinates_x !== undefined &&
         row.playercoordinates_y !== null &&
         row.playercoordinates_y !== undefined,
     );
+    const filteredRaw = filterRowsByCompetitionScopeWithFallback(
+      rawRows,
+      competitionScope,
+      (row) => {
+        const fixture = (
+          row as {
+            fixture?: { league_id?: number | null; season_id?: number | null } | null;
+          }
+        ).fixture;
+        return {
+          league_id: fixture?.league_id ?? null,
+          season_id: fixture?.season_id ?? null,
+        };
+      },
+    ).rows;
 
     // Validazione tipizzata del modulo (evita doppia validazione Zod)
     const parsed = ShotCoordinateListSchema.safeParse(filteredRaw);

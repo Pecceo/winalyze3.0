@@ -1,0 +1,109 @@
+{
+  "loading": "Cargando panorama...",
+  "error": {
+    "title": "Error",
+    "generic": "Error al cargar los datos",
+    "retry": "Reintentar"
+  },
+  "form": {
+    "title": "Forma (últimos 5)",
+    "summary": "{{wins}}V {{draws}}E {{losses}}D",
+    "empty": "Datos de forma no disponibles"
+  },
+  "performance": {
+    "title": "Aspectos destacados de rendimiento",
+    "empty": "No hay datos de rendimiento disponibles",
+    "noLeague": "Rendimiento no disponible: liga no especificada",
+    "rank": "En la clasificación",
+    "sentence": "{{ordinal}} en {{label}}{{value}}",
+    "ordinals": {
+      "top": {
+        "first": "Primero",
+        "second": "Segundo",
+        "third": "Tercero",
+        "fourth": "Cuarto",
+        "fifth": "Quinto"
+      },
+      "bottom": {
+        "first": "Último",
+        "second": "Penúltimo",
+        "third": "Antepenúltimo",
+        "fourth": "Cuarto por la cola",
+        "fifth": "Quinto por la cola"
+      }
+    },
+    "labels": {
+      "possession": "Posesión de balón",
+      "shotsFor": "Tiros realizados",
+      "shotsAgainst": "Tiros concedidos",
+      "shotsOnFor": "Tiros a puerta",
+      "cornersFor": "Corners a favor",
+      "foulsFor": "Faltas cometidas",
+      "yellowFor": "Tarjetas amarillas",
+      "redFor": "Tarjetas rojas"
+    }
+  },
+  "leaders": {
+    "title": "Jugadores clave",
+    "goals": "Máximo goleador",
+    "goalsSuffix": "goles",
+    "assists": "Máximo asistente",
+    "assistsSuffix": "asistencias",
+    "rating": "Mejor valoración",
+    "ratingSuffix": "valoración",
+    "matches": "en {{count}} partidos",
+    "empty": "Datos no disponibles"
+  },
+  "insights": {
+    "title": "Insights estadísticos",
+    "subject": "El equipo",
+    "template": "{{subject}} ha {{verb}} {{window}}{{context}} ({{sample}} frente a {{season}} de promedio de temporada)",
+    "context": {
+      "general": "en general",
+      "home": "en casa",
+      "away": "fuera"
+    },
+    "window": {
+      "last10": "en los últimos 10 partidos",
+      "last5": "en los últimos 5 partidos"
+    },
+    "verbs": {
+      "shotsFor": { "more": "realizado más tiros", "less": "realizado menos tiros" },
+      "shotsAgainst": { "more": "concedido más tiros", "less": "concedido menos tiros" },
+      "shotsOnFor": {
+        "more": "realizado más tiros a puerta",
+        "less": "realizado menos tiros a puerta"
+      },
+      "shotsOnAgainst": {
+        "more": "concedido más tiros a puerta",
+        "less": "concedido menos tiros a puerta"
+      },
+      "foulsFor": { "more": "cometido más faltas", "less": "cometido menos faltas" },
+      "foulsAgainst": { "more": "recibido más faltas", "less": "recibido menos faltas" },
+      "offsidesFor": {
+        "more": "caído más en fuera de juego",
+        "less": "caído menos en fuera de juego"
+      },
+      "offsidesAgainst": {
+        "more": "provocado más fueras de juego",
+        "less": "provocado menos fueras de juego"
+      },
+      "yellowFor": {
+        "more": "recibido más tarjetas amarillas",
+        "less": "recibido menos tarjetas amarillas"
+      },
+      "yellowAgainst": {
+        "more": "provocado más tarjetas amarillas",
+        "less": "provocado menos tarjetas amarillas"
+      },
+      "savesFor": { "more": "realizado más paradas", "less": "realizado menos paradas" },
+      "savesAgainst": {
+        "more": "tenido más tiros detenidos en contra",
+        "less": "tenido menos tiros detenidos en contra"
+      }
+    }
+  },
+  "next": {
+    "title": "Próximo partido"
+  }
+}

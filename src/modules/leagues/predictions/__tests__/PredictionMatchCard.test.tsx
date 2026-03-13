@@ -94,7 +94,7 @@ describe('PredictionMatchCard', () => {
     expect(empty.getByText('Nessun pronostico disponibile per questa partita')).toBeTruthy();
   });
 
-  test('filters predictions by selected scope and renders settlement summary', () => {
+  test('renders predictions directly when expanded and keeps settlement summary', () => {
     const fixture = makeFixture({ id: 204, status: 'FT', scoreHome: 1, scoreAway: 0 });
     const predictions = [
       makeCard({
@@ -120,7 +120,7 @@ describe('PredictionMatchCard', () => {
       }),
     ];
 
-    const { getByText, queryByTestId } = render(
+    const { queryByTestId } = render(
       <PredictionMatchCard
         fixture={fixture}
         expanded
@@ -132,9 +132,8 @@ describe('PredictionMatchCard', () => {
       />,
     );
 
-    expect(getByText(/Seleziona Giocatore, Squadra o Partita/)).toBeTruthy();
-    fireEvent.press(getByText('Squadra'));
     expect(queryByTestId('prediction-row-team-1')).toBeTruthy();
-    expect(queryByTestId('prediction-row-player-1')).toBeNull();
+    expect(queryByTestId('prediction-row-player-1')).toBeTruthy();
+    expect(queryByTestId('prediction-row-ref-1')).toBeTruthy();
   });
 });

@@ -9,6 +9,10 @@
 import { track } from '@/core/analytics';
 import { logger } from '@/core/logger/logger';
 import { getSupabaseClient, type SupabaseClientType } from '@/core/supabase';
+import {
+  filterRowsByCompetitionScopeWithFallback,
+  type TeamCompetitionScope,
+} from '@/modules/team/common/competitionScope';
 
 import { FORMATIONS_QUERY_CONFIG } from '../constants/query';
 import type { IdealFormation } from '../types';
@@ -21,6 +25,7 @@ import { IdealFormationSchema, LineupRowsSchema } from './schemas';
 // Note tecniche: usa race con timeout per evitare richieste appese e logga esiti per observability.
 export async function getIdealFormation(
   teamId: number | string,
+  competitionScope?: TeamCompetitionScope,
   signal?: AbortSignal,
   client?: SupabaseClientType,
 ): Promise<IdealFormation> {
@@ -61,7 +66,7 @@ export async function getIdealFormation(
         player_id,
         type_id,
         formation_field,
-        fixture:fixtures(home_team_id, away_team_id),
+        fixture:fixtures(home_team_id, away_team_id, league_id, season_id),
         player:players(id, display_name, jersey, image_path, captain)
       `,
       )
@@ -96,8 +101,17 @@ export async function getIdealFormation(
       throw new Error('validation');
     }
 
+    const scopedRows = filterRowsByCompetitionScopeWithFallback(
+      parsed.data,
+      competitionScope,
+      (row) => ({
+        league_id: row.fixture?.league_id ?? null,
+        season_id: row.fixture?.season_id ?? null,
+      }),
+    );
+
     // EX-010: validazione payload finale IdealFormation
-    const transformed = buildIdealFormationFromLineups(parsed.data, idNum);
+    const transformed = buildIdealFormationFromLineups(scopedRows.rows, idNum);
     const ok = IdealFormationSchema.safeParse(transformed);
     if (!ok.success) {
       logger.error(`[${tag}.Error] IdealFormation validation failed`, ok.error);

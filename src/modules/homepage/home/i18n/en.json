@@ -8,8 +8,20 @@
     "open": "Open league"
   },
   "sections": {
-    "leagues": "Leagues",
-    "news": "News & Updates"
+    "favorites": "Favorite leagues",
+    "allLeagues": "All leagues"
+  },
+  "favorites": {
+    "empty": "You have no favorite leagues yet",
+    "add": "Add to favorites",
+    "remove": "Remove from favorites"
+  },
+  "countries": {
+    "unknown": "Unknown country",
+    "toggle": "Open or close country"
+  },
+  "unknown": {
+    "league": "League"
   },
   "search": {
     "placeholder": "Search teams, players...",

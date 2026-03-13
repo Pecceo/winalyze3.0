@@ -36,12 +36,12 @@ describe('prefetchTeamOverview', () => {
 
     expect(prefetchQuery).toHaveBeenCalledTimes(3);
     const queryKeysUsed = prefetchQuery.mock.calls.map((call) => call[0].queryKey);
-    expect(queryKeysUsed).toContainEqual(queryKeys.matches('10', 5));
-    expect(queryKeysUsed).toContainEqual(queryKeys.nextMatch('10'));
-    expect(queryKeysUsed).toContainEqual(queryKeys.insights('10'));
-    expect(getTeamMatchesMock).toHaveBeenCalledWith('10', 5);
+    expect(queryKeysUsed).toContainEqual(queryKeys.matches('10', 'all:none', 5));
+    expect(queryKeysUsed).toContainEqual(queryKeys.nextMatch('10', 'all:none'));
+    expect(queryKeysUsed).toContainEqual(queryKeys.insights('10', 'all:none'));
+    expect(getTeamMatchesMock).toHaveBeenCalledWith('10', undefined, 5);
     expect(getNextMatchMock).toHaveBeenCalledWith('10');
-    expect(getTeamInsightsMock).toHaveBeenCalledWith('10', 'Team X');
+    expect(getTeamInsightsMock).toHaveBeenCalledWith('10', 'Team X', undefined);
 
     prefetchQuery.mockClear();
 

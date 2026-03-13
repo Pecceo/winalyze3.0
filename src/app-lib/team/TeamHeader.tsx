@@ -1,9 +1,9 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { ArrowLeft, Building2, CalendarClock, Home } from 'lucide-react-native';
-import React, { useMemo } from 'react';
-import { StyleSheet, View, type ColorValue } from 'react-native';
+import { ArrowLeft, Building2, CalendarClock, ChevronDown, Home } from 'lucide-react-native';
+import React, { useMemo, useState } from 'react';
+import { Modal, Pressable, ScrollView, StyleSheet, View, type ColorValue } from 'react-native';
 import { IconButton } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -12,6 +12,7 @@ import { STADIUM_ICON_BLACK, STADIUM_ICON_WHITE } from '@/shared/assets/images';
 import { t } from '@/src/core/i18n';
 import { isHttpUrl } from '@/src/shared/utils/url';
 
+import { td } from './i18n/register';
 import { useTeamContext } from './TeamContext';
 
 const normalizeHexColor = (value?: string | null): string | undefined => {
@@ -39,6 +40,10 @@ const withAlpha = (hex: string, alpha: number): string => {
 export function TeamHeader() {
   const team = useTeamContext();
   const teamData = team?.teamData;
+  const competitionOptions = team?.competitionOptions ?? [];
+  const selectedCompetitionId = team?.selectedCompetitionId ?? null;
+  const canSelectCompetition = competitionOptions.length > 0;
+  const [competitionModalVisible, setCompetitionModalVisible] = useState(false);
   const theme = useAppTheme();
   const insets = useSafeAreaInsets();
   const displayName = useMemo(() => {
@@ -55,6 +60,14 @@ export function TeamHeader() {
     [teamData?.primaryColor],
   );
   const resolvedText = useMemo(() => normalizeHexColor(teamData?.textColor), [teamData?.textColor]);
+  const selectedCompetitionLabel = useMemo(() => {
+    if (selectedCompetitionId === null) {
+      return td('header.competitionAll', 'Tutte le competizioni');
+    }
+    const selected =
+      competitionOptions.find((option) => option.leagueId === selectedCompetitionId) ?? null;
+    return selected?.leagueName ?? td('header.competitionAll', 'Tutte le competizioni');
+  }, [competitionOptions, selectedCompetitionId]);
 
   if (!teamData) {
     return null;
@@ -76,15 +89,81 @@ export function TeamHeader() {
   const stadiumIconSize = Math.round(theme.spacing['2xl']);
   const foundedIconSize = Math.round(theme.fontSizes.xl);
   const rankLabel = teamData.leaguePosition
-    ? `${teamData.leaguePosition}° in classifica${
-        teamData.leagueName ? ` ${teamData.leagueName}` : ''
-      }`
-    : 'Classifica non disponibile';
-  const cityLabel = teamData.city || 'N/A';
-  const stadiumLabel = teamData.venue_name || 'N/A';
+    ? td('header.rankInLeague', '{{position}} in classifica {{league}}', {
+        position: String(teamData.leaguePosition),
+        league: teamData.leagueName ?? '',
+      }).trim()
+    : td('header.rankUnavailable', 'Classifica non disponibile');
+  const cityLabel = teamData.city || td('header.cityUnavailable', 'N/A');
+  const stadiumLabel = teamData.venue_name || td('header.stadiumUnavailable', 'N/A');
   const foundedLabel =
-    teamData.founded !== null && teamData.founded !== undefined ? String(teamData.founded) : 'N/A';
+    teamData.founded !== null && teamData.founded !== undefined
+      ? String(teamData.founded)
+      : td('header.foundedUnavailable', 'N/A');
   const styles = StyleSheet.create({
+    competitionBackdrop: {
+      alignItems: 'center',
+      backgroundColor: 'rgba(0, 0, 0, 0.64)',
+      flex: 1,
+      justifyContent: 'center',
+      paddingHorizontal: theme.spacing.lg,
+      paddingVertical: theme.spacing.xl,
+    },
+    competitionList: {
+      paddingBottom: theme.spacing.md,
+      paddingTop: theme.spacing.xs,
+    },
+    competitionModalCard: {
+      backgroundColor: theme.colors.surface,
+      borderColor: theme.colors.border,
+      borderRadius: theme.radius.lg,
+      borderWidth: StyleSheet.hairlineWidth,
+      maxHeight: '70%',
+      width: '100%',
+    },
+    competitionModalTitle: {
+      color: theme.colors.textPrimary,
+      fontFamily: theme.fonts.semibold,
+      fontSize: theme.fontSizes.md,
+      paddingHorizontal: theme.spacing.md,
+      paddingTop: theme.spacing.md,
+    },
+    competitionOption: {
+      paddingHorizontal: theme.spacing.md,
+      paddingVertical: theme.spacing.sm,
+    },
+    competitionOptionActive: {
+      backgroundColor: theme.colors.surfaceAlt,
+    },
+    competitionOptionText: {
+      color: theme.colors.textPrimary,
+      fontSize: theme.fontSizes.md,
+    },
+    competitionOptionTextActive: {
+      fontFamily: theme.fonts.semibold,
+    },
+    competitionPill: {
+      alignItems: 'center',
+      alignSelf: 'center',
+      backgroundColor: withAlpha(textPrimary, 0.14),
+      borderColor: withAlpha(textPrimary, 0.36),
+      borderRadius: theme.radius.pill,
+      borderWidth: StyleSheet.hairlineWidth,
+      flexDirection: 'row',
+      gap: theme.spacing.xs,
+      marginTop: 2,
+      maxWidth: '100%',
+      paddingHorizontal: theme.spacing.sm,
+      paddingVertical: 4,
+    },
+    competitionPillDisabled: {
+      opacity: 0.72,
+    },
+    competitionPillText: {
+      color: textPrimary,
+      fontFamily: theme.fonts.semibold,
+      fontSize: theme.fontSizes.sm,
+    },
     headerBackground: {
       paddingBottom: theme.spacing.sm,
       width: '100%',
@@ -116,6 +195,12 @@ export function TeamHeader() {
     headerText: {
       flex: 1,
       marginLeft: theme.spacing.md,
+    },
+    headerTitlePressable: {
+      alignItems: 'center',
+      minWidth: 0,
+      paddingHorizontal: theme.spacing.xs,
+      paddingVertical: 2,
     },
     iconButton: { margin: 0 },
     logo: {
@@ -160,13 +245,32 @@ export function TeamHeader() {
             size={24}
             iconColor={textPrimary}
             onPress={() => router.back()}
-            accessibilityLabel="Indietro"
+            accessibilityLabel={td('header.back', 'Indietro')}
             style={styles.iconButton}
           />
           <View style={styles.headerBarTitleWrap}>
-            <Text style={styles.headerBarTitle} numberOfLines={1}>
-              {displayName}
-            </Text>
+            <Pressable
+              disabled={!canSelectCompetition}
+              onPress={() => setCompetitionModalVisible(true)}
+              style={styles.headerTitlePressable}
+              accessibilityRole="button"
+              accessibilityHint={td('header.selectCompetition', 'Seleziona competizione')}
+            >
+              <Text style={styles.headerBarTitle} numberOfLines={1}>
+                {displayName}
+              </Text>
+              <View
+                style={[
+                  styles.competitionPill,
+                  !canSelectCompetition ? styles.competitionPillDisabled : null,
+                ]}
+              >
+                <Text style={styles.competitionPillText} numberOfLines={1}>
+                  {selectedCompetitionLabel}
+                </Text>
+                <ChevronDown size={14} color={textPrimary} />
+              </View>
+            </Pressable>
           </View>
           <IconButton
             icon={({ size, color }: { size: number; color: string }) => (
@@ -175,7 +279,7 @@ export function TeamHeader() {
             size={24}
             iconColor={textPrimary}
             onPress={() => router.push('/')}
-            accessibilityLabel="Home"
+            accessibilityLabel={td('header.home', 'Home')}
             style={styles.iconButton}
           />
         </View>
@@ -219,6 +323,72 @@ export function TeamHeader() {
           </View>
         </View>
       </LinearGradient>
+
+      <Modal
+        visible={competitionModalVisible}
+        transparent
+        animationType="fade"
+        statusBarTranslucent
+        onRequestClose={() => setCompetitionModalVisible(false)}
+      >
+        <Pressable
+          style={styles.competitionBackdrop}
+          onPress={() => setCompetitionModalVisible(false)}
+        >
+          <Pressable style={styles.competitionModalCard} onPress={() => {}}>
+            <Text style={styles.competitionModalTitle}>
+              {td('header.selectCompetition', 'Seleziona competizione')}
+            </Text>
+            <ScrollView contentContainerStyle={styles.competitionList}>
+              <Pressable
+                onPress={() => {
+                  team?.setSelectedCompetitionId(null);
+                  setCompetitionModalVisible(false);
+                }}
+                style={[
+                  styles.competitionOption,
+                  selectedCompetitionId === null ? styles.competitionOptionActive : null,
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.competitionOptionText,
+                    selectedCompetitionId === null ? styles.competitionOptionTextActive : null,
+                  ]}
+                >
+                  {td('header.competitionAll', 'Tutte le competizioni')}
+                </Text>
+              </Pressable>
+
+              {competitionOptions.map((option) => {
+                const selected = selectedCompetitionId === option.leagueId;
+                return (
+                  <Pressable
+                    key={String(option.leagueId)}
+                    onPress={() => {
+                      team?.setSelectedCompetitionId(option.leagueId);
+                      setCompetitionModalVisible(false);
+                    }}
+                    style={[
+                      styles.competitionOption,
+                      selected ? styles.competitionOptionActive : null,
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.competitionOptionText,
+                        selected ? styles.competitionOptionTextActive : null,
+                      ]}
+                    >
+                      {option.leagueName}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+          </Pressable>
+        </Pressable>
+      </Modal>
     </View>
   );
 }

@@ -1,0 +1,30 @@
+{
+  "title": "Formación ideal",
+  "module": "({{module}})",
+  "loading": "Cargando formación ideal...",
+  "empty": {
+    "title": "Formación no disponible",
+    "hint": "Aún no hay datos suficientes para calcular la formación ideal. Inténtalo de nuevo más tarde."
+  },
+  "error": {
+    "title": "Error de carga",
+    "timeout": "La red podría estar lenta. Comprueba tu conexión y vuelve a intentarlo.",
+    "hint": "Algo salió mal. Comprueba tu conexión o vuelve a intentarlo."
+  },
+  "fallback": {
+    "playerName": "Desconocido",
+    "jerseyNumber": "?"
+  },
+  "captain": {
+    "short": "C"
+  },
+  "a11y": {
+    "empty": "Estado vacío de formación",
+    "error": "Error de formación",
+    "retry": "Reintentar carga de formación",
+    "playerLabel": "{{name}} número {{number}}",
+    "playerHint": "Toca para abrir el perfil del jugador",
+    "placeholder": "Posición de formación",
+    "skeleton": "Esqueleto de formación"
+  }
+}

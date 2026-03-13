@@ -22,7 +22,11 @@ export default function PlayerFormRoute() {
   return (
     <PlayerTabFrame>
       {playerId ? (
-        <PlayerFormTabScreen playerId={playerId} teamId={teamId} />
+        <PlayerFormTabScreen
+          playerId={playerId}
+          teamId={teamId}
+          competitionScope={player?.competitionScope}
+        />
       ) : (
         <View style={styles.center}>
           <Text style={styles.message}>Giocatore non disponibile</Text>

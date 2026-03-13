@@ -1,0 +1,62 @@
+{
+  "loading": "Loading statistics...",
+  "empty": "No data available",
+  "error": {
+    "generic": "An error occurred"
+  },
+  "retry": "Try again",
+  "filters": {
+    "all": "All",
+    "home": "Home",
+    "away": "Away"
+  },
+  "toggle": {
+    "avg": "Average"
+  },
+  "suggest": {
+    "filter": "Change filter",
+    "per90": "Disable per90"
+  },
+  "fallback": {
+    "per90ToAvg": "Per90 data not available: showing average"
+  },
+  "sections": {
+    "offensive": "Offense",
+    "passing": "Passing",
+    "duels": "Duels",
+    "defense": "Defense",
+    "goalkeeper": "Goalkeeper"
+  },
+  "fields": {
+    "shots_total": "Total Shots",
+    "shots_on_target": "Shots on Target",
+    "shots_off_target": "Shots off Target",
+    "key_passes": "Key Passes",
+    "accurate_passes": "Accurate Passes",
+    "accurate_passes_percentage": "Pass Accuracy",
+    "passes": "Passes",
+    "passes_in_final_third": "Final Third Passes",
+    "dribble_attemps": "Dribbles Attempted",
+    "successful_dribbles": "Successful Dribbles",
+    "dribbled_past": "Dribbled Past",
+    "interceptions": "Interceptions",
+    "tackles": "Tackles",
+    "tackles_won": "Tackles Won",
+    "tackles_won_percentage": "Tackles Won %",
+    "total_duels": "Total Duels",
+    "duels_won": "Duels Won",
+    "duels_lost": "Duels Lost",
+    "areals_won": "Aerials Won",
+    "areals_lost": "Aerials Lost",
+    "areals_won_percentage": "Aerials Won %",
+    "fouls": "Fouls",
+    "fouls_drawn": "Fouls Drawn",
+    "long_balls": "Long Balls",
+    "long_balls_won": "Long Balls Won",
+    "long_balls_percentage": "Long Balls %",
+    "backward_passes": "Back Passes",
+    "possession_lost": "Possession Lost",
+    "ball_recovery": "Ball Recoveries",
+    "saves": "Saves"
+  }
+}

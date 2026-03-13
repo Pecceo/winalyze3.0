@@ -6,6 +6,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
+import type { PlayerCompetitionScope } from '@/modules/player/common/competitionScope';
+
 import { getLineups } from '../services/getLineups';
 import { getMatchRatings } from '../services/getMatchRatings';
 import { queryKeys } from '../services/queryKeys';
@@ -25,10 +27,12 @@ type FixtureMeta = {
   colCountByRow: Record<number, number>;
 };
 
-export function usePositionRatings(playerId: string) {
+export function usePositionRatings(playerId: string, competitionScope?: PlayerCompetitionScope) {
+  const scopeKey = competitionScope?.cacheKey ?? 'all:none';
   const lineupsQuery = useQuery({
-    queryKey: queryKeys.lineups(playerId),
-    queryFn: ({ signal }: { signal?: AbortSignal }) => getLineups(playerId, signal),
+    queryKey: queryKeys.lineups(playerId, scopeKey),
+    queryFn: ({ signal }: { signal?: AbortSignal }) =>
+      getLineups(playerId, competitionScope, signal),
     staleTime: 30 * 60 * 1000,
     gcTime: 24 * 60 * 60 * 1000,
     enabled: !!playerId,
@@ -42,7 +46,7 @@ export function usePositionRatings(playerId: string) {
   );
 
   const ratingsQuery = useQuery<MatchRatingRow[]>({
-    queryKey: queryKeys.matchRatings(playerId, fixtureIds),
+    queryKey: queryKeys.matchRatings(playerId, fixtureIds, scopeKey),
     queryFn: ({ signal }: { signal?: AbortSignal }) =>
       getMatchRatings(playerId, fixtureIds, signal),
     staleTime: 30 * 60 * 1000,

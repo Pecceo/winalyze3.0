@@ -2,8 +2,9 @@
 // Descrizione: Recupera i rating partita del giocatore per una lista di fixture.
 
 import { logger } from '@/core/logger/logger';
-import { getSupabaseClient, type SupabaseClientType } from '@/core/supabase';
+import type { SupabaseClientType } from '@/core/supabase';
 
+import { resolveSynopsisSupabaseClient } from './client';
 import { MatchRatingRowSchema, type MatchRatingRow } from './schemas';
 
 const SCOPE = 'Player.Synopsis.MatchRatings';
@@ -15,15 +16,13 @@ export async function getMatchRatings(
   client?: SupabaseClientType,
 ): Promise<MatchRatingRow[]> {
   try {
-    const supabaseClient = client ?? getSupabaseClient();
+    const supabaseClient = resolveSynopsisSupabaseClient(client);
     if (!playerId || !supabaseClient || fixtureIds.length === 0) {
       return [];
     }
 
     const playerIdNum = Number(playerId);
-    const fixtureIdNums = fixtureIds
-      .map((id) => Number(id))
-      .filter((id) => Number.isFinite(id));
+    const fixtureIdNums = fixtureIds.map((id) => Number(id)).filter((id) => Number.isFinite(id));
     if (!Number.isFinite(playerIdNum) || fixtureIdNums.length === 0) {
       return [];
     }

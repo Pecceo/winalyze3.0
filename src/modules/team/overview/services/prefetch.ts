@@ -12,6 +12,8 @@ type QueryClientLike = {
   }) => Promise<unknown>;
 };
 
+import type { TeamCompetitionScope } from '@/modules/team/common/competitionScope';
+
 import { getNextMatch } from './getNextMatch';
 import { getTeamInsights } from './getTeamInsights';
 import { getTeamMatches } from './getTeamMatches';
@@ -22,6 +24,7 @@ const sessionPrefetchAt = new Map<string, number>();
 export interface PrefetchTeamOverviewOptions {
   teamId: string;
   teamName?: string | undefined;
+  competitionScope?: TeamCompetitionScope;
   matchesLimit?: number;
   staleTimes?: {
     matchesMs?: number;
@@ -54,6 +57,7 @@ export async function prefetchTeamOverview(
   if (!opts.force && now - last < cooldown) return;
 
   const matchesLimit = opts.matchesLimit ?? DEFAULTS.matchesLimit;
+  const scopeKey = opts.competitionScope?.cacheKey ?? 'all:none';
   const st = {
     matchesMs: opts.staleTimes?.matchesMs ?? DEFAULTS.staleTimes.matchesMs,
     nextMatchMs: opts.staleTimes?.nextMatchMs ?? DEFAULTS.staleTimes.nextMatchMs,
@@ -64,18 +68,18 @@ export async function prefetchTeamOverview(
 
   await Promise.allSettled([
     queryClient.prefetchQuery({
-      queryKey: queryKeys.matches(teamId, matchesLimit),
-      queryFn: () => getTeamMatches(teamId, matchesLimit),
+      queryKey: queryKeys.matches(teamId, scopeKey, matchesLimit),
+      queryFn: () => getTeamMatches(teamId, opts.competitionScope, matchesLimit),
       staleTime: st.matchesMs,
     }),
     queryClient.prefetchQuery({
-      queryKey: queryKeys.nextMatch(teamId),
+      queryKey: queryKeys.nextMatch(teamId, scopeKey),
       queryFn: () => getNextMatch(teamId),
       staleTime: st.nextMatchMs,
     }),
     queryClient.prefetchQuery({
-      queryKey: queryKeys.insights(teamId),
-      queryFn: () => getTeamInsights(teamId, opts.teamName),
+      queryKey: queryKeys.insights(teamId, scopeKey),
+      queryFn: () => getTeamInsights(teamId, opts.teamName, opts.competitionScope),
       staleTime: st.insightsMs,
     }),
   ]);

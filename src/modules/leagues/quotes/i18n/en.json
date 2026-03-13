@@ -1,7 +1,26 @@
 {
+  "card": {
+    "matchTitle": "1. Select Match",
+    "categoryTitle": "2. Select Filter",
+    "marketTitle": "3. Select Market",
+    "tapToChoose": "Tap to choose",
+    "locked": "Complete the previous card first",
+    "editCta": "Edit"
+  },
   "selectMatch": "Select Match",
   "emptyMatches": "No matches available for this league",
+  "emptyMarkets": "No markets available",
+  "emptyMarketsSubtitle": "Change match or category and try again",
+  "oddsListTitle": "Available odds",
+  "emptyOdds": "No odds available",
+  "emptyOddsSubtitle": "Try a different market",
   "retry": "Retry",
+  "cancel": "Cancel",
+  "resetAllA11y": "Reset quote selections",
+  "resetAllTitle": "Reset everything?",
+  "resetAllDescription": "This will clear all saved selections for this league.",
+  "resetConfirm": "Yes, reset",
+  "resetAllCta": "Tap here to reset all selections",
   "error": {
     "generic": "An error occurred"
   },
@@ -31,6 +50,11 @@
   "emptyBookmakersSubtitle": "Refresh odds or try a different filter",
   "label": {
     "linea": "Line"
+  },
+  "odds": {
+    "probability": "Prob.",
+    "expand": "Show {{count}} more odds",
+    "collapse": "Hide odds"
   },
   "categories": {
     "partita": "Match",

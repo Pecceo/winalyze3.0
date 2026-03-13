@@ -33,7 +33,10 @@ export function PlayerRow({
   const theme = useAppTheme();
   const styles = useMemo(() => {
     const avatarSize = Math.round(theme.fontSizes.lg * 2);
+    const ringPadding = Math.max(2, Math.round(theme.spacing.xs / 2));
+    const avatarInnerSize = avatarSize - ringPadding * 2;
     const next: {
+      avatarWrap: ViewStyle;
       avatar: ImageStyle;
       index: TextStyle;
       name: TextStyle;
@@ -42,12 +45,22 @@ export function PlayerRow({
       team: TextStyle;
       value: TextStyle;
     } = {
-      avatar: {
+      avatarWrap: {
+        alignItems: 'center',
+        backgroundColor: theme.colors.white,
         borderRadius: Math.round(avatarSize / 2),
         height: avatarSize,
+        justifyContent: 'center',
         marginLeft: theme.spacing.xs,
         marginRight: theme.spacing.sm,
+        overflow: 'hidden',
+        padding: ringPadding,
         width: avatarSize,
+      },
+      avatar: {
+        borderRadius: Math.round(avatarInnerSize / 2),
+        height: avatarInnerSize,
+        width: avatarInnerSize,
       },
       index: {
         color: theme.colors.textPrimary,
@@ -85,7 +98,9 @@ export function PlayerRow({
   return (
     <View style={styles.row} accessibilityLabel={`Giocatore ${index + 1}`} testID={testID}>
       <Text style={styles.index}>{index + 1}</Text>
-      <Image source={{ uri: player.photo }} style={styles.avatar} contentFit="cover" />
+      <View style={styles.avatarWrap}>
+        <Image source={{ uri: player.photo }} style={styles.avatar} contentFit="cover" />
+      </View>
       <TouchableRipple
         style={styles.nameWrap}
         onPress={() => onPress(player.id)}

@@ -3,6 +3,7 @@ import { withLayoutContext } from 'expo-router';
 import React from 'react';
 import { StyleSheet } from 'react-native';
 
+import { td } from '@/app-lib/team/i18n/register';
 import { useTeamContext } from '@/app-lib/team/TeamContext';
 import { useAppTheme } from '@/core/theme';
 
@@ -61,11 +62,11 @@ export default function TeamTabsLayout() {
         },
       }}
     >
-      <TopTabs.Screen name="overview" options={{ title: 'Panoramica' }} />
-      <TopTabs.Screen name="matches" options={{ title: 'Partite' }} />
-      <TopTabs.Screen name="statistics" options={{ title: 'Statistiche' }} />
-      <TopTabs.Screen name="roster" options={{ title: 'Rosa' }} />
-      <TopTabs.Screen name="formations" options={{ title: 'Formazione' }} />
+      <TopTabs.Screen name="overview" options={{ title: td('tabs.overview', 'Panoramica') }} />
+      <TopTabs.Screen name="matches" options={{ title: td('tabs.matches', 'Partite') }} />
+      <TopTabs.Screen name="statistics" options={{ title: td('tabs.statistics', 'Statistiche') }} />
+      <TopTabs.Screen name="roster" options={{ title: td('tabs.roster', 'Rosa') }} />
+      <TopTabs.Screen name="formations" options={{ title: td('tabs.formations', 'Formazione') }} />
     </TopTabs>
   );
 }

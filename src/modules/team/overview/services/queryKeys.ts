@@ -3,15 +3,18 @@
 // Responsabilità: Esporre chiavi consistenti per form, performance, leaders e insights.
 
 export const queryKeys = {
-  matches: (teamId: string, limit = 10) =>
-    ['team', 'overview', 'matches', teamId, limit] as const,
-  nextMatch: (teamId: string) => ['team', 'overview', 'next-match', teamId] as const,
-  form: (teamId: string) => ['team', 'overview', 'form', teamId] as const,
-  performance: (teamId: string, leagueId?: string | number | null) =>
-    ['team', 'overview', 'performance', teamId, leagueId ?? 'none'] as const,
-  leaders: (teamId: string, leagueId?: string | number | null) =>
-    ['team', 'overview', 'leaders', teamId, leagueId ?? 'none'] as const,
-  insights: (teamId: string) => ['team', 'overview', 'insights', teamId] as const,
+  matches: (teamId: string, scopeKey: string, limit = 10) =>
+    ['team', 'overview', 'matches', teamId, scopeKey, limit] as const,
+  nextMatch: (teamId: string, scopeKey: string) =>
+    ['team', 'overview', 'next-match', teamId, scopeKey] as const,
+  form: (teamId: string, scopeKey: string) =>
+    ['team', 'overview', 'form', teamId, scopeKey] as const,
+  performance: (teamId: string, scopeKey: string) =>
+    ['team', 'overview', 'performance', teamId, scopeKey] as const,
+  leaders: (teamId: string, scopeKey: string) =>
+    ['team', 'overview', 'leaders', teamId, scopeKey] as const,
+  insights: (teamId: string, scopeKey: string) =>
+    ['team', 'overview', 'insights', teamId, scopeKey] as const,
 };
 
 export type QueryKey =

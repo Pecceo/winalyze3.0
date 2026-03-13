@@ -10,6 +10,9 @@ export const LeagueSchema = z.object({
   logo: z.string().optional(),
   color: z.string().optional(),
   country: z.string().optional(),
+  country_id: z.number().optional(),
+  country_code: z.string().optional(),
+  country_continent: z.string().optional(),
   flag: z.string().optional(),
   current_season: z.string().optional(),
 });

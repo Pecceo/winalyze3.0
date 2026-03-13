@@ -1,3 +1,4 @@
+import { getLocale } from '@/core/i18n';
 import type { AppTheme } from '@/core/theme';
 
 // Helper function to calculate age from date of birth
@@ -17,7 +18,7 @@ export const calculateAge = (dateOfBirth: string | null | undefined): number | n
 export const formatDate = (dateString: string | null | undefined): string => {
   if (!dateString) return 'N/A';
   const date = new Date(dateString);
-  return date.toLocaleDateString('it-IT', {
+  return date.toLocaleDateString(getLocale(), {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
@@ -43,54 +44,174 @@ export const getShirtColor = (
   }
 };
 
-// Helper function to translate position names to Italian
-export const translatePosition = (positionName: string | undefined): string => {
-  switch (positionName) {
-    case 'Goalkeeper':
-      return 'Portiere';
-    case 'Defender':
-      return 'Difensore';
-    case 'Midfielder':
-      return 'Centrocampista';
-    case 'Attacker':
-      return 'Attaccante';
-    default:
-      return positionName || 'N/A';
+const normalizeLocale = () => {
+  const locale = getLocale();
+  if (
+    locale === 'it' ||
+    locale === 'en' ||
+    locale === 'de' ||
+    locale === 'fr' ||
+    locale === 'es' ||
+    locale === 'pt'
+  ) {
+    return locale;
   }
+  return 'en';
 };
 
-// Helper function to translate detailed position names to Italian
+const POSITION_TRANSLATIONS: Record<
+  string,
+  Record<'it' | 'en' | 'de' | 'fr' | 'es' | 'pt', string>
+> = {
+  Goalkeeper: {
+    it: 'Portiere',
+    en: 'Goalkeeper',
+    de: 'Torwart',
+    fr: 'Gardien',
+    es: 'Portero',
+    pt: 'Goleiro',
+  },
+  Defender: {
+    it: 'Difensore',
+    en: 'Defender',
+    de: 'Verteidiger',
+    fr: 'Défenseur',
+    es: 'Defensa',
+    pt: 'Defensor',
+  },
+  Midfielder: {
+    it: 'Centrocampista',
+    en: 'Midfielder',
+    de: 'Mittelfeldspieler',
+    fr: 'Milieu',
+    es: 'Centrocampista',
+    pt: 'Meio-campista',
+  },
+  Attacker: {
+    it: 'Attaccante',
+    en: 'Attacker',
+    de: 'Angreifer',
+    fr: 'Attaquant',
+    es: 'Delantero',
+    pt: 'Atacante',
+  },
+};
+
+const DETAILED_POSITION_TRANSLATIONS: Record<
+  string,
+  Record<'it' | 'en' | 'de' | 'fr' | 'es' | 'pt', string>
+> = {
+  Goalkeeper: POSITION_TRANSLATIONS.Goalkeeper,
+  'Left Back': {
+    it: 'Terzino Sinistro',
+    en: 'Left Back',
+    de: 'Linksverteidiger',
+    fr: 'Arrière gauche',
+    es: 'Lateral izquierdo',
+    pt: 'Lateral esquerdo',
+  },
+  'Centre Back': {
+    it: 'Difensore Centrale',
+    en: 'Centre Back',
+    de: 'Innenverteidiger',
+    fr: 'Défenseur central',
+    es: 'Defensa central',
+    pt: 'Zagueiro',
+  },
+  'Right Back': {
+    it: 'Terzino Destro',
+    en: 'Right Back',
+    de: 'Rechtsverteidiger',
+    fr: 'Arrière droit',
+    es: 'Lateral derecho',
+    pt: 'Lateral direito',
+  },
+  'Defensive Midfield': {
+    it: 'Mediano',
+    en: 'Defensive Midfield',
+    de: 'Defensives Mittelfeld',
+    fr: 'Milieu défensif',
+    es: 'Mediocentro defensivo',
+    pt: 'Volante',
+  },
+  'Central Midfielder': {
+    it: 'Centrocampista Centrale',
+    en: 'Central Midfielder',
+    de: 'Zentrales Mittelfeld',
+    fr: 'Milieu central',
+    es: 'Centrocampista central',
+    pt: 'Meio-campista central',
+  },
+  'Attacking Midfield': {
+    it: 'Trequartista',
+    en: 'Attacking Midfield',
+    de: 'Offensives Mittelfeld',
+    fr: 'Milieu offensif',
+    es: 'Mediapunta',
+    pt: 'Meia ofensivo',
+  },
+  'Centre Forward': {
+    it: 'Punta',
+    en: 'Centre Forward',
+    de: 'Mittelstürmer',
+    fr: 'Avant-centre',
+    es: 'Delantero centro',
+    pt: 'Centroavante',
+  },
+  'Left Wing': {
+    it: 'Ala Sinistra',
+    en: 'Left Wing',
+    de: 'Linker Flügel',
+    fr: 'Ailier gauche',
+    es: 'Extremo izquierdo',
+    pt: 'Ponta esquerda',
+  },
+  'Right Wing': {
+    it: 'Ala Destra',
+    en: 'Right Wing',
+    de: 'Rechter Flügel',
+    fr: 'Ailier droit',
+    es: 'Extremo derecho',
+    pt: 'Ponta direita',
+  },
+  'Left Midfield': {
+    it: 'Esterno Sinistro',
+    en: 'Left Midfield',
+    de: 'Linkes Mittelfeld',
+    fr: 'Milieu gauche',
+    es: 'Carrilero izquierdo',
+    pt: 'Meio-campo esquerdo',
+  },
+  'Right Midfield': {
+    it: 'Esterno Destro',
+    en: 'Right Midfield',
+    de: 'Rechtes Mittelfeld',
+    fr: 'Milieu droit',
+    es: 'Carrilero derecho',
+    pt: 'Meio-campo direito',
+  },
+  'Secondary Striker': {
+    it: 'Seconda Punta',
+    en: 'Secondary Striker',
+    de: 'Hängende Spitze',
+    fr: 'Deuxième attaquant',
+    es: 'Segundo delantero',
+    pt: 'Segundo atacante',
+  },
+};
+
+// Helper function to translate position names using current app locale
+export const translatePosition = (positionName: string | undefined): string => {
+  if (!positionName) return 'N/A';
+  const locale = normalizeLocale();
+  return POSITION_TRANSLATIONS[positionName]?.[locale] ?? positionName;
+};
+
+// Helper function to translate detailed position names using current app locale
 export const translateDetailedPosition = (detailedPositionName: string | undefined): string => {
-  switch (detailedPositionName) {
-    case 'Goalkeeper':
-      return 'Portiere';
-    case 'Left Back':
-      return 'Terzino Sinistro';
-    case 'Centre Back':
-      return 'Difensore Centrale';
-    case 'Right Back':
-      return 'Terzino Destro';
-    case 'Defensive Midfield':
-      return 'Mediano';
-    case 'Central Midfielder':
-      return 'Centrocampista Centrale';
-    case 'Attacking Midfield':
-      return 'Trequartista';
-    case 'Centre Forward':
-      return 'Punta';
-    case 'Left Wing':
-      return 'Ala Sinistra';
-    case 'Right Wing':
-      return 'Ala Destra';
-    case 'Left Midfield':
-      return 'Esterno Sinistro';
-    case 'Right Midfield':
-      return 'Esterno Destro';
-    case 'Secondary Striker':
-      return 'Seconda Punta';
-    default:
-      return detailedPositionName || '';
-  }
+  if (!detailedPositionName) return '';
+  const locale = normalizeLocale();
+  return DETAILED_POSITION_TRANSLATIONS[detailedPositionName]?.[locale] ?? detailedPositionName;
 };
 
 // Dummy default export to prevent Expo Router from treating this as a route

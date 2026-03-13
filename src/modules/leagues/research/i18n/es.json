@@ -1,0 +1,40 @@
+{
+  "categories": {
+    "inceppato": "Atascado",
+    "graziato": "Perdonado"
+  },
+  "filters": {
+    "minMatches": "Mínimo de partidos jugados",
+    "matchesSinceGoal": "Partidos sin goles",
+    "matchesSinceCard": "Partidos sin tarjetas",
+    "avgShotsOnTarget": "Promedio de tiros a puerta",
+    "avgFoulsCommitted": "Promedio de faltas cometidas"
+  },
+  "descriptionInceppato": "Configura los filtros para encontrar jugadores que no marcan desde hace mucho tiempo.",
+  "descriptionGraziato": "Configura los filtros para encontrar jugadores que no reciben tarjeta desde hace mucho tiempo.",
+  "position": {
+    "label": "Posición",
+    "defender": "D",
+    "midfielder": "M",
+    "attacker": "A"
+  },
+  "units": {
+    "matches": "partidos",
+    "minutes": "min"
+  },
+  "searchButton": "Buscar",
+  "loadingTitle": "Búsqueda en curso",
+  "errorTitle": "Error",
+  "errorSubtitle": "Algo salió mal.",
+  "retryLabel": "Reintentar",
+  "resultsTitle": "Resultados",
+  "resultsCount": "{{count}} jugadores",
+  "emptyTitle": "Sin resultados",
+  "emptySubtitle": "Ajusta los filtros y vuelve a intentarlo.",
+  "table": {
+    "player": "Jugador",
+    "delay": "Retraso",
+    "last": "Última vez",
+    "next": "Próximo partido"
+  }
+}

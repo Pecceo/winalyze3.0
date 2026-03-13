@@ -1,0 +1,29 @@
+{
+  "tabs": {
+    "overview": "Resumen",
+    "matches": "Partidos",
+    "statistics": "Estadísticas",
+    "roster": "Plantilla",
+    "formations": "Formación"
+  },
+  "header": {
+    "back": "Atrás",
+    "home": "Inicio",
+    "rankInLeague": "{{position}} en la clasificación {{league}}",
+    "rankUnavailable": "Clasificación no disponible",
+    "cityUnavailable": "N/D",
+    "stadiumUnavailable": "N/D",
+    "foundedUnavailable": "N/D",
+    "competitionAll": "Todas las competiciones",
+    "selectCompetition": "Selecciona competición"
+  },
+  "layout": {
+    "invalidId": "ID de equipo no válido",
+    "loadTeamError": "Se produjo un error al cargar el equipo",
+    "loadDataError": "Se produjo un error al cargar los datos",
+    "loadingTeam": "Cargando equipo...",
+    "noData": "No hay datos disponibles para este equipo",
+    "retry": "Reintentar",
+    "goBack": "Volver"
+  }
+}

@@ -45,13 +45,13 @@ function setSupabaseScenario(s: any) {
 describe('getTeamMatches', () => {
   test('returns parsed fixtures on success', async () => {
     setSupabaseScenario({ result: { data: [{ id: 1 }], error: null } });
-    const res = await getTeamMatches('10', 2);
+    const res = await getTeamMatches('10', undefined, 2);
     expect(res).toEqual([{ id: 1 }]);
   });
 
   test('returns [] on error', async () => {
     setSupabaseScenario({ result: { data: null, error: new Error('db') } });
-    const res = await getTeamMatches('10', 2);
+    const res = await getTeamMatches('10', undefined, 2);
     expect(res).toEqual([]);
   });
 });

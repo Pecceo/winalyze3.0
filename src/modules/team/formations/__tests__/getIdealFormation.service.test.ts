@@ -20,7 +20,7 @@ describe('getIdealFormation service', () => {
   });
 
   test('returns empty on invalid teamId', async () => {
-    const res = await getIdealFormation('abc', undefined, noopClient);
+    const res = await getIdealFormation('abc', undefined, undefined, noopClient);
     expect(res).toEqual({ players: [], formation: '' });
   });
 
@@ -38,13 +38,13 @@ describe('getIdealFormation service', () => {
       error: null,
     });
 
-    const res = await getIdealFormation(1, undefined, client);
+    const res = await getIdealFormation(1, undefined, undefined, client);
     expect(res.players.length).toBe(11);
     expect(res.formation).toBe('4-4-2');
   });
 
   test('throws on supabase error', async () => {
     const client = createClient({ data: null, error: new Error('fail') });
-    await expect(getIdealFormation(1, undefined, client)).rejects.toThrow('supabase');
+    await expect(getIdealFormation(1, undefined, undefined, client)).rejects.toThrow('supabase');
   });
 });

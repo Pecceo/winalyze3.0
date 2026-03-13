@@ -15,7 +15,10 @@ export default function StatisticsRoute() {
   return (
     <TeamTabFrame>
       {teamId && String(teamId).length > 0 ? (
-        <TeamStatisticsTabScreen teamId={String(teamId)} leagueId={team?.leagueId} />
+        <TeamStatisticsTabScreen
+          teamId={String(teamId)}
+          competitionScope={team?.competitionScope}
+        />
       ) : (
         <View style={styles.center}>
           <Text style={styles.message}>Squadra non disponibile</Text>

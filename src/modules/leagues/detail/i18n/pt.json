@@ -1,0 +1,18 @@
+{
+  "tabs": {
+    "matchday": "Rodada",
+    "predictions": "Previsões",
+    "standings": "Classificação",
+    "teams": "Times",
+    "statistics": "Estatísticas",
+    "performance": "Desempenho",
+    "referee": "Árbitros",
+    "research": "Pesquisa",
+    "quotes": "Odds"
+  },
+  "header": {
+    "season": "Temporada",
+    "start": "Início",
+    "end": "Fim"
+  }
+}

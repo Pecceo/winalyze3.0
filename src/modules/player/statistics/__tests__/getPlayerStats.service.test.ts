@@ -9,88 +9,137 @@ jest.mock('@/core/logger/logger', () => ({
   logger: { error: jest.fn(), info: jest.fn(), warn: jest.fn(), debug: jest.fn() },
 }));
 
-const mockFrom = jest.fn();
-const mockSelect = jest.fn();
-const mockEq = jest.fn();
-const mockMaybeSingle = jest.fn();
+type QueryResponse = { data: unknown; error: unknown };
 
-const mockSupabase = {
-  from: mockFrom,
-} as unknown as SupabaseClientType;
+function createClient(responses: QueryResponse[]) {
+  const queue = [...responses];
 
-(mockFrom as unknown as jest.Mock).mockImplementation(() => ({ select: mockSelect }));
-(mockSelect as unknown as jest.Mock).mockImplementation(() => ({ eq: mockEq }));
-(mockEq as unknown as jest.Mock).mockImplementation(() => ({ maybeSingle: mockMaybeSingle }));
+  const from = jest.fn(() => {
+    const response = queue.shift() ?? { data: [], error: null };
+    const query: {
+      select: jest.Mock;
+      eq: jest.Mock;
+      in: jest.Mock;
+      then: (resolve: (value: QueryResponse) => unknown) => unknown;
+    } = {
+      select: jest.fn(),
+      eq: jest.fn(),
+      in: jest.fn(),
+      then: (resolve: (value: QueryResponse) => unknown) => resolve(response),
+    };
+    query.select.mockReturnValue(query);
+    query.eq.mockReturnValue(query);
+    query.in.mockReturnValue(query);
+    return query;
+  });
+
+  return { from } as unknown as SupabaseClientType;
+}
 
 describe('getPlayerStats', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    mockMaybeSingle.mockReset();
   });
 
-  it('returns parsed data on success (avg)', async () => {
-    mockMaybeSingle.mockResolvedValueOnce({
-      data: { player_id: '1', shots_total_avg: 1 },
-      error: null,
-    });
+  it('returns parsed aggregated data on success (avg)', async () => {
+    const client = createClient([
+      {
+        data: [
+          { player_id: '1', league_id: 1, season_id: 2024, matches_played: 10, shots_total_avg: 1 },
+          { player_id: '1', league_id: 2, season_id: 2024, matches_played: 20, shots_total_avg: 4 },
+        ],
+        error: null,
+      },
+    ]);
 
     const res = await getPlayerStats({
       playerId: '1',
       filter: 'all',
       per90: false,
-      client: mockSupabase,
+      client,
+      competitionScope: {
+        mode: 'all',
+        pairs: [{ leagueId: 1 }, { leagueId: 2 }],
+        cacheKey: 'all:1:any|2:any',
+      },
     });
-    expect(res).toEqual(expect.objectContaining({ player_id: '1', shots_total_avg: 1 }));
+
+    expect(res).toEqual(expect.objectContaining({ player_id: '1', shots_total_avg: 3 }));
     expect(logger.info).toHaveBeenCalled();
   });
 
   it('falls back from per90 to avg when per90 fetch errors', async () => {
-    mockMaybeSingle.mockResolvedValueOnce({ data: null, error: { message: 'per90 err' } });
-    mockMaybeSingle.mockResolvedValueOnce({
-      data: { player_id: '1', shots_total_avg: 2 },
-      error: null,
-    });
+    const client = createClient([
+      { data: null, error: { message: 'per90 err' } },
+      { data: [{ player_id: '1', shots_total_avg: 2, matches_played: 10 }], error: null },
+    ]);
 
     const res = await getPlayerStats({
       playerId: '1',
       filter: 'all',
       per90: true,
-      client: mockSupabase,
+      client,
     });
     expect(res).toEqual(expect.objectContaining({ shots_total_avg: 2 }));
     expect(track).toHaveBeenCalledWith('Player.Statistics.Per90.FallbackToAvg');
   });
 
-  it('returns null and logs on fetch error (no fallback)', async () => {
-    mockMaybeSingle.mockResolvedValueOnce({ data: null, error: { message: 'avg err' } });
+  it('applies seasonless fallback for single scope when season data is missing', async () => {
+    const client = createClient([
+      {
+        data: [
+          {
+            player_id: '1',
+            league_id: 390,
+            season_id: 2024,
+            matches_played: 3,
+            shots_total_avg: 2,
+          },
+        ],
+        error: null,
+      },
+    ]);
 
     const res = await getPlayerStats({
       playerId: '1',
       filter: 'all',
       per90: false,
-      client: mockSupabase,
+      client,
+      competitionScope: {
+        mode: 'single',
+        pairs: [{ leagueId: 390, seasonId: 2025 }],
+        cacheKey: 'single:390:2025',
+      },
+    });
+
+    expect(res).toEqual(expect.objectContaining({ shots_total_avg: 2 }));
+  });
+
+  it('returns null and logs on avg fetch error', async () => {
+    const client = createClient([{ data: null, error: { message: 'avg err' } }]);
+
+    const res = await getPlayerStats({
+      playerId: '1',
+      filter: 'all',
+      per90: false,
+      client,
     });
     expect(res).toBeNull();
     expect(track).toHaveBeenCalledWith('Player.Statistics.Error', expect.any(Object));
     expect(logger.error).toHaveBeenCalled();
   });
 
-  it('returns null on zod parse error', async () => {
-    mockMaybeSingle.mockResolvedValueOnce({
-      data: { player_id: '1', shots_total_avg: 'oops' },
-      error: null,
-    });
+  it('returns null when rows cannot be aggregated', async () => {
+    const client = createClient([
+      { data: [{ player_id: null, shots_total_avg: 'oops', matches_played: 10 }], error: null },
+    ]);
 
     const res = await getPlayerStats({
       playerId: '1',
       filter: 'all',
       per90: false,
-      client: mockSupabase,
+      client,
     });
     expect(res).toBeNull();
-    expect(track).toHaveBeenCalledWith(
-      'Player.Statistics.Error',
-      expect.objectContaining({ code: 'zod' }),
-    );
   });
 });

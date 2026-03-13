@@ -17,7 +17,6 @@ interface TeamRow {
   id: number;
   name: string;
   logo: string | null;
-  league_id?: number | null;
   team_colors?:
     | {
         primary_color: string | null;
@@ -25,6 +24,10 @@ interface TeamRow {
       }
     | { primary_color: string | null; secondary_color: string | null }[]
     | null;
+}
+
+interface LeagueTeamRow {
+  team: TeamRow | TeamRow[] | null;
 }
 
 function getClientOrThrow(client?: SupabaseClientType) {
@@ -55,14 +58,18 @@ export async function fetchTeamsByLeague(
     const leagueNumeric = Number(leagueId);
     if (!Number.isFinite(leagueNumeric)) return [];
     const query = supabase
-      .from('teams')
-      .select('id, name, logo, league_id, team_colors(primary_color, secondary_color)')
-      // Nota: alcuni driver preferiscono confronto numerico su colonne integer
+      .from('league_teams')
+      .select('team:teams(id, name, logo, team_colors(primary_color, secondary_color))')
       .eq('league_id', leagueNumeric);
 
-    const executedQuery = opts?.signal && typeof (query as { abortSignal?: unknown }).abortSignal === 'function'
-      ? (query as unknown as { abortSignal: (s: AbortSignal) => Promise<{ data: TeamRow[]; error: unknown }> }).abortSignal(opts.signal)
-      : query;
+    const executedQuery =
+      opts?.signal && typeof (query as { abortSignal?: unknown }).abortSignal === 'function'
+        ? (
+            query as unknown as {
+              abortSignal: (s: AbortSignal) => Promise<{ data: TeamRow[]; error: unknown }>;
+            }
+          ).abortSignal(opts.signal)
+        : query;
 
     const { data, error } = await executedQuery;
 
@@ -71,23 +78,33 @@ export async function fetchTeamsByLeague(
       throw error;
     }
 
-    const rows = (data ?? []) as TeamRow[];
+    const rows = (data ?? []) as LeagueTeamRow[];
 
-    const normalized: Team[] = rows.map((t) => {
-      const id = String(t.id);
-      const name = String(t.name ?? '').trim();
-      const logo = t.logo !== null && t.logo !== undefined ? String(t.logo).trim() : null;
-      const colors = Array.isArray(t.team_colors) ? t.team_colors[0] : t.team_colors;
-      const primaryColor =
-        colors?.primary_color !== null && colors?.primary_color !== undefined
-          ? String(colors.primary_color).trim()
-          : null;
-      const secondaryColor =
-        colors?.secondary_color !== null && colors?.secondary_color !== undefined
-          ? String(colors.secondary_color).trim()
-          : null;
-      return { id, name, logo, primaryColor, secondaryColor };
-    });
+    const seen = new Set<string>();
+    const normalized: Team[] = rows
+      .map((row) => (Array.isArray(row.team) ? row.team[0] : row.team))
+      .filter((team): team is TeamRow => Boolean(team))
+      .map((team) => {
+        const id = String(team.id);
+        const name = String(team.name ?? '').trim();
+        const logo =
+          team.logo !== null && team.logo !== undefined ? String(team.logo).trim() : null;
+        const colors = Array.isArray(team.team_colors) ? team.team_colors[0] : team.team_colors;
+        const primaryColor =
+          colors?.primary_color !== null && colors?.primary_color !== undefined
+            ? String(colors.primary_color).trim()
+            : null;
+        const secondaryColor =
+          colors?.secondary_color !== null && colors?.secondary_color !== undefined
+            ? String(colors.secondary_color).trim()
+            : null;
+        return { id, name, logo, primaryColor, secondaryColor };
+      })
+      .filter((team) => {
+        if (seen.has(team.id)) return false;
+        seen.add(team.id);
+        return true;
+      });
 
     const parsed = TeamListSchema.safeParse(normalized);
     if (!parsed.success) {

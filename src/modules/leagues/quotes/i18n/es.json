@@ -1,0 +1,107 @@
+{
+  "card": {
+    "matchTitle": "1. Seleccionar partido",
+    "categoryTitle": "2. Seleccionar filtro",
+    "marketTitle": "3. Seleccionar mercado",
+    "tapToChoose": "Toca para elegir",
+    "locked": "Completa primero la tarjeta anterior",
+    "editCta": "Editar"
+  },
+  "selectMatch": "Seleccionar partido",
+  "emptyMatches": "No hay partidos disponibles para esta liga",
+  "emptyMarkets": "No hay mercados disponibles",
+  "emptyMarketsSubtitle": "Cambia el partido o la categoría y vuelve a intentarlo",
+  "oddsListTitle": "Cuotas disponibles",
+  "emptyOdds": "No hay cuotas disponibles",
+  "emptyOddsSubtitle": "Prueba con otro mercado",
+  "retry": "Reintentar",
+  "cancel": "Cancelar",
+  "resetAllA11y": "Restablecer selecciones de cuotas",
+  "resetAllTitle": "¿Restablecer todo?",
+  "resetAllDescription": "Esto borrará todas las selecciones guardadas para esta liga.",
+  "resetConfirm": "Sí, restablecer",
+  "resetAllCta": "Toca aquí para restablecer todas las selecciones",
+  "error": {
+    "generic": "Se produjo un error"
+  },
+  "selectTeam": "Seleccionar equipo",
+  "emptyTeams": "No hay equipos disponibles",
+  "emptyTeamsSubtitle": "Selecciona otro partido para continuar",
+  "selectCategory": "Seleccionar categoría",
+  "selectPlayer": "Seleccionar jugador",
+  "emptyPlayers": "No hay jugadores disponibles",
+  "emptyPlayersSubtitle": "Actualiza la lista o elige otro equipo",
+  "emptyPlayersFiltered": "No hay jugadores para este rol",
+  "emptyPlayersFilteredSubtitle": "Prueba seleccionando un rol diferente",
+  "positions": {
+    "goalkeepers": "PORTEROS",
+    "defenders": "DEFENSAS",
+    "midfielders": "CENTROCAMPISTAS",
+    "forwards": "DELANTEROS"
+  },
+  "all": "Todos",
+  "filterPositionPrefix": "Filtrar por rol",
+  "filterAllPositions": "Mostrar todos los roles",
+  "filterQuotePrefix": "Filtrar cuotas",
+  "selectStat": "Seleccionar estadística",
+  "selectBetType": "Seleccionar tipo de apuesta",
+  "bookmakers": "Cuotas de casas de apuestas",
+  "emptyBookmakers": "No hay cuotas disponibles",
+  "emptyBookmakersSubtitle": "Actualiza cuotas o prueba con otro filtro",
+  "label": {
+    "linea": "Línea"
+  },
+  "odds": {
+    "probability": "Prob.",
+    "expand": "Mostrar {{count}} cuotas más",
+    "collapse": "Ocultar cuotas"
+  },
+  "categories": {
+    "partita": "Partido",
+    "squadra": "Equipo",
+    "giocatore": "Jugador"
+  },
+  "betTypes": {
+    "1x2": "1X2",
+    "underOver": "Más/Menos"
+  },
+  "stats": {
+    "tiri": "Tiros",
+    "tiriInPorta": "Tiros a puerta",
+    "falliCommessi": "Faltas cometidas",
+    "falliSubiti": "Faltas recibidas",
+    "cartellini": "Tarjetas",
+    "fuorigioco": "Fueras de juego",
+    "parate": "Paradas",
+    "contrasti": "Entradas",
+    "falli": "Faltas",
+    "calciDAngolo": "Saques de esquina"
+  },
+  "breadcrumb": {
+    "match": "Partido",
+    "category": "Categoría",
+    "team": "Equipo",
+    "player": "Jugador",
+    "stat": "Estadística",
+    "betType": "Tipo de apuesta",
+    "filter": "Filtro"
+  },
+  "guards": {
+    "stepNotRelevant": "Este paso no está disponible para la selección actual",
+    "matchMissing": "Selecciona primero un partido",
+    "categoryMissing": "Selecciona primero una categoría",
+    "teamMissing": "Selecciona primero un equipo",
+    "playerMissing": "Selecciona primero un jugador",
+    "statMissing": "Selecciona primero una estadística",
+    "betTypeMissing": "Selecciona primero un tipo de apuesta"
+  },
+  "a11y": {
+    "playerPrefix": "Jugador",
+    "rolePrefix": "Rol",
+    "bookmakerPrefix": "Casa de apuestas",
+    "linePrefix": "Línea",
+    "oddPrefix": "Cuota",
+    "bestBookmakerPrefix": "Mejor casa de apuestas"
+  },
+  "bestBookmakerBadge": "Mejor cuota"
+}

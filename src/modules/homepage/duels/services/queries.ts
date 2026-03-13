@@ -26,6 +26,10 @@ interface TeamRow {
   logo: string | null;
 }
 
+interface LeagueTeamRow {
+  team: TeamRow | TeamRow[] | null;
+}
+
 // SECTION: Fetch leagues
 export async function fetchLeagues(
   opts: { signal?: AbortSignal; client?: SupabaseClientType } = {},
@@ -40,6 +44,7 @@ export async function fetchLeagues(
     const { data, error } = await supabase
       .from('leagues')
       .select('id, name, country:countries(name), logo')
+      .eq('sub_type', 'domestic')
       .order('name');
 
     if (error) {
@@ -85,10 +90,10 @@ export async function fetchTeamsByLeague(
 
   try {
     const { data, error } = await supabase
-      .from('teams')
-      .select('id, name, short_code, logo')
+      .from('league_teams')
+      .select('team:teams(id, name, short_code, logo)')
       .eq('league_id', leagueIdNum)
-      .order('name');
+      .order('team_id');
 
     if (error) {
       logger.error(SCOPE, 'fetchTeamsByLeague:query-error', {
@@ -99,13 +104,22 @@ export async function fetchTeamsByLeague(
     }
 
     if (opts.signal?.aborted) return [];
-    const rows = (data as unknown as TeamRow[] | null) ?? [];
-    const adapted: Team[] = rows.map((t) => ({
-      id: String(t.id),
-      name: String(t.name ?? ''),
-      shortCode: t.short_code ?? null,
-      logo: t.logo ?? null,
-    }));
+    const rows = (data as unknown as LeagueTeamRow[] | null) ?? [];
+    const seen = new Set<string>();
+    const adapted: Team[] = rows
+      .map((row) => (Array.isArray(row.team) ? row.team[0] : row.team))
+      .filter((team): team is TeamRow => Boolean(team))
+      .map((team) => ({
+        id: String(team.id),
+        name: String(team.name ?? ''),
+        shortCode: team.short_code ?? null,
+        logo: team.logo ?? null,
+      }))
+      .filter((team) => {
+        if (seen.has(team.id)) return false;
+        seen.add(team.id);
+        return true;
+      });
 
     return TeamListSchema.parse(adapted);
   } catch (err) {

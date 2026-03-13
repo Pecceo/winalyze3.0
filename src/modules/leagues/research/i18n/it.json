@@ -10,7 +10,8 @@
     "avgShotsOnTarget": "Media tiri in porta",
     "avgFoulsCommitted": "Media falli commessi"
   },
-  "description": "Seleziona i filtri per trovare i giocatori più in ritardo.",
+  "descriptionInceppato": "Seleziona i filtri per trovare i giocatori che non segnano da molto tempo.",
+  "descriptionGraziato": "Seleziona i filtri per trovare i giocatori che non prendono un cartellino da molto tempo.",
   "position": {
     "label": "Posizione",
     "defender": "D",

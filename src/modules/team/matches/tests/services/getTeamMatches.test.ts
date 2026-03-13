@@ -44,12 +44,16 @@ describe('getTeamMatches', () => {
   it('returns matches and season name', async () => {
     setSupabaseScenario({
       league: { data: { current_season_id: 3, current_season_name: '2024/25' }, error: null },
-      fixtures: { data: [{ id: 1 }], error: null },
+      fixtures: { data: [{ id: 1, league_id: 99, season_id: 3 }], error: null },
     });
 
-    const res = await getTeamMatches('10', 99);
+    const res = await getTeamMatches('10', {
+      mode: 'single',
+      pairs: [{ leagueId: 99, seasonId: 3 }],
+      cacheKey: 'single:99:3',
+    });
 
-    expect(res.matches).toEqual([{ id: 1 }]);
+    expect(res.matches).toEqual([{ id: 1, league_id: 99, season_id: 3 }]);
     expect(res.seasonName).toBe('2024/25');
   });
 
@@ -59,7 +63,11 @@ describe('getTeamMatches', () => {
       fixtures: { data: null, error: new Error('db') },
     });
 
-    const res = await getTeamMatches('10', 99);
+    const res = await getTeamMatches('10', {
+      mode: 'single',
+      pairs: [{ leagueId: 99, seasonId: 3 }],
+      cacheKey: 'single:99:3',
+    });
     expect(res.matches).toEqual([]);
   });
 });

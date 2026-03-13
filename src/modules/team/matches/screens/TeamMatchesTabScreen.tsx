@@ -6,6 +6,7 @@ import { FlatList, StyleSheet, Text, View } from 'react-native';
 
 import { logger } from '@/core/logger/logger';
 import { useAppTheme } from '@/core/theme';
+import type { TeamCompetitionScope } from '@/modules/team/common/competitionScope';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
 import { LoadingState } from '../components/LoadingState';
@@ -16,7 +17,7 @@ import type { TeamMatch } from '../types';
 
 type Props = {
   teamId: string;
-  leagueId?: number | null;
+  competitionScope?: TeamCompetitionScope;
 };
 
 function sortMatchesDesc(matches: TeamMatch[]) {
@@ -41,10 +42,10 @@ function findNextMatchIndex(matches: TeamMatch[]) {
   return index === -1 ? 0 : index;
 }
 
-export function TeamMatchesTabScreen({ teamId, leagueId }: Props) {
+export function TeamMatchesTabScreen({ teamId, competitionScope }: Props) {
   registerTeamMatchesI18n();
   const theme = useAppTheme();
-  const { matches, loading, error, seasonName, refetch } = useTeamMatches(teamId, leagueId);
+  const { matches, loading, error, seasonName, refetch } = useTeamMatches(teamId, competitionScope);
   const listRef = useRef<FlatList<TeamMatch>>(null);
   const hasCenteredRef = useRef(false);
 

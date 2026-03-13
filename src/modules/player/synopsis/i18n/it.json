@@ -29,6 +29,7 @@
     "title": "Superpoteri",
     "error": "Impossibile caricare",
     "empty": "Nessun superpotere",
+    "selectCompetition": "Seleziona una competizione",
     "templates": {
       "league": "{{rank}} per {{stat}}, come {{role}}",
       "leagueEurope": "{{rank}} per {{stat}}, {{euroRank}} nei Top 5 d'Europa, come {{role}}"

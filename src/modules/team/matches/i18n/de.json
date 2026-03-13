@@ -1,0 +1,25 @@
+{
+  "loading": "Loading matches...",
+  "error": {
+    "title": "Error",
+    "generic": "Error loading matches",
+    "retry": "Try again"
+  },
+  "empty": "No matches for this season",
+  "season": "Season",
+  "sections": {
+    "upcoming": "Upcoming matches",
+    "played": "Played matches"
+  },
+  "emptyStates": {
+    "upcoming": "No upcoming matches scheduled",
+    "played": "No completed matches yet"
+  },
+  "round": {
+    "label": "Matchday"
+  },
+  "status": {
+    "scheduledShort": "VS",
+    "liveShort": "LIVE"
+  }
+}

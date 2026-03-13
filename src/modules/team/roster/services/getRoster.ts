@@ -73,18 +73,21 @@ export async function getRoster(
       return { players: [], coach: null };
     }
 
-    const primaryQuery = await supabaseClient
-      .from('players')
-      .select(
-        `
-          id, display_name, image_path, jersey, captain,
-          country:countries(name, flag_image),
-          position:type!players_position_id_fkey(name)
-        `,
-      )
-      .eq('team_id', numericTeamId)
-      .order('position_id', { ascending: true })
-      .limit(100);
+    const runPlayersQuery = async () =>
+      supabaseClient
+        .from('players')
+        .select(
+          `
+            id, display_name, image_path, jersey, captain,
+            country:countries(name, flag_image),
+            position:type!players_position_id_fkey(name)
+          `,
+        )
+        .eq('team_id', numericTeamId)
+        .order('position_id', { ascending: true })
+        .limit(100);
+
+    const primaryQuery = await runPlayersQuery();
 
     let data = primaryQuery.data;
     let error = primaryQuery.error;
@@ -94,19 +97,11 @@ export async function getRoster(
         code: error.code,
         msg: error.message,
       });
-      const fallbackQuery = await supabaseClient
-        .from('players')
-        .select(
-          `
-            id, display_name, image_path, jersey, captain,
-            position:type!players_position_id_fkey(name)
-          `,
-        )
-        .eq('team_id', numericTeamId)
-        .limit(60);
 
-      data = fallbackQuery.data;
-      error = fallbackQuery.error;
+      // Retry una sola volta mantenendo lo stesso payload per evitare rendering "parziale".
+      const retryQuery = await runPlayersQuery();
+      data = retryQuery.data;
+      error = retryQuery.error;
     }
 
     if (error) {
@@ -183,10 +178,7 @@ export async function getRoster(
   }
 }
 
-async function fetchCoach(
-  supabaseClient: SupabaseClient,
-  teamId: number,
-): Promise<Coach | null> {
+async function fetchCoach(supabaseClient: SupabaseClient, teamId: number): Promise<Coach | null> {
   try {
     const { data, error } = await supabaseClient
       .from('team_coaches')

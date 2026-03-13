@@ -1,0 +1,25 @@
+{
+  "loading": "Cargando partidos...",
+  "error": {
+    "title": "Error",
+    "generic": "Error al cargar los partidos",
+    "retry": "Reintentar"
+  },
+  "empty": "No hay partidos para esta temporada",
+  "season": "Temporada",
+  "sections": {
+    "upcoming": "Próximos partidos",
+    "played": "Partidos jugados"
+  },
+  "emptyStates": {
+    "upcoming": "No hay próximos partidos programados",
+    "played": "Aún no hay partidos finalizados"
+  },
+  "round": {
+    "label": "Jornada"
+  },
+  "status": {
+    "scheduledShort": "VS",
+    "liveShort": "EN VIVO"
+  }
+}

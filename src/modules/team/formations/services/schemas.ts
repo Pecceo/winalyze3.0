@@ -24,6 +24,8 @@ export const LineupRowSchema = z
       .object({
         home_team_id: z.union([z.number(), z.string()]).nullable().optional(),
         away_team_id: z.union([z.number(), z.string()]).nullable().optional(),
+        league_id: z.union([z.number(), z.string()]).nullable().optional(),
+        season_id: z.union([z.number(), z.string()]).nullable().optional(),
       })
       .nullable()
       .optional(),

@@ -15,6 +15,7 @@ import { isPlayerSynopsisEnabled } from '@/core/flags';
 import { t } from '@/core/i18n';
 import { logger } from '@/core/logger/logger';
 import { useAppTheme } from '@/core/theme';
+import type { PlayerCompetitionScope } from '@/modules/player/common/competitionScope';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
 // Import componenti/moduli interni
@@ -42,9 +43,11 @@ const ParamsSchema = z.object({
 export function PlayerSynopsisTabScreen({
   playerId,
   playerPositionName,
+  competitionScope,
 }: {
   playerId: string;
   playerPositionName?: string;
+  competitionScope?: PlayerCompetitionScope;
 }) {
   const theme = useAppTheme();
   registerPlayerSynopsisI18n();
@@ -63,6 +66,7 @@ export function PlayerSynopsisTabScreen({
   }
 
   const normalizedPlayerId = String(parsed.data.playerId);
+  const scopeKey = competitionScope?.cacheKey ?? 'all:none';
 
   // Stato: data fetching orchestrato dall’hook del modulo
   const {
@@ -74,7 +78,8 @@ export function PlayerSynopsisTabScreen({
     ratings,
     superpowers,
     prosCons,
-  } = usePlayerSynopsis(normalizedPlayerId, parsed.data.playerPositionName);
+    superpowersEnabled,
+  } = usePlayerSynopsis(normalizedPlayerId, parsed.data.playerPositionName, competitionScope);
 
   // Prefetch: quando la screen si monta, anticipa overview/detailed/sidelined/superpowers
   const queryClient = useQueryClient();
@@ -88,15 +93,17 @@ export function PlayerSynopsisTabScreen({
       // Chiavi dal modulo
       // Nota: importiamo queryKeys dal barrel del modulo per evitare path lunghi
       import('../services/queryKeys').then(({ queryKeys }) => {
-        queryClient.prefetchQuery({ queryKey: queryKeys.overview(id) });
-        queryClient.prefetchQuery({ queryKey: queryKeys.detailed(id) });
-        queryClient.prefetchQuery({ queryKey: queryKeys.generalStats(id) });
-        queryClient.prefetchQuery({ queryKey: queryKeys.seasonStats(id) });
-        queryClient.prefetchQuery({ queryKey: queryKeys.sidelinedCount(id) });
-        queryClient.prefetchQuery({ queryKey: queryKeys.superpowers(id) });
+        queryClient.prefetchQuery({ queryKey: queryKeys.overview(id, scopeKey) });
+        queryClient.prefetchQuery({ queryKey: queryKeys.detailed(id, scopeKey) });
+        queryClient.prefetchQuery({ queryKey: queryKeys.generalStats(id, scopeKey) });
+        queryClient.prefetchQuery({ queryKey: queryKeys.seasonStats(id, scopeKey) });
+        queryClient.prefetchQuery({ queryKey: queryKeys.sidelinedCount(id, scopeKey) });
+        if (superpowersEnabled) {
+          queryClient.prefetchQuery({ queryKey: queryKeys.superpowers(id, scopeKey) });
+        }
       });
     }
-  }, [normalizedPlayerId]);
+  }, [normalizedPlayerId, scopeKey, superpowersEnabled, queryClient, overview.data, detailed.data]);
 
   const isLoading =
     overview.isLoading ||
@@ -211,6 +218,11 @@ export function PlayerSynopsisTabScreen({
           <StatsCardsSkeleton />
           <SuperpowersList
             items={[]}
+            infoMessage={
+              superpowersEnabled
+                ? undefined
+                : psy('superpowers.selectCompetition', 'Seleziona una competizione')
+            }
             error={Boolean(superpowers.error)}
             onRetry={() => superpowers.refetch()}
           />
@@ -250,6 +262,11 @@ export function PlayerSynopsisTabScreen({
         {/* Superpowers */}
         <SuperpowersList
           items={superpowers.data ?? []}
+          infoMessage={
+            superpowersEnabled
+              ? undefined
+              : psy('superpowers.selectCompetition', 'Seleziona una competizione')
+          }
           error={Boolean(superpowers.error)}
           onRetry={() => superpowers.refetch()}
         />

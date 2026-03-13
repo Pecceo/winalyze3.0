@@ -3,6 +3,7 @@ import { withLayoutContext } from 'expo-router';
 import React from 'react';
 import { StyleSheet } from 'react-native';
 
+import { pd } from '@/app-lib/player/i18n/register';
 import { usePlayerContext } from '@/app-lib/player/PlayerContext';
 import { useAppTheme } from '@/core/theme';
 
@@ -61,9 +62,9 @@ export default function PlayerTabsLayout() {
         },
       }}
     >
-      <TopTabs.Screen name="synopsis" options={{ title: 'Panoramica' }} />
-      <TopTabs.Screen name="statistics" options={{ title: 'Statistiche' }} />
-      <TopTabs.Screen name="form" options={{ title: 'Forma' }} />
+      <TopTabs.Screen name="synopsis" options={{ title: pd('tabs.synopsis', 'Panoramica') }} />
+      <TopTabs.Screen name="statistics" options={{ title: pd('tabs.statistics', 'Statistiche') }} />
+      <TopTabs.Screen name="form" options={{ title: pd('tabs.form', 'Forma') }} />
     </TopTabs>
   );
 }

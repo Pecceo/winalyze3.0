@@ -8,8 +8,20 @@
     "open": "Apri campionato"
   },
   "sections": {
-    "leagues": "Leghe",
-    "news": "Notizie e Aggiornamenti"
+    "favorites": "Leghe preferite",
+    "allLeagues": "Tutti i campionati"
+  },
+  "favorites": {
+    "empty": "Non hai ancora campionati preferiti",
+    "add": "Aggiungi ai preferiti",
+    "remove": "Rimuovi dai preferiti"
+  },
+  "countries": {
+    "unknown": "Nazione sconosciuta",
+    "toggle": "Apri o chiudi nazione"
+  },
+  "unknown": {
+    "league": "Campionato"
   },
   "search": {
     "placeholder": "Cerca squadre, giocatori...",

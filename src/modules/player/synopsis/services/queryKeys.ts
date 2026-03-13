@@ -13,13 +13,20 @@ function hashIds(ids: string[]): string {
 }
 
 export const queryKeys = {
-  overview: (playerId: string) => ['player', 'synopsis', 'overview', playerId] as const,
-  detailed: (playerId: string) => ['player', 'synopsis', 'detailed', playerId] as const,
-  generalStats: (playerId: string) => ['player', 'synopsis', 'generalStats', playerId] as const,
-  seasonStats: (playerId: string) => ['player', 'synopsis', 'seasonStats', playerId] as const,
-  sidelinedCount: (playerId: string) => ['player', 'synopsis', 'sidelinedCount', playerId] as const,
-  lineups: (playerId: string) => ['player', 'synopsis', 'lineups', playerId] as const,
-  matchRatings: (playerId: string, fixtureIds: string[]) =>
-    ['player', 'synopsis', 'matchRatings', playerId, hashIds(fixtureIds)] as const,
-  superpowers: (playerId: string) => ['player', 'synopsis', 'superpowers', playerId] as const,
+  overview: (playerId: string, scopeKey: string) =>
+    ['player', 'synopsis', 'overview', playerId, scopeKey] as const,
+  detailed: (playerId: string, scopeKey: string) =>
+    ['player', 'synopsis', 'detailed', playerId, scopeKey] as const,
+  generalStats: (playerId: string, scopeKey: string) =>
+    ['player', 'synopsis', 'generalStats', playerId, scopeKey] as const,
+  seasonStats: (playerId: string, scopeKey: string) =>
+    ['player', 'synopsis', 'seasonStats', playerId, scopeKey] as const,
+  sidelinedCount: (playerId: string, scopeKey: string) =>
+    ['player', 'synopsis', 'sidelinedCount', playerId, scopeKey] as const,
+  lineups: (playerId: string, scopeKey: string) =>
+    ['player', 'synopsis', 'lineups', playerId, scopeKey] as const,
+  matchRatings: (playerId: string, fixtureIds: string[], scopeKey: string) =>
+    ['player', 'synopsis', 'matchRatings', playerId, scopeKey, hashIds(fixtureIds)] as const,
+  superpowers: (playerId: string, scopeKey: string) =>
+    ['player', 'synopsis', 'superpowers', playerId, scopeKey] as const,
 };

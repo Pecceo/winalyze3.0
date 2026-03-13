@@ -3,49 +3,58 @@
 
 import { logger } from '@/core/logger/logger';
 import { getSupabaseClient, type SupabaseClientType } from '@/core/supabase';
+import {
+  filterRowsByCompetitionScopeWithFallback,
+  getCompetitionLeagueIds,
+  type TeamCompetitionScope,
+} from '@/modules/team/common/competitionScope';
 
 import { TeamMatchListSchema, type TeamMatch } from './schemas';
 
 type SeasonMeta = { seasonId?: number; seasonName?: string };
 
-async function resolveCurrentSeason(
+async function resolveSingleSeason(
   supabaseClient: SupabaseClientType | null,
-  leagueId?: number | null,
+  scope?: TeamCompetitionScope,
 ): Promise<SeasonMeta> {
   try {
-    if (!leagueId || !supabaseClient) return {};
+    if (!supabaseClient || scope?.mode !== 'single') return {};
+    const pair = scope.pairs[0];
+    if (!pair?.leagueId) return {};
 
     const { data, error } = await supabaseClient
       .from('leagues')
       .select('current_season_id, current_season_name')
-      .eq('id', leagueId)
+      .eq('id', pair.leagueId)
       .maybeSingle();
 
     if (error) {
-      logger.warn('team.matches', 'resolveCurrentSeason:query:error', { code: error.code });
+      logger.warn('team.matches', 'resolveSingleSeason:query:error', { code: error.code });
       return {};
     }
 
     return {
-      seasonId: data?.current_season_id ?? undefined,
+      seasonId: pair.seasonId ?? data?.current_season_id ?? undefined,
       seasonName: data?.current_season_name ?? undefined,
     };
   } catch (err) {
-    logger.warn('team.matches', 'resolveCurrentSeason:exception', err);
+    logger.warn('team.matches', 'resolveSingleSeason:exception', err);
     return {};
   }
 }
 
 export async function getTeamMatches(
   teamId: string,
-  leagueId?: number | null,
+  competitionScope?: TeamCompetitionScope,
   client?: SupabaseClientType,
 ): Promise<{ matches: TeamMatch[]; seasonName?: string }> {
   try {
     const supabaseClient = client ?? getSupabaseClient();
     if (!teamId || !supabaseClient) return { matches: [], seasonName: undefined };
 
-    const seasonMeta = await resolveCurrentSeason(supabaseClient, leagueId);
+    const seasonMeta = await resolveSingleSeason(supabaseClient, competitionScope);
+    const singlePair = competitionScope?.mode === 'single' ? competitionScope.pairs[0] : null;
+    const scopeLeagueIds = getCompetitionLeagueIds(competitionScope);
 
     let query = supabaseClient
       .from('fixtures')
@@ -69,15 +78,30 @@ export async function getTeamMatches(
       .or(`home_team_id.eq.${teamId},away_team_id.eq.${teamId}`)
       .order('date', { ascending: true });
 
-    if (seasonMeta.seasonId) {
-      query = query.eq('season_id', seasonMeta.seasonId);
+    if (singlePair?.leagueId) {
+      query = query.eq('league_id', singlePair.leagueId);
+    } else if (scopeLeagueIds.length > 0) {
+      query = query.in('league_id', scopeLeagueIds);
     }
 
     const { data, error } = await query;
     if (error) throw error;
 
     const parsed = TeamMatchListSchema.parse(data ?? []);
-    return { matches: parsed, seasonName: seasonMeta.seasonName };
+    const scoped = filterRowsByCompetitionScopeWithFallback(parsed, competitionScope, (match) => ({
+      league_id: match.league_id ?? null,
+      season_id: match.season_id ?? null,
+    }));
+    const filtered = scoped.rows;
+
+    return {
+      matches: filtered,
+      seasonName:
+        competitionScope?.mode === 'single' && !scoped.usedSeasonFallback
+          ? (seasonMeta.seasonName ??
+            (singlePair?.seasonId ? String(singlePair.seasonId) : undefined))
+          : undefined,
+    };
   } catch (err) {
     logger.error('[team.matches.getTeamMatches] error', err);
     return { matches: [], seasonName: undefined };

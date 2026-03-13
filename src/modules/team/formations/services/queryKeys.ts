@@ -5,5 +5,6 @@
 
 export const teamFormationsKeys = {
   all: ['team', 'formations'] as const,
-  ideal: (teamId: string | number) => [...teamFormationsKeys.all, 'ideal', String(teamId)] as const,
+  ideal: (teamId: string | number, scopeKey: string) =>
+    [...teamFormationsKeys.all, 'ideal', String(teamId), scopeKey] as const,
 };

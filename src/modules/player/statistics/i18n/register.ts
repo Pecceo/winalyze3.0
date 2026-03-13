@@ -7,8 +7,12 @@ import i18next from 'i18next';
 
 import { t } from '@/core/i18n';
 
+import de from './de.json';
 import en from './en.json';
+import es from './es.json';
+import fr from './fr.json';
 import it from './it.json';
+import pt from './pt.json';
 
 export const PLAYER_STATISTICS_I18N_NAMESPACE = 'player.statistics';
 
@@ -20,17 +24,17 @@ export function registerPlayerStatisticsI18n() {
     void t('common.vs');
     i18next.addResourceBundle('it', PLAYER_STATISTICS_I18N_NAMESPACE, it, true, true);
     i18next.addResourceBundle('en', PLAYER_STATISTICS_I18N_NAMESPACE, en, true, true);
+    i18next.addResourceBundle('de', PLAYER_STATISTICS_I18N_NAMESPACE, de, true, true);
+    i18next.addResourceBundle('fr', PLAYER_STATISTICS_I18N_NAMESPACE, fr, true, true);
+    i18next.addResourceBundle('es', PLAYER_STATISTICS_I18N_NAMESPACE, es, true, true);
+    i18next.addResourceBundle('pt', PLAYER_STATISTICS_I18N_NAMESPACE, pt, true, true);
     registered = true;
   } catch {
     // ignore i18n registration errors
   }
 }
 
-export function ps(
-  key: string,
-  fallback?: string,
-  params?: Record<string, unknown>,
-): string {
+export function ps(key: string, fallback?: string, params?: Record<string, unknown>): string {
   registerPlayerStatisticsI18n();
   return t(key, fallback, { ns: PLAYER_STATISTICS_I18N_NAMESPACE, ...(params ?? {}) });
 }

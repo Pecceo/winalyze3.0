@@ -11,31 +11,44 @@ type LayoutOptions = {
 };
 
 export const getStandingsLayout = (theme: AppTheme, options?: LayoutOptions) => {
+  const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
   const base = theme.fontSizes.xs;
-  let rank = Math.round(base * 1.8);
-  let small = Math.round(base * 2.2);
-  let team = Math.round(theme.fontSizes.md * 14.5);
-  let form = Math.round(base * 4.6);
+  const viewportWidth =
+    options?.availableWidth && options.availableWidth > 0
+      ? options.availableWidth
+      : Math.round(theme.spacing['9xl'] * 3.8);
+  const smallColumns = Math.max(1, options?.smallColumns ?? 5);
+  const includeForm = options?.includeForm ?? true;
 
-  const availableWidth = options?.availableWidth;
-  if (availableWidth && availableWidth > 0) {
-    const smallColumns = Math.max(1, options?.smallColumns ?? 5);
-    const includeForm = options?.includeForm ?? true;
-    const formWeight = includeForm ? 1.6 : 0;
-    const teamRatio = smallColumns >= 8 ? 0.32 : 0.38;
-    const minRank = Math.round(base * 1.4);
-    const minTeam = Math.round(theme.fontSizes.md * 9);
-    const minSmall = Math.round(base * 1.9);
-    const rankWidth = Math.max(minRank, Math.round(availableWidth * 0.08));
-    const teamWidth = Math.max(minTeam, Math.round(availableWidth * teamRatio));
-    const remaining = Math.max(0, availableWidth - rankWidth - teamWidth);
-    const smallWidth = Math.max(minSmall, Math.floor(remaining / (smallColumns + formWeight || 1)));
+  const minRank = Math.round(base * 1.4);
+  const maxRank = Math.round(base * 2.8);
+  const minTeam = Math.round(theme.fontSizes.md * 9);
+  const maxTeam = Math.round(theme.fontSizes.md * 14);
+
+  let rank = clamp(Math.round(viewportWidth * 0.08), minRank, maxRank);
+  let team = clamp(Math.round(viewportWidth * 0.4), minTeam, maxTeam);
+  let small = Math.max(Math.round(base * 1.9), Math.round(base * 2.2));
+  let form = Math.round(base * 4.8);
+
+  if (includeForm) {
+    // In full mode la parte destra è scrollabile: manteniamo colonne leggibili su ogni device.
+    rank = clamp(Math.round(viewportWidth * 0.08), minRank, maxRank);
+    team = clamp(Math.round(viewportWidth * 0.46), minTeam, maxTeam);
+    small = Math.max(Math.round(base * 2.3), Math.round(viewportWidth * 0.14));
+    form = Math.max(Math.round(small * 1.5), Math.round(base * 5));
+  } else {
+    // In compact mode cerchiamo il fit orizzontale completo senza scroll.
+    const rankWidth = clamp(Math.round(viewportWidth * 0.08), minRank, maxRank);
+    const teamWidth = clamp(Math.round(viewportWidth * 0.4), minTeam, maxTeam);
+    const remaining = Math.max(0, viewportWidth - rankWidth - teamWidth);
+    const smallWidth = Math.max(Math.round(base * 1.9), Math.floor(remaining / smallColumns));
 
     rank = rankWidth;
     team = teamWidth;
     small = smallWidth;
-    form = includeForm ? Math.round(small * formWeight) : Math.round(base * 4.6);
+    form = Math.max(Math.round(base * 4.8), Math.round(small * 1.4));
   }
+
   const logo = Math.round(theme.fontSizes.md * 1.25);
   const rowPaddingVertical = Math.round(theme.spacing.xs * 1.25);
   const rowHeight = Math.round(Math.max(logo, theme.fontSizes.sm) + rowPaddingVertical * 2);

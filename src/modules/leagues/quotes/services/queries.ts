@@ -1,32 +1,36 @@
 // File: src/modules/leagues/quotes/services/queries.ts
-// Descrizione: Query verso Supabase per matches/teams/players e mock bookmakers.
-// Responsabilità: Eseguire SELECT con validazione e tracking.
-// Utilizzo: import * as queries from './queries'; await queries.getUpcomingMatchesForNextRound(id);
+// Descrizione: Query Supabase per match/mercati/quote del modulo Quotes.
+// Responsabilità: Eseguire SELECT, validare payload e restituire dati puliti per UI.
 
 import { track } from '@/core/analytics';
 import { logger } from '@/core/logger/logger';
 import { getSupabaseClient, type SupabaseClientType } from '@/core/supabase';
 
-import { MATCH_STATUS_UPCOMING } from '../constants/domain';
-import { FETCH_SCOPE, SCOPE, SCOPE_KEY, quotesEvent } from '../constants/scope';
+import { isMarketAllowedForCategory, type Category } from '../constants/domain';
+import { FETCH_SCOPE, SCOPE, SCOPE_KEY } from '../constants/scope';
 import { buildAnalyticsRefs } from '../utils/analyticsPrivacy';
 
 import {
+  FixtureSchema,
   FixturesListSchema,
-  TeamsListSchema,
-  PlayersListSchema,
-  BookmakersListSchema,
+  MarketSchema,
+  MarketsListSchema,
+  OddsRowSchema,
   type Fixture,
-  type Team,
-  type Player,
-  type Bookmaker,
+  type Market,
+  type OddsRow,
 } from './schemas';
 
 const LOG_SCOPE = SCOPE_KEY;
 const fetchEvent = (suffix: string) => `${FETCH_SCOPE}.${suffix}`;
 const INVALID_INPUT_EVENT = `${SCOPE}.Input.InvalidId` as const;
+const FINAL_STATUSES = new Set(['FT', 'AET', 'PEN']);
+const PAGE_SIZE = 1000;
+const FIXTURE_IN_CHUNK = 200;
 
-function ensureNumericId(raw: string, kind: 'leagueId' | 'teamId') {
+type NumericIdKind = 'leagueId' | 'fixtureId' | 'marketId';
+
+function ensureNumericId(raw: string, kind: NumericIdKind) {
   const parsed = Number(raw);
   if (!Number.isFinite(parsed)) {
     const error = new Error(`Invalid ${kind}: expected numeric`);
@@ -50,389 +54,399 @@ function getClientOrThrow(client?: SupabaseClientType) {
   return resolved;
 }
 
-/**
- * Prende le partite "DA GIOCARE" del prossimo round disponibile per la lega.
- * - Se non c'è nessun round futuro → ritorna [] (caso normale).
- * - Se Supabase o la validazione falliscono → lancia errore (così la UI vede errore vero).
- */
+function toDateMs(value: string): number {
+  const ms = new Date(value).getTime();
+  return Number.isFinite(ms) ? ms : Number.POSITIVE_INFINITY;
+}
+
+function isFinalStatus(status: unknown): boolean {
+  const normalized = String(status ?? '')
+    .trim()
+    .toUpperCase();
+  return normalized ? FINAL_STATUSES.has(normalized) : false;
+}
+
+function parseProbability(raw: unknown): number | null {
+  if (raw === null || raw === undefined) return null;
+  const normalized = String(raw).replace('%', '').replace(',', '.').trim();
+  if (!normalized) return null;
+  const parsed = Number(normalized);
+  if (!Number.isFinite(parsed)) return null;
+  const scaled = parsed <= 1 ? parsed * 100 : parsed;
+  if (!Number.isFinite(scaled)) return null;
+  if (scaled < 0) return 0;
+  if (scaled > 100) return 100;
+  return scaled;
+}
+
+function chunk<T>(items: T[], size: number): T[][] {
+  if (size <= 0) return [items];
+  const out: T[][] = [];
+  for (let i = 0; i < items.length; i += size) {
+    out.push(items.slice(i, i + size));
+  }
+  return out;
+}
+
 export async function getUpcomingMatchesForNextRound(
   leagueId: string,
   client?: SupabaseClientType,
 ): Promise<Fixture[]> {
   const supabase = getClientOrThrow(client);
   const refs = buildAnalyticsRefs({ leagueId });
-
   const leagueIdNum = ensureNumericId(leagueId, 'leagueId');
 
-  // 1) Trova il primo round con status "DA GIOCARE"
-  const { data: roundsData, error: roundsError } = await supabase
-    .from('fixtures')
-    .select('round')
-    .eq('league_id', leagueIdNum)
-    .eq('status', MATCH_STATUS_UPCOMING)
-    .order('round', { ascending: true });
-
-  if (roundsError) {
-    logger.error(`${LOG_SCOPE}: rounds fetch error`, roundsError);
-    track(fetchEvent('Error'), {
-      scope: LOG_SCOPE,
-      kind: 'matches',
-      ...refs,
-      step: 'rounds',
-    });
-    throw roundsError;
-  }
-
-  const first = Array.isArray(roundsData) && roundsData.length > 0 ? roundsData[0] : undefined;
-
-  const nextRound =
-    first && first.round !== null && first.round !== undefined ? String(first.round) : null;
-
-  if (!nextRound) {
-    track(fetchEvent('Empty'), {
-      scope: LOG_SCOPE,
-      ...refs,
-      reason: 'no-upcoming-round',
-    });
-    return [];
-  }
-
-  // 2) Prende le partite del round trovato
-  const { data, error } = await supabase
+  const { data: fixturesData, error: fixturesError } = await supabase
     .from('fixtures')
     .select(
       `
-      *,
+      id,
+      league_id,
+      date,
+      round,
+      status,
       home_team:teams!home_team_id(id, name, logo),
       away_team:teams!away_team_id(id, name, logo)
     `,
     )
-  .eq('league_id', leagueIdNum)
-    .eq('status', MATCH_STATUS_UPCOMING)
-    .eq('round', nextRound)
+    .eq('league_id', leagueIdNum)
     .order('date', { ascending: true });
 
-  if (error) {
-    logger.error(`${LOG_SCOPE}: matches fetch error`, error);
+  if (fixturesError) {
+    logger.error(`${LOG_SCOPE}: fixtures fetch error`, fixturesError);
     track(fetchEvent('Error'), {
       scope: LOG_SCOPE,
       kind: 'matches',
-      ...refs,
-      round: nextRound,
       step: 'fixtures',
+      ...refs,
     });
-    throw error;
+    throw fixturesError;
   }
 
-  const parseResult = FixturesListSchema.safeParse(data ?? []);
-  if (!parseResult.success) {
-    logger.error(`${LOG_SCOPE}: invalid fixtures payload`, parseResult.error.flatten());
+  const parsedFixtures = FixturesListSchema.safeParse(fixturesData ?? []);
+  if (!parsedFixtures.success) {
+    logger.error(`${LOG_SCOPE}: invalid fixtures payload`, parsedFixtures.error.flatten());
     track(fetchEvent('Error'), {
       scope: LOG_SCOPE,
       kind: 'matches',
-      ...refs,
-      round: nextRound,
       reason: 'validation-failed',
+      step: 'fixtures-parse',
+      ...refs,
     });
     throw new Error('Invalid fixtures data for upcoming matches');
   }
 
-  const fixtures = parseResult.data as Fixture[];
-
+  const fixtures = parsedFixtures.data;
   if (fixtures.length === 0) {
     track(fetchEvent('Empty'), {
       scope: LOG_SCOPE,
       kind: 'matches',
+      reason: 'no-fixtures-for-league',
       ...refs,
-      round: nextRound,
-      reason: 'no-matches-for-round',
-    });
-  } else {
-    track(fetchEvent('Success'), {
-      scope: LOG_SCOPE,
-      kind: 'matches',
-      ...refs,
-      round: nextRound,
-      count: fixtures.length,
-    });
-  }
-
-  return fixtures;
-}
-
-/**
- * Ritorna i team di una lega.
- * - [] solo se davvero non ci sono team.
- * - Error se Supabase / validazione falliscono.
- */
-export async function getTeamsByLeague(
-  leagueId: string,
-  client?: SupabaseClientType,
-): Promise<Team[]> {
-  const supabase = getClientOrThrow(client);
-  const refs = buildAnalyticsRefs({ leagueId });
-
-  const leagueIdNum = ensureNumericId(leagueId, 'leagueId');
-
-  const { data, error } = await supabase
-    .from('teams')
-    .select('id, name, logo')
-    .eq('league_id', leagueIdNum)
-    .order('name', { ascending: true });
-
-  if (error) {
-    logger.warn(`${LOG_SCOPE}: teams fetch error`, error);
-    track(fetchEvent('Error'), {
-      scope: LOG_SCOPE,
-      kind: 'teams',
-      ...refs,
-    });
-    throw error;
-  }
-
-  const parsed = TeamsListSchema.safeParse(data ?? []);
-  if (!parsed.success) {
-    logger.error(`${LOG_SCOPE}: invalid teams payload`, parsed.error.flatten());
-    track(fetchEvent('Error'), {
-      scope: LOG_SCOPE,
-      kind: 'teams',
-      ...refs,
-      reason: 'validation-failed',
-    });
-    throw new Error('Invalid teams data');
-  }
-
-  return parsed.data as Team[];
-}
-
-/**
- * Ritorna i giocatori di un team.
- * - [] se il team non ha giocatori.
- * - Error se Supabase / validazione falliscono.
- */
-export async function getPlayersByTeam(
-  teamId: string,
-  client?: SupabaseClientType,
-): Promise<Player[]> {
-  const supabase = getClientOrThrow(client);
-  const refs = buildAnalyticsRefs({ teamId });
-
-  const teamIdNum = ensureNumericId(teamId, 'teamId');
-
-  const { data, error } = await supabase
-    .from('players')
-    .select(
-      `
-      id,
-      display_name,
-      position_id,
-      position:type!players_position_id_fkey(id, name)
-    `,
-    )
-  .eq('team_id', teamIdNum)
-    .order('position_id', { ascending: true });
-
-  if (error) {
-    logger.warn(`${LOG_SCOPE}: players fetch error`, error);
-    track(fetchEvent('Error'), {
-      scope: LOG_SCOPE,
-      kind: 'players',
-      ...refs,
-    });
-    throw error;
-  }
-
-  const parsed = PlayersListSchema.safeParse(data ?? []);
-  if (!parsed.success) {
-    logger.error(`${LOG_SCOPE}: invalid players payload`, parsed.error.flatten());
-    track(fetchEvent('Error'), {
-      scope: LOG_SCOPE,
-      kind: 'players',
-      ...refs,
-      reason: 'validation-failed',
-    });
-    throw new Error('Invalid players data');
-  }
-
-  return parsed.data as Player[];
-}
-
-/**
- * Mock bookmakers:
- * - nessuna chiamata API
- * - struttura compatibile con Zod + TS
- * - niente `as unknown as` o valori undefined finti
- */
-export async function getMockBookmakers(
-  category: 'Partita' | 'Squadra' | 'Giocatore',
-): Promise<Bookmaker[]> {
-  try {
-    let mock: Array<unknown>;
-
-    if (category === 'Partita') {
-      mock = [
-        {
-          id: '1',
-          name: 'Bet365',
-          odds: {
-            '1': 2.1,
-            X: 3.2,
-            '2': 3.5,
-            Under: { quote: 1.85, line: 2.5 },
-            Over: { quote: 1.95, line: 2.5 },
-          },
-        },
-        {
-          id: '2',
-          name: 'William Hill',
-          odds: {
-            '1': 2.05,
-            X: 3.3,
-            '2': 3.6,
-            Under: { quote: 1.9, line: 2.5 },
-            Over: { quote: 1.9, line: 2.5 },
-          },
-        },
-        {
-          id: '3',
-          name: 'Betfair',
-          odds: {
-            '1': 2.15,
-            X: 3.15,
-            '2': 3.4,
-            Under: { quote: 1.88, line: 3.0 },
-            Over: { quote: 1.92, line: 3.0 },
-          },
-        },
-        {
-          id: '4',
-          name: 'Pinnacle',
-          odds: {
-            '1': 2.12,
-            X: 3.25,
-            '2': 3.45,
-            Under: { quote: 1.87, line: 2.0 },
-            Over: { quote: 1.93, line: 2.0 },
-          },
-        },
-        {
-          id: '5',
-          name: 'Unibet',
-          odds: {
-            '1': 2.08,
-            X: 3.28,
-            '2': 3.55,
-            Under: { quote: 1.86, line: 1.5 },
-            Over: { quote: 1.94, line: 1.5 },
-          },
-        },
-      ];
-    } else if (category === 'Squadra') {
-      // Solo mercati Under/Over per gol squadra, niente 1X2
-      mock = [
-        {
-          id: '1',
-          name: 'Bet365',
-          odds: {
-            Under: { quote: 1.82, line: 4.5 },
-            Over: { quote: 1.98, line: 4.5 },
-          },
-        },
-        {
-          id: '2',
-          name: 'William Hill',
-          odds: {
-            Under: { quote: 1.85, line: 4.5 },
-            Over: { quote: 1.95, line: 4.5 },
-          },
-        },
-        {
-          id: '3',
-          name: 'Betfair',
-          odds: {
-            Under: { quote: 1.9, line: 5.0 },
-            Over: { quote: 1.9, line: 5.0 },
-          },
-        },
-        {
-          id: '4',
-          name: 'Pinnacle',
-          odds: {
-            Under: { quote: 1.88, line: 4.0 },
-            Over: { quote: 1.92, line: 4.0 },
-          },
-        },
-        {
-          id: '5',
-          name: 'Unibet',
-          odds: {
-            Under: { quote: 1.83, line: 3.5 },
-            Over: { quote: 1.97, line: 3.5 },
-          },
-        },
-      ];
-    } else {
-      // Giocatore: ad esempio Under/Over tiri / gol
-      mock = [
-        {
-          id: '1',
-          name: 'Bet365',
-          odds: {
-            Under: { quote: 1.75, line: 1.5 },
-            Over: { quote: 2.05, line: 1.5 },
-          },
-        },
-        {
-          id: '2',
-          name: 'William Hill',
-          odds: {
-            Under: { quote: 1.8, line: 1.5 },
-            Over: { quote: 2.0, line: 1.5 },
-          },
-        },
-        {
-          id: '3',
-          name: 'Betfair',
-          odds: {
-            Under: { quote: 1.85, line: 2.0 },
-            Over: { quote: 1.95, line: 2.0 },
-          },
-        },
-        {
-          id: '4',
-          name: 'Pinnacle',
-          odds: {
-            Under: { quote: 1.78, line: 1.0 },
-            Over: { quote: 2.02, line: 1.0 },
-          },
-        },
-        {
-          id: '5',
-          name: 'Unibet',
-          odds: {
-            Under: { quote: 1.82, line: 0.5 },
-            Over: { quote: 1.98, line: 0.5 },
-          },
-        },
-      ];
-    }
-
-    // Verifica con Zod (così se cambiamo struttura ce ne accorgiamo)
-    const parsed = BookmakersListSchema.parse(mock);
-    track(quotesEvent('Bookmakers.Fetch.Success'), {
-      scope: LOG_SCOPE,
-      count: parsed.length,
-      category,
-    });
-
-    return parsed as Bookmaker[];
-  } catch (err) {
-    logger.warn(`${LOG_SCOPE}: bookmakers mock error`, err);
-    track(quotesEvent('Bookmakers.Fetch.Error'), {
-      scope: LOG_SCOPE,
-      category,
-      reason: (err as Error | undefined)?.message ?? 'unknown',
     });
     return [];
   }
+
+  // Mostra solo fixture non concluse (es. FT/AET/PEN escluse).
+  const openFixtures = fixtures.filter((fixture) => !isFinalStatus(fixture.status));
+  if (openFixtures.length === 0) {
+    track(fetchEvent('Empty'), {
+      scope: LOG_SCOPE,
+      kind: 'matches',
+      reason: 'no-open-fixtures',
+      ...refs,
+    });
+    return [];
+  }
+
+  const fixtureIdsWithOdds = new Set<number>();
+  const openFixtureIds = openFixtures
+    .map((fixture) => Number(fixture.id))
+    .filter((fixtureId) => Number.isFinite(fixtureId));
+
+  for (const fixtureIdsChunk of chunk(openFixtureIds, FIXTURE_IN_CHUNK)) {
+    if (fixtureIdsChunk.length === 0) continue;
+    let page = 0;
+    while (true) {
+      const from = page * PAGE_SIZE;
+      const to = from + PAGE_SIZE - 1;
+
+      const { data: oddsRefsData, error: oddsRefsError } = await supabase
+        .from('premium_odds')
+        .select('fixture_id')
+        .in('fixture_id', fixtureIdsChunk)
+        .eq('stopped', false)
+        .range(from, to);
+
+      if (oddsRefsError) {
+        logger.error(`${LOG_SCOPE}: premium_odds fixture refs fetch error`, oddsRefsError);
+        track(fetchEvent('Error'), {
+          scope: LOG_SCOPE,
+          kind: 'matches',
+          step: 'odds-fixture-refs',
+          ...refs,
+        });
+        throw oddsRefsError;
+      }
+
+      const rows = oddsRefsData ?? [];
+      for (const row of rows) {
+        const fixtureIdNum = Number((row as { fixture_id?: unknown }).fixture_id);
+        if (!Number.isFinite(fixtureIdNum)) continue;
+        fixtureIdsWithOdds.add(fixtureIdNum);
+      }
+
+      if (rows.length < PAGE_SIZE) break;
+      page += 1;
+    }
+  }
+
+  if (fixtureIdsWithOdds.size === 0) {
+    track(fetchEvent('Empty'), {
+      scope: LOG_SCOPE,
+      kind: 'matches',
+      reason: 'no-odds-fixtures-for-league',
+      ...refs,
+    });
+    return [];
+  }
+
+  const sortedFixtures = openFixtures
+    .filter((fixture) => fixtureIdsWithOdds.has(Number(fixture.id)))
+    .sort((a, b) => toDateMs(a.date) - toDateMs(b.date));
+  track(fetchEvent(sortedFixtures.length > 0 ? 'Success' : 'Empty'), {
+    scope: LOG_SCOPE,
+    kind: 'matches',
+    count: sortedFixtures.length,
+    reason: sortedFixtures.length > 0 ? undefined : 'no-valid-fixtures',
+    ...refs,
+  });
+
+  return sortedFixtures;
+}
+
+export async function getMarketsForFixtureByCategory(
+  fixtureId: string,
+  category: Category,
+  client?: SupabaseClientType,
+): Promise<Market[]> {
+  const supabase = getClientOrThrow(client);
+  const fixtureIdNum = ensureNumericId(fixtureId, 'fixtureId');
+
+  const { data, error } = await supabase
+    .from('premium_odds')
+    .select(
+      `
+      market_id,
+      stopped,
+      market:markets(id, name, developer_name)
+    `,
+    )
+    .eq('fixture_id', fixtureIdNum)
+    .eq('stopped', false);
+
+  if (error) {
+    logger.error(`${LOG_SCOPE}: markets fetch error`, error);
+    track(fetchEvent('Error'), {
+      scope: LOG_SCOPE,
+      kind: 'markets',
+      fixtureId,
+      category,
+    });
+    throw error;
+  }
+
+  const deduped = new Map<string, Market>();
+  for (const row of data ?? []) {
+    const marketPayload = (row as { market?: unknown }).market;
+    const parsed = MarketSchema.safeParse(marketPayload);
+    if (!parsed.success) continue;
+    const market = parsed.data;
+    if (!isMarketAllowedForCategory(category, Number(market.id))) continue;
+    deduped.set(market.id, market);
+  }
+
+  const parseResult = MarketsListSchema.safeParse(
+    Array.from(deduped.values()).sort((a, b) => a.name.localeCompare(b.name, 'it')),
+  );
+
+  if (!parseResult.success) {
+    logger.error(`${LOG_SCOPE}: invalid markets payload`, parseResult.error.flatten());
+    track(fetchEvent('Error'), {
+      scope: LOG_SCOPE,
+      kind: 'markets',
+      reason: 'validation-failed',
+      fixtureId,
+      category,
+    });
+    throw new Error('Invalid markets data for selected fixture/category');
+  }
+
+  const markets = parseResult.data;
+
+  track(fetchEvent(markets.length > 0 ? 'Success' : 'Empty'), {
+    scope: LOG_SCOPE,
+    kind: 'markets',
+    fixtureId,
+    category,
+    count: markets.length,
+    reason: markets.length > 0 ? undefined : 'no-markets',
+  });
+
+  return markets;
+}
+
+export async function getOddsForFixtureMarket(
+  fixtureId: string,
+  marketId: string,
+  client?: SupabaseClientType,
+): Promise<OddsRow[]> {
+  const supabase = getClientOrThrow(client);
+  const fixtureIdNum = ensureNumericId(fixtureId, 'fixtureId');
+  const marketIdNum = ensureNumericId(marketId, 'marketId');
+
+  const { data, error } = await supabase
+    .from('premium_odds')
+    .select(
+      `
+      id,
+      fixture_id,
+      market_id,
+      bookmaker_id,
+      value,
+      dp3,
+      total,
+      handicap,
+      label,
+      name,
+      sort_order,
+      probability,
+      stopped,
+      bookmaker:bookmakers(id, name)
+    `,
+    )
+    .eq('fixture_id', fixtureIdNum)
+    .eq('market_id', marketIdNum)
+    .eq('stopped', false);
+
+  if (error) {
+    logger.error(`${LOG_SCOPE}: odds fetch error`, error);
+    track(fetchEvent('Error'), {
+      scope: LOG_SCOPE,
+      kind: 'odds',
+      fixtureId,
+      marketId,
+    });
+    throw error;
+  }
+
+  const mapped: OddsRow[] = [];
+  for (const row of data ?? []) {
+    const raw = row as {
+      id?: unknown;
+      fixture_id?: unknown;
+      market_id?: unknown;
+      bookmaker_id?: unknown;
+      value?: unknown;
+      dp3?: unknown;
+      total?: unknown;
+      handicap?: unknown;
+      label?: unknown;
+      name?: unknown;
+      sort_order?: unknown;
+      probability?: unknown;
+      bookmaker?: { id?: unknown; name?: unknown } | null;
+    };
+
+    const oddRaw = raw.value ?? raw.dp3;
+    if (oddRaw === null || oddRaw === undefined || oddRaw === '') continue;
+    const oddValue = Number(oddRaw);
+    if (!Number.isFinite(oddValue)) continue;
+
+    const lineCandidate = raw.total ?? raw.handicap;
+    const lineNum = Number(lineCandidate);
+    const sortOrderNum = Number(raw.sort_order);
+    const bookmakerIdNum = Number(raw.bookmaker_id);
+    const normalizedSortOrder = Number.isFinite(sortOrderNum) ? sortOrderNum : null;
+    const adjustedSortOrder =
+      normalizedSortOrder !== null && bookmakerIdNum === 2
+        ? normalizedSortOrder + 1
+        : normalizedSortOrder;
+
+    const payload = {
+      id: raw.id,
+      fixture_id: raw.fixture_id,
+      market_id: raw.market_id,
+      bookmaker_id: raw.bookmaker_id,
+      bookmaker_name: String(raw.bookmaker?.name ?? '').trim(),
+      sort_order: adjustedSortOrder,
+      label: typeof raw.label === 'string' ? raw.label : null,
+      name: typeof raw.name === 'string' ? raw.name : null,
+      line: Number.isFinite(lineNum) ? lineNum : null,
+      probability: parseProbability(raw.probability),
+      value: oddValue,
+    };
+
+    const parsed = OddsRowSchema.safeParse(payload);
+    if (parsed.success) mapped.push(parsed.data);
+  }
+
+  const uniqueRows: OddsRow[] = [];
+  const dedupeKeys = new Set<string>();
+  for (const row of mapped) {
+    const dedupeKey = `${row.sort_order ?? 'null'}|${row.bookmaker_id}|${row.value}`;
+    if (dedupeKeys.has(dedupeKey)) continue;
+    dedupeKeys.add(dedupeKey);
+    uniqueRows.push(row);
+  }
+
+  const sorted = uniqueRows.sort((a, b) => {
+    if (b.value !== a.value) return b.value - a.value;
+    const byBook = a.bookmaker_name.localeCompare(b.bookmaker_name, 'it', { sensitivity: 'base' });
+    if (byBook !== 0) return byBook;
+    const aOutcome = `${a.label ?? ''}${a.name ?? ''}`.trim();
+    const bOutcome = `${b.label ?? ''}${b.name ?? ''}`.trim();
+    return aOutcome.localeCompare(bOutcome, 'it', { sensitivity: 'base' });
+  });
+
+  track(fetchEvent(sorted.length > 0 ? 'Success' : 'Empty'), {
+    scope: LOG_SCOPE,
+    kind: 'odds',
+    fixtureId,
+    marketId,
+    count: sorted.length,
+    reason: sorted.length > 0 ? undefined : 'no-odds',
+  });
+
+  return sorted;
+}
+
+// Legacy helper mantenuto per evitare rotture di import lato tests/components legacy.
+export async function getFixtureByIdForDebug(
+  fixtureId: string,
+  client?: SupabaseClientType,
+): Promise<Fixture | null> {
+  const supabase = getClientOrThrow(client);
+  const fixtureIdNum = ensureNumericId(fixtureId, 'fixtureId');
+  const { data, error } = await supabase
+    .from('fixtures')
+    .select(
+      `
+      id,
+      league_id,
+      date,
+      round,
+      status,
+      home_team:teams!home_team_id(id, name, logo),
+      away_team:teams!away_team_id(id, name, logo)
+    `,
+    )
+    .eq('id', fixtureIdNum)
+    .limit(1);
+
+  if (error) throw error;
+  const row = Array.isArray(data) && data.length > 0 ? data[0] : null;
+  if (!row) return null;
+  const parsed = FixtureSchema.safeParse(row);
+  return parsed.success ? parsed.data : null;
 }

@@ -1,5 +1,10 @@
 import React, { createContext, useContext } from 'react';
 
+import type {
+  TeamCompetitionOption,
+  TeamCompetitionScope,
+} from '@/modules/team/common/competitionScope';
+
 export type TeamData = {
   id?: number | string;
   name?: string;
@@ -19,9 +24,12 @@ export type TeamData = {
 
 export type TeamContextValue = {
   teamId: string;
-  leagueId?: number | null;
   teamName?: string;
   teamData?: TeamData | null;
+  competitionOptions: TeamCompetitionOption[];
+  selectedCompetitionId: number | null;
+  setSelectedCompetitionId: (leagueId: number | null) => void;
+  competitionScope: TeamCompetitionScope;
 };
 
 const TeamContext = createContext<TeamContextValue | null>(null);

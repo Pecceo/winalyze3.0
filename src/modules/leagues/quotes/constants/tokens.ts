@@ -4,7 +4,17 @@
 // Utilizzo: import { tokens, colors } from '@/modules/leagues/quotes/constants/tokens';
 
 import { theme } from '@/core/theme';
-import { withAlpha } from '@/modules/leagues/utils/colors';
+
+const withAlpha = (hex: string, alpha: number): string => {
+  const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+  if (!m) return hex;
+  const [, rHex, gHex, bHex] = m;
+  if (!rHex || !gHex || !bHex) return hex;
+  const r = parseInt(rHex, 16);
+  const g = parseInt(gHex, 16);
+  const b = parseInt(bHex, 16);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+};
 
 const glassOverlay = withAlpha(theme.colors.white, 0.16);
 const glassBorder = withAlpha(theme.colors.white, 0.24);
@@ -19,6 +29,7 @@ export const colors = {
   text: theme.colors.textPrimary,
   textDim: theme.colors.textSecondary,
   textMuted: theme.colors.textMuted,
+  transparent: 'transparent',
 } as const;
 
 export const spacing = {

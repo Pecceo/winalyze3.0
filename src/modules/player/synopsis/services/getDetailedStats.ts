@@ -4,19 +4,23 @@
 // Utilizzo: Chiamato dall’hook usePlayerSynopsis.
 
 import { logger } from '@/core/logger/logger';
-import { getSupabaseClient, mapSupabaseError, type SupabaseClientType } from '@/core/supabase';
+import { mapSupabaseError, type SupabaseClientType } from '@/core/supabase';
+import type { PlayerCompetitionScope } from '@/modules/player/common/competitionScope';
 
+import { resolveSynopsisSupabaseClient } from './client';
+import { aggregateRowsByScope } from './competition';
 import { DetailedStatsSchema, type DetailedStats } from './schemas';
 
 const SCOPE = 'Player.Synopsis.Detailed';
 
 export async function getDetailedStats(
   playerId: string,
+  competitionScope?: PlayerCompetitionScope,
   signal?: AbortSignal,
   client?: SupabaseClientType,
 ): Promise<DetailedStats[]> {
   try {
-    const supabaseClient = client ?? getSupabaseClient();
+    const supabaseClient = resolveSynopsisSupabaseClient(client);
     if (!playerId || !supabaseClient) {
       return [];
     }
@@ -24,9 +28,13 @@ export async function getDetailedStats(
     const fromUntyped = (table: string): unknown =>
       (supabaseClient as unknown as { from: (t: string) => unknown }).from(table);
 
-    const { data, error } = await (fromUntyped('player_stats_detailed') as {
-      select: (cols: string) => { eq: (col: string, value: string) => Promise<{ data: unknown; error: unknown }> };
-    })
+    const { data, error } = await (
+      fromUntyped('player_stats_detailed') as {
+        select: (cols: string) => {
+          eq: (col: string, value: string) => Promise<{ data: unknown; error: unknown }>;
+        };
+      }
+    )
       .select('*')
       .eq('player_id', playerId);
 
@@ -44,16 +52,19 @@ export async function getDetailedStats(
       throw error;
     }
 
-    const rows = (data ?? []) as unknown[];
+    const rows = (data ?? []) as Array<DetailedStats & { league_id?: number; season_id?: number }>;
+    const aggregated = aggregateRowsByScope(rows, competitionScope, {
+      sumKey: () => false,
+    });
+    if (!aggregated) {
+      logger.info(`${SCOPE}.Empty`, { playerId });
+      return [];
+    }
 
-    const parsed: DetailedStats[] = [];
-    for (const row of rows) {
-      const res = DetailedStatsSchema.safeParse(row);
-      if (res.success) {
-        parsed.push(res.data);
-      } else {
-        logger.warn(`${SCOPE}.Row.Invalid`, res.error.flatten());
-      }
+    const parsedRow = DetailedStatsSchema.safeParse(aggregated);
+    const parsed: DetailedStats[] = parsedRow.success ? [parsedRow.data] : [];
+    if (!parsedRow.success) {
+      logger.warn(`${SCOPE}.Row.Invalid`, parsedRow.error.flatten());
     }
 
     if (parsed.length === 0) {

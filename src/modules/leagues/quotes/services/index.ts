@@ -5,9 +5,8 @@
 export * as queryKeys from './queryKeys';
 export {
   getUpcomingMatchesForNextRound,
-  getTeamsByLeague,
-  getPlayersByTeam,
-  getMockBookmakers,
+  getMarketsForFixtureByCategory,
+  getOddsForFixtureMarket,
 } from './queries';
 export * from './schemas';
-export { rankBookmakers, deriveCurrent } from './adapters';
+export { rankBookmakers, deriveCurrent, sortOddsRows, getOutcomeLabel } from './adapters';

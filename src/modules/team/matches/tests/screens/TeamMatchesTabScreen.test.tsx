@@ -41,7 +41,16 @@ const renderWithTheme = (ui: React.ReactElement) =>
 
 describe('TeamMatchesTabScreen', () => {
   it('renders matches list and season badge', () => {
-    const { getByText } = renderWithTheme(<TeamMatchesTabScreen teamId="10" leagueId={99} />);
+    const { getByText } = renderWithTheme(
+      <TeamMatchesTabScreen
+        teamId="10"
+        competitionScope={{
+          mode: 'single',
+          pairs: [{ leagueId: 99, seasonId: 1 }],
+          cacheKey: 'single:99:1',
+        }}
+      />,
+    );
 
     expect(getByText('Stagione 2024/25')).toBeTruthy();
     expect(getByText('Away')).toBeTruthy();

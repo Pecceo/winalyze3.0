@@ -10,7 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text, useAppTheme } from '@/core/theme';
 import { getLocale, t } from '@/src/core/i18n';
 import { ld } from '@/src/modules/leagues/detail/i18n/register';
-import { translateCountryName } from '@/src/shared/i18n/country';
+import { translateCountryNameByLocale } from '@/src/shared/i18n/country';
 import { isHttpUrl } from '@/src/shared/utils/url';
 
 import { useLeagueContext } from './LeagueContext';
@@ -293,7 +293,7 @@ export function LeagueHeader() {
                       <View style={styles.countryFlag} />
                     )}
                     <Text style={styles.countryName} numberOfLines={1}>
-                      {translateCountryName(data.country)}
+                      {translateCountryNameByLocale(data.country, locale)}
                     </Text>
                   </View>
                   {seasonValue && (

@@ -4,6 +4,11 @@
 // Import helper/utilità
 import { logger } from '@/core/logger/logger';
 import { getSupabaseClient, type SupabaseClientType } from '@/core/supabase';
+import {
+  filterRowsByCompetitionScopeWithFallback,
+  getCompetitionLeagueIds,
+  type TeamCompetitionScope,
+} from '@/modules/team/common/competitionScope';
 
 import { to } from '../i18n/register';
 
@@ -65,7 +70,7 @@ const STATS_KEYS: StatConfig[] = [
     lessKey: 'insights.verbs.foulsAgainst.less',
     moreFallback: 'subito più falli',
     lessFallback: 'subito meno falli',
-    moreIsGood: false,
+    moreIsGood: true,
   },
   {
     key: 'avg_offsides_for',
@@ -117,11 +122,17 @@ const STATS_KEYS: StatConfig[] = [
   },
 ];
 
-type SingleResponse = { data: Record<string, unknown> | null; error: unknown | null };
-
 type NumMap = Record<string, number | null | undefined>;
 
-type GroupResponses = { season: SingleResponse; last10: SingleResponse; last5: SingleResponse };
+type RawStatsRow = {
+  league_id?: number | null;
+  season_id?: number | null;
+  matches_played?: number | null;
+  total_matches?: number | null;
+  [key: string]: unknown;
+};
+
+type GroupResponses = { season: NumMap | null; last10: NumMap | null; last5: NumMap | null };
 
 function buildMsg(
   teamName: string | undefined,
@@ -150,59 +161,93 @@ function buildMsg(
 async function fetchStatsGroup(
   teamId: string,
   group: 'general' | 'home' | 'away',
+  competitionScope?: TeamCompetitionScope,
   client?: SupabaseClientType | null,
 ): Promise<GroupResponses> {
   const supabase = client ?? getSupabaseClient();
   if (!supabase) {
-    const empty: GroupResponses = {
-      season: { data: null, error: 'no-supabase' },
-      last10: { data: null, error: 'no-supabase' },
-      last5: { data: null, error: 'no-supabase' },
-    };
-    return empty;
+    return { season: null, last10: null, last5: null };
   }
   // Tables: team_general_stats / team_home_stats / team_away_stats and their last10/5 counterparts
   const base = group === 'general' ? 'team' : `team_${group}`;
 
   const teamIdNum = Number(teamId);
   if (!Number.isFinite(teamIdNum)) {
-    const empty: GroupResponses = {
-      season: { data: null, error: 'invalid-team-id' },
-      last10: { data: null, error: 'invalid-team-id' },
-      last5: { data: null, error: 'invalid-team-id' },
-    };
-    return empty;
+    return { season: null, last10: null, last5: null };
   }
+
+  const singlePair = competitionScope?.mode === 'single' ? competitionScope.pairs[0] : null;
+  const scopeLeagueIds = getCompetitionLeagueIds(competitionScope);
 
   type StatsQuery = {
     select: (cols: string) => StatsQuery;
     eq: (col: string, value: number) => StatsQuery;
-    maybeSingle: () => Promise<SingleResponse>;
+    in: (col: string, values: number[]) => StatsQuery;
+    then: (
+      resolve: (value: { data: RawStatsRow[] | null; error: unknown | null }) => unknown,
+      reject?: (reason: unknown) => unknown,
+    ) => unknown;
   };
   const fromUntyped = (table: string): StatsQuery =>
     (supabase as unknown as { from: (t: string) => StatsQuery }).from(table);
 
-  const q1 = fromUntyped(`${base}_stats`).select('*').eq('team_id', teamIdNum).maybeSingle();
-  const q2 = fromUntyped(`team_last10_${group}_stats`)
-    .select('*')
-    .eq('team_id', teamIdNum)
-    .maybeSingle();
-  const q3 = fromUntyped(`team_last5_${group}_stats`)
-    .select('*')
-    .eq('team_id', teamIdNum)
-    .maybeSingle();
+  const withScope = (query: StatsQuery): StatsQuery => {
+    if (singlePair?.leagueId) {
+      query = query.eq('league_id', singlePair.leagueId);
+    } else if (scopeLeagueIds.length > 0) {
+      query = query.in('league_id', scopeLeagueIds);
+    }
+    return query;
+  };
 
-  const [season, last10, last5] = (await Promise.all([q1, q2, q3])) as unknown as [
-    SingleResponse,
-    SingleResponse,
-    SingleResponse,
-  ];
-  return { season, last10, last5 };
+  const [seasonRes, last10Res, last5Res] = (await Promise.all([
+    withScope(fromUntyped(`${base}_stats`).select('*').eq('team_id', teamIdNum)),
+    withScope(fromUntyped(`team_last10_${group}_stats`).select('*').eq('team_id', teamIdNum)),
+    withScope(fromUntyped(`team_last5_${group}_stats`).select('*').eq('team_id', teamIdNum)),
+  ])) as Array<{ data: RawStatsRow[] | null; error: unknown | null }>;
+
+  if (seasonRes.error || last10Res.error || last5Res.error) {
+    return { season: null, last10: null, last5: null };
+  }
+
+  const aggregateRows = (rows: RawStatsRow[] | null | undefined): NumMap | null => {
+    const scopedRows = filterRowsByCompetitionScopeWithFallback(
+      rows ?? [],
+      competitionScope,
+      (row) => row,
+    ).rows;
+    if (!scopedRows.length) return null;
+
+    const out: NumMap = {};
+
+    for (const stat of STATS_KEYS) {
+      let numerator = 0;
+      let denominator = 0;
+      for (const row of scopedRows) {
+        const valueNum = Number(row[stat.key]);
+        if (!Number.isFinite(valueNum)) continue;
+        const matchesPlayed = Number(row.matches_played ?? row.total_matches);
+        const weight = Number.isFinite(matchesPlayed) && matchesPlayed > 0 ? matchesPlayed : 1;
+        numerator += valueNum * weight;
+        denominator += weight;
+      }
+      out[stat.key] = denominator > 0 ? numerator / denominator : null;
+    }
+
+    return out;
+  };
+
+  return {
+    season: aggregateRows(seasonRes.data),
+    last10: aggregateRows(last10Res.data),
+    last5: aggregateRows(last5Res.data),
+  };
 }
 
 export async function getTeamInsights(
   teamId: string,
   teamName?: string,
+  competitionScope?: TeamCompetitionScope,
   client?: SupabaseClientType,
 ): Promise<InsightItem[]> {
   try {
@@ -217,13 +262,17 @@ export async function getTeamInsights(
 
     const results = await Promise.all(
       contexts.map(async ([group, label]) => {
-        const { season, last10, last5 } = await fetchStatsGroup(teamId, group, supabase);
-        if (season.error || last10.error || last5.error) return [] as InsightItem[];
-        if (!season.data || !last10.data || !last5.data) return [] as InsightItem[];
+        const { season, last10, last5 } = await fetchStatsGroup(
+          teamId,
+          group,
+          competitionScope,
+          supabase,
+        );
+        if (!season || !last10 || !last5) return [] as InsightItem[];
 
-        const seasonData = season.data as unknown as NumMap;
-        const last10Data = last10.data as unknown as NumMap;
-        const last5Data = last5.data as unknown as NumMap;
+        const seasonData = season;
+        const last10Data = last10;
+        const last5Data = last5;
 
         const insights: InsightItem[] = [];
 

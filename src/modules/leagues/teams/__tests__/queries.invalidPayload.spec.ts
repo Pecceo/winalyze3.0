@@ -11,7 +11,7 @@ jest.mock('@/core/supabase', () => ({
         eq: () =>
           Promise.resolve({
             // payload non valido: id vuoto, name solo spazi (diventa stringa vuota dopo trim)
-            data: [{ id: '', name: '   ', logo: 42 }],
+            data: [{ team: { id: '', name: '   ', logo: 42 } }],
             error: null,
           }),
       }),

@@ -6,7 +6,8 @@ import { View } from 'react-native';
 
 import { track } from '@/core/analytics';
 import { isPlayerFormEnabled } from '@/core/flags';
-import { Text, useAppTheme } from '@/core/theme';
+import { useAppTheme } from '@/core/theme';
+import type { PlayerCompetitionScope } from '@/modules/player/common/competitionScope';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
 import { LoadingState } from '../components/LoadingState';
@@ -20,16 +21,21 @@ import type { TPlayerFormMatch } from '../services/schemas';
 interface Props {
   playerId: string;
   teamId?: string | number | null | undefined;
+  competitionScope?: PlayerCompetitionScope;
 }
 
-export function PlayerFormTabScreen({ playerId, teamId }: Props) {
+export function PlayerFormTabScreen({ playerId, teamId, competitionScope }: Props) {
   registerPlayerFormI18n();
   const theme = useAppTheme();
   const [selectedMatch, setSelectedMatch] = useState<TPlayerFormMatch | null>(null);
 
   useEffect(() => {
-    track('Player.Form.Opened', { playerId, teamId: teamId ?? null });
-  }, [playerId, teamId]);
+    track('Player.Form.Opened', {
+      playerId,
+      teamId: teamId ?? null,
+      scope: competitionScope?.cacheKey ?? 'all:none',
+    });
+  }, [competitionScope?.cacheKey, playerId, teamId]);
 
   if (!isPlayerFormEnabled()) {
     track('Player.Form.Disabled', { playerId, teamId: teamId ?? null });
@@ -49,6 +55,7 @@ export function PlayerFormTabScreen({ playerId, teamId }: Props) {
   const { data, isLoading, isError, error } = usePlayerForm({
     playerId,
     teamId,
+    competitionScope,
   });
 
   useEffect(() => {
@@ -66,13 +73,6 @@ export function PlayerFormTabScreen({ playerId, teamId }: Props) {
   const styles = useMemo(
     () => ({
       container: { backgroundColor: theme.colors.transparent, flex: 1 },
-      header: {
-        color: theme.colors.textPrimary,
-        fontFamily: theme.fonts.semibold,
-        fontSize: theme.fontSizes.sm,
-        marginLeft: theme.spacing.lg,
-        marginTop: theme.spacing.md,
-      },
     }),
     [theme],
   );
@@ -116,9 +116,6 @@ export function PlayerFormTabScreen({ playerId, teamId }: Props) {
       }}
     >
       <View style={styles.container}>
-        <Text style={styles.header}>
-          {pf('matchesHeader', `Tutte le Partite (${matches.length})`, { count: matches.length })}
-        </Text>
         <MatchesList
           matches={matches}
           teamId={teamId as string | number}

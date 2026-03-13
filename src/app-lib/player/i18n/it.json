@@ -1,0 +1,21 @@
+{
+  "tabs": {
+    "synopsis": "Panoramica",
+    "statistics": "Statistiche",
+    "form": "Forma"
+  },
+  "header": {
+    "back": "Indietro",
+    "home": "Home",
+    "competitionAll": "Tutte le competizioni",
+    "selectCompetition": "Seleziona competizione"
+  },
+  "layout": {
+    "loadPlayerError": "Si è verificato un errore durante il caricamento del giocatore",
+    "loadDataError": "Si è verificato un errore durante il caricamento dei dati",
+    "loadingPlayer": "Caricamento giocatore...",
+    "noData": "Nessun dato disponibile per questo giocatore",
+    "retry": "Riprova",
+    "goBack": "Torna indietro"
+  }
+}

@@ -7,6 +7,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
+import type { TeamCompetitionScope } from '@/modules/team/common/competitionScope';
+
 // Import componenti/moduli interni
 import { getPerformanceHighlights } from '../services/getPerformanceHighlights';
 import { getTeamInsights } from '../services/getTeamInsights';
@@ -33,8 +35,8 @@ function computeFormSummary(matches: FixtureRow[], teamId?: string): FormSummary
       const isAway = Number(m.away_team_id) === tid;
       if (!isHome && !isAway) return null;
 
-      const scored = isHome ? m.score_home ?? 0 : m.score_away ?? 0;
-      const conceded = isHome ? m.score_away ?? 0 : m.score_home ?? 0;
+      const scored = isHome ? (m.score_home ?? 0) : (m.score_away ?? 0);
+      const conceded = isHome ? (m.score_away ?? 0) : (m.score_home ?? 0);
 
       if (scored > conceded) return 'W';
       if (scored === conceded) return 'D';
@@ -49,37 +51,42 @@ function computeFormSummary(matches: FixtureRow[], teamId?: string): FormSummary
   return { results, wins, draws, losses };
 }
 
-export function useTeamOverview(teamId?: string, teamName?: string, leagueId?: number | null) {
+export function useTeamOverview(
+  teamId?: string,
+  teamName?: string,
+  competitionScope?: TeamCompetitionScope,
+) {
   const enabledTeam = Boolean(teamId);
-  const enabledLeague = enabledTeam && Boolean(leagueId);
+  const enabledSingleCompetition = enabledTeam && competitionScope?.mode === 'single';
+  const scopeKey = competitionScope?.cacheKey ?? 'all:none';
 
   const matchesQ = useQuery<FixtureRow[]>({
-    queryKey: queryKeys.form(teamId ?? 'none'),
-    queryFn: () => getTeamMatches(String(teamId), 5),
+    queryKey: queryKeys.form(teamId ?? 'none', scopeKey),
+    queryFn: () => getTeamMatches(String(teamId), competitionScope, 5),
     enabled: enabledTeam,
     staleTime: 60 * 1000, // 60s
     gcTime: 10 * 60 * 1000, // 10m
   });
 
   const performanceQ = useQuery<PerformanceHighlight[]>({
-    queryKey: queryKeys.performance(teamId ?? 'none', leagueId ?? 'none'),
-    queryFn: () => getPerformanceHighlights(String(teamId), leagueId),
-    enabled: enabledLeague,
+    queryKey: queryKeys.performance(teamId ?? 'none', scopeKey),
+    queryFn: () => getPerformanceHighlights(String(teamId), competitionScope),
+    enabled: enabledSingleCompetition,
     staleTime: 5 * 60 * 1000, // 5m
     gcTime: 30 * 60 * 1000, // 30m
   });
 
   const leadersQ = useQuery<PlayerLeader[]>({
-    queryKey: queryKeys.leaders(teamId ?? 'none', leagueId ?? 'none'),
-    queryFn: () => getTeamLeaders(String(teamId), leagueId),
+    queryKey: queryKeys.leaders(teamId ?? 'none', scopeKey),
+    queryFn: () => getTeamLeaders(String(teamId), competitionScope),
     enabled: enabledTeam,
     staleTime: 5 * 60 * 1000, // 5m
     gcTime: 30 * 60 * 1000, // 30m
   });
 
   const insightsQ = useQuery<InsightItem[]>({
-    queryKey: queryKeys.insights(teamId ?? 'none'),
-    queryFn: () => getTeamInsights(String(teamId), teamName),
+    queryKey: queryKeys.insights(teamId ?? 'none', scopeKey),
+    queryFn: () => getTeamInsights(String(teamId), teamName, competitionScope),
     enabled: enabledTeam,
     staleTime: 5 * 60 * 1000, // 5m
     gcTime: 30 * 60 * 1000, // 30m
@@ -112,6 +119,7 @@ export function useTeamOverview(teamId?: string, teamName?: string, leagueId?: n
     performanceHighlights: performanceQ.data ?? [],
     leaders,
     insights: insightsQ.data ?? [],
+    performanceEnabled: enabledSingleCompetition,
     refetchAll: async () => {
       await Promise.all([
         matchesQ.refetch(),

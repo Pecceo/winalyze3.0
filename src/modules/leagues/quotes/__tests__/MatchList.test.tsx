@@ -23,9 +23,9 @@ describe('MatchList', () => {
     ];
     const onSelect = jest.fn();
 
-    const { getByText } = render(<MatchList matches={matches} onSelect={onSelect} />);
+    const { getByTestId } = render(<MatchList matches={matches} onSelect={onSelect} />);
 
-    fireEvent.press(getByText('A vs B'));
+    fireEvent.press(getByTestId('match-1'));
     expect(onSelect).toHaveBeenCalledWith(matches[0]);
   });
 });

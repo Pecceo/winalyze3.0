@@ -10,6 +10,11 @@ export const SEARCH = {
   RECENTS_MAX: 8,
 } as const;
 
+export const FAVORITES = {
+  STORAGE_VERSION: 'v1',
+  STORAGE_KEY: 'homepage.home.leagues.favorites.v1',
+} as const;
+
 export const HIT_SLOP = {
   SMALL: { top: 8, right: 8, bottom: 8, left: 8 } as const,
 } as const;

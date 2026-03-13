@@ -4,75 +4,117 @@
 // Utilizzo: usato da useTeamOverview per popolare la sezione "Performance".
 
 import { logger } from '@/core/logger/logger';
-import { getTeamStatsByLeague } from '@/modules/leagues/performance/services/queries';
+import { getSupabaseClient, type SupabaseClientType } from '@/core/supabase';
 import type { TeamStats } from '@/modules/leagues/performance/services/schemas';
+import type { TeamCompetitionScope } from '@/modules/team/common/competitionScope';
 
 import { to } from '../i18n/register';
 import type { PerformanceHighlight } from '../types';
 
-const PERFORMANCE_FIELDS: Array<{
+type PerformanceField = {
   key: keyof TeamStats;
   format: 'percent' | 'number';
   label: string;
-}> = [
-  {
-    key: 'avg_possession',
-    format: 'percent',
-    label: to('performance.labels.possession', 'Possesso palla (%)'),
-  },
-  {
-    key: 'avg_shots_for',
-    format: 'number',
-    label: to('performance.labels.shotsFor', 'Tiri effettuati'),
-  },
-  {
-    key: 'avg_shots_against',
-    format: 'number',
-    label: to('performance.labels.shotsAgainst', 'Tiri subiti'),
-  },
-  {
-    key: 'avg_shots_on_target_for',
-    format: 'number',
-    label: to('performance.labels.shotsOnFor', 'Tiri in porta effettuati'),
-  },
-  {
-    key: 'avg_corners_for',
-    format: 'number',
-    label: to('performance.labels.cornersFor', "Calci d'angolo"),
-  },
-  {
-    key: 'avg_fouls_for',
-    format: 'number',
-    label: to('performance.labels.foulsFor', 'Falli commessi'),
-  },
-  {
-    key: 'avg_yellow_cards_for',
-    format: 'number',
-    label: to('performance.labels.yellowFor', 'Gialli ricevuti'),
-  },
-  {
-    key: 'avg_red_cards_for',
-    format: 'number',
-    label: to('performance.labels.redFor', 'Rossi ricevuti'),
-  },
-];
+};
+
+function getPerformanceFields(): PerformanceField[] {
+  return [
+    {
+      key: 'avg_possession',
+      format: 'percent',
+      label: to('performance.labels.possession', 'Possesso palla (%)'),
+    },
+    {
+      key: 'avg_shots_for',
+      format: 'number',
+      label: to('performance.labels.shotsFor', 'Tiri effettuati'),
+    },
+    {
+      key: 'avg_shots_against',
+      format: 'number',
+      label: to('performance.labels.shotsAgainst', 'Tiri subiti'),
+    },
+    {
+      key: 'avg_shots_on_target_for',
+      format: 'number',
+      label: to('performance.labels.shotsOnFor', 'Tiri in porta effettuati'),
+    },
+    {
+      key: 'avg_corners_for',
+      format: 'number',
+      label: to('performance.labels.cornersFor', "Calci d'angolo"),
+    },
+    {
+      key: 'avg_fouls_for',
+      format: 'number',
+      label: to('performance.labels.foulsFor', 'Falli commessi'),
+    },
+    {
+      key: 'avg_yellow_cards_for',
+      format: 'number',
+      label: to('performance.labels.yellowFor', 'Gialli ricevuti'),
+    },
+    {
+      key: 'avg_red_cards_for',
+      format: 'number',
+      label: to('performance.labels.redFor', 'Rossi ricevuti'),
+    },
+  ];
+}
 
 export async function getPerformanceHighlights(
   teamId: string,
-  leagueId?: string | number | null,
+  competitionScope?: TeamCompetitionScope,
+  client?: SupabaseClientType,
 ): Promise<PerformanceHighlight[]> {
   try {
-    if (!teamId || !leagueId) return [];
+    if (!teamId || competitionScope?.mode !== 'single') return [];
+    const selected = competitionScope.pairs[0];
+    if (!selected?.leagueId) return [];
+    const supabase = client ?? getSupabaseClient();
+    if (!supabase) return [];
 
-    const stats = await getTeamStatsByLeague(String(leagueId), 'generale');
+    const fields = getPerformanceFields();
+    const selectFields = fields.map((field) => field.key).join(', ');
+    const runQuery = async (useSeason: boolean) => {
+      let query = supabase
+        .from('team_general_stats')
+        .select(`team_id, league_id, season_id, ${selectFields}`)
+        .eq('league_id', selected.leagueId);
+      if (useSeason && selected.seasonId) {
+        query = query.eq('season_id', selected.seasonId);
+      }
+      const { data, error } = await query;
+      if (error) throw error;
+      return (data ?? []) as Array<Record<string, unknown>>;
+    };
+
+    const mapStats = (rows: Array<Record<string, unknown>>) =>
+      rows.map((row) => {
+        const out: Partial<TeamStats> = {
+          team_id: String(row.team_id ?? ''),
+          league_id: String(row.league_id ?? ''),
+        };
+        fields.forEach((field) => {
+          out[field.key] = Number(row[field.key] ?? 0);
+        });
+        return out as TeamStats;
+      });
+
+    let stats = mapStats(await runQuery(true));
+    if (!stats.length && selected.seasonId) {
+      stats = mapStats(await runQuery(false));
+    }
+
     if (!stats.length) return [];
 
     const total = stats.length;
     const teamKey = String(teamId);
+    const performanceFields = fields;
 
     const highlights: PerformanceHighlight[] = [];
 
-    PERFORMANCE_FIELDS.forEach((field) => {
+    performanceFields.forEach((field) => {
       // Ordine decrescente: posizione 1 = valore più alto
       const sorted = [...stats].sort((a, b) => {
         const av = Number(a[field.key] ?? 0);

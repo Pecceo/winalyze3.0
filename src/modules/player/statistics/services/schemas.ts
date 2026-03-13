@@ -29,6 +29,7 @@ export const PlayerStatsRowSchema = z.object({
   player_id: z.union([z.string(), z.number()]),
   league_id: z.number().nullable().optional(),
   season_id: z.number().nullable().optional(),
+  matches_played: z.number().nullable().optional(),
   // Offensive
   shots_total_avg: z.number().nullable().optional(),
   shots_on_target_avg: z.number().nullable().optional(),

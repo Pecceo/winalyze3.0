@@ -9,6 +9,7 @@ import { useEffect } from 'react';
 // Import helper/utilità
 import { track } from '@/core/analytics';
 import { logger } from '@/core/logger/logger';
+import type { PlayerCompetitionScope } from '@/modules/player/common/competitionScope';
 
 // Import interni modulo
 import { psy } from '../i18n/register';
@@ -42,12 +43,19 @@ function mapRole(positionName?: string): 'GK' | 'DEF' | 'MID' | 'FWD' | undefine
   return undefined;
 }
 
-export function usePlayerSynopsis(playerId: string, playerPositionName?: string) {
+export function usePlayerSynopsis(
+  playerId: string,
+  playerPositionName?: string,
+  competitionScope?: PlayerCompetitionScope,
+) {
   const t = psy;
+  const scopeKey = competitionScope?.cacheKey ?? 'all:none';
+  const superpowersEnabled = competitionScope ? competitionScope.mode === 'single' : true;
   // Stato: query principali
   const overview = useQuery<OverviewStats[]>({
-    queryKey: queryKeys.overview(playerId),
-    queryFn: ({ signal }: { signal?: AbortSignal }) => getOverviewStats(playerId, signal),
+    queryKey: queryKeys.overview(playerId, scopeKey),
+    queryFn: ({ signal }: { signal?: AbortSignal }) =>
+      getOverviewStats(playerId, competitionScope, signal),
     staleTime: 20 * 60 * 1000, // 20 min
     gcTime: 24 * 60 * 60 * 1000, // 24 h
     enabled: !!playerId,
@@ -57,8 +65,9 @@ export function usePlayerSynopsis(playerId: string, playerPositionName?: string)
   });
 
   const detailed = useQuery<DetailedStats[]>({
-    queryKey: queryKeys.detailed(playerId),
-    queryFn: ({ signal }: { signal?: AbortSignal }) => getDetailedStats(playerId, signal),
+    queryKey: queryKeys.detailed(playerId, scopeKey),
+    queryFn: ({ signal }: { signal?: AbortSignal }) =>
+      getDetailedStats(playerId, competitionScope, signal),
     staleTime: 20 * 60 * 1000,
     gcTime: 24 * 60 * 60 * 1000,
     enabled: !!playerId,
@@ -68,8 +77,9 @@ export function usePlayerSynopsis(playerId: string, playerPositionName?: string)
   });
 
   const generalStats = useQuery<GeneralStats | null>({
-    queryKey: queryKeys.generalStats(playerId),
-    queryFn: ({ signal }: { signal?: AbortSignal }) => getGeneralStats(playerId, signal),
+    queryKey: queryKeys.generalStats(playerId, scopeKey),
+    queryFn: ({ signal }: { signal?: AbortSignal }) =>
+      getGeneralStats(playerId, competitionScope, signal),
     staleTime: 20 * 60 * 1000,
     gcTime: 24 * 60 * 60 * 1000,
     enabled: !!playerId,
@@ -78,8 +88,9 @@ export function usePlayerSynopsis(playerId: string, playerPositionName?: string)
   });
 
   const seasonStats = useQuery<SeasonStats | null>({
-    queryKey: queryKeys.seasonStats(playerId),
-    queryFn: ({ signal }: { signal?: AbortSignal }) => getSeasonStats(playerId, signal),
+    queryKey: queryKeys.seasonStats(playerId, scopeKey),
+    queryFn: ({ signal }: { signal?: AbortSignal }) =>
+      getSeasonStats(playerId, competitionScope, signal),
     staleTime: 20 * 60 * 1000,
     gcTime: 24 * 60 * 60 * 1000,
     enabled: !!playerId,
@@ -88,8 +99,9 @@ export function usePlayerSynopsis(playerId: string, playerPositionName?: string)
   });
 
   const sidelined = useQuery<number>({
-    queryKey: queryKeys.sidelinedCount(playerId),
-    queryFn: ({ signal }: { signal?: AbortSignal }) => getSidelinedCount(playerId, signal),
+    queryKey: queryKeys.sidelinedCount(playerId, scopeKey),
+    queryFn: ({ signal }: { signal?: AbortSignal }) =>
+      getSidelinedCount(playerId, competitionScope, signal),
     staleTime: 20 * 60 * 1000,
     gcTime: 24 * 60 * 60 * 1000,
     enabled: !!playerId,
@@ -99,17 +111,18 @@ export function usePlayerSynopsis(playerId: string, playerPositionName?: string)
   });
 
   const superpowers = useQuery<string[]>({
-    queryKey: queryKeys.superpowers(playerId),
-    queryFn: ({ signal }: { signal?: AbortSignal }) => getSuperpowers(playerId, signal),
+    queryKey: queryKeys.superpowers(playerId, scopeKey),
+    queryFn: ({ signal }: { signal?: AbortSignal }) =>
+      getSuperpowers(playerId, competitionScope, signal),
     staleTime: 20 * 60 * 1000,
     gcTime: 24 * 60 * 60 * 1000,
-    enabled: !!playerId,
+    enabled: !!playerId && superpowersEnabled,
     refetchOnWindowFocus: false,
     refetchOnReconnect: true,
     // Callbacks spostati in useEffect
   });
 
-  const ratings = usePositionRatings(playerId);
+  const ratings = usePositionRatings(playerId, competitionScope);
 
   // Derivati: pro/contro
   const roleVal = mapRole(playerPositionName);
@@ -267,6 +280,7 @@ export function usePlayerSynopsis(playerId: string, playerPositionName?: string)
     ratings,
     superpowers,
     prosCons,
+    superpowersEnabled,
     loading,
     error,
   } as const;

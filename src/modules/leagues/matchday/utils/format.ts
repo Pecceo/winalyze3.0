@@ -2,6 +2,8 @@
 // Descrizione: Helper condivisi per la formattazione di giorno/orario delle partite.
 // Responsabilità: Evitare hardcode della locale ed esporre fallback sicuri in caso di date invalide.
 
+import { getLocale } from '@/core/i18n';
+
 // Semplice cache bounded per evitare ricalcoli ripetitivi (limite ~500 voci)
 const MAX_CACHE = 500;
 const headerCache = new Map<string, string>();
@@ -16,14 +18,47 @@ function setWithBound(cache: Map<string, string>, key: string, value: string) {
   cache.set(key, value);
 }
 
-export function formatMatchdayHeader(dateISO: string, locale = 'it-IT'): string {
-  const key = `${locale}|${dateISO}`;
+function normalizeDateLocale(locale?: string): string {
+  const lang = (locale ?? getLocale()).slice(0, 2).toLowerCase();
+  if (
+    lang === 'it' ||
+    lang === 'en' ||
+    lang === 'de' ||
+    lang === 'fr' ||
+    lang === 'es' ||
+    lang === 'pt'
+  ) {
+    return lang;
+  }
+  return 'en';
+}
+
+function getUnavailableDateLabel(locale: string): string {
+  switch (locale) {
+    case 'it':
+      return 'Data non disponibile';
+    case 'es':
+      return 'Fecha no disponible';
+    case 'fr':
+      return 'Date non disponible';
+    case 'de':
+      return 'Datum nicht verfügbar';
+    case 'pt':
+      return 'Data indisponível';
+    default:
+      return 'Date unavailable';
+  }
+}
+
+export function formatMatchdayHeader(dateISO: string, locale?: string): string {
+  const normalizedLocale = normalizeDateLocale(locale);
+  const key = `${normalizedLocale}|${dateISO}`;
   const cached = headerCache.get(key);
   if (cached) return cached;
 
   const d = new Date(dateISO);
-  if (Number.isNaN(d.getTime())) return 'Data non disponibile';
-  const formatted = d.toLocaleDateString(locale, {
+  if (Number.isNaN(d.getTime())) return getUnavailableDateLabel(normalizedLocale);
+  const formatted = d.toLocaleDateString(normalizedLocale, {
     day: '2-digit',
     month: '2-digit',
     weekday: 'long',
@@ -33,14 +68,15 @@ export function formatMatchdayHeader(dateISO: string, locale = 'it-IT'): string 
   return normalized;
 }
 
-export function formatKickoffTime(dateISO: string, locale = 'it-IT'): string {
-  const key = `${locale}|${dateISO}`;
+export function formatKickoffTime(dateISO: string, locale?: string): string {
+  const normalizedLocale = normalizeDateLocale(locale);
+  const key = `${normalizedLocale}|${dateISO}`;
   const cached = timeCache.get(key);
   if (cached) return cached;
 
   const d = new Date(dateISO);
   if (Number.isNaN(d.getTime())) return '--:--';
-  const formatted = d.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
+  const formatted = d.toLocaleTimeString(normalizedLocale, { hour: '2-digit', minute: '2-digit' });
   setWithBound(timeCache, key, formatted);
   return formatted;
 }

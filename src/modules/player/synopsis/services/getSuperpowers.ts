@@ -4,11 +4,14 @@
 import { translatePosition } from '@/app/player/utils';
 import { t } from '@/core/i18n';
 import { logger } from '@/core/logger/logger';
-import { getSupabaseClient, mapSupabaseError, type SupabaseClientType } from '@/core/supabase';
+import { mapSupabaseError, type SupabaseClientType } from '@/core/supabase';
+import type { PlayerCompetitionScope } from '@/modules/player/common/competitionScope';
 
 import { getStatLabel } from '../constants/statLabels';
 import { psy } from '../i18n/register';
 
+import { resolveSynopsisSupabaseClient } from './client';
+import { aggregateRowsByScope } from './competition';
 import {
   SuperpowerListSchema,
   SuperpowersBaseStatsSchema,
@@ -54,39 +57,43 @@ const normalizeRoleLabel = (label?: string | null): string | null => {
 
 async function fetchPlayerBaseStats(
   playerId: string,
+  competitionScope?: PlayerCompetitionScope,
   signal?: AbortSignal,
   client?: SupabaseClientType,
 ): Promise<SuperpowersBaseStats | null> {
-  const supabaseClient = client ?? getSupabaseClient();
+  const supabaseClient = resolveSynopsisSupabaseClient(client);
   if (!playerId || !supabaseClient) return null;
 
   const fromUntyped = (table: string): unknown =>
     (supabaseClient as unknown as { from: (t: string) => unknown }).from(table);
 
   try {
-    const { data, error } = await (
+    type StatsQuery = {
+      eq: (col: string, value: number | string) => StatsQuery;
+      order: (col: string, opts: { ascending: boolean }) => StatsQuery;
+      then: (
+        resolve: (value: { data: unknown; error: unknown }) => unknown,
+        reject?: (reason: unknown) => unknown,
+      ) => unknown;
+    };
+    const singlePair = competitionScope?.mode === 'single' ? competitionScope.pairs[0] : null;
+
+    let query = (
       fromUntyped('player_general_stats') as {
         select: (cols: string) => {
-          eq: (
-            col: string,
-            value: string,
-          ) => {
-            order: (
-              col: string,
-              opts: { ascending: boolean },
-            ) => {
-              limit: (count: number) => Promise<{ data: unknown; error: unknown }>;
-            };
-          };
+          eq: (col: string, value: number | string) => StatsQuery;
         };
       }
     )
       .select(
-        'player_id,league_id,season_id,total_goals,total_assists,shots_total_avg,shots_on_target_avg,key_passes_avg,successful_dribbles_avg,fouls_avg,fouls_drawn_avg,tackles_avg',
+        'player_id,league_id,season_id,matches_played,total_goals,total_assists,shots_total_avg,shots_on_target_avg,key_passes_avg,successful_dribbles_avg,fouls_avg,fouls_drawn_avg,tackles_avg',
       )
-      .eq('player_id', playerId)
-      .order('season_id', { ascending: false })
-      .limit(1);
+      .eq('player_id', playerId);
+    if (singlePair?.leagueId) {
+      query = query.eq('league_id', singlePair.leagueId);
+    }
+    query = query.order('season_id', { ascending: false });
+    const { data, error } = await query;
 
     if (signal?.aborted) return null;
 
@@ -99,11 +106,19 @@ async function fetchPlayerBaseStats(
       throw error;
     }
 
-    const rows = Array.isArray(data) ? data : [];
-    const row = rows[0];
-    if (!row) return null;
+    const rows = Array.isArray(data)
+      ? (data as Array<SuperpowersBaseStats & { matches_played?: number | null }>)
+      : [];
+    const aggregated = aggregateRowsByScope(rows, competitionScope, {
+      sumKey: (key) => key.startsWith('total_'),
+    });
+    if (!aggregated) return null;
+    if (singlePair?.leagueId) {
+      aggregated.league_id = singlePair.leagueId;
+      if (singlePair.seasonId) aggregated.season_id = singlePair.seasonId;
+    }
 
-    const parsed = SuperpowersBaseStatsSchema.safeParse(row);
+    const parsed = SuperpowersBaseStatsSchema.safeParse(aggregated);
     if (!parsed.success) {
       logger.warn(`${SCOPE}.Row.Invalid`, parsed.error.flatten());
       return null;
@@ -121,7 +136,7 @@ async function fetchPlayerMeta(
   signal?: AbortSignal,
   client?: SupabaseClientType,
 ): Promise<PlayerMeta | null> {
-  const supabaseClient = client ?? getSupabaseClient();
+  const supabaseClient = resolveSynopsisSupabaseClient(client);
   if (!playerId || !supabaseClient) return null;
 
   const fromUntyped = (table: string): unknown =>
@@ -178,7 +193,7 @@ async function fetchLeagueName(
   client?: SupabaseClientType,
 ): Promise<string | null> {
   if (!leagueId) return null;
-  const supabaseClient = client ?? getSupabaseClient();
+  const supabaseClient = resolveSynopsisSupabaseClient(client);
   if (!supabaseClient) return null;
 
   const fromUntyped = (table: string): unknown =>
@@ -230,7 +245,7 @@ async function fetchTopRank(params: {
   signal?: AbortSignal;
   client?: SupabaseClientType;
 }): Promise<number | null> {
-  const supabaseClient = params.client ?? getSupabaseClient();
+  const supabaseClient = resolveSynopsisSupabaseClient(params.client);
   if (!params.playerId || !supabaseClient) return null;
 
   const fromUntyped = (table: string): unknown =>
@@ -251,28 +266,32 @@ async function fetchTopRank(params: {
       ? `player_id,${params.field},players!inner(position_id)`
       : `player_id,${params.field}`;
 
-    let query = (
-      fromUntyped('player_general_stats') as {
-        select: (cols: string) => RankQuery;
+    const runRankQuery = async (useSeason: boolean) => {
+      let query = (
+        fromUntyped('player_general_stats') as {
+          select: (cols: string) => RankQuery;
+        }
+      ).select(selectClause);
+
+      query = query.not(params.field, 'is', null).gt(params.field, 0);
+
+      if (params.leagueId !== null && params.leagueId !== undefined) {
+        query = query.eq('league_id', params.leagueId);
       }
-    ).select(selectClause);
+      if (params.leagueIds && params.leagueIds.length > 0) {
+        query = query.in('league_id', params.leagueIds);
+      }
+      if (useSeason && params.seasonId !== null && params.seasonId !== undefined) {
+        query = query.eq('season_id', params.seasonId);
+      }
+      if (params.positionId !== null && params.positionId !== undefined) {
+        query = query.eq('players.position_id', params.positionId);
+      }
 
-    query = query.not(params.field, 'is', null).gt(params.field, 0);
+      return query.order(params.field, { ascending: false }).limit(TOP_LIMIT);
+    };
 
-    if (params.leagueId !== null && params.leagueId !== undefined) {
-      query = query.eq('league_id', params.leagueId);
-    }
-    if (params.leagueIds && params.leagueIds.length > 0) {
-      query = query.in('league_id', params.leagueIds);
-    }
-    if (params.seasonId !== null && params.seasonId !== undefined) {
-      query = query.eq('season_id', params.seasonId);
-    }
-    if (params.positionId !== null && params.positionId !== undefined) {
-      query = query.eq('players.position_id', params.positionId);
-    }
-
-    const { data, error } = await query.order(params.field, { ascending: false }).limit(TOP_LIMIT);
+    const { data, error } = await runRankQuery(true);
 
     if (params.signal?.aborted) return null;
 
@@ -285,7 +304,16 @@ async function fetchTopRank(params: {
       throw error;
     }
 
-    const rows = Array.isArray(data) ? (data as Array<{ player_id?: string | number | null }>) : [];
+    let rows = Array.isArray(data) ? (data as Array<{ player_id?: string | number | null }>) : [];
+    if (!rows.length && params.seasonId !== null && params.seasonId !== undefined) {
+      const seasonless = await runRankQuery(false);
+      if (!seasonless.error) {
+        rows = Array.isArray(seasonless.data)
+          ? (seasonless.data as Array<{ player_id?: string | number | null }>)
+          : [];
+      }
+    }
+
     const index = rows.findIndex((row) => String(row.player_id) === String(params.playerId));
     return index >= 0 ? index + 1 : null;
   } catch (err) {
@@ -296,24 +324,40 @@ async function fetchTopRank(params: {
 
 export async function getSuperpowers(
   playerId: string,
+  competitionScope?: PlayerCompetitionScope,
   signal?: AbortSignal,
   client?: SupabaseClientType,
 ): Promise<string[]> {
   try {
-    const supabaseClient = client ?? getSupabaseClient();
+    const supabaseClient = resolveSynopsisSupabaseClient(client);
     if (!playerId || !supabaseClient) {
       return [];
     }
+    if (competitionScope?.mode !== 'single') {
+      return [];
+    }
 
-    const baseStats = await fetchPlayerBaseStats(playerId, signal, supabaseClient);
+    const selectedPair = competitionScope.pairs[0];
+    if (!selectedPair?.leagueId) {
+      return [];
+    }
+
+    const baseStats = await fetchPlayerBaseStats(
+      playerId,
+      competitionScope,
+      signal,
+      supabaseClient,
+    );
     if (!baseStats) {
       logger.info(`${SCOPE}.Empty`, { playerId });
       return [];
     }
 
     const playerMeta = await fetchPlayerMeta(playerId, signal, supabaseClient);
-    const leagueId = typeof baseStats.league_id === 'number' ? baseStats.league_id : null;
-    const seasonId = typeof baseStats.season_id === 'number' ? baseStats.season_id : null;
+    const leagueId = selectedPair.leagueId;
+    const seasonId =
+      selectedPair.seasonId ??
+      (typeof baseStats.season_id === 'number' ? baseStats.season_id : null);
     const skipEurope = leagueId === SKIP_GLOBAL_LEAGUE_ID;
     const leagueName = leagueId ? await fetchLeagueName(leagueId, signal, supabaseClient) : null;
     const roleLabel = normalizeRoleLabel(

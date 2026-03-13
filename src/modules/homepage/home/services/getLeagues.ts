@@ -16,9 +16,18 @@ type RawLeague = {
   name?: string | number | null;
   logo?: string | number | null;
   country?: number | string | null;
+  country_id?: number | string | null;
+  country_code?: string | number | null;
+  country_continent?: string | number | null;
   current_season?: string | number | null;
   current_season_name?: string | number | null;
-  countries?: { name?: string | number | null; flag_image?: string | number | null } | null;
+  countries?: {
+    id?: string | number | null;
+    name?: string | number | null;
+    code?: string | number | null;
+    continent?: string | number | null;
+    flag_image?: string | number | null;
+  } | null;
   country_name?: string | number | null;
   country_flag?: string | number | null;
   flag_url?: string | number | null;
@@ -37,6 +46,11 @@ const toStr = (v: unknown): string | undefined =>
   v === null || v === undefined ? undefined : String(v);
 const isNumericLike = (v: unknown): boolean =>
   typeof v === 'number' || (typeof v === 'string' && /^\d+$/.test(v));
+const toInt = (v: unknown): number | undefined => {
+  if (typeof v === 'number' && Number.isFinite(v)) return v;
+  if (typeof v === 'string' && /^\d+$/.test(v)) return Number(v);
+  return undefined;
+};
 const normalizeHexColor = (value: unknown): string | undefined => {
   const raw = toStr(value);
   if (!raw) return undefined;
@@ -116,7 +130,7 @@ export async function getLeagues(opts?: {
           'logo',
           'current_season_name',
           'country',
-          'countries!fk_leagues_country(name,flag_image)',
+          'countries!fk_leagues_country(id,name,flag_image,code,continent)',
         ].join(','),
       );
 
@@ -135,6 +149,9 @@ export async function getLeagues(opts?: {
       const id = row.id !== null && row.id !== undefined ? String(row.id) : String(idx);
       const countryNameRaw = row.countries?.name ?? row.country_name ?? row.country;
       const country = isNumericLike(countryNameRaw) ? undefined : toStr(countryNameRaw);
+      const countryId = toInt(row.countries?.id ?? row.country_id ?? row.country);
+      const countryCode = toStr(row.countries?.code ?? row.country_code);
+      const countryContinent = toStr(row.countries?.continent ?? row.country_continent);
       const flagCandidates: unknown[] = [
         row.countries?.flag_image,
         row.flag,
@@ -153,6 +170,9 @@ export async function getLeagues(opts?: {
         country,
         flag: resolvedFlag ? String(resolvedFlag) : undefined,
         current_season: toStr(row.current_season ?? row.current_season_name),
+        ...(countryId !== undefined ? { country_id: countryId } : {}),
+        ...(countryCode ? { country_code: countryCode } : {}),
+        ...(countryContinent ? { country_continent: countryContinent } : {}),
       };
     });
 

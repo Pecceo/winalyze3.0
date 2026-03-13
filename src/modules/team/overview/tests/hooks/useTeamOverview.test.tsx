@@ -51,7 +51,15 @@ function wrapper({ children }: any) {
 
 describe('useTeamOverview', () => {
   test('aggregates queries and returns data', async () => {
-    const { result } = renderHook(() => useTeamOverview('10', 'Team X', 99), { wrapper });
+    const { result } = renderHook(
+      () =>
+        useTeamOverview('10', 'Team X', {
+          mode: 'single',
+          pairs: [{ leagueId: 99, seasonId: 2024 }],
+          cacheKey: 'single:99:2024',
+        }),
+      { wrapper },
+    );
     await waitFor(() => expect(result.current.loading).toBe(false));
     expect(result.current.form.results).toEqual(['W']);
     expect(result.current.performanceHighlights).toHaveLength(1);

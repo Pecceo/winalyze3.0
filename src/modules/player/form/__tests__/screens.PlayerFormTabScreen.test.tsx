@@ -28,7 +28,7 @@ describe('PlayerFormTabScreen', () => {
     expect(getByText('Squadra non disponibile')).toBeTruthy();
   });
 
-  it('renders header when data is available', () => {
+  it('renders matches list without header title when data is available', () => {
     mockUsePlayerForm.mockReturnValueOnce({
       data: [
         {
@@ -52,7 +52,8 @@ describe('PlayerFormTabScreen', () => {
       isLoading: false,
       isError: false,
     });
-    const { getByText } = render(<PlayerFormTabScreen playerId="1" teamId="10" />);
-    expect(getByText('Tutte le Partite (1)')).toBeTruthy();
+    const { queryByText, getByText } = render(<PlayerFormTabScreen playerId="1" teamId="10" />);
+    expect(queryByText('Tutte le Partite (1)')).toBeNull();
+    expect(getByText('Away')).toBeTruthy();
   });
 });

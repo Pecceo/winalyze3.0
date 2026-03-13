@@ -3,6 +3,7 @@ import { renderHook, waitFor } from '@testing-library/react-native';
 import { createElement, ReactNode } from 'react';
 
 import { usePlayerForm } from '@/modules/player/form/hooks/usePlayerForm';
+import { getPlayerFormMatches } from '@/modules/player/form/services/getPlayerFormMatches';
 
 jest.mock('@/modules/player/form/services/getPlayerFormMatches', () => ({
   getPlayerFormMatches: jest.fn(async () => [
@@ -27,6 +28,10 @@ jest.mock('@/modules/player/form/services/getPlayerFormMatches', () => ({
 }));
 
 describe('usePlayerForm', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
   test('returns success with data', async () => {
     const client = new QueryClient();
     const wrapper = ({ children }: { children: ReactNode }) =>
@@ -35,5 +40,30 @@ describe('usePlayerForm', () => {
     const { result } = renderHook(() => usePlayerForm({ playerId: 1, teamId: 2 }), { wrapper });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(result.current.data?.length).toBe(1);
+  });
+
+  test('passes competition scope to service', async () => {
+    const client = new QueryClient();
+    const wrapper = ({ children }: { children: ReactNode }) =>
+      createElement(QueryClientProvider, { client }, children as ReactNode);
+    const scope = {
+      mode: 'single' as const,
+      pairs: [{ leagueId: 390, seasonId: 2025 }],
+      cacheKey: 'single:390:2025',
+    };
+
+    const { result } = renderHook(
+      () => usePlayerForm({ playerId: 1, teamId: 2, competitionScope: scope }),
+      { wrapper },
+    );
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(getPlayerFormMatches).toHaveBeenCalledWith(
+      expect.objectContaining({
+        playerId: 1,
+        teamId: 2,
+        competitionScope: scope,
+      }),
+    );
   });
 });

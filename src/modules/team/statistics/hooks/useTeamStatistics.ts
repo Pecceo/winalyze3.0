@@ -9,13 +9,15 @@ import { useCallback, useState } from 'react';
 
 // Import componenti/moduli interni
 import { track, type EventName } from '@/core/analytics';
+import type { TeamCompetitionScope } from '@/modules/team/common/competitionScope';
 
 import { getTeamStats } from '../services/getTeamStats';
 import { teamStatisticsKeys } from '../services/queryKeys';
 import type { Filter, TeamStatsRow } from '../services/schemas';
 
-export function useTeamStatistics(teamId: string) {
+export function useTeamStatistics(teamId: string, competitionScope?: TeamCompetitionScope) {
   const [filter, setFilter] = useState<Filter>('all');
+  const scopeKey = competitionScope?.cacheKey ?? 'all:none';
   const onSetFilter = useCallback(
     (f: Filter) => {
       setFilter(f);
@@ -25,8 +27,9 @@ export function useTeamStatistics(teamId: string) {
   );
 
   const { data, isLoading, error, refetch } = useQuery<TeamStatsRow | null>({
-    queryKey: teamStatisticsKeys.stats(teamId, filter),
-    queryFn: ({ signal }: { signal?: AbortSignal }) => getTeamStats(teamId, filter, signal),
+    queryKey: teamStatisticsKeys.stats(teamId, filter, scopeKey),
+    queryFn: ({ signal }: { signal?: AbortSignal }) =>
+      getTeamStats(teamId, filter, competitionScope, signal),
     enabled: !!teamId,
     refetchOnWindowFocus: false,
     refetchOnReconnect: true,

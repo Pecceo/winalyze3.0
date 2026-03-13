@@ -3,7 +3,7 @@
 // Responsabilità: Calcolare campi derivati e ordinare bookmakers.
 // Utilizzo: import { rankBookmakers } from '@/modules/leagues/quotes/services/adapters';
 
-import type { Bookmaker } from './schemas';
+import type { Bookmaker, OddsRow } from './schemas';
 
 export type QuoteFilter = '1' | 'X' | '2' | 'Under' | 'Over';
 
@@ -15,7 +15,8 @@ export function deriveCurrent(book: Bookmaker, filter: QuoteFilter) {
     typeof oddData === 'object' && oddData !== null
       ? oddData.quote
       : (oddData as number | undefined);
-  const currentLine = typeof oddData === 'object' && oddData !== null ? oddData.line ?? null : null;
+  const currentLine =
+    typeof oddData === 'object' && oddData !== null ? (oddData.line ?? null) : null;
   return { currentOdd, currentLine } as {
     currentOdd: number | undefined;
     currentLine: number | null;
@@ -53,4 +54,21 @@ export function rankBookmakers(
   });
 
   return enriched;
+}
+
+export function sortOddsRows(rows: OddsRow[]): OddsRow[] {
+  const next = [...rows];
+  next.sort((a, b) => {
+    if (b.value !== a.value) return b.value - a.value;
+    const byBook = a.bookmaker_name.localeCompare(b.bookmaker_name, 'it', { sensitivity: 'base' });
+    if (byBook !== 0) return byBook;
+    const aOutcome = `${a.label ?? ''}${a.name ?? ''}`.trim();
+    const bOutcome = `${b.label ?? ''}${b.name ?? ''}`.trim();
+    return aOutcome.localeCompare(bOutcome, 'it', { sensitivity: 'base' });
+  });
+  return next;
+}
+
+export function getOutcomeLabel(row: Pick<OddsRow, 'label' | 'name'>): string {
+  return row.label?.trim() || row.name?.trim() || '—';
 }

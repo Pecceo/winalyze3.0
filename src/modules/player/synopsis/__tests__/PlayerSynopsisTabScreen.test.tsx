@@ -46,6 +46,7 @@ const baseSynopsis = {
   sidelined: { isLoading: false, error: null, data: 0 },
   ratings: { isLoading: false, error: null, data: [] },
   superpowers: { isLoading: false, error: null, data: [] },
+  superpowersEnabled: true,
   prosCons: { pros: [], cons: [] },
 };
 
@@ -92,6 +93,20 @@ describe('PlayerSynopsisTabScreen', () => {
       </QueryClientProvider>,
     );
     await waitFor(() => expect(getByText(/Nessun elemento disponibile/i)).toBeTruthy());
+  });
+
+  it('shows info state for superpowers when competition scope is all', () => {
+    (usePlayerSynopsis as jest.Mock).mockReturnValue({
+      ...baseSynopsis,
+      superpowersEnabled: false,
+    });
+    const qc = new QueryClient();
+    const { getByText } = render(
+      <QueryClientProvider client={qc}>
+        <PlayerSynopsisTabScreen playerId="1" />
+      </QueryClientProvider>,
+    );
+    expect(getByText(/Seleziona una competizione/i)).toBeTruthy();
   });
 
   it('renders EmptyState when playerId invalid', () => {

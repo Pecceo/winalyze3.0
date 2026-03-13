@@ -8,6 +8,7 @@ import { useMemo, useState, useCallback, useEffect } from 'react';
 
 import { track } from '@/core/analytics';
 import { logger } from '@/core/logger/logger';
+import type { PlayerCompetitionScope } from '@/modules/player/common/competitionScope';
 
 // SCOPE locale per analytics del modulo statistics
 const SCOPE = 'Player.Statistics' as const;
@@ -17,11 +18,15 @@ import { queryKeys } from '../services/queryKeys';
 import { PlayerStatsRowSchema } from '../services/schemas';
 import type { PlayerStatsRow } from '../types';
 
-export function usePlayerStatistics(playerId: string | number) {
+export function usePlayerStatistics(
+  playerId: string | number,
+  competitionScope?: PlayerCompetitionScope,
+) {
   // Stato e variabili locali
   const [filter, setFilter] = useState<'all' | 'home' | 'away'>('all');
   const [per90, setPer90] = useState(false);
   const queryClient = useQueryClient();
+  const scopeKey = competitionScope?.cacheKey ?? 'all:none';
 
   // Normalizzazione completa: qualsiasi numero non valido diventa 0 (fail-soft)
   const normalizeNumber = (v: unknown) => (typeof v === 'number' ? v : 0);
@@ -52,9 +57,9 @@ export function usePlayerStatistics(playerId: string | number) {
 
   // Data fetching
   const query = useQuery({
-    queryKey: queryKeys.stats(playerId, filter, per90),
+    queryKey: queryKeys.stats(playerId, filter, per90, scopeKey),
     queryFn: ({ signal }: { signal?: AbortSignal }) =>
-      getPlayerStats({ playerId, filter, per90, signal }),
+      getPlayerStats({ playerId, filter, per90, signal, competitionScope }),
     // Cache strategy: dati poco dinamici → aumentiamo l'intervallo
     staleTime: 6 * 60 * 60 * 1000, // 6 ore
     gcTime: 24 * 60 * 60 * 1000, // 24 ore
@@ -81,15 +86,15 @@ export function usePlayerStatistics(playerId: string | number) {
     if (!playerId) return;
     const variants: boolean[] = [false, true];
     variants.forEach((p) => {
-      const key = queryKeys.stats(playerId, filter, p);
+      const key = queryKeys.stats(playerId, filter, p, scopeKey);
       queryClient.prefetchQuery({
         queryKey: key,
         queryFn: ({ signal }: { signal?: AbortSignal }) =>
-          getPlayerStats({ playerId, filter, per90: p, signal }),
+          getPlayerStats({ playerId, filter, per90: p, signal, competitionScope }),
         staleTime: 6 * 60 * 60 * 1000,
       });
     });
-  }, [playerId]);
+  }, [competitionScope, filter, playerId, queryClient, scopeKey]);
 
   // Telemetria separata via effetti (compatibile con versioni che non accettano onSuccess/onError nelle options)
   useEffect(() => {

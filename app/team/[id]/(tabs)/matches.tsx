@@ -10,12 +10,12 @@ import { TeamMatchesTabScreen } from '@/modules/team/matches';
 export default function MatchesRoute() {
   const team = useTeamContext();
   const params = useLocalSearchParams() as { id?: string | string[] };
-  const paramId = Array.isArray(params.id) ? params.id?.[0] : params.id ?? '';
+  const paramId = Array.isArray(params.id) ? params.id?.[0] : (params.id ?? '');
   const teamId = team?.teamId ?? paramId;
   return (
     <TeamTabFrame>
       {teamId ? (
-        <TeamMatchesTabScreen teamId={String(teamId)} leagueId={team?.leagueId} />
+        <TeamMatchesTabScreen teamId={String(teamId)} competitionScope={team?.competitionScope} />
       ) : (
         <View style={styles.center}>
           <Text style={styles.message}>Squadra non disponibile</Text>

@@ -53,8 +53,12 @@ export function InsightsList({ items }: { items: InsightItem[] }) {
       return insight.polarity === 'positive' ? theme.colors.success : theme.colors.danger;
     }
     const msg = insight.message.toLowerCase();
+    const isFoulsAgainst = msg.includes('subito') && msg.includes('falli');
     const isAgainst = msg.includes('subito') || msg.includes('commesso');
     const isIncrease = insight.type === 'increase';
+    if (isFoulsAgainst) {
+      return isIncrease ? theme.colors.success : theme.colors.danger;
+    }
     const isPositive = isAgainst ? !isIncrease : isIncrease;
     return isPositive ? theme.colors.success : theme.colors.danger;
   };

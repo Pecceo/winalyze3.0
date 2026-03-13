@@ -5,7 +5,6 @@
   "disabledSuggestion": "We’re working to enable it soon. Check the FAQ or try again later.",
   "loading": "Loading form...",
   "errorGeneric": "Could not load player form",
-  "matchesHeader": "All Matches ({{count}})",
   "sidelinedDefault": "Suspended/Injured",
   "missingTeam": "Team unavailable",
   "missingTeamSuggestion": "Make sure the player has an associated team.",

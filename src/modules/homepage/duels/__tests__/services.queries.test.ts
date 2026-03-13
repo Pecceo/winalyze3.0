@@ -11,21 +11,19 @@ describe('homepage/duels services queries', () => {
     const client = {
       from: () => ({
         select: () => ({
-          order: () =>
-            Promise.resolve({
-              data: [
-                { id: 1, name: 'Serie A', logo: 'logo.png', country: { name: 'Italy' } },
-              ],
-              error: null,
-            }),
+          eq: () => ({
+            order: () =>
+              Promise.resolve({
+                data: [{ id: 1, name: 'Serie A', logo: 'logo.png', country: { name: 'Italy' } }],
+                error: null,
+              }),
+          }),
         }),
       }),
     } as unknown as SupabaseClientType;
 
     const res = await fetchLeagues({ client });
-    expect(res).toEqual([
-      { id: '1', name: 'Serie A', country: 'Italy', logo: 'logo.png' },
-    ]);
+    expect(res).toEqual([{ id: '1', name: 'Serie A', country: 'Italy', logo: 'logo.png' }]);
   });
 
   it('fetchTeamsByLeague returns [] on invalid id', async () => {
@@ -40,7 +38,7 @@ describe('homepage/duels services queries', () => {
           eq: () => ({
             order: () =>
               Promise.resolve({
-                data: [{ id: 10, name: 'Team A', logo: null }],
+                data: [{ team: { id: 10, name: 'Team A', logo: null, short_code: null } }],
                 error: null,
               }),
           }),

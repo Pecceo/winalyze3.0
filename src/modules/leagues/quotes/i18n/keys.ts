@@ -8,9 +8,20 @@ export { QUOTES_I18N_NAMESPACE };
 
 // Segmenti di sotto-namespace
 const BASE_KEYS = [
+  'card.matchTitle',
+  'card.categoryTitle',
+  'card.marketTitle',
+  'card.tapToChoose',
+  'card.locked',
+  'card.editCta',
   'selectMatch',
   'emptyMatches',
+  'emptyMarkets',
+  'emptyMarketsSubtitle',
   'retry',
+  'oddsListTitle',
+  'emptyOdds',
+  'emptyOddsSubtitle',
   'selectTeam',
   'emptyTeams',
   'emptyTeamsSubtitle',
@@ -30,6 +41,12 @@ const BASE_KEYS = [
   'emptyBookmakers',
   'emptyBookmakersSubtitle',
   'bestBookmakerBadge',
+  'resetAllA11y',
+  'resetAllTitle',
+  'resetAllDescription',
+  'cancel',
+  'resetConfirm',
+  'resetAllCta',
 ] as const;
 
 const ERROR_KEYS = ['error.generic'] as const;
@@ -46,6 +63,7 @@ const CATEGORY_KEYS = ['categories.partita', 'categories.squadra', 'categories.g
 const BET_TYPE_KEYS = ['betTypes.1x2', 'betTypes.underOver'] as const;
 
 const LABEL_KEYS = ['label.linea'] as const;
+const ODDS_KEYS = ['odds.probability', 'odds.expand', 'odds.collapse'] as const;
 
 const STAT_KEYS = [
   'stats.tiri',
@@ -97,6 +115,7 @@ export type QuoteI18nSuffixKey =
   | (typeof CATEGORY_KEYS)[number]
   | (typeof BET_TYPE_KEYS)[number]
   | (typeof LABEL_KEYS)[number]
+  | (typeof ODDS_KEYS)[number]
   | (typeof STAT_KEYS)[number]
   | (typeof BREADCRUMB_KEYS)[number]
   | (typeof GUARD_KEYS)[number]
@@ -112,6 +131,7 @@ export const QUOTE_I18N_SUFFIX_KEYS: ReadonlyArray<QuoteI18nSuffixKey> = [
   ...CATEGORY_KEYS,
   ...BET_TYPE_KEYS,
   ...LABEL_KEYS,
+  ...ODDS_KEYS,
   ...STAT_KEYS,
   ...BREADCRUMB_KEYS,
   ...GUARD_KEYS,

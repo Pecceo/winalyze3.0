@@ -7,6 +7,7 @@ import { useMemo } from 'react';
 
 import { logger } from '@/core/logger/logger';
 import { getSupabaseClient, mapSupabaseError, type SupabaseClientType } from '@/core/supabase';
+import type { PlayerCompetitionScope } from '@/modules/player/common/competitionScope';
 
 import { buildRankFields } from '../constants/statsConfig';
 import { TABLE_BY_FILTER, type FilterKey } from '../services/schemas';
@@ -91,37 +92,50 @@ async function fetchHighlightFields(params: {
     fields.map(async (field) => {
       if (signal?.aborted) return;
 
-      let query = (
-        fromUntyped(table) as {
-          select: (cols: string) => RankQuery;
+      const runRankQuery = async (applySeason: boolean) => {
+        let query = (
+          fromUntyped(table) as {
+            select: (cols: string) => RankQuery;
+          }
+        )
+          .select(`player_id,${String(field.key)}`)
+          .eq('league_id', leagueId)
+          .not(String(field.key), 'is', null);
+
+        if (applySeason && typeof seasonId === 'number') {
+          query = query.eq('season_id', seasonId);
         }
-      )
-        .select(`player_id,${String(field.key)}`)
-        .eq('league_id', leagueId)
-        .not(String(field.key), 'is', null);
 
-      if (typeof seasonId === 'number') {
-        query = query.eq('season_id', seasonId);
-      }
+        if (field.direction === 'higher') {
+          query = query.gt(String(field.key), 0).order(String(field.key), { ascending: false });
+        } else {
+          query = query.order(String(field.key), { ascending: true });
+        }
 
-      if (field.direction === 'higher') {
-        query = query.gt(String(field.key), 0).order(String(field.key), { ascending: false });
-      } else {
-        query = query.order(String(field.key), { ascending: true });
-      }
+        const { data, error } = await query.limit(TOP_LIMIT);
+        const rows = Array.isArray(data) ? (data as Array<{ player_id?: string | number }>) : [];
+        return { rows, error };
+      };
 
-      const { data, error } = await query.limit(TOP_LIMIT);
-
+      const strict = await runRankQuery(true);
       if (signal?.aborted) return;
 
-      if (error) {
-        const mapped = mapSupabaseError(error as { code?: string; message?: string } | null);
+      if (strict.error) {
+        const mapped = mapSupabaseError(strict.error as { code?: string; message?: string } | null);
         if (mapped.code === 'relation-missing') return;
         logger.warn('player.statistics.highlights', 'fetchHighlightFields:error', mapped);
         return;
       }
 
-      const rows = Array.isArray(data) ? (data as Array<{ player_id?: string | number }>) : [];
+      let rows = strict.rows;
+      if (!rows.length && typeof seasonId === 'number') {
+        const seasonless = await runRankQuery(false);
+        if (signal?.aborted) return;
+        if (!seasonless.error) {
+          rows = seasonless.rows;
+        }
+      }
+
       const isTop = rows.some((row) => String(row.player_id) === String(playerId));
       if (isTop) highlighted.add(field.key);
     }),
@@ -136,16 +150,27 @@ export function usePlayerStatHighlights(params: {
   filter: FilterKey;
   per90: boolean;
   isGoalkeeper: boolean;
+  competitionScope?: PlayerCompetitionScope;
 }) {
-  const { playerId, row, filter, per90, isGoalkeeper } = params;
-  const leagueId =
+  const { playerId, row, filter, per90, isGoalkeeper, competitionScope } = params;
+  const singlePair = competitionScope?.mode === 'single' ? competitionScope.pairs[0] : null;
+  const canHighlightByScope = competitionScope ? competitionScope.mode === 'single' : true;
+  const rowLeagueId =
     typeof row?.league_id === 'number' && Number.isFinite(row.league_id) && row.league_id > 0
       ? row.league_id
       : null;
-  const seasonId =
+  const rowSeasonId =
     typeof row?.season_id === 'number' && Number.isFinite(row.season_id) && row.season_id > 0
       ? row.season_id
       : null;
+  const leagueId =
+    typeof singlePair?.leagueId === 'number' && Number.isFinite(singlePair.leagueId)
+      ? singlePair.leagueId
+      : rowLeagueId;
+  const seasonId =
+    typeof singlePair?.seasonId === 'number' && Number.isFinite(singlePair.seasonId)
+      ? singlePair.seasonId
+      : rowSeasonId;
 
   const suffix: Suffix = per90 ? '_per90' : '_avg';
   const fields = useMemo(() => buildRankFields(suffix, isGoalkeeper), [suffix, isGoalkeeper]);
@@ -158,11 +183,12 @@ export function usePlayerStatHighlights(params: {
       playerId,
       filter,
       per90,
+      competitionScope?.cacheKey ?? 'all:none',
       leagueId,
       seasonId,
       isGoalkeeper,
     ],
-    enabled: Boolean(playerId) && typeof leagueId === 'number',
+    enabled: Boolean(playerId) && canHighlightByScope && typeof leagueId === 'number',
     queryFn: ({ signal }: { signal?: AbortSignal }) =>
       fetchHighlightFields({
         playerId,
@@ -182,6 +208,6 @@ export function usePlayerStatHighlights(params: {
 
   return {
     highlightedKeys: query.data ?? new Set<keyof PlayerStatsRow>(),
-    isLoading: query.isPending,
+    isLoading: canHighlightByScope ? query.isPending : false,
   } as const;
 }

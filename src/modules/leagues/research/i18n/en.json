@@ -10,7 +10,8 @@
     "avgShotsOnTarget": "Shots on target average",
     "avgFoulsCommitted": "Fouls committed average"
   },
-  "description": "Set the filters to find players with the highest delay.",
+  "descriptionInceppato": "Set the filters to find players who have not scored for a long time.",
+  "descriptionGraziato": "Set the filters to find players who have not received a card for a long time.",
   "position": {
     "label": "Position",
     "defender": "D",

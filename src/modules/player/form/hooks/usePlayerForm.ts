@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useEffect } from 'react';
 
 import { track } from '@/core/analytics';
+import type { PlayerCompetitionScope } from '@/modules/player/common/competitionScope';
 
 import { getPlayerFormMatches } from '../services/getPlayerFormMatches';
 import { queryKeys } from '../services/queryKeys';
@@ -11,20 +12,24 @@ import type { TPlayerFormMatch } from '../services/schemas';
 export function usePlayerForm({
   playerId,
   teamId,
+  competitionScope,
   filterRecentWeeks,
 }: {
   playerId: string | number;
   teamId?: string | number | null | undefined;
+  competitionScope?: PlayerCompetitionScope;
   /** Opzionale: filtra i match alle ultime N settimane (UX: "nessun dato recente"). */
   filterRecentWeeks?: number;
 }) {
+  const scopeKey = competitionScope?.cacheKey ?? 'all:none';
   const q = useQuery<TPlayerFormMatch[], Error>({
-    queryKey: queryKeys.player.form.matches(playerId, teamId ?? null),
+    queryKey: queryKeys.player.form.matches(playerId, teamId ?? null, scopeKey),
     queryFn: async (ctx: unknown) => {
       const signal = (ctx as { signal?: AbortSignal }).signal;
       const data = await getPlayerFormMatches({
         playerId,
         teamId: teamId ?? null,
+        competitionScope,
         ...(signal ? { signal } : {}),
       });
       return data;

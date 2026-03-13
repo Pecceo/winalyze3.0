@@ -4,19 +4,25 @@
 // Utilizzo: Usato da usePositionRatings.
 
 import { logger } from '@/core/logger/logger';
-import { getSupabaseClient, mapSupabaseError, type SupabaseClientType } from '@/core/supabase';
+import { mapSupabaseError, type SupabaseClientType } from '@/core/supabase';
+import {
+  filterRowsByPlayerCompetitionScopeWithFallback,
+  type PlayerCompetitionScope,
+} from '@/modules/player/common/competitionScope';
 
+import { resolveSynopsisSupabaseClient } from './client';
 import { LineupRowSchema, type LineupRow } from './schemas';
 
 const SCOPE = 'Player.Synopsis.Lineups';
 
 export async function getLineups(
   playerId: string,
+  competitionScope?: PlayerCompetitionScope,
   signal?: AbortSignal,
   client?: SupabaseClientType,
 ): Promise<LineupRow[]> {
   try {
-    const supabaseClient = client ?? getSupabaseClient();
+    const supabaseClient = resolveSynopsisSupabaseClient(client);
     if (!playerId || !supabaseClient) {
       return [];
     }
@@ -36,7 +42,7 @@ export async function getLineups(
         fixture_id,
         formation_field,
         team_id,
-        fixture:fixtures(home_team_id, away_team_id, lineups_home, lineups_away)
+        fixture:fixtures(home_team_id, away_team_id, lineups_home, lineups_away, league_id, season_id)
       `,
       )
       .eq('player_id', playerId);
@@ -66,13 +72,23 @@ export async function getLineups(
       }
     }
 
-    if (parsed.length === 0) {
+    const scoped = filterRowsByPlayerCompetitionScopeWithFallback(
+      parsed,
+      competitionScope,
+      (row) => ({
+        league_id: row.fixture?.league_id ?? null,
+        season_id: row.fixture?.season_id ?? null,
+      }),
+    );
+    const scopedRows = scoped.rows;
+
+    if (scopedRows.length === 0) {
       logger.info(`${SCOPE}.Empty`, { playerId });
     } else {
-      logger.info(`${SCOPE}.Success`, { playerId, count: parsed.length });
+      logger.info(`${SCOPE}.Success`, { playerId, count: scopedRows.length });
     }
 
-    return parsed;
+    return scopedRows;
   } catch (err) {
     logger.error(`${SCOPE}.Error`, err);
     return [];

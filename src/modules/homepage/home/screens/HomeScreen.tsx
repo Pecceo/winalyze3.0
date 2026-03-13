@@ -1,5 +1,5 @@
 // File: src/modules/homepage/home/screens/HomeScreen.tsx
-// Descrizione: Home screen aggiornata secondo il mockup (header, search, leghe, news).
+// Descrizione: Home screen con ricerca, leghe preferite e campionati per nazione.
 
 import React, { useEffect, useMemo, useRef } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
@@ -7,26 +7,28 @@ import type { TextStyle, ViewStyle } from 'react-native';
 import { Button } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Text } from '@/core/theme';
 import { AppEmptyState, AppErrorState } from '@/shared/ui/states';
 import { track } from '@/src/core/analytics';
 import { t } from '@/src/core/i18n';
 import { logger } from '@/src/core/logger/logger';
 
 import {
+  CountryLeaguesAccordion,
   HomeHeader,
   LeagueCarousel,
   LoadingState,
-  NewsList,
   SearchBar,
   SectionTitle,
 } from '../components';
-import { useHomeLeagues, useHomeSearch, useHomeTokens } from '../hooks';
+import { useHomeLeagueFavorites, useHomeLeagues, useHomeSearch, useHomeTokens } from '../hooks';
 import { hh, registerHomepageHomeI18n } from '../i18n/register';
 import { recordHomePerfMetric } from '../lib/perfRecorder';
 
 export function HomeScreen() {
   registerHomepageHomeI18n();
   const { leagues, loading, refresh, error } = useHomeLeagues();
+  const { favoriteLeagueIds, favoriteLeagues, toggleFavorite } = useHomeLeagueFavorites(leagues);
   const {
     searchQuery,
     setSearchQuery,
@@ -163,7 +165,41 @@ export function HomeScreen() {
       );
     }
 
-    return <LeagueCarousel leagues={leagues || []} />;
+    return (
+      <View>
+        <View style={{ paddingHorizontal: layout.pagePadding }}>
+          <SectionTitle>{hh('sections.favorites', 'Leghe preferite')}</SectionTitle>
+        </View>
+        <View style={{ marginTop: theme.spacing.lg }}>
+          {favoriteLeagues.length > 0 ? (
+            <LeagueCarousel leagues={favoriteLeagues} />
+          ) : (
+            <View style={{ paddingHorizontal: layout.pagePadding }}>
+              <Text
+                style={{
+                  color: theme.colors.textSecondary,
+                  fontFamily: theme.fonts.regular,
+                  fontSize: theme.fontSizes.sm,
+                }}
+              >
+                {hh('favorites.empty', 'Non hai ancora campionati preferiti')}
+              </Text>
+            </View>
+          )}
+        </View>
+
+        <View style={{ paddingHorizontal: layout.pagePadding, marginTop: layout.sectionGap }}>
+          <SectionTitle>{hh('sections.allLeagues', 'Tutti i campionati')}</SectionTitle>
+        </View>
+        <View style={{ marginTop: theme.spacing.lg, paddingHorizontal: layout.pagePadding }}>
+          <CountryLeaguesAccordion
+            leagues={leagues || []}
+            favoriteLeagueIds={favoriteLeagueIds}
+            onToggleFavorite={toggleFavorite}
+          />
+        </View>
+      </View>
+    );
   };
 
   return (
@@ -186,18 +222,7 @@ export function HomeScreen() {
           />
         </View>
 
-        <View style={{ paddingHorizontal: layout.pagePadding, marginTop: layout.sectionGap }}>
-          <SectionTitle>{hh('sections.leagues', 'Leghe')}</SectionTitle>
-        </View>
-
-        <View style={{ marginTop: theme.spacing.lg }}>{renderLeaguesSection()}</View>
-
-        <View style={{ paddingHorizontal: layout.pagePadding, marginTop: layout.sectionGap }}>
-          <SectionTitle>{hh('sections.news', 'Notizie e Aggiornamenti')}</SectionTitle>
-          <View style={{ marginTop: theme.spacing.lg }}>
-            <NewsList />
-          </View>
-        </View>
+        <View style={{ marginTop: layout.sectionGap }}>{renderLeaguesSection()}</View>
       </ScrollView>
     </View>
   );

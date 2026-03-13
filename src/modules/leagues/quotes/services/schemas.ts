@@ -1,5 +1,5 @@
 // File: src/modules/leagues/quotes/services/schemas.ts
-// Descrizione: Schemi Zod per fixtures, teams, players e bookmakers del modulo Quotes.
+// Descrizione: Schemi Zod per matches/markets/odds (più tipi legacy mantenuti per compatibilità).
 // Responsabilità: Validare payload esterni prima dell'uso.
 
 import { z } from 'zod';
@@ -47,6 +47,30 @@ export const FixtureSchema = z.object({
 
 export type Fixture = ZInfer<typeof FixtureSchema>;
 
+export const MarketSchema = z.object({
+  id: z.union([z.string(), z.number()]).transform(String),
+  name: z.string().min(1),
+  developer_name: z.string().optional().nullable(),
+});
+
+export type Market = ZInfer<typeof MarketSchema>;
+
+export const OddsRowSchema = z.object({
+  id: z.union([z.string(), z.number()]).transform(String),
+  fixture_id: z.union([z.string(), z.number()]).transform(String),
+  market_id: z.union([z.string(), z.number()]).transform(String),
+  bookmaker_id: z.union([z.string(), z.number()]).transform(String),
+  bookmaker_name: z.string().min(1),
+  sort_order: z.number().nullable().optional(),
+  label: z.string().nullable().optional(),
+  name: z.string().nullable().optional(),
+  line: z.number().nullable().optional(),
+  probability: z.number().nullable().optional(),
+  value: z.number(),
+});
+
+export type OddsRow = ZInfer<typeof OddsRowSchema>;
+
 // Odds: chiavi ammesse solo queste; tutte opzionali.
 const OddValueSchema = z.union([
   z.number(),
@@ -76,3 +100,5 @@ export const FixturesListSchema = z.array(FixtureSchema);
 export const TeamsListSchema = z.array(TeamSchema);
 export const PlayersListSchema = z.array(PlayerSchema);
 export const BookmakersListSchema = z.array(BookmakerSchema);
+export const MarketsListSchema = z.array(MarketSchema);
+export const OddsRowsListSchema = z.array(OddsRowSchema);

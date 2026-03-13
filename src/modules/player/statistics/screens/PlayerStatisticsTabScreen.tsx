@@ -9,6 +9,7 @@ import { ScrollView, StyleSheet } from 'react-native';
 import { track } from '@/core/analytics';
 import { isPlayerStatisticsEnabled } from '@/core/flags/player';
 import { useAppTheme } from '@/core/theme';
+import type { PlayerCompetitionScope } from '@/modules/player/common/competitionScope';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 // SCOPE locale per analytics del modulo statistics
 const SCOPE = 'Player.Statistics' as const;
@@ -25,9 +26,11 @@ import type { Suffix } from '../types';
 export function PlayerStatisticsTabScreen({
   playerId,
   playerPositionName,
+  competitionScope,
 }: {
   playerId: string | number;
   playerPositionName?: string | null;
+  competitionScope?: PlayerCompetitionScope;
 }) {
   registerPlayerStatisticsI18n();
   // Effetti (useEffect)
@@ -42,7 +45,10 @@ export function PlayerStatisticsTabScreen({
   }
 
   // Data & stato
-  const { filter, per90, suffix, row, query, actions } = usePlayerStatistics(playerId);
+  const { filter, per90, suffix, row, query, actions } = usePlayerStatistics(
+    playerId,
+    competitionScope,
+  );
 
   const isGK = playerPositionName === 'Goalkeeper';
   const theme = useAppTheme();
@@ -52,6 +58,7 @@ export function PlayerStatisticsTabScreen({
     filter,
     per90,
     isGoalkeeper: isGK,
+    competitionScope,
   });
   const styles = StyleSheet.create({
     container: { backgroundColor: theme.colors.transparent, flex: 1 },

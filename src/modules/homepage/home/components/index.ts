@@ -3,11 +3,10 @@
 
 export { HomeBackground } from './HomeBackground';
 export { HomeHeader } from './HomeHeader';
+export { CountryLeaguesAccordion } from './CountryLeaguesAccordion';
 export { LeagueCarousel } from './LeagueCarousel';
 export { LeagueCard } from './LeagueCard';
 export { LoadingState } from './LoadingState';
-export { NewsItem } from './NewsItem';
-export { NewsList } from './NewsList';
 export { SearchBar } from './SearchBar';
 export { SectionTitle } from './SectionTitle';
 

@@ -1,0 +1,21 @@
+{
+  "tabs": {
+    "synopsis": "Overview",
+    "statistics": "Statistics",
+    "form": "Form"
+  },
+  "header": {
+    "back": "Back",
+    "home": "Home",
+    "competitionAll": "All competitions",
+    "selectCompetition": "Select competition"
+  },
+  "layout": {
+    "loadPlayerError": "An error occurred while loading the player",
+    "loadDataError": "An error occurred while loading data",
+    "loadingPlayer": "Loading player...",
+    "noData": "No data available for this player",
+    "retry": "Retry",
+    "goBack": "Go back"
+  }
+}

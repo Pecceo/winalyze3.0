@@ -9,6 +9,7 @@ import { useMemo } from 'react';
 
 // Import componenti/moduli interni
 import { track, type EventName } from '@/core/analytics';
+import type { TeamCompetitionScope } from '@/modules/team/common/competitionScope';
 
 import { getShotCoordinates } from '../services/getShotCoordinates';
 import { teamStatisticsKeys } from '../services/queryKeys';
@@ -20,10 +21,12 @@ import {
   type DensityPoint,
 } from '../utils/heatmap';
 
-export function useShotHeatmap(teamId: string) {
+export function useShotHeatmap(teamId: string, competitionScope?: TeamCompetitionScope) {
+  const scopeKey = competitionScope?.cacheKey ?? 'all:none';
   const { data, isLoading, error, refetch } = useQuery<ShotCoordinate[]>({
-    queryKey: teamStatisticsKeys.heatmap(teamId),
-    queryFn: ({ signal }: { signal?: AbortSignal }) => getShotCoordinates(teamId, signal),
+    queryKey: teamStatisticsKeys.heatmap(teamId, scopeKey),
+    queryFn: ({ signal }: { signal?: AbortSignal }) =>
+      getShotCoordinates(teamId, competitionScope, signal),
     enabled: !!teamId,
     refetchOnWindowFocus: false,
     refetchOnReconnect: true,

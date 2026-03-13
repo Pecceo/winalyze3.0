@@ -15,7 +15,7 @@ export default function FormationsRoute() {
   return (
     <TeamTabFrame>
       {teamId ? (
-        <IdealFormationsTabScreen teamId={teamId} />
+        <IdealFormationsTabScreen teamId={teamId} competitionScope={team?.competitionScope} />
       ) : (
         <View style={styles.center}>
           <Text style={styles.message}>Squadra non disponibile</Text>

@@ -1,50 +1,56 @@
 // File: src/modules/leagues/quotes/screens/QuotesScreen.tsx
-// Descrizione: Orchestratore tab Quotes post-refactor (delegato a Step components).
-// Responsabilità: Gestire fetch (React Query) + stato wizard e instradare ai passi.
-// Utilizzo: <QuotesScreen leagueId={...} />
+// Descrizione: Screen Quotes con flusso 3-card (match, categoria, mercato) e quote reali.
 
 import { useQuery } from '@tanstack/react-query';
-import React, { useCallback, useEffect, useMemo } from 'react';
-import { Alert, View, StyleSheet, Text } from 'react-native';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Alert, Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-// Import core utilities
 import { track } from '@/core/analytics';
+import { getLocale } from '@/core/i18n';
 import { logger } from '@/core/logger/logger';
+import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
-// Import componenti/moduli interni (alphabetical by path)
-import { Breadcrumbs } from '../components/Breadcrumbs';
-import { Step1 } from '../components/steps/Step1';
-import { Step2 } from '../components/steps/Step2';
-import { Step3 } from '../components/steps/Step3';
-import { Step4 } from '../components/steps/Step4';
-import { Step5 } from '../components/steps/Step5';
-import { Step6 } from '../components/steps/Step6';
-import { Step7 } from '../components/steps/Step7';
-// (tokens rimossi: styling delegato ai componenti Step)
-import { SCOPE, SCREEN_SCOPE } from '../constants/scope';
+import { CategoryPicker } from '../components/CategoryPicker';
+import { LoadingState } from '../components/LoadingState';
+import { MarketList } from '../components/MarketList';
+import { MatchList } from '../components/MatchList';
+import { OddsList } from '../components/OddsList';
+import { SelectionCard } from '../components/SelectionCard';
+import { localizeAndSortMarkets } from '../constants/marketNames';
+import { SCREEN_SCOPE, SCOPE } from '../constants/scope';
 import { tokens } from '../constants/tokens';
-import { type QuotesStep, useQuotesFlow } from '../hooks/useQuotesFlow';
-import { registerQuotesI18n } from '../i18n/register';
-import { getUpcomingMatchesForNextRound, getPlayersByTeam, getMockBookmakers } from '../services/queries';
+import { useQuotesFlow, type QuotesCardId } from '../hooks/useQuotesFlow';
+import { lq, registerQuotesI18n } from '../i18n/register';
+import { sortOddsRows } from '../services/adapters';
+import {
+  getMarketsForFixtureByCategory,
+  getOddsForFixtureMarket,
+  getUpcomingMatchesForNextRound,
+} from '../services/queries';
 import { queryKeys } from '../services/queryKeys';
-import type { Fixture, Player, Bookmaker } from '../services/schemas';
+import type { Fixture, Market, OddsRow } from '../services/schemas';
 import { buildAnalyticsRefs } from '../utils/analyticsPrivacy';
 
 export type QuotesScreenProps = { leagueId: string };
 
+const CARD_IDS: QuotesCardId[] = ['match', 'category', 'market'];
+
 const styles = StyleSheet.create({
-  container: { flex: 1 },
-  loadingMessage: {
-    marginBottom: tokens.spacing.sm,
-    paddingHorizontal: tokens.spacing.lg,
+  cardOverlap: {
+    marginTop: -10,
   },
-  loadingText: {
-    color: tokens.colors.textMuted,
-    fontSize: 12,
+  cardStack: {
+    gap: tokens.spacing.md,
+    paddingHorizontal: tokens.spacing.lg,
+    paddingTop: tokens.spacing.lg,
+  },
+  container: {
+    flex: 1,
   },
   resetBar: {
     borderTopColor: tokens.colors.divider,
     borderTopWidth: StyleSheet.hairlineWidth,
+    marginTop: tokens.spacing.lg,
     paddingHorizontal: tokens.spacing.lg,
     paddingVertical: tokens.spacing.sm,
   },
@@ -53,41 +59,131 @@ const styles = StyleSheet.create({
     fontSize: 12,
     textAlign: 'center',
   },
+  resultsTitle: {
+    color: tokens.colors.text,
+    fontSize: 18,
+    fontWeight: '600',
+    marginBottom: tokens.spacing.sm,
+  },
+  resultsWrap: {
+    marginTop: tokens.spacing.lg,
+    paddingBottom: tokens.spacing.lg,
+    paddingHorizontal: tokens.spacing.lg,
+  },
+  scrollContent: {
+    paddingBottom: tokens.spacing.lg,
+  },
+  selectedMatchAway: {
+    flex: 1,
+    justifyContent: 'flex-end',
+  },
+  selectedMatchHome: {
+    flex: 1,
+  },
+  selectedMatchLogo: {
+    height: 18,
+    width: 18,
+  },
+  selectedMatchName: {
+    color: tokens.colors.text,
+    flexShrink: 1,
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  selectedMatchRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: tokens.spacing.sm,
+  },
+  selectedMatchTextWrap: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: tokens.spacing.sm,
+  },
+  selectedMatchWrap: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
 });
+
+function titleForCard(card: QuotesCardId): string {
+  if (card === 'match') return lq('card.matchTitle', '1. Seleziona Partita');
+  if (card === 'category') return lq('card.categoryTitle', '2. Seleziona Filtro');
+  return lq('card.marketTitle', '3. Seleziona Mercato');
+}
+
+function SelectedMatchSummary({
+  home,
+  away,
+}: {
+  home: Fixture['home_team'] | undefined | null;
+  away: Fixture['away_team'] | undefined | null;
+}) {
+  return (
+    <View style={styles.selectedMatchWrap}>
+      <View style={[styles.selectedMatchRow, styles.selectedMatchHome]}>
+        {home?.logo ? (
+          <Image
+            source={{ uri: home.logo }}
+            style={styles.selectedMatchLogo}
+            accessibilityLabel={`${home.name ?? 'Home'} logo`}
+          />
+        ) : null}
+        <Text numberOfLines={1} style={styles.selectedMatchName}>
+          {home?.name ?? '—'}
+        </Text>
+      </View>
+
+      <View style={styles.selectedMatchTextWrap}>
+        <Text style={styles.selectedMatchName}>VS</Text>
+      </View>
+
+      <View style={[styles.selectedMatchRow, styles.selectedMatchAway]}>
+        <Text numberOfLines={1} style={styles.selectedMatchName}>
+          {away?.name ?? '—'}
+        </Text>
+        {away?.logo ? (
+          <Image
+            source={{ uri: away.logo }}
+            style={styles.selectedMatchLogo}
+            accessibilityLabel={`${away.name ?? 'Away'} logo`}
+          />
+        ) : null}
+      </View>
+    </View>
+  );
+}
 
 function useQuotesScreenLogging(state: ReturnType<typeof useQuotesFlow>['state']) {
   useEffect(() => {
     if (state.match) logger.info?.(`${SCREEN_SCOPE}.match.selected`, { matchId: state.match.id });
   }, [state.match]);
+
   useEffect(() => {
     if (state.category)
       logger.info?.(`${SCREEN_SCOPE}.category.selected`, { category: state.category });
   }, [state.category]);
+
   useEffect(() => {
-    if (state.team) logger.info?.(`${SCREEN_SCOPE}.team.selected`, { teamId: state.team.id });
-  }, [state.team]);
-  useEffect(() => {
-    if (state.player)
-      logger.info?.(`${SCREEN_SCOPE}.player.selected`, { playerId: state.player.id });
-  }, [state.player]);
-  useEffect(() => {
-    if (state.stat) logger.info?.(`${SCREEN_SCOPE}.stat.selected`, { stat: state.stat });
-  }, [state.stat]);
-  useEffect(() => {
-    if (state.betType)
-      logger.info?.(`${SCREEN_SCOPE}.betType.selected`, { betType: state.betType });
-  }, [state.betType]);
-  useEffect(() => {
-    if (state.filter) logger.info?.(`${SCREEN_SCOPE}.filter.selected`, { filter: state.filter });
-  }, [state.filter]);
+    if (state.market)
+      logger.info?.(`${SCREEN_SCOPE}.market.selected`, { marketId: state.market.id });
+  }, [state.market]);
 }
 
 export function QuotesScreen({ leagueId }: QuotesScreenProps) {
-  // Registrazione risorse i18n modulo quotes (una sola volta)
   registerQuotesI18n();
-  const { state, actions, resetToStep, breadcrumbs, availableFilters } = useQuotesFlow({
+
+  const { state, actions, cards, summaries, isHydrated } = useQuotesFlow({
     leagueId,
     persistSession: true,
+  });
+
+  const scrollRef = useRef<ScrollView>(null);
+  const [cardPositions, setCardPositions] = useState<Record<QuotesCardId, number>>({
+    match: 0,
+    category: 0,
+    market: 0,
   });
 
   useEffect(() => {
@@ -96,206 +192,254 @@ export function QuotesScreen({ leagueId }: QuotesScreenProps) {
 
   useQuotesScreenLogging(state);
 
-  const handleBreadcrumbPress = useCallback(
-    (toStep: QuotesStep) => {
-      const currentStep = state.step;
+  useEffect(() => {
+    if (!state.activeCard) return;
+    const y = cardPositions[state.activeCard] ?? 0;
+    requestAnimationFrame(() => {
+      scrollRef.current?.scrollTo({ y: Math.max(0, y - 12), animated: true });
+    });
+  }, [cardPositions, state.activeCard]);
 
-      // Se si va avanti o si torna indietro di un solo step, nessuna conferma
-      if (toStep >= currentStep || currentStep - toStep <= 1) {
-        resetToStep(toStep);
-        return;
-      }
-
-      // Salto indietro "grande": chiedi conferma
-      Alert.alert(
-        'Tornare indietro?',
-        'Se torni a questo passo perderai le scelte fatte negli step successivi.',
-        [
-          { text: 'Annulla', style: 'cancel' },
-          {
-            text: 'Sì, torna indietro',
-            style: 'destructive',
-            onPress: () => resetToStep(toStep),
-          },
-        ],
-      );
-    },
-    [resetToStep, state.step],
-  );
-
-  // Step1 - Partite
   const matchesQ = useQuery({
     queryKey: queryKeys.matches.byLeague(leagueId),
     queryFn: () => getUpcomingMatchesForNextRound(leagueId),
   });
 
-  // Step4 - Giocatori
-  const teamId = state.team?.id ?? '';
-  const playersQ = useQuery({
-    queryKey: teamId ? queryKeys.players.byTeam(teamId) : (['noop'] as const),
-    queryFn: () => getPlayersByTeam(teamId),
-    enabled: state.category === 'Giocatore' && teamId !== '',
+  const fixtureId = state.match?.id ?? '';
+  const category = state.category;
+
+  const marketsQ = useQuery({
+    queryKey:
+      fixtureId && category
+        ? queryKeys.markets.byFixtureCategory(fixtureId, category)
+        : ['noop-markets'],
+    queryFn: () => getMarketsForFixtureByCategory(fixtureId, category!),
+    enabled: Boolean(fixtureId && category),
   });
 
-  // Step7 - Bookmakers
-  const category = state.category ?? 'Partita';
-  const bookmakersQ = useQuery({
-    queryKey: queryKeys.bookmakers.current(
-      `${category}:${state.stat ?? 'NA'}:${state.betType ?? 'NA'}:${state.filter ?? 'NA'}`,
-    ),
-    queryFn: () => getMockBookmakers(category),
-    enabled: state.step === 7,
+  const marketId = state.market?.id ?? '';
+  const oddsQ = useQuery({
+    queryKey:
+      fixtureId && marketId ? queryKeys.odds.byFixtureMarket(fixtureId, marketId) : ['noop-odds'],
+    queryFn: () => getOddsForFixtureMarket(fixtureId, marketId),
+    enabled: Boolean(fixtureId && marketId),
   });
 
-  const globalLoadingMessage = useMemo(() => {
-    if (state.step === 1 && matchesQ.isPending) return 'Sto caricando le partite…';
-    if (state.step === 4 && playersQ.isPending) return 'Sto caricando i giocatori…';
-    if (state.step === 7 && bookmakersQ.isPending) return 'Sto caricando le quote dai bookmaker…';
-    return null;
-  }, [bookmakersQ.isPending, matchesQ.isPending, playersQ.isPending, state.step]);
-
-  // Logging errori
-  useEffect(() => {
-    if (matchesQ.isError) logger.error(`${SCREEN_SCOPE}.matches.error`, { leagueId });
-    else if (!matchesQ.isLoading && (matchesQ.data?.length ?? 0) === 0)
-      logger.info?.(`${SCREEN_SCOPE}.matches.empty`, { leagueId });
-  }, [matchesQ.isError, leagueId, matchesQ.isLoading, matchesQ.data]);
   useEffect(() => {
     if (!matchesQ.data || matchesQ.isFetching) return;
-    const matches = matchesQ.data as Array<Pick<Fixture, 'id'>>;
-    if (state.match && !matches.some((m) => m.id === state.match?.id)) {
-      actions.resetAll();
-    }
-  }, [actions, matchesQ.data, matchesQ.isFetching, state.match]);
-  useEffect(() => {
-    if (playersQ.isError && teamId) logger.error(`${SCREEN_SCOPE}.players.error`, { teamId });
-    else if (teamId && !playersQ.isLoading && (playersQ.data?.length ?? 0) === 0)
-      logger.info?.(`${SCREEN_SCOPE}.players.empty`, { teamId });
-  }, [playersQ.isError, teamId, playersQ.isLoading, playersQ.data]);
-  useEffect(() => {
-    if (state.category !== 'Giocatore') return;
-    if (!playersQ.data || playersQ.isFetching) return;
-    const players = playersQ.data as Array<Pick<Player, 'id'>>;
-    if (state.player && !players.some((p) => p.id === state.player?.id)) {
-      resetToStep(4);
-    }
-  }, [playersQ.data, playersQ.isFetching, resetToStep, state.category, state.player]);
-  useEffect(() => {
-    if (bookmakersQ.isError && state.step === 7)
-      logger.error(`${SCREEN_SCOPE}.bookmakers.error`, {
-        category: state.category,
-        stat: state.stat,
-        betType: state.betType,
-        filter: state.filter,
-      });
-    else if (state.step === 7 && !bookmakersQ.isLoading && (bookmakersQ.data?.length ?? 0) === 0)
-      logger.info?.(`${SCREEN_SCOPE}.bookmakers.empty`, {
-        category: state.category,
-        stat: state.stat,
-        betType: state.betType,
-        filter: state.filter,
-      });
-  }, [
-    bookmakersQ.isError,
-    state.step,
-    state.category,
-    state.stat,
-    state.betType,
-    state.filter,
-    bookmakersQ.isLoading,
-    bookmakersQ.data,
-  ]);
+    const available = matchesQ.data.map((match) => match.id);
+    actions.sanitizeSelections({ availableMatchIds: available });
+  }, [actions, matchesQ.data, matchesQ.isFetching]);
 
-  const renderStep = () => {
-    switch (state.step) {
-      case 1:
-        return (
-          <Step1
-            matches={
-              (matchesQ.data ?? []) as Array<Pick<Fixture, 'id' | 'home_team' | 'away_team'>>
+  useEffect(() => {
+    if (!marketsQ.data || marketsQ.isFetching) return;
+    const available = marketsQ.data.map((market) => market.id);
+    actions.sanitizeSelections({ availableMarketIds: available });
+  }, [actions, marketsQ.data, marketsQ.isFetching]);
+
+  const locale = getLocale();
+  const displayedMarkets = useMemo(
+    () =>
+      localizeAndSortMarkets(
+        ((marketsQ.data ?? []) as Array<Pick<Market, 'id' | 'name' | 'developer_name'>>).map(
+          (market) => ({
+            ...market,
+            developer_name: market.developer_name ?? undefined,
+          }),
+        ),
+        locale,
+      ),
+    [locale, marketsQ.data],
+  );
+
+  const rankedOdds = useMemo(() => sortOddsRows((oddsQ.data ?? []) as OddsRow[]), [oddsQ.data]);
+  const visibleCardIds = useMemo(
+    () =>
+      CARD_IDS.filter((cardId) => {
+        if (cardId === 'match') return true;
+        if (cardId === 'category') return Boolean(state.match);
+        return Boolean(state.match && state.category);
+      }),
+    [state.category, state.match],
+  );
+
+  const contentByCard: Record<QuotesCardId, React.ReactNode> = {
+    match: (
+      <QueryState
+        isLoading={matchesQ.isLoading || !isHydrated}
+        error={matchesQ.isError ? lq('error.generic', 'Si è verificato un errore') : null}
+        isEmpty={!matchesQ.isLoading && (matchesQ.data?.length ?? 0) === 0}
+        renderLoading={() => <LoadingState size="large" />}
+        renderError={(error) => (
+          <AppErrorState
+            title={
+              typeof error === 'string' ? error : lq('error.generic', 'Si è verificato un errore')
             }
-            isLoading={matchesQ.isLoading}
-            isError={matchesQ.isError}
             onRetry={matchesQ.refetch}
-            onSelect={actions.selectMatch}
+            retryLabel={lq('retry', 'Riprova')}
+            debugMessage={typeof error === 'string' ? error : undefined}
           />
-        );
-      case 2:
-        return <Step2 onPick={actions.selectCategory} />;
-      case 3:
-        return <Step3 match={state.match} onSelect={actions.selectTeam} />;
-      case 4:
-        return (
-          <Step4
-            players={
-              (playersQ.data ?? []) as Array<
-                Pick<Player, 'id' | 'display_name' | 'position' | 'position_id'>
-              >
+        )}
+        renderEmpty={() => (
+          <AppEmptyState
+            title={lq('emptyMatches', 'Nessuna partita disponibile per questo campionato')}
+            actionLabel={lq('retry', 'Riprova')}
+            onAction={matchesQ.refetch}
+          />
+        )}
+      >
+        <MatchList
+          matches={(matchesQ.data ?? []) as Array<Pick<Fixture, 'id' | 'home_team' | 'away_team'>>}
+          onSelect={actions.selectMatch}
+        />
+      </QueryState>
+    ),
+    category: <CategoryPicker onPick={actions.selectCategory} />,
+    market: (
+      <QueryState
+        isLoading={marketsQ.isLoading}
+        error={marketsQ.isError ? lq('error.generic', 'Si è verificato un errore') : null}
+        isEmpty={
+          Boolean(state.match && state.category) &&
+          !marketsQ.isLoading &&
+          (marketsQ.data?.length ?? 0) === 0
+        }
+        renderLoading={() => <LoadingState size="small" />}
+        renderError={(error) => (
+          <AppErrorState
+            title={
+              typeof error === 'string' ? error : lq('error.generic', 'Si è verificato un errore')
             }
-            isLoading={playersQ.isLoading}
-            isError={playersQ.isError}
-            onRetry={playersQ.refetch}
-            onSelect={actions.selectPlayer}
-            teamName={state.team?.name}
-            positionFilter={state.positionFilter}
-            setPositionFilter={actions.setPositionFilter}
+            onRetry={marketsQ.refetch}
+            retryLabel={lq('retry', 'Riprova')}
+            debugMessage={typeof error === 'string' ? error : undefined}
           />
-        );
-      case 5:
-        return <Step5 category={state.category} onPick={actions.selectStat} />;
-      case 6:
-        return <Step6 onPick={actions.selectBetType} />;
-      case 7:
-        return (
-          <Step7
-            bookmakers={(bookmakersQ.data ?? []) as Bookmaker[]}
-            isLoading={bookmakersQ.isLoading}
-            isError={bookmakersQ.isError}
-            onRetry={bookmakersQ.refetch}
-            filter={state.filter}
-            setFilter={actions.setFilter}
-            betType={state.betType}
-            category={state.category}
-            filters={availableFilters}
+        )}
+        renderEmpty={() => (
+          <AppEmptyState
+            title={lq('emptyMarkets', 'Nessun mercato disponibile')}
+            subtitle={lq('emptyMarketsSubtitle', 'Cambia partita o categoria e riprova')}
+            actionLabel={lq('retry', 'Riprova')}
+            onAction={marketsQ.refetch}
           />
-        );
-      default:
-        return null;
-    }
+        )}
+      >
+        <MarketList markets={displayedMarkets} onSelect={actions.selectMarket} />
+      </QueryState>
+    ),
   };
 
   return (
     <View style={styles.container}>
-      {state.step > 1 && <Breadcrumbs items={breadcrumbs} onPress={handleBreadcrumbPress} />}
-      {globalLoadingMessage && (
-        <View style={styles.loadingMessage}>
-          <Text style={styles.loadingText}>{globalLoadingMessage}</Text>
-        </View>
-      )}
-      {renderStep()}
-      <View style={styles.resetBar}>
-        <Text
-          accessibilityRole="button"
-          accessibilityLabel="Azzera selezioni quote"
-          style={styles.resetText}
-          onPress={() => {
-            Alert.alert(
-              'Azzera tutto?',
-              'Questo cancellerà tutte le selezioni e la sessione salvata per questa lega.',
-              [
-                { text: 'Annulla', style: 'cancel' },
-                {
-                  text: 'Sì, azzera',
-                  style: 'destructive',
-                  onPress: () => actions.resetAll(),
-                },
-              ],
+      <ScrollView
+        ref={scrollRef}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.cardStack}>
+          {visibleCardIds.map((cardId, index) => {
+            const cardState = cards.find((card) => card.id === cardId)!;
+            const zIndex = cardState.active ? 100 - index : 50 - index;
+            let summary: string | null = summaries.market;
+            if (cardId === 'match') summary = summaries.match;
+            if (cardId === 'category') summary = summaries.category;
+
+            return (
+              <View
+                key={cardId}
+                onLayout={(event) => {
+                  const y = event.nativeEvent.layout.y;
+                  setCardPositions((prev) =>
+                    prev[cardId] === y ? prev : { ...prev, [cardId]: y },
+                  );
+                }}
+                style={[index > 0 && styles.cardOverlap, { zIndex }]}
+              >
+                <SelectionCard
+                  title={titleForCard(cardId)}
+                  summary={summary}
+                  collapsedContent={
+                    cardId === 'match' && state.match ? (
+                      <SelectedMatchSummary
+                        home={state.match.home_team}
+                        away={state.match.away_team}
+                      />
+                    ) : undefined
+                  }
+                  active={cardState.active}
+                  completed={cardState.completed}
+                  enabled={cardState.enabled}
+                  onPressHeader={() => actions.openCard(cardId)}
+                  testID={`card-${cardId}`}
+                >
+                  {contentByCard[cardId]}
+                </SelectionCard>
+              </View>
             );
-          }}
-        >
-          Tocca qui per azzerare tutte le selezioni
-        </Text>
-      </View>
+          })}
+        </View>
+
+        {state.market ? (
+          <View style={styles.resultsWrap}>
+            <Text style={styles.resultsTitle}>{lq('oddsListTitle', 'Quote disponibili')}</Text>
+            <QueryState
+              isLoading={oddsQ.isLoading}
+              error={oddsQ.isError ? lq('error.generic', 'Si è verificato un errore') : null}
+              isEmpty={!oddsQ.isLoading && rankedOdds.length === 0}
+              renderLoading={() => <LoadingState size="large" />}
+              renderError={(error) => (
+                <AppErrorState
+                  title={
+                    typeof error === 'string'
+                      ? error
+                      : lq('error.generic', 'Si è verificato un errore')
+                  }
+                  onRetry={oddsQ.refetch}
+                  retryLabel={lq('retry', 'Riprova')}
+                  debugMessage={typeof error === 'string' ? error : undefined}
+                />
+              )}
+              renderEmpty={() => (
+                <AppEmptyState
+                  title={lq('emptyOdds', 'Nessuna quota disponibile')}
+                  subtitle={lq('emptyOddsSubtitle', 'Prova un altro mercato')}
+                  actionLabel={lq('retry', 'Riprova')}
+                  onAction={oddsQ.refetch}
+                />
+              )}
+            >
+              <OddsList items={rankedOdds} />
+            </QueryState>
+          </View>
+        ) : null}
+
+        <View style={styles.resetBar}>
+          <Text
+            accessibilityRole="button"
+            accessibilityLabel={lq('resetAllA11y', 'Azzera selezioni quote')}
+            style={styles.resetText}
+            onPress={() => {
+              Alert.alert(
+                lq('resetAllTitle', 'Azzera tutto?'),
+                lq(
+                  'resetAllDescription',
+                  'Questo cancellerà tutte le selezioni salvate per questa lega.',
+                ),
+                [
+                  { text: lq('cancel', 'Annulla'), style: 'cancel' },
+                  {
+                    text: lq('resetConfirm', 'Sì, azzera'),
+                    style: 'destructive',
+                    onPress: () => actions.resetAll(),
+                  },
+                ],
+              );
+            }}
+          >
+            {lq('resetAllCta', 'Tocca qui per azzerare tutte le selezioni')}
+          </Text>
+        </View>
+      </ScrollView>
     </View>
   );
 }

@@ -48,7 +48,15 @@ describe('TeamOverviewTabScreen', () => {
     await act(async () => {
       tree = create(
         <ThemeProvider theme={baseTheme}>
-          <TeamOverviewTabScreen teamId={'10'} teamData={{ name: 'Team X' }} leagueId={99} />
+          <TeamOverviewTabScreen
+            teamId={'10'}
+            teamData={{ name: 'Team X' }}
+            competitionScope={{
+              mode: 'single',
+              pairs: [{ leagueId: 99, seasonId: 2024 }],
+              cacheKey: 'single:99:2024',
+            }}
+          />
         </ThemeProvider>,
       );
     });

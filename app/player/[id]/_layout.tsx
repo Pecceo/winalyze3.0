@@ -6,17 +6,42 @@ import { router, Slot, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
+import { pd, registerPlayerDetailI18n } from '@/app-lib/player/i18n/register';
 import { PlayerProvider, type PlayerData } from '@/app-lib/player/PlayerContext';
 import { PlayerHeader } from '@/app-lib/player/PlayerHeader';
 import { supabase } from '@/core/supabase';
 import { useAppTheme } from '@/core/theme';
+import {
+  buildPlayerCompetitionOptions,
+  type PlayerLeagueTeamRow,
+} from '@/modules/player/common/competitionOptions';
+import {
+  buildPlayerCompetitionScope,
+  type PlayerCompetitionOption,
+} from '@/modules/player/common/competitionScope';
+
+type TeamWithLeagueId = PlayerData['team'] & {
+  short_code?: string | null;
+  league_id?: number | null;
+};
+type BasePlayerWithLeague = PlayerData & { league_id?: number | null };
+type LeagueRow = {
+  id: number;
+  name: string;
+  sub_type?: string | null;
+  current_season_id?: number | null;
+  current_season_name?: string | null;
+};
 
 export default function PlayerDetailLayout() {
+  registerPlayerDetailI18n();
   const theme = useAppTheme();
   const { id } = useLocalSearchParams();
   const playerIdParam = Array.isArray(id) ? id[0] : id;
 
   const [playerData, setPlayerData] = useState<PlayerData | null>(null);
+  const [competitionOptions, setCompetitionOptions] = useState<PlayerCompetitionOption[]>([]);
+  const [selectedCompetitionId, setSelectedCompetitionId] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const styles = useMemo(
@@ -43,6 +68,8 @@ export default function PlayerDetailLayout() {
   const fetchPlayerData = async () => {
     if (!supabase || !playerIdParam) {
       setPlayerData(null);
+      setCompetitionOptions([]);
+      setSelectedCompetitionId(null);
       setLoading(false);
       return;
     }
@@ -50,6 +77,17 @@ export default function PlayerDetailLayout() {
     try {
       setLoading(true);
       setError(null);
+      const playerIdNum = Number(playerIdParam);
+      if (!Number.isFinite(playerIdNum)) {
+        setError(
+          pd(
+            'layout.loadPlayerError',
+            'Si è verificato un errore durante il caricamento del giocatore',
+          ),
+        );
+        setCompetitionOptions([]);
+        return;
+      }
 
       const { data, error } = await supabase
         .from('players')
@@ -59,36 +97,86 @@ export default function PlayerDetailLayout() {
             country:countries(id, name, flag_image),
             position:type!players_position_id_fkey(id, name),
             detailed_position:type!players_detailed_position_id_fkey(id, name),
-            team:teams!fk_player_team(id, name, logo, short_code)
+            team:teams!fk_player_team(id, name, logo, short_code, league_id)
           `,
         )
-        .eq('id', playerIdParam)
+        .eq('id', playerIdNum)
         .single();
 
       if (error) {
-        setError('Si è verificato un errore durante il caricamento del giocatore');
+        setError(
+          pd(
+            'layout.loadPlayerError',
+            'Si è verificato un errore durante il caricamento del giocatore',
+          ),
+        );
+        setCompetitionOptions([]);
         return;
       }
 
-      const basePlayer = data as unknown as PlayerData;
+      const basePlayer = data as unknown as BasePlayerWithLeague;
       const teamId = basePlayer?.team?.id ?? null;
       let teamColors: { primary_color?: string | null; text_color?: string | null } | null = null;
+      let options: PlayerCompetitionOption[] = [];
 
-      if (teamId !== null && teamId !== undefined) {
+      const teamIdNum = Number(teamId);
+      if (Number.isFinite(teamIdNum)) {
         const { data: colorsRaw } = await supabase
           .from('team_colors')
           .select('primary_color, text_color')
-          .eq('id', teamId)
+          .eq('id', teamIdNum)
           .maybeSingle();
         teamColors = (colorsRaw ?? null) as {
           primary_color?: string | null;
           text_color?: string | null;
         } | null;
+
+        const { data: leagueTeamsRaw } = await supabase
+          .from('league_teams')
+          .select(
+            `
+              league_id,
+              season_id,
+              league:leagues!league_teams_league_id_fkey(
+                id,
+                name,
+                sub_type,
+                current_season_id,
+                current_season_name
+              )
+            `,
+          )
+          .eq('team_id', teamIdNum);
+        options = buildPlayerCompetitionOptions((leagueTeamsRaw ?? []) as PlayerLeagueTeamRow[]);
       }
 
-      const baseTeam = (basePlayer.team ?? null) as
-        | (PlayerData['team'] & { short_code?: string | null })
-        | null;
+      const baseTeam = (basePlayer.team ?? null) as TeamWithLeagueId | null;
+      if (!options.length) {
+        const fallbackLeagueId = Number(baseTeam?.league_id ?? basePlayer.league_id);
+        if (Number.isFinite(fallbackLeagueId) && fallbackLeagueId > 0) {
+          const { data: fallbackLeagueRaw } = await supabase
+            .from('leagues')
+            .select('id, name, sub_type, current_season_id, current_season_name')
+            .eq('id', fallbackLeagueId)
+            .maybeSingle();
+
+          const fallbackLeague = (fallbackLeagueRaw ?? null) as LeagueRow | null;
+          if (fallbackLeague?.id && fallbackLeague?.name) {
+            const seasonId = Number(fallbackLeague.current_season_id);
+            options = [
+              {
+                leagueId: fallbackLeague.id,
+                leagueName: fallbackLeague.name,
+                seasonId: Number.isFinite(seasonId) && seasonId > 0 ? seasonId : undefined,
+                seasonName: fallbackLeague.current_season_name ?? null,
+                subType: fallbackLeague.sub_type ?? null,
+              },
+            ];
+          }
+        }
+      }
+
+      setCompetitionOptions(options);
 
       setPlayerData({
         ...basePlayer,
@@ -102,7 +190,10 @@ export default function PlayerDetailLayout() {
           : baseTeam,
       });
     } catch {
-      setError('Si è verificato un errore durante il caricamento dei dati');
+      setError(
+        pd('layout.loadDataError', 'Si è verificato un errore durante il caricamento dei dati'),
+      );
+      setCompetitionOptions([]);
     } finally {
       setLoading(false);
     }
@@ -112,11 +203,29 @@ export default function PlayerDetailLayout() {
     fetchPlayerData();
   }, [playerIdParam]);
 
+  useEffect(() => {
+    if (selectedCompetitionId === null) return;
+    if (!competitionOptions.some((option) => option.leagueId === selectedCompetitionId)) {
+      setSelectedCompetitionId(null);
+    }
+  }, [competitionOptions, selectedCompetitionId]);
+
+  const competitionScope = useMemo(
+    () =>
+      buildPlayerCompetitionScope({
+        selectedCompetitionId,
+        options: competitionOptions,
+      }),
+    [competitionOptions, selectedCompetitionId],
+  );
+
   if (loading) {
     return (
       <View style={[styles.root, styles.centered]}>
         <ActivityIndicator size="large" color={theme.colors.info} />
-        <Text style={styles.loadingText}>Caricamento giocatore...</Text>
+        <Text style={styles.loadingText}>
+          {pd('layout.loadingPlayer', 'Caricamento giocatore...')}
+        </Text>
       </View>
     );
   }
@@ -126,7 +235,7 @@ export default function PlayerDetailLayout() {
       <View style={[styles.root, styles.centered]}>
         <Text style={styles.errorText}>{error}</Text>
         <TouchableOpacity style={styles.primaryBtn} onPress={() => router.back()}>
-          <Text style={styles.primaryBtnText}>Torna Indietro</Text>
+          <Text style={styles.primaryBtnText}>{pd('layout.goBack', 'Torna indietro')}</Text>
         </TouchableOpacity>
       </View>
     );
@@ -135,9 +244,11 @@ export default function PlayerDetailLayout() {
   if (!playerData) {
     return (
       <View style={[styles.root, styles.centered]}>
-        <Text style={styles.mutedText}>Nessun dato disponibile per questo giocatore</Text>
+        <Text style={styles.mutedText}>
+          {pd('layout.noData', 'Nessun dato disponibile per questo giocatore')}
+        </Text>
         <TouchableOpacity style={styles.primaryBtn} onPress={() => router.back()}>
-          <Text style={styles.primaryBtnText}>Torna Indietro</Text>
+          <Text style={styles.primaryBtnText}>{pd('layout.goBack', 'Torna indietro')}</Text>
         </TouchableOpacity>
       </View>
     );
@@ -145,7 +256,16 @@ export default function PlayerDetailLayout() {
 
   return (
     <View style={styles.root}>
-      <PlayerProvider value={{ playerId: String(playerIdParam ?? ''), playerData }}>
+      <PlayerProvider
+        value={{
+          playerId: String(playerIdParam ?? ''),
+          playerData,
+          competitionOptions,
+          selectedCompetitionId,
+          setSelectedCompetitionId,
+          competitionScope,
+        }}
+      >
         <PlayerHeader />
         <View style={styles.content}>
           <Slot />

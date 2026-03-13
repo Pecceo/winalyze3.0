@@ -1,0 +1,66 @@
+{
+  "title": "Estadísticas del equipo",
+  "heatmap": {
+    "title": "Mapa de calor de tiros",
+    "origins": {
+      "title": "Origen de los tiros",
+      "left": "Izquierda",
+      "center": "Centro",
+      "right": "Derecha"
+    },
+    "area": {
+      "inside": "Dentro del área",
+      "outside": "Fuera del área"
+    }
+  },
+  "filters": {
+    "all": "General",
+    "home": "Local",
+    "away": "Visitante"
+  },
+  "empty": "No hay datos disponibles.",
+  "groups": {
+    "general": "General",
+    "shots": "Tiros",
+    "fouls": "Faltas",
+    "cards": "Tarjetas",
+    "defense": "Defensa"
+  },
+  "legend": {
+    "positive": "Verde: primero en (a favor/posesión) o último en (en contra).",
+    "negative": "Rojo: último en (a favor/posesión) o primero en (en contra)."
+  },
+  "error": "Se produjo un error.",
+  "errorHelper": "Comprueba tu conexión y vuelve a intentarlo. Si el problema continúa, inténtalo más tarde.",
+  "retry": "Reintentar",
+  "shotZone": {
+    "total": "Tiros totales"
+  },
+  "labels": {
+    "possession": "Posesión media",
+    "shotsFor": "Tiros a favor",
+    "shotsAgainst": "Tiros en contra",
+    "shotsOnFor": "Tiros a puerta (a favor)",
+    "shotsOnAgainst": "Tiros a puerta (en contra)",
+    "shotsOffFor": "Tiros fuera (a favor)",
+    "shotsOffAgainst": "Tiros fuera (en contra)",
+    "cornersFor": "Corners a favor",
+    "cornersAgainst": "Corners en contra",
+    "foulsFor": "Faltas cometidas",
+    "foulsAgainst": "Faltas recibidas",
+    "offsidesFor": "Fueras de juego a favor",
+    "offsidesAgainst": "Fueras de juego en contra",
+    "yellowFor": "Tarjetas amarillas a favor",
+    "yellowAgainst": "Tarjetas amarillas en contra",
+    "redFor": "Tarjetas rojas a favor",
+    "redAgainst": "Tarjetas rojas en contra",
+    "savesFor": "Paradas a favor",
+    "savesAgainst": "Paradas en contra",
+    "tacklesFor": "Entradas a favor",
+    "tacklesAgainst": "Entradas en contra",
+    "interceptionsFor": "Intercepciones a favor",
+    "interceptionsAgainst": "Intercepciones en contra",
+    "throwinsFor": "Saques de banda a favor",
+    "throwinsAgainst": "Saques de banda en contra"
+  }
+}

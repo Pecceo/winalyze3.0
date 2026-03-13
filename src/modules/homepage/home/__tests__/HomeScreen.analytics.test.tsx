@@ -43,6 +43,13 @@ jest.mock('../hooks', () => ({
     error: null,
     refresh: jest.fn(),
   }),
+  useHomeLeagueFavorites: () => ({
+    hydrated: true,
+    favoriteLeagueIds: [],
+    favoriteLeagues: [],
+    isFavorite: jest.fn(() => false),
+    toggleFavorite: jest.fn(),
+  }),
   useHomeSearch: () => ({
     searchQuery: '',
     setSearchQuery: jest.fn(),
@@ -52,6 +59,16 @@ jest.mock('../hooks', () => ({
     performSearch: jest.fn(),
     clearSearch: jest.fn(),
   }),
+}));
+
+jest.mock('../components', () => ({
+  __esModule: true,
+  HomeHeader: () => null,
+  SearchBar: () => null,
+  SectionTitle: () => null,
+  LoadingState: () => null,
+  LeagueCarousel: () => null,
+  CountryLeaguesAccordion: () => null,
 }));
 
 describe('HomeScreen analytics', () => {

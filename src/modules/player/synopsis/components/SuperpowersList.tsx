@@ -15,10 +15,12 @@ import { psy } from '../i18n/register';
 
 export function SuperpowersList({
   items,
+  infoMessage,
   error,
   onRetry,
 }: {
   items: string[];
+  infoMessage?: string;
   error?: boolean;
   onRetry?: () => void;
 }) {
@@ -93,7 +95,9 @@ export function SuperpowersList({
             ) : null}
           </View>
         ) : (
-          <Text style={styles.empty}>{psy('superpowers.empty', 'Nessun superpotere')}</Text>
+          <Text style={styles.empty}>
+            {infoMessage ?? psy('superpowers.empty', 'Nessun superpotere')}
+          </Text>
         )}
       </Animated.View>
     );

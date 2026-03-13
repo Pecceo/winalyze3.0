@@ -40,17 +40,18 @@ describe('getRoster', () => {
     fallbackResponse?: { data: unknown; error: { code?: string; message: string } | null };
     coachResponse?: { data: unknown; error: { code?: string; message: string } | null };
   }) {
+    let playersCalls = 0;
+    const nextPlayersResponse = () => {
+      playersCalls += 1;
+      if (playersCalls === 1) return params.playersResponse;
+      return params.fallbackResponse ?? params.playersResponse;
+    };
+
     const playersQuery = {
       order: jest.fn().mockReturnValue({
-        limit: jest.fn().mockResolvedValue(params.playersResponse),
+        limit: jest.fn().mockImplementation(() => Promise.resolve(nextPlayersResponse())),
       }),
-      limit: jest.fn().mockImplementation((count: number) => {
-        const response =
-          count === 60
-            ? (params.fallbackResponse ?? params.playersResponse)
-            : params.playersResponse;
-        return Promise.resolve(response);
-      }),
+      limit: jest.fn().mockImplementation(() => Promise.resolve(nextPlayersResponse())),
     };
 
     const coachQuery: { order: jest.Mock; limit: jest.Mock } = {

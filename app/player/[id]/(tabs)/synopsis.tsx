@@ -15,12 +15,17 @@ const Params = z.object({ id: z.string().min(1) });
 export default function PlayerSynopsisRoute() {
   const player = usePlayerContext();
   const { id } = useLocalSearchParams();
-  const parsed = Params.safeParse({ id: Array.isArray(id) ? id[0] : id ?? '' });
+  const parsed = Params.safeParse({ id: Array.isArray(id) ? id[0] : (id ?? '') });
   const playerId = player?.playerId ?? (parsed.success ? parsed.data.id : '');
+  const positionName = player?.playerData?.position?.name ?? undefined;
   return (
     <PlayerTabFrame>
       {playerId ? (
-        <PlayerSynopsisTabScreen playerId={playerId} />
+        <PlayerSynopsisTabScreen
+          playerId={playerId}
+          playerPositionName={positionName}
+          competitionScope={player?.competitionScope}
+        />
       ) : (
         <View style={styles.center}>
           <Text style={styles.message}>Giocatore non disponibile</Text>

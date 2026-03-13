@@ -122,10 +122,25 @@ export type ResearchScreenProps = {
 export function ResearchScreen({ leagueId, seasonId }: ResearchScreenProps) {
   registerResearchI18n();
   const theme = useAppTheme();
+  const labelVariant = theme.textVariants?.label ?? {
+    fontFamily: theme.fonts.semibold,
+    fontSize: theme.fontSizes.sm,
+  };
+  const bodyVariant = theme.textVariants?.body ?? {
+    fontFamily: theme.fonts.regular,
+    fontSize: theme.fontSizes.sm,
+  };
+  const captionVariant = theme.textVariants?.caption ?? {
+    fontFamily: theme.fonts.regular,
+    fontSize: theme.fontSizes.xs,
+  };
+  const playerAvatarSize = 40;
+  const playerAvatarRingPadding = Math.max(2, Math.round(theme.spacing.xs / 2));
+  const playerAvatarInnerSize = playerAvatarSize - playerAvatarRingPadding * 2;
   const styles = StyleSheet.create({
     buttonLabel: {
       color: theme.colors.white,
-      fontFamily: theme.textVariants.label.fontFamily,
+      fontFamily: labelVariant.fontFamily,
       fontSize: theme.fontSizes.lg,
       letterSpacing: 0.4,
     },
@@ -168,8 +183,8 @@ export function ResearchScreen({ leagueId, seasonId }: ResearchScreenProps) {
     },
     delayText: {
       color: theme.colors.accent,
-      fontFamily: theme.textVariants.label.fontFamily,
-      fontSize: theme.textVariants.label.fontSize,
+      fontFamily: labelVariant.fontFamily,
+      fontSize: labelVariant.fontSize,
     },
     filterBlock: { marginBottom: theme.spacing.md },
     filterHeader: {
@@ -180,25 +195,25 @@ export function ResearchScreen({ leagueId, seasonId }: ResearchScreenProps) {
     },
     filterLabel: {
       color: theme.colors.textPrimary,
-      fontFamily: theme.textVariants.label.fontFamily,
-      fontSize: theme.textVariants.label.fontSize,
+      fontFamily: labelVariant.fontFamily,
+      fontSize: labelVariant.fontSize,
     },
     filterValue: {
       color: theme.colors.textSecondary,
-      fontFamily: theme.textVariants.body.fontFamily,
-      fontSize: theme.textVariants.body.fontSize,
+      fontFamily: bodyVariant.fontFamily,
+      fontSize: bodyVariant.fontSize,
     },
     filtersDescription: {
       color: theme.colors.textMuted,
-      fontFamily: theme.textVariants.caption.fontFamily,
-      fontSize: theme.textVariants.caption.fontSize,
+      fontFamily: captionVariant.fontFamily,
+      fontSize: captionVariant.fontSize,
       marginBottom: theme.spacing.md,
       textAlign: 'center',
     },
     matchDate: {
       color: theme.colors.textMuted,
-      fontFamily: theme.textVariants.caption.fontFamily,
-      fontSize: theme.textVariants.caption.fontSize,
+      fontFamily: captionVariant.fontFamily,
+      fontSize: captionVariant.fontSize,
       marginTop: theme.spacing.xs,
     },
     matchRow: {
@@ -209,13 +224,23 @@ export function ResearchScreen({ leagueId, seasonId }: ResearchScreenProps) {
     },
     matchText: {
       color: theme.colors.textPrimary,
-      fontFamily: theme.textVariants.body.fontFamily,
-      fontSize: theme.textVariants.body.fontSize,
+      fontFamily: bodyVariant.fontFamily,
+      fontSize: bodyVariant.fontSize,
     },
     playerAvatar: {
-      borderRadius: 20,
-      height: 40,
-      width: 40,
+      borderRadius: playerAvatarInnerSize / 2,
+      height: playerAvatarInnerSize,
+      width: playerAvatarInnerSize,
+    },
+    playerAvatarWrap: {
+      alignItems: 'center',
+      backgroundColor: theme.colors.white,
+      borderRadius: playerAvatarSize / 2,
+      height: playerAvatarSize,
+      justifyContent: 'center',
+      overflow: 'hidden',
+      padding: playerAvatarRingPadding,
+      width: playerAvatarSize,
     },
     playerCell: {
       alignItems: 'center',
@@ -225,8 +250,8 @@ export function ResearchScreen({ leagueId, seasonId }: ResearchScreenProps) {
     playerMeta: { flex: 1, gap: theme.spacing.xs },
     playerName: {
       color: theme.colors.textPrimary,
-      fontFamily: theme.textVariants.label.fontFamily,
-      fontSize: theme.textVariants.label.fontSize,
+      fontFamily: labelVariant.fontFamily,
+      fontSize: labelVariant.fontSize,
     },
     positionButton: {
       borderColor: theme.colors.white,
@@ -236,7 +261,7 @@ export function ResearchScreen({ leagueId, seasonId }: ResearchScreenProps) {
     },
     positionButtonLabel: {
       color: theme.colors.white,
-      fontFamily: theme.textVariants.label.fontFamily,
+      fontFamily: labelVariant.fontFamily,
       fontSize: theme.fontSizes.lg,
     },
     positionButtonSelected: {
@@ -249,8 +274,8 @@ export function ResearchScreen({ leagueId, seasonId }: ResearchScreenProps) {
     },
     resultsCount: {
       color: theme.colors.textSecondary,
-      fontFamily: theme.textVariants.caption.fontFamily,
-      fontSize: theme.textVariants.caption.fontSize,
+      fontFamily: captionVariant.fontFamily,
+      fontSize: captionVariant.fontSize,
     },
     resultsHeader: {
       alignItems: 'center',
@@ -261,8 +286,8 @@ export function ResearchScreen({ leagueId, seasonId }: ResearchScreenProps) {
     },
     resultsTitle: {
       color: theme.colors.textPrimary,
-      fontFamily: theme.textVariants.label.fontFamily,
-      fontSize: theme.textVariants.label.fontSize,
+      fontFamily: labelVariant.fontFamily,
+      fontSize: labelVariant.fontSize,
     },
     scroll: { flex: 1 },
     searchButton: {
@@ -301,8 +326,8 @@ export function ResearchScreen({ leagueId, seasonId }: ResearchScreenProps) {
     },
     tableHeaderText: {
       color: theme.colors.textSecondary,
-      fontFamily: theme.textVariants.caption.fontFamily,
-      fontSize: theme.textVariants.caption.fontSize,
+      fontFamily: captionVariant.fontFamily,
+      fontSize: captionVariant.fontSize,
       textTransform: 'uppercase',
     },
     tableRow: {
@@ -322,8 +347,8 @@ export function ResearchScreen({ leagueId, seasonId }: ResearchScreenProps) {
     },
     teamText: {
       color: theme.colors.textSecondary,
-      fontFamily: theme.textVariants.caption.fontFamily,
-      fontSize: theme.textVariants.caption.fontSize,
+      fontFamily: captionVariant.fontFamily,
+      fontSize: captionVariant.fontSize,
     },
   });
   const [categoryId, setCategoryId] = useState<CategoryId>('inceppato');
@@ -413,6 +438,16 @@ export function ResearchScreen({ leagueId, seasonId }: ResearchScreenProps) {
   const isError = hasSearched && !!searchQuery.error;
   const canSearch = !!positionId;
   const minutesLabel = lr('units.minutes', 'min');
+  const descriptionText =
+    categoryId === 'inceppato'
+      ? lr(
+          'descriptionInceppato',
+          'Seleziona i filtri per trovare i giocatori che non segnano da molto tempo.',
+        )
+      : lr(
+          'descriptionGraziato',
+          'Seleziona i filtri per trovare i giocatori che non prendono un cartellino da molto tempo.',
+        );
 
   const renderMatchCell = (match: ResearchMatch | null) => {
     if (!match) {
@@ -473,9 +508,7 @@ export function ResearchScreen({ leagueId, seasonId }: ResearchScreenProps) {
           })}
         </View>
 
-        <Text style={styles.filtersDescription}>
-          {lr('description', 'Seleziona i filtri per trovare i giocatori piu in ritardo.')}
-        </Text>
+        <Text style={styles.filtersDescription}>{descriptionText}</Text>
 
         <Surface style={styles.card} elevation={0}>
           <View style={styles.filterBlock}>
@@ -578,10 +611,12 @@ export function ResearchScreen({ leagueId, seasonId }: ResearchScreenProps) {
                       <View key={row.id} style={styles.tableRow}>
                         <View style={[styles.tableCell, { width: TABLE_COLUMNS[0].width }]}>
                           <View style={styles.playerCell}>
-                            <Image
-                              source={{ uri: row.player.photoUrl }}
-                              style={styles.playerAvatar}
-                            />
+                            <View style={styles.playerAvatarWrap}>
+                              <Image
+                                source={{ uri: row.player.photoUrl }}
+                                style={styles.playerAvatar}
+                              />
+                            </View>
                             <View style={styles.playerMeta}>
                               <Text style={styles.playerName}>{row.player.name}</Text>
                               {row.player.team ? (

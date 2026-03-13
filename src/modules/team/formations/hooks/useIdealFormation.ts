@@ -10,6 +10,7 @@ import { useEffect } from 'react';
 
 // Import componenti/moduli interni
 import { track } from '@/core/analytics';
+import type { TeamCompetitionScope } from '@/modules/team/common/competitionScope';
 
 import { FORMATIONS_QUERY_CONFIG } from '../constants/query';
 import { getIdealFormation } from '../services/getIdealFormation';
@@ -19,11 +20,17 @@ import type { IdealFormation, PlayerInField } from '../types';
 // Nome e ruolo: useIdealFormation — hook che orchestral il fetch e le telemetrie.
 // Quando viene usata: nelle tab/team screen per ottenere la formazione ideale di una squadra.
 // Note tecniche: applica caching TanStack Query e invia log/analytics solo quando cambiano gli stati.
-export function useIdealFormation(teamId: string | number, enabled = true) {
+export function useIdealFormation(
+  teamId: string | number,
+  competitionScope?: TeamCompetitionScope,
+  enabled = true,
+) {
+  const scopeKey = competitionScope?.cacheKey ?? 'all:none';
   const query = useQuery<IdealFormation>({
-    queryKey: teamFormationsKeys.ideal(teamId),
+    queryKey: teamFormationsKeys.ideal(teamId, scopeKey),
     // EX-006: pass AbortSignal
-    queryFn: ({ signal }: { signal?: AbortSignal }) => getIdealFormation(teamId, signal),
+    queryFn: ({ signal }: { signal?: AbortSignal }) =>
+      getIdealFormation(teamId, competitionScope, signal),
     // EX-005: guard per evitare fetch prematuro
     enabled: !!teamId && enabled,
     // EX-007: UX refetch

@@ -9,6 +9,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { logger } from '@/core/logger/logger';
 import { useAppTheme } from '@/core/theme';
 import { formatValue } from '@/modules/leagues/performance/utils/format';
+import type { TeamCompetitionScope } from '@/modules/team/common/competitionScope';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
 import { InsightsList } from '../components/InsightsList';
@@ -21,15 +22,15 @@ import type { PerformanceHighlight, PlayerLeaders } from '../types';
 type Props = {
   teamId: string;
   teamData?: { name?: string };
-  leagueId?: number | null;
+  competitionScope?: TeamCompetitionScope;
 };
 
 function PerformanceCard({
   highlights,
-  hasLeague,
+  performanceEnabled,
 }: {
   highlights: PerformanceHighlight[];
-  hasLeague: boolean;
+  performanceEnabled: boolean;
 }) {
   const theme = useAppTheme();
   const styles = StyleSheet.create({
@@ -59,9 +60,12 @@ function PerformanceCard({
         <Text style={styles.title}>{title}</Text>
         <AppEmptyState
           title={
-            hasLeague
+            performanceEnabled
               ? to('performance.empty', 'Nessun dato di performance disponibile')
-              : to('performance.noLeague', 'Performance non disponibili: lega non specificata')
+              : to(
+                  'performance.singleCompetitionRequired',
+                  'Seleziona una competizione per vedere il ranking performance',
+                )
           }
         />
       </View>
@@ -217,18 +221,22 @@ function LeadersCard({ leaders }: { leaders: PlayerLeaders }) {
   );
 }
 
-export function TeamOverviewTabScreen({ teamId, teamData, leagueId }: Props) {
+export function TeamOverviewTabScreen({ teamId, teamData, competitionScope }: Props) {
   registerTeamOverviewI18n();
   const theme = useAppTheme();
   const styles = StyleSheet.create({
     container: { padding: theme.spacing.lg, paddingBottom: theme.spacing['6xl'] },
     scroll: { flex: 1 },
   });
-  const { loading, error, performanceHighlights, leaders, insights, refetchAll } = useTeamOverview(
-    teamId,
-    teamData?.name,
-    leagueId,
-  );
+  const {
+    loading,
+    error,
+    performanceHighlights,
+    leaders,
+    insights,
+    performanceEnabled,
+    refetchAll,
+  } = useTeamOverview(teamId, teamData?.name, competitionScope);
 
   // Effetti (useEffect)
   useEffect(() => {
@@ -256,7 +264,10 @@ export function TeamOverviewTabScreen({ teamId, teamData, leagueId }: Props) {
         contentContainerStyle={styles.container}
         showsVerticalScrollIndicator={false}
       >
-        <PerformanceCard highlights={performanceHighlights} hasLeague={Boolean(leagueId)} />
+        <PerformanceCard
+          highlights={performanceHighlights}
+          performanceEnabled={performanceEnabled}
+        />
         <LeadersCard leaders={leaders} />
         {insights.length ? <InsightsList items={insights} /> : null}
       </ScrollView>

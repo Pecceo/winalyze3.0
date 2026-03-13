@@ -1,0 +1,94 @@
+{
+  "loading": "Loading overview...",
+  "error": {
+    "title": "Error",
+    "generic": "Error loading data",
+    "retry": "Try again"
+  },
+  "form": {
+    "title": "Form (last 5)",
+    "summary": "{{wins}}W {{draws}}D {{losses}}L",
+    "empty": "Form data unavailable"
+  },
+  "performance": {
+    "title": "Performance highlights",
+    "empty": "No performance data available",
+    "noLeague": "Performance unavailable: league not specified",
+    "rank": "In the standings",
+    "sentence": "{{ordinal}} for {{label}}{{value}}",
+    "ordinals": {
+      "top": {
+        "first": "First",
+        "second": "Second",
+        "third": "Third",
+        "fourth": "Fourth",
+        "fifth": "Fifth"
+      },
+      "bottom": {
+        "first": "Last",
+        "second": "Second last",
+        "third": "Third last",
+        "fourth": "Fourth last",
+        "fifth": "Fifth last"
+      }
+    },
+    "labels": {
+      "possession": "Ball possession",
+      "shotsFor": "Shots taken",
+      "shotsAgainst": "Shots conceded",
+      "shotsOnFor": "Shots on target",
+      "cornersFor": "Corners won",
+      "foulsFor": "Fouls committed",
+      "yellowFor": "Yellow cards",
+      "redFor": "Red cards"
+    }
+  },
+  "leaders": {
+    "title": "Key players",
+    "goals": "Top scorer",
+    "goalsSuffix": "goals",
+    "assists": "Top assists",
+    "assistsSuffix": "assists",
+    "rating": "Best rating",
+    "ratingSuffix": "rating",
+    "matches": "in {{count}} matches",
+    "empty": "Data unavailable"
+  },
+  "insights": {
+    "title": "Stat insights",
+    "subject": "The team",
+    "template": "{{subject}} has {{verb}} {{window}}{{context}} ({{sample}} vs {{season}} season average)",
+    "context": {
+      "general": "overall",
+      "home": "at home",
+      "away": "away"
+    },
+    "window": {
+      "last10": "in the last 10 matches",
+      "last5": "in the last 5 matches"
+    },
+    "verbs": {
+      "shotsFor": { "more": "taken more shots", "less": "taken fewer shots" },
+      "shotsAgainst": { "more": "conceded more shots", "less": "conceded fewer shots" },
+      "shotsOnFor": { "more": "taken more shots on target", "less": "taken fewer shots on target" },
+      "shotsOnAgainst": {
+        "more": "conceded more shots on target",
+        "less": "conceded fewer shots on target"
+      },
+      "foulsFor": { "more": "committed more fouls", "less": "committed fewer fouls" },
+      "foulsAgainst": { "more": "suffered more fouls", "less": "suffered fewer fouls" },
+      "offsidesFor": { "more": "committed more offsides", "less": "committed fewer offsides" },
+      "offsidesAgainst": { "more": "forced more offsides", "less": "forced fewer offsides" },
+      "yellowFor": { "more": "received more yellow cards", "less": "received fewer yellow cards" },
+      "yellowAgainst": { "more": "forced more yellow cards", "less": "forced fewer yellow cards" },
+      "savesFor": { "more": "made more saves", "less": "made fewer saves" },
+      "savesAgainst": {
+        "more": "had more shots saved against them",
+        "less": "had fewer shots saved against them"
+      }
+    }
+  },
+  "next": {
+    "title": "Next match"
+  }
+}

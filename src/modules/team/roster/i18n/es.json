@@ -1,0 +1,33 @@
+{
+  "filters": {
+    "all": "Todos",
+    "allShort": "T"
+  },
+  "roles": {
+    "goalkeeper": "Porteros",
+    "defender": "Defensas",
+    "midfielder": "Centrocampistas",
+    "attacker": "Delanteros",
+    "short": {
+      "goalkeeper": "P",
+      "defender": "D",
+      "midfielder": "M",
+      "attacker": "A"
+    }
+  },
+  "captain": {
+    "short": "C"
+  },
+  "coach": {
+    "label": "Entrenador"
+  },
+  "empty": "No hay jugadores disponibles",
+  "loading": "Cargando plantilla...",
+  "error": {
+    "generic": "Se produjo un error"
+  },
+  "retry": "Reintentar",
+  "hint": {
+    "openProfile": "Abrir perfil del jugador"
+  }
+}

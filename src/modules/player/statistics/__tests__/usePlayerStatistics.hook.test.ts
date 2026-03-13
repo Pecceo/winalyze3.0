@@ -64,4 +64,22 @@ describe('usePlayerStatistics', () => {
     });
     expect(track).toHaveBeenCalledWith('Player.Statistics.Per90.Toggled', { isPer90: true });
   });
+
+  it('passes competition scope to service calls', async () => {
+    getPlayerStatsMock.mockResolvedValue({ player_id: '1' } as unknown as PlayerStatsRow);
+    const scope = {
+      mode: 'single' as const,
+      pairs: [{ leagueId: 390, seasonId: 2025 }],
+      cacheKey: 'single:390:2025',
+    };
+    const { result } = renderHook(() => usePlayerStatistics('1', scope), { wrapper });
+
+    await waitFor(() => expect(result.current.query.isPending).toBe(false));
+    expect(getPlayerStatsMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        playerId: '1',
+        competitionScope: scope,
+      }),
+    );
+  });
 });

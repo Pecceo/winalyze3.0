@@ -1,0 +1,197 @@
+{
+  "title": "Resumen",
+  "loading": "Cargando resumen...",
+  "empty": {
+    "generic": "No hay elementos disponibles.",
+    "disabled": "Función temporalmente deshabilitada"
+  },
+  "error": {
+    "generic": "Se produjo un error"
+  },
+  "cards": {
+    "matches": "Partidos",
+    "minutes": "Minutos",
+    "rating": "Valoración",
+    "goals": "Goles",
+    "assists": "Asistencias",
+    "cards": "Tarjetas",
+    "error": "No se pueden cargar las estadísticas"
+  },
+  "season": {
+    "title": "Temporada actual",
+    "matches": "Partidos",
+    "goals": "Goles",
+    "assists": "Asistencias",
+    "yellow": "Tarjetas amarillas",
+    "red": "Tarjetas rojas"
+  },
+  "superpowers": {
+    "title": "Puntos fuertes",
+    "error": "No se puede cargar",
+    "empty": "Sin puntos fuertes",
+    "selectCompetition": "Selecciona una competición",
+    "templates": {
+      "league": "{{rank}} en {{stat}}, como {{role}}",
+      "leagueEurope": "{{rank}} en {{stat}}, {{euroRank}} en las 5 grandes ligas de Europa, como {{role}}"
+    }
+  },
+  "positions": {
+    "attack": "ATAQUE",
+    "defense": "DEFENSA",
+    "countOne": "{{count}} posición jugada",
+    "countMany": "{{count}} posiciones jugadas",
+    "error": "No se pueden cargar las valoraciones",
+    "legend": "Valoración media (partidos)"
+  },
+  "pros": "PROS",
+  "cons": "CONTRAS",
+  "prosCons": {
+    "emptyPros": "No se identificaron pros",
+    "emptyCons": "No se identificaron contras",
+    "finalizzatore": {
+      "title": "Finalizador",
+      "desc": "Marca con regularidad."
+    },
+    "creatore": {
+      "title": "Creador",
+      "desc": "Genera ocasiones y asistencias."
+    },
+    "finalThird": {
+      "title": "Creador en último tercio",
+      "desc": "Mueve el balón con frecuencia en zonas peligrosas."
+    },
+    "highShots": {
+      "title": "Alto volumen de tiro",
+      "desc": "Busca el disparo con frecuencia."
+    },
+    "shotAccurate": {
+      "title": "Disparo preciso",
+      "desc": "Alto % de tiros a puerta."
+    },
+    "clinical": {
+      "title": "Letal",
+      "desc": "Convierte ocasiones en goles."
+    },
+    "dribbler": {
+      "title": "Regateador eficaz",
+      "desc": "Supera a su marcador con constancia."
+    },
+    "safePasser": {
+      "title": "Pasador seguro",
+      "desc": "Alta precisión con buen volumen."
+    },
+    "longBall": {
+      "title": "Pasador en largo",
+      "desc": "Completa balones largos con regularidad."
+    },
+    "vertical": {
+      "title": "Vertical",
+      "desc": "Impulsa el juego hacia adelante."
+    },
+    "recovery": {
+      "title": "Recuperaciones",
+      "desc": "Recupera muchos balones."
+    },
+    "interceptions": {
+      "title": "Intercepciones",
+      "desc": "Lee bien las líneas de pase."
+    },
+    "tackler": {
+      "title": "Entrada eficaz",
+      "desc": "Alto % de entradas ganadas."
+    },
+    "duels": {
+      "title": "Fuerte en duelos",
+      "desc": "Gana duelos con frecuencia."
+    },
+    "aerials": {
+      "title": "Fuerte por alto",
+      "desc": "Gana muchos duelos aéreos."
+    },
+    "clearances": {
+      "title": "Muro defensivo",
+      "desc": "Muchas despejes."
+    },
+    "clean": {
+      "title": "Limpio",
+      "desc": "Defiende sin cometer demasiadas faltas."
+    },
+    "workhorse": {
+      "title": "Incansable",
+      "desc": "Juega muchos minutos por partido."
+    },
+    "solid": {
+      "title": "Sólido",
+      "desc": "Recupera más balones de los que pierde."
+    },
+    "imprudent": {
+      "title": "Imprudente",
+      "desc": "Pierde más balones de los que recupera."
+    },
+    "risky": {
+      "title": "Arriesgado",
+      "desc": "Pierde la posesión con frecuencia."
+    },
+    "sterile": {
+      "title": "Juego estéril",
+      "desc": "Muchos pases atrás y poca creación."
+    },
+    "inaccurate": {
+      "title": "Pase impreciso",
+      "desc": "Precisión de pase por debajo de la media."
+    },
+    "shotPoor": {
+      "title": "Definición pobre",
+      "desc": "Bajo % de tiros a puerta."
+    },
+    "lowOutput": {
+      "title": "Baja producción",
+      "desc": "Pocos goles, asistencias y ocasiones creadas."
+    },
+    "dribblePoor": {
+      "title": "Regate ineficaz",
+      "desc": "Baja tasa de éxito."
+    },
+    "dribbledPast": {
+      "title": "Superado a menudo",
+      "desc": "Sufre en el 1 contra 1."
+    },
+    "tacklesPoor": {
+      "title": "Entrada débil",
+      "desc": "Bajo % de entradas ganadas."
+    },
+    "duelsPoor": {
+      "title": "Débil en duelos",
+      "desc": "Pierde muchos duelos."
+    },
+    "aerialsPoor": {
+      "title": "Débil por alto",
+      "desc": "Bajo % de duelos aéreos ganados."
+    },
+    "fouls": {
+      "title": "Propenso a faltas",
+      "desc": "Comete muchas faltas."
+    },
+    "cards": {
+      "title": "Indisciplinado",
+      "desc": "Demasiadas tarjetas por aparición."
+    },
+    "injured": {
+      "title": "Propenso a lesiones",
+      "desc": "Muchas bajas por lesión."
+    }
+  },
+  "stats": {
+    "labels": {
+      "total_goals": "Goles",
+      "total_assists": "Asistencias",
+      "shots_total_avg": "Tiros totales",
+      "shots_on_target_avg": "Tiros a puerta",
+      "key_passes_avg": "Pases clave",
+      "successful_dribbles_avg": "Regates exitosos",
+      "fouls_avg": "Faltas cometidas",
+      "fouls_drawn_avg": "Faltas recibidas",
+      "tackles_avg": "Entradas"
+    }
+  }
+}

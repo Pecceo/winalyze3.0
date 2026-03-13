@@ -20,6 +20,8 @@ export async function getNextMatch(
         `
         id,
         date,
+        league_id,
+        season_id,
         home_team_id,
         away_team_id,
         status,

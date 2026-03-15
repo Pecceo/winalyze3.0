@@ -1,15 +1,14 @@
-import { StatusBar } from 'expo-status-bar';
 import { Slot, useLocalSearchParams } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useMemo, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { z } from 'zod';
-
-import { supabase } from '@/core/supabase';
-import { useAppTheme } from '@/core/theme';
 
 import { LeagueBackground } from '@/app-lib/league/LeagueBackground';
 import { LeagueProvider } from '@/app-lib/league/LeagueContext';
 import { LeagueHeader } from '@/app-lib/league/LeagueHeader';
+import { supabase } from '@/core/supabase';
+import { useAppTheme } from '@/core/theme';
 
 const LeagueParams = z.object({ id: z.string().min(1) });
 
@@ -48,6 +47,7 @@ export default function LeagueDetailLayout() {
     country: 'Caricamento...',
     logo: null as string | null,
     countryFlag: null as string | null,
+    subType: null as string | null,
     currentSeasonName: null as string | null,
     season: null as number | null,
     startingAt: null as string | null,
@@ -88,6 +88,7 @@ export default function LeagueDetailLayout() {
               id,
               name,
               logo,
+              sub_type,
               season,
               current_season_name,
               starting_at,
@@ -117,6 +118,7 @@ export default function LeagueDetailLayout() {
           country: country?.name ?? 'N/A',
           logo: data?.logo ?? null,
           countryFlag: country?.flag_image ?? null,
+          subType: data?.sub_type ?? null,
           currentSeasonName: data?.current_season_name ?? null,
           season: data?.season ?? null,
           startingAt: data?.starting_at ?? null,
@@ -125,7 +127,7 @@ export default function LeagueDetailLayout() {
           backgroundColor: colorData?.background_color ?? null,
           textColor: colorData?.text_color ?? null,
         });
-      } catch (_err) {
+      } catch {
         setFetchError('Errore durante il caricamento dei dati');
       } finally {
         setIsLoading(false);
@@ -136,14 +138,12 @@ export default function LeagueDetailLayout() {
   }, [leagueId]);
 
   const styles = useMemo(
-    () =>
-      StyleSheet.create({
-        content: { flex: 1 },
-        root: { backgroundColor: theme.colors.transparent, flex: 1 },
-      }),
+    () => ({
+      content: { flex: 1 },
+      root: { backgroundColor: theme.colors.transparent, flex: 1 },
+    }),
     [theme],
   );
-
   return (
     <LeagueBackground>
       <View style={styles.root}>

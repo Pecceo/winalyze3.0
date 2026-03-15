@@ -1,66 +1,66 @@
 {
-  "title": "Team Statistics",
+  "title": "Statistiques de l'équipe",
   "heatmap": {
-    "title": "Shot Heatmap",
+    "title": "Carte de chaleur des tirs",
     "origins": {
-      "title": "Shot origins",
-      "left": "Left",
-      "center": "Center",
-      "right": "Right"
+      "title": "Origines des tirs",
+      "left": "Gauche",
+      "center": "Centre",
+      "right": "Droite"
     },
     "area": {
-      "inside": "Inside box",
-      "outside": "Outside box"
+      "inside": "Dans la surface",
+      "outside": "Hors de la surface"
     }
   },
   "filters": {
-    "all": "General",
-    "home": "Home",
-    "away": "Away"
+    "all": "Général",
+    "home": "Domicile",
+    "away": "Extérieur"
   },
-  "empty": "No data available.",
+  "empty": "Aucune donnée disponible.",
   "groups": {
-    "general": "General",
-    "shots": "Shots",
-    "fouls": "Fouls",
-    "cards": "Cards",
-    "defense": "Defense"
+    "general": "Général",
+    "shots": "Tirs",
+    "fouls": "Fautes",
+    "cards": "Cartons",
+    "defense": "Défense"
   },
   "legend": {
-    "positive": "Green: first for (for/possession) or last for (against).",
-    "negative": "Red: last for (for/possession) or first for (against)."
+    "positive": "Vert : premier pour (pour/possession) ou dernier pour (contre).",
+    "negative": "Rouge : dernier pour (pour/possession) ou premier pour (contre)."
   },
-  "error": "An error occurred.",
-  "errorHelper": "Check your connection and try again. If the problem persists, try later.",
-  "retry": "Retry",
+  "error": "Une erreur s'est produite.",
+  "errorHelper": "Vérifiez votre connexion et réessayez. Si le problème persiste, réessayez plus tard.",
+  "retry": "Réessayer",
   "shotZone": {
-    "total": "Total shots"
+    "total": "Total des tirs"
   },
   "labels": {
-    "possession": "Average possession",
-    "shotsFor": "Shots for",
-    "shotsAgainst": "Shots against",
-    "shotsOnFor": "Shots on target (for)",
-    "shotsOnAgainst": "Shots on target (against)",
-    "shotsOffFor": "Shots off target (for)",
-    "shotsOffAgainst": "Shots off target (against)",
-    "cornersFor": "Corners for",
-    "cornersAgainst": "Corners against",
-    "foulsFor": "Fouls committed",
-    "foulsAgainst": "Fouls suffered",
-    "offsidesFor": "Offsides for",
-    "offsidesAgainst": "Offsides against",
-    "yellowFor": "Yellow cards for",
-    "yellowAgainst": "Yellow cards against",
-    "redFor": "Red cards for",
-    "redAgainst": "Red cards against",
-    "savesFor": "Saves for",
-    "savesAgainst": "Saves against",
-    "tacklesFor": "Tackles for",
-    "tacklesAgainst": "Tackles against",
-    "interceptionsFor": "Interceptions for",
-    "interceptionsAgainst": "Interceptions against",
-    "throwinsFor": "Throw-ins for",
-    "throwinsAgainst": "Throw-ins against"
+    "possession": "Possession moyenne",
+    "shotsFor": "Tirs pour",
+    "shotsAgainst": "Tirs contre",
+    "shotsOnFor": "Tirs cadrés (pour)",
+    "shotsOnAgainst": "Tirs cadrés (contre)",
+    "shotsOffFor": "Tirs non cadrés (pour)",
+    "shotsOffAgainst": "Tirs non cadrés (contre)",
+    "cornersFor": "Corners pour",
+    "cornersAgainst": "Corners contre",
+    "foulsFor": "Fautes commises",
+    "foulsAgainst": "Fautes subies",
+    "offsidesFor": "Hors-jeux pour",
+    "offsidesAgainst": "Hors-jeux contre",
+    "yellowFor": "Cartons jaunes pour",
+    "yellowAgainst": "Cartons jaunes contre",
+    "redFor": "Cartons rouges pour",
+    "redAgainst": "Cartons rouges contre",
+    "savesFor": "Arrêts pour",
+    "savesAgainst": "Arrêts contre",
+    "tacklesFor": "Tacles pour",
+    "tacklesAgainst": "Tacles contre",
+    "interceptionsFor": "Interceptions pour",
+    "interceptionsAgainst": "Interceptions contre",
+    "throwinsFor": "Touches pour",
+    "throwinsAgainst": "Touches contre"
   }
 }

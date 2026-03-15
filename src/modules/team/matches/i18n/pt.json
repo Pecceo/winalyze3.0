@@ -1,25 +1,25 @@
 {
-  "loading": "Loading matches...",
+  "loading": "Carregando partidas...",
   "error": {
-    "title": "Error",
-    "generic": "Error loading matches",
-    "retry": "Try again"
+    "title": "Erro",
+    "generic": "Erro ao carregar partidas",
+    "retry": "Tentar novamente"
   },
-  "empty": "No matches for this season",
-  "season": "Season",
+  "empty": "Nenhuma partida para esta temporada",
+  "season": "Temporada",
   "sections": {
-    "upcoming": "Upcoming matches",
-    "played": "Played matches"
+    "upcoming": "Próximas partidas",
+    "played": "Partidas jogadas"
   },
   "emptyStates": {
-    "upcoming": "No upcoming matches scheduled",
-    "played": "No completed matches yet"
+    "upcoming": "Nenhuma próxima partida agendada",
+    "played": "Nenhuma partida concluída ainda"
   },
   "round": {
-    "label": "Matchday"
+    "label": "Rodada"
   },
   "status": {
     "scheduledShort": "VS",
-    "liveShort": "LIVE"
+    "liveShort": "AO VIVO"
   }
 }

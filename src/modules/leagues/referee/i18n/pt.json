@@ -1,35 +1,35 @@
 {
-  "loading": "Loading referees...",
-  "disabled": "Feature temporarily disabled",
-  "empty": "No referee data available for this league",
-  "emptyNoStats": "Referee statistics are not available for this league",
-  "retry": "Retry",
+  "loading": "Carregando árbitros...",
+  "disabled": "Recurso temporariamente desativado",
+  "empty": "Nenhum dado de árbitro disponível para esta liga",
+  "emptyNoStats": "Estatísticas de árbitros não estão disponíveis para esta liga",
+  "retry": "Tentar novamente",
   "error": {
-    "generic": "Unable to load referees",
-    "league": "Unable to load league data",
-    "country": "League country not available",
-    "referees": "Error while loading referees",
-    "invalid": "Invalid referee data",
-    "timeout": "Connection is slow or the server is not responding"
+    "generic": "Não foi possível carregar os árbitros",
+    "league": "Não foi possível carregar os dados da liga",
+    "country": "País da liga não disponível",
+    "referees": "Erro ao carregar árbitros",
+    "invalid": "Dados de árbitros inválidos",
+    "timeout": "A conexão está lenta ou o servidor não está respondendo"
   },
   "averages": {
-    "title": "League Averages",
-    "fouls": "Fouls",
-    "yellow": "Yellow",
-    "red": "Red"
+    "title": "Médias da Liga",
+    "fouls": "Faltas",
+    "yellow": "Amarelos",
+    "red": "Vermelhos"
   },
   "view": {
-    "discipline": "Discipline",
-    "results": "Results"
+    "discipline": "Disciplina",
+    "results": "Resultados"
   },
   "table": {
-    "name": "Referee",
-    "matches": "Matches",
-    "fouls": "Fouls",
-    "yellow": "Yellow",
-    "red": "Red",
-    "homeWinPct": "% Home Win",
-    "drawPct": "Draw",
-    "awayWinPct": "% Away Win"
+    "name": "Árbitro",
+    "matches": "Partidas",
+    "fouls": "Faltas",
+    "yellow": "Amarelos",
+    "red": "Vermelhos",
+    "homeWinPct": "% Vit. Casa",
+    "drawPct": "Empate",
+    "awayWinPct": "% Vit. Fora"
   }
 }

@@ -4,10 +4,12 @@
 // Utilizzo: import { matchdayQueryKeys as QK } from '@/modules/leagues/matchday/services/queryKeys';
 
 export const matchdayQueryKeys = {
-  rounds: (leagueId: string) => ['leagues', 'matchday', leagueId, 'rounds'] as const,
-  fixtures: (leagueId: string, round: string) =>
-    ['leagues', 'matchday', leagueId, 'fixtures', round] as const,
-  defaultRound: (leagueId: string) => ['leagues', 'matchday', leagueId, 'default-round'] as const,
+  rounds: (leagueId: string, mode: 'classic' | 'domestic_cup' = 'classic') =>
+    ['leagues', 'matchday', leagueId, 'rounds', mode] as const,
+  fixtures: (leagueId: string, round: string, mode: 'classic' | 'domestic_cup' = 'classic') =>
+    ['leagues', 'matchday', leagueId, 'fixtures', mode, round] as const,
+  defaultRound: (leagueId: string, mode: 'classic' | 'domestic_cup' = 'classic') =>
+    ['leagues', 'matchday', leagueId, 'default-round', mode] as const,
 };
 
 export type MatchdayQueryKey = ReturnType<

@@ -1,0 +1,20 @@
+{
+  "title": "Ereignisse",
+  "disabled": "Funktion vorübergehend deaktiviert",
+  "loading": "Ereignisse werden geladen...",
+  "empty": "Keine Ereignisse verfügbar",
+  "var": {
+    "label": "VAR",
+    "penalty_assigned": "Elfmeter gegeben für {{team}}",
+    "goal_disallowed_foul": "Tor aberkannt für {{team}} wegen eines Fouls von {{player}}",
+    "goal_disallowed_handball": "Tor aberkannt für {{team}} wegen Handspiels von {{player}}",
+    "goal_disallowed_offside": "Tor aberkannt für {{team}} wegen Abseits von {{player}}"
+  },
+  "error": {
+    "generic": "Etwas ist schiefgelaufen"
+  },
+  "halves": {
+    "first": "Erste Halbzeit",
+    "second": "Zweite Halbzeit"
+  }
+}

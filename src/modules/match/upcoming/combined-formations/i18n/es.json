@@ -1,0 +1,66 @@
+{
+  "disabled": "Función deshabilitada",
+  "empty": "No hay datos disponibles",
+  "loading": "Cargando alineaciones…",
+  "home": "Local",
+  "away": "Visitante",
+  "title_official": "Alineaciones oficiales",
+  "title_probable": "Alineaciones probables",
+  "badge_official": "Oficial",
+  "badge_estimated": "Estimadas",
+  "hint": "Consejo: toca un jugador para resaltar a los oponentes cercanos y ver estadísticas relacionadas.",
+  "stats_unavailable": "Estadísticas limitadas: algunos valores pueden no estar disponibles.",
+  "stats_unavailable_short": "Estadísticas parciales: algunas funciones pueden no estar disponibles.",
+  "error_generic": "Se produjo un error",
+  "stats": {
+    "header": "Estadísticas",
+    "fouls": "Faltas cometidas",
+    "fouled": "Faltas recibidas",
+    "tackles": "Entradas",
+    "x90_on": "x90: Act",
+    "x90_off": "x90: Desact"
+  },
+  "selected": {
+    "header": "Jugador seleccionado"
+  },
+  "x90": {
+    "suffix": "(x90)"
+  },
+  "nearby": {
+    "fouled": "Faltas recibidas por oponentes cercanos",
+    "fouls": "Faltas cometidas por oponentes cercanos",
+    "tackles": "Entradas por oponentes cercanos",
+    "avg_fouled": "Promedio de faltas recibidas por jugadores cercanos",
+    "avg_fouls": "Promedio de faltas cometidas por jugadores cercanos",
+    "avg_tackles": "Promedio de entradas por jugadores cercanos"
+  },
+  "expected": {
+    "prefix": "Valor esperado",
+    "player_avg": "promedio del jugador",
+    "nearby_avg": "promedio de los cercanos",
+    "nearby_mean": "promedio de los cercanos",
+    "context_weight": "peso del contexto",
+    "confidence": "confianza",
+    "match_sentence": "Valor esperado de {{value}} {{category}} en este partido",
+    "match_prefix": "Valor esperado de",
+    "match_suffix": "{{category}} en este partido"
+  },
+  "select_player": "Selecciona un jugador para ver las estadísticas",
+  "predictions": {
+    "header": "Predicciones",
+    "cta": "Generar predicciones",
+    "generating": "Generando predicciones…",
+    "fouls_both_high": "{{name}} ({{playerValue}} faltas/partido) podría cometer varias faltas: los oponentes cercanos reciben de media {{opponentAvg}} faltas.",
+    "fouls_player_high": "{{name}} ({{playerValue}} faltas/partido) podría encontrar menos contactos: los oponentes cercanos reciben solo {{opponentAvg}} faltas.",
+    "fouls_opponent_high": "{{name}} comete pocas faltas ({{playerValue}}/partido), pero los oponentes cercanos reciben muchas faltas ({{opponentAvg}}).",
+    "fouled_both_high": "{{name}} ({{playerValue}} faltas recibidas/partido) podría ser frenado a menudo: los oponentes cercanos cometen de media {{opponentAvg}} faltas.",
+    "fouled_player_high": "{{name}} recibe muchas faltas ({{playerValue}}/partido), pero los oponentes cercanos cometen solo {{opponentAvg}} faltas.",
+    "fouled_opponent_high": "{{name}} recibe pocas faltas ({{playerValue}}/partido), pero los oponentes cercanos son agresivos ({{opponentAvg}} faltas).",
+    "tackles_both_high": "{{name}} ({{playerValue}} entradas/partido) jugará en una zona muy disputada (oponentes {{opponentAvg}} entradas).",
+    "tackles_player_high": "{{name}} es muy activo en entradas ({{playerValue}}/partido) contra oponentes menos físicos ({{opponentAvg}}).",
+    "tackles_opponent_high": "{{name}} realiza pocas entradas ({{playerValue}}/partido) contra oponentes agresivos ({{opponentAvg}})."
+  },
+  "player": {
+    "selected_tag": "(seleccionado)"
+  }
+}

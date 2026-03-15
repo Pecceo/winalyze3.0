@@ -1,0 +1,26 @@
+{
+  "disabled": "Fonctionnalité temporairement désactivée",
+  "loading": "Chargement des compositions...",
+  "error": {
+    "generic": "Une erreur s'est produite"
+  },
+  "subs": {
+    "loading": "Chargement des remplacements...",
+    "error": {
+      "generic": "Erreur lors du chargement des remplacements"
+    },
+    "empty": "Aucun remplacement disponible",
+    "filter": {
+      "home": "Domicile",
+      "away": "Extérieur",
+      "all": "Tous"
+    }
+  },
+  "modal": {
+    "close": "Fermer",
+    "openProfile": "Ouvrir le profil"
+  },
+  "captain": {
+    "short": "C"
+  }
+}

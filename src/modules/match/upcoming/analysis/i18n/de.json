@@ -1,0 +1,66 @@
+{
+  "loading": "Analyse wird geladen...",
+  "error": {
+    "timeout": "Zeitüberschreitung beim Laden der Daten. Bitte versuche es später noch einmal.",
+    "generic": "Ein Fehler ist beim Laden der Daten aufgetreten"
+  },
+  "uiTitles": {
+    "mode": "Analysemodus",
+    "filter": "Spielfilter",
+    "stats": "Statistiken",
+    "lineHint": "Wähle die Linie zum Filtern der Spiele"
+  },
+  "modes": {
+    "uoTeam": "U/O Team",
+    "uoMatch": "U/O Spiel",
+    "oneXtwo": "1X2"
+  },
+  "filters": {
+    "location": {
+      "all": "Alle",
+      "homeAway": "Heim/Auswärts"
+    }
+  },
+  "stats": {
+    "tiriTotali": "Schüsse Gesamt",
+    "tiriInPorta": "Schüsse aufs Tor",
+    "falli": "Fouls",
+    "contrasti": "Zweikämpfe",
+    "fuorigioco": "Abseits",
+    "corner": "Eckbälle",
+    "gialli": "Gelbe Karten",
+    "rossi": "Rote Karten",
+    "parate": "Paraden",
+    "possesso": "Ballbesitz"
+  },
+  "labels": {
+    "linea": "Linie",
+    "lineaPlaceholder": "z.B. 6.5",
+    "lineaPlaceholderPossesso": "z.B. 60.5%",
+    "superata": "Linie überschritten",
+    "vittoria": "Sieg",
+    "tutte": "Alle",
+    "casa": "Heim",
+    "trasferta": "Auswärts",
+    "partita": "Spiel",
+    "na": "N/V",
+    "vs": "VS",
+    "retry": "Wiederholen",
+    "incrementa": "Erhöhen",
+    "decrementa": "Verringern",
+    "effettuati": "Dafür",
+    "subiti": "Dagegen"
+  },
+  "empty": {
+    "message": "Es wurden keine Spiele mit diesen Filtern gefunden. Versuche den Modus/Statistiken zu ändern oder Heim/Auswärts zu deaktivieren.",
+    "reset": "Filter zurücksetzen"
+  },
+  "pagination": {
+    "prev": "Vorherige Seite",
+    "prevShort": "← Zurück",
+    "page": "Seite",
+    "next": "Nächste Seite",
+    "nextShort": "Weiter →"
+  },
+  "date": { "format": "dd.MM.yy" }
+}

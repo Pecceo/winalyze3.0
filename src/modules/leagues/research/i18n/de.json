@@ -1,40 +1,40 @@
 {
   "categories": {
-    "inceppato": "Stalled",
-    "graziato": "Spared"
+    "inceppato": "Ladehemmung",
+    "graziato": "Verschont"
   },
   "filters": {
-    "minMatches": "Minimum matches played",
-    "matchesSinceGoal": "Matches without goals",
-    "matchesSinceCard": "Matches without cards",
-    "avgShotsOnTarget": "Shots on target average",
-    "avgFoulsCommitted": "Fouls committed average"
+    "minMatches": "Mindestzahl gespielter Spiele",
+    "matchesSinceGoal": "Spiele ohne Tor",
+    "matchesSinceCard": "Spiele ohne Karte",
+    "avgShotsOnTarget": "Durchschnittliche Torschüsse",
+    "avgFoulsCommitted": "Durchschnittlich begangene Fouls"
   },
-  "descriptionInceppato": "Set the filters to find players who have not scored for a long time.",
-  "descriptionGraziato": "Set the filters to find players who have not received a card for a long time.",
+  "descriptionInceppato": "Filter einstellen, um Spieler zu finden, die lange nicht getroffen haben.",
+  "descriptionGraziato": "Filter einstellen, um Spieler zu finden, die lange keine Karte erhalten haben.",
   "position": {
     "label": "Position",
-    "defender": "D",
+    "defender": "V",
     "midfielder": "M",
-    "attacker": "F"
+    "attacker": "S"
   },
   "units": {
-    "matches": "matches",
-    "minutes": "min"
+    "matches": "Spiele",
+    "minutes": "Min"
   },
-  "searchButton": "Search",
-  "loadingTitle": "Search in progress",
-  "errorTitle": "Error",
-  "errorSubtitle": "Something went wrong.",
-  "retryLabel": "Retry",
-  "resultsTitle": "Results",
-  "resultsCount": "{{count}} players",
-  "emptyTitle": "No results",
-  "emptySubtitle": "Adjust the filters and try again.",
+  "searchButton": "Suchen",
+  "loadingTitle": "Suche läuft",
+  "errorTitle": "Fehler",
+  "errorSubtitle": "Ein Fehler ist aufgetreten.",
+  "retryLabel": "Wiederholen",
+  "resultsTitle": "Ergebnisse",
+  "resultsCount": "{{count}} Spieler",
+  "emptyTitle": "Keine Ergebnisse",
+  "emptySubtitle": "Filter anpassen und erneut versuchen.",
   "table": {
-    "player": "Player",
-    "delay": "Delay",
-    "last": "Last time",
-    "next": "Next match"
+    "player": "Spieler",
+    "delay": "Verzug",
+    "last": "Letztes Mal",
+    "next": "Nächstes Spiel"
   }
 }

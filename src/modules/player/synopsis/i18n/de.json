@@ -1,197 +1,197 @@
 {
-  "title": "Overview",
-  "loading": "Loading overview...",
+  "title": "Übersicht",
+  "loading": "Übersicht wird geladen...",
   "empty": {
-    "generic": "No items available.",
-    "disabled": "Feature temporarily disabled"
+    "generic": "Keine Elemente verfügbar.",
+    "disabled": "Funktion vorübergehend deaktiviert"
   },
   "error": {
-    "generic": "An error occurred"
+    "generic": "Ein Fehler ist aufgetreten"
   },
   "cards": {
-    "matches": "Matches",
-    "minutes": "Minutes",
-    "rating": "Rating",
-    "goals": "Goals",
-    "assists": "Assists",
-    "cards": "Cards",
-    "error": "Unable to load statistics"
+    "matches": "Spiele",
+    "minutes": "Minuten",
+    "rating": "Bewertung",
+    "goals": "Tore",
+    "assists": "Vorlagen",
+    "cards": "Karten",
+    "error": "Statistiken konnten nicht geladen werden"
   },
   "season": {
-    "title": "Current season",
-    "matches": "Matches",
-    "goals": "Goals",
-    "assists": "Assists",
-    "yellow": "Yellow cards",
-    "red": "Red cards"
+    "title": "Laufende Saison",
+    "matches": "Spiele",
+    "goals": "Tore",
+    "assists": "Vorlagen",
+    "yellow": "Gelbe Karten",
+    "red": "Rote Karten"
   },
   "superpowers": {
-    "title": "Superpowers",
-    "error": "Unable to load",
-    "empty": "No superpowers",
-    "selectCompetition": "Select a competition",
+    "title": "Superkräfte",
+    "error": "Laden fehlgeschlagen",
+    "empty": "Keine Superkräfte",
+    "selectCompetition": "Wettbewerb auswählen",
     "templates": {
-      "league": "{{rank}} for {{stat}}, as {{role}}",
-      "leagueEurope": "{{rank}} for {{stat}}, {{euroRank}} in Europe's Top 5 leagues, as {{role}}"
+      "league": "{{rank}} bei {{stat}}, als {{role}}",
+      "leagueEurope": "{{rank}} bei {{stat}}, {{euroRank}} in Europas Top 5 Ligen, als {{role}}"
     }
   },
   "positions": {
-    "attack": "ATTACK",
-    "defense": "DEFENSE",
-    "countOne": "{{count}} position played",
-    "countMany": "{{count}} positions played",
-    "error": "Unable to load ratings",
-    "legend": "Average rating (matches)"
+    "attack": "ANGRIFF",
+    "defense": "VERTEIDIGUNG",
+    "countOne": "{{count}} gespielte Position",
+    "countMany": "{{count}} gespielte Positionen",
+    "error": "Bewertungen konnten nicht geladen werden",
+    "legend": "Durchschnittliche Bewertung (Spiele)"
   },
   "pros": "PRO",
-  "cons": "CONS",
+  "cons": "CONTRA",
   "prosCons": {
-    "emptyPros": "No pros identified",
-    "emptyCons": "No cons identified",
+    "emptyPros": "Keine Stärken gefunden",
+    "emptyCons": "Keine Schwächen gefunden",
     "finalizzatore": {
-      "title": "Finisher",
-      "desc": "Scores consistently."
+      "title": "Vollstrecker",
+      "desc": "Trifft beständig."
     },
     "creatore": {
-      "title": "Creator",
-      "desc": "Creates chances and assists."
+      "title": "Spielmacher",
+      "desc": "Kreiert Chancen und Vorlagen."
     },
     "finalThird": {
-      "title": "Final-third playmaker",
-      "desc": "Moves the ball often in dangerous areas."
+      "title": "Regisseur im letzten Drittel",
+      "desc": "Bewegt den Ball oft in gefährlichen Zonen."
     },
     "highShots": {
-      "title": "High shooting volume",
-      "desc": "Looks to shoot frequently."
+      "title": "Hohes Schussvolumen",
+      "desc": "Sucht oft den Abschluss."
     },
     "shotAccurate": {
-      "title": "Accurate shooting",
-      "desc": "High % of shots on target."
+      "title": "Präziser Schuss",
+      "desc": "Hohe % an Schüssen aufs Tor."
     },
     "clinical": {
-      "title": "Clinical",
-      "desc": "Converts chances into goals."
+      "title": "Zielsicher",
+      "desc": "Verwandelt Chancen in Tore."
     },
     "dribbler": {
-      "title": "Effective dribbler",
-      "desc": "Beats his man consistently."
+      "title": "Effektiver Dribbler",
+      "desc": "Überspielt beständig seinen Gegenspieler."
     },
     "safePasser": {
-      "title": "Safe passer",
-      "desc": "High accuracy with good volume."
+      "title": "Sicherer Passspieler",
+      "desc": "Hohe Genauigkeit bei vielen Pässen."
     },
     "longBall": {
-      "title": "Long-ball passer",
-      "desc": "Completes long balls consistently."
+      "title": "Lange Bässe",
+      "desc": "Spielt oft erfolgreiche lange Bälle."
     },
     "vertical": {
-      "title": "Vertical",
-      "desc": "Pushes the play forward."
+      "title": "Vertikal",
+      "desc": "Treibt das Spiel nach vorne."
     },
     "recovery": {
-      "title": "Ball recoveries",
-      "desc": "Wins many balls back."
+      "title": "Ballrückeroberungen",
+      "desc": "Erobert viele Bälle."
     },
     "interceptions": {
-      "title": "Interceptions",
-      "desc": "Reads passing lanes well."
+      "title": "Abfangaktionen",
+      "desc": "Liest Passwege gut."
     },
     "tackler": {
-      "title": "Effective tackling",
-      "desc": "High % of tackles won."
+      "title": "Zweikampfstark",
+      "desc": "Hohe % an gewonnenen Zweikämpfen."
     },
     "duels": {
-      "title": "Strong in duels",
-      "desc": "Wins duels frequently."
+      "title": "Stark im Duell",
+      "desc": "Gewinnt häufig Duelle."
     },
     "aerials": {
-      "title": "Strong in the air",
-      "desc": "Wins many aerial duels."
+      "title": "Kopfballstark",
+      "desc": "Gewinnt viele Luftduelle."
     },
     "clearances": {
-      "title": "Defensive wall",
-      "desc": "Plenty of clearances."
+      "title": "Defensives Bollwerk",
+      "desc": "Viele Befreiungsschläge."
     },
     "clean": {
-      "title": "Clean",
-      "desc": "Defends without too many fouls."
+      "title": "Fairer Spieler",
+      "desc": "Verteidigt ohne viele Fouls."
     },
     "workhorse": {
-      "title": "Workhorse",
-      "desc": "Plays many minutes per match."
+      "title": "Arbeitstier",
+      "desc": "Spielt viele Minuten pro Spiel."
     },
     "solid": {
-      "title": "Solid",
-      "desc": "Recovers more balls than he loses."
+      "title": "Solide",
+      "desc": "Erobert mehr Bälle als er verliert."
     },
     "imprudent": {
-      "title": "Imprudent",
-      "desc": "Loses more balls than he recovers."
+      "title": "Unvorsichtig",
+      "desc": "Verliert mehr Bälle als er erobert."
     },
     "risky": {
-      "title": "Risky",
-      "desc": "Loses possession frequently."
+      "title": "Riskant",
+      "desc": "Verliert oft den Ballbesitz."
     },
     "sterile": {
-      "title": "Sterile play",
-      "desc": "Many back passes, little creation."
+      "title": "Steriles Spiel",
+      "desc": "Viele Rückpässe, wenig Kreation."
     },
     "inaccurate": {
-      "title": "Inaccurate passing",
-      "desc": "Passing accuracy below average."
+      "title": "Ungenaues Passspiel",
+      "desc": "Passgenauigkeit unterdurchschnittlich."
     },
     "shotPoor": {
-      "title": "Poor finishing",
-      "desc": "Low % of shots on target."
+      "title": "Schwacher Abschluss",
+      "desc": "Geringe % an Schüssen aufs Tor."
     },
     "lowOutput": {
-      "title": "Low output",
-      "desc": "Few goals, assists and chances created."
+      "title": "Geringe Ausbeute",
+      "desc": "Wenig Tore, Vorlagen und kreierte Chancen."
     },
     "dribblePoor": {
-      "title": "Ineffective dribbling",
-      "desc": "Low success rate."
+      "title": "Ineffektives Dribbling",
+      "desc": "Geringe Erfolgsquote."
     },
     "dribbledPast": {
-      "title": "Beaten often",
-      "desc": "Struggles 1v1."
+      "title": "Oft überspielt",
+      "desc": "Schwach im 1-gegen-1."
     },
     "tacklesPoor": {
-      "title": "Weak tackling",
-      "desc": "Low % of tackles won."
+      "title": "Schwaches Zweikampfverhalten",
+      "desc": "Geringe % an gewonnenen Zweikämpfen."
     },
     "duelsPoor": {
-      "title": "Weak in duels",
-      "desc": "Loses many challenges."
+      "title": "Schwach im Duell",
+      "desc": "Verliert viele Zweikämpfe."
     },
     "aerialsPoor": {
-      "title": "Weak in the air",
-      "desc": "Low % of aerial duels won."
+      "title": "Schwach in der Luft",
+      "desc": "Geringe % an gewonnenen Luftduellen."
     },
     "fouls": {
-      "title": "Foul-prone",
-      "desc": "Commits many fouls."
+      "title": "Foulanfällig",
+      "desc": "Begeht viele Fouls."
     },
     "cards": {
-      "title": "Undisciplined",
-      "desc": "Too many cards per appearance."
+      "title": "Undiszipliniert",
+      "desc": "Zu viele Karten im Vergleich zu Einsätzen."
     },
     "injured": {
-      "title": "Injury-prone",
-      "desc": "Many injury layoffs."
+      "title": "Verletzungsanfällig",
+      "desc": "Viele Verletzungspausen."
     }
   },
   "stats": {
     "labels": {
-      "total_goals": "Goals",
-      "total_assists": "Assists",
-      "shots_total_avg": "Total Shots",
-      "shots_on_target_avg": "Shots on Target",
-      "key_passes_avg": "Key Passes",
-      "successful_dribbles_avg": "Successful Dribbles",
-      "fouls_avg": "Fouls Committed",
-      "fouls_drawn_avg": "Fouls Drawn",
-      "tackles_avg": "Tackles"
+      "total_goals": "Tore",
+      "total_assists": "Vorlagen",
+      "shots_total_avg": "Schüsse gesamt",
+      "shots_on_target_avg": "Schüsse aufs Tor",
+      "key_passes_avg": "Schlüsselpässe",
+      "successful_dribbles_avg": "Erfolgreiche Dribblings",
+      "fouls_avg": "Beangene Fouls",
+      "fouls_drawn_avg": "Gefoult worden",
+      "tackles_avg": "Zweikämpfe"
     }
   }
 }

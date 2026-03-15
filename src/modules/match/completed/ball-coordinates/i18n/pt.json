@@ -1,0 +1,61 @@
+{
+  "disabled": "Coordenadas de remates não disponíveis",
+  "disabledSubtitle": "A funcionalidade está temporariamente desativada para este jogo.",
+  "loading": "A carregar coordenadas de remates...",
+  "error": {
+    "generic": "Não foi possível carregar os dados dos remates.",
+    "tryAgain": "Por favor, tente novamente mais tarde enquanto atualizamos os dados."
+  },
+  "tableMissing": {
+    "title": "Dados ainda não sincronizados",
+    "subtitle": "As coordenadas de remates ainda não estão disponíveis para este jogo. Volte em breve."
+  },
+  "empty": "Não foram registados remates para este jogo.",
+  "unknown": "Não disponível",
+  "outcome": {
+    "goal": "Golo",
+    "save": "Defesa",
+    "miss": "Remate ao lado",
+    "block": "Remate bloqueado",
+    "post": "Poste",
+    "assisted": "Assistido"
+  },
+  "situation": {
+    "freeKick": "Livre",
+    "setPiece": "Bola parada",
+    "fastBreak": "Contra-ataque",
+    "corner": "Canto",
+    "openPlay": "Bola corrida",
+    "penalty": "Penálti"
+  },
+  "bodyPart": {
+    "head": "Cabeça",
+    "leftFoot": "Pé esquerdo",
+    "rightFoot": "Pé direito",
+    "chest": "Peito",
+    "other": "Outro"
+  },
+  "modal": {
+    "player": "Jogador",
+    "team": "Equipa",
+    "minute": "Minuto",
+    "situation": "Situação",
+    "bodyPart": "Parte do corpo",
+    "goalMouth": "Baliza",
+    "close": "Fechar"
+  },
+  "navigator": {
+    "prev": "Remate anterior",
+    "next": "Remate seguinte",
+    "label": "Remate {x} de {y}"
+  },
+  "filters": {
+    "home": "Casa",
+    "away": "Fora"
+  },
+  "a11y": {
+    "marker": "Remate no minuto {m}, resultado {o}",
+    "modalOpened": "Detalhes do remate abertos",
+    "modalClosed": "Detalhes do remate fechados"
+  }
+}

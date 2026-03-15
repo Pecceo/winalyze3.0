@@ -6,16 +6,74 @@ import { getSupabaseClient, type SupabaseClientType } from '@/core/supabase';
 import { track } from '@/src/core/analytics';
 import { logger } from '@/src/core/logger/logger';
 
-import { normalizeRounds, mapFixturesSafe, normalizeRoundValue, type MapFixturesStats } from './adapters';
+import {
+  normalizeRounds,
+  mapFixturesSafe,
+  normalizeRoundValue,
+  type MapFixturesStats,
+} from './adapters';
 import { type Fixture, type Round } from './schemas';
 
 export type { SupabaseClientType } from '@/core/supabase';
 
 const SCOPE = 'leagues.matchday';
 const FINAL_STATUSES = new Set(['FT', 'AET', 'PEN']);
+export type MatchdayRoundMode = 'classic' | 'domestic_cup';
+
+function resolveRoundColumn(mode: MatchdayRoundMode): 'round' | 'name_round' {
+  return mode === 'domestic_cup' ? 'name_round' : 'round';
+}
+
+function resolveRoundFromRow(
+  row: { round?: unknown; name_round?: unknown } | undefined,
+  mode: MatchdayRoundMode,
+): string | null {
+  if (!row) return null;
+
+  const primaryColumn = resolveRoundColumn(mode);
+  const primaryValue = normalizeRoundValue(row[primaryColumn]);
+  if (primaryValue) return primaryValue;
+
+  const secondaryValue = normalizeRoundValue(
+    primaryColumn === 'name_round' ? row.round : row.name_round,
+  );
+  return secondaryValue ?? null;
+}
+
+function normalizeRoundsByDate(
+  rows: Array<{ round?: unknown; name_round?: unknown; date?: unknown }>,
+  mode: MatchdayRoundMode,
+): Round[] {
+  const orderedRows = [...rows].sort((a, b) => {
+    const aMs = a.date ? new Date(String(a.date)).getTime() : Number.NaN;
+    const bMs = b.date ? new Date(String(b.date)).getTime() : Number.NaN;
+    const aValid = Number.isFinite(aMs);
+    const bValid = Number.isFinite(bMs);
+
+    if (aValid && bValid && aMs !== bMs) return aMs - bMs;
+    if (aValid && !bValid) return -1;
+    if (!aValid && bValid) return 1;
+    return 0;
+  });
+
+  const seen = new Set<string>();
+  const out: Round[] = [];
+
+  orderedRows.forEach((row) => {
+    const resolved = resolveRoundFromRow(row, mode);
+    if (!resolved) return;
+    if (seen.has(resolved)) return;
+    seen.add(resolved);
+    out.push(resolved);
+  });
+
+  return out;
+}
 
 function normalizeStatus(status: unknown): string {
-  return String(status ?? '').trim().toUpperCase();
+  return String(status ?? '')
+    .trim()
+    .toUpperCase();
 }
 
 export function isFinalStatus(status: unknown): boolean {
@@ -56,9 +114,11 @@ function getClientOrThrow(client?: SupabaseClientType) {
  */
 export async function getRoundsByLeague(
   leagueId: string,
-  opt?: { signal?: AbortSignal; client?: SupabaseClientType },
+  opt?: { signal?: AbortSignal; client?: SupabaseClientType; mode?: MatchdayRoundMode },
 ): Promise<Round[]> {
   const startedAt = nowMs();
+  const mode = opt?.mode ?? 'classic';
+  const roundColumn = resolveRoundColumn(mode);
   if (opt?.signal?.aborted) {
     track('Leagues.Matchday.Fetch.Timeout', {
       scope: SCOPE,
@@ -74,10 +134,13 @@ export async function getRoundsByLeague(
   const leagueIdNum = Number(leagueId);
   if (!Number.isFinite(leagueIdNum)) return [];
 
-  const { data, error } = await supabase
-    .from('fixtures')
-    .select('round')
-    .eq('league_id', leagueIdNum);
+  const selectColumns = mode === 'domestic_cup' ? 'round,name_round,date' : 'round';
+  const roundsQuery = supabase.from('fixtures').select(selectColumns).eq('league_id', leagueIdNum);
+
+  const { data, error } =
+    mode === 'domestic_cup'
+      ? await roundsQuery.order('date', { ascending: true })
+      : await roundsQuery;
 
   if (error) {
     logger.error(`${SCOPE}: rounds fetch error`, error);
@@ -100,12 +163,16 @@ export async function getRoundsByLeague(
     });
     throw new DOMException('Aborted', 'AbortError');
   }
-  const rows: Array<{ round: unknown }> = (data ?? []) as Array<{ round: unknown }>;
-  const out = normalizeRounds(rows);
+  const rows = (data ?? []) as Array<{ round?: unknown; name_round?: unknown; date?: unknown }>;
+  const out =
+    mode === 'domestic_cup'
+      ? normalizeRoundsByDate(rows, mode)
+      : normalizeRounds(rows as Array<{ round: unknown }>);
   track('Leagues.Matchday.Fetch.Success', {
     scope: SCOPE,
     what: 'rounds',
     leagueId,
+    roundColumn,
     count: out.length,
     durationMs: Math.round(nowMs() - startedAt),
   });
@@ -121,9 +188,11 @@ export async function getRoundsByLeague(
 export async function getFixturesByLeagueAndRound(
   leagueId: string,
   round: string,
-  opt?: { signal?: AbortSignal; client?: SupabaseClientType },
+  opt?: { signal?: AbortSignal; client?: SupabaseClientType; mode?: MatchdayRoundMode },
 ): Promise<Fixture[]> {
   const startedAt = nowMs();
+  const mode = opt?.mode ?? 'classic';
+  const roundColumn = resolveRoundColumn(mode);
   if (opt?.signal?.aborted) {
     track('Leagues.Matchday.Fetch.Timeout', {
       scope: SCOPE,
@@ -144,14 +213,14 @@ export async function getFixturesByLeagueAndRound(
     .from('fixtures')
     .select(
       `
-      id, league_id, round, date, status, score_home, score_away, home_team_id, away_team_id, referee_id,
+      id, league_id, round, name_round, date, status, score_home, score_away, home_team_id, away_team_id, referee_id,
       home_team:teams!home_team_id(id, name, logo),
       away_team:teams!away_team_id(id, name, logo),
       referee:referees(id, common_name)
     `,
     )
-  .eq('league_id', leagueIdNum)
-    .eq('round', round)
+    .eq('league_id', leagueIdNum)
+    .eq(roundColumn, round)
     .order('date', { ascending: true });
 
   if (error) {
@@ -177,8 +246,18 @@ export async function getFixturesByLeagueAndRound(
     });
     throw new DOMException('Aborted', 'AbortError');
   }
+  const normalizedRows = ((data ?? []) as Array<{ round?: unknown; name_round?: unknown }>).map(
+    (row) => {
+      const resolvedRound = resolveRoundFromRow(row, mode);
+      return {
+        ...row,
+        round: resolvedRound ?? row.round ?? row.name_round ?? null,
+      };
+    },
+  );
+
   let invalidStats: MapFixturesStats | undefined;
-  const parsed: Fixture[] = mapFixturesSafe((data ?? []) as unknown[], {
+  const parsed: Fixture[] = mapFixturesSafe(normalizedRows as unknown[], {
     context: { leagueId, round },
     onStats: (stats) => {
       invalidStats = stats;
@@ -208,6 +287,7 @@ export async function getFixturesByLeagueAndRound(
       count: parsed.length,
       leagueId,
       round,
+      roundColumn,
       durationMs: Math.round(nowMs() - startedAt),
       ...(invalidStats?.invalidCount ? { invalidCount: invalidStats.invalidCount } : {}),
     });
@@ -224,9 +304,16 @@ export async function getFixturesByLeagueAndRound(
  */
 export async function getNextFixtureRoundForLeague(
   leagueId: string,
-  opt?: { signal?: AbortSignal; nowISO?: string; client?: SupabaseClientType },
+  opt?: {
+    signal?: AbortSignal;
+    nowISO?: string;
+    client?: SupabaseClientType;
+    mode?: MatchdayRoundMode;
+  },
 ): Promise<string | null> {
   const startedAt = nowMs();
+  const mode = opt?.mode ?? 'classic';
+  const roundColumn = resolveRoundColumn(mode);
   if (opt?.signal?.aborted) {
     track('Leagues.Matchday.Fetch.Timeout', {
       scope: SCOPE,
@@ -245,7 +332,7 @@ export async function getNextFixtureRoundForLeague(
   // 1) Se esistono partite non concluse (in-progress o future) scegli il loro round (giornata corrente)
   const { data: inProgressData, error: inProgressError } = await supabase
     .from('fixtures')
-    .select('round,status,date')
+    .select('round,name_round,status,date')
     .eq('league_id', leagueIdNum)
     // status non finale
     .not('status', 'in', '(FT,AET,PEN)')
@@ -268,7 +355,7 @@ export async function getNextFixtureRoundForLeague(
   }
 
   const inProgRow = (Array.isArray(inProgressData) ? inProgressData[0] : undefined) as
-    | { round?: unknown; status?: unknown; date?: unknown }
+    | { round?: unknown; name_round?: unknown; status?: unknown; date?: unknown }
     | undefined;
 
   const statusNormalized = normalizeStatus(inProgRow?.status);
@@ -279,18 +366,17 @@ export async function getNextFixtureRoundForLeague(
     });
   }
 
-  if (inProgRow?.round !== undefined && inProgRow?.round !== null) {
+  const inProgressRound = resolveRoundFromRow(inProgRow, mode);
+  if (inProgressRound) {
     try {
-      const r = normalizeRoundValue(inProgRow.round);
-      if (r) {
-        track('Leagues.Matchday.DefaultRound.Resolved', {
-          leagueId,
-          round: r,
-          source: 'in-progress-or-upcoming',
-          durationMs: Math.round(nowMs() - startedAt),
-        });
-        return r;
-      }
+      track('Leagues.Matchday.DefaultRound.Resolved', {
+        leagueId,
+        round: inProgressRound,
+        source: 'in-progress-or-upcoming',
+        roundColumn,
+        durationMs: Math.round(nowMs() - startedAt),
+      });
+      return inProgressRound;
     } catch {
       // ignore invalid round and fallback
     }
@@ -300,7 +386,7 @@ export async function getNextFixtureRoundForLeague(
   const nowISO = opt?.nowISO ?? new Date().toISOString();
   const { data, error } = await supabase
     .from('fixtures')
-    .select('round,date')
+    .select('round,name_round,date')
     .eq('league_id', leagueIdNum)
     .gte('date', nowISO)
     .order('date', { ascending: true })
@@ -326,10 +412,11 @@ export async function getNextFixtureRoundForLeague(
     throw new DOMException('Aborted', 'AbortError');
   }
   const row = (Array.isArray(data) ? data[0] : undefined) as
-    | { round?: unknown; date?: unknown; status?: unknown }
+    | { round?: unknown; name_round?: unknown; date?: unknown; status?: unknown }
     | undefined;
 
-  if (!row || row.round === null || row.round === undefined) {
+  const candidateRound = resolveRoundFromRow(row, mode);
+  if (!row || !candidateRound) {
     track('Leagues.Matchday.DefaultRound.Missed', {
       leagueId,
       reason: 'no-upcoming-fixture',
@@ -349,7 +436,7 @@ export async function getNextFixtureRoundForLeague(
   }
 
   try {
-    const roundValid = normalizeRoundValue(row.round);
+    const roundValid = normalizeRoundValue(candidateRound);
     if (!roundValid) {
       track('Leagues.Matchday.DefaultRound.Missed', {
         leagueId,
@@ -363,6 +450,7 @@ export async function getNextFixtureRoundForLeague(
       leagueId,
       round: roundValid,
       source: 'next-fixture',
+      roundColumn,
       durationMs: Math.round(nowMs() - startedAt),
     });
 

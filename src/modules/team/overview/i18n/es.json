@@ -1,5 +1,5 @@
 {
-  "loading": "Cargando panorama...",
+  "loading": "Cargando visión general...",
   "error": {
     "title": "Error",
     "generic": "Error al cargar los datos",
@@ -37,7 +37,7 @@
       "shotsFor": "Tiros realizados",
       "shotsAgainst": "Tiros concedidos",
       "shotsOnFor": "Tiros a puerta",
-      "cornersFor": "Corners a favor",
+      "cornersFor": "Córners a favor",
       "foulsFor": "Faltas cometidas",
       "yellowFor": "Tarjetas amarillas",
       "redFor": "Tarjetas rojas"

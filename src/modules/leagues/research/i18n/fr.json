@@ -1,40 +1,40 @@
 {
   "categories": {
-    "inceppato": "Stalled",
-    "graziato": "Spared"
+    "inceppato": "En panne",
+    "graziato": "Épargné"
   },
   "filters": {
-    "minMatches": "Minimum matches played",
-    "matchesSinceGoal": "Matches without goals",
-    "matchesSinceCard": "Matches without cards",
-    "avgShotsOnTarget": "Shots on target average",
-    "avgFoulsCommitted": "Fouls committed average"
+    "minMatches": "Minimum de matchs joués",
+    "matchesSinceGoal": "Matchs sans but",
+    "matchesSinceCard": "Matchs sans carton",
+    "avgShotsOnTarget": "Moyenne de tirs cadrés",
+    "avgFoulsCommitted": "Moyenne de fautes commises"
   },
-  "descriptionInceppato": "Set the filters to find players who have not scored for a long time.",
-  "descriptionGraziato": "Set the filters to find players who have not received a card for a long time.",
+  "descriptionInceppato": "Ajustez les filtres pour trouver les joueurs qui n'ont pas marqué depuis longtemps.",
+  "descriptionGraziato": "Ajustez les filtres pour trouver les joueurs qui n'ont pas reçu de carton depuis longtemps.",
   "position": {
     "label": "Position",
     "defender": "D",
     "midfielder": "M",
-    "attacker": "F"
+    "attacker": "A"
   },
   "units": {
-    "matches": "matches",
+    "matches": "matchs",
     "minutes": "min"
   },
-  "searchButton": "Search",
-  "loadingTitle": "Search in progress",
-  "errorTitle": "Error",
-  "errorSubtitle": "Something went wrong.",
-  "retryLabel": "Retry",
-  "resultsTitle": "Results",
-  "resultsCount": "{{count}} players",
-  "emptyTitle": "No results",
-  "emptySubtitle": "Adjust the filters and try again.",
+  "searchButton": "Rechercher",
+  "loadingTitle": "Recherche en cours",
+  "errorTitle": "Erreur",
+  "errorSubtitle": "Une erreur s'est produite.",
+  "retryLabel": "Réessayer",
+  "resultsTitle": "Résultats",
+  "resultsCount": "{{count}} joueurs",
+  "emptyTitle": "Aucun résultat",
+  "emptySubtitle": "Ajustez les filtres et réessayez.",
   "table": {
-    "player": "Player",
-    "delay": "Delay",
-    "last": "Last time",
-    "next": "Next match"
+    "player": "Joueur",
+    "delay": "Retard",
+    "last": "Dernière fois",
+    "next": "Prochain match"
   }
 }

@@ -11,7 +11,7 @@
     "goal_disallowed_offside": "Gol annullato per la squadra {{team}} per fuorigioco di {{player}}"
   },
   "error": {
-    "generic": "Si e verificato un errore"
+    "generic": "Si è verificato un errore"
   },
   "halves": {
     "first": "Primo tempo",

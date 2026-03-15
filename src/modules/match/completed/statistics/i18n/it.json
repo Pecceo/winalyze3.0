@@ -3,7 +3,7 @@
   "loading": "Caricamento statistiche...",
   "empty": "Nessuna statistica disponibile",
   "error": {
-    "generic": "Si e verificato un errore"
+    "generic": "Si è verificato un errore"
   },
   "fields": {
     "possession": "Possesso",

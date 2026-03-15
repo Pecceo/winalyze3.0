@@ -1,0 +1,26 @@
+{
+  "disabled": "Funcionalidade temporariamente desativada",
+  "loading": "A carregar formações...",
+  "error": {
+    "generic": "Algo correu mal"
+  },
+  "subs": {
+    "loading": "A carregar substituições...",
+    "error": {
+      "generic": "Erro ao carregar substituições"
+    },
+    "empty": "Nenhuma substituição disponível",
+    "filter": {
+      "home": "Casa",
+      "away": "Fora",
+      "all": "Todas"
+    }
+  },
+  "modal": {
+    "close": "Fechar",
+    "openProfile": "Abrir perfil"
+  },
+  "captain": {
+    "short": "C"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "title": "Événements",
+  "disabled": "Fonctionnalité temporairement désactivée",
+  "loading": "Chargement des événements...",
+  "empty": "Aucun événement disponible",
+  "var": {
+    "label": "VAR",
+    "penalty_assigned": "Penalty accordé pour {{team}}",
+    "goal_disallowed_foul": "But refusé pour {{team}} à cause d'une faute de {{player}}",
+    "goal_disallowed_handball": "But refusé pour {{team}} à cause d'une main de {{player}}",
+    "goal_disallowed_offside": "But refusé pour {{team}} à cause d'un hors-jeu de {{player}}"
+  },
+  "error": {
+    "generic": "Une erreur s'est produite"
+  },
+  "halves": {
+    "first": "Première mi-temps",
+    "second": "Deuxième mi-temps"
+  }
+}

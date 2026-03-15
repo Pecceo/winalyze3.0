@@ -1,35 +1,35 @@
 {
-  "loading": "Loading referees...",
-  "disabled": "Feature temporarily disabled",
-  "empty": "No referee data available for this league",
-  "emptyNoStats": "Referee statistics are not available for this league",
-  "retry": "Retry",
+  "loading": "Schiedsrichter werden geladen...",
+  "disabled": "Funktion vorübergehend deaktiviert",
+  "empty": "Keine Schiedsrichterdaten für diese Liga verfügbar",
+  "emptyNoStats": "Schiedsrichterstatistiken sind für diese Liga nicht verfügbar",
+  "retry": "Wiederholen",
   "error": {
-    "generic": "Unable to load referees",
-    "league": "Unable to load league data",
-    "country": "League country not available",
-    "referees": "Error while loading referees",
-    "invalid": "Invalid referee data",
-    "timeout": "Connection is slow or the server is not responding"
+    "generic": "Schiedsrichter konnten nicht geladen werden",
+    "league": "Ligadaten konnten nicht geladen werden",
+    "country": "Land der Liga nicht verfügbar",
+    "referees": "Fehler beim Laden der Schiedsrichter",
+    "invalid": "Ungültige Schiedsrichterdaten",
+    "timeout": "Verbindung ist langsam oder der Server antwortet nicht"
   },
   "averages": {
-    "title": "League Averages",
+    "title": "Ligadurchschnitt",
     "fouls": "Fouls",
-    "yellow": "Yellow",
-    "red": "Red"
+    "yellow": "Gelb",
+    "red": "Rot"
   },
   "view": {
-    "discipline": "Discipline",
-    "results": "Results"
+    "discipline": "Disziplin",
+    "results": "Ergebnisse"
   },
   "table": {
-    "name": "Referee",
-    "matches": "Matches",
+    "name": "Schiedsrichter",
+    "matches": "Spiele",
     "fouls": "Fouls",
-    "yellow": "Yellow",
-    "red": "Red",
-    "homeWinPct": "% Home Win",
-    "drawPct": "Draw",
-    "awayWinPct": "% Away Win"
+    "yellow": "Gelb",
+    "red": "Rot",
+    "homeWinPct": "% Heimsieg",
+    "drawPct": "Unentschieden",
+    "awayWinPct": "% Auswärtssieg"
   }
 }

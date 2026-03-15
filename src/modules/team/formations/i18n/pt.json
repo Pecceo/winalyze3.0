@@ -1,30 +1,30 @@
 {
-  "title": "Ideal Formation",
+  "title": "Escalação Ideal",
   "module": "({{module}})",
-  "loading": "Loading ideal formation...",
+  "loading": "Carregando escalação ideal...",
   "empty": {
-    "title": "Formation unavailable",
-    "hint": "Not enough data yet to calculate the ideal formation. Try again later."
+    "title": "Escalação não disponível",
+    "hint": "Ainda não há dados suficientes para calcular a escalação ideal. Tente novamente mais tarde."
   },
   "error": {
-    "title": "Error loading",
-    "timeout": "The network might be slow. Check your connection and try again.",
-    "hint": "Something went wrong. Check your connection or try again."
+    "title": "Erro ao carregar",
+    "timeout": "A rede pode estar lenta. Verifique sua conexão e tente novamente.",
+    "hint": "Algo deu errado. Verifique sua conexão ou tente novamente."
   },
   "fallback": {
-    "playerName": "Unknown",
+    "playerName": "Desconhecido",
     "jerseyNumber": "?"
   },
   "captain": {
     "short": "C"
   },
   "a11y": {
-    "empty": "Formation empty state",
-    "error": "Formation error",
-    "retry": "Retry loading formation",
-    "playerLabel": "{{name}} number {{number}}",
-    "playerHint": "Tap to open the player profile",
-    "placeholder": "Formation position",
-    "skeleton": "Formation skeleton"
+    "empty": "Estado da escalação vazio",
+    "error": "Erro na escalação",
+    "retry": "Tentar carregar a escalação novamente",
+    "playerLabel": "{{name}} número {{number}}",
+    "playerHint": "Toque para abrir o perfil do jogador",
+    "placeholder": "Posição na escalação",
+    "skeleton": "Esqueleto da escalação"
   }
 }

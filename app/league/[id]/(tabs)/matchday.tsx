@@ -12,11 +12,13 @@ import { MatchdayScreen } from '@/modules/leagues/matchday';
 export default function LeagueMatchdayRoute() {
   const league = useLeagueContext();
   const leagueId = league?.leagueId;
+  const normalizedSubType = (league?.leagueData?.subType ?? '').trim().toLowerCase();
+  const isDomesticCup = normalizedSubType === 'domestic_cup';
 
   return (
     <LeagueTabFrame>
       {leagueId ? (
-        <MatchdayScreen leagueId={leagueId} />
+        <MatchdayScreen leagueId={leagueId} isDomesticCup={isDomesticCup} />
       ) : (
         <View style={styles.center}>
           <Text style={styles.message}>Lega non disponibile</Text>
@@ -28,5 +30,6 @@ export default function LeagueMatchdayRoute() {
 
 const styles = StyleSheet.create({
   center: { alignItems: 'center', flex: 1, justifyContent: 'center' },
+  // eslint-disable-next-line react-native/no-color-literals
   message: { color: '#E0E0E0' },
 });

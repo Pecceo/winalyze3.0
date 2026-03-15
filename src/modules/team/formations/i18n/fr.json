@@ -1,30 +1,30 @@
 {
-  "title": "Ideal Formation",
+  "title": "Formation Idéale",
   "module": "({{module}})",
-  "loading": "Loading ideal formation...",
+  "loading": "Chargement de la formation idéale...",
   "empty": {
-    "title": "Formation unavailable",
-    "hint": "Not enough data yet to calculate the ideal formation. Try again later."
+    "title": "Formation indisponible",
+    "hint": "Pas encore assez de données pour calculer la formation idéale. Réessayez plus tard."
   },
   "error": {
-    "title": "Error loading",
-    "timeout": "The network might be slow. Check your connection and try again.",
-    "hint": "Something went wrong. Check your connection or try again."
+    "title": "Erreur de chargement",
+    "timeout": "Le réseau pourrait être lent. Vérifiez votre connexion et réessayez.",
+    "hint": "Une erreur s'est produite. Vérifiez votre connexion ou réessayez."
   },
   "fallback": {
-    "playerName": "Unknown",
+    "playerName": "Inconnu",
     "jerseyNumber": "?"
   },
   "captain": {
     "short": "C"
   },
   "a11y": {
-    "empty": "Formation empty state",
-    "error": "Formation error",
-    "retry": "Retry loading formation",
-    "playerLabel": "{{name}} number {{number}}",
-    "playerHint": "Tap to open the player profile",
-    "placeholder": "Formation position",
-    "skeleton": "Formation skeleton"
+    "empty": "État de la formation vide",
+    "error": "Erreur de formation",
+    "retry": "Réessayer de charger la formation",
+    "playerLabel": "{{name}} numéro {{number}}",
+    "playerHint": "Appuyez pour ouvrir le profil du joueur",
+    "placeholder": "Position de la formation",
+    "skeleton": "Squelette de la formation"
   }
 }

@@ -1,7 +1,7 @@
 {
   "compare.header.title": "Confronta Squadre",
   "compare.loading": "Caricamento confronto...",
-  "compare.error": "Si e verificato un errore durante il caricamento dei dati",
+  "compare.error": "Si è verificato un errore durante il caricamento dei dati",
   "compare.error.dataUnavailable": "Dati delle squadre non disponibili",
   "compare.missingIds": "ID squadre mancanti",
   "compare.back": "Torna Indietro",
@@ -10,7 +10,7 @@
   "compare.tabs.analysis": "Analisi",
   "compare.formations.title": "Formazioni",
   "compare.empty.generic": "Nessun elemento disponibile.",
-  "compare.empty.leagues.hint": "Nessuna lega disponibile. Riprova piu tardi.",
+  "compare.empty.leagues.hint": "Nessuna lega disponibile. Riprova più tardi.",
   "compare.empty.teams.hint": "Nessuna squadra trovata per questa lega.",
   "compare.empty.filtered.hint": "Nessun risultato corrisponde al filtro.",
   "wizard.header.title": "Confronta Squadre",

@@ -1,0 +1,26 @@
+{
+  "title": "Statistiken",
+  "loading": "Statistiken werden geladen...",
+  "empty": "Keine Statistiken verfügbar",
+  "error": {
+    "generic": "Ein Fehler ist aufgetreten"
+  },
+  "fields": {
+    "possession": "Ballbesitz",
+    "shots": "Schüsse gesamt",
+    "shots_on_target": "Schüsse aufs Tor",
+    "shots_inside": "Schüsse im Strafraum",
+    "shots_outside": "Schüsse außerhalb",
+    "shots_blocked": "Geblockte Schüsse",
+    "shots_off": "Schüsse neben das Tor",
+    "corners": "Eckbälle",
+    "fouls": "Fouls",
+    "tackles": "Zweikämpfe",
+    "interceptions": "Abfangaktionen",
+    "offsides": "Abseits",
+    "throwins": "Einwürfe",
+    "yellow_cards": "Gelbe Karten",
+    "red_cards": "Rote Karten",
+    "saves": "Paraden"
+  }
+}

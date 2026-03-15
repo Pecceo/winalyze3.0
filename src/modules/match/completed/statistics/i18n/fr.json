@@ -1,0 +1,26 @@
+{
+  "title": "Statistiques",
+  "loading": "Chargement des statistiques...",
+  "empty": "Aucune statistique disponible",
+  "error": {
+    "generic": "Une erreur s'est produite"
+  },
+  "fields": {
+    "possession": "Possession",
+    "shots": "Tirs au total",
+    "shots_on_target": "Tirs cadrés",
+    "shots_inside": "Tirs dans la surface",
+    "shots_outside": "Tirs de l'extérieur",
+    "shots_blocked": "Tirs contrés",
+    "shots_off": "Tirs non cadrés",
+    "corners": "Corners",
+    "fouls": "Fautes",
+    "tackles": "Tacles",
+    "interceptions": "Interceptions",
+    "offsides": "Hors-jeux",
+    "throwins": "Touches",
+    "yellow_cards": "Cartons jaunes",
+    "red_cards": "Cartons rouges",
+    "saves": "Arrêts"
+  }
+}

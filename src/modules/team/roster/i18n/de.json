@@ -1,33 +1,33 @@
 {
   "filters": {
-    "all": "All",
+    "all": "Alle",
     "allShort": "A"
   },
   "roles": {
-    "goalkeeper": "Goalkeepers",
-    "defender": "Defenders",
-    "midfielder": "Midfielders",
-    "attacker": "Forwards",
+    "goalkeeper": "Torhüter",
+    "defender": "Verteidiger",
+    "midfielder": "Mittelfeldspieler",
+    "attacker": "Stürmer",
     "short": {
-      "goalkeeper": "G",
-      "defender": "D",
+      "goalkeeper": "TW",
+      "defender": "V",
       "midfielder": "M",
-      "attacker": "F"
+      "attacker": "S"
     }
   },
   "captain": {
     "short": "C"
   },
   "coach": {
-    "label": "Coach"
+    "label": "Trainer"
   },
-  "empty": "No players available",
-  "loading": "Loading roster...",
+  "empty": "Keine Spieler verfügbar",
+  "loading": "Kader wird geladen...",
   "error": {
-    "generic": "An error occurred"
+    "generic": "Ein Fehler ist aufgetreten"
   },
-  "retry": "Try again",
+  "retry": "Erneut versuchen",
   "hint": {
-    "openProfile": "Open player profile"
+    "openProfile": "Spielerprofil öffnen"
   }
 }

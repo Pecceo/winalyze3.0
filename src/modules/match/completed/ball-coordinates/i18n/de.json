@@ -1,0 +1,61 @@
+{
+  "disabled": "Schusskoordinaten nicht verfügbar",
+  "disabledSubtitle": "Diese Funktion ist für dieses Spiel vorübergehend deaktiviert.",
+  "loading": "Schusskoordinaten werden geladen...",
+  "error": {
+    "generic": "Die Schussdaten konnten nicht geladen werden.",
+    "tryAgain": "Bitte versuche es später noch einmal, während wir die Daten aktualisieren."
+  },
+  "tableMissing": {
+    "title": "Daten noch nicht synchronisiert",
+    "subtitle": "Die Schusskoordinaten sind für dieses Spiel noch nicht verfügbar. Schau bald wieder vorbei."
+  },
+  "empty": "Für dieses Spiel wurden keine Schüsse erfasst.",
+  "unknown": "Nicht verfügbar",
+  "outcome": {
+    "goal": "Tor",
+    "save": "Parade",
+    "miss": "Schuss daneben",
+    "block": "Schuss geblockt",
+    "post": "Pfosten",
+    "assisted": "Vorarbeit"
+  },
+  "situation": {
+    "freeKick": "Freistoß",
+    "setPiece": "Standardsituation",
+    "fastBreak": "Konter",
+    "corner": "Eckball",
+    "openPlay": "Aus dem Spiel",
+    "penalty": "Elfmeter"
+  },
+  "bodyPart": {
+    "head": "Kopf",
+    "leftFoot": "Linker Fuß",
+    "rightFoot": "Rechter Fuß",
+    "chest": "Brust",
+    "other": "Andere"
+  },
+  "modal": {
+    "player": "Spieler",
+    "team": "Team",
+    "minute": "Minute",
+    "situation": "Situation",
+    "bodyPart": "Körperteil",
+    "goalMouth": "Tor",
+    "close": "Schließen"
+  },
+  "navigator": {
+    "prev": "Vorheriger Schuss",
+    "next": "Nächster Schuss",
+    "label": "Schuss {x} von {y}"
+  },
+  "filters": {
+    "home": "Heim",
+    "away": "Auswärts"
+  },
+  "a11y": {
+    "marker": "Schuss in Minute {m}, Ergebnis {o}",
+    "modalOpened": "Schussdetails geöffnet",
+    "modalClosed": "Schussdetails geschlossen"
+  }
+}

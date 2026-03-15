@@ -1,66 +1,66 @@
 {
-  "title": "Team Statistics",
+  "title": "Mannschaftsstatistiken",
   "heatmap": {
-    "title": "Shot Heatmap",
+    "title": "Schuss-Heatmap",
     "origins": {
-      "title": "Shot origins",
-      "left": "Left",
-      "center": "Center",
-      "right": "Right"
+      "title": "Schussherkunft",
+      "left": "Links",
+      "center": "Mitte",
+      "right": "Rechts"
     },
     "area": {
-      "inside": "Inside box",
-      "outside": "Outside box"
+      "inside": "Im Strafraum",
+      "outside": "Außerhalb"
     }
   },
   "filters": {
-    "all": "General",
-    "home": "Home",
-    "away": "Away"
+    "all": "Allgemein",
+    "home": "Heim",
+    "away": "Auswärts"
   },
-  "empty": "No data available.",
+  "empty": "Keine Daten verfügbar.",
   "groups": {
-    "general": "General",
-    "shots": "Shots",
+    "general": "Allgemein",
+    "shots": "Schüsse",
     "fouls": "Fouls",
-    "cards": "Cards",
-    "defense": "Defense"
+    "cards": "Karten",
+    "defense": "Abwehr"
   },
   "legend": {
-    "positive": "Green: first for (for/possession) or last for (against).",
-    "negative": "Red: last for (for/possession) or first for (against)."
+    "positive": "Grün: Top Platzierung (Erzielt/Ballbesitz) oder niedrigste (Kassiert).",
+    "negative": "Rot: Niedrigste Platzierung (Erzielt/Ballbesitz) oder Top (Kassiert)."
   },
-  "error": "An error occurred.",
-  "errorHelper": "Check your connection and try again. If the problem persists, try later.",
-  "retry": "Retry",
+  "error": "Ein Fehler ist aufgetreten.",
+  "errorHelper": "Überprüfe deine Verbindung und versuche es erneut. Falls das Problem weiterhin besteht, versuche es später noch einmal.",
+  "retry": "Wiederholen",
   "shotZone": {
-    "total": "Total shots"
+    "total": "Gesamtschüsse"
   },
   "labels": {
-    "possession": "Average possession",
-    "shotsFor": "Shots for",
-    "shotsAgainst": "Shots against",
-    "shotsOnFor": "Shots on target (for)",
-    "shotsOnAgainst": "Shots on target (against)",
-    "shotsOffFor": "Shots off target (for)",
-    "shotsOffAgainst": "Shots off target (against)",
-    "cornersFor": "Corners for",
-    "cornersAgainst": "Corners against",
-    "foulsFor": "Fouls committed",
-    "foulsAgainst": "Fouls suffered",
-    "offsidesFor": "Offsides for",
-    "offsidesAgainst": "Offsides against",
-    "yellowFor": "Yellow cards for",
-    "yellowAgainst": "Yellow cards against",
-    "redFor": "Red cards for",
-    "redAgainst": "Red cards against",
-    "savesFor": "Saves for",
-    "savesAgainst": "Saves against",
-    "tacklesFor": "Tackles for",
-    "tacklesAgainst": "Tackles against",
-    "interceptionsFor": "Interceptions for",
-    "interceptionsAgainst": "Interceptions against",
-    "throwinsFor": "Throw-ins for",
-    "throwinsAgainst": "Throw-ins against"
+    "possession": "Durchschn. Ballbesitz",
+    "shotsFor": "Schüsse (dafür)",
+    "shotsAgainst": "Schüsse (dagegen)",
+    "shotsOnFor": "Schüsse aufs Tor (dafür)",
+    "shotsOnAgainst": "Schüsse aufs Tor (dagegen)",
+    "shotsOffFor": "Schüsse neben das Tor (dafür)",
+    "shotsOffAgainst": "Schüsse neben das Tor (dagegen)",
+    "cornersFor": "Eckbälle (dafür)",
+    "cornersAgainst": "Eckbälle (dagegen)",
+    "foulsFor": "Begangene Fouls",
+    "foulsAgainst": "Erlittene Fouls",
+    "offsidesFor": "Abseits (dafür)",
+    "offsidesAgainst": "Abseits (dagegen)",
+    "yellowFor": "Gelbe Karten (dafür)",
+    "yellowAgainst": "Gelbe Karten (dagegen)",
+    "redFor": "Rote Karten (dafür)",
+    "redAgainst": "Rote Karten (dagegen)",
+    "savesFor": "Paraden (dafür)",
+    "savesAgainst": "Paraden (dagegen)",
+    "tacklesFor": "Zweikämpfe (dafür)",
+    "tacklesAgainst": "Zweikämpfe (dagegen)",
+    "interceptionsFor": "Abfangaktionen (dafür)",
+    "interceptionsAgainst": "Abfangaktionen (dagegen)",
+    "throwinsFor": "Einwürfe (dafür)",
+    "throwinsAgainst": "Einwürfe (dagegen)"
   }
 }

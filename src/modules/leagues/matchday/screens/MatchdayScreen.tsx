@@ -31,9 +31,70 @@ import { md, registerMatchdayI18n } from '../i18n/register';
 
 export interface MatchdayScreenProps {
   leagueId: string;
+  isDomesticCup?: boolean;
 }
 
-export function MatchdayScreen({ leagueId }: MatchdayScreenProps) {
+const DOMESTIC_CUP_ROUND_I18N_KEYS: Record<string, string> = {
+  'extra preliminary round': 'extraPreliminaryRound',
+  'preliminary round': 'preliminaryRound',
+  'preliminary round replay': 'preliminaryRoundReplays',
+  'preliminary round replays': 'preliminaryRoundReplays',
+  '1st round qualifying': 'round1Qualifying',
+  '2nd round qualifying': 'round2Qualifying',
+  '3rd round qualifying': 'round3Qualifying',
+  '4th round qualifying': 'round4Qualifying',
+  '5th round qualifying': 'round5Qualifying',
+  'first round qualifying': 'round1Qualifying',
+  'second round qualifying': 'round2Qualifying',
+  'third round qualifying': 'round3Qualifying',
+  'fourth round qualifying': 'round4Qualifying',
+  'fifth round qualifying': 'round5Qualifying',
+  '1st round': 'round1',
+  '2nd round': 'round2',
+  '3rd round': 'round3',
+  '4th round': 'round4',
+  '5th round': 'round5',
+  'first round': 'round1',
+  'second round': 'round2',
+  'third round': 'round3',
+  'fourth round': 'round4',
+  'fifth round': 'round5',
+  'round 1': 'round1Generic',
+  'round 2': 'round2Generic',
+  'round 3': 'round3Generic',
+  'round 4': 'round4Generic',
+  'round 5': 'round5Generic',
+  'round one': 'round1Generic',
+  'round two': 'round2Generic',
+  'round three': 'round3Generic',
+  'round four': 'round4Generic',
+  'round five': 'round5Generic',
+  '8th final': 'eighthFinals',
+  '8th finals': 'eighthFinals',
+  quarterfinal: 'quarterFinals',
+  quarterfinals: 'quarterFinals',
+  'quarter final': 'quarterFinals',
+  'quarter-finals': 'quarterFinals',
+  'quarter finals': 'quarterFinals',
+  semifinal: 'semiFinals',
+  semifinals: 'semiFinals',
+  'semi final': 'semiFinals',
+  'semi-finals': 'semiFinals',
+  'semi finals': 'semiFinals',
+  final: 'final',
+};
+
+function normalizeDomesticCupRoundKey(round: string): string {
+  return round
+    .trim()
+    .toLowerCase()
+    .replace(/[._-]+/g, ' ')
+    .replace(/[()]/g, ' ')
+    .replace(/\bround of 16\b/g, '8th finals')
+    .replace(/\s+/g, ' ');
+}
+
+export function MatchdayScreen({ leagueId, isDomesticCup = false }: MatchdayScreenProps) {
   registerMatchdayI18n();
   const theme = useAppTheme();
   const [selectedRound, setSelectedRound] = useState('');
@@ -135,10 +196,12 @@ export function MatchdayScreen({ leagueId }: MatchdayScreenProps) {
     return next;
   }, [theme]);
 
-  const roundsQ = useRounds(leagueId, { enabled });
-  const defaultRoundQ = useDefaultRound(leagueId, { enabled });
+  const queryMode = isDomesticCup ? 'domestic_cup' : 'classic';
+  const roundsQ = useRounds(leagueId, { enabled, mode: queryMode });
+  const defaultRoundQ = useDefaultRound(leagueId, { enabled, mode: queryMode });
   const fixturesQ = useFixtures(leagueId, selectedRound, {
     ...(enabled !== undefined ? { enabled } : {}),
+    mode: queryMode,
     ...(roundsQ.data ? { roundsHint: roundsQ.data } : {}),
   });
 
@@ -156,22 +219,21 @@ export function MatchdayScreen({ leagueId }: MatchdayScreenProps) {
   // Helper per etichetta coerente dei round: se numerico puro, prefissa "Giornata"
   const formatRoundLabel = (round: string) => {
     const trimmed = round.trim();
+    if (isDomesticCup) {
+      const normalizedKey = normalizeDomesticCupRoundKey(trimmed);
+      const translationKey = DOMESTIC_CUP_ROUND_I18N_KEYS[normalizedKey];
+      if (!translationKey) return trimmed;
+      return md(`roundNames.${translationKey}`, trimmed);
+    }
     return /^\d+$/.test(trimmed)
       ? md('roundNumberLabel', 'Giornata {{round}}', { round: trimmed })
       : round;
   };
 
-  // Lista round da mostrare nel dropdown: "sticky" del selezionato
+  // Lista round da mostrare nel dropdown: mantiene l'ordine naturale.
   const displayedRounds = useMemo(() => {
-    const all = (roundsQ.data ?? []).filter((round): round is string => typeof round === 'string');
-    if (!selectedRound) return all;
-
-    const hasSelected = all.includes(selectedRound);
-    if (!hasSelected) return all;
-
-    const rest = all.filter((r: string) => r !== selectedRound);
-    return [selectedRound, ...rest];
-  }, [roundsQ.data, selectedRound]);
+    return (roundsQ.data ?? []).filter((round): round is string => typeof round === 'string');
+  }, [roundsQ.data]);
 
   // Stato di refreshing: fetching in corso ma non primo loading
   const refreshing = useMemo(() => {
@@ -227,7 +289,9 @@ export function MatchdayScreen({ leagueId }: MatchdayScreenProps) {
 
   const roundLabel = selectedRound
     ? formatRoundLabel(selectedRound)
-    : md('selectRound', 'Seleziona giornata');
+    : isDomesticCup
+      ? md('selectRoundCup', 'Seleziona turno')
+      : md('selectRound', 'Seleziona giornata');
 
   return (
     <View style={styles.container}>
@@ -360,7 +424,7 @@ export function MatchdayScreen({ leagueId }: MatchdayScreenProps) {
               title={
                 selectedRound
                   ? md('emptyForRound', 'Nessuna partita disponibile per la {{round}}', {
-                      round: selectedRound,
+                      round: formatRoundLabel(selectedRound),
                     })
                   : md('empty', 'Nessuna partita disponibile per questa giornata')
               }
@@ -371,6 +435,8 @@ export function MatchdayScreen({ leagueId }: MatchdayScreenProps) {
             matches={
               fixturesQ.data as unknown as import('../components/MatchdayMatches').MatchMini[]
             }
+            groupByDay={!isDomesticCup}
+            showDateBeforeTime={isDomesticCup}
             onNavigate={(mid) => {
               track('Leagues.Matchday.Navigate.Match', { leagueId, matchId: mid });
               router.push(`/match/${mid}`);

@@ -1,0 +1,26 @@
+{
+  "disabled": "Funktion vorübergehend deaktiviert",
+  "loading": "Aufstellungen werden geladen...",
+  "error": {
+    "generic": "Etwas ist schiefgelaufen"
+  },
+  "subs": {
+    "loading": "Auswechslungen werden geladen...",
+    "error": {
+      "generic": "Fehler beim Laden der Auswechslungen"
+    },
+    "empty": "Keine Auswechslungen verfügbar",
+    "filter": {
+      "home": "Heim",
+      "away": "Auswärts",
+      "all": "Alle"
+    }
+  },
+  "modal": {
+    "close": "Schließen",
+    "openProfile": "Profil öffnen"
+  },
+  "captain": {
+    "short": "C"
+  }
+}

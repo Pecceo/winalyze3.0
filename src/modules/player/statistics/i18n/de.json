@@ -1,62 +1,62 @@
 {
-  "loading": "Loading statistics...",
-  "empty": "No data available",
+  "loading": "Statistiken werden geladen...",
+  "empty": "Keine Daten verfügbar",
   "error": {
-    "generic": "An error occurred"
+    "generic": "Ein Fehler ist aufgetreten"
   },
-  "retry": "Try again",
+  "retry": "Erneut versuchen",
   "filters": {
-    "all": "All",
-    "home": "Home",
-    "away": "Away"
+    "all": "Alle",
+    "home": "Heim",
+    "away": "Auswärts"
   },
   "toggle": {
-    "avg": "Average"
+    "avg": "Durchschnitt"
   },
   "suggest": {
-    "filter": "Change filter",
-    "per90": "Disable per90"
+    "filter": "Filter ändern",
+    "per90": "Pro 90 Min deaktivieren"
   },
   "fallback": {
-    "per90ToAvg": "Per90 data not available: showing average"
+    "per90ToAvg": "Pro 90 Min Daten nicht verfügbar: Durchschnitt wird angezeigt"
   },
   "sections": {
-    "offensive": "Offense",
-    "passing": "Passing",
-    "duels": "Duels",
-    "defense": "Defense",
-    "goalkeeper": "Goalkeeper"
+    "offensive": "Offensive",
+    "passing": "Passspiel",
+    "duels": "Zweikämpfe",
+    "defense": "Defensive",
+    "goalkeeper": "Torhüter"
   },
   "fields": {
-    "shots_total": "Total Shots",
-    "shots_on_target": "Shots on Target",
-    "shots_off_target": "Shots off Target",
-    "key_passes": "Key Passes",
-    "accurate_passes": "Accurate Passes",
-    "accurate_passes_percentage": "Pass Accuracy",
-    "passes": "Passes",
-    "passes_in_final_third": "Final Third Passes",
-    "dribble_attemps": "Dribbles Attempted",
-    "successful_dribbles": "Successful Dribbles",
-    "dribbled_past": "Dribbled Past",
-    "interceptions": "Interceptions",
-    "tackles": "Tackles",
-    "tackles_won": "Tackles Won",
-    "tackles_won_percentage": "Tackles Won %",
-    "total_duels": "Total Duels",
-    "duels_won": "Duels Won",
-    "duels_lost": "Duels Lost",
-    "areals_won": "Aerials Won",
-    "areals_lost": "Aerials Lost",
-    "areals_won_percentage": "Aerials Won %",
+    "shots_total": "Schüsse gesamt",
+    "shots_on_target": "Schüsse aufs Tor",
+    "shots_off_target": "Schüsse neben das Tor",
+    "key_passes": "Schlüsselpässe",
+    "accurate_passes": "Angekommene Pässe",
+    "accurate_passes_percentage": "Passgenauigkeit %",
+    "passes": "Pässe",
+    "passes_in_final_third": "Pässe ins letzte Drittel",
+    "dribble_attemps": "Dribblingversuche",
+    "successful_dribbles": "Erfolgreiche Dribblings",
+    "dribbled_past": "Ausgedribbelt",
+    "interceptions": "Abfangaktionen",
+    "tackles": "Zweikämpfe",
+    "tackles_won": "Gewonnene Zweikämpfe",
+    "tackles_won_percentage": "Gewonnene Zweikämpfe %",
+    "total_duels": "Zweikämpfe gesamt",
+    "duels_won": "Gewonnene Duelle",
+    "duels_lost": "Verlorene Duelle",
+    "areals_won": "Gewonnene Kopfballduelle",
+    "areals_lost": "Verlorene Kopfballduelle",
+    "areals_won_percentage": "Gewonnene Kopfballduelle %",
     "fouls": "Fouls",
-    "fouls_drawn": "Fouls Drawn",
-    "long_balls": "Long Balls",
-    "long_balls_won": "Long Balls Won",
-    "long_balls_percentage": "Long Balls %",
-    "backward_passes": "Back Passes",
-    "possession_lost": "Possession Lost",
-    "ball_recovery": "Ball Recoveries",
-    "saves": "Saves"
+    "fouls_drawn": "Gefoult worden",
+    "long_balls": "Lange Bälle",
+    "long_balls_won": "Angekommene lange Bälle",
+    "long_balls_percentage": "Lange Bälle %",
+    "backward_passes": "Rückpässe",
+    "possession_lost": "Ballverluste",
+    "ball_recovery": "Balleroberungen",
+    "saves": "Paraden"
   }
 }

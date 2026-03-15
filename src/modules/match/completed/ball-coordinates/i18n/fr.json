@@ -1,0 +1,61 @@
+{
+  "disabled": "Coordonnées de tirs indisponibles",
+  "disabledSubtitle": "La fonctionnalité est temporairement désactivée pour ce match.",
+  "loading": "Chargement des coordonnées de tirs...",
+  "error": {
+    "generic": "Nous n'avons pas pu charger les données de tirs.",
+    "tryAgain": "Veuillez réessayer plus tard pendant que nous mettons à jour les données."
+  },
+  "tableMissing": {
+    "title": "Données non encore synchronisées",
+    "subtitle": "Les coordonnées de tirs ne sont pas encore disponibles pour ce match. Revenez bientôt."
+  },
+  "empty": "Aucun tir n'a été enregistré pour ce match.",
+  "unknown": "Indisponible",
+  "outcome": {
+    "goal": "But",
+    "save": "Arrêt",
+    "miss": "Tir non cadré",
+    "block": "Tir contré",
+    "post": "Poteau",
+    "assisted": "Passe décisive"
+  },
+  "situation": {
+    "freeKick": "Coup franc",
+    "setPiece": "Coup de pied arrêté",
+    "fastBreak": "Contre-attaque",
+    "corner": "Corner",
+    "openPlay": "Dans le jeu",
+    "penalty": "Penalty"
+  },
+  "bodyPart": {
+    "head": "Tête",
+    "leftFoot": "Pied gauche",
+    "rightFoot": "Pied droit",
+    "chest": "Poitrine",
+    "other": "Autre"
+  },
+  "modal": {
+    "player": "Joueur",
+    "team": "Équipe",
+    "minute": "Minute",
+    "situation": "Situation",
+    "bodyPart": "Partie du corps",
+    "goalMouth": "But",
+    "close": "Fermer"
+  },
+  "navigator": {
+    "prev": "Tir précédent",
+    "next": "Tir suivant",
+    "label": "Tir {x} sur {y}"
+  },
+  "filters": {
+    "home": "Domicile",
+    "away": "Extérieur"
+  },
+  "a11y": {
+    "marker": "Tir à la minute {m}, résultat {o}",
+    "modalOpened": "Détails du tir ouverts",
+    "modalClosed": "Détails du tir fermés"
+  }
+}

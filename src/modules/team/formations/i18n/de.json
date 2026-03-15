@@ -1,30 +1,30 @@
 {
-  "title": "Ideal Formation",
+  "title": "Ideale Aufstellung",
   "module": "({{module}})",
-  "loading": "Loading ideal formation...",
+  "loading": "Ideale Aufstellung wird geladen...",
   "empty": {
-    "title": "Formation unavailable",
-    "hint": "Not enough data yet to calculate the ideal formation. Try again later."
+    "title": "Aufstellung nicht verfügbar",
+    "hint": "Noch nicht genügend Daten vorhanden, um die ideale Aufstellung zu berechnen. Versuche es später erneut."
   },
   "error": {
-    "title": "Error loading",
-    "timeout": "The network might be slow. Check your connection and try again.",
-    "hint": "Something went wrong. Check your connection or try again."
+    "title": "Ladefehler",
+    "timeout": "Die Verbindung könnte langsam sein. Überprüfe deine Verbindung und versuche es erneut.",
+    "hint": "Etwas ist schiefgelaufen. Überprüfe deine Verbindung oder versuche es erneut."
   },
   "fallback": {
-    "playerName": "Unknown",
+    "playerName": "Unbekannt",
     "jerseyNumber": "?"
   },
   "captain": {
     "short": "C"
   },
   "a11y": {
-    "empty": "Formation empty state",
-    "error": "Formation error",
-    "retry": "Retry loading formation",
-    "playerLabel": "{{name}} number {{number}}",
-    "playerHint": "Tap to open the player profile",
-    "placeholder": "Formation position",
-    "skeleton": "Formation skeleton"
+    "empty": "Aufstellung leer",
+    "error": "Aufstellungsfehler",
+    "retry": "Aufstellung erneut laden",
+    "playerLabel": "{{name}} Nummer {{number}}",
+    "playerHint": "Tippen, um das Spielerprofil zu öffnen",
+    "placeholder": "Aufstellungsposition",
+    "skeleton": "Aufstellung wird geladen"
   }
 }

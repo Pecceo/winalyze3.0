@@ -34,6 +34,8 @@ const withAlpha = (hex: string, alpha: number): string => {
 export default function LeagueTabsLayout() {
   const theme = useAppTheme();
   const league = useLeagueContext();
+  const normalizedSubType = (league?.leagueData?.subType ?? '').trim().toLowerCase();
+  const isDomesticCup = normalizedSubType === 'domestic_cup';
   const backgroundColor = normalizeHexColor(league?.leagueData?.backgroundColor);
   const textColor = normalizeHexColor(league?.leagueData?.textColor);
   const activeTint = textColor ?? theme.colors.textPrimary;
@@ -63,8 +65,17 @@ export default function LeagueTabsLayout() {
       }}
     >
       <TopTabs.Screen name="matchday" options={{ title: ld('tabs.matchday', 'Giornata') }} />
-      <TopTabs.Screen name="standings" options={{ title: ld('tabs.standings', 'Classifica') }} />
-      <TopTabs.Screen name="teams" options={{ title: ld('tabs.teams', 'Squadre') }} />
+      {!isDomesticCup ? (
+        <TopTabs.Screen
+          name="standings"
+          options={{
+            title: ld('tabs.standings', 'Classifica'),
+          }}
+        />
+      ) : null}
+      {!isDomesticCup ? (
+        <TopTabs.Screen name="teams" options={{ title: ld('tabs.teams', 'Squadre') }} />
+      ) : null}
       <TopTabs.Screen name="statistics" options={{ title: ld('tabs.statistics', 'Statistiche') }} />
       <TopTabs.Screen
         name="performance"
@@ -75,7 +86,9 @@ export default function LeagueTabsLayout() {
         name="predictions"
         options={{ title: ld('tabs.predictions', 'Pronostici') }}
       />
-      <TopTabs.Screen name="research" options={{ title: ld('tabs.research', 'Ricerca') }} />
+      {!isDomesticCup ? (
+        <TopTabs.Screen name="research" options={{ title: ld('tabs.research', 'Ricerca') }} />
+      ) : null}
       <TopTabs.Screen name="quotes" options={{ title: ld('tabs.quotes', 'Quote') }} />
     </TopTabs>
   );

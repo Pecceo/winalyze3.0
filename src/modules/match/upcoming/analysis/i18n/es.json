@@ -1,0 +1,66 @@
+{
+  "loading": "Cargando análisis...",
+  "error": {
+    "timeout": "Tiempo de espera agotado al cargar los datos. Vuelve a intentarlo más tarde.",
+    "generic": "Se produjo un error al cargar los datos"
+  },
+  "uiTitles": {
+    "mode": "Modo de análisis",
+    "filter": "Filtro de partidos",
+    "stats": "Estadísticas",
+    "lineHint": "Selecciona la línea para filtrar partidos"
+  },
+  "modes": {
+    "uoTeam": "U/O Equipo",
+    "uoMatch": "U/O Partido",
+    "oneXtwo": "1X2"
+  },
+  "filters": {
+    "location": {
+      "all": "Todos",
+      "homeAway": "Local/Visitante"
+    }
+  },
+  "stats": {
+    "tiriTotali": "Tiros Totales",
+    "tiriInPorta": "Tiros a Puerta",
+    "falli": "Faltas",
+    "contrasti": "Entradas",
+    "fuorigioco": "Fueras de Juego",
+    "corner": "Saques de Esquina",
+    "gialli": "Tarjetas Amarillas",
+    "rossi": "Tarjetas Rojas",
+    "parate": "Paradas",
+    "possesso": "Posesión"
+  },
+  "labels": {
+    "linea": "Línea",
+    "lineaPlaceholder": "ej. 6.5",
+    "lineaPlaceholderPossesso": "ej. 60.5%",
+    "superata": "Línea superada",
+    "vittoria": "Victoria",
+    "tutte": "Todos",
+    "casa": "Local",
+    "trasferta": "Visitante",
+    "partita": "Partido",
+    "na": "N/D",
+    "vs": "VS",
+    "retry": "Reintentar",
+    "incrementa": "Aumentar",
+    "decrementa": "Disminuir",
+    "effettuati": "A favor",
+    "subiti": "En contra"
+  },
+  "empty": {
+    "message": "No se encontraron partidos con estos filtros. Intenta cambiar el modo/estadística o desactivar Local/Visitante.",
+    "reset": "Restablecer filtros"
+  },
+  "pagination": {
+    "prev": "Página anterior",
+    "prevShort": "← Ant",
+    "page": "Página",
+    "next": "Página siguiente",
+    "nextShort": "Sig →"
+  },
+  "date": { "format": "dd/MM/yy" }
+}

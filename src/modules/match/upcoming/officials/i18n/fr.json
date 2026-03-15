@@ -1,0 +1,46 @@
+{
+  "title": "Compositions",
+  "officialTitle": "Compositions confirmées",
+  "frequentTitle": "Compositions possibles",
+  "formation": {
+    "vs": "vs"
+  },
+  "loading": {
+    "lineups": "Chargement des compositions..."
+  },
+  "error": {
+    "generic": "Une erreur est survenue"
+  },
+  "disabled": "Fonctionnalité temporairement désactivée",
+  "empty": "Données non disponibles pour ce match",
+  "noFormation": "Composition non disponible",
+  "unavailable": {
+    "title": "Indisponibles",
+    "countTitle": "Indisponibles",
+    "none": "Aucun joueur indisponible",
+    "unknownPlayer": "Inconnu",
+    "defaultReason": "Indisponible",
+    "unknownJersey": "?",
+    "loading": "Chargement des indisponibles...",
+    "filter": {
+      "home": "Domicile",
+      "away": "Extérieur"
+    },
+    "reason": {
+      "injury": "Blessure",
+      "suspended": "Suspendu",
+      "unavailable": "Indisponible"
+    }
+  },
+  "playerStats": {
+    "title": "Statistiques du joueur",
+    "loading": "Chargement des statistiques...",
+    "error": "Une erreur est survenue",
+    "rating": "Note moyenne",
+    "goals": "Buts totaux",
+    "assists": "Passes décisives totales",
+    "minutes": "Minutes moyennes",
+    "empty": "Aucune donnée disponible",
+    "close": "Fermer"
+  }
+}

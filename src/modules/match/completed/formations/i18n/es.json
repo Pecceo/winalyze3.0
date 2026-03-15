@@ -1,0 +1,26 @@
+{
+  "disabled": "Función temporalmente deshabilitada",
+  "loading": "Cargando formaciones...",
+  "error": {
+    "generic": "Algo salió mal"
+  },
+  "subs": {
+    "loading": "Cargando sustituciones...",
+    "error": {
+      "generic": "Error al cargar las sustituciones"
+    },
+    "empty": "No hay sustituciones disponibles",
+    "filter": {
+      "home": "Local",
+      "away": "Visitante",
+      "all": "Todas"
+    }
+  },
+  "modal": {
+    "close": "Cerrar",
+    "openProfile": "Abrir perfil"
+  },
+  "captain": {
+    "short": "C"
+  }
+}

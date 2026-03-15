@@ -6,7 +6,7 @@
     "retry": "Riprova"
   },
   "form": {
-    "title": "Forma (ultime 5)",
+    "title": "Stato di forma (ultime 5)",
     "summary": "{{wins}}V {{draws}}N {{losses}}P",
     "empty": "Dati forma non disponibili"
   },
@@ -37,10 +37,10 @@
       "shotsFor": "Tiri effettuati",
       "shotsAgainst": "Tiri subiti",
       "shotsOnFor": "Tiri in porta effettuati",
-      "cornersFor": "Calci d'angolo",
+      "cornersFor": "Calci d'angolo a favore",
       "foulsFor": "Falli commessi",
-      "yellowFor": "Gialli ricevuti",
-      "redFor": "Rossi ricevuti"
+      "yellowFor": "Cartellini gialli",
+      "redFor": "Cartellini rossi"
     }
   },
   "leaders": {
@@ -52,14 +52,14 @@
     "rating": "Miglior valutazione",
     "ratingSuffix": "voto",
     "matches": "in {{count}} partite",
-    "empty": "Dato non disponibile"
+    "empty": "Dati non disponibili"
   },
   "insights": {
-    "title": "Insight Statistici",
+    "title": "Insight statistici",
     "subject": "La squadra",
     "template": "{{subject}} ha {{verb}} {{window}}{{context}} ({{sample}} vs {{season}} di media stagionale)",
     "context": {
-      "general": "generale",
+      "general": "in generale",
       "home": "in casa",
       "away": "in trasferta"
     },
@@ -98,6 +98,6 @@
     }
   },
   "next": {
-    "title": "Prossima Partita"
+    "title": "Prossima partita"
   }
 }

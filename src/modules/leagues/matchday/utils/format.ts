@@ -8,6 +8,7 @@ import { getLocale } from '@/core/i18n';
 const MAX_CACHE = 500;
 const headerCache = new Map<string, string>();
 const timeCache = new Map<string, string>();
+const dateTimeCache = new Map<string, string>();
 
 function setWithBound(cache: Map<string, string>, key: string, value: string) {
   if (cache.size > MAX_CACHE) {
@@ -78,5 +79,23 @@ export function formatKickoffTime(dateISO: string, locale?: string): string {
   if (Number.isNaN(d.getTime())) return '--:--';
   const formatted = d.toLocaleTimeString(normalizedLocale, { hour: '2-digit', minute: '2-digit' });
   setWithBound(timeCache, key, formatted);
+  return formatted;
+}
+
+function pad2(value: number): string {
+  return String(value).padStart(2, '0');
+}
+
+export function formatKickoffDateTimeCompact(dateISO: string, locale?: string): string {
+  const normalizedLocale = normalizeDateLocale(locale);
+  const key = `${normalizedLocale}|${dateISO}`;
+  const cached = dateTimeCache.get(key);
+  if (cached) return cached;
+
+  const d = new Date(dateISO);
+  if (Number.isNaN(d.getTime())) return '--:--';
+
+  const formatted = `${pad2(d.getDate())}-${pad2(d.getMonth() + 1)} - ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+  setWithBound(dateTimeCache, key, formatted);
   return formatted;
 }

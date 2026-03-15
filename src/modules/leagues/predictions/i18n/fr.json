@@ -1,15 +1,15 @@
 {
   "header": {
-    "title": "Next matchday predictions",
-    "subtitle": "Upcoming matchday",
-    "round": "Round {{round}}"
+    "title": "Pronostics de la prochaine journée",
+    "subtitle": "Prochaine journée disponible",
+    "round": "Journée {{round}}"
   },
   "actions": {
-    "show": "Show predictions",
-    "hide": "Hide predictions"
+    "show": "Afficher les pronostics",
+    "hide": "Masquer les pronostics"
   },
   "card": {
-    "toggleHint": "Show or hide predictions for this match",
+    "toggleHint": "Afficher ou masquer les pronostics pour ce match",
     "summary": {
       "win": "🟢 {{count}}",
       "loss": "🔴 {{count}}",
@@ -17,50 +17,50 @@
     }
   },
   "round": {
-    "select": "Select round",
-    "prev": "Select previous round",
-    "next": "Select next round",
-    "hint": "Open the dropdown to choose the round",
-    "menu": "Round menu",
-    "selectItem": "Select {{round}}"
+    "select": "Sélectionner la journée",
+    "prev": "Sélectionner la journée précédente",
+    "next": "Sélectionner la journée suivante",
+    "hint": "Ouvrir la liste déroulante pour choisir la journée",
+    "menu": "Menu des journées",
+    "selectItem": "Sélectionner {{round}}"
   },
   "filters": {
     "risk": {
-      "title": "Risk filter",
-      "safe": "Safe",
-      "risky": "Risky",
-      "crazy": "Crazy"
+      "title": "Filtre de risque",
+      "safe": "Sécurisé",
+      "risky": "Risqué",
+      "crazy": "Fou"
     },
     "scope": {
-      "title": "Category",
-      "player": "Player",
-      "team": "Team",
+      "title": "Catégorie",
+      "player": "Joueur",
+      "team": "Équipe",
       "match": "Match"
     },
     "team": {
-      "title": "Team",
-      "selectA11y": "Filter predictions by {{team}}"
+      "title": "Équipe",
+      "selectA11y": "Filtrer les pronostics par {{team}}"
     },
     "hints": {
-      "selectRisk": "Select Safe, Risky or Crazy to view predictions.",
-      "selectScope": "Select Player, Team or Match to view filtered predictions."
+      "selectRisk": "Sélectionnez Sécurisé, Risqué ou Fou pour afficher les pronostics.",
+      "selectScope": "Sélectionnez Joueur, Équipe ou Match pour afficher les pronostics filtrés."
     }
   },
   "status": {
-    "live": "Live",
-    "finished": "Final"
+    "live": "En direct",
+    "finished": "Terminé"
   },
   "states": {
-    "loadingMatches": "Loading fixtures...",
-    "loadingPredictions": "Generating predictions...",
-    "emptyMatches": "No matches available for the selected round",
-    "emptyPredictions": "No predictions available for this match",
-    "emptyFiltered": "No predictions available for the selected filter",
-    "errorMatches": "Unable to load fixtures for the selected round",
-    "errorPredictions": "Unable to generate predictions for this match",
-    "disabled": "Feature temporarily disabled"
+    "loadingMatches": "Chargement des matchs...",
+    "loadingPredictions": "Génération des pronostics...",
+    "emptyMatches": "Aucun match disponible pour la journée sélectionnée",
+    "emptyPredictions": "Aucun pronostic disponible pour ce match",
+    "emptyFiltered": "Aucun pronostic disponible pour le filtre sélectionné",
+    "errorMatches": "Impossible de charger les matchs de la journée sélectionnée",
+    "errorPredictions": "Impossible de générer des pronostics pour ce match",
+    "disabled": "Fonctionnalité temporairement désactivée"
   },
   "disclaimer": {
-    "lines": "Proposed lines are statistical hypotheses: they are not real bookmaker lines and are not certainties. If you find the same line, the estimated probability is the one shown here."
+    "lines": "Les lignes proposées sont des hypothèses statistiques : elles ne sont pas de véritables lignes de bookmakers ni des certitudes. Si vous trouvez la même ligne, la probabilité estimée est celle indiquée ici."
   }
 }

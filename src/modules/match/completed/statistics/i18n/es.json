@@ -1,0 +1,26 @@
+{
+  "title": "Estadísticas",
+  "loading": "Cargando estadísticas...",
+  "empty": "No hay estadísticas disponibles",
+  "error": {
+    "generic": "Se produjo un error"
+  },
+  "fields": {
+    "possession": "Posesión",
+    "shots": "Tiros totales",
+    "shots_on_target": "Tiros a puerta",
+    "shots_inside": "Tiros dentro del área",
+    "shots_outside": "Tiros fuera del área",
+    "shots_blocked": "Tiros bloqueados",
+    "shots_off": "Tiros fuera",
+    "corners": "Saques de esquina",
+    "fouls": "Faltas",
+    "tackles": "Entradas",
+    "interceptions": "Intercepciones",
+    "offsides": "Fueras de juego",
+    "throwins": "Saques de banda",
+    "yellow_cards": "Tarjetas amarillas",
+    "red_cards": "Tarjetas rojas",
+    "saves": "Paradas"
+  }
+}

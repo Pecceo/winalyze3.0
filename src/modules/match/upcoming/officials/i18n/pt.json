@@ -1,0 +1,46 @@
+{
+  "title": "Escalações",
+  "officialTitle": "Escalações confirmadas",
+  "frequentTitle": "Escalações possíveis",
+  "formation": {
+    "vs": "vs"
+  },
+  "loading": {
+    "lineups": "Carregando escalações..."
+  },
+  "error": {
+    "generic": "Ocorreu um erro"
+  },
+  "disabled": "Função temporariamente desativada",
+  "empty": "Dados não disponíveis para esta partida",
+  "noFormation": "Escalação não disponível",
+  "unavailable": {
+    "title": "Indisponíveis",
+    "countTitle": "Indisponíveis",
+    "none": "Nenhum jogador indisponível",
+    "unknownPlayer": "Desconhecido",
+    "defaultReason": "Indisponível",
+    "unknownJersey": "?",
+    "loading": "Carregando indisponíveis...",
+    "filter": {
+      "home": "Casa",
+      "away": "Fora"
+    },
+    "reason": {
+      "injury": "Lesão",
+      "suspended": "Suspenso",
+      "unavailable": "Indisponível"
+    }
+  },
+  "playerStats": {
+    "title": "Estatísticas do jogador",
+    "loading": "Carregando estatísticas...",
+    "error": "Ocorreu um erro",
+    "rating": "Avaliação média",
+    "goals": "Total de gols",
+    "assists": "Total de assistências",
+    "minutes": "Minutos médios",
+    "empty": "Nenhum dado disponível",
+    "close": "Fechar"
+  }
+}

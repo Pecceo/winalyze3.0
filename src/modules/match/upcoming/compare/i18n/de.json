@@ -1,0 +1,79 @@
+{
+  "disabled": "Vergleich vorübergehend deaktiviert",
+  "loading": "Vergleich wird geladen...",
+  "empty": {
+    "title": "Statistiken nicht verfügbar",
+    "subtitle": "Lade den Bildschirm neu oder versuche es später noch einmal, um zu sehen, ob neue Daten eintreffen."
+  },
+  "error": {
+    "generic": "Beim Laden der Statistiken ist ein Fehler aufgetreten",
+    "timeout": "Zeitüberschreitung beim Laden der Statistiken. Bitte versuche es später noch einmal.",
+    "unavailable": "Dienst nicht verfügbar"
+  },
+  "filters": {
+    "all": "Alle",
+    "last5": "Letzte 5",
+    "last10": "Letzte 10"
+  },
+  "cards": {
+    "shotsTotal": "Schüsse Gesamt",
+    "shotsOn": "Schüsse aufs Tor",
+    "fouls": "Fouls",
+    "tackles": "Zweikämpfe",
+    "offsides": "Abseits",
+    "corners": "Eckbälle",
+    "yellow": "Gelbe Karten",
+    "red": "Rote Karten",
+    "saves": "Paraden",
+    "possession": "Ballbesitz"
+  },
+  "labels": {
+    "for": "Dafür",
+    "against": "Dagegen",
+    "committed": "Begangen",
+    "caused": "Verursacht",
+    "received": "Erhalten",
+    "opponent": "Gegner",
+    "made": "Durchgeführt",
+    "home": "Heim",
+    "away": "Auswärts",
+    "match": "Spiel",
+    "possession": "Ballbesitz",
+    "expectedValues": "Erwartete Werte"
+  },
+  "expected": {
+    "team": "{{stat}} erwartet für {{team}}",
+    "match": "{{stat}} im Spiel erwartet"
+  },
+  "navigation": {
+    "previous": "Vorherige Kategorie",
+    "next": "Nächste Kategorie"
+  },
+  "summary": {
+    "title": "Zusammenfassung der erwarteten Werte",
+    "stat": "Statistik"
+  },
+  "classic": {
+    "markets": {
+      "doubleChance": "Doppelte Chance",
+      "multigolMatch": "Multigoal Spiel",
+      "multigolTeam": "Multigoal Team"
+    },
+    "combo": {
+      "selector": "Kombi auswählen"
+    },
+    "comboChance": {
+      "selector": "Kombi-Chance auswählen"
+    },
+    "controls": {
+      "period": "Zeitraum",
+      "uo_match_label": "Gesamtes Spiel",
+      "uo_full_label": "Spiel",
+      "uo_first_half_label": "1. Halbzeit",
+      "uo_1t_label": "1. HZ",
+      "line_match": "Linie {{line}}",
+      "line_team": "Team-Linie {{line}}",
+      "line_multigol": "Multigoal-Linie {{line}}"
+    }
+  }
+}

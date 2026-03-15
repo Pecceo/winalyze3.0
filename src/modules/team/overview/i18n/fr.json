@@ -1,94 +1,103 @@
 {
-  "loading": "Loading overview...",
+  "loading": "Chargement de la vue d'ensemble...",
   "error": {
-    "title": "Error",
-    "generic": "Error loading data",
-    "retry": "Try again"
+    "title": "Erreur",
+    "generic": "Erreur lors du chargement des données",
+    "retry": "Réessayer"
   },
   "form": {
-    "title": "Form (last 5)",
-    "summary": "{{wins}}W {{draws}}D {{losses}}L",
-    "empty": "Form data unavailable"
+    "title": "Forme (5 derniers)",
+    "summary": "{{wins}}V {{draws}}N {{losses}}D",
+    "empty": "Données de forme indisponibles"
   },
   "performance": {
-    "title": "Performance highlights",
-    "empty": "No performance data available",
-    "noLeague": "Performance unavailable: league not specified",
-    "rank": "In the standings",
-    "sentence": "{{ordinal}} for {{label}}{{value}}",
+    "title": "Points forts des performances",
+    "empty": "Aucune donnée de performance disponible",
+    "noLeague": "Performance indisponible : ligue non spécifiée",
+    "rank": "Au classement",
+    "sentence": "{{ordinal}} pour {{label}}{{value}}",
     "ordinals": {
       "top": {
-        "first": "First",
-        "second": "Second",
-        "third": "Third",
-        "fourth": "Fourth",
-        "fifth": "Fifth"
+        "first": "Premier",
+        "second": "Deuxième",
+        "third": "Troisième",
+        "fourth": "Quatrième",
+        "fifth": "Cinquième"
       },
       "bottom": {
-        "first": "Last",
-        "second": "Second last",
-        "third": "Third last",
-        "fourth": "Fourth last",
-        "fifth": "Fifth last"
+        "first": "Dernier",
+        "second": "Avant-dernier",
+        "third": "Antépénultième",
+        "fourth": "Quatrième en partant de la fin",
+        "fifth": "Cinquième en partant de la fin"
       }
     },
     "labels": {
-      "possession": "Ball possession",
-      "shotsFor": "Shots taken",
-      "shotsAgainst": "Shots conceded",
-      "shotsOnFor": "Shots on target",
-      "cornersFor": "Corners won",
-      "foulsFor": "Fouls committed",
-      "yellowFor": "Yellow cards",
-      "redFor": "Red cards"
+      "possession": "Possession de balle",
+      "shotsFor": "Tirs tentés",
+      "shotsAgainst": "Tirs concédés",
+      "shotsOnFor": "Tirs cadrés",
+      "cornersFor": "Corners obtenus",
+      "foulsFor": "Fautes commises",
+      "yellowFor": "Cartons jaunes",
+      "redFor": "Cartons rouges"
     }
   },
   "leaders": {
-    "title": "Key players",
-    "goals": "Top scorer",
-    "goalsSuffix": "goals",
-    "assists": "Top assists",
-    "assistsSuffix": "assists",
-    "rating": "Best rating",
-    "ratingSuffix": "rating",
-    "matches": "in {{count}} matches",
-    "empty": "Data unavailable"
+    "title": "Joueurs clés",
+    "goals": "Meilleur buteur",
+    "goalsSuffix": "buts",
+    "assists": "Meilleur passeur",
+    "assistsSuffix": "passes décisives",
+    "rating": "Meilleure note",
+    "ratingSuffix": "note",
+    "matches": "en {{count}} matchs",
+    "empty": "Données indisponibles"
   },
   "insights": {
-    "title": "Stat insights",
-    "subject": "The team",
-    "template": "{{subject}} has {{verb}} {{window}}{{context}} ({{sample}} vs {{season}} season average)",
+    "title": "Aperçu statistique",
+    "subject": "L'équipe",
+    "template": "{{subject}} a {{verb}} {{window}}{{context}} ({{sample}} vs {{season}} moyenne de saison)",
     "context": {
-      "general": "overall",
-      "home": "at home",
-      "away": "away"
+      "general": "en général",
+      "home": "à domicile",
+      "away": "à l'extérieur"
     },
     "window": {
-      "last10": "in the last 10 matches",
-      "last5": "in the last 5 matches"
+      "last10": "lors des 10 derniers matchs",
+      "last5": "lors des 5 derniers matchs"
     },
     "verbs": {
-      "shotsFor": { "more": "taken more shots", "less": "taken fewer shots" },
-      "shotsAgainst": { "more": "conceded more shots", "less": "conceded fewer shots" },
-      "shotsOnFor": { "more": "taken more shots on target", "less": "taken fewer shots on target" },
+      "shotsFor": { "more": "tenté plus de tirs", "less": "tenté moins de tirs" },
+      "shotsAgainst": { "more": "concédé plus de tirs", "less": "concédé moins de tirs" },
+      "shotsOnFor": { "more": "tenté plus de tirs cadrés", "less": "tenté moins de tirs cadrés" },
       "shotsOnAgainst": {
-        "more": "conceded more shots on target",
-        "less": "conceded fewer shots on target"
+        "more": "concédé plus de tirs cadrés",
+        "less": "concédé moins de tirs cadrés"
       },
-      "foulsFor": { "more": "committed more fouls", "less": "committed fewer fouls" },
-      "foulsAgainst": { "more": "suffered more fouls", "less": "suffered fewer fouls" },
-      "offsidesFor": { "more": "committed more offsides", "less": "committed fewer offsides" },
-      "offsidesAgainst": { "more": "forced more offsides", "less": "forced fewer offsides" },
-      "yellowFor": { "more": "received more yellow cards", "less": "received fewer yellow cards" },
-      "yellowAgainst": { "more": "forced more yellow cards", "less": "forced fewer yellow cards" },
-      "savesFor": { "more": "made more saves", "less": "made fewer saves" },
+      "foulsFor": { "more": "commis plus de fautes", "less": "commis moins de fautes" },
+      "foulsAgainst": { "more": "subi plus de fautes", "less": "subi moins de fautes" },
+      "offsidesFor": { "more": "été plus souvent hors-jeu", "less": "été moins souvent hors-jeu" },
+      "offsidesAgainst": {
+        "more": "provoqué plus de hors-jeux",
+        "less": "provoqué moins de hors-jeux"
+      },
+      "yellowFor": {
+        "more": "reçu plus de cartons jaunes",
+        "less": "reçu moins de cartons jaunes"
+      },
+      "yellowAgainst": {
+        "more": "provoqué plus de cartons jaunes",
+        "less": "provoqué moins de cartons jaunes"
+      },
+      "savesFor": { "more": "réalisé plus d'arrêts", "less": "réalisé moins d'arrêts" },
       "savesAgainst": {
-        "more": "had more shots saved against them",
-        "less": "had fewer shots saved against them"
+        "more": "eu plus de tirs arrêtés par l'adversaire",
+        "less": "eu moins de tirs arrêtés par l'adversaire"
       }
     }
   },
   "next": {
-    "title": "Next match"
+    "title": "Prochain match"
   }
 }

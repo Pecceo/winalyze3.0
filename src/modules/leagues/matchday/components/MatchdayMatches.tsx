@@ -19,7 +19,11 @@ import { useAppTheme } from '@/core/theme';
 
 // Import componenti/modulo
 import { md } from '../i18n/register';
-import { formatKickoffTime, formatMatchdayHeader } from '../utils/format';
+import {
+  formatKickoffDateTimeCompact,
+  formatKickoffTime,
+  formatMatchdayHeader,
+} from '../utils/format';
 
 // Tipi
 export interface MatchMini {
@@ -34,6 +38,8 @@ export interface MatchMini {
 
 export interface MatchdayMatchesProps {
   matches: MatchMini[];
+  groupByDay?: boolean;
+  showDateBeforeTime?: boolean;
   onNavigate?: (matchId: string) => void;
 }
 
@@ -42,7 +48,26 @@ const staticStyles = StyleSheet.create({
   chevronExpanded: { transform: [{ rotate: '90deg' }] },
 });
 
-export function MatchdayMatches({ matches = [], onNavigate }: MatchdayMatchesProps) {
+function sortMatchesByDateAsc(matches: MatchMini[]): MatchMini[] {
+  return [...matches].sort((a, b) => {
+    const aMs = new Date(a.date).getTime();
+    const bMs = new Date(b.date).getTime();
+    const aValid = Number.isFinite(aMs);
+    const bValid = Number.isFinite(bMs);
+
+    if (aValid && bValid && aMs !== bMs) return aMs - bMs;
+    if (aValid && !bValid) return -1;
+    if (!aValid && bValid) return 1;
+    return a.id.localeCompare(b.id);
+  });
+}
+
+export function MatchdayMatches({
+  matches = [],
+  groupByDay = true,
+  showDateBeforeTime = false,
+  onNavigate,
+}: MatchdayMatchesProps) {
   const router = useRouter();
   const theme = useAppTheme();
   const cardRadius = theme.radius.md;
@@ -158,152 +183,161 @@ export function MatchdayMatches({ matches = [], onNavigate }: MatchdayMatchesPro
     return next;
   }, [cardRadius, headerRadius, logoSize, teamNameSize, theme, timeFontSize]);
 
+  const sortedMatches = useMemo(() => sortMatchesByDateAsc(matches), [matches]);
+
   // Group matches by day
   const matchesByDay = useMemo(() => {
     const grouped: Record<string, MatchMini[]> = {};
-    matches.forEach((m) => {
+    sortedMatches.forEach((m) => {
       const key = formatMatchdayHeader(m.date);
       if (!grouped[key]) grouped[key] = [];
       grouped[key].push(m);
     });
     return grouped;
-  }, [matches]);
+  }, [sortedMatches]);
 
   const [expandedDays, setExpandedDays] = useState<Record<string, boolean>>({});
   const toggleDay = (day: string) => setExpandedDays((prev) => ({ ...prev, [day]: !prev[day] }));
 
+  const renderMatchCard = (match: MatchMini) => {
+    const isFinished = match.status === 'FT';
+    const isLive = match.status === 'LIVE';
+    const isUpcoming = !isFinished && !isLive;
+    const kickoffLabel = showDateBeforeTime
+      ? formatKickoffDateTimeCompact(match.date)
+      : formatKickoffTime(match.date);
+    const homeName = match.home_team?.name ?? t('common.unknown', 'Sconosciuto');
+    const awayName = match.away_team?.name ?? t('common.unknown', 'Sconosciuto');
+    const homeLogoUri =
+      match.home_team?.logo ||
+      (match.home_team?.name
+        ? `https://api.dicebear.com/7.x/initials/png?seed=${encodeURIComponent(
+            match.home_team.name,
+          )}`
+        : undefined);
+    const awayLogoUri =
+      match.away_team?.logo ||
+      (match.away_team?.name
+        ? `https://api.dicebear.com/7.x/initials/png?seed=${encodeURIComponent(
+            match.away_team.name,
+          )}`
+        : undefined);
+    const fallbackA11y = `${md('card.accessibility', 'Partita')}: ${homeName} vs ${awayName} - ${kickoffLabel}`;
+
+    return (
+      <Surface key={match.id} style={styles.card} elevation={1}>
+        <TouchableRipple
+          style={styles.touch}
+          onPress={() => (onNavigate ? onNavigate(match.id) : router.push(`/match/${match.id}`))}
+          accessibilityRole="button"
+          accessibilityLabel={fallbackA11y}
+          accessibilityHint={md('card.hint', 'Apri i dettagli della partita')}
+          testID={`matchday.card.${match.id}`}
+        >
+          <View style={styles.touchContent}>
+            {!isUpcoming && (
+              <View style={styles.timeRow}>
+                <Text style={styles.time}>{kickoffLabel}</Text>
+              </View>
+            )}
+
+            <View style={styles.teamsRow}>
+              <View style={styles.teamCol}>
+                <Image
+                  source={homeLogoUri ?? null}
+                  style={styles.logo}
+                  contentFit="contain"
+                  cachePolicy="memory-disk"
+                  onError={() =>
+                    logger.warn('MatchdayMatches.logo:error', {
+                      side: 'home',
+                      uri: homeLogoUri,
+                      id: match.id,
+                    })
+                  }
+                />
+                <Text style={styles.teamName} numberOfLines={2}>
+                  {homeName}
+                </Text>
+              </View>
+
+              <View style={styles.scoreCol}>
+                {isFinished ? (
+                  <View style={styles.scoreRow}>
+                    <Text style={styles.score}>{match.score_home ?? '-'}</Text>
+                    <Text style={styles.scoreSep}>-</Text>
+                    <Text style={styles.score}>{match.score_away ?? '-'}</Text>
+                  </View>
+                ) : isUpcoming ? (
+                  <Text style={styles.timeCentered}>{kickoffLabel}</Text>
+                ) : null}
+                {isLive && <Text style={styles.status}>{md('status.live', 'Live')}</Text>}
+              </View>
+
+              <View style={styles.teamCol}>
+                <Image
+                  source={awayLogoUri ?? null}
+                  style={styles.logo}
+                  contentFit="contain"
+                  cachePolicy="memory-disk"
+                  onError={() =>
+                    logger.warn('MatchdayMatches.logo:error', {
+                      side: 'away',
+                      uri: awayLogoUri,
+                      id: match.id,
+                    })
+                  }
+                />
+                <Text style={styles.teamName} numberOfLines={2}>
+                  {awayName}
+                </Text>
+              </View>
+            </View>
+          </View>
+        </TouchableRipple>
+      </Surface>
+    );
+  };
+
   return (
     <View style={styles.container}>
-      {Object.entries(matchesByDay).map(([day, dayMatches]) => (
-        <View key={day} style={styles.groupWrap}>
-          <Surface style={styles.headerCard} elevation={1}>
-            <TouchableRipple
-              onPress={() => toggleDay(day)}
-              accessibilityRole="button"
-              accessibilityLabel={md('day.accessibility', 'Giornata {{day}}', { day })}
-              accessibilityHint={md(
-                'day.toggleHint',
-                'Tocca per espandere o comprimere le partite della giornata',
-              )}
-              accessibilityState={{ expanded: Boolean(expandedDays[day]) }}
-              testID={`matchday.header.${day}`}
-              style={styles.headerTouch}
-            >
-              <View style={styles.headerTouchContent}>
-                <Text style={styles.headerTitle}>{day}</Text>
-                <View style={styles.headerIconWrap}>
-                  <ChevronRight
-                    size={iconSize}
-                    color={theme.colors.textPrimary}
-                    style={expandedDays[day] ? staticStyles.chevronExpanded : staticStyles.chevron}
-                  />
+      {!groupByDay ? sortedMatches.map((match) => renderMatchCard(match)) : null}
+
+      {Object.entries(matchesByDay).map(([day, dayMatches]) =>
+        groupByDay ? (
+          <View key={day} style={styles.groupWrap}>
+            <Surface style={styles.headerCard} elevation={1}>
+              <TouchableRipple
+                onPress={() => toggleDay(day)}
+                accessibilityRole="button"
+                accessibilityLabel={md('day.accessibility', 'Giornata {{day}}', { day })}
+                accessibilityHint={md(
+                  'day.toggleHint',
+                  'Tocca per espandere o comprimere le partite della giornata',
+                )}
+                accessibilityState={{ expanded: Boolean(expandedDays[day]) }}
+                testID={`matchday.header.${day}`}
+                style={styles.headerTouch}
+              >
+                <View style={styles.headerTouchContent}>
+                  <Text style={styles.headerTitle}>{day}</Text>
+                  <View style={styles.headerIconWrap}>
+                    <ChevronRight
+                      size={iconSize}
+                      color={theme.colors.textPrimary}
+                      style={
+                        expandedDays[day] ? staticStyles.chevronExpanded : staticStyles.chevron
+                      }
+                    />
+                  </View>
                 </View>
-              </View>
-            </TouchableRipple>
-          </Surface>
+              </TouchableRipple>
+            </Surface>
 
-          {expandedDays[day] &&
-            dayMatches.map((match) => {
-              const isFinished = match.status === 'FT';
-              const isLive = match.status === 'LIVE';
-              const isUpcoming = !isFinished && !isLive;
-              const time = formatKickoffTime(match.date);
-              const homeName = match.home_team?.name ?? t('common.unknown', 'Sconosciuto');
-              const awayName = match.away_team?.name ?? t('common.unknown', 'Sconosciuto');
-              const homeLogoUri =
-                match.home_team?.logo ||
-                (match.home_team?.name
-                  ? `https://api.dicebear.com/7.x/initials/png?seed=${encodeURIComponent(
-                      match.home_team.name,
-                    )}`
-                  : undefined);
-              const awayLogoUri =
-                match.away_team?.logo ||
-                (match.away_team?.name
-                  ? `https://api.dicebear.com/7.x/initials/png?seed=${encodeURIComponent(
-                      match.away_team.name,
-                    )}`
-                  : undefined);
-              const fallbackA11y = `${md('card.accessibility', 'Partita')}: ${homeName} vs ${awayName} - ${time}`;
-
-              return (
-                <Surface key={match.id} style={styles.card} elevation={1}>
-                  <TouchableRipple
-                    style={styles.touch}
-                    onPress={() =>
-                      onNavigate ? onNavigate(match.id) : router.push(`/match/${match.id}`)
-                    }
-                    accessibilityRole="button"
-                    accessibilityLabel={fallbackA11y}
-                    accessibilityHint={md('card.hint', 'Apri i dettagli della partita')}
-                    testID={`matchday.card.${match.id}`}
-                  >
-                    <View style={styles.touchContent}>
-                      {!isUpcoming && (
-                        <View style={styles.timeRow}>
-                          <Text style={styles.time}>{time}</Text>
-                        </View>
-                      )}
-
-                      <View style={styles.teamsRow}>
-                        <View style={styles.teamCol}>
-                          <Image
-                            source={homeLogoUri ?? null}
-                            style={styles.logo}
-                            contentFit="contain"
-                            cachePolicy="memory-disk"
-                            onError={() =>
-                              logger.warn('MatchdayMatches.logo:error', {
-                                side: 'home',
-                                uri: homeLogoUri,
-                                id: match.id,
-                              })
-                            }
-                          />
-                          <Text style={styles.teamName} numberOfLines={2}>
-                            {homeName}
-                          </Text>
-                        </View>
-
-                        <View style={styles.scoreCol}>
-                          {isFinished ? (
-                            <View style={styles.scoreRow}>
-                              <Text style={styles.score}>{match.score_home ?? '-'}</Text>
-                              <Text style={styles.scoreSep}>-</Text>
-                              <Text style={styles.score}>{match.score_away ?? '-'}</Text>
-                            </View>
-                          ) : isUpcoming ? (
-                            <Text style={styles.timeCentered}>{time}</Text>
-                          ) : null}
-                          {isLive && <Text style={styles.status}>{md('status.live', 'Live')}</Text>}
-                        </View>
-
-                        <View style={styles.teamCol}>
-                          <Image
-                            source={awayLogoUri ?? null}
-                            style={styles.logo}
-                            contentFit="contain"
-                            cachePolicy="memory-disk"
-                            onError={() =>
-                              logger.warn('MatchdayMatches.logo:error', {
-                                side: 'away',
-                                uri: awayLogoUri,
-                                id: match.id,
-                              })
-                            }
-                          />
-                          <Text style={styles.teamName} numberOfLines={2}>
-                            {awayName}
-                          </Text>
-                        </View>
-                      </View>
-                    </View>
-                  </TouchableRipple>
-                </Surface>
-              );
-            })}
-        </View>
-      ))}
+            {expandedDays[day] ? dayMatches.map((match) => renderMatchCard(match)) : null}
+          </View>
+        ) : null,
+      )}
     </View>
   );
 }

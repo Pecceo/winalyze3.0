@@ -1,0 +1,66 @@
+{
+  "loading": "A carregar análise...",
+  "error": {
+    "timeout": "O tempo limite para carregar os dados expirou. Tente novamente mais tarde.",
+    "generic": "Ocorreu um erro ao carregar os dados"
+  },
+  "uiTitles": {
+    "mode": "Modo de Análise",
+    "filter": "Filtro de Jogos",
+    "stats": "Estatísticas",
+    "lineHint": "Selecione a linha para filtrar os jogos"
+  },
+  "modes": {
+    "uoTeam": "U/O Equipa",
+    "uoMatch": "U/O Jogo",
+    "oneXtwo": "1X2"
+  },
+  "filters": {
+    "location": {
+      "all": "Todos",
+      "homeAway": "Casa/Fora"
+    }
+  },
+  "stats": {
+    "tiriTotali": "Remates Totais",
+    "tiriInPorta": "Remates à Baliza",
+    "falli": "Faltas",
+    "contrasti": "Desarmes",
+    "fuorigioco": "Foras de Jogo",
+    "corner": "Cantos",
+    "gialli": "Cartões Amarelos",
+    "rossi": "Cartões Vermelhos",
+    "parate": "Defesas",
+    "possesso": "Posse de Bola"
+  },
+  "labels": {
+    "linea": "Linha",
+    "lineaPlaceholder": "ex. 6.5",
+    "lineaPlaceholderPossesso": "ex. 60.5%",
+    "superata": "Linha superada",
+    "vittoria": "Vitória",
+    "tutte": "Todos",
+    "casa": "Casa",
+    "trasferta": "Fora",
+    "partita": "Jogo",
+    "na": "N/D",
+    "vs": "VS",
+    "retry": "Tentar novamente",
+    "incrementa": "Aumentar",
+    "decrementa": "Diminuir",
+    "effettuati": "A favor",
+    "subiti": "Contra"
+  },
+  "empty": {
+    "message": "Nenhum jogo encontrado com estes filtros. Tente alterar o modo/estatística ou desativar Casa/Fora.",
+    "reset": "Limpar filtros"
+  },
+  "pagination": {
+    "prev": "Página anterior",
+    "prevShort": "← Ant",
+    "page": "Página",
+    "next": "Página seguinte",
+    "nextShort": "Seg →"
+  },
+  "date": { "format": "dd/MM/yy" }
+}

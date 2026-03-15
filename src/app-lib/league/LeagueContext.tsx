@@ -6,6 +6,7 @@ export type LeagueData = {
   country: string;
   logo: string | null;
   countryFlag: string | null;
+  subType?: string | null;
   currentSeasonName?: string | null;
   season?: number | null;
   startingAt?: string | null;

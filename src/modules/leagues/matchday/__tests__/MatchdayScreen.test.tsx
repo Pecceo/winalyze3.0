@@ -9,6 +9,11 @@ import { baseTheme } from '@/core/theme/theme';
 
 import { MatchdayScreen } from '../screens/MatchdayScreen';
 
+const mockMd = jest.fn((_k: string, fallback: string, params?: Record<string, unknown>) => {
+  if (params?.round) return fallback.replace('{{round}}', String(params.round));
+  return fallback;
+});
+
 jest.mock('../hooks/useMatchdayMatches');
 jest.mock('@/src/core/flags');
 jest.mock('@/src/core/analytics');
@@ -16,10 +21,7 @@ jest.mock('@/src/core/i18n', () => ({
   t: (_k: string, fallback?: string) => fallback ?? _k,
 }));
 jest.mock('../i18n/register', () => ({
-  md: (_k: string, fallback: string, params?: Record<string, unknown>) => {
-    if (params?.round) return fallback.replace('{{round}}', String(params.round));
-    return fallback;
-  },
+  md: (...args: [string, string, Record<string, unknown>?]) => mockMd(...args),
   registerMatchdayI18n: jest.fn(),
 }));
 jest.mock('expo-router', () => ({
@@ -58,6 +60,7 @@ function makeQueryMock(overrides: Partial<QueryMock> = {}): QueryMock {
 
 describe('MatchdayScreen', () => {
   beforeEach(() => {
+    mockMd.mockClear();
     isLeaguesMatchdayEnabled.mockReturnValue(true);
     useRounds.mockReturnValue(makeQueryMock({ data: [] }));
     useDefaultRound.mockReturnValue(makeQueryMock({ data: null }));
@@ -124,5 +127,49 @@ describe('MatchdayScreen', () => {
 
     fireEvent.press(getByTestId('matchday.prevRoundButton'));
     await waitFor(() => getByText('Giornata 2'));
+  });
+
+  it('in modalita domestic_cup mostra name_round senza prefisso giornata', async () => {
+    useRounds.mockReturnValue(makeQueryMock({ data: ['Quarti di finale', 'Semifinali'] }));
+    useDefaultRound.mockReturnValue(makeQueryMock({ data: 'Quarti di finale' }));
+    useFixtures.mockReturnValue(makeQueryMock({ data: [] }));
+
+    const { getByText } = renderWithTheme(<MatchdayScreen leagueId="1" isDomesticCup />);
+
+    await waitFor(() => getByText('Quarti di finale'));
+  });
+
+  it('nel dropdown mantiene l ordine naturale e non sposta il selezionato in testa', async () => {
+    useRounds.mockReturnValue(makeQueryMock({ data: ['Round 1', 'Round 2', 'Round 3'] }));
+    useDefaultRound.mockReturnValue(makeQueryMock({ data: 'Round 2' }));
+    useFixtures.mockReturnValue(makeQueryMock({ data: [] }));
+
+    const { getByTestId, getAllByRole } = renderWithTheme(<MatchdayScreen leagueId="1" />);
+
+    fireEvent.press(getByTestId('matchday.roundSelector'));
+
+    await waitFor(() => {
+      const items = getAllByRole('menuitem');
+      expect(items).toHaveLength(3);
+      const firstItem = items[0];
+      const secondItem = items[1];
+      expect(firstItem).toBeDefined();
+      expect(secondItem).toBeDefined();
+      if (!firstItem || !secondItem) return;
+      expect(firstItem.props.accessibilityState?.selected).toBe(false);
+      expect(secondItem.props.accessibilityState?.selected).toBe(true);
+    });
+  });
+
+  it('in modalita domestic_cup traduce i round inglesi con chiave i18n dedicata', async () => {
+    useRounds.mockReturnValue(makeQueryMock({ data: ['Quarter-Finals'] }));
+    useDefaultRound.mockReturnValue(makeQueryMock({ data: 'Quarter-Finals' }));
+    useFixtures.mockReturnValue(makeQueryMock({ data: [] }));
+
+    renderWithTheme(<MatchdayScreen leagueId="1" isDomesticCup />);
+
+    await waitFor(() => {
+      expect(mockMd).toHaveBeenCalledWith('roundNames.quarterFinals', 'Quarter-Finals');
+    });
   });
 });

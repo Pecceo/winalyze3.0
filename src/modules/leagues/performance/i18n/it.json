@@ -2,7 +2,7 @@
   "loading": "Caricamento statistiche...",
   "empty": "Nessuna statistica disponibile per questo campionato",
   "error": {
-    "generic": "Si e verificato un errore",
+    "generic": "Si è verificato un errore",
     "network": "Problema di connessione. Riprova.",
     "abort": "Operazione annullata.",
     "validation": "Dati non validi."

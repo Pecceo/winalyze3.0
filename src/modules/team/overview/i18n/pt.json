@@ -1,94 +1,109 @@
 {
-  "loading": "Loading overview...",
+  "loading": "A carregar visão geral...",
   "error": {
-    "title": "Error",
-    "generic": "Error loading data",
-    "retry": "Try again"
+    "title": "Erro",
+    "generic": "Erro ao carregar dados",
+    "retry": "Tentar novamente"
   },
   "form": {
-    "title": "Form (last 5)",
-    "summary": "{{wins}}W {{draws}}D {{losses}}L",
-    "empty": "Form data unavailable"
+    "title": "Forma (últimos 5)",
+    "summary": "{{wins}}V {{draws}}E {{losses}}D",
+    "empty": "Dados de forma indisponíveis"
   },
   "performance": {
-    "title": "Performance highlights",
-    "empty": "No performance data available",
-    "noLeague": "Performance unavailable: league not specified",
-    "rank": "In the standings",
-    "sentence": "{{ordinal}} for {{label}}{{value}}",
+    "title": "Destaques de desempenho",
+    "empty": "Nenhum dado de desempenho disponível",
+    "noLeague": "Desempenho indisponível: liga não especificada",
+    "rank": "Na classificação",
+    "sentence": "{{ordinal}} em {{label}}{{value}}",
     "ordinals": {
       "top": {
-        "first": "First",
-        "second": "Second",
-        "third": "Third",
-        "fourth": "Fourth",
-        "fifth": "Fifth"
+        "first": "Primeiro",
+        "second": "Segundo",
+        "third": "Terceiro",
+        "fourth": "Quarto",
+        "fifth": "Quinto"
       },
       "bottom": {
-        "first": "Last",
-        "second": "Second last",
-        "third": "Third last",
-        "fourth": "Fourth last",
-        "fifth": "Fifth last"
+        "first": "Último",
+        "second": "Penúltimo",
+        "third": "Antepenúltimo",
+        "fourth": "Quarto a contar do fim",
+        "fifth": "Quinto a contar do fim"
       }
     },
     "labels": {
-      "possession": "Ball possession",
-      "shotsFor": "Shots taken",
-      "shotsAgainst": "Shots conceded",
-      "shotsOnFor": "Shots on target",
-      "cornersFor": "Corners won",
-      "foulsFor": "Fouls committed",
-      "yellowFor": "Yellow cards",
-      "redFor": "Red cards"
+      "possession": "Posse de bola",
+      "shotsFor": "Remates efetuados",
+      "shotsAgainst": "Remates concedidos",
+      "shotsOnFor": "Remates à baliza",
+      "cornersFor": "Pontapés de canto a favor",
+      "foulsFor": "Faltas cometidas",
+      "yellowFor": "Cartões amarelos",
+      "redFor": "Cartões vermelhos"
     }
   },
   "leaders": {
-    "title": "Key players",
-    "goals": "Top scorer",
-    "goalsSuffix": "goals",
-    "assists": "Top assists",
-    "assistsSuffix": "assists",
-    "rating": "Best rating",
-    "ratingSuffix": "rating",
-    "matches": "in {{count}} matches",
-    "empty": "Data unavailable"
+    "title": "Jogadores chave",
+    "goals": "Melhor marcador",
+    "goalsSuffix": "golos",
+    "assists": "Melhor assistente",
+    "assistsSuffix": "assistências",
+    "rating": "Melhor classificação",
+    "ratingSuffix": "classificação",
+    "matches": "em {{count}} jogos",
+    "empty": "Dados indisponíveis"
   },
   "insights": {
-    "title": "Stat insights",
-    "subject": "The team",
-    "template": "{{subject}} has {{verb}} {{window}}{{context}} ({{sample}} vs {{season}} season average)",
+    "title": "Insights estatísticos",
+    "subject": "A equipa",
+    "template": "{{subject}} tem {{verb}} {{window}}{{context}} ({{sample}} vs {{season}} média da época)",
     "context": {
-      "general": "overall",
-      "home": "at home",
-      "away": "away"
+      "general": "em geral",
+      "home": "em casa",
+      "away": "fora"
     },
     "window": {
-      "last10": "in the last 10 matches",
-      "last5": "in the last 5 matches"
+      "last10": "nos últimos 10 jogos",
+      "last5": "nos últimos 5 jogos"
     },
     "verbs": {
-      "shotsFor": { "more": "taken more shots", "less": "taken fewer shots" },
-      "shotsAgainst": { "more": "conceded more shots", "less": "conceded fewer shots" },
-      "shotsOnFor": { "more": "taken more shots on target", "less": "taken fewer shots on target" },
-      "shotsOnAgainst": {
-        "more": "conceded more shots on target",
-        "less": "conceded fewer shots on target"
+      "shotsFor": { "more": "efetuado mais remates", "less": "efetuado menos remates" },
+      "shotsAgainst": { "more": "concedido mais remates", "less": "concedido menos remates" },
+      "shotsOnFor": {
+        "more": "efetuado mais remates à baliza",
+        "less": "efetuado menos remates à baliza"
       },
-      "foulsFor": { "more": "committed more fouls", "less": "committed fewer fouls" },
-      "foulsAgainst": { "more": "suffered more fouls", "less": "suffered fewer fouls" },
-      "offsidesFor": { "more": "committed more offsides", "less": "committed fewer offsides" },
-      "offsidesAgainst": { "more": "forced more offsides", "less": "forced fewer offsides" },
-      "yellowFor": { "more": "received more yellow cards", "less": "received fewer yellow cards" },
-      "yellowAgainst": { "more": "forced more yellow cards", "less": "forced fewer yellow cards" },
-      "savesFor": { "more": "made more saves", "less": "made fewer saves" },
+      "shotsOnAgainst": {
+        "more": "concedido mais remates à baliza",
+        "less": "concedido menos remates à baliza"
+      },
+      "foulsFor": { "more": "cometido mais faltas", "less": "cometido menos faltas" },
+      "foulsAgainst": { "more": "sofrido mais faltas", "less": "sofrido menos faltas" },
+      "offsidesFor": {
+        "more": "caído mais em fora de jogo",
+        "less": "caído menos em fora de jogo"
+      },
+      "offsidesAgainst": {
+        "more": "provocado mais foras de jogo",
+        "less": "provocado menos foras de jogo"
+      },
+      "yellowFor": {
+        "more": "recebido mais cartões amarelos",
+        "less": "recebido menos cartões amarelos"
+      },
+      "yellowAgainst": {
+        "more": "provocado mais cartões amarelos",
+        "less": "provocado menos cartões amarelos"
+      },
+      "savesFor": { "more": "feito mais defesas", "less": "feito menos defesas" },
       "savesAgainst": {
-        "more": "had more shots saved against them",
-        "less": "had fewer shots saved against them"
+        "more": "tido mais remates defendidos contra eles",
+        "less": "tido menos remates defendidos contra eles"
       }
     }
   },
   "next": {
-    "title": "Next match"
+    "title": "Próximo jogo"
   }
 }

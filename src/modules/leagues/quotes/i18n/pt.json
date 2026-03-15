@@ -1,107 +1,107 @@
 {
   "card": {
-    "matchTitle": "1. Select Match",
-    "categoryTitle": "2. Select Filter",
-    "marketTitle": "3. Select Market",
-    "tapToChoose": "Tap to choose",
-    "locked": "Complete the previous card first",
-    "editCta": "Edit"
+    "matchTitle": "1. Selecionar partida",
+    "categoryTitle": "2. Selecionar filtro",
+    "marketTitle": "3. Selecionar mercado",
+    "tapToChoose": "Toque para escolher",
+    "locked": "Complete a carta anterior primeiro",
+    "editCta": "Editar"
   },
-  "selectMatch": "Select Match",
-  "emptyMatches": "No matches available for this league",
-  "emptyMarkets": "No markets available",
-  "emptyMarketsSubtitle": "Change match or category and try again",
-  "oddsListTitle": "Available odds",
-  "emptyOdds": "No odds available",
-  "emptyOddsSubtitle": "Try a different market",
-  "retry": "Retry",
-  "cancel": "Cancel",
-  "resetAllA11y": "Reset quote selections",
-  "resetAllTitle": "Reset everything?",
-  "resetAllDescription": "This will clear all saved selections for this league.",
-  "resetConfirm": "Yes, reset",
-  "resetAllCta": "Tap here to reset all selections",
+  "selectMatch": "Selecionar partida",
+  "emptyMatches": "Nenhuma partida disponível para esta liga",
+  "emptyMarkets": "Nenhum mercado disponível",
+  "emptyMarketsSubtitle": "Mude a partida ou a categoria e tente novamente",
+  "oddsListTitle": "Odds disponíveis",
+  "emptyOdds": "Nenhuma odd disponível",
+  "emptyOddsSubtitle": "Tente outro mercado",
+  "retry": "Tentar novamente",
+  "cancel": "Cancelar",
+  "resetAllA11y": "Redefinir opções de odds",
+  "resetAllTitle": "Redefinir tudo?",
+  "resetAllDescription": "Isso apagará todas as seleções salvas para esta liga.",
+  "resetConfirm": "Sim, redefinir",
+  "resetAllCta": "Toque aqui para redefinir todas as seleções",
   "error": {
-    "generic": "An error occurred"
+    "generic": "Ocorreu um erro"
   },
-  "selectTeam": "Select Team",
-  "emptyTeams": "No teams available",
-  "emptyTeamsSubtitle": "Select another match to continue",
-  "selectCategory": "Select Category",
-  "selectPlayer": "Select Player",
-  "emptyPlayers": "No players available",
-  "emptyPlayersSubtitle": "Refresh the list or choose another team",
-  "emptyPlayersFiltered": "No players for this role",
-  "emptyPlayersFilteredSubtitle": "Try selecting a different role",
+  "selectTeam": "Selecionar equipe",
+  "emptyTeams": "Nenhuma equipe disponível",
+  "emptyTeamsSubtitle": "Selecione outra partida para continuar",
+  "selectCategory": "Selecionar categoria",
+  "selectPlayer": "Selecionar jogador",
+  "emptyPlayers": "Nenhum jogador disponível",
+  "emptyPlayersSubtitle": "Atualize a lista ou escolha outra equipe",
+  "emptyPlayersFiltered": "Nenhum jogador para esta posição",
+  "emptyPlayersFilteredSubtitle": "Tente selecionar uma posição diferente",
   "positions": {
-    "goalkeepers": "GOALKEEPERS",
-    "defenders": "DEFENDERS",
-    "midfielders": "MIDFIELDERS",
-    "forwards": "FORWARDS"
+    "goalkeepers": "GOLEIROS",
+    "defenders": "DEFENSORES",
+    "midfielders": "MEIO-CAMPISTAS",
+    "forwards": "ATACANTES"
   },
-  "all": "All",
-  "filterPositionPrefix": "Filter by role",
-  "filterAllPositions": "Show all roles",
-  "filterQuotePrefix": "Filter odds",
-  "selectStat": "Select Stat",
-  "selectBetType": "Select Bet Type",
-  "bookmakers": "Bookmaker Odds",
-  "emptyBookmakers": "No odds available",
-  "emptyBookmakersSubtitle": "Refresh odds or try a different filter",
+  "all": "Todos",
+  "filterPositionPrefix": "Filtrar por posição",
+  "filterAllPositions": "Mostrar todas as posições",
+  "filterQuotePrefix": "Filtrar odds",
+  "selectStat": "Selecionar estatística",
+  "selectBetType": "Selecionar tipo de aposta",
+  "bookmakers": "Odds de casas de apostas",
+  "emptyBookmakers": "Nenhuma odd disponível",
+  "emptyBookmakersSubtitle": "Atualize as odds ou tente outro filtro",
   "label": {
-    "linea": "Line"
+    "linea": "Linha"
   },
   "odds": {
     "probability": "Prob.",
-    "expand": "Show {{count}} more odds",
-    "collapse": "Hide odds"
+    "expand": "Mostrar mais {{count}} odds",
+    "collapse": "Ocultar odds"
   },
   "categories": {
-    "partita": "Match",
-    "squadra": "Team",
-    "giocatore": "Player"
+    "partita": "Partida",
+    "squadra": "Equipe",
+    "giocatore": "Jogador"
   },
   "betTypes": {
     "1x2": "1X2",
-    "underOver": "Under/Over"
+    "underOver": "Mais/Menos"
   },
   "stats": {
-    "tiri": "Shots",
-    "tiriInPorta": "Shots on Target",
-    "falliCommessi": "Fouls Committed",
-    "falliSubiti": "Fouls Received",
-    "cartellini": "Cards",
-    "fuorigioco": "Offsides",
-    "parate": "Saves",
-    "contrasti": "Tackles",
-    "falli": "Fouls",
-    "calciDAngolo": "Corner Kicks"
+    "tiri": "Chutes",
+    "tiriInPorta": "Chutes ao gol",
+    "falliCommessi": "Faltas Cometidas",
+    "falliSubiti": "Faltas Sofridas",
+    "cartellini": "Cartões",
+    "fuorigioco": "Impedimentos",
+    "parate": "Defesas",
+    "contrasti": "Desarmes",
+    "falli": "Faltas",
+    "calciDAngolo": "Escanteios"
   },
   "breadcrumb": {
-    "match": "Match",
-    "category": "Category",
-    "team": "Team",
-    "player": "Player",
-    "stat": "Stat",
-    "betType": "Bet type",
-    "filter": "Filter"
+    "match": "Partida",
+    "category": "Categoria",
+    "team": "Equipe",
+    "player": "Jogador",
+    "stat": "Estatística",
+    "betType": "Tipo de aposta",
+    "filter": "Filtro"
   },
   "guards": {
-    "stepNotRelevant": "This step is not available for the current selection",
-    "matchMissing": "Select a match first",
-    "categoryMissing": "Select a category first",
-    "teamMissing": "Select a team first",
-    "playerMissing": "Select a player first",
-    "statMissing": "Select a stat first",
-    "betTypeMissing": "Select a bet type first"
+    "stepNotRelevant": "Esta etapa não está disponível para a seleção atual",
+    "matchMissing": "Selecione uma partida primeiro",
+    "categoryMissing": "Selecione uma categoria primeiro",
+    "teamMissing": "Selecione uma equipe primeiro",
+    "playerMissing": "Selecione um jogador primeiro",
+    "statMissing": "Selecione uma estatística primeiro",
+    "betTypeMissing": "Selecione um tipo de aposta primeiro"
   },
   "a11y": {
-    "playerPrefix": "Player",
-    "rolePrefix": "Role",
-    "bookmakerPrefix": "Bookmaker",
-    "linePrefix": "Line",
+    "playerPrefix": "Jogador",
+    "rolePrefix": "Posição",
+    "bookmakerPrefix": "Casa de apostas",
+    "linePrefix": "Linha",
     "oddPrefix": "Odd",
-    "bestBookmakerPrefix": "Best bookmaker"
+    "bestBookmakerPrefix": "Melhor casa de apostas"
   },
-  "bestBookmakerBadge": "Best odds"
+  "bestBookmakerBadge": "Melhor odd"
 }

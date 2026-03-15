@@ -1,0 +1,66 @@
+{
+  "loading": "Chargement de l'analyse...",
+  "error": {
+    "timeout": "Délai d'attente dépassé lors du chargement. Veuillez réessayer plus tard.",
+    "generic": "Une erreur s'est produite lors du chargement des données"
+  },
+  "uiTitles": {
+    "mode": "Mode d'analyse",
+    "filter": "Filtre de matchs",
+    "stats": "Statistiques",
+    "lineHint": "Sélectionnez la ligne pour filtrer les matchs"
+  },
+  "modes": {
+    "uoTeam": "U/O Équipe",
+    "uoMatch": "U/O Match",
+    "oneXtwo": "1X2"
+  },
+  "filters": {
+    "location": {
+      "all": "Tous",
+      "homeAway": "Domicile/Extérieur"
+    }
+  },
+  "stats": {
+    "tiriTotali": "Tirs Totaux",
+    "tiriInPorta": "Tirs Cadrés",
+    "falli": "Fautes",
+    "contrasti": "Tacles",
+    "fuorigioco": "Hors-jeux",
+    "corner": "Corners",
+    "gialli": "Cartons Jaunes",
+    "rossi": "Cartons Rouges",
+    "parate": "Arrêts",
+    "possesso": "Possession"
+  },
+  "labels": {
+    "linea": "Ligne",
+    "lineaPlaceholder": "ex. 6.5",
+    "lineaPlaceholderPossesso": "ex. 60.5%",
+    "superata": "Ligne dépassée",
+    "vittoria": "Victoire",
+    "tutte": "Tous",
+    "casa": "Domicile",
+    "trasferta": "Extérieur",
+    "partita": "Match",
+    "na": "N/A",
+    "vs": "VS",
+    "retry": "Réessayer",
+    "incrementa": "Augmenter",
+    "decrementa": "Diminuer",
+    "effettuati": "Pour",
+    "subiti": "Contre"
+  },
+  "empty": {
+    "message": "Aucun match trouvé avec ces filtres. Essayez de changer le mode/statistique ou de désactiver Domicile/Extérieur.",
+    "reset": "Réinitialiser les filtres"
+  },
+  "pagination": {
+    "prev": "Page précédente",
+    "prevShort": "← Préc",
+    "page": "Page",
+    "next": "Page suivante",
+    "nextShort": "Suiv →"
+  },
+  "date": { "format": "dd/MM/yy" }
+}

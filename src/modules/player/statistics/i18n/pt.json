@@ -1,62 +1,62 @@
 {
-  "loading": "Loading statistics...",
-  "empty": "No data available",
+  "loading": "A carregar estatísticas...",
+  "empty": "Nenhum dado disponível",
   "error": {
-    "generic": "An error occurred"
+    "generic": "Ocorreu um erro"
   },
-  "retry": "Try again",
+  "retry": "Tentar novamente",
   "filters": {
-    "all": "All",
-    "home": "Home",
-    "away": "Away"
+    "all": "Todos",
+    "home": "Casa",
+    "away": "Fora"
   },
   "toggle": {
-    "avg": "Average"
+    "avg": "Média"
   },
   "suggest": {
-    "filter": "Change filter",
-    "per90": "Disable per90"
+    "filter": "Alterar filtro",
+    "per90": "Desativar por 90"
   },
   "fallback": {
-    "per90ToAvg": "Per90 data not available: showing average"
+    "per90ToAvg": "Dados por 90 não disponíveis: a mostrar média"
   },
   "sections": {
-    "offensive": "Offense",
-    "passing": "Passing",
-    "duels": "Duels",
-    "defense": "Defense",
-    "goalkeeper": "Goalkeeper"
+    "offensive": "Ataque",
+    "passing": "Passes",
+    "duels": "Duelos",
+    "defense": "Defesa",
+    "goalkeeper": "Guarda-redes"
   },
   "fields": {
-    "shots_total": "Total Shots",
-    "shots_on_target": "Shots on Target",
-    "shots_off_target": "Shots off Target",
-    "key_passes": "Key Passes",
-    "accurate_passes": "Accurate Passes",
-    "accurate_passes_percentage": "Pass Accuracy",
+    "shots_total": "Remates totais",
+    "shots_on_target": "Remates à baliza",
+    "shots_off_target": "Remates fora",
+    "key_passes": "Passes chave",
+    "accurate_passes": "Passes precisos",
+    "accurate_passes_percentage": "Precisão de passe %",
     "passes": "Passes",
-    "passes_in_final_third": "Final Third Passes",
-    "dribble_attemps": "Dribbles Attempted",
-    "successful_dribbles": "Successful Dribbles",
-    "dribbled_past": "Dribbled Past",
-    "interceptions": "Interceptions",
-    "tackles": "Tackles",
-    "tackles_won": "Tackles Won",
-    "tackles_won_percentage": "Tackles Won %",
-    "total_duels": "Total Duels",
-    "duels_won": "Duels Won",
-    "duels_lost": "Duels Lost",
-    "areals_won": "Aerials Won",
-    "areals_lost": "Aerials Lost",
-    "areals_won_percentage": "Aerials Won %",
-    "fouls": "Fouls",
-    "fouls_drawn": "Fouls Drawn",
-    "long_balls": "Long Balls",
-    "long_balls_won": "Long Balls Won",
-    "long_balls_percentage": "Long Balls %",
-    "backward_passes": "Back Passes",
-    "possession_lost": "Possession Lost",
-    "ball_recovery": "Ball Recoveries",
-    "saves": "Saves"
+    "passes_in_final_third": "Passes no último terço",
+    "dribble_attemps": "Dribles tentados",
+    "successful_dribbles": "Dribles bem-sucedidos",
+    "dribbled_past": "Fintas sofridas",
+    "interceptions": "Interceções",
+    "tackles": "Desarmes",
+    "tackles_won": "Desarmes ganhos",
+    "tackles_won_percentage": "Desarmes ganhos %",
+    "total_duels": "Duelos totais",
+    "duels_won": "Duelos ganhos",
+    "duels_lost": "Duelos perdidos",
+    "areals_won": "Duelos aéreos ganhos",
+    "areals_lost": "Duelos aéreos perdidos",
+    "areals_won_percentage": "Duelos aéreos ganhos %",
+    "fouls": "Faltas",
+    "fouls_drawn": "Faltas sofridas",
+    "long_balls": "Bolas longas",
+    "long_balls_won": "Bolas longas completas",
+    "long_balls_percentage": "Bolas longas %",
+    "backward_passes": "Passes para trás",
+    "possession_lost": "Perdas de bola",
+    "ball_recovery": "Recuperações de bola",
+    "saves": "Defesas"
   }
 }

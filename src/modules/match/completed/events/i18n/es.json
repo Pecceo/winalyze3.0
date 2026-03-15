@@ -1,0 +1,20 @@
+{
+  "title": "Eventos",
+  "disabled": "Función temporalmente deshabilitada",
+  "loading": "Cargando eventos...",
+  "empty": "No hay eventos disponibles",
+  "var": {
+    "label": "VAR",
+    "penalty_assigned": "Penalti señalado a favor de {{team}}",
+    "goal_disallowed_foul": "Gol anulado a {{team}} por falta de {{player}}",
+    "goal_disallowed_handball": "Gol anulado a {{team}} por mano de {{player}}",
+    "goal_disallowed_offside": "Gol anulado a {{team}} por fuera de juego de {{player}}"
+  },
+  "error": {
+    "generic": "Algo salió mal"
+  },
+  "halves": {
+    "first": "Primera parte",
+    "second": "Segunda parte"
+  }
+}

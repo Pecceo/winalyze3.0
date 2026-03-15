@@ -1,0 +1,26 @@
+{
+  "title": "Estatísticas",
+  "loading": "A carregar estatísticas...",
+  "empty": "Nenhuma estatística disponível",
+  "error": {
+    "generic": "Ocorreu um erro"
+  },
+  "fields": {
+    "possession": "Posse de bola",
+    "shots": "Remates totais",
+    "shots_on_target": "Remates à baliza",
+    "shots_inside": "Remates na área",
+    "shots_outside": "Remates de fora da área",
+    "shots_blocked": "Remates bloqueados",
+    "shots_off": "Remates para fora",
+    "corners": "Cantos",
+    "fouls": "Faltas",
+    "tackles": "Desarmes",
+    "interceptions": "Interceções",
+    "offsides": "Foras de jogo",
+    "throwins": "Lançamentos laterais",
+    "yellow_cards": "Cartões amarelos",
+    "red_cards": "Cartões vermelhos",
+    "saves": "Defesas"
+  }
+}

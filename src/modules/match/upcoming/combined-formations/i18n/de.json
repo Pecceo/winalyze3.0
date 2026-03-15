@@ -1,0 +1,66 @@
+{
+  "disabled": "Funktion deaktiviert",
+  "empty": "Keine Daten verfügbar",
+  "loading": "Aufstellungen werden geladen…",
+  "home": "Heim",
+  "away": "Auswärts",
+  "title_official": "Offizielle Aufstellungen",
+  "title_probable": "Mögliche Aufstellungen",
+  "badge_official": "Offiziell",
+  "badge_estimated": "Geschätzt",
+  "hint": "Tipp: Tippe auf einen Spieler, um nahegelegene Gegner hervorzuheben und verwandte Statistiken zu sehen.",
+  "stats_unavailable": "Eingeschränkte Statistiken: Einige Werte sind möglicherweise nicht verfügbar.",
+  "stats_unavailable_short": "Teilweise Statistiken: Einige Funktionen sind möglicherweise nicht verfügbar.",
+  "error_generic": "Ein Fehler ist aufgetreten",
+  "stats": {
+    "header": "Statistiken",
+    "fouls": "Begangene Fouls",
+    "fouled": "Gefoult worden",
+    "tackles": "Zweikämpfe",
+    "x90_on": "x90: Ein",
+    "x90_off": "x90: Aus"
+  },
+  "selected": {
+    "header": "Ausgewählter Spieler"
+  },
+  "x90": {
+    "suffix": "(x90)"
+  },
+  "nearby": {
+    "fouled": "Gefoult worden von nahen Gegenspielern",
+    "fouls": "Begangene Fouls von nahen Gegenspielern",
+    "tackles": "Zweikämpfe von nahen Gegenspielern",
+    "avg_fouled": "Durchschnittlich gefoult (nahe Spieler)",
+    "avg_fouls": "Durchschnittliche Fouls (nahe Spieler)",
+    "avg_tackles": "Durchschnittliche Zweikämpfe (nahe Spieler)"
+  },
+  "expected": {
+    "prefix": "Erwarteter Wert",
+    "player_avg": "Spielerdurchschnitt",
+    "nearby_avg": "Durchschnitt (Nähe)",
+    "nearby_mean": "Durchschnitt (Nähe)",
+    "context_weight": "Kontextgewichtung",
+    "confidence": "Zuverlässigkeit",
+    "match_sentence": "Erwarteter Wert von {{value}} {{category}} in diesem Spiel",
+    "match_prefix": "Erwarteter Wert von",
+    "match_suffix": "{{category}} in diesem Spiel"
+  },
+  "select_player": "Wähle einen Spieler, um die Statistiken anzuzeigen",
+  "predictions": {
+    "header": "Prognosen",
+    "cta": "Prognosen erstellen",
+    "generating": "Prognosen werden erstellt…",
+    "fouls_both_high": "{{name}} ({{playerValue}} Fouls/Spiel) könnte mehrere Fouls begehen: Nahe Gegner werden durchschnittlich {{opponentAvg}} Mal gefoult.",
+    "fouls_player_high": "{{name}} ({{playerValue}} Fouls/Spiel) könnte weniger Kontakte finden: Nahe Gegner werden nur {{opponentAvg}} Mal gefoult.",
+    "fouls_opponent_high": "{{name}} begeht wenige Fouls ({{playerValue}}/Spiel), aber nahe Gegner werden oft gefoult ({{opponentAvg}}).",
+    "fouled_both_high": "{{name}} ({{playerValue}} mal gefoult/Spiel) könnte oft gestoppt werden: Nahe Gegner begehen durchschnittlich {{opponentAvg}} Fouls.",
+    "fouled_player_high": "{{name}} wird oft gefoult ({{playerValue}}/Spiel), aber nahe Gegner begehen nur {{opponentAvg}} Fouls.",
+    "fouled_opponent_high": "{{name}} wird selten gefoult ({{playerValue}}/Spiel), aber nahe Gegner sind aggressiv ({{opponentAvg}} Fouls).",
+    "tackles_both_high": "{{name}} ({{playerValue}} Zweikämpfe/Spiel) wird in einer stark umkämpften Zone spielen (Gegner {{opponentAvg}} Zweikämpfe).",
+    "tackles_player_high": "{{name}} ist sehr aktiv in Zweikämpfen ({{playerValue}}/Spiel) gegen weniger physische Gegner ({{opponentAvg}}).",
+    "tackles_opponent_high": "{{name}} führt wenige Zweikämpfe ({{playerValue}}/Spiel) gegen aggressive Gegner ({{opponentAvg}})."
+  },
+  "player": {
+    "selected_tag": "(ausgewählt)"
+  }
+}

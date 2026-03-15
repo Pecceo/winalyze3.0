@@ -39,4 +39,36 @@ describe('MatchdayMatches', () => {
     expect(getByText('Home')).toBeTruthy();
     expect(getByText('Away')).toBeTruthy();
   });
+
+  it('renders all matches without day grouping when groupByDay is false', () => {
+    const { getByText, queryByText } = render(
+      <ThemeProvider theme={baseTheme}>
+        <MatchdayMatches matches={[{ ...baseMatch }]} groupByDay={false} />
+      </ThemeProvider>,
+    );
+
+    const dayLabel = formatMatchdayHeader(baseMatch.date);
+    expect(queryByText(dayLabel)).toBeNull();
+    expect(getByText('Home')).toBeTruthy();
+    expect(getByText('Away')).toBeTruthy();
+  });
+
+  it('shows compact date-time for domestic cup mode', () => {
+    const { getByText } = render(
+      <ThemeProvider theme={baseTheme}>
+        <MatchdayMatches
+          matches={[
+            {
+              ...baseMatch,
+              date: '2026-03-10T19:45:00+00:00',
+            },
+          ]}
+          groupByDay={false}
+          showDateBeforeTime
+        />
+      </ThemeProvider>,
+    );
+
+    expect(getByText(/^\d{2}-\d{2} - \d{2}:\d{2}$/)).toBeTruthy();
+  });
 });

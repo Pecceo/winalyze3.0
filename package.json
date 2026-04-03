@@ -46,11 +46,11 @@
   },
   "lint-staged": {
     "*.{ts,tsx,js,jsx}": [
-      "npx --no-install eslint --fix",
-      "npx --no-install prettier --write"
+      "node ./scripts/lint-staged-existing-files.cjs eslint",
+      "node ./scripts/lint-staged-existing-files.cjs prettier"
     ],
     "*.{json,md}": [
-      "npx --no-install prettier --write"
+      "node ./scripts/lint-staged-existing-files.cjs prettier"
     ]
   },
   "dependencies": {

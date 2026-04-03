@@ -101,6 +101,13 @@ export function ForgotPasswordScreen(): React.JSX.Element {
 
 const createStyles = (theme: ReturnType<typeof useAppTheme>) =>
   StyleSheet.create({
+    error: {
+      color: theme.colors.danger,
+    },
+    footerText: {
+      color: theme.colors.textMuted,
+      textAlign: 'center',
+    },
     keyboard: {
       flex: 1,
       justifyContent: 'center',
@@ -108,12 +115,5 @@ const createStyles = (theme: ReturnType<typeof useAppTheme>) =>
     scroll: {
       flexGrow: 1,
       justifyContent: 'center',
-    },
-    error: {
-      color: theme.colors.danger,
-    },
-    footerText: {
-      textAlign: 'center',
-      color: theme.colors.textMuted,
     },
   });

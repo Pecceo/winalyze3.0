@@ -1,7 +1,13 @@
-import { getNextFixtureRoundForLeague, isFinalStatus, type SupabaseClientType } from '../services/queries';
+import {
+  getNextFixtureRoundForLeague,
+  isFinalStatus,
+  type SupabaseClientType,
+} from '../services/queries';
 
 jest.mock('@/src/core/analytics', () => ({ track: jest.fn() }));
-jest.mock('@/src/core/logger/logger', () => ({ logger: { warn: jest.fn(), error: jest.fn(), info: jest.fn() } }));
+jest.mock('@/src/core/logger/logger', () => ({
+  logger: { warn: jest.fn(), error: jest.fn(), info: jest.fn() },
+}));
 
 const { track } = jest.requireMock('@/src/core/analytics') as { track: jest.Mock };
 
@@ -35,17 +41,22 @@ describe('getNextFixtureRoundForLeague', () => {
         client: makeSupabaseMock([]) as unknown as SupabaseClientType,
       }),
     ).rejects.toThrow('Aborted');
-    expect(track).toHaveBeenCalledWith('Leagues.Matchday.Fetch.Timeout', expect.objectContaining({
-      what: 'defaultRound',
-      phase: 'start',
-    }));
+    expect(track).toHaveBeenCalledWith(
+      'Leagues.Matchday.Fetch.Timeout',
+      expect.objectContaining({
+        what: 'defaultRound',
+        phase: 'start',
+      }),
+    );
   });
 
   test('risolve round con status sconosciuto (non finale) e traccia UnknownStatus', async () => {
     const mockSupabase = makeSupabaseMock([
       { data: [{ round: 'G2', status: 'X1', date: '2025-01-01T10:00:00Z' }] },
     ]);
-  const result = await getNextFixtureRoundForLeague('1', { client: mockSupabase as unknown as SupabaseClientType });
+    const result = await getNextFixtureRoundForLeague('1', {
+      client: mockSupabase as unknown as SupabaseClientType,
+    });
     expect(result).toBe('G2');
     expect(track).toHaveBeenCalledWith('Leagues.Matchday.DefaultRound.UnknownStatus', {
       leagueId: '1',
@@ -54,11 +65,10 @@ describe('getNextFixtureRoundForLeague', () => {
   });
 
   test('ritorna null se tutte le fixture sono finali / nessuna non-finale', async () => {
-    const mockSupabase = makeSupabaseMock([
-      { data: [] },
-      { data: [] },
-    ]);
-  const result = await getNextFixtureRoundForLeague('1', { client: mockSupabase as unknown as SupabaseClientType });
+    const mockSupabase = makeSupabaseMock([{ data: [] }, { data: [] }]);
+    const result = await getNextFixtureRoundForLeague('1', {
+      client: mockSupabase as unknown as SupabaseClientType,
+    });
     expect(result).toBeNull();
   });
 
@@ -72,18 +82,27 @@ describe('getNextFixtureRoundForLeague', () => {
       order: () => builder,
       limit: () => {
         controller.abort();
-        return Promise.resolve({ data: [{ round: 'G1', status: 'NS', date: '2025-01-02T10:00:00Z' }], error: null });
+        return Promise.resolve({
+          data: [{ round: 'G1', status: 'NS', date: '2025-01-02T10:00:00Z' }],
+          error: null,
+        });
       },
     } as const;
     const mockSupabase = { from: () => builder } as unknown as SupabaseClientType;
 
     await expect(
-      getNextFixtureRoundForLeague('1', { signal: controller.signal, client: mockSupabase as unknown as SupabaseClientType }),
+      getNextFixtureRoundForLeague('1', {
+        signal: controller.signal,
+        client: mockSupabase as unknown as SupabaseClientType,
+      }),
     ).rejects.toThrow('Aborted');
-    expect(track).toHaveBeenCalledWith('Leagues.Matchday.Fetch.Timeout', expect.objectContaining({
-      what: 'defaultRound',
-      phase: 'after-fetch',
-    }));
+    expect(track).toHaveBeenCalledWith(
+      'Leagues.Matchday.Fetch.Timeout',
+      expect.objectContaining({
+        what: 'defaultRound',
+        phase: 'after-fetch',
+      }),
+    );
   });
 
   test('ritorna null e traccia invalid-date se la prossima ha data invalida', async () => {
@@ -91,12 +110,17 @@ describe('getNextFixtureRoundForLeague', () => {
       { data: [] },
       { data: [{ round: 'G3', date: 'not-a-date' }] },
     ]);
-  const result = await getNextFixtureRoundForLeague('1', { client: mockSupabase as unknown as SupabaseClientType });
+    const result = await getNextFixtureRoundForLeague('1', {
+      client: mockSupabase as unknown as SupabaseClientType,
+    });
     expect(result).toBeNull();
-    expect(track).toHaveBeenCalledWith('Leagues.Matchday.DefaultRound.Missed', expect.objectContaining({
-      leagueId: '1',
-      reason: 'invalid-date',
-    }));
+    expect(track).toHaveBeenCalledWith(
+      'Leagues.Matchday.DefaultRound.Missed',
+      expect.objectContaining({
+        leagueId: '1',
+        reason: 'invalid-date',
+      }),
+    );
   });
 
   test('ritorna null se round mancante', async () => {
@@ -104,7 +128,9 @@ describe('getNextFixtureRoundForLeague', () => {
       { data: [] },
       { data: [{ round: null, date: '2025-01-01T10:00:00Z' }] },
     ]);
-  const result = await getNextFixtureRoundForLeague('1', { client: mockSupabase as unknown as SupabaseClientType });
+    const result = await getNextFixtureRoundForLeague('1', {
+      client: mockSupabase as unknown as SupabaseClientType,
+    });
     expect(result).toBeNull();
   });
 });

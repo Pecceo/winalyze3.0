@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback } from 'react';
 
 interface ValidationRule {
   required?: boolean;
@@ -34,7 +34,7 @@ export function useForm(config: FormConfig, options: UseFormOptions = {}) {
   const initialState = Object.keys(config).reduce(
     (acc, key) => {
       acc[key] = {
-        value: config[key].initialValue || "",
+        value: config[key].initialValue || '',
         error: null,
         touched: false,
       };
@@ -54,7 +54,7 @@ export function useForm(config: FormConfig, options: UseFormOptions = {}) {
       if (!validation) return null;
 
       if (validation.required && !value.trim()) {
-        return "Questo campo è obbligatorio";
+        return 'Questo campo è obbligatorio';
       }
 
       if (validation.minLength && value.length < validation.minLength) {
@@ -66,7 +66,7 @@ export function useForm(config: FormConfig, options: UseFormOptions = {}) {
       }
 
       if (validation.pattern && !validation.pattern.test(value)) {
-        return "Formato non valido";
+        return 'Formato non valido';
       }
 
       if (validation.custom) {
@@ -103,10 +103,7 @@ export function useForm(config: FormConfig, options: UseFormOptions = {}) {
           [fieldName]: {
             ...field,
             touched,
-            error:
-              touched && validateOnBlur
-                ? validateField(fieldName, field.value)
-                : field.error,
+            error: touched && validateOnBlur ? validateField(fieldName, field.value) : field.error,
           },
         };
       });
@@ -115,18 +112,15 @@ export function useForm(config: FormConfig, options: UseFormOptions = {}) {
   );
 
   // Set field error
-  const setFieldError = useCallback(
-    (fieldName: string, error: string | null) => {
-      setFields((prev) => ({
-        ...prev,
-        [fieldName]: {
-          ...prev[fieldName],
-          error,
-        },
-      }));
-    },
-    [],
-  );
+  const setFieldError = useCallback((fieldName: string, error: string | null) => {
+    setFields((prev) => ({
+      ...prev,
+      [fieldName]: {
+        ...prev[fieldName],
+        error,
+      },
+    }));
+  }, []);
 
   // Validate all fields
   const validateForm = useCallback(() => {
@@ -182,8 +176,7 @@ export function useForm(config: FormConfig, options: UseFormOptions = {}) {
 
       await onSubmit(values);
     } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : "Si è verificato un errore";
+      const errorMessage = error instanceof Error ? error.message : 'Si è verificato un errore';
       setSubmitError(errorMessage);
     } finally {
       setIsSubmitting(false);
@@ -193,7 +186,7 @@ export function useForm(config: FormConfig, options: UseFormOptions = {}) {
   // Get field props for easy binding
   const getFieldProps = useCallback(
     (fieldName: string) => ({
-      value: fields[fieldName]?.value || "",
+      value: fields[fieldName]?.value || '',
       onChangeText: (value: string) => setFieldValue(fieldName, value),
       onBlur: () => setFieldTouched(fieldName),
     }),

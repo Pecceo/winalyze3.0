@@ -14,10 +14,7 @@ export const COPY = {
   loginCreateAccount: ta('login.createAccount', 'Crea account'),
   loginForgot: ta('login.forgot', 'Password dimenticata?'),
   biometricCta: ta('biometric.cta', 'Accedi con biometria'),
-  biometricPromptTitle: ta(
-    'biometric.prompt.title',
-    "Vuoi abilitare l'accesso biometrico?",
-  ),
+  biometricPromptTitle: ta('biometric.prompt.title', "Vuoi abilitare l'accesso biometrico?"),
   biometricPromptMessage: ta(
     'biometric.prompt.message',
     'Potrai accedere piu velocemente con Face ID o Touch ID.',
@@ -27,26 +24,17 @@ export const COPY = {
   biometricAuthPrompt: ta('biometric.auth.prompt', 'Sblocca con biometria'),
   biometricAuthCancel: ta('biometric.auth.cancel', 'Annulla'),
   biometricAuthFallback: ta('biometric.auth.fallback', 'Usa codice'),
-  biometricErrorUnavailable: ta(
-    'biometric.errors.unavailable',
-    'Biometria non disponibile',
-  ),
+  biometricErrorUnavailable: ta('biometric.errors.unavailable', 'Biometria non disponibile'),
   biometricErrorNoSession: ta(
     'biometric.errors.noSession',
     'Nessuna sessione salvata. Accedi con email e password.',
   ),
-  biometricErrorFailed: ta(
-    'biometric.errors.failed',
-    'Autenticazione non riuscita',
-  ),
+  biometricErrorFailed: ta('biometric.errors.failed', 'Autenticazione non riuscita'),
   biometricErrorLocked: ta(
     'biometric.errors.locked',
     'Biometria bloccata. Accedi con email e password.',
   ),
-  biometricErrorUnknown: ta(
-    'biometric.errors.unknown',
-    'Si e verificato un errore',
-  ),
+  biometricErrorUnknown: ta('biometric.errors.unknown', 'Si e verificato un errore'),
   registerTitle: ta('register.title', 'Crea il tuo account'),
   registerSubtitle: ta('register.subtitle', 'Dati essenziali per iniziare'),
   registerCta: ta('register.cta', 'Crea account'),

@@ -26,8 +26,8 @@ import { AuthTextField } from '../components/AuthTextField';
 import { COPY } from '../constants/copy';
 import { registerAuthI18n } from '../i18n/register';
 import { setRecoverySession } from '../services/recovery';
-import { parseAuthTokens } from '../utils/parseAuthTokens';
 import { mapAuthErrorMessage } from '../utils/mapAuthErrorMessage';
+import { parseAuthTokens } from '../utils/parseAuthTokens';
 
 export function ResetPasswordScreen(): React.JSX.Element {
   registerAuthI18n();
@@ -232,18 +232,18 @@ export function ResetPasswordScreen(): React.JSX.Element {
 
 const createStyles = (theme: ReturnType<typeof useAppTheme>) =>
   StyleSheet.create({
+    error: {
+      color: theme.colors.danger,
+    },
     keyboard: {
       flex: 1,
       justifyContent: 'center',
     },
+    loadingText: {
+      color: theme.colors.textMuted,
+    },
     scroll: {
       flexGrow: 1,
       justifyContent: 'center',
-    },
-    error: {
-      color: theme.colors.danger,
-    },
-    loadingText: {
-      color: theme.colors.textMuted,
     },
   });

@@ -28,16 +28,12 @@ export function useMatchEvents(params: { fixtureId: string | number }) {
     gcTime: 24 * 60 * 60 * 1000, // 24h
     refetchOnWindowFocus: false,
     refetchOnReconnect: true,
-    queryFn: ({ signal }: { signal: AbortSignal | undefined }) =>
-      getMatchEvents(fixtureId, signal),
+    queryFn: ({ signal }: { signal: AbortSignal | undefined }) => getMatchEvents(fixtureId, signal),
   });
 
   // Derivazioni
   const data: RawEvent[] = (query.data ?? []) as RawEvent[];
-  const sections: EventsSections = useMemo(
-    () => groupByHalf(data),
-    [data],
-  );
+  const sections: EventsSections = useMemo(() => groupByHalf(data), [data]);
 
   // Return API hook
   return { ...query, data, sections };

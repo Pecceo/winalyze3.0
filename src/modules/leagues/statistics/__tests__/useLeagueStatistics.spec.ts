@@ -87,10 +87,10 @@ describe('useLeagueStatistics', () => {
       ];
     });
 
-  const { result, unmount } = renderHook(() => useLeagueStatistics('L1'), { wrapper });
+    const { result, unmount } = renderHook(() => useLeagueStatistics('L1'), { wrapper });
     await waitFor(() => expect(result.current.loading).toBe(false));
 
-  unmount();
+    unmount();
 
     const values = Object.values(result.current.data);
     expect(values.length).toBeGreaterThan(0);
@@ -120,7 +120,7 @@ describe('useLeagueStatistics', () => {
       return [okItem, { ...okItem, id: 'ok-2', value: 9 }, { ...okItem, id: 'ok-3', value: 8 }];
     });
 
-  const { result, unmount } = renderHook(() => useLeagueStatistics('L1'), { wrapper });
+    const { result, unmount } = renderHook(() => useLeagueStatistics('L1'), { wrapper });
     await waitFor(() => expect(result.current.loading).toBe(false));
 
     // Le categorie fallite vengono segnalate
@@ -159,12 +159,12 @@ describe('useLeagueStatistics', () => {
       ];
     });
 
-  const { result, unmount } = renderHook(() => useLeagueStatistics('L1'), { wrapper });
+    const { result, unmount } = renderHook(() => useLeagueStatistics('L1'), { wrapper });
 
-  // Esegue tutti i setTimeout del mock + eventuali scheduling interni.
-  jest.runOnlyPendingTimers();
+    // Esegue tutti i setTimeout del mock + eventuali scheduling interni.
+    jest.runOnlyPendingTimers();
 
-  await waitFor(() => expect(result.current.loading).toBe(false));
+    await waitFor(() => expect(result.current.loading).toBe(false));
 
     // Verifica che alcune categorie siano state chiamate e che data non sia vuoto
     expect(callOrder.length).toBeGreaterThan(0);

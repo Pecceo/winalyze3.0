@@ -69,7 +69,9 @@ describe('hooks/useMatchEvents', () => {
   });
 
   test('does not run query when fixtureId is falsy', async () => {
-    const { result } = renderHook(() => useMatchEvents({ fixtureId: '' as unknown as string }), { wrapper });
+    const { result } = renderHook(() => useMatchEvents({ fixtureId: '' as unknown as string }), {
+      wrapper,
+    });
 
     expect(result.current.isLoading).toBe(false);
     expect(getMatchEvents).not.toHaveBeenCalled();

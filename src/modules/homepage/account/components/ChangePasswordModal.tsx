@@ -86,7 +86,11 @@ export function ChangePasswordModal({ visible, onClose }: Props) {
             textColor={theme.colors.textPrimary}
             outlineColor={theme.colors.border}
             activeOutlineColor={theme.colors.accent}
-            left={<TextInput.Icon icon={() => <Lock size={iconSize} color={theme.colors.textPrimary} />} />}
+            left={
+              <TextInput.Icon
+                icon={() => <Lock size={iconSize} color={theme.colors.textPrimary} />}
+              />
+            }
             secureTextEntry
             style={styles.input}
           />
@@ -101,7 +105,11 @@ export function ChangePasswordModal({ visible, onClose }: Props) {
             textColor={theme.colors.textPrimary}
             outlineColor={theme.colors.border}
             activeOutlineColor={theme.colors.accent}
-            left={<TextInput.Icon icon={() => <Lock size={iconSize} color={theme.colors.textPrimary} />} />}
+            left={
+              <TextInput.Icon
+                icon={() => <Lock size={iconSize} color={theme.colors.textPrimary} />}
+              />
+            }
             secureTextEntry
             style={styles.input}
           />

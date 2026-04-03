@@ -11,7 +11,10 @@ import { useSupabaseAuth } from '@/core/auth/SupabaseAuthProvider';
 const emailSchema = z.string().email();
 const passwordSchema = z.string().min(8);
 const profileSchema = z.object({
-  username: z.string().regex(/^[A-Za-z0-9]{3,20}$/).optional(),
+  username: z
+    .string()
+    .regex(/^[A-Za-z0-9]{3,20}$/)
+    .optional(),
   birth_date: z.string().optional(),
   country_id: z.number().int().optional(),
   plan_id: z.string().optional(),
@@ -48,6 +51,27 @@ export function useChangePassword() {
     },
     onError: (err: unknown) => {
       track('Account.Security.ChangePassword.Error', { code: mapErrorCode(err) });
+    },
+  });
+}
+
+export function useDeleteAccount() {
+  const auth = useSupabaseAuth();
+  return useMutation({
+    mutationFn: async (confirmation: string) => {
+      track('Account.Delete.Start');
+      return auth.deleteAccount(confirmation.trim());
+    },
+    onError: (err: unknown) => {
+      track('Account.Delete.Error', { code: mapErrorCode(err) });
+    },
+    onSuccess: (result) => {
+      track('Account.Delete.Success', {
+        confirmationEmailSent: result.confirmationEmailSent,
+        ...(result.confirmationEmailBlocked
+          ? { confirmationEmailBlocked: result.confirmationEmailBlocked }
+          : {}),
+      });
     },
   });
 }

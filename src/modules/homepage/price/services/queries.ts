@@ -135,10 +135,7 @@ export async function fetchPlans(opts: FetchPlansOptions = {}): Promise<Plan[]> 
         price: '€4,99',
         period: '/mese',
         description: 'Essenziale per iniziare',
-        features: [
-          'Aggiornamenti per una lega a scelta',
-          'Risultati in tempo reale',
-        ],
+        features: ['Aggiornamenti per una lega a scelta', 'Risultati in tempo reale'],
         buttonText: 'Abbonati',
         popular: false,
         color: '#C58A45',

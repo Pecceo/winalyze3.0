@@ -306,45 +306,45 @@ export function RegisterScreen(): React.JSX.Element {
 
 const createStyles = (theme: ReturnType<typeof useAppTheme>) =>
   StyleSheet.create({
+    countryDot: {
+      backgroundColor: theme.colors.accent,
+      borderRadius: 5,
+      height: 10,
+      marginRight: theme.spacing.sm,
+      width: 10,
+    },
+    error: {
+      color: theme.colors.danger,
+    },
+    footerHint: {
+      color: theme.colors.textMuted,
+    },
+    footerRow: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      gap: theme.spacing.xs,
+      justifyContent: 'center',
+      marginTop: theme.spacing.sm,
+    },
+    footerText: {
+      color: theme.colors.textMuted,
+      textAlign: 'center',
+    },
+    hint: {
+      color: theme.colors.textMuted,
+      marginBottom: theme.spacing.xs,
+      marginTop: -theme.spacing.sm,
+    },
     keyboard: {
       flex: 1,
       justifyContent: 'center',
+    },
+    linkStrong: {
+      color: theme.colors.accent,
     },
     scroll: {
       flexGrow: 1,
       justifyContent: 'center',
       paddingVertical: theme.spacing.lg,
-    },
-    error: {
-      color: theme.colors.danger,
-    },
-    hint: {
-      color: theme.colors.textMuted,
-      marginTop: -theme.spacing.sm,
-      marginBottom: theme.spacing.xs,
-    },
-    footerRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'center',
-      gap: theme.spacing.xs,
-      marginTop: theme.spacing.sm,
-    },
-    footerHint: {
-      color: theme.colors.textMuted,
-    },
-    linkStrong: {
-      color: theme.colors.accent,
-    },
-    footerText: {
-      textAlign: 'center',
-      color: theme.colors.textMuted,
-    },
-    countryDot: {
-      width: 10,
-      height: 10,
-      borderRadius: 5,
-      backgroundColor: theme.colors.accent,
-      marginRight: theme.spacing.sm,
     },
   });

@@ -56,7 +56,7 @@ export function TeamList({ teams, loading, error, onTeamPress, onRefresh }: Team
       renderLoading={() => <LoadingState />}
       renderError={(err) => (
         <AppErrorState
-          title={typeof err === 'string' ? err : error ?? ''}
+          title={typeof err === 'string' ? err : (error ?? '')}
           onRetry={onRefresh}
           retryLabel={lt('retry', 'Riprova')}
           debugMessage={typeof err === 'string' ? err : undefined}

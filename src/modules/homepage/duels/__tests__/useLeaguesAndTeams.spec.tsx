@@ -50,7 +50,7 @@ describe('useLeaguesList & useTeamsByLeague', () => {
       },
     );
     await waitFor(() => expect(result.current.loading).toBe(false));
-  expect(result.current.data.map((t: TTeam) => t.id).sort()).toEqual(['1', '2']);
+    expect(result.current.data.map((t: TTeam) => t.id).sort()).toEqual(['1', '2']);
 
     rerender({ id: '200', enabled: true });
     await waitFor(() => expect(result.current.loading).toBe(false));

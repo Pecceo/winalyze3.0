@@ -41,7 +41,10 @@ export function CheckEmailScreen(): React.JSX.Element {
       >
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
           <AuthCard title={COPY.checkEmailTitle} subtitle={subtitle}>
-            <AuthPrimaryButton label={COPY.checkEmailCta} onPress={() => router.replace('/auth/login')} />
+            <AuthPrimaryButton
+              label={COPY.checkEmailCta}
+              onPress={() => router.replace('/auth/login')}
+            />
           </AuthCard>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -51,6 +54,10 @@ export function CheckEmailScreen(): React.JSX.Element {
 
 const createStyles = (theme: ReturnType<typeof useAppTheme>) =>
   StyleSheet.create({
+    footerText: {
+      color: theme.colors.textMuted,
+      textAlign: 'center',
+    },
     keyboard: {
       flex: 1,
       justifyContent: 'center',
@@ -58,9 +65,5 @@ const createStyles = (theme: ReturnType<typeof useAppTheme>) =>
     scroll: {
       flexGrow: 1,
       justifyContent: 'center',
-    },
-    footerText: {
-      textAlign: 'center',
-      color: theme.colors.textMuted,
     },
   });

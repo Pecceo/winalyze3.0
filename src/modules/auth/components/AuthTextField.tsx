@@ -76,37 +76,37 @@ export function AuthTextField({
 
 const createStyles = (theme: ReturnType<typeof useAppTheme>, hasError: boolean) =>
   StyleSheet.create({
-    container: {
-      gap: theme.spacing.xs,
-    },
-    label: {
-      color: theme.colors.textSecondary,
-      textTransform: 'uppercase',
-      letterSpacing: 0.4,
-    },
-    inputWrap: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      borderRadius: theme.radius.md,
-      borderWidth: 1,
-      borderColor: hasError ? theme.colors.danger : theme.colors.border,
-      backgroundColor: theme.colors.surfaceAlt,
-      paddingHorizontal: theme.spacing.md,
-      minHeight: 52,
-    },
-    input: {
-      flex: 1,
-      color: theme.colors.textPrimary,
-      fontSize: theme.fontSizes.md,
-      paddingVertical: theme.spacing.sm,
-    },
     accessoryLeft: {
       marginRight: theme.spacing.sm,
     },
     accessoryRight: {
       marginLeft: theme.spacing.sm,
     },
+    container: {
+      gap: theme.spacing.xs,
+    },
     error: {
       color: theme.colors.danger,
+    },
+    input: {
+      color: theme.colors.textPrimary,
+      flex: 1,
+      fontSize: theme.fontSizes.md,
+      paddingVertical: theme.spacing.sm,
+    },
+    inputWrap: {
+      alignItems: 'center',
+      backgroundColor: theme.colors.surfaceAlt,
+      borderColor: hasError ? theme.colors.danger : theme.colors.border,
+      borderRadius: theme.radius.md,
+      borderWidth: 1,
+      flexDirection: 'row',
+      minHeight: 52,
+      paddingHorizontal: theme.spacing.md,
+    },
+    label: {
+      color: theme.colors.textSecondary,
+      letterSpacing: 0.4,
+      textTransform: 'uppercase',
     },
   });

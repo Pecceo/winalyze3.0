@@ -106,9 +106,7 @@ describe('MatchStatisticsTabScreen', () => {
       refetch,
     } as unknown as ReturnType<typeof useMatchStatistics>);
 
-    const { getByText, getByTestId } = render(
-      <MatchStatisticsTabScreen fixtureId="fx-retry" />,
-    );
+    const { getByText, getByTestId } = render(<MatchStatisticsTabScreen fixtureId="fx-retry" />);
 
     expect(getByText('Si e verificato un errore')).toBeTruthy();
     expect(getByText('Riprova')).toBeTruthy();

@@ -49,7 +49,11 @@ describe('fetchPlayerStatsByCategory', () => {
     };
     const { from, query, limit } = createQueryMock([row]);
 
-    const result = await fetchPlayerStatsByCategory({ leagueId: '1', field: 'total_goals', limit: 5 });
+    const result = await fetchPlayerStatsByCategory({
+      leagueId: '1',
+      field: 'total_goals',
+      limit: 5,
+    });
 
     expect(from).toHaveBeenCalledWith('player_general_stats');
     expect(query.eq).toHaveBeenCalledWith('league_id', 1);
@@ -61,7 +65,12 @@ describe('fetchPlayerStatsByCategory', () => {
 
   it('applies excludeGK filter', async () => {
     const { query } = createQueryMock([]);
-    await fetchPlayerStatsByCategory({ leagueId: '1', field: 'total_assists', limit: 3, excludeGK: true });
+    await fetchPlayerStatsByCategory({
+      leagueId: '1',
+      field: 'total_assists',
+      limit: 3,
+      excludeGK: true,
+    });
     expect(query.neq).toHaveBeenCalledWith('players.position_id', 24);
   });
 
@@ -73,12 +82,10 @@ describe('fetchPlayerStatsByCategory', () => {
       teams: { name: 'T' },
     };
     createQueryMock([row, row]);
-    jest
-      .spyOn(PlayerStatListSchema, 'safeParse')
-      .mockReturnValueOnce({
-        success: false,
-        error: { flatten: () => ({}) } as unknown,
-      } as ReturnType<typeof PlayerStatListSchema.safeParse>);
+    jest.spyOn(PlayerStatListSchema, 'safeParse').mockReturnValueOnce({
+      success: false,
+      error: { flatten: () => ({}) } as unknown,
+    } as ReturnType<typeof PlayerStatListSchema.safeParse>);
     jest
       .spyOn(adapters, 'mapRawRowToPlayerStat')
       .mockReturnValueOnce({ id: 'bad' } as unknown as PlayerStat)
@@ -93,7 +100,11 @@ describe('fetchPlayerStatsByCategory', () => {
         value: 1,
       });
 
-    const result = await fetchPlayerStatsByCategory({ leagueId: '1', field: 'total_goals', limit: 5 });
+    const result = await fetchPlayerStatsByCategory({
+      leagueId: '1',
+      field: 'total_goals',
+      limit: 5,
+    });
 
     expect(track).toHaveBeenCalledWith('Leagues.Statistics.Data.InvalidRow', {
       scope: 'leagues.statistics',
@@ -141,7 +152,12 @@ describe('fetchPlayerStatsByCategory', () => {
     const controller = new AbortController();
     controller.abort();
     await expect(
-      fetchPlayerStatsByCategory({ leagueId: '1', field: 'total_goals', limit: 1, signal: controller.signal }),
+      fetchPlayerStatsByCategory({
+        leagueId: '1',
+        field: 'total_goals',
+        limit: 1,
+        signal: controller.signal,
+      }),
     ).rejects.toMatchObject({ name: 'AbortError' });
     expect(track).toHaveBeenCalledWith('Leagues.Statistics.Fetch.Timeout', {
       scope: 'leagues.statistics',

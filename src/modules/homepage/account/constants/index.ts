@@ -32,15 +32,9 @@ export const COPY = {
   passwordsMismatchTitle: ha('password.mismatchTitle', 'Errore'),
   passwordsMismatchMessage: ha('password.mismatchMessage', 'Le password non coincidono'),
   passwordChangedTitle: ha('password.changedTitle', 'Password aggiornata'),
-  passwordChangedMessage: ha(
-    'password.changedMessage',
-    'La tua password è stata aggiornata.',
-  ),
+  passwordChangedMessage: ha('password.changedMessage', 'La tua password è stata aggiornata.'),
   backupCodesTitle: ha('backupCodes.title', 'Codici di backup'),
-  backupCodesCaption: ha(
-    'backupCodes.caption',
-    'Usa un codice se non puoi accedere al 2FA.',
-  ),
+  backupCodesCaption: ha('backupCodes.caption', 'Usa un codice se non puoi accedere al 2FA.'),
   backupCodesRegenerateCta: ha('backupCodes.regenerateCta', 'Rigenera codici'),
   backupCodesRegeneratedTitle: ha('backupCodes.regeneratedTitle', 'Nuovi codici generati'),
   backupCodesRegeneratedMessage: ha(
@@ -52,14 +46,37 @@ export const COPY = {
   menuChangePasswordTitle: ha('menu.changePassword.title', 'Cambia Password'),
   menuChangePasswordSubtitle: ha('menu.changePassword.subtitle', 'Aggiorna la tua password'),
   menuChangeEmailTitle: ha('menu.changeEmail.title', 'Cambia Email'),
-  menuChangeEmailSubtitle: ha(
-    'menu.changeEmail.subtitle',
-    'Modifica il tuo indirizzo email',
-  ),
+  menuChangeEmailSubtitle: ha('menu.changeEmail.subtitle', 'Modifica il tuo indirizzo email'),
   menuBackupCodesTitle: ha('menu.backupCodes.title', 'Codici di Backup'),
-  menuBackupCodesSubtitle: ha(
-    'menu.backupCodes.subtitle',
-    'Genera e salva i codici di emergenza',
+  menuBackupCodesSubtitle: ha('menu.backupCodes.subtitle', 'Genera e salva i codici di emergenza'),
+  menuDeleteAccountTitle: ha('menu.deleteAccount.title', 'Elimina account'),
+  menuDeleteAccountSubtitle: ha(
+    'menu.deleteAccount.subtitle',
+    'Elimina definitivamente account e dati associati',
+  ),
+  deleteAccountTitle: ha('deleteAccount.title', 'Elimina account'),
+  deleteAccountBody: ha(
+    'deleteAccount.body',
+    'Questa azione elimina immediatamente il tuo account WinAlyze e i dati associati visibili in questa applicazione. Non può essere annullata.',
+  ),
+  deleteAccountConfirmationLabel: ha(
+    'deleteAccount.confirmation.label',
+    'Scrivi ELIMINA per confermare',
+  ),
+  deleteAccountConfirmationPlaceholder: ha('deleteAccount.confirmation.placeholder', 'ELIMINA'),
+  deleteAccountConfirmationError: ha(
+    'deleteAccount.confirmation.error',
+    'Scrivi ELIMINA per confermare la cancellazione definitiva.',
+  ),
+  deleteAccountSubmit: ha('deleteAccount.submit', 'Elimina definitivamente'),
+  deleteAccountPublicPageHint: ha(
+    'deleteAccount.publicPage.hint',
+    'Se non riesci più ad accedere all’app, puoi usare anche la pagina pubblica di supporto.',
+  ),
+  deleteAccountPublicPageCta: ha('deleteAccount.publicPage.cta', 'Apri pagina pubblica'),
+  deleteAccountPublicPageError: ha(
+    'deleteAccount.publicPage.error',
+    'Impossibile aprire la pagina pubblica in questo momento.',
   ),
   profileTitle: ha('profile.title', 'Profilo'),
   birthDateTitle: ha('profile.birthDate.title', 'Data di nascita'),
@@ -93,10 +110,7 @@ export const COPY = {
   genericErrorTitle: ha('error.genericTitle', 'Errore'),
   loading: ha('loading', 'Caricamento…'),
   emptyTitle: ha('empty.title', 'Nessun dato disponibile'),
-  emptySubtitle: ha(
-    'empty.subtitle',
-    'Non ci sono informazioni da mostrare in questo momento.',
-  ),
+  emptySubtitle: ha('empty.subtitle', 'Non ci sono informazioni da mostrare in questo momento.'),
   emptyCta: ha('empty.cta', 'Riprova'),
   errorTitle: ha('error.title', 'Si è verificato un errore'),
   errorSubtitle: ha('error.subtitle', 'Qualcosa è andato storto. Riprova più tardi.'),
@@ -109,3 +123,5 @@ export const COPY = {
   themeDark: ha('theme.dark', 'Scuro'),
   themeLight: ha('theme.light', 'Chiaro'),
 } as const;
+
+export const DELETE_ACCOUNT_CONFIRMATION_VALUE = 'ELIMINA' as const;

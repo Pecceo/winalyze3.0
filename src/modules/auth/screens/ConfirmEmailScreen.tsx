@@ -141,11 +141,11 @@ const createStyles = (theme: ReturnType<typeof useAppTheme>) =>
       flex: 1,
       justifyContent: 'center',
     },
+    loadingText: {
+      color: theme.colors.textMuted,
+    },
     scroll: {
       flexGrow: 1,
       justifyContent: 'center',
-    },
-    loadingText: {
-      color: theme.colors.textMuted,
     },
   });

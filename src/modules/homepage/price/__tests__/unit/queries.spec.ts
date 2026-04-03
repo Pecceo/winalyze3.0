@@ -138,10 +138,7 @@ describe('homepage/price queries', () => {
       'Price.Card.Impression',
       expect.objectContaining({ plan: 'Bronze' }),
     );
-    expect(track).toHaveBeenCalledWith(
-      'Price.TimeOnPage',
-      expect.objectContaining({ ms: 1234 }),
-    );
+    expect(track).toHaveBeenCalledWith('Price.TimeOnPage', expect.objectContaining({ ms: 1234 }));
     expect(track).toHaveBeenCalledWith(
       'Price.Scroll.Depth',
       expect.objectContaining({ percent: 50 }),

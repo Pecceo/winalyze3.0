@@ -10,7 +10,12 @@ import { getSupabaseClient, type SupabaseClientType } from '@/core/supabase';
 import { ls } from '../i18n/register';
 
 import { mapRawRowToPlayerStat, type RawRow } from './adapters';
-import { PlayerStatSchema, PlayerStatListSchema, type PlayerStat, type CategoryField } from './schemas';
+import {
+  PlayerStatSchema,
+  PlayerStatListSchema,
+  type PlayerStat,
+  type CategoryField,
+} from './schemas';
 
 const SCOPE = 'leagues.statistics';
 const GK_POSITION_ID = 24;

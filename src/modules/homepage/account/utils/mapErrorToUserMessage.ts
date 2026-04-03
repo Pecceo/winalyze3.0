@@ -6,7 +6,12 @@ export function mapErrorToUserMessage(raw?: string): string {
   if (m.includes('network') || m.includes('failed to fetch') || m.includes('timeout')) {
     return COPY.errorNetwork;
   }
-  if (m.includes('unauthorized') || m.includes('forbidden') || m.includes('jwt') || m.includes('token')) {
+  if (
+    m.includes('unauthorized') ||
+    m.includes('forbidden') ||
+    m.includes('jwt') ||
+    m.includes('token')
+  ) {
     return COPY.errorSession;
   }
   if (m.includes('rate') || m.includes('too many requests') || m.includes('limit')) {

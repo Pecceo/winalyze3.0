@@ -2,8 +2,16 @@
 // Descrizione: Provider Auth Supabase con sincronizzazione profilo.
 // Responsabilità: Gestire sessione, profilo e API auth per l'app.
 
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { Session, User as SupabaseUser } from '@supabase/supabase-js';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 
 import { setLocale, type Locale } from '@/core/i18n';
 import { logger } from '@/core/logger/logger';
@@ -122,7 +130,14 @@ type ProfileRow = {
 };
 
 function normalizeLocale(value?: string | null): Locale | null {
-  if (value === 'it' || value === 'en' || value === 'de' || value === 'fr' || value === 'es' || value === 'pt') {
+  if (
+    value === 'it' ||
+    value === 'en' ||
+    value === 'de' ||
+    value === 'fr' ||
+    value === 'es' ||
+    value === 'pt'
+  ) {
     return value;
   }
   return null;
@@ -134,11 +149,11 @@ function mapUser(authUser: SupabaseUser | null, profile: ProfileRow | null): Use
   const metaUsername = typeof meta.username === 'string' ? meta.username : null;
   const metaBirthDate = typeof meta.birth_date === 'string' ? meta.birth_date : null;
   const metaCountryId =
-    meta.country_id == null
+    meta.country_id === null || meta.country_id === undefined
       ? null
       : typeof meta.country_id === 'number'
-      ? meta.country_id
-      : Number(meta.country_id);
+        ? meta.country_id
+        : Number(meta.country_id);
   const metaPlanId = typeof meta.plan_id === 'string' ? meta.plan_id : null;
   const metaLocale = typeof meta.locale === 'string' ? meta.locale : null;
 

@@ -40,10 +40,10 @@ export function PlanCard({ plan, selected, onSelect, onCheckout, cardHeight }: P
     planKey === 'bronze'
       ? theme.colors.tierBronze
       : planKey === 'silver'
-      ? theme.colors.tierSilver
-      : planKey === 'gold'
-      ? theme.colors.tierGold
-      : plan.color ?? theme.colors.accent;
+        ? theme.colors.tierSilver
+        : planKey === 'gold'
+          ? theme.colors.tierGold
+          : (plan.color ?? theme.colors.accent);
 
   useEffect(() => {
     impressionTracked.current = false;
@@ -57,8 +57,7 @@ export function PlanCard({ plan, selected, onSelect, onCheckout, cardHeight }: P
 
   const features =
     planKey !== null ? hpList(`plans.${planKey}.features`, plan.features) : plan.features;
-  const displayName =
-    planKey !== null ? hp(`plans.${planKey}.name`, plan.name) : plan.name;
+  const displayName = planKey !== null ? hp(`plans.${planKey}.name`, plan.name) : plan.name;
   const label =
     planKey !== null
       ? hp(`plans.${planKey}.label`, displayName.toUpperCase())
@@ -219,7 +218,9 @@ export function PlanCard({ plan, selected, onSelect, onCheckout, cardHeight }: P
       <View>
         {plan.popular && (
           <View style={styles.badge}>
-            <AppText style={styles.badgeText}>{hp('popular', 'Più Popolare').toUpperCase()}</AppText>
+            <AppText style={styles.badgeText}>
+              {hp('popular', 'Più Popolare').toUpperCase()}
+            </AppText>
           </View>
         )}
         <View style={styles.card}>

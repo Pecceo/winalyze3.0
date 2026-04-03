@@ -3,10 +3,10 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { useLeagueContext } from '@/app-lib/league/LeagueContext';
 import { LeagueTabFrame } from '@/app-lib/league/LeagueTabFrame';
-import { QuotesScreen } from '@/modules/leagues/quotes';
-import { AppEmptyState } from '@/shared/ui/states';
 import { useSupabaseAuth } from '@/core/auth/SupabaseAuthProvider';
 import { isMinorFromBirthDate } from '@/core/utils/birthDate';
+import { QuotesScreen } from '@/modules/leagues/quotes';
+import { AppEmptyState } from '@/shared/ui/states';
 
 export default function LeagueQuotesRoute() {
   const league = useLeagueContext();

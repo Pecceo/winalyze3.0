@@ -4,14 +4,7 @@
 import { Image } from 'expo-image';
 import { Check, X } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
-import {
-  FlatList,
-  Modal,
-  Pressable,
-  StyleSheet,
-  TextInput,
-  View,
-} from 'react-native';
+import { FlatList, Modal, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { Text, useAppTheme } from '@/core/theme';
 
@@ -88,7 +81,11 @@ export function CountryPickerModal({
                 >
                   <View style={styles.flagWrap}>
                     {item.flagImage ? (
-                      <Image source={{ uri: item.flagImage }} style={styles.flag} contentFit="cover" />
+                      <Image
+                        source={{ uri: item.flagImage }}
+                        style={styles.flag}
+                        contentFit="cover"
+                      />
                     ) : (
                       <View style={styles.flagFallback}>
                         <Text variant="caption" style={styles.flagFallbackText}>
@@ -119,96 +116,96 @@ export function CountryPickerModal({
 const createStyles = (theme: ReturnType<typeof useAppTheme>) =>
   StyleSheet.create({
     backdrop: {
-      flex: 1,
       backgroundColor: 'rgba(0,0,0,0.6)',
+      flex: 1,
       justifyContent: 'flex-end',
     },
-    sheet: {
-      backgroundColor: theme.colors.surface,
-      borderTopLeftRadius: theme.radius.lg,
-      borderTopRightRadius: theme.radius.lg,
-      paddingBottom: theme.spacing.xl,
-      maxHeight: '86%',
+    closeBtn: {
+      alignItems: 'center',
+      backgroundColor: theme.colors.surfaceAlt,
+      borderRadius: 16,
+      height: 32,
+      justifyContent: 'center',
+      width: 32,
+    },
+    countryName: {
+      flex: 1,
+    },
+    empty: {
+      alignItems: 'center',
+      paddingVertical: theme.spacing.lg,
+    },
+    flag: {
+      height: '100%',
+      width: '100%',
+    },
+    flagFallback: {
+      alignItems: 'center',
+      height: '100%',
+      justifyContent: 'center',
+      width: '100%',
+    },
+    flagFallbackText: {
+      color: theme.colors.textSecondary,
+    },
+    flagWrap: {
+      alignItems: 'center',
+      backgroundColor: theme.colors.surfaceAlt,
+      borderRadius: 16,
+      height: 32,
+      justifyContent: 'center',
+      marginRight: theme.spacing.md,
+      overflow: 'hidden',
+      width: 32,
     },
     header: {
-      flexDirection: 'row',
       alignItems: 'center',
+      flexDirection: 'row',
       justifyContent: 'space-between',
       paddingHorizontal: theme.spacing.xl,
       paddingTop: theme.spacing.lg,
     },
     headerTitle: {
       color: theme.colors.textSecondary,
-      textTransform: 'uppercase',
       letterSpacing: 0.6,
+      textTransform: 'uppercase',
     },
-    closeBtn: {
-      width: 32,
-      height: 32,
-      borderRadius: 16,
+    list: {
+      gap: theme.spacing.sm,
+      paddingBottom: theme.spacing.xl,
+      paddingHorizontal: theme.spacing.xl,
+    },
+    row: {
       alignItems: 'center',
-      justifyContent: 'center',
+      borderRadius: theme.radius.md,
+      flexDirection: 'row',
+      paddingHorizontal: theme.spacing.sm,
+      paddingVertical: theme.spacing.sm,
+    },
+    rowPressed: {
       backgroundColor: theme.colors.surfaceAlt,
+    },
+    rowSelected: {
+      backgroundColor: theme.colors.accentSoft,
+    },
+    searchInput: {
+      backgroundColor: theme.colors.surfaceAlt,
+      borderColor: theme.colors.border,
+      borderRadius: theme.radius.md,
+      borderWidth: 1,
+      color: theme.colors.textPrimary,
+      height: 48,
+      paddingHorizontal: theme.spacing.md,
     },
     searchWrap: {
       paddingHorizontal: theme.spacing.xl,
       paddingVertical: theme.spacing.md,
     },
-    searchInput: {
-      backgroundColor: theme.colors.surfaceAlt,
-      borderRadius: theme.radius.md,
-      borderWidth: 1,
-      borderColor: theme.colors.border,
-      color: theme.colors.textPrimary,
-      paddingHorizontal: theme.spacing.md,
-      height: 48,
-    },
-    list: {
-      paddingHorizontal: theme.spacing.xl,
+    sheet: {
+      backgroundColor: theme.colors.surface,
+      borderTopLeftRadius: theme.radius.lg,
+      borderTopRightRadius: theme.radius.lg,
+      maxHeight: '86%',
       paddingBottom: theme.spacing.xl,
-      gap: theme.spacing.sm,
-    },
-    row: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      paddingVertical: theme.spacing.sm,
-      paddingHorizontal: theme.spacing.sm,
-      borderRadius: theme.radius.md,
-    },
-    rowSelected: {
-      backgroundColor: theme.colors.accentSoft,
-    },
-    rowPressed: {
-      backgroundColor: theme.colors.surfaceAlt,
-    },
-    flagWrap: {
-      width: 32,
-      height: 32,
-      borderRadius: 16,
-      overflow: 'hidden',
-      marginRight: theme.spacing.md,
-      backgroundColor: theme.colors.surfaceAlt,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    flag: {
-      width: '100%',
-      height: '100%',
-    },
-    flagFallback: {
-      width: '100%',
-      height: '100%',
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    flagFallbackText: {
-      color: theme.colors.textSecondary,
-    },
-    countryName: {
-      flex: 1,
-    },
-    empty: {
-      paddingVertical: theme.spacing.lg,
-      alignItems: 'center',
     },
   });

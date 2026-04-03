@@ -20,10 +20,7 @@ import type { StatItem } from '../types';
 // Nome e ruolo: useMatchStatistics — hook per orchestrare fetch + cache.
 // Quando viene usata: in screen/tab statistiche; accetta fixtureId.
 // Note tecniche: ritorna sempre array (fallback vuoto) per semplificare la UI.
-export function useMatchStatistics(
-  fixtureId: string | number,
-  options?: { enabled?: boolean },
-) {
+export function useMatchStatistics(fixtureId: string | number, options?: { enabled?: boolean }) {
   const isEnabled = options?.enabled ?? true;
   const query = useQuery<StatItem[]>({
     queryKey: queryKeys.matchCompletedStatistics(fixtureId),

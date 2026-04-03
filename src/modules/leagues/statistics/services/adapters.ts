@@ -36,8 +36,8 @@ export function mapRawRowToPlayerStat(
     typeof rawValue === 'number'
       ? rawValue
       : typeof rawValue === 'string'
-      ? Number(rawValue) || 0
-      : 0;
+        ? Number(rawValue) || 0
+        : 0;
 
   const playerId = item.player_id ?? item.players?.id ?? '';
 

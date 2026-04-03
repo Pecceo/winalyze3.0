@@ -171,10 +171,7 @@ export function LoginScreen(): React.JSX.Element {
                 </Pressable>
               }
             />
-            <Pressable
-              onPress={() => router.push('/auth/forgot-password')}
-              style={styles.linkRow}
-            >
+            <Pressable onPress={() => router.push('/auth/forgot-password')} style={styles.linkRow}>
               <Text variant="caption" style={styles.link}>
                 {COPY.loginForgot}
               </Text>
@@ -226,60 +223,60 @@ export function LoginScreen(): React.JSX.Element {
 
 const createStyles = (theme: ReturnType<typeof useAppTheme>) =>
   StyleSheet.create({
-    keyboard: {
-      flex: 1,
-      justifyContent: 'center',
-    },
-    scroll: {
-      flexGrow: 1,
-      justifyContent: 'center',
-    },
-    error: {
-      color: theme.colors.danger,
-    },
-    ctaRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: theme.spacing.sm,
-      marginTop: theme.spacing.md,
-    },
-    ctaPrimary: {
-      flex: 1,
-    },
     biometricButton: {
       alignItems: 'center',
+      backgroundColor: theme.colors.accent,
+      borderRadius: theme.radius.md,
       justifyContent: 'center',
       minHeight: 52,
       width: 52,
-      borderRadius: theme.radius.md,
-      backgroundColor: theme.colors.accent,
     },
     biometricPressed: {
       opacity: 0.9,
       transform: [{ scale: 0.98 }],
     },
-    linkRow: {
-      alignItems: 'flex-end',
-      marginTop: theme.spacing.xs,
+    ctaPrimary: {
+      flex: 1,
     },
-    link: {
-      color: theme.colors.textSecondary,
-    },
-    footerRow: {
-      flexDirection: 'row',
+    ctaRow: {
       alignItems: 'center',
-      justifyContent: 'center',
-      gap: theme.spacing.xs,
-      marginTop: theme.spacing.sm,
+      flexDirection: 'row',
+      gap: theme.spacing.sm,
+      marginTop: theme.spacing.md,
+    },
+    error: {
+      color: theme.colors.danger,
     },
     footerHint: {
       color: theme.colors.textMuted,
     },
+    footerRow: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      gap: theme.spacing.xs,
+      justifyContent: 'center',
+      marginTop: theme.spacing.sm,
+    },
+    footerText: {
+      color: theme.colors.textMuted,
+      textAlign: 'center',
+    },
+    keyboard: {
+      flex: 1,
+      justifyContent: 'center',
+    },
+    link: {
+      color: theme.colors.textSecondary,
+    },
+    linkRow: {
+      alignItems: 'flex-end',
+      marginTop: theme.spacing.xs,
+    },
     linkStrong: {
       color: theme.colors.accent,
     },
-    footerText: {
-      textAlign: 'center',
-      color: theme.colors.textMuted,
+    scroll: {
+      flexGrow: 1,
+      justifyContent: 'center',
     },
   });

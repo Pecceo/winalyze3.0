@@ -51,7 +51,6 @@ module.exports = {
   testPathIgnorePatterns: [
     '/node_modules/',
     '<rootDir>/src/modules/leagues/performance/__tests__/__mocks__/',
-    '<rootDir>/src/modules/homepage/price/__tests__/e2e/',
   ],
 
   moduleNameMapper: {

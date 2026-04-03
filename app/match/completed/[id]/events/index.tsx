@@ -12,7 +12,7 @@ const Params = z.object({ id: z.string().min(1) });
 
 export default function MatchCompletedEventsRoute() {
   const { id } = useLocalSearchParams();
-  const parsed = Params.safeParse({ id: Array.isArray(id) ? id[0] : id ?? '' });
+  const parsed = Params.safeParse({ id: Array.isArray(id) ? id[0] : (id ?? '') });
 
   if (!parsed.success) {
     return (
@@ -28,7 +28,9 @@ export default function MatchCompletedEventsRoute() {
   // Usiamo fallback “dummy” per mantenere la route thin (niente fetch qui).
   // Se in futuro servirà accuratezza anche per l’uso “standalone” della route,
   // possiamo fare un fetch minimale dei team id a partire dal fixtureId.
-  return <MatchEventsTabScreen fixtureId={fixtureId} home_team_id={fixtureId} away_team_id={fixtureId} />;
+  return (
+    <MatchEventsTabScreen fixtureId={fixtureId} home_team_id={fixtureId} away_team_id={fixtureId} />
+  );
 }
 
 const styles = StyleSheet.create({

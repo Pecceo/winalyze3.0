@@ -87,7 +87,11 @@ export function ChangeEmailModal({ visible, onClose }: Props) {
             textColor={theme.colors.textPrimary}
             outlineColor={theme.colors.border}
             activeOutlineColor={theme.colors.accent}
-            left={<TextInput.Icon icon={() => <Mail size={iconSize} color={theme.colors.textPrimary} />} />}
+            left={
+              <TextInput.Icon
+                icon={() => <Mail size={iconSize} color={theme.colors.textPrimary} />}
+              />
+            }
             style={styles.input}
           />
 

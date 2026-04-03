@@ -12,7 +12,7 @@ const Params = z.object({ id: z.string().min(1) });
 
 export default function MatchCompletedFormationsRoute() {
   const { id } = useLocalSearchParams();
-  const parsed = Params.safeParse({ id: Array.isArray(id) ? id[0] : id ?? '' });
+  const parsed = Params.safeParse({ id: Array.isArray(id) ? id[0] : (id ?? '') });
 
   if (!parsed.success) {
     return (

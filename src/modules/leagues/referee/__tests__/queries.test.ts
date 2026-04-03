@@ -8,7 +8,6 @@ jest.mock('@/core/analytics', () => ({ track: jest.fn() }));
 jest.mock('@/core/logger/logger', () => ({ logger: { error: jest.fn() } }));
 jest.mock('@/core/supabase', () => ({ getSupabaseClient: jest.fn() }));
 
-
 import { track } from '@/core/analytics';
 import { logger } from '@/core/logger/logger';
 import { getSupabaseClient } from '@/core/supabase';
@@ -118,7 +117,12 @@ describe('getRefereesByLeague', () => {
       {
         id: 'r1',
         common_name: 'Rpc Ref',
-        referee_statistics: { matches_count: 1, avg_fouls_per_match: 5, avg_yellow_cards_per_match: 1, avg_red_cards_per_match: 0 },
+        referee_statistics: {
+          matches_count: 1,
+          avg_fouls_per_match: 5,
+          avg_yellow_cards_per_match: 1,
+          avg_red_cards_per_match: 0,
+        },
       },
     ];
 
@@ -198,13 +202,16 @@ describe('getRefereesByLeague', () => {
         if (table === 'leagues') {
           return {
             select: () => ({
-              eq: () => ({ single: () => Promise.resolve({ data: { country: '10' }, error: null }) }),
+              eq: () => ({
+                single: () => Promise.resolve({ data: { country: '10' }, error: null }),
+              }),
             }),
           };
         }
         return {
           select: () => ({
-            eq: () => Promise.resolve({ data: [{ id: 'bad', referee_statistics: 'oops' }], error: null }),
+            eq: () =>
+              Promise.resolve({ data: [{ id: 'bad', referee_statistics: 'oops' }], error: null }),
           }),
         };
       },

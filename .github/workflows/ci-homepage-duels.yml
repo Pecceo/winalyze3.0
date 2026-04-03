@@ -35,8 +35,8 @@ jobs:
           cache: 'npm'
       - run: npm ci
       - name: Typecheck (module)
-        run: npm run typecheck:homepage-duels
+        run: npm run module:typecheck -- homepage-duels
       - name: Lint (module)
-        run: npm run lint:homepage-duels -- --max-warnings=0
+        run: npm run module:lint -- homepage-duels
       - name: Test (module)
-        run: npm run test:homepage-duels -- --ci --reporters=default --reporters=jest-junit
+        run: npm run module:test -- homepage-duels

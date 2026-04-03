@@ -12,11 +12,17 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { track } from '@/core/analytics';
 import { getLocale, setLocale, type Locale } from '@/core/i18n';
 import { Text, useAppTheme, useThemeMode, type ThemeMode } from '@/core/theme';
-import { AccountMenu, useAccountMenuItems } from '@/modules/homepage/account/components/AccountMenu';
+import {
+  AccountMenu,
+  useAccountMenuItems,
+} from '@/modules/homepage/account/components/AccountMenu';
 import { BackupCodesModal } from '@/modules/homepage/account/components/BackupCodesModal';
 import { ChangeEmailModal } from '@/modules/homepage/account/components/ChangeEmailModal';
 import { ChangePasswordModal } from '@/modules/homepage/account/components/ChangePasswordModal';
-import { LanguageCard, type LanguageOption } from '@/modules/homepage/account/components/LanguageCard';
+import {
+  LanguageCard,
+  type LanguageOption,
+} from '@/modules/homepage/account/components/LanguageCard';
 import { LegalLinksCard } from '@/modules/homepage/account/components/LegalLinksCard';
 import { LoadingState } from '@/modules/homepage/account/components/LoadingState';
 import { ProfileHeaderCard } from '@/modules/homepage/account/components/ProfileHeaderCard';
@@ -103,7 +109,7 @@ export function AccountScreen(): React.JSX.Element {
   const [draftLocale, setDraftLocale] = useState<Locale>(locale);
   const [draftTheme, setDraftTheme] = useState<ThemeMode>(mode);
   const isDirty = draftLocale !== locale || draftTheme !== mode;
-  const planName = planQuery.isLoading ? COPY.loading : planQuery.data?.name ?? null;
+  const planName = planQuery.isLoading ? COPY.loading : (planQuery.data?.name ?? null);
 
   useEffect(() => {
     setDraftLocale(locale);

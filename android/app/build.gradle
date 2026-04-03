@@ -68,22 +68,6 @@ react {
  */
 def enableMinifyInReleaseBuilds = (findProperty('android.enableMinifyInReleaseBuilds') ?: false).toBoolean()
 
-def resolveReleaseSigningValue = { key ->
-    def propertyValue = findProperty(key)
-    return propertyValue ?: System.getenv(key)
-}
-
-def releaseStoreFile = resolveReleaseSigningValue("WINALYZE_RELEASE_STORE_FILE")
-def releaseStorePassword = resolveReleaseSigningValue("WINALYZE_RELEASE_STORE_PASSWORD")
-def releaseKeyAlias = resolveReleaseSigningValue("WINALYZE_RELEASE_KEY_ALIAS")
-def releaseKeyPassword = resolveReleaseSigningValue("WINALYZE_RELEASE_KEY_PASSWORD")
-def hasReleaseSigningConfig = [
-    releaseStoreFile,
-    releaseStorePassword,
-    releaseKeyAlias,
-    releaseKeyPassword,
-].every { it?.trim() }
-
 /**
  * The preferred build flavor of JavaScriptCore (JSC)
  *
@@ -122,23 +106,15 @@ android {
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
-        release {
-            if (hasReleaseSigningConfig) {
-                storeFile file(releaseStoreFile)
-                storePassword releaseStorePassword
-                keyAlias releaseKeyAlias
-                keyPassword releaseKeyPassword
-            }
-        }
     }
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
         }
         release {
-            if (hasReleaseSigningConfig) {
-                signingConfig signingConfigs.release
-            }
+            // Caution! In production, you need to generate your own keystore file.
+            // see https://reactnative.dev/docs/signed-apk-android.
+            signingConfig signingConfigs.debug
             def enableShrinkResources = findProperty('android.enableShrinkResourcesInReleaseBuilds') ?: 'false'
             shrinkResources enableShrinkResources.toBoolean()
             minifyEnabled enableMinifyInReleaseBuilds

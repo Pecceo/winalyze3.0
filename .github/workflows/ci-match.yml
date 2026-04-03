@@ -30,10 +30,8 @@ jobs:
           node-version: '20'
           cache: 'npm'
       - run: npm ci
-      - name: Typecheck completed events
-        run: npm run module:typecheck -- match-completed-events
-      - name: Typecheck ball coordinates
-        run: npm run module:typecheck -- match-completed-ball-coordinates
+      - name: Typecheck module
+        run: npx tsc -p tsconfig.module-match.json --noEmit
 
   lint:
     runs-on: ubuntu-latest
@@ -44,10 +42,8 @@ jobs:
           node-version: '20'
           cache: 'npm'
       - run: npm ci
-      - name: Lint completed events
-        run: npm run module:lint -- match-completed-events
-      - name: Lint ball coordinates
-        run: npm run module:lint -- match-completed-ball-coordinates
+      - name: Lint module (no warnings)
+        run: npx eslint "src/modules/match/completed/events/**/*.{ts,tsx}" "src/modules/match/completed/ball-coordinates/**/*.{ts,tsx}" --max-warnings=0
 
   test:
     runs-on: ubuntu-latest
@@ -58,7 +54,5 @@ jobs:
           node-version: '20'
           cache: 'npm'
       - run: npm ci
-      - name: Test completed events
-        run: npm run module:test -- match-completed-events
-      - name: Test ball coordinates
-        run: npm run module:test -- match-completed-ball-coordinates
+      - name: Run tests (module scope)
+        run: npm test -- --ci --reporters=default --reporters=jest-junit --testPathPattern="src/modules/match/completed/(events|ball-coordinates)/__tests__"

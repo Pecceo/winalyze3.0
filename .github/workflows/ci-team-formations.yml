@@ -24,6 +24,6 @@ jobs:
           node-version: '20'
           cache: 'npm'
       - run: npm ci
-      - run: npm run module:typecheck -- team-formations
-      - run: npm run module:lint -- team-formations
-      - run: npm run module:test -- team-formations
+      - run: npm run typecheck:team-formations
+      - run: npm run lint:team-formations -- --max-warnings=0
+      - run: npm run test:team-formations

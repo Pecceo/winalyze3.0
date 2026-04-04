@@ -4,10 +4,27 @@ import React, { createElement } from 'react';
 
 import { useLeagueStatistics } from '../hooks/useLeagueStatistics';
 import * as svc from '../services/queries';
+import type { CategoryField } from '../services/schemas';
+
+jest.mock('@/core/analytics', () => ({ track: jest.fn() }));
 
 let queryClient: QueryClient;
+
 function wrapper({ children }: { children: React.ReactNode }) {
   return createElement(QueryClientProvider, { client: queryClient }, children as React.ReactNode);
+}
+
+function createPlayer(field: CategoryField, index: number) {
+  return {
+    id: `${field}-${index}`,
+    value: 10 - index,
+    name: `Player ${index}`,
+    display_name: `Player ${index}`,
+    country_id: null,
+    photo: 'x',
+    team_name: 'Team',
+    team_logo: 'logo',
+  };
 }
 
 beforeEach(() => {
@@ -15,162 +32,89 @@ beforeEach(() => {
   queryClient = new QueryClient({
     defaultOptions: {
       queries: {
-        // Nei test vogliamo fallire subito e non lasciare retry/timer pendenti.
         retry: false,
       },
     },
   });
+  jest.spyOn(svc, 'hasPlayerStatsBelowMinimumMatches').mockResolvedValue(false);
 });
 
 afterEach(() => {
-  // Cleanup TanStack Query: cancella query e timer di gc/scheduling.
-  const qcAny = queryClient as unknown as {
-    clear?: () => void;
-    getQueryCache?: () => { clear?: () => void };
-    removeQueries?: (filters?: unknown) => void;
-    cancelQueries?: (filters?: unknown) => Promise<void> | void;
-  };
-
-  // Preferiamo le API se presenti, altrimenti usiamo le fallback più comuni.
-  qcAny.clear?.();
-  qcAny.getQueryCache?.().clear?.();
-  qcAny.cancelQueries?.();
-  qcAny.removeQueries?.();
-
+  queryClient.clear();
   jest.useRealTimers();
 });
 
 describe('useLeagueStatistics', () => {
-  it('returns top3 per category', async () => {
+  it('returns top3 per category and success status', async () => {
     jest.spyOn(svc, 'fetchPlayerStatsByCategory').mockImplementation(async ({ field }) => {
       return [
-        {
-          id: `${field}-1`,
-          value: 10,
-          name: 'A',
-          display_name: 'A',
-          country_id: null,
-          photo: 'x',
-          team_name: 'T',
-          team_logo: 't',
-        },
-        {
-          id: `${field}-2`,
-          value: 9,
-          name: 'B',
-          display_name: 'B',
-          country_id: null,
-          photo: 'x',
-          team_name: 'T',
-          team_logo: 't',
-        },
-        {
-          id: `${field}-3`,
-          value: 8,
-          name: 'C',
-          display_name: 'C',
-          country_id: null,
-          photo: 'x',
-          team_name: 'T',
-          team_logo: 't',
-        },
-        {
-          id: `${field}-4`,
-          value: 7,
-          name: 'D',
-          display_name: 'D',
-          country_id: null,
-          photo: 'x',
-          team_name: 'T',
-          team_logo: 't',
-        },
+        createPlayer(field, 1),
+        createPlayer(field, 2),
+        createPlayer(field, 3),
+        createPlayer(field, 4),
       ];
     });
 
-    const { result, unmount } = renderHook(() => useLeagueStatistics('L1'), { wrapper });
+    const { result } = renderHook(() => useLeagueStatistics('L1'), { wrapper });
     await waitFor(() => expect(result.current.loading).toBe(false));
 
-    unmount();
+    expect(result.current.status).toBe('success');
+    expect(result.current.failedCategories).toEqual([]);
+    expect(result.current.minMatchesBlockedCategories).toEqual([]);
 
-    const values = Object.values(result.current.data);
-    expect(values.length).toBeGreaterThan(0);
-    values.forEach((maybeArr) => {
+    Object.values(result.current.data).forEach((maybeArr) => {
       if (Array.isArray(maybeArr)) {
-        expect(maybeArr.length).toBeLessThanOrEqual(3);
+        expect(maybeArr).toHaveLength(3);
       }
     });
   });
 
-  it('gestisce fallimenti parziali e popola failedCategories', async () => {
-    const okItem = {
-      id: `ok-1`,
-      value: 10,
-      name: 'A',
-      display_name: 'A',
-      country_id: null,
-      photo: 'x',
-      team_name: 'T',
-      team_logo: 't',
-    };
+  it('marks partial failures without losing healthy categories', async () => {
     jest.spyOn(svc, 'fetchPlayerStatsByCategory').mockImplementation(async ({ field }) => {
-      // Simula errore su due categorie specifiche
       if (field === 'shots_on_target_avg' || field === 'fouls_avg') {
         throw new Error('Network');
       }
-      return [okItem, { ...okItem, id: 'ok-2', value: 9 }, { ...okItem, id: 'ok-3', value: 8 }];
+      return [createPlayer(field, 1), createPlayer(field, 2), createPlayer(field, 3)];
     });
 
-    const { result, unmount } = renderHook(() => useLeagueStatistics('L1'), { wrapper });
+    const { result } = renderHook(() => useLeagueStatistics('L1'), { wrapper });
     await waitFor(() => expect(result.current.loading).toBe(false));
 
-    // Le categorie fallite vengono segnalate
+    expect(result.current.status).toBe('partial-error');
+    expect(result.current.partialError).toBeInstanceOf(Error);
     expect(result.current.failedCategories).toEqual(
       expect.arrayContaining(['shots_on_target_avg', 'fouls_avg']),
     );
-
-    // Le altre categorie hanno comunque dati (top3)
-    const nonEmpty = Object.entries(result.current.data).filter(
-      ([, arr]) => Array.isArray(arr) && arr.length > 0,
-    );
-    expect(nonEmpty.length).toBeGreaterThan(0);
-
-    unmount();
+    expect(result.current.data.total_goals).toHaveLength(3);
   });
 
-  it('esegue in batch (chunk da 3) senza bloccare le categorie sane', async () => {
-    jest.useFakeTimers();
-    const callOrder: string[] = [];
+  it('tracks categories blocked by the minimum matches rule', async () => {
     jest.spyOn(svc, 'fetchPlayerStatsByCategory').mockImplementation(async ({ field }) => {
-      callOrder.push(field);
-      // Ritardi diversi per simulare batch e completamenti
-      const delay = field.endsWith('avg') ? 30 : 5;
-      await new Promise((r) => setTimeout(r, delay));
-      return [
-        {
-          id: `${field}-1`,
-          value: 10,
-          name: 'A',
-          display_name: 'A',
-          country_id: null,
-          photo: 'x',
-          team_name: 'T',
-          team_logo: 't',
-        },
-      ];
+      if (field === 'rating_avg') {
+        return [];
+      }
+      return [createPlayer(field, 1)];
     });
+    jest
+      .spyOn(svc, 'hasPlayerStatsBelowMinimumMatches')
+      .mockImplementation(async ({ field }) => field === 'rating_avg');
 
-    const { result, unmount } = renderHook(() => useLeagueStatistics('L1'), { wrapper });
-
-    // Esegue tutti i setTimeout del mock + eventuali scheduling interni.
-    jest.runOnlyPendingTimers();
-
+    const { result } = renderHook(() => useLeagueStatistics('L1'), { wrapper });
     await waitFor(() => expect(result.current.loading).toBe(false));
 
-    // Verifica che alcune categorie siano state chiamate e che data non sia vuoto
-    expect(callOrder.length).toBeGreaterThan(0);
-    const values = Object.values(result.current.data).filter((v) => Array.isArray(v));
-    expect(values.length).toBeGreaterThan(0);
+    expect(result.current.status).toBe('success');
+    expect(result.current.minMatchesBlockedCategories).toEqual(['rating_avg']);
+    expect(result.current.minimumMatchesRequired).toBe(5);
+  });
 
-    unmount();
+  it('returns full-error when every category fails', async () => {
+    jest.spyOn(svc, 'fetchPlayerStatsByCategory').mockRejectedValue(new Error('boom'));
+
+    const { result } = renderHook(() => useLeagueStatistics('L1'), { wrapper });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    expect(result.current.status).toBe('full-error');
+    expect(result.current.error).toBeInstanceOf(Error);
+    expect(result.current.failedCategories.length).toBeGreaterThan(0);
   });
 });

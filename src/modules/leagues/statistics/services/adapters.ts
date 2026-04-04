@@ -18,6 +18,7 @@ export interface RawRow {
     position_id?: number | null;
     country_id?: number | null;
     display_name?: string | null;
+    team_id?: string | number | null;
   } | null;
   teams?: {
     id?: string | number | null;

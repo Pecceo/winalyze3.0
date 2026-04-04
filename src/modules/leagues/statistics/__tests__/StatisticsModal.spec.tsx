@@ -1,7 +1,6 @@
 import { ThemeProvider } from '@shopify/restyle';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
-// Snapshot renderer non necessario
 
 import { baseTheme } from '@/core/theme/theme';
 
@@ -31,9 +30,9 @@ const data = [
 ];
 
 describe('StatisticsModal', () => {
-  it('renders and triggers close', () => {
+  it('renders and triggers close/navigation actions', () => {
     const onClose = jest.fn();
-    const onNav = jest.fn();
+    const onNavigatePlayer = jest.fn();
     render(
       <ThemeProvider theme={baseTheme}>
         <StatisticsModal
@@ -42,32 +41,42 @@ describe('StatisticsModal', () => {
           data={data}
           format={(v) => String(v)}
           onClose={onClose}
-          onNavigatePlayer={onNav}
+          onNavigatePlayer={onNavigatePlayer}
         />
       </ThemeProvider>,
     );
+
     expect(screen.getByText('Gol - Top 20')).toBeTruthy();
     fireEvent.press(screen.getByLabelText('Chiudi'));
-    fireEvent.press(screen.getByText('5'));
+    fireEvent.press(screen.getByText('A'));
     expect(onClose).toHaveBeenCalled();
-    expect(onNav).toHaveBeenCalled();
+    expect(onNavigatePlayer).toHaveBeenCalledWith('1');
   });
 
-  it('renders content without snapshot', () => {
+  it('does not emit duplicate key warnings when rows share the same player id', () => {
+    const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
+    const duplicateData = [
+      { ...data[0], id: '129968', team_name: 'Lazio', value: 89 },
+      { ...data[0], id: '129968', team_name: 'Lazio', value: 89 },
+    ];
+
     render(
       <ThemeProvider theme={baseTheme}>
         <StatisticsModal
           visible
-          title="Gol"
-          data={data}
+          title="Minuti"
+          data={duplicateData}
           format={(v) => String(v)}
           onClose={jest.fn()}
           onNavigatePlayer={jest.fn()}
         />
       </ThemeProvider>,
     );
-    expect(screen.getByText('Gol - Top 20')).toBeTruthy();
-    expect(screen.getByText('5')).toBeTruthy();
-    expect(screen.getByText('4')).toBeTruthy();
+
+    const hasDuplicateKeyWarning = consoleError.mock.calls.some((call) =>
+      call.some((value) => String(value).includes('same key')),
+    );
+    expect(hasDuplicateKeyWarning).toBe(false);
+    consoleError.mockRestore();
   });
 });

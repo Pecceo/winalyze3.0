@@ -1,7 +1,6 @@
 import { ThemeProvider } from '@shopify/restyle';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
-// Snapshot renderer non necessario, rimuoviamo import
 
 import { baseTheme } from '@/core/theme/theme';
 
@@ -41,9 +40,8 @@ const items = [
 ];
 
 describe('CategorySection', () => {
-  it('renders title and rows, calls onMore', () => {
+  it('renders title and rows, then calls onMore', () => {
     const onMore = jest.fn();
-    const onNav = jest.fn();
     render(
       <ThemeProvider theme={baseTheme}>
         <CategorySection
@@ -52,53 +50,57 @@ describe('CategorySection', () => {
           format={(v) => String(v)}
           onMore={onMore}
           onLess={jest.fn()}
-          onNavigatePlayer={onNav}
+          onNavigatePlayer={jest.fn()}
         />
       </ThemeProvider>,
     );
+
     expect(screen.getByText('Gol')).toBeTruthy();
     fireEvent.press(screen.getByText('Mostra Altro'));
     expect(onMore).toHaveBeenCalled();
   });
 
-  it('renders list content without snapshot', () => {
+  it('invokes onNavigatePlayer on player press', () => {
+    const onNavigatePlayer = jest.fn();
     render(
       <ThemeProvider theme={baseTheme}>
         <CategorySection
           title="Gol"
           items={items}
+          format={(v) => String(v)}
+          onMore={jest.fn()}
+          onLess={jest.fn()}
+          onNavigatePlayer={onNavigatePlayer}
+        />
+      </ThemeProvider>,
+    );
+
+    fireEvent.press(screen.getByText('A'));
+    expect(onNavigatePlayer).toHaveBeenCalledWith('1');
+  });
+
+  it('renders the minimum matches explanation for empty categories', () => {
+    render(
+      <ThemeProvider theme={baseTheme}>
+        <CategorySection
+          title="Minuti"
+          items={[]}
           format={(v) => String(v)}
           onMore={jest.fn()}
           onLess={jest.fn()}
           onNavigatePlayer={jest.fn()}
+          emptyTitle="Statistiche in arrivo"
+          emptySubtitle="Servono almeno 5 presenze con la squadra."
         />
       </ThemeProvider>,
     );
-    expect(screen.getByText('Gol')).toBeTruthy();
-    expect(screen.getByText('5')).toBeTruthy();
-    expect(screen.getByText('4')).toBeTruthy();
-    expect(screen.getAllByText('3').length).toBeGreaterThan(0);
+
+    expect(screen.getByText('Statistiche in arrivo')).toBeTruthy();
+    expect(screen.getByText('Servono almeno 5 presenze con la squadra.')).toBeTruthy();
   });
 
-  it('invokes onNavigatePlayer on player press', () => {
-    const onNav = jest.fn();
-    render(
-      <ThemeProvider theme={baseTheme}>
-        <CategorySection
-          title="Gol"
-          items={items}
-          format={(v) => String(v)}
-          onMore={jest.fn()}
-          onLess={jest.fn()}
-          onNavigatePlayer={onNav}
-        />
-      </ThemeProvider>,
-    );
-    fireEvent.press(screen.getByText('A'));
-    expect(onNav).toHaveBeenCalled();
-  });
-
-  it('renders empty state when no items', () => {
+  it('renders a retry state for failed categories', () => {
+    const onRetry = jest.fn();
     render(
       <ThemeProvider theme={baseTheme}>
         <CategorySection
@@ -108,9 +110,43 @@ describe('CategorySection', () => {
           onMore={jest.fn()}
           onLess={jest.fn()}
           onNavigatePlayer={jest.fn()}
+          failed
+          onRetry={onRetry}
         />
       </ThemeProvider>,
     );
-    expect(screen.getByText(/Nessun dato disponibile/)).toBeTruthy();
+
+    expect(screen.getByText('Impossibile caricare questa categoria al momento')).toBeTruthy();
+    fireEvent.press(screen.getByText('Riprova'));
+    expect(onRetry).toHaveBeenCalled();
+  });
+
+  it('does not emit duplicate key warnings with duplicate player ids', () => {
+    const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
+    const duplicateItems = [
+      { ...items[0], id: '129968', team_name: 'Milan', value: 90 },
+      { ...items[0], id: '129968', team_name: 'Milan', value: 90 },
+    ];
+
+    render(
+      <ThemeProvider theme={baseTheme}>
+        <CategorySection
+          title="Minuti"
+          items={duplicateItems}
+          expanded
+          expandedItems={duplicateItems}
+          format={(v) => String(v)}
+          onMore={jest.fn()}
+          onLess={jest.fn()}
+          onNavigatePlayer={jest.fn()}
+        />
+      </ThemeProvider>,
+    );
+
+    const hasDuplicateKeyWarning = consoleError.mock.calls.some((call) =>
+      call.some((value) => String(value).includes('same key')),
+    );
+    expect(hasDuplicateKeyWarning).toBe(false);
+    consoleError.mockRestore();
   });
 });

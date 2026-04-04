@@ -43,6 +43,8 @@ export function PlayerRow({
       nameWrap: ViewStyle;
       row: ViewStyle;
       team: TextStyle;
+      teamLogo: ImageStyle;
+      teamWrap: ViewStyle;
       value: TextStyle;
     } = {
       avatarWrap: {
@@ -85,6 +87,16 @@ export function PlayerRow({
         padding: theme.spacing.sm,
       },
       team: { color: theme.colors.textSecondary, fontSize: theme.fontSizes.xs },
+      teamLogo: {
+        height: Math.max(12, theme.fontSizes.xs + 2),
+        marginRight: theme.spacing.xs,
+        width: Math.max(12, theme.fontSizes.xs + 2),
+      },
+      teamWrap: {
+        alignItems: 'center',
+        flexDirection: 'row',
+        marginTop: Math.max(2, Math.round(theme.spacing.xs / 2)),
+      },
       value: {
         color: theme.colors.textPrimary,
         fontFamily: theme.fonts.semibold,
@@ -112,7 +124,14 @@ export function PlayerRow({
           <Text style={styles.name}>
             {formatPlayerName(player.display_name || player.name || '')}
           </Text>
-          <Text style={styles.team}>{player.team_name}</Text>
+          <View style={styles.teamWrap}>
+            <Image
+              source={{ uri: player.team_logo }}
+              style={styles.teamLogo}
+              contentFit="contain"
+            />
+            <Text style={styles.team}>{player.team_name}</Text>
+          </View>
         </View>
       </TouchableRipple>
       <Text style={styles.value}>{valueLabel}</Text>

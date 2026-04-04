@@ -7,6 +7,8 @@
   "retryCategory": "Retry category",
   "more": "Show more",
   "less": "Show less",
+  "minimumMatchesTitle": "Statistics coming soon",
+  "minimumMatchesSubtitle": "Per-match rankings are shown only after at least {{count}} appearances with the team. Early in the season they can remain temporarily empty.",
   "top": "Top",
   "topList": "Top 20 list",
   "fields": {

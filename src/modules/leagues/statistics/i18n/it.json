@@ -7,6 +7,8 @@
   "retryCategory": "Riprova categoria",
   "more": "Mostra Altro",
   "less": "Mostra Meno",
+  "minimumMatchesTitle": "Statistiche in arrivo",
+  "minimumMatchesSubtitle": "Le classifiche per media vengono mostrate solo dopo almeno {{count}} presenze con la squadra. A inizio campionato possono restare temporaneamente vuote.",
   "top": "Top",
   "topList": "Elenco Top 20",
   "fields": {

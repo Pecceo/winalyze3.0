@@ -63,3 +63,27 @@
 - Open follow-ups: physical-device QA against real schedules and device timezone changes
 - Next recommended step: review the restored thread scope and stop; no further write bundle is required inside this thread
 - Scope notes: Recovery-only rerun after accidental local loss in this thread; restored only the matchday default-round resolver, scoped tests, and bundle journal entry.
+
+## 2026-04-04 - BUNDLE-15 Post-Completion Plan
+
+- Bundle: `BUNDLE-15 Leagues Statistics Minimum Sample`
+- Outcome: completed and journaled in `status.md`
+- Open follow-ups: real-league QA for early-season minimum-sample empty states
+- Next recommended step: `BUNDLE-16 Leagues Statistics Current Team Filter`
+- Scope notes: Recovery-only rerun after accidental local loss in this thread; restored only the `src/modules/leagues/statistics` minimum-sample scope, scoped tests, bundle docs, and journal entries.
+
+## 2026-04-04 - BUNDLE-16 Post-Completion Plan
+
+- Bundle: `BUNDLE-16 Leagues Statistics Current Team Filter`
+- Outcome: completed and journaled in `status.md`
+- Open follow-ups: real-data QA for provider lag on `players.team_id`
+- Next recommended step: `BUNDLE-17 Leagues Statistics Timeout Hardening`
+- Scope notes: Recovery-only rerun after accidental local loss in this thread; restored only the `src/modules/leagues/statistics` current-team filter, player-row logo update, scoped tests, bundle docs, and journal entries.
+
+## 2026-04-04 - BUNDLE-17 Post-Completion Plan
+
+- Bundle: `BUNDLE-17 Leagues Statistics Timeout Hardening`
+- Outcome: completed and journaled in `status.md`
+- Open follow-ups: real-league cold-load QA on heavy competitions
+- Next recommended step: review the restored thread scope and stop; no broader write bundle is required inside this thread
+- Scope notes: Recovery-only rerun after accidental local loss in this thread; restored only the `src/modules/leagues/statistics` load-stability changes, scoped tests, bundle docs, and journal entries.

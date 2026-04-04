@@ -177,3 +177,33 @@
   - Ran `npx eslint "app/_layout.tsx" "src/core/i18n/index.ts" "src/core/i18n/__tests__/useLocale.test.ts" "src/core/auth/biometrics.ts" "src/core/auth/__tests__/biometrics.test.ts" "src/core/auth/SupabaseAuthProvider.tsx" "src/modules/homepage/account/screens/AccountScreen.tsx" "src/modules/homepage/account/components/BiometricAccessCard.tsx" "src/modules/homepage/account/constants/index.ts" "src/modules/homepage/account/__tests__/AccountScreen.states.spec.tsx" "src/modules/homepage/account/__tests__/AccountScreen.menu.spec.tsx" "src/modules/homepage/account/__tests__/AccountScreen.logout.spec.tsx" "src/modules/homepage/account/__tests__/copy.dynamic.spec.ts" "src/modules/auth/constants/copy.ts" "src/modules/auth/__tests__/copy.dynamic.spec.ts" "src/modules/leagues/matchday/services/queries.ts" "src/modules/leagues/matchday/__tests__/queries.defaultRound.test.ts"`
   - Verified lint passed for the restored matchday files in scope
 - Residual follow-ups: Physical-device QA still needed against real schedules and device timezone changes to confirm the local-day round selection.
+
+## 2026-04-04 - BUNDLE-15 Leagues Statistics Minimum Sample
+
+- Status: completed
+- Findings closed in bundle scope: `user-reported per-match league rankings inflated by one-match samples`, `user-reported early-season statistics empty-state ambiguity`, `user-reported duplicate-key warning in "Mostra Altro"`.
+- Key changes: Restored the minimum `5`-appearance gate for per-match categories except `total_goals` and `total_assists`, restored the early-season explanatory empty states, and restored composite row keys for category expansion and modal rendering.
+- Validation:
+  - Ran `npx eslint "src/modules/leagues/statistics/**/*.ts" "src/modules/leagues/statistics/**/*.tsx"`
+  - Ran `npx jest --config jest.config.cjs --runInBand --coverage=false --testPathPattern=src/modules/leagues/statistics/__tests__`
+- Residual follow-ups: Real-league QA remains recommended for early-season competitions where only `Gol` and `Assist` should surface before the minimum-sample threshold is reached.
+
+## 2026-04-04 - BUNDLE-16 Leagues Statistics Current Team Filter
+
+- Status: completed
+- Findings closed in bundle scope: `user-reported transferred players still visible for their former team`, `user-requested team logo before the team name`.
+- Key changes: Restored the current-team filter using `players.team_id === player_general_stats.team_id` with a safe fallback for missing provider values, and restored the team logo before the team name in player rows.
+- Validation:
+  - Ran `npx eslint "src/modules/leagues/statistics/**/*.ts" "src/modules/leagues/statistics/**/*.tsx"`
+  - Ran `npx jest --config jest.config.cjs --runInBand --coverage=false --testPathPattern=src/modules/leagues/statistics/__tests__`
+- Residual follow-ups: Real-data QA remains recommended for provider lag cases where `players.team_id` updates later than the stats feed.
+
+## 2026-04-04 - BUNDLE-17 Leagues Statistics Timeout Hardening
+
+- Status: completed
+- Findings closed in bundle scope: `user-reported cold-load Supabase statement timeout in leagues-statistics`, `user-reported first-load failures on goals and assists after recovery`.
+- Key changes: Restored the current-team candidate window cap to `40` and removed the redundant top-category prefetch from `useLeagueStatistics`, keeping the restored filters while reducing first-load query pressure.
+- Validation:
+  - Ran `npx eslint "src/modules/leagues/statistics/**/*.ts" "src/modules/leagues/statistics/**/*.tsx"`
+  - Ran `npx jest --config jest.config.cjs --runInBand --coverage=false --testPathPattern=src/modules/leagues/statistics/__tests__`
+- Residual follow-ups: Real-league cold-load QA on heavy competitions remains recommended.

@@ -31,6 +31,8 @@ export function CategorySection({
   expanded = false,
   expandedItems = [],
   onRetry,
+  emptyTitle,
+  emptySubtitle,
 }: {
   title: string;
   items: PlayerStat[];
@@ -43,12 +45,15 @@ export function CategorySection({
   expanded?: boolean;
   expandedItems?: PlayerStat[];
   onRetry?: () => void;
+  emptyTitle?: string;
+  emptySubtitle?: string;
 }) {
   const theme = useAppTheme();
   const styles = useMemo(() => {
     const next: {
       container: ViewStyle;
       empty: ViewStyle;
+      emptySubtitle: TextStyle;
       emptyText: TextStyle;
       header: TextStyle;
       moreBtn: TextStyle;
@@ -64,6 +69,12 @@ export function CategorySection({
         borderRadius: theme.borderRadii.md,
         borderWidth: 1,
         padding: theme.spacing.md,
+      },
+      emptySubtitle: {
+        color: theme.colors.textSecondary,
+        fontSize: theme.fontSizes.xs,
+        marginTop: theme.spacing.xs,
+        textAlign: 'center',
       },
       emptyText: { color: theme.colors.textSecondary, fontSize: theme.fontSizes.sm },
       header: {
@@ -109,13 +120,18 @@ export function CategorySection({
       ) : list.length === 0 ? (
         <View style={styles.empty}>
           <Text style={styles.emptyText}>
-            {ls('empty', 'Nessun dato disponibile')} {title}
+            {failed
+              ? ls('categoryError', 'Impossibile caricare questa categoria al momento')
+              : (emptyTitle ?? `${ls('empty', 'Nessun dato disponibile')} ${title}`)}
           </Text>
+          {!failed && emptySubtitle ? (
+            <Text style={styles.emptySubtitle}>{emptySubtitle}</Text>
+          ) : null}
         </View>
       ) : (
         list.map((p, i) => (
           <PlayerRow
-            key={p.id}
+            key={`${p.id}-${p.team_name}-${p.value}-${i}`}
             player={p}
             index={i}
             valueLabel={format(p.value)}

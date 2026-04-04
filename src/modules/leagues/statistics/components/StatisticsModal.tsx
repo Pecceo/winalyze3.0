@@ -87,7 +87,7 @@ export function StatisticsModal({
         >
           {data.map((item, index) => (
             <PlayerRow
-              key={item.id}
+              key={`${item.id}-${item.team_name}-${item.value}-${index}`}
               player={item}
               index={index}
               valueLabel={format(item.value)}

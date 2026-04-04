@@ -25,7 +25,18 @@ import { getCategoryFormatter } from '../utils/formatters';
 
 export function StatisticsScreen({ leagueId }: { leagueId: string }) {
   registerLeagueStatisticsI18n();
-  const { data, loading, error, refresh, failedCategories } = useLeagueStatistics(leagueId);
+  const {
+    data,
+    loading,
+    status,
+    error,
+    partialError,
+    refresh,
+    failedCategories,
+    retryCategory,
+    minMatchesBlockedCategories,
+    minimumMatchesRequired,
+  } = useLeagueStatistics(leagueId);
   const modal = useCategoryModal(leagueId);
   const theme = useAppTheme();
   const categories = getCategories();
@@ -55,12 +66,14 @@ export function StatisticsScreen({ leagueId }: { leagueId: string }) {
   }, []);
 
   const isEmpty = Object.values(data).every((arr) => !Array.isArray(arr) || arr.length === 0);
+  const showMinimumMatchesEmptyState =
+    status === 'success' && isEmpty && minMatchesBlockedCategories.length > 0;
 
   return (
     <QueryState
       isLoading={loading}
-      error={error ?? null}
-      isEmpty={isEmpty}
+      error={status === 'full-error' ? error : null}
+      isEmpty={status === 'success' && isEmpty}
       renderLoading={() => (
         <View style={[styles.container, styles.loadingWrap]}>
           <LoadingState label={ls('loading', 'Caricamento statistiche...')} />
@@ -70,7 +83,7 @@ export function StatisticsScreen({ leagueId }: { leagueId: string }) {
         <View style={[styles.container, styles.loadingWrap]}>
           <AppErrorState
             title={t('common.errorTitle', 'Errore')}
-            subtitle={ls('error', 'Si è verificato un errore')}
+            subtitle={error?.message ?? ls('error', 'Si è verificato un errore')}
             onRetry={() => void refresh()}
             retryLabel={t('common.retry', 'Riprova')}
           />
@@ -78,12 +91,36 @@ export function StatisticsScreen({ leagueId }: { leagueId: string }) {
       )}
       renderEmpty={() => (
         <View style={[styles.container, styles.loadingWrap]}>
-          <AppEmptyState title={ls('empty', 'Nessun dato disponibile')} />
+          <AppEmptyState
+            title={
+              showMinimumMatchesEmptyState
+                ? ls('minimumMatchesTitle', 'Statistiche in arrivo')
+                : ls('empty', 'Nessun dato disponibile')
+            }
+            subtitle={
+              showMinimumMatchesEmptyState
+                ? ls(
+                    'minimumMatchesSubtitle',
+                    'Le classifiche per media vengono mostrate solo dopo almeno {{count}} presenze con la squadra. A inizio campionato possono restare temporaneamente vuote.',
+                    { count: minimumMatchesRequired },
+                  )
+                : undefined
+            }
+          />
         </View>
       )}
     >
       <View style={styles.container}>
         <ScrollView style={styles.scroll} contentContainerStyle={styles.pad}>
+          {status === 'partial-error' && partialError ? (
+            <AppErrorState
+              title={t('common.errorTitle', 'Errore')}
+              subtitle={partialError.message}
+              onRetry={() => void refresh()}
+              retryLabel={t('common.retry', 'Riprova')}
+              testID="statistics-partial-error"
+            />
+          ) : null}
           {categories.map((cat) => (
             <CategorySection
               key={cat.field}
@@ -97,7 +134,21 @@ export function StatisticsScreen({ leagueId }: { leagueId: string }) {
               onLess={modal.onClose}
               onNavigatePlayer={onNavigatePlayer}
               failed={failedCategories.includes(cat.field)}
-              onRetry={() => void refresh()}
+              onRetry={() => void retryCategory(cat.field)}
+              emptyTitle={
+                minMatchesBlockedCategories.includes(cat.field)
+                  ? ls('minimumMatchesTitle', 'Statistiche in arrivo')
+                  : undefined
+              }
+              emptySubtitle={
+                minMatchesBlockedCategories.includes(cat.field)
+                  ? ls(
+                      'minimumMatchesSubtitle',
+                      'Le classifiche per media vengono mostrate solo dopo almeno {{count}} presenze con la squadra. A inizio campionato possono restare temporaneamente vuote.',
+                      { count: minimumMatchesRequired },
+                    )
+                  : undefined
+              }
             />
           ))}
         </ScrollView>

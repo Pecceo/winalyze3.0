@@ -2,7 +2,11 @@ import { track } from '@/core/analytics';
 import * as supabaseMod from '@/core/supabase';
 
 import * as adapters from '../services/adapters';
-import { fetchPlayerStatsByCategory } from '../services/queries';
+import {
+  fetchPlayerStatsByCategory,
+  hasPlayerStatsBelowMinimumMatches,
+  LEAGUE_STATISTICS_MIN_MATCHES,
+} from '../services/queries';
 import { PlayerStatListSchema, type PlayerStat } from '../services/schemas';
 
 jest.mock('@/core/supabase', () => ({ getSupabaseClient: jest.fn() }));
@@ -15,17 +19,21 @@ type QueryMock = {
   not: jest.Mock;
   order: jest.Mock;
   neq: jest.Mock;
+  gte: jest.Mock;
+  lt: jest.Mock;
   limit: jest.Mock;
 };
 
-const createQueryMock = (data: unknown) => {
-  const limit = jest.fn().mockResolvedValue({ data, error: null });
+const createQueryMock = (data: unknown, error: unknown = null) => {
+  const limit = jest.fn().mockResolvedValue({ data, error });
   const query: QueryMock = {
     select: jest.fn().mockReturnThis(),
     eq: jest.fn().mockReturnThis(),
     not: jest.fn().mockReturnThis(),
     order: jest.fn().mockReturnThis(),
     neq: jest.fn().mockReturnThis(),
+    gte: jest.fn().mockReturnThis(),
+    lt: jest.fn().mockReturnThis(),
     limit,
   };
   const from = jest.fn(() => query);
@@ -44,7 +52,15 @@ describe('fetchPlayerStatsByCategory', () => {
       team_id: 2,
       league_id: 1,
       total_goals: 5,
-      players: { id: 1, name: 'A', display_name: 'A', country_id: 10, image_path: 'ph' },
+      matches_played: 2,
+      players: {
+        id: 1,
+        name: 'A',
+        display_name: 'A',
+        country_id: 10,
+        image_path: 'ph',
+        team_id: 2,
+      },
       teams: { id: 2, name: 'T', logo: 'lg' },
     };
     const { from, query, limit } = createQueryMock([row]);
@@ -59,7 +75,7 @@ describe('fetchPlayerStatsByCategory', () => {
     expect(query.eq).toHaveBeenCalledWith('league_id', 1);
     expect(query.not).toHaveBeenCalledWith('total_goals', 'is', null);
     expect(query.order).toHaveBeenCalledWith('total_goals', { ascending: false });
-    expect(limit).toHaveBeenCalledWith(5);
+    expect(limit).toHaveBeenCalledWith(40);
     expect(result[0]).toMatchObject({ id: '1', value: 5, team_name: 'T' });
   });
 
@@ -72,6 +88,58 @@ describe('fetchPlayerStatsByCategory', () => {
       excludeGK: true,
     });
     expect(query.neq).toHaveBeenCalledWith('players.position_id', 24);
+  });
+
+  it('applies the minimum matches filter only to gated categories', async () => {
+    const goalsMock = createQueryMock([]);
+    await fetchPlayerStatsByCategory({
+      leagueId: '1',
+      field: 'total_goals',
+      limit: 3,
+    });
+    expect(goalsMock.query.gte).not.toHaveBeenCalled();
+
+    const minutesMock = createQueryMock([]);
+    await fetchPlayerStatsByCategory({
+      leagueId: '1',
+      field: 'minutes_played_avg',
+      limit: 3,
+    });
+    expect(minutesMock.query.gte).toHaveBeenCalledWith(
+      'matches_played',
+      LEAGUE_STATISTICS_MIN_MATCHES,
+    );
+  });
+
+  it('filters out former-team rows when the player current team differs', async () => {
+    createQueryMock([
+      {
+        player_id: 1,
+        team_id: 80,
+        league_id: 1,
+        total_goals: 5,
+        players: { id: 1, display_name: 'Former', team_id: 88 },
+        teams: { id: 80, name: 'Lazio', logo: 'lazio' },
+      },
+      {
+        player_id: 2,
+        team_id: 90,
+        league_id: 1,
+        total_goals: 4,
+        players: { id: 2, display_name: 'Current', team_id: 90 },
+        teams: { id: 90, name: 'Milan', logo: 'milan' },
+      },
+    ]);
+
+    const result = await fetchPlayerStatsByCategory({
+      leagueId: '1',
+      field: 'total_goals',
+      limit: 5,
+    });
+
+    expect(result).toHaveLength(1);
+    expect(result[0]?.id).toBe('2');
+    expect(result[0]?.team_name).toBe('Milan');
   });
 
   it('returns valid rows even when batch validation fails and tracks invalid', async () => {
@@ -112,8 +180,7 @@ describe('fetchPlayerStatsByCategory', () => {
       invalidCount: 1,
     });
     expect(result).toHaveLength(1);
-    const [first] = result;
-    expect(first?.id).toBe('ok');
+    expect(result[0]?.id).toBe('ok');
   });
 
   it('returns [] when aborted after query and tracks timeout', async () => {
@@ -128,6 +195,8 @@ describe('fetchPlayerStatsByCategory', () => {
       not: jest.fn().mockReturnThis(),
       order: jest.fn().mockReturnThis(),
       neq: jest.fn().mockReturnThis(),
+      gte: jest.fn().mockReturnThis(),
+      lt: jest.fn().mockReturnThis(),
       limit,
     };
     const from = jest.fn(() => query);
@@ -164,5 +233,48 @@ describe('fetchPlayerStatsByCategory', () => {
       where: 'before-query',
       field: 'total_goals',
     });
+  });
+});
+
+describe('hasPlayerStatsBelowMinimumMatches', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('detects below-threshold rows for the current team', async () => {
+    const { query } = createQueryMock([
+      {
+        player_id: 1,
+        team_id: 2,
+        matches_played: 3,
+        players: { id: 1, team_id: 2, position_id: 10 },
+      },
+    ]);
+
+    const result = await hasPlayerStatsBelowMinimumMatches({
+      leagueId: '1',
+      field: 'rating_avg',
+    });
+
+    expect(query.lt).toHaveBeenCalledWith('matches_played', LEAGUE_STATISTICS_MIN_MATCHES);
+    expect(result).toBe(true);
+  });
+
+  it('ignores below-threshold rows that belong to a former team', async () => {
+    createQueryMock([
+      {
+        player_id: 1,
+        team_id: 80,
+        matches_played: 4,
+        players: { id: 1, team_id: 88, position_id: 10 },
+      },
+    ]);
+
+    const result = await hasPlayerStatsBelowMinimumMatches({
+      leagueId: '1',
+      field: 'shots_total_avg',
+    });
+
+    expect(result).toBe(false);
   });
 });

@@ -1,71 +1,46 @@
 {
-	"version": "2.0.0",
-	"tasks": [
-		{
-			"type": "shell",
-			"label": "lint:homepage-duels",
-			"command": "npm",
-			"args": [
-				"run",
-				"lint:homepage-duels"
-			],
-			"group": "build",
-			"problemMatcher": [
-				"$eslint-stylish"
-			],
-			"isBackground": false
-		},
-		{
-			"label": "typecheck:homepage-duels",
-			"type": "shell",
-			"command": "npm",
-			"args": [
-				"run",
-				"typecheck:homepage-duels"
-			],
-			"problemMatcher": [
-				"$tsc"
-			],
-			"group": "build"
-		},
-		{
-			"label": "lint:typecheck:test:leagues-standings",
-			"type": "shell",
-			"command": "npm",
-			"args": [
-				"run",
-				"module:verify",
-				"--",
-				"leagues-standings"
-			],
-			"isBackground": false,
-			"group": "build"
-		},
-		{
-			"label": "lint:typecheck:test:leagues-teams",
-			"type": "shell",
-			"command": "npm",
-			"args": [
-				"run",
-				"module:verify",
-				"--",
-				"leagues-teams"
-			],
-			"group": "build"
-		},
-		{
-			"label": "lint:typecheck:test:match-completed-ball-coordinates",
-			"type": "shell",
-			"command": "npm",
-			"args": [
-				"run",
-				"module:verify",
-				"--",
-				"match-completed-ball-coordinates"
-			],
-			"isBackground": false,
-			"problemMatcher": [],
-			"group": "build"
-		}
-	]
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "type": "shell",
+      "label": "lint:homepage-duels",
+      "command": "npm",
+      "args": ["run", "module:lint", "--", "homepage-duels"],
+      "group": "build",
+      "problemMatcher": ["$eslint-stylish"],
+      "isBackground": false
+    },
+    {
+      "label": "typecheck:homepage-duels",
+      "type": "shell",
+      "command": "npm",
+      "args": ["run", "module:typecheck", "--", "homepage-duels"],
+      "problemMatcher": ["$tsc"],
+      "group": "build"
+    },
+    {
+      "label": "lint:typecheck:test:leagues-standings",
+      "type": "shell",
+      "command": "npm",
+      "args": ["run", "module:verify", "--", "leagues-standings"],
+      "isBackground": false,
+      "group": "build"
+    },
+    {
+      "label": "lint:typecheck:test:leagues-teams",
+      "type": "shell",
+      "command": "npm",
+      "args": ["run", "module:verify", "--", "leagues-teams"],
+      "group": "build"
+    },
+    {
+      "label": "lint:typecheck:test:match-completed-ball-coordinates",
+      "type": "shell",
+      "command": "npm",
+      "args": ["run", "module:verify", "--", "match-completed-ball-coordinates"],
+      "isBackground": false,
+      "problemMatcher": [],
+      "group": "build"
+    }
+  ]
 }

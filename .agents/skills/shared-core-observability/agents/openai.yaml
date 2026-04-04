@@ -1,0 +1,4 @@
+interface:
+  display_name: "Shared Core Observability"
+  short_description: "Shared core observability and hygiene fixes"
+  default_prompt: "Use $shared-core-observability to harden shared core persistence, analytics context, and app-lib hygiene."

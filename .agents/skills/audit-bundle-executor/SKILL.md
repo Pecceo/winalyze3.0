@@ -25,6 +25,16 @@ Use this skill when the task is to remediate one or more explicitly listed audit
 7. Update `docs/codex/status.md`.
 8. Return final summary using the repo output contract.
 
+# Companion skills
+
+- Use `$leagues-predictions-quality` for `BUNDLE-24`.
+- Use `$release-hardening` for `BUNDLE-25`.
+- Use `$ci-verification` for `BUNDLE-26`.
+- Use `$auth-compliance` for `BUNDLE-27`.
+- Use `$shared-core-observability` for `BUNDLE-28`.
+- Use `$route-surface-polish` and `$routing-flags` for `BUNDLE-29`, `BUNDLE-31`, and `BUNDLE-32` when route gating is involved.
+- Use `$repo-hygiene-curator` for `BUNDLE-30`, `BUNDLE-32`, and `BUNDLE-33` when the work is mostly relocation, classification, or artifact cleanup.
+
 # Rules
 
 - Never expand scope.

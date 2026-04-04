@@ -21,7 +21,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "npx jest --config jest.config.cjs --runInBand",
-    "test:ci": "npx jest --config jest.config.cjs --ci --runInBand",
+    "test:ci": "cross-env JEST_COVERAGE_PROFILE=full-ci npx jest --config jest.config.cjs --ci --runInBand",
     "test:watch": "jest --watchAll",
     "test:open-handles": "npx jest --config jest.config.cjs --runInBand --detectOpenHandles",
     "test:force": "npx jest --config jest.config.cjs --ci --runInBand --detectOpenHandles --forceExit",

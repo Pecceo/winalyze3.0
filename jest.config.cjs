@@ -1,51 +1,68 @@
-// Jest config (dynamic coverage scope)
-//
-// Questo progetto usa script di test "modulari" (es. test:match-completed-events) che eseguono
-// solo una sottoparte del codice. Per evitare falsi FAIL sulla soglia di coverage globale,
-// rendiamo `collectCoverageFrom` dipendente da una variabile d'ambiente.
-//
-// Uso:
-//   JEST_COVERAGE_SCOPE=src/modules/match/completed/events npm run test:match-completed-events
-//
-// Default: mantiene il comportamento attuale (ball-coordinates), così non rompiamo la CI esistente.
+const fs = require('node:fs');
+const path = require('node:path');
 
-const coverageScope = process.env.JEST_COVERAGE_SCOPE;
+// Coverage profiles:
+// - `JEST_COVERAGE_SCOPE=<module-path>` for module-runner scoped verification
+// - `JEST_COVERAGE_PROFILE=full-ci` for repo-wide CI coverage across registered modules
+// - plain local `npm test` skips coverage so it does not accidentally reuse one module scope
+
+const coverageScope = process.env.JEST_COVERAGE_SCOPE?.trim();
+const coverageProfile = process.env.JEST_COVERAGE_PROFILE?.trim();
 const isScopedCoverageRun = Boolean(coverageScope);
+const isFullCiCoverageRun = coverageProfile === 'full-ci';
+
+const COVERAGE_EXCLUDES = [
+  '!**/__tests__/**',
+  '!**/*.stories.{ts,tsx}',
+  '!**/queryKeys.ts',
+  '!**/schemas.ts',
+  '!**/statLabels.ts',
+  '!**/usePositionRatings.ts',
+  '!**/index.ts',
+];
+
+function createCollectCoverageFrom(scopes) {
+  return scopes.flatMap((scope) => [`<rootDir>/${scope}/**/*.{ts,tsx}`]).concat(COVERAGE_EXCLUDES);
+}
+
+function getFullCiCoverageScopes() {
+  const runnerPath = path.join(__dirname, 'scripts', 'module-runner.js');
+  const runnerSource = fs.readFileSync(runnerPath, 'utf8');
+  const scopes = new Set();
+
+  for (const match of runnerSource.matchAll(/JEST_COVERAGE_SCOPE:\s*'([^']+)'/g)) {
+    scopes.add(match[1]);
+  }
+
+  return Array.from(scopes).sort();
+}
+
+const collectCoverageFrom = isScopedCoverageRun
+  ? createCollectCoverageFrom([coverageScope])
+  : isFullCiCoverageRun
+    ? createCollectCoverageFrom(getFullCiCoverageScopes())
+    : undefined;
 
 /** @type {import('jest').Config} */
 module.exports = {
   preset: 'jest-expo',
   setupFilesAfterEnv: ['<rootDir>/jest.setup.ts'],
 
-  collectCoverage: true,
-  collectCoverageFrom: [
-    `<rootDir>/${coverageScope || 'src/modules/match/completed/ball-coordinates'}/**/*.{ts,tsx}`,
-    '!**/__tests__/**',
-    '!**/*.stories.{ts,tsx}',
-    '!**/queryKeys.ts',
-    '!**/schemas.ts',
-    '!**/statLabels.ts',
-    '!**/usePositionRatings.ts',
-    '!**/index.ts',
-  ],
+  collectCoverage: Boolean(collectCoverageFrom),
+  ...(collectCoverageFrom ? { collectCoverageFrom } : {}),
 
-  // Le soglie globali sono utili in CI completa, ma nei run “scoped” (per-modulo)
-  // diventano un falso negativo: se il modulo ha poco codice o test parziali,
-  // il job fallisce anche con suite PASS.
-  //
-  // Strategia:
-  // - run completo (nessun JEST_COVERAGE_SCOPE): manteniamo le soglie
-  // - run scoped (JEST_COVERAGE_SCOPE presente): disabilitiamo le soglie
-  coverageThreshold: isScopedCoverageRun
-    ? undefined
-    : {
+  // Le soglie globali valgono solo nel profilo CI completo.
+  // I run modulari usano coverage scoped senza threshold globale.
+  coverageThreshold: isFullCiCoverageRun
+    ? {
         global: {
           branches: 50,
           functions: 48,
           lines: 50,
           statements: 50,
         },
-      },
+      }
+    : undefined,
 
   modulePathIgnorePatterns: ['<rootDir>/src/modules/leagues/performance/__tests__/__mocks__'],
   testPathIgnorePatterns: [

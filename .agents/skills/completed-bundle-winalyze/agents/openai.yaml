@@ -1,0 +1,4 @@
+interface:
+  display_name: "Completed Bundle"
+  short_description: "Append bundle journals, commit, and push"
+  default_prompt: "Use $completed-bundle-winalyze to record a finished WinAlyze bundle in the codex journals and sync the branch."

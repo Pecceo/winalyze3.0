@@ -1,0 +1,4 @@
+interface:
+  display_name: "Repo Hygiene Curator"
+  short_description: "Relocate or remove repo noise safely"
+  default_prompt: "Use $repo-hygiene-curator to classify, relocate, or remove stray repo artifacts without losing useful notes."

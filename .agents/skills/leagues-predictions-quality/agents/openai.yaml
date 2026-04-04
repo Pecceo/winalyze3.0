@@ -1,0 +1,4 @@
+interface:
+  display_name: "Predictions Quality"
+  short_description: "Predictions registry, scopes, selector quality"
+  default_prompt: "Use $leagues-predictions-quality to refactor the leagues predictions runtime with a typed market registry and quality-first selector."

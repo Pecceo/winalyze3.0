@@ -92,6 +92,22 @@ function nowMs(): number {
   return Date.now();
 }
 
+function resolveLocalDayWindow(nowISO?: string): { startISO: string; nextStartISO: string } | null {
+  const reference = nowISO ? new Date(nowISO) : new Date();
+  if (Number.isNaN(reference.getTime())) return null;
+
+  const start = new Date(reference);
+  start.setHours(0, 0, 0, 0);
+
+  const nextStart = new Date(start);
+  nextStart.setDate(nextStart.getDate() + 1);
+
+  return {
+    startISO: start.toISOString(),
+    nextStartISO: nextStart.toISOString(),
+  };
+}
+
 // Garantisce che il client Supabase esista
 function getClientOrThrow(client?: SupabaseClientType) {
   const resolved = client ?? getSupabaseClient();
@@ -298,9 +314,9 @@ export async function getFixturesByLeagueAndRound(
 
 /**
  * Trova il round di default:
- * - Prende la prossima partita futura (date >= nowISO)
- * - Ritorna il suo round
- * - Se non ci sono partite future → null (normale, non errore)
+ * - Se oggi esiste almeno una fixture della lega, usa il round di oggi
+ * - Se oggi non esistono fixture, usa il round della prossima fixture successiva
+ * - Se non ci sono fixture future → null (normale, non errore)
  */
 export async function getNextFixtureRoundForLeague(
   leagueId: string,
@@ -329,18 +345,36 @@ export async function getNextFixtureRoundForLeague(
   const leagueIdNum = Number(leagueId);
   if (!Number.isFinite(leagueIdNum)) return null;
 
-  // 1) Se esistono partite non concluse (in-progress o future) scegli il loro round (giornata corrente)
-  const { data: inProgressData, error: inProgressError } = await supabase
-    .from('fixtures')
-    .select('round,name_round,status,date')
-    .eq('league_id', leagueIdNum)
-    // status non finale
-    .not('status', 'in', '(FT,AET,PEN)')
-    .order('date', { ascending: true })
-    .limit(1);
+  const dayWindow = resolveLocalDayWindow(opt?.nowISO);
+  if (!dayWindow) {
+    track('Leagues.Matchday.DefaultRound.Missed', {
+      leagueId,
+      reason: 'invalid-now',
+      durationMs: Math.round(nowMs() - startedAt),
+    });
+    return null;
+  }
 
-  if (inProgressError) {
-    logger.warn(`${SCOPE}: default round in-progress resolve failed`, inProgressError);
+  const { startISO, nextStartISO } = dayWindow;
+
+  // 1) Se esistono partite nel giorno locale corrente scegli il loro round
+  const { data: todayData, error: todayError } = await supabase
+    .from('fixtures')
+    .select('round,name_round,date')
+    .eq('league_id', leagueIdNum)
+    .gte('date', startISO)
+    .lt('date', nextStartISO)
+    .order('date', { ascending: true })
+    .limit(20);
+
+  if (todayError) {
+    logger.warn(`${SCOPE}: default round current-day resolve failed`, todayError);
+    track('Leagues.Matchday.DefaultRound.Error', {
+      leagueId,
+      stage: 'current-day',
+      durationMs: Math.round(nowMs() - startedAt),
+    });
+    throw todayError;
   }
 
   if (opt?.signal?.aborted) {
@@ -348,47 +382,50 @@ export async function getNextFixtureRoundForLeague(
       scope: SCOPE,
       what: 'defaultRound',
       leagueId,
-      phase: 'after-fetch',
+      phase: 'after-current-day',
       durationMs: Math.round(nowMs() - startedAt),
     });
     throw new DOMException('Aborted', 'AbortError');
   }
 
-  const inProgRow = (Array.isArray(inProgressData) ? inProgressData[0] : undefined) as
-    | { round?: unknown; name_round?: unknown; status?: unknown; date?: unknown }
-    | undefined;
+  const todayRows = (Array.isArray(todayData) ? todayData : []) as Array<{
+    round?: unknown;
+    name_round?: unknown;
+    date?: unknown;
+  }>;
+  const todayRound = todayRows
+    .map((row) => resolveRoundFromRow(row, mode))
+    .find((candidate): candidate is string => Boolean(normalizeRoundValue(candidate)));
 
-  const statusNormalized = normalizeStatus(inProgRow?.status);
-  if (statusNormalized && !isFinalStatus(statusNormalized) && statusNormalized !== 'NS') {
-    track('Leagues.Matchday.DefaultRound.UnknownStatus', {
-      leagueId,
-      status: statusNormalized,
-    });
-  }
-
-  const inProgressRound = resolveRoundFromRow(inProgRow, mode);
-  if (inProgressRound) {
-    try {
+  if (todayRound) {
+    const roundValid = normalizeRoundValue(todayRound);
+    if (roundValid) {
       track('Leagues.Matchday.DefaultRound.Resolved', {
         leagueId,
-        round: inProgressRound,
-        source: 'in-progress-or-upcoming',
+        round: roundValid,
+        source: 'current-day',
         roundColumn,
         durationMs: Math.round(nowMs() - startedAt),
       });
-      return inProgressRound;
-    } catch {
-      // ignore invalid round and fallback
+      return roundValid;
     }
   }
 
-  // 2) Fallback: prossima partita futura rispetto a nowISO
-  const nowISO = opt?.nowISO ?? new Date().toISOString();
+  if (todayRows.length > 0) {
+    track('Leagues.Matchday.DefaultRound.Missed', {
+      leagueId,
+      reason: 'invalid-round-format',
+      durationMs: Math.round(nowMs() - startedAt),
+    });
+    return null;
+  }
+
+  // 2) Fallback: prossimo round futuro dopo la fine del giorno corrente
   const { data, error } = await supabase
     .from('fixtures')
     .select('round,name_round,date')
     .eq('league_id', leagueIdNum)
-    .gte('date', nowISO)
+    .gte('date', nextStartISO)
     .order('date', { ascending: true })
     .limit(1);
 

@@ -10,13 +10,16 @@ import { Button, TouchableRipple } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { track } from '@/core/analytics';
-import { getLocale, setLocale, type Locale } from '@/core/i18n';
+import { useAuth } from '@/core/auth/useAuth';
+import { setLocale, useLocale, type Locale } from '@/core/i18n';
 import { Text, useAppTheme, useThemeMode, type ThemeMode } from '@/core/theme';
+import { COPY as AUTH_COPY } from '@/modules/auth/constants/copy';
 import {
   AccountMenu,
   useAccountMenuItems,
 } from '@/modules/homepage/account/components/AccountMenu';
 import { BackupCodesModal } from '@/modules/homepage/account/components/BackupCodesModal';
+import { BiometricAccessCard } from '@/modules/homepage/account/components/BiometricAccessCard';
 import { ChangeEmailModal } from '@/modules/homepage/account/components/ChangeEmailModal';
 import { ChangePasswordModal } from '@/modules/homepage/account/components/ChangePasswordModal';
 import { DeleteAccountModal } from '@/modules/homepage/account/components/DeleteAccountModal';
@@ -47,6 +50,8 @@ export function AccountScreen(): React.JSX.Element {
   const router = useRouter();
   const theme = useAppTheme();
   const { mode, setMode } = useThemeMode();
+  const auth = useAuth();
+  const locale = useLocale();
   const profile = useProfileQuery();
   const logout = useLogout();
   const flagsQuery = useCountryFlagsQuery();
@@ -57,6 +62,7 @@ export function AccountScreen(): React.JSX.Element {
   const [showBackup, setShowBackup] = useState(false);
   const [showDeleteAccount, setShowDeleteAccount] = useState(false);
   const [savingPreferences, setSavingPreferences] = useState(false);
+  const [savingBiometric, setSavingBiometric] = useState(false);
 
   const menuItems = useAccountMenuItems({
     onEmail: () => setShowEmail(true),
@@ -108,7 +114,6 @@ export function AccountScreen(): React.JSX.Element {
     }, {});
   }, [flagsQuery.data]);
 
-  const locale = profile.data?.locale ?? getLocale();
   const [draftLocale, setDraftLocale] = useState<Locale>(locale);
   const [draftTheme, setDraftTheme] = useState<ThemeMode>(mode);
   const isDirty = draftLocale !== locale || draftTheme !== mode;
@@ -133,23 +138,75 @@ export function AccountScreen(): React.JSX.Element {
 
   const onSavePreferences = useCallback(async () => {
     if (!isDirty || savingPreferences) return;
+    const previousLocale = locale;
     setSavingPreferences(true);
     try {
       if (draftLocale !== locale) {
-        await updateProfile.mutateAsync({ locale: draftLocale });
         setLocale(draftLocale);
+        await updateProfile.mutateAsync({ locale: draftLocale });
       }
       if (draftTheme !== mode) {
         setMode(draftTheme);
       }
       showToast(COPY.preferencesSaved);
     } catch (err) {
+      if (draftLocale !== previousLocale) {
+        setLocale(previousLocale);
+      }
       const message = mapErrorToUserMessage((err as Error | null)?.message);
       showToast(message);
     } finally {
       setSavingPreferences(false);
     }
   }, [draftLocale, draftTheme, isDirty, locale, mode, savingPreferences, setMode, updateProfile]);
+
+  const mapBiometricErrorToMessage = useCallback((err: unknown): string | null => {
+    const message = err instanceof Error ? err.message : '';
+    switch (message) {
+      case 'biometric:cancelled':
+        return null;
+      case 'biometric:not_available':
+      case 'biometric:not_enabled':
+        return AUTH_COPY.biometricErrorUnavailable;
+      case 'biometric:no_session':
+        return AUTH_COPY.biometricErrorNoSession;
+      case 'biometric:locked':
+        return AUTH_COPY.biometricErrorLocked;
+      case 'biometric:failed':
+        return AUTH_COPY.biometricErrorFailed;
+      default:
+        return AUTH_COPY.biometricErrorUnknown;
+    }
+  }, []);
+
+  const handleBiometricChange = useCallback(
+    async (nextEnabled: boolean) => {
+      if (savingBiometric) return;
+      setSavingBiometric(true);
+
+      try {
+        if (nextEnabled) {
+          await auth.enableBiometric({
+            promptMessage: AUTH_COPY.biometricAuthPrompt,
+            cancelLabel: AUTH_COPY.biometricAuthCancel,
+            fallbackLabel: AUTH_COPY.biometricAuthFallback,
+          });
+          showToast(COPY.biometricSavedEnabled);
+        } else {
+          await auth.disableBiometric();
+          showToast(COPY.biometricSavedDisabled);
+        }
+      } catch (err) {
+        const message = mapBiometricErrorToMessage(err);
+        if (message) {
+          showToast(message);
+        }
+      } finally {
+        setSavingBiometric(false);
+      }
+    },
+    [auth, mapBiometricErrorToMessage, savingBiometric],
+  );
 
   const styles = useMemo(() => {
     const next: {
@@ -288,6 +345,12 @@ export function AccountScreen(): React.JSX.Element {
           <Text variant="caption" style={styles.sectionLabel}>
             {COPY.sectionSecurity}
           </Text>
+          <BiometricAccessCard
+            available={auth.biometricAvailable}
+            enabled={auth.biometricEnabled}
+            loading={savingBiometric || auth.loading}
+            onChange={handleBiometricChange}
+          />
           <AccountMenu items={menuItems} />
 
           <Text variant="caption" style={styles.sectionLabel}>

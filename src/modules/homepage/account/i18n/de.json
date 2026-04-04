@@ -86,6 +86,14 @@
     "es": "Spanisch",
     "pt": "Portugiesisch"
   },
+  "biometric": {
+    "title": "Biometrischer Zugang",
+    "subtitleEnabled": "Der biometrische Zugang ist für dieses Konto aktiviert.",
+    "subtitleDisabled": "Aktiviere den biometrischen Zugang, um die App schneller zu entsperren.",
+    "subtitleUnavailable": "Biometrie ist auf diesem Gerät nicht verfügbar.",
+    "savedEnabled": "Biometrischer Zugang aktiviert",
+    "savedDisabled": "Biometrischer Zugang deaktiviert"
+  },
   "legal": {
     "terms": "Nutzungsbedingungen",
     "privacy": "Datenschutzrichtlinie",

@@ -18,7 +18,7 @@
     "changeCta": "Change Email",
     "newPlaceholder": "New email",
     "verifyTitle": "Verify Email",
-    "verifyMessage": "If needed, check your new email to confirm the change."
+    "verifyMessage": "We sent a confirmation to your new email. Until you confirm it, your account will stay linked to the current address."
   },
   "password": {
     "changeTitle": "Change Password",
@@ -85,6 +85,14 @@
     "fr": "French",
     "es": "Spanish",
     "pt": "Portuguese"
+  },
+  "biometric": {
+    "title": "Biometric access",
+    "subtitleEnabled": "Biometric access is enabled for this account.",
+    "subtitleDisabled": "Enable biometric access to unlock the app faster.",
+    "subtitleUnavailable": "Biometrics are not available on this device.",
+    "savedEnabled": "Biometric access enabled",
+    "savedDisabled": "Biometric access disabled"
   },
   "legal": {
     "terms": "Terms of Service",

@@ -153,3 +153,27 @@
   - Verified `SUPABASE_SERVICE_ROLE_KEY` and `auth.admin.deleteUser(...)` remain confined to `supabase/functions/delete-account/index.ts`
   - Verified [https://winalyze.it/delete-account/](https://winalyze.it/delete-account/) states account deletion can be requested from the app and remains available as the public support resource
 - Residual follow-ups: Final confirmation email remains blocked by missing transactional mail infrastructure; the restored flow reports `confirmationEmailBlocked: 'mail_provider_missing'` instead of faking delivery.
+
+## 2026-04-04 - BUNDLE-13 Account Preferences Stability
+
+- Status: completed
+- Findings closed in bundle scope: `user-reported account locale persistence inconsistency`, `user-reported biometric preference reliability gap`.
+- Key changes: Restored the thread-scoped account preference changes after accidental local loss by reintroducing reactive locale state via `useLocale()`, live-resolved account/auth copy, the explicit biometric preference card, and per-user biometric persistence plus enable-time biometric confirmation.
+- Validation:
+  - Ran `npx jest --coverage=false --runInBand --detectOpenHandles --forceExit "src/core/i18n/__tests__/useLocale.test.ts" "src/core/auth/__tests__/biometrics.test.ts" "src/modules/auth/__tests__/copy.dynamic.spec.ts" "src/modules/homepage/account/__tests__/copy.dynamic.spec.ts" "src/modules/homepage/account/__tests__/AccountScreen.states.spec.tsx" "src/modules/homepage/account/__tests__/AccountScreen.menu.spec.tsx" "src/modules/homepage/account/__tests__/AccountScreen.logout.spec.tsx"`
+  - Verified the restored account/auth/core bundle scope passed with `7` suites and `10` tests
+  - Ran `npx eslint "app/_layout.tsx" "src/core/i18n/index.ts" "src/core/i18n/__tests__/useLocale.test.ts" "src/core/auth/biometrics.ts" "src/core/auth/__tests__/biometrics.test.ts" "src/core/auth/SupabaseAuthProvider.tsx" "src/modules/homepage/account/screens/AccountScreen.tsx" "src/modules/homepage/account/components/BiometricAccessCard.tsx" "src/modules/homepage/account/constants/index.ts" "src/modules/homepage/account/__tests__/AccountScreen.states.spec.tsx" "src/modules/homepage/account/__tests__/AccountScreen.menu.spec.tsx" "src/modules/homepage/account/__tests__/AccountScreen.logout.spec.tsx" "src/modules/homepage/account/__tests__/copy.dynamic.spec.ts" "src/modules/auth/constants/copy.ts" "src/modules/auth/__tests__/copy.dynamic.spec.ts" "src/modules/leagues/matchday/services/queries.ts" "src/modules/leagues/matchday/__tests__/queries.defaultRound.test.ts"`
+  - Verified lint passed for the restored account/auth/core files in scope
+- Residual follow-ups: Physical-device QA still needed for locale save/revisit and Face ID / Touch ID enable-disable with a saved session.
+
+## 2026-04-04 - BUNDLE-14 Leagues Matchday Default Selection
+
+- Status: completed
+- Findings closed in bundle scope: `user-reported leagues matchday default-round selection inconsistency`.
+- Key changes: Restored the thread-scoped matchday default-round logic after accidental local loss so the resolver now prefers the round that belongs to the current local calendar day and falls back to the next upcoming round only when today has no fixtures, while preserving domestic-cup `name_round` support.
+- Validation:
+  - Ran `npx jest --coverage=false --runInBand "src/modules/leagues/matchday/__tests__/queries.defaultRound.test.ts" "src/modules/leagues/matchday/__tests__/MatchdayScreen.test.tsx"`
+  - Verified the restored matchday bundle scope passed with `2` suites and `18` tests
+  - Ran `npx eslint "app/_layout.tsx" "src/core/i18n/index.ts" "src/core/i18n/__tests__/useLocale.test.ts" "src/core/auth/biometrics.ts" "src/core/auth/__tests__/biometrics.test.ts" "src/core/auth/SupabaseAuthProvider.tsx" "src/modules/homepage/account/screens/AccountScreen.tsx" "src/modules/homepage/account/components/BiometricAccessCard.tsx" "src/modules/homepage/account/constants/index.ts" "src/modules/homepage/account/__tests__/AccountScreen.states.spec.tsx" "src/modules/homepage/account/__tests__/AccountScreen.menu.spec.tsx" "src/modules/homepage/account/__tests__/AccountScreen.logout.spec.tsx" "src/modules/homepage/account/__tests__/copy.dynamic.spec.ts" "src/modules/auth/constants/copy.ts" "src/modules/auth/__tests__/copy.dynamic.spec.ts" "src/modules/leagues/matchday/services/queries.ts" "src/modules/leagues/matchday/__tests__/queries.defaultRound.test.ts"`
+  - Verified lint passed for the restored matchday files in scope
+- Residual follow-ups: Physical-device QA still needed against real schedules and device timezone changes to confirm the local-day round selection.

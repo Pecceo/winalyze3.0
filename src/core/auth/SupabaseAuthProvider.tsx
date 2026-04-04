@@ -22,6 +22,7 @@ import {
   authenticateBiometric,
   getBiometricPreferences,
   isBiometricAvailable,
+  migrateLegacyBiometricPreferences,
   setBiometricEnabled as persistBiometricEnabled,
   setBiometricPrompted as persistBiometricPrompted,
 } from './biometrics';
@@ -105,7 +106,7 @@ type AuthContextValue = {
   ) => Promise<{ session: boolean }>;
   resetPassword: (email: string, redirectTo?: string) => Promise<void>;
   signOut: () => Promise<void>;
-  enableBiometric: () => Promise<void>;
+  enableBiometric: (options?: BiometricPromptOptions) => Promise<void>;
   disableBiometric: () => Promise<void>;
   unlockWithBiometrics: (options: BiometricPromptOptions) => Promise<void>;
   markBiometricPrompted: () => Promise<void>;
@@ -206,6 +207,17 @@ function mapProfile(row: ProfileRow | null): Profile {
   };
 }
 
+function createBiometricError(result: { error?: string | null }) {
+  const error = (result.error ?? '').toLowerCase();
+  if (error.includes('cancel')) {
+    return new Error('biometric:cancelled');
+  }
+  if (error.includes('lockout')) {
+    return new Error('biometric:locked');
+  }
+  return new Error('biometric:failed');
+}
+
 export function SupabaseAuthProvider({ children }: { children: React.ReactNode }) {
   const supabase = useMemo(() => getSupabaseClient(), []);
   const [authUser, setAuthUser] = useState<SupabaseUser | null>(null);
@@ -223,8 +235,15 @@ export function SupabaseAuthProvider({ children }: { children: React.ReactNode }
   useEffect(() => {
     let active = true;
     setBiometricLoading(true);
-    Promise.all([getBiometricPreferences(), isBiometricAvailable()])
-      .then(([prefs, available]) => {
+    const userId = session?.user?.id ?? null;
+
+    Promise.all([isBiometricAvailable(), getBiometricPreferences(userId)])
+      .then(async ([available, rawPrefs]) => {
+        let prefs = rawPrefs;
+        if (userId && prefs.source === 'legacy') {
+          await migrateLegacyBiometricPreferences(userId, prefs);
+          prefs = await getBiometricPreferences(userId);
+        }
         if (!active) return;
         setBiometricAvailable(available);
         setBiometricEnabled(prefs.enabled);
@@ -239,7 +258,7 @@ export function SupabaseAuthProvider({ children }: { children: React.ReactNode }
     return () => {
       active = false;
     };
-  }, []);
+  }, [session?.user?.id]);
 
   const fetchProfile = useCallback(async (userId: string | null) => {
     if (!supabase || !userId) {
@@ -300,35 +319,58 @@ export function SupabaseAuthProvider({ children }: { children: React.ReactNode }
     await fetchProfile(authUser?.id ?? null);
   }, [authUser?.id, fetchProfile]);
 
-  const enableBiometric = useCallback(async () => {
-    if (!biometricAvailable) {
-      throw new Error('biometric:not_available');
-    }
-    await persistBiometricEnabled(true);
-    await persistBiometricPrompted(true);
-    if (mountedRef.current) {
-      setBiometricEnabled(true);
-      setBiometricPrompted(true);
-      setBiometricUnlocked(true);
-    }
-  }, [biometricAvailable]);
+  const enableBiometric = useCallback(
+    async (options?: BiometricPromptOptions) => {
+      if (!biometricAvailable) {
+        throw new Error('biometric:not_available');
+      }
+      const userId = session?.user?.id;
+      if (!userId) {
+        throw new Error('biometric:no_session');
+      }
+
+      const result = await authenticateBiometric({
+        promptMessage: options?.promptMessage ?? 'Sblocca con biometria',
+        cancelLabel: options?.cancelLabel,
+        fallbackLabel: options?.fallbackLabel,
+      });
+      if (!result.success) {
+        throw createBiometricError(result);
+      }
+
+      await persistBiometricEnabled(userId, true);
+      await persistBiometricPrompted(userId, true);
+      if (mountedRef.current) {
+        setBiometricEnabled(true);
+        setBiometricPrompted(true);
+        setBiometricUnlocked(true);
+      }
+    },
+    [biometricAvailable, session?.user?.id],
+  );
 
   const disableBiometric = useCallback(async () => {
-    await persistBiometricEnabled(false);
-    await persistBiometricPrompted(true);
+    const userId = session?.user?.id;
+    if (!userId) {
+      throw new Error('biometric:no_session');
+    }
+    await persistBiometricEnabled(userId, false);
+    await persistBiometricPrompted(userId, true);
     if (mountedRef.current) {
       setBiometricEnabled(false);
       setBiometricPrompted(true);
       setBiometricUnlocked(true);
     }
-  }, []);
+  }, [session?.user?.id]);
 
   const markBiometricPrompted = useCallback(async () => {
-    await persistBiometricPrompted(true);
+    const userId = session?.user?.id;
+    if (!userId) return;
+    await persistBiometricPrompted(userId, true);
     if (mountedRef.current) {
       setBiometricPrompted(true);
     }
-  }, []);
+  }, [session?.user?.id]);
 
   const clearAuthState = useCallback(() => {
     if (!mountedRef.current) {

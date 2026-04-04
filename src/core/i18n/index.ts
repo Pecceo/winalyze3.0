@@ -4,9 +4,30 @@
 // Utilizzo: Importare `t` per le traduzioni e `setLocale` per cambiare lingua a runtime.
 
 import i18next, { type i18n as I18n, t as i18nT, changeLanguage } from 'i18next';
+import { useEffect, useState } from 'react';
 
 export type Locale = 'it' | 'en' | 'de' | 'fr' | 'es' | 'pt';
 let currentLocale: Locale = 'it';
+
+function normalizeLocale(value?: string | null): Locale | null {
+  const normalized = String(value ?? '')
+    .trim()
+    .toLowerCase()
+    .split('-')[0];
+
+  if (
+    normalized === 'it' ||
+    normalized === 'en' ||
+    normalized === 'de' ||
+    normalized === 'fr' ||
+    normalized === 'es' ||
+    normalized === 'pt'
+  ) {
+    return normalized;
+  }
+
+  return null;
+}
 
 // Risorse esistenti mappate nel namespace "translation"
 const resources: Record<Locale, { translation: Record<string, string> }> = {
@@ -607,11 +628,34 @@ function ensureI18nInit(instance: I18n) {
 export function setLocale(locale: Locale) {
   currentLocale = locale;
   ensureI18nInit(i18next);
-  changeLanguage(locale);
+  void changeLanguage(locale);
 }
 
 export function getLocale(): Locale {
   return currentLocale;
+}
+
+export function useLocale(): Locale {
+  const [locale, setLocaleState] = useState<Locale>(currentLocale);
+
+  useEffect(() => {
+    ensureI18nInit(i18next);
+
+    const handleLanguageChanged = (value: string) => {
+      const nextLocale = normalizeLocale(value) ?? currentLocale;
+      currentLocale = nextLocale;
+      setLocaleState(nextLocale);
+    };
+
+    i18next.on('languageChanged', handleLanguageChanged);
+    handleLanguageChanged(i18next.resolvedLanguage ?? i18next.language ?? currentLocale);
+
+    return () => {
+      i18next.off('languageChanged', handleLanguageChanged);
+    };
+  }, []);
+
+  return locale;
 }
 
 export function t(key: string, fallback?: string, params?: Record<string, unknown>): string {

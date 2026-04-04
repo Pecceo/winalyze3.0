@@ -17,10 +17,11 @@ function makeSupabaseMock(responses: Array<{ data?: unknown; error?: unknown }>)
     select: () => builder,
     eq: () => builder,
     gte: () => builder,
-    not: () => builder,
+    lt: () => builder,
     order: () => builder,
     limit: () => Promise.resolve(responses[idx++] ?? { data: [], error: null }),
   } as const;
+
   return {
     from: () => builder,
   } as const;
@@ -50,40 +51,107 @@ describe('getNextFixtureRoundForLeague', () => {
     );
   });
 
-  test('risolve round con status sconosciuto (non finale) e traccia UnknownStatus', async () => {
+  test('sceglie il round del giorno corrente se oggi esiste almeno una fixture', async () => {
     const mockSupabase = makeSupabaseMock([
-      { data: [{ round: 'G2', status: 'X1', date: '2025-01-01T10:00:00Z' }] },
+      {
+        data: [
+          { round: '30', date: '2026-03-30T12:00:00Z' },
+          { round: '30', date: '2026-03-30T19:45:00Z' },
+        ],
+      },
     ]);
+
     const result = await getNextFixtureRoundForLeague('1', {
+      nowISO: '2026-03-30T10:00:00Z',
       client: mockSupabase as unknown as SupabaseClientType,
     });
-    expect(result).toBe('G2');
-    expect(track).toHaveBeenCalledWith('Leagues.Matchday.DefaultRound.UnknownStatus', {
-      leagueId: '1',
-      status: 'X1',
-    });
+
+    expect(result).toBe('30');
+    expect(track).toHaveBeenCalledWith(
+      'Leagues.Matchday.DefaultRound.Resolved',
+      expect.objectContaining({
+        leagueId: '1',
+        round: '30',
+        source: 'current-day',
+      }),
+    );
   });
 
-  test('ritorna null se tutte le fixture sono finali / nessuna non-finale', async () => {
-    const mockSupabase = makeSupabaseMock([{ data: [] }, { data: [] }]);
+  test('in domestic cup usa name_round per il giorno corrente', async () => {
+    const mockSupabase = makeSupabaseMock([
+      {
+        data: [{ name_round: 'Quarter-Finals', date: '2026-03-30T20:00:00Z' }],
+      },
+    ]);
+
     const result = await getNextFixtureRoundForLeague('1', {
+      nowISO: '2026-03-30T10:00:00Z',
+      mode: 'domestic_cup',
       client: mockSupabase as unknown as SupabaseClientType,
     });
+
+    expect(result).toBe('Quarter-Finals');
+  });
+
+  test('se oggi non ha fixture ritorna il round della prossima giornata successiva', async () => {
+    const mockSupabase = makeSupabaseMock([
+      { data: [] },
+      { data: [{ round: '31', date: '2026-03-31T18:00:00Z' }] },
+    ]);
+
+    const result = await getNextFixtureRoundForLeague('1', {
+      nowISO: '2026-03-30T10:00:00Z',
+      client: mockSupabase as unknown as SupabaseClientType,
+    });
+
+    expect(result).toBe('31');
+    expect(track).toHaveBeenCalledWith(
+      'Leagues.Matchday.DefaultRound.Resolved',
+      expect.objectContaining({
+        leagueId: '1',
+        round: '31',
+        source: 'next-fixture',
+      }),
+    );
+  });
+
+  test('ritorna null se oggi esistono fixture ma nessuna espone un round valido', async () => {
+    const mockSupabase = makeSupabaseMock([
+      {
+        data: [
+          { round: null, date: '2026-03-30T12:00:00Z' },
+          { round: '   ', date: '2026-03-30T19:45:00Z' },
+        ],
+      },
+    ]);
+
+    const result = await getNextFixtureRoundForLeague('1', {
+      nowISO: '2026-03-30T10:00:00Z',
+      client: mockSupabase as unknown as SupabaseClientType,
+    });
+
     expect(result).toBeNull();
+    expect(track).toHaveBeenCalledWith(
+      'Leagues.Matchday.DefaultRound.Missed',
+      expect.objectContaining({
+        leagueId: '1',
+        reason: 'invalid-round-format',
+      }),
+    );
   });
 
-  test('lancia AbortError se abortito dopo la prima fetch (after-fetch branch)', async () => {
+  test('lancia AbortError se abortito dopo la query del giorno corrente', async () => {
     const controller = new AbortController();
     const builder = {
       select: () => builder,
       eq: () => builder,
       gte: () => builder,
-      not: () => builder,
+      lt: () => builder,
       order: () => builder,
       limit: () => {
         controller.abort();
         return Promise.resolve({
-          data: [{ round: 'G1', status: 'NS', date: '2025-01-02T10:00:00Z' }],
+          data: [{ round: '30', date: '2026-03-30T12:00:00Z' }],
           error: null,
         });
       },
@@ -93,14 +161,15 @@ describe('getNextFixtureRoundForLeague', () => {
     await expect(
       getNextFixtureRoundForLeague('1', {
         signal: controller.signal,
-        client: mockSupabase as unknown as SupabaseClientType,
+        nowISO: '2026-03-30T10:00:00Z',
+        client: mockSupabase,
       }),
     ).rejects.toThrow('Aborted');
     expect(track).toHaveBeenCalledWith(
       'Leagues.Matchday.Fetch.Timeout',
       expect.objectContaining({
         what: 'defaultRound',
-        phase: 'after-fetch',
+        phase: 'after-current-day',
       }),
     );
   });
@@ -108,11 +177,14 @@ describe('getNextFixtureRoundForLeague', () => {
   test('ritorna null e traccia invalid-date se la prossima ha data invalida', async () => {
     const mockSupabase = makeSupabaseMock([
       { data: [] },
-      { data: [{ round: 'G3', date: 'not-a-date' }] },
+      { data: [{ round: '31', date: 'not-a-date' }] },
     ]);
+
     const result = await getNextFixtureRoundForLeague('1', {
+      nowISO: '2026-03-30T10:00:00Z',
       client: mockSupabase as unknown as SupabaseClientType,
     });
+
     expect(result).toBeNull();
     expect(track).toHaveBeenCalledWith(
       'Leagues.Matchday.DefaultRound.Missed',
@@ -123,14 +195,17 @@ describe('getNextFixtureRoundForLeague', () => {
     );
   });
 
-  test('ritorna null se round mancante', async () => {
+  test('ritorna null se il prossimo round è mancante', async () => {
     const mockSupabase = makeSupabaseMock([
       { data: [] },
-      { data: [{ round: null, date: '2025-01-01T10:00:00Z' }] },
+      { data: [{ round: null, date: '2026-03-31T18:00:00Z' }] },
     ]);
+
     const result = await getNextFixtureRoundForLeague('1', {
+      nowISO: '2026-03-30T10:00:00Z',
       client: mockSupabase as unknown as SupabaseClientType,
     });
+
     expect(result).toBeNull();
   });
 });

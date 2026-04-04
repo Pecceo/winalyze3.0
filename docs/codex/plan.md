@@ -47,3 +47,19 @@
 - Open follow-ups: deploy `supabase/functions/delete-account`; wire transactional mail only if the final confirmation email must ship
 - Next recommended step: waiting on Edge Function deployment and mail-provider decision; no broader repo changes needed inside this recovery thread
 - Scope notes: Recovery-only rerun after accidental local loss of the `BUNDLE-12` account-deletion work; restored only the account deletion flow, scoped account tests, the secure Edge Function, and bundle journal entries.
+
+## 2026-04-04 - BUNDLE-13 Post-Completion Plan
+
+- Bundle: `BUNDLE-13 Account Preferences Stability`
+- Outcome: completed and journaled in `status.md`
+- Open follow-ups: physical-device QA for locale save/revisit persistence and per-user biometric enable-disable with a saved session
+- Next recommended step: `BUNDLE-14 Leagues Matchday Default Selection`
+- Scope notes: Recovery-only rerun after accidental local loss in this thread; restored only the locale/biometric account-preferences files, scoped tests, and bundle journal entry.
+
+## 2026-04-04 - BUNDLE-14 Post-Completion Plan
+
+- Bundle: `BUNDLE-14 Leagues Matchday Default Selection`
+- Outcome: completed and journaled in `status.md`
+- Open follow-ups: physical-device QA against real schedules and device timezone changes
+- Next recommended step: review the restored thread scope and stop; no further write bundle is required inside this thread
+- Scope notes: Recovery-only rerun after accidental local loss in this thread; restored only the matchday default-round resolver, scoped tests, and bundle journal entry.

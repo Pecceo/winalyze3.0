@@ -278,7 +278,13 @@ function InitialLayout() {
         {
           text: AUTH_COPY.biometricPromptAllow,
           onPress: () => {
-            void auth.enableBiometric().catch(() => auth.markBiometricPrompted());
+            void auth
+              .enableBiometric({
+                promptMessage: AUTH_COPY.biometricAuthPrompt,
+                cancelLabel: AUTH_COPY.biometricAuthCancel,
+                fallbackLabel: AUTH_COPY.biometricAuthFallback,
+              })
+              .catch(() => auth.markBiometricPrompted());
           },
         },
       ]);

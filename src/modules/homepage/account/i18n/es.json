@@ -86,6 +86,14 @@
     "es": "Español",
     "pt": "Portugués"
   },
+  "biometric": {
+    "title": "Acceso biométrico",
+    "subtitleEnabled": "El acceso biométrico está activo para esta cuenta.",
+    "subtitleDisabled": "Activa el acceso biométrico para desbloquear la app más rápido.",
+    "subtitleUnavailable": "La biometría no está disponible en este dispositivo.",
+    "savedEnabled": "Acceso biométrico activado",
+    "savedDisabled": "Acceso biométrico desactivado"
+  },
   "legal": {
     "terms": "Términos de servicio",
     "privacy": "Política de privacidad",

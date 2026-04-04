@@ -30,6 +30,8 @@ yarn-error.*
 *.pem
 
 # local env files
+# Tracked .env.development/.env.staging/.env.production stay in repo only as
+# safe templates/comments. Concrete values belong in .env.local or CI/EAS.
 .env*.local
 .env
 

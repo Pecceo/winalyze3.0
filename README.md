@@ -40,6 +40,14 @@ To learn more about developing your project with Expo, look at the following res
 
 Join our community of developers creating universal apps.
 
+## Release Configuration Policy
+
+- Tracked `.env.*` files are placeholders or comment-only policy files. Keep real local values in `.env.local`, and inject staging/production values through GitHub Actions or EAS environments/secrets.
+- `EXPO_PUBLIC_*` variables are runtime-public once bundled, but concrete release values are intentionally not stored in git.
+- The main Android manifest must not reintroduce legacy broad storage permissions without a documented release requirement.
+- The only supported iOS release path for this repository is Expo/EAS via the committed `eas.json`. This repo does not support a native `ios/` release procedure.
+- Details and owner-managed external dependencies are documented in [docs/codex/release-config-policy.md](docs/codex/release-config-policy.md).
+
 ## Modulo Leagues Performance – Hook `useTeamPerformance`
 
 API principale per la schermata Performance delle leghe. Ritorna stato + azioni:

@@ -5,6 +5,7 @@
 import { logger } from '@/src/core/logger/logger';
 
 import { getSupabaseClient, type SupabaseClientType } from '@/core/supabase';
+import { filterVisibleLeagues } from '@/src/shared/utils/hiddenLeagues';
 import { LeagueListSchema, type LeagueList } from './schemas';
 import { isHttpUrl } from '@/src/shared/utils/url';
 
@@ -176,7 +177,8 @@ export async function getLeagues(opts?: {
       };
     });
 
-    const parsed = LeagueListSchema.safeParse(normalized);
+    const visibleLeagues = filterVisibleLeagues(normalized);
+    const parsed = LeagueListSchema.safeParse(visibleLeagues);
     if (!parsed.success) {
       logger.error(`${SCOPE}.GetLeagues.Error`, {
         reason: 'validation-failed',

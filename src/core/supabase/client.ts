@@ -8,6 +8,7 @@ import type { Database } from './types';
 
 const SUPABASE_URL_KEY = 'EXPO_PUBLIC_SUPABASE_URL';
 const SUPABASE_ANON_KEY = 'EXPO_PUBLIC_SUPABASE_ANON_KEY';
+const SUPABASE_PUBLISHABLE_KEY = 'EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY';
 
 type SupabaseClientInstance = SupabaseClient<Database>;
 
@@ -37,7 +38,7 @@ function getEnvVar(key: string): string | undefined {
 
 function resolveSupabaseEnv(): SupabaseEnv | null {
   const url = getEnvVar(SUPABASE_URL_KEY);
-  const anonKey = getEnvVar(SUPABASE_ANON_KEY);
+  const anonKey = getEnvVar(SUPABASE_ANON_KEY) ?? getEnvVar(SUPABASE_PUBLISHABLE_KEY);
 
   if (!url || !anonKey) {
     return null;
@@ -59,7 +60,7 @@ function createSupabaseClient(): SupabaseClientInstance | null {
       missingEnvLogged = true;
       logger.error('core.supabase', 'init:missing-env', {
         hasUrl: !!getEnvVar(SUPABASE_URL_KEY),
-        hasAnon: !!getEnvVar(SUPABASE_ANON_KEY),
+        hasAnon: !!(getEnvVar(SUPABASE_ANON_KEY) ?? getEnvVar(SUPABASE_PUBLISHABLE_KEY)),
       });
     }
     return null;

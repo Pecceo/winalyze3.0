@@ -11,6 +11,7 @@ import type { ImageStyle, TextStyle, ViewStyle } from 'react-native';
 import { Text, useAppTheme } from '@/core/theme';
 import { getLocale } from '@/src/core/i18n';
 import { translateCountryNameByLocale } from '@/src/shared/i18n/country';
+import { filterVisibleLeagues } from '@/src/shared/utils/hiddenLeagues';
 import { isHttpUrl } from '@/src/shared/utils/url';
 
 import { HIT_SLOP } from '../constants';
@@ -70,12 +71,13 @@ export function CountryLeaguesAccordion({
     () => new Set(favoriteLeagueIds.map((id) => String(id))),
     [favoriteLeagueIds],
   );
+  const visibleLeagues = useMemo(() => filterVisibleLeagues(leagues), [leagues]);
   const unknownCountry = hh('countries.unknown', 'Nazione sconosciuta');
 
   const countryGroups = useMemo(() => {
     const groups = new Map<string, CountryGroup>();
 
-    leagues.forEach((league) => {
+    visibleLeagues.forEach((league) => {
       const key = toCountryKey(league);
       const countryName = (league.country ?? '').trim() || unknownCountry;
       const countryCode = (league.country_code ?? '').trim().toUpperCase() || undefined;
@@ -110,7 +112,7 @@ export function CountryLeaguesAccordion({
           { sensitivity: 'base' },
         ),
       );
-  }, [leagues, locale, unknownCountry]);
+  }, [locale, unknownCountry, visibleLeagues]);
 
   const styles = useMemo(() => {
     const next: {

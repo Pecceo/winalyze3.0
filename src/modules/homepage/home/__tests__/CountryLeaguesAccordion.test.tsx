@@ -35,6 +35,18 @@ const leagues = [
   },
 ];
 
+const leaguesWithHiddenEurope = [
+  ...leagues,
+  {
+    id: '1371',
+    name: 'UEFA Europa League Play-offs',
+    country: 'Europe',
+    country_code: 'EU',
+    logo: 'https://cdn.example.com/europa.png',
+    flag: 'https://cdn.example.com/eu.png',
+  },
+];
+
 describe('CountryLeaguesAccordion', () => {
   const renderWithTheme = (ui: React.ReactElement) =>
     render(<ThemeProvider theme={baseTheme}>{ui}</ThemeProvider>);
@@ -81,5 +93,18 @@ describe('CountryLeaguesAccordion', () => {
 
     fireEvent.press(getByTestId('country-league-row-1'));
     expect(mockPush).toHaveBeenCalledWith('/league/1');
+  });
+
+  it('does not render the hidden league 1371 even if it is passed to the accordion', () => {
+    const { queryByText } = renderWithTheme(
+      <CountryLeaguesAccordion
+        leagues={leaguesWithHiddenEurope}
+        favoriteLeagueIds={[]}
+        onToggleFavorite={jest.fn()}
+      />,
+    );
+
+    expect(queryByText('Europa')).toBeNull();
+    expect(queryByText('UEFA Europa League Play-offs')).toBeNull();
   });
 });

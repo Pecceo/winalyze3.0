@@ -131,4 +131,47 @@ describe('getLeagues', () => {
     expect(result).toEqual([]);
     expect(supabase.getSupabaseClient).not.toHaveBeenCalled();
   });
+
+  it('filters the hidden league 1371 from homepage results', async () => {
+    const leaguesData = [
+      {
+        id: 1371,
+        name: 'UEFA Europa League Play-offs',
+        logo: 'https://cdn/europa.png',
+        current_season_name: '2025/26',
+        countries: {
+          id: null,
+          name: 'Europe',
+          flag_image: 'https://cdn/eu.png',
+          code: 'EU',
+          continent: 'Europe',
+        },
+      },
+      {
+        id: 7,
+        name: 'Serie A',
+        logo: 'https://cdn/logo.png',
+        current_season_name: '2025/26',
+        countries: {
+          id: 11,
+          name: 'Italia',
+          flag_image: 'https://cdn/flag.png',
+          code: 'IT',
+          continent: 'Europe',
+        },
+      },
+    ];
+    const client = createClient({ data: leaguesData, error: null }, { data: [], error: null });
+    (supabase.getSupabaseClient as jest.Mock).mockReturnValue(client);
+
+    const result = await getLeagues();
+
+    expect(result).toEqual([
+      expect.objectContaining({
+        id: '7',
+        name: 'Serie A',
+      }),
+    ]);
+    expect(result.find((league) => league.id === '1371')).toBeUndefined();
+  });
 });

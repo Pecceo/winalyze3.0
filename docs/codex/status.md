@@ -46,3 +46,15 @@
   - Ran `npx eslint "app/auth/legal/privacy.tsx" "app/auth/legal/terms.tsx" "app/auth/legal/gioco-responsabile.tsx" "src/modules/auth/constants/legal.ts" "src/modules/auth/constants/legalContent.ts" "src/modules/auth/components/AuthLegalConsentField.tsx" "src/modules/auth/components/AuthLegalDocumentScreen.tsx" "src/modules/auth/constants/copy.ts" "src/modules/auth/screens/RegisterScreen.tsx" "src/modules/auth/__tests__/RegisterScreen.spec.tsx" "src/modules/auth/__tests__/mapAuthErrorMessage.test.ts" "src/modules/auth/__tests__/parseAuthTokens.test.ts" "src/core/auth/SupabaseAuthProvider.tsx"`
   - Verified signup remains blocked until the consent checkbox is selected, the consent text links to the auth legal routes, and the recorded `legal_consent` payload contains real published source URLs.
 - Residual follow-ups: `none`.
+
+## 2026-04-04 - BUNDLE-01 Release Hardening
+
+- Status: completed
+- Findings closed in bundle scope: `AUD-0009`, `AUD-0015`, `AUD-0016`.
+- Key changes: Restored Android release signing to external `WINALYZE_RELEASE_*` inputs instead of `signingConfigs.debug`, realigned the main Android deep-link scheme to `winalyze` to match `app.json`, and confirmed `SYSTEM_ALERT_WINDOW` stays out of the main manifest while remaining debug-only.
+- Validation:
+  - Ran `android\\gradlew.bat :app:help`
+  - Verified `android/app/build.gradle` defines `signingConfigs.release` from external `WINALYZE_RELEASE_*` values and no longer assigns `signingConfigs.debug` to the `release` build when release credentials are present
+  - Verified `android/app/src/main/AndroidManifest.xml` contains `android:scheme="winalyze"` and does not contain `SYSTEM_ALERT_WINDOW`
+  - Verified `android/app/src/debug/AndroidManifest.xml` and `android/app/src/debugOptimized/AndroidManifest.xml` still contain `SYSTEM_ALERT_WINDOW`
+- Residual follow-ups: External release signing values for `WINALYZE_RELEASE_*` still need to be provided outside the repo.

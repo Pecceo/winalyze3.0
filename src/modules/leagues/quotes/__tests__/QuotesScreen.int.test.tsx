@@ -73,14 +73,14 @@ describe('QuotesScreen integration (3-card)', () => {
   });
 
   it('selects match/category/market and renders sorted odds list', async () => {
-    const { findByTestId, findByText, getByText, getAllByTestId } = renderWithClient(
+    const { getByTestId, findByText, getByText, getAllByTestId } = renderWithClient(
       <QuotesScreen leagueId="L1" />,
     );
 
-    const match = await findByTestId('match-m1');
-    fireEvent.press(match);
+    await waitFor(() => expect(getByTestId('match-m1')).toBeTruthy());
+    fireEvent.press(getByTestId('match-m1'));
 
-    fireEvent.press(getByText('Giocatore'));
+    fireEvent.press(getByText('Partita'));
 
     const market = await findByText('Doppia Chance');
     fireEvent.press(market);
@@ -96,21 +96,21 @@ describe('QuotesScreen integration (3-card)', () => {
   });
 
   it('reveals cards progressively (match -> category -> market)', async () => {
-    const { findByTestId, queryByTestId, getByText } = renderWithClient(
+    const { getByTestId, queryByTestId, getByText } = renderWithClient(
       <QuotesScreen leagueId="L1" />,
     );
 
     expect(queryByTestId('card-category')).toBeNull();
     expect(queryByTestId('card-market')).toBeNull();
 
-    const match = await findByTestId('match-m1');
-    fireEvent.press(match);
+    await waitFor(() => expect(getByTestId('match-m1')).toBeTruthy());
+    fireEvent.press(getByTestId('match-m1'));
 
-    await findByTestId('card-category');
+    await waitFor(() => expect(getByTestId('card-category')).toBeTruthy());
     expect(queryByTestId('card-market')).toBeNull();
 
     fireEvent.press(getByText('Partita'));
-    await findByTestId('card-market');
+    await waitFor(() => expect(getByTestId('card-market')).toBeTruthy());
   });
 
   it('shows match error state and allows retry', async () => {
@@ -118,12 +118,11 @@ describe('QuotesScreen integration (3-card)', () => {
       throw new Error('boom');
     });
 
-    const { findByText, findByTestId } = renderWithClient(<QuotesScreen leagueId="L1" />);
+    const { findByText, getByTestId } = renderWithClient(<QuotesScreen leagueId="L1" />);
 
     const retryButton = await findByText('Riprova');
     fireEvent.press(retryButton);
 
-    const match = await findByTestId('match-m1');
-    expect(match).toBeTruthy();
+    await waitFor(() => expect(getByTestId('match-m1')).toBeTruthy());
   });
 });

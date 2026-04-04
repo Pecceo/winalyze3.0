@@ -7,4 +7,3 @@ export { QuotesScreen } from './screens/QuotesScreen';
 export * as QuotesComponents from './components/index';
 export * as QuotesHooks from './hooks/index';
 export * as QuotesServices from './services/index';
-export * as QuotesUtils from './utils/index';

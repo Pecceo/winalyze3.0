@@ -10,8 +10,6 @@ import { SCOPE_KEY } from '../constants/scope';
 import type { Fixture, Market } from '../services/schemas';
 
 export type QuotesCardId = 'match' | 'category' | 'market';
-// Legacy type mantenuto per componenti non ancora rimossi.
-export type QuotesStep = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
 type MatchSummary = Pick<Fixture, 'id' | 'home_team' | 'away_team'>;
 type MarketSummary = Pick<Market, 'id' | 'name' | 'developer_name'>;

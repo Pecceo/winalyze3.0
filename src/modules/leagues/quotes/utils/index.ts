@@ -1,8 +1,4 @@
 // File: src/modules/leagues/quotes/utils/index.ts
-// Descrizione: Barrel delle utilità del modulo leagues/quotes.
-// Responsabilità: Esportare funzioni pure di dominio.
+// Descrizione: Placeholder barrel per utilità future del modulo leagues/quotes.
 
-// Deprecato: spostato in services/adapters
-export { rankBookmakers, deriveCurrent } from '../services/adapters';
-export { classifyPosition, matchesBucket } from './positions';
-export type { PositionBucket } from '../constants/domain';
+export {};

@@ -2,7 +2,7 @@
 // Descrizione: Test del hook useReferees con TanStack Query mockata.
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, render, waitFor } from '@testing-library/react-native';
+import { act, render, renderHook, waitFor } from '@testing-library/react-native';
 import React from 'react';
 
 import { useReferees } from '../hooks/useReferees';
@@ -79,7 +79,7 @@ describe('useReferees', () => {
     await waitFor(() => expect(hookState?.sortDirection).toBe('asc'));
   });
 
-  it('fetches results only in results mode', async () => {
+  it('defers results fetch until results mode and reuses cached data on later toggles', async () => {
     jest.spyOn(queries, 'getRefereesByLeague').mockResolvedValue({
       referees: sample,
       discardedCount: 0,
@@ -99,15 +99,35 @@ describe('useReferees', () => {
     const client = new QueryClient({
       defaultOptions: { queries: { retry: false, gcTime: 0, staleTime: 0 } },
     });
+    const { result, rerender } = renderHook(
+      ({ mode }: { mode: 'discipline' | 'results' }) => useReferees('l1', mode),
+      {
+        initialProps: { mode: 'discipline' },
+        wrapper: createWrapper(client),
+      },
+    );
 
-    function Consumer() {
-      useReferees('l1', 'results');
-      return null;
-    }
+    await waitFor(() => expect(result.current.sortedReferees.length).toBe(2));
+    expect(resultsSpy).not.toHaveBeenCalled();
 
-    render(<Consumer />, { wrapper: createWrapper(client) });
+    rerender({ mode: 'results' });
 
-    await waitFor(() => expect(resultsSpy).toHaveBeenCalledWith('l1', expect.any(Object)));
+    await waitFor(() => expect(resultsSpy).toHaveBeenCalledTimes(1));
+    await waitFor(() =>
+      expect(result.current.resultsByReferee).toEqual({
+        a: { homeWinPct: 40, drawPct: 30, awayWinPct: 30 },
+      }),
+    );
+
+    rerender({ mode: 'discipline' });
+    rerender({ mode: 'results' });
+
+    await waitFor(() =>
+      expect(result.current.resultsByReferee).toEqual({
+        a: { homeWinPct: 40, drawPct: 30, awayWinPct: 30 },
+      }),
+    );
+    expect(resultsSpy).toHaveBeenCalledTimes(1);
   });
 
   it('propaga errori come messaggio', async () => {

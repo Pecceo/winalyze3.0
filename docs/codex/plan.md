@@ -175,3 +175,11 @@
 - Open follow-ups: optionally align the non-runtime example in `.github/copilot-instructions.md` with the current leagues layout ownership; the stale example was outside this bundle's allowed files
 - Next recommended step: `BUNDLE-31 Leagues Quotes / Referee Follow-up`
 - Scope notes: Kept the write scope limited to the cited dead leagues shell/test artifacts, the two relocated blueprint markdown files, and append-only bundle journals; no leagues runtime behavior or navigation logic changed.
+
+## 2026-04-04 - BUNDLE-31 Post-Completion Plan
+
+- Bundle: `BUNDLE-31 Leagues Quotes / Referee Follow-up`
+- Outcome: completed and journaled in `status.md`
+- Open follow-ups: `none`
+- Next recommended step: `BUNDLE-32 Referee And Match Route Polish`
+- Scope notes: Kept the write scope limited to `src/modules/leagues/quotes`, `src/modules/leagues/referee`, and append-only bundle journals; the Quotes release path is now centered on the active 3-card runtime flow, while referee results remain lazy-loaded and cache-reused after the first explicit switch to `results`.

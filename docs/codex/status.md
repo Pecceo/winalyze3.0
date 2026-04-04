@@ -337,3 +337,16 @@
   - Verified `Get-ChildItem 'C:\winalyze\src\modules\leagues\matchday\__tests__' -File | Where-Object { $_.Name -like 'useMatchdayMatches.options.test.*' }` now returns only `useMatchdayMatches.options.test.tsx`
   - Ran `npx jest --config jest.config.cjs --runInBand --coverage=false --detectOpenHandles --forceExit --runTestsByPath "src/modules/leagues/matchday/__tests__/useMatchdayMatches.options.test.tsx"`
 - Residual follow-ups: The surviving matchday options suite still emits existing React `act(...)` warnings while TanStack Query flushes updates, but the scoped tests pass and that warning cleanup stayed outside this hygiene bundle.
+
+## 2026-04-04 - BUNDLE-31 Leagues Quotes / Referee Follow-up
+
+- Status: completed
+- Findings closed in bundle scope: `AUD-0039`, `AUD-0040`.
+- Key changes: Removed the legacy Quotes 7-step presenter stack plus its release-gating tests from `src/modules/leagues/quotes`, reduced the module barrel/docs to the active 3-card runtime flow (`match -> category -> market`), and kept the release-facing Quotes surface centered on `QuotesScreen` plus the still-used list/card components. Strengthened `src/modules/leagues/referee/__tests__/useReferees.test.tsx` so the bundle now explicitly proves the heavy results query stays idle in `discipline`, starts on the first explicit switch to `results`, and reuses cached results across later toggles.
+- Validation:
+  - Ran `npm run module:lint -- leagues-quotes`
+  - Ran `npm run module:test -- leagues-quotes`
+  - Ran `npm run module:lint -- leagues-referee`
+  - Ran `npm run module:test -- leagues-referee`
+  - Verified `Get-ChildItem 'C:\winalyze\src\modules\leagues\quotes' -Recurse -File | Select-String -Pattern 'Breadcrumbs|TeamList|PlayerList|StatPicker|BetTypePicker|BookmakersList|QuotesStep|components/steps'` now only surfaces the non-runtime `BookmakersListSchema` name in `services/schemas.ts`, not the removed Quotes presenter stack
+- Residual follow-ups: The focused `QuotesScreen` integration suite still emits an existing React `act(...)` warning while TanStack Query flushes async updates, but all scoped tests pass and warning cleanup stayed outside this bundle.

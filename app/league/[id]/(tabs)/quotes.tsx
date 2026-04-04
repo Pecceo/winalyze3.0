@@ -5,6 +5,7 @@ import { useLeagueContext } from '@/app-lib/league/LeagueContext';
 import { LeagueTabFrame } from '@/app-lib/league/LeagueTabFrame';
 import { useSupabaseAuth } from '@/core/auth/SupabaseAuthProvider';
 import { isLeaguesQuotesEnabled } from '@/core/flags';
+import { useAppTheme } from '@/core/theme';
 import { isMinorFromBirthDate } from '@/core/utils/birthDate';
 import { QuotesScreen } from '@/modules/leagues/quotes';
 import { AppEmptyState } from '@/shared/ui/states';
@@ -13,6 +14,7 @@ export default function LeagueQuotesRoute() {
   const league = useLeagueContext();
   const leagueId = league?.leagueId;
   const auth = useSupabaseAuth();
+  const theme = useAppTheme();
   const isAuthReady = !auth.loading;
   const isMinor = isAuthReady ? isMinorFromBirthDate(auth.user?.birthDate ?? null) : false;
   const quotesEnabled = isLeaguesQuotesEnabled();
@@ -37,8 +39,8 @@ export default function LeagueQuotesRoute() {
         ) : isMinor ? (
           <View style={styles.center}>
             <AppEmptyState
-              title="Contenuto riservato ai maggiori di 18 anni"
-              subtitle="Questa sezione e limitata per gli account minorenni."
+              title="Accesso negato per limiti di eta"
+              subtitle="Questa sezione non e disponibile per il tuo account."
             />
           </View>
         ) : (
@@ -46,7 +48,9 @@ export default function LeagueQuotesRoute() {
         )
       ) : (
         <View style={styles.center}>
-          <Text style={styles.message}>Lega non disponibile</Text>
+          <Text style={[styles.message, { color: theme.colors.textPrimary }]}>
+            Lega non disponibile
+          </Text>
         </View>
       )}
     </LeagueTabFrame>
@@ -55,5 +59,5 @@ export default function LeagueQuotesRoute() {
 
 const styles = StyleSheet.create({
   center: { alignItems: 'center', flex: 1, justifyContent: 'center' },
-  message: { color: '#E0E0E0' },
+  message: {},
 });

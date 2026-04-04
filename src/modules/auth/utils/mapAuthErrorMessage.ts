@@ -18,6 +18,12 @@ export function mapAuthErrorMessage(err: unknown): string {
       return COPY.errorEmailInUse;
     case 'USERNAME_TAKEN':
       return COPY.errorUsernameTaken;
+    case 'EMAIL_DELIVERY_FAILED':
+      return COPY.errorEmailDelivery;
+    case 'INVALID_COUNTRY':
+      return COPY.errorInvalidCountrySelection;
+    case 'RATE_LIMIT':
+      return COPY.errorRateLimit;
     case 'NETWORK_ERROR':
       return COPY.errorNetwork;
     default:

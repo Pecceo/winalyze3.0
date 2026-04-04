@@ -78,11 +78,15 @@ export function ChangeEmailModal({ visible, onClose }: Props) {
           ) : null}
 
           <TextInput
-            testID="change-email-input"
             mode="outlined"
             label={COPY.newEmailPlaceholder}
             value={email}
-            onChangeText={setEmail}
+            onChangeText={(value) => {
+              setEmail(value);
+              if (error) {
+                setError('');
+              }
+            }}
             placeholder={COPY.newEmailPlaceholder}
             placeholderTextColor={theme.colors.textSecondary}
             textColor={theme.colors.textPrimary}
@@ -94,10 +98,14 @@ export function ChangeEmailModal({ visible, onClose }: Props) {
               />
             }
             style={styles.input}
+            keyboardType="email-address"
+            autoCapitalize="none"
+            autoComplete="email"
+            textContentType="emailAddress"
+            testID="change-email-input"
           />
 
           <Button
-            testID="change-email-submit"
             mode="outlined"
             onPress={async () => {
               setError('');
@@ -107,13 +115,14 @@ export function ChangeEmailModal({ visible, onClose }: Props) {
                 setEmail('');
                 onClose();
               } catch (err) {
-                const message = mapErrorToUserMessage((err as Error | null)?.message);
+                const message = mapErrorToUserMessage(err);
                 setError(message);
               }
             }}
             style={styles.submitButton}
             textColor={theme.colors.accent}
             disabled={changeEmail.isPending}
+            testID="change-email-submit"
           >
             {changeEmail.isPending ? (
               <ActivityIndicator size="small" color={theme.colors.accent} />

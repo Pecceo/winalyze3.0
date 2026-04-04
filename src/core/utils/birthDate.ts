@@ -1,4 +1,5 @@
 const ISO_REGEX = /^\d{4}-\d{2}-\d{2}$/;
+const MIN_YEAR = 1900;
 
 export function formatBirthDateInput(value: string): string {
   const digits = value.replace(/\D/g, '').slice(0, 8);
@@ -14,7 +15,7 @@ export function parseBirthDateInput(value: string): { iso: string } | null {
   if (!/^\d{2}-\d{2}-\d{4}$/.test(normalized)) return null;
 
   const [day, month, year] = normalized.split('-');
-  if (Number(year) < 1900) return null;
+  if (Number(year) < MIN_YEAR) return null;
 
   const iso = `${year}-${month}-${day}`;
   const parsed = parseIsoDate(iso);
@@ -36,6 +37,31 @@ export function formatBirthDate(iso?: string | null): string | null {
   const month = String(parsed.getUTCMonth() + 1).padStart(2, '0');
   const year = String(parsed.getUTCFullYear());
   return `${day}-${month}-${year}`;
+}
+
+export function getBirthDatePickerValue(iso?: string | null): Date {
+  const parsed = iso ? parseIsoDate(iso) : null;
+  if (!parsed) {
+    return getDefaultBirthDatePickerValue();
+  }
+
+  return new Date(parsed.getUTCFullYear(), parsed.getUTCMonth(), parsed.getUTCDate(), 12);
+}
+
+export function getBirthDatePickerMinimumDate(): Date {
+  return new Date(MIN_YEAR, 0, 1, 12);
+}
+
+export function getBirthDatePickerMaximumDate(): Date {
+  const today = new Date();
+  return new Date(today.getFullYear(), today.getMonth(), today.getDate(), 12);
+}
+
+export function toBirthDateIsoFromDate(date: Date): string {
+  const year = String(date.getFullYear());
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
 }
 
 export function getAgeFromBirthDate(iso?: string | null): number | null {
@@ -70,4 +96,9 @@ function parseIsoDate(iso: string): Date | null {
     return null;
   }
   return parsed;
+}
+
+function getDefaultBirthDatePickerValue(): Date {
+  const today = new Date();
+  return new Date(today.getFullYear() - 18, today.getMonth(), today.getDate(), 12);
 }

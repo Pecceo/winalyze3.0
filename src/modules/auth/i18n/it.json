@@ -82,9 +82,12 @@
     "email": "nome@esempio.com",
     "password": "Minimo 8 caratteri",
     "confirmPassword": "Ripeti la password",
-    "birthDate": "GG-MM-YYYY",
+    "birthDate": "Seleziona data di nascita",
     "username": "Il tuo username",
     "country": "Seleziona nazionalita"
+  },
+  "birthDate": {
+    "confirm": "Conferma data"
   },
   "errors": {
     "invalidEmail": "Email non valida",
@@ -99,6 +102,9 @@
     "emailNotConfirmed": "Email non confermata. Controlla la tua casella.",
     "weakPassword": "Password troppo debole",
     "emailInUse": "Esiste gia un account con questa email",
+    "emailDelivery": "Non siamo riusciti a inviare l'email richiesta. Controlla l'indirizzo e riprova tra poco.",
+    "invalidCountrySelection": "La nazionalita selezionata non e disponibile. Sceglila di nuovo dall'elenco.",
+    "rateLimit": "Hai effettuato troppi tentativi. Attendi un attimo e riprova.",
     "network": "Problema di connessione. Riprova.",
     "unknown": "Si e verificato un errore"
   },

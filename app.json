@@ -57,6 +57,51 @@
           "project": "winalyze",
           "organization": "winalyze"
         }
+      ],
+      [
+        "@react-native-community/datetimepicker",
+        {
+          "android": {
+            "datePicker": {
+              "windowBackground": {
+                "light": "#14171A",
+                "dark": "#14171A"
+              },
+              "textColor": {
+                "light": "#F5F7FA",
+                "dark": "#F5F7FA"
+              },
+              "textColorPrimary": {
+                "light": "#F5F7FA",
+                "dark": "#F5F7FA"
+              },
+              "textColorPrimaryInverse": {
+                "light": "#F5F7FA",
+                "dark": "#F5F7FA"
+              },
+              "textColorSecondary": {
+                "light": "#CBD5E1",
+                "dark": "#CBD5E1"
+              },
+              "textColorSecondaryInverse": {
+                "light": "#CBD5E1",
+                "dark": "#CBD5E1"
+              },
+              "colorAccent": {
+                "light": "#18C36B",
+                "dark": "#18C36B"
+              },
+              "colorControlActivated": {
+                "light": "#18C36B",
+                "dark": "#18C36B"
+              },
+              "colorControlHighlight": {
+                "light": "#18C36B",
+                "dark": "#18C36B"
+              }
+            }
+          }
+        }
       ]
     ]
   }

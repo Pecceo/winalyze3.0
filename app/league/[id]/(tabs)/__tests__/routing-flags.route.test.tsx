@@ -87,25 +87,29 @@ jest.mock('@react-navigation/material-top-tabs', () => ({
 }));
 
 jest.mock('expo-router', () => {
-  const { createElement } = require('react');
+  const React = require('react');
   const { Text, View } = require('react-native');
-  const MockTabs = ({ children }: { children: React.ReactNode }) =>
-    createElement(View, { testID: 'league.tabs.layout' }, children);
+  const MockTabs = ({ children }: { children: React.ReactNode }) => (
+    <View testID="league.tabs.layout">{children}</View>
+  );
   MockTabs.Screen = ({
     name,
     options,
   }: {
     name: string;
     options?: {
+      href?: string | null;
       title?: string;
       tabBarLabel?: string | ((props: { color: string; focused: boolean }) => React.ReactNode);
     };
   }) => {
+    if (options?.href === null) {
+      return null;
+    }
     const label =
       typeof options?.tabBarLabel === 'function'
         ? options.tabBarLabel({ color: '#ffffff', focused: false })
         : (options?.tabBarLabel ?? options?.title ?? name);
-
     return (
       <View testID={`league.tab.${name}`}>
         {typeof label === 'string' ? <Text>{label}</Text> : label}
@@ -179,6 +183,19 @@ describe('league routing flags', () => {
     expect(queryByTestId('league.tab.quotes')).toBeTruthy();
   });
 
+  it('omits the quotes tab for minor accounts even when leagues_quotes is on', () => {
+    mockUseSupabaseAuth.mockReturnValue({
+      loading: false,
+      user: { birthDate: '2012-01-01' },
+    });
+    mockIsMinorFromBirthDate.mockReturnValue(true);
+
+    const { queryByTestId } = render(<LayoutRoute />);
+
+    expect(queryByTestId('league.tab.quotes')).toBeNull();
+    expect(queryByTestId('league.tab.research')).toBeTruthy();
+  });
+
   it('blocks direct quotes route access with a disabled fallback when leagues_quotes is off', () => {
     mockIsLeaguesQuotesEnabled.mockReturnValue(false);
 
@@ -194,6 +211,20 @@ describe('league routing flags', () => {
 
     expect(getByTestId('quotes.screen')).toBeTruthy();
     expect(queryByTestId('empty-state')).toBeNull();
+  });
+
+  it('blocks direct quotes route access for minor accounts', () => {
+    mockUseSupabaseAuth.mockReturnValue({
+      loading: false,
+      user: { birthDate: '2012-01-01' },
+    });
+    mockIsMinorFromBirthDate.mockReturnValue(true);
+
+    const { getByTestId, getByText, queryByTestId } = render(<QuotesRoute />);
+
+    expect(getByTestId('empty-state')).toBeTruthy();
+    expect(getByText('Accesso negato per limiti di eta')).toBeTruthy();
+    expect(queryByTestId('quotes.screen')).toBeNull();
   });
 
   it('blocks direct research route access with a disabled fallback when leagues_search is off', () => {

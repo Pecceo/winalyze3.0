@@ -81,6 +81,7 @@ export function useForm(config: FormConfig, options: UseFormOptions = {}) {
   // Set field value
   const setFieldValue = useCallback(
     (fieldName: string, value: string) => {
+      setSubmitError(null);
       setFields((prev) => ({
         ...prev,
         [fieldName]: {
@@ -154,6 +155,10 @@ export function useForm(config: FormConfig, options: UseFormOptions = {}) {
     setSubmitError(null);
     setIsSubmitting(false);
   }, [initialState]);
+
+  const clearSubmitError = useCallback(() => {
+    setSubmitError(null);
+  }, []);
 
   // Handle submit
   const handleSubmit = useCallback(async () => {
@@ -230,6 +235,7 @@ export function useForm(config: FormConfig, options: UseFormOptions = {}) {
     setFieldError,
     validateForm,
     resetForm,
+    clearSubmitError,
     handleSubmit,
     getFieldProps,
   };

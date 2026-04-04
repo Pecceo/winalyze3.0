@@ -3,6 +3,7 @@
 // Responsabilità: Gestire sessione, profilo e API auth per l'app.
 
 import type { Session, User as SupabaseUser } from '@supabase/supabase-js';
+import { makeRedirectUri } from 'expo-auth-session';
 import React, {
   createContext,
   useCallback,
@@ -169,6 +170,11 @@ function normalizeLocale(value?: string | null): Locale | null {
   return null;
 }
 
+function getAuthEmailRedirectUrl(path: string): string {
+  const normalized = path.replace(/^\//, '');
+  return makeRedirectUri({ path: normalized });
+}
+
 function mapUser(authUser: SupabaseUser | null, profile: ProfileRow | null): User {
   if (!authUser) return null;
   const meta = (authUser.user_metadata ?? {}) as Record<string, unknown>;
@@ -318,6 +324,45 @@ export function SupabaseAuthProvider({ children }: { children: React.ReactNode }
   const refreshProfile = useCallback(async () => {
     await fetchProfile(authUser?.id ?? null);
   }, [authUser?.id, fetchProfile]);
+
+  const ensureSessionForSensitiveUpdate = useCallback(async () => {
+    if (!supabase) {
+      throw new Error('Supabase non configurato');
+    }
+
+    const candidateSession =
+      session ??
+      (
+        await supabase.auth.getSession().catch(() => ({
+          data: { session: null },
+          error: null,
+        }))
+      ).data.session ??
+      null;
+
+    if (!candidateSession?.access_token || !candidateSession?.refresh_token) {
+      return null;
+    }
+
+    const { data, error } = await supabase.auth.setSession({
+      access_token: candidateSession.access_token,
+      refresh_token: candidateSession.refresh_token,
+    });
+
+    if (error) {
+      logger.warn('auth.session.restore_failed', { message: error.message, code: error.code });
+      return candidateSession;
+    }
+
+    const nextSession = data.session ?? candidateSession;
+
+    if (mountedRef.current) {
+      setSession(nextSession);
+      setAuthUser(data.user ?? nextSession.user ?? null);
+    }
+
+    return nextSession;
+  }, [session, supabase]);
 
   const enableBiometric = useCallback(
     async (options?: BiometricPromptOptions) => {
@@ -519,12 +564,48 @@ export function SupabaseAuthProvider({ children }: { children: React.ReactNode }
       markBiometricPrompted,
       updateEmail: async (email: string) => {
         if (!supabase) return;
-        const { error } = await supabase.auth.updateUser({ email });
+        await ensureSessionForSensitiveUpdate();
+        const redirectTo = getAuthEmailRedirectUrl('auth/confirm');
+        const normalizedEmail = email.trim().toLowerCase();
+        const { data, error } = await supabase.auth.updateUser(
+          { email: normalizedEmail },
+          { emailRedirectTo: redirectTo },
+        );
         if (error) throw error;
+
+        const pendingEmail = data.user?.new_email?.trim().toLowerCase() ?? null;
+        if (pendingEmail !== normalizedEmail) {
+          throw new Error('confirmation email not pending');
+        }
+
+        const { error: resendError } = await supabase.auth.resend({
+          type: 'email_change',
+          email: normalizedEmail,
+          options: { emailRedirectTo: redirectTo },
+        });
+
+        if (resendError) {
+          const resendMessage = resendError.message.toLowerCase();
+          const isRateLimited =
+            resendMessage.includes('rate') ||
+            resendMessage.includes('too many') ||
+            resendMessage.includes('limit');
+
+          if (!isRateLimited) {
+            throw resendError;
+          }
+
+          logger.warn('auth.email_change.resend_rate_limited', {
+            message: resendError.message,
+            code: resendError.code,
+          });
+        }
+
         await refreshAuthUser();
       },
       updatePassword: async (password: string) => {
         if (!supabase) return;
+        await ensureSessionForSensitiveUpdate();
         const { error } = await supabase.auth.updateUser({ password });
         if (error) throw error;
       },
@@ -543,8 +624,7 @@ export function SupabaseAuthProvider({ children }: { children: React.ReactNode }
             method: 'POST',
             headers: {
               Authorization: `Bearer ${session.access_token}`,
-              apikey:
-                env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? '',
+              apikey: env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
               'Content-Type': 'application/json',
             },
             body: JSON.stringify({ confirmation }),
@@ -610,6 +690,7 @@ export function SupabaseAuthProvider({ children }: { children: React.ReactNode }
       unlockWithBiometrics,
       markBiometricPrompted,
       clearAuthState,
+      ensureSessionForSensitiveUpdate,
       fetchProfile,
       refreshProfile,
       refreshAuthUser,

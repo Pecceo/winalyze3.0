@@ -27,7 +27,7 @@ export function useChangeEmail() {
   const auth = useSupabaseAuth();
   return useMutation({
     mutationFn: async (email: string) => {
-      const next = emailSchema.parse(email);
+      const next = emailSchema.parse(email.trim().toLowerCase());
       track('Account.Profile.Update.Start');
       await auth.updateEmail(next);
       track('Account.Profile.Update.Success');

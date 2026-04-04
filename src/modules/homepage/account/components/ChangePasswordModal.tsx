@@ -77,11 +77,15 @@ export function ChangePasswordModal({ visible, onClose }: Props) {
           ) : null}
 
           <TextInput
-            testID="change-password-input"
             mode="outlined"
             label={COPY.newPasswordPlaceholder}
             value={password}
-            onChangeText={setPassword}
+            onChangeText={(value) => {
+              setPassword(value);
+              if (error) {
+                setError('');
+              }
+            }}
             placeholder={COPY.newPasswordPlaceholder}
             placeholderTextColor={theme.colors.textSecondary}
             textColor={theme.colors.textPrimary}
@@ -94,14 +98,21 @@ export function ChangePasswordModal({ visible, onClose }: Props) {
             }
             secureTextEntry
             style={styles.input}
+            textContentType="newPassword"
+            autoComplete="password-new"
+            testID="change-password-input"
           />
 
           <TextInput
-            testID="change-password-confirm-input"
             mode="outlined"
             label={COPY.confirmPasswordPlaceholder}
             value={confirmPassword}
-            onChangeText={setConfirmPassword}
+            onChangeText={(value) => {
+              setConfirmPassword(value);
+              if (error) {
+                setError('');
+              }
+            }}
             placeholder={COPY.confirmPasswordPlaceholder}
             placeholderTextColor={theme.colors.textSecondary}
             textColor={theme.colors.textPrimary}
@@ -114,10 +125,12 @@ export function ChangePasswordModal({ visible, onClose }: Props) {
             }
             secureTextEntry
             style={styles.input}
+            textContentType="newPassword"
+            autoComplete="password-new"
+            testID="change-password-confirm-input"
           />
 
           <Button
-            testID="change-password-submit"
             mode="outlined"
             onPress={async () => {
               setError('');
@@ -132,13 +145,14 @@ export function ChangePasswordModal({ visible, onClose }: Props) {
                 setConfirmPassword('');
                 onClose();
               } catch (err) {
-                const message = mapErrorToUserMessage((err as Error | null)?.message);
+                const message = mapErrorToUserMessage(err);
                 setError(message);
               }
             }}
             style={styles.submitButton}
             textColor={theme.colors.accent}
             disabled={changePassword.isPending}
+            testID="change-password-submit"
           >
             {changePassword.isPending ? (
               <ActivityIndicator size="small" color={theme.colors.accent} />

@@ -17,7 +17,7 @@ import { useForm } from '@/app-lib/hooks/useForm';
 import { useToggle } from '@/app-lib/hooks/useToggle';
 import { useAuth } from '@/core/auth/useAuth';
 import { Text, useAppTheme } from '@/core/theme';
-import { formatBirthDateInput, parseBirthDateInput } from '@/core/utils/birthDate';
+import { formatBirthDate, parseBirthDateInput } from '@/core/utils/birthDate';
 
 import { AuthCard } from '../components/AuthCard';
 import { AuthLegalConsentField } from '../components/AuthLegalConsentField';
@@ -25,21 +25,26 @@ import { AuthPrimaryButton } from '../components/AuthPrimaryButton';
 import { AuthSelectField } from '../components/AuthSelectField';
 import { AuthShell } from '../components/AuthShell';
 import { AuthTextField } from '../components/AuthTextField';
+import { BirthDatePickerDialog } from '../components/BirthDatePickerDialog';
 import { CountryPickerModal } from '../components/CountryPickerModal';
 import { COPY } from '../constants/copy';
 import { buildSignupLegalConsentPayload } from '../constants/legal';
 import { registerAuthI18n } from '../i18n/register';
+import type { Country } from '../services/countries';
 import { useCountriesQuery } from '../services/countries';
 import { getAuthRedirectUrl } from '../services/redirects';
 import { registerSchema } from '../services/schemas';
+import { getDeviceCountryCode } from '../utils/countryPicker';
 import { mapAuthErrorMessage } from '../utils/mapAuthErrorMessage';
 
 const ITALY_NAMES = new Set(['italy', 'italia']);
 
-function getLocaleFromCountry(name: string | null | undefined): 'it' | 'en' {
-  if (!name) return 'en';
-  const normalized = name.trim().toLowerCase();
-  return ITALY_NAMES.has(normalized) ? 'it' : 'en';
+function getLocaleFromCountry(country: Country | null | undefined): 'it' | 'en' {
+  const code = country?.code?.trim().toUpperCase();
+  if (code === 'IT') return 'it';
+
+  const normalizedName = country?.name?.trim().toLowerCase();
+  return normalizedName && ITALY_NAMES.has(normalizedName) ? 'it' : 'en';
 }
 
 export function RegisterScreen(): React.JSX.Element {
@@ -51,6 +56,8 @@ export function RegisterScreen(): React.JSX.Element {
   const showPassword = useToggle(false);
   const showConfirmPassword = useToggle(false);
   const countriesQuery = useCountriesQuery();
+  const preferredCountryCode = useMemo(() => getDeviceCountryCode(), []);
+  const [showBirthDatePicker, setShowBirthDatePicker] = useState(false);
   const [showCountryPicker, setShowCountryPicker] = useState(false);
   const [legalConsentAccepted, setLegalConsentAccepted] = useState(false);
   const [legalConsentError, setLegalConsentError] = useState<string | null>(null);
@@ -115,6 +122,11 @@ export function RegisterScreen(): React.JSX.Element {
     return countriesQuery.data.find((item) => item.id === id) ?? null;
   }, [countriesQuery.data, form.values.countryId]);
 
+  const selectedBirthDateIso = useMemo(
+    () => parseBirthDateInput(form.values.birthDate)?.iso ?? null,
+    [form.values.birthDate],
+  );
+
   async function handleRegister(values: Record<string, string>) {
     const birthParsed = parseBirthDateInput(values.birthDate ?? '');
     if (!birthParsed) {
@@ -146,7 +158,7 @@ export function RegisterScreen(): React.JSX.Element {
     const password = values.password ?? '';
     const username = values.username.trim();
     const countryId = Number(values.countryId);
-    const locale = getLocaleFromCountry(selectedCountry?.name);
+    const locale = getLocaleFromCountry(selectedCountry);
     const consentAcceptedAt = new Date().toISOString();
 
     try {
@@ -186,7 +198,11 @@ export function RegisterScreen(): React.JSX.Element {
         style={styles.keyboard}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+        <ScrollView
+          contentContainerStyle={styles.scroll}
+          keyboardDismissMode="on-drag"
+          keyboardShouldPersistTaps="always"
+        >
           <AuthCard title={COPY.registerTitle} subtitle={COPY.registerSubtitle}>
             {form.submitError ? (
               <Text variant="bodyMuted" style={styles.error}>
@@ -198,6 +214,7 @@ export function RegisterScreen(): React.JSX.Element {
               placeholder={COPY.placeholderEmail}
               value={form.values.email}
               onChangeText={(value) => form.setFieldValue('email', value)}
+              onFocus={form.clearSubmitError}
               onBlur={() => form.setFieldTouched('email')}
               error={form.errors.email}
               keyboardType="email-address"
@@ -211,6 +228,7 @@ export function RegisterScreen(): React.JSX.Element {
               placeholder={COPY.placeholderUsername}
               value={form.values.username}
               onChangeText={(value) => form.setFieldValue('username', value)}
+              onFocus={form.clearSubmitError}
               onBlur={() => form.setFieldTouched('username')}
               error={form.errors.username}
               autoCapitalize="none"
@@ -221,23 +239,27 @@ export function RegisterScreen(): React.JSX.Element {
             <Text variant="caption" style={styles.hint}>
               {COPY.registerUsernameHint}
             </Text>
-            <AuthTextField
+            <AuthSelectField
               label={COPY.fieldBirthDate}
               placeholder={COPY.placeholderBirthDate}
               value={form.values.birthDate}
-              onChangeText={(value) => form.setFieldValue('birthDate', formatBirthDateInput(value))}
-              onBlur={() => form.setFieldTouched('birthDate')}
+              onPress={() => {
+                form.clearSubmitError();
+                setShowBirthDatePicker(true);
+              }}
               error={form.errors.birthDate}
-              keyboardType="number-pad"
-              autoCapitalize="none"
               leftAccessory={<Calendar size={18} color={theme.colors.textMuted} />}
+              rightAccessory={<ChevronDown size={18} color={theme.colors.textMuted} />}
             />
             <AuthSelectField
               label={COPY.fieldCountry}
               placeholder={COPY.placeholderCountry}
               value={selectedCountry?.name ?? ''}
               error={form.errors.countryId}
-              onPress={() => setShowCountryPicker(true)}
+              onPress={() => {
+                form.clearSubmitError();
+                setShowCountryPicker(true);
+              }}
               leftAccessory={<View style={styles.countryDot} />}
               rightAccessory={<ChevronDown size={18} color={theme.colors.textMuted} />}
             />
@@ -246,6 +268,7 @@ export function RegisterScreen(): React.JSX.Element {
               placeholder={COPY.placeholderPassword}
               value={form.values.password}
               onChangeText={(value) => form.setFieldValue('password', value)}
+              onFocus={form.clearSubmitError}
               onBlur={() => form.setFieldTouched('password')}
               error={form.errors.password}
               secureTextEntry={!showPassword.value}
@@ -267,6 +290,7 @@ export function RegisterScreen(): React.JSX.Element {
               placeholder={COPY.placeholderConfirmPassword}
               value={form.values.confirmPassword}
               onChangeText={(value) => form.setFieldValue('confirmPassword', value)}
+              onFocus={form.clearSubmitError}
               onBlur={() => form.setFieldTouched('confirmPassword')}
               error={form.errors.confirmPassword}
               secureTextEntry={!showConfirmPassword.value}
@@ -318,6 +342,7 @@ export function RegisterScreen(): React.JSX.Element {
       <CountryPickerModal
         visible={showCountryPicker}
         countries={countriesQuery.data ?? []}
+        preferredCountryCode={preferredCountryCode}
         selectedId={selectedCountry?.id ?? null}
         onSelect={(country) => {
           form.setFieldValue('countryId', String(country.id));
@@ -325,6 +350,18 @@ export function RegisterScreen(): React.JSX.Element {
           setShowCountryPicker(false);
         }}
         onClose={() => setShowCountryPicker(false)}
+      />
+      <BirthDatePickerDialog
+        visible={showBirthDatePicker}
+        title={COPY.fieldBirthDate}
+        confirmLabel={COPY.birthDateConfirm}
+        value={selectedBirthDateIso}
+        onConfirm={(iso) => {
+          form.setFieldValue('birthDate', formatBirthDate(iso) ?? '');
+          form.setFieldTouched('birthDate');
+          setShowBirthDatePicker(false);
+        }}
+        onClose={() => setShowBirthDatePicker(false)}
       />
     </AuthShell>
   );

@@ -9,6 +9,7 @@ import { getSupabaseClient } from '@/core/supabase';
 const countrySchema = z.object({
   id: z.number(),
   name: z.string(),
+  code: z.string().nullable(),
   flag_image: z.string().nullable(),
 });
 
@@ -17,6 +18,7 @@ const countriesSchema = z.array(countrySchema);
 export type Country = {
   id: number;
   name: string;
+  code: string | null;
   flagImage: string | null;
 };
 
@@ -28,13 +30,14 @@ export function useCountriesQuery() {
       if (!supabase) return [];
       const { data, error } = await supabase
         .from('countries')
-        .select('id,name,flag_image')
+        .select('id,name,code,flag_image')
         .order('name', { ascending: true });
       if (error) throw error;
       const parsed = countriesSchema.parse(data ?? []);
       return parsed.map((row) => ({
         id: row.id,
         name: row.name,
+        code: row.code,
         flagImage: row.flag_image,
       }));
     },

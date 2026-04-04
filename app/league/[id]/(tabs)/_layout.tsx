@@ -4,8 +4,10 @@ import React, { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { useLeagueContext } from '@/app-lib/league/LeagueContext';
+import { useSupabaseAuth } from '@/core/auth/SupabaseAuthProvider';
 import { isLeaguesQuotesEnabled, isLeaguesSearchEnabled } from '@/core/flags';
 import { useAppTheme } from '@/core/theme';
+import { isMinorFromBirthDate } from '@/core/utils/birthDate';
 import { ld } from '@/src/modules/leagues/detail/i18n/register';
 
 const TopTabs = withLayoutContext(createMaterialTopTabNavigator().Navigator);
@@ -35,10 +37,14 @@ const withAlpha = (hex: string, alpha: number): string => {
 export default function LeagueTabsLayout() {
   const theme = useAppTheme();
   const league = useLeagueContext();
+  const auth = useSupabaseAuth();
   const normalizedSubType = (league?.leagueData?.subType ?? '').trim().toLowerCase();
   const isDomesticCup = normalizedSubType === 'domestic_cup';
+  const isAuthReady = !auth.loading;
+  const isMinor = isAuthReady ? isMinorFromBirthDate(auth.user?.birthDate ?? null) : false;
   const quotesEnabled = isLeaguesQuotesEnabled();
   const researchEnabled = isLeaguesSearchEnabled();
+  const quotesTabHidden = !quotesEnabled || !isAuthReady || isMinor;
   const backgroundColor = normalizeHexColor(league?.leagueData?.backgroundColor);
   const textColor = normalizeHexColor(league?.leagueData?.textColor);
   const activeTint = textColor ?? theme.colors.textPrimary;
@@ -131,15 +137,14 @@ export default function LeagueTabsLayout() {
       {!isDomesticCup && researchEnabled ? (
         <TopTabs.Screen name="research" options={{ title: ld('tabs.research', 'Ricerca') }} />
       ) : null}
-      {quotesEnabled ? (
-        <TopTabs.Screen
-          name="quotes"
-          options={{
-            tabBarLabel: ({ color }) => renderQuotesTabLabel(color),
-            title: ld('tabs.quotes', 'Quote'),
-          }}
-        />
-      ) : null}
+      <TopTabs.Screen
+        name="quotes"
+        options={{
+          href: quotesTabHidden ? null : undefined,
+          tabBarLabel: ({ color }) => renderQuotesTabLabel(color),
+          title: ld('tabs.quotes', 'Quote'),
+        }}
+      />
     </TopTabs>
   );
 }

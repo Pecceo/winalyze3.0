@@ -10,10 +10,12 @@ import { Text, useAppTheme } from '@/core/theme';
 
 import { COPY } from '../constants/copy';
 import type { Country } from '../services/countries';
+import { sortCountriesForPicker } from '../utils/countryPicker';
 
 type CountryPickerModalProps = {
   visible: boolean;
   countries: Country[];
+  preferredCountryCode?: string | null;
   selectedId?: number | null;
   onSelect: (country: Country) => void;
   onClose: () => void;
@@ -22,6 +24,7 @@ type CountryPickerModalProps = {
 export function CountryPickerModal({
   visible,
   countries,
+  preferredCountryCode,
   selectedId,
   onSelect,
   onClose,
@@ -31,10 +34,12 @@ export function CountryPickerModal({
   const [query, setQuery] = useState('');
 
   const filtered = useMemo(() => {
-    if (!query.trim()) return countries;
-    const q = query.trim().toLowerCase();
-    return countries.filter((country) => country.name.toLowerCase().includes(q));
-  }, [countries, query]);
+    return sortCountriesForPicker(countries, {
+      preferredCountryCode,
+      query,
+      selectedId,
+    });
+  }, [countries, preferredCountryCode, query, selectedId]);
 
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
@@ -67,7 +72,7 @@ export function CountryPickerModal({
             data={filtered}
             keyExtractor={(item) => String(item.id)}
             contentContainerStyle={styles.list}
-            keyboardShouldPersistTaps="handled"
+            keyboardShouldPersistTaps="always"
             renderItem={({ item }) => {
               const isSelected = item.id === selectedId;
               return (

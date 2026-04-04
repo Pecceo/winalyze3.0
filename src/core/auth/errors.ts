@@ -8,6 +8,8 @@ export type AuthErrorCode =
   | 'WEAK_PASSWORD'
   | 'EMAIL_ALREADY_IN_USE'
   | 'USERNAME_TAKEN'
+  | 'EMAIL_DELIVERY_FAILED'
+  | 'INVALID_COUNTRY'
   | 'RATE_LIMIT'
   | 'NETWORK_ERROR'
   | 'UNKNOWN';
@@ -39,7 +41,30 @@ export function mapAuthError(err: unknown): AuthError {
   if (code === '23505' && msg.includes('profiles_username')) {
     return { code: 'USERNAME_TAKEN', message: e?.message ?? 'Username already in use' };
   }
-  if (msg.includes('rate') || msg.includes('too many')) {
+  if (
+    msg.includes('error sending confirmation email') ||
+    msg.includes('could not send email') ||
+    msg.includes('invalid dns mx')
+  ) {
+    return {
+      code: 'EMAIL_DELIVERY_FAILED',
+      message: e?.message ?? 'Email delivery failed',
+    };
+  }
+  if (
+    code === '23503' &&
+    (msg.includes('profiles_country_id_fkey') || msg.includes('country_id'))
+  ) {
+    return {
+      code: 'INVALID_COUNTRY',
+      message: e?.message ?? 'Invalid country selection',
+    };
+  }
+  if (
+    msg.includes('rate') ||
+    msg.includes('too many') ||
+    (msg.includes('security purposes') && msg.includes('after') && msg.includes('seconds'))
+  ) {
     return { code: 'RATE_LIMIT', message: e?.message ?? 'Too many requests' };
   }
   if (msg.includes('network') || msg.includes('fetch') || msg.includes('timeout')) {

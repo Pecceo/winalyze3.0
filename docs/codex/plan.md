@@ -103,3 +103,27 @@
 - Open follow-ups: `none`
 - Next recommended step: `BUNDLE-20 Auth Deploy Readiness`
 - Scope notes: Recovery-only rerun after accidental local loss in this thread; restored only the Clerk cleanup, signup placeholder-plan removal, bundle docs, and journal entries. `BUNDLE-20` remains restored as a prepared bundle file only and was not executed in this thread.
+
+## 2026-04-04 - BUNDLE-20 Post-Completion Plan
+
+- Bundle: `BUNDLE-20 Auth Deploy Readiness`
+- Outcome: completed and journaled in `status.md`
+- Open follow-ups: re-verify live Supabase Auth dashboard, SMTP, and redirect settings only if we need a fresh remote checkpoint from this recovered tree
+- Next recommended step: `BUNDLE-21 Auth Signup UX And Public RLS`
+- Scope notes: Recovery-only rerun after accidental local loss in this thread; restored only the BUNDLE-20 docs, remote checklist, tracked RLS migration, and the local auth-provider recovery scope without touching unrelated post-thread work.
+
+## 2026-04-04 - BUNDLE-21 Post-Completion Plan
+
+- Bundle: `BUNDLE-21 Auth Signup UX And Public RLS`
+- Outcome: completed and journaled in `status.md`
+- Open follow-ups: re-verify live auth email-template and public-RLS state only if we need a fresh remote checkpoint from this recovered tree
+- Next recommended step: `BUNDLE-22 Account Auth Follow-Up And Schema RLS`
+- Scope notes: Recovery-only rerun after accidental local loss in this thread; restored only the signup UX/public-RLS files, migration, bundle docs, and scoped tests.
+
+## 2026-04-04 - BUNDLE-22 Post-Completion Plan
+
+- Bundle: `BUNDLE-22 Account Auth Follow-Up And Schema RLS`
+- Outcome: completed and journaled in `status.md`
+- Open follow-ups: rebuild the app and rerun the final real-device auth smoke if we want a fresh operational confirmation after recovery
+- Next recommended step: review the restored thread scope and stop; no further write bundle is required inside this recovery thread
+- Scope notes: Recovery-only rerun after accidental local loss in this thread; restored the BUNDLE-20/21/22 local artifacts and merged the BUNDLE-22 auth/register fixes without overwriting the later consent additions already present in the repo.

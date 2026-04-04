@@ -82,9 +82,12 @@
     "email": "name@example.com",
     "password": "Minimum 8 characters",
     "confirmPassword": "Repeat your password",
-    "birthDate": "DD-MM-YYYY",
+    "birthDate": "Select birth date",
     "username": "Your username",
     "country": "Select nationality"
+  },
+  "birthDate": {
+    "confirm": "Confirm date"
   },
   "errors": {
     "invalidEmail": "Invalid email",
@@ -99,6 +102,9 @@
     "emailNotConfirmed": "Email not confirmed. Check your inbox.",
     "weakPassword": "Password too weak",
     "emailInUse": "An account with this email already exists",
+    "emailDelivery": "We could not send the requested email. Check the address and try again shortly.",
+    "invalidCountrySelection": "The selected country is no longer available. Choose it again from the list.",
+    "rateLimit": "Too many attempts. Wait a moment and try again.",
     "network": "Network error. Try again.",
     "unknown": "Something went wrong"
   },

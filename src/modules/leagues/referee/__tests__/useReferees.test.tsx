@@ -44,12 +44,12 @@ describe('useReferees', () => {
       referees: sample,
       discardedCount: 0,
       rawCount: 2,
-      source: 'fallback-country',
+      source: 'fallback-fixtures',
       rpcAttempted: false,
       rpcFailed: false,
       timings: { totalMs: 1 },
     });
-    jest.spyOn(queries, 'getRefereeResultsByLeague').mockResolvedValue({
+    const resultsSpy = jest.spyOn(queries, 'getRefereeResultsByLeague').mockResolvedValue({
       resultsByReferee: {
         a: { homeWinPct: 40, drawPct: 30, awayWinPct: 30 },
         b: { homeWinPct: 45, drawPct: 25, awayWinPct: 30 },
@@ -70,21 +70,48 @@ describe('useReferees', () => {
     render(<Consumer />, { wrapper: createWrapper(client) });
 
     await waitFor(() => expect(hookState?.sortedReferees.length).toBe(2));
-    expect(hookState!.averages.fouls).toBeCloseTo(8.67, 2);
+    expect(hookState?.averages.fouls).toBeCloseTo(8.67, 2);
+    expect(resultsSpy).not.toHaveBeenCalled();
 
     act(() => {
-      hookState!.setSort('matchesCount');
+      hookState?.setSort('matchesCount');
     });
     await waitFor(() => expect(hookState?.sortDirection).toBe('asc'));
   });
 
+  it('fetches results only in results mode', async () => {
+    jest.spyOn(queries, 'getRefereesByLeague').mockResolvedValue({
+      referees: sample,
+      discardedCount: 0,
+      rawCount: 2,
+      source: 'fallback-fixtures',
+      rpcAttempted: false,
+      rpcFailed: false,
+      timings: { totalMs: 1 },
+    });
+    const resultsSpy = jest.spyOn(queries, 'getRefereeResultsByLeague').mockResolvedValue({
+      resultsByReferee: {
+        a: { homeWinPct: 40, drawPct: 30, awayWinPct: 30 },
+      },
+      averages: { homeWinPct: 40, drawPct: 30, awayWinPct: 30 },
+      totalMatches: 1,
+    });
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false, gcTime: 0, staleTime: 0 } },
+    });
+
+    function Consumer() {
+      useReferees('l1', 'results');
+      return null;
+    }
+
+    render(<Consumer />, { wrapper: createWrapper(client) });
+
+    await waitFor(() => expect(resultsSpy).toHaveBeenCalledWith('l1', expect.any(Object)));
+  });
+
   it('propaga errori come messaggio', async () => {
     jest.spyOn(queries, 'getRefereesByLeague').mockRejectedValue(new Error('boom'));
-    jest.spyOn(queries, 'getRefereeResultsByLeague').mockResolvedValue({
-      resultsByReferee: {},
-      averages: { homeWinPct: 0, drawPct: 0, awayWinPct: 0 },
-      totalMatches: 0,
-    });
     const client = new QueryClient({
       defaultOptions: { queries: { retry: false, gcTime: 0, staleTime: 0 } },
     });

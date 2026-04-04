@@ -5,7 +5,9 @@ jest.mock('@/core/i18n', () => ({
   t: (_key: string, fallback?: string) => fallback ?? _key,
 }));
 jest.mock('@/core/analytics', () => ({ track: jest.fn() }));
-jest.mock('@/core/logger/logger', () => ({ logger: { error: jest.fn() } }));
+jest.mock('@/core/logger/logger', () => ({
+  logger: { error: jest.fn(), warn: jest.fn() },
+}));
 jest.mock('@/core/supabase', () => ({ getSupabaseClient: jest.fn() }));
 
 import { track } from '@/core/analytics';
@@ -21,40 +23,71 @@ describe('getRefereesByLeague', () => {
 
   it('ritorna shape vuoto se manca leagueId', async () => {
     await expect(getRefereesByLeague('')).resolves.toEqual(
-      expect.objectContaining({ referees: [], rawCount: 0, discardedCount: 0 }),
+      expect.objectContaining({
+        referees: [],
+        rawCount: 0,
+        discardedCount: 0,
+        source: 'fallback-fixtures',
+      }),
     );
   });
 
-  it('adatta i dati ricevuti da Supabase', async () => {
+  it('usa il fallback fixtures-based senza interrogare la nazione della lega', async () => {
+    const calledTables: string[] = [];
     const mockClient = {
       from: (table: string) => {
-        if (table === 'leagues') {
+        calledTables.push(table);
+        if (table === 'fixtures') {
           return {
             select: () => ({
               eq: () => ({
-                single: () => Promise.resolve({ data: { country: '10' }, error: null }),
+                not: () => ({
+                  in: () =>
+                    Promise.resolve({
+                      data: [{ referee_id: 11 }, { referee_id: 11 }, { referee_id: 12 }],
+                      error: null,
+                    }),
+                }),
               }),
             }),
           };
         }
+
         return {
           select: () => ({
-            eq: () =>
-              Promise.resolve({
-                data: [
-                  {
-                    id: 'ref1',
-                    common_name: 'Ref Primo',
-                    referee_statistics: {
-                      matches_count: 4,
-                      avg_fouls_per_match: 9,
-                      avg_yellow_cards_per_match: 2,
-                      avg_red_cards_per_match: 0.5,
+            in: () => ({
+              order: () =>
+                Promise.resolve({
+                  data: [
+                    {
+                      id: '11',
+                      common_name: 'Scoped Ref',
+                      referee_statistics: [
+                        {
+                          league_id: 384,
+                          matches_count: 4,
+                          avg_fouls_per_match: 9,
+                          avg_yellow_cards_per_match: 2,
+                          avg_red_cards_per_match: 0.5,
+                        },
+                        {
+                          league_id: 999,
+                          matches_count: 20,
+                          avg_fouls_per_match: 99,
+                          avg_yellow_cards_per_match: 9,
+                          avg_red_cards_per_match: 1,
+                        },
+                      ],
                     },
-                  },
-                ],
-                error: null,
-              }),
+                    {
+                      id: '12',
+                      common_name: 'No Stats',
+                      referee_statistics: null,
+                    },
+                  ],
+                  error: null,
+                }),
+            }),
           }),
         };
       },
@@ -62,41 +95,47 @@ describe('getRefereesByLeague', () => {
 
     (getSupabaseClient as jest.Mock).mockReturnValue(mockClient);
 
-    const result = await getRefereesByLeague('5');
+    const result = await getRefereesByLeague('384');
 
+    expect(result.source).toBe('fallback-fixtures');
     expect(result.referees).toEqual([
       {
-        id: 'ref1',
-        name: 'Ref Primo',
+        id: '11',
+        name: 'Scoped Ref',
         matchesCount: 4,
         avgFoulsPerMatch: 9,
         avgYellowCardsPerMatch: 2,
         avgRedCardsPerMatch: 0.5,
       },
     ]);
-    expect(result.source).toBe('fallback-country');
-    expect(result.timings.totalMs).toBeGreaterThanOrEqual(0);
-    expect(track).toHaveBeenCalledWith(
-      'Leagues.Referee.Fetch.Success',
-      expect.objectContaining({ leagueId: '5' }),
-    );
+    expect(calledTables).toEqual(['fixtures', 'referees']);
+    expect(calledTables).not.toContain('leagues');
   });
 
-  it('propaga gli errori di Supabase', async () => {
+  it('propaga gli errori di Supabase sul fallback referees', async () => {
     const mockClient = {
       from: (table: string) => {
-        if (table === 'leagues') {
+        if (table === 'fixtures') {
           return {
             select: () => ({
               eq: () => ({
-                single: () => Promise.resolve({ data: { country: '10' }, error: null }),
+                not: () => ({
+                  in: () =>
+                    Promise.resolve({
+                      data: [{ referee_id: 11 }],
+                      error: null,
+                    }),
+                }),
               }),
             }),
           };
         }
+
         return {
           select: () => ({
-            eq: () => Promise.resolve({ data: null, error: new Error('fail') }),
+            in: () => ({
+              order: () => Promise.resolve({ data: null, error: new Error('fail') }),
+            }),
           }),
         };
       },
@@ -112,12 +151,13 @@ describe('getRefereesByLeague', () => {
     );
   });
 
-  it('usa la RPC quando disponibile e arricchisce metadata', async () => {
+  it('usa la RPC quando disponibile', async () => {
     const rpcData = [
       {
         id: 'r1',
         common_name: 'Rpc Ref',
         referee_statistics: {
+          league_id: 10,
           matches_count: 1,
           avg_fouls_per_match: 5,
           avg_yellow_cards_per_match: 1,
@@ -127,14 +167,12 @@ describe('getRefereesByLeague', () => {
     ];
 
     const mockClient = {
-      rpc: function (_fn: string, _args: unknown) {
-        const self = {
-          abortSignal(_signal: AbortSignal) {
-            // immediate resolve, ignore signal
+      rpc: function () {
+        return {
+          abortSignal() {
             return Promise.resolve({ data: rpcData, error: null });
           },
         };
-        return self;
       },
     } as unknown as ReturnType<typeof getSupabaseClient>;
 
@@ -146,72 +184,70 @@ describe('getRefereesByLeague', () => {
     expect(result.referees).toHaveLength(1);
     expect(result.rpcAttempted).toBe(true);
     expect(result.rpcFailed).toBe(false);
-    expect(result.timings.totalMs).toBeGreaterThanOrEqual(0);
+    expect(result.referees[0]).toMatchObject({ id: 'r1', matchesCount: 1 });
   });
 
-  it('riusa la cache del country tra chiamate consecutive', async () => {
-    let leagueFetches = 0;
+  it('fallbacka su fixtures se la RPC restituisce referee duplicati', async () => {
     const mockClient = {
-      from: (table: string) => {
-        if (table === 'leagues') {
-          return {
-            select: () => ({
-              eq: () => ({
-                single: () => {
-                  leagueFetches += 1;
-                  return Promise.resolve({ data: { country: '99' }, error: null });
+      rpc: function () {
+        return {
+          abortSignal() {
+            return Promise.resolve({
+              data: [
+                {
+                  id: 'r1',
+                  common_name: 'Dup Ref',
+                  referee_statistics: { league_id: 10, matches_count: 1 },
                 },
-              }),
-            }),
-          };
-        }
-        return {
-          select: () => ({
-            eq: () =>
-              Promise.resolve({
-                data: [
-                  {
-                    id: 'ref-cache',
-                    common_name: 'Cache Ref',
-                    referee_statistics: {
-                      matches_count: 2,
-                      avg_fouls_per_match: 5,
-                      avg_yellow_cards_per_match: 1,
-                      avg_red_cards_per_match: 0,
-                    },
-                  },
-                ],
-                error: null,
-              }),
-          }),
+                {
+                  id: 'r1',
+                  common_name: 'Dup Ref',
+                  referee_statistics: { league_id: 10, matches_count: 1 },
+                },
+              ],
+              error: null,
+            });
+          },
         };
       },
-    } as unknown as ReturnType<typeof getSupabaseClient>;
-
-    (getSupabaseClient as jest.Mock).mockReturnValue(mockClient);
-
-    await getRefereesByLeague('7');
-    await getRefereesByLeague('7');
-
-    expect(leagueFetches).toBe(1);
-  });
-
-  it('traccia schema drift e lancia errore su payload invalido nel fallback', async () => {
-    const mockClient = {
       from: (table: string) => {
-        if (table === 'leagues') {
+        if (table === 'fixtures') {
           return {
             select: () => ({
               eq: () => ({
-                single: () => Promise.resolve({ data: { country: '10' }, error: null }),
+                not: () => ({
+                  in: () =>
+                    Promise.resolve({
+                      data: [{ referee_id: 77 }],
+                      error: null,
+                    }),
+                }),
               }),
             }),
           };
         }
+
         return {
           select: () => ({
-            eq: () =>
-              Promise.resolve({ data: [{ id: 'bad', referee_statistics: 'oops' }], error: null }),
+            in: () => ({
+              order: () =>
+                Promise.resolve({
+                  data: [
+                    {
+                      id: '77',
+                      common_name: 'Fallback Ref',
+                      referee_statistics: {
+                        league_id: 10,
+                        matches_count: 3,
+                        avg_fouls_per_match: 7,
+                        avg_yellow_cards_per_match: 2,
+                        avg_red_cards_per_match: 0,
+                      },
+                    },
+                  ],
+                  error: null,
+                }),
+            }),
           }),
         };
       },
@@ -219,10 +255,14 @@ describe('getRefereesByLeague', () => {
 
     (getSupabaseClient as jest.Mock).mockReturnValue(mockClient);
 
-    await expect(getRefereesByLeague('20')).rejects.toThrow('Dati arbitri non validi');
+    const result = await getRefereesByLeague('10');
+
+    expect(result.source).toBe('fallback-fixtures');
+    expect(result.referees).toHaveLength(1);
+    expect(result.referees[0]).toMatchObject({ id: '77' });
     expect(track).toHaveBeenCalledWith(
-      'Leagues.Referee.SchemaDrift',
-      expect.objectContaining({ source: 'fallback-country' }),
+      'Leagues.Referee.Fetch.Rpc.Fallback',
+      expect.objectContaining({ leagueId: '10', reason: 'duplicate_ids' }),
     );
   });
 });

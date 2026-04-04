@@ -16,6 +16,21 @@ describe('researchKeys', () => {
     ]);
   });
 
+  it('builds distinct search keys for new research categories', () => {
+    expect(researchKeys.search('12', 2025, 'spento', 27, 5, 3, 2)).toEqual([
+      'leagues',
+      'research',
+      'search',
+      '12',
+      2025,
+      'spento',
+      27,
+      5,
+      3,
+      2,
+    ]);
+  });
+
   it('uses defaults for base players', () => {
     expect(researchKeys.basePlayers('9', null, 27)).toEqual([
       'leagues',

@@ -1,6 +1,6 @@
 // File: src/modules/leagues/referee/services/queries.ts
 // Descrizione: Servizi di fetching Supabase per la tab Arbitri con validazione Zod e logging.
-// Responsabilità: Recuperare lista arbitri per la lega, basandosi sul country della lega, con adattamento dominio.
+// Responsabilità: Recuperare lista arbitri per la lega con strategia by-league e adattamento dominio.
 // Utilizzo: invocato dall'hook useReferees.
 
 import { track } from '@/core/analytics';
@@ -11,18 +11,19 @@ import { rf } from '../i18n/register';
 import type { RefereeResults, RefereeResultsMap } from '../types';
 
 import { adaptReferees, type AdaptedRefereesResult } from './adapters';
-import { RawRefereeListSchema } from './schemas';
+import { RawRefereeListSchema, type RawReferee } from './schemas';
 
 const SCOPE = 'leagues.referee';
 const TIMEOUT_MS = 8000;
+const FINAL_STATUSES = ['FT', 'AET', 'PEN'] as const;
 
-type FetchSource = 'rpc' | 'fallback-country';
+type FetchSource = 'rpc' | 'fallback-fixtures';
 
 export type RefereesFetchResult = AdaptedRefereesResult & {
   source: FetchSource;
   timings: {
     rpcDurationMs?: number;
-    leagueLookupMs?: number;
+    fixturesLookupMs?: number;
     refereesQueryMs?: number;
     totalMs: number;
   };
@@ -38,9 +39,11 @@ export type RefereeResultsFetchResult = {
   totalMatches: number;
 };
 
-const leagueCountryCache = new Map<string, number>();
-
 type QueryOptions = { signal?: AbortSignal; client?: SupabaseClientType; timeoutMs?: number };
+
+type FixtureRefereeRow = {
+  referee_id: number | string | null;
+};
 
 function makeAbortError() {
   const err = new Error('AbortError');
@@ -72,9 +75,33 @@ function withAbortSignal<T>(query: T, signal: AbortSignal): T {
   return query;
 }
 
+function hasDuplicateRefereeIds(rows: RawReferee[]): boolean {
+  const seen = new Set<string>();
+  for (const row of rows) {
+    const id = String(row.id);
+    if (seen.has(id)) return true;
+    seen.add(id);
+  }
+  return false;
+}
+
+function getUniqueRefereeIds(rows: FixtureRefereeRow[]): number[] {
+  const seen = new Set<number>();
+  const ids: number[] = [];
+
+  rows.forEach((row) => {
+    const refereeId = Number(row.referee_id);
+    if (!Number.isFinite(refereeId) || refereeId <= 0 || seen.has(refereeId)) return;
+    seen.add(refereeId);
+    ids.push(refereeId);
+  });
+
+  return ids;
+}
+
 async function tryFetchRefereesViaRpc(
   supabase: SupabaseClientType | null,
-  leagueFilter: string | number,
+  leagueFilter: number,
   signal: AbortSignal,
   started: number,
   leagueId: string,
@@ -101,7 +128,6 @@ async function tryFetchRefereesViaRpc(
       const errorObj = error as { message?: string; code?: string };
       const message = String(errorObj.message ?? '').toLowerCase();
       const code = String(errorObj.code ?? '').toUpperCase();
-      // Se la funzione non esiste o non è disponibile, non blocchiamo il flusso: si prosegue col fallback.
       if (
         code === 'PGRST202' ||
         (message.includes('referees_by_league') &&
@@ -109,8 +135,8 @@ async function tryFetchRefereesViaRpc(
             message.includes('could not find the function') ||
             message.includes('schema cache')))
       ) {
-        logger.warn(`[${SCOPE}] rpc referees_by_league non disponibile, fallback su doppia query`);
-        track('Leagues.Referee.Fetch.Rpc.Fallback', { leagueId });
+        logger.warn(`[${SCOPE}] rpc referees_by_league non disponibile, fallback su fixtures`);
+        track('Leagues.Referee.Fetch.Rpc.Fallback', { leagueId, reason: 'missing_rpc' });
         return {
           result: null,
           durationMs,
@@ -137,10 +163,24 @@ async function tryFetchRefereesViaRpc(
       };
     }
 
-    const adapted = adaptReferees(safe.data);
+    if (hasDuplicateRefereeIds(safe.data)) {
+      logger.warn(
+        `[${SCOPE}] rpc referees_by_league ha restituito duplicati, fallback su fixtures`,
+      );
+      track('Leagues.Referee.Fetch.Rpc.Fallback', { leagueId, reason: 'duplicate_ids' });
+      return {
+        result: null,
+        durationMs,
+        errorInfo: {
+          code: 'DUPLICATE_RPC_IDS',
+          message: 'duplicate referee ids',
+        },
+      };
+    }
+
+    const adapted = adaptReferees(safe.data, leagueFilter);
     track('Leagues.Referee.Fetch.Success', {
       leagueId,
-      countryId: 'rpc',
       count: adapted.referees.length,
       ms: Date.now() - started,
       source: 'rpc',
@@ -153,6 +193,7 @@ async function tryFetchRefereesViaRpc(
     if (err instanceof Error && err.name === 'AbortError') {
       throw err;
     }
+
     const errObj = err as { message?: string; code?: string };
     const message = String(errObj?.message ?? '').toLowerCase();
     const code = String(errObj?.code ?? '').toUpperCase();
@@ -163,12 +204,13 @@ async function tryFetchRefereesViaRpc(
           message.includes('could not find the function') ||
           message.includes('schema cache')))
     ) {
-      logger.warn(`[${SCOPE}] rpc referees_by_league non disponibile, fallback su doppia query`);
-      track('Leagues.Referee.Fetch.Rpc.Fallback', { leagueId });
+      logger.warn(`[${SCOPE}] rpc referees_by_league non disponibile, fallback su fixtures`);
+      track('Leagues.Referee.Fetch.Rpc.Fallback', { leagueId, reason: 'missing_rpc' });
       return { result: null, errorInfo: { code, message: errObj?.message ?? 'rpc_fallback' } };
     }
-    logger.error(`[${SCOPE}] rpc referees_by_league fallito, fallback su doppia query`, err);
-    track('Leagues.Referee.Fetch.Rpc.Fallback', { leagueId });
+
+    logger.error(`[${SCOPE}] rpc referees_by_league fallita, fallback su fixtures`, err);
+    track('Leagues.Referee.Fetch.Rpc.Fallback', { leagueId, reason: 'rpc_error' });
     return { result: null, errorInfo: { code, message: errObj?.message ?? 'rpc_error' } };
   }
 }
@@ -182,7 +224,7 @@ export async function getRefereesByLeague(
       referees: [],
       discardedCount: 0,
       rawCount: 0,
-      source: 'fallback-country',
+      source: 'fallback-fixtures',
       timings: { totalMs: 0 },
       rpcAttempted: false,
       rpcFailed: false,
@@ -192,7 +234,6 @@ export async function getRefereesByLeague(
   const supabase = getClientOrThrow(opts?.client);
   const started = Date.now();
 
-  // Timeout + propagazione dell’abort esterno (TanStack Query)
   const ac = new AbortController();
   let timedOut = false;
   const timeoutId = setTimeout(() => {
@@ -214,11 +255,10 @@ export async function getRefereesByLeague(
     if (!Number.isFinite(leagueNumeric)) {
       throw new Error(rf('error.league', 'ID campionato non valido'));
     }
-    const leagueFilter = leagueNumeric;
 
     const rpcResult = await tryFetchRefereesViaRpc(
       supabase,
-      leagueFilter,
+      leagueNumeric,
       ac.signal,
       started,
       leagueId,
@@ -229,9 +269,7 @@ export async function getRefereesByLeague(
         ...rpcResult.result,
         source: 'rpc',
         timings: {
-          ...(rpcResult.durationMs !== null && rpcResult.durationMs !== undefined
-            ? { rpcDurationMs: rpcResult.durationMs }
-            : {}),
+          ...(rpcResult.durationMs !== undefined ? { rpcDurationMs: rpcResult.durationMs } : {}),
           totalMs,
         },
         rpcAttempted: true,
@@ -239,66 +277,84 @@ export async function getRefereesByLeague(
       };
     }
 
-    // 1) Recupero country id della lega
-    let leagueLookupMs: number | undefined;
-    let countryIdNum: number;
-    const cachedCountry = leagueCountryCache.get(String(leagueFilter));
-    if (cachedCountry !== undefined) {
-      countryIdNum = cachedCountry;
-    } else {
-      const leagueStart = Date.now();
-      const leagueQuery = withAbortSignal(
-        supabase.from('leagues').select('country').eq('id', leagueFilter).single(),
-        ac.signal,
-      ) as unknown;
+    const fixturesStart = Date.now();
+    const fixturesQuery = withAbortSignal(
+      supabase
+        .from('fixtures')
+        .select('referee_id')
+        .eq('league_id', leagueNumeric)
+        .not('referee_id', 'is', null)
+        .in('status', Array.from(FINAL_STATUSES)),
+      ac.signal,
+    ) as unknown;
 
-      const { data: leagueData, error: leagueError } = (await leagueQuery) as {
-        data?: { country?: unknown } | null;
-        error?: unknown;
-      };
-      leagueLookupMs = Date.now() - leagueStart;
+    const { data: fixturesData, error: fixturesError } = (await fixturesQuery) as {
+      data?: FixtureRefereeRow[] | null;
+      error?: unknown;
+    };
+    const fixturesLookupMs = Date.now() - fixturesStart;
 
-      if (ac.signal.aborted) throw makeAbortError();
+    if (ac.signal.aborted) throw makeAbortError();
 
-      if (leagueError) {
-        logger.error(`[${SCOPE}] errore nel recupero lega`, leagueError);
-        throw new Error(rf('error.league', 'Errore nel caricamento del campionato'));
-      }
-
-      const countryId = leagueData?.country;
-      if (!countryId) {
-        throw new Error(rf('error.country', 'Dati del campionato non disponibili'));
-      }
-
-      countryIdNum = Number(countryId);
-      if (!Number.isFinite(countryIdNum)) {
-        throw new Error(rf('error.country', 'Country ID non valido'));
-      }
-      leagueCountryCache.set(String(leagueFilter), countryIdNum);
+    if (fixturesError) {
+      logger.error(`[${SCOPE}] errore nel recupero referee_id da fixtures`, fixturesError);
+      throw new Error(rf('error.referees', 'Errore nel caricamento degli arbitri'));
     }
 
-    // 2) Recupero arbitri + join statistics
+    const refereeIds = getUniqueRefereeIds(fixturesData ?? []);
+    if (!refereeIds.length) {
+      const totalMs = Date.now() - started;
+      track('Leagues.Referee.Fetch.Success', {
+        leagueId,
+        count: 0,
+        ms: totalMs,
+        source: 'fallback-fixtures',
+        rpcAttempted: true,
+        rpcFailed: true,
+        refereeIdsCount: 0,
+      });
+
+      return {
+        referees: [],
+        discardedCount: 0,
+        rawCount: 0,
+        source: 'fallback-fixtures',
+        rpcAttempted: true,
+        rpcFailed: true,
+        ...(rpcResult?.errorInfo?.code ? { rpcErrorCode: rpcResult.errorInfo.code } : {}),
+        ...(rpcResult?.errorInfo?.message ? { rpcErrorMessage: rpcResult.errorInfo.message } : {}),
+        timings: {
+          ...(rpcResult?.durationMs !== undefined ? { rpcDurationMs: rpcResult.durationMs } : {}),
+          fixturesLookupMs,
+          totalMs,
+        },
+      };
+    }
+
     const refereesStart = Date.now();
-    const refereesQuery = supabase
-      .from('referees')
-      .select(
-        `
-          id,
-          common_name,
-          country_id,
-          referee_statistics(
-            matches_count,
-            avg_fouls_per_match,
-            avg_yellow_cards_per_match,
-            avg_red_cards_per_match
-          )
-        `,
-      )
-      .eq('country_id', countryIdNum);
+    const refereesQuery = withAbortSignal(
+      supabase
+        .from('referees')
+        .select(
+          `
+            id,
+            common_name,
+            country_id,
+            referee_statistics(
+              league_id,
+              matches_count,
+              avg_fouls_per_match,
+              avg_yellow_cards_per_match,
+              avg_red_cards_per_match
+            )
+          `,
+        )
+        .in('id', refereeIds)
+        .order('common_name'),
+      ac.signal,
+    ) as unknown;
 
-    const refereesQueryWithAbort = withAbortSignal(refereesQuery, ac.signal) as unknown;
-
-    const { data: refereesData, error: refereesError } = (await refereesQueryWithAbort) as {
+    const { data: refereesData, error: refereesError } = (await refereesQuery) as {
       data?: unknown;
       error?: unknown;
     };
@@ -316,43 +372,41 @@ export async function getRefereesByLeague(
       logger.error(`[${SCOPE}] payload arbitri invalido`, safe.error.flatten());
       track('Leagues.Referee.SchemaDrift', {
         leagueId,
-        source: 'fallback-country',
+        source: 'fallback-fixtures',
         reason: 'invalid_payload',
       });
       throw new Error(rf('error.invalid', 'Dati arbitri non validi'));
     }
 
-    const adapted = adaptReferees(safe.data);
+    const adapted = adaptReferees(safe.data, leagueNumeric);
     const totalMs = Date.now() - started;
 
     track('Leagues.Referee.Fetch.Success', {
       leagueId,
-      countryId: String(countryIdNum),
       count: adapted.referees.length,
       ms: totalMs,
-      source: 'fallback-country',
-      rpcAttempted: Boolean(rpcResult),
-      rpcFailed: Boolean(rpcResult?.result === null),
+      source: 'fallback-fixtures',
+      rpcAttempted: true,
+      rpcFailed: true,
       rpcErrorCode: rpcResult?.errorInfo?.code,
       rpcErrorMessage: rpcResult?.errorInfo?.message,
       rpcDurationMs: rpcResult?.durationMs,
-      leagueLookupMs,
+      fixturesLookupMs,
       refereesQueryMs,
+      refereeIdsCount: refereeIds.length,
     });
 
     return {
       ...adapted,
-      source: 'fallback-country',
-      rpcAttempted: Boolean(rpcResult),
-      rpcFailed: Boolean(rpcResult?.result === null),
+      source: 'fallback-fixtures',
+      rpcAttempted: true,
+      rpcFailed: true,
       ...(rpcResult?.errorInfo?.code ? { rpcErrorCode: rpcResult.errorInfo.code } : {}),
       ...(rpcResult?.errorInfo?.message ? { rpcErrorMessage: rpcResult.errorInfo.message } : {}),
       timings: {
-        ...(rpcResult?.durationMs !== null && rpcResult?.durationMs !== undefined
-          ? { rpcDurationMs: rpcResult.durationMs }
-          : {}),
-        ...(leagueLookupMs !== null && leagueLookupMs !== undefined ? { leagueLookupMs } : {}),
-        ...(refereesQueryMs !== null && refereesQueryMs !== undefined ? { refereesQueryMs } : {}),
+        ...(rpcResult?.durationMs !== undefined ? { rpcDurationMs: rpcResult.durationMs } : {}),
+        fixturesLookupMs,
+        refereesQueryMs,
         totalMs,
       },
     };

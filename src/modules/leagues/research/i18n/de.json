@@ -1,17 +1,28 @@
 {
   "categories": {
     "inceppato": "Ladehemmung",
-    "graziato": "Verschont"
+    "graziato": "Verschont",
+    "spento": "Abgekühlt",
+    "impreciso": "Ungenau",
+    "morbido": "Weich"
   },
   "filters": {
     "minMatches": "Mindestzahl gespielter Spiele",
     "matchesSinceGoal": "Spiele ohne Tor",
     "matchesSinceCard": "Spiele ohne Karte",
+    "matchesSinceShot": "Spiele ohne Schuss",
+    "matchesSinceShotOnTarget": "Spiele ohne Schuss aufs Tor",
+    "matchesSinceTackle": "Spiele ohne Tackling",
+    "avgShotsTotal": "Schussdurchschnitt",
     "avgShotsOnTarget": "Durchschnittliche Torschüsse",
-    "avgFoulsCommitted": "Durchschnittlich begangene Fouls"
+    "avgFoulsCommitted": "Durchschnittlich begangene Fouls",
+    "avgTackles": "Tackling-Durchschnitt"
   },
   "descriptionInceppato": "Filter einstellen, um Spieler zu finden, die lange nicht getroffen haben.",
   "descriptionGraziato": "Filter einstellen, um Spieler zu finden, die lange keine Karte erhalten haben.",
+  "descriptionSpento": "Filter einstellen, um Spieler zu finden, die lange keinen Schuss abgegeben haben.",
+  "descriptionImpreciso": "Filter einstellen, um Spieler zu finden, die lange keinen Schuss aufs Tor gebracht haben.",
+  "descriptionMorbido": "Filter einstellen, um Spieler zu finden, die lange kein Tackling gemacht haben.",
   "position": {
     "label": "Position",
     "defender": "V",

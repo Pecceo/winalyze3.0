@@ -55,6 +55,7 @@ export function useReferees(
 ): UseRefereesReturn {
   const [sortColumn, setSortColumn] = useState<SortColumn>('matchesCount');
   const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
+  const isResultsMode = viewMode === 'results';
 
   const query = useQuery<RefereesFetchResult, Error>({
     queryKey: refereeKeys.byLeague(leagueId),
@@ -70,7 +71,7 @@ export function useReferees(
     queryKey: refereeKeys.resultsByLeague(leagueId),
     queryFn: ({ signal }: { signal: AbortSignal }) =>
       getRefereeResultsByLeague(leagueId, { signal }),
-    enabled: Boolean(leagueId),
+    enabled: Boolean(leagueId) && isResultsMode,
     staleTime: 10 * 60 * 1000,
     gcTime: 60 * 60 * 1000,
     refetchOnWindowFocus: false,
@@ -91,7 +92,6 @@ export function useReferees(
   const averages = useMemo(() => calculateLeagueAverages(referees), [referees]);
 
   useEffect(() => {
-    const isResultsMode = viewMode === 'results';
     if (isResultsMode && !resultsColumns.has(sortColumn)) {
       setSortColumn('matchesCount');
       setSortDirection('desc');
@@ -122,9 +122,10 @@ export function useReferees(
   const isLoading =
     isAborted ||
     ((query as { isPending?: boolean }).isPending ?? query.isLoading) ||
-    (viewMode === 'results' &&
+    (isResultsMode &&
       ((resultsQuery as { isPending?: boolean }).isPending ?? resultsQuery.isLoading));
-  const isRefreshing = (query.isFetching || resultsQuery.isFetching) && !isLoading;
+  const isRefreshing =
+    (query.isFetching || (isResultsMode && resultsQuery.isFetching)) && !isLoading;
 
   let errorMessage: string | null = null;
   if (query.error) {
@@ -135,7 +136,7 @@ export function useReferees(
     } else {
       errorMessage = query.error.message ?? rf('error.generic', 'Impossibile caricare gli arbitri');
     }
-  } else if (viewMode === 'results' && resultsQuery.error) {
+  } else if (isResultsMode && resultsQuery.error) {
     errorMessage =
       resultsQuery.error.message ?? rf('error.generic', 'Impossibile caricare gli arbitri');
   }
@@ -147,10 +148,10 @@ export function useReferees(
 
   const rawCount = query.data?.rawCount ?? 0;
   const discardedCount = query.data?.discardedCount ?? 0;
-  const source = query.data?.source ?? 'fallback-country';
+  const source = query.data?.source ?? 'fallback-fixtures';
   const refetch = useCallback(() => {
-    return Promise.all([query.refetch(), resultsQuery.refetch()]);
-  }, [query, resultsQuery]);
+    return isResultsMode ? Promise.all([query.refetch(), resultsQuery.refetch()]) : query.refetch();
+  }, [isResultsMode, query, resultsQuery]);
 
   return {
     referees,

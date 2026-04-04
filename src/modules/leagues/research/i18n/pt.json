@@ -1,17 +1,28 @@
 {
   "categories": {
     "inceppato": "Em jejum",
-    "graziato": "Poupado"
+    "graziato": "Poupado",
+    "spento": "Apagado",
+    "impreciso": "Impreciso",
+    "morbido": "Macio"
   },
   "filters": {
     "minMatches": "Mínimo de partidas jogadas",
     "matchesSinceGoal": "Partidas sem gols",
     "matchesSinceCard": "Partidas sem cartões",
+    "matchesSinceShot": "Partidas sem chutes",
+    "matchesSinceShotOnTarget": "Partidas sem chutes no alvo",
+    "matchesSinceTackle": "Partidas sem desarmes",
+    "avgShotsTotal": "Média de chutes",
     "avgShotsOnTarget": "Média de chutes ao gol",
-    "avgFoulsCommitted": "Média de faltas cometidas"
+    "avgFoulsCommitted": "Média de faltas cometidas",
+    "avgTackles": "Média de desarmes"
   },
   "descriptionInceppato": "Configure os filtros para encontrar jogadores que não marcam há muito tempo.",
   "descriptionGraziato": "Configure os filtros para encontrar jogadores que não recebem cartão há muito tempo.",
+  "descriptionSpento": "Configure os filtros para encontrar jogadores que não chutam há muito tempo.",
+  "descriptionImpreciso": "Configure os filtros para encontrar jogadores que não acertam o alvo há muito tempo.",
+  "descriptionMorbido": "Configure os filtros para encontrar jogadores que não fazem desarmes há muito tempo.",
   "position": {
     "label": "Posição",
     "defender": "D",

@@ -49,6 +49,28 @@ describe('player competition options', () => {
     expect(options.map((item) => item.leagueId)).toEqual([1, 2, 3]);
   });
 
+  it('filters hidden leagues from competition options', () => {
+    const options = buildPlayerCompetitionOptions([
+      {
+        league_id: 1371,
+        season_id: 2024,
+        league: {
+          id: 1371,
+          name: 'UEFA Europa League Play-offs',
+          current_season_id: 2024,
+          sub_type: 'continental',
+        },
+      },
+      {
+        league_id: 1,
+        season_id: 2024,
+        league: { id: 1, name: 'Serie A', current_season_id: 2024, sub_type: 'domestic' },
+      },
+    ]);
+
+    expect(options).toEqual([expect.objectContaining({ leagueId: 1 })]);
+  });
+
   it('builds player competition scope with stable cache key', () => {
     const scope = buildPlayerCompetitionScope({
       selectedCompetitionId: 2,

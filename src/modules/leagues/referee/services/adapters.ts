@@ -14,9 +14,13 @@ export type AdaptedRefereesResult = {
   rawCount: number;
 };
 
-function pickStats(raw: RawReferee['referee_statistics']) {
+function pickStats(raw: RawReferee['referee_statistics'], leagueId?: number) {
   if (!raw) return null;
   if (Array.isArray(raw)) {
+    if (leagueId !== undefined) {
+      const scoped = raw.find((item) => Number(item?.league_id) === leagueId);
+      if (scoped) return scoped;
+    }
     return raw[0] ?? null;
   }
   return raw;
@@ -34,14 +38,14 @@ function normalizeName(raw?: string | null): string {
   return trimmed.length > 0 ? trimmed : fallback;
 }
 
-export function adaptReferees(rows: RawReferee[]): AdaptedRefereesResult {
+export function adaptReferees(rows: RawReferee[], leagueId?: number): AdaptedRefereesResult {
   const safeRaw = RawRefereeListSchema.safeParse(rows);
   if (!safeRaw.success) {
     throw new Error('Payload arbitri non valido');
   }
 
   const mapped: Referee[] = safeRaw.data.map((row: RawReferee) => {
-    const stats = pickStats(row.referee_statistics);
+    const stats = pickStats(row.referee_statistics, leagueId);
     const matchesCount = toNumber(stats?.matches_count);
     return {
       id: row.id,

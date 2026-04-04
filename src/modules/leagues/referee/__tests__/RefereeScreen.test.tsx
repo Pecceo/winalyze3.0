@@ -72,7 +72,7 @@ describe('RefereeScreen', () => {
     emptyMessage: null,
     rawCount: sample.length,
     discardedCount: 0,
-    source: 'fallback-country' as const,
+    source: 'fallback-fixtures' as const,
     refetch: jest.fn(),
   };
 

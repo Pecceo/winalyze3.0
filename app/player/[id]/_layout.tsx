@@ -19,6 +19,7 @@ import {
   buildPlayerCompetitionScope,
   type PlayerCompetitionOption,
 } from '@/modules/player/common/competitionScope';
+import { isHiddenLeagueId } from '@/shared/utils/hiddenLeagues';
 
 type TeamWithLeagueId = PlayerData['team'] & {
   short_code?: string | null;
@@ -153,7 +154,11 @@ export default function PlayerDetailLayout() {
       const baseTeam = (basePlayer.team ?? null) as TeamWithLeagueId | null;
       if (!options.length) {
         const fallbackLeagueId = Number(baseTeam?.league_id ?? basePlayer.league_id);
-        if (Number.isFinite(fallbackLeagueId) && fallbackLeagueId > 0) {
+        if (
+          Number.isFinite(fallbackLeagueId) &&
+          fallbackLeagueId > 0 &&
+          !isHiddenLeagueId(fallbackLeagueId)
+        ) {
           const { data: fallbackLeagueRaw } = await supabase
             .from('leagues')
             .select('id, name, sub_type, current_season_id, current_season_name')

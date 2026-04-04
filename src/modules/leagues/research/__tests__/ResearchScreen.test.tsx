@@ -148,4 +148,34 @@ describe('ResearchScreen', () => {
       expect(getByText('Boom')).toBeTruthy();
     });
   });
+
+  it('renders the new research tabs, descriptions and filter labels', () => {
+    const { getByText } = renderWithTheme(<ResearchScreen leagueId="99" />);
+
+    expect(getByText('SPENTO')).toBeTruthy();
+    expect(getByText('IMPRECISO')).toBeTruthy();
+    expect(getByText('MORBIDO')).toBeTruthy();
+
+    fireEvent.press(getByText('SPENTO'));
+    expect(
+      getByText('Seleziona i filtri per trovare i giocatori che non tirano da molto tempo.'),
+    ).toBeTruthy();
+    expect(getByText('Partite senza Tiro')).toBeTruthy();
+    expect(getByText('Media tiri')).toBeTruthy();
+
+    fireEvent.press(getByText('IMPRECISO'));
+    expect(
+      getByText(
+        'Seleziona i filtri per trovare i giocatori che non tirano in porta da molto tempo.',
+      ),
+    ).toBeTruthy();
+    expect(getByText('Partite senza Tiro in porta')).toBeTruthy();
+
+    fireEvent.press(getByText('MORBIDO'));
+    expect(
+      getByText('Seleziona i filtri per trovare i giocatori che non fanno tackle da molto tempo.'),
+    ).toBeTruthy();
+    expect(getByText('Partite senza Tackle')).toBeTruthy();
+    expect(getByText('Media tackle')).toBeTruthy();
+  });
 });

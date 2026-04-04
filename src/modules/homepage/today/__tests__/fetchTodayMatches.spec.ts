@@ -94,6 +94,47 @@ describe('fetchTodayMatches', () => {
     });
   });
 
+  test('filters hidden league matches from today feed', async () => {
+    const q = makeQueryChain();
+    q.order.mockResolvedValue({
+      data: [
+        {
+          id: 10,
+          date: '2025-01-01T12:00:00.000Z',
+          status: 'NS',
+          score_home: 1,
+          score_away: 2,
+          home_team: { id: 1, name: 'A', logo: 'a.png' },
+          away_team: { id: 2, name: 'B', logo: null },
+          league: { id: 1371, name: 'UEFA Europa League Play-offs', logo: 'l.png' },
+        },
+        {
+          id: 11,
+          date: '2025-01-01T13:00:00.000Z',
+          status: 'NS',
+          score_home: 0,
+          score_away: 0,
+          home_team: { id: 3, name: 'C', logo: 'c.png' },
+          away_team: { id: 4, name: 'D', logo: 'd.png' },
+          league: { id: 99, name: 'Serie A', logo: 'l2.png' },
+        },
+      ],
+      error: null,
+    });
+
+    mockSupabaseClient = {
+      from: () => q,
+    };
+
+    const res = await fetchTodayMatches({
+      from: '2025-01-01T00:00:00.000Z',
+      to: '2025-01-02T00:00:00.000Z',
+    });
+
+    expect(res).toHaveLength(1);
+    expect(res[0]?.id).toBe('11');
+  });
+
   test('throws when supabase responds with an error', async () => {
     const q = makeQueryChain();
     q.order.mockResolvedValue({ data: null, error: new Error('boom') });

@@ -1,3 +1,5 @@
+import { isHiddenLeagueId } from '@/shared/utils/hiddenLeagues';
+
 import type { PlayerCompetitionOption } from './competitionScope';
 
 type LeagueRow = {
@@ -28,6 +30,7 @@ export function buildPlayerCompetitionOptions(
   for (const rawRow of rows) {
     const leagueId = Number(rawRow.league_id);
     if (!Number.isFinite(leagueId) || leagueId <= 0) continue;
+    if (isHiddenLeagueId(leagueId)) continue;
     const league = normalizeLeagueJoin(rawRow.league);
     const seasonIdRaw = Number(rawRow.season_id);
     const seasonId = Number.isFinite(seasonIdRaw) && seasonIdRaw > 0 ? seasonIdRaw : undefined;

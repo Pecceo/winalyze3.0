@@ -11,6 +11,7 @@ import {
   type HomepageQueryResult,
   unwrapHomepageQueryResult,
 } from '@/modules/homepage/shared';
+import { isHiddenLeagueId } from '@/shared/utils/hiddenLeagues';
 import { logger } from '@/src/core/logger/logger';
 
 import { MatchListSchema, type Match } from './schemas';
@@ -185,7 +186,9 @@ export async function fetchTodayMatchesResult(
       };
     });
 
-    const parsed = MatchListSchema.safeParse(normalized);
+    const visibleMatches = normalized.filter((match) => !isHiddenLeagueId(match.league?.id));
+
+    const parsed = MatchListSchema.safeParse(visibleMatches);
 
     if (!parsed.success) {
       logger.error(`${SCOPE}.Fetch.Error`, {

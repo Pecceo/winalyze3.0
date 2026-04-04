@@ -11,6 +11,7 @@ import {
   buildTeamCompetitionScope,
   type TeamCompetitionOption,
 } from '@/modules/team/common/competitionScope';
+import { isHiddenLeagueId } from '@/shared/utils/hiddenLeagues';
 
 type Team = {
   id?: number | string;
@@ -60,6 +61,7 @@ function buildCompetitionOptions(rows: LeagueTeamRow[]): TeamCompetitionOption[]
   for (const rawRow of rows) {
     const leagueId = Number(rawRow.league_id);
     if (!Number.isFinite(leagueId) || leagueId <= 0) continue;
+    if (isHiddenLeagueId(leagueId)) continue;
     const league = normalizeLeagueJoin(rawRow.league);
     const seasonIdRaw = Number(rawRow.season_id);
     const seasonId = Number.isFinite(seasonIdRaw) && seasonIdRaw > 0 ? seasonIdRaw : undefined;
@@ -231,7 +233,11 @@ export default function TeamDetailLayout() {
 
       if (!options.length) {
         const fallbackLeagueId = Number(baseTeam.league_id);
-        if (Number.isFinite(fallbackLeagueId) && fallbackLeagueId > 0) {
+        if (
+          Number.isFinite(fallbackLeagueId) &&
+          fallbackLeagueId > 0 &&
+          !isHiddenLeagueId(fallbackLeagueId)
+        ) {
           const { data: fallbackLeague } = await supabase
             .from('leagues')
             .select('id, name, sub_type, current_season_id, current_season_name')

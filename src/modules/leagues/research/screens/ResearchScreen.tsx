@@ -19,6 +19,9 @@ import type { ResearchFilters, ResearchMatch } from '../types';
 const CATEGORIES = [
   { id: 'inceppato', labelKey: 'categories.inceppato', fallback: 'Inceppato' },
   { id: 'graziato', labelKey: 'categories.graziato', fallback: 'Graziato' },
+  { id: 'spento', labelKey: 'categories.spento', fallback: 'Spento' },
+  { id: 'impreciso', labelKey: 'categories.impreciso', fallback: 'Impreciso' },
+  { id: 'morbido', labelKey: 'categories.morbido', fallback: 'Morbido' },
 ] as const;
 
 type CategoryId = (typeof CATEGORIES)[number]['id'];
@@ -100,11 +103,118 @@ const FILTERS_BY_CATEGORY: Record<CategoryId, FilterDef[]> = {
       options: AVG_OPTIONS,
     },
   ],
+  spento: [
+    {
+      key: 'minMatches',
+      labelKey: 'filters.minMatches',
+      fallback: 'Minimo partite giocate',
+      options: MATCHES_PLAYED_OPTIONS,
+      unitKey: 'units.matches',
+      unitFallback: 'partite',
+    },
+    {
+      key: 'matchesSinceShot',
+      labelKey: 'filters.matchesSinceShot',
+      fallback: 'Partite senza Tiro',
+      options: MATCHES_SINCE_OPTIONS,
+      unitKey: 'units.matches',
+      unitFallback: 'partite',
+    },
+    {
+      key: 'avgCategory',
+      labelKey: 'filters.avgShotsTotal',
+      fallback: 'Media tiri',
+      options: AVG_OPTIONS,
+    },
+  ],
+  impreciso: [
+    {
+      key: 'minMatches',
+      labelKey: 'filters.minMatches',
+      fallback: 'Minimo partite giocate',
+      options: MATCHES_PLAYED_OPTIONS,
+      unitKey: 'units.matches',
+      unitFallback: 'partite',
+    },
+    {
+      key: 'matchesSinceShotOnTarget',
+      labelKey: 'filters.matchesSinceShotOnTarget',
+      fallback: 'Partite senza Tiro in porta',
+      options: MATCHES_SINCE_OPTIONS,
+      unitKey: 'units.matches',
+      unitFallback: 'partite',
+    },
+    {
+      key: 'avgCategory',
+      labelKey: 'filters.avgShotsOnTarget',
+      fallback: 'Media tiri in porta',
+      options: AVG_OPTIONS,
+    },
+  ],
+  morbido: [
+    {
+      key: 'minMatches',
+      labelKey: 'filters.minMatches',
+      fallback: 'Minimo partite giocate',
+      options: MATCHES_PLAYED_OPTIONS,
+      unitKey: 'units.matches',
+      unitFallback: 'partite',
+    },
+    {
+      key: 'matchesSinceTackle',
+      labelKey: 'filters.matchesSinceTackle',
+      fallback: 'Partite senza Tackle',
+      options: MATCHES_SINCE_OPTIONS,
+      unitKey: 'units.matches',
+      unitFallback: 'partite',
+    },
+    {
+      key: 'avgCategory',
+      labelKey: 'filters.avgTackles',
+      fallback: 'Media tackle',
+      options: AVG_OPTIONS,
+    },
+  ],
 };
 
 const INITIAL_FILTERS: Record<CategoryId, Record<string, number>> = {
   inceppato: { minMatches: 1, matchesSinceGoal: 1, avgCategory: 1 },
   graziato: { minMatches: 1, matchesSinceCard: 1, avgCategory: 1 },
+  spento: { minMatches: 1, matchesSinceShot: 1, avgCategory: 1 },
+  impreciso: { minMatches: 1, matchesSinceShotOnTarget: 1, avgCategory: 1 },
+  morbido: { minMatches: 1, matchesSinceTackle: 1, avgCategory: 1 },
+};
+
+const NO_EVENT_FILTER_KEY: Record<CategoryId, string> = {
+  inceppato: 'matchesSinceGoal',
+  graziato: 'matchesSinceCard',
+  spento: 'matchesSinceShot',
+  impreciso: 'matchesSinceShotOnTarget',
+  morbido: 'matchesSinceTackle',
+};
+
+const DESCRIPTION_BY_CATEGORY: Record<CategoryId, { key: string; fallback: string }> = {
+  inceppato: {
+    key: 'descriptionInceppato',
+    fallback: 'Seleziona i filtri per trovare i giocatori che non segnano da molto tempo.',
+  },
+  graziato: {
+    key: 'descriptionGraziato',
+    fallback:
+      'Seleziona i filtri per trovare i giocatori che non prendono un cartellino da molto tempo.',
+  },
+  spento: {
+    key: 'descriptionSpento',
+    fallback: 'Seleziona i filtri per trovare i giocatori che non tirano da molto tempo.',
+  },
+  impreciso: {
+    key: 'descriptionImpreciso',
+    fallback: 'Seleziona i filtri per trovare i giocatori che non tirano in porta da molto tempo.',
+  },
+  morbido: {
+    key: 'descriptionMorbido',
+    fallback: 'Seleziona i filtri per trovare i giocatori che non fanno tackle da molto tempo.',
+  },
 };
 
 const TABLE_COLUMNS = [
@@ -414,10 +524,8 @@ export function ResearchScreen({ leagueId, seasonId }: ResearchScreenProps) {
   const onSearch = () => {
     if (!positionId) return;
     const minMatches = activeFilters.minMatches ?? 1;
-    const minNoEventMatches =
-      categoryId === 'inceppato'
-        ? (activeFilters.matchesSinceGoal ?? 1)
-        : (activeFilters.matchesSinceCard ?? 1);
+    const noEventKey = NO_EVENT_FILTER_KEY[categoryId];
+    const minNoEventMatches = activeFilters[noEventKey] ?? 1;
     const avgThreshold = activeFilters.avgCategory ?? 1;
 
     setSearchSnapshot({
@@ -438,16 +546,10 @@ export function ResearchScreen({ leagueId, seasonId }: ResearchScreenProps) {
   const isError = hasSearched && !!searchQuery.error;
   const canSearch = !!positionId;
   const minutesLabel = lr('units.minutes', 'min');
-  const descriptionText =
-    categoryId === 'inceppato'
-      ? lr(
-          'descriptionInceppato',
-          'Seleziona i filtri per trovare i giocatori che non segnano da molto tempo.',
-        )
-      : lr(
-          'descriptionGraziato',
-          'Seleziona i filtri per trovare i giocatori che non prendono un cartellino da molto tempo.',
-        );
+  const descriptionText = lr(
+    DESCRIPTION_BY_CATEGORY[categoryId].key,
+    DESCRIPTION_BY_CATEGORY[categoryId].fallback,
+  );
 
   const renderMatchCell = (match: ResearchMatch | null) => {
     if (!match) {

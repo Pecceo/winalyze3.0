@@ -11,6 +11,7 @@ import {
   type HomepageQueryResult,
   unwrapHomepageQueryResult,
 } from '@/modules/homepage/shared';
+import { filterVisibleLeagues, isHiddenLeagueId } from '@/shared/utils/hiddenLeagues';
 import { logger } from '@/src/core/logger/logger';
 
 import { DUELS_SCOPE } from '../constants/scope';
@@ -77,7 +78,7 @@ export async function fetchLeaguesResult(
       logo: l.logo ?? null,
     }));
 
-    return createHomepageSuccessResult(LeagueListSchema.parse(adapted));
+    return createHomepageSuccessResult(LeagueListSchema.parse(filterVisibleLeagues(adapted)));
   } catch (err) {
     logger.error(SCOPE, 'fetchLeagues:exception', {
       message: err instanceof Error ? err.message : String(err),
@@ -102,6 +103,7 @@ export async function fetchTeamsByLeagueResult(
 
   const leagueIdNum = Number(leagueId);
   if (!Number.isFinite(leagueIdNum)) return createHomepageEmptyResult<Team>();
+  if (isHiddenLeagueId(leagueIdNum)) return createHomepageEmptyResult<Team>();
   if (opts.signal?.aborted) return createHomepageEmptyResult<Team>();
 
   const supabase = opts.client ?? getSupabaseClient();

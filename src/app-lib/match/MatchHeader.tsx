@@ -11,6 +11,7 @@ import { t } from '@/core/i18n';
 import { Text, useAppTheme } from '@/core/theme';
 import { STADIUM_ICON_WHITE, WHISTLE_ICON_WHITE } from '@/shared/assets/images';
 import { EventIcon } from '@/shared/components/EventIcon';
+import { isHiddenLeagueId } from '@/shared/utils/hiddenLeagues';
 
 import { useMatchContext } from './MatchContext';
 import { formatPlayerName } from './utils';
@@ -67,8 +68,9 @@ export function MatchHeader() {
     hour: '2-digit',
     minute: '2-digit',
   });
-  const leagueLabel =
-    matchData.league?.name?.trim() || t('match.header.leagueUnknown', 'Campionato');
+  const leagueLabel = isHiddenLeagueId(matchData.league_id)
+    ? t('match.header.leagueUnknown', 'Campionato')
+    : matchData.league?.name?.trim() || t('match.header.leagueUnknown', 'Campionato');
   const seasonName = matchData.league?.current_season_name?.trim();
   const seasonFallback = matchData.league?.season ?? 'N/D';
   const seasonLabel = t('match.header.seasonLabel', 'Stagione {{season}}', {

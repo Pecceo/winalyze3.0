@@ -26,6 +26,33 @@ describe('homepage/duels services queries', () => {
     expect(res).toEqual([{ id: '1', name: 'Serie A', country: 'Italy', logo: 'logo.png' }]);
   });
 
+  it('fetchLeagues filters hidden leagues', async () => {
+    const client = {
+      from: () => ({
+        select: () => ({
+          eq: () => ({
+            order: () =>
+              Promise.resolve({
+                data: [
+                  {
+                    id: 1371,
+                    name: 'UEFA Europa League Play-offs',
+                    logo: null,
+                    country: { name: 'Europa' },
+                  },
+                  { id: 1, name: 'Serie A', logo: 'logo.png', country: { name: 'Italy' } },
+                ],
+                error: null,
+              }),
+          }),
+        }),
+      }),
+    } as unknown as SupabaseClientType;
+
+    const res = await fetchLeagues({ client });
+    expect(res).toEqual([{ id: '1', name: 'Serie A', country: 'Italy', logo: 'logo.png' }]);
+  });
+
   it('fetchLeagues throws on technical query failures', async () => {
     const client = {
       from: () => ({
@@ -46,6 +73,11 @@ describe('homepage/duels services queries', () => {
 
   it('fetchTeamsByLeague returns [] on invalid id', async () => {
     const res = await fetchTeamsByLeague('abc', { client: undefined });
+    expect(res).toEqual([]);
+  });
+
+  it('fetchTeamsByLeague returns [] for hidden league', async () => {
+    const res = await fetchTeamsByLeague('1371', { client: undefined });
     expect(res).toEqual([]);
   });
 

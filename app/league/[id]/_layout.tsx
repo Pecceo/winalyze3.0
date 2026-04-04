@@ -9,6 +9,8 @@ import { LeagueProvider } from '@/app-lib/league/LeagueContext';
 import { LeagueHeader } from '@/app-lib/league/LeagueHeader';
 import { supabase } from '@/core/supabase';
 import { useAppTheme } from '@/core/theme';
+import { AppEmptyState } from '@/shared/ui/states';
+import { isHiddenLeagueId } from '@/shared/utils/hiddenLeagues';
 
 const LeagueParams = z.object({ id: z.string().min(1) });
 
@@ -41,6 +43,7 @@ export default function LeagueDetailLayout() {
     id: typeof raw.id === 'string' ? raw.id : Array.isArray(raw.id) ? raw.id[0] : '',
   });
   const leagueId = parse.success ? parse.data.id : null;
+  const hiddenLeague = isHiddenLeagueId(leagueId);
   const [leagueData, setLeagueData] = useState({
     id: leagueId || '1',
     name: 'Caricamento...',
@@ -144,6 +147,21 @@ export default function LeagueDetailLayout() {
     }),
     [theme],
   );
+
+  if (hiddenLeague) {
+    return (
+      <LeagueBackground>
+        <View style={styles.root}>
+          <StatusBar style={theme.mode === 'dark' ? 'light' : 'dark'} />
+          <AppEmptyState
+            title="Lega non disponibile"
+            subtitle="Questo campionato non è disponibile nell'app."
+          />
+        </View>
+      </LeagueBackground>
+    );
+  }
+
   return (
     <LeagueBackground>
       <View style={styles.root}>

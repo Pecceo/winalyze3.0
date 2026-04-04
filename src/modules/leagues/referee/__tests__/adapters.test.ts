@@ -10,7 +10,12 @@ describe('adaptReferees', () => {
       {
         id: 'skip',
         common_name: '  ',
-        referee_statistics: { matches_count: 0, avg_fouls_per_match: null, avg_yellow_cards_per_match: null, avg_red_cards_per_match: null },
+        referee_statistics: {
+          matches_count: 0,
+          avg_fouls_per_match: null,
+          avg_yellow_cards_per_match: null,
+          avg_red_cards_per_match: null,
+        },
       },
       {
         id: 'r1',
@@ -60,7 +65,12 @@ describe('adaptReferees', () => {
       {
         id: 'ok',
         common_name: 'Ok',
-        referee_statistics: { matches_count: 1, avg_fouls_per_match: 1, avg_yellow_cards_per_match: 1, avg_red_cards_per_match: 0 },
+        referee_statistics: {
+          matches_count: 1,
+          avg_fouls_per_match: 1,
+          avg_yellow_cards_per_match: 1,
+          avg_red_cards_per_match: 0,
+        },
       },
     ];
 
@@ -68,6 +78,41 @@ describe('adaptReferees', () => {
 
     expect(result.referees).toHaveLength(1);
     expect(result.discardedCount).toBe(1);
+  });
+
+  it('preferisce le statistiche della lega richiesta quando presenti in array', () => {
+    const raw: RawReferee[] = [
+      {
+        id: 'r3',
+        common_name: 'Scoped',
+        referee_statistics: [
+          {
+            league_id: 10,
+            matches_count: 2,
+            avg_fouls_per_match: 4,
+            avg_yellow_cards_per_match: 1,
+            avg_red_cards_per_match: 0,
+          },
+          {
+            league_id: 20,
+            matches_count: 7,
+            avg_fouls_per_match: 9,
+            avg_yellow_cards_per_match: 3,
+            avg_red_cards_per_match: 1,
+          },
+        ],
+      },
+    ];
+
+    const result = adaptReferees(raw, 20);
+
+    expect(result.referees[0]).toMatchObject({
+      id: 'r3',
+      matchesCount: 7,
+      avgFoulsPerMatch: 9,
+      avgYellowCardsPerMatch: 3,
+      avgRedCardsPerMatch: 1,
+    });
   });
 
   it('lancia errore su formato inatteso (schema drift)', () => {

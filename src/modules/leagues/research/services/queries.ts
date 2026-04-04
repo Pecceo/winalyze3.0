@@ -7,7 +7,7 @@ import { track } from '@/core/analytics';
 import { logger } from '@/core/logger/logger';
 import { getSupabaseClient, type SupabaseClientType } from '@/core/supabase';
 
-import type { ResearchFilters, ResearchResult, ResearchTeam } from '../types';
+import type { ResearchCategory, ResearchFilters, ResearchResult, ResearchTeam } from '../types';
 import { formatMatchDate } from '../utils/formatters';
 
 import { researchKeys } from './queryKeys';
@@ -49,8 +49,10 @@ type BaseRow = {
   player_id: number | null;
   team_id: number | null;
   matches_played: number | null;
+  shots_total_avg: number | null;
   shots_on_target_avg: number | null;
   fouls_avg: number | null;
+  tackles_avg: number | null;
   players: {
     id: number | null;
     name: string | null;
@@ -79,8 +81,11 @@ type MatchStatRow = {
   player_id: number | null;
   minutes_played: number | null;
   goals: number | null;
+  shots_total: number | null;
+  shots_on_target: number | null;
   yellow_cards: number | null;
   red_cards: number | null;
+  tackles: number | null;
   fixture: FixtureRow | null;
 };
 
@@ -98,12 +103,42 @@ type BasePlayer = {
   teamName: string | null;
   teamLogo: string | null;
   matchesPlayed: number;
+  shotsTotalAvg: number | null;
   shotsOnTargetAvg: number | null;
   foulsAvg: number | null;
+  tacklesAvg: number | null;
 };
 
 type MatchStatsCache = {
   byPlayerId: Record<number, MatchStatRow[]>;
+};
+
+type CategoryConfig = {
+  avgSelector: (player: BasePlayer) => number | null;
+  hasEvent: (row: MatchStatRow) => boolean;
+};
+
+const CATEGORY_CONFIG: Record<ResearchCategory, CategoryConfig> = {
+  inceppato: {
+    avgSelector: (player) => player.shotsOnTargetAvg,
+    hasEvent: (row) => Number(row.goals ?? 0) > 0,
+  },
+  graziato: {
+    avgSelector: (player) => player.foulsAvg,
+    hasEvent: (row) => Number(row.yellow_cards ?? 0) > 0 || Number(row.red_cards ?? 0) > 0,
+  },
+  spento: {
+    avgSelector: (player) => player.shotsTotalAvg,
+    hasEvent: (row) => Number(row.shots_total ?? 0) > 0,
+  },
+  impreciso: {
+    avgSelector: (player) => player.shotsOnTargetAvg,
+    hasEvent: (row) => Number(row.shots_on_target ?? 0) > 0,
+  },
+  morbido: {
+    avgSelector: (player) => player.tacklesAvg,
+    hasEvent: (row) => Number(row.tackles ?? 0) > 0,
+  },
 };
 
 export async function searchResearchPlayers(
@@ -139,8 +174,10 @@ export async function searchResearchPlayers(
           player_id,
           team_id,
           matches_played,
+          shots_total_avg,
           shots_on_target_avg,
           fouls_avg,
+          tackles_avg,
           players:players!inner(
             id,
             name,
@@ -192,9 +229,22 @@ export async function searchResearchPlayers(
               teamName,
               teamLogo,
               matchesPlayed: Number(row.matches_played ?? 0),
+              shotsTotalAvg:
+                row.shots_total_avg !== null && row.shots_total_avg !== undefined
+                  ? Number(row.shots_total_avg)
+                  : null,
               shotsOnTargetAvg:
-                row.shots_on_target_avg !== null ? Number(row.shots_on_target_avg) : null,
-              foulsAvg: row.fouls_avg !== null ? Number(row.fouls_avg) : null,
+                row.shots_on_target_avg !== null && row.shots_on_target_avg !== undefined
+                  ? Number(row.shots_on_target_avg)
+                  : null,
+              foulsAvg:
+                row.fouls_avg !== null && row.fouls_avg !== undefined
+                  ? Number(row.fouls_avg)
+                  : null,
+              tacklesAvg:
+                row.tackles_avg !== null && row.tackles_avg !== undefined
+                  ? Number(row.tackles_avg)
+                  : null,
             };
           })
       : [];
@@ -204,14 +254,11 @@ export async function searchResearchPlayers(
 
   if (!basePlayers?.length) return [];
 
-  const avgSelector =
-    filters.category === 'inceppato'
-      ? (player: BasePlayer) => player.shotsOnTargetAvg
-      : (player: BasePlayer) => player.foulsAvg;
+  const categoryConfig = CATEGORY_CONFIG[filters.category];
 
   const filteredPlayers = basePlayers.filter((player) => {
     if (player.matchesPlayed < filters.minMatches) return false;
-    const avgValue = avgSelector(player);
+    const avgValue = categoryConfig.avgSelector(player);
     if (avgValue === null || avgValue === undefined) return false;
     return avgValue >= filters.avgThreshold;
   });
@@ -240,8 +287,11 @@ export async function searchResearchPlayers(
           player_id,
           minutes_played,
           goals,
+          shots_total,
+          shots_on_target,
           yellow_cards,
           red_cards,
+          tackles,
           fixture:fixtures!inner(
             id,
             date,
@@ -341,14 +391,9 @@ export async function searchResearchPlayers(
       })
       .sort((a, b) => new Date(a.fixture!.date!).getTime() - new Date(b.fixture!.date!).getTime());
 
-    const hasEvent = (row: MatchStatRow) => {
-      if (filters.category === 'inceppato') return Number(row.goals ?? 0) > 0;
-      return Number(row.yellow_cards ?? 0) > 0 || Number(row.red_cards ?? 0) > 0;
-    };
-
     let lastIndex = -1;
     for (let i = played.length - 1; i >= 0; i -= 1) {
-      if (hasEvent(played[i]!)) {
+      if (categoryConfig.hasEvent(played[i]!)) {
         lastIndex = i;
         break;
       }

@@ -1,17 +1,28 @@
 {
   "categories": {
     "inceppato": "Atascado",
-    "graziato": "Perdonado"
+    "graziato": "Perdonado",
+    "spento": "Apagado",
+    "impreciso": "Impreciso",
+    "morbido": "Blando"
   },
   "filters": {
     "minMatches": "Mínimo de partidos jugados",
     "matchesSinceGoal": "Partidos sin goles",
     "matchesSinceCard": "Partidos sin tarjetas",
+    "matchesSinceShot": "Partidos sin tiros",
+    "matchesSinceShotOnTarget": "Partidos sin tiros a puerta",
+    "matchesSinceTackle": "Partidos sin tackles",
+    "avgShotsTotal": "Promedio de tiros",
     "avgShotsOnTarget": "Promedio de tiros a puerta",
-    "avgFoulsCommitted": "Promedio de faltas cometidas"
+    "avgFoulsCommitted": "Promedio de faltas cometidas",
+    "avgTackles": "Promedio de tackles"
   },
   "descriptionInceppato": "Configura los filtros para encontrar jugadores que no marcan desde hace mucho tiempo.",
   "descriptionGraziato": "Configura los filtros para encontrar jugadores que no reciben tarjeta desde hace mucho tiempo.",
+  "descriptionSpento": "Configura los filtros para encontrar jugadores que no tiran desde hace mucho tiempo.",
+  "descriptionImpreciso": "Configura los filtros para encontrar jugadores que no tiran a puerta desde hace mucho tiempo.",
+  "descriptionMorbido": "Configura los filtros para encontrar jugadores que no hacen tackles desde hace mucho tiempo.",
   "position": {
     "label": "Posición",
     "defender": "D",

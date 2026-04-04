@@ -9,6 +9,7 @@ import type { infer as ZInfer } from 'zod';
 const IdSchema = z.union([z.string(), z.number()]).transform((v: string | number) => String(v));
 
 const RefereeStatsSchema = z.object({
+  league_id: z.number().nullable().optional(),
   matches_count: z.number().nullable().optional(),
   avg_fouls_per_match: z.number().nullable().optional(),
   avg_yellow_cards_per_match: z.number().nullable().optional(),
@@ -20,7 +21,10 @@ export const RawRefereeSchema = z.object({
   id: IdSchema,
   common_name: z.string().nullable().optional(),
   country_id: z.union([z.string(), z.number()]).nullable().optional(),
-  referee_statistics: z.union([RefereeStatsSchema, z.array(RefereeStatsSchema)]).nullable().optional(),
+  referee_statistics: z
+    .union([RefereeStatsSchema, z.array(RefereeStatsSchema)])
+    .nullable()
+    .optional(),
 });
 
 export type RawReferee = ZInfer<typeof RawRefereeSchema>;

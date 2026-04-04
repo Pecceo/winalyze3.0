@@ -1,7 +1,7 @@
 // File: src/modules/leagues/research/types/index.ts
 // Descrizione: Tipi dominio per la ricerca giocatori.
 
-export type ResearchCategory = 'inceppato' | 'graziato';
+export type ResearchCategory = 'inceppato' | 'graziato' | 'spento' | 'impreciso' | 'morbido';
 
 export type ResearchPosition = 'defender' | 'midfielder' | 'attacker';
 

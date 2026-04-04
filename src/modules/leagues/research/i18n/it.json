@@ -1,17 +1,28 @@
 {
   "categories": {
     "inceppato": "Inceppato",
-    "graziato": "Graziato"
+    "graziato": "Graziato",
+    "spento": "Spento",
+    "impreciso": "Impreciso",
+    "morbido": "Morbido"
   },
   "filters": {
     "minMatches": "Minimo partite giocate",
     "matchesSinceGoal": "Partite senza Gol",
     "matchesSinceCard": "Partite senza Cartellino",
+    "matchesSinceShot": "Partite senza Tiro",
+    "matchesSinceShotOnTarget": "Partite senza Tiro in porta",
+    "matchesSinceTackle": "Partite senza Tackle",
+    "avgShotsTotal": "Media tiri",
     "avgShotsOnTarget": "Media tiri in porta",
-    "avgFoulsCommitted": "Media falli commessi"
+    "avgFoulsCommitted": "Media falli commessi",
+    "avgTackles": "Media tackle"
   },
   "descriptionInceppato": "Seleziona i filtri per trovare i giocatori che non segnano da molto tempo.",
   "descriptionGraziato": "Seleziona i filtri per trovare i giocatori che non prendono un cartellino da molto tempo.",
+  "descriptionSpento": "Seleziona i filtri per trovare i giocatori che non tirano da molto tempo.",
+  "descriptionImpreciso": "Seleziona i filtri per trovare i giocatori che non tirano in porta da molto tempo.",
+  "descriptionMorbido": "Seleziona i filtri per trovare i giocatori che non fanno tackle da molto tempo.",
   "position": {
     "label": "Posizione",
     "defender": "D",

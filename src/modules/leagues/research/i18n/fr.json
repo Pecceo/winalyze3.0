@@ -1,17 +1,28 @@
 {
   "categories": {
     "inceppato": "En panne",
-    "graziato": "Épargné"
+    "graziato": "Épargné",
+    "spento": "Éteint",
+    "impreciso": "Imprécis",
+    "morbido": "Tendre"
   },
   "filters": {
     "minMatches": "Minimum de matchs joués",
     "matchesSinceGoal": "Matchs sans but",
     "matchesSinceCard": "Matchs sans carton",
+    "matchesSinceShot": "Matchs sans tir",
+    "matchesSinceShotOnTarget": "Matchs sans tir cadré",
+    "matchesSinceTackle": "Matchs sans tacle",
+    "avgShotsTotal": "Moyenne de tirs",
     "avgShotsOnTarget": "Moyenne de tirs cadrés",
-    "avgFoulsCommitted": "Moyenne de fautes commises"
+    "avgFoulsCommitted": "Moyenne de fautes commises",
+    "avgTackles": "Moyenne de tacles"
   },
   "descriptionInceppato": "Ajustez les filtres pour trouver les joueurs qui n'ont pas marqué depuis longtemps.",
   "descriptionGraziato": "Ajustez les filtres pour trouver les joueurs qui n'ont pas reçu de carton depuis longtemps.",
+  "descriptionSpento": "Ajustez les filtres pour trouver les joueurs qui ne tirent plus depuis longtemps.",
+  "descriptionImpreciso": "Ajustez les filtres pour trouver les joueurs qui ne cadrent plus depuis longtemps.",
+  "descriptionMorbido": "Ajustez les filtres pour trouver les joueurs qui ne font plus de tacle depuis longtemps.",
   "position": {
     "label": "Position",
     "defender": "D",

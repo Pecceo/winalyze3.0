@@ -167,3 +167,11 @@
 - Open follow-ups: implement `WinAI` or decide a later release gate for the restored placeholder tab before production release
 - Next recommended step: `BUNDLE-30 Leagues Hygiene Part 1`
 - Scope notes: The route-tree hygiene cleanup remains in place, but the `WinAI` tab and placeholder screen were intentionally restored after completion by explicit user direction so future product work can build on the visible entry point.
+
+## 2026-04-04 - BUNDLE-30 Post-Completion Plan
+
+- Bundle: `BUNDLE-30 Leagues Hygiene Part 1`
+- Outcome: completed and journaled in `status.md`
+- Open follow-ups: optionally align the non-runtime example in `.github/copilot-instructions.md` with the current leagues layout ownership; the stale example was outside this bundle's allowed files
+- Next recommended step: `BUNDLE-31 Leagues Quotes / Referee Follow-up`
+- Scope notes: Kept the write scope limited to the cited dead leagues shell/test artifacts, the two relocated blueprint markdown files, and append-only bundle journals; no leagues runtime behavior or navigation logic changed.

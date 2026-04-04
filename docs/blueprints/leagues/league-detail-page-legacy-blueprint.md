@@ -1,3 +1,7 @@
+# League Detail Route Legacy Blueprint (Archived)
+
+Preserved from `app/league/[id].md` during `BUNDLE-30` as documentation-only legacy reference. This file is no longer part of the active route namespace.
+
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import {

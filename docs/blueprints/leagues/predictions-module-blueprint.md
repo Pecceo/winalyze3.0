@@ -1,3 +1,7 @@
+# Predictions Module Blueprint (Archived)
+
+Preserved from `src/modules/leagues/newmodule.md` during `BUNDLE-30` so the design notes remain available under `docs/` without living inside the runtime module tree.
+
 Modulo predictions
 
 types.ts

@@ -326,3 +326,14 @@
   - Ran `npx jest --config jest.config.cjs --runInBand --coverage=false --runTestsByPath "app/homepage/(tabs)/__tests__/release-surface.route.test.tsx"`
   - Verified `Get-ChildItem 'C:\winalyze\app\homepage' -Recurse -File | Select-String -Pattern 'winai'` still shows the active tab route and focused route test while the removed `layouts/*`, duplicate `price/index.tsx`, and route-tree `search-bar/**` files stay absent from `app/homepage/**`
 - Residual follow-ups: `WinAI` remains placeholder-only and will still need either real implementation or a future release-gating decision before production release.
+
+## 2026-04-04 - BUNDLE-30 Leagues Hygiene Part 1
+
+- Status: completed
+- Findings closed in bundle scope: `AUD-0035`, `AUD-0036`, `AUD-0037`.
+- Key changes: Removed the unused `src/modules/leagues/detail/LeagueLayout.tsx` shell so the leagues detail runtime now has a single active layout source under `app/league/[id]/_layout.tsx`. Deleted the noop duplicate `src/modules/leagues/matchday/__tests__/useMatchdayMatches.options.test.ts` while keeping the real `.tsx` behavioral suite. Relocated the blueprint markdown from `src/modules/leagues/newmodule.md` and `app/league/[id].md` into `docs/blueprints/leagues/*` with archival notes so those design references remain available outside the runtime route/module namespaces.
+- Validation:
+  - Verified `Test-Path` reports `false` for `src/modules/leagues/detail/LeagueLayout.tsx`, `src/modules/leagues/matchday/__tests__/useMatchdayMatches.options.test.ts`, `src/modules/leagues/newmodule.md`, and `app/league/[id].md`, while the relocated docs files under `docs/blueprints/leagues/*` exist
+  - Verified `Get-ChildItem 'C:\winalyze\src\modules\leagues\matchday\__tests__' -File | Where-Object { $_.Name -like 'useMatchdayMatches.options.test.*' }` now returns only `useMatchdayMatches.options.test.tsx`
+  - Ran `npx jest --config jest.config.cjs --runInBand --coverage=false --detectOpenHandles --forceExit --runTestsByPath "src/modules/leagues/matchday/__tests__/useMatchdayMatches.options.test.tsx"`
+- Residual follow-ups: The surviving matchday options suite still emits existing React `act(...)` warnings while TanStack Query flushes updates, but the scoped tests pass and that warning cleanup stayed outside this hygiene bundle.

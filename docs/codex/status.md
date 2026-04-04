@@ -58,3 +58,15 @@
   - Verified `android/app/src/main/AndroidManifest.xml` contains `android:scheme="winalyze"` and does not contain `SYSTEM_ALERT_WINDOW`
   - Verified `android/app/src/debug/AndroidManifest.xml` and `android/app/src/debugOptimized/AndroidManifest.xml` still contain `SYSTEM_ALERT_WINDOW`
 - Residual follow-ups: External release signing values for `WINALYZE_RELEASE_*` still need to be provided outside the repo.
+
+## 2026-04-04 - BUNDLE-04 Match Thin Route Resolver
+
+- Status: completed
+- Findings closed in bundle scope: `AUD-0041`.
+- Key changes: Restored the shared `fixtureId -> real team identity` resolver for standalone match thin routes, removed the dummy `fixtureId` home/away assignments from the affected wrappers, and gated screen mount behind explicit loading/error resolution so unresolved fixtures no longer degrade to fake or blank team behavior.
+- Validation:
+  - Ran static scan for the old fake-id patterns under `app/match/**`
+  - Ran `npx eslint "app/match/completed/[id]/events/index.tsx" "app/match/completed/[id]/formations/index.tsx" "app/match/upcoming/[id]/ball-coordinates/index.tsx" "src/modules/match/shared/FixtureTeamsResolver.tsx" "src/modules/match/shared/__tests__/FixtureTeamsResolver.test.tsx"`
+  - Ran `$env:JEST_COVERAGE_SCOPE='src/modules/match/shared'; npx jest --config jest.config.cjs --ci --runInBand --detectOpenHandles --forceExit --testPathPattern=src/modules/match/shared/__tests__/FixtureTeamsResolver.test.tsx`
+  - Verified `npx tsc --noEmit --pretty false` reported no errors in the restored `BUNDLE-04` files when filtered to the bundle scope
+- Residual follow-ups: `none`.

@@ -7,6 +7,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { z } from 'zod';
 
 import { MatchEventsTabScreen } from '@/src/modules/match/completed/events';
+import { FixtureTeamsResolver } from '@/src/modules/match/shared/FixtureTeamsResolver';
 
 const Params = z.object({ id: z.string().min(1) });
 
@@ -24,12 +25,16 @@ export default function MatchCompletedEventsRoute() {
 
   const fixtureId = parsed.data.id;
 
-  // Nota: questa Screen richiede anche home/away team id; in questa route non li abbiamo.
-  // Usiamo fallback “dummy” per mantenere la route thin (niente fetch qui).
-  // Se in futuro servirà accuratezza anche per l’uso “standalone” della route,
-  // possiamo fare un fetch minimale dei team id a partire dal fixtureId.
   return (
-    <MatchEventsTabScreen fixtureId={fixtureId} home_team_id={fixtureId} away_team_id={fixtureId} />
+    <FixtureTeamsResolver fixtureId={fixtureId}>
+      {({ fixtureId: resolvedFixtureId, homeTeam, awayTeam }) => (
+        <MatchEventsTabScreen
+          fixtureId={resolvedFixtureId}
+          home_team_id={homeTeam.id}
+          away_team_id={awayTeam.id}
+        />
+      )}
+    </FixtureTeamsResolver>
   );
 }
 

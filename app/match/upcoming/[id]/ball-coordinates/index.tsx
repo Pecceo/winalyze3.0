@@ -8,6 +8,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { z } from 'zod';
 
 import { MatchBallCoordinatesTabScreen } from '@/src/modules/match/completed/ball-coordinates';
+import { FixtureTeamsResolver } from '@/src/modules/match/shared/FixtureTeamsResolver';
 
 const Params = z.object({ id: z.string().min(1) });
 
@@ -25,18 +26,24 @@ export default function MatchBallCoordinatesRoute() {
 
   const fixtureId = parsed.data.id;
 
-  // In questa thin route non conosciamo i dettagli di team/logo: ci aspettiamo che la Screen
-  // venga usata in un contesto dove home/away team sono già noti.
-  // Per la route diretta /match/[id]/ball-coordinates assumiamo che MatchBallCoordinatesTabScreen
-  // possa usare solo fixtureId o fallback interni; se in futuro serviranno dati extra,
-  // questa route potrà essere estesa di conseguenza.
-
   return (
-    <MatchBallCoordinatesTabScreen
-      fixtureId={fixtureId}
-      homeTeam={{ id: fixtureId, name: '', logo: null }}
-      awayTeam={{ id: fixtureId, name: '', logo: null }}
-    />
+    <FixtureTeamsResolver fixtureId={fixtureId}>
+      {({ fixtureId: resolvedFixtureId, homeTeam, awayTeam }) => (
+        <MatchBallCoordinatesTabScreen
+          fixtureId={resolvedFixtureId}
+          homeTeam={{
+            id: homeTeam.id,
+            name: homeTeam.name ?? null,
+            logo: homeTeam.logo ?? null,
+          }}
+          awayTeam={{
+            id: awayTeam.id,
+            name: awayTeam.name ?? null,
+            logo: awayTeam.logo ?? null,
+          }}
+        />
+      )}
+    </FixtureTeamsResolver>
   );
 }
 

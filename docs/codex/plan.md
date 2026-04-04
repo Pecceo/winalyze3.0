@@ -7,3 +7,11 @@
 - Open follow-ups: `none`
 - Next recommended step: `BUNDLE-28 Core Observability And App Lib Hygiene`
 - Scope notes: Auth-scoped legal screens now mirror the published website content; root-level public legal route parity remained outside this bundle scope.
+
+## 2026-04-04 - BUNDLE-04 Post-Completion Plan
+
+- Bundle: `BUNDLE-04 Match Thin Route Resolver`
+- Outcome: completed and journaled in `status.md`
+- Open follow-ups: `none`
+- Next recommended step: `BUNDLE-28 Core Observability And App Lib Hygiene`
+- Scope notes: Recovery-only rerun after accidental local loss of the `BUNDLE-04` route-resolver changes; restored only the bundle wrappers, shared resolver, scoped test, and bundle journal entries.

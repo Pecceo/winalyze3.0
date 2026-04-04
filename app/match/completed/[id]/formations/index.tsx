@@ -7,6 +7,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { z } from 'zod';
 
 import { MatchFormationsTabScreen } from '@/src/modules/match/completed/formations';
+import { FixtureTeamsResolver } from '@/src/modules/match/shared/FixtureTeamsResolver';
 
 const Params = z.object({ id: z.string().min(1) });
 
@@ -24,14 +25,24 @@ export default function MatchCompletedFormationsRoute() {
 
   const fixtureId = parsed.data.id;
 
-  // Nota: questa Screen richiede info home/away (id, name/logo). In una thin route non facciamo fetch.
-  // Se la route viene usata “standalone”, mostrerà la UI con fallback minimi.
   return (
-    <MatchFormationsTabScreen
-      fixtureId={fixtureId}
-      home={{ id: fixtureId }}
-      away={{ id: fixtureId }}
-    />
+    <FixtureTeamsResolver fixtureId={fixtureId}>
+      {({ fixtureId: resolvedFixtureId, homeTeam, awayTeam }) => (
+        <MatchFormationsTabScreen
+          fixtureId={resolvedFixtureId}
+          home={{
+            id: homeTeam.id,
+            name: homeTeam.name ?? undefined,
+            logo: homeTeam.logo ?? undefined,
+          }}
+          away={{
+            id: awayTeam.id,
+            name: awayTeam.name ?? undefined,
+            logo: awayTeam.logo ?? undefined,
+          }}
+        />
+      )}
+    </FixtureTeamsResolver>
   );
 }
 

@@ -1,0 +1,9 @@
+# Codex Plan
+
+## 2026-04-04 - BUNDLE-27 Post-Completion Plan
+
+- Bundle: `BUNDLE-27 Auth Consent And Test Gate`
+- Outcome: completed and journaled in `status.md`
+- Open follow-ups: `none`
+- Next recommended step: `BUNDLE-28 Core Observability And App Lib Hygiene`
+- Scope notes: Auth-scoped legal screens now mirror the published website content; root-level public legal route parity remained outside this bundle scope.

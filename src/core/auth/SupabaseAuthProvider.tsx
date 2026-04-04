@@ -50,6 +50,20 @@ type ProfileMeta = {
   country_id: number;
   plan_id?: string;
   locale?: Locale;
+  legal_consent?: {
+    accepted_at: string;
+    source: 'register';
+    documents: {
+      privacy: {
+        route: string;
+        url: string;
+      };
+      terms: {
+        route: string;
+        url: string;
+      };
+    };
+  };
 };
 
 type ProfileUpdate = {

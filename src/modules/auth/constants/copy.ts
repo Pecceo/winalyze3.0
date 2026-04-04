@@ -41,6 +41,14 @@ export const COPY = {
   registerHaveAccount: ta('register.haveAccount', 'Hai gia un account?'),
   registerGoLogin: ta('register.goLogin', 'Accedi'),
   registerUsernameHint: ta('register.usernameHint', 'Solo lettere e numeri, 3-20'),
+  registerConsentCheckbox: ta('register.consentCheckbox', 'Accetta termini e privacy'),
+  registerConsentPrefix: ta('register.consentPrefix', 'Ho letto e accetto i'),
+  registerConsentConnector: ta('register.consentConnector', 'e la'),
+  registerResponsibleGamingBody: ta(
+    'register.responsibleGamingBody',
+    'WinAlyze è uno strumento informativo e analitico. Non è un operatore di gioco e non sostituisce il giudizio personale.',
+  ),
+  registerResponsibleGamingCta: ta('register.responsibleGamingCta', 'Leggi Gioco Responsabile'),
   forgotTitle: ta('forgot.title', 'Recupera password'),
   forgotSubtitle: ta('forgot.subtitle', 'Ti invieremo un link sicuro'),
   forgotCta: ta('forgot.cta', 'Invia link'),
@@ -85,6 +93,10 @@ export const COPY = {
   errorUsernameTaken: ta('errors.usernameTaken', 'Username gia in uso'),
   errorInvalidBirthDate: ta('errors.invalidBirthDate', 'Data di nascita non valida'),
   errorCountryRequired: ta('errors.countryRequired', 'Seleziona una nazionalita'),
+  errorConsentRequired: ta(
+    'errors.consentRequired',
+    "Devi accettare Termini e Privacy per creare l'account",
+  ),
   errorInvalidCredentials: ta('errors.invalidCredentials', 'Email o password non corretta'),
   errorEmailNotConfirmed: ta(
     'errors.emailNotConfirmed',
@@ -94,6 +106,12 @@ export const COPY = {
   errorEmailInUse: ta('errors.emailInUse', 'Esiste gia un account con questa email'),
   errorNetwork: ta('errors.network', 'Problema di connessione. Riprova.'),
   errorUnknown: ta('errors.unknown', 'Si e verificato un errore'),
+  legalBack: ta('legal.back', 'Indietro'),
+  legalTermsTitle: ta('legal.termsTitle', 'Termini e Condizioni'),
+  legalPrivacyTitle: ta('legal.privacyTitle', 'Privacy Policy'),
+  legalResponsibleGamingTitle: ta('legal.responsibleGamingTitle', 'Gioco Responsabile'),
+  legalPublishedSourcePrefix: ta('legal.publishedSourcePrefix', 'Fonte pubblicata'),
+  legalOpenSource: ta('legal.openSource', 'Apri sul sito'),
   countrySearch: ta('country.search', 'Cerca paese'),
   countryEmpty: ta('country.empty', 'Nessun risultato'),
 } as const;

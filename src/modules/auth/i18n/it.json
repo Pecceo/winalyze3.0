@@ -36,7 +36,12 @@
     "cta": "Crea account",
     "haveAccount": "Hai gia un account?",
     "goLogin": "Accedi",
-    "usernameHint": "Solo lettere e numeri, 3-20"
+    "usernameHint": "Solo lettere e numeri, 3-20",
+    "consentCheckbox": "Accetta termini e privacy",
+    "consentPrefix": "Ho letto e accetto i",
+    "consentConnector": "e la",
+    "responsibleGamingBody": "WinAlyze è uno strumento informativo e analitico. Non è un operatore di gioco e non sostituisce il giudizio personale.",
+    "responsibleGamingCta": "Leggi Gioco Responsabile"
   },
   "forgot": {
     "title": "Recupera password",
@@ -89,12 +94,21 @@
     "usernameTaken": "Username gia in uso",
     "invalidBirthDate": "Data di nascita non valida",
     "countryRequired": "Seleziona una nazionalita",
+    "consentRequired": "Devi accettare Termini e Privacy per creare l'account",
     "invalidCredentials": "Email o password non corretta",
     "emailNotConfirmed": "Email non confermata. Controlla la tua casella.",
     "weakPassword": "Password troppo debole",
     "emailInUse": "Esiste gia un account con questa email",
     "network": "Problema di connessione. Riprova.",
     "unknown": "Si e verificato un errore"
+  },
+  "legal": {
+    "back": "Indietro",
+    "termsTitle": "Termini e Condizioni",
+    "privacyTitle": "Privacy Policy",
+    "responsibleGamingTitle": "Gioco Responsabile",
+    "publishedSourcePrefix": "Fonte pubblicata",
+    "openSource": "Apri sul sito"
   },
   "country": {
     "search": "Cerca paese",

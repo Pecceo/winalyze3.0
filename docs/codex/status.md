@@ -10,3 +10,39 @@
   - Inspected tracked `.env*` files and `.gitignore`
   - Inspected `android/app/src/main/AndroidManifest.xml`
   - Ran `npx expo config --json`
+
+## 2026-04-04 - BUNDLE-26 Testing / Tooling Second Wave
+
+- Status: completed
+- Findings closed in bundle scope: `AUD-0008`, `AUD-0012`, `AUD-0013`, `AUD-0014`.
+- VS Code tasks now call existing `module:*` scripts instead of missing legacy task targets.
+- The repo now has an explicit full-CI coverage profile via `JEST_COVERAGE_PROFILE=full-ci`, and `.github/workflows/ci.yml` uses `npm run test:ci` so repo-wide coverage no longer inherits the previous single-module default by accident.
+- `homepage-account` is no longer silently omitted from module verification: `scripts/module-runner.js` now records a temporary documented `testExemption` because the existing account Jest files fail for module-local reasons outside the bundle's allowed files.
+- The repo now documents the forward-compatible test taxonomy and coverage policy in `docs/testing-taxonomy.md`, including supported legacy layouts and the no-new-E2E rule.
+- Validation:
+  - Checked `.vscode/tasks.json` against `package.json` with a Node smoke script and confirmed `5/5` tasks reference existing npm scripts.
+  - Ran `npm run module:verify -- homepage-account --skip-lint --skip-typecheck` and confirmed the runner emits the documented exemption instead of silently skipping or failing on missing config.
+  - Ran `npx jest --config jest.config.cjs --showConfig` locally and confirmed plain `npm test` resolves with `collectCoverage=false` and no global coverage threshold.
+  - Ran `npx jest --config jest.config.cjs --showConfig` with `JEST_COVERAGE_PROFILE=full-ci` and confirmed full-CI coverage is enabled with the global thresholds plus repo-wide module scopes (for example `homepage/duels`, `match/completed/ball-coordinates`, and `team/overview`) rather than a single default scope.
+
+## 2026-04-04 - BUNDLE-27 Auth Consent And Test Gate
+
+- Status: completed
+- Findings closed in bundle scope: `AUD-0021`, `AUD-0023`.
+- Signup now requires an explicit legal-consent checkbox before submission, and the register screen links to public auth-scoped legal pages that mirror the exact published website content for `https://winalyze.it/terms/`, `https://winalyze.it/privacy/`, and `https://winalyze.it/gioco-responsabile/`, with an additional `Apri sul sito` link for the web source-of-truth.
+- Signup consent is now recorded through the real Supabase auth signup metadata channel (`auth.signUp(..., { options: { data } })`) with an observable `legal_consent` payload containing acceptance timestamp, source, document routes, and published source URLs. No fake repo-only persistence was added.
+- The auth module now has a focused automated regression gate covering the highest-risk bundle paths: register consent gating plus metadata wiring, auth error-message mapping, and deep-link token parsing used by confirm/reset flows.
+- Validation:
+  - Ran `npx jest --config jest.config.cjs src/modules/auth/__tests__/RegisterScreen.spec.tsx src/modules/auth/__tests__/mapAuthErrorMessage.test.ts src/modules/auth/__tests__/parseAuthTokens.test.ts --runInBand`
+  - Ran `npx eslint "app/auth/legal/privacy.tsx" "app/auth/legal/terms.tsx" "src/modules/auth/constants/legal.ts" "src/modules/auth/components/AuthLegalConsentField.tsx" "src/modules/auth/components/AuthLegalDocumentScreen.tsx" "src/modules/auth/constants/copy.ts" "src/modules/auth/services/schemas.ts" "src/modules/auth/screens/RegisterScreen.tsx" "src/modules/auth/__tests__/RegisterScreen.spec.tsx" "src/modules/auth/__tests__/mapAuthErrorMessage.test.ts" "src/modules/auth/__tests__/parseAuthTokens.test.ts" "src/core/auth/SupabaseAuthProvider.tsx"`
+
+## 2026-04-04 - BUNDLE-27 Auth Consent And Test Gate
+
+- Status: completed
+- Findings closed in bundle scope: `AUD-0021`, `AUD-0023`.
+- Key changes: Signup now requires explicit legal consent, auth-scoped legal screens mirror the published `terms`, `privacy`, and `gioco responsabile` site content with `Apri sul sito` source links, and signup metadata records the accepted document routes plus published URLs through the real Supabase auth payload.
+- Validation:
+  - Ran `npx jest --config jest.config.cjs src/modules/auth/__tests__/RegisterScreen.spec.tsx src/modules/auth/__tests__/mapAuthErrorMessage.test.ts src/modules/auth/__tests__/parseAuthTokens.test.ts --runInBand`
+  - Ran `npx eslint "app/auth/legal/privacy.tsx" "app/auth/legal/terms.tsx" "app/auth/legal/gioco-responsabile.tsx" "src/modules/auth/constants/legal.ts" "src/modules/auth/constants/legalContent.ts" "src/modules/auth/components/AuthLegalConsentField.tsx" "src/modules/auth/components/AuthLegalDocumentScreen.tsx" "src/modules/auth/constants/copy.ts" "src/modules/auth/screens/RegisterScreen.tsx" "src/modules/auth/__tests__/RegisterScreen.spec.tsx" "src/modules/auth/__tests__/mapAuthErrorMessage.test.ts" "src/modules/auth/__tests__/parseAuthTokens.test.ts" "src/core/auth/SupabaseAuthProvider.tsx"`
+  - Verified signup remains blocked until the consent checkbox is selected, the consent text links to the auth legal routes, and the recorded `legal_consent` payload contains real published source URLs.
+- Residual follow-ups: `none`.

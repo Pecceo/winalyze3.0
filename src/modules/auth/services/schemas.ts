@@ -28,6 +28,9 @@ export const registerSchema = z
     countryId: countryIdSchema,
     password: passwordSchema,
     confirmPassword: z.string(),
+    legalConsentAccepted: z.boolean().refine((value) => value, {
+      message: 'consent_required',
+    }),
   })
   .refine((value) => value.password === value.confirmPassword, {
     path: ['confirmPassword'],

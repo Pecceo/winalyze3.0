@@ -36,7 +36,12 @@
     "cta": "Create account",
     "haveAccount": "Already have an account?",
     "goLogin": "Sign in",
-    "usernameHint": "Letters and numbers only, 3-20"
+    "usernameHint": "Letters and numbers only, 3-20",
+    "consentCheckbox": "Accept terms and privacy",
+    "consentPrefix": "I have read and accept the",
+    "consentConnector": "and the",
+    "responsibleGamingBody": "WinAlyze is an informational and analytical tool. It is not a betting operator and does not replace personal judgment.",
+    "responsibleGamingCta": "Read Responsible Gaming"
   },
   "forgot": {
     "title": "Reset your password",
@@ -89,12 +94,21 @@
     "usernameTaken": "Username already in use",
     "invalidBirthDate": "Invalid birth date",
     "countryRequired": "Select a nationality",
+    "consentRequired": "You must accept Terms and Privacy to create your account",
     "invalidCredentials": "Incorrect email or password",
     "emailNotConfirmed": "Email not confirmed. Check your inbox.",
     "weakPassword": "Password too weak",
     "emailInUse": "An account with this email already exists",
     "network": "Network error. Try again.",
     "unknown": "Something went wrong"
+  },
+  "legal": {
+    "back": "Back",
+    "termsTitle": "Terms and Conditions",
+    "privacyTitle": "Privacy Policy",
+    "responsibleGamingTitle": "Responsible Gaming",
+    "publishedSourcePrefix": "Published source",
+    "openSource": "Open on website"
   },
   "country": {
     "search": "Search country",

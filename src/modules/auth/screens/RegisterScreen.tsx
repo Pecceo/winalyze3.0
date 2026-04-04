@@ -20,12 +20,14 @@ import { Text, useAppTheme } from '@/core/theme';
 import { formatBirthDateInput, parseBirthDateInput } from '@/core/utils/birthDate';
 
 import { AuthCard } from '../components/AuthCard';
+import { AuthLegalConsentField } from '../components/AuthLegalConsentField';
 import { AuthPrimaryButton } from '../components/AuthPrimaryButton';
 import { AuthSelectField } from '../components/AuthSelectField';
 import { AuthShell } from '../components/AuthShell';
 import { AuthTextField } from '../components/AuthTextField';
 import { CountryPickerModal } from '../components/CountryPickerModal';
 import { COPY } from '../constants/copy';
+import { buildSignupLegalConsentPayload } from '../constants/legal';
 import { registerAuthI18n } from '../i18n/register';
 import { useCountriesQuery } from '../services/countries';
 import { getAuthRedirectUrl } from '../services/redirects';
@@ -50,6 +52,8 @@ export function RegisterScreen(): React.JSX.Element {
   const showConfirmPassword = useToggle(false);
   const countriesQuery = useCountriesQuery();
   const [showCountryPicker, setShowCountryPicker] = useState(false);
+  const [legalConsentAccepted, setLegalConsentAccepted] = useState(false);
+  const [legalConsentError, setLegalConsentError] = useState<string | null>(null);
 
   const form = useForm(
     {
@@ -124,9 +128,17 @@ export function RegisterScreen(): React.JSX.Element {
       countryId: Number(values.countryId),
       password: values.password,
       confirmPassword: values.confirmPassword,
+      legalConsentAccepted,
     });
 
     if (!parsed.success) {
+      const consentIssue = parsed.error.issues.find(
+        (issue) => issue.path[0] === 'legalConsentAccepted',
+      );
+      if (consentIssue) {
+        setLegalConsentError(COPY.errorConsentRequired);
+        throw new Error(COPY.errorConsentRequired);
+      }
       throw new Error(COPY.errorUnknown);
     }
 
@@ -135,6 +147,7 @@ export function RegisterScreen(): React.JSX.Element {
     const username = values.username.trim();
     const countryId = Number(values.countryId);
     const locale = getLocaleFromCountry(selectedCountry?.name);
+    const consentAcceptedAt = new Date().toISOString();
 
     try {
       const result = await auth.signUp(
@@ -145,6 +158,7 @@ export function RegisterScreen(): React.JSX.Element {
           birth_date: birthParsed.iso,
           country_id: countryId,
           locale,
+          ...buildSignupLegalConsentPayload(consentAcceptedAt),
           plan_id: 'bronze',
         },
         getAuthRedirectUrl('auth/confirm'),
@@ -270,11 +284,24 @@ export function RegisterScreen(): React.JSX.Element {
                 </Pressable>
               }
             />
+            <AuthLegalConsentField
+              accepted={legalConsentAccepted}
+              error={legalConsentError}
+              onToggle={() => {
+                setLegalConsentAccepted((current) => {
+                  const nextValue = !current;
+                  if (nextValue) {
+                    setLegalConsentError(null);
+                  }
+                  return nextValue;
+                });
+              }}
+            />
             <AuthPrimaryButton
               label={COPY.registerCta}
               onPress={form.handleSubmit}
               loading={form.isSubmitting}
-              disabled={!form.isTouched}
+              disabled={!form.isTouched || !legalConsentAccepted}
             />
             <View style={styles.footerRow}>
               <Text variant="caption" style={styles.footerHint}>

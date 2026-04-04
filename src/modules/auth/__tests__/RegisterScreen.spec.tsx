@@ -1,0 +1,110 @@
+import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import React from 'react';
+
+import { RegisterScreen } from '../screens/RegisterScreen';
+
+const mockPush = jest.fn();
+const mockReplace = jest.fn();
+const mockSignUp = jest.fn();
+
+jest.mock('expo-router', () => ({
+  useRouter: () => ({
+    push: mockPush,
+    replace: mockReplace,
+  }),
+}));
+
+jest.mock('@/core/auth/useAuth', () => ({
+  useAuth: () => ({
+    signUp: mockSignUp,
+  }),
+}));
+
+jest.mock('../services/countries', () => ({
+  useCountriesQuery: () => ({
+    data: [
+      { id: 1, name: 'Italy', flagImage: null },
+      { id: 2, name: 'Germany', flagImage: null },
+    ],
+  }),
+}));
+
+jest.mock('../services/redirects', () => ({
+  getAuthRedirectUrl: () => 'winalyze://auth/confirm',
+}));
+
+describe('RegisterScreen', () => {
+  beforeEach(() => {
+    mockPush.mockReset();
+    mockReplace.mockReset();
+    mockSignUp.mockReset();
+    mockSignUp.mockResolvedValue({ session: false });
+  });
+
+  it('blocks signup until consent is accepted, links legal routes, and records consent metadata', async () => {
+    const { getByLabelText, getByText } = render(<RegisterScreen />);
+
+    fireEvent.press(getByText('Termini e Condizioni'));
+    fireEvent.press(getByText('Privacy Policy'));
+
+    expect(mockPush).toHaveBeenNthCalledWith(1, '/auth/legal/terms');
+    expect(mockPush).toHaveBeenNthCalledWith(2, '/auth/legal/privacy');
+
+    fireEvent.changeText(getByLabelText('Email'), 'User@Example.com');
+    fireEvent(getByLabelText('Email'), 'blur');
+    fireEvent.changeText(getByLabelText('Username'), 'User123');
+    fireEvent(getByLabelText('Username'), 'blur');
+    fireEvent.changeText(getByLabelText('Data di nascita'), '01-02-1990');
+    fireEvent(getByLabelText('Data di nascita'), 'blur');
+    fireEvent.press(getByLabelText('Nazionalita'));
+    fireEvent.press(getByText('Italy'));
+    fireEvent.changeText(getByLabelText('Password'), 'Password123');
+    fireEvent(getByLabelText('Password'), 'blur');
+    fireEvent.changeText(getByLabelText('Conferma password'), 'Password123');
+    fireEvent(getByLabelText('Conferma password'), 'blur');
+
+    const submitButtonBeforeConsent = getByLabelText('Crea account');
+    fireEvent.press(submitButtonBeforeConsent);
+    expect(mockSignUp).not.toHaveBeenCalled();
+
+    fireEvent.press(getByLabelText('Accetta termini e privacy'));
+
+    const submitButton = getByLabelText('Crea account');
+    fireEvent.press(submitButton);
+
+    await waitFor(() => {
+      expect(mockSignUp).toHaveBeenCalledTimes(1);
+    });
+
+    const [email, password, meta, redirectTo] = mockSignUp.mock.calls[0];
+
+    expect(email).toBe('user@example.com');
+    expect(password).toBe('Password123');
+    expect(redirectTo).toBe('winalyze://auth/confirm');
+    expect(meta).toMatchObject({
+      birth_date: '1990-02-01',
+      country_id: 1,
+      legal_consent: {
+        source: 'register',
+        documents: {
+          privacy: {
+            route: '/auth/legal/privacy',
+            url: 'https://winalyze.it/privacy/',
+          },
+          terms: {
+            route: '/auth/legal/terms',
+            url: 'https://winalyze.it/terms/',
+          },
+        },
+      },
+      locale: 'it',
+      plan_id: 'bronze',
+      username: 'User123',
+    });
+    expect(typeof meta.legal_consent.accepted_at).toBe('string');
+    expect(mockReplace).toHaveBeenCalledWith({
+      pathname: '/auth/check-email',
+      params: { email: 'user@example.com', mode: 'signup' },
+    });
+  });
+});

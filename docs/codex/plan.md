@@ -15,3 +15,11 @@
 - Open follow-ups: `none`
 - Next recommended step: `BUNDLE-28 Core Observability And App Lib Hygiene`
 - Scope notes: Recovery-only rerun after accidental local loss of the `BUNDLE-04` route-resolver changes; restored only the bundle wrappers, shared resolver, scoped test, and bundle journal entries.
+
+## 2026-04-04 - BUNDLE-05 Post-Completion Plan
+
+- Bundle: `BUNDLE-05 Leagues Routing Flags`
+- Outcome: completed and journaled in `status.md`
+- Open follow-ups: `none`
+- Next recommended step: `BUNDLE-28 Core Observability And App Lib Hygiene`
+- Scope notes: Recovery-only rerun after accidental local loss of the `BUNDLE-05` leagues routing-flag enforcement; restored only the leagues tab/layout gating, direct-route fallbacks, scoped route test, and bundle journal entries.

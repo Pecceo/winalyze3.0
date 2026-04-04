@@ -91,3 +91,14 @@
   - Verified the repaired workflows no longer reference `jest-junit`
   - Ran local smoke commands for the repaired `module:*` workflow entries
 - Residual follow-ups: Unrelated pre-existing module failures can still surface when the repaired workflows execute, but the immediate missing-script and missing-reporter failures covered by `AUD-0010` and `AUD-0011` are restored.
+
+## 2026-04-04 - BUNDLE-05 Leagues Routing Flags
+
+- Status: completed
+- Findings closed in bundle scope: `AUD-0038`.
+- Key changes: Restored the existing `leagues_quotes` and `leagues_search` enforcement at leagues tab registration and direct-route runtime boundaries, so disabled `quotes` and `research` routes no longer mount their live screens and a focused route-level regression test now covers the OFF/ON behavior.
+- Validation:
+  - Ran `npx eslint "app/league/[id]/(tabs)/_layout.tsx" "app/league/[id]/(tabs)/quotes.tsx" "app/league/[id]/(tabs)/research.tsx" "app/league/[id]/(tabs)/__tests__/routing-flags.route.test.tsx"`
+  - Ran `$env:JEST_COVERAGE_SCOPE='app/league/[id]/(tabs)'; npx jest --config jest.config.cjs --runInBand --runTestsByPath "app/league/[id]/(tabs)/__tests__/routing-flags.route.test.tsx"`
+  - Verified `quotes` and `research` tabs disappear when their flags are OFF and direct route access renders an explicit disabled fallback instead of mounting the live screens.
+- Residual follow-ups: `none`.

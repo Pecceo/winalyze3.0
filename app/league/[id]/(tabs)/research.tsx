@@ -6,8 +6,10 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { useLeagueContext } from '@/app-lib/league/LeagueContext';
 import { LeagueTabFrame } from '@/app-lib/league/LeagueTabFrame';
+import { isLeaguesSearchEnabled } from '@/core/flags';
 import { leagueTokens } from '@/modules/leagues/detail/constants/tokens';
 import { ResearchScreen } from '@/modules/leagues/research';
+import { AppEmptyState } from '@/shared/ui/states';
 
 const ui = StyleSheet.create({
   invalidText: { color: leagueTokens.colors.textDim },
@@ -18,6 +20,17 @@ export default function ResearchRoute() {
   const league = useLeagueContext();
   const leagueId = league?.leagueId;
   const seasonId = league?.leagueData?.season ?? null;
+
+  if (!isLeaguesSearchEnabled()) {
+    return (
+      <LeagueTabFrame>
+        <View style={ui.invalidWrap}>
+          <AppEmptyState title="Funzione temporaneamente disabilitata" />
+        </View>
+      </LeagueTabFrame>
+    );
+  }
+
   return (
     <LeagueTabFrame>
       {leagueId ? (

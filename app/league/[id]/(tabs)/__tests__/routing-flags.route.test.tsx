@@ -1,0 +1,195 @@
+/* eslint-disable @typescript-eslint/no-require-imports, react/display-name */
+import { render } from '@testing-library/react-native';
+import React from 'react';
+
+import LayoutRoute from '../_layout';
+import QuotesRoute from '../quotes';
+import ResearchRoute from '../research';
+
+const mockUseLeagueContext = jest.fn();
+const mockIsLeaguesQuotesEnabled = jest.fn();
+const mockIsLeaguesSearchEnabled = jest.fn();
+const mockUseSupabaseAuth = jest.fn();
+const mockIsMinorFromBirthDate = jest.fn();
+
+jest.mock('@/app-lib/league/LeagueContext', () => ({
+  useLeagueContext: () => mockUseLeagueContext(),
+}));
+
+jest.mock('@/app-lib/league/LeagueTabFrame', () => ({
+  LeagueTabFrame: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}));
+
+jest.mock('@/core/flags', () => ({
+  isLeaguesQuotesEnabled: () => mockIsLeaguesQuotesEnabled(),
+  isLeaguesSearchEnabled: () => mockIsLeaguesSearchEnabled(),
+}));
+
+jest.mock('@/core/auth/SupabaseAuthProvider', () => ({
+  useSupabaseAuth: () => mockUseSupabaseAuth(),
+}));
+
+jest.mock('@/core/utils/birthDate', () => ({
+  isMinorFromBirthDate: (...args: [string | null]) => mockIsMinorFromBirthDate(...args),
+}));
+
+jest.mock('@/core/theme', () => {
+  const { createElement } = require('react');
+  const { Text: RNText, View: RNView } = require('react-native');
+  const Text = (props: { children?: unknown; [key: string]: unknown }) =>
+    createElement(RNText, props, props.children);
+  const Box = (props: { children?: unknown; [key: string]: unknown }) =>
+    createElement(RNView, props, props.children);
+  const theme = {
+    colors: {
+      accent: '#00ff88',
+      black: '#000000',
+      border: '#111111',
+      surfaceAlt: '#222222',
+      textMuted: '#999999',
+      textPrimary: '#ffffff',
+      transparent: 'transparent',
+    },
+    spacing: {
+      xs: 4,
+      sm: 8,
+      md: 12,
+      lg: 16,
+    },
+    radius: {
+      md: 8,
+    },
+    font: {
+      body: 14,
+      label: 16,
+    },
+    textVariants: {
+      tabLabel: {
+        fontFamily: 'System',
+        fontSize: 12,
+      },
+    },
+  };
+  return {
+    theme,
+    useAppTheme: () => theme,
+    Text,
+    Box,
+  };
+});
+
+jest.mock('@/src/modules/leagues/detail/i18n/register', () => ({
+  ld: (_k: string, fallback: string) => fallback,
+}));
+
+jest.mock('@react-navigation/material-top-tabs', () => ({
+  createMaterialTopTabNavigator: () => ({ Navigator: jest.fn() }),
+}));
+
+jest.mock('expo-router', () => {
+  const { createElement } = require('react');
+  const { Text, View } = require('react-native');
+  const MockTabs = ({ children }: { children: React.ReactNode }) =>
+    createElement(View, { testID: 'league.tabs.layout' }, children);
+  MockTabs.Screen = ({ name, options }: { name: string; options?: { title?: string } }) =>
+    createElement(Text, { testID: `league.tab.${name}` }, options?.title ?? name);
+  return {
+    withLayoutContext: () => MockTabs,
+  };
+});
+
+jest.mock('@/modules/leagues/quotes', () => ({
+  QuotesScreen: ({ leagueId }: { leagueId: string }) => {
+    const { Text } = require('react-native');
+
+    return <Text testID="quotes.screen">{leagueId}</Text>;
+  },
+}));
+
+jest.mock('@/modules/leagues/research', () => ({
+  ResearchScreen: ({ leagueId, seasonId }: { leagueId: string; seasonId: number | null }) => {
+    const { Text } = require('react-native');
+
+    return <Text testID="research.screen">{`${leagueId}:${seasonId ?? 'none'}`}</Text>;
+  },
+}));
+
+describe('league routing flags', () => {
+  beforeEach(() => {
+    mockUseLeagueContext.mockReturnValue({
+      leagueId: '24',
+      leagueData: {
+        subType: 'domestic',
+        season: 2025,
+        backgroundColor: '#102A9C',
+        textColor: '#F0F3FF',
+      },
+    });
+    mockIsLeaguesQuotesEnabled.mockReturnValue(true);
+    mockIsLeaguesSearchEnabled.mockReturnValue(true);
+    mockUseSupabaseAuth.mockReturnValue({
+      loading: false,
+      user: { birthDate: '1990-01-01' },
+    });
+    mockIsMinorFromBirthDate.mockReturnValue(false);
+  });
+
+  it('mounts quotes and research tabs when both flags are on', () => {
+    const { getByTestId } = render(<LayoutRoute />);
+
+    expect(getByTestId('league.tab.quotes')).toBeTruthy();
+    expect(getByTestId('league.tab.research')).toBeTruthy();
+  });
+
+  it('omits the quotes tab when leagues_quotes is off', () => {
+    mockIsLeaguesQuotesEnabled.mockReturnValue(false);
+
+    const { queryByTestId } = render(<LayoutRoute />);
+
+    expect(queryByTestId('league.tab.quotes')).toBeNull();
+    expect(queryByTestId('league.tab.research')).toBeTruthy();
+  });
+
+  it('omits the research tab when leagues_search is off', () => {
+    mockIsLeaguesSearchEnabled.mockReturnValue(false);
+
+    const { queryByTestId } = render(<LayoutRoute />);
+
+    expect(queryByTestId('league.tab.research')).toBeNull();
+    expect(queryByTestId('league.tab.quotes')).toBeTruthy();
+  });
+
+  it('blocks direct quotes route access with a disabled fallback when leagues_quotes is off', () => {
+    mockIsLeaguesQuotesEnabled.mockReturnValue(false);
+
+    const { getByTestId, getByText, queryByTestId } = render(<QuotesRoute />);
+
+    expect(getByTestId('empty-state')).toBeTruthy();
+    expect(getByText('Funzione temporaneamente disabilitata')).toBeTruthy();
+    expect(queryByTestId('quotes.screen')).toBeNull();
+  });
+
+  it('preserves direct quotes route behavior when leagues_quotes is on', () => {
+    const { getByTestId, queryByTestId } = render(<QuotesRoute />);
+
+    expect(getByTestId('quotes.screen')).toBeTruthy();
+    expect(queryByTestId('empty-state')).toBeNull();
+  });
+
+  it('blocks direct research route access with a disabled fallback when leagues_search is off', () => {
+    mockIsLeaguesSearchEnabled.mockReturnValue(false);
+
+    const { getByTestId, getByText, queryByTestId } = render(<ResearchRoute />);
+
+    expect(getByTestId('empty-state')).toBeTruthy();
+    expect(getByText('Funzione temporaneamente disabilitata')).toBeTruthy();
+    expect(queryByTestId('research.screen')).toBeNull();
+  });
+
+  it('preserves direct research route behavior when leagues_search is on', () => {
+    const { getByTestId, queryByTestId } = render(<ResearchRoute />);
+
+    expect(getByTestId('research.screen')).toBeTruthy();
+    expect(queryByTestId('empty-state')).toBeNull();
+  });
+});

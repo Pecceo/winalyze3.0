@@ -4,6 +4,7 @@ import React from 'react';
 import { StyleSheet } from 'react-native';
 
 import { useLeagueContext } from '@/app-lib/league/LeagueContext';
+import { isLeaguesQuotesEnabled, isLeaguesSearchEnabled } from '@/core/flags';
 import { useAppTheme } from '@/core/theme';
 import { ld } from '@/src/modules/leagues/detail/i18n/register';
 
@@ -36,6 +37,8 @@ export default function LeagueTabsLayout() {
   const league = useLeagueContext();
   const normalizedSubType = (league?.leagueData?.subType ?? '').trim().toLowerCase();
   const isDomesticCup = normalizedSubType === 'domestic_cup';
+  const quotesEnabled = isLeaguesQuotesEnabled();
+  const researchEnabled = isLeaguesSearchEnabled();
   const backgroundColor = normalizeHexColor(league?.leagueData?.backgroundColor);
   const textColor = normalizeHexColor(league?.leagueData?.textColor);
   const activeTint = textColor ?? theme.colors.textPrimary;
@@ -86,10 +89,12 @@ export default function LeagueTabsLayout() {
         name="predictions"
         options={{ title: ld('tabs.predictions', 'Pronostici') }}
       />
-      {!isDomesticCup ? (
+      {!isDomesticCup && researchEnabled ? (
         <TopTabs.Screen name="research" options={{ title: ld('tabs.research', 'Ricerca') }} />
       ) : null}
-      <TopTabs.Screen name="quotes" options={{ title: ld('tabs.quotes', 'Quote') }} />
+      {quotesEnabled ? (
+        <TopTabs.Screen name="quotes" options={{ title: ld('tabs.quotes', 'Quote') }} />
+      ) : null}
     </TopTabs>
   );
 }

@@ -1,7 +1,7 @@
 // File: src/modules/leagues/predictions/services/queries.helpers.ts
 // Description: Pure helper utilities for leagues/predictions query orchestration.
 
-import type { MarketLikeSelectionTelemetry, PredictionCard } from './engine';
+import type { MarketLikeSelectionTelemetry, PlayerPositionGroup, PredictionCard } from './engine';
 
 const FINAL_STATUSES = new Set(['FT', 'AET', 'PEN']);
 const DEFAULT_GK_POSITION_ID = 24;
@@ -67,11 +67,18 @@ export type PlayerPer90Row = {
   key_passes_per90?: number | null;
   tackles_per90?: number | null;
   fouls_per90?: number | null;
+  fouls_drawn_per90?: number | null;
+  interceptions_per90?: number | null;
   passes_per90?: number | null;
   accurate_passes_percentage_per90?: number | null;
+  successful_dribbles_per90?: number | null;
+  duels_won_per90?: number | null;
+  aerials_won_per90?: number | null;
+  offsides_per90?: number | null;
   yellow_cards_per90?: number | null;
   saves_per90?: number | null;
   expected_goals_per90?: number | null;
+  expected_assists_per90?: number | null;
   player?: {
     id?: number | null;
     display_name?: string | null;
@@ -95,11 +102,18 @@ export type PlayerRecentRow = {
   key_passes?: number | null;
   tackles?: number | null;
   fouls?: number | null;
+  fouls_drawn?: number | null;
+  interceptions?: number | null;
   passes?: number | null;
   accurate_passes_percentage?: number | null;
+  successful_dribbles?: number | null;
+  duels_won?: number | null;
+  aerials_won?: number | null;
+  offsides?: number | null;
   yellow_cards?: number | null;
   saves?: number | null;
   expected_goals?: number | null;
+  expected_assists?: number | null;
 };
 
 export type PlayerCandidate = {
@@ -110,6 +124,7 @@ export type PlayerCandidate = {
   teamName: string;
   isStarter: boolean;
   isGoalkeeper: boolean;
+  positionGroup?: PlayerPositionGroup;
 };
 
 export type MinimalFixtureContext = {
@@ -218,6 +233,12 @@ export function normalizeLineupCandidates(params: {
       isGoalkeeper: isGoalkeeperCandidate({
         positionId: asNumberNullable(row.player?.position_id),
       }),
+      positionGroup: resolvePlayerPositionGroup(
+        asNumberNullable(row.player?.position_id),
+        isGoalkeeperCandidate({
+          positionId: asNumberNullable(row.player?.position_id),
+        }),
+      ),
     });
   }
 
@@ -278,6 +299,19 @@ export function isGoalkeeperCandidate(params: {
   return false;
 }
 
+export function resolvePlayerPositionGroup(
+  positionId?: number | null,
+  isGoalkeeper = false,
+): PlayerPositionGroup {
+  if (isGoalkeeper) return 'gk';
+  const safePositionId = asNumberNullable(positionId);
+  if (safePositionId === DEFAULT_GK_POSITION_ID || safePositionId === 1) return 'gk';
+  if ([2, 3, 4, 5, 6, 17, 18].includes(safePositionId ?? -1)) return 'def';
+  if ([7, 8, 9, 10, 19, 20, 21].includes(safePositionId ?? -1)) return 'mid';
+  if ([11, 12, 13, 14, 15, 16, 22, 23].includes(safePositionId ?? -1)) return 'att';
+  return 'unknown';
+}
+
 export function summarizeRecentRows(rows: PlayerRecentRow[]) {
   const sampleMatches = rows.length;
 
@@ -294,10 +328,17 @@ export function summarizeRecentRows(rows: PlayerRecentRow[]) {
     key_passes: 0,
     tackles: 0,
     fouls: 0,
+    fouls_drawn: 0,
+    interceptions: 0,
     passes: 0,
+    successful_dribbles: 0,
+    duels_won: 0,
+    aerials_won: 0,
+    offsides: 0,
     yellow_cards: 0,
     saves: 0,
     xg: 0,
+    xa: 0,
   };
 
   const passPctValues: number[] = [];
@@ -308,10 +349,17 @@ export function summarizeRecentRows(rows: PlayerRecentRow[]) {
     totals.key_passes += asNumber(row.key_passes, 0);
     totals.tackles += asNumber(row.tackles, 0);
     totals.fouls += asNumber(row.fouls, 0);
+    totals.fouls_drawn += asNumber(row.fouls_drawn, 0);
+    totals.interceptions += asNumber(row.interceptions, 0);
     totals.passes += asNumber(row.passes, 0);
+    totals.successful_dribbles += asNumber(row.successful_dribbles, 0);
+    totals.duels_won += asNumber(row.duels_won, 0);
+    totals.aerials_won += asNumber(row.aerials_won, 0);
+    totals.offsides += asNumber(row.offsides, 0);
     totals.yellow_cards += asNumber(row.yellow_cards, 0);
     totals.saves += asNumber(row.saves, 0);
     totals.xg += asNumber(row.expected_goals, 0);
+    totals.xa += asNumber(row.expected_assists, 0);
 
     const passPct = asNumberNullable(row.accurate_passes_percentage);
     if (passPct !== null) passPctValues.push(passPct);
@@ -323,10 +371,17 @@ export function summarizeRecentRows(rows: PlayerRecentRow[]) {
     key_passes?: number;
     tackles?: number;
     fouls?: number;
+    fouls_drawn?: number;
+    interceptions?: number;
     passes?: number;
+    successful_dribbles?: number;
+    duels_won?: number;
+    aerials_won?: number;
+    offsides?: number;
     yellow_cards?: number;
     saves?: number;
     xg?: number;
+    xa?: number;
   } = {};
   const minutes = totals.minutes;
   if (minutes > 0) {
@@ -335,10 +390,17 @@ export function summarizeRecentRows(rows: PlayerRecentRow[]) {
     recentPer90.key_passes = per90(totals.key_passes, minutes);
     recentPer90.tackles = per90(totals.tackles, minutes);
     recentPer90.fouls = per90(totals.fouls, minutes);
+    recentPer90.fouls_drawn = per90(totals.fouls_drawn, minutes);
+    recentPer90.interceptions = per90(totals.interceptions, minutes);
     recentPer90.passes = per90(totals.passes, minutes);
+    recentPer90.successful_dribbles = per90(totals.successful_dribbles, minutes);
+    recentPer90.duels_won = per90(totals.duels_won, minutes);
+    recentPer90.aerials_won = per90(totals.aerials_won, minutes);
+    recentPer90.offsides = per90(totals.offsides, minutes);
     recentPer90.yellow_cards = per90(totals.yellow_cards, minutes);
     recentPer90.saves = per90(totals.saves, minutes);
     recentPer90.xg = per90(totals.xg, minutes);
+    recentPer90.xa = per90(totals.xa, minutes);
   }
 
   const recentPct: { accurate_pass_pct?: number } = {};
@@ -376,13 +438,12 @@ export function resolveSettledActualValue(params: {
   playerRowsByKey: Map<string, PlayerRecentRow>;
 }) {
   const { card, context, matchStats, playerRowsByKey } = params;
+  const totalCards = sumMaybe(
+    sumMaybe(matchStats.yellow_cards_home, matchStats.yellow_cards_away),
+    sumMaybe(matchStats.red_cards_home, matchStats.red_cards_away),
+  );
 
-  if (card.scope === 'referee') {
-    const totalCards = sumMaybe(
-      sumMaybe(matchStats.yellow_cards_home, matchStats.yellow_cards_away),
-      sumMaybe(matchStats.red_cards_home, matchStats.red_cards_away),
-    );
-
+  if (card.scope === 'match') {
     if (card.marketKey === 'match_total_shots') {
       return sumMaybe(matchStats.shots_home, matchStats.shots_away);
     }
@@ -407,6 +468,19 @@ export function resolveSettledActualValue(params: {
     return null;
   }
 
+  if (card.scope === 'referee') {
+    if (card.marketKey === 'ref_match_fouls') {
+      return sumMaybe(matchStats.fouls_home, matchStats.fouls_away);
+    }
+    if (card.marketKey === 'ref_match_yellow_cards') {
+      return sumMaybe(matchStats.yellow_cards_home, matchStats.yellow_cards_away);
+    }
+    if (card.marketKey === 'ref_match_red_cards') {
+      return sumMaybe(matchStats.red_cards_home, matchStats.red_cards_away);
+    }
+    return null;
+  }
+
   if (card.scope === 'player') {
     if (typeof card.teamId !== 'number') return null;
     const row = playerRowsByKey.get(playerCandidateKey(card.entityId, card.teamId));
@@ -417,9 +491,20 @@ export function resolveSettledActualValue(params: {
     if (card.marketKey === 'player_shots_on_target') return asNumberNullable(row.shots_on_target);
     if (card.marketKey === 'player_tackles') return asNumberNullable(row.tackles);
     if (card.marketKey === 'player_fouls_committed') return asNumberNullable(row.fouls);
+    if (card.marketKey === 'player_fouls_drawn') return asNumberNullable(row.fouls_drawn);
+    if (card.marketKey === 'player_interceptions') return asNumberNullable(row.interceptions);
     if (card.marketKey === 'player_passes') return asNumberNullable(row.passes);
+    if (card.marketKey === 'player_key_passes') return asNumberNullable(row.key_passes);
+    if (card.marketKey === 'player_successful_dribbles') {
+      return asNumberNullable(row.successful_dribbles);
+    }
+    if (card.marketKey === 'player_duels_won') return asNumberNullable(row.duels_won);
+    if (card.marketKey === 'player_aerials_won') return asNumberNullable(row.aerials_won);
+    if (card.marketKey === 'player_offsides') return asNumberNullable(row.offsides);
     if (card.marketKey === 'player_yellow_card') return asNumberNullable(row.yellow_cards);
     if (card.marketKey === 'player_saves') return asNumberNullable(row.saves);
+    if (card.marketKey === 'player_xg') return asNumberNullable(row.expected_goals);
+    if (card.marketKey === 'player_xa') return asNumberNullable(row.expected_assists);
     return null;
   }
 
@@ -454,6 +539,18 @@ export function resolveSettledActualValue(params: {
   }
   if (card.marketKey === 'team_possession_pct') {
     return pickSideValue(matchStats.possession_home, matchStats.possession_away);
+  }
+  if (card.marketKey === 'team_xg') {
+    return pickSideValue(matchStats.expected_goals_home, matchStats.expected_goals_away);
+  }
+  if (card.marketKey === 'team_attacks') {
+    return pickSideValue(matchStats.attacks_home, matchStats.attacks_away);
+  }
+  if (card.marketKey === 'team_dangerous_attacks') {
+    return pickSideValue(matchStats.dangerous_attacks_home, matchStats.dangerous_attacks_away);
+  }
+  if (card.marketKey === 'team_crosses') {
+    return pickSideValue(matchStats.total_crosses_home, matchStats.total_crosses_away);
   }
   return null;
 }
@@ -499,17 +596,19 @@ export function formatTelemetryLine(line: number) {
   return (Math.round(line * 10) / 10).toFixed(1);
 }
 
-export function limitPredictionCards<T extends { scope: 'team' | 'player' | 'referee' }>(
+export function limitPredictionCards<T extends { scope: 'team' | 'player' | 'referee' | 'match' }>(
   cards: T[],
 ) {
-  const maxTotal = 600;
-  const maxPlayer = 420;
+  const maxTotal = 640;
+  const maxPlayer = 360;
   const maxTeam = 140;
-  const maxReferee = 40;
+  const maxMatch = 80;
+  const maxReferee = 60;
 
   const out: T[] = [];
   let playerCount = 0;
   let teamCount = 0;
+  let matchCount = 0;
   let refereeCount = 0;
 
   for (const card of cards) {
@@ -526,6 +625,13 @@ export function limitPredictionCards<T extends { scope: 'team' | 'player' | 'ref
       if (teamCount >= maxTeam) continue;
       out.push(card);
       teamCount += 1;
+      continue;
+    }
+
+    if (card.scope === 'match') {
+      if (matchCount >= maxMatch) continue;
+      out.push(card);
+      matchCount += 1;
       continue;
     }
 

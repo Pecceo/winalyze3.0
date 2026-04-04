@@ -1,4 +1,4 @@
-import { renderHook, waitFor } from '@testing-library/react-native';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
 
 import { isLeaguesPredictionsEnabled } from '@/core/flags';
 import {
@@ -11,10 +11,6 @@ import {
   resetLeaguePredictionsBackfillStateForTests,
   useLeaguePredictions,
 } from '../hooks/useLeaguePredictions';
-import {
-  backfillCompletedLeaguePredictions,
-  backfillCompletedPredictionsGlobal,
-} from '../services/queries';
 import { mapPredictionFixtures } from '../services/schemas';
 
 jest.mock('@/core/flags', () => ({
@@ -24,22 +20,6 @@ jest.mock('@/modules/leagues/matchday/hooks/useMatchdayMatches', () => ({
   useRounds: jest.fn(),
   useDefaultRound: jest.fn(),
   useFixtures: jest.fn(),
-}));
-jest.mock('../services/queries', () => ({
-  backfillCompletedLeaguePredictions: jest.fn(async () => ({
-    processed: 0,
-    generated: 0,
-    skipped: 0,
-    failed: 0,
-  })),
-  backfillCompletedPredictionsGlobal: jest.fn(async () => ({
-    leagues: 0,
-    failedLeagues: 0,
-    processed: 0,
-    generated: 0,
-    skipped: 0,
-    failed: 0,
-  })),
 }));
 jest.mock('../services/schemas', () => ({
   mapPredictionFixtures: jest.fn((rows: unknown[]) => rows),
@@ -96,69 +76,65 @@ describe('useLeaguePredictions', () => {
     await waitFor(() => expect(fallback.result.current.round).toBe('1'));
   });
 
-  test('resets selected round when current round is no longer present', async () => {
-    let rounds = ['1', '2'];
+  test('resets selected round when current round is no longer present and exposes neighbours', async () => {
+    let rounds = ['1', '2', '3'];
     (useRounds as jest.Mock).mockImplementation(() => queryMock<string[]>(rounds));
     (useDefaultRound as jest.Mock).mockReturnValue(queryMock<string | null>('2'));
 
     const hook = renderHook(
       ({ leagueId }: { leagueId: string }) => useLeaguePredictions(leagueId),
-      {
-        initialProps: { leagueId: '39' },
-      },
+      { initialProps: { leagueId: '39' } },
     );
 
     await waitFor(() => expect(hook.result.current.round).toBe('2'));
+    expect(hook.result.current.prevRound).toBe('1');
+    expect(hook.result.current.nextRound).toBe('3');
+
+    act(() => {
+      hook.result.current.setRound('3');
+    });
+    expect(hook.result.current.round).toBe('3');
 
     rounds = ['5'];
     hook.rerender({ leagueId: '39' });
     await waitFor(() => expect(hook.result.current.round).toBe('5'));
+    expect(hook.result.current.prevRound).toBeUndefined();
+    expect(hook.result.current.nextRound).toBeUndefined();
   });
 
-  test('triggers global backfill only once across hook mounts', async () => {
-    renderHook(() => useLeaguePredictions('39'));
-    renderHook(() => useLeaguePredictions('39'));
+  test('maps fixtures and aggregates refetch without runtime backfill side effects', async () => {
+    const roundsRefetch = jest.fn(async () => ({ data: ['1'] }));
+    const defaultRoundRefetch = jest.fn(async () => ({ data: '1' }));
+    const fixturesRefetch = jest.fn(async () => ({ data: [{ id: 91 }] }));
 
-    await waitFor(() => {
-      expect(backfillCompletedPredictionsGlobal).toHaveBeenCalledTimes(1);
+    (useRounds as jest.Mock).mockReturnValue(
+      queryMock<string[]>(['1'], {
+        refetch: roundsRefetch,
+      }),
+    );
+    (useDefaultRound as jest.Mock).mockReturnValue(
+      queryMock<string | null>('1', {
+        refetch: defaultRoundRefetch,
+      }),
+    );
+    (useFixtures as jest.Mock).mockReturnValue(
+      queryMock([{ id: 91 }], {
+        refetch: fixturesRefetch,
+      }),
+    );
+
+    const hook = renderHook(() => useLeaguePredictions('39'));
+
+    await waitFor(() => expect(hook.result.current.round).toBe('1'));
+    expect(hook.result.current.fixtures).toEqual([{ id: 91 }]);
+    expect(mapPredictionFixtures).toHaveBeenCalledWith([{ id: 91 }]);
+
+    await act(async () => {
+      await hook.result.current.refetch();
     });
-  });
 
-  test('retries global backfill on next mount after rejection', async () => {
-    (backfillCompletedPredictionsGlobal as jest.Mock)
-      .mockRejectedValueOnce(new Error('global-fail'))
-      .mockResolvedValueOnce({
-        leagues: 1,
-        failedLeagues: 0,
-        processed: 1,
-        generated: 1,
-        skipped: 0,
-        failed: 0,
-      });
-
-    const first = renderHook(() => useLeaguePredictions('39'));
-    await waitFor(() => expect(backfillCompletedPredictionsGlobal).toHaveBeenCalledTimes(1));
-    first.unmount();
-
-    renderHook(() => useLeaguePredictions('39'));
-    await waitFor(() => expect(backfillCompletedPredictionsGlobal).toHaveBeenCalledTimes(2));
-  });
-
-  test('triggers per-league backfill with numeric league id and retries after rejection', async () => {
-    (backfillCompletedLeaguePredictions as jest.Mock)
-      .mockRejectedValueOnce(new Error('league-fail'))
-      .mockResolvedValueOnce({
-        processed: 2,
-        generated: 1,
-        skipped: 1,
-        failed: 0,
-      });
-
-    const first = renderHook(() => useLeaguePredictions('39'));
-    await waitFor(() => expect(backfillCompletedLeaguePredictions).toHaveBeenCalledWith(39));
-    first.unmount();
-
-    renderHook(() => useLeaguePredictions('39'));
-    await waitFor(() => expect(backfillCompletedLeaguePredictions).toHaveBeenCalledTimes(2));
+    expect(roundsRefetch).toHaveBeenCalledTimes(1);
+    expect(defaultRoundRefetch).toHaveBeenCalledTimes(1);
+    expect(fixturesRefetch).toHaveBeenCalledTimes(1);
   });
 });

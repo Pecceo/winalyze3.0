@@ -75,7 +75,7 @@ function keyFromCard(card: PredictionCard) {
 }
 
 function isScope(value: string | null): value is Scope {
-  return value === 'team' || value === 'player' || value === 'referee';
+  return value === 'team' || value === 'player' || value === 'referee' || value === 'match';
 }
 
 function chooseLatestRow(

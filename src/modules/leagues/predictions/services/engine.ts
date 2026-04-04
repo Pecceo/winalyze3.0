@@ -1,6 +1,21 @@
 // File: src/modules/leagues/predictions/services/engine.ts
-// Description: Pure prediction engine for leagues/predictions (team + player + referee).
+// Description: Pure prediction engine for leagues/predictions.
 // Responsibility: Transform statistical packs into UI-ready prediction cards.
+
+import {
+  getPredictionMarketDefinition,
+  getPredictionMarketDefinitionsByScope,
+} from './marketRegistry';
+import type {
+  MatchMarketDefinition,
+  PlayerMarketDefinition,
+  PlayerPositionGroup,
+  PredictionScope,
+  RefereeMarketDefinition,
+  TeamMarketDefinition,
+} from './marketRegistry';
+
+export type { PlayerPositionGroup, PredictionScope } from './marketRegistry';
 
 export type TeamSide = 'home' | 'away';
 
@@ -12,7 +27,11 @@ export type TeamMarketKey =
   | 'team_offsides'
   | 'team_cards_yellow'
   | 'team_cards_red'
-  | 'team_possession_pct';
+  | 'team_possession_pct'
+  | 'team_xg'
+  | 'team_attacks'
+  | 'team_dangerous_attacks'
+  | 'team_crosses';
 
 export type PlayerMarketKey =
   | 'player_shots'
@@ -21,9 +40,21 @@ export type PlayerMarketKey =
   | 'player_fouls_committed'
   | 'player_passes'
   | 'player_yellow_card'
-  | 'player_saves';
+  | 'player_saves'
+  | 'player_key_passes'
+  | 'player_interceptions'
+  | 'player_fouls_drawn'
+  | 'player_successful_dribbles'
+  | 'player_duels_won'
+  | 'player_aerials_won'
+  | 'player_offsides'
+  | 'player_xg'
+  | 'player_xa';
 
 export type RefereeMarketKey =
+  | 'ref_match_fouls'
+  | 'ref_match_yellow_cards'
+  | 'ref_match_red_cards'
   | 'match_total_shots'
   | 'match_total_shots_on_target'
   | 'match_total_corners'
@@ -32,7 +63,20 @@ export type RefereeMarketKey =
   | 'match_total_cards'
   | 'match_total_tackles';
 
-export type PredictionMarketKey = TeamMarketKey | PlayerMarketKey | RefereeMarketKey;
+export type MatchMarketKey =
+  | 'match_total_shots'
+  | 'match_total_shots_on_target'
+  | 'match_total_corners'
+  | 'match_total_fouls'
+  | 'match_total_offsides'
+  | 'match_total_cards'
+  | 'match_total_tackles';
+
+export type PredictionMarketKey =
+  | TeamMarketKey
+  | PlayerMarketKey
+  | RefereeMarketKey
+  | MatchMarketKey;
 
 type ModelKind = 'count' | 'percent';
 type TeamStatKey =
@@ -56,13 +100,31 @@ type PlayerStatKey =
   | 'key_passes'
   | 'tackles'
   | 'fouls'
+  | 'interceptions'
+  | 'fouls_drawn'
   | 'passes'
   | 'accurate_pass_pct'
   | 'yellow_cards'
   | 'saves'
-  | 'xg';
+  | 'successful_dribbles'
+  | 'duels_won'
+  | 'aerials_won'
+  | 'offsides'
+  | 'xg'
+  | 'xa';
 
 type RefStatKey =
+  | 'fouls_total'
+  | 'yellow_cards_total'
+  | 'red_cards_total'
+  | 'shots_total'
+  | 'shots_on_target_total'
+  | 'corners_total'
+  | 'offsides_total'
+  | 'cards_total'
+  | 'tackles_total';
+
+type MatchStatKey =
   | 'shots_total'
   | 'shots_on_target_total'
   | 'corners_total'
@@ -74,7 +136,7 @@ export type PredictionDirection = 'over' | 'under';
 
 export type PredictionCard = {
   id: string;
-  scope: 'team' | 'player' | 'referee';
+  scope: PredictionScope | 'team' | 'player' | 'referee' | 'match';
   marketKey: PredictionMarketKey;
   fixtureId: number;
   entityId: number;
@@ -132,6 +194,7 @@ export interface PlayerPack {
   teamId: number;
   teamName: string;
   isGoalkeeper?: boolean;
+  positionGroup?: PlayerPositionGroup;
   sampleMatches: number;
   expectedMinutes: number;
   priorPer90: Partial<Record<PlayerStatKey, number>>;
@@ -147,6 +210,14 @@ export interface RefereePack {
   matchesCount: number;
   base: Partial<Record<RefStatKey, number>>;
   teamAdjusted: Partial<Record<RefStatKey, number>>;
+}
+
+export interface MatchPack {
+  matchId: number;
+  matchLabel: string;
+  sampleMatches: number;
+  base: Partial<Record<MatchStatKey, number>>;
+  teamAdjusted: Partial<Record<MatchStatKey, number>>;
 }
 
 type TeamMarketDef = {
@@ -355,9 +426,11 @@ export function generateTeamPredictionCards(params: {
   const cards: PredictionCard[] = [];
   const sampleWeight = clamp(team.sampleMatches / 10, 0, 1);
 
-  for (const market of TEAM_MARKETS) {
-    const priorVal = safeNum(team.prior[market.statKey]);
-    const recentVal = safeNum(team.recent[market.statKey]);
+  for (const market of getPredictionMarketDefinitionsByScope(
+    'team',
+  ) as readonly TeamMarketDefinition[]) {
+    const priorVal = safeNum(team.prior[market.statKey as TeamStatKey]);
+    const recentVal = safeNum(team.recent[market.statKey as TeamStatKey]);
     const hasPrior = Number.isFinite(priorVal);
     const hasRecent = Number.isFinite(recentVal);
     if (!hasPrior && !hasRecent) continue;
@@ -382,8 +455,7 @@ export function generateTeamPredictionCards(params: {
         ? clamp(expectedRaw, 0, 100)
         : clamp(expectedRaw * refereeFactor, 0, 999);
     const marketLikePolicy = resolveMarketLikePolicy(market.key);
-    const minLine = dynamicMinLineFromExpected(expected);
-    const lambdaLines = buildLambdaLines(expected, market.model, minLine);
+    const lambdaLines = market.lines.filter((line) => line >= market.minLine);
     if (!lambdaLines.length) continue;
     const probabilities =
       market.model === 'count'
@@ -461,11 +533,18 @@ export function generatePlayerPredictionCards(params: {
     140,
   );
 
-  for (const market of PLAYER_MARKETS) {
+  for (const market of getPredictionMarketDefinitionsByScope(
+    'player',
+  ) as readonly PlayerMarketDefinition[]) {
     if (market.key === 'player_saves' && !player.isGoalkeeper) continue;
+    if (market.playerAffinities?.length) {
+      if (!player.positionGroup || !market.playerAffinities.includes(player.positionGroup)) {
+        continue;
+      }
+    }
 
-    const priorValCount = safeNum(player.priorPer90[market.statKey]);
-    const recentValCount = safeNum(player.recentPer90[market.statKey]);
+    const priorValCount = safeNum(player.priorPer90[market.statKey as PlayerStatKey]);
+    const recentValCount = safeNum(player.recentPer90[market.statKey as PlayerStatKey]);
 
     const refereeFactor =
       market.statKey === 'fouls'
@@ -502,8 +581,7 @@ export function generatePlayerPredictionCards(params: {
     if (market.model === 'percent' && expectedPasses < minTrials) continue;
     const expected = market.model === 'count' ? expectedCount : expectedPct;
     const marketLikePolicy = resolveMarketLikePolicy(market.key);
-    const minLine = dynamicMinLineFromExpected(expected);
-    const lambdaLines = buildLambdaLines(expected, market.model, minLine);
+    const lambdaLines = market.lines.filter((line) => line >= market.minLine);
     if (!lambdaLines.length) continue;
     const probabilities =
       market.model === 'count'
@@ -554,7 +632,7 @@ export function generatePlayerPredictionCards(params: {
         title:
           market.key === 'player_yellow_card'
             ? `${player.playerName}: Ammonito · Prob. ${formatProbability(prob)}`
-            : `${player.playerName}: ${market.label} ${direction} ${formatLine(line, market.model)} · Prob. ${formatProbability(prob)}`,
+            : `${player.playerName}: ${formatDirectionLabel(direction)} ${formatLine(line, market.model)} ${market.label.toLowerCase()} · Prob. ${formatProbability(prob)}`,
         subtitle:
           market.model === 'percent'
             ? `Atteso ${Math.round(expected)}% · Conf ${confidence}%`
@@ -576,9 +654,11 @@ export function generateRefereePredictionCards(params: {
   const { fixtureId, referee, onMarketLikeTelemetry } = params;
   const cards: PredictionCard[] = [];
 
-  for (const market of REFEREE_MARKETS) {
-    const base = safeNum(referee.base[market.statKey]);
-    const adjusted = safeNum(referee.teamAdjusted[market.statKey]);
+  for (const market of getPredictionMarketDefinitionsByScope(
+    'referee',
+  ) as readonly RefereeMarketDefinition[]) {
+    const base = safeNum(referee.base[market.statKey as RefStatKey]);
+    const adjusted = safeNum(referee.teamAdjusted[market.statKey as RefStatKey]);
     const hasPrior = Number.isFinite(base);
     const hasRecent = Number.isFinite(adjusted);
     if (!hasPrior && !hasRecent) continue;
@@ -589,8 +669,7 @@ export function generateRefereePredictionCards(params: {
 
     const expected = blend(base, adjusted, 0.55);
     const marketLikePolicy = resolveMarketLikePolicy(market.key);
-    const minLine = dynamicMinLineFromExpected(expected);
-    const lambdaLines = buildLambdaLines(expected, 'count', minLine);
+    const lambdaLines = market.lines.filter((line) => line >= market.minLine);
     if (!lambdaLines.length) continue;
     const probabilities = probOverLinesCount(expected, lambdaLines, getCountDispersion(market.key));
     const candidates = selectDirectionalLineCandidates({
@@ -619,6 +698,81 @@ export function generateRefereePredictionCards(params: {
         marketKey: market.key,
         fixtureId,
         entityId: referee.refereeId,
+        direction,
+        line,
+        expected,
+        prob,
+        confidence,
+        title: `${formatDirectionLabel(direction)} ${formatLine(line, 'count')} ${market.label} · Prob. ${formatProbability(prob)}`,
+        subtitle: `Atteso ${formatCount(expected)} · Conf ${confidence}%`,
+        reasons,
+        tags: [...buildTags(prob, confidence, direction), ...(lowSample ? ['low_sample'] : [])],
+      });
+    }
+  }
+
+  return cards;
+}
+
+export function generateMatchPredictionCards(params: {
+  fixtureId: number;
+  match: MatchPack;
+  onMarketLikeTelemetry?: (event: MarketLikeSelectionTelemetry) => void;
+}): PredictionCard[] {
+  const { fixtureId, match, onMarketLikeTelemetry } = params;
+  const cards: PredictionCard[] = [];
+
+  for (const market of getPredictionMarketDefinitionsByScope(
+    'match',
+  ) as readonly MatchMarketDefinition[]) {
+    const base = safeNum(match.base[market.statKey as MatchStatKey]);
+    const adjusted = safeNum(match.teamAdjusted[market.statKey as MatchStatKey]);
+    const hasPrior = Number.isFinite(base);
+    const hasRecent = Number.isFinite(adjusted);
+    if (!hasPrior && !hasRecent) continue;
+
+    const minSampleMatches = getMinSampleMatches('match', market.key, 'count');
+    const lowSample = match.sampleMatches < minSampleMatches;
+    if (lowSample && !hasPrior) continue;
+
+    const expected = blend(base, adjusted, 0.55);
+    const marketLikePolicy = resolveMarketLikePolicy(market.key);
+    const lambdaLines = market.lines.filter((line) => line >= market.minLine);
+    if (!lambdaLines.length) continue;
+    const probabilities = probOverLinesCount(expected, lambdaLines, getCountDispersion(market.key));
+    const candidates = selectDirectionalLineCandidates({
+      scope: 'match',
+      marketKey: market.key,
+      lines: lambdaLines,
+      overProbabilities: probabilities,
+      marketLikePolicy,
+      expected,
+      ...(onMarketLikeTelemetry ? { onMarketLikeTelemetry } : {}),
+    });
+
+    const reasons = [
+      `Fixture: ${match.matchLabel}`,
+      `Baseline squadre: ${formatCount(base)}`,
+      `Trend aggregato: ${formatCount(adjusted)}`,
+      `Campione utile: ${match.sampleMatches} match`,
+      `Atteso modello: ${formatCount(expected)}`,
+    ].filter((reason) => !reason.includes('NaN'));
+
+    for (const candidate of candidates) {
+      const { line, prob, direction } = candidate;
+      const confidence = computeConfidence({
+        hasPrior,
+        hasRecent,
+        probability: prob,
+        sampleMatches: Math.min(match.sampleMatches, 16),
+      });
+
+      cards.push({
+        id: `${market.key}:${fixtureId}:${match.matchId}:na:${direction}:${line}`,
+        scope: 'match',
+        marketKey: market.key,
+        fixtureId,
+        entityId: match.matchId,
         direction,
         line,
         expected,
@@ -847,12 +1001,21 @@ function selectDirectionalLineCandidates(params: {
 }
 
 function resolveMarketLikePolicy(marketKey: PredictionMarketKey) {
-  const targetProb =
-    MARKET_LIKE_TARGET_PROB_OVERRIDES[marketKey] ?? MARKET_LIKE_DEFAULT_TARGET_PROB;
+  const definition = getPredictionMarketDefinition(marketKey);
+  if (!definition) {
+    const targetProb =
+      MARKET_LIKE_TARGET_PROB_OVERRIDES[marketKey] ?? MARKET_LIKE_DEFAULT_TARGET_PROB;
+    return {
+      targetProb: clamp(targetProb, 0, 1),
+      targetTolerance: clamp(MARKET_LIKE_DEFAULT_TOLERANCE, 0, 0.5),
+      minLine: MARKET_LIKE_DYNAMIC_MIN_LINE_FLOOR,
+    } satisfies ResolvedMarketLikePolicy;
+  }
+
   return {
-    targetProb: clamp(targetProb, 0, 1),
-    targetTolerance: clamp(MARKET_LIKE_DEFAULT_TOLERANCE, 0, 0.5),
-    minLine: MARKET_LIKE_DYNAMIC_MIN_LINE_FLOOR,
+    targetProb: clamp(definition.targetProb, 0, 1),
+    targetTolerance: clamp(definition.targetTolerance, 0, 0.5),
+    minLine: definition.minLine,
   } satisfies ResolvedMarketLikePolicy;
 }
 
@@ -862,27 +1025,17 @@ function dynamicMinLineFromExpected(expected: number) {
 }
 
 export function dynamicMinLineMatchTotalOffsides(expected: number) {
-  return dynamicMinLineFromExpected(expected);
+  const marketFloor = resolveMarketLikePolicy('match_total_offsides')?.minLine ?? 2.5;
+  return Math.max(marketFloor, dynamicMinLineFromExpected(expected));
 }
 
 function getAllowedDirections(
-  scope: PredictionCard['scope'],
+  _scope: PredictionCard['scope'],
   marketKey: PredictionMarketKey,
 ): PredictionDirection[] {
-  if (marketKey.includes('red_cards') || marketKey.includes('cards_red')) return ['over'];
-  if (
-    scope === 'player' &&
-    (marketKey === 'player_shots' ||
-      marketKey === 'player_shots_on_target' ||
-      marketKey === 'player_tackles' ||
-      marketKey === 'player_fouls_committed' ||
-      marketKey === 'player_yellow_card' ||
-      marketKey === 'player_saves' ||
-      marketKey.includes('red'))
-  ) {
-    return ['over'];
-  }
-  return ['over', 'under'];
+  const definition = getPredictionMarketDefinition(marketKey);
+  if (!definition) return ['over', 'under'];
+  return definition.directionPolicy === 'over-only' ? ['over'] : ['over', 'under'];
 }
 
 function formatDirectionLabel(direction: PredictionDirection) {
@@ -1402,37 +1555,52 @@ function sortedUniqueIntegers(values: number[]) {
 function getCountDispersion(marketKey: PredictionMarketKey): number {
   switch (marketKey) {
     case 'team_shots':
+    case 'match_total_shots':
     case 'team_corners':
+    case 'match_total_corners':
     case 'player_passes':
+    case 'ref_match_fouls':
+    case 'team_attacks':
       return 1.2;
     case 'team_shots_on_target':
     case 'team_fouls':
-      return 1.25;
+    case 'match_total_shots_on_target':
+    case 'match_total_tackles':
+    case 'team_dangerous_attacks':
+    case 'team_crosses':
+      return 1.28;
     case 'team_offsides':
+    case 'player_offsides':
+    case 'match_total_offsides':
       return 1.35;
     case 'team_cards_yellow':
+    case 'ref_match_yellow_cards':
     case 'player_shots':
     case 'player_tackles':
     case 'player_fouls_committed':
+    case 'player_key_passes':
+    case 'player_interceptions':
+    case 'player_fouls_drawn':
+    case 'player_duels_won':
+    case 'player_aerials_won':
     case 'match_total_cards':
       return 1.45;
     case 'team_cards_red':
+    case 'ref_match_red_cards':
     case 'player_yellow_card':
     case 'player_saves':
       return 1.9;
     case 'player_shots_on_target':
-      return 1.5;
+    case 'player_successful_dribbles':
+      return 1.55;
+    case 'team_xg':
+    case 'player_xg':
+    case 'player_xa':
+      return 1.65;
     case 'match_total_fouls':
-    case 'match_total_shots':
-    case 'match_total_corners':
-      return 1.2;
-    case 'match_total_shots_on_target':
-    case 'match_total_tackles':
-      return 1.3;
-    case 'match_total_offsides':
-      return 1.2;
+      return 1.25;
     default:
-      return 1.2;
+      return 1.25;
   }
 }
 
@@ -1441,17 +1609,19 @@ function getMinSampleMatches(
   marketKey: PredictionMarketKey,
   model: ModelKind,
 ): number {
-  if (scope === 'referee') return 4;
+  const definition = getPredictionMarketDefinition(marketKey);
+  if (definition) return definition.minSampleMatches;
+  if (scope === 'referee') return 5;
   if (model === 'percent') return 4;
   if (marketKey.includes('red')) return 5;
   return 3;
 }
 
 function getMinExpectedMinutesForMarket(marketKey: PlayerMarketKey): number {
-  if (marketKey === 'player_passes') return 40;
-  if (marketKey === 'player_yellow_card') return 30;
+  const definition = getPredictionMarketDefinition(marketKey);
+  if (definition && definition.scope === 'player') return definition.minExpectedMinutes;
   if (marketKey === 'player_saves') return 55;
-  return 25;
+  return 30;
 }
 
 function getMinTrialsForMarket(_marketKey: PredictionMarketKey): number {

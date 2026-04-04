@@ -127,3 +127,11 @@
 - Open follow-ups: rebuild the app and rerun the final real-device auth smoke if we want a fresh operational confirmation after recovery
 - Next recommended step: review the restored thread scope and stop; no further write bundle is required inside this recovery thread
 - Scope notes: Recovery-only rerun after accidental local loss in this thread; restored the BUNDLE-20/21/22 local artifacts and merged the BUNDLE-22 auth/register fixes without overwriting the later consent additions already present in the repo.
+
+## 2026-04-04 - BUNDLE-24 Post-Completion Plan
+
+- Bundle: `BUNDLE-24 Leagues Predictions Quality Overhaul`
+- Outcome: completed and journaled in `status.md`
+- Open follow-ups: real-fixture smoke test for market distribution, `3-5` pick diversity, and live `match` vs `referee` labeling
+- Next recommended step: review the restored bundle scope on real fixtures and stop; no broader write bundle is required inside this recovery thread
+- Scope notes: Recovery-only rerun after accidental local loss in this thread; restored only the `src/modules/leagues/predictions` runtime, targeted prediction docs/tests, and bundle journals without touching unrelated modules. The historical scope migration `supabase/migrations/20260403_0004_predictions_match_scope.sql` was already applied live by the user on `2026-04-03`.

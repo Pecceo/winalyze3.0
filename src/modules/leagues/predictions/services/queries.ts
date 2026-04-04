@@ -8,10 +8,12 @@ import type { FixturePredictionPayload } from '../types';
 
 import { calibratePredictionCards } from './calibratorStore';
 import {
+  generateMatchPredictionCards,
   generatePlayerPredictionCards,
   generateRefereePredictionCards,
   generateTeamPredictionCards,
   sortPredictionCards,
+  type MatchPack,
   type PredictionCard,
   type PlayerPack,
   type RefereePack,
@@ -42,6 +44,7 @@ import {
   normalizeLineupCandidates,
   pickPlayerName,
   playerCandidateKey,
+  resolvePlayerPositionGroup,
   resolveSettledActualValue,
   roundProbability,
   setIfNumber,
@@ -62,12 +65,12 @@ const IN_QUERY_CHUNK_SIZE = 160;
 const MAX_PLAYERS_PER_TEAM_FROM_LINEUP = 11;
 const MAX_PLAYERS_PER_TEAM_FALLBACK = 8;
 const FINAL_STATUSES = new Set(['FT', 'AET', 'PEN']);
-const SELECTOR_P_MIN = 0.58;
-const SELECTOR_C_MIN = 60;
-const SELECTOR_SCORE_MIN = 0.62;
-const SELECTOR_DELTA_FROM_BEST = 0.08;
-const SELECTOR_DIVERSITY_LAMBDA = 0.35;
-const SELECTOR_MAX_SAFETY = 50;
+const SELECTOR_P_MIN = 0.57;
+const SELECTOR_C_MIN = 58;
+const SELECTOR_SCORE_MIN = 0.58;
+const SELECTOR_DELTA_FROM_BEST = 0.16;
+const SELECTOR_DIVERSITY_LAMBDA = 0.22;
+const SELECTOR_MAX_SAFETY = 5;
 
 type FixtureContext = {
   fixtureId: number;
@@ -156,14 +159,19 @@ export async function getFixturePredictionCards(
         onMarketLikeTelemetry: marketLikeTelemetry.consume,
       }),
     ),
-  ];
-  cards.push(
-    ...generateRefereePredictionCards({
+    ...(refereeContext.pack
+      ? generateRefereePredictionCards({
+          fixtureId: context.fixtureId,
+          referee: refereeContext.pack,
+          onMarketLikeTelemetry: marketLikeTelemetry.consume,
+        })
+      : []),
+    ...generateMatchPredictionCards({
       fixtureId: context.fixtureId,
-      referee: matchPack,
+      match: matchPack,
       onMarketLikeTelemetry: marketLikeTelemetry.consume,
     }),
-  );
+  ];
 
   const nonZeroProbability = cards.filter((card) => roundProbability(card.prob) > 0);
   const calibration = await calibratePredictionCards(client, nonZeroProbability);
@@ -177,8 +185,8 @@ export async function getFixturePredictionCards(
     deltaFromBest: SELECTOR_DELTA_FROM_BEST,
     diversityLambda: SELECTOR_DIVERSITY_LAMBDA,
     maxSafety: SELECTOR_MAX_SAFETY,
-    softMaxByScope: { team: 16, player: 24, referee: 10 },
-    scopePenaltyWeight: 0.12,
+    softMaxByScope: { team: 2, player: 2, referee: 1, match: 2 },
+    scopePenaltyWeight: 0.2,
   });
 
   const emissionIdByCardId = await persistPredictionEmissions(
@@ -495,13 +503,13 @@ function buildMatchTotalsPack(
   context: FixtureContext,
   homePack: TeamPack,
   awayPack: TeamPack,
-): RefereePack {
+): MatchPack {
   const priorHomeCards = sumMaybe(homePack.prior.yellow_cards, homePack.prior.red_cards);
   const priorAwayCards = sumMaybe(awayPack.prior.yellow_cards, awayPack.prior.red_cards);
   const recentHomeCards = sumMaybe(homePack.recent.yellow_cards, homePack.recent.red_cards);
   const recentAwayCards = sumMaybe(awayPack.recent.yellow_cards, awayPack.recent.red_cards);
 
-  const base: RefereePack['base'] = {};
+  const base: MatchPack['base'] = {};
   setIfNumber(base, 'shots_total', sumMaybe(homePack.prior.shots, awayPack.prior.shots));
   setIfNumber(
     base,
@@ -514,7 +522,7 @@ function buildMatchTotalsPack(
   setIfNumber(base, 'cards_total', sumMaybe(priorHomeCards, priorAwayCards));
   setIfNumber(base, 'tackles_total', sumMaybe(homePack.prior.tackles, awayPack.prior.tackles));
 
-  const teamAdjusted: RefereePack['teamAdjusted'] = {};
+  const teamAdjusted: MatchPack['teamAdjusted'] = {};
   setIfNumber(teamAdjusted, 'shots_total', sumMaybe(homePack.recent.shots, awayPack.recent.shots));
   setIfNumber(
     teamAdjusted,
@@ -540,9 +548,9 @@ function buildMatchTotalsPack(
   );
 
   return {
-    refereeId: context.fixtureId,
-    refereeName: `${homePack.teamName} vs ${awayPack.teamName}`,
-    matchesCount: Math.max(homePack.sampleMatches, awayPack.sampleMatches, 1),
+    matchId: context.fixtureId,
+    matchLabel: `${homePack.teamName} vs ${awayPack.teamName}`,
+    sampleMatches: Math.max(homePack.sampleMatches, awayPack.sampleMatches, 1),
     base,
     teamAdjusted,
   };
@@ -745,7 +753,7 @@ async function resolveFixturePlayers(
   let fallbackQuery = client
     .from('player_general_stats_per90')
     .select(
-      'player_id, team_id, minutes_played, season_id, saves_per90, player:players(id, display_name, name, image_path, position_id)',
+      'player_id, team_id, minutes_played, season_id, saves_per90, shots_total_per90, shots_on_target_per90, key_passes_per90, tackles_per90, fouls_per90, fouls_drawn_per90, interceptions_per90, passes_per90, accurate_passes_percentage_per90, successful_dribbles_per90, duels_won_per90, aerials_won_per90, offsides_per90, yellow_cards_per90, expected_goals_per90, expected_assists_per90, player:players(id, display_name, name, image_path, position_id)',
     )
     .eq('league_id', context.leagueId)
     .in('team_id', teamIds)
@@ -781,6 +789,13 @@ async function resolveFixturePlayers(
         positionId: asNumberNullable(row.player?.position_id),
         savesPer90: asNumberNullable(row.saves_per90),
       }),
+      positionGroup: resolvePlayerPositionGroup(
+        asNumberNullable(row.player?.position_id),
+        isGoalkeeperCandidate({
+          positionId: asNumberNullable(row.player?.position_id),
+          savesPer90: asNumberNullable(row.saves_per90),
+        }),
+      ),
     });
 
     byTeam.set(teamId, current);
@@ -829,6 +844,7 @@ async function buildPlayerPacks(
       teamId: candidate.teamId,
       teamName: candidate.teamName,
       isGoalkeeper: candidate.isGoalkeeper,
+      ...(candidate.positionGroup ? { positionGroup: candidate.positionGroup } : {}),
       sampleMatches: recent.sampleMatches,
       expectedMinutes: recent.expectedMinutes,
       priorPer90: prior.priorPer90,
@@ -919,7 +935,7 @@ async function fetchPlayersRecentByCandidate(
       let query = client
         .from('player_stats_match')
         .select(
-          'player_id, player_team_id, fixture_id, updated_at, minutes_played, shots_total, shots_on_target, key_passes, tackles, fouls, passes, accurate_passes_percentage, yellow_cards, saves, expected_goals, fixture:fixtures!inner(date, league_id, season_id)',
+          'player_id, player_team_id, fixture_id, updated_at, minutes_played, shots_total, shots_on_target, key_passes, tackles, fouls, fouls_drawn, interceptions, passes, accurate_passes_percentage, successful_dribbles, duels_won, aerials_won, offsides, yellow_cards, saves, expected_goals, expected_assists, fixture:fixtures!inner(date, league_id, season_id)',
         )
         .in('player_id', playerChunk)
         .in('player_team_id', teamIds)
@@ -988,132 +1004,127 @@ async function buildRefereeContext(
     return { pack: null, teamFactors };
   }
 
-  let fixturesQuery = client
-    .from('fixtures')
-    .select('id, home_team_id, away_team_id, date')
-    .eq('referee_id', context.refereeId)
-    .eq('league_id', context.leagueId)
-    .order('date', { ascending: false })
-    .limit(48);
+  const [{ data: refereeStatsRaw }, { data: teamStatsRaw }] = await Promise.all([
+    client
+      .from('referee_statistics')
+      .select(
+        'referee_id, matches_count, avg_fouls_per_match, avg_yellow_cards_per_match, avg_red_cards_per_match',
+      )
+      .eq('referee_id', context.refereeId)
+      .maybeSingle(),
+    client
+      .from('referee_team_statistics')
+      .select(
+        'team_id, matches_count, avg_fouls_total, avg_yellow_cards_total, avg_red_cards_total',
+      )
+      .eq('referee_id', context.refereeId)
+      .in('team_id', [context.homeTeamId, context.awayTeamId]),
+  ]);
 
-  if (context.seasonId) {
-    fixturesQuery = fixturesQuery.eq('season_id', context.seasonId);
-  }
-  if (context.date) {
-    fixturesQuery = fixturesQuery.lt('date', context.date);
-  }
+  const refereeStats = (refereeStatsRaw ?? null) as {
+    referee_id?: number | null;
+    matches_count?: number | null;
+    avg_fouls_per_match?: number | null;
+    avg_yellow_cards_per_match?: number | null;
+    avg_red_cards_per_match?: number | null;
+  } | null;
+  const teamStats = (Array.isArray(teamStatsRaw) ? teamStatsRaw : []) as Array<{
+    team_id?: number | null;
+    matches_count?: number | null;
+    avg_fouls_total?: number | null;
+    avg_yellow_cards_total?: number | null;
+    avg_red_cards_total?: number | null;
+  }>;
 
-  const { data: refereeFixturesRaw } = await fixturesQuery;
-  const refereeFixtures = (
-    Array.isArray(refereeFixturesRaw) ? refereeFixturesRaw : []
-  ) as TeamFixtureRow[];
-  const fixtureIds = refereeFixtures
-    .map((fixture) => asNumberNullable(fixture.id))
-    .filter((fixtureId): fixtureId is number => fixtureId !== null);
+  const matchesCount = Math.max(asNumber(refereeStats?.matches_count, 0), 0);
+  const baseFouls = asNumberNullable(refereeStats?.avg_fouls_per_match);
+  const baseYellows = asNumberNullable(refereeStats?.avg_yellow_cards_per_match);
+  const baseReds = asNumberNullable(refereeStats?.avg_red_cards_per_match);
 
-  if (fixtureIds.length === 0) {
-    return { pack: null, teamFactors };
-  }
+  for (const row of teamStats) {
+    const teamId = asNumberNullable(row.team_id);
+    if (teamId === null || !teamFactors[teamId]) continue;
 
-  const fixtureById = new Map<number, TeamFixtureRow>();
-  for (const fixture of refereeFixtures) {
-    const fixtureId = asNumberNullable(fixture.id);
-    if (fixtureId === null) continue;
-    fixtureById.set(fixtureId, fixture);
-  }
-
-  const { data: statsRowsRaw } = await client
-    .from('match_statistics')
-    .select(
-      'fixture_id, fouls_home, fouls_away, yellow_cards_home, yellow_cards_away, red_cards_home, red_cards_away',
-    )
-    .in('fixture_id', fixtureIds);
-
-  const statsRows = (Array.isArray(statsRowsRaw) ? statsRowsRaw : []) as MatchStatRow[];
-
-  const totals = {
-    fouls: 0,
-    yellow_cards: 0,
-    red_cards: 0,
-  };
-
-  const teamSamples: Record<
-    number,
-    { fouls: number[]; yellow_cards: number[]; red_cards: number[] }
-  > = {
-    [context.homeTeamId]: { fouls: [], yellow_cards: [], red_cards: [] },
-    [context.awayTeamId]: { fouls: [], yellow_cards: [], red_cards: [] },
-  };
-
-  let matchesCount = 0;
-  for (const row of statsRows) {
-    const fixtureId = asNumberNullable(row.fixture_id);
-    if (fixtureId === null) continue;
-
-    const fixture = fixtureById.get(fixtureId);
-    if (!fixture) continue;
-
-    const homeTeamId = asNumberNullable(fixture.home_team_id);
-    const awayTeamId = asNumberNullable(fixture.away_team_id);
-
-    const foulsHome = asNumber(row.fouls_home, 0);
-    const foulsAway = asNumber(row.fouls_away, 0);
-    const yellowsHome = asNumber(row.yellow_cards_home, 0);
-    const yellowsAway = asNumber(row.yellow_cards_away, 0);
-    const redsHome = asNumber(row.red_cards_home, 0);
-    const redsAway = asNumber(row.red_cards_away, 0);
-
-    totals.fouls += foulsHome + foulsAway;
-    totals.yellow_cards += yellowsHome + yellowsAway;
-    totals.red_cards += redsHome + redsAway;
-    matchesCount += 1;
-
-    if (homeTeamId !== null && teamSamples[homeTeamId]) {
-      teamSamples[homeTeamId].fouls.push(foulsHome);
-      teamSamples[homeTeamId].yellow_cards.push(yellowsHome);
-      teamSamples[homeTeamId].red_cards.push(redsHome);
-    }
-    if (awayTeamId !== null && teamSamples[awayTeamId]) {
-      teamSamples[awayTeamId].fouls.push(foulsAway);
-      teamSamples[awayTeamId].yellow_cards.push(yellowsAway);
-      teamSamples[awayTeamId].red_cards.push(redsAway);
-    }
-  }
-
-  if (matchesCount === 0) {
-    return { pack: null, teamFactors };
-  }
-
-  const baseFouls = totals.fouls / matchesCount;
-  const baseYellows = totals.yellow_cards / matchesCount;
-  const baseReds = totals.red_cards / matchesCount;
-
-  for (const teamId of [context.homeTeamId, context.awayTeamId]) {
-    const sample = teamSamples[teamId];
-    if (!sample) continue;
-
-    const teamFouls = average(sample.fouls);
-    const teamYellows = average(sample.yellow_cards);
-    const teamReds = average(sample.red_cards);
-
-    const currentFactor = teamFactors[teamId] ?? { fouls: 1, yellow_cards: 1, red_cards: 1 };
     teamFactors[teamId] = {
       fouls:
-        teamFouls !== null && baseFouls > 0
-          ? clamp(teamFouls / baseFouls, 0.75, 1.35)
-          : currentFactor.fouls,
+        baseFouls !== null && baseFouls > 0
+          ? clamp(asNumber(row.avg_fouls_total, baseFouls) / baseFouls, 0.8, 1.25)
+          : 1,
       yellow_cards:
-        teamYellows !== null && baseYellows > 0
-          ? clamp(teamYellows / baseYellows, 0.75, 1.35)
-          : currentFactor.yellow_cards,
+        baseYellows !== null && baseYellows > 0
+          ? clamp(asNumber(row.avg_yellow_cards_total, baseYellows) / baseYellows, 0.8, 1.25)
+          : 1,
       red_cards:
-        teamReds !== null && baseReds > 0
-          ? clamp(teamReds / baseReds, 0.6, 1.6)
-          : currentFactor.red_cards,
+        baseReds !== null && baseReds > 0
+          ? clamp(asNumber(row.avg_red_cards_total, baseReds) / baseReds, 0.7, 1.35)
+          : 1,
     };
   }
 
-  return { pack: null, teamFactors };
+  if (matchesCount <= 0) {
+    return { pack: null, teamFactors };
+  }
+
+  const homeTeamStats = teamStats.find(
+    (row) => asNumberNullable(row.team_id) === context.homeTeamId,
+  );
+  const awayTeamStats = teamStats.find(
+    (row) => asNumberNullable(row.team_id) === context.awayTeamId,
+  );
+
+  const averageOrBase = (homeValue: number | null, awayValue: number | null, baseValue: number) => {
+    const values = [homeValue, awayValue].filter((value): value is number => value !== null);
+    if (!values.length) return baseValue;
+    return values.reduce((sum, value) => sum + value, 0) / values.length;
+  };
+
+  const hasBase = baseFouls !== null || baseYellows !== null || baseReds !== null;
+  if (!hasBase) {
+    return { pack: null, teamFactors };
+  }
+
+  return {
+    pack: {
+      refereeId: context.refereeId,
+      refereeName: `Referee ${context.refereeId}`,
+      matchesCount,
+      base: {
+        ...(baseFouls !== null ? { fouls_total: baseFouls } : {}),
+        ...(baseYellows !== null ? { yellow_cards_total: baseYellows } : {}),
+        ...(baseReds !== null ? { red_cards_total: baseReds } : {}),
+      },
+      teamAdjusted: {
+        ...(baseFouls !== null
+          ? {
+              fouls_total: averageOrBase(
+                asNumberNullable(homeTeamStats?.avg_fouls_total),
+                asNumberNullable(awayTeamStats?.avg_fouls_total),
+                baseFouls,
+              ),
+            }
+          : {}),
+        ...(baseYellows !== null
+          ? {
+              yellow_cards_total: averageOrBase(
+                asNumberNullable(homeTeamStats?.avg_yellow_cards_total),
+                asNumberNullable(awayTeamStats?.avg_yellow_cards_total),
+                baseYellows,
+              ),
+            }
+          : {}),
+        ...(baseReds !== null
+          ? {
+              red_cards_total: averageOrBase(
+                asNumberNullable(homeTeamStats?.avg_red_cards_total),
+                asNumberNullable(awayTeamStats?.avg_red_cards_total),
+                baseReds,
+              ),
+            }
+          : {}),
+      },
+    },
+    teamFactors,
+  };
 }
 
 async function settleFinalFixturePredictions(
@@ -1552,7 +1563,7 @@ async function fetchFixturePlayerStatsByKey(
       const { data } = await client
         .from('player_stats_match')
         .select(
-          'player_id, player_team_id, fixture_id, minutes_played, shots_total, shots_on_target, tackles, fouls, passes, yellow_cards, saves',
+          'player_id, player_team_id, fixture_id, minutes_played, shots_total, shots_on_target, key_passes, tackles, fouls, fouls_drawn, interceptions, passes, successful_dribbles, duels_won, aerials_won, offsides, yellow_cards, saves, expected_goals, expected_assists',
         )
         .eq('fixture_id', context.fixtureId)
         .in('player_id', chunk);

@@ -265,3 +265,14 @@
   - Ran `npm ls @react-native-community/datetimepicker --depth=0`
   - Verified the targeted recovery scope passed with `8` suites and `28` tests
 - Residual follow-ups: Rebuild and rerun the real-device auth smoke from this restored tree if we want a fresh operational confirmation; live Supabase email deliverability was not re-checked in this recovery run.
+
+## 2026-04-04 - BUNDLE-24 Leagues Predictions Quality Overhaul
+
+- Status: completed
+- Findings closed in bundle scope: `user-directed predictions market variety follow-up`, `user-directed trivial line floor cleanup`, `user-directed match-vs-referee scope correction`, `user-directed prediction runtime boundary cleanup`.
+- Key changes: Restored the `leagues/predictions` overhaul after accidental local loss by reapplying the typed market-registry flow, the `match` scope split for match totals, the role-aware quality-first selector and line floors, the no-auto-backfill hook behavior, the scoped migration/docs, and the targeted prediction tests.
+- Validation:
+  - Ran `npm run -s module:typecheck -- leagues-predictions`
+  - Ran `npx jest --coverage=false --runInBand src/modules/leagues/predictions/__tests__/engine.test.ts src/modules/leagues/predictions/__tests__/engine.internals.test.ts src/modules/leagues/predictions/__tests__/marketRegistry.test.ts src/modules/leagues/predictions/__tests__/selector.test.ts src/modules/leagues/predictions/__tests__/queries.fixture-flow.test.ts src/modules/leagues/predictions/__tests__/queries.backfill.test.ts src/modules/leagues/predictions/__tests__/queries.helpers.test.ts src/modules/leagues/predictions/__tests__/queries.internals.test.ts src/modules/leagues/predictions/__tests__/useLeaguePredictions.test.tsx src/modules/leagues/predictions/__tests__/calibratorStore.test.ts`
+  - Verified the targeted recovery scope passed with `10` suites and `45` tests
+- Residual follow-ups: Real-fixture smoke testing remains recommended to confirm live market distribution and pick quality after the restored bundle; the user already applied `supabase/migrations/20260403_0004_predictions_match_scope.sql` live on `2026-04-03`.

@@ -1,7 +1,7 @@
 // File: src/modules/leagues/predictions/hooks/useLeaguePredictions.ts
 // Description: Orchestrates next-round fixtures for leagues/predictions.
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { isLeaguesPredictionsEnabled } from '@/core/flags';
 import {
@@ -10,46 +10,15 @@ import {
   useRounds,
 } from '@/modules/leagues/matchday/hooks/useMatchdayMatches';
 
-import {
-  backfillCompletedLeaguePredictions,
-  backfillCompletedPredictionsGlobal,
-} from '../services/queries';
 import { mapPredictionFixtures } from '../services/schemas';
 
-type BackfillRuntimeState = {
-  globalBackfillStarted: boolean;
-};
-
-const BACKFILL_RUNTIME_STATE_KEY = '__LEAGUES_PREDICTIONS_BACKFILL_RUNTIME_STATE__';
-
-function getBackfillRuntimeState(): BackfillRuntimeState {
-  // Avoid shared mutable state during SSR: server-side calls get an ephemeral state.
-  if (typeof window === 'undefined') {
-    return { globalBackfillStarted: false };
-  }
-
-  const carrier = globalThis as typeof globalThis & {
-    [BACKFILL_RUNTIME_STATE_KEY]?: BackfillRuntimeState;
-  };
-  if (!carrier[BACKFILL_RUNTIME_STATE_KEY]) {
-    carrier[BACKFILL_RUNTIME_STATE_KEY] = { globalBackfillStarted: false };
-  }
-  return carrier[BACKFILL_RUNTIME_STATE_KEY];
-}
-
 export function resetLeaguePredictionsBackfillStateForTests() {
-  const carrier = globalThis as typeof globalThis & {
-    [BACKFILL_RUNTIME_STATE_KEY]?: BackfillRuntimeState;
-  };
-  if (carrier[BACKFILL_RUNTIME_STATE_KEY]) {
-    carrier[BACKFILL_RUNTIME_STATE_KEY].globalBackfillStarted = false;
-  }
+  // No-op after BUNDLE-24: runtime backfill side effects were removed from hook mount.
 }
 
 export function useLeaguePredictions(leagueId?: string) {
   const enabled = Boolean(leagueId) && isLeaguesPredictionsEnabled();
   const [selectedRound, setSelectedRound] = useState('');
-  const backfillStartedForLeagueRef = useRef<string | null>(null);
 
   const roundsQ = useRounds(leagueId, { enabled });
   const defaultRoundQ = useDefaultRound(leagueId, { enabled });
@@ -114,32 +83,6 @@ export function useLeaguePredictions(leagueId?: string) {
   const setRound = useCallback((round: string) => {
     setSelectedRound(round);
   }, []);
-
-  useEffect(() => {
-    if (!enabled) return;
-    const runtimeState = getBackfillRuntimeState();
-    if (runtimeState.globalBackfillStarted) return;
-
-    runtimeState.globalBackfillStarted = true;
-    void backfillCompletedPredictionsGlobal().catch(() => {
-      runtimeState.globalBackfillStarted = false;
-    });
-  }, [enabled]);
-
-  useEffect(() => {
-    if (!enabled || !leagueId) return;
-    const normalizedLeagueId = String(leagueId).trim();
-    if (!normalizedLeagueId) return;
-    if (backfillStartedForLeagueRef.current === normalizedLeagueId) return;
-
-    const leagueIdNumber = Math.trunc(Number(normalizedLeagueId));
-    if (!Number.isFinite(leagueIdNumber) || leagueIdNumber <= 0) return;
-
-    backfillStartedForLeagueRef.current = normalizedLeagueId;
-    void backfillCompletedLeaguePredictions(leagueIdNumber).catch(() => {
-      backfillStartedForLeagueRef.current = null;
-    });
-  }, [enabled, leagueId]);
 
   return {
     enabled,

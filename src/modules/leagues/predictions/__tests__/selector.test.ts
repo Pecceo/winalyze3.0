@@ -29,9 +29,9 @@ function mkCard(partial: Partial<PredictionCard>): PredictionCard {
   };
 }
 
-describe('predictions selector (adaptive)', () => {
-  test('returns at most safety cap', () => {
-    const cards = Array.from({ length: 120 }).map((_, index) =>
+describe('predictions selector (quality-first)', () => {
+  test('returns at most the quality-first safety cap by default', () => {
+    const cards = Array.from({ length: 40 }).map((_, index) =>
       mkCard({
         id: `card-${index}`,
         entityId: 1000 + index,
@@ -41,10 +41,10 @@ describe('predictions selector (adaptive)', () => {
     );
 
     const out = selectFinalPredictions(cards);
-    expect(out.length).toBeLessThanOrEqual(50);
+    expect(out.length).toBeLessThanOrEqual(5);
   });
 
-  test('removes contradictions on same family', () => {
+  test('removes contradictions on the same family', () => {
     const over = mkCard({
       id: 'over',
       scope: 'team',
@@ -78,7 +78,7 @@ describe('predictions selector (adaptive)', () => {
     expect(out[0]?.id).toBe('over');
   });
 
-  test('keeps only best line for same family and direction', () => {
+  test('keeps only the hardest best line for same family and direction', () => {
     const easyLine = mkCard({
       id: 'easy',
       scope: 'team',
@@ -88,8 +88,8 @@ describe('predictions selector (adaptive)', () => {
       side: 'away',
       direction: 'over',
       line: 4.5,
-      prob: 0.58,
-      confidence: 65,
+      prob: 0.63,
+      confidence: 70,
     });
     const hardLine = mkCard({
       id: 'hard',
@@ -100,8 +100,8 @@ describe('predictions selector (adaptive)', () => {
       side: 'away',
       direction: 'over',
       line: 5.5,
-      prob: 0.67,
-      confidence: 71,
+      prob: 0.63,
+      confidence: 70,
     });
 
     const out = selectFinalPredictions([easyLine, hardLine], undefined, {
@@ -114,7 +114,7 @@ describe('predictions selector (adaptive)', () => {
     expect(out.some((item) => item.id === 'easy')).toBe(false);
   });
 
-  test('quality-first can return zero picks when signals are weak', () => {
+  test('quality-first can still return zero picks when signals are weak', () => {
     const weakCards = Array.from({ length: 12 }).map((_, index) =>
       mkCard({
         id: `weak-${index}`,
@@ -127,7 +127,7 @@ describe('predictions selector (adaptive)', () => {
     expect(out.length).toBe(0);
   });
 
-  test('soft scope penalty avoids team monopoly when safety cap is tight', () => {
+  test('scope soft penalties prevent team monopoly and preserve variety', () => {
     const teamCards = Array.from({ length: 20 }).map((_, index) =>
       mkCard({
         id: `t-${index}`,
@@ -151,18 +151,29 @@ describe('predictions selector (adaptive)', () => {
         confidence: 79,
       }),
     );
+    const matchCards = Array.from({ length: 4 }).map((_, index) =>
+      mkCard({
+        id: `m-${index}`,
+        scope: 'match',
+        marketKey: 'match_total_shots',
+        entityId: 1,
+        prob: 0.68,
+        confidence: 78,
+      }),
+    );
 
-    const out = selectFinalPredictions([...teamCards, ...playerCards], undefined, {
+    const out = selectFinalPredictions([...teamCards, ...playerCards, ...matchCards], undefined, {
       minProb: 0.55,
       minConfidence: 0,
       minScore: 0,
       deltaFromBest: 0.3,
-      maxSafety: 6,
-      softMaxByScope: { team: 2, player: 4, referee: 2 },
+      maxSafety: 5,
+      softMaxByScope: { team: 1, player: 2, referee: 1, match: 2 },
       scopePenaltyWeight: 0.45,
     });
 
-    expect(out.length).toBeLessThanOrEqual(6);
+    expect(out.length).toBeLessThanOrEqual(5);
     expect(out.filter((item) => item.scope === 'player').length).toBeGreaterThan(0);
+    expect(out.filter((item) => item.scope === 'match').length).toBeGreaterThan(0);
   });
 });

@@ -1,5 +1,5 @@
 // File: src/modules/leagues/predictions/services/selector.ts
-// Description: Quality-adaptive selector for prediction cards (dedup + contradiction guard + diversification).
+// Description: Quality-first selector for prediction cards (dedup + contradiction guard + diversification).
 
 import type { PredictionCard } from './engine';
 
@@ -7,7 +7,7 @@ export type MarketOdds = {
   oddsDecimal?: number | null;
 };
 
-type ScopeCaps = { team: number; player: number; referee: number };
+type ScopeCaps = { team: number; player: number; referee: number; match: number };
 
 export type SelectorConfig = {
   minProb: number;
@@ -34,14 +34,14 @@ export type EnrichedPredictionCard = PredictionCard & {
 };
 
 const DEFAULT_CONFIG: SelectorConfig = {
-  minProb: 0.58,
-  minConfidence: 60,
-  minScore: 0.62,
-  deltaFromBest: 0.08,
-  diversityLambda: 0.35,
-  maxSafety: 50,
-  softMaxByScope: { team: 18, player: 22, referee: 10 },
-  scopePenaltyWeight: 0.08,
+  minProb: 0.57,
+  minConfidence: 58,
+  minScore: 0.58,
+  deltaFromBest: 0.16,
+  diversityLambda: 0.22,
+  maxSafety: 5,
+  softMaxByScope: { team: 2, player: 2, referee: 1, match: 2 },
+  scopePenaltyWeight: 0.2,
 };
 
 function clamp(value: number, min: number, max: number) {
@@ -66,16 +66,25 @@ function cardSimilarity(left: EnrichedPredictionCard, right: EnrichedPredictionC
 }
 
 function makeFamilyKey(card: PredictionCard) {
-  return [card.scope, card.marketKey, card.entityId, card.teamId ?? 'na', card.side ?? 'na'].join(
-    '|',
-  );
+  return [
+    card.fixtureId,
+    card.scope,
+    card.marketKey,
+    card.entityId,
+    card.teamId ?? 'na',
+    card.side ?? 'na',
+  ].join('|');
+}
+
+function lineDifficulty(card: PredictionCard) {
+  return card.direction === 'over' ? card.line : -card.line;
 }
 
 function baseScore(card: EnrichedPredictionCard): number {
   const probability = clamp(card.prob, 0, 1);
   const confidence = clamp(card.confidence / 100, 0, 1);
-  const lowSamplePenalty = card.tags.includes('low_sample') ? 0.04 : 0;
-  return clamp(0.78 * probability + 0.22 * confidence - lowSamplePenalty, 0, 1);
+  const lowSamplePenalty = card.tags.includes('low_sample') ? 0.05 : 0;
+  return clamp(0.76 * probability + 0.24 * confidence - lowSamplePenalty, 0, 1);
 }
 
 function dedupBestLine(cards: EnrichedPredictionCard[]): EnrichedPredictionCard[] {
@@ -84,7 +93,18 @@ function dedupBestLine(cards: EnrichedPredictionCard[]): EnrichedPredictionCard[
   for (const card of cards) {
     const key = `${card.familyKey}::${card.direction}`;
     const previous = bestByFamilyDirection.get(key);
-    if (!previous || (card.score ?? -1) > (previous.score ?? -1)) {
+    if (!previous) {
+      bestByFamilyDirection.set(key, card);
+      continue;
+    }
+
+    const previousScore = previous.score ?? 0;
+    const currentScore = card.score ?? 0;
+    if (currentScore > previousScore) {
+      bestByFamilyDirection.set(key, card);
+      continue;
+    }
+    if (currentScore === previousScore && lineDifficulty(card) > lineDifficulty(previous)) {
       bestByFamilyDirection.set(key, card);
     }
   }
@@ -131,6 +151,7 @@ function resolveConfig(config?: Partial<SelectorConfig>): SelectorConfig {
     team: Math.max(1, Math.trunc(resolved.softMaxByScope.team)),
     player: Math.max(1, Math.trunc(resolved.softMaxByScope.player)),
     referee: Math.max(1, Math.trunc(resolved.softMaxByScope.referee)),
+    match: Math.max(1, Math.trunc(resolved.softMaxByScope.match)),
   };
 
   return resolved;
@@ -156,8 +177,7 @@ function scopeSoftPenalty(
 function applyAdaptiveBand(cards: EnrichedPredictionCard[], deltaFromBest: number) {
   if (!cards.length) return [];
   const bestScore = cards[0]?.score ?? 0;
-  const floor = bestScore - deltaFromBest;
-  return cards.filter((card) => (card.score ?? 0) >= floor);
+  return cards.filter((card) => (card.score ?? 0) >= bestScore - deltaFromBest);
 }
 
 export function selectFinalPredictions(
@@ -195,25 +215,26 @@ export function selectFinalPredictions(
   const deduped = removeContradictions(dedupBestLine(enriched));
   deduped.sort((left, right) => (right.score ?? 0) - (left.score ?? 0));
 
-  const eligible = deduped.filter((card) => passesEligibility(card, effectiveConfig));
+  const eligible = applyAdaptiveBand(
+    deduped.filter((card) => passesEligibility(card, effectiveConfig)),
+    effectiveConfig.deltaFromBest,
+  );
   eligible.sort((left, right) => (right.score ?? 0) - (left.score ?? 0));
-
-  const adaptiveCandidates = applyAdaptiveBand(eligible, effectiveConfig.deltaFromBest);
-  adaptiveCandidates.sort((left, right) => (right.score ?? 0) - (left.score ?? 0));
 
   const picks: EnrichedPredictionCard[] = [];
   const countsByScope: Record<PredictionCard['scope'], number> = {
     team: 0,
     player: 0,
     referee: 0,
+    match: 0,
   };
 
-  while (picks.length < effectiveConfig.maxSafety && adaptiveCandidates.length > 0) {
+  while (picks.length < effectiveConfig.maxSafety && eligible.length > 0) {
     let bestIndex = -1;
     let bestMmr = Number.NEGATIVE_INFINITY;
 
-    for (let index = 0; index < adaptiveCandidates.length; index += 1) {
-      const candidate = adaptiveCandidates[index];
+    for (let index = 0; index < eligible.length; index += 1) {
+      const candidate = eligible[index];
       if (!candidate) continue;
 
       let maxSimilarity = 0;
@@ -233,16 +254,11 @@ export function selectFinalPredictions(
     }
 
     if (bestIndex < 0) break;
-    const chosen = adaptiveCandidates.splice(bestIndex, 1)[0];
+    const chosen = eligible.splice(bestIndex, 1)[0];
     if (!chosen) break;
 
     picks.push(
-      typeof chosen.score === 'number'
-        ? {
-            ...chosen,
-            selectionScore: chosen.score,
-          }
-        : chosen,
+      typeof chosen.score === 'number' ? { ...chosen, selectionScore: chosen.score } : chosen,
     );
     countsByScope[chosen.scope] += 1;
   }

@@ -1,111 +1,208 @@
-# Leagues Predictions v2.1 - Operativita Runtime
+# Leagues Predictions v2.4 - Quality-First Runtime
 
-## 1) Stato attuale
+## 1) Obiettivo runtime
 
-Pipeline runtime attiva (insights-only, senza odds):
+Il runtime `leagues/predictions` e stato riallineato a una logica quality-first:
 
-1. generazione card raw (`engine.ts`)
-2. calibrazione runtime da `prediction_calibrators` (`calibratorStore.ts`)
-3. selezione quality-adaptive (`selector.ts`, nessun minimo forzato)
-4. persistenza emissioni su `prediction_emissions`
-5. settlement push-aware su `prediction_settlements` (`actual == line -> void`)
+1. catalogo mercati centralizzato in un registry tipizzato
+2. scope separati tra `team`, `player`, `referee`, `match`
+3. line selection non triviale e coerente con il tipo di mercato
+4. shortlist finale diversificata da `3-5` pick per fixture
+5. nessun auto-backfill massivo al mount del hook mobile
 
-Policy market-like attiva su tutti i mercati:
+Il modulo continua a lavorare senza odds come motore di insights/predictions, ma ora evita sia i mercati compressi sempre sugli stessi output sia le linee troppo facili.
 
-- `minLine` non fissa per mercato: `minLine = max(1.5, floor(expected)-0.5)`
-- `targetTolerance` globale: `0.12`
-- `targetProb` default: `0.50`
-- override `targetProb`:
-  - `player_fouls_committed`: `0.55`
-  - `player_saves`: `0.55`
-  - `match_total_offsides`: `0.45`
+## 2) Registry come source of truth runtime
 
-Se nessuna linea è entro tolleranza, il mercato viene saltato (`skip`, no fallback legacy).
+La semantica dei mercati vive in:
 
-## 2) Parametri runtime selector (default)
+- `src/modules/leagues/predictions/services/marketRegistry.ts`
 
-- `minProb`: `0.58`
-- `minConfidence`: `60`
-- `minScore`: `0.62`
-- `deltaFromBest`: `0.08`
-- `diversityLambda`: `0.35`
-- `maxSafety`: `50` (guard-rail tecnico)
-- `softMaxByScope`: attivo via penalita, non blocco rigido
+Ogni market definition espone:
 
-## 3) Runbook manuale calibrazione
+- `scope`
+- `key`
+- `label`
+- `model`
+- `statKey`
+- `lines`
+- `directionPolicy`
+- `targetProb`
+- `targetTolerance`
+- `minLine`
+- `minSampleMatches`
+- `minExpectedMinutes` per i player market
+- `playerAffinities` per i player market
+- `marketDeveloperName` opzionale come reference layer verso `markets.developer_name`
 
-### 3.1 Training calibratori
+La tabella `markets` resta una fonte di coerenza naming e mapping, non il posto in cui codificare la logica runtime di linee, soglie, ruoli o distribuzioni.
+
+## 3) Scope semantics
+
+### `team`
+
+Mercati squadra alimentati da dati team-side:
+
+- `team_shots`
+- `team_shots_on_target`
+- `team_corners`
+- `team_fouls`
+- `team_offsides`
+- `team_cards_yellow`
+- `team_cards_red`
+- `team_possession_pct`
+- `team_xg`
+- `team_attacks`
+- `team_dangerous_attacks`
+- `team_crosses`
+
+### `player`
+
+Mercati player con affinita per ruolo e floor espliciti:
+
+- `player_shots`
+- `player_shots_on_target`
+- `player_tackles`
+- `player_fouls_committed`
+- `player_passes`
+- `player_yellow_card`
+- `player_saves`
+- `player_key_passes`
+- `player_interceptions`
+- `player_fouls_drawn`
+- `player_successful_dribbles`
+- `player_duels_won`
+- `player_aerials_won`
+- `player_offsides`
+- `player_xg`
+- `player_xa`
+
+### `referee`
+
+`referee` e riservato solo a mercati veramente arbitro-driven:
+
+- `ref_match_fouls`
+- `ref_match_yellow_cards`
+- `ref_match_red_cards`
+
+Questi mercati usano `referee_statistics` e `referee_team_statistics`. Non devono piu rappresentare i vecchi match totals aggregati dalle squadre.
+
+### `match`
+
+I totali partita vivono ora in uno scope dedicato:
+
+- `match_total_shots`
+- `match_total_shots_on_target`
+- `match_total_corners`
+- `match_total_fouls`
+- `match_total_offsides`
+- `match_total_cards`
+- `match_total_tackles`
+
+I record storici `match_total_*` sono stati riclassificati da `scope='referee'` a `scope='match'` tramite:
+
+- `supabase/migrations/20260403_0004_predictions_match_scope.sql`
+
+Nota operativa: la migration e gia stata applicata live il `2026-04-03`.
+
+## 4) Line selection e shortlist
+
+### 4.1 Policy per-market
+
+La selezione linea non usa piu solo il vecchio schema:
+
+- `minLine = max(1.5, floor(expected)-0.5)`
+- target unico vicino al `50%`
+
+Ora ogni mercato definisce nel registry:
+
+- floor minimo esplicito
+- `targetProb`
+- `targetTolerance`
+- `directionPolicy`
+
+Questo evita linee banali come `player_saves 0.5` e permette mercati piu credibili anche quando l'atteso e alto.
+
+### 4.2 Affinita ruolo-aware
+
+La shortlist player filtra i mercati in base al ruolo:
+
+- `gk`: soprattutto `player_saves`
+- `def` e `mid`: `player_tackles`, `player_interceptions`, `player_passes`, `player_fouls_committed`
+- `mid` e `att`: `player_key_passes`, `player_fouls_drawn`, `player_successful_dribbles`, `player_xa`
+- `att`: `player_shots`, `player_shots_on_target`, `player_offsides`, `player_xg`
+- `def`, `mid`, `att`: `player_duels_won` dove semanticamente sensato
+
+### 4.3 Selector finale
+
+Il selector finale e stato riallineato a una shortlist quality-first:
+
+- `minProb: 0.57`
+- `minConfidence: 58`
+- `minScore: 0.58`
+- `deltaFromBest: 0.16`
+- `diversityLambda: 0.22`
+- `maxSafety: 5`
+- `softMaxByScope: { team: 2, player: 2, referee: 1, match: 2 }`
+
+Obiettivo prodotto:
+
+- `3-5` pick finali per fixture
+- varieta reale di famiglie e scope
+- no dump di decine di card quasi duplicate
+
+## 5) Runtime vs offline prediction tables
+
+### Runtime-core
+
+Queste tabelle restano parte del runtime mobile:
+
+- `prediction_calibrators`
+- `prediction_emissions`
+- `prediction_settlements`
+
+### Offline / non-core runtime mobile
+
+Queste tabelle restano supportate ma sono classificate come pipeline/offline:
+
+- `odds_snapshots`
+- `prediction_calibration_buckets`
+- `dispersion_factors`
+- `model_params`
+- `processed_fixtures`
+- `prediction_ai`
+
+In questo pass non viene droppata nessuna tabella prediction. La linea guida e classificare e documentare prima di eliminare.
+
+## 6) Hook e backfill
+
+`src/modules/leagues/predictions/hooks/useLeaguePredictions.ts` non avvia piu:
+
+- `backfillCompletedPredictionsGlobal()` on mount
+- `backfillCompletedLeaguePredictions()` on mount
+
+Il hook deve limitarsi a rounds/fixtures/refetch UI.
+
+Il bulk backfill resta nel perimetro ops/script:
+
+- `scripts/train-calibrators.js`
+- `scripts/backtest.js`
+- funzioni esplicite di backfill chiamate solo quando richiesto dal flusso operativo
+
+## 7) Validazione bundle
+
+Comandi di riferimento per `BUNDLE-24`:
 
 ```bash
-# dry-run
-npm run predictions:train-calibrators -- --from YYYY-MM-DD --to YYYY-MM-DD --min-sample 120 --dry-run
-
-# apply
-npm run predictions:train-calibrators -- --from YYYY-MM-DD --to YYYY-MM-DD --min-sample 120
-```
-
-### 3.2 Check modello peggiorato
-
-```sql
-select count(*) as worse_models
-from prediction_calibrators
-where brier_after > brier_before;
-```
-
-Target operativo: `worse_models = 0` (o molto vicino a zero).
-
-### 3.3 Coverage calibrazione su nuove emissions
-
-```sql
-select
-  count(*) as emissions,
-  count(*) filter (where calibrator_id is not null and prob_cal is not null) as calibrated_rows,
-  round(
-    100.0 * count(*) filter (where calibrator_id is not null and prob_cal is not null)
-    / nullif(count(*), 0),
-    2
-  ) as calibrated_pct
-from prediction_emissions
-where created_at >= now() - interval '24 hours';
-```
-
-### 3.4 Backtest rapido (diagnostica)
-
-```bash
-node scripts/backtest.js --from YYYY-MM-DD --to YYYY-MM-DD
-```
-
-Controlli minimi:
-
-- `brier` vs `brier_raw` (atteso: `brier <= brier_raw` sui nuovi batch)
-- `hit_rate` solo diagnostico
-- `diagnostics.emissions_in_range` coerente col periodo
-
-## 4) Monitoraggio post-deploy
-
-Metriche da controllare 7-14 giorni:
-
-- Brier globale e per `(scope, market_key)`
-- push-rate (`outcome = void`) per mercati line-based
-- distribuzione picks per fixture (output variabile, non ridondante)
-- telemetria market-like:
-  - `marketLikeSkippedByTolerance`
-  - `marketLikeSelectedLineDistribution`
-
-Se skip-rate dei mercati critici è troppo alto:
-
-1. aumentare solo `targetTolerance` (es. `0.12 -> 0.18`)
-2. non abbassare `minLine` nei mercati critici
-
-## 5) Comandi utili
-
-```bash
-# typecheck modulo
 npm run -s module:typecheck -- leagues-predictions
-
-# test principali del modulo
-TMPDIR=/tmp npx jest src/modules/leagues/predictions/__tests__/engine.test.ts --config jest.config.cjs --coverage=false
-TMPDIR=/tmp npx jest src/modules/leagues/predictions/services/selector.test.ts --config jest.config.cjs --coverage=false
-TMPDIR=/tmp npx jest src/modules/leagues/predictions/services/calibratorStore.test.ts --config jest.config.cjs --coverage=false
-TMPDIR=/tmp npx jest src/modules/leagues/predictions/services/queries.settlement.test.ts --config jest.config.cjs --coverage=false
+npx jest --coverage=false --runInBand src/modules/leagues/predictions/__tests__/engine.test.ts src/modules/leagues/predictions/__tests__/engine.internals.test.ts src/modules/leagues/predictions/__tests__/marketRegistry.test.ts src/modules/leagues/predictions/__tests__/selector.test.ts src/modules/leagues/predictions/__tests__/queries.fixture-flow.test.ts src/modules/leagues/predictions/__tests__/queries.backfill.test.ts src/modules/leagues/predictions/__tests__/queries.helpers.test.ts src/modules/leagues/predictions/__tests__/queries.internals.test.ts src/modules/leagues/predictions/__tests__/useLeaguePredictions.test.tsx src/modules/leagues/predictions/__tests__/calibratorStore.test.ts
 ```
+
+## 8) Residual operational follow-up
+
+Dopo il restore locale del bundle, il controllo successivo consigliato e uno smoke test su fixture reali per verificare:
+
+- distribuzione reale dei mercati nelle `3-5` pick finali
+- assenza di linee triviali su mercati critici
+- labeling corretto `match` vs `referee`
+- qualita percepita del ranking finale su partite reali

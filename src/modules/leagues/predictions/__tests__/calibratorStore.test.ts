@@ -1,9 +1,17 @@
+import { logger } from '@/core/logger/logger';
+
 import {
   applyCalibrationToCards,
   buildRuntimeCalibrators,
   CalibratorStore,
 } from '../services/calibratorStore';
 import type { PredictionCard } from '../services/engine';
+
+jest.mock('@/core/logger/logger', () => ({
+  logger: {
+    error: jest.fn(),
+  },
+}));
 
 function mkCard(partial: Partial<PredictionCard>): PredictionCard {
   return {
@@ -27,13 +35,17 @@ function mkCard(partial: Partial<PredictionCard>): PredictionCard {
 }
 
 describe('calibrator store', () => {
-  test('buildRuntimeCalibrators picks latest model per key', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  test('buildRuntimeCalibrators picks latest model per key including match scope', () => {
     const map = buildRuntimeCalibrators(
       [
         {
           id: 1,
-          scope: 'team',
-          market_key: 'team_shots',
+          scope: 'match',
+          market_key: 'match_total_shots',
           kind: 'isotonic',
           sample_size: 240,
           trained_to: '2025-01-01',
@@ -45,8 +57,8 @@ describe('calibrator store', () => {
         },
         {
           id: 2,
-          scope: 'team',
-          market_key: 'team_shots',
+          scope: 'match',
+          market_key: 'match_total_shots',
           kind: 'isotonic',
           sample_size: 260,
           trained_to: '2025-02-01',
@@ -60,7 +72,7 @@ describe('calibrator store', () => {
       120,
     );
 
-    const calibrator = map.get('team|team_shots');
+    const calibrator = map.get('match|match_total_shots');
     expect(calibrator?.id).toBe(2);
     expect(calibrator?.isFallback).toBe(false);
     expect(calibrator?.calibrator.predict(0.4)).toBeCloseTo(0.8, 8);
@@ -176,7 +188,7 @@ describe('calibrator store', () => {
     expect(from).toHaveBeenCalledTimes(1);
   });
 
-  test('CalibratorStore handles load errors by returning empty map', async () => {
+  test('CalibratorStore handles load errors by returning empty map and logging through logger', async () => {
     const query = {
       order: jest.fn(),
       then: (resolve: (value: unknown) => unknown, reject: (reason: unknown) => unknown) =>
@@ -187,13 +199,18 @@ describe('calibrator store', () => {
     const client = {
       from: jest.fn(() => ({ select: jest.fn(() => query) })),
     } as never;
-    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => undefined);
 
     const store = new CalibratorStore({ ttlMs: 60_000, minSampleSize: 100 });
     const out = await store.getCalibrators(client);
 
     expect(out.size).toBe(0);
-    expect(errorSpy).toHaveBeenCalled();
-    errorSpy.mockRestore();
+    expect(logger.error).toHaveBeenCalledWith(
+      '[leagues.predictions.calibratorStore] loadFromDb failed',
+      expect.objectContaining({
+        relation: 'prediction_calibrators',
+        minSampleSize: 100,
+        error: 'db down',
+      }),
+    );
   });
 });

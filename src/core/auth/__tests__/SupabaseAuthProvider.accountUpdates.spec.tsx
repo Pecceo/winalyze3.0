@@ -5,6 +5,7 @@ import { Text } from 'react-native';
 import { SupabaseAuthProvider, useSupabaseAuth } from '../SupabaseAuthProvider';
 
 const mockSetLocale = jest.fn();
+const mockSetAnalyticsSession = jest.fn();
 const mockGetSession = jest.fn();
 const mockOnAuthStateChange = jest.fn();
 const mockSetSession = jest.fn();
@@ -20,6 +21,10 @@ jest.mock('expo-auth-session', () => ({
 
 jest.mock('@/core/i18n', () => ({
   setLocale: (...args: unknown[]) => mockSetLocale(...args),
+}));
+
+jest.mock('@/core/analytics/context', () => ({
+  setAnalyticsSession: (...args: unknown[]) => mockSetAnalyticsSession(...args),
 }));
 
 jest.mock('@/core/logger/logger', () => ({
@@ -87,6 +92,7 @@ describe('SupabaseAuthProvider account updates', () => {
   beforeEach(() => {
     latestAuth = null;
     mockSetLocale.mockReset();
+    mockSetAnalyticsSession.mockReset();
     mockGetSession.mockReset();
     mockOnAuthStateChange.mockReset();
     mockSetSession.mockReset();

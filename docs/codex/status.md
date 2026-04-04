@@ -291,3 +291,15 @@
   - Ran `npx jest --coverage=false --runInBand src/modules/leagues/predictions/__tests__/engine.test.ts src/modules/leagues/predictions/__tests__/marketRegistry.test.ts`
   - Verified the referee yellow-card title follow-up passed with `2` suites and `6` tests
 - Residual follow-ups: Real-fixture smoke testing remains recommended to confirm the live readability of the localized explanations and the final market distribution; full market-label localization can stay optional unless product wants translated market names too.
+
+## 2026-04-04 - BUNDLE-28 Core Observability And App-Lib Hygiene
+
+- Status: completed
+- Findings closed in bundle scope: `AUD-0026`, `AUD-0027`, `AUD-0028`.
+- Key changes: `src/core/queryClient.ts` now marks persistence ready only after a successful restore, logs observable warnings when encryption-key/bootstrap restore paths fail, and no longer leaves transient init failures in a permanently disabled state for later retries. `src/core/analytics/context.ts` now sources locale from the real i18n runtime helper and session metadata from the real Supabase session path by preferring the JWT `session_id` claim with a controlled `user.id` fallback. The dead shared artifacts cited by the audit were removed from runtime-facing `app-lib` paths by deleting `src/app-lib/hooks/useAsyncState.ts`, dropping its barrel export, and removing `src/app-lib/type_name.md`.
+- Validation:
+  - Ran `npx jest --config jest.config.cjs --runInBand --coverage=false --runTestsByPath "src/core/__tests__/queryClient.persistence.test.ts" "src/core/analytics/__tests__/context.test.ts" "src/core/auth/__tests__/SupabaseAuthProvider.accountUpdates.spec.tsx"`
+  - Ran `npx eslint "src/core/queryClient.ts" "src/core/analytics/context.ts" "src/core/__tests__/queryClient.persistence.test.ts" "src/core/analytics/__tests__/context.test.ts" "src/core/auth/SupabaseAuthProvider.tsx" "src/core/auth/__tests__/SupabaseAuthProvider.accountUpdates.spec.tsx" "src/app-lib/hooks/index.ts"`
+  - Verified `Get-ChildItem -Recurse 'C:\winalyze\src' -Include *.ts,*.tsx,*.md | Select-String -Pattern 'useAsyncState|type_name\.md'` returned no remaining runtime references
+  - Verified the targeted bundle scope passed with `3` suites and `6` tests
+- Residual follow-ups: `none`.

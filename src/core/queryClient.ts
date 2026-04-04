@@ -4,11 +4,21 @@ import { QueryClient } from '@tanstack/react-query';
 import type { Query } from '@tanstack/react-query';
 import * as SecureStore from 'expo-secure-store';
 
+import { logger } from '@/core/logger/logger';
+
 const PERSIST_KEY = 'rq-cache-v2';
 const PERSIST_BUSTER = 'v2';
 const PERSIST_MAX_AGE = 1000 * 60 * 60 * 24; // 24 ore
 const MMKV_ID = 'rq-cache';
 const ENCRYPTION_KEY_STORAGE = 'winalyze:mmkv:query-cache-key';
+type MMKVStorage = {
+  getString: (key: string) => string | null;
+  set: (key: string, value: string) => void;
+  delete: (key: string) => void;
+};
+type MMKVModule = {
+  MMKV: new (options: { id: string; encryptionKey?: string }) => MMKVStorage;
+};
 
 const PERSIST_LEAGUES_MODULES = new Set([
   'standings',
@@ -30,6 +40,9 @@ export const queryClient = new QueryClient({
 });
 
 let persistenceReady = false;
+let persistenceInitPromise: Promise<boolean> | null = null;
+const defaultMMKVModuleLoader = () => import('react-native-mmkv') as Promise<MMKVModule>;
+let loadMMKVModule = defaultMMKVModuleLoader;
 
 const generateRandomKey = (size = 32) => {
   const bytes = new Uint8Array(size);
@@ -53,7 +66,8 @@ const getOrCreateEncryptionKey = async () => {
       keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY,
     });
     return next;
-  } catch {
+  } catch (error) {
+    logger.warn('query.persistence.encryption_key_unavailable', { error });
     return null;
   }
 };
@@ -75,41 +89,66 @@ const shouldPersistQuery = (query: Query) => {
   return PERSIST_LEAGUES_MODULES.has(moduleKey);
 };
 
-export async function initQueryClientPersistence() {
-  if (persistenceReady || process.env.NODE_ENV === 'test') return;
+export function isQueryClientPersistenceReady() {
+  return persistenceReady;
+}
+
+async function initializeQueryClientPersistence() {
+  const encryptionKey = await getOrCreateEncryptionKey();
+  const { MMKV } = await loadMMKVModule();
+  const storage = new MMKV({
+    id: MMKV_ID,
+    encryptionKey: encryptionKey ?? undefined,
+  });
+
+  const persister = createSyncStoragePersister({
+    storage: {
+      getItem: (key) => storage.getString(key) ?? null,
+      setItem: (key, value) => storage.set(key, value),
+      removeItem: (key) => storage.delete(key),
+    },
+    throttleTime: 1000,
+    key: PERSIST_KEY,
+  });
+
+  const [, restore] = persistQueryClient({
+    // cast per evitare mismatch di pacchetto tra react-query e core
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    queryClient: queryClient as unknown as any,
+    persister,
+    maxAge: PERSIST_MAX_AGE,
+    buster: PERSIST_BUSTER,
+    dehydrateOptions: { shouldDehydrateQuery: shouldPersistQuery },
+  });
+
+  await (restore as Promise<void>);
   persistenceReady = true;
+  return true;
+}
 
-  try {
-    const encryptionKey = await getOrCreateEncryptionKey();
-    const { MMKV } = await import('react-native-mmkv');
-    const storage = new MMKV({
-      id: MMKV_ID,
-      encryptionKey: encryptionKey ?? undefined,
+export async function initQueryClientPersistence() {
+  if (process.env.NODE_ENV === 'test') return false;
+  if (persistenceReady) return true;
+  if (persistenceInitPromise) return persistenceInitPromise;
+
+  persistenceInitPromise = initializeQueryClientPersistence()
+    .catch((error) => {
+      logger.warn('query.persistence.init_failed', { error });
+      return false;
+    })
+    .finally(() => {
+      persistenceInitPromise = null;
     });
 
-    const persister = createSyncStoragePersister({
-      storage: {
-        getItem: (key) => storage.getString(key) ?? null,
-        setItem: (key, value) => storage.set(key, value),
-        removeItem: (key) => storage.delete(key),
-      },
-      throttleTime: 1000,
-      key: PERSIST_KEY,
-    });
+  return persistenceInitPromise;
+}
 
-    const [, restore] = persistQueryClient({
-      // cast per evitare mismatch di pacchetto tra react-query e core
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      queryClient: queryClient as unknown as any,
-      persister,
-      maxAge: PERSIST_MAX_AGE,
-      buster: PERSIST_BUSTER,
-      dehydrateOptions: { shouldDehydrateQuery: shouldPersistQuery },
-    });
+export function __resetQueryClientPersistenceForTests() {
+  persistenceReady = false;
+  persistenceInitPromise = null;
+  loadMMKVModule = defaultMMKVModuleLoader;
+}
 
-    // Ignora eventuali errori di ripristino (es. in test o storage vuoto)
-    (restore as Promise<void>).catch(() => {});
-  } catch {
-    // ignore
-  }
+export function __setQueryClientMMKVLoaderForTests(loader: typeof loadMMKVModule) {
+  loadMMKVModule = loader;
 }

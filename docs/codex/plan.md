@@ -143,3 +143,11 @@
 - Open follow-ups: real-fixture smoke test for explanation readability, market mix after removing `attacks` / `dangerous_attacks` / `crosses`, and live referee surname/title rendering
 - Next recommended step: review the finalized prediction cards on real fixtures and stop; no broader write bundle is required inside this thread
 - Scope notes: Completion follow-up in the same recovery thread; kept the write scope limited to `src/modules/leagues/predictions`, targeted prediction docs/tests, and append-only bundle journals while adding localized narrative explanations, subtitle removal, and referee-title cleanup.
+
+## 2026-04-04 - BUNDLE-28 Post-Completion Plan
+
+- Bundle: `BUNDLE-28 Core Observability And App-Lib Hygiene`
+- Outcome: completed and journaled in `status.md`
+- Open follow-ups: `none`
+- Next recommended step: `BUNDLE-29 Homepage Release Surface Cleanup`
+- Scope notes: Kept the write scope limited to shared core observability plus the cited dead `app-lib` artifacts; persistence readiness is now success-gated and retryable, analytics context reads real runtime locale/session metadata, and no broader shared-layer cleanup was performed outside the bundle.

@@ -14,6 +14,7 @@ import React, {
   useState,
 } from 'react';
 
+import { setAnalyticsSession } from '@/core/analytics/context';
 import { bootstrapEnv } from '@/core/config/env';
 import { setLocale, type Locale } from '@/core/i18n';
 import { logger } from '@/core/logger/logger';
@@ -500,6 +501,10 @@ export function SupabaseAuthProvider({ children }: { children: React.ReactNode }
       setLocale(locale);
     }
   }, [profileRow?.locale]);
+
+  useEffect(() => {
+    setAnalyticsSession(session);
+  }, [session]);
 
   useEffect(() => {
     if (!session?.user && biometricEnabled) {

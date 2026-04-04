@@ -15,12 +15,7 @@ import { LoadingState } from '../components/LoadingState';
 import { PlanCard } from '../components/PlanCard';
 import { usePlans } from '../hooks/usePlans';
 import { hp, registerHomepagePriceI18n } from '../i18n/register';
-import {
-  trackOpened,
-  trackNavigateCheckout,
-  trackPlanSelected,
-  trackTimeOnPage,
-} from '../services/queries';
+import { trackOpened, trackPlanSelected, trackTimeOnPage } from '../services/queries';
 import type { Plan } from '../services/schemas';
 
 export function PriceScreen(): React.JSX.Element {
@@ -129,6 +124,9 @@ export function PriceScreen(): React.JSX.Element {
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <View style={styles.header}>
         <AppText variant="header">{hp('title', 'Abbonamenti')}</AppText>
+        <AppText variant="bodyMuted">
+          {hp('subtitle.unavailable', 'Gli abbonamenti non sono disponibili in questa release.')}
+        </AppText>
       </View>
       <QueryState
         isLoading={loading}
@@ -173,7 +171,7 @@ export function PriceScreen(): React.JSX.Element {
                 plan={item}
                 selected={selected === (item.id ?? item.name)}
                 onSelect={(key) => onSelect(key, index)}
-                onCheckout={(name) => trackNavigateCheckout(name)}
+                onCheckout={() => undefined}
                 cardHeight={layout.cardHeight}
               />
             </View>

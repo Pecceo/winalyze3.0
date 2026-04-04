@@ -25,11 +25,10 @@ jest.mock('../../services/queries', () => ({
       features: [],
       buttonText: 'Abbonati',
       color: '#C58A45',
-      checkoutEnabled: true,
+      checkoutEnabled: false,
     },
   ]),
   trackOpened: jest.fn(),
-  trackNavigateCheckout: jest.fn(),
   trackPlanSelected: jest.fn(),
   trackTimeOnPage: jest.fn(),
   trackScrollDepth: jest.fn(),
@@ -79,7 +78,7 @@ describe('PriceScreen', () => {
           buttonText: 'Abbonati',
           color: '#fff',
           popular: false,
-          checkoutEnabled: true,
+          checkoutEnabled: false,
         },
       ],
       loading: false,
@@ -91,7 +90,8 @@ describe('PriceScreen', () => {
   it('renders title and plan', async () => {
     const { getByText } = render(<PriceScreen />, { wrapper });
     expect(getByText('Abbonamenti')).toBeTruthy();
-    expect(getByText('Abbonati')).toBeTruthy();
+    expect(getByText('Gli abbonamenti non sono disponibili in questa release.')).toBeTruthy();
+    expect(getByText('Non disponibile')).toBeTruthy();
   });
 
   it('tracks selection when user taps a plan card', async () => {

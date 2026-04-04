@@ -127,3 +127,14 @@
   - Verified the remaining typecheck failures are outside the restored bundle logic in `src/modules/homepage/shared/components/HomeTabBar.tsx`, `src/modules/match/upcoming/combined-formations/__tests__/services.adapters.test.ts`, `src/modules/match/upcoming/officials/**/*`, and `src/shared/i18n/country.ts`
   - Verified `src/modules/homepage/home/services/getLeagues.ts`, `src/modules/homepage/today/services/queries.ts`, and `src/modules/homepage/duels/services/queries.ts` no longer contain technical `return []` fallback paths
 - Residual follow-ups: Pre-existing typecheck failures still block clean module `tsc` runs for homepage and duels, but they remain outside `BUNDLE-08` scope.
+
+## 2026-04-04 - BUNDLE-09 Price Release Gating
+
+- Status: completed
+- Findings closed in bundle scope: `AUD-0032`.
+- Key changes: Restored the release-safe pricing behavior for this bundle so the pricing surface stays informational-only, `PriceScreen` explicitly states subscriptions are unavailable in this release, `PlanCard` renders disabled `Non disponibile` CTAs, and `src/modules/homepage/price/services/queries.ts` no longer exposes fake checkout-enabled runtime data or fake checkout navigation analytics.
+- Validation:
+  - Ran `npm run module:verify -- homepage-price`
+  - Verified no `trackNavigateCheckout` or `Price.Navigate.Checkout` reference remains under `src/modules/homepage/price`
+  - Verified runtime pricing files under `src/modules/homepage/price` no longer set `checkoutEnabled: true`
+- Residual follow-ups: `none`.

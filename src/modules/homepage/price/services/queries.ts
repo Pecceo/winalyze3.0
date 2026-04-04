@@ -15,7 +15,6 @@ const events = {
   opened: 'Price.Opened',
   plansSuccess: 'Price.Plans.Fetch.Success',
   plansError: 'Price.Plans.Fetch.Error',
-  navigateCheckout: 'Price.Navigate.Checkout',
   planSelected: 'Price.Plan.Selected',
   cardImpression: 'Price.Card.Impression',
   timeOnPage: 'Price.TimeOnPage',
@@ -86,7 +85,7 @@ export async function fetchPlans(opts: FetchPlansOptions = {}): Promise<Plan[]> 
             buttonText: String(row.button_text ?? 'Scegli'),
             popular: Boolean(row.popular ?? false),
             color: typeof row.color === 'string' ? row.color : undefined,
-            checkoutEnabled: row.checkout_enabled ?? true,
+            checkoutEnabled: false,
             price_cents: typeof row.price_cents === 'number' ? row.price_cents : undefined,
             currency: typeof row.currency === 'string' ? row.currency : undefined,
             interval: row.interval === 'year' ? 'year' : 'month',
@@ -139,7 +138,7 @@ export async function fetchPlans(opts: FetchPlansOptions = {}): Promise<Plan[]> 
         buttonText: 'Abbonati',
         popular: false,
         color: '#C58A45',
-        checkoutEnabled: true,
+        checkoutEnabled: false,
       },
       {
         id: 'silver',
@@ -155,7 +154,7 @@ export async function fetchPlans(opts: FetchPlansOptions = {}): Promise<Plan[]> 
         buttonText: 'Abbonati',
         popular: true,
         color: '#BFC7D1',
-        checkoutEnabled: true,
+        checkoutEnabled: false,
       },
       {
         id: 'gold',
@@ -172,7 +171,7 @@ export async function fetchPlans(opts: FetchPlansOptions = {}): Promise<Plan[]> 
         buttonText: 'Abbonati',
         popular: false,
         color: '#E3B958',
-        checkoutEnabled: true,
+        checkoutEnabled: false,
       },
     ];
 
@@ -196,10 +195,6 @@ export async function fetchPlans(opts: FetchPlansOptions = {}): Promise<Plan[]> 
 
 export function trackOpened() {
   track(events.opened, analyticsCtx());
-}
-
-export function trackNavigateCheckout(plan: string) {
-  track(events.navigateCheckout, analyticsCtx({ plan }));
 }
 
 export function trackPlanSelected(plan: string) {

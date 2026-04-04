@@ -71,8 +71,9 @@ export function PlanCard({ plan, selected, onSelect, onCheckout, cardHeight }: P
     fallbackPeriod: plan.period,
   });
 
-  const ctaLabel =
-    planKey !== null
+  const ctaLabel = !plan.checkoutEnabled
+    ? hp('cta.unavailable', 'Non disponibile')
+    : planKey !== null
       ? hp('cta.subscribe', 'Abbonati')
       : plan.buttonText || hp('cta.subscribe', 'Abbonati');
   const resolvedHeight = cardHeight ?? Math.round(theme.spacing.giant * 3.5);

@@ -32,7 +32,7 @@ describe('usePlans', () => {
         buttonText: 'Abbonati',
         color: '#C58A45',
         popular: false,
-        checkoutEnabled: true,
+        checkoutEnabled: false,
       },
     ]);
   });

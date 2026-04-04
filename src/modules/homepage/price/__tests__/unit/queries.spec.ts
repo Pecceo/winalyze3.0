@@ -4,7 +4,6 @@ import type { SupabaseClientType } from '@/core/supabase';
 import {
   fetchPlans,
   trackCardImpression,
-  trackNavigateCheckout,
   trackOpened,
   trackPlanSelected,
   trackScrollDepth,
@@ -35,6 +34,7 @@ describe('homepage/price queries', () => {
   it('fetchPlans falls back to local list when supabase missing', async () => {
     const result = await fetchPlans();
     expect(result.length).toBeGreaterThan(0);
+    expect(result.every((plan) => plan.checkoutEnabled === false)).toBe(true);
     expect(track).toHaveBeenCalledWith(
       'Price.Plans.Fetch.Success',
       expect.objectContaining({ source: 'local', count: expect.any(Number) }),
@@ -55,7 +55,7 @@ describe('homepage/price queries', () => {
                 button_text: 'Go',
                 popular: true,
                 color: '#fff',
-                checkout_enabled: false,
+                checkout_enabled: true,
                 price_cents: 990,
                 currency: 'EUR',
                 interval: 'year',
@@ -116,7 +116,6 @@ describe('homepage/price queries', () => {
 
   it('tracks analytics helpers', () => {
     trackOpened();
-    trackNavigateCheckout('Gold');
     trackPlanSelected('Silver');
     trackCardImpression('Bronze');
     trackTimeOnPage(1234);
@@ -125,10 +124,6 @@ describe('homepage/price queries', () => {
     expect(track).toHaveBeenCalledWith(
       'Price.Opened',
       expect.objectContaining({ lang: 'it', device: 'ios' }),
-    );
-    expect(track).toHaveBeenCalledWith(
-      'Price.Navigate.Checkout',
-      expect.objectContaining({ plan: 'Gold' }),
     );
     expect(track).toHaveBeenCalledWith(
       'Price.Plan.Selected',

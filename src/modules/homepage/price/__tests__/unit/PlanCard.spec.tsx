@@ -56,7 +56,7 @@ describe('PlanCard', () => {
     );
 
     // Il bottone disabilitato è renderizzato ma non deve invocare onCheckout
-    fireEvent.press(getByText('Abbonati'));
+    fireEvent.press(getByText('Non disponibile'));
     expect(onCheckout).not.toHaveBeenCalled();
   });
 

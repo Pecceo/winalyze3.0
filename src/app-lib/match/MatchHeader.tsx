@@ -211,11 +211,6 @@ export function MatchHeader() {
       marginBottom: 0,
     },
     iconButton: { margin: 0 },
-    infoButton: {
-      borderRadius: theme.radius.sm,
-      paddingHorizontal: 2,
-      paddingVertical: 2,
-    },
     infoCell: {
       alignItems: 'center',
       flex: 1,
@@ -463,20 +458,9 @@ export function MatchHeader() {
         <View style={styles.infoRow}>
           <View style={styles.infoCell}>
             <Image source={WHISTLE_ICON_WHITE} style={styles.infoIcon} contentFit="contain" />
-            {matchData.referee_id ? (
-              <TouchableRipple
-                onPress={() => router.push(`/referee/${matchData.referee_id}`)}
-                style={styles.infoButton}
-              >
-                <Text style={styles.infoValue} numberOfLines={1}>
-                  {refereeLabel}
-                </Text>
-              </TouchableRipple>
-            ) : (
-              <Text style={styles.infoValue} numberOfLines={1}>
-                {refereeLabel}
-              </Text>
-            )}
+            <Text style={styles.infoValue} numberOfLines={1}>
+              {refereeLabel}
+            </Text>
           </View>
           <View style={styles.infoCell}>
             <Image source={STADIUM_ICON_WHITE} style={styles.infoIcon} contentFit="contain" />

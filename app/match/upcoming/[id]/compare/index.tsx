@@ -3,10 +3,10 @@
 
 import { useLocalSearchParams } from 'expo-router';
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
 
 import { PreMatchCompareScreen } from '@/modules/match/upcoming/compare';
 import type { PreMatchCompareScreenProps } from '@/modules/match/upcoming/compare';
+import { MatchStandaloneRouteRecoveryState } from '@/src/app-lib/match/StandaloneRouteRecoveryState';
 
 type RouteProps = Partial<PreMatchCompareScreenProps>;
 
@@ -17,6 +17,7 @@ const getParam = (value: string | string[] | undefined): string | undefined => {
 
 export default function CompareRoute(props?: RouteProps) {
   const {
+    id,
     homeTeamId,
     awayTeamId,
     leagueId,
@@ -26,15 +27,18 @@ export default function CompareRoute(props?: RouteProps) {
     awayTeamLogo,
   } = useLocalSearchParams();
 
+  const matchId = getParam(id);
   const resolvedHomeTeamId = props?.homeTeamId ?? getParam(homeTeamId);
   const resolvedAwayTeamId = props?.awayTeamId ?? getParam(awayTeamId);
   const resolvedLeagueId = props?.leagueId ?? getParam(leagueId);
 
   if (!resolvedHomeTeamId || !resolvedAwayTeamId || !resolvedLeagueId) {
     return (
-      <View style={styles.safe}>
-        <View />
-      </View>
+      <MatchStandaloneRouteRecoveryState
+        matchId={matchId}
+        title="Confronto pre-partita non disponibile"
+        sectionLabel="il confronto pre-partita"
+      />
     );
   }
 
@@ -58,7 +62,3 @@ export default function CompareRoute(props?: RouteProps) {
     />
   );
 }
-
-const styles = StyleSheet.create({
-  safe: { flex: 1 },
-});

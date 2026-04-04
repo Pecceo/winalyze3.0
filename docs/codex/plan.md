@@ -183,3 +183,19 @@
 - Open follow-ups: `none`
 - Next recommended step: `BUNDLE-32 Referee And Match Route Polish`
 - Scope notes: Kept the write scope limited to `src/modules/leagues/quotes`, `src/modules/leagues/referee`, and append-only bundle journals; the Quotes release path is now centered on the active 3-card runtime flow, while referee results remain lazy-loaded and cache-reused after the first explicit switch to `results`.
+
+## 2026-04-04 - BUNDLE-32 Post-Completion Plan
+
+- Bundle: `BUNDLE-32 Referee And Match Route Polish`
+- Outcome: completed and journaled in `status.md`
+- Open follow-ups: if product wants zero remaining referee-detail entry points, align the homepage referee search navigation with the same release gate in a later bundle
+- Next recommended step: `BUNDLE-33 Repo Hygiene Tail`
+- Scope notes: Kept the write scope limited to the referee route gate, pre-match standalone recovery states, the cited markdown-dump cleanup, targeted route tests, and append-only bundle journals; no broader referee feature buildout or match-navigation redesign was added.
+
+## 2026-04-04 - BUNDLE-32 Post-Completion Plan
+
+- Bundle: `BUNDLE-32 Referee And Match Route Polish`
+- Outcome: completed and journaled in `status.md`
+- Open follow-ups: if product wants zero remaining referee-detail entry points, align the homepage referee search navigation with the same release gate in a later bundle
+- Next recommended step: `BUNDLE-33 Repo Hygiene Tail`
+- Scope notes: Finalized the bundle on the current branch with explicit route recovery tests, append-only bundle journals, and the archived route-dump notes under `docs/blueprints/routes/`; homepage referee-search navigation remained intentionally out of scope.

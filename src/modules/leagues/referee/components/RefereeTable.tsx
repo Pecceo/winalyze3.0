@@ -1,6 +1,6 @@
 // File: src/modules/leagues/referee/components/RefereeTable.tsx
-// Descrizione: Tabella ordinabile degli arbitri con CTA di navigazione al dettaglio.
-// Responsabilità: Renderizzare header e righe, gestire sort UI e press su arbitro.
+// Descrizione: Tabella ordinabile degli arbitri con righe opzionalmente navigabili.
+// Responsabilità: Renderizzare header e righe, gestire sort UI e l'eventuale press su arbitro.
 // Utilizzo: inclusa in RefereeScreen.
 
 // Import librerie di base
@@ -41,7 +41,7 @@ type RefereeTableProps = {
   sortColumn: SortColumn;
   sortDirection: SortDirection;
   onSort: (column: SortColumn) => void;
-  onPressReferee: (id: string) => void;
+  onPressReferee?: (id: string) => void;
   refreshing?: boolean;
   onRefresh?: () => void;
 };
@@ -337,12 +337,8 @@ export function RefereeTable({
   ]);
 
   const renderRow = useCallback(
-    ({ item }: { item: Referee }) => (
-      <TouchableRipple
-        style={ui.row}
-        onPress={() => onPressReferee(item.id)}
-        testID={`referee-row-${item.id}`}
-      >
+    ({ item }: { item: Referee }) => {
+      const rowContent = (
         <View style={ui.rowContent}>
           <View style={ui.nameCell}>
             <Text style={ui.nameText} numberOfLines={2} ellipsizeMode="tail">
@@ -391,8 +387,26 @@ export function RefereeTable({
             );
           })}
         </View>
-      </TouchableRipple>
-    ),
+      );
+
+      if (!onPressReferee) {
+        return (
+          <View style={ui.row} testID={`referee-row-${item.id}`}>
+            {rowContent}
+          </View>
+        );
+      }
+
+      return (
+        <TouchableRipple
+          style={ui.row}
+          onPress={() => onPressReferee(item.id)}
+          testID={`referee-row-${item.id}`}
+        >
+          {rowContent}
+        </TouchableRipple>
+      );
+    },
     [averagesByColumn, columns, getHeatColor, onPressReferee, resultsByReferee, ui, viewMode],
   );
 

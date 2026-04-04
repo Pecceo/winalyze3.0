@@ -1,45 +1,57 @@
 import { useLocalSearchParams } from 'expo-router';
 import React from 'react';
-import { View, StyleSheet } from 'react-native';
 
-// Nota: SafeAreaView di react-native-safe-area-context non accetta style tipizzato in alcune config TS,
-// ma a runtime supporta la prop. Usiamo un wrapper View per evitare l'errore di typing del linter.
-
+import { MatchStandaloneRouteRecoveryState } from '@/src/app-lib/match/StandaloneRouteRecoveryState';
 import { PreMatchAnalysisScreen } from '@/src/modules/match/upcoming/analysis';
 
+const getParam = (value: string | string[] | undefined): string | undefined =>
+  Array.isArray(value) ? value[0] : value;
+
 // Thin route: legge i parametri e delega alla Screen del modulo in src
-export default function Route(
-  props?: {
-    homeTeam?: { id: string; name?: string; logo?: string };
-    awayTeam?: { id: string; name?: string; logo?: string };
-    leagueId?: string;
-  },
-) {
-  const { homeTeamId, awayTeamId, leagueId, homeTeamName, awayTeamName, homeTeamLogo, awayTeamLogo } = useLocalSearchParams();
+export default function Route(props?: {
+  homeTeam?: { id: string; name?: string; logo?: string };
+  awayTeam?: { id: string; name?: string; logo?: string };
+  leagueId?: string;
+}) {
+  const {
+    id,
+    homeTeamId,
+    awayTeamId,
+    leagueId,
+    homeTeamName,
+    awayTeamName,
+    homeTeamLogo,
+    awayTeamLogo,
+  } = useLocalSearchParams();
 
-  // const _id = Array.isArray(id) ? id[0] : id; // (non usato in questa route)
-  const _homeTeamId = props?.homeTeam?.id ?? (Array.isArray(homeTeamId) ? homeTeamId[0] : homeTeamId);
-  const _awayTeamId = props?.awayTeam?.id ?? (Array.isArray(awayTeamId) ? awayTeamId[0] : awayTeamId);
-  const _leagueId = props?.leagueId ?? (Array.isArray(leagueId) ? leagueId[0] : leagueId);
+  const matchId = getParam(id);
+  const resolvedHomeTeamId = props?.homeTeam?.id ?? getParam(homeTeamId);
+  const resolvedAwayTeamId = props?.awayTeam?.id ?? getParam(awayTeamId);
+  const resolvedLeagueId = props?.leagueId ?? getParam(leagueId);
 
-  // In assenza di parametri sufficienti, mostra un contenitore vuoto (thin route: niente UI complessa in app)
-  if (!_homeTeamId || !_awayTeamId || !_leagueId) {
+  if (!resolvedHomeTeamId || !resolvedAwayTeamId || !resolvedLeagueId) {
     return (
-      <View style={styles.safe}>
-        <View />
-      </View>
+      <MatchStandaloneRouteRecoveryState
+        matchId={matchId}
+        title="Analisi pre-partita non disponibile"
+        sectionLabel="l'analisi pre-partita"
+      />
     );
   }
 
   return (
     <PreMatchAnalysisScreen
-      homeTeam={{ id: String(_homeTeamId), name: String(props?.homeTeam?.name ?? homeTeamName ?? ''), logo: String(props?.homeTeam?.logo ?? homeTeamLogo ?? '') }}
-      awayTeam={{ id: String(_awayTeamId), name: String(props?.awayTeam?.name ?? awayTeamName ?? ''), logo: String(props?.awayTeam?.logo ?? awayTeamLogo ?? '') }}
-      leagueId={String(_leagueId)}
+      homeTeam={{
+        id: String(resolvedHomeTeamId),
+        name: String(props?.homeTeam?.name ?? getParam(homeTeamName) ?? ''),
+        logo: String(props?.homeTeam?.logo ?? getParam(homeTeamLogo) ?? ''),
+      }}
+      awayTeam={{
+        id: String(resolvedAwayTeamId),
+        name: String(props?.awayTeam?.name ?? getParam(awayTeamName) ?? ''),
+        logo: String(props?.awayTeam?.logo ?? getParam(awayTeamLogo) ?? ''),
+      }}
+      leagueId={String(resolvedLeagueId)}
     />
   );
 }
-
-const styles = StyleSheet.create({
-  safe: { flex: 1 },
-});

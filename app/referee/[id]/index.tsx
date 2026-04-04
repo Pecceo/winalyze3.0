@@ -1,70 +1,43 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { ArrowLeft, Home } from 'lucide-react-native';
-import React, { useMemo } from 'react';
-import { StyleSheet, TouchableOpacity, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import React from 'react';
+import { StyleSheet, View } from 'react-native';
 
-import { Text, useAppTheme } from '@/src/core/theme';
+import { theme } from '@/core/theme';
+import { AppEmptyState } from '@/shared/ui/states';
+
+const getParam = (value: string | string[] | undefined): string | undefined =>
+  Array.isArray(value) ? value[0] : value;
 
 export default function RefereeDetailScreen() {
-  const theme = useAppTheme();
   const { id } = useLocalSearchParams();
-  const refereeId = Array.isArray(id) ? id[0] : id;
-  const insets = useSafeAreaInsets();
-  const styles = useMemo(
-    () =>
-      StyleSheet.create({
-        content: {
-          paddingHorizontal: theme.spacing.lg,
-          paddingVertical: theme.spacing.lg,
-        },
-        headerBar: {
-          alignItems: 'center',
-          backgroundColor: theme.colors.background,
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          paddingBottom: theme.spacing.lg,
-          paddingHorizontal: theme.spacing.lg,
-          paddingTop: theme.spacing.lg + insets.top,
-        },
-        note: {
-          color: theme.colors.textMuted,
-          fontFamily: theme.fonts.medium,
-          fontSize: theme.fontSizes.sm,
-        },
-        root: { backgroundColor: theme.colors.background, flex: 1 },
-        subtitle: {
-          color: theme.colors.textSecondary,
-          fontFamily: theme.fonts.medium,
-          fontSize: theme.fontSizes.sm,
-          marginBottom: theme.spacing.xs,
-        },
-        title: {
-          color: theme.colors.textPrimary,
-          fontFamily: theme.fonts.semibold,
-          fontSize: theme.fontSizes.xl,
-          marginBottom: theme.spacing.sm,
-        },
-      }),
-    [insets.top, theme],
-  );
+  const refereeId = getParam(id);
+  const subtitle = refereeId
+    ? `L'arbitro ${refereeId} non ha ancora una scheda dettaglio disponibile in questa release. Usa la sezione Arbitri di una lega per consultare i dati disponibili.`
+    : 'La scheda dettaglio arbitro non è disponibile in questa release. Usa la sezione Arbitri di una lega per consultare i dati disponibili.';
 
   return (
     <View style={styles.root}>
-      <View style={styles.headerBar}>
-        <TouchableOpacity onPress={() => router.back()}>
-          <ArrowLeft size={24} color={theme.colors.textPrimary} />
-        </TouchableOpacity>
-        <TouchableOpacity onPress={() => router.push('/')}>
-          <Home size={24} color={theme.colors.textPrimary} />
-        </TouchableOpacity>
-      </View>
-
       <View style={styles.content}>
-        <Text style={styles.title}>Dettaglio arbitro</Text>
-        <Text style={styles.subtitle}>ID: {refereeId ?? 'N/D'}</Text>
-        <Text style={styles.note}>Schermata in lavorazione.</Text>
+        <AppEmptyState
+          title="Dettaglio arbitro non disponibile"
+          subtitle={subtitle}
+          actionLabel="Apri home"
+          onAction={() => router.replace('/')}
+          secondaryActionLabel="Torna indietro"
+          onSecondaryAction={() => router.back()}
+        />
       </View>
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  content: {
+    flex: 1,
+    justifyContent: 'center',
+  },
+  root: {
+    backgroundColor: theme.colors.background,
+    flex: 1,
+  },
+});

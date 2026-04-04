@@ -1,10 +1,9 @@
 // File: src/modules/leagues/referee/screens/RefereeScreen.tsx
 // Descrizione: Screen orchestratore per la tab "Arbitri" nel dominio leagues.
-// Responsabilità: Gestire kill-switch, stati loading/empty/error, tracking e navigazione al dettaglio arbitro.
+// Responsabilità: Gestire kill-switch, stati loading/empty/error, tracking e la release availability del dettaglio arbitro.
 // Utilizzo: montato dalla route app/league/[id]/referee.
 
 // Import librerie di base
-import { useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -29,7 +28,6 @@ export type RefereeScreenProps = {
 
 export function RefereeScreen({ leagueId, leagueName }: RefereeScreenProps) {
   const theme = useAppTheme();
-  const router = useRouter();
   registerRefereeI18n();
   const [viewMode, setViewMode] = useState<RefereeViewMode>('discipline');
   const {
@@ -60,6 +58,12 @@ export function RefereeScreen({ leagueId, leagueName }: RefereeScreenProps) {
     disabledText: {
       color: theme.colors.textMuted,
       fontFamily: theme.fonts.medium,
+    },
+    releaseNote: {
+      color: theme.colors.textMuted,
+      fontFamily: theme.fonts.medium,
+      marginBottom: theme.spacing.md,
+      textAlign: 'center',
     },
   });
 
@@ -98,6 +102,9 @@ export function RefereeScreen({ leagueId, leagueName }: RefereeScreenProps) {
     >
       <View style={ui.container}>
         <ViewModeToggle mode={viewMode} onChange={setViewMode} />
+        <Text style={ui.releaseNote}>
+          {rf('detail.unavailable', 'Il dettaglio arbitro non è disponibile in questa release.')}
+        </Text>
         <RefereeTable
           referees={sortedReferees}
           averages={averages}
@@ -110,10 +117,6 @@ export function RefereeScreen({ leagueId, leagueName }: RefereeScreenProps) {
           refreshing={isRefreshing}
           onRefresh={refetch}
           onSort={setSort}
-          onPressReferee={(id) => {
-            track('Leagues.Referee.Navigate.Referee', { leagueId, refereeId: id });
-            router.push(`/referee/${id}`);
-          }}
         />
       </View>
     </QueryState>

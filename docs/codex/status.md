@@ -350,3 +350,25 @@
   - Ran `npm run module:test -- leagues-referee`
   - Verified `Get-ChildItem 'C:\winalyze\src\modules\leagues\quotes' -Recurse -File | Select-String -Pattern 'Breadcrumbs|TeamList|PlayerList|StatPicker|BetTypePicker|BookmakersList|QuotesStep|components/steps'` now only surfaces the non-runtime `BookmakersListSchema` name in `services/schemas.ts`, not the removed Quotes presenter stack
 - Residual follow-ups: The focused `QuotesScreen` integration suite still emits an existing React `act(...)` warning while TanStack Query flushes async updates, but all scoped tests pass and warning cleanup stayed outside this bundle.
+
+## 2026-04-04 - BUNDLE-32 Referee And Match Route Polish
+
+- Status: completed
+- Findings closed in bundle scope: `AUD-0043`, `AUD-0044`, `AUD-0045`.
+- Key changes: `/referee/[id]` no longer renders a fake detail placeholder and now shows an explicit unavailable state with recovery actions. The leagues referee tab no longer pushes users into that unfinished route, and the match header no longer exposes a referee-detail CTA from the live match surface. The standalone pre-match wrappers for `analysis`, `compare`, and `officials` now render an explicit recovery state with a CTA back to the canonical `/match/[id]` route when direct access is missing required context instead of returning blank containers. The legacy markdown route dumps `app/match/[id].md`, `app/player/[id].md`, and `app/team/[id].md` were removed from `app/**`, with their ownership notes preserved in `docs/blueprints/routes/legacy-route-dumps.md`.
+- Validation:
+  - Ran `npx eslint "app/referee/[id]/index.tsx" "app/match/upcoming/[id]/analysis/index.tsx" "app/match/upcoming/[id]/compare/index.tsx" "app/match/upcoming/[id]/officials/index.tsx" "src/app-lib/match/StandaloneRouteRecoveryState.tsx" "src/app-lib/match/MatchHeader.tsx" "src/modules/leagues/referee/screens/RefereeScreen.tsx" "src/modules/leagues/referee/components/RefereeTable.tsx" "app/referee/[id]/__tests__/index.route.test.tsx" "app/match/upcoming/[id]/__tests__/standalone.route.test.tsx" "src/modules/leagues/referee/__tests__/RefereeScreen.test.tsx"`
+  - Ran `npx jest --config jest.config.cjs --runInBand --coverage=false --runTestsByPath "app/referee/[id]/__tests__/index.route.test.tsx" "app/match/upcoming/[id]/__tests__/standalone.route.test.tsx" "src/modules/leagues/referee/__tests__/RefereeScreen.test.tsx"`
+  - Verified `Test-Path -LiteralPath "C:\winalyze\app\match\[id].md"`, `Test-Path -LiteralPath "C:\winalyze\app\player\[id].md"`, and `Test-Path -LiteralPath "C:\winalyze\app\team\[id].md"` all return `false`
+- Residual follow-ups: Homepage referee-search entry points still land on the explicit unavailable state because those search surfaces remain outside this bundle's allowed files.
+
+## 2026-04-04 - BUNDLE-32 Referee And Match Route Polish
+
+- Status: completed
+- Findings closed in bundle scope: `AUD-0043`, `AUD-0044`, `AUD-0045`.
+- Key changes: Finalized the release-safe referee route decision by keeping `/referee/[id]` on an explicit unavailable state, removing the live CTA from the match header, and keeping the leagues referee table on the available in-tab data instead of routing users into an unfinished detail screen. Finalized the standalone pre-match wrappers by centralizing their direct-access recovery state in `src/app-lib/match/StandaloneRouteRecoveryState.tsx`, so incomplete deep links now recover back to `/match/[id]` instead of rendering blank containers. Finalized the route-hygiene cleanup by preserving the removed markdown dump notes in `docs/blueprints/routes/legacy-route-dumps.md` while keeping `app/**` free of the deleted `match`, `player`, and `team` markdown artifacts.
+- Validation:
+  - Ran `npx eslint "app/referee/[id]/index.tsx" "app/match/upcoming/[id]/analysis/index.tsx" "app/match/upcoming/[id]/compare/index.tsx" "app/match/upcoming/[id]/officials/index.tsx" "src/app-lib/match/StandaloneRouteRecoveryState.tsx" "src/app-lib/match/MatchHeader.tsx" "src/modules/leagues/referee/screens/RefereeScreen.tsx" "src/modules/leagues/referee/components/RefereeTable.tsx" "app/referee/[id]/__tests__/index.route.test.tsx" "app/match/upcoming/[id]/__tests__/standalone.route.test.tsx" "src/modules/leagues/referee/__tests__/RefereeScreen.test.tsx"`
+  - Ran `npx jest --config jest.config.cjs --runInBand --coverage=false --runTestsByPath "app/referee/[id]/__tests__/index.route.test.tsx" "app/match/upcoming/[id]/__tests__/standalone.route.test.tsx" "src/modules/leagues/referee/__tests__/RefereeScreen.test.tsx"`
+  - Verified `Test-Path -LiteralPath "C:\winalyze\app\match\[id].md"`, `Test-Path -LiteralPath "C:\winalyze\app\player\[id].md"`, and `Test-Path -LiteralPath "C:\winalyze\app\team\[id].md"` all return `false`
+- Residual follow-ups: Homepage referee-search entry points still land on the explicit unavailable state because those search surfaces remain outside this bundle's allowed files.

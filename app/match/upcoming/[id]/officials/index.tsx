@@ -3,10 +3,10 @@
 
 import { useLocalSearchParams } from 'expo-router';
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
 
 import { OfficialsTabScreen } from '@/modules/match/upcoming/officials';
 import type { MatchDataShape, TeamsOverride } from '@/modules/match/upcoming/officials/types';
+import { MatchStandaloneRouteRecoveryState } from '@/src/app-lib/match/StandaloneRouteRecoveryState';
 
 const getParam = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
@@ -28,6 +28,7 @@ export default function OfficialsRoute(props?: Props) {
     awayTeamName,
   } = useLocalSearchParams();
 
+  const matchId = getParam(id);
   const resolvedMatchData: MatchDataShape | null =
     props?.matchData ??
     (id && homeTeamId && awayTeamId
@@ -61,15 +62,13 @@ export default function OfficialsRoute(props?: Props) {
 
   if (!resolvedMatchData) {
     return (
-      <View style={styles.safe}>
-        <View />
-      </View>
+      <MatchStandaloneRouteRecoveryState
+        matchId={matchId}
+        title="Ufficiali pre-partita non disponibili"
+        sectionLabel="gli ufficiali pre-partita"
+      />
     );
   }
 
   return <OfficialsTabScreen matchData={resolvedMatchData} teams={resolvedTeams} />;
 }
-
-const styles = StyleSheet.create({
-  safe: { flex: 1 },
-});

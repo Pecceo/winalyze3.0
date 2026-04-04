@@ -36,9 +36,12 @@ export function MatchStatisticsTabScreen({ fixtureId }: { fixtureId: string | nu
 
   const isEnabled = isMatchCompletedStatisticsEnabled();
   // Stato e variabili locali
-  const { error, isError, isLoading, refetch, stats } = useMatchStatistics(fixtureId, {
-    enabled: isEnabled,
-  });
+  const { error, errorCode, isError, isLoading, refetch, stats, status } = useMatchStatistics(
+    fixtureId,
+    {
+      enabled: isEnabled,
+    },
+  );
 
   useEffect(() => {
     if (!isEnabled) {
@@ -70,27 +73,30 @@ export function MatchStatisticsTabScreen({ fixtureId }: { fixtureId: string | nu
 
   // Effetti (useEffect)
   useEffect(() => {
-    if (!renderedTrackedRef.current && !isLoading && !isError && stats && stats.length > 0) {
+    if (!renderedTrackedRef.current && !isLoading && status === 'success' && stats.length > 0) {
       track('Match.Completed.Statistics.Rendered', { fixtureId, count: stats.length });
       renderedTrackedRef.current = true;
     }
-  }, [isLoading, isError, stats, fixtureId]);
+  }, [fixtureId, isLoading, stats, status]);
 
   useEffect(() => {
-    if (isError) {
-      const message = error instanceof Error ? error.message : String(error ?? 'unknown-error');
-      track('Match.Completed.Statistics.Error', {
-        fixtureId,
-        message,
-        dataLength: stats?.length ?? 0,
-        hasData: Boolean(stats?.length),
-      });
-      logger.error('Match.Completed.Statistics.Error', {
-        fixtureId,
-        error: message,
-      });
+    if (!isError || !error) {
+      return;
     }
-  }, [error, fixtureId, isError, stats]);
+
+    track('Match.Completed.Statistics.Error', {
+      fixtureId,
+      code: errorCode ?? 'unknown',
+      message: error.message,
+      dataLength: stats.length,
+      hasData: Boolean(stats.length),
+    });
+    logger.error('Match.Completed.Statistics.Error', {
+      fixtureId,
+      code: errorCode ?? 'unknown',
+      error: error.message,
+    });
+  }, [error, errorCode, fixtureId, isError, stats]);
 
   const styles = useMemo(
     () =>
@@ -105,8 +111,8 @@ export function MatchStatisticsTabScreen({ fixtureId }: { fixtureId: string | nu
   return (
     <QueryState
       isLoading={isLoading}
-      error={isError ? new Error('match.statistics') : null}
-      isEmpty={!stats || stats.length === 0}
+      error={isError ? error : null}
+      isEmpty={status === 'empty'}
       renderLoading={() => <LoadingState />}
       renderError={() => (
         <AppErrorState

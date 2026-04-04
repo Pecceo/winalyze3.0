@@ -6,6 +6,13 @@
 // Import componenti/moduli interni
 import { logger } from '@/core/logger/logger';
 import { getSupabaseClient, type SupabaseClientType } from '@/core/supabase';
+import {
+  createMatchCompletedEmptyResult,
+  createMatchCompletedErrorResult,
+  createMatchCompletedSuccessResult,
+} from '@/modules/match/completed/shared/queryContract';
+
+import type { MatchEventsResult } from '../types';
 
 import { RawEventsListSchema } from './schemas';
 
@@ -43,7 +50,7 @@ export async function getMatchEvents(
   fixtureId: string | number,
   _signal?: AbortSignal,
   client?: SupabaseClientType,
-) {
+): Promise<MatchEventsResult> {
   const supabase = client ?? getSupabaseClient();
 
   if (!supabase) {
@@ -51,7 +58,7 @@ export async function getMatchEvents(
       fixtureId,
       error: 'no-supabase-client',
     });
-    return [];
+    return createMatchCompletedErrorResult('no-supabase-client', 'client');
   }
 
   const fixtureIdNum = Number(fixtureId);
@@ -60,7 +67,7 @@ export async function getMatchEvents(
       fixtureId,
       error: 'invalid-fixture-id',
     });
-    return [];
+    return createMatchCompletedErrorResult('invalid-fixture-id', 'fixture');
   }
 
   const fixtureIdStr = String(fixtureIdNum);
@@ -94,11 +101,12 @@ export async function getMatchEvents(
     );
 
     if (resp.error) {
+      const errorMessage = resp.error.message ?? resp.error.code ?? 'unknown-error';
       logger.error(`${SCOPE}.Fetch.Error`, {
         fixtureId: fixtureIdStr,
-        error: resp.error.message ?? resp.error.code ?? 'unknown-error',
+        error: errorMessage,
       });
-      return [];
+      return createMatchCompletedErrorResult(errorMessage, 'fetch');
     }
 
     const parsed = RawEventsListSchema.safeParse(resp.data ?? []);
@@ -108,25 +116,30 @@ export async function getMatchEvents(
         fixtureId: fixtureIdStr,
         error: parsed.error.message,
       });
-      return [];
+      return createMatchCompletedErrorResult(parsed.error.message, 'parse');
     }
 
     if (parsed.data.length === 0) {
       logger.info(`${SCOPE}.Fetch.Empty`, { fixtureId: fixtureIdStr });
-    } else {
-      logger.info(`${SCOPE}.Fetch.Success`, {
-        fixtureId: fixtureIdStr,
-        count: parsed.data.length,
-      });
+      return createMatchCompletedEmptyResult();
     }
 
-    return parsed.data;
+    logger.info(`${SCOPE}.Fetch.Success`, {
+      fixtureId: fixtureIdStr,
+      count: parsed.data.length,
+    });
+
+    return createMatchCompletedSuccessResult(parsed.data);
   } catch (err) {
+    const errorMessage = err instanceof Error ? err.message : String(err);
     logger.error(`${SCOPE}.Fetch.Error`, {
       fixtureId: fixtureIdStr,
-      error: err instanceof Error ? err.message : String(err),
+      error: errorMessage,
     });
-    return [];
+    return createMatchCompletedErrorResult(
+      errorMessage,
+      errorMessage === 'timeout' ? 'timeout' : 'fetch',
+    );
   }
 }
 

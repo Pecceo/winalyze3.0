@@ -64,13 +64,49 @@ describe('getMatchStatistics', () => {
     mockGetSupabaseClient.mockReturnValue(buildSupabaseMock(single));
 
     const res = await getMatchStatistics('fx1');
-    expect(res.length).toBeGreaterThan(0);
-    const possession = res.find((r) => r.key === 'possession');
+    expect(res.status).toBe('success');
+    if (res.status !== 'success') {
+      throw new Error('expected success result');
+    }
+    expect(res.data.length).toBeGreaterThan(0);
+    const possession = res.data.find((r) => r.key === 'possession');
     expect(possession?.home).toBe(55);
     expect(possession?.away).toBe(45);
   });
 
-  it('returns empty array when all stats are zeroed', async () => {
+  it('returns error result when the supabase client is missing', async () => {
+    const { getMatchStatistics } = await loadSubject();
+    mockGetSupabaseClient.mockReturnValue(null);
+
+    const res = await getMatchStatistics('fx-missing');
+    expect(res).toMatchObject({
+      status: 'error',
+      errorCode: 'client',
+    });
+  });
+
+  it('returns empty result when no statistics row exists', async () => {
+    const { getMatchStatistics } = await loadSubject();
+    const single = jest.fn(() =>
+      Promise.resolve({
+        data: null,
+        error: {
+          code: 'PGRST116',
+          message: 'JSON object requested, multiple (or no) rows returned',
+          details: 'The result contains 0 rows',
+        },
+      }),
+    );
+    mockGetSupabaseClient.mockReturnValue(buildSupabaseMock(single));
+
+    const res = await getMatchStatistics('fx-empty');
+    expect(res).toEqual({
+      status: 'empty',
+      data: [],
+    });
+  });
+
+  it('returns empty result when all stats are zeroed', async () => {
     const { getMatchStatistics } = await loadSubject();
     const single = jest.fn(() =>
       Promise.resolve({
@@ -114,10 +150,32 @@ describe('getMatchStatistics', () => {
     mockGetSupabaseClient.mockReturnValue(buildSupabaseMock(single));
 
     const res = await getMatchStatistics('fx-zero');
-    expect(res).toEqual([]);
+    expect(res).toEqual({
+      status: 'empty',
+      data: [],
+    });
   });
 
-  it('aborts and returns empty array on timeout', async () => {
+  it('returns error result on schema validation failure', async () => {
+    const { getMatchStatistics } = await loadSubject();
+    const single = jest.fn(() =>
+      Promise.resolve({
+        data: {
+          possession_home: 'bad',
+        },
+        error: null,
+      }),
+    );
+    mockGetSupabaseClient.mockReturnValue(buildSupabaseMock(single));
+
+    const res = await getMatchStatistics('fx-invalid');
+    expect(res).toMatchObject({
+      status: 'error',
+      errorCode: 'zod',
+    });
+  });
+
+  it('returns error result on timeout', async () => {
     const { getMatchStatistics } = await loadSubject();
     let capturedSignal: AbortSignal | undefined;
     const single = jest.fn(
@@ -148,7 +206,10 @@ describe('getMatchStatistics', () => {
     jest.advanceTimersByTime(9000);
     const res = await promise;
 
-    expect(res).toEqual([]);
+    expect(res).toMatchObject({
+      status: 'error',
+      errorCode: 'timeout',
+    });
     expect(single).toHaveBeenCalled();
     expect(abortSignal).toHaveBeenCalled();
   });

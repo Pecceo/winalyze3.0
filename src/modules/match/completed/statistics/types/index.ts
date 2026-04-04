@@ -3,7 +3,16 @@
 // Responsabilità: Esportare tipi pubblici e definiti per la feature.
 // Utilizzo: Importare in services/hooks/components per coerenza dei tipi.
 
+import type {
+  MatchCompletedQueryResult,
+  MatchCompletedQueryStatus,
+} from '@/modules/match/completed/shared/queryContract';
+
+import type { StatItem } from '../services/schemas';
+
 export type { MatchStatisticsRow, StatItem } from '../services/schemas';
+export type MatchStatisticsResult = MatchCompletedQueryResult<StatItem>;
+export type MatchStatisticsStatus = MatchCompletedQueryStatus;
 
 export type StatKey =
   | 'possession'

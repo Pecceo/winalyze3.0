@@ -4,10 +4,17 @@
 // Utilizzo: Importati da screen, hook e altri moduli per tipizzare correttamente gli eventi.
 
 // Import componenti/moduli interni
+import type {
+  MatchCompletedQueryResult,
+  MatchCompletedQueryStatus,
+} from '@/modules/match/completed/shared/queryContract';
+
 import { RawEventSchema } from '../services/schemas';
 
 // Tipi evento derivati dagli schemi Zod
 export type RawEvent = ReturnType<typeof RawEventSchema.parse>;
+export type MatchEventsResult = MatchCompletedQueryResult<RawEvent>;
+export type MatchEventsStatus = MatchCompletedQueryStatus;
 
 export type MatchEventsTabProps = {
   fixtureId: string | number;

@@ -45,7 +45,9 @@ beforeEach(() => {
     isLoading: false,
     isError: false,
     error: null,
+    errorCode: null,
     refetch: jest.fn(),
+    status: 'empty',
   } as unknown as ReturnType<typeof useMatchStatistics>);
   mockedGetFlag.mockImplementation((_key: string, fallback: unknown) => fallback);
 });
@@ -77,6 +79,9 @@ describe('MatchStatisticsTabScreen', () => {
       isLoading: false,
       isError: true,
       error: new Error('boom'),
+      errorCode: 'fetch',
+      refetch: jest.fn(),
+      status: 'error',
     } as unknown as ReturnType<typeof useMatchStatistics>);
 
     const { getByText } = render(<MatchStatisticsTabScreen fixtureId="fx-error" />);
@@ -87,6 +92,7 @@ describe('MatchStatisticsTabScreen', () => {
         'Match.Completed.Statistics.Error',
         expect.objectContaining({
           fixtureId: 'fx-error',
+          code: 'fetch',
           message: 'boom',
         }),
       ),
@@ -103,7 +109,9 @@ describe('MatchStatisticsTabScreen', () => {
       isLoading: false,
       isError: true,
       error: new Error('boom'),
+      errorCode: 'fetch',
       refetch,
+      status: 'error',
     } as unknown as ReturnType<typeof useMatchStatistics>);
 
     const { getByText, getByTestId } = render(<MatchStatisticsTabScreen fixtureId="fx-retry" />);
@@ -122,6 +130,9 @@ describe('MatchStatisticsTabScreen', () => {
       isLoading: false,
       isError: false,
       error: null,
+      errorCode: null,
+      refetch: jest.fn(),
+      status: 'empty',
     } as unknown as ReturnType<typeof useMatchStatistics>);
 
     const { getByText } = render(<MatchStatisticsTabScreen fixtureId="fx-empty" />);

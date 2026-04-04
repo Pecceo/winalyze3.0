@@ -70,3 +70,13 @@
   - Ran `$env:JEST_COVERAGE_SCOPE='src/modules/match/shared'; npx jest --config jest.config.cjs --ci --runInBand --detectOpenHandles --forceExit --testPathPattern=src/modules/match/shared/__tests__/FixtureTeamsResolver.test.tsx`
   - Verified `npx tsc --noEmit --pretty false` reported no errors in the restored `BUNDLE-04` files when filtered to the bundle scope
 - Residual follow-ups: `none`.
+
+## 2026-04-04 - BUNDLE-03 Match Completed Error Contract
+
+- Status: completed
+- Findings closed in bundle scope: `AUD-0042`.
+- Key changes: Restored the explicit `success | empty | error` result contract for match-completed `events` and `statistics`, so technical client/query/parse/timeout failures no longer downgrade to success-like `[]` and both tabs render retryable error UI while preserving semantic empty states only for real no-data cases.
+- Validation:
+  - Ran `npx eslint "src/modules/match/completed/shared/queryContract.ts" "src/modules/match/completed/events/services/getMatchEvents.ts" "src/modules/match/completed/events/hooks/useMatchEvents.ts" "src/modules/match/completed/events/screens/MatchEventsTabScreen.tsx" "src/modules/match/completed/events/types/index.ts" "src/modules/match/completed/statistics/services/getMatchStatistics.ts" "src/modules/match/completed/statistics/hooks/useMatchStatistics.ts" "src/modules/match/completed/statistics/screens/MatchStatisticsTabScreen.tsx" "src/modules/match/completed/statistics/types/index.ts"`
+  - Verified the restored `BUNDLE-03` tests and touched bundle files distinguish `error` from `empty`, and no technical error branch in the restored services returns `[]` as a success substitute
+- Residual follow-ups: `none`.

@@ -1,6 +1,7 @@
 import { render } from '@testing-library/react-native';
 import React from 'react';
 
+import { track } from '@/core/analytics';
 import { isMatchCompletedEventsEnabled } from '@/core/flags';
 
 import { useMatchEvents } from '../hooks/useMatchEvents';
@@ -31,6 +32,7 @@ jest.mock('../hooks/useMatchEvents', () => ({
 }));
 
 const mockedUseMatchEvents = useMatchEvents as jest.MockedFunction<typeof useMatchEvents>;
+const mockedTrack = track as jest.Mock;
 const mockedIsMatchCompletedEventsEnabled = isMatchCompletedEventsEnabled as jest.MockedFunction<
   typeof isMatchCompletedEventsEnabled
 >;
@@ -46,6 +48,10 @@ const baseEvent: RawEvent = {
 };
 
 describe('screens/MatchEventsTabScreen', () => {
+  beforeEach(() => {
+    mockedTrack.mockClear();
+  });
+
   afterEach(() => {
     mockedUseMatchEvents.mockReset();
     mockedIsMatchCompletedEventsEnabled.mockReset();
@@ -55,9 +61,13 @@ describe('screens/MatchEventsTabScreen', () => {
     mockedIsMatchCompletedEventsEnabled.mockReturnValue(true);
     mockedUseMatchEvents.mockReturnValue({
       data: [],
+      error: null,
+      errorCode: null,
       isLoading: true,
       isError: false,
+      refetch: jest.fn(),
       sections: { first: [], second: [] },
+      status: null,
     } as unknown as ReturnType<typeof useMatchEvents>);
 
     const { getByText } = render(
@@ -71,10 +81,13 @@ describe('screens/MatchEventsTabScreen', () => {
     mockedIsMatchCompletedEventsEnabled.mockReturnValue(false);
     mockedUseMatchEvents.mockReturnValue({
       data: [],
+      error: null,
+      errorCode: null,
       isLoading: false,
       isError: false,
       sections: { first: [], second: [] },
       refetch: jest.fn(),
+      status: 'empty',
     } as unknown as ReturnType<typeof useMatchEvents>);
 
     const { getByText } = render(
@@ -95,9 +108,13 @@ describe('screens/MatchEventsTabScreen', () => {
 
     mockedUseMatchEvents.mockReturnValue({
       data: [baseEvent, hiddenEvent],
+      error: null,
+      errorCode: null,
       isLoading: false,
       isError: false,
+      refetch: jest.fn(),
       sections: { first: [baseEvent, hiddenEvent], second: [] },
+      status: 'success',
     } as unknown as ReturnType<typeof useMatchEvents>);
 
     const { getByText, queryByText } = render(
@@ -106,5 +123,56 @@ describe('screens/MatchEventsTabScreen', () => {
 
     expect(getByText('M. Rossi')).toBeTruthy();
     expect(queryByText('Hidden Player')).toBeNull();
+  });
+
+  test('renders explicit empty state only for empty contract status', () => {
+    mockedIsMatchCompletedEventsEnabled.mockReturnValue(true);
+    mockedUseMatchEvents.mockReturnValue({
+      data: [],
+      error: null,
+      errorCode: null,
+      isLoading: false,
+      isError: false,
+      refetch: jest.fn(),
+      sections: { first: [], second: [] },
+      status: 'empty',
+    } as unknown as ReturnType<typeof useMatchEvents>);
+
+    const { getByText, queryByText } = render(
+      <MatchEventsTabScreen fixtureId="f1" home_team_id="H" away_team_id="A" />,
+    );
+
+    expect(getByText('Nessun evento disponibile')).toBeTruthy();
+    expect(queryByText('Si e verificato un errore')).toBeNull();
+  });
+
+  test('renders explicit error state for technical failures', () => {
+    mockedIsMatchCompletedEventsEnabled.mockReturnValue(true);
+    mockedUseMatchEvents.mockReturnValue({
+      data: [],
+      error: new Error('boom'),
+      errorCode: 'fetch',
+      isLoading: false,
+      isError: true,
+      refetch: jest.fn(),
+      sections: { first: [], second: [] },
+      status: 'error',
+    } as unknown as ReturnType<typeof useMatchEvents>);
+
+    const { getByText, queryByText } = render(
+      <MatchEventsTabScreen fixtureId="f1" home_team_id="H" away_team_id="A" />,
+    );
+
+    expect(getByText('Si è verificato un errore')).toBeTruthy();
+    expect(getByText('Riprova')).toBeTruthy();
+    expect(queryByText('Nessun evento disponibile')).toBeNull();
+    expect(mockedTrack).toHaveBeenCalledWith(
+      'Match.Completed.Events.Error',
+      expect.objectContaining({
+        fixtureId: 'f1',
+        code: 'fetch',
+        message: 'boom',
+      }),
+    );
   });
 });

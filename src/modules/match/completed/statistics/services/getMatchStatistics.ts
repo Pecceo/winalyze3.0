@@ -12,10 +12,15 @@ import {
   type PostgrestSingleResponse,
   type SupabaseClientType,
 } from '@/core/supabase';
+import {
+  createMatchCompletedEmptyResult,
+  createMatchCompletedErrorResult,
+  createMatchCompletedSuccessResult,
+} from '@/modules/match/completed/shared/queryContract';
 
 // Import componenti/moduli interni
 import { MATCH_STATISTICS_SCOPE, MATCH_STATISTICS_TIMEOUT_MS } from '../constants/statDefinitions';
-import type { StatItem } from '../types';
+import type { MatchStatisticsResult } from '../types';
 
 import { mapMatchStatisticsRowToItems } from './adapters';
 import { MatchStatisticsRowSchema, StatItemsSchema } from './schemas';
@@ -79,21 +84,36 @@ function isNoRowsSingleError(info: UnknownErrorInfo) {
 // Helpers: genera un AbortSignal che si annulla su timeout o su segnale esterno.
 function createAbortSignalWithTimeout(timeoutMs: number, externalSignal?: AbortSignal) {
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(new Error('timeout')), timeoutMs);
+  let timedOut = false;
+  let externallyAborted = false;
+  const timeoutId = setTimeout(() => {
+    timedOut = true;
+    controller.abort(new Error('timeout'));
+  }, timeoutMs);
 
   if (externalSignal) {
     if (externalSignal.aborted) {
+      externallyAborted = true;
       controller.abort(externalSignal.reason);
     } else {
-      externalSignal.addEventListener('abort', () => controller.abort(externalSignal.reason), {
-        once: true,
-      });
+      externalSignal.addEventListener(
+        'abort',
+        () => {
+          externallyAborted = true;
+          controller.abort(externalSignal.reason);
+        },
+        {
+          once: true,
+        },
+      );
     }
   }
 
   return {
     signal: controller.signal,
     clear: () => clearTimeout(timeoutId),
+    didTimeout: () => timedOut,
+    wasExternallyAborted: () => externallyAborted,
   };
 }
 
@@ -104,7 +124,7 @@ export async function getMatchStatistics(
   fixtureId: string | number,
   signal?: AbortSignal,
   client?: SupabaseClientType,
-): Promise<StatItem[]> {
+): Promise<MatchStatisticsResult> {
   const supabase = (client ?? getSupabaseClient()) as SupabaseClientType | null;
 
   if (!supabase) {
@@ -117,14 +137,16 @@ export async function getMatchStatistics(
       code: 'client',
       msg: 'no-supabase-client',
     });
-    return [];
+    return createMatchCompletedErrorResult('no-supabase-client', 'client');
   }
 
   const fixtureIdStr = String(fixtureId);
-  const { signal: abortSignal, clear } = createAbortSignalWithTimeout(
-    MATCH_STATISTICS_TIMEOUT_MS,
-    signal,
-  );
+  const {
+    clear,
+    didTimeout,
+    signal: abortSignal,
+    wasExternallyAborted,
+  } = createAbortSignalWithTimeout(MATCH_STATISTICS_TIMEOUT_MS, signal);
 
   let resp: MatchStatisticsResponse;
   try {
@@ -149,8 +171,24 @@ export async function getMatchStatistics(
       errorInfo.message === 'timeout';
 
     if (isAbortError) {
-      logger.info(`${MATCH_STATISTICS_SCOPE}.Fetch.Abort`, { fixtureId: fixtureIdStr });
-      return [];
+      if (didTimeout()) {
+        logger.error(`${MATCH_STATISTICS_SCOPE}.Fetch.Error`, {
+          fixtureId: fixtureIdStr,
+          error: 'timeout',
+        });
+        track(`${MATCH_STATISTICS_SCOPE}.Error`, {
+          fixtureId: fixtureIdStr,
+          code: 'timeout',
+          msg: 'timeout',
+        });
+        return createMatchCompletedErrorResult('timeout', 'timeout');
+      }
+
+      logger.info(`${MATCH_STATISTICS_SCOPE}.Fetch.Abort`, {
+        fixtureId: fixtureIdStr,
+        external: wasExternallyAborted(),
+      });
+      return createMatchCompletedEmptyResult();
     }
 
     if (isNoRowsSingleError(errorInfo)) {
@@ -158,7 +196,7 @@ export async function getMatchStatistics(
         fixtureId: fixtureIdStr,
         reason: 'no_rows',
       });
-      return [];
+      return createMatchCompletedEmptyResult();
     }
 
     logger.error(`${MATCH_STATISTICS_SCOPE}.Fetch.Error`, {
@@ -173,7 +211,7 @@ export async function getMatchStatistics(
       code: 'fetch',
       msg: errorInfo.message,
     });
-    return [];
+    return createMatchCompletedErrorResult(errorInfo.message, 'fetch');
   }
 
   const parsed = MatchStatisticsRowSchema.safeParse(resp.data ?? {});
@@ -187,7 +225,7 @@ export async function getMatchStatistics(
       code: 'zod',
       msg: parsed.error.message,
     });
-    return [];
+    return createMatchCompletedErrorResult(parsed.error.message, 'zod');
   }
 
   const items = mapMatchStatisticsRowToItems(parsed.data);
@@ -203,20 +241,20 @@ export async function getMatchStatistics(
       code: 'items-zod',
       msg: parsedItems.error.message,
     });
-    return [];
+    return createMatchCompletedErrorResult(parsedItems.error.message, 'items-zod');
   }
 
   const normalizedItems = parsedItems.data;
 
   if (normalizedItems.every((it) => it.home === 0 && it.away === 0)) {
     logger.info(`${MATCH_STATISTICS_SCOPE}.Fetch.Empty`, { fixtureId: fixtureIdStr });
-    return [];
-  } else {
-    logger.info(`${MATCH_STATISTICS_SCOPE}.Fetch.Success`, {
-      fixtureId: fixtureIdStr,
-      count: normalizedItems.length,
-    });
+    return createMatchCompletedEmptyResult();
   }
 
-  return normalizedItems;
+  logger.info(`${MATCH_STATISTICS_SCOPE}.Fetch.Success`, {
+    fixtureId: fixtureIdStr,
+    count: normalizedItems.length,
+  });
+
+  return createMatchCompletedSuccessResult(normalizedItems);
 }

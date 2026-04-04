@@ -47,39 +47,60 @@ describe('services/getMatchEvents', () => {
     jest.clearAllMocks();
   });
 
-  test('returns [] and logs when no supabase client', async () => {
+  test('returns error result and logs when no supabase client', async () => {
     (getSupabaseClientMock as jest.Mock).mockReturnValue(null);
     const res = await getMatchEvents(1);
-    expect(res).toEqual([]);
+    expect(res).toMatchObject({
+      status: 'error',
+      errorCode: 'client',
+    });
     expect(logger.error).toHaveBeenCalledWith('Match.Completed.Events.Fetch.Error', {
       fixtureId: 1,
       error: 'no-supabase-client',
     });
   });
 
-  test('returns [] on supabase error', async () => {
+  test('returns error result on supabase error', async () => {
     (getSupabaseClientMock as jest.Mock).mockReturnValue(
       makeSupabase({ data: null, error: new Error('boom') }),
     );
     const res = await getMatchEvents(2);
-    expect(res).toEqual([]);
+    expect(res).toMatchObject({
+      status: 'error',
+      errorCode: 'fetch',
+    });
     expect(logger.error).toHaveBeenCalled();
   });
 
-  test('returns [] on validation failure', async () => {
+  test('returns error result on validation failure', async () => {
     (getSupabaseClientMock as jest.Mock).mockReturnValue(
       makeSupabase({ data: [{ id: null }], error: null }),
     );
     const res = await getMatchEvents(3);
-    expect(res).toEqual([]);
+    expect(res).toMatchObject({
+      status: 'error',
+      errorCode: 'parse',
+    });
     expect(logger.error).toHaveBeenCalled();
   });
 
-  test('returns parsed data on success and logs success', async () => {
+  test('returns empty result on semantic no-data', async () => {
+    (getSupabaseClientMock as jest.Mock).mockReturnValue(makeSupabase({ data: [], error: null }));
+    const res = await getMatchEvents(4);
+    expect(res).toEqual({
+      status: 'empty',
+      data: [],
+    });
+    expect(logger.info).toHaveBeenCalledWith('Match.Completed.Events.Fetch.Empty', {
+      fixtureId: '4',
+    });
+  });
+
+  test('returns success result on success and logs success', async () => {
     const good = [
       {
         id: 1,
-        fixture_id: 4,
+        fixture_id: 5,
         minute: 12,
         type: { id: 14, name: 'Goal' },
         player: { id: 'p1', name: 'A', display_name: 'A', team_id: 't1' },
@@ -88,10 +109,13 @@ describe('services/getMatchEvents', () => {
       },
     ];
     (getSupabaseClientMock as jest.Mock).mockReturnValue(makeSupabase({ data: good, error: null }));
-    const res = await getMatchEvents(4);
-    expect(res).toEqual(good);
+    const res = await getMatchEvents(5);
+    expect(res).toEqual({
+      status: 'success',
+      data: good,
+    });
     expect(logger.info).toHaveBeenCalledWith('Match.Completed.Events.Fetch.Success', {
-      fixtureId: '4',
+      fixtureId: '5',
       count: 1,
     });
   });

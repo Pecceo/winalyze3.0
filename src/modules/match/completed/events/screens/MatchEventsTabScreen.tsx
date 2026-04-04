@@ -31,6 +31,11 @@ export function MatchEventsTabScreen({ fixtureId, home_team_id }: MatchEventsTab
   const openedAtRef = useRef<number | null>(null);
   const hasScrolledRef = useRef(false);
   const theme = useAppTheme();
+  const isEnabled = isMatchCompletedEventsEnabled();
+  const { data, error, errorCode, isError, isLoading, refetch, sections, status } = useMatchEvents({
+    fixtureId,
+    enabled: isEnabled,
+  });
 
   // Effetti (useEffect)
   useEffect(() => {
@@ -45,25 +50,31 @@ export function MatchEventsTabScreen({ fixtureId, home_team_id }: MatchEventsTab
     };
   }, [fixtureId]);
 
-  if (!isMatchCompletedEventsEnabled()) {
-    track('Match.Completed.Events.Disabled', { fixtureId });
-    return (
-      <AppEmptyState
-        title={me('title', 'Eventi')}
-        subtitle={me('empty', 'Nessun evento disponibile')}
-      />
-    );
-  }
-
-  const { data, isLoading, isError, sections } = useMatchEvents({ fixtureId });
+  useEffect(() => {
+    if (!isEnabled) {
+      track('Match.Completed.Events.Disabled', { fixtureId });
+    }
+  }, [fixtureId, isEnabled]);
 
   // Track Rendered una sola volta quando la lista ha dati validi
   useEffect(() => {
-    if (!renderedTrackedRef.current && !isLoading && !isError && data && data.length > 0) {
+    if (!renderedTrackedRef.current && !isLoading && status === 'success' && data.length > 0) {
       track('Match.Completed.Events.Rendered', { fixtureId, count: data.length });
       renderedTrackedRef.current = true;
     }
-  }, [isLoading, isError, data, fixtureId]);
+  }, [data, fixtureId, isLoading, status]);
+
+  useEffect(() => {
+    if (!isError || !error) {
+      return;
+    }
+
+    track('Match.Completed.Events.Error', {
+      fixtureId,
+      code: errorCode ?? 'unknown',
+      message: error.message,
+    });
+  }, [error, errorCode, fixtureId, isError]);
 
   type ListItem =
     | { type: 'header'; title: string; key: string }
@@ -125,17 +136,30 @@ export function MatchEventsTabScreen({ fixtureId, home_team_id }: MatchEventsTab
     [theme],
   );
 
+  if (!isEnabled) {
+    return (
+      <AppEmptyState
+        title={me('title', 'Eventi')}
+        subtitle={me('empty', 'Nessun evento disponibile')}
+      />
+    );
+  }
+
   // Render JSX
   return (
     <QueryState
       isLoading={isLoading}
-      error={isError ? new Error('match.events') : null}
-      isEmpty={!data || data.length === 0}
+      error={isError ? error : null}
+      isEmpty={status === 'empty'}
       renderLoading={() => <LoadingState />}
-      renderError={() => {
-        track('Match.Completed.Events.Error', { fixtureId });
-        return <AppErrorState title={me('error.generic', 'Si e verificato un errore')} />;
-      }}
+      renderError={() => (
+        <AppErrorState
+          title={me('error.generic', 'Si e verificato un errore')}
+          onRetry={refetch}
+          retryLabel={me('retry', 'Riprova')}
+          retryTestID="match-events-retry"
+        />
+      )}
       renderEmpty={() => (
         <AppEmptyState
           title={me('title', 'Eventi')}

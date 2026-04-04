@@ -95,7 +95,8 @@ export function HomeTabBar({ state, descriptors, navigation }: BottomTabBarProps
   const routeOrder = ['today', 'duels', 'home', 'winai', 'price'] as const;
   const visibleRoutes = routeOrder
     .map((name) => state.routes.find((route) => route.name === name))
-    .filter((route): route is NonNullable<typeof route> => !!route);
+    .filter((route): route is NonNullable<typeof route> => !!route)
+    .filter((route) => descriptors[route.key]?.options?.href !== null);
   const focusedKey = state.routes[state.index]?.key;
 
   return (
@@ -128,8 +129,8 @@ export function HomeTabBar({ state, descriptors, navigation }: BottomTabBarProps
               options.tabBarLabel !== undefined
                 ? options.tabBarLabel
                 : options.title !== undefined
-                ? options.title
-                : route.name;
+                  ? options.title
+                  : route.name;
             const isFocused = focusedKey === route.key;
             const Icon = ICONS[route.name] ?? Trophy;
             const isPrimary = route.name === PRIMARY_ROUTE;
@@ -178,10 +179,7 @@ export function HomeTabBar({ state, descriptors, navigation }: BottomTabBarProps
                       color={isFocused ? theme.colors.accent : theme.colors.textMuted}
                     />
                   )}
-                  <Text
-                    variant="tabLabel"
-                    style={[themedStyles.label, { color: labelColor }]}
-                  >
+                  <Text variant="tabLabel" style={[themedStyles.label, { color: labelColor }]}>
                     {label}
                   </Text>
                 </Box>

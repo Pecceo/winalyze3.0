@@ -4,9 +4,8 @@ import { View, TouchableOpacity, Image, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { HOMEPAGE_UI_TOKENS } from '@/modules/homepage/shared';
-
-import SearchBar from '../homepage/search-bar/components/SearchBar';
-import { useSearch } from '../homepage/search-bar/hooks/useSearch';
+import { SearchBar } from '@/modules/homepage/shared/search-bar/components/SearchBar';
+import { useSearch } from '@/modules/homepage/shared/search-bar/hooks/useSearch';
 
 interface HeaderProps {
   showSearchBar?: boolean;
@@ -112,7 +111,7 @@ const styles = StyleSheet.create({
  * Dipendenze principali:
  * - Routing: `useRouter()` da `expo-router`.
  * - UI tokens: `HOMEPAGE_UI_TOKENS` da `@/modules/homepage/shared`.
- * - Search: `SearchBar` e `useSearch` in `app/homepage/search-bar/**`.
+ * - Search: `SearchBar` e `useSearch` in `src/modules/homepage/shared/search-bar/**`.
  *
  * Configurazione:
  * - `showSearchBar` (default: true) abilita/disabilita bottone account + search bar e adatta i padding.

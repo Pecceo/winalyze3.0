@@ -303,3 +303,26 @@
   - Verified `Get-ChildItem -Recurse 'C:\winalyze\src' -Include *.ts,*.tsx,*.md | Select-String -Pattern 'useAsyncState|type_name\.md'` returned no remaining runtime references
   - Verified the targeted bundle scope passed with `3` suites and `6` tests
 - Residual follow-ups: `none`.
+
+## 2026-04-04 - BUNDLE-29 Homepage Release Surface Cleanup
+
+- Status: completed
+- Findings closed in bundle scope: `AUD-0030`, `AUD-0031`.
+- Key changes: The homepage release navigation no longer exposes the unfinished `WinAI` surface: `app/homepage/(tabs)/_layout.tsx` now hides the route from tab registration, `src/modules/homepage/shared/components/HomeTabBar.tsx` no longer renders a `winai` tab, and direct `/homepage/winai` access now shows an explicit unavailable state with a CTA back to `/homepage/home` instead of the old placeholder screen. The active `app/homepage/**` route namespace was reduced to real route files only by removing the dummy `layouts/*` wrappers and the duplicate `price/index.tsx` compatibility route, while the legacy header search UI was relocated from `app/homepage/search-bar/**` into `src/modules/homepage/shared/search-bar/**`.
+- Validation:
+  - Ran `npx eslint "app/homepage/(tabs)/_layout.tsx" "app/homepage/(tabs)/winai.tsx" "app/components/Header.tsx" "src/modules/homepage/shared/components/HomeTabBar.tsx" "src/modules/homepage/winai/screens/WinAiScreen.tsx" "src/modules/homepage/shared/search-bar/components/SearchBar.tsx" "src/modules/homepage/shared/search-bar/hooks/useSearch.ts" "src/modules/homepage/shared/search-bar/hooks/index.ts" "src/modules/homepage/shared/search-bar/types/index.ts" "app/homepage/(tabs)/__tests__/release-surface.route.test.tsx"` and confirmed there were no ESLint errors in the bundle scope
+  - Ran `npx jest --config jest.config.cjs --runInBand --coverage=false --runTestsByPath "app/homepage/(tabs)/__tests__/release-surface.route.test.tsx"`
+  - Verified `Get-ChildItem 'C:\winalyze\app\homepage' -Recurse -File` now lists only active route files plus the focused route test; no `layouts/*`, `search-bar/**`, or duplicate `price/index.tsx` remain in the release route namespace
+  - Verified `app/components/Header.tsx` now imports the header search UI from `src/modules/homepage/shared/search-bar/**`, outside the route tree
+- Residual follow-ups: `none`.
+
+## 2026-04-04 - BUNDLE-29 Homepage Release Surface Cleanup
+
+- Status: completed
+- Findings closed in bundle scope: `AUD-0031`.
+- Key changes: Preserved the completed `app/homepage/**` route-tree cleanup from this bundle by keeping the dummy `layouts/*` wrappers, duplicate `price/index.tsx` route, and route-tree `search-bar/**` artifacts out of the active namespace, while restoring `WinAI` to its pre-cleanup behavior by re-exposing the tab in `app/homepage/(tabs)/_layout.tsx`, re-adding the `winai` entry in `src/modules/homepage/shared/components/HomeTabBar.tsx`, and returning `src/modules/homepage/winai/screens/WinAiScreen.tsx` to the original placeholder screen per explicit user direction.
+- Validation:
+  - Ran `npx eslint "app/homepage/(tabs)/_layout.tsx" "src/modules/homepage/shared/components/HomeTabBar.tsx" "src/modules/homepage/winai/screens/WinAiScreen.tsx" "app/homepage/(tabs)/__tests__/release-surface.route.test.tsx"` and confirmed there were no ESLint errors in the touched WinAI follow-up files
+  - Ran `npx jest --config jest.config.cjs --runInBand --coverage=false --runTestsByPath "app/homepage/(tabs)/__tests__/release-surface.route.test.tsx"`
+  - Verified `Get-ChildItem 'C:\winalyze\app\homepage' -Recurse -File | Select-String -Pattern 'winai'` still shows the active tab route and focused route test while the removed `layouts/*`, duplicate `price/index.tsx`, and route-tree `search-bar/**` files stay absent from `app/homepage/**`
+- Residual follow-ups: `WinAI` remains placeholder-only and will still need either real implementation or a future release-gating decision before production release.

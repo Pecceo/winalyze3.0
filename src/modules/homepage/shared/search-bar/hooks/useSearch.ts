@@ -1,8 +1,8 @@
-import { useState, useCallback } from "react";
+import { useCallback, useState } from 'react';
 
-import { getSupabaseClient } from "@/core/supabase";
+import { getSupabaseClient } from '@/core/supabase';
 
-import type { SearchResult } from "../types";
+import type { SearchResult } from '../types';
 
 type TeamRow = { id: string | number; name?: string | null; logo?: string | null };
 type PlayerRow = {
@@ -23,7 +23,7 @@ export interface UseSearchReturn {
 }
 
 export const useSearch = (): UseSearchReturn => {
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
   const [searching, setSearching] = useState(false);
 
@@ -43,23 +43,23 @@ export const useSearch = (): UseSearchReturn => {
 
       // Search teams
       const { data: teams, error: teamsError } = await supabaseClient
-        .from("teams")
-        .select("id, name, logo")
-        .ilike("name", `%${query}%`)
+        .from('teams')
+        .select('id, name, logo')
+        .ilike('name', `%${query}%`)
         .limit(5);
 
       // Search players
       const { data: players, error: playersError } = await supabaseClient
-        .from("players")
-        .select("id, display_name, image_path")
-        .ilike("display_name", `%${query}%`)
+        .from('players')
+        .select('id, display_name, image_path')
+        .ilike('display_name', `%${query}%`)
         .limit(5);
 
       // Search referees
       const { data: referees, error: refereesError } = await supabaseClient
-        .from("referees")
-        .select("id, name, image_path")
-        .ilike("name", `%${query}%`)
+        .from('referees')
+        .select('id, name, image_path')
+        .ilike('name', `%${query}%`)
         .limit(5);
 
       const results: SearchResult[] = [];
@@ -69,9 +69,9 @@ export const useSearch = (): UseSearchReturn => {
         teams.forEach((team: TeamRow) => {
           results.push({
             id: String(team.id),
-            name: team.name ?? "",
+            name: team.name ?? '',
             image: team.logo ?? undefined,
-            type: "team",
+            type: 'team',
           });
         });
       }
@@ -81,9 +81,9 @@ export const useSearch = (): UseSearchReturn => {
         players.forEach((player: PlayerRow) => {
           results.push({
             id: String(player.id),
-            name: player.display_name ?? player.name ?? "",
+            name: player.display_name ?? player.name ?? '',
             image: player.image_path ?? undefined,
-            type: "player",
+            type: 'player',
           });
         });
       }
@@ -93,16 +93,16 @@ export const useSearch = (): UseSearchReturn => {
         referees.forEach((referee: RefereeRow) => {
           results.push({
             id: String(referee.id),
-            name: referee.name ?? "",
+            name: referee.name ?? '',
             image: referee.image_path ?? undefined,
-            type: "referee",
+            type: 'referee',
           });
         });
       }
 
       setSearchResults(results);
     } catch (error) {
-      console.error("Search error:", error);
+      console.error('Search error:', error);
       setSearchResults([]);
     } finally {
       setSearching(false);
@@ -110,7 +110,7 @@ export const useSearch = (): UseSearchReturn => {
   }, []);
 
   const clearSearch = useCallback(() => {
-    setSearchQuery("");
+    setSearchQuery('');
     setSearchResults([]);
     setSearching(false);
   }, []);
@@ -124,5 +124,3 @@ export const useSearch = (): UseSearchReturn => {
     clearSearch,
   };
 };
-
-export default {};

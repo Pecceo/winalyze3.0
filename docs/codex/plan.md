@@ -151,3 +151,19 @@
 - Open follow-ups: `none`
 - Next recommended step: `BUNDLE-29 Homepage Release Surface Cleanup`
 - Scope notes: Kept the write scope limited to shared core observability plus the cited dead `app-lib` artifacts; persistence readiness is now success-gated and retryable, analytics context reads real runtime locale/session metadata, and no broader shared-layer cleanup was performed outside the bundle.
+
+## 2026-04-04 - BUNDLE-29 Post-Completion Plan
+
+- Bundle: `BUNDLE-29 Homepage Release Surface Cleanup`
+- Outcome: completed and journaled in `status.md`
+- Open follow-ups: `none`
+- Next recommended step: `BUNDLE-30 Leagues Hygiene Part 1`
+- Scope notes: Kept the work limited to `app/homepage/**`, the cited `winai` and homepage shared files, the legacy header-search relocation, and append-only bundle journals; no new runtime feature flag was added because the bundle only required hiding the unfinished surface and making direct access explicit.
+
+## 2026-04-04 - BUNDLE-29 Post-Completion Plan
+
+- Bundle: `BUNDLE-29 Homepage Release Surface Cleanup`
+- Outcome: completed and journaled in `status.md`
+- Open follow-ups: implement `WinAI` or decide a later release gate for the restored placeholder tab before production release
+- Next recommended step: `BUNDLE-30 Leagues Hygiene Part 1`
+- Scope notes: The route-tree hygiene cleanup remains in place, but the `WinAI` tab and placeholder screen were intentionally restored after completion by explicit user direction so future product work can build on the visible entry point.

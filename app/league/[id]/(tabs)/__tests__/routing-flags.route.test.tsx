@@ -91,8 +91,27 @@ jest.mock('expo-router', () => {
   const { Text, View } = require('react-native');
   const MockTabs = ({ children }: { children: React.ReactNode }) =>
     createElement(View, { testID: 'league.tabs.layout' }, children);
-  MockTabs.Screen = ({ name, options }: { name: string; options?: { title?: string } }) =>
-    createElement(Text, { testID: `league.tab.${name}` }, options?.title ?? name);
+  MockTabs.Screen = ({
+    name,
+    options,
+  }: {
+    name: string;
+    options?: {
+      title?: string;
+      tabBarLabel?: string | ((props: { color: string; focused: boolean }) => React.ReactNode);
+    };
+  }) => {
+    const label =
+      typeof options?.tabBarLabel === 'function'
+        ? options.tabBarLabel({ color: '#ffffff', focused: false })
+        : (options?.tabBarLabel ?? options?.title ?? name);
+
+    return (
+      <View testID={`league.tab.${name}`}>
+        {typeof label === 'string' ? <Text>{label}</Text> : label}
+      </View>
+    );
+  };
   return {
     withLayoutContext: () => MockTabs,
   };
@@ -135,10 +154,11 @@ describe('league routing flags', () => {
   });
 
   it('mounts quotes and research tabs when both flags are on', () => {
-    const { getByTestId } = render(<LayoutRoute />);
+    const { getByTestId, getByText } = render(<LayoutRoute />);
 
     expect(getByTestId('league.tab.quotes')).toBeTruthy();
     expect(getByTestId('league.tab.research')).toBeTruthy();
+    expect(getByText('Beta')).toBeTruthy();
   });
 
   it('omits the quotes tab when leagues_quotes is off', () => {

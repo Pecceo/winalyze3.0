@@ -53,7 +53,7 @@ describe('TeamsScreen flag behavior', () => {
   it('renders list when flag is on', async () => {
     jest.spyOn(flags, 'isLeaguesTeamsEnabled').mockReturnValue(true);
     jest.spyOn(useTeamsHook, 'useTeams').mockReturnValue({
-      data: [{ id: '1', name: 'Team A', logo: null, primaryColor: null, secondaryColor: null }],
+      data: [{ id: '1', name: 'Team A', logo: null }],
       loading: false,
       errorMessage: null,
       rawError: null,

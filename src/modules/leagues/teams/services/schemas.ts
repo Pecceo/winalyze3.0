@@ -19,16 +19,6 @@ export const TeamSchema = z.object({
     .nullable()
     .optional()
     .default(null),
-  primaryColor: z
-    .union([z.string(), z.null()])
-    .transform((v: string | null) => (typeof v === 'string' ? v.trim() : v))
-    .nullable()
-    .optional(),
-  secondaryColor: z
-    .union([z.string(), z.null()])
-    .transform((v: string | null) => (typeof v === 'string' ? v.trim() : v))
-    .nullable()
-    .optional(),
 });
 export type Team = ZInfer<typeof TeamSchema>;
 

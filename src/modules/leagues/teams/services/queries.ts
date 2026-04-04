@@ -17,13 +17,6 @@ interface TeamRow {
   id: number;
   name: string;
   logo: string | null;
-  team_colors?:
-    | {
-        primary_color: string | null;
-        secondary_color: string | null;
-      }
-    | { primary_color: string | null; secondary_color: string | null }[]
-    | null;
 }
 
 interface LeagueTeamRow {
@@ -59,7 +52,7 @@ export async function fetchTeamsByLeague(
     if (!Number.isFinite(leagueNumeric)) return [];
     const query = supabase
       .from('league_teams')
-      .select('team:teams(id, name, logo, team_colors(primary_color, secondary_color))')
+      .select('team:teams(id, name, logo)')
       .eq('league_id', leagueNumeric);
 
     const executedQuery =
@@ -89,16 +82,7 @@ export async function fetchTeamsByLeague(
         const name = String(team.name ?? '').trim();
         const logo =
           team.logo !== null && team.logo !== undefined ? String(team.logo).trim() : null;
-        const colors = Array.isArray(team.team_colors) ? team.team_colors[0] : team.team_colors;
-        const primaryColor =
-          colors?.primary_color !== null && colors?.primary_color !== undefined
-            ? String(colors.primary_color).trim()
-            : null;
-        const secondaryColor =
-          colors?.secondary_color !== null && colors?.secondary_color !== undefined
-            ? String(colors.secondary_color).trim()
-            : null;
-        return { id, name, logo, primaryColor, secondaryColor };
+        return { id, name, logo };
       })
       .filter((team) => {
         if (seen.has(team.id)) return false;

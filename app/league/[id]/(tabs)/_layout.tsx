@@ -1,7 +1,7 @@
 import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';
 import { withLayoutContext } from 'expo-router';
-import React from 'react';
-import { StyleSheet } from 'react-native';
+import React, { useMemo } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { useLeagueContext } from '@/app-lib/league/LeagueContext';
 import { isLeaguesQuotesEnabled, isLeaguesSearchEnabled } from '@/core/flags';
@@ -44,6 +44,45 @@ export default function LeagueTabsLayout() {
   const activeTint = textColor ?? theme.colors.textPrimary;
   const inactiveTint = textColor ? withAlpha(textColor, 0.6) : theme.colors.textMuted;
   const indicatorColor = textColor ?? theme.colors.textPrimary;
+  const badgeTextColor = theme.colors.accentContrast ?? theme.colors.black;
+  const styles = useMemo(
+    () => ({
+      quotesTabBadge: {
+        backgroundColor: theme.colors.accent,
+        borderRadius: 999,
+        marginLeft: theme.spacing.xs,
+        paddingHorizontal: theme.spacing.xs + 1,
+        paddingVertical: 1,
+      },
+      quotesTabBadgeText: {
+        color: badgeTextColor,
+        fontSize: 9,
+        fontWeight: '700' as const,
+        letterSpacing: 0.4,
+        textTransform: 'uppercase' as const,
+      },
+      quotesTabLabel: {
+        alignItems: 'center' as const,
+        flexDirection: 'row' as const,
+      },
+      quotesTabLabelText: {
+        fontFamily: theme.textVariants.tabLabel.fontFamily,
+        fontSize: theme.textVariants.tabLabel.fontSize,
+        fontWeight: '600' as const,
+        textTransform: 'none' as const,
+      },
+    }),
+    [badgeTextColor, theme],
+  );
+
+  const renderQuotesTabLabel = (color: string) => (
+    <View style={styles.quotesTabLabel}>
+      <Text style={[styles.quotesTabLabelText, { color }]}>{ld('tabs.quotes', 'Quote')}</Text>
+      <View style={styles.quotesTabBadge}>
+        <Text style={styles.quotesTabBadgeText}>{ld('tabs.betaBadge', 'Beta')}</Text>
+      </View>
+    </View>
+  );
 
   return (
     <TopTabs
@@ -93,7 +132,13 @@ export default function LeagueTabsLayout() {
         <TopTabs.Screen name="research" options={{ title: ld('tabs.research', 'Ricerca') }} />
       ) : null}
       {quotesEnabled ? (
-        <TopTabs.Screen name="quotes" options={{ title: ld('tabs.quotes', 'Quote') }} />
+        <TopTabs.Screen
+          name="quotes"
+          options={{
+            tabBarLabel: ({ color }) => renderQuotesTabLabel(color),
+            title: ld('tabs.quotes', 'Quote'),
+          }}
+        />
       ) : null}
     </TopTabs>
   );

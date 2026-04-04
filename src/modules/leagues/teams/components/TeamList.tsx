@@ -34,7 +34,7 @@ export function TeamList({ teams, loading, error, onTeamPress, onRefresh }: Team
   const styles = useMemo(() => {
     const next: { container: ViewStyle; emptyWrap: ViewStyle } = {
       container: {
-        flexGrow: 1,
+        flex: 1,
         paddingBottom: theme.spacing['2xl'],
         paddingTop: theme.spacing.md,
       },

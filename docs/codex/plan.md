@@ -39,3 +39,11 @@
 - Open follow-ups: `none`
 - Next recommended step: `BUNDLE-28 Core Observability And App Lib Hygiene`
 - Scope notes: Recovery-only rerun after accidental local loss of the `BUNDLE-08` homepage error-contract changes; restored only the localized homepage helper, scoped service changes, scoped tests, and bundle journal entries.
+
+## 2026-04-04 - BUNDLE-12 Post-Completion Plan
+
+- Bundle: `BUNDLE-12 Permanent Account Deletion`
+- Outcome: completed and journaled in `status.md`
+- Open follow-ups: deploy `supabase/functions/delete-account`; wire transactional mail only if the final confirmation email must ship
+- Next recommended step: waiting on Edge Function deployment and mail-provider decision; no broader repo changes needed inside this recovery thread
+- Scope notes: Recovery-only rerun after accidental local loss of the `BUNDLE-12` account-deletion work; restored only the account deletion flow, scoped account tests, the secure Edge Function, and bundle journal entries.

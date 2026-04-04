@@ -19,6 +19,7 @@ import {
 import { BackupCodesModal } from '@/modules/homepage/account/components/BackupCodesModal';
 import { ChangeEmailModal } from '@/modules/homepage/account/components/ChangeEmailModal';
 import { ChangePasswordModal } from '@/modules/homepage/account/components/ChangePasswordModal';
+import { DeleteAccountModal } from '@/modules/homepage/account/components/DeleteAccountModal';
 import {
   LanguageCard,
   type LanguageOption,
@@ -54,12 +55,14 @@ export function AccountScreen(): React.JSX.Element {
   const [showEmail, setShowEmail] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showBackup, setShowBackup] = useState(false);
+  const [showDeleteAccount, setShowDeleteAccount] = useState(false);
   const [savingPreferences, setSavingPreferences] = useState(false);
 
   const menuItems = useAccountMenuItems({
     onEmail: () => setShowEmail(true),
     onPassword: () => setShowPassword(true),
     onBackup: () => setShowBackup(true),
+    onDelete: () => setShowDeleteAccount(true),
   });
 
   useEffect(() => {
@@ -309,6 +312,10 @@ export function AccountScreen(): React.JSX.Element {
         <ChangeEmailModal visible={showEmail} onClose={() => setShowEmail(false)} />
         <ChangePasswordModal visible={showPassword} onClose={() => setShowPassword(false)} />
         <BackupCodesModal visible={showBackup} onClose={() => setShowBackup(false)} />
+        <DeleteAccountModal
+          visible={showDeleteAccount}
+          onClose={() => setShowDeleteAccount(false)}
+        />
       </SafeAreaViewWithStyle>
     </QueryState>
   );

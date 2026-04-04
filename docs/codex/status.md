@@ -138,3 +138,18 @@
   - Verified no `trackNavigateCheckout` or `Price.Navigate.Checkout` reference remains under `src/modules/homepage/price`
   - Verified runtime pricing files under `src/modules/homepage/price` no longer set `checkoutEnabled: true`
 - Residual follow-ups: `none`.
+
+## 2026-04-04 - BUNDLE-12 Permanent Account Deletion
+
+- Status: completed
+- Findings closed in bundle scope: `AUD-0022`.
+- Key changes: Restored the in-app permanent account deletion flow with typed `ELIMINA` confirmation, a secure `supabase/functions/delete-account` server-side authority that deletes `profiles` before hard-deleting `auth.users`, and explicit local sign-out cleanup after successful deletion.
+- Validation:
+  - Ran `npx eslint "src/core/auth/SupabaseAuthProvider.tsx" "src/modules/homepage/account/components/AccountMenu.tsx" "src/modules/homepage/account/screens/AccountScreen.tsx" "src/modules/homepage/account/utils/mapErrorToUserMessage.ts" "src/modules/homepage/account/types/index.ts" "src/modules/homepage/account/__tests__/AccountMenu.flags.spec.tsx" "src/modules/homepage/account/__tests__/AccountScreen.menu.spec.tsx" "src/modules/homepage/account/__tests__/DeleteAccountModal.spec.tsx"`
+  - Ran `$env:JEST_COVERAGE_SCOPE='src/modules/homepage/account'; npx jest --config jest.config.cjs --runInBand --testPathPattern=src/modules/homepage/account/__tests__/DeleteAccountModal.spec.tsx --forceExit`
+  - Ran `$env:JEST_COVERAGE_SCOPE='src/modules/homepage/account'; npx jest --config jest.config.cjs --runInBand --testPathPattern=src/modules/homepage/account/__tests__/AccountMenu.flags.spec.tsx --forceExit`
+  - Ran `$env:JEST_COVERAGE_SCOPE='src/modules/homepage/account'; npx jest --config jest.config.cjs --runInBand --testPathPattern=src/modules/homepage/account/__tests__/AccountScreen.menu.spec.tsx --forceExit`
+  - Ran `npm run module:verify -- homepage-account`
+  - Verified `SUPABASE_SERVICE_ROLE_KEY` and `auth.admin.deleteUser(...)` remain confined to `supabase/functions/delete-account/index.ts`
+  - Verified [https://winalyze.it/delete-account/](https://winalyze.it/delete-account/) states account deletion can be requested from the app and remains available as the public support resource
+- Residual follow-ups: Final confirmation email remains blocked by missing transactional mail infrastructure; the restored flow reports `confirmationEmailBlocked: 'mail_provider_missing'` instead of faking delivery.

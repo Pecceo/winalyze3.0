@@ -13,6 +13,7 @@ import React, {
   useState,
 } from 'react';
 
+import { bootstrapEnv } from '@/core/config/env';
 import { setLocale, type Locale } from '@/core/i18n';
 import { logger } from '@/core/logger/logger';
 import { getSupabaseClient } from '@/core/supabase';
@@ -80,6 +81,12 @@ type BiometricPromptOptions = {
   fallbackLabel?: string;
 };
 
+type DeleteAccountResult = {
+  deletedUserId: string;
+  confirmationEmailSent: boolean;
+  confirmationEmailBlocked: string | null;
+};
+
 type AuthContextValue = {
   user: User;
   profile: Profile;
@@ -104,6 +111,7 @@ type AuthContextValue = {
   markBiometricPrompted: () => Promise<void>;
   updateEmail: (email: string) => Promise<void>;
   updatePassword: (password: string) => Promise<void>;
+  deleteAccount: (confirmation: string) => Promise<DeleteAccountResult>;
   updateProfile: (meta: ProfileUpdate) => Promise<void>;
   refreshProfile: () => Promise<void>;
 };
@@ -127,6 +135,11 @@ const defaultValue: AuthContextValue = {
   markBiometricPrompted: async () => {},
   updateEmail: async () => {},
   updatePassword: async () => {},
+  deleteAccount: async () => ({
+    deletedUserId: '',
+    confirmationEmailSent: false,
+    confirmationEmailBlocked: null,
+  }),
   updateProfile: async () => {},
   refreshProfile: async () => {},
 };
@@ -317,6 +330,17 @@ export function SupabaseAuthProvider({ children }: { children: React.ReactNode }
     }
   }, []);
 
+  const clearAuthState = useCallback(() => {
+    if (!mountedRef.current) {
+      return;
+    }
+    setSession(null);
+    setAuthUser(null);
+    setProfileRow(null);
+    setProfileLoading(false);
+    setBiometricUnlocked(false);
+  }, []);
+
   const unlockWithBiometrics = useCallback(
     async (options: BiometricPromptOptions) => {
       if (!biometricEnabled) {
@@ -445,8 +469,7 @@ export function SupabaseAuthProvider({ children }: { children: React.ReactNode }
       signOut: async () => {
         if (!supabase) return;
         await supabase.auth.signOut();
-        setProfileRow(null);
-        setBiometricUnlocked(false);
+        clearAuthState();
       },
       enableBiometric,
       disableBiometric,
@@ -462,6 +485,60 @@ export function SupabaseAuthProvider({ children }: { children: React.ReactNode }
         if (!supabase) return;
         const { error } = await supabase.auth.updateUser({ password });
         if (error) throw error;
+      },
+      deleteAccount: async (confirmation: string) => {
+        if (!supabase) {
+          throw new Error('Supabase non configurato');
+        }
+        if (!session?.access_token || !authUser?.id) {
+          throw new Error('Sessione non valida');
+        }
+
+        const env = bootstrapEnv();
+        const response = await fetch(
+          `${env.EXPO_PUBLIC_SUPABASE_URL}/functions/v1/delete-account`,
+          {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${session.access_token}`,
+              apikey:
+                env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? '',
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ confirmation }),
+          },
+        );
+
+        const payload = (await response.json().catch(() => null)) as {
+          error?: string;
+          deletedUserId?: string;
+          confirmationEmailSent?: boolean;
+          confirmationEmailBlocked?: string | null;
+        } | null;
+
+        if (!response.ok) {
+          throw new Error(payload?.error ?? 'Impossibile eliminare l’account');
+        }
+
+        try {
+          const { error } = await supabase.auth.signOut({ scope: 'local' });
+          if (error) {
+            logger.warn('auth.delete_account.local_sign_out_failed', {
+              message: error.message,
+              code: error.code,
+            });
+          }
+        } catch (err) {
+          logger.warn('auth.delete_account.local_sign_out_failed', { err });
+        }
+
+        clearAuthState();
+
+        return {
+          deletedUserId: payload?.deletedUserId ?? authUser.id,
+          confirmationEmailSent: payload?.confirmationEmailSent ?? false,
+          confirmationEmailBlocked: payload?.confirmationEmailBlocked ?? null,
+        };
       },
       updateProfile: async (meta: ProfileUpdate) => {
         if (!supabase) return;
@@ -490,6 +567,7 @@ export function SupabaseAuthProvider({ children }: { children: React.ReactNode }
       disableBiometric,
       unlockWithBiometrics,
       markBiometricPrompted,
+      clearAuthState,
       fetchProfile,
       refreshProfile,
       refreshAuthUser,

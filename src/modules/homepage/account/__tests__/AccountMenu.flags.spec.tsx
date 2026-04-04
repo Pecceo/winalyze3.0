@@ -12,8 +12,10 @@ describe('useAccountMenuItems feature flag', () => {
       onEmail: jest.fn(),
       onPassword: jest.fn(),
       onBackup: jest.fn(),
+      onDelete: jest.fn(),
     });
     expect(result.some((i: AccountMenuItem) => i.id === 'backup-codes')).toBe(true);
+    expect(result.some((i: AccountMenuItem) => i.id === 'delete-account')).toBe(true);
   });
 
   it('excludes backup-codes when flag disabled', () => {
@@ -23,7 +25,9 @@ describe('useAccountMenuItems feature flag', () => {
       onEmail: jest.fn(),
       onPassword: jest.fn(),
       onBackup: jest.fn(),
+      onDelete: jest.fn(),
     });
     expect(result.some((i: AccountMenuItem) => i.id === 'backup-codes')).toBe(false);
+    expect(result.some((i: AccountMenuItem) => i.id === 'delete-account')).toBe(true);
   });
 });

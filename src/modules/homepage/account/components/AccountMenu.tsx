@@ -2,7 +2,14 @@
 // Descrizione: Lista menu azioni account.
 
 import * as Haptics from 'expo-haptics';
-import { ChevronRight, KeyRound, Mail, Shield, User as UserIcon } from 'lucide-react-native';
+import {
+  ChevronRight,
+  KeyRound,
+  Mail,
+  Shield,
+  Trash2,
+  User as UserIcon,
+} from 'lucide-react-native';
 import React, { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import type { TextStyle, ViewStyle } from 'react-native';
@@ -25,6 +32,7 @@ export function AccountMenu({ items }: { items: AccountMenuItem[] }): React.JSX.
       inner: ViewStyle;
       row: ViewStyle;
       rowIcon: ViewStyle;
+      dangerTitle: TextStyle;
       subtitle: TextStyle;
       title: TextStyle;
     } = {
@@ -34,6 +42,7 @@ export function AccountMenu({ items }: { items: AccountMenuItem[] }): React.JSX.
         marginHorizontal: theme.spacing.xl,
         marginTop: theme.spacing.xl,
       },
+      dangerTitle: { color: theme.colors.danger },
       divider: { backgroundColor: theme.colors.border, height: StyleSheet.hairlineWidth },
       inner: { borderRadius: theme.radius.lg, overflow: 'hidden' },
       row: { paddingHorizontal: theme.spacing.xl, paddingVertical: theme.spacing.lg },
@@ -48,33 +57,37 @@ export function AccountMenu({ items }: { items: AccountMenuItem[] }): React.JSX.
   return (
     <Surface style={styles.container} elevation={1}>
       <View style={styles.inner}>
-        {items.map((it, idx) => (
-          <View key={it.id}>
-            <List.Item
-              title={it.title}
-              description={it.subtitle}
-              onPress={() => {
-                Haptics?.selectionAsync?.();
-                it.onPress();
-              }}
-              accessibilityRole="button"
-              accessibilityLabel={it.title}
-              titleStyle={styles.title}
-              descriptionStyle={styles.subtitle}
-              style={styles.row}
-              left={() => (
-                <RowIcon
-                  id={it.id}
-                  color={theme.colors.textSecondary}
-                  size={iconSize}
-                  style={styles.rowIcon}
-                />
-              )}
-              right={() => <ChevronRight size={iconSize} color={theme.colors.textSecondary} />}
-            />
-            {idx < items.length - 1 ? <Divider style={styles.divider} /> : null}
-          </View>
-        ))}
+        {items.map((it, idx) => {
+          const isDeleteAccount = it.id === 'delete-account';
+
+          return (
+            <View key={it.id}>
+              <List.Item
+                title={it.title}
+                description={it.subtitle}
+                onPress={() => {
+                  Haptics?.selectionAsync?.();
+                  it.onPress();
+                }}
+                accessibilityRole="button"
+                accessibilityLabel={it.title}
+                titleStyle={[styles.title, isDeleteAccount ? styles.dangerTitle : null]}
+                descriptionStyle={styles.subtitle}
+                style={styles.row}
+                left={() => (
+                  <RowIcon
+                    id={it.id}
+                    color={isDeleteAccount ? theme.colors.danger : theme.colors.textSecondary}
+                    size={iconSize}
+                    style={styles.rowIcon}
+                  />
+                )}
+                right={() => <ChevronRight size={iconSize} color={theme.colors.textSecondary} />}
+              />
+              {idx < items.length - 1 ? <Divider style={styles.divider} /> : null}
+            </View>
+          );
+        })}
       </View>
     </Surface>
   );
@@ -84,6 +97,7 @@ export function useAccountMenuItems(params: {
   onPassword: () => void;
   onEmail: () => void;
   onBackup: () => void;
+  onDelete: () => void;
 }) {
   const items: AccountMenuItem[] = [
     {
@@ -108,6 +122,12 @@ export function useAccountMenuItems(params: {
           } as AccountMenuItem,
         ]
       : []),
+    {
+      id: 'delete-account',
+      title: COPY.menuDeleteAccountTitle,
+      subtitle: COPY.menuDeleteAccountSubtitle,
+      onPress: params.onDelete,
+    },
   ];
   return items;
 }
@@ -132,6 +152,8 @@ function RowIcon({
       return <Mail size={size} color={color} style={style} />;
     case 'backup-codes':
       return <Shield size={size} color={color} style={style} />;
+    case 'delete-account':
+      return <Trash2 size={size} color={color} style={style} />;
     default:
       return <ChevronRight size={size} color={color} style={style} />;
   }

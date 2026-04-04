@@ -3,6 +3,9 @@ import { COPY } from '../constants';
 export function mapErrorToUserMessage(raw?: string): string {
   const m = (raw ?? '').toLowerCase();
   if (!m) return COPY.errorSubtitle;
+  if (m.includes('elimina') || m.includes('confirm')) {
+    return COPY.deleteAccountConfirmationError;
+  }
   if (m.includes('network') || m.includes('failed to fetch') || m.includes('timeout')) {
     return COPY.errorNetwork;
   }

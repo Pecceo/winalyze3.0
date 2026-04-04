@@ -122,13 +122,6 @@ jest.mock('../services/mutations', () => ({
     mutateAsync: jest.fn().mockResolvedValue(undefined),
   }),
 }));
-jest.mock('../services/plans', () => ({
-  usePlanName: () => ({
-    data: { name: 'Piano Free' },
-    isLoading: false,
-  }),
-}));
-
 describe('AccountScreen - UI states', () => {
   it('renders LoadingState when profile is loading', async () => {
     (Queries.useProfileQuery as unknown as jest.Mock).mockReturnValue({ isLoading: true });

@@ -77,6 +77,7 @@ export function ChangePasswordModal({ visible, onClose }: Props) {
           ) : null}
 
           <TextInput
+            testID="change-password-input"
             mode="outlined"
             label={COPY.newPasswordPlaceholder}
             value={password}
@@ -96,6 +97,7 @@ export function ChangePasswordModal({ visible, onClose }: Props) {
           />
 
           <TextInput
+            testID="change-password-confirm-input"
             mode="outlined"
             label={COPY.confirmPasswordPlaceholder}
             value={confirmPassword}
@@ -115,6 +117,7 @@ export function ChangePasswordModal({ visible, onClose }: Props) {
           />
 
           <Button
+            testID="change-password-submit"
             mode="outlined"
             onPress={async () => {
               setError('');

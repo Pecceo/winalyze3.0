@@ -78,6 +78,7 @@ export function ChangeEmailModal({ visible, onClose }: Props) {
           ) : null}
 
           <TextInput
+            testID="change-email-input"
             mode="outlined"
             label={COPY.newEmailPlaceholder}
             value={email}
@@ -96,6 +97,7 @@ export function ChangeEmailModal({ visible, onClose }: Props) {
           />
 
           <Button
+            testID="change-email-submit"
             mode="outlined"
             onPress={async () => {
               setError('');

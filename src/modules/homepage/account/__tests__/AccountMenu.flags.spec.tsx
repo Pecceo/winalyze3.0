@@ -7,20 +7,7 @@ jest.mock('@/core/flags', () => ({
 }));
 
 describe('useAccountMenuItems feature flag', () => {
-  it('includes backup-codes when flag enabled', () => {
-    const result = useAccountMenuItems({
-      onEmail: jest.fn(),
-      onPassword: jest.fn(),
-      onBackup: jest.fn(),
-      onDelete: jest.fn(),
-    });
-    expect(result.some((i: AccountMenuItem) => i.id === 'backup-codes')).toBe(true);
-    expect(result.some((i: AccountMenuItem) => i.id === 'delete-account')).toBe(true);
-  });
-
-  it('excludes backup-codes when flag disabled', () => {
-    const { getFlag } = jest.requireMock('@/core/flags') as { getFlag: jest.Mock };
-    getFlag.mockImplementationOnce(() => false);
+  it('hides backup-codes by default', () => {
     const result = useAccountMenuItems({
       onEmail: jest.fn(),
       onPassword: jest.fn(),
@@ -28,6 +15,19 @@ describe('useAccountMenuItems feature flag', () => {
       onDelete: jest.fn(),
     });
     expect(result.some((i: AccountMenuItem) => i.id === 'backup-codes')).toBe(false);
+    expect(result.some((i: AccountMenuItem) => i.id === 'delete-account')).toBe(true);
+  });
+
+  it('includes backup-codes when flag enabled', () => {
+    const { getFlag } = jest.requireMock('@/core/flags') as { getFlag: jest.Mock };
+    getFlag.mockImplementationOnce(() => true);
+    const result = useAccountMenuItems({
+      onEmail: jest.fn(),
+      onPassword: jest.fn(),
+      onBackup: jest.fn(),
+      onDelete: jest.fn(),
+    });
+    expect(result.some((i: AccountMenuItem) => i.id === 'backup-codes')).toBe(true);
     expect(result.some((i: AccountMenuItem) => i.id === 'delete-account')).toBe(true);
   });
 });

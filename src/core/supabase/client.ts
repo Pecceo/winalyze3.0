@@ -1,4 +1,4 @@
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { createClient, processLock, type SupabaseClient } from '@supabase/supabase-js';
 
 import { SecureAuthStorage } from '@/core/auth/storage';
 import { bootstrapEnv, EnvBootstrapError } from '@/core/config/env';
@@ -31,6 +31,7 @@ function createSupabaseClient(): SupabaseClientInstance {
       autoRefreshToken: true,
       persistSession: true,
       detectSessionInUrl: false,
+      lock: processLock,
     },
     db: {
       schema: 'public',

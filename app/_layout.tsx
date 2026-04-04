@@ -1,7 +1,7 @@
 /* eslint-disable import/order */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, AppState, Pressable, StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { Sora_400Regular, Sora_600SemiBold, Sora_700Bold, useFonts } from '@expo-google-fonts/sora';
@@ -16,7 +16,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { SupabaseAuthProvider } from '../src/core/auth/SupabaseAuthProvider';
 import { useAuth } from '@/core/auth/useAuth';
-import { initSupabaseClient } from '../src/core/supabase';
+import { getSupabaseClient, initSupabaseClient } from '../src/core/supabase';
 import { AppThemeProvider, useAppTheme, useThemeMode } from '../src/core/theme';
 import { createNavigationTheme } from '../src/core/theme/navigation';
 import { createPaperTheme } from '../src/core/theme/paper';
@@ -180,6 +180,7 @@ function InitialLayout() {
   const auth = useAuth();
   const isSignedIn = auth.isSignedIn;
   const isLoaded = !auth.loading;
+  const segmentKey = useMemo(() => segments.join('/'), [segments]);
   // Local refs to avoid repeated redirects causing infinite update loops
   const hasRedirectRef = useRef(false);
   const biometricPromptShownRef = useRef(false);
@@ -216,6 +217,10 @@ function InitialLayout() {
       }, 1000);
     }
   }, [loaded, isLoaded]);
+
+  useEffect(() => {
+    hasRedirectRef.current = false;
+  }, [segmentKey]);
 
   // Handle routing based on authentication status
   useEffect(() => {
@@ -256,6 +261,24 @@ function InitialLayout() {
       }
     }
   }, [isLoading, isSignedIn, isLoaded, segments, router]);
+
+  useEffect(() => {
+    const client = getSupabaseClient();
+    const syncAutoRefresh = (nextState: string) => {
+      if (nextState === 'active') {
+        void client.auth.startAutoRefresh();
+        return;
+      }
+      void client.auth.stopAutoRefresh();
+    };
+
+    syncAutoRefresh(AppState.currentState);
+    const subscription = AppState.addEventListener('change', syncAutoRefresh);
+
+    return () => {
+      subscription.remove();
+    };
+  }, []);
 
   useEffect(() => {
     if (biometricPromptShownRef.current) return;

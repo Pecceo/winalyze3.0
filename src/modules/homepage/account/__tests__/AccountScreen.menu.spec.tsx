@@ -90,12 +90,6 @@ jest.mock('../services/mutations', () => ({
     mutateAsync: jest.fn().mockResolvedValue(undefined),
   }),
 }));
-jest.mock('../services/plans', () => ({
-  usePlanName: () => ({
-    data: { name: 'Piano Free' },
-    isLoading: false,
-  }),
-}));
 jest.mock('../services/queries', () => ({
   useProfileQuery: () => ({
     data: { username: 'Test', email: 't@t.t', locale: 'it', planId: null },
@@ -184,7 +178,7 @@ jest.mock('../components/DeleteAccountModal', () => ({
 describe('AccountScreen - Menu interactions', () => {
   it('opens modals from menu items', async () => {
     const qc = new QueryClient();
-    const { getByLabelText, findByPlaceholderText, getByText } = render(
+    const { getByLabelText, findByPlaceholderText, getByText, queryByText } = render(
       <QueryClientProvider client={qc}>
         <AccountScreen />
       </QueryClientProvider>,
@@ -201,9 +195,7 @@ describe('AccountScreen - Menu interactions', () => {
     fireEvent.press(getByLabelText('Cambia Password'));
     expect(await findByPlaceholderText('Nuova password')).toBeTruthy();
 
-    // Open Backup Codes
-    fireEvent.press(getByLabelText('Codici di Backup'));
-    expect(getByText('Codici di backup')).toBeTruthy();
+    expect(queryByText('Codici di backup')).toBeNull();
 
     fireEvent.press(getByLabelText('Elimina account'));
     expect(getByText('Delete account modal')).toBeTruthy();

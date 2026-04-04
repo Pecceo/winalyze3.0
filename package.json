@@ -54,8 +54,6 @@
     ]
   },
   "dependencies": {
-    "@clerk/clerk-expo": "^2.19.14",
-    "@clerk/shared": "^3.41.1",
     "@expo-google-fonts/sora": "^0.4.2",
     "@expo/server": "^0.7.5",
     "@expo/vector-icons": "^15.0.3",

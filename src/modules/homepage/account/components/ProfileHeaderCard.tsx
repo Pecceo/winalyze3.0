@@ -10,10 +10,9 @@ import { COPY } from '../constants';
 type Props = {
   email?: string | null;
   username?: string | null;
-  planName?: string | null;
 };
 
-export function ProfileHeaderCard({ email, username, planName }: Props) {
+export function ProfileHeaderCard({ email, username }: Props) {
   const theme = useAppTheme();
   const displayName = username ?? COPY.userUnknownName;
 
@@ -22,9 +21,6 @@ export function ProfileHeaderCard({ email, username, planName }: Props) {
       card: ViewStyle;
       email: TextStyle;
       name: TextStyle;
-      planLabel: TextStyle;
-      planRow: ViewStyle;
-      planValue: TextStyle;
     } = {
       card: {
         backgroundColor: theme.colors.surface,
@@ -39,15 +35,6 @@ export function ProfileHeaderCard({ email, username, planName }: Props) {
         marginTop: theme.spacing.xs,
       },
       name: { color: theme.colors.textPrimary, fontSize: theme.fontSizes.lg, fontWeight: '700' },
-      planLabel: {
-        color: theme.colors.textSecondary,
-        marginRight: theme.spacing.xs,
-      },
-      planRow: {
-        flexDirection: 'row',
-        marginTop: theme.spacing.sm,
-      },
-      planValue: { color: theme.colors.textPrimary, fontWeight: '600' },
     };
 
     return next;
@@ -59,17 +46,11 @@ export function ProfileHeaderCard({ email, username, planName }: Props) {
         <Text variant="label" style={styles.name}>
           {displayName}
         </Text>
-        <Text variant="caption" style={styles.email}>
-          {email ?? COPY.demoEmail}
-        </Text>
-        <View style={styles.planRow}>
-          <Text variant="caption" style={styles.planLabel}>
-            {COPY.planLabel}
+        {email ? (
+          <Text variant="caption" style={styles.email}>
+            {email}
           </Text>
-          <Text variant="caption" style={styles.planValue}>
-            {planName ?? COPY.planUnknown}
-          </Text>
-        </View>
+        ) : null}
       </View>
     </Surface>
   );

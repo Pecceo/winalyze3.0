@@ -87,3 +87,19 @@
 - Open follow-ups: real-league cold-load QA on heavy competitions
 - Next recommended step: review the restored thread scope and stop; no broader write bundle is required inside this thread
 - Scope notes: Recovery-only rerun after accidental local loss in this thread; restored only the `src/modules/leagues/statistics` load-stability changes, scoped tests, bundle docs, and journal entries.
+
+## 2026-04-04 - BUNDLE-18 Post-Completion Plan
+
+- Bundle: `BUNDLE-18 Account Auth Release Polish`
+- Outcome: completed and journaled in `status.md`
+- Open follow-ups: physical-device QA for logout CTA spacing and legal back-button tap targets
+- Next recommended step: `BUNDLE-19 Auth Cleanup`
+- Scope notes: Recovery-only rerun after accidental local loss in this thread; restored only the account/auth release-polish files, scoped tests, bundle docs, and journal entries.
+
+## 2026-04-04 - BUNDLE-19 Post-Completion Plan
+
+- Bundle: `BUNDLE-19 Auth Cleanup`
+- Outcome: completed and journaled in `status.md`
+- Open follow-ups: `none`
+- Next recommended step: `BUNDLE-20 Auth Deploy Readiness`
+- Scope notes: Recovery-only rerun after accidental local loss in this thread; restored only the Clerk cleanup, signup placeholder-plan removal, bundle docs, and journal entries. `BUNDLE-20` remains restored as a prepared bundle file only and was not executed in this thread.

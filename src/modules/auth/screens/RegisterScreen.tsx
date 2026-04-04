@@ -159,7 +159,6 @@ export function RegisterScreen(): React.JSX.Element {
           country_id: countryId,
           locale,
           ...buildSignupLegalConsentPayload(consentAcceptedAt),
-          plan_id: 'bronze',
         },
         getAuthRedirectUrl('auth/confirm'),
       );

@@ -1,7 +1,8 @@
 import { useRouter } from 'expo-router';
 import { ArrowLeft } from 'lucide-react-native';
 import React, { useMemo } from 'react';
-import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { ScrollView, StyleSheet, TouchableOpacity } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Text, useAppTheme } from '@/core/theme';
 
@@ -31,7 +32,7 @@ export default function TermsScreen() {
   );
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView edges={['top']} style={styles.container}>
       <ScrollView contentContainerStyle={styles.content}>
         <TouchableOpacity
           onPress={() => router.back()}
@@ -52,6 +53,6 @@ export default function TermsScreen() {
           Contenuto in aggiornamento. I termini di servizio verranno pubblicati qui.
         </Text>
       </ScrollView>
-    </View>
+    </SafeAreaView>
   );
 }

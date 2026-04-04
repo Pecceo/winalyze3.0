@@ -112,7 +112,7 @@ export function useAccountMenuItems(params: {
       subtitle: COPY.menuChangeEmailSubtitle,
       onPress: params.onEmail,
     },
-    ...(getFlag<boolean>('feature:account_backup_codes:enabled', true)
+    ...(getFlag<boolean>('feature:account_backup_codes:enabled', false)
       ? [
           {
             id: 'backup-codes',

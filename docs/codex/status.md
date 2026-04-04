@@ -207,3 +207,26 @@
   - Ran `npx eslint "src/modules/leagues/statistics/**/*.ts" "src/modules/leagues/statistics/**/*.tsx"`
   - Ran `npx jest --config jest.config.cjs --runInBand --coverage=false --testPathPattern=src/modules/leagues/statistics/__tests__`
 - Residual follow-ups: Real-league cold-load QA on heavy competitions remains recommended.
+
+## 2026-04-04 - BUNDLE-18 Account Auth Release Polish
+
+- Status: completed
+- Findings closed in bundle scope: `user-reported logout CTA overlapped by the homepage tab bar`, `user-reported legal back buttons rendered above the safe area`, `user-reported logout left the account surface on a demo-like state instead of returning to login`, `day-one account plan and backup-code visibility polish`.
+- Key changes: Restored the account release polish after accidental local loss by reintroducing extra logout spacing, safe-area legal wrappers, explicit `/auth/login` replacement after logout, the no-demo profile fallback, the hidden account plan row, backup-codes default OFF, and the scoped Supabase mobile session hardening with `processLock` plus `AppState` auto-refresh control.
+- Validation:
+  - Ran `npx eslint "app/_layout.tsx" "app/legal/privacy.tsx" "app/legal/terms.tsx" "app/legal/responsible.tsx" "src/core/supabase/client.ts" "src/core/supabase/__tests__/client.test.ts" "src/modules/homepage/account/screens/AccountScreen.tsx" "src/modules/homepage/account/components/ProfileHeaderCard.tsx" "src/modules/homepage/account/components/AccountMenu.tsx" "src/modules/homepage/account/components/ChangeEmailModal.tsx" "src/modules/homepage/account/components/ChangePasswordModal.tsx" "src/modules/homepage/account/services/queries.ts" "src/modules/homepage/account/__tests__/AccountMenu.flags.spec.tsx" "src/modules/homepage/account/__tests__/AccountScreen.menu.spec.tsx" "src/modules/homepage/account/__tests__/AccountScreen.states.spec.tsx" "src/modules/homepage/account/__tests__/ChangeEmailModal.spec.tsx" "src/modules/homepage/account/__tests__/ChangePasswordModal.spec.tsx"`
+  - Ran `npx jest --config jest.config.cjs --runInBand --coverage=false --runTestsByPath "src/core/supabase/__tests__/client.test.ts" "src/modules/homepage/account/__tests__/AccountMenu.flags.spec.tsx" "src/modules/homepage/account/__tests__/ChangeEmailModal.spec.tsx" "src/modules/homepage/account/__tests__/ChangePasswordModal.spec.tsx" "src/modules/homepage/account/__tests__/AccountScreen.menu.spec.tsx" "src/modules/homepage/account/__tests__/AccountScreen.states.spec.tsx" "src/modules/homepage/account/__tests__/AccountScreen.logout.spec.tsx"`
+  - Verified `AccountScreen` now replaces to `/auth/login`, `ProfileHeaderCard` no longer renders the plan row or demo email fallback, and all three legal routes now mount inside `SafeAreaView` with `edges={['top']}`
+- Residual follow-ups: Physical-device QA remains recommended for the logout CTA spacing against the live homepage tab bar and for legal back-button tap targets on real devices.
+
+## 2026-04-04 - BUNDLE-19 Auth Cleanup
+
+- Status: completed
+- Findings closed in bundle scope: `thread-scoped Clerk runtime remnants`, `thread-scoped Clerk dependency and edge-function leftovers`, `day-one signup placeholder plan metadata`.
+- Key changes: Restored the Supabase-only auth cleanup after accidental local loss by removing the `useClerkAuth` hook export, deleting the four `clerk-*` edge-function remnants, removing Clerk env bootstrap keys and npm dependencies, syncing the lockfile, and removing `plan_id: 'bronze'` from signup while preserving the current publishable-key-aware Supabase bootstrap.
+- Validation:
+  - Ran `npm install --package-lock-only --ignore-scripts`
+  - Ran `npx eslint "src/app-lib/hooks/index.ts" "src/core/config/env.ts" "src/core/config/__tests__/env.bootstrap.test.ts" "src/modules/auth/screens/RegisterScreen.tsx" "src/modules/auth/__tests__/RegisterScreen.spec.tsx"`
+  - Ran `npx jest --config jest.config.cjs --runInBand --coverage=false --runTestsByPath "src/core/config/__tests__/env.bootstrap.test.ts" "src/modules/auth/__tests__/RegisterScreen.spec.tsx"`
+  - Verified no active runtime reference to `useClerkAuth`, `EXPO_USE_CLERK`, `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY`, `@clerk/clerk-expo`, `@clerk/shared`, or `plan_id: 'bronze'` remains under `src`, `app`, or `supabase`
+- Residual follow-ups: `none`.

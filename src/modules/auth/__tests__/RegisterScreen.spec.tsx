@@ -98,7 +98,6 @@ describe('RegisterScreen', () => {
         },
       },
       locale: 'it',
-      plan_id: 'bronze',
       username: 'User123',
     });
     expect(typeof meta.legal_consent.accepted_at).toBe('string');

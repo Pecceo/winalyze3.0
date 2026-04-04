@@ -1,4 +1,4 @@
-import { createClient } from '@supabase/supabase-js';
+import { createClient, processLock } from '@supabase/supabase-js';
 
 import { EnvBootstrapError, resetBootstrappedEnv } from '@/core/config/env';
 
@@ -6,6 +6,7 @@ import { getSupabaseClient, initSupabaseClient, resetSupabaseClient, supabase } 
 
 jest.mock('@supabase/supabase-js', () => ({
   createClient: jest.fn(),
+  processLock: jest.fn(),
 }));
 
 jest.mock('@/core/auth/storage', () => ({
@@ -25,6 +26,7 @@ const REQUIRED_ENV_KEYS = [
 type RequiredEnvKey = (typeof REQUIRED_ENV_KEYS)[number];
 
 const createClientMock = createClient as jest.Mock;
+const processLockMock = processLock as jest.Mock;
 const originalEnv = new Map<RequiredEnvKey, string | undefined>(
   REQUIRED_ENV_KEYS.map((key) => [key, process.env[key]]),
 );
@@ -35,6 +37,7 @@ function resetRuntimeState() {
   resetBootstrappedEnv();
   createClientMock.mockReset();
   createClientMock.mockReturnValue(mockClient);
+  processLockMock.mockReset();
 
   for (const [key, value] of originalEnv.entries()) {
     if (value === undefined) {
@@ -74,6 +77,7 @@ describe('supabase client bootstrap', () => {
         auth: expect.objectContaining({
           autoRefreshToken: true,
           detectSessionInUrl: false,
+          lock: processLockMock,
           persistSession: true,
         }),
         db: { schema: 'public' },

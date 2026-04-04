@@ -29,32 +29,25 @@ export function useProfileQuery() {
   const signature = `${auth.user?.email ?? ''}:${auth.user?.birthDate ?? ''}:${
     auth.user?.locale ?? ''
   }:${auth.user?.username ?? ''}:${auth.user?.countryId ?? ''}:${auth.user?.planId ?? ''}`;
-  return useQuery<Profile>({
+  return useQuery<Profile | null>({
     queryKey: accountKeys.profile(auth.user?.id, signature),
+    enabled: Boolean(auth.user?.id),
     queryFn: async () => {
       try {
         const u: AuthUser = auth.user;
-        const raw = u
-          ? {
-              id: u.id ?? 'unknown',
-              fullName: u.fullName ?? null,
-              email: u.email ?? null,
-              username: u.username ?? null,
-              birthDate: u.birthDate ?? null,
-              countryId: u.countryId ?? null,
-              planId: u.planId ?? null,
-              locale: u.locale ?? null,
-            }
-          : {
-              id: 'anonymous',
-              fullName: null,
-              email: null,
-              username: null,
-              birthDate: null,
-              countryId: null,
-              planId: null,
-              locale: null,
-            };
+        if (!u?.id) {
+          return null;
+        }
+        const raw = {
+          id: u.id,
+          fullName: u.fullName ?? null,
+          email: u.email ?? null,
+          username: u.username ?? null,
+          birthDate: u.birthDate ?? null,
+          countryId: u.countryId ?? null,
+          planId: u.planId ?? null,
+          locale: u.locale ?? null,
+        };
         const parsed = profileSchema.parse(raw) as Profile;
         return parsed;
       } catch (err) {

@@ -4,6 +4,51 @@ import React from 'react';
 
 import { ChangePasswordModal } from '../components/ChangePasswordModal';
 
+jest.mock('react-native-paper', () => {
+  const ReactModule = jest.requireActual('react') as typeof import('react');
+  const ReactNative = jest.requireActual('react-native') as typeof import('react-native');
+  const TextInput = Object.assign(
+    ({
+      onChangeText,
+      testID,
+      value,
+      ...props
+    }: React.ComponentProps<typeof ReactNative.TextInput>) =>
+      ReactModule.createElement(ReactNative.TextInput, {
+        onChangeText,
+        testID,
+        value,
+        ...props,
+      }),
+    { Icon: () => null },
+  );
+
+  return {
+    Appbar: {
+      Action: ({ onPress }: { onPress?: () => void }) =>
+        ReactModule.createElement(ReactNative.Pressable, { onPress }),
+      Content: ({ title }: { title?: string }) =>
+        ReactModule.createElement(ReactNative.Text, null, title ?? null),
+      Header: ({ children }: { children?: React.ReactNode }) =>
+        ReactModule.createElement(ReactNative.View, null, children),
+    },
+    Button: ({
+      children,
+      onPress,
+      testID,
+    }: {
+      children?: React.ReactNode;
+      onPress?: () => void;
+      testID?: string;
+    }) => ReactModule.createElement(ReactNative.Pressable, { onPress, testID }, children),
+    Modal: ({ children, visible }: { children?: React.ReactNode; visible?: boolean }) =>
+      visible ? ReactModule.createElement(ReactNative.View, null, children) : null,
+    Portal: ({ children }: { children?: React.ReactNode }) =>
+      ReactModule.createElement(ReactModule.Fragment, null, children),
+    TextInput,
+  };
+});
+
 jest.mock('../services/mutations', () => ({
   useChangePassword: () => ({
     mutateAsync: jest.fn().mockResolvedValue(undefined),

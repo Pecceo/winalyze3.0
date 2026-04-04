@@ -14,6 +14,36 @@
       "win": "🟢 {{count}}",
       "loss": "🔴 {{count}}",
       "void": "⚪ {{count}}"
+    },
+    "prediction": {
+      "direction": {
+        "over": "Over",
+        "under": "Under"
+      },
+      "side": {
+        "home": "at home",
+        "away": "away"
+      },
+      "title": {
+        "team": "{{direction}} {{line}} {{market}}",
+        "player": "{{playerName}}: {{direction}} {{line}} {{market}}",
+        "playerYellow": "{{playerName}}: booked",
+        "generic": "{{direction}} {{line}} {{market}}"
+      },
+      "reason": {
+        "team": "{{teamName}} {{side}} starts from an average of {{base}}. {{trendClause}} {{expectedClause}} That is why {{target}} remains a credible technical angle. {{refereeClause}}",
+        "player": "{{playerName}} is expected to stay on the pitch for around {{minutes}} minutes and starts from an average of {{base}}. {{trendClause}} {{expectedClause}} That is why {{target}} has solid technical support. {{refereeClause}}",
+        "referee": "{{refereeName}} holds an average of {{base}} per match, while the teams profile lifts the estimate to {{adjusted}}. Across {{matchesCount}} analysed matches, {{target}} remains technically consistent with this game.",
+        "match": "{{matchLabel}} shows an aggregated base of {{base}} and a recent trend of {{adjusted}}. Across {{sampleMatches}} useful matches, the model estimates {{expected}}: that is why {{target}} is backed by a solid technical reading of the game."
+      },
+      "fragments": {
+        "teamTrend": "Across the last {{sampleMatches}} matches the number has settled at {{recent}}.",
+        "playerTrend": "Across the last {{sampleMatches}} matches the pace has climbed to {{recent}}.",
+        "expected": "The model estimates {{expected}}.",
+        "refereePositive": "The referee profile further supports this scenario ({{delta}}).",
+        "refereeNegative": "The referee profile softens this scenario slightly ({{delta}})."
+      },
+      "refereeFallbackName": "The referee"
     }
   },
   "round": {

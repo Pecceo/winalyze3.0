@@ -2,6 +2,8 @@
 // Description: Pure prediction engine for leagues/predictions.
 // Responsibility: Transform statistical packs into UI-ready prediction cards.
 
+import { lp } from '../i18n/register';
+
 import {
   getPredictionMarketDefinition,
   getPredictionMarketDefinitionsByScope,
@@ -470,17 +472,18 @@ export function generateTeamPredictionCards(params: {
       expected,
       ...(onMarketLikeTelemetry ? { onMarketLikeTelemetry } : {}),
     });
-    const reasons = buildTeamReasons({
-      team,
-      market,
-      priorVal,
-      recentVal,
-      expected,
-      refereeFactor,
-    });
-
     for (const candidate of candidates) {
       const { line, prob, direction } = candidate;
+      const reasons = buildTeamReasons({
+        team,
+        market,
+        priorVal,
+        recentVal,
+        expected,
+        refereeFactor,
+        direction,
+        line,
+      });
       const confidence = computeConfidence({
         hasPrior,
         hasRecent,
@@ -503,11 +506,12 @@ export function generateTeamPredictionCards(params: {
         expected,
         prob,
         confidence,
-        title: `${formatDirectionLabel(direction)} ${formatLine(line, market.model)} ${formatTeamTitleLabel(market.label)} · Prob. ${formatProbability(prob)}`,
-        subtitle:
-          market.model === 'percent'
-            ? `Atteso ${Math.round(expected)}% · Conf ${confidence}%`
-            : `Atteso ${formatCount(expected)} · Conf ${confidence}%`,
+        title: lp('card.prediction.title.team', '{{direction}} {{line}} {{market}}', {
+          direction: formatDirectionLabel(direction),
+          line: formatLine(line, market.model),
+          market: formatTeamTitleLabel(market.label),
+        }),
+        subtitle: '',
         reasons,
         tags: [...buildTags(prob, confidence, direction), ...(lowSample ? ['low_sample'] : [])],
       });
@@ -596,17 +600,18 @@ export function generatePlayerPredictionCards(params: {
       expected,
       ...(onMarketLikeTelemetry ? { onMarketLikeTelemetry } : {}),
     });
-    const reasons = buildPlayerReasons({
-      player,
-      market,
-      priorVal: market.model === 'count' ? priorValCount : priorPct,
-      recentVal: market.model === 'count' ? recentValCount : recentPct,
-      expected,
-      refereeFactor,
-    });
-
     for (const candidate of candidates) {
       const { line, prob, direction } = candidate;
+      const reasons = buildPlayerReasons({
+        player,
+        market,
+        priorVal: market.model === 'count' ? priorValCount : priorPct,
+        recentVal: market.model === 'count' ? recentValCount : recentPct,
+        expected,
+        refereeFactor,
+        direction,
+        line,
+      });
       const confidence = computeConfidence({
         hasPrior,
         hasRecent,
@@ -631,12 +636,20 @@ export function generatePlayerPredictionCards(params: {
         confidence,
         title:
           market.key === 'player_yellow_card'
-            ? `${player.playerName}: Ammonito · Prob. ${formatProbability(prob)}`
-            : `${player.playerName}: ${formatDirectionLabel(direction)} ${formatLine(line, market.model)} ${market.label.toLowerCase()} · Prob. ${formatProbability(prob)}`,
-        subtitle:
-          market.model === 'percent'
-            ? `Atteso ${Math.round(expected)}% · Conf ${confidence}%`
-            : `Atteso ${formatCount(expected)} · Conf ${confidence}%`,
+            ? lp('card.prediction.title.playerYellow', '{{playerName}}: ammonito', {
+                playerName: player.playerName,
+              })
+            : lp(
+                'card.prediction.title.player',
+                '{{playerName}}: {{direction}} {{line}} {{market}}',
+                {
+                  playerName: player.playerName,
+                  direction: formatDirectionLabel(direction),
+                  line: formatLine(line, market.model),
+                  market: market.label.toLowerCase(),
+                },
+              ),
+        subtitle: '',
         reasons,
         tags: [...buildTags(prob, confidence, direction), ...(lowSample ? ['low_sample'] : [])],
       });
@@ -681,10 +694,17 @@ export function generateRefereePredictionCards(params: {
       expected,
       ...(onMarketLikeTelemetry ? { onMarketLikeTelemetry } : {}),
     });
-    const reasons = buildRefereeReasons({ referee, base, adjusted, expected });
-
     for (const candidate of candidates) {
       const { line, prob, direction } = candidate;
+      const reasons = buildRefereeReasons({
+        referee,
+        market,
+        base,
+        adjusted,
+        expected,
+        direction,
+        line,
+      });
       const confidence = computeConfidence({
         hasPrior,
         hasRecent,
@@ -703,8 +723,12 @@ export function generateRefereePredictionCards(params: {
         expected,
         prob,
         confidence,
-        title: `${formatDirectionLabel(direction)} ${formatLine(line, 'count')} ${market.label} · Prob. ${formatProbability(prob)}`,
-        subtitle: `Atteso ${formatCount(expected)} · Conf ${confidence}%`,
+        title: lp('card.prediction.title.generic', '{{direction}} {{line}} {{market}}', {
+          direction: formatDirectionLabel(direction),
+          line: formatLine(line, 'count'),
+          market: market.label,
+        }),
+        subtitle: '',
         reasons,
         tags: [...buildTags(prob, confidence, direction), ...(lowSample ? ['low_sample'] : [])],
       });
@@ -749,17 +773,17 @@ export function generateMatchPredictionCards(params: {
       expected,
       ...(onMarketLikeTelemetry ? { onMarketLikeTelemetry } : {}),
     });
-
-    const reasons = [
-      `Fixture: ${match.matchLabel}`,
-      `Baseline squadre: ${formatCount(base)}`,
-      `Trend aggregato: ${formatCount(adjusted)}`,
-      `Campione utile: ${match.sampleMatches} match`,
-      `Atteso modello: ${formatCount(expected)}`,
-    ].filter((reason) => !reason.includes('NaN'));
-
     for (const candidate of candidates) {
       const { line, prob, direction } = candidate;
+      const reasons = buildMatchReasons({
+        match,
+        market,
+        base,
+        adjusted,
+        expected,
+        direction,
+        line,
+      });
       const confidence = computeConfidence({
         hasPrior,
         hasRecent,
@@ -778,8 +802,12 @@ export function generateMatchPredictionCards(params: {
         expected,
         prob,
         confidence,
-        title: `${formatDirectionLabel(direction)} ${formatLine(line, 'count')} ${market.label} · Prob. ${formatProbability(prob)}`,
-        subtitle: `Atteso ${formatCount(expected)} · Conf ${confidence}%`,
+        title: lp('card.prediction.title.generic', '{{direction}} {{line}} {{market}}', {
+          direction: formatDirectionLabel(direction),
+          line: formatLine(line, 'count'),
+          market: market.label,
+        }),
+        subtitle: '',
         reasons,
         tags: [...buildTags(prob, confidence, direction), ...(lowSample ? ['low_sample'] : [])],
       });
@@ -1039,7 +1067,7 @@ function getAllowedDirections(
 }
 
 function formatDirectionLabel(direction: PredictionDirection) {
-  return direction === 'over' ? 'Over' : 'Under';
+  return lp(`card.prediction.direction.${direction}`, direction === 'over' ? 'Over' : 'Under');
 }
 
 function formatTeamTitleLabel(rawLabel: string) {
@@ -1082,6 +1110,31 @@ function buildTags(
   return tags;
 }
 
+function formatReasonMetric(value: number, model: ModelKind, suffix = '') {
+  if (!Number.isFinite(value)) return null;
+  if (model === 'percent') return `${Math.round(value)}%${suffix}`;
+  return `${formatCount(value)}${suffix}`;
+}
+
+function formatPredictionPhrase(
+  direction: PredictionDirection,
+  line: number,
+  marketLabel: string,
+  model: ModelKind,
+) {
+  return `${formatDirectionLabel(direction)} ${formatLine(line, model)} ${marketLabel.toLocaleLowerCase(
+    'it-IT',
+  )}`;
+}
+
+function compactSentence(value: string) {
+  return value.replace(/\s+/g, ' ').trim();
+}
+
+function firstDefinedText(...values: Array<string | null>) {
+  return values.find((value) => typeof value === 'string' && value.trim().length > 0) ?? null;
+}
+
 function buildTeamReasons(params: {
   team: TeamPack;
   market: TeamMarketDef;
@@ -1089,40 +1142,72 @@ function buildTeamReasons(params: {
   recentVal: number;
   expected: number;
   refereeFactor: number;
+  direction: PredictionDirection;
+  line: number;
 }): string[] {
-  const { team, market, priorVal, recentVal, expected, refereeFactor } = params;
-  const reasons: string[] = [];
-
-  reasons.push(team.side === 'home' ? 'Squadra nel match: HOME' : 'Squadra nel match: AWAY');
-
-  if (Number.isFinite(priorVal)) {
-    reasons.push(
-      market.model === 'percent'
-        ? `Media stagione: ${Math.round(priorVal)}%`
-        : `Media stagione: ${formatCount(priorVal)}`,
-    );
-  }
-
-  if (Number.isFinite(recentVal) && team.sampleMatches > 0) {
-    reasons.push(
-      market.model === 'percent'
-        ? `Trend recente (${team.sampleMatches}): ${Math.round(recentVal)}%`
-        : `Trend recente (${team.sampleMatches}): ${formatCount(recentVal)}`,
-    );
-  }
-
-  if (refereeFactor !== 1) {
-    const delta = Math.round((refereeFactor - 1) * 100);
-    reasons.push(`Fattore arbitro: ${delta > 0 ? '+' : ''}${delta}%`);
-  }
-
-  reasons.push(
-    market.model === 'percent'
-      ? `Atteso modello: ${Math.round(expected)}%`
-      : `Atteso modello (lambda): ${formatCount(expected)}`,
+  const { team, market, priorVal, recentVal, expected, refereeFactor, direction, line } = params;
+  const priorText = formatReasonMetric(priorVal, market.model);
+  const recentText = formatReasonMetric(recentVal, market.model);
+  const expectedText = formatReasonMetric(expected, market.model);
+  const target = formatPredictionPhrase(direction, line, market.label, market.model);
+  const sideText = lp(
+    `card.prediction.side.${team.side}`,
+    team.side === 'home' ? 'in casa' : 'in trasferta',
   );
+  const baseText = firstDefinedText(
+    priorText,
+    recentText,
+    expectedText,
+    formatLine(line, market.model),
+  );
+  const refereeDelta = Math.round((refereeFactor - 1) * 100);
+  const trendText =
+    recentText && team.sampleMatches > 0
+      ? lp(
+          'card.prediction.fragments.teamTrend',
+          'Nelle ultime {{sampleMatches}} partite il dato si è assestato a {{recent}}.',
+          {
+            sampleMatches: team.sampleMatches,
+            recent: recentText,
+          },
+        )
+      : null;
+  const refereeText =
+    refereeFactor !== 1
+      ? lp(
+          refereeFactor > 1
+            ? 'card.prediction.fragments.refereePositive'
+            : 'card.prediction.fragments.refereeNegative',
+          refereeFactor > 1
+            ? 'Il profilo arbitrale sostiene ulteriormente questo scenario ({{delta}}).'
+            : 'Il profilo arbitrale lo frena leggermente ({{delta}}).',
+          {
+            delta: `${refereeDelta > 0 ? '+' : ''}${refereeDelta}%`,
+          },
+        )
+      : '';
 
-  return reasons.slice(0, 5);
+  return [
+    compactSentence(
+      lp(
+        'card.prediction.reason.team',
+        '{{teamName}} {{side}} parte da una media di {{base}}. {{trendClause}} {{expectedClause}} Per questo {{target}} resta una scelta tecnica credibile. {{refereeClause}}',
+        {
+          teamName: team.teamName,
+          side: sideText,
+          base: baseText ?? formatLine(line, market.model),
+          trendClause: trendText ?? '',
+          expectedClause: expectedText
+            ? lp('card.prediction.fragments.expected', 'Il modello stima {{expected}}.', {
+                expected: expectedText,
+              })
+            : '',
+          target,
+          refereeClause: refereeText,
+        },
+      ),
+    ),
+  ];
 }
 
 function buildPlayerReasons(params: {
@@ -1132,61 +1217,128 @@ function buildPlayerReasons(params: {
   recentVal: number;
   expected: number;
   refereeFactor: number;
+  direction: PredictionDirection;
+  line: number;
 }): string[] {
-  const { player, market, priorVal, recentVal, expected, refereeFactor } = params;
-  const reasons: string[] = [];
-
-  reasons.push(`Minuti attesi: ~${Math.round(player.expectedMinutes)}'`);
-
-  if (Number.isFinite(priorVal)) {
-    reasons.push(
-      market.model === 'percent'
-        ? `Media stagione: ${Math.round(priorVal)}%`
-        : `Media stagione: ${formatCount(priorVal)}/90`,
-    );
-  }
-
-  if (Number.isFinite(recentVal) && player.sampleMatches > 0) {
-    reasons.push(
-      market.model === 'percent'
-        ? `Trend recente (${player.sampleMatches}): ${Math.round(recentVal)}%`
-        : `Trend recente (${player.sampleMatches}): ${formatCount(recentVal)}/90`,
-    );
-  }
-
-  if (refereeFactor !== 1) {
-    const delta = Math.round((refereeFactor - 1) * 100);
-    reasons.push(`Fattore arbitro: ${delta > 0 ? '+' : ''}${delta}%`);
-  }
-
-  reasons.push(
-    market.model === 'percent'
-      ? `Atteso modello: ${Math.round(expected)}%`
-      : `Atteso modello (lambda): ${formatCount(expected)}`,
+  const { player, market, priorVal, recentVal, expected, refereeFactor, direction, line } = params;
+  const perUnitSuffix = market.model === 'percent' ? '' : '/90';
+  const priorText = formatReasonMetric(priorVal, market.model, perUnitSuffix);
+  const recentText = formatReasonMetric(recentVal, market.model, perUnitSuffix);
+  const expectedText = formatReasonMetric(expected, market.model);
+  const target = formatPredictionPhrase(direction, line, market.label, market.model);
+  const baseText = firstDefinedText(
+    priorText,
+    recentText,
+    expectedText,
+    formatLine(line, market.model),
   );
+  const refereeDelta = Math.round((refereeFactor - 1) * 100);
+  const trendText =
+    recentText && player.sampleMatches > 0
+      ? lp(
+          'card.prediction.fragments.playerTrend',
+          'Nelle ultime {{sampleMatches}} gare il ritmo è salito a {{recent}}.',
+          {
+            sampleMatches: player.sampleMatches,
+            recent: recentText,
+          },
+        )
+      : null;
+  const refereeText =
+    refereeFactor !== 1
+      ? lp(
+          refereeFactor > 1
+            ? 'card.prediction.fragments.refereePositive'
+            : 'card.prediction.fragments.refereeNegative',
+          refereeFactor > 1
+            ? 'Il profilo arbitrale sostiene ulteriormente questo scenario ({{delta}}).'
+            : 'Il profilo arbitrale lo frena leggermente ({{delta}}).',
+          {
+            delta: `${refereeDelta > 0 ? '+' : ''}${refereeDelta}%`,
+          },
+        )
+      : '';
 
-  return reasons.slice(0, 5);
+  return [
+    compactSentence(
+      lp(
+        'card.prediction.reason.player',
+        '{{playerName}} dovrebbe restare in campo per circa {{minutes}} minuti e parte da una media di {{base}}. {{trendClause}} {{expectedClause}} Per questo {{target}} ha un supporto tecnico concreto. {{refereeClause}}',
+        {
+          playerName: player.playerName,
+          minutes: Math.round(player.expectedMinutes),
+          base: baseText ?? formatLine(line, market.model),
+          trendClause: trendText ?? '',
+          expectedClause: expectedText
+            ? lp('card.prediction.fragments.expected', 'Il modello stima {{expected}}.', {
+                expected: expectedText,
+              })
+            : '',
+          target,
+          refereeClause: refereeText,
+        },
+      ),
+    ),
+  ];
 }
 
 function buildRefereeReasons(params: {
   referee: RefereePack;
+  market: RefereeMarketDefinition;
   base: number;
   adjusted: number;
   expected: number;
+  direction: PredictionDirection;
+  line: number;
 }): string[] {
-  const { referee, base, adjusted, expected } = params;
-  const reasons: string[] = [];
+  const { referee, market, base, adjusted, expected, direction, line } = params;
+  const target = formatPredictionPhrase(direction, line, market.label, 'count');
 
-  if (Number.isFinite(base)) {
-    reasons.push(`Media storica: ${formatCount(base)} per match`);
-  }
-  if (Number.isFinite(adjusted)) {
-    reasons.push(`Trend squadre: ${formatCount(adjusted)}`);
-  }
-  reasons.push(`Campione: ${referee.matchesCount} match`);
-  reasons.push(`Atteso modello (lambda): ${formatCount(expected)}`);
+  return [
+    compactSentence(
+      lp(
+        'card.prediction.reason.referee',
+        '{{refereeName}} mantiene una media di {{base}} a partita, mentre il profilo delle squadre porta la stima a {{adjusted}}. Su {{matchesCount}} gare analizzate, {{target}} resta tecnicamente coerente con il match.',
+        {
+          refereeName: referee.refereeName,
+          base: formatCount(base),
+          adjusted: formatCount(adjusted),
+          matchesCount: referee.matchesCount,
+          target,
+        },
+      ),
+    ),
+  ];
+}
 
-  return reasons.slice(0, 5);
+function buildMatchReasons(params: {
+  match: MatchPack;
+  market: MatchMarketDefinition;
+  base: number;
+  adjusted: number;
+  expected: number;
+  direction: PredictionDirection;
+  line: number;
+}): string[] {
+  const { match, market, base, adjusted, expected, direction, line } = params;
+  const target = formatPredictionPhrase(direction, line, market.label, 'count');
+
+  return [
+    compactSentence(
+      lp(
+        'card.prediction.reason.match',
+        '{{matchLabel}} presenta una base aggregata di {{base}} e un trend recente di {{adjusted}}. Su {{sampleMatches}} partite utili, il modello stima {{expected}}: per questo {{target}} è sostenuto da una lettura tecnica solida del match.',
+        {
+          matchLabel: match.matchLabel,
+          base: formatCount(base),
+          adjusted: formatCount(adjusted),
+          sampleMatches: match.sampleMatches,
+          expected: formatCount(expected),
+          target,
+        },
+      ),
+    ),
+  ];
 }
 
 function computeConfidence(params: {

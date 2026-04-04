@@ -24,6 +24,7 @@ export const PredictionItem = memo(function PredictionItem({
 }: PredictionItemProps) {
   const theme = useAppTheme();
   const [expanded, setExpanded] = useState(false);
+  const showBullets = prediction.reasons.length > 1;
   const outcomeBadge =
     prediction.settledOutcome === 'win'
       ? '\u{1F7E2}'
@@ -45,7 +46,6 @@ export const PredictionItem = memo(function PredictionItem({
       reasonRow: ViewStyle;
       toggleSymbol: TextStyle;
       reason: TextStyle;
-      subtitle: TextStyle;
       title: TextStyle;
     } = {
       bullet: {
@@ -114,12 +114,6 @@ export const PredictionItem = memo(function PredictionItem({
         flexDirection: 'row',
         marginTop: theme.spacing.xs,
       },
-      subtitle: {
-        color: theme.colors.textMuted,
-        fontFamily: theme.fonts.medium,
-        fontSize: theme.fontSizes.xs,
-        marginTop: theme.spacing.xs,
-      },
       title: {
         color: theme.colors.textPrimary,
         flex: 1,
@@ -170,10 +164,9 @@ export const PredictionItem = memo(function PredictionItem({
       </TouchableRipple>
       {expanded ? (
         <>
-          <Text style={styles.subtitle}>{prediction.subtitle}</Text>
           {prediction.reasons.slice(0, 4).map((reason, index) => (
             <View key={`${prediction.id}-reason-${index}`} style={styles.reasonRow}>
-              <Text style={styles.bullet}>{'\u2022'}</Text>
+              {showBullets ? <Text style={styles.bullet}>{'\u2022'}</Text> : null}
               <Text style={styles.reason}>{reason}</Text>
             </View>
           ))}

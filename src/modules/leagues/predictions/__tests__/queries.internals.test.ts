@@ -272,13 +272,21 @@ describe('queries internals', () => {
       homeTeamId: 10,
       awayTeamId: 20,
       refereeId: 70,
+      refereeCommonName: 'Marco Di Bello',
     });
 
     expect(out.pack).not.toBeNull();
+    expect(out.pack?.refereeName).toBe('Di Bello');
     expect(out.pack?.base.fouls_total).toBe(24);
     expect(out.pack?.teamAdjusted.yellow_cards_total).toBeCloseTo(4.75, 5);
     expect(out.teamFactors[10]?.fouls).toBeGreaterThan(1);
     expect(out.teamFactors[20]?.yellow_cards).toBeLessThan(1);
+  });
+
+  test('resolveRefereeDisplayName keeps surname particles and avoids id-like fallback labels', () => {
+    expect(__queriesInternals.resolveRefereeDisplayName('Juan de la Cruz')).toBe('de la Cruz');
+    expect(__queriesInternals.resolveRefereeDisplayName('Marco Di Bello')).toBe('Di Bello');
+    expect(__queriesInternals.resolveRefereeDisplayName(null)).toBe("L'arbitro");
   });
 
   test('persistPredictionEmissions handles existing rows, legacy fallback and catch warning', async () => {

@@ -276,3 +276,18 @@
   - Ran `npx jest --coverage=false --runInBand src/modules/leagues/predictions/__tests__/engine.test.ts src/modules/leagues/predictions/__tests__/engine.internals.test.ts src/modules/leagues/predictions/__tests__/marketRegistry.test.ts src/modules/leagues/predictions/__tests__/selector.test.ts src/modules/leagues/predictions/__tests__/queries.fixture-flow.test.ts src/modules/leagues/predictions/__tests__/queries.backfill.test.ts src/modules/leagues/predictions/__tests__/queries.helpers.test.ts src/modules/leagues/predictions/__tests__/queries.internals.test.ts src/modules/leagues/predictions/__tests__/useLeaguePredictions.test.tsx src/modules/leagues/predictions/__tests__/calibratorStore.test.ts`
   - Verified the targeted recovery scope passed with `10` suites and `45` tests
 - Residual follow-ups: Real-fixture smoke testing remains recommended to confirm live market distribution and pick quality after the restored bundle; the user already applied `supabase/migrations/20260403_0004_predictions_match_scope.sql` live on `2026-04-03`.
+
+## 2026-04-04 - BUNDLE-24 Leagues Predictions Quality Overhaul
+
+- Status: completed
+- Findings closed in bundle scope: `user-directed unsupported attack-market removal`, `user-directed prediction copy readability cleanup`, `user-directed referee surname normalization`, `user-directed referee yellow-card title shortening`.
+- Key changes: Finalized the predictions follow-up in the same thread by removing `attacks`, `dangerous_attacks`, and `crosses` from the active market registry, replacing metric-dump explanations with localized technical narrative copy, removing the `Atteso / Conf` subtitle block from prediction cards, resolving referee explanations to surname-only display names instead of numeric ids, and shortening the referee yellow-card title to `Gialli`.
+- Validation:
+  - Ran `npm run -s module:typecheck -- leagues-predictions`
+  - Ran `npx jest --coverage=false --runInBand src/modules/leagues/predictions/__tests__/engine.test.ts src/modules/leagues/predictions/__tests__/engine.internals.test.ts src/modules/leagues/predictions/__tests__/marketRegistry.test.ts src/modules/leagues/predictions/__tests__/selector.test.ts src/modules/leagues/predictions/__tests__/queries.fixture-flow.test.ts src/modules/leagues/predictions/__tests__/queries.backfill.test.ts src/modules/leagues/predictions/__tests__/queries.helpers.test.ts src/modules/leagues/predictions/__tests__/queries.internals.test.ts src/modules/leagues/predictions/__tests__/useLeaguePredictions.test.tsx src/modules/leagues/predictions/__tests__/calibratorStore.test.ts src/modules/leagues/predictions/__tests__/PredictionItem.test.tsx`
+  - Verified the localized copy and subtitle follow-up passed with `11` suites and `47` tests
+  - Ran `npx jest --coverage=false --runInBand src/modules/leagues/predictions/__tests__/queries.internals.test.ts src/modules/leagues/predictions/__tests__/queries.fixture-flow.test.ts src/modules/leagues/predictions/__tests__/engine.test.ts src/modules/leagues/predictions/__tests__/PredictionItem.test.tsx`
+  - Verified the referee surname normalization follow-up passed with `4` suites and `15` tests
+  - Ran `npx jest --coverage=false --runInBand src/modules/leagues/predictions/__tests__/engine.test.ts src/modules/leagues/predictions/__tests__/marketRegistry.test.ts`
+  - Verified the referee yellow-card title follow-up passed with `2` suites and `6` tests
+- Residual follow-ups: Real-fixture smoke testing remains recommended to confirm the live readability of the localized explanations and the final market distribution; full market-label localization can stay optional unless product wants translated market names too.

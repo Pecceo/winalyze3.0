@@ -14,6 +14,36 @@
       "win": "🟢 {{count}}",
       "loss": "🔴 {{count}}",
       "void": "⚪ {{count}}"
+    },
+    "prediction": {
+      "direction": {
+        "over": "Más de",
+        "under": "Menos de"
+      },
+      "side": {
+        "home": "en casa",
+        "away": "fuera"
+      },
+      "title": {
+        "team": "{{direction}} {{line}} {{market}}",
+        "player": "{{playerName}}: {{direction}} {{line}} {{market}}",
+        "playerYellow": "{{playerName}}: amonestado",
+        "generic": "{{direction}} {{line}} {{market}}"
+      },
+      "reason": {
+        "team": "{{teamName}} {{side}} parte de una media de {{base}}. {{trendClause}} {{expectedClause}} Por eso {{target}} sigue siendo un ángulo técnico creíble. {{refereeClause}}",
+        "player": "{{playerName}} debería mantenerse en el campo alrededor de {{minutes}} minutos y parte de una media de {{base}}. {{trendClause}} {{expectedClause}} Por eso {{target}} tiene un respaldo técnico sólido. {{refereeClause}}",
+        "referee": "{{refereeName}} mantiene una media de {{base}} por partido, mientras que el perfil de los equipos eleva la estimación a {{adjusted}}. A lo largo de {{matchesCount}} partidos analizados, {{target}} sigue siendo técnicamente coherente con este encuentro.",
+        "match": "{{matchLabel}} presenta una base agregada de {{base}} y una tendencia reciente de {{adjusted}}. En {{sampleMatches}} partidos útiles, el modelo estima {{expected}}: por eso {{target}} está respaldado por una lectura técnica sólida del partido."
+      },
+      "fragments": {
+        "teamTrend": "En los últimos {{sampleMatches}} partidos el dato se ha asentado en {{recent}}.",
+        "playerTrend": "En los últimos {{sampleMatches}} partidos el ritmo ha subido hasta {{recent}}.",
+        "expected": "El modelo estima {{expected}}.",
+        "refereePositive": "El perfil arbitral refuerza aún más este escenario ({{delta}}).",
+        "refereeNegative": "El perfil arbitral frena ligeramente este escenario ({{delta}})."
+      },
+      "refereeFallbackName": "El árbitro"
     }
   },
   "round": {

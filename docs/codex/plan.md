@@ -135,3 +135,11 @@
 - Open follow-ups: real-fixture smoke test for market distribution, `3-5` pick diversity, and live `match` vs `referee` labeling
 - Next recommended step: review the restored bundle scope on real fixtures and stop; no broader write bundle is required inside this recovery thread
 - Scope notes: Recovery-only rerun after accidental local loss in this thread; restored only the `src/modules/leagues/predictions` runtime, targeted prediction docs/tests, and bundle journals without touching unrelated modules. The historical scope migration `supabase/migrations/20260403_0004_predictions_match_scope.sql` was already applied live by the user on `2026-04-03`.
+
+## 2026-04-04 - BUNDLE-24 Post-Completion Plan
+
+- Bundle: `BUNDLE-24 Leagues Predictions Quality Overhaul`
+- Outcome: completed and journaled in `status.md`
+- Open follow-ups: real-fixture smoke test for explanation readability, market mix after removing `attacks` / `dangerous_attacks` / `crosses`, and live referee surname/title rendering
+- Next recommended step: review the finalized prediction cards on real fixtures and stop; no broader write bundle is required inside this thread
+- Scope notes: Completion follow-up in the same recovery thread; kept the write scope limited to `src/modules/leagues/predictions`, targeted prediction docs/tests, and append-only bundle journals while adding localized narrative explanations, subtitle removal, and referee-title cleanup.

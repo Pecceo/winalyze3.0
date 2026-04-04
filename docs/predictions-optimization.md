@@ -52,9 +52,6 @@ Mercati squadra alimentati da dati team-side:
 - `team_cards_red`
 - `team_possession_pct`
 - `team_xg`
-- `team_attacks`
-- `team_dangerous_attacks`
-- `team_crosses`
 
 ### `player`
 
@@ -122,6 +119,16 @@ Ora ogni mercato definisce nel registry:
 - `directionPolicy`
 
 Questo evita linee banali come `player_saves 0.5` e permette mercati piu credibili anche quando l'atteso e alto.
+
+### 4.1 Bis Copy delle motivazioni
+
+Le motivazioni mostrate nelle card non usano piu un elenco di metriche grezze.
+
+Ogni pick espone ora una frase standard narrativa che:
+
+- sintetizza base stagionale e trend recente
+- richiama la stima del modello
+- spiega in linguaggio naturale perche la linea proposta e coerente
 
 ### 4.2 Affinita ruolo-aware
 

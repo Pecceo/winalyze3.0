@@ -5,7 +5,7 @@ import { PredictionItem } from '../components/PredictionItem';
 import { makeCard } from '../test-utils';
 
 describe('PredictionItem', () => {
-  test('toggles expanded details and limits reasons to first four', () => {
+  test('toggles expanded details, hides subtitle copy and limits reasons to first four', () => {
     const prediction = makeCard({
       id: 'item-1',
       title: 'Team Over 9.5',
@@ -20,7 +20,7 @@ describe('PredictionItem', () => {
     expect(queryByText('Subtitle text')).toBeNull();
     fireEvent.press(getByTestId('prediction-item-toggle-item-1'));
 
-    expect(getByText('Subtitle text')).toBeTruthy();
+    expect(queryByText('Subtitle text')).toBeNull();
     expect(getByText('r1')).toBeTruthy();
     expect(getByText('r4')).toBeTruthy();
     expect(queryByText('r5')).toBeNull();

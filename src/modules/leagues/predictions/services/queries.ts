@@ -4,6 +4,7 @@
 import { track } from '@/core/analytics';
 import { getSupabaseClient, type SupabaseClientType } from '@/core/supabase';
 
+import { lp } from '../i18n/register';
 import type { FixturePredictionPayload } from '../types';
 
 import { calibratePredictionCards } from './calibratorStore';
@@ -71,6 +72,24 @@ const SELECTOR_SCORE_MIN = 0.58;
 const SELECTOR_DELTA_FROM_BEST = 0.16;
 const SELECTOR_DIVERSITY_LAMBDA = 0.22;
 const SELECTOR_MAX_SAFETY = 5;
+const REFEREE_SURNAME_PREFIXES = new Set([
+  'da',
+  'de',
+  'del',
+  'della',
+  'dello',
+  'dei',
+  'degli',
+  'di',
+  'du',
+  'la',
+  'le',
+  'lo',
+  'van',
+  'von',
+  'dos',
+  'das',
+]);
 
 type FixtureContext = {
   fixtureId: number;
@@ -81,6 +100,7 @@ type FixtureContext = {
   homeTeamId: number;
   awayTeamId: number;
   refereeId: number | null;
+  refereeCommonName?: string | null;
 };
 
 type RefereeContext = {
@@ -94,6 +114,25 @@ function getClientOrThrow(client?: SupabaseClientType) {
     throw new Error(`[${SCOPE}] Supabase client not initialized`);
   }
   return resolved;
+}
+
+function resolveRefereeDisplayName(commonName?: string | null) {
+  const normalized = typeof commonName === 'string' ? commonName.trim() : '';
+  if (!normalized) {
+    return lp('card.prediction.refereeFallbackName', "L'arbitro");
+  }
+
+  const tokens = normalized.split(/\s+/).filter(Boolean);
+  if (!tokens.length) {
+    return lp('card.prediction.refereeFallbackName', "L'arbitro");
+  }
+
+  let start = tokens.length - 1;
+  while (start > 0 && REFEREE_SURNAME_PREFIXES.has(tokens[start - 1]?.toLowerCase() ?? '')) {
+    start -= 1;
+  }
+
+  return tokens.slice(start).join(' ');
 }
 
 export async function getFixturePredictionCards(
@@ -459,6 +498,10 @@ async function resolveFixtureContext(
     homeTeamId,
     awayTeamId,
     refereeId,
+    refereeCommonName:
+      typeof payload.referee?.commonName === 'string' && payload.referee.commonName.trim()
+        ? payload.referee.commonName.trim()
+        : null,
   };
 }
 
@@ -1086,7 +1129,7 @@ async function buildRefereeContext(
   return {
     pack: {
       refereeId: context.refereeId,
-      refereeName: `Referee ${context.refereeId}`,
+      refereeName: resolveRefereeDisplayName(context.refereeCommonName),
       matchesCount,
       base: {
         ...(baseFouls !== null ? { fouls_total: baseFouls } : {}),
@@ -1607,4 +1650,5 @@ export const __queriesInternals = {
   fetchRefereesById,
   runWithConcurrency,
   fetchFixturePlayerStatsByKey,
+  resolveRefereeDisplayName,
 };

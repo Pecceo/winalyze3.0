@@ -201,7 +201,7 @@ export function makeCard(partial?: Partial<PredictionCard>): PredictionCard {
     prob: partial?.prob ?? 0.64,
     confidence: partial?.confidence ?? 74,
     title: partial?.title ?? 'Over 9.5 Tiri',
-    subtitle: partial?.subtitle ?? 'Atteso 10.3',
+    subtitle: partial?.subtitle ?? '',
     reasons: partial?.reasons ?? ['reason 1'],
     tags: partial?.tags ?? ['value'],
     ...(typeof partial?.probRaw === 'number' ? { probRaw: partial.probRaw } : {}),

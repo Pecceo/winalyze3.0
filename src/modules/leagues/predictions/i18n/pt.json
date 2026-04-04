@@ -14,6 +14,36 @@
       "win": "🟢 {{count}}",
       "loss": "🔴 {{count}}",
       "void": "⚪ {{count}}"
+    },
+    "prediction": {
+      "direction": {
+        "over": "Mais de",
+        "under": "Menos de"
+      },
+      "side": {
+        "home": "em casa",
+        "away": "fora"
+      },
+      "title": {
+        "team": "{{direction}} {{line}} {{market}}",
+        "player": "{{playerName}}: {{direction}} {{line}} {{market}}",
+        "playerYellow": "{{playerName}}: advertido",
+        "generic": "{{direction}} {{line}} {{market}}"
+      },
+      "reason": {
+        "team": "{{teamName}} {{side}} parte de uma média de {{base}}. {{trendClause}} {{expectedClause}} Por isso, {{target}} continua a ser um ângulo técnico credível. {{refereeClause}}",
+        "player": "{{playerName}} deverá ficar em campo por cerca de {{minutes}} minutos e parte de uma média de {{base}}. {{trendClause}} {{expectedClause}} Por isso, {{target}} tem um suporte técnico sólido. {{refereeClause}}",
+        "referee": "{{refereeName}} mantém uma média de {{base}} por partida, enquanto o perfil das equipas eleva a estimativa para {{adjusted}}. Ao longo de {{matchesCount}} jogos analisados, {{target}} continua tecnicamente coerente com este encontro.",
+        "match": "{{matchLabel}} apresenta uma base agregada de {{base}} e uma tendência recente de {{adjusted}}. Em {{sampleMatches}} partidas úteis, o modelo estima {{expected}}: por isso, {{target}} é sustentado por uma leitura técnica sólida do jogo."
+      },
+      "fragments": {
+        "teamTrend": "Nas últimas {{sampleMatches}} partidas o dado estabilizou em {{recent}}.",
+        "playerTrend": "Nas últimas {{sampleMatches}} partidas o ritmo subiu para {{recent}}.",
+        "expected": "O modelo estima {{expected}}.",
+        "refereePositive": "O perfil do árbitro reforça ainda mais este cenário ({{delta}}).",
+        "refereeNegative": "O perfil do árbitro trava ligeiramente este cenário ({{delta}})."
+      },
+      "refereeFallbackName": "O árbitro"
     }
   },
   "round": {

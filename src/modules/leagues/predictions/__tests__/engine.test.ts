@@ -1,3 +1,5 @@
+import { setLocale } from '@/core/i18n';
+
 import {
   generateMatchPredictionCards,
   generatePlayerPredictionCards,
@@ -9,6 +11,10 @@ import {
 } from '../services/engine';
 
 describe('leagues/predictions engine', () => {
+  beforeEach(() => {
+    setLocale('it');
+  });
+
   test('poisson helpers are bounded and monotonic', () => {
     const cdf0 = poissonCdf(0, 1.2);
     const cdf1 = poissonCdf(1, 1.2);
@@ -162,6 +168,17 @@ describe('leagues/predictions engine', () => {
     expect(matchCards.some((card) => card.scope === 'match')).toBe(true);
     expect(playerCards.some((card) => card.marketKey === 'player_key_passes')).toBe(true);
     expect(playerCards.some((card) => card.marketKey === 'player_saves')).toBe(false);
+    expect(
+      teamCards.some((card) =>
+        ['team_attacks', 'team_dangerous_attacks', 'team_crosses'].includes(String(card.marketKey)),
+      ),
+    ).toBe(false);
+    expect(teamCards[0]?.reasons).toHaveLength(1);
+    expect(teamCards[0]?.subtitle).toBe('');
+    expect(teamCards[0]?.reasons[0]).toContain('Per questo');
+    expect(teamCards[0]?.reasons[0]).toContain('scelta tecnica');
+    expect(teamCards[0]?.reasons[0]).not.toContain('Media stagione:');
+    expect(teamCards[0]?.reasons[0]).not.toContain('Atteso');
   });
 
   test('enforces explicit minimum lines for critical player markets', () => {

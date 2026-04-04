@@ -29,6 +29,6 @@ jobs:
           node-version: '20'
           cache: 'npm'
       - run: npm ci
-      - run: npm run typecheck:player-synopsis
-      - run: npm run lint:player-synopsis
-      - run: npm run test:player-synopsis
+      - run: npm run module:typecheck -- player-synopsis
+      - run: npm run module:lint -- player-synopsis
+      - run: npm run module:test -- player-synopsis

@@ -80,3 +80,14 @@
   - Ran `npx eslint "src/modules/match/completed/shared/queryContract.ts" "src/modules/match/completed/events/services/getMatchEvents.ts" "src/modules/match/completed/events/hooks/useMatchEvents.ts" "src/modules/match/completed/events/screens/MatchEventsTabScreen.tsx" "src/modules/match/completed/events/types/index.ts" "src/modules/match/completed/statistics/services/getMatchStatistics.ts" "src/modules/match/completed/statistics/hooks/useMatchStatistics.ts" "src/modules/match/completed/statistics/screens/MatchStatisticsTabScreen.tsx" "src/modules/match/completed/statistics/types/index.ts"`
   - Verified the restored `BUNDLE-03` tests and touched bundle files distinguish `error` from `empty`, and no technical error branch in the restored services returns `[]` as a success substitute
 - Residual follow-ups: `none`.
+
+## 2026-04-04 - BUNDLE-06 CI Recovery
+
+- Status: completed
+- Findings closed in bundle scope: `AUD-0010`, `AUD-0011`.
+- Key changes: Restored the six CI workflows repaired in this thread so they use the current `module:typecheck`, `module:lint`, and `module:test` entrypoints, and removed `jest-junit` usage from the repaired workflow set instead of depending on an absent reporter package.
+- Validation:
+  - Verified every `npm run ...` reference in the repaired workflows resolves from `package.json`
+  - Verified the repaired workflows no longer reference `jest-junit`
+  - Ran local smoke commands for the repaired `module:*` workflow entries
+- Residual follow-ups: Unrelated pre-existing module failures can still surface when the repaired workflows execute, but the immediate missing-script and missing-reporter failures covered by `AUD-0010` and `AUD-0011` are restored.

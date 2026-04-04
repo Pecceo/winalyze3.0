@@ -31,3 +31,11 @@
 - Open follow-ups: `none`
 - Next recommended step: `BUNDLE-28 Core Observability And App Lib Hygiene`
 - Scope notes: Recovery-only rerun after accidental local loss of the `BUNDLE-07` bootstrap enforcement; restored only the root bootstrap/config/auth-provider ordering, scoped tests, and bundle journal entries.
+
+## 2026-04-04 - BUNDLE-08 Post-Completion Plan
+
+- Bundle: `BUNDLE-08 Homepage Error Contract`
+- Outcome: completed and journaled in `status.md`
+- Open follow-ups: `none`
+- Next recommended step: `BUNDLE-28 Core Observability And App Lib Hygiene`
+- Scope notes: Recovery-only rerun after accidental local loss of the `BUNDLE-08` homepage error-contract changes; restored only the localized homepage helper, scoped service changes, scoped tests, and bundle journal entries.

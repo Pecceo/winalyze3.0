@@ -26,6 +26,24 @@ describe('homepage/duels services queries', () => {
     expect(res).toEqual([{ id: '1', name: 'Serie A', country: 'Italy', logo: 'logo.png' }]);
   });
 
+  it('fetchLeagues throws on technical query failures', async () => {
+    const client = {
+      from: () => ({
+        select: () => ({
+          eq: () => ({
+            order: () =>
+              Promise.resolve({
+                data: null,
+                error: new Error('boom'),
+              }),
+          }),
+        }),
+      }),
+    } as unknown as SupabaseClientType;
+
+    await expect(fetchLeagues({ client })).rejects.toThrow('boom');
+  });
+
   it('fetchTeamsByLeague returns [] on invalid id', async () => {
     const res = await fetchTeamsByLeague('abc', { client: undefined });
     expect(res).toEqual([]);
@@ -48,5 +66,23 @@ describe('homepage/duels services queries', () => {
 
     const res = await fetchTeamsByLeague('10', { client });
     expect(res).toEqual([{ id: '10', name: 'Team A', logo: null, shortCode: null }]);
+  });
+
+  it('fetchTeamsByLeague throws on technical query failures', async () => {
+    const client = {
+      from: () => ({
+        select: () => ({
+          eq: () => ({
+            order: () =>
+              Promise.resolve({
+                data: null,
+                error: new Error('boom'),
+              }),
+          }),
+        }),
+      }),
+    } as unknown as SupabaseClientType;
+
+    await expect(fetchTeamsByLeague('10', { client })).rejects.toThrow('boom');
   });
 });

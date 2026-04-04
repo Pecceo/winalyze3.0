@@ -47,12 +47,13 @@ describe('fetchTodayMatches', () => {
     mockSupabaseClient = null;
   });
 
-  test('ritorna [] se supabase client non esiste', async () => {
-    const res = await fetchTodayMatches({
-      from: '2025-01-01T00:00:00.000Z',
-      to: '2025-01-02T00:00:00.000Z',
-    });
-    expect(res).toEqual([]);
+  test('throws if supabase client does not exist', async () => {
+    await expect(
+      fetchTodayMatches({
+        from: '2025-01-01T00:00:00.000Z',
+        to: '2025-01-02T00:00:00.000Z',
+      }),
+    ).rejects.toThrow('Supabase client unavailable');
   });
 
   test('normalizza e valida i match validi (success path)', async () => {
@@ -93,9 +94,25 @@ describe('fetchTodayMatches', () => {
     });
   });
 
-  test('ritorna [] quando supabase risponde con error', async () => {
+  test('throws when supabase responds with an error', async () => {
     const q = makeQueryChain();
     q.order.mockResolvedValue({ data: null, error: new Error('boom') });
+
+    mockSupabaseClient = {
+      from: () => q,
+    };
+
+    await expect(
+      fetchTodayMatches({
+        from: '2025-01-01T00:00:00.000Z',
+        to: '2025-01-02T00:00:00.000Z',
+      }),
+    ).rejects.toThrow('boom');
+  });
+
+  test('returns [] when no matches are found', async () => {
+    const q = makeQueryChain();
+    q.order.mockResolvedValue({ data: [], error: null });
 
     mockSupabaseClient = {
       from: () => q,

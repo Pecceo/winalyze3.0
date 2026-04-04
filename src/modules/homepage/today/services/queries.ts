@@ -4,6 +4,13 @@
 // Utilizzo: import { fetchTodayMatches } from './queries';
 
 import { getSupabaseClient, type SupabaseClientType } from '@/core/supabase';
+import {
+  createHomepageEmptyResult,
+  createHomepageErrorResult,
+  createHomepageSuccessResult,
+  type HomepageQueryResult,
+  unwrapHomepageQueryResult,
+} from '@/modules/homepage/shared';
 import { logger } from '@/src/core/logger/logger';
 
 import { MatchListSchema, type Match } from './schemas';
@@ -50,12 +57,29 @@ type FetchTodayMatchesParams = {
   client?: SupabaseClientType;
 };
 
-export async function fetchTodayMatches(params: FetchTodayMatchesParams): Promise<Match[]> {
+function isAbortedRequest(error: unknown, signal?: AbortSignal): boolean {
+  if (signal?.aborted) {
+    return true;
+  }
+
+  return error instanceof Error && error.name === 'AbortError';
+}
+
+export async function fetchTodayMatchesResult(
+  params: FetchTodayMatchesParams,
+): Promise<HomepageQueryResult<Match>> {
+  if (params.signal?.aborted) {
+    return createHomepageEmptyResult<Match>();
+  }
+
   const supabaseClient = params.client ?? getSupabaseClient();
 
   if (!supabaseClient) {
     logger.error(`${SCOPE}.Fetch.Error`, { error: 'no-supabase-client' });
-    return [];
+    return createHomepageErrorResult<Match>(
+      new Error('Supabase client unavailable'),
+      'missing-supabase-client',
+    );
   }
 
   try {
@@ -104,12 +128,15 @@ export async function fetchTodayMatches(params: FetchTodayMatchesParams): Promis
     const { data, error } = (await query) as { data: unknown; error: unknown };
 
     if (error) {
+      if (isAbortedRequest(error, params.signal)) {
+        return createHomepageEmptyResult<Match>();
+      }
       logger.error(`${SCOPE}.Fetch.Error`, {
         error: error instanceof Error ? error.message : String(error),
         from: params.from,
         to: params.to,
       });
-      return [];
+      return createHomepageErrorResult<Match>(error, 'query-failed');
     }
 
     const rows = (Array.isArray(data) ? data : []) as RawMatchRow[];
@@ -166,7 +193,7 @@ export async function fetchTodayMatches(params: FetchTodayMatchesParams): Promis
         from: params.from,
         to: params.to,
       });
-      return [];
+      return createHomepageErrorResult<Match>(parsed.error, 'validation-failed');
     }
 
     if (parsed.data.length === 0) {
@@ -186,13 +213,21 @@ export async function fetchTodayMatches(params: FetchTodayMatchesParams): Promis
       });
     }
 
-    return parsed.data;
+    return createHomepageSuccessResult(parsed.data);
   } catch (err) {
+    if (isAbortedRequest(err, params.signal)) {
+      return createHomepageEmptyResult<Match>();
+    }
     logger.error(`${SCOPE}.Fetch.Error`, {
       error: err instanceof Error ? err.message : String(err),
       from: params.from,
       to: params.to,
     });
-    return [];
+    return createHomepageErrorResult<Match>(err, 'exception');
   }
+}
+
+export async function fetchTodayMatches(params: FetchTodayMatchesParams): Promise<Match[]> {
+  const result = await fetchTodayMatchesResult(params);
+  return unwrapHomepageQueryResult(result);
 }

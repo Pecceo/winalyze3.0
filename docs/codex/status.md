@@ -114,3 +114,16 @@
   - Ran `npx tsc --noEmit --pretty false` and confirmed the remaining failures are outside the `BUNDLE-07` files
   - Verified `app/_layout.tsx` runs `bootstrapEnv()` before `initSupabaseClient()`, `initQueryClientPersistence()`, and provider mount, and verified `src/core/supabase/client.ts` no longer initializes at module load or returns `null` when required env is missing.
 - Residual follow-ups: Repo-wide `npx tsc --noEmit --pretty false` may still surface unrelated pre-existing errors outside this bundle scope; the recovery run keeps those out of scope.
+
+## 2026-04-04 - BUNDLE-08 Homepage Error Contract
+
+- Status: completed
+- Findings closed in bundle scope: `AUD-0029`.
+- Key changes: Restored the localized homepage `success | empty | error` query contract for `home`, `today`, and `duels`, so technical client/query/validation/exception failures no longer degrade to success-like `[]`, valid empty states remain empty, and `useTodayMatches` no longer emits success telemetry on upstream technical failure.
+- Validation:
+  - Ran `npx eslint "src/modules/homepage/shared/index.ts" "src/modules/homepage/shared/queryContract.ts" "src/modules/homepage/home/services/getLeagues.ts" "src/modules/homepage/today/services/queries.ts" "src/modules/homepage/duels/services/queries.ts" "src/modules/homepage/home/__tests__/getLeagues.test.ts" "src/modules/homepage/home/__tests__/useLeagues.test.tsx" "src/modules/homepage/home/__tests__/HomeScreen.favorites.test.tsx" "src/modules/homepage/today/__tests__/fetchTodayMatches.spec.ts" "src/modules/homepage/today/__tests__/useTodayMatches.spec.tsx" "src/modules/homepage/duels/__tests__/services.queries.test.ts" "src/modules/homepage/duels/__tests__/useLeaguesAndTeams.spec.tsx"`
+  - Ran `npx jest --config jest.config.cjs --runInBand --runTestsByPath "src/modules/homepage/home/__tests__/getLeagues.test.ts" "src/modules/homepage/home/__tests__/useLeagues.test.tsx" "src/modules/homepage/home/__tests__/HomeScreen.favorites.test.tsx" "src/modules/homepage/today/__tests__/fetchTodayMatches.spec.ts" "src/modules/homepage/today/__tests__/useTodayMatches.spec.tsx" "src/modules/homepage/today/__tests__/TodayScreen.spec.tsx" "src/modules/homepage/duels/__tests__/services.queries.test.ts" "src/modules/homepage/duels/__tests__/useLeaguesAndTeams.spec.tsx" "src/modules/homepage/duels/__tests__/DuelsTeamsScreen.test.tsx" --coverage=false --forceExit`
+  - Ran `npx tsc -p tsconfig.module-homepage-home.json --noEmit`, `npx tsc -p tsconfig.module-homepage-today.json --noEmit`, and `npx tsc -p tsconfig.module-homepage-duels.json --noEmit`
+  - Verified the remaining typecheck failures are outside the restored bundle logic in `src/modules/homepage/shared/components/HomeTabBar.tsx`, `src/modules/match/upcoming/combined-formations/__tests__/services.adapters.test.ts`, `src/modules/match/upcoming/officials/**/*`, and `src/shared/i18n/country.ts`
+  - Verified `src/modules/homepage/home/services/getLeagues.ts`, `src/modules/homepage/today/services/queries.ts`, and `src/modules/homepage/duels/services/queries.ts` no longer contain technical `return []` fallback paths
+- Residual follow-ups: Pre-existing typecheck failures still block clean module `tsc` runs for homepage and duels, but they remain outside `BUNDLE-08` scope.

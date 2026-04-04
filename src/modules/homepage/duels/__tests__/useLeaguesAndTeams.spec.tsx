@@ -4,6 +4,7 @@ import React from 'react';
 
 import { useLeaguesList } from '../hooks/useLeaguesList';
 import { useTeamsByLeague } from '../hooks/useTeamsByLeague';
+import { fetchLeagues } from '../services/queries';
 
 interface TTeam {
   id: string;
@@ -29,7 +30,9 @@ jest.mock('../services/queries', () => ({
 }));
 
 function wrapper({ children }: { children: React.ReactNode }) {
-  const client = new QueryClient();
+  const client = new QueryClient({
+    defaultOptions: { queries: { retryDelay: 0 } },
+  });
   return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 }
 
@@ -61,5 +64,16 @@ describe('useLeaguesList & useTeamsByLeague', () => {
     const { result } = renderHook(() => useTeamsByLeague('100', false, 'home'), { wrapper });
     expect(result.current.loading).toBe(false);
     expect(result.current.data).toEqual([]);
+  });
+
+  test('useLeaguesList surfaces service failures as errors', async () => {
+    (fetchLeagues as jest.Mock).mockRejectedValue(new Error('duels-down'));
+
+    const { result } = renderHook(() => useLeaguesList(true, 'home'), { wrapper });
+
+    await waitFor(() => expect(result.current.error?.message).toBe('duels-down'));
+
+    expect(result.current.data).toEqual([]);
+    expect(result.current.error?.message).toBe('duels-down');
   });
 });

@@ -30,34 +30,30 @@ describe('getLeagues', () => {
     jest.clearAllMocks();
   });
 
-  it('returns [] when supabase client is missing', async () => {
+  it('throws when supabase client is missing', async () => {
     (supabase.getSupabaseClient as jest.Mock).mockReturnValue(null);
 
-    const result = await getLeagues();
-
-    expect(result).toEqual([]);
+    await expect(getLeagues()).rejects.toThrow('Supabase client unavailable');
     expect(logger.error).toHaveBeenCalledWith('Homepage.Home.GetLeagues.Error', {
       reason: 'missing-supabase-client',
     });
   });
 
-  it('returns [] on query error', async () => {
+  it('throws on query error', async () => {
     const client = createClient(
       { data: [], error: { message: 'fail' } },
       { data: [], error: null },
     );
     (supabase.getSupabaseClient as jest.Mock).mockReturnValue(client);
 
-    const result = await getLeagues();
-
-    expect(result).toEqual([]);
+    await expect(getLeagues()).rejects.toThrow('fail');
     expect(logger.error).toHaveBeenCalledWith('Homepage.Home.GetLeagues.Error', {
       reason: 'query-failed',
       message: 'fail',
     });
   });
 
-  it('downgrades egress quota query error to warn', async () => {
+  it('surfaces egress quota query error instead of downgrading to []', async () => {
     const quotaMessage =
       'Service for this project is restricted due to the following violations: exceed_egress_quota.';
     const client = createClient(
@@ -66,9 +62,7 @@ describe('getLeagues', () => {
     );
     (supabase.getSupabaseClient as jest.Mock).mockReturnValue(client);
 
-    const result = await getLeagues();
-
-    expect(result).toEqual([]);
+    await expect(getLeagues()).rejects.toThrow(quotaMessage);
     expect(logger.warn).toHaveBeenCalledWith('Homepage.Home.GetLeagues.Warn', {
       reason: 'service-restricted',
       queryReason: 'query-failed',

@@ -4,6 +4,13 @@
 // Utilizzo: Usato dagli hooks TanStack Query del modulo Compare Teams.
 
 import { getSupabaseClient, type SupabaseClientType } from '@/core/supabase';
+import {
+  createHomepageEmptyResult,
+  createHomepageErrorResult,
+  createHomepageSuccessResult,
+  type HomepageQueryResult,
+  unwrapHomepageQueryResult,
+} from '@/modules/homepage/shared';
 import { logger } from '@/src/core/logger/logger';
 
 import { DUELS_SCOPE } from '../constants/scope';
@@ -31,13 +38,20 @@ interface LeagueTeamRow {
 }
 
 // SECTION: Fetch leagues
-export async function fetchLeagues(
+export async function fetchLeaguesResult(
   opts: { signal?: AbortSignal; client?: SupabaseClientType } = {},
-): Promise<League[]> {
+): Promise<HomepageQueryResult<League>> {
+  if (opts.signal?.aborted) {
+    return createHomepageEmptyResult<League>();
+  }
+
   const supabase = opts.client ?? getSupabaseClient();
   if (!supabase) {
     logger.error(SCOPE, 'fetchLeagues:missing-supabase');
-    return [];
+    return createHomepageErrorResult<League>(
+      new Error('Supabase client unavailable'),
+      'missing-supabase-client',
+    );
   }
 
   try {
@@ -51,10 +65,10 @@ export async function fetchLeagues(
       logger.error(SCOPE, 'fetchLeagues:query-error', {
         message: error.message,
       });
-      return [];
+      return createHomepageErrorResult<League>(error, 'query-failed');
     }
 
-    if (opts.signal?.aborted) return [];
+    if (opts.signal?.aborted) return createHomepageEmptyResult<League>();
     const rows = (data as unknown as LeagueRow[] | null) ?? [];
     const adapted: League[] = rows.map((l) => ({
       id: String(l.id),
@@ -63,29 +77,40 @@ export async function fetchLeagues(
       logo: l.logo ?? null,
     }));
 
-    return LeagueListSchema.parse(adapted);
+    return createHomepageSuccessResult(LeagueListSchema.parse(adapted));
   } catch (err) {
     logger.error(SCOPE, 'fetchLeagues:exception', {
       message: err instanceof Error ? err.message : String(err),
     });
-    return [];
+    return createHomepageErrorResult<League>(err, 'exception');
   }
 }
 
 // SECTION: Fetch teams by league
-export async function fetchTeamsByLeague(
+export async function fetchLeagues(
+  opts: { signal?: AbortSignal; client?: SupabaseClientType } = {},
+): Promise<League[]> {
+  const result = await fetchLeaguesResult(opts);
+  return unwrapHomepageQueryResult(result);
+}
+
+export async function fetchTeamsByLeagueResult(
   leagueId: string | undefined,
   opts: { signal?: AbortSignal; client?: SupabaseClientType } = {},
-): Promise<Team[]> {
-  if (!leagueId) return [];
+): Promise<HomepageQueryResult<Team>> {
+  if (!leagueId) return createHomepageEmptyResult<Team>();
 
   const leagueIdNum = Number(leagueId);
-  if (!Number.isFinite(leagueIdNum)) return [];
+  if (!Number.isFinite(leagueIdNum)) return createHomepageEmptyResult<Team>();
+  if (opts.signal?.aborted) return createHomepageEmptyResult<Team>();
 
   const supabase = opts.client ?? getSupabaseClient();
   if (!supabase) {
     logger.error(SCOPE, 'fetchTeamsByLeague:missing-supabase', { leagueId });
-    return [];
+    return createHomepageErrorResult<Team>(
+      new Error('Supabase client unavailable'),
+      'missing-supabase-client',
+    );
   }
 
   try {
@@ -100,10 +125,10 @@ export async function fetchTeamsByLeague(
         leagueId,
         message: error.message,
       });
-      return [];
+      return createHomepageErrorResult<Team>(error, 'query-failed');
     }
 
-    if (opts.signal?.aborted) return [];
+    if (opts.signal?.aborted) return createHomepageEmptyResult<Team>();
     const rows = (data as unknown as LeagueTeamRow[] | null) ?? [];
     const seen = new Set<string>();
     const adapted: Team[] = rows
@@ -121,12 +146,20 @@ export async function fetchTeamsByLeague(
         return true;
       });
 
-    return TeamListSchema.parse(adapted);
+    return createHomepageSuccessResult(TeamListSchema.parse(adapted));
   } catch (err) {
     logger.error(SCOPE, 'fetchTeamsByLeague:exception', {
       leagueId,
       message: err instanceof Error ? err.message : String(err),
     });
-    return [];
+    return createHomepageErrorResult<Team>(err, 'exception');
   }
+}
+
+export async function fetchTeamsByLeague(
+  leagueId: string | undefined,
+  opts: { signal?: AbortSignal; client?: SupabaseClientType } = {},
+): Promise<Team[]> {
+  const result = await fetchTeamsByLeagueResult(leagueId, opts);
+  return unwrapHomepageQueryResult(result);
 }

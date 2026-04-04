@@ -5,6 +5,14 @@
 import { logger } from '@/src/core/logger/logger';
 
 import { getSupabaseClient, type SupabaseClientType } from '@/core/supabase';
+// eslint-disable-next-line no-restricted-imports -- BUNDLE-08 keeps the homepage error contract local to homepage modules.
+import {
+  createHomepageEmptyResult,
+  createHomepageErrorResult,
+  createHomepageSuccessResult,
+  type HomepageQueryResult,
+  unwrapHomepageQueryResult,
+} from '@/modules/homepage/shared';
 import { filterVisibleLeagues } from '@/src/shared/utils/hiddenLeagues';
 import { LeagueListSchema, type LeagueList } from './schemas';
 import { isHttpUrl } from '@/src/shared/utils/url';
@@ -110,16 +118,19 @@ async function fetchLeagueColors(supabase: SupabaseClientType): Promise<Map<stri
   return colorMap;
 }
 
-export async function getLeagues(opts?: {
+export async function getLeaguesResult(opts?: {
   signal?: AbortSignal;
   client?: SupabaseClientType;
-}): Promise<LeagueList> {
+}): Promise<HomepageQueryResult<LeagueList[number]>> {
   try {
-    if (opts?.signal?.aborted) return [];
+    if (opts?.signal?.aborted) return createHomepageEmptyResult<LeagueList[number]>();
     const supabase = opts?.client ?? getSupabaseClient();
     if (!supabase) {
       logger.error(`${SCOPE}.GetLeagues.Error`, { reason: 'missing-supabase-client' });
-      return [];
+      return createHomepageErrorResult<LeagueList[number]>(
+        new Error('Supabase client unavailable'),
+        'missing-supabase-client',
+      );
     }
 
     const { data, error } = await supabase
@@ -137,10 +148,10 @@ export async function getLeagues(opts?: {
 
     if (error) {
       logSupabaseQueryIssue({ reason: 'query-failed', message: error.message });
-      return [];
+      return createHomepageErrorResult<LeagueList[number]>(error, 'query-failed');
     }
 
-    if (opts?.signal?.aborted) return [];
+    if (opts?.signal?.aborted) return createHomepageEmptyResult<LeagueList[number]>();
     const rows = Array.isArray(data) ? (data as RawLeague[]) : [];
     const colorMap = await fetchLeagueColors(supabase);
 
@@ -184,16 +195,24 @@ export async function getLeagues(opts?: {
         reason: 'validation-failed',
         issues: parsed.error.issues,
       });
-      return [];
+      return createHomepageErrorResult<LeagueList[number]>(parsed.error, 'validation-failed');
     }
 
     logger.info(`${SCOPE}.GetLeagues.Success`, { count: parsed.data.length });
-    return parsed.data;
+    return createHomepageSuccessResult(parsed.data);
   } catch (err) {
     logger.error(`${SCOPE}.GetLeagues.Error`, {
       reason: 'exception',
       message: err instanceof Error ? err.message : String(err),
     });
-    return [];
+    return createHomepageErrorResult<LeagueList[number]>(err, 'exception');
   }
+}
+
+export async function getLeagues(opts?: {
+  signal?: AbortSignal;
+  client?: SupabaseClientType;
+}): Promise<LeagueList> {
+  const result = await getLeaguesResult(opts);
+  return unwrapHomepageQueryResult(result);
 }

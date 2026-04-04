@@ -11,3 +11,4 @@ export { HOMEPAGE_UI_TOKENS } from './constants/ui';
 export { HOMEPAGE_TABS, getHomepageTabs } from './constants/tabs';
 export type { HomepageTabKey } from './constants/tabs';
 export { useTabNavigation } from './hooks/useTabNavigation';
+export * from './queryContract';

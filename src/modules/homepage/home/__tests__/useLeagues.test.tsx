@@ -8,7 +8,9 @@ import { getLeagues as fetchLeagues } from '../services/getLeagues';
 jest.mock('../services/getLeagues', () => ({ getLeagues: jest.fn() }));
 
 const createWrapper = () => {
-  const _queryClient = new QueryClient();
+  const _queryClient = new QueryClient({
+    defaultOptions: { queries: { retryDelay: 0 } },
+  });
   const Wrapper: React.FC<{ children?: React.ReactNode }> = ({ children }) => (
     <QueryClientProvider client={_queryClient}>{children}</QueryClientProvider>
   );
@@ -29,5 +31,16 @@ describe('home/useLeagues hook', () => {
 
     expect(result.current.leagues).toHaveLength(1);
     expect(result.current.leagues[0].name).toBe('L1');
+  });
+
+  it('surfaces technical failures as query errors', async () => {
+    (fetchLeagues as jest.Mock).mockRejectedValue(new Error('service-down'));
+
+    const { result } = renderHook(() => useLeagues(), { wrapper: createWrapper() });
+
+    await waitFor(() => expect(result.current.error?.message).toBe('service-down'));
+
+    expect(result.current.leagues).toEqual([]);
+    expect(result.current.error?.message).toBe('service-down');
   });
 });

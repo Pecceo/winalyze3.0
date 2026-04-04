@@ -117,4 +117,32 @@ describe('HomeScreen favorites flow', () => {
       expect.objectContaining({ leagues: favoriteLeagues }),
     );
   });
+
+  it('renders empty state only when leagues are truly empty', () => {
+    mockUseHomeLeagues.mockReturnValue({
+      leagues: [],
+      loading: false,
+      error: null,
+      refresh: jest.fn(),
+    });
+
+    const { getByText, queryByTestId } = renderWithTheme(<HomeScreen />);
+
+    expect(getByText('Nessun campionato disponibile')).toBeTruthy();
+    expect(queryByTestId('home-error-view')).toBeNull();
+  });
+
+  it('renders error state instead of empty state on technical failure', () => {
+    mockUseHomeLeagues.mockReturnValue({
+      leagues: [],
+      loading: false,
+      error: new Error('Boom'),
+      refresh: jest.fn(),
+    });
+
+    const { getByTestId, queryByText } = renderWithTheme(<HomeScreen />);
+
+    expect(getByTestId('home-error-view')).toBeTruthy();
+    expect(queryByText('Nessun campionato disponibile')).toBeNull();
+  });
 });

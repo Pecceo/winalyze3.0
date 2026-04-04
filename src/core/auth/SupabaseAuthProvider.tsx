@@ -133,8 +133,6 @@ const defaultValue: AuthContextValue = {
 
 export const SupabaseAuthContext = createContext<AuthContextValue>(defaultValue);
 
-const supabase = getSupabaseClient();
-
 type ProfileRow = {
   username: string | null;
   birth_date: string | null;
@@ -196,6 +194,7 @@ function mapProfile(row: ProfileRow | null): Profile {
 }
 
 export function SupabaseAuthProvider({ children }: { children: React.ReactNode }) {
+  const supabase = useMemo(() => getSupabaseClient(), []);
   const [authUser, setAuthUser] = useState<SupabaseUser | null>(null);
   const [profileRow, setProfileRow] = useState<ProfileRow | null>(null);
   const [session, setSession] = useState<Session | null>(null);

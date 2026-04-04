@@ -1,3 +1,4 @@
+import ExpoConstants from 'expo-constants';
 import { z } from 'zod';
 
 const envSchema = z
@@ -19,7 +20,78 @@ const envSchema = z
     },
   );
 
-export type Env = ReturnType<typeof envSchema.parse>;
+const RUNTIME_ENV_KEYS = [
+  'EXPO_PUBLIC_SUPABASE_URL',
+  'EXPO_PUBLIC_SUPABASE_ANON_KEY',
+  'EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY',
+  'EXPO_PUBLIC_SENTRY_DSN',
+  'EXPO_PUBLIC_POSTHOG_API_KEY',
+  'EXPO_USE_CLERK',
+  'EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY',
+] as const;
+
+type RuntimeEnvKey = (typeof RUNTIME_ENV_KEYS)[number];
+type RuntimeEnv = Partial<Record<RuntimeEnvKey, string | undefined>>;
+
+const expoConstants = ExpoConstants as unknown as {
+  expoConfig?: { extra?: Record<string, unknown> };
+  manifest?: { extra?: Record<string, unknown> };
+};
+
+let bootstrappedEnv: Env | null = null;
+
+export type Env = z.infer<typeof envSchema>;
+
+export class EnvBootstrapError extends Error {
+  readonly issues: string[];
+
+  constructor(issues: string[]) {
+    super(`Invalid runtime configuration: ${issues.join('; ')}`);
+    this.name = 'EnvBootstrapError';
+    this.issues = issues;
+  }
+}
+
+function getRuntimeEnvValue(key: RuntimeEnvKey): string | undefined {
+  const fromProcess = process.env[key];
+  if (typeof fromProcess === 'string') {
+    return fromProcess;
+  }
+
+  const fromExpoConfig = expoConstants.expoConfig?.extra?.[key];
+  if (typeof fromExpoConfig === 'string') {
+    return fromExpoConfig;
+  }
+
+  const fromManifest = expoConstants.manifest?.extra?.[key];
+  if (typeof fromManifest === 'string') {
+    return fromManifest;
+  }
+
+  return undefined;
+}
+
+function formatEnvIssues(error: unknown): string[] {
+  if (error instanceof z.ZodError) {
+    return error.issues.map((issue) => {
+      const path = issue.path.length > 0 ? issue.path.join('.') : 'env';
+      return `${path}: ${issue.message}`;
+    });
+  }
+
+  if (error instanceof Error && error.message) {
+    return [error.message];
+  }
+
+  return ['Unknown runtime configuration error'];
+}
+
+export function getRuntimeEnv(): RuntimeEnv {
+  return RUNTIME_ENV_KEYS.reduce<RuntimeEnv>((env, key) => {
+    env[key] = getRuntimeEnvValue(key);
+    return env;
+  }, {});
+}
 
 export function validateEnv(env: Partial<Record<string, string | undefined>>) {
   try {
@@ -37,4 +109,23 @@ export function validateEnv(env: Partial<Record<string, string | undefined>>) {
   } catch (err) {
     return { ok: false, error: err } as const;
   }
+}
+
+export function bootstrapEnv(): Env {
+  if (bootstrappedEnv) {
+    return bootstrappedEnv;
+  }
+
+  const result = validateEnv(getRuntimeEnv());
+
+  if (!result.ok) {
+    throw new EnvBootstrapError(formatEnvIssues(result.error));
+  }
+
+  bootstrappedEnv = result.parsed;
+  return bootstrappedEnv;
+}
+
+export function resetBootstrappedEnv() {
+  bootstrappedEnv = null;
 }

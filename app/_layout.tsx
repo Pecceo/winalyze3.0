@@ -1,7 +1,7 @@
 /* eslint-disable import/order */
 
-import React, { useEffect, useMemo, useState, useRef } from 'react';
-import { Alert, View, StyleSheet } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { Sora_400Regular, Sora_600SemiBold, Sora_700Bold, useFonts } from '@expo-google-fonts/sora';
@@ -10,11 +10,13 @@ import { ThemeProvider as NavigationThemeProvider } from '@react-navigation/nati
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { PaperProvider } from 'react-native-paper';
 import { QueryClientProvider } from '@tanstack/react-query';
+import { bootstrapEnv, EnvBootstrapError } from '../src/core/config/env';
 import { initQueryClientPersistence, queryClient } from '../src/core/queryClient';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { SupabaseAuthProvider } from '../src/core/auth/SupabaseAuthProvider';
 import { useAuth } from '@/core/auth/useAuth';
+import { initSupabaseClient } from '../src/core/supabase';
 import { AppThemeProvider, useAppTheme, useThemeMode } from '../src/core/theme';
 import { createNavigationTheme } from '../src/core/theme/navigation';
 import { createPaperTheme } from '../src/core/theme/paper';
@@ -28,11 +30,116 @@ import { logger } from '../src/core/logger/logger';
 
 import LoadingScreen from './components/LoadingScreen';
 
+const BOOTSTRAP_ERROR_COLORS = {
+  action: '#3b82f6',
+  actionLabel: '#f8fafc',
+  background: '#020617',
+  border: 'rgba(148, 163, 184, 0.25)',
+  card: '#0f172a',
+  detail: '#cbd5e1',
+  message: '#e2e8f0',
+} as const;
+
 const styles = StyleSheet.create({
+  bootstrapErrorAction: {
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    backgroundColor: BOOTSTRAP_ERROR_COLORS.action,
+    borderRadius: 999,
+    paddingHorizontal: 18,
+    paddingVertical: 12,
+  },
+  bootstrapErrorActionLabel: {
+    color: BOOTSTRAP_ERROR_COLORS.actionLabel,
+    fontSize: 15,
+    fontWeight: '600',
+  },
+  bootstrapErrorCard: {
+    backgroundColor: BOOTSTRAP_ERROR_COLORS.card,
+    borderColor: BOOTSTRAP_ERROR_COLORS.border,
+    borderRadius: 24,
+    borderWidth: 1,
+    marginHorizontal: 24,
+    padding: 24,
+  },
+  bootstrapErrorContainer: {
+    backgroundColor: BOOTSTRAP_ERROR_COLORS.background,
+    flex: 1,
+    justifyContent: 'center',
+  },
+  bootstrapErrorDetail: {
+    color: BOOTSTRAP_ERROR_COLORS.detail,
+    fontSize: 14,
+    lineHeight: 20,
+    marginTop: 8,
+  },
+  bootstrapErrorMessage: {
+    color: BOOTSTRAP_ERROR_COLORS.message,
+    fontSize: 15,
+    lineHeight: 22,
+    marginBottom: 20,
+  },
+  bootstrapErrorTitle: {
+    color: BOOTSTRAP_ERROR_COLORS.actionLabel,
+    fontSize: 24,
+    fontWeight: '700',
+    marginBottom: 8,
+  },
   container: { flex: 1 },
 });
 
 const REANIMATED_WARN_FRAGMENT = "shared value's .value inside reanimated inline style";
+
+type BootstrapState =
+  | { status: 'pending' }
+  | { status: 'ready' }
+  | { status: 'error'; error: unknown };
+
+function describeBootstrapError(error: unknown) {
+  if (error instanceof EnvBootstrapError) {
+    return {
+      title: 'Configuration error',
+      message:
+        'WinAlyze could not start because the runtime configuration is missing or invalid. Fix the release env values and retry.',
+      details: error.issues,
+    };
+  }
+
+  if (error instanceof Error) {
+    return {
+      title: 'Startup error',
+      message: error.message,
+      details: [] as string[],
+    };
+  }
+
+  return {
+    title: 'Startup error',
+    message: 'WinAlyze could not complete bootstrap.',
+    details: [] as string[],
+  };
+}
+
+function BootstrapErrorScreen({ error, onRetry }: { error: unknown; onRetry: () => void }) {
+  const { title, message, details } = describeBootstrapError(error);
+
+  return (
+    <View style={styles.bootstrapErrorContainer}>
+      <View style={styles.bootstrapErrorCard}>
+        <Text style={styles.bootstrapErrorTitle}>{title}</Text>
+        <Text style={styles.bootstrapErrorMessage}>{message}</Text>
+        {details.map((detail) => (
+          <Text key={detail} style={styles.bootstrapErrorDetail}>
+            - {detail}
+          </Text>
+        ))}
+        <Pressable onPress={onRetry} style={styles.bootstrapErrorAction}>
+          <Text style={styles.bootstrapErrorActionLabel}>Retry bootstrap</Text>
+        </Pressable>
+      </View>
+    </View>
+  );
+}
 
 if (__DEV__) {
   const globalState = globalThis as { __reanimatedWarnPatched?: boolean };
@@ -309,14 +416,56 @@ function AppStack() {
 }
 
 export function RootLayout() {
+  const [bootstrapState, setBootstrapState] = useState<BootstrapState>({ status: 'pending' });
+  const mountedRef = useRef(true);
+
   // Initialize logger / Sentry once on mount (async init inside logger)
   useEffect(() => {
     logger.init({ dsn: process.env.EXPO_PUBLIC_SENTRY_DSN, environment: process.env.NODE_ENV });
   }, []);
 
   useEffect(() => {
-    void initQueryClientPersistence();
+    return () => {
+      mountedRef.current = false;
+    };
   }, []);
+
+  const runBootstrap = useCallback(async () => {
+    if (mountedRef.current) {
+      setBootstrapState({ status: 'pending' });
+    }
+
+    try {
+      bootstrapEnv();
+      initSupabaseClient();
+      await initQueryClientPersistence();
+
+      if (mountedRef.current) {
+        setBootstrapState({ status: 'ready' });
+      }
+    } catch (error) {
+      logger.error('app.bootstrap.failed', error);
+      void SplashScreen.hideAsync().catch(() => {});
+
+      if (mountedRef.current) {
+        setBootstrapState({ status: 'error', error });
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    void runBootstrap();
+  }, [runBootstrap]);
+
+  if (bootstrapState.status === 'error') {
+    return (
+      <BootstrapErrorScreen error={bootstrapState.error} onRetry={() => void runBootstrap()} />
+    );
+  }
+
+  if (bootstrapState.status !== 'ready') {
+    return <LoadingScreen />;
+  }
 
   return (
     <SupabaseAuthProvider>

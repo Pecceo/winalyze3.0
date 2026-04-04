@@ -102,3 +102,15 @@
   - Ran `$env:JEST_COVERAGE_SCOPE='app/league/[id]/(tabs)'; npx jest --config jest.config.cjs --runInBand --runTestsByPath "app/league/[id]/(tabs)/__tests__/routing-flags.route.test.tsx"`
   - Verified `quotes` and `research` tabs disappear when their flags are OFF and direct route access renders an explicit disabled fallback instead of mounting the live screens.
 - Residual follow-ups: `none`.
+
+## 2026-04-04 - BUNDLE-07 Env Bootstrap Enforcement
+
+- Status: completed
+- Findings closed in bundle scope: `AUD-0025`.
+- Key changes: Restored centralized runtime env bootstrap enforcement in `app/_layout.tsx`, added cached `bootstrapEnv()` plus `EnvBootstrapError` handling in `src/core/config/env.ts`, made `src/core/supabase/client.ts` depend on validated env instead of degrading to a `null` client path, and restored the focused bundle tests for env bootstrap and Supabase initialization.
+- Validation:
+  - Ran `npx eslint "app/_layout.tsx" "src/core/config/env.ts" "src/core/supabase/client.ts" "src/core/auth/SupabaseAuthProvider.tsx" "src/core/config/__tests__/env.bootstrap.test.ts" "src/core/supabase/__tests__/client.test.ts"`
+  - Ran `npx jest --config jest.config.cjs --runInBand --coverage=false --runTestsByPath "src/core/config/__tests__/env.bootstrap.test.ts" "src/core/supabase/__tests__/client.test.ts"`
+  - Ran `npx tsc --noEmit --pretty false` and confirmed the remaining failures are outside the `BUNDLE-07` files
+  - Verified `app/_layout.tsx` runs `bootstrapEnv()` before `initSupabaseClient()`, `initQueryClientPersistence()`, and provider mount, and verified `src/core/supabase/client.ts` no longer initializes at module load or returns `null` when required env is missing.
+- Residual follow-ups: Repo-wide `npx tsc --noEmit --pretty false` may still surface unrelated pre-existing errors outside this bundle scope; the recovery run keeps those out of scope.

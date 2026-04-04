@@ -372,3 +372,25 @@
   - Ran `npx jest --config jest.config.cjs --runInBand --coverage=false --runTestsByPath "app/referee/[id]/__tests__/index.route.test.tsx" "app/match/upcoming/[id]/__tests__/standalone.route.test.tsx" "src/modules/leagues/referee/__tests__/RefereeScreen.test.tsx"`
   - Verified `Test-Path -LiteralPath "C:\winalyze\app\match\[id].md"`, `Test-Path -LiteralPath "C:\winalyze\app\player\[id].md"`, and `Test-Path -LiteralPath "C:\winalyze\app\team\[id].md"` all return `false`
 - Residual follow-ups: Homepage referee-search entry points still land on the explicit unavailable state because those search surfaces remain outside this bundle's allowed files.
+
+## 2026-04-04 - BUNDLE-33 Repo Hygiene Tail
+
+- Status: completed
+- Findings closed in bundle scope: `AUD-0003`, `AUD-0006`, `AUD-0007`.
+- Key changes: Removed the tracked root/local artifacts `DATABASE AGGIORNATO AL 26.12.25.txt`, `InternalBytecode.js`, `supabase/.temp/cli-latest`, and `.copilot/todo_list.json` from the shared repo surface. Preserved the only useful historical context from the dated SQL dump in `docs/AUDIT/phases/repo-hygiene-tail-artifacts.md` instead of keeping the export itself at repo root. Extended `.gitignore` so `.copilot/`, `supabase/.temp/`, `InternalBytecode.js`, and future root `DATABASE AGGIORNATO AL *.txt` exports stay out of git moving forward.
+- Validation:
+  - Verified `git status --short -- "DATABASE AGGIORNATO AL 26.12.25.txt" "InternalBytecode.js" "supabase/.temp/cli-latest" ".copilot/todo_list.json"` reports only the expected bundle-scope deletions
+  - Verified `git check-ignore -v --no-index -- "DATABASE AGGIORNATO AL 26.12.25.txt" "InternalBytecode.js" "supabase/.temp/cli-latest" ".copilot/todo_list.json"` matches the new `.gitignore` rules
+  - Verified `Test-Path "C:\winalyze\docs\AUDIT\phases\repo-hygiene-tail-artifacts.md"` returns `true`
+- Residual follow-ups: `none`.
+
+## 2026-04-04 - BUNDLE-33 Repo Hygiene Tail
+
+- Status: completed
+- Findings closed in bundle scope: `AUD-0003`, `AUD-0006`, `AUD-0007`.
+- Key changes: Finalized the repo-hygiene tail by keeping the tracked root/local artifacts out of the shared repo surface, preserving the SQL dump context in `docs/AUDIT/phases/repo-hygiene-tail-artifacts.md`, and hardening `.gitignore` against the same local files returning to git.
+- Validation:
+  - Verified `git status --short -- "DATABASE AGGIORNATO AL 26.12.25.txt" "InternalBytecode.js" "supabase/.temp/cli-latest" ".copilot/todo_list.json"` reports only the expected bundle-scope deletions
+  - Verified `git check-ignore -v --no-index -- "DATABASE AGGIORNATO AL 26.12.25.txt" "InternalBytecode.js" "supabase/.temp/cli-latest" ".copilot/todo_list.json"` matches the new `.gitignore` rules
+  - Verified `Test-Path "C:\winalyze\docs\AUDIT\phases\repo-hygiene-tail-artifacts.md"` returns `true`
+- Residual follow-ups: `none`.

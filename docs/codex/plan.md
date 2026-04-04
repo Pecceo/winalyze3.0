@@ -199,3 +199,19 @@
 - Open follow-ups: if product wants zero remaining referee-detail entry points, align the homepage referee search navigation with the same release gate in a later bundle
 - Next recommended step: `BUNDLE-33 Repo Hygiene Tail`
 - Scope notes: Finalized the bundle on the current branch with explicit route recovery tests, append-only bundle journals, and the archived route-dump notes under `docs/blueprints/routes/`; homepage referee-search navigation remained intentionally out of scope.
+
+## 2026-04-04 - BUNDLE-33 Post-Completion Plan
+
+- Bundle: `BUNDLE-33 Repo Hygiene Tail`
+- Outcome: completed and journaled in `status.md`
+- Open follow-ups: `none`
+- Next recommended step: review any remaining release-audit backlog and choose the next explicit bundle; no further repo-hygiene write scope is required from this tail cleanup
+- Scope notes: Kept the write scope limited to the cited root/local artifacts, a minimal archival note under `docs/AUDIT/phases`, `.gitignore`, and append-only bundle journals; no runtime code or broad repo reorganization was performed.
+
+## 2026-04-04 - BUNDLE-33 Post-Completion Plan
+
+- Bundle: `BUNDLE-33 Repo Hygiene Tail`
+- Outcome: completed and journaled in `status.md`
+- Open follow-ups: `none`
+- Next recommended step: review any remaining release-audit backlog and choose the next explicit bundle; no further repo-hygiene write scope is required from this tail cleanup
+- Scope notes: Finalized the bundle on the current branch with scoped artifact removals, the archival note under `docs/AUDIT/phases`, `.gitignore` hardening, and append-only bundle journals; no runtime code or broader repo reorganization was performed.

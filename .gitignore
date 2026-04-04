@@ -56,3 +56,9 @@ jest_0/
 
 # Coverage reports
 coverage/
+
+# Local repo-hygiene artifacts
+.copilot/
+supabase/.temp/
+InternalBytecode.js
+DATABASE AGGIORNATO AL *.txt

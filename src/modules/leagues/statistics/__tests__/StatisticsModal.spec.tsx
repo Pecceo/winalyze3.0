@@ -55,9 +55,27 @@ describe('StatisticsModal', () => {
 
   it('does not emit duplicate key warnings when rows share the same player id', () => {
     const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
-    const duplicateData = [
-      { ...data[0], id: '129968', team_name: 'Lazio', value: 89 },
-      { ...data[0], id: '129968', team_name: 'Lazio', value: 89 },
+    const duplicateData: typeof data = [
+      {
+        id: '129968',
+        value: 89,
+        name: 'A',
+        display_name: 'A',
+        country_id: null,
+        photo: 'x',
+        team_name: 'Lazio',
+        team_logo: 't',
+      },
+      {
+        id: '129968',
+        value: 89,
+        name: 'A',
+        display_name: 'A',
+        country_id: null,
+        photo: 'x',
+        team_name: 'Lazio',
+        team_logo: 't',
+      },
     ];
 
     render(

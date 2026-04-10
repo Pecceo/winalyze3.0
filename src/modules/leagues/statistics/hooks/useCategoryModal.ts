@@ -14,62 +14,95 @@ import { track } from '@/core/analytics';
 import { CATEGORY_EXCLUDE_GK } from '../constants/excludeGK';
 import { fetchPlayerStatsByCategory } from '../services/queries';
 import { leaguesStatisticsKeys } from '../services/queryKeys';
-import type { CategoryField, PlayerStat } from '../services/schemas';
+import type {
+  CategoryField,
+  PlayerStat,
+  StatisticsMode,
+  TeamCategoryField,
+  TeamStat,
+} from '../services/schemas';
 
 // EX-011: centralizzazione regola exclude GK (import)
+export type CategoryModalField = CategoryField | TeamCategoryField;
+
 export interface UseCategoryModalResult {
   open: boolean;
   title: string;
-  field: CategoryField | null;
+  field: CategoryModalField | null;
   loading: boolean;
-  data: PlayerStat[];
+  data: Array<PlayerStat | TeamStat>;
   refresh: () => void;
   errorMessage: string | null;
   rawError: unknown;
-  onOpen: (payload: { title: string; field: CategoryField }) => void;
+  onOpen: (payload: { title: string; field: CategoryModalField }) => void;
   onClose: () => void;
 }
 
-export function useCategoryModal(leagueId: string) {
+function isPlayerField(field: CategoryModalField | null): field is CategoryField {
+  if (!field) return false;
+  return field in CATEGORY_EXCLUDE_GK;
+}
+
+export function useCategoryModal(leagueId: string, mode: StatisticsMode) {
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState<string>('');
-  const [field, setField] = useState<CategoryField | null>(null);
+  const [field, setField] = useState<CategoryModalField | null>(null);
 
   const startedRef = useRef<number>(0);
   const qc = useQueryClient();
+  const isValidFieldForMode =
+    mode === 'players' ? isPlayerField(field) : field !== null && !isPlayerField(field);
 
-  const { data, isFetching, refetch, error } = useQuery<{ list: PlayerStat[] }, Error>({
-    enabled: open && Boolean(field),
+  const { data, isFetching, refetch, error } = useQuery<
+    { list: Array<PlayerStat | TeamStat> },
+    Error
+  >({
+    enabled: open && isValidFieldForMode,
     staleTime: 30 * 60 * 1000, // EX-006
     gcTime: 24 * 60 * 60 * 1000, // EX-006
     refetchOnWindowFocus: false,
     refetchOnReconnect: true,
-    queryKey: field
-      ? leaguesStatisticsKeys.categoryTop(
-          leagueId,
-          field,
-          20,
-          field ? CATEGORY_EXCLUDE_GK[field] : false,
-        )
-      : [
-          'leagues_statistics',
-          'league',
-          leagueId,
-          'category',
-          'unknown',
-          'limit',
-          20,
-          'excludeGK',
-          false,
-        ],
+    queryKey:
+      field && mode === 'players' && isPlayerField(field)
+        ? leaguesStatisticsKeys.categoryTop(leagueId, field, 20, CATEGORY_EXCLUDE_GK[field])
+        : field && mode === 'teams'
+          ? leaguesStatisticsKeys.teamCategoryTop(leagueId, field as TeamCategoryField, 20)
+          : [
+              'leagues_statistics',
+              'league',
+              leagueId,
+              'mode',
+              mode,
+              'category',
+              'unknown',
+              'limit',
+              20,
+            ],
     queryFn: async ({ signal }: { signal?: AbortSignal }) => {
       startedRef.current = Date.now();
+      if (mode === 'teams' && field) {
+        const cachedCategory = qc.getQueryData(
+          leaguesStatisticsKeys.teamCategoryTop(leagueId, field as TeamCategoryField, 20),
+        ) as { list?: TeamStat[] } | undefined;
+        if (cachedCategory?.list) return { list: cachedCategory.list };
+
+        const cachedDataset = qc.getQueryData(leaguesStatisticsKeys.teamsDataset(leagueId)) as
+          | { full?: Partial<Record<TeamCategoryField, TeamStat[]>> }
+          | undefined;
+
+        return { list: cachedDataset?.full?.[field as TeamCategoryField] ?? [] };
+      }
+
+      if (!isPlayerField(field)) {
+        return { list: [] };
+      }
+
       return {
         list: await fetchPlayerStatsByCategory({
           leagueId,
-          field: field as CategoryField,
+          field,
           limit: 20,
-          excludeGK: field ? CATEGORY_EXCLUDE_GK[field] : false,
+          excludeGK: CATEGORY_EXCLUDE_GK[field],
           ...(signal ? { signal } : {}),
         }),
       };
@@ -78,22 +111,24 @@ export function useCategoryModal(leagueId: string) {
 
   // Tracking effetti
   useEffect(() => {
-    if (isFetching) return;
+    if (!open || isFetching) return;
     const ms = Date.now() - startedRef.current;
     if (error) {
-      track('Leagues.Statistics.ShowMore.Error', { leagueId, field, durationMs: ms });
+      track('Leagues.Statistics.ShowMore.Error', { leagueId, field, durationMs: ms, mode });
     } else if (data?.list) {
       track('Leagues.Statistics.ShowMore.Success', {
         leagueId,
         field,
         durationMs: ms,
         count: data.list.length,
+        mode,
       });
     }
-  }, [data, error, field, isFetching, leagueId]);
+  }, [data, error, field, isFetching, leagueId, mode, open]);
 
   const prefetch = useCallback(
-    async (f: CategoryField) => {
+    async (f: CategoryModalField) => {
+      if (mode !== 'players' || !isPlayerField(f)) return;
       await qc.prefetchQuery({
         queryKey: leaguesStatisticsKeys.categoryTop(leagueId, f, 20, CATEGORY_EXCLUDE_GK[f]),
         queryFn: async ({ signal }: { signal?: AbortSignal }) => ({
@@ -107,25 +142,31 @@ export function useCategoryModal(leagueId: string) {
         }),
       });
     },
-    [leagueId, qc],
+    [leagueId, mode, qc],
   );
 
   const onOpen = useCallback(
-    (payload: { title: string; field: CategoryField }) => {
+    (payload: { title: string; field: CategoryModalField }) => {
       prefetch(payload.field) // EX-010 prefetch immediato
         .catch(() => void 0)
         .finally(() => {
           setTitle(payload.title);
           setField(payload.field);
           setOpen(true);
-          track('Leagues.Statistics.ShowMore.Opened', { leagueId, field: payload.field });
+          track('Leagues.Statistics.ShowMore.Opened', {
+            leagueId,
+            field: payload.field,
+            mode,
+          });
         });
     },
-    [leagueId, prefetch],
+    [leagueId, mode, prefetch],
   );
 
   const onClose = useCallback(() => {
     setOpen(false);
+    setField(null);
+    setTitle('');
   }, []);
 
   return {
@@ -133,7 +174,7 @@ export function useCategoryModal(leagueId: string) {
     title,
     field,
     loading: isFetching,
-    data: (data as { list?: PlayerStat[] } | undefined)?.list ?? [],
+    data: (data as { list?: Array<PlayerStat | TeamStat> } | undefined)?.list ?? [],
     refresh: refetch,
     errorMessage: error instanceof Error ? error.message : null,
     rawError: error,

@@ -2,8 +2,9 @@
   "loading": "Loading statistics...",
   "empty": "No data available",
   "error": "Something went wrong",
+  "partialError": "Some categories are currently unavailable",
   "unknownTeam": "Unknown team",
-  "skeletonRow": "Loading player row",
+  "skeletonRow": "Loading ranking row",
   "retryCategory": "Retry category",
   "more": "Show more",
   "less": "Show less",
@@ -11,7 +12,22 @@
   "minimumMatchesSubtitle": "Per-match rankings are shown only after at least {{count}} appearances with the team. Early in the season they can remain temporarily empty.",
   "top": "Top",
   "topList": "Top 20 list",
+  "rankedItem": "Ranked item {{rank}}",
+  "openDetails": "Open details for {{name}}",
+  "view": {
+    "players": "Players",
+    "teams": "Teams"
+  },
   "fields": {
+    "best_attack": "Best attack",
+    "best_defense": "Best defense",
+    "corners": "Corners",
+    "crosses": "Crosses",
+    "fouls": "Fouls",
+    "red_cards": "Red cards",
+    "shots": "Shots",
+    "shots_on_target": "Shots on target",
+    "tackles": "Tackles",
     "total_goals": "Goals",
     "total_assists": "Assists",
     "rating_avg": "Rating",
@@ -22,6 +38,7 @@
     "successful_dribbles_avg": "Dribbles",
     "fouls_avg": "Fouls committed",
     "fouls_drawn_avg": "Fouls drawn",
-    "tackles_avg": "Tackles"
+    "tackles_avg": "Tackles",
+    "yellow_cards": "Yellow cards"
   }
 }

@@ -2,14 +2,32 @@
   "loading": "Statistiken werden geladen...",
   "empty": "Keine Daten verfügbar",
   "error": "Etwas ist schiefgelaufen",
+  "partialError": "Einige Kategorien sind derzeit nicht verfügbar",
   "unknownTeam": "Unbekanntes Team",
-  "skeletonRow": "Spielerzeile wird geladen",
+  "skeletonRow": "Ranking-Zeile wird geladen",
   "retryCategory": "Kategorie erneut versuchen",
   "more": "Mehr anzeigen",
   "less": "Weniger anzeigen",
+  "minimumMatchesTitle": "Statistiken kommen bald",
+  "minimumMatchesSubtitle": "Ranglisten pro Spiel werden erst nach mindestens {{count}} Einsätzen mit dem Team angezeigt. Zu Saisonbeginn können sie vorübergehend leer bleiben.",
   "top": "Top",
   "topList": "Top-20-Liste",
+  "rankedItem": "Ranglistenelement {{rank}}",
+  "openDetails": "Details zu {{name}} öffnen",
+  "view": {
+    "players": "Spieler",
+    "teams": "Teams"
+  },
   "fields": {
+    "best_attack": "Bester Angriff",
+    "best_defense": "Beste Abwehr",
+    "corners": "Ecken",
+    "crosses": "Flanken",
+    "fouls": "Fouls",
+    "red_cards": "Rote Karten",
+    "shots": "Schüsse",
+    "shots_on_target": "Schüsse aufs Tor",
+    "tackles": "Zweikämpfe",
     "total_goals": "Tore",
     "total_assists": "Vorlagen",
     "rating_avg": "Bewertung",
@@ -20,6 +38,7 @@
     "successful_dribbles_avg": "Dribblings",
     "fouls_avg": "Begangene Fouls",
     "fouls_drawn_avg": "Erlittene Fouls",
-    "tackles_avg": "Zweikämpfe"
+    "tackles_avg": "Zweikämpfe",
+    "yellow_cards": "Gelbe Karten"
   }
 }

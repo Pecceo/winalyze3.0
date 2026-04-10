@@ -46,11 +46,12 @@ describe('CategorySection', () => {
       <ThemeProvider theme={baseTheme}>
         <CategorySection
           title="Gol"
+          mode="players"
           items={items}
           format={(v) => String(v)}
           onMore={onMore}
           onLess={jest.fn()}
-          onNavigatePlayer={jest.fn()}
+          onNavigateItem={jest.fn()}
         />
       </ThemeProvider>,
     );
@@ -61,22 +62,23 @@ describe('CategorySection', () => {
   });
 
   it('invokes onNavigatePlayer on player press', () => {
-    const onNavigatePlayer = jest.fn();
+    const onNavigateItem = jest.fn();
     render(
       <ThemeProvider theme={baseTheme}>
         <CategorySection
           title="Gol"
+          mode="players"
           items={items}
           format={(v) => String(v)}
           onMore={jest.fn()}
           onLess={jest.fn()}
-          onNavigatePlayer={onNavigatePlayer}
+          onNavigateItem={onNavigateItem}
         />
       </ThemeProvider>,
     );
 
     fireEvent.press(screen.getByText('A'));
-    expect(onNavigatePlayer).toHaveBeenCalledWith('1');
+    expect(onNavigateItem).toHaveBeenCalledWith('1');
   });
 
   it('renders the minimum matches explanation for empty categories', () => {
@@ -84,11 +86,12 @@ describe('CategorySection', () => {
       <ThemeProvider theme={baseTheme}>
         <CategorySection
           title="Minuti"
+          mode="players"
           items={[]}
           format={(v) => String(v)}
           onMore={jest.fn()}
           onLess={jest.fn()}
-          onNavigatePlayer={jest.fn()}
+          onNavigateItem={jest.fn()}
           emptyTitle="Statistiche in arrivo"
           emptySubtitle="Servono almeno 5 presenze con la squadra."
         />
@@ -105,11 +108,12 @@ describe('CategorySection', () => {
       <ThemeProvider theme={baseTheme}>
         <CategorySection
           title="Assist"
+          mode="players"
           items={[]}
           format={(v) => String(v)}
           onMore={jest.fn()}
           onLess={jest.fn()}
-          onNavigatePlayer={jest.fn()}
+          onNavigateItem={jest.fn()}
           failed
           onRetry={onRetry}
         />
@@ -123,22 +127,41 @@ describe('CategorySection', () => {
 
   it('does not emit duplicate key warnings with duplicate player ids', () => {
     const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
-    const duplicateItems = [
-      { ...items[0], id: '129968', team_name: 'Milan', value: 90 },
-      { ...items[0], id: '129968', team_name: 'Milan', value: 90 },
+    const duplicateItems: typeof items = [
+      {
+        id: '129968',
+        value: 90,
+        name: 'A',
+        display_name: 'A',
+        country_id: null,
+        photo: 'x',
+        team_name: 'Milan',
+        team_logo: 't',
+      },
+      {
+        id: '129968',
+        value: 90,
+        name: 'A',
+        display_name: 'A',
+        country_id: null,
+        photo: 'x',
+        team_name: 'Milan',
+        team_logo: 't',
+      },
     ];
 
     render(
       <ThemeProvider theme={baseTheme}>
         <CategorySection
           title="Minuti"
+          mode="players"
           items={duplicateItems}
           expanded
           expandedItems={duplicateItems}
           format={(v) => String(v)}
           onMore={jest.fn()}
           onLess={jest.fn()}
-          onNavigatePlayer={jest.fn()}
+          onNavigateItem={jest.fn()}
         />
       </ThemeProvider>,
     );
@@ -148,5 +171,24 @@ describe('CategorySection', () => {
     );
     expect(hasDuplicateKeyWarning).toBe(false);
     consoleError.mockRestore();
+  });
+
+  it('renders a team row without the player subtitle', () => {
+    render(
+      <ThemeProvider theme={baseTheme}>
+        <CategorySection
+          title="Tiri"
+          mode="teams"
+          items={[{ id: 't1', name: 'Lazio', logo: 'logo', value: 12.4 }]}
+          format={(v) => v.toFixed(1)}
+          onMore={jest.fn()}
+          onLess={jest.fn()}
+          onNavigateItem={jest.fn()}
+        />
+      </ThemeProvider>,
+    );
+
+    expect(screen.getByText('Lazio')).toBeTruthy();
+    expect(screen.getByText('12.4')).toBeTruthy();
   });
 });

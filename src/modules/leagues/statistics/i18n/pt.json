@@ -2,14 +2,32 @@
   "loading": "Carregando estatísticas...",
   "empty": "Nenhum dado disponível",
   "error": "Algo deu errado",
+  "partialError": "Algumas categorias não estão disponíveis no momento",
   "unknownTeam": "Time desconhecido",
-  "skeletonRow": "Carregando linha do jogador",
+  "skeletonRow": "Carregando linha do ranking",
   "retryCategory": "Tentar categoria novamente",
   "more": "Mostrar mais",
   "less": "Mostrar menos",
+  "minimumMatchesTitle": "Estatísticas em breve",
+  "minimumMatchesSubtitle": "Os rankings por partida são exibidos apenas após pelo menos {{count}} aparições com o time. No início da temporada, eles podem ficar temporariamente vazios.",
   "top": "Top",
   "topList": "Lista Top 20",
+  "rankedItem": "Item do ranking {{rank}}",
+  "openDetails": "Abrir detalhes de {{name}}",
+  "view": {
+    "players": "Jogadores",
+    "teams": "Times"
+  },
   "fields": {
+    "best_attack": "Melhor ataque",
+    "best_defense": "Melhor defesa",
+    "corners": "Escanteios",
+    "crosses": "Cruzamentos",
+    "fouls": "Faltas",
+    "red_cards": "Cartões vermelhos",
+    "shots": "Chutes",
+    "shots_on_target": "Chutes no alvo",
+    "tackles": "Desarmes",
     "total_goals": "Gols",
     "total_assists": "Assistências",
     "rating_avg": "Nota",
@@ -20,6 +38,7 @@
     "successful_dribbles_avg": "Dribles",
     "fouls_avg": "Faltas cometidas",
     "fouls_drawn_avg": "Faltas sofridas",
-    "tackles_avg": "Desarmes"
+    "tackles_avg": "Desarmes",
+    "yellow_cards": "Cartões amarelos"
   }
 }

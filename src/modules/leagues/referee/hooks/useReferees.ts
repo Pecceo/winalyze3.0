@@ -148,7 +148,7 @@ export function useReferees(
 
   const rawCount = query.data?.rawCount ?? 0;
   const discardedCount = query.data?.discardedCount ?? 0;
-  const source = query.data?.source ?? 'fallback-fixtures';
+  const source = query.data?.source ?? 'referee_statistics';
   const refetch = useCallback(() => {
     return isResultsMode ? Promise.all([query.refetch(), resultsQuery.refetch()]) : query.refetch();
   }, [isResultsMode, query, resultsQuery]);

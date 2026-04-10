@@ -5,7 +5,7 @@
 // Import helper/utilità (non-type first per rispettare lint ordering)
 import { formatPlayerName as sharedFormat } from '@/shared/utils/format';
 
-import type { CategoryField } from '../services/schemas';
+import type { CategoryField, TeamCategoryField } from '../services/schemas';
 
 export type ValueFormatter = (v: number) => string;
 
@@ -27,10 +27,30 @@ export const CATEGORY_FORMATTERS: Record<CategoryField, ValueFormatter> = {
   tackles_avg: (v) => v.toFixed(1),
 };
 
+export const TEAM_CATEGORY_FORMATTERS: Record<TeamCategoryField, ValueFormatter> = {
+  best_attack: (v) => `${Math.round(v)}`,
+  best_defense: (v) => `${Math.round(v)}`,
+  shots: (v) => v.toFixed(1),
+  shots_on_target: (v) => v.toFixed(1),
+  crosses: (v) => v.toFixed(1),
+  corners: (v) => v.toFixed(1),
+  tackles: (v) => v.toFixed(1),
+  fouls: (v) => v.toFixed(1),
+  yellow_cards: (v) => v.toFixed(1),
+  red_cards: (v) => v.toFixed(1),
+};
+
 // Helper per ottenere un formatter con fallback
 export function getCategoryFormatter(field: CategoryField | null | undefined): ValueFormatter {
   if (!field) return defaultFormatter;
   return CATEGORY_FORMATTERS[field] ?? defaultFormatter;
+}
+
+export function getTeamCategoryFormatter(
+  field: TeamCategoryField | null | undefined,
+): ValueFormatter {
+  if (!field) return defaultFormatter;
+  return TEAM_CATEGORY_FORMATTERS[field] ?? defaultFormatter;
 }
 
 // Wrapper sicuro per formattazione del nome giocatore

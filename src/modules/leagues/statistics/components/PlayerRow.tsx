@@ -12,24 +12,29 @@ import { TouchableRipple } from 'react-native-paper';
 
 // Import helper/utilità (alias interni)
 import { Text, useAppTheme } from '@/core/theme';
-import { formatPlayerName } from '@/shared/utils/format';
 
 // Import componenti/moduli interni
-import type { PlayerStat } from '../services/schemas';
+import { ls } from '../i18n/register';
+import type { PlayerStat, StatisticsListItem, TeamStat } from '../services/schemas';
+import { formatPlayerName } from '../utils/formatters';
 
-export function PlayerRow({
-  player,
+type StatisticsRowProps = {
+  item: StatisticsListItem;
+  index: number;
+  onPress: (id: string) => void;
+  showImageRing?: boolean;
+  testID?: string | undefined;
+  valueLabel: string;
+};
+
+function StatisticsRow({
+  item,
   index,
   valueLabel,
   onPress,
+  showImageRing = false,
   testID,
-}: {
-  player: PlayerStat;
-  index: number;
-  valueLabel: string;
-  onPress: (id: string) => void;
-  testID?: string;
-}) {
+}: StatisticsRowProps) {
   const theme = useAppTheme();
   const styles = useMemo(() => {
     const avatarSize = Math.round(theme.fontSizes.lg * 2);
@@ -37,6 +42,7 @@ export function PlayerRow({
     const avatarInnerSize = avatarSize - ringPadding * 2;
     const next: {
       avatarWrap: ViewStyle;
+      avatarWrapRing: ViewStyle;
       avatar: ImageStyle;
       index: TextStyle;
       name: TextStyle;
@@ -49,26 +55,29 @@ export function PlayerRow({
     } = {
       avatarWrap: {
         alignItems: 'center',
-        backgroundColor: theme.colors.white,
         borderRadius: Math.round(avatarSize / 2),
         height: avatarSize,
         justifyContent: 'center',
-        marginLeft: theme.spacing.xs,
         marginRight: theme.spacing.sm,
-        overflow: 'hidden',
-        padding: ringPadding,
         width: avatarSize,
       },
+      avatarWrapRing: {
+        backgroundColor: theme.colors.white,
+        overflow: 'hidden',
+        padding: ringPadding,
+      },
       avatar: {
-        borderRadius: Math.round(avatarInnerSize / 2),
-        height: avatarInnerSize,
-        width: avatarInnerSize,
+        borderRadius: showImageRing ? Math.round(avatarInnerSize / 2) : 0,
+        height: showImageRing ? avatarInnerSize : avatarSize,
+        width: showImageRing ? avatarInnerSize : avatarSize,
       },
       index: {
         color: theme.colors.textPrimary,
         fontFamily: theme.fonts.semibold,
-        fontSize: theme.fontSizes.md,
-        width: Math.round(theme.fontSizes.md * 1.5),
+        fontSize: theme.fontSizes.sm,
+        marginRight: theme.spacing.xs,
+        textAlign: 'center',
+        width: Math.max(24, Math.round(theme.fontSizes.sm * 1.8)),
       },
       name: {
         color: theme.colors.textPrimary,
@@ -105,36 +114,117 @@ export function PlayerRow({
     };
 
     return next;
-  }, [theme]);
+  }, [showImageRing, theme]);
 
   return (
-    <View style={styles.row} accessibilityLabel={`Giocatore ${index + 1}`} testID={testID}>
-      <Text style={styles.index}>{index + 1}</Text>
-      <View style={styles.avatarWrap}>
-        <Image source={{ uri: player.photo }} style={styles.avatar} contentFit="cover" />
+    <View
+      style={styles.row}
+      accessibilityLabel={ls('rankedItem', 'Elemento classifica {{rank}}', { rank: index + 1 })}
+      testID={testID}
+    >
+      <Text style={styles.index} numberOfLines={1} ellipsizeMode="clip">
+        {index + 1}
+      </Text>
+      <View style={[styles.avatarWrap, showImageRing ? styles.avatarWrapRing : null]}>
+        <Image
+          source={{ uri: item.imageUri }}
+          style={styles.avatar}
+          contentFit={showImageRing ? 'cover' : 'contain'}
+        />
       </View>
       <TouchableRipple
         style={styles.nameWrap}
-        onPress={() => onPress(player.id)}
-        accessibilityLabel={`Apri profilo di ${formatPlayerName(
-          player.display_name || player.name || '',
-        )}`}
+        onPress={() => onPress(item.id)}
+        accessibilityLabel={ls('openDetails', 'Apri dettagli di {{name}}', { name: item.label })}
       >
         <View>
-          <Text style={styles.name}>
-            {formatPlayerName(player.display_name || player.name || '')}
-          </Text>
-          <View style={styles.teamWrap}>
-            <Image
-              source={{ uri: player.team_logo }}
-              style={styles.teamLogo}
-              contentFit="contain"
-            />
-            <Text style={styles.team}>{player.team_name}</Text>
-          </View>
+          <Text style={styles.name}>{item.label}</Text>
+          {item.secondaryLabel ? (
+            <View style={styles.teamWrap}>
+              {item.secondaryImageUri ? (
+                <Image
+                  source={{ uri: item.secondaryImageUri }}
+                  style={styles.teamLogo}
+                  contentFit="contain"
+                />
+              ) : null}
+              <Text style={styles.team}>{item.secondaryLabel}</Text>
+            </View>
+          ) : null}
         </View>
       </TouchableRipple>
       <Text style={styles.value}>{valueLabel}</Text>
     </View>
+  );
+}
+
+function toPlayerListItem(player: PlayerStat): StatisticsListItem {
+  return {
+    entity: 'player',
+    id: player.id,
+    imageUri: player.photo,
+    label: formatPlayerName(player.display_name || player.name || ''),
+    secondaryImageUri: player.team_logo,
+    secondaryLabel: player.team_name,
+    value: player.value,
+  };
+}
+
+function toTeamListItem(team: TeamStat): StatisticsListItem {
+  return {
+    entity: 'team',
+    id: team.id,
+    imageUri: team.logo,
+    label: team.name,
+    value: team.value,
+  };
+}
+
+export function PlayerRow({
+  player,
+  index,
+  valueLabel,
+  onPress,
+  testID,
+}: {
+  player: PlayerStat;
+  index: number;
+  valueLabel: string;
+  onPress: (id: string) => void;
+  testID?: string | undefined;
+}) {
+  return (
+    <StatisticsRow
+      item={toPlayerListItem(player)}
+      index={index}
+      valueLabel={valueLabel}
+      onPress={onPress}
+      showImageRing
+      testID={testID}
+    />
+  );
+}
+
+export function TeamRow({
+  index,
+  onPress,
+  team,
+  testID,
+  valueLabel,
+}: {
+  index: number;
+  onPress: (id: string) => void;
+  team: TeamStat;
+  testID?: string | undefined;
+  valueLabel: string;
+}) {
+  return (
+    <StatisticsRow
+      item={toTeamListItem(team)}
+      index={index}
+      valueLabel={valueLabel}
+      onPress={onPress}
+      testID={testID}
+    />
   );
 }

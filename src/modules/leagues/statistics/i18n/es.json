@@ -2,14 +2,32 @@
   "loading": "Cargando estadísticas...",
   "empty": "No hay datos disponibles",
   "error": "Algo salió mal",
+  "partialError": "Algunas categorías no están disponibles en este momento",
   "unknownTeam": "Equipo desconocido",
-  "skeletonRow": "Cargando fila de jugador",
+  "skeletonRow": "Cargando fila de clasificación",
   "retryCategory": "Reintentar categoría",
   "more": "Mostrar más",
   "less": "Mostrar menos",
+  "minimumMatchesTitle": "Estadísticas en camino",
+  "minimumMatchesSubtitle": "Las clasificaciones por partido se muestran solo después de al menos {{count}} apariciones con el equipo. Al inicio de la temporada pueden quedar temporalmente vacías.",
   "top": "Top",
   "topList": "Lista Top 20",
+  "rankedItem": "Elemento del ranking {{rank}}",
+  "openDetails": "Abrir detalles de {{name}}",
+  "view": {
+    "players": "Jugadores",
+    "teams": "Equipos"
+  },
   "fields": {
+    "best_attack": "Mejor ataque",
+    "best_defense": "Mejor defensa",
+    "corners": "Saques de esquina",
+    "crosses": "Centros",
+    "fouls": "Faltas",
+    "red_cards": "Tarjetas rojas",
+    "shots": "Tiros",
+    "shots_on_target": "Tiros a puerta",
+    "tackles": "Entradas",
     "total_goals": "Goles",
     "total_assists": "Asistencias",
     "rating_avg": "Valoración",
@@ -20,6 +38,7 @@
     "successful_dribbles_avg": "Regates",
     "fouls_avg": "Faltas cometidas",
     "fouls_drawn_avg": "Faltas recibidas",
-    "tackles_avg": "Entradas"
+    "tackles_avg": "Entradas",
+    "yellow_cards": "Tarjetas amarillas"
   }
 }

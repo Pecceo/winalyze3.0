@@ -5,7 +5,7 @@
 
 // Import librerie di base
 import { router } from 'expo-router';
-import React, { useEffect, useCallback, useMemo } from 'react';
+import React, { useEffect, useCallback, useMemo, useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
@@ -18,28 +18,24 @@ import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 // Import componenti/moduli interni
 import { MemoCategorySection as CategorySection } from '../components/CategorySection';
 import { LoadingState } from '../components/LoadingState';
+import { ViewModeToggle } from '../components/ViewModeToggle';
 import { useCategoryModal } from '../hooks/useCategoryModal';
-import { getCategories, useLeagueStatistics } from '../hooks/useLeagueStatistics';
+import { getPlayerCategories, useLeagueStatistics } from '../hooks/useLeagueStatistics';
+import { getTeamCategories, useLeagueTeamStatistics } from '../hooks/useLeagueTeamStatistics';
 import { registerLeagueStatisticsI18n, ls } from '../i18n/register';
-import { getCategoryFormatter } from '../utils/formatters';
+import type { StatisticsMode } from '../services/schemas';
+import { getCategoryFormatter, getTeamCategoryFormatter } from '../utils/formatters';
 
 export function StatisticsScreen({ leagueId }: { leagueId: string }) {
   registerLeagueStatisticsI18n();
-  const {
-    data,
-    loading,
-    status,
-    error,
-    partialError,
-    refresh,
-    failedCategories,
-    retryCategory,
-    minMatchesBlockedCategories,
-    minimumMatchesRequired,
-  } = useLeagueStatistics(leagueId);
-  const modal = useCategoryModal(leagueId);
+  const [mode, setMode] = useState<StatisticsMode>('teams');
+  const players = useLeagueStatistics(leagueId, { enabled: mode === 'players' });
+  const teams = useLeagueTeamStatistics(leagueId, { enabled: mode === 'teams' });
+  const modal = useCategoryModal(leagueId, mode);
   const theme = useAppTheme();
-  const categories = getCategories();
+  const playerCategories = getPlayerCategories();
+  const teamCategories = getTeamCategories();
+  const modeTrackedRef = useRef(false);
   const styles = useMemo(() => {
     const next: {
       container: ViewStyle;
@@ -57,102 +53,157 @@ export function StatisticsScreen({ leagueId }: { leagueId: string }) {
   }, [theme]);
 
   useEffect(() => {
-    track('Leagues.Statistics.Opened', { leagueId });
+    track('Leagues.Statistics.Opened', { leagueId, mode: 'teams' });
   }, [leagueId]);
 
-  const onNavigatePlayer = useCallback((id: string) => {
-    track('Leagues.Statistics.Navigate.Player', { id });
-    router.push(`/player/${id}`);
-  }, []);
+  useEffect(() => {
+    modal.onClose();
+    if (!modeTrackedRef.current) {
+      modeTrackedRef.current = true;
+      return;
+    }
+    track('Leagues.Statistics.ViewMode.Changed', { leagueId, mode });
+  }, [leagueId, modal.onClose, mode]);
 
-  const isEmpty = Object.values(data).every((arr) => !Array.isArray(arr) || arr.length === 0);
+  const onNavigatePlayer = useCallback(
+    (id: string) => {
+      track('Leagues.Statistics.Navigate.Player', { id, leagueId, mode: 'players' });
+      router.push(`/player/${id}`);
+    },
+    [leagueId],
+  );
+
+  const onNavigateTeam = useCallback(
+    (id: string) => {
+      track('Leagues.Statistics.Navigate.Team', { id, leagueId, mode: 'teams' });
+      router.push(`/team/${id}`);
+    },
+    [leagueId],
+  );
+
+  const activeLoading = mode === 'teams' ? teams.loading : players.loading;
+  const activeStatus = mode === 'teams' ? teams.status : players.status;
+  const activeError = mode === 'teams' ? teams.error : players.error;
+  const activePartialError = mode === 'teams' ? teams.partialError : players.partialError;
+  const activeRefresh = mode === 'teams' ? teams.refresh : players.refresh;
+  const activeIsEmpty =
+    mode === 'teams'
+      ? Object.values(teams.data).every((arr) => !Array.isArray(arr) || arr.length === 0)
+      : Object.values(players.data).every((arr) => !Array.isArray(arr) || arr.length === 0);
   const showMinimumMatchesEmptyState =
-    status === 'success' && isEmpty && minMatchesBlockedCategories.length > 0;
+    mode === 'players' &&
+    activeStatus === 'success' &&
+    activeIsEmpty &&
+    players.minMatchesBlockedCategories.length > 0;
+
+  const renderTeamCategories = () =>
+    teamCategories.map((cat) => (
+      <CategorySection
+        key={cat.field}
+        title={cat.title}
+        mode="teams"
+        items={teams.data[cat.field] ?? []}
+        expanded={modal.open && modal.field === cat.field}
+        expandedItems={modal.open && modal.field === cat.field ? modal.data : []}
+        loading={modal.open && modal.field === cat.field ? modal.loading : false}
+        format={getTeamCategoryFormatter(cat.field)}
+        onMore={() => modal.onOpen({ title: cat.title, field: cat.field })}
+        onLess={modal.onClose}
+        onNavigateItem={onNavigateTeam}
+        failed={teams.failedCategories.includes(cat.field)}
+        onRetry={() => void teams.retryCategory(cat.field)}
+      />
+    ));
+
+  const renderPlayerCategories = () =>
+    playerCategories.map((cat) => (
+      <CategorySection
+        key={cat.field}
+        title={cat.title}
+        mode="players"
+        items={players.data[cat.field] ?? []}
+        expanded={modal.open && modal.field === cat.field}
+        expandedItems={modal.open && modal.field === cat.field ? modal.data : []}
+        loading={modal.open && modal.field === cat.field ? modal.loading : false}
+        format={getCategoryFormatter(cat.field)}
+        onMore={() => modal.onOpen({ title: cat.title, field: cat.field })}
+        onLess={modal.onClose}
+        onNavigateItem={onNavigatePlayer}
+        failed={players.failedCategories.includes(cat.field)}
+        onRetry={() => void players.retryCategory(cat.field)}
+        emptyTitle={
+          players.minMatchesBlockedCategories.includes(cat.field)
+            ? ls('minimumMatchesTitle', 'Statistiche in arrivo')
+            : undefined
+        }
+        emptySubtitle={
+          players.minMatchesBlockedCategories.includes(cat.field)
+            ? ls(
+                'minimumMatchesSubtitle',
+                'Le classifiche per media vengono mostrate solo dopo almeno {{count}} presenze con la squadra. A inizio campionato possono restare temporaneamente vuote.',
+                { count: players.minimumMatchesRequired },
+              )
+            : undefined
+        }
+      />
+    ));
 
   return (
-    <QueryState
-      isLoading={loading}
-      error={status === 'full-error' ? error : null}
-      isEmpty={status === 'success' && isEmpty}
-      renderLoading={() => (
-        <View style={[styles.container, styles.loadingWrap]}>
-          <LoadingState label={ls('loading', 'Caricamento statistiche...')} />
-        </View>
-      )}
-      renderError={() => (
-        <View style={[styles.container, styles.loadingWrap]}>
-          <AppErrorState
-            title={t('common.errorTitle', 'Errore')}
-            subtitle={error?.message ?? ls('error', 'Si è verificato un errore')}
-            onRetry={() => void refresh()}
-            retryLabel={t('common.retry', 'Riprova')}
-          />
-        </View>
-      )}
-      renderEmpty={() => (
-        <View style={[styles.container, styles.loadingWrap]}>
-          <AppEmptyState
-            title={
-              showMinimumMatchesEmptyState
-                ? ls('minimumMatchesTitle', 'Statistiche in arrivo')
-                : ls('empty', 'Nessun dato disponibile')
-            }
-            subtitle={
-              showMinimumMatchesEmptyState
-                ? ls(
-                    'minimumMatchesSubtitle',
-                    'Le classifiche per media vengono mostrate solo dopo almeno {{count}} presenze con la squadra. A inizio campionato possono restare temporaneamente vuote.',
-                    { count: minimumMatchesRequired },
-                  )
-                : undefined
-            }
-          />
-        </View>
-      )}
-    >
-      <View style={styles.container}>
-        <ScrollView style={styles.scroll} contentContainerStyle={styles.pad}>
-          {status === 'partial-error' && partialError ? (
+    <View style={styles.container}>
+      <ScrollView style={styles.scroll} contentContainerStyle={styles.pad}>
+        <ViewModeToggle mode={mode} onChange={setMode} />
+        <QueryState
+          isLoading={activeLoading}
+          error={activeStatus === 'full-error' ? activeError : null}
+          isEmpty={activeStatus === 'success' && activeIsEmpty}
+          renderLoading={() => (
+            <View style={styles.loadingWrap}>
+              <LoadingState label={ls('loading', 'Caricamento statistiche...')} />
+            </View>
+          )}
+          renderError={() => (
+            <View style={styles.loadingWrap}>
+              <AppErrorState
+                title={t('common.errorTitle', 'Errore')}
+                subtitle={activeError?.message ?? ls('error', 'Si è verificato un errore')}
+                onRetry={() => void activeRefresh()}
+                retryLabel={t('common.retry', 'Riprova')}
+              />
+            </View>
+          )}
+          renderEmpty={() => (
+            <View style={styles.loadingWrap}>
+              <AppEmptyState
+                title={
+                  showMinimumMatchesEmptyState
+                    ? ls('minimumMatchesTitle', 'Statistiche in arrivo')
+                    : ls('empty', 'Nessun dato disponibile')
+                }
+                subtitle={
+                  showMinimumMatchesEmptyState
+                    ? ls(
+                        'minimumMatchesSubtitle',
+                        'Le classifiche per media vengono mostrate solo dopo almeno {{count}} presenze con la squadra. A inizio campionato possono restare temporaneamente vuote.',
+                        { count: players.minimumMatchesRequired },
+                      )
+                    : undefined
+                }
+              />
+            </View>
+          )}
+        >
+          {activeStatus === 'partial-error' && activePartialError ? (
             <AppErrorState
               title={t('common.errorTitle', 'Errore')}
-              subtitle={partialError.message}
-              onRetry={() => void refresh()}
+              subtitle={activePartialError.message}
+              onRetry={() => void activeRefresh()}
               retryLabel={t('common.retry', 'Riprova')}
               testID="statistics-partial-error"
             />
           ) : null}
-          {categories.map((cat) => (
-            <CategorySection
-              key={cat.field}
-              title={cat.title}
-              items={data[cat.field] ?? []}
-              expanded={modal.open && modal.field === cat.field}
-              expandedItems={modal.open && modal.field === cat.field ? modal.data : []}
-              loading={modal.open && modal.field === cat.field ? modal.loading : false}
-              format={getCategoryFormatter(cat.field)}
-              onMore={() => modal.onOpen({ title: cat.title, field: cat.field })}
-              onLess={modal.onClose}
-              onNavigatePlayer={onNavigatePlayer}
-              failed={failedCategories.includes(cat.field)}
-              onRetry={() => void retryCategory(cat.field)}
-              emptyTitle={
-                minMatchesBlockedCategories.includes(cat.field)
-                  ? ls('minimumMatchesTitle', 'Statistiche in arrivo')
-                  : undefined
-              }
-              emptySubtitle={
-                minMatchesBlockedCategories.includes(cat.field)
-                  ? ls(
-                      'minimumMatchesSubtitle',
-                      'Le classifiche per media vengono mostrate solo dopo almeno {{count}} presenze con la squadra. A inizio campionato possono restare temporaneamente vuote.',
-                      { count: minimumMatchesRequired },
-                    )
-                  : undefined
-              }
-            />
-          ))}
-        </ScrollView>
-      </View>
-    </QueryState>
+          {mode === 'teams' ? renderTeamCategories() : renderPlayerCategories()}
+        </QueryState>
+      </ScrollView>
+    </View>
   );
 }

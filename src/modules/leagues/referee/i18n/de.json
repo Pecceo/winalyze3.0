@@ -29,7 +29,10 @@
     "yellow": "Gelb",
     "red": "Rot",
     "homeWinPct": "% Heimsieg",
+    "homeWinPctShort": "Heim %",
     "drawPct": "Unentschieden",
-    "awayWinPct": "% Auswärtssieg"
+    "drawPctShort": "X",
+    "awayWinPct": "% Auswärtssieg",
+    "awayWinPctShort": "Gast %"
   }
 }

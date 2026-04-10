@@ -19,12 +19,29 @@ describe('leaguesStatisticsKeys', () => {
       'leagues_statistics',
       'league',
       '123',
+      'mode',
+      'players',
       'category',
       'total_goals',
       'limit',
       20,
       'excludeGK',
       false,
+    ]);
+  });
+
+  it('teamCategoryTop include la modalità teams e il limite', () => {
+    const key = leaguesStatisticsKeys.teamCategoryTop('123', 'shots', 20);
+    expect(key).toEqual([
+      'leagues_statistics',
+      'league',
+      '123',
+      'mode',
+      'teams',
+      'category',
+      'shots',
+      'limit',
+      20,
     ]);
   });
 

@@ -27,13 +27,13 @@ export async function getSidelinedCount(
       (supabaseClient as unknown as { from: (t: string) => unknown }).from(table);
 
     const { data, error } = await (
-      fromUntyped('player_sidelined') as {
+      fromUntyped('sidelined') as {
         select: (cols: string) => {
           eq: (col: string, value: string) => Promise<{ data: unknown; error: unknown }>;
         };
       }
     )
-      .select('league_id,season_id,fixture_id,fixture:fixtures(league_id,season_id)')
+      .select('fixture_id,fixture:fixtures!inner(league_id,season_id)')
       .eq('player_id', playerId);
 
     if (signal?.aborted) {
@@ -43,7 +43,7 @@ export async function getSidelinedCount(
     if (error) {
       const mapped = mapSupabaseError(error);
       if (mapped.code === 'relation-missing') {
-        logger.warn(`${SCOPE}.MissingRelation`, { table: 'player_sidelined' });
+        logger.warn(`${SCOPE}.MissingRelation`, { table: 'sidelined' });
         return 0;
       }
       throw error;

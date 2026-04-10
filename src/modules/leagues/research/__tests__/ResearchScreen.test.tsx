@@ -152,18 +152,18 @@ describe('ResearchScreen', () => {
   it('renders the new research tabs, descriptions and filter labels', () => {
     const { getByText } = renderWithTheme(<ResearchScreen leagueId="99" />);
 
-    expect(getByText('SPENTO')).toBeTruthy();
-    expect(getByText('IMPRECISO')).toBeTruthy();
-    expect(getByText('MORBIDO')).toBeTruthy();
+    expect(getByText('Spento')).toBeTruthy();
+    expect(getByText('Impreciso')).toBeTruthy();
+    expect(getByText('Morbido')).toBeTruthy();
 
-    fireEvent.press(getByText('SPENTO'));
+    fireEvent.press(getByText('Spento'));
     expect(
       getByText('Seleziona i filtri per trovare i giocatori che non tirano da molto tempo.'),
     ).toBeTruthy();
     expect(getByText('Partite senza Tiro')).toBeTruthy();
     expect(getByText('Media tiri')).toBeTruthy();
 
-    fireEvent.press(getByText('IMPRECISO'));
+    fireEvent.press(getByText('Impreciso'));
     expect(
       getByText(
         'Seleziona i filtri per trovare i giocatori che non tirano in porta da molto tempo.',
@@ -171,7 +171,7 @@ describe('ResearchScreen', () => {
     ).toBeTruthy();
     expect(getByText('Partite senza Tiro in porta')).toBeTruthy();
 
-    fireEvent.press(getByText('MORBIDO'));
+    fireEvent.press(getByText('Morbido'));
     expect(
       getByText('Seleziona i filtri per trovare i giocatori che non fanno tackle da molto tempo.'),
     ).toBeTruthy();

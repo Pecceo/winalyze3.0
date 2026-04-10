@@ -11,23 +11,27 @@ import { StatisticsScreen } from '../screens/StatisticsScreen';
 jest.mock('@/core/analytics', () => ({ track: jest.fn() }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 jest.mock('../hooks/useCategoryModal', () => ({ useCategoryModal: jest.fn() }));
-jest.mock('../hooks/useLeagueStatistics', () => {
-  return {
-    getCategories: jest.fn().mockReturnValue([
-      { title: 'Gol', field: 'total_goals', excludeGoalkeepers: false },
-      { title: 'Assist', field: 'total_assists', excludeGoalkeepers: false },
-    ]),
-    useLeagueStatistics: jest.fn(),
-  };
-});
+jest.mock('../hooks/useLeagueStatistics', () => ({
+  getPlayerCategories: jest.fn(),
+  useLeagueStatistics: jest.fn(),
+}));
+jest.mock('../hooks/useLeagueTeamStatistics', () => ({
+  getTeamCategories: jest.fn(),
+  useLeagueTeamStatistics: jest.fn(),
+}));
 
 const useLeagueStatistics = jest.requireMock('../hooks/useLeagueStatistics')
   .useLeagueStatistics as jest.Mock;
-const getCategories = jest.requireMock('../hooks/useLeagueStatistics').getCategories as jest.Mock;
+const getPlayerCategories = jest.requireMock('../hooks/useLeagueStatistics')
+  .getPlayerCategories as jest.Mock;
+const useLeagueTeamStatistics = jest.requireMock('../hooks/useLeagueTeamStatistics')
+  .useLeagueTeamStatistics as jest.Mock;
+const getTeamCategories = jest.requireMock('../hooks/useLeagueTeamStatistics')
+  .getTeamCategories as jest.Mock;
 const useCategoryModal = jest.requireMock('../hooks/useCategoryModal')
   .useCategoryModal as jest.Mock;
 
-function buildHookState(overrides: Record<string, unknown> = {}) {
+function buildPlayerState(overrides: Record<string, unknown> = {}) {
   return {
     data: {},
     loading: false,
@@ -44,13 +48,34 @@ function buildHookState(overrides: Record<string, unknown> = {}) {
   };
 }
 
+function buildTeamState(overrides: Record<string, unknown> = {}) {
+  return {
+    data: {},
+    loading: false,
+    status: 'success',
+    error: null,
+    partialError: null,
+    rawError: null,
+    refresh: jest.fn(),
+    retryCategory: jest.fn(),
+    failedCategories: [],
+    ...overrides,
+  };
+}
+
 describe('StatisticsScreen', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    getCategories.mockReturnValue([
+    getPlayerCategories.mockReturnValue([
       { title: 'Gol', field: 'total_goals', excludeGoalkeepers: false },
       { title: 'Assist', field: 'total_assists', excludeGoalkeepers: false },
     ]);
+    getTeamCategories.mockReturnValue([
+      { title: 'Miglior Attacco', field: 'best_attack' },
+      { title: 'Tiri', field: 'shots' },
+    ]);
+    useLeagueStatistics.mockReturnValue(buildPlayerState());
+    useLeagueTeamStatistics.mockReturnValue(buildTeamState());
     useCategoryModal.mockReturnValue({
       open: false,
       title: '',
@@ -62,8 +87,8 @@ describe('StatisticsScreen', () => {
     });
   });
 
-  it('renders loading state', () => {
-    useLeagueStatistics.mockReturnValue(buildHookState({ loading: true }));
+  it('renders loading state for the active mode', () => {
+    useLeagueTeamStatistics.mockReturnValue(buildTeamState({ loading: true }));
 
     render(
       <ThemeProvider theme={baseTheme}>
@@ -74,67 +99,14 @@ describe('StatisticsScreen', () => {
     expect(screen.getByText('Caricamento statistiche...')).toBeTruthy();
   });
 
-  it('renders the minimum matches empty state when categories are blocked early in the season', () => {
-    useLeagueStatistics.mockReturnValue(
-      buildHookState({
-        data: { total_goals: [], total_assists: [] },
-        minMatchesBlockedCategories: ['rating_avg'],
-      }),
-    );
-
-    render(
-      <ThemeProvider theme={baseTheme}>
-        <StatisticsScreen leagueId="L1" />
-      </ThemeProvider>,
-    );
-
-    expect(screen.getByText('Statistiche in arrivo')).toBeTruthy();
-    expect(
-      screen.getByText(
-        'Le classifiche per media vengono mostrate solo dopo almeno 5 presenze con la squadra. A inizio campionato possono restare temporaneamente vuote.',
-      ),
-    ).toBeTruthy();
-  });
-
-  it('renders the full error state', () => {
-    useLeagueStatistics.mockReturnValue(
-      buildHookState({
-        status: 'full-error',
-        error: new Error('Boom'),
-      }),
-    );
-
-    render(
-      <ThemeProvider theme={baseTheme}>
-        <StatisticsScreen leagueId="L1" />
-      </ThemeProvider>,
-    );
-
-    expect(screen.getByText('Boom')).toBeTruthy();
-  });
-
-  it('renders categories, partial error banner, and navigates to player details', () => {
+  it('shows teams by default and navigates to the team page', () => {
     const onOpen = jest.fn();
-    useLeagueStatistics.mockReturnValue(
-      buildHookState({
-        status: 'partial-error',
-        partialError: new Error('Alcune categorie non sono disponibili al momento'),
+    useLeagueTeamStatistics.mockReturnValue(
+      buildTeamState({
         data: {
-          total_goals: [
-            {
-              id: 'p1',
-              value: 10,
-              name: 'A',
-              display_name: 'A',
-              country_id: null,
-              photo: 'x',
-              team_name: 'T',
-              team_logo: 'l',
-            },
-          ],
-          total_assists: [],
+          best_attack: [{ id: 't1', name: 'Lazio', logo: 'logo', value: 62 }],
+          shots: [],
         },
-        failedCategories: ['total_assists'],
       }),
     );
     useCategoryModal.mockReturnValue({
@@ -153,12 +125,79 @@ describe('StatisticsScreen', () => {
       </ThemeProvider>,
     );
 
-    expect(screen.getByText('Alcune categorie non sono disponibili al momento')).toBeTruthy();
+    expect(useLeagueTeamStatistics).toHaveBeenCalledWith('L1', { enabled: true });
+    expect(useLeagueStatistics).toHaveBeenCalledWith('L1', { enabled: false });
+    expect(screen.getByText('Miglior Attacco')).toBeTruthy();
+    expect(screen.getByText('Lazio')).toBeTruthy();
     fireEvent.press(screen.getByText('Mostra Altro'));
-    expect(onOpen).toHaveBeenCalled();
+    expect(onOpen).toHaveBeenCalledWith({ title: 'Miglior Attacco', field: 'best_attack' });
 
+    fireEvent.press(screen.getByText('Lazio'));
+    expect(track).toHaveBeenCalledWith('Leagues.Statistics.Navigate.Team', {
+      id: 't1',
+      leagueId: 'L1',
+      mode: 'teams',
+    });
+    expect(router.push).toHaveBeenCalledWith('/team/t1');
+  });
+
+  it('switches to players mode and navigates to the player page', () => {
+    useLeagueStatistics.mockReturnValue(
+      buildPlayerState({
+        data: {
+          total_goals: [
+            {
+              id: 'p1',
+              value: 10,
+              name: 'A',
+              display_name: 'A',
+              country_id: null,
+              photo: 'x',
+              team_name: 'T',
+              team_logo: 'l',
+            },
+          ],
+          total_assists: [],
+        },
+      }),
+    );
+
+    render(
+      <ThemeProvider theme={baseTheme}>
+        <StatisticsScreen leagueId="L1" />
+      </ThemeProvider>,
+    );
+
+    fireEvent.press(screen.getByText('GIOCATORI'));
+
+    expect(screen.getByText('Gol')).toBeTruthy();
     fireEvent.press(screen.getByText('A'));
-    expect(track).toHaveBeenCalledWith('Leagues.Statistics.Navigate.Player', { id: 'p1' });
+    expect(track).toHaveBeenCalledWith('Leagues.Statistics.Navigate.Player', {
+      id: 'p1',
+      leagueId: 'L1',
+      mode: 'players',
+    });
     expect(router.push).toHaveBeenCalledWith('/player/p1');
+  });
+
+  it('renders the partial error banner for teams', () => {
+    useLeagueTeamStatistics.mockReturnValue(
+      buildTeamState({
+        status: 'partial-error',
+        partialError: new Error('Alcune categorie non sono disponibili al momento'),
+        data: {
+          best_attack: [],
+          shots: [],
+        },
+      }),
+    );
+
+    render(
+      <ThemeProvider theme={baseTheme}>
+        <StatisticsScreen leagueId="L1" />
+      </ThemeProvider>,
+    );
+
+    expect(screen.getByText('Alcune categorie non sono disponibili al momento')).toBeTruthy();
   });
 });

@@ -29,7 +29,10 @@
     "yellow": "Amarelos",
     "red": "Vermelhos",
     "homeWinPct": "% Vit. Casa",
+    "homeWinPctShort": "Casa %",
     "drawPct": "Empate",
-    "awayWinPct": "% Vit. Fora"
+    "drawPctShort": "Empate",
+    "awayWinPct": "% Vit. Fora",
+    "awayWinPctShort": "Fora %"
   }
 }

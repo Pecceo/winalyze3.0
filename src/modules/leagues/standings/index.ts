@@ -4,3 +4,5 @@
 // Utilizzo: import { StandingsScreen } from '@/src/modules/leagues/standings';
 
 export { StandingsScreen } from './screens/StandingsScreen';
+export { getStandingsByLeague } from './services/queries';
+export type { Standing } from './services/schemas';

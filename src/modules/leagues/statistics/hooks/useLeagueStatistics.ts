@@ -57,6 +57,8 @@ export function getCategories(): Category[] {
   }));
 }
 
+export const getPlayerCategories = getCategories;
+
 // EX-011: mappa exclude GK centralizzata (import)
 
 export type TopMap = Partial<Record<CategoryField, PlayerStat[]>>;
@@ -84,16 +86,14 @@ function normalizeError(error: unknown, fallback: string): Error {
   return new Error(fallback);
 }
 
-export function useLeagueStatistics(leagueId: string) {
+export function useLeagueStatistics(leagueId: string, options?: { enabled?: boolean }) {
   const categories = getCategories();
   const qc = useQueryClient();
   const startedRef = useRef<number>(0);
-  const mainKey = useMemo(
-    () => [...leaguesStatisticsKeys.league(leagueId), 'all_categories', 'limit', 20] as const,
-    [leagueId],
-  );
+  const isEnabled = options?.enabled ?? Boolean(leagueId);
+  const mainKey = useMemo(() => leaguesStatisticsKeys.playersDataset(leagueId), [leagueId]);
   const { data, isLoading, isError, refetch, error } = useQuery<LeagueStatisticsQueryData, Error>({
-    enabled: !!leagueId, // EX-017
+    enabled: isEnabled, // EX-017
     staleTime: 30 * 60 * 1000, // EX-014
     gcTime: 24 * 60 * 60 * 1000, // EX-014
     refetchOnWindowFocus: false,
@@ -199,6 +199,7 @@ export function useLeagueStatistics(leagueId: string) {
         durationMs,
         failedCategories,
         message: fullError?.message ?? ls('error', 'Si è verificato un errore'),
+        mode: 'players',
       });
       return;
     }
@@ -211,6 +212,7 @@ export function useLeagueStatistics(leagueId: string) {
         message:
           partialError?.message ??
           ls('partialError', 'Alcune categorie non sono disponibili al momento'),
+        mode: 'players',
       });
     }
 
@@ -221,6 +223,7 @@ export function useLeagueStatistics(leagueId: string) {
         leagueId,
         durationMs,
         total,
+        mode: 'players',
         perCategoryCounts: Object.fromEntries(
           Object.entries(data.full as Record<string, PlayerStat[]>).map(([k, v]) => [k, v.length]),
         ),
@@ -232,6 +235,7 @@ export function useLeagueStatistics(leagueId: string) {
     data,
     failedCategories,
     fullError?.message,
+    isEnabled,
     isLoading,
     leagueId,
     minMatchesBlockedCategories,

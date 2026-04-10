@@ -29,7 +29,10 @@
     "yellow": "Jaunes",
     "red": "Rouges",
     "homeWinPct": "% Victoire Dom.",
+    "homeWinPctShort": "Dom. %",
     "drawPct": "Nul",
-    "awayWinPct": "% Victoire Ext."
+    "drawPctShort": "Nul",
+    "awayWinPct": "% Victoire Ext.",
+    "awayWinPctShort": "Ext. %"
   }
 }

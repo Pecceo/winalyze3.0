@@ -2,14 +2,32 @@
   "loading": "Chargement des statistiques...",
   "empty": "Aucune donnée disponible",
   "error": "Une erreur s'est produite",
+  "partialError": "Certaines catégories sont indisponibles pour le moment",
   "unknownTeam": "Équipe inconnue",
-  "skeletonRow": "Chargement de la ligne joueur",
+  "skeletonRow": "Chargement de la ligne du classement",
   "retryCategory": "Réessayer la catégorie",
   "more": "Afficher plus",
   "less": "Afficher moins",
+  "minimumMatchesTitle": "Statistiques à venir",
+  "minimumMatchesSubtitle": "Les classements par match ne s'affichent qu'après au moins {{count}} apparitions avec l'équipe. En début de saison, ils peuvent rester temporairement vides.",
   "top": "Top",
   "topList": "Top 20",
+  "rankedItem": "Élément du classement {{rank}}",
+  "openDetails": "Ouvrir les détails de {{name}}",
+  "view": {
+    "players": "Joueurs",
+    "teams": "Équipes"
+  },
   "fields": {
+    "best_attack": "Meilleure attaque",
+    "best_defense": "Meilleure défense",
+    "corners": "Corners",
+    "crosses": "Centres",
+    "fouls": "Fautes",
+    "red_cards": "Cartons rouges",
+    "shots": "Tirs",
+    "shots_on_target": "Tirs cadrés",
+    "tackles": "Tacles",
     "total_goals": "Buts",
     "total_assists": "Passes décisives",
     "rating_avg": "Note",
@@ -20,6 +38,7 @@
     "successful_dribbles_avg": "Dribbles",
     "fouls_avg": "Fautes commises",
     "fouls_drawn_avg": "Fautes subies",
-    "tackles_avg": "Tacles"
+    "tackles_avg": "Tacles",
+    "yellow_cards": "Cartons jaunes"
   }
 }

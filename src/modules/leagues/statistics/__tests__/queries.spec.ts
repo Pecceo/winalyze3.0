@@ -3,6 +3,7 @@ import * as supabaseMod from '@/core/supabase';
 
 import * as adapters from '../services/adapters';
 import {
+  fetchTeamCrossAveragesByLeague,
   fetchPlayerStatsByCategory,
   hasPlayerStatsBelowMinimumMatches,
   LEAGUE_STATISTICS_MIN_MATCHES,
@@ -276,5 +277,94 @@ describe('hasPlayerStatsBelowMinimumMatches', () => {
     });
 
     expect(result).toBe(false);
+  });
+});
+
+describe('fetchTeamCrossAveragesByLeague', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('aggregates home and away crosses and keeps zero values when present', async () => {
+    const fixturesQuery = {
+      select: jest.fn().mockReturnThis(),
+      eq: jest.fn().mockReturnThis(),
+      in: jest.fn().mockReturnThis(),
+      then: jest.fn(),
+    };
+    const statsQuery = {
+      select: jest.fn().mockReturnThis(),
+      in: jest.fn().mockReturnThis(),
+      then: jest.fn(),
+    };
+
+    const fixturesResult = Promise.resolve({
+      data: [
+        { id: 11, home_team_id: 10, away_team_id: 20 },
+        { id: 12, home_team_id: 20, away_team_id: 10 },
+      ],
+      error: null,
+    });
+    const statsResult = Promise.resolve({
+      data: [
+        { fixture_id: 11, total_crosses_home: 12, total_crosses_away: 7 },
+        { fixture_id: 12, total_crosses_home: 0, total_crosses_away: 8 },
+      ],
+      error: null,
+    });
+
+    fixturesQuery.then.mockImplementation(fixturesResult.then.bind(fixturesResult));
+    statsQuery.then.mockImplementation(statsResult.then.bind(statsResult));
+
+    const from = jest.fn((table: string) => {
+      if (table === 'fixtures') return fixturesQuery;
+      if (table === 'match_statistics') return statsQuery;
+      throw new Error(`Unexpected table ${table}`);
+    });
+    (supabaseMod.getSupabaseClient as jest.Mock).mockReturnValue({ from });
+
+    const result = await fetchTeamCrossAveragesByLeague({ leagueId: '1' });
+
+    expect(result).toEqual([
+      { teamId: '10', sampleMatches: 2, value: 10 },
+      { teamId: '20', sampleMatches: 2, value: 3.5 },
+    ]);
+  });
+
+  it('skips teams without valid cross samples', async () => {
+    const fixturesQuery = {
+      select: jest.fn().mockReturnThis(),
+      eq: jest.fn().mockReturnThis(),
+      in: jest.fn().mockReturnThis(),
+      then: jest.fn(),
+    };
+    const statsQuery = {
+      select: jest.fn().mockReturnThis(),
+      in: jest.fn().mockReturnThis(),
+      then: jest.fn(),
+    };
+
+    const fixturesResult = Promise.resolve({
+      data: [{ id: 21, home_team_id: 10, away_team_id: 20 }],
+      error: null,
+    });
+    const statsResult = Promise.resolve({
+      data: [{ fixture_id: 21, total_crosses_home: null, total_crosses_away: 4 }],
+      error: null,
+    });
+
+    fixturesQuery.then.mockImplementation(fixturesResult.then.bind(fixturesResult));
+    statsQuery.then.mockImplementation(statsResult.then.bind(statsResult));
+
+    const from = jest.fn((table: string) => {
+      if (table === 'fixtures') return fixturesQuery;
+      if (table === 'match_statistics') return statsQuery;
+      throw new Error(`Unexpected table ${table}`);
+    });
+    (supabaseMod.getSupabaseClient as jest.Mock).mockReturnValue({ from });
+
+    const result = await fetchTeamCrossAveragesByLeague({ leagueId: '1' });
+
+    expect(result).toEqual([{ teamId: '20', sampleMatches: 1, value: 4 }]);
   });
 });

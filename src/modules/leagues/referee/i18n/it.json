@@ -29,7 +29,10 @@
     "yellow": "Gialli",
     "red": "Rossi",
     "homeWinPct": "% Vittoria Casa",
+    "homeWinPctShort": "Casa %",
     "drawPct": "Pareggio",
-    "awayWinPct": "% Vittoria Trasferta"
+    "drawPctShort": "X",
+    "awayWinPct": "% Vittoria Trasferta",
+    "awayWinPctShort": "Trasf. %"
   }
 }

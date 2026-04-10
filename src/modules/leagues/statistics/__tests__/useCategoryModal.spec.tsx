@@ -5,6 +5,8 @@ import React from 'react';
 import { useCategoryModal } from '../hooks/useCategoryModal';
 import * as svc from '../services/queries';
 
+jest.mock('@/core/analytics', () => ({ track: jest.fn() }));
+
 function createWrapper() {
   const qc = new QueryClient({
     defaultOptions: {
@@ -19,7 +21,7 @@ function createWrapper() {
   const wrapper = ({ children }: { children: React.ReactNode }) => (
     <QueryClientProvider client={qc}>{children}</QueryClientProvider>
   );
-  return { wrapper };
+  return { qc, wrapper };
 }
 
 describe('useCategoryModal', () => {
@@ -52,8 +54,8 @@ describe('useCategoryModal', () => {
         },
       ]);
 
-  const { wrapper } = createWrapper();
-  const { result, unmount } = renderHook(() => useCategoryModal('L1'), { wrapper });
+    const { qc, wrapper } = createWrapper();
+    const { result, unmount } = renderHook(() => useCategoryModal('L1', 'players'), { wrapper });
     act(() => result.current.onOpen({ title: 'Gol', field: 'total_goals' }));
     await waitFor(() => expect(result.current.data.length).toBeGreaterThan(0));
     expect(result.current.title).toBe('Gol');
@@ -65,6 +67,7 @@ describe('useCategoryModal', () => {
       jest.runOnlyPendingTimers();
     });
     unmount();
+    qc.clear();
     jest.useRealTimers();
   });
 });

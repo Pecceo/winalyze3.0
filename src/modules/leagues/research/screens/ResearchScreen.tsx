@@ -266,24 +266,30 @@ export function ResearchScreen({ leagueId, seasonId }: ResearchScreenProps) {
       color: theme.colors.textSecondary,
       fontFamily: theme.fonts.semibold,
       fontSize: theme.fontSizes.sm,
-      letterSpacing: 0.6,
+      letterSpacing: 0.2,
     },
     categoryLabelActive: { color: theme.colors.textPrimary },
     categoryTab: {
       alignItems: 'center',
-      flex: 1,
-      paddingBottom: theme.spacing.xs,
-      paddingTop: theme.spacing.sm,
+      borderColor: theme.colors.border,
+      borderRadius: theme.radius.pill,
+      borderWidth: 1,
+      flexShrink: 0,
+      minHeight: theme.spacing.xxl,
+      paddingHorizontal: theme.spacing.md,
+      paddingVertical: theme.spacing.sm,
     },
     categoryTabActive: {
-      borderBottomColor: theme.colors.textPrimary,
-      borderBottomWidth: 2,
+      backgroundColor: theme.colors.surfaceAlt,
+      borderColor: theme.colors.textPrimary,
     },
-    categoryTabs: {
-      flexDirection: 'row',
+    categoryTabsContent: {
       gap: theme.spacing.lg,
-      justifyContent: 'center',
+      paddingHorizontal: theme.spacing.lg,
+    },
+    categoryTabsScroll: {
       marginBottom: theme.spacing.lg,
+      marginHorizontal: -theme.spacing.lg,
     },
     container: { backgroundColor: theme.colors.transparent, flex: 1 },
     content: {
@@ -589,7 +595,12 @@ export function ResearchScreen({ leagueId, seasonId }: ResearchScreenProps) {
         contentContainerStyle={styles.content}
         scrollEnabled={hasSearched && !isDraggingSlider}
       >
-        <View style={styles.categoryTabs}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.categoryTabsScroll}
+          contentContainerStyle={styles.categoryTabsContent}
+        >
           {CATEGORIES.map((cat) => {
             const selected = cat.id === categoryId;
             const label = lr(cat.labelKey, cat.fallback);
@@ -602,13 +613,17 @@ export function ResearchScreen({ leagueId, seasonId }: ResearchScreenProps) {
                 onPress={() => onSelectCategory(cat.id)}
                 style={[styles.categoryTab, selected ? styles.categoryTabActive : null]}
               >
-                <Text style={[styles.categoryLabel, selected ? styles.categoryLabelActive : null]}>
-                  {label.toUpperCase()}
+                <Text
+                  style={[styles.categoryLabel, selected ? styles.categoryLabelActive : null]}
+                  numberOfLines={1}
+                  ellipsizeMode="clip"
+                >
+                  {label}
                 </Text>
               </Pressable>
             );
           })}
-        </View>
+        </ScrollView>
 
         <Text style={styles.filtersDescription}>{descriptionText}</Text>
 

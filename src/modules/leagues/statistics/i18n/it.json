@@ -2,8 +2,9 @@
   "loading": "Caricamento statistiche...",
   "empty": "Nessun dato disponibile",
   "error": "Si è verificato un errore",
+  "partialError": "Alcune categorie non sono disponibili al momento",
   "unknownTeam": "Squadra Sconosciuta",
-  "skeletonRow": "Caricamento riga giocatore",
+  "skeletonRow": "Caricamento riga classifica",
   "retryCategory": "Riprova categoria",
   "more": "Mostra Altro",
   "less": "Mostra Meno",
@@ -11,7 +12,22 @@
   "minimumMatchesSubtitle": "Le classifiche per media vengono mostrate solo dopo almeno {{count}} presenze con la squadra. A inizio campionato possono restare temporaneamente vuote.",
   "top": "Top",
   "topList": "Elenco Top 20",
+  "rankedItem": "Elemento classifica {{rank}}",
+  "openDetails": "Apri dettagli di {{name}}",
+  "view": {
+    "players": "Giocatori",
+    "teams": "Squadre"
+  },
   "fields": {
+    "best_attack": "Miglior Attacco",
+    "best_defense": "Miglior Difesa",
+    "corners": "Calci d'Angolo",
+    "crosses": "Cross",
+    "fouls": "Falli",
+    "red_cards": "Cartellini Rossi",
+    "shots": "Tiri",
+    "shots_on_target": "Tiri in Porta",
+    "tackles": "Contrasti",
     "total_goals": "Gol",
     "total_assists": "Assist",
     "rating_avg": "Valutazione",
@@ -22,6 +38,7 @@
     "successful_dribbles_avg": "Dribbling",
     "fouls_avg": "Falli Effettuati",
     "fouls_drawn_avg": "Falli Subiti",
-    "tackles_avg": "Contrasti"
+    "tackles_avg": "Contrasti",
+    "yellow_cards": "Cartellini Gialli"
   }
 }

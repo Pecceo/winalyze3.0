@@ -29,7 +29,10 @@
     "yellow": "Amarillas",
     "red": "Rojas",
     "homeWinPct": "% Victoria local",
+    "homeWinPctShort": "Local %",
     "drawPct": "Empate",
-    "awayWinPct": "% Victoria visitante"
+    "drawPctShort": "Empate",
+    "awayWinPct": "% Victoria visitante",
+    "awayWinPctShort": "Visit. %"
   }
 }

@@ -15,17 +15,18 @@ import { Text, useAppTheme } from '@/core/theme';
 
 // Import componenti/moduli interni
 import { ls } from '../i18n/register';
-import type { PlayerStat } from '../services/schemas';
+import type { PlayerStat, StatisticsMode, TeamStat } from '../services/schemas';
 
-import { PlayerRow } from './PlayerRow';
+import { PlayerRow, TeamRow } from './PlayerRow';
 
 export function CategorySection({
   title,
+  mode,
   items,
   format,
   onMore,
   onLess,
-  onNavigatePlayer,
+  onNavigateItem,
   loading = false,
   failed = false,
   expanded = false,
@@ -35,18 +36,19 @@ export function CategorySection({
   emptySubtitle,
 }: {
   title: string;
-  items: PlayerStat[];
+  mode: StatisticsMode;
+  items: Array<PlayerStat | TeamStat>;
   format: (v: number) => string;
   onMore: () => void;
   onLess: () => void;
-  onNavigatePlayer: (id: string) => void;
+  onNavigateItem: (id: string) => void;
   loading?: boolean;
   failed?: boolean;
   expanded?: boolean;
-  expandedItems?: PlayerStat[];
+  expandedItems?: Array<PlayerStat | TeamStat>;
   onRetry?: () => void;
-  emptyTitle?: string;
-  emptySubtitle?: string;
+  emptyTitle?: string | undefined;
+  emptySubtitle?: string | undefined;
 }) {
   const theme = useAppTheme();
   const styles = useMemo(() => {
@@ -129,15 +131,25 @@ export function CategorySection({
           ) : null}
         </View>
       ) : (
-        list.map((p, i) => (
-          <PlayerRow
-            key={`${p.id}-${p.team_name}-${p.value}-${i}`}
-            player={p}
-            index={i}
-            valueLabel={format(p.value)}
-            onPress={onNavigatePlayer}
-          />
-        ))
+        list.map((p, i) =>
+          mode === 'teams' ? (
+            <TeamRow
+              key={`${p.id}-${p.value}-${i}`}
+              team={p as TeamStat}
+              index={i}
+              valueLabel={format(p.value)}
+              onPress={onNavigateItem}
+            />
+          ) : (
+            <PlayerRow
+              key={`${p.id}-${(p as PlayerStat).team_name}-${p.value}-${i}`}
+              player={p as PlayerStat}
+              index={i}
+              valueLabel={format(p.value)}
+              onPress={onNavigateItem}
+            />
+          ),
+        )
       )}
       {failed && (
         <View style={styles.moreBtnWrap}>

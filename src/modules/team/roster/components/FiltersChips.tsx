@@ -37,6 +37,7 @@ export function FiltersChips({ value, onChange }: FiltersChipsProps) {
       alignItems: 'center',
       borderBottomColor: theme.colors.transparent,
       borderBottomWidth: 2,
+      flexShrink: 0,
       justifyContent: 'center',
       minHeight: 34,
       paddingBottom: 4,
@@ -47,6 +48,7 @@ export function FiltersChips({ value, onChange }: FiltersChipsProps) {
     },
     tabLabel: {
       color: theme.colors.textSecondary,
+      flexShrink: 0,
       fontFamily: theme.fonts.semibold,
       fontSize: theme.fontSizes.sm,
       letterSpacing: 0.6,
@@ -84,7 +86,11 @@ export function FiltersChips({ value, onChange }: FiltersChipsProps) {
             onPress={() => onChange(opt)}
             style={[styles.tab, active ? styles.tabActive : null]}
           >
-            <Text style={[styles.tabLabel, active ? styles.tabLabelActive : null]}>
+            <Text
+              style={[styles.tabLabel, active ? styles.tabLabelActive : null]}
+              numberOfLines={1}
+              ellipsizeMode="clip"
+            >
               {label.toUpperCase()}
             </Text>
           </Pressable>

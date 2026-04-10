@@ -18,6 +18,7 @@ function createWrapper(client: QueryClient) {
 }
 
 describe('useReferees', () => {
+  const clients: QueryClient[] = [];
   const sample: Referee[] = [
     {
       id: 'a',
@@ -37,17 +38,21 @@ describe('useReferees', () => {
     },
   ];
 
-  afterEach(() => jest.restoreAllMocks());
+  afterEach(() => {
+    clients.forEach((client) => client.clear());
+    clients.length = 0;
+    jest.restoreAllMocks();
+  });
 
   it('recupera arbitri, calcola medie e gestisce sort', async () => {
     jest.spyOn(queries, 'getRefereesByLeague').mockResolvedValue({
       referees: sample,
       discardedCount: 0,
       rawCount: 2,
-      source: 'fallback-fixtures',
+      source: 'referee_statistics',
       rpcAttempted: false,
       rpcFailed: false,
-      timings: { totalMs: 1 },
+      timings: { queryMs: 1, totalMs: 1 },
     });
     const resultsSpy = jest.spyOn(queries, 'getRefereeResultsByLeague').mockResolvedValue({
       resultsByReferee: {
@@ -60,6 +65,7 @@ describe('useReferees', () => {
     const client = new QueryClient({
       defaultOptions: { queries: { retry: false, gcTime: 0, staleTime: 0 } },
     });
+    clients.push(client);
     let hookState: ReturnType<typeof useReferees> | null = null;
 
     function Consumer() {
@@ -67,7 +73,7 @@ describe('useReferees', () => {
       return null;
     }
 
-    render(<Consumer />, { wrapper: createWrapper(client) });
+    const view = render(<Consumer />, { wrapper: createWrapper(client) });
 
     await waitFor(() => expect(hookState?.sortedReferees.length).toBe(2));
     expect(hookState?.averages.fouls).toBeCloseTo(8.67, 2);
@@ -77,6 +83,7 @@ describe('useReferees', () => {
       hookState?.setSort('matchesCount');
     });
     await waitFor(() => expect(hookState?.sortDirection).toBe('asc'));
+    view.unmount();
   });
 
   it('defers results fetch until results mode and reuses cached data on later toggles', async () => {
@@ -84,10 +91,10 @@ describe('useReferees', () => {
       referees: sample,
       discardedCount: 0,
       rawCount: 2,
-      source: 'fallback-fixtures',
+      source: 'referee_statistics',
       rpcAttempted: false,
       rpcFailed: false,
-      timings: { totalMs: 1 },
+      timings: { queryMs: 1, totalMs: 1 },
     });
     const resultsSpy = jest.spyOn(queries, 'getRefereeResultsByLeague').mockResolvedValue({
       resultsByReferee: {
@@ -99,7 +106,8 @@ describe('useReferees', () => {
     const client = new QueryClient({
       defaultOptions: { queries: { retry: false, gcTime: 0, staleTime: 0 } },
     });
-    const { result, rerender } = renderHook(
+    clients.push(client);
+    const { result, rerender, unmount } = renderHook(
       ({ mode }: { mode: 'discipline' | 'results' }) => useReferees('l1', mode),
       {
         initialProps: { mode: 'discipline' },
@@ -128,6 +136,7 @@ describe('useReferees', () => {
       }),
     );
     expect(resultsSpy).toHaveBeenCalledTimes(1);
+    unmount();
   });
 
   it('propaga errori come messaggio', async () => {
@@ -135,6 +144,7 @@ describe('useReferees', () => {
     const client = new QueryClient({
       defaultOptions: { queries: { retry: false, gcTime: 0, staleTime: 0 } },
     });
+    clients.push(client);
     let hookState: ReturnType<typeof useReferees> | null = null;
 
     function Consumer() {
@@ -142,8 +152,9 @@ describe('useReferees', () => {
       return null;
     }
 
-    render(<Consumer />, { wrapper: createWrapper(client) });
+    const view = render(<Consumer />, { wrapper: createWrapper(client) });
 
     await waitFor(() => expect(hookState?.errorMessage).toBe('boom'));
+    view.unmount();
   });
 });

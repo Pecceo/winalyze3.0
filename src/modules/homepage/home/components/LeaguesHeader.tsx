@@ -8,7 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { isHomeSearchEnabled } from '@/src/core/flags';
 
 import { useHomeTokens } from '../hooks/useHomeTokens';
-import type { SearchResult } from '../types';
+import type { SearchResult, SearchStatus } from '../types';
 
 import { SearchBar } from './SearchBar';
 
@@ -17,6 +17,8 @@ interface LeaguesHeaderProps {
   setSearchQuery: (q: string) => void;
   performSearch: (q: string) => void;
   searchResults: SearchResult[];
+  searchStatus: SearchStatus;
+  searchErrorMessage: string | null;
   searching: boolean;
   isSlow?: boolean;
   clearSearch: () => void;
@@ -27,6 +29,8 @@ export const LeaguesHeader = memo(function LeaguesHeader({
   setSearchQuery,
   performSearch,
   searchResults,
+  searchStatus,
+  searchErrorMessage,
   searching,
   isSlow,
   clearSearch,
@@ -43,6 +47,8 @@ export const LeaguesHeader = memo(function LeaguesHeader({
               onSearchChange={setSearchQuery}
               onSearch={performSearch}
               searchResults={searchResults}
+              searchStatus={searchStatus}
+              searchErrorMessage={searchErrorMessage}
               searching={searching}
               isSlow={isSlow}
               onClear={clearSearch}

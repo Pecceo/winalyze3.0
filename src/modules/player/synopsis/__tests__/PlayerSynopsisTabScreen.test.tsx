@@ -26,28 +26,31 @@ const baseSynopsis = {
   overview: {
     isLoading: false,
     error: null,
-    data: {
-      matches_played: 1,
-      minutes_played_avg: 50,
-      rating_avg: 6.5,
-      total_goals: 1,
-      total_assists: 0,
-      total_yellow_cards: 0,
-      total_red_cards: 0,
-    },
+    data: [
+      {
+        matches_played: 1,
+        minutes_played_avg: 50,
+        rating_avg: 6.5,
+        total_goals: 1,
+        total_assists: 0,
+        total_yellow_cards: 0,
+        total_red_cards: 0,
+      },
+    ],
   },
-  detailed: { isLoading: false, error: null, data: {} },
   generalStats: {
     isLoading: false,
     error: null,
     data: { matches_played: 8, minutes_played_avg: 60 },
+    refetch: jest.fn(),
   },
   seasonStats: { isLoading: false, error: null, data: null },
   sidelined: { isLoading: false, error: null, data: 0 },
   ratings: { isLoading: false, error: null, data: [] },
   superpowers: { isLoading: false, error: null, data: [] },
-  superpowersEnabled: true,
-  prosCons: { pros: [], cons: [] },
+  prosCons: { pros: [], cons: [], meta: { matches: 8, minutesAvg: 60, emptyReason: 'no_signal' } },
+  loading: false,
+  error: null,
 };
 
 describe('PlayerSynopsisTabScreen', () => {
@@ -62,29 +65,41 @@ describe('PlayerSynopsisTabScreen', () => {
         <PlayerSynopsisTabScreen playerId="1" />
       </QueryClientProvider>,
     );
-    expect(getAllByText(/PRO/i).length).toBeGreaterThan(0);
+    expect(getAllByText(/^PRO$/i).length).toBeGreaterThan(0);
   });
 
-  it('renders stats error state', () => {
+  it('shows local stats error without turning the whole screen into a fatal error', () => {
     (usePlayerSynopsis as jest.Mock).mockReturnValue({
       ...baseSynopsis,
-      overview: { ...baseSynopsis.overview, error: new Error('boom') },
+      seasonStats: {
+        ...baseSynopsis.seasonStats,
+        data: {
+          matches_played: 12,
+          total_goals: 3,
+          total_assists: 2,
+          total_yellow_cards: 1,
+          total_red_cards: 0,
+        },
+      },
+      overview: { ...baseSynopsis.overview, error: new Error('boom'), data: [] },
+      error: null,
     });
     const qc = new QueryClient();
-    const { getByText } = render(
+    const { getAllByText, getByText } = render(
       <QueryClientProvider client={qc}>
         <PlayerSynopsisTabScreen playerId="1" />
       </QueryClientProvider>,
     );
-    expect(getByText(/Si è verificato un errore/i)).toBeTruthy();
+    expect(getByText(/Impossibile caricare statistiche/i)).toBeTruthy();
+    expect(getAllByText(/^PRO$/i).length).toBeGreaterThan(0);
   });
 
   it('renders empty state when no data', async () => {
     (usePlayerSynopsis as jest.Mock).mockReturnValue({
       ...baseSynopsis,
-      overview: { ...baseSynopsis.overview, data: null },
-      detailed: { ...baseSynopsis.detailed, data: null },
+      overview: { ...baseSynopsis.overview, data: [] },
       generalStats: { ...baseSynopsis.generalStats, data: null },
+      seasonStats: { ...baseSynopsis.seasonStats, data: null },
     });
     const qc = new QueryClient();
     const { getByText } = render(
@@ -96,17 +111,46 @@ describe('PlayerSynopsisTabScreen', () => {
   });
 
   it('shows info state for superpowers when competition scope is all', () => {
-    (usePlayerSynopsis as jest.Mock).mockReturnValue({
-      ...baseSynopsis,
-      superpowersEnabled: false,
-    });
     const qc = new QueryClient();
     const { getByText } = render(
+      <QueryClientProvider client={qc}>
+        <PlayerSynopsisTabScreen
+          playerId="1"
+          competitionScope={{ mode: 'all', pairs: [], cacheKey: 'all:none' }}
+        />
+      </QueryClientProvider>,
+    );
+    expect(getByText(/Seleziona una competizione/i)).toBeTruthy();
+  });
+
+  it('keeps the screen rendered when superpowers fail locally', () => {
+    (usePlayerSynopsis as jest.Mock).mockReturnValue({
+      ...baseSynopsis,
+      superpowers: { ...baseSynopsis.superpowers, error: new Error('boom') },
+    });
+    const qc = new QueryClient();
+    const { getAllByText, getByText } = render(
       <QueryClientProvider client={qc}>
         <PlayerSynopsisTabScreen playerId="1" />
       </QueryClientProvider>,
     );
-    expect(getByText(/Seleziona una competizione/i)).toBeTruthy();
+    expect(getByText(/Impossibile caricare/i)).toBeTruthy();
+    expect(getAllByText(/^PRO$/i).length).toBeGreaterThan(0);
+  });
+
+  it('keeps the screen rendered when ratings fail locally', () => {
+    (usePlayerSynopsis as jest.Mock).mockReturnValue({
+      ...baseSynopsis,
+      ratings: { ...baseSynopsis.ratings, error: new Error('boom') },
+    });
+    const qc = new QueryClient();
+    const { getAllByText, getByText } = render(
+      <QueryClientProvider client={qc}>
+        <PlayerSynopsisTabScreen playerId="1" />
+      </QueryClientProvider>,
+    );
+    expect(getByText(/Impossibile caricare rating/i)).toBeTruthy();
+    expect(getAllByText(/^PRO$/i).length).toBeGreaterThan(0);
   });
 
   it('renders EmptyState when playerId invalid', () => {

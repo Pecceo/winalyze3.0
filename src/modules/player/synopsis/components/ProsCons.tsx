@@ -1,146 +1,244 @@
-// File: src/modules/player/synopsis/components/ProsCons.tsx
-// Descrizione: Presentazione dei pro e contro calcolati dall’hook.
-// Responsabilità: Layout a due colonne con titoli e descrizioni.
-// Utilizzo: Componente della screen PlayerSynopsisTabScreen.
-
+import { ChevronDown, ChevronUp } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
-import { View, Text, StyleSheet, type TextStyle, type ViewStyle } from 'react-native';
-import { TouchableRipple } from 'react-native-paper';
+import { Pressable, StyleSheet, View } from 'react-native';
 
-import { useAppTheme } from '@/core/theme';
+import { Text, useAppTheme } from '@/core/theme';
 
-import type { ProsCons } from '../hooks/useProsCons';
+import type { ProsCons as ProsConsData } from '../hooks/useProsCons';
 import { psy } from '../i18n/register';
 
-/* eslint-disable react-native/no-unused-styles */
-type Styles = {
-  desc: TextStyle;
-  divider: ViewStyle;
-  dot: ViewStyle;
-  empty: TextStyle;
-  item: ViewStyle;
-  row: ViewStyle;
-  rowBetween: ViewStyle;
-  rowContent: ViewStyle;
-  section: ViewStyle;
-  sectionTitle: TextStyle;
-  title: TextStyle;
-  wrapper: ViewStyle;
+type Props = {
+  data: ProsConsData;
+  loading?: boolean;
+  error?: boolean;
+  onRetry?: () => void;
 };
 
-const createStyles = (theme: ReturnType<typeof useAppTheme>): Styles =>
-  StyleSheet.create({
-    desc: {
-      color: theme.colors.textPrimary,
-      fontSize: theme.fontSizes.xs,
-      lineHeight: 16,
-      marginLeft: theme.spacing.sm,
-      marginTop: theme.spacing.xs,
-    },
-    divider: {
-      backgroundColor: theme.colors.border,
-      marginHorizontal: theme.spacing.sm,
-      width: StyleSheet.hairlineWidth,
-    },
-    dot: { borderRadius: 3, height: 6, marginRight: theme.spacing.sm, width: 6 },
-    empty: {
+type SectionTone = 'pro' | 'con';
+type Styles = ReturnType<typeof createStyles>;
+
+export function ProsCons({ data, loading = false, error = false, onRetry }: Props) {
+  const theme = useAppTheme();
+  const [expandedKeys, setExpandedKeys] = useState<Record<string, boolean>>({});
+  const styles = useMemo(() => createStyles(theme), [theme]);
+
+  const toggle = (key: string) =>
+    setExpandedKeys((current) => ({
+      ...current,
+      [key]: !current[key],
+    }));
+
+  return (
+    <View style={styles.wrapper}>
+      <Section
+        tone="pro"
+        title={psy('pros', 'PRO')}
+        items={data.pros}
+        data={data}
+        expandedKeys={expandedKeys}
+        loading={loading}
+        error={error}
+        onRetry={onRetry}
+        styles={styles}
+        toggle={toggle}
+      />
+      <Section
+        tone="con"
+        title={psy('cons', 'CONTRO')}
+        items={data.cons}
+        data={data}
+        expandedKeys={expandedKeys}
+        loading={loading}
+        error={error}
+        onRetry={onRetry}
+        styles={styles}
+        toggle={toggle}
+      />
+    </View>
+  );
+}
+
+function Section({
+  tone,
+  title,
+  items,
+  data,
+  expandedKeys,
+  loading,
+  error,
+  onRetry,
+  styles,
+  toggle,
+}: {
+  tone: SectionTone;
+  title: string;
+  items: ProsConsData['pros'];
+  data: ProsConsData;
+  expandedKeys: Record<string, boolean>;
+  loading: boolean;
+  error: boolean;
+  onRetry?: () => void;
+  styles: Styles;
+  toggle: (key: string) => void;
+}) {
+  const theme = useAppTheme();
+  const accentColor = tone === 'pro' ? theme.colors.success : theme.colors.danger;
+
+  const subtitle = loading
+    ? psy('prosCons.loading', 'Sto analizzando il profilo statistico…')
+    : error
+      ? psy('prosCons.error', 'Impossibile aggiornare gli insight in questo momento.')
+      : items.length === 0
+        ? getEmptyMessage(data, tone)
+        : null;
+
+  return (
+    <View style={styles.sectionCard}>
+      <View style={styles.headerRow}>
+        <Text style={[styles.sectionTitle, { color: accentColor }]}>{title}</Text>
+        {error && onRetry ? (
+          <Text accessibilityRole="button" onPress={onRetry} style={styles.retry}>
+            {psy('prosCons.retry', 'Riprova')}
+          </Text>
+        ) : null}
+      </View>
+      {subtitle ? <Text style={styles.sectionSubtitle}>{subtitle}</Text> : null}
+
+      {!loading && !error
+        ? items.map((item) => {
+            const key = `${tone}-${item.id}`;
+            const isExpanded = Boolean(expandedKeys[key]);
+            return (
+              <View key={key} style={styles.item}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityState={{ expanded: isExpanded }}
+                  onPress={() => toggle(key)}
+                  style={styles.itemHeader}
+                  testID={`proscons-item-${key}`}
+                >
+                  <View style={styles.itemHeaderLeft}>
+                    <Text style={styles.title}>{item.title}</Text>
+                  </View>
+                  {isExpanded ? (
+                    <ChevronUp color={accentColor} size={18} />
+                  ) : (
+                    <ChevronDown color={accentColor} size={18} />
+                  )}
+                </Pressable>
+                {isExpanded ? (
+                  <View style={styles.itemBody}>
+                    <Text style={styles.description}>{item.description}</Text>
+                    <Text style={styles.evidence}>{item.evidence}</Text>
+                  </View>
+                ) : null}
+              </View>
+            );
+          })
+        : null}
+    </View>
+  );
+}
+
+function getEmptyMessage(data: ProsConsData, tone: SectionTone) {
+  switch (data.meta.emptyReason) {
+    case 'insufficient_sample':
+      return psy(
+        'prosCons.empty.insufficientSample',
+        `Campione ancora leggero: servono almeno ${data.meta.matches || 0} partite con minutaggio affidabile per generare insight.`,
+      );
+    case 'role_unmapped':
+      return psy(
+        'prosCons.empty.roleUnmapped',
+        'Ruolo non riconosciuto: non posso ancora confrontare questo profilo con il template corretto.',
+      );
+    case 'no_signal':
+      return tone === 'pro'
+        ? psy(
+            'prosCons.empty.noSignalPros',
+            'Nessun pro forte emerso nella competizione selezionata.',
+          )
+        : psy(
+            'prosCons.empty.noSignalCons',
+            'Nessun contro forte emerso nella competizione selezionata.',
+          );
+    default:
+      return tone === 'pro'
+        ? psy('prosCons.emptyPros', 'Nessun pro forte identificato.')
+        : psy('prosCons.emptyCons', 'Nessun contro forte identificato.');
+  }
+}
+
+function createStyles(theme: ReturnType<typeof useAppTheme>) {
+  return {
+    description: {
       color: theme.colors.textSecondary,
-      fontSize: theme.fontSizes.xs,
-      fontStyle: 'italic',
-      textAlign: 'center',
-    },
-    item: { marginBottom: theme.spacing.sm },
-    row: { paddingVertical: theme.spacing.xs },
-    rowBetween: { flexDirection: 'row' },
-    rowContent: { alignItems: 'center', flexDirection: 'row' },
-    section: { flex: 1, paddingHorizontal: theme.spacing.sm },
-    sectionTitle: {
-      color: theme.colors.textPrimary,
-      fontFamily: theme.textVariants.sectionTitle.fontFamily,
-      fontSize: theme.fontSizes.md,
-      marginBottom: theme.spacing.sm,
-      textAlign: 'center',
-    },
-    title: {
-      color: theme.colors.textPrimary,
-      flex: 1,
-      fontFamily: theme.textVariants.body.fontFamily,
       fontSize: theme.fontSizes.sm,
-      textDecorationLine: 'underline',
+      lineHeight: 19,
     },
-    wrapper: {
+    evidence: {
+      color: theme.colors.textSecondary,
+      fontSize: theme.fontSizes.sm,
+      lineHeight: 18,
+    },
+    headerRow: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      marginBottom: theme.spacing.md,
+    },
+    item: {
       backgroundColor: theme.colors.transparent,
       borderColor: theme.colors.border,
       borderRadius: theme.radius.md,
       borderWidth: StyleSheet.hairlineWidth,
-      padding: theme.spacing.lg,
+      marginTop: theme.spacing.sm,
+      overflow: 'hidden',
     },
-  });
-/* eslint-enable react-native/no-unused-styles */
-
-export function ProsCons({ data }: { data: ProsCons }) {
-  const theme = useAppTheme();
-  const styles = useMemo(() => createStyles(theme), [theme]);
-  const proColor = '#00FF88';
-  const conColor = '#ef4444';
-  const [expanded, setExpanded] = useState<string | null>(null);
-
-  const Section = ({
-    title,
-    color,
-    items,
-    keyPrefix,
-    emptyLabel,
-  }: {
-    title: string;
-    color: string;
-    items: { title: string; description: string }[];
-    keyPrefix: string;
-    emptyLabel: string;
-  }) => (
-    <View style={styles.section}>
-      <Text style={[styles.sectionTitle, { color }]}>{title}</Text>
-      {items.length === 0 ? (
-        <Text style={styles.empty}>{emptyLabel}</Text>
-      ) : (
-        items.map((item, idx) => {
-          const key = `${keyPrefix}-${idx}`;
-          const isOpen = expanded === key;
-          return (
-            <View key={key} style={styles.item}>
-              <TouchableRipple onPress={() => setExpanded(isOpen ? null : key)} style={styles.row}>
-                <View style={styles.rowContent}>
-                  <View style={[styles.dot, { backgroundColor: color }]} />
-                  <Text style={styles.title}>{item.title}</Text>
-                </View>
-              </TouchableRipple>
-              {isOpen && <Text style={styles.desc}>{item.description}</Text>}
-            </View>
-          );
-        })
-      )}
-    </View>
-  );
-
-  return (
-    <View style={styles.wrapper}>
-      <View style={styles.rowBetween}>
-        <Section
-          title={psy('pros', 'PRO')}
-          color={proColor}
-          items={data.pros}
-          keyPrefix="pro"
-          emptyLabel={psy('prosCons.emptyPros', 'Nessun pro identificato')}
-        />
-        <View style={styles.divider} />
-        <Section
-          title={psy('cons', 'CONTRO')}
-          color={conColor}
-          items={data.cons}
-          keyPrefix="con"
-          emptyLabel={psy('prosCons.emptyCons', 'Nessun contro identificato')}
-        />
-      </View>
-    </View>
-  );
+    itemBody: {
+      gap: theme.spacing.sm,
+      paddingBottom: theme.spacing.md,
+      paddingHorizontal: theme.spacing.md,
+    },
+    itemHeader: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      gap: theme.spacing.sm,
+      justifyContent: 'space-between',
+      paddingHorizontal: theme.spacing.md,
+      paddingVertical: theme.spacing.md,
+    },
+    itemHeaderLeft: {
+      flex: 1,
+      gap: theme.spacing.xs,
+    },
+    retry: {
+      color: theme.colors.textPrimary,
+      fontFamily: theme.textVariants.label.fontFamily,
+      fontSize: theme.fontSizes.sm,
+      textDecorationLine: 'underline',
+    },
+    sectionCard: {
+      backgroundColor: theme.colors.transparent,
+    },
+    sectionSubtitle: {
+      color: theme.colors.textSecondary,
+      fontSize: theme.fontSizes.sm,
+      lineHeight: 19,
+      marginBottom: theme.spacing.sm,
+    },
+    sectionTitle: {
+      fontFamily: theme.textVariants.sectionTitle.fontFamily,
+      fontSize: theme.fontSizes.lg,
+    },
+    title: {
+      color: theme.colors.textPrimary,
+      fontFamily: theme.textVariants.body.fontFamily,
+      fontSize: theme.fontSizes.md,
+    },
+    wrapper: {
+      backgroundColor: theme.colors.transparent,
+      gap: theme.spacing.md,
+    },
+  } as const;
 }

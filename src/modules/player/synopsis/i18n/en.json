@@ -29,6 +29,7 @@
     "title": "Superpowers",
     "error": "Unable to load",
     "empty": "No superpowers",
+    "loading": "Analyzing superpowers…",
     "selectCompetition": "Select a competition",
     "templates": {
       "league": "{{rank}} for {{stat}}, as {{role}}",
@@ -46,79 +47,94 @@
   "pros": "PRO",
   "cons": "CONS",
   "prosCons": {
-    "emptyPros": "No pros identified",
-    "emptyCons": "No cons identified",
+    "loading": "Analyzing statistical profile…",
+    "error": "Unable to refresh insights right now.",
+    "retry": "Retry",
+    "subtitle": "{{count}} high-signal insights in the selected competition",
+    "emptyPros": "No clear strengths identified.",
+    "emptyCons": "No clear weaknesses identified.",
+    "empty": {
+      "insufficientSample": "Sample still too light: more matches with reliable minutes are needed before generating insights.",
+      "roleUnmapped": "Role not recognized: this profile cannot yet be matched to the right template.",
+      "noSignalPros": "No clear strengths stood out in the selected competition.",
+      "noSignalCons": "No clear weaknesses stood out in the selected competition."
+    },
+    "confidence": {
+      "high": "High confidence",
+      "medium": "Medium confidence",
+      "low": "Low confidence"
+    },
     "finalizzatore": {
       "title": "Finisher",
-      "desc": "Scores consistently."
+      "desc": "When he gets a shot off, he tends to make it count."
     },
     "creatore": {
       "title": "Creator",
-      "desc": "Creates chances and assists."
+      "desc": "Finds actions between the lines that put teammates in position to finish."
     },
     "finalThird": {
       "title": "Final-third playmaker",
-      "desc": "Moves the ball often in dangerous areas."
+      "desc": "Gets the ball into the areas where it really hurts."
     },
     "highShots": {
       "title": "High shooting volume",
-      "desc": "Looks to shoot frequently."
+      "desc": "Regularly takes responsibility for the final shot."
     },
     "shotAccurate": {
       "title": "Accurate shooting",
-      "desc": "High % of shots on target."
+      "desc": "Finds the target with good regularity."
     },
     "clinical": {
       "title": "Clinical",
-      "desc": "Converts chances into goals."
+      "desc": "Makes chances count and wastes little."
     },
     "dribbler": {
-      "title": "Effective dribbler",
-      "desc": "Beats his man consistently."
+      "title": "Useful dribbler",
+      "desc": "When he takes his man on, he creates a real advantage."
     },
     "safePasser": {
-      "title": "Safe passer",
-      "desc": "High accuracy with good volume."
+      "title": "Reliable in possession",
+      "desc": "Keeps the move clean even with plenty of touches."
     },
     "longBall": {
-      "title": "Long-ball passer",
-      "desc": "Completes long balls consistently."
+      "title": "Switches play well",
+      "desc": "Finds the weak side with clean long passes."
     },
     "vertical": {
       "title": "Vertical",
-      "desc": "Pushes the play forward."
+      "desc": "Looks for passes that move the attack forward, not just safe circulation."
     },
     "recovery": {
-      "title": "Ball recoveries",
-      "desc": "Wins many balls back."
+      "title": "Ball winner",
+      "desc": "Shows up on second balls and wins possession back often."
     },
     "interceptions": {
       "title": "Interceptions",
-      "desc": "Reads passing lanes well."
+      "desc": "Reads passing lanes early and disrupts plenty of plays."
     },
     "tackler": {
       "title": "Effective tackling",
-      "desc": "High % of tackles won."
+      "desc": "Times challenges well and finishes actions cleanly."
     },
     "duels": {
       "title": "Strong in duels",
-      "desc": "Wins duels frequently."
+      "desc": "Handles contact well and competes strongly in direct battles."
     },
     "aerials": {
       "title": "Strong in the air",
-      "desc": "Wins many aerial duels."
+      "desc": "Makes his presence felt in aerial battles."
     },
     "clearances": {
       "title": "Defensive wall",
-      "desc": "Plenty of clearances."
+      "desc": "When the box gets messy, he clears danger consistently."
     },
     "clean": {
       "title": "Clean",
-      "desc": "Defends without too many fouls."
+      "desc": "Keeps his intensity without giving away too many fouls or cards."
     },
     "workhorse": {
       "title": "Workhorse",
-      "desc": "Plays many minutes per match."
+      "desc": "Stays on the pitch for long stretches and gives steady minutes."
     },
     "solid": {
       "title": "Solid",
@@ -130,55 +146,55 @@
     },
     "risky": {
       "title": "Risky",
-      "desc": "Loses possession frequently."
+      "desc": "When he forces the play, he leaves too many balls behind."
     },
     "sterile": {
       "title": "Sterile play",
-      "desc": "Many back passes, little creation."
+      "desc": "Moves the ball around but struggles to move the attack on."
     },
     "inaccurate": {
       "title": "Inaccurate passing",
-      "desc": "Passing accuracy below average."
+      "desc": "As volume rises, the execution loses too much sharpness."
     },
     "shotPoor": {
-      "title": "Poor finishing",
-      "desc": "Low % of shots on target."
+      "title": "Finishing to refine",
+      "desc": "Gets into shooting positions, but the final action still lacks consistency."
     },
     "lowOutput": {
-      "title": "Low output",
+      "title": "Low attacking output",
       "desc": "Few goals, assists and chances created."
     },
     "dribblePoor": {
       "title": "Ineffective dribbling",
-      "desc": "Low success rate."
+      "desc": "Tries to beat his man but rarely creates a real edge."
     },
     "dribbledPast": {
       "title": "Beaten often",
-      "desc": "Struggles 1v1."
+      "desc": "Gives away too much space in 1v1 situations."
     },
     "tacklesPoor": {
       "title": "Weak tackling",
-      "desc": "Low % of tackles won."
+      "desc": "Steps in, but does not finish actions cleanly enough."
     },
     "duelsPoor": {
       "title": "Weak in duels",
-      "desc": "Loses many challenges."
+      "desc": "Too often ends up second best in direct battles."
     },
     "aerialsPoor": {
       "title": "Weak in the air",
-      "desc": "Low % of aerial duels won."
+      "desc": "Leaves too much room to opponents in aerial battles."
     },
     "fouls": {
       "title": "Foul-prone",
-      "desc": "Commits many fouls."
+      "desc": "Gets there late too often and gives away avoidable fouls."
     },
     "cards": {
       "title": "Undisciplined",
-      "desc": "Too many cards per appearance."
+      "desc": "The disciplinary numbers weigh more heavily than they should."
     },
     "injured": {
-      "title": "Injury-prone",
-      "desc": "Many injury layoffs."
+      "title": "Fragile availability",
+      "desc": "Physical continuity still feels like a question mark."
     }
   },
   "stats": {

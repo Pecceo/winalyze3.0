@@ -1,81 +1,136 @@
 import { getSupabaseClient } from '@/core/supabase';
 
-import { searchAll } from '../services/search';
+import { HomeSearchError, mapSearchResults, searchAll } from '../services/search';
 
-jest.mock('@/core/supabase', () => {
-  const mockImpl = {
-    from: (table: string) => ({
-      select: () => ({
-        ilike: () => ({
-          limit: () => {
-            if (table === 'teams') {
-              return Promise.resolve({
-                data: [{ id: 't1', name: 'Team 1', logo: 'u' }],
-                error: null,
-              });
-            }
-            if (table === 'players') {
-              return Promise.resolve({
-                data: [
-                  { id: 'p1', display_name: 'Player 1', image_path: 'u', team: { name: 'Team 1' } },
-                ],
-                error: null,
-              });
-            }
-            if (table === 'referees') {
-              return Promise.resolve({
-                data: [{ id: 'r1', name: 'Ref 1', image_path: 'u' }],
-                error: null,
-              });
-            }
-            return Promise.resolve({ data: [], error: null });
-          },
-        }),
-      }),
-    }),
-  };
-  return {
-    __esModule: true,
-    getSupabaseClient: () => mockImpl,
-  };
-});
+const mockGetSupabaseClient = getSupabaseClient as jest.MockedFunction<typeof getSupabaseClient>;
+
+jest.mock('@/core/supabase', () => ({
+  __esModule: true,
+  getSupabaseClient: jest.fn(),
+}));
 
 describe('home/services/searchAll', () => {
   afterEach(() => {
     jest.resetAllMocks();
   });
 
-  it('returns combined results for teams, players and referees including player teamName', async () => {
-    const res = await searchAll('pla');
-    expect(res).toHaveLength(3);
-    const player = res.find((r) => r.type === 'player');
-    expect(player?.teamName).toBe('Team 1');
-    expect(res.map((r) => r.type).sort()).toEqual(['player', 'referee', 'team']);
+  it('maps team and player results preserving teamName', () => {
+    expect(
+      mapSearchResults([
+        { id: 10, name: 'Milan', image: 'team.png', type: 'team', team_name: null, rank: 2 },
+        {
+          id: 20,
+          name: 'Christian Pulisic',
+          image: 'player.png',
+          type: 'player',
+          team_name: 'Milan',
+          rank: 2,
+        },
+      ]),
+    ).toEqual([
+      {
+        id: '20',
+        image: 'player.png',
+        name: 'Christian Pulisic',
+        teamName: 'Milan',
+        type: 'player',
+      },
+      { id: '10', image: 'team.png', name: 'Milan', type: 'team' },
+    ]);
   });
 
-  it('returns [] on validation failure', async () => {
-    // Tipizzazione mock semplificata evitando 'any' esplicito
-    type MockFrom = {
-      select: () => { ilike: () => { limit: () => Promise<{ data: unknown[]; error: null }> } };
-    };
-    type MockClient = { from: (t: string) => MockFrom };
-    const supabase = getSupabaseClient() as unknown as MockClient;
-    // break teams data with invalid shape (id null) to trigger validation fail
-    supabase.from = (table: string) => ({
-      select: () => ({
-        ilike: () => ({
-          limit: () => {
-            if (table === 'teams') {
-              return Promise.resolve({ data: [{ id: null, name: 'Bad' }], error: null });
-            }
-            return Promise.resolve({ data: [], error: null });
-          },
-        }),
-      }),
-    });
+  it('sorts exact, prefix and contains matches by rank and name', () => {
+    const results = mapSearchResults([
+      { id: 3, name: 'Pulis', image: null, type: 'player', team_name: 'Team A', rank: 1 },
+      { id: 1, name: 'Pulisic', image: null, type: 'player', team_name: 'Team B', rank: 2 },
+      { id: 2, name: 'Alpha Pulisic', image: null, type: 'player', team_name: 'Team C', rank: 4 },
+    ]);
 
-    const res = await searchAll('pla');
-    expect(Array.isArray(res)).toBe(true);
-    expect(res).toHaveLength(0);
+    expect(results.map((item) => item.name)).toEqual(['Pulis', 'Pulisic', 'Alpha Pulisic']);
+  });
+
+  it('filters out players without a team and keeps the best ranked rows', () => {
+    const rows = [
+      {
+        id: 1,
+        name: 'Moise Kean',
+        image: null,
+        type: 'player' as const,
+        team_name: 'Fiorentina',
+        rank: 2,
+      },
+      { id: 2, name: 'Kean Bryan', image: null, type: 'player' as const, team_name: null, rank: 2 },
+      { id: 3, name: 'AC Milan', image: null, type: 'team' as const, team_name: null, rank: 3 },
+    ];
+
+    const results = mapSearchResults(rows);
+
+    expect(results).toEqual([
+      { id: '1', image: undefined, name: 'Moise Kean', teamName: 'Fiorentina', type: 'player' },
+      { id: '3', image: undefined, name: 'AC Milan', type: 'team' },
+    ]);
+  });
+
+  it('keeps up to the global result limit instead of hard-capping players at five', () => {
+    const playerRows = Array.from({ length: 12 }, (_, index) => ({
+      id: index + 101,
+      name: `Player ${index + 1}`,
+      image: null,
+      type: 'player' as const,
+      team_name: `Team ${index + 1}`,
+      rank: 2,
+    }));
+
+    const results = mapSearchResults(playerRows);
+
+    expect(results).toHaveLength(10);
+    expect(results.every((item) => item.type === 'player')).toBe(true);
+  });
+
+  it('throws a typed error on validation failure', () => {
+    expect(() =>
+      mapSearchResults([
+        { id: null, name: 'Broken', image: null, type: 'team', team_name: null, rank: 1 },
+      ] as never),
+    ).toThrow(HomeSearchError);
+  });
+
+  it('calls the home search RPC and passes the abort signal through', async () => {
+    const abortSignal = jest.fn(() =>
+      Promise.resolve({
+        data: [{ id: 7, name: 'Inter', image: null, type: 'team', team_name: null, rank: 1 }],
+        error: null,
+      }),
+    );
+    const rpc = jest.fn(() => ({ abortSignal }));
+    mockGetSupabaseClient.mockReturnValue({ rpc } as never);
+
+    const controller = new AbortController();
+    const results = await searchAll('Inter', { signal: controller.signal });
+
+    expect(rpc).toHaveBeenCalledWith('home_search_entities', {
+      search_text: 'Inter',
+      limit_count: 10,
+    });
+    expect(abortSignal).toHaveBeenCalledWith(controller.signal);
+    expect(results).toEqual([{ id: '7', image: undefined, name: 'Inter', type: 'team' }]);
+  });
+
+  it('propagates technical RPC failures as HomeSearchError', async () => {
+    const abortSignal = jest.fn(() =>
+      Promise.resolve({
+        data: null,
+        error: { message: 'db offline' },
+      }),
+    );
+    const rpc = jest.fn(() => ({ abortSignal }));
+    mockGetSupabaseClient.mockReturnValue({ rpc } as never);
+
+    await expect(
+      searchAll('Milan', { signal: new AbortController().signal }),
+    ).rejects.toMatchObject({
+      name: 'HomeSearchError',
+      code: 'rpc-error',
+    });
   });
 });

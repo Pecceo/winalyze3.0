@@ -30,6 +30,8 @@ export const SearchResultsList = memo(function SearchResultsList({
   const { layout } = useHomeTokens();
   const styles = useMemo(() => {
     const next: {
+      playerImage: ImageStyle;
+      playerImageShell: ViewStyle;
       resultImage: ImageStyle;
       resultImageWrap: ViewStyle;
       resultItem: ViewStyle;
@@ -40,6 +42,19 @@ export const SearchResultsList = memo(function SearchResultsList({
       resultImage: {
         borderRadius: theme.radius.md,
         height: layout.searchResultImage,
+        width: layout.searchResultImage,
+      },
+      playerImage: {
+        borderRadius: layout.searchResultImage / 2,
+        height: layout.searchResultImage - Math.max(4, Math.round(theme.spacing.xs)),
+        width: layout.searchResultImage - Math.max(4, Math.round(theme.spacing.xs)),
+      },
+      playerImageShell: {
+        alignItems: 'center',
+        backgroundColor: theme.colors.white,
+        borderRadius: layout.searchResultImage / 2,
+        height: layout.searchResultImage,
+        justifyContent: 'center',
         width: layout.searchResultImage,
       },
       resultImageWrap: {
@@ -90,11 +105,9 @@ export const SearchResultsList = memo(function SearchResultsList({
           description={
             item.type === 'team'
               ? hh('search.team', 'Squadra')
-              : item.type === 'player'
-              ? item.teamName
+              : item.teamName
                 ? `${hh('search.player', 'Giocatore')} - ${item.teamName}`
                 : hh('search.player', 'Giocatore')
-              : hh('search.referee', 'Arbitro')
           }
           titleStyle={styles.resultTitle}
           descriptionStyle={styles.resultSubtitle}
@@ -104,16 +117,31 @@ export const SearchResultsList = memo(function SearchResultsList({
           style={styles.resultItem}
           left={() => (
             <View style={styles.resultImageWrap}>
-              <Image
-                source={{
-                  uri: isHttpUrl(item.image)
-                    ? (item.image as string)
-                    : `https://api.dicebear.com/7.x/avataaars/svg?seed=${item.name}`,
-                }}
-                style={styles.resultImage}
-                contentFit="cover"
-                cachePolicy="memory-disk"
-              />
+              {item.type === 'player' ? (
+                <View style={styles.playerImageShell}>
+                  <Image
+                    source={{
+                      uri: isHttpUrl(item.image)
+                        ? (item.image as string)
+                        : `https://api.dicebear.com/7.x/avataaars/svg?seed=${item.name}`,
+                    }}
+                    style={styles.playerImage}
+                    contentFit="cover"
+                    cachePolicy="memory-disk"
+                  />
+                </View>
+              ) : (
+                <Image
+                  source={{
+                    uri: isHttpUrl(item.image)
+                      ? (item.image as string)
+                      : `https://api.dicebear.com/7.x/avataaars/svg?seed=${item.name}`,
+                  }}
+                  style={styles.resultImage}
+                  contentFit="cover"
+                  cachePolicy="memory-disk"
+                />
+              )}
             </View>
           )}
         />

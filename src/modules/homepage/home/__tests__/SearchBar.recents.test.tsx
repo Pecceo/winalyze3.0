@@ -6,6 +6,29 @@ import { baseTheme } from '@/core/theme/theme';
 
 import { SearchBar } from '../components/SearchBar';
 
+jest.mock('../hooks/useHomeTokens', () => ({
+  useHomeTokens: () => {
+    const { baseTheme: mockBaseTheme } = jest.requireActual('@/core/theme/theme');
+    return {
+      theme: mockBaseTheme,
+      isTablet: false,
+      layout: {
+        pagePadding: 16,
+        sectionGap: 16,
+        headerGap: 16,
+        cardSize: 140,
+        cardSpacing: 12,
+        snapInterval: 152,
+        searchHeight: 56,
+        searchIconSize: 18,
+        newsAvatar: 40,
+        searchResultsMaxHeight: 320,
+        searchResultImage: 44,
+      },
+    };
+  },
+}));
+
 jest.mock('../lib/recents', () => ({
   loadRecents: jest.fn(async () => ['Milan', 'Inter', 'Roma']),
   addRecent: jest.fn(async () => undefined),
@@ -26,6 +49,8 @@ describe('SearchBar recent searches', () => {
         onSearchChange={onSearchChange}
         onSearch={onSearch}
         searchResults={[]}
+        searchStatus="idle"
+        searchErrorMessage={null}
         searching={false}
         isSlow={false}
         onClear={onClear}

@@ -49,7 +49,7 @@ export async function getGeneralStats(
       }
     )
       .select(
-        'league_id,season_id,matches_played,minutes_played_avg,goals_avg,assists_avg,shots_total_avg,shots_on_target_avg,shots_off_target_avg,key_passes_avg,accurate_passes_percentage_avg,passes_avg,passes_in_final_third_avg,dribble_attempts_avg,successful_dribbles_avg,interceptions_avg,tackles_avg,tackles_won_avg,duels_won_avg,duels_lost_avg,total_duels_avg,aerials_won_avg,aerials_lost_avg,fouls_avg,fouls_drawn_avg,dribbled_past_avg,clearances_avg,long_balls_avg,long_balls_won_avg,backward_passes_avg,possession_lost_avg,ball_recovery_avg,total_yellow_cards,total_red_cards',
+        'league_id,season_id,matches_played,minutes_played_avg,goals_avg,expected_goals_avg,assists_avg,expected_assists_avg,shots_total_avg,shots_on_target_avg,shots_off_target_avg,key_passes_avg,big_chances_created_avg,big_chances_missed_avg,accurate_passes_percentage_avg,passes_avg,passes_in_final_third_avg,dribble_attempts_avg,successful_dribbles_avg,interceptions_avg,tackles_avg,tackles_won_avg,duels_won_avg,duels_lost_avg,total_duels_avg,aerials_won_avg,aerials_lost_avg,fouls_avg,fouls_drawn_avg,dribbled_past_avg,clearances_avg,long_balls_avg,long_balls_won_avg,backward_passes_avg,dispossessed_avg,possession_lost_avg,ball_recovery_avg,saves_avg,cleansheets_avg,goals_conceded_avg,expected_goals_prevented_avg,total_yellow_cards,total_red_cards',
       )
       .eq('player_id', playerId);
 

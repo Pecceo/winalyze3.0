@@ -44,23 +44,84 @@ describe('home/useSearch abort behavior', () => {
       await result.current.performSearch('tea');
     });
 
-    // first debounce (likely 600ms on initial)
-    jest.advanceTimersByTime(600);
-
-    // queue a second search shortly after
-    await act(async () => {
-      await result.current.performSearch('team');
-    });
-
-    // run second debounce (~300-600ms)
-    jest.advanceTimersByTime(600);
-
-    // resolve network delays
     await act(async () => {
       jest.advanceTimersByTime(250);
     });
 
+    await act(async () => {
+      await result.current.performSearch('team');
+    });
+
+    await act(async () => {
+      jest.advanceTimersByTime(250);
+    });
+
+    await act(async () => {
+      jest.advanceTimersByTime(200);
+    });
+
     const expected: SearchResult[] = [{ id: 'x', name: 'res:team', type: 'team' } as SearchResult];
     expect(result.current.searchResults).toEqual(expected);
+    expect(result.current.searchStatus).toBe('success');
+  });
+
+  it('exposes the empty state when the search resolves with no rows', async () => {
+    const { searchAll } = jest.requireMock('../services/search') as {
+      searchAll: jest.MockedFunction<
+        (q: string, opts?: { signal?: AbortSignal }) => Promise<SearchResult[]>
+      >;
+    };
+    searchAll.mockResolvedValueOnce([]);
+
+    const { result } = renderHook(() => useSearch());
+
+    await act(async () => {
+      await result.current.performSearch('emp');
+    });
+
+    await act(async () => {
+      jest.advanceTimersByTime(250);
+    });
+
+    expect(result.current.searchStatus).toBe('empty');
+    expect(result.current.searchResults).toEqual([]);
+  });
+
+  it('exposes the error state when the search fails', async () => {
+    const { searchAll } = jest.requireMock('../services/search') as {
+      searchAll: jest.MockedFunction<
+        (q: string, opts?: { signal?: AbortSignal }) => Promise<SearchResult[]>
+      >;
+    };
+    searchAll.mockRejectedValueOnce(new Error('boom'));
+
+    const { result } = renderHook(() => useSearch());
+
+    await act(async () => {
+      await result.current.performSearch('err');
+    });
+
+    await act(async () => {
+      jest.advanceTimersByTime(250);
+    });
+
+    expect(result.current.searchStatus).toBe('error');
+    expect(result.current.searchResults).toEqual([]);
+  });
+
+  it('resets state on clearSearch', async () => {
+    const { result } = renderHook(() => useSearch());
+
+    await act(async () => {
+      await result.current.performSearch('tea');
+    });
+
+    act(() => {
+      result.current.clearSearch();
+    });
+
+    expect(result.current.searchQuery).toBe('');
+    expect(result.current.searchResults).toEqual([]);
+    expect(result.current.searchStatus).toBe('idle');
   });
 });

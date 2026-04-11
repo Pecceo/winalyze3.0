@@ -1,6 +1,6 @@
 // File: src/modules/player/synopsis/hooks/usePlayerSynopsis.ts
 // Descrizione: Hook orchestratore per la tab Panoramica del giocatore.
-// Responsabilità: Combinare overview, detailed, sidelined, superpowers e position ratings; tracciare analytics; log errori.
+// Responsabilità: Combinare overview, generalStats, seasonStats, sidelined, superpowers e position ratings; tracciare analytics; log errori.
 // Utilizzo: Usato dalla screen PlayerSynopsisTabScreen.
 
 import { useQuery } from '@tanstack/react-query';
@@ -11,44 +11,23 @@ import { track } from '@/core/analytics';
 import { logger } from '@/core/logger/logger';
 import type { PlayerCompetitionScope } from '@/modules/player/common/competitionScope';
 
-// Import interni modulo
-import { psy } from '../i18n/register';
-import { getDetailedStats } from '../services/getDetailedStats';
 import { getGeneralStats } from '../services/getGeneralStats';
 import { getOverviewStats } from '../services/getOverviewStats';
 import { getSeasonStats } from '../services/getSeasonStats';
 import { getSidelinedCount } from '../services/getSidelinedCount';
 import { getSuperpowers } from '../services/getSuperpowers';
 import { queryKeys } from '../services/queryKeys';
-import type { OverviewStats, DetailedStats, GeneralStats, SeasonStats } from '../services/schemas';
+import type { OverviewStats, GeneralStats, SeasonStats } from '../services/schemas';
+import { normalizeSynopsisRole } from '../utils/role';
 
 import { usePositionRatings } from './usePositionRatings';
 import { useProsCons } from './useProsCons';
-
-function mapRole(positionName?: string): 'GK' | 'DEF' | 'MID' | 'FWD' | undefined {
-  const name = (positionName ?? '').toLowerCase();
-  if (!name) return undefined;
-  if (name.includes('goalkeeper') || name.includes('portiere')) return 'GK';
-  if (name.includes('defender') || name.includes('difensore') || name.includes('back'))
-    return 'DEF';
-  if (
-    name.includes('midfielder') ||
-    name.includes('centrocampista') ||
-    name.includes('mezzala') ||
-    name.includes('regista')
-  )
-    return 'MID';
-  if (name.includes('forward') || name.includes('attaccante') || name.includes('wing'))
-    return 'FWD';
-  return undefined;
-}
 
 export function usePlayerSynopsis(
   playerId: string,
   playerPositionName?: string,
   competitionScope?: PlayerCompetitionScope,
 ) {
-  const t = psy;
   const scopeKey = competitionScope?.cacheKey ?? 'all:none';
   const superpowersEnabled = competitionScope ? competitionScope.mode === 'single' : true;
   // Stato: query principali
@@ -62,18 +41,6 @@ export function usePlayerSynopsis(
     refetchOnWindowFocus: false,
     refetchOnReconnect: true,
     // Callbacks spostati in useEffect per compatibilità con la versione di React Query
-  });
-
-  const detailed = useQuery<DetailedStats[]>({
-    queryKey: queryKeys.detailed(playerId, scopeKey),
-    queryFn: ({ signal }: { signal?: AbortSignal }) =>
-      getDetailedStats(playerId, competitionScope, signal),
-    staleTime: 20 * 60 * 1000,
-    gcTime: 24 * 60 * 60 * 1000,
-    enabled: !!playerId,
-    refetchOnWindowFocus: false,
-    refetchOnReconnect: true,
-    // Callbacks spostati in useEffect per compatibilità
   });
 
   const generalStats = useQuery<GeneralStats | null>({
@@ -125,9 +92,8 @@ export function usePlayerSynopsis(
   const ratings = usePositionRatings(playerId, competitionScope);
 
   // Derivati: pro/contro
-  const roleVal = mapRole(playerPositionName);
+  const roleVal = normalizeSynopsisRole(playerPositionName);
   const prosCons = useProsCons(generalStats.data ?? null, {
-    isGoalkeeper: roleVal === 'GK',
     sidelinedCount: typeof sidelined.data === 'number' ? sidelined.data : 0,
     ...(roleVal ? { role: roleVal } : {}),
   });
@@ -153,17 +119,6 @@ export function usePlayerSynopsis(
       track('Player.Synopsis.Overview.Error');
     }
   }, [overview.data, overview.error]);
-
-  useEffect(() => {
-    if (Array.isArray(detailed.data)) {
-      logger.info('Player.Synopsis.Detailed.onSuccess', { playerId, count: detailed.data.length });
-      track('Player.Synopsis.Detailed.Success');
-    }
-    if (detailed.error) {
-      logger.error('Player.Synopsis.Detailed.onError', { playerId, error: detailed.error });
-      track('Player.Synopsis.Detailed.Error');
-    }
-  }, [detailed.data, detailed.error]);
 
   useEffect(() => {
     if (seasonStats.data) {
@@ -218,11 +173,15 @@ export function usePlayerSynopsis(
     }
   }, [ratings.data]);
 
+  const hasOverviewData = Array.isArray(overview.data)
+    ? overview.data.length > 0
+    : Boolean(overview.data);
+  const hasCoreData = hasOverviewData || Boolean(seasonStats.data);
+
   // Log error analytics
   useEffect(() => {
     const anyError =
       overview.error ||
-      detailed.error ||
       generalStats.error ||
       seasonStats.error ||
       sidelined.error ||
@@ -233,7 +192,6 @@ export function usePlayerSynopsis(
         scope: 'usePlayerSynopsis',
         message: (anyError as Error)?.message,
         overviewError: overview.error,
-        detailedError: detailed.error,
         generalStatsError: generalStats.error,
         seasonStatsError: seasonStats.error,
         sidelinedError: sidelined.error,
@@ -243,7 +201,6 @@ export function usePlayerSynopsis(
     }
   }, [
     overview.error,
-    detailed.error,
     generalStats.error,
     seasonStats.error,
     sidelined.error,
@@ -252,35 +209,17 @@ export function usePlayerSynopsis(
   ]);
 
   // Stato aggregato
-  const loading =
-    overview.isLoading ||
-    detailed.isLoading ||
-    generalStats.isLoading ||
-    seasonStats.isLoading ||
-    sidelined.isLoading ||
-    ratings.isLoading ||
-    superpowers.isLoading;
-  const error =
-    overview.error ||
-    detailed.error ||
-    generalStats.error ||
-    seasonStats.error ||
-    sidelined.error ||
-    ratings.error ||
-    superpowers.error ||
-    null;
+  const loading = !hasCoreData && (overview.isLoading || seasonStats.isLoading);
+  const error = !hasCoreData ? overview.error || seasonStats.error || null : null;
 
   return {
-    t,
     overview,
-    detailed,
     generalStats,
     seasonStats,
     sidelined,
     ratings,
     superpowers,
     prosCons,
-    superpowersEnabled,
     loading,
     error,
   } as const;

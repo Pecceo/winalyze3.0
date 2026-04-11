@@ -29,6 +29,7 @@
     "title": "Puntos fuertes",
     "error": "No se puede cargar",
     "empty": "Sin puntos fuertes",
+    "loading": "Analizando puntos fuertes…",
     "selectCompetition": "Selecciona una competición",
     "templates": {
       "league": "{{rank}} en {{stat}}, como {{role}}",
@@ -46,79 +47,94 @@
   "pros": "PROS",
   "cons": "CONTRAS",
   "prosCons": {
-    "emptyPros": "No se identificaron pros",
-    "emptyCons": "No se identificaron contras",
+    "loading": "Analizando el perfil estadístico…",
+    "error": "No se pueden actualizar los insights ahora mismo.",
+    "retry": "Reintentar",
+    "subtitle": "{{count}} insights de señal fuerte en la competición seleccionada",
+    "emptyPros": "No se detectaron fortalezas claras.",
+    "emptyCons": "No se detectaron debilidades claras.",
+    "empty": {
+      "insufficientSample": "La muestra aún es ligera: hacen falta más partidos con minutos fiables para generar insights.",
+      "roleUnmapped": "Rol no reconocido: este perfil todavía no puede compararse con la plantilla adecuada.",
+      "noSignalPros": "No aparecieron fortalezas claras en la competición seleccionada.",
+      "noSignalCons": "No aparecieron debilidades claras en la competición seleccionada."
+    },
+    "confidence": {
+      "high": "Confianza alta",
+      "medium": "Confianza media",
+      "low": "Confianza baja"
+    },
     "finalizzatore": {
       "title": "Finalizador",
-      "desc": "Marca con regularidad."
+      "desc": "Cuando consigue rematar, suele dejar huella."
     },
     "creatore": {
       "title": "Creador",
-      "desc": "Genera ocasiones y asistencias."
+      "desc": "Entre líneas encuentra jugadas que dejan a sus compañeros de cara al gol."
     },
     "finalThird": {
       "title": "Creador en último tercio",
-      "desc": "Mueve el balón con frecuencia en zonas peligrosas."
+      "desc": "Lleva el balón a las zonas que realmente hacen daño."
     },
     "highShots": {
       "title": "Alto volumen de tiro",
-      "desc": "Busca el disparo con frecuencia."
+      "desc": "Asume a menudo la responsabilidad del remate."
     },
     "shotAccurate": {
       "title": "Disparo preciso",
-      "desc": "Alto % de tiros a puerta."
+      "desc": "Encuentra portería con buena regularidad."
     },
     "clinical": {
       "title": "Letal",
-      "desc": "Convierte ocasiones en goles."
+      "desc": "Hace daño con las ocasiones y desperdicia poco."
     },
     "dribbler": {
-      "title": "Regateador eficaz",
-      "desc": "Supera a su marcador con constancia."
+      "title": "Regate útil",
+      "desc": "Cuando encara, genera una ventaja real."
     },
     "safePasser": {
-      "title": "Pasador seguro",
-      "desc": "Alta precisión con buen volumen."
+      "title": "Fiable en posesión",
+      "desc": "Toca mucho balón sin ensuciar la jugada."
     },
     "longBall": {
-      "title": "Pasador en largo",
-      "desc": "Completa balones largos con regularidad."
+      "title": "Buen cambio de orientación",
+      "desc": "Encuentra el lado débil con envíos largos limpios."
     },
     "vertical": {
       "title": "Vertical",
-      "desc": "Impulsa el juego hacia adelante."
+      "desc": "Busca líneas que hagan avanzar la jugada, no solo circulación."
     },
     "recovery": {
-      "title": "Recuperaciones",
-      "desc": "Recupera muchos balones."
+      "title": "Recuperador",
+      "desc": "Aparece en segundas jugadas y recupera muchas posesiones."
     },
     "interceptions": {
       "title": "Intercepciones",
-      "desc": "Lee bien las líneas de pase."
+      "desc": "Lee bien los carriles de pase y ensucia muchas líneas."
     },
     "tackler": {
       "title": "Entrada eficaz",
-      "desc": "Alto % de entradas ganadas."
+      "desc": "Va fuerte al balón y cierra bien la acción."
     },
     "duels": {
       "title": "Fuerte en duelos",
-      "desc": "Gana duelos con frecuencia."
+      "desc": "Sostiene el cuerpo a cuerpo y compite bien."
     },
     "aerials": {
       "title": "Fuerte por alto",
-      "desc": "Gana muchos duelos aéreos."
+      "desc": "Por arriba se hace notar y concede poco."
     },
     "clearances": {
       "title": "Muro defensivo",
-      "desc": "Muchas despejes."
+      "desc": "Cuando el área se ensucia, despeja con continuidad."
     },
     "clean": {
       "title": "Limpio",
-      "desc": "Defiende sin cometer demasiadas faltas."
+      "desc": "Mantiene la intensidad sin regalar demasiadas faltas ni tarjetas."
     },
     "workhorse": {
       "title": "Incansable",
-      "desc": "Juega muchos minutos por partido."
+      "desc": "Se mantiene muchos minutos en pista y da continuidad."
     },
     "solid": {
       "title": "Sólido",
@@ -130,55 +146,55 @@
     },
     "risky": {
       "title": "Arriesgado",
-      "desc": "Pierde la posesión con frecuencia."
+      "desc": "Cuando fuerza la jugada, pierde demasiados balones."
     },
     "sterile": {
       "title": "Juego estéril",
-      "desc": "Muchos pases atrás y poca creación."
+      "desc": "Mueve el balón, pero le cuesta hacer avanzar de verdad el ataque."
     },
     "inaccurate": {
       "title": "Pase impreciso",
-      "desc": "Precisión de pase por debajo de la media."
+      "desc": "Cuando sube el volumen, la ejecución pierde demasiada limpieza."
     },
     "shotPoor": {
-      "title": "Definición pobre",
-      "desc": "Bajo % de tiros a puerta."
+      "title": "Definición por pulir",
+      "desc": "Llega al remate, pero el último gesto aún no es constante."
     },
     "lowOutput": {
-      "title": "Baja producción",
+      "title": "Poca producción ofensiva",
       "desc": "Pocos goles, asistencias y ocasiones creadas."
     },
     "dribblePoor": {
       "title": "Regate ineficaz",
-      "desc": "Baja tasa de éxito."
+      "desc": "Encara, pero rara vez logra una ventaja real."
     },
     "dribbledPast": {
       "title": "Superado a menudo",
-      "desc": "Sufre en el 1 contra 1."
+      "desc": "En el uno contra uno concede demasiado espacio."
     },
     "tacklesPoor": {
       "title": "Entrada débil",
-      "desc": "Bajo % de entradas ganadas."
+      "desc": "Va al duelo, pero le cuesta cerrar bien la acción."
     },
     "duelsPoor": {
       "title": "Débil en duelos",
-      "desc": "Pierde muchos duelos."
+      "desc": "En el cuerpo a cuerpo queda demasiado a menudo por detrás."
     },
     "aerialsPoor": {
       "title": "Débil por alto",
-      "desc": "Bajo % de duelos aéreos ganados."
+      "desc": "Por arriba concede demasiado a los rivales."
     },
     "fouls": {
       "title": "Propenso a faltas",
-      "desc": "Comete muchas faltas."
+      "desc": "Llega tarde demasiadas veces y concede faltas evitables."
     },
     "cards": {
       "title": "Indisciplinado",
-      "desc": "Demasiadas tarjetas por aparición."
+      "desc": "El dato disciplinario pesa más de lo que debería."
     },
     "injured": {
-      "title": "Propenso a lesiones",
-      "desc": "Muchas bajas por lesión."
+      "title": "Disponibilidad frágil",
+      "desc": "La continuidad física sigue siendo una incógnita."
     }
   },
   "stats": {

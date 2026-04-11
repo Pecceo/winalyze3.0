@@ -24,17 +24,17 @@
     "league": "Liga"
   },
   "search": {
-    "placeholder": "Buscar equipes, jogadores...",
-    "accessibilityLabel": "Buscar equipes, jogadores",
+    "placeholder": "Buscar equipes ou jogadores",
+    "accessibilityLabel": "Buscar equipes ou jogadores",
     "clearLabel": "Limpar busca",
     "searchingSlow": "Buscando, isso pode levar alguns segundos...",
     "searching": "Buscando...",
+    "error": "Nao foi possível concluir a busca. Tente novamente em instantes.",
     "noResults": "Nenhum resultado encontrado",
     "minChars": "Caracteres mínimos",
     "recents": "Buscas recentes",
     "clearAll": "Limpar tudo",
     "team": "Equipe",
-    "player": "Jogador",
-    "referee": "Árbitro"
+    "player": "Jogador"
   }
 }

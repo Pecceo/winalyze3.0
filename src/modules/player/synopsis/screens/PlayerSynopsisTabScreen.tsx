@@ -69,32 +69,23 @@ export function PlayerSynopsisTabScreen({
   const scopeKey = competitionScope?.cacheKey ?? 'all:none';
 
   // Stato: data fetching orchestrato dall’hook del modulo
-  const {
-    overview,
-    detailed,
-    generalStats,
-    seasonStats,
-    sidelined,
-    ratings,
-    superpowers,
-    prosCons,
-    superpowersEnabled,
-  } = usePlayerSynopsis(normalizedPlayerId, parsed.data.playerPositionName, competitionScope);
+  const { overview, generalStats, seasonStats, ratings, superpowers, prosCons, loading, error } =
+    usePlayerSynopsis(normalizedPlayerId, parsed.data.playerPositionName, competitionScope);
+  const hasOverviewData = Array.isArray(overview.data)
+    ? overview.data.length > 0
+    : Boolean(overview.data);
+  const superpowersEnabled = competitionScope ? competitionScope.mode === 'single' : true;
 
-  // Prefetch: quando la screen si monta, anticipa overview/detailed/sidelined/superpowers
+  // Prefetch: quando la screen si monta, anticipa i blocchi realmente usati dalla screen.
   const queryClient = useQueryClient();
   useEffect(() => {
     if (process.env.NODE_ENV === 'test') {
       return;
     }
     const id = normalizedPlayerId;
-    // Evita prefetch se già in cache con dati
-    if (!(overview.data && detailed.data)) {
-      // Chiavi dal modulo
-      // Nota: importiamo queryKeys dal barrel del modulo per evitare path lunghi
+    if (!hasOverviewData || !seasonStats.data) {
       import('../services/queryKeys').then(({ queryKeys }) => {
         queryClient.prefetchQuery({ queryKey: queryKeys.overview(id, scopeKey) });
-        queryClient.prefetchQuery({ queryKey: queryKeys.detailed(id, scopeKey) });
         queryClient.prefetchQuery({ queryKey: queryKeys.generalStats(id, scopeKey) });
         queryClient.prefetchQuery({ queryKey: queryKeys.seasonStats(id, scopeKey) });
         queryClient.prefetchQuery({ queryKey: queryKeys.sidelinedCount(id, scopeKey) });
@@ -103,24 +94,17 @@ export function PlayerSynopsisTabScreen({
         }
       });
     }
-  }, [normalizedPlayerId, scopeKey, superpowersEnabled, queryClient, overview.data, detailed.data]);
+  }, [
+    normalizedPlayerId,
+    scopeKey,
+    superpowersEnabled,
+    queryClient,
+    hasOverviewData,
+    seasonStats.data,
+  ]);
 
-  const isLoading =
-    overview.isLoading ||
-    detailed.isLoading ||
-    generalStats.isLoading ||
-    sidelined.isLoading ||
-    ratings.isLoading ||
-    superpowers.isLoading;
-  const error =
-    overview.error ||
-    detailed.error ||
-    generalStats.error ||
-    sidelined.error ||
-    ratings.error ||
-    superpowers.error;
   const isError = Boolean(error);
-  const isEmpty = !overview.data && !detailed.data && !generalStats.data;
+  const isEmpty = !hasOverviewData && !seasonStats.data;
 
   // Render: stati globali gestiti da QueryState
 
@@ -208,11 +192,15 @@ export function PlayerSynopsisTabScreen({
     },
     spacer: { height: theme.spacing.xl },
   });
+  const prosConsLoading = generalStats.isLoading && !generalStats.data;
+  const prosConsError = Boolean(generalStats.error);
+  const ratingsLoading = ratings.isLoading && (ratings.data?.length ?? 0) === 0;
+  const superpowersLoading = superpowers.isLoading && (superpowers.data?.length ?? 0) === 0;
 
   // Render JSX
   return (
     <QueryState
-      isLoading={isLoading}
+      isLoading={loading}
       error={isError ? error : null}
       isEmpty={isEmpty}
       renderLoading={() => (
@@ -223,14 +211,14 @@ export function PlayerSynopsisTabScreen({
             items={[]}
             infoMessage={
               superpowersEnabled
-                ? undefined
+                ? psy('superpowers.loading', 'Sto analizzando i superpoteri…')
                 : psy('superpowers.selectCompetition', 'Seleziona una competizione')
             }
             error={Boolean(superpowers.error)}
             onRetry={() => superpowers.refetch()}
           />
           <PositionRatingsFieldSkeleton />
-          <ProsCons data={{ pros: [], cons: [] }} />
+          <ProsCons data={{ pros: [], cons: [], meta: { matches: 0, minutesAvg: null } }} loading />
           <View style={styles.spacer} />
         </ScrollView>
       )}
@@ -267,7 +255,9 @@ export function PlayerSynopsisTabScreen({
           items={superpowers.data ?? []}
           infoMessage={
             superpowersEnabled
-              ? undefined
+              ? superpowersLoading
+                ? psy('superpowers.loading', 'Sto analizzando i superpoteri…')
+                : undefined
               : psy('superpowers.selectCompetition', 'Seleziona una competizione')
           }
           error={Boolean(superpowers.error)}
@@ -275,14 +265,23 @@ export function PlayerSynopsisTabScreen({
         />
 
         {/* Field ratings */}
-        <PositionRatingsField
-          positions={positionMap}
-          error={Boolean(ratings.error)}
-          onRetry={() => ratings.refetch?.()}
-        />
+        {ratingsLoading ? (
+          <PositionRatingsFieldSkeleton />
+        ) : (
+          <PositionRatingsField
+            positions={positionMap}
+            error={Boolean(ratings.error)}
+            onRetry={() => ratings.refetch?.()}
+          />
+        )}
 
         {/* Pros & Cons */}
-        <ProsCons data={prosCons} />
+        <ProsCons
+          data={prosCons}
+          loading={prosConsLoading}
+          error={prosConsError}
+          onRetry={() => generalStats.refetch?.()}
+        />
 
         <View style={styles.spacer} />
       </ScrollView>

@@ -4,7 +4,9 @@
 
 export const SEARCH = {
   MIN_CHARS: 3,
+  DEBOUNCE_MS: 250,
   QUERY_MAX_LEN: 50,
+  RESULT_LIMIT: 10,
   SLOW_THRESHOLD_MS: 2000,
   RECENTS_KEY: 'homepage.home.search.recents',
   RECENTS_MAX: 8,

@@ -5880,6 +5880,17 @@ export type Database = {
         Returns: string;
       };
       get_match_ai_context: { Args: { p_fixture_id: number }; Returns: Json };
+      home_search_entities: {
+        Args: { limit_count?: number; search_text: string };
+        Returns: {
+          id: number;
+          image: string;
+          name: string;
+          rank: number;
+          team_name: string;
+          type: string;
+        }[];
+      };
       normalize_percentage: { Args: { p: number }; Returns: number };
       normalize_rating: { Args: { p: number }; Returns: number };
       recompute_player_aggregates_for_player_team: {

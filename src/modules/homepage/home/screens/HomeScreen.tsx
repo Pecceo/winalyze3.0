@@ -33,6 +33,8 @@ export function HomeScreen() {
     searchQuery,
     setSearchQuery,
     searchResults,
+    searchStatus,
+    searchErrorMessage,
     searching,
     isSlow,
     performSearch,
@@ -216,6 +218,8 @@ export function HomeScreen() {
             onSearchChange={setSearchQuery}
             onSearch={performSearch}
             searchResults={searchResults}
+            searchStatus={searchStatus}
+            searchErrorMessage={searchErrorMessage}
             searching={searching}
             isSlow={isSlow}
             onClear={clearSearch}

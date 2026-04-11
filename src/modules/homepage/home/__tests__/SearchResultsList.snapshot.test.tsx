@@ -7,6 +7,29 @@ import { baseTheme } from '@/core/theme/theme';
 import { SearchResultsList } from '../components/SearchResultsList';
 import type { SearchResult } from '../types';
 
+jest.mock('../hooks/useHomeTokens', () => ({
+  useHomeTokens: () => {
+    const { baseTheme: mockBaseTheme } = jest.requireActual('@/core/theme/theme');
+    return {
+      theme: mockBaseTheme,
+      isTablet: false,
+      layout: {
+        pagePadding: 16,
+        sectionGap: 16,
+        headerGap: 16,
+        cardSize: 140,
+        cardSpacing: 12,
+        snapInterval: 152,
+        searchHeight: 56,
+        searchIconSize: 18,
+        newsAvatar: 40,
+        searchResultsMaxHeight: 320,
+        searchResultImage: 44,
+      },
+    };
+  },
+}));
+
 describe('SearchResultsList snapshot', () => {
   const renderWithTheme = (ui: React.ReactElement) =>
     render(<ThemeProvider theme={baseTheme}>{ui}</ThemeProvider>);
@@ -21,22 +44,16 @@ describe('SearchResultsList snapshot', () => {
         teamName: 'Team One',
         image: undefined,
       } as SearchResult,
-      { id: 'r1', name: 'Ref One', type: 'referee', image: '' } as SearchResult,
     ];
 
     const { getByText } = renderWithTheme(
       <SearchResultsList items={items} onPressItem={jest.fn()} />,
     );
-    const labels = [
-      getByText('Team One').props?.children,
-      getByText('Player One').props?.children,
-      getByText('Ref One').props?.children,
-    ];
+    const labels = [getByText('Team One').props?.children, getByText('Player One').props?.children];
     expect(labels).toMatchInlineSnapshot(`
 [
   "Team One",
   "Player One",
-  "Ref One",
 ]
 `);
   });

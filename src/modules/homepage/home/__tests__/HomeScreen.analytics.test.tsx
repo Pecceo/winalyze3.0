@@ -54,6 +54,8 @@ jest.mock('../hooks', () => ({
     searchQuery: '',
     setSearchQuery: jest.fn(),
     searchResults: [],
+    searchStatus: 'idle',
+    searchErrorMessage: null,
     searching: false,
     isSlow: false,
     performSearch: jest.fn(),

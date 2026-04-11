@@ -38,6 +38,8 @@ describe('getRoster', () => {
   function createClient(params: {
     playersResponse: { data: unknown; error: { code?: string; message: string } | null };
     fallbackResponse?: { data: unknown; error: { code?: string; message: string } | null };
+    countriesResponse?: { data: unknown; error: { code?: string; message: string } | null };
+    positionsResponse?: { data: unknown; error: { code?: string; message: string } | null };
     coachResponse?: { data: unknown; error: { code?: string; message: string } | null };
   }) {
     let playersCalls = 0;
@@ -47,11 +49,18 @@ describe('getRoster', () => {
       return params.fallbackResponse ?? params.playersResponse;
     };
 
-    const playersQuery = {
-      order: jest.fn().mockReturnValue({
-        limit: jest.fn().mockImplementation(() => Promise.resolve(nextPlayersResponse())),
-      }),
+    const playersQuery: { order: jest.Mock; limit: jest.Mock } = {
+      order: jest.fn(),
       limit: jest.fn().mockImplementation(() => Promise.resolve(nextPlayersResponse())),
+    };
+    playersQuery.order.mockImplementation(() => playersQuery);
+
+    const countriesQuery = {
+      in: jest.fn().mockResolvedValue(params.countriesResponse ?? { data: [], error: null }),
+    };
+
+    const positionsQuery = {
+      in: jest.fn().mockResolvedValue(params.positionsResponse ?? { data: [], error: null }),
     };
 
     const coachQuery: { order: jest.Mock; limit: jest.Mock } = {
@@ -63,9 +72,22 @@ describe('getRoster', () => {
     coachQuery.limit.mockResolvedValue(params.coachResponse ?? { data: [], error: null });
 
     const from = jest.fn((table: string) => ({
-      select: jest.fn(() => ({
-        eq: jest.fn(() => (table === 'players' ? playersQuery : coachQuery)),
-      })),
+      select: jest.fn(() => {
+        if (table === 'players') {
+          return {
+            eq: jest.fn(() => playersQuery),
+          };
+        }
+        if (table === 'countries') {
+          return countriesQuery;
+        }
+        if (table === 'type') {
+          return positionsQuery;
+        }
+        return {
+          eq: jest.fn(() => coachQuery),
+        };
+      }),
     }));
 
     return { from } as unknown as SupabaseMock;
@@ -107,38 +129,51 @@ describe('getRoster', () => {
             id: 10,
             display_name: 'Mario Rossi',
             image_path: null,
+            country_id: 1,
             jersey: '9',
             captain: true,
-            country: { name: 'Italy', flag_image: null },
-            position: { name: 'F' },
+            position_id: 4,
           },
           {
             id: '11',
             display_name: 'Gigi',
             image_path: null,
+            country_id: null,
             jersey: null,
             captain: null,
-            country: null,
-            position: { name: 'GK' },
+            position_id: 1,
           },
           {
             id: '12',
             display_name: 'Luca',
             image_path: null,
+            country_id: null,
             jersey: 4,
             captain: null,
-            country: null,
-            position: { name: 'D' },
+            position_id: 2,
           },
           {
             id: '13',
             display_name: 'Marco',
             image_path: null,
+            country_id: null,
             jersey: 6,
             captain: null,
-            country: null,
-            position: { name: 'M' },
+            position_id: 3,
           },
+        ],
+        error: null,
+      },
+      countriesResponse: {
+        data: [{ id: 1, name: 'Italy', flag_image: null }],
+        error: null,
+      },
+      positionsResponse: {
+        data: [
+          { id: 1, name: 'GK' },
+          { id: 2, name: 'D' },
+          { id: 3, name: 'M' },
+          { id: 4, name: 'F' },
         ],
         error: null,
       },
@@ -196,12 +231,16 @@ describe('getRoster', () => {
             id: null,
             display_name: 'Broken',
             image_path: null,
+            country_id: null,
             jersey: null,
             captain: null,
-            country: null,
-            position: { name: 'F' },
+            position_id: 4,
           },
         ],
+        error: null,
+      },
+      positionsResponse: {
+        data: [{ id: 4, name: 'F' }],
         error: null,
       },
     });
@@ -219,5 +258,40 @@ describe('getRoster', () => {
     const { getRoster } = loadGetRoster();
     const res = await getRoster('1', ac.signal);
     expect(res).toEqual({ players: [], coach: null });
+  });
+
+  it('continua a restituire il roster quando i lookup di paese/ruolo falliscono', async () => {
+    mockSupabaseModule(null);
+    const client = createClient({
+      playersResponse: {
+        data: [
+          {
+            id: 10,
+            display_name: 'Mario Rossi',
+            image_path: null,
+            country_id: 1,
+            jersey: '9',
+            captain: true,
+            position_id: 4,
+          },
+        ],
+        error: null,
+      },
+      countriesResponse: {
+        data: null,
+        error: { code: '57014', message: 'timeout' },
+      },
+      positionsResponse: {
+        data: null,
+        error: { code: '57014', message: 'timeout' },
+      },
+    });
+
+    const { getRoster } = loadGetRoster();
+    const res = await getRoster('1', undefined, client);
+    expect(res.players).toHaveLength(1);
+    expect(res.players[0]?.display_name).toBe('Mario Rossi');
+    expect(res.players[0]?.role).toBeNull();
+    expect(res.players[0]?.country).toBeNull();
   });
 });

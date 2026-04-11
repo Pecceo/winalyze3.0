@@ -1,7 +1,7 @@
 // File: src/modules/player/synopsis/__tests__/components.test.tsx
 // Descrizione: Smoke tests per i componenti presentazionali del modulo.
 
-import { render } from '@testing-library/react-native';
+import { fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
 
 import { AppEmptyState, AppErrorState } from '@/shared/ui/states';
@@ -44,17 +44,55 @@ describe('player/synopsis components', () => {
     expect(getByText(/Hello/i)).toBeTruthy();
   });
 
-  it('ProsCons renders two columns', () => {
-    const { getByText } = render(
+  it('ProsCons renders stacked sections and expands details', () => {
+    const { getByText, getByTestId, queryByText } = render(
       <ProsCons
         data={{
-          pros: [{ id: 'p1', title: 'Pro', description: 'Desc' }],
-          cons: [{ id: 'c1', title: 'Con', description: 'Desc' }],
+          pros: [
+            {
+              id: 'p1',
+              title: 'Pro',
+              description: 'Desc',
+              evidence: 'Evidence',
+              confidence: 'high',
+              group: 'finishing',
+            },
+          ],
+          cons: [
+            {
+              id: 'c1',
+              title: 'Con',
+              description: 'Desc con',
+              evidence: 'Evidence con',
+              confidence: 'medium',
+              group: 'security',
+            },
+          ],
+          meta: { matches: 10, minutesAvg: 71 },
         }}
       />,
     );
     expect(getByText('Pro')).toBeTruthy();
     expect(getByText('Con')).toBeTruthy();
+    expect(queryByText('Evidence')).toBeNull();
+    expect(queryByText(/Confidenza/i)).toBeNull();
+    expect(queryByText(/insight ad alto segnale/i)).toBeNull();
+    fireEvent.press(getByTestId('proscons-item-pro-p1'));
+    expect(getByText('Desc')).toBeTruthy();
+    expect(getByText('Evidence')).toBeTruthy();
+  });
+
+  it('ProsCons shows explicit empty reasons', () => {
+    const { getAllByText } = render(
+      <ProsCons
+        data={{
+          pros: [],
+          cons: [],
+          meta: { matches: 4, minutesAvg: 24, emptyReason: 'insufficient_sample' },
+        }}
+      />,
+    );
+    expect(getAllByText(/Campione ancora leggero/i).length).toBeGreaterThan(0);
   });
 
   it('PositionRatingsField renders grid', () => {

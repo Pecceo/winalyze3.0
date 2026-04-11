@@ -29,9 +29,23 @@ export const THRESHOLDS = {
   assists: {
     high: 0.25,
   },
+  expectedGoals: {
+    high: 0.35,
+    low: 0.12,
+  },
+  expectedAssists: {
+    high: 0.18,
+    low: 0.08,
+  },
   keyPasses: {
     high: 1.4,
     low: 0.6,
+  },
+  bigChancesCreated: {
+    high: 0.45,
+  },
+  bigChancesMissed: {
+    high: 0.4,
   },
   shotAccuracy: {
     good: 0.45,
@@ -58,6 +72,20 @@ export const THRESHOLDS = {
   },
   longBallSuccess: {
     good: 0.55,
+  },
+  saves: {
+    high: 3,
+  },
+  cleanSheets: {
+    good: 0.3,
+  },
+  goalsConceded: {
+    good: 1.0,
+    high: 1.5,
+  },
+  preventedGoals: {
+    good: 0.08,
+    low: -0.05,
   },
   passingAccuracy: {
     good: 85,
@@ -92,6 +120,9 @@ export const THRESHOLDS = {
   },
   riskIndex: {
     high: 0.6,
+  },
+  dispossessed: {
+    high: 2.2,
   },
   minutes: {
     stakanovista: 75,

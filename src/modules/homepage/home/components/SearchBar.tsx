@@ -7,7 +7,7 @@ import { Search, X } from 'lucide-react-native';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Keyboard, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import type { TextStyle, ViewStyle } from 'react-native';
-import { Portal, Searchbar, Surface } from 'react-native-paper';
+import { IconButton, Portal, Searchbar, Surface } from 'react-native-paper';
 
 import { track } from '@/src/core/analytics';
 import { isHomeSearchEnabled } from '@/src/core/flags';
@@ -17,7 +17,7 @@ import { SEARCH } from '../constants';
 import { useHomeTokens } from '../hooks/useHomeTokens';
 import { hh } from '../i18n/register';
 import { addRecent, clearRecents, loadRecents } from '../lib/recents';
-import type { SearchResult } from '../types';
+import type { SearchResult, SearchStatus } from '../types';
 
 import { RecentSearchesList } from './RecentSearchesList';
 import { SearchResultsList } from './SearchResultsList';
@@ -27,6 +27,8 @@ interface SearchBarProps {
   onSearchChange: (text: string) => void;
   onSearch: (query: string) => void;
   searchResults: SearchResult[];
+  searchStatus: SearchStatus;
+  searchErrorMessage: string | null;
   searching: boolean;
   isSlow?: boolean;
   onClear: () => void;
@@ -37,6 +39,8 @@ export const SearchBar = ({
   onSearchChange,
   onSearch,
   searchResults,
+  searchStatus,
+  searchErrorMessage,
   searching,
   isSlow,
   onClear,
@@ -52,7 +56,6 @@ export const SearchBar = ({
   const renderSearchIcon = () => (
     <Search size={layout.searchIconSize} color={theme.colors.searchPillText} />
   );
-  const renderClearIcon = () => <X size={layout.searchIconSize} color={theme.colors.searchPillText} />;
 
   useEffect(() => {
     if (focused && searchQuery.length === 0) {
@@ -89,8 +92,7 @@ export const SearchBar = ({
         );
       }
       if (item.type === 'team') router.push(`/team/${item.id}`);
-      else if (item.type === 'player') router.push(`/player/${item.id}`);
-      else if (item.type === 'referee') router.push(`/referee/${item.id}`);
+      else router.push(`/player/${item.id}`);
       onClear();
       setFocused(false);
     },
@@ -100,17 +102,23 @@ export const SearchBar = ({
   const handleChangeText = useCallback(
     (text: string) => {
       onSearchChange(text);
-      if (text.length >= SEARCH.MIN_CHARS) {
-        if (isHomeSearchEnabled()) {
-          logger.info('homepage.home', 'search:submitted', { queryLength: text.length });
-          track('Homepage.Home.Search.Submitted', { queryLength: text.length });
-          onSearch(text);
-        } else {
-          logger.warn('homepage.home', 'search:disabled');
-        }
-      } else if (text.length === 0) {
+      if (text.length === 0) {
         onClear();
+        return;
       }
+
+      if (!isHomeSearchEnabled()) {
+        logger.warn('homepage.home', 'search:disabled');
+        return;
+      }
+
+      const normalizedLength = text.trim().length;
+      if (normalizedLength >= SEARCH.MIN_CHARS) {
+        logger.info('homepage.home', 'search:submitted', { queryLength: normalizedLength });
+        track('Homepage.Home.Search.Submitted', { queryLength: normalizedLength });
+      }
+
+      onSearch(text);
     },
     [onSearchChange, onSearch, onClear],
   );
@@ -132,8 +140,11 @@ export const SearchBar = ({
     onSearch(query);
   }, [onSearch, searchQuery]);
 
+  const trimmedQuery = searchQuery.trim();
+
   const themedStyles = useMemo(() => {
     const next: {
+      clearButton: ViewStyle;
       input: TextStyle;
       overlayBackdrop: ViewStyle;
       overlayContainer: ViewStyle;
@@ -143,6 +154,12 @@ export const SearchBar = ({
       row: ViewStyle;
       searchbar: ViewStyle;
     } = {
+      clearButton: {
+        height: layout.searchHeight - Math.max(theme.spacing.sm, 8),
+        justifyContent: 'center',
+        margin: 0,
+        width: layout.searchHeight - Math.max(theme.spacing.sm, 8),
+      },
       input: {
         paddingLeft: 0,
         paddingVertical: 0,
@@ -203,29 +220,57 @@ export const SearchBar = ({
     return [themedStyles.input, textStyle];
   }, [themedStyles, theme, layout.searchHeight]);
 
+  const renderRightAdornment = useCallback(
+    ({ style, testID }: { color: string; style: { marginRight: number }; testID: string }) => {
+      if (searchQuery.length === 0 || searching) return null;
+
+      return (
+        <IconButton
+          icon={() => (
+            <X size={Math.max(layout.searchIconSize + 6, 24)} color={theme.colors.searchPillText} />
+          )}
+          onPress={onClear}
+          accessibilityLabel={hh('search.clearLabel', 'Cancella ricerca')}
+          testID={`${testID}-clear`}
+          style={[style, themedStyles.clearButton]}
+          rippleColor={theme.colors.glassOverlay}
+        />
+      );
+    },
+    [
+      hh,
+      layout.searchHeight,
+      layout.searchIconSize,
+      onClear,
+      searchQuery.length,
+      searching,
+      theme.colors.glassOverlay,
+      theme.colors.searchPillText,
+      themedStyles.clearButton,
+    ],
+  );
+
   const showResults =
+    searchStatus === 'success' &&
     searchResults.length > 0 &&
-    searchQuery.length >= SEARCH.MIN_CHARS &&
+    trimmedQuery.length >= SEARCH.MIN_CHARS &&
     isHomeSearchEnabled();
   const showSearching =
-    searching &&
-    searchResults.length === 0 &&
-    searchQuery.length >= SEARCH.MIN_CHARS &&
-    isHomeSearchEnabled();
+    searchStatus === 'loading' && trimmedQuery.length >= SEARCH.MIN_CHARS && isHomeSearchEnabled();
   const showNoResults =
-    !searching &&
-    searchResults.length === 0 &&
-    searchQuery.length >= SEARCH.MIN_CHARS &&
-    isHomeSearchEnabled();
-  const showHint = searchQuery.length > 0 && searchQuery.length < SEARCH.MIN_CHARS;
+    searchStatus === 'empty' && trimmedQuery.length >= SEARCH.MIN_CHARS && isHomeSearchEnabled();
+  const showError =
+    searchStatus === 'error' && trimmedQuery.length >= SEARCH.MIN_CHARS && isHomeSearchEnabled();
+  const showHint = searchQuery.length > 0 && trimmedQuery.length < SEARCH.MIN_CHARS;
   const showRecents = focused && searchQuery.length === 0 && recents.length > 0;
-  const showOverlay = focused && (showResults || showSearching || showNoResults || showHint || showRecents);
+  const showOverlay =
+    focused &&
+    (showResults || showSearching || showNoResults || showError || showHint || showRecents);
 
   const overlayLeft = anchor.width > 0 ? anchor.x : layout.pagePadding;
   const overlayWidth =
     anchor.width > 0 ? anchor.width : Math.max(0, screenWidth - layout.pagePadding * 2);
-  const overlayTop =
-    anchor.height > 0 ? anchor.y + anchor.height + theme.spacing.sm : 0;
+  const overlayTop = anchor.height > 0 ? anchor.y + anchor.height + theme.spacing.sm : 0;
   const overlayBlurTop = Math.max(overlayTop - theme.spacing.sm, 0);
   const overlayMaxHeight = Math.max(
     0,
@@ -233,7 +278,10 @@ export const SearchBar = ({
   );
 
   const overlayBlurStyle = useMemo<ViewStyle>(() => ({ top: overlayBlurTop }), [overlayBlurTop]);
-  const overlayBackdropStyle = useMemo<ViewStyle>(() => ({ top: overlayBlurTop }), [overlayBlurTop]);
+  const overlayBackdropStyle = useMemo<ViewStyle>(
+    () => ({ top: overlayBlurTop }),
+    [overlayBlurTop],
+  );
   const overlayDismissStyle = useMemo<ViewStyle>(
     () => ({
       top: overlayBlurTop,
@@ -276,25 +324,20 @@ export const SearchBar = ({
 
   return (
     <View>
-      <View
-        ref={anchorRef}
-        style={themedStyles.row}
-        onLayout={measureAnchor}
-      >
+      <View ref={anchorRef} style={themedStyles.row} onLayout={measureAnchor}>
         <Searchbar
           value={searchQuery}
           onChangeText={handleChangeText}
-          placeholder={hh('search.placeholder', 'Cerca squadre, giocatori...')}
+          placeholder={hh('search.placeholder', 'Cerca squadre o giocatori')}
           placeholderTextColor={theme.colors.searchPillPlaceholder}
           loading={searching}
           icon={renderSearchIcon}
-          clearIcon={searchQuery.length > 0 ? renderClearIcon : undefined}
-          onClearIconPress={searchQuery.length > 0 ? onClear : undefined}
+          right={renderRightAdornment}
           style={searchBarStyle}
           inputStyle={inputStyle}
           testID="home-search-input"
           accessibilityRole="search"
-          accessibilityLabel={hh('search.accessibilityLabel', 'Cerca squadre, giocatori')}
+          accessibilityLabel={hh('search.accessibilityLabel', 'Cerca squadre o giocatori')}
           maxLength={SEARCH.QUERY_MAX_LEN}
           returnKeyType="search"
           onSubmitEditing={handleSubmit}
@@ -327,9 +370,7 @@ export const SearchBar = ({
                 setFocused(false);
               }}
             />
-            <View
-              style={[themedStyles.overlayContainer, overlayContainerStyle]}
-            >
+            <View style={[themedStyles.overlayContainer, overlayContainerStyle]}>
               <BlurView
                 intensity={40}
                 tint={theme.mode === 'dark' ? 'dark' : 'light'}
@@ -352,6 +393,16 @@ export const SearchBar = ({
                             'Ricerca in corso, potrebbe volerci qualche secondo...',
                           )
                         : hh('search.searching', 'Ricerca in corso...')
+                    }
+                  />
+                )}
+                {showError && (
+                  <SearchResultsList
+                    items={[]}
+                    onPressItem={() => undefined}
+                    emptyLabel={
+                      searchErrorMessage ??
+                      hh('search.error', 'Non siamo riusciti a completare la ricerca.')
                     }
                   />
                 )}

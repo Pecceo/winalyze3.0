@@ -88,6 +88,7 @@ describe('player/synopsis services (general)', () => {
                 fixture_id: 11,
                 formation_field: '2:3',
                 team_id: 99,
+                type_id: 11,
                 fixture: {
                   home_team_id: 99,
                   away_team_id: 10,

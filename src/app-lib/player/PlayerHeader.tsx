@@ -162,7 +162,7 @@ export function PlayerHeader() {
     },
     competitionBackdrop: {
       alignItems: 'center',
-      backgroundColor: 'rgba(0, 0, 0, 0.64)',
+      backgroundColor: withAlpha(theme.colors.black, 0.64),
       flex: 1,
       justifyContent: 'center',
       paddingHorizontal: theme.spacing.lg,
@@ -304,7 +304,7 @@ export function PlayerHeader() {
       textAlign: 'center',
     },
     positionRow: {
-      alignItems: 'center',
+      alignItems: 'flex-start',
       flexDirection: 'row',
       justifyContent: 'space-between',
       marginBottom: theme.spacing.xs,
@@ -312,8 +312,11 @@ export function PlayerHeader() {
     positionText: {
       color: textSecondary,
       flex: 1,
+      flexShrink: 1,
       fontSize: theme.fontSizes.sm,
+      lineHeight: theme.fontSizes.sm * 1.3,
       marginRight: theme.spacing.sm,
+      minWidth: 0,
     },
   });
   const backgroundStyle = [
@@ -426,7 +429,7 @@ export function PlayerHeader() {
           </View>
           <View style={styles.headerText}>
             <View style={styles.positionRow}>
-              <Text style={styles.positionText} numberOfLines={1}>
+              <Text style={styles.positionText} numberOfLines={2}>
                 {positionLabel}
               </Text>
               {jerseyLabel ? <Text style={styles.jerseyText}>#{jerseyLabel}</Text> : null}

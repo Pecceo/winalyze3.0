@@ -102,6 +102,9 @@ const DETAILED_POSITION_TRANSLATIONS: Record<
   Record<'it' | 'en' | 'de' | 'fr' | 'es' | 'pt', string>
 > = {
   Goalkeeper: POSITION_TRANSLATIONS.Goalkeeper,
+  Defender: POSITION_TRANSLATIONS.Defender,
+  Midfielder: POSITION_TRANSLATIONS.Midfielder,
+  Attacker: POSITION_TRANSLATIONS.Attacker,
   'Left Back': {
     it: 'Terzino Sinistro',
     en: 'Left Back',
@@ -137,6 +140,14 @@ const DETAILED_POSITION_TRANSLATIONS: Record<
   'Central Midfielder': {
     it: 'Centrocampista Centrale',
     en: 'Central Midfielder',
+    de: 'Zentrales Mittelfeld',
+    fr: 'Milieu central',
+    es: 'Centrocampista central',
+    pt: 'Meio-campista central',
+  },
+  'Central Midfield': {
+    it: 'Centrocampista Centrale',
+    en: 'Central Midfield',
     de: 'Zentrales Mittelfeld',
     fr: 'Milieu central',
     es: 'Centrocampista central',
@@ -197,6 +208,38 @@ const DETAILED_POSITION_TRANSLATIONS: Record<
     fr: 'Deuxième attaquant',
     es: 'Segundo delantero',
     pt: 'Segundo atacante',
+  },
+  Coach: {
+    it: 'Allenatore',
+    en: 'Coach',
+    de: 'Trainer',
+    fr: 'Entraîneur',
+    es: 'Entrenador',
+    pt: 'Treinador',
+  },
+  'Assistant Coach': {
+    it: 'Vice Allenatore',
+    en: 'Assistant Coach',
+    de: 'Co-Trainer',
+    fr: 'Adjoint',
+    es: 'Segundo entrenador',
+    pt: 'Auxiliar tecnico',
+  },
+  'Goalkeeping Coach': {
+    it: 'Allenatore dei Portieri',
+    en: 'Goalkeeping Coach',
+    de: 'Torwarttrainer',
+    fr: 'Entraîneur des gardiens',
+    es: 'Entrenador de porteros',
+    pt: 'Treinador de goleiros',
+  },
+  'Caretaker Manager': {
+    it: 'Allenatore ad interim',
+    en: 'Caretaker Manager',
+    de: 'Interimstrainer',
+    fr: 'Entraîneur intérimaire',
+    es: 'Entrenador interino',
+    pt: 'Treinador interino',
   },
 };
 

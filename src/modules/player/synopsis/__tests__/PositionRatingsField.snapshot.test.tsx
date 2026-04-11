@@ -21,9 +21,9 @@ describe('PositionRatingsField structure', () => {
     getByText('ATTACCO');
     getByText('DIFESA');
     getByText(/posizioni giocate/i);
-    // Conta i contenitori per righe (Animated.View)
+    // Verifica che restino almeno i wrapper animati del campo
     const rows = UNSAFE_getAllByType(Animated.View);
-    expect(rows.length).toBeGreaterThanOrEqual(3);
+    expect(rows.length).toBeGreaterThanOrEqual(2);
   });
 
   it('renders gracefully with empty positions', () => {

@@ -34,7 +34,7 @@ Codice legacy accoppiato, assenza di validazioni runtime, UI statica per posizio
 - TanStack Query con `queryKeys.ts` e servizi validati Zod.
 - Guard Zod nella Screen per i parametri route.
 - Logger/analytics integrati; eventi chiave tracciati.
-- UI: superpoteri con etichette umane; campo posizioni con pitch, marker, highlight, legenda.
+- UI: superpoteri con etichette umane; campo posizioni con pitch verticale, marker su slot tattici normalizzati, legenda.
 
 ---
 
@@ -42,7 +42,7 @@ Codice legacy accoppiato, assenza di validazioni runtime, UI statica per posizio
 
 - Riorganizzazione completa in `src/modules/player/synopsis/*`.
 - Mapping etichette metriche per superpoteri (`constants/statLabels.ts`).
-- Nuova card campo posizioni (`components/PositionRatingsField.tsx`).
+- Nuova card campo posizioni (`components/PositionRatingsField.tsx`) con orientazione verticale e mapping coerente `row:col`.
 - Hook orchestratore (`hooks/usePlayerSynopsis.ts`).
 - Test unitari per services, hook, componenti e screen.
 
@@ -63,7 +63,7 @@ Codice legacy accoppiato, assenza di validazioni runtime, UI statica per posizio
 ## 7) Rischi e Mitigazioni
 
 - Rischio: label incomplete per nuove metriche — Mitigazione: fallback i18n + mappa estendibile.
-- Rischio: posizioni senza rating — Mitigazione: celle trasparenti e legenda.
+- Rischio: stesso ruolo spezzato tra casa/trasferta o parser coordinate incoerente — Mitigazione: normalizzazione away e contratto `formation_field` allineato ai moduli formazioni.
 
 ---
 

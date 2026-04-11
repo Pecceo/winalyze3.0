@@ -179,6 +179,9 @@ export function PlayerSynopsisTabScreen({
       row: r.row,
       col: r.col,
       colCount: r.colCount,
+      rowCount: r.rowCount,
+      displayY: r.displayY,
+      matches: r.matches,
     };
     return acc;
   }, {});
@@ -275,7 +278,7 @@ export function PlayerSynopsisTabScreen({
         <PositionRatingsField
           positions={positionMap}
           error={Boolean(ratings.error)}
-          onRetry={() => ratings.lineupsQuery.refetch()}
+          onRetry={() => ratings.refetch?.()}
         />
 
         {/* Pros & Cons */}

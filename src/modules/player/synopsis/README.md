@@ -136,13 +136,16 @@ Riferimento: `./screens/PlayerSynopsisTabScreen.tsx`
 Riferimento: `./hooks/usePlayerSynopsis.ts`
 
 - `./hooks/usePositionRatings.ts`
-  - Query `lineups` (30 min stale) → tabella `player_lineups` (fixture_id + formation_field).
+  - Query `lineups` (30 min stale) → tabella `lineups` (fixture_id + formation_field + type_id).
   - Query `matchRatings` abilitata solo quando `fixtureIds.length > 0`:
     - queryKey usa `queryKeys.matchRatings(playerId, fixtureIds)` e un hash per accorciare la chiave.
     - `select` filtra rating invalidi (`rating <= 0`).
     - `placeholderData` mantiene dati precedenti.
   - Aggregazione in `PositionRating[]`:
-    - raggruppa per `formation_field` (es. `"2:3"`) e calcola media voto e conteggio partite.
+    - interpreta `formation_field` come `row:col` e supporta anche `schema#row-col` se presente;
+    - ricostruisce `colCount` dalla formazione del fixture (`lineups_home` / `lineups_away`);
+    - normalizza le gare in trasferta specchiando le colonne sulle righe con 3+ slot;
+    - raggruppa per slot tattico normalizzato (`"row:col:colCount"`) e calcola media voto e conteggio partite.
 
 Riferimento: `./hooks/usePositionRatings.ts`
 
@@ -169,10 +172,9 @@ Componenti principali:
     - oppure “nessun superpotere”.
 
 - `./components/PositionRatingsField.tsx`
-  - Render di un campo con griglia 4x5.
-  - Mappa chiave posizione `"row:col"` su testo `"avg (count)"` e colore via `getRatingColor`.
-  - Evidenzia la cella “most played” (count più alto).
-  - Tooltip semplice: tap su “info” e mostra media/partite sotto la griglia.
+  - Render di un campo verticale coerente con le schermate formazioni.
+  - Mappa chiave posizione `"row:col:colCount"` su marker con rating medio e colore via `getRatingColor`.
+  - Posiziona `ATTACCO` in alto e `DIFESA` in basso, usando `row` sull’asse verticale e `col` su quello orizzontale.
 
 - `./components/ProsCons.tsx`
   - Due colonne PRO/CONTRO, con espansione on tap per vedere la descrizione.
@@ -223,7 +225,7 @@ Servizi:
   - output: `number`.
 
 - `./services/getLineups.ts`
-  - source: `player_lineups` (`fixture_id, formation_field`).
+  - source: `lineups` (`fixture_id, formation_field, type_id`) + metadata fixture per modulo casa/trasferta.
   - output: `LineupRow[]`.
 
 - `./services/getMatchRatings.ts`
@@ -264,8 +266,9 @@ Schemi Zod:
   - include metriche “di dettaglio”: contrasti, falli, duelli, dribbling, passaggi, recuperi, palle perse, ecc.
 
 - `LineupRow` (`./services/schemas.ts`)
-  - `formation_field: string` nel formato `"row:col"` (regex)
+  - `formation_field: string` nel formato `"row:col"` (o `"schema#row-col"` se presente)
   - `fixture_id: string`
+  - `type_id: number` per filtrare difensivamente i titolari
 
 - `MatchRatingRow` (`./services/schemas.ts`)
   - `fixture_id: string`

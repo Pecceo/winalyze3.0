@@ -1,21 +1,35 @@
 // File: src/modules/player/synopsis/components/PositionRatingsField.tsx
-// Descrizione: Card che rappresenta il campo da calcio con i marker per posizioni giocate, media voto e conteggio match.
-// Responsabilità: Render del campo, calcolo highlight posizione più giocata, legenda.
+// Descrizione: Card che rappresenta il campo da calcio verticale con i marker per posizioni giocate, media voto e conteggio match.
+// Responsabilità: Render del campo, mapping row/col su coordinate verticali, legenda.
 // Utilizzo: Componente della screen PlayerSynopsisTabScreen.
 
-import React, { useMemo } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import React, { useMemo, useState } from 'react';
+import { View, Text, StyleSheet, Pressable } from 'react-native';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 
 import { t } from '@/core/i18n';
 import { useAppTheme } from '@/core/theme';
 
+import type { PositionMatchSummary } from '../hooks/usePositionRatings';
 import { psy } from '../i18n/register';
 import { getRatingColor, type RatingPalette } from '../utils/field';
 
+import { PositionRoleMatchesModal } from './PositionRoleMatchesModal';
+
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+
 export type PositionAverages = Record<
   string,
-  { avg: number; count: number; row: number; col: number; colCount: number }
+  {
+    avg: number;
+    count: number;
+    row: number;
+    col: number;
+    colCount: number;
+    rowCount?: number;
+    displayY?: number;
+    matches?: PositionMatchSummary[];
+  }
 >;
 
 type Marker = {
@@ -28,6 +42,8 @@ type Marker = {
   row: number;
   col: number;
   colCount: number;
+  rowCount: number;
+  matches: PositionMatchSummary[];
 };
 
 export function PositionRatingsField({
@@ -35,14 +51,12 @@ export function PositionRatingsField({
   error,
   onRetry,
 }: {
-  positions: Record<
-    string,
-    { avg: number; count: number; row: number; col: number; colCount: number }
-  >;
+  positions: PositionAverages;
   error?: boolean;
   onRetry?: () => void;
 }) {
   const theme = useAppTheme();
+  const [selectedMarkerKey, setSelectedMarkerKey] = useState<string | null>(null);
   const ratingPalette = useMemo<RatingPalette>(
     () => ({
       muted: theme.colors.textMuted,
@@ -55,6 +69,7 @@ export function PositionRatingsField({
     [theme],
   );
   const markers = useMemo(() => buildMarkers(positions, ratingPalette), [positions, ratingPalette]);
+  const selectedPosition = selectedMarkerKey ? (positions[selectedMarkerKey] ?? null) : null;
   const positionsCount = Object.keys(positions).length;
   const markerSize = Math.round(theme.spacing['3xl']);
   const borderWidth = StyleSheet.hairlineWidth;
@@ -71,14 +86,14 @@ export function PositionRatingsField({
       borderColor: theme.colors.white,
       borderRadius: 40,
       borderWidth: 2,
-      height: 80,
+      height: 64,
       left: '50%',
-      marginLeft: -40,
-      marginTop: -40,
+      marginLeft: -32,
+      marginTop: -32,
       opacity: lineOpacity,
       position: 'absolute',
       top: '50%',
-      width: 80,
+      width: 64,
     },
     defenseLabel: {
       color: theme.colors.textSecondary,
@@ -88,11 +103,15 @@ export function PositionRatingsField({
       textAlign: 'center',
     },
     field: {
+      alignSelf: 'center',
+      aspectRatio: 2 / 3,
       backgroundColor: theme.colors.surfaceAlt,
       borderRadius: theme.radius.md,
-      height: Math.max(200, Math.round(theme.spacing['8xl'])),
+      maxWidth: 340,
+      minHeight: 260,
       overflow: 'hidden',
       position: 'relative',
+      width: '100%',
     },
     footer: {
       color: theme.colors.textSecondary,
@@ -114,11 +133,29 @@ export function PositionRatingsField({
       justifyContent: 'center',
       marginTop: theme.spacing.sm,
     },
-    leftBox: {
-      borderBottomLeftRadius: theme.radius.md,
-      borderLeftWidth: 0,
-      borderTopLeftRadius: theme.radius.md,
-      left: 0,
+    goalAreaBottom: {
+      alignSelf: 'center',
+      borderColor: theme.colors.white,
+      borderLeftWidth: 2,
+      borderRightWidth: 2,
+      borderTopWidth: 2,
+      bottom: 0,
+      height: '10%',
+      opacity: lineOpacity,
+      position: 'absolute',
+      width: '40%',
+    },
+    goalAreaTop: {
+      alignSelf: 'center',
+      borderBottomWidth: 2,
+      borderColor: theme.colors.white,
+      borderLeftWidth: 2,
+      borderRightWidth: 2,
+      height: '10%',
+      opacity: lineOpacity,
+      position: 'absolute',
+      top: 0,
+      width: '40%',
     },
     marker: {
       alignItems: 'center',
@@ -131,21 +168,36 @@ export function PositionRatingsField({
     markerText: { color: theme.colors.white, fontSize: theme.fontSizes.xs, fontWeight: '700' },
     midLine: {
       backgroundColor: theme.colors.white,
+      height: 2,
+      left: 0,
+      opacity: lineOpacity,
+      position: 'absolute',
+      right: 0,
+      top: '50%',
+    },
+    penaltyBottom: {
+      alignSelf: 'center',
+      borderColor: theme.colors.white,
+      borderLeftWidth: 2,
+      borderRightWidth: 2,
+      borderTopWidth: 2,
       bottom: 0,
-      left: '50%',
+      height: '22%',
+      opacity: lineOpacity,
+      position: 'absolute',
+      width: '70%',
+    },
+    penaltyTop: {
+      alignSelf: 'center',
+      borderBottomWidth: 2,
+      borderColor: theme.colors.white,
+      borderLeftWidth: 2,
+      borderRightWidth: 2,
+      height: '22%',
       opacity: lineOpacity,
       position: 'absolute',
       top: 0,
-      width: 2,
-    },
-    penaltyBox: {
-      borderColor: theme.colors.white,
-      borderWidth: 2,
-      bottom: '25%',
-      opacity: lineOpacity,
-      position: 'absolute',
-      top: '25%',
-      width: 60,
+      width: '70%',
     },
     pitch: {
       borderColor: theme.colors.white,
@@ -157,12 +209,6 @@ export function PositionRatingsField({
       position: 'absolute',
       right: 0,
       top: 0,
-    },
-    rightBox: {
-      borderBottomRightRadius: theme.radius.md,
-      borderRightWidth: 0,
-      borderTopRightRadius: theme.radius.md,
-      right: 0,
     },
     wrapper: {
       backgroundColor: theme.colors.transparent,
@@ -185,13 +231,24 @@ export function PositionRatingsField({
           {/* Center circle */}
           <View style={styles.centerCircle} />
           {/* Penalty boxes */}
-          <View style={[styles.penaltyBox, styles.leftBox]} />
-          <View style={[styles.penaltyBox, styles.rightBox]} />
+          <View style={styles.penaltyTop} />
+          <View style={styles.goalAreaTop} />
+          <View style={styles.penaltyBottom} />
+          <View style={styles.goalAreaBottom} />
         </View>
         {/* Markers overlay */}
         {markers.map((marker) => (
-          <Animated.View
+          <AnimatedPressable
             key={marker.key}
+            testID={`position-marker-${marker.key}`}
+            accessibilityRole={marker.matches.length > 0 ? 'button' : undefined}
+            accessibilityLabel={
+              marker.matches.length > 0
+                ? psy('positions.modal.open', 'Apri partite per questa posizione')
+                : undefined
+            }
+            disabled={marker.matches.length === 0}
+            onPress={() => setSelectedMarkerKey(marker.key)}
             style={[
               styles.marker,
               {
@@ -205,7 +262,7 @@ export function PositionRatingsField({
             entering={FadeInDown.duration(220)}
           >
             <Text style={styles.markerText}>{formatNumber(marker.avg, 1)}</Text>
-          </Animated.View>
+          </AnimatedPressable>
         ))}
       </Animated.View>
       <Text style={styles.defenseLabel}>{psy('positions.defense', 'DIFESA')}</Text>
@@ -227,6 +284,11 @@ export function PositionRatingsField({
             : psy('positions.countMany', '{{count}} posizioni giocate', { count: positionsCount })}
         </Text>
       )}
+      <PositionRoleMatchesModal
+        open={Boolean(selectedPosition)}
+        position={selectedPosition}
+        onClose={() => setSelectedMarkerKey(null)}
+      />
     </Animated.View>
   );
 }
@@ -242,23 +304,19 @@ function formatNumber(num: number | null | undefined, fractionDigits = 2) {
   }
 }
 
-function buildMarkers(
-  positions: Record<
-    string,
-    { avg: number; count: number; row: number; col: number; colCount: number }
-  >,
-  palette: RatingPalette,
-): Marker[] {
-  const verticalPadding = 0.12;
+function buildMarkers(positions: PositionAverages, palette: RatingPalette): Marker[] {
   const sideMargin = 0.1;
-  const totalRows = 5;
-  const rowSpan = (1 - verticalPadding * 2) / totalRows;
+  const fallbackRowCount = Math.max(
+    5,
+    ...Object.values(positions).map((value) => Math.max(1, Math.round(value.row ?? 1))),
+  );
 
   return Object.entries(positions).map(([key, value]) => {
-    const row = Math.min(Math.max(value.row, 1), totalRows);
+    const rowCount = Math.max(value.rowCount ?? fallbackRowCount, 1);
+    const row = Math.min(Math.max(value.row, 1), rowCount);
     const colCount = Math.max(value.colCount || value.col, 1);
     const col = Math.min(Math.max(value.col, 1), colCount);
-    const y = verticalPadding + (totalRows - row + 0.5) * rowSpan;
+    const y = typeof value.displayY === 'number' ? value.displayY : getMarkerY(row, rowCount);
     const x = sideMargin + (col / (colCount + 1)) * (1 - sideMargin * 2);
     return {
       key,
@@ -270,6 +328,29 @@ function buildMarkers(
       row,
       col,
       colCount,
+      rowCount,
+      matches: value.matches ?? [],
     };
   });
 }
+
+function getMarkerY(row: number, rowCount: number) {
+  const anchors = TACTICAL_ROW_ANCHORS[rowCount];
+  if (anchors && anchors[row - 1] !== undefined) {
+    return anchors[row - 1];
+  }
+
+  const verticalPadding = 0.12;
+  const availableHeight = 1 - verticalPadding * 2;
+  const normalizedCenter = (row - 0.5) / rowCount;
+  return verticalPadding + (1 - normalizedCenter) * availableHeight;
+}
+
+const TACTICAL_ROW_ANCHORS: Record<number, number[]> = {
+  1: [0.84],
+  2: [0.74, 0.26],
+  3: [0.84, 0.54, 0.22],
+  4: [0.84, 0.66, 0.46, 0.24],
+  5: [0.85, 0.69, 0.54, 0.35, 0.18],
+  6: [0.86, 0.72, 0.58, 0.43, 0.29, 0.16],
+};

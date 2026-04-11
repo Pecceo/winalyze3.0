@@ -210,20 +210,52 @@ export const GeneralStatsSchema = z.object({
 });
 export type GeneralStats = ZInfer<typeof GeneralStatsSchema>;
 
+const LineupFixtureTeamSchema = z.object({
+  id: z.coerce.number(),
+  name: z
+    .string()
+    .nullable()
+    .optional()
+    .transform((v) => v ?? ''),
+  logo: z.string().nullable().optional(),
+});
+
+const LineupFixtureLeagueSchema = z.object({
+  id: z.coerce.number(),
+  name: z
+    .string()
+    .nullable()
+    .optional()
+    .transform((v) => v ?? ''),
+  logo: z.string().nullable().optional(),
+});
+
 export const LineupRowSchema = z.object({
-  formation_field: z.string().regex(/^[1-9][0-9]*:[1-9][0-9]*$/),
+  formation_field: z.string().regex(/^([1-9][0-9]*:[1-9][0-9]*|.+#[1-9][0-9]*-[1-9][0-9]*)$/),
   fixture_id: z.union([z.string(), z.number()]).transform((v: string | number) => String(v)),
   team_id: z.coerce
     .number()
     .refine((v) => !Number.isNaN(v), { message: 'team_id must be a valid number' }),
+  type_id: z.coerce
+    .number()
+    .refine((v) => !Number.isNaN(v), { message: 'type_id must be a valid number' }),
   fixture: z
     .object({
+      id: z.number().nullable().optional(),
+      date: z.string().nullable().optional(),
+      status: z.string().nullable().optional(),
+      round: z.string().nullable().optional(),
       home_team_id: z.number().nullable().optional(),
       away_team_id: z.number().nullable().optional(),
+      score_home: z.number().nullable().optional(),
+      score_away: z.number().nullable().optional(),
       lineups_home: z.string().nullable().optional(),
       lineups_away: z.string().nullable().optional(),
       league_id: z.number().nullable().optional(),
       season_id: z.number().nullable().optional(),
+      home_team: LineupFixtureTeamSchema.nullable().optional(),
+      away_team: LineupFixtureTeamSchema.nullable().optional(),
+      league: LineupFixtureLeagueSchema.nullable().optional(),
     })
     .nullable()
     .optional(),

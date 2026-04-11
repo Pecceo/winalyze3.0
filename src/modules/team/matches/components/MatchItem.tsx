@@ -36,7 +36,15 @@ function getResult(match: TeamMatch, teamId: string): MatchResult | null {
   return 'D';
 }
 
-export function MatchItem({ match, teamId }: { match: TeamMatch; teamId: string }) {
+export function MatchItem({
+  match,
+  teamId,
+  subtitle,
+}: {
+  match: TeamMatch;
+  teamId: string;
+  subtitle?: string | null;
+}) {
   const router = useRouter();
   const theme = useAppTheme();
   const result = getResult(match, teamId);
@@ -100,6 +108,11 @@ export function MatchItem({ match, teamId }: { match: TeamMatch; teamId: string 
     },
     opponentNameRow: { alignItems: 'center', flexDirection: 'row' },
     opponentRow: { alignItems: 'center', flexDirection: 'row', flex: 1 },
+    opponentSubtitle: {
+      color: theme.colors.textMuted,
+      fontSize: theme.fontSizes.xs,
+      marginTop: 2,
+    },
     resultBorder: {
       bottom: 0,
       left: 0,
@@ -155,6 +168,11 @@ export function MatchItem({ match, teamId }: { match: TeamMatch; teamId: string 
               </Text>
               <Image source={venueIcon} style={styles.venueIcon} contentFit="contain" />
             </View>
+            {subtitle ? (
+              <Text numberOfLines={1} style={styles.opponentSubtitle}>
+                {subtitle}
+              </Text>
+            ) : null}
           </View>
         </View>
         <Text style={[styles.score, match.status !== 'FT' && styles.scoreUpcoming]}>

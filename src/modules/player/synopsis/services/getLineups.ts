@@ -1,6 +1,6 @@
 // File: src/modules/player/synopsis/services/getLineups.ts
 // Descrizione: Recupera le presenze in formazione del giocatore.
-// Responsabilità: Leggere player_lineups, validare per riga con Zod.
+// Responsabilità: Leggere lineups, validare per riga con Zod.
 // Utilizzo: Usato da usePositionRatings.
 
 import { logger } from '@/core/logger/logger';
@@ -42,7 +42,24 @@ export async function getLineups(
         fixture_id,
         formation_field,
         team_id,
-        fixture:fixtures(home_team_id, away_team_id, lineups_home, lineups_away, league_id, season_id)
+        type_id,
+        fixture:fixtures(
+          id,
+          date,
+          status,
+          round,
+          home_team_id,
+          away_team_id,
+          score_home,
+          score_away,
+          lineups_home,
+          lineups_away,
+          league_id,
+          season_id,
+          league:leagues!league_id(id, name, logo),
+          home_team:teams!home_team_id(id, name, logo),
+          away_team:teams!away_team_id(id, name, logo)
+        )
       `,
       )
       .eq('player_id', playerId);

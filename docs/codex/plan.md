@@ -231,3 +231,11 @@
 - Open follow-ups: `none` inside bundle scope; the pre-match compare copy/test mismatch remains outside this bundle's allowed files
 - Next recommended step: `BUNDLE-36 Auth Surface Contracts`
 - Scope notes: Kept the write scope limited to the cited tab layouts, shared navigation/UI helpers, and append-only bundle journals; route visibility and tab behavior stayed unchanged while the installed navigation contracts, shared list wrapper, and bundle-scope lint debt were aligned to the current runtime/tooling surface.
+
+## 2026-04-12 - BUNDLE-36 Post-Completion Plan
+
+- Bundle: `BUNDLE-36 Auth Surface Contracts`
+- Outcome: completed and journaled in `status.md`
+- Open follow-ups: `none` inside bundle scope; remaining repo-wide typecheck failures are outside the auth surface files allowed by this bundle
+- Next recommended step: `BUNDLE-37 Homepage Duels And Compare Contracts`
+- Scope notes: Kept the write scope limited to the touched auth field/button/card wrappers, `RegisterScreen`, `SupabaseAuthProvider`, focused auth tests, and append-only bundle journals; the runtime signup and consent behavior stayed intact while the auth surface contracts were aligned to the current typing and lint expectations.

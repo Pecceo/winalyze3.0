@@ -23,7 +23,26 @@ export function AuthPrimaryButton({
 }: AuthPrimaryButtonProps): React.JSX.Element {
   const theme = useAppTheme();
   const isDisabled = Boolean(disabled || loading);
-  const styles = createStyles(theme, isDisabled);
+  const styles = StyleSheet.create({
+    button: {
+      backgroundColor: isDisabled ? theme.colors.disabled : theme.colors.accent,
+      borderRadius: theme.radius.md,
+    },
+    content: {
+      alignItems: 'center',
+      justifyContent: 'center',
+      minHeight: 52,
+      paddingHorizontal: theme.spacing.lg,
+    },
+    label: {
+      color: theme.colors.accentContrast,
+      letterSpacing: 0.6,
+    },
+    pressed: {
+      opacity: 0.9,
+      transform: [{ scale: 0.99 }],
+    },
+  });
 
   return (
     <Pressable
@@ -45,25 +64,3 @@ export function AuthPrimaryButton({
     </Pressable>
   );
 }
-
-const createStyles = (theme: ReturnType<typeof useAppTheme>, disabled: boolean) =>
-  StyleSheet.create({
-    button: {
-      borderRadius: theme.radius.md,
-      backgroundColor: disabled ? theme.colors.disabled : theme.colors.accent,
-    },
-    content: {
-      minHeight: 52,
-      alignItems: 'center',
-      justifyContent: 'center',
-      paddingHorizontal: theme.spacing.lg,
-    },
-    label: {
-      color: theme.colors.accentContrast,
-      letterSpacing: 0.6,
-    },
-    pressed: {
-      opacity: 0.9,
-      transform: [{ scale: 0.99 }],
-    },
-  });

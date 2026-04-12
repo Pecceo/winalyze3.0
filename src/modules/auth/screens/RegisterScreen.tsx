@@ -52,7 +52,49 @@ export function RegisterScreen(): React.JSX.Element {
   const router = useRouter();
   const auth = useAuth();
   const theme = useAppTheme();
-  const styles = createStyles(theme);
+  const styles = StyleSheet.create({
+    countryDot: {
+      backgroundColor: theme.colors.accent,
+      borderRadius: 5,
+      height: 10,
+      marginRight: theme.spacing.sm,
+      width: 10,
+    },
+    error: {
+      color: theme.colors.danger,
+    },
+    footerHint: {
+      color: theme.colors.textMuted,
+    },
+    footerRow: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      gap: theme.spacing.xs,
+      justifyContent: 'center',
+      marginTop: theme.spacing.sm,
+    },
+    footerText: {
+      color: theme.colors.textMuted,
+      textAlign: 'center',
+    },
+    hint: {
+      color: theme.colors.textMuted,
+      marginBottom: theme.spacing.xs,
+      marginTop: -theme.spacing.sm,
+    },
+    keyboard: {
+      flex: 1,
+      justifyContent: 'center',
+    },
+    linkStrong: {
+      color: theme.colors.accent,
+    },
+    scroll: {
+      flexGrow: 1,
+      justifyContent: 'center',
+      paddingVertical: theme.spacing.lg,
+    },
+  });
   const showPassword = useToggle(false);
   const showConfirmPassword = useToggle(false);
   const countriesQuery = useCountriesQuery();
@@ -366,48 +408,3 @@ export function RegisterScreen(): React.JSX.Element {
     </AuthShell>
   );
 }
-
-const createStyles = (theme: ReturnType<typeof useAppTheme>) =>
-  StyleSheet.create({
-    countryDot: {
-      backgroundColor: theme.colors.accent,
-      borderRadius: 5,
-      height: 10,
-      marginRight: theme.spacing.sm,
-      width: 10,
-    },
-    error: {
-      color: theme.colors.danger,
-    },
-    footerHint: {
-      color: theme.colors.textMuted,
-    },
-    footerRow: {
-      alignItems: 'center',
-      flexDirection: 'row',
-      gap: theme.spacing.xs,
-      justifyContent: 'center',
-      marginTop: theme.spacing.sm,
-    },
-    footerText: {
-      color: theme.colors.textMuted,
-      textAlign: 'center',
-    },
-    hint: {
-      color: theme.colors.textMuted,
-      marginBottom: theme.spacing.xs,
-      marginTop: -theme.spacing.sm,
-    },
-    keyboard: {
-      flex: 1,
-      justifyContent: 'center',
-    },
-    linkStrong: {
-      color: theme.colors.accent,
-    },
-    scroll: {
-      flexGrow: 1,
-      justifyContent: 'center',
-      paddingVertical: theme.spacing.lg,
-    },
-  });

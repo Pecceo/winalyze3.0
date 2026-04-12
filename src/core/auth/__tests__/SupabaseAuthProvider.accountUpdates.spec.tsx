@@ -12,8 +12,11 @@ const mockSetSession = jest.fn();
 const mockUpdateUser = jest.fn();
 const mockResend = jest.fn();
 const mockGetUser = jest.fn();
+const mockSignOut = jest.fn();
 const mockMaybeSingle = jest.fn();
 const mockUnsubscribe = jest.fn();
+const mockBootstrapEnv = jest.fn();
+const fetchMock = jest.fn();
 
 jest.mock('expo-auth-session', () => ({
   makeRedirectUri: ({ path }: { path?: string }) => `winalyze://${path ?? ''}`,
@@ -25,6 +28,10 @@ jest.mock('@/core/i18n', () => ({
 
 jest.mock('@/core/analytics/context', () => ({
   setAnalyticsSession: (...args: unknown[]) => mockSetAnalyticsSession(...args),
+}));
+
+jest.mock('@/core/config/env', () => ({
+  bootstrapEnv: () => mockBootstrapEnv(),
 }));
 
 jest.mock('@/core/logger/logger', () => ({
@@ -52,6 +59,7 @@ jest.mock('@/core/supabase', () => ({
       getSession: (...args: unknown[]) => mockGetSession(...args),
       onAuthStateChange: (...args: unknown[]) => mockOnAuthStateChange(...args),
       setSession: (...args: unknown[]) => mockSetSession(...args),
+      signOut: (...args: unknown[]) => mockSignOut(...args),
       updateUser: (...args: unknown[]) => mockUpdateUser(...args),
       resend: (...args: unknown[]) => mockResend(...args),
       getUser: (...args: unknown[]) => mockGetUser(...args),
@@ -99,8 +107,13 @@ describe('SupabaseAuthProvider account updates', () => {
     mockUpdateUser.mockReset();
     mockResend.mockReset();
     mockGetUser.mockReset();
+    mockSignOut.mockReset();
     mockMaybeSingle.mockReset();
     mockUnsubscribe.mockReset();
+    mockBootstrapEnv.mockReset();
+    fetchMock.mockReset();
+
+    global.fetch = fetchMock as unknown as typeof fetch;
 
     mockGetSession.mockResolvedValue({
       data: { session },
@@ -149,6 +162,19 @@ describe('SupabaseAuthProvider account updates', () => {
       },
       error: null,
     });
+    mockSignOut.mockResolvedValue({ error: null });
+    mockBootstrapEnv.mockReturnValue({
+      EXPO_PUBLIC_SUPABASE_URL: 'https://example.supabase.co',
+      EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'publishable-key',
+    });
+    fetchMock.mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        deletedUserId: 'user-1',
+        confirmationEmailSent: false,
+        confirmationEmailBlocked: 'mail_provider_missing',
+      }),
+    });
   });
 
   it('updates password and email without requiring a manual session refresh helper', async () => {
@@ -180,5 +206,35 @@ describe('SupabaseAuthProvider account updates', () => {
       options: { emailRedirectTo: 'winalyze://auth/confirm' },
     });
     expect(mockGetUser).toHaveBeenCalledTimes(1);
+  });
+
+  it('calls delete-account with string headers and clears the local session', async () => {
+    const { getByTestId } = render(
+      <SupabaseAuthProvider>
+        <Harness />
+      </SupabaseAuthProvider>,
+    );
+
+    await waitFor(() => expect(getByTestId('provider-state').props.children).toBe('ready'));
+
+    expect(latestAuth).not.toBeNull();
+
+    await act(async () => {
+      await latestAuth?.deleteAccount('ELIMINA');
+    });
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      'https://example.supabase.co/functions/v1/delete-account',
+      expect.objectContaining({
+        method: 'POST',
+        headers: {
+          Authorization: 'Bearer token',
+          apikey: 'publishable-key',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ confirmation: 'ELIMINA' }),
+      }),
+    );
+    expect(mockSignOut).toHaveBeenCalledWith({ scope: 'local' });
   });
 });

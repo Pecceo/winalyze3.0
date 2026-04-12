@@ -6,11 +6,12 @@ import { StyleSheet, TextInput, View } from 'react-native';
 
 import { Text, useAppTheme } from '@/core/theme';
 
-type AuthTextFieldProps = {
+export type AuthTextFieldProps = {
   label: string;
   placeholder?: string;
   value: string;
   onChangeText: (value: string) => void;
+  onFocus?: () => void;
   onBlur?: () => void;
   error?: string | null;
   keyboardType?: 'default' | 'email-address' | 'number-pad';
@@ -28,6 +29,7 @@ export function AuthTextField({
   placeholder,
   value,
   onChangeText,
+  onFocus,
   onBlur,
   error,
   keyboardType = 'default',
@@ -40,42 +42,7 @@ export function AuthTextField({
   autoComplete,
 }: AuthTextFieldProps): React.JSX.Element {
   const theme = useAppTheme();
-  const styles = createStyles(theme, Boolean(error));
-
-  return (
-    <View style={styles.container}>
-      <Text variant="label" style={styles.label}>
-        {label}
-      </Text>
-      <View style={styles.inputWrap}>
-        {leftAccessory ? <View style={styles.accessoryLeft}>{leftAccessory}</View> : null}
-        <TextInput
-          style={styles.input}
-          placeholder={placeholder}
-          placeholderTextColor={theme.colors.textMuted}
-          value={value}
-          onChangeText={onChangeText}
-          onBlur={onBlur}
-          keyboardType={keyboardType}
-          autoCapitalize={autoCapitalize}
-          secureTextEntry={secureTextEntry}
-          accessibilityLabel={accessibilityLabel ?? label}
-          textContentType={textContentType}
-          autoComplete={autoComplete}
-        />
-        {rightAccessory ? <View style={styles.accessoryRight}>{rightAccessory}</View> : null}
-      </View>
-      {error ? (
-        <Text variant="caption" style={styles.error}>
-          {error}
-        </Text>
-      ) : null}
-    </View>
-  );
-}
-
-const createStyles = (theme: ReturnType<typeof useAppTheme>, hasError: boolean) =>
-  StyleSheet.create({
+  const styles = StyleSheet.create({
     accessoryLeft: {
       marginRight: theme.spacing.sm,
     },
@@ -97,7 +64,7 @@ const createStyles = (theme: ReturnType<typeof useAppTheme>, hasError: boolean) 
     inputWrap: {
       alignItems: 'center',
       backgroundColor: theme.colors.surfaceAlt,
-      borderColor: hasError ? theme.colors.danger : theme.colors.border,
+      borderColor: error ? theme.colors.danger : theme.colors.border,
       borderRadius: theme.radius.md,
       borderWidth: 1,
       flexDirection: 'row',
@@ -110,3 +77,36 @@ const createStyles = (theme: ReturnType<typeof useAppTheme>, hasError: boolean) 
       textTransform: 'uppercase',
     },
   });
+
+  return (
+    <View style={styles.container}>
+      <Text variant="label" style={styles.label}>
+        {label}
+      </Text>
+      <View style={styles.inputWrap}>
+        {leftAccessory ? <View style={styles.accessoryLeft}>{leftAccessory}</View> : null}
+        <TextInput
+          style={styles.input}
+          placeholder={placeholder}
+          placeholderTextColor={theme.colors.textMuted}
+          value={value}
+          onChangeText={onChangeText}
+          onFocus={onFocus}
+          onBlur={onBlur}
+          keyboardType={keyboardType}
+          autoCapitalize={autoCapitalize}
+          secureTextEntry={secureTextEntry}
+          accessibilityLabel={accessibilityLabel ?? label}
+          textContentType={textContentType}
+          autoComplete={autoComplete}
+        />
+        {rightAccessory ? <View style={styles.accessoryRight}>{rightAccessory}</View> : null}
+      </View>
+      {error ? (
+        <Text variant="caption" style={styles.error}>
+          {error}
+        </Text>
+      ) : null}
+    </View>
+  );
+}

@@ -623,15 +623,18 @@ export function SupabaseAuthProvider({ children }: { children: React.ReactNode }
         }
 
         const env = bootstrapEnv();
+        const headers: Record<string, string> = {
+          Authorization: `Bearer ${session.access_token}`,
+          'Content-Type': 'application/json',
+        };
+        if (env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
+          headers.apikey = env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+        }
         const response = await fetch(
           `${env.EXPO_PUBLIC_SUPABASE_URL}/functions/v1/delete-account`,
           {
             method: 'POST',
-            headers: {
-              Authorization: `Bearer ${session.access_token}`,
-              apikey: env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
-              'Content-Type': 'application/json',
-            },
+            headers,
             body: JSON.stringify({ confirmation }),
           },
         );

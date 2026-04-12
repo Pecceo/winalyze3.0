@@ -14,7 +14,30 @@ type AuthCardProps = {
 
 export function AuthCard({ title, subtitle, children }: AuthCardProps): React.JSX.Element {
   const theme = useAppTheme();
-  const styles = createStyles(theme);
+  const styles = StyleSheet.create({
+    card: {
+      backgroundColor: theme.colors.surface,
+      borderColor: theme.colors.border,
+      borderRadius: theme.radius.lg,
+      borderWidth: 1,
+      elevation: 6,
+      padding: theme.spacing.xl,
+      shadowColor: theme.colors.black,
+      shadowOffset: { width: 0, height: 18 },
+      shadowOpacity: 0.18,
+      shadowRadius: 30,
+    },
+    content: {
+      gap: theme.spacing.md,
+    },
+    subtitle: {
+      marginBottom: theme.spacing.lg,
+    },
+    title: {
+      fontSize: theme.fontSizes.display,
+      marginBottom: theme.spacing.xs,
+    },
+  });
 
   return (
     <View style={styles.card}>
@@ -30,29 +53,3 @@ export function AuthCard({ title, subtitle, children }: AuthCardProps): React.JS
     </View>
   );
 }
-
-const createStyles = (theme: ReturnType<typeof useAppTheme>) =>
-  StyleSheet.create({
-    card: {
-      backgroundColor: theme.colors.surface,
-      borderRadius: theme.radius.lg,
-      padding: theme.spacing.xl,
-      borderWidth: 1,
-      borderColor: theme.colors.border,
-      shadowColor: theme.colors.black,
-      shadowOpacity: 0.18,
-      shadowOffset: { width: 0, height: 18 },
-      shadowRadius: 30,
-      elevation: 6,
-    },
-    title: {
-      fontSize: theme.fontSizes.display,
-      marginBottom: theme.spacing.xs,
-    },
-    subtitle: {
-      marginBottom: theme.spacing.lg,
-    },
-    content: {
-      gap: theme.spacing.md,
-    },
-  });

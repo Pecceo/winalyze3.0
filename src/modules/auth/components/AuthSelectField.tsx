@@ -28,8 +28,46 @@ export function AuthSelectField({
   accessibilityLabel,
 }: AuthSelectFieldProps): React.JSX.Element {
   const theme = useAppTheme();
-  const styles = createStyles(theme, Boolean(error));
-  const display = value && value.trim().length > 0 ? value : placeholder ?? '';
+  const styles = StyleSheet.create({
+    accessoryLeft: {
+      marginRight: theme.spacing.sm,
+    },
+    accessoryRight: {
+      marginLeft: theme.spacing.sm,
+    },
+    container: {
+      gap: theme.spacing.xs,
+    },
+    error: {
+      color: theme.colors.danger,
+    },
+    inputWrap: {
+      alignItems: 'center',
+      backgroundColor: theme.colors.surfaceAlt,
+      borderColor: error ? theme.colors.danger : theme.colors.border,
+      borderRadius: theme.radius.md,
+      borderWidth: 1,
+      flexDirection: 'row',
+      minHeight: 52,
+      paddingHorizontal: theme.spacing.md,
+    },
+    label: {
+      color: theme.colors.textSecondary,
+      letterSpacing: 0.4,
+      textTransform: 'uppercase',
+    },
+    placeholder: {
+      color: theme.colors.textMuted,
+    },
+    pressed: {
+      opacity: 0.9,
+    },
+    value: {
+      color: theme.colors.textPrimary,
+      flex: 1,
+    },
+  });
+  const display = value && value.trim().length > 0 ? value : (placeholder ?? '');
 
   return (
     <View style={styles.container}>
@@ -56,44 +94,3 @@ export function AuthSelectField({
     </View>
   );
 }
-
-const createStyles = (theme: ReturnType<typeof useAppTheme>, hasError: boolean) =>
-  StyleSheet.create({
-    container: {
-      gap: theme.spacing.xs,
-    },
-    label: {
-      color: theme.colors.textSecondary,
-      textTransform: 'uppercase',
-      letterSpacing: 0.4,
-    },
-    inputWrap: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      borderRadius: theme.radius.md,
-      borderWidth: 1,
-      borderColor: hasError ? theme.colors.danger : theme.colors.border,
-      backgroundColor: theme.colors.surfaceAlt,
-      paddingHorizontal: theme.spacing.md,
-      minHeight: 52,
-    },
-    value: {
-      flex: 1,
-      color: theme.colors.textPrimary,
-    },
-    placeholder: {
-      color: theme.colors.textMuted,
-    },
-    accessoryLeft: {
-      marginRight: theme.spacing.sm,
-    },
-    accessoryRight: {
-      marginLeft: theme.spacing.sm,
-    },
-    error: {
-      color: theme.colors.danger,
-    },
-    pressed: {
-      opacity: 0.9,
-    },
-  });

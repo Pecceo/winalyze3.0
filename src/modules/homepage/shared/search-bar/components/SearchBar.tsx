@@ -2,18 +2,39 @@ import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { Search, X } from 'lucide-react-native';
 import React from 'react';
-import { View, TextInput, TouchableOpacity, Text, FlatList, ActivityIndicator } from 'react-native';
+import {
+  ActivityIndicator,
+  FlatList,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 
 import type { SearchResult } from '../types';
 
-interface SearchBarProps {
+const SEARCH_BAR_COLORS = {
+  emptyText: '#E0E0E0',
+  overlay: '#272C32',
+  overlayShadow: '#000',
+  primaryText: '#ffffff',
+  resultDivider: 'rgba(255, 255, 255, 0.1)',
+  searchFieldBg: 'rgba(255, 255, 255, 0.1)',
+  searchFieldBorder: 'rgba(255, 255, 255, 0.2)',
+  searchPlaceholder: 'rgba(255, 255, 255, 0.6)',
+} as const;
+
+const SEARCH_RESULTS_SHADOW_OFFSET = { width: 0, height: 2 } as const;
+
+type SearchBarProps = {
   searchQuery: string;
   onSearchChange: (text: string) => void;
   onSearch: (query: string) => void;
   searchResults: SearchResult[];
   searching: boolean;
   onClear: () => void;
-}
+};
 
 export const SearchBar = ({
   searchQuery,
@@ -36,40 +57,25 @@ export const SearchBar = ({
     onClear();
   };
 
+  const renderResultType = (item: SearchResult) => {
+    if (item.type === 'team') {
+      return 'Squadra';
+    }
+    if (item.type === 'player') {
+      return 'Giocatore';
+    }
+    return 'Arbitro';
+  };
+
   return (
     <View>
-      {/* Search Input and Compare Teams Button */}
-      <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: 12,
-        }}
-      >
-        {/* Search Input - Shortened */}
-        <View
-          style={{
-            flex: 1,
-            flexDirection: 'row',
-            alignItems: 'center',
-            backgroundColor: 'rgba(255, 255, 255, 0.1)',
-            borderRadius: 25,
-            paddingHorizontal: 16,
-            paddingVertical: 8,
-            borderWidth: 1,
-            borderColor: 'rgba(255, 255, 255, 0.2)',
-          }}
-        >
-          <Search size={20} color="#ffffff" />
+      <View style={styles.controlsRow}>
+        <View style={styles.searchInputContainer}>
+          <Search size={20} color={SEARCH_BAR_COLORS.primaryText} />
           <TextInput
-            style={{
-              flex: 1,
-              marginLeft: 8,
-              fontSize: 16,
-              color: '#ffffff',
-            }}
+            style={styles.searchInput}
             placeholder="Cerca squadre, giocatori o arbitri..."
-            placeholderTextColor="rgba(255, 255, 255, 0.6)"
+            placeholderTextColor={SEARCH_BAR_COLORS.searchPlaceholder}
             value={searchQuery}
             onChangeText={(text: string) => {
               onSearchChange(text);
@@ -80,62 +86,44 @@ export const SearchBar = ({
               }
             }}
           />
-          {searching && (
-            <ActivityIndicator size="small" color="#ffffff" style={{ marginRight: 8 }} />
-          )}
-          {searchQuery.length > 0 && (
+          {searching ? (
+            <ActivityIndicator
+              size="small"
+              color={SEARCH_BAR_COLORS.primaryText}
+              style={styles.searchingIndicator}
+            />
+          ) : null}
+          {searchQuery.length > 0 ? (
             <TouchableOpacity onPress={onClear} accessibilityLabel="Cancella ricerca">
-              <X size={20} color="#ffffff" />
+              <X size={20} color={SEARCH_BAR_COLORS.primaryText} />
             </TouchableOpacity>
-          )}
+          ) : null}
         </View>
 
-        {/* Compare Teams Button */}
         <TouchableOpacity
           onPress={() => router.push('/compare')}
-          style={{
-            padding: 0,
-          }}
+          style={styles.compareButton}
           accessibilityLabel="Confronta Squadre"
         >
           <Image
             source={{ uri: 'https://i.ibb.co/Z6VCmGG4/CONFRONTA-SQUADRE.png' }}
-            style={{
-              width: 36,
-              height: 36,
-            }}
+            style={styles.compareButtonImage}
             resizeMode="contain"
           />
         </TouchableOpacity>
       </View>
 
-      {/* Search Results */}
-      {searchResults.length > 0 && searchQuery.length >= 3 && (
-        <View
-          style={{
-            backgroundColor: '#272C32',
-            borderRadius: 8,
-            marginTop: 8,
-            maxHeight: 320,
-            shadowColor: '#000',
-            shadowOffset: { width: 0, height: 2 },
-            shadowOpacity: 0.25,
-            shadowRadius: 3.84,
-            elevation: 5,
-          }}
-        >
+      {searchResults.length > 0 && searchQuery.length >= 3 ? (
+        <View style={styles.resultsCard}>
           <FlatList
             data={searchResults}
             keyExtractor={(item: SearchResult) => `${item.type}-${item.id}`}
             renderItem={({ item, index }: { item: SearchResult; index: number }) => (
               <TouchableOpacity
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  padding: 12,
-                  borderBottomWidth: index < searchResults.length - 1 ? 1 : 0,
-                  borderBottomColor: 'rgba(255, 255, 255, 0.1)',
-                }}
+                style={[
+                  styles.resultRow,
+                  index === searchResults.length - 1 ? styles.resultRowLast : null,
+                ]}
                 onPress={() => handleResultPress(item)}
               >
                 <Image
@@ -143,50 +131,106 @@ export const SearchBar = ({
                     uri:
                       item.image || `https://api.dicebear.com/7.x/avataaars/svg?seed=${item.name}`,
                   }}
-                  style={{ width: 40, height: 40, borderRadius: 20 }}
+                  style={styles.resultImage}
                   contentFit="contain"
                 />
-                <View style={{ marginLeft: 12, flex: 1 }}>
-                  <Text
-                    style={{
-                      color: '#ffffff',
-                      fontWeight: 'bold',
-                      fontSize: 16,
-                    }}
-                  >
-                    {item.name}
-                  </Text>
-                  <Text style={{ color: '#E0E0E0', fontSize: 12, marginTop: 2 }}>
-                    {item.type === 'team'
-                      ? 'Squadra'
-                      : item.type === 'player'
-                        ? 'Giocatore'
-                        : 'Arbitro'}
-                  </Text>
+                <View style={styles.resultContent}>
+                  <Text style={styles.resultName}>{item.name}</Text>
+                  <Text style={styles.resultType}>{renderResultType(item)}</Text>
                 </View>
               </TouchableOpacity>
             )}
           />
         </View>
-      )}
+      ) : null}
 
-      {!searching && searchResults.length === 0 && searchQuery.length >= 3 && (
-        <View
-          style={{
-            backgroundColor: '#272C32',
-            borderRadius: 8,
-            marginTop: 8,
-            padding: 16,
-            shadowColor: '#000',
-            shadowOffset: { width: 0, height: 2 },
-            shadowOpacity: 0.25,
-            shadowRadius: 3.84,
-            elevation: 5,
-          }}
-        >
-          <Text style={{ textAlign: 'center', color: '#E0E0E0' }}>Nessun risultato trovato</Text>
+      {!searching && searchResults.length === 0 && searchQuery.length >= 3 ? (
+        <View style={[styles.resultsCard, styles.emptyCard]}>
+          <Text style={styles.emptyText}>Nessun risultato trovato</Text>
         </View>
-      )}
+      ) : null}
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  compareButton: {
+    padding: 0,
+  },
+  compareButtonImage: {
+    height: 36,
+    width: 36,
+  },
+  controlsRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 12,
+  },
+  emptyCard: {
+    padding: 16,
+  },
+  emptyText: {
+    color: SEARCH_BAR_COLORS.emptyText,
+    textAlign: 'center',
+  },
+  resultContent: {
+    flex: 1,
+    marginLeft: 12,
+  },
+  resultImage: {
+    borderRadius: 20,
+    height: 40,
+    width: 40,
+  },
+  resultName: {
+    color: SEARCH_BAR_COLORS.primaryText,
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+  resultRow: {
+    alignItems: 'center',
+    borderBottomColor: SEARCH_BAR_COLORS.resultDivider,
+    borderBottomWidth: 1,
+    flexDirection: 'row',
+    padding: 12,
+  },
+  resultRowLast: {
+    borderBottomWidth: 0,
+  },
+  resultType: {
+    color: SEARCH_BAR_COLORS.emptyText,
+    fontSize: 12,
+    marginTop: 2,
+  },
+  resultsCard: {
+    backgroundColor: SEARCH_BAR_COLORS.overlay,
+    borderRadius: 8,
+    elevation: 5,
+    marginTop: 8,
+    maxHeight: 320,
+    shadowColor: SEARCH_BAR_COLORS.overlayShadow,
+    shadowOffset: SEARCH_RESULTS_SHADOW_OFFSET,
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+  },
+  searchInput: {
+    color: SEARCH_BAR_COLORS.primaryText,
+    flex: 1,
+    fontSize: 16,
+    marginLeft: 8,
+  },
+  searchInputContainer: {
+    alignItems: 'center',
+    backgroundColor: SEARCH_BAR_COLORS.searchFieldBg,
+    borderColor: SEARCH_BAR_COLORS.searchFieldBorder,
+    borderRadius: 25,
+    borderWidth: 1,
+    flex: 1,
+    flexDirection: 'row',
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+  },
+  searchingIndicator: {
+    marginRight: 8,
+  },
+});

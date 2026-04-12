@@ -12,6 +12,7 @@ import { PlayerTabFrame } from '@/app-lib/player/PlayerTabFrame';
 import { PlayerFormTabScreen } from '@/modules/player/form/screens/PlayerFormTabScreen';
 
 const Params = z.object({ id: z.string().min(1) });
+const EMPTY_MESSAGE_COLOR = '#E0E0E0';
 
 export default function PlayerFormRoute() {
   const player = usePlayerContext();
@@ -38,5 +39,5 @@ export default function PlayerFormRoute() {
 
 const styles = StyleSheet.create({
   center: { alignItems: 'center', flex: 1, justifyContent: 'center' },
-  message: { color: '#E0E0E0' },
+  message: { color: EMPTY_MESSAGE_COLOR },
 });

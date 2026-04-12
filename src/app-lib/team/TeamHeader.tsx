@@ -37,6 +37,8 @@ const withAlpha = (hex: string, alpha: number): string => {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 };
 
+const TEAM_HEADER_BACKDROP = 'rgba(0, 0, 0, 0.64)';
+
 export function TeamHeader() {
   const team = useTeamContext();
   const teamData = team?.teamData;
@@ -103,7 +105,7 @@ export function TeamHeader() {
   const styles = StyleSheet.create({
     competitionBackdrop: {
       alignItems: 'center',
-      backgroundColor: 'rgba(0, 0, 0, 0.64)',
+      backgroundColor: TEAM_HEADER_BACKDROP,
       flex: 1,
       justifyContent: 'center',
       paddingHorizontal: theme.spacing.lg,

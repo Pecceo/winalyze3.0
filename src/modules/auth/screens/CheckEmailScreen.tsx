@@ -3,7 +3,7 @@
 
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 
 import { Text, useAppTheme } from '@/core/theme';
 
@@ -52,18 +52,17 @@ export function CheckEmailScreen(): React.JSX.Element {
   );
 }
 
-const createStyles = (theme: ReturnType<typeof useAppTheme>) =>
-  StyleSheet.create({
-    footerText: {
-      color: theme.colors.textMuted,
-      textAlign: 'center',
-    },
-    keyboard: {
-      flex: 1,
-      justifyContent: 'center',
-    },
-    scroll: {
-      flexGrow: 1,
-      justifyContent: 'center',
-    },
-  });
+const createStyles = (theme: ReturnType<typeof useAppTheme>) => ({
+  footerText: {
+    color: theme.colors.textMuted,
+    textAlign: 'center',
+  },
+  keyboard: {
+    flex: 1,
+    justifyContent: 'center',
+  },
+  scroll: {
+    flexGrow: 1,
+    justifyContent: 'center',
+  },
+});

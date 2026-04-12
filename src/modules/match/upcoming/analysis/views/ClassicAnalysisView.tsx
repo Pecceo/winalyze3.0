@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { ChevronDown, ChevronUp } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 
 import { getLocale } from '@/core/i18n';
 import { Text, useAppTheme } from '@/core/theme';
@@ -649,7 +649,7 @@ function SettlementCard({ teamId, item }: SettlementCardProps) {
 
 const createStyles = (theme: ReturnType<typeof useAppTheme>) => {
   const storySize = Math.round(theme.spacing['6xl']);
-  return StyleSheet.create({
+  return {
     badge: {
       alignItems: 'center',
       borderRadius: theme.radius.pill,
@@ -901,5 +901,5 @@ const createStyles = (theme: ReturnType<typeof useAppTheme>) => {
       gap: theme.spacing.sm,
       justifyContent: 'center',
     },
-  });
+  };
 };

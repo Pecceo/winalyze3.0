@@ -263,3 +263,11 @@
 - Open follow-ups: `none` inside bundle scope; the remaining repo-wide typecheck failures stay confined to `src/core/__tests__/queryClient.persistence.test.ts`, `src/modules/homepage/today/__tests__/persist.spec.ts`, and `src/modules/leagues/referee/__tests__/useReferees.test.tsx`
 - Next recommended step: review the remaining release-audit backlog and choose the next explicit bundle outside the team/player cluster
 - Scope notes: Kept the write scope limited to the touched `src/modules/team/**` and `src/modules/player/**` contract/test surfaces plus append-only bundle journals; no unrelated navigation/auth/homepage cleanup or Supabase schema regeneration work was pulled into this bundle.
+
+## 2026-04-12 - BUNDLE-40 Post-Completion Plan
+
+- Bundle: `BUNDLE-40 Zero Warning Sweep`
+- Outcome: completed and journaled in `status.md`
+- Open follow-ups: `none` inside bundle scope; repo-wide lint is now green and no additional warning cleanup remains for the files touched by this bundle
+- Next recommended step: review the remaining release-audit backlog and choose the next explicit bundle outside the lint-zeroing sweep
+- Scope notes: Kept the write scope limited to lint-reported `app/**` and `src/**` files plus append-only bundle journals; no lint rule was disabled and no broader runtime redesign was introduced beyond lint-safe refactors.

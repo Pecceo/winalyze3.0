@@ -7,6 +7,8 @@ import { useTeamContext } from '@/app-lib/team/TeamContext';
 import { TeamTabFrame } from '@/app-lib/team/TeamTabFrame';
 import { TeamStatisticsTabScreen } from '@/modules/team/statistics';
 
+const EMPTY_MESSAGE_COLOR = '#E0E0E0';
+
 export default function StatisticsRoute() {
   const team = useTeamContext();
   const { id } = useLocalSearchParams();
@@ -30,5 +32,5 @@ export default function StatisticsRoute() {
 
 const styles = StyleSheet.create({
   center: { alignItems: 'center', flex: 1, justifyContent: 'center' },
-  message: { color: '#E0E0E0' },
+  message: { color: EMPTY_MESSAGE_COLOR },
 });

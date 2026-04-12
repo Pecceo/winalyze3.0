@@ -4,7 +4,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import React from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
-import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
+import { Defs, RadialGradient, Rect, Stop, Svg } from 'react-native-svg';
 
 import { useAppTheme } from '@/core/theme';
 
@@ -24,11 +24,7 @@ export function AppBackground({ children }: AppBackgroundProps) {
     <View style={[styles.root, { backgroundColor: theme.colors.appBackgroundBase }]}>
       <View pointerEvents="none" style={StyleSheet.absoluteFill}>
         <LinearGradient
-          colors={[
-            theme.colors.appBackgroundBase,
-            theme.colors.surface,
-            theme.colors.surfaceAlt,
-          ]}
+          colors={[theme.colors.appBackgroundBase, theme.colors.surface, theme.colors.surfaceAlt]}
           start={{ x: 0.1, y: 0 }}
           end={{ x: 0.9, y: 1 }}
           style={StyleSheet.absoluteFill}
@@ -45,8 +41,16 @@ export function AppBackground({ children }: AppBackgroundProps) {
               <Stop offset="0" stopColor={theme.colors.appGlow} stopOpacity={0} />
               <Stop offset="0.48" stopColor={theme.colors.appGlow} stopOpacity={0} />
               <Stop offset="0.62" stopColor={theme.colors.appGlow} stopOpacity={arcOpacitySoft} />
-              <Stop offset="0.74" stopColor={theme.colors.appGlowAlt} stopOpacity={arcOpacityStrong} />
-              <Stop offset="0.86" stopColor={theme.colors.appGlowAlt} stopOpacity={arcOpacitySoft} />
+              <Stop
+                offset="0.74"
+                stopColor={theme.colors.appGlowAlt}
+                stopOpacity={arcOpacityStrong}
+              />
+              <Stop
+                offset="0.86"
+                stopColor={theme.colors.appGlowAlt}
+                stopOpacity={arcOpacitySoft}
+              />
               <Stop offset="1" stopColor={theme.colors.appGlowAlt} stopOpacity={0} />
             </RadialGradient>
             <RadialGradient
@@ -60,7 +64,11 @@ export function AppBackground({ children }: AppBackgroundProps) {
               <Stop offset="0.45" stopColor={theme.colors.appGlowAlt} stopOpacity={0} />
               <Stop offset="0.6" stopColor={theme.colors.appGlow} stopOpacity={arcOpacitySoft} />
               <Stop offset="0.74" stopColor={theme.colors.appGlow} stopOpacity={arcOpacityStrong} />
-              <Stop offset="0.88" stopColor={theme.colors.appGlowAlt} stopOpacity={arcOpacitySoft} />
+              <Stop
+                offset="0.88"
+                stopColor={theme.colors.appGlowAlt}
+                stopOpacity={arcOpacitySoft}
+              />
               <Stop offset="1" stopColor={theme.colors.appGlowAlt} stopOpacity={0} />
             </RadialGradient>
             <RadialGradient

@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { useMatchContext } from '@/app-lib/match/MatchContext';
 import { MatchTabFrame } from '@/app-lib/match/MatchTabFrame';
@@ -11,11 +11,10 @@ export default function OfficialsTab() {
   const matchData = match?.matchData;
   const theme = useAppTheme();
   const styles = useMemo(
-    () =>
-      StyleSheet.create({
-        center: { alignItems: 'center', flex: 1, justifyContent: 'center' },
-        message: { color: theme.colors.textPrimary },
-      }),
+    () => ({
+      center: { alignItems: 'center', flex: 1, justifyContent: 'center' },
+      message: { color: theme.colors.textPrimary },
+    }),
     [theme],
   );
   return (

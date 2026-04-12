@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { ArrowLeft } from 'lucide-react-native';
 import React, { useMemo } from 'react';
-import { ScrollView, StyleSheet, TouchableOpacity } from 'react-native';
+import { ScrollView, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Text, useAppTheme } from '@/core/theme';
@@ -11,23 +11,22 @@ export default function ResponsibleScreen() {
   const router = useRouter();
 
   const styles = useMemo(
-    () =>
-      StyleSheet.create({
-        backButton: {
-          alignItems: 'center',
-          flexDirection: 'row',
-          marginBottom: theme.spacing.lg,
-        },
-        backText: { color: theme.colors.textSecondary, marginLeft: theme.spacing.sm },
-        container: { backgroundColor: theme.colors.background, flex: 1 },
-        content: { padding: theme.spacing.xl },
-        paragraph: {
-          color: theme.colors.textSecondary,
-          lineHeight: theme.fontSizes.md * 1.6,
-          marginTop: theme.spacing.md,
-        },
-        title: { color: theme.colors.textPrimary, fontSize: theme.fontSizes.xl, fontWeight: '700' },
-      }),
+    () => ({
+      backButton: {
+        alignItems: 'center',
+        flexDirection: 'row',
+        marginBottom: theme.spacing.lg,
+      },
+      backText: { color: theme.colors.textSecondary, marginLeft: theme.spacing.sm },
+      container: { backgroundColor: theme.colors.background, flex: 1 },
+      content: { padding: theme.spacing.xl },
+      paragraph: {
+        color: theme.colors.textSecondary,
+        lineHeight: theme.fontSizes.md * 1.6,
+        marginTop: theme.spacing.md,
+      },
+      title: { color: theme.colors.textPrimary, fontSize: theme.fontSizes.xl, fontWeight: '700' },
+    }),
     [theme],
   );
 

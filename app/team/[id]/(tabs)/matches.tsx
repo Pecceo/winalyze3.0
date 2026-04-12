@@ -6,6 +6,8 @@ import { useTeamContext } from '@/app-lib/team/TeamContext';
 import { TeamTabFrame } from '@/app-lib/team/TeamTabFrame';
 import { TeamMatchesTabScreen } from '@/modules/team/matches';
 
+const EMPTY_MESSAGE_COLOR = '#E0E0E0';
+
 // Thin route per la tab "Partite": legge l'id dalla route e delega al modulo matches.
 export default function MatchesRoute() {
   const team = useTeamContext();
@@ -27,5 +29,5 @@ export default function MatchesRoute() {
 
 const styles = StyleSheet.create({
   center: { alignItems: 'center', flex: 1, justifyContent: 'center' },
-  message: { color: '#E0E0E0' },
+  message: { color: EMPTY_MESSAGE_COLOR },
 });

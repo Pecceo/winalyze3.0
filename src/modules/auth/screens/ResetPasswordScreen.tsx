@@ -4,15 +4,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Eye, EyeOff, Lock } from 'lucide-react-native';
 import React, { useEffect, useRef, useState } from 'react';
-import {
-  KeyboardAvoidingView,
-  Linking,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  View,
-} from 'react-native';
+import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView } from 'react-native';
 
 import { useForm } from '@/app-lib/hooks/useForm';
 import { useToggle } from '@/app-lib/hooks/useToggle';
@@ -230,20 +222,19 @@ export function ResetPasswordScreen(): React.JSX.Element {
   );
 }
 
-const createStyles = (theme: ReturnType<typeof useAppTheme>) =>
-  StyleSheet.create({
-    error: {
-      color: theme.colors.danger,
-    },
-    keyboard: {
-      flex: 1,
-      justifyContent: 'center',
-    },
-    loadingText: {
-      color: theme.colors.textMuted,
-    },
-    scroll: {
-      flexGrow: 1,
-      justifyContent: 'center',
-    },
-  });
+const createStyles = (theme: ReturnType<typeof useAppTheme>) => ({
+  error: {
+    color: theme.colors.danger,
+  },
+  keyboard: {
+    flex: 1,
+    justifyContent: 'center',
+  },
+  loadingText: {
+    color: theme.colors.textMuted,
+  },
+  scroll: {
+    flexGrow: 1,
+    justifyContent: 'center',
+  },
+});

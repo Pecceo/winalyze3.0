@@ -4,7 +4,7 @@
 import { useRouter } from 'expo-router';
 import { Mail } from 'lucide-react-native';
 import React from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 
 import { useForm } from '@/app-lib/hooks/useForm';
 import { useAuth } from '@/core/auth/useAuth';
@@ -99,21 +99,20 @@ export function ForgotPasswordScreen(): React.JSX.Element {
   );
 }
 
-const createStyles = (theme: ReturnType<typeof useAppTheme>) =>
-  StyleSheet.create({
-    error: {
-      color: theme.colors.danger,
-    },
-    footerText: {
-      color: theme.colors.textMuted,
-      textAlign: 'center',
-    },
-    keyboard: {
-      flex: 1,
-      justifyContent: 'center',
-    },
-    scroll: {
-      flexGrow: 1,
-      justifyContent: 'center',
-    },
-  });
+const createStyles = (theme: ReturnType<typeof useAppTheme>) => ({
+  error: {
+    color: theme.colors.danger,
+  },
+  footerText: {
+    color: theme.colors.textMuted,
+    textAlign: 'center',
+  },
+  keyboard: {
+    flex: 1,
+    justifyContent: 'center',
+  },
+  scroll: {
+    flexGrow: 1,
+    justifyContent: 'center',
+  },
+});

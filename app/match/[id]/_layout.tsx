@@ -2,7 +2,7 @@
 // @ts-nocheck
 import { router, Slot, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 
 import {
   MatchData,
@@ -31,39 +31,38 @@ export default function MatchDetailLayout() {
   const [prematchMarketFamily, setPrematchMarketFamily] = useState<MarketFamily | null>(null);
   const pickerEnabled = isMatchPreMatchMarketPickerEnabled();
   const styles = useMemo(
-    () =>
-      StyleSheet.create({
-        backButton: {
-          backgroundColor: theme.colors.accent,
-          borderRadius: theme.radius.sm,
-          marginTop: theme.spacing.md,
-          paddingHorizontal: theme.spacing.lg,
-          paddingVertical: theme.spacing.sm,
-        },
-        backButtonText: {
-          color: theme.colors.accentContrast,
-          fontFamily: theme.textVariants.label.fontFamily,
-        },
-        center: {
-          alignItems: 'center',
-          flex: 1,
-          justifyContent: 'center',
-        },
-        errorText: {
-          color: theme.colors.textMuted,
-        },
-        flex: {
-          flex: 1,
-        },
-        loadingText: {
-          color: theme.colors.textPrimary,
-          marginTop: theme.spacing.sm,
-        },
-        root: {
-          backgroundColor: theme.colors.background,
-          flex: 1,
-        },
-      }),
+    () => ({
+      backButton: {
+        backgroundColor: theme.colors.accent,
+        borderRadius: theme.radius.sm,
+        marginTop: theme.spacing.md,
+        paddingHorizontal: theme.spacing.lg,
+        paddingVertical: theme.spacing.sm,
+      },
+      backButtonText: {
+        color: theme.colors.accentContrast,
+        fontFamily: theme.textVariants.label.fontFamily,
+      },
+      center: {
+        alignItems: 'center',
+        flex: 1,
+        justifyContent: 'center',
+      },
+      errorText: {
+        color: theme.colors.textMuted,
+      },
+      flex: {
+        flex: 1,
+      },
+      loadingText: {
+        color: theme.colors.textPrimary,
+        marginTop: theme.spacing.sm,
+      },
+      root: {
+        backgroundColor: theme.colors.background,
+        flex: 1,
+      },
+    }),
     [theme],
   );
 
@@ -197,7 +196,7 @@ export default function MatchDetailLayout() {
 
         setMatchEvents({ home: homeEvents, away: awayEvents });
       }
-    } catch (_err) {
+    } catch {
       setError('Si è verificato un errore durante il caricamento dei dati');
     } finally {
       setLoading(false);

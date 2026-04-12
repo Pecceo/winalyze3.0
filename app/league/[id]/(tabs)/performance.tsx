@@ -9,6 +9,8 @@ import { useLeagueContext } from '@/app-lib/league/LeagueContext';
 import { LeagueTabFrame } from '@/app-lib/league/LeagueTabFrame';
 import { PerformanceScreen } from '@/src/modules/leagues/performance';
 
+const EMPTY_MESSAGE_COLOR = '#E0E0E0';
+
 export default function LeaguePerformanceRoute() {
   const league = useLeagueContext();
   const leagueId = league?.leagueId;
@@ -31,5 +33,5 @@ export default function LeaguePerformanceRoute() {
 
 const styles = StyleSheet.create({
   center: { alignItems: 'center', flex: 1, justifyContent: 'center' },
-  message: { color: '#E0E0E0' },
+  message: { color: EMPTY_MESSAGE_COLOR },
 });

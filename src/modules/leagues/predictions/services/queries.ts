@@ -29,7 +29,6 @@ import {
   type TeamFixtureRow,
   asNumber,
   asNumberNullable,
-  average,
   buildFixtureTeamOrFilter,
   chunkNumbers,
   chunkStrings,

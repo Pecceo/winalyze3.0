@@ -1,6 +1,12 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
+const PLAYER_INDEX_COLORS = {
+  background: '#000000',
+  subtitle: '#9b9b9b',
+  title: '#ffffff',
+} as const;
+
 export default function PlayerIndex() {
   return (
     <View style={styles.root}>
@@ -13,19 +19,19 @@ export default function PlayerIndex() {
 const styles = StyleSheet.create({
   root: {
     alignItems: 'center',
-    backgroundColor: '#000000',
+    backgroundColor: PLAYER_INDEX_COLORS.background,
     flex: 1,
     justifyContent: 'center',
     padding: 24,
   },
   subtitle: {
-    color: '#9b9b9b',
+    color: PLAYER_INDEX_COLORS.subtitle,
     fontSize: 14,
     marginTop: 8,
     textAlign: 'center',
   },
   title: {
-    color: '#ffffff',
+    color: PLAYER_INDEX_COLORS.title,
     fontSize: 24,
     fontWeight: '600',
     textAlign: 'center',

@@ -11,6 +11,8 @@ import { useLeagueContext } from '@/app-lib/league/LeagueContext';
 import { LeagueTabFrame } from '@/app-lib/league/LeagueTabFrame';
 import { RefereeScreen } from '@/modules/leagues/referee';
 
+const EMPTY_MESSAGE_COLOR = '#E0E0E0';
+
 export default function LeagueRefereeRoute() {
   const league = useLeagueContext();
   const leagueId = league?.leagueId;
@@ -30,5 +32,5 @@ export default function LeagueRefereeRoute() {
 
 const ui = StyleSheet.create({
   center: { alignItems: 'center', flex: 1, justifyContent: 'center' },
-  message: { color: '#E0E0E0' },
+  message: { color: EMPTY_MESSAGE_COLOR },
 });

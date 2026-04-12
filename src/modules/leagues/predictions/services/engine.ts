@@ -222,188 +222,6 @@ export interface MatchPack {
   teamAdjusted: Partial<Record<MatchStatKey, number>>;
 }
 
-type TeamMarketDef = {
-  key: TeamMarketKey;
-  model: ModelKind;
-  statKey: TeamStatKey;
-  label: string;
-  lines: number[];
-};
-
-type PlayerMarketDef = {
-  key: PlayerMarketKey;
-  model: ModelKind;
-  statKey: PlayerStatKey;
-  label: string;
-  lines: number[];
-};
-
-type RefMarketDef = {
-  key: RefereeMarketKey;
-  label: string;
-  statKey: RefStatKey;
-  lines: number[];
-};
-
-const TEAM_MARKETS: TeamMarketDef[] = [
-  {
-    key: 'team_shots',
-    model: 'count',
-    statKey: 'shots',
-    label: 'Tiri squadra',
-    lines: [5.5, 7.5, 9.5, 11.5, 13.5, 15.5, 17.5, 19.5],
-  },
-  {
-    key: 'team_shots_on_target',
-    model: 'count',
-    statKey: 'shots_on_target',
-    label: 'Tiri in porta squadra',
-    lines: [1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5],
-  },
-  {
-    key: 'team_corners',
-    model: 'count',
-    statKey: 'corners',
-    label: 'Corner squadra',
-    lines: [2.5, 3.5, 4.5, 5.5, 6.5, 7.5, 8.5, 9.5],
-  },
-  {
-    key: 'team_fouls',
-    model: 'count',
-    statKey: 'fouls',
-    label: 'Falli squadra',
-    lines: [6.5, 8.5, 10.5, 12.5, 14.5, 16.5, 18.5, 20.5, 22.5, 24.5],
-  },
-  {
-    key: 'team_offsides',
-    model: 'count',
-    statKey: 'offsides',
-    label: 'Fuorigioco squadra',
-    lines: [0.5, 1.5, 2.5, 3.5],
-  },
-  {
-    key: 'team_cards_yellow',
-    model: 'count',
-    statKey: 'yellow_cards',
-    label: 'Cartellini gialli squadra',
-    lines: [1.5, 2.5, 3.5, 4.5],
-  },
-  {
-    key: 'team_cards_red',
-    model: 'count',
-    statKey: 'red_cards',
-    label: 'Cartellini rossi squadra',
-    lines: [0.5],
-  },
-  {
-    key: 'team_possession_pct',
-    model: 'percent',
-    statKey: 'possession_pct',
-    label: 'Possesso palla squadra',
-    lines: [45, 47, 49, 51, 53, 55, 57, 59, 61],
-  },
-];
-
-const PLAYER_MARKETS: PlayerMarketDef[] = [
-  {
-    key: 'player_shots',
-    model: 'count',
-    statKey: 'shots',
-    label: 'Tiri',
-    lines: [0.5, 1.5, 2.5, 3.5],
-  },
-  {
-    key: 'player_shots_on_target',
-    model: 'count',
-    statKey: 'shots_on_target',
-    label: 'Tiri in porta',
-    lines: [0.5, 1.5, 2.5],
-  },
-  {
-    key: 'player_tackles',
-    model: 'count',
-    statKey: 'tackles',
-    label: 'Contrasti',
-    lines: [1.5, 2.5, 3.5],
-  },
-  {
-    key: 'player_fouls_committed',
-    model: 'count',
-    statKey: 'fouls',
-    label: 'Falli commessi',
-    lines: [0.5, 1.5, 2.5, 3.5],
-  },
-  {
-    key: 'player_passes',
-    model: 'count',
-    statKey: 'passes',
-    label: 'Passaggi tentati',
-    lines: [
-      12.5, 15.5, 18.5, 21.5, 24.5, 27.5, 29.5, 32.5, 35.5, 38.5, 41.5, 44.5, 47.5, 50.5, 53.5,
-      56.5, 59.5, 62.5, 65.5, 68.5, 71.5, 74.5, 77.5, 80.5,
-    ],
-  },
-  {
-    key: 'player_yellow_card',
-    model: 'count',
-    statKey: 'yellow_cards',
-    label: 'Cartellino giallo',
-    lines: [0.5],
-  },
-  {
-    key: 'player_saves',
-    model: 'count',
-    statKey: 'saves',
-    label: 'Parate',
-    lines: [0.5, 1.5, 2.5, 3.5, 4.5],
-  },
-];
-
-const REFEREE_MARKETS: RefMarketDef[] = [
-  {
-    key: 'match_total_shots',
-    statKey: 'shots_total',
-    label: 'Tiri totali',
-    lines: [15.5, 17.5, 19.5, 21.5, 23.5, 25.5, 27.5, 29.5],
-  },
-  {
-    key: 'match_total_shots_on_target',
-    statKey: 'shots_on_target_total',
-    label: 'Tiri in porta totali',
-    lines: [4.5, 5.5, 6.5, 7.5, 8.5, 9.5],
-  },
-  {
-    key: 'match_total_corners',
-    statKey: 'corners_total',
-    label: 'Corner totali',
-    lines: [6.5, 7.5, 8.5, 9.5, 10.5, 11.5, 12.5],
-  },
-  {
-    key: 'match_total_fouls',
-    statKey: 'fouls_total',
-    label: 'Falli commessi totali',
-    lines: [18.5, 20.5, 22.5, 24.5, 26.5, 28.5, 30.5],
-  },
-  {
-    key: 'match_total_offsides',
-    statKey: 'offsides_total',
-    label: 'Fuorigioco totali',
-    lines: [1.5, 2.5, 3.5, 4.5, 5.5],
-  },
-  {
-    key: 'match_total_cards',
-    statKey: 'cards_total',
-    label: 'Cartellini totali',
-    lines: [2.5, 3.5, 4.5, 5.5, 6.5],
-  },
-  {
-    key: 'match_total_tackles',
-    statKey: 'tackles_total',
-    label: 'Contrasti totali',
-    lines: [20.5, 22.5, 24.5, 26.5, 28.5, 30.5, 32.5],
-  },
-];
-
 const SAFE_MAX_CDF_K = 600;
 const MIN_NORMAL_STD = 1e-6;
 const LAMBDA_WINDOW_BELOW = 2;
@@ -1287,11 +1105,10 @@ function buildRefereeReasons(params: {
   market: RefereeMarketDefinition;
   base: number;
   adjusted: number;
-  expected: number;
   direction: PredictionDirection;
   line: number;
 }): string[] {
-  const { referee, market, base, adjusted, expected, direction, line } = params;
+  const { referee, market, base, adjusted, direction, line } = params;
   const target = formatPredictionPhrase(direction, line, market.label, 'count');
 
   return [
@@ -1396,10 +1213,6 @@ function formatLine(line: number, model: ModelKind): string {
 
 function formatCount(value: number): string {
   return (Math.round(value * 100) / 100).toFixed(2);
-}
-
-function formatProbability(probability: number): string {
-  return `${Math.round(clamp(probability, 0, 1) * 100)}%`;
 }
 
 function probOverLinesPercent(

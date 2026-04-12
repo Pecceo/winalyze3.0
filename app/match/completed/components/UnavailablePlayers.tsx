@@ -1,19 +1,35 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 import { formatPlayerName } from '@/app-lib/match/utils';
 import { supabase } from '@/core/supabase';
 import { EventIcon } from '@/shared/components/EventIcon';
 
+const UNAVAILABLE_PLAYER_COLORS = {
+  awayAccent: '#ef4444',
+  border: '#e5e7eb',
+  homeAccent: '#3b82f6',
+  mutedText: '#6b7280',
+  neutralSurface: '#f3f4f6',
+  primaryText: '#1f2937',
+  white: '#ffffff',
+} as const;
+
 type UnavailablePlayer = {
   player_id: string;
   team_id: string;
   type_id: number;
-  player?: { display_name?: string | null; jersey?: string | null; image_path?: string | null } | null;
+  player?: {
+    display_name?: string | null;
+    jersey?: string | null;
+    image_path?: string | null;
+  } | null;
   type?: { name?: string | null } | null;
 };
+
+type TeamSide = 'home' | 'away';
 
 interface UnavailablePlayersProps {
   matchData: {
@@ -29,10 +45,11 @@ interface UnavailablePlayersProps {
   };
 }
 
-export default function UnavailablePlayers({
-  matchData,
-}: UnavailablePlayersProps) {
-  const [unavailablePlayers, setUnavailablePlayers] = useState<{ home: UnavailablePlayer[]; away: UnavailablePlayer[] }>({
+export default function UnavailablePlayers({ matchData }: UnavailablePlayersProps) {
+  const [unavailablePlayers, setUnavailablePlayers] = useState<{
+    home: UnavailablePlayer[];
+    away: UnavailablePlayer[];
+  }>({
     home: [],
     away: [],
   });
@@ -54,13 +71,11 @@ export default function UnavailablePlayers({
         setLoading(true);
         setError(null);
 
-        // Create abort controller with timeout
         const abortController = new AbortController();
         const timeoutId = setTimeout(() => abortController.abort(), 8000);
 
-        // Fetch sidelined players for this match
-        const { data, error } = await supabase
-          .from("sidelined")
+        const { data, error: fetchError } = await supabase
+          .from('sidelined')
           .select(
             `
             *,
@@ -68,17 +83,16 @@ export default function UnavailablePlayers({
             type(id, name)
           `,
           )
-          .eq("fixture_id", fixtureIdNum)
+          .eq('fixture_id', fixtureIdNum)
           .abortSignal(abortController.signal);
 
         clearTimeout(timeoutId);
 
-        if (error) {
-          setError("Errore nel caricamento dei giocatori indisponibili");
+        if (fetchError) {
+          setError('Errore nel caricamento dei giocatori indisponibili');
           return;
         }
 
-        // Separate players by team
         const rows = (data ?? []) as unknown as UnavailablePlayer[];
         const homePlayers = rows.filter((player) => player.team_id === matchData.home_team_id);
         const awayPlayers = rows.filter((player) => player.team_id === matchData.away_team_id);
@@ -87,285 +101,220 @@ export default function UnavailablePlayers({
           home: homePlayers,
           away: awayPlayers,
         });
-      } catch (_err) {
+      } catch {
         setError('Si è verificato un errore durante il caricamento dei giocatori indisponibili');
       } finally {
         setLoading(false);
       }
     }
 
-    fetchUnavailablePlayers();
-  }, [matchData?.id]);
+    void fetchUnavailablePlayers();
+  }, [matchData?.away_team_id, matchData?.home_team_id, matchData?.id]);
 
-  // Function to get icon based on type_id
   const getUnavailabilityIcon = (typeId: number) => {
-    // Check if it's an injury type (using the same logic from EventIcon)
-    const injuryTypes = [
-      23, 587, 1918, 1994, 540, 545, 743, 1959, 535, 2017, 1916, 598, 557,
-    ];
+    const injuryTypes = [23, 587, 1918, 1994, 540, 545, 743, 1959, 535, 2017, 1916, 598, 557];
 
     if (injuryTypes.includes(typeId)) {
-      return <EventIcon typeId={23} size="small" />; // Use injury icon
+      return <EventIcon typeId={23} size="small" />;
     }
 
-    // For unavailability types (new icon)
-    if (
-      [1609, 1612, 1613, 1614, 1615, 1616, 1617, 1618, 1619].includes(typeId)
-    ) {
-      return <EventIcon typeId={1609} size="small" />; // Use unavailability icon
+    if ([1609, 1612, 1613, 1614, 1615, 1616, 1617, 1618, 1619].includes(typeId)) {
+      return <EventIcon typeId={1609} size="small" />;
     }
 
-    // For suspensions (red cards, etc.)
     if ([20, 1608, 1610, 1611].includes(typeId)) {
-      return <EventIcon typeId={20} size="small" />; // Use red card icon
+      return <EventIcon typeId={20} size="small" />;
     }
 
-    // Default to injury icon for unknown types
     return <EventIcon typeId={23} size="small" />;
+  };
+
+  const renderTeamColumn = (side: TeamSide) => {
+    const isHome = side === 'home';
+    const players = unavailablePlayers[side];
+    const teamLogo = isHome ? matchData.home_team?.logo : matchData.away_team?.logo;
+
+    return (
+      <View style={[styles.teamColumn, isHome ? styles.teamColumnHome : styles.teamColumnAway]}>
+        <View style={styles.teamHeader}>
+          <Image
+            source={{ uri: teamLogo }}
+            style={styles.teamLogo}
+            contentFit="contain"
+            cachePolicy="memory-disk"
+          />
+        </View>
+
+        {players.map((player, index) => (
+          <View
+            key={player.player_id}
+            style={[styles.playerRow, index === players.length - 1 ? styles.playerRowLast : null]}
+          >
+            <View
+              style={[
+                styles.jerseyCircle,
+                isHome ? styles.jerseyCircleHome : styles.jerseyCircleAway,
+              ]}
+            >
+              <Text style={styles.jerseyText}>{player.player?.jersey || '?'}</Text>
+            </View>
+
+            <TouchableOpacity
+              style={styles.playerLink}
+              onPress={() => router.push(`/player/${player.player_id}`)}
+            >
+              <Text style={styles.playerName} numberOfLines={1}>
+                {formatPlayerName(player.player?.display_name || 'Sconosciuto')}
+              </Text>
+              <Text style={styles.playerStatus} numberOfLines={1}>
+                {player.type?.name || 'Indisponibile'}
+              </Text>
+            </TouchableOpacity>
+
+            <View style={styles.iconWrap}>{getUnavailabilityIcon(player.type_id)}</View>
+          </View>
+        ))}
+
+        {players.length === 0 ? (
+          <Text style={styles.emptyText}>Nessun giocatore indisponibile</Text>
+        ) : null}
+      </View>
+    );
   };
 
   if (loading) {
     return (
-      <View
-        style={{ padding: 16, alignItems: "center", justifyContent: "center" }}
-      >
-        <ActivityIndicator size="small" color="#3b82f6" />
-        <Text style={{ marginTop: 8, color: "#6b7280" }}>
-          Caricamento giocatori indisponibili...
-        </Text>
+      <View style={styles.feedbackBlock}>
+        <ActivityIndicator size="small" color={UNAVAILABLE_PLAYER_COLORS.homeAccent} />
+        <Text style={styles.loadingText}>Caricamento giocatori indisponibili...</Text>
       </View>
     );
   }
 
   if (error) {
     return (
-      <View
-        style={{ padding: 16, alignItems: "center", justifyContent: "center" }}
-      >
-        <Text style={{ color: "#ef4444", textAlign: "center" }}>{error}</Text>
+      <View style={styles.feedbackBlock}>
+        <Text style={styles.errorText}>{error}</Text>
       </View>
     );
   }
 
-  // Don't render if no unavailable players
-  if (
-    unavailablePlayers.home.length === 0 &&
-    unavailablePlayers.away.length === 0
-  ) {
+  if (unavailablePlayers.home.length === 0 && unavailablePlayers.away.length === 0) {
     return null;
   }
 
   return (
-    <View style={{ padding: 16 }}>
-      <Text
-        style={{
-          fontSize: 18,
-          fontWeight: "bold",
-          marginBottom: 16,
-          textAlign: "center",
-        }}
-      >
-        INDISPONIBILI
-      </Text>
+    <View style={styles.container}>
+      <Text style={styles.title}>INDISPONIBILI</Text>
 
-      <View style={{ flexDirection: "row", flex: 1 }}>
-        {/* Home team column */}
-        <View style={{ flex: 1, paddingRight: 8 }}>
-          {/* Home team header */}
-          <View style={{ alignItems: "center", marginBottom: 12 }}>
-            <Image
-              source={{ uri: matchData.home_team?.logo }}
-              style={{
-                width: 32,
-                height: 32,
-                borderRadius: 16,
-                backgroundColor: "#f3f4f6",
-              }}
-              contentFit="contain"
-              cachePolicy="memory-disk"
-            />
-          </View>
-
-          {/* Home team unavailable players */}
-          {unavailablePlayers.home.map((player, index) => (
-            <View
-              key={player.player_id}
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                paddingVertical: 8,
-                borderBottomWidth:
-                  index < unavailablePlayers.home.length - 1 ? 1 : 0,
-                borderBottomColor: "#e5e7eb",
-              }}
-            >
-              {/* Jersey number circle */}
-              <View
-                style={{
-                  width: 28,
-                  height: 28,
-                  borderRadius: 14,
-                  backgroundColor: "#3b82f6",
-                  justifyContent: "center",
-                  alignItems: "center",
-                  marginRight: 8,
-                }}
-              >
-                <Text
-                  style={{ color: "white", fontWeight: "bold", fontSize: 12 }}
-                >
-                  {player.player?.jersey || "?"}
-                </Text>
-              </View>
-
-              {/* Player name */}
-              <TouchableOpacity
-                style={{ flex: 1 }}
-                onPress={() => router.push(`/player/${player.player_id}`)}
-              >
-                <Text
-                  style={{
-                    fontSize: 14,
-                    fontWeight: "500",
-                    color: "#1f2937",
-                  }}
-                  numberOfLines={1}
-                >
-                  {formatPlayerName(
-                    player.player?.display_name || "Sconosciuto",
-                  )}
-                </Text>
-                <Text
-                  style={{
-                    fontSize: 10,
-                    color: "#6b7280",
-                    marginTop: 2,
-                  }}
-                  numberOfLines={1}
-                >
-                  {player.type?.name || "Indisponibile"}
-                </Text>
-              </TouchableOpacity>
-
-              {/* Unavailability icon */}
-              <View style={{ marginLeft: 8 }}>
-                {getUnavailabilityIcon(player.type_id)}
-              </View>
-            </View>
-          ))}
-
-          {unavailablePlayers.home.length === 0 && (
-            <Text
-              style={{ color: "#6b7280", textAlign: "center", fontSize: 12 }}
-            >
-              Nessun giocatore indisponibile
-            </Text>
-          )}
-        </View>
-
-        {/* Divider */}
-        <View
-          style={{
-            width: 1,
-            backgroundColor: "#e5e7eb",
-            marginHorizontal: 8,
-          }}
-        />
-
-        {/* Away team column */}
-        <View style={{ flex: 1, paddingLeft: 8 }}>
-          {/* Away team header */}
-          <View style={{ alignItems: "center", marginBottom: 12 }}>
-            <Image
-              source={{ uri: matchData.away_team?.logo }}
-              style={{
-                width: 32,
-                height: 32,
-                borderRadius: 16,
-                backgroundColor: "#f3f4f6",
-              }}
-              contentFit="contain"
-              cachePolicy="memory-disk"
-            />
-          </View>
-
-          {/* Away team unavailable players */}
-          {unavailablePlayers.away.map((player, index) => (
-            <View
-              key={player.player_id}
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                paddingVertical: 8,
-                borderBottomWidth:
-                  index < unavailablePlayers.away.length - 1 ? 1 : 0,
-                borderBottomColor: "#e5e7eb",
-              }}
-            >
-              {/* Jersey number circle */}
-              <View
-                style={{
-                  width: 28,
-                  height: 28,
-                  borderRadius: 14,
-                  backgroundColor: "#ef4444",
-                  justifyContent: "center",
-                  alignItems: "center",
-                  marginRight: 8,
-                }}
-              >
-                <Text
-                  style={{ color: "white", fontWeight: "bold", fontSize: 12 }}
-                >
-                  {player.player?.jersey || "?"}
-                </Text>
-              </View>
-
-              {/* Player name */}
-              <TouchableOpacity
-                style={{ flex: 1 }}
-                onPress={() => router.push(`/player/${player.player_id}`)}
-              >
-                <Text
-                  style={{
-                    fontSize: 14,
-                    fontWeight: "500",
-                    color: "#1f2937",
-                  }}
-                  numberOfLines={1}
-                >
-                  {formatPlayerName(
-                    player.player?.display_name || "Sconosciuto",
-                  )}
-                </Text>
-                <Text
-                  style={{
-                    fontSize: 10,
-                    color: "#6b7280",
-                    marginTop: 2,
-                  }}
-                  numberOfLines={1}
-                >
-                  {player.type?.name || "Indisponibile"}
-                </Text>
-              </TouchableOpacity>
-
-              {/* Unavailability icon */}
-              <View style={{ marginLeft: 8 }}>
-                {getUnavailabilityIcon(player.type_id)}
-              </View>
-            </View>
-          ))}
-
-          {unavailablePlayers.away.length === 0 && (
-            <Text
-              style={{ color: "#6b7280", textAlign: "center", fontSize: 12 }}
-            >
-              Nessun giocatore indisponibile
-            </Text>
-          )}
-        </View>
+      <View style={styles.columns}>
+        {renderTeamColumn('home')}
+        <View style={styles.divider} />
+        {renderTeamColumn('away')}
       </View>
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  columns: {
+    flex: 1,
+    flexDirection: 'row',
+  },
+  container: {
+    padding: 16,
+  },
+  divider: {
+    backgroundColor: UNAVAILABLE_PLAYER_COLORS.border,
+    marginHorizontal: 8,
+    width: 1,
+  },
+  emptyText: {
+    color: UNAVAILABLE_PLAYER_COLORS.mutedText,
+    fontSize: 12,
+    textAlign: 'center',
+  },
+  errorText: {
+    color: UNAVAILABLE_PLAYER_COLORS.awayAccent,
+    textAlign: 'center',
+  },
+  feedbackBlock: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 16,
+  },
+  iconWrap: {
+    marginLeft: 8,
+  },
+  jerseyCircle: {
+    alignItems: 'center',
+    borderRadius: 14,
+    height: 28,
+    justifyContent: 'center',
+    marginRight: 8,
+    width: 28,
+  },
+  jerseyCircleAway: {
+    backgroundColor: UNAVAILABLE_PLAYER_COLORS.awayAccent,
+  },
+  jerseyCircleHome: {
+    backgroundColor: UNAVAILABLE_PLAYER_COLORS.homeAccent,
+  },
+  jerseyText: {
+    color: UNAVAILABLE_PLAYER_COLORS.white,
+    fontSize: 12,
+    fontWeight: 'bold',
+  },
+  loadingText: {
+    color: UNAVAILABLE_PLAYER_COLORS.mutedText,
+    marginTop: 8,
+  },
+  playerLink: {
+    flex: 1,
+  },
+  playerName: {
+    color: UNAVAILABLE_PLAYER_COLORS.primaryText,
+    fontSize: 14,
+    fontWeight: '500',
+  },
+  playerRow: {
+    alignItems: 'center',
+    borderBottomColor: UNAVAILABLE_PLAYER_COLORS.border,
+    borderBottomWidth: 1,
+    flexDirection: 'row',
+    paddingVertical: 8,
+  },
+  playerRowLast: {
+    borderBottomWidth: 0,
+  },
+  playerStatus: {
+    color: UNAVAILABLE_PLAYER_COLORS.mutedText,
+    fontSize: 10,
+    marginTop: 2,
+  },
+  teamColumn: {
+    flex: 1,
+  },
+  teamColumnAway: {
+    paddingLeft: 8,
+  },
+  teamColumnHome: {
+    paddingRight: 8,
+  },
+  teamHeader: {
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  teamLogo: {
+    backgroundColor: UNAVAILABLE_PLAYER_COLORS.neutralSurface,
+    borderRadius: 16,
+    height: 32,
+    width: 32,
+  },
+  title: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    marginBottom: 16,
+    textAlign: 'center',
+  },
+});

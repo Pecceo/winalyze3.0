@@ -1,6 +1,6 @@
 import { router, Slot, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 
 import { registerTeamDetailI18n, td } from '@/app-lib/team/i18n/register';
 import { TeamProvider } from '@/app-lib/team/TeamContext';
@@ -135,23 +135,22 @@ export default function TeamDetailLayout() {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const styles = useMemo(
-    () =>
-      StyleSheet.create({
-        centered: { alignItems: 'center', flex: 1, justifyContent: 'center' },
-        content: { flex: 1 },
-        errorText: { color: theme.colors.danger },
-        loadingText: { color: theme.colors.textMuted, marginTop: theme.spacing.sm },
-        mutedText: { color: theme.colors.textMuted },
-        primaryBtn: {
-          backgroundColor: theme.colors.info,
-          borderRadius: theme.radius.sm,
-          marginTop: theme.spacing.lg,
-          paddingHorizontal: theme.spacing.lg,
-          paddingVertical: theme.spacing.sm,
-        },
-        primaryBtnText: { color: theme.colors.white },
-        root: { backgroundColor: theme.colors.background, flex: 1 },
-      }),
+    () => ({
+      centered: { alignItems: 'center', flex: 1, justifyContent: 'center' },
+      content: { flex: 1 },
+      errorText: { color: theme.colors.danger },
+      loadingText: { color: theme.colors.textMuted, marginTop: theme.spacing.sm },
+      mutedText: { color: theme.colors.textMuted },
+      primaryBtn: {
+        backgroundColor: theme.colors.info,
+        borderRadius: theme.radius.sm,
+        marginTop: theme.spacing.lg,
+        paddingHorizontal: theme.spacing.lg,
+        paddingVertical: theme.spacing.sm,
+      },
+      primaryBtnText: { color: theme.colors.white },
+      root: { backgroundColor: theme.colors.background, flex: 1 },
+    }),
     [theme],
   );
 

@@ -24,9 +24,9 @@ const baseMatch: TeamMatch = {
   away_team_id: 20,
   score_home: 2,
   score_away: 1,
-  home_team: { id: 10, name: 'Home', logo: null },
-  away_team: { id: 20, name: 'Away', logo: null },
-  league: { id: 1, name: 'Serie A', logo: null },
+  home_team: { id: 10, name: 'Home', logo: undefined },
+  away_team: { id: 20, name: 'Away', logo: undefined },
+  league: { id: 1, name: 'Serie A', logo: undefined },
 };
 
 describe('MatchItem', () => {

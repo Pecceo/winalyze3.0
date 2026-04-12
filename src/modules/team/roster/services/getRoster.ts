@@ -66,12 +66,7 @@ export async function getRoster(
       logger.error('team.roster', 'getRoster:error:invalid-team-id', { teamId });
       return { players: [], coach: null };
     }
-    const supabaseClient = (client ?? getSupabaseClient()) as SupabaseClient | null;
-    if (!supabaseClient) {
-      logger.error('team.roster', 'getRoster:error:missing-supabase');
-      track('Team.Roster.Fetch.Error', { reason: 'missing-supabase' });
-      return { players: [], coach: null };
-    }
+    const supabaseClient = client ?? getSupabaseClient();
 
     const fromUntyped = (table: string): unknown =>
       (supabaseClient as unknown as { from: (name: string) => unknown }).from(table);

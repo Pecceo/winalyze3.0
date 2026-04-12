@@ -255,3 +255,11 @@
 - Open follow-ups: `none` inside bundle scope; if a future schema refresh exposes `frequent_lineups` in generated Supabase types, the raw-query bridge in the officials service can be collapsed back onto the generated relation surface after a real `supabase:types` regeneration
 - Next recommended step: `BUNDLE-39 Team Player Overview Contracts`
 - Scope notes: Kept the write scope limited to the allowed completed/upcoming match-data directories, their targeted tests, and append-only bundle journals; `src/types/supabase.ts` was intentionally left unchanged because the current generated schema surface does not expose `frequent_lineups`, so the bundle was closed by aligning code/tests to the real typed contract instead of patching local generated types.
+
+## 2026-04-12 - BUNDLE-39 Post-Completion Plan
+
+- Bundle: `BUNDLE-39 Team Player Overview Contracts`
+- Outcome: completed and journaled in `status.md`
+- Open follow-ups: `none` inside bundle scope; the remaining repo-wide typecheck failures stay confined to `src/core/__tests__/queryClient.persistence.test.ts`, `src/modules/homepage/today/__tests__/persist.spec.ts`, and `src/modules/leagues/referee/__tests__/useReferees.test.tsx`
+- Next recommended step: review the remaining release-audit backlog and choose the next explicit bundle outside the team/player cluster
+- Scope notes: Kept the write scope limited to the touched `src/modules/team/**` and `src/modules/player/**` contract/test surfaces plus append-only bundle journals; no unrelated navigation/auth/homepage cleanup or Supabase schema regeneration work was pulled into this bundle.

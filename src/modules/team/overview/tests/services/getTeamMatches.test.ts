@@ -38,7 +38,9 @@ jest.mock('../../services/schemas', () => {
 });
 
 function setSupabaseScenario(s: any) {
-  const client = getSupabaseClient();
+  const client = getSupabaseClient() as unknown as {
+    __setScenario: (scenario: unknown) => void;
+  };
   client.__setScenario(s);
 }
 

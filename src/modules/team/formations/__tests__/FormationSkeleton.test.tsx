@@ -14,7 +14,7 @@ describe('FormationSkeleton', () => {
       </ThemeProvider>,
     );
     // Heuristica: cercare accessibilityLabel
-    const root = screen.getByLabelText(/Skeleton formazione/i);
+    const root = screen.getByLabelText(/Scheletro formazione/i);
     expect(root).toBeTruthy();
   });
 });

@@ -35,7 +35,7 @@ describe('Calm loading debounce', () => {
     );
     // Nessuno skeleton visibile prima del debounce: non troviamo l'etichetta dedicata
     const json = toJSON();
-    expect(JSON.stringify(json)).not.toMatch(/Skeleton formazione/i);
+    expect(JSON.stringify(json)).not.toMatch(/Scheletro formazione/i);
   });
 
   test('mostra Skeleton dopo 200ms', () => {
@@ -55,6 +55,6 @@ describe('Calm loading debounce', () => {
     });
     const json = toJSON();
     // Dopo il debounce dovrebbe comparire lo skeleton
-    expect(JSON.stringify(json)).toMatch(/Skeleton formazione/i);
+    expect(JSON.stringify(json)).toMatch(/Scheletro formazione/i);
   });
 });

@@ -9,7 +9,17 @@ type MockState = {
 function createMockClient(rows: unknown[]) {
   const state: MockState = { eqCalls: [], inCalls: [] };
 
-  const query = {
+  type QueryMock = {
+    select: jest.Mock<QueryMock, []>;
+    eq: jest.Mock<QueryMock, [string, number]>;
+    in: jest.Mock<QueryMock, [string, number[]]>;
+    then: (
+      resolve: (value: { data: unknown[]; error: null }) => unknown,
+      reject?: (reason: unknown) => unknown,
+    ) => Promise<unknown>;
+  };
+
+  const query: QueryMock = {
     select: jest.fn(() => query),
     eq: jest.fn((column: string, value: number) => {
       state.eqCalls.push([column, value]);

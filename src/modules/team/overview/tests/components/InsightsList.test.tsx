@@ -22,6 +22,7 @@ describe('InsightsList', () => {
       {
         message: 'Ha subito piu tiri',
         type: 'increase',
+        polarity: 'negative',
         period: 'last5',
         context: 'generale',
       },
@@ -29,7 +30,7 @@ describe('InsightsList', () => {
 
     const { getByText, getAllByText } = renderWithTheme(<InsightsList items={items} />);
 
-    expect(getByText('Insight Statistici')).toBeTruthy();
+    expect(getByText('Insight statistici')).toBeTruthy();
     const messages = getAllByText(/Ha /i);
     expect(messages[0].props.children).toBe('Ha subito piu tiri');
     expect(messages[1].props.children).toBe('Ha commesso meno falli');

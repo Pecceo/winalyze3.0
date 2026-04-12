@@ -64,7 +64,7 @@ export function FormationSkeleton() {
       <View
         style={styles.wrap}
         accessibilityRole="none"
-        accessibilityLabel={tf('a11y.skeleton', 'Skeleton formazione')}
+        accessibilityLabel={tf('a11y.skeleton', 'Scheletro formazione')}
       >
         {positions.map((pos) => (
           <View

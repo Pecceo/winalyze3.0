@@ -34,6 +34,7 @@ exports[`FormationField snapshot renders stable layout 1`] = `
     <View
       style={
         {
+          "alignSelf": "center",
           "borderBottomWidth": 1,
           "borderColor": "rgba(255, 255, 255, 0.16)",
           "borderLeftWidth": 1,
@@ -48,6 +49,7 @@ exports[`FormationField snapshot renders stable layout 1`] = `
     <View
       style={
         {
+          "alignSelf": "center",
           "borderBottomWidth": 1,
           "borderColor": "rgba(255, 255, 255, 0.16)",
           "borderLeftWidth": 1,
@@ -73,6 +75,7 @@ exports[`FormationField snapshot renders stable layout 1`] = `
     <View
       style={
         {
+          "alignSelf": "center",
           "borderColor": "rgba(255, 255, 255, 0.16)",
           "borderLeftWidth": 1,
           "borderRightWidth": 1,
@@ -87,6 +90,7 @@ exports[`FormationField snapshot renders stable layout 1`] = `
     <View
       style={
         {
+          "alignSelf": "center",
           "borderColor": "rgba(255, 255, 255, 0.16)",
           "borderLeftWidth": 1,
           "borderRightWidth": 1,

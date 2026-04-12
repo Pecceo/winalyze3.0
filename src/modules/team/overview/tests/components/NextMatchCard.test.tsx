@@ -29,7 +29,7 @@ describe('NextMatchCard', () => {
   it('renders next match details', () => {
     const { getByText } = renderWithTheme(<NextMatchCard match={match} />);
 
-    expect(getByText('Prossima Partita')).toBeTruthy();
+    expect(getByText('Prossima partita')).toBeTruthy();
     expect(getByText('Alpha')).toBeTruthy();
     expect(getByText('Beta')).toBeTruthy();
     expect(getByText('VS')).toBeTruthy();

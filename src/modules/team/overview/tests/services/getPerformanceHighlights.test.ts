@@ -29,7 +29,9 @@ jest.mock('@/modules/team/overview/i18n/register', () => ({
 }));
 
 function setSupabaseScenario(s: any) {
-  const client = getSupabaseClient();
+  const client = getSupabaseClient() as unknown as {
+    __setScenario: (scenario: unknown) => void;
+  };
   client.__setScenario(s);
 }
 

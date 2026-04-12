@@ -65,7 +65,7 @@ export function InsightsList({ items }: { items: InsightItem[] }) {
 
   return (
     <View style={styles.card}>
-      <Text style={styles.title}>{to('insights.title', 'Insight Statistici')}</Text>
+      <Text style={styles.title}>{to('insights.title', 'Insight statistici')}</Text>
       {sorted.map((insight, idx) => (
         <View
           key={`${insight.type}-${insight.period}-${idx}`}

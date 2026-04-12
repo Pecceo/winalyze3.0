@@ -194,8 +194,10 @@ export function PlayerSynopsisTabScreen({
   });
   const prosConsLoading = generalStats.isLoading && !generalStats.data;
   const prosConsError = Boolean(generalStats.error);
-  const ratingsLoading = ratings.isLoading && (ratings.data?.length ?? 0) === 0;
-  const superpowersLoading = superpowers.isLoading && (superpowers.data?.length ?? 0) === 0;
+  const ratingsItems = Array.isArray(ratings.data) ? ratings.data : [];
+  const superpowersItems = Array.isArray(superpowers.data) ? superpowers.data : [];
+  const ratingsLoading = ratings.isLoading && ratingsItems.length === 0;
+  const superpowersLoading = superpowers.isLoading && superpowersItems.length === 0;
 
   // Render JSX
   return (
@@ -252,7 +254,7 @@ export function PlayerSynopsisTabScreen({
 
         {/* Superpowers */}
         <SuperpowersList
-          items={superpowers.data ?? []}
+          items={superpowersItems}
           infoMessage={
             superpowersEnabled
               ? superpowersLoading

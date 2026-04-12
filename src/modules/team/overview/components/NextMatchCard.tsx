@@ -71,7 +71,7 @@ export function NextMatchCard({ match }: { match: FixtureRow }) {
           <TouchableRipple onPress={() => router.push(`/match/${match.id}`)} style={styles.touch}>
             <View style={styles.cardContent}>
               <View style={[styles.leftBorder, { backgroundColor: accent }]} />
-              <Text style={styles.title}>{to('next.title', 'Prossima Partita')}</Text>
+              <Text style={styles.title}>{to('next.title', 'Prossima partita')}</Text>
               <View style={styles.content}>
                 <View style={styles.teamCol}>
                   <Image

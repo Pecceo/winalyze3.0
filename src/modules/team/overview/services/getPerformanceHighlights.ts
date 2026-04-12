@@ -17,7 +17,27 @@ type PerformanceField = {
   label: string;
 };
 
-function getPerformanceFields(): PerformanceField[] {
+type PerformanceStatKey =
+  | 'avg_possession'
+  | 'avg_shots_for'
+  | 'avg_shots_against'
+  | 'avg_shots_on_target_for'
+  | 'avg_corners_for'
+  | 'avg_fouls_for'
+  | 'avg_yellow_cards_for'
+  | 'avg_red_cards_for';
+
+type PerformanceStatsRow = {
+  team_id: string;
+  league_id: string;
+} & Record<PerformanceStatKey, number>;
+
+type PerformanceQueryRow = {
+  team_id?: unknown;
+  league_id?: unknown;
+} & Partial<Record<PerformanceStatKey, unknown>>;
+
+function getPerformanceFields(): Array<PerformanceField & { key: PerformanceStatKey }> {
   return [
     {
       key: 'avg_possession',
@@ -72,7 +92,6 @@ export async function getPerformanceHighlights(
     const selected = competitionScope.pairs[0];
     if (!selected?.leagueId) return [];
     const supabase = client ?? getSupabaseClient();
-    if (!supabase) return [];
 
     const fields = getPerformanceFields();
     const selectFields = fields.map((field) => field.key).join(', ');
@@ -86,19 +105,20 @@ export async function getPerformanceHighlights(
       }
       const { data, error } = await query;
       if (error) throw error;
-      return (data ?? []) as Array<Record<string, unknown>>;
+      return Array.isArray(data) ? (data as PerformanceQueryRow[]) : [];
     };
 
-    const mapStats = (rows: Array<Record<string, unknown>>) =>
+    const mapStats = (rows: PerformanceQueryRow[]): PerformanceStatsRow[] =>
       rows.map((row) => {
-        const out: Partial<TeamStats> = {
+        const metrics = {} as Record<PerformanceStatKey, number>;
+        fields.forEach((field) => {
+          metrics[field.key] = Number(row[field.key] ?? 0);
+        });
+        return {
           team_id: String(row.team_id ?? ''),
           league_id: String(row.league_id ?? ''),
+          ...metrics,
         };
-        fields.forEach((field) => {
-          out[field.key] = Number(row[field.key] ?? 0);
-        });
-        return out as TeamStats;
       });
 
     let stats = mapStats(await runQuery(true));

@@ -39,15 +39,6 @@ const makeClient = <T>(data: T, error: unknown = null) =>
   ({ from: jest.fn(() => makeQuery<T>(data, error)) }) as unknown as SupabaseClientType;
 
 describe('getTeamCoach', () => {
-  it('returns null when supabase client is missing', async () => {
-    const result = await getTeamCoach(
-      '1',
-      undefined,
-      null as unknown as Parameters<typeof getTeamCoach>[2],
-    );
-    expect(result).toBeNull();
-  });
-
   it('returns null for invalid team id', async () => {
     const result = await getTeamCoach('invalid', undefined, makeClient([]));
     expect(result).toBeNull();

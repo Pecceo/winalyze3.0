@@ -40,15 +40,12 @@ export async function fetchPlayerStatsAggregates(
   const ids = [
     ...new Set(playerIds.map((x) => Number(x)).filter((x) => Number.isFinite(x))),
   ] as number[];
-  const supabase = client ?? getSupabaseClient();
 
-  if (!ids.length || !supabase) {
-    if (!supabase) {
-      track(`${SCOPE}.Fetch.Error`, { code: 'NO_SUPABASE' });
-      logger.error(`${SCOPE}.Fetch.Error`, { code: 'NO_SUPABASE' });
-    }
+  if (!ids.length) {
     return {};
   }
+
+  const supabase = client ?? getSupabaseClient();
 
   const ac = new AbortController();
   const abortFromSignal = () => ac.abort((signal as { reason?: unknown } | undefined)?.reason);
@@ -67,9 +64,14 @@ export async function fetchPlayerStatsAggregates(
     try {
       // Nota: la funzione RPC potrebbe non essere presente nel tipo generato di Supabase.
       // A runtime esiste (edge/prod), quindi facciamo un cast locale solo per TypeScript.
-      const { data, error } = await (supabase as unknown as {
-        rpc: (fn: string, args: Record<string, unknown>) => { abortSignal: (s: AbortSignal) => Promise<{ data: unknown; error: unknown }> };
-      })
+      const { data, error } = await (
+        supabase as unknown as {
+          rpc: (
+            fn: string,
+            args: Record<string, unknown>,
+          ) => { abortSignal: (s: AbortSignal) => Promise<{ data: unknown; error: unknown }> };
+        }
+      )
         .rpc(SINGLE_CALL_FN, { player_ids: ids })
         .abortSignal(ac.signal);
       if (error) throw error;

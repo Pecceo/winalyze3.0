@@ -18,10 +18,6 @@ export async function getGoalEvents(
   client?: SupabaseClientType,
 ): Promise<TGoalEventRow[]> {
   const supabase = client ?? getSupabaseClient();
-  if (!supabase) {
-    logger.error(`${SCOPE}.Fetch.Error`, { code: 'NO_SUPABASE', fixtureId });
-    return [];
-  }
 
   const fixtureIdNum = Number(fixtureId);
   if (!Number.isFinite(fixtureIdNum)) {

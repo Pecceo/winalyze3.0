@@ -1,10 +1,8 @@
 // File: src/modules/match/upcoming/combined-formations/__tests__/services.fetchLineupsWithPlayers.test.ts
 // Descrizione: Test fetchLineupsWithPlayers (official lineups).
-// Responsabilita: Coprire success, invalid/no-supabase e gestione errori.
+// Responsabilita: Coprire success, invalidazione e gestione errori.
 
-import { track } from '@/core/analytics';
 import { logger } from '@/core/logger/logger';
-import { getSupabaseClient } from '@/core/supabase';
 
 import { fetchLineupsWithPlayers } from '../../combined-formations/services/fetchLineupsWithPlayers';
 
@@ -18,10 +16,6 @@ jest.mock('@/core/logger/logger', () => ({
     info: jest.fn(),
     error: jest.fn(),
   },
-}));
-
-jest.mock('@/core/supabase', () => ({
-  getSupabaseClient: jest.fn(),
 }));
 
 type LineupsClientInput = {
@@ -46,21 +40,10 @@ function makeLineupsClient(input: LineupsClientInput) {
 }
 
 describe('fetchLineupsWithPlayers', () => {
-  const getSupabaseClientMock = getSupabaseClient as jest.Mock;
-  const trackMock = track as jest.Mock;
   const loggerErrorMock = logger.error as jest.Mock;
 
   beforeEach(() => {
     jest.clearAllMocks();
-  });
-
-  test('returns noOfficial when supabase client is missing', async () => {
-    getSupabaseClientMock.mockReturnValue(null);
-    const out = await fetchLineupsWithPlayers(10);
-    expect(out).toEqual({ ok: true, data: [], noOfficial: true });
-    expect(trackMock).toHaveBeenCalledWith('Match.PreMatch.Combined.Fetch.Error', {
-      code: 'NO_SUPABASE',
-    });
   });
 
   test('returns noOfficial for invalid fixture id', async () => {
@@ -75,7 +58,7 @@ describe('fetchLineupsWithPlayers', () => {
   test('returns parsed official lineup rows on success', async () => {
     const data = [
       {
-        fixture_id: 10,
+        fixture_id: '10',
         team_id: 'H',
         player_id: '1',
         formation_field: '4-3-3#2-1',

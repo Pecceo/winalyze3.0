@@ -82,11 +82,6 @@ export async function fetchFrequentLineups(
 ): Promise<{ home: FrequentLineupRow[]; away: FrequentLineupRow[] }> {
   const supabase = client ?? getSupabaseClient();
   const rawSupabase = supabase as unknown as RawSupabaseClient;
-  if (!supabase) {
-    track(`${SCOPE}.Fetch.Error`, { code: 'NO_SUPABASE' });
-    logger.error(`${SCOPE}.Fetch.Error`, { code: 'NO_SUPABASE' });
-    return { home: [], away: [] };
-  }
 
   const ac = new AbortController();
   const abortFromSignal = () => ac.abort((signal as { reason?: unknown } | undefined)?.reason);

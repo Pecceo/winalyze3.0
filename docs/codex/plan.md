@@ -247,3 +247,11 @@
 - Open follow-ups: `none` inside bundle scope; the bundle document should later replace the non-existent validation path `src/modules/match/upcoming/compare/__tests__/useCompareFlow.test.tsx` with the existing focused duels hook suite
 - Next recommended step: `BUNDLE-38 Match Data Contracts And Supabase Types`
 - Scope notes: Kept the write scope limited to `src/modules/homepage/duels`, `src/modules/match/upcoming/compare`, their targeted tests, and append-only bundle journals; no compare UX redesign or unrelated upcoming match surfaces were changed while the duels/compare contracts were aligned to current typing, test, and lint expectations.
+
+## 2026-04-12 - BUNDLE-38 Post-Completion Plan
+
+- Bundle: `BUNDLE-38 Match Data Contracts And Supabase Types`
+- Outcome: completed and journaled in `status.md`
+- Open follow-ups: `none` inside bundle scope; if a future schema refresh exposes `frequent_lineups` in generated Supabase types, the raw-query bridge in the officials service can be collapsed back onto the generated relation surface after a real `supabase:types` regeneration
+- Next recommended step: `BUNDLE-39 Team Player Overview Contracts`
+- Scope notes: Kept the write scope limited to the allowed completed/upcoming match-data directories, their targeted tests, and append-only bundle journals; `src/types/supabase.ts` was intentionally left unchanged because the current generated schema surface does not expose `frequent_lineups`, so the bundle was closed by aligning code/tests to the real typed contract instead of patching local generated types.

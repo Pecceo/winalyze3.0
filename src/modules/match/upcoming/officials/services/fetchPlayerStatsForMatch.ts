@@ -22,10 +22,6 @@ export async function fetchPlayerStatsForMatch(
   client?: SupabaseClientType,
 ) {
   const supabaseClient = client ?? getSupabaseClient();
-  if (!supabaseClient) {
-    logger.error(`${SCOPE}.Fetch.Error`, { code: 'NO_SUPABASE' });
-    throw new Error('Supabase client not configured');
-  }
 
   const localController = signal ? null : new AbortController();
   const timeout = localController ? setTimeout(() => localController.abort(), 8_000) : null;
@@ -40,10 +36,7 @@ export async function fetchPlayerStatsForMatch(
   const playerIdNum = playerId !== undefined ? Number(playerId) : undefined;
 
   try {
-    let req = supabaseClient
-      .from('player_stats_match')
-      .select('*')
-      .eq('fixture_id', fixtureIdNum);
+    let req = supabaseClient.from('player_stats_match').select('*').eq('fixture_id', fixtureIdNum);
     if (playerId !== undefined) {
       if (!Number.isFinite(playerIdNum)) {
         logger.warn(`${SCOPE}.Fetch.Error`, { code: 'INVALID_PLAYER_ID', playerId });

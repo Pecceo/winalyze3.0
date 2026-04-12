@@ -27,28 +27,28 @@ describe('combined-formations adapters', () => {
   test('adaptOfficialLineups maps players and computes formations', () => {
     const rows = [
       {
-        fixture_id: 10,
+        fixture_id: '10',
         team_id: 'H',
         player_id: 'h-gk',
         formation_field: '4-3-3#1-1',
         player: { id: 'h-gk', display_name: 'H GK', jersey: 1, image_path: null, team_id: 'H' },
       },
       {
-        fixture_id: 10,
+        fixture_id: '10',
         team_id: 'H',
         player_id: 'h-d1',
         formation_field: '4-3-3#2-2',
         player: { id: 'h-d1', display_name: 'H D1', jersey: 2, image_path: 'p', team_id: 'H' },
       },
       {
-        fixture_id: 10,
+        fixture_id: '10',
         team_id: 'H',
         player_id: 'h-d2',
         formation_field: '4-3-3#2-1',
         player: { id: 'h-d2', display_name: 'H D2', jersey: 3, image_path: null, team_id: 'H' },
       },
       {
-        fixture_id: 10,
+        fixture_id: '10',
         team_id: 'A',
         player_id: 'a-d1',
         formation_field: '3-5-2#2-1',
@@ -70,7 +70,7 @@ describe('combined-formations adapters', () => {
   test('adaptOfficialLineups skips invalid formation_field and returns null when empty', () => {
     const rows = [
       {
-        fixture_id: 10,
+        fixture_id: '10',
         team_id: 'H',
         player_id: 'h-bad',
         formation_field: 'invalid',

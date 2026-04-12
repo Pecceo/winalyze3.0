@@ -1,10 +1,8 @@
 // File: src/modules/match/upcoming/combined-formations/__tests__/services.fetchFrequentLineups.test.ts
 // Descrizione: Test fetchFrequentLineups (fallback formazioni).
-// Responsabilita: Coprire success/no-supabase/invalid/error.
+// Responsabilita: Coprire success, invalidazione e gestione errori.
 
-import { track } from '@/core/analytics';
 import { logger } from '@/core/logger/logger';
-import { getSupabaseClient } from '@/core/supabase';
 
 import { fetchFrequentLineups } from '../../combined-formations/services/fetchFrequentLineups';
 
@@ -18,10 +16,6 @@ jest.mock('@/core/logger/logger', () => ({
     info: jest.fn(),
     error: jest.fn(),
   },
-}));
-
-jest.mock('@/core/supabase', () => ({
-  getSupabaseClient: jest.fn(),
 }));
 
 type FrequentClientInput = {
@@ -45,20 +39,8 @@ function makeFrequentClient(input: FrequentClientInput) {
 }
 
 describe('fetchFrequentLineups', () => {
-  const getSupabaseClientMock = getSupabaseClient as jest.Mock;
-  const trackMock = track as jest.Mock;
-
   beforeEach(() => {
     jest.clearAllMocks();
-  });
-
-  test('returns empty lists when supabase client is missing', async () => {
-    getSupabaseClientMock.mockReturnValue(null);
-    const out = await fetchFrequentLineups(1, 2);
-    expect(out).toEqual({ home: [], away: [] });
-    expect(trackMock).toHaveBeenCalledWith('Match.PreMatch.Combined.Frequent.Fetch.Error', {
-      code: 'NO_SUPABASE',
-    });
   });
 
   test('returns empty lists for invalid team ids', async () => {

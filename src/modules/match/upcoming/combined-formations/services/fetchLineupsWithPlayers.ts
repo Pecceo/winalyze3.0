@@ -78,11 +78,6 @@ export async function fetchLineupsWithPlayers(
   client?: SupabaseClientType,
 ): Promise<OfficialLineupsResponse> {
   const supabase = client ?? getSupabaseClient();
-  if (!supabase) {
-    track('Match.PreMatch.Combined.Fetch.Error', { code: 'NO_SUPABASE' });
-    logger.error(`${SCOPE}.Fetch.Error`, { code: 'NO_SUPABASE' });
-    return { ok: true, data: [], noOfficial: true };
-  }
 
   const ac = new AbortController();
   const abortFromSignal = () => {

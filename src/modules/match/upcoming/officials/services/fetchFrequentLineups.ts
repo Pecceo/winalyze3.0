@@ -3,10 +3,8 @@
 // Responsabilità: Recuperare formazioni home/away, validarle e normalizzare l'esito.
 // Utilizzo: Invocato dagli hook/query del modulo officials quando non ci sono ufficiali.
 
-// Import librerie di base
 import { z } from 'zod';
 
-// Import helper/utilità
 import { logger } from '@/core/logger/logger';
 import { getSupabaseClient, type SupabaseClientType } from '@/core/supabase';
 
@@ -15,6 +13,61 @@ import { FrequentLineupRowSchema, type FrequentLineupRow } from './schemas';
 const SCOPE = 'Match.PreMatch.Officials.FrequentLineups';
 const ResponseSchema = z.array(FrequentLineupRowSchema);
 
+type RawQueryResult = {
+  data: unknown;
+  error: unknown;
+};
+
+type RawFromBuilder = {
+  select: (columns: string) => {
+    eq: (
+      column: string,
+      value: number,
+    ) => {
+      abortSignal: (signal: AbortSignal) => Promise<RawQueryResult>;
+    };
+  };
+};
+
+type RawSupabaseClient = {
+  from: (table: string) => RawFromBuilder;
+};
+
+type UnknownErrorInfo = {
+  message: string;
+  name?: string;
+  code?: string;
+  details?: string;
+  hint?: string;
+};
+
+function getUnknownErrorInfo(error: unknown): UnknownErrorInfo {
+  if (error instanceof Error) {
+    return { message: error.message, name: error.name };
+  }
+  if (error && typeof error === 'object') {
+    const obj = error as Record<string, unknown>;
+    const message =
+      typeof obj.message === 'string'
+        ? obj.message
+        : (() => {
+            try {
+              return JSON.stringify(obj);
+            } catch {
+              return '[unserializable-error-object]';
+            }
+          })();
+    return {
+      message,
+      name: typeof obj.name === 'string' ? obj.name : undefined,
+      code: typeof obj.code === 'string' ? obj.code : undefined,
+      details: typeof obj.details === 'string' ? obj.details : undefined,
+      hint: typeof obj.hint === 'string' ? obj.hint : undefined,
+    };
+  }
+  return { message: String(error) };
+}
+
 export async function fetchFrequentLineups(
   homeId: string | number,
   awayId: string | number,
@@ -22,10 +75,7 @@ export async function fetchFrequentLineups(
   client?: SupabaseClientType,
 ) {
   const supabaseClient = client ?? getSupabaseClient();
-  if (!supabaseClient) {
-    logger.error(`${SCOPE}.Fetch.Error`, { code: 'NO_SUPABASE' });
-    return { home: [] as FrequentLineupRow[], away: [] as FrequentLineupRow[] };
-  }
+  const rawSupabase = supabaseClient as unknown as RawSupabaseClient;
 
   const localController = signal ? null : new AbortController();
   const timeout = localController ? setTimeout(() => localController.abort(), 8_000) : null;
@@ -38,37 +88,29 @@ export async function fetchFrequentLineups(
     return { home: [] as FrequentLineupRow[], away: [] as FrequentLineupRow[] };
   }
 
+  const requestSignal = abortSignal ?? new AbortController().signal;
+
   try {
     const [home, away] = await Promise.all([
-      (abortSignal
-        ? supabaseClient
-            .from('frequent_lineups')
-            .select('*, player:players(id, display_name, jersey, image_path, team_id)')
-      .eq('team_id', homeIdNum)
-            .abortSignal(abortSignal)
-        : supabaseClient
-            .from('frequent_lineups')
-            .select('*, player:players(id, display_name, jersey, image_path, team_id)')
-      .eq('team_id', homeIdNum)),
-      (abortSignal
-        ? supabaseClient
-            .from('frequent_lineups')
-            .select('*, player:players(id, display_name, jersey, image_path, team_id)')
-      .eq('team_id', awayIdNum)
-            .abortSignal(abortSignal)
-        : supabaseClient
-            .from('frequent_lineups')
-            .select('*, player:players(id, display_name, jersey, image_path, team_id)')
-      .eq('team_id', awayIdNum)),
+      rawSupabase
+        .from('frequent_lineups')
+        .select('*, player:players(id, display_name, jersey, image_path, team_id)')
+        .eq('team_id', homeIdNum)
+        .abortSignal(requestSignal),
+      rawSupabase
+        .from('frequent_lineups')
+        .select('*, player:players(id, display_name, jersey, image_path, team_id)')
+        .eq('team_id', awayIdNum)
+        .abortSignal(requestSignal),
     ]);
 
     if (timeout) clearTimeout(timeout);
 
-    if (home.error) throw home.error as unknown;
-    if (away.error) throw away.error as unknown;
+    if (home.error) throw home.error;
+    if (away.error) throw away.error;
 
-    const ph = ResponseSchema.safeParse(home.data);
-    const pa = ResponseSchema.safeParse(away.data);
+    const ph = ResponseSchema.safeParse(home.data ?? []);
+    const pa = ResponseSchema.safeParse(away.data ?? []);
 
     if (!ph.success || !pa.success) {
       logger.warn(`${SCOPE}.Fetch.ZodInvalid`, {
@@ -84,9 +126,19 @@ export async function fetchFrequentLineups(
     });
 
     return { home: ph.data, away: pa.data };
-  } catch (e) {
-    const msg = e instanceof Error ? e.message : String(e);
-    logger.error(`${SCOPE}.Fetch.Error`, { msg });
+  } catch (error) {
+    const errorInfo = getUnknownErrorInfo(error);
+    if (errorInfo.name === 'AbortError') {
+      logger.info(`${SCOPE}.Fetch.Aborted`, { homeId, awayId });
+      return { home: [] as FrequentLineupRow[], away: [] as FrequentLineupRow[] };
+    }
+
+    logger.error(`${SCOPE}.Fetch.Error`, {
+      msg: errorInfo.message,
+      code: errorInfo.code,
+      details: errorInfo.details,
+      hint: errorInfo.hint,
+    });
     return { home: [] as FrequentLineupRow[], away: [] as FrequentLineupRow[] };
   } finally {
     if (timeout) clearTimeout(timeout);

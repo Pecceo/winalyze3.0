@@ -44,15 +44,6 @@ const makeClient = <T>(data: T, error: unknown = null) =>
   ({ from: jest.fn(() => makeQuery<T>(data, error)) }) as unknown as SupabaseClientType;
 
 describe('getCardEvents', () => {
-  it('returns empty array when supabase client is missing', async () => {
-    const result = await getCardEvents(
-      '1',
-      undefined,
-      null as unknown as Parameters<typeof getCardEvents>[2],
-    );
-    expect(result).toEqual([]);
-  });
-
   it('returns empty array for invalid fixture id', async () => {
     const result = await getCardEvents('invalid', undefined, makeClient([]));
     expect(result).toEqual([]);

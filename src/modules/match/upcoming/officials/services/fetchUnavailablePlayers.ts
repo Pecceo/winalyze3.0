@@ -37,10 +37,6 @@ export async function fetchUnavailablePlayers(
   }
 
   const supabaseClient = client ?? getSupabaseClient();
-  if (!supabaseClient) {
-    logger.error(`${SCOPE}.Fetch.Error`, { code: 'NO_SUPABASE' });
-    throw new Error('Supabase client not configured');
-  }
 
   const localController = signal ? null : new AbortController();
   const timeout = localController ? setTimeout(() => localController.abort(), 8_000) : null;

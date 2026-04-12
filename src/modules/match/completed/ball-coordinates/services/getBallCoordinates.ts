@@ -78,17 +78,6 @@ export async function getBallCoordinates(
   };
   type SupabaseClientLike = { from: (...args: unknown[]) => SupabaseQueryLike };
   const sb = supabase as unknown as SupabaseClientLike;
-  // Typecheck modulare: in assenza di tipi del client, fallback ad any
-  // Supabase client typed in stub for modular typecheck
-
-  if (!supabase) {
-    logger.error(`${SCOPE}.Fetch.Error`, {
-      fixtureId,
-      error: 'no-supabase-client',
-    });
-    // Non tiro eccezione: ritorno shape sicura
-    return { shots: [], tableMissing: false };
-  }
 
   const fixtureIdStr = String(fixtureId);
 

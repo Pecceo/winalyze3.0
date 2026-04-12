@@ -38,10 +38,6 @@ export async function getTeamCoach(
   client?: SupabaseClientType,
 ): Promise<string | null> {
   const supabase = client ?? getSupabaseClient();
-  if (!supabase) {
-    logger.error(`${SCOPE}.Fetch.Error`, { code: 'NO_SUPABASE', teamId });
-    return null;
-  }
 
   const teamIdNum = Number(teamId);
   if (!Number.isFinite(teamIdNum)) {

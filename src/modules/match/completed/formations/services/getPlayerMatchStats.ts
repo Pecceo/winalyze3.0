@@ -41,15 +41,6 @@ export async function getPlayerMatchStats(
 ): Promise<TPlayerMatchStatsRow[]> {
   const supabase = client ?? getSupabaseClient();
 
-  if (!supabase) {
-    logger.error(`${SCOPE}.Fetch.Error`, {
-      code: 'NO_SUPABASE',
-      fixtureId,
-      playerId,
-    });
-    return [];
-  }
-
   const fixtureIdNum = Number(fixtureId);
   if (!Number.isFinite(fixtureIdNum)) {
     logger.error(`${SCOPE}.Fetch.Error`, {

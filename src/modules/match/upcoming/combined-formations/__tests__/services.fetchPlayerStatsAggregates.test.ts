@@ -2,9 +2,8 @@
 // Descrizione: Test fetchPlayerStatsAggregates.
 // Responsabilita: Coprire single-rpc, fallback tabelle e gestione errori.
 
-import { track } from '@/core/analytics';
 import { logger } from '@/core/logger/logger';
-import { getSupabaseClient, mapSupabaseError } from '@/core/supabase';
+import { mapSupabaseError } from '@/core/supabase';
 
 import { fetchPlayerStatsAggregates } from '../../combined-formations/services/fetchPlayerStatsAggregates';
 
@@ -21,7 +20,6 @@ jest.mock('@/core/logger/logger', () => ({
 }));
 
 jest.mock('@/core/supabase', () => ({
-  getSupabaseClient: jest.fn(),
   mapSupabaseError: jest.fn((err: { code?: string }) => ({ code: err?.code ?? 'unknown' })),
 }));
 
@@ -55,23 +53,14 @@ function makeAggClient(input: AggClientInput) {
 }
 
 describe('fetchPlayerStatsAggregates', () => {
-  const getSupabaseClientMock = getSupabaseClient as jest.Mock;
   const mapSupabaseErrorMock = mapSupabaseError as jest.Mock;
-  const trackMock = track as jest.Mock;
 
   beforeEach(() => {
     jest.clearAllMocks();
   });
 
-  test('returns empty map for empty ids or missing supabase', async () => {
+  test('returns empty map for empty ids', async () => {
     expect(await fetchPlayerStatsAggregates([])).toEqual({});
-
-    getSupabaseClientMock.mockReturnValue(null);
-    const out = await fetchPlayerStatsAggregates([1, 2]);
-    expect(out).toEqual({});
-    expect(trackMock).toHaveBeenCalledWith('Match.PreMatch.Combined.Aggregates.Fetch.Error', {
-      code: 'NO_SUPABASE',
-    });
   });
 
   test('uses single rpc call when available', async () => {

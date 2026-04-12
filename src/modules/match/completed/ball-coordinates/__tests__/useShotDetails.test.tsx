@@ -51,6 +51,9 @@ describe('useShotDetails (integration-light)', () => {
       team_id: '100',
       playercoordinates_x: null,
       playercoordinates_y: null,
+      goalmouthcoordinates_x: null,
+      goalmouthcoordinates_y: null,
+      goalmouthcoordinates_z: null,
       time: 12,
     };
 
@@ -96,6 +99,9 @@ describe('useShotDetails (integration-light)', () => {
       team_id: '100',
       playercoordinates_x: null,
       playercoordinates_y: null,
+      goalmouthcoordinates_x: null,
+      goalmouthcoordinates_y: null,
+      goalmouthcoordinates_z: null,
       time: 10,
     };
 
@@ -115,6 +121,9 @@ describe('useShotDetails (integration-light)', () => {
       team_id: '100',
       playercoordinates_x: null,
       playercoordinates_y: null,
+      goalmouthcoordinates_x: null,
+      goalmouthcoordinates_y: null,
+      goalmouthcoordinates_z: null,
       time: 20,
     };
 

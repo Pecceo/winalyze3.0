@@ -21,10 +21,6 @@ export async function fetchLineupsWithPlayers(
   client?: SupabaseClientType,
 ) {
   const supabaseClient = client ?? getSupabaseClient();
-  if (!supabaseClient) {
-    logger.error(`${SCOPE}.Fetch.Error`, { code: 'NO_SUPABASE' });
-    return { ok: true, data: [], noOfficial: true } as const;
-  }
 
   const localController = signal ? null : new AbortController();
   const timeout = localController ? setTimeout(() => localController.abort(), 8_000) : null;
@@ -42,9 +38,7 @@ export async function fetchLineupsWithPlayers(
       .select('*, player:players(id, display_name, jersey, image_path, team_id)')
       .eq('fixture_id', matchIdNum);
 
-    const { data, error } = abortSignal
-      ? await request.abortSignal(abortSignal)
-      : await request;
+    const { data, error } = abortSignal ? await request.abortSignal(abortSignal) : await request;
 
     if (timeout) clearTimeout(timeout);
 
@@ -60,7 +54,7 @@ export async function fetchLineupsWithPlayers(
       return { ok: true, data: [], noOfficial: true } as const;
     }
 
-  logger.info(`${SCOPE}.Fetch.Success`, { matchId: matchIdNum, count: parsed.data.length });
+    logger.info(`${SCOPE}.Fetch.Success`, { matchId: matchIdNum, count: parsed.data.length });
 
     return { ok: true, data: parsed.data, noOfficial: false } as const;
   } catch (e) {

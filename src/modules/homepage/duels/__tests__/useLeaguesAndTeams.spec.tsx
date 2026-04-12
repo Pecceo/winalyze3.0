@@ -9,9 +9,13 @@ import { fetchLeagues } from '../services/queries';
 interface TTeam {
   id: string;
   name: string;
+  shortCode: string | null;
   logo: string | null;
-  leagueId: string;
 }
+
+jest.mock('@/src/core/logger/logger', () => ({
+  logger: { info: jest.fn(), warn: jest.fn(), error: jest.fn() },
+}));
 
 jest.mock('../services/queries', () => ({
   fetchLeagues: jest.fn(async () => [
@@ -22,58 +26,88 @@ jest.mock('../services/queries', () => ({
     if (!leagueId) return [];
     if (leagueId === '100')
       return [
-        { id: '1', name: 'Juventus', logo: null, leagueId: '100' },
-        { id: '2', name: 'Inter', logo: null, leagueId: '100' },
+        { id: '1', name: 'Juventus', shortCode: 'JUV', logo: null },
+        { id: '2', name: 'Inter', shortCode: 'INT', logo: null },
       ];
-    return [{ id: '10', name: 'Arsenal', logo: null, leagueId: '200' }];
+    return [{ id: '10', name: 'Arsenal', shortCode: 'ARS', logo: null }];
   }),
 }));
 
-function wrapper({ children }: { children: React.ReactNode }) {
+type TeamsHookProps = {
+  id: string | undefined;
+  enabled: boolean;
+};
+
+type TeamsHookResult = ReturnType<typeof useTeamsByLeague>;
+
+const queryClients: QueryClient[] = [];
+
+function createWrapper() {
   const client = new QueryClient({
     defaultOptions: { queries: { retryDelay: 0 } },
   });
-  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+  queryClients.push(client);
+
+  return function Wrapper({ children }: { children: React.ReactNode }) {
+    return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+  };
 }
 
 describe('useLeaguesList & useTeamsByLeague', () => {
+  afterEach(() => {
+    while (queryClients.length > 0) {
+      const client = queryClients.pop();
+      client?.clear();
+    }
+  });
+
   test('useLeaguesList ritorna lista campionati', async () => {
-    const { result } = renderHook(() => useLeaguesList(true, 'home'), { wrapper });
+    const { result, unmount } = renderHook(() => useLeaguesList(true, 'home'), {
+      wrapper: createWrapper(),
+    });
     await waitFor(() => expect(result.current.loading).toBe(false));
     expect(result.current.data.length).toBe(2);
     expect(result.current.error).toBeNull();
+    unmount();
   });
 
   test('useTeamsByLeague filtra per league e ritorna squadre', async () => {
-    const { result, rerender } = renderHook(
-      ({ id, enabled }) => useTeamsByLeague(id, enabled, 'home'),
-      {
-        wrapper,
-        initialProps: { id: '100', enabled: true },
-      },
-    );
+    const useTeamsHook = ({ id, enabled }: TeamsHookProps): TeamsHookResult =>
+      useTeamsByLeague(id, enabled, 'home');
+
+    const { result, rerender, unmount } = renderHook(useTeamsHook, {
+      wrapper: createWrapper(),
+      initialProps: { id: '100', enabled: true } satisfies TeamsHookProps,
+    });
     await waitFor(() => expect(result.current.loading).toBe(false));
     expect(result.current.data.map((t: TTeam) => t.id).sort()).toEqual(['1', '2']);
 
     rerender({ id: '200', enabled: true });
     await waitFor(() => expect(result.current.loading).toBe(false));
     expect(result.current.data.map((t: TTeam) => t.id)).toEqual(['10']);
+    unmount();
   });
 
   test('useTeamsByLeague non chiama se disabled', async () => {
-    const { result } = renderHook(() => useTeamsByLeague('100', false, 'home'), { wrapper });
+    const { result, unmount } = renderHook(() => useTeamsByLeague('100', false, 'home'), {
+      wrapper: createWrapper(),
+    });
     expect(result.current.loading).toBe(false);
     expect(result.current.data).toEqual([]);
+    unmount();
   });
 
   test('useLeaguesList surfaces service failures as errors', async () => {
     (fetchLeagues as jest.Mock).mockRejectedValue(new Error('duels-down'));
 
-    const { result } = renderHook(() => useLeaguesList(true, 'home'), { wrapper });
+    const { result, unmount } = renderHook(() => useLeaguesList(true, 'home'), {
+      wrapper: createWrapper(),
+    });
 
     await waitFor(() => expect(result.current.error?.message).toBe('duels-down'));
 
     expect(result.current.data).toEqual([]);
     expect(result.current.error?.message).toBe('duels-down');
+    unmount();
   });
 });

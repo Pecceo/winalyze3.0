@@ -239,3 +239,11 @@
 - Open follow-ups: `none` inside bundle scope; remaining repo-wide typecheck failures are outside the auth surface files allowed by this bundle
 - Next recommended step: `BUNDLE-37 Homepage Duels And Compare Contracts`
 - Scope notes: Kept the write scope limited to the touched auth field/button/card wrappers, `RegisterScreen`, `SupabaseAuthProvider`, focused auth tests, and append-only bundle journals; the runtime signup and consent behavior stayed intact while the auth surface contracts were aligned to the current typing and lint expectations.
+
+## 2026-04-12 - BUNDLE-37 Post-Completion Plan
+
+- Bundle: `BUNDLE-37 Homepage Duels And Compare Contracts`
+- Outcome: completed and journaled in `status.md`
+- Open follow-ups: `none` inside bundle scope; the bundle document should later replace the non-existent validation path `src/modules/match/upcoming/compare/__tests__/useCompareFlow.test.tsx` with the existing focused duels hook suite
+- Next recommended step: `BUNDLE-38 Match Data Contracts And Supabase Types`
+- Scope notes: Kept the write scope limited to `src/modules/homepage/duels`, `src/modules/match/upcoming/compare`, their targeted tests, and append-only bundle journals; no compare UX redesign or unrelated upcoming match surfaces were changed while the duels/compare contracts were aligned to current typing, test, and lint expectations.

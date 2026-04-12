@@ -2,7 +2,7 @@
 // Descrizione: Orchestratore della schermata Compare pre-match.
 
 import React, { useEffect, useMemo } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { track } from '@/core/analytics';
 import { isMatchPreMatchClassicMarketsEnabled, isMatchPreMatchCompareEnabled } from '@/core/flags';
@@ -27,11 +27,12 @@ export type PreMatchCompareScreenProps = {
 export function PreMatchCompareScreen(props: PreMatchCompareScreenProps) {
   registerMatchCompareI18n();
   const theme = useAppTheme();
-  const styles = useMemo(
+  const centeredStyle = useMemo(
     () =>
-      StyleSheet.create({
-        centered: { alignItems: 'center', padding: theme.spacing.xl },
-      }),
+      ({
+        alignItems: 'center',
+        padding: theme.spacing.xl,
+      }) as const,
     [theme],
   );
 
@@ -63,7 +64,7 @@ export function PreMatchCompareScreen(props: PreMatchCompareScreenProps) {
 
   if (!compareEnabled) {
     return (
-      <View style={styles.centered}>
+      <View style={centeredStyle}>
         <AppEmptyState title={mc('disabled', 'Confronto temporaneamente disabilitato')} />
       </View>
     );

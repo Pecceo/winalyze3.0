@@ -428,3 +428,14 @@
   - Ran `npx jest --config jest.config.cjs --runInBand --coverage=false --runTestsByPath "src/modules/auth/__tests__/RegisterScreen.spec.tsx" "src/core/auth/__tests__/SupabaseAuthProvider.accountUpdates.spec.tsx"`
   - Ran `npm run typecheck -- --pretty false` and verified the remaining global failures no longer include `src/modules/auth/screens/RegisterScreen.tsx`, `src/modules/auth/components/AuthTextField.tsx`, or `src/core/auth/SupabaseAuthProvider.tsx`
 - Residual follow-ups: `none` inside bundle scope; broader repo typecheck failures remain in unrelated homepage, match, team, and shared test files outside this auth-surface bundle.
+
+## 2026-04-12 - BUNDLE-37 Homepage Duels And Compare Contracts
+
+- Status: completed
+- Findings closed in bundle scope: `duels shortCode contract drift`, `useLeaguesAndTeams.spec.tsx` typing drift, `PreMatchCompareScreen` expected-values test mismatch, `PreMatchCompareScreen.tsx` lint warning debt.
+- Key changes: The touched duels tests now provide `shortCode` on team fixtures so the current team contract is respected across component, screen, and flow coverage. The duels hook suites now use per-test `QueryClient` wrappers with explicit unmount/cache cleanup, which keeps the focused hook tests from hanging on query timers while preserving the runtime hook behavior. The pre-match compare screen test now follows the current expected-values rendering path by asserting the active category ring label plus `Partita`, the local compare i18n mock now interpolates `{{stat}}` placeholders, and `PreMatchCompareScreen.tsx` no longer carries the unused-style lint warning in its disabled-state wrapper.
+- Validation:
+  - Ran `npx eslint "src/modules/homepage/duels/**/*.{ts,tsx}" "src/modules/match/upcoming/compare/**/*.{ts,tsx}" --format stylish`
+  - Ran `npx jest --config jest.config.cjs --runInBand --coverage=false --runTestsByPath "src/modules/homepage/duels/__tests__/DuelsTeamsScreen.test.tsx" "src/modules/homepage/duels/__tests__/useLeaguesAndTeams.spec.tsx" "src/modules/homepage/duels/__tests__/useCompareFlow.test.tsx" "src/modules/match/upcoming/compare/__tests__/PreMatchCompareScreen.test.tsx"`
+  - Ran `npm run typecheck -- --pretty false` and verified the remaining global failures no longer include `src/modules/homepage/duels/**` or `src/modules/match/upcoming/compare/**`
+- Residual follow-ups: `none` inside bundle scope; the current repo-wide typecheck still fails in unrelated tests under `src/core/__tests__`, `src/modules/homepage/today/__tests__`, `src/modules/leagues/referee/__tests__`, `src/modules/match/completed/ball-coordinates/__tests__`, and `src/modules/match/upcoming/combined-formations/__tests__`.

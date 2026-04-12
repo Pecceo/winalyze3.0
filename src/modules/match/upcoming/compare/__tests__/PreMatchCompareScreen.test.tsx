@@ -26,7 +26,10 @@ jest.mock('@/core/logger/logger', () => ({
 }));
 
 jest.mock('../i18n/register', () => ({
-  mc: (_key: string, fallback?: string) => fallback ?? _key,
+  mc: (_key: string, fallback?: string, values?: Record<string, string | number>) =>
+    (fallback ?? _key).replace(/\{\{(\w+)\}\}/g, (_match, token) =>
+      values?.[token] !== undefined ? String(values[token]) : `{{${token}}}`,
+    ),
   registerMatchCompareI18n: jest.fn(),
 }));
 
@@ -110,9 +113,10 @@ describe('PreMatchCompareScreen', () => {
       isEmpty: false,
     });
 
-    const { getByText } = renderWithTheme(<PreMatchCompareScreen {...baseProps} />);
+    const { getByLabelText, getByText } = renderWithTheme(<PreMatchCompareScreen {...baseProps} />);
     expect(getByText('Possesso Palla')).toBeTruthy();
-    expect(getByText('Valori Attesi')).toBeTruthy();
+    expect(getByText('Partita')).toBeTruthy();
+    expect(getByLabelText("Possesso Palla attesi nell'incontro: 100.0%")).toBeTruthy();
   });
 
   it('renders loading state', () => {

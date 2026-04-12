@@ -59,8 +59,16 @@ import { DuelsTeamsScreen } from '../screens/DuelsTeamsScreen';
 import { resolveUpcomingFixtureId } from '../services/fixtures';
 
 const mockUseCompareFlow = useCompareFlow as jest.MockedFunction<typeof useCompareFlow>;
-const mockResolveUpcomingFixtureId =
-  resolveUpcomingFixtureId as jest.MockedFunction<typeof resolveUpcomingFixtureId>;
+const mockResolveUpcomingFixtureId = resolveUpcomingFixtureId as jest.MockedFunction<
+  typeof resolveUpcomingFixtureId
+>;
+
+const makeTeam = (id: string, name: string, shortCode: string | null = null) => ({
+  id,
+  name,
+  shortCode,
+  logo: null,
+});
 
 function makeFlow(overrides: Partial<ReturnType<typeof useCompareFlow>> = {}) {
   return {
@@ -144,7 +152,12 @@ describe('DuelsTeamsScreen', () => {
       nextDisabledReason: 'wizard.need.homeTeam',
     });
     mockUseCompareFlow.mockReturnValue(flow);
-    mockUseLeaguesList.mockReturnValue({ loading: false, data: [], error: null, refresh: jest.fn() });
+    mockUseLeaguesList.mockReturnValue({
+      loading: false,
+      data: [],
+      error: null,
+      refresh: jest.fn(),
+    });
     mockUseTeamsByLeague.mockReturnValue({ loading: false, data: [], error: null, refresh });
 
     const { getByText } = renderWithTheme(<DuelsTeamsScreen />);
@@ -165,7 +178,12 @@ describe('DuelsTeamsScreen', () => {
       error: { message: 'Boom' },
       refresh,
     });
-    mockUseTeamsByLeague.mockReturnValue({ loading: false, data: [], error: null, refresh: jest.fn() });
+    mockUseTeamsByLeague.mockReturnValue({
+      loading: false,
+      data: [],
+      error: null,
+      refresh: jest.fn(),
+    });
 
     const { getByText } = renderWithTheme(<DuelsTeamsScreen />);
 
@@ -178,18 +196,20 @@ describe('DuelsTeamsScreen', () => {
     const flow = makeFlow({
       currentStep: STEP.AwayTeam,
       homeLeague: { id: '1', name: 'League A', country: 'IT', logo: null },
-      homeTeam: { id: '1', name: 'Home Team', logo: null },
+      homeTeam: makeTeam('1', 'Home Team'),
       awayLeague: { id: '2', name: 'League B', country: 'ES', logo: null },
       nextDisabledReason: 'wizard.need.awayTeam',
     });
     mockUseCompareFlow.mockReturnValue(flow);
-    mockUseLeaguesList.mockReturnValue({ loading: false, data: [], error: null, refresh: jest.fn() });
+    mockUseLeaguesList.mockReturnValue({
+      loading: false,
+      data: [],
+      error: null,
+      refresh: jest.fn(),
+    });
     mockUseTeamsByLeague.mockReturnValue({
       loading: false,
-      data: [
-        { id: '1', name: 'Home Team', logo: null },
-        { id: '2', name: 'Away Team', logo: null },
-      ],
+      data: [makeTeam('1', 'Home Team'), makeTeam('2', 'Away Team')],
       error: null,
       refresh: jest.fn(),
     });
@@ -208,12 +228,22 @@ describe('DuelsTeamsScreen', () => {
       isComplete: true,
       homeLeague: { id: '1', name: 'League A', country: 'IT', logo: null },
       awayLeague: { id: '1', name: 'League A', country: 'IT', logo: null },
-      homeTeam: { id: '10', name: 'Home Team', logo: null },
-      awayTeam: { id: '20', name: 'Away Team', logo: null },
+      homeTeam: makeTeam('10', 'Home Team'),
+      awayTeam: makeTeam('20', 'Away Team'),
     });
     mockUseCompareFlow.mockReturnValue(flow);
-    mockUseLeaguesList.mockReturnValue({ loading: true, data: [], error: null, refresh: jest.fn() });
-    mockUseTeamsByLeague.mockReturnValue({ loading: false, data: [], error: null, refresh: jest.fn() });
+    mockUseLeaguesList.mockReturnValue({
+      loading: true,
+      data: [],
+      error: null,
+      refresh: jest.fn(),
+    });
+    mockUseTeamsByLeague.mockReturnValue({
+      loading: false,
+      data: [],
+      error: null,
+      refresh: jest.fn(),
+    });
 
     const { getByText } = renderWithTheme(<DuelsTeamsScreen />);
 
@@ -226,12 +256,22 @@ describe('DuelsTeamsScreen', () => {
       isComplete: true,
       homeLeague: { id: '1', name: 'League A', country: 'IT', logo: null },
       awayLeague: { id: '1', name: 'League A', country: 'IT', logo: null },
-      homeTeam: { id: '10', name: 'Home Team', logo: null },
-      awayTeam: { id: '20', name: 'Away Team', logo: null },
+      homeTeam: makeTeam('10', 'Home Team'),
+      awayTeam: makeTeam('20', 'Away Team'),
     });
     mockUseCompareFlow.mockReturnValue(flow);
-    mockUseLeaguesList.mockReturnValue({ loading: false, data: [], error: null, refresh: jest.fn() });
-    mockUseTeamsByLeague.mockReturnValue({ loading: false, data: [], error: null, refresh: jest.fn() });
+    mockUseLeaguesList.mockReturnValue({
+      loading: false,
+      data: [],
+      error: null,
+      refresh: jest.fn(),
+    });
+    mockUseTeamsByLeague.mockReturnValue({
+      loading: false,
+      data: [],
+      error: null,
+      refresh: jest.fn(),
+    });
     mockResolveUpcomingFixtureId.mockResolvedValue(99);
 
     const { getByTestId } = renderWithTheme(<DuelsTeamsScreen />);
@@ -246,12 +286,22 @@ describe('DuelsTeamsScreen', () => {
       isComplete: true,
       homeLeague: { id: '1', name: 'League A', country: 'IT', logo: null },
       awayLeague: { id: '2', name: 'League B', country: 'ES', logo: null },
-      homeTeam: { id: '10', name: 'Home Team', logo: null },
-      awayTeam: { id: '20', name: 'Away Team', logo: null },
+      homeTeam: makeTeam('10', 'Home Team'),
+      awayTeam: makeTeam('20', 'Away Team'),
     });
     mockUseCompareFlow.mockReturnValue(flow);
-    mockUseLeaguesList.mockReturnValue({ loading: false, data: [], error: null, refresh: jest.fn() });
-    mockUseTeamsByLeague.mockReturnValue({ loading: false, data: [], error: null, refresh: jest.fn() });
+    mockUseLeaguesList.mockReturnValue({
+      loading: false,
+      data: [],
+      error: null,
+      refresh: jest.fn(),
+    });
+    mockUseTeamsByLeague.mockReturnValue({
+      loading: false,
+      data: [],
+      error: null,
+      refresh: jest.fn(),
+    });
 
     const { getByTestId } = renderWithTheme(<DuelsTeamsScreen />);
 

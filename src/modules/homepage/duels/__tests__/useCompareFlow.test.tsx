@@ -9,24 +9,37 @@ jest.mock('../services/queries', () => ({
   fetchTeamsByLeague: jest.fn(async () => []),
 }));
 
-function wrapper({ children }: { children: React.ReactNode }) {
+const queryClients: QueryClient[] = [];
+
+function createWrapper() {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
-  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+  queryClients.push(client);
+
+  return function Wrapper({ children }: { children: React.ReactNode }) {
+    return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+  };
 }
 
 describe('useCompareFlow', () => {
+  afterEach(() => {
+    while (queryClients.length > 0) {
+      const client = queryClients.pop();
+      client?.clear();
+    }
+  });
+
   it('moves through steps and swaps teams', () => {
-    const { result } = renderHook(() => useCompareFlow(), { wrapper });
+    const { result, unmount } = renderHook(() => useCompareFlow(), { wrapper: createWrapper() });
 
     expect(result.current.currentStep).toBe(STEP.HomeLeague);
     expect(result.current.canNext).toBe(false);
 
     const homeLeague = { id: '1', name: 'League A', country: 'IT', logo: null };
-    const homeTeam = { id: '10', name: 'Team A', logo: null };
+    const homeTeam = { id: '10', name: 'Team A', shortCode: null, logo: null };
     const awayLeague = { id: '2', name: 'League B', country: 'ES', logo: null };
-    const awayTeam = { id: '20', name: 'Team B', logo: null };
+    const awayTeam = { id: '20', name: 'Team B', shortCode: null, logo: null };
 
     act(() => result.current.selectHomeLeague(homeLeague));
     expect(result.current.currentStep).toBe(STEP.HomeTeam);
@@ -44,5 +57,7 @@ describe('useCompareFlow', () => {
     act(() => result.current.swapTeams());
     expect(result.current.homeTeam?.id).toBe('20');
     expect(result.current.awayTeam?.id).toBe('10');
+
+    unmount();
   });
 });

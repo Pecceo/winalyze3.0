@@ -62,7 +62,7 @@ describe('QueryState', () => {
   it('renders children when not loading/error/empty', () => {
     const { getByText, queryByTestId } = render(
       <QueryState isLoading={false} error={null} isEmpty={false}>
-        <>Content</>
+        <Text>Content</Text>
       </QueryState>,
     );
 

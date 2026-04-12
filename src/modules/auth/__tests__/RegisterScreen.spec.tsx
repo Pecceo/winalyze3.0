@@ -33,6 +33,31 @@ jest.mock('../services/redirects', () => ({
   getAuthRedirectUrl: () => 'winalyze://auth/confirm',
 }));
 
+jest.mock('../components/BirthDatePickerDialog', () => ({
+  BirthDatePickerDialog: ({
+    confirmLabel,
+    onConfirm,
+    visible,
+  }: {
+    confirmLabel: string;
+    onConfirm: (iso: string) => void;
+    visible: boolean;
+  }) => {
+    const ReactNative = jest.requireActual('react-native') as typeof import('react-native');
+    const { Pressable, Text } = ReactNative;
+
+    return visible ? (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={confirmLabel}
+        onPress={() => onConfirm('1990-02-01')}
+      >
+        <Text>{confirmLabel}</Text>
+      </Pressable>
+    ) : null;
+  },
+}));
+
 describe('RegisterScreen', () => {
   beforeEach(() => {
     mockPush.mockReset();
@@ -54,8 +79,8 @@ describe('RegisterScreen', () => {
     fireEvent(getByLabelText('Email'), 'blur');
     fireEvent.changeText(getByLabelText('Username'), 'User123');
     fireEvent(getByLabelText('Username'), 'blur');
-    fireEvent.changeText(getByLabelText('Data di nascita'), '01-02-1990');
-    fireEvent(getByLabelText('Data di nascita'), 'blur');
+    fireEvent.press(getByLabelText('Data di nascita'));
+    fireEvent.press(getByLabelText('Conferma data'));
     fireEvent.press(getByLabelText('Nazionalita'));
     fireEvent.press(getByText('Italy'));
     fireEvent.changeText(getByLabelText('Password'), 'Password123');

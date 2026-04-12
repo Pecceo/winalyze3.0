@@ -5,50 +5,11 @@ import * as rq from '@tanstack/react-query';
 
 import { registerQuotesI18n } from '@/modules/leagues/quotes/i18n/register';
 
+import { baseTheme, buildAppTheme } from './src/core/theme/theme';
+
 registerQuotesI18n();
 
-const mockTheme = {
-  colors: {
-    transparent: 'transparent',
-    border: '#111111',
-    surfaceElevated: '#222222',
-    surfaceAlt: '#333333',
-    textSecondary: '#999999',
-    textPrimary: '#ffffff',
-    textMuted: '#888888',
-    white: '#ffffff',
-    black: '#000000',
-    accent: '#00ff88',
-    success: '#00ff88',
-    warning: '#facc15',
-    info: '#3b82f6',
-    tierBronze: '#f97316',
-    danger: '#ef4444',
-  },
-  spacing: {
-    xs: 4,
-    sm: 8,
-    md: 12,
-    lg: 16,
-    xl: 24,
-    '2xl': 32,
-    '3xl': 40,
-    '6xl': 64,
-    '7xl': 72,
-    '8xl': 80,
-  },
-  borderRadii: { xs: 6, sm: 8, md: 12, lg: 16, xl: 20, pill: 999 },
-  radius: { sm: 4, md: 8 },
-  fontSizes: { xs: 10, sm: 12, md: 14, lg: 16, '2xl': 22 },
-  textVariants: {
-    label: { fontFamily: 'System' },
-    header: { fontFamily: 'System' },
-    body: { fontFamily: 'System' },
-    sectionTitle: { fontFamily: 'System' },
-  },
-  fonts: { regular: 'System', medium: 'System', semibold: 'System', bold: 'System' },
-  font: { body: 14, label: 16 },
-};
+const mockTheme = buildAppTheme(baseTheme.mode, 390);
 
 rq?.focusManager?.setEventListener?.(() => {
   return () => {
@@ -63,10 +24,12 @@ rq?.onlineManager?.setEventListener?.(() => {
 
 jest.mock('@/core/theme', () => {
   const React = require('react');
+  const actualTheme = jest.requireActual('@/core/theme');
   const { Text: RNText, View: RNView } = require('react-native');
   const Text = (props: any) => React.createElement(RNText, props, props.children);
   const Box = (props: any) => React.createElement(RNView, props, props.children);
   return {
+    ...actualTheme,
     theme: mockTheme,
     useAppTheme: () => mockTheme,
     Text,
@@ -161,6 +124,8 @@ jest.mock('react-native-paper', () => {
 
   const Surface = ({ children, ...props }: any) => React.createElement(View, props, children);
   const Divider = (props: any) => React.createElement(View, props);
+  const Modal = ({ children, visible = true, ...props }: any) =>
+    visible ? React.createElement(View, props, children) : null;
   const TouchableRipple = ({ children, onPress, onPressIn, ...props }: any) =>
     React.createElement(Pressable, { onPress, onPressIn, ...props }, children);
   const Portal = ({ children }: any) => React.createElement(View, null, children);
@@ -187,6 +152,26 @@ jest.mock('react-native-paper', () => {
 
   const Card = ({ children, ...props }: any) => React.createElement(View, props, children);
   Card.Content = ({ children, ...props }: any) => React.createElement(View, props, children);
+
+  const AppbarHeader = ({ children, ...props }: any) => React.createElement(View, props, children);
+  const AppbarAction = ({ icon, onPress, ...props }: any) =>
+    React.createElement(
+      Pressable,
+      { onPress, ...props },
+      typeof icon === 'function' ? icon({}) : (icon ?? null),
+    );
+  const AppbarContent = ({ title, subtitle, titleStyle, subtitleStyle, ...props }: any) =>
+    React.createElement(
+      View,
+      props,
+      title ? React.createElement(Text, { style: titleStyle }, title) : null,
+      subtitle ? React.createElement(Text, { style: subtitleStyle }, subtitle) : null,
+    );
+  const Appbar = {
+    Header: AppbarHeader,
+    Action: AppbarAction,
+    Content: AppbarContent,
+  };
 
   const ListItem = ({ title, description, left, right, onPress, children, ...props }: any) =>
     React.createElement(
@@ -242,12 +227,14 @@ jest.mock('react-native-paper', () => {
     );
 
   return {
+    Appbar,
     Button,
     Card,
     Chip,
     Divider,
     IconButton,
     List,
+    Modal,
     Portal,
     Searchbar,
     SegmentedButtons,

@@ -394,3 +394,14 @@
   - Verified `git check-ignore -v --no-index -- "DATABASE AGGIORNATO AL 26.12.25.txt" "InternalBytecode.js" "supabase/.temp/cli-latest" ".copilot/todo_list.json"` matches the new `.gitignore` rules
   - Verified `Test-Path "C:\winalyze\docs\AUDIT\phases\repo-hygiene-tail-artifacts.md"` returns `true`
 - Residual follow-ups: `none`.
+
+## 2026-04-12 - BUNDLE-34 Verification Harness Parity
+
+- Status: completed
+- Findings closed in bundle scope: `runtime-theme drift in Jest harness`, `missing react-native-paper Appbar test surface`, `AccountRoute dynamic import incompatibility`, `QueryState raw-text child test`.
+- Key changes: Replaced the hand-maintained partial theme mock in `jest.setup.ts` with a full theme derived from the real runtime theme builder, while preserving simple RN-backed `Text` and `Box` shims for tests. Expanded the shared `react-native-paper` mock to cover `Modal` plus `Appbar.Header`, `Appbar.Action`, and `Appbar.Content`, which removes the auth dialog crash and restores homepage/home consumers that depend on `useAppTheme()` tokens such as `breakpoints` and `shadows`. Updated `src/shared/ui/states/__tests__/QueryState.test.tsx` to render valid RN text content, converted `src/modules/homepage/account/__tests__/AccountRoute.guard.spec.tsx` from module-reset dynamic loading to stable static mocks, and aligned `src/modules/auth/__tests__/RegisterScreen.spec.tsx` with the current birth-date picker flow by using a focused test double instead of the old raw-text input interaction.
+- Validation:
+  - Ran `npx eslint "jest.setup.ts" "src/shared/ui/states/__tests__/QueryState.test.tsx" "src/modules/homepage/account/__tests__/AccountRoute.guard.spec.tsx" "src/modules/auth/__tests__/RegisterScreen.spec.tsx"`
+  - Ran `npx jest --config jest.config.cjs --runInBand --coverage=false --runTestsByPath "src/shared/ui/states/__tests__/QueryState.test.tsx" "src/modules/homepage/account/__tests__/AccountRoute.guard.spec.tsx" "src/modules/auth/__tests__/RegisterScreen.spec.tsx" "src/modules/homepage/home/__tests__/HomeHeader.test.tsx" "src/modules/homepage/home/__tests__/LoadingState.test.tsx" "src/modules/homepage/home/__tests__/LeagueCard.test.tsx" "src/modules/homepage/home/__tests__/OptimizedHomeGrid.test.tsx"`
+  - Verified the bundle-34 validation scope passed with `7` suites, `13` tests, and `0` ESLint errors in touched files
+- Residual follow-ups: `none` inside bundle scope; broader typecheck/lint/test debt remains for later bundles.

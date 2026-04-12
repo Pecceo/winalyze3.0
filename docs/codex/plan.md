@@ -215,3 +215,11 @@
 - Open follow-ups: `none`
 - Next recommended step: review any remaining release-audit backlog and choose the next explicit bundle; no further repo-hygiene write scope is required from this tail cleanup
 - Scope notes: Finalized the bundle on the current branch with scoped artifact removals, the archival note under `docs/AUDIT/phases`, `.gitignore` hardening, and append-only bundle journals; no runtime code or broader repo reorganization was performed.
+
+## 2026-04-12 - BUNDLE-34 Post-Completion Plan
+
+- Bundle: `BUNDLE-34 Verification Harness Parity`
+- Outcome: completed and journaled in `status.md`
+- Open follow-ups: `none`
+- Next recommended step: `BUNDLE-35 Navigation And Shared UI Contracts`
+- Scope notes: Kept the write scope limited to `jest.setup.ts`, the cited shared/auth/homepage tests, and append-only bundle journals; no homepage/auth/shared runtime component behavior was changed beyond test-harness parity and focused test alignment with the current UI contracts.

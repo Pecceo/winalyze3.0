@@ -48,7 +48,7 @@ export default function TeamTabsLayout() {
           borderBottomColor: theme.colors.border,
           borderBottomWidth: StyleSheet.hairlineWidth,
         },
-        sceneContainerStyle: { backgroundColor: theme.colors.transparent },
+        sceneStyle: { backgroundColor: theme.colors.transparent },
         tabBarIndicatorStyle: { backgroundColor: indicatorColor },
         tabBarActiveTintColor: activeTint,
         tabBarInactiveTintColor: inactiveTint,

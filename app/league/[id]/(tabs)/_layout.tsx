@@ -1,4 +1,7 @@
-import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';
+import {
+  createMaterialTopTabNavigator,
+  type MaterialTopTabNavigationOptions,
+} from '@react-navigation/material-top-tabs';
 import { withLayoutContext } from 'expo-router';
 import React, { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -90,28 +93,28 @@ export default function LeagueTabsLayout() {
     </View>
   );
 
+  const screenOptions: MaterialTopTabNavigationOptions = {
+    tabBarStyle: {
+      backgroundColor: backgroundColor ?? theme.colors.surfaceAlt,
+      borderBottomColor: theme.colors.border,
+      borderBottomWidth: StyleSheet.hairlineWidth,
+    },
+    sceneStyle: { backgroundColor: theme.colors.transparent },
+    tabBarIndicatorStyle: { backgroundColor: indicatorColor },
+    tabBarActiveTintColor: activeTint,
+    tabBarInactiveTintColor: inactiveTint,
+    swipeEnabled: false,
+    tabBarScrollEnabled: true,
+    tabBarItemStyle: { width: 'auto' },
+    tabBarLabelStyle: {
+      fontFamily: theme.textVariants.tabLabel.fontFamily,
+      fontSize: theme.textVariants.tabLabel.fontSize,
+      textTransform: 'none',
+    },
+  };
+
   return (
-    <TopTabs
-      screenOptions={{
-        tabBarStyle: {
-          backgroundColor: backgroundColor ?? theme.colors.surfaceAlt,
-          borderBottomColor: theme.colors.border,
-          borderBottomWidth: StyleSheet.hairlineWidth,
-        },
-        sceneContainerStyle: { backgroundColor: theme.colors.transparent },
-        tabBarIndicatorStyle: { backgroundColor: indicatorColor },
-        tabBarActiveTintColor: activeTint,
-        tabBarInactiveTintColor: inactiveTint,
-        swipeEnabled: false,
-        tabBarScrollEnabled: true,
-        tabBarItemStyle: { width: 'auto' },
-        tabBarLabelStyle: {
-          fontFamily: theme.textVariants.tabLabel.fontFamily,
-          fontSize: theme.textVariants.tabLabel.fontSize,
-          textTransform: 'none',
-        },
-      }}
-    >
+    <TopTabs screenOptions={screenOptions}>
       <TopTabs.Screen name="matchday" options={{ title: ld('tabs.matchday', 'Giornata') }} />
       {!isDomesticCup ? (
         <TopTabs.Screen
@@ -141,7 +144,7 @@ export default function LeagueTabsLayout() {
         name="quotes"
         options={{
           href: quotesTabHidden ? null : undefined,
-          tabBarLabel: ({ color }) => renderQuotesTabLabel(color),
+          tabBarLabel: ({ color }: { color: string }) => renderQuotesTabLabel(color),
           title: ld('tabs.quotes', 'Quote'),
         }}
       />

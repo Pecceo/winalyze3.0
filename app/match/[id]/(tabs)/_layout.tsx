@@ -1,4 +1,7 @@
-import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';
+import {
+  createMaterialTopTabNavigator,
+  type MaterialTopTabNavigationOptions,
+} from '@react-navigation/material-top-tabs';
 import { withLayoutContext } from 'expo-router';
 import React from 'react';
 
@@ -25,7 +28,7 @@ export default function MatchTabsLayout() {
   }
 
   const brandBlue = theme.colors.matchBrand ?? theme.colors.info;
-  const screenOptions = {
+  const screenOptions: MaterialTopTabNavigationOptions = {
     tabBarStyle: {
       backgroundColor: brandBlue,
       borderBottomWidth: 0,
@@ -38,7 +41,7 @@ export default function MatchTabsLayout() {
       shadowRadius: 0,
       shadowOffset: { width: 0, height: 0 },
     },
-    sceneContainerStyle: { backgroundColor: theme.colors.transparent },
+    sceneStyle: { backgroundColor: theme.colors.transparent },
     tabBarIndicatorStyle: { backgroundColor: theme.colors.white },
     tabBarActiveTintColor: theme.colors.white,
     tabBarInactiveTintColor: withAlpha(theme.colors.white, 0.6),

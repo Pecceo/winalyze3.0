@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { useMemo } from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { useAppTheme } from '@/core/theme';
 
@@ -39,20 +39,17 @@ export function LeagueTabFrame({ children }: { children: React.ReactNode }) {
     [league?.leagueData?.backgroundColor],
   );
   const tintColor = tintBase ? withAlpha(tintBase, TINT_ALPHA) : null;
-  const styles = useMemo(
-    () => ({
-      content: { flex: 1, zIndex: 1 },
-      root: { backgroundColor: theme.colors.transparent, flex: 1, position: 'relative' },
-      tintOverlay: { height: TINT_HEIGHT, left: 0, position: 'absolute', right: 0, top: 0 },
-    }),
-    [theme],
-  );
+  const styles = StyleSheet.create({
+    content: { flex: 1, zIndex: 1 },
+    root: { backgroundColor: theme.colors.transparent, flex: 1, position: 'relative' },
+    tintOverlay: { height: TINT_HEIGHT, left: 0, position: 'absolute', right: 0, top: 0 },
+  });
 
   return (
     <View style={styles.root}>
       {tintColor ? (
         <LinearGradient
-          colors={[tintColor, theme.colors.transparent]}
+          colors={[tintColor, theme.colors.transparent] as const}
           end={{ x: 0.5, y: 1 }}
           pointerEvents="none"
           start={{ x: 0.5, y: 0 }}

@@ -5,7 +5,10 @@ import React from 'react';
 import { t } from '@/core/i18n';
 import { useAppTheme } from '@/core/theme';
 import { HomeTabBar } from '@/modules/homepage/shared';
-import { HOMEPAGE_I18N_NAMESPACE, registerHomepageI18n } from '@/modules/homepage/shared/i18n/register';
+import {
+  HOMEPAGE_I18N_NAMESPACE,
+  registerHomepageI18n,
+} from '@/modules/homepage/shared/i18n/register';
 
 export default function HomepageTabsLayout() {
   const theme = useAppTheme();
@@ -18,7 +21,7 @@ export default function HomepageTabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        sceneContainerStyle: { backgroundColor: theme.colors.transparent },
+        sceneStyle: { backgroundColor: theme.colors.transparent },
       }}
       tabBar={(props: BottomTabBarProps) => <HomeTabBar {...props} />}
     >

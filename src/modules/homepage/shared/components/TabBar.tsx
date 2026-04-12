@@ -6,8 +6,8 @@
 // Import librerie di base
 import React from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { TouchableRipple } from 'react-native-paper';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 // Import stili o tema
 import { HOMEPAGE_UI_TOKENS } from '../constants/ui';

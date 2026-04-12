@@ -4,7 +4,7 @@
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { BlurView } from 'expo-blur';
 import { BrainCircuit, CalendarClock, Swords, Trophy, Wallet } from 'lucide-react-native';
-import React, { useMemo } from 'react';
+import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -21,6 +21,27 @@ const ICONS: IconMap = {
 };
 
 const PRIMARY_ROUTE = 'home';
+const VISIBLE_ROUTE_ORDER = ['today', 'duels', 'home', 'winai', 'price'] as const;
+
+const resolveTabLabel = (
+  routeName: string,
+  options: BottomTabBarProps['descriptors'][string]['options'],
+  isFocused: boolean,
+  color: string,
+) => {
+  const fallbackLabel = options.title ?? routeName;
+
+  if (typeof options.tabBarLabel === 'function') {
+    return options.tabBarLabel({
+      focused: isFocused,
+      color,
+      position: 'below-icon',
+      children: fallbackLabel,
+    });
+  }
+
+  return options.tabBarLabel ?? fallbackLabel;
+};
 
 export function HomeTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
   const theme = useAppTheme();
@@ -29,113 +50,107 @@ export function HomeTabBar({ state, descriptors, navigation }: BottomTabBarProps
   const primaryIconSize = Math.round(iconSize * 1.15);
   const primarySize = Math.round(theme.spacing['4xl'] * 1.2);
   const primaryInnerSize = Math.round(primarySize - theme.spacing.sm);
-
-  const themedStyles = useMemo(
-    () =>
-      StyleSheet.create({
-        bar: {
-          alignItems: 'center',
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-        },
-        container: {
-          borderColor: theme.colors.tabBarBorder,
-          borderRadius: theme.radius.xl,
-          borderWidth: StyleSheet.hairlineWidth,
-          marginHorizontal: theme.spacing.lg,
-          overflow: 'hidden',
-          paddingHorizontal: theme.spacing.xs,
-          paddingVertical: theme.spacing.sm,
-        },
-        label: {
-          color: theme.colors.textMuted,
-        },
-        primaryBadge: {
-          alignItems: 'center',
-          justifyContent: 'center',
-          marginTop: -theme.spacing.xs,
-        },
-        primaryInner: {
-          alignItems: 'center',
-          backgroundColor: theme.colors.surfaceAlt,
-          borderRadius: primaryInnerSize / 2,
-          height: primaryInnerSize,
-          justifyContent: 'center',
-          width: primaryInnerSize,
-        },
-        primaryOuter: {
-          alignItems: 'center',
-          backgroundColor: theme.colors.surfaceElevated,
-          borderColor: theme.colors.borderStrong,
-          borderRadius: primarySize / 2,
-          borderWidth: StyleSheet.hairlineWidth,
-          height: primarySize,
-          justifyContent: 'center',
-          width: primarySize,
-          ...theme.shadows.soft,
-        },
-        primaryTab: {
-          flex: 1.2,
-        },
-        tabButton: {
-          flex: 1,
-          paddingVertical: theme.spacing.xs,
-        },
-        wrapper: {
-          bottom: 0,
-          left: 0,
-          position: 'absolute',
-          right: 0,
-          zIndex: 10,
-        },
-      }),
-    [theme, primaryInnerSize, primarySize],
-  );
-
-  const routeOrder = ['today', 'duels', 'home', 'winai', 'price'] as const;
-  const visibleRoutes = routeOrder
-    .map((name) => state.routes.find((route) => route.name === name))
-    .filter((route): route is NonNullable<typeof route> => !!route)
-    .filter((route) => descriptors[route.key]?.options?.href !== null);
+  const styles = StyleSheet.create({
+    bar: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+    },
+    blurFill: {
+      ...StyleSheet.absoluteFillObject,
+      backgroundColor: theme.colors.transparent,
+      borderRadius: theme.radius.xl,
+    },
+    container: {
+      backgroundColor: theme.colors.transparent,
+      borderColor: theme.colors.tabBarBorder,
+      borderRadius: theme.radius.xl,
+      borderWidth: StyleSheet.hairlineWidth,
+      marginHorizontal: theme.spacing.lg,
+      overflow: 'hidden',
+      paddingHorizontal: theme.spacing.xs,
+      paddingVertical: theme.spacing.sm,
+      ...theme.shadows.soft,
+    },
+    label: {
+      color: theme.colors.textMuted,
+    },
+    labelActive: {
+      color: theme.colors.accent,
+    },
+    labelInactive: {
+      color: theme.colors.textMuted,
+    },
+    overlayFill: {
+      ...StyleSheet.absoluteFillObject,
+      backgroundColor: theme.colors.tabBarBg,
+      borderRadius: theme.radius.xl,
+    },
+    primaryBadge: {
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginTop: -theme.spacing.xs,
+    },
+    primaryInner: {
+      alignItems: 'center',
+      backgroundColor: theme.colors.surfaceAlt,
+      borderRadius: primaryInnerSize / 2,
+      height: primaryInnerSize,
+      justifyContent: 'center',
+      width: primaryInnerSize,
+    },
+    primaryOuter: {
+      alignItems: 'center',
+      backgroundColor: theme.colors.surfaceElevated,
+      borderColor: theme.colors.borderStrong,
+      borderRadius: primarySize / 2,
+      borderWidth: StyleSheet.hairlineWidth,
+      height: primarySize,
+      justifyContent: 'center',
+      width: primarySize,
+      ...theme.shadows.soft,
+    },
+    primaryTab: {
+      flex: 1.2,
+    },
+    tabButton: {
+      flex: 1,
+      paddingVertical: theme.spacing.xs,
+    },
+    wrapper: {
+      bottom: 0,
+      left: 0,
+      position: 'absolute',
+      right: 0,
+      zIndex: 10,
+    },
+  });
+  const wrapperPaddingStyle = {
+    paddingBottom: Math.max(insets.bottom, theme.spacing.sm),
+  };
+  const visibleRoutes = VISIBLE_ROUTE_ORDER.map((name) =>
+    state.routes.find((route) => route.name === name),
+  ).filter((route): route is NonNullable<(typeof state.routes)[number]> => Boolean(route));
   const focusedKey = state.routes[state.index]?.key;
 
   return (
-    <View
-      style={[themedStyles.wrapper, { paddingBottom: Math.max(insets.bottom, theme.spacing.sm) }]}
-      pointerEvents="box-none"
-    >
-      <View
-        style={[themedStyles.container, { backgroundColor: 'transparent', ...theme.shadows.soft }]}
-      >
+    <View style={[styles.wrapper, wrapperPaddingStyle]} pointerEvents="box-none">
+      <View style={styles.container}>
         <BlurView
           intensity={55}
           tint={theme.mode === 'dark' ? 'dark' : 'light'}
-          style={[
-            StyleSheet.absoluteFill,
-            { borderRadius: theme.radius.xl, backgroundColor: 'transparent' },
-          ]}
+          style={styles.blurFill}
         />
-        <View
-          style={[
-            StyleSheet.absoluteFill,
-            { backgroundColor: theme.colors.tabBarBg, borderRadius: theme.radius.xl },
-          ]}
-          pointerEvents="none"
-        />
-        <View style={themedStyles.bar}>
+        <View style={styles.overlayFill} pointerEvents="none" />
+        <View style={styles.bar}>
           {visibleRoutes.map((route) => {
             const { options } = descriptors[route.key];
-            const label =
-              options.tabBarLabel !== undefined
-                ? options.tabBarLabel
-                : options.title !== undefined
-                  ? options.title
-                  : route.name;
             const isFocused = focusedKey === route.key;
             const Icon = ICONS[route.name] ?? Trophy;
             const isPrimary = route.name === PRIMARY_ROUTE;
-            const labelColor = isFocused ? theme.colors.accent : theme.colors.textMuted;
             const primaryIconColor = isFocused ? theme.colors.textPrimary : theme.colors.textMuted;
+            const labelColor = isFocused ? theme.colors.accent : theme.colors.textMuted;
+            const label = resolveTabLabel(route.name, options, isFocused, labelColor);
 
             const onPress = () => {
               const event = navigation.emit({
@@ -160,15 +175,15 @@ export function HomeTabBar({ state, descriptors, navigation }: BottomTabBarProps
                 accessibilityState={isFocused ? { selected: true } : {}}
                 accessibilityLabel={options.tabBarAccessibilityLabel}
                 testID={options.tabBarButtonTestID}
-                onPress={onPress}
                 onLongPress={onLongPress}
-                style={[themedStyles.tabButton, isPrimary && themedStyles.primaryTab]}
+                onPress={onPress}
+                style={[styles.tabButton, isPrimary && styles.primaryTab]}
               >
                 <Box alignItems="center" gap="xs">
                   {isPrimary ? (
-                    <View style={themedStyles.primaryBadge}>
-                      <View style={themedStyles.primaryOuter}>
-                        <View style={themedStyles.primaryInner}>
+                    <View style={styles.primaryBadge}>
+                      <View style={styles.primaryOuter}>
+                        <View style={styles.primaryInner}>
                           <Icon size={primaryIconSize} color={primaryIconColor} />
                         </View>
                       </View>
@@ -179,9 +194,16 @@ export function HomeTabBar({ state, descriptors, navigation }: BottomTabBarProps
                       color={isFocused ? theme.colors.accent : theme.colors.textMuted}
                     />
                   )}
-                  <Text variant="tabLabel" style={[themedStyles.label, { color: labelColor }]}>
-                    {label}
-                  </Text>
+                  {typeof label === 'string' || typeof label === 'number' ? (
+                    <Text
+                      variant="tabLabel"
+                      style={[styles.label, isFocused ? styles.labelActive : styles.labelInactive]}
+                    >
+                      {label}
+                    </Text>
+                  ) : (
+                    label
+                  )}
                 </Box>
               </Pressable>
             );

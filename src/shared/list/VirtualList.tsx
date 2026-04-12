@@ -1,25 +1,9 @@
 // File: src/shared/list/VirtualList.tsx
-// Description: Shared virtualized list abstraction. Prefers FlashList if available, with FlatList fallback.
-// Responsibility: Provide a single drop-in list component API for modules without hard dependency on FlashList.
+// Description: Shared virtualized list abstraction backed by FlatList.
+// Responsibility: Provide a single drop-in list component API while keeping a forward-compatible prop shape.
 
 import React from 'react';
-
-// Avoid TS type export issues in this workspace by requiring react-native at runtime
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const { FlatList } = require('react-native');
-
-// Try dynamic require of FlashList. If not available, return null to use FlatList.
-function tryGetFlashList() {
-  try {
-    // eslint-disable-next-line global-require, @typescript-eslint/no-var-requires
-    const mod = require('@shopify/flash-list');
-    return mod?.FlashList ?? null;
-  } catch (err) {
-    return null;
-  }
-}
-
-const FlashListImpl = tryGetFlashList();
+import { FlatList, type FlatListProps } from 'react-native';
 
 export type RenderItemInfo<ItemT> = {
   item: ItemT;
@@ -35,26 +19,30 @@ export type VirtualListProps<ItemT> = {
   columnWrapperStyle?: unknown;
   showsVerticalScrollIndicator?: boolean;
   estimatedItemSize?: number;
-  // Allow additional props to flow through to the underlying list implementation
   [key: string]: unknown;
 };
 
-export function VirtualList<ItemT>(props: VirtualListProps<ItemT>) {
-  if (FlashListImpl) {
-    const FlashListComponent = FlashListImpl as unknown as React.ComponentType<
-      VirtualListProps<ItemT>
-    >;
-    return (
-      <FlashListComponent
-        {...props}
-        estimatedItemSize={props.estimatedItemSize ?? 120}
-        showsVerticalScrollIndicator={props.showsVerticalScrollIndicator ?? false}
-      />
-    );
-  }
-
-  // Fallback to FlatList; extra props like estimatedItemSize are ignored gracefully
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore - FlatList typing in this workspace is not aligned; rely on runtime props spreading
-  return <FlatList {...(props as unknown)} />;
+export function VirtualList<ItemT>({
+  data,
+  renderItem,
+  keyExtractor,
+  numColumns,
+  contentContainerStyle,
+  columnWrapperStyle,
+  estimatedItemSize: _estimatedItemSize,
+  showsVerticalScrollIndicator = false,
+  ...props
+}: VirtualListProps<ItemT>) {
+  return (
+    <FlatList
+      {...(props as unknown as FlatListProps<ItemT>)}
+      columnWrapperStyle={columnWrapperStyle as FlatListProps<ItemT>['columnWrapperStyle']}
+      contentContainerStyle={contentContainerStyle as FlatListProps<ItemT>['contentContainerStyle']}
+      data={data as FlatListProps<ItemT>['data']}
+      keyExtractor={keyExtractor}
+      numColumns={numColumns}
+      renderItem={({ item, index }) => renderItem({ item, index })}
+      showsVerticalScrollIndicator={showsVerticalScrollIndicator}
+    />
+  );
 }

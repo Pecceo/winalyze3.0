@@ -223,3 +223,11 @@
 - Open follow-ups: `none`
 - Next recommended step: `BUNDLE-35 Navigation And Shared UI Contracts`
 - Scope notes: Kept the write scope limited to `jest.setup.ts`, the cited shared/auth/homepage tests, and append-only bundle journals; no homepage/auth/shared runtime component behavior was changed beyond test-harness parity and focused test alignment with the current UI contracts.
+
+## 2026-04-12 - BUNDLE-35 Post-Completion Plan
+
+- Bundle: `BUNDLE-35 Navigation And Shared UI Contracts`
+- Outcome: completed and journaled in `status.md`
+- Open follow-ups: `none` inside bundle scope; the pre-match compare copy/test mismatch remains outside this bundle's allowed files
+- Next recommended step: `BUNDLE-36 Auth Surface Contracts`
+- Scope notes: Kept the write scope limited to the cited tab layouts, shared navigation/UI helpers, and append-only bundle journals; route visibility and tab behavior stayed unchanged while the installed navigation contracts, shared list wrapper, and bundle-scope lint debt were aligned to the current runtime/tooling surface.

@@ -1,12 +1,12 @@
 // File: src/core/theme/provider.tsx
 // Descrizione: Provider Restyle con supporto theme mode e scaling responsive.
 
-import React, { useMemo } from 'react';
 import { ThemeProvider } from '@shopify/restyle';
+import React, { useMemo } from 'react';
 import { useWindowDimensions } from 'react-native';
 
-import { buildAppTheme } from './theme';
 import { ThemeModeProvider, useThemeMode } from './mode';
+import { buildAppTheme } from './theme';
 
 function AppThemeInner({ children }: { children: React.ReactNode }) {
   const { width } = useWindowDimensions();

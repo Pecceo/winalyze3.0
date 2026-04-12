@@ -83,7 +83,7 @@ export function LeagueHeader() {
   const textMuted = resolvedText ? withAlpha(resolvedText, 0.6) : theme.colors.textMuted;
   const skeletonBase = resolvedText ?? theme.colors.textPrimary;
   const skeletonColor = withAlpha(skeletonBase, theme.mode === 'dark' ? 0.18 : 0.12);
-  const backgroundColors = useMemo(
+  const backgroundColors = useMemo<readonly [string, string]>(
     () =>
       resolvedBackground
         ? [resolvedBackground, resolvedBackground]

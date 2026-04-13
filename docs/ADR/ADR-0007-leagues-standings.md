@@ -11,7 +11,7 @@
 
 ## 1) Contesto
 
-Il tab Classifica era implementato in modo legacy dentro il routing della lega, con forte accoppiamento alla UI, assenza di validazione runtime dei dati, scarsa osservabilità (analytics/logging limitati) e assenza di feature flag per disattivazione sicura. L’obiettivo del programma di refactor è allineare i moduli al blueprint già adottato per compare-teams e matchday: thin routes, Zod, TanStack Query, i18n, logger con Sentry, analytics tipizzati, feature flags, ESLint/TS rigorosi, test e CI modulare.
+Il tab Classifica era implementato in modo legacy dentro il routing della lega, con forte accoppiamento alla UI, assenza di validazione runtime dei dati, scarsa osservabilità (analytics/logging limitati) e assenza di feature flag per disattivazione sicura. L’obiettivo del programma di refactor è allineare i moduli al blueprint già adottato per duels e matchday: thin routes, Zod, TanStack Query, i18n, logger con Sentry, analytics tipizzati, feature flags, ESLint/TS rigorosi, test e CI modulare.
 
 In fase di test su dati reali è emersa inoltre una divergenza di tipo per gli ID (numeric vs string) restituiti da Supabase.
 

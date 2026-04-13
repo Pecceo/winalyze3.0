@@ -486,3 +486,16 @@
   - Ran `npm run lint`
   - Ran `npm run test`
 - Residual follow-ups: `none` inside bundle scope; repo-wide typecheck, lint, and the normal Jest test command are green on the current tree.
+
+## 2026-04-13 - BUNDLE-42 Root Docs And Identity Hygiene
+
+- Status: completed
+- Findings closed in bundle scope: root README starter/dump surface, placeholder package name, and active legacy `compare-teams` naming in the allowed docs/comment files.
+- Key changes: Replaced the root README with a curated WinAlyze entrypoint covering stack, setup, quality gates, repo shape, and operational docs instead of the previous Expo starter plus generated tree dump. Renamed the package metadata from `test-tempo` to `winalyze`, updated the thin pre-match route comment to the current `homepage/duels` module naming, removed the completed root-identity item from `docs/Critical_points.md`, and normalized the allowed ADR/SUMMARY/Refactor references from `compare-teams` to `duels` or equivalent current wording.
+- Validation:
+  - Inspected `README.md` and confirmed it is now `2914` bytes / `78` lines with no cache/tree-dump sections.
+  - Inspected `package.json` and confirmed the package name is now `winalyze`.
+  - Searched the allowed root/docs/code surface for `compare-teams`, `Compare Teams`, `compare_teams`, `CompareTeams`, `src/modules/homepage/compare-teams`, `app/homepage/compare-teams`, and `isCompareEnabled`; no matches remained.
+  - Ran `npm run lint`
+  - Ran `npm run typecheck -- --pretty false`
+- Residual follow-ups: `none` inside bundle scope; broader legacy `compare_teams` naming still exists outside the allowed files (for example env examples, feature-flag helpers, and workflow names) and was intentionally left untouched. The workflow input `docs/AUDIT/PROJECT_RELEASE_AUDIT.md` referenced by the bundle-executor skill was not present in the current tree, so execution used the bundle file plus the current `docs/codex/{status,plan}.md` journals as the operative source of truth.

@@ -3,15 +3,15 @@
 **Stato:** Accettata
 **Data:** 2025-11-03
 **Autore/i:** Team WinAlyze
-**Relazione con Refactor:** `docs/SUMMARY/SUMM-0002-homepage-compare-teams.md`
+**Relazione con Refactor:** `docs/SUMMARY/SUMM-0002-homepage-duels.md`
 
-> Documento ADR per completare la decisione architetturale del refactor n. 2 (Compare Teams), focalizzato su enforcement qualità, feature flags e CI modulare. Complementare a `docs/ADR/ADR-0001-compare-teams-resolver-lazy.md` (resolver + lazy reuse dei componenti match).
+> Documento ADR per completare la decisione architetturale del refactor n. 2 (Duels), focalizzato su enforcement qualità, feature flags e CI modulare. Complementare al summary storico in `docs/SUMMARY/SUMM-0002-homepage-duels.md`.
 
 ---
 
 ## 1) Contesto
 
-Il modulo "Compare Teams" è stato estratto dalla homepage con flussi unificati:
+Il modulo "Duels" è stato estratto dalla homepage con flussi unificati:
 
 - stessa lega → risoluzione fixture e navigazione al match ufficiale
 - cross-lega → confronto ad‑hoc senza fixtureId
@@ -26,11 +26,11 @@ Serviva completare:
 
 ## 2) Decisione
 
-Adottiamo nel modulo Compare Teams:
+Adottiamo nel modulo Duels:
 
-- Feature flags centralizzati (`src/core/flags`) con `isCompareEnabled()` e guard nella route `app/homepage/compare-teams/index.tsx`.
+- Feature flags centralizzati (`src/core/flags`) con `isDuelsEnabled()` e guard nella route `app/homepage/(tabs)/duels.tsx`.
 - Enforcement qualità mirato con override ESLint: regole React Native strict, `@typescript-eslint/no-explicit-any`, import/no-default-export; abilitato `parserOptions.project` per lint type‑aware nel solo modulo; boundaries (domain ↛ feature; shared ↛ feature/domain).
-- CI modulare dedicata (`.github/workflows/ci-compare-teams.yml`) per typecheck, lint (no warnings) e test del solo modulo.
+- CI modulare dedicata (`.github/workflows/ci-homepage-duels.yml`) per typecheck, lint (no warnings) e test del solo modulo.
 
 ---
 

@@ -116,7 +116,7 @@ Pre‑refactor: codice legacy con Clerk e componenti non modulari in `app/homepa
 - `src/core/flags/**`
 - Stubs per test/editor:
   - `src/modules/homepage/price/types/stubs/tanstack-react-query.d.ts`
-  - `src/modules/homepage/compare-teams/types/stubs/tanstack-react-query.d.ts`
+  - stub legacy del modulo homepage/duels per compatibilità TanStack Query in test/editor
 
 ---
 

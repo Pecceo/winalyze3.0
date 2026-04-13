@@ -279,3 +279,11 @@
 - Open follow-ups: `none` inside bundle scope; the repo-wide verification trio now finishes green and the normal Jest command exits on its own on the current tree
 - Next recommended step: review the remaining release-audit backlog and choose the next explicit bundle; the global verification gate is no longer the blocking item
 - Scope notes: Kept the write scope limited to files directly required by `npm run typecheck`, `npm run lint`, and `npm run test`, plus append-only bundle journals; no lint/typecheck strictness was lowered and `test:force` remained diagnostic-only rather than the final success criterion.
+
+## 2026-04-13 - BUNDLE-42 Post-Completion Plan
+
+- Bundle: `BUNDLE-42 Root Docs And Identity Hygiene`
+- Outcome: completed and journaled in `status.md`
+- Open follow-ups: `none` inside bundle scope; wider legacy `compare_teams` env/flag/workflow naming remains outside the allowed files if we want a future repo-wide terminology sweep
+- Next recommended step: `BUNDLE-43 Module Tooling Simplification`
+- Scope notes: Kept the write scope limited to `README.md`, `package.json`, the allowed active docs/comments, `docs/Critical_points.md`, and append-only bundle journals. The `audit-bundle-executor` skill references `docs/AUDIT/PROJECT_RELEASE_AUDIT.md`, but that file was not present in the current tree, so this bundle was executed against the explicit bundle contract plus the current Codex journals instead of inventing missing audit context.

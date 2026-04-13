@@ -5,7 +5,7 @@
 **Autore/i:** Team WinAlyze
 **Relazione con Refactor:** `docs/SUMMARY/SUMM-0012-team-overview.md`
 
-> Estrarre la tab “Panoramica” del Team in un modulo dedicato, allineato ai pattern modulari (compare-teams), con validazione runtime e fetch tramite TanStack Query.
+> Estrarre la tab “Panoramica” del Team in un modulo dedicato, allineato ai pattern modulari (duels), con validazione runtime e fetch tramite TanStack Query.
 
 ---
 
@@ -28,7 +28,7 @@ La schermata “Panoramica” del Team viveva come componente legacy sotto `app/
 
 ## 3) Motivazioni
 
-- Allineamento ai pattern modulari già adottati (compare-teams).
+- Allineamento ai pattern modulari già adottati (duels).
 - Robustezza dati tramite Zod e fallback controllati.
 - Migliore manutenibilità, testabilità e riuso.
 - Riduzione rumore CI dovuto al legacy non correlato (scope module-only).

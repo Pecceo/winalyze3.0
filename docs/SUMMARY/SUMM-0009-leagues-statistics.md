@@ -10,7 +10,7 @@
 
 ## 1) Obiettivo
 
-Uniformare la tab “Statistiche” delle leghe ai pattern di compare-teams, migliorando manutenibilità, testabilità e osservabilità senza cambiare la UI percepita.
+Uniformare la tab “Statistiche” delle leghe ai pattern di duels, migliorando manutenibilità, testabilità e osservabilità senza cambiare la UI percepita.
 
 ---
 

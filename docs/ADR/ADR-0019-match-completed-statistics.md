@@ -5,7 +5,7 @@
 **Autore/i:** Engineering
 **Relazione con Refactor:** `docs/SUMMARY/SUMM-0019-match-completed-statistics.md`
 
-> Decisione architetturale per estrarre la tab “Statistiche” delle partite concluse in un modulo autonomo, allineato al blueprint compare-teams.
+> Decisione architetturale per estrarre la tab “Statistiche” delle partite concluse in un modulo autonomo, allineato al blueprint duels.
 
 ---
 

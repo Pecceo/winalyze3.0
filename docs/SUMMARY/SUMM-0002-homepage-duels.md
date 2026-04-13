@@ -3,7 +3,7 @@
 **Stato:** Completato
 **Data:** 2025-11-03
 **Autore/i:** Team WinAlyze
-**Branch:** `feat/compare-teams-logging-a11y-fixes`
+**Branch:** `homepage-duels refactor branch (historical PR #4)`
 **PR:** https://github.com/Pecceo/WinAlyze-2.0/pull/4
 
 ---

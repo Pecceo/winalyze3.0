@@ -10,7 +10,7 @@
 
 ## 1) Obiettivo
 
-Estrarre la tab Rendimenti in un modulo dedicato mantenendo la UI attuale e adottando i pattern compare-teams: thin screen, servizi tipizzati, Zod, Query v5, i18n, analytics, flags, lint strict e CI.
+Estrarre la tab Rendimenti in un modulo dedicato mantenendo la UI attuale e adottando i pattern duels: thin screen, servizi tipizzati, Zod, Query v5, i18n, analytics, flags, lint strict e CI.
 
 ---
 

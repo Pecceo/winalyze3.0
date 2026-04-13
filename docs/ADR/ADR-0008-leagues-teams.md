@@ -24,7 +24,7 @@ La tab "Squadre" nel dominio `leagues` era implementata inline (`app/league/comp
 
 ## 3) Motivazioni
 
-- Coerenza con moduli esistenti (compare-teams, standings, matchday).
+- Coerenza con moduli esistenti (duels, standings, matchday).
 - Migliore testabilità e separazione tra route (thin) e logica di dominio.
 - Qualità: niente inline styles, copy localizzata, logging/analytics standard.
 

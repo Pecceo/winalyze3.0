@@ -5,7 +5,7 @@
 **Autore/i:** Engineering
 **Relazione con Refactor:** `docs/SUMMARY/SUMM-0015-player-synopsis.md`
 
-> Refactor della tab "Panoramica" del giocatore allineato ai pattern compare-teams: modulo dedicato, validazione runtime, logging/analytics, thin route.
+> Refactor della tab "Panoramica" del giocatore allineato ai pattern duels: modulo dedicato, validazione runtime, logging/analytics, thin route.
 
 ---
 

@@ -21,7 +21,7 @@ Estrarre la tab "Quote" nel modulo dedicato `src/modules/leagues/quotes` seguend
 
 ## 3) Motivazioni
 
-- Coerenza architetturale con gli altri moduli (compare-teams, standings, performance).
+- Coerenza architetturale con gli altri moduli (duels, standings, performance).
 - Manutenibilità e testabilità (servizi separati, hook a macchina a stati, componenti riusabili).
 - Osservabilità (logger + analytics) e possibilità di disattivare la feature (kill‑switch).
 - Performance prevedibile grazie a lista virtualizzata con fallback sicuro.

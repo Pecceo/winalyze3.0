@@ -65,7 +65,7 @@ Il legacy mescolava UI e data fetching, senza validazione runtime, rendendo frag
 - Funzionali: Comportamento invariato lato utente.
 - Tecnici: +manutenibilità, +robustezza dati, +coerenza architetturale.
 - Performance: Invariata; caching più prevedibile con query keys.
-- Team/Processo: Standard uniforme con compare-teams.
+- Team/Processo: Standard uniforme con duels.
 
 ---
 

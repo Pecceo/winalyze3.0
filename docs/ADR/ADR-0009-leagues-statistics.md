@@ -5,13 +5,13 @@
 **Autore/i:** Engineering Team
 **Relazione con Refactor:** `docs/SUMMARY/SUMM-0009-leagues-statistics.md`
 
-> Estrarre e standardizzare la tab “Statistiche” delle leghe secondo i pattern consolidati (compare-teams) per migliorare manutenibilità, testabilità e qualità.
+> Estrarre e standardizzare la tab “Statistiche” delle leghe secondo i pattern consolidati (duels) per migliorare manutenibilità, testabilità e qualità.
 
 ---
 
 ## 1) Contesto
 
-La tab Statistiche in `app/league/components/StatisticsTab.tsx` accorpava UI, query e mapping con stili inline. L’assenza di Zod, analytics granulari e struttura a moduli rendeva difficile estendere e testare la feature. L’obiettivo è uniformare al modello compare-teams.
+La tab Statistiche in `app/league/components/StatisticsTab.tsx` accorpava UI, query e mapping con stili inline. L’assenza di Zod, analytics granulari e struttura a moduli rendeva difficile estendere e testare la feature. L’obiettivo è uniformare al modello duels.
 
 ---
 
@@ -30,7 +30,7 @@ La tab Statistiche in `app/league/components/StatisticsTab.tsx` accorpava UI, qu
 
 ## 3) Motivazioni
 
-- Coerenza con gli altri moduli leagues (compare-teams).
+- Coerenza con gli altri moduli leagues (duels).
 - Riduzione del debito tecnico e separazione delle responsabilità.
 - Telemetria e osservabilità migliori (analytics + logger).
 - Robustezza dati (Zod) e UX consistenti (Loading/Empty/Error standard).

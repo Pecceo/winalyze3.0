@@ -8,13 +8,13 @@
 
 ## 1) Contesto
 
-La tab “Today” (ex Matches) nella homepage era implementata come route “spessa” (`app/homepage/matches/index.tsx`) con logica UI/data mescolata e pattern non coerenti con il modulo `compare-teams` (assenza di query keys dedicati, validazione runtime, flagging e analytics tipizzati). Obiettivo: allineare l’area a standard condivisi, migliorare manutenibilità, osservabilità e affidabilità senza cambiare il comportamento esterno per l’utente.
+La tab “Today” (ex Matches) nella homepage era implementata come route “spessa” (`app/homepage/matches/index.tsx`) con logica UI/data mescolata e pattern non coerenti con il modulo `duels` (assenza di query keys dedicati, validazione runtime, flagging e analytics tipizzati). Obiettivo: allineare l’area a standard condivisi, migliorare manutenibilità, osservabilità e affidabilità senza cambiare il comportamento esterno per l’utente.
 
 ---
 
 ## 2) Decisione
 
-- Estrarre un modulo dedicato in `src/modules/homepage/today` (ex matches) con pattern analoghi a `compare-teams`.
+- Estrarre un modulo dedicato in `src/modules/homepage/today` (ex matches) con pattern analoghi a `duels`.
 - Thin route in `app/homepage/today/index.tsx` che delega allo screen del modulo, protetta da kill‑switch `isMatchesEnabled()`.
 - Data layer con TanStack Query v5 (query keys fattorizzati) e Zod per validazione runtime delle risposte.
 - Telemetria: eventi analytics `Matches.*` e logging strutturato tramite logger centrale.

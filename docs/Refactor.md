@@ -170,15 +170,15 @@ leagues/
 screens/
 LeaguesScreen.tsx
 components/
-CompareTeams/
-CompareTeams.tsx
-CompareTeamRow.tsx
+Duels/
+DuelsEntry.tsx
+DuelTeamRow.tsx
 LeaguesSearchBar/
 LeaguesSearchBar.tsx
 ... # altri componenti SOLO della tab Leagues
 hooks/
 useLeaguesData.ts
-useCompareTeams.ts
+useDuels.ts
 services/
 queries.ts
 adapters.ts
@@ -262,7 +262,7 @@ Note:
 
 Perché questa è la migliore per noi:
 
-- Coerenza: ogni tab della homepage vive nel suo “slice” con components/hooks/services propri (e.g., compare-teams e search-bar restano dentro leagues).
+- Coerenza: ogni tab della homepage vive nel suo “slice” con components/hooks/services propri (e.g., duels e search-bar restano nel perimetro homepage).
 - Zero duplicazioni di dominio: servizi e tipi di match/league/team/player vivono in moduli dedicati e vengono usati dalle tab (homepage non reimplementa logica di dominio).
   Leggibilità del routing: app/ rimane sottilissimo; ogni screen importa la sua “Screen” dal modulo corretto.
 - Scalabilità: puoi aggiungere nuove tab o sottopagine senza impattare altre feature.
@@ -327,7 +327,7 @@ E scheletro della “Screen” di tab con i commenti richiesti
 
 // File: src/modules/homepage/leagues/screens/LeaguesScreen.tsx
 // Descrizione: Schermata principale della tab “Leagues” nella homepage.
-// Responsabilità: Orchestrare la UI della tab Leagues, comporre componenti (SearchBar, CompareTeams) e dati.
+// Responsabilità: Orchestrare la UI della tab Leagues, comporre componenti (SearchBar, DuelsEntry) e dati.
 // Utilizzo: Invocata dal route file app/(tabs)/leagues.tsx.
 
 // Import librerie di base
@@ -336,7 +336,7 @@ import { View } from 'react-native';
 
 // Import componenti/moduli interni
 import { LeaguesSearchBar } from '../components/LeaguesSearchBar/LeaguesSearchBar';
-import { CompareTeams } from '../components/CompareTeams/CompareTeams';
+import { DuelsEntry } from '../components/Duels/DuelsEntry';
 import { useLeaguesData } from '../hooks/useLeaguesData';
 
 // Import stili o tema
@@ -366,7 +366,7 @@ logger.error('LeaguesScreen: fetch error', { error });
 return (
 <View style={{ padding: tokens.spacing.md }}>
 <LeaguesSearchBar />
-<CompareTeams leagues={data ?? []} loading={isLoading} error={error} />
+<DuelsEntry leagues={data ?? []} loading={isLoading} error={error} />
 </View>
 );
 }
@@ -375,7 +375,7 @@ return (
 // Nota: rimossa l'export default per rispettare la policy di named exports nel src/.
 export { LeaguesScreen };
 
-Note puntuali su “compare-teams” e “search-bar”
+Note puntuali su “duels” e “search-bar”
 
 Corretto tenerle dentro homepage/leagues/components: sono componenti specifici della tab.
 Se in futuro SearchBar servirà altrove, la estrarremo in shared/components senza cambiare la UI.
@@ -546,11 +546,11 @@ Feature flags e Remote Config
 - Kill-switch: flag globale (es. feature:kill_switch:match_analysis).
 - Fallback locale opzionale: `EXPO_PUBLIC_FEATURE_FLAGS_DEFAULT_JSON`.
 
-Esempio rapido — disattivare/abilitare Compare Teams in sviluppo (PowerShell)
+Esempio rapido — disattivare/abilitare Duels in sviluppo (PowerShell)
 
 ```powershell
-# Disabilitare Compare Teams (kill-switch per feature)
-$env:EXPO_PUBLIC_FEATURE_FLAGS_DEFAULT_JSON='{"feature:compare_teams:kill_switch": true}'; npm run start-clear
+# Disabilitare Duels (kill-switch per feature)
+$env:EXPO_PUBLIC_FEATURE_FLAGS_DEFAULT_JSON='{"feature:homepage_duels:kill_switch": true}'; npm run start-clear
 
 # Riabilitare (rimozione variabile e riavvio)
 Remove-Item Env:EXPO_PUBLIC_FEATURE_FLAGS_DEFAULT_JSON -ErrorAction SilentlyContinue; npm run start-clear
@@ -560,15 +560,15 @@ Oppure in `.env.development`:
 
 ```
 # Abilitato
-EXPO_PUBLIC_FEATURE_FLAGS_DEFAULT_JSON={"feature:compare_teams:enabled": true}
+EXPO_PUBLIC_FEATURE_FLAGS_DEFAULT_JSON={"feature:homepage_duels:enabled": true}
 
 # Disabilitato
-EXPO_PUBLIC_FEATURE_FLAGS_DEFAULT_JSON={"feature:compare_teams:kill_switch": true}
+EXPO_PUBLIC_FEATURE_FLAGS_DEFAULT_JSON={"feature:homepage_duels:kill_switch": true}
 ```
 
-Nota modulo Compare Teams
+Nota modulo Duels
 
-- La feature Compare Teams è stata estratta in un modulo dedicato: `src/modules/homepage/compare-teams` con wizard, resolver fixture e confronto ad-hoc.
+- La feature Duels è stata estratta in un modulo dedicato: `src/modules/homepage/duels` con wizard, resolver fixture e confronto ad-hoc.
 - Le route in `app/` restano “thin” e delegano alle Screen del modulo.
 
 Data fetching, stato e caching

@@ -10,7 +10,7 @@
 
 ## 1) Obiettivo
 
-Estrarre la tab "Squadre" in un modulo dedicato allineato ai pattern di compare-teams, con qualità (lint/typecheck/test), i18n, logging/analytics e feature flag.
+Estrarre la tab "Squadre" in un modulo dedicato allineato ai pattern di duels, con qualità (lint/typecheck/test), i18n, logging/analytics e feature flag.
 
 ---
 

@@ -24,7 +24,7 @@ La tab "Giornata" viveva dentro `app/league/[id].tsx` con logica/UI pesanti, sti
 
 - Separazione delle responsabilità e allineamento con l’architettura a moduli di dominio.
 - Maggiore testabilità (hook/servizi isolati) e qualità (lint/typecheck strict nel perimetro).
-- Coerenza con gli altri moduli rifattorizzati (compare-teams, matches, account, price).
+- Coerenza con gli altri moduli rifattorizzati (duels, matches, account, price).
 - Sicurezza operativa: feature guardata da flag con kill-switch.
 - i18n e design tokens per eliminare stringhe/valori hard-coded.
 - UX: mantenere la coerenza con il comportamento pre-refactor sulla giornata mostrata di default.

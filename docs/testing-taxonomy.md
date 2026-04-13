@@ -4,6 +4,8 @@ This repo keeps release-gating tests module-first and colocated with the module 
 
 ## Defaults for new work
 
+- Use `npm run module:list` to inspect the supported focused-module names.
+- Run focused verification only through `npm run module:{lint,typecheck,test,verify} -- <module>`.
 - Put new module tests under `src/modules/<area>/<feature>/__tests__/`.
 - Keep thin route wrappers under `app/**` out of the test taxonomy unless a bundle explicitly requires route-level coverage.
 - Use `.test.ts` or `.test.tsx` as the default suffix for new unit and UI tests.
@@ -17,6 +19,7 @@ This repo keeps release-gating tests module-first and colocated with the module 
 - Existing nested folders like `__tests__/unit/` remain supported when they separate release-gating unit/UI coverage from excluded legacy suites.
 - Mixed `.test` and `.spec` naming already present in older modules is tolerated; normalize only when a bundle explicitly expands scope.
 - If an existing module has Jest files that are currently non-runnable for reasons outside the active bundle, record a temporary `testExemption` rationale in `scripts/module-runner.js` instead of silently skipping the module or narrowing coverage ad hoc.
+- Root `tsconfig.module-*.json` files are now reserved for the smaller subset of module scopes that existing GitHub workflows still reference directly; other focused typecheck scopes should live in `scripts/module-runner.js` instead of adding new root tsconfig sprawl by default.
 
 ## E2E policy
 

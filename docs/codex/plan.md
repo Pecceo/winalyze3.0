@@ -287,3 +287,11 @@
 - Open follow-ups: `none` inside bundle scope; wider legacy `compare_teams` env/flag/workflow naming remains outside the allowed files if we want a future repo-wide terminology sweep
 - Next recommended step: `BUNDLE-43 Module Tooling Simplification`
 - Scope notes: Kept the write scope limited to `README.md`, `package.json`, the allowed active docs/comments, `docs/Critical_points.md`, and append-only bundle journals. The `audit-bundle-executor` skill references `docs/AUDIT/PROJECT_RELEASE_AUDIT.md`, but that file was not present in the current tree, so this bundle was executed against the explicit bundle contract plus the current Codex journals instead of inventing missing audit context.
+
+## 2026-04-13 - BUNDLE-43 Post-Completion Plan
+
+- Bundle: `BUNDLE-43 Module Tooling Simplification`
+- Outcome: completed and journaled in `status.md`
+- Open follow-ups: `none` inside bundle scope; if we later want zero remaining legacy module-tsconfig mentions, the allowed files would need to expand to historical ADR docs and GitHub workflow path triggers that still reference retained root configs
+- Next recommended step: `BUNDLE-44 Eslint And Type Hardening Tail`
+- Scope notes: Kept the write scope limited to module tooling/docs plus append-only journals. Removed the legacy alias wrapper and `23` redundant root module tsconfigs, kept the `11` root module tsconfigs still referenced by existing workflows or sentinels, and did not rewrite `.github/workflows/**` or historical ADRs outside the bundle contract.

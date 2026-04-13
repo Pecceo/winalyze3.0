@@ -3,561 +3,555 @@
 /**
  * Module runner
  *
- * Goals:
- *  - single, cross-platform entrypoint (node) for lint/typecheck/test per-module
- *  - keep package.json readable: minimal commands, no complex quoting
- *  - allow alias scripts to call into this runner
+ * Supported command surface:
+ *   npm run module:list
+ *   npm run module:{lint,typecheck,test,verify} -- <module>
  *
- * Usage:
- *   node scripts/module-runner.js <command> <module> [--force]
- *
- * Examples:
- *   node scripts/module-runner.js lint homepage-duels
- *   node scripts/module-runner.js typecheck leagues-standings
- *   node scripts/module-runner.js test match-completed-events
- *   node scripts/module-runner.js verify leagues-teams
+ * Keep root tsconfig.module-*.json files only where external workflows still
+ * call them directly. All other focused typecheck configs are generated from
+ * this registry on demand.
  */
 
 import { spawn } from 'node:child_process';
-
-/** @typedef {{eslint?: {args: string[]}, tsc?: {args: string[]}, jest?: {args: string[], env?: Record<string,string>}, testExemption?: string}} ModuleConfig */
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 
 /**
- * Registry of module commands.
- *
- * NOTE:
- *  - Keep keys stable and aligned with existing script suffixes (e.g. homepage-duels).
- *  - Values should reflect current behaviour (paths, tsconfig, jest flags).
+ * @typedef {{ args: string[] }} EslintConfig
+ * @typedef {{ project: string } | { include: string[], exclude?: string[], compilerOptions?: Record<string, unknown> }} TypecheckConfig
+ * @typedef {{ args: string[], env?: Record<string, string>, forceExit?: boolean }} JestConfig
+ * @typedef {{ eslint?: EslintConfig, typecheck?: TypecheckConfig, jest?: JestConfig, testExemption?: string }} ModuleConfig
  */
+
+const BIN = {
+  npm: 'npm',
+  npx: 'npx',
+};
+
+const TEMP_DIR = os.tmpdir();
+const TEMP_ENV = {
+  TMPDIR: TEMP_DIR,
+  TEMP: TEMP_DIR,
+  TMP: TEMP_DIR,
+};
+
+const PATH_ALIAS_COMPILER_OPTIONS = {
+  skipLibCheck: true,
+  esModuleInterop: true,
+  baseUrl: '.',
+  paths: {
+    '@/core/*': ['src/core/*'],
+    '@/modules/*': ['src/modules/*'],
+    '@/shared/*': ['src/shared/*'],
+    '@/types/*': ['src/types/*'],
+    '@/src/*': ['src/*'],
+    '@/app/*': ['app/*'],
+  },
+};
+
+const EXACT_OPTIONAL_COMPILER_OPTIONS = {
+  skipLibCheck: true,
+  esModuleInterop: true,
+  noUncheckedIndexedAccess: true,
+  exactOptionalPropertyTypes: true,
+};
+
+const EXACT_OPTIONAL_BASE_URL_COMPILER_OPTIONS = {
+  ...EXACT_OPTIONAL_COMPILER_OPTIONS,
+  baseUrl: '.',
+};
+
+const BASE_URL_COMPILER_OPTIONS = {
+  skipLibCheck: true,
+  esModuleInterop: true,
+  baseUrl: '.',
+};
+
+const keepProject = (project) => ({ project });
+
+const generatedTypecheck = (include, options = {}) => ({
+  include,
+  ...options,
+});
+
+const jestTask = ({
+  config = 'jest.config.cjs',
+  testPathPattern,
+  scope,
+  env = {},
+  extraArgs = [],
+  useTempDir = false,
+  forceExit = true,
+} = {}) => ({
+  args: [
+    '--config',
+    config,
+    '--ci',
+    '--runInBand',
+    '--detectOpenHandles',
+    ...extraArgs,
+    ...(testPathPattern ? [`--testPathPattern=${testPathPattern}`] : []),
+  ],
+  env: {
+    ...(scope ? { JEST_COVERAGE_SCOPE: scope } : {}),
+    ...(useTempDir ? TEMP_ENV : {}),
+    ...env,
+  },
+  forceExit,
+});
+
 /** @type {Record<string, ModuleConfig>} */
 const MODULES = {
   'match-completed-formations': {
     eslint: { args: ['src/modules/match/completed/formations/**/*.{ts,tsx}'] },
-    tsc: { args: ['-p', 'tsconfig.module-match-completed-formations.json', '--noEmit'] },
-    jest: {
-      args: [
-        '--config',
-        'src/modules/match/completed/formations/jest.config.cjs',
-        '--ci',
-        '--runInBand',
-        '--detectOpenHandles',
-        '--forceExit',
-      ],
-      env: { JEST_COVERAGE_SCOPE: 'src/modules/match/completed/formations' },
-    },
+    typecheck: generatedTypecheck(['src/modules/match/completed/formations/**/*']),
+    jest: jestTask({
+      config: 'src/modules/match/completed/formations/jest.config.cjs',
+      scope: 'src/modules/match/completed/formations',
+    }),
   },
 
   'match-completed-ball-coordinates': {
     eslint: { args: ['src/modules/match/completed/ball-coordinates/**/*.{ts,tsx}'] },
-    tsc: { args: ['-p', 'tsconfig.module-match-completed-ball-coordinates.json', '--noEmit'] },
-    jest: {
-      args: [
-        '--config',
-        'jest.config.cjs',
-        '--ci',
-        '--runInBand',
-        '--detectOpenHandles',
-        // Keeping legacy behaviour: this module historically ran with --forceExit
-        // even in the non-:force script.
-        '--forceExit',
-        '--testPathPatterns=src/modules/match/completed/ball-coordinates/__tests__',
+    typecheck: generatedTypecheck(
+      [
+        'src/modules/match/completed/ball-coordinates/**/*.ts',
+        'src/modules/match/completed/ball-coordinates/**/*.tsx',
+        'src/core/**/*.d.ts',
       ],
-      env: { JEST_COVERAGE_SCOPE: 'src/modules/match/completed/ball-coordinates' },
-    },
+      {
+        exclude: [
+          'node_modules',
+          'android',
+          'ios',
+          'src/modules/match/completed/ball-coordinates/__tests__/**',
+        ],
+        compilerOptions: {
+          noEmit: true,
+          jsx: 'react-jsx',
+          strict: true,
+          exactOptionalPropertyTypes: true,
+          noUncheckedIndexedAccess: true,
+          baseUrl: '.',
+          paths: {
+            '@/*': ['src/*'],
+            '@/(core|modules|shared)/*': ['src/$1/*'],
+          },
+        },
+      },
+    ),
+    jest: jestTask({
+      scope: 'src/modules/match/completed/ball-coordinates',
+      testPathPattern: 'src/modules/match/completed/ball-coordinates/__tests__',
+    }),
   },
 
   'match-completed-events': {
     eslint: { args: ['src/modules/match/completed/events/**/*.{ts,tsx}'] },
-    tsc: { args: ['-p', 'tsconfig.module-match-completed-events.json', '--noEmit'] },
-    jest: {
-      args: [
-        '--config',
-        'jest.config.cjs',
-        '--ci',
-        '--runInBand',
-        '--detectOpenHandles',
-        '--testPathPatterns=src/modules/match/completed/events/__tests__',
-      ],
-      env: { JEST_COVERAGE_SCOPE: 'src/modules/match/completed/events' },
-    },
+    typecheck: generatedTypecheck(['src/modules/match/completed/events/**/*']),
+    jest: jestTask({
+      scope: 'src/modules/match/completed/events',
+      testPathPattern: 'src/modules/match/completed/events/__tests__',
+    }),
   },
 
   'match-completed-statistics': {
     eslint: { args: ['src/modules/match/completed/statistics/**/*.{ts,tsx}'] },
-    tsc: { args: ['-p', 'tsconfig.module-match-completed-statistics.json', '--noEmit'] },
-    jest: {
-      args: [
-        '--config',
-        'jest.config.cjs',
-        '--ci',
-        '--runInBand',
-        '--detectOpenHandles',
-        '--testPathPatterns=src/modules/match/completed/statistics/__tests__',
-      ],
-      env: { JEST_COVERAGE_SCOPE: 'src/modules/match/completed/statistics' },
-    },
+    typecheck: generatedTypecheck(['src/modules/match/completed/statistics/**/*']),
+    jest: jestTask({
+      scope: 'src/modules/match/completed/statistics',
+      testPathPattern: 'src/modules/match/completed/statistics/__tests__',
+    }),
   },
 
   'match-upcoming-analysis': {
     eslint: { args: ['src/modules/match/upcoming/analysis/**/*.{ts,tsx}'] },
-    tsc: { args: ['-p', 'tsconfig.module-match-upcoming-analysis.json', '--noEmit'] },
-    jest: {
-      args: [
-        '--config',
-        'jest.config.cjs',
-        '--ci',
-        '--runInBand',
-        '--detectOpenHandles',
-        '--testPathPatterns=src/modules/match/upcoming/analysis/__tests__',
+    typecheck: generatedTypecheck(
+      [
+        'src/modules/match/upcoming/analysis/**/*',
+        'src/core/logger/**/*',
+        'src/core/analytics/**/*',
+        'src/core/flags/**/*',
+        'src/core/i18n/**/*',
+        'src/shared/**/*',
       ],
-      env: { JEST_COVERAGE_SCOPE: 'src/modules/match/upcoming/analysis' },
-    },
+      {
+        compilerOptions: EXACT_OPTIONAL_BASE_URL_COMPILER_OPTIONS,
+      },
+    ),
+    jest: jestTask({
+      scope: 'src/modules/match/upcoming/analysis',
+      testPathPattern: 'src/modules/match/upcoming/analysis/__tests__',
+    }),
   },
 
   'match-upcoming-compare': {
     eslint: { args: ['src/modules/match/upcoming/compare/**/*.{ts,tsx}'] },
-    tsc: { args: ['-p', 'tsconfig.module-match-upcoming-compare.json', '--noEmit'] },
-    jest: {
-      args: [
-        '--config',
-        'jest.config.cjs',
-        '--ci',
-        '--runInBand',
-        '--detectOpenHandles',
-        '--testPathPatterns=src/modules/match/upcoming/compare/__tests__',
-      ],
-      env: { JEST_COVERAGE_SCOPE: 'src/modules/match/upcoming/compare' },
-    },
+    typecheck: keepProject('tsconfig.module-match-upcoming-compare.json'),
+    jest: jestTask({
+      scope: 'src/modules/match/upcoming/compare',
+      testPathPattern: 'src/modules/match/upcoming/compare/__tests__',
+    }),
   },
 
   'match-upcoming-officials': {
     eslint: { args: ['src/modules/match/upcoming/officials/**/*.{ts,tsx}'] },
-    tsc: { args: ['-p', 'tsconfig.module-match-upcoming-officials.json', '--noEmit'] },
-    jest: {
-      args: [
-        '--config',
-        'jest.config.cjs',
-        '--ci',
-        '--runInBand',
-        '--detectOpenHandles',
-        '--testPathPattern=src/modules/match/upcoming/officials/__tests__',
-      ],
-      env: {
-        JEST_COVERAGE_SCOPE: 'src/modules/match/upcoming/officials',
-        TMPDIR: '/tmp',
-        TEMP: '/tmp',
-        TMP: '/tmp',
+    typecheck: generatedTypecheck(
+      ['src/modules/match/upcoming/officials/**/*', 'src/core/i18n/**/*'],
+      {
+        exclude: ['src/modules/match/upcoming/officials/__tests__/**', 'app/**'],
+        compilerOptions: BASE_URL_COMPILER_OPTIONS,
       },
-    },
+    ),
+    jest: jestTask({
+      scope: 'src/modules/match/upcoming/officials',
+      testPathPattern: 'src/modules/match/upcoming/officials/__tests__',
+      useTempDir: true,
+    }),
   },
 
   'match-upcoming-combined-formations': {
     eslint: { args: ['src/modules/match/upcoming/combined-formations/**/*.{ts,tsx}'] },
-    tsc: {
-      args: ['-p', 'tsconfig.module-match-upcoming-combined-formations.json', '--noEmit'],
-    },
-    jest: {
-      args: [
-        '--config',
-        'jest.config.cjs',
-        '--ci',
-        '--runInBand',
-        '--detectOpenHandles',
-        '--testPathPattern=src/modules/match/upcoming/combined-formations/__tests__',
-      ],
-      env: {
-        JEST_COVERAGE_SCOPE: 'src/modules/match/upcoming/combined-formations',
-        TMPDIR: '/tmp',
-        TEMP: '/tmp',
-        TMP: '/tmp',
+    typecheck: generatedTypecheck(
+      ['src/modules/match/upcoming/combined-formations/**/*', 'src/core/i18n/**/*'],
+      {
+        exclude: ['src/modules/match/upcoming/combined-formations/__tests__/**', 'app/**'],
+        compilerOptions: BASE_URL_COMPILER_OPTIONS,
       },
-    },
+    ),
+    jest: jestTask({
+      scope: 'src/modules/match/upcoming/combined-formations',
+      testPathPattern: 'src/modules/match/upcoming/combined-formations/__tests__',
+      useTempDir: true,
+    }),
   },
 
   'player-synopsis': {
     eslint: { args: ['src/modules/player/synopsis/**/*.{ts,tsx}'] },
-    tsc: { args: ['-p', 'tsconfig.module-player-synopsis.json', '--noEmit'] },
-    jest: {
-      args: [
-        '--config',
-        'jest.config.cjs',
-        '--ci',
-        '--runInBand',
-        '--detectOpenHandles',
-        '--testPathPatterns=src/modules/player/synopsis/__tests__',
-      ],
-      env: {
-        JEST_COVERAGE_SCOPE: 'src/modules/player/synopsis',
-        TMPDIR: '/tmp',
-        TEMP: '/tmp',
-        TMP: '/tmp',
-      },
-    },
+    typecheck: keepProject('tsconfig.module-player-synopsis.json'),
+    jest: jestTask({
+      scope: 'src/modules/player/synopsis',
+      testPathPattern: 'src/modules/player/synopsis/__tests__',
+      useTempDir: true,
+    }),
   },
 
   'team-formations': {
     eslint: { args: ['src/modules/team/formations', '--ext', '.ts,.tsx'] },
-    // Keeping existing behaviour: no --noEmit here.
-    tsc: { args: ['-p', 'tsconfig.module-team-formations.json'] },
-    jest: {
-      args: [
-        '--config',
-        'jest.config.cjs',
-        '--ci',
-        '--runInBand',
-        '--detectOpenHandles',
-        '--testPathPatterns=src/modules/team/formations/__tests__',
-      ],
-      env: { JEST_COVERAGE_SCOPE: 'src/modules/team/formations' },
-    },
+    typecheck: keepProject('tsconfig.module-team-formations.json'),
+    jest: jestTask({
+      scope: 'src/modules/team/formations',
+      testPathPattern: 'src/modules/team/formations/__tests__',
+    }),
   },
 
   'homepage-duels': {
-    eslint: {
-      args: ['src/modules/homepage/duels/**/*.{ts,tsx}', '"app/homepage/(tabs)/duels.tsx"'],
-    },
-    tsc: { args: ['-p', 'tsconfig.module-homepage-duels.json', '--noEmit'] },
-    jest: {
-      args: [
-        '--config',
-        'jest.config.cjs',
-        '--ci',
-        '--runInBand',
-        '--detectOpenHandles',
-        '--testPathPatterns=src/modules/homepage/duels/__tests__',
-      ],
-      env: { JEST_COVERAGE_SCOPE: 'src/modules/homepage/duels' },
-    },
+    eslint: { args: ['src/modules/homepage/duels/**/*.{ts,tsx}', 'app/homepage/(tabs)/duels.tsx'] },
+    typecheck: keepProject('tsconfig.module-homepage-duels.json'),
+    jest: jestTask({
+      scope: 'src/modules/homepage/duels',
+      testPathPattern: 'src/modules/homepage/duels/__tests__',
+    }),
   },
 
   'homepage-home': {
     eslint: { args: ['src/modules/homepage/home/**/*.{ts,tsx,js,jsx}'] },
-    tsc: { args: ['-p', 'tsconfig.module-homepage-home.json', '--noEmit'] },
-    jest: {
-      args: [
-        '--config',
-        'jest.config.cjs',
-        '--ci',
-        '--runInBand',
-        '--detectOpenHandles',
-        '--testPathPatterns=src/modules/homepage/home/__tests__',
-      ],
-      env: { JEST_COVERAGE_SCOPE: 'src/modules/homepage/home' },
-    },
+    typecheck: generatedTypecheck(
+      ['src/modules/homepage/home/**/*', 'app/homepage/(tabs)/home.tsx'],
+      {
+        compilerOptions: {
+          skipLibCheck: true,
+          esModuleInterop: true,
+        },
+      },
+    ),
+    jest: jestTask({
+      scope: 'src/modules/homepage/home',
+      testPathPattern: 'src/modules/homepage/home/__tests__',
+    }),
   },
 
   'homepage-account': {
     eslint: { args: ['src/modules/homepage/account/**/*.{ts,tsx}'] },
-    tsc: { args: ['-p', 'tsconfig.module-homepage-account.json', '--noEmit'] },
+    typecheck: keepProject('tsconfig.module-homepage-account.json'),
     testExemption:
       'Existing homepage-account Jest files currently fail because of module-local import and mock drift outside BUNDLE-26 scope; keep this module lint/typecheck-only until a dedicated account-test repair bundle owns those files.',
   },
 
   'homepage-price': {
     eslint: { args: ['src/modules/homepage/price/**/*.{ts,tsx,js,jsx}'] },
-    tsc: { args: ['-p', 'tsconfig.module-homepage-price.json', '--noEmit'] },
-    jest: {
-      args: [
-        '--config',
-        'jest.config.cjs',
-        '--ci',
-        '--runInBand',
-        '--detectOpenHandles',
-        // Only unit tests; exclude detox/e2e under __tests__/e2e
-        '--testPathPatterns=src/modules/homepage/price/__tests__/unit',
-      ],
-      env: { JEST_COVERAGE_SCOPE: 'src/modules/homepage/price' },
-    },
+    typecheck: keepProject('tsconfig.module-homepage-price.json'),
+    jest: jestTask({
+      scope: 'src/modules/homepage/price',
+      testPathPattern: 'src/modules/homepage/price/__tests__/unit',
+    }),
   },
 
   'homepage-today': {
     eslint: { args: ['src/modules/homepage/today/**/*.{ts,tsx,js,jsx}'] },
-    tsc: { args: ['-p', 'tsconfig.module-homepage-today.json', '--noEmit'] },
-    jest: {
-      args: [
-        '--config',
-        'jest.config.cjs',
-        '--ci',
-        '--runInBand',
-        '--detectOpenHandles',
-        '--testPathPatterns=src/modules/homepage/today/__tests__',
-      ],
-      env: { JEST_COVERAGE_SCOPE: 'src/modules/homepage/today' },
-    },
+    typecheck: keepProject('tsconfig.module-homepage-today.json'),
+    jest: jestTask({
+      scope: 'src/modules/homepage/today',
+      testPathPattern: 'src/modules/homepage/today/__tests__',
+    }),
   },
 
   'leagues-quotes': {
     eslint: { args: ['src/modules/leagues/quotes/**/*.{ts,tsx,js,jsx}'] },
-    tsc: { args: ['-p', 'tsconfig.module-leagues-quotes.json', '--noEmit'] },
-    jest: {
-      args: [
-        '--config',
-        'jest.config.cjs',
-        '--ci',
-        '--runInBand',
-        '--detectOpenHandles',
-        '--testPathPatterns=src/modules/leagues/quotes/__tests__',
-      ],
-      env: { JEST_COVERAGE_SCOPE: 'src/modules/leagues/quotes' },
-    },
+    typecheck: generatedTypecheck(
+      ['src/modules/leagues/quotes/**/*', 'src/core/flags/**/*', 'src/core/i18n/**/*'],
+      {
+        compilerOptions: EXACT_OPTIONAL_COMPILER_OPTIONS,
+      },
+    ),
+    jest: jestTask({
+      scope: 'src/modules/leagues/quotes',
+      testPathPattern: 'src/modules/leagues/quotes/__tests__',
+    }),
   },
 
   'leagues-performance': {
     eslint: { args: ['src/modules/leagues/performance/**/*.{ts,tsx,js,jsx}'] },
-    tsc: { args: ['-p', 'tsconfig.module-leagues-performance.json', '--noEmit'] },
-    jest: {
-      args: [
-        '--config',
-        'jest.config.cjs',
-        '--ci',
-        '--runInBand',
-        '--detectOpenHandles',
-        '--testPathPatterns=src/modules/leagues/performance/__tests__',
-      ],
-      env: { JEST_COVERAGE_SCOPE: 'src/modules/leagues/performance' },
-    },
+    typecheck: generatedTypecheck(
+      ['src/modules/leagues/performance/**/*', 'src/core/flags/**/*', 'src/core/i18n/**/*'],
+      {
+        exclude: ['src/modules/leagues/performance/__tests__/**'],
+        compilerOptions: EXACT_OPTIONAL_COMPILER_OPTIONS,
+      },
+    ),
+    jest: jestTask({
+      scope: 'src/modules/leagues/performance',
+      testPathPattern: 'src/modules/leagues/performance/__tests__',
+    }),
   },
 
   'leagues-matchday': {
     eslint: { args: ['src/modules/leagues/matchday/**/*.{ts,tsx,js,jsx}'] },
-    tsc: { args: ['-p', 'tsconfig.module-leagues-matchday.json', '--noEmit'] },
-    jest: {
-      args: [
-        '--config',
-        'jest.config.cjs',
-        '--ci',
-        '--runInBand',
-        '--detectOpenHandles',
-        '--testPathPattern=src/modules/leagues/matchday/__tests__',
-      ],
-      env: { JEST_COVERAGE_SCOPE: 'src/modules/leagues/matchday' },
-    },
+    typecheck: generatedTypecheck(
+      ['src/modules/leagues/matchday/**/*', 'src/core/flags/**/*', 'src/core/i18n/**/*'],
+      {
+        exclude: ['app/**/*', 'supabase/functions/**'],
+        compilerOptions: EXACT_OPTIONAL_COMPILER_OPTIONS,
+      },
+    ),
+    jest: jestTask({
+      scope: 'src/modules/leagues/matchday',
+      testPathPattern: 'src/modules/leagues/matchday/__tests__',
+    }),
   },
 
   'leagues-predictions': {
     eslint: { args: ['src/modules/leagues/predictions/**/*.{ts,tsx,js,jsx}'] },
-    tsc: { args: ['-p', 'tsconfig.module-leagues-predictions.json', '--noEmit'] },
-    jest: {
-      args: [
-        '--config',
-        'jest.config.cjs',
-        '--ci',
-        '--runInBand',
-        '--detectOpenHandles',
-        '--testPathPatterns=src/modules/leagues/predictions/__tests__',
+    typecheck: generatedTypecheck(
+      [
+        'src/modules/leagues/predictions/**/*',
+        'src/modules/leagues/matchday/**/*',
+        'src/core/flags/**/*',
+        'src/core/i18n/**/*',
       ],
-      env: {
-        JEST_COVERAGE_SCOPE: 'src/modules/leagues/predictions',
-        TMPDIR: '/tmp',
-        TEMP: '/tmp',
-        TMP: '/tmp',
+      {
+        compilerOptions: EXACT_OPTIONAL_COMPILER_OPTIONS,
       },
-    },
+    ),
+    jest: jestTask({
+      scope: 'src/modules/leagues/predictions',
+      testPathPattern: 'src/modules/leagues/predictions/__tests__',
+      useTempDir: true,
+    }),
   },
 
   'leagues-referee': {
     eslint: { args: ['src/modules/leagues/referee/**/*.{ts,tsx}'] },
-    tsc: { args: ['-p', 'tsconfig.module-leagues-referee.json', '--noEmit'] },
-    jest: {
-      args: [
-        '--config',
-        'jest.config.cjs',
-        '--ci',
-        '--runInBand',
-        '--detectOpenHandles',
-        '--testPathPatterns=src/modules/leagues/referee/__tests__',
-      ],
-      env: { JEST_COVERAGE_SCOPE: 'src/modules/leagues/referee' },
-    },
+    typecheck: generatedTypecheck(
+      ['src/modules/leagues/referee/**/*', 'src/core/flags/**/*', 'src/core/i18n/**/*'],
+      {
+        compilerOptions: EXACT_OPTIONAL_COMPILER_OPTIONS,
+      },
+    ),
+    jest: jestTask({
+      scope: 'src/modules/leagues/referee',
+      testPathPattern: 'src/modules/leagues/referee/__tests__',
+    }),
   },
 
   'leagues-standings': {
     eslint: { args: ['src/modules/leagues/standings/**/*.{ts,tsx}'] },
-    tsc: { args: ['-p', 'tsconfig.module-leagues-standings.json', '--noEmit'] },
-    jest: {
-      args: [
-        '--config',
-        'jest.config.cjs',
-        '--ci',
-        '--runInBand',
-        '--detectOpenHandles',
-        '--testPathPatterns=src/modules/leagues/standings/__tests__',
-      ],
-      env: { JEST_COVERAGE_SCOPE: 'src/modules/leagues/standings' },
-    },
+    typecheck: generatedTypecheck(
+      ['src/modules/leagues/standings/**/*', 'src/core/flags/**/*', 'src/core/i18n/**/*'],
+      {
+        compilerOptions: EXACT_OPTIONAL_COMPILER_OPTIONS,
+      },
+    ),
+    jest: jestTask({
+      scope: 'src/modules/leagues/standings',
+      testPathPattern: 'src/modules/leagues/standings/__tests__',
+    }),
   },
 
   'leagues-statistics': {
     eslint: { args: ['src/modules/leagues/statistics/**/*.{ts,tsx}'] },
-    tsc: { args: ['-p', 'tsconfig.module-leagues-statistics.json', '--noEmit'] },
-    jest: {
-      args: [
-        '--config',
-        'jest.config.cjs',
-        '--ci',
-        '--runInBand',
-        '--detectOpenHandles',
-        '--testPathPatterns=src/modules/leagues/statistics/__tests__',
+    typecheck: generatedTypecheck(
+      [
+        'src/modules/leagues/statistics/**/*',
+        'src/core/i18n/**/*',
+        'src/core/analytics/**/*',
+        'src/core/logger/**/*',
+        'src/core/supabase/**/*',
+        'src/shared/ui/**/*',
       ],
-      env: { JEST_COVERAGE_SCOPE: 'src/modules/leagues/statistics' },
-      skipForceExit: false,
-    },
+      {
+        compilerOptions: {
+          ...EXACT_OPTIONAL_COMPILER_OPTIONS,
+          noEmit: true,
+        },
+      },
+    ),
+    jest: jestTask({
+      scope: 'src/modules/leagues/statistics',
+      testPathPattern: 'src/modules/leagues/statistics/__tests__',
+    }),
   },
 
   'leagues-research': {
     eslint: { args: ['src/modules/leagues/research/**/*.{ts,tsx}'] },
-    tsc: { args: ['-p', 'tsconfig.module-leagues-research.json', '--noEmit'] },
-    jest: {
-      args: [
-        '--config',
-        'jest.config.cjs',
-        '--ci',
-        '--runInBand',
-        '--detectOpenHandles',
-        '--testPathPatterns=src/modules/leagues/research/__tests__',
-      ],
-      env: { JEST_COVERAGE_SCOPE: 'src/modules/leagues/research', TMPDIR: '/tmp' },
-    },
+    typecheck: generatedTypecheck(
+      ['src/modules/leagues/research/**/*', 'src/core/flags/**/*', 'src/core/i18n/**/*'],
+      {
+        compilerOptions: EXACT_OPTIONAL_COMPILER_OPTIONS,
+      },
+    ),
+    jest: jestTask({
+      scope: 'src/modules/leagues/research',
+      testPathPattern: 'src/modules/leagues/research/__tests__',
+      useTempDir: true,
+    }),
   },
 
   'leagues-teams': {
     eslint: { args: ['src/modules/leagues/teams/**/*.{ts,tsx}'] },
-    tsc: { args: ['-p', 'tsconfig.module-leagues-teams.json', '--noEmit'] },
-    jest: {
-      args: [
-        '--config',
-        'jest.config.cjs',
-        '--ci',
-        '--runInBand',
-        '--detectOpenHandles',
-        '--testPathPatterns=src/modules/leagues/teams/__tests__',
-      ],
-      env: { JEST_COVERAGE_SCOPE: 'src/modules/leagues/teams' },
-    },
+    typecheck: generatedTypecheck(
+      ['src/modules/leagues/teams/**/*', 'src/core/flags/**/*', 'src/core/i18n/**/*'],
+      {
+        compilerOptions: EXACT_OPTIONAL_COMPILER_OPTIONS,
+      },
+    ),
+    jest: jestTask({
+      scope: 'src/modules/leagues/teams',
+      testPathPattern: 'src/modules/leagues/teams/__tests__',
+    }),
   },
 
   'player-statistics': {
     eslint: { args: ['src/modules/player/statistics/**/*.{ts,tsx}'] },
-    tsc: { args: ['-p', 'tsconfig.module-player-statistics.json', '--noEmit'] },
-    jest: {
-      args: [
-        '--config',
-        'jest.config.cjs',
-        '--ci',
-        '--runInBand',
-        '--detectOpenHandles',
-        '--testPathPatterns=src/modules/player/statistics/__tests__',
-      ],
-      env: {
-        JEST_COVERAGE_SCOPE: 'src/modules/player/statistics',
-        TMPDIR: '/tmp',
-        TEMP: '/tmp',
-        TMP: '/tmp',
-      },
-    },
+    typecheck: keepProject('tsconfig.module-player-statistics.json'),
+    jest: jestTask({
+      scope: 'src/modules/player/statistics',
+      testPathPattern: 'src/modules/player/statistics/__tests__',
+      useTempDir: true,
+    }),
   },
 
   'player-form': {
     eslint: { args: ['src/modules/player/form/**/*.{ts,tsx,js,jsx}'] },
-    tsc: { args: ['-p', 'tsconfig.module-player-form.json', '--noEmit'] },
-    jest: {
-      args: [
-        '--config',
-        'jest.config.cjs',
-        '--ci',
-        '--runInBand',
-        '--detectOpenHandles',
-        '--testPathPatterns=src/modules/player/form/__tests__',
+    typecheck: generatedTypecheck(
+      [
+        'src/modules/player/form/**/*',
+        'src/core/analytics/**/*',
+        'src/core/flags/**/*',
+        'src/core/i18n/**/*',
+        'src/core/logger/**/*',
+        'src/shared/list/**/*',
       ],
-      env: {
-        JEST_COVERAGE_SCOPE: 'src/modules/player/form',
-        TMPDIR: '/tmp',
-        TEMP: '/tmp',
-        TMP: '/tmp',
+      {
+        compilerOptions: EXACT_OPTIONAL_COMPILER_OPTIONS,
       },
-    },
+    ),
+    jest: jestTask({
+      scope: 'src/modules/player/form',
+      testPathPattern: 'src/modules/player/form/__tests__',
+      useTempDir: true,
+    }),
   },
 
   'team-overview': {
     eslint: { args: ['src/modules/team/overview/**/*.{ts,tsx,js,jsx}'] },
-    tsc: { args: ['-p', 'tsconfig.module-team-overview.json', '--noEmit'] },
-    jest: {
-      args: [
-        '--config',
-        'jest.config.cjs',
-        '--ci',
-        '--runInBand',
-        '--detectOpenHandles',
-        '--testPathPatterns=src/modules/team/overview/tests',
+    typecheck: generatedTypecheck(
+      [
+        'src/modules/team/overview/**/*',
+        'app/team/components/TeamOverviewTab.tsx',
+        'src/core/queryClient.ts',
       ],
-      env: { JEST_COVERAGE_SCOPE: 'src/modules/team/overview', TMPDIR: '/tmp' },
-    },
+      {
+        exclude: ['**/__tests__/**', 'src/modules/team/overview/tests/**'],
+        compilerOptions: BASE_URL_COMPILER_OPTIONS,
+      },
+    ),
+    jest: jestTask({
+      scope: 'src/modules/team/overview',
+      testPathPattern: 'src/modules/team/overview/tests',
+      useTempDir: true,
+    }),
   },
 
   'team-matches': {
     eslint: { args: ['src/modules/team/matches/**/*.{ts,tsx,js,jsx}'] },
-    tsc: { args: ['-p', 'tsconfig.module-team-matches.json', '--noEmit'] },
-    jest: {
-      args: [
-        '--config',
-        'jest.config.cjs',
-        '--ci',
-        '--runInBand',
-        '--detectOpenHandles',
-        '--testPathPatterns=src/modules/team/matches/tests',
+    typecheck: generatedTypecheck(
+      [
+        'src/modules/team/matches/**/*',
+        'app/team/[id]/(tabs)/matches.tsx',
+        'src/core/queryClient.ts',
       ],
-      env: { JEST_COVERAGE_SCOPE: 'src/modules/team/matches', TMPDIR: '/tmp' },
-    },
+      {
+        exclude: ['**/__tests__/**', 'src/modules/team/matches/tests/**'],
+        compilerOptions: BASE_URL_COMPILER_OPTIONS,
+      },
+    ),
+    jest: jestTask({
+      scope: 'src/modules/team/matches',
+      testPathPattern: 'src/modules/team/matches/tests',
+      useTempDir: true,
+    }),
   },
 
   'team-roster': {
     eslint: { args: ['src/modules/team/roster/**/*.{ts,tsx,js,jsx}'] },
-    tsc: { args: ['-p', 'tsconfig.module-team-roster.json', '--noEmit'] },
-    jest: {
-      env: {
-        JEST_COVERAGE_SCOPE: 'src/modules/team/roster',
-      },
-      args: [
-        '--config',
-        'jest.config.cjs',
-        '--ci',
-        '--runInBand',
-        '--detectOpenHandles',
-        '--testPathPatterns=src/modules/team/roster/__tests__',
-        '--testPathPatterns=src/modules/team/roster/tests',
-      ],
-    },
+    typecheck: keepProject('tsconfig.module-team-roster.json'),
+    jest: jestTask({
+      scope: 'src/modules/team/roster',
+      testPathPattern: 'src/modules/team/roster/(?:__tests__|tests)',
+    }),
   },
 
   'team-statistics': {
     eslint: { args: ['src/modules/team/statistics/**/*.{ts,tsx,js,jsx}'] },
-    tsc: { args: ['-p', 'tsconfig.module-team-statistics.json', '--noEmit'] },
-    jest: {
-      env: { JEST_COVERAGE_SCOPE: 'src/modules/team/statistics' },
-      args: [
-        '--config',
-        'jest.config.cjs',
-        '--ci',
-        '--runInBand',
-        '--detectOpenHandles',
-        '--testPathPatterns=src/modules/team/statistics/__tests__',
-      ],
-    },
+    typecheck: keepProject('tsconfig.module-team-statistics.json'),
+    jest: jestTask({
+      scope: 'src/modules/team/statistics',
+      testPathPattern: 'src/modules/team/statistics/__tests__',
+    }),
   },
 };
 
-const normalizeJestArgs = (args = []) =>
-  args.map((arg) =>
-    typeof arg === 'string' && arg.startsWith('--testPathPatterns=')
-      ? arg.replace('--testPathPatterns=', '--testPathPattern=')
-      : arg,
+function usage(exitCode = 0) {
+  const known = Object.keys(MODULES)
+    .sort()
+    .map((moduleName) => `  - ${moduleName}`)
+    .join('\n');
+
+  console.error(
+    [
+      '',
+      'Usage:',
+      '  node scripts/module-runner.js list',
+      '  node scripts/module-runner.js <lint|typecheck|test|verify> <module> [--force]',
+      '',
+      'Known modules:',
+      known,
+      '',
+    ].join('\n'),
   );
 
-function usage(exitCode = 0) {
-  const known = Object.keys(MODULES).sort().join(', ');
-  console.error(
-    `\nUsage: node scripts/module-runner.js <lint|typecheck|test|verify> <module> [--force]\n\nKnown modules: ${known}\n`,
-  );
   process.exit(exitCode);
 }
 
@@ -565,14 +559,11 @@ function run(command, args, opts = {}) {
   return new Promise((resolve, reject) => {
     const child = spawn(command, args, {
       stdio: 'inherit',
-      shell: true,
+      shell: process.platform === 'win32',
       env: { ...process.env, ...(opts.env || {}) },
     });
 
     child.on('exit', (code) => {
-      // Alcuni wrapper/shell su Windows possono inviare null/undefined anche su successo.
-      // In Node, `code === null` significa “terminato da segnale” (non tipico su Windows);
-      // qui lo trattiamo come failure esplicita.
       if (code === 0) return resolve();
       if (typeof code !== 'number') {
         return reject(new Error(`${command} exited without a numeric exit code (${code})`));
@@ -588,6 +579,53 @@ function logTestExemption(moduleName, reason) {
   console.warn(`Skipping tests for ${moduleName}: ${reason}`);
 }
 
+function createGeneratedTypecheckProject(moduleName, config) {
+  const tempPath = path.join(
+    process.cwd(),
+    `.module-runner.${moduleName}.${process.pid}.${Date.now()}.tmp.json`,
+  );
+
+  const project = {
+    extends: './tsconfig.json',
+    ...(config.compilerOptions ? { compilerOptions: config.compilerOptions } : {}),
+    include: config.include,
+    ...(config.exclude?.length ? { exclude: config.exclude } : {}),
+  };
+
+  fs.writeFileSync(tempPath, `${JSON.stringify(project, null, 2)}\n`);
+  return tempPath;
+}
+
+async function withTypecheckProject(moduleName, config, callback) {
+  if ('project' in config) {
+    return callback(config.project);
+  }
+
+  const project = createGeneratedTypecheckProject(moduleName, config);
+
+  try {
+    return await callback(project);
+  } finally {
+    fs.rmSync(project, { force: true });
+  }
+}
+
+function getJestArgs(config, force) {
+  const args = [...config.args];
+
+  if ((force || config.forceExit !== false) && !args.includes('--forceExit')) {
+    args.push('--forceExit');
+  }
+
+  return args;
+}
+
+function printModuleList() {
+  for (const moduleName of Object.keys(MODULES).sort()) {
+    console.log(moduleName);
+  }
+}
+
 async function main() {
   const [, , cmd, moduleName, ...rest] = process.argv;
   const force = rest.includes('--force');
@@ -595,7 +633,14 @@ async function main() {
   const skipTypecheck = rest.includes('--skip-typecheck');
   const skipTest = rest.includes('--skip-test');
 
-  if (!cmd || !moduleName) usage(1);
+  if (!cmd) usage(1);
+
+  if (cmd === 'list') {
+    printModuleList();
+    return;
+  }
+
+  if (!moduleName) usage(1);
 
   const config = MODULES[moduleName];
   if (!config) {
@@ -603,29 +648,17 @@ async function main() {
     usage(1);
   }
 
-  const jestArgsWithForce = (args) => {
-    // In pratica su RN/Expo è facile avere open handles (timers, listeners, etc.)
-    // che tengono vivo il processo anche se i test sono PASS.
-    // Quando l'utente lanciava Ctrl+C, la CI/terminal vedeva un exit code != 0.
-    // Per i comandi modulari forziamo quindi l'uscita, mantenendo comunque
-    // `--detectOpenHandles` per aiutare nella diagnosi.
-    const shouldForceExit = config?.jest?.skipForceExit ? false : true;
-    const base = normalizeJestArgs(args);
-    if (force) return shouldForceExit ? [...base, '--forceExit'] : base;
-    if (cmd === 'test' || cmd === 'verify')
-      return shouldForceExit ? [...base, '--forceExit'] : base;
-    return base;
-  };
-
   if (cmd === 'lint') {
     if (!config.eslint) throw new Error(`Module ${moduleName} does not define eslint config`);
-    await run('npx', ['eslint', ...config.eslint.args]);
+    await run(BIN.npx, ['eslint', ...config.eslint.args]);
     return;
   }
 
   if (cmd === 'typecheck') {
-    if (!config.tsc) throw new Error(`Module ${moduleName} does not define tsc config`);
-    await run('npx', ['tsc', ...config.tsc.args]);
+    if (!config.typecheck) throw new Error(`Module ${moduleName} does not define typecheck config`);
+    await withTypecheckProject(moduleName, config.typecheck, async (project) => {
+      await run(BIN.npx, ['tsc', '-p', project, '--noEmit']);
+    });
     return;
   }
 
@@ -637,18 +670,28 @@ async function main() {
       }
       throw new Error(`Module ${moduleName} does not define jest config`);
     }
-    await run('npx', ['jest', ...jestArgsWithForce(config.jest.args)], { env: config.jest.env });
+
+    await run(BIN.npx, ['jest', ...getJestArgs(config.jest, force)], { env: config.jest.env });
     return;
   }
 
   if (cmd === 'verify') {
-    if (!skipLint && config.eslint) await run('npx', ['eslint', ...config.eslint.args]);
-    if (!skipTypecheck && config.tsc) await run('npx', ['tsc', ...config.tsc.args]);
+    if (!skipLint && config.eslint) {
+      await run(BIN.npx, ['eslint', ...config.eslint.args]);
+    }
+
+    if (!skipTypecheck && config.typecheck) {
+      await withTypecheckProject(moduleName, config.typecheck, async (project) => {
+        await run(BIN.npx, ['tsc', '-p', project, '--noEmit']);
+      });
+    }
+
     if (!skipTest && config.jest) {
-      await run('npx', ['jest', ...jestArgsWithForce(config.jest.args)], { env: config.jest.env });
+      await run(BIN.npx, ['jest', ...getJestArgs(config.jest, force)], { env: config.jest.env });
     } else if (!skipTest && config.testExemption) {
       logTestExemption(moduleName, config.testExemption);
     }
+
     return;
   }
 

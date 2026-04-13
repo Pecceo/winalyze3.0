@@ -34,15 +34,11 @@
     "e2e:build:android": "expo prebuild --platform android && cd android && gradlew.bat assembleDebug assembleAndroidTest -DtestBuildType=debug",
     "e2e:android": "npx detox test --runInBand -c android.emu.debug",
     "module": "node --no-warnings ./scripts/module-runner.js",
+    "module:list": "node --no-warnings ./scripts/module-runner.js list",
     "module:lint": "node --no-warnings ./scripts/module-runner.js lint",
     "module:typecheck": "node --no-warnings ./scripts/module-runner.js typecheck",
     "module:test": "node --no-warnings ./scripts/module-runner.js test",
-    "module:verify": "node --no-warnings ./scripts/module-runner.js verify",
-    "module:verify-ci": "node --no-warnings ./scripts/module-runner.js verify",
-    "module-alias:lint": "node ./scripts/module-alias.cjs lint",
-    "module-alias:typecheck": "node ./scripts/module-alias.cjs typecheck",
-    "module-alias:test": "node ./scripts/module-alias.cjs test",
-    "module-alias:verify": "node ./scripts/module-alias.cjs verify"
+    "module:verify": "node --no-warnings ./scripts/module-runner.js verify"
   },
   "lint-staged": {
     "*.{ts,tsx,js,jsx}": [

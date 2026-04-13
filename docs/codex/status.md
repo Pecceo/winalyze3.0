@@ -499,3 +499,18 @@
   - Ran `npm run lint`
   - Ran `npm run typecheck -- --pretty false`
 - Residual follow-ups: `none` inside bundle scope; broader legacy `compare_teams` naming still exists outside the allowed files (for example env examples, feature-flag helpers, and workflow names) and was intentionally left untouched. The workflow input `docs/AUDIT/PROJECT_RELEASE_AUDIT.md` referenced by the bundle-executor skill was not present in the current tree, so execution used the bundle file plus the current `docs/codex/{status,plan}.md` journals as the operative source of truth.
+
+## 2026-04-13 - BUNDLE-43 Module Tooling Simplification
+
+- Status: completed
+- Findings closed in bundle scope: legacy `module-alias` compatibility wrapper, redundant root-level `tsconfig.module-*` sprawl for module scopes now owned by the runner, historical module-runner quoting/launcher quirks, and docs/task drift around the supported focused-module commands.
+- Key changes: Simplified `package.json` to one explicit focused-module surface (`module:list` plus `module:{lint,typecheck,test,verify}`) and removed the unused `module:verify-ci`/`module-alias:*` layer together with `scripts/module-alias.cjs`. Reworked `scripts/module-runner.js` into a single source of truth that keeps workflow-pinned module projects on their existing root `tsconfig.module-*.json` files, generates temporary per-module typecheck configs for the remaining supported modules, and uses a cleaner Windows-safe launcher without the old in-argument quoting hacks. Reduced the root `tsconfig.module-*` count from `34` to `11`, preserving only the workflow-referenced files plus the existing `tsconfig.module-match.json` workflow sentinel outside the runner registry. Updated `.vscode/tasks.json`, `README.md`, and `docs/testing-taxonomy.md` so they all describe the same supported command contract.
+- Validation:
+  - Verified the remaining root `tsconfig.module-*` surface is now `11` files.
+  - Ran `npm run module:list`
+  - Ran `npm run module:lint -- homepage-duels`
+  - Ran `npm run module:verify -- homepage-account`
+  - Ran `npm run module:verify -- match-completed-events --skip-test`
+  - Ran `npm run module:typecheck -- homepage-home`
+  - Ran `npm run module:test -- match-completed-events`
+- Residual follow-ups: `none` inside bundle scope. An additional smoke run of `npm run module:verify -- leagues-standings --skip-test` still surfaced current cross-module type errors in `src/modules/team/common/competitionScope.ts` and `src/modules/team/overview/services/getTeamInsights.ts`; this bundle did not widen into runtime/type-fix work under `src/**`. Historical ADR/workflow references outside the allowed files may still mention legacy module-tsconfig names and were intentionally left untouched.

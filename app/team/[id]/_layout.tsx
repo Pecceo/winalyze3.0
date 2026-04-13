@@ -135,22 +135,23 @@ export default function TeamDetailLayout() {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const styles = useMemo(
-    () => ({
-      centered: { alignItems: 'center', flex: 1, justifyContent: 'center' },
-      content: { flex: 1 },
-      errorText: { color: theme.colors.danger },
-      loadingText: { color: theme.colors.textMuted, marginTop: theme.spacing.sm },
-      mutedText: { color: theme.colors.textMuted },
-      primaryBtn: {
-        backgroundColor: theme.colors.info,
-        borderRadius: theme.radius.sm,
-        marginTop: theme.spacing.lg,
-        paddingHorizontal: theme.spacing.lg,
-        paddingVertical: theme.spacing.sm,
-      },
-      primaryBtnText: { color: theme.colors.white },
-      root: { backgroundColor: theme.colors.background, flex: 1 },
-    }),
+    () =>
+      ({
+        centered: { alignItems: 'center', flex: 1, justifyContent: 'center' },
+        content: { flex: 1 },
+        errorText: { color: theme.colors.danger },
+        loadingText: { color: theme.colors.textMuted, marginTop: theme.spacing.sm },
+        mutedText: { color: theme.colors.textMuted },
+        primaryBtn: {
+          backgroundColor: theme.colors.info,
+          borderRadius: theme.radius.sm,
+          marginTop: theme.spacing.lg,
+          paddingHorizontal: theme.spacing.lg,
+          paddingVertical: theme.spacing.sm,
+        },
+        primaryBtnText: { color: theme.colors.white },
+        root: { backgroundColor: theme.colors.background, flex: 1 },
+      }) as const,
     [theme],
   );
 

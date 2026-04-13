@@ -11,15 +11,16 @@ import { TodayScreen } from '@/src/modules/homepage/today';
 export default function TodayRoute(): React.ReactElement {
   const theme = useAppTheme();
   const styles = useMemo(
-    () => ({
-      center: {
-        alignItems: 'center',
-        backgroundColor: theme.colors.transparent,
-        flex: 1,
-        justifyContent: 'center',
-        padding: theme.spacing.lg,
-      },
-    }),
+    () =>
+      ({
+        center: {
+          alignItems: 'center',
+          backgroundColor: theme.colors.transparent,
+          flex: 1,
+          justifyContent: 'center',
+          padding: theme.spacing.lg,
+        },
+      }) as const,
     [theme],
   );
 

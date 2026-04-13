@@ -135,16 +135,17 @@ export function ConfirmEmailScreen(): React.JSX.Element {
   );
 }
 
-const createStyles = (theme: ReturnType<typeof useAppTheme>) => ({
-  keyboard: {
-    flex: 1,
-    justifyContent: 'center',
-  },
-  loadingText: {
-    color: theme.colors.textMuted,
-  },
-  scroll: {
-    flexGrow: 1,
-    justifyContent: 'center',
-  },
-});
+const createStyles = (theme: ReturnType<typeof useAppTheme>) =>
+  ({
+    keyboard: {
+      flex: 1,
+      justifyContent: 'center',
+    },
+    loadingText: {
+      color: theme.colors.textMuted,
+    },
+    scroll: {
+      flexGrow: 1,
+      justifyContent: 'center',
+    },
+  }) as const;

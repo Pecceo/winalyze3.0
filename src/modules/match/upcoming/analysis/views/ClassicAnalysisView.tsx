@@ -901,5 +901,5 @@ const createStyles = (theme: ReturnType<typeof useAppTheme>) => {
       gap: theme.spacing.sm,
       justifyContent: 'center',
     },
-  };
+  } as const;
 };

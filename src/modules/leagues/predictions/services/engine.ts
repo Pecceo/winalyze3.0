@@ -519,7 +519,6 @@ export function generateRefereePredictionCards(params: {
         market,
         base,
         adjusted,
-        expected,
         direction,
         line,
       });
@@ -955,7 +954,7 @@ function firstDefinedText(...values: Array<string | null>) {
 
 function buildTeamReasons(params: {
   team: TeamPack;
-  market: TeamMarketDef;
+  market: TeamMarketDefinition;
   priorVal: number;
   recentVal: number;
   expected: number;
@@ -1030,7 +1029,7 @@ function buildTeamReasons(params: {
 
 function buildPlayerReasons(params: {
   player: PlayerPack;
-  market: PlayerMarketDef;
+  market: PlayerMarketDefinition;
   priorVal: number;
   recentVal: number;
   expected: number;

@@ -15,10 +15,11 @@ export default function AnalysisTab() {
   const marketFamily = pickerEnabled ? (match?.prematchMarketFamily ?? null) : 'statistics';
   const theme = useAppTheme();
   const styles = useMemo(
-    () => ({
-      center: { alignItems: 'center', flex: 1, justifyContent: 'center' },
-      message: { color: theme.colors.textPrimary },
-    }),
+    () =>
+      ({
+        center: { alignItems: 'center', flex: 1, justifyContent: 'center' },
+        message: { color: theme.colors.textPrimary },
+      }) as const,
     [theme],
   );
   return (

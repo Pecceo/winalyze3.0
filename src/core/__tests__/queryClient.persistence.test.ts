@@ -59,9 +59,10 @@ describe('query client persistence', () => {
     mockMMKVConstructor.mockReturnValue(storage);
     mockCreateSyncStoragePersister.mockReturnValue({ kind: 'persister' });
     __setQueryClientMMKVLoaderForTests(async () => ({
-      MMKV: function MockMMKV(...args: unknown[]) {
-        return mockMMKVConstructor(...args);
-      },
+      MMKV: mockMMKVConstructor as unknown as new (options: {
+        id: string;
+        encryptionKey?: string;
+      }) => typeof storage,
     }));
   });
 

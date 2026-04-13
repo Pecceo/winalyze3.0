@@ -271,3 +271,11 @@
 - Open follow-ups: `none` inside bundle scope; repo-wide lint is now green and no additional warning cleanup remains for the files touched by this bundle
 - Next recommended step: review the remaining release-audit backlog and choose the next explicit bundle outside the lint-zeroing sweep
 - Scope notes: Kept the write scope limited to lint-reported `app/**` and `src/**` files plus append-only bundle journals; no lint rule was disabled and no broader runtime redesign was introduced beyond lint-safe refactors.
+
+## 2026-04-13 - BUNDLE-41 Post-Completion Plan
+
+- Bundle: `BUNDLE-41 Global Verification And Exit Cleanliness`
+- Outcome: completed and journaled in `status.md`
+- Open follow-ups: `none` inside bundle scope; the repo-wide verification trio now finishes green and the normal Jest command exits on its own on the current tree
+- Next recommended step: review the remaining release-audit backlog and choose the next explicit bundle; the global verification gate is no longer the blocking item
+- Scope notes: Kept the write scope limited to files directly required by `npm run typecheck`, `npm run lint`, and `npm run test`, plus append-only bundle journals; no lint/typecheck strictness was lowered and `test:force` remained diagnostic-only rather than the final success criterion.

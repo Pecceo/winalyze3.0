@@ -222,19 +222,20 @@ export function ResetPasswordScreen(): React.JSX.Element {
   );
 }
 
-const createStyles = (theme: ReturnType<typeof useAppTheme>) => ({
-  error: {
-    color: theme.colors.danger,
-  },
-  keyboard: {
-    flex: 1,
-    justifyContent: 'center',
-  },
-  loadingText: {
-    color: theme.colors.textMuted,
-  },
-  scroll: {
-    flexGrow: 1,
-    justifyContent: 'center',
-  },
-});
+const createStyles = (theme: ReturnType<typeof useAppTheme>) =>
+  ({
+    error: {
+      color: theme.colors.danger,
+    },
+    keyboard: {
+      flex: 1,
+      justifyContent: 'center',
+    },
+    loadingText: {
+      color: theme.colors.textMuted,
+    },
+    scroll: {
+      flexGrow: 1,
+      justifyContent: 'center',
+    },
+  }) as const;

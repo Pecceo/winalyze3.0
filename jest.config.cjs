@@ -47,6 +47,8 @@ const collectCoverageFrom = isScopedCoverageRun
 module.exports = {
   preset: 'jest-expo',
   setupFilesAfterEnv: ['<rootDir>/jest.setup.ts'],
+  globalTeardown: '<rootDir>/scripts/jest-global-teardown.cjs',
+  reporters: ['default', '<rootDir>/scripts/jest-exit-reporter.cjs'],
 
   collectCoverage: Boolean(collectCoverageFrom),
   ...(collectCoverageFrom ? { collectCoverageFrom } : {}),

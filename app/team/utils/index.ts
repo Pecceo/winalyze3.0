@@ -47,6 +47,8 @@ export const getMatchResult = (
   const isHome = match.home_team_id === parseInt(teamId);
   const teamScore = isHome ? match.score_home : match.score_away;
   const opponentScore = isHome ? match.score_away : match.score_home;
+  if (teamScore === null || teamScore === undefined) return null;
+  if (opponentScore === null || opponentScore === undefined) return null;
 
   if (teamScore > opponentScore) {
     return { result: 'V', color: '#10b981', bgColor: '#d1fae5' }; // Win - Green

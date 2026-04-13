@@ -12,6 +12,14 @@ import { WINALYZE_LOGO } from '@/shared/assets/images';
 
 import { COPY } from '../constants/copy';
 
+const ABSOLUTE_FILL = {
+  bottom: 0,
+  left: 0,
+  position: 'absolute',
+  right: 0,
+  top: 0,
+} as const;
+
 type AuthShellProps = {
   children: React.ReactNode;
   footer?: React.ReactNode;
@@ -26,7 +34,7 @@ export function AuthShell({ children, footer }: AuthShellProps): React.JSX.Eleme
       <LinearGradient
         colors={[theme.colors.appBackgroundBase, theme.colors.surfaceAlt, theme.colors.surface]}
         locations={[0, 0.5, 1]}
-        style={StyleSheet.absoluteFill}
+        style={ABSOLUTE_FILL}
       />
       <View style={styles.glowTop} />
       <View style={styles.glowBottom} />
@@ -49,65 +57,66 @@ export function AuthShell({ children, footer }: AuthShellProps): React.JSX.Eleme
   );
 }
 
-const createStyles = (theme: ReturnType<typeof useAppTheme>) => ({
-  brandRow: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: theme.spacing.md,
-    marginBottom: theme.spacing.xl,
-    marginTop: theme.spacing.lg,
-  },
-  brandText: {
-    flex: 1,
-  },
-  footer: {
-    marginTop: theme.spacing.lg,
-  },
-  glowBottom: {
-    backgroundColor: theme.colors.appGlowAlt,
-    borderRadius: 120,
-    bottom: -120,
-    height: 200,
-    left: -60,
-    opacity: 0.18,
-    position: 'absolute',
-    width: 200,
-  },
-  glowTop: {
-    backgroundColor: theme.colors.glow,
-    borderRadius: 120,
-    height: 220,
-    opacity: 0.7,
-    position: 'absolute',
-    right: -80,
-    top: -120,
-    width: 220,
-  },
-  logo: {
-    height: 40,
-    width: 40,
-  },
-  logoWrap: {
-    alignItems: 'center',
-    backgroundColor: theme.colors.surface,
-    borderColor: theme.colors.border,
-    borderRadius: 16,
-    borderWidth: 1,
-    height: 56,
-    justifyContent: 'center',
-    width: 56,
-  },
-  root: {
-    backgroundColor: theme.colors.appBackgroundBase,
-    flex: 1,
-  },
-  safe: {
-    flex: 1,
-    paddingBottom: theme.spacing.xl,
-    paddingHorizontal: theme.spacing.xl,
-  },
-  tagline: {
-    color: theme.colors.textSecondary,
-    marginTop: theme.spacing.xs,
-  },
-});
+const createStyles = (theme: ReturnType<typeof useAppTheme>) =>
+  ({
+    brandRow: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      gap: theme.spacing.md,
+      marginBottom: theme.spacing.xl,
+      marginTop: theme.spacing.lg,
+    },
+    brandText: {
+      flex: 1,
+    },
+    footer: {
+      marginTop: theme.spacing.lg,
+    },
+    glowBottom: {
+      backgroundColor: theme.colors.appGlowAlt,
+      borderRadius: 120,
+      bottom: -120,
+      height: 200,
+      left: -60,
+      opacity: 0.18,
+      position: 'absolute',
+      width: 200,
+    },
+    glowTop: {
+      backgroundColor: theme.colors.glow,
+      borderRadius: 120,
+      height: 220,
+      opacity: 0.7,
+      position: 'absolute',
+      right: -80,
+      top: -120,
+      width: 220,
+    },
+    logo: {
+      height: 40,
+      width: 40,
+    },
+    logoWrap: {
+      alignItems: 'center',
+      backgroundColor: theme.colors.surface,
+      borderColor: theme.colors.border,
+      borderRadius: 16,
+      borderWidth: 1,
+      height: 56,
+      justifyContent: 'center',
+      width: 56,
+    },
+    root: {
+      backgroundColor: theme.colors.appBackgroundBase,
+      flex: 1,
+    },
+    safe: {
+      flex: 1,
+      paddingBottom: theme.spacing.xl,
+      paddingHorizontal: theme.spacing.xl,
+    },
+    tagline: {
+      color: theme.colors.textSecondary,
+      marginTop: theme.spacing.xs,
+    },
+  }) as const;

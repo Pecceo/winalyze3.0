@@ -21,99 +21,100 @@ export function AuthLegalDocumentScreen({
   const document = AUTH_LEGAL_CONTENT[documentKey];
 
   const styles = useMemo(
-    () => ({
-      backButton: {
-        alignItems: 'center',
-        flexDirection: 'row',
-        marginBottom: theme.spacing.lg,
-      },
-      backText: { color: theme.colors.textSecondary, marginLeft: theme.spacing.sm },
-      badge: {
-        alignSelf: 'flex-start',
-        backgroundColor: theme.colors.surfaceAlt,
-        borderColor: theme.colors.border,
-        borderRadius: theme.radius.md,
-        borderWidth: 1,
-        marginTop: theme.spacing.md,
-        paddingHorizontal: theme.spacing.sm,
-        paddingVertical: theme.spacing.xs,
-      },
-      badgeText: {
-        color: theme.colors.textSecondary,
-      },
-      container: { backgroundColor: theme.colors.background, flex: 1 },
-      content: {
-        gap: theme.spacing.xl,
-      },
-      description: {
-        color: theme.colors.textSecondary,
-        marginTop: theme.spacing.sm,
-      },
-      externalLink: {
-        alignItems: 'center',
-        alignSelf: 'flex-start',
-        flexDirection: 'row',
-        gap: theme.spacing.xs,
-        marginTop: theme.spacing.md,
-      },
-      externalLinkText: {
-        color: theme.colors.accent,
-      },
-      eyebrow: {
-        color: theme.colors.textMuted,
-        letterSpacing: 1.2,
-        textTransform: 'uppercase',
-      },
-      linkInline: {
-        color: theme.colors.accent,
-      },
-      list: {
-        gap: theme.spacing.sm,
-        marginTop: theme.spacing.sm,
-      },
-      listBullet: {
-        color: theme.colors.accent,
-        marginTop: 1,
-      },
-      listItem: {
-        flexDirection: 'row',
-        gap: theme.spacing.sm,
-      },
-      listItemText: {
-        color: theme.colors.textSecondary,
-        flex: 1,
-        lineHeight: theme.fontSizes.md * 1.6,
-      },
-      paragraph: {
-        color: theme.colors.textSecondary,
-        lineHeight: theme.fontSizes.md * 1.6,
-        marginTop: theme.spacing.sm,
-      },
-      scroll: {
-        flexGrow: 1,
-        padding: theme.spacing.xl,
-        paddingBottom: theme.spacing['3xl'],
-      },
-      section: {
-        borderTopColor: theme.colors.border,
-        borderTopWidth: 1,
-        paddingTop: theme.spacing.lg,
-      },
-      sectionTitle: {
-        color: theme.colors.textPrimary,
-        fontSize: theme.fontSizes.lg,
-        fontWeight: '700',
-      },
-      sourceRow: {
-        gap: theme.spacing.sm,
-      },
-      title: {
-        color: theme.colors.textPrimary,
-        fontSize: theme.fontSizes['2xl'],
-        fontWeight: '700',
-        marginTop: theme.spacing.sm,
-      },
-    }),
+    () =>
+      ({
+        backButton: {
+          alignItems: 'center',
+          flexDirection: 'row',
+          marginBottom: theme.spacing.lg,
+        },
+        backText: { color: theme.colors.textSecondary, marginLeft: theme.spacing.sm },
+        badge: {
+          alignSelf: 'flex-start',
+          backgroundColor: theme.colors.surfaceAlt,
+          borderColor: theme.colors.border,
+          borderRadius: theme.radius.md,
+          borderWidth: 1,
+          marginTop: theme.spacing.md,
+          paddingHorizontal: theme.spacing.sm,
+          paddingVertical: theme.spacing.xs,
+        },
+        badgeText: {
+          color: theme.colors.textSecondary,
+        },
+        container: { backgroundColor: theme.colors.background, flex: 1 },
+        content: {
+          gap: theme.spacing.xl,
+        },
+        description: {
+          color: theme.colors.textSecondary,
+          marginTop: theme.spacing.sm,
+        },
+        externalLink: {
+          alignItems: 'center',
+          alignSelf: 'flex-start',
+          flexDirection: 'row',
+          gap: theme.spacing.xs,
+          marginTop: theme.spacing.md,
+        },
+        externalLinkText: {
+          color: theme.colors.accent,
+        },
+        eyebrow: {
+          color: theme.colors.textMuted,
+          letterSpacing: 1.2,
+          textTransform: 'uppercase',
+        },
+        linkInline: {
+          color: theme.colors.accent,
+        },
+        list: {
+          gap: theme.spacing.sm,
+          marginTop: theme.spacing.sm,
+        },
+        listBullet: {
+          color: theme.colors.accent,
+          marginTop: 1,
+        },
+        listItem: {
+          flexDirection: 'row',
+          gap: theme.spacing.sm,
+        },
+        listItemText: {
+          color: theme.colors.textSecondary,
+          flex: 1,
+          lineHeight: theme.fontSizes.md * 1.6,
+        },
+        paragraph: {
+          color: theme.colors.textSecondary,
+          lineHeight: theme.fontSizes.md * 1.6,
+          marginTop: theme.spacing.sm,
+        },
+        scroll: {
+          flexGrow: 1,
+          padding: theme.spacing.xl,
+          paddingBottom: theme.spacing['3xl'],
+        },
+        section: {
+          borderTopColor: theme.colors.border,
+          borderTopWidth: 1,
+          paddingTop: theme.spacing.lg,
+        },
+        sectionTitle: {
+          color: theme.colors.textPrimary,
+          fontSize: theme.fontSizes.lg,
+          fontWeight: '700',
+        },
+        sourceRow: {
+          gap: theme.spacing.sm,
+        },
+        title: {
+          color: theme.colors.textPrimary,
+          fontSize: theme.fontSizes['2xl'],
+          fontWeight: '700',
+          marginTop: theme.spacing.sm,
+        },
+      }) as const,
     [theme],
   );
 

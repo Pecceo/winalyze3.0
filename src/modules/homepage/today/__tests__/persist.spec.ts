@@ -4,7 +4,7 @@ import { persistGet, persistSet } from '../utils/persist';
 
 describe('persist helpers', () => {
   beforeEach(() => {
-    AsyncStorage.__reset?.();
+    (AsyncStorage as typeof AsyncStorage & { __reset?: () => void }).__reset?.();
   });
 
   test('stores and reads back values', async () => {

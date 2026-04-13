@@ -10,6 +10,8 @@ import {
 } from '@/shared/assets/images';
 import type { MarketFamily } from '@/shared/markets/types';
 
+const BACKDROP_COLOR = 'rgba(0, 0, 0, 0.72)';
+
 type OptionCard = {
   id: MarketFamily;
   image: number;
@@ -75,63 +77,64 @@ export function MarketFamilyPickerModal({
   ];
 
   const styles = useMemo(
-    () => ({
-      backdrop: {
-        alignItems: 'center',
-        backgroundColor: 'rgba(0, 0, 0, 0.72)',
-        flex: 1,
-        justifyContent: 'center',
-        paddingHorizontal: theme.spacing.lg,
-        paddingVertical: theme.spacing.xl,
-      },
-      card: {
-        backgroundColor: theme.colors.surface,
-        borderColor: theme.colors.border,
-        borderRadius: theme.radius.xl,
-        borderWidth: 1,
-        maxHeight: '88%',
-        maxWidth: 540,
-        paddingHorizontal: theme.spacing.lg,
-        paddingVertical: theme.spacing.lg,
-        width: '100%',
-      },
-      header: {
-        color: theme.colors.textPrimary,
-        fontFamily: theme.fonts.bold,
-        fontSize: theme.fontSizes.xl,
-        marginBottom: theme.spacing.sm,
-        textAlign: 'center',
-      },
-      image: {
-        borderRadius: theme.radius.lg,
-        height: 142,
-        width: '100%',
-      },
-      option: {
-        backgroundColor: theme.colors.surfaceAlt,
-        borderColor: theme.colors.border,
-        borderRadius: theme.radius.lg,
-        borderWidth: 1,
-        marginBottom: theme.spacing.md,
-        overflow: 'hidden',
-        padding: theme.spacing.sm,
-      },
-      optionPressed: { opacity: 0.86 },
-      optionSubtitle: {
-        color: theme.colors.textSecondary,
-        fontFamily: theme.fonts.medium,
-        fontSize: theme.fontSizes.xs,
-        marginTop: theme.spacing.xs,
-        textAlign: 'center',
-      },
-      optionTitle: {
-        color: theme.colors.textPrimary,
-        fontFamily: theme.fonts.semibold,
-        fontSize: theme.fontSizes.md,
-        marginTop: theme.spacing.sm,
-        textAlign: 'center',
-      },
-    }),
+    () =>
+      ({
+        backdrop: {
+          alignItems: 'center',
+          backgroundColor: BACKDROP_COLOR,
+          flex: 1,
+          justifyContent: 'center',
+          paddingHorizontal: theme.spacing.lg,
+          paddingVertical: theme.spacing.xl,
+        },
+        card: {
+          backgroundColor: theme.colors.surface,
+          borderColor: theme.colors.border,
+          borderRadius: theme.radius.xl,
+          borderWidth: 1,
+          maxHeight: '88%',
+          maxWidth: 540,
+          paddingHorizontal: theme.spacing.lg,
+          paddingVertical: theme.spacing.lg,
+          width: '100%',
+        },
+        header: {
+          color: theme.colors.textPrimary,
+          fontFamily: theme.fonts.bold,
+          fontSize: theme.fontSizes.xl,
+          marginBottom: theme.spacing.sm,
+          textAlign: 'center',
+        },
+        image: {
+          borderRadius: theme.radius.lg,
+          height: 142,
+          width: '100%',
+        },
+        option: {
+          backgroundColor: theme.colors.surfaceAlt,
+          borderColor: theme.colors.border,
+          borderRadius: theme.radius.lg,
+          borderWidth: 1,
+          marginBottom: theme.spacing.md,
+          overflow: 'hidden',
+          padding: theme.spacing.sm,
+        },
+        optionPressed: { opacity: 0.86 },
+        optionSubtitle: {
+          color: theme.colors.textSecondary,
+          fontFamily: theme.fonts.medium,
+          fontSize: theme.fontSizes.xs,
+          marginTop: theme.spacing.xs,
+          textAlign: 'center',
+        },
+        optionTitle: {
+          color: theme.colors.textPrimary,
+          fontFamily: theme.fonts.semibold,
+          fontSize: theme.fontSizes.md,
+          marginTop: theme.spacing.sm,
+          textAlign: 'center',
+        },
+      }) as const,
     [theme],
   );
 

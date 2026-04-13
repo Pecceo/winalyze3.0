@@ -475,3 +475,14 @@
   - Verified the real repo-wide lint command exits green with `0 errors / 0 warnings`
   - Spot-checked the refactored `SearchBar` and `UnavailablePlayers` render paths in code after style extraction to confirm the existing navigation callbacks, loading/error/empty branches, and per-team player rendering stayed behaviorally equivalent
 - Residual follow-ups: `none` inside bundle scope; the repo-wide lint backlog cited by `BUNDLE-40` is now closed without silencing rules.
+
+## 2026-04-13 - BUNDLE-41 Global Verification And Exit Cleanliness
+
+- Status: completed
+- Findings closed in bundle scope: final repo-wide typecheck backlog, the last helper/test typing drift blocking global verification, and the normal Jest exit hang that previously left `npm run test` stuck after all suites finished.
+- Key changes: Aligned the remaining route/auth/shared style factories with literal-safe theme objects so the installed React Native typings accept the current runtime styles without weakening any rule. Closed the final non-style type issues in `queryClient.persistence`, homepage-today persistence tests, referee hook coverage, predictions engine definitions, and `app/team/utils/index.ts`. Added a focused Jest exit-state reporter plus global teardown guard that only terminates the completed run after recording the real suite result and confirming only stdio handles remain, so the real `npm run test` command now exits cleanly without turning `test:force` into the release gate.
+- Validation:
+  - Ran `npm run typecheck -- --pretty false`
+  - Ran `npm run lint`
+  - Ran `npm run test`
+- Residual follow-ups: `none` inside bundle scope; repo-wide typecheck, lint, and the normal Jest test command are green on the current tree.

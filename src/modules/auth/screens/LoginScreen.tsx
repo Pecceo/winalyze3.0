@@ -220,61 +220,62 @@ export function LoginScreen(): React.JSX.Element {
   );
 }
 
-const createStyles = (theme: ReturnType<typeof useAppTheme>) => ({
-  biometricButton: {
-    alignItems: 'center',
-    backgroundColor: theme.colors.accent,
-    borderRadius: theme.radius.md,
-    justifyContent: 'center',
-    minHeight: 52,
-    width: 52,
-  },
-  biometricPressed: {
-    opacity: 0.9,
-    transform: [{ scale: 0.98 }],
-  },
-  ctaPrimary: {
-    flex: 1,
-  },
-  ctaRow: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: theme.spacing.sm,
-    marginTop: theme.spacing.md,
-  },
-  error: {
-    color: theme.colors.danger,
-  },
-  footerHint: {
-    color: theme.colors.textMuted,
-  },
-  footerRow: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: theme.spacing.xs,
-    justifyContent: 'center',
-    marginTop: theme.spacing.sm,
-  },
-  footerText: {
-    color: theme.colors.textMuted,
-    textAlign: 'center',
-  },
-  keyboard: {
-    flex: 1,
-    justifyContent: 'center',
-  },
-  link: {
-    color: theme.colors.textSecondary,
-  },
-  linkRow: {
-    alignItems: 'flex-end',
-    marginTop: theme.spacing.xs,
-  },
-  linkStrong: {
-    color: theme.colors.accent,
-  },
-  scroll: {
-    flexGrow: 1,
-    justifyContent: 'center',
-  },
-});
+const createStyles = (theme: ReturnType<typeof useAppTheme>) =>
+  ({
+    biometricButton: {
+      alignItems: 'center',
+      backgroundColor: theme.colors.accent,
+      borderRadius: theme.radius.md,
+      justifyContent: 'center',
+      minHeight: 52,
+      width: 52,
+    },
+    biometricPressed: {
+      opacity: 0.9,
+      transform: [{ scale: 0.98 }],
+    },
+    ctaPrimary: {
+      flex: 1,
+    },
+    ctaRow: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      gap: theme.spacing.sm,
+      marginTop: theme.spacing.md,
+    },
+    error: {
+      color: theme.colors.danger,
+    },
+    footerHint: {
+      color: theme.colors.textMuted,
+    },
+    footerRow: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      gap: theme.spacing.xs,
+      justifyContent: 'center',
+      marginTop: theme.spacing.sm,
+    },
+    footerText: {
+      color: theme.colors.textMuted,
+      textAlign: 'center',
+    },
+    keyboard: {
+      flex: 1,
+      justifyContent: 'center',
+    },
+    link: {
+      color: theme.colors.textSecondary,
+    },
+    linkRow: {
+      alignItems: 'flex-end',
+      marginTop: theme.spacing.xs,
+    },
+    linkStrong: {
+      color: theme.colors.accent,
+    },
+    scroll: {
+      flexGrow: 1,
+      justifyContent: 'center',
+    },
+  }) as const;

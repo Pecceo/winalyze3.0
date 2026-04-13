@@ -7,26 +7,27 @@ import { Text, useAppTheme } from '@/core/theme';
 export default function LeagueIndex() {
   const theme = useAppTheme();
   const styles = useMemo(
-    () => ({
-      root: {
-        alignItems: 'center',
-        flex: 1,
-        justifyContent: 'center',
-        padding: theme.spacing.xl,
-      },
-      subtitle: {
-        color: theme.colors.textSecondary,
-        fontSize: theme.fontSizes.sm,
-        marginTop: theme.spacing.sm,
-        textAlign: 'center',
-      },
-      title: {
-        color: theme.colors.textPrimary,
-        fontFamily: theme.textVariants.sectionTitle.fontFamily,
-        fontSize: theme.fontSizes['2xl'],
-        textAlign: 'center',
-      },
-    }),
+    () =>
+      ({
+        root: {
+          alignItems: 'center',
+          flex: 1,
+          justifyContent: 'center',
+          padding: theme.spacing.xl,
+        },
+        subtitle: {
+          color: theme.colors.textSecondary,
+          fontSize: theme.fontSizes.sm,
+          marginTop: theme.spacing.sm,
+          textAlign: 'center',
+        },
+        title: {
+          color: theme.colors.textPrimary,
+          fontFamily: theme.textVariants.sectionTitle.fontFamily,
+          fontSize: theme.fontSizes['2xl'],
+          textAlign: 'center',
+        },
+      }) as const,
     [theme],
   );
 

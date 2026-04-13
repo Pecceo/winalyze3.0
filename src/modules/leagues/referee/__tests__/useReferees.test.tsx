@@ -2,7 +2,7 @@
 // Descrizione: Test del hook useReferees con TanStack Query mockata.
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, render, renderHook, waitFor } from '@testing-library/react-native';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
 import React from 'react';
 
 import { useReferees } from '../hooks/useReferees';
@@ -66,24 +66,19 @@ describe('useReferees', () => {
       defaultOptions: { queries: { retry: false, gcTime: 0, staleTime: 0 } },
     });
     clients.push(client);
-    let hookState: ReturnType<typeof useReferees> | null = null;
+    const { result, unmount } = renderHook(() => useReferees('l1', 'discipline'), {
+      wrapper: createWrapper(client),
+    });
 
-    function Consumer() {
-      hookState = useReferees('l1', 'discipline');
-      return null;
-    }
-
-    const view = render(<Consumer />, { wrapper: createWrapper(client) });
-
-    await waitFor(() => expect(hookState?.sortedReferees.length).toBe(2));
-    expect(hookState?.averages.fouls).toBeCloseTo(8.67, 2);
+    await waitFor(() => expect(result.current.sortedReferees.length).toBe(2));
+    expect(result.current.averages.fouls).toBeCloseTo(8.67, 2);
     expect(resultsSpy).not.toHaveBeenCalled();
 
     act(() => {
-      hookState?.setSort('matchesCount');
+      result.current.setSort('matchesCount');
     });
-    await waitFor(() => expect(hookState?.sortDirection).toBe('asc'));
-    view.unmount();
+    await waitFor(() => expect(result.current.sortDirection).toBe('asc'));
+    unmount();
   });
 
   it('defers results fetch until results mode and reuses cached data on later toggles', async () => {
@@ -145,16 +140,11 @@ describe('useReferees', () => {
       defaultOptions: { queries: { retry: false, gcTime: 0, staleTime: 0 } },
     });
     clients.push(client);
-    let hookState: ReturnType<typeof useReferees> | null = null;
+    const { result, unmount } = renderHook(() => useReferees('l1', 'discipline'), {
+      wrapper: createWrapper(client),
+    });
 
-    function Consumer() {
-      hookState = useReferees('l1', 'discipline');
-      return null;
-    }
-
-    const view = render(<Consumer />, { wrapper: createWrapper(client) });
-
-    await waitFor(() => expect(hookState?.errorMessage).toBe('boom'));
-    view.unmount();
+    await waitFor(() => expect(result.current.errorMessage).toBe('boom'));
+    unmount();
   });
 });

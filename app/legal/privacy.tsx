@@ -11,22 +11,27 @@ export default function PrivacyScreen() {
   const router = useRouter();
 
   const styles = useMemo(
-    () => ({
-      backButton: {
-        alignItems: 'center',
-        flexDirection: 'row',
-        marginBottom: theme.spacing.lg,
-      },
-      backText: { color: theme.colors.textSecondary, marginLeft: theme.spacing.sm },
-      container: { backgroundColor: theme.colors.background, flex: 1 },
-      content: { padding: theme.spacing.xl },
-      paragraph: {
-        color: theme.colors.textSecondary,
-        lineHeight: theme.fontSizes.md * 1.6,
-        marginTop: theme.spacing.md,
-      },
-      title: { color: theme.colors.textPrimary, fontSize: theme.fontSizes.xl, fontWeight: '700' },
-    }),
+    () =>
+      ({
+        backButton: {
+          alignItems: 'center',
+          flexDirection: 'row',
+          marginBottom: theme.spacing.lg,
+        },
+        backText: { color: theme.colors.textSecondary, marginLeft: theme.spacing.sm },
+        container: { backgroundColor: theme.colors.background, flex: 1 },
+        content: { padding: theme.spacing.xl },
+        paragraph: {
+          color: theme.colors.textSecondary,
+          lineHeight: theme.fontSizes.md * 1.6,
+          marginTop: theme.spacing.md,
+        },
+        title: {
+          color: theme.colors.textPrimary,
+          fontSize: theme.fontSizes.xl,
+          fontWeight: '700',
+        },
+      }) as const,
     [theme],
   );
 

@@ -12,6 +12,8 @@ import { COPY } from '../constants/copy';
 import type { Country } from '../services/countries';
 import { sortCountriesForPicker } from '../utils/countryPicker';
 
+const BACKDROP_COLOR = 'rgba(0,0,0,0.6)';
+
 type CountryPickerModalProps = {
   visible: boolean;
   countries: Country[];
@@ -118,98 +120,99 @@ export function CountryPickerModal({
   );
 }
 
-const createStyles = (theme: ReturnType<typeof useAppTheme>) => ({
-  backdrop: {
-    backgroundColor: 'rgba(0,0,0,0.6)',
-    flex: 1,
-    justifyContent: 'flex-end',
-  },
-  closeBtn: {
-    alignItems: 'center',
-    backgroundColor: theme.colors.surfaceAlt,
-    borderRadius: 16,
-    height: 32,
-    justifyContent: 'center',
-    width: 32,
-  },
-  countryName: {
-    flex: 1,
-  },
-  empty: {
-    alignItems: 'center',
-    paddingVertical: theme.spacing.lg,
-  },
-  flag: {
-    height: '100%',
-    width: '100%',
-  },
-  flagFallback: {
-    alignItems: 'center',
-    height: '100%',
-    justifyContent: 'center',
-    width: '100%',
-  },
-  flagFallbackText: {
-    color: theme.colors.textSecondary,
-  },
-  flagWrap: {
-    alignItems: 'center',
-    backgroundColor: theme.colors.surfaceAlt,
-    borderRadius: 16,
-    height: 32,
-    justifyContent: 'center',
-    marginRight: theme.spacing.md,
-    overflow: 'hidden',
-    width: 32,
-  },
-  header: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingHorizontal: theme.spacing.xl,
-    paddingTop: theme.spacing.lg,
-  },
-  headerTitle: {
-    color: theme.colors.textSecondary,
-    letterSpacing: 0.6,
-    textTransform: 'uppercase',
-  },
-  list: {
-    gap: theme.spacing.sm,
-    paddingBottom: theme.spacing.xl,
-    paddingHorizontal: theme.spacing.xl,
-  },
-  row: {
-    alignItems: 'center',
-    borderRadius: theme.radius.md,
-    flexDirection: 'row',
-    paddingHorizontal: theme.spacing.sm,
-    paddingVertical: theme.spacing.sm,
-  },
-  rowPressed: {
-    backgroundColor: theme.colors.surfaceAlt,
-  },
-  rowSelected: {
-    backgroundColor: theme.colors.accentSoft,
-  },
-  searchInput: {
-    backgroundColor: theme.colors.surfaceAlt,
-    borderColor: theme.colors.border,
-    borderRadius: theme.radius.md,
-    borderWidth: 1,
-    color: theme.colors.textPrimary,
-    height: 48,
-    paddingHorizontal: theme.spacing.md,
-  },
-  searchWrap: {
-    paddingHorizontal: theme.spacing.xl,
-    paddingVertical: theme.spacing.md,
-  },
-  sheet: {
-    backgroundColor: theme.colors.surface,
-    borderTopLeftRadius: theme.radius.lg,
-    borderTopRightRadius: theme.radius.lg,
-    maxHeight: '86%',
-    paddingBottom: theme.spacing.xl,
-  },
-});
+const createStyles = (theme: ReturnType<typeof useAppTheme>) =>
+  ({
+    backdrop: {
+      backgroundColor: BACKDROP_COLOR,
+      flex: 1,
+      justifyContent: 'flex-end',
+    },
+    closeBtn: {
+      alignItems: 'center',
+      backgroundColor: theme.colors.surfaceAlt,
+      borderRadius: 16,
+      height: 32,
+      justifyContent: 'center',
+      width: 32,
+    },
+    countryName: {
+      flex: 1,
+    },
+    empty: {
+      alignItems: 'center',
+      paddingVertical: theme.spacing.lg,
+    },
+    flag: {
+      height: '100%',
+      width: '100%',
+    },
+    flagFallback: {
+      alignItems: 'center',
+      height: '100%',
+      justifyContent: 'center',
+      width: '100%',
+    },
+    flagFallbackText: {
+      color: theme.colors.textSecondary,
+    },
+    flagWrap: {
+      alignItems: 'center',
+      backgroundColor: theme.colors.surfaceAlt,
+      borderRadius: 16,
+      height: 32,
+      justifyContent: 'center',
+      marginRight: theme.spacing.md,
+      overflow: 'hidden',
+      width: 32,
+    },
+    header: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      paddingHorizontal: theme.spacing.xl,
+      paddingTop: theme.spacing.lg,
+    },
+    headerTitle: {
+      color: theme.colors.textSecondary,
+      letterSpacing: 0.6,
+      textTransform: 'uppercase',
+    },
+    list: {
+      gap: theme.spacing.sm,
+      paddingBottom: theme.spacing.xl,
+      paddingHorizontal: theme.spacing.xl,
+    },
+    row: {
+      alignItems: 'center',
+      borderRadius: theme.radius.md,
+      flexDirection: 'row',
+      paddingHorizontal: theme.spacing.sm,
+      paddingVertical: theme.spacing.sm,
+    },
+    rowPressed: {
+      backgroundColor: theme.colors.surfaceAlt,
+    },
+    rowSelected: {
+      backgroundColor: theme.colors.accentSoft,
+    },
+    searchInput: {
+      backgroundColor: theme.colors.surfaceAlt,
+      borderColor: theme.colors.border,
+      borderRadius: theme.radius.md,
+      borderWidth: 1,
+      color: theme.colors.textPrimary,
+      height: 48,
+      paddingHorizontal: theme.spacing.md,
+    },
+    searchWrap: {
+      paddingHorizontal: theme.spacing.xl,
+      paddingVertical: theme.spacing.md,
+    },
+    sheet: {
+      backgroundColor: theme.colors.surface,
+      borderTopLeftRadius: theme.radius.lg,
+      borderTopRightRadius: theme.radius.lg,
+      maxHeight: '86%',
+      paddingBottom: theme.spacing.xl,
+    },
+  }) as const;

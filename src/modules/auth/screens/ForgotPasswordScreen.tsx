@@ -99,20 +99,21 @@ export function ForgotPasswordScreen(): React.JSX.Element {
   );
 }
 
-const createStyles = (theme: ReturnType<typeof useAppTheme>) => ({
-  error: {
-    color: theme.colors.danger,
-  },
-  footerText: {
-    color: theme.colors.textMuted,
-    textAlign: 'center',
-  },
-  keyboard: {
-    flex: 1,
-    justifyContent: 'center',
-  },
-  scroll: {
-    flexGrow: 1,
-    justifyContent: 'center',
-  },
-});
+const createStyles = (theme: ReturnType<typeof useAppTheme>) =>
+  ({
+    error: {
+      color: theme.colors.danger,
+    },
+    footerText: {
+      color: theme.colors.textMuted,
+      textAlign: 'center',
+    },
+    keyboard: {
+      flex: 1,
+      justifyContent: 'center',
+    },
+    scroll: {
+      flexGrow: 1,
+      justifyContent: 'center',
+    },
+  }) as const;

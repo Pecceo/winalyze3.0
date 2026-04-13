@@ -92,65 +92,66 @@ const createStyles = (
   theme: ReturnType<typeof useAppTheme>,
   accepted: boolean,
   hasError: boolean,
-) => ({
-  checkbox: {
-    alignItems: 'center',
-    backgroundColor: accepted ? theme.colors.accent : theme.colors.surfaceAlt,
-    borderColor: hasError ? theme.colors.danger : theme.colors.border,
-    borderRadius: 8,
-    borderWidth: 1,
-    height: 24,
-    justifyContent: 'center',
-    marginTop: 2,
-    width: 24,
-  },
-  checkboxPressed: {
-    opacity: 0.88,
-  },
-  container: {
-    gap: theme.spacing.xs,
-  },
-  content: {
-    flex: 1,
-    gap: theme.spacing.sm,
-  },
-  error: {
-    color: theme.colors.danger,
-  },
-  linkInline: {
-    color: theme.colors.accent,
-  },
-  noteBody: {
-    color: theme.colors.textMuted,
-    lineHeight: theme.fontSizes.sm * 1.5,
-  },
-  noteCard: {
-    backgroundColor: theme.colors.surfaceAlt,
-    borderColor: theme.colors.border,
-    borderRadius: theme.radius.md,
-    borderWidth: 1,
-    flexDirection: 'row',
-    gap: theme.spacing.sm,
-    paddingHorizontal: theme.spacing.md,
-    paddingVertical: theme.spacing.sm,
-  },
-  noteContent: {
-    flex: 1,
-    gap: theme.spacing.xs,
-  },
-  noteIcon: {
-    paddingTop: 2,
-  },
-  noteTitle: {
-    color: theme.colors.textPrimary,
-    fontWeight: '700',
-  },
-  row: {
-    flexDirection: 'row',
-    gap: theme.spacing.sm,
-  },
-  statement: {
-    color: theme.colors.textSecondary,
-    lineHeight: theme.fontSizes.md * 1.5,
-  },
-});
+) =>
+  ({
+    checkbox: {
+      alignItems: 'center',
+      backgroundColor: accepted ? theme.colors.accent : theme.colors.surfaceAlt,
+      borderColor: hasError ? theme.colors.danger : theme.colors.border,
+      borderRadius: 8,
+      borderWidth: 1,
+      height: 24,
+      justifyContent: 'center',
+      marginTop: 2,
+      width: 24,
+    },
+    checkboxPressed: {
+      opacity: 0.88,
+    },
+    container: {
+      gap: theme.spacing.xs,
+    },
+    content: {
+      flex: 1,
+      gap: theme.spacing.sm,
+    },
+    error: {
+      color: theme.colors.danger,
+    },
+    linkInline: {
+      color: theme.colors.accent,
+    },
+    noteBody: {
+      color: theme.colors.textMuted,
+      lineHeight: theme.fontSizes.sm * 1.5,
+    },
+    noteCard: {
+      backgroundColor: theme.colors.surfaceAlt,
+      borderColor: theme.colors.border,
+      borderRadius: theme.radius.md,
+      borderWidth: 1,
+      flexDirection: 'row',
+      gap: theme.spacing.sm,
+      paddingHorizontal: theme.spacing.md,
+      paddingVertical: theme.spacing.sm,
+    },
+    noteContent: {
+      flex: 1,
+      gap: theme.spacing.xs,
+    },
+    noteIcon: {
+      paddingTop: 2,
+    },
+    noteTitle: {
+      color: theme.colors.textPrimary,
+      fontWeight: '700',
+    },
+    row: {
+      flexDirection: 'row',
+      gap: theme.spacing.sm,
+    },
+    statement: {
+      color: theme.colors.textSecondary,
+      lineHeight: theme.fontSizes.md * 1.5,
+    },
+  }) as const;

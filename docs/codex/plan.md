@@ -303,3 +303,11 @@
 - Open follow-ups: `none`
 - Next recommended step: review the remaining release-audit backlog and choose the next explicit bundle; the repo no longer depends on the temporary lint/type tail exceptions covered by `BUNDLE-44`
 - Scope notes: Kept the write scope limited to `.eslintrc.cjs`, the cited `app/**` and `src/**` runtime debt pockets, the focused test files needed to remove now-unused lint suppressions, `src/types/assets.d.ts`, and append-only journals. Reused the base `tsconfig.json` parser project for `src/modules/leagues/performance` because the legacy dedicated module tsconfig was already removed by the prior tooling bundle, and did not lower any lint/type rule to keep the repo green.
+
+## 2026-04-14 - BUNDLE-45 Post-Completion Plan
+
+- Bundle: `BUNDLE-45 Root Layout And Effect Decomposition`
+- Outcome: completed and journaled in `status.md`
+- Open follow-ups: `none` inside bundle scope; the heaviest root-layout and hotspot effect chains covered by the bundle are now split into dedicated helpers without changing runtime behavior
+- Next recommended step: review the remaining release-audit backlog and choose the next explicit bundle from the decomposition/hardening tail
+- Scope notes: Kept the write scope limited to `app/_layout.tsx`, new `app/components/root-layout/**` helpers, the cited hotspot hooks/screens plus adjacent helper hooks required for the extraction, and append-only journals. Validation stayed focused on the existing hotspot tests, `npm run lint`, and `npm run typecheck -- --pretty false`. The skill’s referenced `docs/AUDIT/PROJECT_RELEASE_AUDIT.md` source was still not present in the repo, so the operative contract remained the bundle file plus the current Codex journals.

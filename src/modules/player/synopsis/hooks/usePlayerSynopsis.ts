@@ -4,11 +4,7 @@
 // Utilizzo: Usato dalla screen PlayerSynopsisTabScreen.
 
 import { useQuery } from '@tanstack/react-query';
-import { useEffect } from 'react';
 
-// Import helper/utilità
-import { track } from '@/core/analytics';
-import { logger } from '@/core/logger/logger';
 import type { PlayerCompetitionScope } from '@/modules/player/common/competitionScope';
 
 import { getGeneralStats } from '../services/getGeneralStats';
@@ -17,9 +13,13 @@ import { getSeasonStats } from '../services/getSeasonStats';
 import { getSidelinedCount } from '../services/getSidelinedCount';
 import { getSuperpowers } from '../services/getSuperpowers';
 import { queryKeys } from '../services/queryKeys';
-import type { OverviewStats, GeneralStats, SeasonStats } from '../services/schemas';
+import type { GeneralStats, OverviewStats, SeasonStats } from '../services/schemas';
 import { normalizeSynopsisRole } from '../utils/role';
 
+import {
+  usePlayerSynopsisAnalytics,
+  usePlayerSynopsisQueryTelemetry,
+} from './usePlayerSynopsisTelemetry';
 import { usePositionRatings } from './usePositionRatings';
 import { useProsCons } from './useProsCons';
 
@@ -30,197 +30,137 @@ export function usePlayerSynopsis(
 ) {
   const scopeKey = competitionScope?.cacheKey ?? 'all:none';
   const superpowersEnabled = competitionScope ? competitionScope.mode === 'single' : true;
-  // Stato: query principali
+
   const overview = useQuery<OverviewStats[]>({
-    queryKey: queryKeys.overview(playerId, scopeKey),
+    enabled: !!playerId,
+    gcTime: 24 * 60 * 60 * 1000,
     queryFn: ({ signal }: { signal?: AbortSignal }) =>
       getOverviewStats(playerId, competitionScope, signal),
-    staleTime: 20 * 60 * 1000, // 20 min
-    gcTime: 24 * 60 * 60 * 1000, // 24 h
-    enabled: !!playerId,
-    refetchOnWindowFocus: false,
+    queryKey: queryKeys.overview(playerId, scopeKey),
     refetchOnReconnect: true,
-    // Callbacks spostati in useEffect per compatibilità con la versione di React Query
+    refetchOnWindowFocus: false,
+    staleTime: 20 * 60 * 1000,
   });
 
   const generalStats = useQuery<GeneralStats | null>({
-    queryKey: queryKeys.generalStats(playerId, scopeKey),
+    enabled: !!playerId,
+    gcTime: 24 * 60 * 60 * 1000,
     queryFn: ({ signal }: { signal?: AbortSignal }) =>
       getGeneralStats(playerId, competitionScope, signal),
-    staleTime: 20 * 60 * 1000,
-    gcTime: 24 * 60 * 60 * 1000,
-    enabled: !!playerId,
-    refetchOnWindowFocus: false,
+    queryKey: queryKeys.generalStats(playerId, scopeKey),
     refetchOnReconnect: true,
+    refetchOnWindowFocus: false,
+    staleTime: 20 * 60 * 1000,
   });
 
   const seasonStats = useQuery<SeasonStats | null>({
-    queryKey: queryKeys.seasonStats(playerId, scopeKey),
+    enabled: !!playerId,
+    gcTime: 24 * 60 * 60 * 1000,
     queryFn: ({ signal }: { signal?: AbortSignal }) =>
       getSeasonStats(playerId, competitionScope, signal),
-    staleTime: 20 * 60 * 1000,
-    gcTime: 24 * 60 * 60 * 1000,
-    enabled: !!playerId,
-    refetchOnWindowFocus: false,
+    queryKey: queryKeys.seasonStats(playerId, scopeKey),
     refetchOnReconnect: true,
+    refetchOnWindowFocus: false,
+    staleTime: 20 * 60 * 1000,
   });
 
   const sidelined = useQuery<number>({
-    queryKey: queryKeys.sidelinedCount(playerId, scopeKey),
+    enabled: !!playerId,
+    gcTime: 24 * 60 * 60 * 1000,
     queryFn: ({ signal }: { signal?: AbortSignal }) =>
       getSidelinedCount(playerId, competitionScope, signal),
-    staleTime: 20 * 60 * 1000,
-    gcTime: 24 * 60 * 60 * 1000,
-    enabled: !!playerId,
-    refetchOnWindowFocus: false,
+    queryKey: queryKeys.sidelinedCount(playerId, scopeKey),
     refetchOnReconnect: true,
-    // Callbacks spostati in useEffect
+    refetchOnWindowFocus: false,
+    staleTime: 20 * 60 * 1000,
   });
 
   const superpowers = useQuery<string[]>({
-    queryKey: queryKeys.superpowers(playerId, scopeKey),
+    enabled: !!playerId && superpowersEnabled,
+    gcTime: 24 * 60 * 60 * 1000,
     queryFn: ({ signal }: { signal?: AbortSignal }) =>
       getSuperpowers(playerId, competitionScope, signal),
-    staleTime: 20 * 60 * 1000,
-    gcTime: 24 * 60 * 60 * 1000,
-    enabled: !!playerId && superpowersEnabled,
-    refetchOnWindowFocus: false,
+    queryKey: queryKeys.superpowers(playerId, scopeKey),
     refetchOnReconnect: true,
-    // Callbacks spostati in useEffect
+    refetchOnWindowFocus: false,
+    staleTime: 20 * 60 * 1000,
   });
 
   const ratings = usePositionRatings(playerId, competitionScope);
-
-  // Derivati: pro/contro
-  const roleVal = normalizeSynopsisRole(playerPositionName);
+  const role = normalizeSynopsisRole(playerPositionName);
   const prosCons = useProsCons(generalStats.data ?? null, {
     sidelinedCount: typeof sidelined.data === 'number' ? sidelined.data : 0,
-    ...(roleVal ? { role: roleVal } : {}),
+    ...(role ? { role } : {}),
   });
 
-  // Effetti: analytics e logging
-  useEffect(() => {
-    track('Player.Synopsis.Opened');
-  }, []);
+  usePlayerSynopsisQueryTelemetry({
+    error: overview.error,
+    errorPayload: { playerId },
+    scope: 'Overview',
+    success: Array.isArray(overview.data)
+      ? { logPayload: { count: overview.data.length, playerId } }
+      : null,
+  });
+  usePlayerSynopsisQueryTelemetry({
+    error: seasonStats.error,
+    errorPayload: { playerId },
+    scope: 'SeasonStats',
+    success: seasonStats.data ? { logPayload: { playerId } } : null,
+  });
+  usePlayerSynopsisQueryTelemetry({
+    error: generalStats.error,
+    errorPayload: { playerId },
+    scope: 'GeneralStats',
+    success: generalStats.data ? { logPayload: { playerId } } : null,
+  });
+  usePlayerSynopsisQueryTelemetry({
+    error: sidelined.error,
+    errorPayload: { playerId },
+    scope: 'Sidelined',
+    success:
+      typeof sidelined.data === 'number'
+        ? { logPayload: { count: sidelined.data, playerId } }
+        : null,
+  });
+  usePlayerSynopsisQueryTelemetry({
+    disabled: !superpowersEnabled,
+    error: superpowers.error,
+    errorPayload: { playerId },
+    scope: 'Superpowers',
+    success: Array.isArray(superpowers.data)
+      ? { logPayload: { count: superpowers.data.length, playerId } }
+      : null,
+  });
 
-  useEffect(() => {
-    if (prosCons.pros.length || prosCons.cons.length) {
-      track('Player.Synopsis.ProsCons.Generated');
-    }
-  }, [prosCons.pros.length, prosCons.cons.length]);
-  // Effetti: logging di successo/errore per singole query
-  useEffect(() => {
-    if (Array.isArray(overview.data)) {
-      logger.info('Player.Synopsis.Overview.onSuccess', { playerId, count: overview.data.length });
-      track('Player.Synopsis.Overview.Success');
-    }
-    if (overview.error) {
-      logger.error('Player.Synopsis.Overview.onError', { playerId, error: overview.error });
-      track('Player.Synopsis.Overview.Error');
-    }
-  }, [overview.data, overview.error]);
-
-  useEffect(() => {
-    if (seasonStats.data) {
-      logger.info('Player.Synopsis.SeasonStats.onSuccess', { playerId });
-      track('Player.Synopsis.SeasonStats.Success');
-    }
-    if (seasonStats.error) {
-      logger.error('Player.Synopsis.SeasonStats.onError', { playerId, error: seasonStats.error });
-      track('Player.Synopsis.SeasonStats.Error');
-    }
-  }, [seasonStats.data, seasonStats.error]);
-
-  useEffect(() => {
-    if (generalStats.data) {
-      logger.info('Player.Synopsis.GeneralStats.onSuccess', { playerId });
-      track('Player.Synopsis.GeneralStats.Success');
-    }
-    if (generalStats.error) {
-      logger.error('Player.Synopsis.GeneralStats.onError', { playerId, error: generalStats.error });
-      track('Player.Synopsis.GeneralStats.Error');
-    }
-  }, [generalStats.data, generalStats.error]);
-
-  useEffect(() => {
-    if (typeof sidelined.data === 'number') {
-      logger.info('Player.Synopsis.Sidelined.onSuccess', { playerId, count: sidelined.data });
-      track('Player.Synopsis.Sidelined.Success');
-    }
-    if (sidelined.error) {
-      logger.error('Player.Synopsis.Sidelined.onError', { playerId, error: sidelined.error });
-      track('Player.Synopsis.Sidelined.Error');
-    }
-  }, [sidelined.data, sidelined.error]);
-
-  useEffect(() => {
-    if (Array.isArray(superpowers.data)) {
-      logger.info('Player.Synopsis.Superpowers.onSuccess', {
-        playerId,
-        count: superpowers.data.length,
-      });
-      track('Player.Synopsis.Superpowers.Success');
-    }
-    if (superpowers.error) {
-      logger.error('Player.Synopsis.Superpowers.onError', { playerId, error: superpowers.error });
-      track('Player.Synopsis.Superpowers.Error');
-    }
-  }, [superpowers.data, superpowers.error]);
-
-  useEffect(() => {
-    if ((ratings.data ?? []).length > 0) {
-      track('Player.Synopsis.PositionRatings.Rendered');
-    }
-  }, [ratings.data]);
+  usePlayerSynopsisAnalytics({
+    consCount: prosCons.cons.length,
+    generalStatsError: generalStats.error,
+    overviewError: overview.error,
+    playerId,
+    prosCount: prosCons.pros.length,
+    ratingsCount: (ratings.data ?? []).length,
+    ratingsError: ratings.error,
+    seasonStatsError: seasonStats.error,
+    sidelinedError: sidelined.error,
+    superpowersError: superpowers.error,
+  });
 
   const hasOverviewData = Array.isArray(overview.data)
     ? overview.data.length > 0
     : Boolean(overview.data);
   const hasCoreData = hasOverviewData || Boolean(seasonStats.data);
-
-  // Log error analytics
-  useEffect(() => {
-    const anyError =
-      overview.error ||
-      generalStats.error ||
-      seasonStats.error ||
-      sidelined.error ||
-      ratings.error ||
-      superpowers.error;
-    if (anyError) {
-      logger.error('Player.Synopsis.Error', {
-        scope: 'usePlayerSynopsis',
-        message: (anyError as Error)?.message,
-        overviewError: overview.error,
-        generalStatsError: generalStats.error,
-        seasonStatsError: seasonStats.error,
-        sidelinedError: sidelined.error,
-        ratingsError: ratings.error,
-        superpowersError: superpowers.error,
-      });
-    }
-  }, [
-    overview.error,
-    generalStats.error,
-    seasonStats.error,
-    sidelined.error,
-    ratings.error,
-    superpowers.error,
-  ]);
-
-  // Stato aggregato
   const loading = !hasCoreData && (overview.isLoading || seasonStats.isLoading);
   const error = !hasCoreData ? overview.error || seasonStats.error || null : null;
 
   return {
-    overview,
+    error,
     generalStats,
+    loading,
+    overview,
+    prosCons,
+    ratings,
     seasonStats,
     sidelined,
-    ratings,
     superpowers,
-    prosCons,
-    loading,
-    error,
   } as const;
 }

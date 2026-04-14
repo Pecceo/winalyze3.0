@@ -1,13 +1,9 @@
 // File: src/modules/leagues/quotes/screens/QuotesScreen.tsx
 // Descrizione: Screen Quotes con flusso 3-card (match, categoria, mercato) e quote reali.
 
-import { useQuery } from '@tanstack/react-query';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { Alert, Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { track } from '@/core/analytics';
-import { getLocale } from '@/core/i18n';
-import { logger } from '@/core/logger/logger';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
 import { CategoryPicker } from '../components/CategoryPicker';
@@ -16,20 +12,15 @@ import { MarketList } from '../components/MarketList';
 import { MatchList } from '../components/MatchList';
 import { OddsList } from '../components/OddsList';
 import { SelectionCard } from '../components/SelectionCard';
-import { localizeAndSortMarkets } from '../constants/marketNames';
-import { SCREEN_SCOPE, SCOPE } from '../constants/scope';
 import { tokens } from '../constants/tokens';
 import { useQuotesFlow, type QuotesCardId } from '../hooks/useQuotesFlow';
-import { lq, registerQuotesI18n } from '../i18n/register';
-import { sortOddsRows } from '../services/adapters';
+import { useQuotesScreenData } from '../hooks/useQuotesScreenData';
 import {
-  getMarketsForFixtureByCategory,
-  getOddsForFixtureMarket,
-  getUpcomingMatchesForNextRound,
-} from '../services/queries';
-import { queryKeys } from '../services/queryKeys';
-import type { Fixture, Market, OddsRow } from '../services/schemas';
-import { buildAnalyticsRefs } from '../utils/analyticsPrivacy';
+  useQuotesActiveCardScroll,
+  useQuotesScreenTelemetry,
+} from '../hooks/useQuotesScreenEffects';
+import { lq, registerQuotesI18n } from '../i18n/register';
+import type { Fixture } from '../services/schemas';
 
 export type QuotesScreenProps = { leagueId: string };
 
@@ -117,17 +108,17 @@ function SelectedMatchSummary({
   home,
   away,
 }: {
-  home: Fixture['home_team'] | undefined | null;
-  away: Fixture['away_team'] | undefined | null;
+  away: Fixture['away_team'] | null | undefined;
+  home: Fixture['home_team'] | null | undefined;
 }) {
   return (
     <View style={styles.selectedMatchWrap}>
       <View style={[styles.selectedMatchRow, styles.selectedMatchHome]}>
         {home?.logo ? (
           <Image
+            accessibilityLabel={`${home.name ?? 'Home'} logo`}
             source={{ uri: home.logo }}
             style={styles.selectedMatchLogo}
-            accessibilityLabel={`${home.name ?? 'Home'} logo`}
           />
         ) : null}
         <Text numberOfLines={1} style={styles.selectedMatchName}>
@@ -145,30 +136,14 @@ function SelectedMatchSummary({
         </Text>
         {away?.logo ? (
           <Image
+            accessibilityLabel={`${away.name ?? 'Away'} logo`}
             source={{ uri: away.logo }}
             style={styles.selectedMatchLogo}
-            accessibilityLabel={`${away.name ?? 'Away'} logo`}
           />
         ) : null}
       </View>
     </View>
   );
-}
-
-function useQuotesScreenLogging(state: ReturnType<typeof useQuotesFlow>['state']) {
-  useEffect(() => {
-    if (state.match) logger.info?.(`${SCREEN_SCOPE}.match.selected`, { matchId: state.match.id });
-  }, [state.match]);
-
-  useEffect(() => {
-    if (state.category)
-      logger.info?.(`${SCREEN_SCOPE}.category.selected`, { category: state.category });
-  }, [state.category]);
-
-  useEffect(() => {
-    if (state.market)
-      logger.info?.(`${SCREEN_SCOPE}.market.selected`, { marketId: state.market.id });
-  }, [state.market]);
 }
 
 export function QuotesScreen({ leagueId }: QuotesScreenProps) {
@@ -178,153 +153,100 @@ export function QuotesScreen({ leagueId }: QuotesScreenProps) {
     leagueId,
     persistSession: true,
   });
-
   const scrollRef = useRef<ScrollView>(null);
   const [cardPositions, setCardPositions] = useState<Record<QuotesCardId, number>>({
-    match: 0,
     category: 0,
     market: 0,
+    match: 0,
+  });
+  const { displayedMarkets, marketsQ, matchesQ, oddsQ, rankedOdds } = useQuotesScreenData({
+    leagueId,
+    sanitizeSelections: actions.sanitizeSelections,
+    state,
   });
 
-  useEffect(() => {
-    track(`${SCOPE}.Opened`, buildAnalyticsRefs({ leagueId }));
-  }, [leagueId]);
-
-  useQuotesScreenLogging(state);
-
-  useEffect(() => {
-    if (!state.activeCard) return;
-    const y = cardPositions[state.activeCard] ?? 0;
-    requestAnimationFrame(() => {
-      scrollRef.current?.scrollTo({ y: Math.max(0, y - 12), animated: true });
-    });
-  }, [cardPositions, state.activeCard]);
-
-  const matchesQ = useQuery({
-    queryKey: queryKeys.matches.byLeague(leagueId),
-    queryFn: () => getUpcomingMatchesForNextRound(leagueId),
+  useQuotesScreenTelemetry({ leagueId, state });
+  useQuotesActiveCardScroll({
+    activeCard: state.activeCard,
+    cardPositions,
+    scrollRef,
   });
 
-  const fixtureId = state.match?.id ?? '';
-  const category = state.category;
-
-  const marketsQ = useQuery({
-    queryKey:
-      fixtureId && category
-        ? queryKeys.markets.byFixtureCategory(fixtureId, category)
-        : ['noop-markets'],
-    queryFn: () => getMarketsForFixtureByCategory(fixtureId, category!),
-    enabled: Boolean(fixtureId && category),
-  });
-
-  const marketId = state.market?.id ?? '';
-  const oddsQ = useQuery({
-    queryKey:
-      fixtureId && marketId ? queryKeys.odds.byFixtureMarket(fixtureId, marketId) : ['noop-odds'],
-    queryFn: () => getOddsForFixtureMarket(fixtureId, marketId),
-    enabled: Boolean(fixtureId && marketId),
-  });
-
-  useEffect(() => {
-    if (!matchesQ.data || matchesQ.isFetching) return;
-    const available = matchesQ.data.map((match) => match.id);
-    actions.sanitizeSelections({ availableMatchIds: available });
-  }, [actions, matchesQ.data, matchesQ.isFetching]);
-
-  useEffect(() => {
-    if (!marketsQ.data || marketsQ.isFetching) return;
-    const available = marketsQ.data.map((market) => market.id);
-    actions.sanitizeSelections({ availableMarketIds: available });
-  }, [actions, marketsQ.data, marketsQ.isFetching]);
-
-  const locale = getLocale();
-  const displayedMarkets = useMemo(
-    () =>
-      localizeAndSortMarkets(
-        ((marketsQ.data ?? []) as Array<Pick<Market, 'id' | 'name' | 'developer_name'>>).map(
-          (market) => ({
-            ...market,
-            developer_name: market.developer_name ?? undefined,
-          }),
-        ),
-        locale,
-      ),
-    [locale, marketsQ.data],
-  );
-
-  const rankedOdds = useMemo(() => sortOddsRows((oddsQ.data ?? []) as OddsRow[]), [oddsQ.data]);
   const visibleCardIds = useMemo(
     () =>
       CARD_IDS.filter((cardId) => {
-        if (cardId === 'match') return true;
-        if (cardId === 'category') return Boolean(state.match);
+        if (cardId === 'match') {
+          return true;
+        }
+
+        if (cardId === 'category') {
+          return Boolean(state.match);
+        }
+
         return Boolean(state.match && state.category);
       }),
     [state.category, state.match],
   );
 
   const contentByCard: Record<QuotesCardId, React.ReactNode> = {
-    match: (
-      <QueryState
-        isLoading={matchesQ.isLoading || !isHydrated}
-        error={matchesQ.isError ? lq('error.generic', 'Si è verificato un errore') : null}
-        isEmpty={!matchesQ.isLoading && (matchesQ.data?.length ?? 0) === 0}
-        renderLoading={() => <LoadingState size="large" />}
-        renderError={(error) => (
-          <AppErrorState
-            title={
-              typeof error === 'string' ? error : lq('error.generic', 'Si è verificato un errore')
-            }
-            onRetry={matchesQ.refetch}
-            retryLabel={lq('retry', 'Riprova')}
-            debugMessage={typeof error === 'string' ? error : undefined}
-          />
-        )}
-        renderEmpty={() => (
-          <AppEmptyState
-            title={lq('emptyMatches', 'Nessuna partita disponibile per questo campionato')}
-            actionLabel={lq('retry', 'Riprova')}
-            onAction={matchesQ.refetch}
-          />
-        )}
-      >
-        <MatchList
-          matches={(matchesQ.data ?? []) as Array<Pick<Fixture, 'id' | 'home_team' | 'away_team'>>}
-          onSelect={actions.selectMatch}
-        />
-      </QueryState>
-    ),
     category: <CategoryPicker onPick={actions.selectCategory} />,
     market: (
       <QueryState
-        isLoading={marketsQ.isLoading}
         error={marketsQ.isError ? lq('error.generic', 'Si è verificato un errore') : null}
         isEmpty={
           Boolean(state.match && state.category) &&
           !marketsQ.isLoading &&
           (marketsQ.data?.length ?? 0) === 0
         }
-        renderLoading={() => <LoadingState size="small" />}
+        isLoading={marketsQ.isLoading}
+        renderEmpty={() => (
+          <AppEmptyState
+            actionLabel={lq('retry', 'Riprova')}
+            onAction={marketsQ.refetch}
+            subtitle={lq('emptyMarketsSubtitle', 'Cambia partita o categoria e riprova')}
+            title={lq('emptyMarkets', 'Nessun mercato disponibile')}
+          />
+        )}
         renderError={(error) => (
           <AppErrorState
+            debugMessage={typeof error === 'string' ? error : undefined}
+            onRetry={marketsQ.refetch}
+            retryLabel={lq('retry', 'Riprova')}
             title={
               typeof error === 'string' ? error : lq('error.generic', 'Si è verificato un errore')
             }
-            onRetry={marketsQ.refetch}
-            retryLabel={lq('retry', 'Riprova')}
-            debugMessage={typeof error === 'string' ? error : undefined}
           />
         )}
-        renderEmpty={() => (
-          <AppEmptyState
-            title={lq('emptyMarkets', 'Nessun mercato disponibile')}
-            subtitle={lq('emptyMarketsSubtitle', 'Cambia partita o categoria e riprova')}
-            actionLabel={lq('retry', 'Riprova')}
-            onAction={marketsQ.refetch}
-          />
-        )}
+        renderLoading={() => <LoadingState size="small" />}
       >
         <MarketList markets={displayedMarkets} onSelect={actions.selectMarket} />
+      </QueryState>
+    ),
+    match: (
+      <QueryState
+        error={matchesQ.isError ? lq('error.generic', 'Si è verificato un errore') : null}
+        isEmpty={!matchesQ.isLoading && (matchesQ.data?.length ?? 0) === 0}
+        isLoading={matchesQ.isLoading || !isHydrated}
+        renderEmpty={() => (
+          <AppEmptyState
+            actionLabel={lq('retry', 'Riprova')}
+            onAction={matchesQ.refetch}
+            title={lq('emptyMatches', 'Nessuna partita disponibile per questo campionato')}
+          />
+        )}
+        renderError={(error) => (
+          <AppErrorState
+            debugMessage={typeof error === 'string' ? error : undefined}
+            onRetry={matchesQ.refetch}
+            retryLabel={lq('retry', 'Riprova')}
+            title={
+              typeof error === 'string' ? error : lq('error.generic', 'Si è verificato un errore')
+            }
+          />
+        )}
+        renderLoading={() => <LoadingState size="large" />}
+      >
+        <MatchList matches={matchesQ.data ?? []} onSelect={actions.selectMatch} />
       </QueryState>
     ),
   };
@@ -332,8 +254,8 @@ export function QuotesScreen({ leagueId }: QuotesScreenProps) {
   return (
     <View style={styles.container}>
       <ScrollView
-        ref={scrollRef}
         contentContainerStyle={styles.scrollContent}
+        ref={scrollRef}
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.cardStack}>
@@ -349,28 +271,28 @@ export function QuotesScreen({ leagueId }: QuotesScreenProps) {
                 key={cardId}
                 onLayout={(event) => {
                   const y = event.nativeEvent.layout.y;
-                  setCardPositions((prev) =>
-                    prev[cardId] === y ? prev : { ...prev, [cardId]: y },
+                  setCardPositions((previous) =>
+                    previous[cardId] === y ? previous : { ...previous, [cardId]: y },
                   );
                 }}
                 style={[index > 0 && styles.cardOverlap, { zIndex }]}
               >
                 <SelectionCard
-                  title={titleForCard(cardId)}
-                  summary={summary}
+                  active={cardState.active}
                   collapsedContent={
                     cardId === 'match' && state.match ? (
                       <SelectedMatchSummary
-                        home={state.match.home_team}
                         away={state.match.away_team}
+                        home={state.match.home_team}
                       />
                     ) : undefined
                   }
-                  active={cardState.active}
                   completed={cardState.completed}
                   enabled={cardState.enabled}
                   onPressHeader={() => actions.openCard(cardId)}
+                  summary={summary}
                   testID={`card-${cardId}`}
+                  title={titleForCard(cardId)}
                 >
                   {contentByCard[cardId]}
                 </SelectionCard>
@@ -383,30 +305,30 @@ export function QuotesScreen({ leagueId }: QuotesScreenProps) {
           <View style={styles.resultsWrap}>
             <Text style={styles.resultsTitle}>{lq('oddsListTitle', 'Quote disponibili')}</Text>
             <QueryState
-              isLoading={oddsQ.isLoading}
               error={oddsQ.isError ? lq('error.generic', 'Si è verificato un errore') : null}
               isEmpty={!oddsQ.isLoading && rankedOdds.length === 0}
-              renderLoading={() => <LoadingState size="large" />}
+              isLoading={oddsQ.isLoading}
+              renderEmpty={() => (
+                <AppEmptyState
+                  actionLabel={lq('retry', 'Riprova')}
+                  onAction={oddsQ.refetch}
+                  subtitle={lq('emptyOddsSubtitle', 'Prova un altro mercato')}
+                  title={lq('emptyOdds', 'Nessuna quota disponibile')}
+                />
+              )}
               renderError={(error) => (
                 <AppErrorState
+                  debugMessage={typeof error === 'string' ? error : undefined}
+                  onRetry={oddsQ.refetch}
+                  retryLabel={lq('retry', 'Riprova')}
                   title={
                     typeof error === 'string'
                       ? error
                       : lq('error.generic', 'Si è verificato un errore')
                   }
-                  onRetry={oddsQ.refetch}
-                  retryLabel={lq('retry', 'Riprova')}
-                  debugMessage={typeof error === 'string' ? error : undefined}
                 />
               )}
-              renderEmpty={() => (
-                <AppEmptyState
-                  title={lq('emptyOdds', 'Nessuna quota disponibile')}
-                  subtitle={lq('emptyOddsSubtitle', 'Prova un altro mercato')}
-                  actionLabel={lq('retry', 'Riprova')}
-                  onAction={oddsQ.refetch}
-                />
-              )}
+              renderLoading={() => <LoadingState size="large" />}
             >
               <OddsList items={rankedOdds} />
             </QueryState>
@@ -415,9 +337,8 @@ export function QuotesScreen({ leagueId }: QuotesScreenProps) {
 
         <View style={styles.resetBar}>
           <Text
-            accessibilityRole="button"
             accessibilityLabel={lq('resetAllA11y', 'Azzera selezioni quote')}
-            style={styles.resetText}
+            accessibilityRole="button"
             onPress={() => {
               Alert.alert(
                 lq('resetAllTitle', 'Azzera tutto?'),
@@ -428,13 +349,14 @@ export function QuotesScreen({ leagueId }: QuotesScreenProps) {
                 [
                   { text: lq('cancel', 'Annulla'), style: 'cancel' },
                   {
-                    text: lq('resetConfirm', 'Sì, azzera'),
-                    style: 'destructive',
                     onPress: () => actions.resetAll(),
+                    style: 'destructive',
+                    text: lq('resetConfirm', 'Sì, azzera'),
                   },
                 ],
               );
             }}
+            style={styles.resetText}
           >
             {lq('resetAllCta', 'Tocca qui per azzerare tutte le selezioni')}
           </Text>

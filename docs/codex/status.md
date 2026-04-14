@@ -525,3 +525,15 @@
   - Ran `npm run typecheck -- --pretty false`
   - Searched `app/**` and `src/**` (excluding tests) for `eslint-disable`, explicit `any`, and `style={{`; no production matches remained
 - Residual follow-ups: `none` inside bundle scope. `docs/AUDIT/PROJECT_RELEASE_AUDIT.md` was still absent in the current tree, so execution followed the active bundle contract plus the Codex journals as the operative source of truth.
+
+## 2026-04-14 - BUNDLE-45 Root Layout And Effect Decomposition
+
+- Status: completed
+- Findings closed in bundle scope: overgrown `app/_layout.tsx` orchestration, bundled bootstrap/auth/theme responsibilities in the root layout, and effect-heavy flows in the cited leagues/player/quotes hotspots.
+- Key changes: Split the root layout into focused root-layout helpers under `app/components/root-layout`, moving bootstrap state, the dev-only reanimated warning patch, auth redirect logic, splash/autorefresh/biometric side effects, and the app shell navigator/theme chrome out of `app/_layout.tsx`. The root layout file now composes those pieces in `86` lines with `0` direct `useEffect(` calls instead of owning the orchestration inline. Extracted `useTeamPerformanceEffects.ts` to isolate persisted selection, query telemetry/prefetch behavior, and selection sanitization away from the main performance hook. Extracted `usePlayerSynopsisTelemetry.ts` so the synopsis hook keeps data composition separate from per-query success/error analytics and aggregate error logging. Extracted `useQuotesScreenData.ts` and `useQuotesScreenEffects.ts` so `QuotesScreen.tsx` focuses on the 3-card rendering flow while telemetry, active-card scroll, and selection sanitization live in dedicated hooks.
+- Validation:
+  - Ran `npx jest src/modules/leagues/performance/__tests__/useTeamPerformance.test.ts src/modules/player/synopsis/__tests__/usePlayerSynopsis.test.ts src/modules/leagues/quotes/__tests__/QuotesScreen.int.test.tsx --runInBand`
+  - Ran `npm run lint`
+  - Ran `npm run typecheck -- --pretty false`
+  - Inspected `app/_layout.tsx` and confirmed the root layout responsibilities are now composed through extracted helpers instead of being managed inline
+- Residual follow-ups: `none` inside bundle scope. The workflow input `docs/AUDIT/PROJECT_RELEASE_AUDIT.md` referenced by the bundle-executor skill remains absent in the current tree, so execution continued against the explicit bundle contract plus the Codex journals.

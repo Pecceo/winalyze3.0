@@ -10,15 +10,12 @@ import React, { useEffect, useMemo, useRef } from 'react';
 import { AccessibilityInfo, findNodeHandle, Modal, Pressable, Text, View } from 'react-native';
 
 import { useAppTheme } from '@/core/theme';
+import { GOAL_ICON } from '@/shared/assets/images';
 
 // Import componenti/moduli interni
 import { bc } from '../i18n/register';
 import type { BallCoordinateShot } from '../types';
 import { mapShotDetails } from '../utils/shots';
-
-/* eslint-disable @typescript-eslint/no-require-imports */
-const GOAL_ICON = require('@/assets/images/goal.png');
-/* eslint-enable @typescript-eslint/no-require-imports */
 
 type Props = {
   visible: boolean;

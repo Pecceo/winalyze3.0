@@ -1,4 +1,3 @@
-/* eslint-disable react-native/no-unused-styles */
 // File: src/modules/player/form/components/PlayerMatchStatsModal.tsx
 // Descrizione: Modal con tutte le statistiche del giocatore per una partita.
 // Responsabilità: UI presentazionale (loading/error/empty) con mapping label i18n.
@@ -151,7 +150,7 @@ export function PlayerMatchStatsModal({ open, match, loading, data, error, onClo
 
   const styles = useMemo(
     () =>
-      StyleSheet.create({
+      ({
         backdrop: {
           alignItems: 'center',
           flex: 1,
@@ -223,7 +222,7 @@ export function PlayerMatchStatsModal({ open, match, loading, data, error, onClo
           fontWeight: '600',
         },
         teamBlock: { alignItems: 'center', flexDirection: 'row' },
-      }),
+      }) as const,
     [cardBackground, theme],
   );
 

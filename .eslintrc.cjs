@@ -1,14 +1,3 @@
-// TEMPORARY LINT CONFIG CHANGES
-// NOTE: During the phased refactor we temporarily relaxed some ESLint rules
-// to reduce noise and make incremental fixes feasible. This is intentional
-// and must be reverted once module-by-module refactor is complete.
-// TODO (REVERT AFTER REFACTOR):
-//  - Restore `react-native/no-inline-styles`, `react-native/no-color-literals`,
-//    `react-native/no-unused-styles` to 'error' (or project standard severity).
-//  - Re-enable `parserOptions.project` to turn on type-aware linting.
-//  - Re-enable any other rules downgraded to 'warn' during this phase.
-//  - Remove this comment after verification.
-
 module.exports = {
   root: true,
   env: {
@@ -72,12 +61,12 @@ module.exports = {
     'react/prop-types': 'off',
     'react/react-in-jsx-scope': 'off',
     '@typescript-eslint/no-unused-vars': ['warn', { argsIgnorePattern: '^_' }],
-    '@typescript-eslint/no-explicit-any': 'warn',
+    '@typescript-eslint/no-explicit-any': 'error',
 
-  // react-native specific: mantenute a warn globalmente per transizione; error in overrides mirati
-  'react-native/no-inline-styles': 'warn',
-  'react-native/no-color-literals': 'warn',
-  'react-native/no-unused-styles': 'warn',
+    // react-native specific
+    'react-native/no-inline-styles': 'error',
+    'react-native/no-color-literals': 'error',
+    'react-native/no-unused-styles': 'error',
 
     // boundaries rules
     // Boundaries principali: impedisce accoppiamenti errati tra layer
@@ -123,6 +112,9 @@ module.exports = {
       files: ['**/*.d.ts'],
       parserOptions: {
         project: null
+      },
+      rules: {
+        'import/no-default-export': 'off'
       }
     },
     // Test del modulo leagues/matchday: disabilitiamo il project TS per evitare errori di scope
@@ -193,7 +185,6 @@ module.exports = {
     {
       files: ['src/modules/leagues/performance/**/*.{ts,tsx}'],
       excludedFiles: ['src/modules/leagues/performance/**/__tests__/**'],
-      parserOptions: { project: ['./tsconfig.module-leagues-performance.json'] },
       rules: {
         'react-native/no-inline-styles': 'error',
         'react-native/no-color-literals': 'error',
@@ -236,9 +227,13 @@ module.exports = {
     ,
     // Consenti import relativi profondi nei test durante la migrazione (evita blocchi su pre-commit)
     {
-      files: ['**/__tests__/**/*.{ts,tsx}'],
+      files: ['**/__tests__/**/*.{ts,tsx,js,jsx}', '**/tests/**/*.{ts,tsx,js,jsx}'],
       rules: {
-        'no-restricted-imports': 'off'
+        'no-restricted-imports': 'off',
+        '@typescript-eslint/no-explicit-any': 'off',
+        'react-native/no-inline-styles': 'off',
+        'react-native/no-color-literals': 'off',
+        'react-native/no-unused-styles': 'off'
       }
     }
     ,

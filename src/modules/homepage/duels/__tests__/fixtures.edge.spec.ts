@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */ // Manteniamo per mock rapidi, ma sostituiamo any principali con tipi.
 /**
  * Edge tests: resolveUpcomingFixtureId - leagueId filter, LIVE-only, and error handling
  */

@@ -6,7 +6,7 @@ import { Platform } from 'react-native';
 
 import { track, type EventName } from '@/core/analytics';
 import { logger } from '@/core/logger/logger';
-import { getSupabaseClient, type SupabaseClientType } from '@/core/supabase';
+import { getSupabaseClient, type SupabaseClientType, type Tables } from '@/core/supabase';
 import { getLocale } from '@/src/core/i18n';
 
 import { PlansResponseSchema, type Plan } from './schemas';
@@ -31,6 +31,14 @@ function analyticsCtx(extra?: Record<string, unknown>) {
 }
 
 type FetchPlansOptions = { signal?: AbortSignal; client?: SupabaseClientType };
+type PlanRow = Tables<'plans'>;
+type PlanQueryResponse = {
+  data: PlanRow[] | null;
+  error: { message?: string } | null;
+};
+type AbortablePlanQuery = PromiseLike<PlanQueryResponse> & {
+  abortSignal?: (signal: AbortSignal) => AbortablePlanQuery;
+};
 
 export async function fetchPlans(opts: FetchPlansOptions = {}): Promise<Plan[]> {
   try {
@@ -65,17 +73,11 @@ export async function fetchPlans(opts: FetchPlansOptions = {}): Promise<Plan[]> 
       // piccoli retry con backoff esponenziale + jitter (EX-001)
       while (attempt < maxAttempts) {
         try {
-          let builder = supabase.from('plans').select('*');
-          if (
-            opts.signal &&
-            (builder as unknown as { abortSignal?: (s: AbortSignal) => typeof builder }).abortSignal
-          ) {
-            builder = (
-              builder as unknown as { abortSignal: (s: AbortSignal) => typeof builder }
-            ).abortSignal(opts.signal);
+          let builder = supabase.from('plans').select('*') as unknown as AbortablePlanQuery;
+          if (opts.signal && typeof builder.abortSignal === 'function') {
+            builder = builder.abortSignal(opts.signal);
           }
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          const { data, error } = (await builder) as { data: any[] | null; error: any };
+          const { data, error } = await builder;
           if (error) throw error;
           const adapted = (data ?? []).map((row) => ({
             id: String(row.id ?? ''),

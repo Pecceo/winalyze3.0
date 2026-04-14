@@ -11,6 +11,7 @@ import { Text, useAppTheme } from '@/core/theme';
 
 const DEFAULT_SIZE = 110;
 const DEFAULT_STROKE = 8;
+const ROTATE_NEGATIVE_NINETY = { transform: [{ rotate: '-90deg' }] } as const;
 
 type Props = {
   value: number;
@@ -78,6 +79,7 @@ export function ExpectedRing({
   const progress = Math.max(0, Math.min(safeValue / safeMax, 1));
   const strokeDashoffset = circumference * (1 - progress);
   const displayValue = valueFormatter ? valueFormatter(safeValue) : safeValue.toFixed(1);
+  const ringWrapStyle = { height: size, width: size } as const;
   const safeSegments = useMemo(() => {
     if (!segments?.length) return null;
     const total = segments.reduce((acc, segment) => acc + Math.max(0, segment.value), 0);
@@ -104,8 +106,8 @@ export function ExpectedRing({
           {label}
         </Text>
       ) : null}
-      <View style={{ height: size, width: size }}>
-        <SvgBase width={size} height={size} style={{ transform: [{ rotate: '-90deg' }] }}>
+      <View style={ringWrapStyle}>
+        <SvgBase width={size} height={size} style={ROTATE_NEGATIVE_NINETY}>
           <Circle
             cx={size / 2}
             cy={size / 2}

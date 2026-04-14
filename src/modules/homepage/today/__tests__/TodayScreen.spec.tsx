@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { ThemeProvider } from '@shopify/restyle';
 import React from 'react';
 import TestRenderer, { act, create } from 'react-test-renderer';
@@ -279,7 +278,10 @@ describe('TodayScreen', () => {
     act(() => {
       section.props.onLayout();
     });
-    expect(mockTrack).toHaveBeenCalledWith(`${SCOPE}.League.Impression`, { leagueId: 'L1', index: 0 });
+    expect(mockTrack).toHaveBeenCalledWith(`${SCOPE}.League.Impression`, {
+      leagueId: 'L1',
+      index: 0,
+    });
 
     const header = root.findByProps({ testID: 'league-header-L1' });
     act(() => {

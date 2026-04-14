@@ -514,3 +514,14 @@
   - Ran `npm run module:typecheck -- homepage-home`
   - Ran `npm run module:test -- match-completed-events`
 - Residual follow-ups: `none` inside bundle scope. An additional smoke run of `npm run module:verify -- leagues-standings --skip-test` still surfaced current cross-module type errors in `src/modules/team/common/competitionScope.ts` and `src/modules/team/overview/services/getTeamInsights.ts`; this bundle did not widen into runtime/type-fix work under `src/**`. Historical ADR/workflow references outside the allowed files may still mention legacy module-tsconfig names and were intentionally left untouched.
+
+## 2026-04-13 - BUNDLE-44 Eslint And Type Hardening Tail
+
+- Status: completed
+- Findings closed in bundle scope: temporary lint-config TODO debt, remaining production `eslint-disable` directives, remaining production `any` usages, remaining production inline-style hotspots, and the `queryClient as unknown as any` persistence bridge.
+- Key changes: Restored the global ESLint baseline for `@typescript-eslint/no-explicit-any`, `react-native/no-inline-styles`, `react-native/no-color-literals`, and `react-native/no-unused-styles` to `error`, while scoping the remaining relaxations to test files instead of keeping runtime code on warning mode. Removed the remaining runtime debt pockets across `app/**` and `src/**` by typing the standalone match layout instead of relying on `@ts-nocheck`, replacing compatibility `any` / `eslint-disable` patterns in core, homepage, leagues, player, and shared files with tighter typed helpers or shared asset exports, and extracting the last production `style={{ ... }}` sites into reusable style objects. `src/core/queryClient.ts` now uses a precise `PersistQueryClientOptions['queryClient']` bridge instead of `as unknown as any`, and the shared asset layer now has an explicit `src/types/assets.d.ts` contract for static image imports.
+- Validation:
+  - Ran `npm run lint`
+  - Ran `npm run typecheck -- --pretty false`
+  - Searched `app/**` and `src/**` (excluding tests) for `eslint-disable`, explicit `any`, and `style={{`; no production matches remained
+- Residual follow-ups: `none` inside bundle scope. `docs/AUDIT/PROJECT_RELEASE_AUDIT.md` was still absent in the current tree, so execution followed the active bundle contract plus the Codex journals as the operative source of truth.

@@ -295,3 +295,11 @@
 - Open follow-ups: `none` inside bundle scope; if we later want zero remaining legacy module-tsconfig mentions, the allowed files would need to expand to historical ADR docs and GitHub workflow path triggers that still reference retained root configs
 - Next recommended step: `BUNDLE-44 Eslint And Type Hardening Tail`
 - Scope notes: Kept the write scope limited to module tooling/docs plus append-only journals. Removed the legacy alias wrapper and `23` redundant root module tsconfigs, kept the `11` root module tsconfigs still referenced by existing workflows or sentinels, and did not rewrite `.github/workflows/**` or historical ADRs outside the bundle contract.
+
+## 2026-04-13 - BUNDLE-44 Post-Completion Plan
+
+- Bundle: `BUNDLE-44 Eslint And Type Hardening Tail`
+- Outcome: completed and journaled in `status.md`
+- Open follow-ups: `none`
+- Next recommended step: review the remaining release-audit backlog and choose the next explicit bundle; the repo no longer depends on the temporary lint/type tail exceptions covered by `BUNDLE-44`
+- Scope notes: Kept the write scope limited to `.eslintrc.cjs`, the cited `app/**` and `src/**` runtime debt pockets, the focused test files needed to remove now-unused lint suppressions, `src/types/assets.d.ts`, and append-only journals. Reused the base `tsconfig.json` parser project for `src/modules/leagues/performance` because the legacy dedicated module tsconfig was already removed by the prior tooling bundle, and did not lower any lint/type rule to keep the repo green.

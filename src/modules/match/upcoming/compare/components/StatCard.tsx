@@ -65,6 +65,8 @@ function StatBar({ leftValue, rightValue, colorLogic, label }: BarProps) {
     : leftBetter
       ? theme.colors.danger
       : theme.colors.textMuted;
+  const leftSegmentStyle = { backgroundColor: leftColor, flex: leftPct } as const;
+  const rightSegmentStyle = { backgroundColor: rightColor, flex: rightPct } as const;
 
   return (
     <View style={styles.sectionContainer}>
@@ -74,8 +76,8 @@ function StatBar({ leftValue, rightValue, colorLogic, label }: BarProps) {
         <Text style={styles.valueText}>{toFixed1(rightValue)}</Text>
       </View>
       <View style={styles.barBg}>
-        <View style={{ flex: leftPct, backgroundColor: leftColor }} />
-        <View style={{ flex: rightPct, backgroundColor: rightColor }} />
+        <View style={leftSegmentStyle} />
+        <View style={rightSegmentStyle} />
       </View>
     </View>
   );

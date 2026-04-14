@@ -21,16 +21,24 @@ export interface MapFixturesOptions {
   context?: { leagueId?: string; round?: string };
 }
 
+type ZodLikeIssue = {
+  message?: unknown;
+  path?: unknown;
+};
+
+type ZodLikeError = {
+  issues?: ZodLikeIssue[];
+};
+
 function summarizeReason(error: unknown): MapFixturesReason {
   const fallback = 'unknown';
   if (!error) return fallback;
   // ZodError compatibile: preferisci il primo issue.path
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const maybeZod = error as any;
-  const firstIssue = maybeZod?.issues?.[0];
-  const pathStr = Array.isArray(firstIssue?.path) && firstIssue.path.length > 0
-    ? firstIssue.path.join('.')
-    : undefined;
+  const maybeZod = error as ZodLikeError;
+  const firstIssue = Array.isArray(maybeZod.issues) ? maybeZod.issues[0] : undefined;
+  const issuePath = firstIssue?.path;
+  const pathStr =
+    Array.isArray(issuePath) && issuePath.length > 0 ? issuePath.map(String).join('.') : undefined;
   if (pathStr) return pathStr;
   if (typeof firstIssue?.message === 'string') return firstIssue.message;
   if (typeof error === 'object' && 'message' in (error as Record<string, unknown>)) {

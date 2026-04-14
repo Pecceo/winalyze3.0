@@ -7,13 +7,19 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { useLeagueContext } from '@/app-lib/league/LeagueContext';
 import { LeagueTabFrame } from '@/app-lib/league/LeagueTabFrame';
+import { useAppTheme } from '@/core/theme';
 import { MatchdayScreen } from '@/modules/leagues/matchday';
 
 export default function LeagueMatchdayRoute() {
   const league = useLeagueContext();
+  const theme = useAppTheme();
   const leagueId = league?.leagueId;
   const normalizedSubType = (league?.leagueData?.subType ?? '').trim().toLowerCase();
   const isDomesticCup = normalizedSubType === 'domestic_cup';
+  const styles = StyleSheet.create({
+    center: { alignItems: 'center', flex: 1, justifyContent: 'center' },
+    message: { color: theme.colors.textSecondary },
+  });
 
   return (
     <LeagueTabFrame>
@@ -27,9 +33,3 @@ export default function LeagueMatchdayRoute() {
     </LeagueTabFrame>
   );
 }
-
-const styles = StyleSheet.create({
-  center: { alignItems: 'center', flex: 1, justifyContent: 'center' },
-  // eslint-disable-next-line react-native/no-color-literals
-  message: { color: '#E0E0E0' },
-});

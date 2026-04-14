@@ -4,19 +4,20 @@
 // Utilizzo: Usato dallo screen PlayerStatisticsTabScreen.
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useMemo, useState, useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { track } from '@/core/analytics';
 import { logger } from '@/core/logger/logger';
 import type { PlayerCompetitionScope } from '@/modules/player/common/competitionScope';
 
-// SCOPE locale per analytics del modulo statistics
-const SCOPE = 'Player.Statistics' as const;
-
 import { getPlayerStats } from '../services/getPlayerStats';
 import { queryKeys } from '../services/queryKeys';
 import { PlayerStatsRowSchema } from '../services/schemas';
 import type { PlayerStatsRow } from '../types';
+
+// SCOPE locale per analytics del modulo statistics
+const SCOPE = 'Player.Statistics' as const;
+type MutablePlayerStatsRow = PlayerStatsRow & Record<string, number | string | null | undefined>;
 
 export function usePlayerStatistics(
   playerId: string | number,
@@ -31,26 +32,22 @@ export function usePlayerStatistics(
   // Normalizzazione completa: qualsiasi numero non valido diventa 0 (fail-soft)
   const normalizeNumber = (v: unknown) => (typeof v === 'number' ? v : 0);
   const normalizeAll = (r: PlayerStatsRow) => {
-    const out: PlayerStatsRow = { ...r };
+    const out: MutablePlayerStatsRow = { ...r };
     (Object.keys(out) as Array<keyof PlayerStatsRow>).forEach((key) => {
       if (key === 'player_id' || key === 'league_id' || key === 'season_id') return;
       const val = out[key];
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const o: any = out;
       if (val === undefined) {
-        o[key] = 0;
+        out[key] = 0;
       } else if (typeof val === 'number' || val === null) {
-        o[key] = normalizeNumber(val as number | null);
+        out[key] = normalizeNumber(val);
       }
     });
     // Alias interno: gestire typo dribble_attemps_* → dribble_attempts_*
-    if ((out as PlayerStatsRow).dribble_attempts_avg === undefined) {
-      (out as PlayerStatsRow).dribble_attempts_avg =
-        (out as PlayerStatsRow).dribble_attemps_avg ?? 0;
+    if (out.dribble_attempts_avg === undefined) {
+      out.dribble_attempts_avg = out.dribble_attemps_avg ?? 0;
     }
-    if ((out as PlayerStatsRow).dribble_attempts_per90 === undefined) {
-      (out as PlayerStatsRow).dribble_attempts_per90 =
-        (out as PlayerStatsRow).dribble_attemps_per90 ?? 0;
+    if (out.dribble_attempts_per90 === undefined) {
+      out.dribble_attempts_per90 = out.dribble_attemps_per90 ?? 0;
     }
     return out;
   };

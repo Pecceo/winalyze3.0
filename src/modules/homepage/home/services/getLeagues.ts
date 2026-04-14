@@ -1,21 +1,19 @@
 // File: src/modules/homepage/home/services/getLeagues.ts
 // Descrizione: Fetch leagues per Home.
-/* eslint-disable import/order */
-
+import { getSupabaseClient, type SupabaseClientType } from '@/core/supabase';
+import { filterVisibleLeagues } from '@/shared/utils/hiddenLeagues';
+import { isHttpUrl } from '@/shared/utils/url';
 import { logger } from '@/src/core/logger/logger';
 
-import { getSupabaseClient, type SupabaseClientType } from '@/core/supabase';
-// eslint-disable-next-line no-restricted-imports -- BUNDLE-08 keeps the homepage error contract local to homepage modules.
 import {
   createHomepageEmptyResult,
   createHomepageErrorResult,
   createHomepageSuccessResult,
   type HomepageQueryResult,
   unwrapHomepageQueryResult,
-} from '@/modules/homepage/shared';
-import { filterVisibleLeagues } from '@/src/shared/utils/hiddenLeagues';
+} from '../queryContract';
+
 import { LeagueListSchema, type LeagueList } from './schemas';
-import { isHttpUrl } from '@/src/shared/utils/url';
 
 const SCOPE = 'Homepage.Home';
 const SUPABASE_EGRESS_QUOTA_CODE = 'exceed_egress_quota';

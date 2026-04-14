@@ -1,32 +1,29 @@
-/* eslint-disable import/order */
-
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { Sora_400Regular, Sora_600SemiBold, Sora_700Bold, useFonts } from '@expo-google-fonts/sora';
+import { ThemeProvider as NavigationThemeProvider } from '@react-navigation/native';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { Stack, useRouter, useSegments } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, AppState, Pressable, StyleSheet, Text, View } from 'react-native';
-import { StatusBar } from 'expo-status-bar';
-import * as SplashScreen from 'expo-splash-screen';
-import { Sora_400Regular, Sora_600SemiBold, Sora_700Bold, useFonts } from '@expo-google-fonts/sora';
-import { Stack, useRouter, useSegments } from 'expo-router';
-import { ThemeProvider as NavigationThemeProvider } from '@react-navigation/native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { PaperProvider } from 'react-native-paper';
-import { QueryClientProvider } from '@tanstack/react-query';
-import { bootstrapEnv, EnvBootstrapError } from '../src/core/config/env';
-import { initQueryClientPersistence, queryClient } from '../src/core/queryClient';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { SupabaseAuthProvider } from '../src/core/auth/SupabaseAuthProvider';
+import { SupabaseAuthProvider } from '@/core/auth/SupabaseAuthProvider';
 import { useAuth } from '@/core/auth/useAuth';
-import { getSupabaseClient, initSupabaseClient } from '../src/core/supabase';
-import { AppThemeProvider, useAppTheme, useThemeMode } from '../src/core/theme';
-import { createNavigationTheme } from '../src/core/theme/navigation';
-import { createPaperTheme } from '../src/core/theme/paper';
-import { AppBackground } from '@/modules/homepage/shared';
+import { bootstrapEnv, EnvBootstrapError } from '@/core/config/env';
+import { logger } from '@/core/logger/logger';
+import { initQueryClientPersistence, queryClient } from '@/core/queryClient';
+import { getSupabaseClient, initSupabaseClient } from '@/core/supabase';
+import { AppThemeProvider, useAppTheme, useThemeMode } from '@/core/theme';
+import { createNavigationTheme } from '@/core/theme/navigation';
+import { createPaperTheme } from '@/core/theme/paper';
 import { COPY as AUTH_COPY } from '@/modules/auth/constants/copy';
+import { AppBackground } from '@/modules/homepage/shared';
 
 // CSS imports not supported in Expo Go
 // import "../global.css";
-
-import { logger } from '../src/core/logger/logger';
 
 import LoadingScreen from './components/LoadingScreen';
 

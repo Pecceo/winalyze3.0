@@ -11,6 +11,7 @@ import { Text, useAppTheme } from '@/core/theme';
 
 const DEFAULT_SIZE = 110;
 const DEFAULT_STROKE = 8;
+const ROTATE_NEGATIVE_NINETY = { transform: [{ rotate: '-90deg' }] } as const;
 
 export function ColumnSummary({
   fraction,
@@ -35,7 +36,7 @@ export function ColumnSummary({
   return (
     <View style={styles.root} accessibilityRole="text" accessibilityLabel={`${label}: ${fraction}`}>
       <View style={styles.ringWrap}>
-        <SvgBase width={size} height={size} style={{ transform: [{ rotate: '-90deg' }] }}>
+        <SvgBase width={size} height={size} style={ROTATE_NEGATIVE_NINETY}>
           <Circle
             cx={size / 2}
             cy={size / 2}

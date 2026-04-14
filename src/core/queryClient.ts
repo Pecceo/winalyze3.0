@@ -1,4 +1,7 @@
-import { persistQueryClient } from '@tanstack/query-persist-client-core';
+import {
+  persistQueryClient,
+  type PersistQueryClientOptions,
+} from '@tanstack/query-persist-client-core';
 import { createSyncStoragePersister } from '@tanstack/query-sync-storage-persister';
 import { QueryClient } from '@tanstack/react-query';
 import type { Query } from '@tanstack/react-query';
@@ -111,17 +114,16 @@ async function initializeQueryClientPersistence() {
     key: PERSIST_KEY,
   });
 
+  const persistenceQueryClient = queryClient as PersistQueryClientOptions['queryClient'];
   const [, restore] = persistQueryClient({
-    // cast per evitare mismatch di pacchetto tra react-query e core
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    queryClient: queryClient as unknown as any,
+    queryClient: persistenceQueryClient,
     persister,
     maxAge: PERSIST_MAX_AGE,
     buster: PERSIST_BUSTER,
     dehydrateOptions: { shouldDehydrateQuery: shouldPersistQuery },
   });
 
-  await (restore as Promise<void>);
+  await restore;
   persistenceReady = true;
   return true;
 }

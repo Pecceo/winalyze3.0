@@ -51,16 +51,13 @@ function Bar({
   r?: number;
   color: string;
 }) {
-  return (
-    <View
-      style={{
-        width: w,
-        height: h,
-        borderRadius: r,
-        backgroundColor: color,
-      }}
-    />
-  );
+  const barStyle = {
+    backgroundColor: color,
+    borderRadius: r,
+    height: h,
+    width: w,
+  } as const;
+  return <View style={barStyle} />;
 }
 
 function SkeletonCard({

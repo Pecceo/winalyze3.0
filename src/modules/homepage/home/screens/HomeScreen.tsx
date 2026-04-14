@@ -53,6 +53,26 @@ export function HomeScreen() {
     layout.sectionGap * 2,
     theme.spacing['7xl'] + theme.spacing['5xl'] + insets.bottom,
   );
+  const contentContainerStyle: ViewStyle = {
+    ...styles.scrollContent,
+    paddingBottom: bottomPadding,
+  };
+  const horizontalPaddingStyle: ViewStyle = { paddingHorizontal: layout.pagePadding };
+  const allLeaguesTitleWrapStyle: ViewStyle = {
+    paddingHorizontal: layout.pagePadding,
+    marginTop: layout.sectionGap,
+  };
+  const allLeaguesContentWrapStyle: ViewStyle = {
+    marginTop: theme.spacing.lg,
+    paddingHorizontal: layout.pagePadding,
+  };
+  const favoritesWrapStyle: ViewStyle = { marginTop: theme.spacing.lg };
+  const favoritesEmptyTextStyle: TextStyle = {
+    color: theme.colors.textSecondary,
+    fontFamily: theme.fonts.regular,
+    fontSize: theme.fontSizes.sm,
+  };
+  const leaguesSectionWrapStyle: ViewStyle = { marginTop: layout.sectionGap };
 
   const buttonStyles = useMemo(() => {
     const next: {
@@ -126,7 +146,7 @@ export function HomeScreen() {
           ? rawMessage
           : fallbackMessage;
       return (
-        <View style={{ paddingHorizontal: layout.pagePadding }}>
+        <View style={horizontalPaddingStyle}>
           <AppErrorState
             title={t('common.errorTitle')}
             subtitle={safeMessage}
@@ -144,7 +164,7 @@ export function HomeScreen() {
 
     if (isEmpty) {
       return (
-        <View style={{ paddingHorizontal: layout.pagePadding }}>
+        <View style={horizontalPaddingStyle}>
           <AppEmptyState title={getSafeEmptyTitle()} />
           <Button
             mode="contained"
@@ -169,31 +189,25 @@ export function HomeScreen() {
 
     return (
       <View>
-        <View style={{ paddingHorizontal: layout.pagePadding }}>
+        <View style={horizontalPaddingStyle}>
           <SectionTitle>{hh('sections.favorites', 'Leghe preferite')}</SectionTitle>
         </View>
-        <View style={{ marginTop: theme.spacing.lg }}>
+        <View style={favoritesWrapStyle}>
           {favoriteLeagues.length > 0 ? (
             <LeagueCarousel leagues={favoriteLeagues} />
           ) : (
-            <View style={{ paddingHorizontal: layout.pagePadding }}>
-              <Text
-                style={{
-                  color: theme.colors.textSecondary,
-                  fontFamily: theme.fonts.regular,
-                  fontSize: theme.fontSizes.sm,
-                }}
-              >
+            <View style={horizontalPaddingStyle}>
+              <Text style={favoritesEmptyTextStyle}>
                 {hh('favorites.empty', 'Non hai ancora campionati preferiti')}
               </Text>
             </View>
           )}
         </View>
 
-        <View style={{ paddingHorizontal: layout.pagePadding, marginTop: layout.sectionGap }}>
+        <View style={allLeaguesTitleWrapStyle}>
           <SectionTitle>{hh('sections.allLeagues', 'Tutti i campionati')}</SectionTitle>
         </View>
-        <View style={{ marginTop: theme.spacing.lg, paddingHorizontal: layout.pagePadding }}>
+        <View style={allLeaguesContentWrapStyle}>
           <CountryLeaguesAccordion
             leagues={leagues || []}
             favoriteLeagueIds={favoriteLeagueIds}
@@ -207,12 +221,12 @@ export function HomeScreen() {
   return (
     <View style={styles.screen}>
       <ScrollView
-        contentContainerStyle={[styles.scrollContent, { paddingBottom: bottomPadding }]}
+        contentContainerStyle={contentContainerStyle}
         showsVerticalScrollIndicator={false}
       >
         <HomeHeader />
 
-        <View style={{ paddingHorizontal: layout.pagePadding }}>
+        <View style={horizontalPaddingStyle}>
           <SearchBar
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}
@@ -226,7 +240,7 @@ export function HomeScreen() {
           />
         </View>
 
-        <View style={{ marginTop: layout.sectionGap }}>{renderLeaguesSection()}</View>
+        <View style={leaguesSectionWrapStyle}>{renderLeaguesSection()}</View>
       </ScrollView>
     </View>
   );

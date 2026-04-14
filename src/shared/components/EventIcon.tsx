@@ -6,18 +6,18 @@
 import React, { memo, useMemo } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 
-/* eslint-disable @typescript-eslint/no-require-imports */
-const ASSIST_ICON = require('@/assets/images/assist.png');
-const GOAL_ICON = require('@/assets/images/goal.png');
-const MISSED_PENALTY_ICON = require('@/assets/images/missed-penalty.png');
-const OWN_GOAL_ICON = require('@/assets/images/own-goal.png');
-const PENALTY_ICON = require('@/assets/images/penalty.png');
-const RED_CARD_ICON = require('@/assets/images/red-card.png');
-const SECOND_YELLOW_ICON = require('@/assets/images/second-yellow.png');
-const SUBSTITUTION_ICON = require('@/assets/images/substitution.png');
-const VAR_ICON = require('@/assets/images/var.png');
-const YELLOW_CARD_ICON = require('@/assets/images/yellow-card.png');
-/* eslint-enable @typescript-eslint/no-require-imports */
+import {
+  ASSIST_ICON,
+  GOAL_ICON,
+  MISSED_PENALTY_ICON,
+  OWN_GOAL_ICON,
+  PENALTY_ICON,
+  RED_CARD_ICON,
+  SECOND_YELLOW_ICON,
+  SUBSTITUTION_ICON,
+  VAR_ICON,
+  YELLOW_CARD_ICON,
+} from '@/shared/assets/images';
 
 const colors = {
   fallbackBg: '#e5e7eb',

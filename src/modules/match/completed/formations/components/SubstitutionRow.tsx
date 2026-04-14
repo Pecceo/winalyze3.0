@@ -8,15 +8,10 @@ import { Text, View } from 'react-native';
 
 import { t } from '@/core/i18n';
 import { useAppTheme } from '@/core/theme';
+import { IN_ICON, OUT_ICON } from '@/shared/assets/images';
 import { EventIcon } from '@/shared/components/EventIcon';
 
 import type { PlayerEventIcon } from '../utils/formation';
-
-// Import helper/utilità
-/* eslint-disable @typescript-eslint/no-require-imports */
-const IN_ICON = require('@/assets/images/in.png');
-const OUT_ICON = require('@/assets/images/out.png');
-/* eslint-enable @typescript-eslint/no-require-imports */
 
 export function SubstitutionRow({
   minute,

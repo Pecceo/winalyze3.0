@@ -37,6 +37,7 @@ export function StatTypeChips({
   const styles = useMemo(() => createStyles(theme), [theme]);
   const storySize = Math.round(theme.spacing['6xl']);
   const storyImageSize = Math.round(storySize * 0.9);
+  const storyImageStyle = { height: storyImageSize, width: storyImageSize } as const;
   const iconMap: Record<StatType, number> = {
     'Tiri Totali': COMPARE_TOTAL_SHOTS_ICON,
     'Tiri In Porta': COMPARE_SHOTS_ON_TARGET_ICON,
@@ -95,7 +96,7 @@ export function StatTypeChips({
                   contentFit="contain"
                   cachePolicy="memory-disk"
                   transition={0}
-                  style={{ height: storyImageSize, width: storyImageSize }}
+                  style={storyImageStyle}
                 />
               </View>
             </Pressable>

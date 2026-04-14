@@ -38,11 +38,9 @@ export const OptimizedHomeGrid = memo(function OptimizedHomeGrid({
         throttleRef.current = null;
       }, 100);
     };
-    const sub = Dimensions.addEventListener ? Dimensions.addEventListener('change', handler) : null;
+    const subscription = Dimensions.addEventListener('change', handler);
     return () => {
-      // RN < 0.65 non restituisce oggetto subscription con remove
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (sub as any)?.remove?.();
+      subscription.remove();
       if (throttleRef.current) {
         clearTimeout(throttleRef.current);
         throttleRef.current = null;

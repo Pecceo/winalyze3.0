@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { ThemeProvider } from '@shopify/restyle';
 import React from 'react';
 import TestRenderer, { act, create } from 'react-test-renderer';
@@ -6,7 +5,9 @@ import TestRenderer, { act, create } from 'react-test-renderer';
 import { baseTheme } from '@/core/theme/theme';
 
 jest.mock('@/core/i18n', () => ({ t: (_k: string, d?: string) => d ?? _k }));
-jest.mock('@/core/logger/logger', () => ({ logger: { warn: jest.fn(), info: jest.fn(), error: jest.fn() } }));
+jest.mock('@/core/logger/logger', () => ({
+  logger: { warn: jest.fn(), info: jest.fn(), error: jest.fn() },
+}));
 jest.mock('@/shared/datetime/timezone', () => ({ formatTimeLocal: () => '12:00' }));
 jest.mock('../i18n/register', () => ({
   ht: (_k: string, d?: string) => d ?? _k,
@@ -15,8 +16,10 @@ jest.mock('../i18n/register', () => ({
 
 jest.mock('react-native-paper', () => {
   const ReactLocal = jest.requireActual('react');
-  const mk = (name: string) => ({ children }: any) =>
-    ReactLocal.createElement(name, null, children);
+  const mk =
+    (name: string) =>
+    ({ children }: any) =>
+      ReactLocal.createElement(name, null, children);
   return {
     Surface: mk('Surface'),
     TouchableRipple: ({ children, onPress, onPressIn }: any) =>
@@ -30,7 +33,10 @@ jest.mock('expo-image', () => ({
 
 jest.mock('react-native', () => {
   const ReactLocal = jest.requireActual('react');
-  const mk = (name: string) => ({ children }: any) => ReactLocal.createElement(name, null, children);
+  const mk =
+    (name: string) =>
+    ({ children }: any) =>
+      ReactLocal.createElement(name, null, children);
   return {
     ActivityIndicator: mk('ActivityIndicator'),
     View: mk('View'),
@@ -55,7 +61,11 @@ describe('today components', () => {
     let tree!: TestRenderer.ReactTestRenderer;
     await act(async () => {
       tree = renderWithTheme(
-        <LeagueHeader league={{ id: '1', name: 'Serie A', logo: null }} isCollapsed={false} onToggle={onToggle} />,
+        <LeagueHeader
+          league={{ id: '1', name: 'Serie A', logo: null }}
+          isCollapsed={false}
+          onToggle={onToggle}
+        />,
       );
     });
     expect(tree.toJSON()).toBeTruthy();
@@ -75,9 +85,18 @@ describe('today components', () => {
     await act(async () => {
       tree = renderWithTheme(
         <>
-          <MatchCard match={{ ...base, status: 'FT', score_home: 1, score_away: 2 } as any} onPress={onPress} />
-          <MatchCard match={{ ...base, status: 'LIVE', score_home: null, score_away: null } as any} onPress={onPress} />
-          <MatchCard match={{ ...base, status: 'NS', score_home: null, score_away: null } as any} onPress={onPress} />
+          <MatchCard
+            match={{ ...base, status: 'FT', score_home: 1, score_away: 2 } as any}
+            onPress={onPress}
+          />
+          <MatchCard
+            match={{ ...base, status: 'LIVE', score_home: null, score_away: null } as any}
+            onPress={onPress}
+          />
+          <MatchCard
+            match={{ ...base, status: 'NS', score_home: null, score_away: null } as any}
+            onPress={onPress}
+          />
         </>,
       );
     });

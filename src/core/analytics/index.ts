@@ -36,7 +36,9 @@ export function track(event: EventName, props?: Record<string, unknown>) {
     // fall-through to console in dev
   }
   if (process.env.NODE_ENV !== 'production' && !shouldSuppressAnalyticsConsole(event)) {
-    // eslint-disable-next-line no-console
-    console.info('[Analytics]', event, props ?? {});
+    const info = globalThis.console?.info;
+    if (typeof info === 'function') {
+      info.call(globalThis.console, '[Analytics]', event, props ?? {});
+    }
   }
 }

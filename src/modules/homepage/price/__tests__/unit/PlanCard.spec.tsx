@@ -2,7 +2,6 @@
 // Descrizione: Test di interazione per il componente PlanCard.
 // Responsabilità: Validare callback (onSelect/onCheckout) e rendering di base.
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { ThemeProvider } from '@shopify/restyle';
 import { fireEvent, render } from '@testing-library/react-native';
 import React from 'react';

@@ -1,4 +1,3 @@
-/* eslint-disable react-native/no-unused-styles */
 // File: src/modules/player/synopsis/components/PositionRoleMatchesModal.tsx
 // Descrizione: Modal che mostra l'elenco delle partite giocate in una specifica posizione tattica.
 // Responsabilità: Presentare il dettaglio ruolo con UI coerente e navigazione alle partite.
@@ -35,7 +34,7 @@ export function PositionRoleMatchesModal({ open, position, onClose }: Props) {
 
   const styles = useMemo(
     () =>
-      StyleSheet.create({
+      ({
         backdrop: {
           alignItems: 'center',
           flex: 1,
@@ -99,7 +98,7 @@ export function PositionRoleMatchesModal({ open, position, onClose }: Props) {
           fontSize: theme.fontSizes.lg,
           paddingRight: theme.spacing.xl + theme.spacing.md,
         },
-      }),
+      }) as const,
     [theme],
   );
 

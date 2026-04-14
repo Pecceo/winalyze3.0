@@ -2,7 +2,6 @@ import { ThemeProvider } from '@shopify/restyle';
 import { act, render } from '@testing-library/react-native';
 import React from 'react';
 import * as RN from 'react-native';
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const { Dimensions } = RN as any;
 
 import { baseTheme } from '@/core/theme/theme';

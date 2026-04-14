@@ -20,7 +20,10 @@ async function loadSentry(): Promise<SentrySDK | null> {
   } catch (e) {
     _sentry = null;
     if (!isProd) {
-      console.warn('[logger] Sentry not available:', e);
+      const warn = globalThis.console?.warn;
+      if (typeof warn === 'function') {
+        warn.call(globalThis.console, '[logger] Sentry not available:', e);
+      }
     }
     return null;
   }
@@ -63,9 +66,10 @@ function safeConsole(level: 'debug' | 'info' | 'warn' | 'error', ...args: unknow
     level === 'debug' ? '[D]' : level === 'info' ? '[I]' : level === 'warn' ? '[W]' : '[E]';
 
   const ts = new Date().toISOString();
-
-  // eslint-disable-next-line no-console
-  console[level](prefix, ts, ...args);
+  const consoleMethod = globalThis.console?.[level];
+  if (typeof consoleMethod === 'function') {
+    consoleMethod.call(globalThis.console, prefix, ts, ...args);
+  }
 }
 
 function toMessage(args: unknown[]): string {

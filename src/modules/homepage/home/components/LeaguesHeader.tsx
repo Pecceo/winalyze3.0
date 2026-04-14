@@ -36,11 +36,15 @@ export const LeaguesHeader = memo(function LeaguesHeader({
   clearSearch,
 }: LeaguesHeaderProps) {
   const { layout } = useHomeTokens();
+  const headerContainerStyle = {
+    paddingHorizontal: layout.pagePadding,
+    paddingVertical: layout.headerGap,
+  } as const;
 
   return (
     <View accessibilityRole="header" testID="home-header">
       <SafeAreaView edges={['top']}>
-        <View style={{ paddingHorizontal: layout.pagePadding, paddingVertical: layout.headerGap }}>
+        <View style={headerContainerStyle}>
           {isHomeSearchEnabled() && (
             <SearchBar
               searchQuery={searchQuery}

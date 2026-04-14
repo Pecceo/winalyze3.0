@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { getSupabaseClient } from '@/core/supabase';
 import { getTeamMatches } from '@/modules/team/overview/services/getTeamMatches';
 

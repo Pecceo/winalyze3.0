@@ -21,8 +21,9 @@ try {
     const parsed = JSON.parse(ENV_JSON);
     if (parsed && typeof parsed === 'object') flags = parsed as FlagMap;
   }
-  // eslint-disable-next-line no-empty
-} catch {}
+} catch {
+  flags = {};
+}
 
 export function getFlag<T extends FlagValue = FlagValue>(key: string, fallback?: T): T {
   const local = flags[key] as T | undefined;

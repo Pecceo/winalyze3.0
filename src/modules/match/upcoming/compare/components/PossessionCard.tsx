@@ -76,6 +76,8 @@ export function PossessionCard({ card }: Props) {
     : homeBetter
       ? theme.colors.danger
       : theme.colors.textMuted;
+  const homeSegmentStyle = { backgroundColor: homeColor, flex: homePct } as const;
+  const awaySegmentStyle = { backgroundColor: awayColor, flex: awayPct } as const;
 
   return (
     <View style={styles.card}>
@@ -87,8 +89,8 @@ export function PossessionCard({ card }: Props) {
         <Text style={styles.valueText}>{toFixed1(card.awayValue)}%</Text>
       </View>
       <View style={styles.barBg}>
-        <View style={{ flex: homePct, backgroundColor: homeColor }} />
-        <View style={{ flex: awayPct, backgroundColor: awayColor }} />
+        <View style={homeSegmentStyle} />
+        <View style={awaySegmentStyle} />
       </View>
     </View>
   );

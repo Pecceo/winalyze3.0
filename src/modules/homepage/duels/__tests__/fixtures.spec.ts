@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */ // Manteniamo per compat test legacy, ma sostituiamo any locali con tipi più stretti.
 /**
  * Test: resolveUpcomingFixtureId
  */

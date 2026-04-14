@@ -5,6 +5,9 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as React from 'react';
 
+import { logger } from '@/core/logger/logger';
+import { runBestEffort, withBestEffortFallback } from '@/core/utils/bestEffort';
+
 import type { Category } from '../constants/domain';
 import { SCOPE_KEY } from '../constants/scope';
 import type { Fixture, Market } from '../services/schemas';
@@ -136,25 +139,34 @@ function quotesFlowReducer(state: QuotesState, action: QuotesAction): QuotesStat
 const STORAGE_PREFIX = `${SCOPE_KEY}.flow.v2`;
 
 async function loadPersistedState(key: string): Promise<QuotesState | null> {
-  try {
-    const payload = await AsyncStorage.getItem(key);
-    if (!payload) return null;
-    const parsed = JSON.parse(payload) as Partial<QuotesState>;
-    return sanitizeState({
-      ...INITIAL_STATE,
-      ...parsed,
-    });
-  } catch {
-    return null;
-  }
+  return withBestEffortFallback(
+    async () => {
+      const payload = await AsyncStorage.getItem(key);
+      if (!payload) return null;
+      const parsed = JSON.parse(payload) as Partial<QuotesState>;
+      return sanitizeState({
+        ...INITIAL_STATE,
+        ...parsed,
+      });
+    },
+    {
+      fallback: null,
+      onFailure: (error) => {
+        logger.warn('leagues.quotes.flow.load_failed', { error, key });
+      },
+    },
+  );
 }
 
 async function persistState(key: string, state: QuotesState) {
-  try {
-    await AsyncStorage.setItem(key, JSON.stringify(state));
-  } catch {
-    // no-op
-  }
+  await runBestEffort(
+    async () => {
+      await AsyncStorage.setItem(key, JSON.stringify(state));
+    },
+    (error) => {
+      logger.warn('leagues.quotes.flow.save_failed', { error, key });
+    },
+  );
 }
 
 type UseQuotesFlowOptions = {
@@ -171,13 +183,14 @@ export function useQuotesFlow(options?: UseQuotesFlowOptions) {
     const key = `${STORAGE_PREFIX}:${options.leagueId}`;
     let mounted = true;
 
-    loadPersistedState(key).then((persisted) => {
+    void (async () => {
+      const persisted = await loadPersistedState(key);
       if (!mounted) return;
       if (persisted) {
         dispatch({ type: 'HYDRATE', payload: persisted });
       }
       setIsHydrated(true);
-    });
+    })();
 
     return () => {
       mounted = false;

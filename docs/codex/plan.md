@@ -319,3 +319,11 @@
 - Open follow-ups: `none` inside bundle scope; the tracked Supabase workspace now has an explicit local baseline and no active Clerk-era function remnants
 - Next recommended step: review the remaining release-audit backlog and choose the next explicit bundle after the Supabase workspace cleanup
 - Scope notes: Kept the write scope limited to `supabase/config.toml`, `supabase/README.md`, the allowed `supabase/functions/clerk-*` stubs, and append-only journals. The local workspace contract now centers on `npx supabase start`, `npx supabase db reset`, and the remaining `delete-account` edge function, while remote type generation stays documented as a separate `SUPABASE_PROJECT_ID`-driven workflow. The skill’s referenced `docs/AUDIT/PROJECT_RELEASE_AUDIT.md` file was still absent, so the bundle contract plus current journals remained the operative source of truth.
+
+## 2026-04-14 - BUNDLE-47 Post-Completion Plan
+
+- Bundle: `BUNDLE-47 Async And Error Hygiene Tail`
+- Outcome: completed and journaled in `status.md`
+- Open follow-ups: `none` inside bundle scope; the touched async persistence and hydration paths now use a shared best-effort contract and readable `async/await` orchestration instead of scattered silent catches or chained promises
+- Next recommended step: review the remaining release-audit backlog and choose the next explicit cleanup bundle after this async/error tail sweep
+- Scope notes: Kept the write scope limited to runtime files in `app/**` and `src/**` that still contained the cited silent-catch or `.then(...)` debt, plus append-only journals. Introduced `src/core/utils/bestEffort.ts` as the shared local helper for intentionally non-blocking async paths, kept user-visible behavior unchanged, and validated via focused async/error tests plus repo-wide lint/typecheck. The skill’s referenced `docs/AUDIT/PROJECT_RELEASE_AUDIT.md` source was still absent in the current tree, so the operative source of truth remained the bundle file plus the Codex journals.

@@ -161,8 +161,9 @@ export function useFixtureTeamsResolver(fixtureId: string) {
       isLoading: true,
     });
 
-    resolveFixtureTeams(fixtureId, abortController.signal)
-      .then((data) => {
+    void (async () => {
+      try {
+        const data = await resolveFixtureTeams(fixtureId, abortController.signal);
         if (!active) return;
         setState({
           data,
@@ -170,8 +171,7 @@ export function useFixtureTeamsResolver(fixtureId: string) {
           isError: false,
           isLoading: false,
         });
-      })
-      .catch((error: unknown) => {
+      } catch (error) {
         if (!active || isAbortError(error)) return;
         setState({
           data: null,
@@ -179,7 +179,8 @@ export function useFixtureTeamsResolver(fixtureId: string) {
           isError: true,
           isLoading: false,
         });
-      });
+      }
+    })();
 
     return () => {
       active = false;

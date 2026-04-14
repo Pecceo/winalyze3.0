@@ -74,14 +74,15 @@ export const useSearch = (): UseSearchReturn => {
     }, SEARCH.SLOW_THRESHOLD_MS);
 
     debounceRef.current = setTimeout(() => {
-      const startedAt = Date.now();
-      abortRef.current = new AbortController();
-      const signal = abortRef.current.signal;
+      void (async () => {
+        const startedAt = Date.now();
+        abortRef.current = new AbortController();
+        const signal = abortRef.current.signal;
 
-      track('Homepage.Home.Search.Started', { queryLength: normalizedQuery.length });
+        track('Homepage.Home.Search.Started', { queryLength: normalizedQuery.length });
 
-      void searchAll(normalizedQuery, { signal })
-        .then((results) => {
+        try {
+          const results = await searchAll(normalizedQuery, { signal });
           if (requestIdRef.current !== requestId) return;
 
           setSearchResults(results);
@@ -101,8 +102,7 @@ export const useSearch = (): UseSearchReturn => {
             queryLength: normalizedQuery.length,
             resultsCount: results.length,
           });
-        })
-        .catch((error) => {
+        } catch (error) {
           if ((error as Error)?.name === 'AbortError') {
             logger.warn('homepage.home', 'search:aborted');
             return;
@@ -120,12 +120,13 @@ export const useSearch = (): UseSearchReturn => {
           setSearchErrorMessage(
             typeof (error as Error)?.message === 'string' ? (error as Error).message : null,
           );
-        })
-        .finally(() => {
-          if (requestIdRef.current !== requestId) return;
-          if (slowTimerRef.current) clearTimeout(slowTimerRef.current);
-          setIsSlow(false);
-        });
+        } finally {
+          if (requestIdRef.current === requestId) {
+            if (slowTimerRef.current) clearTimeout(slowTimerRef.current);
+            setIsSlow(false);
+          }
+        }
+      })();
     }, SEARCH.DEBOUNCE_MS);
   }, []);
 

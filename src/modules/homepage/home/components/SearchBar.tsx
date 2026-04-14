@@ -58,11 +58,21 @@ export const SearchBar = ({
   );
 
   useEffect(() => {
-    if (focused && searchQuery.length === 0) {
-      loadRecents()
-        .then(setRecents)
-        .catch(() => setRecents([]));
+    if (!focused || searchQuery.length > 0) {
+      return;
     }
+
+    let active = true;
+    void (async () => {
+      const nextRecents = await loadRecents();
+      if (active) {
+        setRecents(nextRecents);
+      }
+    })();
+
+    return () => {
+      active = false;
+    };
   }, [focused, searchQuery]);
 
   const measureAnchor = useCallback(() => {

@@ -37,15 +37,12 @@ export function useLeagueFavorites(leagues: readonly League[]) {
   useEffect(() => {
     let mounted = true;
 
-    loadFavoriteLeagueIds()
-      .then((ids) => {
-        if (!mounted) return;
-        setFavoriteLeagueIds(ids);
-      })
-      .finally(() => {
-        if (!mounted) return;
-        setHydrated(true);
-      });
+    void (async () => {
+      const ids = await loadFavoriteLeagueIds();
+      if (!mounted) return;
+      setFavoriteLeagueIds(ids);
+      setHydrated(true);
+    })();
 
     return () => {
       mounted = false;

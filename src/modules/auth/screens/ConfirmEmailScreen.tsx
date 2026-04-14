@@ -29,11 +29,24 @@ export function ConfirmEmailScreen(): React.JSX.Element {
   const handledRef = useRef(false);
 
   useEffect(() => {
-    Linking.getInitialURL()
-      .then((initial) => setUrl(initial))
-      .catch(() => setUrl(null));
+    let active = true;
+    void (async () => {
+      try {
+        const initial = await Linking.getInitialURL();
+        if (active) {
+          setUrl(initial);
+        }
+      } catch {
+        if (active) {
+          setUrl(null);
+        }
+      }
+    })();
     const sub = Linking.addEventListener('url', (event) => setUrl(event.url));
-    return () => sub.remove();
+    return () => {
+      active = false;
+      sub.remove();
+    };
   }, []);
 
   useEffect(() => {
@@ -46,16 +59,19 @@ export function ConfirmEmailScreen(): React.JSX.Element {
     }
     handledRef.current = true;
     setLoading(true);
-    setRecoverySession({ accessToken: tokens.accessToken, refreshToken: tokens.refreshToken })
-      .then(() => {
+    void (async () => {
+      try {
+        await setRecoverySession({
+          accessToken: tokens.accessToken,
+          refreshToken: tokens.refreshToken,
+        });
         setSuccess(true);
-      })
-      .catch(() => {
+      } catch {
         setError(COPY.confirmInvalidLink);
-      })
-      .finally(() => {
+      } finally {
         setLoading(false);
-      });
+      }
+    })();
   }, [params, url]);
 
   if (loading) {

@@ -5,9 +5,11 @@
 // Note: Mantiene logica di comparazione massima a 2 squadre; espone errore localizzato e flag di refreshing.
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { track } from '@/core/analytics';
+import { logger } from '@/core/logger/logger';
+import { runBestEffort } from '@/core/utils/bestEffort';
 
 import { lp } from '../i18n/register';
 import { getTeamStatsByLeague } from '../services/queries';
@@ -40,7 +42,7 @@ export function useTeamPerformance(leagueId: string) {
   const queryClient = useQueryClient();
   const selectCountRef = useRef(0);
   const deselectCountRef = useRef(0);
-  const flushSummary = useRef(() => {
+  const flushSummary = useCallback(() => {
     const selects = selectCountRef.current;
     const deselects = deselectCountRef.current;
     if (selects > 0 || deselects > 0) {
@@ -48,31 +50,26 @@ export function useTeamPerformance(leagueId: string) {
       selectCountRef.current = 0;
       deselectCountRef.current = 0;
     }
-  });
+  }, [leagueId, viewMode]);
 
   const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     return () => {
-      try {
-        flushSummary.current();
-      } catch {
-        // ignore summary flush errors
-      }
-
+      void runBestEffort(flushSummary, (error) => {
+        logger.warn('leagues.performance.selection.summary_flush_failed', { error, leagueId });
+      });
       abortRef.current?.abort();
     };
-  }, []);
+  }, [flushSummary, leagueId]);
 
   useEffect(() => {
     return () => {
-      try {
-        flushSummary.current();
-      } catch {
-        // ignore summary flush errors
-      }
+      void runBestEffort(flushSummary, (error) => {
+        logger.warn('leagues.performance.selection.summary_flush_failed', { error, leagueId });
+      });
     };
-  }, [leagueId]);
+  }, [flushSummary, leagueId]);
 
   const query = useQuery<TeamStats[], Error>({
     enabled: Boolean(leagueId),

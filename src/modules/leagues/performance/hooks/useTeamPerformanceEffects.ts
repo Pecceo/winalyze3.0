@@ -11,6 +11,8 @@ import {
 import { Image as RNImage } from 'react-native';
 
 import { track } from '@/core/analytics';
+import { logger } from '@/core/logger/logger';
+import { runBestEffort, withBestEffortFallback } from '@/core/utils/bestEffort';
 
 import { getTeamStatsByLeague } from '../services/queries';
 import { performanceQueryKeys } from '../services/queryKeys';
@@ -105,19 +107,30 @@ export function usePersistedTeamSelection({
     let mounted = true;
 
     void (async () => {
-      try {
-        const raw = (await AsyncStorage.getItem(key)) ?? (await AsyncStorage.getItem(legacyKey));
-        if (!mounted || !raw) {
-          return;
-        }
+      const persistedSelection = await withBestEffortFallback(
+        async () => {
+          const raw = (await AsyncStorage.getItem(key)) ?? (await AsyncStorage.getItem(legacyKey));
+          if (!raw) {
+            return null;
+          }
 
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.every((item) => typeof item === 'string')) {
-          const next = Array.from(new Set(parsed)).slice(0, maxSelectedTeams);
-          setSelectedTeams(next);
-        }
-      } catch {
-        // ignore storage errors
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.every((item) => typeof item === 'string')) {
+            return Array.from(new Set(parsed)).slice(0, maxSelectedTeams);
+          }
+
+          return null;
+        },
+        {
+          fallback: null as string[] | null,
+          onFailure: (error) => {
+            logger.warn('leagues.performance.selection.load_failed', { error, leagueId });
+          },
+        },
+      );
+
+      if (mounted && persistedSelection) {
+        setSelectedTeams(persistedSelection);
       }
     })();
 
@@ -132,13 +145,14 @@ export function usePersistedTeamSelection({
     }
 
     const key = storageKey(leagueId, storageVersion);
-    void (async () => {
-      try {
+    void runBestEffort(
+      async () => {
         await AsyncStorage.setItem(key, JSON.stringify(selectedTeams));
-      } catch {
-        // ignore storage errors
-      }
-    })();
+      },
+      (error) => {
+        logger.warn('leagues.performance.selection.save_failed', { error, leagueId });
+      },
+    );
   }, [leagueId, selectedTeams, storageVersion]);
 
   return {
@@ -213,15 +227,15 @@ export function useTeamPerformanceQuerySideEffects({
         .filter((logo): logo is string => typeof logo === 'string' && logo.length > 0)
         .slice(0, 20);
       const logosStart = Date.now();
-
-      void Promise.allSettled(logos.map((uri) => RNImage.prefetch(uri))).then(() => {
+      void (async () => {
+        await Promise.allSettled(logos.map((uri) => RNImage.prefetch(uri)));
         track(`${scope}.Prefetch.Logos`, {
           count: logos.length,
           leagueId,
           ms: Date.now() - logosStart,
           viewMode,
         });
-      });
+      })();
     }, 800);
 
     return () => {

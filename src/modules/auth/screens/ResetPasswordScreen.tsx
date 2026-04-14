@@ -63,11 +63,24 @@ export function ResetPasswordScreen(): React.JSX.Element {
   );
 
   useEffect(() => {
-    Linking.getInitialURL()
-      .then((initial) => setUrl(initial))
-      .catch(() => setUrl(null));
+    let active = true;
+    void (async () => {
+      try {
+        const initial = await Linking.getInitialURL();
+        if (active) {
+          setUrl(initial);
+        }
+      } catch {
+        if (active) {
+          setUrl(null);
+        }
+      }
+    })();
     const sub = Linking.addEventListener('url', (event) => setUrl(event.url));
-    return () => sub.remove();
+    return () => {
+      active = false;
+      sub.remove();
+    };
   }, []);
 
   useEffect(() => {
@@ -80,10 +93,19 @@ export function ResetPasswordScreen(): React.JSX.Element {
     }
     handledRef.current = true;
     setSessionLoading(true);
-    setRecoverySession({ accessToken: tokens.accessToken, refreshToken: tokens.refreshToken })
-      .then(() => setSessionReady(true))
-      .catch(() => setSessionError(COPY.resetInvalidLink))
-      .finally(() => setSessionLoading(false));
+    void (async () => {
+      try {
+        await setRecoverySession({
+          accessToken: tokens.accessToken,
+          refreshToken: tokens.refreshToken,
+        });
+        setSessionReady(true);
+      } catch {
+        setSessionError(COPY.resetInvalidLink);
+      } finally {
+        setSessionLoading(false);
+      }
+    })();
   }, [params, url]);
 
   async function handleReset(values: Record<string, string>) {

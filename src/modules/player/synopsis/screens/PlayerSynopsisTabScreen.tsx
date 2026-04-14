@@ -82,9 +82,10 @@ export function PlayerSynopsisTabScreen({
     if (process.env.NODE_ENV === 'test') {
       return;
     }
-    const id = normalizedPlayerId;
     if (!hasOverviewData || !seasonStats.data) {
-      import('../services/queryKeys').then(({ queryKeys }) => {
+      void (async () => {
+        const id = normalizedPlayerId;
+        const { queryKeys } = await import('../services/queryKeys');
         queryClient.prefetchQuery({ queryKey: queryKeys.overview(id, scopeKey) });
         queryClient.prefetchQuery({ queryKey: queryKeys.generalStats(id, scopeKey) });
         queryClient.prefetchQuery({ queryKey: queryKeys.seasonStats(id, scopeKey) });
@@ -92,7 +93,7 @@ export function PlayerSynopsisTabScreen({
         if (superpowersEnabled) {
           queryClient.prefetchQuery({ queryKey: queryKeys.superpowers(id, scopeKey) });
         }
-      });
+      })();
     }
   }, [
     normalizedPlayerId,

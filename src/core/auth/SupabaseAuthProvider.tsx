@@ -19,6 +19,7 @@ import { bootstrapEnv } from '@/core/config/env';
 import { setLocale, type Locale } from '@/core/i18n';
 import { logger } from '@/core/logger/logger';
 import { getSupabaseClient } from '@/core/supabase';
+import { withBestEffortFallback } from '@/core/utils/bestEffort';
 
 import {
   authenticateBiometric,
@@ -225,6 +226,10 @@ function createBiometricError(result: { error?: string | null }) {
   return new Error('biometric:failed');
 }
 
+function describeAsyncError(error: unknown) {
+  return error instanceof Error ? { message: error.message, name: error.name } : { error };
+}
+
 export function SupabaseAuthProvider({ children }: { children: React.ReactNode }) {
   const supabase = useMemo(() => getSupabaseClient(), []);
   const [authUser, setAuthUser] = useState<SupabaseUser | null>(null);
@@ -244,8 +249,12 @@ export function SupabaseAuthProvider({ children }: { children: React.ReactNode }
     setBiometricLoading(true);
     const userId = session?.user?.id ?? null;
 
-    Promise.all([isBiometricAvailable(), getBiometricPreferences(userId)])
-      .then(async ([available, rawPrefs]) => {
+    void (async () => {
+      try {
+        const [available, rawPrefs] = await Promise.all([
+          isBiometricAvailable(),
+          getBiometricPreferences(userId),
+        ]);
         let prefs = rawPrefs;
         if (userId && prefs.source === 'legacy') {
           await migrateLegacyBiometricPreferences(userId, prefs);
@@ -256,12 +265,19 @@ export function SupabaseAuthProvider({ children }: { children: React.ReactNode }
         setBiometricEnabled(prefs.enabled);
         setBiometricPrompted(prefs.prompted);
         setBiometricUnlocked(!prefs.enabled);
-      })
-      .finally(() => {
+      } catch (error) {
+        logger.warn('auth.biometric.preferences_failed', describeAsyncError(error));
+        if (!active) return;
+        setBiometricAvailable(false);
+        setBiometricEnabled(false);
+        setBiometricPrompted(false);
+        setBiometricUnlocked(true);
+      } finally {
         if (active) {
           setBiometricLoading(false);
         }
-      });
+      }
+    })();
     return () => {
       active = false;
     };
@@ -331,15 +347,16 @@ export function SupabaseAuthProvider({ children }: { children: React.ReactNode }
       throw new Error('Supabase non configurato');
     }
 
-    const candidateSession =
-      session ??
-      (
-        await supabase.auth.getSession().catch(() => ({
-          data: { session: null },
-          error: null,
-        }))
-      ).data.session ??
-      null;
+    let candidateSession = session ?? null;
+    if (!candidateSession) {
+      try {
+        const { data } = await supabase.auth.getSession();
+        candidateSession = data.session ?? null;
+      } catch (error) {
+        logger.warn('auth.session.restore_failed', describeAsyncError(error));
+        candidateSession = null;
+      }
+    }
 
     if (!candidateSession?.access_token || !candidateSession?.refresh_token) {
       return null;
@@ -465,18 +482,40 @@ export function SupabaseAuthProvider({ children }: { children: React.ReactNode }
     }
     mountedRef.current = true;
 
-    supabase.auth.getSession().then(async ({ data }) => {
-      if (!mountedRef.current) return;
-      const nextSession = data.session ?? null;
-      setSession(nextSession);
-      setAuthUser(nextSession?.user ?? null);
-      if (nextSession?.user?.id) {
-        await fetchProfile(nextSession.user.id);
-      } else {
+    void (async () => {
+      try {
+        const { data, error } = await supabase.auth.getSession();
+        if (!mountedRef.current) return;
+        if (error) {
+          logger.warn('auth.session.bootstrap_failed', {
+            code: error.code,
+            message: error.message,
+          });
+          setSession(null);
+          setAuthUser(null);
+          setProfileRow(null);
+          return;
+        }
+        const nextSession = data.session ?? null;
+        setSession(nextSession);
+        setAuthUser(nextSession?.user ?? null);
+        if (nextSession?.user?.id) {
+          await fetchProfile(nextSession.user.id);
+        } else {
+          setProfileRow(null);
+        }
+      } catch (error) {
+        logger.warn('auth.session.bootstrap_failed', describeAsyncError(error));
+        if (!mountedRef.current) return;
+        setSession(null);
+        setAuthUser(null);
         setProfileRow(null);
+      } finally {
+        if (mountedRef.current) {
+          setAuthLoading(false);
+        }
       }
-      setAuthLoading(false);
-    });
+    })();
 
     const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
       setSession(session ?? null);
@@ -639,7 +678,28 @@ export function SupabaseAuthProvider({ children }: { children: React.ReactNode }
           },
         );
 
-        const payload = (await response.json().catch(() => null)) as {
+        const payload = await withBestEffortFallback(
+          async () =>
+            (await response.json()) as {
+              error?: string;
+              deletedUserId?: string;
+              confirmationEmailSent?: boolean;
+              confirmationEmailBlocked?: string | null;
+            },
+          {
+            fallback: null as {
+              error?: string;
+              deletedUserId?: string;
+              confirmationEmailSent?: boolean;
+              confirmationEmailBlocked?: string | null;
+            } | null,
+            onFailure: (error) => {
+              logger.warn('auth.delete_account.response_parse_failed', describeAsyncError(error));
+            },
+          },
+        );
+
+        const parsedPayload = payload as {
           error?: string;
           deletedUserId?: string;
           confirmationEmailSent?: boolean;
@@ -647,7 +707,7 @@ export function SupabaseAuthProvider({ children }: { children: React.ReactNode }
         } | null;
 
         if (!response.ok) {
-          throw new Error(payload?.error ?? 'Impossibile eliminare l’account');
+          throw new Error(parsedPayload?.error ?? 'Impossibile eliminare l’account');
         }
 
         try {
@@ -665,9 +725,9 @@ export function SupabaseAuthProvider({ children }: { children: React.ReactNode }
         clearAuthState();
 
         return {
-          deletedUserId: payload?.deletedUserId ?? authUser.id,
-          confirmationEmailSent: payload?.confirmationEmailSent ?? false,
-          confirmationEmailBlocked: payload?.confirmationEmailBlocked ?? null,
+          deletedUserId: parsedPayload?.deletedUserId ?? authUser.id,
+          confirmationEmailSent: parsedPayload?.confirmationEmailSent ?? false,
+          confirmationEmailBlocked: parsedPayload?.confirmationEmailBlocked ?? null,
         };
       },
       updateProfile: async (meta: ProfileUpdate) => {

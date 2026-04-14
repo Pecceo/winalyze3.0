@@ -1,43 +1,79 @@
-## Supabase: piani (Price)
+## WinAlyze Supabase workspace
 
-Questa app usa una tabella `public.plans` per esporre i piani prezzo.
+Questa cartella contiene il workspace Supabase supportato dal repo:
 
-### Schema sintetico
+- `config.toml` per il bootstrap locale della CLI
+- `migrations/` come source of truth dello schema tracciato
+- `functions/delete-account` come unica edge function attiva nel workspace
+- `functions/_shared` per helper condivisi tra funzioni
 
-- id (text, PK) — slug stabile (es. `free`, `silver`, `gold`)
-- name, description, button_text (text)
-- features (text[])
-- popular (boolean)
-- color (text)
-- checkout_enabled (boolean)
-- price_cents (integer), currency (text), interval (`month`|`year`), rank (integer)
-- price, period (text) — compatibilità UI legacy
-- created_at, updated_at (timestamptz)
+Gli stub `clerk-*` non fanno più parte del surface attivo: l'auth runtime del progetto è Supabase-only.
 
-RLS abilitata con policy di sola lettura per `anon` e `authenticated`.
+## Prerequisiti
 
-### Migrazioni locali
+1. Docker attivo in locale
+2. Supabase CLI disponibile (`npx supabase --version` oppure installazione globale)
 
-1. Installare la CLI: https://supabase.com/docs/guides/cli
-2. Effettuare il login ed associare il progetto (`supabase link`)
-3. Applicare migrazioni e seed:
+## Workflow locale supportato
+
+Bootstrap del workspace locale:
 
 ```powershell
-supabase db reset
+npx supabase start
 ```
 
-Oppure:
+Ricreazione del database locale dai file tracciati:
 
 ```powershell
-supabase db push
+npx supabase db reset
 ```
 
-Le migrazioni rilevanti:
+Note importanti:
+
+- questo repo non traccia `supabase/seed.sql`, quindi `db reset` applica solo le migrazioni
+- `supabase/config.toml` è la baseline locale supportata; non serve partire da `supabase link` per avviare il workspace in locale
+- `supabase db push` non è il flusso consigliato per il bootstrap locale; usalo solo in modo intenzionale contro un progetto remoto già collegato
+
+## Edge functions
+
+Per lavorare sulla funzione tracciata nel repo:
+
+```powershell
+npx supabase functions serve delete-account
+```
+
+La funzione usa `_shared/cors.ts` e dipende dalle env che la CLI Supabase espone durante l'esecuzione locale.
+
+## Tipi Supabase
+
+Gli script del repo per i tipi sono separati dal bootstrap locale:
+
+```powershell
+npm run supabase:types
+npm run verify:supabase-types
+```
+
+Entrambi richiedono `SUPABASE_PROJECT_ID` e leggono il progetto remoto per generare/verificare `src/types/supabase.ts`.
+
+## Piani prezzo
+
+L'app usa la tabella `public.plans` per esporre i piani prezzo.
+
+Schema sintetico:
+
+- `id` (text, PK) come slug stabile, ad esempio `free`, `silver`, `gold`
+- `name`, `description`, `button_text` (text)
+- `features` (text[])
+- `popular` (boolean)
+- `color` (text)
+- `checkout_enabled` (boolean)
+- `price_cents` (integer), `currency` (text), `interval` (`month`|`year`), `rank` (integer)
+- `price`, `period` (text) per compatibilità UI legacy
+- `created_at`, `updated_at` (timestamptz)
+
+Migrazioni rilevanti per `plans`:
 
 - `20251109_0001_create_plans.sql`
 - `20251109_0002_seed_plans.sql`
 
-### Note
-
-- L'app legge direttamente dalla tabella `public.plans` via Supabase JS.
-- In assenza di backend o in caso di errore, il modulo fa fallback su dati locali validati con Zod.
+RLS è abilitata con policy di sola lettura per `anon` e `authenticated`.

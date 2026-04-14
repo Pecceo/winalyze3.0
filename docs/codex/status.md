@@ -537,3 +537,14 @@
   - Ran `npm run typecheck -- --pretty false`
   - Inspected `app/_layout.tsx` and confirmed the root layout responsibilities are now composed through extracted helpers instead of being managed inline
 - Residual follow-ups: `none` inside bundle scope. The workflow input `docs/AUDIT/PROJECT_RELEASE_AUDIT.md` referenced by the bundle-executor skill remains absent in the current tree, so execution continued against the explicit bundle contract plus the Codex journals.
+
+## 2026-04-14 - BUNDLE-46 Supabase Workspace Hygiene
+
+- Status: completed
+- Findings closed in bundle scope: missing tracked Supabase local config, README drift toward linked-remote flows instead of reproducible local bootstrap, and stale Clerk-era edge-function scaffolding still present under `supabase/functions/`.
+- Key changes: Added [supabase/config.toml](C:/winalyze/supabase/config.toml) as the tracked local Supabase workspace baseline for WinAlyze, with explicit local ports, migrations enabled, seeding disabled because `supabase/seed.sql` is not tracked, Clerk third-party auth disabled, and edge runtime enabled for the remaining active function surface. Rewrote [supabase/README.md](C:/winalyze/supabase/README.md) to document the supported local flow (`npx supabase start`, `npx supabase db reset`, and `npx supabase functions serve delete-account`), clarify that `supabase db push` is not the default bootstrap path, and separate remote type-generation scripts from the local workspace contract. Removed the tracked Clerk-era stubs under `supabase/functions/clerk-*`, leaving only `_shared` and `delete-account` on the active Supabase function surface.
+- Validation:
+  - Inspected `supabase/config.toml` and confirmed the tracked local config now exists with migrations enabled and seed disabled
+  - Inspected `supabase/functions` and confirmed the remaining directory surface is `_shared` plus `delete-account`
+  - Inspected `supabase/README.md` and confirmed the documented local workflow matches the files currently tracked under `supabase/`
+- Residual follow-ups: `none` inside bundle scope. `docs/AUDIT/PROJECT_RELEASE_AUDIT.md` remains absent in the current tree, so execution followed the active bundle contract plus the Codex journals.

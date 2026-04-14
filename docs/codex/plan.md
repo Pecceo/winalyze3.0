@@ -311,3 +311,11 @@
 - Open follow-ups: `none` inside bundle scope; the heaviest root-layout and hotspot effect chains covered by the bundle are now split into dedicated helpers without changing runtime behavior
 - Next recommended step: review the remaining release-audit backlog and choose the next explicit bundle from the decomposition/hardening tail
 - Scope notes: Kept the write scope limited to `app/_layout.tsx`, new `app/components/root-layout/**` helpers, the cited hotspot hooks/screens plus adjacent helper hooks required for the extraction, and append-only journals. Validation stayed focused on the existing hotspot tests, `npm run lint`, and `npm run typecheck -- --pretty false`. The skill’s referenced `docs/AUDIT/PROJECT_RELEASE_AUDIT.md` source was still not present in the repo, so the operative contract remained the bundle file plus the current Codex journals.
+
+## 2026-04-14 - BUNDLE-46 Post-Completion Plan
+
+- Bundle: `BUNDLE-46 Supabase Workspace Hygiene`
+- Outcome: completed and journaled in `status.md`
+- Open follow-ups: `none` inside bundle scope; the tracked Supabase workspace now has an explicit local baseline and no active Clerk-era function remnants
+- Next recommended step: review the remaining release-audit backlog and choose the next explicit bundle after the Supabase workspace cleanup
+- Scope notes: Kept the write scope limited to `supabase/config.toml`, `supabase/README.md`, the allowed `supabase/functions/clerk-*` stubs, and append-only journals. The local workspace contract now centers on `npx supabase start`, `npx supabase db reset`, and the remaining `delete-account` edge function, while remote type generation stays documented as a separate `SUPABASE_PROJECT_ID`-driven workflow. The skill’s referenced `docs/AUDIT/PROJECT_RELEASE_AUDIT.md` file was still absent, so the bundle contract plus current journals remained the operative source of truth.

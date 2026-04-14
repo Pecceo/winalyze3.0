@@ -21,5 +21,11 @@ describe('mapAuthErrorMessage', () => {
         message: 'network timeout while talking to auth',
       }),
     ).toBe('Problema di connessione. Riprova.');
+
+    expect(
+      mapAuthErrorMessage({
+        code: 'weak_password',
+      }),
+    ).toBe('Password troppo debole');
   });
 });

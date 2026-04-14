@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { EnvBootstrapError } from '@/core/config/env';
+import { t, useLocale } from '@/core/i18n';
 
 const BOOTSTRAP_ERROR_COLORS = {
   action: '#3b82f6',
@@ -63,24 +64,23 @@ const styles = StyleSheet.create({
 function describeBootstrapError(error: unknown) {
   if (error instanceof EnvBootstrapError) {
     return {
-      title: 'Configuration error',
-      message:
-        'WinAlyze could not start because the runtime configuration is missing or invalid. Fix the release env values and retry.',
+      title: t('bootstrap.configuration.title'),
+      message: t('bootstrap.configuration.message'),
       details: error.issues,
     };
   }
 
   if (error instanceof Error) {
     return {
-      title: 'Startup error',
+      title: t('bootstrap.startup.title'),
       message: error.message,
       details: [] as string[],
     };
   }
 
   return {
-    title: 'Startup error',
-    message: 'WinAlyze could not complete bootstrap.',
+    title: t('bootstrap.startup.title'),
+    message: t('bootstrap.startup.message'),
     details: [] as string[],
   };
 }
@@ -91,6 +91,7 @@ type BootstrapErrorScreenProps = {
 };
 
 export function BootstrapErrorScreen({ error, onRetry }: BootstrapErrorScreenProps) {
+  useLocale();
   const { title, message, details } = describeBootstrapError(error);
 
   return (
@@ -104,7 +105,7 @@ export function BootstrapErrorScreen({ error, onRetry }: BootstrapErrorScreenPro
           </Text>
         ))}
         <Pressable onPress={onRetry} style={styles.action}>
-          <Text style={styles.actionLabel}>Retry bootstrap</Text>
+          <Text style={styles.actionLabel}>{t('bootstrap.retry')}</Text>
         </Pressable>
       </View>
     </View>

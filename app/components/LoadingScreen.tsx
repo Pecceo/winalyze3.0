@@ -2,6 +2,8 @@ import { Image } from 'expo-image';
 import React, { memo } from 'react';
 import { View, Text, ActivityIndicator, StyleSheet } from 'react-native';
 
+import { t, useLocale } from '@/core/i18n';
+
 const LOADING_COLORS = {
   appTitle: '#ffffff',
   container: 'transparent',
@@ -11,6 +13,9 @@ const LOADING_COLORS = {
 } as const;
 
 const LoadingScreen = memo(function LoadingScreen() {
+  useLocale();
+  const loadingLabel = t('common.loading');
+
   return (
     <View style={styles.container}>
       <Image
@@ -23,7 +28,7 @@ const LoadingScreen = memo(function LoadingScreen() {
       />
       <Text style={styles.appTitle}>WinAlyze</Text>
       <ActivityIndicator size="large" color={LOADING_COLORS.spinner} style={styles.spinner} />
-      <Text style={styles.loadingText}>Caricamento in corso...</Text>
+      <Text style={styles.loadingText}>{loadingLabel}</Text>
     </View>
   );
 });

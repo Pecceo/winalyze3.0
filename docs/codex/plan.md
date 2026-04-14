@@ -327,3 +327,11 @@
 - Open follow-ups: `none` inside bundle scope; the touched async persistence and hydration paths now use a shared best-effort contract and readable `async/await` orchestration instead of scattered silent catches or chained promises
 - Next recommended step: review the remaining release-audit backlog and choose the next explicit cleanup bundle after this async/error tail sweep
 - Scope notes: Kept the write scope limited to runtime files in `app/**` and `src/**` that still contained the cited silent-catch or `.then(...)` debt, plus append-only journals. Introduced `src/core/utils/bestEffort.ts` as the shared local helper for intentionally non-blocking async paths, kept user-visible behavior unchanged, and validated via focused async/error tests plus repo-wide lint/typecheck. The skill’s referenced `docs/AUDIT/PROJECT_RELEASE_AUDIT.md` source was still absent in the current tree, so the operative source of truth remained the bundle file plus the Codex journals.
+
+## 2026-04-14 - BUNDLE-48 Post-Completion Plan
+
+- Bundle: `BUNDLE-48 Copy And I18n Consistency`
+- Outcome: completed and journaled in `status.md`
+- Open follow-ups: `none` inside bundle scope; broader repo-wide copy normalization beyond the touched bootstrap/auth/shared surfaces remains outside this bundle if we want a later global i18n sweep
+- Next recommended step: review the remaining release-audit backlog and choose the next explicit bundle after this copy/i18n consistency cleanup
+- Scope notes: Kept the write scope limited to `app/_layout.tsx`-adjacent bootstrap components, `src/core/auth/errors.ts`, `src/core/i18n/**/*`, the touched auth runtime component with remaining hardcoded copy, focused auth/i18n tests, and append-only bundle journals. The skill’s referenced `docs/AUDIT/PROJECT_RELEASE_AUDIT.md` source was still absent in the current tree, so the operative contract remained the active bundle file plus the Codex journals.

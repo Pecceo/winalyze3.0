@@ -560,3 +560,15 @@
   - Ran `npm run typecheck -- --pretty false`
   - Inspected the touched runtime files and confirmed no remaining chained `.then(...)` or ad hoc silent-catch debt remained in that bundle scope
 - Residual follow-ups: `none` inside bundle scope. `docs/AUDIT/PROJECT_RELEASE_AUDIT.md` is still absent in the current tree, so the operative contract remained the bundle file plus the Codex journals.
+
+## 2026-04-14 - BUNDLE-48 Copy And I18n Consistency
+
+- Status: completed
+- Findings closed in bundle scope: hardcoded English bootstrap/auth fallback copy in `app/_layout.tsx`-adjacent runtime surfaces and `src/core/auth/errors.ts`, plus hardcoded Italian runtime copy that still bypassed the installed locale-aware strategy in the touched auth/shared components.
+- Key changes: Routed the touched bootstrap/shared copy through [src/core/i18n/index.ts](C:/winalyze/src/core/i18n/index.ts) by adding shared `common.close` plus bootstrap error/retry keys across the supported locale resources, then updated [app/components/LoadingScreen.tsx](C:/winalyze/app/components/LoadingScreen.tsx) and [app/components/root-layout/BootstrapErrorScreen.tsx](C:/winalyze/app/components/root-layout/BootstrapErrorScreen.tsx) to resolve their user-facing text from the active locale instead of hardcoded mixed-language literals. Aligned [src/core/auth/errors.ts](C:/winalyze/src/core/auth/errors.ts) so the core mapper no longer invents user-facing English fallback strings and now preserves only the upstream provider message for diagnostics while module-level UI copy keeps flowing through the auth translation registry. Updated [src/modules/auth/components/CountryPickerModal.tsx](C:/winalyze/src/modules/auth/components/CountryPickerModal.tsx) so the close accessibility label also uses locale-aware shared copy, keeping the touched auth/shared runtime on one consistent translation path.
+- Validation:
+  - Ran `npx jest --config jest.config.cjs --runInBand --coverage=false --runTestsByPath "src/core/auth/__tests__/errors.spec.ts" "src/modules/auth/__tests__/mapAuthErrorMessage.test.ts" "src/modules/auth/__tests__/copy.dynamic.spec.ts" "src/core/i18n/__tests__/useLocale.test.ts"`
+  - Ran `npm run lint`
+  - Ran `npm run typecheck -- --pretty false`
+  - Inspected the touched bootstrap/auth/shared files and confirmed the cited hardcoded English/Italian runtime hotspots are gone; the only remaining string match in the scan is the non-user-facing Supabase error-pattern detector `weak_password` in `src/core/auth/errors.ts`
+- Residual follow-ups: `none` inside bundle scope. `docs/AUDIT/PROJECT_RELEASE_AUDIT.md` remains absent in the current tree, so execution followed the active bundle file plus the Codex journals as the operative source of truth.

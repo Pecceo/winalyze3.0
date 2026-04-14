@@ -16,10 +16,15 @@ export type AuthErrorCode =
 
 export type AuthError = {
   code: AuthErrorCode;
+  // Preserve the provider message for diagnostics only.
   message: string;
 };
 
 type SupabaseErrorLike = { message?: string; code?: string; status?: number };
+
+function getProviderMessage(error: SupabaseErrorLike | undefined): string {
+  return typeof error?.message === 'string' ? error.message : '';
+}
 
 export function mapAuthError(err: unknown): AuthError {
   const e = err as SupabaseErrorLike | undefined;
@@ -27,19 +32,19 @@ export function mapAuthError(err: unknown): AuthError {
   const msg = (e?.message ?? '').toLowerCase();
 
   if (code === 'invalid_login_credentials' || msg.includes('invalid login')) {
-    return { code: 'INVALID_CREDENTIALS', message: e?.message ?? 'Invalid credentials' };
+    return { code: 'INVALID_CREDENTIALS', message: getProviderMessage(e) };
   }
   if (code === 'email_not_confirmed' || msg.includes('email not confirmed')) {
-    return { code: 'EMAIL_NOT_CONFIRMED', message: e?.message ?? 'Email not confirmed' };
+    return { code: 'EMAIL_NOT_CONFIRMED', message: getProviderMessage(e) };
   }
   if (code === 'weak_password' || msg.includes('weak password')) {
-    return { code: 'WEAK_PASSWORD', message: e?.message ?? 'Weak password' };
+    return { code: 'WEAK_PASSWORD', message: getProviderMessage(e) };
   }
   if (code === 'user_already_exists' || msg.includes('already registered')) {
-    return { code: 'EMAIL_ALREADY_IN_USE', message: e?.message ?? 'Email already in use' };
+    return { code: 'EMAIL_ALREADY_IN_USE', message: getProviderMessage(e) };
   }
   if (code === '23505' && msg.includes('profiles_username')) {
-    return { code: 'USERNAME_TAKEN', message: e?.message ?? 'Username already in use' };
+    return { code: 'USERNAME_TAKEN', message: getProviderMessage(e) };
   }
   if (
     msg.includes('error sending confirmation email') ||
@@ -48,7 +53,7 @@ export function mapAuthError(err: unknown): AuthError {
   ) {
     return {
       code: 'EMAIL_DELIVERY_FAILED',
-      message: e?.message ?? 'Email delivery failed',
+      message: getProviderMessage(e),
     };
   }
   if (
@@ -57,7 +62,7 @@ export function mapAuthError(err: unknown): AuthError {
   ) {
     return {
       code: 'INVALID_COUNTRY',
-      message: e?.message ?? 'Invalid country selection',
+      message: getProviderMessage(e),
     };
   }
   if (
@@ -65,10 +70,10 @@ export function mapAuthError(err: unknown): AuthError {
     msg.includes('too many') ||
     (msg.includes('security purposes') && msg.includes('after') && msg.includes('seconds'))
   ) {
-    return { code: 'RATE_LIMIT', message: e?.message ?? 'Too many requests' };
+    return { code: 'RATE_LIMIT', message: getProviderMessage(e) };
   }
   if (msg.includes('network') || msg.includes('fetch') || msg.includes('timeout')) {
-    return { code: 'NETWORK_ERROR', message: e?.message ?? 'Network error' };
+    return { code: 'NETWORK_ERROR', message: getProviderMessage(e) };
   }
-  return { code: 'UNKNOWN', message: e?.message ?? 'Unknown error' };
+  return { code: 'UNKNOWN', message: getProviderMessage(e) };
 }

@@ -6,6 +6,7 @@ import { Check, X } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
 import { FlatList, Modal, Pressable, TextInput, View } from 'react-native';
 
+import { t, useLocale } from '@/core/i18n';
 import { Text, useAppTheme } from '@/core/theme';
 
 import { COPY } from '../constants/copy';
@@ -31,6 +32,7 @@ export function CountryPickerModal({
   onSelect,
   onClose,
 }: CountryPickerModalProps): React.JSX.Element {
+  useLocale();
   const theme = useAppTheme();
   const styles = createStyles(theme);
   const [query, setQuery] = useState('');
@@ -54,7 +56,7 @@ export function CountryPickerModal({
             <Pressable
               onPress={onClose}
               accessibilityRole="button"
-              accessibilityLabel="Chiudi"
+              accessibilityLabel={t('common.close')}
               style={styles.closeBtn}
             >
               <X size={18} color={theme.colors.textPrimary} />

@@ -37,4 +37,15 @@ describe('mapAuthError', () => {
       message: 'For security purposes, you can only request this after 24 seconds.',
     });
   });
+
+  it('does not inject hardcoded English fallbacks when the provider omits a message', () => {
+    expect(
+      mapAuthError({
+        code: 'weak_password',
+      }),
+    ).toEqual({
+      code: 'WEAK_PASSWORD',
+      message: '',
+    });
+  });
 });

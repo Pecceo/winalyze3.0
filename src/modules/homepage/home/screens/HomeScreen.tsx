@@ -115,18 +115,23 @@ export function HomeScreen() {
     if (!loading && !loggedTTIRef.current) {
       loggedTTIRef.current = true;
       const ttiMs = now - (ttiStartRef.current ?? now);
+      const leaguesCount = leagues?.length ?? 0;
       logger.info('homepage.home', 'perf:tti', {
         ttiMs,
-        leaguesCount: leagues?.length ?? 0,
+        leaguesCount,
       });
+      logger.info(
+        'homepage.home',
+        `perf:tti:summary ttiMs=${Math.round(ttiMs)} leaguesCount=${leaguesCount}`,
+      );
       track('Homepage.Home.Perf.TTI', {
         ttiMs,
-        leaguesCount: leagues?.length ?? 0,
+        leaguesCount,
       });
       recordHomePerfMetric({
         type: 'tti',
         ttiMs,
-        leaguesCount: leagues?.length ?? 0,
+        leaguesCount,
       });
     }
 

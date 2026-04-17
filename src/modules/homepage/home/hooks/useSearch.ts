@@ -95,6 +95,12 @@ export const useSearch = (): UseSearchReturn => {
             durationMs,
             status: results.length > 0 ? 'success' : 'empty',
           });
+          logger.info(
+            'homepage.home',
+            `search:summary durationMs=${Math.round(durationMs)} queryLength=${normalizedQuery.length} resultsCount=${results.length} status=${
+              results.length > 0 ? 'success' : 'empty'
+            }`,
+          );
           track('Homepage.Home.Search.Completed', { count: results.length, durationMs });
           recordHomePerfMetric({
             type: 'search',

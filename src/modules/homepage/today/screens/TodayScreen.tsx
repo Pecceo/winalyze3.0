@@ -5,7 +5,7 @@
 
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { RefreshControl, ScrollView, View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -57,6 +57,12 @@ export function TodayScreen() {
   const [seenFirstInteraction, setSeenFirstInteraction] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const perfLoggedRef = useRef(false);
+  const perfStartRef = useRef<number>(
+    typeof performance !== 'undefined' && typeof performance.now === 'function'
+      ? performance.now()
+      : Date.now(),
+  );
   let queryClientU: ReturnType<typeof useQueryClient> | null = null;
   try {
     queryClientU = useQueryClient();
@@ -146,6 +152,37 @@ export function TodayScreen() {
         )
     );
   }, [grouped]);
+
+  useEffect(() => {
+    if (q.loading || perfLoggedRef.current) return;
+
+    perfLoggedRef.current = true;
+    const now =
+      typeof performance !== 'undefined' && typeof performance.now === 'function'
+        ? performance.now()
+        : Date.now();
+    const matchesCount = Array.isArray(q.data) ? q.data.length : 0;
+    const leaguesCount = sortedEntries.length;
+    const status = q.error ? 'error' : leaguesCount === 0 ? 'empty' : 'success';
+    const openMs = now - perfStartRef.current;
+
+    logger.info('homepage.today', 'perf:open', {
+      openMs,
+      matchesCount,
+      leaguesCount,
+      status,
+    });
+    logger.info(
+      'homepage.today',
+      `perf:open:summary openMs=${Math.round(openMs)} matchesCount=${matchesCount} leaguesCount=${leaguesCount} status=${status}`,
+    );
+    track('Homepage.Today.Perf.Open', {
+      openMs,
+      matchesCount,
+      leaguesCount,
+      status,
+    });
+  }, [q.loading, q.data, q.error, sortedEntries]);
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);

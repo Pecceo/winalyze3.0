@@ -5891,6 +5891,11 @@ export type Database = {
           type: string;
         }[];
       };
+      get_winai_dashboard_metrics: { Args: never; Returns: Json };
+      get_winai_valuebets_page: {
+        Args: { cursor?: string; limit_count?: number; outcome_filter?: string };
+        Returns: Json;
+      };
       normalize_percentage: { Args: { p: number }; Returns: number };
       normalize_rating: { Args: { p: number }; Returns: number };
       recompute_player_aggregates_for_player_team: {

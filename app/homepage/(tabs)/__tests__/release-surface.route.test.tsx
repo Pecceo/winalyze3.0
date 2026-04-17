@@ -9,6 +9,20 @@ jest.mock('@/core/i18n', () => ({
   t: (_key: string, fallback: string) => fallback,
 }));
 
+jest.mock('@/modules/homepage/winai', () => {
+  const React = require('react');
+  const { Text, View } = require('react-native');
+
+  return {
+    WinAiScreen: () => (
+      <View>
+        <Text>WinAI</Text>
+        <Text>Ricerca valuebet</Text>
+      </View>
+    ),
+  };
+});
+
 jest.mock('@/core/theme', () => ({
   Box: ({ children }: { children?: React.ReactNode }) => {
     const { View } = require('react-native');
@@ -84,10 +98,10 @@ describe('homepage release surface', () => {
     expect(queryByTestId('homepage.tab.account')).toBeNull();
   });
 
-  it('renders the placeholder WinAI screen for direct access', () => {
+  it('renders the live WinAI screen for direct access', () => {
     const { getByText } = render(<WinAiRoute />);
 
     expect(getByText('WinAI')).toBeTruthy();
-    expect(getByText('Coming soon...')).toBeTruthy();
+    expect(getByText('Ricerca valuebet')).toBeTruthy();
   });
 });

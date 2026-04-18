@@ -3,18 +3,23 @@ import { getSupabaseClient, type SupabaseClientType } from '@/core/supabase';
 
 import {
   computeFlatBankrollSummary,
+  computeFlatBankrollSeries,
   computeKellyBankrollSummary,
+  computeKellyBankrollSeries,
   createEmptyBankrollSummary,
 } from './bankroll';
-import { aggregateCalibrationRunsFromValuebets, sortCalibrationRuns } from './calibration';
+import { sortCalibrationRuns } from './calibration';
 import {
+  WinAiBankrollBetRowSchema,
+  WinAiBankrollBetsPageSchema,
+  WinAiBankrollPointSchema,
   WinAiDashboardMetricsSchema,
-  WinAiOutcomeFilterSchema,
   WinAiValuebetRowSchema,
   WinAiValuebetsPageSchema,
+  type WinAiBankrollBetRow,
+  type WinAiBankrollBetsPage,
   type WinAiDashboardMetrics,
   type WinAiOutcome,
-  type WinAiOutcomeFilter,
   type WinAiValuebetRow,
   type WinAiValuebetsPage,
 } from './schemas';
@@ -27,7 +32,11 @@ type FetchWinAiOptions = {
 type FetchWinAiValuebetsParams = {
   cursor?: string | null;
   limit?: number;
-  outcomeFilter?: WinAiOutcomeFilter;
+};
+
+type FetchWinAiBankrollBetsParams = {
+  cursor?: string | null;
+  limit?: number;
 };
 
 type RpcError = { message?: string } | Error | null | undefined;
@@ -113,6 +122,14 @@ function clampProbability(value: number): number {
   return value;
 }
 
+function resolveSortTimestamp(...values: Array<string | null | undefined>): number {
+  for (const value of values) {
+    const parsed = Date.parse(value ?? '');
+    if (Number.isFinite(parsed)) return parsed;
+  }
+  return 0;
+}
+
 export function normalizeWinAiOutcome(value: unknown): WinAiOutcome {
   if (typeof value === 'boolean') {
     return value ? 'win' : 'loss';
@@ -155,10 +172,19 @@ export function deriveWinAiModelProbability(input: {
   return null;
 }
 
-function sortRows(rows: WinAiValuebetRow[]): WinAiValuebetRow[] {
+function sortValuebetRows(rows: WinAiValuebetRow[]): WinAiValuebetRow[] {
   return [...rows].sort((left, right) => {
-    const leftTs = Date.parse(left.createdAt ?? left.kickoffAt ?? '') || 0;
-    const rightTs = Date.parse(right.createdAt ?? right.kickoffAt ?? '') || 0;
+    const leftTs = resolveSortTimestamp(left.createdAt, left.kickoffAt);
+    const rightTs = resolveSortTimestamp(right.createdAt, right.kickoffAt);
+    if (leftTs !== rightTs) return rightTs - leftTs;
+    return right.id.localeCompare(left.id);
+  });
+}
+
+function sortBankrollRows(rows: WinAiBankrollBetRow[]): WinAiBankrollBetRow[] {
+  return [...rows].sort((left, right) => {
+    const leftTs = resolveSortTimestamp(left.settledAt, left.createdAt);
+    const rightTs = resolveSortTimestamp(right.settledAt, right.createdAt);
     if (leftTs !== rightTs) return rightTs - leftTs;
     return right.id.localeCompare(left.id);
   });
@@ -172,6 +198,7 @@ export function normalizeWinAiValuebetRow(raw: unknown): WinAiValuebetRow {
     fixtureId: toIntValue(input.fixtureId ?? input.fixture_id, 0),
     leagueId: toNullableInt(input.leagueId ?? input.league_id),
     marketId: toNullableInt(input.marketId ?? input.market_id),
+    oddId: toNullableInt(input.oddId ?? input.odd_id),
     marketKey: toNullableString(input.marketKey ?? input.market_key),
     selectionKey: toStringValue(input.selectionKey ?? input.selection_key, 'selection'),
     total: toNullableNumber(input.total),
@@ -182,7 +209,10 @@ export function normalizeWinAiValuebetRow(raw: unknown): WinAiValuebetRow {
     fixtureLabel: toNullableString(input.fixtureLabel ?? input.fixture_label),
     homeTeam: toNullableString(input.homeTeam ?? input.home_team),
     awayTeam: toNullableString(input.awayTeam ?? input.away_team),
+    homeTeamLogo: toNullableString(input.homeTeamLogo ?? input.home_team_logo),
+    awayTeamLogo: toNullableString(input.awayTeamLogo ?? input.away_team_logo),
     leagueName: toNullableString(input.leagueName ?? input.league_name),
+    leagueLogo: toNullableString(input.leagueLogo ?? input.league_logo),
     marketLabel: toNullableString(input.marketLabel ?? input.market_label),
     calibrationRunId: toNullableInt(input.calibrationRunId ?? input.calibration_run_id),
     modelProbability: deriveWinAiModelProbability({
@@ -202,10 +232,54 @@ export function normalizeWinAiValuebetRow(raw: unknown): WinAiValuebetRow {
 export function normalizeWinAiValuebetsPage(raw: unknown): WinAiValuebetsPage {
   const input = typeof raw === 'object' && raw !== null ? (raw as Record<string, unknown>) : {};
   const items = Array.isArray(input.items)
-    ? sortRows(input.items.map((item) => normalizeWinAiValuebetRow(item)))
+    ? sortValuebetRows(input.items.map((item) => normalizeWinAiValuebetRow(item)))
     : [];
 
   return WinAiValuebetsPageSchema.parse({
+    items,
+    nextCursor: toNullableString(input.nextCursor ?? input.next_cursor),
+    totalMatching: Math.max(0, toIntValue(input.totalMatching ?? input.total_matching)),
+  });
+}
+
+export function normalizeWinAiBankrollBetRow(raw: unknown): WinAiBankrollBetRow {
+  const input = typeof raw === 'object' && raw !== null ? (raw as Record<string, unknown>) : {};
+  const outcome = normalizeWinAiOutcome(input.outcome ?? input.isWinning ?? input.is_winning);
+
+  return WinAiBankrollBetRowSchema.parse({
+    id: toStringValue(input.id, '0'),
+    fixtureId: toIntValue(input.fixtureId ?? input.fixture_id, 0),
+    marketId: toNullableInt(input.marketId ?? input.market_id),
+    marketKey: toNullableString(input.marketKey ?? input.market_key),
+    marketLabel: toNullableString(input.marketLabel ?? input.market_label),
+    selectionKey: toStringValue(input.selectionKey ?? input.selection_key, 'selection'),
+    total: toNullableNumber(input.total),
+    odd: toNullableNumber(input.odd),
+    outcome: outcome === 'pending' ? 'void' : outcome,
+    createdAt: toNullableString(input.createdAt ?? input.created_at),
+    settledAt: toNullableString(input.settledAt ?? input.settled_at),
+    fixtureLabel: toNullableString(input.fixtureLabel ?? input.fixture_label),
+    homeTeam: toNullableString(input.homeTeam ?? input.home_team),
+    awayTeam: toNullableString(input.awayTeam ?? input.away_team),
+    modelProbability: deriveWinAiModelProbability({
+      odd: input.odd,
+      modelProbability: input.modelProbability ?? input.model_probability,
+      edge: input.edge,
+      expectedValue: input.expectedValue ?? input.expected_value,
+    }),
+    expectedValue: toNullableNumber(input.expectedValue ?? input.expected_value),
+    edge: toNullableNumber(input.edge),
+    confidenceScore: toNullableNumber(input.confidenceScore ?? input.confidence_score),
+  });
+}
+
+export function normalizeWinAiBankrollBetsPage(raw: unknown): WinAiBankrollBetsPage {
+  const input = typeof raw === 'object' && raw !== null ? (raw as Record<string, unknown>) : {};
+  const items = Array.isArray(input.items)
+    ? sortBankrollRows(input.items.map((item) => normalizeWinAiBankrollBetRow(item)))
+    : [];
+
+  return WinAiBankrollBetsPageSchema.parse({
     items,
     nextCursor: toNullableString(input.nextCursor ?? input.next_cursor),
     totalMatching: Math.max(0, toIntValue(input.totalMatching ?? input.total_matching)),
@@ -252,9 +326,22 @@ function normalizeCalibrationRun(raw: unknown) {
   };
 }
 
+function normalizeBankrollPoint(raw: unknown) {
+  const input = typeof raw === 'object' && raw !== null ? (raw as Record<string, unknown>) : {};
+
+  return WinAiBankrollPointSchema.parse({
+    step: Math.max(0, toIntValue(input.step)),
+    bankroll: toNullableNumber(input.bankroll) ?? 0,
+    createdAt: toNullableString(input.createdAt ?? input.created_at),
+  });
+}
+
 export function normalizeWinAiDashboardMetrics(raw: unknown): WinAiDashboardMetrics {
   const input = typeof raw === 'object' && raw !== null ? (raw as Record<string, unknown>) : {};
   const calibrationRunsInput = input.calibrationRuns ?? input.calibration_runs;
+  const flatSeriesInput = input.flatSeries ?? input.flat_series;
+  const kellySeriesInput =
+    input.kellySeries ?? input.kelly_series ?? input.stakeSeries ?? input.stake_series;
 
   const normalized = {
     flatSummary: normalizeBankrollSummary('macchiavelli', input.flatSummary ?? input.flat_summary),
@@ -262,6 +349,12 @@ export function normalizeWinAiDashboardMetrics(raw: unknown): WinAiDashboardMetr
       'kelly_prudente',
       input.kellySummary ?? input.kelly_summary,
     ),
+    flatSeries: Array.isArray(flatSeriesInput)
+      ? flatSeriesInput.map((item: unknown) => normalizeBankrollPoint(item))
+      : [],
+    kellySeries: Array.isArray(kellySeriesInput)
+      ? kellySeriesInput.map((item: unknown) => normalizeBankrollPoint(item))
+      : [],
     calibrationRuns: sortCalibrationRuns(
       Array.isArray(calibrationRunsInput)
         ? calibrationRunsInput.map((item: unknown) => normalizeCalibrationRun(item))
@@ -272,11 +365,13 @@ export function normalizeWinAiDashboardMetrics(raw: unknown): WinAiDashboardMetr
   return WinAiDashboardMetricsSchema.parse(normalized);
 }
 
-export function buildWinAiDashboardFallback(rows: WinAiValuebetRow[]): WinAiDashboardMetrics {
+export function buildWinAiDashboardFallback(rows: WinAiBankrollBetRow[]): WinAiDashboardMetrics {
   return WinAiDashboardMetricsSchema.parse({
     flatSummary: computeFlatBankrollSummary(rows),
     kellySummary: computeKellyBankrollSummary(rows),
-    calibrationRuns: aggregateCalibrationRunsFromValuebets(rows),
+    flatSeries: computeFlatBankrollSeries(rows),
+    kellySeries: computeKellyBankrollSeries(rows),
+    calibrationRuns: [],
   });
 }
 
@@ -289,14 +384,11 @@ export async function fetchWinAiValuebetsPage(
   }
 
   const supabase = getClientOrThrow(options.client);
-  const parsedOutcome = WinAiOutcomeFilterSchema.safeParse(params.outcomeFilter ?? 'all');
-  const outcomeFilter = parsedOutcome.success ? parsedOutcome.data : 'all';
 
   try {
     let request = supabase.rpc('get_winai_valuebets_page', {
       cursor: params.cursor ?? undefined,
       limit_count: params.limit ?? 100,
-      outcome_filter: outcomeFilter === 'all' ? undefined : outcomeFilter,
     }) as RpcRequest<{ data: unknown; error: RpcError }>;
 
     request = attachAbortSignal(request, options.signal);
@@ -315,6 +407,47 @@ export async function fetchWinAiValuebetsPage(
     if (error instanceof WinAiDataError) throw error;
     logger.error(`${SCOPE}.Valuebets.Fetch.Error`, error);
     throw new WinAiDataError('rpc-error', 'Non siamo riusciti a recuperare le valuebet.', {
+      cause: error,
+    });
+  }
+}
+
+export async function fetchWinAiBankrollBetsPage(
+  params: FetchWinAiBankrollBetsParams = {},
+  options: FetchWinAiOptions = {},
+): Promise<WinAiBankrollBetsPage> {
+  if (options.signal?.aborted) {
+    throw createAbortError();
+  }
+
+  const supabase = getClientOrThrow(options.client);
+
+  try {
+    let request = supabase.rpc('get_winai_bankroll_bets_page', {
+      cursor: params.cursor ?? undefined,
+      limit_count: params.limit ?? 100,
+    }) as RpcRequest<{ data: unknown; error: RpcError }>;
+
+    request = attachAbortSignal(request, options.signal);
+    const { data, error } = await request;
+
+    if (options.signal?.aborted) throw createAbortError();
+    if (error) {
+      throw new WinAiDataError(
+        'rpc-error',
+        'Non siamo riusciti a recuperare lo storico bankroll.',
+        {
+          cause: normalizeRpcError(error),
+        },
+      );
+    }
+
+    return normalizeWinAiBankrollBetsPage(data);
+  } catch (error) {
+    if ((error as Error | undefined)?.name === 'AbortError') throw error;
+    if (error instanceof WinAiDataError) throw error;
+    logger.error(`${SCOPE}.BankrollBets.Fetch.Error`, error);
+    throw new WinAiDataError('rpc-error', 'Non siamo riusciti a recuperare lo storico bankroll.', {
       cause: error,
     });
   }

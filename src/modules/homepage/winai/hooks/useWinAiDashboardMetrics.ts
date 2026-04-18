@@ -3,7 +3,7 @@ import { useCallback } from 'react';
 
 import { buildWinAiDashboardFallback, fetchWinAiDashboardMetrics } from '../services/queries';
 import { winAiQueryKeys } from '../services/queryKeys';
-import type { WinAiDashboardMetrics, WinAiValuebetRow } from '../services/schemas';
+import type { WinAiBankrollBetRow, WinAiDashboardMetrics } from '../services/schemas';
 
 export function useWinAiDashboardMetrics() {
   const query = useQuery<WinAiDashboardMetrics, Error>({
@@ -22,7 +22,7 @@ export function useWinAiDashboardMetrics() {
   }, [query]);
 
   const applyFallbackFromRows = useCallback(
-    (rows: WinAiValuebetRow[]) => buildWinAiDashboardFallback(rows),
+    (rows: WinAiBankrollBetRow[]) => buildWinAiDashboardFallback(rows),
     [],
   );
 

@@ -1,10 +1,12 @@
 export type {
+  WinAiBankrollBetRow,
+  WinAiBankrollBetsPage,
   WinAiBankrollSummary,
   WinAiBettingStrategy,
   WinAiCalibrationRunSummary,
   WinAiDashboardMetrics,
   WinAiOutcome,
-  WinAiOutcomeFilter,
+  WinAiSettledOutcome,
   WinAiValuebetRow,
   WinAiValuebetsPage,
 } from '../services/schemas';

@@ -1,6 +1,12 @@
-import { t } from '@/core/i18n';
+import { getLocale, t } from '@/core/i18n';
+import { localizeMarketName } from '@/modules/leagues/quotes/constants/marketNames';
+
+import { hw } from '../i18n/register';
 
 import type { WinAiOutcome, WinAiValuebetRow } from './schemas';
+
+type WinAiSelectionSource = Pick<WinAiValuebetRow, 'selectionKey' | 'total'>;
+type WinAiMarketSource = Pick<WinAiValuebetRow, 'marketId' | 'marketKey' | 'marketLabel'>;
 
 function formatNumber(value: number, options?: Intl.NumberFormatOptions, fallback = '-'): string {
   if (!Number.isFinite(value)) return fallback;
@@ -19,6 +25,10 @@ function startCase(value: string): string {
     .filter(Boolean)
     .map((segment) => segment.charAt(0).toUpperCase() + segment.slice(1).toLowerCase())
     .join(' ');
+}
+
+function normalizeSelectionKey(value: string): string {
+  return value.trim().toLowerCase().replace(/\s+/g, '_');
 }
 
 export function formatWinAiOdds(value: number | null | undefined): string {
@@ -48,7 +58,7 @@ export function formatWinAiDateTime(value: string | null | undefined): string {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '-';
   try {
-    return new Intl.DateTimeFormat(undefined, {
+    return new Intl.DateTimeFormat(getLocale(), {
       day: '2-digit',
       month: 'short',
       hour: '2-digit',
@@ -59,7 +69,51 @@ export function formatWinAiDateTime(value: string | null | undefined): string {
   }
 }
 
-export function resolveWinAiFixtureLabel(row: WinAiValuebetRow): string {
+export function formatWinAiShortDate(value: string | null | undefined): string {
+  if (!value) return '-';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '-';
+  try {
+    return new Intl.DateTimeFormat(getLocale(), {
+      day: '2-digit',
+      month: 'short',
+    }).format(date);
+  } catch {
+    return date.toISOString().slice(0, 10);
+  }
+}
+
+export function formatWinAiMonthLabel(value: string | null | undefined): string {
+  if (!value) return '-';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '-';
+  try {
+    return new Intl.DateTimeFormat(getLocale(), {
+      month: 'long',
+      year: 'numeric',
+    }).format(date);
+  } catch {
+    return date.toISOString().slice(0, 7);
+  }
+}
+
+export function formatWinAiDayLabel(value: string | null | undefined): string {
+  if (!value) return '-';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '-';
+  try {
+    return new Intl.DateTimeFormat(getLocale(), {
+      weekday: 'long',
+      day: '2-digit',
+    }).format(date);
+  } catch {
+    return date.toISOString().slice(0, 10);
+  }
+}
+
+export function resolveWinAiFixtureLabel(
+  row: Pick<WinAiValuebetRow, 'fixtureId' | 'fixtureLabel' | 'homeTeam' | 'awayTeam'>,
+): string {
   if (row.fixtureLabel?.trim()) return row.fixtureLabel.trim();
   if (row.homeTeam?.trim() && row.awayTeam?.trim()) {
     return `${row.homeTeam.trim()} vs ${row.awayTeam.trim()}`;
@@ -67,25 +121,37 @@ export function resolveWinAiFixtureLabel(row: WinAiValuebetRow): string {
   return `Fixture #${row.fixtureId}`;
 }
 
-export function resolveWinAiMarketLabel(row: Pick<WinAiValuebetRow, 'marketLabel' | 'marketKey'>) {
-  if (row.marketLabel?.trim()) return row.marketLabel.trim();
-  if (row.marketKey?.trim()) return startCase(row.marketKey);
+export function resolveWinAiMarketLabel(row: WinAiMarketSource): string {
+  const fallbackLabel = row.marketLabel?.trim() || row.marketKey?.trim();
+  if (row.marketId !== null && row.marketId !== undefined && fallbackLabel) {
+    return localizeMarketName({ id: String(row.marketId), name: fallbackLabel }, getLocale());
+  }
+  if (fallbackLabel) return startCase(fallbackLabel);
   return t('common.market', 'Mercato');
 }
 
-export function resolveWinAiSelectionLabel(
-  row: Pick<WinAiValuebetRow, 'selectionKey' | 'total'>,
-): string {
-  const key = row.selectionKey.trim().toLowerCase();
-  if ((key === 'over' || key === 'under') && row.total !== null && row.total !== undefined) {
-    return `${key === 'over' ? 'Over' : 'Under'} ${formatWinAiCompact(row.total, 1)}`;
-  }
+export function resolveWinAiSelectionBaseLabel(selectionKey: string): string {
+  const normalized = normalizeSelectionKey(selectionKey);
 
-  if (row.total !== null && row.total !== undefined && /over|under/.test(key)) {
-    return `${startCase(key)} ${formatWinAiCompact(row.total, 1)}`;
-  }
+  if (normalized === 'home') return '1';
+  if (normalized === 'draw' || normalized === 'tie') return 'X';
+  if (normalized === 'away') return '2';
+  if (normalized === 'over') return 'Over';
+  if (normalized === 'under') return 'Under';
+  if (normalized === 'yes') return hw('selection.yes', 'Yes');
+  if (normalized === 'no') return hw('selection.no', 'No');
 
-  return startCase(row.selectionKey);
+  return startCase(selectionKey);
+}
+
+export function resolveWinAiSelectionLabel(row: WinAiSelectionSource): string {
+  const baseLabel = resolveWinAiSelectionBaseLabel(row.selectionKey);
+  if (row.total === null || row.total === undefined) return baseLabel;
+  return `${baseLabel} ${formatWinAiCompact(row.total, 1)}`;
+}
+
+export function resolveWinAiSelectionShortLabel(row: WinAiSelectionSource): string {
+  return resolveWinAiSelectionLabel(row);
 }
 
 export function resolveWinAiOutcomeTone(
@@ -98,8 +164,8 @@ export function resolveWinAiOutcomeTone(
 }
 
 export function resolveWinAiOutcomeLabel(outcome: WinAiOutcome): string {
-  if (outcome === 'win') return 'WIN';
-  if (outcome === 'loss') return 'LOSS';
-  if (outcome === 'void') return 'VOID';
-  return 'PENDING';
+  if (outcome === 'win') return hw('status.win', 'Win');
+  if (outcome === 'loss') return hw('status.loss', 'Loss');
+  if (outcome === 'void') return hw('status.void', 'Void');
+  return hw('status.pending', 'Pending');
 }

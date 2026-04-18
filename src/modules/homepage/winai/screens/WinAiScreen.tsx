@@ -1,5 +1,5 @@
 /* eslint-disable react-native/no-raw-text, react-native/no-unused-styles */
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { startTransition, useCallback, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -8,36 +8,39 @@ import { AppBackground } from '@/modules/homepage/shared/components/AppBackgroun
 import { AppEmptyState, AppErrorState } from '@/shared/ui/states';
 
 import {
-  BankrollSummaryPanel,
-  CalibrationRunChart,
+  BankrollInsightsPanel,
   SearchLaunchPanel,
   SearchSequence,
-  StrategyToggle,
   ValuebetList,
+  WinAiWorkspaceTabs,
+  type WinAiWorkspaceTab,
 } from '../components';
 import {
+  useWinAiBankrollBetsPage,
   useWinAiDashboardMetrics,
   useWinAiSearchExperience,
   useWinAiValuebetsPage,
 } from '../hooks';
 import { hw, registerHomepageWinAiI18n } from '../i18n/register';
-import type { WinAiBettingStrategy, WinAiDashboardMetrics } from '../services/schemas';
+import type { WinAiDashboardMetrics } from '../services/schemas';
 
 const SAFE_AREA_STYLE = { flex: 1 } as const;
 
 export function WinAiScreen(): React.ReactElement {
   registerHomepageWinAiI18n();
   const theme = useAppTheme();
-  const [strategy, setStrategy] = useState<WinAiBettingStrategy>('macchiavelli');
+  const [activeTab, setActiveTab] = useState<WinAiWorkspaceTab>('valuebets');
   const [resolvedMetrics, setResolvedMetrics] = useState<WinAiDashboardMetrics | null>(null);
 
   const dashboard = useWinAiDashboardMetrics();
   const valuebets = useWinAiValuebetsPage();
+  const bankrollBets = useWinAiBankrollBetsPage();
 
   const runSearch = useCallback(async () => {
-    const [pageResult, metricsResult] = await Promise.allSettled([
+    const [pageResult, metricsResult, bankrollResult] = await Promise.allSettled([
       valuebets.runSearch(),
       dashboard.runSearch(),
+      bankrollBets.runSearch(),
     ]);
 
     if (pageResult.status === 'rejected') {
@@ -49,30 +52,37 @@ export function WinAiScreen(): React.ReactElement {
       return metricsResult.value;
     }
 
-    const fallback = dashboard.applyFallbackFromRows(pageResult.value.items);
-    setResolvedMetrics(fallback);
-    return fallback;
-  }, [dashboard, valuebets]);
+    if (bankrollResult.status === 'fulfilled') {
+      const fallback = dashboard.applyFallbackFromRows(bankrollResult.value.items);
+      setResolvedMetrics(fallback);
+      return fallback;
+    }
+
+    setResolvedMetrics(null);
+    return null;
+  }, [bankrollBets, dashboard, valuebets]);
 
   const search = useWinAiSearchExperience({ onSearch: runSearch });
-
-  const metrics = resolvedMetrics ?? dashboard.data;
-  const selectedSummary =
-    strategy === 'macchiavelli' ? (metrics?.flatSummary ?? null) : (metrics?.kellySummary ?? null);
+  const metrics = useMemo(() => {
+    if (resolvedMetrics) return resolvedMetrics;
+    if (dashboard.data) return dashboard.data;
+    if (bankrollBets.items.length > 0) {
+      return dashboard.applyFallbackFromRows(bankrollBets.items);
+    }
+    return null;
+  }, [bankrollBets.items, dashboard, resolvedMetrics]);
 
   const styles = useMemo(
     () =>
       StyleSheet.create({
         content: {
+          gap: theme.spacing.lg,
           paddingBottom: theme.spacing['9xl'],
           paddingHorizontal: theme.spacing.lg,
           paddingTop: theme.spacing.lg,
         },
         header: {
-          marginBottom: theme.spacing.lg,
-        },
-        stack: {
-          gap: theme.spacing.lg,
+          marginBottom: theme.spacing.sm,
         },
       }),
     [theme],
@@ -86,9 +96,7 @@ export function WinAiScreen(): React.ReactElement {
             <AppText variant="sectionTitle">WinAI</AppText>
           </View>
 
-          {search.phase === 'idle' ? (
-            <SearchLaunchPanel onPress={search.startSearch} estimatedRuns={4} />
-          ) : null}
+          {search.phase === 'idle' ? <SearchLaunchPanel onPress={search.startSearch} /> : null}
 
           {search.phase === 'searching' ? (
             <SearchSequence progress={search.progress} stageId={search.currentStageId} />
@@ -99,56 +107,59 @@ export function WinAiScreen(): React.ReactElement {
               title={hw('error.title', 'Scansione interrotta')}
               subtitle={
                 search.errorMessage ??
-                hw(
-                  'error.subtitle',
-                  'Non siamo riusciti a completare il flusso WinAI. Riprova con una nuova ricerca.',
-                )
+                hw('error.subtitle', 'Non siamo riusciti a completare il flusso WinAI. Riprova.')
               }
               onRetry={search.startSearch}
             />
           ) : null}
 
           {search.phase === 'ready' ? (
-            valuebets.totalMatching === 0 ? (
-              <AppEmptyState
-                title={hw('empty.title', 'Nessuna valuebet trovata')}
-                subtitle={hw(
-                  'empty.subtitle',
-                  'Il database non ha restituito valuebet utili per questa sessione.',
-                )}
+            <>
+              <WinAiWorkspaceTabs
+                activeTab={activeTab}
+                onChange={(next) => {
+                  startTransition(() => setActiveTab(next));
+                }}
               />
-            ) : (
-              <View style={styles.stack}>
-                <View>
-                  <AppText variant="header">
-                    {hw('workspace.title', 'Valuebet individuate')}
-                  </AppText>
-                  <AppText variant="bodyMuted" style={{ marginTop: theme.spacing.sm }}>
-                    {hw(
-                      'workspace.subtitle',
-                      'Dashboard bankroll, winrate per run e lista completa delle emissioni utili.',
-                    )}
-                  </AppText>
-                </View>
 
-                <StrategyToggle value={strategy} onChange={setStrategy} />
-
-                {selectedSummary ? <BankrollSummaryPanel summary={selectedSummary} /> : null}
-                {metrics ? <CalibrationRunChart runs={metrics.calibrationRuns} /> : null}
-
+              {activeTab === 'valuebets' ? (
                 <ValuebetList
                   items={valuebets.items}
                   totalMatching={valuebets.totalMatching}
-                  outcomeFilter={valuebets.outcomeFilter}
-                  onFilterChange={valuebets.setOutcomeFilter}
                   onLoadMore={() => {
                     void valuebets.loadMore();
                   }}
                   canLoadMore={Boolean(valuebets.nextCursor)}
                   loadingMore={valuebets.loadingMore}
                 />
-              </View>
-            )
+              ) : null}
+
+              {activeTab === 'bankroll' ? (
+                metrics ? (
+                  <BankrollInsightsPanel
+                    bets={bankrollBets.items}
+                    canLoadMore={Boolean(bankrollBets.nextCursor)}
+                    flatSeries={metrics.flatSeries}
+                    flatSummary={metrics.flatSummary}
+                    historyError={bankrollBets.error?.message ?? null}
+                    kellySeries={metrics.kellySeries}
+                    kellySummary={metrics.kellySummary}
+                    loadingMore={bankrollBets.loadingMore}
+                    onLoadMore={() => {
+                      void bankrollBets.loadMore();
+                    }}
+                  />
+                ) : (
+                  <AppEmptyState
+                    title={hw('bankroll.empty.title', 'Bankroll non disponibile')}
+                    subtitle={hw(
+                      'bankroll.empty.subtitle',
+                      'Non abbiamo ancora abbastanza dati per costruire questa sezione.',
+                    )}
+                  />
+                )
+              ) : null}
+            </>
           ) : null}
         </ScrollView>
       </SafeAreaView>

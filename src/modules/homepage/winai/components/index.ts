@@ -1,8 +1,11 @@
-export { BankrollSummaryPanel } from './BankrollSummaryPanel';
-export { CalibrationRunChart } from './CalibrationRunChart';
-export { OutcomeFilterBar } from './OutcomeFilterBar';
+export { BankrollBetsList } from './BankrollBetsList';
+export { BankrollInsightsPanel } from './BankrollInsightsPanel';
+export { BankrollTrendChart } from './BankrollTrendChart';
 export { SearchLaunchPanel } from './SearchLaunchPanel';
 export { SearchSequence } from './SearchSequence';
 export { StrategyToggle } from './StrategyToggle';
+export { ValuebetControls } from './ValuebetControls';
 export { ValuebetList } from './ValuebetList';
 export { ValuebetRow } from './ValuebetRow';
+export { WinAiWorkspaceTabs } from './WinAiWorkspaceTabs';
+export type { WinAiWorkspaceTab } from './WinAiWorkspaceTabs';

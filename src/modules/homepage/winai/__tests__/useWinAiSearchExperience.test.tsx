@@ -25,7 +25,7 @@ describe('useWinAiSearchExperience', () => {
     expect(result.current.phase).toBe('searching');
 
     await act(async () => {
-      jest.advanceTimersByTime(2600);
+      jest.advanceTimersByTime(4200);
       await promise;
       jest.advanceTimersByTime(180);
     });

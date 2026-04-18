@@ -1,0 +1,114 @@
+import type { WinAiValuebetRow } from './schemas';
+
+export type WinAiLeagueFilter = 'all' | string;
+export type WinAiTimeRangeFilter = 'all' | '24h' | '3d' | '7d' | '30d';
+export type WinAiOddsRangeFilter = 'all' | 'lt_180' | '180_220' | '220_300' | 'gte_300';
+export type WinAiValuebetSort = 'date_desc' | 'date_asc' | 'odd_desc' | 'odd_asc';
+
+export type WinAiValuebetFilterState = {
+  league: WinAiLeagueFilter;
+  timeRange: WinAiTimeRangeFilter;
+  oddsRange: WinAiOddsRangeFilter;
+  sort: WinAiValuebetSort;
+};
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+function toMs(value: string | null | undefined): number | null {
+  if (!value) return null;
+  const ms = Date.parse(value);
+  return Number.isFinite(ms) ? ms : null;
+}
+
+export function resolveWinAiValuebetDateMs(row: WinAiValuebetRow): number | null {
+  return toMs(row.kickoffAt) ?? toMs(row.createdAt);
+}
+
+function matchesTimeRange(
+  row: WinAiValuebetRow,
+  range: WinAiTimeRangeFilter,
+  nowMs: number,
+): boolean {
+  if (range === 'all') return true;
+
+  const dateMs = resolveWinAiValuebetDateMs(row);
+  if (dateMs === null) return false;
+
+  const lookbackMs =
+    range === '24h'
+      ? DAY_MS
+      : range === '3d'
+        ? DAY_MS * 3
+        : range === '7d'
+          ? DAY_MS * 7
+          : DAY_MS * 30;
+
+  return Math.abs(dateMs - nowMs) <= lookbackMs;
+}
+
+function matchesOddsRange(row: WinAiValuebetRow, range: WinAiOddsRangeFilter): boolean {
+  if (range === 'all') return true;
+  if (row.odd === null || row.odd === undefined) return false;
+
+  if (range === 'lt_180') return row.odd < 1.8;
+  if (range === '180_220') return row.odd >= 1.8 && row.odd <= 2.2;
+  if (range === '220_300') return row.odd > 2.2 && row.odd < 3;
+  return row.odd >= 3;
+}
+
+function matchesLeague(row: WinAiValuebetRow, league: WinAiLeagueFilter): boolean {
+  if (league === 'all') return true;
+  return (
+    (row.leagueName ?? '')
+      .trim()
+      .localeCompare(league.trim(), undefined, { sensitivity: 'base' }) === 0
+  );
+}
+
+function compareByDate(left: WinAiValuebetRow, right: WinAiValuebetRow): number {
+  const leftDate = resolveWinAiValuebetDateMs(left) ?? 0;
+  const rightDate = resolveWinAiValuebetDateMs(right) ?? 0;
+  if (leftDate !== rightDate) return rightDate - leftDate;
+  return right.id.localeCompare(left.id);
+}
+
+function compareByOdd(left: WinAiValuebetRow, right: WinAiValuebetRow): number {
+  const leftOdd = left.odd ?? Number.NEGATIVE_INFINITY;
+  const rightOdd = right.odd ?? Number.NEGATIVE_INFINITY;
+  if (leftOdd !== rightOdd) return rightOdd - leftOdd;
+  return compareByDate(left, right);
+}
+
+export function listWinAiLeagues(rows: WinAiValuebetRow[]): string[] {
+  const leagues = new Set<string>();
+  for (const row of rows) {
+    const value = row.leagueName?.trim();
+    if (value) leagues.add(value);
+  }
+
+  return Array.from(leagues).sort((left, right) =>
+    left.localeCompare(right, undefined, { sensitivity: 'base' }),
+  );
+}
+
+export function filterWinAiValuebets(
+  rows: WinAiValuebetRow[],
+  state: WinAiValuebetFilterState,
+  nowMs = Date.now(),
+): WinAiValuebetRow[] {
+  const filtered = rows.filter(
+    (row) =>
+      matchesLeague(row, state.league) &&
+      matchesTimeRange(row, state.timeRange, nowMs) &&
+      matchesOddsRange(row, state.oddsRange),
+  );
+
+  filtered.sort((left, right) => {
+    if (state.sort === 'date_asc') return -compareByDate(left, right);
+    if (state.sort === 'odd_desc') return compareByOdd(left, right);
+    if (state.sort === 'odd_asc') return -compareByOdd(left, right);
+    return compareByDate(left, right);
+  });
+
+  return filtered;
+}

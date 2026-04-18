@@ -20,24 +20,30 @@ export function StrategyToggle({ value, onChange }: StrategyToggleProps): React.
   const styles = useMemo(
     () =>
       StyleSheet.create({
-        root: {
+        rail: {
+          backgroundColor: theme.colors.surfaceAlt,
+          borderColor: theme.colors.border,
+          borderRadius: theme.borderRadii.pill,
+          borderWidth: 1,
           flexDirection: 'row',
-          gap: theme.spacing.sm,
+          gap: theme.spacing.xs,
+          padding: theme.spacing.xs,
         },
         tab: {
-          borderColor: theme.colors.glassBorder,
-          borderRadius: theme.borderRadii.lg,
-          borderWidth: 1,
+          alignItems: 'center',
+          borderRadius: theme.borderRadii.pill,
           flex: 1,
+          justifyContent: 'center',
+          minHeight: 40,
           paddingHorizontal: theme.spacing.md,
-          paddingVertical: theme.spacing.md,
+          paddingVertical: theme.spacing.sm,
         },
       }),
     [theme],
   );
 
   return (
-    <View style={styles.root}>
+    <View style={styles.rail}>
       {OPTIONS.map((option) => {
         const selected = option === value;
         return (
@@ -48,16 +54,16 @@ export function StrategyToggle({ value, onChange }: StrategyToggleProps): React.
             style={[
               styles.tab,
               {
-                backgroundColor: selected ? theme.colors.accentSoft : theme.colors.glassOverlay,
+                backgroundColor: selected ? theme.colors.accent : theme.colors.surface,
               },
             ]}
             testID={`winai-strategy-${option}`}
           >
-            <AppText variant="label">
-              {hw(
-                `strategy.${option}`,
-                option === 'macchiavelli' ? 'Macchiavelli' : 'Kelly prudente',
-              )}
+            <AppText
+              variant="label"
+              style={{ color: selected ? theme.colors.accentContrast : theme.colors.textPrimary }}
+            >
+              {hw(`strategy.${option}`, option === 'macchiavelli' ? 'Flat' : 'Stake')}
             </AppText>
           </Pressable>
         );

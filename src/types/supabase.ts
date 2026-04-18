@@ -5892,6 +5892,10 @@ export type Database = {
         }[];
       };
       get_winai_dashboard_metrics: { Args: never; Returns: Json };
+      get_winai_bankroll_bets_page: {
+        Args: { cursor?: string; limit_count?: number };
+        Returns: Json;
+      };
       get_winai_valuebets_page: {
         Args: { cursor?: string; limit_count?: number; outcome_filter?: string };
         Returns: Json;

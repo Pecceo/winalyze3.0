@@ -217,7 +217,8 @@ describe('WinAiScreen', () => {
     });
 
     const { getByText, getByTestId, queryByTestId } = render(<WinAiScreen />, { wrapper });
-    expect(getByText('Alpha vs Beta')).toBeTruthy();
+    expect(getByText('Alpha')).toBeTruthy();
+    expect(getByText('Beta')).toBeTruthy();
     expect(queryByTestId('winai-tab-winrate')).toBeNull();
 
     fireEvent.press(getByTestId('winai-tab-bankroll'));

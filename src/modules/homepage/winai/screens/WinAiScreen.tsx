@@ -125,7 +125,6 @@ export function WinAiScreen(): React.ReactElement {
               {activeTab === 'valuebets' ? (
                 <ValuebetList
                   items={valuebets.items}
-                  totalMatching={valuebets.totalMatching}
                   onLoadMore={() => {
                     void valuebets.loadMore();
                   }}

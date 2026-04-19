@@ -1,8 +1,9 @@
 /* eslint-disable react-native/no-inline-styles, react-native/no-raw-text, react-native/no-unused-styles */
 import { Image } from 'expo-image';
-import { ChevronDown, ChevronUp } from 'lucide-react-native';
+import { useRouter } from 'expo-router';
+import { ChevronDown, ChevronUp, Clock3, Store } from 'lucide-react-native';
 import React, { useEffect, useMemo, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { Text as AppText, useAppTheme } from '@/core/theme';
 
@@ -12,23 +13,26 @@ import {
   formatWinAiCompact,
   formatWinAiOdds,
   formatWinAiShortDate,
+  formatWinAiTime,
   resolveWinAiFixtureLabel,
   resolveWinAiMarketLabel,
-  resolveWinAiSelectionLabel,
+  resolveWinAiSelectionBaseLabel,
 } from '../services/display';
 import type { WinAiValuebetRow as WinAiValuebetRowType } from '../services/schemas';
+
+import { WinAiBetTerms } from './WinAiBetTerms';
 
 type ValuebetRowProps = {
   row: WinAiValuebetRowType;
 };
 
-function TeamBadge({
-  label,
-  logo,
-}: {
+type TeamBadgeProps = {
   label: string | null | undefined;
   logo: string | null | undefined;
-}): React.ReactElement {
+  size?: number;
+};
+
+function TeamBadge({ label, logo, size = 30 }: TeamBadgeProps): React.ReactElement {
   const theme = useAppTheme();
   const styles = useMemo(
     () =>
@@ -36,20 +40,20 @@ function TeamBadge({
         fallback: {
           alignItems: 'center',
           backgroundColor: theme.colors.surfaceAlt,
-          borderColor: theme.colors.border,
+          borderColor: theme.colors.borderStrong,
           borderRadius: theme.borderRadii.pill,
           borderWidth: 1,
-          height: 26,
+          height: size,
           justifyContent: 'center',
-          width: 26,
+          width: size,
         },
         image: {
           borderRadius: theme.borderRadii.pill,
-          height: 26,
-          width: 26,
+          height: size,
+          width: size,
         },
       }),
-    [theme],
+    [size, theme],
   );
 
   const initials = (label ?? '?')
@@ -72,7 +76,53 @@ function TeamBadge({
   );
 }
 
+function TeamTitleRow({
+  label,
+  logo,
+  onPress,
+}: {
+  label: string | null | undefined;
+  logo: string | null | undefined;
+  onPress: () => void;
+}): React.ReactElement | null {
+  const theme = useAppTheme();
+  const styles = useMemo(
+    () =>
+      StyleSheet.create({
+        row: {
+          alignItems: 'center',
+          borderRadius: theme.borderRadii.lg,
+          flexDirection: 'row',
+          gap: theme.spacing.sm,
+          paddingVertical: 2,
+        },
+        text: {
+          flex: 1,
+          minWidth: 0,
+        },
+      }),
+    [theme],
+  );
+
+  if (!label) return null;
+
+  return (
+    <Pressable
+      accessibilityLabel={`${hw('valuebet.openMatch', 'Apri partita')}: ${label}`}
+      accessibilityRole="button"
+      onPress={onPress}
+      style={styles.row}
+    >
+      <TeamBadge label={label} logo={logo} />
+      <AppText numberOfLines={1} variant="label" style={styles.text}>
+        {label}
+      </AppText>
+    </Pressable>
+  );
+}
+
 export function ValuebetRow({ row }: ValuebetRowProps): React.ReactElement {
+  const router = useRouter();
   const theme = useAppTheme();
   const [expanded, setExpanded] = useState(false);
   const [quotes, setQuotes] = useState<WinAiBookmakerQuote[]>([]);
@@ -107,19 +157,20 @@ export function ValuebetRow({ row }: ValuebetRowProps): React.ReactElement {
   const styles = useMemo(
     () =>
       StyleSheet.create({
-        booksButton: {
+        bookButton: {
           alignItems: 'center',
+          backgroundColor: theme.colors.surfaceAlt,
           borderColor: theme.colors.border,
           borderRadius: theme.borderRadii.pill,
           borderWidth: 1,
           flexDirection: 'row',
           gap: theme.spacing.xs,
           justifyContent: 'center',
-          minWidth: 86,
+          minWidth: 92,
           paddingHorizontal: theme.spacing.sm,
           paddingVertical: theme.spacing.xs,
         },
-        booksPanel: {
+        bookPanel: {
           backgroundColor: theme.colors.surfaceAlt,
           borderColor: theme.colors.border,
           borderRadius: theme.borderRadii.lg,
@@ -127,18 +178,14 @@ export function ValuebetRow({ row }: ValuebetRowProps): React.ReactElement {
           gap: theme.spacing.sm,
           padding: theme.spacing.md,
         },
-        booksRow: {
+        bookRow: {
           alignItems: 'center',
+          backgroundColor: theme.colors.surface,
+          borderRadius: theme.borderRadii.md,
           flexDirection: 'row',
           justifyContent: 'space-between',
-        },
-        booksTag: {
-          backgroundColor: theme.colors.surface,
-          borderColor: theme.colors.border,
-          borderRadius: theme.borderRadii.pill,
-          borderWidth: 1,
-          paddingHorizontal: theme.spacing.sm,
-          paddingVertical: 4,
+          paddingHorizontal: theme.spacing.md,
+          paddingVertical: theme.spacing.sm,
         },
         card: {
           backgroundColor: theme.colors.surface,
@@ -146,40 +193,84 @@ export function ValuebetRow({ row }: ValuebetRowProps): React.ReactElement {
           borderRadius: theme.borderRadii.xl,
           borderWidth: 1,
           gap: theme.spacing.md,
-          paddingHorizontal: theme.spacing.lg,
-          paddingVertical: theme.spacing.md,
+          overflow: 'hidden',
+          padding: theme.spacing.md,
         },
-        header: {
-          alignItems: 'flex-start',
-          flexDirection: 'row',
+        content: {
+          flex: 1,
           gap: theme.spacing.md,
-          justifyContent: 'space-between',
+          minWidth: 0,
         },
-        meta: {
+        fixtureFallback: {
+          marginTop: theme.spacing.xs,
+        },
+        flag: {
+          borderColor: theme.colors.border,
+          borderRadius: 3,
+          borderWidth: 1,
+          height: 13,
+          width: 19,
+        },
+        flagPlaceholder: {
+          backgroundColor: theme.colors.surfaceAlt,
+          borderColor: theme.colors.border,
+          borderRadius: 3,
+          borderWidth: 1,
+          height: 13,
+          width: 19,
+        },
+        line: {
+          backgroundColor: theme.colors.divider,
+          height: 1,
+          marginLeft: 15,
+          width: 26,
+        },
+        metaItem: {
+          alignItems: 'center',
+          flexDirection: 'row',
           gap: theme.spacing.xs,
         },
-        metaLine: {
+        metaRow: {
           alignItems: 'center',
           flexDirection: 'row',
           flexWrap: 'wrap',
           gap: theme.spacing.sm,
         },
-        quoteColumn: {
+        oddPanel: {
           alignItems: 'flex-end',
           gap: theme.spacing.sm,
-          minWidth: 86,
+          minWidth: 94,
         },
-        subtitlePill: {
-          backgroundColor: theme.colors.surfaceAlt,
+        oddValue: {
+          backgroundColor: theme.colors.accentSoft,
+          borderColor: theme.colors.glassBorder,
+          borderRadius: theme.borderRadii.lg,
+          borderWidth: 1,
+          minWidth: 86,
+          paddingHorizontal: theme.spacing.md,
+          paddingVertical: theme.spacing.sm,
+        },
+        playableTag: {
+          backgroundColor: theme.colors.accentSoft,
+          borderRadius: theme.borderRadii.pill,
+          paddingHorizontal: theme.spacing.sm,
+          paddingVertical: 3,
+        },
+        retryButton: {
+          alignSelf: 'flex-start',
           borderColor: theme.colors.border,
           borderRadius: theme.borderRadii.pill,
           borderWidth: 1,
-          paddingHorizontal: theme.spacing.sm,
-          paddingVertical: 4,
+          paddingHorizontal: theme.spacing.md,
+          paddingVertical: theme.spacing.xs,
         },
-        teamLine: {
-          alignItems: 'center',
+        rowTop: {
+          alignItems: 'flex-start',
           flexDirection: 'row',
+          gap: theme.spacing.md,
+          justifyContent: 'space-between',
+        },
+        titleStack: {
           gap: theme.spacing.xs,
         },
       }),
@@ -188,63 +279,108 @@ export function ValuebetRow({ row }: ValuebetRowProps): React.ReactElement {
 
   const fixtureLabel = resolveWinAiFixtureLabel(row);
   const marketLabel = resolveWinAiMarketLabel(row);
-  const selectionLabel = resolveWinAiSelectionLabel(row);
+  const selectionLabel = resolveWinAiSelectionBaseLabel(row.selectionKey);
   const leagueLabel = row.leagueName ?? `League #${row.leagueId ?? '-'}`;
   const dateLabel = formatWinAiShortDate(row.kickoffAt ?? row.createdAt);
+  const timeLabel = formatWinAiTime(row.kickoffAt ?? row.createdAt);
   const BookIcon = expanded ? ChevronUp : ChevronDown;
+  const hasTeamTitle = Boolean(row.homeTeam || row.awayTeam);
+  const openMatch = () => {
+    router.push(`/match/${row.fixtureId}`);
+  };
+  const bookButtonLabel =
+    quotesStatus === 'loading'
+      ? hw('bookmakers.loadingShort', 'Cerco')
+      : expanded
+        ? hw('bookmakers.close', 'Chiudi')
+        : quotesStatus === 'ready' && quotes.length > 0
+          ? hw('bookmakers.count', '{{count}} book', { count: quotes.length })
+          : hw('bookmakers.open', 'Book');
 
   return (
     <View style={styles.card}>
-      <View style={styles.header}>
-        <View style={[styles.meta, { flex: 1, minWidth: 0 }]}>
-          <View style={styles.teamLine}>
-            <TeamBadge label={row.homeTeam} logo={row.homeTeamLogo} />
-            <TeamBadge label={row.awayTeam} logo={row.awayTeamLogo} />
-            <AppText variant="caption">{`${leagueLabel} • ${dateLabel}`}</AppText>
-          </View>
-
-          <AppText numberOfLines={2} variant="label">
-            {fixtureLabel}
-          </AppText>
-
-          <View style={styles.metaLine}>
-            <AppText numberOfLines={1} variant="caption">
-              {marketLabel}
-            </AppText>
-            <View style={styles.subtitlePill}>
-              <AppText variant="caption">{selectionLabel}</AppText>
+      <View style={styles.rowTop}>
+        <View style={styles.content}>
+          <View style={styles.metaRow}>
+            {row.leagueCountryFlag ? (
+              <Image
+                source={{ uri: row.leagueCountryFlag }}
+                style={styles.flag}
+                contentFit="cover"
+              />
+            ) : (
+              <View style={styles.flagPlaceholder} />
+            )}
+            <AppText variant="caption">{leagueLabel}</AppText>
+            <View style={styles.metaItem}>
+              <Clock3 size={13} color={theme.colors.textMuted} />
+              <AppText variant="caption">{`${dateLabel} · ${timeLabel}`}</AppText>
             </View>
           </View>
+
+          <View style={styles.titleStack}>
+            <TeamTitleRow label={row.homeTeam} logo={row.homeTeamLogo} onPress={openMatch} />
+            {row.homeTeam && row.awayTeam ? <View style={styles.line} /> : null}
+            <TeamTitleRow label={row.awayTeam} logo={row.awayTeamLogo} onPress={openMatch} />
+            {!hasTeamTitle ? (
+              <Pressable
+                accessibilityRole="button"
+                onPress={openMatch}
+                style={styles.fixtureFallback}
+              >
+                <AppText numberOfLines={2} variant="label">
+                  {fixtureLabel}
+                </AppText>
+              </Pressable>
+            ) : null}
+          </View>
+
+          <WinAiBetTerms market={marketLabel} selection={selectionLabel} total={row.total} />
         </View>
 
-        <View style={styles.quoteColumn}>
-          <AppText variant="sectionTitle">{formatWinAiOdds(row.odd)}</AppText>
+        <View style={styles.oddPanel}>
+          <View style={styles.oddValue}>
+            <AppText variant="caption">{hw('bookmakers.odd', 'Quota')}</AppText>
+            <AppText variant="label" style={{ color: theme.colors.accent }}>
+              {formatWinAiOdds(row.odd)}
+            </AppText>
+          </View>
 
           <Pressable
             accessibilityRole="button"
             onPress={() => setExpanded((current) => !current)}
-            style={styles.booksButton}
+            style={styles.bookButton}
           >
-            <AppText variant="caption">
-              {expanded
-                ? hw('bookmakers.close', 'Chiudi')
-                : quotesStatus === 'ready' && quotes.length > 0
-                  ? hw('bookmakers.count', '{{count}} book', { count: quotes.length })
-                  : hw('bookmakers.open', 'Book')}
-            </AppText>
-            <BookIcon size={16} color={theme.colors.textSecondary} />
+            {quotesStatus === 'loading' ? (
+              <ActivityIndicator size="small" color={theme.colors.textSecondary} />
+            ) : (
+              <Store size={15} color={theme.colors.textSecondary} />
+            )}
+            <AppText variant="caption">{bookButtonLabel}</AppText>
+            {quotesStatus !== 'loading' ? (
+              <BookIcon size={15} color={theme.colors.textSecondary} />
+            ) : null}
           </Pressable>
         </View>
       </View>
 
       {expanded ? (
-        <View style={styles.booksPanel}>
+        <View style={styles.bookPanel}>
           {quotesStatus === 'loading' ? (
             <AppText variant="caption">{hw('bookmakers.loading', 'Caricamento quote...')}</AppText>
           ) : quotesStatus === 'error' ? (
-            <AppText variant="caption">
-              {hw('bookmakers.error', 'Le quote bookmaker non sono disponibili.')}
-            </AppText>
+            <>
+              <AppText variant="caption">
+                {hw('bookmakers.error', 'Le quote bookmaker non sono disponibili.')}
+              </AppText>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => setQuotesStatus('idle')}
+                style={styles.retryButton}
+              >
+                <AppText variant="label">{hw('bookmakers.retry', 'Riprova')}</AppText>
+              </Pressable>
+            </>
           ) : quotes.length === 0 ? (
             <AppText variant="caption">
               {hw('bookmakers.empty', 'Nessun bookmaker disponibile per questa quota.')}
@@ -255,7 +391,7 @@ export function ValuebetRow({ row }: ValuebetRowProps): React.ReactElement {
                 row.odd !== null && row.odd !== undefined ? quote.value >= row.odd - 0.001 : false;
 
               return (
-                <View key={quote.id} style={styles.booksRow}>
+                <View key={quote.id} style={styles.bookRow}>
                   <View>
                     <AppText variant="label">{quote.bookmakerName}</AppText>
                     {quote.line !== null && quote.line !== undefined ? (
@@ -268,7 +404,7 @@ export function ValuebetRow({ row }: ValuebetRowProps): React.ReactElement {
                   <View style={{ alignItems: 'flex-end', gap: theme.spacing.xs }}>
                     <AppText variant="label">{formatWinAiOdds(quote.value)}</AppText>
                     {isPlayable ? (
-                      <View style={styles.booksTag}>
+                      <View style={styles.playableTag}>
                         <AppText variant="caption">
                           {hw('bookmakers.playable', 'Giocabile')}
                         </AppText>

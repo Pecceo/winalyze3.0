@@ -72,6 +72,11 @@ export function BankrollInsightsPanel({
         value: formatWinAiPercent(selectedSummary.yield),
       },
       {
+        key: 'roi',
+        label: hw('metrics.roi', 'ROI'),
+        value: formatWinAiPercent(selectedSummary.roi),
+      },
+      {
         key: 'settled',
         label: hw('metrics.settled', 'Bets settle'),
         value: String(selectedSummary.betsSettled),
@@ -83,27 +88,6 @@ export function BankrollInsightsPanel({
   const styles = useMemo(
     () =>
       StyleSheet.create({
-        explainer: {
-          backgroundColor: theme.colors.surface,
-          borderColor: theme.colors.border,
-          borderRadius: theme.borderRadii.xl,
-          borderWidth: 1,
-          gap: theme.spacing.md,
-          padding: theme.spacing.lg,
-        },
-        explainerPill: {
-          backgroundColor: theme.colors.surfaceAlt,
-          borderColor: theme.colors.border,
-          borderRadius: theme.borderRadii.pill,
-          borderWidth: 1,
-          paddingHorizontal: theme.spacing.sm,
-          paddingVertical: theme.spacing.xs,
-        },
-        explainerPoints: {
-          flexDirection: 'row',
-          flexWrap: 'wrap',
-          gap: theme.spacing.sm,
-        },
         metricCell: {
           backgroundColor: theme.colors.surface,
           borderColor: theme.colors.border,
@@ -130,28 +114,6 @@ export function BankrollInsightsPanel({
 
   return (
     <View style={styles.stack}>
-      <View style={styles.explainer}>
-        <AppText variant="sectionTitle">{hw('bankroll.title', 'Bankroll operativo')}</AppText>
-        <AppText variant="bodyMuted">
-          {hw(
-            'bankroll.subtitle',
-            'Confronta stake fisso e stake proporzionale sulla stessa base dati: quote calibrate, storico settle e lettura immediata della progressione.',
-          )}
-        </AppText>
-
-        <View style={styles.explainerPoints}>
-          {[
-            hw('bankroll.point.calibrated', 'Quote calibrate'),
-            hw('bankroll.point.history', 'Storico settle'),
-            hw('bankroll.point.compare', 'Confronto Flat vs Stake'),
-          ].map((point) => (
-            <View key={point} style={styles.explainerPill}>
-              <AppText variant="caption">{point}</AppText>
-            </View>
-          ))}
-        </View>
-      </View>
-
       <View style={styles.strategyHeader}>
         <StrategyToggle value={strategy} onChange={setStrategy} />
         <AppText variant="caption">
@@ -167,6 +129,8 @@ export function BankrollInsightsPanel({
         </AppText>
       </View>
 
+      <BankrollTrendChart accentColor={accentColor} series={selectedSeries} />
+
       <View style={styles.metricsGrid}>
         {metrics.map((metric) => (
           <View key={metric.key} style={styles.metricCell}>
@@ -175,8 +139,6 @@ export function BankrollInsightsPanel({
           </View>
         ))}
       </View>
-
-      <BankrollTrendChart accentColor={accentColor} series={selectedSeries} />
 
       <BankrollBetsList
         items={bets}

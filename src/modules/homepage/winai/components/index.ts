@@ -7,5 +7,6 @@ export { StrategyToggle } from './StrategyToggle';
 export { ValuebetControls } from './ValuebetControls';
 export { ValuebetList } from './ValuebetList';
 export { ValuebetRow } from './ValuebetRow';
+export { WinAiBetTerms } from './WinAiBetTerms';
 export { WinAiWorkspaceTabs } from './WinAiWorkspaceTabs';
 export type { WinAiWorkspaceTab } from './WinAiWorkspaceTabs';

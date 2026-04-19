@@ -24,6 +24,7 @@ export const WinAiValuebetRowSchema = z.object({
   awayTeamLogo: z.string().nullable().optional().default(null),
   leagueName: z.string().nullable(),
   leagueLogo: z.string().nullable().optional().default(null),
+  leagueCountryFlag: z.string().nullable().optional(),
   marketLabel: z.string().nullable(),
   calibrationRunId: z.number().int().nullable(),
   modelProbability: z.number().nullable(),

@@ -1,5 +1,13 @@
-/* eslint-disable react-native/no-raw-text, react-native/no-unused-styles */
-import { Check, ChevronDown } from 'lucide-react-native';
+/* eslint-disable react-native/no-unused-styles */
+import {
+  ArrowUpDown,
+  Check,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Filter,
+  RotateCcw,
+} from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
@@ -18,6 +26,9 @@ type Option<T extends string> = {
   label: string;
 };
 
+type FilterCategory = 'league' | 'odds' | 'time';
+type OpenMenu = 'filter' | 'sort' | null;
+
 type ValuebetControlsProps = {
   hasActiveFilters: boolean;
   league: WinAiLeagueFilter;
@@ -30,58 +41,51 @@ type ValuebetControlsProps = {
   onTimeRangeChange: (value: WinAiTimeRangeFilter) => void;
   sort: WinAiValuebetSort;
   timeRange: WinAiTimeRangeFilter;
-  totalMatching: number;
-  totalVisible: number;
 };
 
-type OpenMenu = 'league' | 'odds' | 'sort' | 'time' | null;
-
-function FilterTrigger({
-  active,
-  label,
-  onPress,
-  value,
-}: {
+type MenuButtonProps = {
   active: boolean;
+  icon: React.ReactElement;
   label: string;
   onPress: () => void;
   value: string;
-}) {
+};
+
+function MenuButton({ active, icon, label, onPress, value }: MenuButtonProps) {
   const theme = useAppTheme();
   const styles = useMemo(
     () =>
       StyleSheet.create({
-        trigger: {
+        button: {
+          alignItems: 'center',
           backgroundColor: active ? theme.colors.surface : theme.colors.surfaceAlt,
           borderColor: active ? theme.colors.accent : theme.colors.border,
-          borderRadius: theme.borderRadii.lg,
+          borderRadius: theme.borderRadii.pill,
           borderWidth: 1,
-          gap: theme.spacing.xs,
-          minWidth: '48%',
+          flexDirection: 'row',
+          gap: theme.spacing.sm,
+          minHeight: 46,
           paddingHorizontal: theme.spacing.md,
           paddingVertical: theme.spacing.sm,
         },
-        triggerRow: {
-          alignItems: 'center',
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-        },
-        valueText: {
+        copy: {
           flex: 1,
+          minWidth: 0,
         },
       }),
     [active, theme],
   );
 
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={styles.trigger}>
-      <AppText variant="caption">{label}</AppText>
-      <View style={styles.triggerRow}>
-        <AppText numberOfLines={1} variant="label" style={styles.valueText}>
+    <Pressable accessibilityRole="button" onPress={onPress} style={styles.button}>
+      {icon}
+      <View style={styles.copy}>
+        <AppText variant="caption">{label}</AppText>
+        <AppText numberOfLines={1} variant="label">
           {value}
         </AppText>
-        <ChevronDown size={16} color={theme.colors.textSecondary} />
       </View>
+      <ChevronDown size={16} color={theme.colors.textSecondary} />
     </Pressable>
   );
 }
@@ -98,11 +102,10 @@ export function ValuebetControls({
   onTimeRangeChange,
   sort,
   timeRange,
-  totalMatching,
-  totalVisible,
 }: ValuebetControlsProps): React.ReactElement {
   const theme = useAppTheme();
   const [openMenu, setOpenMenu] = useState<OpenMenu>(null);
+  const [activeCategory, setActiveCategory] = useState<FilterCategory | null>(null);
 
   const timeOptions = useMemo<Option<WinAiTimeRangeFilter>[]>(
     () => [
@@ -128,8 +131,8 @@ export function ValuebetControls({
 
   const sortOptions = useMemo<Option<WinAiValuebetSort>[]>(
     () => [
-      { key: 'date_desc', label: hw('filter.sort.date_desc', 'Più recenti') },
-      { key: 'date_asc', label: hw('filter.sort.date_asc', 'Meno recenti') },
+      { key: 'kickoff_near', label: hw('filter.sort.kickoff_near', 'Più recenti') },
+      { key: 'date_desc', label: hw('filter.sort.date_desc', 'Meno recenti') },
       { key: 'odd_desc', label: hw('filter.sort.odd_desc', 'Quota più alta') },
       { key: 'odd_asc', label: hw('filter.sort.odd_asc', 'Quota più bassa') },
     ],
@@ -147,56 +150,73 @@ export function ValuebetControls({
     [leagues],
   );
 
-  const menuContent = useMemo(() => {
-    if (openMenu === 'league') {
+  const categoryMeta = useMemo(
+    () =>
+      ({
+        league: {
+          label: hw('filter.league.label', 'Campionato'),
+          value: leagueOptions.find((option) => option.key === league)?.label ?? league,
+        },
+        time: {
+          label: hw('filter.time.label', 'Periodo'),
+          value:
+            timeOptions.find((option) => option.key === timeRange)?.label ?? timeOptions[0].label,
+        },
+        odds: {
+          label: hw('filter.odds.label', 'Quota'),
+          value:
+            oddsOptions.find((option) => option.key === oddsRange)?.label ?? oddsOptions[0].label,
+        },
+      }) satisfies Record<FilterCategory, { label: string; value: string }>,
+    [league, leagueOptions, oddsOptions, oddsRange, timeOptions, timeRange],
+  );
+
+  const sortValue =
+    sortOptions.find((option) => option.key === sort)?.label ?? sortOptions[0].label;
+
+  const activeFilterSummary = hasActiveFilters
+    ? hw('filter.active', 'Filtri attivi')
+    : hw('filter.placeholder', 'Campionato, periodo, quota');
+
+  const selectedOptions = useMemo(() => {
+    if (activeCategory === 'league') {
       return {
-        label: hw('filter.league.label', 'Campionato'),
+        label: categoryMeta.league.label,
         options: leagueOptions,
         selectedKey: league,
         onSelect: (value: string) => onLeagueChange(value),
       };
     }
 
-    if (openMenu === 'time') {
+    if (activeCategory === 'time') {
       return {
-        label: hw('filter.time.label', 'Periodo'),
+        label: categoryMeta.time.label,
         options: timeOptions,
         selectedKey: timeRange,
         onSelect: (value: string) => onTimeRangeChange(value as WinAiTimeRangeFilter),
       };
     }
 
-    if (openMenu === 'odds') {
+    if (activeCategory === 'odds') {
       return {
-        label: hw('filter.odds.label', 'Quota'),
+        label: categoryMeta.odds.label,
         options: oddsOptions,
         selectedKey: oddsRange,
         onSelect: (value: string) => onOddsRangeChange(value as WinAiOddsRangeFilter),
       };
     }
 
-    if (openMenu === 'sort') {
-      return {
-        label: hw('filter.sort.label', 'Ordina'),
-        options: sortOptions,
-        selectedKey: sort,
-        onSelect: (value: string) => onSortChange(value as WinAiValuebetSort),
-      };
-    }
-
     return null;
   }, [
+    activeCategory,
+    categoryMeta,
     league,
     leagueOptions,
     oddsOptions,
     oddsRange,
     onLeagueChange,
     onOddsRangeChange,
-    onSortChange,
     onTimeRangeChange,
-    openMenu,
-    sort,
-    sortOptions,
     timeOptions,
     timeRange,
   ]);
@@ -204,138 +224,205 @@ export function ValuebetControls({
   const styles = useMemo(
     () =>
       StyleSheet.create({
-        card: {
+        actionSlot: {
+          flex: 1,
+        },
+        actions: {
+          flexDirection: 'row',
+          gap: theme.spacing.sm,
+        },
+        categoryItem: {
+          alignItems: 'center',
+          borderRadius: theme.borderRadii.lg,
+          flexDirection: 'row',
+          gap: theme.spacing.sm,
+          justifyContent: 'space-between',
+          paddingHorizontal: theme.spacing.md,
+          paddingVertical: theme.spacing.md,
+        },
+        categoryText: {
+          flex: 1,
+          minWidth: 0,
+        },
+        menuCard: {
           backgroundColor: theme.colors.surface,
           borderColor: theme.colors.border,
           borderRadius: theme.borderRadii.xl,
           borderWidth: 1,
-          gap: theme.spacing.lg,
-          padding: theme.spacing.lg,
-        },
-        controlsGrid: {
-          flexDirection: 'row',
-          flexWrap: 'wrap',
-          gap: theme.spacing.sm,
-        },
-        header: {
-          alignItems: 'center',
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-        },
-        menuCard: {
-          backgroundColor: theme.colors.surfaceAlt,
-          borderColor: theme.colors.border,
-          borderRadius: theme.borderRadii.xl,
-          borderWidth: 1,
-          maxHeight: 280,
+          maxHeight: 340,
           padding: theme.spacing.sm,
         },
-        menuItem: {
+        menuHeader: {
+          alignItems: 'center',
+          flexDirection: 'row',
+          gap: theme.spacing.sm,
+          justifyContent: 'space-between',
+          paddingHorizontal: theme.spacing.sm,
+          paddingVertical: theme.spacing.sm,
+        },
+        optionItem: {
           alignItems: 'center',
           borderRadius: theme.borderRadii.lg,
           flexDirection: 'row',
           justifyContent: 'space-between',
           paddingHorizontal: theme.spacing.md,
-          paddingVertical: theme.spacing.sm,
+          paddingVertical: theme.spacing.md,
         },
-        reset: {
-          backgroundColor: theme.colors.surfaceAlt,
-          borderColor: theme.colors.border,
-          borderRadius: theme.borderRadii.pill,
-          borderWidth: 1,
-          paddingHorizontal: theme.spacing.md,
+        resetButton: {
+          alignItems: 'center',
+          flexDirection: 'row',
+          gap: theme.spacing.xs,
+          paddingHorizontal: theme.spacing.sm,
           paddingVertical: theme.spacing.xs,
+        },
+        stack: {
+          gap: theme.spacing.sm,
         },
       }),
     [theme],
   );
 
-  const leagueValue =
-    leagueOptions.find((option) => option.key === league)?.label ?? leagueOptions[0].label;
-  const timeValue =
-    timeOptions.find((option) => option.key === timeRange)?.label ?? timeOptions[0].label;
-  const oddsValue =
-    oddsOptions.find((option) => option.key === oddsRange)?.label ?? oddsOptions[0].label;
-  const sortValue =
-    sortOptions.find((option) => option.key === sort)?.label ?? sortOptions[0].label;
-
   return (
-    <View style={styles.card}>
-      <View style={styles.header}>
-        <View>
-          <AppText variant="sectionTitle">
-            {`${totalVisible}${totalMatching > totalVisible ? ` / ${totalMatching}` : ''}`}
-          </AppText>
-          <AppText variant="caption">{hw('list.title', 'Valuebet pending')}</AppText>
+    <View style={styles.stack}>
+      <View style={styles.actions}>
+        <View style={styles.actionSlot}>
+          <MenuButton
+            active={openMenu === 'filter' || hasActiveFilters}
+            icon={<Filter size={17} color={theme.colors.textSecondary} />}
+            label={hw('filter.action', 'Filtro')}
+            onPress={() => {
+              setOpenMenu((current) => (current === 'filter' ? null : 'filter'));
+              setActiveCategory(null);
+            }}
+            value={activeFilterSummary}
+          />
         </View>
-        {hasActiveFilters ? (
-          <Pressable accessibilityRole="button" onPress={onReset} style={styles.reset}>
-            <AppText variant="label">{hw('filter.reset', 'Reset filtri')}</AppText>
-          </Pressable>
-        ) : null}
+
+        <View style={styles.actionSlot}>
+          <MenuButton
+            active={openMenu === 'sort' || sort !== 'kickoff_near'}
+            icon={<ArrowUpDown size={17} color={theme.colors.textSecondary} />}
+            label={hw('filter.sort.label', 'Ordina')}
+            onPress={() => {
+              setOpenMenu((current) => (current === 'sort' ? null : 'sort'));
+              setActiveCategory(null);
+            }}
+            value={sortValue}
+          />
+        </View>
       </View>
 
-      <View style={styles.controlsGrid}>
-        <FilterTrigger
-          active={openMenu === 'league'}
-          label={hw('filter.league.label', 'Campionato')}
-          onPress={() => setOpenMenu((current) => (current === 'league' ? null : 'league'))}
-          value={leagueValue}
-        />
-        <FilterTrigger
-          active={openMenu === 'time'}
-          label={hw('filter.time.label', 'Periodo')}
-          onPress={() => setOpenMenu((current) => (current === 'time' ? null : 'time'))}
-          value={timeValue}
-        />
-        <FilterTrigger
-          active={openMenu === 'odds'}
-          label={hw('filter.odds.label', 'Quota')}
-          onPress={() => setOpenMenu((current) => (current === 'odds' ? null : 'odds'))}
-          value={oddsValue}
-        />
-        <FilterTrigger
-          active={openMenu === 'sort'}
-          label={hw('filter.sort.label', 'Ordina')}
-          onPress={() => setOpenMenu((current) => (current === 'sort' ? null : 'sort'))}
-          value={sortValue}
-        />
-      </View>
-
-      {menuContent ? (
+      {openMenu === 'filter' ? (
         <View style={styles.menuCard}>
-          <AppText variant="caption" style={{ marginBottom: theme.spacing.sm }}>
-            {menuContent.label}
-          </AppText>
-          <ScrollView showsVerticalScrollIndicator={false}>
-            {menuContent.options.map((option) => {
-              const selected = option.key === menuContent.selectedKey;
-              return (
+          {selectedOptions ? (
+            <>
+              <View style={styles.menuHeader}>
                 <Pressable
-                  key={option.key}
                   accessibilityRole="button"
-                  onPress={() => {
-                    menuContent.onSelect(option.key);
-                    setOpenMenu(null);
-                  }}
-                  style={[
-                    styles.menuItem,
-                    selected ? { backgroundColor: theme.colors.surface } : null,
-                  ]}
+                  onPress={() => setActiveCategory(null)}
+                  style={styles.resetButton}
                 >
-                  <AppText
-                    variant="label"
-                    style={{
-                      color: selected ? theme.colors.textPrimary : theme.colors.textSecondary,
-                    }}
-                  >
-                    {option.label}
-                  </AppText>
-                  {selected ? <Check color={theme.colors.accent} size={16} /> : null}
+                  <ChevronLeft size={16} color={theme.colors.textSecondary} />
+                  <AppText variant="label">{selectedOptions.label}</AppText>
                 </Pressable>
-              );
-            })}
-          </ScrollView>
+              </View>
+
+              <ScrollView showsVerticalScrollIndicator={false}>
+                {selectedOptions.options.map((option) => {
+                  const selected = option.key === selectedOptions.selectedKey;
+                  return (
+                    <Pressable
+                      key={option.key}
+                      accessibilityRole="button"
+                      onPress={() => {
+                        selectedOptions.onSelect(option.key);
+                        setActiveCategory(null);
+                      }}
+                      style={[
+                        styles.optionItem,
+                        selected ? { backgroundColor: theme.colors.surfaceAlt } : null,
+                      ]}
+                    >
+                      <AppText
+                        variant="label"
+                        style={{
+                          color: selected ? theme.colors.textPrimary : theme.colors.textSecondary,
+                        }}
+                      >
+                        {option.label}
+                      </AppText>
+                      {selected ? <Check color={theme.colors.accent} size={16} /> : null}
+                    </Pressable>
+                  );
+                })}
+              </ScrollView>
+            </>
+          ) : (
+            <>
+              <View style={styles.menuHeader}>
+                <AppText variant="label">{hw('filter.category', 'Categoria')}</AppText>
+                {hasActiveFilters ? (
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={onReset}
+                    style={styles.resetButton}
+                  >
+                    <RotateCcw size={14} color={theme.colors.textSecondary} />
+                    <AppText variant="caption">{hw('filter.reset', 'Reset')}</AppText>
+                  </Pressable>
+                ) : null}
+              </View>
+
+              {(['league', 'time', 'odds'] as FilterCategory[]).map((category) => (
+                <Pressable
+                  key={category}
+                  accessibilityRole="button"
+                  onPress={() => setActiveCategory(category)}
+                  style={styles.categoryItem}
+                >
+                  <View style={styles.categoryText}>
+                    <AppText variant="label">{categoryMeta[category].label}</AppText>
+                    <AppText numberOfLines={1} variant="caption">
+                      {categoryMeta[category].value}
+                    </AppText>
+                  </View>
+                  <ChevronRight size={16} color={theme.colors.textSecondary} />
+                </Pressable>
+              ))}
+            </>
+          )}
+        </View>
+      ) : null}
+
+      {openMenu === 'sort' ? (
+        <View style={styles.menuCard}>
+          {sortOptions.map((option) => {
+            const selected = option.key === sort;
+            return (
+              <Pressable
+                key={option.key}
+                accessibilityRole="button"
+                onPress={() => {
+                  onSortChange(option.key);
+                  setOpenMenu(null);
+                }}
+                style={[
+                  styles.optionItem,
+                  selected ? { backgroundColor: theme.colors.surfaceAlt } : null,
+                ]}
+              >
+                <AppText
+                  variant="label"
+                  style={{
+                    color: selected ? theme.colors.textPrimary : theme.colors.textSecondary,
+                  }}
+                >
+                  {option.label}
+                </AppText>
+                {selected ? <Check color={theme.colors.accent} size={16} /> : null}
+              </Pressable>
+            );
+          })}
         </View>
       ) : null}
     </View>

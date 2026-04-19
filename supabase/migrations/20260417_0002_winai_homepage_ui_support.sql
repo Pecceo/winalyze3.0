@@ -48,6 +48,7 @@ as $$
       away_team.logo as "awayTeamLogo",
       leagues.name as "leagueName",
       leagues.logo as "leagueLogo",
+      countries.flag_image as "leagueCountryFlag",
       coalesce(markets.name, ai.market_key) as "marketLabel",
       nullif(trim(concat_ws(' vs ', home_team.name, away_team.name)), '') as "fixtureLabel"
     from public.prediction_ai ai
@@ -61,6 +62,8 @@ as $$
       on away_team.id = fixtures.away_team_id
     left join public.leagues leagues
       on leagues.id = ai.league_id
+    left join public.countries countries
+      on countries.id = leagues.country
     left join public.markets markets
       on markets.id = ai.market_id
     where public.winai_normalize_outcome(to_jsonb(ai)->>'is_winning') = 'pending'
@@ -132,9 +135,10 @@ as $$
             'awayTeam', page."awayTeam",
             'homeTeamLogo', page."homeTeamLogo",
             'awayTeamLogo', page."awayTeamLogo",
-            'leagueName', page."leagueName",
-            'leagueLogo', page."leagueLogo",
-            'marketLabel', page."marketLabel"
+          'leagueName', page."leagueName",
+          'leagueLogo', page."leagueLogo",
+          'leagueCountryFlag', page."leagueCountryFlag",
+          'marketLabel', page."marketLabel"
           )
           order by page.sort_ms desc, page.id desc
         )

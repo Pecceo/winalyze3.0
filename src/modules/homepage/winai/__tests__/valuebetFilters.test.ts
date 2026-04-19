@@ -62,4 +62,25 @@ describe('winai valuebet filters', () => {
 
     expect(filtered.map((row) => row.id)).toEqual(['b']);
   });
+
+  it('sorts by kickoff closest to the current time by default', () => {
+    const rows = [
+      makeRow({ id: 'late', kickoffAt: '2026-04-17T20:00:00.000Z' }),
+      makeRow({ id: 'near', kickoffAt: '2026-04-17T12:10:00.000Z' }),
+      makeRow({ id: 'past', kickoffAt: '2026-04-17T11:30:00.000Z' }),
+    ];
+
+    const filtered = filterWinAiValuebets(
+      rows,
+      {
+        league: 'all',
+        timeRange: 'all',
+        oddsRange: 'all',
+        sort: 'kickoff_near',
+      },
+      Date.parse('2026-04-17T12:06:00.000Z'),
+    );
+
+    expect(filtered.map((row) => row.id)).toEqual(['near', 'past', 'late']);
+  });
 });

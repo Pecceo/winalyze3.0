@@ -3,7 +3,7 @@ import type { WinAiValuebetRow } from './schemas';
 export type WinAiLeagueFilter = 'all' | string;
 export type WinAiTimeRangeFilter = 'all' | '24h' | '3d' | '7d' | '30d';
 export type WinAiOddsRangeFilter = 'all' | 'lt_180' | '180_220' | '220_300' | 'gte_300';
-export type WinAiValuebetSort = 'date_desc' | 'date_asc' | 'odd_desc' | 'odd_asc';
+export type WinAiValuebetSort = 'kickoff_near' | 'date_desc' | 'date_asc' | 'odd_desc' | 'odd_asc';
 
 export type WinAiValuebetFilterState = {
   league: WinAiLeagueFilter;
@@ -79,6 +79,24 @@ function compareByOdd(left: WinAiValuebetRow, right: WinAiValuebetRow): number {
   return compareByDate(left, right);
 }
 
+function compareByNearestKickoff(
+  left: WinAiValuebetRow,
+  right: WinAiValuebetRow,
+  nowMs: number,
+): number {
+  const leftDate = resolveWinAiValuebetDateMs(left);
+  const rightDate = resolveWinAiValuebetDateMs(right);
+
+  if (leftDate === null && rightDate === null) return left.id.localeCompare(right.id);
+  if (leftDate === null) return 1;
+  if (rightDate === null) return -1;
+
+  const leftDistance = Math.abs(leftDate - nowMs);
+  const rightDistance = Math.abs(rightDate - nowMs);
+  if (leftDistance !== rightDistance) return leftDistance - rightDistance;
+  return leftDate - rightDate;
+}
+
 export function listWinAiLeagues(rows: WinAiValuebetRow[]): string[] {
   const leagues = new Set<string>();
   for (const row of rows) {
@@ -104,6 +122,7 @@ export function filterWinAiValuebets(
   );
 
   filtered.sort((left, right) => {
+    if (state.sort === 'kickoff_near') return compareByNearestKickoff(left, right, nowMs);
     if (state.sort === 'date_asc') return -compareByDate(left, right);
     if (state.sort === 'odd_desc') return compareByOdd(left, right);
     if (state.sort === 'odd_asc') return -compareByOdd(left, right);

@@ -213,6 +213,9 @@ export function normalizeWinAiValuebetRow(raw: unknown): WinAiValuebetRow {
     awayTeamLogo: toNullableString(input.awayTeamLogo ?? input.away_team_logo),
     leagueName: toNullableString(input.leagueName ?? input.league_name),
     leagueLogo: toNullableString(input.leagueLogo ?? input.league_logo),
+    leagueCountryFlag: toNullableString(
+      input.leagueCountryFlag ?? input.league_country_flag ?? input.country_flag,
+    ),
     marketLabel: toNullableString(input.marketLabel ?? input.market_label),
     calibrationRunId: toNullableInt(input.calibrationRunId ?? input.calibration_run_id),
     modelProbability: deriveWinAiModelProbability({

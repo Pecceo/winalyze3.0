@@ -83,6 +83,20 @@ export function formatWinAiShortDate(value: string | null | undefined): string {
   }
 }
 
+export function formatWinAiTime(value: string | null | undefined): string {
+  if (!value) return '-';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '-';
+  try {
+    return new Intl.DateTimeFormat(getLocale(), {
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(date);
+  } catch {
+    return date.toISOString().slice(11, 16);
+  }
+}
+
 export function formatWinAiMonthLabel(value: string | null | undefined): string {
   if (!value) return '-';
   const date = new Date(value);
@@ -109,6 +123,19 @@ export function formatWinAiDayLabel(value: string | null | undefined): string {
   } catch {
     return date.toISOString().slice(0, 10);
   }
+}
+
+export function formatWinAiWeekLabel(value: string | null | undefined): string {
+  if (!value) return hw('bankroll.history.weekUnknown', 'Settimana');
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return hw('bankroll.history.weekUnknown', 'Settimana');
+
+  const utc = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+  const day = utc.getUTCDay() || 7;
+  utc.setUTCDate(utc.getUTCDate() + 4 - day);
+  const yearStart = new Date(Date.UTC(utc.getUTCFullYear(), 0, 1));
+  const week = Math.ceil(((utc.getTime() - yearStart.getTime()) / 86400000 + 1) / 7);
+  return hw('bankroll.history.week', 'Settimana {{week}}', { week });
 }
 
 export function resolveWinAiFixtureLabel(

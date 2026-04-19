@@ -23,7 +23,6 @@ type ValuebetListProps = {
   items: WinAiValuebetRow[];
   loadingMore?: boolean;
   onLoadMore: () => void;
-  totalMatching: number;
 };
 
 export function ValuebetList({
@@ -31,13 +30,12 @@ export function ValuebetList({
   items,
   loadingMore = false,
   onLoadMore,
-  totalMatching,
 }: ValuebetListProps): React.ReactElement {
   const theme = useAppTheme();
   const [league, setLeague] = useState<'all' | string>('all');
   const [timeRange, setTimeRange] = useState<WinAiTimeRangeFilter>('all');
   const [oddsRange, setOddsRange] = useState<WinAiOddsRangeFilter>('all');
-  const [sort, setSort] = useState<WinAiValuebetSort>('date_desc');
+  const [sort, setSort] = useState<WinAiValuebetSort>('kickoff_near');
 
   const leagues = useMemo(() => listWinAiLeagues(items), [items]);
   const filteredItems = useMemo(
@@ -51,8 +49,7 @@ export function ValuebetList({
     }
   }, [league, leagues]);
 
-  const hasActiveFilters =
-    league !== 'all' || timeRange !== 'all' || oddsRange !== 'all' || sort !== 'date_desc';
+  const hasActiveFilters = league !== 'all' || timeRange !== 'all' || oddsRange !== 'all';
 
   const styles = useMemo(
     () =>
@@ -80,7 +77,6 @@ export function ValuebetList({
     setLeague('all');
     setTimeRange('all');
     setOddsRange('all');
-    setSort('date_desc');
   };
 
   return (
@@ -97,8 +93,6 @@ export function ValuebetList({
         onTimeRangeChange={setTimeRange}
         sort={sort}
         timeRange={timeRange}
-        totalMatching={totalMatching}
-        totalVisible={filteredItems.length}
       />
 
       {filteredItems.length === 0 ? (

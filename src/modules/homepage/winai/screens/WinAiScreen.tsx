@@ -165,7 +165,6 @@ export function WinAiScreen(): React.ReactElement {
 
               {activeTab === 'schedina' ? (
                 <SchedinaPanel
-                  candidatesCount={schedina.candidatesCount}
                   errorMessage={schedina.error?.message ?? null}
                   loading={schedina.loading}
                   tickets={schedina.tickets}

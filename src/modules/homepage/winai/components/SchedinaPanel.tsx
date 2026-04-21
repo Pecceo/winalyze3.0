@@ -1,6 +1,6 @@
 /* eslint-disable react-native/no-unused-styles */
 import { useRouter } from 'expo-router';
-import { ArrowUpRight, CircleAlert, ShieldCheck } from 'lucide-react-native';
+import { ArrowUpRight } from 'lucide-react-native';
 import React, { useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -11,7 +11,6 @@ import { hw } from '../i18n/register';
 import {
   formatWinAiDateTime,
   formatWinAiOdds,
-  formatWinAiPercent,
   resolveWinAiFixtureLabel,
   resolveWinAiMarketLabel,
   resolveWinAiSelectionBaseLabel,
@@ -21,7 +20,6 @@ import type { WinAiSchedinaKind, WinAiSchedinaTicket, WinAiValuebetRow } from '.
 import { WinAiBetTerms } from './WinAiBetTerms';
 
 type SchedinaPanelProps = {
-  candidatesCount: number;
   errorMessage?: string | null;
   loading?: boolean;
   tickets: WinAiSchedinaTicket[];
@@ -36,13 +34,16 @@ function resolveSchedinaKindLabel(kind: WinAiSchedinaKind): string {
   return hw('schedina.kind.bomba', 'Bomba');
 }
 
-function SchedinaLegRow({
-  index,
-  row,
-}: {
-  index: number;
-  row: WinAiValuebetRow;
-}): React.ReactElement {
+function resolveSchedinaKindTitle(kind: WinAiSchedinaKind): string {
+  if (kind === 'singola') return `🎯 ${resolveSchedinaKindLabel(kind)}`;
+  if (kind === 'doppia') return `♊ ${resolveSchedinaKindLabel(kind)}`;
+  if (kind === 'tris') return `🔱 ${resolveSchedinaKindLabel(kind)}`;
+  if (kind === 'poker') return `🍀 ${resolveSchedinaKindLabel(kind)}`;
+  if (kind === 'multipla') return `🔗 ${resolveSchedinaKindLabel(kind)}`;
+  return `💥 ${resolveSchedinaKindLabel(kind)}`;
+}
+
+function SchedinaLegRow({ row }: { row: WinAiValuebetRow }): React.ReactElement {
   const router = useRouter();
   const theme = useAppTheme();
   const styles = useMemo(
@@ -55,16 +56,20 @@ function SchedinaLegRow({
         },
         cta: {
           alignItems: 'center',
+          alignSelf: 'flex-start',
           borderColor: theme.colors.border,
           borderRadius: theme.borderRadii.pill,
           borderWidth: 1,
           flexDirection: 'row',
           gap: theme.spacing.xs,
           paddingHorizontal: theme.spacing.sm,
-          paddingVertical: 5,
+          paddingVertical: 4,
+        },
+        date: {
+          color: theme.colors.textMuted,
         },
         fixtureRow: {
-          alignItems: 'center',
+          alignItems: 'flex-start',
           flexDirection: 'row',
           gap: theme.spacing.sm,
           justifyContent: 'space-between',
@@ -73,25 +78,15 @@ function SchedinaLegRow({
           flex: 1,
           minWidth: 0,
         },
-        index: {
-          alignItems: 'center',
-          backgroundColor: theme.colors.surfaceAlt,
-          borderColor: theme.colors.border,
-          borderRadius: theme.borderRadii.pill,
-          borderWidth: 1,
-          height: 26,
-          justifyContent: 'center',
-          width: 26,
-        },
         odd: {
           color: theme.colors.accent,
+          minWidth: 44,
+          textAlign: 'right',
         },
         row: {
-          alignItems: 'flex-start',
-          flexDirection: 'row',
-          gap: theme.spacing.sm,
+          gap: 4,
           minWidth: 0,
-          paddingVertical: theme.spacing.sm,
+          paddingVertical: theme.spacing.xs,
         },
       }),
     [theme],
@@ -99,18 +94,15 @@ function SchedinaLegRow({
 
   return (
     <View style={styles.row}>
-      <View style={styles.index}>
-        <AppText variant="caption">{index + 1}</AppText>
-      </View>
-
       <View style={styles.copy}>
+        <AppText numberOfLines={1} variant="caption" style={styles.date}>
+          {formatWinAiDateTime(row.kickoffAt ?? row.createdAt)}
+        </AppText>
+
         <View style={styles.fixtureRow}>
           <View style={styles.fixtureText}>
-            <AppText numberOfLines={1} variant="label">
+            <AppText numberOfLines={2} variant="label">
               {resolveWinAiFixtureLabel(row)}
-            </AppText>
-            <AppText numberOfLines={1} variant="caption">
-              {formatWinAiDateTime(row.kickoffAt ?? row.createdAt)}
             </AppText>
           </View>
           <AppText variant="label" style={styles.odd}>
@@ -143,92 +135,54 @@ function SchedinaTicketCard({ ticket }: { ticket: WinAiSchedinaTicket }): React.
   const styles = useMemo(
     () =>
       StyleSheet.create({
-        badge: {
-          alignItems: 'center',
-          backgroundColor: isReady ? theme.colors.accentSoft : theme.colors.surfaceAlt,
-          borderRadius: theme.borderRadii.pill,
-          flexDirection: 'row',
-          gap: theme.spacing.xs,
-          paddingHorizontal: theme.spacing.sm,
-          paddingVertical: 4,
-        },
         card: {
           backgroundColor: theme.colors.surface,
           borderColor: theme.colors.border,
-          borderRadius: theme.borderRadii.xl,
+          borderRadius: theme.borderRadii.lg,
           borderWidth: 1,
-          gap: theme.spacing.md,
-          padding: theme.spacing.lg,
+          gap: theme.spacing.sm,
+          paddingHorizontal: theme.spacing.sm,
+          paddingVertical: theme.spacing.sm,
         },
         header: {
           alignItems: 'flex-start',
           flexDirection: 'row',
-          gap: theme.spacing.md,
+          gap: theme.spacing.sm,
           justifyContent: 'space-between',
         },
         legs: {
           borderTopColor: theme.colors.border,
           borderTopWidth: 1,
-          gap: theme.spacing.xs,
+          gap: 2,
           paddingTop: theme.spacing.xs,
         },
-        metric: {
-          flex: 1,
-          minWidth: 92,
-        },
-        metrics: {
-          flexDirection: 'row',
-          flexWrap: 'wrap',
-          gap: theme.spacing.sm,
+        odd: {
+          color: theme.colors.accent,
+          fontSize: 20,
+          lineHeight: 24,
+          minWidth: 64,
+          textAlign: 'right',
         },
         title: {
           flex: 1,
-          gap: theme.spacing.xs,
           minWidth: 0,
         },
       }),
     [isReady, theme],
   );
 
-  const statusColor = isReady ? theme.colors.success : theme.colors.warning;
-  const StatusIcon = isReady ? ShieldCheck : CircleAlert;
-
   return (
     <View style={styles.card}>
       <View style={styles.header}>
         <View style={styles.title}>
-          <AppText variant="sectionTitle">{resolveSchedinaKindLabel(ticket.kind)}</AppText>
-          <AppText variant="caption">
-            {hw('schedina.legs.count', '{{current}}/{{required}} selezioni', {
-              current: ticket.legs.length,
-              required: ticket.requiredLegs,
-            })}
+          <AppText numberOfLines={1} variant="sectionTitle">
+            {resolveSchedinaKindTitle(ticket.kind)}
           </AppText>
         </View>
 
-        <View style={styles.badge}>
-          <StatusIcon color={statusColor} size={15} />
-          <AppText variant="caption" style={{ color: statusColor }}>
-            {isReady
-              ? hw('schedina.status.ready', 'Pronta')
-              : hw('schedina.status.insufficient', 'Parziale')}
-          </AppText>
-        </View>
-      </View>
-
-      <View style={styles.metrics}>
-        <View style={styles.metric}>
-          <AppText variant="caption">{hw('schedina.metric.combinedOdd', 'Quota')}</AppText>
-          <AppText variant="label">{formatWinAiOdds(ticket.combinedOdd)}</AppText>
-        </View>
-        <View style={styles.metric}>
-          <AppText variant="caption">{hw('schedina.metric.probability', 'Stima')}</AppText>
-          <AppText variant="label">{formatWinAiPercent(ticket.ticketProbability)}</AppText>
-        </View>
-        <View style={styles.metric}>
-          <AppText variant="caption">{hw('schedina.metric.quality', 'Qualità')}</AppText>
-          <AppText variant="label">{formatWinAiPercent(ticket.qualityScore)}</AppText>
-        </View>
+        <AppText variant="label" style={styles.odd}>
+          {formatWinAiOdds(ticket.combinedOdd)}
+        </AppText>
       </View>
 
       {!isReady ? (
@@ -241,8 +195,8 @@ function SchedinaTicketCard({ ticket }: { ticket: WinAiSchedinaTicket }): React.
       ) : null}
 
       <View style={styles.legs}>
-        {ticket.legs.map((row, index) => (
-          <SchedinaLegRow key={row.id} index={index} row={row} />
+        {ticket.legs.map((row) => (
+          <SchedinaLegRow key={row.id} row={row} />
         ))}
       </View>
     </View>
@@ -250,7 +204,6 @@ function SchedinaTicketCard({ ticket }: { ticket: WinAiSchedinaTicket }): React.
 }
 
 export function SchedinaPanel({
-  candidatesCount,
   errorMessage = null,
   loading = false,
   tickets,
@@ -259,16 +212,8 @@ export function SchedinaPanel({
   const styles = useMemo(
     () =>
       StyleSheet.create({
-        intro: {
-          backgroundColor: theme.colors.surfaceAlt,
-          borderColor: theme.colors.border,
-          borderRadius: theme.borderRadii.xl,
-          borderWidth: 1,
-          gap: theme.spacing.xs,
-          padding: theme.spacing.lg,
-        },
         stack: {
-          gap: theme.spacing.md,
+          gap: theme.spacing.sm,
         },
       }),
     [theme],
@@ -297,19 +242,6 @@ export function SchedinaPanel({
 
   return (
     <View style={styles.stack}>
-      <View style={styles.intro}>
-        <AppText variant="sectionTitle">{hw('schedina.title', 'Schedina WinAI')}</AppText>
-        <AppText variant="caption">
-          {hw(
-            'schedina.subtitle',
-            'Selezione quality-first dalle migliori valuebet disponibili: zero riuso della stessa pick e profili calibrati per rischio crescente.',
-          )}
-        </AppText>
-        <AppText variant="caption">
-          {hw('schedina.candidates', '{{count}} candidate analizzate', { count: candidatesCount })}
-        </AppText>
-      </View>
-
       {tickets.map((ticket) => (
         <SchedinaTicketCard key={ticket.kind} ticket={ticket} />
       ))}

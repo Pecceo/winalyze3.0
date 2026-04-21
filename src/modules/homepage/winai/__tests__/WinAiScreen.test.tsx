@@ -256,8 +256,8 @@ describe('WinAiScreen', () => {
     expect(getByText('Gamma vs Delta')).toBeTruthy();
 
     fireEvent.press(getByTestId('winai-tab-schedina'));
-    expect(getByText('Schedina WinAI')).toBeTruthy();
-    expect(getByText('Singola')).toBeTruthy();
+    expect(queryByText('Schedina WinAI')).toBeNull();
+    expect(getByText('🎯 Singola')).toBeTruthy();
     expect(queryByText('Schedina in arrivo')).toBeNull();
   });
 

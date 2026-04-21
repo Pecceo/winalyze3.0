@@ -1,7 +1,8 @@
 import type { WinAiValuebetRow } from './schemas';
 
 export type WinAiLeagueFilter = 'all' | string;
-export type WinAiTimeRangeFilter = 'all' | '24h' | '3d' | '7d' | '30d';
+export type WinAiDateFilter = `date:${string}`;
+export type WinAiTimeRangeFilter = 'all' | '24h' | '3d' | '7d' | '30d' | WinAiDateFilter;
 export type WinAiOddsRangeFilter = 'all' | 'lt_180' | '180_220' | '220_300' | 'gte_300';
 export type WinAiValuebetSort = 'kickoff_near' | 'date_desc' | 'date_asc' | 'odd_desc' | 'odd_asc';
 
@@ -14,6 +15,12 @@ export type WinAiValuebetFilterState = {
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+export type WinAiValuebetDateOption = {
+  dateKey: string;
+  key: WinAiDateFilter;
+  timestamp: number;
+};
+
 function toMs(value: string | null | undefined): number | null {
   if (!value) return null;
   const ms = Date.parse(value);
@@ -22,6 +29,56 @@ function toMs(value: string | null | undefined): number | null {
 
 export function resolveWinAiValuebetDateMs(row: WinAiValuebetRow): number | null {
   return toMs(row.kickoffAt) ?? toMs(row.createdAt);
+}
+
+function toLocalDateKey(ms: number): string {
+  const date = new Date(ms);
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+function startOfLocalDayMs(ms: number): number {
+  const date = new Date(ms);
+  date.setHours(0, 0, 0, 0);
+  return date.getTime();
+}
+
+function isDateFilter(value: WinAiTimeRangeFilter): value is WinAiDateFilter {
+  return value.startsWith('date:');
+}
+
+export function resolveWinAiValuebetDateKey(row: WinAiValuebetRow): string | null {
+  const dateMs = resolveWinAiValuebetDateMs(row);
+  return dateMs === null ? null : toLocalDateKey(dateMs);
+}
+
+export function listWinAiValuebetDateOptions(
+  rows: WinAiValuebetRow[],
+  nowMs = Date.now(),
+): WinAiValuebetDateOption[] {
+  const startMs = startOfLocalDayMs(nowMs);
+  const dates = new Map<string, number>();
+
+  for (const row of rows) {
+    const dateMs = resolveWinAiValuebetDateMs(row);
+    if (dateMs === null || dateMs < startMs) continue;
+
+    const dateKey = toLocalDateKey(dateMs);
+    const current = dates.get(dateKey);
+    if (current === undefined || dateMs < current) {
+      dates.set(dateKey, dateMs);
+    }
+  }
+
+  return Array.from(dates.entries())
+    .map(([dateKey, timestamp]) => ({
+      dateKey,
+      key: `date:${dateKey}` as const,
+      timestamp,
+    }))
+    .sort((left, right) => left.timestamp - right.timestamp);
 }
 
 function matchesTimeRange(
@@ -34,7 +91,11 @@ function matchesTimeRange(
   const dateMs = resolveWinAiValuebetDateMs(row);
   if (dateMs === null) return false;
 
-  const lookbackMs =
+  if (isDateFilter(range)) {
+    return toLocalDateKey(dateMs) === range.slice('date:'.length);
+  }
+
+  const windowMs =
     range === '24h'
       ? DAY_MS
       : range === '3d'
@@ -43,7 +104,7 @@ function matchesTimeRange(
           ? DAY_MS * 7
           : DAY_MS * 30;
 
-  return Math.abs(dateMs - nowMs) <= lookbackMs;
+  return dateMs >= nowMs && dateMs <= nowMs + windowMs;
 }
 
 function matchesOddsRange(row: WinAiValuebetRow, range: WinAiOddsRangeFilter): boolean {
@@ -90,6 +151,15 @@ function compareByNearestKickoff(
   if (leftDate === null && rightDate === null) return left.id.localeCompare(right.id);
   if (leftDate === null) return 1;
   if (rightDate === null) return -1;
+
+  const leftFuture = leftDate >= nowMs;
+  const rightFuture = rightDate >= nowMs;
+  if (leftFuture !== rightFuture) return leftFuture ? -1 : 1;
+
+  if (!leftFuture && !rightFuture) {
+    if (leftDate !== rightDate) return rightDate - leftDate;
+    return left.id.localeCompare(right.id);
+  }
 
   const leftDistance = Math.abs(leftDate - nowMs);
   const rightDistance = Math.abs(rightDate - nowMs);

@@ -1,5 +1,7 @@
 import {
   deriveWinAiModelProbability,
+  fetchWinAiSchedinaPage,
+  fetchWinAiValuebetsPage,
   normalizeWinAiBankrollBetsPage,
   normalizeWinAiOutcome,
   normalizeWinAiValuebetsPage,
@@ -50,6 +52,98 @@ describe('winai queries normalization', () => {
     expect(page.items[0]?.oddId).toBe(21);
     expect(page.nextCursor).toBe('abc');
     expect(page.totalMatching).toBe(2);
+  });
+
+  it('hydrates missing valuebet country flags from the league relationship used by home', async () => {
+    const inMock = jest.fn().mockResolvedValue({
+      data: [
+        {
+          id: 10,
+          countries: {
+            flag_image: 'https://cdn.example/flags/it.png',
+          },
+        },
+      ],
+      error: null,
+    });
+    const selectMock = jest.fn(() => ({ in: inMock }));
+    const fromMock = jest.fn(() => ({ select: selectMock }));
+    const rpcMock = jest.fn().mockResolvedValue({
+      data: {
+        items: [
+          {
+            id: 1,
+            fixtureId: 11,
+            leagueId: 10,
+            oddId: 20,
+            selectionKey: 'over',
+            total: 2.5,
+            odd: 2.1,
+            createdAt: '2026-04-01T10:00:00.000Z',
+          },
+        ],
+        nextCursor: null,
+        totalMatching: 1,
+      },
+      error: null,
+    });
+
+    const page = await fetchWinAiValuebetsPage(
+      {},
+      {
+        client: {
+          from: fromMock,
+          rpc: rpcMock,
+        } as never,
+      },
+    );
+
+    expect(fromMock).toHaveBeenCalledWith('leagues');
+    expect(selectMock).toHaveBeenCalledWith('id,countries!fk_leagues_country(flag_image)');
+    expect(inMock).toHaveBeenCalledWith('id', [10]);
+    expect(page.items[0]?.leagueCountryFlag).toBe('https://cdn.example/flags/it.png');
+  });
+
+  it('fetches schedina candidates from the dedicated RPC and builds tickets', async () => {
+    const rpcMock = jest.fn().mockResolvedValue({
+      data: {
+        items: Array.from({ length: 21 }, (_, index) => ({
+          id: index + 1,
+          fixtureId: 2000 + index,
+          leagueId: 10 + (index % 5),
+          oddId: 3000 + index,
+          marketId: 20 + (index % 4),
+          marketKey: index % 2 === 0 ? 'match_winner' : 'total_goals',
+          selectionKey: index % 2 === 0 ? 'home' : 'over',
+          total: index % 2 === 0 ? null : 2.5,
+          odd: 1.62 + (index % 5) * 0.05,
+          outcome: 'pending',
+          createdAt: '2026-04-20T10:00:00.000Z',
+          kickoffAt: '2099-04-21T18:00:00.000Z',
+          fixtureLabel: `Team ${index} vs Rival ${index}`,
+          leagueName: 'Serie A',
+          leagueCountryFlag: 'https://cdn.example/flags/it.png',
+          modelProbability: 0.68,
+          confidenceScore: index % 2 === 0 ? 84 : 0.82,
+        })),
+        nextCursor: null,
+        totalMatching: 21,
+      },
+      error: null,
+    });
+
+    const page = await fetchWinAiSchedinaPage(
+      { limit: 12 },
+      {
+        client: {
+          rpc: rpcMock,
+        } as never,
+      },
+    );
+
+    expect(rpcMock).toHaveBeenCalledWith('get_winai_schedina_candidates', { limit_count: 12 });
+    expect(page.candidatesCount).toBe(21);
+    expect(page.tickets.map((ticket) => ticket.legs.length)).toEqual([1, 2, 3, 4, 5, 6]);
   });
 
   it('sorts bankroll history by settledAt desc and keeps only settled outcomes', () => {

@@ -5900,6 +5900,10 @@ export type Database = {
         Args: { cursor?: string; limit_count?: number; outcome_filter?: string };
         Returns: Json;
       };
+      get_winai_schedina_candidates: {
+        Args: { limit_count?: number };
+        Returns: Json;
+      };
       normalize_percentage: { Args: { p: number }; Returns: number };
       normalize_rating: { Args: { p: number }; Returns: number };
       recompute_player_aggregates_for_player_team: {

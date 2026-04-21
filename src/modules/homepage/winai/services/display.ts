@@ -83,6 +83,20 @@ export function formatWinAiShortDate(value: string | null | undefined): string {
   }
 }
 
+export function formatWinAiNumericDate(value: string | null | undefined): string {
+  if (!value) return '-';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '-';
+  try {
+    return new Intl.DateTimeFormat(getLocale(), {
+      day: '2-digit',
+      month: '2-digit',
+    }).format(date);
+  } catch {
+    return date.toISOString().slice(5, 10);
+  }
+}
+
 export function formatWinAiTime(value: string | null | undefined): string {
   if (!value) return '-';
   const date = new Date(value);

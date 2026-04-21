@@ -3,6 +3,7 @@ export { BankrollInsightsPanel } from './BankrollInsightsPanel';
 export { BankrollTrendChart } from './BankrollTrendChart';
 export { SearchLaunchPanel } from './SearchLaunchPanel';
 export { SearchSequence } from './SearchSequence';
+export { SchedinaPanel } from './SchedinaPanel';
 export { StrategyToggle } from './StrategyToggle';
 export { ValuebetControls } from './ValuebetControls';
 export { ValuebetList } from './ValuebetList';

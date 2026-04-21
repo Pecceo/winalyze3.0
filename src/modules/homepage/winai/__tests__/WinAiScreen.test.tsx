@@ -13,10 +13,11 @@ jest.mock('@/modules/homepage/shared/components/AppBackground', () => ({
 
 jest.mock('../i18n/register', () => ({
   hw: (_key: string, fallback?: string, params?: Record<string, unknown>) => {
-    if (params?.count) {
-      return (fallback ?? _key).replace('{{count}}', String(params.count));
+    let text = fallback ?? _key;
+    for (const [key, value] of Object.entries(params ?? {})) {
+      text = text.replace(`{{${key}}}`, String(value));
     }
-    return fallback ?? _key;
+    return text;
   },
   registerHomepageWinAiI18n: jest.fn(),
 }));
@@ -25,6 +26,7 @@ jest.mock('../hooks', () => ({
   useWinAiBankrollBetsPage: jest.fn(),
   useWinAiDashboardMetrics: jest.fn(),
   useWinAiSearchExperience: jest.fn(),
+  useWinAiSchedinaPage: jest.fn(),
   useWinAiValuebetsPage: jest.fn(),
 }));
 
@@ -32,6 +34,7 @@ const hooks = jest.requireMock('../hooks') as {
   useWinAiBankrollBetsPage: jest.Mock;
   useWinAiDashboardMetrics: jest.Mock;
   useWinAiSearchExperience: jest.Mock;
+  useWinAiSchedinaPage: jest.Mock;
   useWinAiValuebetsPage: jest.Mock;
 };
 
@@ -157,6 +160,27 @@ const bankrollHistoryState = {
   loadMore: jest.fn(),
 };
 
+const schedinaState = {
+  tickets: [
+    {
+      kind: 'singola',
+      status: 'ready',
+      requiredLegs: 1,
+      legs: [valuebetsState.items[0]],
+      combinedOdd: 2,
+      ticketProbability: 0.7,
+      averageEdge: 0.05,
+      averageConfidence: 0.8,
+      qualityScore: 0.74,
+    },
+  ],
+  candidatesCount: 1,
+  loading: false,
+  error: null,
+  hasSearched: true,
+  runSearch: jest.fn(),
+};
+
 describe('WinAiScreen', () => {
   beforeEach(() => {
     hooks.useWinAiDashboardMetrics.mockReturnValue({
@@ -170,6 +194,7 @@ describe('WinAiScreen', () => {
 
     hooks.useWinAiValuebetsPage.mockReturnValue(valuebetsState);
     hooks.useWinAiBankrollBetsPage.mockReturnValue(bankrollHistoryState);
+    hooks.useWinAiSchedinaPage.mockReturnValue(schedinaState);
 
     hooks.useWinAiSearchExperience.mockReturnValue({
       phase: 'idle',
@@ -216,15 +241,24 @@ describe('WinAiScreen', () => {
       resetToIdle: jest.fn(),
     });
 
-    const { getByText, getByTestId, queryByTestId } = render(<WinAiScreen />, { wrapper });
+    const { getByText, getByTestId, queryByTestId, queryByText } = render(<WinAiScreen />, {
+      wrapper,
+    });
     expect(getByText('Alpha')).toBeTruthy();
     expect(getByText('Beta')).toBeTruthy();
     expect(queryByTestId('winai-tab-winrate')).toBeNull();
+    expect(getByTestId('winai-tab-schedina')).toBeTruthy();
+    expect(queryByTestId('winai-tab-book')).toBeNull();
 
     fireEvent.press(getByTestId('winai-tab-bankroll'));
     expect(getByText('Flat')).toBeTruthy();
     expect(getByText('Stake')).toBeTruthy();
     expect(getByText('Gamma vs Delta')).toBeTruthy();
+
+    fireEvent.press(getByTestId('winai-tab-schedina'));
+    expect(getByText('Schedina WinAI')).toBeTruthy();
+    expect(getByText('Singola')).toBeTruthy();
+    expect(queryByText('Schedina in arrivo')).toBeNull();
   });
 
   it('renders the error state when the search experience fails', () => {

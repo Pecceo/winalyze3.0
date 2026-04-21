@@ -1,5 +1,6 @@
 export const WINAI_PAGE_SIZE = 100;
 export const WINAI_BANKROLL_PAGE_SIZE = 100;
+export const WINAI_SCHEDINA_CANDIDATE_LIMIT = 160;
 export const WINAI_BANKROLL_START = 100;
 export const WINAI_SEARCH_MIN_MS = 4200;
 export const WINAI_PROGRESS_INTERVAL_MS = 150;

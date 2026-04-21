@@ -3,6 +3,15 @@ import { z } from 'zod';
 export const WinAiOutcomeSchema = z.enum(['win', 'loss', 'void', 'pending']);
 export const WinAiSettledOutcomeSchema = z.enum(['win', 'loss', 'void']);
 export const WinAiBettingStrategySchema = z.enum(['macchiavelli', 'kelly_prudente']);
+export const WinAiSchedinaKindSchema = z.enum([
+  'singola',
+  'doppia',
+  'tris',
+  'poker',
+  'multipla',
+  'bomba',
+]);
+export const WinAiSchedinaStatusSchema = z.enum(['ready', 'insufficient']);
 
 export const WinAiValuebetRowSchema = z.object({
   id: z.string(),
@@ -104,9 +113,28 @@ export const WinAiDashboardMetricsSchema = z.object({
   calibrationRuns: z.array(WinAiCalibrationRunSummarySchema),
 });
 
+export const WinAiSchedinaTicketSchema = z.object({
+  kind: WinAiSchedinaKindSchema,
+  status: WinAiSchedinaStatusSchema,
+  requiredLegs: z.number().int().positive(),
+  legs: z.array(WinAiValuebetRowSchema),
+  combinedOdd: z.number().nullable(),
+  ticketProbability: z.number().nullable(),
+  averageEdge: z.number().nullable(),
+  averageConfidence: z.number().nullable(),
+  qualityScore: z.number(),
+});
+
+export const WinAiSchedinaPageSchema = z.object({
+  tickets: z.array(WinAiSchedinaTicketSchema),
+  candidatesCount: z.number().int().nonnegative(),
+});
+
 export type WinAiOutcome = z.infer<typeof WinAiOutcomeSchema>;
 export type WinAiSettledOutcome = z.infer<typeof WinAiSettledOutcomeSchema>;
 export type WinAiBettingStrategy = z.infer<typeof WinAiBettingStrategySchema>;
+export type WinAiSchedinaKind = z.infer<typeof WinAiSchedinaKindSchema>;
+export type WinAiSchedinaStatus = z.infer<typeof WinAiSchedinaStatusSchema>;
 export type WinAiValuebetRow = z.infer<typeof WinAiValuebetRowSchema>;
 export type WinAiValuebetsPage = z.infer<typeof WinAiValuebetsPageSchema>;
 export type WinAiBankrollBetRow = z.infer<typeof WinAiBankrollBetRowSchema>;
@@ -115,3 +143,5 @@ export type WinAiBankrollSummary = z.infer<typeof WinAiBankrollSummarySchema>;
 export type WinAiBankrollPoint = z.infer<typeof WinAiBankrollPointSchema>;
 export type WinAiCalibrationRunSummary = z.infer<typeof WinAiCalibrationRunSummarySchema>;
 export type WinAiDashboardMetrics = z.infer<typeof WinAiDashboardMetricsSchema>;
+export type WinAiSchedinaTicket = z.infer<typeof WinAiSchedinaTicketSchema>;
+export type WinAiSchedinaPage = z.infer<typeof WinAiSchedinaPageSchema>;

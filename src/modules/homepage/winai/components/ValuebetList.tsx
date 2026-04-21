@@ -4,11 +4,13 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Text as AppText, useAppTheme } from '@/core/theme';
 import { AppEmptyState } from '@/shared/ui/states';
+import { isHttpUrl } from '@/shared/utils/url';
 
 import { hw } from '../i18n/register';
 import type { WinAiValuebetRow } from '../services/schemas';
 import {
   filterWinAiValuebets,
+  listWinAiValuebetDateOptions,
   listWinAiLeagues,
   type WinAiOddsRangeFilter,
   type WinAiTimeRangeFilter,
@@ -25,6 +27,19 @@ type ValuebetListProps = {
   onLoadMore: () => void;
 };
 
+function formatDateOptionLabel(timestamp: number): string {
+  const date = new Date(timestamp);
+  try {
+    return new Intl.DateTimeFormat(undefined, {
+      day: '2-digit',
+      month: '2-digit',
+      weekday: 'short',
+    }).format(date);
+  } catch {
+    return date.toISOString().slice(0, 10);
+  }
+}
+
 export function ValuebetList({
   canLoadMore = false,
   items,
@@ -38,6 +53,30 @@ export function ValuebetList({
   const [sort, setSort] = useState<WinAiValuebetSort>('kickoff_near');
 
   const leagues = useMemo(() => listWinAiLeagues(items), [items]);
+  const leagueFlags = useMemo(() => {
+    const flags: Record<string, string> = {};
+    for (const row of items) {
+      const leagueName = row.leagueName?.trim();
+      const flag = row.leagueCountryFlag;
+      if (leagueName && !flags[leagueName] && typeof flag === 'string' && isHttpUrl(flag)) {
+        flags[leagueName] = flag;
+      }
+    }
+    return flags;
+  }, [items]);
+  const dateOptions = useMemo(
+    () =>
+      listWinAiValuebetDateOptions(items).map((option) => ({
+        key: option.key,
+        label: formatDateOptionLabel(option.timestamp),
+        timestamp: option.timestamp,
+      })),
+    [items],
+  );
+  const dateOptionKeys = useMemo<Set<WinAiTimeRangeFilter>>(
+    () => new Set(dateOptions.map((option) => option.key)),
+    [dateOptions],
+  );
   const filteredItems = useMemo(
     () => filterWinAiValuebets(items, { league, oddsRange, sort, timeRange }),
     [items, league, oddsRange, sort, timeRange],
@@ -48,6 +87,12 @@ export function ValuebetList({
       setLeague('all');
     }
   }, [league, leagues]);
+
+  useEffect(() => {
+    if (timeRange.startsWith('date:') && !dateOptionKeys.has(timeRange)) {
+      setTimeRange('all');
+    }
+  }, [dateOptionKeys, timeRange]);
 
   const hasActiveFilters = league !== 'all' || timeRange !== 'all' || oddsRange !== 'all';
 
@@ -82,8 +127,10 @@ export function ValuebetList({
   return (
     <View>
       <ValuebetControls
+        dateOptions={dateOptions}
         hasActiveFilters={hasActiveFilters}
         league={league}
+        leagueFlags={leagueFlags}
         leagues={leagues}
         oddsRange={oddsRange}
         onLeagueChange={setLeague}

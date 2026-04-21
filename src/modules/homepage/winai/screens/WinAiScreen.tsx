@@ -11,6 +11,7 @@ import {
   BankrollInsightsPanel,
   SearchLaunchPanel,
   SearchSequence,
+  SchedinaPanel,
   ValuebetList,
   WinAiWorkspaceTabs,
   type WinAiWorkspaceTab,
@@ -19,6 +20,7 @@ import {
   useWinAiBankrollBetsPage,
   useWinAiDashboardMetrics,
   useWinAiSearchExperience,
+  useWinAiSchedinaPage,
   useWinAiValuebetsPage,
 } from '../hooks';
 import { hw, registerHomepageWinAiI18n } from '../i18n/register';
@@ -35,12 +37,14 @@ export function WinAiScreen(): React.ReactElement {
   const dashboard = useWinAiDashboardMetrics();
   const valuebets = useWinAiValuebetsPage();
   const bankrollBets = useWinAiBankrollBetsPage();
+  const schedina = useWinAiSchedinaPage();
 
   const runSearch = useCallback(async () => {
     const [pageResult, metricsResult, bankrollResult] = await Promise.allSettled([
       valuebets.runSearch(),
       dashboard.runSearch(),
       bankrollBets.runSearch(),
+      schedina.runSearch(),
     ]);
 
     if (pageResult.status === 'rejected') {
@@ -60,7 +64,7 @@ export function WinAiScreen(): React.ReactElement {
 
     setResolvedMetrics(null);
     return null;
-  }, [bankrollBets, dashboard, valuebets]);
+  }, [bankrollBets, dashboard, schedina, valuebets]);
 
   const search = useWinAiSearchExperience({ onSearch: runSearch });
   const metrics = useMemo(() => {
@@ -77,7 +81,7 @@ export function WinAiScreen(): React.ReactElement {
       StyleSheet.create({
         content: {
           gap: theme.spacing.lg,
-          paddingBottom: theme.spacing['9xl'],
+          paddingBottom: theme.spacing['9xl'] + theme.spacing['8xl'],
           paddingHorizontal: theme.spacing.lg,
           paddingTop: theme.spacing.lg,
         },
@@ -157,6 +161,15 @@ export function WinAiScreen(): React.ReactElement {
                     )}
                   />
                 )
+              ) : null}
+
+              {activeTab === 'schedina' ? (
+                <SchedinaPanel
+                  candidatesCount={schedina.candidatesCount}
+                  errorMessage={schedina.error?.message ?? null}
+                  loading={schedina.loading}
+                  tickets={schedina.tickets}
+                />
               ) : null}
             </>
           ) : null}

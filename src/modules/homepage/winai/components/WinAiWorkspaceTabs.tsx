@@ -5,7 +5,7 @@ import { Text as AppText, useAppTheme } from '@/core/theme';
 
 import { hw } from '../i18n/register';
 
-export type WinAiWorkspaceTab = 'valuebets' | 'bankroll';
+export type WinAiWorkspaceTab = 'valuebets' | 'bankroll' | 'schedina';
 
 type TabItem = {
   key: WinAiWorkspaceTab;
@@ -27,6 +27,7 @@ export function WinAiWorkspaceTabs({
   const resolvedItems: TabItem[] = items ?? [
     { key: 'valuebets', label: hw('tabs.valuebets', 'Valuebet') },
     { key: 'bankroll', label: hw('tabs.bankroll', 'Bankroll') },
+    { key: 'schedina', label: hw('tabs.schedina', 'Schedina') },
   ];
   const styles = StyleSheet.create({
     rail: {

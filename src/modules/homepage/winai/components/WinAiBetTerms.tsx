@@ -4,7 +4,6 @@ import { StyleSheet, View } from 'react-native';
 
 import { Text as AppText, useAppTheme } from '@/core/theme';
 
-import { hw } from '../i18n/register';
 import { formatWinAiCompact } from '../services/display';
 
 type WinAiBetTermsProps = {
@@ -19,31 +18,27 @@ export function WinAiBetTerms({
   total = null,
 }: WinAiBetTermsProps): React.ReactElement {
   const theme = useAppTheme();
+  const selectionLabel =
+    total !== null && total !== undefined
+      ? `${selection} ${formatWinAiCompact(total, 1)}`
+      : selection;
   const styles = useMemo(
     () =>
       StyleSheet.create({
-        chip: {
-          backgroundColor: theme.colors.surface,
-          borderColor: theme.colors.border,
-          borderRadius: theme.borderRadii.pill,
-          borderWidth: 1,
-          paddingHorizontal: theme.spacing.sm,
-          paddingVertical: 4,
+        copy: {
+          flex: 1,
+          minWidth: 0,
         },
-        chipRow: {
-          flexDirection: 'row',
-          flexWrap: 'wrap',
-          gap: theme.spacing.sm,
+        marketText: {
+          color: theme.colors.textSecondary,
+        },
+        selectionText: {
+          color: theme.colors.accent,
         },
         shell: {
-          backgroundColor: theme.colors.surfaceAlt,
-          borderColor: theme.colors.border,
-          borderLeftColor: theme.colors.accent,
-          borderLeftWidth: 3,
-          borderRadius: theme.borderRadii.lg,
-          borderWidth: 1,
-          gap: theme.spacing.sm,
-          padding: theme.spacing.md,
+          alignItems: 'center',
+          flexDirection: 'row',
+          minWidth: 0,
         },
       }),
     [theme],
@@ -51,25 +46,20 @@ export function WinAiBetTerms({
 
   return (
     <View style={styles.shell}>
-      <View>
-        <AppText variant="caption">{hw('bet.market', 'Mercato')}</AppText>
-        <AppText numberOfLines={2} variant="label">
-          {market}
+      <AppText
+        adjustsFontSizeToFit
+        minimumFontScale={0.72}
+        numberOfLines={1}
+        variant="caption"
+        style={styles.copy}
+      >
+        <AppText variant="caption" style={styles.marketText}>
+          {`${market}: `}
         </AppText>
-      </View>
-
-      <View style={styles.chipRow}>
-        <View style={styles.chip}>
-          <AppText variant="caption">{`${hw('bet.selection', 'Esito')}: ${selection}`}</AppText>
-        </View>
-        {total !== null && total !== undefined ? (
-          <View style={styles.chip}>
-            <AppText variant="caption">
-              {`${hw('bet.line', 'Linea')}: ${formatWinAiCompact(total, 1)}`}
-            </AppText>
-          </View>
-        ) : null}
-      </View>
+        <AppText variant="caption" style={styles.selectionText}>
+          {selectionLabel}
+        </AppText>
+      </AppText>
     </View>
   );
 }

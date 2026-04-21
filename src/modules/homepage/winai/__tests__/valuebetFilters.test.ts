@@ -1,5 +1,9 @@
 import type { WinAiValuebetRow } from '../services/schemas';
-import { filterWinAiValuebets, listWinAiLeagues } from '../services/valuebetFilters';
+import {
+  filterWinAiValuebets,
+  listWinAiLeagues,
+  listWinAiValuebetDateOptions,
+} from '../services/valuebetFilters';
 
 const makeRow = (overrides: Partial<WinAiValuebetRow>): WinAiValuebetRow => ({
   id: '1',
@@ -43,10 +47,10 @@ describe('winai valuebet filters', () => {
 
   it('filters by league, time and odds then sorts by odd ascending', () => {
     const rows = [
-      makeRow({ id: 'a', leagueName: 'Serie A', odd: 2.4, kickoffAt: '2026-04-10T12:00:00.000Z' }),
-      makeRow({ id: 'b', leagueName: 'Serie A', odd: 1.9, kickoffAt: '2026-04-14T12:00:00.000Z' }),
-      makeRow({ id: 'c', leagueName: 'La Liga', odd: 1.7, kickoffAt: '2026-04-14T12:00:00.000Z' }),
-      makeRow({ id: 'd', leagueName: 'Serie A', odd: 3.3, kickoffAt: '2026-03-01T12:00:00.000Z' }),
+      makeRow({ id: 'a', leagueName: 'Serie A', odd: 2.4, kickoffAt: '2026-04-20T12:00:00.000Z' }),
+      makeRow({ id: 'b', leagueName: 'Serie A', odd: 1.9, kickoffAt: '2026-04-21T12:00:00.000Z' }),
+      makeRow({ id: 'c', leagueName: 'La Liga', odd: 1.7, kickoffAt: '2026-04-21T12:00:00.000Z' }),
+      makeRow({ id: 'd', leagueName: 'Serie A', odd: 3.3, kickoffAt: '2026-05-20T12:00:00.000Z' }),
     ];
 
     const filtered = filterWinAiValuebets(
@@ -57,10 +61,37 @@ describe('winai valuebet filters', () => {
         oddsRange: '180_220',
         sort: 'odd_asc',
       },
-      Date.parse('2026-04-17T12:00:00.000Z'),
+      Date.parse('2026-04-20T10:00:00.000Z'),
     );
 
     expect(filtered.map((row) => row.id)).toEqual(['b']);
+  });
+
+  it('builds future day options and filters by a specific fixture day', () => {
+    const rows = [
+      makeRow({ id: 'past', kickoffAt: '2026-04-19T12:00:00.000Z' }),
+      makeRow({ id: 'today', kickoffAt: '2026-04-20T12:00:00.000Z' }),
+      makeRow({ id: 'tomorrow', kickoffAt: '2026-04-21T12:00:00.000Z' }),
+    ];
+    const nowMs = Date.parse('2026-04-20T10:00:00.000Z');
+
+    expect(listWinAiValuebetDateOptions(rows, nowMs).map((option) => option.dateKey)).toEqual([
+      '2026-04-20',
+      '2026-04-21',
+    ]);
+
+    const filtered = filterWinAiValuebets(
+      rows,
+      {
+        league: 'all',
+        timeRange: 'date:2026-04-21',
+        oddsRange: 'all',
+        sort: 'kickoff_near',
+      },
+      nowMs,
+    );
+
+    expect(filtered.map((row) => row.id)).toEqual(['tomorrow']);
   });
 
   it('sorts by kickoff closest to the current time by default', () => {
@@ -81,6 +112,6 @@ describe('winai valuebet filters', () => {
       Date.parse('2026-04-17T12:06:00.000Z'),
     );
 
-    expect(filtered.map((row) => row.id)).toEqual(['near', 'past', 'late']);
+    expect(filtered.map((row) => row.id)).toEqual(['near', 'late', 'past']);
   });
 });

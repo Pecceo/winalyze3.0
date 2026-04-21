@@ -1,5 +1,6 @@
 import { logger } from '@/core/logger/logger';
 import { getSupabaseClient, type SupabaseClientType } from '@/core/supabase';
+import { isHttpUrl } from '@/shared/utils/url';
 
 import {
   computeFlatBankrollSummary,
@@ -9,6 +10,7 @@ import {
   createEmptyBankrollSummary,
 } from './bankroll';
 import { sortCalibrationRuns } from './calibration';
+import { buildWinAiSchedinaPage } from './schedina';
 import {
   WinAiBankrollBetRowSchema,
   WinAiBankrollBetsPageSchema,
@@ -20,6 +22,7 @@ import {
   type WinAiBankrollBetsPage,
   type WinAiDashboardMetrics,
   type WinAiOutcome,
+  type WinAiSchedinaPage,
   type WinAiValuebetRow,
   type WinAiValuebetsPage,
 } from './schemas';
@@ -39,9 +42,17 @@ type FetchWinAiBankrollBetsParams = {
   limit?: number;
 };
 
+type FetchWinAiSchedinaParams = {
+  limit?: number;
+};
+
 type RpcError = { message?: string } | Error | null | undefined;
 type RpcRequest<T> = PromiseLike<T> & {
   abortSignal?: (signal: AbortSignal) => RpcRequest<T>;
+};
+type RawLeagueFlagRow = {
+  id?: number | string | null;
+  countries?: { flag_image?: string | number | null } | { flag_image?: string | number | null }[];
 };
 
 const SCOPE = 'Homepage.WinAI';
@@ -77,6 +88,70 @@ function attachAbortSignal<T>(request: RpcRequest<T>, signal?: AbortSignal): Rpc
     return request.abortSignal(signal);
   }
   return request;
+}
+
+function resolveLeagueFlagCandidate(row: RawLeagueFlagRow): string | null {
+  const country = Array.isArray(row.countries) ? row.countries[0] : row.countries;
+  const flag = country?.flag_image;
+  return typeof flag === 'string' && isHttpUrl(flag) ? flag : null;
+}
+
+async function hydrateWinAiValuebetCountryFlags(
+  page: WinAiValuebetsPage,
+  supabase: SupabaseClientType,
+  signal?: AbortSignal,
+): Promise<WinAiValuebetsPage> {
+  const missingLeagueIds = Array.from(
+    new Set(
+      page.items
+        .filter((row) => row.leagueId !== null && !isHttpUrl(row.leagueCountryFlag ?? undefined))
+        .map((row) => row.leagueId as number),
+    ),
+  );
+
+  if (missingLeagueIds.length === 0) return page;
+
+  try {
+    let request = supabase
+      .from('leagues')
+      .select('id,countries!fk_leagues_country(flag_image)')
+      .in('id', missingLeagueIds) as RpcRequest<{ data: unknown; error: RpcError }>;
+
+    request = attachAbortSignal(request, signal);
+    const { data, error } = await request;
+
+    if (signal?.aborted) throw createAbortError();
+    if (error || !Array.isArray(data)) return page;
+
+    const flagByLeagueId = new Map<number, string>();
+    for (const rawRow of data as RawLeagueFlagRow[]) {
+      const leagueId =
+        typeof rawRow.id === 'number'
+          ? rawRow.id
+          : typeof rawRow.id === 'string' && /^\d+$/.test(rawRow.id)
+            ? Number(rawRow.id)
+            : null;
+      const flag = resolveLeagueFlagCandidate(rawRow);
+      if (leagueId !== null && flag) {
+        flagByLeagueId.set(leagueId, flag);
+      }
+    }
+
+    if (flagByLeagueId.size === 0) return page;
+
+    return {
+      ...page,
+      items: page.items.map((row) => {
+        if (isHttpUrl(row.leagueCountryFlag ?? undefined) || row.leagueId === null) return row;
+        const flag = flagByLeagueId.get(row.leagueId);
+        return flag ? { ...row, leagueCountryFlag: flag } : row;
+      }),
+    };
+  } catch (error) {
+    if ((error as Error | undefined)?.name === 'AbortError') throw error;
+    logger.warn(`${SCOPE}.Valuebets.FlagHydration.Warning`, error);
+    return page;
+  }
 }
 
 function normalizeRpcError(error: RpcError) {
@@ -404,7 +479,8 @@ export async function fetchWinAiValuebetsPage(
       });
     }
 
-    return normalizeWinAiValuebetsPage(data);
+    const page = normalizeWinAiValuebetsPage(data);
+    return hydrateWinAiValuebetCountryFlags(page, supabase, options.signal);
   } catch (error) {
     if ((error as Error | undefined)?.name === 'AbortError') throw error;
     if (error instanceof WinAiDataError) throw error;
@@ -487,6 +563,44 @@ export async function fetchWinAiDashboardMetrics(
     if (error instanceof WinAiDataError) throw error;
     logger.error(`${SCOPE}.Dashboard.Fetch.Error`, error);
     throw new WinAiDataError('rpc-error', 'Non siamo riusciti a costruire la dashboard WinAI.', {
+      cause: error,
+    });
+  }
+}
+
+export async function fetchWinAiSchedinaPage(
+  params: FetchWinAiSchedinaParams = {},
+  options: FetchWinAiOptions = {},
+): Promise<WinAiSchedinaPage> {
+  if (options.signal?.aborted) {
+    throw createAbortError();
+  }
+
+  const supabase = getClientOrThrow(options.client);
+
+  try {
+    let request = supabase.rpc('get_winai_schedina_candidates', {
+      limit_count: params.limit ?? 160,
+    }) as RpcRequest<{ data: unknown; error: RpcError }>;
+
+    request = attachAbortSignal(request, options.signal);
+    const { data, error } = await request;
+
+    if (options.signal?.aborted) throw createAbortError();
+    if (error) {
+      throw new WinAiDataError('rpc-error', 'Non siamo riusciti a costruire la schedina WinAI.', {
+        cause: normalizeRpcError(error),
+      });
+    }
+
+    const candidates = normalizeWinAiValuebetsPage(data);
+    const hydrated = await hydrateWinAiValuebetCountryFlags(candidates, supabase, options.signal);
+    return buildWinAiSchedinaPage(hydrated.items);
+  } catch (error) {
+    if ((error as Error | undefined)?.name === 'AbortError') throw error;
+    if (error instanceof WinAiDataError) throw error;
+    logger.error(`${SCOPE}.Schedina.Fetch.Error`, error);
+    throw new WinAiDataError('rpc-error', 'Non siamo riusciti a costruire la schedina WinAI.', {
       cause: error,
     });
   }

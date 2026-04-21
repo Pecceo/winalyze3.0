@@ -1,6 +1,9 @@
 /* eslint-disable react-native/no-unused-styles */
+import DateTimePicker from '@react-native-community/datetimepicker';
+import { Image } from 'expo-image';
 import {
   ArrowUpDown,
+  CalendarDays,
   Check,
   ChevronDown,
   ChevronLeft,
@@ -8,9 +11,11 @@ import {
   Filter,
   RotateCcw,
 } from 'lucide-react-native';
-import React, { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Modal, Portal } from 'react-native-paper';
 
+import { useLocale } from '@/core/i18n';
 import { Text as AppText, useAppTheme } from '@/core/theme';
 
 import { hw } from '../i18n/register';
@@ -22,16 +27,20 @@ import type {
 } from '../services/valuebetFilters';
 
 type Option<T extends string> = {
+  flagUri?: string;
   key: T;
   label: string;
+  timestamp?: number;
 };
 
 type FilterCategory = 'league' | 'odds' | 'time';
 type OpenMenu = 'filter' | 'sort' | null;
 
 type ValuebetControlsProps = {
+  dateOptions: Option<WinAiTimeRangeFilter>[];
   hasActiveFilters: boolean;
   league: WinAiLeagueFilter;
+  leagueFlags: Record<string, string>;
   leagues: string[];
   oddsRange: WinAiOddsRangeFilter;
   onLeagueChange: (value: WinAiLeagueFilter) => void;
@@ -42,6 +51,37 @@ type ValuebetControlsProps = {
   sort: WinAiValuebetSort;
   timeRange: WinAiTimeRangeFilter;
 };
+
+const LOCALE_BY_LANGUAGE = {
+  de: 'de-DE',
+  en: 'en-US',
+  es: 'es-ES',
+  fr: 'fr-FR',
+  it: 'it-IT',
+  pt: 'pt-PT',
+} as const;
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+function toLocalDateKey(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+function resolveDraftDate(
+  timeRange: WinAiTimeRangeFilter,
+  dateOptions: Option<WinAiTimeRangeFilter>[],
+): Date {
+  if (timeRange.startsWith('date:')) {
+    const [year, month, day] = timeRange.slice('date:'.length).split('-').map(Number);
+    if (year && month && day) return new Date(year, month - 1, day);
+  }
+
+  const firstTimestamp = dateOptions[0]?.timestamp;
+  return firstTimestamp ? new Date(firstTimestamp) : new Date();
+}
 
 type MenuButtonProps = {
   active: boolean;
@@ -91,8 +131,10 @@ function MenuButton({ active, icon, label, onPress, value }: MenuButtonProps) {
 }
 
 export function ValuebetControls({
+  dateOptions,
   hasActiveFilters,
   league,
+  leagueFlags,
   leagues,
   oddsRange,
   onLeagueChange,
@@ -104,18 +146,22 @@ export function ValuebetControls({
   timeRange,
 }: ValuebetControlsProps): React.ReactElement {
   const theme = useAppTheme();
+  const locale = useLocale();
   const [openMenu, setOpenMenu] = useState<OpenMenu>(null);
   const [activeCategory, setActiveCategory] = useState<FilterCategory | null>(null);
+  const [calendarVisible, setCalendarVisible] = useState(false);
+  const [calendarDraftDate, setCalendarDraftDate] = useState(() =>
+    resolveDraftDate(timeRange, dateOptions),
+  );
+
+  useEffect(() => {
+    if (!calendarVisible) return;
+    setCalendarDraftDate(resolveDraftDate(timeRange, dateOptions));
+  }, [calendarVisible, dateOptions, timeRange]);
 
   const timeOptions = useMemo<Option<WinAiTimeRangeFilter>[]>(
-    () => [
-      { key: 'all', label: hw('filter.time.all', 'Sempre') },
-      { key: '24h', label: hw('filter.time.24h', 'Ultime 24 ore') },
-      { key: '3d', label: hw('filter.time.3d', 'Ultimi 3 giorni') },
-      { key: '7d', label: hw('filter.time.7d', 'Ultimi 7 giorni') },
-      { key: '30d', label: hw('filter.time.30d', 'Ultimi 30 giorni') },
-    ],
-    [],
+    () => [{ key: 'all', label: hw('filter.time.all', 'Tutti i giorni') }, ...dateOptions],
+    [dateOptions],
   );
 
   const oddsOptions = useMemo<Option<WinAiOddsRangeFilter>[]>(
@@ -143,12 +189,43 @@ export function ValuebetControls({
     () => [
       { key: 'all', label: hw('filter.league.all', 'Tutti i campionati') },
       ...leagues.map((leagueName) => ({
+        flagUri: leagueFlags[leagueName],
         key: leagueName,
         label: leagueName,
       })),
     ],
-    [leagues],
+    [leagueFlags, leagues],
   );
+
+  const minCalendarDate = useMemo(() => {
+    const firstTimestamp = dateOptions[0]?.timestamp;
+    const date = firstTimestamp ? new Date(firstTimestamp) : new Date();
+    date.setHours(0, 0, 0, 0);
+    return date;
+  }, [dateOptions]);
+
+  const maxCalendarDate = useMemo(() => {
+    const lastTimestamp = dateOptions[dateOptions.length - 1]?.timestamp;
+    const date = lastTimestamp ? new Date(lastTimestamp) : new Date(Date.now() + DAY_MS * 365);
+    date.setHours(23, 59, 59, 999);
+    return date;
+  }, [dateOptions]);
+
+  const calendarLabel = useMemo(() => {
+    try {
+      return new Intl.DateTimeFormat(locale, {
+        day: '2-digit',
+        month: 'long',
+        weekday: 'long',
+        year: 'numeric',
+      }).format(calendarDraftDate);
+    } catch {
+      return calendarDraftDate.toISOString().slice(0, 10);
+    }
+  }, [calendarDraftDate, locale]);
+
+  const pickerLocale =
+    LOCALE_BY_LANGUAGE[locale as keyof typeof LOCALE_BY_LANGUAGE] ?? LOCALE_BY_LANGUAGE.en;
 
   const categoryMeta = useMemo(
     () =>
@@ -160,7 +237,8 @@ export function ValuebetControls({
         time: {
           label: hw('filter.time.label', 'Periodo'),
           value:
-            timeOptions.find((option) => option.key === timeRange)?.label ?? timeOptions[0].label,
+            timeOptions.find((option) => option.key === timeRange)?.label ??
+            timeRange.replace('date:', ''),
         },
         odds: {
           label: hw('filter.odds.label', 'Quota'),
@@ -231,6 +309,45 @@ export function ValuebetControls({
           flexDirection: 'row',
           gap: theme.spacing.sm,
         },
+        calendarActions: {
+          flexDirection: 'row',
+          gap: theme.spacing.sm,
+        },
+        calendarButton: {
+          alignItems: 'center',
+          borderColor: theme.colors.border,
+          borderRadius: theme.borderRadii.pill,
+          borderWidth: 1,
+          flex: 1,
+          paddingHorizontal: theme.spacing.md,
+          paddingVertical: theme.spacing.sm,
+        },
+        calendarButtonPrimary: {
+          backgroundColor: theme.colors.accent,
+          borderColor: theme.colors.accent,
+        },
+        calendarModal: {
+          alignSelf: 'center',
+          backgroundColor: theme.colors.surface,
+          borderColor: theme.colors.border,
+          borderRadius: theme.borderRadii.xl,
+          borderWidth: 1,
+          gap: theme.spacing.md,
+          marginHorizontal: theme.spacing.lg,
+          maxWidth: 420,
+          padding: theme.spacing.lg,
+          width: '92%',
+        },
+        calendarPicker: {
+          alignItems: 'center',
+          backgroundColor: theme.colors.surfaceAlt,
+          borderRadius: theme.borderRadii.lg,
+          overflow: 'hidden',
+          paddingVertical: theme.spacing.sm,
+        },
+        calendarPreview: {
+          gap: theme.spacing.xs,
+        },
         categoryItem: {
           alignItems: 'center',
           borderRadius: theme.borderRadii.lg,
@@ -260,13 +377,32 @@ export function ValuebetControls({
           paddingHorizontal: theme.spacing.sm,
           paddingVertical: theme.spacing.sm,
         },
+        optionFlag: {
+          borderColor: theme.colors.border,
+          borderRadius: theme.radius.sm,
+          borderWidth: StyleSheet.hairlineWidth,
+          height: 24,
+          width: 24,
+        },
         optionItem: {
           alignItems: 'center',
           borderRadius: theme.borderRadii.lg,
           flexDirection: 'row',
+          gap: theme.spacing.sm,
           justifyContent: 'space-between',
           paddingHorizontal: theme.spacing.md,
           paddingVertical: theme.spacing.md,
+        },
+        optionLabelRow: {
+          alignItems: 'center',
+          flex: 1,
+          flexDirection: 'row',
+          gap: theme.spacing.sm,
+          minWidth: 0,
+        },
+        optionText: {
+          flex: 1,
+          minWidth: 0,
         },
         resetButton: {
           alignItems: 'center',
@@ -289,7 +425,7 @@ export function ValuebetControls({
           <MenuButton
             active={openMenu === 'filter' || hasActiveFilters}
             icon={<Filter size={17} color={theme.colors.textSecondary} />}
-            label={hw('filter.action', 'Filtro')}
+            label={hw('filter.action', 'Filtri')}
             onPress={() => {
               setOpenMenu((current) => (current === 'filter' ? null : 'filter'));
               setActiveCategory(null);
@@ -323,6 +459,9 @@ export function ValuebetControls({
                   style={styles.resetButton}
                 >
                   <ChevronLeft size={16} color={theme.colors.textSecondary} />
+                  {activeCategory === 'time' ? (
+                    <CalendarDays size={15} color={theme.colors.textSecondary} />
+                  ) : null}
                   <AppText variant="label">{selectedOptions.label}</AppText>
                 </Pressable>
               </View>
@@ -343,14 +482,29 @@ export function ValuebetControls({
                         selected ? { backgroundColor: theme.colors.surfaceAlt } : null,
                       ]}
                     >
-                      <AppText
-                        variant="label"
-                        style={{
-                          color: selected ? theme.colors.textPrimary : theme.colors.textSecondary,
-                        }}
-                      >
-                        {option.label}
-                      </AppText>
+                      <View style={styles.optionLabelRow}>
+                        {option.flagUri ? (
+                          <Image
+                            source={{ uri: option.flagUri }}
+                            style={styles.optionFlag}
+                            contentFit="cover"
+                          />
+                        ) : null}
+                        <AppText
+                          numberOfLines={1}
+                          variant="label"
+                          style={[
+                            styles.optionText,
+                            {
+                              color: selected
+                                ? theme.colors.textPrimary
+                                : theme.colors.textSecondary,
+                            },
+                          ]}
+                        >
+                          {option.label}
+                        </AppText>
+                      </View>
                       {selected ? <Check color={theme.colors.accent} size={16} /> : null}
                     </Pressable>
                   );
@@ -359,9 +513,8 @@ export function ValuebetControls({
             </>
           ) : (
             <>
-              <View style={styles.menuHeader}>
-                <AppText variant="label">{hw('filter.category', 'Categoria')}</AppText>
-                {hasActiveFilters ? (
+              {hasActiveFilters ? (
+                <View style={styles.menuHeader}>
                   <Pressable
                     accessibilityRole="button"
                     onPress={onReset}
@@ -370,14 +523,22 @@ export function ValuebetControls({
                     <RotateCcw size={14} color={theme.colors.textSecondary} />
                     <AppText variant="caption">{hw('filter.reset', 'Reset')}</AppText>
                   </Pressable>
-                ) : null}
-              </View>
+                </View>
+              ) : null}
 
               {(['league', 'time', 'odds'] as FilterCategory[]).map((category) => (
                 <Pressable
                   key={category}
                   accessibilityRole="button"
-                  onPress={() => setActiveCategory(category)}
+                  onPress={() => {
+                    if (category === 'time') {
+                      setOpenMenu(null);
+                      setActiveCategory(null);
+                      setCalendarVisible(true);
+                      return;
+                    }
+                    setActiveCategory(category);
+                  }}
                   style={styles.categoryItem}
                 >
                   <View style={styles.categoryText}>
@@ -424,6 +585,68 @@ export function ValuebetControls({
             );
           })}
         </View>
+      ) : null}
+
+      {calendarVisible ? (
+        <Portal>
+          <Modal
+            visible={calendarVisible}
+            onDismiss={() => setCalendarVisible(false)}
+            contentContainerStyle={styles.calendarModal}
+          >
+            <View style={styles.calendarPreview}>
+              <AppText variant="caption">
+                {hw('filter.time.calendarTitle', 'Scegli giorno')}
+              </AppText>
+              <AppText variant="sectionTitle">{calendarLabel}</AppText>
+            </View>
+
+            <View style={styles.calendarPicker}>
+              <DateTimePicker
+                value={calendarDraftDate}
+                mode="date"
+                display={Platform.OS === 'ios' ? 'inline' : 'calendar'}
+                locale={pickerLocale}
+                textColor={theme.colors.textPrimary}
+                accentColor={theme.colors.accent}
+                themeVariant="dark"
+                minimumDate={minCalendarDate}
+                maximumDate={maxCalendarDate}
+                onChange={(_event, nextDate) => {
+                  if (nextDate) {
+                    setCalendarDraftDate(nextDate);
+                  }
+                }}
+              />
+            </View>
+
+            <View style={styles.calendarActions}>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => {
+                  onTimeRangeChange('all');
+                  setCalendarVisible(false);
+                }}
+                style={styles.calendarButton}
+              >
+                <AppText variant="label">{hw('filter.time.clear', 'Tutti')}</AppText>
+              </Pressable>
+
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => {
+                  onTimeRangeChange(`date:${toLocalDateKey(calendarDraftDate)}`);
+                  setCalendarVisible(false);
+                }}
+                style={[styles.calendarButton, styles.calendarButtonPrimary]}
+              >
+                <AppText variant="label" style={{ color: theme.colors.accentContrast }}>
+                  {hw('filter.time.apply', 'Applica')}
+                </AppText>
+              </Pressable>
+            </View>
+          </Modal>
+        </Portal>
       ) : null}
     </View>
   );

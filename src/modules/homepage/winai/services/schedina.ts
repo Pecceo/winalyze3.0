@@ -37,7 +37,6 @@ export const WINAI_SCHEDINA_LEG_COUNTS: Record<WinAiSchedinaKind, number> = {
 type Profile = {
   probability: number;
   value: number;
-  edge: number;
   confidence: number;
   oddFit: number;
   targetOdd: number;
@@ -49,62 +48,60 @@ type Candidate = {
   edge: number;
   ev: number;
   familyKey: string;
+  pickKey: string;
+  probability: number;
   row: WinAiValuebetRow;
   scores: Record<WinAiSchedinaKind, number>;
 };
 
+const SCORE_EPSILON = 0.000001;
+
 const PROFILES: Record<WinAiSchedinaKind, Profile> = {
   singola: {
-    probability: 0.24,
+    probability: 0.28,
     value: 0.38,
-    edge: 0.18,
-    confidence: 0.14,
-    oddFit: 0.06,
+    confidence: 0.2,
+    oddFit: 0.14,
     targetOdd: 2.45,
     oddSpread: 2.2,
   },
   doppia: {
-    probability: 0.31,
-    value: 0.27,
-    edge: 0.16,
-    confidence: 0.2,
-    oddFit: 0.06,
+    probability: 0.35,
+    value: 0.28,
+    confidence: 0.25,
+    oddFit: 0.12,
     targetOdd: 1.85,
     oddSpread: 1.15,
   },
   tris: {
-    probability: 0.34,
-    value: 0.23,
-    edge: 0.15,
-    confidence: 0.22,
-    oddFit: 0.06,
+    probability: 0.39,
+    value: 0.22,
+    confidence: 0.28,
+    oddFit: 0.11,
     targetOdd: 1.75,
     oddSpread: 1,
   },
   poker: {
-    probability: 0.37,
-    value: 0.19,
-    edge: 0.14,
-    confidence: 0.24,
-    oddFit: 0.06,
+    probability: 0.42,
+    value: 0.18,
+    confidence: 0.3,
+    oddFit: 0.1,
     targetOdd: 1.68,
     oddSpread: 0.9,
   },
   multipla: {
-    probability: 0.4,
-    value: 0.15,
-    edge: 0.13,
-    confidence: 0.26,
-    oddFit: 0.06,
+    probability: 0.45,
+    value: 0.14,
+    confidence: 0.32,
+    oddFit: 0.09,
     targetOdd: 1.62,
     oddSpread: 0.78,
   },
   bomba: {
-    probability: 0.44,
-    value: 0.11,
-    edge: 0.12,
-    confidence: 0.27,
-    oddFit: 0.06,
+    probability: 0.49,
+    value: 0.1,
+    confidence: 0.33,
+    oddFit: 0.08,
     targetOdd: 1.55,
     oddSpread: 0.7,
   },
@@ -152,21 +149,29 @@ function normalizeValue(value: number): number {
   return clamp(value / 0.35);
 }
 
-function normalizeEdge(value: number): number {
-  return clamp(value / 0.18);
-}
-
 function resolveOddFit(odd: number, profile: Profile): number {
-  return clamp(1 - Math.abs(odd - profile.targetOdd) / profile.oddSpread);
+  const spread = Math.max(0.01, profile.oddSpread);
+  return clamp(1 - Math.abs(odd - profile.targetOdd) / spread);
 }
 
 function resolveFamilyKey(row: WinAiValuebetRow): string {
-  const raw = row.marketKey ?? row.marketLabel ?? String(row.marketId ?? 'market');
+  const raw =
+    row.marketKey?.trim() ||
+    row.marketLabel?.trim() ||
+    (row.marketId !== null ? `market_${row.marketId}` : null) ||
+    `unknown_market_${row.fixtureId}_${row.selectionKey}_${row.total ?? 'na'}`;
+
   return raw
     .trim()
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '_')
     .replace(/^_+|_+$/g, '');
+}
+
+function resolvePickKey(row: WinAiValuebetRow): string {
+  const market = row.marketKey?.trim() || String(row.marketId ?? 'unknown_market');
+  const total = row.total === null || row.total === undefined ? 'na' : String(row.total);
+  return `${row.fixtureId}|${market}|${row.selectionKey}|${total}`.toLowerCase();
 }
 
 function resolveRowTimestamp(row: WinAiValuebetRow): number {
@@ -195,14 +200,12 @@ function buildCandidate(row: WinAiValuebetRow, nowMs: number): Candidate | null 
 
   const confidence = normalizeWinAiSchedinaConfidence(row.confidenceScore);
   const valueScore = normalizeValue(ev);
-  const edgeScore = normalizeEdge(edge);
   const scores = WINAI_SCHEDINA_DISPLAY_ORDER.reduce(
     (accumulator, kind) => {
       const profile = PROFILES[kind];
       accumulator[kind] = clamp(
         profile.probability * probability +
           profile.value * valueScore +
-          profile.edge * edgeScore +
           profile.confidence * confidence +
           profile.oddFit * resolveOddFit(row.odd as number, profile),
       );
@@ -216,12 +219,46 @@ function buildCandidate(row: WinAiValuebetRow, nowMs: number): Candidate | null 
     edge,
     ev,
     familyKey: resolveFamilyKey(row),
+    pickKey: resolvePickKey(row),
+    probability,
     row,
     scores,
   };
 }
 
+function compareCandidateTieBreak(
+  left: Candidate,
+  right: Candidate,
+  kind: WinAiSchedinaKind,
+): number {
+  const profile = PROFILES[kind];
+  const leftOddFit = resolveOddFit(left.row.odd ?? 0, profile);
+  const rightOddFit = resolveOddFit(right.row.odd ?? 0, profile);
+  const leftValues =
+    kind === 'singola'
+      ? [left.ev, left.edge, left.probability, left.confidence, leftOddFit]
+      : kind === 'bomba' || kind === 'multipla'
+        ? [left.probability, left.confidence, leftOddFit, left.ev, left.edge]
+        : [left.confidence, left.probability, left.ev, left.edge, leftOddFit];
+  const rightValues =
+    kind === 'singola'
+      ? [right.ev, right.edge, right.probability, right.confidence, rightOddFit]
+      : kind === 'bomba' || kind === 'multipla'
+        ? [right.probability, right.confidence, rightOddFit, right.ev, right.edge]
+        : [right.confidence, right.probability, right.ev, right.edge, rightOddFit];
+
+  for (let index = 0; index < leftValues.length; index += 1) {
+    const delta = leftValues[index] - rightValues[index];
+    if (Math.abs(delta) > SCORE_EPSILON) return delta;
+  }
+
+  const timestampDelta = resolveRowTimestamp(right.row) - resolveRowTimestamp(left.row);
+  if (timestampDelta !== 0) return timestampDelta;
+  return right.row.id.localeCompare(left.row.id);
+}
+
 function chooseBestCandidate(input: {
+  avoidUsedFixtures: boolean;
   candidates: Candidate[];
   kind: WinAiSchedinaKind;
   selected: Candidate[];
@@ -229,6 +266,7 @@ function chooseBestCandidate(input: {
   usedIds: Set<string>;
   usedLeagueIds: Set<number>;
   usedMarketFamilies: Set<string>;
+  usedPickKeys: Set<string>;
 }): Candidate | null {
   const localLeagueCounts = new Map<number, number>();
   const localFamilyCounts = new Map<string, number>();
@@ -250,8 +288,11 @@ function chooseBestCandidate(input: {
 
   for (const candidate of input.candidates) {
     if (input.usedIds.has(candidate.row.id)) continue;
+    if (input.usedPickKeys.has(candidate.pickKey)) continue;
     if (input.selected.some((entry) => entry.row.id === candidate.row.id)) continue;
+    if (input.selected.some((entry) => entry.pickKey === candidate.pickKey)) continue;
     if (input.selected.some((entry) => entry.row.fixtureId === candidate.row.fixtureId)) continue;
+    if (input.avoidUsedFixtures && input.usedFixtureIds.has(candidate.row.fixtureId)) continue;
 
     const leaguePenalty =
       candidate.row.leagueId !== null
@@ -272,13 +313,50 @@ function chooseBestCandidate(input: {
       globalLeaguePenalty -
       globalFamilyPenalty;
 
-    if (score > bestScore) {
+    if (
+      score > bestScore + SCORE_EPSILON ||
+      (best && Math.abs(score - bestScore) <= SCORE_EPSILON
+        ? compareCandidateTieBreak(candidate, best, input.kind) > 0
+        : !best)
+    ) {
       best = candidate;
       bestScore = score;
     }
   }
 
   return best;
+}
+
+function buildSelectionForKind(input: {
+  avoidUsedFixtures: boolean;
+  candidates: Candidate[];
+  kind: WinAiSchedinaKind;
+  usedFixtureIds: Set<number>;
+  usedIds: Set<string>;
+  usedLeagueIds: Set<number>;
+  usedMarketFamilies: Set<string>;
+  usedPickKeys: Set<string>;
+}): Candidate[] {
+  const selected: Candidate[] = [];
+  const requiredLegs = WINAI_SCHEDINA_LEG_COUNTS[input.kind];
+
+  while (selected.length < requiredLegs) {
+    const next = chooseBestCandidate({
+      avoidUsedFixtures: input.avoidUsedFixtures,
+      candidates: input.candidates,
+      kind: input.kind,
+      selected,
+      usedFixtureIds: input.usedFixtureIds,
+      usedIds: input.usedIds,
+      usedLeagueIds: input.usedLeagueIds,
+      usedMarketFamilies: input.usedMarketFamilies,
+      usedPickKeys: input.usedPickKeys,
+    });
+    if (!next) break;
+    selected.push(next);
+  }
+
+  return selected;
 }
 
 function buildTicketMetrics(kind: WinAiSchedinaKind, selected: Candidate[]): WinAiSchedinaTicket {
@@ -317,7 +395,12 @@ export function buildWinAiSchedinaTickets(
   rows: WinAiValuebetRow[],
   nowMs = Date.now(),
 ): WinAiSchedinaTicket[] {
-  const candidates = rows
+  const candidates = buildWinAiSchedinaCandidates(rows, nowMs);
+  return buildWinAiSchedinaTicketsFromCandidates(candidates);
+}
+
+function buildWinAiSchedinaCandidates(rows: WinAiValuebetRow[], nowMs: number): Candidate[] {
+  return rows
     .map((row) => buildCandidate(row, nowMs))
     .filter((candidate): candidate is Candidate => candidate !== null)
     .sort((left, right) => {
@@ -326,31 +409,49 @@ export function buildWinAiSchedinaTickets(
         ...WINAI_SCHEDINA_DISPLAY_ORDER.map((kind) => right.scores[kind]),
       );
       if (leftScore !== rightScore) return rightScore - leftScore;
-      return resolveRowTimestamp(left.row) - resolveRowTimestamp(right.row);
+      const timestampDelta = resolveRowTimestamp(left.row) - resolveRowTimestamp(right.row);
+      if (timestampDelta !== 0) return timestampDelta;
+      return left.row.id.localeCompare(right.row.id);
     });
+}
 
+function buildWinAiSchedinaTicketsFromCandidates(candidates: Candidate[]): WinAiSchedinaTicket[] {
   const usedIds = new Set<string>();
   const usedFixtureIds = new Set<number>();
   const usedLeagueIds = new Set<number>();
   const usedMarketFamilies = new Set<string>();
+  const usedPickKeys = new Set<string>();
   const ticketsByKind = new Map<WinAiSchedinaKind, WinAiSchedinaTicket>();
 
   for (const kind of WINAI_SCHEDINA_BUILD_ORDER) {
-    const selected: Candidate[] = [];
     const requiredLegs = WINAI_SCHEDINA_LEG_COUNTS[kind];
+    let selected = buildSelectionForKind({
+      avoidUsedFixtures: true,
+      candidates,
+      kind,
+      usedFixtureIds,
+      usedIds,
+      usedLeagueIds,
+      usedMarketFamilies,
+      usedPickKeys,
+    });
 
-    while (selected.length < requiredLegs) {
-      const next = chooseBestCandidate({
+    if (selected.length < requiredLegs) {
+      selected = buildSelectionForKind({
+        avoidUsedFixtures: false,
         candidates,
         kind,
-        selected,
         usedFixtureIds,
         usedIds,
         usedLeagueIds,
         usedMarketFamilies,
+        usedPickKeys,
       });
-      if (!next) break;
-      selected.push(next);
+    }
+
+    if (selected.length < requiredLegs) {
+      ticketsByKind.set(kind, buildTicketMetrics(kind, []));
+      continue;
     }
 
     for (const candidate of selected) {
@@ -358,6 +459,7 @@ export function buildWinAiSchedinaTickets(
       usedFixtureIds.add(candidate.row.fixtureId);
       if (candidate.row.leagueId !== null) usedLeagueIds.add(candidate.row.leagueId);
       usedMarketFamilies.add(candidate.familyKey);
+      usedPickKeys.add(candidate.pickKey);
     }
 
     ticketsByKind.set(kind, buildTicketMetrics(kind, selected));
@@ -374,7 +476,7 @@ export function buildWinAiSchedinaPage(
   rows: WinAiValuebetRow[],
   nowMs = Date.now(),
 ): WinAiSchedinaPage {
-  const tickets = buildWinAiSchedinaTickets(rows, nowMs);
-  const candidatesCount = rows.filter((row) => buildCandidate(row, nowMs) !== null).length;
-  return WinAiSchedinaPageSchema.parse({ tickets, candidatesCount });
+  const candidates = buildWinAiSchedinaCandidates(rows, nowMs);
+  const tickets = buildWinAiSchedinaTicketsFromCandidates(candidates);
+  return WinAiSchedinaPageSchema.parse({ tickets, candidatesCount: candidates.length });
 }

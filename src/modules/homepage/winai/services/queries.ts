@@ -2,6 +2,8 @@ import { logger } from '@/core/logger/logger';
 import { getSupabaseClient, type SupabaseClientType } from '@/core/supabase';
 import { isHttpUrl } from '@/shared/utils/url';
 
+import { WINAI_SCHEDINA_CANDIDATE_LIMIT } from '../constants';
+
 import {
   computeFlatBankrollSummary,
   computeFlatBankrollSeries,
@@ -580,7 +582,7 @@ export async function fetchWinAiSchedinaPage(
 
   try {
     let request = supabase.rpc('get_winai_schedina_candidates', {
-      limit_count: params.limit ?? 160,
+      limit_count: params.limit ?? WINAI_SCHEDINA_CANDIDATE_LIMIT,
     }) as RpcRequest<{ data: unknown; error: RpcError }>;
 
     request = attachAbortSignal(request, options.signal);

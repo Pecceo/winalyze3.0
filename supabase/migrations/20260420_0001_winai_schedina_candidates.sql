@@ -2,7 +2,7 @@
 -- Date: 2026-04-20
 
 create or replace function public.get_winai_schedina_candidates(
-  limit_count integer default 160
+  limit_count integer default 240
 )
 returns jsonb
 language sql
@@ -11,7 +11,7 @@ security definer
 set search_path = public
 as $$
   with input as (
-    select greatest(1, least(coalesce(limit_count, 160), 240)) as total_limit
+    select greatest(1, least(coalesce(limit_count, 240), 240)) as total_limit
   ),
   base as (
     select
@@ -90,12 +90,25 @@ as $$
   scored as (
     select
       eligible.*,
-      (
-        0.34 * eligible."modelProbability" +
-        0.25 * greatest(0::numeric, least(1::numeric, eligible."expectedValue" / 0.35)) +
-        0.18 * greatest(0::numeric, least(1::numeric, eligible.edge / 0.18)) +
-        0.18 * eligible.normalized_confidence +
-        0.05 * greatest(0::numeric, least(1::numeric, 1 - (abs(eligible.odd - 1.7) / 1.3)))
+      greatest(
+        (
+          0.28 * eligible."modelProbability" +
+          0.38 * greatest(0::numeric, least(1::numeric, eligible."expectedValue" / 0.35)) +
+          0.20 * eligible.normalized_confidence +
+          0.14 * greatest(0::numeric, least(1::numeric, 1 - (abs(eligible.odd - 2.45) / 2.20)))
+        ),
+        (
+          0.49 * eligible."modelProbability" +
+          0.10 * greatest(0::numeric, least(1::numeric, eligible."expectedValue" / 0.35)) +
+          0.33 * eligible.normalized_confidence +
+          0.08 * greatest(0::numeric, least(1::numeric, 1 - (abs(eligible.odd - 1.55) / 0.70)))
+        ),
+        (
+          0.34 * eligible."modelProbability" +
+          0.24 * greatest(0::numeric, least(1::numeric, eligible."expectedValue" / 0.35)) +
+          0.18 * greatest(0::numeric, least(1::numeric, eligible.edge / 0.18)) +
+          0.24 * eligible.normalized_confidence
+        )
       ) as quality_score
     from eligible
   ),

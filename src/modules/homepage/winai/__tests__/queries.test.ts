@@ -146,6 +146,30 @@ describe('winai queries normalization', () => {
     expect(page.tickets.map((ticket) => ticket.legs.length)).toEqual([1, 2, 3, 4, 5, 6]);
   });
 
+  it('uses the expanded schedina candidate limit by default', async () => {
+    const rpcMock = jest.fn().mockResolvedValue({
+      data: {
+        items: [],
+        nextCursor: null,
+        totalMatching: 0,
+      },
+      error: null,
+    });
+
+    const page = await fetchWinAiSchedinaPage(
+      {},
+      {
+        client: {
+          rpc: rpcMock,
+        } as never,
+      },
+    );
+
+    expect(rpcMock).toHaveBeenCalledWith('get_winai_schedina_candidates', { limit_count: 240 });
+    expect(page.candidatesCount).toBe(0);
+    expect(page.tickets.every((ticket) => ticket.status === 'insufficient')).toBe(true);
+  });
+
   it('sorts bankroll history by settledAt desc and keeps only settled outcomes', () => {
     const page = normalizeWinAiBankrollBetsPage({
       items: [

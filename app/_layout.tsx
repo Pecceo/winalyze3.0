@@ -4,22 +4,22 @@ import * as SplashScreen from 'expo-splash-screen';
 import React from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { AppShell, AppStack } from '@/app-lib/root-layout/AppShell';
+import { BootstrapErrorScreen } from '@/app-lib/root-layout/BootstrapErrorScreen';
+import { installReanimatedWarningPatch } from '@/app-lib/root-layout/installReanimatedWarningPatch';
+import { useAppBootstrap } from '@/app-lib/root-layout/useAppBootstrap';
+import {
+  useAuthNavigationGuard,
+  useBiometricPrompt,
+  useInitialLayoutLoading,
+  useSupabaseAutoRefresh,
+} from '@/app-lib/root-layout/useRootLayoutEffects';
 import { SupabaseAuthProvider } from '@/core/auth/SupabaseAuthProvider';
 import { useAuth } from '@/core/auth/useAuth';
 import { queryClient } from '@/core/queryClient';
 import { AppThemeProvider } from '@/core/theme';
 
 import LoadingScreen from './components/LoadingScreen';
-import { AppShell, AppStack } from './components/root-layout/AppShell';
-import { BootstrapErrorScreen } from './components/root-layout/BootstrapErrorScreen';
-import { installReanimatedWarningPatch } from './components/root-layout/installReanimatedWarningPatch';
-import { useAppBootstrap } from './components/root-layout/useAppBootstrap';
-import {
-  useAuthNavigationGuard,
-  useBiometricPrompt,
-  useInitialLayoutLoading,
-  useSupabaseAutoRefresh,
-} from './components/root-layout/useRootLayoutEffects';
 
 // CSS imports not supported in Expo Go
 // import "../global.css";

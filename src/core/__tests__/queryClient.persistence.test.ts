@@ -3,6 +3,7 @@ const mockCreateSyncStoragePersister = jest.fn();
 const mockSecureStoreGetItemAsync = jest.fn();
 const mockSecureStoreSetItemAsync = jest.fn();
 const mockMMKVConstructor = jest.fn();
+const mockLoggerInfo = jest.fn();
 const mockLoggerWarn = jest.fn();
 
 jest.mock('@tanstack/query-persist-client-core', () => ({
@@ -21,12 +22,14 @@ jest.mock('expo-secure-store', () => ({
 
 jest.mock('@/core/logger/logger', () => ({
   logger: {
+    info: (...args: unknown[]) => mockLoggerInfo(...args),
     warn: (...args: unknown[]) => mockLoggerWarn(...args),
   },
 }));
 
 import {
   __resetQueryClientPersistenceForTests,
+  __setQueryClientExpoGoRuntimeForTests,
   __setQueryClientMMKVLoaderForTests,
   initQueryClientPersistence,
   isQueryClientPersistenceReady,
@@ -49,6 +52,7 @@ describe('query client persistence', () => {
     mockSecureStoreGetItemAsync.mockReset();
     mockSecureStoreSetItemAsync.mockReset();
     mockMMKVConstructor.mockReset();
+    mockLoggerInfo.mockReset();
     mockLoggerWarn.mockReset();
     storage.delete.mockClear();
     storage.getString.mockClear();
@@ -64,6 +68,7 @@ describe('query client persistence', () => {
         encryptionKey?: string;
       }) => typeof storage,
     }));
+    __setQueryClientExpoGoRuntimeForTests(false);
   });
 
   afterAll(() => {
@@ -90,18 +95,14 @@ describe('query client persistence', () => {
   });
 
   it('logs restore failures and retries cleanly on a later init attempt', async () => {
-    let rejectRestore: ((error?: unknown) => void) | undefined;
-    const failedRestore = new Promise<void>((_, reject) => {
-      rejectRestore = reject;
-    });
+    const failedRestore = Promise.reject(new Error('restore failed'));
+    void failedRestore.catch(() => undefined);
 
     mockPersistQueryClient
       .mockReturnValueOnce([jest.fn(), failedRestore])
       .mockReturnValueOnce([jest.fn(), Promise.resolve()]);
 
     const firstInitPromise = initQueryClientPersistence();
-    await Promise.resolve();
-    rejectRestore?.(new Error('restore failed'));
 
     await expect(firstInitPromise).resolves.toBe(false);
 
@@ -114,5 +115,17 @@ describe('query client persistence', () => {
 
     expect(isQueryClientPersistenceReady()).toBe(true);
     expect(mockPersistQueryClient).toHaveBeenCalledTimes(2);
+  });
+
+  it('skips MMKV persistence in Expo Go where the native module is unavailable', async () => {
+    __setQueryClientExpoGoRuntimeForTests(true);
+
+    await expect(initQueryClientPersistence()).resolves.toBe(false);
+
+    expect(mockLoggerInfo).toHaveBeenCalledWith('query.persistence.expo_go_skipped');
+    expect(mockSecureStoreGetItemAsync).not.toHaveBeenCalled();
+    expect(mockMMKVConstructor).not.toHaveBeenCalled();
+    expect(mockPersistQueryClient).not.toHaveBeenCalled();
+    expect(isQueryClientPersistenceReady()).toBe(false);
   });
 });

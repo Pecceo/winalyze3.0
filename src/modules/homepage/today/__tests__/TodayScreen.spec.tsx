@@ -90,7 +90,12 @@ jest.mock('@/modules/match/upcoming/analysis/services/getAnalysisMatches', () =>
 }));
 
 jest.mock('@/modules/match/upcoming/analysis/services/queryKeys', () => ({
-  analysisFixturesKey: (homeId: string, awayId: string) => ['analysisFixtures', homeId, awayId],
+  analysisFixturesKey: (leagueId: string, homeId: string, awayId: string) => [
+    'analysisFixtures',
+    leagueId,
+    homeId,
+    awayId,
+  ],
 }));
 
 const mockToggleSection = jest.fn();
@@ -316,7 +321,7 @@ describe('TodayScreen', () => {
     );
     expect(mockPrefetch).toHaveBeenCalledWith(
       expect.objectContaining({
-        queryKey: ['analysisFixtures', 'h2', 'a2'],
+        queryKey: ['analysisFixtures', 'L1', 'h2', 'a2'],
         staleTime: 60_000,
       }),
     );

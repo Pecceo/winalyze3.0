@@ -6,11 +6,9 @@ import { getAnalysisMatches } from './getAnalysisMatches';
 import type { GetAnalysisMatchesParams, GetAnalysisMatchesResult } from './getAnalysisMatches';
 import { analysisFixturesKey } from './queryKeys';
 
-export function useAnalysisMatchesQuery(
-  params: GetAnalysisMatchesParams & { page?: number },
-) {
+export function useAnalysisMatchesQuery(params: GetAnalysisMatchesParams & { page?: number }) {
   const page = params.page ?? 1;
-  const key = analysisFixturesKey(params.homeTeamId, params.awayTeamId, page);
+  const key = analysisFixturesKey(params.leagueId, params.homeTeamId, params.awayTeamId, page);
   return useQuery<GetAnalysisMatchesResult, Error>({
     queryKey: key,
     queryFn: () => getAnalysisMatches(params),
@@ -19,8 +17,9 @@ export function useAnalysisMatchesQuery(
     retry: 1,
     refetchOnReconnect: true,
     refetchOnWindowFocus: false,
-    enabled: Boolean(params.homeTeamId && params.awayTeamId),
-  // v5: usa placeholderData per simulare keepPreviousData
-  placeholderData: (prev: GetAnalysisMatchesResult | undefined) => prev as GetAnalysisMatchesResult,
+    enabled: Boolean(params.leagueId && params.homeTeamId && params.awayTeamId),
+    // v5: usa placeholderData per simulare keepPreviousData
+    placeholderData: (prev: GetAnalysisMatchesResult | undefined) =>
+      prev as GetAnalysisMatchesResult,
   });
 }

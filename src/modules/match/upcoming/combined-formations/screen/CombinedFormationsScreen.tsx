@@ -5,7 +5,8 @@
 
 // Import librerie di base
 import React, { useEffect, useMemo } from 'react';
-import { SafeAreaView, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { track } from '@/core/analytics';
 import { isMatchPreMatchCombinedFormationsEnabled } from '@/core/flags';

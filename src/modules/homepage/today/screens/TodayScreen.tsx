@@ -213,12 +213,13 @@ export function TodayScreen() {
       }
       const homeId = m.home_team?.id;
       const awayId = m.away_team?.id;
-      if (!homeId || !awayId) return;
-      const key = analysisFixturesKey(homeId, awayId);
-      track(`${SCOPE}.Prefetch.Enqueued`, { kind: 'prematch_analysis', homeId, awayId });
+      const leagueId = m.league?.id;
+      if (!homeId || !awayId || !leagueId) return;
+      const key = analysisFixturesKey(leagueId, homeId, awayId);
+      track(`${SCOPE}.Prefetch.Enqueued`, { kind: 'prematch_analysis', leagueId, homeId, awayId });
       prefetchFn?.({
         queryKey: key,
-        queryFn: () => getAnalysisMatches({ homeTeamId: homeId, awayTeamId: awayId }),
+        queryFn: () => getAnalysisMatches({ leagueId, homeTeamId: homeId, awayTeamId: awayId }),
         staleTime: 60_000,
       });
     },

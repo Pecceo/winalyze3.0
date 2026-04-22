@@ -35,7 +35,7 @@ describe('getAnalysisMatches', () => {
     await jest.isolateModulesAsync(async () => {
       // eslint-disable-next-line @typescript-eslint/no-require-imports
       const { getAnalysisMatches: run } = require('../services/getAnalysisMatches');
-      await expect(run({ homeTeamId: '10', awayTeamId: '20' })).rejects.toThrow(
+      await expect(run({ homeTeamId: '10', awayTeamId: '20', leagueId: '99' })).rejects.toThrow(
         'Servizio non disponibile',
       );
       expect(mockError).toHaveBeenCalled();
@@ -72,11 +72,55 @@ describe('getAnalysisMatches', () => {
     await jest.isolateModulesAsync(async () => {
       // eslint-disable-next-line @typescript-eslint/no-require-imports
       const { getAnalysisMatches: run } = require('../services/getAnalysisMatches');
-      const res = await run({ homeTeamId: '10', awayTeamId: '20' });
+      const res = await run({ homeTeamId: '10', awayTeamId: '20', leagueId: '99' });
       expect(res.homeMatches.length).toBe(1);
       expect(res.awayMatches.length).toBe(1);
       expect(mockWarn).toHaveBeenCalled();
     });
+  });
+
+  test('scopes both team queries to the selected league', async () => {
+    const data: AnyRecord[] = [makeFixture({ id: 1, league_id: 99 })];
+    const eqCalls: Array<[string, unknown]> = [];
+
+    type SupabaseRes = {
+      data: AnyRecord[] | null;
+      error: { code?: string; message?: string } | null;
+    };
+    type Chain = {
+      select: () => Chain;
+      or: () => Chain;
+      eq: (column: string, value: unknown) => Chain;
+      order: () => Chain;
+      limit: () => Chain;
+      abortSignal: () => Promise<SupabaseRes>;
+    };
+    const chain: Chain = {
+      select: () => chain,
+      or: () => chain,
+      eq: (column, value) => {
+        eqCalls.push([column, value]);
+        return chain;
+      },
+      order: () => chain,
+      limit: () => chain,
+      abortSignal: () => Promise.resolve({ data, error: null }),
+    };
+    const supabase = { from: (_t: string) => chain };
+    jest.doMock('@/core/supabase', () => ({ getSupabaseClient: () => supabase }));
+
+    await jest.isolateModulesAsync(async () => {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const { getAnalysisMatches: run } = require('../services/getAnalysisMatches');
+      await run({ homeTeamId: '10', awayTeamId: '20', leagueId: '99' });
+    });
+
+    expect(eqCalls).toEqual([
+      ['status', 'FT'],
+      ['league_id', 99],
+      ['status', 'FT'],
+      ['league_id', 99],
+    ]);
   });
 
   test('handles timeout AbortError and throws timeout message', async () => {
@@ -101,7 +145,7 @@ describe('getAnalysisMatches', () => {
     await jest.isolateModulesAsync(async () => {
       // eslint-disable-next-line @typescript-eslint/no-require-imports
       const { getAnalysisMatches: run } = require('../services/getAnalysisMatches');
-      await expect(run({ homeTeamId: '10', awayTeamId: '20' })).rejects.toThrow(
+      await expect(run({ homeTeamId: '10', awayTeamId: '20', leagueId: '99' })).rejects.toThrow(
         'Timeout nel caricamento dei dati',
       );
     });

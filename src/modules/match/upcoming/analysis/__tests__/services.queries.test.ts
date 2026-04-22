@@ -24,9 +24,11 @@ describe('useAnalysisMatchesQuery', () => {
   });
 
   it('calls useQuery with correct key and enabled true', () => {
-    renderHook(() => useAnalysisMatchesQuery({ homeTeamId: '10', awayTeamId: '20' }));
+    renderHook(() =>
+      useAnalysisMatchesQuery({ leagueId: '99', homeTeamId: '10', awayTeamId: '20' }),
+    );
 
-    const expectedKey = analysisFixturesKey('10', '20', 1);
+    const expectedKey = analysisFixturesKey('99', '10', '20', 1);
 
     expect(mockUseQuery).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -37,9 +39,11 @@ describe('useAnalysisMatchesQuery', () => {
   });
 
   it('uses provided page in key', () => {
-    renderHook(() => useAnalysisMatchesQuery({ homeTeamId: '10', awayTeamId: '20', page: 3 }));
+    renderHook(() =>
+      useAnalysisMatchesQuery({ leagueId: '99', homeTeamId: '10', awayTeamId: '20', page: 3 }),
+    );
 
-    const expectedKey = analysisFixturesKey('10', '20', 3);
+    const expectedKey = analysisFixturesKey('99', '10', '20', 3);
 
     expect(mockUseQuery).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -49,7 +53,17 @@ describe('useAnalysisMatchesQuery', () => {
   });
 
   it('disables query when required ids are missing', () => {
-    renderHook(() => useAnalysisMatchesQuery({ homeTeamId: '', awayTeamId: '20' }));
+    renderHook(() => useAnalysisMatchesQuery({ leagueId: '99', homeTeamId: '', awayTeamId: '20' }));
+
+    expect(mockUseQuery).toHaveBeenCalledWith(
+      expect.objectContaining({
+        enabled: false,
+      }),
+    );
+  });
+
+  it('disables query when league id is missing', () => {
+    renderHook(() => useAnalysisMatchesQuery({ leagueId: '', homeTeamId: '10', awayTeamId: '20' }));
 
     expect(mockUseQuery).toHaveBeenCalledWith(
       expect.objectContaining({

@@ -48,4 +48,38 @@ describe('SecureAuthStorage', () => {
       keychainAccessible: 'AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY',
     });
   });
+
+  it('chunks large values before writing them to SecureStore', async () => {
+    const largeValue = 'x'.repeat(4000);
+
+    await SecureAuthStorage.setItem('session', largeValue);
+
+    const valueWrites = mockSetItemAsync.mock.calls.filter(
+      ([key]) => typeof key === 'string' && key.includes('.chunk.'),
+    );
+    expect(valueWrites.length).toBeGreaterThan(1);
+    expect(valueWrites.every(([, value]) => String(value).length <= 1800)).toBe(true);
+    expect(mockSetItemAsync).toHaveBeenCalledWith(
+      'winalyze.auth.session.chunks',
+      JSON.stringify({ version: 1, count: valueWrites.length }),
+      { keychainAccessible: 'AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY' },
+    );
+    expect(mockSetItemAsync).not.toHaveBeenCalledWith(
+      'winalyze.auth.session',
+      largeValue,
+      expect.anything(),
+    );
+  });
+
+  it('reassembles chunked values when reading', async () => {
+    mockGetItemAsync.mockImplementation(async (key: string) => {
+      if (key === 'winalyze.auth.session.chunks') return JSON.stringify({ version: 1, count: 3 });
+      if (key === 'winalyze.auth.session.chunk.0') return 'aa';
+      if (key === 'winalyze.auth.session.chunk.1') return 'bb';
+      if (key === 'winalyze.auth.session.chunk.2') return 'cc';
+      return null;
+    });
+
+    await expect(SecureAuthStorage.getItem('session')).resolves.toBe('aabbcc');
+  });
 });

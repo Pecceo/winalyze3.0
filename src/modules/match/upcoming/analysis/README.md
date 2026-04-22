@@ -45,7 +45,7 @@ Include:
 Non include (dal codice fornito):
 
 - Navigazione verso match o altre screen (le card sono `accessibilityRole="button"`, ma non navigano).
-- Persistenza filtri (stato solo in memoria). 
+- Persistenza filtri (stato solo in memoria).
 
 ### Entry point (API pubblica)
 
@@ -134,7 +134,7 @@ Riferimento: `./screen/PreMatchAnalysisScreen.tsx`
     - `Match.PreMatch.Analysis.Opened`
     - `.Mode.Changed`, `.Location.Changed`, `.Stat.Changed`, `.ToggleAwayStats`, `.Line.Changed`
   - Fetch:
-    - `useAnalysisMatchesQuery({ homeTeamId, awayTeamId, page })`
+    - `useAnalysisMatchesQuery({ homeTeamId, awayTeamId, leagueId, page })`
     - `loading = isLoading || isFetching`
     - `errorMessage = error?.message ?? null`
   - Filtri location:
@@ -180,6 +180,7 @@ Altri componenti presenti in struttura (usati dalla screen):
 - `ColumnSummary`, `LineInput`, `LocationToggle`
 
 Riferimenti:
+
 - `./components/AnalysisModeChips.tsx`
 - `./components/StatTypeChips.tsx`
 - `./components/MatchCard.tsx`
@@ -191,7 +192,7 @@ Riferimenti:
 
 - `./services/queries.ts`
   - `useAnalysisMatchesQuery(params)`
-  - queryKey: `analysisFixturesKey(homeTeamId, awayTeamId, page)`
+  - queryKey: `analysisFixturesKey(leagueId, homeTeamId, awayTeamId, page)`
   - caching breve:
     - `staleTime: 60_000` (1 minuto)
     - `gcTime: 5 * 60_000`
@@ -200,7 +201,7 @@ Riferimenti:
 
 - `./services/getAnalysisMatches.ts`
   - Usa `getSupabaseClient()` da `@/core/supabase`.
-  - Query su `fixtures` filtrando `status = 'FT'` e coinvolgendo la squadra (home o away) via `.or(...)`.
+  - Query su `fixtures` filtrando `status = 'FT'`, `league_id = leagueId` e coinvolgendo la squadra (home o away) via `.or(...)`.
   - Join:
     - `home_team:teams!home_team_id(name, logo)`
     - `away_team:teams!away_team_id(name, logo)`
@@ -213,13 +214,14 @@ Riferimenti:
     - righe non valide scartate con `logger.warn` + evento `Match.PreMatch.Analysis.Validation.Discarded`.
 
 - `./services/queryKeys.ts`
-  - `analysisFixturesKey(homeTeamId, awayTeamId, page)`
+  - `analysisFixturesKey(leagueId, homeTeamId, awayTeamId, page)`
 
 - `./services/schemas.ts`
   - `MatchDataSchema` (Zod) e type `MatchData`.
   - `match_statistics` può essere oggetto o array (`union` con schema condiviso `MatchStatisticsRowSchema`).
 
 Riferimenti:
+
 - `./services/queries.ts`
 - `./services/getAnalysisMatches.ts`
 - `./services/queryKeys.ts`
@@ -292,6 +294,7 @@ Test presenti in `./__tests__/`:
     - normalizzazione e adjust della linea
 
 Riferimenti:
+
 - `./__tests__/hooks.usePreMatchAnalysis.test.tsx`
 - `./__tests__/services.getAnalysisMatches.test.ts`
 - `./__tests__/utils.compute.test.ts`

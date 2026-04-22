@@ -5,6 +5,7 @@ import {
 import { createSyncStoragePersister } from '@tanstack/query-sync-storage-persister';
 import { QueryClient } from '@tanstack/react-query';
 import type { Query } from '@tanstack/react-query';
+import ExpoConstants from 'expo-constants';
 import * as SecureStore from 'expo-secure-store';
 
 import { logger } from '@/core/logger/logger';
@@ -13,7 +14,7 @@ const PERSIST_KEY = 'rq-cache-v2';
 const PERSIST_BUSTER = 'v2';
 const PERSIST_MAX_AGE = 1000 * 60 * 60 * 24; // 24 ore
 const MMKV_ID = 'rq-cache';
-const ENCRYPTION_KEY_STORAGE = 'winalyze:mmkv:query-cache-key';
+const ENCRYPTION_KEY_STORAGE = 'winalyze.mmkv.query-cache-key';
 type MMKVStorage = {
   getString: (key: string) => string | null;
   set: (key: string, value: string) => void;
@@ -46,6 +47,16 @@ let persistenceReady = false;
 let persistenceInitPromise: Promise<boolean> | null = null;
 const defaultMMKVModuleLoader = () => import('react-native-mmkv') as Promise<MMKVModule>;
 let loadMMKVModule = defaultMMKVModuleLoader;
+let expoGoRuntimeOverride: boolean | null = null;
+
+function isExpoGoRuntime() {
+  if (expoGoRuntimeOverride !== null) return expoGoRuntimeOverride;
+  const constants = (ExpoConstants ?? {}) as unknown as {
+    appOwnership?: string | null;
+    executionEnvironment?: string | null;
+  };
+  return constants.appOwnership === 'expo' || constants.executionEnvironment === 'storeClient';
+}
 
 const generateRandomKey = (size = 32) => {
   const bytes = new Uint8Array(size);
@@ -130,6 +141,10 @@ async function initializeQueryClientPersistence() {
 
 export async function initQueryClientPersistence() {
   if (process.env.NODE_ENV === 'test') return false;
+  if (isExpoGoRuntime()) {
+    logger.info('query.persistence.expo_go_skipped');
+    return false;
+  }
   if (persistenceReady) return true;
   if (persistenceInitPromise) return persistenceInitPromise;
 
@@ -149,8 +164,13 @@ export function __resetQueryClientPersistenceForTests() {
   persistenceReady = false;
   persistenceInitPromise = null;
   loadMMKVModule = defaultMMKVModuleLoader;
+  expoGoRuntimeOverride = null;
 }
 
 export function __setQueryClientMMKVLoaderForTests(loader: typeof loadMMKVModule) {
   loadMMKVModule = loader;
+}
+
+export function __setQueryClientExpoGoRuntimeForTests(value: boolean | null) {
+  expoGoRuntimeOverride = value;
 }

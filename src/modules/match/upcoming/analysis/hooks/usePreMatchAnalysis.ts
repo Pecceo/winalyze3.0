@@ -75,6 +75,7 @@ export function usePreMatchAnalysis(params: UsePreMatchAnalysisParams) {
   const { data, isLoading, isFetching, error, refetch } = useAnalysisMatchesQuery({
     homeTeamId: homeTeam.id,
     awayTeamId: awayTeam.id,
+    leagueId,
     page,
   });
 

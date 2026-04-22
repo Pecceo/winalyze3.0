@@ -17,6 +17,7 @@ const SCOPE = 'Match.PreMatch.Analysis';
 export type GetAnalysisMatchesParams = {
   homeTeamId: string;
   awayTeamId: string;
+  leagueId: string;
   client?: SupabaseClientType;
 };
 
@@ -31,11 +32,17 @@ type SupabaseList<T> = { data: T[] | null; error: SupabaseError | null };
 export async function getAnalysisMatches(
   params: GetAnalysisMatchesParams,
 ): Promise<GetAnalysisMatchesResult> {
-  const { homeTeamId, awayTeamId } = params;
+  const { homeTeamId, awayTeamId, leagueId } = params;
   const supabase = params.client ?? getSupabaseClient();
+  const leagueIdFilter = Number(leagueId);
 
   if (!supabase) {
     logger.error(`${SCOPE}.Supabase.NotInitialized`);
+    throw new Error(ta('error.generic', 'Servizio non disponibile'));
+  }
+
+  if (!Number.isFinite(leagueIdFilter)) {
+    logger.error(`${SCOPE}.League.Invalid`, { leagueId });
     throw new Error(ta('error.generic', 'Servizio non disponibile'));
   }
 
@@ -70,6 +77,7 @@ export async function getAnalysisMatches(
           .select(select)
           .or(`home_team_id.eq.${homeTeamId},away_team_id.eq.${homeTeamId}`)
           .eq('status', 'FT')
+          .eq('league_id', leagueIdFilter)
           .order('date', { ascending: false })
           .limit(50)
           .abortSignal(abortController.signal) as unknown as Promise<SupabaseList<MatchData>>,
@@ -78,6 +86,7 @@ export async function getAnalysisMatches(
           .select(select)
           .or(`home_team_id.eq.${awayTeamId},away_team_id.eq.${awayTeamId}`)
           .eq('status', 'FT')
+          .eq('league_id', leagueIdFilter)
           .order('date', { ascending: false })
           .limit(50)
           .abortSignal(abortController.signal) as unknown as Promise<SupabaseList<MatchData>>,
@@ -115,6 +124,7 @@ export async function getAnalysisMatches(
             .select(select)
             .or(`home_team_id.eq.${homeTeamId},away_team_id.eq.${homeTeamId}`)
             .eq('status', 'FT')
+            .eq('league_id', leagueIdFilter)
             .order('date', { ascending: false })
             .limit(50)
             .abortSignal(retryAbort.signal) as unknown as Promise<SupabaseList<MatchData>>,
@@ -123,6 +133,7 @@ export async function getAnalysisMatches(
             .select(select)
             .or(`home_team_id.eq.${awayTeamId},away_team_id.eq.${awayTeamId}`)
             .eq('status', 'FT')
+            .eq('league_id', leagueIdFilter)
             .order('date', { ascending: false })
             .limit(50)
             .abortSignal(retryAbort.signal) as unknown as Promise<SupabaseList<MatchData>>,

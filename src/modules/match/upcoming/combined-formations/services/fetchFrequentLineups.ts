@@ -12,12 +12,13 @@ import { logger } from '@/core/logger/logger';
 import { getSupabaseClient, type SupabaseClientType } from '@/core/supabase';
 
 // Import componenti/moduli interni
-import { FrequentLineupRowSchema, type FrequentLineupRow } from './schemas';
+import { FrequentLineupRowSchema, PlayerRefSchema, type FrequentLineupRow } from './schemas';
 
 const SCOPE = 'Match.PreMatch.Combined.Frequent';
 const TIMEOUT_MS = 8000;
 
 const ResponseSchema = z.array(FrequentLineupRowSchema);
+const PlayersResponseSchema = z.array(PlayerRefSchema);
 
 type RawQueryResult = {
   data: unknown;
@@ -29,6 +30,12 @@ type RawFromBuilder = {
     eq: (
       column: string,
       value: number,
+    ) => {
+      abortSignal: (signal: AbortSignal) => Promise<RawQueryResult>;
+    };
+    in: (
+      column: string,
+      values: Array<string | number>,
     ) => {
       abortSignal: (signal: AbortSignal) => Promise<RawQueryResult>;
     };
@@ -74,6 +81,28 @@ function getUnknownErrorInfo(error: unknown): UnknownErrorInfo {
   return { message: String(error) };
 }
 
+function toDbId(id: string): string | number {
+  const numeric = Number(id);
+  return Number.isFinite(numeric) ? numeric : id;
+}
+
+function attachPlayers(
+  rows: FrequentLineupRow[],
+  players: Map<string, FrequentLineupRow['player']>,
+): FrequentLineupRow[] {
+  return rows.map((row) => ({
+    ...row,
+    player: players.get(String(row.player_id)) ??
+      row.player ?? {
+        id: row.player_id,
+        display_name: String(row.player_id),
+        jersey: null,
+        image_path: null,
+        team_id: row.team_id,
+      },
+  }));
+}
+
 export async function fetchFrequentLineups(
   homeId: string | number,
   awayId: string | number,
@@ -104,18 +133,15 @@ export async function fetchFrequentLineups(
     const [home, away] = await Promise.all([
       rawSupabase
         .from('frequent_lineups')
-        .select('*, player:players(id, display_name, jersey, image_path, team_id)')
+        .select('team_id, player_id, formation_field')
         .eq('team_id', homeIdNum)
         .abortSignal(ac.signal),
       rawSupabase
         .from('frequent_lineups')
-        .select('*, player:players(id, display_name, jersey, image_path, team_id)')
+        .select('team_id, player_id, formation_field')
         .eq('team_id', awayIdNum)
         .abortSignal(ac.signal),
     ]);
-
-    clearTimeout(timeoutId);
-    signal?.removeEventListener('abort', abortFromSignal);
 
     if (home.error) throw home.error;
     if (away.error) throw away.error;
@@ -132,26 +158,68 @@ export async function fetchFrequentLineups(
         homeError: parsedHome.success ? undefined : parsedHome.error.message,
         awayError: parsedAway.success ? undefined : parsedAway.error.message,
       });
+      clearTimeout(timeoutId);
+      signal?.removeEventListener('abort', abortFromSignal);
       return { home: [], away: [] };
     }
+
+    const playerIds = Array.from(
+      new Set([...parsedHome.data, ...parsedAway.data].map((row) => String(row.player_id))),
+    );
+    const playersById = new Map<string, FrequentLineupRow['player']>();
+
+    if (playerIds.length > 0) {
+      const players = await rawSupabase
+        .from('players')
+        .select('id, display_name, jersey, image_path, team_id')
+        .in('id', playerIds.map(toDbId))
+        .abortSignal(ac.signal);
+
+      if (players.error) {
+        const errorInfo = getUnknownErrorInfo(players.error);
+        track(`${SCOPE}.Players.Fetch.Error`, { msg: errorInfo.message, code: errorInfo.code });
+        logger.warn(`${SCOPE}.Players.Fetch.Error`, {
+          error: errorInfo.message,
+          code: errorInfo.code,
+          details: errorInfo.details,
+          hint: errorInfo.hint,
+        });
+      } else {
+        const parsedPlayers = PlayersResponseSchema.safeParse(players.data ?? []);
+        if (!parsedPlayers.success) {
+          track(`${SCOPE}.Players.ZodInvalid`, { msg: parsedPlayers.error.message });
+          logger.warn(`${SCOPE}.Players.ZodInvalid`, { error: parsedPlayers.error.message });
+        } else {
+          for (const player of parsedPlayers.data) {
+            playersById.set(String(player.id), player);
+          }
+        }
+      }
+    }
+
+    const homeRows = attachPlayers(parsedHome.data, playersById);
+    const awayRows = attachPlayers(parsedAway.data, playersById);
 
     track(`${SCOPE}.Success`, {
       homeId: homeIdNum,
       awayId: awayIdNum,
-      homeCount: parsedHome.data.length,
-      awayCount: parsedAway.data.length,
+      homeCount: homeRows.length,
+      awayCount: awayRows.length,
     });
 
     logger.info(`${SCOPE}.Success`, {
       homeId: homeIdNum,
       awayId: awayIdNum,
-      homeCount: parsedHome.data.length,
-      awayCount: parsedAway.data.length,
+      homeCount: homeRows.length,
+      awayCount: awayRows.length,
     });
 
+    clearTimeout(timeoutId);
+    signal?.removeEventListener('abort', abortFromSignal);
+
     return {
-      home: parsedHome.data as FrequentLineupRow[],
-      away: parsedAway.data as FrequentLineupRow[],
+      home: homeRows,
+      away: awayRows,
     };
   } catch (err) {
     clearTimeout(timeoutId);
@@ -163,7 +231,7 @@ export async function fetchFrequentLineups(
     }
 
     track(`${SCOPE}.Fetch.Error`, { msg: errorInfo.message, code: errorInfo.code });
-    logger.error(`${SCOPE}.Fetch.Error`, {
+    logger.warn(`${SCOPE}.Fetch.Error`, {
       error: errorInfo.message,
       code: errorInfo.code,
       details: errorInfo.details,

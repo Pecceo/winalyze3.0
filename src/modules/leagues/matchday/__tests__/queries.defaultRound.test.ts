@@ -215,6 +215,8 @@ describe('isFinalStatus', () => {
     expect(isFinalStatus('FT')).toBe(true);
     expect(isFinalStatus('AET')).toBe(true);
     expect(isFinalStatus('PEN')).toBe(true);
+    expect(isFinalStatus('FTP')).toBe(true);
+    expect(isFinalStatus('FT_PEN')).toBe(true);
   });
 
   test('status sconosciuto è non-finale', () => {

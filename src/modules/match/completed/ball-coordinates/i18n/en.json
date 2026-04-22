@@ -10,7 +10,7 @@
     "title": "Data not synced yet",
     "subtitle": "Shot coordinates are not available for this match yet. Come back soon."
   },
-  "empty": "No shots were recorded for this match.",
+  "empty": "No shots available for this match.",
   "unknown": "Not available",
   "outcome": {
     "goal": "Goal",

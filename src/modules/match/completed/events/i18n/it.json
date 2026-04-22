@@ -15,6 +15,9 @@
   },
   "halves": {
     "first": "Primo tempo",
-    "second": "Secondo tempo"
+    "second": "Secondo tempo",
+    "extraFirst": "Primo tempo supplementare",
+    "extraSecond": "Secondo tempo supplementare",
+    "shootout": "Calci di rigore"
   }
 }

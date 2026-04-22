@@ -39,8 +39,16 @@ export const FixtureSchema = z.object({
     .union([z.string(), z.date()])
     .transform((v: string | Date) => (v instanceof Date ? v.toISOString() : v)),
 
-  round: z.string().min(1),
-  status: z.string(),
+  round: z
+    .union([z.string(), z.number()])
+    .nullable()
+    .optional()
+    .transform((v) => (v === null || v === undefined ? '' : String(v))),
+  status: z
+    .union([z.string(), z.number()])
+    .nullable()
+    .optional()
+    .transform((v) => (v === null || v === undefined ? 'NS' : String(v))),
   home_team: TeamSchema.nullable().optional(),
   away_team: TeamSchema.nullable().optional(),
 });

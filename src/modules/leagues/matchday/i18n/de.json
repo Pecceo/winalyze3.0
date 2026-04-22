@@ -32,6 +32,7 @@
     "round3Generic": "Runde 3",
     "round4Generic": "Runde 4",
     "round5Generic": "Runde 5",
+    "sixteenthFinals": "Sechzehntelfinale",
     "eighthFinals": "Achtelfinale",
     "quarterFinals": "Viertelfinale",
     "semiFinals": "Halbfinale",
@@ -44,6 +45,9 @@
   "status": {
     "finished": "Endstand",
     "live": "Live"
+  },
+  "winner": {
+    "title": "Sieger"
   },
   "day": {
     "accessibility": "Spieltag {{day}}",

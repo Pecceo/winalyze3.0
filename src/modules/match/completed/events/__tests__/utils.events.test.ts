@@ -1,5 +1,14 @@
 import type { RawEvent } from '../types';
-import { EVENT_TYPE, formatMinuteLabel, groupByHalf, isHomeTeamEvent, toMinuteNumber } from '../utils/events';
+import {
+  EVENT_TYPE,
+  formatEventMinuteLabel,
+  formatMinuteLabel,
+  groupEventsByPeriod,
+  groupByHalf,
+  isHomeTeamEvent,
+  isPenaltyShootoutEvent,
+  toMinuteNumber,
+} from '../utils/events';
 
 const makeEvent = (overrides: Partial<RawEvent> = {}): RawEvent => ({
   id: 'e1',
@@ -33,6 +42,31 @@ describe('utils/events', () => {
     const g = groupByHalf(events);
     expect(g.first.map((e) => e.id)).toEqual([1, 3]);
     expect(g.second.map((e) => e.id)).toEqual([2, 4]);
+  });
+
+  test('groupEventsByPeriod keeps shootout after extra time even when minute is shootout order', () => {
+    const events: RawEvent[] = [
+      makeEvent({ id: 1, minute: 1, type: { id: EVENT_TYPE.PENALTY_SHOOTOUT_MISS, name: 'Miss' } }),
+      makeEvent({ id: 2, minute: 100, type: { id: 18, name: 'Substitution' } }),
+      makeEvent({ id: 3, minute: 120, type: { id: 19, name: 'Yellowcard' } }),
+      makeEvent({ id: 4, minute: 2, type: { id: EVENT_TYPE.PENALTY_SHOOTOUT_GOAL, name: 'Goal' } }),
+    ];
+
+    const grouped = groupEventsByPeriod(events);
+
+    expect(grouped.extraFirst.map((e) => e.id)).toEqual([2]);
+    expect(grouped.extraSecond.map((e) => e.id)).toEqual([3]);
+    expect(grouped.shootout.map((e) => e.id)).toEqual([1, 4]);
+  });
+
+  test('penalty shootout helpers hide minute because it is an order, not match time', () => {
+    const shootout = makeEvent({
+      minute: 3,
+      type: { id: EVENT_TYPE.PENALTY_SHOOTOUT_GOAL, name: 'Penalty Shootout Goal' },
+    });
+
+    expect(isPenaltyShootoutEvent(shootout)).toBe(true);
+    expect(formatEventMinuteLabel(shootout)).toBe('');
   });
 
   test('isHomeTeamEvent flips for own goal', () => {

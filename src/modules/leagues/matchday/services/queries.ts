@@ -2,7 +2,8 @@
 // Descrizione: Funzioni di query verso Supabase per il modulo matchday.
 // Responsabilità: Eseguire select, delegare normalizzazione/adattamento agli adapters, tracciare eventi, loggare errori.
 
-import { getSupabaseClient, type SupabaseClientType } from '@/core/supabase';
+import { getSupabaseClient, type SupabaseClientType, type Tables } from '@/core/supabase';
+import { isFinalStatus } from '@/shared/utils/matchStatus';
 import { track } from '@/src/core/analytics';
 import { logger } from '@/src/core/logger/logger';
 
@@ -17,8 +18,13 @@ import { type Fixture, type Round } from './schemas';
 export type { SupabaseClientType } from '@/core/supabase';
 
 const SCOPE = 'leagues.matchday';
-const FINAL_STATUSES = new Set(['FT', 'AET', 'PEN']);
 export type MatchdayRoundMode = 'classic' | 'domestic_cup';
+export { isFinalStatus };
+
+const PENALTY_SHOOTOUT_MISS = 22;
+const PENALTY_SHOOTOUT_GOAL = 23;
+
+type ShootoutEventRow = Pick<Tables<'events'>, 'fixture_id' | 'minute' | 'participant_id' | 'type'>;
 
 function resolveRoundColumn(mode: MatchdayRoundMode): 'round' | 'name_round' {
   return mode === 'domestic_cup' ? 'name_round' : 'round';
@@ -70,17 +76,6 @@ function normalizeRoundsByDate(
   return out;
 }
 
-function normalizeStatus(status: unknown): string {
-  return String(status ?? '')
-    .trim()
-    .toUpperCase();
-}
-
-export function isFinalStatus(status: unknown): boolean {
-  const normalized = normalizeStatus(status);
-  return normalized ? FINAL_STATUSES.has(normalized) : false;
-}
-
 function nowMs(): number {
   // RN/JS compat
   if (
@@ -121,6 +116,65 @@ function getClientOrThrow(client?: SupabaseClientType) {
     throw new Error(message);
   }
   return resolved;
+}
+
+async function attachPenaltyShootoutScores(
+  fixtures: Fixture[],
+  supabase: SupabaseClientType,
+): Promise<Fixture[]> {
+  const fixtureIds = fixtures
+    .map((fixture) => Number(fixture.id))
+    .filter((id) => Number.isFinite(id));
+
+  if (fixtureIds.length === 0) return fixtures;
+
+  const { data, error } = await supabase
+    .from('events')
+    .select('fixture_id,participant_id,type,minute')
+    .in('fixture_id', fixtureIds)
+    .in('type', [PENALTY_SHOOTOUT_MISS, PENALTY_SHOOTOUT_GOAL])
+    .order('minute', { ascending: true });
+
+  if (error) {
+    logger.warn(`${SCOPE}: shootout events fetch failed`, error);
+    return fixtures;
+  }
+
+  const fixtureById = new Map(fixtures.map((fixture) => [String(fixture.id), fixture]));
+  const shootoutByFixture = new Map<string, { homeScore: number; awayScore: number }>();
+  const rows = ((data ?? []) as ShootoutEventRow[]).sort((a, b) => {
+    if (a.fixture_id !== b.fixture_id) return a.fixture_id - b.fixture_id;
+    return (a.minute ?? 0) - (b.minute ?? 0);
+  });
+
+  rows.forEach((event) => {
+    const fixture = fixtureById.get(String(event.fixture_id));
+    if (!fixture || event.participant_id === null) return;
+
+    const side =
+      String(event.participant_id) === String(fixture.home_team?.id)
+        ? 'home'
+        : String(event.participant_id) === String(fixture.away_team?.id)
+          ? 'away'
+          : null;
+
+    if (!side) return;
+
+    const key = String(event.fixture_id);
+    const shootout = shootoutByFixture.get(key) ?? { homeScore: 0, awayScore: 0 };
+    if (event.type === PENALTY_SHOOTOUT_GOAL) {
+      if (side === 'home') shootout.homeScore += 1;
+      else shootout.awayScore += 1;
+    }
+    shootoutByFixture.set(key, shootout);
+  });
+
+  if (shootoutByFixture.size === 0) return fixtures;
+
+  return fixtures.map((fixture) => {
+    const shootout = shootoutByFixture.get(String(fixture.id));
+    return shootout ? { ...fixture, penaltyShootout: shootout } : fixture;
+  });
 }
 
 /**
@@ -290,7 +344,10 @@ export async function getFixturesByLeagueAndRound(
     },
   });
 
-  if (parsed.length === 0) {
+  const parsedWithShootouts =
+    parsed.length > 0 ? await attachPenaltyShootoutScores(parsed, supabase) : parsed;
+
+  if (parsedWithShootouts.length === 0) {
     track('Leagues.Matchday.Fetch.Empty', {
       scope: SCOPE,
       leagueId,
@@ -300,7 +357,7 @@ export async function getFixturesByLeagueAndRound(
   } else {
     track('Leagues.Matchday.Fetch.Success', {
       scope: SCOPE,
-      count: parsed.length,
+      count: parsedWithShootouts.length,
       leagueId,
       round,
       roundColumn,
@@ -309,7 +366,7 @@ export async function getFixturesByLeagueAndRound(
     });
   }
 
-  return parsed;
+  return parsedWithShootouts;
 }
 
 /**

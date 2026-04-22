@@ -15,6 +15,9 @@
   },
   "halves": {
     "first": "Première mi-temps",
-    "second": "Deuxième mi-temps"
+    "second": "Deuxième mi-temps",
+    "extraFirst": "Première période de prolongation",
+    "extraSecond": "Deuxième période de prolongation",
+    "shootout": "Tirs au but"
   }
 }

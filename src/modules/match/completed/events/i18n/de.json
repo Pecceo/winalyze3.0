@@ -15,6 +15,9 @@
   },
   "halves": {
     "first": "Erste Halbzeit",
-    "second": "Zweite Halbzeit"
+    "second": "Zweite Halbzeit",
+    "extraFirst": "Erste Hälfte der Verlängerung",
+    "extraSecond": "Zweite Hälfte der Verlängerung",
+    "shootout": "Elfmeterschießen"
   }
 }

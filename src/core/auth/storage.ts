@@ -7,13 +7,21 @@ import * as SecureStore from 'expo-secure-store';
 import { logger } from '@/core/logger/logger';
 import { runBestEffort, withBestEffortFallback } from '@/core/utils/bestEffort';
 
-const PREFIX = 'winalyze:auth:';
+const PREFIX = 'winalyze.auth.';
+const VALID_SECURE_STORE_KEY = /^[A-Za-z0-9._-]+$/;
+
+function toSecureStoreKey(key: string): string {
+  const normalized = String(key ?? '').trim();
+  const safeKey = normalized.replace(/[^A-Za-z0-9._-]/g, '_');
+  const storageKey = `${PREFIX}${safeKey}`;
+  return VALID_SECURE_STORE_KEY.test(storageKey) ? storageKey : PREFIX;
+}
 
 export const SecureAuthStorage = {
   getItem: async (key: string) => {
     return withBestEffortFallback(
       async () => {
-        const value = await SecureStore.getItemAsync(PREFIX + key);
+        const value = await SecureStore.getItemAsync(toSecureStoreKey(key));
         return value ?? null;
       },
       {
@@ -27,7 +35,7 @@ export const SecureAuthStorage = {
   setItem: async (key: string, value: string) => {
     await runBestEffort(
       async () => {
-        await SecureStore.setItemAsync(PREFIX + key, value, {
+        await SecureStore.setItemAsync(toSecureStoreKey(key), value, {
           keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY,
         });
       },
@@ -39,7 +47,7 @@ export const SecureAuthStorage = {
   removeItem: async (key: string) => {
     await runBestEffort(
       async () => {
-        await SecureStore.deleteItemAsync(PREFIX + key);
+        await SecureStore.deleteItemAsync(toSecureStoreKey(key));
       },
       (error) => {
         logger.warn('auth.storage.delete_failed', { error, key });

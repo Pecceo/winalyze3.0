@@ -10,7 +10,7 @@
     "title": "Daten noch nicht synchronisiert",
     "subtitle": "Die Schusskoordinaten sind für dieses Spiel noch nicht verfügbar. Schau bald wieder vorbei."
   },
-  "empty": "Für dieses Spiel wurden keine Schüsse erfasst.",
+  "empty": "Keine Schüsse für dieses Spiel verfügbar",
   "unknown": "Nicht verfügbar",
   "outcome": {
     "goal": "Tor",

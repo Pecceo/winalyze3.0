@@ -13,7 +13,13 @@ import { formatPlayerName } from '@/shared/utils/format';
 
 import { me } from '../i18n/register';
 import type { RawEvent } from '../types';
-import { EVENT_TYPE, formatMinuteLabel, isHomeTeamEvent, toMinuteNumber } from '../utils/events';
+import {
+  EVENT_TYPE,
+  formatEventMinuteLabel,
+  isHomeTeamEvent,
+  isPenaltyShootoutEvent,
+  toMinuteNumber,
+} from '../utils/events';
 
 import { EventIcon } from './EventIconAdapter';
 
@@ -32,6 +38,7 @@ function Row({ event, homeTeamId, nextEvent }: Props) {
   const isVar = event.type?.id === EVENT_TYPE.VAR;
   const isSub = event.type?.id === EVENT_TYPE.SUBSTITUTION || event.type?.id === 14;
   const isHome = isHomeTeamEvent(event, homeTeamId);
+  const showMinute = !isPenaltyShootoutEvent(event);
 
   const playerName = event.player?.display_name
     ? formatPlayerName(event.player.display_name)
@@ -75,10 +82,12 @@ function Row({ event, homeTeamId, nextEvent }: Props) {
         minute: {
           color: theme.colors.textPrimary,
           fontFamily: theme.textVariants.label.fontFamily,
+          minWidth: 40,
+          textAlign: 'center',
         },
         minuteCol: {
           alignItems: 'center',
-          width: 32,
+          width: 44,
         },
         name: {
           color: theme.colors.textPrimary,
@@ -212,7 +221,11 @@ function Row({ event, homeTeamId, nextEvent }: Props) {
 
       {/* Minute center */}
       <View style={styles.minuteCol}>
-        <Text style={styles.minute}>{formatMinuteLabel(event.minute)}</Text>
+        {showMinute ? (
+          <Text style={styles.minute} numberOfLines={1}>
+            {formatEventMinuteLabel(event)}
+          </Text>
+        ) : null}
       </View>
 
       {/* Away side */}

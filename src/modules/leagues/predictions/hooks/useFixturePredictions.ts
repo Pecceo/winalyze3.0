@@ -3,14 +3,11 @@
 
 import { useQuery } from '@tanstack/react-query';
 
+import { isFinalStatus } from '@/shared/utils/matchStatus';
+
 import { getFixturePredictionCards } from '../services/queries';
 import { predictionsQueryKeys } from '../services/queryKeys';
 import type { PredictionFixture } from '../types';
-
-function isFinalStatus(status: string) {
-  const normalized = status.trim().toUpperCase();
-  return normalized === 'FT' || normalized === 'AET' || normalized === 'PEN';
-}
 
 export function useFixturePredictions(fixture: PredictionFixture | null, enabled = true) {
   const fixtureId = fixture?.id ?? 0;

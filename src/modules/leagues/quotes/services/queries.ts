@@ -5,6 +5,7 @@
 import { track } from '@/core/analytics';
 import { logger } from '@/core/logger/logger';
 import { getSupabaseClient, type SupabaseClientType } from '@/core/supabase';
+import { isFinalStatus } from '@/shared/utils/matchStatus';
 
 import { isMarketAllowedForCategory, type Category } from '../constants/domain';
 import { FETCH_SCOPE, SCOPE, SCOPE_KEY } from '../constants/scope';
@@ -24,7 +25,6 @@ import {
 const LOG_SCOPE = SCOPE_KEY;
 const fetchEvent = (suffix: string) => `${FETCH_SCOPE}.${suffix}`;
 const INVALID_INPUT_EVENT = `${SCOPE}.Input.InvalidId` as const;
-const FINAL_STATUSES = new Set(['FT', 'AET', 'PEN']);
 const PAGE_SIZE = 1000;
 const FIXTURE_IN_CHUNK = 200;
 
@@ -57,13 +57,6 @@ function getClientOrThrow(client?: SupabaseClientType) {
 function toDateMs(value: string): number {
   const ms = new Date(value).getTime();
   return Number.isFinite(ms) ? ms : Number.POSITIVE_INFINITY;
-}
-
-function isFinalStatus(status: unknown): boolean {
-  const normalized = String(status ?? '')
-    .trim()
-    .toUpperCase();
-  return normalized ? FINAL_STATUSES.has(normalized) : false;
 }
 
 function parseProbability(raw: unknown): number | null {

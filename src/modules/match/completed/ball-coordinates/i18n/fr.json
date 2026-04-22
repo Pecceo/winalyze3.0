@@ -10,7 +10,7 @@
     "title": "Données non encore synchronisées",
     "subtitle": "Les coordonnées de tirs ne sont pas encore disponibles pour ce match. Revenez bientôt."
   },
-  "empty": "Aucun tir n'a été enregistré pour ce match.",
+  "empty": "Aucun tir disponible pour ce match.",
   "unknown": "Indisponible",
   "outcome": {
     "goal": "But",

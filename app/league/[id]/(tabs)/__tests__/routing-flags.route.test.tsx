@@ -157,12 +157,14 @@ describe('league routing flags', () => {
     mockIsMinorFromBirthDate.mockReturnValue(false);
   });
 
-  it('mounts quotes and research tabs when both flags are on', () => {
+  it('mounts visible tabs and keeps hidden league tabs out of the tabbar', () => {
     const { getByTestId, getByText } = render(<LayoutRoute />);
 
     expect(getByTestId('league.tab.quotes')).toBeTruthy();
-    expect(getByTestId('league.tab.research')).toBeTruthy();
     expect(getByText('Beta')).toBeTruthy();
+    expect(() => getByTestId('league.tab.research')).toThrow();
+    expect(() => getByTestId('league.tab.standings')).toThrow();
+    expect(() => getByTestId('league.tab.teams')).toThrow();
   });
 
   it('omits the quotes tab when leagues_quotes is off', () => {
@@ -171,10 +173,10 @@ describe('league routing flags', () => {
     const { queryByTestId } = render(<LayoutRoute />);
 
     expect(queryByTestId('league.tab.quotes')).toBeNull();
-    expect(queryByTestId('league.tab.research')).toBeTruthy();
+    expect(queryByTestId('league.tab.research')).toBeNull();
   });
 
-  it('omits the research tab when leagues_search is off', () => {
+  it('keeps the research tab hidden even when leagues_search is on', () => {
     mockIsLeaguesSearchEnabled.mockReturnValue(false);
 
     const { queryByTestId } = render(<LayoutRoute />);
@@ -193,7 +195,7 @@ describe('league routing flags', () => {
     const { queryByTestId } = render(<LayoutRoute />);
 
     expect(queryByTestId('league.tab.quotes')).toBeNull();
-    expect(queryByTestId('league.tab.research')).toBeTruthy();
+    expect(queryByTestId('league.tab.research')).toBeNull();
   });
 
   it('blocks direct quotes route access with a disabled fallback when leagues_quotes is off', () => {

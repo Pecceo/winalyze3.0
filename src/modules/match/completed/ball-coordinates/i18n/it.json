@@ -10,7 +10,7 @@
     "title": "Dati non sincronizzati",
     "subtitle": "Le coordinate non sono ancora disponibili per questo match. Torna più tardi."
   },
-  "empty": "Nessun tiro registrato per questa partita.",
+  "empty": "Nessun tiro disponibile per questa partita.",
   "unknown": "Dato non disponibile",
   "outcome": {
     "goal": "Gol",

@@ -11,6 +11,8 @@ export const EVENT_TYPE = {
   VAR: 10,
   OWN_GOAL: 15,
   SUBSTITUTION: 18,
+  PENALTY_SHOOTOUT_MISS: 22,
+  PENALTY_SHOOTOUT_GOAL: 23,
 } as const;
 
 // Nome e ruolo: toMinuteNumber — normalizza il minuto evento in un numero o null.
@@ -39,9 +41,23 @@ export function formatMinuteLabel(min: unknown): string {
   return asNum === null ? '' : `${asNum}’`;
 }
 
+export function formatEventMinuteLabel(event: RawEvent): string {
+  if (isPenaltyShootoutEvent(event)) {
+    return '';
+  }
+  return formatMinuteLabel(event.minute);
+}
+
 // Nome e ruolo: isOwnGoal — true se l'evento rappresenta un autogol.
 export function isOwnGoal(event: RawEvent): boolean {
   return event?.type?.id === EVENT_TYPE.OWN_GOAL;
+}
+
+export function isPenaltyShootoutEvent(event: RawEvent): boolean {
+  return (
+    event?.type?.id === EVENT_TYPE.PENALTY_SHOOTOUT_MISS ||
+    event?.type?.id === EVENT_TYPE.PENALTY_SHOOTOUT_GOAL
+  );
 }
 
 // Nome e ruolo: isHomeTeamEvent — determina se l'evento è associato alla squadra di casa, con flip per autogol.
@@ -52,17 +68,30 @@ export function isHomeTeamEvent(event: RawEvent, homeTeamId: string | number): b
   return playerIsHome;
 }
 
-// Nome e ruolo: groupByHalf — separa gli eventi tra primo e secondo tempo in base al minuto.
-export function groupByHalf(events: RawEvent[]) {
+// Nome e ruolo: groupEventsByPeriod — separa gli eventi per tempi regolamentari, supplementari e rigori.
+export function groupEventsByPeriod(events: RawEvent[]) {
   const first: RawEvent[] = [];
   const second: RawEvent[] = [];
+  const extraFirst: RawEvent[] = [];
+  const extraSecond: RawEvent[] = [];
+  const shootout: RawEvent[] = [];
+
   for (const ev of events) {
+    if (isPenaltyShootoutEvent(ev)) {
+      shootout.push(ev);
+      continue;
+    }
+
     const m = toMinuteNumber(ev.minute);
     if (m === null) continue;
     if (m <= 45) first.push(ev);
-    else second.push(ev);
+    else if (m <= 90) second.push(ev);
+    else if (m <= 105) extraFirst.push(ev);
+    else extraSecond.push(ev);
   }
-  return { first, second } as const;
+  return { first, second, extraFirst, extraSecond, shootout } as const;
 }
+
+export const groupByHalf = groupEventsByPeriod;
 
 // Esportazioni: le utility qui definite sono usate trasversalmente nel modulo per mantenere la logica di dominio centralizzata.

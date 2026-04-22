@@ -142,6 +142,8 @@ const resources: Record<Locale, { translation: Record<string, string> }> = {
       'match.header.leagueUnknown': 'Campionato',
       'match.header.seasonLabel': 'Stagione {{season}}',
       'match.header.roundLabel': 'Giornata {{round}}',
+      'match.header.penaltyShootoutAbbrev': 'DCR',
+      'match.header.penaltyShootoutTitle': 'Calci di rigore',
 
       // Match - Upcoming Combined Formations
       'match.upcoming.combined.title_official': 'Formazioni ufficiali',
@@ -402,6 +404,8 @@ const resources: Record<Locale, { translation: Record<string, string> }> = {
       'match.header.leagueUnknown': 'League',
       'match.header.seasonLabel': 'Season {{season}}',
       'match.header.roundLabel': 'Matchday {{round}}',
+      'match.header.penaltyShootoutAbbrev': 'PSO',
+      'match.header.penaltyShootoutTitle': 'Penalty shootout',
 
       // Match - Upcoming Combined Formations
       'match.upcoming.combined.title_official': 'Official lineups',
@@ -556,6 +560,8 @@ const resources: Record<Locale, { translation: Record<string, string> }> = {
   de: {
     translation: {
       'common.vs': 'VS',
+      'match.header.penaltyShootoutAbbrev': 'PSO',
+      'match.header.penaltyShootoutTitle': 'Elfmeterschießen',
       'common.backSymbol': '<',
       'common.back': 'Zurück',
       'common.close': 'Schließen',
@@ -580,6 +586,8 @@ const resources: Record<Locale, { translation: Record<string, string> }> = {
   fr: {
     translation: {
       'common.vs': 'VS',
+      'match.header.penaltyShootoutAbbrev': 'TAB',
+      'match.header.penaltyShootoutTitle': 'Tirs au but',
       'common.backSymbol': '<',
       'common.back': 'Retour',
       'common.close': 'Fermer',
@@ -604,6 +612,8 @@ const resources: Record<Locale, { translation: Record<string, string> }> = {
   es: {
     translation: {
       'common.vs': 'VS',
+      'match.header.penaltyShootoutAbbrev': 'PEN',
+      'match.header.penaltyShootoutTitle': 'Tanda de penaltis',
       'common.backSymbol': '<',
       'common.back': 'Atrás',
       'common.close': 'Cerrar',
@@ -628,6 +638,8 @@ const resources: Record<Locale, { translation: Record<string, string> }> = {
   pt: {
     translation: {
       'common.vs': 'VS',
+      'match.header.penaltyShootoutAbbrev': 'PEN',
+      'match.header.penaltyShootoutTitle': 'Disputa de pênaltis',
       'common.backSymbol': '<',
       'common.back': 'Voltar',
       'common.close': 'Fechar',

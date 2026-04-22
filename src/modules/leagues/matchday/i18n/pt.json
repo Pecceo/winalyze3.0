@@ -32,6 +32,7 @@
     "round3Generic": "Rodada 3",
     "round4Generic": "Rodada 4",
     "round5Generic": "Rodada 5",
+    "sixteenthFinals": "16 avos de final",
     "eighthFinals": "Oitavos de final",
     "quarterFinals": "Quartos de final",
     "semiFinals": "Meias-finais",
@@ -44,6 +45,9 @@
   "status": {
     "finished": "Final",
     "live": "Ao vivo"
+  },
+  "winner": {
+    "title": "Vencedora"
   },
   "day": {
     "accessibility": "Rodada {{day}}",

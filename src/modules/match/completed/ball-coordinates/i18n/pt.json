@@ -10,7 +10,7 @@
     "title": "Dados ainda não sincronizados",
     "subtitle": "As coordenadas de remates ainda não estão disponíveis para este jogo. Volte em breve."
   },
-  "empty": "Não foram registados remates para este jogo.",
+  "empty": "Nenhum tiro disponível para esta partida.",
   "unknown": "Não disponível",
   "outcome": {
     "goal": "Golo",

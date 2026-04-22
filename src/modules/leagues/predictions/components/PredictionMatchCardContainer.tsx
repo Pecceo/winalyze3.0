@@ -3,15 +3,12 @@
 
 import React from 'react';
 
+import { isFinalStatus } from '@/shared/utils/matchStatus';
+
 import { useFixturePredictions } from '../hooks/useFixturePredictions';
 import type { PredictionFixture } from '../types';
 
 import { PredictionMatchCard } from './PredictionMatchCard';
-
-function isFinalStatus(status: string) {
-  const normalized = status.trim().toUpperCase();
-  return normalized === 'FT' || normalized === 'AET' || normalized === 'PEN';
-}
 
 export function PredictionMatchCardContainer({
   fixture,

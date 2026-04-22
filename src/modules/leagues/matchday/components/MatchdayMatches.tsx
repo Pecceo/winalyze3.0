@@ -16,6 +16,8 @@ import { Surface, TouchableRipple } from 'react-native-paper';
 import { t } from '@/core/i18n';
 import { logger } from '@/core/logger/logger';
 import { useAppTheme } from '@/core/theme';
+import { isFinalStatus } from '@/shared/utils/matchStatus';
+import { isDomesticCupFinalRound } from '@/shared/utils/roundLabels';
 
 // Import componenti/modulo
 import { md } from '../i18n/register';
@@ -30,8 +32,10 @@ export interface MatchMini {
   id: string;
   date: string;
   status: string;
+  round?: string | null;
   score_home?: number | null | undefined;
   score_away?: number | null | undefined;
+  penaltyShootout?: { homeScore: number; awayScore: number } | null | undefined;
   home_team?: { id: string; name: string; logo?: string | null } | null;
   away_team?: { id: string; name: string; logo?: string | null } | null;
 }
@@ -39,6 +43,7 @@ export interface MatchMini {
 export interface MatchdayMatchesProps {
   matches: MatchMini[];
   groupByDay?: boolean;
+  highlightCompletedFinalWinner?: boolean;
   showDateBeforeTime?: boolean;
   onNavigate?: (matchId: string) => void;
 }
@@ -62,9 +67,37 @@ function sortMatchesByDateAsc(matches: MatchMini[]): MatchMini[] {
   });
 }
 
+function hasShootoutScore(match: MatchMini): match is MatchMini & {
+  penaltyShootout: { homeScore: number; awayScore: number };
+} {
+  return (
+    typeof match.penaltyShootout?.homeScore === 'number' &&
+    typeof match.penaltyShootout.awayScore === 'number'
+  );
+}
+
+function resolveWinner(match: MatchMini): MatchMini['home_team'] | MatchMini['away_team'] | null {
+  if (hasShootoutScore(match)) {
+    if (match.penaltyShootout.homeScore > match.penaltyShootout.awayScore) {
+      return match.home_team ?? null;
+    }
+    if (match.penaltyShootout.awayScore > match.penaltyShootout.homeScore) {
+      return match.away_team ?? null;
+    }
+  }
+
+  if (typeof match.score_home === 'number' && typeof match.score_away === 'number') {
+    if (match.score_home > match.score_away) return match.home_team ?? null;
+    if (match.score_away > match.score_home) return match.away_team ?? null;
+  }
+
+  return null;
+}
+
 export function MatchdayMatches({
   matches = [],
   groupByDay = true,
+  highlightCompletedFinalWinner = false,
   showDateBeforeTime = false,
   onNavigate,
 }: MatchdayMatchesProps) {
@@ -92,6 +125,7 @@ export function MatchdayMatches({
       scoreCol: ViewStyle;
       scoreRow: ViewStyle;
       scoreSep: TextStyle;
+      shootoutScore: TextStyle;
       status: TextStyle;
       teamCol: ViewStyle;
       teamName: TextStyle;
@@ -101,12 +135,17 @@ export function MatchdayMatches({
       time: TextStyle;
       timeCentered: TextStyle;
       timeRow: ViewStyle;
+      winnerBanner: ViewStyle;
+      winnerEmoji: TextStyle;
+      winnerLabel: TextStyle;
+      winnerLogo: ImageStyle;
+      winnerTextWrap: ViewStyle;
+      winnerTitle: TextStyle;
     } = {
       card: {
         backgroundColor: theme.colors.transparent,
         borderRadius: cardRadius,
         marginBottom: theme.spacing.sm,
-        overflow: 'hidden',
       },
       container: { backgroundColor: theme.colors.transparent, width: '100%' },
       groupWrap: { marginBottom: theme.spacing.md },
@@ -114,7 +153,6 @@ export function MatchdayMatches({
         backgroundColor: theme.colors.transparent,
         borderRadius: headerRadius,
         marginBottom: theme.spacing.sm,
-        overflow: 'hidden',
       },
       headerIconWrap: { alignItems: 'center', justifyContent: 'center' },
       headerTitle: {
@@ -122,7 +160,7 @@ export function MatchdayMatches({
         fontFamily: theme.fonts.semibold,
         fontSize: Math.round((theme.fontSizes.md + theme.fontSizes.lg) / 2),
       },
-      headerTouch: { borderRadius: headerRadius, width: '100%' },
+      headerTouch: { borderRadius: headerRadius, overflow: 'hidden', width: '100%' },
       headerTouchContent: {
         alignItems: 'center',
         flexDirection: 'row',
@@ -148,6 +186,12 @@ export function MatchdayMatches({
         fontSize: timeFontSize,
         marginHorizontal: theme.spacing.sm,
       },
+      shootoutScore: {
+        color: theme.colors.textSecondary,
+        fontFamily: theme.fonts.semibold,
+        fontSize: theme.fontSizes.sm,
+        marginTop: theme.spacing.xs,
+      },
       status: {
         color: theme.colors.textSecondary,
         fontFamily: theme.fonts.semibold,
@@ -162,7 +206,7 @@ export function MatchdayMatches({
         textAlign: 'center',
       },
       teamsRow: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
-      touch: { borderRadius: cardRadius },
+      touch: { borderRadius: cardRadius, overflow: 'hidden' },
       touchContent: {
         paddingHorizontal: theme.spacing.md,
         paddingVertical: theme.spacing.sm,
@@ -178,6 +222,37 @@ export function MatchdayMatches({
         fontSize: theme.fontSizes.sm,
       },
       timeRow: { alignItems: 'center', marginBottom: theme.spacing.xs },
+      winnerBanner: {
+        alignItems: 'center',
+        flexDirection: 'row',
+        justifyContent: 'center',
+        marginBottom: theme.spacing.lg,
+        marginTop: theme.spacing['4xl'],
+        paddingHorizontal: theme.spacing.md,
+      },
+      winnerEmoji: {
+        fontSize: theme.fontSizes['2xl'],
+        marginRight: theme.spacing.sm,
+      },
+      winnerLabel: {
+        color: theme.colors.textPrimary,
+        fontFamily: theme.fonts.bold,
+        fontSize: theme.fontSizes.lg,
+      },
+      winnerLogo: {
+        height: Math.round(theme.spacing['3xl']),
+        marginRight: theme.spacing.sm,
+        width: Math.round(theme.spacing['3xl']),
+      },
+      winnerTextWrap: {
+        alignItems: 'flex-start',
+      },
+      winnerTitle: {
+        color: theme.colors.textSecondary,
+        fontFamily: theme.fonts.semibold,
+        fontSize: theme.fontSizes.xs,
+        textTransform: 'uppercase',
+      },
     };
 
     return next;
@@ -200,9 +275,19 @@ export function MatchdayMatches({
   const toggleDay = (day: string) => setExpandedDays((prev) => ({ ...prev, [day]: !prev[day] }));
 
   const renderMatchCard = (match: MatchMini) => {
-    const isFinished = match.status === 'FT';
+    const isFinished = isFinalStatus(match.status);
     const isLive = match.status === 'LIVE';
     const isUpcoming = !isFinished && !isLive;
+    const penaltyShootoutLabel = t('match.header.penaltyShootoutAbbrev', 'DCR');
+    const shootoutScoreLabel = hasShootoutScore(match)
+      ? `${match.penaltyShootout.homeScore} - ${match.penaltyShootout.awayScore} ${penaltyShootoutLabel}`
+      : null;
+    const winner = resolveWinner(match);
+    const shouldShowWinner =
+      highlightCompletedFinalWinner &&
+      isFinished &&
+      isDomesticCupFinalRound(match.round) &&
+      winner !== null;
     const kickoffLabel = showDateBeforeTime
       ? formatKickoffDateTimeCompact(match.date)
       : formatKickoffTime(match.date);
@@ -225,77 +310,105 @@ export function MatchdayMatches({
     const fallbackA11y = `${md('card.accessibility', 'Partita')}: ${homeName} vs ${awayName} - ${kickoffLabel}`;
 
     return (
-      <Surface key={match.id} style={styles.card} elevation={1}>
-        <TouchableRipple
-          style={styles.touch}
-          onPress={() => (onNavigate ? onNavigate(match.id) : router.push(`/match/${match.id}`))}
-          accessibilityRole="button"
-          accessibilityLabel={fallbackA11y}
-          accessibilityHint={md('card.hint', 'Apri i dettagli della partita')}
-          testID={`matchday.card.${match.id}`}
-        >
-          <View style={styles.touchContent}>
-            {!isUpcoming && (
-              <View style={styles.timeRow}>
-                <Text style={styles.time}>{kickoffLabel}</Text>
-              </View>
-            )}
+      <React.Fragment key={match.id}>
+        <Surface style={styles.card} elevation={1}>
+          <TouchableRipple
+            style={styles.touch}
+            onPress={() => (onNavigate ? onNavigate(match.id) : router.push(`/match/${match.id}`))}
+            accessibilityRole="button"
+            accessibilityLabel={fallbackA11y}
+            accessibilityHint={md('card.hint', 'Apri i dettagli della partita')}
+            testID={`matchday.card.${match.id}`}
+          >
+            <View style={styles.touchContent}>
+              {!isUpcoming && (
+                <View style={styles.timeRow}>
+                  <Text style={styles.time}>{kickoffLabel}</Text>
+                </View>
+              )}
 
-            <View style={styles.teamsRow}>
-              <View style={styles.teamCol}>
-                <Image
-                  source={homeLogoUri ?? null}
-                  style={styles.logo}
-                  contentFit="contain"
-                  cachePolicy="memory-disk"
-                  onError={() =>
-                    logger.warn('MatchdayMatches.logo:error', {
-                      side: 'home',
-                      uri: homeLogoUri,
-                      id: match.id,
-                    })
-                  }
-                />
-                <Text style={styles.teamName} numberOfLines={2}>
-                  {homeName}
-                </Text>
-              </View>
+              <View style={styles.teamsRow}>
+                <View style={styles.teamCol}>
+                  <Image
+                    source={homeLogoUri ?? null}
+                    style={styles.logo}
+                    contentFit="contain"
+                    cachePolicy="memory-disk"
+                    onError={() =>
+                      logger.warn('MatchdayMatches.logo:error', {
+                        side: 'home',
+                        uri: homeLogoUri,
+                        id: match.id,
+                      })
+                    }
+                  />
+                  <Text style={styles.teamName} numberOfLines={2}>
+                    {homeName}
+                  </Text>
+                </View>
 
-              <View style={styles.scoreCol}>
-                {isFinished ? (
-                  <View style={styles.scoreRow}>
-                    <Text style={styles.score}>{match.score_home ?? '-'}</Text>
-                    <Text style={styles.scoreSep}>-</Text>
-                    <Text style={styles.score}>{match.score_away ?? '-'}</Text>
-                  </View>
-                ) : isUpcoming ? (
-                  <Text style={styles.timeCentered}>{kickoffLabel}</Text>
-                ) : null}
-                {isLive && <Text style={styles.status}>{md('status.live', 'Live')}</Text>}
-              </View>
+                <View style={styles.scoreCol}>
+                  {isFinished ? (
+                    <>
+                      <View style={styles.scoreRow}>
+                        <Text style={styles.score}>{match.score_home ?? '-'}</Text>
+                        <Text style={styles.scoreSep}>-</Text>
+                        <Text style={styles.score}>{match.score_away ?? '-'}</Text>
+                      </View>
+                      {shootoutScoreLabel ? (
+                        <Text style={styles.shootoutScore} numberOfLines={1}>
+                          {shootoutScoreLabel}
+                        </Text>
+                      ) : null}
+                    </>
+                  ) : isUpcoming ? (
+                    <Text style={styles.timeCentered}>{kickoffLabel}</Text>
+                  ) : null}
+                  {isLive && <Text style={styles.status}>{md('status.live', 'Live')}</Text>}
+                </View>
 
-              <View style={styles.teamCol}>
-                <Image
-                  source={awayLogoUri ?? null}
-                  style={styles.logo}
-                  contentFit="contain"
-                  cachePolicy="memory-disk"
-                  onError={() =>
-                    logger.warn('MatchdayMatches.logo:error', {
-                      side: 'away',
-                      uri: awayLogoUri,
-                      id: match.id,
-                    })
-                  }
-                />
-                <Text style={styles.teamName} numberOfLines={2}>
-                  {awayName}
-                </Text>
+                <View style={styles.teamCol}>
+                  <Image
+                    source={awayLogoUri ?? null}
+                    style={styles.logo}
+                    contentFit="contain"
+                    cachePolicy="memory-disk"
+                    onError={() =>
+                      logger.warn('MatchdayMatches.logo:error', {
+                        side: 'away',
+                        uri: awayLogoUri,
+                        id: match.id,
+                      })
+                    }
+                  />
+                  <Text style={styles.teamName} numberOfLines={2}>
+                    {awayName}
+                  </Text>
+                </View>
               </View>
             </View>
+          </TouchableRipple>
+        </Surface>
+        {shouldShowWinner ? (
+          <View style={styles.winnerBanner} testID={`matchday.finalWinner.${match.id}`}>
+            <Text style={styles.winnerEmoji}>🏆</Text>
+            {winner?.logo ? (
+              <Image
+                source={winner.logo}
+                style={styles.winnerLogo}
+                contentFit="contain"
+                cachePolicy="memory-disk"
+              />
+            ) : null}
+            <View style={styles.winnerTextWrap}>
+              <Text style={styles.winnerTitle}>{md('winner.title', 'Vincitrice')}</Text>
+              <Text style={styles.winnerLabel} numberOfLines={1} ellipsizeMode="tail">
+                {winner?.name}
+              </Text>
+            </View>
           </View>
-        </TouchableRipple>
-      </Surface>
+        ) : null}
+      </React.Fragment>
     );
   };
 

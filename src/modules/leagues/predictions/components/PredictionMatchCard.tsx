@@ -11,6 +11,7 @@ import { t } from '@/core/i18n';
 import { logger } from '@/core/logger/logger';
 import { useAppTheme } from '@/core/theme';
 import { AppErrorState, AppEmptyState } from '@/shared/ui/states';
+import { isFinalStatus } from '@/shared/utils/matchStatus';
 
 import { lp } from '../i18n/register';
 import type { PredictionCard, PredictionFixture } from '../types';
@@ -32,11 +33,6 @@ function formatKickoffTime(dateISO: string) {
   const d = new Date(dateISO);
   if (Number.isNaN(d.getTime())) return '--:--';
   return d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
-}
-
-function isFinalStatus(status: string) {
-  const normalized = status.trim().toUpperCase();
-  return normalized === 'FT' || normalized === 'AET' || normalized === 'PEN';
 }
 
 export function PredictionMatchCard({
@@ -77,6 +73,7 @@ export function PredictionMatchCard({
       actionButtonWrap: ViewStyle;
       card: ViewStyle;
       cardBody: ViewStyle;
+      cardClip: ViewStyle;
       collapsibleWrap: ViewStyle;
       disclaimer: TextStyle;
       logo: ImageStyle;
@@ -112,11 +109,14 @@ export function PredictionMatchCard({
         backgroundColor: theme.colors.transparent,
         borderRadius: cardRadius,
         marginBottom: theme.spacing.lg,
-        overflow: 'hidden',
       },
       cardBody: {
         paddingHorizontal: theme.spacing.md,
         paddingTop: theme.spacing.sm,
+      },
+      cardClip: {
+        borderRadius: cardRadius,
+        overflow: 'hidden',
       },
       collapsibleWrap: {
         backgroundColor: theme.colors.surfaceAlt,
@@ -213,147 +213,152 @@ export function PredictionMatchCard({
 
   return (
     <Surface style={styles.card} elevation={0} testID={`predictions-card-${fixture.id}`}>
-      <View style={styles.cardBody}>
-        <View style={styles.teamsRow}>
-          <View style={styles.teamCol}>
-            <Image
-              source={homeLogoUri ?? null}
-              style={styles.logo}
-              contentFit="contain"
-              cachePolicy="memory-disk"
-              onError={() =>
-                logger.warn('PredictionsMatchCard.logo:error', {
-                  side: 'home',
-                  uri: homeLogoUri,
-                  id: fixture.id,
-                })
-              }
-            />
-            <Text style={styles.teamName} numberOfLines={2}>
-              {fixture.homeTeam.name}
-            </Text>
+      <View style={styles.cardClip}>
+        <View style={styles.cardBody}>
+          <View style={styles.teamsRow}>
+            <View style={styles.teamCol}>
+              <Image
+                source={homeLogoUri ?? null}
+                style={styles.logo}
+                contentFit="contain"
+                cachePolicy="memory-disk"
+                onError={() =>
+                  logger.warn('PredictionsMatchCard.logo:error', {
+                    side: 'home',
+                    uri: homeLogoUri,
+                    id: fixture.id,
+                  })
+                }
+              />
+              <Text style={styles.teamName} numberOfLines={2}>
+                {fixture.homeTeam.name}
+              </Text>
+            </View>
+
+            <View style={styles.scoreCol}>
+              <Text style={styles.timeCentered}>{centerValue}</Text>
+              {isLive ? <Text style={styles.status}>{lp('status.live', 'Live')}</Text> : null}
+              {!isLive && isFinished ? (
+                <Text style={styles.status}>{lp('status.finished', 'Finale')}</Text>
+              ) : null}
+            </View>
+
+            <View style={styles.teamCol}>
+              <Image
+                source={awayLogoUri ?? null}
+                style={styles.logo}
+                contentFit="contain"
+                cachePolicy="memory-disk"
+                onError={() =>
+                  logger.warn('PredictionsMatchCard.logo:error', {
+                    side: 'away',
+                    uri: awayLogoUri,
+                    id: fixture.id,
+                  })
+                }
+              />
+              <Text style={styles.teamName} numberOfLines={2}>
+                {fixture.awayTeam.name}
+              </Text>
+            </View>
           </View>
 
-          <View style={styles.scoreCol}>
-            <Text style={styles.timeCentered}>{centerValue}</Text>
-            {isLive ? <Text style={styles.status}>{lp('status.live', 'Live')}</Text> : null}
-            {!isLive && isFinished ? (
-              <Text style={styles.status}>{lp('status.finished', 'Finale')}</Text>
+          {hasSettledSummary ? (
+            <View style={styles.outcomeSummaryRow}>
+              <Text style={styles.outcomeSummaryText}>
+                {lp('card.summary.win', '🟢 {{count}}', { count: settledSummary.win })}
+              </Text>
+              <Text style={styles.outcomeSummaryText}>
+                {lp('card.summary.loss', '🔴 {{count}}', { count: settledSummary.loss })}
+              </Text>
+              <Text style={styles.outcomeSummaryText}>
+                {lp('card.summary.void', '⚪ {{count}}', { count: settledSummary.void })}
+              </Text>
+            </View>
+          ) : null}
+
+          <View style={styles.actionButtonWrap}>
+            <Button
+              mode="outlined"
+              onPress={onTogglePredictions}
+              style={styles.actionButton}
+              contentStyle={styles.actionButtonContent}
+              labelStyle={styles.actionButtonLabel}
+              textColor={theme.colors.white}
+              accessibilityRole="button"
+              accessibilityLabel={
+                expanded
+                  ? lp('actions.hide', 'Nascondi pronostici')
+                  : lp('actions.show', 'Mostra pronostici')
+              }
+              accessibilityHint={lp(
+                'card.toggleHint',
+                'Mostra o nasconde i pronostici della partita',
+              )}
+              testID={`predictions-toggle-${fixture.id}`}
+            >
+              {expanded
+                ? lp('actions.hide', 'Nascondi pronostici')
+                : lp('actions.show', 'Mostra pronostici')}
+            </Button>
+            {refreshingPredictions ? (
+              <ActivityIndicator
+                style={styles.refreshing}
+                size={Math.max(12, theme.fontSizes.xs)}
+              />
             ) : null}
           </View>
-
-          <View style={styles.teamCol}>
-            <Image
-              source={awayLogoUri ?? null}
-              style={styles.logo}
-              contentFit="contain"
-              cachePolicy="memory-disk"
-              onError={() =>
-                logger.warn('PredictionsMatchCard.logo:error', {
-                  side: 'away',
-                  uri: awayLogoUri,
-                  id: fixture.id,
-                })
-              }
-            />
-            <Text style={styles.teamName} numberOfLines={2}>
-              {fixture.awayTeam.name}
-            </Text>
-          </View>
         </View>
 
-        {hasSettledSummary ? (
-          <View style={styles.outcomeSummaryRow}>
-            <Text style={styles.outcomeSummaryText}>
-              {lp('card.summary.win', '🟢 {{count}}', { count: settledSummary.win })}
-            </Text>
-            <Text style={styles.outcomeSummaryText}>
-              {lp('card.summary.loss', '🔴 {{count}}', { count: settledSummary.loss })}
-            </Text>
-            <Text style={styles.outcomeSummaryText}>
-              {lp('card.summary.void', '⚪ {{count}}', { count: settledSummary.void })}
-            </Text>
+        {expanded ? (
+          <View style={styles.collapsibleWrap}>
+            {loadingPredictions && predictions.length === 0 ? (
+              <AppEmptyState
+                title={lp('states.loadingPredictions', 'Generazione pronostici in corso...')}
+              />
+            ) : predictionsError && predictions.length === 0 ? (
+              <AppErrorState
+                title={t('common.errorTitle', 'Errore')}
+                subtitle={lp(
+                  'states.errorPredictions',
+                  'Impossibile generare i pronostici per questa partita',
+                )}
+                retryLabel={t('common.retry', 'Riprova')}
+                onRetry={onRetryPredictions}
+                debugMessage={__DEV__ ? predictionsError.message : undefined}
+              />
+            ) : predictions.length === 0 ? (
+              <AppEmptyState
+                title={lp(
+                  'states.emptyPredictions',
+                  'Nessun pronostico disponibile per questa partita',
+                )}
+              />
+            ) : (
+              <View>
+                <Text style={styles.disclaimer}>
+                  {lp(
+                    'disclaimer.lines',
+                    'Le linee proposte sono ipotesi statistiche: non sono reali, non provengono da bookmaker e non rappresentano certezze. Se trovi la stessa linea, la probabilita stimata e quella indicata.',
+                  )}
+                </Text>
+                {predictions.map((prediction) => {
+                  const teamLogoUri = resolvePredictionTeamLogo(prediction);
+                  const playerImageUri = resolvePlayerImage(prediction);
+                  return (
+                    <PredictionItem
+                      key={prediction.id}
+                      prediction={prediction}
+                      {...(teamLogoUri ? { teamLogoUri } : {})}
+                      {...(playerImageUri ? { playerImageUri } : {})}
+                    />
+                  );
+                })}
+              </View>
+            )}
           </View>
         ) : null}
-
-        <View style={styles.actionButtonWrap}>
-          <Button
-            mode="outlined"
-            onPress={onTogglePredictions}
-            style={styles.actionButton}
-            contentStyle={styles.actionButtonContent}
-            labelStyle={styles.actionButtonLabel}
-            textColor={theme.colors.white}
-            accessibilityRole="button"
-            accessibilityLabel={
-              expanded
-                ? lp('actions.hide', 'Nascondi pronostici')
-                : lp('actions.show', 'Mostra pronostici')
-            }
-            accessibilityHint={lp(
-              'card.toggleHint',
-              'Mostra o nasconde i pronostici della partita',
-            )}
-            testID={`predictions-toggle-${fixture.id}`}
-          >
-            {expanded
-              ? lp('actions.hide', 'Nascondi pronostici')
-              : lp('actions.show', 'Mostra pronostici')}
-          </Button>
-          {refreshingPredictions ? (
-            <ActivityIndicator style={styles.refreshing} size={Math.max(12, theme.fontSizes.xs)} />
-          ) : null}
-        </View>
       </View>
-
-      {expanded ? (
-        <View style={styles.collapsibleWrap}>
-          {loadingPredictions && predictions.length === 0 ? (
-            <AppEmptyState
-              title={lp('states.loadingPredictions', 'Generazione pronostici in corso...')}
-            />
-          ) : predictionsError && predictions.length === 0 ? (
-            <AppErrorState
-              title={t('common.errorTitle', 'Errore')}
-              subtitle={lp(
-                'states.errorPredictions',
-                'Impossibile generare i pronostici per questa partita',
-              )}
-              retryLabel={t('common.retry', 'Riprova')}
-              onRetry={onRetryPredictions}
-              debugMessage={__DEV__ ? predictionsError.message : undefined}
-            />
-          ) : predictions.length === 0 ? (
-            <AppEmptyState
-              title={lp(
-                'states.emptyPredictions',
-                'Nessun pronostico disponibile per questa partita',
-              )}
-            />
-          ) : (
-            <View>
-              <Text style={styles.disclaimer}>
-                {lp(
-                  'disclaimer.lines',
-                  'Le linee proposte sono ipotesi statistiche: non sono reali, non provengono da bookmaker e non rappresentano certezze. Se trovi la stessa linea, la probabilita stimata e quella indicata.',
-                )}
-              </Text>
-              {predictions.map((prediction) => {
-                const teamLogoUri = resolvePredictionTeamLogo(prediction);
-                const playerImageUri = resolvePlayerImage(prediction);
-                return (
-                  <PredictionItem
-                    key={prediction.id}
-                    prediction={prediction}
-                    {...(teamLogoUri ? { teamLogoUri } : {})}
-                    {...(playerImageUri ? { playerImageUri } : {})}
-                  />
-                );
-              })}
-            </View>
-          )}
-        </View>
-      ) : null}
     </Surface>
   );
 }

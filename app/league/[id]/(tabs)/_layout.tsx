@@ -8,12 +8,12 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { useLeagueContext } from '@/app-lib/league/LeagueContext';
 import { useSupabaseAuth } from '@/core/auth/SupabaseAuthProvider';
-import { isLeaguesQuotesEnabled, isLeaguesSearchEnabled } from '@/core/flags';
+import { isLeaguesQuotesEnabled } from '@/core/flags';
 import { useAppTheme } from '@/core/theme';
 import { isMinorFromBirthDate } from '@/core/utils/birthDate';
 import { ld } from '@/src/modules/leagues/detail/i18n/register';
 
-const TopTabs = withLayoutContext(createMaterialTopTabNavigator().Navigator);
+const TopTabs = withLayoutContext(createMaterialTopTabNavigator().Navigator, undefined, true);
 
 const normalizeHexColor = (value?: string | null): string | undefined => {
   if (!value) return undefined;
@@ -41,12 +41,9 @@ export default function LeagueTabsLayout() {
   const theme = useAppTheme();
   const league = useLeagueContext();
   const auth = useSupabaseAuth();
-  const normalizedSubType = (league?.leagueData?.subType ?? '').trim().toLowerCase();
-  const isDomesticCup = normalizedSubType === 'domestic_cup';
   const isAuthReady = !auth.loading;
   const isMinor = isAuthReady ? isMinorFromBirthDate(auth.user?.birthDate ?? null) : false;
   const quotesEnabled = isLeaguesQuotesEnabled();
-  const researchEnabled = isLeaguesSearchEnabled();
   const quotesTabHidden = !quotesEnabled || !isAuthReady || isMinor;
   const backgroundColor = normalizeHexColor(league?.leagueData?.backgroundColor);
   const textColor = normalizeHexColor(league?.leagueData?.textColor);
@@ -116,17 +113,6 @@ export default function LeagueTabsLayout() {
   return (
     <TopTabs screenOptions={screenOptions}>
       <TopTabs.Screen name="matchday" options={{ title: ld('tabs.matchday', 'Giornata') }} />
-      {!isDomesticCup ? (
-        <TopTabs.Screen
-          name="standings"
-          options={{
-            title: ld('tabs.standings', 'Classifica'),
-          }}
-        />
-      ) : null}
-      {!isDomesticCup ? (
-        <TopTabs.Screen name="teams" options={{ title: ld('tabs.teams', 'Squadre') }} />
-      ) : null}
       <TopTabs.Screen name="statistics" options={{ title: ld('tabs.statistics', 'Statistiche') }} />
       <TopTabs.Screen
         name="performance"
@@ -137,9 +123,6 @@ export default function LeagueTabsLayout() {
         name="predictions"
         options={{ title: ld('tabs.predictions', 'Pronostici') }}
       />
-      {!isDomesticCup && researchEnabled ? (
-        <TopTabs.Screen name="research" options={{ title: ld('tabs.research', 'Ricerca') }} />
-      ) : null}
       <TopTabs.Screen
         name="quotes"
         options={{

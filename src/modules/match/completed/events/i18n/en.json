@@ -15,6 +15,9 @@
   },
   "halves": {
     "first": "First half",
-    "second": "Second half"
+    "second": "Second half",
+    "extraFirst": "First half extra time",
+    "extraSecond": "Second half extra time",
+    "shootout": "Penalty shootout"
   }
 }

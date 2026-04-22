@@ -55,8 +55,10 @@ jest.mock('@/core/theme', () => ({
     colors: {
       white: '#ffffff',
       black: '#000000',
+      danger: '#ef4444',
       info: '#3366ff',
       matchBrand: '#3366ff',
+      success: '#22c55e',
     },
     spacing: {
       xs: 4,
@@ -118,11 +120,131 @@ describe('MatchHeader hidden league', () => {
           current_season_name: '2024/2025',
         },
       },
+      penaltyShootout: { home: [], away: [] },
     });
 
     const { getByText, queryByText } = render(<MatchHeader />);
 
-    expect(getByText(/Campionato \| Stagione 2024\/2025/i)).toBeTruthy();
+    expect(getByText(/Campionato \| 2024\/2025/i)).toBeTruthy();
     expect(queryByText(/UEFA Europa League Play-offs/i)).toBeNull();
+  });
+
+  it('renders penalty shootout detail below the base score', () => {
+    mockMatchContext.mockReturnValue({
+      isFinished: true,
+      matchEvents: {
+        home: [{ id: 1, type: 14, name: 'Home Scorer', display_name: 'Home Scorer', minute: 18 }],
+        away: [{ id: 2, type: 16, name: 'Away Scorer', display_name: 'Away Scorer', minute: 45 }],
+      },
+      penaltyShootout: {
+        home: [
+          {
+            id: 101,
+            player_id: 1,
+            playerName: 'Home One',
+            team_id: 10,
+            order: 1,
+            teamAttemptNumber: 1,
+            scored: true,
+          },
+          {
+            id: 102,
+            player_id: 2,
+            playerName: 'Home Two',
+            team_id: 10,
+            order: 5,
+            teamAttemptNumber: 2,
+            scored: true,
+          },
+          {
+            id: 103,
+            player_id: 3,
+            playerName: 'Home Three',
+            team_id: 10,
+            order: 7,
+            teamAttemptNumber: 3,
+            scored: true,
+          },
+        ],
+        away: [
+          {
+            id: 201,
+            player_id: 4,
+            playerName: 'Away One',
+            team_id: 11,
+            order: 2,
+            teamAttemptNumber: 1,
+            scored: true,
+          },
+          {
+            id: 202,
+            player_id: 5,
+            playerName: 'Away Two',
+            team_id: 11,
+            order: 4,
+            teamAttemptNumber: 2,
+            scored: false,
+          },
+          {
+            id: 203,
+            player_id: 6,
+            playerName: 'Away Three',
+            team_id: 11,
+            order: 6,
+            teamAttemptNumber: 3,
+            scored: true,
+          },
+          {
+            id: 204,
+            player_id: 7,
+            playerName: 'Away Four',
+            team_id: 11,
+            order: 8,
+            teamAttemptNumber: 4,
+            scored: true,
+          },
+          {
+            id: 205,
+            player_id: 8,
+            playerName: 'Away Five',
+            team_id: 11,
+            order: 10,
+            teamAttemptNumber: 5,
+            scored: true,
+          },
+        ],
+      },
+      matchData: {
+        id: 19664693,
+        status: 'FTP',
+        date: '2026-04-18T19:00:00.000Z',
+        league_id: 570,
+        home_team_id: 10,
+        away_team_id: 11,
+        round: null,
+        name_round: 'Final',
+        score_home: 2,
+        score_away: 2,
+        home_team: { id: 10, name: 'Atletico Madrid', logo: null, venue_name: 'Stadio A' },
+        away_team: { id: 11, name: 'Real Sociedad', logo: null, venue_name: null },
+        referee: { common_name: 'Ref' },
+        league: {
+          id: 570,
+          name: 'Cup',
+          sub_type: 'domestic_cup',
+          season: 2026,
+          current_season_name: '2025/2026',
+        },
+      },
+    });
+
+    const { getAllByText, getByText } = render(<MatchHeader />);
+
+    expect(getAllByText('2').length).toBeGreaterThanOrEqual(2);
+    expect(getByText('3 - 4 DCR')).toBeTruthy();
+    expect(getByText('Calci di rigore')).toBeTruthy();
+    expect(getByText('Final')).toBeTruthy();
+    expect(getByText('Home Scorer')).toBeTruthy();
+    expect(getByText('Away Scorer')).toBeTruthy();
   });
 });

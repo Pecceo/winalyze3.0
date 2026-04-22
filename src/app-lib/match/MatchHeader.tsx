@@ -12,6 +12,8 @@ import { Text, useAppTheme } from '@/core/theme';
 import { STADIUM_ICON_WHITE, WHISTLE_ICON_WHITE } from '@/shared/assets/images';
 import { EventIcon } from '@/shared/components/EventIcon';
 import { isHiddenLeagueId } from '@/shared/utils/hiddenLeagues';
+import { formatRoundLabel } from '@/shared/utils/roundLabels';
+import { md } from '@/src/modules/leagues/matchday/i18n/register';
 
 import { useMatchContext } from './MatchContext';
 import { formatPlayerName } from './utils';
@@ -44,6 +46,11 @@ export function MatchHeader() {
   const matchEvents = match?.matchEvents;
   const safeHomeEvents = matchEvents?.home ?? [];
   const safeAwayEvents = matchEvents?.away ?? [];
+  const safeHomeShootout = match?.penaltyShootout?.home ?? [];
+  const safeAwayShootout = match?.penaltyShootout?.away ?? [];
+  const hasPenaltyShootout = safeHomeShootout.length > 0 || safeAwayShootout.length > 0;
+  const homeShootoutGoals = safeHomeShootout.filter((attempt) => attempt.scored).length;
+  const awayShootoutGoals = safeAwayShootout.filter((attempt) => attempt.scored).length;
   const visibleHomeEvents = useMemo(
     () => (showAllScorers ? safeHomeEvents : safeHomeEvents.slice(0, MAX_SCORERS_VISIBLE)),
     [safeHomeEvents, showAllScorers],
@@ -73,13 +80,14 @@ export function MatchHeader() {
     : matchData.league?.name?.trim() || t('match.header.leagueUnknown', 'Campionato');
   const seasonName = matchData.league?.current_season_name?.trim();
   const seasonFallback = matchData.league?.season ?? 'N/D';
-  const seasonLabel = t('match.header.seasonLabel', 'Stagione {{season}}', {
-    season: seasonName || seasonFallback,
-  });
-  const roundValue = getRoundValue(matchData.round);
-  const roundLabel = t('match.header.roundLabel', 'Giornata {{round}}', {
-    round: roundValue ?? 'N/D',
-  });
+  const seasonLabel = seasonName || String(seasonFallback);
+  const isDomesticCup = matchData.league?.sub_type?.trim().toLowerCase() === 'domestic_cup';
+  const rawRound = isDomesticCup
+    ? matchData.name_round?.trim() || matchData.round
+    : getRoundValue(matchData.round);
+  const roundLabel = rawRound
+    ? formatRoundLabel(String(rawRound), { isDomesticCup, translate: md })
+    : 'N/D';
   const headerMeta = [leagueLabel, seasonLabel].join(' | ');
   const stadiumLabel = matchData.home_team?.venue_name?.trim() || 'Stadio N/D';
   const refereeLabel = matchData.referee?.common_name?.trim() || 'N/D';
@@ -89,6 +97,10 @@ export function MatchHeader() {
   const backgroundColors = [brandBlue, brandBlue] as [ColorValue, ColorValue];
   const logoSize = Math.round(theme.spacing['6xl']);
   const eventIconSize = Math.round(theme.spacing.lg);
+  const penaltyDotSize = Math.round(theme.spacing.sm);
+  const penaltyLabel = t('match.header.penaltyShootoutAbbrev', 'DCR');
+  const shootoutTitle = t('match.header.penaltyShootoutTitle', 'Calci di rigore');
+  const penaltyScoreLabel = `${homeShootoutGoals} - ${awayShootoutGoals} ${penaltyLabel}`;
   const hasMoreScorers =
     safeHomeEvents.length > MAX_SCORERS_VISIBLE || safeAwayEvents.length > MAX_SCORERS_VISIBLE;
   const scorerRowHeight = theme.spacing.xl + theme.spacing.xs;
@@ -151,10 +163,11 @@ export function MatchHeader() {
     },
     eventMinute: {
       color: textPrimary,
+      flexShrink: 0,
       fontFamily: theme.textVariants.label.fontFamily,
       fontSize: theme.fontSizes.xs,
       marginLeft: 2,
-      minWidth: 14,
+      minWidth: 28,
       textAlign: 'left',
     },
     eventName: {
@@ -254,6 +267,12 @@ export function MatchHeader() {
       minWidth: 120,
       paddingHorizontal: theme.spacing.lg,
     },
+    scoreDetail: {
+      color: textSecondary,
+      fontFamily: theme.textVariants.label.fontFamily,
+      fontSize: theme.fontSizes.xs,
+      marginTop: 2,
+    },
     scoreRow: { alignItems: 'center', flexDirection: 'row' },
     scoreSeparator: {
       color: textPrimary,
@@ -275,6 +294,55 @@ export function MatchHeader() {
     },
     scorersSpacer: {
       width: theme.spacing.sm,
+    },
+    shootoutAttempt: {
+      alignItems: 'center',
+      marginHorizontal: 2,
+      minWidth: theme.spacing.lg,
+    },
+    shootoutBlock: {
+      marginBottom: theme.spacing.xs,
+      marginTop: theme.spacing.xs,
+      paddingHorizontal: 0,
+    },
+    shootoutDot: {
+      borderColor: withAlpha(theme.colors.white, 0.55),
+      borderRadius: penaltyDotSize / 2,
+      borderWidth: 1,
+      height: penaltyDotSize,
+      width: penaltyDotSize,
+    },
+    shootoutDotMissed: {
+      backgroundColor: theme.colors.danger,
+    },
+    shootoutDotScored: {
+      backgroundColor: theme.colors.success,
+    },
+    shootoutNumber: {
+      color: textSecondary,
+      fontFamily: theme.textVariants.label.fontFamily,
+      fontSize: theme.fontSizes.xs,
+      lineHeight: theme.fontSizes.xs + 2,
+      textAlign: 'center',
+    },
+    shootoutSeries: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      justifyContent: 'center',
+      rowGap: 2,
+    },
+    shootoutTeamsRow: {
+      alignItems: 'flex-start',
+      flexDirection: 'row',
+    },
+    shootoutTitle: {
+      color: textSecondary,
+      fontFamily: theme.textVariants.label.fontFamily,
+      fontSize: theme.fontSizes.xs,
+      marginBottom: theme.spacing.xs,
+      textAlign: 'center',
+      textTransform: 'uppercase',
     },
     teamColumn: { alignItems: 'center', flex: 1 },
     teamLogo: {
@@ -362,12 +430,17 @@ export function MatchHeader() {
 
           <View style={[styles.centerColumn, !isFinished && styles.centerColumnUpcoming]}>
             {isFinished ? (
-              <View style={styles.scoreCard}>
+              <View style={[styles.scoreCard, hasPenaltyShootout && styles.scoreCardColumn]}>
                 <View style={styles.scoreRow}>
                   <Text style={styles.scoreText}>{matchData.score_home}</Text>
                   <Text style={styles.scoreSeparator}>-</Text>
                   <Text style={styles.scoreText}>{matchData.score_away}</Text>
                 </View>
+                {hasPenaltyShootout ? (
+                  <Text style={styles.scoreDetail} numberOfLines={1}>
+                    {penaltyScoreLabel}
+                  </Text>
+                ) : null}
               </View>
             ) : (
               <View style={[styles.scoreCard, styles.scoreCardColumn, styles.scoreCardUpcoming]}>
@@ -415,7 +488,9 @@ export function MatchHeader() {
                       <Text style={styles.eventName} numberOfLines={2} ellipsizeMode="tail">
                         {formatPlayerName(event.display_name || event.name)}
                       </Text>
-                      <Text style={styles.eventMinute}>{event.minute}&apos;</Text>
+                      <Text style={styles.eventMinute} numberOfLines={1}>
+                        {event.minute}&apos;
+                      </Text>
                     </View>
                   </View>
                 </View>
@@ -433,7 +508,9 @@ export function MatchHeader() {
                       <Text style={styles.eventName} numberOfLines={2} ellipsizeMode="tail">
                         {formatPlayerName(event.display_name || event.name)}
                       </Text>
-                      <Text style={styles.eventMinute}>{event.minute}&apos;</Text>
+                      <Text style={styles.eventMinute} numberOfLines={1}>
+                        {event.minute}&apos;
+                      </Text>
                     </View>
                   </View>
                 </View>
@@ -451,6 +528,47 @@ export function MatchHeader() {
                 )}
               </TouchableRipple>
             ) : null}
+          </View>
+        ) : null}
+
+        {isFinished && hasPenaltyShootout ? (
+          <View style={styles.shootoutBlock}>
+            <Text style={styles.shootoutTitle} numberOfLines={1}>
+              {shootoutTitle}
+            </Text>
+            <View style={styles.shootoutTeamsRow}>
+              <View style={styles.eventsWrap}>
+                <View style={styles.shootoutSeries}>
+                  {safeHomeShootout.map((attempt) => (
+                    <View key={attempt.id} style={styles.shootoutAttempt}>
+                      <Text style={styles.shootoutNumber}>{attempt.teamAttemptNumber}</Text>
+                      <View
+                        style={[
+                          styles.shootoutDot,
+                          attempt.scored ? styles.shootoutDotScored : styles.shootoutDotMissed,
+                        ]}
+                      />
+                    </View>
+                  ))}
+                </View>
+              </View>
+              <View style={styles.scorersSpacer} />
+              <View style={styles.awayEventsWrap}>
+                <View style={styles.shootoutSeries}>
+                  {safeAwayShootout.map((attempt) => (
+                    <View key={attempt.id} style={styles.shootoutAttempt}>
+                      <Text style={styles.shootoutNumber}>{attempt.teamAttemptNumber}</Text>
+                      <View
+                        style={[
+                          styles.shootoutDot,
+                          attempt.scored ? styles.shootoutDotScored : styles.shootoutDotMissed,
+                        ]}
+                      />
+                    </View>
+                  ))}
+                </View>
+              </View>
+            </View>
           </View>
         ) : null}
 

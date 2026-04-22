@@ -32,6 +32,7 @@
     "round3Generic": "Tour 3",
     "round4Generic": "Tour 4",
     "round5Generic": "Tour 5",
+    "sixteenthFinals": "Seizièmes de finale",
     "eighthFinals": "Huitièmes de finale",
     "quarterFinals": "Quarts de finale",
     "semiFinals": "Demi-finales",
@@ -44,6 +45,9 @@
   "status": {
     "finished": "Terminé",
     "live": "En direct"
+  },
+  "winner": {
+    "title": "Vainqueur"
   },
   "day": {
     "accessibility": "Journée {{day}}",

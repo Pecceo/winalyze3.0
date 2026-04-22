@@ -172,4 +172,16 @@ describe('MatchdayScreen', () => {
       expect(mockMd).toHaveBeenCalledWith('roundNames.quarterFinals', 'Quarter-Finals');
     });
   });
+
+  it('in modalita domestic_cup traduce 16th Finals', async () => {
+    useRounds.mockReturnValue(makeQueryMock({ data: ['16th Finals'] }));
+    useDefaultRound.mockReturnValue(makeQueryMock({ data: '16th Finals' }));
+    useFixtures.mockReturnValue(makeQueryMock({ data: [] }));
+
+    renderWithTheme(<MatchdayScreen leagueId="1" isDomesticCup />);
+
+    await waitFor(() => {
+      expect(mockMd).toHaveBeenCalledWith('roundNames.sixteenthFinals', '16th Finals');
+    });
+  });
 });

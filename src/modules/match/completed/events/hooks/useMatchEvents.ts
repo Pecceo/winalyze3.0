@@ -13,7 +13,7 @@ import { normalizeMatchCompletedError } from '@/modules/match/completed/shared/q
 import { getMatchEvents } from '../services/getMatchEvents';
 import { queryKeys } from '../services/queryKeys';
 import type { EventsSections, MatchEventsResult, MatchEventsStatus, RawEvent } from '../types';
-import { groupByHalf } from '../utils/events';
+import { groupEventsByPeriod } from '../utils/events';
 
 // Nome e ruolo: useMatchEvents — hook di orchestrazione dati per gli eventi di un match completato.
 // Quando viene usato: all'interno degli screen/tab che mostrano eventi di un match.
@@ -39,7 +39,7 @@ export function useMatchEvents(params: { fixtureId: string | number; enabled?: b
     query.data ?? (queryError ? { status: 'error', error: queryError, errorCode: 'query' } : null);
   const status: MatchEventsStatus | null = result?.status ?? null;
   const data: RawEvent[] = result && result.status !== 'error' ? result.data : [];
-  const sections: EventsSections = useMemo(() => groupByHalf(data), [data]);
+  const sections: EventsSections = useMemo(() => groupEventsByPeriod(data), [data]);
   const error = result?.status === 'error' ? result.error : null;
   const errorCode = result?.status === 'error' ? result.errorCode : null;
 

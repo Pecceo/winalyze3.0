@@ -71,4 +71,54 @@ describe('MatchdayMatches', () => {
 
     expect(getByText(/^\d{2}-\d{2} - \d{2}:\d{2}$/)).toBeTruthy();
   });
+
+  it('shows scores for final statuses including extra time and penalties', () => {
+    const { getByText } = render(
+      <ThemeProvider theme={baseTheme}>
+        <MatchdayMatches
+          matches={[
+            {
+              ...baseMatch,
+              status: 'FTP',
+              score_home: 3,
+              score_away: 4,
+              date: '2026-04-18T19:00:00+00:00',
+            },
+          ]}
+          groupByDay={false}
+        />
+      </ThemeProvider>,
+    );
+
+    expect(getByText('3')).toBeTruthy();
+    expect(getByText('4')).toBeTruthy();
+  });
+
+  it('shows shootout score and highlights the final winner for completed domestic cup finals', () => {
+    const { getAllByText, getByText, getByTestId } = render(
+      <ThemeProvider theme={baseTheme}>
+        <MatchdayMatches
+          matches={[
+            {
+              ...baseMatch,
+              status: 'FTP',
+              round: 'Final',
+              score_home: 2,
+              score_away: 2,
+              penaltyShootout: { homeScore: 3, awayScore: 4 },
+              home_team: { id: 'h1', name: 'Atletico Madrid', logo: null },
+              away_team: { id: 'a1', name: 'Real Sociedad', logo: null },
+            },
+          ]}
+          groupByDay={false}
+          highlightCompletedFinalWinner
+        />
+      </ThemeProvider>,
+    );
+
+    expect(getByText('3 - 4 DCR')).toBeTruthy();
+    expect(getByText('Vincitrice')).toBeTruthy();
+    expect(getAllByText('Real Sociedad').length).toBeGreaterThanOrEqual(2);
+    expect(getByTestId('matchday.finalWinner.1')).toBeTruthy();
+  });
 });

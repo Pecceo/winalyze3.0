@@ -52,11 +52,12 @@ export const EventIcon = memo(function EventIcon({ typeId, size = 'small' }: Eve
       case 15:
         return OWN_GOAL_ICON;
       case 16:
+      case 23:
         return PENALTY_ICON;
       case 17:
+      case 22:
         return MISSED_PENALTY_ICON;
       case 18:
-      case 22:
         return SUBSTITUTION_ICON;
       case 19:
         return YELLOW_CARD_ICON;
@@ -70,7 +71,6 @@ export const EventIcon = memo(function EventIcon({ typeId, size = 'small' }: Eve
         return SECOND_YELLOW_ICON;
       case 10:
         return VAR_ICON;
-      case 23:
       case 587:
       case 1918:
       case 1994:

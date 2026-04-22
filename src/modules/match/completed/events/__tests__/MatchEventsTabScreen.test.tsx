@@ -47,6 +47,14 @@ const baseEvent: RawEvent = {
   player_id: 'p1',
 };
 
+const emptySections = {
+  first: [],
+  second: [],
+  extraFirst: [],
+  extraSecond: [],
+  shootout: [],
+};
+
 describe('screens/MatchEventsTabScreen', () => {
   beforeEach(() => {
     mockedTrack.mockClear();
@@ -66,7 +74,7 @@ describe('screens/MatchEventsTabScreen', () => {
       isLoading: true,
       isError: false,
       refetch: jest.fn(),
-      sections: { first: [], second: [] },
+      sections: emptySections,
       status: null,
     } as unknown as ReturnType<typeof useMatchEvents>);
 
@@ -85,7 +93,7 @@ describe('screens/MatchEventsTabScreen', () => {
       errorCode: null,
       isLoading: false,
       isError: false,
-      sections: { first: [], second: [] },
+      sections: emptySections,
       refetch: jest.fn(),
       status: 'empty',
     } as unknown as ReturnType<typeof useMatchEvents>);
@@ -113,7 +121,7 @@ describe('screens/MatchEventsTabScreen', () => {
       isLoading: false,
       isError: false,
       refetch: jest.fn(),
-      sections: { first: [baseEvent, hiddenEvent], second: [] },
+      sections: { ...emptySections, first: [baseEvent, hiddenEvent] },
       status: 'success',
     } as unknown as ReturnType<typeof useMatchEvents>);
 
@@ -134,7 +142,7 @@ describe('screens/MatchEventsTabScreen', () => {
       isLoading: false,
       isError: false,
       refetch: jest.fn(),
-      sections: { first: [], second: [] },
+      sections: emptySections,
       status: 'empty',
     } as unknown as ReturnType<typeof useMatchEvents>);
 
@@ -155,7 +163,7 @@ describe('screens/MatchEventsTabScreen', () => {
       isLoading: false,
       isError: true,
       refetch: jest.fn(),
-      sections: { first: [], second: [] },
+      sections: emptySections,
       status: 'error',
     } as unknown as ReturnType<typeof useMatchEvents>);
 
@@ -174,5 +182,42 @@ describe('screens/MatchEventsTabScreen', () => {
         message: 'boom',
       }),
     );
+  });
+
+  test('renders extra-time and shootout section headers in display order', () => {
+    mockedIsMatchCompletedEventsEnabled.mockReturnValue(true);
+    const extraFirst: RawEvent = { ...baseEvent, id: 2, minute: 100 };
+    const extraSecond: RawEvent = { ...baseEvent, id: 3, minute: 120 };
+    const shootout: RawEvent = {
+      ...baseEvent,
+      id: 4,
+      minute: 1,
+      type: { id: 23, name: 'Penalty Shootout Goal' },
+    };
+
+    mockedUseMatchEvents.mockReturnValue({
+      data: [baseEvent, extraFirst, extraSecond, shootout],
+      error: null,
+      errorCode: null,
+      isLoading: false,
+      isError: false,
+      refetch: jest.fn(),
+      sections: {
+        ...emptySections,
+        first: [baseEvent],
+        extraFirst: [extraFirst],
+        extraSecond: [extraSecond],
+        shootout: [shootout],
+      },
+      status: 'success',
+    } as unknown as ReturnType<typeof useMatchEvents>);
+
+    const { getByText } = render(
+      <MatchEventsTabScreen fixtureId="f1" home_team_id="H" away_team_id="A" />,
+    );
+
+    expect(getByText('Primo tempo supplementare')).toBeTruthy();
+    expect(getByText('Secondo tempo supplementare')).toBeTruthy();
+    expect(getByText('Calci di rigore')).toBeTruthy();
   });
 });

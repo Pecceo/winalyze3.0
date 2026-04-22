@@ -16,6 +16,12 @@ export type TeamMini = ZInfer<typeof TeamMiniSchema>;
 export const RoundSchema = z.string().min(1);
 export type Round = ZInfer<typeof RoundSchema>;
 
+export const PenaltyShootoutScoreSchema = z.object({
+  homeScore: z.number().int().nonnegative(),
+  awayScore: z.number().int().nonnegative(),
+});
+export type PenaltyShootoutScore = ZInfer<typeof PenaltyShootoutScoreSchema>;
+
 export const FixtureSchema = z.object({
   id: z.union([z.string(), z.number()]).transform(String),
   league_id: z.union([z.string(), z.number()]).transform(String),
@@ -30,6 +36,7 @@ export const FixtureSchema = z.object({
 
   score_home: z.number().optional().nullable(),
   score_away: z.number().optional().nullable(),
+  penaltyShootout: PenaltyShootoutScoreSchema.optional().nullable(),
 
   home_team: TeamMiniSchema.optional().nullable(),
   away_team: TeamMiniSchema.optional().nullable(),

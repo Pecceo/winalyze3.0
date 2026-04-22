@@ -15,6 +15,9 @@
   },
   "halves": {
     "first": "Primeira parte",
-    "second": "Segunda parte"
+    "second": "Segunda parte",
+    "extraFirst": "Primeira parte do prolongamento",
+    "extraSecond": "Segunda parte do prolongamento",
+    "shootout": "Penáltis"
   }
 }

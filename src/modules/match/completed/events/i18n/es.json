@@ -15,6 +15,9 @@
   },
   "halves": {
     "first": "Primera parte",
-    "second": "Segunda parte"
+    "second": "Segunda parte",
+    "extraFirst": "Primera parte de la prórroga",
+    "extraSecond": "Segunda parte de la prórroga",
+    "shootout": "Tanda de penaltis"
   }
 }

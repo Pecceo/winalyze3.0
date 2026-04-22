@@ -19,6 +19,7 @@ function makeSupabaseMock(responses: Array<{ data?: unknown; error?: unknown }>)
   const builder = {
     select: () => builder,
     eq: () => builder,
+    in: () => builder,
     order: () => Promise.resolve(responses[idx++] ?? { data: [], error: null }),
   } as const;
   return {
@@ -69,5 +70,41 @@ describe('queries fixtures/rounds', () => {
     });
 
     expect(rounds).toEqual(['Ottavi di finale', 'Quarti di finale']);
+  });
+
+  it('aggancia il punteggio dei rigori agli incontri conclusi ai penalty', async () => {
+    const mockSupabase = makeSupabaseMock([
+      {
+        data: [
+          {
+            id: 19664693,
+            league_id: 570,
+            round: 'Final',
+            name_round: 'Final',
+            date: '2026-04-18T19:00:00.000Z',
+            status: 'FTP',
+            score_home: 2,
+            score_away: 2,
+            home_team: { id: 10, name: 'Atletico Madrid', logo: null },
+            away_team: { id: 11, name: 'Real Sociedad', logo: null },
+          },
+        ],
+      },
+      {
+        data: [
+          { fixture_id: 19664693, participant_id: 10, type: 23, minute: 1 },
+          { fixture_id: 19664693, participant_id: 11, type: 23, minute: 2 },
+          { fixture_id: 19664693, participant_id: 10, type: 22, minute: 3 },
+          { fixture_id: 19664693, participant_id: 11, type: 23, minute: 4 },
+        ],
+      },
+    ]);
+
+    const fixtures = await getFixturesByLeagueAndRound('570', 'Final', {
+      client: mockSupabase as unknown as SupabaseClientType,
+      mode: 'domestic_cup',
+    });
+
+    expect(fixtures[0]?.penaltyShootout).toEqual({ homeScore: 1, awayScore: 2 });
   });
 });

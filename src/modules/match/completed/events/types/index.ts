@@ -25,6 +25,9 @@ export type MatchEventsTabProps = {
 export type EventsSections = {
   first: RawEvent[];
   second: RawEvent[];
+  extraFirst: RawEvent[];
+  extraSecond: RawEvent[];
+  shootout: RawEvent[];
 };
 
 // Esportazioni: questi tipi definiscono l'API tipizzata del modulo verso l'esterno.

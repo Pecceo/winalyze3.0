@@ -82,38 +82,78 @@ export function MatchEventsTabScreen({ fixtureId, home_team_id }: MatchEventsTab
 
   const firstTitle = me('halves.first', 'Primo tempo');
   const secondTitle = me('halves.second', 'Secondo tempo');
+  const extraFirstTitle = me('halves.extraFirst', 'Primo tempo supplementare');
+  const extraSecondTitle = me('halves.extraSecond', 'Secondo tempo supplementare');
+  const shootoutTitle = me('halves.shootout', 'Calci di rigore');
 
   const listData = useMemo<ListItem[]>(() => {
     const items: ListItem[] = [];
-    const filteredFirst = sections.first.filter((event) => event.player_id !== null);
-    const filteredSecond = sections.second.filter((event) => event.player_id !== null);
-    const orderedEvents = [...filteredFirst, ...filteredSecond];
+    const sectionItems = [
+      {
+        key: 'first',
+        title: firstTitle,
+        events: sections.first.filter((event) => event.player_id !== null),
+        alwaysShowHeader: true,
+      },
+      {
+        key: 'second',
+        title: secondTitle,
+        events: sections.second.filter((event) => event.player_id !== null),
+        alwaysShowHeader: true,
+      },
+      {
+        key: 'extra-first',
+        title: extraFirstTitle,
+        events: sections.extraFirst.filter((event) => event.player_id !== null),
+        alwaysShowHeader: false,
+      },
+      {
+        key: 'extra-second',
+        title: extraSecondTitle,
+        events: sections.extraSecond.filter((event) => event.player_id !== null),
+        alwaysShowHeader: false,
+      },
+      {
+        key: 'shootout',
+        title: shootoutTitle,
+        events: sections.shootout.filter((event) => event.player_id !== null),
+        alwaysShowHeader: false,
+      },
+    ];
+    const orderedEvents = sectionItems.flatMap((section) => section.events);
     const nextEventMap = new Map<string, RawEvent | null>();
     orderedEvents.forEach((event, index) => {
       const nextEvent = index + 1 < orderedEvents.length ? orderedEvents[index + 1] : null;
       nextEventMap.set(String(event.id), nextEvent);
     });
 
-    items.push({ type: 'header', title: firstTitle, key: 'header-first' });
-    filteredFirst.forEach((event) => {
-      items.push({
-        type: 'event',
-        event,
-        nextEvent: nextEventMap.get(String(event.id)) ?? null,
-        key: `event-${event.id}`,
+    sectionItems.forEach((section) => {
+      if (section.alwaysShowHeader || section.events.length > 0) {
+        items.push({ type: 'header', title: section.title, key: `header-${section.key}` });
+      }
+      section.events.forEach((event) => {
+        items.push({
+          type: 'event',
+          event,
+          nextEvent: nextEventMap.get(String(event.id)) ?? null,
+          key: `event-${event.id}`,
+        });
       });
     });
-    items.push({ type: 'header', title: secondTitle, key: 'header-second' });
-    filteredSecond.forEach((event) => {
-      items.push({
-        type: 'event',
-        event,
-        nextEvent: nextEventMap.get(String(event.id)) ?? null,
-        key: `event-${event.id}`,
-      });
-    });
+
     return items;
-  }, [firstTitle, secondTitle, sections.first, sections.second]);
+  }, [
+    extraFirstTitle,
+    extraSecondTitle,
+    firstTitle,
+    secondTitle,
+    sections.extraFirst,
+    sections.extraSecond,
+    sections.first,
+    sections.second,
+    sections.shootout,
+    shootoutTitle,
+  ]);
 
   const renderItem = useCallback(
     ({ item }: { item: ListItem }) => {

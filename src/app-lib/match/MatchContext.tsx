@@ -12,6 +12,7 @@ export type MatchRefereeInfo = { common_name?: string | null };
 export type MatchLeagueInfo = {
   id?: number | null;
   name?: string | null;
+  sub_type?: string | null;
   season?: number | null;
   current_season_name?: string | null;
 };
@@ -25,6 +26,7 @@ export type MatchData = {
   away_team_id: number;
   referee_id?: number | null;
   round?: string | null;
+  name_round?: string | null;
   score_home?: number | null;
   score_away?: number | null;
   home_team?: MatchTeamInfo | null;
@@ -47,12 +49,28 @@ export type MatchEvents = {
   away: MatchEventItem[];
 };
 
+export type PenaltyShootoutAttempt = {
+  id: number;
+  player_id: number | null;
+  playerName: string | null;
+  team_id: number | null;
+  order: number;
+  teamAttemptNumber: number;
+  scored: boolean;
+};
+
+export type PenaltyShootout = {
+  home: PenaltyShootoutAttempt[];
+  away: PenaltyShootoutAttempt[];
+};
+
 export type MatchContextValue = {
   matchId: string;
   isFinished: boolean;
   loading: boolean;
   matchData: MatchData | null;
   matchEvents: MatchEvents;
+  penaltyShootout: PenaltyShootout;
   prematchMarketFamily: MarketFamily | null;
   setPrematchMarketFamily: (value: MarketFamily | null) => void;
 };

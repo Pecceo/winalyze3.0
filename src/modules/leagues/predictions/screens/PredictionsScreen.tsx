@@ -16,6 +16,7 @@ import {
   MATCHDAY_DROPDOWN_WIDTH,
 } from '@/modules/leagues/matchday/constants/layout';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
+import { isFinalStatus } from '@/shared/utils/matchStatus';
 
 import { LoadingState } from '../components/LoadingState';
 import { PredictionMatchCardContainer } from '../components/PredictionMatchCardContainer';
@@ -27,11 +28,6 @@ import type { PredictionFixture } from '../types';
 
 export interface PredictionsScreenProps {
   leagueId: string;
-}
-
-function isFinalStatus(status: string) {
-  const normalized = status.trim().toUpperCase();
-  return normalized === 'FT' || normalized === 'AET' || normalized === 'PEN';
 }
 
 function formatRoundLabel(round: string): string {

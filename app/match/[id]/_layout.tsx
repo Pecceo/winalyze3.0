@@ -2,7 +2,13 @@ import { router, Slot, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 
-import type { MatchData, MatchEventItem, MatchEvents } from '@/app-lib/match/MatchContext';
+import type {
+  MatchData,
+  MatchEventItem,
+  MatchEvents,
+  PenaltyShootout,
+  PenaltyShootoutAttempt,
+} from '@/app-lib/match/MatchContext';
 import { MatchProvider } from '@/app-lib/match/MatchContext';
 import { MatchHeader } from '@/app-lib/match/MatchHeader';
 import { isMatchPreMatchMarketPickerEnabled } from '@/core/flags';
@@ -10,6 +16,7 @@ import { getSupabaseClient, type Tables } from '@/core/supabase';
 import { useAppTheme } from '@/core/theme';
 import { MarketFamilyPickerModal } from '@/shared/components/MarketFamilyPickerModal';
 import type { MarketFamily } from '@/shared/markets/types';
+import { isFinalStatus } from '@/shared/utils/matchStatus';
 
 type MatchRouteParams = {
   id?: string | string[];
@@ -19,7 +26,7 @@ type MatchTeamRelation = Pick<Tables<'teams'>, 'id' | 'logo' | 'name' | 'venue_n
 type MatchRefereeRelation = Pick<Tables<'referees'>, 'common_name' | 'id'>;
 type MatchLeagueRelation = Pick<
   Tables<'leagues'>,
-  'current_season_name' | 'id' | 'name' | 'season'
+  'current_season_name' | 'id' | 'name' | 'season' | 'sub_type'
 >;
 type MatchDetailsRow = Omit<
   Tables<'fixtures'>,
@@ -32,6 +39,7 @@ type MatchDetailsRow = Omit<
   home_team_id: number | null;
   league: MatchLeagueRelation | null;
   league_id: number | null;
+  name_round?: string | null;
   referee: MatchRefereeRelation | null;
   status: string | null;
 };
@@ -48,6 +56,12 @@ type QueryResult<T> = {
 type QueryListResult<T> = {
   data: T[] | null;
 };
+
+const EMPTY_MATCH_EVENTS: MatchEvents = { home: [], away: [] };
+
+function createEmptyPenaltyShootout(): PenaltyShootout {
+  return { home: [], away: [] };
+}
 
 function toMatchData(row: MatchDetailsRow): MatchData | null {
   if (
@@ -73,6 +87,7 @@ function toMatchData(row: MatchDetailsRow): MatchData | null {
     home_team: row.home_team,
     away_team: row.away_team,
     referee: row.referee ? { common_name: row.referee.common_name } : null,
+    name_round: row.name_round ?? null,
     league: row.league,
   };
 }
@@ -90,10 +105,10 @@ export default function MatchDetailLayout() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const theme = useAppTheme();
-  const [matchEvents, setMatchEvents] = useState<MatchEvents>({
-    home: [],
-    away: [],
-  });
+  const [matchEvents, setMatchEvents] = useState<MatchEvents>(EMPTY_MATCH_EVENTS);
+  const [penaltyShootout, setPenaltyShootout] = useState<PenaltyShootout>(
+    createEmptyPenaltyShootout,
+  );
   const [prematchMarketFamily, setPrematchMarketFamily] = useState<MarketFamily | null>(null);
   const pickerEnabled = isMatchPreMatchMarketPickerEnabled();
   const styles = useMemo(
@@ -136,7 +151,8 @@ export default function MatchDetailLayout() {
   const fetchMatchData = async () => {
     if (!matchId) {
       setMatchData(null);
-      setMatchEvents({ home: [], away: [] });
+      setMatchEvents(EMPTY_MATCH_EVENTS);
+      setPenaltyShootout(createEmptyPenaltyShootout());
       setError('Nessun dato disponibile per questa partita');
       setLoading(false);
       return;
@@ -144,7 +160,8 @@ export default function MatchDetailLayout() {
     const numericMatchId = Number(matchId);
     if (!Number.isFinite(numericMatchId)) {
       setMatchData(null);
-      setMatchEvents({ home: [], away: [] });
+      setMatchEvents(EMPTY_MATCH_EVENTS);
+      setPenaltyShootout(createEmptyPenaltyShootout());
       setError('Nessun dato disponibile per questa partita');
       setLoading(false);
       return;
@@ -155,7 +172,8 @@ export default function MatchDetailLayout() {
     try {
       setLoading(true);
       setError(null);
-      setMatchEvents({ home: [], away: [] });
+      setMatchEvents(EMPTY_MATCH_EVENTS);
+      setPenaltyShootout(createEmptyPenaltyShootout());
 
       const matchAbortController = new AbortController();
       const matchTimeoutId = setTimeout(() => matchAbortController.abort(), 10000);
@@ -168,7 +186,7 @@ export default function MatchDetailLayout() {
             home_team:teams!home_team_id(id, name, logo, venue_name),
             away_team:teams!away_team_id(id, name, logo),
             referee:referees(id, common_name),
-            league:leagues(id, name, season, current_season_name)
+            league:leagues(id, name, season, current_season_name, sub_type)
           `,
         )
         .eq('id', numericMatchId)
@@ -195,7 +213,7 @@ export default function MatchDetailLayout() {
 
       setMatchData(normalizedMatchData);
 
-      if (normalizedMatchData.status === 'FT') {
+      if (isFinalStatus(normalizedMatchData.status)) {
         const eventsAbortController = new AbortController();
         const eventsTimeoutId = setTimeout(() => eventsAbortController.abort(), 8000);
 
@@ -209,7 +227,7 @@ export default function MatchDetailLayout() {
             `,
           )
           .eq('fixture_id', normalizedMatchData.id)
-          .in('type', [14, 15, 16, 20])
+          .in('type', [14, 15, 16, 20, 22, 23])
           .not('player_id', 'is', null)
           .abortSignal(eventsAbortController.signal)
           .order('minute')) as unknown as QueryListResult<MatchEventRow>;
@@ -226,6 +244,8 @@ export default function MatchDetailLayout() {
           number,
           MatchEventItem & { minutes: Array<number | string> }
         > = {};
+        const nextShootoutAttemptNumber = { home: 1, away: 1 };
+        const shootoutAttempts: PenaltyShootout = createEmptyPenaltyShootout();
 
         eventsData?.forEach((event) => {
           if (!event.player_id) {
@@ -236,6 +256,36 @@ export default function MatchDetailLayout() {
           const eventMinute = event.minute ?? 0;
           const playerIsHomeTeam = event.player?.team_id === normalizedMatchData.home_team_id;
           const benefitsHomeTeam = eventTypeId === 15 ? !playerIsHomeTeam : playerIsHomeTeam;
+
+          if (eventTypeId === 22 || eventTypeId === 23) {
+            const teamId =
+              typeof event.participant_id === 'number'
+                ? event.participant_id
+                : typeof event.player?.team_id === 'number'
+                  ? event.player.team_id
+                  : null;
+            const side =
+              teamId === normalizedMatchData.home_team_id
+                ? 'home'
+                : teamId === normalizedMatchData.away_team_id
+                  ? 'away'
+                  : null;
+
+            if (side) {
+              const attempt: PenaltyShootoutAttempt = {
+                id: event.id,
+                player_id: event.player_id,
+                playerName: event.player?.display_name ?? event.player?.name ?? null,
+                team_id: teamId,
+                order: getMinuteSortValue(eventMinute),
+                teamAttemptNumber: nextShootoutAttemptNumber[side],
+                scored: eventTypeId === 23,
+              };
+              shootoutAttempts[side].push(attempt);
+              nextShootoutAttemptNumber[side] += 1;
+            }
+            return;
+          }
 
           const eventObj: MatchEventItem = {
             id: event.id,
@@ -285,6 +335,7 @@ export default function MatchDetailLayout() {
         awayEvents.sort((a, b) => getMinuteSortValue(a.minute) - getMinuteSortValue(b.minute));
 
         setMatchEvents({ home: homeEvents, away: awayEvents });
+        setPenaltyShootout(shootoutAttempts);
       }
     } catch {
       setError('Si è verificato un errore durante il caricamento dei dati');
@@ -301,14 +352,7 @@ export default function MatchDetailLayout() {
     setPrematchMarketFamily(null);
   }, [matchId]);
 
-  const statusValue = String(matchData?.status ?? '')
-    .trim()
-    .toUpperCase();
-  const isFinished =
-    statusValue === 'FT' ||
-    statusValue === 'AET' ||
-    statusValue === 'PEN' ||
-    statusValue.startsWith('FT');
+  const isFinished = isFinalStatus(matchData?.status);
 
   useEffect(() => {
     if (!matchData || isFinished) return;
@@ -352,6 +396,7 @@ export default function MatchDetailLayout() {
           loading,
           matchData,
           matchEvents,
+          penaltyShootout,
           prematchMarketFamily,
           setPrematchMarketFamily,
         }}

@@ -1,9 +1,10 @@
 // File: src/modules/leagues/predictions/services/queries.helpers.ts
 // Description: Pure helper utilities for leagues/predictions query orchestration.
 
+import { isFinalStatus as isSharedFinalStatus } from '@/shared/utils/matchStatus';
+
 import type { MarketLikeSelectionTelemetry, PlayerPositionGroup, PredictionCard } from './engine';
 
-const FINAL_STATUSES = new Set(['FT', 'AET', 'PEN']);
 const DEFAULT_GK_POSITION_ID = 24;
 const DEFAULT_SCOPE = 'leagues.predictions';
 
@@ -556,10 +557,7 @@ export function resolveSettledActualValue(params: {
 }
 
 export function isFinalFixtureStatus(status: string | null) {
-  const normalized = String(status ?? '')
-    .trim()
-    .toUpperCase();
-  return normalized ? FINAL_STATUSES.has(normalized) : false;
+  return isSharedFinalStatus(status);
 }
 
 export function roundProbability(probability: number) {

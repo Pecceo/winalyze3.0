@@ -151,6 +151,42 @@ describe('quotes/services/queries', () => {
       expect(result.map((f) => f.id)).toEqual(['21', '22']);
     });
 
+    it('accepts nullable fixture round and status payloads', async () => {
+      const oddsRefsResult = createQuery({
+        data: [{ fixture_id: 30 }],
+        error: null,
+      });
+
+      const fixturesResult = createQuery({
+        data: [
+          {
+            id: 30,
+            league_id: 1,
+            date: '2026-03-10T20:00:00.000Z',
+            round: null,
+            status: null,
+            home_team: { id: 1, name: 'Home A', logo: null },
+            away_team: { id: 2, name: 'Away A', logo: null },
+          },
+        ],
+        error: null,
+      });
+
+      const client = {
+        from: jest.fn((table: string) => {
+          if (table === 'premium_odds') return oddsRefsResult;
+          if (table === 'fixtures') return fixturesResult;
+          throw new Error(`Unexpected table: ${table}`);
+        }),
+      } as unknown as SupabaseClientType;
+
+      const result = await getUpcomingMatchesForNextRound('1', client);
+
+      expect(result).toHaveLength(1);
+      expect(result[0]?.round).toBe('');
+      expect(result[0]?.status).toBe('NS');
+    });
+
     it('returns empty when premium_odds has no fixture refs', async () => {
       const oddsRefsResult = createQuery({ data: [], error: null });
       const fixturesResult = createQuery({

@@ -3,15 +3,27 @@
 // Responsabilità: Normalizzare tipi, gestire array/object dei join, fornire fallback.
 // Utilizzo: usato da services/queries dopo validazione schemi.
 
-import type { Referee } from '../types';
+import type { Referee, RefereeResults, RefereeResultsMap } from '../types';
 
 // Import componenti/moduli interni
-import { RawRefereeListSchema, RefereeListSchema, type RawReferee } from './schemas';
+import {
+  RawRefereeListSchema,
+  RefereeListSchema,
+  RefereeResultsRpcRowsSchema,
+  type RawReferee,
+  type RefereeResultsRpcRow,
+} from './schemas';
 
 export type AdaptedRefereesResult = {
   referees: Referee[];
   discardedCount: number;
   rawCount: number;
+};
+
+export type AdaptedRefereeResultsResult = {
+  averages: RefereeResults;
+  resultsByReferee: RefereeResultsMap;
+  totalMatches: number;
 };
 
 function pickStats(raw: RawReferee['referee_statistics'], leagueId?: number) {
@@ -27,6 +39,16 @@ function pickStats(raw: RawReferee['referee_statistics'], leagueId?: number) {
 }
 
 function toNumber(value: unknown): number {
+  const num = Number(value);
+  return Number.isFinite(num) ? num : 0;
+}
+
+function toNonNegativeInteger(value: unknown): number {
+  const num = Number(value);
+  return Number.isInteger(num) && num >= 0 ? num : 0;
+}
+
+function toPercentage(value: unknown): number {
   const num = Number(value);
   return Number.isFinite(num) ? num : 0;
 }
@@ -66,4 +88,43 @@ export function adaptReferees(rows: RawReferee[], leagueId?: number): AdaptedRef
   }
 
   return { referees: safe.data, discardedCount, rawCount: rows.length };
+}
+
+export function adaptRefereeResults(rows: RefereeResultsRpcRow[]): AdaptedRefereeResultsResult {
+  const safeRaw = RefereeResultsRpcRowsSchema.safeParse(rows);
+  if (!safeRaw.success) {
+    throw new Error('Payload risultati arbitri non valido');
+  }
+
+  const resultsByReferee: RefereeResultsMap = {};
+  let totalMatches = 0;
+  let averages: RefereeResults = {
+    awayWinPct: 0,
+    drawPct: 0,
+    homeWinPct: 0,
+  };
+
+  safeRaw.data.forEach((row) => {
+    resultsByReferee[row.referee_id] = {
+      awayWinPct: toPercentage(row.away_win_pct),
+      drawPct: toPercentage(row.draw_pct),
+      homeWinPct: toPercentage(row.home_win_pct),
+    };
+
+    const nextTotalMatches = toNonNegativeInteger(row.league_total_matches);
+    if (nextTotalMatches > 0 || totalMatches === 0) {
+      totalMatches = nextTotalMatches;
+      averages = {
+        awayWinPct: toPercentage(row.league_away_win_pct),
+        drawPct: toPercentage(row.league_draw_pct),
+        homeWinPct: toPercentage(row.league_home_win_pct),
+      };
+    }
+  });
+
+  return {
+    averages,
+    resultsByReferee,
+    totalMatches,
+  };
 }

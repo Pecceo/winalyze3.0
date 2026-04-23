@@ -335,3 +335,43 @@
 - Open follow-ups: `none` inside bundle scope; broader repo-wide copy normalization beyond the touched bootstrap/auth/shared surfaces remains outside this bundle if we want a later global i18n sweep
 - Next recommended step: review the remaining release-audit backlog and choose the next explicit bundle after this copy/i18n consistency cleanup
 - Scope notes: Kept the write scope limited to `app/_layout.tsx`-adjacent bootstrap components, `src/core/auth/errors.ts`, `src/core/i18n/**/*`, the touched auth runtime component with remaining hardcoded copy, focused auth/i18n tests, and append-only bundle journals. The skill’s referenced `docs/AUDIT/PROJECT_RELEASE_AUDIT.md` source was still absent in the current tree, so the operative contract remained the active bundle file plus the Codex journals.
+
+## 2026-04-22 - SQL Bundle League Research Player Droughts Post-Completion Plan
+
+- Bundle: `league-research-player-droughts-sql`
+- Outcome: completed and journaled in `status.md`
+- Open follow-ups: run Supabase DB lint, `EXPLAIN ANALYZE`, and capture payload bytes/query latency against a local/staging database with representative data for `search_research_players`; no additional local code changes are required inside this bundle scope.
+- Next recommended step: `player-synopsis-superpowers-sql`, the next SQL refactor candidate with order `2` still marked `Da fare` in `docs/codex/sql-refactor-candidates.md`.
+- Scope notes: Kept the write scope limited to the league research service/test surface, generated Supabase function typing, one additive migration, and append-only/candidate-status docs. The SQL returns factual rows only; Dicebear fallbacks, date formatting, UI mapping, analytics, and error presentation remain in TypeScript.
+
+## 2026-04-22 - SQL Bundle Player Synopsis Superpowers Post-Completion Plan
+
+- Bundle: `player-synopsis-superpowers-sql`
+- Outcome: completed and journaled in `status.md`
+- Open follow-ups: run Supabase DB lint, `EXPLAIN ANALYZE`, and capture payload/latency against a local/staging database with representative `player_general_stats` rows for `get_player_superpowers`; no additional local code changes are required inside this bundle scope.
+- Next recommended step: `predictions-fixture-team-packs-sql`, the next SQL refactor candidate with order `3` still marked `Da fare` in `docs/codex/sql-refactor-candidates.md`.
+- Scope notes: Kept the write scope limited to the player synopsis superpowers service/test surface, generated Supabase function typing, one additive migration, and append-only/candidate-status docs. The SQL returns factual rank data only; localized copy, stat labels, role translation, dedupe, and UI ordering remain in TypeScript.
+
+## 2026-04-23 - SQL Bundle Prediction Fixture Team Packs Post-Completion Plan
+
+- Bundle: `predictions-fixture-team-packs-sql`
+- Outcome: completed and journaled in `status.md`
+- Open follow-ups: run Supabase DB lint, `EXPLAIN ANALYZE`, and capture payload/latency against a local/staging database with representative fixture history for `get_prediction_fixture_team_packs`; no additional local code changes are required inside this bundle scope.
+- Next recommended step: `predictions-player-candidate-packs-sql`, the next SQL refactor candidate with order `4` still marked `Da fare` in `docs/codex/sql-refactor-candidates.md`.
+- Scope notes: Kept the write scope limited to `src/modules/leagues/predictions`, targeted predictions docs/tests, generated Supabase function typing, one additive migration, and append-only/candidate-status docs. The SQL returns fixture/team/referee facts only; player candidates/packs, engine scoring, selector logic, and localized reasoning remain in TypeScript.
+
+## 2026-04-23 - SQL Bundle Prediction Player Candidate Packs Post-Completion Plan
+
+- Bundle: `predictions-player-candidate-packs-sql`
+- Outcome: completed and journaled in `status.md`
+- Open follow-ups: run Supabase DB lint, `EXPLAIN ANALYZE`, and capture payload/latency against a local/staging database with representative lineup and player match history for `get_prediction_fixture_player_packs`; no additional local code changes are required inside this bundle scope.
+- Next recommended step: `league-referee-rpc-alignment`, the next SQL refactor candidate with order `5` still marked `Da fare` in `docs/codex/sql-refactor-candidates.md`.
+- Scope notes: Kept the write scope limited to `src/modules/leagues/predictions`, targeted predictions docs/tests, generated Supabase function typing, one additive migration, and append-only/candidate-status docs. The SQL now returns player candidate source plus prior/recent player facts; team packs, engine scoring, selector logic, and localized reasoning remain in TypeScript.
+
+## 2026-04-23 - SQL Bundle Referee RPC Alignment Post-Completion Plan
+
+- Bundle: `league-referee-rpc-alignment`
+- Outcome: completed and journaled in `status.md`
+- Open follow-ups: run Supabase DB lint, `EXPLAIN ANALYZE`, and capture payload/latency against a local/staging database with representative referee/fixture history for `referees_by_league` and `referee_results_by_league`; no additional local code changes are required inside this bundle scope.
+- Next recommended step: `league-player-statistics-dataset-sql`, the next SQL refactor candidate with order `6` still marked `Da fare` in `docs/codex/sql-refactor-candidates.md`.
+- Scope notes: Kept the write scope limited to `src/modules/leagues/referee`, generated Supabase function typing, one additive migration, and append-only/candidate-status docs. The SQL now returns referee list facts plus aggregated result percentages; sorting, view toggles, league-average cards, localized copy, and route gating remain in TypeScript.

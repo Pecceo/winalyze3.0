@@ -5,6 +5,70 @@ import { createSupabaseMock, makeCard } from '../test-utils';
 
 jest.mock('@/core/analytics', () => ({ track: jest.fn() }));
 
+function makeFixtureTeamPacksRow(partial?: Record<string, unknown>) {
+  return {
+    fixture_id: 901,
+    league_id: 39,
+    season_id: 2026,
+    fixture_date: '2026-03-01T20:00:00Z',
+    fixture_status: 'NS',
+    home_team_id: 10,
+    away_team_id: 20,
+    home_prior_sample_matches: 8,
+    home_recent_sample_matches: 5,
+    home_prior_xg: 1.3,
+    home_recent_attacks: 92,
+    home_referee_factor_fouls: 1.1,
+    home_referee_factor_yellow_cards: 1.2,
+    home_referee_factor_red_cards: 1,
+    away_prior_sample_matches: 7,
+    away_recent_sample_matches: 4,
+    away_prior_xg: 1.1,
+    away_recent_crosses: 13,
+    away_referee_factor_fouls: 0.95,
+    away_referee_factor_yellow_cards: 0.9,
+    away_referee_factor_red_cards: 0.85,
+    referee_id: 70,
+    referee_matches_count: 18,
+    referee_base_fouls_total: 24,
+    referee_base_yellow_cards_total: 4.8,
+    referee_base_red_cards_total: 0.32,
+    referee_team_adjusted_fouls_total: 24,
+    referee_team_adjusted_yellow_cards_total: 4.75,
+    referee_team_adjusted_red_cards_total: 0.3,
+    ...partial,
+  };
+}
+
+function makeFixturePlayerPackRow(partial?: Record<string, unknown>) {
+  return {
+    fixture_id: 901,
+    league_id: 39,
+    season_id: 2026,
+    home_team_id: 10,
+    away_team_id: 20,
+    player_id: 11,
+    team_id: 10,
+    candidate_source: 'lineup',
+    is_starter: true,
+    is_goalkeeper: false,
+    position_group: 'att',
+    player_name: 'Home 11',
+    player_image_path: '/h11.png',
+    recent_sample_matches: 4,
+    prior_sample_matches: 12,
+    recent_expected_minutes: 79,
+    prior_shots_per90: 2.1,
+    prior_key_passes_per90: 0.9,
+    prior_xg_per90: 0.38,
+    recent_shots_per90: 2.6,
+    recent_key_passes_per90: 1.2,
+    recent_xg_per90: 0.44,
+    recent_accurate_pass_pct: 82,
+    ...partial,
+  };
+}
+
 describe('queries internals', () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -39,66 +103,62 @@ describe('queries internals', () => {
     ).rejects.toThrow('leagueId not available');
   });
 
-  test('fetchTeamHistoricalAverages aggregates team xg, attacks and crosses', async () => {
+  test('fetchFixtureTeamPacksReadModel maps SQL team packs and referee context', async () => {
     const client = createSupabaseMock([
       {
-        table: 'fixtures',
-        kind: 'then',
-        data: [
-          { id: 11, home_team_id: 10, away_team_id: 20, date: '2026-02-01T12:00:00Z' },
-          { id: 12, home_team_id: 30, away_team_id: 10, date: '2026-01-25T12:00:00Z' },
-        ],
-      },
-      {
-        table: 'match_statistics',
-        kind: 'then',
-        data: [
-          {
-            fixture_id: 11,
-            shots_home: 14,
-            shots_away: 8,
-            expected_goals_home: 1.5,
-            expected_goals_away: 0.7,
-            attacks_home: 90,
-            attacks_away: 75,
-            dangerous_attacks_home: 36,
-            dangerous_attacks_away: 28,
-            total_crosses_home: 17,
-            total_crosses_away: 11,
-            possession_home: 58,
-            possession_away: 42,
-          },
-          {
-            fixture_id: 12,
-            shots_home: 16,
-            shots_away: 9,
-            expected_goals_home: 1.8,
-            expected_goals_away: 1.1,
-            attacks_home: 95,
-            attacks_away: 80,
-            dangerous_attacks_home: 38,
-            dangerous_attacks_away: 31,
-            total_crosses_home: 19,
-            total_crosses_away: 13,
-            possession_home: 55,
-            possession_away: 45,
-          },
-        ],
+        fn: 'get_prediction_fixture_team_packs',
+        kind: 'rpc',
+        assert: ({ state }) => {
+          expect(state.args).toEqual({ p_fixture_id: 901 });
+        },
+        data: [makeFixtureTeamPacksRow()],
       },
     ]);
 
-    const out = await __queriesInternals.fetchTeamHistoricalAverages(client, {
-      leagueId: 39,
-      seasonId: 2026,
-      teamId: 10,
-      beforeDateISO: '2026-02-15T00:00:00Z',
-      maxMatches: 8,
-    });
+    const out = await __queriesInternals.fetchFixtureTeamPacksReadModel(
+      client,
+      {
+        fixtureId: 901,
+        leagueId: 39,
+        seasonId: 2026,
+        date: '2026-03-01T20:00:00Z',
+        status: 'NS',
+        homeTeamId: 10,
+        awayTeamId: 20,
+        refereeId: 70,
+        refereeCommonName: 'Marco Di Bello',
+      },
+      {
+        fixtureId: 901,
+        leagueId: 39,
+        homeTeam: { id: 10, name: 'Home', logo: null },
+        awayTeam: { id: 20, name: 'Away', logo: null },
+        referee: { id: 70, commonName: 'Marco Di Bello' },
+      },
+    );
 
-    expect(out.sampleMatches).toBe(2);
-    expect(out.averages.xg).toBe(1.3);
-    expect(out.averages.attacks).toBe(85);
-    expect(out.averages.crosses).toBe(15);
+    expect(out.homePack).toMatchObject({
+      teamId: 10,
+      side: 'home',
+      sampleMatches: 5,
+      prior: { xg: 1.3 },
+      recent: { attacks: 92 },
+      refereeFactor: { fouls: 1.1, yellow_cards: 1.2, red_cards: 1 },
+    });
+    expect(out.awayPack).toMatchObject({
+      teamId: 20,
+      side: 'away',
+      sampleMatches: 4,
+      prior: { xg: 1.1 },
+      recent: { crosses: 13 },
+    });
+    expect(out.refereeContext.pack).toMatchObject({
+      refereeId: 70,
+      refereeName: 'Di Bello',
+      matchesCount: 18,
+      teamAdjusted: { yellow_cards_total: 4.75 },
+    });
+    expect(out.refereeContext.teamFactors[10]).toMatchObject({ fouls: 1.1, yellow_cards: 1.2 });
   });
 
   test('resolveFixturePlayers falls back to per90 rows and keeps role groups', async () => {
@@ -228,59 +288,128 @@ describe('queries internals', () => {
     });
   });
 
-  test('buildRefereeContext uses referee statistics tables for true referee markets', async () => {
+  test('fetchFixturePlayerPacksReadModel maps rpc player packs and referee factors', async () => {
     const client = createSupabaseMock([
       {
-        table: 'referee_statistics',
-        kind: 'maybeSingle',
-        data: {
-          referee_id: 70,
-          matches_count: 18,
-          avg_fouls_per_match: 24,
-          avg_yellow_cards_per_match: 4.8,
-          avg_red_cards_per_match: 0.32,
+        fn: 'get_prediction_fixture_player_packs',
+        kind: 'rpc',
+        assert: ({ state }) => {
+          expect(state.args).toEqual({
+            p_fixture_id: 901,
+            p_prior_match_limit: 28,
+            p_recent_match_limit: 10,
+          });
         },
-      },
-      {
-        table: 'referee_team_statistics',
-        kind: 'then',
-        data: [
-          {
-            team_id: 10,
-            matches_count: 4,
-            avg_fouls_total: 26,
-            avg_yellow_cards_total: 5.2,
-            avg_red_cards_total: 0.4,
-          },
-          {
-            team_id: 20,
-            matches_count: 4,
-            avg_fouls_total: 22,
-            avg_yellow_cards_total: 4.3,
-            avg_red_cards_total: 0.2,
-          },
-        ],
+        data: [makeFixturePlayerPackRow()],
       },
     ]);
 
-    const out = await __queriesInternals.buildRefereeContext(client, {
-      fixtureId: 901,
-      leagueId: 39,
-      seasonId: 2026,
-      date: '2026-03-01T20:00:00Z',
-      status: 'NS',
-      homeTeamId: 10,
-      awayTeamId: 20,
-      refereeId: 70,
-      refereeCommonName: 'Marco Di Bello',
-    });
+    const out = await __queriesInternals.fetchFixturePlayerPacksReadModel(
+      client,
+      {
+        fixtureId: 901,
+        leagueId: 39,
+        seasonId: 2026,
+        date: '2026-03-01T20:00:00Z',
+        status: 'NS',
+        homeTeamId: 10,
+        awayTeamId: 20,
+        refereeId: 70,
+        refereeCommonName: 'Marco Di Bello',
+      },
+      {
+        teamNameById: { 10: 'Home', 20: 'Away' },
+        refereeFactorsByTeam: {
+          10: { fouls: 1.1, yellow_cards: 1.2, red_cards: 1 },
+          20: { fouls: 0.95, yellow_cards: 0.9, red_cards: 0.85 },
+        },
+      },
+    );
 
-    expect(out.pack).not.toBeNull();
-    expect(out.pack?.refereeName).toBe('Di Bello');
-    expect(out.pack?.base.fouls_total).toBe(24);
-    expect(out.pack?.teamAdjusted.yellow_cards_total).toBeCloseTo(4.75, 5);
-    expect(out.teamFactors[10]?.fouls).toBeGreaterThan(1);
-    expect(out.teamFactors[20]?.yellow_cards).toBeLessThan(1);
+    expect(out.playerPacks).toHaveLength(1);
+    expect(out.playerPacks[0]).toMatchObject({
+      playerId: 11,
+      teamId: 10,
+      teamName: 'Home',
+      playerImagePath: '/h11.png',
+      sampleMatches: 4,
+      expectedMinutes: 79,
+      priorPer90: { shots: 2.1 },
+      recentPer90: { key_passes: 1.2, xg: 0.44 },
+      recentPct: { accurate_pass_pct: 82 },
+      refereeFactor: { fouls: 1.1, yellow_cards: 1.2 },
+    });
+  });
+
+  test('fetchFixturePlayerPacksReadModel rejects incoherent rpc rows', async () => {
+    const client = createSupabaseMock([
+      {
+        fn: 'get_prediction_fixture_player_packs',
+        kind: 'rpc',
+        data: [makeFixturePlayerPackRow({ team_id: 999 })],
+      },
+    ]);
+
+    await expect(
+      __queriesInternals.fetchFixturePlayerPacksReadModel(
+        client,
+        {
+          fixtureId: 901,
+          leagueId: 39,
+          seasonId: 2026,
+          date: '2026-03-01T20:00:00Z',
+          status: 'NS',
+          homeTeamId: 10,
+          awayTeamId: 20,
+          refereeId: 70,
+          refereeCommonName: 'Marco Di Bello',
+        },
+        {
+          teamNameById: { 10: 'Home', 20: 'Away' },
+          refereeFactorsByTeam: {},
+        },
+      ),
+    ).rejects.toMatchObject({
+      name: 'PredictionFixturePlayerPacksError',
+      code: 'validation-error',
+    });
+  });
+
+  test('fetchFixtureTeamPacksReadModel rejects incoherent rpc rows', async () => {
+    const client = createSupabaseMock([
+      {
+        fn: 'get_prediction_fixture_team_packs',
+        kind: 'rpc',
+        data: [makeFixtureTeamPacksRow({ home_team_id: 999 })],
+      },
+    ]);
+
+    await expect(
+      __queriesInternals.fetchFixtureTeamPacksReadModel(
+        client,
+        {
+          fixtureId: 901,
+          leagueId: 39,
+          seasonId: 2026,
+          date: '2026-03-01T20:00:00Z',
+          status: 'NS',
+          homeTeamId: 10,
+          awayTeamId: 20,
+          refereeId: 70,
+          refereeCommonName: 'Marco Di Bello',
+        },
+        {
+          fixtureId: 901,
+          leagueId: 39,
+          homeTeam: { id: 10, name: 'Home', logo: null },
+          awayTeam: { id: 20, name: 'Away', logo: null },
+          referee: { id: 70, commonName: 'Marco Di Bello' },
+        },
+      ),
+    ).rejects.toMatchObject({
+      name: 'PredictionFixtureTeamPacksError',
+      code: 'validation-error',
+    });
   });
 
   test('resolveRefereeDisplayName keeps surname particles and avoids id-like fallback labels', () => {

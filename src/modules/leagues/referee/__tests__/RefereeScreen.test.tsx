@@ -72,7 +72,7 @@ describe('RefereeScreen', () => {
     emptyMessage: null,
     rawCount: sample.length,
     discardedCount: 0,
-    source: 'referee_statistics' as const,
+    source: 'referees_by_league' as const,
     refetch: jest.fn(),
   };
 

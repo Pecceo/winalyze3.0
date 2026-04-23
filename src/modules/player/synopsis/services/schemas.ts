@@ -280,4 +280,23 @@ export const MatchRatingRowSchema = z.object({
 });
 export type MatchRatingRow = ZInfer<typeof MatchRatingRowSchema>;
 
+export const SuperpowerRankFactSchema = z.object({
+  player_id: z.union([z.string(), z.number()]).transform((v: string | number) => String(v)),
+  league_id: z.coerce.number().nullable().optional(),
+  season_id: z.coerce.number().nullable().optional(),
+  league_name: z.string().nullable().optional(),
+  position_id: z.coerce.number().nullable().optional(),
+  position_name: z.string().nullable().optional(),
+  metric_key: z.string(),
+  value: z.coerce.number(),
+  league_rank: z.coerce.number().int().positive().nullable().optional(),
+  euro_rank: z.coerce.number().int().positive().nullable().optional(),
+  league_sample_size: z.coerce.number().int().nonnegative().default(0),
+  euro_sample_size: z.coerce.number().int().nonnegative().default(0),
+  is_goalkeeper_metric: z.boolean().default(false),
+  scope: z.string().nullable().optional(),
+});
+export const SuperpowerRankFactsSchema = z.array(SuperpowerRankFactSchema);
+export type SuperpowerRankFact = ZInfer<typeof SuperpowerRankFactSchema>;
+
 export const SuperpowerListSchema = z.array(z.string());

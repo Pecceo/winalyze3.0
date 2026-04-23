@@ -49,8 +49,8 @@ describe('useReferees', () => {
       referees: sample,
       discardedCount: 0,
       rawCount: 2,
-      source: 'referee_statistics',
-      rpcAttempted: false,
+      source: 'referees_by_league',
+      rpcAttempted: true,
       rpcFailed: false,
       timings: { queryMs: 1, totalMs: 1 },
     });
@@ -86,8 +86,8 @@ describe('useReferees', () => {
       referees: sample,
       discardedCount: 0,
       rawCount: 2,
-      source: 'referee_statistics',
-      rpcAttempted: false,
+      source: 'referees_by_league',
+      rpcAttempted: true,
       rpcFailed: false,
       timings: { queryMs: 1, totalMs: 1 },
     });

@@ -25,8 +25,4 @@ export const researchKeys = {
       minNoEventMatches,
       avgThreshold,
     ] as const,
-  basePlayers: (leagueId: string, seasonId: number | null | undefined, positionTypeId: number) =>
-    [...researchKeys.all, 'basePlayers', leagueId, seasonId ?? 'none', positionTypeId] as const,
-  matchStats: (leagueId: string, seasonId: number | null | undefined) =>
-    [...researchKeys.all, 'matchStats', leagueId, seasonId ?? 'none'] as const,
 };

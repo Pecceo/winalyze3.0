@@ -30,6 +30,24 @@ export const RawRefereeSchema = z.object({
 export type RawReferee = ZInfer<typeof RawRefereeSchema>;
 export const RawRefereeListSchema = z.array(RawRefereeSchema);
 
+export const RefereeResultsRpcRowSchema = z.object({
+  referee_id: IdSchema,
+  matches_count: z.number().nullable().optional(),
+  home_win_count: z.number().nullable().optional(),
+  draw_count: z.number().nullable().optional(),
+  away_win_count: z.number().nullable().optional(),
+  home_win_pct: z.number().nullable().optional(),
+  draw_pct: z.number().nullable().optional(),
+  away_win_pct: z.number().nullable().optional(),
+  league_total_matches: z.number().nullable().optional(),
+  league_home_win_pct: z.number().nullable().optional(),
+  league_draw_pct: z.number().nullable().optional(),
+  league_away_win_pct: z.number().nullable().optional(),
+});
+
+export type RefereeResultsRpcRow = ZInfer<typeof RefereeResultsRpcRowSchema>;
+export const RefereeResultsRpcRowsSchema = z.array(RefereeResultsRpcRowSchema);
+
 // Modello dominio “Referee” (shape attesa dall’app)
 export const RefereeSchema = z.object({
   id: z.string(),

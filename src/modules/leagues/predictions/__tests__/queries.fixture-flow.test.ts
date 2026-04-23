@@ -36,6 +36,70 @@ const mkPayload = () => ({
   referee: { id: 77, commonName: 'Ref A' },
 });
 
+function makeFixtureTeamPacksRow(partial?: Record<string, unknown>) {
+  return {
+    fixture_id: 111,
+    league_id: 39,
+    season_id: 2026,
+    fixture_date: '2026-02-10T18:00:00Z',
+    fixture_status: 'NS',
+    home_team_id: 10,
+    away_team_id: 20,
+    home_prior_sample_matches: 6,
+    home_recent_sample_matches: 4,
+    home_prior_shots: 11.8,
+    home_recent_shots: 12.4,
+    away_prior_sample_matches: 6,
+    away_recent_sample_matches: 4,
+    away_prior_shots: 10.6,
+    away_recent_shots: 9.8,
+    referee_id: 77,
+    referee_matches_count: 18,
+    referee_base_fouls_total: 25,
+    referee_base_yellow_cards_total: 4.8,
+    referee_base_red_cards_total: 0.3,
+    referee_team_adjusted_fouls_total: 24.6,
+    referee_team_adjusted_yellow_cards_total: 4.7,
+    referee_team_adjusted_red_cards_total: 0.25,
+    home_referee_factor_fouls: 1.04,
+    home_referee_factor_yellow_cards: 1.08,
+    home_referee_factor_red_cards: 1.1,
+    away_referee_factor_fouls: 0.96,
+    away_referee_factor_yellow_cards: 0.92,
+    away_referee_factor_red_cards: 0.9,
+    ...partial,
+  };
+}
+
+function makeFixturePlayerPackRow(partial?: Record<string, unknown>) {
+  return {
+    fixture_id: 111,
+    league_id: 39,
+    season_id: 2026,
+    home_team_id: 10,
+    away_team_id: 20,
+    player_id: 501,
+    team_id: 10,
+    candidate_source: 'lineup',
+    is_starter: true,
+    is_goalkeeper: false,
+    position_group: 'att',
+    player_name: 'Home Striker',
+    player_image_path: '/players/501.png',
+    recent_sample_matches: 5,
+    prior_sample_matches: 12,
+    recent_expected_minutes: 78,
+    prior_shots_per90: 2.4,
+    prior_key_passes_per90: 1.1,
+    prior_xg_per90: 0.42,
+    recent_shots_per90: 2.8,
+    recent_key_passes_per90: 1.3,
+    recent_xg_per90: 0.5,
+    recent_accurate_pass_pct: 81,
+    ...partial,
+  };
+}
+
 function setupPredictiveMocks(cards: PredictionCard[]) {
   (sortPredictionCards as jest.Mock)
     .mockReset()
@@ -95,16 +159,26 @@ describe('queries fixture flow', () => {
           status: 'NS',
         },
       },
-      { table: 'referee_statistics', kind: 'maybeSingle', data: null },
-      { table: 'referee_team_statistics', kind: 'then', data: [] },
-      { table: 'fixtures', kind: 'then', data: [] },
-      { table: 'fixtures', kind: 'then', data: [] },
-      { table: 'fixtures', kind: 'then', data: [] },
-      { table: 'fixtures', kind: 'then', data: [] },
-      { table: 'lineups', kind: 'then', data: [] },
-      { table: 'player_general_stats_per90', kind: 'then', data: [] },
-      { table: 'player_stats_match', kind: 'then', data: [] },
-      { table: 'player_stats_match', kind: 'then', data: [] },
+      {
+        fn: 'get_prediction_fixture_team_packs',
+        kind: 'rpc',
+        assert: ({ state }) => {
+          expect(state.args).toEqual({ p_fixture_id: 111 });
+        },
+        data: [makeFixtureTeamPacksRow()],
+      },
+      {
+        fn: 'get_prediction_fixture_player_packs',
+        kind: 'rpc',
+        assert: ({ state }) => {
+          expect(state.args).toEqual({
+            p_fixture_id: 111,
+            p_prior_match_limit: 28,
+            p_recent_match_limit: 10,
+          });
+        },
+        data: [makeFixturePlayerPackRow()],
+      },
       { table: 'prediction_emissions', kind: 'then', data: [] },
       {
         table: 'prediction_emissions',
@@ -156,25 +230,15 @@ describe('queries fixture flow', () => {
         },
       },
       {
-        table: 'referee_statistics',
-        kind: 'maybeSingle',
-        data: {
-          referee_id: 77,
-          matches_count: 20,
-          avg_fouls_per_match: 25,
-          avg_yellow_cards_per_match: 4.8,
-          avg_red_cards_per_match: 0.3,
-        },
+        fn: 'get_prediction_fixture_team_packs',
+        kind: 'rpc',
+        data: [makeFixtureTeamPacksRow({ fixture_status: 'FT' })],
       },
-      { table: 'referee_team_statistics', kind: 'then', data: [] },
-      { table: 'fixtures', kind: 'then', data: [] },
-      { table: 'fixtures', kind: 'then', data: [] },
-      { table: 'fixtures', kind: 'then', data: [] },
-      { table: 'fixtures', kind: 'then', data: [] },
-      { table: 'lineups', kind: 'then', data: [] },
-      { table: 'player_general_stats_per90', kind: 'then', data: [] },
-      { table: 'player_stats_match', kind: 'then', data: [] },
-      { table: 'player_stats_match', kind: 'then', data: [] },
+      {
+        fn: 'get_prediction_fixture_player_packs',
+        kind: 'rpc',
+        data: [],
+      },
       { table: 'prediction_emissions', kind: 'then', data: [] },
       {
         table: 'prediction_emissions',

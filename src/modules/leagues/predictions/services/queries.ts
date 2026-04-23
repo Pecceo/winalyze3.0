@@ -2,6 +2,7 @@
 // Description: Supabase queries + orchestration for fixture-level prediction cards.
 
 import { track } from '@/core/analytics';
+import { logger } from '@/core/logger/logger';
 import { getSupabaseClient, type SupabaseClientType } from '@/core/supabase';
 
 import { lp } from '../i18n/register';
@@ -26,10 +27,8 @@ import {
   type PlayerLineupRow,
   type PlayerPer90Row,
   type PlayerRecentRow,
-  type TeamFixtureRow,
   asNumber,
   asNumberNullable,
-  buildFixtureTeamOrFilter,
   chunkNumbers,
   chunkStrings,
   clamp,
@@ -53,11 +52,15 @@ import {
   uniqNumbers,
 } from './queries.helpers';
 import { resolveSettlementOutcome } from './queries.settlement';
+import {
+  PredictionFixtureTeamPacksRpcRowsSchema,
+  PredictionFixturePlayerPacksRpcRowsSchema,
+  type PredictionFixturePlayerPacksRpcRow,
+  type PredictionFixtureTeamPacksRpcRow,
+} from './schemas';
 import { selectFinalPredictions } from './selector';
 
 const SCOPE = 'leagues.predictions';
-const RECENT_MATCHES = 12;
-const TEAM_PRIOR_MATCHES = 32;
 const PLAYER_RECENT_MATCHES = 10;
 const PLAYER_PRIOR_MATCHES = 28;
 const PLAYER_RECENT_QUERY_MULTIPLIER = 6;
@@ -107,12 +110,547 @@ type RefereeContext = {
   teamFactors: Record<number, { fouls: number; yellow_cards: number; red_cards: number }>;
 };
 
+type RpcResponse = {
+  data: unknown;
+  error: unknown;
+};
+
+type RpcClient = {
+  rpc: (fn: string, args: Record<string, unknown>) => Promise<RpcResponse>;
+};
+
+type PredictionFixtureTeamPacksReadModel = {
+  homePack: TeamPack;
+  awayPack: TeamPack;
+  refereeContext: RefereeContext;
+};
+
+type PredictionFixturePlayerPacksReadModel = {
+  playerPacks: PlayerPack[];
+};
+
+export class PredictionFixtureTeamPacksError extends Error {
+  code: 'rpc-unavailable' | 'rpc-error' | 'validation-error';
+  override cause?: unknown;
+
+  constructor(
+    code: PredictionFixtureTeamPacksError['code'],
+    message: string,
+    options?: { cause?: unknown },
+  ) {
+    super(message);
+    this.name = 'PredictionFixtureTeamPacksError';
+    this.code = code;
+    this.cause = options?.cause;
+  }
+}
+
+export class PredictionFixturePlayerPacksError extends Error {
+  code: 'rpc-unavailable' | 'rpc-error' | 'validation-error';
+  override cause?: unknown;
+
+  constructor(
+    code: PredictionFixturePlayerPacksError['code'],
+    message: string,
+    options?: { cause?: unknown },
+  ) {
+    super(message);
+    this.name = 'PredictionFixturePlayerPacksError';
+    this.code = code;
+    this.cause = options?.cause;
+  }
+}
+
 function getClientOrThrow(client?: SupabaseClientType) {
   const resolved = client ?? getSupabaseClient();
   if (!resolved) {
     throw new Error(`[${SCOPE}] Supabase client not initialized`);
   }
   return resolved;
+}
+
+function resolveRpcClient(client: SupabaseClientType): RpcClient | null {
+  const rpc = (client as unknown as { rpc?: RpcClient['rpc'] }).rpc;
+  return typeof rpc === 'function' ? { rpc: rpc.bind(client) } : null;
+}
+
+function buildTeamStats(metrics: {
+  shots?: unknown;
+  shotsOnTarget?: unknown;
+  corners?: unknown;
+  fouls?: unknown;
+  offsides?: unknown;
+  yellowCards?: unknown;
+  redCards?: unknown;
+  tackles?: unknown;
+  xg?: unknown;
+  attacks?: unknown;
+  dangerousAttacks?: unknown;
+  crosses?: unknown;
+  possessionPct?: unknown;
+}): TeamPack['prior'] {
+  const out: TeamPack['prior'] = {};
+  setIfNumber(out, 'shots', asNumberNullable(metrics.shots));
+  setIfNumber(out, 'shots_on_target', asNumberNullable(metrics.shotsOnTarget));
+  setIfNumber(out, 'corners', asNumberNullable(metrics.corners));
+  setIfNumber(out, 'fouls', asNumberNullable(metrics.fouls));
+  setIfNumber(out, 'offsides', asNumberNullable(metrics.offsides));
+  setIfNumber(out, 'yellow_cards', asNumberNullable(metrics.yellowCards));
+  setIfNumber(out, 'red_cards', asNumberNullable(metrics.redCards));
+  setIfNumber(out, 'tackles', asNumberNullable(metrics.tackles));
+  setIfNumber(out, 'xg', asNumberNullable(metrics.xg));
+  setIfNumber(out, 'attacks', asNumberNullable(metrics.attacks));
+  setIfNumber(out, 'dangerous_attacks', asNumberNullable(metrics.dangerousAttacks));
+  setIfNumber(out, 'crosses', asNumberNullable(metrics.crosses));
+  setIfNumber(out, 'possession_pct', asNumberNullable(metrics.possessionPct));
+  return out;
+}
+
+function buildTeamRefereeFactor(
+  row: PredictionFixtureTeamPacksRpcRow,
+  side: 'home' | 'away',
+): { fouls: number; yellow_cards: number; red_cards: number } {
+  const prefix = side === 'home' ? 'home' : 'away';
+  const fouls = clamp(
+    asNumber((row as Record<string, unknown>)[`${prefix}_referee_factor_fouls`], 1),
+    0.8,
+    1.25,
+  );
+  const yellowCards = clamp(
+    asNumber((row as Record<string, unknown>)[`${prefix}_referee_factor_yellow_cards`], 1),
+    0.8,
+    1.25,
+  );
+  const redCards = clamp(
+    asNumber((row as Record<string, unknown>)[`${prefix}_referee_factor_red_cards`], 1),
+    0.7,
+    1.35,
+  );
+
+  return {
+    fouls,
+    yellow_cards: yellowCards,
+    red_cards: redCards,
+  };
+}
+
+function buildTeamPackFromRpcRow(params: {
+  row: PredictionFixtureTeamPacksRpcRow;
+  side: 'home' | 'away';
+  teamId: number;
+  teamName: string;
+}): TeamPack {
+  const { row, side, teamId, teamName } = params;
+  const isHome = side === 'home';
+
+  return {
+    teamId,
+    teamName,
+    side,
+    sampleMatches: Math.max(
+      0,
+      asNumber(isHome ? row.home_recent_sample_matches : row.away_recent_sample_matches, 0),
+    ),
+    prior: buildTeamStats({
+      shots: isHome ? row.home_prior_shots : row.away_prior_shots,
+      shotsOnTarget: isHome ? row.home_prior_shots_on_target : row.away_prior_shots_on_target,
+      corners: isHome ? row.home_prior_corners : row.away_prior_corners,
+      fouls: isHome ? row.home_prior_fouls : row.away_prior_fouls,
+      offsides: isHome ? row.home_prior_offsides : row.away_prior_offsides,
+      yellowCards: isHome ? row.home_prior_yellow_cards : row.away_prior_yellow_cards,
+      redCards: isHome ? row.home_prior_red_cards : row.away_prior_red_cards,
+      tackles: isHome ? row.home_prior_tackles : row.away_prior_tackles,
+      xg: isHome ? row.home_prior_xg : row.away_prior_xg,
+      attacks: isHome ? row.home_prior_attacks : row.away_prior_attacks,
+      dangerousAttacks: isHome
+        ? row.home_prior_dangerous_attacks
+        : row.away_prior_dangerous_attacks,
+      crosses: isHome ? row.home_prior_crosses : row.away_prior_crosses,
+      possessionPct: isHome ? row.home_prior_possession_pct : row.away_prior_possession_pct,
+    }),
+    recent: buildTeamStats({
+      shots: isHome ? row.home_recent_shots : row.away_recent_shots,
+      shotsOnTarget: isHome ? row.home_recent_shots_on_target : row.away_recent_shots_on_target,
+      corners: isHome ? row.home_recent_corners : row.away_recent_corners,
+      fouls: isHome ? row.home_recent_fouls : row.away_recent_fouls,
+      offsides: isHome ? row.home_recent_offsides : row.away_recent_offsides,
+      yellowCards: isHome ? row.home_recent_yellow_cards : row.away_recent_yellow_cards,
+      redCards: isHome ? row.home_recent_red_cards : row.away_recent_red_cards,
+      tackles: isHome ? row.home_recent_tackles : row.away_recent_tackles,
+      xg: isHome ? row.home_recent_xg : row.away_recent_xg,
+      attacks: isHome ? row.home_recent_attacks : row.away_recent_attacks,
+      dangerousAttacks: isHome
+        ? row.home_recent_dangerous_attacks
+        : row.away_recent_dangerous_attacks,
+      crosses: isHome ? row.home_recent_crosses : row.away_recent_crosses,
+      possessionPct: isHome ? row.home_recent_possession_pct : row.away_recent_possession_pct,
+    }),
+    refereeFactor: buildTeamRefereeFactor(row, side),
+  };
+}
+
+function buildRefereeContextFromRpcRow(
+  row: PredictionFixtureTeamPacksRpcRow,
+  context: FixtureContext,
+): RefereeContext {
+  const teamFactors: RefereeContext['teamFactors'] = {
+    [context.homeTeamId]: buildTeamRefereeFactor(row, 'home'),
+    [context.awayTeamId]: buildTeamRefereeFactor(row, 'away'),
+  };
+
+  const refereeId = asNumberNullable(row.referee_id ?? context.refereeId);
+  const matchesCount = Math.max(asNumber(row.referee_matches_count, 0), 0);
+  const baseFouls = asNumberNullable(row.referee_base_fouls_total);
+  const baseYellows = asNumberNullable(row.referee_base_yellow_cards_total);
+  const baseReds = asNumberNullable(row.referee_base_red_cards_total);
+
+  if (
+    refereeId === null ||
+    matchesCount <= 0 ||
+    (baseFouls === null && baseYellows === null && baseReds === null)
+  ) {
+    return { pack: null, teamFactors };
+  }
+
+  const base: RefereePack['base'] = {};
+  setIfNumber(base, 'fouls_total', baseFouls);
+  setIfNumber(base, 'yellow_cards_total', baseYellows);
+  setIfNumber(base, 'red_cards_total', baseReds);
+
+  const teamAdjusted: RefereePack['teamAdjusted'] = {};
+  setIfNumber(
+    teamAdjusted,
+    'fouls_total',
+    asNumberNullable(row.referee_team_adjusted_fouls_total) ?? baseFouls,
+  );
+  setIfNumber(
+    teamAdjusted,
+    'yellow_cards_total',
+    asNumberNullable(row.referee_team_adjusted_yellow_cards_total) ?? baseYellows,
+  );
+  setIfNumber(
+    teamAdjusted,
+    'red_cards_total',
+    asNumberNullable(row.referee_team_adjusted_red_cards_total) ?? baseReds,
+  );
+
+  return {
+    teamFactors,
+    pack: {
+      refereeId,
+      refereeName: resolveRefereeDisplayName(context.refereeCommonName),
+      matchesCount,
+      base,
+      teamAdjusted,
+    },
+  };
+}
+
+async function fetchFixtureTeamPacksReadModel(
+  client: SupabaseClientType,
+  context: FixtureContext,
+  payload: FixturePredictionPayload,
+): Promise<PredictionFixtureTeamPacksReadModel> {
+  const rpcClient = resolveRpcClient(client);
+  if (!rpcClient) {
+    const message = `[${SCOPE}] get_prediction_fixture_team_packs rpc unavailable`;
+    logger.error(message);
+    throw new PredictionFixtureTeamPacksError('rpc-unavailable', message);
+  }
+
+  const { data, error } = await rpcClient.rpc('get_prediction_fixture_team_packs', {
+    p_fixture_id: context.fixtureId,
+  });
+
+  if (error) {
+    logger.error(`[${SCOPE}] get_prediction_fixture_team_packs rpc error`, error);
+    throw new PredictionFixtureTeamPacksError(
+      'rpc-error',
+      `[${SCOPE}] Errore RPC get_prediction_fixture_team_packs`,
+      { cause: error },
+    );
+  }
+
+  const parsed = PredictionFixtureTeamPacksRpcRowsSchema.safeParse(Array.isArray(data) ? data : []);
+  if (!parsed.success) {
+    logger.error(
+      `[${SCOPE}] get_prediction_fixture_team_packs rpc validation error`,
+      parsed.error.issues,
+    );
+    throw new PredictionFixtureTeamPacksError(
+      'validation-error',
+      `[${SCOPE}] Risposta RPC get_prediction_fixture_team_packs non valida`,
+      { cause: parsed.error },
+    );
+  }
+
+  const row = parsed.data[0];
+  if (!row) {
+    const message = `[${SCOPE}] RPC get_prediction_fixture_team_packs vuota per fixture ${context.fixtureId}`;
+    logger.error(message);
+    throw new PredictionFixtureTeamPacksError('validation-error', message);
+  }
+
+  const rpcFixtureId = asNumberNullable(row.fixture_id);
+  const rpcLeagueId = asNumberNullable(row.league_id);
+  const rpcHomeTeamId = asNumberNullable(row.home_team_id);
+  const rpcAwayTeamId = asNumberNullable(row.away_team_id);
+
+  if (
+    rpcFixtureId !== context.fixtureId ||
+    rpcLeagueId !== context.leagueId ||
+    rpcHomeTeamId !== context.homeTeamId ||
+    rpcAwayTeamId !== context.awayTeamId
+  ) {
+    logger.error(`[${SCOPE}] get_prediction_fixture_team_packs rpc mismatch`, {
+      fixtureId: context.fixtureId,
+      rpcFixtureId,
+      leagueId: context.leagueId,
+      rpcLeagueId,
+      homeTeamId: context.homeTeamId,
+      rpcHomeTeamId,
+      awayTeamId: context.awayTeamId,
+      rpcAwayTeamId,
+    });
+    throw new PredictionFixtureTeamPacksError(
+      'validation-error',
+      `[${SCOPE}] Risposta RPC get_prediction_fixture_team_packs incoerente`,
+    );
+  }
+
+  const homePack = buildTeamPackFromRpcRow({
+    row,
+    side: 'home',
+    teamId: context.homeTeamId,
+    teamName: payload.homeTeam.name,
+  });
+  const awayPack = buildTeamPackFromRpcRow({
+    row,
+    side: 'away',
+    teamId: context.awayTeamId,
+    teamName: payload.awayTeam.name,
+  });
+
+  return {
+    homePack,
+    awayPack,
+    refereeContext: buildRefereeContextFromRpcRow(row, context),
+  };
+}
+
+function buildPlayerRateStats(metrics: {
+  shots?: unknown;
+  shotsOnTarget?: unknown;
+  keyPasses?: unknown;
+  tackles?: unknown;
+  fouls?: unknown;
+  foulsDrawn?: unknown;
+  interceptions?: unknown;
+  passes?: unknown;
+  successfulDribbles?: unknown;
+  duelsWon?: unknown;
+  aerialsWon?: unknown;
+  offsides?: unknown;
+  yellowCards?: unknown;
+  saves?: unknown;
+  xg?: unknown;
+  xa?: unknown;
+}): PlayerPack['priorPer90'] {
+  const out: PlayerPack['priorPer90'] = {};
+  setIfNumber(out, 'shots', asNumberNullable(metrics.shots));
+  setIfNumber(out, 'shots_on_target', asNumberNullable(metrics.shotsOnTarget));
+  setIfNumber(out, 'key_passes', asNumberNullable(metrics.keyPasses));
+  setIfNumber(out, 'tackles', asNumberNullable(metrics.tackles));
+  setIfNumber(out, 'fouls', asNumberNullable(metrics.fouls));
+  setIfNumber(out, 'fouls_drawn', asNumberNullable(metrics.foulsDrawn));
+  setIfNumber(out, 'interceptions', asNumberNullable(metrics.interceptions));
+  setIfNumber(out, 'passes', asNumberNullable(metrics.passes));
+  setIfNumber(out, 'successful_dribbles', asNumberNullable(metrics.successfulDribbles));
+  setIfNumber(out, 'duels_won', asNumberNullable(metrics.duelsWon));
+  setIfNumber(out, 'aerials_won', asNumberNullable(metrics.aerialsWon));
+  setIfNumber(out, 'offsides', asNumberNullable(metrics.offsides));
+  setIfNumber(out, 'yellow_cards', asNumberNullable(metrics.yellowCards));
+  setIfNumber(out, 'saves', asNumberNullable(metrics.saves));
+  setIfNumber(out, 'xg', asNumberNullable(metrics.xg));
+  setIfNumber(out, 'xa', asNumberNullable(metrics.xa));
+  return out;
+}
+
+function buildPlayerPctStats(accuratePassPct: unknown): PlayerPack['priorPct'] {
+  const out: PlayerPack['priorPct'] = {};
+  setIfNumber(out, 'accurate_pass_pct', asNumberNullable(accuratePassPct));
+  return out;
+}
+
+function buildPlayerPackFromRpcRow(params: {
+  row: PredictionFixturePlayerPacksRpcRow;
+  teamNameById: Record<number, string>;
+  refereeFactorsByTeam: RefereeContext['teamFactors'];
+}): PlayerPack {
+  const { row, teamNameById, refereeFactorsByTeam } = params;
+  const playerId = asNumber(row.player_id, 0);
+  const teamId = asNumber(row.team_id, 0);
+  const playerName = row.player_name.trim() || `Player ${playerId}`;
+  const playerImagePath = normalizeImagePath(row.player_image_path);
+  const refereeFactors = refereeFactorsByTeam[teamId];
+
+  return {
+    playerId,
+    playerName,
+    ...(playerImagePath ? { playerImagePath } : {}),
+    teamId,
+    teamName: teamNameById[teamId] ?? `Team ${teamId}`,
+    isGoalkeeper: row.is_goalkeeper,
+    ...(row.position_group ? { positionGroup: row.position_group } : {}),
+    sampleMatches: Math.max(0, asNumber(row.recent_sample_matches, 0)),
+    expectedMinutes: clamp(
+      asNumberNullable(row.recent_expected_minutes) ??
+        fallbackExpectedMinutes({
+          playerId,
+          playerName,
+          teamId,
+          teamName: teamNameById[teamId] ?? `Team ${teamId}`,
+          isStarter: row.is_starter,
+          isGoalkeeper: row.is_goalkeeper,
+        }),
+      20,
+      90,
+    ),
+    priorPer90: buildPlayerRateStats({
+      shots: row.prior_shots_per90,
+      shotsOnTarget: row.prior_shots_on_target_per90,
+      keyPasses: row.prior_key_passes_per90,
+      tackles: row.prior_tackles_per90,
+      fouls: row.prior_fouls_per90,
+      foulsDrawn: row.prior_fouls_drawn_per90,
+      interceptions: row.prior_interceptions_per90,
+      passes: row.prior_passes_per90,
+      successfulDribbles: row.prior_successful_dribbles_per90,
+      duelsWon: row.prior_duels_won_per90,
+      aerialsWon: row.prior_aerials_won_per90,
+      offsides: row.prior_offsides_per90,
+      yellowCards: row.prior_yellow_cards_per90,
+      saves: row.prior_saves_per90,
+      xg: row.prior_xg_per90,
+      xa: row.prior_xa_per90,
+    }),
+    recentPer90: buildPlayerRateStats({
+      shots: row.recent_shots_per90,
+      shotsOnTarget: row.recent_shots_on_target_per90,
+      keyPasses: row.recent_key_passes_per90,
+      tackles: row.recent_tackles_per90,
+      fouls: row.recent_fouls_per90,
+      foulsDrawn: row.recent_fouls_drawn_per90,
+      interceptions: row.recent_interceptions_per90,
+      passes: row.recent_passes_per90,
+      successfulDribbles: row.recent_successful_dribbles_per90,
+      duelsWon: row.recent_duels_won_per90,
+      aerialsWon: row.recent_aerials_won_per90,
+      offsides: row.recent_offsides_per90,
+      yellowCards: row.recent_yellow_cards_per90,
+      saves: row.recent_saves_per90,
+      xg: row.recent_xg_per90,
+      xa: row.recent_xa_per90,
+    }),
+    priorPct: buildPlayerPctStats(row.prior_accurate_pass_pct),
+    recentPct: buildPlayerPctStats(row.recent_accurate_pass_pct),
+    ...(refereeFactors
+      ? {
+          refereeFactor: {
+            fouls: refereeFactors.fouls,
+            yellow_cards: refereeFactors.yellow_cards,
+          },
+        }
+      : {}),
+  };
+}
+
+async function fetchFixturePlayerPacksReadModel(
+  client: SupabaseClientType,
+  context: FixtureContext,
+  params: {
+    teamNameById: Record<number, string>;
+    refereeFactorsByTeam: RefereeContext['teamFactors'];
+  },
+): Promise<PredictionFixturePlayerPacksReadModel> {
+  const rpcClient = resolveRpcClient(client);
+  if (!rpcClient) {
+    const message = `[${SCOPE}] get_prediction_fixture_player_packs rpc unavailable`;
+    logger.error(message);
+    throw new PredictionFixturePlayerPacksError('rpc-unavailable', message);
+  }
+
+  const { data, error } = await rpcClient.rpc('get_prediction_fixture_player_packs', {
+    p_fixture_id: context.fixtureId,
+    p_recent_match_limit: PLAYER_RECENT_MATCHES,
+    p_prior_match_limit: PLAYER_PRIOR_MATCHES,
+  });
+
+  if (error) {
+    logger.error(`[${SCOPE}] get_prediction_fixture_player_packs rpc error`, error);
+    throw new PredictionFixturePlayerPacksError(
+      'rpc-error',
+      `[${SCOPE}] Errore RPC get_prediction_fixture_player_packs`,
+      { cause: error },
+    );
+  }
+
+  const parsed = PredictionFixturePlayerPacksRpcRowsSchema.safeParse(
+    Array.isArray(data) ? data : [],
+  );
+  if (!parsed.success) {
+    logger.error(
+      `[${SCOPE}] get_prediction_fixture_player_packs rpc validation error`,
+      parsed.error.issues,
+    );
+    throw new PredictionFixturePlayerPacksError(
+      'validation-error',
+      `[${SCOPE}] Risposta RPC get_prediction_fixture_player_packs non valida`,
+      { cause: parsed.error },
+    );
+  }
+
+  for (const row of parsed.data) {
+    const rpcFixtureId = asNumberNullable(row.fixture_id);
+    const rpcLeagueId = asNumberNullable(row.league_id);
+    const rpcHomeTeamId = asNumberNullable(row.home_team_id);
+    const rpcAwayTeamId = asNumberNullable(row.away_team_id);
+    const rpcTeamId = asNumberNullable(row.team_id);
+
+    if (
+      rpcFixtureId !== context.fixtureId ||
+      rpcLeagueId !== context.leagueId ||
+      rpcHomeTeamId !== context.homeTeamId ||
+      rpcAwayTeamId !== context.awayTeamId ||
+      (rpcTeamId !== context.homeTeamId && rpcTeamId !== context.awayTeamId)
+    ) {
+      logger.error(`[${SCOPE}] get_prediction_fixture_player_packs rpc mismatch`, {
+        fixtureId: context.fixtureId,
+        rpcFixtureId,
+        leagueId: context.leagueId,
+        rpcLeagueId,
+        homeTeamId: context.homeTeamId,
+        rpcHomeTeamId,
+        awayTeamId: context.awayTeamId,
+        rpcAwayTeamId,
+        teamId: rpcTeamId,
+      });
+      throw new PredictionFixturePlayerPacksError(
+        'validation-error',
+        `[${SCOPE}] Risposta RPC get_prediction_fixture_player_packs incoerente`,
+      );
+    }
+  }
+
+  return {
+    playerPacks: parsed.data.map((row) =>
+      buildPlayerPackFromRpcRow({
+        row,
+        teamNameById: params.teamNameById,
+        refereeFactorsByTeam: params.refereeFactorsByTeam,
+      }),
+    ),
+  };
 }
 
 function resolveRefereeDisplayName(commonName?: string | null) {
@@ -148,33 +686,13 @@ export async function getFixturePredictionCards(
     [context.awayTeamId]: payload.awayTeam.name,
   };
 
-  const refereeContext = await buildRefereeContext(client, context);
-
-  const [homePack, awayPack, playerCandidates] = await Promise.all([
-    buildTeamPack(client, {
-      context,
-      teamId: context.homeTeamId,
-      teamName: payload.homeTeam.name,
-      side: 'home',
-      ...(refereeContext.teamFactors[context.homeTeamId]
-        ? { refereeFactors: refereeContext.teamFactors[context.homeTeamId] }
-        : {}),
-    }),
-    buildTeamPack(client, {
-      context,
-      teamId: context.awayTeamId,
-      teamName: payload.awayTeam.name,
-      side: 'away',
-      ...(refereeContext.teamFactors[context.awayTeamId]
-        ? { refereeFactors: refereeContext.teamFactors[context.awayTeamId] }
-        : {}),
-    }),
-    resolveFixturePlayers(client, context, teamNameById),
-  ]);
-
-  const playerPacks = await buildPlayerPacks(client, {
+  const { homePack, awayPack, refereeContext } = await fetchFixtureTeamPacksReadModel(
+    client,
     context,
-    candidates: playerCandidates,
+    payload,
+  );
+  const { playerPacks } = await fetchFixturePlayerPacksReadModel(client, context, {
+    teamNameById,
     refereeFactorsByTeam: refereeContext.teamFactors,
   });
   const matchPack = buildMatchTotalsPack(context, homePack, awayPack);
@@ -246,7 +764,7 @@ export async function getFixturePredictionCards(
     fallbackCalibrationRate: Number(calibration.stats.fallbackRate.toFixed(4)),
     marketLikeSkippedByTolerance: marketLikeTelemetry.skippedByTolerance,
     marketLikeSelectedLineDistribution: marketLikeTelemetry.lineDistribution,
-    playersConsidered: playerCandidates.length,
+    playersConsidered: playerPacks.length,
     durationMs: Date.now() - startedAt,
   });
 
@@ -504,43 +1022,6 @@ async function resolveFixtureContext(
   };
 }
 
-async function buildTeamPack(
-  client: SupabaseClientType,
-  params: {
-    context: FixtureContext;
-    teamId: number;
-    teamName: string;
-    side: 'home' | 'away';
-    refereeFactors?: { fouls: number; yellow_cards: number; red_cards: number };
-  },
-): Promise<TeamPack> {
-  const { context, teamId, teamName, side, refereeFactors } = params;
-
-  const prior = await fetchTeamPrior(client, {
-    leagueId: context.leagueId,
-    seasonId: context.seasonId,
-    teamId,
-    beforeDateISO: context.date,
-  });
-
-  const recent = await fetchTeamRecent(client, {
-    leagueId: context.leagueId,
-    seasonId: context.seasonId,
-    teamId,
-    beforeDateISO: context.date,
-  });
-
-  return {
-    teamId,
-    teamName,
-    side,
-    sampleMatches: recent.sampleMatches,
-    prior,
-    recent: recent.averages,
-    ...(refereeFactors ? { refereeFactor: refereeFactors } : {}),
-  };
-}
-
 function buildMatchTotalsPack(
   context: FixtureContext,
   homePack: TeamPack,
@@ -595,174 +1076,6 @@ function buildMatchTotalsPack(
     sampleMatches: Math.max(homePack.sampleMatches, awayPack.sampleMatches, 1),
     base,
     teamAdjusted,
-  };
-}
-
-async function fetchTeamPrior(
-  client: SupabaseClientType,
-  params: {
-    leagueId: number;
-    seasonId: number | null;
-    teamId: number;
-    beforeDateISO: string | null;
-  },
-): Promise<TeamPack['prior']> {
-  const historical = await fetchTeamHistoricalAverages(client, {
-    leagueId: params.leagueId,
-    seasonId: params.seasonId,
-    teamId: params.teamId,
-    beforeDateISO: params.beforeDateISO,
-    maxMatches: TEAM_PRIOR_MATCHES,
-  });
-  return historical.averages;
-}
-
-async function fetchTeamRecent(
-  client: SupabaseClientType,
-  params: {
-    leagueId: number;
-    seasonId: number | null;
-    teamId: number;
-    beforeDateISO: string | null;
-  },
-): Promise<{
-  sampleMatches: number;
-  averages: TeamPack['recent'];
-}> {
-  return fetchTeamHistoricalAverages(client, {
-    leagueId: params.leagueId,
-    seasonId: params.seasonId,
-    teamId: params.teamId,
-    beforeDateISO: params.beforeDateISO,
-    maxMatches: RECENT_MATCHES,
-  });
-}
-
-async function fetchTeamHistoricalAverages(
-  client: SupabaseClientType,
-  params: {
-    leagueId: number;
-    seasonId: number | null;
-    teamId: number;
-    beforeDateISO: string | null;
-    maxMatches: number;
-  },
-): Promise<{
-  sampleMatches: number;
-  averages: TeamPack['recent'];
-}> {
-  const { leagueId, seasonId, teamId, beforeDateISO, maxMatches } = params;
-  const safeMaxMatches = Math.max(1, Math.trunc(maxMatches));
-
-  let fixturesQuery = client
-    .from('fixtures')
-    .select('id, home_team_id, away_team_id, date')
-    .eq('league_id', leagueId)
-    .or(buildFixtureTeamOrFilter(teamId))
-    .order('date', { ascending: false })
-    .limit(safeMaxMatches);
-
-  if (seasonId) {
-    fixturesQuery = fixturesQuery.eq('season_id', seasonId);
-  }
-  if (beforeDateISO) {
-    fixturesQuery = fixturesQuery.lt('date', beforeDateISO);
-  }
-
-  const { data: fixtureRowsRaw } = await fixturesQuery;
-  const fixtureRows = (Array.isArray(fixtureRowsRaw) ? fixtureRowsRaw : []) as TeamFixtureRow[];
-
-  const fixtureIds = fixtureRows
-    .map((row) => asNumberNullable(row.id))
-    .filter((id): id is number => id !== null);
-  const sideByFixture = new Map<number, 'home' | 'away'>();
-
-  for (const row of fixtureRows) {
-    const fixtureId = asNumberNullable(row.id);
-    if (fixtureId === null) continue;
-    if (asNumberNullable(row.home_team_id) === teamId) {
-      sideByFixture.set(fixtureId, 'home');
-    } else if (asNumberNullable(row.away_team_id) === teamId) {
-      sideByFixture.set(fixtureId, 'away');
-    }
-  }
-
-  if (fixtureIds.length === 0) {
-    return { sampleMatches: 0, averages: {} };
-  }
-
-  const { data: statsRowsRaw } = await client
-    .from('match_statistics')
-    .select(
-      'fixture_id, shots_home, shots_away, shots_on_target_home, shots_on_target_away, corners_home, corners_away, fouls_home, fouls_away, offsides_home, offsides_away, yellow_cards_home, yellow_cards_away, red_cards_home, red_cards_away, tackles_home, tackles_away, expected_goals_home, expected_goals_away, attacks_home, attacks_away, dangerous_attacks_home, dangerous_attacks_away, total_crosses_home, total_crosses_away, possession_home, possession_away',
-    )
-    .in('fixture_id', fixtureIds);
-
-  const statsRows = (Array.isArray(statsRowsRaw) ? statsRowsRaw : []) as MatchStatRow[];
-  const totals = {
-    shots: 0,
-    shots_on_target: 0,
-    corners: 0,
-    fouls: 0,
-    offsides: 0,
-    yellow_cards: 0,
-    red_cards: 0,
-    tackles: 0,
-    xg: 0,
-    attacks: 0,
-    dangerous_attacks: 0,
-    crosses: 0,
-    possession_pct: 0,
-  };
-
-  let sample = 0;
-
-  for (const row of statsRows) {
-    const fixtureId = asNumberNullable(row.fixture_id);
-    if (fixtureId === null) continue;
-    const side = sideByFixture.get(fixtureId);
-    if (!side) continue;
-
-    const pick = (homeVal: number | null | undefined, awayVal: number | null | undefined) =>
-      side === 'home' ? asNumber(homeVal, 0) : asNumber(awayVal, 0);
-
-    totals.shots += pick(row.shots_home, row.shots_away);
-    totals.shots_on_target += pick(row.shots_on_target_home, row.shots_on_target_away);
-    totals.corners += pick(row.corners_home, row.corners_away);
-    totals.fouls += pick(row.fouls_home, row.fouls_away);
-    totals.offsides += pick(row.offsides_home, row.offsides_away);
-    totals.yellow_cards += pick(row.yellow_cards_home, row.yellow_cards_away);
-    totals.red_cards += pick(row.red_cards_home, row.red_cards_away);
-    totals.tackles += pick(row.tackles_home, row.tackles_away);
-    totals.xg += pick(row.expected_goals_home, row.expected_goals_away);
-    totals.attacks += pick(row.attacks_home, row.attacks_away);
-    totals.dangerous_attacks += pick(row.dangerous_attacks_home, row.dangerous_attacks_away);
-    totals.crosses += pick(row.total_crosses_home, row.total_crosses_away);
-    totals.possession_pct += pick(row.possession_home, row.possession_away);
-    sample += 1;
-  }
-
-  if (sample === 0) {
-    return { sampleMatches: 0, averages: {} };
-  }
-
-  return {
-    sampleMatches: sample,
-    averages: {
-      shots: totals.shots / sample,
-      shots_on_target: totals.shots_on_target / sample,
-      corners: totals.corners / sample,
-      fouls: totals.fouls / sample,
-      offsides: totals.offsides / sample,
-      yellow_cards: totals.yellow_cards / sample,
-      red_cards: totals.red_cards / sample,
-      tackles: totals.tackles / sample,
-      xg: totals.xg / sample,
-      attacks: totals.attacks / sample,
-      dangerous_attacks: totals.dangerous_attacks / sample,
-      crosses: totals.crosses / sample,
-      possession_pct: totals.possession_pct / sample,
-    },
   };
 }
 
@@ -1031,142 +1344,6 @@ async function fetchPlayersRecentByCandidate(
   }
 
   return out;
-}
-
-async function buildRefereeContext(
-  client: SupabaseClientType,
-  context: FixtureContext,
-): Promise<RefereeContext> {
-  const teamFactors: RefereeContext['teamFactors'] = {
-    [context.homeTeamId]: { fouls: 1, yellow_cards: 1, red_cards: 1 },
-    [context.awayTeamId]: { fouls: 1, yellow_cards: 1, red_cards: 1 },
-  };
-
-  if (!context.refereeId) {
-    return { pack: null, teamFactors };
-  }
-
-  const [{ data: refereeStatsRaw }, { data: teamStatsRaw }] = await Promise.all([
-    client
-      .from('referee_statistics')
-      .select(
-        'referee_id, matches_count, avg_fouls_per_match, avg_yellow_cards_per_match, avg_red_cards_per_match',
-      )
-      .eq('referee_id', context.refereeId)
-      .maybeSingle(),
-    client
-      .from('referee_team_statistics')
-      .select(
-        'team_id, matches_count, avg_fouls_total, avg_yellow_cards_total, avg_red_cards_total',
-      )
-      .eq('referee_id', context.refereeId)
-      .in('team_id', [context.homeTeamId, context.awayTeamId]),
-  ]);
-
-  const refereeStats = (refereeStatsRaw ?? null) as {
-    referee_id?: number | null;
-    matches_count?: number | null;
-    avg_fouls_per_match?: number | null;
-    avg_yellow_cards_per_match?: number | null;
-    avg_red_cards_per_match?: number | null;
-  } | null;
-  const teamStats = (Array.isArray(teamStatsRaw) ? teamStatsRaw : []) as Array<{
-    team_id?: number | null;
-    matches_count?: number | null;
-    avg_fouls_total?: number | null;
-    avg_yellow_cards_total?: number | null;
-    avg_red_cards_total?: number | null;
-  }>;
-
-  const matchesCount = Math.max(asNumber(refereeStats?.matches_count, 0), 0);
-  const baseFouls = asNumberNullable(refereeStats?.avg_fouls_per_match);
-  const baseYellows = asNumberNullable(refereeStats?.avg_yellow_cards_per_match);
-  const baseReds = asNumberNullable(refereeStats?.avg_red_cards_per_match);
-
-  for (const row of teamStats) {
-    const teamId = asNumberNullable(row.team_id);
-    if (teamId === null || !teamFactors[teamId]) continue;
-
-    teamFactors[teamId] = {
-      fouls:
-        baseFouls !== null && baseFouls > 0
-          ? clamp(asNumber(row.avg_fouls_total, baseFouls) / baseFouls, 0.8, 1.25)
-          : 1,
-      yellow_cards:
-        baseYellows !== null && baseYellows > 0
-          ? clamp(asNumber(row.avg_yellow_cards_total, baseYellows) / baseYellows, 0.8, 1.25)
-          : 1,
-      red_cards:
-        baseReds !== null && baseReds > 0
-          ? clamp(asNumber(row.avg_red_cards_total, baseReds) / baseReds, 0.7, 1.35)
-          : 1,
-    };
-  }
-
-  if (matchesCount <= 0) {
-    return { pack: null, teamFactors };
-  }
-
-  const homeTeamStats = teamStats.find(
-    (row) => asNumberNullable(row.team_id) === context.homeTeamId,
-  );
-  const awayTeamStats = teamStats.find(
-    (row) => asNumberNullable(row.team_id) === context.awayTeamId,
-  );
-
-  const averageOrBase = (homeValue: number | null, awayValue: number | null, baseValue: number) => {
-    const values = [homeValue, awayValue].filter((value): value is number => value !== null);
-    if (!values.length) return baseValue;
-    return values.reduce((sum, value) => sum + value, 0) / values.length;
-  };
-
-  const hasBase = baseFouls !== null || baseYellows !== null || baseReds !== null;
-  if (!hasBase) {
-    return { pack: null, teamFactors };
-  }
-
-  return {
-    pack: {
-      refereeId: context.refereeId,
-      refereeName: resolveRefereeDisplayName(context.refereeCommonName),
-      matchesCount,
-      base: {
-        ...(baseFouls !== null ? { fouls_total: baseFouls } : {}),
-        ...(baseYellows !== null ? { yellow_cards_total: baseYellows } : {}),
-        ...(baseReds !== null ? { red_cards_total: baseReds } : {}),
-      },
-      teamAdjusted: {
-        ...(baseFouls !== null
-          ? {
-              fouls_total: averageOrBase(
-                asNumberNullable(homeTeamStats?.avg_fouls_total),
-                asNumberNullable(awayTeamStats?.avg_fouls_total),
-                baseFouls,
-              ),
-            }
-          : {}),
-        ...(baseYellows !== null
-          ? {
-              yellow_cards_total: averageOrBase(
-                asNumberNullable(homeTeamStats?.avg_yellow_cards_total),
-                asNumberNullable(awayTeamStats?.avg_yellow_cards_total),
-                baseYellows,
-              ),
-            }
-          : {}),
-        ...(baseReds !== null
-          ? {
-              red_cards_total: averageOrBase(
-                asNumberNullable(homeTeamStats?.avg_red_cards_total),
-                asNumberNullable(awayTeamStats?.avg_red_cards_total),
-                baseReds,
-              ),
-            }
-          : {}),
-      },
-    },
-    teamFactors,
-  };
 }
 
 async function settleFinalFixturePredictions(
@@ -1627,16 +1804,16 @@ async function fetchFixturePlayerStatsByKey(
 // Not exported from module barrel.
 export const __queriesInternals = {
   resolveFixtureContext,
-  buildTeamPack,
+  buildTeamPackFromRpcRow,
   buildMatchTotalsPack,
-  fetchTeamPrior,
-  fetchTeamRecent,
-  fetchTeamHistoricalAverages,
+  buildRefereeContextFromRpcRow,
+  fetchFixtureTeamPacksReadModel,
+  buildPlayerPackFromRpcRow,
+  fetchFixturePlayerPacksReadModel,
   resolveFixturePlayers,
   buildPlayerPacks,
   fetchPlayersPriorByCandidate,
   fetchPlayersRecentByCandidate,
-  buildRefereeContext,
   settleFinalFixturePredictions,
   persistPredictionEmissions,
   persistPredictionSettlements,

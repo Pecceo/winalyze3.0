@@ -74,7 +74,7 @@ describe('useResearchPlayers', () => {
 
     expect(searchResearchPlayers).toHaveBeenCalledWith(
       filters,
-      expect.objectContaining({ queryClient }),
+      expect.objectContaining({ signal: expect.any(Object) }),
     );
   });
 });

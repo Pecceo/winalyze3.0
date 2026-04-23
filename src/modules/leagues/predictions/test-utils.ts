@@ -2,15 +2,26 @@ import type { SupabaseClientType } from '@/core/supabase';
 
 import type { PredictionCard, PredictionFixture } from './types';
 
-type QueryKind = 'then' | 'maybeSingle' | 'insertSelect' | 'upsert';
+type QueryKind = 'then' | 'maybeSingle' | 'insertSelect' | 'upsert' | 'rpc';
 
 type Step = {
   table?: string;
+  fn?: string;
   kind?: QueryKind;
   data?: unknown;
   error?: { message: string } | null;
-  match?: (ctx: { table: string; kind: QueryKind; state: Record<string, unknown> }) => boolean;
-  assert?: (ctx: { table: string; kind: QueryKind; state: Record<string, unknown> }) => void;
+  match?: (ctx: {
+    table?: string;
+    fn?: string;
+    kind: QueryKind;
+    state: Record<string, unknown>;
+  }) => boolean;
+  assert?: (ctx: {
+    table?: string;
+    fn?: string;
+    kind: QueryKind;
+    state: Record<string, unknown>;
+  }) => void;
 };
 
 type QueryState = {
@@ -24,12 +35,16 @@ type QueryState = {
   upsertOptions?: unknown;
 };
 
+type RpcState = {
+  args: Record<string, unknown>;
+};
+
 class QueryBuilder implements PromiseLike<{ data?: unknown; error?: { message: string } | null }> {
   private readonly table: string;
 
   private readonly consume: (
     table: string,
-    kind: QueryKind,
+    kind: Exclude<QueryKind, 'rpc'>,
     state: QueryState,
   ) => { data?: unknown; error?: { message: string } | null };
 
@@ -41,7 +56,7 @@ class QueryBuilder implements PromiseLike<{ data?: unknown; error?: { message: s
     table: string,
     consume: (
       table: string,
-      kind: QueryKind,
+      kind: Exclude<QueryKind, 'rpc'>,
       state: QueryState,
     ) => { data?: unknown; error?: { message: string } | null },
   ) {
@@ -134,7 +149,7 @@ class QueryBuilder implements PromiseLike<{ data?: unknown; error?: { message: s
 
 export function createSupabaseMock(steps: Step[]): SupabaseClientType {
   const queue = [...steps];
-  const consume = (table: string, kind: QueryKind, state: QueryState) => {
+  const consume = (table: string, kind: Exclude<QueryKind, 'rpc'>, state: QueryState) => {
     if (!queue.length) {
       return { data: [], error: null };
     }
@@ -149,7 +164,7 @@ export function createSupabaseMock(steps: Step[]): SupabaseClientType {
 
     if (matchIndex < 0) {
       const available = queue
-        .map((item) => `${item.table ?? '*'}:${item.kind ?? 'then'}`)
+        .map((item) => `${item.table ?? item.fn ?? '*'}:${item.kind ?? 'then'}`)
         .join(', ');
       throw new Error(
         `Unexpected query ${table}:${kind}. No matching mock step found. Remaining: [${available}]`,
@@ -166,8 +181,43 @@ export function createSupabaseMock(steps: Step[]): SupabaseClientType {
     };
   };
 
+  const consumeRpc = (fn: string, args: Record<string, unknown>) => {
+    if (!queue.length) {
+      return { data: [], error: null };
+    }
+
+    const state: RpcState = { args };
+    const matchIndex = queue.findIndex((candidate) => {
+      const expectedKind = candidate.kind ?? 'then';
+      if (expectedKind !== 'rpc') return false;
+      if (candidate.fn && candidate.fn !== fn) return false;
+      if (!candidate.match) return true;
+      return candidate.match({ fn, kind: 'rpc', state });
+    });
+
+    if (matchIndex < 0) {
+      const available = queue
+        .map((item) => `${item.table ?? item.fn ?? '*'}:${item.kind ?? 'then'}`)
+        .join(', ');
+      throw new Error(
+        `Unexpected rpc ${fn}. No matching mock step found. Remaining: [${available}]`,
+      );
+    }
+
+    const [step] = queue.splice(matchIndex, 1);
+    if (!step) {
+      throw new Error(`Unexpected rpc ${fn}. Matching step missing after dequeue.`);
+    }
+    step.assert?.({ fn, kind: 'rpc', state });
+    return {
+      data: step.data,
+      error: step.error ?? null,
+    };
+  };
+
   return {
     from: (table: string) => new QueryBuilder(table, consume),
+    rpc: (fn: string, args: Record<string, unknown>) => Promise.resolve(consumeRpc(fn, args)),
   } as unknown as SupabaseClientType;
 }
 

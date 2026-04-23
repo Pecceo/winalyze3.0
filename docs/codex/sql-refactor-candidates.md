@@ -35,6 +35,7 @@ Scelta del tipo:
 Regole per i thread futuri:
 
 - Ogni bundle deve iniziare da verifica schema DB, RLS/grants, indici e `EXPLAIN ANALYZE` su dati reali.
+- Ogni thread di implementazione deve dichiarare almeno `$audit-bundle-executor` e `$supabase-read-model-refactor`; i bundle predictions devono dichiarare anche `$leagues-predictions-quality`.
 - Non mettere stringhe localizzate o messaggi UX in SQL: SQL deve restituire fatti, non copy.
 - Mantenere adapter TypeScript e Zod come confine di compatibilita.
 - Implementare prima una RPC/view piccola, poi sostituire un solo consumer, poi test di parita.
@@ -42,32 +43,38 @@ Regole per i thread futuri:
 
 ## 2. Tabella ordinata dei candidati
 
-| Priorita | Bundle                            | Moduli                 | Tipo consigliato                                   | Dimensione   | Beneficio atteso                                                       | Dipendenze                                                          |
-| -------- | --------------------------------- | ---------------------- | -------------------------------------------------- | ------------ | ---------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| P0       | Prediction fixture team packs     | Leagues predictions    | RPC, forse view/materialized per aggregati storici | large        | Forte riduzione roundtrip e aggregazioni lato client                   | Verifica runtime reale prediction, indici fixtures/match_statistics |
-| P0       | Prediction player candidate packs | Leagues predictions    | RPC                                                | large        | Riduce chunking su lineups/player_stats_match e payload player storico | Dopo o insieme al read model fixture                                |
-| P0       | Player synopsis superpowers/ranks | Player synopsis        | RPC, possibile materialized ranks                  | medium/large | Elimina molte query top N per campo e ranking fragile lato client      | Verifica campi dinamici e ranking SQL                               |
-| P0       | Leagues research player droughts  | Leagues research       | RPC                                                | medium/large | Evita download massivo di player match rows e streak lato app          | Verifica semantica eventi e indici player_stats_match               |
-| P1       | League player statistics dataset  | Leagues statistics     | RPC                                                | medium       | Sostituisce 11 categorie in chunk con dataset unico                    | Whitelist campi ORDER BY                                            |
-| P1       | League team cross averages        | Leagues statistics     | View/materialized view o RPC                       | medium       | Sposta aggregazione crosses da client a DB                             | Verifica frequenza refresh e volumi match_statistics                |
-| P1       | Team overview read model          | Team overview          | RPC                                                | medium/large | Consolida highlights, leaders, insights e form                         | Non portare messaggi i18n in SQL                                    |
-| P1       | Referee league read model         | Leagues referee        | RPC esistente + eventuale RPC risultati            | small/medium | Usa SQL gia presente, riduce drift e payload risultati                 | Verifica grants/RLS e shape adapter                                 |
-| P1       | Quotes fixtures with odds         | Leagues quotes         | RPC o view parametrica                             | medium       | Evita fetch di tutti i fixture e paging odds per `exists`              | Indice premium_odds(fixture_id, stopped)                            |
-| P1       | Player form matches               | Player form            | RPC                                                | medium       | Consolida fixtures, lineups, stats, sidelined                          | Verifica labels lato TS e scope                                     |
-| P2       | Matchday bundle                   | Leagues matchday       | RPC                                                | medium       | Riduce query rounds/default/fixtures e attach shootout                 | Ricevere finestre temporali dal client                              |
-| P2       | Team ideal formation              | Team formations        | RPC o materialized view                            | medium       | Riduce payload lineups storico e calcolo firma modulo                  | Parita algoritmo formazione                                         |
-| P2       | Team roster consolidation         | Team roster            | RPC                                                | small        | Stabilita relazioni e 4 query in 1                                     | Verifica tabelle country/position/coach                             |
-| P2       | Team shot heatmap buckets         | Team statistics        | RPC o materialized view                            | medium       | Riduce payload coordinate se volume alto                               | Solo se dati reali superano soglia                                  |
-| P2       | Player stat highlights ranks      | Player statistics      | RPC condivisa con superpowers                      | medium       | Riusa ranking server-side                                              | Dopo superpowers                                                    |
-| P2       | Header search unificata           | Homepage/header search | Riusa RPC esistente, forse estensione              | small        | Rimuove tripla ricerca legacy teams/players/referees                   | Verifica se Header legacy e ancora attivo                           |
-| P2       | Route header read models          | App route layouts      | RPC leggere                                        | small/medium | Meno roundtrip in layout team/player/league/match                      | Evitare file layout gia sporchi finche non serve                    |
-| P2       | Home leagues color projection     | Homepage home          | View o lasciare query builder                      | small        | Piccolo consolidamento leagues + colors                                | Solo se si vuole eliminare join client ricorrente                   |
+Stato bundle al 2026-04-23: `league-research-player-droughts-sql`, `player-synopsis-superpowers-sql`, `predictions-fixture-team-packs-sql`, `predictions-player-candidate-packs-sql` e `league-referee-rpc-alignment` sono `Completato`; gli altri refactor SQL restano `Da fare`. `Completato` significa implementato, validato e documentato in un thread dedicato, non solo pianificato. Il prossimo consigliato e il bundle con ordine `6` ancora `Da fare`.
+
+| Ordine | Stato      | Priorita | Bundle                             | Moduli                 | Tipo consigliato                                   | Dimensione   | Beneficio atteso                                                       | Dipendenze                                                                                                             |
+| ------ | ---------- | -------- | ---------------------------------- | ---------------------- | -------------------------------------------------- | ------------ | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| 3      | Completato | P0       | Prediction fixture team packs      | Leagues predictions    | RPC, forse view/materialized per aggregati storici | large        | Forte riduzione roundtrip e aggregazioni lato client                   | Completato il 2026-04-23 con RPC `get_prediction_fixture_team_packs`, adapter Zod e test predictions mirati            |
+| 4      | Completato | P0       | Prediction player candidate packs  | Leagues predictions    | RPC                                                | large        | Riduce chunking su lineups/player_stats_match e payload player storico | Completato il 2026-04-23 con RPC `get_prediction_fixture_player_packs`, adapter Zod e test predictions mirati          |
+| 2      | Completato | P0       | Player synopsis superpowers/ranks  | Player synopsis        | RPC, possibile materialized ranks                  | medium/large | Elimina molte query top N per campo e ranking fragile lato client      | Completato il 2026-04-22 con RPC `get_player_superpowers`, adapter Zod e test mirati                                   |
+| 1      | Completato | P0       | Leagues research player droughts   | Leagues research       | RPC                                                | medium/large | Evita download massivo di player match rows e streak lato app          | Completato il 2026-04-22 con RPC `search_research_players`, adapter Zod e test mirati                                  |
+| 6      | Da fare    | P1       | League player statistics dataset   | Leagues statistics     | RPC                                                | medium       | Sostituisce 11 categorie in chunk con dataset unico                    | Whitelist campi ORDER BY                                                                                               |
+| 7      | Da fare    | P1       | League team cross averages         | Leagues statistics     | View/materialized view o RPC                       | medium       | Sposta aggregazione crosses da client a DB                             | Verifica frequenza refresh e volumi match_statistics                                                                   |
+| 10     | Da fare    | P1       | Team overview read model           | Team overview          | RPC                                                | medium/large | Consolida highlights, leaders, insights e form                         | Non portare messaggi i18n in SQL                                                                                       |
+| 5      | Completato | P1       | Referee league read model          | Leagues referee        | RPC esistente + eventuale RPC risultati            | small/medium | Usa SQL gia presente, riduce drift e payload risultati                 | Completato il 2026-04-23 con RPC `referees_by_league` + `referee_results_by_league`, adapter Zod e test referee mirati |
+| 8      | Da fare    | P1       | Quotes fixtures with odds          | Leagues quotes         | RPC o view parametrica                             | medium       | Evita fetch di tutti i fixture e paging odds per `exists`              | Indice premium_odds(fixture_id, stopped)                                                                               |
+| 9      | Da fare    | P1       | Player form matches                | Player form            | RPC                                                | medium       | Consolida fixtures, lineups, stats, sidelined                          | Verifica labels lato TS e scope                                                                                        |
+| 11     | Da fare    | P1       | Player synopsis summary read model | Player synopsis        | RPC                                                | medium       | Consolida overview/general/season/sidelined in un contratto unico      | Dopo o separato da superpowers                                                                                         |
+| 12     | Da fare    | P2       | Player stat highlights ranks       | Player statistics      | RPC condivisa con superpowers                      | medium       | Riusa ranking server-side                                              | Dopo superpowers                                                                                                       |
+| 13     | Da fare    | P2       | Matchday bundle                    | Leagues matchday       | RPC                                                | medium       | Riduce query rounds/default/fixtures e attach shootout                 | Ricevere finestre temporali dal client                                                                                 |
+| 14     | Da fare    | P2       | Team roster consolidation          | Team roster            | RPC                                                | small        | Stabilita relazioni e 4 query in 1                                     | Verifica tabelle country/position/coach                                                                                |
+| 15     | Da fare    | P2       | Team ideal formation               | Team formations        | RPC o materialized view                            | medium       | Riduce payload lineups storico e calcolo firma modulo                  | Parita algoritmo formazione                                                                                            |
+| 16     | Da fare    | P2       | Header search unificata            | Homepage/header search | Riusa RPC esistente, forse estensione              | small        | Rimuove tripla ricerca legacy teams/players/referees                   | Verifica se Header legacy e ancora attivo                                                                              |
+| 17     | Da fare    | P2       | Route header read models           | App route layouts      | RPC leggere                                        | small/medium | Meno roundtrip in layout team/player/league/match                      | Evitare file layout gia sporchi finche non serve                                                                       |
+| 18     | Da fare    | P2       | Home leagues color projection      | Homepage home          | View o lasciare query builder                      | small        | Piccolo consolidamento leagues + colors                                | Solo se si vuole eliminare join client ricorrente                                                                      |
+| 19     | Da fare    | P2       | Team shot heatmap buckets          | Team statistics        | RPC o materialized view                            | medium       | Riduce payload coordinate se volume alto                               | Solo se dati reali superano soglia                                                                                     |
 
 ## 3. Bundle dettagliati
 
 ### Bundle 1 - Prediction fixture team packs
 
 - Nome bundle: `predictions-fixture-team-packs-sql`
+- Stato: Completato
+- Ordine consigliato: 3
+- Skill da usare: `$audit-bundle-executor`, `$supabase-read-model-refactor`, `$leagues-predictions-quality`
 - Priorita: P0
 - Moduli coinvolti: `src/modules/leagues/predictions`
 - File principali: `src/modules/leagues/predictions/services/queries.ts`
@@ -80,12 +87,18 @@ Regole per i thread futuri:
 - Rischi tecnici/RLS/permessi: RLS su fixtures e stats; side-aware home/away deve restare identico; attenzione a fixture futuri senza stats; indici su `fixtures(league_id, season_id, date, home_team_id, away_team_id)` e `match_statistics(fixture_id)`.
 - Test da prevedere: test unit adapter TS con fixture mock; test di parita su almeno 3 fixture reali; smoke RPC con dati mancanti; test ordine/limite campioni recenti; `EXPLAIN ANALYZE`.
 - Criteri di accettazione: una chiamata RPC sostituisce le query team-pack; card prediction identiche o spiegabilmente equivalenti; nessun fallback silenzioso; payload misurato inferiore; regressione gestita con error contract.
+- Esito implementazione 2026-04-23: aggiunta migration `20260423_0001_predictions_fixture_team_packs.sql` con RPC `get_prediction_fixture_team_packs`, indici lookup su `fixtures`, `match_statistics`, `referee_statistics` e `referee_team_statistics`, piu grants app-facing. `getFixturePredictionCards` ora usa una sola RPC per home/away team packs e referee summary/factors, valida la risposta con Zod e mantiene player candidates/packs, scoring, selector e copy in TypeScript.
+- Validazione 2026-04-23: `npm run -s module:typecheck -- leagues-predictions`; `npx jest --coverage=false --runInBand src/modules/leagues/predictions/__tests__/engine.test.ts src/modules/leagues/predictions/__tests__/engine.internals.test.ts src/modules/leagues/predictions/__tests__/marketRegistry.test.ts src/modules/leagues/predictions/__tests__/selector.test.ts src/modules/leagues/predictions/__tests__/queries.fixture-flow.test.ts src/modules/leagues/predictions/__tests__/queries.backfill.test.ts src/modules/leagues/predictions/__tests__/queries.helpers.test.ts src/modules/leagues/predictions/__tests__/queries.internals.test.ts src/modules/leagues/predictions/__tests__/useLeaguePredictions.test.tsx src/modules/leagues/predictions/__tests__/calibratorStore.test.ts`; `npm run lint`; tentato `npx supabase db lint --local`, bloccato per Postgres locale non attivo su `127.0.0.1:54322`.
+- Residuo: `EXPLAIN ANALYZE`, lint DB Supabase e confronto payload/latency reali su fixture campione richiedono un database locale/remoto con dati rappresentativi. Nel thread locale sono stati verificati il contratto RPC, la rimozione dell'orchestrazione team/referee query-driven e la parita del flusso predictions su fixture mock.
 - Dimensione stimata: large
 - Dipendenze o ordine consigliato: primo bundle predictions, prima dei player packs; richiede audit schema DB e dati reali.
 
 ### Bundle 2 - Prediction player candidate packs
 
 - Nome bundle: `predictions-player-candidate-packs-sql`
+- Stato: Completato
+- Ordine consigliato: 4
+- Skill da usare: `$audit-bundle-executor`, `$supabase-read-model-refactor`, `$leagues-predictions-quality`
 - Priorita: P0
 - Moduli coinvolti: `src/modules/leagues/predictions`
 - File principali: `src/modules/leagues/predictions/services/queries.ts`
@@ -98,12 +111,18 @@ Regole per i thread futuri:
 - Rischi tecnici/RLS/permessi: join su `lineups`, `players`, `player_general_stats_per90`, `player_stats_match`; campi per90 e team assignment devono rimanere equivalenti; richiede indici su `player_stats_match(player_id, player_team_id, fixture_id, updated_at)` e `lineups(fixture_id, team_id)`.
 - Test da prevedere: fixture con lineups ufficiali; fixture senza lineups; player trasferiti; player con stats duplicate; snapshot del pack finale.
 - Criteri di accettazione: la generazione cards usa dati player dalla RPC; fallback invariati; nessun calcolo aggregato pesante resta nel client per player recent; dati invalidi scartati esplicitamente.
+- Esito implementazione 2026-04-23: aggiunta migration `20260423_0002_predictions_player_candidate_packs.sql` con RPC `get_prediction_fixture_player_packs`, selezione candidati `lineup|fallback`, aggregazione prior/recent player-side, grants app-facing e indici lookup su `lineups`, `player_general_stats_per90` e `player_stats_match`. `getFixturePredictionCards` ora usa la RPC per ottenere player packs gia aggregati, valida la risposta con Zod e mantiene team packs, scoring, selector e copy in TypeScript.
+- Validazione 2026-04-23: `npm run -s module:typecheck -- leagues-predictions`; `npx jest --coverage=false --runInBand src/modules/leagues/predictions/__tests__/engine.test.ts src/modules/leagues/predictions/__tests__/engine.internals.test.ts src/modules/leagues/predictions/__tests__/marketRegistry.test.ts src/modules/leagues/predictions/__tests__/selector.test.ts src/modules/leagues/predictions/__tests__/queries.fixture-flow.test.ts src/modules/leagues/predictions/__tests__/queries.backfill.test.ts src/modules/leagues/predictions/__tests__/queries.helpers.test.ts src/modules/leagues/predictions/__tests__/queries.internals.test.ts src/modules/leagues/predictions/__tests__/useLeaguePredictions.test.tsx src/modules/leagues/predictions/__tests__/calibratorStore.test.ts`; `npm run lint`; tentato `npx supabase db lint --local`, bloccato per Postgres locale non attivo su `127.0.0.1:54322`.
+- Residuo: `EXPLAIN ANALYZE`, lint DB Supabase e confronto payload/latency reali su fixture campione richiedono un database locale/remoto con dati rappresentativi. Nel thread locale sono stati verificati il contratto RPC, la rimozione del chunking/aggregazione player recent lato client e la parita del flow predictions su fixture mock.
 - Dimensione stimata: large
 - Dipendenze o ordine consigliato: dopo Bundle 1 o nello stesso epic ma in thread separato.
 
 ### Bundle 3 - Player synopsis superpowers/ranks
 
 - Nome bundle: `player-synopsis-superpowers-sql`
+- Stato: Completato
+- Ordine consigliato: 2
+- Skill da usare: `$audit-bundle-executor`, `$supabase-read-model-refactor`
 - Priorita: P0
 - Moduli coinvolti: `src/modules/player/synopsis`
 - File principali: `src/modules/player/synopsis/hooks/usePlayerSynopsis.ts`, `src/modules/player/synopsis/services/getSuperpowers.ts`
@@ -116,12 +135,18 @@ Regole per i thread futuri:
 - Rischi tecnici/RLS/permessi: ORDER BY dinamico deve essere whitelistato; valori null/zero e ruolo portiere devono rispettare logica attuale; non spostare copy localizzato o messaggi UX in SQL.
 - Test da prevedere: ranking su player top 1, top 20, fuori top 20; goalkeeper/non-goalkeeper; dati mancanti; confronto superpowers generate prima/dopo.
 - Criteri di accettazione: nessun loop di top-rank query lato client; messaggi restano in TS; output coerente con dati reali e validato; RPC fallisce in modo esplicito.
+- Esito implementazione 2026-04-22: aggiunta migration `20260422_0002_player_synopsis_superpowers.sql` con RPC `get_player_superpowers`, whitelist metriche via `values`, ranking window-function per lega e Top 5 Europa, grants app-facing e indici lookup; `getSuperpowers` ora usa una sola RPC, valida `rank_facts` con Zod e mantiene copy/i18n/role formatting in TypeScript.
+- Validazione 2026-04-22: baseline pre-refactor `npx jest src/modules/player/synopsis/__tests__/services.superpowers.test.ts --runInBand`; post-refactor `npx jest src/modules/player/synopsis/__tests__/services.superpowers.test.ts src/modules/player/synopsis/__tests__/services.test.ts --runInBand`; `npx jest src/modules/player/synopsis/__tests__ --runInBand`; `npm run typecheck -- --pretty false`; `npm run lint`; tentato `npx supabase db lint --local`, bloccato per Postgres locale non attivo su `127.0.0.1:54322`.
+- Residuo: `EXPLAIN ANALYZE`, lint DB Supabase e confronto payload/latency reali vanno eseguiti contro un database locale/remoto con dati rappresentativi; nel thread locale sono stati verificati rimozione delle query top-rank lato client, contratto RPC esplicito e parita del messaggio su fixture mock.
 - Dimensione stimata: medium/large
 - Dipendenze o ordine consigliato: prima del bundle `player-stat-highlights-ranks`, cosi il ranking helper puo essere condiviso.
 
 ### Bundle 4 - Player synopsis summary read model
 
 - Nome bundle: `player-synopsis-summary-sql`
+- Stato: Da fare
+- Ordine consigliato: 11
+- Skill da usare: `$audit-bundle-executor`, `$supabase-read-model-refactor`
 - Priorita: P1
 - Moduli coinvolti: `src/modules/player/synopsis`
 - File principali: `src/modules/player/synopsis/hooks/usePlayerSynopsis.ts`, servizi `getOverviewStats`, `getGeneralStats`, `getSeasonStats`, `getSidelinedCount`
@@ -140,6 +165,9 @@ Regole per i thread futuri:
 ### Bundle 5 - Leagues research player droughts
 
 - Nome bundle: `league-research-player-droughts-sql`
+- Stato: Completato
+- Ordine consigliato: 1
+- Skill da usare: `$audit-bundle-executor`, `$supabase-read-model-refactor`
 - Priorita: P0
 - Moduli coinvolti: `src/modules/leagues/research`
 - File principali: `src/modules/leagues/research/services/queries.ts`
@@ -152,12 +180,18 @@ Regole per i thread futuri:
 - Rischi tecnici/RLS/permessi: semantica delle categorie deve essere whitelist; eventi e stats possono avere null; indici su `player_stats_match(player_id, fixture_id)` e `fixtures(league_id, season_id, status, date)`; RLS su prossimi match.
 - Test da prevedere: categoria goals/assists/cards/shots; player senza match recenti; soglie minime; next fixture assente; confronto con output attuale.
 - Criteri di accettazione: nessun download bulk di player match rows nel client; risultati ordinati identici sui campioni; errori schema visibili; metriche di payload documentate.
+- Esito implementazione 2026-04-22: aggiunta migration `20260422_0001_league_research_player_droughts.sql` con RPC `search_research_players`, categorie whitelistate, grants e indici lookup; `searchResearchPlayers` ora usa una sola RPC e valida lo shape con Zod prima di mappare il contratto UI.
+- Validazione 2026-04-22: baseline pre-refactor `npx jest src/modules/leagues/research/__tests__/queries.spec.ts --runInBand`; post-refactor `npx jest src/modules/leagues/research/__tests__/queries.spec.ts src/modules/leagues/research/__tests__/queryKeys.spec.ts src/modules/leagues/research/__tests__/useResearchPlayers.spec.tsx src/modules/leagues/research/__tests__/ResearchScreen.test.tsx --runInBand`; `npm run typecheck -- --pretty false`; `npm run lint`; tentato `npx supabase db lint --local`, bloccato per Postgres locale non attivo su `127.0.0.1:54322`.
+- Residuo: `EXPLAIN ANALYZE`, lint DB Supabase e payload bytes reali vanno eseguiti contro un database locale/remoto con dati di produzione/staging; nel thread locale sono state documentate la riduzione teorica query/payload e la rimozione del bulk fetch client.
 - Dimensione stimata: medium/large
 - Dipendenze o ordine consigliato: indipendente; ottimo primo bundle P0 se si vuole una vittoria misurabile fuori predictions.
 
 ### Bundle 6 - League player statistics dataset
 
 - Nome bundle: `league-player-statistics-dataset-sql`
+- Stato: Da fare
+- Ordine consigliato: 6
+- Skill da usare: `$audit-bundle-executor`, `$supabase-read-model-refactor`
 - Priorita: P1
 - Moduli coinvolti: `src/modules/leagues/statistics`
 - File principali: `src/modules/leagues/statistics/hooks/useLeagueStatistics.ts`, `src/modules/leagues/statistics/services/queries.ts`
@@ -176,6 +210,9 @@ Regole per i thread futuri:
 ### Bundle 7 - League team cross averages
 
 - Nome bundle: `league-team-cross-averages-sql`
+- Stato: Da fare
+- Ordine consigliato: 7
+- Skill da usare: `$audit-bundle-executor`, `$supabase-read-model-refactor`
 - Priorita: P1
 - Moduli coinvolti: `src/modules/leagues/statistics`
 - File principali: `src/modules/leagues/statistics/services/queries.ts`
@@ -194,6 +231,9 @@ Regole per i thread futuri:
 ### Bundle 8 - Team overview read model
 
 - Nome bundle: `team-overview-read-model-sql`
+- Stato: Da fare
+- Ordine consigliato: 10
+- Skill da usare: `$audit-bundle-executor`, `$supabase-read-model-refactor`
 - Priorita: P1
 - Moduli coinvolti: `src/modules/team/overview`
 - File principali: `src/modules/team/overview/hooks/useTeamOverview.ts`, `getTeamInsights.ts`, `getTeamLeaders.ts`, `getPerformanceHighlights.ts`, `getTeamMatches.ts`
@@ -212,9 +252,12 @@ Regole per i thread futuri:
 ### Bundle 9 - Referee league read model
 
 - Nome bundle: `league-referee-rpc-alignment`
+- Stato: Completato
+- Ordine consigliato: 5
+- Skill da usare: `$audit-bundle-executor`, `$supabase-read-model-refactor`
 - Priorita: P1
 - Moduli coinvolti: `src/modules/leagues/referee`
-- File principali: `src/modules/leagues/referee/services/queries.ts`, `supabase/migrations/20260403_0003_referees_by_league.sql`
+- File principali: `src/modules/leagues/referee/services/queries.ts`, `supabase/migrations/20260403_0003_referees_by_league.sql`, `supabase/migrations/20260423_0003_referee_results_by_league.sql`
 - Query/fetch attuali: esiste gia RPC `referees_by_league(league_id)`, ma il servizio usa ancora query builder su `referees` e `referee_statistics`. `getRefereeResultsByLeague` legge fixtures finite e calcola esiti casa/pareggio/trasferta in TS.
 - Problema osservato o rischio: drift tra SQL gia presente e codice app; secondo calcolo risultati potrebbe scaricare piu fixture del necessario.
 - Perche SQL/RPC/view potrebbe aiutare: prima si riallinea all'RPC esistente; poi si puo aggiungere un read model risultati aggregati per referee.
@@ -224,12 +267,18 @@ Regole per i thread futuri:
 - Rischi tecnici/RLS/permessi: verificare grants anon/auth gia presenti; shape JSON `referee_statistics` deve combaciare con adapter; attenzione a fixture senza referee.
 - Test da prevedere: league con arbitri, league senza arbitri, referee senza stats, risultati con draw/home/away.
 - Criteri di accettazione: servizio usa RPC documentata; nessuna regressione UI; fallback non nasconde errori; risultati aggregati validati se inclusi.
+- Esito implementazione 2026-04-23: `getRefereesByLeague` ora usa solo la RPC `referees_by_league`, valida il payload con Zod e mantiene adapter/sorting/i18n/UI nel client senza fallback silenziosi verso query builder. Aggiunta migration `20260423_0003_referee_results_by_league.sql` con RPC `referee_results_by_league`, grants app-facing e indice lookup su `fixtures`; `getRefereeResultsByLeague` ora consuma il read model aggregato invece di scaricare fixture concluse e calcolare percentuali in TypeScript.
+- Validazione 2026-04-23: `npm run -s module:typecheck -- leagues-referee`; `npx jest --coverage=false --runInBand src/modules/leagues/referee/__tests__/queries.test.ts src/modules/leagues/referee/__tests__/adapters.test.ts src/modules/leagues/referee/__tests__/useReferees.test.tsx src/modules/leagues/referee/__tests__/components.test.tsx src/modules/leagues/referee/__tests__/RefereeScreen.test.tsx src/modules/leagues/referee/__tests__/utils.test.ts`; `npm run lint`; tentato `npx supabase db lint --local`, bloccato per Postgres locale non attivo su `127.0.0.1:54322`.
+- Residuo: `EXPLAIN ANALYZE`, lint DB Supabase e confronto payload/latency su league reali richiedono un database locale/remoto con dati rappresentativi. Nel thread locale sono stati verificati il contratto RPC per lista e risultati, la rimozione del fetch tabellare/aggregazione fixture dal runtime referee e la parita del comportamento UI su dati mock.
 - Dimensione stimata: small/medium
 - Dipendenze o ordine consigliato: bundle piccolo, buono per validare pattern RPC senza alto rischio.
 
 ### Bundle 10 - Quotes fixtures with odds
 
 - Nome bundle: `league-quotes-open-fixtures-with-odds-sql`
+- Stato: Da fare
+- Ordine consigliato: 8
+- Skill da usare: `$audit-bundle-executor`, `$supabase-read-model-refactor`
 - Priorita: P1
 - Moduli coinvolti: `src/modules/leagues/quotes`
 - File principali: `src/modules/leagues/quotes/services/queries.ts`
@@ -248,6 +297,9 @@ Regole per i thread futuri:
 ### Bundle 11 - Player form matches
 
 - Nome bundle: `player-form-matches-sql`
+- Stato: Da fare
+- Ordine consigliato: 9
+- Skill da usare: `$audit-bundle-executor`, `$supabase-read-model-refactor`
 - Priorita: P1
 - Moduli coinvolti: `src/modules/player/form`
 - File principali: `src/modules/player/form/services/getPlayerFormMatches.ts`
@@ -266,6 +318,9 @@ Regole per i thread futuri:
 ### Bundle 12 - Matchday bundle
 
 - Nome bundle: `league-matchday-read-model-sql`
+- Stato: Da fare
+- Ordine consigliato: 13
+- Skill da usare: `$audit-bundle-executor`, `$supabase-read-model-refactor`
 - Priorita: P2
 - Moduli coinvolti: `src/modules/leagues/matchday`
 - File principali: `src/modules/leagues/matchday/services/queries.ts`, `src/modules/leagues/matchday/hooks/useMatchdayMatches.ts`
@@ -284,6 +339,9 @@ Regole per i thread futuri:
 ### Bundle 13 - Team ideal formation
 
 - Nome bundle: `team-ideal-formation-sql`
+- Stato: Da fare
+- Ordine consigliato: 15
+- Skill da usare: `$audit-bundle-executor`, `$supabase-read-model-refactor`
 - Priorita: P2
 - Moduli coinvolti: `src/modules/team/formations`
 - File principali: `src/modules/team/formations/services/getIdealFormation.ts`, `src/modules/team/formations/utils/formation.ts`
@@ -302,6 +360,9 @@ Regole per i thread futuri:
 ### Bundle 14 - Team roster consolidation
 
 - Nome bundle: `team-roster-read-model-sql`
+- Stato: Da fare
+- Ordine consigliato: 14
+- Skill da usare: `$audit-bundle-executor`, `$supabase-read-model-refactor`
 - Priorita: P2
 - Moduli coinvolti: `src/modules/team/roster`
 - File principali: `src/modules/team/roster/services/getRoster.ts`
@@ -320,6 +381,9 @@ Regole per i thread futuri:
 ### Bundle 15 - Team shot heatmap buckets
 
 - Nome bundle: `team-shot-heatmap-buckets-sql`
+- Stato: Da fare
+- Ordine consigliato: 19
+- Skill da usare: `$audit-bundle-executor`, `$supabase-read-model-refactor`
 - Priorita: P2
 - Moduli coinvolti: `src/modules/team/statistics`
 - File principali: `src/modules/team/statistics/services/getShotCoordinates.ts`, `src/modules/team/statistics/hooks/useShotHeatmap.ts`
@@ -338,6 +402,9 @@ Regole per i thread futuri:
 ### Bundle 16 - Player stat highlights ranks
 
 - Nome bundle: `player-stat-highlights-ranks-sql`
+- Stato: Da fare
+- Ordine consigliato: 12
+- Skill da usare: `$audit-bundle-executor`, `$supabase-read-model-refactor`
 - Priorita: P2
 - Moduli coinvolti: `src/modules/player/statistics`
 - File principali: `src/modules/player/statistics/hooks/usePlayerStatHighlights.ts`
@@ -356,6 +423,9 @@ Regole per i thread futuri:
 ### Bundle 17 - Header search unificata
 
 - Nome bundle: `homepage-header-search-rpc-alignment`
+- Stato: Da fare
+- Ordine consigliato: 16
+- Skill da usare: `$audit-bundle-executor`, `$supabase-read-model-refactor`
 - Priorita: P2
 - Moduli coinvolti: homepage/header search
 - File principali: `src/modules/homepage/home/services/search.ts`, `src/modules/homepage/shared/search-bar/hooks/useSearch.ts`, `app/components/Header.tsx`, `supabase/migrations/20260411_0001_home_search_entities.sql`
@@ -374,6 +444,9 @@ Regole per i thread futuri:
 ### Bundle 18 - Route header read models
 
 - Nome bundle: `route-header-read-models-sql`
+- Stato: Da fare
+- Ordine consigliato: 17
+- Skill da usare: `$audit-bundle-executor`, `$supabase-read-model-refactor`
 - Priorita: P2
 - Moduli coinvolti: route layouts team/player/league/match
 - File principali: `app/team/[id]/_layout.tsx`, `app/player/[id]/_layout.tsx`, `app/league/[id]/_layout.tsx`, `app/match/[id]/_layout.tsx`
@@ -392,6 +465,9 @@ Regole per i thread futuri:
 ### Bundle 19 - Home leagues color projection
 
 - Nome bundle: `home-leagues-color-projection`
+- Stato: Da fare
+- Ordine consigliato: 18
+- Skill da usare: `$audit-bundle-executor`, `$supabase-read-model-refactor`
 - Priorita: P2
 - Moduli coinvolti: `src/modules/homepage/home`
 - File principali: `src/modules/homepage/home/services/getLeagues.ts`
@@ -428,13 +504,13 @@ Regole per i thread futuri:
 
 2. Primo ciclo P0 misurabile
 
-- Scegliere uno tra `league-research-player-droughts-sql` e `player-synopsis-superpowers-sql`.
-- Sono isolati, danno beneficio reale e permettono di validare pattern RPC + adapter + Zod senza toccare tutto predictions.
+- `league-research-player-droughts-sql`, `player-synopsis-superpowers-sql`, `predictions-fixture-team-packs-sql` e `predictions-player-candidate-packs-sql` sono completati.
+- Il primo ciclo P0 SQL e chiuso con pattern RPC + adapter + Zod senza toccare engine, scoring o i18n.
 
 3. Predictions in due thread separati
 
-- Prima `predictions-fixture-team-packs-sql`.
-- Poi `predictions-player-candidate-packs-sql`.
+- Primo thread predictions completato: `predictions-fixture-team-packs-sql`.
+- Secondo thread predictions completato: `predictions-player-candidate-packs-sql`.
 - Tenere engine, scoring, i18n e card mapping in TypeScript. SQL deve produrre solo read model e features.
 
 4. Consolidamenti P1

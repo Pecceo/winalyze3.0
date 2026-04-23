@@ -1,751 +1,219 @@
-import { QueryClient } from '@tanstack/react-query';
-
 import { track } from '@/core/analytics';
 
-import { searchResearchPlayers } from '../services/queries';
-import { researchKeys } from '../services/queryKeys';
-import type { ResearchFilters } from '../types';
+import {
+  ResearchPlayersError,
+  mapResearchRpcRows,
+  searchResearchPlayers,
+} from '../services/queries';
+import type { ResearchCategory, ResearchFilters } from '../types';
 
 jest.mock('@/core/analytics', () => ({ track: jest.fn() }));
 jest.mock('@/core/logger/logger', () => ({ logger: { error: jest.fn(), warn: jest.fn() } }));
 
 type SupabaseResponse = { data: unknown; error: unknown };
-type SupabaseQueryBuilder = {
-  select: () => SupabaseQueryBuilder;
-  eq: () => SupabaseQueryBuilder;
-  gte: () => SupabaseQueryBuilder;
-  neq: () => SupabaseQueryBuilder;
-  not: () => SupabaseQueryBuilder;
-  in: () => SupabaseQueryBuilder;
+type RpcRequestMock = {
+  abortSignal: jest.MockedFunction<(signal: AbortSignal) => RpcRequestMock>;
   then: (
     resolve: (value: SupabaseResponse) => void,
     reject: (reason?: unknown) => void,
   ) => Promise<void>;
 };
 
-const createSupabaseMock = (responses: Record<string, SupabaseResponse>) => ({
-  from: jest.fn((table: string) => {
-    const response = responses[table] ?? { data: [], error: null };
-    const builder: SupabaseQueryBuilder = {
-      select: () => builder,
-      eq: () => builder,
-      gte: () => builder,
-      neq: () => builder,
-      not: () => builder,
-      in: () => builder,
-      then: (resolve, reject) => Promise.resolve(response).then(resolve, reject),
-    };
-    return builder;
-  }),
+const createRpcRequest = (response: SupabaseResponse): RpcRequestMock => {
+  const request = {} as RpcRequestMock;
+  request.abortSignal = jest.fn((_signal: AbortSignal) => request);
+  request.then = (resolve: (value: SupabaseResponse) => void, reject: (reason?: unknown) => void) =>
+    Promise.resolve(response).then(resolve, reject);
+  return request;
+};
+
+const createSupabaseMock = (response: SupabaseResponse) => {
+  const request = createRpcRequest(response);
+  return {
+    rpc: jest.fn(() => request),
+    request,
+  };
+};
+
+const createFilters = (overrides: Partial<ResearchFilters> = {}): ResearchFilters => ({
+  leagueId: '99',
+  seasonId: null,
+  category: 'inceppato',
+  positionTypeId: 25,
+  minMatches: 1,
+  minNoEventMatches: 2,
+  avgThreshold: 2,
+  ...overrides,
+});
+
+const createRpcRow = (overrides: Record<string, unknown> = {}) => ({
+  player_id: 1,
+  player_name: 'P1',
+  player_photo_url: null,
+  team_id: 100,
+  team_name: 'Team A',
+  team_logo_url: null,
+  delay_matches: 2,
+  delay_minutes: 170,
+  last_fixture_id: 1000,
+  last_fixture_date: '2025-01-01T00:00:00Z',
+  last_home_team_id: 100,
+  last_home_team_name: 'Team A',
+  last_home_team_logo_url: 'logo-a',
+  last_away_team_id: 200,
+  last_away_team_name: 'Team B',
+  last_away_team_logo_url: 'logo-b',
+  next_fixture_id: 2000,
+  next_fixture_date: '2025-04-01T00:00:00Z',
+  next_home_team_id: 100,
+  next_home_team_name: 'Team A',
+  next_home_team_logo_url: 'logo-a',
+  next_away_team_id: 201,
+  next_away_team_name: 'Team C',
+  next_away_team_logo_url: 'logo-c',
+  ...overrides,
+});
+
+describe('mapResearchRpcRows', () => {
+  it('maps factual RPC rows into the research result contract', () => {
+    const results = mapResearchRpcRows([createRpcRow()]);
+
+    expect(results).toHaveLength(1);
+    expect(results[0]).toMatchObject({
+      id: '1',
+      player: {
+        id: 1,
+        name: 'P1',
+        team: { id: 100, name: 'Team A' },
+      },
+      delayMatches: 2,
+      delayMinutes: 170,
+      lastMatch: {
+        id: 1000,
+        date: '01/01/2025',
+        home: { id: 100, name: 'Team A', logoUrl: 'logo-a' },
+        away: { id: 200, name: 'Team B', logoUrl: 'logo-b' },
+      },
+      nextMatch: {
+        id: 2000,
+        date: '01/04/2025',
+      },
+    });
+    expect(results[0]?.player.photoUrl).toContain('api.dicebear.com');
+    expect(results[0]?.player.team?.logoUrl).toContain('api.dicebear.com');
+  });
+
+  it('sorts results by delay minutes and matches as a client-side safety net', () => {
+    const results = mapResearchRpcRows([
+      createRpcRow({ player_id: 1, delay_minutes: 90, delay_matches: 3 }),
+      createRpcRow({ player_id: 2, delay_minutes: 180, delay_matches: 2 }),
+      createRpcRow({ player_id: 3, delay_minutes: 90, delay_matches: 4 }),
+    ]);
+
+    expect(results.map((row) => row.id)).toEqual(['2', '3', '1']);
+  });
+
+  it('rejects invalid RPC payloads explicitly', () => {
+    expect(() => mapResearchRpcRows([createRpcRow({ player_id: 'bad' })])).toThrow(
+      ResearchPlayersError,
+    );
+  });
 });
 
 describe('searchResearchPlayers', () => {
-  const createQueryClient = () =>
-    new QueryClient({
-      defaultOptions: { queries: { gcTime: 0, retry: false, staleTime: 0 } },
-    });
-
   beforeEach(() => {
     jest.clearAllMocks();
   });
 
-  it('returns empty results for invalid leagueId', async () => {
-    const filters: ResearchFilters = {
-      leagueId: 'not-a-number',
-      seasonId: null,
-      category: 'inceppato',
-      positionTypeId: 25,
-      minMatches: 1,
-      minNoEventMatches: 1,
-      avgThreshold: 1,
-    };
+  it('returns empty results for invalid leagueId without calling the RPC', async () => {
+    const supabase = createSupabaseMock({ data: [], error: null });
 
-    const results = await searchResearchPlayers(filters, {
-      client: {} as never,
-      queryClient: new QueryClient(),
+    const results = await searchResearchPlayers(createFilters({ leagueId: 'not-a-number' }), {
+      client: supabase as never,
     });
 
     expect(results).toEqual([]);
+    expect(supabase.rpc).not.toHaveBeenCalled();
     expect(track).not.toHaveBeenCalled();
   });
 
-  it('builds results from supabase data and caches base players', async () => {
-    const queryClient = new QueryClient();
-    const baseData = [
-      {
-        player_id: 1,
-        team_id: 100,
-        matches_played: 5,
-        shots_on_target_avg: 2.1,
-        fouls_avg: 1.1,
-        players: {
-          id: 1,
-          name: 'Player One',
-          display_name: 'P1',
-          image_path: null,
-          position_id: 25,
-        },
-        teams: { id: 100, name: 'Team A', logo: 'logo-a' },
-      },
-      {
-        player_id: 2,
-        team_id: 101,
-        matches_played: 5,
-        shots_on_target_avg: 2.5,
-        fouls_avg: 0.9,
-        players: {
-          id: 2,
-          name: 'Player Two',
-          display_name: 'P2',
-          image_path: null,
-          position_id: 25,
-        },
-        teams: { id: 101, name: 'Team B', logo: 'logo-b' },
-      },
-    ];
+  it('calls search_research_players with the filter contract and maps rows', async () => {
+    const abortController = new AbortController();
+    const supabase = createSupabaseMock({ data: [createRpcRow()], error: null });
 
-    const matchStatsData = [
-      {
-        player_id: 1,
-        minutes_played: 90,
-        goals: 1,
-        yellow_cards: 0,
-        red_cards: 0,
-        fixture: {
-          id: 1000,
-          date: '2025-01-01T00:00:00Z',
-          status: 'FT',
-          home_team_id: 100,
-          away_team_id: 200,
-          league_id: 99,
-          season_id: null,
-        },
-      },
-      {
-        player_id: 1,
-        minutes_played: 90,
-        goals: 0,
-        yellow_cards: 0,
-        red_cards: 0,
-        fixture: {
-          id: 1001,
-          date: '2025-02-01T00:00:00Z',
-          status: 'FT',
-          home_team_id: 200,
-          away_team_id: 100,
-          league_id: 99,
-          season_id: null,
-        },
-      },
-      {
-        player_id: 1,
-        minutes_played: 80,
-        goals: 0,
-        yellow_cards: 0,
-        red_cards: 0,
-        fixture: {
-          id: 1002,
-          date: '2025-03-01T00:00:00Z',
-          status: 'FT',
-          home_team_id: 100,
-          away_team_id: 200,
-          league_id: 99,
-          season_id: null,
-        },
-      },
-      {
-        player_id: 2,
-        minutes_played: 90,
-        goals: 1,
-        yellow_cards: 0,
-        red_cards: 0,
-        fixture: {
-          id: 1100,
-          date: '2025-02-01T00:00:00Z',
-          status: 'FT',
-          home_team_id: 101,
-          away_team_id: 201,
-          league_id: 99,
-          season_id: null,
-        },
-      },
-      {
-        player_id: 2,
-        minutes_played: 90,
-        goals: 0,
-        yellow_cards: 0,
-        red_cards: 0,
-        fixture: {
-          id: 1101,
-          date: '2025-03-01T00:00:00Z',
-          status: 'FT',
-          home_team_id: 201,
-          away_team_id: 101,
-          league_id: 99,
-          season_id: null,
-        },
-      },
-    ];
-
-    const upcomingFixtures = [
-      {
-        id: 2000,
-        date: '2025-04-01T00:00:00Z',
-        status: 'NS',
-        home_team_id: 100,
-        away_team_id: 200,
-        league_id: 99,
-        season_id: null,
-      },
-      {
-        id: 2001,
-        date: '2025-04-02T00:00:00Z',
-        status: 'NS',
-        home_team_id: 101,
-        away_team_id: 201,
-        league_id: 99,
-        season_id: null,
-      },
-    ];
-
-    const teamsData = [
-      { id: 200, name: 'Team C', logo: 'logo-c' },
-      { id: 201, name: 'Team D', logo: 'logo-d' },
-    ];
-
-    const supabase = createSupabaseMock({
-      player_general_stats: { data: baseData, error: null },
-      player_stats_match: { data: matchStatsData, error: null },
-      fixtures: { data: upcomingFixtures, error: null },
-      teams: { data: teamsData, error: null },
+    const results = await searchResearchPlayers(createFilters(), {
+      client: supabase as never,
+      signal: abortController.signal,
     });
 
-    const filters: ResearchFilters = {
-      leagueId: '99',
-      seasonId: null,
+    expect(supabase.rpc).toHaveBeenCalledWith('search_research_players', {
+      league_id: 99,
+      season_id: null,
+      position_type_id: 25,
       category: 'inceppato',
-      positionTypeId: 25,
-      minMatches: 1,
-      minNoEventMatches: 1,
-      avgThreshold: 2,
-    };
-
-    const results = await searchResearchPlayers(filters, {
-      client: supabase as never,
-      queryClient,
+      min_matches: 1,
+      avg_threshold: 2,
+      min_no_event_matches: 2,
+      limit_count: 100,
     });
-
-    expect(results).toHaveLength(2);
-    expect(results[0]?.player.name).toBe('P1');
-    expect(results[0]?.delayMatches).toBe(2);
+    expect(supabase.request.abortSignal).toHaveBeenCalledWith(abortController.signal);
     expect(results[0]?.delayMinutes).toBe(170);
-    expect(results[0]?.lastMatch?.date).toBe('01/01/2025');
-    expect(results[0]?.nextMatch?.date).toBe('01/04/2025');
-
-    const cacheKey = researchKeys.basePlayers('99', null, 25);
-    const cached = queryClient.getQueryData(cacheKey) as unknown[];
-    expect(cached).toHaveLength(2);
+    expect(track).toHaveBeenCalledWith(
+      'Leagues.Research.Search.Success',
+      expect.objectContaining({
+        leagueId: '99',
+        category: 'inceppato',
+        count: 1,
+      }),
+    );
   });
 
-  it('filters out players below minNoEventMatches for graziato', async () => {
-    const queryClient = new QueryClient();
-    const baseData = [
-      {
-        player_id: 3,
-        team_id: 300,
-        matches_played: 4,
-        shots_on_target_avg: 0.5,
-        fouls_avg: 2.2,
-        players: {
-          id: 3,
-          name: 'Player Three',
-          display_name: 'P3',
-          image_path: null,
-          position_id: 26,
-        },
-        teams: { id: 300, name: 'Team X', logo: 'logo-x' },
-      },
-    ];
+  it.each<ResearchCategory>(['inceppato', 'graziato', 'spento', 'impreciso', 'morbido'])(
+    'passes category %s through the RPC whitelist boundary',
+    async (category) => {
+      const supabase = createSupabaseMock({ data: [], error: null });
 
-    const matchStatsData = [
-      {
-        player_id: 3,
-        minutes_played: 90,
-        goals: 0,
-        yellow_cards: 1,
-        red_cards: 0,
-        fixture: {
-          id: 3000,
-          date: '2025-01-01T00:00:00Z',
-          status: 'FT',
-          home_team_id: 300,
-          away_team_id: 301,
-          league_id: 77,
-          season_id: null,
-        },
-      },
-      {
-        player_id: 3,
-        minutes_played: 90,
-        goals: 0,
-        yellow_cards: 0,
-        red_cards: 0,
-        fixture: {
-          id: 3001,
-          date: '2025-02-01T00:00:00Z',
-          status: 'FT',
-          home_team_id: 301,
-          away_team_id: 300,
-          league_id: 77,
-          season_id: null,
-        },
-      },
-    ];
+      await searchResearchPlayers(createFilters({ category }), { client: supabase as never });
 
-    const supabase = createSupabaseMock({
-      player_general_stats: { data: baseData, error: null },
-      player_stats_match: { data: matchStatsData, error: null },
-      fixtures: { data: [], error: null },
-      teams: { data: [{ id: 301, name: 'Team Y', logo: 'logo-y' }], error: null },
-    });
+      expect(supabase.rpc).toHaveBeenCalledWith(
+        'search_research_players',
+        expect.objectContaining({ category }),
+      );
+    },
+  );
 
-    const filters: ResearchFilters = {
-      leagueId: '77',
-      seasonId: null,
-      category: 'graziato',
-      positionTypeId: 26,
-      minMatches: 1,
-      minNoEventMatches: 2,
-      avgThreshold: 2,
-    };
+  it('passes numeric season ids instead of the no-season null sentinel', async () => {
+    const supabase = createSupabaseMock({ data: [], error: null });
 
-    const results = await searchResearchPlayers(filters, {
+    await searchResearchPlayers(createFilters({ seasonId: 2025 }), {
       client: supabase as never,
-      queryClient,
     });
 
-    expect(results).toEqual([]);
-  });
-
-  it('counts yellow/red cards as events for graziato', async () => {
-    const queryClient = new QueryClient();
-    const baseData = [
-      {
-        player_id: 4,
-        team_id: 400,
-        matches_played: 5,
-        shots_on_target_avg: 0.3,
-        fouls_avg: 3.1,
-        players: {
-          id: 4,
-          name: 'Player Four',
-          display_name: 'P4',
-          image_path: null,
-          position_id: 26,
-        },
-        teams: { id: 400, name: 'Team Z', logo: 'logo-z' },
-      },
-    ];
-
-    const matchStatsData = [
-      {
-        player_id: 4,
-        minutes_played: 90,
-        goals: 0,
-        yellow_cards: 0,
-        red_cards: 1,
-        fixture: {
-          id: 4000,
-          date: '2025-01-01T00:00:00Z',
-          status: 'FT',
-          home_team_id: 400,
-          away_team_id: 401,
-          league_id: 88,
-          season_id: null,
-        },
-      },
-      {
-        player_id: 4,
-        minutes_played: 90,
-        goals: 0,
-        yellow_cards: 0,
-        red_cards: 0,
-        fixture: {
-          id: 4001,
-          date: '2025-02-01T00:00:00Z',
-          status: 'FT',
-          home_team_id: 401,
-          away_team_id: 400,
-          league_id: 88,
-          season_id: null,
-        },
-      },
-      {
-        player_id: 4,
-        minutes_played: 90,
-        goals: 0,
-        yellow_cards: 0,
-        red_cards: 0,
-        fixture: {
-          id: 4002,
-          date: '2025-03-01T00:00:00Z',
-          status: 'FT',
-          home_team_id: 400,
-          away_team_id: 401,
-          league_id: 88,
-          season_id: null,
-        },
-      },
-    ];
-
-    const supabase = createSupabaseMock({
-      player_general_stats: { data: baseData, error: null },
-      player_stats_match: { data: matchStatsData, error: null },
-      fixtures: { data: [], error: null },
-      teams: { data: [{ id: 401, name: 'Team W', logo: 'logo-w' }], error: null },
-    });
-
-    const filters: ResearchFilters = {
-      leagueId: '88',
-      seasonId: null,
-      category: 'graziato',
-      positionTypeId: 26,
-      minMatches: 1,
-      minNoEventMatches: 2,
-      avgThreshold: 3,
-    };
-
-    const results = await searchResearchPlayers(filters, {
-      client: supabase as never,
-      queryClient,
-    });
-
-    expect(results).toHaveLength(1);
-    expect(results[0]?.delayMatches).toBe(2);
-    expect(results[0]?.lastMatch?.date).toBe('01/01/2025');
-  });
-
-  it('supports spento using shots_total as the event trigger', async () => {
-    const queryClient = createQueryClient();
-    const supabase = createSupabaseMock({
-      player_general_stats: {
-        data: [
-          {
-            player_id: 8,
-            team_id: 800,
-            matches_played: 6,
-            shots_total_avg: 3.4,
-            shots_on_target_avg: 1.2,
-            fouls_avg: 0.5,
-            tackles_avg: 0.4,
-            players: {
-              id: 8,
-              name: 'Player Eight',
-              display_name: 'P8',
-              image_path: null,
-              position_id: 27,
-            },
-            teams: { id: 800, name: 'Team H', logo: 'logo-h' },
-          },
-        ],
-        error: null,
-      },
-      player_stats_match: {
-        data: [
-          {
-            player_id: 8,
-            minutes_played: 90,
-            goals: 0,
-            shots_total: 2,
-            shots_on_target: 1,
-            yellow_cards: 0,
-            red_cards: 0,
-            tackles: 0,
-            fixture: {
-              id: 8000,
-              date: '2025-01-01T00:00:00Z',
-              status: 'FT',
-              home_team_id: 800,
-              away_team_id: 801,
-              league_id: 55,
-              season_id: null,
-            },
-          },
-          {
-            player_id: 8,
-            minutes_played: 87,
-            goals: 0,
-            shots_total: 0,
-            shots_on_target: 0,
-            yellow_cards: 0,
-            red_cards: 0,
-            tackles: 0,
-            fixture: {
-              id: 8001,
-              date: '2025-02-01T00:00:00Z',
-              status: 'FT',
-              home_team_id: 801,
-              away_team_id: 800,
-              league_id: 55,
-              season_id: null,
-            },
-          },
-          {
-            player_id: 8,
-            minutes_played: 75,
-            goals: 0,
-            shots_total: 0,
-            shots_on_target: 0,
-            yellow_cards: 0,
-            red_cards: 0,
-            tackles: 0,
-            fixture: {
-              id: 8002,
-              date: '2025-03-01T00:00:00Z',
-              status: 'FT',
-              home_team_id: 800,
-              away_team_id: 801,
-              league_id: 55,
-              season_id: null,
-            },
-          },
-        ],
-        error: null,
-      },
-      fixtures: { data: [], error: null },
-      teams: { data: [{ id: 801, name: 'Team I', logo: 'logo-i' }], error: null },
-    });
-
-    const results = await searchResearchPlayers(
-      {
-        leagueId: '55',
-        seasonId: null,
-        category: 'spento',
-        positionTypeId: 27,
-        minMatches: 1,
-        minNoEventMatches: 2,
-        avgThreshold: 3,
-      },
-      { client: supabase as never, queryClient },
+    expect(supabase.rpc).toHaveBeenCalledWith(
+      'search_research_players',
+      expect.objectContaining({ season_id: 2025 }),
     );
-
-    expect(results).toHaveLength(1);
-    expect(results[0]?.delayMatches).toBe(2);
   });
 
-  it('supports impreciso using shots_on_target as the event trigger', async () => {
-    const queryClient = createQueryClient();
+  it('throws an explicit rpc-error when Supabase returns an RPC failure', async () => {
     const supabase = createSupabaseMock({
-      player_general_stats: {
-        data: [
-          {
-            player_id: 9,
-            team_id: 900,
-            matches_played: 6,
-            shots_total_avg: 4,
-            shots_on_target_avg: 2.5,
-            fouls_avg: 0.5,
-            tackles_avg: 0.4,
-            players: {
-              id: 9,
-              name: 'Player Nine',
-              display_name: 'P9',
-              image_path: null,
-              position_id: 27,
-            },
-            teams: { id: 900, name: 'Team J', logo: 'logo-j' },
-          },
-        ],
-        error: null,
-      },
-      player_stats_match: {
-        data: [
-          {
-            player_id: 9,
-            minutes_played: 90,
-            goals: 0,
-            shots_total: 4,
-            shots_on_target: 2,
-            yellow_cards: 0,
-            red_cards: 0,
-            tackles: 0,
-            fixture: {
-              id: 9000,
-              date: '2025-01-01T00:00:00Z',
-              status: 'FT',
-              home_team_id: 900,
-              away_team_id: 901,
-              league_id: 56,
-              season_id: null,
-            },
-          },
-          {
-            player_id: 9,
-            minutes_played: 81,
-            goals: 0,
-            shots_total: 3,
-            shots_on_target: 0,
-            yellow_cards: 0,
-            red_cards: 0,
-            tackles: 0,
-            fixture: {
-              id: 9001,
-              date: '2025-02-01T00:00:00Z',
-              status: 'FT',
-              home_team_id: 901,
-              away_team_id: 900,
-              league_id: 56,
-              season_id: null,
-            },
-          },
-          {
-            player_id: 9,
-            minutes_played: 76,
-            goals: 0,
-            shots_total: 2,
-            shots_on_target: 0,
-            yellow_cards: 0,
-            red_cards: 0,
-            tackles: 0,
-            fixture: {
-              id: 9002,
-              date: '2025-03-01T00:00:00Z',
-              status: 'FT',
-              home_team_id: 900,
-              away_team_id: 901,
-              league_id: 56,
-              season_id: null,
-            },
-          },
-        ],
-        error: null,
-      },
-      fixtures: { data: [], error: null },
-      teams: { data: [{ id: 901, name: 'Team K', logo: 'logo-k' }], error: null },
+      data: null,
+      error: { message: 'function failed' },
     });
 
-    const results = await searchResearchPlayers(
-      {
-        leagueId: '56',
-        seasonId: null,
-        category: 'impreciso',
-        positionTypeId: 27,
-        minMatches: 1,
-        minNoEventMatches: 2,
-        avgThreshold: 2,
-      },
-      { client: supabase as never, queryClient },
-    );
-
-    expect(results).toHaveLength(1);
-    expect(results[0]?.delayMinutes).toBe(157);
+    await expect(
+      searchResearchPlayers(createFilters(), { client: supabase as never }),
+    ).rejects.toMatchObject({ code: 'rpc-error' });
   });
 
-  it('supports morbido using tackles as the event trigger', async () => {
-    const queryClient = createQueryClient();
+  it('throws an explicit validation-error when the RPC shape drifts', async () => {
     const supabase = createSupabaseMock({
-      player_general_stats: {
-        data: [
-          {
-            player_id: 10,
-            team_id: 1000,
-            matches_played: 6,
-            shots_total_avg: 0.5,
-            shots_on_target_avg: 0.2,
-            fouls_avg: 1,
-            tackles_avg: 3.1,
-            players: {
-              id: 10,
-              name: 'Player Ten',
-              display_name: 'P10',
-              image_path: null,
-              position_id: 25,
-            },
-            teams: { id: 1000, name: 'Team L', logo: 'logo-l' },
-          },
-        ],
-        error: null,
-      },
-      player_stats_match: {
-        data: [
-          {
-            player_id: 10,
-            minutes_played: 90,
-            goals: 0,
-            shots_total: 0,
-            shots_on_target: 0,
-            yellow_cards: 0,
-            red_cards: 0,
-            tackles: 4,
-            fixture: {
-              id: 10000,
-              date: '2025-01-01T00:00:00Z',
-              status: 'FT',
-              home_team_id: 1000,
-              away_team_id: 1001,
-              league_id: 57,
-              season_id: null,
-            },
-          },
-          {
-            player_id: 10,
-            minutes_played: 90,
-            goals: 0,
-            shots_total: 0,
-            shots_on_target: 0,
-            yellow_cards: 0,
-            red_cards: 0,
-            tackles: 0,
-            fixture: {
-              id: 10001,
-              date: '2025-02-01T00:00:00Z',
-              status: 'FT',
-              home_team_id: 1001,
-              away_team_id: 1000,
-              league_id: 57,
-              season_id: null,
-            },
-          },
-          {
-            player_id: 10,
-            minutes_played: 88,
-            goals: 0,
-            shots_total: 0,
-            shots_on_target: 0,
-            yellow_cards: 0,
-            red_cards: 0,
-            tackles: 0,
-            fixture: {
-              id: 10002,
-              date: '2025-03-01T00:00:00Z',
-              status: 'FT',
-              home_team_id: 1000,
-              away_team_id: 1001,
-              league_id: 57,
-              season_id: null,
-            },
-          },
-        ],
-        error: null,
-      },
-      fixtures: { data: [], error: null },
-      teams: { data: [{ id: 1001, name: 'Team M', logo: 'logo-m' }], error: null },
+      data: [createRpcRow({ delay_minutes: -1 })],
+      error: null,
     });
 
-    const results = await searchResearchPlayers(
-      {
-        leagueId: '57',
-        seasonId: null,
-        category: 'morbido',
-        positionTypeId: 25,
-        minMatches: 1,
-        minNoEventMatches: 2,
-        avgThreshold: 3,
-      },
-      { client: supabase as never, queryClient },
-    );
-
-    expect(results).toHaveLength(1);
-    expect(results[0]?.delayMatches).toBe(2);
+    await expect(
+      searchResearchPlayers(createFilters(), { client: supabase as never }),
+    ).rejects.toMatchObject({ code: 'validation-error' });
   });
 });

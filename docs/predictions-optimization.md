@@ -181,6 +181,42 @@ Queste tabelle restano supportate ma sono classificate come pipeline/offline:
 
 In questo pass non viene droppata nessuna tabella prediction. La linea guida e classificare e documentare prima di eliminare.
 
+### 5.1 Read model SQL per fixture team packs
+
+Dal refactor SQL successivo ai bundle initiali, il runtime fixture-level usa anche:
+
+- `public.get_prediction_fixture_team_packs(fixture_id)`
+
+Questa RPC restituisce in un solo read model:
+
+- contesto fixture minimo
+- `home_team_pack` e `away_team_pack` con medie `prior` e `recent` gia side-aware
+- summary referee e fattori `home/away` per foul/card markets
+
+Confine intenzionale del bundle:
+
+- team packs e referee summary passano da SQL
+- player candidates e player packs sono fuori scope per questa RPC dedicata
+- nessun backfill o cambio di semantics dei mercati viene introdotto da questa RPC
+
+### 5.2 Read model SQL per fixture player candidate packs
+
+Il runtime fixture-level usa inoltre:
+
+- `public.get_prediction_fixture_player_packs(fixture_id, recent_limit, prior_limit)`
+
+Questa RPC restituisce in un solo read model:
+
+- candidati player per team con source `lineup|fallback`
+- metadata minima player compatibile con l'engine runtime
+- metriche `prior` e `recent` gia aggregate per i player packs
+
+Confine intenzionale del bundle:
+
+- lineups/fallback candidates e player recent/prior passano da SQL
+- team packs, referee summary, scoring, selector, copy e card mapping restano separati
+- nessun backfill o cambio di semantics dei mercati viene introdotto da questa RPC
+
 ## 6) Hook e backfill
 
 `src/modules/leagues/predictions/hooks/useLeaguePredictions.ts` non avvia piu:

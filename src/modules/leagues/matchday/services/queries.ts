@@ -11,9 +11,10 @@ import {
   normalizeRounds,
   mapFixturesSafe,
   normalizeRoundValue,
+  toMatchdayReadModel,
   type MapFixturesStats,
 } from './adapters';
-import { type Fixture, type Round } from './schemas';
+import { type Fixture, type MatchdayReadModel, type Round } from './schemas';
 
 export type { SupabaseClientType } from '@/core/supabase';
 
@@ -25,6 +26,10 @@ const PENALTY_SHOOTOUT_MISS = 22;
 const PENALTY_SHOOTOUT_GOAL = 23;
 
 type ShootoutEventRow = Pick<Tables<'events'>, 'fixture_id' | 'minute' | 'participant_id' | 'type'>;
+type RpcError = Error | null;
+type RpcRequest<T> = PromiseLike<T> & {
+  abortSignal?: (signal: AbortSignal) => RpcRequest<T>;
+};
 
 function resolveRoundColumn(mode: MatchdayRoundMode): 'round' | 'name_round' {
   return mode === 'domestic_cup' ? 'name_round' : 'round';
@@ -85,6 +90,17 @@ function nowMs(): number {
     return performance.now!();
   }
   return Date.now();
+}
+
+function attachAbortSignal<T>(request: RpcRequest<T>, signal?: AbortSignal): RpcRequest<T> {
+  if (signal && typeof request.abortSignal === 'function') {
+    return request.abortSignal(signal);
+  }
+  return request;
+}
+
+function makeAbortError(): DOMException {
+  return new DOMException('Aborted', 'AbortError');
 }
 
 function resolveLocalDayWindow(nowISO?: string): { startISO: string; nextStartISO: string } | null {
@@ -247,6 +263,89 @@ export async function getRoundsByLeague(
     durationMs: Math.round(nowMs() - startedAt),
   });
   return out;
+}
+
+export async function getLeagueMatchday(
+  leagueId: string,
+  opt?: {
+    selectedRound?: string;
+    signal?: AbortSignal;
+    nowISO?: string;
+    client?: SupabaseClientType;
+    mode?: MatchdayRoundMode;
+  },
+): Promise<MatchdayReadModel> {
+  const startedAt = nowMs();
+  const mode = opt?.mode ?? 'classic';
+  if (opt?.signal?.aborted) {
+    track('Leagues.Matchday.Fetch.Timeout', {
+      scope: SCOPE,
+      what: 'readModel',
+      leagueId,
+      phase: 'start',
+      durationMs: Math.round(nowMs() - startedAt),
+    });
+    throw makeAbortError();
+  }
+
+  const supabase = getClientOrThrow(opt?.client);
+  const leagueIdNum = Number(leagueId);
+  if (!Number.isFinite(leagueIdNum)) {
+    return { rounds: [], defaultRound: null, selectedRound: null, fixtures: [] };
+  }
+
+  const dayWindow = resolveLocalDayWindow(opt?.nowISO);
+  const params = {
+    p_league_id: leagueIdNum,
+    p_selected_round: opt?.selectedRound?.trim() ? opt.selectedRound.trim() : null,
+    p_window_start: dayWindow?.startISO ?? null,
+    p_window_end: dayWindow?.nextStartISO ?? null,
+    p_mode: mode,
+  };
+
+  let request = supabase.rpc('get_league_matchday', params) as RpcRequest<{
+    data: unknown;
+    error: RpcError;
+  }>;
+  request = attachAbortSignal(request, opt?.signal);
+  const { data, error } = await request;
+
+  if (opt?.signal?.aborted) {
+    track('Leagues.Matchday.Fetch.Timeout', {
+      scope: SCOPE,
+      what: 'readModel',
+      leagueId,
+      phase: 'after-fetch',
+      durationMs: Math.round(nowMs() - startedAt),
+    });
+    throw makeAbortError();
+  }
+
+  if (error) {
+    logger.error(`${SCOPE}: read model rpc error`, error);
+    track('Leagues.Matchday.Fetch.Error', {
+      scope: SCOPE,
+      reason: 'readModel',
+      leagueId,
+      durationMs: Math.round(nowMs() - startedAt),
+    });
+    throw error;
+  }
+
+  const row = Array.isArray(data) ? data[0] : data;
+  const readModel = toMatchdayReadModel(row);
+
+  track('Leagues.Matchday.Fetch.Success', {
+    scope: SCOPE,
+    what: 'readModel',
+    leagueId,
+    selectedRound: readModel.selectedRound,
+    roundsCount: readModel.rounds.length,
+    fixturesCount: readModel.fixtures.length,
+    durationMs: Math.round(nowMs() - startedAt),
+  });
+
+  return readModel;
 }
 
 /**

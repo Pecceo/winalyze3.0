@@ -59,6 +59,37 @@ export type PlayerStat = ZInfer<typeof PlayerStatSchema>;
 
 export const PlayerStatListSchema = z.array(PlayerStatSchema);
 
+export const PlayerStatisticsDatasetRpcRowSchema = z.object({
+  category_key: PlayerCategoryFieldSchema,
+  row_rank: z.number().int().positive().nullable().optional(),
+  player_id: z.number().int().nullable().optional(),
+  player_name: z.string().nullable().optional(),
+  player_display_name: z.string().nullable().optional(),
+  country_id: z.number().int().nullable().optional(),
+  player_photo_url: z.string().nullable().optional(),
+  team_id: z.number().int().nullable().optional(),
+  team_name: z.string().nullable().optional(),
+  team_logo_url: z.string().nullable().optional(),
+  stat_value: z.number().nullable().optional(),
+  matches_played: z.number().int().nullable().optional(),
+  category_sample_count: z.number().int().nonnegative().nullable().optional(),
+  min_matches_blocked: z.boolean().nullable().optional(),
+});
+
+export type PlayerStatisticsDatasetRpcRow = ZInfer<typeof PlayerStatisticsDatasetRpcRowSchema>;
+export const PlayerStatisticsDatasetRpcRowsSchema = z.array(PlayerStatisticsDatasetRpcRowSchema);
+
+export const TeamCrossAverageRpcRowSchema = z.object({
+  team_id: z.number().int().positive(),
+  team_name: z.string().nullable().optional(),
+  team_logo_url: z.string().nullable().optional(),
+  sample_matches: z.number().int().nonnegative(),
+  crosses_avg: z.number(),
+});
+
+export type TeamCrossAverageRpcRow = ZInfer<typeof TeamCrossAverageRpcRowSchema>;
+export const TeamCrossAverageRpcRowsSchema = z.array(TeamCrossAverageRpcRowSchema);
+
 export const TeamStatSchema = z.object({
   id: z.string(),
   name: z.string(),

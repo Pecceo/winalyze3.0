@@ -52,3 +52,11 @@ export const FixtureSchema = z.object({
 });
 
 export type Fixture = ZInfer<typeof FixtureSchema>;
+
+export const MatchdayReadModelSchema = z.object({
+  rounds: z.array(RoundSchema),
+  defaultRound: RoundSchema.optional().nullable(),
+  selectedRound: RoundSchema.optional().nullable(),
+  fixtures: z.array(FixtureSchema),
+});
+export type MatchdayReadModel = ZInfer<typeof MatchdayReadModelSchema>;

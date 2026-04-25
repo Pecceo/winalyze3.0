@@ -71,13 +71,13 @@ export function buildTeamCompetitionScope(params: {
   options: TeamCompetitionOption[];
 }): TeamCompetitionScope {
   const { selectedCompetitionId, options } = params;
-  type NormalizedOption = { leagueId: number; seasonId: number | undefined };
+  type NormalizedOption = CompetitionPair;
   const normalizedOptions = options
     .map((option): NormalizedOption | null => {
       const leagueId = toPositiveNumber(option.leagueId);
       if (!leagueId) return null;
-      const seasonId = toPositiveNumber(option.seasonId) ?? undefined;
-      return { leagueId, seasonId };
+      const seasonId = toPositiveNumber(option.seasonId);
+      return seasonId ? { leagueId, seasonId } : { leagueId };
     })
     .filter((value): value is NormalizedOption => value !== null);
 

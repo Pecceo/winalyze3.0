@@ -119,10 +119,16 @@ function emptyProsCons(
   minutesAvg: number | null,
   emptyReason?: ProsConsEmptyReason,
 ) {
+  const meta = {
+    matches,
+    minutesAvg,
+    ...(emptyReason ? { emptyReason } : {}),
+  };
+
   return {
     pros: [],
     cons: [],
-    meta: { emptyReason, matches, minutesAvg },
+    meta,
   } satisfies ProsCons;
 }
 
@@ -1067,9 +1073,11 @@ export function useProsCons(
     pros,
     cons,
     meta: {
-      emptyReason: pros.length === 0 && cons.length === 0 ? 'no_signal' : undefined,
       matches,
       minutesAvg: minutes,
+      ...(pros.length === 0 && cons.length === 0
+        ? ({ emptyReason: 'no_signal' } satisfies Pick<ProsCons['meta'], 'emptyReason'>)
+        : {}),
     },
   };
 }

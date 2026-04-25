@@ -59,52 +59,56 @@ const normalizeLocale = () => {
   return 'en';
 };
 
-const POSITION_TRANSLATIONS: Record<
-  string,
-  Record<'it' | 'en' | 'de' | 'fr' | 'es' | 'pt', string>
-> = {
-  Goalkeeper: {
-    it: 'Portiere',
-    en: 'Goalkeeper',
-    de: 'Torwart',
-    fr: 'Gardien',
-    es: 'Portero',
-    pt: 'Goleiro',
-  },
-  Defender: {
-    it: 'Difensore',
-    en: 'Defender',
-    de: 'Verteidiger',
-    fr: 'Défenseur',
-    es: 'Defensa',
-    pt: 'Defensor',
-  },
-  Midfielder: {
-    it: 'Centrocampista',
-    en: 'Midfielder',
-    de: 'Mittelfeldspieler',
-    fr: 'Milieu',
-    es: 'Centrocampista',
-    pt: 'Meio-campista',
-  },
-  Attacker: {
-    it: 'Attaccante',
-    en: 'Attacker',
-    de: 'Angreifer',
-    fr: 'Attaquant',
-    es: 'Delantero',
-    pt: 'Atacante',
-  },
+type PositionTranslation = Record<'it' | 'en' | 'de' | 'fr' | 'es' | 'pt', string>;
+
+const GOALKEEPER_TRANSLATION: PositionTranslation = {
+  it: 'Portiere',
+  en: 'Goalkeeper',
+  de: 'Torwart',
+  fr: 'Gardien',
+  es: 'Portero',
+  pt: 'Goleiro',
 };
 
-const DETAILED_POSITION_TRANSLATIONS: Record<
-  string,
-  Record<'it' | 'en' | 'de' | 'fr' | 'es' | 'pt', string>
-> = {
-  Goalkeeper: POSITION_TRANSLATIONS.Goalkeeper,
-  Defender: POSITION_TRANSLATIONS.Defender,
-  Midfielder: POSITION_TRANSLATIONS.Midfielder,
-  Attacker: POSITION_TRANSLATIONS.Attacker,
+const DEFENDER_TRANSLATION: PositionTranslation = {
+  it: 'Difensore',
+  en: 'Defender',
+  de: 'Verteidiger',
+  fr: 'Défenseur',
+  es: 'Defensa',
+  pt: 'Defensor',
+};
+
+const MIDFIELDER_TRANSLATION: PositionTranslation = {
+  it: 'Centrocampista',
+  en: 'Midfielder',
+  de: 'Mittelfeldspieler',
+  fr: 'Milieu',
+  es: 'Centrocampista',
+  pt: 'Meio-campista',
+};
+
+const ATTACKER_TRANSLATION: PositionTranslation = {
+  it: 'Attaccante',
+  en: 'Attacker',
+  de: 'Angreifer',
+  fr: 'Attaquant',
+  es: 'Delantero',
+  pt: 'Atacante',
+};
+
+const POSITION_TRANSLATIONS: Record<string, PositionTranslation> = {
+  Goalkeeper: GOALKEEPER_TRANSLATION,
+  Defender: DEFENDER_TRANSLATION,
+  Midfielder: MIDFIELDER_TRANSLATION,
+  Attacker: ATTACKER_TRANSLATION,
+};
+
+const DETAILED_POSITION_TRANSLATIONS: Record<string, PositionTranslation> = {
+  Goalkeeper: GOALKEEPER_TRANSLATION,
+  Defender: DEFENDER_TRANSLATION,
+  Midfielder: MIDFIELDER_TRANSLATION,
+  Attacker: ATTACKER_TRANSLATION,
   'Left Back': {
     it: 'Terzino Sinistro',
     en: 'Left Back',

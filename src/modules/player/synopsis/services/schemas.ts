@@ -219,6 +219,38 @@ export const GeneralStatsSchema = z.object({
 });
 export type GeneralStats = ZInfer<typeof GeneralStatsSchema>;
 
+const parseObjectOrNull = (value: unknown) =>
+  value && typeof value === 'object' && !Array.isArray(value) ? value : null;
+const parseObjectOrUndefined = (value: unknown) =>
+  value && typeof value === 'object' && !Array.isArray(value) ? value : undefined;
+
+export const PlayerSynopsisSummaryMissingFlagsSchema = z.object({
+  overview: z.boolean().optional().default(false),
+  general_stats: z.boolean().optional().default(false),
+  season_stats: z.boolean().optional().default(false),
+});
+export type PlayerSynopsisSummaryMissingFlags = ZInfer<
+  typeof PlayerSynopsisSummaryMissingFlagsSchema
+>;
+
+export const PlayerSynopsisSummaryRpcRowSchema = z.object({
+  overview: z.preprocess(parseObjectOrNull, OverviewStatsSchema.nullable()),
+  general_stats: z.preprocess(parseObjectOrNull, GeneralStatsSchema.nullable()),
+  season_stats: z.preprocess(parseObjectOrNull, SeasonStatsSchema.nullable()),
+  sidelined_count: z.coerce.number().int().nonnegative().default(0),
+  used_season_fallback: z.boolean().optional().default(false),
+  missing_flags: z.preprocess(
+    parseObjectOrUndefined,
+    PlayerSynopsisSummaryMissingFlagsSchema.optional().default({
+      overview: false,
+      general_stats: false,
+      season_stats: false,
+    }),
+  ),
+});
+export type PlayerSynopsisSummaryRpcRow = ZInfer<typeof PlayerSynopsisSummaryRpcRowSchema>;
+export const PlayerSynopsisSummaryRpcRowsSchema = z.array(PlayerSynopsisSummaryRpcRowSchema);
+
 const LineupFixtureTeamSchema = z.object({
   id: z.coerce.number(),
   name: z

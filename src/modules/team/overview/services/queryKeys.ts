@@ -3,6 +3,8 @@
 // Responsabilità: Esporre chiavi consistenti per form, performance, leaders e insights.
 
 export const queryKeys = {
+  overview: (teamId: string, scopeKey: string, recentMatchLimit = 5) =>
+    ['team', 'overview', 'data', teamId, scopeKey, recentMatchLimit] as const,
   matches: (teamId: string, scopeKey: string, limit = 10) =>
     ['team', 'overview', 'matches', teamId, scopeKey, limit] as const,
   nextMatch: (teamId: string, scopeKey: string) =>
@@ -18,6 +20,7 @@ export const queryKeys = {
 };
 
 export type QueryKey =
+  | ReturnType<typeof queryKeys.overview>
   | ReturnType<typeof queryKeys.matches>
   | ReturnType<typeof queryKeys.nextMatch>
   | ReturnType<typeof queryKeys.form>

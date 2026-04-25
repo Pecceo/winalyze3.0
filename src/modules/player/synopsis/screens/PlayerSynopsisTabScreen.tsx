@@ -29,6 +29,9 @@ import { StatsCardsSkeleton } from '../components/StatsCardsSkeleton';
 import { SuperpowersList } from '../components/SuperpowersList';
 import { usePlayerSynopsis } from '../hooks/usePlayerSynopsis';
 import { psy, registerPlayerSynopsisI18n } from '../i18n/register';
+import { getPlayerSynopsisSummary } from '../services/getPlayerSynopsisSummary';
+import { getSuperpowers } from '../services/getSuperpowers';
+import { queryKeys } from '../services/queryKeys';
 
 // Schema Zod per validare i parametri della screen (guard locale)
 const ParamsSchema = z.object({
@@ -85,13 +88,15 @@ export function PlayerSynopsisTabScreen({
     if (!hasOverviewData || !seasonStats.data) {
       void (async () => {
         const id = normalizedPlayerId;
-        const { queryKeys } = await import('../services/queryKeys');
-        queryClient.prefetchQuery({ queryKey: queryKeys.overview(id, scopeKey) });
-        queryClient.prefetchQuery({ queryKey: queryKeys.generalStats(id, scopeKey) });
-        queryClient.prefetchQuery({ queryKey: queryKeys.seasonStats(id, scopeKey) });
-        queryClient.prefetchQuery({ queryKey: queryKeys.sidelinedCount(id, scopeKey) });
+        queryClient.prefetchQuery({
+          queryFn: ({ signal }) => getPlayerSynopsisSummary(id, competitionScope, signal),
+          queryKey: queryKeys.summary(id, scopeKey),
+        });
         if (superpowersEnabled) {
-          queryClient.prefetchQuery({ queryKey: queryKeys.superpowers(id, scopeKey) });
+          queryClient.prefetchQuery({
+            queryFn: ({ signal }) => getSuperpowers(id, competitionScope, signal),
+            queryKey: queryKeys.superpowers(id, scopeKey),
+          });
         }
       })();
     }
@@ -102,6 +107,7 @@ export function PlayerSynopsisTabScreen({
     queryClient,
     hasOverviewData,
     seasonStats.data,
+    competitionScope,
   ]);
 
   const isError = Boolean(error);
@@ -199,6 +205,11 @@ export function PlayerSynopsisTabScreen({
   const superpowersItems = Array.isArray(superpowers.data) ? superpowers.data : [];
   const ratingsLoading = ratings.isLoading && ratingsItems.length === 0;
   const superpowersLoading = superpowers.isLoading && superpowersItems.length === 0;
+  const superpowersInfoMessage = superpowersEnabled
+    ? superpowersLoading
+      ? psy('superpowers.loading', 'Sto analizzando i superpoteri…')
+      : null
+    : psy('superpowers.selectCompetition', 'Seleziona una competizione');
 
   // Render JSX
   return (
@@ -218,7 +229,9 @@ export function PlayerSynopsisTabScreen({
                 : psy('superpowers.selectCompetition', 'Seleziona una competizione')
             }
             error={Boolean(superpowers.error)}
-            onRetry={() => superpowers.refetch()}
+            onRetry={() => {
+              void superpowers.refetch();
+            }}
           />
           <PositionRatingsFieldSkeleton />
           <ProsCons data={{ pros: [], cons: [], meta: { matches: 0, minutesAvg: null } }} loading />
@@ -244,7 +257,9 @@ export function PlayerSynopsisTabScreen({
             <Text
               accessibilityRole="button"
               style={styles.retryLink}
-              onPress={() => overview.refetch?.()}
+              onPress={() => {
+                void overview.refetch?.();
+              }}
             >
               {t('common.retry', 'Riprova')}
             </Text>
@@ -256,15 +271,11 @@ export function PlayerSynopsisTabScreen({
         {/* Superpowers */}
         <SuperpowersList
           items={superpowersItems}
-          infoMessage={
-            superpowersEnabled
-              ? superpowersLoading
-                ? psy('superpowers.loading', 'Sto analizzando i superpoteri…')
-                : undefined
-              : psy('superpowers.selectCompetition', 'Seleziona una competizione')
-          }
           error={Boolean(superpowers.error)}
-          onRetry={() => superpowers.refetch()}
+          onRetry={() => {
+            void superpowers.refetch();
+          }}
+          {...(superpowersInfoMessage ? { infoMessage: superpowersInfoMessage } : {})}
         />
 
         {/* Field ratings */}
@@ -274,7 +285,9 @@ export function PlayerSynopsisTabScreen({
           <PositionRatingsField
             positions={positionMap}
             error={Boolean(ratings.error)}
-            onRetry={() => ratings.refetch?.()}
+            onRetry={() => {
+              void ratings.refetch?.();
+            }}
           />
         )}
 
@@ -283,7 +296,9 @@ export function PlayerSynopsisTabScreen({
           data={prosCons}
           loading={prosConsLoading}
           error={prosConsError}
-          onRetry={() => generalStats.refetch?.()}
+          onRetry={() => {
+            void generalStats.refetch?.();
+          }}
         />
 
         <View style={styles.spacer} />

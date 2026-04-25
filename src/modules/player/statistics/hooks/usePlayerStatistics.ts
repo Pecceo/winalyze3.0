@@ -56,7 +56,13 @@ export function usePlayerStatistics(
   const query = useQuery({
     queryKey: queryKeys.stats(playerId, filter, per90, scopeKey),
     queryFn: ({ signal }: { signal?: AbortSignal }) =>
-      getPlayerStats({ playerId, filter, per90, signal, competitionScope }),
+      getPlayerStats({
+        playerId,
+        filter,
+        per90,
+        ...(signal ? { signal } : {}),
+        ...(competitionScope ? { competitionScope } : {}),
+      }),
     // Cache strategy: dati poco dinamici → aumentiamo l'intervallo
     staleTime: 6 * 60 * 60 * 1000, // 6 ore
     gcTime: 24 * 60 * 60 * 1000, // 24 ore
@@ -87,7 +93,13 @@ export function usePlayerStatistics(
       queryClient.prefetchQuery({
         queryKey: key,
         queryFn: ({ signal }: { signal?: AbortSignal }) =>
-          getPlayerStats({ playerId, filter, per90: p, signal, competitionScope }),
+          getPlayerStats({
+            playerId,
+            filter,
+            per90: p,
+            ...(signal ? { signal } : {}),
+            ...(competitionScope ? { competitionScope } : {}),
+          }),
         staleTime: 6 * 60 * 60 * 1000,
       });
     });

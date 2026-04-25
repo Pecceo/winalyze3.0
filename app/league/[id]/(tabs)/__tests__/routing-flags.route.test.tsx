@@ -9,6 +9,8 @@ import ResearchRoute from '../research';
 const mockUseLeagueContext = jest.fn();
 const mockIsLeaguesQuotesEnabled = jest.fn();
 const mockIsLeaguesSearchEnabled = jest.fn();
+const mockIsLeaguesStandingsEnabled = jest.fn();
+const mockIsLeaguesTeamsEnabled = jest.fn();
 const mockUseSupabaseAuth = jest.fn();
 const mockIsMinorFromBirthDate = jest.fn();
 
@@ -23,6 +25,8 @@ jest.mock('@/app-lib/league/LeagueTabFrame', () => ({
 jest.mock('@/core/flags', () => ({
   isLeaguesQuotesEnabled: () => mockIsLeaguesQuotesEnabled(),
   isLeaguesSearchEnabled: () => mockIsLeaguesSearchEnabled(),
+  isLeaguesStandingsEnabled: () => mockIsLeaguesStandingsEnabled(),
+  isLeaguesTeamsEnabled: () => mockIsLeaguesTeamsEnabled(),
 }));
 
 jest.mock('@/core/auth/SupabaseAuthProvider', () => ({
@@ -150,6 +154,8 @@ describe('league routing flags', () => {
     });
     mockIsLeaguesQuotesEnabled.mockReturnValue(true);
     mockIsLeaguesSearchEnabled.mockReturnValue(true);
+    mockIsLeaguesStandingsEnabled.mockReturnValue(true);
+    mockIsLeaguesTeamsEnabled.mockReturnValue(true);
     mockUseSupabaseAuth.mockReturnValue({
       loading: false,
       user: { birthDate: '1990-01-01' },
@@ -157,14 +163,55 @@ describe('league routing flags', () => {
     mockIsMinorFromBirthDate.mockReturnValue(false);
   });
 
-  it('mounts visible tabs and keeps hidden league tabs out of the tabbar', () => {
+  it('mounts domestic league tabs in the tabbar', () => {
     const { getByTestId, getByText } = render(<LayoutRoute />);
 
+    expect(getByTestId('league.tab.standings')).toBeTruthy();
+    expect(getByText('Classifica')).toBeTruthy();
+    expect(getByTestId('league.tab.teams')).toBeTruthy();
+    expect(getByText('Squadre')).toBeTruthy();
+    expect(getByTestId('league.tab.research')).toBeTruthy();
+    expect(getByText('Ricerca')).toBeTruthy();
     expect(getByTestId('league.tab.quotes')).toBeTruthy();
     expect(getByText('Beta')).toBeTruthy();
-    expect(() => getByTestId('league.tab.research')).toThrow();
-    expect(() => getByTestId('league.tab.standings')).toThrow();
-    expect(() => getByTestId('league.tab.teams')).toThrow();
+  });
+
+  it('keeps standings, research, and teams out of the tabbar for domestic cups', () => {
+    mockUseLeagueContext.mockReturnValue({
+      leagueId: '24',
+      leagueData: {
+        name: 'Copa Del Rey',
+        subType: 'domestic_cup',
+        season: 2025,
+        backgroundColor: '#102A9C',
+        textColor: '#F0F3FF',
+      },
+    });
+
+    const { queryByTestId } = render(<LayoutRoute />);
+
+    expect(queryByTestId('league.tab.research')).toBeNull();
+    expect(queryByTestId('league.tab.standings')).toBeNull();
+    expect(queryByTestId('league.tab.teams')).toBeNull();
+    expect(queryByTestId('league.tab.quotes')).toBeTruthy();
+  });
+
+  it('keeps the tab navigator unmounted while the league type is loading', () => {
+    mockUseLeagueContext.mockReturnValue({
+      leagueId: '24',
+      loading: true,
+      leagueData: {
+        name: 'Caricamento...',
+        subType: null,
+      },
+    });
+
+    const { queryByTestId } = render(<LayoutRoute />);
+
+    expect(queryByTestId('league.tabs.layout')).toBeNull();
+    expect(queryByTestId('league.tab.standings')).toBeNull();
+    expect(queryByTestId('league.tab.research')).toBeNull();
+    expect(queryByTestId('league.tab.teams')).toBeNull();
   });
 
   it('omits the quotes tab when leagues_quotes is off', () => {
@@ -173,15 +220,17 @@ describe('league routing flags', () => {
     const { queryByTestId } = render(<LayoutRoute />);
 
     expect(queryByTestId('league.tab.quotes')).toBeNull();
-    expect(queryByTestId('league.tab.research')).toBeNull();
+    expect(queryByTestId('league.tab.research')).toBeTruthy();
   });
 
-  it('keeps the research tab hidden even when leagues_search is on', () => {
+  it('omits the research tab when leagues_search is off', () => {
     mockIsLeaguesSearchEnabled.mockReturnValue(false);
 
     const { queryByTestId } = render(<LayoutRoute />);
 
     expect(queryByTestId('league.tab.research')).toBeNull();
+    expect(queryByTestId('league.tab.standings')).toBeTruthy();
+    expect(queryByTestId('league.tab.teams')).toBeTruthy();
     expect(queryByTestId('league.tab.quotes')).toBeTruthy();
   });
 
@@ -195,7 +244,7 @@ describe('league routing flags', () => {
     const { queryByTestId } = render(<LayoutRoute />);
 
     expect(queryByTestId('league.tab.quotes')).toBeNull();
-    expect(queryByTestId('league.tab.research')).toBeNull();
+    expect(queryByTestId('league.tab.research')).toBeTruthy();
   });
 
   it('blocks direct quotes route access with a disabled fallback when leagues_quotes is off', () => {

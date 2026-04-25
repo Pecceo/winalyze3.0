@@ -21,7 +21,7 @@ import type { TPlayerFormMatch } from '../services/schemas';
 interface Props {
   playerId: string;
   teamId?: string | number | null | undefined;
-  competitionScope?: PlayerCompetitionScope;
+  competitionScope?: PlayerCompetitionScope | undefined;
 }
 
 export function PlayerFormTabScreen({ playerId, teamId, competitionScope }: Props) {

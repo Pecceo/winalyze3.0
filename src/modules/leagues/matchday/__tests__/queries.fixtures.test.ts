@@ -3,6 +3,7 @@
 
 import {
   getFixturesByLeagueAndRound,
+  getLeagueMatchday,
   getRoundsByLeague,
   type SupabaseClientType,
 } from '../services/queries';
@@ -106,5 +107,51 @@ describe('queries fixtures/rounds', () => {
     });
 
     expect(fixtures[0]?.penaltyShootout).toEqual({ homeScore: 1, awayScore: 2 });
+  });
+
+  it('getLeagueMatchday valida il read model RPC con rounds, default e shootout summary', async () => {
+    const rpc = jest.fn().mockResolvedValue({
+      data: [
+        {
+          rounds: ['Final'],
+          default_round: 'Final',
+          selected_round: 'Final',
+          fixtures: [
+            {
+              id: 19664693,
+              league_id: 570,
+              round: 'Final',
+              date: '2026-04-18T19:00:00.000Z',
+              status: 'FTP',
+              score_home: 2,
+              score_away: 2,
+              home_team: { id: 10, name: 'Atletico Madrid', logo: null },
+              away_team: { id: 11, name: 'Real Sociedad', logo: null },
+              referee_id: null,
+              referee: null,
+              penaltyShootout: { homeScore: 1, awayScore: 2 },
+            },
+          ],
+        },
+      ],
+      error: null,
+    });
+
+    const readModel = await getLeagueMatchday('570', {
+      client: { rpc } as unknown as SupabaseClientType,
+      mode: 'domestic_cup',
+      nowISO: '2026-04-18T10:00:00.000Z',
+    });
+
+    expect(rpc).toHaveBeenCalledWith('get_league_matchday', {
+      p_league_id: 570,
+      p_selected_round: null,
+      p_window_start: '2026-04-17T22:00:00.000Z',
+      p_window_end: '2026-04-18T22:00:00.000Z',
+      p_mode: 'domestic_cup',
+    });
+    expect(readModel.rounds).toEqual(['Final']);
+    expect(readModel.defaultRound).toBe('Final');
+    expect(readModel.fixtures[0]?.penaltyShootout).toEqual({ homeScore: 1, awayScore: 2 });
   });
 });

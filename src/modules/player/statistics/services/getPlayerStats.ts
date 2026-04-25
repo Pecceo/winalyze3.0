@@ -35,7 +35,7 @@ function getClientOrThrow(client?: SupabaseClientType) {
 async function fetchFromTable(options: {
   table: string;
   playerId: string | number;
-  competitionScope?: PlayerCompetitionScope;
+  competitionScope?: PlayerCompetitionScope | undefined;
   client?: SupabaseClientType;
 }) {
   const { table, playerId, competitionScope, client } = options;
@@ -92,7 +92,7 @@ function getWeight(matchesPlayed: unknown): number {
 
 function aggregateRows(
   rows: unknown,
-  competitionScope?: PlayerCompetitionScope,
+  competitionScope?: PlayerCompetitionScope | undefined,
 ): PlayerStatsRow | null {
   const rawRows = (Array.isArray(rows) ? rows : []) as PlayerStatsRawRow[];
   const scoped = filterRowsByPlayerCompetitionScopeWithFallback(
@@ -167,9 +167,9 @@ export async function getPlayerStats(params: {
   playerId: string | number;
   filter: FilterKey;
   per90: boolean;
-  competitionScope?: PlayerCompetitionScope;
   signal?: AbortSignal | undefined;
   client?: SupabaseClientType;
+  competitionScope?: PlayerCompetitionScope | undefined;
 }): Promise<PlayerStatsRow | null> {
   const { playerId, filter, per90, competitionScope, signal, client } = params;
   // Se la richiesta è già stata annullata, interrompi subito
@@ -192,7 +192,7 @@ export async function getPlayerStats(params: {
       const { data, error } = await fetchFromTable({
         table: per90Table,
         playerId,
-        competitionScope,
+        ...(competitionScope ? { competitionScope } : {}),
         ...(client ? { client } : {}),
       });
 
@@ -240,7 +240,7 @@ export async function getPlayerStats(params: {
     const { data: avgData, error: avgError } = await fetchFromTable({
       table: baseTable,
       playerId,
-      competitionScope,
+      ...(competitionScope ? { competitionScope } : {}),
       ...(client ? { client } : {}),
     });
 

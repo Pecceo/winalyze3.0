@@ -15,33 +15,30 @@ jest.mock('../i18n/register', () => ({
   },
 }));
 
-jest.mock('../services/getOverviewStats', () => ({
-  getOverviewStats: jest.fn().mockResolvedValue([
-    {
+jest.mock('../services/getPlayerSynopsisSummary', () => ({
+  getPlayerSynopsisSummary: jest.fn().mockResolvedValue({
+    overview: [
+      {
+        matches_played: 2,
+        minutes_played_avg: 90,
+        rating_avg: 6.8,
+        total_goals: 0,
+        total_assists: 0,
+        total_yellow_cards: 0,
+        total_red_cards: 0,
+      },
+    ],
+    generalStats: {
       matches_played: 2,
       minutes_played_avg: 90,
-      rating_avg: 6.8,
-      total_goals: 0,
-      total_assists: 0,
-      total_yellow_cards: 0,
-      total_red_cards: 0,
     },
-  ]),
+    seasonStats: null,
+    sidelinedCount: 0,
+    usedSeasonFallback: false,
+  }),
 }));
 jest.mock('../services/getDetailedStats', () => ({
   getDetailedStats: jest.fn().mockResolvedValue([{}]),
-}));
-jest.mock('../services/getGeneralStats', () => ({
-  getGeneralStats: jest.fn().mockResolvedValue({
-    matches_played: 2,
-    minutes_played_avg: 90,
-  }),
-}));
-jest.mock('../services/getSeasonStats', () => ({
-  getSeasonStats: jest.fn().mockResolvedValue(null),
-}));
-jest.mock('../services/getSidelinedCount', () => ({
-  getSidelinedCount: jest.fn().mockResolvedValue(0),
 }));
 jest.mock('../services/getSuperpowers', () => ({
   getSuperpowers: jest.fn().mockResolvedValue([]),

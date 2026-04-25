@@ -59,7 +59,7 @@ export default function LeagueDetailLayout() {
     backgroundColor: null as string | null,
     textColor: null as string | null,
   });
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(() => Boolean(leagueId && !hiddenLeague));
   const [fetchError, setFetchError] = useState<string | null>(null);
   const statusBarStyle = useMemo(() => {
     const candidate = normalizeHexColor(leagueData.backgroundColor);
@@ -72,7 +72,10 @@ export default function LeagueDetailLayout() {
 
   useEffect(() => {
     const fetchLeague = async () => {
-      if (!leagueId || !supabase) return;
+      if (!leagueId || !supabase) {
+        setIsLoading(false);
+        return;
+      }
       setIsLoading(true);
       setFetchError(null);
 

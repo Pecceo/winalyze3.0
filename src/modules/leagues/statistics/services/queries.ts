@@ -12,8 +12,10 @@ import { ls } from '../i18n/register';
 import { mapRawRowToPlayerStat, type RawRow } from './adapters';
 import {
   PlayerCategoryFieldSchema,
+  PlayerStatisticsDatasetRpcRowsSchema,
   PlayerStatSchema,
   PlayerStatListSchema,
+  TeamCrossAverageRpcRowsSchema,
   type PlayerStat,
   type CategoryField,
 } from './schemas';
@@ -23,12 +25,27 @@ const GK_POSITION_ID = 24;
 export const LEAGUE_STATISTICS_MIN_MATCHES = 5;
 const CURRENT_TEAM_CANDIDATE_LIMIT = 40;
 const MIN_MATCHES_EXEMPT_FIELDS = new Set<CategoryField>(['total_goals', 'total_assists']);
-const FINAL_STATUSES = ['FT', 'AET', 'PEN'] as const;
+
+type RpcResponse = { data?: unknown; error?: unknown };
+type RpcRequest<T> = PromiseLike<T> & {
+  abortSignal?: (signal: AbortSignal) => RpcRequest<T>;
+};
 
 export type StatisticsTeamMini = {
   id: string;
   logo: string | null;
   name: string;
+};
+
+export type LeaguePlayerStatisticsCategoryDataset = {
+  list: PlayerStat[];
+  minMatchesBlocked: boolean;
+  sampleCount: number;
+};
+
+export type LeaguePlayerStatisticsDatasetResult = {
+  categories: Partial<Record<CategoryField, LeaguePlayerStatisticsCategoryDataset>>;
+  failedCategories: CategoryField[];
 };
 
 export type StatisticsPerformanceTeamStats = {
@@ -83,6 +100,12 @@ function isAbortError(error: unknown): boolean {
   );
 }
 
+function makeAbortError() {
+  const error = new Error('AbortError');
+  (error as { name?: string }).name = 'AbortError';
+  return error;
+}
+
 function withAbortSignal<T>(query: T, signal?: AbortSignal): T {
   if (!signal) return query;
   const maybeAbortable = query as T & { abortSignal?: (nextSignal: AbortSignal) => T };
@@ -90,6 +113,13 @@ function withAbortSignal<T>(query: T, signal?: AbortSignal): T {
     return maybeAbortable.abortSignal(signal);
   }
   return query;
+}
+
+function attachAbortSignal<T>(request: RpcRequest<T>, signal?: AbortSignal): RpcRequest<T> {
+  if (signal && typeof request.abortSignal === 'function') {
+    return request.abortSignal(signal);
+  }
+  return request;
 }
 
 function isCurrentTeamRow(row: RawRow): boolean {
@@ -128,6 +158,51 @@ function normalizeTeamJoin(team: unknown): StatisticsTeamMini | null {
 
 function toSafeNumber(value: unknown): number {
   return toFiniteNumber(value) ?? 0;
+}
+
+function createEmptyPlayerStatisticsDataset(
+  categories: readonly CategoryField[],
+): LeaguePlayerStatisticsDatasetResult {
+  return {
+    categories: Object.fromEntries(
+      categories.map((field) => [
+        field,
+        {
+          list: [],
+          minMatchesBlocked: false,
+          sampleCount: 0,
+        } satisfies LeaguePlayerStatisticsCategoryDataset,
+      ]),
+    ) as Partial<Record<CategoryField, LeaguePlayerStatisticsCategoryDataset>>,
+    failedCategories: [],
+  };
+}
+
+function normalizePlayerStatList(field: CategoryField, mapped: PlayerStat[]): PlayerStat[] {
+  const safe = PlayerStatListSchema.safeParse(mapped);
+  if (safe.success) return mapped;
+
+  const valid: PlayerStat[] = [];
+  let invalidCount = 0;
+
+  mapped.forEach((item) => {
+    const parsed = PlayerStatSchema.safeParse(item);
+    if (parsed.success) valid.push(parsed.data);
+    else invalidCount += 1;
+  });
+
+  if (invalidCount > 0) {
+    track('Leagues.Statistics.Data.InvalidRow', {
+      scope: SCOPE,
+      field,
+      invalidCount,
+    });
+    logger.error(`[${SCOPE}] invalid player statistics rows discarded`, safe.error.flatten());
+  }
+
+  if (valid.length === 0) throw new Error('Invalid player statistics data');
+
+  return valid;
 }
 
 export async function fetchTeamPerformanceByLeague(params: {
@@ -286,22 +361,154 @@ export async function fetchStandingsByLeague(params: {
   }
 }
 
+export async function fetchLeaguePlayerStatisticsDataset(params: {
+  leagueId: string;
+  categories: CategoryField[];
+  limit: number;
+  minMatches?: number;
+  signal?: AbortSignal;
+  client?: SupabaseClientType;
+}): Promise<LeaguePlayerStatisticsDatasetResult> {
+  const {
+    leagueId,
+    categories,
+    limit,
+    minMatches = LEAGUE_STATISTICS_MIN_MATCHES,
+    signal,
+    client,
+  } = params;
+  const requestedCategories = Array.from(new Set(categories));
+  const emptyResult = createEmptyPlayerStatisticsDataset(requestedCategories);
+
+  if (requestedCategories.length === 0) return emptyResult;
+
+  const parsedCategories = PlayerCategoryFieldSchema.array().safeParse(requestedCategories);
+  if (!parsedCategories.success) {
+    logger.error(`[${SCOPE}.fetchLeaguePlayerStatisticsDataset] invalid categories`, {
+      categories: requestedCategories,
+    });
+    return emptyResult;
+  }
+
+  if (signal?.aborted) {
+    throw makeAbortError();
+  }
+
+  const supabase = getClientOrThrow(client);
+  const leagueIdNum = Number(leagueId);
+  if (!Number.isFinite(leagueIdNum)) return emptyResult;
+
+  try {
+    let request = supabase.rpc('get_league_player_statistics_dataset', {
+      p_league_id: leagueIdNum,
+      p_season_id: null,
+      p_categories: parsedCategories.data,
+      p_limit_count: Math.max(limit, 1),
+      p_min_matches: Math.max(minMatches, 0),
+    }) as RpcRequest<RpcResponse>;
+
+    request = attachAbortSignal(request, signal);
+    const { data, error } = await request;
+
+    if (signal?.aborted) {
+      throw makeAbortError();
+    }
+
+    if (error) {
+      logger.error(`[${SCOPE}.fetchLeaguePlayerStatisticsDataset] rpc error`, error);
+      throw error;
+    }
+
+    const safe = PlayerStatisticsDatasetRpcRowsSchema.safeParse(Array.isArray(data) ? data : []);
+    if (!safe.success) {
+      track('Leagues.Statistics.Dataset.SchemaDrift', {
+        scope: SCOPE,
+        requestedCategories,
+      });
+      logger.error(
+        `[${SCOPE}.fetchLeaguePlayerStatisticsDataset] invalid dataset payload`,
+        safe.error.flatten(),
+      );
+      throw new Error('Invalid player statistics dataset');
+    }
+
+    const categoriesMap = emptyResult.categories;
+    const seenCategories = new Set<CategoryField>();
+    safe.data.forEach((row) => {
+      const category = row.category_key;
+      if (!requestedCategories.includes(category)) return;
+
+      const current = categoriesMap[category] ?? {
+        list: [],
+        minMatchesBlocked: false,
+        sampleCount: 0,
+      };
+      seenCategories.add(category);
+      current.minMatchesBlocked ||= Boolean(row.min_matches_blocked);
+      current.sampleCount = Math.max(current.sampleCount, row.category_sample_count ?? 0);
+
+      if (row.player_id !== null && row.player_id !== undefined) {
+        current.list.push(
+          mapRawRowToPlayerStat(
+            {
+              player_id: row.player_id,
+              team_id: row.team_id ?? null,
+              [category]: row.stat_value ?? 0,
+              players: {
+                id: row.player_id,
+                name: row.player_name ?? null,
+                image_path: row.player_photo_url ?? null,
+                country_id: row.country_id ?? null,
+                display_name: row.player_display_name ?? null,
+              },
+              teams: {
+                id: row.team_id ?? null,
+                name: row.team_name ?? null,
+                logo: row.team_logo_url ?? null,
+              },
+            },
+            category,
+            {
+              unknownTeamLabel: ls('unknownTeam', 'Squadra Sconosciuta'),
+            },
+          ),
+        );
+      }
+
+      categoriesMap[category] = current;
+    });
+
+    requestedCategories.forEach((category) => {
+      const current = categoriesMap[category] ?? {
+        list: [],
+        minMatchesBlocked: false,
+        sampleCount: 0,
+      };
+      current.list = normalizePlayerStatList(category, current.list);
+      categoriesMap[category] = current;
+    });
+
+    return {
+      categories: categoriesMap,
+      failedCategories: requestedCategories.filter((category) => !seenCategories.has(category)),
+    };
+  } catch (err) {
+    if (signal?.aborted || isAbortError(err)) {
+      throw makeAbortError();
+    }
+    logger.error(`[${SCOPE}.fetchLeaguePlayerStatisticsDataset] error`, err);
+    throw err instanceof Error
+      ? err
+      : new Error('Impossibile caricare il dataset statistiche giocatori');
+  }
+}
+
 export type TeamCrossAverage = {
   sampleMatches: number;
   teamId: string;
+  teamLogo?: string;
+  teamName?: string;
   value: number;
-};
-
-type RawFixtureCrossRow = {
-  away_team_id?: number | string | null;
-  home_team_id?: number | string | null;
-  id?: number | string | null;
-};
-
-type RawMatchCrossRow = {
-  fixture_id?: number | string | null;
-  total_crosses_away?: number | string | null;
-  total_crosses_home?: number | string | null;
 };
 
 /**
@@ -421,33 +628,7 @@ export async function fetchPlayerStatsByCategory(params: {
       }),
     );
 
-    const safe = PlayerStatListSchema.safeParse(mapped);
-    if (safe.success) return mapped;
-
-    const valid: PlayerStat[] = [];
-    let invalidCount = 0;
-
-    mapped.forEach((item) => {
-      const parsed = PlayerStatSchema.safeParse(item);
-      if (parsed.success) valid.push(parsed.data);
-      else invalidCount += 1;
-    });
-
-    if (invalidCount > 0) {
-      track('Leagues.Statistics.Data.InvalidRow', {
-        scope: SCOPE,
-        field: resolvedField,
-        invalidCount,
-      });
-      logger.error(
-        `[${SCOPE}.fetchPlayerStatsByCategory] invalid rows discarded`,
-        safe.error.flatten(),
-      );
-    }
-
-    if (valid.length === 0) throw new Error('Invalid player statistics data');
-
-    return valid;
+    return normalizePlayerStatList(resolvedField, mapped);
   } catch (err) {
     if (signal?.aborted || isAbortError(err)) {
       return [];
@@ -537,95 +718,40 @@ export async function fetchTeamCrossAveragesByLeague(params: {
   if (!Number.isFinite(leagueIdNum)) return [];
 
   try {
-    const fixturesQuery = withAbortSignal(
-      supabase
-        .from('fixtures')
-        .select('id, home_team_id, away_team_id')
-        .eq('league_id', leagueIdNum)
-        .in('status', Array.from(FINAL_STATUSES)),
-      signal,
-    );
-    const { data: fixtureData, error: fixtureError } = await fixturesQuery;
+    let request = supabase.rpc('get_league_team_cross_averages', {
+      p_league_id: leagueIdNum,
+    }) as RpcRequest<RpcResponse>;
+
+    request = attachAbortSignal(request, signal);
+    const { data, error } = await request;
 
     if (signal?.aborted) return [];
 
-    if (fixtureError) {
-      logger.error(`[${SCOPE}.fetchTeamCrossAveragesByLeague] fixtures error`, fixtureError);
-      throw fixtureError;
+    if (error) {
+      logger.error(`[${SCOPE}.fetchTeamCrossAveragesByLeague] rpc error`, error);
+      throw error;
     }
 
-    const fixtures = (fixtureData ?? []) as RawFixtureCrossRow[];
-    const fixtureRows = fixtures
-      .map((row) => ({
-        fixtureId: toFiniteNumber(row.id),
-        homeTeamId: toFiniteNumber(row.home_team_id),
-        awayTeamId: toFiniteNumber(row.away_team_id),
-      }))
-      .filter(
-        (row): row is { fixtureId: number; homeTeamId: number; awayTeamId: number } =>
-          row.fixtureId !== null && row.homeTeamId !== null && row.awayTeamId !== null,
+    const safe = TeamCrossAverageRpcRowsSchema.safeParse(Array.isArray(data) ? data : []);
+    if (!safe.success) {
+      track('Leagues.Statistics.TeamCross.SchemaDrift', {
+        scope: SCOPE,
+        leagueId: leagueIdNum,
+      });
+      logger.error(
+        `[${SCOPE}.fetchTeamCrossAveragesByLeague] invalid team cross averages payload`,
+        safe.error.flatten(),
       );
-
-    if (fixtureRows.length === 0) return [];
-
-    const fixtureIds = fixtureRows.map((row) => row.fixtureId);
-    const fixtureById = new Map(
-      fixtureRows.map((row) => [
-        row.fixtureId,
-        { awayTeamId: row.awayTeamId, homeTeamId: row.homeTeamId },
-      ]),
-    );
-
-    const statsQuery = withAbortSignal(
-      supabase
-        .from('match_statistics')
-        .select('fixture_id, total_crosses_home, total_crosses_away')
-        .in('fixture_id', fixtureIds),
-      signal,
-    );
-    const { data: statsData, error: statsError } = await statsQuery;
-
-    if (signal?.aborted) return [];
-
-    if (statsError) {
-      logger.error(`[${SCOPE}.fetchTeamCrossAveragesByLeague] match stats error`, statsError);
-      throw statsError;
+      throw new Error('Invalid team cross averages dataset');
     }
 
-    const totals = new Map<number, { sampleMatches: number; sum: number }>();
-    const rows = (statsData ?? []) as RawMatchCrossRow[];
-
-    rows.forEach((row) => {
-      const fixtureId = toFiniteNumber(row.fixture_id);
-      if (fixtureId === null) return;
-
-      const teams = fixtureById.get(fixtureId);
-      if (!teams) return;
-
-      const homeCrosses = toFiniteNumber(row.total_crosses_home);
-      const awayCrosses = toFiniteNumber(row.total_crosses_away);
-
-      if (homeCrosses !== null) {
-        const current = totals.get(teams.homeTeamId) ?? { sampleMatches: 0, sum: 0 };
-        current.sum += homeCrosses;
-        current.sampleMatches += 1;
-        totals.set(teams.homeTeamId, current);
-      }
-
-      if (awayCrosses !== null) {
-        const current = totals.get(teams.awayTeamId) ?? { sampleMatches: 0, sum: 0 };
-        current.sum += awayCrosses;
-        current.sampleMatches += 1;
-        totals.set(teams.awayTeamId, current);
-      }
-    });
-
-    return Array.from(totals.entries())
-      .filter(([, total]) => total.sampleMatches > 0)
-      .map(([teamId, total]) => ({
-        teamId: String(teamId),
-        sampleMatches: total.sampleMatches,
-        value: total.sum / total.sampleMatches,
+    return safe.data
+      .map((row) => ({
+        teamId: String(row.team_id),
+        sampleMatches: row.sample_matches,
+        ...(row.team_logo_url ? { teamLogo: row.team_logo_url } : {}),
+        ...(row.team_name ? { teamName: row.team_name } : {}),
+        value: row.crosses_avg,
       }))
       .sort((a, b) => b.value - a.value);
   } catch (err) {

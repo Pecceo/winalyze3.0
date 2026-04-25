@@ -7,13 +7,12 @@ import { useQuery } from '@tanstack/react-query';
 
 import type { PlayerCompetitionScope } from '@/modules/player/common/competitionScope';
 
-import { getGeneralStats } from '../services/getGeneralStats';
-import { getOverviewStats } from '../services/getOverviewStats';
-import { getSeasonStats } from '../services/getSeasonStats';
-import { getSidelinedCount } from '../services/getSidelinedCount';
+import {
+  getPlayerSynopsisSummary,
+  type PlayerSynopsisSummary,
+} from '../services/getPlayerSynopsisSummary';
 import { getSuperpowers } from '../services/getSuperpowers';
 import { queryKeys } from '../services/queryKeys';
-import type { GeneralStats, OverviewStats, SeasonStats } from '../services/schemas';
 import { normalizeSynopsisRole } from '../utils/role';
 
 import {
@@ -31,45 +30,12 @@ export function usePlayerSynopsis(
   const scopeKey = competitionScope?.cacheKey ?? 'all:none';
   const superpowersEnabled = competitionScope ? competitionScope.mode === 'single' : true;
 
-  const overview = useQuery<OverviewStats[]>({
+  const summary = useQuery<PlayerSynopsisSummary>({
     enabled: !!playerId,
     gcTime: 24 * 60 * 60 * 1000,
     queryFn: ({ signal }: { signal?: AbortSignal }) =>
-      getOverviewStats(playerId, competitionScope, signal),
-    queryKey: queryKeys.overview(playerId, scopeKey),
-    refetchOnReconnect: true,
-    refetchOnWindowFocus: false,
-    staleTime: 20 * 60 * 1000,
-  });
-
-  const generalStats = useQuery<GeneralStats | null>({
-    enabled: !!playerId,
-    gcTime: 24 * 60 * 60 * 1000,
-    queryFn: ({ signal }: { signal?: AbortSignal }) =>
-      getGeneralStats(playerId, competitionScope, signal),
-    queryKey: queryKeys.generalStats(playerId, scopeKey),
-    refetchOnReconnect: true,
-    refetchOnWindowFocus: false,
-    staleTime: 20 * 60 * 1000,
-  });
-
-  const seasonStats = useQuery<SeasonStats | null>({
-    enabled: !!playerId,
-    gcTime: 24 * 60 * 60 * 1000,
-    queryFn: ({ signal }: { signal?: AbortSignal }) =>
-      getSeasonStats(playerId, competitionScope, signal),
-    queryKey: queryKeys.seasonStats(playerId, scopeKey),
-    refetchOnReconnect: true,
-    refetchOnWindowFocus: false,
-    staleTime: 20 * 60 * 1000,
-  });
-
-  const sidelined = useQuery<number>({
-    enabled: !!playerId,
-    gcTime: 24 * 60 * 60 * 1000,
-    queryFn: ({ signal }: { signal?: AbortSignal }) =>
-      getSidelinedCount(playerId, competitionScope, signal),
-    queryKey: queryKeys.sidelinedCount(playerId, scopeKey),
+      getPlayerSynopsisSummary(playerId, competitionScope, signal),
+    queryKey: queryKeys.summary(playerId, scopeKey),
     refetchOnReconnect: true,
     refetchOnWindowFocus: false,
     staleTime: 20 * 60 * 1000,
@@ -87,6 +53,22 @@ export function usePlayerSynopsis(
   });
 
   const ratings = usePositionRatings(playerId, competitionScope);
+  const overview = {
+    ...summary,
+    data: summary.data?.overview ?? [],
+  };
+  const generalStats = {
+    ...summary,
+    data: summary.data?.generalStats ?? null,
+  };
+  const seasonStats = {
+    ...summary,
+    data: summary.data?.seasonStats ?? null,
+  };
+  const sidelined = {
+    ...summary,
+    data: summary.data?.sidelinedCount ?? 0,
+  };
   const role = normalizeSynopsisRole(playerPositionName);
   const prosCons = useProsCons(generalStats.data ?? null, {
     sidelinedCount: typeof sidelined.data === 'number' ? sidelined.data : 0,
@@ -140,8 +122,8 @@ export function usePlayerSynopsis(
     prosCount: prosCons.pros.length,
     ratingsCount: (ratings.data ?? []).length,
     ratingsError: ratings.error,
-    seasonStatsError: seasonStats.error,
-    sidelinedError: sidelined.error,
+    seasonStatsError: summary.error,
+    sidelinedError: summary.error,
     superpowersError: superpowers.error,
   });
 

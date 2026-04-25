@@ -36,20 +36,6 @@ const TEMP_ENV = {
   TMP: TEMP_DIR,
 };
 
-const PATH_ALIAS_COMPILER_OPTIONS = {
-  skipLibCheck: true,
-  esModuleInterop: true,
-  baseUrl: '.',
-  paths: {
-    '@/core/*': ['src/core/*'],
-    '@/modules/*': ['src/modules/*'],
-    '@/shared/*': ['src/shared/*'],
-    '@/types/*': ['src/types/*'],
-    '@/src/*': ['src/*'],
-    '@/app/*': ['app/*'],
-  },
-};
-
 const EXACT_OPTIONAL_COMPILER_OPTIONS = {
   skipLibCheck: true,
   esModuleInterop: true,
@@ -462,6 +448,7 @@ const MODULES = {
         'src/core/i18n/**/*',
         'src/core/logger/**/*',
         'src/shared/list/**/*',
+        'src/types/**/*.d.ts',
       ],
       {
         compilerOptions: EXACT_OPTIONAL_COMPILER_OPTIONS,
@@ -622,7 +609,7 @@ function getJestArgs(config, force) {
 
 function printModuleList() {
   for (const moduleName of Object.keys(MODULES).sort()) {
-    console.log(moduleName);
+    process.stdout.write(`${moduleName}\n`);
   }
 }
 

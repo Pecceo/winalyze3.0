@@ -8,4 +8,6 @@ export type {
   GeneralStats,
   LineupRow,
   MatchRatingRow,
+  PlayerSynopsisSummaryRpcRow,
 } from '../services/schemas';
+export type { PlayerSynopsisSummary } from '../services/getPlayerSynopsisSummary';

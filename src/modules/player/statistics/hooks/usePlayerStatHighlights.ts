@@ -10,45 +10,25 @@ import { getSupabaseClient, mapSupabaseError, type SupabaseClientType } from '@/
 import type { PlayerCompetitionScope } from '@/modules/player/common/competitionScope';
 
 import { buildRankFields } from '../constants/statsConfig';
-import { TABLE_BY_FILTER, type FilterKey } from '../services/schemas';
+import { PlayerStatHighlightRankFactsSchema, type FilterKey } from '../services/schemas';
 import type { PlayerStatsRow, Suffix } from '../types';
 
 const TOP_LIMIT = 20;
 
 type RankField = { key: keyof PlayerStatsRow; direction: 'higher' | 'lower' };
 
-async function resolveStatsTable(params: {
-  baseTable: string;
-  per90: boolean;
-  signal?: AbortSignal;
-  client?: SupabaseClientType;
-}): Promise<string> {
-  const { baseTable, per90, signal, client } = params;
-  if (!per90) return baseTable;
-  const supabase = client ?? getSupabaseClient();
-  if (!supabase) return baseTable;
+type RpcResponse = {
+  data: unknown;
+  error: unknown;
+};
 
-  const per90Table = `${baseTable}_per90`;
-  try {
-    const fromUntyped = (t: string): unknown =>
-      (supabase as unknown as { from: (table: string) => unknown }).from(t);
-    const { error } = await (
-      fromUntyped(per90Table) as {
-        select: (cols: string) => { limit: (count: number) => Promise<{ error: unknown }> };
-      }
-    )
-      .select('player_id')
-      .limit(1);
-    if (signal?.aborted) return baseTable;
-    if (!error) return per90Table;
-    const mapped = mapSupabaseError(error as { code?: string; message?: string } | null);
-    if (mapped.code === 'relation-missing') return baseTable;
-    logger.warn('player.statistics.highlights', 'resolveStatsTable:error', mapped);
-    return baseTable;
-  } catch (err) {
-    logger.warn('player.statistics.highlights', 'resolveStatsTable:exception', err as Error);
-    return baseTable;
-  }
+type RpcClient = {
+  rpc: (fn: string, args: Record<string, unknown>) => Promise<RpcResponse>;
+};
+
+function resolveRpcClient(client: SupabaseClientType): RpcClient | null {
+  const rpc = (client as unknown as { rpc?: RpcClient['rpc'] }).rpc;
+  return typeof rpc === 'function' ? { rpc: rpc.bind(client) } : null;
 }
 
 async function fetchHighlightFields(params: {
@@ -65,81 +45,45 @@ async function fetchHighlightFields(params: {
   const supabase = client ?? getSupabaseClient();
   if (!supabase) return new Set();
 
-  const baseTable = TABLE_BY_FILTER[filter];
-  const table = await resolveStatsTable({
-    baseTable,
-    per90,
-    ...(signal ? { signal } : {}),
-    client: supabase,
+  if (signal?.aborted) return new Set();
+
+  const rpcClient = resolveRpcClient(supabase);
+  if (!rpcClient) {
+    throw new Error('Player.Statistics.Highlights.RpcUnavailable');
+  }
+
+  const { data, error } = await rpcClient.rpc('get_player_rank_facts', {
+    p_player_id: Number(playerId),
+    p_league_id: leagueId,
+    p_season_id: seasonId ?? null,
+    p_filter: filter,
+    p_per90: per90,
+    p_is_goalkeeper: fields.some((field) => String(field.key).startsWith('saves_')),
+    p_top_limit: TOP_LIMIT,
   });
 
   if (signal?.aborted) return new Set();
 
-  type RankQuery = {
-    eq: (col: string, value: number) => RankQuery;
-    not: (col: string, op: string, value: null) => RankQuery;
-    gt: (col: string, value: number) => RankQuery;
-    order: (col: string, opts: { ascending: boolean }) => RankQuery;
-    limit: (count: number) => Promise<{ data: unknown; error: unknown }>;
-  };
+  if (error) {
+    const mapped = mapSupabaseError(error as { code?: string; message?: string } | null);
+    logger.error('player.statistics.highlights', 'fetchHighlightFields:rpc:error', mapped);
+    throw error;
+  }
 
-  const fromUntyped = (t: string): unknown =>
-    (supabase as unknown as { from: (table: string) => unknown }).from(t);
+  const parsed = PlayerStatHighlightRankFactsSchema.safeParse(Array.isArray(data) ? data : []);
+  if (!parsed.success) {
+    logger.warn('player.statistics.highlights', 'fetchHighlightFields:rpc:invalid', parsed.error);
+    throw new Error('Player.Statistics.Highlights.RpcInvalid');
+  }
 
+  const requested = new Set(fields.map((field) => String(field.key)));
   const highlighted = new Set<keyof PlayerStatsRow>();
-
-  await Promise.all(
-    fields.map(async (field) => {
-      if (signal?.aborted) return;
-
-      const runRankQuery = async (applySeason: boolean) => {
-        let query = (
-          fromUntyped(table) as {
-            select: (cols: string) => RankQuery;
-          }
-        )
-          .select(`player_id,${String(field.key)}`)
-          .eq('league_id', leagueId)
-          .not(String(field.key), 'is', null);
-
-        if (applySeason && typeof seasonId === 'number') {
-          query = query.eq('season_id', seasonId);
-        }
-
-        if (field.direction === 'higher') {
-          query = query.gt(String(field.key), 0).order(String(field.key), { ascending: false });
-        } else {
-          query = query.order(String(field.key), { ascending: true });
-        }
-
-        const { data, error } = await query.limit(TOP_LIMIT);
-        const rows = Array.isArray(data) ? (data as Array<{ player_id?: string | number }>) : [];
-        return { rows, error };
-      };
-
-      const strict = await runRankQuery(true);
-      if (signal?.aborted) return;
-
-      if (strict.error) {
-        const mapped = mapSupabaseError(strict.error as { code?: string; message?: string } | null);
-        if (mapped.code === 'relation-missing') return;
-        logger.warn('player.statistics.highlights', 'fetchHighlightFields:error', mapped);
-        return;
-      }
-
-      let rows = strict.rows;
-      if (!rows.length && typeof seasonId === 'number') {
-        const seasonless = await runRankQuery(false);
-        if (signal?.aborted) return;
-        if (!seasonless.error) {
-          rows = seasonless.rows;
-        }
-      }
-
-      const isTop = rows.some((row) => String(row.player_id) === String(playerId));
-      if (isTop) highlighted.add(field.key);
-    }),
-  );
+  parsed.data.forEach((fact) => {
+    if (fact.player_id !== String(playerId)) return;
+    if (fact.rank > TOP_LIMIT) return;
+    if (!requested.has(fact.metric_key)) return;
+    highlighted.add(fact.metric_key as keyof PlayerStatsRow);
+  });
 
   return highlighted;
 }
@@ -150,7 +94,7 @@ export function usePlayerStatHighlights(params: {
   filter: FilterKey;
   per90: boolean;
   isGoalkeeper: boolean;
-  competitionScope?: PlayerCompetitionScope;
+  competitionScope?: PlayerCompetitionScope | undefined;
 }) {
   const { playerId, row, filter, per90, isGoalkeeper, competitionScope } = params;
   const singlePair = competitionScope?.mode === 'single' ? competitionScope.pairs[0] : null;

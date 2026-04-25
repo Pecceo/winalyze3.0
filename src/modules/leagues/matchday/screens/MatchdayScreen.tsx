@@ -27,7 +27,7 @@ import {
   MATCHDAY_DROPDOWN_TOP,
   MATCHDAY_DROPDOWN_WIDTH,
 } from '../constants/layout';
-import { useFixtures, useRounds, useDefaultRound } from '../hooks/useMatchdayMatches';
+import { useLeagueMatchdayReadModel } from '../hooks/useMatchdayMatches';
 import { md, registerMatchdayI18n } from '../i18n/register';
 
 export interface MatchdayScreenProps {
@@ -138,24 +138,23 @@ export function MatchdayScreen({ leagueId, isDomesticCup = false }: MatchdayScre
   }, [theme]);
 
   const queryMode = isDomesticCup ? 'domestic_cup' : 'classic';
-  const roundsQ = useRounds(leagueId, { enabled, mode: queryMode });
-  const defaultRoundQ = useDefaultRound(leagueId, { enabled, mode: queryMode });
-  const fixturesQ = useFixtures(leagueId, selectedRound, {
-    ...(enabled !== undefined ? { enabled } : {}),
+  const matchdayQ = useLeagueMatchdayReadModel(leagueId, selectedRound, {
+    enabled,
     mode: queryMode,
-    ...(roundsQ.data ? { roundsHint: roundsQ.data } : {}),
   });
+  const currentRound =
+    selectedRound || matchdayQ.data?.selectedRound || matchdayQ.data?.defaultRound || '';
+  const rounds = matchdayQ.data?.rounds ?? [];
+  const fixtures = matchdayQ.data?.fixtures ?? [];
 
   const { prevRound, nextRound } = useMemo(() => {
-    const rounds = (roundsQ.data ?? []).filter(
-      (round): round is string => typeof round === 'string',
-    );
-    const idx = rounds.indexOf(selectedRound);
+    const validRounds = rounds.filter((round): round is string => typeof round === 'string');
+    const idx = validRounds.indexOf(currentRound);
     return {
-      prevRound: idx > 0 ? rounds[idx - 1] : undefined,
-      nextRound: idx >= 0 && idx < rounds.length - 1 ? rounds[idx + 1] : undefined,
+      prevRound: idx > 0 ? validRounds[idx - 1] : undefined,
+      nextRound: idx >= 0 && idx < validRounds.length - 1 ? validRounds[idx + 1] : undefined,
     };
-  }, [roundsQ.data, selectedRound]);
+  }, [currentRound, rounds]);
 
   // Helper per etichetta coerente dei round: se numerico puro, prefissa "Giornata"
   const formatRoundLabel = (round: string) => {
@@ -164,27 +163,16 @@ export function MatchdayScreen({ leagueId, isDomesticCup = false }: MatchdayScre
 
   // Lista round da mostrare nel dropdown: mantiene l'ordine naturale.
   const displayedRounds = useMemo(() => {
-    return (roundsQ.data ?? []).filter((round): round is string => typeof round === 'string');
-  }, [roundsQ.data]);
+    return rounds.filter((round): round is string => typeof round === 'string');
+  }, [rounds]);
 
   // Stato di refreshing: fetching in corso ma non primo loading
   const refreshing = useMemo(() => {
-    const r = roundsQ.isFetching && !roundsQ.isLoading;
-    const d = defaultRoundQ.isFetching && !defaultRoundQ.isLoading;
-    const f = fixturesQ.isFetching && !fixturesQ.isLoading;
-    return Boolean(r || d || f);
-  }, [
-    roundsQ.isFetching,
-    roundsQ.isLoading,
-    defaultRoundQ.isFetching,
-    defaultRoundQ.isLoading,
-    fixturesQ.isFetching,
-    fixturesQ.isLoading,
-  ]);
+    return Boolean(matchdayQ.isFetching && !matchdayQ.isLoading);
+  }, [matchdayQ.isFetching, matchdayQ.isLoading]);
 
   const onRefresh = async () => {
-    // Refetch coordinato delle 3 query (il minimal QueryClient non espone cancel/invalidate)
-    await Promise.all([roundsQ.refetch(), defaultRoundQ.refetch(), fixturesQ.refetch()]);
+    await matchdayQ.refetch();
   };
 
   useEffect(() => {
@@ -198,29 +186,12 @@ export function MatchdayScreen({ leagueId, isDomesticCup = false }: MatchdayScre
     setShowDropdown(false);
   }, [leagueId]);
 
-  // 1) Preferisci round di default calcolato (prossima partita in programma)
-  // 2) Fallback: primo round disponibile
-  useEffect(() => {
-    if (selectedRound) return;
-
-    const preferred = defaultRoundQ.data;
-    if (typeof preferred === 'string' && preferred.trim()) {
-      setSelectedRound(preferred);
-      return;
-    }
-
-    if (!defaultRoundQ.isLoading && roundsQ.data && roundsQ.data.length > 0) {
-      const first = roundsQ.data.find((round) => typeof round === 'string' && round.trim());
-      if (typeof first === 'string') setSelectedRound((prev) => prev || first);
-    }
-  }, [defaultRoundQ.data, defaultRoundQ.isLoading, roundsQ.data, selectedRound]);
-
   if (!enabled) {
     return <AppEmptyState title={md('disabled', 'Feature temporaneamente disabilitata')} />;
   }
 
-  const roundLabel = selectedRound
-    ? formatRoundLabel(selectedRound)
+  const roundLabel = currentRound
+    ? formatRoundLabel(currentRound)
     : isDomesticCup
       ? md('selectRoundCup', 'Seleziona turno')
       : md('selectRound', 'Seleziona giornata');
@@ -287,7 +258,7 @@ export function MatchdayScreen({ leagueId, isDomesticCup = false }: MatchdayScre
         </Pressable>
       </View>
 
-      {showDropdown && roundsQ.data && (
+      {showDropdown && matchdayQ.data && (
         <View style={styles.dropdownOverlay} pointerEvents="box-none">
           <Pressable
             style={StyleSheet.absoluteFill}
@@ -313,12 +284,12 @@ export function MatchdayScreen({ leagueId, isDomesticCup = false }: MatchdayScre
                   }}
                   accessibilityRole="menuitem"
                   accessibilityLabel={md('selectRoundItem', 'Seleziona {{round}}', { round })}
-                  accessibilityState={{ selected: selectedRound === round }}
+                  accessibilityState={{ selected: currentRound === round }}
                   testID={`matchday.roundOption.${round}`}
                 >
                   <Text
                     style={
-                      selectedRound === round
+                      currentRound === round
                         ? styles.dropdownItemTextSelected
                         : styles.dropdownItemText
                     }
@@ -338,9 +309,9 @@ export function MatchdayScreen({ leagueId, isDomesticCup = false }: MatchdayScre
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       >
         <QueryState
-          isLoading={fixturesQ.isLoading}
-          error={fixturesQ.error ?? null}
-          isEmpty={!Array.isArray(fixturesQ.data) || fixturesQ.data.length === 0}
+          isLoading={matchdayQ.isLoading}
+          error={matchdayQ.error ?? null}
+          isEmpty={!Array.isArray(fixtures) || fixtures.length === 0}
           renderLoading={() => <LoadingState />}
           renderError={(error) => (
             <AppErrorState
@@ -354,9 +325,9 @@ export function MatchdayScreen({ leagueId, isDomesticCup = false }: MatchdayScre
           renderEmpty={() => (
             <AppEmptyState
               title={
-                selectedRound
+                currentRound
                   ? md('emptyForRound', 'Nessuna partita disponibile per la {{round}}', {
-                      round: formatRoundLabel(selectedRound),
+                      round: formatRoundLabel(currentRound),
                     })
                   : md('empty', 'Nessuna partita disponibile per questa giornata')
               }
@@ -364,9 +335,7 @@ export function MatchdayScreen({ leagueId, isDomesticCup = false }: MatchdayScre
           )}
         >
           <MatchdayMatches
-            matches={
-              fixturesQ.data as unknown as import('../components/MatchdayMatches').MatchMini[]
-            }
+            matches={fixtures as unknown as import('../components/MatchdayMatches').MatchMini[]}
             groupByDay={!isDomesticCup}
             highlightCompletedFinalWinner={isDomesticCup}
             showDateBeforeTime={isDomesticCup}

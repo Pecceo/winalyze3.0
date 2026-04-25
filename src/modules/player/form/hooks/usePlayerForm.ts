@@ -17,7 +17,7 @@ export function usePlayerForm({
 }: {
   playerId: string | number;
   teamId?: string | number | null | undefined;
-  competitionScope?: PlayerCompetitionScope;
+  competitionScope?: PlayerCompetitionScope | undefined;
   /** Opzionale: filtra i match alle ultime N settimane (UX: "nessun dato recente"). */
   filterRecentWeeks?: number;
 }) {

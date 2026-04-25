@@ -28,7 +28,7 @@ function createSupabaseClient(): SupabaseClientInstance {
         setItem: SecureAuthStorage.setItem,
         removeItem: SecureAuthStorage.removeItem,
       },
-      autoRefreshToken: true,
+      autoRefreshToken: false,
       persistSession: true,
       detectSessionInUrl: false,
       lock: processLock,

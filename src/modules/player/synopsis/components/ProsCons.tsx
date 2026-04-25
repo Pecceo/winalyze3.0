@@ -38,9 +38,9 @@ export function ProsCons({ data, loading = false, error = false, onRetry }: Prop
         expandedKeys={expandedKeys}
         loading={loading}
         error={error}
-        onRetry={onRetry}
         styles={styles}
         toggle={toggle}
+        {...(onRetry ? { onRetry } : {})}
       />
       <Section
         tone="con"
@@ -50,9 +50,9 @@ export function ProsCons({ data, loading = false, error = false, onRetry }: Prop
         expandedKeys={expandedKeys}
         loading={loading}
         error={error}
-        onRetry={onRetry}
         styles={styles}
         toggle={toggle}
+        {...(onRetry ? { onRetry } : {})}
       />
     </View>
   );

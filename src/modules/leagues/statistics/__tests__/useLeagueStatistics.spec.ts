@@ -46,14 +46,28 @@ afterEach(() => {
 
 describe('useLeagueStatistics', () => {
   it('returns top3 per category and success status', async () => {
-    jest.spyOn(svc, 'fetchPlayerStatsByCategory').mockImplementation(async ({ field }) => {
-      return [
-        createPlayer(field, 1),
-        createPlayer(field, 2),
-        createPlayer(field, 3),
-        createPlayer(field, 4),
-      ];
-    });
+    jest
+      .spyOn(svc, 'fetchLeaguePlayerStatisticsDataset')
+      .mockImplementation(async ({ categories }) => {
+        return {
+          categories: Object.fromEntries(
+            categories.map((field) => [
+              field,
+              {
+                list: [
+                  createPlayer(field, 1),
+                  createPlayer(field, 2),
+                  createPlayer(field, 3),
+                  createPlayer(field, 4),
+                ],
+                minMatchesBlocked: false,
+                sampleCount: 4,
+              },
+            ]),
+          ),
+          failedCategories: [],
+        };
+      });
 
     const { result } = renderHook(() => useLeagueStatistics('L1'), { wrapper });
     await waitFor(() => expect(result.current.loading).toBe(false));
@@ -70,12 +84,26 @@ describe('useLeagueStatistics', () => {
   });
 
   it('marks partial failures without losing healthy categories', async () => {
-    jest.spyOn(svc, 'fetchPlayerStatsByCategory').mockImplementation(async ({ field }) => {
-      if (field === 'shots_on_target_avg' || field === 'fouls_avg') {
-        throw new Error('Network');
-      }
-      return [createPlayer(field, 1), createPlayer(field, 2), createPlayer(field, 3)];
-    });
+    jest
+      .spyOn(svc, 'fetchLeaguePlayerStatisticsDataset')
+      .mockImplementation(async ({ categories }) => {
+        return {
+          categories: Object.fromEntries(
+            categories.map((field) => [
+              field,
+              {
+                list:
+                  field === 'shots_on_target_avg' || field === 'fouls_avg'
+                    ? []
+                    : [createPlayer(field, 1), createPlayer(field, 2), createPlayer(field, 3)],
+                minMatchesBlocked: false,
+                sampleCount: field === 'shots_on_target_avg' || field === 'fouls_avg' ? 0 : 3,
+              },
+            ]),
+          ),
+          failedCategories: ['shots_on_target_avg', 'fouls_avg'],
+        };
+      });
 
     const { result } = renderHook(() => useLeagueStatistics('L1'), { wrapper });
     await waitFor(() => expect(result.current.loading).toBe(false));
@@ -89,15 +117,23 @@ describe('useLeagueStatistics', () => {
   });
 
   it('tracks categories blocked by the minimum matches rule', async () => {
-    jest.spyOn(svc, 'fetchPlayerStatsByCategory').mockImplementation(async ({ field }) => {
-      if (field === 'rating_avg') {
-        return [];
-      }
-      return [createPlayer(field, 1)];
-    });
     jest
-      .spyOn(svc, 'hasPlayerStatsBelowMinimumMatches')
-      .mockImplementation(async ({ field }) => field === 'rating_avg');
+      .spyOn(svc, 'fetchLeaguePlayerStatisticsDataset')
+      .mockImplementation(async ({ categories }) => {
+        return {
+          categories: Object.fromEntries(
+            categories.map((field) => [
+              field,
+              {
+                list: field === 'rating_avg' ? [] : [createPlayer(field, 1)],
+                minMatchesBlocked: field === 'rating_avg',
+                sampleCount: field === 'rating_avg' ? 0 : 1,
+              },
+            ]),
+          ),
+          failedCategories: [],
+        };
+      });
 
     const { result } = renderHook(() => useLeagueStatistics('L1'), { wrapper });
     await waitFor(() => expect(result.current.loading).toBe(false));
@@ -108,13 +144,13 @@ describe('useLeagueStatistics', () => {
   });
 
   it('returns full-error when every category fails', async () => {
-    jest.spyOn(svc, 'fetchPlayerStatsByCategory').mockRejectedValue(new Error('boom'));
+    jest.spyOn(svc, 'fetchLeaguePlayerStatisticsDataset').mockRejectedValue(new Error('boom'));
 
     const { result } = renderHook(() => useLeagueStatistics('L1'), { wrapper });
     await waitFor(() => expect(result.current.loading).toBe(false));
 
     expect(result.current.status).toBe('full-error');
     expect(result.current.error).toBeInstanceOf(Error);
-    expect(result.current.failedCategories.length).toBeGreaterThan(0);
+    expect(result.current.failedCategories).toEqual([]);
   });
 });

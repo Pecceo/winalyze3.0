@@ -6,31 +6,10 @@ import { buildRankFields } from '../constants/statsConfig';
 import { usePlayerStatHighlights } from '../hooks/usePlayerStatHighlights';
 import type { PlayerStatsRow } from '../types';
 
-type MockBuilder = {
-  eq: jest.MockedFunction<() => MockBuilder>;
-  not: jest.MockedFunction<() => MockBuilder>;
-  gt: jest.MockedFunction<() => MockBuilder>;
-  order: jest.MockedFunction<() => MockBuilder>;
-  limit: jest.MockedFunction<() => Promise<{ data: Array<{ player_id: number }>; error: null }>>;
-};
-
-const mockBuilder: MockBuilder = {
-  eq: jest.fn(),
-  not: jest.fn(),
-  gt: jest.fn(),
-  order: jest.fn(),
-  limit: jest.fn(async () => ({ data: [{ player_id: 1 }], error: null })),
-};
-
-mockBuilder.eq.mockImplementation(() => mockBuilder);
-mockBuilder.not.mockImplementation(() => mockBuilder);
-mockBuilder.gt.mockImplementation(() => mockBuilder);
-mockBuilder.order.mockImplementation(() => mockBuilder);
-const mockSelect = jest.fn(() => mockBuilder);
-const mockFrom = jest.fn(() => ({ select: mockSelect }));
+const mockRpc = jest.fn();
 
 jest.mock('@/core/supabase', () => ({
-  getSupabaseClient: () => ({ from: mockFrom }),
+  getSupabaseClient: () => ({ rpc: mockRpc }),
   mapSupabaseError: () => ({}),
 }));
 
@@ -49,6 +28,21 @@ function createWrapper() {
 describe('usePlayerStatHighlights', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockRpc.mockResolvedValue({
+      data: buildRankFields('_avg', false).map((field) => ({
+        player_id: 1,
+        league_id: 10,
+        season_id: 2024,
+        metric_key: String(field.key),
+        value: 1,
+        rank: 1,
+        sample_size: 50,
+        is_goalkeeper_metric: false,
+        direction: field.direction,
+        scope: 'single',
+      })),
+      error: null,
+    });
   });
 
   it('returns empty set when league_id is missing', () => {
@@ -84,6 +78,16 @@ describe('usePlayerStatHighlights', () => {
     );
 
     await waitFor(() => expect(result.current.highlightedKeys).toEqual(expected));
+    expect(mockRpc).toHaveBeenCalledTimes(1);
+    expect(mockRpc).toHaveBeenCalledWith('get_player_rank_facts', {
+      p_player_id: 1,
+      p_league_id: 10,
+      p_season_id: 2024,
+      p_filter: 'all',
+      p_per90: false,
+      p_is_goalkeeper: false,
+      p_top_limit: 20,
+    });
   });
 
   it('disables highlights in all-competitions scope', async () => {

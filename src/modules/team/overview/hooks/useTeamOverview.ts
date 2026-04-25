@@ -1,7 +1,7 @@
 // File: src/modules/team/overview/hooks/useTeamOverview.ts
 // File: src/modules/team/overview/hooks/useTeamOverview.ts
-// Descrizione: Hook orchestratore per forma, highlight performance, leader giocatori e insights. Usa TanStack Query con policy specifiche.
-// Responsabilità: Coordinare fetch paralleli (form, performance, leaders, insights) e fornire API unica con refetch.
+// Descrizione: Hook orchestratore per forma, performance, leader e insights via read model SQL unico.
+// Responsabilità: Caricare la panoramica principale con una query dati, derivare la form e fornire API unica con refetch.
 // Utilizzo: import { useTeamOverview } from '@/modules/team/overview';
 
 import { useQuery } from '@tanstack/react-query';
@@ -10,19 +10,9 @@ import { useMemo } from 'react';
 import type { TeamCompetitionScope } from '@/modules/team/common/competitionScope';
 
 // Import componenti/moduli interni
-import { getPerformanceHighlights } from '../services/getPerformanceHighlights';
-import { getTeamInsights } from '../services/getTeamInsights';
-import { getTeamLeaders } from '../services/getTeamLeaders';
-import { getTeamMatches } from '../services/getTeamMatches';
+import { getTeamOverview, type TeamOverviewData } from '../services/getTeamOverview';
 import { queryKeys } from '../services/queryKeys';
-import type {
-  FixtureRow,
-  FormSummary,
-  InsightItem,
-  PerformanceHighlight,
-  PlayerLeader,
-  PlayerLeaders,
-} from '../types';
+import type { FixtureRow, FormSummary, PlayerLeader, PlayerLeaders } from '../types';
 
 function computeFormSummary(matches: FixtureRow[], teamId?: string): FormSummary {
   if (!teamId) return { results: [], wins: 0, draws: 0, losses: 0 };
@@ -59,46 +49,30 @@ export function useTeamOverview(
   const enabledTeam = Boolean(teamId);
   const enabledSingleCompetition = enabledTeam && competitionScope?.mode === 'single';
   const scopeKey = competitionScope?.cacheKey ?? 'all:none';
+  const recentMatchLimit = 5;
 
-  const matchesQ = useQuery<FixtureRow[]>({
-    queryKey: queryKeys.form(teamId ?? 'none', scopeKey),
-    queryFn: () => getTeamMatches(String(teamId), competitionScope, 5),
+  const overviewQ = useQuery<TeamOverviewData>({
+    queryKey: queryKeys.overview(teamId ?? 'none', scopeKey, recentMatchLimit),
+    queryFn: ({ signal }) =>
+      getTeamOverview({
+        teamId: String(teamId),
+        teamName,
+        competitionScope,
+        recentMatchLimit,
+        ...(signal ? { signal } : {}),
+      }),
     enabled: enabledTeam,
     staleTime: 60 * 1000, // 60s
-    gcTime: 10 * 60 * 1000, // 10m
-  });
-
-  const performanceQ = useQuery<PerformanceHighlight[]>({
-    queryKey: queryKeys.performance(teamId ?? 'none', scopeKey),
-    queryFn: () => getPerformanceHighlights(String(teamId), competitionScope),
-    enabled: enabledSingleCompetition,
-    staleTime: 5 * 60 * 1000, // 5m
-    gcTime: 30 * 60 * 1000, // 30m
-  });
-
-  const leadersQ = useQuery<PlayerLeader[]>({
-    queryKey: queryKeys.leaders(teamId ?? 'none', scopeKey),
-    queryFn: () => getTeamLeaders(String(teamId), competitionScope),
-    enabled: enabledTeam,
-    staleTime: 5 * 60 * 1000, // 5m
-    gcTime: 30 * 60 * 1000, // 30m
-  });
-
-  const insightsQ = useQuery<InsightItem[]>({
-    queryKey: queryKeys.insights(teamId ?? 'none', scopeKey),
-    queryFn: () => getTeamInsights(String(teamId), teamName, competitionScope),
-    enabled: enabledTeam,
-    staleTime: 5 * 60 * 1000, // 5m
     gcTime: 30 * 60 * 1000, // 30m
   });
 
   const form = useMemo(
-    () => computeFormSummary(matchesQ.data ?? [], teamId),
-    [matchesQ.data, teamId],
+    () => computeFormSummary(overviewQ.data?.recentMatches ?? [], teamId),
+    [overviewQ.data?.recentMatches, teamId],
   );
 
   const leaders = useMemo<PlayerLeaders>(() => {
-    const data = leadersQ.data ?? [];
+    const data = overviewQ.data?.leaders ?? [];
     const pick = (metric: 'goals' | 'assists' | 'rating') =>
       data.find((l: PlayerLeader) => l.metric === metric) ?? null;
     return {
@@ -106,27 +80,21 @@ export function useTeamOverview(
       assists: pick('assists'),
       rating: pick('rating'),
     };
-  }, [leadersQ.data]);
+  }, [overviewQ.data?.leaders]);
 
-  const loading =
-    matchesQ.isLoading || performanceQ.isLoading || leadersQ.isLoading || insightsQ.isLoading;
-  const error = matchesQ.error || performanceQ.error || leadersQ.error || insightsQ.error || null;
+  const loading = overviewQ.isLoading;
+  const error = overviewQ.error ?? null;
 
   return {
     loading,
     error: error as Error | null,
     form,
-    performanceHighlights: performanceQ.data ?? [],
+    performanceHighlights: overviewQ.data?.performanceHighlights ?? [],
     leaders,
-    insights: insightsQ.data ?? [],
+    insights: overviewQ.data?.insights ?? [],
     performanceEnabled: enabledSingleCompetition,
     refetchAll: async () => {
-      await Promise.all([
-        matchesQ.refetch(),
-        performanceQ.refetch(),
-        leadersQ.refetch(),
-        insightsQ.refetch(),
-      ]);
+      await overviewQ.refetch();
     },
   } as const;
 }

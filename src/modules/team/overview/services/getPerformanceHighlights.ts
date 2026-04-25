@@ -5,82 +5,21 @@
 
 import { logger } from '@/core/logger/logger';
 import { getSupabaseClient, type SupabaseClientType } from '@/core/supabase';
-import type { TeamStats } from '@/modules/leagues/performance/services/schemas';
 import type { TeamCompetitionScope } from '@/modules/team/common/competitionScope';
 
-import { to } from '../i18n/register';
 import type { PerformanceHighlight } from '../types';
 
-type PerformanceField = {
-  key: keyof TeamStats;
-  format: 'percent' | 'number';
-  label: string;
-};
-
-type PerformanceStatKey =
-  | 'avg_possession'
-  | 'avg_shots_for'
-  | 'avg_shots_against'
-  | 'avg_shots_on_target_for'
-  | 'avg_corners_for'
-  | 'avg_fouls_for'
-  | 'avg_yellow_cards_for'
-  | 'avg_red_cards_for';
+import { getPerformanceFields, type PerformanceStatKey } from './teamOverviewFacts';
 
 type PerformanceStatsRow = {
   team_id: string;
   league_id: string;
-} & Record<PerformanceStatKey, number>;
+} & Record<ReturnType<typeof getPerformanceFields>[number]['key'], number>;
 
 type PerformanceQueryRow = {
   team_id?: unknown;
   league_id?: unknown;
-} & Partial<Record<PerformanceStatKey, unknown>>;
-
-function getPerformanceFields(): Array<PerformanceField & { key: PerformanceStatKey }> {
-  return [
-    {
-      key: 'avg_possession',
-      format: 'percent',
-      label: to('performance.labels.possession', 'Possesso palla (%)'),
-    },
-    {
-      key: 'avg_shots_for',
-      format: 'number',
-      label: to('performance.labels.shotsFor', 'Tiri effettuati'),
-    },
-    {
-      key: 'avg_shots_against',
-      format: 'number',
-      label: to('performance.labels.shotsAgainst', 'Tiri subiti'),
-    },
-    {
-      key: 'avg_shots_on_target_for',
-      format: 'number',
-      label: to('performance.labels.shotsOnFor', 'Tiri in porta effettuati'),
-    },
-    {
-      key: 'avg_corners_for',
-      format: 'number',
-      label: to('performance.labels.cornersFor', "Calci d'angolo"),
-    },
-    {
-      key: 'avg_fouls_for',
-      format: 'number',
-      label: to('performance.labels.foulsFor', 'Falli commessi'),
-    },
-    {
-      key: 'avg_yellow_cards_for',
-      format: 'number',
-      label: to('performance.labels.yellowFor', 'Gialli ricevuti'),
-    },
-    {
-      key: 'avg_red_cards_for',
-      format: 'number',
-      label: to('performance.labels.redFor', 'Rossi ricevuti'),
-    },
-  ];
-}
+} & Partial<Record<ReturnType<typeof getPerformanceFields>[number]['key'], unknown>>;
 
 export async function getPerformanceHighlights(
   teamId: string,

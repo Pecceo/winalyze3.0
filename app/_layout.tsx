@@ -43,7 +43,7 @@ function InitialLayout() {
     isLoading,
     isSignedIn: auth.isSignedIn,
   });
-  useSupabaseAutoRefresh();
+  useSupabaseAutoRefresh({ enabled: isLoaded && auth.isSignedIn });
   useBiometricPrompt({ auth, isLoaded, isLoading });
 
   if (!fontsLoaded || isLoading || !isLoaded) {

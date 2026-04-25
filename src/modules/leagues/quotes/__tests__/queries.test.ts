@@ -47,31 +47,21 @@ describe('quotes/services/queries', () => {
       );
     });
 
-    it('returns non-final league fixtures sourced from premium_odds and sorted by date', async () => {
-      const oddsRefsResult = createQuery({
-        data: [{ fixture_id: 10 }, { fixture_id: 11 }, { fixture_id: 12 }],
-        error: null,
-      });
-
-      const fixturesResult = createQuery({
+    it('returns open league fixtures with odds sorted by date', async () => {
+      const rpc = jest.fn().mockResolvedValue({
         data: [
-          {
-            id: 10,
-            league_id: 1,
-            date: '2026-03-10T20:00:00.000Z',
-            round: '25',
-            status: 'FT',
-            home_team: { id: 1, name: 'Home A', logo: null },
-            away_team: { id: 2, name: 'Away A', logo: null },
-          },
           {
             id: 12,
             league_id: 1,
             date: '2026-03-18T20:00:00.000Z',
             round: '26',
             status: 'DA GIOCARE',
-            home_team: { id: 5, name: 'Home C', logo: null },
-            away_team: { id: 6, name: 'Away C', logo: null },
+            home_team_id: 5,
+            home_team_name: 'Home C',
+            home_team_logo: null,
+            away_team_id: 6,
+            away_team_name: 'Away C',
+            away_team_logo: null,
           },
           {
             id: 11,
@@ -79,85 +69,30 @@ describe('quotes/services/queries', () => {
             date: '2026-03-12T20:00:00.000Z',
             round: '25',
             status: 'NS',
-            home_team: { id: 3, name: 'Home B', logo: null },
-            away_team: { id: 4, name: 'Away B', logo: null },
+            home_team_id: 3,
+            home_team_name: 'Home B',
+            home_team_logo: null,
+            away_team_id: 4,
+            away_team_name: 'Away B',
+            away_team_logo: null,
           },
         ],
         error: null,
       });
 
-      const client = {
-        from: jest.fn((table: string) => {
-          if (table === 'premium_odds') return oddsRefsResult;
-          if (table === 'fixtures') return fixturesResult;
-          throw new Error(`Unexpected table: ${table}`);
-        }),
-      } as unknown as SupabaseClientType;
+      const client = { rpc } as unknown as SupabaseClientType;
 
       const result = await getUpcomingMatchesForNextRound('1', client);
 
       expect(result.map((f) => f.id)).toEqual(['11', '12']);
-    });
-
-    it('keeps current round remaining fixtures even if one match is already FT', async () => {
-      const oddsRefsResult = createQuery({
-        data: [{ fixture_id: 20 }, { fixture_id: 21 }, { fixture_id: 22 }],
-        error: null,
+      expect(rpc).toHaveBeenCalledWith('get_league_open_fixtures_with_odds', {
+        p_league_id: 1,
+        p_limit_count: null,
       });
-
-      const fixturesResult = createQuery({
-        data: [
-          {
-            id: 20,
-            league_id: 1,
-            date: '2026-03-14T20:00:00.000Z',
-            round: '27',
-            status: 'FT',
-            home_team: { id: 1, name: 'Home A', logo: null },
-            away_team: { id: 2, name: 'Away A', logo: null },
-          },
-          {
-            id: 21,
-            league_id: 1,
-            date: '2026-03-15T20:00:00.000Z',
-            round: '27',
-            status: 'DA GIOCARE',
-            home_team: { id: 3, name: 'Home B', logo: null },
-            away_team: { id: 4, name: 'Away B', logo: null },
-          },
-          {
-            id: 22,
-            league_id: 1,
-            date: '2026-03-16T20:00:00.000Z',
-            round: '27',
-            status: 'DA GIOCARE',
-            home_team: { id: 5, name: 'Home C', logo: null },
-            away_team: { id: 6, name: 'Away C', logo: null },
-          },
-        ],
-        error: null,
-      });
-
-      const client = {
-        from: jest.fn((table: string) => {
-          if (table === 'premium_odds') return oddsRefsResult;
-          if (table === 'fixtures') return fixturesResult;
-          throw new Error(`Unexpected table: ${table}`);
-        }),
-      } as unknown as SupabaseClientType;
-
-      const result = await getUpcomingMatchesForNextRound('1', client);
-
-      expect(result.map((f) => f.id)).toEqual(['21', '22']);
     });
 
     it('accepts nullable fixture round and status payloads', async () => {
-      const oddsRefsResult = createQuery({
-        data: [{ fixture_id: 30 }],
-        error: null,
-      });
-
-      const fixturesResult = createQuery({
+      const rpc = jest.fn().mockResolvedValue({
         data: [
           {
             id: 30,
@@ -165,20 +100,18 @@ describe('quotes/services/queries', () => {
             date: '2026-03-10T20:00:00.000Z',
             round: null,
             status: null,
-            home_team: { id: 1, name: 'Home A', logo: null },
-            away_team: { id: 2, name: 'Away A', logo: null },
+            home_team_id: 1,
+            home_team_name: 'Home A',
+            home_team_logo: null,
+            away_team_id: 2,
+            away_team_name: 'Away A',
+            away_team_logo: null,
           },
         ],
         error: null,
       });
 
-      const client = {
-        from: jest.fn((table: string) => {
-          if (table === 'premium_odds') return oddsRefsResult;
-          if (table === 'fixtures') return fixturesResult;
-          throw new Error(`Unexpected table: ${table}`);
-        }),
-      } as unknown as SupabaseClientType;
+      const client = { rpc } as unknown as SupabaseClientType;
 
       const result = await getUpcomingMatchesForNextRound('1', client);
 
@@ -187,94 +120,28 @@ describe('quotes/services/queries', () => {
       expect(result[0]?.status).toBe('NS');
     });
 
-    it('returns empty when premium_odds has no fixture refs', async () => {
-      const oddsRefsResult = createQuery({ data: [], error: null });
-      const fixturesResult = createQuery({
-        data: [
-          {
-            id: 10,
-            league_id: 1,
-            date: '2026-03-10T20:00:00.000Z',
-            round: '25',
-            status: 'DA GIOCARE',
-            home_team: { id: 1, name: 'Home A', logo: null },
-            away_team: { id: 2, name: 'Away A', logo: null },
-          },
-        ],
-        error: null,
-      });
-
-      const client = {
-        from: jest.fn((table: string) => {
-          if (table === 'fixtures') return fixturesResult;
-          if (table === 'premium_odds') return oddsRefsResult;
-          throw new Error(`Unexpected table: ${table}`);
-        }),
-      } as unknown as SupabaseClientType;
+    it('returns empty when the RPC has no fixtures', async () => {
+      const rpc = jest.fn().mockResolvedValue({ data: [], error: null });
+      const client = { rpc } as unknown as SupabaseClientType;
 
       const result = await getUpcomingMatchesForNextRound('1', client);
       expect(result).toEqual([]);
     });
 
-    it('returns empty when no fixtures from odds belong to league', async () => {
-      const oddsRefsResult = createQuery({
-        data: [{ fixture_id: 10 }, { fixture_id: 11 }],
+    it('throws when the RPC payload drifts from the expected contract', async () => {
+      const rpc = jest.fn().mockResolvedValue({
+        data: [{ id: 99, league_id: 1, date: null }],
         error: null,
       });
+      const client = { rpc } as unknown as SupabaseClientType;
 
-      const fixturesResult = createQuery({ data: [], error: null });
-
-      const client = {
-        from: jest.fn((table: string) => {
-          if (table === 'premium_odds') return oddsRefsResult;
-          if (table === 'fixtures') return fixturesResult;
-          throw new Error(`Unexpected table: ${table}`);
-        }),
-      } as unknown as SupabaseClientType;
-
-      const result = await getUpcomingMatchesForNextRound('1', client);
-      expect(result).toEqual([]);
+      await expect(getUpcomingMatchesForNextRound('1', client)).rejects.toThrow(
+        'Invalid fixtures data for upcoming matches',
+      );
     });
 
-    it('returns empty when all fixtures are final', async () => {
-      const oddsRefsResult = createQuery({
-        data: [{ fixture_id: 10 }],
-        error: null,
-      });
-
-      const fixturesResult = createQuery({
-        data: [
-          {
-            id: 10,
-            league_id: 1,
-            date: '2026-03-10T20:00:00.000Z',
-            round: '25',
-            status: 'FT',
-            home_team: { id: 1, name: 'Home A', logo: null },
-            away_team: { id: 2, name: 'Away A', logo: null },
-          },
-        ],
-        error: null,
-      });
-
-      const client = {
-        from: jest.fn((table: string) => {
-          if (table === 'premium_odds') return oddsRefsResult;
-          if (table === 'fixtures') return fixturesResult;
-          throw new Error(`Unexpected table: ${table}`);
-        }),
-      } as unknown as SupabaseClientType;
-
-      const result = await getUpcomingMatchesForNextRound('1', client);
-      expect(result).toEqual([]);
-    });
-
-    it('queries premium_odds after fixtures are resolved', async () => {
-      const oddsRefsResult = createQuery({
-        data: [{ fixture_id: 99 }],
-        error: null,
-      });
-      const fixturesResult = createQuery({
+    it('queries the dedicated RPC instead of scanning fixtures and premium odds tables', async () => {
+      const rpc = jest.fn().mockResolvedValue({
         data: [
           {
             id: 99,
@@ -282,23 +149,23 @@ describe('quotes/services/queries', () => {
             date: '2026-03-10T20:00:00.000Z',
             round: '25',
             status: 'DA GIOCARE',
-            home_team: { id: 1, name: 'Home A', logo: null },
-            away_team: { id: 2, name: 'Away A', logo: null },
+            home_team_id: 1,
+            home_team_name: 'Home A',
+            home_team_logo: null,
+            away_team_id: 2,
+            away_team_name: 'Away A',
+            away_team_logo: null,
           },
         ],
         error: null,
       });
+      const from = jest.fn();
+      const client = { rpc, from } as unknown as SupabaseClientType;
 
-      const from = jest.fn((table: string) => {
-        if (table === 'premium_odds') return oddsRefsResult;
-        if (table === 'fixtures') return fixturesResult;
-        throw new Error(`Unexpected table: ${table}`);
-      });
-
-      const client = { from } as unknown as SupabaseClientType;
       await getUpcomingMatchesForNextRound('1', client);
-      expect(from).toHaveBeenNthCalledWith(1, 'fixtures');
-      expect(from).toHaveBeenNthCalledWith(2, 'premium_odds');
+
+      expect(rpc).toHaveBeenCalledTimes(1);
+      expect(from).not.toHaveBeenCalled();
     });
   });
 

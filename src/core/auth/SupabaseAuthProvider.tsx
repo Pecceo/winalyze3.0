@@ -148,6 +148,9 @@ const defaultValue: AuthContextValue = {
   refreshProfile: async () => {},
 };
 
+const AUTH_BOOTSTRAP_TIMEOUT_MS = 5000;
+const AUTH_BOOTSTRAP_TIMEOUT_MESSAGE = 'auth:bootstrap_timeout';
+
 export const SupabaseAuthContext = createContext<AuthContextValue>(defaultValue);
 
 type ProfileRow = {
@@ -228,6 +231,23 @@ function createBiometricError(result: { error?: string | null }) {
 
 function describeAsyncError(error: unknown) {
   return error instanceof Error ? { message: error.message, name: error.name } : { error };
+}
+
+function withTimeout<T>(task: Promise<T>, timeoutMs: number, timeoutMessage: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  task.catch(() => undefined);
+
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      reject(new Error(timeoutMessage));
+    }, timeoutMs);
+  });
+
+  return Promise.race([task, timeout]).finally(() => {
+    if (timer) {
+      clearTimeout(timer);
+    }
+  });
 }
 
 export function SupabaseAuthProvider({ children }: { children: React.ReactNode }) {
@@ -484,7 +504,11 @@ export function SupabaseAuthProvider({ children }: { children: React.ReactNode }
 
     void (async () => {
       try {
-        const { data, error } = await supabase.auth.getSession();
+        const { data, error } = await withTimeout(
+          supabase.auth.getSession(),
+          AUTH_BOOTSTRAP_TIMEOUT_MS,
+          AUTH_BOOTSTRAP_TIMEOUT_MESSAGE,
+        );
         if (!mountedRef.current) return;
         if (error) {
           logger.warn('auth.session.bootstrap_failed', {
@@ -505,7 +529,11 @@ export function SupabaseAuthProvider({ children }: { children: React.ReactNode }
           setProfileRow(null);
         }
       } catch (error) {
-        logger.warn('auth.session.bootstrap_failed', describeAsyncError(error));
+        const event =
+          error instanceof Error && error.message === AUTH_BOOTSTRAP_TIMEOUT_MESSAGE
+            ? 'auth.session.bootstrap_timeout'
+            : 'auth.session.bootstrap_failed';
+        logger.warn(event, describeAsyncError(error));
         if (!mountedRef.current) return;
         setSession(null);
         setAuthUser(null);

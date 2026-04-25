@@ -223,8 +223,9 @@ function getRowCountForFormation(formation?: string | null, fallbackRow?: number
 
 export function getTacticalRowAnchor(row: number, rowCount: number) {
   const anchors = TACTICAL_ROW_ANCHORS[rowCount];
-  if (anchors && anchors[row - 1] !== undefined) {
-    return anchors[row - 1];
+  const anchoredY = anchors?.[row - 1];
+  if (anchoredY !== undefined) {
+    return anchoredY;
   }
 
   const verticalPadding = 0.12;

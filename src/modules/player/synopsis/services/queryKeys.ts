@@ -13,6 +13,8 @@ function hashIds(ids: string[]): string {
 }
 
 export const queryKeys = {
+  summary: (playerId: string, scopeKey: string) =>
+    ['player', 'synopsis', 'summary', playerId, scopeKey] as const,
   overview: (playerId: string, scopeKey: string) =>
     ['player', 'synopsis', 'overview', playerId, scopeKey] as const,
   detailed: (playerId: string, scopeKey: string) =>

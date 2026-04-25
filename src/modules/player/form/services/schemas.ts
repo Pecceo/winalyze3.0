@@ -1,5 +1,5 @@
 // File: src/modules/player/form/services/schemas.ts
-// Descrizione: Schemi Zod per fixtures, lineups, sidelined e match arricchiti del form giocatore.
+// Descrizione: Schemi Zod per il read model player/form e i match arricchiti del form giocatore.
 
 import { z } from 'zod';
 import type { infer as ZInfer } from 'zod';
@@ -70,6 +70,45 @@ export const SidelinedRow = z.object({
     .optional(),
 });
 
+export const PlayerFormMatchRpcRow = z.object({
+  id: z.coerce.number().int().positive(),
+  date: z
+    .union([z.string(), z.date()])
+    .transform((v: string | Date) => (v instanceof Date ? v.toISOString() : v)),
+  status: StatusSchema,
+  round: z
+    .union([z.string(), z.number()])
+    .nullable()
+    .optional()
+    .transform((v) => (v === null || v === undefined ? undefined : String(v))),
+  league_id: z.coerce
+    .number()
+    .nullable()
+    .optional()
+    .transform((v) => (v === null || v === undefined ? undefined : v)),
+  season_id: z.coerce
+    .number()
+    .nullable()
+    .optional()
+    .transform((v) => (v === null || v === undefined ? undefined : v)),
+  home_team_id: z.coerce.number().int().positive(),
+  away_team_id: z.coerce.number().int().positive(),
+  score_home: z.number().nullable().optional(),
+  score_away: z.number().nullable().optional(),
+  home_team_name: z.string().nullable().optional(),
+  home_team_logo: z.string().nullable().optional(),
+  away_team_name: z.string().nullable().optional(),
+  away_team_logo: z.string().nullable().optional(),
+  lineup_type_id: z.coerce.number().int().nullable().optional(),
+  rating: z.number().nullable().optional(),
+  minutes_played: z.number().nullable().optional(),
+  sidelined_category: z.string().nullable().optional(),
+  sidelined_type_id: z.coerce.number().int().nullable().optional(),
+  sidelined_type_name: z.string().nullable().optional(),
+});
+
+export const PlayerFormMatchRpcRowsSchema = z.array(PlayerFormMatchRpcRow);
+
 export const AppearanceStatusSchema = z.enum([
   'starter',
   'substitute',
@@ -94,5 +133,6 @@ export type TFixtureRow = ZInfer<typeof FixtureRow>;
 export type TLineupRow = ZInfer<typeof LineupRow>;
 export type TPlayerMatchStatsRow = ZInfer<typeof PlayerMatchStatsRow>;
 export type TSidelinedRow = ZInfer<typeof SidelinedRow>;
+export type TPlayerFormMatchRpcRow = ZInfer<typeof PlayerFormMatchRpcRow>;
 export type TPlayerFormMatch = ZInfer<typeof PlayerFormMatch>;
 export type TAppearanceStatus = ZInfer<typeof AppearanceStatusSchema>;

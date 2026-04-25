@@ -10,117 +10,15 @@ import {
   type TeamCompetitionScope,
 } from '@/modules/team/common/competitionScope';
 
-import { to } from '../i18n/register';
-
 import { InsightListSchema, type InsightItem } from './schemas';
-
-type StatConfig = {
-  key: string;
-  moreKey: string;
-  lessKey: string;
-  moreFallback: string;
-  lessFallback: string;
-  moreIsGood: boolean;
-};
-
-const STATS_KEYS: StatConfig[] = [
-  {
-    key: 'avg_shots_for',
-    moreKey: 'insights.verbs.shotsFor.more',
-    lessKey: 'insights.verbs.shotsFor.less',
-    moreFallback: 'effettuato più tiri',
-    lessFallback: 'effettuato meno tiri',
-    moreIsGood: true,
-  },
-  {
-    key: 'avg_shots_against',
-    moreKey: 'insights.verbs.shotsAgainst.more',
-    lessKey: 'insights.verbs.shotsAgainst.less',
-    moreFallback: 'subito più tiri',
-    lessFallback: 'subito meno tiri',
-    moreIsGood: false,
-  },
-  {
-    key: 'avg_shots_on_target_for',
-    moreKey: 'insights.verbs.shotsOnFor.more',
-    lessKey: 'insights.verbs.shotsOnFor.less',
-    moreFallback: 'effettuato più tiri in porta',
-    lessFallback: 'effettuato meno tiri in porta',
-    moreIsGood: true,
-  },
-  {
-    key: 'avg_shots_on_target_against',
-    moreKey: 'insights.verbs.shotsOnAgainst.more',
-    lessKey: 'insights.verbs.shotsOnAgainst.less',
-    moreFallback: 'subito più tiri in porta',
-    lessFallback: 'subito meno tiri in porta',
-    moreIsGood: false,
-  },
-  {
-    key: 'avg_fouls_for',
-    moreKey: 'insights.verbs.foulsFor.more',
-    lessKey: 'insights.verbs.foulsFor.less',
-    moreFallback: 'commesso più falli',
-    lessFallback: 'commesso meno falli',
-    moreIsGood: false,
-  },
-  {
-    key: 'avg_fouls_against',
-    moreKey: 'insights.verbs.foulsAgainst.more',
-    lessKey: 'insights.verbs.foulsAgainst.less',
-    moreFallback: 'subito più falli',
-    lessFallback: 'subito meno falli',
-    moreIsGood: true,
-  },
-  {
-    key: 'avg_offsides_for',
-    moreKey: 'insights.verbs.offsidesFor.more',
-    lessKey: 'insights.verbs.offsidesFor.less',
-    moreFallback: 'effettuato più fuorigioco',
-    lessFallback: 'effettuato meno fuorigioco',
-    moreIsGood: true,
-  },
-  {
-    key: 'avg_offsides_against',
-    moreKey: 'insights.verbs.offsidesAgainst.more',
-    lessKey: 'insights.verbs.offsidesAgainst.less',
-    moreFallback: 'provocato più fuorigioco',
-    lessFallback: 'provocato meno fuorigioco',
-    moreIsGood: true,
-  },
-  {
-    key: 'avg_yellow_cards_for',
-    moreKey: 'insights.verbs.yellowFor.more',
-    lessKey: 'insights.verbs.yellowFor.less',
-    moreFallback: 'subito più cartellini gialli',
-    lessFallback: 'subito meno cartellini gialli',
-    moreIsGood: false,
-  },
-  {
-    key: 'avg_yellow_cards_against',
-    moreKey: 'insights.verbs.yellowAgainst.more',
-    lessKey: 'insights.verbs.yellowAgainst.less',
-    moreFallback: 'provocato più cartellini gialli',
-    lessFallback: 'provocato meno cartellini gialli',
-    moreIsGood: true,
-  },
-  {
-    key: 'avg_saves_for',
-    moreKey: 'insights.verbs.savesFor.more',
-    lessKey: 'insights.verbs.savesFor.less',
-    moreFallback: 'effettuato più parate',
-    lessFallback: 'effettuato meno parate',
-    moreIsGood: true,
-  },
-  {
-    key: 'avg_saves_against',
-    moreKey: 'insights.verbs.savesAgainst.more',
-    lessKey: 'insights.verbs.savesAgainst.less',
-    moreFallback: 'subito più parate',
-    lessFallback: 'subito meno parate',
-    moreIsGood: false,
-  },
-];
+import {
+  buildInsightMessage,
+  getInsightContextLabel,
+  getInsightStatConfigs,
+  getInsightWindowLabel,
+  resolveInsightVerb,
+  type InsightContextKey,
+} from './teamOverviewFacts';
 
 type NumMap = Record<string, number | null | undefined>;
 
@@ -134,33 +32,9 @@ type RawStatsRow = {
 
 type GroupResponses = { season: NumMap | null; last10: NumMap | null; last5: NumMap | null };
 
-function buildMsg(
-  teamName: string | undefined,
-  verb: string,
-  context: string,
-  windowLabel: string,
-  sample: number,
-  season: number,
-) {
-  const subject = teamName || to('insights.subject', 'La squadra');
-  const contextSuffix = context ? ` ${context}` : '';
-  return to(
-    'insights.template',
-    '{{subject}} ha {{verb}} {{window}}{{context}} ({{sample}} vs {{season}} di media stagionale)',
-    {
-      subject,
-      verb,
-      window: windowLabel,
-      context: contextSuffix,
-      sample: sample.toFixed(2),
-      season: season.toFixed(2),
-    },
-  );
-}
-
 async function fetchStatsGroup(
   teamId: string,
-  group: 'general' | 'home' | 'away',
+  group: InsightContextKey,
   competitionScope?: TeamCompetitionScope,
   client?: SupabaseClientType | null,
 ): Promise<GroupResponses> {
@@ -168,8 +42,8 @@ async function fetchStatsGroup(
   if (!supabase) {
     return { season: null, last10: null, last5: null };
   }
-  // Tables: team_general_stats / team_home_stats / team_away_stats and their last10/5 counterparts
-  const base = group === 'general' ? 'team' : `team_${group}`;
+  const seasonTable = group === 'general' ? 'team_general_stats' : `team_${group}_stats`;
+  const recentGroup = group === 'general' ? 'general' : group;
 
   const teamIdNum = Number(teamId);
   if (!Number.isFinite(teamIdNum)) {
@@ -201,9 +75,9 @@ async function fetchStatsGroup(
   };
 
   const [seasonRes, last10Res, last5Res] = (await Promise.all([
-    withScope(fromUntyped(`${base}_stats`).select('*').eq('team_id', teamIdNum)),
-    withScope(fromUntyped(`team_last10_${group}_stats`).select('*').eq('team_id', teamIdNum)),
-    withScope(fromUntyped(`team_last5_${group}_stats`).select('*').eq('team_id', teamIdNum)),
+    withScope(fromUntyped(seasonTable).select('*').eq('team_id', teamIdNum)),
+    withScope(fromUntyped(`team_last10_${recentGroup}_stats`).select('*').eq('team_id', teamIdNum)),
+    withScope(fromUntyped(`team_last5_${recentGroup}_stats`).select('*').eq('team_id', teamIdNum)),
   ])) as Array<{ data: RawStatsRow[] | null; error: unknown | null }>;
 
   if (seasonRes.error || last10Res.error || last5Res.error) {
@@ -220,7 +94,7 @@ async function fetchStatsGroup(
 
     const out: NumMap = {};
 
-    for (const stat of STATS_KEYS) {
+    for (const stat of getInsightStatConfigs()) {
       let numerator = 0;
       let denominator = 0;
       for (const row of scopedRows) {
@@ -255,9 +129,9 @@ export async function getTeamInsights(
     if (!teamId || !supabase) return [];
 
     const contexts: Array<[group: 'general' | 'home' | 'away', label: string]> = [
-      ['general', to('insights.context.general', 'generale')],
-      ['home', to('insights.context.home', 'in casa')],
-      ['away', to('insights.context.away', 'in trasferta')],
+      ['general', getInsightContextLabel('general')],
+      ['home', getInsightContextLabel('home')],
+      ['away', getInsightContextLabel('away')],
     ];
 
     const results = await Promise.all(
@@ -276,7 +150,7 @@ export async function getTeamInsights(
 
         const insights: InsightItem[] = [];
 
-        STATS_KEYS.forEach((stat) => {
+        getInsightStatConfigs().forEach((stat) => {
           const seasonVal = seasonData[stat.key];
           const last10Val = last10Data[stat.key];
           const last5Val = last5Data[stat.key];
@@ -293,22 +167,19 @@ export async function getTeamInsights(
           const s = seasonVal as number;
           const l10 = last10Val as number;
           const l5 = last5Val as number;
-          const verbMore = to(stat.moreKey, stat.moreFallback);
-          const verbLess = to(stat.lessKey, stat.lessFallback);
-
           const diff10 = Math.abs(l10 - s);
           if (diff10 >= 2) {
             const isIncrease = l10 > s;
             const polarity = isIncrease === stat.moreIsGood ? 'positive' : 'negative';
             insights.push({
-              message: buildMsg(
+              message: buildInsightMessage({
                 teamName,
-                isIncrease ? verbMore : verbLess,
-                label,
-                to('insights.window.last10', 'nelle ultime 10 partite'),
-                l10,
-                s,
-              ),
+                verb: resolveInsightVerb(stat, isIncrease ? 'increase' : 'decrease'),
+                contextLabel: label,
+                windowLabel: getInsightWindowLabel('last10'),
+                sample: l10,
+                season: s,
+              }),
               type: isIncrease ? 'increase' : 'decrease',
               polarity,
               period: 'last10',
@@ -321,14 +192,14 @@ export async function getTeamInsights(
             const isIncrease = l5 > s;
             const polarity = isIncrease === stat.moreIsGood ? 'positive' : 'negative';
             insights.push({
-              message: buildMsg(
+              message: buildInsightMessage({
                 teamName,
-                isIncrease ? verbMore : verbLess,
-                label,
-                to('insights.window.last5', 'nelle ultime 5 partite'),
-                l5,
-                s,
-              ),
+                verb: resolveInsightVerb(stat, isIncrease ? 'increase' : 'decrease'),
+                contextLabel: label,
+                windowLabel: getInsightWindowLabel('last5'),
+                sample: l5,
+                season: s,
+              }),
               type: isIncrease ? 'increase' : 'decrease',
               polarity,
               period: 'last5',

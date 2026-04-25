@@ -155,7 +155,7 @@ export function PositionRoleMatchesModal({ open, position, onClose }: Props) {
                       key={entry.fixtureId}
                       match={entry.match}
                       teamId={entry.teamId}
-                      subtitle={entry.match.league?.name}
+                      subtitle={entry.match.league?.name ?? null}
                     />
                   ))}
                 </ScrollView>
@@ -169,7 +169,7 @@ export function PositionRoleMatchesModal({ open, position, onClose }: Props) {
                       key={entry.fixtureId}
                       match={entry.match}
                       teamId={entry.teamId}
-                      subtitle={entry.match.league?.name}
+                      subtitle={entry.match.league?.name ?? null}
                     />
                   ))}
                 </View>

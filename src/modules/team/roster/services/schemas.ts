@@ -14,6 +14,14 @@ export const CountrySchema = z
   .nullable()
   .optional();
 
+export const PositionSchema = z
+  .object({
+    id: z.union([z.string(), z.number()]).transform((v: string | number) => String(v)),
+    name: z.string().nullable().optional(),
+  })
+  .nullable()
+  .optional();
+
 export const PlayerSchema = z.object({
   id: z.union([z.string(), z.number()]).transform((v: string | number) => String(v)),
   display_name: z.string().default(''),
@@ -26,6 +34,7 @@ export const PlayerSchema = z.object({
   }, z.number().nullable().optional()),
   captain: z.boolean().nullable().optional(),
   role: z.string().nullable().optional(),
+  position: PositionSchema,
   country: CountrySchema,
 });
 
@@ -37,5 +46,21 @@ export const CoachSchema = z.object({
 });
 
 export const RosterResponseSchema = z.array(PlayerSchema);
+export const RosterDataCompletenessSchema = z
+  .object({
+    player_count: z.number().int().nonnegative(),
+    missing_country_count: z.number().int().nonnegative(),
+    missing_position_count: z.number().int().nonnegative(),
+    has_coach: z.boolean(),
+  })
+  .nullable()
+  .optional();
+export const TeamRosterReadModelRowSchema = z.object({
+  players: RosterResponseSchema,
+  coach: CoachSchema.nullable().optional(),
+  data_completeness: RosterDataCompletenessSchema,
+});
+export const TeamRosterReadModelRowsSchema = z.array(TeamRosterReadModelRowSchema);
 export type Player = ZInfer<typeof PlayerSchema>;
 export type Coach = ZInfer<typeof CoachSchema>;
+export type RosterDataCompleteness = ZInfer<typeof RosterDataCompletenessSchema>;

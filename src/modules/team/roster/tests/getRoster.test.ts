@@ -12,6 +12,7 @@ jest.mock('@/core/logger/logger', () => ({
 }));
 
 type SupabaseMock = SupabaseClientType;
+type RpcResponse = { data: unknown; error: { code?: string; message: string } | null };
 
 function mockSupabaseModule(client: SupabaseMock | null) {
   jest.doMock('@/core/supabase', () => ({
@@ -24,6 +25,82 @@ function getTrackMock() {
   return (jest.requireMock('@/core/analytics') as { track: jest.Mock }).track;
 }
 
+function createRpcRequest(response: RpcResponse) {
+  const request = Promise.resolve(response) as Promise<RpcResponse> & {
+    abortSignal: jest.Mock;
+  };
+  request.abortSignal = jest.fn(() => request);
+  return request;
+}
+
+function createClient(params: { response: RpcResponse; fallbackResponse?: RpcResponse }) {
+  let calls = 0;
+  const rpc = jest.fn(() => {
+    calls += 1;
+    const response = calls === 1 ? params.response : (params.fallbackResponse ?? params.response);
+    return createRpcRequest(response);
+  });
+
+  return { rpc } as unknown as SupabaseMock & { rpc: jest.Mock };
+}
+
+const readModelRow = {
+  players: [
+    {
+      id: 10,
+      display_name: 'Mario Rossi',
+      image_path: null,
+      country: { name: 'Italy', flag_image: null },
+      jersey: '9',
+      captain: true,
+      role: 'Attacker',
+      position: { id: 4, name: 'F' },
+    },
+    {
+      id: '11',
+      display_name: 'Gigi',
+      image_path: null,
+      country: null,
+      jersey: null,
+      captain: null,
+      role: 'Goalkeeper',
+      position: { id: 1, name: 'GK' },
+    },
+    {
+      id: '12',
+      display_name: 'Luca',
+      image_path: null,
+      country: null,
+      jersey: 4,
+      captain: null,
+      role: 'Defender',
+      position: { id: 2, name: 'D' },
+    },
+    {
+      id: '13',
+      display_name: 'Marco',
+      image_path: null,
+      country: null,
+      jersey: 6,
+      captain: null,
+      role: 'Midfielder',
+      position: { id: 3, name: 'M' },
+    },
+  ],
+  coach: {
+    id: 99,
+    display_name: 'Mister Rossi',
+    image_path: null,
+    country: { name: 'Italy', flag_image: null },
+  },
+  data_completeness: {
+    player_count: 4,
+    missing_country_count: 3,
+    missing_position_count: 0,
+    has_coach: true,
+  },
+};
+
 describe('getRoster', () => {
   beforeEach(() => {
     jest.resetModules();
@@ -33,64 +110,6 @@ describe('getRoster', () => {
   function loadGetRoster() {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     return require('../services/getRoster') as typeof import('../services/getRoster');
-  }
-
-  function createClient(params: {
-    playersResponse: { data: unknown; error: { code?: string; message: string } | null };
-    fallbackResponse?: { data: unknown; error: { code?: string; message: string } | null };
-    countriesResponse?: { data: unknown; error: { code?: string; message: string } | null };
-    positionsResponse?: { data: unknown; error: { code?: string; message: string } | null };
-    coachResponse?: { data: unknown; error: { code?: string; message: string } | null };
-  }) {
-    let playersCalls = 0;
-    const nextPlayersResponse = () => {
-      playersCalls += 1;
-      if (playersCalls === 1) return params.playersResponse;
-      return params.fallbackResponse ?? params.playersResponse;
-    };
-
-    const playersQuery: { order: jest.Mock; limit: jest.Mock } = {
-      order: jest.fn(),
-      limit: jest.fn().mockImplementation(() => Promise.resolve(nextPlayersResponse())),
-    };
-    playersQuery.order.mockImplementation(() => playersQuery);
-
-    const countriesQuery = {
-      in: jest.fn().mockResolvedValue(params.countriesResponse ?? { data: [], error: null }),
-    };
-
-    const positionsQuery = {
-      in: jest.fn().mockResolvedValue(params.positionsResponse ?? { data: [], error: null }),
-    };
-
-    const coachQuery: { order: jest.Mock; limit: jest.Mock } = {
-      order: jest.fn(),
-      limit: jest.fn(),
-    };
-
-    coachQuery.order.mockImplementation(() => coachQuery);
-    coachQuery.limit.mockResolvedValue(params.coachResponse ?? { data: [], error: null });
-
-    const from = jest.fn((table: string) => ({
-      select: jest.fn(() => {
-        if (table === 'players') {
-          return {
-            eq: jest.fn(() => playersQuery),
-          };
-        }
-        if (table === 'countries') {
-          return countriesQuery;
-        }
-        if (table === 'type') {
-          return positionsQuery;
-        }
-        return {
-          eq: jest.fn(() => coachQuery),
-        };
-      }),
-    }));
-
-    return { from } as unknown as SupabaseMock;
   }
 
   it('ritorna fallback vuoto per teamId non numerico', async () => {
@@ -107,85 +126,57 @@ describe('getRoster', () => {
     expect(res).toEqual({ players: [], coach: null });
   });
 
-  it('ritorna fallback vuoto su errore query', async () => {
-    const limit = jest.fn().mockResolvedValue({ data: null, error: { message: 'boom' } });
-    const order = jest.fn().mockReturnValue({ limit });
-    const eq = jest.fn().mockReturnValue({ order });
-    const select = jest.fn().mockReturnValue({ eq });
-    const from = jest.fn().mockReturnValue({ select });
-    mockSupabaseModule({ from } as unknown as SupabaseMock);
+  it('ritorna fallback vuoto su errore RPC', async () => {
+    mockSupabaseModule(null);
+    const client = createClient({
+      response: { data: null, error: { message: 'boom' } },
+    });
 
     const { getRoster } = loadGetRoster();
-    const res = await getRoster('1');
+    const res = await getRoster('1', undefined, client);
     expect(res).toEqual({ players: [], coach: null });
   });
 
-  it('normalizza role, registra success e risolve coach', async () => {
+  it('legge il read model roster da una sola RPC e registra success', async () => {
     mockSupabaseModule(null);
     const client = createClient({
-      playersResponse: {
+      response: { data: [readModelRow], error: null },
+    });
+
+    const { getRoster } = loadGetRoster();
+    const res = await getRoster('1', undefined, client);
+    const track = getTrackMock();
+
+    expect(client.rpc).toHaveBeenCalledTimes(1);
+    expect(client.rpc).toHaveBeenCalledWith('get_team_roster', { p_team_id: 1 });
+    expect(res.players).toHaveLength(4);
+    expect(res.players[0]?.role).toBe('Attacker');
+    expect(res.players[0]?.jersey).toBe(9);
+    expect(res.players[1]?.role).toBe('Goalkeeper');
+    expect(res.players[2]?.role).toBe('Defender');
+    expect(res.players[3]?.role).toBe('Midfielder');
+    expect(res.coach?.display_name).toBe('Mister Rossi');
+    expect(res.dataCompleteness?.has_coach).toBe(true);
+    expect(track).toHaveBeenCalledWith('Team.Roster.Fetch.Success', {
+      teamId: '1',
+      count: 4,
+    });
+  });
+
+  it('usa retry su timeout e registra empty quando lista vuota', async () => {
+    mockSupabaseModule(null);
+    const client = createClient({
+      response: { data: null, error: { code: '57014', message: 'timeout' } },
+      fallbackResponse: {
         data: [
           {
-            id: 10,
-            display_name: 'Mario Rossi',
-            image_path: null,
-            country_id: 1,
-            jersey: '9',
-            captain: true,
-            position_id: 4,
-          },
-          {
-            id: '11',
-            display_name: 'Gigi',
-            image_path: null,
-            country_id: null,
-            jersey: null,
-            captain: null,
-            position_id: 1,
-          },
-          {
-            id: '12',
-            display_name: 'Luca',
-            image_path: null,
-            country_id: null,
-            jersey: 4,
-            captain: null,
-            position_id: 2,
-          },
-          {
-            id: '13',
-            display_name: 'Marco',
-            image_path: null,
-            country_id: null,
-            jersey: 6,
-            captain: null,
-            position_id: 3,
-          },
-        ],
-        error: null,
-      },
-      countriesResponse: {
-        data: [{ id: 1, name: 'Italy', flag_image: null }],
-        error: null,
-      },
-      positionsResponse: {
-        data: [
-          { id: 1, name: 'GK' },
-          { id: 2, name: 'D' },
-          { id: 3, name: 'M' },
-          { id: 4, name: 'F' },
-        ],
-        error: null,
-      },
-      coachResponse: {
-        data: [
-          {
-            coach: {
-              id: 99,
-              firstname: 'Mister',
-              lastname: 'Rossi',
-              image_path: null,
-              country: { name: 'Italy', flag_image: null },
+            players: [],
+            coach: null,
+            data_completeness: {
+              player_count: 0,
+              missing_country_count: 0,
+              missing_position_count: 0,
+              has_coach: false,
             },
           },
         ],
@@ -196,51 +187,46 @@ describe('getRoster', () => {
     const { getRoster } = loadGetRoster();
     const res = await getRoster('1', undefined, client);
     const track = getTrackMock();
-    expect(res.players).toHaveLength(4);
-    expect(res.players[0]?.role).toBe('Attacker');
-    expect(res.players[1]?.role).toBe('Goalkeeper');
-    expect(res.players[2]?.role).toBe('Defender');
-    expect(res.players[3]?.role).toBe('Midfielder');
-    expect(res.coach?.display_name).toBe('Mister Rossi');
-    expect(track).toHaveBeenCalledWith('Team.Roster.Fetch.Success', {
-      teamId: '1',
-      count: 4,
+    expect(client.rpc).toHaveBeenCalledTimes(2);
+    expect(res).toEqual({
+      players: [],
+      coach: null,
+      dataCompleteness: {
+        player_count: 0,
+        missing_country_count: 0,
+        missing_position_count: 0,
+        has_coach: false,
+      },
     });
-  });
-
-  it('usa fallback su timeout e registra empty quando lista vuota', async () => {
-    mockSupabaseModule(null);
-    const client = createClient({
-      playersResponse: { data: null, error: { code: '57014', message: 'timeout' } },
-      fallbackResponse: { data: [], error: null },
-    });
-
-    const { getRoster } = loadGetRoster();
-    const res = await getRoster('1', undefined, client);
-    const track = getTrackMock();
-    expect(res).toEqual({ players: [], coach: null });
     expect(track).toHaveBeenCalledWith('Team.Roster.Fetch.Empty', { teamId: '1' });
   });
 
   it('ritorna vuoto su validation error e traccia reason', async () => {
     mockSupabaseModule(null);
     const client = createClient({
-      playersResponse: {
+      response: {
         data: [
           {
-            id: null,
-            display_name: 'Broken',
-            image_path: null,
-            country_id: null,
-            jersey: null,
-            captain: null,
-            position_id: 4,
+            players: [
+              {
+                id: null,
+                display_name: 'Broken',
+                image_path: null,
+                country: null,
+                jersey: null,
+                captain: null,
+                role: 'Attacker',
+              },
+            ],
+            coach: null,
+            data_completeness: {
+              player_count: 1,
+              missing_country_count: 1,
+              missing_position_count: 0,
+              has_coach: false,
+            },
           },
         ],
-        error: null,
-      },
-      positionsResponse: {
-        data: [{ id: 4, name: 'F' }],
         error: null,
       },
     });
@@ -260,30 +246,34 @@ describe('getRoster', () => {
     expect(res).toEqual({ players: [], coach: null });
   });
 
-  it('continua a restituire il roster quando i lookup di paese/ruolo falliscono', async () => {
+  it('continua a restituire il roster quando metadati paese e ruolo sono mancanti', async () => {
     mockSupabaseModule(null);
     const client = createClient({
-      playersResponse: {
+      response: {
         data: [
           {
-            id: 10,
-            display_name: 'Mario Rossi',
-            image_path: null,
-            country_id: 1,
-            jersey: '9',
-            captain: true,
-            position_id: 4,
+            players: [
+              {
+                id: 10,
+                display_name: 'Mario Rossi',
+                image_path: null,
+                country: null,
+                jersey: '9',
+                captain: true,
+                role: null,
+                position: null,
+              },
+            ],
+            coach: null,
+            data_completeness: {
+              player_count: 1,
+              missing_country_count: 1,
+              missing_position_count: 1,
+              has_coach: false,
+            },
           },
         ],
         error: null,
-      },
-      countriesResponse: {
-        data: null,
-        error: { code: '57014', message: 'timeout' },
-      },
-      positionsResponse: {
-        data: null,
-        error: { code: '57014', message: 'timeout' },
       },
     });
 

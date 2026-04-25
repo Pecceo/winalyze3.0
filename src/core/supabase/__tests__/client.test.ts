@@ -75,7 +75,7 @@ describe('supabase client bootstrap', () => {
       'anon-key',
       expect.objectContaining({
         auth: expect.objectContaining({
-          autoRefreshToken: true,
+          autoRefreshToken: false,
           detectSessionInUrl: false,
           lock: processLockMock,
           persistSession: true,

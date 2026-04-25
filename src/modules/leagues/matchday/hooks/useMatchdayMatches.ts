@@ -13,6 +13,7 @@ import { logger } from '@/src/core/logger/logger';
 // Import componenti/moduli interni
 import {
   getFixturesByLeagueAndRound,
+  getLeagueMatchday,
   getRoundsByLeague,
   getNextFixtureRoundForLeague,
   type MatchdayRoundMode,
@@ -27,6 +28,37 @@ const PREFETCH_DEBOUNCE_MS = 300;
 
 type EnabledOpt = { enabled?: boolean; mode?: MatchdayRoundMode };
 type FixturesOpt = EnabledOpt & { roundsHint?: Round[]; refetchIntervalMs?: number | false };
+type MatchdayReadModelOpt = EnabledOpt & { nowISO?: string };
+
+export function useLeagueMatchdayReadModel(
+  leagueId?: string,
+  selectedRound?: string,
+  opt: MatchdayReadModelOpt = {},
+) {
+  const mode = opt.mode ?? 'classic';
+  const enabled = Boolean(leagueId) && (opt.enabled ?? true);
+  const normalizedRound = selectedRound?.trim() || undefined;
+  const key = leagueId
+    ? QK.readModel(leagueId, normalizedRound, mode)
+    : (['leagues', 'matchday', 'read-model', mode, normalizedRound ?? 'default'] as const);
+
+  return useQuery({
+    queryKey: key,
+    queryFn: ({ signal }: { signal?: AbortSignal }) =>
+      getLeagueMatchday(leagueId!, {
+        ...(signal ? { signal } : {}),
+        ...(normalizedRound ? { selectedRound: normalizedRound } : {}),
+        ...(opt.nowISO ? { nowISO: opt.nowISO } : {}),
+        mode,
+      }),
+    enabled,
+    staleTime: FIXTURES_STALE_MS,
+    gcTime: FIXTURES_STALE_MS,
+    refetchOnReconnect: true,
+    refetchOnWindowFocus: false,
+    refetchInterval: enabled ? 5 * 60 * 1000 : false,
+  });
+}
 
 export function useRounds(leagueId?: string, opt: EnabledOpt = {}) {
   const mode = opt.mode ?? 'classic';

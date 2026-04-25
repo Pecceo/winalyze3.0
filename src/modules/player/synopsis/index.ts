@@ -14,6 +14,7 @@ export { usePlayerSynopsis } from './hooks/usePlayerSynopsis';
 export { usePositionRatings } from './hooks/usePositionRatings';
 
 export { queryKeys } from './services/queryKeys';
+export { getPlayerSynopsisSummary } from './services/getPlayerSynopsisSummary';
 export { getOverviewStats } from './services/getOverviewStats';
 export { getDetailedStats } from './services/getDetailedStats';
 export { getGeneralStats } from './services/getGeneralStats';

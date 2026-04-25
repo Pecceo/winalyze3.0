@@ -14,6 +14,7 @@ import { track } from '@/core/analytics';
 import { CATEGORY_EXCLUDE_GK } from '../constants/excludeGK';
 import { ls } from '../i18n/register';
 import {
+  fetchLeaguePlayerStatisticsDataset,
   fetchPlayerStatsByCategory,
   hasPlayerStatsBelowMinimumMatches,
   LEAGUE_STATISTICS_MIN_MATCHES,
@@ -101,61 +102,44 @@ export function useLeagueStatistics(leagueId: string, options?: { enabled?: bool
     queryKey: mainKey, // primitive (EX-020)
     queryFn: async ({ signal }: { signal?: AbortSignal }) => {
       startedRef.current = Date.now();
-      // Batch concurrency (EX-019): chunk da 3 con allSettled
       const failed = new Set<CategoryField>();
       const minMatchesBlocked = new Set<CategoryField>();
       const results: Record<CategoryField, PlayerStat[]> = {} as Record<
         CategoryField,
         PlayerStat[]
       >;
+      const dataset = await fetchLeaguePlayerStatisticsDataset({
+        leagueId,
+        categories: categories.map((category) => category.field),
+        limit: 20,
+        minMatches: LEAGUE_STATISTICS_MIN_MATCHES,
+        ...(signal ? { signal } : {}),
+      });
 
-      const chunkSize = 3;
-      for (let i = 0; i < categories.length; i += chunkSize) {
-        const chunk = categories.slice(i, i + chunkSize);
-        const promises = chunk.map(async (cat: Category) => {
-          if (signal?.aborted) throw new Error('AbortError');
-          try {
-            const list = await fetchPlayerStatsByCategory({
-              leagueId,
-              field: cat.field,
-              limit: 20,
-              excludeGK: CATEGORY_EXCLUDE_GK[cat.field],
-              ...(signal ? { signal } : {}),
-            });
-            results[cat.field] = list;
-            // Fan-out cache per modal (EX-013)
-            (
-              qc as unknown as { setQueryData: (key: readonly unknown[], value: unknown) => void }
-            ).setQueryData(
-              leaguesStatisticsKeys.categoryTop(
-                leagueId,
-                cat.field,
-                20,
-                CATEGORY_EXCLUDE_GK[cat.field],
-              ),
-              { list },
-            );
+      dataset.failedCategories.forEach((field) => failed.add(field));
+      categories.forEach((cat: Category) => {
+        const categoryData = dataset.categories[cat.field];
+        const list = categoryData?.list ?? [];
+        results[cat.field] = list;
 
-            if (list.length === 0 && shouldApplyMinimumMatches(cat.field)) {
-              const blockedByMinimumMatches = await hasPlayerStatsBelowMinimumMatches({
-                leagueId,
-                field: cat.field,
-                excludeGK: CATEGORY_EXCLUDE_GK[cat.field],
-                ...(signal ? { signal } : {}),
-              });
+        if (categoryData?.minMatchesBlocked && shouldApplyMinimumMatches(cat.field)) {
+          minMatchesBlocked.add(cat.field);
+        }
 
-              if (blockedByMinimumMatches) {
-                minMatchesBlocked.add(cat.field);
-              }
-            }
-          } catch {
-            // Error parziale (EX-021): categoria fallita
-            results[cat.field] = [];
-            failed.add(cat.field);
-          }
-        });
-        await Promise.allSettled(promises);
-      }
+        // Fan-out cache per modal (EX-013)
+        (
+          qc as unknown as { setQueryData: (key: readonly unknown[], value: unknown) => void }
+        ).setQueryData(
+          leaguesStatisticsKeys.categoryTop(
+            leagueId,
+            cat.field,
+            20,
+            CATEGORY_EXCLUDE_GK[cat.field],
+          ),
+          { list },
+        );
+      });
+
       // Costruzione mappa top3
       const map: TopMap = {};
       categories.forEach((c) => {

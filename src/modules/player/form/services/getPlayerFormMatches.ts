@@ -1,11 +1,10 @@
 // File: src/modules/player/form/services/getPlayerFormMatches.ts
-// Descrizione: Recupera tutte le partite della squadra e determina lo stato del giocatore (titolare/sub/assenza).
-// Responsabilità: Query a Supabase (fixtures + lineups + player_stats_match + sidelined) e mapping in TPlayerFormMatch.
+// Descrizione: Recupera il form match-by-match del giocatore tramite read model SQL dedicato.
+// Responsabilità: Chiamare la RPC Supabase, validare il payload e mappare i facts in TPlayerFormMatch.
 
 import { logger } from '@/core/logger/logger';
 import { getSupabaseClient, type SupabaseClientType } from '@/core/supabase';
 import {
-  filterRowsByPlayerCompetitionScopeWithFallback,
   getPlayerCompetitionLeagueIds,
   type PlayerCompetitionScope,
 } from '@/modules/player/common/competitionScope';
@@ -13,21 +12,27 @@ import {
 import { injuryTranslations } from '../constants/injuries';
 
 import {
-  FixtureRow,
-  LineupRow,
   PlayerFormMatch,
-  PlayerMatchStatsRow,
-  SidelinedRow,
+  PlayerFormMatchRpcRowsSchema,
   type TAppearanceStatus,
   type TFixtureRow,
-  type TLineupRow,
   type TPlayerFormMatch,
+  type TPlayerFormMatchRpcRow,
   type TPlayerMatchStatsRow,
   type TSidelinedRow,
 } from './schemas';
 
 const SCOPE = 'Player.Form.Matches';
 const STARTER_TYPE_ID = 11;
+
+type RpcResponse = {
+  data: unknown;
+  error: unknown;
+};
+
+type RpcRequest<T> = PromiseLike<T> & {
+  abortSignal?: (signal: AbortSignal) => RpcRequest<T>;
+};
 
 function getClientOrThrow(client?: SupabaseClientType) {
   const resolved = client ?? getSupabaseClient();
@@ -39,12 +44,24 @@ function getClientOrThrow(client?: SupabaseClientType) {
   return resolved;
 }
 
-function chunkArray<T>(items: T[], size: number) {
-  const out: T[][] = [];
-  for (let i = 0; i < items.length; i += size) {
-    out.push(items.slice(i, i + size));
+function attachAbortSignal<T>(request: RpcRequest<T>, signal?: AbortSignal): RpcRequest<T> {
+  if (signal && typeof request.abortSignal === 'function') {
+    return request.abortSignal(signal);
   }
-  return out;
+  return request;
+}
+
+function isAbortError(error: unknown): boolean {
+  return (
+    error instanceof DOMException ||
+    (error instanceof Error && error.name === 'AbortError') ||
+    String(error).includes('AbortError')
+  );
+}
+
+function toPositiveInteger(value: unknown): number | null {
+  const parsed = Number(value);
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
 }
 
 function resolveSidelinedLabel(row: TSidelinedRow) {
@@ -99,176 +116,121 @@ function resolveAppearance(params: {
   return { status: 'bench' };
 }
 
-async function fetchFixtures(params: {
+function mapRpcRowToFixture(row: TPlayerFormMatchRpcRow): TFixtureRow {
+  return {
+    id: row.id,
+    date: row.date,
+    status: row.status,
+    round: row.round ?? undefined,
+    league_id: row.league_id ?? undefined,
+    season_id: row.season_id ?? undefined,
+    home_team_id: row.home_team_id,
+    away_team_id: row.away_team_id,
+    score_home: row.score_home ?? null,
+    score_away: row.score_away ?? null,
+    home_team: {
+      id: row.home_team_id,
+      name: row.home_team_name ?? null,
+      logo: row.home_team_logo ?? null,
+    },
+    away_team: {
+      id: row.away_team_id,
+      name: row.away_team_name ?? null,
+      logo: row.away_team_logo ?? null,
+    },
+  };
+}
+
+function mapRpcRowToStats(row: TPlayerFormMatchRpcRow): TPlayerMatchStatsRow | undefined {
+  if (
+    (row.rating === null || row.rating === undefined) &&
+    (row.minutes_played === null || row.minutes_played === undefined)
+  ) {
+    return undefined;
+  }
+
+  return {
+    fixture_id: row.id,
+    rating: row.rating ?? null,
+    minutes_played: row.minutes_played ?? null,
+  };
+}
+
+function mapRpcRowToSidelined(row: TPlayerFormMatchRpcRow): TSidelinedRow | null {
+  const hasSidelinedFacts = [
+    row.sidelined_category,
+    row.sidelined_type_id,
+    row.sidelined_type_name,
+  ].some((value) => value !== null && value !== undefined);
+
+  if (!hasSidelinedFacts) {
+    return null;
+  }
+
+  return {
+    fixture_id: row.id,
+    category: row.sidelined_category ?? null,
+    type_id: row.sidelined_type_id ?? null,
+    type: row.sidelined_type_name ? { name: row.sidelined_type_name } : null,
+  };
+}
+
+function buildPlayerFormRpcArgs(params: {
   teamId: number;
-  competitionScope?: PlayerCompetitionScope;
+  competitionScope?: PlayerCompetitionScope | undefined;
+}) {
+  const { teamId, competitionScope } = params;
+  const singlePair = competitionScope?.mode === 'single' ? competitionScope.pairs[0] : null;
+  const leagueIds = (
+    singlePair?.leagueId ? [singlePair.leagueId] : getPlayerCompetitionLeagueIds(competitionScope)
+  ).filter((value) => Number.isInteger(value) && value > 0);
+
+  return {
+    p_team_id: teamId,
+    p_league_ids: leagueIds.length > 0 ? leagueIds : null,
+    p_season_id: toPositiveInteger(singlePair?.seasonId) ?? null,
+    p_limit_count: null,
+  };
+}
+
+async function fetchPlayerFormMatchRows(params: {
+  playerId: number;
+  teamId: number;
+  competitionScope?: PlayerCompetitionScope | undefined;
   signal?: AbortSignal;
   client: SupabaseClientType;
-}): Promise<TFixtureRow[]> {
-  const { teamId, competitionScope, signal, client } = params;
-  const singlePair = competitionScope?.mode === 'single' ? competitionScope.pairs[0] : null;
-  const scopeLeagueIds = getPlayerCompetitionLeagueIds(competitionScope);
+}): Promise<TPlayerFormMatchRpcRow[]> {
+  const { playerId, teamId, competitionScope, signal, client } = params;
+  if (signal?.aborted) return [];
 
-  let query = client
-    .from('fixtures')
-    .select(
-      `
-        id,
-        date,
-        status,
-        round,
-        league_id,
-        season_id,
-        home_team_id,
-        away_team_id,
-        score_home,
-        score_away,
-        home_team:teams!home_team_id(id, name, logo),
-        away_team:teams!away_team_id(id, name, logo)
-      `,
-    )
-    .or(`home_team_id.eq.${teamId},away_team_id.eq.${teamId}`);
-  if (singlePair?.leagueId) {
-    query = query.eq('league_id', singlePair.leagueId);
-  } else if (scopeLeagueIds.length > 0) {
-    query = query.in('league_id', scopeLeagueIds);
-  }
-  query = query.order('date', { ascending: false });
+  let request = client.rpc('get_player_form_matches', {
+    p_player_id: playerId,
+    ...buildPlayerFormRpcArgs({ teamId, competitionScope }),
+  }) as RpcRequest<RpcResponse>;
 
-  const { data, error } = await query;
+  request = attachAbortSignal(request, signal);
+  const { data, error } = await request;
 
   if (signal?.aborted) return [];
+
   if (error) {
-    logger.error(`${SCOPE}.Fixtures.Error`, error);
-    throw error as Error;
+    logger.error(`${SCOPE}.Rpc.Error`, error);
+    throw error instanceof Error ? error : new Error(`${SCOPE}.Rpc.Error`);
   }
 
-  const parsed = FixtureRow.array().safeParse(data ?? []);
+  const parsed = PlayerFormMatchRpcRowsSchema.safeParse(Array.isArray(data) ? data : []);
   if (!parsed.success) {
-    logger.warn(`${SCOPE}.Fixtures.Invalid`, parsed.error.flatten());
-    return [];
+    logger.warn(`${SCOPE}.Rpc.Invalid`, parsed.error.flatten());
+    throw new Error(`${SCOPE}.Rpc.Invalid`);
   }
 
-  return filterRowsByPlayerCompetitionScopeWithFallback(parsed.data, competitionScope, (row) => row)
-    .rows;
-}
-
-async function fetchLineups(params: {
-  playerId: number;
-  teamId: number;
-  fixtureIds: number[];
-  signal?: AbortSignal;
-  client: SupabaseClientType;
-}): Promise<TLineupRow[]> {
-  const { playerId, teamId, fixtureIds, signal, client } = params;
-  if (!fixtureIds.length) return [];
-
-  const chunks = chunkArray(fixtureIds, 200);
-  const out: TLineupRow[] = [];
-
-  for (const chunk of chunks) {
-    const { data, error } = await client
-      .from('lineups')
-      .select('fixture_id,type_id')
-      .eq('player_id', playerId)
-      .eq('team_id', teamId)
-      .in('fixture_id', chunk);
-
-    if (signal?.aborted) return out;
-    if (error) {
-      logger.warn(`${SCOPE}.Lineups.Error`, error);
-      continue;
-    }
-
-    const parsed = LineupRow.array().safeParse(data ?? []);
-    if (!parsed.success) {
-      logger.warn(`${SCOPE}.Lineups.Invalid`, parsed.error.flatten());
-      continue;
-    }
-    out.push(...parsed.data);
-  }
-
-  return out;
-}
-
-async function fetchPlayerMatchStats(params: {
-  playerId: number;
-  fixtureIds: number[];
-  signal?: AbortSignal;
-  client: SupabaseClientType;
-}): Promise<TPlayerMatchStatsRow[]> {
-  const { playerId, fixtureIds, signal, client } = params;
-  if (!fixtureIds.length) return [];
-
-  const chunks = chunkArray(fixtureIds, 200);
-  const out: TPlayerMatchStatsRow[] = [];
-
-  for (const chunk of chunks) {
-    const { data, error } = await client
-      .from('player_stats_match')
-      .select('fixture_id,rating,minutes_played')
-      .eq('player_id', playerId)
-      .in('fixture_id', chunk);
-
-    if (signal?.aborted) return out;
-    if (error) {
-      logger.warn(`${SCOPE}.Stats.Error`, error);
-      continue;
-    }
-
-    const parsed = PlayerMatchStatsRow.array().safeParse(data ?? []);
-    if (!parsed.success) {
-      logger.warn(`${SCOPE}.Stats.Invalid`, parsed.error.flatten());
-      continue;
-    }
-    out.push(...parsed.data);
-  }
-
-  return out;
-}
-
-async function fetchSidelined(params: {
-  playerId: number;
-  teamId: number;
-  fixtureIds: number[];
-  signal?: AbortSignal;
-  client: SupabaseClientType;
-}): Promise<TSidelinedRow[]> {
-  const { playerId, teamId, fixtureIds, signal, client } = params;
-  if (!fixtureIds.length) return [];
-
-  const chunks = chunkArray(fixtureIds, 200);
-  const out: TSidelinedRow[] = [];
-
-  for (const chunk of chunks) {
-    const { data, error } = await client
-      .from('sidelined')
-      .select('fixture_id,category,type_id,type:type_id(name)')
-      .eq('player_id', playerId)
-      .eq('team_id', teamId)
-      .in('fixture_id', chunk);
-
-    if (signal?.aborted) return out;
-    if (error) {
-      logger.warn(`${SCOPE}.Sidelined.Error`, error);
-      continue;
-    }
-
-    const parsed = SidelinedRow.array().safeParse(data ?? []);
-    if (!parsed.success) {
-      logger.warn(`${SCOPE}.Sidelined.Invalid`, parsed.error.flatten());
-      continue;
-    }
-    out.push(...parsed.data);
-  }
-
-  return out;
+  return parsed.data;
 }
 
 export async function getPlayerFormMatches(params: {
   playerId: string | number;
   teamId?: string | number | null;
-  competitionScope?: PlayerCompetitionScope;
+  competitionScope?: PlayerCompetitionScope | undefined;
   signal?: AbortSignal;
   client?: SupabaseClientType;
 }): Promise<TPlayerFormMatch[]> {
@@ -285,75 +247,40 @@ export async function getPlayerFormMatches(params: {
       return [];
     }
 
-    const supabase = getClientOrThrow(client);
-    const playerIdNum = Number(playerId);
-    const teamIdNum = Number(teamId);
-
-    if (!Number.isFinite(playerIdNum) || !Number.isFinite(teamIdNum)) {
+    const playerIdNum = toPositiveInteger(playerId);
+    const teamIdNum = toPositiveInteger(teamId);
+    if (!playerIdNum || !teamIdNum) {
       return [];
     }
 
-    const fixtures = await fetchFixtures({
+    const rows = await fetchPlayerFormMatchRows({
+      playerId: playerIdNum,
       teamId: teamIdNum,
       competitionScope,
-      client: supabase,
+      client: getClientOrThrow(client),
       ...(signal ? { signal } : {}),
     });
-    const finishedFixtures = fixtures.filter((fixture) => fixture.status === 'FT');
-    if (!finishedFixtures.length) {
+
+    if (rows.length === 0) {
       logger.info(`${SCOPE}.empty`, { playerId: String(playerId), teamId: teamIdNum });
       return [];
     }
 
-    const fixtureIds = finishedFixtures.map((f) => f.id);
-
-    const [lineups, stats, sidelined] = await Promise.all([
-      fetchLineups({
-        playerId: playerIdNum,
-        teamId: teamIdNum,
-        fixtureIds,
-        client: supabase,
-        ...(signal ? { signal } : {}),
-      }),
-      fetchPlayerMatchStats({
-        playerId: playerIdNum,
-        fixtureIds,
-        client: supabase,
-        ...(signal ? { signal } : {}),
-      }),
-      fetchSidelined({
-        playerId: playerIdNum,
-        teamId: teamIdNum,
-        fixtureIds,
-        client: supabase,
-        ...(signal ? { signal } : {}),
-      }),
-    ]);
-
-    const lineupsByFixture = new Map<number, TLineupRow>();
-    lineups.forEach((row) => lineupsByFixture.set(row.fixture_id, row));
-
-    const statsByFixture = new Map<number, TPlayerMatchStatsRow>();
-    stats.forEach((row) => statsByFixture.set(row.fixture_id, row));
-
-    const sidelinedByFixture = new Map<number, TSidelinedRow>();
-    sidelined.forEach((row) => sidelinedByFixture.set(row.fixture_id, row));
-
-    const items: TPlayerFormMatch[] = finishedFixtures.map((match) => {
-      const lineup = lineupsByFixture.get(match.id);
-      const stat = statsByFixture.get(match.id);
-      const sid = sidelinedByFixture.get(match.id) ?? null;
+    const items: TPlayerFormMatch[] = rows.map((row) => {
+      const match = mapRpcRowToFixture(row);
+      const stats = mapRpcRowToStats(row);
+      const sidelined = mapRpcRowToSidelined(row);
       const appearance = resolveAppearance({
         match,
-        lineupTypeId: lineup?.type_id ?? null,
-        ...(stat ? { stats: stat } : {}),
-        sidelined: sid,
+        lineupTypeId: row.lineup_type_id ?? null,
+        ...(stats ? { stats } : {}),
+        sidelined,
       });
 
       return {
         ...match,
-        rating: stat?.rating ?? null,
-        minutes_played: stat?.minutes_played ?? null,
+        rating: row.rating ?? null,
+        minutes_played: row.minutes_played ?? null,
         appearance,
       };
     });
@@ -361,7 +288,7 @@ export async function getPlayerFormMatches(params: {
     const parsed = PlayerFormMatch.array().safeParse(items);
     if (!parsed.success) {
       logger.warn(`${SCOPE}.Invalid`, parsed.error.flatten());
-      return [];
+      throw new Error(`${SCOPE}.Invalid`);
     }
 
     logger.info(`${SCOPE}.success`, {
@@ -372,6 +299,9 @@ export async function getPlayerFormMatches(params: {
 
     return parsed.data;
   } catch (err) {
+    if (signal?.aborted || isAbortError(err)) {
+      return [];
+    }
     logger.error(`${SCOPE}.error`, err);
     throw err instanceof Error ? err : new Error('Impossibile caricare le partite del giocatore');
   }

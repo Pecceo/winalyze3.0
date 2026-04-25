@@ -32,6 +32,25 @@ export const PlayerSchema = z.object({
 
 export type Player = ZInfer<typeof PlayerSchema>;
 
+export const LeagueOpenFixtureWithOddsRpcRowSchema = z.object({
+  id: z.number().int().positive(),
+  league_id: z.number().int().positive(),
+  date: z.union([z.string(), z.date()]),
+  round: z.union([z.string(), z.number()]).nullable().optional(),
+  status: z.union([z.string(), z.number()]).nullable().optional(),
+  home_team_id: z.number().int().positive().nullable().optional(),
+  home_team_name: z.string().nullable().optional(),
+  home_team_logo: z.string().nullable().optional(),
+  away_team_id: z.number().int().positive().nullable().optional(),
+  away_team_name: z.string().nullable().optional(),
+  away_team_logo: z.string().nullable().optional(),
+});
+
+export type LeagueOpenFixtureWithOddsRpcRow = ZInfer<typeof LeagueOpenFixtureWithOddsRpcRowSchema>;
+export const LeagueOpenFixtureWithOddsRpcRowsSchema = z.array(
+  LeagueOpenFixtureWithOddsRpcRowSchema,
+);
+
 export const FixtureSchema = z.object({
   id: z.union([z.string(), z.number()]).transform(String),
   league_id: z.union([z.string(), z.number()]).transform(String),

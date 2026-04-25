@@ -6,8 +6,6 @@ import {
 
 import { getPlayerFormMatches } from '../services/getPlayerFormMatches';
 
-// Nota: per semplificare la tipizzazione nei mock, usiamo `unknown as any` sui client fittizi.
-
 jest.mock('@/core/supabase', () => ({
   getSupabaseClient: jest.fn(),
 }));
@@ -20,34 +18,16 @@ jest.mock('@/core/logger/logger', () => ({
   },
 }));
 
-const createClient = (responses: Record<string, { data: unknown; error: unknown }>) => {
-  const makeBuilder = (table: string) => {
-    const response = responses[table] ?? { data: [], error: null };
-    const builder: {
-      select: jest.Mock;
-      or: jest.Mock;
-      order: jest.Mock;
-      eq: jest.Mock;
-      in: jest.Mock;
-      then: (resolve: (value: { data: unknown; error: unknown }) => unknown) => unknown;
-    } = {
-      select: jest.fn(),
-      or: jest.fn(),
-      order: jest.fn(),
-      eq: jest.fn(),
-      in: jest.fn(),
-      then: (resolve) => resolve(response),
-    };
-    builder.select.mockReturnValue(builder);
-    builder.or.mockReturnValue(builder);
-    builder.order.mockReturnValue(builder);
-    builder.eq.mockReturnValue(builder);
-    builder.in.mockReturnValue(builder);
-    return builder;
+type RpcPayload = { data: unknown; error: unknown };
+
+const createRpcClient = (payload: RpcPayload) => {
+  const request = Promise.resolve(payload) as Promise<RpcPayload> & {
+    abortSignal?: jest.Mock;
   };
+  request.abortSignal = jest.fn(() => request);
 
   return {
-    from: jest.fn((table: string) => makeBuilder(table)),
+    rpc: jest.fn(() => request),
   } as unknown as SupabaseClientType;
 };
 
@@ -56,60 +36,63 @@ describe('getPlayerFormMatches', () => {
     jest.resetAllMocks();
   });
 
-  test('maps fixtures with appearances and logs success', async () => {
-    const fixtures = [
-      {
-        id: 1,
-        date: '2025-01-02T12:00:00.000Z',
-        status: 'FT',
-        round: '10',
-        league_id: 1,
-        season_id: 2025,
-        home_team_id: 10,
-        away_team_id: 20,
-        score_home: 1,
-        score_away: 0,
-        home_team: { id: 10, name: 'Home', logo: null },
-        away_team: { id: 20, name: 'Away', logo: null },
-      },
-      {
-        id: 2,
-        date: '2025-02-02T12:00:00.000Z',
-        status: 'FT',
-        round: '11',
-        league_id: 1,
-        season_id: 2025,
-        home_team_id: 10,
-        away_team_id: 30,
-        score_home: 2,
-        score_away: 2,
-        home_team: { id: 10, name: 'Home', logo: null },
-        away_team: { id: 30, name: 'Away2', logo: null },
-      },
-    ];
-    const lineups = [{ fixture_id: 1, type_id: 11 }];
-    const stats = [
-      { fixture_id: 1, rating: 7.2, minutes_played: 90 },
-      { fixture_id: 2, rating: 6.8, minutes_played: 30 },
-    ];
-    const sidelined = [
-      { fixture_id: 2, category: 'Injury', type_id: 1, type: { name: 'Infortunio' } },
-    ];
-
-    const client = createClient({
-      fixtures: { data: fixtures, error: null },
-      lineups: { data: lineups, error: null },
-      player_stats_match: { data: stats, error: null },
-      sidelined: { data: sidelined, error: null },
+  test('maps rpc rows with starter and substitute appearances and logs success', async () => {
+    const client = createRpcClient({
+      data: [
+        {
+          id: 1,
+          date: '2025-01-02T12:00:00.000Z',
+          status: 'FT',
+          round: '10',
+          league_id: 1,
+          season_id: 2025,
+          home_team_id: 10,
+          away_team_id: 20,
+          score_home: 1,
+          score_away: 0,
+          home_team_name: 'Home',
+          home_team_logo: null,
+          away_team_name: 'Away',
+          away_team_logo: null,
+          lineup_type_id: 11,
+          rating: 7.2,
+          minutes_played: 90,
+          sidelined_category: null,
+          sidelined_type_id: null,
+          sidelined_type_name: null,
+        },
+        {
+          id: 2,
+          date: '2025-02-02T12:00:00.000Z',
+          status: 'FT',
+          round: '11',
+          league_id: 1,
+          season_id: 2025,
+          home_team_id: 10,
+          away_team_id: 30,
+          score_home: 2,
+          score_away: 2,
+          home_team_name: 'Home',
+          home_team_logo: null,
+          away_team_name: 'Away2',
+          away_team_logo: null,
+          lineup_type_id: null,
+          rating: 6.8,
+          minutes_played: 30,
+          sidelined_category: 'Injury',
+          sidelined_type_id: 1,
+          sidelined_type_name: 'Infortunio',
+        },
+      ],
+      error: null,
     });
 
     const res = await getPlayerFormMatches({ playerId: 123, teamId: 10, client });
-    expect(res.length).toBe(2);
-    const starter = res.find((m) => m.id === 1);
-    const sub = res.find((m) => m.id === 2);
-    expect(starter?.appearance.status).toBe('starter');
-    expect(starter?.rating).toBe(7.2);
-    expect(sub?.appearance.status).toBe('substitute');
+
+    expect(res).toHaveLength(2);
+    expect(res[0]?.appearance.status).toBe('starter');
+    expect(res[0]?.rating).toBe(7.2);
+    expect(res[1]?.appearance.status).toBe('substitute');
     expect(logger.info).toHaveBeenCalledWith('Player.Form.Matches.success', {
       playerId: '123',
       teamId: 10,
@@ -117,14 +100,76 @@ describe('getPlayerFormMatches', () => {
     });
   });
 
+  test('maps bench and sidelined appearances from rpc facts', async () => {
+    const client = createRpcClient({
+      data: [
+        {
+          id: 3,
+          date: '2025-03-10T12:00:00.000Z',
+          status: 'FT',
+          round: '12',
+          league_id: 390,
+          season_id: 2025,
+          home_team_id: 10,
+          away_team_id: 40,
+          score_home: 0,
+          score_away: 1,
+          home_team_name: 'Home',
+          home_team_logo: null,
+          away_team_name: 'Away3',
+          away_team_logo: null,
+          lineup_type_id: null,
+          rating: null,
+          minutes_played: null,
+          sidelined_category: null,
+          sidelined_type_id: null,
+          sidelined_type_name: null,
+        },
+        {
+          id: 4,
+          date: '2025-03-17T12:00:00.000Z',
+          status: 'FT',
+          round: '13',
+          league_id: 390,
+          season_id: 2025,
+          home_team_id: 50,
+          away_team_id: 10,
+          score_home: 1,
+          score_away: 1,
+          home_team_name: 'Away Home',
+          home_team_logo: null,
+          away_team_name: 'Team',
+          away_team_logo: null,
+          lineup_type_id: null,
+          rating: null,
+          minutes_played: null,
+          sidelined_category: 'Suspended',
+          sidelined_type_id: 99,
+          sidelined_type_name: 'Red card suspension',
+        },
+      ],
+      error: null,
+    });
+
+    const res = await getPlayerFormMatches({ playerId: 123, teamId: 10, client });
+
+    expect(res).toHaveLength(2);
+    expect(res[0]?.appearance.status).toBe('bench');
+    expect(res[1]?.appearance.status).toBe('sidelined');
+    expect(res[1]?.appearance.label).toBe('Red card suspension');
+    expect(res[1]?.appearance.isRedCard).toBe(true);
+  });
+
   test('returns empty when teamId missing', async () => {
     const res = await getPlayerFormMatches({ playerId: 123, teamId: null });
     expect(res).toEqual([]);
   });
 
-  test('returns empty and logs empty on no fixtures', async () => {
-    const client = createClient({ fixtures: { data: [], error: null } });
+  test('returns empty and logs empty on no rpc rows', async () => {
+    const client = createRpcClient({ data: [], error: null });
+
     const res = await getPlayerFormMatches({ playerId: 123, teamId: 10, client });
+
     expect(res).toEqual([]);
     expect(logger.info).toHaveBeenCalledWith('Player.Form.Matches.empty', {
       playerId: '123',
@@ -132,32 +177,35 @@ describe('getPlayerFormMatches', () => {
     });
   });
 
-  test('falls back to seasonless scope when strict season has no fixtures', async () => {
-    const fixtures = [
-      {
-        id: 3,
-        date: '2025-03-01T12:00:00.000Z',
-        status: 'FT',
-        round: '12',
-        league_id: 390,
-        season_id: 2024,
-        home_team_id: 10,
-        away_team_id: 20,
-        score_home: 1,
-        score_away: 1,
-        home_team: { id: 10, name: 'Home', logo: null },
-        away_team: { id: 20, name: 'Away', logo: null },
-      },
-    ];
-    const client = createClient({
-      fixtures: { data: fixtures, error: null },
-      lineups: { data: [], error: null },
-      player_stats_match: {
-        data: [{ fixture_id: 3, rating: 6.9, minutes_played: 30 }],
-        error: null,
-      },
-      sidelined: { data: [], error: null },
-    });
+  test('passes single-league scope to rpc arguments', async () => {
+    const rpcPayload = {
+      data: [
+        {
+          id: 5,
+          date: '2025-03-01T12:00:00.000Z',
+          status: 'FT',
+          round: '12',
+          league_id: 390,
+          season_id: 2024,
+          home_team_id: 10,
+          away_team_id: 20,
+          score_home: 1,
+          score_away: 1,
+          home_team_name: 'Home',
+          home_team_logo: null,
+          away_team_name: 'Away',
+          away_team_logo: null,
+          lineup_type_id: null,
+          rating: 6.9,
+          minutes_played: 30,
+          sidelined_category: null,
+          sidelined_type_id: null,
+          sidelined_type_name: null,
+        },
+      ],
+      error: null,
+    };
+    const client = createRpcClient(rpcPayload);
 
     const res = await getPlayerFormMatches({
       playerId: 123,
@@ -171,11 +219,29 @@ describe('getPlayerFormMatches', () => {
     });
 
     expect(res).toHaveLength(1);
-    expect(res[0]?.id).toBe(3);
+    expect(client.rpc).toHaveBeenCalledWith('get_player_form_matches', {
+      p_player_id: 123,
+      p_team_id: 10,
+      p_league_ids: [390],
+      p_season_id: 2025,
+      p_limit_count: null,
+    });
+  });
+
+  test('throws on invalid rpc payload', async () => {
+    const client = createRpcClient({
+      data: [{ id: 'bad-row' }],
+      error: null,
+    });
+
+    await expect(getPlayerFormMatches({ playerId: 123, teamId: 10, client })).rejects.toThrow(
+      'Player.Form.Matches.Rpc.Invalid',
+    );
   });
 
   test('throws when supabase client missing', async () => {
     (getSupabaseClientMock as jest.Mock).mockReturnValue(undefined);
+
     await expect(getPlayerFormMatches({ playerId: 1, teamId: 10 })).rejects.toThrow();
   });
 });

@@ -4,6 +4,11 @@
 // Utilizzo: import { matchdayQueryKeys as QK } from '@/modules/leagues/matchday/services/queryKeys';
 
 export const matchdayQueryKeys = {
+  readModel: (
+    leagueId: string,
+    selectedRound: string | null | undefined,
+    mode: 'classic' | 'domestic_cup' = 'classic',
+  ) => ['leagues', 'matchday', leagueId, 'read-model', mode, selectedRound ?? 'default'] as const,
   rounds: (leagueId: string, mode: 'classic' | 'domestic_cup' = 'classic') =>
     ['leagues', 'matchday', leagueId, 'rounds', mode] as const,
   fixtures: (leagueId: string, round: string, mode: 'classic' | 'domestic_cup' = 'classic') =>

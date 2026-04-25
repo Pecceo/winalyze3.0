@@ -1,23 +1,23 @@
 import { prefetchTeamOverview } from '@/modules/team/overview/services/prefetch';
 import { queryKeys } from '@/modules/team/overview/services/queryKeys';
 
-jest.mock('../../services/getTeamMatches', () => ({
-  getTeamMatches: jest.fn(async () => []),
+jest.mock('../../services/getTeamOverview', () => ({
+  getTeamOverview: jest.fn(async () => ({
+    recentMatches: [],
+    performanceHighlights: [],
+    leaders: [],
+    insights: [],
+    usedSeasonFallback: false,
+  })),
 }));
 
 jest.mock('../../services/getNextMatch', () => ({
   getNextMatch: jest.fn(async () => null),
 }));
 
-jest.mock('../../services/getTeamInsights', () => ({
-  getTeamInsights: jest.fn(async () => []),
-}));
-
-const getTeamMatchesMock = jest.requireMock('../../services/getTeamMatches')
-  .getTeamMatches as jest.Mock;
+const getTeamOverviewMock = jest.requireMock('../../services/getTeamOverview')
+  .getTeamOverview as jest.Mock;
 const getNextMatchMock = jest.requireMock('../../services/getNextMatch').getNextMatch as jest.Mock;
-const getTeamInsightsMock = jest.requireMock('../../services/getTeamInsights')
-  .getTeamInsights as jest.Mock;
 
 describe('prefetchTeamOverview', () => {
   it('prefetches data and respects cooldown unless forced', async () => {
@@ -34,14 +34,17 @@ describe('prefetchTeamOverview', () => {
       cooldownMs: 1_000,
     });
 
-    expect(prefetchQuery).toHaveBeenCalledTimes(3);
+    expect(prefetchQuery).toHaveBeenCalledTimes(2);
     const queryKeysUsed = prefetchQuery.mock.calls.map((call) => call[0].queryKey);
-    expect(queryKeysUsed).toContainEqual(queryKeys.matches('10', 'all:none', 5));
+    expect(queryKeysUsed).toContainEqual(queryKeys.overview('10', 'all:none', 5));
     expect(queryKeysUsed).toContainEqual(queryKeys.nextMatch('10', 'all:none'));
-    expect(queryKeysUsed).toContainEqual(queryKeys.insights('10', 'all:none'));
-    expect(getTeamMatchesMock).toHaveBeenCalledWith('10', undefined, 5);
+    expect(getTeamOverviewMock).toHaveBeenCalledWith({
+      teamId: '10',
+      teamName: 'Team X',
+      competitionScope: undefined,
+      recentMatchLimit: 5,
+    });
     expect(getNextMatchMock).toHaveBeenCalledWith('10');
-    expect(getTeamInsightsMock).toHaveBeenCalledWith('10', 'Team X', undefined);
 
     prefetchQuery.mockClear();
 
@@ -62,7 +65,7 @@ describe('prefetchTeamOverview', () => {
       force: true,
     });
 
-    expect(prefetchQuery).toHaveBeenCalledTimes(3);
+    expect(prefetchQuery).toHaveBeenCalledTimes(2);
 
     nowSpy.mockRestore();
   });

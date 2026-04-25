@@ -2,6 +2,7 @@
 import type { TeamStats } from '@/modules/leagues/performance/services/schemas';
 
 import { FixtureRowSchema, InsightItemSchema } from '../services/schemas';
+import type { PerformanceStatKey } from '../services/teamOverviewFacts';
 
 export type FixtureRow = ReturnType<typeof FixtureRowSchema.parse>;
 export type InsightItem = ReturnType<typeof InsightItemSchema.parse>;
@@ -14,7 +15,7 @@ export type FormSummary = {
 };
 
 export type PerformanceHighlight = {
-  key: keyof TeamStats;
+  key: keyof TeamStats & PerformanceStatKey;
   label: string;
   position: number;
   total: number;

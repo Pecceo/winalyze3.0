@@ -7,7 +7,14 @@
 import { logger } from '@/src/core/logger/logger';
 
 // Import componenti/moduli interni
-import { FixtureSchema, RoundSchema, type Fixture, type Round } from './schemas';
+import {
+  FixtureSchema,
+  MatchdayReadModelSchema,
+  RoundSchema,
+  type Fixture,
+  type MatchdayReadModel,
+  type Round,
+} from './schemas';
 
 export type MapFixturesReason = string;
 export interface MapFixturesStats {
@@ -71,6 +78,12 @@ export function normalizeRounds(rows: Array<{ round: unknown }>): Round[] {
   });
 }
 
+export function normalizeRoundList(values: unknown[]): Round[] {
+  return values
+    .map((value) => normalizeRoundValue(value))
+    .filter((value): value is Round => value !== null);
+}
+
 export function toFixture(row: unknown): Fixture | null {
   const { fixture } = parseFixture(row);
   return fixture;
@@ -114,4 +127,28 @@ export function mapFixturesSafe(rows: unknown[], opt: MapFixturesOptions = {}): 
   return fixtures;
 }
 
-export type { Fixture, Round };
+export function toMatchdayReadModel(row: unknown): MatchdayReadModel {
+  const input = (row ?? {}) as {
+    rounds?: unknown;
+    default_round?: unknown;
+    selected_round?: unknown;
+    fixtures?: unknown;
+  };
+
+  const rounds = normalizeRoundList(Array.isArray(input.rounds) ? input.rounds : []);
+  const defaultRound = normalizeRoundValue(input.default_round);
+  const selectedRound = normalizeRoundValue(input.selected_round);
+  const context = selectedRound ? { round: selectedRound } : undefined;
+  const fixtures = mapFixturesSafe(Array.isArray(input.fixtures) ? input.fixtures : [], {
+    ...(context ? { context } : {}),
+  });
+
+  return MatchdayReadModelSchema.parse({
+    rounds,
+    defaultRound,
+    selectedRound,
+    fixtures,
+  });
+}
+
+export type { Fixture, MatchdayReadModel, Round };

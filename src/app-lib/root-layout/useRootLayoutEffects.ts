@@ -37,6 +37,10 @@ type UseBiometricPromptOptions = {
   isLoading: boolean;
 };
 
+type UseSupabaseAutoRefreshOptions = {
+  enabled: boolean;
+};
+
 type RouteSnapshot = {
   allowsAnonymous: boolean;
   inAuthGroup: boolean;
@@ -156,16 +160,26 @@ export function useAuthNavigationGuard({
   }, [isLoaded, isLoading, isSignedIn, safeReplace, segments]);
 }
 
-export function useSupabaseAutoRefresh() {
+function describeAsyncError(error: unknown) {
+  return error instanceof Error ? { message: error.message, name: error.name } : { error };
+}
+
+export function useSupabaseAutoRefresh({ enabled }: UseSupabaseAutoRefreshOptions) {
   useEffect(() => {
     const client = getSupabaseClient();
+    const runAutoRefreshCommand = (command: 'start' | 'stop', task: Promise<void>) => {
+      task.catch((error) => {
+        logger.warn(`auth.auto_refresh.${command}_failed`, describeAsyncError(error));
+      });
+    };
+
     const syncAutoRefresh = (nextState: string) => {
-      if (nextState === 'active') {
-        void client.auth.startAutoRefresh();
+      if (enabled && nextState === 'active') {
+        runAutoRefreshCommand('start', client.auth.startAutoRefresh());
         return;
       }
 
-      void client.auth.stopAutoRefresh();
+      runAutoRefreshCommand('stop', client.auth.stopAutoRefresh());
     };
 
     syncAutoRefresh(AppState.currentState);
@@ -173,8 +187,9 @@ export function useSupabaseAutoRefresh() {
 
     return () => {
       subscription.remove();
+      runAutoRefreshCommand('stop', client.auth.stopAutoRefresh());
     };
-  }, []);
+  }, [enabled]);
 }
 
 export function useBiometricPrompt({ auth, isLoaded, isLoading }: UseBiometricPromptOptions) {

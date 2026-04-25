@@ -6044,6 +6044,79 @@ export type Database = {
           value: number;
         }[];
       };
+      get_player_synopsis_summary: {
+        Args: {
+          p_league_ids?: number[] | null;
+          p_player_id: number;
+          p_scope_mode?: string;
+          p_single_league_id?: number | null;
+          p_single_season_id?: number | null;
+        };
+        Returns: {
+          general_stats: Json | null;
+          missing_flags: Json | null;
+          overview: Json | null;
+          season_stats: Json | null;
+          sidelined_count: number;
+          used_season_fallback: boolean | null;
+        }[];
+      };
+      get_player_form_matches: {
+        Args: {
+          p_league_ids?: number[] | null;
+          p_limit_count?: number | null;
+          p_player_id: number;
+          p_season_id?: number | null;
+          p_team_id: number;
+        };
+        Returns: {
+          away_team_id: number;
+          away_team_logo: string | null;
+          away_team_name: string | null;
+          date: string;
+          home_team_id: number;
+          home_team_logo: string | null;
+          home_team_name: string | null;
+          id: number;
+          league_id: number | null;
+          lineup_type_id: number | null;
+          minutes_played: number | null;
+          rating: number | null;
+          round: string | null;
+          score_away: number | null;
+          score_home: number | null;
+          season_id: number | null;
+          sidelined_category: string | null;
+          sidelined_type_id: number | null;
+          sidelined_type_name: string | null;
+          status: string | null;
+        }[];
+      };
+      get_team_overview: {
+        Args: {
+          p_league_ids?: number[] | null;
+          p_recent_match_limit?: number;
+          p_scope_mode?: string;
+          p_single_league_id?: number | null;
+          p_single_season_id?: number | null;
+          p_team_id: number;
+        };
+        Returns: {
+          insight_facts: Json | null;
+          leaders: Json | null;
+          performance_highlights: Json | null;
+          recent_matches: Json | null;
+          used_season_fallback: boolean | null;
+        }[];
+      };
+      get_team_roster: {
+        Args: { p_team_id: number };
+        Returns: {
+          coach: Json | null;
+          data_completeness: Json | null;
+          players: Json | null;
+        }[];
+      };
       home_search_entities: {
         Args: { limit_count?: number; search_text: string };
         Returns: {
@@ -6079,6 +6152,72 @@ export type Database = {
           country_id: number | null;
           id: number;
           referee_statistics: Json | null;
+        }[];
+      };
+      get_league_player_statistics_dataset: {
+        Args: {
+          p_categories?: string[] | null;
+          p_league_id: number;
+          p_limit_count?: number;
+          p_min_matches?: number;
+          p_season_id?: number | null;
+        };
+        Returns: {
+          category_key: string;
+          category_sample_count: number;
+          country_id: number | null;
+          matches_played: number | null;
+          min_matches_blocked: boolean;
+          player_display_name: string | null;
+          player_id: number | null;
+          player_name: string | null;
+          player_photo_url: string | null;
+          row_rank: number | null;
+          stat_value: number | null;
+          team_id: number | null;
+          team_logo_url: string | null;
+          team_name: string | null;
+        }[];
+      };
+      get_league_open_fixtures_with_odds: {
+        Args: { p_league_id: number; p_limit_count?: number | null };
+        Returns: {
+          away_team_id: number | null;
+          away_team_logo: string | null;
+          away_team_name: string | null;
+          date: string;
+          home_team_id: number | null;
+          home_team_logo: string | null;
+          home_team_name: string | null;
+          id: number;
+          league_id: number;
+          round: string | null;
+          status: string | null;
+        }[];
+      };
+      get_league_matchday: {
+        Args: {
+          p_league_id: number;
+          p_mode?: string;
+          p_selected_round?: string | null;
+          p_window_end?: string | null;
+          p_window_start?: string | null;
+        };
+        Returns: {
+          default_round: string | null;
+          fixtures: Json | null;
+          rounds: Json | null;
+          selected_round: string | null;
+        }[];
+      };
+      get_league_team_cross_averages: {
+        Args: { p_league_id: number };
+        Returns: {
+          crosses_avg: number;
+          sample_matches: number;
+          team_id: number;
+          team_logo_url: string | null;
+          team_name: string | null;
         }[];
       };
       search_research_players: {

@@ -10,6 +10,7 @@ import {
   fetchTeamPerformanceByLeague,
   type StatisticsPerformanceTeamStats as PerformanceTeamStats,
   type StatisticsStanding as Standing,
+  type TeamCrossAverage,
 } from '../services/queries';
 import { leaguesStatisticsKeys } from '../services/queryKeys';
 import type { TeamCategory, TeamCategoryField, TeamStat } from '../services/schemas';
@@ -207,12 +208,19 @@ function buildPerformanceCategories(
 }
 
 function buildCrossCategory(
-  crossAverages: Array<{ teamId: string; value: number }>,
+  crossAverages: TeamCrossAverage[],
   teamMetaById: Map<string, TeamMeta>,
 ): TeamStat[] {
   return sortTeamStats(
     crossAverages.map((row) => {
-      const meta = teamMetaById.get(row.teamId) ?? createUnknownTeamMeta(row.teamId);
+      const rpcMeta = row.teamName?.trim()
+        ? sanitizeTeamMeta({
+            id: row.teamId,
+            logo: row.teamLogo ?? null,
+            name: row.teamName,
+          })
+        : null;
+      const meta = teamMetaById.get(row.teamId) ?? rpcMeta ?? createUnknownTeamMeta(row.teamId);
       return {
         ...meta,
         value: row.value,

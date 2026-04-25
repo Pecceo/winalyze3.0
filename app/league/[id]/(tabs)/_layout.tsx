@@ -8,7 +8,12 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { useLeagueContext } from '@/app-lib/league/LeagueContext';
 import { useSupabaseAuth } from '@/core/auth/SupabaseAuthProvider';
-import { isLeaguesQuotesEnabled } from '@/core/flags';
+import {
+  isLeaguesQuotesEnabled,
+  isLeaguesSearchEnabled,
+  isLeaguesStandingsEnabled,
+  isLeaguesTeamsEnabled,
+} from '@/core/flags';
 import { useAppTheme } from '@/core/theme';
 import { isMinorFromBirthDate } from '@/core/utils/birthDate';
 import { ld } from '@/src/modules/leagues/detail/i18n/register';
@@ -43,10 +48,19 @@ export default function LeagueTabsLayout() {
   const auth = useSupabaseAuth();
   const isAuthReady = !auth.loading;
   const isMinor = isAuthReady ? isMinorFromBirthDate(auth.user?.birthDate ?? null) : false;
+  const leagueData = league?.leagueData ?? null;
+  const normalizedSubType = (leagueData?.subType ?? '').trim().toLowerCase();
+  const isDomesticCup = normalizedSubType === 'domestic_cup';
+  const isLeagueSubTypeMissing = leagueData?.subType === null || leagueData?.subType === undefined;
+  const leagueKindPending =
+    league?.loading === true || (isLeagueSubTypeMissing && leagueData?.name === 'Caricamento...');
+  const showStandingsTab = !isDomesticCup && isLeaguesStandingsEnabled();
+  const showTeamsTab = !isDomesticCup && isLeaguesTeamsEnabled();
+  const showResearchTab = !isDomesticCup && isLeaguesSearchEnabled();
   const quotesEnabled = isLeaguesQuotesEnabled();
-  const quotesTabHidden = !quotesEnabled || !isAuthReady || isMinor;
-  const backgroundColor = normalizeHexColor(league?.leagueData?.backgroundColor);
-  const textColor = normalizeHexColor(league?.leagueData?.textColor);
+  const showQuotesTab = quotesEnabled && isAuthReady && !isMinor;
+  const backgroundColor = normalizeHexColor(leagueData?.backgroundColor);
+  const textColor = normalizeHexColor(leagueData?.textColor);
   const activeTint = textColor ?? theme.colors.textPrimary;
   const inactiveTint = textColor ? withAlpha(textColor, 0.6) : theme.colors.textMuted;
   const indicatorColor = textColor ?? theme.colors.textPrimary;
@@ -76,6 +90,10 @@ export default function LeagueTabsLayout() {
         fontSize: theme.textVariants.tabLabel.fontSize,
         fontWeight: '600' as const,
         textTransform: 'none' as const,
+      },
+      tabsLoadingPlaceholder: {
+        backgroundColor: theme.colors.transparent,
+        flex: 1,
       },
     }),
     [badgeTextColor, theme],
@@ -110,27 +128,41 @@ export default function LeagueTabsLayout() {
     },
   };
 
+  if (leagueKindPending) {
+    return <View style={styles.tabsLoadingPlaceholder} />;
+  }
+
   return (
     <TopTabs screenOptions={screenOptions}>
       <TopTabs.Screen name="matchday" options={{ title: ld('tabs.matchday', 'Giornata') }} />
+      {showStandingsTab ? (
+        <TopTabs.Screen name="standings" options={{ title: ld('tabs.standings', 'Classifica') }} />
+      ) : null}
       <TopTabs.Screen name="statistics" options={{ title: ld('tabs.statistics', 'Statistiche') }} />
+      {showTeamsTab ? (
+        <TopTabs.Screen name="teams" options={{ title: ld('tabs.teams', 'Squadre') }} />
+      ) : null}
       <TopTabs.Screen
         name="performance"
         options={{ title: ld('tabs.performance', 'Rendimenti') }}
       />
       <TopTabs.Screen name="referee" options={{ title: ld('tabs.referee', 'Arbitri') }} />
+      {showResearchTab ? (
+        <TopTabs.Screen name="research" options={{ title: ld('tabs.research', 'Ricerca') }} />
+      ) : null}
       <TopTabs.Screen
         name="predictions"
         options={{ title: ld('tabs.predictions', 'Pronostici') }}
       />
-      <TopTabs.Screen
-        name="quotes"
-        options={{
-          href: quotesTabHidden ? null : undefined,
-          tabBarLabel: ({ color }: { color: string }) => renderQuotesTabLabel(color),
-          title: ld('tabs.quotes', 'Quote'),
-        }}
-      />
+      {showQuotesTab ? (
+        <TopTabs.Screen
+          name="quotes"
+          options={{
+            tabBarLabel: ({ color }: { color: string }) => renderQuotesTabLabel(color),
+            title: ld('tabs.quotes', 'Quote'),
+          }}
+        />
+      ) : null}
     </TopTabs>
   );
 }

@@ -10,9 +10,8 @@
     "src/modules/player/synopsis/**/*",
     "src/core/analytics/**/*",
     "src/core/flags/**/*",
-    "src/core/i18n/**/*"
+    "src/core/i18n/**/*",
+    "src/types/assets.d.ts"
   ],
-  "exclude": [
-    "src/modules/player/synopsis/__tests__/__mocks__/**"
-  ]
+  "exclude": ["src/modules/player/synopsis/__tests__/__mocks__/**"]
 }

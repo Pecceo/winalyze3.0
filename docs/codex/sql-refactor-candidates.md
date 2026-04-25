@@ -43,7 +43,7 @@ Regole per i thread futuri:
 
 ## 2. Tabella ordinata dei candidati
 
-Stato bundle al 2026-04-23: `league-research-player-droughts-sql`, `player-synopsis-superpowers-sql`, `predictions-fixture-team-packs-sql`, `predictions-player-candidate-packs-sql` e `league-referee-rpc-alignment` sono `Completato`; gli altri refactor SQL restano `Da fare`. `Completato` significa implementato, validato e documentato in un thread dedicato, non solo pianificato. Il prossimo consigliato e il bundle con ordine `6` ancora `Da fare`.
+Stato bundle al 2026-04-25: `league-research-player-droughts-sql`, `player-synopsis-superpowers-sql`, `predictions-fixture-team-packs-sql`, `predictions-player-candidate-packs-sql`, `league-referee-rpc-alignment`, `league-player-statistics-dataset-sql`, `league-team-cross-averages-sql`, `league-quotes-open-fixtures-with-odds-sql`, `player-form-matches-sql`, `team-overview-read-model-sql`, `player-synopsis-summary-sql`, `player-stat-highlights-ranks-sql`, `league-matchday-read-model-sql` e `team-roster-read-model-sql` sono `Completato`; gli altri refactor SQL restano `Da fare`. `Completato` significa implementato, validato e documentato in un thread dedicato, non solo pianificato. Il prossimo consigliato e il bundle con ordine `15` ancora `Da fare`.
 
 | Ordine | Stato      | Priorita | Bundle                             | Moduli                 | Tipo consigliato                                   | Dimensione   | Beneficio atteso                                                       | Dipendenze                                                                                                             |
 | ------ | ---------- | -------- | ---------------------------------- | ---------------------- | -------------------------------------------------- | ------------ | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
@@ -51,16 +51,16 @@ Stato bundle al 2026-04-23: `league-research-player-droughts-sql`, `player-synop
 | 4      | Completato | P0       | Prediction player candidate packs  | Leagues predictions    | RPC                                                | large        | Riduce chunking su lineups/player_stats_match e payload player storico | Completato il 2026-04-23 con RPC `get_prediction_fixture_player_packs`, adapter Zod e test predictions mirati          |
 | 2      | Completato | P0       | Player synopsis superpowers/ranks  | Player synopsis        | RPC, possibile materialized ranks                  | medium/large | Elimina molte query top N per campo e ranking fragile lato client      | Completato il 2026-04-22 con RPC `get_player_superpowers`, adapter Zod e test mirati                                   |
 | 1      | Completato | P0       | Leagues research player droughts   | Leagues research       | RPC                                                | medium/large | Evita download massivo di player match rows e streak lato app          | Completato il 2026-04-22 con RPC `search_research_players`, adapter Zod e test mirati                                  |
-| 6      | Da fare    | P1       | League player statistics dataset   | Leagues statistics     | RPC                                                | medium       | Sostituisce 11 categorie in chunk con dataset unico                    | Whitelist campi ORDER BY                                                                                               |
-| 7      | Da fare    | P1       | League team cross averages         | Leagues statistics     | View/materialized view o RPC                       | medium       | Sposta aggregazione crosses da client a DB                             | Verifica frequenza refresh e volumi match_statistics                                                                   |
-| 10     | Da fare    | P1       | Team overview read model           | Team overview          | RPC                                                | medium/large | Consolida highlights, leaders, insights e form                         | Non portare messaggi i18n in SQL                                                                                       |
+| 6      | Completato | P1       | League player statistics dataset   | Leagues statistics     | RPC                                                | medium       | Sostituisce 11 categorie in chunk con dataset unico                    | Completato il 2026-04-23 con RPC `get_league_player_statistics_dataset`, cache fan-out top 20 e test statistics mirati |
+| 7      | Completato | P1       | League team cross averages         | Leagues statistics     | View/materialized view o RPC                       | medium       | Sposta aggregazione crosses da client a DB                             | Completato il 2026-04-24 con RPC `get_league_team_cross_averages`, adapter Zod e test statistics mirati                |
+| 10     | Completato | P1       | Team overview read model           | Team overview          | RPC                                                | medium/large | Consolida highlights, leaders, insights e form                         | Completato il 2026-04-24 con RPC `get_team_overview`, adapter Zod e test overview mirati                               |
 | 5      | Completato | P1       | Referee league read model          | Leagues referee        | RPC esistente + eventuale RPC risultati            | small/medium | Usa SQL gia presente, riduce drift e payload risultati                 | Completato il 2026-04-23 con RPC `referees_by_league` + `referee_results_by_league`, adapter Zod e test referee mirati |
-| 8      | Da fare    | P1       | Quotes fixtures with odds          | Leagues quotes         | RPC o view parametrica                             | medium       | Evita fetch di tutti i fixture e paging odds per `exists`              | Indice premium_odds(fixture_id, stopped)                                                                               |
-| 9      | Da fare    | P1       | Player form matches                | Player form            | RPC                                                | medium       | Consolida fixtures, lineups, stats, sidelined                          | Verifica labels lato TS e scope                                                                                        |
-| 11     | Da fare    | P1       | Player synopsis summary read model | Player synopsis        | RPC                                                | medium       | Consolida overview/general/season/sidelined in un contratto unico      | Dopo o separato da superpowers                                                                                         |
-| 12     | Da fare    | P2       | Player stat highlights ranks       | Player statistics      | RPC condivisa con superpowers                      | medium       | Riusa ranking server-side                                              | Dopo superpowers                                                                                                       |
-| 13     | Da fare    | P2       | Matchday bundle                    | Leagues matchday       | RPC                                                | medium       | Riduce query rounds/default/fixtures e attach shootout                 | Ricevere finestre temporali dal client                                                                                 |
-| 14     | Da fare    | P2       | Team roster consolidation          | Team roster            | RPC                                                | small        | Stabilita relazioni e 4 query in 1                                     | Verifica tabelle country/position/coach                                                                                |
+| 8      | Completato | P1       | Quotes fixtures with odds          | Leagues quotes         | RPC o view parametrica                             | medium       | Evita fetch di tutti i fixture e paging odds per `exists`              | Completato il 2026-04-24 con RPC `get_league_open_fixtures_with_odds`, adapter Zod e test quotes mirati                |
+| 9      | Completato | P1       | Player form matches                | Player form            | RPC                                                | medium       | Consolida fixtures, lineups, stats, sidelined                          | Completato il 2026-04-24 con RPC `get_player_form_matches`, adapter Zod e test player-form mirati                      |
+| 11     | Completato | P1       | Player synopsis summary read model | Player synopsis        | RPC                                                | medium       | Consolida overview/general/season/sidelined in un contratto unico      | Completato il 2026-04-24 con RPC `get_player_synopsis_summary`, adapter Zod e test player-synopsis mirati              |
+| 12     | Completato | P2       | Player stat highlights ranks       | Player statistics      | RPC condivisa con superpowers                      | medium       | Riusa ranking server-side                                              | Completato il 2026-04-25 con RPC `get_player_rank_facts`, adapter Zod e test player-statistics mirati                  |
+| 13     | Completato | P2       | Matchday bundle                    | Leagues matchday       | RPC                                                | medium       | Riduce query rounds/default/fixtures e attach shootout                 | Completato il 2026-04-25 con RPC `get_league_matchday`, adapter Zod e test matchday mirati                             |
+| 14     | Completato | P2       | Team roster consolidation          | Team roster            | RPC                                                | small        | Stabilita relazioni e 4 query in 1                                     | Completato il 2026-04-25 con RPC `get_team_roster`, adapter Zod e test team-roster mirati                              |
 | 15     | Da fare    | P2       | Team ideal formation               | Team formations        | RPC o materialized view                            | medium       | Riduce payload lineups storico e calcolo firma modulo                  | Parita algoritmo formazione                                                                                            |
 | 16     | Da fare    | P2       | Header search unificata            | Homepage/header search | Riusa RPC esistente, forse estensione              | small        | Rimuove tripla ricerca legacy teams/players/referees                   | Verifica se Header legacy e ancora attivo                                                                              |
 | 17     | Da fare    | P2       | Route header read models           | App route layouts      | RPC leggere                                        | small/medium | Meno roundtrip in layout team/player/league/match                      | Evitare file layout gia sporchi finche non serve                                                                       |
@@ -144,7 +144,7 @@ Stato bundle al 2026-04-23: `league-research-player-droughts-sql`, `player-synop
 ### Bundle 4 - Player synopsis summary read model
 
 - Nome bundle: `player-synopsis-summary-sql`
-- Stato: Da fare
+- Stato: Completato
 - Ordine consigliato: 11
 - Skill da usare: `$audit-bundle-executor`, `$supabase-read-model-refactor`
 - Priorita: P1
@@ -159,6 +159,9 @@ Stato bundle al 2026-04-23: `league-research-player-droughts-sql`, `player-synop
 - Rischi tecnici/RLS/permessi: scope con piu league id; sidelined join su fixtures; mantenere formatting/label lato TS.
 - Test da prevedere: player con singola league, multi-league, senza season, senza sidelined; parita Zod adapter.
 - Criteri di accettazione: una query summary sostituisce almeno 3 fetch; output compatibile con hook attuale; error handling esplicito.
+- Esito implementazione 2026-04-24: aggiunta migration `20260424_0005_player_synopsis_summary.sql` con RPC `get_player_synopsis_summary`, scope `all`/`single`, fallback season per single scope, grants app-facing e indici lookup su `player_general_stats` e `sidelined`; `usePlayerSynopsis` ora consuma una sola query summary per overview/general/season/sidelined, valida il contratto con Zod e mantiene superpowers, position ratings, pro/contro, copy/i18n e rendering in TypeScript.
+- Validazione 2026-04-24: `npx jest --coverage=false --runInBand src/modules/player/synopsis/__tests__/getPlayerSynopsisSummary.test.ts src/modules/player/synopsis/__tests__/usePlayerSynopsis.test.ts src/modules/player/synopsis/__tests__/services.general.test.ts src/modules/player/synopsis/__tests__/competition.aggregate.test.ts`; `npm run -s module:typecheck -- player-synopsis`; `npm run -s module:test -- player-synopsis`; `npm run -s module:verify -- player-synopsis`; `npm run lint`; tentato `npx supabase db lint --local`, bloccato per Postgres locale non attivo su `127.0.0.1:54322` (`npx supabase status` segnala container `supabase_db_winalyze` assente).
+- Residuo: `EXPLAIN ANALYZE`, lint DB Supabase e confronto payload/latency reali vanno eseguiti contro un database locale/remoto con dati rappresentativi; nel thread locale sono stati verificati contratto RPC, rimozione delle query core separate dal runtime hook, fallback season single-scope e parita delle integrazioni player-synopsis su dati mock.
 - Dimensione stimata: medium
 - Dipendenze o ordine consigliato: puo seguire o precedere superpowers, ma non deve bloccarlo.
 
@@ -189,7 +192,7 @@ Stato bundle al 2026-04-23: `league-research-player-droughts-sql`, `player-synop
 ### Bundle 6 - League player statistics dataset
 
 - Nome bundle: `league-player-statistics-dataset-sql`
-- Stato: Da fare
+- Stato: Completato
 - Ordine consigliato: 6
 - Skill da usare: `$audit-bundle-executor`, `$supabase-read-model-refactor`
 - Priorita: P1
@@ -204,13 +207,16 @@ Stato bundle al 2026-04-23: `league-research-player-droughts-sql`, `player-synop
 - Rischi tecnici/RLS/permessi: ORDER BY dinamico deve essere whitelistato; differenze tra player/team correnti; categoria portieri; grants per anon/auth.
 - Test da prevedere: tutte le categorie; categorie senza dati; min matches sotto soglia; player trasferiti; error contract parziale.
 - Criteri di accettazione: hook non chunk-a piu categorie; UI conserva stati partial/full error; output validato e ordinamento identico.
+- Esito implementazione 2026-04-23: aggiunta migration `20260423_0004_league_player_statistics_dataset.sql` con RPC `get_league_player_statistics_dataset`, whitelist category-driven dei campi statistici, flags `min_matches_blocked` e `category_sample_count`, piu grants app-facing. `useLeagueStatistics` ora usa una singola RPC per il dataset giocatori, valida la risposta con Zod, popola la cache top 20 per il modal e mantiene retry mirato, formatting e copy in TypeScript.
+- Validazione 2026-04-23: `npm run -s module:typecheck -- leagues-statistics`; `npm run -s module:test -- leagues-statistics`; `npm run -s module:verify -- leagues-statistics`; `npm run lint`; tentato `npx supabase db lint --local`, bloccato per Postgres locale non attivo su `127.0.0.1:54322`.
+- Residuo: `EXPLAIN ANALYZE`, lint DB Supabase e confronto payload/latency su leghe reali richiedono un database locale/remoto con dati rappresentativi. Nel thread locale sono stati verificati il contratto RPC, la rimozione dell'orchestrazione chunked per categoria dal runtime e la fan-out cache top 20 su dati mock.
 - Dimensione stimata: medium
 - Dipendenze o ordine consigliato: indipendente; utile prima del bundle team statistics solo se si vuole semplificare la tab giocatori.
 
 ### Bundle 7 - League team cross averages
 
 - Nome bundle: `league-team-cross-averages-sql`
-- Stato: Da fare
+- Stato: Completato
 - Ordine consigliato: 7
 - Skill da usare: `$audit-bundle-executor`, `$supabase-read-model-refactor`
 - Priorita: P1
@@ -225,13 +231,16 @@ Stato bundle al 2026-04-23: `league-research-player-droughts-sql`, `player-synop
 - Rischi tecnici/RLS/permessi: refresh della materialized view; join home/away corretto; indici su fixtures e match_statistics.
 - Test da prevedere: team con match home/away; team senza stats; confronto manuale su una league; refresh scenario.
 - Criteri di accettazione: nessun secondo fetch bulk `match_statistics` per crosses; risultati uguali sui campioni; tipo scelto documentato.
+- Esito implementazione 2026-04-24: aggiunta migration `20260424_0001_league_team_cross_averages.sql` con RPC `get_league_team_cross_averages`, indice parziale su `fixtures` per league completed scope e grants app-facing. `fetchTeamCrossAveragesByLeague` ora usa una sola RPC con validazione Zod del payload; `useLeagueTeamStatistics` mantiene sorting, fallback logo/name, retry e telemetria in TypeScript, ma puo riusare `team_name` e `team_logo_url` dal read model quando standings/performance non hanno gia fornito il meta.
+- Validazione 2026-04-24: `npm run -s module:typecheck -- leagues-statistics`; `npm run -s module:test -- leagues-statistics`; `npm run -s module:verify -- leagues-statistics`; `npm run lint`; tentato `npx supabase db lint --local`, bloccato per Postgres locale non attivo su `127.0.0.1:54322`.
+- Residuo: `EXPLAIN ANALYZE`, lint DB Supabase e confronto payload/latency su league reali richiedono un database locale/remoto con dati rappresentativi. Nel thread locale sono stati verificati il contratto RPC, la rimozione del doppio fetch `fixtures` + `match_statistics` dal runtime crosses e la parita del ranking teams su dati mock.
 - Dimensione stimata: medium
 - Dipendenze o ordine consigliato: separato dal dataset player statistics.
 
 ### Bundle 8 - Team overview read model
 
 - Nome bundle: `team-overview-read-model-sql`
-- Stato: Da fare
+- Stato: Completato
 - Ordine consigliato: 10
 - Skill da usare: `$audit-bundle-executor`, `$supabase-read-model-refactor`
 - Priorita: P1
@@ -246,6 +255,9 @@ Stato bundle al 2026-04-23: `league-research-player-droughts-sql`, `player-synop
 - Rischi tecnici/RLS/permessi: competition scope e fallback league devono restare identici; non spostare messaggi i18n in SQL; rischio funzione troppo grande se non si limita il contratto.
 - Test da prevedere: team con scope singolo/multi-league; season mancante; leader senza stats; highlights top/bottom; snapshot facts.
 - Criteri di accettazione: hook ridotto a una query dati principale o a due query motivate; messaggi restano TS; parita su team campione; payload misurato.
+- Esito implementazione 2026-04-24: aggiunta migration `20260424_0004_team_overview_read_model.sql` con RPC `get_team_overview`, indici lookup su `fixtures` e `player_general_stats`, grants app-facing e contratto JSON compatto per `recent_matches`, `performance_highlights`, `leaders` e `insight_facts`. Il runtime overview ora usa `getTeamOverview` come query principale, valida la risposta con Zod e lascia forma UI, label performance, insight copy localizzata e rendering nel modulo TypeScript; `next match` resta una seconda query motivata nel prefetch.
+- Validazione 2026-04-24: `npm run -s module:typecheck -- team-overview`; `npx jest --coverage=false --runInBand src/modules/team/overview/tests/services/getTeamOverview.test.ts src/modules/team/overview/tests/hooks/useTeamOverview.test.tsx src/modules/team/overview/tests/services/prefetch.test.ts src/modules/team/overview/tests/services/getTeamInsights.test.ts src/modules/team/overview/tests/services/getTeamLeaders.test.ts src/modules/team/overview/tests/services/getPerformanceHighlights.test.ts src/modules/team/overview/tests/services/getTeamMatches.test.ts src/modules/team/overview/tests/services/getNextMatch.test.ts src/modules/team/overview/tests/screens/TeamOverviewTabScreen.test.tsx`; `npm run -s module:verify -- team-overview`; `npm run lint`; tentato `npx supabase db lint --local`, bloccato per Postgres locale non attivo su `127.0.0.1:54322`.
+- Residuo: `EXPLAIN ANALYZE`, lint DB Supabase e misure reali di payload/latency per `get_team_overview` richiedono un database locale/remoto con dati rappresentativi. Nel thread locale sono stati verificati il contratto RPC, la riduzione del tab overview a una query principale e la parita dei facts overview su dati mock; `docs/AUDIT/PROJECT_RELEASE_AUDIT.md` resta assente, quindi la fonte operativa e stata `docs/codex/sql-refactor-candidates.md` con i journal Codex.
 - Dimensione stimata: medium/large
 - Dipendenze o ordine consigliato: dopo P0 principali; puo essere diviso in `leaders+highlights` e `insights` se il thread diventa grande.
 
@@ -276,7 +288,7 @@ Stato bundle al 2026-04-23: `league-research-player-droughts-sql`, `player-synop
 ### Bundle 10 - Quotes fixtures with odds
 
 - Nome bundle: `league-quotes-open-fixtures-with-odds-sql`
-- Stato: Da fare
+- Stato: Completato
 - Ordine consigliato: 8
 - Skill da usare: `$audit-bundle-executor`, `$supabase-read-model-refactor`
 - Priorita: P1
@@ -291,13 +303,16 @@ Stato bundle al 2026-04-23: `league-research-player-droughts-sql`, `player-synop
 - Rischi tecnici/RLS/permessi: indice consigliato su `premium_odds(fixture_id, stopped)`; definizione esatta di odds live/stopped; limiti e ordinamento round.
 - Test da prevedere: fixture open senza odds; odds stopped; fixture vecchie; league con poche/molte odds.
 - Criteri di accettazione: niente paging odds lato client per selezionare fixtures; risultati identici su league campione; query plan usa indice.
+- Esito implementazione 2026-04-24: aggiunta migration `20260424_0002_league_quotes_open_fixtures_with_odds.sql` con RPC `get_league_open_fixtures_with_odds`, filtro `exists` su `premium_odds`, ordinamento per data e indice lookup `premium_odds(fixture_id, stopped)`, piu grants app-facing. `getUpcomingMatchesForNextRound` ora usa una sola RPC con validazione Zod del payload, mantiene il contratto `Fixture` lato TypeScript e lascia localizzazione mercati, ranking quote, analytics e rendering UI nel modulo quotes.
+- Validazione 2026-04-24: `npm run -s module:typecheck -- leagues-quotes`; `npm run -s module:test -- leagues-quotes`; `npm run -s module:verify -- leagues-quotes`; `npm run lint`; tentato `npx supabase db lint --local`, bloccato per Postgres locale non attivo su `127.0.0.1:54322`.
+- Residuo: `EXPLAIN ANALYZE`, lint DB Supabase e confronto payload/latency su leghe reali richiedono un database locale/remoto con dati rappresentativi. Nel thread locale sono stati verificati il contratto RPC, la rimozione del doppio fetch `fixtures` + paging `premium_odds` dal runtime quotes e la parita delle fixture ordinate su dati mock.
 - Dimensione stimata: medium
 - Dipendenze o ordine consigliato: indipendente; lasciare `getMarketsForFixtureByCategory` e `getOddsForFixtureMarket` query builder finche non emerge volume alto.
 
 ### Bundle 11 - Player form matches
 
 - Nome bundle: `player-form-matches-sql`
-- Stato: Da fare
+- Stato: Completato
 - Ordine consigliato: 9
 - Skill da usare: `$audit-bundle-executor`, `$supabase-read-model-refactor`
 - Priorita: P1
@@ -312,13 +327,16 @@ Stato bundle al 2026-04-23: `league-research-player-droughts-sql`, `player-synop
 - Rischi tecnici/RLS/permessi: labels/copy devono restare TS; player trasferiti e team id storici; fixture status/filter.
 - Test da prevedere: starter/substitute/not used/injured/suspended; player trasferito; match senza stats; scope multi-league.
 - Criteri di accettazione: una RPC sostituisce merge triplo; output status uguale sui campioni; adapter gestisce missing data esplicitamente.
+- Esito implementazione 2026-04-24: aggiunta migration `20260424_0003_player_form_matches.sql` con RPC `get_player_form_matches`, grants app-facing e indici lookup su `fixtures`, `lineups`, `player_stats_match` e `sidelined`. `getPlayerFormMatches` ora usa una sola RPC, valida la risposta con Zod e mantiene labels appearance, injury translation e copy in TypeScript.
+- Validazione 2026-04-24: `npx jest --coverage=false --runInBand src/modules/player/form/__tests__/getPlayerFormMatches.test.ts`; `npm run -s module:typecheck -- player-form`; `npm run -s module:verify -- player-form`; `npm run lint`; tentato `npx supabase db lint --local`, bloccato per Postgres locale non attivo su `127.0.0.1:54322`.
+- Residuo: `EXPLAIN ANALYZE`, lint DB Supabase e confronto payload/latency reali su `fixtures`, `lineups`, `player_stats_match` e `sidelined` richiedono un database locale/remoto con dati rappresentativi. Nel thread locale sono stati verificati il contratto RPC, la rimozione dell'orchestrazione query-driven lato player form e la parita degli status su dati mock.
 - Dimensione stimata: medium
 - Dipendenze o ordine consigliato: indipendente; puo condividere pattern con player synopsis.
 
 ### Bundle 12 - Matchday bundle
 
 - Nome bundle: `league-matchday-read-model-sql`
-- Stato: Da fare
+- Stato: Completato
 - Ordine consigliato: 13
 - Skill da usare: `$audit-bundle-executor`, `$supabase-read-model-refactor`
 - Priorita: P2
@@ -333,6 +351,9 @@ Stato bundle al 2026-04-23: `league-research-player-droughts-sql`, `player-synop
 - Rischi tecnici/RLS/permessi: timezone/finestre temporali; meglio passare ISO boundaries calcolati dal client per non cambiare semantica; eventi shootout incompleti.
 - Test da prevedere: round corrente, round passato, round futuro, penalty shootout, league senza round.
 - Criteri di accettazione: nessuna regressione default round; shootout summary uguale; query count ridotta solo se misurata utile.
+- Esito implementazione 2026-04-25: aggiunta migration `20260425_0002_league_matchday_read_model.sql` con RPC `get_league_matchday`, grants app-facing e indici lookup su `fixtures`/`events`. La schermata Matchday ora usa una query composita `useLeagueMatchdayReadModel` per ricevere `rounds`, `defaultRound`, `selectedRound` e `fixtures` gia arricchite con team/referee/shootout facts, validando il payload con Zod e mantenendo in TypeScript label round, i18n, navigazione, feature flag e rendering. Le API legacy `getRoundsByLeague`, `getNextFixtureRoundForLeague` e `getFixturesByLeagueAndRound` restano disponibili per i test/fetch puntuali e come superficie a basso rischio.
+- Validazione 2026-04-25: `npm run -s module:typecheck -- leagues-matchday`; `npm run -s module:test -- leagues-matchday`; `npm run -s module:verify -- leagues-matchday`; tentato `npm run lint`, bloccato da errore preesistente fuori bundle in `app/league/[id]/(tabs)/_layout.tsx:55` (`eqeqeq`); tentato `npx supabase db lint --local`, bloccato per Postgres locale non attivo su `127.0.0.1:54322`.
+- Residuo: `EXPLAIN ANALYZE`, lint DB Supabase e confronto payload/latency reali su `fixtures`, `teams`, `referees` ed `events` richiedono un database locale/remoto con dati rappresentativi. Nel thread locale sono stati verificati il contratto RPC, la riduzione del consumer principale a una sola query read-model e la parita mock per default round, ordering round domestic cup e penalty shootout summary.
 - Dimensione stimata: medium
 - Dipendenze o ordine consigliato: dopo bundle P0/P1; non urgente.
 
@@ -360,7 +381,7 @@ Stato bundle al 2026-04-23: `league-research-player-droughts-sql`, `player-synop
 ### Bundle 14 - Team roster consolidation
 
 - Nome bundle: `team-roster-read-model-sql`
-- Stato: Da fare
+- Stato: Completato
 - Ordine consigliato: 14
 - Skill da usare: `$audit-bundle-executor`, `$supabase-read-model-refactor`
 - Priorita: P2
@@ -375,6 +396,9 @@ Stato bundle al 2026-04-23: `league-research-player-droughts-sql`, `player-synop
 - Rischi tecnici/RLS/permessi: nomi tabelle/relazioni posizione; coach opzionale; RLS su countries/positions.
 - Test da prevedere: roster completo, player senza country/position, team senza coach, dati invalidi.
 - Criteri di accettazione: una chiamata dati primaria; fallback espliciti; output UI invariato.
+- Esito implementazione 2026-04-25: aggiunta migration `20260425_0003_team_roster_read_model.sql` con RPC `get_team_roster`, grants app-facing e indici lookup su `players` e `team_coaches`. `getRoster` ora usa una singola RPC per ricevere players, coach e data completeness, valida il payload con Zod e mantiene in TypeScript filtri ruolo/search, analytics, rendering e fallback UI.
+- Validazione 2026-04-25: `npm run -s module:typecheck -- team-roster`; `npm run -s module:lint -- team-roster`; `npx jest --coverage=false --runInBand src/modules/team/roster/tests/getRoster.test.ts`; `npx jest --config jest.config.cjs --ci --runInBand --detectOpenHandles --testPathPattern="src/modules/team/roster/(?:__tests__|tests)" --forceExit`; tentato `npm run -s module:test -- team-roster`, bloccato dal quoting Windows del pattern regex `(?:__tests__|tests)` nel runner; tentato `npm run lint`, bloccato da errore preesistente fuori bundle in `app/league/[id]/(tabs)/_layout.tsx:55` (`eqeqeq`); tentato `npx supabase db lint --local`, bloccato per Postgres locale non attivo su `127.0.0.1:54322`.
+- Residuo: `EXPLAIN ANALYZE`, lint DB Supabase e confronto payload/latency reali su `players`, `countries`, `type`, `team_coaches` e `coaches` richiedono un database locale/remoto con dati rappresentativi. Nel thread locale sono stati verificati il contratto RPC, la riduzione del servizio roster a una sola query primaria e la parita mock per roster completo, metadati mancanti, coach opzionale, timeout e payload invalidi.
 - Dimensione stimata: small
 - Dipendenze o ordine consigliato: indipendente e a basso rischio, ma non prioritario.
 
@@ -417,6 +441,9 @@ Stato bundle al 2026-04-23: `league-research-player-droughts-sql`, `player-synop
 - Rischi tecnici/RLS/permessi: duplicare logica con superpowers sarebbe un errore; i filtri per90 e goalkeeper devono essere identici.
 - Test da prevedere: per90 on/off, goalkeeper/non-goalkeeper, player fuori top N, season filter.
 - Criteri di accettazione: nessuna nuova funzione duplicata se esiste ranking helper; output highlights invariato.
+- Esito implementazione 2026-04-25: aggiunta migration `20260425_0001_player_rank_facts.sql` con RPC condivisibile `get_player_rank_facts`, whitelist metriche per `all|home|away`, supporto avg/per90, metriche goalkeeper opzionali, alias DB/UI per `dribble_attemps` e `areals`, season fallback per metrica e grants app-facing. `usePlayerStatHighlights` ora usa una sola RPC per ottenere i rank facts top 20, valida la risposta con Zod e mantiene in TypeScript selezione campi, cache/query key e UI highlight set.
+- Validazione 2026-04-25: `npx jest --coverage=false --runInBand src/modules/player/statistics/__tests__/usePlayerStatHighlights.hook.test.ts`; `npm run -s module:typecheck -- player-statistics`; `npm run -s module:test -- player-statistics`; `npm run -s module:verify -- player-statistics`; `npm run lint` tentato ma bloccato da errore preesistente fuori bundle in `app/league/[id]/(tabs)/_layout.tsx:55` (`eqeqeq`); tentato `npx supabase db lint --local`, bloccato per Postgres locale non attivo su `127.0.0.1:54322`.
+- Residuo: `EXPLAIN ANALYZE`, lint DB Supabase e confronto payload/latency reali su `player_*_stats` richiedono un database locale/remoto con dati rappresentativi. Nel thread locale sono stati verificati il contratto RPC, la rimozione del `Promise.all` con query top N per ogni metrica dal runtime player statistics e la parita del set highlights su dati mock.
 - Dimensione stimata: medium
 - Dipendenze o ordine consigliato: dopo Bundle 3.
 
@@ -515,11 +542,17 @@ Stato bundle al 2026-04-23: `league-research-player-droughts-sql`, `player-synop
 
 4. Consolidamenti P1
 
-- `league-player-statistics-dataset-sql`.
-- `league-team-cross-averages-sql`.
-- `team-overview-read-model-sql`, eventualmente diviso in leaders/highlights e insights.
-- `league-referee-rpc-alignment` come bundle piccolo per riallineare SQL gia esistente.
-- `league-quotes-open-fixtures-with-odds-sql` se le quote mostrano payload/latency reali.
+- `league-player-statistics-dataset-sql` completato il 2026-04-23 con RPC dataset unico per le classifiche giocatori.
+- `league-team-cross-averages-sql` completato il 2026-04-24 con RPC dedicata per l'aggregazione crosses team-side.
+- `league-quotes-open-fixtures-with-odds-sql` completato il 2026-04-24 con RPC mirata per le fixture open che hanno quote disponibili.
+- `league-referee-rpc-alignment` completato il 2026-04-23 come bundle piccolo di riallineamento alle RPC referee gia disponibili.
+- `player-form-matches-sql` completato il 2026-04-24 con RPC unica per fixtures, lineups, stats e sidelined nel tab form.
+- `team-overview-read-model-sql` completato il 2026-04-24 con RPC unica per form, highlights, leaders e insight facts del tab overview.
+- `player-synopsis-summary-sql` completato il 2026-04-24 con RPC unica per overview, general, season e sidelined del tab synopsis.
+- `player-stat-highlights-ranks-sql` completato il 2026-04-25 con RPC condivisibile `get_player_rank_facts`.
+- `league-matchday-read-model-sql` completato il 2026-04-25 con RPC unica per rounds, default/selected round, fixtures e shootout facts.
+- `team-roster-read-model-sql` completato il 2026-04-25 con RPC unica per players, coach e data completeness.
+- `team-ideal-formation-sql` come prossimo P2 consigliato.
 
 5. P2 solo con evidenza
 

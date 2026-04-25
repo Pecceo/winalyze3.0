@@ -237,4 +237,29 @@ describe('SupabaseAuthProvider account updates', () => {
     );
     expect(mockSignOut).toHaveBeenCalledWith({ scope: 'local' });
   });
+
+  it('does not keep the provider loading when session bootstrap stalls', async () => {
+    jest.useFakeTimers();
+    mockGetSession.mockImplementationOnce(() => new Promise(() => {}));
+
+    try {
+      const { getByTestId } = render(
+        <SupabaseAuthProvider>
+          <Harness />
+        </SupabaseAuthProvider>,
+      );
+
+      expect(getByTestId('provider-state').props.children).toBe('loading');
+
+      await act(async () => {
+        jest.advanceTimersByTime(5000);
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+
+      expect(getByTestId('provider-state').props.children).toBe('ready');
+    } finally {
+      jest.useRealTimers();
+    }
+  });
 });

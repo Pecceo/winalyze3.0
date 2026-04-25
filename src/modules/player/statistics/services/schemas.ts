@@ -99,3 +99,19 @@ export const PlayerStatsRowSchema = z.object({
 });
 
 export type PlayerStatsRow = ZInfer<typeof PlayerStatsRowSchema>;
+
+export const PlayerStatHighlightRankFactSchema = z.object({
+  player_id: z.union([z.string(), z.number()]).transform((value) => String(value)),
+  league_id: z.coerce.number().nullable().optional(),
+  season_id: z.coerce.number().nullable().optional(),
+  metric_key: z.string(),
+  value: z.coerce.number().nullable().optional(),
+  rank: z.coerce.number().int().positive(),
+  sample_size: z.coerce.number().int().nonnegative().default(0),
+  is_goalkeeper_metric: z.boolean().default(false),
+  direction: z.enum(['higher', 'lower']),
+  scope: z.string().nullable().optional(),
+});
+
+export const PlayerStatHighlightRankFactsSchema = z.array(PlayerStatHighlightRankFactSchema);
+export type PlayerStatHighlightRankFact = ZInfer<typeof PlayerStatHighlightRankFactSchema>;

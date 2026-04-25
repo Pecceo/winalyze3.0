@@ -36,12 +36,8 @@ type QueryMock = {
   refetch: jest.Mock;
 };
 
-const { useRounds, useDefaultRound, useFixtures } = jest.requireMock(
-  '../hooks/useMatchdayMatches',
-) as {
-  useRounds: jest.Mock;
-  useDefaultRound: jest.Mock;
-  useFixtures: jest.Mock;
+const { useLeagueMatchdayReadModel } = jest.requireMock('../hooks/useMatchdayMatches') as {
+  useLeagueMatchdayReadModel: jest.Mock;
 };
 const { isLeaguesMatchdayEnabled } = jest.requireMock('@/src/core/flags') as {
   isLeaguesMatchdayEnabled: jest.Mock;
@@ -49,7 +45,7 @@ const { isLeaguesMatchdayEnabled } = jest.requireMock('@/src/core/flags') as {
 
 function makeQueryMock(overrides: Partial<QueryMock> = {}): QueryMock {
   return {
-    data: [],
+    data: { rounds: [], defaultRound: null, selectedRound: null, fixtures: [] },
     isLoading: false,
     isFetching: false,
     error: null,
@@ -62,9 +58,7 @@ describe('MatchdayScreen', () => {
   beforeEach(() => {
     mockMd.mockClear();
     isLeaguesMatchdayEnabled.mockReturnValue(true);
-    useRounds.mockReturnValue(makeQueryMock({ data: [] }));
-    useDefaultRound.mockReturnValue(makeQueryMock({ data: null }));
-    useFixtures.mockReturnValue(makeQueryMock({ data: [] }));
+    useLeagueMatchdayReadModel.mockReturnValue(makeQueryMock());
   });
 
   const renderWithTheme = (ui: React.ReactElement) =>
@@ -79,7 +73,7 @@ describe('MatchdayScreen', () => {
   });
 
   it('renderizza lo stato di loading', () => {
-    useFixtures.mockReturnValue(
+    useLeagueMatchdayReadModel.mockReturnValue(
       makeQueryMock({ isLoading: true, isFetching: true, data: undefined }),
     );
 
@@ -90,21 +84,28 @@ describe('MatchdayScreen', () => {
 
   it('renderizza lo stato di errore e chiama refetch su retry', () => {
     const refetch = jest.fn();
-    useFixtures.mockReturnValue(makeQueryMock({ error: new Error('boom'), refetch, data: [] }));
-    useRounds.mockReturnValue(makeQueryMock({ refetch }));
-    useDefaultRound.mockReturnValue(makeQueryMock({ refetch }));
+    useLeagueMatchdayReadModel.mockReturnValue(
+      makeQueryMock({ error: new Error('boom'), refetch }),
+    );
 
     const { getByText } = renderWithTheme(<MatchdayScreen leagueId="1" />);
 
     fireEvent.press(getByText('Riprova'));
 
-    expect(refetch).toHaveBeenCalledTimes(3);
+    expect(refetch).toHaveBeenCalledTimes(1);
   });
 
   it('renderizza lo stato empty con round selezionato', async () => {
-    useRounds.mockReturnValue(makeQueryMock({ data: ['Giornata 1'] }));
-    useDefaultRound.mockReturnValue(makeQueryMock({ data: 'Giornata 1' }));
-    useFixtures.mockReturnValue(makeQueryMock({ data: [] }));
+    useLeagueMatchdayReadModel.mockReturnValue(
+      makeQueryMock({
+        data: {
+          rounds: ['Giornata 1'],
+          defaultRound: 'Giornata 1',
+          selectedRound: 'Giornata 1',
+          fixtures: [],
+        },
+      }),
+    );
 
     const { getByText } = renderWithTheme(<MatchdayScreen leagueId="1" />);
 
@@ -114,9 +115,16 @@ describe('MatchdayScreen', () => {
   });
 
   it('permette la navigazione prev/next tra i round', async () => {
-    useRounds.mockReturnValue(makeQueryMock({ data: ['1', '2', '3'] }));
-    useDefaultRound.mockReturnValue(makeQueryMock({ data: '2' }));
-    useFixtures.mockReturnValue(makeQueryMock({ data: [] }));
+    useLeagueMatchdayReadModel.mockImplementation((_leagueId: string, selectedRound?: string) =>
+      makeQueryMock({
+        data: {
+          rounds: ['1', '2', '3'],
+          defaultRound: '2',
+          selectedRound: selectedRound || '2',
+          fixtures: [],
+        },
+      }),
+    );
 
     const { getByTestId, getByText } = renderWithTheme(<MatchdayScreen leagueId="1" />);
 
@@ -130,9 +138,16 @@ describe('MatchdayScreen', () => {
   });
 
   it('in modalita domestic_cup mostra name_round senza prefisso giornata', async () => {
-    useRounds.mockReturnValue(makeQueryMock({ data: ['Quarti di finale', 'Semifinali'] }));
-    useDefaultRound.mockReturnValue(makeQueryMock({ data: 'Quarti di finale' }));
-    useFixtures.mockReturnValue(makeQueryMock({ data: [] }));
+    useLeagueMatchdayReadModel.mockReturnValue(
+      makeQueryMock({
+        data: {
+          rounds: ['Quarti di finale', 'Semifinali'],
+          defaultRound: 'Quarti di finale',
+          selectedRound: 'Quarti di finale',
+          fixtures: [],
+        },
+      }),
+    );
 
     const { getByText } = renderWithTheme(<MatchdayScreen leagueId="1" isDomesticCup />);
 
@@ -140,9 +155,16 @@ describe('MatchdayScreen', () => {
   });
 
   it('nel dropdown mantiene l ordine naturale e non sposta il selezionato in testa', async () => {
-    useRounds.mockReturnValue(makeQueryMock({ data: ['Round 1', 'Round 2', 'Round 3'] }));
-    useDefaultRound.mockReturnValue(makeQueryMock({ data: 'Round 2' }));
-    useFixtures.mockReturnValue(makeQueryMock({ data: [] }));
+    useLeagueMatchdayReadModel.mockReturnValue(
+      makeQueryMock({
+        data: {
+          rounds: ['Round 1', 'Round 2', 'Round 3'],
+          defaultRound: 'Round 2',
+          selectedRound: 'Round 2',
+          fixtures: [],
+        },
+      }),
+    );
 
     const { getByTestId, getAllByRole } = renderWithTheme(<MatchdayScreen leagueId="1" />);
 
@@ -162,9 +184,16 @@ describe('MatchdayScreen', () => {
   });
 
   it('in modalita domestic_cup traduce i round inglesi con chiave i18n dedicata', async () => {
-    useRounds.mockReturnValue(makeQueryMock({ data: ['Quarter-Finals'] }));
-    useDefaultRound.mockReturnValue(makeQueryMock({ data: 'Quarter-Finals' }));
-    useFixtures.mockReturnValue(makeQueryMock({ data: [] }));
+    useLeagueMatchdayReadModel.mockReturnValue(
+      makeQueryMock({
+        data: {
+          rounds: ['Quarter-Finals'],
+          defaultRound: 'Quarter-Finals',
+          selectedRound: 'Quarter-Finals',
+          fixtures: [],
+        },
+      }),
+    );
 
     renderWithTheme(<MatchdayScreen leagueId="1" isDomesticCup />);
 
@@ -174,9 +203,16 @@ describe('MatchdayScreen', () => {
   });
 
   it('in modalita domestic_cup traduce 16th Finals', async () => {
-    useRounds.mockReturnValue(makeQueryMock({ data: ['16th Finals'] }));
-    useDefaultRound.mockReturnValue(makeQueryMock({ data: '16th Finals' }));
-    useFixtures.mockReturnValue(makeQueryMock({ data: [] }));
+    useLeagueMatchdayReadModel.mockReturnValue(
+      makeQueryMock({
+        data: {
+          rounds: ['16th Finals'],
+          defaultRound: '16th Finals',
+          selectedRound: '16th Finals',
+          fixtures: [],
+        },
+      }),
+    );
 
     renderWithTheme(<MatchdayScreen leagueId="1" isDomesticCup />);
 

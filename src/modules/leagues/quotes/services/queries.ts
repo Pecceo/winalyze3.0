@@ -5,7 +5,6 @@
 import { track } from '@/core/analytics';
 import { logger } from '@/core/logger/logger';
 import { getSupabaseClient, type SupabaseClientType } from '@/core/supabase';
-import { isFinalStatus } from '@/shared/utils/matchStatus';
 
 import { isMarketAllowedForCategory, type Category } from '../constants/domain';
 import { FETCH_SCOPE, SCOPE, SCOPE_KEY } from '../constants/scope';
@@ -14,10 +13,12 @@ import { buildAnalyticsRefs } from '../utils/analyticsPrivacy';
 import {
   FixtureSchema,
   FixturesListSchema,
+  LeagueOpenFixtureWithOddsRpcRowsSchema,
   MarketSchema,
   MarketsListSchema,
   OddsRowSchema,
   type Fixture,
+  type LeagueOpenFixtureWithOddsRpcRow,
   type Market,
   type OddsRow,
 } from './schemas';
@@ -25,8 +26,6 @@ import {
 const LOG_SCOPE = SCOPE_KEY;
 const fetchEvent = (suffix: string) => `${FETCH_SCOPE}.${suffix}`;
 const INVALID_INPUT_EVENT = `${SCOPE}.Input.InvalidId` as const;
-const PAGE_SIZE = 1000;
-const FIXTURE_IN_CHUNK = 200;
 
 type NumericIdKind = 'leagueId' | 'fixtureId' | 'marketId';
 
@@ -72,13 +71,34 @@ function parseProbability(raw: unknown): number | null {
   return scaled;
 }
 
-function chunk<T>(items: T[], size: number): T[][] {
-  if (size <= 0) return [items];
-  const out: T[][] = [];
-  for (let i = 0; i < items.length; i += size) {
-    out.push(items.slice(i, i + size));
-  }
-  return out;
+function mapRpcFixtureToFixture(row: LeagueOpenFixtureWithOddsRpcRow) {
+  return {
+    id: row.id,
+    league_id: row.league_id,
+    date: row.date,
+    round: row.round ?? null,
+    status: row.status ?? null,
+    home_team:
+      (row.home_team_id === null || row.home_team_id === undefined) &&
+      (row.home_team_name === null || row.home_team_name === undefined) &&
+      (row.home_team_logo === null || row.home_team_logo === undefined)
+        ? null
+        : {
+            id: row.home_team_id,
+            name: row.home_team_name,
+            logo: row.home_team_logo ?? null,
+          },
+    away_team:
+      (row.away_team_id === null || row.away_team_id === undefined) &&
+      (row.away_team_name === null || row.away_team_name === undefined) &&
+      (row.away_team_logo === null || row.away_team_logo === undefined)
+        ? null
+        : {
+            id: row.away_team_id,
+            name: row.away_team_name,
+            logo: row.away_team_logo ?? null,
+          },
+  };
 }
 
 export async function getUpcomingMatchesForNextRound(
@@ -89,129 +109,66 @@ export async function getUpcomingMatchesForNextRound(
   const refs = buildAnalyticsRefs({ leagueId });
   const leagueIdNum = ensureNumericId(leagueId, 'leagueId');
 
-  const { data: fixturesData, error: fixturesError } = await supabase
-    .from('fixtures')
-    .select(
-      `
-      id,
-      league_id,
-      date,
-      round,
-      status,
-      home_team:teams!home_team_id(id, name, logo),
-      away_team:teams!away_team_id(id, name, logo)
-    `,
-    )
-    .eq('league_id', leagueIdNum)
-    .order('date', { ascending: true });
+  const { data, error } = await supabase.rpc('get_league_open_fixtures_with_odds', {
+    p_league_id: leagueIdNum,
+    p_limit_count: null,
+  });
 
-  if (fixturesError) {
-    logger.error(`${LOG_SCOPE}: fixtures fetch error`, fixturesError);
+  if (error) {
+    logger.error(`${LOG_SCOPE}: open fixtures with odds rpc error`, error);
     track(fetchEvent('Error'), {
       scope: LOG_SCOPE,
       kind: 'matches',
-      step: 'fixtures',
+      step: 'rpc',
       ...refs,
     });
-    throw fixturesError;
+    throw error;
   }
 
-  const parsedFixtures = FixturesListSchema.safeParse(fixturesData ?? []);
-  if (!parsedFixtures.success) {
-    logger.error(`${LOG_SCOPE}: invalid fixtures payload`, parsedFixtures.error.flatten());
+  const safeRows = LeagueOpenFixtureWithOddsRpcRowsSchema.safeParse(
+    Array.isArray(data) ? data : [],
+  );
+  if (!safeRows.success) {
+    logger.error(`${LOG_SCOPE}: invalid open fixtures with odds payload`, safeRows.error.flatten());
     track(fetchEvent('Error'), {
       scope: LOG_SCOPE,
       kind: 'matches',
       reason: 'validation-failed',
-      step: 'fixtures-parse',
+      step: 'rpc-parse',
       ...refs,
     });
     throw new Error('Invalid fixtures data for upcoming matches');
   }
 
-  const fixtures = parsedFixtures.data;
-  if (fixtures.length === 0) {
+  const parsedFixtures = FixturesListSchema.safeParse(
+    safeRows.data.map((row) => mapRpcFixtureToFixture(row)),
+  );
+  if (!parsedFixtures.success) {
+    logger.error(`${LOG_SCOPE}: invalid mapped fixtures payload`, parsedFixtures.error.flatten());
+    track(fetchEvent('Error'), {
+      scope: LOG_SCOPE,
+      kind: 'matches',
+      reason: 'validation-failed',
+      step: 'fixture-parse',
+      ...refs,
+    });
+    throw new Error('Invalid fixtures data for upcoming matches');
+  }
+
+  const sortedFixtures = parsedFixtures.data.sort((a, b) => toDateMs(a.date) - toDateMs(b.date));
+  if (sortedFixtures.length === 0) {
     track(fetchEvent('Empty'), {
       scope: LOG_SCOPE,
       kind: 'matches',
-      reason: 'no-fixtures-for-league',
+      reason: 'no-open-fixtures-with-odds',
       ...refs,
     });
     return [];
   }
-
-  // Mostra solo fixture non concluse (es. FT/AET/PEN escluse).
-  const openFixtures = fixtures.filter((fixture) => !isFinalStatus(fixture.status));
-  if (openFixtures.length === 0) {
-    track(fetchEvent('Empty'), {
-      scope: LOG_SCOPE,
-      kind: 'matches',
-      reason: 'no-open-fixtures',
-      ...refs,
-    });
-    return [];
-  }
-
-  const fixtureIdsWithOdds = new Set<number>();
-  const openFixtureIds = openFixtures
-    .map((fixture) => Number(fixture.id))
-    .filter((fixtureId) => Number.isFinite(fixtureId));
-
-  for (const fixtureIdsChunk of chunk(openFixtureIds, FIXTURE_IN_CHUNK)) {
-    if (fixtureIdsChunk.length === 0) continue;
-    let page = 0;
-    while (true) {
-      const from = page * PAGE_SIZE;
-      const to = from + PAGE_SIZE - 1;
-
-      const { data: oddsRefsData, error: oddsRefsError } = await supabase
-        .from('premium_odds')
-        .select('fixture_id')
-        .in('fixture_id', fixtureIdsChunk)
-        .eq('stopped', false)
-        .range(from, to);
-
-      if (oddsRefsError) {
-        logger.error(`${LOG_SCOPE}: premium_odds fixture refs fetch error`, oddsRefsError);
-        track(fetchEvent('Error'), {
-          scope: LOG_SCOPE,
-          kind: 'matches',
-          step: 'odds-fixture-refs',
-          ...refs,
-        });
-        throw oddsRefsError;
-      }
-
-      const rows = oddsRefsData ?? [];
-      for (const row of rows) {
-        const fixtureIdNum = Number((row as { fixture_id?: unknown }).fixture_id);
-        if (!Number.isFinite(fixtureIdNum)) continue;
-        fixtureIdsWithOdds.add(fixtureIdNum);
-      }
-
-      if (rows.length < PAGE_SIZE) break;
-      page += 1;
-    }
-  }
-
-  if (fixtureIdsWithOdds.size === 0) {
-    track(fetchEvent('Empty'), {
-      scope: LOG_SCOPE,
-      kind: 'matches',
-      reason: 'no-odds-fixtures-for-league',
-      ...refs,
-    });
-    return [];
-  }
-
-  const sortedFixtures = openFixtures
-    .filter((fixture) => fixtureIdsWithOdds.has(Number(fixture.id)))
-    .sort((a, b) => toDateMs(a.date) - toDateMs(b.date));
   track(fetchEvent(sortedFixtures.length > 0 ? 'Success' : 'Empty'), {
     scope: LOG_SCOPE,
     kind: 'matches',
     count: sortedFixtures.length,
-    reason: sortedFixtures.length > 0 ? undefined : 'no-valid-fixtures',
     ...refs,
   });
 

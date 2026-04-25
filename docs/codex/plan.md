@@ -375,3 +375,75 @@
 - Open follow-ups: run Supabase DB lint, `EXPLAIN ANALYZE`, and capture payload/latency against a local/staging database with representative referee/fixture history for `referees_by_league` and `referee_results_by_league`; no additional local code changes are required inside this bundle scope.
 - Next recommended step: `league-player-statistics-dataset-sql`, the next SQL refactor candidate with order `6` still marked `Da fare` in `docs/codex/sql-refactor-candidates.md`.
 - Scope notes: Kept the write scope limited to `src/modules/leagues/referee`, generated Supabase function typing, one additive migration, and append-only/candidate-status docs. The SQL now returns referee list facts plus aggregated result percentages; sorting, view toggles, league-average cards, localized copy, and route gating remain in TypeScript.
+
+## 2026-04-23 - SQL Bundle League Player Statistics Dataset Post-Completion Plan
+
+- Bundle: `league-player-statistics-dataset-sql`
+- Outcome: completed and journaled in `status.md`
+- Open follow-ups: run Supabase DB lint, `EXPLAIN ANALYZE`, and capture payload/latency against a local/staging database with representative `player_general_stats` rows for `get_league_player_statistics_dataset`; no additional local code changes are required inside this bundle scope.
+- Next recommended step: `league-team-cross-averages-sql`, the next SQL refactor candidate with order `7` still marked `Da fare` in `docs/codex/sql-refactor-candidates.md`.
+- Scope notes: Kept the write scope limited to `src/modules/leagues/statistics`, generated Supabase function typing, one additive migration, and append-only/candidate-status docs. The SQL now returns factual player/team/stat rows plus per-category sample and minimum-match flags; modal UX, localized copy, team statistics flow, and section rendering remain in TypeScript.
+
+## 2026-04-24 - SQL Bundle League Team Cross Averages Post-Completion Plan
+
+- Bundle: `league-team-cross-averages-sql`
+- Outcome: completed and journaled in `status.md`
+- Open follow-ups: run Supabase DB lint, `EXPLAIN ANALYZE`, and capture payload/latency against a local/staging database with representative completed fixtures and `match_statistics` rows for `get_league_team_cross_averages`; no additional local code changes are required inside this bundle scope.
+- Next recommended step: `league-quotes-open-fixtures-with-odds-sql`, the next SQL refactor candidate with order `8` still marked `Da fare` in `docs/codex/sql-refactor-candidates.md`.
+- Scope notes: Kept the write scope limited to `src/modules/leagues/statistics`, generated Supabase function typing, one additive migration, and append-only/candidate-status docs. The SQL now returns factual team/sample/cross-average rows for completed fixtures in one league; category sorting, retry flows, fallback branding, localized copy, and the rest of the team statistics surface remain in TypeScript.
+
+## 2026-04-24 - SQL Bundle League Quotes Open Fixtures With Odds Post-Completion Plan
+
+- Bundle: `league-quotes-open-fixtures-with-odds-sql`
+- Outcome: completed and journaled in `status.md`
+- Open follow-ups: run Supabase DB lint, `EXPLAIN ANALYZE`, and capture payload/latency against a local/staging database with representative `fixtures` and `premium_odds` rows for `get_league_open_fixtures_with_odds`; no additional local code changes are required inside this bundle scope.
+- Next recommended step: `player-form-matches-sql`, the next SQL refactor candidate with order `9` still marked `Da fare` in `docs/codex/sql-refactor-candidates.md`.
+- Scope notes: Kept the write scope limited to `src/modules/leagues/quotes`, generated Supabase function typing, one additive migration, and append-only/candidate-status docs. The SQL now returns only factual open fixtures that currently have available odds; market/category localization, quote ranking, analytics, and the rest of the quotes surface remain in TypeScript.
+
+## 2026-04-24 - SQL Bundle Player Form Matches Post-Completion Plan
+
+- Bundle: `player-form-matches-sql`
+- Outcome: completed and journaled in `status.md`
+- Open follow-ups: run Supabase DB lint, `EXPLAIN ANALYZE`, and capture payload/latency against a local/staging database with representative `fixtures`, `lineups`, `player_stats_match`, and `sidelined` rows for `get_player_form_matches`; no additional local code changes are required inside this bundle scope.
+- Next recommended step: `team-overview-read-model-sql`, the next SQL refactor candidate with order `10` still marked `Da fare` in `docs/codex/sql-refactor-candidates.md`.
+- Scope notes: Kept the write scope limited to `src/modules/player/form`, one additive migration, generated Supabase function typing, the small shared/typecheck helpers needed to keep `player-form` verification green, and append-only/candidate-status docs. The SQL now returns only factual match/appearance inputs; appearance labels, injury translation, UI mapping, and localized copy remain in TypeScript. The `audit-bundle-executor` skill references `docs/AUDIT/PROJECT_RELEASE_AUDIT.md`, but that file was not present in the current tree, so this bundle used `docs/codex/sql-refactor-candidates.md` plus the Codex journals as the operative source of truth.
+
+## 2026-04-24 - SQL Bundle Team Overview Read Model Post-Completion Plan
+
+- Bundle: `team-overview-read-model-sql`
+- Outcome: completed and journaled in `status.md`
+- Open follow-ups: run Supabase DB lint, `EXPLAIN ANALYZE`, and capture payload/latency against a local/staging database with representative `fixtures`, `player_general_stats`, `team_general_stats`, `team_home_stats`, `team_away_stats`, `team_last10_*`, and `team_last5_*` rows for `get_team_overview`; no additional local code changes are required inside this bundle scope.
+- Next recommended step: `player-synopsis-summary-read-model-sql`, the next SQL refactor candidate with order `11` still marked `Da fare` in `docs/codex/sql-refactor-candidates.md`.
+- Scope notes: Kept the write scope limited to `src/modules/team/overview`, one additive migration, generated Supabase function typing, and append-only/candidate-status docs. The SQL now returns factual overview aggregates only; form dots, performance labels, insight copy/i18n, and UI rendering remain in TypeScript. `next match` stayed outside the read model as the only motivated secondary query. The `audit-bundle-executor` skill references `docs/AUDIT/PROJECT_RELEASE_AUDIT.md`, but that file was not present in the current tree, so this bundle used `docs/codex/sql-refactor-candidates.md` plus the Codex journals as the operative source of truth.
+
+## 2026-04-24 - SQL Bundle Player Synopsis Summary Read Model Post-Completion Plan
+
+- Bundle: `player-synopsis-summary-sql`
+- Outcome: completed and journaled in `status.md`
+- Open follow-ups: run Supabase DB lint, `EXPLAIN ANALYZE`, and capture payload/latency against a local/staging database with representative `player_general_stats`, `fixtures`, and `sidelined` rows for `get_player_synopsis_summary`; no additional local code changes are required inside this bundle scope.
+- Next recommended step: `player-stat-highlights-ranks-sql`, the next SQL refactor candidate with order `12` still marked `Da fare` in `docs/codex/sql-refactor-candidates.md`.
+- Scope notes: Kept the write scope limited to `src/modules/player/synopsis`, one additive migration, generated Supabase function typing, the small player-synopsis type/test helpers required to keep the module verification green, and append-only/candidate-status docs. The SQL now returns factual synopsis aggregates only; superpowers, position ratings, pro/contro logic, localized copy, and UI rendering remain in TypeScript. The `audit-bundle-executor` skill references `docs/AUDIT/PROJECT_RELEASE_AUDIT.md`, but that file was not present in the current tree, so this bundle used `docs/codex/sql-refactor-candidates.md` plus the Codex journals as the operative source of truth.
+
+## 2026-04-25 - SQL Bundle Player Stat Highlights Ranks Post-Completion Plan
+
+- Bundle: `player-stat-highlights-ranks-sql`
+- Outcome: completed and journaled in `status.md`
+- Open follow-ups: run Supabase DB lint, `EXPLAIN ANALYZE`, and capture payload/latency against a local/staging database with representative `player_*_stats` and per90 rows for `get_player_rank_facts`; no additional local code changes are required inside this bundle scope.
+- Next recommended step: `league-matchday-read-model-sql`, the next SQL refactor candidate with order `13` still marked `Da fare` in `docs/codex/sql-refactor-candidates.md`.
+- Scope notes: Kept the write scope limited to `src/modules/player/statistics`, one additive migration, and append-only/candidate-status docs. The SQL returns factual rank data only; field selection, cache keys, highlight set mapping, localized stat labels, and UI rendering remain in TypeScript. The `audit-bundle-executor` skill references `docs/AUDIT/PROJECT_RELEASE_AUDIT.md`, but that file was not present in the current tree, so this bundle used `docs/codex/sql-refactor-candidates.md` plus the Codex journals as the operative source of truth.
+
+## 2026-04-25 - SQL Bundle League Matchday Read Model Post-Completion Plan
+
+- Bundle: `league-matchday-read-model-sql`
+- Outcome: completed and journaled in `status.md`
+- Open follow-ups: run Supabase DB lint, `EXPLAIN ANALYZE`, and capture payload/latency against a local/staging database with representative `fixtures`, `teams`, `referees`, and shootout `events` rows for `get_league_matchday`; no additional local code changes are required inside this bundle scope.
+- Next recommended step: `team-roster-read-model-sql`, the next SQL refactor candidate with order `14` still marked `Da fare` in `docs/codex/sql-refactor-candidates.md`.
+- Scope notes: Kept the write scope limited to `src/modules/leagues/matchday`, one additive migration, generated Supabase function typing, focused tests, and append-only/candidate-status docs. The SQL returns factual round/default/fixture/shootout data only; round labels, i18n, feature flags, navigation, grouping, and UI rendering remain in TypeScript. The `audit-bundle-executor` skill references `docs/AUDIT/PROJECT_RELEASE_AUDIT.md`, but that file was not present in the current tree, so this bundle used `docs/codex/sql-refactor-candidates.md` plus the Codex journals as the operative source of truth.
+
+## 2026-04-25 - SQL Bundle Team Roster Read Model Post-Completion Plan
+
+- Bundle: `team-roster-read-model-sql`
+- Outcome: completed and journaled in `status.md`
+- Open follow-ups: run Supabase DB lint, `EXPLAIN ANALYZE`, and capture payload/latency against a local/staging database with representative `players`, `countries`, `type`, `team_coaches`, and `coaches` rows for `get_team_roster`; no additional local code changes are required inside this bundle scope.
+- Next recommended step: `team-ideal-formation-sql`, the next SQL refactor candidate with order `15` still marked `Da fare` in `docs/codex/sql-refactor-candidates.md`.
+- Scope notes: Kept the write scope limited to `src/modules/team/roster`, one additive migration, generated Supabase function typing, focused tests, and append-only/candidate-status docs. The SQL returns factual roster, coach, position, country, role, and completeness data only; filters, search, localized labels, analytics, and UI rendering remain in TypeScript. `npm run -s module:test -- team-roster` still needs a runner quoting fix for its regex on Windows, but the same roster test set passed through direct Jest invocation. The `audit-bundle-executor` skill references `docs/AUDIT/PROJECT_RELEASE_AUDIT.md`, but that file was not present in the current tree, so this bundle used `docs/codex/sql-refactor-candidates.md` plus the Codex journals as the operative source of truth.

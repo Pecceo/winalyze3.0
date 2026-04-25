@@ -43,7 +43,7 @@ Regole per i thread futuri:
 
 ## 2. Tabella ordinata dei candidati
 
-Stato bundle al 2026-04-25: `league-research-player-droughts-sql`, `player-synopsis-superpowers-sql`, `predictions-fixture-team-packs-sql`, `predictions-player-candidate-packs-sql`, `league-referee-rpc-alignment`, `league-player-statistics-dataset-sql`, `league-team-cross-averages-sql`, `league-quotes-open-fixtures-with-odds-sql`, `player-form-matches-sql`, `team-overview-read-model-sql`, `player-synopsis-summary-sql`, `player-stat-highlights-ranks-sql`, `league-matchday-read-model-sql`, `team-roster-read-model-sql` e `team-ideal-formation-sql` sono `Completato`; gli altri refactor SQL restano `Da fare`. `Completato` significa implementato, validato e documentato in un thread dedicato, non solo pianificato. Il prossimo consigliato e il bundle con ordine `16` ancora `Da fare`.
+Stato bundle al 2026-04-25: `league-research-player-droughts-sql`, `player-synopsis-superpowers-sql`, `predictions-fixture-team-packs-sql`, `predictions-player-candidate-packs-sql`, `league-referee-rpc-alignment`, `league-player-statistics-dataset-sql`, `league-team-cross-averages-sql`, `league-quotes-open-fixtures-with-odds-sql`, `player-form-matches-sql`, `team-overview-read-model-sql`, `player-synopsis-summary-sql`, `player-stat-highlights-ranks-sql`, `league-matchday-read-model-sql`, `team-roster-read-model-sql`, `team-ideal-formation-sql` e `homepage-header-search-rpc-alignment` sono `Completato`; gli altri refactor SQL restano `Da fare`. `Completato` significa implementato, validato e documentato in un thread dedicato, non solo pianificato. Il prossimo consigliato e il bundle con ordine `17` ancora `Da fare`.
 
 | Ordine | Stato      | Priorita | Bundle                             | Moduli                 | Tipo consigliato                                   | Dimensione   | Beneficio atteso                                                       | Dipendenze                                                                                                             |
 | ------ | ---------- | -------- | ---------------------------------- | ---------------------- | -------------------------------------------------- | ------------ | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
@@ -62,7 +62,7 @@ Stato bundle al 2026-04-25: `league-research-player-droughts-sql`, `player-synop
 | 13     | Completato | P2       | Matchday bundle                    | Leagues matchday       | RPC                                                | medium       | Riduce query rounds/default/fixtures e attach shootout                 | Completato il 2026-04-25 con RPC `get_league_matchday`, adapter Zod e test matchday mirati                             |
 | 14     | Completato | P2       | Team roster consolidation          | Team roster            | RPC                                                | small        | Stabilita relazioni e 4 query in 1                                     | Completato il 2026-04-25 con RPC `get_team_roster`, adapter Zod e test team-roster mirati                              |
 | 15     | Completato | P2       | Team ideal formation               | Team formations        | RPC o materialized view                            | medium       | Riduce payload lineups storico e calcolo firma modulo                  | Completato il 2026-04-25 con RPC `get_team_ideal_formation`, adapter Zod e test team-formations mirati                 |
-| 16     | Da fare    | P2       | Header search unificata            | Homepage/header search | Riusa RPC esistente, forse estensione              | small        | Rimuove tripla ricerca legacy teams/players/referees                   | Verifica se Header legacy e ancora attivo                                                                              |
+| 16     | Completato | P2       | Header search unificata            | Homepage/header search | Riusa RPC esistente, estesa ai referee             | small        | Rimuove tripla ricerca legacy teams/players/referees                   | Completato il 2026-04-25 con RPC `home_search_entities` estesa ai referee, adapter Zod e test homepage/header mirati   |
 | 17     | Da fare    | P2       | Route header read models           | App route layouts      | RPC leggere                                        | small/medium | Meno roundtrip in layout team/player/league/match                      | Evitare file layout gia sporchi finche non serve                                                                       |
 | 18     | Da fare    | P2       | Home leagues color projection      | Homepage home          | View o lasciare query builder                      | small        | Piccolo consolidamento leagues + colors                                | Solo se si vuole eliminare join client ricorrente                                                                      |
 | 19     | Da fare    | P2       | Team shot heatmap buckets          | Team statistics        | RPC o materialized view                            | medium       | Riduce payload coordinate se volume alto                               | Solo se dati reali superano soglia                                                                                     |
@@ -429,7 +429,7 @@ Stato bundle al 2026-04-25: `league-research-player-droughts-sql`, `player-synop
 ### Bundle 16 - Player stat highlights ranks
 
 - Nome bundle: `player-stat-highlights-ranks-sql`
-- Stato: Da fare
+- Stato: Completato
 - Ordine consigliato: 12
 - Skill da usare: `$audit-bundle-executor`, `$supabase-read-model-refactor`
 - Priorita: P2
@@ -453,7 +453,7 @@ Stato bundle al 2026-04-25: `league-research-player-droughts-sql`, `player-synop
 ### Bundle 17 - Header search unificata
 
 - Nome bundle: `homepage-header-search-rpc-alignment`
-- Stato: Da fare
+- Stato: Completato
 - Ordine consigliato: 16
 - Skill da usare: `$audit-bundle-executor`, `$supabase-read-model-refactor`
 - Priorita: P2
@@ -468,6 +468,9 @@ Stato bundle al 2026-04-25: `league-research-player-droughts-sql`, `player-synop
 - Rischi tecnici/RLS/permessi: verificare se Header legacy e ancora route attiva; `app/_layout.tsx` e area root sono sporchi in worktree, quindi non toccarli finche non si pianifica il thread.
 - Test da prevedere: ricerca team/player/referee, input corto, ranking, empty state.
 - Criteri di accettazione: una sola sorgente search; nessuna perdita referee se il consumer lo richiede.
+- Esito implementazione 2026-04-25: aggiunta migration `20260425_0005_homepage_header_search_rpc_alignment.sql` che estende `home_search_entities` ai referee, aggiunge indice trigram normalizzato su `referees` e mantiene grants app-facing. La home search ora accetta `team|player|referee`, aggiorna copy/i18n e routing `/referee/:id`; la search bar legacy condivisa non interroga piu `teams`, `players` e `referees` separatamente ma riusa `searchAll`/RPC con lo stesso contratto Zod. Verificato che `app/components/Header.tsx` non e importato da route attive, ma resta esportato da `app/components/index.ts`.
+- Validazione 2026-04-25: `npx jest --coverage=false --runInBand src/modules/homepage/home/__tests__/search.test.ts src/modules/homepage/home/__tests__/SearchResultsList.snapshot.test.tsx src/modules/homepage/shared/search-bar/hooks/useSearch.test.tsx`; `npm run -s module:test -- homepage-home`; `npm run -s module:verify -- homepage-home --skip-typecheck`; `npm run -s typecheck`; `npm run -s module:lint -- homepage-home`; `npx eslint "src/modules/homepage/shared/search-bar/**/*.{ts,tsx}" app/components/Header.tsx`; `npm run lint`. Tentato `npm run -s module:typecheck -- homepage-home`, bloccato dal config modulare che non include `src/types/assets.d.ts` e quindi non risolve gli import `@/assets/images/*.png`; il typecheck root passa. Tentato `npx supabase db lint --local`, bloccato per Postgres locale non attivo su `127.0.0.1:54322`.
+- Residuo: `EXPLAIN ANALYZE`, lint DB Supabase e confronto payload/latency reali su `teams`, `players`, `referees` richiedono un database locale/remoto con dati rappresentativi. Nel thread locale sono stati verificati il contratto RPC, la rimozione della tripla query legacy e la parita mock per team/player/referee, input corto, ranking e empty/error contract.
 - Dimensione stimata: small
 - Dipendenze o ordine consigliato: dopo verifica uso reale Header.
 
@@ -560,7 +563,7 @@ Stato bundle al 2026-04-25: `league-research-player-droughts-sql`, `player-synop
 5. P2 solo con evidenza
 
 - Team heatmap solo se i payload coordinate sono alti.
-- Header search unificata solo dopo verifica dell'uso reale del componente Header legacy.
+- Header search unificata completata dopo verifica dell'uso reale del componente Header legacy.
 - Route/header read models solo se la navigazione mostra roundtrip percepibili.
 - Home leagues color projection probabilmente da lasciare per ultimo o non fare.
 

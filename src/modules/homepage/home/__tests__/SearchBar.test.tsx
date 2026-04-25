@@ -72,7 +72,7 @@ describe('Home/SearchBar', () => {
       />,
     );
 
-    expect(getByPlaceholderText('Cerca squadre o giocatori')).toBeTruthy();
+    expect(getByPlaceholderText('Cerca squadre, giocatori o arbitri')).toBeTruthy();
   });
 
   it('renders the error state overlay when a search fails', async () => {

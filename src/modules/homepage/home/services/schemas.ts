@@ -29,7 +29,7 @@ export const SearchResultSchema = z.object({
     ),
   name: z.string().min(1),
   image: z.string().optional(),
-  type: z.enum(['team', 'player']),
+  type: z.enum(['team', 'player', 'referee']),
   teamName: z.string().min(1).optional(),
 });
 
@@ -37,7 +37,7 @@ export const SearchResultListSchema = z.array(SearchResultSchema);
 
 export const SearchRpcRowSchema = z.object({
   id: z.union([z.number(), z.string()]),
-  type: z.enum(['team', 'player']),
+  type: z.enum(['team', 'player', 'referee']),
   name: z.string().min(1),
   image: z.string().nullable().optional(),
   team_name: z.string().nullable().optional(),

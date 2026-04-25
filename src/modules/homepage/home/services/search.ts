@@ -147,15 +147,20 @@ export function mapSearchResults(rows: unknown[]): SearchResult[] {
       if (left.rank !== right.rank) return left.rank - right.rank;
       return left.name.localeCompare(right.name);
     })
-    .filter((row) => row.type === 'team' || Boolean(row.team_name?.trim()))
+    .filter(
+      (row) => row.type === 'team' || row.type === 'referee' || Boolean(row.team_name?.trim()),
+    )
     .slice(0, SEARCH.RESULT_LIMIT)
-    .map((row) => ({
-      id: String(row.id),
-      name: row.name,
-      image: row.image ?? undefined,
-      type: row.type,
-      teamName: row.team_name ?? undefined,
-    }));
+    .map((row) => {
+      const result = {
+        id: String(row.id),
+        name: row.name,
+        image: row.image ?? undefined,
+        type: row.type,
+      };
+
+      return row.team_name ? { ...result, teamName: row.team_name } : result;
+    });
 
   const parsedResults = SearchResultListSchema.safeParse(normalized);
   if (!parsedResults.success) {

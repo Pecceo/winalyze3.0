@@ -102,6 +102,7 @@ export const SearchBar = ({
         );
       }
       if (item.type === 'team') router.push(`/team/${item.id}`);
+      else if (item.type === 'referee') router.push(`/referee/${item.id}`);
       else router.push(`/player/${item.id}`);
       onClear();
       setFocused(false);
@@ -338,7 +339,7 @@ export const SearchBar = ({
         <Searchbar
           value={searchQuery}
           onChangeText={handleChangeText}
-          placeholder={hh('search.placeholder', 'Cerca squadre o giocatori')}
+          placeholder={hh('search.placeholder', 'Cerca squadre, giocatori o arbitri')}
           placeholderTextColor={theme.colors.searchPillPlaceholder}
           loading={searching}
           icon={renderSearchIcon}
@@ -347,7 +348,7 @@ export const SearchBar = ({
           inputStyle={inputStyle}
           testID="home-search-input"
           accessibilityRole="search"
-          accessibilityLabel={hh('search.accessibilityLabel', 'Cerca squadre o giocatori')}
+          accessibilityLabel={hh('search.accessibilityLabel', 'Cerca squadre, giocatori o arbitri')}
           maxLength={SEARCH.QUERY_MAX_LEN}
           returnKeyType="search"
           onSubmitEditing={handleSubmit}

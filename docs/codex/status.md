@@ -770,3 +770,20 @@
   - Ran `npm run lint`
   - Attempted `npx supabase db lint --local`; it could not connect because the local Postgres service on `127.0.0.1:54322` was not running.
 - Residual follow-ups: `EXPLAIN ANALYZE`, Supabase DB lint, and measured payload/latency on representative `lineups`, `fixtures`, and `players` rows still need a local/remote/staging database with real formation history. The local thread verified the RPC contract, the removal of the bulk `lineups` fetch from the runtime service, and mocked parity for position mapping, TypeScript placeholders, error handling, and competition scope args. `docs/AUDIT/PROJECT_RELEASE_AUDIT.md` remains absent, so the operative source was `docs/codex/sql-refactor-candidates.md` plus current Codex journals.
+
+## 2026-04-25 - SQL Bundle Homepage Header Search RPC Alignment
+
+- Status: completed
+- Findings closed in bundle scope: [src/modules/homepage/shared/search-bar/hooks/useSearch.ts](C:/winalyze/src/modules/homepage/shared/search-bar/hooks/useSearch.ts) no longer performs three separate legacy table queries for `teams`, `players`, and `referees`. Header/homepage search now uses the shared `home_search_entities` RPC contract with Zod validation.
+- Key changes: Added [supabase/migrations/20260425_0005_homepage_header_search_rpc_alignment.sql](C:/winalyze/supabase/migrations/20260425_0005_homepage_header_search_rpc_alignment.sql) to extend `home_search_entities` with referee rows, add a normalized trigram referee search index, and preserve app-facing grants. Updated [src/modules/homepage/home/services/search.ts](C:/winalyze/src/modules/homepage/home/services/search.ts), schemas, homepage search UI/copy/i18n, and [src/modules/homepage/shared/search-bar/hooks/useSearch.ts](C:/winalyze/src/modules/homepage/shared/search-bar/hooks/useSearch.ts) so team/player/referee results share one ranked read model. Verified [app/components/Header.tsx](C:/winalyze/app/components/Header.tsx) is not currently imported by active routes, but its exported legacy hook path is now aligned if reactivated.
+- Validation:
+  - Ran `npx jest --coverage=false --runInBand src/modules/homepage/home/__tests__/search.test.ts src/modules/homepage/home/__tests__/SearchResultsList.snapshot.test.tsx src/modules/homepage/shared/search-bar/hooks/useSearch.test.tsx`
+  - Ran `npm run -s module:test -- homepage-home`
+  - Ran `npm run -s module:verify -- homepage-home --skip-typecheck`
+  - Ran `npm run -s typecheck`
+  - Ran `npm run -s module:lint -- homepage-home`
+  - Ran `npx eslint "src/modules/homepage/shared/search-bar/**/*.{ts,tsx}" app/components/Header.tsx`
+  - Ran `npm run lint`
+  - Attempted `npm run -s module:typecheck -- homepage-home`; it is blocked by the module runner config not including `src/types/assets.d.ts`, so `@/assets/images/*.png` imports fail there while the root typecheck passes.
+  - Attempted `npx supabase db lint --local`; it could not connect because the local Postgres service on `127.0.0.1:54322` was not running.
+- Residual follow-ups: `EXPLAIN ANALYZE`, Supabase DB lint, and measured payload/latency on representative `teams`, `players`, and `referees` search rows still need a local/remote/staging database with real search data. The local thread verified the RPC contract, removed the legacy triple-query path, and covered team/player/referee behavior through focused tests. `docs/AUDIT/PROJECT_RELEASE_AUDIT.md` remains absent, so the operative source was `docs/codex/sql-refactor-candidates.md` plus current Codex journals.

@@ -14,10 +14,18 @@ describe('home/services/searchAll', () => {
     jest.resetAllMocks();
   });
 
-  it('maps team and player results preserving teamName', () => {
+  it('maps team, player and referee results preserving teamName', () => {
     expect(
       mapSearchResults([
         { id: 10, name: 'Milan', image: 'team.png', type: 'team', team_name: null, rank: 2 },
+        {
+          id: 30,
+          name: 'Daniele Orsato',
+          image: 'referee.png',
+          type: 'referee',
+          team_name: null,
+          rank: 2,
+        },
         {
           id: 20,
           name: 'Christian Pulisic',
@@ -35,6 +43,12 @@ describe('home/services/searchAll', () => {
         teamName: 'Milan',
         type: 'player',
       },
+      {
+        id: '30',
+        image: 'referee.png',
+        name: 'Daniele Orsato',
+        type: 'referee',
+      },
       { id: '10', image: 'team.png', name: 'Milan', type: 'team' },
     ]);
   });
@@ -49,7 +63,7 @@ describe('home/services/searchAll', () => {
     expect(results.map((item) => item.name)).toEqual(['Pulis', 'Pulisic', 'Alpha Pulisic']);
   });
 
-  it('filters out players without a team and keeps the best ranked rows', () => {
+  it('filters out players without a team while keeping referees', () => {
     const rows = [
       {
         id: 1,
@@ -60,12 +74,21 @@ describe('home/services/searchAll', () => {
         rank: 2,
       },
       { id: 2, name: 'Kean Bryan', image: null, type: 'player' as const, team_name: null, rank: 2 },
+      {
+        id: 4,
+        name: 'Marco Guida',
+        image: null,
+        type: 'referee' as const,
+        team_name: null,
+        rank: 2,
+      },
       { id: 3, name: 'AC Milan', image: null, type: 'team' as const, team_name: null, rank: 3 },
     ];
 
     const results = mapSearchResults(rows);
 
     expect(results).toEqual([
+      { id: '4', image: undefined, name: 'Marco Guida', type: 'referee' },
       { id: '1', image: undefined, name: 'Moise Kean', teamName: 'Fiorentina', type: 'player' },
       { id: '3', image: undefined, name: 'AC Milan', type: 'team' },
     ]);

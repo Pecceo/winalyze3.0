@@ -24,8 +24,8 @@
     "league": "League"
   },
   "search": {
-    "placeholder": "Search teams or players",
-    "accessibilityLabel": "Search teams or players",
+    "placeholder": "Search teams, players or referees",
+    "accessibilityLabel": "Search teams, players or referees",
     "clearLabel": "Clear search",
     "searchingSlow": "Searching, this may take a few seconds...",
     "searching": "Searching...",
@@ -35,6 +35,7 @@
     "recents": "Recent searches",
     "clearAll": "Clear all",
     "team": "Team",
-    "player": "Player"
+    "player": "Player",
+    "referee": "Referee"
   }
 }

@@ -102,13 +102,7 @@ export const SearchResultsList = memo(function SearchResultsList({
       renderItem={({ item }: { item: SearchResult }) => (
         <List.Item
           title={item.name}
-          description={
-            item.type === 'team'
-              ? hh('search.team', 'Squadra')
-              : item.teamName
-                ? `${hh('search.player', 'Giocatore')} - ${item.teamName}`
-                : hh('search.player', 'Giocatore')
-          }
+          description={getResultDescription(item)}
           titleStyle={styles.resultTitle}
           descriptionStyle={styles.resultSubtitle}
           titleNumberOfLines={2}
@@ -151,3 +145,17 @@ export const SearchResultsList = memo(function SearchResultsList({
     />
   );
 });
+
+function getResultDescription(item: SearchResult): string {
+  if (item.type === 'team') {
+    return hh('search.team', 'Squadra');
+  }
+
+  if (item.type === 'referee') {
+    return hh('search.referee', 'Arbitro');
+  }
+
+  return item.teamName
+    ? `${hh('search.player', 'Giocatore')} - ${item.teamName}`
+    : hh('search.player', 'Giocatore');
+}

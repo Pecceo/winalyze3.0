@@ -43,7 +43,7 @@ Regole per i thread futuri:
 
 ## 2. Tabella ordinata dei candidati
 
-Stato bundle al 2026-04-25: `league-research-player-droughts-sql`, `player-synopsis-superpowers-sql`, `predictions-fixture-team-packs-sql`, `predictions-player-candidate-packs-sql`, `league-referee-rpc-alignment`, `league-player-statistics-dataset-sql`, `league-team-cross-averages-sql`, `league-quotes-open-fixtures-with-odds-sql`, `player-form-matches-sql`, `team-overview-read-model-sql`, `player-synopsis-summary-sql`, `player-stat-highlights-ranks-sql`, `league-matchday-read-model-sql` e `team-roster-read-model-sql` sono `Completato`; gli altri refactor SQL restano `Da fare`. `Completato` significa implementato, validato e documentato in un thread dedicato, non solo pianificato. Il prossimo consigliato e il bundle con ordine `15` ancora `Da fare`.
+Stato bundle al 2026-04-25: `league-research-player-droughts-sql`, `player-synopsis-superpowers-sql`, `predictions-fixture-team-packs-sql`, `predictions-player-candidate-packs-sql`, `league-referee-rpc-alignment`, `league-player-statistics-dataset-sql`, `league-team-cross-averages-sql`, `league-quotes-open-fixtures-with-odds-sql`, `player-form-matches-sql`, `team-overview-read-model-sql`, `player-synopsis-summary-sql`, `player-stat-highlights-ranks-sql`, `league-matchday-read-model-sql`, `team-roster-read-model-sql` e `team-ideal-formation-sql` sono `Completato`; gli altri refactor SQL restano `Da fare`. `Completato` significa implementato, validato e documentato in un thread dedicato, non solo pianificato. Il prossimo consigliato e il bundle con ordine `16` ancora `Da fare`.
 
 | Ordine | Stato      | Priorita | Bundle                             | Moduli                 | Tipo consigliato                                   | Dimensione   | Beneficio atteso                                                       | Dipendenze                                                                                                             |
 | ------ | ---------- | -------- | ---------------------------------- | ---------------------- | -------------------------------------------------- | ------------ | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
@@ -61,7 +61,7 @@ Stato bundle al 2026-04-25: `league-research-player-droughts-sql`, `player-synop
 | 12     | Completato | P2       | Player stat highlights ranks       | Player statistics      | RPC condivisa con superpowers                      | medium       | Riusa ranking server-side                                              | Completato il 2026-04-25 con RPC `get_player_rank_facts`, adapter Zod e test player-statistics mirati                  |
 | 13     | Completato | P2       | Matchday bundle                    | Leagues matchday       | RPC                                                | medium       | Riduce query rounds/default/fixtures e attach shootout                 | Completato il 2026-04-25 con RPC `get_league_matchday`, adapter Zod e test matchday mirati                             |
 | 14     | Completato | P2       | Team roster consolidation          | Team roster            | RPC                                                | small        | Stabilita relazioni e 4 query in 1                                     | Completato il 2026-04-25 con RPC `get_team_roster`, adapter Zod e test team-roster mirati                              |
-| 15     | Da fare    | P2       | Team ideal formation               | Team formations        | RPC o materialized view                            | medium       | Riduce payload lineups storico e calcolo firma modulo                  | Parita algoritmo formazione                                                                                            |
+| 15     | Completato | P2       | Team ideal formation               | Team formations        | RPC o materialized view                            | medium       | Riduce payload lineups storico e calcolo firma modulo                  | Completato il 2026-04-25 con RPC `get_team_ideal_formation`, adapter Zod e test team-formations mirati                 |
 | 16     | Da fare    | P2       | Header search unificata            | Homepage/header search | Riusa RPC esistente, forse estensione              | small        | Rimuove tripla ricerca legacy teams/players/referees                   | Verifica se Header legacy e ancora attivo                                                                              |
 | 17     | Da fare    | P2       | Route header read models           | App route layouts      | RPC leggere                                        | small/medium | Meno roundtrip in layout team/player/league/match                      | Evitare file layout gia sporchi finche non serve                                                                       |
 | 18     | Da fare    | P2       | Home leagues color projection      | Homepage home          | View o lasciare query builder                      | small        | Piccolo consolidamento leagues + colors                                | Solo se si vuole eliminare join client ricorrente                                                                      |
@@ -360,7 +360,7 @@ Stato bundle al 2026-04-25: `league-research-player-droughts-sql`, `player-synop
 ### Bundle 13 - Team ideal formation
 
 - Nome bundle: `team-ideal-formation-sql`
-- Stato: Da fare
+- Stato: Completato
 - Ordine consigliato: 15
 - Skill da usare: `$audit-bundle-executor`, `$supabase-read-model-refactor`
 - Priorita: P2
@@ -375,6 +375,9 @@ Stato bundle al 2026-04-25: `league-research-player-droughts-sql`, `player-synop
 - Rischi tecnici/RLS/permessi: parita algoritmo difficile, in particolare home/away mirroring e normalizzazione posizioni; rischio di spostare troppo rendering in SQL.
 - Test da prevedere: team con modulo stabile, modulo variabile, dati away, posizioni mancanti; snapshot dell'output attuale.
 - Criteri di accettazione: output visivo invariato su team campione; query lineups bulk rimossa; algoritmo SQL documentato.
+- Esito implementazione 2026-04-25: aggiunta migration `20260425_0004_team_ideal_formation.sql` con RPC `get_team_ideal_formation`, grants app-facing e indice lookup su `lineups`. La RPC filtra lo scope competizione, applica fallback season single-scope, normalizza le coordinate away, sceglie la firma formazione piu frequente e assegna i giocatori per frequenza posizione senza duplicati. `getIdealFormation` ora usa una sola RPC, valida il read model con Zod e mantiene placeholder localizzati, timeout/abort, analytics e rendering in TypeScript; `buildIdealFormationFromLineups` resta come utility coperta da test per parita dell'algoritmo legacy.
+- Validazione 2026-04-25: `npx jest --coverage=false --runInBand src/modules/team/formations/__tests__/getIdealFormation.service.test.ts src/modules/team/formations/__tests__/formation.utils.test.ts`; `npm run -s module:typecheck -- team-formations`; `npm run -s module:test -- team-formations`; `npm run -s module:verify -- team-formations`; `npm run lint`; tentato `npx supabase db lint --local`, bloccato per Postgres locale non attivo su `127.0.0.1:54322`.
+- Residuo: `EXPLAIN ANALYZE`, lint DB Supabase e confronto payload/latency reali su `lineups`, `fixtures` e `players` richiedono un database locale/remoto con dati rappresentativi. Nel thread locale sono stati verificati il contratto RPC, la rimozione del bulk fetch `lineups` dal service runtime e la parita mock per mapping posizioni, placeholder TypeScript e scope args.
 - Dimensione stimata: medium
 - Dipendenze o ordine consigliato: solo dopo misurazione payload; non e P0.
 
@@ -552,12 +555,12 @@ Stato bundle al 2026-04-25: `league-research-player-droughts-sql`, `player-synop
 - `player-stat-highlights-ranks-sql` completato il 2026-04-25 con RPC condivisibile `get_player_rank_facts`.
 - `league-matchday-read-model-sql` completato il 2026-04-25 con RPC unica per rounds, default/selected round, fixtures e shootout facts.
 - `team-roster-read-model-sql` completato il 2026-04-25 con RPC unica per players, coach e data completeness.
-- `team-ideal-formation-sql` come prossimo P2 consigliato.
+- `team-ideal-formation-sql` completato il 2026-04-25 con RPC unica per firma modulo, posizioni e frequenze giocatore.
 
 5. P2 solo con evidenza
 
 - Team heatmap solo se i payload coordinate sono alti.
-- Team ideal formation solo dopo snapshot di parita dell'algoritmo.
+- Header search unificata solo dopo verifica dell'uso reale del componente Header legacy.
 - Route/header read models solo se la navigazione mostra roundtrip percepibili.
 - Home leagues color projection probabilmente da lasciare per ultimo o non fare.
 

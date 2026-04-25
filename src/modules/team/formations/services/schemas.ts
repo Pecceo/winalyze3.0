@@ -71,3 +71,31 @@ export const IdealFormationSchema = z.object({
 
 export type PlayerInFieldDomain = ZInfer<typeof PlayerInFieldSchema>;
 export type IdealFormationDomain = ZInfer<typeof IdealFormationSchema>;
+
+export const IdealFormationRpcPositionSchema = z.object({
+  player_id: z.coerce.number().nullable().optional(),
+  display_name: z.string().nullable().optional(),
+  jersey: z.union([z.string(), z.number()]).nullable().optional(),
+  image_path: z.string().nullable().optional(),
+  team_id: z.coerce.number(),
+  row: z.coerce.number(),
+  col: z.coerce.number(),
+  is_captain: z.boolean().nullable().optional(),
+  occurrence_count: z.coerce.number().optional(),
+  occurrence_percentage: z.coerce.number().optional(),
+});
+
+const parseArrayInput = (value: unknown) => (Array.isArray(value) ? value : []);
+
+export const IdealFormationRpcRowSchema = z.object({
+  formation: z.string().nullable().optional().default(''),
+  positions: z.preprocess(parseArrayInput, z.array(IdealFormationRpcPositionSchema)),
+  sample_matches: z.coerce.number().optional(),
+  formation_occurrences: z.coerce.number().optional(),
+  used_season_fallback: z.boolean().nullable().optional(),
+});
+
+export const IdealFormationRpcRowsSchema = z.array(IdealFormationRpcRowSchema);
+
+export type IdealFormationRpcPosition = ZInfer<typeof IdealFormationRpcPositionSchema>;
+export type IdealFormationRpcRow = ZInfer<typeof IdealFormationRpcRowSchema>;

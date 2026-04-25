@@ -1,6 +1,6 @@
 // File: src/modules/team/formations/services/getIdealFormation.ts
 // Descrizione: Service per leggere la formazione ideale dal DB e trasformarla in dominio.
-// Responsabilità: Query Supabase con join player, validazione Zod, trasformazione e logging.
+// Responsabilità: RPC Supabase, validazione Zod, trasformazione e logging.
 // Utilizzo: const formation = await getIdealFormation(teamId);
 
 // (nessuna libreria di base aggiuntiva)
@@ -10,15 +10,98 @@ import { track } from '@/core/analytics';
 import { logger } from '@/core/logger/logger';
 import { getSupabaseClient, type SupabaseClientType } from '@/core/supabase';
 import {
-  filterRowsByCompetitionScopeWithFallback,
+  getCompetitionLeagueIds,
   type TeamCompetitionScope,
 } from '@/modules/team/common/competitionScope';
 
 import { FORMATIONS_QUERY_CONFIG } from '../constants/query';
+import { getFallbackJerseyNumber, getFallbackPlayerName } from '../constants/texts';
 import type { IdealFormation } from '../types';
-import { buildIdealFormationFromLineups } from '../utils/formation';
 
-import { IdealFormationSchema, LineupRowsSchema } from './schemas';
+import {
+  IdealFormationRpcRowsSchema,
+  IdealFormationSchema,
+  type IdealFormationRpcPosition,
+} from './schemas';
+
+type RpcError = { code?: string; message?: string } | Error | null;
+type RpcResponse = {
+  data: unknown;
+  error: RpcError;
+};
+type RpcRequest<T> = PromiseLike<T> & {
+  abortSignal?: (signal: AbortSignal) => RpcRequest<T>;
+};
+
+function attachAbortSignal<T>(request: RpcRequest<T>, signal?: AbortSignal): RpcRequest<T> {
+  if (signal && typeof request.abortSignal === 'function') {
+    return request.abortSignal(signal);
+  }
+
+  return request;
+}
+
+function toPositiveInteger(value: unknown): number | null {
+  const parsed = Number(value);
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
+}
+
+function buildIdealFormationRpcArgs(teamId: number, competitionScope?: TeamCompetitionScope) {
+  const singlePair = competitionScope?.mode === 'single' ? competitionScope.pairs[0] : null;
+  const leagueIds = getCompetitionLeagueIds(competitionScope).filter(
+    (value) => Number.isInteger(value) && value > 0,
+  );
+
+  return {
+    p_team_id: teamId,
+    p_scope_mode: competitionScope?.mode ?? 'all',
+    p_league_ids: competitionScope?.mode === 'all' && leagueIds.length > 0 ? leagueIds : null,
+    p_single_league_id: toPositiveInteger(singlePair?.leagueId) ?? null,
+    p_single_season_id: toPositiveInteger(singlePair?.seasonId) ?? null,
+  };
+}
+
+function mapRpcPosition(
+  position: IdealFormationRpcPosition,
+  index: number,
+  fallbackTeamId: number,
+) {
+  const playerId = toPositiveInteger(position.player_id);
+  const isPlaceholder = !playerId;
+
+  return {
+    id: playerId ?? -(index + 1),
+    name: position.display_name ?? getFallbackPlayerName(),
+    number: position.jersey ?? getFallbackJerseyNumber(),
+    photo: position.image_path ?? null,
+    row: position.row,
+    col: position.col,
+    team_id: toPositiveInteger(position.team_id) ?? fallbackTeamId,
+    ...(position.is_captain ? { isCaptain: true } : {}),
+    ...(isPlaceholder ? { isPlaceholder: true } : {}),
+  };
+}
+
+async function runIdealFormationQuery(
+  supabaseClient: SupabaseClientType,
+  teamId: number,
+  competitionScope?: TeamCompetitionScope,
+  signal?: AbortSignal,
+): Promise<RpcResponse> {
+  let request = supabaseClient.rpc(
+    'get_team_ideal_formation',
+    buildIdealFormationRpcArgs(teamId, competitionScope),
+  ) as RpcRequest<RpcResponse>;
+
+  request = attachAbortSignal(request, signal);
+  return request;
+}
+
+function getErrorCode(error: RpcError): string | undefined {
+  if (!error || typeof error !== 'object' || !('code' in error)) return undefined;
+  const code = (error as { code?: unknown }).code;
+  return typeof code === 'string' && code.length > 0 ? code : undefined;
+}
 
 // Nome e ruolo: getIdealFormation — service asincrono per ottenere la formazione ideale dal backend.
 // Quando viene usata: invocata dai hook/screen del modulo Formations per popolare la UI.
@@ -38,8 +121,8 @@ export async function getIdealFormation(
     return { players: [], formation: '' };
   }
 
-  const idNum = Number(teamId);
-  if (!Number.isFinite(idNum)) {
+  const idNum = toPositiveInteger(teamId);
+  if (!idNum) {
     logger.error(`[${tag}] invalid teamId`, { teamId });
     return { players: [], formation: '' };
   }
@@ -57,20 +140,7 @@ export async function getIdealFormation(
       }, FORMATIONS_QUERY_CONFIG.timeoutMs);
     });
 
-    const queryPromise = supabaseClient
-      .from('lineups')
-      .select(
-        `
-        fixture_id,
-        team_id,
-        player_id,
-        type_id,
-        formation_field,
-        fixture:fixtures(home_team_id, away_team_id, league_id, season_id),
-        player:players(id, display_name, jersey, image_path, captain)
-      `,
-      )
-      .eq('team_id', idNum);
+    const queryPromise = runIdealFormationQuery(supabaseClient, idNum, competitionScope, signal);
 
     // Supporto abort: se l'AbortSignal viene attivato, interrompi la richiesta
     if (signal) {
@@ -89,11 +159,14 @@ export async function getIdealFormation(
     if (timeout) clearTimeout(timeout);
 
     if (error) {
-      logger.error(`[${tag}.Error.Supabase]`, error, { teamId: idNum });
+      logger.error(`[${tag}.Error.Supabase]`, error, {
+        teamId: idNum,
+        code: getErrorCode(error),
+      });
       throw new Error('supabase');
     }
 
-    const parsed = LineupRowsSchema.safeParse(data);
+    const parsed = IdealFormationRpcRowsSchema.safeParse(Array.isArray(data) ? data : []);
     if (!parsed.success) {
       logger.error(`[${tag}.Error.Validation] Zod validation failed`, parsed.error, {
         teamId: idNum,
@@ -101,17 +174,14 @@ export async function getIdealFormation(
       throw new Error('validation');
     }
 
-    const scopedRows = filterRowsByCompetitionScopeWithFallback(
-      parsed.data,
-      competitionScope,
-      (row) => ({
-        league_id: row.fixture?.league_id ?? null,
-        season_id: row.fixture?.season_id ?? null,
-      }),
-    );
+    const readModel = parsed.data[0];
+    const transformed: IdealFormation = {
+      formation: readModel?.formation ?? '',
+      players: (readModel?.positions ?? []).map((position, index) =>
+        mapRpcPosition(position, index, idNum),
+      ),
+    };
 
-    // EX-010: validazione payload finale IdealFormation
-    const transformed = buildIdealFormationFromLineups(scopedRows.rows, idNum);
     const ok = IdealFormationSchema.safeParse(transformed);
     if (!ok.success) {
       logger.error(`[${tag}.Error] IdealFormation validation failed`, ok.error);

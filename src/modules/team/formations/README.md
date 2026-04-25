@@ -8,10 +8,10 @@
 Cosa include:
 
 - Screen pronta: `IdealFormationsTabScreen`.
-- Hook: `useIdealFormation(teamId)` basato su TanStack Query.
-- Service: `getIdealFormation(teamId, signal?)` con timeout, validazione Zod e tracking.
+- Hook: `useIdealFormation(teamId, competitionScope?)` basato su TanStack Query.
+- Service: `getIdealFormation(teamId, competitionScope?, signal?)` con RPC Supabase, timeout, validazione Zod e tracking.
 - Componenti UI: `FormationField`, `PlayerDot`, `FormationSkeleton` (in `LoadingState`), `EmptyState`, `ErrorView`.
-- Utils: parsing coordinate `row:col`, calcolo firma formazione e trasformazione delle righe DB in dominio (`buildIdealFormationFromLineups`).
+- Utils: parsing coordinate `row:col`, calcolo firma formazione e trasformazione legacy usata per test di parità (`buildIdealFormationFromLineups`).
 
 Riferimenti principali:
 
@@ -26,7 +26,7 @@ Riferimenti principali:
 
 ### Responsabilità del modulo
 
-- Recuperare dal backend (Supabase) le righe di formazione per una squadra (tabella `lineups`, con join su `players`) e filtrare i titolari (`type_id=11`).
+- Recuperare dal backend (Supabase) il read model `get_team_ideal_formation`, che aggrega le righe `lineups` e restituisce fatti di posizione/giocatore.
 - Trasformare i dati raw in un payload dominio:
   - `IdealFormation`: `{ formation: string, players: PlayerInField[] }`
   - `PlayerInField` contiene `row` e `col` (coordinate campo).
@@ -60,6 +60,7 @@ import { IdealFormationsTabScreen } from '@/src/modules/team/formations';
 Props (dal codice):
 
 - `teamId: string | number`
+- `competitionScope?: TeamCompetitionScope`
 
 Esempio:
 
@@ -75,7 +76,7 @@ Comportamento:
 
 - Tracking all’apertura: `Team.Formations.Opened`.
 - Feature gate: se `isTeamFormationsEnabled?.()` è false → `EmptyState` + tracking `Team.Formations.Disabled`.
-- Fetch via `useIdealFormation(teamId)`.
+- Fetch via `useIdealFormation(teamId, competitionScope)`.
 - UI states:
   - `FormationSkeleton` (in `LoadingState`) se loading dura oltre 200ms (`useDebouncedLoading`)
   - `ErrorView` se errore (`variant='timeout'` se `error.message === 'timeout'`)
@@ -84,19 +85,19 @@ Comportamento:
 
 Riferimento: `./screens/IdealFormationsTabScreen.tsx`
 
-### Hook: `useIdealFormation(teamId)`
+### Hook: `useIdealFormation(teamId, competitionScope?)`
 
 ```ts
 import { useIdealFormation } from '@/src/modules/team/formations';
 
-const { data, isLoading, isError, error, refetch } = useIdealFormation(teamId);
+const { data, isLoading, isError, error, refetch } = useIdealFormation(teamId, competitionScope);
 ```
 
 Dettagli:
 
 - TanStack Query `useQuery` con:
-  - `queryKey: teamFormationsKeys.ideal(teamId)`
-  - `queryFn: ({ signal }) => getIdealFormation(teamId, signal)`
+  - `queryKey: teamFormationsKeys.ideal(teamId, scopeKey)`
+  - `queryFn: ({ signal }) => getIdealFormation(teamId, competitionScope, signal)`
   - `enabled: !!teamId`
   - `staleTime/gcTime` da `FORMATIONS_QUERY_CONFIG`
   - `refetchOnWindowFocus: false`, `refetchOnReconnect: true`
@@ -137,13 +138,12 @@ Riferimenti:
 
 - `./services/getIdealFormation.ts`
   - fetch Supabase:
-    - `.from('lineups')`
-    - `.select('fixture_id, team_id, player_id, type_id, formation_field, player:players(id, display_name, jersey, image_path)')`
-    - `.eq('team_id', idNum)`
+    - `.rpc('get_team_ideal_formation')`
+    - passa scope competizione, lega e stagione quando presenti
   - timeout con `Promise.race` (`timeoutMs` da `FORMATIONS_QUERY_CONFIG`)
   - supporto `AbortSignal` (listener + cleanup)
   - validazione Zod:
-    - prima `LineupRowsSchema` (raw)
+    - prima `IdealFormationRpcRowsSchema` (read model RPC)
     - poi `IdealFormationSchema` sulla trasformazione finale
   - tracking/logging:
     - `Team.Formations.Fetch.Success|Empty|Timeout|Abort|Error`
@@ -178,12 +178,12 @@ Riferimenti:
 ```
 IdealFormationsTabScreen(teamId)
   ├─ feature gate: isTeamFormationsEnabled?.()
-  └─ useIdealFormation(teamId)
-        ├─ queryKey: teamFormationsKeys.ideal(teamId)
-        └─ queryFn: getIdealFormation(teamId, signal)
-              ├─ Supabase: lineups (+ join players)
-              ├─ Zod: LineupRowsSchema
-              ├─ buildIdealFormationFromLineups
+  └─ useIdealFormation(teamId, competitionScope)
+        ├─ queryKey: teamFormationsKeys.ideal(teamId, scopeKey)
+        └─ queryFn: getIdealFormation(teamId, competitionScope, signal)
+              ├─ Supabase RPC: get_team_ideal_formation
+              ├─ Zod: IdealFormationRpcRowsSchema
+              ├─ mapping placeholder localizzati in TypeScript
               ├─ Zod: IdealFormationSchema
               └─ return IdealFormation
 

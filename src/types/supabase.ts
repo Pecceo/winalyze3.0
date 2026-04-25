@@ -6109,6 +6109,22 @@ export type Database = {
           used_season_fallback: boolean | null;
         }[];
       };
+      get_team_ideal_formation: {
+        Args: {
+          p_league_ids?: number[] | null;
+          p_scope_mode?: string;
+          p_single_league_id?: number | null;
+          p_single_season_id?: number | null;
+          p_team_id: number;
+        };
+        Returns: {
+          formation: string | null;
+          formation_occurrences: number | null;
+          positions: Json | null;
+          sample_matches: number | null;
+          used_season_fallback: boolean | null;
+        }[];
+      };
       get_team_roster: {
         Args: { p_team_id: number };
         Returns: {

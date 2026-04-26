@@ -818,3 +818,17 @@
   - Attempted `npx supabase db lint --local`; it could not connect because the local Postgres service on `127.0.0.1:54322` was not running.
   - Attempted `npm run -s verify:supabase-types`; it could not run because `SUPABASE_PROJECT_ID` is not set.
 - Residual follow-ups: `EXPLAIN ANALYZE`, Supabase DB lint, generated-type verification through a configured Supabase project, and measured payload/latency on representative `leagues`, `countries`, and `league_colors` rows still need a local/remote/staging database with real homepage league data. The local thread verified the view contract, the removal of the color-query merge path, missing color/country metadata behavior, hidden league filtering, and query error handling through focused tests. `docs/AUDIT/PROJECT_RELEASE_AUDIT.md` remains absent, so the operative source was `docs/codex/sql-refactor-candidates.md` plus current Codex journals.
+
+## 2026-04-26 - SQL Bundle Team Shot Heatmap Buckets
+
+- Status: completed as measured/no-op
+- Findings closed in bundle scope: `team-shot-heatmap-buckets-sql` was explicitly conditional on real coordinate payload volume. Remote aggregate measurement found `public.ballcoordinates` has `0` total rows and `0` valid heatmap rows, so the SQL bucket/RPC refactor is not justified yet. `src/modules/team/statistics/services/getShotCoordinates.ts` and `src/modules/team/statistics/hooks/useShotHeatmap.ts` remain unchanged.
+- Key changes: Updated [docs/codex/sql-refactor-candidates.md](C:/winalyze/docs/codex/sql-refactor-candidates.md) to mark the candidate complete as measured, record the remote row counts, and document the threshold for reopening the RPC path. No migration, generated Supabase type, adapter, or runtime service was added.
+- Validation:
+  - Ran a remote aggregate measurement through the configured Supabase pooler against `public.ballcoordinates` and `public.fixtures`: `0` total rows, `0` valid rows, `0` teams, `0` fixtures, no top team/scope rows, and `0` average sampled JSON bytes.
+  - Reviewed [src/modules/team/statistics/services/getShotCoordinates.ts](C:/winalyze/src/modules/team/statistics/services/getShotCoordinates.ts) and [src/modules/team/statistics/hooks/useShotHeatmap.ts](C:/winalyze/src/modules/team/statistics/hooks/useShotHeatmap.ts): existing behavior already handles empty data, missing table, competition scope filtering, and client downsampling thresholds at 2000/4000 raw shots.
+  - Ran `npm run -s module:lint -- team-statistics`
+  - Ran `npm run -s module:typecheck -- team-statistics`
+  - Ran `npx jest --coverage=false --runInBand src/modules/team/statistics/__tests__/getShotCoordinates.spec.ts src/modules/team/statistics/__tests__/useShotHeatmap.spec.tsx`
+  - Attempted `npx supabase db lint --local`; it could not connect because the local Postgres service on `127.0.0.1:54322` was not running.
+- Residual follow-ups: repeat the aggregate measurement after `ballcoordinates` is populated. Only consider `get_team_shot_heatmap(team_id, league_ids, season_id, grid_size)` if a representative team/scope has at least 2000 valid coordinate rows, then require visual parity and a raw fallback during transition. `docs/AUDIT/PROJECT_RELEASE_AUDIT.md` remains absent, so the operative source was `docs/codex/sql-refactor-candidates.md` plus current Codex journals.

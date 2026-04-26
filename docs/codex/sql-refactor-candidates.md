@@ -43,7 +43,7 @@ Regole per i thread futuri:
 
 ## 2. Tabella ordinata dei candidati
 
-Stato bundle al 2026-04-26: `league-research-player-droughts-sql`, `player-synopsis-superpowers-sql`, `predictions-fixture-team-packs-sql`, `predictions-player-candidate-packs-sql`, `league-referee-rpc-alignment`, `league-player-statistics-dataset-sql`, `league-team-cross-averages-sql`, `league-quotes-open-fixtures-with-odds-sql`, `player-form-matches-sql`, `team-overview-read-model-sql`, `player-synopsis-summary-sql`, `player-stat-highlights-ranks-sql`, `league-matchday-read-model-sql`, `team-roster-read-model-sql`, `team-ideal-formation-sql`, `homepage-header-search-rpc-alignment`, `route-header-read-models-sql` e `home-leagues-color-projection` sono `Completato`; gli altri refactor SQL restano `Da fare`. `Completato` significa implementato, validato e documentato in un thread dedicato, non solo pianificato. Il prossimo consigliato e il bundle con ordine `19` ancora `Da fare`.
+Stato bundle al 2026-04-26: `league-research-player-droughts-sql`, `player-synopsis-superpowers-sql`, `predictions-fixture-team-packs-sql`, `predictions-player-candidate-packs-sql`, `league-referee-rpc-alignment`, `league-player-statistics-dataset-sql`, `league-team-cross-averages-sql`, `league-quotes-open-fixtures-with-odds-sql`, `player-form-matches-sql`, `team-overview-read-model-sql`, `player-synopsis-summary-sql`, `player-stat-highlights-ranks-sql`, `league-matchday-read-model-sql`, `team-roster-read-model-sql`, `team-ideal-formation-sql`, `homepage-header-search-rpc-alignment`, `route-header-read-models-sql`, `home-leagues-color-projection` e `team-shot-heatmap-buckets-sql` sono `Completato`; non restano refactor SQL `Da fare` in questa lista. `Completato` significa implementato, validato e documentato in un thread dedicato, oppure misurato e archiviato quando il bundle stesso richiedeva evidenza prima dell'implementazione.
 
 | Ordine | Stato      | Priorita | Bundle                             | Moduli                 | Tipo consigliato                                   | Dimensione   | Beneficio atteso                                                       | Dipendenze                                                                                                                                               |
 | ------ | ---------- | -------- | ---------------------------------- | ---------------------- | -------------------------------------------------- | ------------ | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -65,7 +65,7 @@ Stato bundle al 2026-04-26: `league-research-player-droughts-sql`, `player-synop
 | 16     | Completato | P2       | Header search unificata            | Homepage/header search | Riusa RPC esistente, estesa ai referee             | small        | Rimuove tripla ricerca legacy teams/players/referees                   | Completato il 2026-04-25 con RPC `home_search_entities` estesa ai referee, adapter Zod e test homepage/header mirati                                     |
 | 17     | Completato | P2       | Route header read models           | App route layouts      | RPC leggere                                        | small/medium | Meno roundtrip in layout team/player/league/match                      | Completato il 2026-04-25 con RPC `get_team_header`, `get_player_header`, `get_league_header`, `get_match_header`, adapter Zod e test route-header mirati |
 | 18     | Completato | P2       | Home leagues color projection      | Homepage home          | View o lasciare query builder                      | small        | Piccolo consolidamento leagues + colors                                | Completato il 2026-04-26 con view `home_leagues_with_colors`, adapter Zod e test homepage-home mirati                                                    |
-| 19     | Da fare    | P2       | Team shot heatmap buckets          | Team statistics        | RPC o materialized view                            | medium       | Riduce payload coordinate se volume alto                               | Solo se dati reali superano soglia                                                                                                                       |
+| 19     | Completato | P2       | Team shot heatmap buckets          | Team statistics        | Non attivare RPC senza dati reali                  | medium       | Nessun refactor: payload coordinate nullo                              | Misurato il 2026-04-26 su DB remoto: `ballcoordinates` 0 righe totali/valide; RPC rinviata finche il payload non supera soglia                           |
 
 ## 3. Bundle dettagliati
 
@@ -408,7 +408,7 @@ Stato bundle al 2026-04-26: `league-research-player-droughts-sql`, `player-synop
 ### Bundle 15 - Team shot heatmap buckets
 
 - Nome bundle: `team-shot-heatmap-buckets-sql`
-- Stato: Da fare
+- Stato: Completato (misurato, nessuna implementazione SQL)
 - Ordine consigliato: 19
 - Skill da usare: `$audit-bundle-executor`, `$supabase-read-model-refactor`
 - Priorita: P2
@@ -423,6 +423,9 @@ Stato bundle al 2026-04-26: `league-research-player-droughts-sql`, `player-synop
 - Rischi tecnici/RLS/permessi: cambiare griglia cambia estetica heatmap; coordinate incomplete; serve confronto visivo.
 - Test da prevedere: dataset piccolo/grande, scope multipli, griglia vuota, confronto screenshot/heatmap.
 - Criteri di accettazione: attivare solo se payload reale giustifica; heatmap visivamente equivalente; possibilita di fallback raw durante transizione.
+- Esito misurazione 2026-04-26: query aggregate sul DB remoto via pooler Supabase hanno rilevato `ballcoordinates` con `0` righe totali, `0` righe valide, `0` team e `0` fixture. I top team/scope sono vuoti e il payload medio stimato e `0` byte. La soglia "migliaia di punti" non e stata raggiunta, quindi non sono state create RPC, view, migration o modifiche runtime.
+- Validazione 2026-04-26: eseguita query aggregate reale su `public.ballcoordinates` con join a `public.fixtures` per conteggi globali, top team, top team/league/season e stima payload JSON della shape runtime. Verificato il codice esistente in `getShotCoordinates` e `useShotHeatmap`: il client gia gestisce lista vuota, tabella mancante, filtro scope e downsampling oltre 2000/4000 punti. Eseguiti `npm run -s module:lint -- team-statistics`, `npm run -s module:typecheck -- team-statistics` e `npx jest --coverage=false --runInBand src/modules/team/statistics/__tests__/getShotCoordinates.spec.ts src/modules/team/statistics/__tests__/useShotHeatmap.spec.tsx`; tentato `npx supabase db lint --local`, bloccato per Postgres locale non attivo su `127.0.0.1:54322`.
+- Residuo: ripetere la misurazione se viene popolata `ballcoordinates`; valutare `get_team_shot_heatmap(team_id, league_ids, season_id, grid_size)` solo se un team/scope reale supera una soglia operativa di almeno 2000 punti validi, con confronto visivo heatmap e fallback raw durante transizione.
 - Dimensione stimata: medium
 - Dipendenze o ordine consigliato: prima misurare volumi reali; non implementare senza evidenza.
 
@@ -568,7 +571,7 @@ Stato bundle al 2026-04-26: `league-research-player-droughts-sql`, `player-synop
 
 5. P2 solo con evidenza
 
-- Team heatmap solo se i payload coordinate sono alti.
+- Team heatmap misurata il 2026-04-26: payload coordinate nullo su DB remoto, quindi niente RPC/view finche i dati reali non superano la soglia.
 - Header search unificata completata dopo verifica dell'uso reale del componente Header legacy.
 - Route/header read models completato il 2026-04-25 con quattro RPC leggere e adapter Zod condiviso per i layout team/player/league/match.
 - Home leagues color projection completata come view read-only piccola dopo i bundle route/header, senza spostare logica UI in SQL.

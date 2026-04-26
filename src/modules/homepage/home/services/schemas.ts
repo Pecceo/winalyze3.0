@@ -19,6 +19,21 @@ export const LeagueSchema = z.object({
 
 export const LeagueListSchema = z.array(LeagueSchema);
 
+export const HomeLeagueWithColorRowSchema = z.object({
+  id: z.union([z.number(), z.string()]),
+  name: z.string().nullable(),
+  logo: z.string().nullable(),
+  current_season_name: z.string().nullable(),
+  country_id: z.number().nullable(),
+  country_name: z.string().nullable(),
+  country_flag: z.string().nullable(),
+  country_code: z.string().nullable(),
+  country_continent: z.string().nullable(),
+  background_color: z.string().nullable(),
+});
+
+export const HomeLeagueWithColorRowListSchema = z.array(HomeLeagueWithColorRowSchema);
+
 export const SearchResultSchema = z.object({
   id: z
     .string()
@@ -48,5 +63,6 @@ export const SearchRpcRowListSchema = z.array(SearchRpcRowSchema);
 
 export type League = ZInfer<typeof LeagueSchema>;
 export type LeagueList = ZInfer<typeof LeagueListSchema>;
+export type HomeLeagueWithColorRow = ZInfer<typeof HomeLeagueWithColorRowSchema>;
 export type SearchResult = ZInfer<typeof SearchResultSchema>;
 export type SearchRpcRow = ZInfer<typeof SearchRpcRowSchema>;

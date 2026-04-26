@@ -787,3 +787,34 @@
   - Attempted `npm run -s module:typecheck -- homepage-home`; it is blocked by the module runner config not including `src/types/assets.d.ts`, so `@/assets/images/*.png` imports fail there while the root typecheck passes.
   - Attempted `npx supabase db lint --local`; it could not connect because the local Postgres service on `127.0.0.1:54322` was not running.
 - Residual follow-ups: `EXPLAIN ANALYZE`, Supabase DB lint, and measured payload/latency on representative `teams`, `players`, and `referees` search rows still need a local/remote/staging database with real search data. The local thread verified the RPC contract, removed the legacy triple-query path, and covered team/player/referee behavior through focused tests. `docs/AUDIT/PROJECT_RELEASE_AUDIT.md` remains absent, so the operative source was `docs/codex/sql-refactor-candidates.md` plus current Codex journals.
+
+## 2026-04-25 - SQL Bundle Route Header Read Models
+
+- Status: completed
+- Findings closed in bundle scope: [app/team/[id]/\_layout.tsx](C:/winalyze/app/team/[id]/_layout.tsx), [app/player/[id]/\_layout.tsx](C:/winalyze/app/player/[id]/_layout.tsx), [app/league/[id]/\_layout.tsx](C:/winalyze/app/league/[id]/_layout.tsx), and [app/match/[id]/\_layout.tsx](C:/winalyze/app/match/[id]/_layout.tsx) no longer orchestrate separate route-header table queries for identity, colors, competition options, standings rank, fixture context, and final-match events. The four route layouts now consume explicit SQL read models with shared Zod validation.
+- Key changes: Added [supabase/migrations/20260425_0006_route_header_read_models.sql](C:/winalyze/supabase/migrations/20260425_0006_route_header_read_models.sql) with `get_team_header`, `get_player_header`, `get_league_header`, `get_match_header`, app-facing grants, and lookup indexes on `league_teams`, `standings`, and `events`. Added [src/modules/route-headers/services/readModels.ts](C:/winalyze/src/modules/route-headers/services/readModels.ts), [schemas.ts](C:/winalyze/src/modules/route-headers/services/schemas.ts), focused tests, and generated Supabase function typing in [src/types/supabase.ts](C:/winalyze/src/types/supabase.ts). Provider context, competition selection, hidden-league filtering, fallback UX, match timeout/abort behavior, market picker state, navigation, i18n, and rendering remain in TypeScript.
+- Validation:
+  - Ran `npx jest --coverage=false --runInBand src/modules/route-headers/__tests__/readModels.test.ts`
+  - Ran `npm run -s typecheck`
+  - Ran `npx eslint "app/team/[id]/_layout.tsx" "app/player/[id]/_layout.tsx" "app/league/[id]/_layout.tsx" "app/match/[id]/_layout.tsx" "src/modules/route-headers/**/*.{ts,tsx}"`
+  - Ran `npm run -s lint`
+  - Attempted `npx supabase db lint --local`; it could not connect because the local Postgres service on `127.0.0.1:54322` was not running.
+- Residual follow-ups: `EXPLAIN ANALYZE`, Supabase DB lint, and measured payload/latency on representative `teams`, `players`, `leagues`, `fixtures`, `league_teams`, `standings`, and `events` rows still need a local/remote/staging database with real route-header data. The local thread verified the RPC contracts, reduced each route layout to one read-model query, and covered team/player/league headers, final match events/penalty shootout, upcoming match empty event buckets, hidden-league filtering, and explicit query errors through focused tests. `docs/AUDIT/PROJECT_RELEASE_AUDIT.md` remains absent, so the operative source was `docs/codex/sql-refactor-candidates.md` plus current Codex journals.
+
+## 2026-04-26 - SQL Bundle Home Leagues Color Projection
+
+- Status: completed
+- Findings closed in bundle scope: [src/modules/homepage/home/services/getLeagues.ts](C:/winalyze/src/modules/homepage/home/services/getLeagues.ts) no longer reads `league_colors` separately and merges color data in TypeScript after the primary `leagues` query. The homepage leagues list now consumes one read-only SQL view with explicit Zod validation.
+- Key changes: Added [supabase/migrations/20260426_0001_home_leagues_color_projection.sql](C:/winalyze/supabase/migrations/20260426_0001_home_leagues_color_projection.sql) with `home_leagues_with_colors`, `security_invoker`, app-facing grants, and a view comment describing the SQL/TypeScript boundary. Updated [src/modules/homepage/home/services/getLeagues.ts](C:/winalyze/src/modules/homepage/home/services/getLeagues.ts), [src/modules/homepage/home/services/schemas.ts](C:/winalyze/src/modules/homepage/home/services/schemas.ts), [src/modules/homepage/home/**tests**/getLeagues.test.ts](C:/winalyze/src/modules/homepage/home/__tests__/getLeagues.test.ts), and [src/types/supabase.ts](C:/winalyze/src/types/supabase.ts) so runtime/tests/types use the same `home_leagues_with_colors` projection. Hidden league filtering, URL validation, favorites, country grouping, fallback UI, analytics, and rendering remain in TypeScript.
+- Validation:
+  - Ran `npx jest --coverage=false --runInBand src/modules/homepage/home/__tests__/getLeagues.test.ts`
+  - Ran `npm run -s module:lint -- homepage-home`
+  - Ran `npm run -s module:test -- homepage-home`
+  - Ran `npm run -s module:verify -- homepage-home --skip-typecheck`
+  - Ran `npm run -s typecheck`
+  - Ran `npx eslint "src/modules/homepage/home/services/getLeagues.ts" "src/modules/homepage/home/services/schemas.ts" "src/modules/homepage/home/__tests__/getLeagues.test.ts"`
+  - Ran `npm run -s lint`
+  - Attempted `npm run -s module:typecheck -- homepage-home`; it is still blocked by the existing module tsconfig asset gap where `src/shared/assets/images.ts` cannot resolve `@/assets/images/*.png`, while root `npm run -s typecheck` passes.
+  - Attempted `npx supabase db lint --local`; it could not connect because the local Postgres service on `127.0.0.1:54322` was not running.
+  - Attempted `npm run -s verify:supabase-types`; it could not run because `SUPABASE_PROJECT_ID` is not set.
+- Residual follow-ups: `EXPLAIN ANALYZE`, Supabase DB lint, generated-type verification through a configured Supabase project, and measured payload/latency on representative `leagues`, `countries`, and `league_colors` rows still need a local/remote/staging database with real homepage league data. The local thread verified the view contract, the removal of the color-query merge path, missing color/country metadata behavior, hidden league filtering, and query error handling through focused tests. `docs/AUDIT/PROJECT_RELEASE_AUDIT.md` remains absent, so the operative source was `docs/codex/sql-refactor-candidates.md` plus current Codex journals.

@@ -5,10 +5,11 @@ import { View } from 'react-native';
 import { z } from 'zod';
 
 import { LeagueBackground } from '@/app-lib/league/LeagueBackground';
-import { LeagueProvider } from '@/app-lib/league/LeagueContext';
+import { LeagueProvider, type LeagueData } from '@/app-lib/league/LeagueContext';
 import { LeagueHeader } from '@/app-lib/league/LeagueHeader';
 import { supabase } from '@/core/supabase';
 import { useAppTheme } from '@/core/theme';
+import { getLeagueHeaderReadModel } from '@/modules/route-headers/services';
 import { AppEmptyState } from '@/shared/ui/states';
 import { isHiddenLeagueId } from '@/shared/utils/hiddenLeagues';
 
@@ -44,7 +45,7 @@ export default function LeagueDetailLayout() {
   });
   const leagueId = parse.success ? parse.data.id : null;
   const hiddenLeague = isHiddenLeagueId(leagueId);
-  const [leagueData, setLeagueData] = useState({
+  const [leagueData, setLeagueData] = useState<LeagueData>({
     id: leagueId || '1',
     name: 'Caricamento...',
     country: 'Caricamento...',
@@ -87,52 +88,14 @@ export default function LeagueDetailLayout() {
       }
 
       try {
-        const { data, error } = await supabase
-          .from('leagues')
-          .select(
-            `
-              id,
-              name,
-              logo,
-              sub_type,
-              season,
-              current_season_name,
-              starting_at,
-              ending_at,
-              last_updated,
-              country:countries(id, name, flag_image)
-            `,
-          )
-          .eq('id', leagueIdNum)
-          .single();
+        const readModel = await getLeagueHeaderReadModel(leagueIdNum, undefined, supabase);
 
-        if (error) {
+        if (!readModel) {
           setFetchError('Errore durante il caricamento della lega');
           return;
         }
 
-        const country = Array.isArray(data?.country) ? data?.country?.[0] : data?.country;
-        const { data: colorData } = await supabase
-          .from('league_colors')
-          .select('background_color,text_color')
-          .eq('id', leagueIdNum)
-          .maybeSingle();
-
-        setLeagueData({
-          id: String(data?.id ?? leagueId),
-          name: data?.name ?? 'Lega',
-          country: country?.name ?? 'N/A',
-          logo: data?.logo ?? null,
-          countryFlag: country?.flag_image ?? null,
-          subType: data?.sub_type ?? null,
-          currentSeasonName: data?.current_season_name ?? null,
-          season: data?.season ?? null,
-          startingAt: data?.starting_at ?? null,
-          endingAt: data?.ending_at ?? null,
-          lastUpdated: data?.last_updated ?? null,
-          backgroundColor: colorData?.background_color ?? null,
-          textColor: colorData?.text_color ?? null,
-        });
+        setLeagueData(readModel.leagueData);
       } catch {
         setFetchError('Errore durante il caricamento dei dati');
       } finally {

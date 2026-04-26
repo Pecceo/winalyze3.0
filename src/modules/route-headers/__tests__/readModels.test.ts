@@ -1,0 +1,273 @@
+import type { SupabaseClientType } from '@/core/supabase';
+
+import {
+  getLeagueHeaderReadModel,
+  getMatchHeaderReadModel,
+  getPlayerHeaderReadModel,
+  getTeamHeaderReadModel,
+} from '../services';
+
+function createClient(data: unknown, error: unknown = null) {
+  const rpc = jest.fn().mockResolvedValue({ data, error });
+  return { client: { rpc } as unknown as SupabaseClientType, rpc };
+}
+
+describe('route header read models', () => {
+  it('loads team header facts through get_team_header', async () => {
+    const { client, rpc } = createClient([
+      {
+        team: {
+          id: 10,
+          name: 'Inter',
+          logo: 'logo.png',
+          founded: 1908,
+          city: 'Milano',
+          venue_name: 'San Siro',
+          venue_capacity: 80018,
+          league_id: 1,
+          leagueName: null,
+          leaguePosition: null,
+          primaryColor: '#0057b8',
+          secondaryColor: '#000000',
+          textColor: '#ffffff',
+          country: { name: 'Italy', flag_image: 'it.png' },
+        },
+        competition_options: [
+          {
+            leagueId: 1,
+            leagueName: 'Serie A',
+            seasonId: 2026,
+            seasonName: '2025/2026',
+            subType: 'domestic',
+            leaguePosition: 2,
+          },
+          {
+            leagueId: 1371,
+            leagueName: 'Hidden',
+            seasonId: 2026,
+            seasonName: '2025/2026',
+            subType: 'domestic',
+            leaguePosition: 1,
+          },
+        ],
+      },
+    ]);
+
+    const result = await getTeamHeaderReadModel('10', undefined, client);
+
+    expect(rpc).toHaveBeenCalledWith('get_team_header', { p_team_id: 10 });
+    expect(result?.teamData.primaryColor).toBe('#0057b8');
+    expect(result?.competitionOptions).toEqual([
+      {
+        leagueId: 1,
+        leagueName: 'Serie A',
+        seasonId: 2026,
+        seasonName: '2025/2026',
+        subType: 'domestic',
+        leaguePosition: 2,
+      },
+    ]);
+  });
+
+  it('loads player header facts through get_player_header', async () => {
+    const { client, rpc } = createClient([
+      {
+        player: {
+          id: 7,
+          display_name: 'Ada Lovelace',
+          image_path: null,
+          captain: true,
+          country: { name: 'England', flag_image: 'gb.png' },
+          position: { id: 8, name: 'MID' },
+          detailed_position: { id: 9, name: 'AM' },
+          jersey: '10',
+          date_of_birth: '1815-12-10',
+          start: null,
+          end: null,
+          height: 170,
+          weight: 60,
+          team: {
+            id: 10,
+            logo: 'team.png',
+            name: 'Analytical FC',
+            shortCode: 'AFC',
+            primaryColor: '#111111',
+            textColor: '#ffffff',
+          },
+        },
+        competition_options: [
+          {
+            leagueId: 2,
+            leagueName: 'Cup',
+            seasonId: null,
+            seasonName: null,
+            subType: 'domestic_cup',
+          },
+        ],
+      },
+    ]);
+
+    const result = await getPlayerHeaderReadModel(7, undefined, client);
+
+    expect(rpc).toHaveBeenCalledWith('get_player_header', { p_player_id: 7 });
+    expect(result?.playerData.team?.primaryColor).toBe('#111111');
+    expect(result?.playerData.position).toEqual({ name: 'MID' });
+    expect(result?.competitionOptions).toEqual([
+      {
+        leagueId: 2,
+        leagueName: 'Cup',
+        seasonName: null,
+        subType: 'domestic_cup',
+        leaguePosition: null,
+      },
+    ]);
+  });
+
+  it('loads league header facts through get_league_header', async () => {
+    const { client, rpc } = createClient([
+      {
+        league: {
+          id: '1',
+          name: 'Serie A',
+          country: 'Italy',
+          logo: 'league.png',
+          countryFlag: 'it.png',
+          subType: 'domestic',
+          currentSeasonName: '2025/2026',
+          season: 2026,
+          startingAt: '2025-08-01',
+          endingAt: '2026-05-30',
+          lastUpdated: '2026-04-25',
+          backgroundColor: '#ffffff',
+          textColor: '#000000',
+        },
+      },
+    ]);
+
+    const result = await getLeagueHeaderReadModel(1, undefined, client);
+
+    expect(rpc).toHaveBeenCalledWith('get_league_header', { p_league_id: 1 });
+    expect(result?.leagueData.countryFlag).toBe('it.png');
+  });
+
+  it('loads final match header facts through get_match_header', async () => {
+    const { client, rpc } = createClient([
+      {
+        match: {
+          id: 99,
+          status: 'FT',
+          date: '2026-04-25T19:45:00Z',
+          league_id: 1,
+          home_team_id: 10,
+          away_team_id: 11,
+          referee_id: 3,
+          round: 'Round 1',
+          name_round: null,
+          score_home: 2,
+          score_away: 1,
+          home_team: { id: 10, name: 'Home', logo: 'h.png', venue_name: 'Home Ground' },
+          away_team: { id: 11, name: 'Away', logo: 'a.png', venue_name: null },
+          referee: { common_name: 'Ref Name' },
+          league: {
+            id: 1,
+            name: 'League',
+            season: 2026,
+            current_season_name: '2025/2026',
+            sub_type: 'domestic',
+          },
+        },
+        events: {
+          home: [
+            {
+              id: 1,
+              type: 14,
+              name: 'Scorer',
+              display_name: 'Scorer',
+              minute: '10, 20',
+              player_id: 5,
+            },
+          ],
+          away: [],
+        },
+        penalty_shootout: {
+          home: [
+            {
+              id: 2,
+              player_id: 5,
+              playerName: 'Scorer',
+              team_id: 10,
+              order: 90,
+              teamAttemptNumber: 1,
+              scored: true,
+            },
+          ],
+          away: [],
+        },
+      },
+    ]);
+
+    const result = await getMatchHeaderReadModel(99, undefined, client);
+
+    expect(rpc).toHaveBeenCalledWith('get_match_header', { p_match_id: 99 });
+    expect(result?.matchData.home_team?.venue_name).toBe('Home Ground');
+    expect(result?.matchEvents.home).toHaveLength(1);
+    expect(result?.penaltyShootout.home[0]?.scored).toBe(true);
+  });
+
+  it('keeps upcoming match event buckets empty', async () => {
+    const { client } = createClient([
+      {
+        match: {
+          id: 100,
+          status: 'NS',
+          date: '2026-04-26T19:45:00Z',
+          league_id: 1,
+          home_team_id: 10,
+          away_team_id: 11,
+          referee_id: null,
+          round: null,
+          name_round: null,
+          score_home: null,
+          score_away: null,
+          home_team: { id: 10, name: 'Home', logo: null, venue_name: null },
+          away_team: { id: 11, name: 'Away', logo: null, venue_name: null },
+          referee: null,
+          league: null,
+        },
+        events: {
+          home: [
+            { id: 1, type: 14, name: 'Future?', display_name: 'Future?', minute: 1, player_id: 5 },
+          ],
+          away: [],
+        },
+        penalty_shootout: {
+          home: [
+            {
+              id: 2,
+              player_id: 5,
+              playerName: 'Future?',
+              team_id: 10,
+              order: 1,
+              teamAttemptNumber: 1,
+              scored: true,
+            },
+          ],
+          away: [],
+        },
+      },
+    ]);
+
+    const result = await getMatchHeaderReadModel(100, undefined, client);
+
+    expect(result?.matchEvents).toEqual({ home: [], away: [] });
+    expect(result?.penaltyShootout).toEqual({ home: [], away: [] });
+  });
+
+  it('rejects query errors explicitly', async () => {
+    const { client } = createClient(null, { message: 'permission denied' });
+
+    await expect(getLeagueHeaderReadModel(1, undefined, client)).rejects.toThrow(
+      'get_league_header: permission denied',
+    );
+  });
+});

@@ -13,46 +13,18 @@ import {
   unwrapHomepageQueryResult,
 } from '../queryContract';
 
-import { LeagueListSchema, type LeagueList } from './schemas';
+import {
+  HomeLeagueWithColorRowListSchema,
+  LeagueListSchema,
+  type HomeLeagueWithColorRow,
+  type LeagueList,
+} from './schemas';
 
 const SCOPE = 'Homepage.Home';
 const SUPABASE_EGRESS_QUOTA_CODE = 'exceed_egress_quota';
 
-type RawLeague = {
-  id?: string | number;
-  name?: string | number | null;
-  logo?: string | number | null;
-  country?: number | string | null;
-  country_id?: number | string | null;
-  country_code?: string | number | null;
-  country_continent?: string | number | null;
-  current_season?: string | number | null;
-  current_season_name?: string | number | null;
-  countries?: {
-    id?: string | number | null;
-    name?: string | number | null;
-    code?: string | number | null;
-    continent?: string | number | null;
-    flag_image?: string | number | null;
-  } | null;
-  country_name?: string | number | null;
-  country_flag?: string | number | null;
-  flag_url?: string | number | null;
-  flag_path?: string | number | null;
-  flag?: string | number | null;
-  logo_path?: string | number | null;
-  image_path?: string | number | null;
-};
-
-type RawLeagueColor = {
-  id?: string | number | null;
-  background_color?: string | number | null;
-};
-
 const toStr = (v: unknown): string | undefined =>
   v === null || v === undefined ? undefined : String(v);
-const isNumericLike = (v: unknown): boolean =>
-  typeof v === 'number' || (typeof v === 'string' && /^\d+$/.test(v));
 const toInt = (v: unknown): number | undefined => {
   if (typeof v === 'number' && Number.isFinite(v)) return v;
   if (typeof v === 'string' && /^\d+$/.test(v)) return Number(v);
@@ -75,10 +47,7 @@ function isSupabaseEgressQuotaExceeded(message: unknown): boolean {
   return normalized.includes(SUPABASE_EGRESS_QUOTA_CODE);
 }
 
-function logSupabaseQueryIssue(params: {
-  reason: 'query-failed' | 'league-colors-query-failed';
-  message: string;
-}) {
+function logSupabaseQueryIssue(params: { reason: 'query-failed'; message: string }) {
   const payload = { reason: params.reason, message: params.message };
   if (isSupabaseEgressQuotaExceeded(params.message)) {
     logger.warn(`${SCOPE}.GetLeagues.Warn`, {
@@ -90,30 +59,6 @@ function logSupabaseQueryIssue(params: {
     return;
   }
   logger.error(`${SCOPE}.GetLeagues.Error`, payload);
-}
-
-async function fetchLeagueColors(supabase: SupabaseClientType): Promise<Map<string, string>> {
-  const colorMap = new Map<string, string>();
-  const { data, error } = await supabase.from('league_colors').select('id,background_color');
-
-  if (error) {
-    logSupabaseQueryIssue({
-      reason: 'league-colors-query-failed',
-      message: error.message,
-    });
-    return colorMap;
-  }
-
-  const rows = Array.isArray(data) ? (data as RawLeagueColor[]) : [];
-  rows.forEach((row) => {
-    const id = toStr(row.id);
-    const color = normalizeHexColor(row.background_color);
-    if (id && color) {
-      colorMap.set(id, color);
-    }
-  });
-
-  return colorMap;
 }
 
 export async function getLeaguesResult(opts?: {
@@ -132,15 +77,19 @@ export async function getLeaguesResult(opts?: {
     }
 
     const { data, error } = await supabase
-      .from('leagues')
+      .from('home_leagues_with_colors')
       .select(
         [
           'id',
           'name',
           'logo',
           'current_season_name',
-          'country',
-          'countries!fk_leagues_country(id,name,flag_image,code,continent)',
+          'country_id',
+          'country_name',
+          'country_flag',
+          'country_code',
+          'country_continent',
+          'background_color',
         ].join(','),
       );
 
@@ -150,36 +99,36 @@ export async function getLeaguesResult(opts?: {
     }
 
     if (opts?.signal?.aborted) return createHomepageEmptyResult<LeagueList[number]>();
-    const rows = Array.isArray(data) ? (data as RawLeague[]) : [];
-    const colorMap = await fetchLeagueColors(supabase);
+    const parsedRows = HomeLeagueWithColorRowListSchema.safeParse(data ?? []);
+    if (!parsedRows.success) {
+      logger.error(`${SCOPE}.GetLeagues.Error`, {
+        reason: 'validation-failed',
+        issues: parsedRows.error.issues,
+      });
+      return createHomepageErrorResult<LeagueList[number]>(parsedRows.error, 'validation-failed');
+    }
 
     const isHttpUrlUnknown = (v: unknown): v is string =>
       typeof v === 'string' ? isHttpUrl(v) : false;
+    const rows: HomeLeagueWithColorRow[] = parsedRows.data;
     const normalized = rows.map((row, idx) => {
       const id = row.id !== null && row.id !== undefined ? String(row.id) : String(idx);
-      const countryNameRaw = row.countries?.name ?? row.country_name ?? row.country;
-      const country = isNumericLike(countryNameRaw) ? undefined : toStr(countryNameRaw);
-      const countryId = toInt(row.countries?.id ?? row.country_id ?? row.country);
-      const countryCode = toStr(row.countries?.code ?? row.country_code);
-      const countryContinent = toStr(row.countries?.continent ?? row.country_continent);
-      const flagCandidates: unknown[] = [
-        row.countries?.flag_image,
-        row.flag,
-        row.country_flag,
-        row.flag_url,
-        row.flag_path,
-      ];
+      const country = toStr(row.country_name);
+      const countryId = toInt(row.country_id);
+      const countryCode = toStr(row.country_code);
+      const countryContinent = toStr(row.country_continent);
+      const flagCandidates: unknown[] = [row.country_flag];
       const resolvedFlag = flagCandidates.find(isHttpUrlUnknown);
-      const logoCandidates: unknown[] = [row.logo, row.logo_path, row.image_path];
+      const logoCandidates: unknown[] = [row.logo];
       const resolvedLogo = logoCandidates.find(isHttpUrlUnknown);
       return {
         id,
         name: toStr(row.name),
         logo: resolvedLogo ? String(resolvedLogo) : undefined,
-        color: colorMap.get(id),
+        color: normalizeHexColor(row.background_color),
         country,
         flag: resolvedFlag ? String(resolvedFlag) : undefined,
-        current_season: toStr(row.current_season ?? row.current_season_name),
+        current_season: toStr(row.current_season_name),
         ...(countryId !== undefined ? { country_id: countryId } : {}),
         ...(countryCode ? { country_code: countryCode } : {}),
         ...(countryContinent ? { country_continent: countryContinent } : {}),

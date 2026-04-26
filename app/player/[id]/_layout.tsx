@@ -12,27 +12,10 @@ import { PlayerHeader } from '@/app-lib/player/PlayerHeader';
 import { supabase } from '@/core/supabase';
 import { useAppTheme } from '@/core/theme';
 import {
-  buildPlayerCompetitionOptions,
-  type PlayerLeagueTeamRow,
-} from '@/modules/player/common/competitionOptions';
-import {
   buildPlayerCompetitionScope,
   type PlayerCompetitionOption,
 } from '@/modules/player/common/competitionScope';
-import { isHiddenLeagueId } from '@/shared/utils/hiddenLeagues';
-
-type TeamWithLeagueId = PlayerData['team'] & {
-  short_code?: string | null;
-  league_id?: number | null;
-};
-type BasePlayerWithLeague = PlayerData & { league_id?: number | null };
-type LeagueRow = {
-  id: number;
-  name: string;
-  sub_type?: string | null;
-  current_season_id?: number | null;
-  current_season_name?: string | null;
-};
+import { getPlayerHeaderReadModel } from '@/modules/route-headers/services';
 
 export default function PlayerDetailLayout() {
   registerPlayerDetailI18n();
@@ -90,21 +73,9 @@ export default function PlayerDetailLayout() {
         return;
       }
 
-      const { data, error } = await supabase
-        .from('players')
-        .select(
-          `
-            *,
-            country:countries(id, name, flag_image),
-            position:type!players_position_id_fkey(id, name),
-            detailed_position:type!players_detailed_position_id_fkey(id, name),
-            team:teams!fk_player_team(id, name, logo, short_code, league_id)
-          `,
-        )
-        .eq('id', playerIdNum)
-        .single();
+      const readModel = await getPlayerHeaderReadModel(playerIdNum, undefined, supabase);
 
-      if (error) {
+      if (!readModel) {
         setError(
           pd(
             'layout.loadPlayerError',
@@ -115,85 +86,8 @@ export default function PlayerDetailLayout() {
         return;
       }
 
-      const basePlayer = data as unknown as BasePlayerWithLeague;
-      const teamId = basePlayer?.team?.id ?? null;
-      let teamColors: { primary_color?: string | null; text_color?: string | null } | null = null;
-      let options: PlayerCompetitionOption[] = [];
-
-      const teamIdNum = Number(teamId);
-      if (Number.isFinite(teamIdNum)) {
-        const { data: colorsRaw } = await supabase
-          .from('team_colors')
-          .select('primary_color, text_color')
-          .eq('id', teamIdNum)
-          .maybeSingle();
-        teamColors = (colorsRaw ?? null) as {
-          primary_color?: string | null;
-          text_color?: string | null;
-        } | null;
-
-        const { data: leagueTeamsRaw } = await supabase
-          .from('league_teams')
-          .select(
-            `
-              league_id,
-              season_id,
-              league:leagues!league_teams_league_id_fkey(
-                id,
-                name,
-                sub_type,
-                current_season_id,
-                current_season_name
-              )
-            `,
-          )
-          .eq('team_id', teamIdNum);
-        options = buildPlayerCompetitionOptions((leagueTeamsRaw ?? []) as PlayerLeagueTeamRow[]);
-      }
-
-      const baseTeam = (basePlayer.team ?? null) as TeamWithLeagueId | null;
-      if (!options.length) {
-        const fallbackLeagueId = Number(baseTeam?.league_id ?? basePlayer.league_id);
-        if (
-          Number.isFinite(fallbackLeagueId) &&
-          fallbackLeagueId > 0 &&
-          !isHiddenLeagueId(fallbackLeagueId)
-        ) {
-          const { data: fallbackLeagueRaw } = await supabase
-            .from('leagues')
-            .select('id, name, sub_type, current_season_id, current_season_name')
-            .eq('id', fallbackLeagueId)
-            .maybeSingle();
-
-          const fallbackLeague = (fallbackLeagueRaw ?? null) as LeagueRow | null;
-          if (fallbackLeague?.id && fallbackLeague?.name) {
-            const seasonId = Number(fallbackLeague.current_season_id);
-            options = [
-              {
-                leagueId: fallbackLeague.id,
-                leagueName: fallbackLeague.name,
-                seasonId: Number.isFinite(seasonId) && seasonId > 0 ? seasonId : undefined,
-                seasonName: fallbackLeague.current_season_name ?? null,
-                subType: fallbackLeague.sub_type ?? null,
-              },
-            ];
-          }
-        }
-      }
-
-      setCompetitionOptions(options);
-
-      setPlayerData({
-        ...basePlayer,
-        team: baseTeam
-          ? {
-              ...baseTeam,
-              shortCode: baseTeam.shortCode ?? baseTeam.short_code ?? null,
-              primaryColor: teamColors?.primary_color ?? null,
-              textColor: teamColors?.text_color ?? null,
-            }
-          : baseTeam,
-      });
+      setCompetitionOptions(readModel.competitionOptions);
+      setPlayerData(readModel.playerData);
     } catch {
       setError(
         pd('layout.loadDataError', 'Si è verificato un errore durante il caricamento dei dati'),

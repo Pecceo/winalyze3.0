@@ -14,15 +14,13 @@ jest.mock('@/src/core/logger/logger', () => ({
 
 type SupabaseSelectResult = { data: unknown; error: { message: string } | null };
 
-const createClient = (leaguesResult: SupabaseSelectResult, colorsResult: SupabaseSelectResult) => {
+const createClient = (leaguesResult: SupabaseSelectResult) => {
   const selectLeagues = jest.fn().mockResolvedValue(leaguesResult);
-  const selectColors = jest.fn().mockResolvedValue(colorsResult);
   const from = jest.fn((table: string) => {
-    if (table === 'leagues') return { select: selectLeagues };
-    if (table === 'league_colors') return { select: selectColors };
+    if (table === 'home_leagues_with_colors') return { select: selectLeagues };
     return { select: jest.fn().mockResolvedValue({ data: [], error: null }) };
   });
-  return { from, selectLeagues, selectColors };
+  return { from, selectLeagues };
 };
 
 describe('getLeagues', () => {
@@ -40,10 +38,7 @@ describe('getLeagues', () => {
   });
 
   it('throws on query error', async () => {
-    const client = createClient(
-      { data: [], error: { message: 'fail' } },
-      { data: [], error: null },
-    );
+    const client = createClient({ data: [], error: { message: 'fail' } });
     (supabase.getSupabaseClient as jest.Mock).mockReturnValue(client);
 
     await expect(getLeagues()).rejects.toThrow('fail');
@@ -56,10 +51,7 @@ describe('getLeagues', () => {
   it('surfaces egress quota query error instead of downgrading to []', async () => {
     const quotaMessage =
       'Service for this project is restricted due to the following violations: exceed_egress_quota.';
-    const client = createClient(
-      { data: [], error: { message: quotaMessage } },
-      { data: [], error: null },
-    );
+    const client = createClient({ data: [], error: { message: quotaMessage } });
     (supabase.getSupabaseClient as jest.Mock).mockReturnValue(client);
 
     await expect(getLeagues()).rejects.toThrow(quotaMessage);
@@ -82,20 +74,15 @@ describe('getLeagues', () => {
         name: 'Serie A',
         logo: 'https://cdn/logo.png',
         current_season_name: '2024/25',
-        countries: {
-          id: 11,
-          name: 'Italia',
-          flag_image: 'https://cdn/flag.png',
-          code: 'IT',
-          continent: 'Europe',
-        },
+        country_id: 11,
+        country_name: 'Italia',
+        country_flag: 'https://cdn/flag.png',
+        country_code: 'IT',
+        country_continent: 'Europe',
+        background_color: 'ff0000',
       },
     ];
-    const colorsData = [{ id: 7, background_color: 'ff0000' }];
-    const client = createClient(
-      { data: leaguesData, error: null },
-      { data: colorsData, error: null },
-    );
+    const client = createClient({ data: leaguesData, error: null });
     (supabase.getSupabaseClient as jest.Mock).mockReturnValue(client);
 
     const result = await getLeagues();
@@ -112,6 +99,40 @@ describe('getLeagues', () => {
         country_continent: 'Europe',
         flag: 'https://cdn/flag.png',
         current_season: '2024/25',
+      },
+    ]);
+    expect(client.from).toHaveBeenCalledTimes(1);
+    expect(client.from).toHaveBeenCalledWith('home_leagues_with_colors');
+    expect(client.from).not.toHaveBeenCalledWith('league_colors');
+  });
+
+  it('keeps leagues with missing colors and country metadata', async () => {
+    const leaguesData = [
+      {
+        id: 10,
+        name: 'Champions Cup',
+        logo: 'https://cdn/cup.png',
+        current_season_name: '2025/26',
+        country_id: null,
+        country_name: null,
+        country_flag: null,
+        country_code: null,
+        country_continent: null,
+        background_color: null,
+      },
+    ];
+    const client = createClient({ data: leaguesData, error: null });
+    (supabase.getSupabaseClient as jest.Mock).mockReturnValue(client);
+
+    await expect(getLeagues()).resolves.toEqual([
+      {
+        id: '10',
+        name: 'Champions Cup',
+        logo: 'https://cdn/cup.png',
+        color: undefined,
+        country: undefined,
+        flag: undefined,
+        current_season: '2025/26',
       },
     ]);
   });
@@ -133,29 +154,27 @@ describe('getLeagues', () => {
         name: 'UEFA Europa League Play-offs',
         logo: 'https://cdn/europa.png',
         current_season_name: '2025/26',
-        countries: {
-          id: null,
-          name: 'Europe',
-          flag_image: 'https://cdn/eu.png',
-          code: 'EU',
-          continent: 'Europe',
-        },
+        country_id: null,
+        country_name: 'Europe',
+        country_flag: 'https://cdn/eu.png',
+        country_code: 'EU',
+        country_continent: 'Europe',
+        background_color: null,
       },
       {
         id: 7,
         name: 'Serie A',
         logo: 'https://cdn/logo.png',
         current_season_name: '2025/26',
-        countries: {
-          id: 11,
-          name: 'Italia',
-          flag_image: 'https://cdn/flag.png',
-          code: 'IT',
-          continent: 'Europe',
-        },
+        country_id: 11,
+        country_name: 'Italia',
+        country_flag: 'https://cdn/flag.png',
+        country_code: 'IT',
+        country_continent: 'Europe',
+        background_color: null,
       },
     ];
-    const client = createClient({ data: leaguesData, error: null }, { data: [], error: null });
+    const client = createClient({ data: leaguesData, error: null });
     (supabase.getSupabaseClient as jest.Mock).mockReturnValue(client);
 
     const result = await getLeagues();

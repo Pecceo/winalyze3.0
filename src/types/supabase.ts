@@ -5829,7 +5829,21 @@ export type Database = {
       };
     };
     Views: {
-      [_ in never]: never;
+      home_leagues_with_colors: {
+        Row: {
+          background_color: string | null;
+          country_code: string | null;
+          country_continent: string | null;
+          country_flag: string | null;
+          country_id: number | null;
+          country_name: string | null;
+          current_season_name: string | null;
+          id: number;
+          logo: string | null;
+          name: string;
+        };
+        Relationships: [];
+      };
     };
     Functions: {
       _player_stats_scope_raw: {
@@ -6021,6 +6035,34 @@ export type Database = {
         }[];
       };
       get_match_ai_context: { Args: { p_fixture_id: number }; Returns: Json };
+      get_team_header: {
+        Args: { p_team_id: number };
+        Returns: {
+          competition_options: Json | null;
+          team: Json | null;
+        }[];
+      };
+      get_player_header: {
+        Args: { p_player_id: number };
+        Returns: {
+          competition_options: Json | null;
+          player: Json | null;
+        }[];
+      };
+      get_league_header: {
+        Args: { p_league_id: number };
+        Returns: {
+          league: Json | null;
+        }[];
+      };
+      get_match_header: {
+        Args: { p_match_id: number };
+        Returns: {
+          events: Json | null;
+          match: Json | null;
+          penalty_shootout: Json | null;
+        }[];
+      };
       get_player_superpowers: {
         Args: {
           p_league_id: number;

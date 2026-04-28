@@ -1,0 +1,563 @@
+# E2E Release Roadmap
+
+Data creazione: 2026-04-26
+Ultimo aggiornamento: 2026-04-28
+
+Questo documento e' la base di brainstorming e pianificazione per introdurre una suite E2E nuova in vista della pubblicazione della app. Non estende il vecchio tentativo E2E presente nel repo: la vecchia configurazione Detox va considerata debito storico da rimuovere o neutralizzare in un bundle dedicato.
+
+## Contesto
+
+- La release e' vicina: circa 10-15 giorni.
+- Il repo ha gia' una copertura unit/integration ampia e modulare.
+- L'E2E esistente e' residuale: `detox.config.js`, script `e2e:*`, `e2e/jest.config.js` e un vecchio flow Price in `src/modules/homepage/price/__tests__/e2e/`.
+- `docs/testing-taxonomy.md` congelava la creazione di nuovi E2E nella strategia precedente. Questa roadmap apre una nuova fase, ma solo con bundle espliciti.
+- L'app e' Expo / React Native / Expo Router, con Supabase Auth, feature data-driven e molte superfici basate su dati sportivi variabili.
+
+## Decisione proposta
+
+Ripartire da zero con una suite E2E black-box, orientata ai percorsi utente e non alle implementazioni interne.
+
+Il candidato principale e' Maestro, non Detox, per questa fase di release:
+
+- Expo documenta EAS Workflows con job Maestro per E2E su build installabili.
+- Maestro testa il binario finale tramite UI/accessibility layer e non richiede dipendenze npm dentro l'app.
+- Detox rimane tecnicamente possibile con React Native, ma la sua integrazione Expo e' dichiarata community-driven dalla documentazione Detox. Per una release vicina, questo aumenta il costo di stabilizzazione.
+
+Riferimenti ufficiali:
+
+- Expo EAS Workflows E2E con Maestro: https://docs.expo.dev/eas/workflows/examples/e2e-tests/
+- Expo EAS Workflows intro: https://docs.expo.dev/eas/workflows/introduction/
+- Maestro React Native support: https://docs.maestro.dev/get-started/supported-platform/react-native
+- Detox environment setup: https://wix.github.io/Detox/docs/introduction/environment-setup/
+
+## Principi di qualita'
+
+1. Gli E2E devono simulare percorsi reali, non duplicare unit test.
+2. Ogni test E2E deve fallire solo per una regressione visibile o per un contratto release-critical rotto.
+3. La suite release-gate deve essere piccola, deterministica e ripetibile.
+4. I dati usati dagli E2E devono essere seedati, stabili o esplicitamente contrattualizzati.
+5. I selettori devono essere stabili: preferire `testID` e accessibilita' intenzionale; evitare testi tradotti se non si sta testando copy/i18n.
+6. Nessun test deve dipendere da ordine casuale, orario live, fixture sportive mutevoli o servizi esterni non controllati.
+7. Ogni fallimento deve produrre artefatti utili: screenshot, video/log se disponibili, step fallito e ambiente.
+8. La flakiness non si "accetta" nel gate di release: o si corregge, o il test scende in quarantena fuori gate.
+9. Gli E2E non devono diventare una scusa per testare formule, ranking o query interne gia' coperte da unit/integration.
+10. Ogni bundle E2E deve chiudersi con validazione reale su device/emulatore e aggiornamento documentale.
+
+## Quanti E2E
+
+Per la release imminente: 8-10 flow automatizzati P0, Android first.
+
+Motivo:
+
+- Meno di 8 rischia di lasciare scoperte auth, navigazione, dati e account.
+- Piu' di 10-12 prima della release rischia di trasformare la qualita' in manutenzione frenetica.
+- Il repo ha gia' molti test di modulo: l'E2E deve coprire il filo completo tra routing, device, storage, auth, dati e UI.
+
+Target consigliato:
+
+- P0 release gate: 8-10 flow, deterministici, da eseguire su ogni candidata release o prima del merge finale.
+- P1 nightly/regression: 6-8 flow aggiuntivi, non bloccanti all'inizio, utili per superfici dati piu' larghe.
+- Manual QA charter: 5-7 checklist esplorative per device reale, tema, rete lenta, app resume, deeplink e edge visivi.
+
+## Cosa devono coprire
+
+### P0 release gate
+
+1. App bootstrap e auth gate
+   - Avvio da install pulita.
+   - Redirect corretto a login quando non autenticati.
+   - Nessun crash su bootstrap/env/query persistence.
+
+2. Login, sessione persistente e logout
+   - Login con utente E2E pre-verificato.
+   - Arrivo alla homepage.
+   - Chiusura e riapertura app con sessione ancora valida.
+   - Logout e ritorno a login.
+
+3. Registrazione e compliance minima
+   - Validazioni principali.
+   - Blocco senza consenso legale.
+   - Link legali raggiungibili.
+   - Evitare dipendenza da email reale nel gate, salvo inbox/test API dedicata.
+
+4. Homepage shell e tab principali
+   - Navigazione tab `Oggi`, `Duello`, `Leghe`, `WinAI`, `Prezzi`.
+   - Nessun tab release-facing deve aprire placeholder rotto o crash.
+   - Back/home behavior coerente.
+
+5. Discovery dalla home
+   - Ricerca entita' seedata.
+   - Apertura di almeno una squadra, un giocatore e, se release-facing, un arbitro.
+   - Recenti/favoriti solo se deterministici e ripulibili.
+
+6. League journey
+   - Home -> campionato seedato.
+   - Matchday carica round e card partita.
+   - Standings/teams/statistics principali renderizzano senza stato fantasma.
+   - Apertura team o match da una lista.
+
+7. Match journey
+   - Match upcoming: compare/analysis/officials o combined formations secondo disponibilita' del seed.
+   - Match completed: events/statistics/formations o coordinate solo se dati seedati.
+   - Header, back navigation e fallback route devono essere coerenti.
+
+8. Predictions/quotes value surface
+   - Apertura tab Predictions e Quotes su campionato seedato.
+   - Almeno una card predizione/quote espandibile o selezionabile.
+   - Nessun mercato senza label, quota vuota o stato loading infinito.
+
+9. Team/player details
+   - Team overview -> roster/statistics/formations.
+   - Player synopsis -> statistics/form.
+   - Navigazione incrociata da liste a dettaglio.
+
+10. Account e impostazioni
+    - Apertura account da home.
+    - Cambio lingua/tema o preferenza non distruttiva.
+    - Legal links pubblici.
+    - Modali email/password/delete-account: solo apertura, validazioni e guard rail; nessuna cancellazione reale nel gate.
+
+### P1 dopo il primo gate stabile
+
+- Deep link auth: confirm/reset con token invalido e recovery state.
+- Network offline/retry su superfici principali.
+- Timezone/date sensitivity su `Today` e matchday.
+- Dark/light mode visual smoke.
+- Real device smoke fisico.
+- iOS EAS simulator parity.
+- Performance smoke: nessun loading infinito e cold start entro soglia da definire.
+
+## Come testarli
+
+### Stack proposto
+
+- Nuova directory `.maestro/` per i flow.
+- Naming: `.maestro/p0-01-auth-gate.yml`, `.maestro/p0-02-login-session.yml`, ecc.
+- Eventuale cartella `.maestro/common/` solo se i comandi comuni restano leggibili.
+- Build E2E dedicata tramite profilo EAS `e2e-test`.
+- Android first per velocita' operativa e coerenza con ambiente attuale.
+- iOS come P1 o come gate solo dopo stabilita' Android.
+
+### Dati e ambiente
+
+Serve un contratto E2E prima di scrivere molti flow:
+
+- Supabase staging o progetto dedicato E2E.
+- Utente pre-verificato `e2e.user` con password gestita fuori repo.
+- Dataset seedato con:
+  - almeno 1 campionato visibile;
+  - almeno 2 squadre;
+  - almeno 1 fixture upcoming;
+  - almeno 1 fixture completed;
+  - almeno 1 giocatore con statistiche/form;
+  - almeno 1 referee se la superficie resta release-facing;
+  - prediction/quote facts se quelle tab restano nel gate.
+- Reset o isolamento tra run: app data clear, session reset, preferenze ripulibili.
+- Nessuna credenziale reale in YAML o repo.
+
+### Selettori
+
+Ogni schermata P0 deve esporre selettori stabili:
+
+- root screen id, per esempio `screen.home`, `screen.league.matchday`, `screen.account`;
+- primary CTA id;
+- list item id deterministico basato su id entita';
+- loading/error/empty id quando rilevante;
+- modal close/confirm/cancel id.
+
+Regola: prima di scrivere un flow E2E fragile, aggiungere o stabilizzare i `testID` minimi in un bundle dedicato.
+
+### Gate
+
+Proposta di gate progressivo:
+
+- Durante i bundle: run locale/manuale su emulatore Android.
+- Prima release candidate: tutti i P0 passano su build installabile.
+- Dopo stabilizzazione: EAS Workflow manuale o PR-label per P0 Android.
+- Dopo release o quando il costo build e' accettabile: nightly P1 e iOS parity.
+
+## Domande da porsi
+
+- Quale piattaforma blocca la release: Android, iOS o entrambe?
+- Esiste gia' una Supabase staging sicura per seed E2E?
+- Possiamo creare account E2E pre-verificati senza usare email reale?
+- Quali superfici sono veramente release-facing e quali possono restare fuori gate?
+- WinAI e referee detail sono feature finali, beta visibile o placeholder controllato?
+- Quali flussi devono funzionare anche senza login?
+- La lingua di release e' solo italiano o il gate deve verificare anche inglese?
+- Quale device target minimo conta per la release?
+- Quali dati sportivi non devono mai essere assunti come presenti?
+- Quanto tempo massimo accettiamo per il gate P0?
+- Dove devono finire artefatti video/screenshot/log?
+- Quale test diventa "release blocker" e quale resta "nightly signal"?
+
+## Stato e handoff
+
+Questo documento e' la fonte di verita' per i thread E2E. Ogni nuovo thread deve:
+
+1. leggere questa roadmap;
+2. scegliere il primo bundle con stato `Da fare`, salvo istruzione diversa dell'utente;
+3. lavorare solo dentro lo scope del bundle scelto;
+4. aggiornare questa tabella a fine thread;
+5. aggiungere note di completamento, blocchi o follow-up nello stesso documento o nei journal Codex se il bundle lo richiede.
+
+Stati ammessi:
+
+- `Da fare`: non ancora iniziato.
+- `In corso`: bundle preso in carico dal thread corrente.
+- `Bloccato`: impossibile chiudere senza una decisione, credenziale, ambiente o dato esterno.
+- `Completato`: expected outcomes e validation del bundle soddisfatti.
+- `No-op`: bundle rivalutato e chiuso senza modifiche operative, con motivazione documentata.
+
+| Bundle                                                  | Stato   | Owner thread | Ultimo aggiornamento | Note                                                                                         |
+| ------------------------------------------------------- | ------- | ------------ | -------------------- | -------------------------------------------------------------------------------------------- |
+| E2E-BUNDLE-01 Legacy E2E Reset And Tool Decision        | Da fare | -            | 2026-04-28           | Primo bundle consigliato. Ripulisce l'ambiguita' Detox/Maestro prima di scrivere nuovi flow. |
+| E2E-BUNDLE-02 E2E Harness And First Smoke               | Da fare | -            | 2026-04-28           | Dipende dalla chiusura del reset legacy o da una decisione esplicita sul tool.               |
+| E2E-BUNDLE-03 Selector Contract                         | Da fare | -            | 2026-04-28           | Deve precedere i flow P0 fragili.                                                            |
+| E2E-BUNDLE-04 E2E Data And Account Contract             | Da fare | -            | 2026-04-28           | Richiede decisione su staging/account/dataset E2E.                                           |
+| E2E-BUNDLE-05 Auth And Session Flows                    | Da fare | -            | 2026-04-28           | Dipende da harness, selettori auth e account E2E.                                            |
+| E2E-BUNDLE-06 Homepage Discovery And Shell              | Da fare | -            | 2026-04-28           | Dipende da harness, login stabile e seed discovery.                                          |
+| E2E-BUNDLE-07 League And Match Journeys                 | Da fare | -            | 2026-04-28           | Dipende da dataset campionato/fixture stabile.                                               |
+| E2E-BUNDLE-08 League Value Surfaces                     | Da fare | -            | 2026-04-28           | Dipende da dati quote/predictions/statistics disponibili o stati empty contrattuali.         |
+| E2E-BUNDLE-09 Team Player Account Details               | Da fare | -            | 2026-04-28           | Dipende da entita' team/player seedate e account non distruttivo.                            |
+| E2E-BUNDLE-10 Release Gate, Reports And Flake Hardening | Da fare | -            | 2026-04-28           | Deve arrivare solo dopo P0 stabili.                                                          |
+
+Prossimo bundle consigliato: `E2E-BUNDLE-01 Legacy E2E Reset And Tool Decision`.
+
+## Bundle proposti
+
+### E2E-BUNDLE-01 Legacy E2E Reset And Tool Decision
+
+Goal: rimuovere o neutralizzare il vecchio tentativo Detox e introdurre la nuova policy E2E.
+
+Allowed files:
+
+- `package.json`
+- `package-lock.json`
+- `detox.config.js`
+- `e2e/**`
+- `src/modules/homepage/price/__tests__/e2e/**`
+- `docs/testing-taxonomy.md`
+- `docs/codex/**`
+
+Forbidden files:
+
+- runtime feature files sotto `app/**` e `src/modules/**`, salvo rimozione vecchi test E2E
+- Supabase migrations
+- nuova suite E2E vera e propria
+
+Expected outcomes:
+
+1. Il repo non espone piu' il vecchio E2E come strada consigliata.
+2. Detox non resta un gate implicito se non lo scegliamo esplicitamente.
+3. La taxonomy punta alla nuova roadmap.
+4. La decisione Maestro-vs-Detox e' documentata con pro/contro.
+
+Validation:
+
+- `npm run lint` se vengono toccati file JS/TS ancora nel tree.
+- `npm run typecheck` solo se si tocca configurazione che puo' impattare TS.
+- Verifica manuale script npm rimasti.
+
+Completion rule: bundle chiuso solo quando non esiste piu' ambiguita' tra E2E storico e nuova strategia.
+
+### E2E-BUNDLE-02 E2E Harness And First Smoke
+
+Goal: creare harness Maestro minimo con un solo smoke non fragile.
+
+Allowed files:
+
+- `.maestro/**`
+- `eas.json`
+- `.eas/workflows/**` solo se si decide di introdurre workflow subito
+- `package.json` solo per script comodi
+- docs E2E
+
+Forbidden files:
+
+- modifiche runtime per inseguire il primo smoke
+- dati Supabase
+- flow multipli non ancora supportati da selettori
+
+Expected outcomes:
+
+1. Directory `.maestro/` creata con naming e convenzioni.
+2. Un flow smoke avvia app e verifica auth gate o schermata stabile.
+3. Comando locale documentato.
+4. Profilo build E2E definito solo se necessario.
+
+Validation:
+
+- build/install app su Android emulator o EAS build installabile.
+- `maestro test` del primo smoke.
+
+Completion rule: primo smoke ripetibile due volte di fila senza cambiare codice.
+
+### E2E-BUNDLE-03 Selector Contract
+
+Goal: rendere testabili le superfici P0 senza legare i flow ai testi tradotti.
+
+Allowed files:
+
+- componenti/screen P0 sotto `app/**` e `src/modules/**`
+- eventuale doc registry selectors
+- test unit mirati se si aggiungono prop/testID a componenti condivisi
+
+Forbidden files:
+
+- redesign UI
+- modifica logica business
+- aggiunta massiva di `testID` fuori P0
+
+Expected outcomes:
+
+1. Registry dei selettori P0.
+2. Root screen id per auth/home/league/match/team/player/account.
+3. CTA e list-item id per navigazione critica.
+4. Loading/error/empty state id sulle superfici con rischio infinito.
+
+Validation:
+
+- lint/typecheck scoped.
+- test unit interessati.
+- ispezione manuale con Maestro Studio o equivalente.
+
+Completion rule: ogni flow P0 pianificato ha selettori sufficienti per evitare tap/click fragili su copy.
+
+### E2E-BUNDLE-04 E2E Data And Account Contract
+
+Goal: definire e verificare dati/account stabili per gli E2E.
+
+Allowed files:
+
+- docs E2E
+- script seed/check se necessario
+- Supabase migration/seed solo se esplicitamente deciso
+- env example senza segreti
+
+Forbidden files:
+
+- credenziali reali
+- dipendenze da produzione live
+- test flow che assumono dati non contrattualizzati
+
+Expected outcomes:
+
+1. Account E2E pre-verificato documentato fuori segreti repo.
+2. Fixture matrix con id stabili o strategia di ricerca robusta.
+3. Reset app/sessione documentato.
+4. Decisione su staging/prod shadow chiarita.
+
+Validation:
+
+- check seed o query read-only contro ambiente scelto.
+- conferma che i flow P0 non usano dati casuali/live.
+
+Completion rule: i dati necessari ai P0 sono disponibili, ripetibili e non distruttivi.
+
+### E2E-BUNDLE-05 Auth And Session Flows
+
+Goal: coprire auth gate, login, session persistence, logout e registrazione/compliance minima.
+
+Allowed files:
+
+- `.maestro/p0-01-*`
+- `.maestro/p0-02-*`
+- auth selectors minimi se mancanti
+- docs E2E
+
+Forbidden files:
+
+- cambio contratti Supabase Auth
+- email automation complessa se non gia' disponibile
+- cancellazione account reale
+
+Expected outcomes:
+
+1. Flow auth gate da install pulita.
+2. Flow login/sessione/logout.
+3. Flow registrazione negativa: validazioni e consenso legale.
+4. Legal links raggiungibili.
+
+Validation:
+
+- run locale Android pulito.
+- rerun immediato dopo clear app data.
+
+Completion rule: i flow auth P0 passano in modo deterministico e non lasciano stato tossico per i bundle successivi.
+
+### E2E-BUNDLE-06 Homepage Discovery And Shell
+
+Goal: coprire shell homepage, tab principali, ricerca e navigazione discovery.
+
+Allowed files:
+
+- `.maestro/p0-03-*`
+- homepage selectors minimi
+- docs E2E
+
+Forbidden files:
+
+- riscrittura tab/navigation
+- nuove feature discovery
+- assunzioni su dati non seedati
+
+Expected outcomes:
+
+1. Tab principali navigabili.
+2. Search apre entita' seedate.
+3. Price e WinAI hanno smoke release-facing coerente.
+4. Nessun loading infinito o placeholder rotto in P0.
+
+Validation:
+
+- run locale Android autenticato.
+- run dopo reinstall/clean session se il flow include login.
+
+Completion rule: un utente autenticato puo' attraversare la shell e trovare una destinazione reale.
+
+### E2E-BUNDLE-07 League And Match Journeys
+
+Goal: coprire il percorso campionato -> partita, includendo almeno una upcoming e una completed quando il dataset lo consente.
+
+Allowed files:
+
+- `.maestro/p0-04-*`
+- league/match selectors minimi
+- docs E2E
+
+Forbidden files:
+
+- refactor query/read-model
+- cambiamenti feature flag
+- copertura di ogni tab come test separato
+
+Expected outcomes:
+
+1. Apertura league seedata da home.
+2. Matchday carica round e card.
+3. Navigazione verso match.
+4. Almeno un tab match upcoming o completed validato per stato reale.
+
+Validation:
+
+- run Android su dataset stabile.
+- rerun su app gia' autenticata.
+
+Completion rule: il percorso sportivo centrale non si rompe tra routing, dati e UI.
+
+### E2E-BUNDLE-08 League Value Surfaces
+
+Goal: coprire superfici ad alto valore: standings/statistics/performance/referee/predictions/quotes, senza duplicare tutte le formule.
+
+Allowed files:
+
+- `.maestro/p0-05-*`
+- selectors minimi nelle superfici value
+- docs E2E
+
+Forbidden files:
+
+- correzioni algoritmo non richieste dal test
+- snapshot visivi massivi
+- test dipendenti da numero esatto di righe live
+
+Expected outcomes:
+
+1. Ogni superficie P0 apre e mostra stato reale, empty contrattuale o errore esplicito.
+2. Predictions/quotes hanno almeno una interazione significativa se release-facing.
+3. Sorting/filter principali solo dove sono release-critical.
+
+Validation:
+
+- run Android su dataset seedato.
+- verifica artefatti in caso di failure.
+
+Completion rule: le superfici di valore non possono essere rotte senza far fallire almeno un flow P0/P1.
+
+### E2E-BUNDLE-09 Team Player Account Details
+
+Goal: coprire dettagli squadra, giocatore e account non distruttivo.
+
+Allowed files:
+
+- `.maestro/p0-06-*`
+- team/player/account selectors minimi
+- docs E2E
+
+Forbidden files:
+
+- delete account reale
+- cambio auth/account backend
+- refactor UI ampio
+
+Expected outcomes:
+
+1. Team overview/roster/statistics/formations raggiungibili.
+2. Player synopsis/statistics/form raggiungibili.
+3. Account preferences smoke.
+4. Legal/account modals hanno guard rail.
+
+Validation:
+
+- run Android autenticato.
+- stato utente ripristinabile.
+
+Completion rule: i dettagli secondari piu' importanti sono coperti senza test distruttivi.
+
+### E2E-BUNDLE-10 Release Gate, Reports And Flake Hardening
+
+Goal: trasformare i flow P0 in un gate operativo per release candidate.
+
+Allowed files:
+
+- `.eas/workflows/**`
+- `.maestro/**`
+- `eas.json`
+- `package.json`
+- docs E2E/status
+
+Forbidden files:
+
+- nuovi flow P1 mentre il gate P0 e' instabile
+- retry ciechi che nascondono bug
+- quarantena senza issue/rationale
+
+Expected outcomes:
+
+1. Comando locale documentato.
+2. Workflow EAS manuale o label-based.
+3. Artefatti consultabili.
+4. Policy flake/quarantine.
+5. Checklist release finale.
+
+Validation:
+
+- P0 completo passa almeno due volte.
+- Un failure intenzionale produce errore leggibile.
+- Documentazione aggiornata con tempo medio e prerequisiti.
+
+Completion rule: la suite E2E e' usabile come release gate senza conoscenza tribale.
+
+## Definition of Done globale
+
+La nuova iniziativa E2E e' release-ready quando:
+
+- il vecchio E2E e' rimosso o dichiarato fuori uso;
+- i P0 hanno dati stabili;
+- i P0 passano su build installabile Android;
+- ogni flow ha selettori stabili;
+- auth/session/account non lasciano stato sporco;
+- i failure producono artefatti leggibili;
+- la documentazione spiega come eseguire, debuggare e aggiornare la suite;
+- la flakiness e' zero nel gate oppure formalmente rimossa dal gate.
+
+## Cose da non fare
+
+- Non scrivere un E2E per ogni schermata.
+- Non testare formule numeriche gia' coperte da unit/integration.
+- Non dipendere da testi tradotti per navigare.
+- Non usare produzione reale come fixture mutabile.
+- Non introdurre retry generici come soluzione alla flakiness.
+- Non accettare test che passano solo sulla macchina di chi li ha scritti.
+- Non mescolare cleanup del vecchio Detox e nuova suite nello stesso bundle oltre il reset iniziale.

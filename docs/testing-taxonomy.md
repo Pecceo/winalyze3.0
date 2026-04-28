@@ -23,8 +23,10 @@ This repo keeps release-gating tests module-first and colocated with the module 
 
 ## E2E policy
 
-- Do not add new Detox or E2E suites as part of the current release-gating strategy.
-- Legacy folders such as `src/modules/homepage/price/__tests__/e2e/` stay outside `module-runner` verification and outside the full-CI coverage profile.
+- The old Detox/E2E attempt is legacy debt and must not be extended as-is.
+- New E2E work must follow the explicit roadmap in `docs/codex/e2e-release-roadmap.md`.
+- E2E suites stay outside `module-runner` verification and outside the full-CI Jest coverage profile.
+- Prefer a fresh black-box release suite over colocated module E2E files unless a later bundle deliberately changes this policy.
 
 ## Coverage profiles
 

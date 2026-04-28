@@ -30,6 +30,38 @@ Riferimenti ufficiali:
 - Maestro React Native support: https://docs.maestro.dev/get-started/supported-platform/react-native
 - Detox environment setup: https://wix.github.io/Detox/docs/introduction/environment-setup/
 
+## Decisione tool E2E
+
+Decisione al reset legacy del 2026-04-28: la nuova suite E2E release-facing usa Maestro come tool primario. Detox resta una opzione storica rivalutabile solo con un bundle esplicito, ma non deve essere esposto dal repo come gate implicito.
+
+Pro Maestro:
+
+- Testa il binario installabile da fuori l'app tramite UI/accessibility layer.
+- Si allinea al modello Expo EAS Workflows per job E2E su build installabili.
+- Non richiede una devDependency npm dentro l'app per eseguire i flow release.
+- Spinge verso selettori stabili e percorsi utente black-box, coerenti con questa roadmap.
+
+Contro Maestro:
+
+- Richiede build installabile, emulatore/device e configurazione CLI esterna al package npm dell'app.
+- I flow diventano fragili se mancano `testID`/accessibility label stabili.
+- Non e' pensato per verificare dettagli interni React Native o contratti di modulo.
+
+Pro Detox:
+
+- Integrazione storicamente matura per React Native e sincronizzazione con runtime app.
+- Utile quando serve una copertura piu' vicina al processo nativo/test runner.
+
+Contro Detox nel contesto attuale:
+
+- L'integrazione Expo richiede prebuild e manutenzione nativa piu' costosa per una release vicina.
+- La configurazione legacy nel repo copriva solo un vecchio flow Price e non rappresentava un gate P0.
+- Lasciare script/config Detox attivi crea ambiguita' con la nuova strategia black-box.
+
+Riapertura decisione: rivalutare Detox solo se Maestro non riesce a validare un percorso release-critical gia' contrattualizzato e se un bundle successivo approva esplicitamente il cambio tool.
+
+Nota di supersedure: eventuali riferimenti storici a Detox in ADR, TODO, summary, istruzioni assistente o vecchie note operative non costituiscono piu' una direzione E2E valida se non sono riallineati a questa roadmap. Dopo `E2E-BUNDLE-01`, la fonte E2E operativa resta questo documento insieme a `docs/testing-taxonomy.md`.
+
 ## Principi di qualita'
 
 1. Gli E2E devono simulare percorsi reali, non duplicare unit test.
@@ -209,20 +241,20 @@ Stati ammessi:
 - `Completato`: expected outcomes e validation del bundle soddisfatti.
 - `No-op`: bundle rivalutato e chiuso senza modifiche operative, con motivazione documentata.
 
-| Bundle                                                  | Stato   | Owner thread | Ultimo aggiornamento | Note                                                                                         |
-| ------------------------------------------------------- | ------- | ------------ | -------------------- | -------------------------------------------------------------------------------------------- |
-| E2E-BUNDLE-01 Legacy E2E Reset And Tool Decision        | Da fare | -            | 2026-04-28           | Primo bundle consigliato. Ripulisce l'ambiguita' Detox/Maestro prima di scrivere nuovi flow. |
-| E2E-BUNDLE-02 E2E Harness And First Smoke               | Da fare | -            | 2026-04-28           | Dipende dalla chiusura del reset legacy o da una decisione esplicita sul tool.               |
-| E2E-BUNDLE-03 Selector Contract                         | Da fare | -            | 2026-04-28           | Deve precedere i flow P0 fragili.                                                            |
-| E2E-BUNDLE-04 E2E Data And Account Contract             | Da fare | -            | 2026-04-28           | Richiede decisione su staging/account/dataset E2E.                                           |
-| E2E-BUNDLE-05 Auth And Session Flows                    | Da fare | -            | 2026-04-28           | Dipende da harness, selettori auth e account E2E.                                            |
-| E2E-BUNDLE-06 Homepage Discovery And Shell              | Da fare | -            | 2026-04-28           | Dipende da harness, login stabile e seed discovery.                                          |
-| E2E-BUNDLE-07 League And Match Journeys                 | Da fare | -            | 2026-04-28           | Dipende da dataset campionato/fixture stabile.                                               |
-| E2E-BUNDLE-08 League Value Surfaces                     | Da fare | -            | 2026-04-28           | Dipende da dati quote/predictions/statistics disponibili o stati empty contrattuali.         |
-| E2E-BUNDLE-09 Team Player Account Details               | Da fare | -            | 2026-04-28           | Dipende da entita' team/player seedate e account non distruttivo.                            |
-| E2E-BUNDLE-10 Release Gate, Reports And Flake Hardening | Da fare | -            | 2026-04-28           | Deve arrivare solo dopo P0 stabili.                                                          |
+| Bundle                                                  | Stato      | Owner thread | Ultimo aggiornamento | Note                                                                                                                                     |
+| ------------------------------------------------------- | ---------- | ------------ | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| E2E-BUNDLE-01 Legacy E2E Reset And Tool Decision        | Completato | Codex        | 2026-04-28           | Rimossi script/config/test Detox e devDependency; lint/typecheck verdi. Follow-up: riallineare riferimenti storici fuori scope se serve. |
+| E2E-BUNDLE-02 E2E Harness And First Smoke               | Da fare    | -            | 2026-04-28           | Dipende dalla chiusura del reset legacy o da una decisione esplicita sul tool.                                                           |
+| E2E-BUNDLE-03 Selector Contract                         | Da fare    | -            | 2026-04-28           | Deve precedere i flow P0 fragili.                                                                                                        |
+| E2E-BUNDLE-04 E2E Data And Account Contract             | Da fare    | -            | 2026-04-28           | Richiede decisione su staging/account/dataset E2E.                                                                                       |
+| E2E-BUNDLE-05 Auth And Session Flows                    | Da fare    | -            | 2026-04-28           | Dipende da harness, selettori auth e account E2E.                                                                                        |
+| E2E-BUNDLE-06 Homepage Discovery And Shell              | Da fare    | -            | 2026-04-28           | Dipende da harness, login stabile e seed discovery.                                                                                      |
+| E2E-BUNDLE-07 League And Match Journeys                 | Da fare    | -            | 2026-04-28           | Dipende da dataset campionato/fixture stabile.                                                                                           |
+| E2E-BUNDLE-08 League Value Surfaces                     | Da fare    | -            | 2026-04-28           | Dipende da dati quote/predictions/statistics disponibili o stati empty contrattuali.                                                     |
+| E2E-BUNDLE-09 Team Player Account Details               | Da fare    | -            | 2026-04-28           | Dipende da entita' team/player seedate e account non distruttivo.                                                                        |
+| E2E-BUNDLE-10 Release Gate, Reports And Flake Hardening | Da fare    | -            | 2026-04-28           | Deve arrivare solo dopo P0 stabili.                                                                                                      |
 
-Prossimo bundle consigliato: `E2E-BUNDLE-01 Legacy E2E Reset And Tool Decision`.
+Prossimo bundle consigliato: `E2E-BUNDLE-02 E2E Harness And First Smoke`.
 
 ## Bundle proposti
 

@@ -487,3 +487,11 @@
 - Open follow-ups: repeat the aggregate measurement when `public.ballcoordinates` contains production/staging coordinate data; only build `get_team_shot_heatmap(team_id, league_ids, season_id, grid_size)` if a representative team/scope reaches at least 2000 valid rows and visual parity can be checked against the current raw-coordinate KDE.
 - Next recommended step: no SQL refactor candidate remains `Da fare` in `docs/codex/sql-refactor-candidates.md`; remaining work is residual DB lint, `EXPLAIN ANALYZE`, generated-type verification, and payload/latency checks for already completed bundles when a representative Supabase environment is available.
 - Scope notes: Kept the write scope limited to append-only/candidate-status docs. Remote aggregate measurement found `ballcoordinates` has `0` total rows and `0` valid heatmap rows, so this bundle intentionally did not add a migration, RPC, generated type, adapter, or runtime fallback path. The `audit-bundle-executor` skill references `docs/AUDIT/PROJECT_RELEASE_AUDIT.md`, but that file was not present in the current tree, so this bundle used `docs/codex/sql-refactor-candidates.md` plus the Codex journals as the operative source of truth.
+
+## 2026-04-28 - E2E Bundle 01 Legacy Reset Post-Completion Plan
+
+- Bundle: `E2E-BUNDLE-01 Legacy E2E Reset And Tool Decision`
+- Outcome: completed and journaled in `status.md`
+- Open follow-ups: optionally align stale historical Detox mentions in `.github/copilot-instructions.md`, older ADR/TODO/summary docs, and the `detox_api35` Android AVD preference name in a future docs/tooling hygiene bundle; do not reintroduce Detox scripts or flows without reopening the roadmap decision explicitly.
+- Next recommended step: `E2E-BUNDLE-02 E2E Harness And First Smoke`, now that the legacy Detox gate ambiguity has been removed from active package/config/test surfaces.
+- Scope notes: Kept the write scope limited to `package.json`, `package-lock.json`, old Detox/E2E files, `docs/testing-taxonomy.md`, and `docs/codex/**` as required by the roadmap bundle. No Supabase credentials, staging account, or E2E data decision was needed for this reset bundle.

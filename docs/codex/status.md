@@ -832,3 +832,16 @@
   - Ran `npx jest --coverage=false --runInBand src/modules/team/statistics/__tests__/getShotCoordinates.spec.ts src/modules/team/statistics/__tests__/useShotHeatmap.spec.tsx`
   - Attempted `npx supabase db lint --local`; it could not connect because the local Postgres service on `127.0.0.1:54322` was not running.
 - Residual follow-ups: repeat the aggregate measurement after `ballcoordinates` is populated. Only consider `get_team_shot_heatmap(team_id, league_ids, season_id, grid_size)` if a representative team/scope has at least 2000 valid coordinate rows, then require visual parity and a raw fallback during transition. `docs/AUDIT/PROJECT_RELEASE_AUDIT.md` remains absent, so the operative source was `docs/codex/sql-refactor-candidates.md` plus current Codex journals.
+
+## 2026-04-28 - E2E Bundle 01 Legacy E2E Reset And Tool Decision
+
+- Status: completed
+- Findings closed in bundle scope: the old Detox attempt is no longer exposed through active npm scripts, `detox.config.js`, root `e2e/` Jest config/types, or the legacy homepage Price `.e2e.test.js` flow. The new operative E2E policy points to the roadmap and Maestro-first black-box flow work.
+- Key changes: removed `e2e:build:android` and `e2e:android` from [package.json](C:/winalyze/package.json), removed the `detox` devDependency and refreshed [package-lock.json](C:/winalyze/package-lock.json), deleted the legacy Detox config/test files, and updated [docs/testing-taxonomy.md](C:/winalyze/docs/testing-taxonomy.md) plus [docs/codex/e2e-release-roadmap.md](C:/winalyze/docs/codex/e2e-release-roadmap.md) with the Maestro-vs-Detox decision and supersedure policy.
+- Validation:
+  - Ran `npm install --package-lock-only --ignore-scripts`
+  - Ran `npm run lint`
+  - Ran `npm run typecheck`
+  - Manually verified `package.json` exposes no `e2e`/`detox` scripts and `package.json`/`package-lock.json` contain no `detox` package reference.
+  - Manually verified `detox.config.js`, `e2e/`, and `src/modules/homepage/price/__tests__/e2e/` are absent from the working tree.
+- Residual follow-ups: historical Detox mentions remain in ADR/TODO/summary files, `.github/copilot-instructions.md`, and one Android AVD preference name in `scripts/android-tooling.cjs`; they were outside the allowed file scope for this bundle. The roadmap and taxonomy now explicitly supersede those references, and a later docs/tooling hygiene bundle can rename or prune them if desired. `docs/AUDIT/PROJECT_RELEASE_AUDIT.md` remains absent, so the operative source for this E2E thread was `docs/codex/e2e-release-roadmap.md` plus current Codex journals.

@@ -27,6 +27,9 @@ This repo keeps release-gating tests module-first and colocated with the module 
 - New E2E work must follow the explicit roadmap in `docs/codex/e2e-release-roadmap.md`.
 - E2E suites stay outside `module-runner` verification and outside the full-CI Jest coverage profile.
 - Prefer a fresh black-box release suite over colocated module E2E files unless a later bundle deliberately changes this policy.
+- After `E2E-BUNDLE-01`, the repo must not expose Detox package scripts, Detox config, or colocated module `.e2e.test.js` files as a release gate.
+- The current tool decision is Maestro for the new P0/P1 black-box suite under `.maestro/`, unless a later roadmap bundle explicitly reopens that decision.
+- Older ADR, TODO, summary, or assistant-instruction references to Detox are historical after this reset and must not be used to recreate Detox scripts or flows without a new roadmap bundle.
 
 ## Coverage profiles
 

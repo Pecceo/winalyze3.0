@@ -112,6 +112,7 @@ export function StatisticsScreen({ leagueId }: { leagueId: string }) {
         onNavigateItem={onNavigateTeam}
         failed={teams.failedCategories.includes(cat.field)}
         onRetry={() => void teams.retryCategory(cat.field)}
+        testID={`league.statistics.category.teams.${cat.field}`}
       />
     ));
 
@@ -131,6 +132,7 @@ export function StatisticsScreen({ leagueId }: { leagueId: string }) {
         onNavigateItem={onNavigatePlayer}
         failed={players.failedCategories.includes(cat.field)}
         onRetry={() => void players.retryCategory(cat.field)}
+        testID={`league.statistics.category.players.${cat.field}`}
         emptyTitle={
           players.minMatchesBlockedCategories.includes(cat.field)
             ? ls('minimumMatchesTitle', 'Statistiche in arrivo')
@@ -149,30 +151,35 @@ export function StatisticsScreen({ leagueId }: { leagueId: string }) {
     ));
 
   return (
-    <View style={styles.container}>
-      <ScrollView style={styles.scroll} contentContainerStyle={styles.pad}>
+    <View style={styles.container} testID="screen.league.statistics">
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.pad}
+        testID="league.statistics.scroll"
+      >
         <ViewModeToggle mode={mode} onChange={setMode} />
         <QueryState
           isLoading={activeLoading}
           error={activeStatus === 'full-error' ? activeError : null}
           isEmpty={activeStatus === 'success' && activeIsEmpty}
           renderLoading={() => (
-            <View style={styles.loadingWrap}>
+            <View style={styles.loadingWrap} testID="screen.league.statistics.loading">
               <LoadingState label={ls('loading', 'Caricamento statistiche...')} />
             </View>
           )}
           renderError={() => (
-            <View style={styles.loadingWrap}>
+            <View style={styles.loadingWrap} testID="screen.league.statistics.error">
               <AppErrorState
                 title={t('common.errorTitle', 'Errore')}
                 subtitle={activeError?.message ?? ls('error', 'Si è verificato un errore')}
                 onRetry={() => void activeRefresh()}
                 retryLabel={t('common.retry', 'Riprova')}
+                retryTestID="league.statistics.error.retry"
               />
             </View>
           )}
           renderEmpty={() => (
-            <View style={styles.loadingWrap}>
+            <View style={styles.loadingWrap} testID="screen.league.statistics.empty">
               <AppEmptyState
                 title={
                   showMinimumMatchesEmptyState
@@ -199,6 +206,7 @@ export function StatisticsScreen({ leagueId }: { leagueId: string }) {
               onRetry={() => void activeRefresh()}
               retryLabel={t('common.retry', 'Riprova')}
               testID="statistics-partial-error"
+              retryTestID="league.statistics.partialError.retry"
             />
           ) : null}
           {mode === 'teams' ? renderTeamCategories() : renderPlayerCategories()}

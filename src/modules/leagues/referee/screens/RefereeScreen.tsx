@@ -73,7 +73,7 @@ export function RefereeScreen({ leagueId, leagueName }: RefereeScreenProps) {
 
   if (!isLeaguesOfficialsEnabled()) {
     return (
-      <View style={ui.disabledCard}>
+      <View style={ui.disabledCard} testID="screen.league.referee.disabled">
         <Text style={ui.disabledText}>
           {rf('disabled', 'Funzione temporaneamente disabilitata')}
         </Text>
@@ -86,7 +86,11 @@ export function RefereeScreen({ leagueId, leagueName }: RefereeScreenProps) {
       isLoading={isLoading}
       error={errorMessage ?? null}
       isEmpty={!sortedReferees.length}
-      renderLoading={() => <LoadingState />}
+      renderLoading={() => (
+        <View testID="screen.league.referee.loading">
+          <LoadingState />
+        </View>
+      )}
       renderError={(error) => (
         <AppErrorState
           title={rf('error.generic', 'Si è verificato un errore')}
@@ -94,13 +98,18 @@ export function RefereeScreen({ leagueId, leagueName }: RefereeScreenProps) {
           onRetry={refetch}
           retryLabel={rf('retry', 'Riprova')}
           debugMessage={typeof error === 'string' ? error : undefined}
+          retryTestID="league.referee.error.retry"
+          testID="screen.league.referee.error"
         />
       )}
       renderEmpty={() => (
-        <AppEmptyState title={emptyMessage ?? rf('empty', 'Nessun arbitro disponibile')} />
+        <AppEmptyState
+          title={emptyMessage ?? rf('empty', 'Nessun arbitro disponibile')}
+          testID="screen.league.referee.empty"
+        />
       )}
     >
-      <View style={ui.container}>
+      <View style={ui.container} testID="screen.league.referee">
         <ViewModeToggle mode={viewMode} onChange={setViewMode} />
         <Text style={ui.releaseNote}>
           {rf('detail.unavailable', 'Il dettaglio arbitro non è disponibile in questa release.')}

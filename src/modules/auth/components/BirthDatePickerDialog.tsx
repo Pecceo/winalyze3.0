@@ -114,11 +114,12 @@ export function BirthDatePickerDialog({
           <Appbar.Action
             icon={() => <X size={closeIconSize} color={theme.colors.textPrimary} />}
             onPress={onClose}
+            testID="auth.register.birthDateModal.close"
           />
           <Appbar.Content title={title} titleStyle={styles.title} />
         </Appbar.Header>
 
-        <View style={styles.form}>
+        <View style={styles.form} testID="auth.register.birthDateModal">
           <View>
             <Text variant="caption" style={styles.previewLabel}>
               {title}
@@ -145,6 +146,7 @@ export function BirthDatePickerDialog({
               themeVariant="dark"
               minimumDate={getBirthDatePickerMinimumDate()}
               maximumDate={getBirthDatePickerMaximumDate()}
+              testID="auth.register.birthDatePicker"
               onChange={(_event, nextDate) => {
                 if (nextDate) {
                   setDraftDate(nextDate);
@@ -160,6 +162,7 @@ export function BirthDatePickerDialog({
             textColor={theme.colors.accent}
             disabled={loading}
             loading={loading}
+            testID="auth.register.birthDateConfirm"
             icon={() => <Check size={confirmIconSize} color={theme.colors.accent} />}
           >
             {confirmLabel}

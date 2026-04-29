@@ -108,16 +108,25 @@ export function TeamMatchesTabScreen({ teamId, competitionScope }: Props) {
       isLoading={loading}
       error={error ?? null}
       isEmpty={!matches.length}
-      renderLoading={() => <LoadingState message={tm('loading', 'Caricamento partite...')} />}
+      renderLoading={() => (
+        <View testID="screen.team.matches.loading">
+          <LoadingState message={tm('loading', 'Caricamento partite...')} />
+        </View>
+      )}
       renderError={() => (
         <AppErrorState
           title={tm('error.generic', 'Errore nel caricamento delle partite')}
           onRetry={refetch}
           retryLabel={tm('error.retry', 'Riprova')}
+          retryTestID="team.matches.error.retry"
+          testID="screen.team.matches.error"
         />
       )}
       renderEmpty={() => (
-        <AppEmptyState title={tm('empty', 'Non ci sono partite per questa stagione')} />
+        <AppEmptyState
+          title={tm('empty', 'Non ci sono partite per questa stagione')}
+          testID="screen.team.matches.empty"
+        />
       )}
     >
       <FlatList
@@ -130,6 +139,7 @@ export function TeamMatchesTabScreen({ teamId, competitionScope }: Props) {
         contentContainerStyle={styles.listContent}
         nestedScrollEnabled
         onScrollToIndexFailed={handleScrollToIndexFailed}
+        testID="screen.team.matches"
         ListHeaderComponent={
           seasonName ? (
             <View style={styles.seasonBadge}>

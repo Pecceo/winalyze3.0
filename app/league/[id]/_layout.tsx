@@ -117,11 +117,12 @@ export default function LeagueDetailLayout() {
   if (hiddenLeague) {
     return (
       <LeagueBackground>
-        <View style={styles.root}>
+        <View style={styles.root} testID="screen.league.unavailable">
           <StatusBar style={theme.mode === 'dark' ? 'light' : 'dark'} />
           <AppEmptyState
             title="Lega non disponibile"
             subtitle="Questo campionato non è disponibile nell'app."
+            testID="league.unavailable.empty"
           />
         </View>
       </LeagueBackground>
@@ -130,7 +131,7 @@ export default function LeagueDetailLayout() {
 
   return (
     <LeagueBackground>
-      <View style={styles.root}>
+      <View style={styles.root} testID="screen.league">
         <LeagueProvider
           value={{
             leagueId: leagueId ?? '',
@@ -141,7 +142,7 @@ export default function LeagueDetailLayout() {
         >
           <StatusBar style={statusBarStyle} />
           <LeagueHeader />
-          <View style={styles.content}>
+          <View style={styles.content} testID="screen.league.content">
             <Slot />
           </View>
         </LeagueProvider>

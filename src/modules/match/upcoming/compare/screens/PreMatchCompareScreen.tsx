@@ -31,10 +31,13 @@ export function PreMatchCompareScreen(props: PreMatchCompareScreenProps) {
     () =>
       ({
         alignItems: 'center',
+        flex: 1,
+        justifyContent: 'center',
         padding: theme.spacing.xl,
       }) as const,
     [theme],
   );
+  const screenStyle = useMemo(() => ({ flex: 1 }) as const, []);
 
   const compareEnabled = isMatchPreMatchCompareEnabled();
   const classicEnabled = isMatchPreMatchClassicMarketsEnabled();
@@ -64,20 +67,29 @@ export function PreMatchCompareScreen(props: PreMatchCompareScreenProps) {
 
   if (!compareEnabled) {
     return (
-      <View style={centeredStyle}>
-        <AppEmptyState title={mc('disabled', 'Confronto temporaneamente disabilitato')} />
+      <View style={centeredStyle} testID="screen.match.compare.disabled">
+        <AppEmptyState
+          title={mc('disabled', 'Confronto temporaneamente disabilitato')}
+          testID="match.compare.disabled.empty"
+        />
       </View>
     );
   }
 
   if (requestedFamily === 'classic' && classicEnabled) {
-    return <ClassicCompareView {...viewProps} />;
+    return (
+      <View style={screenStyle} testID="screen.match.compare">
+        <ClassicCompareView {...viewProps} />
+      </View>
+    );
   }
 
   return (
-    <StatisticsCompareView
-      {...viewProps}
-      showClassicFallbackNotice={requestedFamily === 'classic' && !classicEnabled}
-    />
+    <View style={screenStyle} testID="screen.match.compare">
+      <StatisticsCompareView
+        {...viewProps}
+        showClassicFallbackNotice={requestedFamily === 'classic' && !classicEnabled}
+      />
+    </View>
   );
 }

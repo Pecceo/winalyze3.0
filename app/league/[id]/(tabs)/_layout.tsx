@@ -129,35 +129,66 @@ export default function LeagueTabsLayout() {
   };
 
   if (leagueKindPending) {
-    return <View style={styles.tabsLoadingPlaceholder} />;
+    return <View style={styles.tabsLoadingPlaceholder} testID="screen.league.tabs.loading" />;
   }
 
   return (
     <TopTabs screenOptions={screenOptions}>
-      <TopTabs.Screen name="matchday" options={{ title: ld('tabs.matchday', 'Giornata') }} />
+      <TopTabs.Screen
+        name="matchday"
+        options={{ tabBarTestID: 'tab.league.matchday', title: ld('tabs.matchday', 'Giornata') }}
+      />
       {showStandingsTab ? (
-        <TopTabs.Screen name="standings" options={{ title: ld('tabs.standings', 'Classifica') }} />
+        <TopTabs.Screen
+          name="standings"
+          options={{
+            tabBarTestID: 'tab.league.standings',
+            title: ld('tabs.standings', 'Classifica'),
+          }}
+        />
       ) : null}
-      <TopTabs.Screen name="statistics" options={{ title: ld('tabs.statistics', 'Statistiche') }} />
+      <TopTabs.Screen
+        name="statistics"
+        options={{
+          tabBarTestID: 'tab.league.statistics',
+          title: ld('tabs.statistics', 'Statistiche'),
+        }}
+      />
       {showTeamsTab ? (
-        <TopTabs.Screen name="teams" options={{ title: ld('tabs.teams', 'Squadre') }} />
+        <TopTabs.Screen
+          name="teams"
+          options={{ tabBarTestID: 'tab.league.teams', title: ld('tabs.teams', 'Squadre') }}
+        />
       ) : null}
       <TopTabs.Screen
         name="performance"
-        options={{ title: ld('tabs.performance', 'Rendimenti') }}
+        options={{
+          tabBarTestID: 'tab.league.performance',
+          title: ld('tabs.performance', 'Rendimenti'),
+        }}
       />
-      <TopTabs.Screen name="referee" options={{ title: ld('tabs.referee', 'Arbitri') }} />
+      <TopTabs.Screen
+        name="referee"
+        options={{ tabBarTestID: 'tab.league.referee', title: ld('tabs.referee', 'Arbitri') }}
+      />
       {showResearchTab ? (
-        <TopTabs.Screen name="research" options={{ title: ld('tabs.research', 'Ricerca') }} />
+        <TopTabs.Screen
+          name="research"
+          options={{ tabBarTestID: 'tab.league.research', title: ld('tabs.research', 'Ricerca') }}
+        />
       ) : null}
       <TopTabs.Screen
         name="predictions"
-        options={{ title: ld('tabs.predictions', 'Pronostici') }}
+        options={{
+          tabBarTestID: 'tab.league.predictions',
+          title: ld('tabs.predictions', 'Pronostici'),
+        }}
       />
       {showQuotesTab ? (
         <TopTabs.Screen
           name="quotes"
           options={{
+            tabBarTestID: 'tab.league.quotes',
             tabBarLabel: ({ color }: { color: string }) => renderQuotesTabLabel(color),
             title: ld('tabs.quotes', 'Quote'),
           }}

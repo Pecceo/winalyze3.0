@@ -184,11 +184,17 @@ export function RosterCard({ player, pressable = true }: RosterCardProps) {
       accessibilityLabel={accessibilityLabel}
       onPress={onPress}
       style={styles.touch}
+      testID={isCoach ? 'team.roster.coach' : `team.roster.player.${player.id}`}
     >
       {content}
     </TouchableRipple>
   ) : (
-    <View accessibilityLabel={accessibilityLabel}>{content}</View>
+    <View
+      accessibilityLabel={accessibilityLabel}
+      testID={isCoach ? 'team.roster.coach' : `team.roster.player.${player.id}`}
+    >
+      {content}
+    </View>
   );
 
   // Render JSX

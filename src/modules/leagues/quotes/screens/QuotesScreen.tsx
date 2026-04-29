@@ -25,6 +25,11 @@ import type { Fixture } from '../services/schemas';
 export type QuotesScreenProps = { leagueId: string };
 
 const CARD_IDS: QuotesCardId[] = ['match', 'category', 'market'];
+const CARD_TEST_IDS: Record<QuotesCardId, string> = {
+  category: 'card-category',
+  market: 'card-market',
+  match: 'card-match',
+};
 
 const styles = StyleSheet.create({
   cardOverlap: {
@@ -205,6 +210,7 @@ export function QuotesScreen({ leagueId }: QuotesScreenProps) {
             onAction={marketsQ.refetch}
             subtitle={lq('emptyMarketsSubtitle', 'Cambia partita o categoria e riprova')}
             title={lq('emptyMarkets', 'Nessun mercato disponibile')}
+            testID="quotes.markets.empty"
           />
         )}
         renderError={(error) => (
@@ -212,12 +218,18 @@ export function QuotesScreen({ leagueId }: QuotesScreenProps) {
             debugMessage={typeof error === 'string' ? error : undefined}
             onRetry={marketsQ.refetch}
             retryLabel={lq('retry', 'Riprova')}
+            retryTestID="quotes.markets.error.retry"
+            testID="quotes.markets.error"
             title={
               typeof error === 'string' ? error : lq('error.generic', 'Si è verificato un errore')
             }
           />
         )}
-        renderLoading={() => <LoadingState size="small" />}
+        renderLoading={() => (
+          <View testID="quotes.markets.loading">
+            <LoadingState size="small" />
+          </View>
+        )}
       >
         <MarketList markets={displayedMarkets} onSelect={actions.selectMarket} />
       </QueryState>
@@ -232,6 +244,7 @@ export function QuotesScreen({ leagueId }: QuotesScreenProps) {
             actionLabel={lq('retry', 'Riprova')}
             onAction={matchesQ.refetch}
             title={lq('emptyMatches', 'Nessuna partita disponibile per questo campionato')}
+            testID="quotes.matches.empty"
           />
         )}
         renderError={(error) => (
@@ -239,12 +252,18 @@ export function QuotesScreen({ leagueId }: QuotesScreenProps) {
             debugMessage={typeof error === 'string' ? error : undefined}
             onRetry={matchesQ.refetch}
             retryLabel={lq('retry', 'Riprova')}
+            retryTestID="quotes.matches.error.retry"
+            testID="quotes.matches.error"
             title={
               typeof error === 'string' ? error : lq('error.generic', 'Si è verificato un errore')
             }
           />
         )}
-        renderLoading={() => <LoadingState size="large" />}
+        renderLoading={() => (
+          <View testID="quotes.matches.loading">
+            <LoadingState size="large" />
+          </View>
+        )}
       >
         <MatchList matches={matchesQ.data ?? []} onSelect={actions.selectMatch} />
       </QueryState>
@@ -252,11 +271,12 @@ export function QuotesScreen({ leagueId }: QuotesScreenProps) {
   };
 
   return (
-    <View style={styles.container}>
+    <View style={styles.container} testID="screen.league.quotes">
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         ref={scrollRef}
         showsVerticalScrollIndicator={false}
+        testID="quotes.scroll"
       >
         <View style={styles.cardStack}>
           {visibleCardIds.map((cardId, index) => {
@@ -291,7 +311,7 @@ export function QuotesScreen({ leagueId }: QuotesScreenProps) {
                   enabled={cardState.enabled}
                   onPressHeader={() => actions.openCard(cardId)}
                   summary={summary}
-                  testID={`card-${cardId}`}
+                  testID={CARD_TEST_IDS[cardId]}
                   title={titleForCard(cardId)}
                 >
                   {contentByCard[cardId]}
@@ -314,6 +334,7 @@ export function QuotesScreen({ leagueId }: QuotesScreenProps) {
                   onAction={oddsQ.refetch}
                   subtitle={lq('emptyOddsSubtitle', 'Prova un altro mercato')}
                   title={lq('emptyOdds', 'Nessuna quota disponibile')}
+                  testID="quotes.odds.empty"
                 />
               )}
               renderError={(error) => (
@@ -321,6 +342,8 @@ export function QuotesScreen({ leagueId }: QuotesScreenProps) {
                   debugMessage={typeof error === 'string' ? error : undefined}
                   onRetry={oddsQ.refetch}
                   retryLabel={lq('retry', 'Riprova')}
+                  retryTestID="quotes.odds.error.retry"
+                  testID="quotes.odds.error"
                   title={
                     typeof error === 'string'
                       ? error
@@ -328,7 +351,11 @@ export function QuotesScreen({ leagueId }: QuotesScreenProps) {
                   }
                 />
               )}
-              renderLoading={() => <LoadingState size="large" />}
+              renderLoading={() => (
+                <View testID="quotes.odds.loading">
+                  <LoadingState size="large" />
+                </View>
+              )}
             >
               <OddsList items={rankedOdds} />
             </QueryState>
@@ -339,6 +366,7 @@ export function QuotesScreen({ leagueId }: QuotesScreenProps) {
           <Text
             accessibilityLabel={lq('resetAllA11y', 'Azzera selezioni quote')}
             accessibilityRole="button"
+            testID="quotes.resetAll"
             onPress={() => {
               Alert.alert(
                 lq('resetAllTitle', 'Azzera tutto?'),

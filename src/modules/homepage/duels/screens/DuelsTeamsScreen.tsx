@@ -377,7 +377,7 @@ export function DuelsTeamsScreen() {
   };
 
   return (
-    <SafeAreaViewWithStyle style={styles.safeArea} edges={['top']}>
+    <SafeAreaViewWithStyle style={styles.safeArea} edges={['top']} testID="screen.home.duels">
       <View style={styles.topControls} pointerEvents="box-none">
         <TouchableRipple
           onPress={onBack}
@@ -401,7 +401,11 @@ export function DuelsTeamsScreen() {
           <Home size={32} color={theme.colors.textPrimary} />
         </TouchableRipple>
       </View>
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+        testID="duelsTeams.scroll"
+      >
         <View style={styles.header}>
           <View style={styles.headerRow}>
             <TeamHeaderSlot
@@ -624,6 +628,7 @@ function TeamHeaderSlot({
       accessibilityRole="button"
       accessibilityLabel={filled ? (team?.name ?? placeholder) : placeholder}
       accessibilityState={{ disabled }}
+      testID={`duelsTeams.teamSlot.${side}`}
       style={[styles.slot, filled && styles.slotFilled]}
     >
       <View style={styles.slotContent}>

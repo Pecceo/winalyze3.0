@@ -52,10 +52,13 @@ export function RosterTabScreen({ teamId, header }: Props) {
 
   if (!enabled) {
     return (
-      <View style={styles.root}>
+      <View style={styles.root} testID="screen.team.roster.disabled">
         <SafeAreaView style={styles.safeArea} edges={['bottom']}>
           <View style={styles.container}>
-            <AppEmptyState title={tr('empty', 'Nessun giocatore disponibile')} />
+            <AppEmptyState
+              title={tr('empty', 'Nessun giocatore disponibile')}
+              testID="team.roster.disabled.empty"
+            />
           </View>
         </SafeAreaView>
       </View>
@@ -80,7 +83,7 @@ export function RosterTabScreen({ teamId, header }: Props) {
 
   // Render JSX
   return (
-    <View style={styles.root}>
+    <View style={styles.root} testID="screen.team.roster">
       <SafeAreaView style={styles.safeArea} edges={['bottom']}>
         <View style={styles.container}>
           <FiltersChips value={roleFilter} onChange={setRole} />
@@ -88,16 +91,25 @@ export function RosterTabScreen({ teamId, header }: Props) {
             isLoading={isLoading}
             error={isError ? new Error('roster.load') : null}
             isEmpty={isEmpty}
-            renderLoading={() => <LoadingState />}
+            renderLoading={() => (
+              <View testID="screen.team.roster.loading">
+                <LoadingState />
+              </View>
+            )}
             renderError={() => (
               <AppErrorState
                 title={tr('error.generic', 'Si è verificato un errore')}
                 onRetry={refetch}
                 retryLabel={tr('retry', 'Riprova')}
+                retryTestID="team.roster.error.retry"
+                testID="screen.team.roster.error"
               />
             )}
             renderEmpty={() => (
-              <AppEmptyState title={tr('empty', 'Nessun giocatore disponibile')} />
+              <AppEmptyState
+                title={tr('empty', 'Nessun giocatore disponibile')}
+                testID="screen.team.roster.empty"
+              />
             )}
           >
             <RosterList data={data ?? []} grouped={showGrouped} header={listHeader} />

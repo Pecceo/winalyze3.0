@@ -12,6 +12,7 @@ type AuthPrimaryButtonProps = {
   loading?: boolean;
   disabled?: boolean;
   accessibilityLabel?: string;
+  testID?: string;
 };
 
 export function AuthPrimaryButton({
@@ -20,6 +21,7 @@ export function AuthPrimaryButton({
   loading,
   disabled,
   accessibilityLabel,
+  testID,
 }: AuthPrimaryButtonProps): React.JSX.Element {
   const theme = useAppTheme();
   const isDisabled = Boolean(disabled || loading);
@@ -50,6 +52,7 @@ export function AuthPrimaryButton({
       disabled={isDisabled}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
+      testID={testID}
       style={({ pressed }) => [styles.button, pressed && !isDisabled && styles.pressed]}
     >
       <View style={styles.content}>

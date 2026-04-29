@@ -18,6 +18,7 @@
     "android:emulator:start": "node ./scripts/android-tooling.cjs start-emulator",
     "android:device:wait": "node ./scripts/android-tooling.cjs wait-for-device",
     "android:app:clear": "node ./scripts/android-tooling.cjs clear-app-data",
+    "e2e:smoke:android": "maestro test .maestro/p0-01-auth-gate.yml",
     "android:logs:perf": "node ./scripts/android-logcat-perf.cjs all",
     "android:logs:perf:home": "node ./scripts/android-logcat-perf.cjs home",
     "android:logs:perf:today": "node ./scripts/android-logcat-perf.cjs today",

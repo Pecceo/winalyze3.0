@@ -62,9 +62,21 @@ export default function PlayerTabsLayout() {
         },
       }}
     >
-      <TopTabs.Screen name="synopsis" options={{ title: pd('tabs.synopsis', 'Panoramica') }} />
-      <TopTabs.Screen name="statistics" options={{ title: pd('tabs.statistics', 'Statistiche') }} />
-      <TopTabs.Screen name="form" options={{ title: pd('tabs.form', 'Forma') }} />
+      <TopTabs.Screen
+        name="synopsis"
+        options={{ tabBarTestID: 'tab.player.synopsis', title: pd('tabs.synopsis', 'Panoramica') }}
+      />
+      <TopTabs.Screen
+        name="statistics"
+        options={{
+          tabBarTestID: 'tab.player.statistics',
+          title: pd('tabs.statistics', 'Statistiche'),
+        }}
+      />
+      <TopTabs.Screen
+        name="form"
+        options={{ tabBarTestID: 'tab.player.form', title: pd('tabs.form', 'Forma') }}
+      />
     </TopTabs>
   );
 }

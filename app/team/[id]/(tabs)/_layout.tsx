@@ -62,11 +62,32 @@ export default function TeamTabsLayout() {
         },
       }}
     >
-      <TopTabs.Screen name="overview" options={{ title: td('tabs.overview', 'Panoramica') }} />
-      <TopTabs.Screen name="matches" options={{ title: td('tabs.matches', 'Partite') }} />
-      <TopTabs.Screen name="statistics" options={{ title: td('tabs.statistics', 'Statistiche') }} />
-      <TopTabs.Screen name="roster" options={{ title: td('tabs.roster', 'Rosa') }} />
-      <TopTabs.Screen name="formations" options={{ title: td('tabs.formations', 'Formazione') }} />
+      <TopTabs.Screen
+        name="overview"
+        options={{ tabBarTestID: 'tab.team.overview', title: td('tabs.overview', 'Panoramica') }}
+      />
+      <TopTabs.Screen
+        name="matches"
+        options={{ tabBarTestID: 'tab.team.matches', title: td('tabs.matches', 'Partite') }}
+      />
+      <TopTabs.Screen
+        name="statistics"
+        options={{
+          tabBarTestID: 'tab.team.statistics',
+          title: td('tabs.statistics', 'Statistiche'),
+        }}
+      />
+      <TopTabs.Screen
+        name="roster"
+        options={{ tabBarTestID: 'tab.team.roster', title: td('tabs.roster', 'Rosa') }}
+      />
+      <TopTabs.Screen
+        name="formations"
+        options={{
+          tabBarTestID: 'tab.team.formations',
+          title: td('tabs.formations', 'Formazione'),
+        }}
+      />
     </TopTabs>
   );
 }

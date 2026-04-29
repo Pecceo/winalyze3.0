@@ -137,12 +137,19 @@ export function IdealFormationsTabScreen({ teamId, competitionScope }: Props) {
           'Non sono ancora disponibili dati sufficienti per calcolare la formazione ideale. Riprova più tardi.',
         )}
         accessibilityLabel={tf('a11y.empty', 'Stato vuoto formazione')}
+        testID="screen.team.formations.disabled"
       />
     );
   }
 
   // Caricamento calmo: evita flicker spinner <200ms
-  if (calmLoading) return <FormationSkeleton />;
+  if (calmLoading) {
+    return (
+      <View testID="screen.team.formations.loading">
+        <FormationSkeleton />
+      </View>
+    );
+  }
   if (isLoading && !calmLoading) return null; // nessun placeholder per caricamenti rapidissimi
 
   return (
@@ -169,6 +176,8 @@ export function IdealFormationsTabScreen({ teamId, competitionScope }: Props) {
             onRetry={() => refetch()}
             retryLabel={tf('retry', 'Riprova')}
             accessibilityLabel={tf('a11y.error', 'Errore formazione')}
+            retryTestID="team.formations.error.retry"
+            testID="screen.team.formations.error"
           />
         );
       }}
@@ -180,10 +189,11 @@ export function IdealFormationsTabScreen({ teamId, competitionScope }: Props) {
             'Non sono ancora disponibili dati sufficienti per calcolare la formazione ideale. Riprova più tardi.',
           )}
           accessibilityLabel={tf('a11y.empty', 'Stato vuoto formazione')}
+          testID="screen.team.formations.empty"
         />
       )}
     >
-      <View style={styles.container}>
+      <View style={styles.container} testID="screen.team.formations">
         <View style={styles.header}>
           <Text style={styles.title} accessibilityRole="header">
             {tf('title', 'Formazione Ideale')}

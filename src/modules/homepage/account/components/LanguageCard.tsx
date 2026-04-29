@@ -165,14 +165,12 @@ export function LanguageCard({ value, options, flags, onChange }: Props) {
         onPress={() => setOpen(true)}
         accessibilityRole="button"
         accessibilityLabel={COPY.languageTitle}
+        testID="account.language.open"
       >
         {selected ? renderFlag(selected.id, selected.shortLabel) : null}
         <Text
           variant="caption"
-          style={[
-            styles.dropdownLabel,
-            !selected ? styles.dropdownPlaceholder : null,
-          ]}
+          style={[styles.dropdownLabel, !selected ? styles.dropdownPlaceholder : null]}
         >
           {selected?.label ?? COPY.languagePlaceholder}
         </Text>
@@ -180,34 +178,37 @@ export function LanguageCard({ value, options, flags, onChange }: Props) {
       </TouchableOpacity>
 
       <Portal>
-        <Modal visible={open} onDismiss={() => setOpen(false)} contentContainerStyle={styles.modalCard}>
+        <Modal
+          visible={open}
+          onDismiss={() => setOpen(false)}
+          contentContainerStyle={styles.modalCard}
+        >
           <Text variant="label" style={styles.title}>
             {COPY.languageTitle}
           </Text>
-          <ScrollView style={styles.modalList} showsVerticalScrollIndicator={false}>
+          <ScrollView
+            style={styles.modalList}
+            showsVerticalScrollIndicator={false}
+            testID="account.language.options"
+          >
             {options.map((option, index) => {
               const isActive = option.locale === value;
               return (
                 <View key={option.locale}>
                   <TouchableOpacity
-                    style={[
-                      styles.option,
-                      isActive ? styles.optionActive : styles.optionInactive,
-                    ]}
+                    style={[styles.option, isActive ? styles.optionActive : styles.optionInactive]}
                     onPress={() => {
                       onChange(option.locale);
                       setOpen(false);
                     }}
                     accessibilityRole="button"
                     accessibilityLabel={option.label}
+                    testID={`account.language.option.${option.locale}`}
                   >
                     {renderFlag(option.id, option.shortLabel)}
                     <Text
                       variant="caption"
-                      style={[
-                        styles.optionLabel,
-                        isActive ? styles.optionLabelActive : null,
-                      ]}
+                      style={[styles.optionLabel, isActive ? styles.optionLabelActive : null]}
                     >
                       {option.label}
                     </Text>

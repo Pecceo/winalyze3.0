@@ -168,7 +168,7 @@ export function DuelsAdhocScreen() {
 
   if (loading) {
     return (
-      <View style={styles.centered}>
+      <View style={styles.centered} testID="screen.home.duelsAdhoc.loading">
         <ActivityIndicator size="large" color={COLORS.primary} />
         <Text style={styles.muted}>{hd('compare.loading', 'Caricamento confronto...')}</Text>
       </View>
@@ -177,7 +177,7 @@ export function DuelsAdhocScreen() {
 
   if (error || !homeTeam || !awayTeam) {
     return (
-      <View style={styles.centered}>
+      <View style={styles.centered} testID="screen.home.duelsAdhoc.error">
         <Text style={error ? styles.error : styles.muted}>
           {error ?? hd('compare.error.dataUnavailable', 'Dati delle squadre non disponibili')}
         </Text>
@@ -199,7 +199,7 @@ export function DuelsAdhocScreen() {
   }
 
   return (
-    <View style={styles.safe}>
+    <View style={styles.safe} testID="screen.home.duelsAdhoc">
       {/* Header */}
       <View style={styles.header}>
         <TouchableRipple

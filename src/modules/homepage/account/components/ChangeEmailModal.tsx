@@ -66,11 +66,12 @@ export function ChangeEmailModal({ visible, onClose }: Props) {
           <Appbar.Action
             icon={() => <X size={closeIconSize} color={theme.colors.textPrimary} />}
             onPress={onClose}
+            testID="account.changeEmail.close"
           />
           <Appbar.Content title={COPY.changeEmailTitle} titleStyle={styles.title} />
         </Appbar.Header>
 
-        <View style={styles.form}>
+        <View style={styles.form} testID="account.changeEmail.modal">
           {error ? (
             <Text variant="caption" style={styles.errorText}>
               {error}

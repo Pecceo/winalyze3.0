@@ -254,7 +254,11 @@ function PerformanceInnerScreen({
       isLoading={isLoading}
       error={error ?? null}
       isEmpty={rows.length === 0}
-      renderLoading={() => <LoadingState />}
+      renderLoading={() => (
+        <View testID="screen.league.performance.loading">
+          <LoadingState />
+        </View>
+      )}
       renderError={(err) => {
         let fallback = lp('error.generic', 'Si e verificato un errore');
         if (errorType === 'network')
@@ -268,7 +272,7 @@ function PerformanceInnerScreen({
           <AppErrorState
             title={safe}
             debugMessage={typeof message === 'string' ? message : undefined}
-            testID="performance-error"
+            testID="screen.league.performance.error"
           />
         );
       }}
@@ -277,12 +281,12 @@ function PerformanceInnerScreen({
         return (
           <AppEmptyState
             title={lp('empty', 'Nessuna statistica disponibile per questo campionato')}
-            testID="performance-empty"
+            testID="screen.league.performance.empty"
           />
         );
       }}
     >
-      <View style={styles.container}>
+      <View style={styles.container} testID="screen.league.performance">
         <View style={styles.topBar}>
           <View style={styles.toggleWrapper}>
             <ViewModeToggle value={viewMode} onChange={setViewMode} />
@@ -299,7 +303,7 @@ function PerformanceInnerScreen({
           <TouchableRipple
             onPress={() => setIsFullscreen(true)}
             style={styles.fullscreenButton}
-            testID="performance-fullscreen-button"
+            testID="league.performance.fullscreen"
           >
             <>
               <Maximize2 size={16} color={theme.colors.textPrimary} />

@@ -23,14 +23,15 @@ const ABSOLUTE_FILL = {
 type AuthShellProps = {
   children: React.ReactNode;
   footer?: React.ReactNode;
+  testID?: string;
 };
 
-export function AuthShell({ children, footer }: AuthShellProps): React.JSX.Element {
+export function AuthShell({ children, footer, testID }: AuthShellProps): React.JSX.Element {
   const theme = useAppTheme();
   const styles = createStyles(theme);
 
   return (
-    <View style={styles.root}>
+    <View style={styles.root} testID={testID}>
       <LinearGradient
         colors={[theme.colors.appBackgroundBase, theme.colors.surfaceAlt, theme.colors.surface]}
         locations={[0, 0.5, 1]}

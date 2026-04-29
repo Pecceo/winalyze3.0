@@ -181,6 +181,7 @@ export function MatchEventsTabScreen({ fixtureId, home_team_id }: MatchEventsTab
       <AppEmptyState
         title={me('title', 'Eventi')}
         subtitle={me('empty', 'Nessun evento disponibile')}
+        testID="screen.match.events.disabled"
       />
     );
   }
@@ -191,23 +192,29 @@ export function MatchEventsTabScreen({ fixtureId, home_team_id }: MatchEventsTab
       isLoading={isLoading}
       error={isError ? error : null}
       isEmpty={status === 'empty'}
-      renderLoading={() => <LoadingState />}
+      renderLoading={() => (
+        <View testID="screen.match.events.loading">
+          <LoadingState />
+        </View>
+      )}
       renderError={() => (
         <AppErrorState
           title={me('error.generic', 'Si e verificato un errore')}
           onRetry={refetch}
           retryLabel={me('retry', 'Riprova')}
           retryTestID="match-events-retry"
+          testID="screen.match.events.error"
         />
       )}
       renderEmpty={() => (
         <AppEmptyState
           title={me('title', 'Eventi')}
           subtitle={me('empty', 'Nessun evento disponibile')}
+          testID="screen.match.events.empty"
         />
       )}
     >
-      <View style={styles.container}>
+      <View style={styles.container} testID="screen.match.events">
         <VirtualList<ListItem>
           data={listData}
           keyExtractor={keyExtractor}

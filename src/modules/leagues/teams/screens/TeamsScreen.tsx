@@ -27,13 +27,14 @@ export function TeamsScreen({ leagueId }: TeamsScreenProps) {
   const theme = useAppTheme();
   const { data, loading, errorMessage, refresh } = useTeams(leagueId);
   const styles = useMemo(() => {
-    const next: { disabledText: TextStyle; disabledWrap: ViewStyle } = {
+    const next: { disabledText: TextStyle; disabledWrap: ViewStyle; screen: ViewStyle } = {
       disabledText: { color: theme.colors.textMuted, fontSize: theme.fontSizes.sm },
       disabledWrap: {
         alignItems: 'center',
         backgroundColor: theme.colors.transparent,
         padding: theme.spacing.lg,
       },
+      screen: { flex: 1 },
     };
 
     return next;
@@ -46,7 +47,7 @@ export function TeamsScreen({ leagueId }: TeamsScreenProps) {
 
   if (!isLeaguesTeamsEnabled()) {
     return (
-      <View style={styles.disabledWrap}>
+      <View style={styles.disabledWrap} testID="screen.league.teams.disabled">
         <Text style={styles.disabledText}>
           {lt('disabled', 'Funzione temporaneamente disabilitata')}
         </Text>
@@ -55,21 +56,23 @@ export function TeamsScreen({ leagueId }: TeamsScreenProps) {
   }
 
   return (
-    <TeamList
-      teams={data}
-      loading={loading}
-      error={errorMessage}
-      onRefresh={() => {
-        // Pull-to-refresh richiama il refetch dell'hook
-        track('Leagues.Teams.PullToRefresh', { leagueId });
-        // usa il metodo refresh esposto dall'hook
-        refresh();
-      }}
-      onTeamPress={(id) => {
-        track('Leagues.Teams.Navigate.Team', { leagueId, teamId: id });
-        router.push(`/team/${id}`);
-      }}
-    />
+    <View testID="screen.league.teams" style={styles.screen}>
+      <TeamList
+        teams={data}
+        loading={loading}
+        error={errorMessage}
+        onRefresh={() => {
+          // Pull-to-refresh richiama il refetch dell'hook
+          track('Leagues.Teams.PullToRefresh', { leagueId });
+          // usa il metodo refresh esposto dall'hook
+          refresh();
+        }}
+        onTeamPress={(id) => {
+          track('Leagues.Teams.Navigate.Team', { leagueId, teamId: id });
+          router.push(`/team/${id}`);
+        }}
+      />
+    </View>
   );
 }
 

@@ -374,9 +374,9 @@ export function TeamsCarousel({ teams, onTeamPress }: TeamsCarouselProps) {
   );
 
   return (
-    <View style={styles.container}>
+    <View style={styles.container} testID="teams.carousel">
       <View style={styles.heroWrap}>
-        <View style={styles.largeArea}>
+        <View style={styles.largeArea} testID="teams.carousel.hero">
           <FlatList
             ref={largeListRef}
             contentContainerStyle={styles.largeListContent}
@@ -396,6 +396,7 @@ export function TeamsCarousel({ teams, onTeamPress }: TeamsCarouselProps) {
             snapToAlignment="start"
             snapToInterval={largeInterval}
             style={styles.largeList}
+            testID="teams.carousel.heroList"
           />
         </View>
         {activeTeam ? <Text style={styles.teamName}>{activeTeam.name}</Text> : null}
@@ -414,6 +415,7 @@ export function TeamsCarousel({ teams, onTeamPress }: TeamsCarouselProps) {
         renderItem={renderSmallItem}
         showsHorizontalScrollIndicator={false}
         style={styles.thumbList}
+        testID="teams.carousel.thumbList"
       />
     </View>
   );

@@ -250,12 +250,18 @@ export function TeamOverviewTabScreen({ teamId, teamData, competitionScope }: Pr
       isLoading={loading}
       error={error ?? null}
       isEmpty={false}
-      renderLoading={() => <LoadingState message={to('loading', 'Caricamento panoramica...')} />}
+      renderLoading={() => (
+        <View testID="screen.team.overview.loading">
+          <LoadingState message={to('loading', 'Caricamento panoramica...')} />
+        </View>
+      )}
       renderError={() => (
         <AppErrorState
           title={to('error.generic', 'Errore nel caricamento dei dati')}
           onRetry={refetchAll}
           retryLabel={to('retry', 'Riprova')}
+          retryTestID="team.overview.error.retry"
+          testID="screen.team.overview.error"
         />
       )}
     >
@@ -263,6 +269,7 @@ export function TeamOverviewTabScreen({ teamId, teamData, competitionScope }: Pr
         style={styles.scroll}
         contentContainerStyle={styles.container}
         showsVerticalScrollIndicator={false}
+        testID="screen.team.overview"
       >
         <PerformanceCard
           highlights={performanceHighlights}

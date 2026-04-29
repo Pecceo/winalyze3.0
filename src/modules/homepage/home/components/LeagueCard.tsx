@@ -17,6 +17,7 @@ interface LeagueCardProps {
   logoUrl?: string;
   color?: string;
   size: number;
+  testID?: string;
 }
 
 export const LeagueCard = memo(function LeagueCard({
@@ -25,6 +26,7 @@ export const LeagueCard = memo(function LeagueCard({
   logoUrl,
   color,
   size,
+  testID,
 }: LeagueCardProps) {
   const router = useRouter();
   const theme = useAppTheme();
@@ -96,6 +98,7 @@ export const LeagueCard = memo(function LeagueCard({
       onPress={() => router.push(`/league/${id}`)}
       accessibilityRole="button"
       accessibilityLabel={`Apri campionato ${displayName}`}
+      testID={testID ?? `home.league.${id}`}
       style={styles.wrapper}
     >
       <LinearGradient

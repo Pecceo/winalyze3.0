@@ -66,6 +66,7 @@ export function ThemeToggleCard({ value, onChange }: Props) {
           onValueChange={() => onChange(isDark ? 'light' : 'dark')}
           color={theme.colors.accent}
           accessibilityLabel={COPY.themeTitle}
+          testID="account.theme.toggle"
         />
       </View>
     </Surface>

@@ -34,6 +34,7 @@ export function MatchesList({
         padding: theme.spacing.lg,
         paddingBottom: theme.spacing['6xl'],
       }}
+      testID="player.form.matchList"
     />
   );
 }

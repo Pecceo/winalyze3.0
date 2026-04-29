@@ -119,7 +119,7 @@ export function ResetPasswordScreen(): React.JSX.Element {
 
   if (sessionLoading) {
     return (
-      <AuthShell>
+      <AuthShell testID="screen.auth.resetPassword.loading">
         <KeyboardAvoidingView
           style={styles.keyboard}
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -138,7 +138,7 @@ export function ResetPasswordScreen(): React.JSX.Element {
 
   if (sessionError) {
     return (
-      <AuthShell>
+      <AuthShell testID="screen.auth.resetPassword.error">
         <KeyboardAvoidingView
           style={styles.keyboard}
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -148,6 +148,7 @@ export function ResetPasswordScreen(): React.JSX.Element {
               <AuthPrimaryButton
                 label={COPY.checkEmailCta}
                 onPress={() => router.replace('/auth/login')}
+                testID="auth.resetPassword.backToLogin"
               />
             </AuthCard>
           </ScrollView>
@@ -158,7 +159,7 @@ export function ResetPasswordScreen(): React.JSX.Element {
 
   if (success) {
     return (
-      <AuthShell>
+      <AuthShell testID="screen.auth.resetPassword.success">
         <KeyboardAvoidingView
           style={styles.keyboard}
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -168,6 +169,7 @@ export function ResetPasswordScreen(): React.JSX.Element {
               <AuthPrimaryButton
                 label={COPY.checkEmailCta}
                 onPress={() => router.replace('/auth/login')}
+                testID="auth.resetPassword.backToLogin"
               />
             </AuthCard>
           </ScrollView>
@@ -177,7 +179,7 @@ export function ResetPasswordScreen(): React.JSX.Element {
   }
 
   return (
-    <AuthShell>
+    <AuthShell testID="screen.auth.resetPassword">
       <KeyboardAvoidingView
         style={styles.keyboard}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -199,9 +201,14 @@ export function ResetPasswordScreen(): React.JSX.Element {
               secureTextEntry={!showPassword.value}
               textContentType="password"
               autoComplete="password"
+              testID="auth.resetPassword.passwordInput"
               leftAccessory={<Lock size={18} color={theme.colors.textMuted} />}
               rightAccessory={
-                <Pressable onPress={showPassword.toggle} accessibilityRole="button">
+                <Pressable
+                  onPress={showPassword.toggle}
+                  accessibilityRole="button"
+                  testID="auth.resetPassword.passwordVisibility"
+                >
                   {showPassword.value ? (
                     <EyeOff size={18} color={theme.colors.textMuted} />
                   ) : (
@@ -220,9 +227,14 @@ export function ResetPasswordScreen(): React.JSX.Element {
               secureTextEntry={!showConfirmPassword.value}
               textContentType="password"
               autoComplete="password"
+              testID="auth.resetPassword.confirmPasswordInput"
               leftAccessory={<Lock size={18} color={theme.colors.textMuted} />}
               rightAccessory={
-                <Pressable onPress={showConfirmPassword.toggle} accessibilityRole="button">
+                <Pressable
+                  onPress={showConfirmPassword.toggle}
+                  accessibilityRole="button"
+                  testID="auth.resetPassword.confirmPasswordVisibility"
+                >
                   {showConfirmPassword.value ? (
                     <EyeOff size={18} color={theme.colors.textMuted} />
                   ) : (
@@ -236,6 +248,7 @@ export function ResetPasswordScreen(): React.JSX.Element {
               onPress={form.handleSubmit}
               loading={form.isSubmitting || !sessionReady}
               disabled={!sessionReady || !form.isTouched}
+              testID="auth.resetPassword.submit"
             />
           </AuthCard>
         </ScrollView>

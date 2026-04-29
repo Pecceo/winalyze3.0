@@ -79,7 +79,12 @@ export function MatchFormationsTabScreen({
     if (!enabled) track('Match.Completed.Formations.Disabled', { fixtureId });
   }, [enabled, fixtureId]);
   if (!enabled)
-    return <AppErrorState title={mf('disabled', 'Funzione temporaneamente disabilitata')} />;
+    return (
+      <AppErrorState
+        title={mf('disabled', 'Funzione temporaneamente disabilitata')}
+        testID="screen.match.formations.disabled"
+      />
+    );
 
   const formations = useMatchFormations({
     fixtureId,
@@ -140,10 +145,19 @@ export function MatchFormationsTabScreen({
       isLoading={formations.isLoading}
       error={formations.isError ? true : null}
       isEmpty={false}
-      renderLoading={() => <LoadingState label={mf('loading', 'Caricamento formazioni...')} />}
-      renderError={() => <AppErrorState title={mf('error.generic', 'Si e verificato un errore')} />}
+      renderLoading={() => (
+        <RN.View testID="screen.match.formations.loading">
+          <LoadingState label={mf('loading', 'Caricamento formazioni...')} />
+        </RN.View>
+      )}
+      renderError={() => (
+        <AppErrorState
+          title={mf('error.generic', 'Si e verificato un errore')}
+          testID="screen.match.formations.error"
+        />
+      )}
     >
-      <RN.ScrollView contentContainerStyle={styles.container}>
+      <RN.ScrollView contentContainerStyle={styles.container} testID="screen.match.formations">
         {/* Field */}
         <FormationField>
           <RN.View pointerEvents="none" style={[styles.fieldLogo, styles.fieldLogoHome]}>
@@ -186,13 +200,19 @@ export function MatchFormationsTabScreen({
         {/* Substitutions */}
         <RN.View style={styles.subsCard}>
           {subs.isLoading ? (
-            <LoadingState label={mf('subs.loading', 'Caricamento sostituzioni...')} />
+            <RN.View testID="match.formations.substitutions.loading">
+              <LoadingState label={mf('subs.loading', 'Caricamento sostituzioni...')} />
+            </RN.View>
           ) : subs.isError ? (
             <AppErrorState
               title={mf('subs.error.generic', 'Errore nel caricamento sostituzioni')}
+              testID="match.formations.substitutions.error"
             />
           ) : subs.isEmpty ? (
-            <AppEmptyState title={mf('subs.empty', 'Nessuna sostituzione disponibile')} />
+            <AppEmptyState
+              title={mf('subs.empty', 'Nessuna sostituzione disponibile')}
+              testID="match.formations.substitutions.empty"
+            />
           ) : (
             <RN.View>
               <SubstitutionsFilter

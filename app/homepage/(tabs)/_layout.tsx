@@ -25,11 +25,26 @@ export default function HomepageTabsLayout() {
       }}
       tabBar={(props: BottomTabBarProps) => <HomeTabBar {...props} />}
     >
-      <Tabs.Screen name="today" options={{ title: tabLabel('oggi', 'Oggi') }} />
-      <Tabs.Screen name="duels" options={{ title: tabLabel('duello', 'Duello') }} />
-      <Tabs.Screen name="home" options={{ title: tabLabel('leghe', 'Leghe') }} />
-      <Tabs.Screen name="winai" options={{ title: tabLabel('winai', 'WinAI') }} />
-      <Tabs.Screen name="price" options={{ title: tabLabel('prezzi', 'Prezzi') }} />
+      <Tabs.Screen
+        name="today"
+        options={{ tabBarButtonTestID: 'tab.home.today', title: tabLabel('oggi', 'Oggi') }}
+      />
+      <Tabs.Screen
+        name="duels"
+        options={{ tabBarButtonTestID: 'tab.home.duels', title: tabLabel('duello', 'Duello') }}
+      />
+      <Tabs.Screen
+        name="home"
+        options={{ tabBarButtonTestID: 'tab.home.leagues', title: tabLabel('leghe', 'Leghe') }}
+      />
+      <Tabs.Screen
+        name="winai"
+        options={{ tabBarButtonTestID: 'tab.home.winai', title: tabLabel('winai', 'WinAI') }}
+      />
+      <Tabs.Screen
+        name="price"
+        options={{ tabBarButtonTestID: 'tab.home.price', title: tabLabel('prezzi', 'Prezzi') }}
+      />
       <Tabs.Screen name="account" options={{ href: null }} />
     </Tabs>
   );

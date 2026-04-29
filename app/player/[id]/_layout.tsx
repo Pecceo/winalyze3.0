@@ -120,7 +120,7 @@ export default function PlayerDetailLayout() {
 
   if (loading) {
     return (
-      <View style={[styles.root, styles.centered]}>
+      <View style={[styles.root, styles.centered]} testID="screen.player.loading">
         <ActivityIndicator size="large" color={theme.colors.info} />
         <Text style={styles.loadingText}>
           {pd('layout.loadingPlayer', 'Caricamento giocatore...')}
@@ -131,9 +131,13 @@ export default function PlayerDetailLayout() {
 
   if (error) {
     return (
-      <View style={[styles.root, styles.centered]}>
+      <View style={[styles.root, styles.centered]} testID="screen.player.error">
         <Text style={styles.errorText}>{error}</Text>
-        <TouchableOpacity style={styles.primaryBtn} onPress={() => router.back()}>
+        <TouchableOpacity
+          style={styles.primaryBtn}
+          onPress={() => router.back()}
+          testID="player.error.back"
+        >
           <Text style={styles.primaryBtnText}>{pd('layout.goBack', 'Torna indietro')}</Text>
         </TouchableOpacity>
       </View>
@@ -142,11 +146,15 @@ export default function PlayerDetailLayout() {
 
   if (!playerData) {
     return (
-      <View style={[styles.root, styles.centered]}>
+      <View style={[styles.root, styles.centered]} testID="screen.player.empty">
         <Text style={styles.mutedText}>
           {pd('layout.noData', 'Nessun dato disponibile per questo giocatore')}
         </Text>
-        <TouchableOpacity style={styles.primaryBtn} onPress={() => router.back()}>
+        <TouchableOpacity
+          style={styles.primaryBtn}
+          onPress={() => router.back()}
+          testID="player.empty.back"
+        >
           <Text style={styles.primaryBtnText}>{pd('layout.goBack', 'Torna indietro')}</Text>
         </TouchableOpacity>
       </View>
@@ -154,7 +162,7 @@ export default function PlayerDetailLayout() {
   }
 
   return (
-    <View style={styles.root}>
+    <View style={styles.root} testID="screen.player">
       <PlayerProvider
         value={{
           playerId: String(playerIdParam ?? ''),
@@ -166,7 +174,7 @@ export default function PlayerDetailLayout() {
         }}
       >
         <PlayerHeader />
-        <View style={styles.content}>
+        <View style={styles.content} testID="screen.player.content">
           <Slot />
         </View>
       </PlayerProvider>

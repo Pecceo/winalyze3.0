@@ -48,7 +48,7 @@ export function CountryPickerModal({
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <View style={styles.backdrop}>
-        <View style={styles.sheet}>
+        <View style={styles.sheet} testID="auth.register.countryModal">
           <View style={styles.header}>
             <Text variant="label" style={styles.headerTitle}>
               {COPY.fieldCountry}
@@ -57,6 +57,7 @@ export function CountryPickerModal({
               onPress={onClose}
               accessibilityRole="button"
               accessibilityLabel={t('common.close')}
+              testID="auth.register.countryModal.close"
               style={styles.closeBtn}
             >
               <X size={18} color={theme.colors.textPrimary} />
@@ -70,6 +71,7 @@ export function CountryPickerModal({
               value={query}
               onChangeText={setQuery}
               autoCapitalize="none"
+              testID="auth.register.countryModal.searchInput"
             />
           </View>
           <FlatList
@@ -82,6 +84,7 @@ export function CountryPickerModal({
               return (
                 <Pressable
                   onPress={() => onSelect(item)}
+                  testID={`auth.register.countryOption.${item.id}`}
                   style={({ pressed }) => [
                     styles.row,
                     isSelected && styles.rowSelected,
@@ -111,7 +114,7 @@ export function CountryPickerModal({
               );
             }}
             ListEmptyComponent={
-              <View style={styles.empty}>
+              <View style={styles.empty} testID="auth.register.countryModal.empty">
                 <Text variant="bodyMuted">{COPY.countryEmpty}</Text>
               </View>
             }

@@ -135,12 +135,13 @@ export function AuthLegalDocumentScreen({
     ));
 
   return (
-    <View style={styles.container}>
+    <View style={styles.container} testID={`screen.auth.legal.${documentKey}`}>
       <ScrollView contentContainerStyle={styles.scroll}>
         <TouchableOpacity
           onPress={() => router.back()}
           accessibilityRole="button"
           accessibilityLabel={COPY.legalBack}
+          testID="auth.legal.back"
           style={styles.backButton}
         >
           <ArrowLeft size={18} color={theme.colors.textSecondary} />
@@ -168,6 +169,7 @@ export function AuthLegalDocumentScreen({
             onPress={openSource}
             accessibilityRole="link"
             accessibilityLabel={COPY.legalOpenSource}
+            testID="auth.legal.openSource"
             style={styles.externalLink}
           >
             <ExternalLink size={15} color={theme.colors.accent} />

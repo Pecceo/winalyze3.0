@@ -119,6 +119,7 @@ export function LoginScreen(): React.JSX.Element {
 
   return (
     <AuthShell
+      testID="screen.auth.login"
       footer={
         <Text variant="caption" style={styles.footerText}>
           {COPY.footerTerms}
@@ -147,6 +148,7 @@ export function LoginScreen(): React.JSX.Element {
               autoCapitalize="none"
               textContentType="emailAddress"
               autoComplete="email"
+              testID="auth.login.emailInput"
               leftAccessory={<Mail size={18} color={theme.colors.textMuted} />}
             />
             <AuthTextField
@@ -159,9 +161,14 @@ export function LoginScreen(): React.JSX.Element {
               secureTextEntry={!showPassword.value}
               textContentType="password"
               autoComplete="password"
+              testID="auth.login.passwordInput"
               leftAccessory={<Lock size={18} color={theme.colors.textMuted} />}
               rightAccessory={
-                <Pressable onPress={showPassword.toggle} accessibilityRole="button">
+                <Pressable
+                  onPress={showPassword.toggle}
+                  accessibilityRole="button"
+                  testID="auth.login.passwordVisibility"
+                >
                   {showPassword.value ? (
                     <EyeOff size={18} color={theme.colors.textMuted} />
                   ) : (
@@ -170,7 +177,11 @@ export function LoginScreen(): React.JSX.Element {
                 </Pressable>
               }
             />
-            <Pressable onPress={() => router.push('/auth/forgot-password')} style={styles.linkRow}>
+            <Pressable
+              onPress={() => router.push('/auth/forgot-password')}
+              style={styles.linkRow}
+              testID="auth.login.forgotPasswordLink"
+            >
               <Text variant="caption" style={styles.link}>
                 {COPY.loginForgot}
               </Text>
@@ -182,6 +193,7 @@ export function LoginScreen(): React.JSX.Element {
                   onPress={form.handleSubmit}
                   loading={form.isSubmitting}
                   disabled={!form.isTouched}
+                  testID="auth.login.submit"
                 />
               </View>
               {canUseBiometric ? (
@@ -190,6 +202,7 @@ export function LoginScreen(): React.JSX.Element {
                   disabled={biometricLoading}
                   accessibilityRole="button"
                   accessibilityLabel={COPY.biometricCta}
+                  testID="auth.login.biometric"
                   style={({ pressed }) => [
                     styles.biometricButton,
                     pressed && !biometricLoading && styles.biometricPressed,
@@ -207,7 +220,10 @@ export function LoginScreen(): React.JSX.Element {
               <Text variant="caption" style={styles.footerHint}>
                 {COPY.loginNoAccount}
               </Text>
-              <Pressable onPress={() => router.push('/auth/register')}>
+              <Pressable
+                onPress={() => router.push('/auth/register')}
+                testID="auth.login.registerLink"
+              >
                 <Text variant="caption" style={styles.linkStrong}>
                   {COPY.loginCreateAccount}
                 </Text>

@@ -58,20 +58,44 @@ export default function MatchTabsLayout() {
   if (match.isFinished) {
     return (
       <TopTabs screenOptions={screenOptions}>
-        <TopTabs.Screen name="events" options={{ title: 'Eventi' }} />
-        <TopTabs.Screen name="statistics" options={{ title: 'Statistiche' }} />
-        <TopTabs.Screen name="formations" options={{ title: 'Formazioni' }} />
-        <TopTabs.Screen name="coordinates" options={{ title: 'Coordinate' }} />
+        <TopTabs.Screen
+          name="events"
+          options={{ tabBarTestID: 'tab.match.events', title: 'Eventi' }}
+        />
+        <TopTabs.Screen
+          name="statistics"
+          options={{ tabBarTestID: 'tab.match.statistics', title: 'Statistiche' }}
+        />
+        <TopTabs.Screen
+          name="formations"
+          options={{ tabBarTestID: 'tab.match.formations', title: 'Formazioni' }}
+        />
+        <TopTabs.Screen
+          name="coordinates"
+          options={{ tabBarTestID: 'tab.match.coordinates', title: 'Coordinate' }}
+        />
       </TopTabs>
     );
   }
 
   return (
     <TopTabs screenOptions={screenOptions}>
-      <TopTabs.Screen name="compare" options={{ title: 'Confronta' }} />
-      <TopTabs.Screen name="analysis" options={{ title: 'Analisi' }} />
-      <TopTabs.Screen name="officials" options={{ title: 'Ufficiali' }} />
-      <TopTabs.Screen name="prova" options={{ title: 'Duelli' }} />
+      <TopTabs.Screen
+        name="compare"
+        options={{ tabBarTestID: 'tab.match.compare', title: 'Confronta' }}
+      />
+      <TopTabs.Screen
+        name="analysis"
+        options={{ tabBarTestID: 'tab.match.analysis', title: 'Analisi' }}
+      />
+      <TopTabs.Screen
+        name="officials"
+        options={{ tabBarTestID: 'tab.match.officials', title: 'Ufficiali' }}
+      />
+      <TopTabs.Screen
+        name="prova"
+        options={{ tabBarTestID: 'tab.match.combinedFormations', title: 'Duelli' }}
+      />
     </TopTabs>
   );
 }

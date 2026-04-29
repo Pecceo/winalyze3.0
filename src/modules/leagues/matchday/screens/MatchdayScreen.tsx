@@ -187,7 +187,12 @@ export function MatchdayScreen({ leagueId, isDomesticCup = false }: MatchdayScre
   }, [leagueId]);
 
   if (!enabled) {
-    return <AppEmptyState title={md('disabled', 'Feature temporaneamente disabilitata')} />;
+    return (
+      <AppEmptyState
+        title={md('disabled', 'Feature temporaneamente disabilitata')}
+        testID="screen.league.matchday.disabled"
+      />
+    );
   }
 
   const roundLabel = currentRound
@@ -197,7 +202,7 @@ export function MatchdayScreen({ leagueId, isDomesticCup = false }: MatchdayScre
       : md('selectRound', 'Seleziona giornata');
 
   return (
-    <View style={styles.container}>
+    <View style={styles.container} testID="screen.league.matchday">
       <View style={styles.toolbar}>
         <Pressable
           accessibilityRole="button"
@@ -307,12 +312,17 @@ export function MatchdayScreen({ leagueId, isDomesticCup = false }: MatchdayScre
         // Evita che il dropdown venga tagliato
         contentContainerStyle={styles.scrollContent}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+        testID="matchday.scroll"
       >
         <QueryState
           isLoading={matchdayQ.isLoading}
           error={matchdayQ.error ?? null}
           isEmpty={!Array.isArray(fixtures) || fixtures.length === 0}
-          renderLoading={() => <LoadingState />}
+          renderLoading={() => (
+            <View testID="screen.league.matchday.loading">
+              <LoadingState />
+            </View>
+          )}
           renderError={(error) => (
             <AppErrorState
               title={t('common.errorTitle', 'Errore')}
@@ -320,10 +330,13 @@ export function MatchdayScreen({ leagueId, isDomesticCup = false }: MatchdayScre
               onRetry={onRefresh}
               retryLabel={t('common.retry', 'Riprova')}
               debugMessage={__DEV__ ? (error as Error)?.message : undefined}
+              testID="screen.league.matchday.error"
+              retryTestID="matchday.error.retry"
             />
           )}
           renderEmpty={() => (
             <AppEmptyState
+              testID="screen.league.matchday.empty"
               title={
                 currentRound
                   ? md('emptyForRound', 'Nessuna partita disponibile per la {{round}}', {

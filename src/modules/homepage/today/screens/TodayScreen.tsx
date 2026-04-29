@@ -227,7 +227,7 @@ export function TodayScreen() {
   );
 
   return (
-    <SafeAreaViewWithStyle edges={['top']} style={styles.safeArea}>
+    <SafeAreaViewWithStyle edges={['top']} style={styles.safeArea} testID="screen.home.today">
       <View style={styles.simpleHeader}>
         <AppText variant="sectionTitle">{ht('header.title', 'In Programma Oggi')}</AppText>
       </View>

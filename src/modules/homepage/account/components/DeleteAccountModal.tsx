@@ -110,11 +110,12 @@ export function DeleteAccountModal({ visible, onClose }: Props) {
           <Appbar.Action
             icon={() => <X size={closeIconSize} color={theme.colors.textPrimary} />}
             onPress={onClose}
+            testID="account.delete.close"
           />
           <Appbar.Content title={COPY.deleteAccountTitle} titleStyle={styles.title} />
         </Appbar.Header>
 
-        <View style={styles.form}>
+        <View style={styles.form} testID="account.delete.modal">
           {error ? (
             <Text variant="caption" style={styles.errorText}>
               {error}
@@ -144,6 +145,7 @@ export function DeleteAccountModal({ visible, onClose }: Props) {
               <TextInput.Icon icon={() => <Trash2 size={iconSize} color={theme.colors.danger} />} />
             }
             style={styles.input}
+            testID="account.delete.confirmationInput"
           />
 
           <Button
@@ -152,6 +154,7 @@ export function DeleteAccountModal({ visible, onClose }: Props) {
             textColor={theme.colors.accent}
             style={styles.publicLinkButton}
             onPress={() => void handleOpenPublicPage()}
+            testID="account.delete.publicPage"
           >
             {COPY.deleteAccountPublicPageCta}
           </Button>

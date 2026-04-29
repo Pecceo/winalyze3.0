@@ -250,11 +250,16 @@ export function PredictionsScreen({ leagueId }: PredictionsScreenProps) {
   );
 
   if (!q.enabled) {
-    return <AppEmptyState title={lp('states.disabled', 'Feature temporaneamente disabilitata')} />;
+    return (
+      <AppEmptyState
+        title={lp('states.disabled', 'Feature temporaneamente disabilitata')}
+        testID="screen.league.predictions.disabled"
+      />
+    );
   }
 
   return (
-    <View style={styles.container}>
+    <View style={styles.container} testID="screen.league.predictions">
       <View style={styles.header}>
         <AppText variant="sectionTitle">
           {lp('header.title', 'Pronostici prossima giornata')}
@@ -369,9 +374,13 @@ export function PredictionsScreen({ leagueId }: PredictionsScreenProps) {
         isLoading={q.isLoading}
         error={q.error}
         isEmpty={q.fixtures.length === 0}
-        renderLoading={() => <LoadingState />}
+        renderLoading={() => (
+          <View testID="screen.league.predictions.loading">
+            <LoadingState />
+          </View>
+        )}
         renderError={(error) => (
-          <View style={styles.stateContainer}>
+          <View style={styles.stateContainer} testID="screen.league.predictions.error">
             <AppErrorState
               title={t('common.errorTitle', 'Errore')}
               subtitle={lp(
@@ -383,11 +392,12 @@ export function PredictionsScreen({ leagueId }: PredictionsScreenProps) {
                 void q.refetch();
               }}
               debugMessage={__DEV__ ? (error as Error)?.message : undefined}
+              retryTestID="predictions.error.retry"
             />
           </View>
         )}
         renderEmpty={() => (
-          <View style={styles.stateContainer}>
+          <View style={styles.stateContainer} testID="screen.league.predictions.empty">
             <AppEmptyState
               title={lp(
                 'states.emptyMatches',
@@ -407,6 +417,7 @@ export function PredictionsScreen({ leagueId }: PredictionsScreenProps) {
             void q.refetch();
           }}
           removeClippedSubviews={false}
+          testID="predictions.fixtureList"
         />
       </QueryState>
     </View>

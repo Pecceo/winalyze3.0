@@ -65,7 +65,7 @@ export function StandingsScreen({ leagueId, onNavigateTeam }: StandingsScreenPro
 
   if (!isLeaguesStandingsEnabled()) {
     return (
-      <View style={styles.container}>
+      <View style={styles.container} testID="screen.league.standings.disabled">
         <FeatureDisabledView
           title={st('disabled.title', 'Classifica non disponibile')}
           description={st('disabled.description', 'La classifica è temporaneamente disabilitata.')}
@@ -80,32 +80,33 @@ export function StandingsScreen({ leagueId, onNavigateTeam }: StandingsScreenPro
       error={s.error ?? null}
       isEmpty={!s.data || s.data.length === 0}
       renderLoading={() => (
-        <View style={styles.container}>
+        <View style={styles.container} testID="screen.league.standings.loading">
           <LoadingState />
         </View>
       )}
       renderError={(error) => (
-        <View style={styles.container}>
+        <View style={styles.container} testID="screen.league.standings.error">
           <AppErrorState
             title={t('common.errorTitle', 'Errore')}
             subtitle={
               typeof error === 'string'
                 ? error
-                : s.error ?? t('common.error', 'Si è verificato un errore')
+                : (s.error ?? t('common.error', 'Si è verificato un errore'))
             }
             onRetry={() => s.refetch()}
             retryLabel={t('common.retry', 'Riprova')}
             debugMessage={typeof error === 'string' ? error : undefined}
+            retryTestID="standings.error.retry"
           />
         </View>
       )}
       renderEmpty={() => (
-        <View style={styles.container}>
+        <View style={styles.container} testID="screen.league.standings.empty">
           <AppEmptyState title={st('empty', 'Nessun dato disponibile')} />
         </View>
       )}
     >
-      <View style={styles.container}>
+      <View style={styles.container} testID="screen.league.standings">
         <ViewModeToggle mode={s.viewMode} onChange={s.setViewMode} />
         <StandingsTable
           data={s.data}

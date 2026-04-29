@@ -94,7 +94,7 @@ export function WinAiScreen(): React.ReactElement {
 
   return (
     <AppBackground>
-      <SafeAreaView edges={['top']} style={SAFE_AREA_STYLE}>
+      <SafeAreaView edges={['top']} style={SAFE_AREA_STYLE} testID="screen.home.winai">
         <ScrollView contentContainerStyle={styles.content} testID="winai-scroll">
           <View style={styles.header}>
             <AppText variant="sectionTitle">WinAI</AppText>

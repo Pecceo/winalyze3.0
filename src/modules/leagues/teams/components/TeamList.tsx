@@ -53,22 +53,28 @@ export function TeamList({ teams, loading, error, onTeamPress, onRefresh }: Team
       isLoading={loading}
       error={error ?? null}
       isEmpty={!teams || teams.length === 0}
-      renderLoading={() => <LoadingState />}
+      renderLoading={() => (
+        <View testID="screen.league.teams.loading">
+          <LoadingState />
+        </View>
+      )}
       renderError={(err) => (
         <AppErrorState
           title={typeof err === 'string' ? err : (error ?? '')}
           onRetry={onRefresh}
           retryLabel={lt('retry', 'Riprova')}
           debugMessage={typeof err === 'string' ? err : undefined}
+          testID="screen.league.teams.error"
+          retryTestID="teams.error.retry"
         />
       )}
       renderEmpty={() => (
-        <View style={styles.emptyWrap}>
+        <View style={styles.emptyWrap} testID="screen.league.teams.empty">
           <AppEmptyState title={lt('empty', 'Nessuna squadra trovata')} />
         </View>
       )}
     >
-      <View style={styles.container}>
+      <View style={styles.container} testID="teams.list">
         <TeamsCarousel teams={teams} onTeamPress={onTeamPress} />
       </View>
     </QueryState>

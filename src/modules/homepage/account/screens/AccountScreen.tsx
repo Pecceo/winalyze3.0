@@ -277,27 +277,35 @@ export function AccountScreen(): React.JSX.Element {
       isLoading={profile.isLoading}
       error={profile.isError ? profile.error : null}
       isEmpty={!profile.data}
-      renderLoading={() => <LoadingState />}
+      renderLoading={() => (
+        <View testID="screen.account.loading">
+          <LoadingState />
+        </View>
+      )}
       getErrorConfig={(error) => ({
         title: COPY.errorTitle,
         subtitle: mapErrorToUserMessage((error as Error | null)?.message),
         onRetry: () => profile.refetch(),
         debugMessage: (error as Error | null)?.message,
+        retryTestID: 'account.error.retry',
+        testID: 'screen.account.error',
       })}
       empty={{
         title: COPY.emptyTitle,
         subtitle: COPY.emptySubtitle,
         actionLabel: COPY.emptyCta,
         onAction: () => profile.refetch(),
+        testID: 'screen.account.empty',
       }}
     >
-      <SafeAreaViewWithStyle edges={['top']} style={styles.safeArea}>
-        <View style={styles.topControls}>
+      <SafeAreaViewWithStyle edges={['top']} style={styles.safeArea} testID="screen.account">
+        <View style={styles.topControls} testID="account.topControls">
           <TouchableRipple
             onPress={handleBack}
             accessibilityRole="button"
             accessibilityLabel={COPY.back}
             style={styles.topButton}
+            testID="account.back"
           >
             <ArrowLeft size={28} color={theme.colors.textPrimary} />
           </TouchableRipple>
@@ -306,12 +314,13 @@ export function AccountScreen(): React.JSX.Element {
             accessibilityRole="button"
             accessibilityLabel={COPY.home}
             style={styles.topButton}
+            testID="account.home"
           >
             <Home size={28} color={theme.colors.textPrimary} />
           </TouchableRipple>
         </View>
 
-        <ScrollView contentContainerStyle={styles.content}>
+        <ScrollView contentContainerStyle={styles.content} testID="account.scroll">
           <ProfileHeaderCard email={profile.data?.email} username={profile.data?.username} />
 
           <Text variant="caption" style={styles.sectionLabel}>
@@ -333,6 +342,7 @@ export function AccountScreen(): React.JSX.Element {
             loading={savingPreferences}
             onPress={onSavePreferences}
             accessibilityLabel={COPY.preferencesSave}
+            testID="account.preferences.save"
           >
             {COPY.preferencesSave}
           </Button>
@@ -362,6 +372,7 @@ export function AccountScreen(): React.JSX.Element {
             labelStyle={styles.logoutText}
             onPress={onLogout}
             accessibilityLabel={COPY.logout}
+            testID="account.logout"
           >
             {COPY.logout}
           </Button>

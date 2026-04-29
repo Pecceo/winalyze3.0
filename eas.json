@@ -12,6 +12,20 @@
       "distribution": "internal",
       "channel": "staging"
     },
+    "e2e-test": {
+      "withoutCredentials": true,
+      "distribution": "internal",
+      "channel": "e2e-test",
+      "env": {
+        "SENTRY_DISABLE_AUTO_UPLOAD": "true"
+      },
+      "android": {
+        "buildType": "apk"
+      },
+      "ios": {
+        "simulator": true
+      }
+    },
     "production": {
       "channel": "production",
       "autoIncrement": true

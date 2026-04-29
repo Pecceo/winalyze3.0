@@ -46,6 +46,7 @@ export function PlayerFormTabScreen({ playerId, teamId, competitionScope }: Prop
           'disabledSuggestion',
           'Stiamo lavorando per abilitarla presto. Consulta le FAQ o riprova più tardi.',
         )}
+        testID="screen.player.form.disabled"
       />
     );
   }
@@ -85,6 +86,7 @@ export function PlayerFormTabScreen({ playerId, teamId, competitionScope }: Prop
           'missingTeamSuggestion',
           'Assicurati che il giocatore abbia una squadra associata.',
         )}
+        testID="screen.player.form.missingTeam"
       />
     );
   }
@@ -94,12 +96,17 @@ export function PlayerFormTabScreen({ playerId, teamId, competitionScope }: Prop
       isLoading={isLoading}
       error={isError ? error : null}
       isEmpty={matches.length === 0}
-      renderLoading={() => <LoadingState message={pf('loading', 'Caricamento forma...')} />}
+      renderLoading={() => (
+        <View testID="screen.player.form.loading">
+          <LoadingState message={pf('loading', 'Caricamento forma...')} />
+        </View>
+      )}
       renderError={() => (
         <AppErrorState
           title={pf('errorGeneric', 'Impossibile caricare la forma del giocatore')}
           subtitle={error?.message}
           debugMessage={error?.message}
+          testID="screen.player.form.error"
         />
       )}
       renderEmpty={() => {
@@ -111,11 +118,12 @@ export function PlayerFormTabScreen({ playerId, teamId, competitionScope }: Prop
               'emptyRecentSuggestion',
               'Suggerimento: prova a selezionare un’altra squadra o riprova più tardi.',
             )}
+            testID="screen.player.form.empty"
           />
         );
       }}
     >
-      <View style={styles.container}>
+      <View style={styles.container} testID="screen.player.form">
         <MatchesList
           matches={matches}
           teamId={teamId as string | number}

@@ -12,9 +12,15 @@ import { LeagueCard } from './LeagueCard';
 
 interface LeagueCarouselProps {
   leagues: League[];
+  testIDPrefix?: string;
 }
 
-export const LeagueCarousel = memo(function LeagueCarousel({ leagues }: LeagueCarouselProps) {
+const DEFAULT_TEST_ID_PREFIX = 'home.league.';
+
+export const LeagueCarousel = memo(function LeagueCarousel({
+  leagues,
+  testIDPrefix = DEFAULT_TEST_ID_PREFIX,
+}: LeagueCarouselProps) {
   const { layout } = useHomeTokens();
   const scrollX = useRef(new Animated.Value(0)).current;
 
@@ -67,6 +73,7 @@ export const LeagueCarousel = memo(function LeagueCarousel({ leagues }: LeagueCa
               logoUrl={item.logo ?? ''}
               color={item.color}
               size={layout.cardSize}
+              testID={`${testIDPrefix}${String(item.id)}`}
             />
           </Animated.View>
         );

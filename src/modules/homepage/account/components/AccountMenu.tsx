@@ -21,6 +21,13 @@ import { useAppTheme } from '@/core/theme';
 import { COPY } from '../constants';
 import type { AccountMenuItem } from '../types';
 
+const ACCOUNT_MENU_TEST_IDS: Partial<Record<AccountMenuItem['id'], string>> = {
+  'backup-codes': 'account.menu.backup-codes',
+  'change-email': 'account.menu.change-email',
+  'change-password': 'account.menu.change-password',
+  'delete-account': 'account.menu.delete-account',
+};
+
 export function AccountMenu({ items }: { items: AccountMenuItem[] }): React.JSX.Element {
   const theme = useAppTheme();
   const iconSize = Math.round(theme.fontSizes.md);
@@ -71,6 +78,7 @@ export function AccountMenu({ items }: { items: AccountMenuItem[] }): React.JSX.
                 }}
                 accessibilityRole="button"
                 accessibilityLabel={it.title}
+                testID={ACCOUNT_MENU_TEST_IDS[it.id] ?? `account.menu.${it.id}`}
                 titleStyle={[styles.title, isDeleteAccount ? styles.dangerTitle : null]}
                 descriptionStyle={styles.subtitle}
                 style={styles.row}

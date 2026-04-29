@@ -108,7 +108,12 @@ export function OfficialsTabScreen({ matchData, teams }: OfficialsTabScreenProps
     !shouldShowInitialLoader && !fatalError && formationsIsEmpty && unavailableIsEmpty;
 
   if (!enabled) {
-    return <AppEmptyState title={of('disabled', 'Funzione temporaneamente disabilitata')} />;
+    return (
+      <AppEmptyState
+        title={of('disabled', 'Funzione temporaneamente disabilitata')}
+        testID="screen.match.officials.disabled"
+      />
+    );
   }
   const onRetry = useCallback(() => {
     track('Match.PreMatch.Officials.Retry', { matchId: matchData.id });
@@ -149,20 +154,31 @@ export function OfficialsTabScreen({ matchData, teams }: OfficialsTabScreenProps
       error={fatalError ? new Error('match.officials') : null}
       isEmpty={isContentEmpty}
       renderLoading={() => (
-        <LoadingState message={of('loading.lineups', 'Caricamento formazioni...')} />
+        <View testID="screen.match.officials.loading">
+          <LoadingState message={of('loading.lineups', 'Caricamento formazioni...')} />
+        </View>
       )}
       renderError={() => (
         <AppErrorState
           title={of('error.generic', 'Si è verificato un errore')}
           onRetry={onRetry}
           retryLabel={of('retry', 'Riprova')}
+          retryTestID="match.officials.error.retry"
+          testID="screen.match.officials.error"
         />
       )}
       renderEmpty={() => (
-        <AppEmptyState title={of('empty', 'Dati non disponibili per questa partita')} />
+        <AppEmptyState
+          title={of('empty', 'Dati non disponibili per questa partita')}
+          testID="screen.match.officials.empty"
+        />
       )}
     >
-      <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.scrollContent}
+        testID="screen.match.officials"
+      >
         <View style={styles.container}>
           <OfficialFormationsCard
             isOfficialLineup={isOfficialLineup}

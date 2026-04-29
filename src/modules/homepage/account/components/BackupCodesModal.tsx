@@ -78,6 +78,7 @@ export function BackupCodesModal({ visible, onClose }: Props) {
           <Appbar.Action
             icon={() => <X size={closeIconSize} color={theme.colors.textPrimary} />}
             onPress={onClose}
+            testID="account.backupCodes.close"
           />
           <Appbar.Content title={COPY.backupCodesTitle} titleStyle={styles.title} />
         </Appbar.Header>
@@ -86,9 +87,9 @@ export function BackupCodesModal({ visible, onClose }: Props) {
           {COPY.backupCodesCaption}
         </Text>
 
-        <View style={styles.listContent}>
+        <View style={styles.listContent} testID="account.backupCodes.modal">
           {CODES.map((code, idx) => (
-            <View key={code}>
+            <View key={code} testID={`account.backupCodes.code.${idx}`}>
               <View style={styles.codeChip}>
                 <Text variant="label" style={styles.codeText}>
                   {code}
@@ -106,6 +107,7 @@ export function BackupCodesModal({ visible, onClose }: Props) {
           style={styles.regenButton}
           labelStyle={styles.regenLabel}
           onPress={() => undefined}
+          testID="account.backupCodes.regenerate"
         >
           {COPY.backupCodesRegenerateCta}
         </Button>

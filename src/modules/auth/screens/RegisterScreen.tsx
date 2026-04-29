@@ -230,6 +230,7 @@ export function RegisterScreen(): React.JSX.Element {
 
   return (
     <AuthShell
+      testID="screen.auth.register"
       footer={
         <Text variant="caption" style={styles.footerText}>
           {COPY.footerTerms}
@@ -263,6 +264,7 @@ export function RegisterScreen(): React.JSX.Element {
               autoCapitalize="none"
               textContentType="emailAddress"
               autoComplete="email"
+              testID="auth.register.emailInput"
               leftAccessory={<Mail size={18} color={theme.colors.textMuted} />}
             />
             <AuthTextField
@@ -276,6 +278,7 @@ export function RegisterScreen(): React.JSX.Element {
               autoCapitalize="none"
               textContentType="username"
               autoComplete="username"
+              testID="auth.register.usernameInput"
               leftAccessory={<User size={18} color={theme.colors.textMuted} />}
             />
             <Text variant="caption" style={styles.hint}>
@@ -290,6 +293,7 @@ export function RegisterScreen(): React.JSX.Element {
                 setShowBirthDatePicker(true);
               }}
               error={form.errors.birthDate}
+              testID="auth.register.birthDateSelect"
               leftAccessory={<Calendar size={18} color={theme.colors.textMuted} />}
               rightAccessory={<ChevronDown size={18} color={theme.colors.textMuted} />}
             />
@@ -298,6 +302,7 @@ export function RegisterScreen(): React.JSX.Element {
               placeholder={COPY.placeholderCountry}
               value={selectedCountry?.name ?? ''}
               error={form.errors.countryId}
+              testID="auth.register.countrySelect"
               onPress={() => {
                 form.clearSubmitError();
                 setShowCountryPicker(true);
@@ -316,9 +321,14 @@ export function RegisterScreen(): React.JSX.Element {
               secureTextEntry={!showPassword.value}
               textContentType="password"
               autoComplete="password"
+              testID="auth.register.passwordInput"
               leftAccessory={<Lock size={18} color={theme.colors.textMuted} />}
               rightAccessory={
-                <Pressable onPress={showPassword.toggle} accessibilityRole="button">
+                <Pressable
+                  onPress={showPassword.toggle}
+                  accessibilityRole="button"
+                  testID="auth.register.passwordVisibility"
+                >
                   {showPassword.value ? (
                     <EyeOff size={18} color={theme.colors.textMuted} />
                   ) : (
@@ -338,9 +348,14 @@ export function RegisterScreen(): React.JSX.Element {
               secureTextEntry={!showConfirmPassword.value}
               textContentType="password"
               autoComplete="password"
+              testID="auth.register.confirmPasswordInput"
               leftAccessory={<Lock size={18} color={theme.colors.textMuted} />}
               rightAccessory={
-                <Pressable onPress={showConfirmPassword.toggle} accessibilityRole="button">
+                <Pressable
+                  onPress={showConfirmPassword.toggle}
+                  accessibilityRole="button"
+                  testID="auth.register.confirmPasswordVisibility"
+                >
                   {showConfirmPassword.value ? (
                     <EyeOff size={18} color={theme.colors.textMuted} />
                   ) : (
@@ -367,12 +382,13 @@ export function RegisterScreen(): React.JSX.Element {
               onPress={form.handleSubmit}
               loading={form.isSubmitting}
               disabled={!form.isTouched || !legalConsentAccepted}
+              testID="auth.register.submit"
             />
             <View style={styles.footerRow}>
               <Text variant="caption" style={styles.footerHint}>
                 {COPY.registerHaveAccount}
               </Text>
-              <Pressable onPress={() => router.back()}>
+              <Pressable onPress={() => router.back()} testID="auth.register.loginLink">
                 <Text variant="caption" style={styles.linkStrong}>
                   {COPY.registerGoLogin}
                 </Text>

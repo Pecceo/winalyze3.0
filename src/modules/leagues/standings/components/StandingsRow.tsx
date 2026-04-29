@@ -125,7 +125,7 @@ function StandingsRowInner({ item, index, onPress, viewMode, layout }: Standings
       style={styles.bodyRow}
       onPress={() => onPress(item.team_id)}
     >
-      <View style={styles.rowContent}>
+      <View style={styles.rowContent} testID={`standings.row.${item.team_id}`}>
         <Text style={[styles.cellRank, styles.cellRankMuted]}>{index + 1}</Text>
         <View style={styles.teamRow}>
           <Image

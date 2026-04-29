@@ -15,6 +15,7 @@ type AuthSelectFieldProps = {
   leftAccessory?: React.ReactNode;
   rightAccessory?: React.ReactNode;
   accessibilityLabel?: string;
+  testID?: string;
 };
 
 export function AuthSelectField({
@@ -26,6 +27,7 @@ export function AuthSelectField({
   leftAccessory,
   rightAccessory,
   accessibilityLabel,
+  testID,
 }: AuthSelectFieldProps): React.JSX.Element {
   const theme = useAppTheme();
   const styles = StyleSheet.create({
@@ -78,6 +80,7 @@ export function AuthSelectField({
         onPress={onPress}
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel ?? label}
+        testID={testID}
         style={({ pressed }) => [styles.inputWrap, pressed && styles.pressed]}
       >
         {leftAccessory ? <View style={styles.accessoryLeft}>{leftAccessory}</View> : null}

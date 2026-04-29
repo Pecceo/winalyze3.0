@@ -2,6 +2,7 @@
 // Descrizione: Orchestratore schermata Analysis pre-match (statistics/classic).
 
 import React from 'react';
+import { StyleSheet, View } from 'react-native';
 
 import { isMatchPreMatchClassicMarketsEnabled } from '@/core/flags';
 import type { MarketFamily } from '@/shared/markets/types';
@@ -10,6 +11,12 @@ import { registerMatchAnalysisI18n } from '../i18n/register';
 import type { Team } from '../types';
 import { ClassicAnalysisView } from '../views/ClassicAnalysisView';
 import { StatisticsAnalysisView } from '../views/StatisticsAnalysisView';
+
+const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+  },
+});
 
 export type PreMatchAnalysisScreenProps = {
   homeTeam: Team;
@@ -29,13 +36,19 @@ export function PreMatchAnalysisScreen(props: PreMatchAnalysisScreenProps) {
   };
 
   if (requestedFamily === 'classic' && classicEnabled) {
-    return <ClassicAnalysisView {...viewProps} />;
+    return (
+      <View style={styles.screen} testID="screen.match.analysis">
+        <ClassicAnalysisView {...viewProps} />
+      </View>
+    );
   }
 
   return (
-    <StatisticsAnalysisView
-      {...viewProps}
-      showClassicFallbackNotice={requestedFamily === 'classic' && !classicEnabled}
-    />
+    <View style={styles.screen} testID="screen.match.analysis">
+      <StatisticsAnalysisView
+        {...viewProps}
+        showClassicFallbackNotice={requestedFamily === 'classic' && !classicEnabled}
+      />
+    </View>
   );
 }

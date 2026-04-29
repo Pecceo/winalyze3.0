@@ -51,13 +51,14 @@ export function AccountRoute(): React.JSX.Element {
 
   if (!isAccountEnabled()) {
     return (
-      <View style={styles.disabledContainer}>
+      <View style={styles.disabledContainer} testID="screen.account.disabled">
         <Text style={styles.disabledText}>{COPY.disabled}</Text>
         <TouchableOpacity
           onPress={handleBack}
           accessibilityRole="button"
           accessibilityLabel={COPY.back}
           accessibilityHint="Torna alla schermata precedente"
+          testID="account.disabled.back"
         >
           <Text style={styles.backText}>{COPY.back}</Text>
         </TouchableOpacity>

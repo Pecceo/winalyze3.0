@@ -180,7 +180,9 @@ export function MatchCard({ item, teamId, onPress }: Props) {
         onPress={handlePress}
         disabled={!onPress}
         accessibilityRole="button"
+        accessibilityLabel={`${opponent.name ?? pf('unknownTeam', 'Sconosciuto')} ${ratingLabel}`}
         style={styles.touchable}
+        testID={`player.form.match.${item.id}`}
       >
         {content}
       </TouchableRipple>

@@ -1,0 +1,16 @@
+appId: com.tempo.testtempo
+name: P0 01 Auth Gate Smoke
+tags:
+  - p0
+  - smoke
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: 'WinAlyze'
+    timeout: 20000
+- extendedWaitUntil:
+    visible: 'Bentornato'
+    timeout: 20000
+- assertVisible: 'Accedi per continuare'
+- assertVisible: 'Accedi'

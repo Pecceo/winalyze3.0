@@ -154,7 +154,11 @@ export function TeamStatisticsTabScreen({ teamId, competitionScope }: TeamStatis
       isLoading={isLoading}
       error={error ?? null}
       isEmpty={false}
-      renderLoading={() => <LoadingState variant="table" />}
+      renderLoading={() => (
+        <View testID="screen.team.statistics.loading">
+          <LoadingState variant="table" />
+        </View>
+      )}
       renderError={(err) => (
         <AppErrorState
           title={ts('error', 'Si è verificato un errore')}
@@ -162,6 +166,8 @@ export function TeamStatisticsTabScreen({ teamId, competitionScope }: TeamStatis
           onRetry={() => refetchStats()}
           retryLabel={ts('retry', 'Riprova')}
           debugMessage={(err as Error)?.message}
+          retryTestID="team.statistics.error.retry"
+          testID="screen.team.statistics.error"
         />
       )}
     >
@@ -169,6 +175,7 @@ export function TeamStatisticsTabScreen({ teamId, competitionScope }: TeamStatis
         style={styles.container}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
+        testID="screen.team.statistics"
       >
         <Text style={styles.title}>{ts('title', 'Statistiche Squadra')}</Text>
         <FiltersToggle value={filter} onChange={setFilter} />
@@ -182,7 +189,9 @@ export function TeamStatisticsTabScreen({ teamId, competitionScope }: TeamStatis
         </View>
         <View style={styles.heatmapWrap}>
           {heatmapLoading ? (
-            <LoadingState variant="heatmap" />
+            <View testID="team.statistics.heatmap.loading">
+              <LoadingState variant="heatmap" />
+            </View>
           ) : (
             <Heatmap
               width={fieldWidth}

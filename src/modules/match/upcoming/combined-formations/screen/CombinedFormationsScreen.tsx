@@ -67,7 +67,7 @@ export const CombinedFormationsScreen: React.FC<CombinedFormationsScreenProps> =
 
   if (!enabled) {
     return (
-      <View style={styles.disabledWrap}>
+      <View style={styles.disabledWrap} testID="screen.match.combinedFormations.disabled">
         <Text style={styles.disabledText}>{cf('disabled', 'Funzionalità disabilitata')}</Text>
       </View>
     );
@@ -78,20 +78,31 @@ export const CombinedFormationsScreen: React.FC<CombinedFormationsScreenProps> =
       isLoading={loading}
       error={error ?? null}
       isEmpty={isEmpty || !hasData}
-      renderLoading={() => <LoadingState />}
+      renderLoading={() => (
+        <View testID="screen.match.combinedFormations.loading">
+          <LoadingState />
+        </View>
+      )}
       renderError={() => (
         <AppErrorState
+          testID="screen.match.combinedFormations.error"
           title={
             typeof error === 'string' ? error : cf('error.generic', 'Si è verificato un errore')
           }
         />
       )}
-      renderEmpty={() => <AppEmptyState title={cf('empty', 'Nessun dato disponibile')} />}
+      renderEmpty={() => (
+        <AppEmptyState
+          title={cf('empty', 'Nessun dato disponibile')}
+          testID="screen.match.combinedFormations.empty"
+        />
+      )}
     >
-      <SafeAreaView style={styles.safeArea}>
+      <SafeAreaView style={styles.safeArea} testID="screen.match.combinedFormations">
         <ScrollView
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
+          testID="match.combinedFormations.scroll"
         >
           {!statsReady || !hasStatsData ? (
             <View style={styles.infoBar}>

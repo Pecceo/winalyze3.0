@@ -68,7 +68,12 @@ export function MatchStatisticsTabScreen({ fixtureId }: { fixtureId: string | nu
   }, [fixtureId, isEnabled]);
 
   if (!isEnabled) {
-    return <AppEmptyState title={ms('empty', 'Nessuna statistica disponibile')} />;
+    return (
+      <AppEmptyState
+        title={ms('empty', 'Nessuna statistica disponibile')}
+        testID="screen.match.statistics.disabled"
+      />
+    );
   }
 
   // Effetti (useEffect)
@@ -113,18 +118,28 @@ export function MatchStatisticsTabScreen({ fixtureId }: { fixtureId: string | nu
       isLoading={isLoading}
       error={isError ? error : null}
       isEmpty={status === 'empty'}
-      renderLoading={() => <LoadingState />}
+      renderLoading={() => (
+        <View testID="screen.match.statistics.loading">
+          <LoadingState />
+        </View>
+      )}
       renderError={() => (
         <AppErrorState
           title={ms('error.generic', 'Si e verificato un errore')}
           onRetry={refetch}
           retryLabel={ms('retry', 'Riprova')}
           retryTestID="match-statistics-retry"
+          testID="screen.match.statistics.error"
         />
       )}
-      renderEmpty={() => <AppEmptyState title={ms('empty', 'Nessuna statistica disponibile')} />}
+      renderEmpty={() => (
+        <AppEmptyState
+          title={ms('empty', 'Nessuna statistica disponibile')}
+          testID="screen.match.statistics.empty"
+        />
+      )}
     >
-      <View style={styles.container}>
+      <View style={styles.container} testID="screen.match.statistics">
         <View style={styles.headerSpacer} />
 
         <StatsList data={stats} />

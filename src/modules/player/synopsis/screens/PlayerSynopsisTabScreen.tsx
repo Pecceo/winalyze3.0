@@ -57,7 +57,12 @@ export function PlayerSynopsisTabScreen({
   // Stato e variabili locali — Feature flag
   if (!isPlayerSynopsisEnabled()) {
     track('Player.Synopsis.Disabled');
-    return <AppEmptyState title={psy('empty.disabled', 'Funzione non disponibile')} />;
+    return (
+      <AppEmptyState
+        title={psy('empty.disabled', 'Funzione non disponibile')}
+        testID="screen.player.synopsis.disabled"
+      />
+    );
   }
 
   // Route guard/param validation (locale alla screen)
@@ -65,7 +70,12 @@ export function PlayerSynopsisTabScreen({
   if (!parsed.success) {
     logger.warn('PlayerSynopsisTabScreen: invalid params', { issues: parsed.error.issues });
     track('Player.Synopsis.InvalidParams');
-    return <AppEmptyState title={psy('empty.generic', 'Nessun elemento disponibile.')} />;
+    return (
+      <AppEmptyState
+        title={psy('empty.generic', 'Nessun elemento disponibile.')}
+        testID="screen.player.synopsis.invalid"
+      />
+    );
   }
 
   const normalizedPlayerId = String(parsed.data.playerId);
@@ -218,7 +228,11 @@ export function PlayerSynopsisTabScreen({
       error={isError ? error : null}
       isEmpty={isEmpty}
       renderLoading={() => (
-        <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+        <ScrollView
+          style={styles.container}
+          contentContainerStyle={styles.content}
+          testID="screen.player.synopsis.loading"
+        >
           <SeasonSummaryCard stats={null} isLoading />
           <StatsCardsSkeleton />
           <SuperpowersList
@@ -239,13 +253,23 @@ export function PlayerSynopsisTabScreen({
         </ScrollView>
       )}
       renderError={() => (
-        <AppErrorState title={psy('error.generic', 'Si è verificato un errore')} />
+        <AppErrorState
+          title={psy('error.generic', 'Si è verificato un errore')}
+          testID="screen.player.synopsis.error"
+        />
       )}
       renderEmpty={() => (
-        <AppEmptyState title={psy('empty.generic', 'Nessun elemento disponibile.')} />
+        <AppEmptyState
+          title={psy('empty.generic', 'Nessun elemento disponibile.')}
+          testID="screen.player.synopsis.empty"
+        />
       )}
     >
-      <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+      <ScrollView
+        style={styles.container}
+        contentContainerStyle={styles.content}
+        testID="screen.player.synopsis"
+      >
         <SeasonSummaryCard stats={seasonStats.data ?? null} isLoading={seasonStats.isLoading} />
 
         {/* Stats cards con fallback locale */}

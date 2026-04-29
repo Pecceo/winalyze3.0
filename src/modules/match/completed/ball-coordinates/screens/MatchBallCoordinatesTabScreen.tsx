@@ -74,7 +74,7 @@ export function MatchBallCoordinatesTabScreen({
 
   if (!enabled) {
     return (
-      <View style={paddedContainerStyle}>
+      <View style={paddedContainerStyle} testID="screen.match.coordinates.disabled">
         <AppEmptyState
           title={bc('disabled')}
           subtitle={bc('disabledSubtitle', 'Funzione in arrivo')}
@@ -118,29 +118,34 @@ export function MatchBallCoordinatesTabScreen({
       error={isError ? new Error('match.ballCoordinates') : null}
       isEmpty={isEmptyState}
       renderLoading={() => (
-        <View style={paddedContainerStyle}>
+        <View style={paddedContainerStyle} testID="screen.match.coordinates.loading">
           <LoadingState label={bc('loading')} />
         </View>
       )}
       renderError={() => (
-        <View style={paddedContainerStyle}>
-          <AppErrorState title={bc('error.generic')} subtitle={bc('error.tryAgain', '')} />
+        <View style={paddedContainerStyle} testID="screen.match.coordinates.error">
+          <AppErrorState
+            title={bc('error.generic')}
+            subtitle={bc('error.tryAgain', '')}
+            testID="match.coordinates.error.state"
+          />
         </View>
       )}
       renderEmpty={() => (
-        <View style={paddedContainerStyle}>
+        <View style={paddedContainerStyle} testID="screen.match.coordinates.empty">
           {tableMissing ? (
             <AppEmptyState
               title={bc('tableMissing.title')}
               subtitle={bc('tableMissing.subtitle', '')}
+              testID="match.coordinates.tableMissing"
             />
           ) : (
-            <AppEmptyState title={bc('empty')} />
+            <AppEmptyState title={bc('empty')} testID="match.coordinates.empty" />
           )}
         </View>
       )}
     >
-      <ScrollView contentContainerStyle={paddedContainerStyle}>
+      <ScrollView contentContainerStyle={paddedContainerStyle} testID="screen.match.coordinates">
         <TeamFilterChips
           filter={filter}
           onChange={setFilter}

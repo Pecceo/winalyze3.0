@@ -199,7 +199,7 @@ export function HomeScreen() {
         </View>
         <View style={favoritesWrapStyle}>
           {favoriteLeagues.length > 0 ? (
-            <LeagueCarousel leagues={favoriteLeagues} />
+            <LeagueCarousel leagues={favoriteLeagues} testIDPrefix="home.favoriteLeague." />
           ) : (
             <View style={horizontalPaddingStyle}>
               <Text style={favoritesEmptyTextStyle}>
@@ -224,10 +224,11 @@ export function HomeScreen() {
   };
 
   return (
-    <View style={styles.screen}>
+    <View style={styles.screen} testID="screen.home.leagues">
       <ScrollView
         contentContainerStyle={contentContainerStyle}
         showsVerticalScrollIndicator={false}
+        testID="home.leagues.scroll"
       >
         <HomeHeader />
 

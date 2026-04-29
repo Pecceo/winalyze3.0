@@ -50,6 +50,7 @@ export function LegalLinksCard() {
           titleStyle={styles.title}
           descriptionStyle={styles.subtitle}
           style={styles.row}
+          testID="account.legal.terms"
           right={() => <ChevronRight size={iconSize} color={theme.colors.textSecondary} />}
         />
         <View style={styles.divider} />
@@ -61,6 +62,7 @@ export function LegalLinksCard() {
           titleStyle={styles.title}
           descriptionStyle={styles.subtitle}
           style={styles.row}
+          testID="account.legal.privacy"
           right={() => <ChevronRight size={iconSize} color={theme.colors.textSecondary} />}
         />
         <View style={styles.divider} />
@@ -72,6 +74,7 @@ export function LegalLinksCard() {
           titleStyle={styles.title}
           descriptionStyle={styles.subtitle}
           style={styles.row}
+          testID="account.legal.responsible"
           right={() => <ChevronRight size={iconSize} color={theme.colors.textSecondary} />}
         />
       </View>

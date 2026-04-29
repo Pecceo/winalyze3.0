@@ -186,7 +186,9 @@ export function MatchItem({
     <TouchableRipple
       onPress={() => router.push(`/match/${match.id}`)}
       accessibilityRole="button"
+      accessibilityLabel={`${opponent.name} ${scoreLabel}`}
       style={styles.touchable}
+      testID={`team.matches.card.${match.id}`}
     >
       {content}
     </TouchableRipple>

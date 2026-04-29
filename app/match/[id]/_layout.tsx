@@ -138,8 +138,8 @@ export default function MatchDetailLayout() {
 
   if (loading) {
     return (
-      <View style={styles.root}>
-        <View style={styles.center}>
+      <View style={styles.root} testID="screen.match.loading">
+        <View style={styles.center} testID="match.loading.content">
           <ActivityIndicator size="large" color={theme.colors.accent} />
           <Text style={styles.loadingText}>Caricamento partita...</Text>
         </View>
@@ -149,12 +149,16 @@ export default function MatchDetailLayout() {
 
   if (error || !matchData) {
     return (
-      <View style={styles.root}>
-        <View style={styles.center}>
+      <View style={styles.root} testID="screen.match.error">
+        <View style={styles.center} testID="match.error.content">
           <Text style={styles.errorText}>
             {error || 'Nessun dato disponibile per questa partita'}
           </Text>
-          <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
+          <TouchableOpacity
+            style={styles.backButton}
+            onPress={() => router.back()}
+            testID="match.error.back"
+          >
             <Text style={styles.backButtonText}>Torna Indietro</Text>
           </TouchableOpacity>
         </View>
@@ -163,7 +167,7 @@ export default function MatchDetailLayout() {
   }
 
   return (
-    <View style={styles.root}>
+    <View style={styles.root} testID="screen.match">
       <MatchProvider
         value={{
           matchId: String(matchId ?? ''),
@@ -177,7 +181,7 @@ export default function MatchDetailLayout() {
         }}
       >
         <MatchHeader />
-        <View style={styles.flex}>
+        <View style={styles.flex} testID="screen.match.content">
           <Slot />
         </View>
         <MarketFamilyPickerModal

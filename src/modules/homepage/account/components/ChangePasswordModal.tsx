@@ -65,11 +65,12 @@ export function ChangePasswordModal({ visible, onClose }: Props) {
           <Appbar.Action
             icon={() => <X size={closeIconSize} color={theme.colors.textPrimary} />}
             onPress={onClose}
+            testID="account.changePassword.close"
           />
           <Appbar.Content title={COPY.changePasswordTitle} titleStyle={styles.title} />
         </Appbar.Header>
 
-        <View style={styles.form}>
+        <View style={styles.form} testID="account.changePassword.modal">
           {error ? (
             <Text variant="caption" style={styles.errorText}>
               {error}

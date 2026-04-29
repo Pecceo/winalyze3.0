@@ -589,11 +589,12 @@ export function ResearchScreen({ leagueId, seasonId }: ResearchScreenProps) {
   };
 
   return (
-    <View style={styles.container}>
+    <View style={styles.container} testID="screen.league.research">
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.content}
         scrollEnabled={hasSearched && !isDraggingSlider}
+        testID="league.research.scroll"
       >
         <ScrollView
           horizontal
@@ -612,6 +613,7 @@ export function ResearchScreen({ leagueId, seasonId }: ResearchScreenProps) {
                 accessibilityLabel={label}
                 onPress={() => onSelectCategory(cat.id)}
                 style={[styles.categoryTab, selected ? styles.categoryTabActive : null]}
+                testID={`league.research.category.${cat.id}`}
               >
                 <Text
                   style={[styles.categoryLabel, selected ? styles.categoryLabelActive : null]}
@@ -643,6 +645,7 @@ export function ResearchScreen({ leagueId, seasonId }: ResearchScreenProps) {
                     style={[styles.positionButton, selected ? styles.positionButtonSelected : null]}
                     labelStyle={styles.positionButtonLabel}
                     textColor={theme.colors.white}
+                    testID={`league.research.position.${pos.id}`}
                   >
                     {lr(pos.labelKey, pos.fallback)}
                   </Button>
@@ -688,13 +691,17 @@ export function ResearchScreen({ leagueId, seasonId }: ResearchScreenProps) {
           contentStyle={styles.searchButtonContent}
           labelStyle={styles.buttonLabel}
           textColor={theme.colors.white}
+          testID="league.research.search"
         >
           {lr('searchButton', 'Ricerca')}
         </Button>
 
         {hasSearched ? (
           isLoading ? (
-            <AppEmptyState title={lr('loadingTitle', 'Ricerca in corso')} />
+            <AppEmptyState
+              title={lr('loadingTitle', 'Ricerca in corso')}
+              testID="screen.league.research.loading"
+            />
           ) : isError ? (
             <AppErrorState
               title={lr('errorTitle', 'Errore')}
@@ -703,6 +710,8 @@ export function ResearchScreen({ leagueId, seasonId }: ResearchScreenProps) {
               }
               onRetry={() => searchQuery.refetch()}
               retryLabel={lr('retryLabel', 'Riprova')}
+              retryTestID="league.research.error.retry"
+              testID="screen.league.research.error"
             />
           ) : results.length ? (
             <>
@@ -725,7 +734,11 @@ export function ResearchScreen({ leagueId, seasonId }: ResearchScreenProps) {
                       ))}
                     </View>
                     {results.map((row) => (
-                      <View key={row.id} style={styles.tableRow}>
+                      <View
+                        key={row.id}
+                        style={styles.tableRow}
+                        testID={`league.research.player.${row.player.id}`}
+                      >
                         <View style={[styles.tableCell, { width: TABLE_COLUMNS[0].width }]}>
                           <View style={styles.playerCell}>
                             <View style={styles.playerAvatarWrap}>
@@ -773,6 +786,7 @@ export function ResearchScreen({ leagueId, seasonId }: ResearchScreenProps) {
             <AppEmptyState
               title={lr('emptyTitle', 'Nessun risultato')}
               subtitle={lr('emptySubtitle', 'Regola i filtri e riprova.')}
+              testID="screen.league.research.empty"
             />
           )
         ) : null}

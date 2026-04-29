@@ -75,6 +75,7 @@ export function BiometricAccessCard({ available, enabled, loading = false, onCha
           color={theme.colors.accent}
           disabled={!available || loading}
           accessibilityLabel={COPY.biometricTitle}
+          testID="account.biometric.toggle"
         />
       </View>
     </Surface>

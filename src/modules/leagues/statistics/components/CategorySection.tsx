@@ -34,6 +34,7 @@ export function CategorySection({
   onRetry,
   emptyTitle,
   emptySubtitle,
+  testID,
 }: {
   title: string;
   mode: StatisticsMode;
@@ -49,6 +50,7 @@ export function CategorySection({
   onRetry?: () => void;
   emptyTitle?: string | undefined;
   emptySubtitle?: string | undefined;
+  testID?: string | undefined;
 }) {
   const theme = useAppTheme();
   const styles = useMemo(() => {
@@ -106,7 +108,7 @@ export function CategorySection({
   const list = expanded ? expandedItems : items;
 
   return (
-    <View style={styles.container}>
+    <View style={styles.container} testID={testID}>
       <Text style={styles.header}>{title}</Text>
       {loading ? (
         // Skeleton semplice: tre righe placeholder
@@ -139,6 +141,7 @@ export function CategorySection({
               index={i}
               valueLabel={format(p.value)}
               onPress={onNavigateItem}
+              testID={`league.statistics.team.${p.id}`}
             />
           ) : (
             <PlayerRow
@@ -147,6 +150,7 @@ export function CategorySection({
               index={i}
               valueLabel={format(p.value)}
               onPress={onNavigateItem}
+              testID={`league.statistics.player.${p.id}`}
             />
           ),
         )
@@ -174,6 +178,7 @@ export function CategorySection({
             textColor={theme.colors.textPrimary}
             labelStyle={styles.moreBtn}
             style={styles.moreButton}
+            testID={testID ? `${testID}.toggle` : undefined}
           >
             {expanded ? ls('less', 'Mostra Meno') : ls('more', 'Mostra Altro')}
           </Button>

@@ -20,6 +20,7 @@ export type AuthTextFieldProps = {
   leftAccessory?: React.ReactNode;
   rightAccessory?: React.ReactNode;
   accessibilityLabel?: string;
+  testID?: string;
   textContentType?: 'emailAddress' | 'password' | 'username' | 'none';
   autoComplete?: 'email' | 'password' | 'username' | 'off';
 };
@@ -38,6 +39,7 @@ export function AuthTextField({
   leftAccessory,
   rightAccessory,
   accessibilityLabel,
+  testID,
   textContentType,
   autoComplete,
 }: AuthTextFieldProps): React.JSX.Element {
@@ -97,6 +99,7 @@ export function AuthTextField({
           autoCapitalize={autoCapitalize}
           secureTextEntry={secureTextEntry}
           accessibilityLabel={accessibilityLabel ?? label}
+          testID={testID}
           textContentType={textContentType}
           autoComplete={autoComplete}
         />

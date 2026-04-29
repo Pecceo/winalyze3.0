@@ -64,7 +64,12 @@ export function LoadingState() {
   }, [theme]);
 
   return (
-    <View style={styles.container} accessibilityRole="progressbar" accessibilityLabel={COPY.loading}>
+    <View
+      style={styles.container}
+      accessibilityRole="progressbar"
+      accessibilityLabel={COPY.loading}
+      testID="account.loading"
+    >
       <View style={styles.titleLine} />
       <View style={styles.headerWrap}>
         <View style={styles.headerLine} />

@@ -244,8 +244,8 @@ Stati ammessi:
 | Bundle                                                  | Stato      | Owner thread | Ultimo aggiornamento | Note                                                                                                                                     |
 | ------------------------------------------------------- | ---------- | ------------ | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | E2E-BUNDLE-01 Legacy E2E Reset And Tool Decision        | Completato | Codex        | 2026-04-28           | Rimossi script/config/test Detox e devDependency; lint/typecheck verdi. Follow-up: riallineare riferimenti storici fuori scope se serve. |
-| E2E-BUNDLE-02 E2E Harness And First Smoke               | Da fare    | -            | 2026-04-28           | Dipende dalla chiusura del reset legacy o da una decisione esplicita sul tool.                                                           |
-| E2E-BUNDLE-03 Selector Contract                         | Da fare    | -            | 2026-04-28           | Deve precedere i flow P0 fragili.                                                                                                        |
+| E2E-BUNDLE-02 E2E Harness And First Smoke               | Completato | Codex        | 2026-04-28           | Harness Maestro e primo smoke auth gate completati; runtime env Expo per build installabili sbloccato con approvazione esplicita.        |
+| E2E-BUNDLE-03 Selector Contract                         | Completato | Codex        | 2026-04-28           | Registry selettori P0 e testID critici completati su auth/home/detail/account; typecheck, lint/test mirati e audit registry verdi.       |
 | E2E-BUNDLE-04 E2E Data And Account Contract             | Da fare    | -            | 2026-04-28           | Richiede decisione su staging/account/dataset E2E.                                                                                       |
 | E2E-BUNDLE-05 Auth And Session Flows                    | Da fare    | -            | 2026-04-28           | Dipende da harness, selettori auth e account E2E.                                                                                        |
 | E2E-BUNDLE-06 Homepage Discovery And Shell              | Da fare    | -            | 2026-04-28           | Dipende da harness, login stabile e seed discovery.                                                                                      |
@@ -254,7 +254,7 @@ Stati ammessi:
 | E2E-BUNDLE-09 Team Player Account Details               | Da fare    | -            | 2026-04-28           | Dipende da entita' team/player seedate e account non distruttivo.                                                                        |
 | E2E-BUNDLE-10 Release Gate, Reports And Flake Hardening | Da fare    | -            | 2026-04-28           | Deve arrivare solo dopo P0 stabili.                                                                                                      |
 
-Prossimo bundle consigliato: `E2E-BUNDLE-02 E2E Harness And First Smoke`.
+Prossimo bundle consigliato: `E2E-BUNDLE-04 E2E Data And Account Contract`, per definire staging/account/dataset E2E prima di aggiungere flow piu' profondi.
 
 ## Bundle proposti
 
@@ -325,6 +325,14 @@ Validation:
 
 Completion rule: primo smoke ripetibile due volte di fila senza cambiare codice.
 
+Thread note 2026-04-28:
+
+- Changes: creati `.maestro/p0-01-auth-gate.yml` e `.maestro/README.md`; aggiunto `npm run e2e:smoke:android`; aggiunto profilo EAS `e2e-test` con APK Android e `SENTRY_DISABLE_AUTO_UPLOAD=true` per non richiedere credenziali Sentry nei build di smoke; aggiunto `app.config.js` per esporre al runtime Expo solo le env pubbliche necessarie alle build installabili, dopo approvazione esplicita dell'utente per uscire dallo scope iniziale del bundle.
+- Static validation: JSON parse di `package.json`/`eas.json` ok; `app.config.js` preserva `extra.router` e include le env pubbliche disponibili senza stampare segreti; `npx expo config --type public --json` ok; package scan conferma nessun ritorno di script/config Detox legacy.
+- Android validation: `npm run android:doctor` trova Java, SDK, adb, emulator e AVD `detox_api35`; `:app:assembleRelease` passa con `SENTRY_DISABLE_AUTO_UPLOAD=true`; APK release locale firmato temporaneamente con debug keystore, verificato e installato con `adb install` su emulator.
+- E2E validation: Maestro CLI 2.5.0 scaricata in `.tmp` per il run locale; `npm run e2e:smoke:android` passa due volte di fila senza cambiare codice, verificando `WinAlyze`, `Bentornato`, `Accedi per continuare` e `Accedi` sull'auth gate.
+- Final status: `Completato`. Follow-up: iniziare `E2E-BUNDLE-03 Selector Contract` prima di aggiungere flow P0 piu' profondi o dipendenti da testi tradotti.
+
 ### E2E-BUNDLE-03 Selector Contract
 
 Goal: rendere testabili le superfici P0 senza legare i flow ai testi tradotti.
@@ -355,6 +363,11 @@ Validation:
 - ispezione manuale con Maestro Studio o equivalente.
 
 Completion rule: ogni flow P0 pianificato ha selettori sufficienti per evitare tap/click fragili su copy.
+
+- Implementation: aggiunto `docs/codex/e2e-selector-contract.md` come registry P0 e stabilizzati root screen, tab, CTA/list-item e stati loading/error/empty/disabled per auth, homepage, league, match, team, player e account.
+- Validation: `npm run typecheck`; `npm run module:lint -- homepage-home homepage-account leagues-quotes`; lint scoped precedente su homepage, leagues, match, team e player P0; `npm run module:test -- homepage-home`; `npm run module:test -- leagues-quotes`; `npm run module:test -- leagues-standings`; `npm run module:test -- team-matches`; `npm run module:test -- player-form`; Jest diretto per account menu/modal e team roster; audit statico registry su 169 selettori/prefissi; `git diff --check` senza errori, solo warning CRLF Windows.
+- Notes: `npm run module:test -- homepage-account` resta coperto dall'esenzione gia' esistente del module runner per drift mock/import fuori scope; `npm run module:test -- team-roster` ha un bug di quoting Windows del runner, coperto con `npx jest --config jest.config.cjs --runInBand src/modules/team/roster/__tests__ src/modules/team/roster/tests`.
+- Final status: `Completato`. Follow-up: iniziare `E2E-BUNDLE-04 E2E Data And Account Contract`; servono decisioni esplicite su staging/account/dataset prima di scrivere flow che dipendono da dati reali.
 
 ### E2E-BUNDLE-04 E2E Data And Account Contract
 

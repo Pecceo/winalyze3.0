@@ -109,6 +109,7 @@ export const SearchResultsList = memo(function SearchResultsList({
           descriptionNumberOfLines={2}
           onPress={() => onPressItem(item)}
           style={styles.resultItem}
+          testID={`home.searchResult.${item.type}.${item.id}`}
           left={() => (
             <View style={styles.resultImageWrap}>
               {item.type === 'player' ? (

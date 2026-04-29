@@ -144,7 +144,7 @@ export default function TeamDetailLayout() {
 
   if (loading) {
     return (
-      <View style={[styles.root, styles.centered]}>
+      <View style={[styles.root, styles.centered]} testID="screen.team.loading">
         <ActivityIndicator size="large" color={theme.colors.info} />
         <Text style={styles.loadingText}>{td('layout.loadingTeam', 'Caricamento squadra...')}</Text>
       </View>
@@ -153,9 +153,13 @@ export default function TeamDetailLayout() {
 
   if (error) {
     return (
-      <View style={[styles.root, styles.centered]}>
+      <View style={[styles.root, styles.centered]} testID="screen.team.error">
         <Text style={styles.errorText}>{error}</Text>
-        <TouchableOpacity style={styles.primaryBtn} onPress={() => fetchTeamData()}>
+        <TouchableOpacity
+          style={styles.primaryBtn}
+          onPress={() => fetchTeamData()}
+          testID="team.error.retry"
+        >
           <Text style={styles.primaryBtnText}>{td('layout.retry', 'Riprova')}</Text>
         </TouchableOpacity>
       </View>
@@ -164,11 +168,15 @@ export default function TeamDetailLayout() {
 
   if (!teamData) {
     return (
-      <View style={[styles.root, styles.centered]}>
+      <View style={[styles.root, styles.centered]} testID="screen.team.empty">
         <Text style={styles.mutedText}>
           {td('layout.noData', 'Nessun dato disponibile per questa squadra')}
         </Text>
-        <TouchableOpacity style={styles.primaryBtn} onPress={() => router.back()}>
+        <TouchableOpacity
+          style={styles.primaryBtn}
+          onPress={() => router.back()}
+          testID="team.empty.back"
+        >
           <Text style={styles.primaryBtnText}>{td('layout.goBack', 'Torna indietro')}</Text>
         </TouchableOpacity>
       </View>
@@ -176,7 +184,7 @@ export default function TeamDetailLayout() {
   }
 
   return (
-    <View style={styles.root}>
+    <View style={styles.root} testID="screen.team">
       <TeamProvider
         value={{
           teamId: String(idParam ?? ''),
@@ -189,7 +197,7 @@ export default function TeamDetailLayout() {
         }}
       >
         <TeamHeader />
-        <View style={styles.content}>
+        <View style={styles.content} testID="screen.team.content">
           <Slot />
         </View>
       </TeamProvider>

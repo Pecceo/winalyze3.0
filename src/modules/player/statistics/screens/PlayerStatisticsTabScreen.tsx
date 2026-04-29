@@ -4,7 +4,7 @@
 // Utilizzo: Importato dalla route app/player/[id].tsx.
 
 import React, { useEffect } from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { track } from '@/core/analytics';
 import { isPlayerStatisticsEnabled } from '@/core/flags/player';
@@ -41,7 +41,12 @@ export function PlayerStatisticsTabScreen({
   // Feature flag guard
   if (!isPlayerStatisticsEnabled()) {
     track(`${SCOPE}.Disabled`);
-    return <AppEmptyState title={ps('empty', 'Nessun dato disponibile')} />;
+    return (
+      <AppEmptyState
+        title={ps('empty', 'Nessun dato disponibile')}
+        testID="screen.player.statistics.disabled"
+      />
+    );
   }
 
   // Data & stato
@@ -74,7 +79,11 @@ export function PlayerStatisticsTabScreen({
       isLoading={query.isPending}
       error={query.isError ? query.error : null}
       isEmpty={!row}
-      renderLoading={() => <LoadingState />}
+      renderLoading={() => (
+        <View testID="screen.player.statistics.loading">
+          <LoadingState />
+        </View>
+      )}
       renderError={() => (
         <AppErrorState
           title={ps('error.generic', 'Si è verificato un errore')}
@@ -83,6 +92,8 @@ export function PlayerStatisticsTabScreen({
             query.refetch();
           }}
           retryLabel={ps('retry', 'Riprova')}
+          retryTestID="player.statistics.error.retry"
+          testID="screen.player.statistics.error"
         />
       )}
       renderEmpty={() => (
@@ -98,6 +109,7 @@ export function PlayerStatisticsTabScreen({
             track(`${SCOPE}.Empty.TogglePer90`);
             actions.togglePer90();
           }}
+          testID="screen.player.statistics.empty"
         />
       )}
     >
@@ -105,6 +117,7 @@ export function PlayerStatisticsTabScreen({
         style={styles.container}
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
+        testID="screen.player.statistics"
       >
         <FiltersToggle value={filter} onChange={actions.setFilter} />
         <Per90Toggle value={per90} onChange={actions.togglePer90} />

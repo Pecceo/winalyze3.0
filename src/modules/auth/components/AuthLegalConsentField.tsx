@@ -31,6 +31,7 @@ export function AuthLegalConsentField({
           accessibilityRole="checkbox"
           accessibilityLabel={COPY.registerConsentCheckbox}
           accessibilityState={{ checked: accepted }}
+          testID="auth.register.legalConsent"
           style={({ pressed }) => [styles.checkbox, pressed && styles.checkboxPressed]}
         >
           {accepted ? <Check size={16} color={theme.colors.accentContrast} /> : null}
@@ -42,6 +43,7 @@ export function AuthLegalConsentField({
               variant="bodyMuted"
               style={styles.linkInline}
               onPress={() => router.push(AUTH_LEGAL_DOCUMENTS.terms.route)}
+              testID="auth.register.termsLink"
             >
               {COPY.legalTermsTitle}
             </Text>{' '}
@@ -50,6 +52,7 @@ export function AuthLegalConsentField({
               variant="bodyMuted"
               style={styles.linkInline}
               onPress={() => router.push(AUTH_LEGAL_DOCUMENTS.privacy.route)}
+              testID="auth.register.privacyLink"
             >
               {COPY.legalPrivacyTitle}
             </Text>
@@ -70,6 +73,7 @@ export function AuthLegalConsentField({
                 onPress={() => router.push(AUTH_LEGAL_DOCUMENTS.responsibleGaming.route)}
                 accessibilityRole="link"
                 accessibilityLabel={COPY.registerResponsibleGamingCta}
+                testID="auth.register.responsibleGamingLink"
               >
                 <Text variant="caption" style={styles.linkInline}>
                   {COPY.registerResponsibleGamingCta}

@@ -56,6 +56,7 @@ export function ForgotPasswordScreen(): React.JSX.Element {
 
   return (
     <AuthShell
+      testID="screen.auth.forgotPassword"
       footer={
         <Text variant="caption" style={styles.footerText}>
           {COPY.footerTerms}
@@ -84,6 +85,7 @@ export function ForgotPasswordScreen(): React.JSX.Element {
               autoCapitalize="none"
               textContentType="emailAddress"
               autoComplete="email"
+              testID="auth.forgotPassword.emailInput"
               leftAccessory={<Mail size={18} color={theme.colors.textMuted} />}
             />
             <AuthPrimaryButton
@@ -91,6 +93,7 @@ export function ForgotPasswordScreen(): React.JSX.Element {
               onPress={form.handleSubmit}
               loading={form.isSubmitting}
               disabled={!form.isTouched}
+              testID="auth.forgotPassword.submit"
             />
           </AuthCard>
         </ScrollView>

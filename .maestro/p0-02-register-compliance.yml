@@ -1,0 +1,145 @@
+appId: com.tempo.testtempo
+name: P0 02 Register Compliance Negative
+tags:
+  - p0
+  - auth
+  - compliance
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: screen.auth.login
+    timeout: 20000
+- tapOn:
+    id: auth.login.registerLink
+- extendedWaitUntil:
+    visible:
+      id: screen.auth.register
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: auth.register.legalConsent
+    direction: DOWN
+    timeout: 20000
+- assertVisible:
+    id: auth.register.legalConsent
+    checked: false
+- assertVisible:
+    id: auth.register.termsLink
+- tapOn:
+    id: auth.register.termsLink
+- extendedWaitUntil:
+    visible:
+      id: screen.auth.legal.terms
+    timeout: 20000
+- pressKey: back
+- extendedWaitUntil:
+    visible:
+      id: screen.auth.register
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: auth.register.legalConsent
+    direction: DOWN
+    timeout: 10000
+- assertVisible:
+    id: auth.register.privacyLink
+- tapOn:
+    id: auth.register.privacyLink
+- extendedWaitUntil:
+    visible:
+      id: screen.auth.legal.privacy
+    timeout: 20000
+- pressKey: back
+- extendedWaitUntil:
+    visible:
+      id: screen.auth.register
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: auth.register.responsibleGamingLink
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: auth.register.responsibleGamingLink
+- extendedWaitUntil:
+    visible:
+      id: screen.auth.legal.responsibleGaming
+    timeout: 20000
+- pressKey: back
+- extendedWaitUntil:
+    visible:
+      id: screen.auth.register
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: auth.register.submit
+    direction: DOWN
+    timeout: 10000
+- assertVisible:
+    id: auth.register.submit
+    enabled: false
+- scrollUntilVisible:
+    element:
+      id: auth.register.legalConsent
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: auth.register.legalConsent
+- assertVisible:
+    id: auth.register.legalConsent
+    checked: true
+- scrollUntilVisible:
+    element:
+      id: auth.register.emailInput
+    direction: UP
+    timeout: 20000
+- tapOn:
+    id: auth.register.emailInput
+- inputText: not-an-email
+- tapOn:
+    id: auth.register.usernameInput
+- inputText: ab
+- scrollUntilVisible:
+    element:
+      id: auth.register.passwordInput
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: auth.register.passwordInput
+- inputText: password123
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: auth.register.confirmPasswordInput
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: auth.register.confirmPasswordInput
+- inputText: password124
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: auth.register.submit
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: auth.register.submit
+    enabled: true
+- scrollUntilVisible:
+    element: Email non valida
+    direction: UP
+    timeout: 10000
+- assertVisible: Email non valida
+- assertVisible: Username non valido
+- scrollUntilVisible:
+    element: Le password non coincidono
+    direction: DOWN
+    timeout: 10000
+- assertVisible: Le password non coincidono
+- pressKey: back
+- extendedWaitUntil:
+    visible:
+      id: screen.auth.login
+    timeout: 20000

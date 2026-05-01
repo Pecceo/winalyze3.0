@@ -11,15 +11,28 @@ This directory contains the release-facing black-box E2E flows described in
 - Do not commit credentials, account passwords, or live Supabase secrets in YAML.
 - The current Android app id is `com.tempo.testtempo`.
 
-## First Smoke
+## P0 Auth Flows
 
 `p0-01-auth-gate.yml` clears local app state, launches the installed app, and
-asserts the unauthenticated auth gate. It intentionally does not require an E2E
-account or seeded sports data.
+asserts the unauthenticated auth gate with stable selector ids. It intentionally
+does not require an E2E account or seeded sports data.
 
-The smoke still uses stable auth copy because selector work is explicitly scoped
-to the next bundle. Replace the text assertions with `testID`/accessibility id
-selectors when `E2E-BUNDLE-03` adds the selector registry.
+`p0-02-login-session.yml` covers login with the pre-verified E2E account,
+session persistence after app restart, and logout back to the auth gate.
+
+`p0-02-register-compliance.yml` covers the negative registration path: legal
+consent blocks submission, legal documents are reachable, and invalid field
+values remain on the registration screen without creating an account.
+
+## Data And Account Contract
+
+Authenticated and data-dependent P0 flows must not be added until
+`docs/codex/e2e-data-account-contract.md` is unblocked and
+`node scripts/e2e-contract-check.cjs` passes against the chosen staging/E2E
+Supabase project.
+
+Real E2E account credentials and fixture ids belong in the runner environment,
+not in Maestro YAML or tracked env files.
 
 ## Local Run
 
@@ -35,6 +48,14 @@ Useful commands:
 npm run android:emulator:start
 npm run android:device:wait
 npm run e2e:smoke:android
+```
+
+Authenticated flow credentials must be passed by the runner. Example local
+invocation, after loading the real values from an untracked secret store:
+
+```powershell
+maestro test -e E2E_TEST_EMAIL="$env:E2E_TEST_EMAIL" -e E2E_TEST_PASSWORD="$env:E2E_TEST_PASSWORD" .maestro/p0-02-login-session.yml
+maestro test .maestro/p0-02-register-compliance.yml
 ```
 
 For a release-like APK, use the `e2e-test` EAS build profile and install the APK

@@ -1,7 +1,7 @@
 # E2E Release Roadmap
 
 Data creazione: 2026-04-26
-Ultimo aggiornamento: 2026-04-28
+Ultimo aggiornamento: 2026-04-30
 
 Questo documento e' la base di brainstorming e pianificazione per introdurre una suite E2E nuova in vista della pubblicazione della app. Non estende il vecchio tentativo E2E presente nel repo: la vecchia configurazione Detox va considerata debito storico da rimuovere o neutralizzare in un bundle dedicato.
 
@@ -246,15 +246,15 @@ Stati ammessi:
 | E2E-BUNDLE-01 Legacy E2E Reset And Tool Decision        | Completato | Codex        | 2026-04-28           | Rimossi script/config/test Detox e devDependency; lint/typecheck verdi. Follow-up: riallineare riferimenti storici fuori scope se serve. |
 | E2E-BUNDLE-02 E2E Harness And First Smoke               | Completato | Codex        | 2026-04-28           | Harness Maestro e primo smoke auth gate completati; runtime env Expo per build installabili sbloccato con approvazione esplicita.        |
 | E2E-BUNDLE-03 Selector Contract                         | Completato | Codex        | 2026-04-28           | Registry selettori P0 e testID critici completati su auth/home/detail/account; typecheck, lint/test mirati e audit registry verdi.       |
-| E2E-BUNDLE-04 E2E Data And Account Contract             | Da fare    | -            | 2026-04-28           | Richiede decisione su staging/account/dataset E2E.                                                                                       |
-| E2E-BUNDLE-05 Auth And Session Flows                    | Da fare    | -            | 2026-04-28           | Dipende da harness, selettori auth e account E2E.                                                                                        |
+| E2E-BUNDLE-04 E2E Data And Account Contract             | Completato | Codex        | 2026-04-30           | Nuovo progetto `sxoipzvinbzdwaopjvha`, mini-seed caricato, account E2E profilato e contract check autenticato passato.                   |
+| E2E-BUNDLE-05 Auth And Session Flows                    | Completato | Codex        | 2026-05-01           | Auth gate, register/compliance e login/session/logout validati su emulator; artifact Maestro con credenziali runner-only rimossi.        |
 | E2E-BUNDLE-06 Homepage Discovery And Shell              | Da fare    | -            | 2026-04-28           | Dipende da harness, login stabile e seed discovery.                                                                                      |
 | E2E-BUNDLE-07 League And Match Journeys                 | Da fare    | -            | 2026-04-28           | Dipende da dataset campionato/fixture stabile.                                                                                           |
 | E2E-BUNDLE-08 League Value Surfaces                     | Da fare    | -            | 2026-04-28           | Dipende da dati quote/predictions/statistics disponibili o stati empty contrattuali.                                                     |
 | E2E-BUNDLE-09 Team Player Account Details               | Da fare    | -            | 2026-04-28           | Dipende da entita' team/player seedate e account non distruttivo.                                                                        |
 | E2E-BUNDLE-10 Release Gate, Reports And Flake Hardening | Da fare    | -            | 2026-04-28           | Deve arrivare solo dopo P0 stabili.                                                                                                      |
 
-Prossimo bundle consigliato: `E2E-BUNDLE-04 E2E Data And Account Contract`, per definire staging/account/dataset E2E prima di aggiungere flow piu' profondi.
+Prossimo bundle consigliato: iniziare `E2E-BUNDLE-06 Homepage Discovery And Shell`.
 
 ## Bundle proposti
 
@@ -400,6 +400,31 @@ Validation:
 
 Completion rule: i dati necessari ai P0 sono disponibili, ripetibili e non distruttivi.
 
+Thread note 2026-04-29:
+
+- Implementation: aggiunto `docs/codex/e2e-data-account-contract.md` con decisione staging/E2E, contratto account, fixture matrix, reset sessione e blocker; aggiunto `scripts/e2e-contract-check.cjs` come check Supabase read-only; aggiunti placeholder E2E non segreti in `.env.example`; aggiornato `.maestro/README.md` per impedire nuovi flow autenticati/data-dependent prima dello sblocco.
+- Validation eseguite: `node --check scripts/e2e-contract-check.cjs`; `node scripts/e2e-contract-check.cjs --dry-run`; `npx prettier --check .maestro/README.md docs/codex/e2e-release-roadmap.md docs/codex/e2e-data-account-contract.md scripts/e2e-contract-check.cjs`; `git diff --check`.
+- Validation bloccata: `node scripts/e2e-contract-check.cjs` non puo' interrogare Supabase perche' mancano env reali; il run senza segreti si ferma correttamente su `Missing required env E2E_QUOTES_CONTRACT`.
+- Final status: `Bloccato`. Mancano progetto Supabase staging/E2E scelto, runtime env pubbliche, account E2E pre-verificato, fixture ids stabili, decisione `non_empty`/`empty_allowed` per Quotes e Predictions, eventuale referee id o decisione di esclusione dal P0.
+- Follow-up: caricare i valori reali fuori repo, rieseguire `node scripts/e2e-contract-check.cjs`, aggiornare gli esiti non sensibili nel contratto, poi iniziare `E2E-BUNDLE-05 Auth And Session Flows`.
+
+Thread note 2026-04-30:
+
+- Implementation: preparato ambiente Supabase E2E dedicato `qywxxecoqefxtmcytvpo` con dataset sportivo 2025/2026 copiato dal sorgente approvato; aggiornato `scripts/e2e-contract-check.cjs` per verificare `get_league_matchday` tramite il round stabile di `E2E_UPCOMING_FIXTURE_ID` invece di dipendere dal clock del database.
+- Validation eseguite: `node --check scripts/e2e-contract-check.cjs`; `node scripts/e2e-contract-check.cjs --dry-run`; query read-only anon su league/team/player/fixtures, quotes, predictions, referee e home search hanno confermato dati E2E disponibili.
+- Validation bloccata: `node scripts/e2e-contract-check.cjs` arriva al gate Auth e fallisce con `E2E account sign-in failed: Database error granting user`; serve sistemare nel progetto Supabase E2E il record Auth/profilo dell'utente `E2E_TEST_EMAIL`, poi rieseguire il check completo.
+- Final status: `Bloccato`. Blocco residuo esterno al repo: account Auth E2E non ancora utilizzabile dal client Supabase.
+- Follow-up: correggere l'utente Auth E2E, rerun `node scripts/e2e-contract-check.cjs`, aggiornare contratto con esito positivo e poi iniziare `E2E-BUNDLE-05 Auth And Session Flows`.
+
+Thread note 2026-04-30 retry:
+
+- Implementation: scartato il progetto E2E precedente dopo `read-only transaction` e dimensione database 745 MB; creato generatore `scripts/e2e-create-small-seed.cjs` per produrre `.tmp/e2e-small-seed/data-small.sql` e `.tmp/e2e-small-seed/load-small-e2e.ps1` contro il nuovo progetto `sxoipzvinbzdwaopjvha`.
+- Validation eseguite: `node --check scripts/e2e-create-small-seed.cjs`; generazione mini-seed completata con 6 MB circa e subset Premier League 2025/2026, fixture, player, quotes e prediction facts minimi.
+- Validation eseguite dopo load: read-only data checks anon contro `sxoipzvinbzdwaopjvha` verdi per league/team/player/fixtures, `home_search_entities`, `get_league_matchday`, `get_team_roster`, `get_player_synopsis_summary`, `get_player_form_matches`, `get_league_open_fixtures_with_odds`, `get_prediction_fixture_team_packs`, `get_prediction_fixture_player_packs` e `referees_by_league`.
+- Validation finale: release owner ha eseguito `node scripts/e2e-contract-check.cjs` contro `sxoipzvinbzdwaopjvha`; esito `E2E data/account contract check passed.` con league `8`, team `13`, opponent `9`, player `1826`, upcoming fixture `19427211`, completed fixture `19427202`, referee checked e contratti Quotes/Predictions `non_empty`.
+- Final status: `Completato`.
+- Follow-up: iniziare `E2E-BUNDLE-05 Auth And Session Flows`.
+
 ### E2E-BUNDLE-05 Auth And Session Flows
 
 Goal: coprire auth gate, login, session persistence, logout e registrazione/compliance minima.
@@ -430,6 +455,27 @@ Validation:
 - rerun immediato dopo clear app data.
 
 Completion rule: i flow auth P0 passano in modo deterministico e non lasciano stato tossico per i bundle successivi.
+
+Thread note 2026-04-30:
+
+- Implementation: aggiornato `.maestro/p0-01-auth-gate.yml` su selector contract; aggiunti `.maestro/p0-02-login-session.yml` e `.maestro/p0-02-register-compliance.yml`; resi i link inline Termini/Privacy del consenso registrazione elementi `Pressable` con selector interrogabili; aggiornata `.maestro/README.md`; corretto `docs/codex/e2e-selector-contract.md` per `screen.auth.legal.responsibleGaming`.
+- Validation eseguite: `npx prettier --check` su flow/docs/file auth toccati; `npx eslint src/modules/auth/components/AuthLegalConsentField.tsx`; `maestro check-syntax` su flow P0; `.\gradlew.bat :app:assembleRelease` con runtime Supabase E2E pubblico e `SENTRY_DISABLE_AUTO_UPLOAD=true`; APK release locale firmato temporaneamente con debug keystore e installato su emulator `detox_api35`; `.maestro/p0-01-auth-gate.yml` verde; `.maestro/p0-02-register-compliance.yml` verde; dopo `npm run android:app:clear`, entrambi i flow sono stati rieseguiti e sono rimasti verdi.
+- Validation bloccata: `.maestro/p0-02-login-session.yml` non e' stato eseguito per assenza di `E2E_TEST_EMAIL` e `E2E_TEST_PASSWORD` nel runner; non sono stati inventati account, password o workaround fragili.
+- Final status: `Bloccato`. Follow-up: caricare `E2E_TEST_EMAIL`/`E2E_TEST_PASSWORD` fuori repo, rieseguire `node scripts/e2e-contract-check.cjs` se serve confermare l'account, poi lanciare `maestro test -e E2E_TEST_EMAIL=... -e E2E_TEST_PASSWORD=... .maestro/p0-02-login-session.yml`; se verde, marcare il bundle `Completato` e iniziare `E2E-BUNDLE-06 Homepage Discovery And Shell`.
+
+Thread note 2026-05-01:
+
+- Validation eseguita: riprovato `.maestro/p0-02-login-session.yml` con credenziali runner-only caricate nell'ambiente utente; Maestro vede le variabili e compila il flow.
+- Validation bloccata: la password caricata e' troppo corta, quindi il client mostra `Password troppo corta` e non invia il login a Supabase.
+- Cleanup: rimosso il debug artifact locale Maestro del tentativo fallito per evitare persistenza dei valori runner-only nei log.
+- Final status: `Bloccato`. Follow-up: impostare la password reale dell'account E2E, lunga almeno 8 caratteri, poi rilanciare il flow login/session/logout.
+
+Thread note 2026-05-01 retry:
+
+- Validation eseguita: `.maestro/p0-02-login-session.yml` verde su emulator `detox_api35` con credenziali runner-only aggiornate; coperti login, arrivo a `screen.home.leagues`, persistenza sessione dopo `stopApp`/`launchApp`, apertura Account, logout e ritorno a `screen.auth.login`.
+- Validation dopo clear app data: `npm run android:app:clear` seguito da rerun di `.maestro/p0-02-login-session.yml`, ancora verde.
+- Cleanup: rimossi gli artifact locali Maestro dei run autenticati per evitare persistenza di valori runner-only nei log.
+- Final status: `Completato`. Follow-up: iniziare `E2E-BUNDLE-06 Homepage Discovery And Shell`.
 
 ### E2E-BUNDLE-06 Homepage Discovery And Shell
 

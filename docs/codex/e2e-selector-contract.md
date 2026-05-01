@@ -14,7 +14,7 @@ Auth:
 - `screen.auth.register`
 - `screen.auth.forgotPassword`
 - `screen.auth.resetPassword`
-- `screen.auth.legal.<terms|privacy|responsible>`
+- `screen.auth.legal.<terms|privacy|responsibleGaming>`
 
 Homepage:
 

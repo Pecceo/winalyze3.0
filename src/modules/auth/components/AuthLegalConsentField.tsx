@@ -37,27 +37,37 @@ export function AuthLegalConsentField({
           {accepted ? <Check size={16} color={theme.colors.accentContrast} /> : null}
         </Pressable>
         <View style={styles.content}>
-          <Text variant="bodyMuted" style={styles.statement}>
-            {COPY.registerConsentPrefix}{' '}
-            <Text
-              variant="bodyMuted"
-              style={styles.linkInline}
+          <View style={styles.statementRow}>
+            <Text variant="bodyMuted" style={styles.statement}>
+              {COPY.registerConsentPrefix}
+            </Text>
+            <Pressable
               onPress={() => router.push(AUTH_LEGAL_DOCUMENTS.terms.route)}
+              accessibilityRole="link"
+              accessibilityLabel={COPY.legalTermsTitle}
               testID="auth.register.termsLink"
             >
-              {COPY.legalTermsTitle}
-            </Text>{' '}
-            {COPY.registerConsentConnector}{' '}
-            <Text
-              variant="bodyMuted"
-              style={styles.linkInline}
+              <Text variant="bodyMuted" style={[styles.statement, styles.linkInline]}>
+                {COPY.legalTermsTitle}
+              </Text>
+            </Pressable>
+            <Text variant="bodyMuted" style={styles.statement}>
+              {COPY.registerConsentConnector}
+            </Text>
+            <Pressable
               onPress={() => router.push(AUTH_LEGAL_DOCUMENTS.privacy.route)}
+              accessibilityRole="link"
+              accessibilityLabel={COPY.legalPrivacyTitle}
               testID="auth.register.privacyLink"
             >
-              {COPY.legalPrivacyTitle}
+              <Text variant="bodyMuted" style={[styles.statement, styles.linkInline]}>
+                {COPY.legalPrivacyTitle}
+              </Text>
+            </Pressable>
+            <Text variant="bodyMuted" style={styles.statement}>
+              .
             </Text>
-            .
-          </Text>
+          </View>
           <View style={styles.noteCard}>
             <View style={styles.noteIcon}>
               <Info size={16} color={theme.colors.accent} />
@@ -157,5 +167,11 @@ const createStyles = (
     statement: {
       color: theme.colors.textSecondary,
       lineHeight: theme.fontSizes.md * 1.5,
+    },
+    statementRow: {
+      alignItems: 'baseline',
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: theme.spacing.xs,
     },
   }) as const;

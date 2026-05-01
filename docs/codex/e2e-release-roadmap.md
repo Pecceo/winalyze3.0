@@ -1,7 +1,7 @@
 # E2E Release Roadmap
 
 Data creazione: 2026-04-26
-Ultimo aggiornamento: 2026-04-30
+Ultimo aggiornamento: 2026-05-01
 
 Questo documento e' la base di brainstorming e pianificazione per introdurre una suite E2E nuova in vista della pubblicazione della app. Non estende il vecchio tentativo E2E presente nel repo: la vecchia configurazione Detox va considerata debito storico da rimuovere o neutralizzare in un bundle dedicato.
 
@@ -248,7 +248,7 @@ Stati ammessi:
 | E2E-BUNDLE-03 Selector Contract                         | Completato | Codex        | 2026-04-28           | Registry selettori P0 e testID critici completati su auth/home/detail/account; typecheck, lint/test mirati e audit registry verdi.       |
 | E2E-BUNDLE-04 E2E Data And Account Contract             | Completato | Codex        | 2026-04-30           | Nuovo progetto `sxoipzvinbzdwaopjvha`, mini-seed caricato, account E2E profilato e contract check autenticato passato.                   |
 | E2E-BUNDLE-05 Auth And Session Flows                    | Completato | Codex        | 2026-05-01           | Auth gate, register/compliance e login/session/logout validati su emulator; artifact Maestro con credenziali runner-only rimossi.        |
-| E2E-BUNDLE-06 Homepage Discovery And Shell              | Da fare    | -            | 2026-04-28           | Dipende da harness, login stabile e seed discovery.                                                                                      |
+| E2E-BUNDLE-06 Homepage Discovery And Shell              | Completato | Codex        | 2026-05-01           | Flow shell/discovery autenticato verde due volte su emulator, incluso rerun dopo clear app data; artifact Maestro autenticati rimossi.   |
 | E2E-BUNDLE-07 League And Match Journeys                 | Da fare    | -            | 2026-04-28           | Dipende da dataset campionato/fixture stabile.                                                                                           |
 | E2E-BUNDLE-08 League Value Surfaces                     | Da fare    | -            | 2026-04-28           | Dipende da dati quote/predictions/statistics disponibili o stati empty contrattuali.                                                     |
 | E2E-BUNDLE-09 Team Player Account Details               | Da fare    | -            | 2026-04-28           | Dipende da entita' team/player seedate e account non distruttivo.                                                                        |
@@ -506,6 +506,14 @@ Validation:
 - run dopo reinstall/clean session se il flow include login.
 
 Completion rule: un utente autenticato puo' attraversare la shell e trovare una destinazione reale.
+
+Thread note 2026-05-01:
+
+- Implementation: aggiunto `.maestro/p0-03-homepage-shell-discovery.yml`; il flow parte da app data pulita, effettua login con credenziali runner-only, attraversa le tab `Oggi`, `Duello`, `Leghe`, `WinAI` e `Prezzi`, poi cerca `E2E_LEAGUE_SEARCH_TEXT` e apre il risultato team `E2E_TEAM_ID`; aggiornata `.maestro/README.md` con il comando locale.
+- Static/data validation: `maestro check-syntax .maestro/p0-03-homepage-shell-discovery.yml`; `npx prettier --check .maestro/p0-03-homepage-shell-discovery.yml .maestro/README.md docs/codex/e2e-release-roadmap.md`; `git diff --check` exit 0 con soli warning CRLF Windows; `node scripts/e2e-contract-check.cjs` verde contro `sxoipzvinbzdwaopjvha`.
+- Android validation: `npm run android:device:wait`; `node ./scripts/android-tooling.cjs doctor`; flow Maestro verde su emulator `detox_api35`; poi `npm run android:app:clear` e rerun immediato dello stesso flow ancora verde.
+- Cleanup: rimossi gli artifact locali Maestro generati dai run autenticati e i log temporanei del thread per evitare persistenza di valori runner-only.
+- Final status: `Completato`. Follow-up: iniziare `E2E-BUNDLE-07 League And Match Journeys`.
 
 ### E2E-BUNDLE-07 League And Match Journeys
 

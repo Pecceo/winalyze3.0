@@ -24,6 +24,13 @@ session persistence after app restart, and logout back to the auth gate.
 consent blocks submission, legal documents are reachable, and invalid field
 values remain on the registration screen without creating an account.
 
+## P0 Homepage Flows
+
+`p0-03-homepage-shell-discovery.yml` logs in with the pre-verified E2E account,
+smokes the authenticated homepage tabs (`Oggi`, `Duello`, `Leghe`, `WinAI`,
+`Prezzi`), searches the seeded discovery term, and opens the contracted team
+result.
+
 ## Data And Account Contract
 
 Authenticated and data-dependent P0 flows must not be added until
@@ -56,6 +63,7 @@ invocation, after loading the real values from an untracked secret store:
 ```powershell
 maestro test -e E2E_TEST_EMAIL="$env:E2E_TEST_EMAIL" -e E2E_TEST_PASSWORD="$env:E2E_TEST_PASSWORD" .maestro/p0-02-login-session.yml
 maestro test .maestro/p0-02-register-compliance.yml
+maestro test -e E2E_TEST_EMAIL="$env:E2E_TEST_EMAIL" -e E2E_TEST_PASSWORD="$env:E2E_TEST_PASSWORD" -e E2E_LEAGUE_SEARCH_TEXT="$env:E2E_LEAGUE_SEARCH_TEXT" -e E2E_TEAM_ID="$env:E2E_TEAM_ID" .maestro/p0-03-homepage-shell-discovery.yml
 ```
 
 For a release-like APK, use the `e2e-test` EAS build profile and install the APK

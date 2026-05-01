@@ -31,6 +31,13 @@ smokes the authenticated homepage tabs (`Oggi`, `Duello`, `Leghe`, `WinAI`,
 `Prezzi`), searches the seeded discovery term, and opens the contracted team
 result.
 
+## P0 League And Match Flows
+
+`p0-04-league-match-journeys.yml` logs in, opens the contracted league from the
+home country league list, selects the seeded upcoming and completed rounds,
+expands the day groups that contain the contracted fixtures, and validates one
+upcoming match tab plus the completed match empty-events state.
+
 ## Data And Account Contract
 
 Authenticated and data-dependent P0 flows must not be added until
@@ -64,6 +71,7 @@ invocation, after loading the real values from an untracked secret store:
 maestro test -e E2E_TEST_EMAIL="$env:E2E_TEST_EMAIL" -e E2E_TEST_PASSWORD="$env:E2E_TEST_PASSWORD" .maestro/p0-02-login-session.yml
 maestro test .maestro/p0-02-register-compliance.yml
 maestro test -e E2E_TEST_EMAIL="$env:E2E_TEST_EMAIL" -e E2E_TEST_PASSWORD="$env:E2E_TEST_PASSWORD" -e E2E_LEAGUE_SEARCH_TEXT="$env:E2E_LEAGUE_SEARCH_TEXT" -e E2E_TEAM_ID="$env:E2E_TEAM_ID" .maestro/p0-03-homepage-shell-discovery.yml
+maestro test -e E2E_TEST_EMAIL="$env:E2E_TEST_EMAIL" -e E2E_TEST_PASSWORD="$env:E2E_TEST_PASSWORD" -e E2E_LEAGUE_ID="$env:E2E_LEAGUE_ID" -e E2E_LEAGUE_COUNTRY_ID="$env:E2E_LEAGUE_COUNTRY_ID" -e E2E_UPCOMING_ROUND="$env:E2E_UPCOMING_ROUND" -e E2E_UPCOMING_FIXTURE_ID="$env:E2E_UPCOMING_FIXTURE_ID" -e E2E_COMPLETED_ROUND="$env:E2E_COMPLETED_ROUND" -e E2E_COMPLETED_FIXTURE_ID="$env:E2E_COMPLETED_FIXTURE_ID" .maestro/p0-04-league-match-journeys.yml
 ```
 
 For a release-like APK, use the `e2e-test` EAS build profile and install the APK

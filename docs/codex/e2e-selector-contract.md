@@ -1,6 +1,6 @@
 # E2E Selector Contract
 
-Ultimo aggiornamento: 2026-04-28
+Ultimo aggiornamento: 2026-05-01
 
 Fonte: `docs/codex/e2e-release-roadmap.md`, `E2E-BUNDLE-03 Selector Contract`.
 
@@ -166,6 +166,8 @@ Homepage:
 - `home.leagues.scroll`
 - `home.league.<leagueId>`
 - `home.favoriteLeague.<leagueId>`
+- `country-header-<countryKey>`
+- `country-league-row-<leagueId>`
 - `home.searchResult.<type>.<id>`
 
 Today:
@@ -178,6 +180,7 @@ League:
 
 - `matchday.roundSelector`
 - `matchday.roundOption.<round>`
+- `matchday.headerForMatch.<matchId>`
 - `matchday.card.<matchId>`
 - `standings.row.<teamId>`
 - `teams.carousel`

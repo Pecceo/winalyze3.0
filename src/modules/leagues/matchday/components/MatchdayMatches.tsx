@@ -51,6 +51,7 @@ export interface MatchdayMatchesProps {
 const staticStyles = StyleSheet.create({
   chevron: { transform: [{ rotate: '0deg' }] },
   chevronExpanded: { transform: [{ rotate: '90deg' }] },
+  headerMatchMarker: StyleSheet.absoluteFillObject,
 });
 
 function sortMatchesByDateAsc(matches: MatchMini[]): MatchMini[] {
@@ -433,6 +434,15 @@ export function MatchdayMatches({
                 style={styles.headerTouch}
               >
                 <View style={styles.headerTouchContent}>
+                  {dayMatches.map((match) => (
+                    <View
+                      key={`header-marker-${match.id}`}
+                      collapsable={false}
+                      pointerEvents="none"
+                      style={staticStyles.headerMatchMarker}
+                      testID={`matchday.headerForMatch.${match.id}`}
+                    />
+                  ))}
                   <Text style={styles.headerTitle}>{day}</Text>
                   <View style={styles.headerIconWrap}>
                     <ChevronRight

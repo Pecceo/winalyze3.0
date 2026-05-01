@@ -249,12 +249,12 @@ Stati ammessi:
 | E2E-BUNDLE-04 E2E Data And Account Contract             | Completato | Codex        | 2026-04-30           | Nuovo progetto `sxoipzvinbzdwaopjvha`, mini-seed caricato, account E2E profilato e contract check autenticato passato.                   |
 | E2E-BUNDLE-05 Auth And Session Flows                    | Completato | Codex        | 2026-05-01           | Auth gate, register/compliance e login/session/logout validati su emulator; artifact Maestro con credenziali runner-only rimossi.        |
 | E2E-BUNDLE-06 Homepage Discovery And Shell              | Completato | Codex        | 2026-05-01           | Flow shell/discovery autenticato verde due volte su emulator, incluso rerun dopo clear app data; artifact Maestro autenticati rimossi.   |
-| E2E-BUNDLE-07 League And Match Journeys                 | Da fare    | -            | 2026-04-28           | Dipende da dataset campionato/fixture stabile.                                                                                           |
+| E2E-BUNDLE-07 League And Match Journeys                 | Completato | Codex        | 2026-05-01           | Flow league/match verde due volte su emulator con build E2E installabile; artifact Maestro autenticati rimossi.                          |
 | E2E-BUNDLE-08 League Value Surfaces                     | Da fare    | -            | 2026-04-28           | Dipende da dati quote/predictions/statistics disponibili o stati empty contrattuali.                                                     |
 | E2E-BUNDLE-09 Team Player Account Details               | Da fare    | -            | 2026-04-28           | Dipende da entita' team/player seedate e account non distruttivo.                                                                        |
 | E2E-BUNDLE-10 Release Gate, Reports And Flake Hardening | Da fare    | -            | 2026-04-28           | Deve arrivare solo dopo P0 stabili.                                                                                                      |
 
-Prossimo bundle consigliato: iniziare `E2E-BUNDLE-06 Homepage Discovery And Shell`.
+Prossimo bundle consigliato: iniziare `E2E-BUNDLE-08 League Value Surfaces`.
 
 ## Bundle proposti
 
@@ -544,6 +544,15 @@ Validation:
 - rerun su app gia' autenticata.
 
 Completion rule: il percorso sportivo centrale non si rompe tra routing, dati e UI.
+
+Thread note 2026-05-01:
+
+- Implementation: aggiunto `.maestro/p0-04-league-match-journeys.yml` per login, apertura league seedata dalla lista campionati per paese, selezione round upcoming/completed, apertura match upcoming e completed; aggiunto marker selector `matchday.headerForMatch.<matchId>` sui gruppi giorno del matchday; aggiornati README harness, selector contract e data/account contract con `E2E_LEAGUE_COUNTRY_ID=462`, round `35`/`34`.
+- Environment: aggiunto profilo PowerShell utente non segreto `C:\Users\rikip\Documents\PowerShell\Microsoft.PowerShell_profile.ps1` per copiare `E2E_TEST_EMAIL` e `E2E_TEST_PASSWORD` dallo scope `User` allo scope `Process` nelle nuove shell Codex/PowerShell.
+- Validation eseguite: `npx prettier --check .maestro/p0-04-league-match-journeys.yml .maestro/README.md docs/codex/e2e-selector-contract.md docs/codex/e2e-data-account-contract.md docs/codex/e2e-release-roadmap.md src/modules/leagues/matchday/components/MatchdayMatches.tsx`; `npm run module:lint -- leagues-matchday`; `npm run module:typecheck -- leagues-matchday`; `npm run module:test -- leagues-matchday`; `maestro check-syntax .maestro/p0-04-league-match-journeys.yml`; `git diff --check`; `node scripts/e2e-contract-check.cjs --dry-run`; lookup read-only Supabase conferma upcoming `19427211` round `35` status `NS` e completed `19427202` round `34` status `FT` nella league `8`; `.\gradlew.bat :app:assembleRelease` con env pubbliche E2E e `SENTRY_DISABLE_AUTO_UPLOAD=true`; APK release locale debug-signed verificato e installato.
+- Android validation: `.maestro/p0-04-league-match-journeys.yml` verde su emulator `detox_api35`; dopo `npm run android:app:clear`, rerun immediato dello stesso flow ancora verde. Il flow copre login, home -> Premier League, round upcoming `35`, match upcoming `19427211`, tab `screen.match.compare`, back navigation, round completed `34`, match completed `19427202`, empty events esplicito e ritorno a `screen.league.matchday`.
+- Cleanup: rimossi gli artifact locali Maestro dei run autenticati per evitare persistenza di valori runner-only nei log.
+- Final status: `Completato`. Follow-up: iniziare `E2E-BUNDLE-08 League Value Surfaces`.
 
 ### E2E-BUNDLE-08 League Value Surfaces
 

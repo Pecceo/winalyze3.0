@@ -1,0 +1,152 @@
+appId: com.tempo.testtempo
+name: P0 04 League And Match Journeys
+tags:
+  - p0
+  - league
+  - match
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: screen.auth.login
+    timeout: 20000
+- tapOn:
+    id: auth.login.emailInput
+- inputText: ${E2E_TEST_EMAIL}
+- tapOn:
+    id: auth.login.passwordInput
+- inputText: ${E2E_TEST_PASSWORD}
+- hideKeyboard
+- tapOn:
+    id: auth.login.submit
+    enabled: true
+- extendedWaitUntil:
+    visible:
+      id: screen.home.leagues
+    timeout: 30000
+- runFlow:
+    when:
+      visible: "Vuoi abilitare l'accesso biometrico?"
+    commands:
+      - tapOn: 'Non ora'
+- extendedWaitUntil:
+    visible:
+      id: screen.home.leagues
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: country-header-id-${E2E_LEAGUE_COUNTRY_ID}
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: country-header-id-${E2E_LEAGUE_COUNTRY_ID}
+- scrollUntilVisible:
+    element:
+      id: country-league-row-${E2E_LEAGUE_ID}
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: country-league-row-${E2E_LEAGUE_ID}
+- extendedWaitUntil:
+    visible:
+      id: screen.league
+    timeout: 30000
+- extendedWaitUntil:
+    visible:
+      id: screen.league.matchday
+    timeout: 30000
+- tapOn:
+    id: matchday.roundSelector
+- extendedWaitUntil:
+    visible:
+      id: matchday.roundDropdown
+    timeout: 10000
+- scrollUntilVisible:
+    element:
+      id: matchday.roundOption.${E2E_UPCOMING_ROUND}
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: matchday.roundOption.${E2E_UPCOMING_ROUND}
+- extendedWaitUntil:
+    visible:
+      id: screen.league.matchday
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: matchday.headerForMatch.${E2E_UPCOMING_FIXTURE_ID}
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: matchday.headerForMatch.${E2E_UPCOMING_FIXTURE_ID}
+- extendedWaitUntil:
+    visible:
+      id: matchday.card.${E2E_UPCOMING_FIXTURE_ID}
+    timeout: 10000
+- tapOn:
+    id: matchday.card.${E2E_UPCOMING_FIXTURE_ID}
+- runFlow:
+    when:
+      visible:
+        id: market-picker-option-statistics
+    commands:
+      - tapOn:
+          id: market-picker-option-statistics
+- extendedWaitUntil:
+    visible:
+      id: screen.match.compare
+    timeout: 30000
+- pressKey: back
+- extendedWaitUntil:
+    visible:
+      id: screen.league.matchday
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: matchday.roundSelector
+    direction: UP
+    timeout: 20000
+- tapOn:
+    id: matchday.roundSelector
+- extendedWaitUntil:
+    visible:
+      id: matchday.roundDropdown
+    timeout: 10000
+- scrollUntilVisible:
+    element:
+      id: matchday.roundOption.${E2E_COMPLETED_ROUND}
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: matchday.roundOption.${E2E_COMPLETED_ROUND}
+- extendedWaitUntil:
+    visible:
+      id: screen.league.matchday
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: matchday.headerForMatch.${E2E_COMPLETED_FIXTURE_ID}
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: matchday.headerForMatch.${E2E_COMPLETED_FIXTURE_ID}
+- extendedWaitUntil:
+    visible:
+      id: matchday.card.${E2E_COMPLETED_FIXTURE_ID}
+    timeout: 10000
+- tapOn:
+    id: matchday.card.${E2E_COMPLETED_FIXTURE_ID}
+- extendedWaitUntil:
+    visible:
+      id: screen.match
+    timeout: 30000
+- extendedWaitUntil:
+    visible:
+      id: screen.match.events.empty
+    timeout: 30000
+- pressKey: back
+- extendedWaitUntil:
+    visible:
+      id: screen.league.matchday
+    timeout: 30000

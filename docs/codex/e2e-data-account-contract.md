@@ -1,6 +1,6 @@
 # E2E Data And Account Contract
 
-Ultimo aggiornamento: 2026-04-30
+Ultimo aggiornamento: 2026-05-01
 
 Fonte: `docs/codex/e2e-release-roadmap.md`, `E2E-BUNDLE-04 E2E Data And Account Contract`.
 
@@ -21,12 +21,15 @@ Valori non segreti dell'ambiente candidato:
 - publishable key: `sb_publishable_kMCU2SfwKM6XdLZk5pf4DQ_0sK2pVIR`
 - source dataset: progetto Supabase `2025/2026`
 - `E2E_LEAGUE_ID`: `8`
+- `E2E_LEAGUE_COUNTRY_ID`: `462`
 - `E2E_LEAGUE_SEARCH_TEXT`: `Everton`
 - `E2E_TEAM_ID`: `13`
 - `E2E_OPPONENT_TEAM_ID`: `9`
 - `E2E_PLAYER_ID`: `1826`
 - `E2E_UPCOMING_FIXTURE_ID`: `19427211`
+- `E2E_UPCOMING_ROUND`: `35`
 - `E2E_COMPLETED_FIXTURE_ID`: `19427202`
+- `E2E_COMPLETED_ROUND`: `34`
 - `E2E_REFEREE_ID`: `15273`
 - `E2E_QUOTES_CONTRACT`: `non_empty`
 - `E2E_PREDICTIONS_CONTRACT`: `non_empty`
@@ -80,12 +83,15 @@ Gli id devono rimanere stabili per tutta la finestra release. Se il seed cambia,
 | Variable                   | Required    | Contract                                                                                                                        |
 | -------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | `E2E_LEAGUE_ID`            | Yes         | League visibile in home/leagues, con fixture, standings, teams e superfici principali leggibili.                                |
+| `E2E_LEAGUE_COUNTRY_ID`    | Yes         | Country id della league seedata; serve ai flow black-box per espandere la lista campionati per paese.                           |
 | `E2E_LEAGUE_SEARCH_TEXT`   | Yes         | Testo stabile che restituisce una entita' discovery seedata tramite `home_search_entities`; per il candidato E2E usa `Everton`. |
 | `E2E_TEAM_ID`              | Yes         | Team seedato nella league; deve aprire overview, roster, statistics, formations o empty contrattuale.                           |
 | `E2E_OPPONENT_TEAM_ID`     | Yes         | Secondo team seedato, usabile in fixture upcoming/completed e discovery.                                                        |
 | `E2E_PLAYER_ID`            | Yes         | Player collegato a `E2E_TEAM_ID`, con synopsis/statistics/form leggibili o empty contrattuale esplicito.                        |
 | `E2E_UPCOMING_FIXTURE_ID`  | Yes         | Fixture non finale nella league, con home/away team stabili e dati sufficienti per match upcoming.                              |
+| `E2E_UPCOMING_ROUND`       | Yes         | Round stabile della fixture upcoming; serve ai flow black-box per selezionare il matchday senza dipendere dal clock.            |
 | `E2E_COMPLETED_FIXTURE_ID` | Yes         | Fixture finale nella league, con score e dati sufficienti per match completed o empty contrattuali espliciti.                   |
+| `E2E_COMPLETED_ROUND`      | Yes         | Round stabile della fixture completed; serve ai flow black-box per aprire il match completed dalla league.                      |
 | `E2E_REFEREE_ID`           | Conditional | Richiesto se referee resta release-facing nel P0; altrimenti la superficie deve esporre `screen.<surface>.unavailable`.         |
 | `E2E_QUOTES_CONTRACT`      | Yes         | `non_empty` se Quotes e' release-facing con odds; `empty_allowed` solo se il P0 deve verificare empty esplicito.                |
 | `E2E_PREDICTIONS_CONTRACT` | Yes         | `non_empty` se Predictions e' release-facing con cards; `empty_allowed` solo se il P0 deve verificare empty esplicito.          |
@@ -108,12 +114,15 @@ $env:EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY="sb_publishable_key..."
 $env:E2E_TEST_EMAIL="..."
 $env:E2E_TEST_PASSWORD="..."
 $env:E2E_LEAGUE_ID="..."
+$env:E2E_LEAGUE_COUNTRY_ID="..."
 $env:E2E_LEAGUE_SEARCH_TEXT="..."
 $env:E2E_TEAM_ID="..."
 $env:E2E_OPPONENT_TEAM_ID="..."
 $env:E2E_PLAYER_ID="..."
 $env:E2E_UPCOMING_FIXTURE_ID="..."
+$env:E2E_UPCOMING_ROUND="..."
 $env:E2E_COMPLETED_FIXTURE_ID="..."
+$env:E2E_COMPLETED_ROUND="..."
 $env:E2E_QUOTES_CONTRACT="non_empty"
 $env:E2E_PREDICTIONS_CONTRACT="non_empty"
 node scripts/e2e-contract-check.cjs

@@ -13,10 +13,10 @@ tags:
     timeout: 20000
 - tapOn:
     id: auth.login.emailInput
-- inputText: ${E2E_TEST_EMAIL}
+- inputText: ${MAESTRO_E2E_TEST_EMAIL || E2E_TEST_EMAIL}
 - tapOn:
     id: auth.login.passwordInput
-- inputText: ${E2E_TEST_PASSWORD}
+- inputText: ${MAESTRO_E2E_TEST_PASSWORD || E2E_TEST_PASSWORD}
 - pressKey: Enter
 - tapOn:
     id: auth.login.submit
@@ -36,18 +36,18 @@ tags:
     timeout: 20000
 - scrollUntilVisible:
     element:
-      id: country-header-id-${E2E_LEAGUE_COUNTRY_ID}
+      id: country-header-id-${MAESTRO_E2E_LEAGUE_COUNTRY_ID || E2E_LEAGUE_COUNTRY_ID}
     direction: DOWN
     timeout: 20000
 - tapOn:
-    id: country-header-id-${E2E_LEAGUE_COUNTRY_ID}
+    id: country-header-id-${MAESTRO_E2E_LEAGUE_COUNTRY_ID || E2E_LEAGUE_COUNTRY_ID}
 - scrollUntilVisible:
     element:
-      id: country-league-row-${E2E_LEAGUE_ID}
+      id: country-league-row-${MAESTRO_E2E_LEAGUE_ID || E2E_LEAGUE_ID}
     direction: DOWN
     timeout: 20000
 - tapOn:
-    id: country-league-row-${E2E_LEAGUE_ID}
+    id: country-league-row-${MAESTRO_E2E_LEAGUE_ID || E2E_LEAGUE_ID}
 - extendedWaitUntil:
     visible:
       id: screen.league
@@ -65,7 +65,7 @@ tags:
     timeout: 30000
 - extendedWaitUntil:
     visible:
-      id: standings.row.${E2E_OPPONENT_TEAM_ID}
+      id: standings.row.${MAESTRO_E2E_OPPONENT_TEAM_ID || E2E_OPPONENT_TEAM_ID}
     timeout: 30000
 
 - tapOn:
@@ -80,7 +80,7 @@ tags:
     timeout: 30000
 - extendedWaitUntil:
     visible:
-      id: league.statistics.team.${E2E_OPPONENT_TEAM_ID}
+      id: league.statistics.team.${MAESTRO_E2E_OPPONENT_TEAM_ID || E2E_OPPONENT_TEAM_ID}
     timeout: 30000
 - tapOn:
     id: league.statistics.viewMode.players
@@ -102,13 +102,13 @@ tags:
     timeout: 30000
 - extendedWaitUntil:
     visible:
-      id: league.performance.team.${E2E_OPPONENT_TEAM_ID}
+      id: league.performance.team.${MAESTRO_E2E_OPPONENT_TEAM_ID || E2E_OPPONENT_TEAM_ID}
     timeout: 30000
 - tapOn:
     id: league.performance.viewMode.casa
 - extendedWaitUntil:
     visible:
-      id: league.performance.team.${E2E_OPPONENT_TEAM_ID}
+      id: league.performance.team.${MAESTRO_E2E_OPPONENT_TEAM_ID || E2E_OPPONENT_TEAM_ID}
     timeout: 30000
 
 - scrollUntilVisible:
@@ -124,13 +124,13 @@ tags:
     timeout: 30000
 - extendedWaitUntil:
     visible:
-      id: referee-row-${E2E_REFEREE_ID}
+      id: referee-row-${MAESTRO_E2E_REFEREE_ID || E2E_REFEREE_ID}
     timeout: 30000
 - tapOn:
     id: league.referee.viewMode.results
 - extendedWaitUntil:
     visible:
-      id: referee-row-${E2E_REFEREE_ID}
+      id: referee-row-${MAESTRO_E2E_REFEREE_ID || E2E_REFEREE_ID}
     timeout: 30000
 
 - scrollUntilVisible:
@@ -151,10 +151,10 @@ tags:
     timeout: 30000
 - extendedWaitUntil:
     visible:
-      id: match-${E2E_QUOTES_FIXTURE_ID}
+      id: match-${MAESTRO_E2E_QUOTES_FIXTURE_ID || E2E_QUOTES_FIXTURE_ID}
     timeout: 30000
 - tapOn:
-    id: match-${E2E_QUOTES_FIXTURE_ID}
+    id: match-${MAESTRO_E2E_QUOTES_FIXTURE_ID || E2E_QUOTES_FIXTURE_ID}
 - extendedWaitUntil:
     visible:
       id: card-category
@@ -167,17 +167,17 @@ tags:
     timeout: 10000
 - scrollUntilVisible:
     element:
-      id: market-${E2E_QUOTES_MARKET_ID}
+      id: market-${MAESTRO_E2E_QUOTES_MARKET_ID || E2E_QUOTES_MARKET_ID}
     direction: DOWN
     timeout: 20000
 - tapOn:
-    id: market-${E2E_QUOTES_MARKET_ID}
+    id: market-${MAESTRO_E2E_QUOTES_MARKET_ID || E2E_QUOTES_MARKET_ID}
 - extendedWaitUntil:
     visible:
-      id: odd-${E2E_QUOTES_ODD_ID}
+      id: odd-${MAESTRO_E2E_QUOTES_ODD_ID || E2E_QUOTES_ODD_ID}
     timeout: 30000
 - tapOn:
-    id: odd-${E2E_QUOTES_ODD_ID}
+    id: odd-${MAESTRO_E2E_QUOTES_ODD_ID || E2E_QUOTES_ODD_ID}
 
 - scrollUntilVisible:
     element:
@@ -198,20 +198,20 @@ tags:
     timeout: 10000
 - scrollUntilVisible:
     element:
-      id: predictions.roundOption.${E2E_UPCOMING_ROUND}
+      id: predictions.roundOption.${MAESTRO_E2E_UPCOMING_ROUND || E2E_UPCOMING_ROUND}
     direction: DOWN
     timeout: 20000
 - tapOn:
-    id: predictions.roundOption.${E2E_UPCOMING_ROUND}
+    id: predictions.roundOption.${MAESTRO_E2E_UPCOMING_ROUND || E2E_UPCOMING_ROUND}
 - scrollUntilVisible:
     element:
-      id: predictions-toggle-${E2E_UPCOMING_FIXTURE_ID}
+      id: predictions-toggle-${MAESTRO_E2E_UPCOMING_FIXTURE_ID || E2E_UPCOMING_FIXTURE_ID}
     direction: DOWN
     timeout: 30000
 - tapOn:
-    id: predictions-toggle-${E2E_UPCOMING_FIXTURE_ID}
+    id: predictions-toggle-${MAESTRO_E2E_UPCOMING_FIXTURE_ID || E2E_UPCOMING_FIXTURE_ID}
 - scrollUntilVisible:
     element:
-      id: predictions-list.${E2E_UPCOMING_FIXTURE_ID}
+      id: predictions-list.${MAESTRO_E2E_UPCOMING_FIXTURE_ID || E2E_UPCOMING_FIXTURE_ID}
     direction: DOWN
     timeout: 30000

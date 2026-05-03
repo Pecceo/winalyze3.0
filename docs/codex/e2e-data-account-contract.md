@@ -59,6 +59,11 @@ Runner-only, fuori bundle app e fuori git:
 - `E2E_TEST_PASSWORD`
 - fixture ids elencati nella matrice sotto
 
+Nota gate Maestro/EAS: i contratti restano nominati `E2E_*`, ma il workflow EAS
+espone ai flow alias `MAESTRO_E2E_*` perche' Maestro legge automaticamente dal
+runner solo le variabili shell con prefisso `MAESTRO_`. I valori restano gli
+stessi e non vanno committati.
+
 I valori reali devono stare in EAS environment/secrets, GitHub Actions secrets o nel profilo locale non tracciato della persona che esegue la validazione.
 
 ## Account Contract

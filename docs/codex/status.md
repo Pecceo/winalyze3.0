@@ -845,3 +845,17 @@
   - Manually verified `package.json` exposes no `e2e`/`detox` scripts and `package.json`/`package-lock.json` contain no `detox` package reference.
   - Manually verified `detox.config.js`, `e2e/`, and `src/modules/homepage/price/__tests__/e2e/` are absent from the working tree.
 - Residual follow-ups: historical Detox mentions remain in ADR/TODO/summary files, `.github/copilot-instructions.md`, and one Android AVD preference name in `scripts/android-tooling.cjs`; they were outside the allowed file scope for this bundle. The roadmap and taxonomy now explicitly supersede those references, and a later docs/tooling hygiene bundle can rename or prune them if desired. `docs/AUDIT/PROJECT_RELEASE_AUDIT.md` remains absent, so the operative source for this E2E thread was `docs/codex/e2e-release-roadmap.md` plus current Codex journals.
+
+## 2026-05-03 - E2E Bundle 10 Release Gate, Reports And Flake Hardening
+
+- Status: completed locally; remote EAS execution remains a follow-up requiring project/environment configuration outside repo.
+- Key changes: Added the manual EAS workflow `.eas/workflows/e2e-p0-android.yml`, the local `npm run e2e:p0:android` gate with JUnit output under `.tmp/maestro`, EAS `preview` environment binding for the `e2e-test` profile, `MAESTRO_E2E_*` runner aliases for Maestro/EAS compatibility, and `docs/codex/e2e-release-gate.md` with artifact, flake/quarantine, and release-candidate checklist policy.
+- Validation:
+  - Ran JSON parse checks for `package.json` and `eas.json`.
+  - Ran `npx prettier --check` on the touched Maestro, EAS, package, and E2E docs files.
+  - Ran Maestro `check-syntax` on all seven P0 flow files.
+  - Ran `node scripts/e2e-contract-check.cjs` against Supabase E2E project `sxoipzvinbzdwaopjvha`.
+  - Ran `npm run e2e:p0:android` twice on the Android emulator with the installed E2E build: `7/7` P0 flows passed in about `8m03s`, then `7/7` passed again in about `7m56s`.
+  - Ran a temporary intentional Maestro failure and confirmed the JUnit failure message identified the missing selector: `screen.e2e.intentional-missing`.
+  - Attempted `npx --yes eas-cli@latest workflow:validate .eas/workflows/e2e-p0-android.yml --non-interactive`; EAS stopped before workflow validation because the repo is not linked to an EAS project in non-interactive mode.
+- Residual follow-ups: run `eas init` or otherwise link the real EAS project outside this bundle's allowed files, configure the EAS `preview` environment with `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `E2E_TEST_EMAIL`, and `E2E_TEST_PASSWORD`, then run the manual workflow on the next release candidate. Local Maestro artifacts from authenticated runs were removed after recording the validation outcome.

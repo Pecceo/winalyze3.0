@@ -13,10 +13,10 @@ tags:
     timeout: 20000
 - tapOn:
     id: auth.login.emailInput
-- inputText: ${E2E_TEST_EMAIL}
+- inputText: ${MAESTRO_E2E_TEST_EMAIL || E2E_TEST_EMAIL}
 - tapOn:
     id: auth.login.passwordInput
-- inputText: ${E2E_TEST_PASSWORD}
+- inputText: ${MAESTRO_E2E_TEST_PASSWORD || E2E_TEST_PASSWORD}
 - hideKeyboard
 - tapOn:
     id: auth.login.submit
@@ -36,18 +36,18 @@ tags:
     timeout: 20000
 - scrollUntilVisible:
     element:
-      id: country-header-id-${E2E_LEAGUE_COUNTRY_ID}
+      id: country-header-id-${MAESTRO_E2E_LEAGUE_COUNTRY_ID || E2E_LEAGUE_COUNTRY_ID}
     direction: DOWN
     timeout: 20000
 - tapOn:
-    id: country-header-id-${E2E_LEAGUE_COUNTRY_ID}
+    id: country-header-id-${MAESTRO_E2E_LEAGUE_COUNTRY_ID || E2E_LEAGUE_COUNTRY_ID}
 - scrollUntilVisible:
     element:
-      id: country-league-row-${E2E_LEAGUE_ID}
+      id: country-league-row-${MAESTRO_E2E_LEAGUE_ID || E2E_LEAGUE_ID}
     direction: DOWN
     timeout: 20000
 - tapOn:
-    id: country-league-row-${E2E_LEAGUE_ID}
+    id: country-league-row-${MAESTRO_E2E_LEAGUE_ID || E2E_LEAGUE_ID}
 - extendedWaitUntil:
     visible:
       id: screen.league
@@ -64,28 +64,28 @@ tags:
     timeout: 10000
 - scrollUntilVisible:
     element:
-      id: matchday.roundOption.${E2E_UPCOMING_ROUND}
+      id: matchday.roundOption.${MAESTRO_E2E_UPCOMING_ROUND || E2E_UPCOMING_ROUND}
     direction: DOWN
     timeout: 20000
 - tapOn:
-    id: matchday.roundOption.${E2E_UPCOMING_ROUND}
+    id: matchday.roundOption.${MAESTRO_E2E_UPCOMING_ROUND || E2E_UPCOMING_ROUND}
 - extendedWaitUntil:
     visible:
       id: screen.league.matchday
     timeout: 20000
 - scrollUntilVisible:
     element:
-      id: matchday.headerForMatch.${E2E_UPCOMING_FIXTURE_ID}
+      id: matchday.headerForMatch.${MAESTRO_E2E_UPCOMING_FIXTURE_ID || E2E_UPCOMING_FIXTURE_ID}
     direction: DOWN
     timeout: 20000
 - tapOn:
-    id: matchday.headerForMatch.${E2E_UPCOMING_FIXTURE_ID}
+    id: matchday.headerForMatch.${MAESTRO_E2E_UPCOMING_FIXTURE_ID || E2E_UPCOMING_FIXTURE_ID}
 - extendedWaitUntil:
     visible:
-      id: matchday.card.${E2E_UPCOMING_FIXTURE_ID}
+      id: matchday.card.${MAESTRO_E2E_UPCOMING_FIXTURE_ID || E2E_UPCOMING_FIXTURE_ID}
     timeout: 10000
 - tapOn:
-    id: matchday.card.${E2E_UPCOMING_FIXTURE_ID}
+    id: matchday.card.${MAESTRO_E2E_UPCOMING_FIXTURE_ID || E2E_UPCOMING_FIXTURE_ID}
 - runFlow:
     when:
       visible:
@@ -115,28 +115,28 @@ tags:
     timeout: 10000
 - scrollUntilVisible:
     element:
-      id: matchday.roundOption.${E2E_COMPLETED_ROUND}
+      id: matchday.roundOption.${MAESTRO_E2E_COMPLETED_ROUND || E2E_COMPLETED_ROUND}
     direction: DOWN
     timeout: 20000
 - tapOn:
-    id: matchday.roundOption.${E2E_COMPLETED_ROUND}
+    id: matchday.roundOption.${MAESTRO_E2E_COMPLETED_ROUND || E2E_COMPLETED_ROUND}
 - extendedWaitUntil:
     visible:
       id: screen.league.matchday
     timeout: 20000
 - scrollUntilVisible:
     element:
-      id: matchday.headerForMatch.${E2E_COMPLETED_FIXTURE_ID}
+      id: matchday.headerForMatch.${MAESTRO_E2E_COMPLETED_FIXTURE_ID || E2E_COMPLETED_FIXTURE_ID}
     direction: DOWN
     timeout: 20000
 - tapOn:
-    id: matchday.headerForMatch.${E2E_COMPLETED_FIXTURE_ID}
+    id: matchday.headerForMatch.${MAESTRO_E2E_COMPLETED_FIXTURE_ID || E2E_COMPLETED_FIXTURE_ID}
 - extendedWaitUntil:
     visible:
-      id: matchday.card.${E2E_COMPLETED_FIXTURE_ID}
+      id: matchday.card.${MAESTRO_E2E_COMPLETED_FIXTURE_ID || E2E_COMPLETED_FIXTURE_ID}
     timeout: 10000
 - tapOn:
-    id: matchday.card.${E2E_COMPLETED_FIXTURE_ID}
+    id: matchday.card.${MAESTRO_E2E_COMPLETED_FIXTURE_ID || E2E_COMPLETED_FIXTURE_ID}
 - extendedWaitUntil:
     visible:
       id: screen.match

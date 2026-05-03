@@ -13,10 +13,10 @@ tags:
     timeout: 20000
 - tapOn:
     id: auth.login.emailInput
-- inputText: ${E2E_TEST_EMAIL}
+- inputText: ${MAESTRO_E2E_TEST_EMAIL || E2E_TEST_EMAIL}
 - tapOn:
     id: auth.login.passwordInput
-- inputText: ${E2E_TEST_PASSWORD}
+- inputText: ${MAESTRO_E2E_TEST_PASSWORD || E2E_TEST_PASSWORD}
 - hideKeyboard
 - tapOn:
     id: auth.login.submit
@@ -88,13 +88,13 @@ tags:
     timeout: 20000
 - tapOn:
     id: home-search-input
-- inputText: ${E2E_LEAGUE_SEARCH_TEXT}
+- inputText: ${MAESTRO_E2E_LEAGUE_SEARCH_TEXT || E2E_LEAGUE_SEARCH_TEXT}
 - extendedWaitUntil:
     visible:
-      id: home.searchResult.team.${E2E_TEAM_ID}
+      id: home.searchResult.team.${MAESTRO_E2E_TEAM_ID || E2E_TEAM_ID}
     timeout: 30000
 - tapOn:
-    id: home.searchResult.team.${E2E_TEAM_ID}
+    id: home.searchResult.team.${MAESTRO_E2E_TEAM_ID || E2E_TEAM_ID}
 - extendedWaitUntil:
     visible:
       id: screen.team.overview

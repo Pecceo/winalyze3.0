@@ -62,6 +62,10 @@ Supabase project.
 Real E2E account credentials and fixture ids belong in the runner environment,
 not in Maestro YAML or tracked env files.
 
+For the release gate, prefer `MAESTRO_E2E_*` aliases in the runner environment.
+EAS Workflows exposes `MAESTRO_`-prefixed variables directly to Maestro flows;
+local runs can also pass the legacy `E2E_*` names with explicit `-e` flags.
+
 ## Local Run
 
 Prerequisites:
@@ -76,10 +80,38 @@ Useful commands:
 npm run android:emulator:start
 npm run android:device:wait
 npm run e2e:smoke:android
+npm run e2e:p0:android
 ```
 
-Authenticated flow credentials must be passed by the runner. Example local
-invocation, after loading the real values from an untracked secret store:
+The full P0 gate writes local evidence to `.tmp/maestro/p0-android-junit.xml`
+and `.tmp/maestro/p0-android-artifacts`.
+
+Authenticated flow credentials must be passed by the runner. For the full gate,
+load these `MAESTRO_E2E_*` values into the process before running
+`npm run e2e:p0:android`:
+
+```powershell
+$env:MAESTRO_E2E_TEST_EMAIL="$env:E2E_TEST_EMAIL"
+$env:MAESTRO_E2E_TEST_PASSWORD="$env:E2E_TEST_PASSWORD"
+$env:MAESTRO_E2E_LEAGUE_ID="8"
+$env:MAESTRO_E2E_LEAGUE_COUNTRY_ID="462"
+$env:MAESTRO_E2E_LEAGUE_SEARCH_TEXT="Everton"
+$env:MAESTRO_E2E_TEAM_ID="13"
+$env:MAESTRO_E2E_OPPONENT_TEAM_ID="9"
+$env:MAESTRO_E2E_PLAYER_ID="1826"
+$env:MAESTRO_E2E_UPCOMING_FIXTURE_ID="19427211"
+$env:MAESTRO_E2E_UPCOMING_ROUND="35"
+$env:MAESTRO_E2E_COMPLETED_FIXTURE_ID="19427202"
+$env:MAESTRO_E2E_COMPLETED_ROUND="34"
+$env:MAESTRO_E2E_REFEREE_ID="15273"
+$env:MAESTRO_E2E_QUOTES_FIXTURE_ID="19427212"
+$env:MAESTRO_E2E_QUOTES_MARKET_ID="6"
+$env:MAESTRO_E2E_QUOTES_ODD_ID="231264247110"
+npm run e2e:p0:android
+```
+
+Example local invocation for individual flows, after loading the real values
+from an untracked secret store:
 
 ```powershell
 maestro test -e E2E_TEST_EMAIL="$env:E2E_TEST_EMAIL" -e E2E_TEST_PASSWORD="$env:E2E_TEST_PASSWORD" .maestro/p0-02-login-session.yml
@@ -100,5 +132,28 @@ npm run e2e:smoke:android
 
 The `e2e-test` build profile disables Sentry sourcemap auto-upload so smoke
 builds do not require release-publishing credentials.
+
+## EAS Release Gate
+
+The manual Android release gate lives at `.eas/workflows/e2e-p0-android.yml`.
+It runs the read-only data/account contract check, builds the `e2e-test` APK
+with the EAS `preview` environment, then executes all P0 flows with `retries: 0`,
+JUnit output, and screen recording enabled.
+
+Required EAS `preview` environment variables:
+
+- `EXPO_PUBLIC_SUPABASE_URL`
+- `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+- `E2E_TEST_EMAIL`
+- `E2E_TEST_PASSWORD`
+
+Run it manually with:
+
+```powershell
+npx eas-cli@latest workflow:run .eas/workflows/e2e-p0-android.yml
+```
+
+See `docs/codex/e2e-release-gate.md` for the flake/quarantine policy, artifact
+locations, and release-candidate checklist.
 
 If running against a development build instead, keep Metro running separately.

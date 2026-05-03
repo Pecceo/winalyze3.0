@@ -252,9 +252,9 @@ Stati ammessi:
 | E2E-BUNDLE-07 League And Match Journeys                 | Completato | Codex        | 2026-05-01           | Flow league/match verde due volte su emulator con build E2E installabile; artifact Maestro autenticati rimossi.                          |
 | E2E-BUNDLE-08 League Value Surfaces                     | Completato | Codex        | 2026-05-01           | Flow P0 value surfaces verde su Android/Maestro con account adulto; Quotes e Predictions validate con interazioni significative.         |
 | E2E-BUNDLE-09 Team Player Account Details               | Completato | Codex        | 2026-05-03           | Flow P0 team/player/account verde due volte su Android dopo clear app data; account guard rail non distruttivi; artifact rimossi.        |
-| E2E-BUNDLE-10 Release Gate, Reports And Flake Hardening | Da fare    | -            | 2026-04-28           | Deve arrivare solo dopo P0 stabili.                                                                                                      |
+| E2E-BUNDLE-10 Release Gate, Reports And Flake Hardening | Completato | Codex        | 2026-05-03           | Gate locale P0 documentato e verde due volte; workflow EAS manuale aggiunto. Follow-up esterno: collegare progetto EAS/preview env.      |
 
-Prossimo bundle consigliato: iniziare `E2E-BUNDLE-10 Release Gate, Reports And Flake Hardening`.
+Prossimo bundle consigliato: nessun bundle P0 resta `Da fare`; aprire un nuovo bundle esplicito per P1/nightly/iOS parity o per collegare e validare il workflow EAS remoto.
 
 ## Bundle proposti
 
@@ -665,6 +665,14 @@ Validation:
 - Documentazione aggiornata con tempo medio e prerequisiti.
 
 Completion rule: la suite E2E e' usabile come release gate senza conoscenza tribale.
+
+Thread note 2026-05-03:
+
+- Implementation: aggiunto `npm run e2e:p0:android` con report JUnit locale sotto `.tmp/maestro`; aggiunto workflow manuale `.eas/workflows/e2e-p0-android.yml` con preflight `scripts/e2e-contract-check.cjs`, build Android `e2e-test`, job Maestro P0 con `retries: 0`, JUnit e screen recording; impostato il profilo EAS `e2e-test` su environment `preview`; documentata la policy gate in `docs/codex/e2e-release-gate.md`; aggiornato `.maestro/README.md` e il contratto dati per gli alias `MAESTRO_E2E_*` richiesti da EAS/Maestro senza committare segreti.
+- Validation eseguite: JSON parse di `package.json`/`eas.json`; `npx prettier --check` sui file toccati; Maestro `check-syntax` su tutti i flow P0; `node scripts/e2e-contract-check.cjs` verde contro `sxoipzvinbzdwaopjvha`; `npm run e2e:p0:android` verde due volte su emulator Android con build installata (`7/7` flow, circa `8m03s` e `7m56s`); failure intenzionale temporaneo verde come prova negativa, con JUnit contenente `Assertion is false: id: screen.e2e.intentional-missing is visible`.
+- Validation remota bloccata: `npx --yes eas-cli@latest workflow:validate .eas/workflows/e2e-p0-android.yml --non-interactive` si ferma con `EAS project not configured`; non e' stato aggiunto un project id inventato fuori scope. Per eseguire il workflow remoto servono `eas init`/project link e le env `preview` (`EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `E2E_TEST_EMAIL`, `E2E_TEST_PASSWORD`) configurate fuori repo.
+- Cleanup: rimossi gli artifact locali Maestro generati dai run autenticati e dalla prova negativa dopo aver registrato gli esiti.
+- Final status: `Completato`. Follow-up: collegare il progetto EAS e lanciare il workflow manuale sulla prossima release candidate; poi creare un nuovo bundle esplicito per P1/nightly/iOS parity se il P0 resta stabile.
 
 ## Definition of Done globale
 

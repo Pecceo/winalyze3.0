@@ -13,6 +13,7 @@
       "channel": "staging"
     },
     "e2e-test": {
+      "environment": "preview",
       "withoutCredentials": true,
       "distribution": "internal",
       "channel": "e2e-test",

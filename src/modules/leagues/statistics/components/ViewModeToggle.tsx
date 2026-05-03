@@ -53,11 +53,12 @@ export function ViewModeToggle({ mode, onChange }: ViewModeToggleProps) {
   const playersLabel = ls('view.players', 'Giocatori');
 
   return (
-    <View style={styles.root}>
+    <View style={styles.root} testID="league.statistics.viewMode">
       <Pressable
         accessibilityLabel={teamsLabel}
         accessibilityRole="button"
         accessibilityState={{ selected: mode === 'teams' }}
+        testID="league.statistics.viewMode.teams"
         onPress={() => onChange('teams')}
         style={[styles.button, mode === 'teams' ? styles.buttonActive : null]}
       >
@@ -69,6 +70,7 @@ export function ViewModeToggle({ mode, onChange }: ViewModeToggleProps) {
         accessibilityLabel={playersLabel}
         accessibilityRole="button"
         accessibilityState={{ selected: mode === 'players' }}
+        testID="league.statistics.viewMode.players"
         onPress={() => onChange('players')}
         style={[styles.button, mode === 'players' ? styles.buttonActive : null]}
       >

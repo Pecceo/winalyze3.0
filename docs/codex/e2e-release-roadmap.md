@@ -250,11 +250,11 @@ Stati ammessi:
 | E2E-BUNDLE-05 Auth And Session Flows                    | Completato | Codex        | 2026-05-01           | Auth gate, register/compliance e login/session/logout validati su emulator; artifact Maestro con credenziali runner-only rimossi.        |
 | E2E-BUNDLE-06 Homepage Discovery And Shell              | Completato | Codex        | 2026-05-01           | Flow shell/discovery autenticato verde due volte su emulator, incluso rerun dopo clear app data; artifact Maestro autenticati rimossi.   |
 | E2E-BUNDLE-07 League And Match Journeys                 | Completato | Codex        | 2026-05-01           | Flow league/match verde due volte su emulator con build E2E installabile; artifact Maestro autenticati rimossi.                          |
-| E2E-BUNDLE-08 League Value Surfaces                     | Da fare    | -            | 2026-04-28           | Dipende da dati quote/predictions/statistics disponibili o stati empty contrattuali.                                                     |
+| E2E-BUNDLE-08 League Value Surfaces                     | Completato | Codex        | 2026-05-01           | Flow P0 value surfaces verde su Android/Maestro con account adulto; Quotes e Predictions validate con interazioni significative.         |
 | E2E-BUNDLE-09 Team Player Account Details               | Da fare    | -            | 2026-04-28           | Dipende da entita' team/player seedate e account non distruttivo.                                                                        |
 | E2E-BUNDLE-10 Release Gate, Reports And Flake Hardening | Da fare    | -            | 2026-04-28           | Deve arrivare solo dopo P0 stabili.                                                                                                      |
 
-Prossimo bundle consigliato: iniziare `E2E-BUNDLE-08 League Value Surfaces`.
+Prossimo bundle consigliato: iniziare `E2E-BUNDLE-09 Team Player Account Details`.
 
 ## Bundle proposti
 
@@ -582,6 +582,16 @@ Validation:
 - verifica artefatti in caso di failure.
 
 Completion rule: le superfici di valore non possono essere rotte senza far fallire almeno un flow P0/P1.
+
+Thread note 2026-05-01:
+
+- Implementation: aggiunto `.maestro/p0-05-league-value-surfaces.yml`; aggiornati `.maestro/README.md`, `docs/codex/e2e-selector-contract.md` e `docs/codex/e2e-data-account-contract.md`; aggiunti selector minimi per standings, statistics, performance, referee, predictions e league top tabs senza toccare algoritmi o formule.
+- Validation eseguite: `maestro check-syntax .maestro/p0-05-league-value-surfaces.yml`; `npx prettier --check` sui file toccati; `npm run module:lint -- leagues-performance leagues-referee leagues-standings leagues-statistics leagues-predictions leagues-quotes`; typecheck mirati per performance/referee/statistics/predictions/quotes; test mirati per standings/statistics/performance/referee/predictions/quotes; route lint/test su `app/league/[id]/(tabs)/_layout.tsx`; `node scripts/e2e-contract-check.cjs` verde contro `sxoipzvinbzdwaopjvha`; check read-only profilo adulto per account E2E; `.\gradlew.bat :app:assembleRelease` verde con env pubbliche E2E e `SENTRY_DISABLE_AUTO_UPLOAD=true`; APK release locale debug-signed verificato e installato su `detox_api35`; run Android completo `.maestro/p0-05-league-value-surfaces.yml` verde.
+- Android/Maestro evidence: il flow autenticato attraversa home -> Premier League e valida standings, statistics, performance, referee, quotes e predictions. Quotes apre fixture `19427212`, categoria `Partita`, scrolla fino al mercato `6`, vede/tocca odd `231264247110`; predictions seleziona round `35`, apre fixture `19427211` e vede `predictions-list.19427211`.
+- Blocker risolto: l'account runner-only `E2E_TEST_EMAIL` ora espone `birth_date` adulto nel profilo applicativo; `tab.league.quotes` viene montato senza bypass di compliance.
+- Residual static note: `npm run module:typecheck -- leagues-standings` resta bloccato da errori preesistenti fuori scope in `src/modules/team/overview/*`; non sono stati corretti nel bundle.
+- Cleanup: rimossi gli artifact Maestro autenticati locali e i file `.tmp` di debug prima della consegna.
+- Final status: `Completato`. Follow-up: iniziare `E2E-BUNDLE-09 Team Player Account Details`.
 
 ### E2E-BUNDLE-09 Team Player Account Details
 

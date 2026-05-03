@@ -58,11 +58,12 @@ export function ViewModeToggle({ mode, onChange }: ViewModeToggleProps) {
   const resultsLabel = rf('view.results', 'Risultati');
 
   return (
-    <View style={styles.root}>
+    <View style={styles.root} testID="league.referee.viewMode">
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ selected: mode === 'discipline' }}
         accessibilityLabel={disciplineLabel}
+        testID="league.referee.viewMode.discipline"
         onPress={() => onChange('discipline')}
         style={[styles.button, mode === 'discipline' ? styles.buttonActive : null]}
       >
@@ -74,6 +75,7 @@ export function ViewModeToggle({ mode, onChange }: ViewModeToggleProps) {
         accessibilityRole="button"
         accessibilityState={{ selected: mode === 'results' }}
         accessibilityLabel={resultsLabel}
+        testID="league.referee.viewMode.results"
         onPress={() => onChange('results')}
         style={[styles.button, mode === 'results' ? styles.buttonActive : null]}
       >

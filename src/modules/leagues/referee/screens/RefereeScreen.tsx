@@ -92,21 +92,25 @@ export function RefereeScreen({ leagueId, leagueName }: RefereeScreenProps) {
         </View>
       )}
       renderError={(error) => (
-        <AppErrorState
-          title={rf('error.generic', 'Si è verificato un errore')}
-          subtitle={typeof error === 'string' ? error : (errorMessage ?? '')}
-          onRetry={refetch}
-          retryLabel={rf('retry', 'Riprova')}
-          debugMessage={typeof error === 'string' ? error : undefined}
-          retryTestID="league.referee.error.retry"
-          testID="screen.league.referee.error"
-        />
+        <View testID="error-state">
+          <AppErrorState
+            title={rf('error.generic', 'Si è verificato un errore')}
+            subtitle={typeof error === 'string' ? error : (errorMessage ?? '')}
+            onRetry={refetch}
+            retryLabel={rf('retry', 'Riprova')}
+            debugMessage={typeof error === 'string' ? error : undefined}
+            retryTestID="league.referee.error.retry"
+            testID="screen.league.referee.error"
+          />
+        </View>
       )}
       renderEmpty={() => (
-        <AppEmptyState
-          title={emptyMessage ?? rf('empty', 'Nessun arbitro disponibile')}
-          testID="screen.league.referee.empty"
-        />
+        <View testID="empty-state">
+          <AppEmptyState
+            title={emptyMessage ?? rf('empty', 'Nessun arbitro disponibile')}
+            testID="screen.league.referee.empty"
+          />
+        </View>
       )}
     >
       <View style={ui.container} testID="screen.league.referee">

@@ -99,8 +99,14 @@ export default function LeagueTabsLayout() {
     [badgeTextColor, theme],
   );
 
+  const renderTabLabel = (testID: string, label: string, color: string) => (
+    <Text style={[styles.quotesTabLabelText, { color }]} testID={testID}>
+      {label}
+    </Text>
+  );
+
   const renderQuotesTabLabel = (color: string) => (
-    <View style={styles.quotesTabLabel}>
+    <View style={styles.quotesTabLabel} testID="tab.league.quotes">
       <Text style={[styles.quotesTabLabelText, { color }]}>{ld('tabs.quotes', 'Quote')}</Text>
       <View style={styles.quotesTabBadge}>
         <Text style={styles.quotesTabBadgeText}>{ld('tabs.betaBadge', 'Beta')}</Text>
@@ -136,12 +142,19 @@ export default function LeagueTabsLayout() {
     <TopTabs screenOptions={screenOptions}>
       <TopTabs.Screen
         name="matchday"
-        options={{ tabBarTestID: 'tab.league.matchday', title: ld('tabs.matchday', 'Giornata') }}
+        options={{
+          tabBarLabel: ({ color }: { color: string }) =>
+            renderTabLabel('tab.league.matchday', ld('tabs.matchday', 'Giornata'), color),
+          tabBarTestID: 'tab.league.matchday',
+          title: ld('tabs.matchday', 'Giornata'),
+        }}
       />
       {showStandingsTab ? (
         <TopTabs.Screen
           name="standings"
           options={{
+            tabBarLabel: ({ color }: { color: string }) =>
+              renderTabLabel('tab.league.standings', ld('tabs.standings', 'Classifica'), color),
             tabBarTestID: 'tab.league.standings',
             title: ld('tabs.standings', 'Classifica'),
           }}
@@ -150,6 +163,8 @@ export default function LeagueTabsLayout() {
       <TopTabs.Screen
         name="statistics"
         options={{
+          tabBarLabel: ({ color }: { color: string }) =>
+            renderTabLabel('tab.league.statistics', ld('tabs.statistics', 'Statistiche'), color),
           tabBarTestID: 'tab.league.statistics',
           title: ld('tabs.statistics', 'Statistiche'),
         }}
@@ -157,29 +172,48 @@ export default function LeagueTabsLayout() {
       {showTeamsTab ? (
         <TopTabs.Screen
           name="teams"
-          options={{ tabBarTestID: 'tab.league.teams', title: ld('tabs.teams', 'Squadre') }}
+          options={{
+            tabBarLabel: ({ color }: { color: string }) =>
+              renderTabLabel('tab.league.teams', ld('tabs.teams', 'Squadre'), color),
+            tabBarTestID: 'tab.league.teams',
+            title: ld('tabs.teams', 'Squadre'),
+          }}
         />
       ) : null}
       <TopTabs.Screen
         name="performance"
         options={{
+          tabBarLabel: ({ color }: { color: string }) =>
+            renderTabLabel('tab.league.performance', ld('tabs.performance', 'Rendimenti'), color),
           tabBarTestID: 'tab.league.performance',
           title: ld('tabs.performance', 'Rendimenti'),
         }}
       />
       <TopTabs.Screen
         name="referee"
-        options={{ tabBarTestID: 'tab.league.referee', title: ld('tabs.referee', 'Arbitri') }}
+        options={{
+          tabBarLabel: ({ color }: { color: string }) =>
+            renderTabLabel('tab.league.referee', ld('tabs.referee', 'Arbitri'), color),
+          tabBarTestID: 'tab.league.referee',
+          title: ld('tabs.referee', 'Arbitri'),
+        }}
       />
       {showResearchTab ? (
         <TopTabs.Screen
           name="research"
-          options={{ tabBarTestID: 'tab.league.research', title: ld('tabs.research', 'Ricerca') }}
+          options={{
+            tabBarLabel: ({ color }: { color: string }) =>
+              renderTabLabel('tab.league.research', ld('tabs.research', 'Ricerca'), color),
+            tabBarTestID: 'tab.league.research',
+            title: ld('tabs.research', 'Ricerca'),
+          }}
         />
       ) : null}
       <TopTabs.Screen
         name="predictions"
         options={{
+          tabBarLabel: ({ color }: { color: string }) =>
+            renderTabLabel('tab.league.predictions', ld('tabs.predictions', 'Pronostici'), color),
           tabBarTestID: 'tab.league.predictions',
           title: ld('tabs.predictions', 'Pronostici'),
         }}

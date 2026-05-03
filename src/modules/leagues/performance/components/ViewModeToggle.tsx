@@ -64,7 +64,7 @@ export function ViewModeToggle({ value, onChange }: Props) {
   ];
 
   return (
-    <View style={styles.root}>
+    <View style={styles.root} testID="league.performance.viewMode">
       {options.map((option) => {
         const selected = option.value === value;
         return (
@@ -73,6 +73,7 @@ export function ViewModeToggle({ value, onChange }: Props) {
             accessibilityRole="button"
             accessibilityState={{ selected }}
             accessibilityLabel={option.label}
+            testID={`league.performance.viewMode.${option.value}`}
             onPress={() => onChange(option.value)}
             style={[styles.button, selected ? styles.buttonActive : null]}
           >

@@ -335,7 +335,7 @@ export function PredictionMatchCard({
                 )}
               />
             ) : (
-              <View>
+              <View testID={`predictions-list.${fixture.id}`}>
                 <Text style={styles.disclaimer}>
                   {lp(
                     'disclaimer.lines',

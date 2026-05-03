@@ -12,6 +12,8 @@ Il primo progetto Supabase E2E e' stato scartato dopo aver raggiunto lo stato re
 
 Il mini-seed e' stato caricato, i data checks anonimi sono verdi e il contract check autenticato passa con l'account E2E. I bundle successivi possono usare questi valori come contratto stabile per i flow P0.
 
+Nota 2026-05-01: l'account runner-only espone ora un `birth_date` sintetico adulto nel profilo applicativo. `E2E-BUNDLE-08` ha validato che l'app monta Quotes senza bypass di compliance; i flow che attraversano superfici gated per eta' devono continuare a usare un account E2E adulto e non dati personali reali.
+
 ## Validated E2E Candidate
 
 Valori non segreti dell'ambiente candidato:
@@ -33,6 +35,9 @@ Valori non segreti dell'ambiente candidato:
 - `E2E_REFEREE_ID`: `15273`
 - `E2E_QUOTES_CONTRACT`: `non_empty`
 - `E2E_PREDICTIONS_CONTRACT`: `non_empty`
+- `E2E_QUOTES_FIXTURE_ID`: `19427212`
+- `E2E_QUOTES_MARKET_ID`: `6`
+- `E2E_QUOTES_ODD_ID`: `231264247110`
 
 Nota dati: il mini-seed non copia l'intero database. Include Premier League 2025/2026, fixture, team, player, quote e statistiche minime necessarie al contratto P0. `prediction_settlements` e altri dataset runtime larghi non sono richiesti dal contratto P0 `non_empty`, che usa i read model `get_prediction_fixture_team_packs` e `get_prediction_fixture_player_packs`.
 
@@ -63,6 +68,7 @@ L'account E2E deve essere un utente Supabase Auth email/password:
 - email pre-verificata;
 - password gestita fuori repo;
 - profilo applicativo completo quanto basta per aprire homepage e account;
+- `birth_date` sintetico adulto nel profilo applicativo o nei metadata quando il flow attraversa superfici gated per eta', come Quotes;
 - nessun privilegio amministrativo;
 - nessun dato personale reale;
 - stato non distruttivo tra run;
@@ -80,21 +86,24 @@ Le flow Maestro devono leggere questi valori dal runner, non da YAML committati.
 
 Gli id devono rimanere stabili per tutta la finestra release. Se il seed cambia, aggiornare questa matrice e rieseguire `scripts/e2e-contract-check.cjs` prima di modificare i flow.
 
-| Variable                   | Required    | Contract                                                                                                                        |
-| -------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `E2E_LEAGUE_ID`            | Yes         | League visibile in home/leagues, con fixture, standings, teams e superfici principali leggibili.                                |
-| `E2E_LEAGUE_COUNTRY_ID`    | Yes         | Country id della league seedata; serve ai flow black-box per espandere la lista campionati per paese.                           |
-| `E2E_LEAGUE_SEARCH_TEXT`   | Yes         | Testo stabile che restituisce una entita' discovery seedata tramite `home_search_entities`; per il candidato E2E usa `Everton`. |
-| `E2E_TEAM_ID`              | Yes         | Team seedato nella league; deve aprire overview, roster, statistics, formations o empty contrattuale.                           |
-| `E2E_OPPONENT_TEAM_ID`     | Yes         | Secondo team seedato, usabile in fixture upcoming/completed e discovery.                                                        |
-| `E2E_PLAYER_ID`            | Yes         | Player collegato a `E2E_TEAM_ID`, con synopsis/statistics/form leggibili o empty contrattuale esplicito.                        |
-| `E2E_UPCOMING_FIXTURE_ID`  | Yes         | Fixture non finale nella league, con home/away team stabili e dati sufficienti per match upcoming.                              |
-| `E2E_UPCOMING_ROUND`       | Yes         | Round stabile della fixture upcoming; serve ai flow black-box per selezionare il matchday senza dipendere dal clock.            |
-| `E2E_COMPLETED_FIXTURE_ID` | Yes         | Fixture finale nella league, con score e dati sufficienti per match completed o empty contrattuali espliciti.                   |
-| `E2E_COMPLETED_ROUND`      | Yes         | Round stabile della fixture completed; serve ai flow black-box per aprire il match completed dalla league.                      |
-| `E2E_REFEREE_ID`           | Conditional | Richiesto se referee resta release-facing nel P0; altrimenti la superficie deve esporre `screen.<surface>.unavailable`.         |
-| `E2E_QUOTES_CONTRACT`      | Yes         | `non_empty` se Quotes e' release-facing con odds; `empty_allowed` solo se il P0 deve verificare empty esplicito.                |
-| `E2E_PREDICTIONS_CONTRACT` | Yes         | `non_empty` se Predictions e' release-facing con cards; `empty_allowed` solo se il P0 deve verificare empty esplicito.          |
+| Variable                   | Required    | Contract                                                                                                                          |
+| -------------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `E2E_LEAGUE_ID`            | Yes         | League visibile in home/leagues, con fixture, standings, teams e superfici principali leggibili.                                  |
+| `E2E_LEAGUE_COUNTRY_ID`    | Yes         | Country id della league seedata; serve ai flow black-box per espandere la lista campionati per paese.                             |
+| `E2E_LEAGUE_SEARCH_TEXT`   | Yes         | Testo stabile che restituisce una entita' discovery seedata tramite `home_search_entities`; per il candidato E2E usa `Everton`.   |
+| `E2E_TEAM_ID`              | Yes         | Team seedato nella league; deve aprire overview, roster, statistics, formations o empty contrattuale.                             |
+| `E2E_OPPONENT_TEAM_ID`     | Yes         | Secondo team seedato, usabile in fixture upcoming/completed e discovery.                                                          |
+| `E2E_PLAYER_ID`            | Yes         | Player collegato a `E2E_TEAM_ID`, con synopsis/statistics/form leggibili o empty contrattuale esplicito.                          |
+| `E2E_UPCOMING_FIXTURE_ID`  | Yes         | Fixture non finale nella league, con home/away team stabili e dati sufficienti per match upcoming.                                |
+| `E2E_UPCOMING_ROUND`       | Yes         | Round stabile della fixture upcoming; serve ai flow black-box per selezionare il matchday senza dipendere dal clock.              |
+| `E2E_COMPLETED_FIXTURE_ID` | Yes         | Fixture finale nella league, con score e dati sufficienti per match completed o empty contrattuali espliciti.                     |
+| `E2E_COMPLETED_ROUND`      | Yes         | Round stabile della fixture completed; serve ai flow black-box per aprire il match completed dalla league.                        |
+| `E2E_REFEREE_ID`           | Conditional | Richiesto se referee resta release-facing nel P0; altrimenti la superficie deve esporre `screen.<surface>.unavailable`.           |
+| `E2E_QUOTES_CONTRACT`      | Yes         | `non_empty` se Quotes e' release-facing con odds; `empty_allowed` solo se il P0 deve verificare empty esplicito.                  |
+| `E2E_PREDICTIONS_CONTRACT` | Yes         | `non_empty` se Predictions e' release-facing con cards; `empty_allowed` solo se il P0 deve verificare empty esplicito.            |
+| `E2E_QUOTES_FIXTURE_ID`    | Conditional | Richiesto dal flow value surfaces quando `E2E_QUOTES_CONTRACT=non_empty`; deve comparire in `get_league_open_fixtures_with_odds`. |
+| `E2E_QUOTES_MARKET_ID`     | Conditional | Richiesto dal flow value surfaces quando `E2E_QUOTES_CONTRACT=non_empty`; mercato selezionabile per `E2E_QUOTES_FIXTURE_ID`.      |
+| `E2E_QUOTES_ODD_ID`        | Conditional | Richiesto dal flow value surfaces quando `E2E_QUOTES_CONTRACT=non_empty`; quota visibile dopo match, categoria e mercato.         |
 
 Status richiesti:
 
@@ -150,7 +159,8 @@ Bundle completato con:
 
 - progetto Supabase E2E dedicato `sxoipzvinbzdwaopjvha`;
 - mini-seed caricato con dataset Premier League 2025/2026 ridotto;
-- account `E2E_TEST_EMAIL` creato e profilato fuori repo;
+- account `E2E_TEST_EMAIL` creato e profilato fuori repo con `birth_date` sintetico adulto;
+- flow value surfaces sbloccato e validato su Quotes con account adulto;
 - run positivo di `node scripts/e2e-contract-check.cjs` con `E2E_QUOTES_CONTRACT=non_empty` e `E2E_PREDICTIONS_CONTRACT=non_empty`.
 
-Prossimo passo consigliato: iniziare `E2E-BUNDLE-05 Auth And Session Flows`.
+Prossimo passo consigliato: continuare la roadmap E2E da `E2E-BUNDLE-09 Team Player Account Details`.

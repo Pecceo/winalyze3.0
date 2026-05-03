@@ -178,7 +178,7 @@ export function CategorySection({
             textColor={theme.colors.textPrimary}
             labelStyle={styles.moreBtn}
             style={styles.moreButton}
-            testID={testID ? `${testID}.toggle` : undefined}
+            {...(testID ? { testID: `${testID}.toggle` } : {})}
           >
             {expanded ? ls('less', 'Mostra Meno') : ls('more', 'Mostra Altro')}
           </Button>

@@ -269,20 +269,24 @@ function PerformanceInnerScreen({
           typeof err === 'string' && err.trim().length > 0 ? err : (error ?? undefined);
         const safe = message && message.trim().length > 0 ? message : fallback;
         return (
-          <AppErrorState
-            title={safe}
-            debugMessage={typeof message === 'string' ? message : undefined}
-            testID="screen.league.performance.error"
-          />
+          <View testID="performance-error">
+            <AppErrorState
+              title={safe}
+              debugMessage={typeof message === 'string' ? message : undefined}
+              testID="screen.league.performance.error"
+            />
+          </View>
         );
       }}
       renderEmpty={() => {
         track('Leagues.Performance.EmptyState.Rendered', { leagueId, viewMode });
         return (
-          <AppEmptyState
-            title={lp('empty', 'Nessuna statistica disponibile per questo campionato')}
-            testID="screen.league.performance.empty"
-          />
+          <View testID="performance-empty">
+            <AppEmptyState
+              title={lp('empty', 'Nessuna statistica disponibile per questo campionato')}
+              testID="screen.league.performance.empty"
+            />
+          </View>
         );
       }}
     >

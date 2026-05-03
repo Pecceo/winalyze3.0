@@ -182,12 +182,22 @@ League:
 - `matchday.roundOption.<round>`
 - `matchday.headerForMatch.<matchId>`
 - `matchday.card.<matchId>`
+- `standings.viewMode`
+- `standings.viewMode.<compact|full>`
 - `standings.row.<teamId>`
 - `teams.carousel`
 - `team-hero-<teamId>`
 - `team-thumb-<teamId>`
+- `league.statistics.viewMode`
+- `league.statistics.viewMode.<teams|players>`
+- `league.statistics.category.<teams|players>.<field>`
 - `league.statistics.team.<teamId>`
 - `league.statistics.player.<playerId>`
+- `league.performance.viewMode`
+- `league.performance.viewMode.<generale|casa|trasferta>`
+- `league.performance.team.<teamId>`
+- `league.referee.viewMode`
+- `league.referee.viewMode.<discipline|results>`
 - `league.research.player.<playerId>`
 - `referee-row-<refereeId>`
 
@@ -198,6 +208,7 @@ Predictions and quotes:
 - `predictions.fixtureList`
 - `predictions-card-<fixtureId>`
 - `predictions-toggle-<fixtureId>`
+- `predictions-list.<fixtureId>`
 - `prediction-item-<predictionId>`
 - `card-match`
 - `match-<matchId>`

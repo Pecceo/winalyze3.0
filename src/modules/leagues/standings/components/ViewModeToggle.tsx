@@ -58,11 +58,12 @@ export function ViewModeToggle({ mode, onChange }: ViewModeToggleProps) {
   const simpleLabel = st('view.simple', 'Semplice');
   const fullLabel = st('view.full', 'Completa');
   return (
-    <View style={styles.root}>
+    <View style={styles.root} testID="standings.viewMode">
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ selected: mode === 'compact' }}
         accessibilityLabel={simpleLabel}
+        testID="standings.viewMode.compact"
         onPress={() => onChange('compact')}
         style={[styles.button, mode === 'compact' ? styles.buttonActive : null]}
       >
@@ -74,6 +75,7 @@ export function ViewModeToggle({ mode, onChange }: ViewModeToggleProps) {
         accessibilityRole="button"
         accessibilityState={{ selected: mode === 'full' }}
         accessibilityLabel={fullLabel}
+        testID="standings.viewMode.full"
         onPress={() => onChange('full')}
         style={[styles.button, mode === 'full' ? styles.buttonActive : null]}
       >

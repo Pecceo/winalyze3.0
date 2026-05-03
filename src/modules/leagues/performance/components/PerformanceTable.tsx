@@ -480,7 +480,10 @@ export function PerformanceTable({
                   style={[styles.firstRow, isSelected ? styles.firstRowSelected : null]}
                   onPress={() => onTeamPress(r.team_id)}
                 >
-                  <View style={styles.firstRowContentWrap}>
+                  <View
+                    style={styles.firstRowContentWrap}
+                    testID={`league.performance.team.${r.team_id}`}
+                  >
                     <View style={styles.firstRowContent}>
                       <TeamLogo uri={r.team?.logo ?? null} name={name} styles={styles} />
                       <Text numberOfLines={1} ellipsizeMode="tail" style={styles.teamName}>

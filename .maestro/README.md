@@ -38,6 +38,13 @@ home country league list, selects the seeded upcoming and completed rounds,
 expands the day groups that contain the contracted fixtures, and validates one
 upcoming match tab plus the completed match empty-events state.
 
+## P0 League Value Surfaces
+
+`p0-05-league-value-surfaces.yml` logs in, opens the contracted league, and
+validates the high-value league tabs: standings, statistics, performance,
+referee, predictions, and quotes. It asserts real seeded rows or explicit
+contracted interactions without depending on live row counts.
+
 ## Data And Account Contract
 
 Authenticated and data-dependent P0 flows must not be added until
@@ -72,6 +79,7 @@ maestro test -e E2E_TEST_EMAIL="$env:E2E_TEST_EMAIL" -e E2E_TEST_PASSWORD="$env:
 maestro test .maestro/p0-02-register-compliance.yml
 maestro test -e E2E_TEST_EMAIL="$env:E2E_TEST_EMAIL" -e E2E_TEST_PASSWORD="$env:E2E_TEST_PASSWORD" -e E2E_LEAGUE_SEARCH_TEXT="$env:E2E_LEAGUE_SEARCH_TEXT" -e E2E_TEAM_ID="$env:E2E_TEAM_ID" .maestro/p0-03-homepage-shell-discovery.yml
 maestro test -e E2E_TEST_EMAIL="$env:E2E_TEST_EMAIL" -e E2E_TEST_PASSWORD="$env:E2E_TEST_PASSWORD" -e E2E_LEAGUE_ID="$env:E2E_LEAGUE_ID" -e E2E_LEAGUE_COUNTRY_ID="$env:E2E_LEAGUE_COUNTRY_ID" -e E2E_UPCOMING_ROUND="$env:E2E_UPCOMING_ROUND" -e E2E_UPCOMING_FIXTURE_ID="$env:E2E_UPCOMING_FIXTURE_ID" -e E2E_COMPLETED_ROUND="$env:E2E_COMPLETED_ROUND" -e E2E_COMPLETED_FIXTURE_ID="$env:E2E_COMPLETED_FIXTURE_ID" .maestro/p0-04-league-match-journeys.yml
+maestro test -e E2E_TEST_EMAIL="$env:E2E_TEST_EMAIL" -e E2E_TEST_PASSWORD="$env:E2E_TEST_PASSWORD" -e E2E_LEAGUE_ID="$env:E2E_LEAGUE_ID" -e E2E_LEAGUE_COUNTRY_ID="$env:E2E_LEAGUE_COUNTRY_ID" -e E2E_OPPONENT_TEAM_ID="$env:E2E_OPPONENT_TEAM_ID" -e E2E_REFEREE_ID="$env:E2E_REFEREE_ID" -e E2E_UPCOMING_ROUND="$env:E2E_UPCOMING_ROUND" -e E2E_UPCOMING_FIXTURE_ID="$env:E2E_UPCOMING_FIXTURE_ID" -e E2E_QUOTES_FIXTURE_ID="$env:E2E_QUOTES_FIXTURE_ID" -e E2E_QUOTES_MARKET_ID="$env:E2E_QUOTES_MARKET_ID" -e E2E_QUOTES_ODD_ID="$env:E2E_QUOTES_ODD_ID" .maestro/p0-05-league-value-surfaces.yml
 ```
 
 For a release-like APK, use the `e2e-test` EAS build profile and install the APK

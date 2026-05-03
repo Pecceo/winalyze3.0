@@ -55,6 +55,7 @@ export function HomeHeader() {
           style={styles.accountButton}
           accessibilityRole="button"
           accessibilityLabel="Account"
+          testID="home.header.account"
         >
           <CircleUser
             size={Math.round(theme.fontSizes.lg * 1.6)}

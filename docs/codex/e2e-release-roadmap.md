@@ -1,7 +1,7 @@
 # E2E Release Roadmap
 
 Data creazione: 2026-04-26
-Ultimo aggiornamento: 2026-05-01
+Ultimo aggiornamento: 2026-05-03
 
 Questo documento e' la base di brainstorming e pianificazione per introdurre una suite E2E nuova in vista della pubblicazione della app. Non estende il vecchio tentativo E2E presente nel repo: la vecchia configurazione Detox va considerata debito storico da rimuovere o neutralizzare in un bundle dedicato.
 
@@ -251,10 +251,10 @@ Stati ammessi:
 | E2E-BUNDLE-06 Homepage Discovery And Shell              | Completato | Codex        | 2026-05-01           | Flow shell/discovery autenticato verde due volte su emulator, incluso rerun dopo clear app data; artifact Maestro autenticati rimossi.   |
 | E2E-BUNDLE-07 League And Match Journeys                 | Completato | Codex        | 2026-05-01           | Flow league/match verde due volte su emulator con build E2E installabile; artifact Maestro autenticati rimossi.                          |
 | E2E-BUNDLE-08 League Value Surfaces                     | Completato | Codex        | 2026-05-01           | Flow P0 value surfaces verde su Android/Maestro con account adulto; Quotes e Predictions validate con interazioni significative.         |
-| E2E-BUNDLE-09 Team Player Account Details               | Da fare    | -            | 2026-04-28           | Dipende da entita' team/player seedate e account non distruttivo.                                                                        |
+| E2E-BUNDLE-09 Team Player Account Details               | Completato | Codex        | 2026-05-03           | Flow P0 team/player/account verde due volte su Android dopo clear app data; account guard rail non distruttivi; artifact rimossi.        |
 | E2E-BUNDLE-10 Release Gate, Reports And Flake Hardening | Da fare    | -            | 2026-04-28           | Deve arrivare solo dopo P0 stabili.                                                                                                      |
 
-Prossimo bundle consigliato: iniziare `E2E-BUNDLE-09 Team Player Account Details`.
+Prossimo bundle consigliato: iniziare `E2E-BUNDLE-10 Release Gate, Reports And Flake Hardening`.
 
 ## Bundle proposti
 
@@ -622,6 +622,15 @@ Validation:
 - stato utente ripristinabile.
 
 Completion rule: i dettagli secondari piu' importanti sono coperti senza test distruttivi.
+
+Thread note 2026-05-03:
+
+- Implementation: aggiunto `.maestro/p0-06-team-player-account-details.yml` per login, home search su team contrattualizzato, team overview/statistics/formations/roster, apertura player da roster, player synopsis/statistics/form e account preferences con modali password/email/delete-account non distruttive e legal link; aggiunti selector minimi `home.header.account` e tab label testabili per team/player; aggiornati README harness, selector contract e data/account contract.
+- Data validation: probe read-only contro Supabase E2E `sxoipzvinbzdwaopjvha` ha confermato team `13`, player `1826`, roster, formazione, statistiche team/player e form matches disponibili; il flow usa solo dati gia' contrattualizzati e non salva preferenze ne' cancella account.
+- Validation eseguite: `maestro check-syntax .maestro/p0-06-team-player-account-details.yml`; `npx prettier --check` sui file toccati; `npx eslint` su layout team/player e `HomeHeader`; `npm run module:lint -- homepage-home`; `npm run module:test -- homepage-home`; `git diff --check`; build Android release locale gia' ricostruita e installata dopo i selector tab team/player.
+- Android validation: `.maestro/p0-06-team-player-account-details.yml` verde su emulator `detox_api35`; poi `npm run android:app:clear` e rerun immediato dello stesso flow ancora verde. Gli artifact locali Maestro dei run autenticati sono stati rimossi.
+- Residual static note: `npm run module:typecheck -- homepage-home` resta bloccato da errori preesistenti fuori scope in `src/shared/assets/images.ts` per dichiarazioni/import asset `@/assets/images/*.png`; non corretti per rispettare allowed files del bundle.
+- Final status: `Completato`. Follow-up: iniziare `E2E-BUNDLE-10 Release Gate, Reports And Flake Hardening`.
 
 ### E2E-BUNDLE-10 Release Gate, Reports And Flake Hardening
 

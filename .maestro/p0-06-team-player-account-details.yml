@@ -1,0 +1,235 @@
+appId: com.tempo.testtempo
+name: P0 06 Team Player Account Details
+tags:
+  - p0
+  - team
+  - player
+  - account
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: screen.auth.login
+    timeout: 20000
+- tapOn:
+    id: auth.login.emailInput
+- inputText: ${E2E_TEST_EMAIL}
+- tapOn:
+    id: auth.login.passwordInput
+- inputText: ${E2E_TEST_PASSWORD}
+- hideKeyboard
+- tapOn:
+    id: auth.login.submit
+    enabled: true
+- extendedWaitUntil:
+    visible:
+      id: screen.home.leagues
+    timeout: 30000
+- runFlow:
+    when:
+      visible: "Vuoi abilitare l'accesso biometrico?"
+    commands:
+      - tapOn: 'Non ora'
+- extendedWaitUntil:
+    visible:
+      id: screen.home.leagues
+    timeout: 20000
+- tapOn:
+    id: home-search-input
+- inputText: ${E2E_LEAGUE_SEARCH_TEXT}
+- extendedWaitUntil:
+    visible:
+      id: home.searchResult.team.${E2E_TEAM_ID}
+    timeout: 30000
+- tapOn:
+    id: home.searchResult.team.${E2E_TEAM_ID}
+- extendedWaitUntil:
+    visible:
+      id: screen.team.overview
+    timeout: 30000
+
+- tapOn:
+    id: tab.team.statistics
+- extendedWaitUntil:
+    visible:
+      id: screen.team.statistics
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: tab.team.formations
+    direction: RIGHT
+    timeout: 20000
+- tapOn:
+    id: tab.team.formations
+- extendedWaitUntil:
+    visible:
+      id: screen.team.formations
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: tab.team.roster
+    direction: LEFT
+    timeout: 20000
+- tapOn:
+    id: tab.team.roster
+- extendedWaitUntil:
+    visible:
+      id: screen.team.roster
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: team.roster.player.${E2E_PLAYER_ID}
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: team.roster.player.${E2E_PLAYER_ID}
+
+- extendedWaitUntil:
+    visible:
+      id: screen.player.synopsis
+    timeout: 30000
+- tapOn:
+    id: tab.player.statistics
+- extendedWaitUntil:
+    visible:
+      id: screen.player.statistics
+    timeout: 30000
+- tapOn:
+    id: tab.player.form
+- extendedWaitUntil:
+    visible:
+      id: screen.player.form
+    timeout: 30000
+- extendedWaitUntil:
+    visible:
+      id: player.form.matchList
+    timeout: 30000
+- pressKey: back
+- extendedWaitUntil:
+    visible:
+      id: screen.player.synopsis
+    timeout: 20000
+- pressKey: back
+- extendedWaitUntil:
+    visible:
+      id: screen.team.roster
+    timeout: 20000
+- pressKey: back
+- extendedWaitUntil:
+    visible:
+      id: screen.team.overview
+    timeout: 20000
+- pressKey: back
+- extendedWaitUntil:
+    visible:
+      id: screen.home.leagues
+    timeout: 20000
+
+- tapOn:
+    id: home.header.account
+- extendedWaitUntil:
+    visible:
+      id: screen.account
+    timeout: 30000
+- extendedWaitUntil:
+    visible:
+      id: account.theme.toggle
+    timeout: 20000
+- tapOn:
+    id: account.language.open
+- extendedWaitUntil:
+    visible:
+      id: account.language.options
+    timeout: 10000
+- tapOn:
+    id: account.language.option.it
+- extendedWaitUntil:
+    visible:
+      id: screen.account
+    timeout: 10000
+- assertVisible:
+    id: account.preferences.save
+
+- scrollUntilVisible:
+    element:
+      id: account.menu.change-password
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- tapOn:
+    id: account.menu.change-password
+- extendedWaitUntil:
+    visible:
+      id: account.changePassword.modal
+    timeout: 10000
+- tapOn:
+    id: change-password-input
+- inputText: NotRealE2E123
+- tapOn:
+    id: change-password-confirm-input
+- inputText: DifferentE2E123
+- hideKeyboard
+- tapOn:
+    id: change-password-submit
+- assertVisible:
+    id: account.changePassword.modal
+- tapOn:
+    id: account.changePassword.close
+
+- scrollUntilVisible:
+    element:
+      id: account.menu.change-email
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- tapOn:
+    id: account.menu.change-email
+- extendedWaitUntil:
+    visible:
+      id: account.changeEmail.modal
+    timeout: 10000
+- assertVisible:
+    id: change-email-input
+- tapOn:
+    id: account.changeEmail.close
+
+- scrollUntilVisible:
+    element:
+      id: account.menu.delete-account
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- tapOn:
+    id: account.menu.delete-account
+- extendedWaitUntil:
+    visible:
+      id: account.delete.modal
+    timeout: 10000
+- tapOn:
+    id: account.delete.confirmationInput
+- inputText: ANNULLA
+- hideKeyboard
+- tapOn:
+    id: delete-account-submit
+- assertVisible:
+    id: account.delete.modal
+- tapOn:
+    id: account.delete.close
+
+- scrollUntilVisible:
+    element:
+      id: account.legal.terms
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- tapOn:
+    id: account.legal.terms
+- extendedWaitUntil:
+    visible: Termini di Servizio
+    timeout: 10000
+- pressKey: back
+- extendedWaitUntil:
+    visible:
+      id: screen.account
+    timeout: 10000

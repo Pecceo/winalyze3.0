@@ -1,6 +1,6 @@
 # E2E Selector Contract
 
-Ultimo aggiornamento: 2026-05-01
+Ultimo aggiornamento: 2026-05-03
 
 Fonte: `docs/codex/e2e-release-roadmap.md`, `E2E-BUNDLE-03 Selector Contract`.
 
@@ -163,6 +163,7 @@ Recovery:
 
 Homepage:
 
+- `home.header.account`
 - `home.leagues.scroll`
 - `home.league.<leagueId>`
 - `home.favoriteLeague.<leagueId>`

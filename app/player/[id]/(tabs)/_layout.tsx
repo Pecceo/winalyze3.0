@@ -1,7 +1,7 @@
 import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';
 import { withLayoutContext } from 'expo-router';
 import React from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 
 import { pd } from '@/app-lib/player/i18n/register';
 import { usePlayerContext } from '@/app-lib/player/PlayerContext';
@@ -39,6 +39,20 @@ export default function PlayerTabsLayout() {
   const activeTint = textColor ?? theme.colors.textPrimary;
   const inactiveTint = textColor ? withAlpha(textColor, 0.6) : theme.colors.textMuted;
   const indicatorColor = textColor ?? theme.colors.textPrimary;
+  const renderTabLabel = (testID: string, label: string, color: string) => (
+    <Text
+      // eslint-disable-next-line react-native/no-inline-styles
+      style={{
+        color,
+        fontFamily: theme.textVariants.tabLabel.fontFamily,
+        fontSize: theme.textVariants.tabLabel.fontSize,
+        textTransform: 'none',
+      }}
+      testID={testID}
+    >
+      {label}
+    </Text>
+  );
 
   return (
     <TopTabs
@@ -64,18 +78,30 @@ export default function PlayerTabsLayout() {
     >
       <TopTabs.Screen
         name="synopsis"
-        options={{ tabBarTestID: 'tab.player.synopsis', title: pd('tabs.synopsis', 'Panoramica') }}
+        options={{
+          tabBarLabel: ({ color }: { color: string }) =>
+            renderTabLabel('tab.player.synopsis', pd('tabs.synopsis', 'Panoramica'), color),
+          tabBarTestID: 'tab.player.synopsis',
+          title: pd('tabs.synopsis', 'Panoramica'),
+        }}
       />
       <TopTabs.Screen
         name="statistics"
         options={{
+          tabBarLabel: ({ color }: { color: string }) =>
+            renderTabLabel('tab.player.statistics', pd('tabs.statistics', 'Statistiche'), color),
           tabBarTestID: 'tab.player.statistics',
           title: pd('tabs.statistics', 'Statistiche'),
         }}
       />
       <TopTabs.Screen
         name="form"
-        options={{ tabBarTestID: 'tab.player.form', title: pd('tabs.form', 'Forma') }}
+        options={{
+          tabBarLabel: ({ color }: { color: string }) =>
+            renderTabLabel('tab.player.form', pd('tabs.form', 'Forma'), color),
+          tabBarTestID: 'tab.player.form',
+          title: pd('tabs.form', 'Forma'),
+        }}
       />
     </TopTabs>
   );

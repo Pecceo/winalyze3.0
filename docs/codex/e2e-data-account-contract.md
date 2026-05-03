@@ -1,6 +1,6 @@
 # E2E Data And Account Contract
 
-Ultimo aggiornamento: 2026-05-01
+Ultimo aggiornamento: 2026-05-03
 
 Fonte: `docs/codex/e2e-release-roadmap.md`, `E2E-BUNDLE-04 E2E Data And Account Contract`.
 
@@ -164,3 +164,7 @@ Bundle completato con:
 - run positivo di `node scripts/e2e-contract-check.cjs` con `E2E_QUOTES_CONTRACT=non_empty` e `E2E_PREDICTIONS_CONTRACT=non_empty`.
 
 Prossimo passo consigliato: continuare la roadmap E2E da `E2E-BUNDLE-09 Team Player Account Details`.
+
+Nota 2026-05-03: `E2E-BUNDLE-09` usa solo valori non segreti gia' contrattualizzati:
+`E2E_LEAGUE_SEARCH_TEXT`, `E2E_TEAM_ID` ed `E2E_PLAYER_ID`. Il flow non richiede
+nuove fixture id, non salva preferenze account e non esegue delete account.

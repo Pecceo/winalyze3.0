@@ -848,7 +848,7 @@
 
 ## 2026-05-03 - E2E Bundle 10 Release Gate, Reports And Flake Hardening
 
-- Status: completed locally; remote EAS execution remains a follow-up requiring project/environment configuration outside repo.
+- Status: completed locally; remote EAS execution remains administratively blocked by the Expo/EAS plan for Maestro jobs.
 - Key changes: Added the manual EAS workflow `.eas/workflows/e2e-p0-android.yml`, the local `npm run e2e:p0:android` gate with JUnit output under `.tmp/maestro`, EAS `preview` environment binding for the `e2e-test` profile, `MAESTRO_E2E_*` runner aliases for Maestro/EAS compatibility, and `docs/codex/e2e-release-gate.md` with artifact, flake/quarantine, and release-candidate checklist policy.
 - Validation:
   - Ran JSON parse checks for `package.json` and `eas.json`.
@@ -857,5 +857,8 @@
   - Ran `node scripts/e2e-contract-check.cjs` against Supabase E2E project `sxoipzvinbzdwaopjvha`.
   - Ran `npm run e2e:p0:android` twice on the Android emulator with the installed E2E build: `7/7` P0 flows passed in about `8m03s`, then `7/7` passed again in about `7m56s`.
   - Ran a temporary intentional Maestro failure and confirmed the JUnit failure message identified the missing selector: `screen.e2e.intentional-missing`.
-  - Attempted `npx --yes eas-cli@latest workflow:validate .eas/workflows/e2e-p0-android.yml --non-interactive`; EAS stopped before workflow validation because the repo is not linked to an EAS project in non-interactive mode.
-- Residual follow-ups: run `eas init` or otherwise link the real EAS project outside this bundle's allowed files, configure the EAS `preview` environment with `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `E2E_TEST_EMAIL`, and `E2E_TEST_PASSWORD`, then run the manual workflow on the next release candidate. Local Maestro artifacts from authenticated runs were removed after recording the validation outcome.
+  - User linked the repo to `@winalyzeapp/winalyze` with EAS project id `0c39fd3b-9e77-47a7-98fe-521b6551002d`.
+  - Updated `.eas/workflows/e2e-p0-android.yml` so `workflow_dispatch` is an explicit object, matching the validator requirement.
+  - Re-ran `eas workflow:validate .eas/workflows/e2e-p0-android.yml --non-interactive`; EAS now reaches account validation and blocks the remote Maestro job with `Running maestro_test jobs requires a paid plan`.
+  - Ran `npx expo config --type public --json` and confirmed the linked public config resolves with slug `winalyze`, owner `winalyzeapp`, and project id `0c39fd3b-9e77-47a7-98fe-521b6551002d`.
+- Residual follow-ups: upgrade/enable an Expo/EAS plan that supports Maestro jobs or keep the local `npm run e2e:p0:android` gate as the release blocker until remote Maestro is available; configure the EAS `preview` environment with `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `E2E_TEST_EMAIL`, and `E2E_TEST_PASSWORD`; then run the manual workflow on the next release candidate. Local Maestro artifacts from authenticated runs were removed after recording the validation outcome.

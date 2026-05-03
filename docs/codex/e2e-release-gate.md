@@ -29,6 +29,12 @@ EAS environment `preview` deve contenere:
 
 I valori fixture non segreti sono fissati nel workflow EAS e nel contratto dati. Se cambiano, aggiornare prima `docs/codex/e2e-data-account-contract.md`, poi rieseguire `node scripts/e2e-contract-check.cjs`.
 
+Nota operativa 2026-05-03: il progetto EAS e' linkato a `@winalyzeapp/winalyze`
+con project id `0c39fd3b-9e77-47a7-98fe-521b6551002d`. La validazione remota
+del job Maestro resta bloccata dal piano Expo/EAS corrente: `maestro_test`
+richiede un piano a pagamento. Non rimuovere il job Maestro solo per far passare
+la validazione, perche' il workflow smetterebbe di essere un gate E2E.
+
 ## Run Locale
 
 Prerequisiti locali:
@@ -65,6 +71,8 @@ Il workflow esegue:
 3. Maestro P0 su APK installabile, con JUnit report e screen recording.
 
 Gli artifact sono consultabili nel dettaglio della run EAS. Il job Maestro ha `retries: 0`; un rosso deve essere investigato, non nascosto da rerun automatici.
+
+Se `eas workflow:validate` restituisce `Running maestro_test jobs requires a paid plan`, il blocco e' amministrativo/billing e non di codice.
 
 ## Failure Policy
 

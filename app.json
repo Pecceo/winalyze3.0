@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "test-tempo",
-    "slug": "test-tempo",
+    "slug": "winalyze",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -103,6 +103,13 @@
           }
         }
       ]
-    ]
+    ],
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "0c39fd3b-9e77-47a7-98fe-521b6551002d"
+      }
+    },
+    "owner": "winalyzeapp"
   }
 }

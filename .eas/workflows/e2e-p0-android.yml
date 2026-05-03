@@ -1,7 +1,7 @@
 name: e2e-p0-android-release-gate
 
 on:
-  workflow_dispatch:
+  workflow_dispatch: {}
 
 jobs:
   p0_contract_preflight:

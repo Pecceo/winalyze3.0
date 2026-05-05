@@ -38,6 +38,7 @@ import { useUpdateProfile } from '@/modules/homepage/account/services/mutations'
 import { useLogout, useProfileQuery } from '@/modules/homepage/account/services/queries';
 import { mapErrorToUserMessage } from '@/modules/homepage/account/utils/mapErrorToUserMessage';
 import { showToast } from '@/modules/homepage/account/utils/toast';
+import { useHomepagePerfOpen } from '@/modules/homepage/shared/hooks/useHomepagePerfOpen';
 import { QueryState } from '@/shared/ui/states';
 
 const SafeAreaViewWithStyle = SafeAreaView as unknown as React.ComponentType<
@@ -67,6 +68,34 @@ export function AccountScreen(): React.JSX.Element {
     onPassword: () => setShowPassword(true),
     onBackup: () => setShowBackup(true),
     onDelete: () => setShowDeleteAccount(true),
+  });
+  const accountPerf = useMemo(() => {
+    const status = profile.isError ? 'error' : profile.data ? 'success' : 'empty';
+
+    return {
+      metrics: {
+        biometricAvailable: auth.biometricAvailable,
+        biometricEnabled: auth.biometricEnabled,
+        flagsCount: flagsQuery.data?.length ?? 0,
+        menuItemsCount: menuItems.length,
+      },
+      status,
+    };
+  }, [
+    auth.biometricAvailable,
+    auth.biometricEnabled,
+    flagsQuery.data,
+    menuItems.length,
+    profile.data,
+    profile.isError,
+  ]);
+
+  useHomepagePerfOpen({
+    analyticsEvent: 'Homepage.Account.Perf.Open',
+    loading: profile.isLoading,
+    metrics: accountPerf.metrics,
+    scope: 'homepage.account',
+    status: accountPerf.status,
   });
 
   useEffect(() => {

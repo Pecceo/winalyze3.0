@@ -35,6 +35,13 @@ jest.mock('../../services/queries', () => ({
   trackCardImpression: jest.fn(),
 }));
 
+jest.mock('expo-router', () => ({
+  useFocusEffect: (effect: () => void | (() => void)) => {
+    const ReactModule = jest.requireActual('react') as typeof import('react');
+    ReactModule.useEffect(() => effect(), [effect]);
+  },
+}));
+
 jest.mock('@/core/flags', () => ({ isPriceEnabled: jest.fn(() => true) }));
 
 jest.mock('../../i18n/register', () => ({
@@ -103,7 +110,7 @@ describe('PriceScreen', () => {
   });
 
   it('renders loading state', () => {
-    mockUsePlans.mockReturnValueOnce({
+    mockUsePlans.mockReturnValue({
       data: [],
       loading: true,
       error: null,
@@ -114,7 +121,7 @@ describe('PriceScreen', () => {
   });
 
   it('renders empty state', () => {
-    mockUsePlans.mockReturnValueOnce({
+    mockUsePlans.mockReturnValue({
       data: [],
       loading: false,
       error: null,
@@ -126,7 +133,7 @@ describe('PriceScreen', () => {
 
   it('renders error state and retries', () => {
     const refetch = jest.fn();
-    mockUsePlans.mockReturnValueOnce({
+    mockUsePlans.mockReturnValue({
       data: [],
       loading: false,
       error: new Error('Boom'),

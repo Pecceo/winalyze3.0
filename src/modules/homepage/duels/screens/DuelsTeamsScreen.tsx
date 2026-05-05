@@ -21,6 +21,7 @@ const SafeAreaViewWithStyle = SafeAreaView as unknown as React.ComponentType<
 >;
 
 // Import helper/utilita
+import { useHomepagePerfOpen } from '@/modules/homepage/shared/hooks/useHomepagePerfOpen';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 import { track } from '@/src/core/analytics';
 import { t } from '@/src/core/i18n';
@@ -80,6 +81,32 @@ export function DuelsTeamsScreen() {
       : rawError
         ? hd('compare.error', 'Si e verificato un errore durante il caricamento dei dati')
         : null;
+  const duelsPerf = useMemo(() => {
+    const leaguesCount = leaguesQ.data?.length ?? 0;
+    const teamsCount = teamsQ.data?.length ?? 0;
+    const status = errorMessage
+      ? 'error'
+      : isLeaguesStep && leaguesCount === 0
+        ? 'empty'
+        : 'success';
+
+    return {
+      metrics: {
+        leaguesCount,
+        step: flow.currentStep,
+        teamsCount,
+      },
+      status,
+    };
+  }, [errorMessage, flow.currentStep, isLeaguesStep, leaguesQ.data, teamsQ.data]);
+
+  useHomepagePerfOpen({
+    analyticsEvent: 'Homepage.Duels.Perf.Open',
+    loading,
+    metrics: duelsPerf.metrics,
+    scope: 'homepage.duels',
+    status: duelsPerf.status,
+  });
 
   const contentTop = Math.round(height * 0.08);
   const topOffset = Math.round(insets.top + theme.spacing.md);

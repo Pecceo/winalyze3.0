@@ -15,6 +15,10 @@ const FILTER_GROUPS = {
     'perf:open:summary',
     'Homepage.Home.Perf.TTI',
     'Homepage.Today.Perf.Open',
+    'Homepage.Duels.Perf.Open',
+    'Homepage.DuelsAdhoc.Perf.Open',
+    'Homepage.Price.Perf.Open',
+    'Homepage.Account.Perf.Open',
   ],
   home: [
     'perf:tti',
@@ -24,10 +28,21 @@ const FILTER_GROUPS = {
     'Homepage.Home.Perf.TTI',
   ],
   today: ['perf:open', 'perf:open:summary', 'Homepage.Today.Perf.Open', 'Homepage.Today.Grouping'],
+  duels: [
+    'homepage.duels',
+    'perf:open',
+    'perf:open:summary',
+    'Homepage.Duels.Perf.Open',
+    'Homepage.DuelsAdhoc.Perf.Open',
+  ],
+  price: ['homepage.price', 'perf:open', 'perf:open:summary', 'Homepage.Price.Perf.Open'],
+  account: ['homepage.account', 'perf:open', 'perf:open:summary', 'Homepage.Account.Perf.Open'],
 };
 
 function printHelp() {
-  console.log('Usage: node scripts/android-logcat-perf.cjs [all|home|today] [--clear]');
+  console.log(
+    'Usage: node scripts/android-logcat-perf.cjs [all|home|today|duels|price|account] [--clear]',
+  );
   console.log('');
   console.log('Examples:');
   console.log('  node scripts/android-logcat-perf.cjs all --clear');

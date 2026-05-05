@@ -10,6 +10,10 @@ const mockUseLeaguesList = jest.fn();
 const mockUseTeamsByLeague = jest.fn();
 
 jest.mock('expo-router', () => ({
+  useFocusEffect: (effect: () => void | (() => void)) => {
+    const ReactModule = jest.requireActual('react') as typeof import('react');
+    ReactModule.useEffect(() => effect(), [effect]);
+  },
   useRouter: () => ({ push: mockPush, back: mockBack }),
 }));
 

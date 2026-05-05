@@ -9,6 +9,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { isPriceEnabled } from '@/core/flags';
 import { Text as AppText, useAppTheme } from '@/core/theme';
+import { useHomepagePerfOpen } from '@/modules/homepage/shared/hooks/useHomepagePerfOpen';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
 import { LoadingState } from '../components/LoadingState';
@@ -27,6 +28,31 @@ export function PriceScreen(): React.JSX.Element {
   const listRef = useRef<FlatList<Plan> | null>(null);
   const enabled = isPriceEnabled();
   const { data: plans, loading, error, refetch } = usePlans(enabled);
+  const pricePerf = useMemo(() => {
+    const status = !enabled
+      ? 'disabled'
+      : error
+        ? 'error'
+        : plans.length === 0
+          ? 'empty'
+          : 'success';
+
+    return {
+      metrics: {
+        enabled,
+        plansCount: plans.length,
+      },
+      status,
+    };
+  }, [enabled, error, plans.length]);
+
+  useHomepagePerfOpen({
+    analyticsEvent: 'Homepage.Price.Perf.Open',
+    loading: enabled ? loading : false,
+    metrics: pricePerf.metrics,
+    scope: 'homepage.price',
+    status: pricePerf.status,
+  });
 
   useEffect(() => {
     if (enabled) trackOpened();

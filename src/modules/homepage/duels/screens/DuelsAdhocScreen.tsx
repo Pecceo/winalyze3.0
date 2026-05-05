@@ -10,6 +10,7 @@ import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-nat
 import { Button, SegmentedButtons, Surface, TouchableRipple } from 'react-native-paper';
 import { z } from 'zod';
 
+import { useHomepagePerfOpen } from '@/modules/homepage/shared/hooks/useHomepagePerfOpen';
 import { track } from '@/src/core/analytics';
 import { isMatchPreMatchMarketPickerEnabled } from '@/src/core/flags';
 import { t } from '@/src/core/i18n';
@@ -105,6 +106,27 @@ export function DuelsAdhocScreen() {
   );
   const paramsHomeTeamId = parsed.success ? String(parsed.data.homeTeamId) : '';
   const paramsAwayTeamId = parsed.success ? String(parsed.data.awayTeamId) : '';
+  const duelsAdhocPerf = useMemo(() => {
+    const teamsLoadedCount = Number(Boolean(homeTeam)) + Number(Boolean(awayTeam));
+    const status = error ? 'error' : teamsLoadedCount < 2 ? 'empty' : 'success';
+
+    return {
+      metrics: {
+        sameLeague,
+        screen: 'adhoc',
+        teamsLoadedCount,
+      },
+      status,
+    };
+  }, [awayTeam, error, homeTeam, sameLeague]);
+
+  useHomepagePerfOpen({
+    analyticsEvent: 'Homepage.DuelsAdhoc.Perf.Open',
+    loading,
+    metrics: duelsAdhocPerf.metrics,
+    scope: 'homepage.duels',
+    status: duelsAdhocPerf.status,
+  });
 
   useEffect(() => {
     const buildFallbackTeam = (id: string) => ({

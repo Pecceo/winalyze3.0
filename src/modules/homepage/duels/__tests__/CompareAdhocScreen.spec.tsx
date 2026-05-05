@@ -14,9 +14,17 @@ jest.mock('react', () => {
 });
 
 // Minimal mock of expo-router useLocalSearchParams
-jest.mock('expo-router', () => ({
-  useLocalSearchParams: () => ({ homeTeamId: '10', awayTeamId: '20' }),
-}));
+jest.mock('expo-router', () => {
+  const useFocusEffect = (effect: () => void | (() => void)) => {
+    const ReactModule = jest.requireActual('react') as typeof import('react');
+    ReactModule.useEffect(() => effect(), [effect]);
+  };
+
+  return {
+    useFocusEffect,
+    useLocalSearchParams: () => ({ homeTeamId: '10', awayTeamId: '20' }),
+  };
+});
 
 // Nota: `LazyImage` è stato rimosso; `expo-image` è già mockato globalmente in jest.setup.ts.
 

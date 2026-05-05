@@ -93,6 +93,16 @@ Per ogni sessione di misura annotare sempre:
 - **Cold run**: app chiusa davvero e stato locale pulito per quanto possibile.
 - **Warm run**: app gia avviata o schermata gia visitata, con cache/stato gia presenti.
 
+Nota pratica: su Android `npm run android:app:clear` puo stampare solo `Success`. E normale.
+Questo comando pulisce i dati dell'app tramite `adb shell pm clear`, ma non va interpretato come garanzia assoluta di "logout completo" in ogni scenario, perche l'app usa storage sicuro (`expo-secure-store`) e cache persistente per alcune parti.
+
+Per le misure dei moduli, la cosa importante e misurare sempre lo stesso flusso:
+
+- se il login appare, completare il login prima di iniziare a misurare il modulo
+- se il login non appare, misurare direttamente il modulo
+- non mescolare il tempo di login dentro la metrica di Home, Today o altri moduli
+- trattare una futura misura di login/session restore come test separato del modulo Account/Auth
+
 ## Cosa e gia verificato nel repo
 
 ### HOMEPAGE-HOME
@@ -116,9 +126,37 @@ Conclusione pratica:
 - un `TTI` molto basso puo essere normale in sessione gia calda
 - non vuol dire automaticamente che il cold start reale sia ottimo
 
+### Baseline Android emulator - 2026-05-03
+
+Raccolta manuale su Android emulator, ambiente dev, con log filtrati Android.
+Sono stati considerati come riferimento principale i primi valori utili di ogni run.
+
+Home TTI:
+
+- cold: media `741ms`, mediana `742ms`, range `638-844ms`, `3` run
+- warm: media primo ingresso `507ms`, mediana `501ms`, range `490-529ms`, `3` run
+- warm con tutti i remount annotati: media `436ms`, mediana `412ms`, range `246-730ms`, `10` log
+
+Ricerca Home:
+
+- cold: media grezza `1893ms`, mediana `536ms`, range `472-4670ms`, `3` run
+- cold tipico senza outlier iniziale: media `504ms`, range `472-536ms`
+- warm: media `1066ms`, mediana `817ms`, range `459-1921ms`, `3` run finali a `4` caratteri
+- ricordare che il tempo percepito utente aggiunge circa `250ms` di debounce al valore `durationMs`
+
+Lettura pratica:
+
+- la Home e in una situazione buona come TTI iniziale
+- la ricerca e buona nella maggior parte dei run, ma ha outlier evidenti
+- prima di ottimizzare UI, conviene capire se gli outlier ricerca dipendono da rete, backend/query o cache
+- nei warm run compaiono piu log `perf:tti`; non e un errore di raccolta, ma segnala remount/rientri multipli da annotare
+
 ### HOMEPAGE-TODAY
 
-Oggi non ha ancora una telemetria di performance equivalente alla Home.
+Ha ora una telemetria minima utile:
+
+- `TodayScreen` logga `perf:open`
+- il log include tempo apertura, numero match, numero leghe e stato
 
 I rischi piu realistici, leggendo il codice attuale, sono:
 
@@ -131,17 +169,43 @@ I rischi piu realistici, leggendo il codice attuale, sono:
 Non ho trovato prove chiare di polling automatico attivo nella schermata.
 Quindi quel rischio va considerato possibile in generale, ma non ancora confermato qui.
 
-### E2E / Detox
+### Baseline Android emulator - 2026-05-03
+
+Today open:
+
+- cold: media `1895ms`, mediana `1870ms`, range `1853-1963ms`, `3` run
+- warm: media `1509ms`, mediana `1489ms`, range `1439-1598ms`, `3` run
+- carico osservato: `72` match e `20` leghe
+
+Lettura pratica:
+
+- Today e piu pesante della Home, come previsto
+- il tempo e abbastanza stabile tra i run
+- non sembra un problema casuale: e probabilmente costo reale di fetch, grouping/rendering e contenuto a schermo
+- prima ottimizzazione da valutare: ridurre lavoro/render iniziale o virtualizzare meglio il contenuto, solo dopo avere una seconda misura di conferma
+
+### E2E / Maestro
 
 Gli E2E non sono il tool principale per misurare performance.
 
 Nel repo valgono queste regole pratiche:
 
 - i test modulo Jest sono il controllo principale per evitare regressioni funzionali
-- gli E2E Detox sono da considerare eventuali smoke test secondari
+- gli E2E Maestro release gate sono smoke test funzionali, non benchmark
 - non sono la metrica giusta per FPS, jank, CPU o tempi di render reali
 
 ## Workflow consigliato
+
+### Roadmap automazione
+
+La raccolta manuale resta utile per controlli rapidi, ma non deve essere il metodo principale per tutti i moduli.
+La roadmap operativa per automatizzare raccolta log, report e flow Maestro vive in:
+
+- `docs/codex/performance-automation-roadmap.md`
+- `docs/codex/performance-bundle-thread-prompt.md`
+- `docs/codex/bundles/bundle-49-performance-automation-foundation.md`
+
+Regola pratica: da qui in avanti ogni nuova automazione performance va affrontata con un bundle dedicato, preferibilmente un thread per bundle.
 
 ### Fase 1 - Sicurezza tecnica
 
@@ -194,6 +258,7 @@ Ripetere gli stessi run nello stesso ambiente e confrontare.
 
 - la Home ha gia log utili
 - e il modulo migliore da cui partire
+- baseline Android emulator raccolta il `2026-05-03`
 
 ### Cosa controllare
 
@@ -227,12 +292,14 @@ Non usare queste soglie come verita assoluta: servono solo come semaforo inizial
 
 ### Stato attuale
 
-- non c'e ancora una baseline automatica chiara
-- prima del profiling avanzato conviene una misura manuale ordinata
+- ha log `perf:open` e baseline Android emulator raccolta il `2026-05-03`
+- prima del profiling avanzato conviene confermare i numeri con una seconda sessione ordinata
 
 ### Cosa controllare
 
-- tempo percepito di apertura schermata
+- `openMs`
+- `matchesCount`
+- `leaguesCount`
 - fluidita scroll
 - fluidita quando apri/chiudi le leghe
 - eventuali rallentamenti nel rendering delle card
@@ -241,19 +308,73 @@ Non usare queste soglie come verita assoluta: servono solo come semaforo inizial
 
 1. avvia l'app su Android emulator
 2. entra in `Today`
-3. osserva quanto tempo impiega la schermata a diventare davvero leggibile
+3. annota il valore `perf:open:summary`
 4. scorri tutto il contenuto
 5. apri e chiudi alcune sezioni
 6. annota eventuali scatti, ritardi o blocchi
-7. ripeti per `3` run
+7. ripeti per `3` run cold e `3` warm
 
 ### Prossima azione consigliata
 
-Prima di ottimizzare davvero `Today`, aggiungere una telemetria minima simile alla Home per:
+Prima di ottimizzare davvero `Today`, fare una seconda sessione di conferma.
+Se i numeri restano vicini a `1.5-1.9s`, iniziare da rendering/liste prima di fare interventi piu invasivi sul backend.
 
-- tempo apertura schermata
-- numero match caricati
-- numero leghe renderizzate
+## Procedura pratica - HOMEPAGE-DUELS / PRICE / ACCOUNT
+
+### Stato attuale
+
+- telemetria minima `perf:open` aggiunta per Duels, Price e Account
+- i log usano lo stesso formato sintetico degli altri moduli: `perf:open:summary`
+- Duels ha una baseline cold iniziale raccolta il `2026-05-05`
+- Price e Account non hanno ancora baseline Android emulator
+
+### Baseline Duels Android emulator - 2026-05-05
+
+Duels wizard open:
+
+- cold: media `438ms`, mediana `366ms`, range `323-625ms`, `3` run
+- warm: media `56ms`, mediana `45ms`, range `43-81ms`, `3` run
+- carico osservato in apertura: `22` leghe, step iniziale `1`, `0` team caricati
+
+Lettura pratica:
+
+- l'apertura del wizard Duels e buona
+- in warm e molto veloce e stabile
+- i fetch team dopo la selezione lega sembrano rapidi nei log raccolti, circa `170-230ms`
+- il tempo totale fino allo step `5` non va usato come metrica performance, perche include il tempo umano di scelta tra leghe e squadre
+- la telemetria ora resetta il timer a ogni focus della schermata, quindi i warm run sono tracciabili correttamente
+- prossima azione: chiudere Duels come baseline ok e passare a Price
+
+### Comandi log consigliati
+
+```bash
+npm run android:logs:perf:duels
+npm run android:logs:perf:price
+npm run android:logs:perf:account
+```
+
+Oppure, se vuoi pulire i log prima di partire:
+
+```bash
+node ./scripts/android-logcat-perf.cjs duels --clear
+node ./scripts/android-logcat-perf.cjs price --clear
+node ./scripts/android-logcat-perf.cjs account --clear
+```
+
+### Cosa annotare
+
+- valore `openMs`
+- `status`: `success`, `empty`, `error` o `disabled`
+- conteggi specifici del modulo, per esempio `leaguesCount`, `teamsCount`, `plansCount`, `menuItemsCount`
+- note visive: scroll fluido, caricamenti evidenti, tap lenti, schermata che cambia dopo il primo render
+
+### Ordine consigliato
+
+1. `HOMEPAGE-DUELS`
+2. `HOMEPAGE-PRICE`
+3. `HOMEPAGE-ACCOUNT`
+
+Per ogni modulo fare `3` run cold e `3` run warm, come gia fatto per Home e Today.
 
 ## Raccolta automatica sul web
 
@@ -299,7 +420,7 @@ Questi strumenti sono utili, ma oggi non fanno ancora parte di un flusso documen
 
 ### Fuori scope per il primo giro
 
-- nuovi E2E come strumento principale di performance
+- usare gli E2E release gate come metrica principale di performance
 - benchmark sofisticati troppo presto
 - ottimizzazioni grandi senza baseline
 - giudizi basati solo sul web
@@ -309,36 +430,36 @@ Questi strumenti sono utili, ma oggi non fanno ancora parte di un flusso documen
 Aggiornare con dati sintetici e reali.
 Meglio pochi numeri credibili che tanti numeri poco chiari.
 
-| Modulo                             | Baseline attuale                                                                                | Colli di bottiglia / note                                                                                            | Prossima azione                                                                                         | Stato |
-| ---------------------------------- | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ----- |
-| HOMEPAGE-HOME                      | Strumentazione presente. TTI attuale valido come tempo schermata, non come cold start completo. | Possibili differenze forti tra cold e warm. Ricerca: aggiungere `250ms` circa al log per stimare il tempo percepito. | Eseguire `3` run cold e `3` warm su Android emulator e aggiornare media, note scroll e tempi ricerca.   | 🟡    |
-| HOMEPAGE-TODAY                     | Nessuna baseline automatica affidabile oggi.                                                    | Rischi principali: `ScrollView`, grouping/sorting in memoria, immagini, `BlurView`, tracking `onLayout`.             | Raccogliere baseline manuale; poi valutare aggiunta telemetria minima prima di fare profiling avanzato. | 🟡    |
-| HOMEPAGE-DUELS                     | N/A                                                                                             | Non ancora analizzato in questo file.                                                                                | Partire da baseline manuale e verificare se esiste gia telemetria utile nel modulo.                     | ⏳    |
-| HOMEPAGE-PRICE                     | N/A                                                                                             | Non ancora analizzato in questo file.                                                                                | Partire da baseline manuale e tenere separato il tema E2E dal tema performance.                         | ⏳    |
-| HOMEPAGE-ACCOUNT                   | N/A                                                                                             | Non ancora analizzato in questo file.                                                                                | Partire da baseline manuale.                                                                            | ⏳    |
-| LEAGUES-MATCHDAY                   | N/A                                                                                             | Non ancora analizzato in questo file.                                                                                | Partire da baseline manuale.                                                                            | ⏳    |
-| LEAGUES-STANDINGS                  | N/A                                                                                             | Non ancora analizzato in questo file.                                                                                | Partire da baseline manuale.                                                                            | ⏳    |
-| LEAGUES-TEAMS                      | N/A                                                                                             | Non ancora analizzato in questo file.                                                                                | Partire da baseline manuale.                                                                            | ⏳    |
-| LEAGUES-STATISTICS                 | N/A                                                                                             | Non ancora analizzato in questo file.                                                                                | Partire da baseline manuale.                                                                            | ⏳    |
-| LEAGUES-PERFORMANCE                | N/A                                                                                             | Non ancora analizzato in questo file.                                                                                | Partire da baseline manuale.                                                                            | ⏳    |
-| LEAGUES-REFEREE                    | N/A                                                                                             | Non ancora analizzato in questo file.                                                                                | Partire da baseline manuale.                                                                            | ⏳    |
-| LEAGUES-QUOTES                     | N/A                                                                                             | Non ancora analizzato in questo file.                                                                                | Partire da baseline manuale.                                                                            | ⏳    |
-| TEAM-OVERVIEW                      | N/A                                                                                             | Non ancora analizzato in questo file.                                                                                | Partire da baseline manuale.                                                                            | ⏳    |
-| TEAM-MATCHES                       | N/A                                                                                             | Non ancora analizzato in questo file.                                                                                | Partire da baseline manuale.                                                                            | ⏳    |
-| TEAM-STATISTICS                    | N/A                                                                                             | Non ancora analizzato in questo file.                                                                                | Partire da baseline manuale.                                                                            | ⏳    |
-| TEAM-ROSTER                        | N/A                                                                                             | Non ancora analizzato in questo file.                                                                                | Partire da baseline manuale.                                                                            | ⏳    |
-| TEAM-FORMATIONS                    | N/A                                                                                             | Non ancora analizzato in questo file.                                                                                | Partire da baseline manuale.                                                                            | ⏳    |
-| PLAYER-SYNOPSIS                    | N/A                                                                                             | Non ancora analizzato in questo file.                                                                                | Partire da baseline manuale.                                                                            | ⏳    |
-| PLAYER-STATISTICS                  | N/A                                                                                             | Non ancora analizzato in questo file.                                                                                | Partire da baseline manuale.                                                                            | ⏳    |
-| PLAYER-FORM                        | N/A                                                                                             | Non ancora analizzato in questo file.                                                                                | Partire da baseline manuale.                                                                            | ⏳    |
-| MATCH-COMPLETED-EVENTS             | N/A                                                                                             | Non ancora analizzato in questo file.                                                                                | Partire da baseline manuale.                                                                            | ⏳    |
-| MATCH-COMPLETED-STATISTICS         | N/A                                                                                             | Non ancora analizzato in questo file.                                                                                | Partire da baseline manuale.                                                                            | ⏳    |
-| MATCH-COMPLETED-FORMATIONS         | N/A                                                                                             | Non ancora analizzato in questo file.                                                                                | Partire da baseline manuale.                                                                            | ⏳    |
-| MATCH-COMPLETED-BALL-COORDINATES   | N/A                                                                                             | Non ancora analizzato in questo file.                                                                                | Partire da baseline manuale.                                                                            | ⏳    |
-| MATCH-UPCOMING-COMPARE             | N/A                                                                                             | Non ancora analizzato in questo file.                                                                                | Partire da baseline manuale.                                                                            | ⏳    |
-| MATCH-UPCOMING-ANALYSIS            | N/A                                                                                             | Non ancora analizzato in questo file.                                                                                | Partire da baseline manuale.                                                                            | ⏳    |
-| MATCH-UPCOMING-OFFICIALS           | N/A                                                                                             | Non ancora analizzato in questo file.                                                                                | Partire da baseline manuale.                                                                            | ⏳    |
-| MATCH-UPCOMING-COMBINED-FORMATIONS | N/A                                                                                             | Non ancora analizzato in questo file.                                                                                | Partire da baseline manuale.                                                                            | ⏳    |
+| Modulo                             | Baseline attuale                                                                                                                   | Colli di bottiglia / note                                                                                                        | Prossima azione                                                                                             | Stato |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ----- |
+| HOMEPAGE-HOME                      | Android emulator 2026-05-03: cold TTI media `741ms`; warm primo ingresso media `507ms`; ricerca tipica cold `504ms` senza outlier. | Ricerca con outlier: `4670ms` cold iniziale e `1921ms` warm. Aggiungere `250ms` circa al log ricerca per stimare il percepito.   | Confermare con seconda sessione; se gli outlier restano, indagare query/rete/cache prima della UI.          | 🟢    |
+| HOMEPAGE-TODAY                     | Android emulator 2026-05-03: cold open media `1895ms`; warm open media `1509ms`; `72` match e `20` leghe.                          | Schermata piu pesante della Home; possibili costi da `ScrollView`, grouping/sorting, immagini, `BlurView`, tracking `onLayout`.  | Confermare baseline; poi valutare render iniziale, lista/virtualizzazione e riduzione lavoro sopra la fold. | 🟡    |
+| HOMEPAGE-DUELS                     | Android emulator 2026-05-05: cold open media `438ms`; warm open media `56ms`; `22` leghe.                                          | Apertura wizard buona; warm molto veloce. Il tempo fino allo step `5` include scelte umane e non va usato come metrica apertura. | Baseline completata; passare a `HOMEPAGE-PRICE`.                                                            | 🟢    |
+| HOMEPAGE-PRICE                     | Telemetria `perf:open` pronta; baseline Android emulator non ancora raccolta.                                                      | Il modulo puo essere `disabled`; in quel caso misurare comunque `status=disabled` come apertura tab.                             | Raccogliere `3` cold + `3` warm con `npm run android:logs:perf:price`.                                      | 🟡    |
+| HOMEPAGE-ACCOUNT                   | Telemetria `perf:open` pronta; baseline Android emulator non ancora raccolta.                                                      | Dipende da profilo/account, preferenze, biometria e flag paese; non includere login nel tempo del modulo.                        | Raccogliere `3` cold + `3` warm con `npm run android:logs:perf:account`.                                    | 🟡    |
+| LEAGUES-MATCHDAY                   | N/A                                                                                                                                | Non ancora analizzato in questo file.                                                                                            | Partire da baseline manuale.                                                                                | ⏳    |
+| LEAGUES-STANDINGS                  | N/A                                                                                                                                | Non ancora analizzato in questo file.                                                                                            | Partire da baseline manuale.                                                                                | ⏳    |
+| LEAGUES-TEAMS                      | N/A                                                                                                                                | Non ancora analizzato in questo file.                                                                                            | Partire da baseline manuale.                                                                                | ⏳    |
+| LEAGUES-STATISTICS                 | N/A                                                                                                                                | Non ancora analizzato in questo file.                                                                                            | Partire da baseline manuale.                                                                                | ⏳    |
+| LEAGUES-PERFORMANCE                | N/A                                                                                                                                | Non ancora analizzato in questo file.                                                                                            | Partire da baseline manuale.                                                                                | ⏳    |
+| LEAGUES-REFEREE                    | N/A                                                                                                                                | Non ancora analizzato in questo file.                                                                                            | Partire da baseline manuale.                                                                                | ⏳    |
+| LEAGUES-QUOTES                     | N/A                                                                                                                                | Non ancora analizzato in questo file.                                                                                            | Partire da baseline manuale.                                                                                | ⏳    |
+| TEAM-OVERVIEW                      | N/A                                                                                                                                | Non ancora analizzato in questo file.                                                                                            | Partire da baseline manuale.                                                                                | ⏳    |
+| TEAM-MATCHES                       | N/A                                                                                                                                | Non ancora analizzato in questo file.                                                                                            | Partire da baseline manuale.                                                                                | ⏳    |
+| TEAM-STATISTICS                    | N/A                                                                                                                                | Non ancora analizzato in questo file.                                                                                            | Partire da baseline manuale.                                                                                | ⏳    |
+| TEAM-ROSTER                        | N/A                                                                                                                                | Non ancora analizzato in questo file.                                                                                            | Partire da baseline manuale.                                                                                | ⏳    |
+| TEAM-FORMATIONS                    | N/A                                                                                                                                | Non ancora analizzato in questo file.                                                                                            | Partire da baseline manuale.                                                                                | ⏳    |
+| PLAYER-SYNOPSIS                    | N/A                                                                                                                                | Non ancora analizzato in questo file.                                                                                            | Partire da baseline manuale.                                                                                | ⏳    |
+| PLAYER-STATISTICS                  | N/A                                                                                                                                | Non ancora analizzato in questo file.                                                                                            | Partire da baseline manuale.                                                                                | ⏳    |
+| PLAYER-FORM                        | N/A                                                                                                                                | Non ancora analizzato in questo file.                                                                                            | Partire da baseline manuale.                                                                                | ⏳    |
+| MATCH-COMPLETED-EVENTS             | N/A                                                                                                                                | Non ancora analizzato in questo file.                                                                                            | Partire da baseline manuale.                                                                                | ⏳    |
+| MATCH-COMPLETED-STATISTICS         | N/A                                                                                                                                | Non ancora analizzato in questo file.                                                                                            | Partire da baseline manuale.                                                                                | ⏳    |
+| MATCH-COMPLETED-FORMATIONS         | N/A                                                                                                                                | Non ancora analizzato in questo file.                                                                                            | Partire da baseline manuale.                                                                                | ⏳    |
+| MATCH-COMPLETED-BALL-COORDINATES   | N/A                                                                                                                                | Non ancora analizzato in questo file.                                                                                            | Partire da baseline manuale.                                                                                | ⏳    |
+| MATCH-UPCOMING-COMPARE             | N/A                                                                                                                                | Non ancora analizzato in questo file.                                                                                            | Partire da baseline manuale.                                                                                | ⏳    |
+| MATCH-UPCOMING-ANALYSIS            | N/A                                                                                                                                | Non ancora analizzato in questo file.                                                                                            | Partire da baseline manuale.                                                                                | ⏳    |
+| MATCH-UPCOMING-OFFICIALS           | N/A                                                                                                                                | Non ancora analizzato in questo file.                                                                                            | Partire da baseline manuale.                                                                                | ⏳    |
+| MATCH-UPCOMING-COMBINED-FORMATIONS | N/A                                                                                                                                | Non ancora analizzato in questo file.                                                                                            | Partire da baseline manuale.                                                                                | ⏳    |
 
 ## Template rapido per ogni sessione
 

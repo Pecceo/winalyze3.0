@@ -4,7 +4,8 @@ Questo file spiega in modo semplice come usare Android emulator per misurare le 
 
 - misure manuali ordinate
 - percorso Android "release-like"
-- E2E Detox
+- E2E / Maestro
+- automazione performance dedicata
 
 ## Strategia consigliata
 
@@ -12,19 +13,22 @@ Questo file spiega in modo semplice come usare Android emulator per misurare le 
 
 Per questo progetto, il percorso migliore oggi e:
 
-1. misurare le performance di tutti i moduli
-2. farlo prima con misure manuali ordinate
+1. consolidare la base di automazione performance
+2. usare Android emulator come ambiente iniziale
 3. usare i test modulo Jest come rete di sicurezza funzionale
-4. rimandare gli E2E per modulo a una passata successiva, piu mirata
+4. usare Maestro per guidare i flussi solo dopo avere un parser/report stabile
+5. rimandare Flashlight e release-like ai flussi piu importanti
 
-### Perche non fare subito performance + E2E per ogni singolo modulo
+La roadmap operativa vive in `docs/codex/performance-automation-roadmap.md`.
+
+### Perche non usare subito gli E2E release gate come benchmark
 
 Sulla carta sembra efficiente, ma nella pratica mescola due problemi diversi:
 
 - **performance**: capire se qualcosa e lento, pesante o scattoso
-- **E2E**: verificare che un flusso utente funzioni dall'inizio alla fine
+- **E2E release gate**: verificare che un flusso utente funzioni dall'inizio alla fine
 
-Farli insieme, modulo per modulo, oggi avrebbe questi svantaggi:
+Usare gli E2E release gate come benchmark avrebbe questi svantaggi:
 
 - rallenta molto la passata iniziale
 - rischia di farci perdere tempo sul tooling invece che sulle misure
@@ -33,20 +37,23 @@ Farli insieme, modulo per modulo, oggi avrebbe questi svantaggi:
 
 ### Decisione consigliata
 
-- **Si** a una passata performance su tutti i moduli
-- **No, non adesso** a E2E per ogni singolo modulo
-- **Si, piu avanti** a E2E smoke per i flussi piu importanti
+- **Si** ad automatizzare la raccolta performance su tutti i moduli
+- **Si** a Maestro come pilota automatico dei flow performance
+- **No** a trasformare gli E2E P0 release gate in benchmark performance
+- **Si, piu avanti** a Flashlight/release-like sui flussi piu importanti
 
 ## Come pensare agli E2E in questo repo
 
-Quando arrivera il momento degli E2E, la strada consigliata non e:
+Nel repo gli E2E P0 esistono gia' con Maestro e restano orientati alla release.
+La strada consigliata per la performance non e:
 
 - un test E2E per ogni modulo
 
 La strada migliore e:
 
-- pochi E2E ad alto valore
-- uno per ogni flusso importante
+- flow Maestro performance dedicati
+- report app-specific basati sui log `perf:*:summary`
+- pochi E2E release gate ad alto valore, separati dai benchmark
 
 Esempi di gruppi sensati:
 
@@ -57,7 +64,7 @@ Esempi di gruppi sensati:
 - account / auth
 - eventuali flussi premium o sensibili
 
-Quindi in futuro ha piu senso avere `6-10` smoke flow ben scelti che `30` E2E separati solo per seguire la struttura dei moduli.
+Quindi ha piu senso avere flow performance guidati da Maestro e `6-10` smoke E2E release gate ben scelti, invece di `30` E2E separati solo per seguire la struttura dei moduli.
 
 ## Cosa significa "misure manuali ordinate"
 
@@ -156,6 +163,23 @@ Utile prima di un test cold:
 npm run android:app:clear
 ```
 
+Se il comando risponde solo:
+
+```text
+Success
+```
+
+va bene: e la risposta normale di Android quando `pm clear` riesce.
+
+Nota importante: `clear` serve a rendere il run piu freddo possibile, ma non dobbiamo usarlo come prova assoluta che ogni sessione/auth token sia sparito in ogni situazione.
+In questo progetto l'auth usa storage sicuro e alcune cache sono persistenti; quindi il login puo comparire in una run e non comparire in un'altra.
+
+Per misurare performance dei moduli, il login non va incluso nel tempo del modulo:
+
+- se appare il login, completalo e poi misura il modulo
+- se non appare il login, misura direttamente il modulo
+- se vogliamo misurare login/session restore, lo faremo come test separato del modulo Account/Auth
+
 ### Log performance filtrati
 
 Per leggere solo i log utili senza rumore:
@@ -164,12 +188,23 @@ Per leggere solo i log utili senza rumore:
 npm run android:logs:perf
 npm run android:logs:perf:home
 npm run android:logs:perf:today
+npm run android:logs:perf:duels
+npm run android:logs:perf:price
+npm run android:logs:perf:account
 ```
 
 Se vuoi partire da log puliti:
 
 ```bash
 node ./scripts/android-logcat-perf.cjs all --clear
+```
+
+Puoi anche usare uno scope specifico:
+
+```bash
+node ./scripts/android-logcat-perf.cjs duels --clear
+node ./scripts/android-logcat-perf.cjs price --clear
+node ./scripts/android-logcat-perf.cjs account --clear
 ```
 
 ### Avvio app
@@ -191,14 +226,23 @@ npm run android
 
 1. `npm run android:app:clear`
 2. apri l'app
-3. entra nel modulo
-4. misura
+3. se compare il login, completalo senza conteggiarlo nel tempo del modulo
+4. pulisci o separa mentalmente i log prima del flusso che vuoi misurare
+5. entra nel modulo
+6. misura il primo log utile del modulo
+
+Non serve chiudere emulator, terminale del server e terminale dei log a ogni cold run.
+Puoi farlo se vuoi ripartire da zero, ma aggiunge rumore e richiede piu tempo.
+Per una baseline ordinata e meglio tenere fisso l'ambiente e cambiare solo lo stato dell'app con `android:app:clear`.
 
 ### Per un warm run
 
 1. lascia l'app installata e gia avviata
 2. rientra nel modulo o riaprilo senza pulire dati
 3. misura
+
+Se vedi piu log dello stesso tipo nella stessa warm run, non e per forza un errore: spesso significa che la schermata e stata rimontata o visitata piu volte.
+Per la tabella principale usa il primo log coerente del flusso, e conserva gli altri come note.
 
 ## Quando fare la passata release-like
 

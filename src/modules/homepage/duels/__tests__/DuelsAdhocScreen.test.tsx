@@ -19,8 +19,13 @@ jest.mock('react', () => {
 jest.mock('expo-router', () => {
   const back = jest.fn();
   const useLocalSearchParams = jest.fn();
+  const useFocusEffect = (effect: () => void | (() => void)) => {
+    const ReactModule = jest.requireActual('react') as typeof import('react');
+    ReactModule.useEffect(() => effect(), [effect]);
+  };
   return {
     router: { back },
+    useFocusEffect,
     useLocalSearchParams,
   };
 });

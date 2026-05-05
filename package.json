@@ -26,6 +26,7 @@
     "android:logs:perf:duels": "node ./scripts/android-logcat-perf.cjs duels",
     "android:logs:perf:price": "node ./scripts/android-logcat-perf.cjs price",
     "android:logs:perf:account": "node ./scripts/android-logcat-perf.cjs account",
+    "android:perf:report": "node ./scripts/android-perf-report.cjs",
     "ios": "cross-env EXPO_ROUTER_APP_ROOT=app EXPO_NO_DEPENDENCY_VALIDATION=1 npx expo start --ios",
     "web": "cross-env EXPO_ROUTER_APP_ROOT=app EXPO_NO_DEPENDENCY_VALIDATION=1 npx expo start --web",
     "lint": "eslint \"app/**/*.{ts,tsx,js,jsx}\" \"src/**/*.{ts,tsx,js,jsx}\"",

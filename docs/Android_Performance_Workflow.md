@@ -207,6 +207,33 @@ node ./scripts/android-logcat-perf.cjs price --clear
 node ./scripts/android-logcat-perf.cjs account --clear
 ```
 
+### Report performance automatico
+
+Per evitare calcoli manuali, usa il comando:
+
+```bash
+npm run android:perf:report -- --help
+```
+
+Il comando riconosce le righe sintetiche `perf:open:summary`, `perf:tti:summary` e `search:summary`.
+Accetta log gia salvati oppure uno stream Android live.
+
+Esempio da file:
+
+```bash
+npm run android:perf:report -- --input .tmp/performance/today-cold.log --scope today --module homepage.today --run-type cold --out .tmp/performance/today-cold.md
+```
+
+Esempio live da logcat:
+
+```bash
+npm run android:perf:report -- --stream --scope today --clear --module homepage.today --run-type warm --max-records 3 --out .tmp/performance/today-warm.md
+```
+
+Usa sempre `--run-type cold` o `--run-type warm` quando stai preparando una baseline.
+Il report Markdown e' comodo per lettura rapida; `--format json` e' utile per confronti futuri o automazioni.
+Gli output temporanei vanno salvati sotto `.tmp/performance/`.
+
 ### Avvio app
 
 ```bash

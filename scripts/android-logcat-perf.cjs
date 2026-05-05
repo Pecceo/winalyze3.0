@@ -4,40 +4,7 @@
 const { spawn, spawnSync } = require('node:child_process');
 
 const { getAndroidToolingContext } = require('./android-tooling.cjs');
-
-const FILTER_GROUPS = {
-  all: [
-    'perf:tti',
-    'perf:tti:summary',
-    'search:success',
-    'search:summary',
-    'perf:open',
-    'perf:open:summary',
-    'Homepage.Home.Perf.TTI',
-    'Homepage.Today.Perf.Open',
-    'Homepage.Duels.Perf.Open',
-    'Homepage.DuelsAdhoc.Perf.Open',
-    'Homepage.Price.Perf.Open',
-    'Homepage.Account.Perf.Open',
-  ],
-  home: [
-    'perf:tti',
-    'perf:tti:summary',
-    'search:success',
-    'search:summary',
-    'Homepage.Home.Perf.TTI',
-  ],
-  today: ['perf:open', 'perf:open:summary', 'Homepage.Today.Perf.Open', 'Homepage.Today.Grouping'],
-  duels: [
-    'homepage.duels',
-    'perf:open',
-    'perf:open:summary',
-    'Homepage.Duels.Perf.Open',
-    'Homepage.DuelsAdhoc.Perf.Open',
-  ],
-  price: ['homepage.price', 'perf:open', 'perf:open:summary', 'Homepage.Price.Perf.Open'],
-  account: ['homepage.account', 'perf:open', 'perf:open:summary', 'Homepage.Account.Perf.Open'],
-};
+const { PERF_LOG_FILTER_GROUPS } = require('./android-perf-log-parser.cjs');
 
 function printHelp() {
   console.log(
@@ -70,7 +37,7 @@ function main() {
     return;
   }
 
-  const patterns = FILTER_GROUPS[scope];
+  const patterns = PERF_LOG_FILTER_GROUPS[scope];
   if (!patterns) {
     printHelp();
     process.exit(1);

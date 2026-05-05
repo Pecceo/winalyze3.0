@@ -361,6 +361,33 @@ node ./scripts/android-logcat-perf.cjs price --clear
 node ./scripts/android-logcat-perf.cjs account --clear
 ```
 
+### Report automatico dai log
+
+Da BUNDLE-49 in poi i valori `perf:*:summary` e `search:summary` non vanno piu calcolati a mano.
+Usare il report parser per trasformare log raccolti o logcat live in riepiloghi Markdown o JSON.
+
+Per un file di log gia raccolto:
+
+```bash
+npm run android:perf:report -- --input .tmp/performance/duels-cold.log --scope duels --module homepage.duels --run-type cold --out .tmp/performance/duels-cold.md
+```
+
+Per leggere da `stdin`:
+
+```bash
+npm run android:perf:report -- --input - --scope duels --module homepage.duels --run-type warm --format json < .tmp/performance/duels-warm.log
+```
+
+Per raccogliere direttamente da Android logcat:
+
+```bash
+npm run android:perf:report -- --stream --scope duels --clear --module homepage.duels --run-type warm --out .tmp/performance/duels-warm.md
+```
+
+Lo stream termina con `Ctrl+C`, oppure con opzioni come `--duration-ms 30000` o `--max-records 3`.
+Il report indica valori grezzi, numero run, media, mediana, range e conteggio degli stati.
+Gli output locali devono restare sotto `.tmp/performance/` o altro percorso ignorato dal repo.
+
 ### Cosa annotare
 
 - valore `openMs`

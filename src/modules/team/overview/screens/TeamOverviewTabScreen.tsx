@@ -2,7 +2,7 @@
 // Descrizione: Schermo sottile che compone hook e componenti per la tab Panoramica.
 
 import { Image } from 'expo-image';
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 // Import helper/utilità
@@ -10,6 +10,7 @@ import { logger } from '@/core/logger/logger';
 import { useAppTheme } from '@/core/theme';
 import { formatValue } from '@/modules/leagues/performance/utils/format';
 import type { TeamCompetitionScope } from '@/modules/team/common/competitionScope';
+import { useTeamPerfOpen } from '@/modules/team/performance/useTeamPerfOpen';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
 import { InsightsList } from '../components/InsightsList';
@@ -237,6 +238,37 @@ export function TeamOverviewTabScreen({ teamId, teamData, competitionScope }: Pr
     performanceEnabled,
     refetchAll,
   } = useTeamOverview(teamId, teamData?.name, competitionScope);
+  const overviewPerf = useMemo(() => {
+    const leadersCount = Object.values(leaders).filter(Boolean).length;
+    const contentCount = performanceHighlights.length + leadersCount + insights.length;
+    const status = error ? 'error' : contentCount === 0 ? 'empty' : 'success';
+
+    return {
+      metrics: {
+        insightsCount: insights.length,
+        leadersCount,
+        performanceEnabled: Boolean(performanceEnabled),
+        performanceHighlightsCount: performanceHighlights.length,
+        scopeKey: competitionScope?.cacheKey ?? 'all:none',
+      },
+      status,
+    } as const;
+  }, [
+    competitionScope?.cacheKey,
+    error,
+    insights.length,
+    leaders,
+    performanceEnabled,
+    performanceHighlights.length,
+  ]);
+
+  useTeamPerfOpen({
+    analyticsEvent: 'Team.Overview.Perf.Open',
+    loading,
+    metrics: overviewPerf.metrics,
+    scope: 'team.overview',
+    status: overviewPerf.status,
+  });
 
   // Effetti (useEffect)
   useEffect(() => {

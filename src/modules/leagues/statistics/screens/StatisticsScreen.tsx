@@ -16,6 +16,7 @@ import { useAppTheme } from '@/core/theme';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
 // Import componenti/moduli interni
+import { useLeaguePerfOpen } from '../../utils/useLeaguePerfOpen';
 import { MemoCategorySection as CategorySection } from '../components/CategorySection';
 import { LoadingState } from '../components/LoadingState';
 import { ViewModeToggle } from '../components/ViewModeToggle';
@@ -95,6 +96,52 @@ export function StatisticsScreen({ leagueId }: { leagueId: string }) {
     activeStatus === 'success' &&
     activeIsEmpty &&
     players.minMatchesBlockedCategories.length > 0;
+  const statisticsPerf = useMemo(() => {
+    const activeData = mode === 'teams' ? teams.data : players.data;
+    const itemsCount = Object.values(activeData).reduce(
+      (count, arr) => count + (Array.isArray(arr) ? arr.length : 0),
+      0,
+    );
+    const failedCategories =
+      mode === 'teams' ? teams.failedCategories.length : players.failedCategories.length;
+    const status =
+      activeStatus === 'full-error' || activeStatus === 'partial-error' || activeError
+        ? 'error'
+        : activeIsEmpty
+          ? 'empty'
+          : 'success';
+
+    return {
+      metrics: {
+        categoriesCount: mode === 'teams' ? teamCategories.length : playerCategories.length,
+        failedCategoriesCount: failedCategories,
+        itemsCount,
+        minMatchesBlockedCategoriesCount: players.minMatchesBlockedCategories.length,
+        mode,
+      },
+      status,
+    } as const;
+  }, [
+    activeError,
+    activeIsEmpty,
+    activeStatus,
+    mode,
+    playerCategories.length,
+    players.data,
+    players.failedCategories.length,
+    players.minMatchesBlockedCategories.length,
+    teamCategories.length,
+    teams.data,
+    teams.failedCategories.length,
+  ]);
+
+  useLeaguePerfOpen({
+    analyticsEvent: 'Leagues.Statistics.Perf.Open',
+    loading: activeLoading,
+    metrics: statisticsPerf.metrics,
+    scope: 'leagues.statistics',
+    status: statisticsPerf.status,
+  });
 
   const renderTeamCategories = () =>
     teamCategories.map((cat) => (

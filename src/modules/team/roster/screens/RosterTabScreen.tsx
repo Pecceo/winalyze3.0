@@ -4,7 +4,7 @@
 // Utilizzo: <RosterTabScreen teamId={id} header={<CustomHeader />} />
 
 // Import librerie di base
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -12,6 +12,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { track } from '@/core/analytics';
 import { isTeamRosterEnabled } from '@/core/flags';
 import { useAppTheme } from '@/core/theme';
+import { useTeamPerfOpen } from '@/modules/team/performance/useTeamPerfOpen';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
 import { FiltersChips } from '../components/FiltersChips';
@@ -49,6 +50,35 @@ export function RosterTabScreen({ teamId, header }: Props) {
 
   const { data, rawData, coach, isLoading, isError, roleFilter, setRole, refetch } =
     useRoster(teamId);
+  const rosterPerf = useMemo(() => {
+    const playersCount = data?.length ?? 0;
+    const rawPlayersCount = rawData?.length ?? 0;
+    const status = !enabled
+      ? 'disabled'
+      : isError
+        ? 'error'
+        : rawPlayersCount === 0
+          ? 'empty'
+          : 'success';
+
+    return {
+      metrics: {
+        coachCount: coach ? 1 : 0,
+        roleFilter,
+        rosterRowsCount: rawPlayersCount,
+        visiblePlayersCount: playersCount,
+      },
+      status,
+    } as const;
+  }, [coach, data?.length, enabled, isError, rawData?.length, roleFilter]);
+
+  useTeamPerfOpen({
+    analyticsEvent: 'Team.Roster.Perf.Open',
+    loading: enabled ? isLoading : false,
+    metrics: rosterPerf.metrics,
+    scope: 'team.roster',
+    status: rosterPerf.status,
+  });
 
   if (!enabled) {
     return (

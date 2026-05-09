@@ -1,7 +1,7 @@
 # Performance Automation Roadmap
 
 Data creazione: 2026-05-05
-Ultimo aggiornamento: 2026-05-05
+Ultimo aggiornamento: 2026-05-09
 
 Questo documento e' la fonte di verita' per trasformare le misure performance da raccolta manuale a flusso automatizzato, mantenendo la regola operativa:
 
@@ -88,15 +88,15 @@ Stati ammessi:
 - `Completato`: expected outcomes e validation soddisfatti.
 - `No-op`: rivalutato e chiuso senza modifiche operative, con motivazione.
 
-| Bundle                                       | Stato      | Owner thread    | Ultimo aggiornamento | Note                                                               |
-| -------------------------------------------- | ---------- | --------------- | -------------------- | ------------------------------------------------------------------ |
-| BUNDLE-49 Performance Automation Foundation  | Completato | Codex BUNDLE-49 | 2026-05-05           | Parser/CLI/report Markdown+JSON disponibili; prossimo: BUNDLE-50.  |
-| BUNDLE-50 Maestro Homepage Performance Flows | Da fare    |                 | 2026-05-05           | Flow Maestro performance per Home, Today, Duels, Price e Account.  |
-| BUNDLE-51 Leagues Performance Coverage       | Da fare    |                 | 2026-05-05           | Telemetria e flow per i moduli leagues release-facing.             |
-| BUNDLE-52 Team Player Performance Coverage   | Da fare    |                 | 2026-05-05           | Telemetria e flow per team e player.                               |
-| BUNDLE-53 Match Performance Coverage         | Da fare    |                 | 2026-05-05           | Telemetria e flow per match completed/upcoming.                    |
-| BUNDLE-54 Flashlight Release-like Pilot      | Da fare    |                 | 2026-05-05           | Pilot controllato Flashlight + Maestro su pochi flussi importanti. |
-| BUNDLE-55 Reassure Render Regression Pilot   | Da fare    |                 | 2026-05-05           | Opzionale: render regression su componenti caldi, non app-wide.    |
+| Bundle                                       | Stato      | Owner thread    | Ultimo aggiornamento | Note                                                                                                                                                                                                            |
+| -------------------------------------------- | ---------- | --------------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| BUNDLE-49 Performance Automation Foundation  | Completato | Codex BUNDLE-49 | 2026-05-05           | Parser/CLI/report Markdown+JSON disponibili; prossimo: BUNDLE-50.                                                                                                                                               |
+| BUNDLE-50 Maestro Homepage Performance Flows | Completato | Codex BUNDLE-50 | 2026-05-07           | Runner/report e flow homepage completati; smoke Android warm autenticati OK per Home, Today, Duels, Price e Account dopo fallback query persistence dev-client.                                                 |
+| BUNDLE-51 Leagues Performance Coverage       | Completato | Codex BUNDLE-51 | 2026-05-09           | Telemetria `perf:open:summary`, scope/parser/report e flow Maestro performance leagues pronti; Maestro CLI 2.5.1 verificata; report reali cold/warm generati per `leagues.matchday` via Expo Go appId override. |
+| BUNDLE-52 Team Player Performance Coverage   | Completato | Codex BUNDLE-52 | 2026-05-09           | Telemetria `perf:open:summary`, scope/parser/report e flow Maestro performance Team -> Player pronti; report sintetico generato con `--scope team-player`; Maestro CLI assente dal PATH locale.                 |
+| BUNDLE-53 Match Performance Coverage         | Da fare    |                 | 2026-05-05           | Telemetria e flow per match completed/upcoming.                                                                                                                                                                 |
+| BUNDLE-54 Flashlight Release-like Pilot      | Da fare    |                 | 2026-05-05           | Pilot controllato Flashlight + Maestro su pochi flussi importanti.                                                                                                                                              |
+| BUNDLE-55 Reassure Render Regression Pilot   | Da fare    |                 | 2026-05-05           | Opzionale: render regression su componenti caldi, non app-wide.                                                                                                                                                 |
 
 ## Sequenza consigliata
 

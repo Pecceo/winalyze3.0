@@ -22,6 +22,7 @@ import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 // Import helper/utilità (analytics)
 import { track } from '@/core/analytics';
 import { Text, useAppTheme } from '@/core/theme';
+import { useLeaguePerfOpen } from '@/modules/leagues/utils/useLeaguePerfOpen';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
 // Import componenti/moduli interni
@@ -216,6 +217,27 @@ function PerformanceInnerScreen({
 
   // Derivazioni memorizzate
   const rows = useMemo(() => sortedTeamStats ?? [], [sortedTeamStats]);
+  const performancePerf = useMemo(() => {
+    const status = error ? 'error' : rows.length === 0 ? 'empty' : 'success';
+
+    return {
+      metrics: {
+        rowsCount: rows.length,
+        selectedTeamsCount: selectedTeams.length,
+        viewMode,
+      },
+      status,
+    } as const;
+  }, [error, rows.length, selectedTeams.length, viewMode]);
+
+  useLeaguePerfOpen({
+    analyticsEvent: 'Leagues.Performance.Perf.Open',
+    loading: isLoading,
+    metrics: performancePerf.metrics,
+    scope: 'leagues.performance',
+    status: performancePerf.status,
+  });
+
   const rotatedSize = useMemo(() => ({ width: height, height: width }), [height, width]);
   const rotatedStyle = orientationFallback ? [styles.rotatedFallback, rotatedSize] : null;
   const animatedStyle = useAnimatedStyle(() => ({

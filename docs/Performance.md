@@ -194,6 +194,106 @@ Nel repo valgono queste regole pratiche:
 - gli E2E Maestro release gate sono smoke test funzionali, non benchmark
 - non sono la metrica giusta per FPS, jank, CPU o tempi di render reali
 
+### Flow Maestro performance homepage
+
+Da BUNDLE-50 esiste una suite Maestro separata dai P0 release gate:
+
+- `.maestro/performance/homepage-home.yml`
+- `.maestro/performance/homepage-today.yml`
+- `.maestro/performance/homepage-duels.yml`
+- `.maestro/performance/homepage-price.yml`
+- `.maestro/performance/homepage-account.yml`
+
+Il comando consigliato e':
+
+```bash
+npm run android:perf:maestro -- --flow .maestro/performance/homepage-duels.yml --scope duels --module homepage.duels --run-type warm --out .tmp/performance/homepage-duels-warm.md
+```
+
+Per i cold run che richiedono login, usare il setup flow dedicato:
+
+```bash
+npm run android:perf:maestro -- --setup-flow .maestro/performance/setup-authenticated-home.yml --flow .maestro/performance/homepage-duels.yml --scope duels --module homepage.duels --run-type cold --out .tmp/performance/homepage-duels-cold.md
+```
+
+Il setup flow legge le credenziali solo dall'ambiente runner e non viene incluso
+nella finestra di raccolta log. I report continuano a usare come metrica
+principale i log app-specific `perf:*:summary` e `search:summary`.
+Se un React Native LogBox e' visibile nel dev-client, il run non e' valido per
+baseline: va risolto il warning/errore runtime prima di confrontare i tempi.
+
+### Flow Maestro performance leagues
+
+Da BUNDLE-51 esiste una prima suite Maestro separata dai P0 release gate:
+
+- `.maestro/performance/leagues-matchday.yml`
+- `.maestro/performance/leagues-value-surfaces.yml`
+
+I flow partono dalla Home autenticata, aprono la league configurata con le
+variabili E2E gia usate dai P0 e attraversano Matchday, Standings, Teams,
+Statistics, Performance, Referee, Quotes e Predictions quando disponibili.
+
+Esempio warm:
+
+```bash
+npm run android:perf:maestro -- --flow .maestro/performance/leagues-value-surfaces.yml --scope leagues --run-type warm --out .tmp/performance/leagues-value-surfaces-warm.md
+```
+
+Esempio cold con login fuori dalla finestra misurata:
+
+```bash
+npm run android:perf:maestro -- --setup-flow .maestro/performance/setup-authenticated-home.yml --flow .maestro/performance/leagues-matchday.yml --scope leagues-matchday --module leagues.matchday --run-type cold --out .tmp/performance/leagues-matchday-cold.md
+```
+
+Esempio Expo Go/dev, utile se il package nativo locale non raggiunge la Home ma
+Metro e' attivo:
+
+```powershell
+$env:E2E_LEAGUE_COUNTRY_ID = '<country-id-visibile>'
+$env:E2E_LEAGUE_ID = '<league-id-visibile>'
+npm run android:perf:maestro -- --flow .maestro/performance/leagues-matchday.yml --scope leagues-matchday --module leagues.matchday --run-type cold --app-id host.exp.exponent --open-url exp://<metro-host>:8081 --skip-app-relaunch --pre-flow-wait-ms 25000 --out .tmp/performance/leagues-matchday-cold.md
+npm run android:perf:maestro -- --flow .maestro/performance/leagues-matchday.yml --scope leagues-matchday --module leagues.matchday --run-type warm --app-id host.exp.exponent --skip-app-relaunch --out .tmp/performance/leagues-matchday-warm.md
+```
+
+BUNDLE-51 ha generato report reali per `leagues.matchday` su Android emulator
+dev via Expo Go appId override: cold smoke `969ms`, warm smoke `6104ms`, entrambi
+con `status=success` e dataset locale `country=1578`, `league=444`. Questi
+numeri chiudono la copertura automatizzabile iniziale; non sono ancora baseline
+release-like.
+
+Le metriche app-specific emesse dai moduli leagues usano
+`perf:open:summary` e includono conteggi utili come `fixturesCount`,
+`rowsCount`, `teamsCount`, `itemsCount`, `refereesCount`, `matchesCount`,
+`oddsCount` o `completedFixturesCount`, in base al modulo.
+
+### Flow Maestro performance team/player
+
+Da BUNDLE-52 esiste un flow performance dedicato al percorso Team -> Player:
+
+- `.maestro/performance/team-player-details.yml`
+
+Il flow parte dalla Home autenticata, cerca il team configurato dalle variabili
+E2E gia usate dai P0, attraversa Overview, Matches, Statistics, Formations e
+Roster, poi apre il player configurato e visita Synopsis, Statistics e Form.
+
+Esempio warm:
+
+```bash
+npm run android:perf:maestro -- --flow .maestro/performance/team-player-details.yml --scope team-player --run-type warm --out .tmp/performance/team-player-details-warm.md
+```
+
+Esempio cold con login fuori dalla finestra misurata:
+
+```bash
+npm run android:perf:maestro -- --setup-flow .maestro/performance/setup-authenticated-home.yml --flow .maestro/performance/team-player-details.yml --scope team-player --run-type cold --out .tmp/performance/team-player-details-cold.md
+```
+
+Le metriche app-specific emesse dai moduli team/player usano
+`perf:open:summary` e includono conteggi utili come
+`matchesCount`, `statisticsRowsCount`, `rosterRowsCount`, `playersCount`,
+`overviewRowsCount`, `ratingsCount`, `superpowersCount` e `formRowsCount`, in
+base al modulo.
+
 ## Workflow consigliato
 
 ### Roadmap automazione
@@ -351,6 +451,26 @@ Lettura pratica:
 npm run android:logs:perf:duels
 npm run android:logs:perf:price
 npm run android:logs:perf:account
+npm run android:logs:perf:leagues
+npm run android:logs:perf:leagues:matchday
+npm run android:logs:perf:leagues:standings
+npm run android:logs:perf:leagues:teams
+npm run android:logs:perf:leagues:statistics
+npm run android:logs:perf:leagues:performance
+npm run android:logs:perf:leagues:referee
+npm run android:logs:perf:leagues:quotes
+npm run android:logs:perf:leagues:predictions
+npm run android:logs:perf:team-player
+npm run android:logs:perf:team
+npm run android:logs:perf:team:overview
+npm run android:logs:perf:team:matches
+npm run android:logs:perf:team:statistics
+npm run android:logs:perf:team:roster
+npm run android:logs:perf:team:formations
+npm run android:logs:perf:player
+npm run android:logs:perf:player:synopsis
+npm run android:logs:perf:player:statistics
+npm run android:logs:perf:player:form
 ```
 
 Oppure, se vuoi pulire i log prima di partire:
@@ -359,6 +479,8 @@ Oppure, se vuoi pulire i log prima di partire:
 node ./scripts/android-logcat-perf.cjs duels --clear
 node ./scripts/android-logcat-perf.cjs price --clear
 node ./scripts/android-logcat-perf.cjs account --clear
+node ./scripts/android-logcat-perf.cjs leagues --clear
+node ./scripts/android-logcat-perf.cjs team-player --clear
 ```
 
 ### Report automatico dai log
@@ -457,36 +579,37 @@ Questi strumenti sono utili, ma oggi non fanno ancora parte di un flusso documen
 Aggiornare con dati sintetici e reali.
 Meglio pochi numeri credibili che tanti numeri poco chiari.
 
-| Modulo                             | Baseline attuale                                                                                                                   | Colli di bottiglia / note                                                                                                        | Prossima azione                                                                                             | Stato |
-| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ----- |
-| HOMEPAGE-HOME                      | Android emulator 2026-05-03: cold TTI media `741ms`; warm primo ingresso media `507ms`; ricerca tipica cold `504ms` senza outlier. | Ricerca con outlier: `4670ms` cold iniziale e `1921ms` warm. Aggiungere `250ms` circa al log ricerca per stimare il percepito.   | Confermare con seconda sessione; se gli outlier restano, indagare query/rete/cache prima della UI.          | 🟢    |
-| HOMEPAGE-TODAY                     | Android emulator 2026-05-03: cold open media `1895ms`; warm open media `1509ms`; `72` match e `20` leghe.                          | Schermata piu pesante della Home; possibili costi da `ScrollView`, grouping/sorting, immagini, `BlurView`, tracking `onLayout`.  | Confermare baseline; poi valutare render iniziale, lista/virtualizzazione e riduzione lavoro sopra la fold. | 🟡    |
-| HOMEPAGE-DUELS                     | Android emulator 2026-05-05: cold open media `438ms`; warm open media `56ms`; `22` leghe.                                          | Apertura wizard buona; warm molto veloce. Il tempo fino allo step `5` include scelte umane e non va usato come metrica apertura. | Baseline completata; passare a `HOMEPAGE-PRICE`.                                                            | 🟢    |
-| HOMEPAGE-PRICE                     | Telemetria `perf:open` pronta; baseline Android emulator non ancora raccolta.                                                      | Il modulo puo essere `disabled`; in quel caso misurare comunque `status=disabled` come apertura tab.                             | Raccogliere `3` cold + `3` warm con `npm run android:logs:perf:price`.                                      | 🟡    |
-| HOMEPAGE-ACCOUNT                   | Telemetria `perf:open` pronta; baseline Android emulator non ancora raccolta.                                                      | Dipende da profilo/account, preferenze, biometria e flag paese; non includere login nel tempo del modulo.                        | Raccogliere `3` cold + `3` warm con `npm run android:logs:perf:account`.                                    | 🟡    |
-| LEAGUES-MATCHDAY                   | N/A                                                                                                                                | Non ancora analizzato in questo file.                                                                                            | Partire da baseline manuale.                                                                                | ⏳    |
-| LEAGUES-STANDINGS                  | N/A                                                                                                                                | Non ancora analizzato in questo file.                                                                                            | Partire da baseline manuale.                                                                                | ⏳    |
-| LEAGUES-TEAMS                      | N/A                                                                                                                                | Non ancora analizzato in questo file.                                                                                            | Partire da baseline manuale.                                                                                | ⏳    |
-| LEAGUES-STATISTICS                 | N/A                                                                                                                                | Non ancora analizzato in questo file.                                                                                            | Partire da baseline manuale.                                                                                | ⏳    |
-| LEAGUES-PERFORMANCE                | N/A                                                                                                                                | Non ancora analizzato in questo file.                                                                                            | Partire da baseline manuale.                                                                                | ⏳    |
-| LEAGUES-REFEREE                    | N/A                                                                                                                                | Non ancora analizzato in questo file.                                                                                            | Partire da baseline manuale.                                                                                | ⏳    |
-| LEAGUES-QUOTES                     | N/A                                                                                                                                | Non ancora analizzato in questo file.                                                                                            | Partire da baseline manuale.                                                                                | ⏳    |
-| TEAM-OVERVIEW                      | N/A                                                                                                                                | Non ancora analizzato in questo file.                                                                                            | Partire da baseline manuale.                                                                                | ⏳    |
-| TEAM-MATCHES                       | N/A                                                                                                                                | Non ancora analizzato in questo file.                                                                                            | Partire da baseline manuale.                                                                                | ⏳    |
-| TEAM-STATISTICS                    | N/A                                                                                                                                | Non ancora analizzato in questo file.                                                                                            | Partire da baseline manuale.                                                                                | ⏳    |
-| TEAM-ROSTER                        | N/A                                                                                                                                | Non ancora analizzato in questo file.                                                                                            | Partire da baseline manuale.                                                                                | ⏳    |
-| TEAM-FORMATIONS                    | N/A                                                                                                                                | Non ancora analizzato in questo file.                                                                                            | Partire da baseline manuale.                                                                                | ⏳    |
-| PLAYER-SYNOPSIS                    | N/A                                                                                                                                | Non ancora analizzato in questo file.                                                                                            | Partire da baseline manuale.                                                                                | ⏳    |
-| PLAYER-STATISTICS                  | N/A                                                                                                                                | Non ancora analizzato in questo file.                                                                                            | Partire da baseline manuale.                                                                                | ⏳    |
-| PLAYER-FORM                        | N/A                                                                                                                                | Non ancora analizzato in questo file.                                                                                            | Partire da baseline manuale.                                                                                | ⏳    |
-| MATCH-COMPLETED-EVENTS             | N/A                                                                                                                                | Non ancora analizzato in questo file.                                                                                            | Partire da baseline manuale.                                                                                | ⏳    |
-| MATCH-COMPLETED-STATISTICS         | N/A                                                                                                                                | Non ancora analizzato in questo file.                                                                                            | Partire da baseline manuale.                                                                                | ⏳    |
-| MATCH-COMPLETED-FORMATIONS         | N/A                                                                                                                                | Non ancora analizzato in questo file.                                                                                            | Partire da baseline manuale.                                                                                | ⏳    |
-| MATCH-COMPLETED-BALL-COORDINATES   | N/A                                                                                                                                | Non ancora analizzato in questo file.                                                                                            | Partire da baseline manuale.                                                                                | ⏳    |
-| MATCH-UPCOMING-COMPARE             | N/A                                                                                                                                | Non ancora analizzato in questo file.                                                                                            | Partire da baseline manuale.                                                                                | ⏳    |
-| MATCH-UPCOMING-ANALYSIS            | N/A                                                                                                                                | Non ancora analizzato in questo file.                                                                                            | Partire da baseline manuale.                                                                                | ⏳    |
-| MATCH-UPCOMING-OFFICIALS           | N/A                                                                                                                                | Non ancora analizzato in questo file.                                                                                            | Partire da baseline manuale.                                                                                | ⏳    |
-| MATCH-UPCOMING-COMBINED-FORMATIONS | N/A                                                                                                                                | Non ancora analizzato in questo file.                                                                                            | Partire da baseline manuale.                                                                                | ⏳    |
+| Modulo                             | Baseline attuale                                                                                                                            | Colli di bottiglia / note                                                                                                        | Prossima azione                                                                                             | Stato |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ----- |
+| HOMEPAGE-HOME                      | Android emulator 2026-05-03: cold TTI media `741ms`; warm primo ingresso media `507ms`; ricerca tipica cold `504ms` senza outlier.          | Ricerca con outlier: `4670ms` cold iniziale e `1921ms` warm. Aggiungere `250ms` circa al log ricerca per stimare il percepito.   | Confermare con seconda sessione; se gli outlier restano, indagare query/rete/cache prima della UI.          | 🟢    |
+| HOMEPAGE-TODAY                     | Android emulator 2026-05-03: cold open media `1895ms`; warm open media `1509ms`; `72` match e `20` leghe.                                   | Schermata piu pesante della Home; possibili costi da `ScrollView`, grouping/sorting, immagini, `BlurView`, tracking `onLayout`.  | Confermare baseline; poi valutare render iniziale, lista/virtualizzazione e riduzione lavoro sopra la fold. | 🟡    |
+| HOMEPAGE-DUELS                     | Android emulator 2026-05-05: cold open media `438ms`; warm open media `56ms`; `22` leghe.                                                   | Apertura wizard buona; warm molto veloce. Il tempo fino allo step `5` include scelte umane e non va usato come metrica apertura. | Baseline completata; passare a `HOMEPAGE-PRICE`.                                                            | 🟢    |
+| HOMEPAGE-PRICE                     | Telemetria `perf:open` pronta; baseline Android emulator non ancora raccolta.                                                               | Il modulo puo essere `disabled`; in quel caso misurare comunque `status=disabled` come apertura tab.                             | Raccogliere `3` cold + `3` warm con `npm run android:logs:perf:price`.                                      | 🟡    |
+| HOMEPAGE-ACCOUNT                   | Telemetria `perf:open` pronta; baseline Android emulator non ancora raccolta.                                                               | Dipende da profilo/account, preferenze, biometria e flag paese; non includere login nel tempo del modulo.                        | Raccogliere `3` cold + `3` warm con `npm run android:logs:perf:account`.                                    | 🟡    |
+| LEAGUES-MATCHDAY                   | Android emulator dev 2026-05-09 via Expo Go: cold smoke `969ms`, warm smoke `6104ms`; flow `.maestro/performance/leagues-matchday.yml`.     | Conteggi `fixturesCount` e `roundsCount`; run smoke su dataset locale `country=1578`, `league=444`, non release-like.            | Raccogliere `3` cold + `3` warm package-level quando dev build/release-like e disponibile.                  | 🟢    |
+| LEAGUES-STANDINGS                  | Telemetria `perf:open` pronta; incluso in `.maestro/performance/leagues-value-surfaces.yml`; baseline Android emulator non ancora raccolta. | Conteggi `rowsCount` e `prefetchTeamsCount`; prefetch team resta fuori dalle ottimizzazioni di questo bundle.                    | Raccogliere report con `--scope leagues` e annotare gruppo `leagues.standings`.                             | 🟡    |
+| LEAGUES-TEAMS                      | Telemetria `perf:open` pronta; incluso in `.maestro/performance/leagues-value-surfaces.yml`; baseline Android emulator non ancora raccolta. | Conteggio `teamsCount`; tab assente per domestic cup o flag disabilitati.                                                        | Raccogliere report con `--scope leagues` quando il tab e disponibile.                                       | 🟡    |
+| LEAGUES-STATISTICS                 | Telemetria `perf:open` pronta; incluso in `.maestro/performance/leagues-value-surfaces.yml`; baseline Android emulator non ancora raccolta. | Conteggi `itemsCount`, `categoriesCount`, `failedCategoriesCount`; il flow cambia da teams a players.                            | Raccogliere report con `--scope leagues` e separare note per mode teams/players se servono.                 | 🟡    |
+| LEAGUES-PERFORMANCE                | Telemetria `perf:open` pronta; incluso in `.maestro/performance/leagues-value-surfaces.yml`; baseline Android emulator non ancora raccolta. | Conteggio `rowsCount`; fullscreen/orientation fuori scope per questa baseline open.                                              | Raccogliere report con `--scope leagues` e annotare solo apertura tab.                                      | 🟡    |
+| LEAGUES-REFEREE                    | Telemetria `perf:open` pronta; incluso in `.maestro/performance/leagues-value-surfaces.yml`; baseline Android emulator non ancora raccolta. | Conteggi `refereesCount` e `resultsRefereesCount`; dettaglio arbitro non release-facing.                                         | Raccogliere report con `--scope leagues` e verificare tab disponibile.                                      | 🟡    |
+| LEAGUES-QUOTES                     | Telemetria `perf:open` pronta; incluso in `.maestro/performance/leagues-value-surfaces.yml`; baseline Android emulator non ancora raccolta. | Conteggi `matchesCount`, `marketsCount`, `oddsCount`; tab dipende da auth/adult flag e quote disponibili.                        | Raccogliere report con `--scope leagues`; se tab nascosto, documentare `status=disabled` o blocco env.      | 🟡    |
+| LEAGUES-PREDICTIONS                | Telemetria `perf:open` pronta; incluso in `.maestro/performance/leagues-value-surfaces.yml`; baseline Android emulator non ancora raccolta. | Conteggi `fixturesCount`, `completedFixturesCount`, `roundsCount`; card prediction aperte dal flow sul fixture configurato.      | Raccogliere report con `--scope leagues` e annotare il round usato.                                         | 🟡    |
+| TEAM-OVERVIEW                      | Telemetria `perf:open` pronta; incluso in `.maestro/performance/team-player-details.yml`; baseline Android emulator non ancora raccolta.    | Conteggi `performanceHighlightsCount`, `leadersCount`, `insightsCount`; scope competizione incluso nelle metriche.               | Raccogliere report con `--scope team-player` e annotare gruppo `team.overview`.                             | 🟡    |
+| TEAM-MATCHES                       | Telemetria `perf:open` pronta; incluso in `.maestro/performance/team-player-details.yml`; baseline Android emulator non ancora raccolta.    | Conteggi `matchesCount`, `nextMatchIndex` e `seasonName`; non includere tempo di navigazione/search Home.                        | Raccogliere report con `--scope team-player` e annotare gruppo `team.matches`.                              | 🟡    |
+| TEAM-STATISTICS                    | Telemetria `perf:open` pronta; incluso in `.maestro/performance/team-player-details.yml`; baseline Android emulator non ancora raccolta.    | Conteggi `statisticsRowsCount`, `leagueRowsCount`, `shotRowsCount`; heatmap inclusa nella readiness iniziale.                    | Raccogliere report con `--scope team-player` e annotare gruppo `team.statistics`.                           | 🟡    |
+| TEAM-ROSTER                        | Telemetria `perf:open` pronta; incluso in `.maestro/performance/team-player-details.yml`; baseline Android emulator non ancora raccolta.    | Conteggi `rosterRowsCount`, `visiblePlayersCount`, `coachCount`; `status=disabled` se il flag roster e spento.                   | Raccogliere report con `--scope team-player` e annotare gruppo `team.roster`.                               | 🟡    |
+| TEAM-FORMATIONS                    | Telemetria `perf:open` pronta; incluso in `.maestro/performance/team-player-details.yml`; baseline Android emulator non ancora raccolta.    | Conteggi `playersCount`, `rowsCount` e formazione; `status=disabled` se il flag formations e spento.                             | Raccogliere report con `--scope team-player` e annotare gruppo `team.formations`.                           | 🟡    |
+| PLAYER-SYNOPSIS                    | Telemetria `perf:open` pronta; incluso in `.maestro/performance/team-player-details.yml`; baseline Android emulator non ancora raccolta.    | Conteggi `overviewRowsCount`, `ratingsCount`, `superpowersCount`, `prosCount`, `consCount` e card sintetiche.                    | Raccogliere report con `--scope team-player` e annotare gruppo `player.synopsis`.                           | 🟡    |
+| PLAYER-STATISTICS                  | Telemetria `perf:open` pronta; incluso in `.maestro/performance/team-player-details.yml`; baseline Android emulator non ancora raccolta.    | Conteggi `statisticsRowsCount`, `highlightedKeysCount`, filtro, per90 e ruolo goalkeeper.                                        | Raccogliere report con `--scope team-player` e annotare gruppo `player.statistics`.                         | 🟡    |
+| PLAYER-FORM                        | Telemetria `perf:open` pronta; incluso in `.maestro/performance/team-player-details.yml`; baseline Android emulator non ancora raccolta.    | Conteggio `formRowsCount`; se manca il team associato il log resta misurabile con `status=empty`.                                | Raccogliere report con `--scope team-player` e annotare gruppo `player.form`.                               | 🟡    |
+| MATCH-COMPLETED-EVENTS             | N/A                                                                                                                                         | Non ancora analizzato in questo file.                                                                                            | Partire da baseline manuale.                                                                                | ⏳    |
+| MATCH-COMPLETED-STATISTICS         | N/A                                                                                                                                         | Non ancora analizzato in questo file.                                                                                            | Partire da baseline manuale.                                                                                | ⏳    |
+| MATCH-COMPLETED-FORMATIONS         | N/A                                                                                                                                         | Non ancora analizzato in questo file.                                                                                            | Partire da baseline manuale.                                                                                | ⏳    |
+| MATCH-COMPLETED-BALL-COORDINATES   | N/A                                                                                                                                         | Non ancora analizzato in questo file.                                                                                            | Partire da baseline manuale.                                                                                | ⏳    |
+| MATCH-UPCOMING-COMPARE             | N/A                                                                                                                                         | Non ancora analizzato in questo file.                                                                                            | Partire da baseline manuale.                                                                                | ⏳    |
+| MATCH-UPCOMING-ANALYSIS            | N/A                                                                                                                                         | Non ancora analizzato in questo file.                                                                                            | Partire da baseline manuale.                                                                                | ⏳    |
+| MATCH-UPCOMING-OFFICIALS           | N/A                                                                                                                                         | Non ancora analizzato in questo file.                                                                                            | Partire da baseline manuale.                                                                                | ⏳    |
+| MATCH-UPCOMING-COMBINED-FORMATIONS | N/A                                                                                                                                         | Non ancora analizzato in questo file.                                                                                            | Partire da baseline manuale.                                                                                | ⏳    |
 
 ## Template rapido per ogni sessione
 

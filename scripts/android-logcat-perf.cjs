@@ -8,13 +8,17 @@ const { PERF_LOG_FILTER_GROUPS } = require('./android-perf-log-parser.cjs');
 
 function printHelp() {
   console.log(
-    'Usage: node scripts/android-logcat-perf.cjs [all|home|today|duels|price|account] [--clear]',
+    'Usage: node scripts/android-logcat-perf.cjs [all|home|today|duels|price|account|leagues|team|player|team-player] [--clear]',
   );
   console.log('');
   console.log('Examples:');
   console.log('  node scripts/android-logcat-perf.cjs all --clear');
   console.log('  node scripts/android-logcat-perf.cjs home');
   console.log('  node scripts/android-logcat-perf.cjs today --clear');
+  console.log('  node scripts/android-logcat-perf.cjs leagues --clear');
+  console.log('  node scripts/android-logcat-perf.cjs team --clear');
+  console.log('  node scripts/android-logcat-perf.cjs player --clear');
+  console.log('  node scripts/android-logcat-perf.cjs team-player --clear');
 }
 
 function clearLogcat(adbPath) {
@@ -29,13 +33,17 @@ function clearLogcat(adbPath) {
 }
 
 function main() {
-  const scope = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : 'all';
-  const shouldClear = process.argv.includes('--clear');
-
-  if (scope === 'help' || scope === '--help' || scope === '-h') {
+  if (
+    process.argv.includes('help') ||
+    process.argv.includes('--help') ||
+    process.argv.includes('-h')
+  ) {
     printHelp();
     return;
   }
+
+  const scope = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : 'all';
+  const shouldClear = process.argv.includes('--clear');
 
   const patterns = PERF_LOG_FILTER_GROUPS[scope];
   if (!patterns) {

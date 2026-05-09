@@ -21,6 +21,7 @@ jest.mock('expo-secure-store', () => ({
 }));
 
 jest.mock('@/core/logger/logger', () => ({
+  isProd: false,
   logger: {
     info: (...args: unknown[]) => mockLoggerInfo(...args),
     warn: (...args: unknown[]) => mockLoggerWarn(...args),
@@ -37,15 +38,25 @@ import {
 
 describe('query client persistence', () => {
   const originalNodeEnv = process.env.NODE_ENV;
+  const originalCryptoDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'crypto');
   const storage = {
     delete: jest.fn(),
     getString: jest.fn(() => null),
     set: jest.fn(),
   };
 
+  const restoreGlobalCrypto = () => {
+    if (originalCryptoDescriptor) {
+      Object.defineProperty(globalThis, 'crypto', originalCryptoDescriptor);
+      return;
+    }
+    delete (globalThis as { crypto?: unknown }).crypto;
+  };
+
   beforeEach(() => {
     process.env.NODE_ENV = 'development';
     __resetQueryClientPersistenceForTests();
+    restoreGlobalCrypto();
 
     mockPersistQueryClient.mockReset();
     mockCreateSyncStoragePersister.mockReset();
@@ -73,6 +84,7 @@ describe('query client persistence', () => {
 
   afterAll(() => {
     process.env.NODE_ENV = originalNodeEnv;
+    restoreGlobalCrypto();
   });
 
   it('marks persistence ready only after restore resolves successfully', async () => {
@@ -126,6 +138,46 @@ describe('query client persistence', () => {
     expect(mockSecureStoreGetItemAsync).not.toHaveBeenCalled();
     expect(mockMMKVConstructor).not.toHaveBeenCalled();
     expect(mockPersistQueryClient).not.toHaveBeenCalled();
+    expect(isQueryClientPersistenceReady()).toBe(false);
+  });
+
+  it('uses an unencrypted MMKV fallback without LogBox-level warning when crypto is unavailable in dev', async () => {
+    mockSecureStoreGetItemAsync.mockResolvedValue(null);
+    mockPersistQueryClient.mockReturnValue([jest.fn(), Promise.resolve()]);
+    Object.defineProperty(globalThis, 'crypto', {
+      configurable: true,
+      value: undefined,
+    });
+
+    await expect(initQueryClientPersistence()).resolves.toBe(true);
+
+    expect(mockLoggerInfo).toHaveBeenCalledWith('query.persistence.encryption_key_unavailable', {
+      reason: 'crypto_unavailable',
+    });
+    expect(mockLoggerWarn).not.toHaveBeenCalledWith(
+      'query.persistence.encryption_key_unavailable',
+      expect.anything(),
+    );
+    expect(mockSecureStoreSetItemAsync).not.toHaveBeenCalled();
+    expect(mockMMKVConstructor).toHaveBeenCalledWith({ id: 'rq-cache' });
+    expect(isQueryClientPersistenceReady()).toBe(true);
+  });
+
+  it('logs expected dev-client MMKV runtime unavailability without LogBox-level warning', async () => {
+    mockMMKVConstructor.mockImplementation(() => {
+      throw new Error(
+        'Failed to create a new MMKV instance: React Native is not running on-device. MMKV can only be used when synchronous method invocations (JSI) are possible.',
+      );
+    });
+
+    await expect(initQueryClientPersistence()).resolves.toBe(false);
+
+    expect(mockLoggerInfo).toHaveBeenCalledWith('query.persistence.init_failed', {
+      reason: 'mmkv_unavailable',
+    });
+    expect(mockLoggerWarn).not.toHaveBeenCalledWith('query.persistence.init_failed', {
+      error: expect.any(Error),
+    });
     expect(isQueryClientPersistenceReady()).toBe(false);
   });
 });

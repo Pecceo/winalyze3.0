@@ -8,13 +8,14 @@ import type { Query } from '@tanstack/react-query';
 import ExpoConstants from 'expo-constants';
 import * as SecureStore from 'expo-secure-store';
 
-import { logger } from '@/core/logger/logger';
+import { isProd, logger } from '@/core/logger/logger';
 
 const PERSIST_KEY = 'rq-cache-v2';
 const PERSIST_BUSTER = 'v2';
 const PERSIST_MAX_AGE = 1000 * 60 * 60 * 24; // 24 ore
 const MMKV_ID = 'rq-cache';
 const ENCRYPTION_KEY_STORAGE = 'winalyze.mmkv.query-cache-key';
+const CRYPTO_UNAVAILABLE_ERROR = 'query.persistence.crypto_unavailable';
 type MMKVStorage = {
   getString: (key: string) => string | null;
   set: (key: string, value: string) => void;
@@ -63,13 +64,42 @@ const generateRandomKey = (size = 32) => {
   if (globalThis.crypto?.getRandomValues) {
     globalThis.crypto.getRandomValues(bytes);
   } else {
-    const message = 'generateRandomKey: globalThis.crypto.getRandomValues is not available';
-    // Prefer failing fast to avoid predictable keys
-    console.error(message);
-    throw new Error(message);
+    // Prefer disabling encryption over generating a predictable key.
+    throw new Error(CRYPTO_UNAVAILABLE_ERROR);
   }
   return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 };
+
+function logEncryptionKeyFallback(error: unknown) {
+  if (error instanceof Error && error.message === CRYPTO_UNAVAILABLE_ERROR) {
+    const payload = { reason: 'crypto_unavailable' };
+    if (isProd) {
+      logger.warn('query.persistence.encryption_key_unavailable', payload);
+    } else {
+      logger.info('query.persistence.encryption_key_unavailable', payload);
+    }
+    return;
+  }
+
+  logger.warn('query.persistence.encryption_key_unavailable', { error });
+}
+
+function isMMKVRuntimeUnavailable(error: unknown) {
+  if (!(error instanceof Error)) return false;
+  return (
+    error.message.includes('Failed to create a new MMKV instance') ||
+    error.message.includes('synchronous method invocations (JSI)')
+  );
+}
+
+function logPersistenceInitFailure(error: unknown) {
+  if (!isProd && isMMKVRuntimeUnavailable(error)) {
+    logger.info('query.persistence.init_failed', { reason: 'mmkv_unavailable' });
+    return;
+  }
+
+  logger.warn('query.persistence.init_failed', { error });
+}
 
 const getOrCreateEncryptionKey = async () => {
   try {
@@ -81,7 +111,7 @@ const getOrCreateEncryptionKey = async () => {
     });
     return next;
   } catch (error) {
-    logger.warn('query.persistence.encryption_key_unavailable', { error });
+    logEncryptionKeyFallback(error);
     return null;
   }
 };
@@ -110,10 +140,9 @@ export function isQueryClientPersistenceReady() {
 async function initializeQueryClientPersistence() {
   const encryptionKey = await getOrCreateEncryptionKey();
   const { MMKV } = await loadMMKVModule();
-  const storage = new MMKV({
-    id: MMKV_ID,
-    encryptionKey: encryptionKey ?? undefined,
-  });
+  const storageOptions: { id: string; encryptionKey?: string } = { id: MMKV_ID };
+  if (encryptionKey) storageOptions.encryptionKey = encryptionKey;
+  const storage = new MMKV(storageOptions);
 
   const persister = createSyncStoragePersister({
     storage: {
@@ -150,7 +179,7 @@ export async function initQueryClientPersistence() {
 
   persistenceInitPromise = initializeQueryClientPersistence()
     .catch((error) => {
-      logger.warn('query.persistence.init_failed', { error });
+      logPersistenceInitFailure(error);
       return false;
     })
     .finally(() => {

@@ -5,7 +5,7 @@
 
 // Import librerie di base
 import { useQueryClient } from '@tanstack/react-query';
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { ScrollView, View, StyleSheet, Text } from 'react-native';
 import { z } from 'zod';
 
@@ -16,6 +16,7 @@ import { t } from '@/core/i18n';
 import { logger } from '@/core/logger/logger';
 import { useAppTheme } from '@/core/theme';
 import type { PlayerCompetitionScope } from '@/modules/player/common/competitionScope';
+import { usePlayerPerfOpen } from '@/modules/player/performance/usePlayerPerfOpen';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
 // Import componenti/moduli interni
@@ -220,6 +221,44 @@ export function PlayerSynopsisTabScreen({
       ? psy('superpowers.loading', 'Sto analizzando i superpoteri…')
       : null
     : psy('superpowers.selectCompetition', 'Seleziona una competizione');
+  const synopsisPerf = useMemo(() => {
+    const status = isError ? 'error' : isEmpty ? 'empty' : 'success';
+
+    return {
+      metrics: {
+        cardsCount: cards.length,
+        consCount: prosCons.cons.length,
+        overviewRowsCount: Array.isArray(overview.data) ? overview.data.length : 0,
+        prosCount: prosCons.pros.length,
+        ratingsCount: ratingsItems.length,
+        scopeKey,
+        seasonStatsCount: seasonStats.data ? 1 : 0,
+        superpowersCount: superpowersItems.length,
+        superpowersEnabled,
+      },
+      status,
+    } as const;
+  }, [
+    cards.length,
+    isEmpty,
+    isError,
+    overview.data,
+    prosCons.cons.length,
+    prosCons.pros.length,
+    ratingsItems.length,
+    scopeKey,
+    seasonStats.data,
+    superpowersEnabled,
+    superpowersItems.length,
+  ]);
+
+  usePlayerPerfOpen({
+    analyticsEvent: 'Player.Synopsis.Perf.Open',
+    loading: loading || ratingsLoading || superpowersLoading || prosConsLoading,
+    metrics: synopsisPerf.metrics,
+    scope: 'player.synopsis',
+    status: synopsisPerf.status,
+  });
 
   // Render JSX
   return (

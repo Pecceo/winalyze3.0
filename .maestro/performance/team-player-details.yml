@@ -1,0 +1,100 @@
+appId: com.tempo.testtempo
+name: Performance Team Player Details
+tags:
+  - performance
+  - team
+  - player
+---
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: screen.home.leagues
+    timeout: 30000
+- runFlow:
+    when:
+      visible: "Vuoi abilitare l'accesso biometrico?"
+    commands:
+      - tapOn: 'Non ora'
+- extendedWaitUntil:
+    visible:
+      id: screen.home.leagues
+    timeout: 20000
+- tapOn:
+    id: home-search-input
+- inputText: ${MAESTRO_E2E_LEAGUE_SEARCH_TEXT || E2E_LEAGUE_SEARCH_TEXT}
+- extendedWaitUntil:
+    visible:
+      id: home.searchResult.team.${MAESTRO_E2E_TEAM_ID || E2E_TEAM_ID}
+    timeout: 30000
+- tapOn:
+    id: home.searchResult.team.${MAESTRO_E2E_TEAM_ID || E2E_TEAM_ID}
+- extendedWaitUntil:
+    visible:
+      id: screen.team.overview
+    timeout: 30000
+
+- tapOn:
+    id: tab.team.matches
+- extendedWaitUntil:
+    visible:
+      id: screen.team.matches
+    timeout: 30000
+- tapOn:
+    id: tab.team.statistics
+- extendedWaitUntil:
+    visible:
+      id: screen.team.statistics
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: tab.team.formations
+    direction: RIGHT
+    timeout: 20000
+- tapOn:
+    id: tab.team.formations
+- extendedWaitUntil:
+    visible:
+      id: screen.team.formations
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: tab.team.roster
+    direction: LEFT
+    timeout: 20000
+- tapOn:
+    id: tab.team.roster
+- extendedWaitUntil:
+    visible:
+      id: screen.team.roster
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: team.roster.player.${MAESTRO_E2E_PLAYER_ID || E2E_PLAYER_ID}
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: team.roster.player.${MAESTRO_E2E_PLAYER_ID || E2E_PLAYER_ID}
+
+- extendedWaitUntil:
+    visible:
+      id: screen.player.synopsis
+    timeout: 30000
+- tapOn:
+    id: tab.player.statistics
+- extendedWaitUntil:
+    visible:
+      id: screen.player.statistics
+    timeout: 30000
+- tapOn:
+    id: tab.player.form
+- extendedWaitUntil:
+    visible:
+      id: screen.player.form
+    timeout: 30000
+- extendedWaitUntil:
+    visible:
+      id: player.form.matchList
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 5000

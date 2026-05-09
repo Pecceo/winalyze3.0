@@ -8,6 +8,7 @@ import { track } from '@/core/analytics';
 import { isPlayerFormEnabled } from '@/core/flags';
 import { useAppTheme } from '@/core/theme';
 import type { PlayerCompetitionScope } from '@/modules/player/common/competitionScope';
+import { usePlayerPerfOpen } from '@/modules/player/performance/usePlayerPerfOpen';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
 import { LoadingState } from '../components/LoadingState';
@@ -64,6 +65,32 @@ export function PlayerFormTabScreen({ playerId, teamId, competitionScope }: Prop
   }, [data]);
 
   const matches = data ?? [];
+  const formPerf = useMemo(() => {
+    const status = !hasTeam
+      ? 'empty'
+      : isError
+        ? 'error'
+        : matches.length === 0
+          ? 'empty'
+          : 'success';
+
+    return {
+      metrics: {
+        formRowsCount: matches.length,
+        hasTeam,
+        scopeKey: competitionScope?.cacheKey ?? 'all:none',
+      },
+      status,
+    } as const;
+  }, [competitionScope?.cacheKey, hasTeam, isError, matches.length]);
+
+  usePlayerPerfOpen({
+    analyticsEvent: 'Player.Form.Perf.Open',
+    loading: hasTeam ? isLoading : false,
+    metrics: formPerf.metrics,
+    scope: 'player.form',
+    status: formPerf.status,
+  });
 
   const statsQuery = usePlayerMatchStats({
     fixtureId: selectedMatch?.id ?? null,

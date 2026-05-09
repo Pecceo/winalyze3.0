@@ -5,6 +5,7 @@ const test = require('node:test');
 
 const {
   buildPerformanceReport,
+  PERF_LOG_FILTER_GROUPS,
   parsePerformanceLogLine,
   parsePerformanceLogText,
   renderMarkdownReport,
@@ -91,4 +92,42 @@ test('renders markdown report table with raw values and status counts', () => {
   assert.match(markdown, /homepage\.price/);
   assert.match(markdown, /81, 43/);
   assert.match(markdown, /disabled \(2\)/);
+});
+
+test('infers leagues modules and exposes dedicated logcat scopes', () => {
+  const line =
+    "05-07 12:00:00.000  1234  5678 I ReactNativeJS: '[I]', '2026-05-07T10:00:00.000Z', 'leagues.matchday', 'perf:open:summary openMs=912 fixturesCount=10 roundsCount=38 status=success'";
+
+  const record = parsePerformanceLogLine(line, { runType: 'warm' });
+
+  assert.equal(record.module, 'leagues.matchday');
+  assert.equal(record.metricName, 'openMs');
+  assert.equal(record.metricValue, 912);
+  assert.equal(record.fields.fixturesCount, 10);
+  assert.deepEqual(PERF_LOG_FILTER_GROUPS['leagues-matchday'], [
+    'leagues.matchday',
+    'Leagues.Matchday.Perf.Open',
+  ]);
+  assert.ok(PERF_LOG_FILTER_GROUPS.leagues.includes('leagues.'));
+});
+
+test('infers team and player modules and exposes dedicated logcat scopes', () => {
+  const records = parsePerformanceLogText(
+    [
+      'team.roster perf:open:summary openMs=640 rosterRowsCount=24 visiblePlayersCount=24 status=success',
+      'Player.Form.Perf.Open perf:open:summary openMs=415 formRowsCount=8 status=success',
+    ].join('\n'),
+    { runType: 'warm' },
+  );
+
+  assert.equal(records.length, 2);
+  assert.equal(records[0].module, 'team.roster');
+  assert.equal(records[0].fields.rosterRowsCount, 24);
+  assert.equal(records[1].module, 'player.form');
+  assert.equal(records[1].fields.formRowsCount, 8);
+  assert.deepEqual(PERF_LOG_FILTER_GROUPS['team-roster'], ['team.roster', 'Team.Roster.Perf.Open']);
+  assert.deepEqual(PERF_LOG_FILTER_GROUPS['player-form'], ['player.form', 'Player.Form.Perf.Open']);
+  assert.ok(PERF_LOG_FILTER_GROUPS.team.includes('team.'));
+  assert.ok(PERF_LOG_FILTER_GROUPS.player.includes('player.'));
+  assert.deepEqual(PERF_LOG_FILTER_GROUPS['team-player'], ['team.', 'Team.', 'player.', 'Player.']);
 });

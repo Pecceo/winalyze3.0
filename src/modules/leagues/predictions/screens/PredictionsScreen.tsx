@@ -15,6 +15,7 @@ import {
   MATCHDAY_DROPDOWN_TOP,
   MATCHDAY_DROPDOWN_WIDTH,
 } from '@/modules/leagues/matchday/constants/layout';
+import { useLeaguePerfOpen } from '@/modules/leagues/utils/useLeaguePerfOpen';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 import { isFinalStatus } from '@/shared/utils/matchStatus';
 
@@ -188,6 +189,41 @@ export function PredictionsScreen({ leagueId }: PredictionsScreenProps) {
     () => q.fixtures.filter((fixture) => isFinalStatus(fixture.status)),
     [q.fixtures],
   );
+  const predictionsPerf = useMemo(() => {
+    const expandedFixturesCount = Object.values(expandedByFixture).filter(Boolean).length;
+    const status = !q.enabled
+      ? 'disabled'
+      : q.error
+        ? 'error'
+        : q.fixtures.length === 0
+          ? 'empty'
+          : 'success';
+
+    return {
+      metrics: {
+        completedFixturesCount: completedFixtures.length,
+        expandedFixturesCount,
+        fixturesCount: q.fixtures.length,
+        roundsCount: q.rounds.length,
+      },
+      status,
+    } as const;
+  }, [
+    completedFixtures.length,
+    expandedByFixture,
+    q.enabled,
+    q.error,
+    q.fixtures.length,
+    q.rounds.length,
+  ]);
+
+  useLeaguePerfOpen({
+    analyticsEvent: 'Leagues.Predictions.Perf.Open',
+    loading: q.enabled ? q.isLoading : false,
+    metrics: predictionsPerf.metrics,
+    scope: 'leagues.predictions',
+    status: predictionsPerf.status,
+  });
 
   useEffect(() => {
     if (!q.enabled) return;

@@ -4,13 +4,14 @@
 // Utilizzo: montato dalla route app/league/[id]/referee.
 
 // Import librerie di base
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 // Import helper/utilità
 import { track } from '@/core/analytics';
 import { isLeaguesOfficialsEnabled } from '@/core/flags';
 import { Text, useAppTheme } from '@/core/theme';
+import { useLeaguePerfOpen } from '@/modules/leagues/utils/useLeaguePerfOpen';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
 // Import componenti/moduli interni
@@ -30,6 +31,7 @@ export function RefereeScreen({ leagueId, leagueName }: RefereeScreenProps) {
   const theme = useAppTheme();
   registerRefereeI18n();
   const [viewMode, setViewMode] = useState<RefereeViewMode>('discipline');
+  const enabled = isLeaguesOfficialsEnabled();
   const {
     sortedReferees,
     averages,
@@ -68,10 +70,43 @@ export function RefereeScreen({ leagueId, leagueName }: RefereeScreenProps) {
   });
 
   useEffect(() => {
+    if (!enabled) return;
     track('Leagues.Referee.Opened', { leagueId });
-  }, [leagueId]);
+  }, [enabled, leagueId]);
 
-  if (!isLeaguesOfficialsEnabled()) {
+  const refereePerf = useMemo(() => {
+    const resultsRefereesCount =
+      resultsByReferee instanceof Map
+        ? resultsByReferee.size
+        : Object.keys(resultsByReferee ?? {}).length;
+    const status = !enabled
+      ? 'disabled'
+      : errorMessage
+        ? 'error'
+        : sortedReferees.length === 0
+          ? 'empty'
+          : 'success';
+
+    return {
+      metrics: {
+        hasAverages: Boolean(averages),
+        refereesCount: sortedReferees.length,
+        resultsRefereesCount,
+        viewMode,
+      },
+      status,
+    } as const;
+  }, [averages, enabled, errorMessage, resultsByReferee, sortedReferees.length, viewMode]);
+
+  useLeaguePerfOpen({
+    analyticsEvent: 'Leagues.Referee.Perf.Open',
+    loading: enabled ? isLoading : false,
+    metrics: refereePerf.metrics,
+    scope: 'leagues.referee',
+    status: refereePerf.status,
+  });
+
+  if (!enabled) {
     return (
       <View style={ui.disabledCard} testID="screen.league.referee.disabled">
         <Text style={ui.disabledText}>

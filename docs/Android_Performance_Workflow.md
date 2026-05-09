@@ -191,12 +191,34 @@ npm run android:logs:perf:today
 npm run android:logs:perf:duels
 npm run android:logs:perf:price
 npm run android:logs:perf:account
+npm run android:logs:perf:leagues
+npm run android:logs:perf:leagues:matchday
+npm run android:logs:perf:leagues:standings
+npm run android:logs:perf:leagues:teams
+npm run android:logs:perf:leagues:statistics
+npm run android:logs:perf:leagues:performance
+npm run android:logs:perf:leagues:referee
+npm run android:logs:perf:leagues:quotes
+npm run android:logs:perf:leagues:predictions
+npm run android:logs:perf:team-player
+npm run android:logs:perf:team
+npm run android:logs:perf:team:overview
+npm run android:logs:perf:team:matches
+npm run android:logs:perf:team:statistics
+npm run android:logs:perf:team:roster
+npm run android:logs:perf:team:formations
+npm run android:logs:perf:player
+npm run android:logs:perf:player:synopsis
+npm run android:logs:perf:player:statistics
+npm run android:logs:perf:player:form
 ```
 
 Se vuoi partire da log puliti:
 
 ```bash
 node ./scripts/android-logcat-perf.cjs all --clear
+node ./scripts/android-logcat-perf.cjs leagues --clear
+node ./scripts/android-logcat-perf.cjs team-player --clear
 ```
 
 Puoi anche usare uno scope specifico:
@@ -233,6 +255,115 @@ npm run android:perf:report -- --stream --scope today --clear --module homepage.
 Usa sempre `--run-type cold` o `--run-type warm` quando stai preparando una baseline.
 Il report Markdown e' comodo per lettura rapida; `--format json` e' utile per confronti futuri o automazioni.
 Gli output temporanei vanno salvati sotto `.tmp/performance/`.
+
+### Runner Maestro performance homepage
+
+I flow performance homepage vivono in `.maestro/performance/` e sono separati
+dagli E2E P0 release gate. Il runner dedicato avvia Maestro e raccoglie logcat
+nello stesso comando:
+
+```bash
+npm run android:perf:maestro -- --flow .maestro/performance/homepage-duels.yml --scope duels --module homepage.duels --run-type warm --out .tmp/performance/homepage-duels-warm.md
+```
+
+Per una sessione cold che richiede login, usa il setup flow prima della raccolta.
+Il login resta fuori dal report perche' il runner avvia logcat solo dopo il
+setup:
+
+```bash
+npm run android:perf:maestro -- --setup-flow .maestro/performance/setup-authenticated-home.yml --flow .maestro/performance/homepage-price.yml --scope price --module homepage.price --run-type cold --out .tmp/performance/homepage-price-cold.md
+```
+
+Precondizioni:
+
+- app installata sul device/emulator;
+- Metro/dev server attivo se stai misurando una build dev;
+- Maestro CLI disponibile su `PATH`, oppure passata al runner con `--maestro-bin <path>`;
+- sessione gia' autenticata per i warm run;
+- credenziali E2E nel solo ambiente runner se usi `setup-authenticated-home.yml`;
+- nessun token, password o log locale committato.
+
+Se il dev-client mostra un React Native LogBox durante il flow, non registrare
+quel report come baseline: risolvi prima l'errore runtime o usa un ambiente che
+non mostri l'overlay, perche' Maestro potrebbe non raggiungere la schermata
+misurata.
+
+Il runner usa i log `perf:*:summary` come metrica principale, supporta
+`--format json`, `--notes`, `--pre-flow-wait-ms`, `--post-flow-wait-ms` e
+salva output locali sotto `.tmp/performance/`.
+
+### Runner Maestro performance leagues
+
+Da BUNDLE-51 esistono flow performance dedicati al dominio leagues:
+
+- `.maestro/performance/leagues-matchday.yml`
+- `.maestro/performance/leagues-value-surfaces.yml`
+
+I flow usano la stessa league E2E dei P0 (`MAESTRO_E2E_LEAGUE_ID`,
+`MAESTRO_E2E_LEAGUE_COUNTRY_ID` e valori collegati), ma restano separati dai
+release gate. La metrica principale resta il log app-specific
+`perf:open:summary` emesso dai moduli leagues.
+
+Warm example:
+
+```bash
+npm run android:perf:maestro -- --flow .maestro/performance/leagues-value-surfaces.yml --scope leagues --run-type warm --out .tmp/performance/leagues-value-surfaces-warm.md
+```
+
+Cold setup example, con login fuori dalla finestra misurata:
+
+```bash
+npm run android:perf:maestro -- --setup-flow .maestro/performance/setup-authenticated-home.yml --flow .maestro/performance/leagues-matchday.yml --scope leagues-matchday --module leagues.matchday --run-type cold --out .tmp/performance/leagues-matchday-cold.md
+```
+
+Expo Go/dev example, quando il package nativo locale non raggiunge la Home ma
+Metro e' gia attivo:
+
+```powershell
+$env:E2E_LEAGUE_COUNTRY_ID = '<country-id-visibile>'
+$env:E2E_LEAGUE_ID = '<league-id-visibile>'
+npm run android:perf:maestro -- --flow .maestro/performance/leagues-matchday.yml --scope leagues-matchday --module leagues.matchday --run-type cold --app-id host.exp.exponent --open-url exp://<metro-host>:8081 --skip-app-relaunch --pre-flow-wait-ms 25000 --out .tmp/performance/leagues-matchday-cold.md
+npm run android:perf:maestro -- --flow .maestro/performance/leagues-matchday.yml --scope leagues-matchday --module leagues.matchday --run-type warm --app-id host.exp.exponent --skip-app-relaunch --out .tmp/performance/leagues-matchday-warm.md
+```
+
+`--app-id` riscrive solo la copia temporanea del flow, `--skip-app-relaunch`
+mantiene la sessione Expo Go gia aperta e `--open-url` usa `adb` per aprire il
+deep link prima del flow target. Il runner espone automaticamente le variabili
+`E2E_*` anche come `MAESTRO_E2E_*` e rimuove le credenziali dai target flow che
+non sono setup di login.
+
+Il report `--scope leagues` raggruppa automaticamente i moduli
+`leagues.matchday`, `leagues.standings`, `leagues.teams`,
+`leagues.statistics`, `leagues.performance`, `leagues.referee`,
+`leagues.quotes` e `leagues.predictions`.
+
+### Runner Maestro performance team/player
+
+Da BUNDLE-52 esiste un flow performance dedicato al percorso Team -> Player:
+
+- `.maestro/performance/team-player-details.yml`
+
+Il flow usa gli stessi selector e dati E2E del P0 team/player account, ma resta
+separato dal release gate. Parte dalla Home autenticata, cerca il team
+configurato, attraversa le tab team principali, apre il player dal roster e
+visita le tab player principali. La metrica principale resta il log
+app-specific `perf:open:summary`.
+
+Warm example:
+
+```bash
+npm run android:perf:maestro -- --flow .maestro/performance/team-player-details.yml --scope team-player --run-type warm --out .tmp/performance/team-player-details-warm.md
+```
+
+Cold setup example, con login fuori dalla finestra misurata:
+
+```bash
+npm run android:perf:maestro -- --setup-flow .maestro/performance/setup-authenticated-home.yml --flow .maestro/performance/team-player-details.yml --scope team-player --run-type cold --out .tmp/performance/team-player-details-cold.md
+```
+
+Il report `--scope team-player` raggruppa automaticamente
+`team.overview`, `team.matches`, `team.statistics`, `team.roster`,
+`team.formations`, `player.synopsis`, `player.statistics` e `player.form`.
 
 ### Avvio app
 

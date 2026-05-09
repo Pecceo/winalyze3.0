@@ -3,13 +3,14 @@
 // Responsabilità: Comporre i componenti UI del modulo, applicare feature flag e orchestrare il flusso.
 // Utilizzo: Importato dalla route app/player/[id].tsx.
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { track } from '@/core/analytics';
 import { isPlayerStatisticsEnabled } from '@/core/flags/player';
 import { useAppTheme } from '@/core/theme';
 import type { PlayerCompetitionScope } from '@/modules/player/common/competitionScope';
+import { usePlayerPerfOpen } from '@/modules/player/performance/usePlayerPerfOpen';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 // SCOPE locale per analytics del modulo statistics
 const SCOPE = 'Player.Statistics' as const;
@@ -71,6 +72,33 @@ export function PlayerStatisticsTabScreen({
       padding: theme.spacing.lg,
       paddingBottom: theme.spacing['6xl'],
     },
+  });
+  const statisticsPerf = useMemo(() => {
+    const status = query.isError ? 'error' : row ? 'success' : 'empty';
+
+    return {
+      metrics: {
+        filter,
+        highlightedKeysCount: Array.isArray(highlightedKeys)
+          ? highlightedKeys.length
+          : highlightedKeys instanceof Set
+            ? highlightedKeys.size
+            : 0,
+        isGoalkeeper: isGK,
+        per90,
+        scopeKey: competitionScope?.cacheKey ?? 'all:none',
+        statisticsRowsCount: row ? 1 : 0,
+      },
+      status,
+    } as const;
+  }, [competitionScope?.cacheKey, filter, highlightedKeys, isGK, per90, query.isError, row]);
+
+  usePlayerPerfOpen({
+    analyticsEvent: 'Player.Statistics.Perf.Open',
+    loading: query.isPending,
+    metrics: statisticsPerf.metrics,
+    scope: 'player.statistics',
+    status: statisticsPerf.status,
   });
 
   // Render JSX

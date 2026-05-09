@@ -13,6 +13,7 @@ import type { TextStyle, ViewStyle } from 'react-native';
 import { track } from '@/core/analytics';
 import { isLeaguesTeamsEnabled } from '@/core/flags';
 import { Text, useAppTheme } from '@/core/theme';
+import { useLeaguePerfOpen } from '@/modules/leagues/utils/useLeaguePerfOpen';
 
 // Import componenti/moduli interni
 import { TeamList } from '../components/TeamList';
@@ -26,6 +27,7 @@ export function TeamsScreen({ leagueId }: TeamsScreenProps) {
   const router = useRouter();
   const theme = useAppTheme();
   const { data, loading, errorMessage, refresh } = useTeams(leagueId);
+  const enabled = isLeaguesTeamsEnabled();
   const styles = useMemo(() => {
     const next: { disabledText: TextStyle; disabledWrap: ViewStyle; screen: ViewStyle } = {
       disabledText: { color: theme.colors.textMuted, fontSize: theme.fontSizes.sm },
@@ -45,7 +47,32 @@ export function TeamsScreen({ leagueId }: TeamsScreenProps) {
     track('Leagues.Teams.Opened', { leagueId });
   }, [leagueId]);
 
-  if (!isLeaguesTeamsEnabled()) {
+  const teamsPerf = useMemo(() => {
+    const status = !enabled
+      ? 'disabled'
+      : errorMessage
+        ? 'error'
+        : data.length === 0
+          ? 'empty'
+          : 'success';
+
+    return {
+      metrics: {
+        teamsCount: data.length,
+      },
+      status,
+    } as const;
+  }, [data.length, enabled, errorMessage]);
+
+  useLeaguePerfOpen({
+    analyticsEvent: 'Leagues.Teams.Perf.Open',
+    loading: enabled ? loading : false,
+    metrics: teamsPerf.metrics,
+    scope: 'leagues.teams',
+    status: teamsPerf.status,
+  });
+
+  if (!enabled) {
     return (
       <View style={styles.disabledWrap} testID="screen.league.teams.disabled">
         <Text style={styles.disabledText}>

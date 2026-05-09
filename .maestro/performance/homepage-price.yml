@@ -1,0 +1,21 @@
+appId: com.tempo.testtempo
+name: Performance Homepage Price
+tags:
+  - performance
+  - homepage
+  - price
+---
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: screen.home.leagues
+    timeout: 30000
+- tapOn:
+    id: tab.home.price
+- waitForAnimationToEnd:
+    timeout: 5000
+- extendedWaitUntil:
+    visible:
+      id: screen.home.price
+    timeout: 30000

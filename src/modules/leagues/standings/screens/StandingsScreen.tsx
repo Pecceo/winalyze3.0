@@ -10,6 +10,7 @@ import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 // Import helper/utilità
+import { useLeaguePerfOpen } from '@/modules/leagues/utils/useLeaguePerfOpen';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 import { track } from '@/src/core/analytics';
 import { isLeaguesStandingsEnabled } from '@/src/core/flags';
@@ -36,6 +37,7 @@ export function StandingsScreen({ leagueId, onNavigateTeam }: StandingsScreenPro
   const s = useStandings(leagueId);
   const queryClient = useQueryClient();
   const theme = useAppTheme();
+  const enabled = isLeaguesStandingsEnabled();
   const styles = useMemo(() => {
     const next: { container: ViewStyle } = {
       container: { backgroundColor: theme.colors.transparent, padding: theme.spacing.lg },
@@ -50,10 +52,38 @@ export function StandingsScreen({ leagueId, onNavigateTeam }: StandingsScreenPro
     return s.data.slice(0, 6).map((row) => ({ id: row.team_id, name: row.team?.name }));
   }, [s.data]);
 
+  const standingsPerf = useMemo(() => {
+    const rowsCount = s.data?.length ?? 0;
+    const status = !enabled
+      ? 'disabled'
+      : s.error
+        ? 'error'
+        : rowsCount === 0
+          ? 'empty'
+          : 'success';
+
+    return {
+      metrics: {
+        prefetchTeamsCount: shortlist.length,
+        rowsCount,
+        viewMode: s.viewMode,
+      },
+      status,
+    } as const;
+  }, [enabled, s.data?.length, s.error, s.viewMode, shortlist.length]);
+
+  useLeaguePerfOpen({
+    analyticsEvent: 'Leagues.Standings.Perf.Open',
+    loading: enabled ? s.isLoading : false,
+    metrics: standingsPerf.metrics,
+    scope: 'leagues.standings',
+    status: standingsPerf.status,
+  });
+
   useEffect(() => {
-    if (!isLeaguesStandingsEnabled()) return;
+    if (!enabled) return;
     track('Leagues.Standings.Opened', { leagueId });
-  }, [leagueId]);
+  }, [enabled, leagueId]);
 
   // Prefetch dei dati principali della schermata Team Overview per i primi team in classifica
   useEffect(() => {
@@ -63,7 +93,7 @@ export function StandingsScreen({ leagueId, onNavigateTeam }: StandingsScreenPro
     });
   }, [queryClient, shortlist]);
 
-  if (!isLeaguesStandingsEnabled()) {
+  if (!enabled) {
     return (
       <View style={styles.container} testID="screen.league.standings.disabled">
         <FeatureDisabledView

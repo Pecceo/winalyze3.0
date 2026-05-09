@@ -13,6 +13,7 @@ import { TouchableRipple } from 'react-native-paper';
 
 // Import helper/utilità
 import { useAppTheme } from '@/core/theme';
+import { useLeaguePerfOpen } from '@/modules/leagues/utils/useLeaguePerfOpen';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 import { track } from '@/src/core/analytics';
 import { isLeaguesMatchdayEnabled } from '@/src/core/flags';
@@ -165,6 +166,33 @@ export function MatchdayScreen({ leagueId, isDomesticCup = false }: MatchdayScre
   const displayedRounds = useMemo(() => {
     return rounds.filter((round): round is string => typeof round === 'string');
   }, [rounds]);
+
+  const matchdayPerf = useMemo(() => {
+    const status = !enabled
+      ? 'disabled'
+      : matchdayQ.error
+        ? 'error'
+        : !Array.isArray(fixtures) || fixtures.length === 0
+          ? 'empty'
+          : 'success';
+
+    return {
+      metrics: {
+        domesticCup: isDomesticCup,
+        fixturesCount: fixtures.length,
+        roundsCount: displayedRounds.length,
+      },
+      status,
+    } as const;
+  }, [displayedRounds.length, enabled, fixtures, isDomesticCup, matchdayQ.error]);
+
+  useLeaguePerfOpen({
+    analyticsEvent: 'Leagues.Matchday.Perf.Open',
+    loading: enabled ? matchdayQ.isLoading : false,
+    metrics: matchdayPerf.metrics,
+    scope: 'leagues.matchday',
+    status: matchdayPerf.status,
+  });
 
   // Stato di refreshing: fetching in corso ma non primo loading
   const refreshing = useMemo(() => {

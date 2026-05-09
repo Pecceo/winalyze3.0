@@ -140,8 +140,10 @@ export function PriceScreen(): React.JSX.Element {
 
   if (!enabled) {
     return (
-      <View style={styles.disabledWrap} testID="screen.home.price.disabled">
-        <AppEmptyState title={hp('disabled', 'Funzione temporaneamente disabilitata')} />
+      <View style={styles.disabledWrap} testID="screen.home.price">
+        <View testID="screen.home.price.disabled">
+          <AppEmptyState title={hp('disabled', 'Funzione temporaneamente disabilitata')} />
+        </View>
       </View>
     );
   }

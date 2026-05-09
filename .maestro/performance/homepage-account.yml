@@ -1,0 +1,21 @@
+appId: com.tempo.testtempo
+name: Performance Homepage Account
+tags:
+  - performance
+  - homepage
+  - account
+---
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: screen.home.leagues
+    timeout: 30000
+- tapOn:
+    id: home.header.account
+- waitForAnimationToEnd:
+    timeout: 5000
+- extendedWaitUntil:
+    visible:
+      id: account.scroll
+    timeout: 30000

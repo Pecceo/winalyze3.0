@@ -7,6 +7,7 @@ import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { logger } from '@/core/logger/logger';
 import { useAppTheme } from '@/core/theme';
 import type { TeamCompetitionScope } from '@/modules/team/common/competitionScope';
+import { useTeamPerfOpen } from '@/modules/team/performance/useTeamPerfOpen';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
 import { LoadingState } from '../components/LoadingState';
@@ -57,6 +58,27 @@ export function TeamMatchesTabScreen({ teamId, competitionScope }: Props) {
 
   const sortedMatches = useMemo(() => sortMatchesDesc(matches), [matches]);
   const nextMatchIndex = useMemo(() => findNextMatchIndex(sortedMatches), [sortedMatches]);
+  const matchesPerf = useMemo(() => {
+    const status = error ? 'error' : sortedMatches.length === 0 ? 'empty' : 'success';
+
+    return {
+      metrics: {
+        matchesCount: sortedMatches.length,
+        nextMatchIndex,
+        scopeKey: competitionScope?.cacheKey ?? 'all:none',
+        seasonName: seasonName ?? null,
+      },
+      status,
+    } as const;
+  }, [competitionScope?.cacheKey, error, nextMatchIndex, seasonName, sortedMatches.length]);
+
+  useTeamPerfOpen({
+    analyticsEvent: 'Team.Matches.Perf.Open',
+    loading,
+    metrics: matchesPerf.metrics,
+    scope: 'team.matches',
+    status: matchesPerf.status,
+  });
 
   const handleScrollToIndexFailed = useCallback(
     (info: { index: number; averageItemLength: number }) => {

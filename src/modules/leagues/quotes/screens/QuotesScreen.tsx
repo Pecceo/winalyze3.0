@@ -6,6 +6,7 @@ import { Alert, Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
+import { useLeaguePerfOpen } from '../../utils/useLeaguePerfOpen';
 import { CategoryPicker } from '../components/CategoryPicker';
 import { LoadingState } from '../components/LoadingState';
 import { MarketList } from '../components/MarketList';
@@ -192,6 +193,48 @@ export function QuotesScreen({ leagueId }: QuotesScreenProps) {
       }),
     [state.category, state.match],
   );
+
+  const quotesPerf = useMemo(() => {
+    const matchesCount = matchesQ.data?.length ?? 0;
+    const status = matchesQ.isError
+      ? 'error'
+      : matchesCount === 0 && !matchesQ.isLoading
+        ? 'empty'
+        : 'success';
+
+    return {
+      metrics: {
+        activeCard: state.activeCard,
+        marketsCount: displayedMarkets.length,
+        matchesCount,
+        oddsCount: rankedOdds.length,
+        selectedCategory: Boolean(state.category),
+        selectedMarket: Boolean(state.market),
+        selectedMatch: Boolean(state.match),
+        visibleCardsCount: visibleCardIds.length,
+      },
+      status,
+    } as const;
+  }, [
+    displayedMarkets.length,
+    matchesQ.data?.length,
+    matchesQ.isError,
+    matchesQ.isLoading,
+    rankedOdds.length,
+    state.activeCard,
+    state.category,
+    state.market,
+    state.match,
+    visibleCardIds.length,
+  ]);
+
+  useLeaguePerfOpen({
+    analyticsEvent: 'Leagues.Quotes.Perf.Open',
+    loading: matchesQ.isLoading || !isHydrated,
+    metrics: quotesPerf.metrics,
+    scope: 'leagues.quotes',
+    status: quotesPerf.status,
+  });
 
   const contentByCard: Record<QuotesCardId, React.ReactNode> = {
     category: <CategoryPicker onPick={actions.selectCategory} />,

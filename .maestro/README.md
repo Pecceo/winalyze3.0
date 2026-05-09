@@ -6,10 +6,53 @@ This directory contains the release-facing black-box E2E flows described in
 ## Conventions
 
 - Flow files use `p0-XX-<journey>.yml` for release-gate flows.
+- Performance flows live under `.maestro/performance/` and are not part of
+  the P0 release gate.
 - Keep flows small and user-facing; do not duplicate module unit or integration tests.
 - Prefer stable selectors once `E2E-BUNDLE-03 Selector Contract` lands.
 - Do not commit credentials, account passwords, or live Supabase secrets in YAML.
 - The current Android app id is `com.tempo.testtempo`.
+
+## Performance Homepage Flows
+
+The homepage performance suite is intentionally separate from the P0 E2E gate.
+It only pilots screens while `scripts/android-perf-maestro-runner.cjs` collects
+app-specific Android logs and sends them through the BUNDLE-49 report parser.
+
+Available flows:
+
+- `.maestro/performance/homepage-home.yml`
+- `.maestro/performance/homepage-today.yml`
+- `.maestro/performance/homepage-duels.yml`
+- `.maestro/performance/homepage-price.yml`
+- `.maestro/performance/homepage-account.yml`
+
+`setup-authenticated-home.yml` is an optional pre-collection setup flow for cold
+sessions that need a fresh login. It reads credentials only from the runner
+environment via `MAESTRO_E2E_TEST_EMAIL` / `MAESTRO_E2E_TEST_PASSWORD` or the
+legacy `E2E_*` aliases. Do not put credentials in YAML or tracked env files.
+Maestro debug artifacts under the local user profile may include resolved env
+values after a failed run; keep those artifacts out of the repo and delete them
+after local credential troubleshooting.
+
+Warm example:
+
+```powershell
+npm run android:perf:maestro -- --flow .maestro/performance/homepage-duels.yml --scope duels --module homepage.duels --run-type warm --out .tmp/performance/homepage-duels-warm.md
+```
+
+Cold setup example, with login outside the measured log window:
+
+```powershell
+npm run android:perf:maestro -- --setup-flow .maestro/performance/setup-authenticated-home.yml --flow .maestro/performance/homepage-price.yml --scope price --module homepage.price --run-type cold --out .tmp/performance/homepage-price-cold.md
+```
+
+The runner clears logcat by default, starts collection, runs the target Maestro
+flow, waits briefly for the screen-level `perf:*:summary` line, and writes the
+Markdown or JSON report. Local outputs belong under `.tmp/performance/`.
+Do not accept a performance run while the React Native LogBox is visible: fix or
+avoid the underlying dev-client runtime warning first, otherwise Maestro may
+measure the overlay instead of the target screen.
 
 ## P0 Auth Flows
 

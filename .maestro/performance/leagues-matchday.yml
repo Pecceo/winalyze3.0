@@ -1,0 +1,46 @@
+appId: com.tempo.testtempo
+name: Performance Leagues Matchday
+tags:
+  - performance
+  - leagues
+  - matchday
+---
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: screen.home.leagues
+    timeout: 30000
+- runFlow:
+    when:
+      visible: "Vuoi abilitare l'accesso biometrico?"
+    commands:
+      - tapOn: 'Non ora'
+- extendedWaitUntil:
+    visible:
+      id: screen.home.leagues
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: country-header-id-${MAESTRO_E2E_LEAGUE_COUNTRY_ID || E2E_LEAGUE_COUNTRY_ID}
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: country-header-id-${MAESTRO_E2E_LEAGUE_COUNTRY_ID || E2E_LEAGUE_COUNTRY_ID}
+- scrollUntilVisible:
+    element:
+      id: country-league-row-${MAESTRO_E2E_LEAGUE_ID || E2E_LEAGUE_ID}
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: country-league-row-${MAESTRO_E2E_LEAGUE_ID || E2E_LEAGUE_ID}
+- extendedWaitUntil:
+    visible:
+      id: screen.league
+    timeout: 30000
+- extendedWaitUntil:
+    visible:
+      id: screen.league.matchday
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 5000

@@ -59,3 +59,24 @@ Aggiungere copertura performance automatizzabile per i moduli leagues release-fa
 ## Completion rule
 
 Questo bundle e' completo solo quando il dominio leagues ha una prima copertura performance automatizzabile, con almeno un report reale o un blocco ambientale documentato.
+
+## Chiusura BUNDLE-51 - 2026-05-09
+
+- Copertura `perf:open:summary` aggiunta per Matchday, Standings, Teams, Statistics, Performance, Referee, Quotes e Predictions.
+- Parser/report/logcat estesi con scope `leagues` e scope dedicati per i sotto-moduli principali.
+- Flow Maestro performance aggiunti per `leagues-matchday` e `leagues-value-surfaces`, separati dai P0 release gate.
+- Report parser verificato con log leagues da stdin; Maestro CLI 2.5.1 e' stata resa disponibile localmente e i flow passano `maestro check-syntax`.
+- Report Maestro Android reali generati per `leagues.matchday` su emulator `detox_api35` con Expo Go appId override, Metro dev attivo e dataset locale `country=1578`, `league=444`:
+  - cold smoke: `.tmp/performance/leagues-matchday-cold.md`, `openMs=969`, `status=success`;
+  - warm smoke: `.tmp/performance/leagues-matchday-warm.md`, `openMs=6104`, `status=success`.
+- Il package nativo `com.tempo.testtempo` resta non utilizzabile come target locale in questo ambiente perche' apre una view nativa vuota/splash; il runner supporta quindi `--app-id host.exp.exponent`, `--open-url exp://<metro-host>:8081`, `--skip-app-relaunch` e `--pre-flow-wait-ms` per ottenere report dev ripetibili via Expo Go. La baseline package-level/release-like resta fuori scope e va affrontata nel bundle dedicato.
+- Comandi di riferimento usati per chiudere il bundle:
+
+```powershell
+maestro check-syntax .maestro/performance/leagues-matchday.yml
+maestro check-syntax .maestro/performance/leagues-value-surfaces.yml
+$env:E2E_LEAGUE_COUNTRY_ID = '1578'
+$env:E2E_LEAGUE_ID = '444'
+npm run android:perf:maestro -- --flow .maestro/performance/leagues-matchday.yml --scope leagues-matchday --module leagues.matchday --run-type cold --app-id host.exp.exponent --open-url exp://<metro-host>:8081 --skip-app-relaunch --pre-flow-wait-ms 25000 --out .tmp/performance/leagues-matchday-cold.md
+npm run android:perf:maestro -- --flow .maestro/performance/leagues-matchday.yml --scope leagues-matchday --module leagues.matchday --run-type warm --app-id host.exp.exponent --skip-app-relaunch --out .tmp/performance/leagues-matchday-warm.md
+```

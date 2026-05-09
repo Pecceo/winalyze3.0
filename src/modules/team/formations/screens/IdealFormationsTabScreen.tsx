@@ -12,6 +12,7 @@ import { track } from '@/core/analytics';
 import { isTeamFormationsEnabled } from '@/core/flags';
 import { useAppTheme } from '@/core/theme';
 import type { TeamCompetitionScope } from '@/modules/team/common/competitionScope';
+import { useTeamPerfOpen } from '@/modules/team/performance/useTeamPerfOpen';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
 import { FormationField } from '../components/FormationField';
@@ -127,6 +128,41 @@ export function IdealFormationsTabScreen({ teamId, competitionScope }: Props) {
       };
     });
   }, [data?.players, dotSize, fieldWidth]);
+  const formationsPerf = useMemo(() => {
+    const players = data?.players ?? [];
+    const rowsCount = new Set(players.map((player) => player.row)).size;
+    const status = !formationsEnabled
+      ? 'disabled'
+      : resolvedError
+        ? 'error'
+        : players.length === 0
+          ? 'empty'
+          : 'success';
+
+    return {
+      metrics: {
+        formation: data?.formation || null,
+        playersCount: players.length,
+        rowsCount,
+        scopeKey: competitionScope?.cacheKey ?? 'all:none',
+      },
+      status,
+    } as const;
+  }, [
+    competitionScope?.cacheKey,
+    data?.formation,
+    data?.players,
+    formationsEnabled,
+    resolvedError,
+  ]);
+
+  useTeamPerfOpen({
+    analyticsEvent: 'Team.Formations.Perf.Open',
+    loading: formationsEnabled ? isLoading : false,
+    metrics: formationsPerf.metrics,
+    scope: 'team.formations',
+    status: formationsPerf.status,
+  });
 
   if (!formationsEnabled) {
     return (

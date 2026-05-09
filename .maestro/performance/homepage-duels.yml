@@ -1,0 +1,21 @@
+appId: com.tempo.testtempo
+name: Performance Homepage Duels
+tags:
+  - performance
+  - homepage
+  - duels
+---
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: screen.home.leagues
+    timeout: 30000
+- tapOn:
+    id: tab.home.duels
+- waitForAnimationToEnd:
+    timeout: 5000
+- extendedWaitUntil:
+    visible:
+      id: duelsTeams.scroll
+    timeout: 30000

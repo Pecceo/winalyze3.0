@@ -12,6 +12,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useAppTheme } from '@/core/theme';
 import { getTeamStatsByLeague, type TeamStats, type ViewMode } from '@/modules/leagues/performance';
 import type { TeamCompetitionScope } from '@/modules/team/common/competitionScope';
+import { useTeamPerfOpen } from '@/modules/team/performance/useTeamPerfOpen';
 import { AppErrorState, QueryState } from '@/shared/ui/states';
 
 // Import componenti/moduli interni
@@ -86,7 +87,7 @@ export function TeamStatisticsTabScreen({ teamId, competitionScope }: TeamStatis
   } = useShotHeatmap(teamId, competitionScope);
   const viewMode: ViewMode =
     filter === 'home' ? 'casa' : filter === 'away' ? 'trasferta' : 'generale';
-  const { data: leagueStats } = useQuery<TeamStats[]>({
+  const { data: leagueStats, isLoading: leagueStatsLoading } = useQuery<TeamStats[]>({
     queryKey: ['team', 'statistics', 'league', singleLeagueId ?? 'none', viewMode, scopeKey],
     queryFn: () =>
       singleLeagueId ? getTeamStatsByLeague(String(singleLeagueId), viewMode) : Promise.resolve([]),
@@ -148,6 +149,30 @@ export function TeamStatisticsTabScreen({ teamId, competitionScope }: TeamStatis
   const insideFraction = `${areas.inside}/${areas.total}`;
   const outsidePercent = areas.total ? Math.round((areas.outside / areas.total) * 100) : 0;
   const outsideFraction = `${areas.outside}/${areas.total}`;
+  const statisticsPerf = useMemo(() => {
+    const rowsCount = data ? 1 : 0;
+    const status = error ? 'error' : rowsCount === 0 ? 'empty' : 'success';
+
+    return {
+      metrics: {
+        filter,
+        leagueRowsCount: leagueStats?.length ?? 0,
+        scopeKey,
+        shotRowsCount: rawShots.length,
+        statisticsRowsCount: rowsCount,
+        viewMode,
+      },
+      status,
+    } as const;
+  }, [data, error, filter, leagueStats?.length, rawShots.length, scopeKey, viewMode]);
+
+  useTeamPerfOpen({
+    analyticsEvent: 'Team.Statistics.Perf.Open',
+    loading: isLoading || heatmapLoading || leagueStatsLoading,
+    metrics: statisticsPerf.metrics,
+    scope: 'team.statistics',
+    status: statisticsPerf.status,
+  });
 
   return (
     <QueryState

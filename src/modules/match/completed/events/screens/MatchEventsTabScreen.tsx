@@ -11,6 +11,10 @@ import { View } from 'react-native';
 import { track } from '@/core/analytics';
 import { isMatchCompletedEventsEnabled } from '@/core/flags';
 import { useAppTheme } from '@/core/theme';
+import {
+  useMatchPerfOpen,
+  type MatchPerfStatus,
+} from '@/modules/match/performance/useMatchPerfOpen';
 import { VirtualList } from '@/shared/list/VirtualList';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
@@ -154,6 +158,43 @@ export function MatchEventsTabScreen({ fixtureId, home_team_id }: MatchEventsTab
     sections.shootout,
     shootoutTitle,
   ]);
+  const perfMetrics = useMemo(
+    () => ({
+      eventsCount: data.length,
+      visibleEventsCount: listData.filter((item) => item.type === 'event').length,
+      firstHalfEventsCount: sections.first.length,
+      secondHalfEventsCount: sections.second.length,
+      extraTimeEventsCount: sections.extraFirst.length + sections.extraSecond.length,
+      shootoutEventsCount: sections.shootout.length,
+      sectionsCount: listData.filter((item) => item.type === 'header').length,
+    }),
+    [
+      data.length,
+      listData,
+      sections.extraFirst.length,
+      sections.extraSecond.length,
+      sections.first.length,
+      sections.second.length,
+      sections.shootout.length,
+    ],
+  );
+  const perfStatus: MatchPerfStatus = !isEnabled
+    ? 'disabled'
+    : isError || status === 'error'
+      ? 'error'
+      : status === 'success' || status === 'empty'
+        ? status
+        : data.length > 0
+          ? 'success'
+          : 'empty';
+  useMatchPerfOpen({
+    analyticsEvent: 'Match.Completed.Events.Perf.Open',
+    loading: isEnabled ? isLoading : false,
+    metrics: perfMetrics,
+    resetKey: fixtureId,
+    scope: 'match.completed.events',
+    status: perfStatus,
+  });
 
   const renderItem = useCallback(
     ({ item }: { item: ListItem }) => {

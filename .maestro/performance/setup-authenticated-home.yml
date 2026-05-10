@@ -10,7 +10,7 @@ tags:
 - extendedWaitUntil:
     visible:
       id: screen.auth.login
-    timeout: 20000
+    timeout: 40000
 - tapOn:
     id: auth.login.emailInput
 - inputText: ${MAESTRO_E2E_TEST_EMAIL}

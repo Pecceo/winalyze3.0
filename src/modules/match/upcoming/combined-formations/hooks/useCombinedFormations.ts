@@ -33,7 +33,10 @@ function isExpectedCombinedError(error: string | null | undefined) {
   return error === 'lineups_unavailable' || error === 'missing_match';
 }
 
-export function useCombinedFormations({ matchData }: CombinedFormationsParams) {
+export function useCombinedFormations({
+  enabled = true,
+  matchData,
+}: CombinedFormationsParams & { enabled?: boolean }) {
   const [activeStatType, setActiveStatType] = useState<StatType>('FALLI_FATTI');
   const [isX90Mode, setIsX90Mode] = useState(false);
   const [selectedPlayer, setSelectedPlayer] = useState<PlayerView | null>(null);
@@ -46,7 +49,7 @@ export function useCombinedFormations({ matchData }: CombinedFormationsParams) {
     [matchData?.away_team_id, matchData?.home_team_id, matchData?.id],
   );
 
-  const lineupsQuery = useCombinedLineupsQuery(matchData);
+  const lineupsQuery = useCombinedLineupsQuery(matchData, { enabled });
   const normalized = lineupsQuery.data?.normalized ?? null;
   const lineupsSource = lineupsQuery.data?.source ?? 'official';
   const lineupsHasData = Boolean(normalized);
@@ -62,7 +65,7 @@ export function useCombinedFormations({ matchData }: CombinedFormationsParams) {
   const playerIds = useMemo(() => allPlayers.map((p) => p.id), [allPlayers]);
 
   const playerAggQuery = usePlayerAggregatesQuery(playerIds, {
-    enabled: playerIds.length > 0,
+    enabled: enabled && playerIds.length > 0,
   });
 
   const statsMap = useMemo<AggregatedPlayerStats>(

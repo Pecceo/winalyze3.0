@@ -32,17 +32,18 @@ export function useMatchSubstitutions(params: {
   fixtureId: string | number;
   homeTeamId: string | number;
   awayTeamId: string | number;
+  enabled?: boolean;
 }) {
-  const { fixtureId, homeTeamId, awayTeamId } = params;
+  const { enabled = true, fixtureId, homeTeamId, awayTeamId } = params;
   const [filter, setFilter] = useState<SubFilter>('home');
-  const enabled = Boolean(fixtureId);
+  const queryEnabled = Boolean(enabled && fixtureId);
   const staleTime = 6 * 60 * 60 * 1000; // 6h
   const gcTime = 24 * 60 * 60 * 1000; // 24h
 
   const subsQ = useQuery<TSubEventRow[]>({
     queryKey: formationsKeys.substitutions(fixtureId),
     queryFn: ({ signal }: { signal?: AbortSignal }) => getSubstitutionEvents(fixtureId, signal),
-    enabled,
+    enabled: queryEnabled,
     staleTime,
     gcTime,
     refetchOnWindowFocus: false,
@@ -51,7 +52,7 @@ export function useMatchSubstitutions(params: {
   const goalsQ = useQuery<TGoalEventRow[]>({
     queryKey: formationsKeys.goals(fixtureId),
     queryFn: ({ signal }: { signal?: AbortSignal }) => getGoalEvents(fixtureId, signal),
-    enabled,
+    enabled: queryEnabled,
     staleTime,
     gcTime,
     refetchOnWindowFocus: false,
@@ -60,7 +61,7 @@ export function useMatchSubstitutions(params: {
   const cardsQ = useQuery<TCardEventRow[]>({
     queryKey: formationsKeys.cards(fixtureId),
     queryFn: ({ signal }: { signal?: AbortSignal }) => getCardEvents(fixtureId, signal),
-    enabled,
+    enabled: queryEnabled,
     staleTime,
     gcTime,
     refetchOnWindowFocus: false,
@@ -69,7 +70,7 @@ export function useMatchSubstitutions(params: {
   const coachHomeQ = useQuery<string | null>({
     queryKey: formationsKeys.coach(homeTeamId),
     queryFn: ({ signal }: { signal?: AbortSignal }) => getTeamCoach(homeTeamId, signal),
-    enabled: Boolean(homeTeamId),
+    enabled: Boolean(queryEnabled && homeTeamId),
     staleTime,
     gcTime,
     refetchOnWindowFocus: false,
@@ -78,7 +79,7 @@ export function useMatchSubstitutions(params: {
   const coachAwayQ = useQuery<string | null>({
     queryKey: formationsKeys.coach(awayTeamId),
     queryFn: ({ signal }: { signal?: AbortSignal }) => getTeamCoach(awayTeamId, signal),
-    enabled: Boolean(awayTeamId),
+    enabled: Boolean(queryEnabled && awayTeamId),
     staleTime,
     gcTime,
     refetchOnWindowFocus: false,

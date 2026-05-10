@@ -1,7 +1,7 @@
 # Performance Automation Roadmap
 
 Data creazione: 2026-05-05
-Ultimo aggiornamento: 2026-05-09
+Ultimo aggiornamento: 2026-05-10
 
 Questo documento e' la fonte di verita' per trasformare le misure performance da raccolta manuale a flusso automatizzato, mantenendo la regola operativa:
 
@@ -28,6 +28,13 @@ L'obiettivo e':
 - Duels, Price e Account hanno telemetria `perf:open` pronta.
 - Maestro e' gia' presente come strategia E2E P0 in `.maestro/` e `docs/codex/e2e-release-roadmap.md`.
 - La raccolta manuale dei log funziona, ma non scala a tutti i moduli.
+- I report reali dev Android per BUNDLE-51/52/53 sono stati raccolti sotto
+  `.tmp/performance/baseline-51-52-53/`; restano smoke dev/cached-path, non
+  baseline release-like.
+- BUNDLE-54 ha preparato il runner `android:perf:flashlight` per pilot
+  Flashlight + Maestro. Il pilot reale arriva fino al flow Duels autenticato e
+  genera JSON Flashlight degradato, ma resta bloccato perche' la variante
+  release-like installata non espone i marker app-specific `perf:*:summary`.
 
 ## Decisioni operative
 
@@ -88,15 +95,15 @@ Stati ammessi:
 - `Completato`: expected outcomes e validation soddisfatti.
 - `No-op`: rivalutato e chiuso senza modifiche operative, con motivazione.
 
-| Bundle                                       | Stato      | Owner thread    | Ultimo aggiornamento | Note                                                                                                                                                                                                            |
-| -------------------------------------------- | ---------- | --------------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| BUNDLE-49 Performance Automation Foundation  | Completato | Codex BUNDLE-49 | 2026-05-05           | Parser/CLI/report Markdown+JSON disponibili; prossimo: BUNDLE-50.                                                                                                                                               |
-| BUNDLE-50 Maestro Homepage Performance Flows | Completato | Codex BUNDLE-50 | 2026-05-07           | Runner/report e flow homepage completati; smoke Android warm autenticati OK per Home, Today, Duels, Price e Account dopo fallback query persistence dev-client.                                                 |
-| BUNDLE-51 Leagues Performance Coverage       | Completato | Codex BUNDLE-51 | 2026-05-09           | Telemetria `perf:open:summary`, scope/parser/report e flow Maestro performance leagues pronti; Maestro CLI 2.5.1 verificata; report reali cold/warm generati per `leagues.matchday` via Expo Go appId override. |
-| BUNDLE-52 Team Player Performance Coverage   | Completato | Codex BUNDLE-52 | 2026-05-09           | Telemetria `perf:open:summary`, scope/parser/report e flow Maestro performance Team -> Player pronti; report sintetico generato con `--scope team-player`; Maestro CLI assente dal PATH locale.                 |
-| BUNDLE-53 Match Performance Coverage         | Da fare    |                 | 2026-05-05           | Telemetria e flow per match completed/upcoming.                                                                                                                                                                 |
-| BUNDLE-54 Flashlight Release-like Pilot      | Da fare    |                 | 2026-05-05           | Pilot controllato Flashlight + Maestro su pochi flussi importanti.                                                                                                                                              |
-| BUNDLE-55 Reassure Render Regression Pilot   | Da fare    |                 | 2026-05-05           | Opzionale: render regression su componenti caldi, non app-wide.                                                                                                                                                 |
+| Bundle                                       | Stato      | Owner thread    | Ultimo aggiornamento | Note                                                                                                                                                                                                             |
+| -------------------------------------------- | ---------- | --------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| BUNDLE-49 Performance Automation Foundation  | Completato | Codex BUNDLE-49 | 2026-05-05           | Parser/CLI/report Markdown+JSON disponibili; prossimo: BUNDLE-50.                                                                                                                                                |
+| BUNDLE-50 Maestro Homepage Performance Flows | Completato | Codex BUNDLE-50 | 2026-05-07           | Runner/report e flow homepage completati; smoke Android warm autenticati OK per Home, Today, Duels, Price e Account dopo fallback query persistence dev-client.                                                  |
+| BUNDLE-51 Leagues Performance Coverage       | Completato | Codex BUNDLE-51 | 2026-05-10           | Telemetria `perf:open:summary`, scope/parser/report e flow Maestro performance leagues pronti; Maestro CLI 2.5.1 verificata via binario locale; report reali matchday warm e value-surfaces cold-smoke generati. |
+| BUNDLE-52 Team Player Performance Coverage   | Completato | Codex BUNDLE-52 | 2026-05-10           | Telemetria `perf:open:summary`, scope/parser/report e flow Maestro performance Team -> Player pronti; report reali warm x3 generati con Maestro locale sotto `.tmp/performance/baseline-51-52-53/`.              |
+| BUNDLE-53 Match Performance Coverage         | Completato | Codex BUNDLE-53 | 2026-05-10           | Telemetria `perf:open:summary`, scope/parser/report e flow Maestro performance match completed/upcoming pronti; report reali completed warm x3 e upcoming cold-smoke generati con Maestro locale.                |
+| BUNDLE-54 Flashlight Release-like Pilot      | Bloccato   | Codex BUNDLE-54 | 2026-05-10           | Runner/report pilot `android:perf:flashlight` pronti; Flashlight e Maestro locali OK, flow Duels autenticato OK, ma release-like non espone marker `perf:*:summary`, quindi niente baseline estendibile.         |
+| BUNDLE-55 Reassure Render Regression Pilot   | Da fare    |                 | 2026-05-05           | Opzionale: render regression su componenti caldi, non app-wide.                                                                                                                                                  |
 
 ## Sequenza consigliata
 
@@ -143,6 +150,16 @@ Perche' non subito:
 - Flashlight misura piu cose, ma richiede piu setup;
 - senza flow stabili produrrebbe report belli ma poco governabili;
 - meglio provarlo su pochi flussi importanti prima di estenderlo.
+
+Aggiornamento 2026-05-10: il runner locale `npm run android:perf:flashlight`
+e' disponibile e riusa i flow Maestro performance come `testCommand` Flashlight,
+producendo anche report app-specific per iterazione. Dopo l'installazione delle
+CLI, il pilot Duels warm con setup autenticato guida correttamente Maestro e
+produce JSON Flashlight degradato, ma i report app-specific restano vuoti
+perche' i marker `perf:*:summary` passano dal logger production-suppressed nella
+variante release-like. La raccomandazione resta di non estendere Flashlight e di
+non trasformarlo in gate CI finche' non esiste una variante release-like con
+marker performance osservabili e non sensibili.
 
 ### 5. BUNDLE-55 Reassure Render Regression Pilot
 

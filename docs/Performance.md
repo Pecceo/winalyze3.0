@@ -255,11 +255,23 @@ npm run android:perf:maestro -- --flow .maestro/performance/leagues-matchday.yml
 npm run android:perf:maestro -- --flow .maestro/performance/leagues-matchday.yml --scope leagues-matchday --module leagues.matchday --run-type warm --app-id host.exp.exponent --skip-app-relaunch --out .tmp/performance/leagues-matchday-warm.md
 ```
 
-BUNDLE-51 ha generato report reali per `leagues.matchday` su Android emulator
-dev via Expo Go appId override: cold smoke `969ms`, warm smoke `6104ms`, entrambi
-con `status=success` e dataset locale `country=1578`, `league=444`. Questi
-numeri chiudono la copertura automatizzabile iniziale; non sono ancora baseline
-release-like.
+BUNDLE-51 ha generato report reali iniziali per `leagues.matchday` su Android
+emulator dev via Expo Go appId override: cold smoke `969ms`, warm smoke
+`6104ms`, entrambi con `status=success` e dataset locale `country=1578`,
+`league=444`. Questi numeri chiudono la copertura automatizzabile iniziale; non
+sono ancora baseline release-like.
+
+Aggiornamento baseline automatizzata 2026-05-10: con dev-client Android
+autenticato e Maestro CLI locale via `--maestro-bin`, i report BUNDLE-51 sono
+stati raccolti in `.tmp/performance/baseline-51-52-53/`. Il full flow
+`leagues-value-surfaces-cold-smoke.md` attraversa Matchday, Standings,
+Statistics, Teams, Performance, Referee, Quotes e Predictions; nel report
+prodotto i riepiloghi parsati includono Matchday, Standings, Statistics, Teams,
+Performance, Referee e Quotes. Nel run cold-smoke molte surface gia' idratate
+riportano `0-1ms` con `status=success`; `leagues.quotes` riporta mean
+`18473.4ms`, median `21601ms`, range `10716-24018ms` per la selezione quote
+reale (`fixture=19427218`, `market=11`). Questi numeri sono smoke
+dev/cached-path, non baseline release-like.
 
 Le metriche app-specific emesse dai moduli leagues usano
 `perf:open:summary` e includono conteggi utili come `fixturesCount`,
@@ -293,6 +305,86 @@ Le metriche app-specific emesse dai moduli team/player usano
 `matchesCount`, `statisticsRowsCount`, `rosterRowsCount`, `playersCount`,
 `overviewRowsCount`, `ratingsCount`, `superpowersCount` e `formRowsCount`, in
 base al modulo.
+
+Baseline automatizzata 2026-05-10: tre warm run Android dev sono disponibili in
+`.tmp/performance/baseline-51-52-53/team-player-details-warm-*.md`. Mediane
+principali: team overview `490ms`, matches `917ms`, statistics `409ms`,
+formations `986ms`, roster `980ms`; player synopsis `767ms`, statistics
+`409ms`, form `720ms`.
+
+### Flow Maestro performance match
+
+Da BUNDLE-53 esistono flow performance dedicati al dominio Match:
+
+- `.maestro/performance/match-completed-detail.yml`
+- `.maestro/performance/match-upcoming-detail.yml`
+
+I flow usano gli stessi selector e dati E2E dei P0 match, ma restano separati
+dai release gate. Il flow completed apre un fixture completato e visita
+Events, Statistics, Formations e Ball Coordinates. Il flow upcoming apre un
+fixture futuro e visita Compare, Analysis, Officials e Combined Formations.
+La metrica principale resta il log app-specific `perf:open:summary`.
+
+Esempi warm:
+
+```bash
+npm run android:perf:maestro -- --flow .maestro/performance/match-completed-detail.yml --scope match-completed --run-type warm --out .tmp/performance/match-completed-detail-warm.md
+npm run android:perf:maestro -- --flow .maestro/performance/match-upcoming-detail.yml --scope match-upcoming --run-type warm --out .tmp/performance/match-upcoming-detail-warm.md
+```
+
+Esempi cold con login fuori dalla finestra misurata:
+
+```bash
+npm run android:perf:maestro -- --setup-flow .maestro/performance/setup-authenticated-home.yml --flow .maestro/performance/match-completed-detail.yml --scope match-completed --run-type cold --out .tmp/performance/match-completed-detail-cold.md
+npm run android:perf:maestro -- --setup-flow .maestro/performance/setup-authenticated-home.yml --flow .maestro/performance/match-upcoming-detail.yml --scope match-upcoming --run-type cold --out .tmp/performance/match-upcoming-detail-cold.md
+```
+
+Il report `--scope match` raggruppa automaticamente i moduli
+`match.completed.events`, `match.completed.statistics`,
+`match.completed.formations`, `match.completed.coordinates`,
+`match.upcoming.compare`, `match.upcoming.analysis`,
+`match.upcoming.officials` e `match.upcoming.combinedFormations`.
+Usare `--scope match-completed` o `--scope match-upcoming` quando vuoi
+separare i due stati del fixture.
+
+Baseline automatizzata 2026-05-10: i report
+`match-completed-detail-warm-1..3.md` e
+`match-upcoming-detail-cold-smoke.md` sono disponibili in
+`.tmp/performance/baseline-51-52-53/`. Mediane completed: events `411ms`,
+statistics `500ms`, formations `960ms`, coordinates `1253ms` (`status=empty`).
+Cold-smoke upcoming: compare `297ms`, analysis `1007ms`, officials `1142ms`,
+combined formations `1776ms`.
+
+### Pilot Flashlight release-like
+
+Da BUNDLE-54 il repo ha un runner dedicato per provare Flashlight sui flow
+Maestro performance gia' stabilizzati:
+
+```bash
+npm run android:perf:flashlight -- --setup-flow .maestro/performance/setup-authenticated-home.yml --flow .maestro/performance/homepage-duels.yml --scope duels --module homepage.duels --run-type warm --duration-ms 15000 --iteration-count 3 --out-dir .tmp/performance/flashlight/duels-warm-auth
+```
+
+Il runner mantiene separate le metriche:
+
+- Flashlight produce il JSON da aprire con `flashlight report`;
+- il runner Maestro interno continua a generare report Markdown app-specific
+  dai marker `perf:*:summary`;
+- il summary del pilot documenta comando, artifact e blocchi.
+
+Decisione BUNDLE-54: non estendere Flashlight a tutti i moduli e non usarlo
+come gate CI finche' un pilot locale release-like non produce sia JSON
+Flashlight sia almeno un record app-specific `perf:*:summary` parseabile.
+Usarlo prima su Duels warm, poi Today cold/warm o un flow leagues pesante.
+
+Esito locale 2026-05-10: `flashlight --help`, `maestro --help` e
+`npm run android:doctor` sono verdi. Il pilot Duels con setup autenticato arriva
+fino a `duelsTeams.scroll` e genera JSON Flashlight degradato in
+`.tmp/performance/flashlight/duels-warm-auth/`, ma i report app-specific hanno
+`Parsed records: 0`. La causa osservata e' che in variante release-like i marker
+`perf:*:summary` passano da `logger.info`, che non scrive su console quando il
+logger e' in modalita produzione. Il blocco corrente e' quindi la mancanza di
+un canale release-like osservabile per i marker performance, non Flashlight o
+Maestro.
 
 ## Workflow consigliato
 
@@ -471,6 +563,17 @@ npm run android:logs:perf:player
 npm run android:logs:perf:player:synopsis
 npm run android:logs:perf:player:statistics
 npm run android:logs:perf:player:form
+npm run android:logs:perf:match
+npm run android:logs:perf:match:completed
+npm run android:logs:perf:match:completed:events
+npm run android:logs:perf:match:completed:statistics
+npm run android:logs:perf:match:completed:formations
+npm run android:logs:perf:match:completed:coordinates
+npm run android:logs:perf:match:upcoming
+npm run android:logs:perf:match:upcoming:compare
+npm run android:logs:perf:match:upcoming:analysis
+npm run android:logs:perf:match:upcoming:officials
+npm run android:logs:perf:match:upcoming:combined-formations
 ```
 
 Oppure, se vuoi pulire i log prima di partire:
@@ -481,6 +584,9 @@ node ./scripts/android-logcat-perf.cjs price --clear
 node ./scripts/android-logcat-perf.cjs account --clear
 node ./scripts/android-logcat-perf.cjs leagues --clear
 node ./scripts/android-logcat-perf.cjs team-player --clear
+node ./scripts/android-logcat-perf.cjs match --clear
+node ./scripts/android-logcat-perf.cjs match-completed --clear
+node ./scripts/android-logcat-perf.cjs match-upcoming --clear
 ```
 
 ### Report automatico dai log
@@ -579,37 +685,37 @@ Questi strumenti sono utili, ma oggi non fanno ancora parte di un flusso documen
 Aggiornare con dati sintetici e reali.
 Meglio pochi numeri credibili che tanti numeri poco chiari.
 
-| Modulo                             | Baseline attuale                                                                                                                            | Colli di bottiglia / note                                                                                                        | Prossima azione                                                                                             | Stato |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ----- |
-| HOMEPAGE-HOME                      | Android emulator 2026-05-03: cold TTI media `741ms`; warm primo ingresso media `507ms`; ricerca tipica cold `504ms` senza outlier.          | Ricerca con outlier: `4670ms` cold iniziale e `1921ms` warm. Aggiungere `250ms` circa al log ricerca per stimare il percepito.   | Confermare con seconda sessione; se gli outlier restano, indagare query/rete/cache prima della UI.          | 🟢    |
-| HOMEPAGE-TODAY                     | Android emulator 2026-05-03: cold open media `1895ms`; warm open media `1509ms`; `72` match e `20` leghe.                                   | Schermata piu pesante della Home; possibili costi da `ScrollView`, grouping/sorting, immagini, `BlurView`, tracking `onLayout`.  | Confermare baseline; poi valutare render iniziale, lista/virtualizzazione e riduzione lavoro sopra la fold. | 🟡    |
-| HOMEPAGE-DUELS                     | Android emulator 2026-05-05: cold open media `438ms`; warm open media `56ms`; `22` leghe.                                                   | Apertura wizard buona; warm molto veloce. Il tempo fino allo step `5` include scelte umane e non va usato come metrica apertura. | Baseline completata; passare a `HOMEPAGE-PRICE`.                                                            | 🟢    |
-| HOMEPAGE-PRICE                     | Telemetria `perf:open` pronta; baseline Android emulator non ancora raccolta.                                                               | Il modulo puo essere `disabled`; in quel caso misurare comunque `status=disabled` come apertura tab.                             | Raccogliere `3` cold + `3` warm con `npm run android:logs:perf:price`.                                      | 🟡    |
-| HOMEPAGE-ACCOUNT                   | Telemetria `perf:open` pronta; baseline Android emulator non ancora raccolta.                                                               | Dipende da profilo/account, preferenze, biometria e flag paese; non includere login nel tempo del modulo.                        | Raccogliere `3` cold + `3` warm con `npm run android:logs:perf:account`.                                    | 🟡    |
-| LEAGUES-MATCHDAY                   | Android emulator dev 2026-05-09 via Expo Go: cold smoke `969ms`, warm smoke `6104ms`; flow `.maestro/performance/leagues-matchday.yml`.     | Conteggi `fixturesCount` e `roundsCount`; run smoke su dataset locale `country=1578`, `league=444`, non release-like.            | Raccogliere `3` cold + `3` warm package-level quando dev build/release-like e disponibile.                  | 🟢    |
-| LEAGUES-STANDINGS                  | Telemetria `perf:open` pronta; incluso in `.maestro/performance/leagues-value-surfaces.yml`; baseline Android emulator non ancora raccolta. | Conteggi `rowsCount` e `prefetchTeamsCount`; prefetch team resta fuori dalle ottimizzazioni di questo bundle.                    | Raccogliere report con `--scope leagues` e annotare gruppo `leagues.standings`.                             | 🟡    |
-| LEAGUES-TEAMS                      | Telemetria `perf:open` pronta; incluso in `.maestro/performance/leagues-value-surfaces.yml`; baseline Android emulator non ancora raccolta. | Conteggio `teamsCount`; tab assente per domestic cup o flag disabilitati.                                                        | Raccogliere report con `--scope leagues` quando il tab e disponibile.                                       | 🟡    |
-| LEAGUES-STATISTICS                 | Telemetria `perf:open` pronta; incluso in `.maestro/performance/leagues-value-surfaces.yml`; baseline Android emulator non ancora raccolta. | Conteggi `itemsCount`, `categoriesCount`, `failedCategoriesCount`; il flow cambia da teams a players.                            | Raccogliere report con `--scope leagues` e separare note per mode teams/players se servono.                 | 🟡    |
-| LEAGUES-PERFORMANCE                | Telemetria `perf:open` pronta; incluso in `.maestro/performance/leagues-value-surfaces.yml`; baseline Android emulator non ancora raccolta. | Conteggio `rowsCount`; fullscreen/orientation fuori scope per questa baseline open.                                              | Raccogliere report con `--scope leagues` e annotare solo apertura tab.                                      | 🟡    |
-| LEAGUES-REFEREE                    | Telemetria `perf:open` pronta; incluso in `.maestro/performance/leagues-value-surfaces.yml`; baseline Android emulator non ancora raccolta. | Conteggi `refereesCount` e `resultsRefereesCount`; dettaglio arbitro non release-facing.                                         | Raccogliere report con `--scope leagues` e verificare tab disponibile.                                      | 🟡    |
-| LEAGUES-QUOTES                     | Telemetria `perf:open` pronta; incluso in `.maestro/performance/leagues-value-surfaces.yml`; baseline Android emulator non ancora raccolta. | Conteggi `matchesCount`, `marketsCount`, `oddsCount`; tab dipende da auth/adult flag e quote disponibili.                        | Raccogliere report con `--scope leagues`; se tab nascosto, documentare `status=disabled` o blocco env.      | 🟡    |
-| LEAGUES-PREDICTIONS                | Telemetria `perf:open` pronta; incluso in `.maestro/performance/leagues-value-surfaces.yml`; baseline Android emulator non ancora raccolta. | Conteggi `fixturesCount`, `completedFixturesCount`, `roundsCount`; card prediction aperte dal flow sul fixture configurato.      | Raccogliere report con `--scope leagues` e annotare il round usato.                                         | 🟡    |
-| TEAM-OVERVIEW                      | Telemetria `perf:open` pronta; incluso in `.maestro/performance/team-player-details.yml`; baseline Android emulator non ancora raccolta.    | Conteggi `performanceHighlightsCount`, `leadersCount`, `insightsCount`; scope competizione incluso nelle metriche.               | Raccogliere report con `--scope team-player` e annotare gruppo `team.overview`.                             | 🟡    |
-| TEAM-MATCHES                       | Telemetria `perf:open` pronta; incluso in `.maestro/performance/team-player-details.yml`; baseline Android emulator non ancora raccolta.    | Conteggi `matchesCount`, `nextMatchIndex` e `seasonName`; non includere tempo di navigazione/search Home.                        | Raccogliere report con `--scope team-player` e annotare gruppo `team.matches`.                              | 🟡    |
-| TEAM-STATISTICS                    | Telemetria `perf:open` pronta; incluso in `.maestro/performance/team-player-details.yml`; baseline Android emulator non ancora raccolta.    | Conteggi `statisticsRowsCount`, `leagueRowsCount`, `shotRowsCount`; heatmap inclusa nella readiness iniziale.                    | Raccogliere report con `--scope team-player` e annotare gruppo `team.statistics`.                           | 🟡    |
-| TEAM-ROSTER                        | Telemetria `perf:open` pronta; incluso in `.maestro/performance/team-player-details.yml`; baseline Android emulator non ancora raccolta.    | Conteggi `rosterRowsCount`, `visiblePlayersCount`, `coachCount`; `status=disabled` se il flag roster e spento.                   | Raccogliere report con `--scope team-player` e annotare gruppo `team.roster`.                               | 🟡    |
-| TEAM-FORMATIONS                    | Telemetria `perf:open` pronta; incluso in `.maestro/performance/team-player-details.yml`; baseline Android emulator non ancora raccolta.    | Conteggi `playersCount`, `rowsCount` e formazione; `status=disabled` se il flag formations e spento.                             | Raccogliere report con `--scope team-player` e annotare gruppo `team.formations`.                           | 🟡    |
-| PLAYER-SYNOPSIS                    | Telemetria `perf:open` pronta; incluso in `.maestro/performance/team-player-details.yml`; baseline Android emulator non ancora raccolta.    | Conteggi `overviewRowsCount`, `ratingsCount`, `superpowersCount`, `prosCount`, `consCount` e card sintetiche.                    | Raccogliere report con `--scope team-player` e annotare gruppo `player.synopsis`.                           | 🟡    |
-| PLAYER-STATISTICS                  | Telemetria `perf:open` pronta; incluso in `.maestro/performance/team-player-details.yml`; baseline Android emulator non ancora raccolta.    | Conteggi `statisticsRowsCount`, `highlightedKeysCount`, filtro, per90 e ruolo goalkeeper.                                        | Raccogliere report con `--scope team-player` e annotare gruppo `player.statistics`.                         | 🟡    |
-| PLAYER-FORM                        | Telemetria `perf:open` pronta; incluso in `.maestro/performance/team-player-details.yml`; baseline Android emulator non ancora raccolta.    | Conteggio `formRowsCount`; se manca il team associato il log resta misurabile con `status=empty`.                                | Raccogliere report con `--scope team-player` e annotare gruppo `player.form`.                               | 🟡    |
-| MATCH-COMPLETED-EVENTS             | N/A                                                                                                                                         | Non ancora analizzato in questo file.                                                                                            | Partire da baseline manuale.                                                                                | ⏳    |
-| MATCH-COMPLETED-STATISTICS         | N/A                                                                                                                                         | Non ancora analizzato in questo file.                                                                                            | Partire da baseline manuale.                                                                                | ⏳    |
-| MATCH-COMPLETED-FORMATIONS         | N/A                                                                                                                                         | Non ancora analizzato in questo file.                                                                                            | Partire da baseline manuale.                                                                                | ⏳    |
-| MATCH-COMPLETED-BALL-COORDINATES   | N/A                                                                                                                                         | Non ancora analizzato in questo file.                                                                                            | Partire da baseline manuale.                                                                                | ⏳    |
-| MATCH-UPCOMING-COMPARE             | N/A                                                                                                                                         | Non ancora analizzato in questo file.                                                                                            | Partire da baseline manuale.                                                                                | ⏳    |
-| MATCH-UPCOMING-ANALYSIS            | N/A                                                                                                                                         | Non ancora analizzato in questo file.                                                                                            | Partire da baseline manuale.                                                                                | ⏳    |
-| MATCH-UPCOMING-OFFICIALS           | N/A                                                                                                                                         | Non ancora analizzato in questo file.                                                                                            | Partire da baseline manuale.                                                                                | ⏳    |
-| MATCH-UPCOMING-COMBINED-FORMATIONS | N/A                                                                                                                                         | Non ancora analizzato in questo file.                                                                                            | Partire da baseline manuale.                                                                                | ⏳    |
+| Modulo                             | Baseline attuale                                                                                                                     | Colli di bottiglia / note                                                                                                           | Prossima azione                                                                                             | Stato |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ----- |
+| HOMEPAGE-HOME                      | Android emulator 2026-05-03: cold TTI media `741ms`; warm primo ingresso media `507ms`; ricerca tipica cold `504ms` senza outlier.   | Ricerca con outlier: `4670ms` cold iniziale e `1921ms` warm. Aggiungere `250ms` circa al log ricerca per stimare il percepito.      | Confermare con seconda sessione; se gli outlier restano, indagare query/rete/cache prima della UI.          | 🟢    |
+| HOMEPAGE-TODAY                     | Android emulator 2026-05-03: cold open media `1895ms`; warm open media `1509ms`; `72` match e `20` leghe.                            | Schermata piu pesante della Home; possibili costi da `ScrollView`, grouping/sorting, immagini, `BlurView`, tracking `onLayout`.     | Confermare baseline; poi valutare render iniziale, lista/virtualizzazione e riduzione lavoro sopra la fold. | 🟡    |
+| HOMEPAGE-DUELS                     | Android emulator 2026-05-05: cold open media `438ms`; warm open media `56ms`; `22` leghe.                                            | Apertura wizard buona; warm molto veloce. Il tempo fino allo step `5` include scelte umane e non va usato come metrica apertura.    | Baseline completata; passare a `HOMEPAGE-PRICE`.                                                            | 🟢    |
+| HOMEPAGE-PRICE                     | Telemetria `perf:open` pronta; baseline Android emulator non ancora raccolta.                                                        | Il modulo puo essere `disabled`; in quel caso misurare comunque `status=disabled` come apertura tab.                                | Raccogliere `3` cold + `3` warm con `npm run android:logs:perf:price`.                                      | 🟡    |
+| HOMEPAGE-ACCOUNT                   | Telemetria `perf:open` pronta; baseline Android emulator non ancora raccolta.                                                        | Dipende da profilo/account, preferenze, biometria e flag paese; non includere login nel tempo del modulo.                           | Raccogliere `3` cold + `3` warm con `npm run android:logs:perf:account`.                                    | 🟡    |
+| LEAGUES-MATCHDAY                   | Android emulator dev 2026-05-09 via Expo Go: cold smoke `969ms`, warm smoke `6104ms`; dev cached cold-smoke 2026-05-10 median `0ms`. | Conteggi `fixturesCount` e `roundsCount`; i `0ms` del 2026-05-10 indicano stato gia' idratato/cached, non release-like.             | Confermare con BUNDLE-54 release-like o con cold dati piu pulito prima di ottimizzare.                      | 🟢    |
+| LEAGUES-STANDINGS                  | Android emulator dev 2026-05-10 value-surfaces cold-smoke: median `0ms`, range `0-1ms`, `status=success`.                            | Conteggi `rowsCount` e `prefetchTeamsCount`; prefetch team resta fuori dalle ottimizzazioni di questo bundle.                       | Confermare con BUNDLE-54 release-like o con cold dati piu pulito prima di ottimizzare.                      | 🟢    |
+| LEAGUES-TEAMS                      | Android emulator dev 2026-05-10 value-surfaces cold-smoke: median `0ms`, range `0-0ms`, `status=success`.                            | Conteggio `teamsCount`; tab assente per domestic cup o flag disabilitati.                                                           | Confermare con BUNDLE-54 release-like o con cold dati piu pulito prima di ottimizzare.                      | 🟢    |
+| LEAGUES-STATISTICS                 | Android emulator dev 2026-05-10 value-surfaces cold-smoke: median `0ms`, range `0-0ms`, `status=success`.                            | Conteggi `itemsCount`, `categoriesCount`, `failedCategoriesCount`; il flow cambia da teams a players.                               | Confermare con BUNDLE-54 release-like o con cold dati piu pulito prima di ottimizzare.                      | 🟢    |
+| LEAGUES-PERFORMANCE                | Android emulator dev 2026-05-10 value-surfaces cold-smoke: median `0ms`, range `0-0ms`, `status=success`.                            | Conteggio `rowsCount`; fullscreen/orientation fuori scope per questa baseline open.                                                 | Confermare con BUNDLE-54 release-like o con cold dati piu pulito prima di ottimizzare.                      | 🟢    |
+| LEAGUES-REFEREE                    | Android emulator dev 2026-05-10 value-surfaces cold-smoke: median `0ms`, range `0-0ms`, `status=success`.                            | Conteggi `refereesCount` e `resultsRefereesCount`; dettaglio arbitro non release-facing.                                            | Confermare con BUNDLE-54 release-like o con cold dati piu pulito prima di ottimizzare.                      | 🟢    |
+| LEAGUES-QUOTES                     | Android emulator dev 2026-05-10 value-surfaces cold-smoke: mean `18473.4ms`, median `21601ms`, range `10716-24018ms`.                | Conteggi `matchesCount`, `marketsCount`, `oddsCount`; run su fixture `19427218`, market `11`, odd reale disponibile.                | Confermare con altri mercati/fixture o BUNDLE-54 prima di dedurre ottimizzazioni.                           | 🟢    |
+| LEAGUES-PREDICTIONS                | Flow attraversato nel cold-smoke 2026-05-10, ma il report non ha prodotto una riga parsata dedicata.                                 | Conteggi `fixturesCount`, `completedFixturesCount`, `roundsCount`; card prediction aperte dal flow sul fixture configurato.         | Verificare emissione/parsing `leagues.predictions` in un run mirato.                                        | 🟡    |
+| TEAM-OVERVIEW                      | Android emulator dev 2026-05-10 warm x3: median `490ms`, range `361-680ms`, `status=success`.                                        | Conteggi `performanceHighlightsCount`, `leadersCount`, `insightsCount`; scope competizione incluso nelle metriche.                  | Confermare con cold/release-like prima di ottimizzare.                                                      | 🟢    |
+| TEAM-MATCHES                       | Android emulator dev 2026-05-10 warm x3: median `917ms`, range `867-1248ms`, `status=success`.                                       | Conteggi `matchesCount`, `nextMatchIndex` e `seasonName`; non includere tempo di navigazione/search Home.                           | Confermare con cold/release-like prima di ottimizzare.                                                      | 🟢    |
+| TEAM-STATISTICS                    | Android emulator dev 2026-05-10 warm x3: median `409ms`, range `382-413ms`, `status=success`.                                        | Conteggi `statisticsRowsCount`, `leagueRowsCount`, `shotRowsCount`; heatmap inclusa nella readiness iniziale.                       | Confermare con cold/release-like prima di ottimizzare.                                                      | 🟢    |
+| TEAM-ROSTER                        | Android emulator dev 2026-05-10 warm x3: median `980ms`, range `617-1127ms`, `status=success`.                                       | Conteggi `rosterRowsCount`, `visiblePlayersCount`, `coachCount`; `status=disabled` se il flag roster e spento.                      | Confermare con cold/release-like prima di ottimizzare.                                                      | 🟢    |
+| TEAM-FORMATIONS                    | Android emulator dev 2026-05-10 warm x3: median `986ms`, range `693-1063ms`, `status=success`.                                       | Conteggi `playersCount`, `rowsCount` e formazione; `status=disabled` se il flag formations e spento.                                | Confermare con cold/release-like prima di ottimizzare.                                                      | 🟢    |
+| PLAYER-SYNOPSIS                    | Android emulator dev 2026-05-10 warm x3: median `767ms`, range `741-948ms`, `status=success`.                                        | Conteggi `overviewRowsCount`, `ratingsCount`, `superpowersCount`, `prosCount`, `consCount` e card sintetiche.                       | Confermare con cold/release-like prima di ottimizzare.                                                      | 🟢    |
+| PLAYER-STATISTICS                  | Android emulator dev 2026-05-10 warm x3: median `409ms`, range `382-413ms`, `status=success`.                                        | Conteggi `statisticsRowsCount`, `highlightedKeysCount`, filtro, per90 e ruolo goalkeeper.                                           | Confermare con cold/release-like prima di ottimizzare.                                                      | 🟢    |
+| PLAYER-FORM                        | Android emulator dev 2026-05-10 warm x3: median `720ms`, range `645-774ms`, `status=success`.                                        | Conteggio `formRowsCount`; se manca il team associato il log resta misurabile con `status=empty`.                                   | Confermare con cold/release-like prima di ottimizzare.                                                      | 🟢    |
+| MATCH-COMPLETED-EVENTS             | Android emulator dev 2026-05-10 warm x3: median `411ms`, range `406-499ms`, `status=success`.                                        | Conteggi `eventsCount`, `visibleEventsCount`, eventi per periodo e `sectionsCount`; stato `success`, `empty`, `error` o `disabled`. | Confermare con cold/release-like prima di ottimizzare.                                                      | 🟢    |
+| MATCH-COMPLETED-STATISTICS         | Android emulator dev 2026-05-10 warm x3: median `500ms`, range `457-550ms`, `status=success`.                                        | Conteggio `statisticsRowsCount`; schermata misurabile anche quando le statistiche sono vuote.                                       | Confermare con cold/release-like prima di ottimizzare.                                                      | 🟢    |
+| MATCH-COMPLETED-FORMATIONS         | Android emulator dev 2026-05-10 warm x3: median `960ms`, range `814-1055ms`, `status=success`.                                       | Conteggi `lineupsRowsCount`, `statisticsRowsCount`, `playersCount`, `substitutionsCount` e formazioni home/away.                    | Confermare con cold/release-like prima di ottimizzare.                                                      | 🟢    |
+| MATCH-COMPLETED-BALL-COORDINATES   | Android emulator dev 2026-05-10 warm x3: median `1253ms`, range `1094-1339ms`, `status=empty`.                                       | Conteggi `coordinatePointsCount` e `shotsCount`; include `tableMissing` e filtro team corrente.                                     | Confermare con fixture che abbia coordinate complete prima di ottimizzare.                                  | 🟡    |
+| MATCH-UPCOMING-COMPARE             | Android emulator dev 2026-05-10 cold-smoke: `297ms`, `status=success`.                                                               | Conteggi per mode classic/statistics: `marketsCount`, `outcomesCount`, `statCardsCount`, `categoriesCount` e match giocati.         | Raccogliere warm x3 o release-like prima di ottimizzare.                                                    | 🟢    |
+| MATCH-UPCOMING-ANALYSIS            | Android emulator dev 2026-05-10 cold-smoke: `1007ms`, `status=success`.                                                              | Conteggi `homeMatchesCount`, `awayMatchesCount`, `availableStatsCount`, `comboOptionsCount` e mercato/statistica selezionati.       | Raccogliere warm x3 o release-like prima di ottimizzare.                                                    | 🟢    |
+| MATCH-UPCOMING-OFFICIALS           | Android emulator dev 2026-05-10 cold-smoke: `1142ms`, `status=success`.                                                              | Conteggi `officialsCount`, `homePlayersCount`, `awayPlayersCount`, `unavailablePlayersCount` e flag `isOfficialLineup`.             | Raccogliere warm x3 o release-like prima di ottimizzare.                                                    | 🟢    |
+| MATCH-UPCOMING-COMBINED-FORMATIONS | Android emulator dev 2026-05-10 cold-smoke: `1776ms`, `status=success`.                                                              | Conteggi `playersCount`, `homePlayersCount`, `awayPlayersCount`, `formationSectionsCount`, `statsReady` e `hasStatsData`.           | Raccogliere warm x3 o release-like prima di ottimizzare.                                                    | 🟢    |
 
 ## Template rapido per ogni sessione
 

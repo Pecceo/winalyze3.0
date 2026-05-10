@@ -5,6 +5,10 @@ import { Pressable, ScrollView, View } from 'react-native';
 
 import { getLocale } from '@/core/i18n';
 import { Text, useAppTheme } from '@/core/theme';
+import {
+  useMatchPerfOpen,
+  type MatchPerfStatus,
+} from '@/modules/match/performance/useMatchPerfOpen';
 import type { ClassicMarketKey } from '@/shared/markets/types';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
@@ -87,6 +91,32 @@ export function ClassicAnalysisView(props: ClassicAnalysisViewProps) {
     onChangeComboSegnaSide,
     lineOptions,
   } = usePreMatchClassicAnalysis(props);
+  const perfMetrics = useMemo(
+    () => ({
+      awayMatchesCount: awayMatches.length,
+      comboOptionsCount: comboMarketOptions.length + comboChanceMarketOptions.length,
+      homeMatchesCount: homeMatches.length,
+      marketFamily: 'classic',
+      marketsCount: MARKET_OPTIONS.length,
+      selectedMarket: market,
+    }),
+    [
+      awayMatches.length,
+      comboChanceMarketOptions.length,
+      comboMarketOptions.length,
+      homeMatches.length,
+      market,
+    ],
+  );
+  const perfStatus: MatchPerfStatus = errorMessage ? 'error' : isEmpty ? 'empty' : 'success';
+  useMatchPerfOpen({
+    analyticsEvent: 'Match.PreMatch.Analysis.Perf.Open',
+    loading,
+    metrics: perfMetrics,
+    resetKey: `${props.homeTeam.id}:${props.awayTeam.id}:${props.leagueId}:classic`,
+    scope: 'match.upcoming.analysis',
+    status: perfStatus,
+  });
 
   const chipButton = (
     id: string,

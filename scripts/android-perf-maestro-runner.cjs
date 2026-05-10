@@ -36,7 +36,9 @@ function printHelp() {
   console.log('  --post-flow-wait-ms    Extra logcat collection after the flow, default: 10000');
   console.log('');
   console.log('Log/report options:');
-  console.log('  --scope <name>         Log filter group, e.g. all, home, leagues, team-player');
+  console.log(
+    '  --scope <name>         Log filter group, e.g. all, home, leagues, team-player, match',
+  );
   console.log('  --module <name>        Override inferred module or flow name');
   console.log('  --run-type <type>      cold, warm, or unspecified');
   console.log('  --environment <name>   Report environment, default: android emulator');

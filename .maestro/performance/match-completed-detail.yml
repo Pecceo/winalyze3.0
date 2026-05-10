@@ -1,0 +1,90 @@
+appId: com.tempo.testtempo
+name: Performance Match Completed Detail
+tags:
+  - performance
+  - match
+  - completed
+---
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: screen.home.leagues
+    timeout: 30000
+- runFlow:
+    when:
+      visible: "Vuoi abilitare l'accesso biometrico?"
+    commands:
+      - tapOn: 'Non ora'
+- extendedWaitUntil:
+    visible:
+      id: screen.home.leagues
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: country-header-id-${MAESTRO_E2E_LEAGUE_COUNTRY_ID || E2E_LEAGUE_COUNTRY_ID}
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: country-header-id-${MAESTRO_E2E_LEAGUE_COUNTRY_ID || E2E_LEAGUE_COUNTRY_ID}
+- scrollUntilVisible:
+    element:
+      id: country-league-row-${MAESTRO_E2E_LEAGUE_ID || E2E_LEAGUE_ID}
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: country-league-row-${MAESTRO_E2E_LEAGUE_ID || E2E_LEAGUE_ID}
+- extendedWaitUntil:
+    visible:
+      id: screen.league.matchday
+    timeout: 30000
+- tapOn:
+    id: matchday.roundSelector
+- extendedWaitUntil:
+    visible:
+      id: matchday.roundDropdown
+    timeout: 10000
+- scrollUntilVisible:
+    element:
+      id: matchday.roundOption.${MAESTRO_E2E_COMPLETED_ROUND || E2E_COMPLETED_ROUND}
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: matchday.roundOption.${MAESTRO_E2E_COMPLETED_ROUND || E2E_COMPLETED_ROUND}
+- extendedWaitUntil:
+    visible:
+      id: screen.league.matchday
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: matchday.headerForMatch.${MAESTRO_E2E_COMPLETED_FIXTURE_ID || E2E_COMPLETED_FIXTURE_ID}
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: matchday.headerForMatch.${MAESTRO_E2E_COMPLETED_FIXTURE_ID || E2E_COMPLETED_FIXTURE_ID}
+- extendedWaitUntil:
+    visible:
+      id: matchday.card.${MAESTRO_E2E_COMPLETED_FIXTURE_ID || E2E_COMPLETED_FIXTURE_ID}
+    timeout: 10000
+- tapOn:
+    id: matchday.card.${MAESTRO_E2E_COMPLETED_FIXTURE_ID || E2E_COMPLETED_FIXTURE_ID}
+- extendedWaitUntil:
+    visible:
+      id: screen.match
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: 'Statistiche'
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: 'Formazioni'
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: 'Coordinate'
+    direction: RIGHT
+    timeout: 20000
+- tapOn: 'Coordinate'
+- waitForAnimationToEnd:
+    timeout: 5000

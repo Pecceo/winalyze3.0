@@ -10,6 +10,10 @@ import * as RN from 'react-native';
 import { track } from '@/core/analytics';
 import { isMatchCompletedFormationsEnabled } from '@/core/flags';
 import { useAppTheme } from '@/core/theme';
+import {
+  useMatchPerfOpen,
+  type MatchPerfStatus,
+} from '@/modules/match/performance/useMatchPerfOpen';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
 // Import componenti/moduli interni
@@ -78,21 +82,20 @@ export function MatchFormationsTabScreen({
   useEffect(() => {
     if (!enabled) track('Match.Completed.Formations.Disabled', { fixtureId });
   }, [enabled, fixtureId]);
-  if (!enabled)
-    return (
-      <AppErrorState
-        title={mf('disabled', 'Funzione temporaneamente disabilitata')}
-        testID="screen.match.formations.disabled"
-      />
-    );
 
   const formations = useMatchFormations({
+    enabled,
     fixtureId,
     homeTeamId: home.id,
     awayTeamId: away.id,
   });
 
-  const subs = useMatchSubstitutions({ fixtureId, homeTeamId: home.id, awayTeamId: away.id });
+  const subs = useMatchSubstitutions({
+    enabled,
+    fixtureId,
+    homeTeamId: home.id,
+    awayTeamId: away.id,
+  });
 
   const onPressPlayer = (id: string | number) => {
     const p = [...formations.playersHome, ...formations.playersAway].find(
@@ -139,6 +142,64 @@ export function MatchFormationsTabScreen({
       accurate_passes_percentage: row.accurate_passes_percentage,
     } as const;
   }, [playerStatsQ.data]);
+
+  const lineupsRowsCount = Array.isArray(formations.lineups) ? formations.lineups.length : 0;
+  const statisticsRowsCount = Array.isArray(formations.stats) ? formations.stats.length : 0;
+  const homePlayersCount = Array.isArray(formations.playersHome)
+    ? formations.playersHome.length
+    : 0;
+  const awayPlayersCount = Array.isArray(formations.playersAway)
+    ? formations.playersAway.length
+    : 0;
+  const substitutionsCount = Array.isArray(subs.all) ? subs.all.length : 0;
+  const visibleSubstitutionsCount = Array.isArray(subs.filtered) ? subs.filtered.length : 0;
+
+  const perfMetrics = useMemo(
+    () => ({
+      lineupsRowsCount,
+      statisticsRowsCount,
+      homePlayersCount,
+      awayPlayersCount,
+      playersCount: homePlayersCount + awayPlayersCount,
+      substitutionsCount,
+      visibleSubstitutionsCount,
+      homeFormation: formations.formationHome,
+      awayFormation: formations.formationAway,
+    }),
+    [
+      awayPlayersCount,
+      formations.formationAway,
+      formations.formationHome,
+      homePlayersCount,
+      lineupsRowsCount,
+      statisticsRowsCount,
+      substitutionsCount,
+      visibleSubstitutionsCount,
+    ],
+  );
+  const perfStatus: MatchPerfStatus = !enabled
+    ? 'disabled'
+    : formations.isError
+      ? 'error'
+      : homePlayersCount + awayPlayersCount + substitutionsCount > 0
+        ? 'success'
+        : 'empty';
+  useMatchPerfOpen({
+    analyticsEvent: 'Match.Completed.Formations.Perf.Open',
+    loading: enabled ? formations.isLoading || subs.isLoading : false,
+    metrics: perfMetrics,
+    resetKey: fixtureId,
+    scope: 'match.completed.formations',
+    status: perfStatus,
+  });
+
+  if (!enabled)
+    return (
+      <AppErrorState
+        title={mf('disabled', 'Funzione temporaneamente disabilitata')}
+        testID="screen.match.formations.disabled"
+      />
+    );
 
   return (
     <QueryState

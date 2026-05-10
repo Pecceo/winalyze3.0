@@ -12,6 +12,10 @@ import { track } from '@/core/analytics';
 import { getFlag, isMatchCompletedStatisticsEnabled } from '@/core/flags';
 import { logger } from '@/core/logger/logger';
 import { useAppTheme } from '@/core/theme';
+import {
+  useMatchPerfOpen,
+  type MatchPerfStatus,
+} from '@/modules/match/performance/useMatchPerfOpen';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
 // Import componenti/moduli interni
@@ -42,6 +46,29 @@ export function MatchStatisticsTabScreen({ fixtureId }: { fixtureId: string | nu
       enabled: isEnabled,
     },
   );
+  const perfMetrics = useMemo(
+    () => ({
+      statisticsRowsCount: stats.length,
+    }),
+    [stats.length],
+  );
+  const perfStatus: MatchPerfStatus = !isEnabled
+    ? 'disabled'
+    : isError || status === 'error'
+      ? 'error'
+      : status === 'success' || status === 'empty'
+        ? status
+        : stats.length > 0
+          ? 'success'
+          : 'empty';
+  useMatchPerfOpen({
+    analyticsEvent: 'Match.Completed.Statistics.Perf.Open',
+    loading: isEnabled ? isLoading : false,
+    metrics: perfMetrics,
+    resetKey: fixtureId,
+    scope: 'match.completed.statistics',
+    status: perfStatus,
+  });
 
   useEffect(() => {
     if (!isEnabled) {
@@ -66,15 +93,6 @@ export function MatchStatisticsTabScreen({ fixtureId }: { fixtureId: string | nu
       });
     }
   }, [fixtureId, isEnabled]);
-
-  if (!isEnabled) {
-    return (
-      <AppEmptyState
-        title={ms('empty', 'Nessuna statistica disponibile')}
-        testID="screen.match.statistics.disabled"
-      />
-    );
-  }
 
   // Effetti (useEffect)
   useEffect(() => {
@@ -111,6 +129,15 @@ export function MatchStatisticsTabScreen({ fixtureId }: { fixtureId: string | nu
       }) as const,
     [theme],
   );
+
+  if (!isEnabled) {
+    return (
+      <AppEmptyState
+        title={ms('empty', 'Nessuna statistica disponibile')}
+        testID="screen.match.statistics.disabled"
+      />
+    );
+  }
 
   // Render JSX
   return (

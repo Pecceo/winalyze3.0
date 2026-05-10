@@ -11,6 +11,10 @@ import { track } from '@/core/analytics';
 import { isMatchPreMatchOfficialsEnabled } from '@/core/flags';
 import { logger } from '@/core/logger/logger';
 import { useAppTheme } from '@/core/theme';
+import {
+  useMatchPerfOpen,
+  type MatchPerfStatus,
+} from '@/modules/match/performance/useMatchPerfOpen';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
 import { LoadingState } from '../components/LoadingState';
@@ -72,7 +76,7 @@ export function OfficialsTabScreen({ matchData, teams }: OfficialsTabScreenProps
     homeFormation,
     awayFormation,
     refetch: refetchFormations,
-  } = useOfficialFormations({ matchData, teams });
+  } = useOfficialFormations({ enabled, matchData, teams });
 
   const {
     loading: unavailableLoading,
@@ -83,6 +87,7 @@ export function OfficialsTabScreen({ matchData, teams }: OfficialsTabScreenProps
     away,
     refetch: refetchUnavailable,
   } = useUnavailablePlayers({
+    enabled,
     matchId: matchData.id,
     homeId: teams?.homeTeamId ?? matchData.home_team_id,
     awayId: teams?.awayTeamId ?? matchData.away_team_id,
@@ -106,15 +111,6 @@ export function OfficialsTabScreen({ matchData, teams }: OfficialsTabScreenProps
   const nonBlockingUnavailableError = !fatalError ? unavailableError : null;
   const isContentEmpty =
     !shouldShowInitialLoader && !fatalError && formationsIsEmpty && unavailableIsEmpty;
-
-  if (!enabled) {
-    return (
-      <AppEmptyState
-        title={of('disabled', 'Funzione temporaneamente disabilitata')}
-        testID="screen.match.officials.disabled"
-      />
-    );
-  }
   const onRetry = useCallback(() => {
     track('Match.PreMatch.Officials.Retry', { matchId: matchData.id });
     refetchFormations();
@@ -147,6 +143,40 @@ export function OfficialsTabScreen({ matchData, teams }: OfficialsTabScreenProps
     formationsHasData,
     unavailableHasData,
   ]);
+  const perfMetrics = useMemo(
+    () => ({
+      awayPlayersCount: awayPlayers.length,
+      homePlayersCount: homePlayers.length,
+      isOfficialLineup,
+      officialsCount: homePlayers.length + awayPlayers.length,
+      unavailablePlayersCount: (home?.length ?? 0) + (away?.length ?? 0),
+    }),
+    [away?.length, awayPlayers.length, home?.length, homePlayers.length, isOfficialLineup],
+  );
+  const perfStatus: MatchPerfStatus = !enabled
+    ? 'disabled'
+    : fatalError
+      ? 'error'
+      : isContentEmpty
+        ? 'empty'
+        : 'success';
+  useMatchPerfOpen({
+    analyticsEvent: 'Match.PreMatch.Officials.Perf.Open',
+    loading: enabled ? formationsLoading || unavailableLoading : false,
+    metrics: perfMetrics,
+    resetKey: matchData.id,
+    scope: 'match.upcoming.officials',
+    status: perfStatus,
+  });
+
+  if (!enabled) {
+    return (
+      <AppEmptyState
+        title={of('disabled', 'Funzione temporaneamente disabilitata')}
+        testID="screen.match.officials.disabled"
+      />
+    );
+  }
 
   return (
     <QueryState

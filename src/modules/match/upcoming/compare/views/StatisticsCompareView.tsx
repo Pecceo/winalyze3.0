@@ -6,6 +6,10 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { t } from '@/core/i18n';
 import { Text, useAppTheme } from '@/core/theme';
 import {
+  useMatchPerfOpen,
+  type MatchPerfStatus,
+} from '@/modules/match/performance/useMatchPerfOpen';
+import {
   COMPARE_BALL_POSSESSION_ICON,
   COMPARE_CORNERS_ICON,
   COMPARE_FOULS_ICON,
@@ -237,6 +241,32 @@ export function StatisticsCompareView(props: StatisticsCompareViewProps) {
 
     return base;
   }, [possessionCard, statCards]);
+  const perfMetrics = useMemo(
+    () => ({
+      awayMatchesPlayed: statsQuery.data?.awayStats.matches_played ?? null,
+      categoriesCount: categories.length,
+      hasPossession: Boolean(possessionCard),
+      homeMatchesPlayed: statsQuery.data?.homeStats.matches_played ?? null,
+      marketFamily: 'statistics',
+      statCardsCount: statCards.length,
+    }),
+    [
+      categories.length,
+      possessionCard,
+      statCards.length,
+      statsQuery.data?.awayStats.matches_played,
+      statsQuery.data?.homeStats.matches_played,
+    ],
+  );
+  const perfStatus: MatchPerfStatus = statsQuery.error ? 'error' : isEmpty ? 'empty' : 'success';
+  useMatchPerfOpen({
+    analyticsEvent: 'Match.PreMatch.Compare.Perf.Open',
+    loading,
+    metrics: perfMetrics,
+    resetKey: `${props.homeTeamId}:${props.awayTeamId}:${props.leagueId}:statistics`,
+    scope: 'match.upcoming.compare',
+    status: perfStatus,
+  });
 
   const [selectedIndex, setSelectedIndex] = useState(0);
 

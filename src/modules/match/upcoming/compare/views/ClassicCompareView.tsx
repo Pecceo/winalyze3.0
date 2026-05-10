@@ -6,6 +6,10 @@ import { t } from '@/core/i18n';
 import { logger } from '@/core/logger/logger';
 import { Text, useAppTheme } from '@/core/theme';
 import {
+  useMatchPerfOpen,
+  type MatchPerfStatus,
+} from '@/modules/match/performance/useMatchPerfOpen';
+import {
   buildPoissonMatrix,
   computeGoalModel,
   toPercent,
@@ -331,6 +335,39 @@ export function ClassicCompareView(props: ClassicCompareViewProps) {
       : selectedMarket === 'combo_chance'
         ? comboChanceOutcomes
         : outcomes;
+  const perfMetrics = useMemo(
+    () => ({
+      awayMatchesPlayed: statsQuery.data?.awayStats.matches_played ?? null,
+      hasHalfTimeCalibration: Boolean(calibrationQuery.data),
+      homeMatchesPlayed: statsQuery.data?.homeStats.matches_played ?? null,
+      marketFamily: 'classic',
+      marketsCount: MARKET_OPTIONS.length,
+      modelReady: Boolean(model),
+      outcomesCount: ringOutcomes.length,
+      selectedMarket,
+    }),
+    [
+      calibrationQuery.data,
+      model,
+      ringOutcomes.length,
+      selectedMarket,
+      statsQuery.data?.awayStats.matches_played,
+      statsQuery.data?.homeStats.matches_played,
+    ],
+  );
+  const perfStatus: MatchPerfStatus = statsQuery.error
+    ? 'error'
+    : !hasStats || !model
+      ? 'empty'
+      : 'success';
+  useMatchPerfOpen({
+    analyticsEvent: 'Match.PreMatch.Compare.Perf.Open',
+    loading: statsQuery.isLoading || statsQuery.isFetching,
+    metrics: perfMetrics,
+    resetKey: `${props.homeTeamId}:${props.awayTeamId}:${props.leagueId}:classic`,
+    scope: 'match.upcoming.compare',
+    status: perfStatus,
+  });
 
   const handlePrevMarket = () => {
     setIsComboMenuOpen(false);

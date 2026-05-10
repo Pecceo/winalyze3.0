@@ -8,6 +8,7 @@ import { track } from '@/core/analytics';
 import { isMatchPreMatchClassicMarketsEnabled, isMatchPreMatchCompareEnabled } from '@/core/flags';
 import { logger } from '@/core/logger/logger';
 import { useAppTheme } from '@/core/theme';
+import { useMatchPerfOpen } from '@/modules/match/performance/useMatchPerfOpen';
 import type { MarketFamily } from '@/shared/markets/types';
 import { AppEmptyState } from '@/shared/ui/states';
 
@@ -49,6 +50,24 @@ export function PreMatchCompareScreen(props: PreMatchCompareScreenProps) {
     homeTeam: props.homeTeam,
     awayTeam: props.awayTeam,
   };
+  const disabledPerfMetrics = useMemo(
+    () => ({
+      awayTeamId: props.awayTeamId,
+      homeTeamId: props.homeTeamId,
+      leagueId: props.leagueId,
+      marketFamily: requestedFamily,
+    }),
+    [props.awayTeamId, props.homeTeamId, props.leagueId, requestedFamily],
+  );
+  useMatchPerfOpen({
+    analyticsEvent: 'Match.PreMatch.Compare.Perf.Open',
+    enabled: !compareEnabled,
+    loading: false,
+    metrics: disabledPerfMetrics,
+    resetKey: `${props.homeTeamId}:${props.awayTeamId}:${props.leagueId}:${requestedFamily}`,
+    scope: 'match.upcoming.compare',
+    status: 'disabled',
+  });
 
   useEffect(() => {
     if (!compareEnabled) {

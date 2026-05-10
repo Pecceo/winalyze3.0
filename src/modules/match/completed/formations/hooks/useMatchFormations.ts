@@ -40,21 +40,22 @@ export function useMatchFormations(params: {
   fixtureId: string | number;
   homeTeamId: string | number;
   awayTeamId: string | number;
+  enabled?: boolean;
 }) {
-  const { fixtureId, homeTeamId, awayTeamId } = params;
-  const enabled = Boolean(fixtureId);
+  const { enabled = true, fixtureId, homeTeamId, awayTeamId } = params;
+  const queryEnabled = Boolean(enabled && fixtureId);
   const staleTime = 6 * 60 * 60 * 1000; // 6h
   const gcTime = 24 * 60 * 60 * 1000; // 24h
 
   useEffect(() => {
-    if (!enabled) return;
+    if (!queryEnabled) return;
     track('Match.Completed.Formations.Opened', { fixtureId });
-  }, [enabled, fixtureId]);
+  }, [fixtureId, queryEnabled]);
 
   const lineupsQ = useQuery<TLineupRow[], QueryError>({
     queryKey: formationsKeys.lineups(fixtureId),
     queryFn: ({ signal }: { signal?: AbortSignal }) => getLineups(fixtureId, signal),
-    enabled,
+    enabled: queryEnabled,
     staleTime,
     gcTime,
     refetchOnWindowFocus: false,
@@ -65,7 +66,7 @@ export function useMatchFormations(params: {
     queryKey: formationsKeys.playerStats(fixtureId, 'all'),
     queryFn: ({ signal }: { signal?: AbortSignal }) =>
       getPlayerMatchStats(fixtureId, undefined, signal),
-    enabled,
+    enabled: queryEnabled,
     staleTime,
     gcTime,
     refetchOnWindowFocus: false,
@@ -74,7 +75,7 @@ export function useMatchFormations(params: {
   const goalsQ = useQuery<TGoalEventRow[], QueryError>({
     queryKey: formationsKeys.goals(fixtureId),
     queryFn: ({ signal }: { signal?: AbortSignal }) => getGoalEvents(fixtureId, signal),
-    enabled,
+    enabled: queryEnabled,
     staleTime,
     gcTime,
     refetchOnWindowFocus: false,
@@ -83,7 +84,7 @@ export function useMatchFormations(params: {
   const cardsQ = useQuery<TCardEventRow[], QueryError>({
     queryKey: formationsKeys.cards(fixtureId),
     queryFn: ({ signal }: { signal?: AbortSignal }) => getCardEvents(fixtureId, signal),
-    enabled,
+    enabled: queryEnabled,
     staleTime,
     gcTime,
     refetchOnWindowFocus: false,

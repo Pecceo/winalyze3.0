@@ -11,6 +11,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { track } from '@/core/analytics';
 import { isMatchPreMatchCombinedFormationsEnabled } from '@/core/flags';
 import { useAppTheme } from '@/core/theme';
+import {
+  useMatchPerfOpen,
+  type MatchPerfStatus,
+} from '@/modules/match/performance/useMatchPerfOpen';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
 import { ControlCard, Field, LoadingState } from '../components';
@@ -59,11 +63,37 @@ export const CombinedFormationsScreen: React.FC<CombinedFormationsScreenProps> =
     hasStatsData,
     isEmpty,
     statsReady,
-  } = useCombinedFormations({ matchData });
+  } = useCombinedFormations({ enabled, matchData });
 
   useEffect(() => {
     track('Match.PreMatch.Combined.Opened', { matchId: matchData.id });
   }, [matchData.id]);
+  const perfMetrics = useMemo(
+    () => ({
+      awayPlayersCount: awayPlayers.length,
+      formationSectionsCount: Number(homePlayers.length > 0) + Number(awayPlayers.length > 0),
+      hasStatsData,
+      homePlayersCount: homePlayers.length,
+      playersCount: homePlayers.length + awayPlayers.length,
+      statsReady,
+    }),
+    [awayPlayers.length, hasStatsData, homePlayers.length, statsReady],
+  );
+  const perfStatus: MatchPerfStatus = !enabled
+    ? 'disabled'
+    : error
+      ? 'error'
+      : isEmpty || !hasData
+        ? 'empty'
+        : 'success';
+  useMatchPerfOpen({
+    analyticsEvent: 'Match.PreMatch.CombinedFormations.Perf.Open',
+    loading: enabled ? loading : false,
+    metrics: perfMetrics,
+    resetKey: matchData.id,
+    scope: 'match.upcoming.combinedFormations',
+    status: perfStatus,
+  });
 
   if (!enabled) {
     return (

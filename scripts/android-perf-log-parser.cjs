@@ -36,6 +36,15 @@ const PERF_LOG_FILTER_GROUPS = {
     'Player.Synopsis.Perf.Open',
     'Player.Statistics.Perf.Open',
     'Player.Form.Perf.Open',
+    'match.',
+    'Match.Completed.Events.Perf.Open',
+    'Match.Completed.Statistics.Perf.Open',
+    'Match.Completed.Formations.Perf.Open',
+    'Match.Completed.BallCoordinates.Perf.Open',
+    'Match.PreMatch.Compare.Perf.Open',
+    'Match.PreMatch.Analysis.Perf.Open',
+    'Match.PreMatch.Officials.Perf.Open',
+    'Match.PreMatch.CombinedFormations.Perf.Open',
   ],
   home: [
     'perf:tti',
@@ -74,6 +83,29 @@ const PERF_LOG_FILTER_GROUPS = {
   'player-statistics': ['player.statistics', 'Player.Statistics.Perf.Open'],
   'player-form': ['player.form', 'Player.Form.Perf.Open'],
   'team-player': ['team.', 'Team.', 'player.', 'Player.'],
+  match: ['match.', 'Match.Completed.', 'Match.PreMatch.'],
+  'match-completed': ['match.completed.', 'Match.Completed.'],
+  'match-completed-events': ['match.completed.events', 'Match.Completed.Events.Perf.Open'],
+  'match-completed-statistics': [
+    'match.completed.statistics',
+    'Match.Completed.Statistics.Perf.Open',
+  ],
+  'match-completed-formations': [
+    'match.completed.formations',
+    'Match.Completed.Formations.Perf.Open',
+  ],
+  'match-completed-coordinates': [
+    'match.completed.coordinates',
+    'Match.Completed.BallCoordinates.Perf.Open',
+  ],
+  'match-upcoming': ['match.upcoming.', 'Match.PreMatch.'],
+  'match-upcoming-compare': ['match.upcoming.compare', 'Match.PreMatch.Compare.Perf.Open'],
+  'match-upcoming-analysis': ['match.upcoming.analysis', 'Match.PreMatch.Analysis.Perf.Open'],
+  'match-upcoming-officials': ['match.upcoming.officials', 'Match.PreMatch.Officials.Perf.Open'],
+  'match-upcoming-combined-formations': [
+    'match.upcoming.combinedFormations',
+    'Match.PreMatch.CombinedFormations.Perf.Open',
+  ],
 };
 
 const KNOWN_MODULE_HINTS = [
@@ -121,6 +153,22 @@ const KNOWN_MODULE_HINTS = [
   ['Player.Statistics.Perf.Open', 'player.statistics'],
   ['player.form', 'player.form'],
   ['Player.Form.Perf.Open', 'player.form'],
+  ['match.completed.events', 'match.completed.events'],
+  ['Match.Completed.Events.Perf.Open', 'match.completed.events'],
+  ['match.completed.statistics', 'match.completed.statistics'],
+  ['Match.Completed.Statistics.Perf.Open', 'match.completed.statistics'],
+  ['match.completed.formations', 'match.completed.formations'],
+  ['Match.Completed.Formations.Perf.Open', 'match.completed.formations'],
+  ['match.completed.coordinates', 'match.completed.coordinates'],
+  ['Match.Completed.BallCoordinates.Perf.Open', 'match.completed.coordinates'],
+  ['match.upcoming.compare', 'match.upcoming.compare'],
+  ['Match.PreMatch.Compare.Perf.Open', 'match.upcoming.compare'],
+  ['match.upcoming.analysis', 'match.upcoming.analysis'],
+  ['Match.PreMatch.Analysis.Perf.Open', 'match.upcoming.analysis'],
+  ['match.upcoming.officials', 'match.upcoming.officials'],
+  ['Match.PreMatch.Officials.Perf.Open', 'match.upcoming.officials'],
+  ['match.upcoming.combinedFormations', 'match.upcoming.combinedFormations'],
+  ['Match.PreMatch.CombinedFormations.Perf.Open', 'match.upcoming.combinedFormations'],
 ];
 
 const PRIMARY_METRIC_CANDIDATES = ['openMs', 'ttiMs', 'durationMs'];

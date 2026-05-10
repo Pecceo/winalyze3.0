@@ -5,6 +5,10 @@ import SvgBase, { Line as SvgLine } from 'react-native-svg';
 
 import { t } from '@/core/i18n';
 import { Text, useAppTheme } from '@/core/theme';
+import {
+  useMatchPerfOpen,
+  type MatchPerfStatus,
+} from '@/modules/match/performance/useMatchPerfOpen';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
 import { AnalysisModeChips } from '../components/AnalysisModeChips';
@@ -66,6 +70,32 @@ export function StatisticsAnalysisView(props: StatisticsAnalysisViewProps) {
     onAdjustLinea,
     isEmpty,
   } = usePreMatchAnalysis(props);
+  const perfMetrics = useMemo(
+    () => ({
+      analysisMode,
+      availableStatsCount: availableStatButtons.length,
+      awayMatchesCount: filteredAwayMatches.length,
+      homeMatchesCount: filteredHomeMatches.length,
+      marketFamily: 'statistics',
+      selectedStat,
+    }),
+    [
+      analysisMode,
+      availableStatButtons.length,
+      filteredAwayMatches.length,
+      filteredHomeMatches.length,
+      selectedStat,
+    ],
+  );
+  const perfStatus: MatchPerfStatus = errorMessage ? 'error' : isEmpty ? 'empty' : 'success';
+  useMatchPerfOpen({
+    analyticsEvent: 'Match.PreMatch.Analysis.Perf.Open',
+    loading,
+    metrics: perfMetrics,
+    resetKey: `${props.homeTeam.id}:${props.awayTeam.id}:${props.leagueId}:statistics`,
+    scope: 'match.upcoming.analysis',
+    status: perfStatus,
+  });
 
   const isLineMode = analysisMode === 'U/O Squadra' || analysisMode === 'U/O Partita';
   const toSummaryData = (summary: typeof homeSummary): SummaryData => {

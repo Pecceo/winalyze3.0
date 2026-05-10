@@ -7,15 +7,17 @@ tags:
 ---
 - stopApp
 - launchApp
-- extendedWaitUntil:
-    visible:
-      id: screen.home.leagues
-    timeout: 30000
 - runFlow:
     when:
       visible: "Vuoi abilitare l'accesso biometrico?"
     commands:
       - tapOn: 'Non ora'
+- extendedWaitUntil:
+    visible:
+      id: tab.home.leagues
+    timeout: 30000
+- tapOn:
+    id: tab.home.leagues
 - extendedWaitUntil:
     visible:
       id: screen.home.leagues
@@ -77,9 +79,10 @@ tags:
     visible:
       id: screen.league.teams
     timeout: 30000
-- extendedWaitUntil:
-    visible:
-      id: team-hero-${MAESTRO_E2E_OPPONENT_TEAM_ID || E2E_OPPONENT_TEAM_ID}
+- scrollUntilVisible:
+    element:
+      id: team-thumb-${MAESTRO_E2E_OPPONENT_TEAM_ID || E2E_OPPONENT_TEAM_ID}
+    direction: RIGHT
     timeout: 30000
 
 - scrollUntilVisible:
@@ -125,15 +128,30 @@ tags:
     visible:
       id: screen.league.quotes
     timeout: 30000
-- extendedWaitUntil:
-    visible:
+- scrollUntilVisible:
+    element:
+      id: card-match
+    direction: UP
+    timeout: 10000
+- tapOn:
+    id: card-match
+- scrollUntilVisible:
+    element:
       id: match-${MAESTRO_E2E_QUOTES_FIXTURE_ID || E2E_QUOTES_FIXTURE_ID}
+    direction: DOWN
     timeout: 30000
 - tapOn:
     id: match-${MAESTRO_E2E_QUOTES_FIXTURE_ID || E2E_QUOTES_FIXTURE_ID}
+- scrollUntilVisible:
+    element:
+      id: card-category
+    direction: UP
+    timeout: 10000
+- tapOn:
+    id: card-category
 - extendedWaitUntil:
     visible:
-      id: card-category
+      id: category-Partita
     timeout: 10000
 - tapOn:
     id: category-Partita
@@ -145,7 +163,11 @@ tags:
     element:
       id: market-${MAESTRO_E2E_QUOTES_MARKET_ID || E2E_QUOTES_MARKET_ID}
     direction: DOWN
-    timeout: 20000
+    visibilityPercentage: 1
+    waitToSettleTimeoutMs: 1000
+    centerElement: false
+    speed: 80
+    timeout: 30000
 - tapOn:
     id: market-${MAESTRO_E2E_QUOTES_MARKET_ID || E2E_QUOTES_MARKET_ID}
 - extendedWaitUntil:

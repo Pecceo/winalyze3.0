@@ -60,3 +60,87 @@ Aggiungere telemetria e flow performance per match completed/upcoming, separando
 ## Completion rule
 
 Questo bundle e' completo solo quando il dominio match ha una prima copertura performance automatizzabile o un blocco dati/ambiente chiaramente documentato.
+
+## Chiusura BUNDLE-53 - 2026-05-09
+
+Il bundle chiude la prima copertura performance automatizzabile del dominio
+Match senza introdurre ottimizzazioni:
+
+- aggiunto hook condiviso `useMatchPerfOpen` per emettere
+  `perf:open:summary` con `status=success|empty|error|disabled`;
+- aggiunta telemetria sui moduli completed: events, statistics, formations e
+  ball coordinates;
+- aggiunta telemetria sui moduli upcoming: compare, analysis, officials e
+  combined formations;
+- estesi parser, logcat helper, report e runner Maestro con scope `match`,
+  `match-completed`, `match-upcoming` e scope per singola superficie;
+- aggiunti script `android:logs:perf:match*` in `package.json`;
+- aggiunti i flow `.maestro/performance/match-completed-detail.yml` e
+  `.maestro/performance/match-upcoming-detail.yml`;
+- aggiornati `docs/Performance.md`, `docs/Android_Performance_Workflow.md` e
+  la roadmap performance.
+
+Metriche principali coperte:
+
+- completed events: `eventsCount`, `visibleEventsCount`, conteggi per periodo e
+  `sectionsCount`;
+- completed statistics: `statisticsRowsCount`;
+- completed formations: `lineupsRowsCount`, `statisticsRowsCount`,
+  `playersCount`, `substitutionsCount` e formazioni home/away;
+- completed coordinates: `coordinatePointsCount`, `shotsCount`, `tableMissing`
+  e `teamFilter`;
+- upcoming compare/analysis: mode mercato/statistiche, conteggi match e
+  conteggi card/outcome/categorie;
+- upcoming officials: `officialsCount`, conteggi player, unavailable player e
+  `isOfficialLineup`;
+- upcoming combined formations: conteggi player/sections e readiness stats.
+
+Validazioni locali eseguite:
+
+- `node --check scripts/android-logcat-perf.cjs`
+- `node --check scripts/android-perf-log-parser.cjs`
+- `node --check scripts/android-perf-report.cjs`
+- `node --check scripts/android-perf-maestro-runner.cjs`
+- `node --test scripts/android-perf-log-parser.test.cjs`
+- `npx jest --config jest.config.cjs --runInBand src/modules/match/performance/__tests__/useMatchPerfOpen.test.ts`
+- `npx eslint` sui file runtime match toccati
+- `npm run module:test -- match-completed-events`
+- `npm run module:test -- match-completed-statistics`
+- `npm run module:test -- match-completed-formations`
+- `npm run module:test -- match-completed-ball-coordinates`
+- `npm run module:test -- match-upcoming-compare`
+- `npm run module:test -- match-upcoming-analysis`
+- `npm run module:test -- match-upcoming-officials`
+- `npm run module:test -- match-upcoming-combined-formations`
+- `npm run android:perf:report -- --help`
+- `npm run android:perf:maestro -- --help`
+- `npm run android:perf:maestro -- --flow .maestro/performance/match-upcoming-detail.yml --scope match-upcoming --run-type warm --dry-run`
+- `npm run android:perf:maestro -- --flow .maestro/performance/match-completed-detail.yml --scope match-completed --run-type warm --dry-run`
+- `node scripts/android-perf-report.cjs --input - --scope match --run-type warm`
+  con log sintetici completed/upcoming.
+
+Aggiornamento validazione reale - 2026-05-10:
+
+- con emulator `detox_api35`, app `com.tempo.testtempo` e Maestro CLI locale
+  via `--maestro-bin`, sono stati generati report reali sotto
+  `.tmp/performance/baseline-51-52-53/`;
+- `.maestro/performance/match-completed-detail.yml` e' stato eseguito in tre
+  warm run: mediane events `411ms`, statistics `500ms`, formations `960ms`,
+  coordinates `1253ms` (`status=empty`);
+- `.maestro/performance/match-upcoming-detail.yml` e' stato eseguito in
+  cold-smoke: compare `297ms`, analysis `1007ms`, officials `1142ms`,
+  combined formations `1776ms`;
+- i report sono baseline dev/cached-path, non release-like.
+
+Nota ambiente residua:
+
+- `maestro` non e' ancora nel `PATH` locale (`Get-Command maestro` non
+  restituisce un binario), ma il runner puo' eseguire la prova reale passando
+  il binario esplicito con `--maestro-bin`.
+
+Nota di validazione extra:
+
+- `npm run module:typecheck -- match-completed-events` si ferma su
+  dichiarazioni asset PNG gia esistenti in `src/shared/assets/images.ts`,
+  fuori dagli `Allowed files` di questo bundle. Il bundle non modifica quel
+  contratto condiviso.

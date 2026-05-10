@@ -16,10 +16,12 @@ export type UseBallCoordinatesParams = {
   fixtureId: string | number;
   homeTeamId: string | number;
   awayTeamId: string | number;
+  enabled?: boolean;
   initialFilter?: TeamFilter;
 };
 
 export function useBallCoordinates({
+  enabled = true,
   fixtureId,
   homeTeamId,
   awayTeamId,
@@ -34,9 +36,15 @@ export function useBallCoordinates({
     return true;
   };
 
-  const queryEnabled = hasValue(fixtureId) && hasValue(homeTeamId) && hasValue(awayTeamId);
+  const queryEnabled =
+    enabled && hasValue(fixtureId) && hasValue(homeTeamId) && hasValue(awayTeamId);
 
-  const { data, isLoading: queryLoading, isError: queryError, refetch } = useQuery<BallCoordinatesResult>({
+  const {
+    data,
+    isLoading: queryLoading,
+    isError: queryError,
+    refetch,
+  } = useQuery<BallCoordinatesResult>({
     queryKey: queryKeys.matchCompletedBallCoordinates(fixtureId),
     queryFn: ({ signal }: { signal: AbortSignal }) => getBallCoordinates(fixtureId, signal),
     enabled: queryEnabled,
@@ -65,11 +73,15 @@ export function useBallCoordinates({
   const shots = useMemo<BallCoordinateShot[]>(() => {
     if (!queryEnabled) return [];
 
-    const validShots = shotsAll.filter((shot: BallCoordinateShot | null | undefined): shot is BallCoordinateShot & { time: number } => {
-      if (!shot) return false;
-      if (String(shot.team_id ?? '') !== teamId) return false;
-      return typeof shot.time === 'number' && Number.isFinite(shot.time);
-    });
+    const validShots = shotsAll.filter(
+      (
+        shot: BallCoordinateShot | null | undefined,
+      ): shot is BallCoordinateShot & { time: number } => {
+        if (!shot) return false;
+        if (String(shot.team_id ?? '') !== teamId) return false;
+        return typeof shot.time === 'number' && Number.isFinite(shot.time);
+      },
+    );
 
     return [...validShots].sort((a, b) => a.time - b.time);
   }, [shotsAll, teamId, queryEnabled]);

@@ -26,7 +26,7 @@ function printHelp() {
     '  --stream              Read live adb logcat until Ctrl+C, --duration-ms, or --max-records',
   );
   console.log(
-    '  --scope <name>        Filter group for live logcat, e.g. all, home, leagues, team-player',
+    '  --scope <name>        Filter group for live logcat, e.g. all, home, leagues, team-player, match',
   );
   console.log('  --clear               Clear adb logcat before --stream collection');
   console.log('  --duration-ms <ms>    Stop --stream collection after the given duration');

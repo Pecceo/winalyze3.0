@@ -58,3 +58,85 @@ Eseguire un pilot controllato Flashlight + Maestro su pochi flussi importanti, p
 ## Completion rule
 
 Questo bundle e' completo solo quando sappiamo, con prova locale o blocco esplicito, se Flashlight e' utile e sostenibile per WinAlyze in modalita release-like.
+
+## Avanzamento BUNDLE-54 - 2026-05-10
+
+Decisione operativa:
+
+- usare Flashlight solo come pilot manuale release-like, non come gate CI;
+- misurare prima uno o due flow stabili, partendo da Duels warm e poi Today
+  cold/warm o un flow leagues pesante;
+- mantenere i log app-specific `perf:*:summary` come metrica principale di
+  readiness e usare Flashlight per CPU, memoria, FPS e jank;
+- salvare artifact locali solo sotto `.tmp/performance/flashlight/**`.
+
+Tooling aggiunto:
+
+- `scripts/android-perf-flashlight-runner.cjs`;
+- `scripts/android-perf-flashlight-runner.test.cjs`;
+- script npm `android:perf:flashlight`.
+
+Il runner costruisce un comando `flashlight test` con il flow Maestro come
+`testCommand` indiretto. Ogni iterazione invoca il runner Maestro performance
+gia' esistente, quindi se i marker `perf:*:summary` non sono leggibili il run
+fallisce invece di produrre una baseline ambigua.
+
+Comando pilot warm consigliato, con setup autenticato fuori dalla finestra
+misurata:
+
+```powershell
+npm run android:perf:flashlight -- --setup-flow .maestro/performance/setup-authenticated-home.yml --flow .maestro/performance/homepage-duels.yml --scope duels --module homepage.duels --run-type warm --duration-ms 15000 --iteration-count 3 --out-dir .tmp/performance/flashlight/duels-warm-auth
+```
+
+Comando pilot cold con login fuori dalla finestra misurata:
+
+```powershell
+npm run android:perf:flashlight -- --setup-flow .maestro/performance/setup-authenticated-home.yml --flow .maestro/performance/homepage-today.yml --scope today --module homepage.today --run-type cold --duration-ms 15000 --iteration-count 3 --out-dir .tmp/performance/flashlight/today-cold
+```
+
+Esito pilot locale dopo installazione CLI:
+
+- `flashlight --help`, `maestro --help` e `npm run android:doctor` rispondono;
+- lo smoke del setup autenticato arriva a `screen.home.leagues`;
+- il pilot Duels con `--setup-flow` guida correttamente il flow Maestro fino a
+  `duelsTeams.scroll`;
+- Flashlight genera un JSON degradato in
+  `.tmp/performance/flashlight/duels-warm-auth/homepage-duels-warm-20260510T100946Z-flashlight-results.json`;
+- il runner genera i report app-specific per iterazione, ma ognuno contiene
+  `Parsed records: 0` perche' in modalita release-like i marker
+  `perf:*:summary` passano da `logger.info`, che non scrive su console quando
+  `isProd` e' vero.
+
+Blocco locale corrente:
+
+- il toolchain Flashlight + Maestro funziona;
+- la build/variante release-like installata non espone i marker app-specific
+  necessari a validare la readiness;
+- il pilot resta bloccato finche' non esiste una variante release-like
+  osservabile per i soli marker performance, oppure una decisione esplicita su
+  un canale log alternativo non sensibile.
+
+Raccomandazione:
+
+- rimandare l'estensione Flashlight finche' un pilot locale release-like produce
+  sia JSON Flashlight sia report app-specific con almeno un record parseabile;
+- non ottimizzare runtime sulla base del solo primo report Flashlight;
+- tenere Flashlight come profiling manuale finche' non ci sono almeno due run
+  locali coerenti sullo stesso flow.
+
+Validazioni locali eseguite:
+
+```powershell
+node --check scripts\android-perf-flashlight-runner.cjs
+node --test scripts\android-perf-flashlight-runner.test.cjs
+npm run android:perf:flashlight -- --help
+npm run android:perf:flashlight -- --flow .maestro/performance/homepage-duels.yml --scope duels --module homepage.duels --run-type warm --duration-ms 10000 --iteration-count 2 --out-dir .tmp/performance/flashlight/dry-run-duels --dry-run
+npm run android:perf:flashlight -- --flow .maestro/performance/homepage-duels.yml --scope duels --module homepage.duels --run-type warm --duration-ms 10000 --iteration-count 1 --out-dir .tmp/performance/flashlight/local-block-duels-2
+flashlight --help
+maestro --help
+npm run android:doctor
+maestro --no-ansi check-syntax .maestro/performance/homepage-duels.yml
+maestro --no-ansi check-syntax .maestro/performance/setup-authenticated-home.yml
+node scripts/android-perf-flashlight-runner.cjs --run-maestro-setup --setup-flow .maestro/performance/setup-authenticated-home.yml --maestro-bin maestro
+npm run android:perf:flashlight -- --setup-flow .maestro/performance/setup-authenticated-home.yml --flow .maestro/performance/homepage-duels.yml --scope duels --module homepage.duels --run-type warm --duration-ms 15000 --iteration-count 3 --out-dir .tmp/performance/flashlight/duels-warm-auth
+```

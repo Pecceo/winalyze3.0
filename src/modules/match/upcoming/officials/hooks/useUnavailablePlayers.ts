@@ -15,6 +15,7 @@ import { useUnavailablePlayersQuery } from '../services/queries';
 import type { UnavailablePlayer } from '../types';
 
 type UseUnavailablePlayersParams = {
+  enabled?: boolean;
   matchId?: string | number | null;
   homeId: string | number;
   awayId: string | number;
@@ -23,19 +24,27 @@ type UseUnavailablePlayersParams = {
 // Nome e ruolo: useUnavailablePlayers — split assenti per squadra con caching query.
 // Quando viene usato: tab Officials del pre-match.
 // Note tecniche: usa TanStack Query, tracking di esiti (success/empty/error).
-export function useUnavailablePlayers({ matchId, homeId, awayId }: UseUnavailablePlayersParams) {
-  const hasMatchId = matchId !== null && matchId !== undefined;
+export function useUnavailablePlayers({
+  enabled = true,
+  matchId,
+  homeId,
+  awayId,
+}: UseUnavailablePlayersParams) {
+  const hasMatchId = enabled && matchId !== null && matchId !== undefined;
   const mounted = useRef(true);
   const loadStartRef = useRef<number | null>(hasMatchId ? Date.now() : null);
-  useEffect(() => () => {
-    mounted.current = false;
-  }, []);
+  useEffect(
+    () => () => {
+      mounted.current = false;
+    },
+    [],
+  );
   useEffect(() => {
     loadStartRef.current = hasMatchId ? Date.now() : null;
   }, [hasMatchId, matchId]);
 
   const query = useUnavailablePlayersQuery(matchId, { enabled: hasMatchId });
-  const data = hasMatchId ? query.data ?? [] : [];
+  const data = hasMatchId ? (query.data ?? []) : [];
 
   const split = useMemo(() => {
     const hs: UnavailablePlayer[] = [];
@@ -126,13 +135,19 @@ export function useUnavailablePlayers({ matchId, homeId, awayId }: UseUnavailabl
     if (!hasMatchId || loading) return;
     if (loadStartRef.current === null) return;
     const durationMs = Date.now() - loadStartRef.current;
-    track('Match.PreMatch.Officials.Unavailable.LoadTime', { matchId, durationMs, hasData, isEmpty, isError });
+    track('Match.PreMatch.Officials.Unavailable.LoadTime', {
+      matchId,
+      durationMs,
+      hasData,
+      isEmpty,
+      isError,
+    });
     loadStartRef.current = null;
   }, [hasMatchId, loading, hasData, isEmpty, isError, matchId]);
 
   return {
     loading,
-    error: hasMatchId ? query.error?.message ?? null : null,
+    error: hasMatchId ? (query.error?.message ?? null) : null,
     hasData,
     isEmpty,
     home: split.home,

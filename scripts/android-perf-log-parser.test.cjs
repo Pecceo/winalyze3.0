@@ -131,3 +131,29 @@ test('infers team and player modules and exposes dedicated logcat scopes', () =>
   assert.ok(PERF_LOG_FILTER_GROUPS.player.includes('player.'));
   assert.deepEqual(PERF_LOG_FILTER_GROUPS['team-player'], ['team.', 'Team.', 'player.', 'Player.']);
 });
+
+test('infers match modules and exposes completed/upcoming logcat scopes', () => {
+  const records = parsePerformanceLogText(
+    [
+      'match.completed.events perf:open:summary openMs=812 eventsCount=22 sectionsCount=2 status=success',
+      'Match.PreMatch.Officials.Perf.Open perf:open:summary openMs=430 officialsCount=22 unavailablePlayersCount=3 status=success',
+    ].join('\n'),
+    { runType: 'warm' },
+  );
+
+  assert.equal(records.length, 2);
+  assert.equal(records[0].module, 'match.completed.events');
+  assert.equal(records[0].fields.eventsCount, 22);
+  assert.equal(records[1].module, 'match.upcoming.officials');
+  assert.equal(records[1].fields.officialsCount, 22);
+  assert.deepEqual(PERF_LOG_FILTER_GROUPS['match-completed-events'], [
+    'match.completed.events',
+    'Match.Completed.Events.Perf.Open',
+  ]);
+  assert.deepEqual(PERF_LOG_FILTER_GROUPS['match-upcoming-officials'], [
+    'match.upcoming.officials',
+    'Match.PreMatch.Officials.Perf.Open',
+  ]);
+  assert.ok(PERF_LOG_FILTER_GROUPS.match.includes('match.'));
+  assert.ok(PERF_LOG_FILTER_GROUPS['match-upcoming'].includes('Match.PreMatch.'));
+});

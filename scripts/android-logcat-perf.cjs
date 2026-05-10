@@ -8,7 +8,7 @@ const { PERF_LOG_FILTER_GROUPS } = require('./android-perf-log-parser.cjs');
 
 function printHelp() {
   console.log(
-    'Usage: node scripts/android-logcat-perf.cjs [all|home|today|duels|price|account|leagues|team|player|team-player] [--clear]',
+    'Usage: node scripts/android-logcat-perf.cjs [all|home|today|duels|price|account|leagues|team|player|team-player|match] [--clear]',
   );
   console.log('');
   console.log('Examples:');
@@ -19,6 +19,7 @@ function printHelp() {
   console.log('  node scripts/android-logcat-perf.cjs team --clear');
   console.log('  node scripts/android-logcat-perf.cjs player --clear');
   console.log('  node scripts/android-logcat-perf.cjs team-player --clear');
+  console.log('  node scripts/android-logcat-perf.cjs match --clear');
 }
 
 function clearLogcat(adbPath) {

@@ -211,6 +211,17 @@ npm run android:logs:perf:player
 npm run android:logs:perf:player:synopsis
 npm run android:logs:perf:player:statistics
 npm run android:logs:perf:player:form
+npm run android:logs:perf:match
+npm run android:logs:perf:match:completed
+npm run android:logs:perf:match:completed:events
+npm run android:logs:perf:match:completed:statistics
+npm run android:logs:perf:match:completed:formations
+npm run android:logs:perf:match:completed:coordinates
+npm run android:logs:perf:match:upcoming
+npm run android:logs:perf:match:upcoming:compare
+npm run android:logs:perf:match:upcoming:analysis
+npm run android:logs:perf:match:upcoming:officials
+npm run android:logs:perf:match:upcoming:combined-formations
 ```
 
 Se vuoi partire da log puliti:
@@ -219,6 +230,7 @@ Se vuoi partire da log puliti:
 node ./scripts/android-logcat-perf.cjs all --clear
 node ./scripts/android-logcat-perf.cjs leagues --clear
 node ./scripts/android-logcat-perf.cjs team-player --clear
+node ./scripts/android-logcat-perf.cjs match --clear
 ```
 
 Puoi anche usare uno scope specifico:
@@ -227,6 +239,8 @@ Puoi anche usare uno scope specifico:
 node ./scripts/android-logcat-perf.cjs duels --clear
 node ./scripts/android-logcat-perf.cjs price --clear
 node ./scripts/android-logcat-perf.cjs account --clear
+node ./scripts/android-logcat-perf.cjs match-completed --clear
+node ./scripts/android-logcat-perf.cjs match-upcoming --clear
 ```
 
 ### Report performance automatico
@@ -364,6 +378,102 @@ npm run android:perf:maestro -- --setup-flow .maestro/performance/setup-authenti
 Il report `--scope team-player` raggruppa automaticamente
 `team.overview`, `team.matches`, `team.statistics`, `team.roster`,
 `team.formations`, `player.synopsis`, `player.statistics` e `player.form`.
+
+### Runner Maestro performance match
+
+Da BUNDLE-53 esistono flow performance dedicati al dominio Match:
+
+- `.maestro/performance/match-completed-detail.yml`
+- `.maestro/performance/match-upcoming-detail.yml`
+
+I flow usano gli stessi selector e dati E2E dei P0 match, ma restano separati
+dai release gate. Il flow completed apre un fixture completato e visita
+Events, Statistics, Formations e Ball Coordinates. Il flow upcoming apre un
+fixture futuro e visita Compare, Analysis, Officials e Combined Formations.
+La metrica principale resta il log app-specific `perf:open:summary`.
+
+Warm examples:
+
+```bash
+npm run android:perf:maestro -- --flow .maestro/performance/match-completed-detail.yml --scope match-completed --run-type warm --out .tmp/performance/match-completed-detail-warm.md
+npm run android:perf:maestro -- --flow .maestro/performance/match-upcoming-detail.yml --scope match-upcoming --run-type warm --out .tmp/performance/match-upcoming-detail-warm.md
+```
+
+Cold setup examples, con login fuori dalla finestra misurata:
+
+```bash
+npm run android:perf:maestro -- --setup-flow .maestro/performance/setup-authenticated-home.yml --flow .maestro/performance/match-completed-detail.yml --scope match-completed --run-type cold --out .tmp/performance/match-completed-detail-cold.md
+npm run android:perf:maestro -- --setup-flow .maestro/performance/setup-authenticated-home.yml --flow .maestro/performance/match-upcoming-detail.yml --scope match-upcoming --run-type cold --out .tmp/performance/match-upcoming-detail-cold.md
+```
+
+Il report `--scope match` raggruppa automaticamente
+`match.completed.events`, `match.completed.statistics`,
+`match.completed.formations`, `match.completed.coordinates`,
+`match.upcoming.compare`, `match.upcoming.analysis`,
+`match.upcoming.officials` e `match.upcoming.combinedFormations`.
+Usare `--scope match-completed` o `--scope match-upcoming` per separare i due
+stati del fixture durante raccolte mirate.
+
+### Pilot Flashlight release-like
+
+Da BUNDLE-54 esiste un runner locale per provare Flashlight senza sostituire i
+report app-specific:
+
+```bash
+npm run android:perf:flashlight -- --help
+```
+
+Il runner usa il modello ufficiale `flashlight test`: Flashlight misura il
+package Android mentre il `testCommand` esegue il runner Maestro performance
+gia' presente. In questo modo ogni iterazione puo' produrre:
+
+- un JSON Flashlight sotto `.tmp/performance/flashlight/**`;
+- un report app-specific per i marker `perf:*:summary`;
+- un summary Markdown del pilot con comando, artifact e blocchi.
+
+Prerequisiti locali:
+
+- APK release-like o dev-client installabile gia' installato sul device;
+- device/emulator Android booted e raggiungibile via `adb`;
+- Flashlight CLI disponibile su `PATH`;
+- Maestro CLI su `PATH`, oppure percorso esplicito con `--maestro-bin`;
+- sessione gia' autenticata per warm run, o setup flow con credenziali solo
+  nell'ambiente runner.
+
+Pilot warm consigliato, piccolo e ripetibile, con setup autenticato fuori dalla
+finestra misurata:
+
+```bash
+npm run android:perf:flashlight -- --setup-flow .maestro/performance/setup-authenticated-home.yml --flow .maestro/performance/homepage-duels.yml --scope duels --module homepage.duels --run-type warm --duration-ms 15000 --iteration-count 3 --out-dir .tmp/performance/flashlight/duels-warm-auth
+```
+
+Pilot cold con login fuori dalla finestra misurata:
+
+```bash
+npm run android:perf:flashlight -- --setup-flow .maestro/performance/setup-authenticated-home.yml --flow .maestro/performance/homepage-today.yml --scope today --module homepage.today --run-type cold --duration-ms 15000 --iteration-count 3 --out-dir .tmp/performance/flashlight/today-cold
+```
+
+Se Maestro non e' nel `PATH`, usare il binario locale esplicito:
+
+```bash
+npm run android:perf:flashlight -- --flow .maestro/performance/homepage-duels.yml --scope duels --module homepage.duels --run-type warm --maestro-bin <percorso-maestro> --out-dir .tmp/performance/flashlight/duels-warm
+```
+
+Dopo un run riuscito, aprire il report Flashlight con il comando indicato nel
+summary Markdown, per esempio:
+
+```bash
+flashlight report .tmp/performance/flashlight/duels-warm/<results-file>.json
+```
+
+Nota ambiente 2026-05-10: dopo aver reso disponibili `flashlight` e `maestro`
+nel `PATH`, il pilot Duels con setup autenticato guida correttamente il flow e
+genera il JSON Flashlight degradato sotto `.tmp/performance/flashlight/**`. Il
+blocco corrente non e' il tooling: la variante release-like installata non
+espone i marker app-specific `perf:*:summary`, perche' passano dal logger
+production-suppressed. Non estendere Flashlight finche' non esiste una variante
+release-like osservabile per i soli marker performance o un canale log
+alternativo non sensibile.
 
 ### Avvio app
 

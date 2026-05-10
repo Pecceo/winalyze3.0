@@ -42,9 +42,11 @@ const toTimestamp = (value?: string | null) => {
 };
 
 export function useOfficialFormations({
+  enabled = true,
   matchData,
   teams,
 }: {
+  enabled?: boolean;
   matchData: MatchDataShape;
   teams?: TeamsOverride;
 }) {
@@ -60,7 +62,7 @@ export function useOfficialFormations({
   }, [matchIdStr]);
 
   const lineupsQuery = useLineupsQuery(matchData.id, {
-    enabled: Boolean(matchData.id),
+    enabled: Boolean(enabled && matchData.id),
   }) as ReturnType<typeof useLineupsQuery> & {
     data?: LineupsData;
   };

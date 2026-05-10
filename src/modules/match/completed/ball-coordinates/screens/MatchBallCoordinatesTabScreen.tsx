@@ -17,6 +17,10 @@ import {
 import { track } from '@/core/analytics';
 import { isMatchCompletedBallCoordinatesEnabled } from '@/core/flags';
 import { useAppTheme } from '@/core/theme';
+import {
+  useMatchPerfOpen,
+  type MatchPerfStatus,
+} from '@/modules/match/performance/useMatchPerfOpen';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
 import { LoadingState } from '../components/LoadingState';
@@ -72,35 +76,26 @@ export function MatchBallCoordinatesTabScreen({
     }
   }, [enabled, fixtureId]);
 
-  if (!enabled) {
-    return (
-      <View style={paddedContainerStyle} testID="screen.match.coordinates.disabled">
-        <AppEmptyState
-          title={bc('disabled')}
-          subtitle={bc('disabledSubtitle', 'Funzione in arrivo')}
-        />
-      </View>
-    );
-  }
-
-  const {
-    shots,
-    count,
-    selectedIndex,
-    selectIndex,
-    next,
-    prev,
-    filter,
-    setFilter,
-    isLoading,
-    isError,
-    isEmpty,
-    tableMissing,
-  } = useBallCoordinates({
-    fixtureId,
-    homeTeamId: homeTeam.id,
-    awayTeamId: awayTeam.id,
-  });
+  const ballCoordinates =
+    useBallCoordinates({
+      enabled,
+      fixtureId,
+      homeTeamId: homeTeam.id,
+      awayTeamId: awayTeam.id,
+    }) ?? {};
+  const shots = Array.isArray(ballCoordinates.shots) ? ballCoordinates.shots : [];
+  const count = typeof ballCoordinates.count === 'number' ? ballCoordinates.count : shots.length;
+  const selectedIndex =
+    typeof ballCoordinates.selectedIndex === 'number' ? ballCoordinates.selectedIndex : 0;
+  const selectIndex = ballCoordinates.selectIndex ?? (() => undefined);
+  const next = ballCoordinates.next ?? (() => undefined);
+  const prev = ballCoordinates.prev ?? (() => undefined);
+  const filter = ballCoordinates.filter ?? 'all';
+  const setFilter = ballCoordinates.setFilter ?? (() => undefined);
+  const isLoading = Boolean(ballCoordinates.isLoading);
+  const isError = Boolean(ballCoordinates.isError);
+  const isEmpty = Boolean(ballCoordinates.isEmpty);
+  const tableMissing = Boolean(ballCoordinates.tableMissing);
 
   const details = useShotDetails(fixtureId);
 
@@ -111,6 +106,41 @@ export function MatchBallCoordinatesTabScreen({
   // giusto per calcolare e passare eventualmente punti precomputati a ShotField.
 
   const isEmptyState = tableMissing || isEmpty;
+  const perfMetrics = useMemo(
+    () => ({
+      coordinatePointsCount: count,
+      shotsCount: count,
+      tableMissing,
+      teamFilter: filter,
+    }),
+    [count, filter, tableMissing],
+  );
+  const perfStatus: MatchPerfStatus = !enabled
+    ? 'disabled'
+    : isError
+      ? 'error'
+      : isEmptyState
+        ? 'empty'
+        : 'success';
+  useMatchPerfOpen({
+    analyticsEvent: 'Match.Completed.BallCoordinates.Perf.Open',
+    loading: enabled ? isLoading : false,
+    metrics: perfMetrics,
+    resetKey: fixtureId,
+    scope: 'match.completed.coordinates',
+    status: perfStatus,
+  });
+
+  if (!enabled) {
+    return (
+      <View style={paddedContainerStyle} testID="screen.match.coordinates.disabled">
+        <AppEmptyState
+          title={bc('disabled')}
+          subtitle={bc('disabledSubtitle', 'Funzione in arrivo')}
+        />
+      </View>
+    );
+  }
 
   return (
     <QueryState

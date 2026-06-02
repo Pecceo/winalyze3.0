@@ -1,4 +1,4 @@
-package com.tempo.testtempo
+package com.winalyze.app
 import expo.modules.splashscreen.SplashScreenManager
 
 import android.os.Build

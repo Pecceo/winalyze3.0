@@ -78,7 +78,7 @@ Homepage bottom tabs:
 - `tab.home.duels`
 - `tab.home.leagues`
 - `tab.home.winai`
-- `tab.home.price`
+- `tab.home.account`
 
 League top tabs:
 

@@ -1,0 +1,99 @@
+# Release Readiness Checklist
+
+Ultimo aggiornamento: 2026-06-02
+
+Questa checklist raccoglie i passaggi operativi per preparare WinAlyze alla prima pubblicazione con Expo EAS e Sentry.
+
+## Identita App
+
+- Display name: `WinAlyze`
+- Slug Expo: `winalyze`
+- Scheme deep link: `winalyze`
+- iOS bundle identifier: `com.winalyze.app`
+- Android package/application id: `com.winalyze.app`
+- EAS project id: `0c39fd3b-9e77-47a7-98fe-521b6551002d`
+
+Prima della submission agli store, confermare che `com.winalyze.app` sia l'identificativo definitivo scelto anche in App Store Connect e Google Play Console.
+
+## EAS Environment
+
+Configurare gli environment EAS senza committare valori reali:
+
+- `EXPO_PUBLIC_APP_ENV=production`
+- `EXPO_PUBLIC_SUPABASE_URL`
+- `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+- `EXPO_PUBLIC_SENTRY_DSN`
+- `EXPO_PUBLIC_POSTHOG_API_KEY`, se PostHog resta attivo in release
+- `SENTRY_AUTH_TOKEN`, come secret EAS o CI, solo per upload sourcemap/native artifacts
+
+Stato verificato il 2026-06-02:
+
+- `eas env:list --environment production` mostra le variabili remote richieste, con `SENTRY_AUTH_TOKEN` configurato come secret.
+- I build production del 2026-05-10 sono falliti entrambi per upload Sentry senza auth token:
+  - Android build `38bf968c-173c-48a5-bed4-3b01fe1e800d`
+  - iOS build `14da12ea-7984-4847-a7e4-b4851b59ad1e`
+- La build Android cloud e' arrivata al task Sentry sourcemap upload; non c'e' evidenza di un errore Gradle diverso.
+
+Comandi usati per configurare/aggiornare EAS con valori reali:
+
+```bash
+eas env:create production --name EXPO_PUBLIC_SUPABASE_URL --value "https://..." --visibility plaintext --non-interactive
+eas env:create production --name EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY --value "sb_publishable_..." --visibility plaintext --non-interactive
+eas env:create production --name EXPO_PUBLIC_SENTRY_DSN --value "https://..." --visibility plaintext --non-interactive
+eas env:create production --name SENTRY_AUTH_TOKEN --value "sntrys_..." --visibility secret --non-interactive
+```
+
+`EXPO_PUBLIC_APP_ENV=production` resta anche nel profilo `production` di `eas.json`.
+
+Per il profilo `e2e-test` / environment `preview` servono anche:
+
+- `E2E_TEST_EMAIL`
+- `E2E_TEST_PASSWORD`
+- eventuali id seed `E2E_*` descritti in `.eas/workflows/e2e-p0-android.yml`
+
+## Sentry
+
+- Il plugin Expo `@sentry/react-native/expo` e' configurato in `app.json`.
+- `android/sentry.properties` usa `defaults.org=winalyze` e `defaults.project=winalyze`.
+- La DSN viene letta da `EXPO_PUBLIC_SENTRY_DSN`.
+- L'ambiente Sentry viene letto da `EXPO_PUBLIC_APP_ENV`, con fallback a `NODE_ENV`.
+- Non committare `SENTRY_AUTH_TOKEN`.
+
+## Build E Submit
+
+Configurazione supportata:
+
+```bash
+npx eas build --platform ios --profile production
+npx eas submit --platform ios --latest
+npx eas build --platform android --profile production
+npx eas submit --platform android --latest
+```
+
+Prima dei build production:
+
+- eseguire `npm run lint`
+- eseguire `npm run typecheck`
+- eseguire `npx expo install --check`
+- eseguire i test mirati sulle superfici cambiate
+- verificare `npx expo config --type public --json`
+- verificare che la pagina pricing non sia esposta nella tab bar
+- verificare che Account sia raggiungibile dalla tab bar
+- verificare che Sentry riceva un evento di test su una build non-dev prima della submission definitiva
+- controllare che `.easignore` stia escludendo `node_modules/`, `.tmp/`, `coverage/` e build output native; il primo upload EAS era circa `1.2 GB`
+
+Nota Expo Doctor:
+
+- Al 2026-06-02 `npx expo install --check` e' pulito.
+- `npx expo-doctor` resta rosso solo per il warning non-CNG: con `android/` presente, Expo non sincronizza automaticamente alcune proprieta native da `app.json`. Per Android, manifest/package/deep link vanno quindi verificati anche nei file nativi.
+- `npx expo config --type public --json` puo' mostrare `android.permission.RECORD_AUDIO` per introspezione Expo, ma il manifest nativo release lo blocca: `android/app/src/main/AndroidManifest.xml` dichiara solo `INTERNET` e `VIBRATE`, mentre `app.json` mantiene `blockedPermissions` su `RECORD_AUDIO`.
+
+## Pricing
+
+La prima release e' gratuita. Il modulo pricing resta nel repository, ma:
+
+- il tab `price` non e' nella navigazione primaria
+- `isPriceEnabled()` parte da default `false`
+- la tab visibile al quinto slot e' `account`
+
+Quando il checkout sara' reale, riabilitare la feature flag `price`, ripristinare il tab visibile e aggiornare i flow Maestro/performance.

@@ -41,11 +41,11 @@ export default function HomepageTabsLayout() {
         name="winai"
         options={{ tabBarButtonTestID: 'tab.home.winai', title: tabLabel('winai', 'WinAI') }}
       />
+      <Tabs.Screen name="price" options={{ href: null }} />
       <Tabs.Screen
-        name="price"
-        options={{ tabBarButtonTestID: 'tab.home.price', title: tabLabel('prezzi', 'Prezzi') }}
+        name="account"
+        options={{ tabBarButtonTestID: 'tab.home.account', title: tabLabel('account', 'Account') }}
       />
-      <Tabs.Screen name="account" options={{ href: null }} />
     </Tabs>
   );
 }

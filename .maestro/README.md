@@ -11,7 +11,7 @@ This directory contains the release-facing black-box E2E flows described in
 - Keep flows small and user-facing; do not duplicate module unit or integration tests.
 - Prefer stable selectors once `E2E-BUNDLE-03 Selector Contract` lands.
 - Do not commit credentials, account passwords, or live Supabase secrets in YAML.
-- The current Android app id is `com.tempo.testtempo`.
+- The current Android app id is `com.winalyze.app`.
 
 ## Performance Homepage Flows
 
@@ -24,7 +24,6 @@ Available flows:
 - `.maestro/performance/homepage-home.yml`
 - `.maestro/performance/homepage-today.yml`
 - `.maestro/performance/homepage-duels.yml`
-- `.maestro/performance/homepage-price.yml`
 - `.maestro/performance/homepage-account.yml`
 
 `setup-authenticated-home.yml` is an optional pre-collection setup flow for cold
@@ -44,7 +43,7 @@ npm run android:perf:maestro -- --flow .maestro/performance/homepage-duels.yml -
 Cold setup example, with login outside the measured log window:
 
 ```powershell
-npm run android:perf:maestro -- --setup-flow .maestro/performance/setup-authenticated-home.yml --flow .maestro/performance/homepage-price.yml --scope price --module homepage.price --run-type cold --out .tmp/performance/homepage-price-cold.md
+npm run android:perf:maestro -- --setup-flow .maestro/performance/setup-authenticated-home.yml --flow .maestro/performance/homepage-account.yml --scope account --module homepage.account --run-type cold --out .tmp/performance/homepage-account-cold.md
 ```
 
 The runner clears logcat by default, starts collection, runs the target Maestro
@@ -71,7 +70,7 @@ values remain on the registration screen without creating an account.
 
 `p0-03-homepage-shell-discovery.yml` logs in with the pre-verified E2E account,
 smokes the authenticated homepage tabs (`Oggi`, `Duello`, `Leghe`, `WinAI`,
-`Prezzi`), searches the seeded discovery term, and opens the contracted team
+`Account`), searches the seeded discovery term, and opens the contracted team
 result.
 
 ## P0 League And Match Flows

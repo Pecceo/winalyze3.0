@@ -1,4 +1,4 @@
-package com.tempo.testtempo
+package com.winalyze.app
 
 import android.app.Application
 import android.content.res.Configuration

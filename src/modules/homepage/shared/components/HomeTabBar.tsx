@@ -3,7 +3,7 @@
 
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { BlurView } from 'expo-blur';
-import { BrainCircuit, CalendarClock, Swords, Trophy, Wallet } from 'lucide-react-native';
+import { BrainCircuit, CalendarClock, Swords, Trophy, User } from 'lucide-react-native';
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -17,11 +17,11 @@ const ICONS: IconMap = {
   duels: Swords,
   home: Trophy,
   winai: BrainCircuit,
-  price: Wallet,
+  account: User,
 };
 
 const PRIMARY_ROUTE = 'home';
-const VISIBLE_ROUTE_ORDER = ['today', 'duels', 'home', 'winai', 'price'] as const;
+const VISIBLE_ROUTE_ORDER = ['today', 'duels', 'home', 'winai', 'account'] as const;
 
 const resolveTabLabel = (
   routeName: string,

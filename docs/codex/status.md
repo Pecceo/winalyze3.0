@@ -1,5 +1,22 @@
 # Codex Status
 
+## 2026-05-10 - Release Publication Prep
+
+- Status: completed locally
+- Key changes: Hidden the pricing tab for the free-first release, moved `Account` into the fifth homepage tab slot, defaulted `isPriceEnabled()` to `false`, and removed the obsolete homepage price Maestro performance flow. Renamed the app identity from the initial starter naming to `WinAlyze` across Expo config, Android display/project config, native package namespace, and Maestro app ids, using `com.winalyze.app` as the proposed store identifier. Replaced the loading splash remote starter image with the local WinAlyze logo.
+- Repo hygiene: Removed obsolete tracked refactor docs under `docs/ADR`, `docs/TODO`, and `docs/SUMMARY`; deleted stale root refactor notes, generated agent snapshots, old starter-template assets, and the unused starter devtools dependency.
+- Release/Sentry: Added `docs/codex/release-readiness-checklist.md`, passed `EXPO_PUBLIC_APP_ENV` through runtime config, and initialized Sentry from the central runtime env so DSN/environment work through Expo `extra` as well as `process.env`.
+- Validation:
+  - Ran `npx jest --config jest.config.cjs --runInBand --runTestsByPath "app/homepage/(tabs)/__tests__/release-surface.route.test.tsx" "src/core/config/__tests__/env.bootstrap.test.ts"`
+  - Ran `node scripts/android-perf-maestro-runner.test.cjs`
+  - Ran `node scripts/android-perf-flashlight-runner.test.cjs`
+  - Ran `npx expo config --type public --json`
+  - Ran `npm run typecheck`
+  - Ran `npm run lint`
+  - Ran targeted Prettier check on changed non-deleted files
+  - Verified the main Android manifest does not request `RECORD_AUDIO`, `READ_EXTERNAL_STORAGE`, `WRITE_EXTERNAL_STORAGE`, or `SYSTEM_ALERT_WINDOW`
+- Residual follow-ups: Confirm `com.winalyze.app` is the final App Store Connect / Google Play identifier before first submission; configure EAS production/preview env values and `SENTRY_AUTH_TOKEN`; run a real non-dev Sentry smoke event on a release-like build before store submission.
+
 ## 2026-04-03 - BUNDLE-25 Release Config Second Wave
 
 - Status: completed
@@ -491,7 +508,7 @@
 
 - Status: completed
 - Findings closed in bundle scope: root README starter/dump surface, placeholder package name, and active legacy `compare-teams` naming in the allowed docs/comment files.
-- Key changes: Replaced the root README with a curated WinAlyze entrypoint covering stack, setup, quality gates, repo shape, and operational docs instead of the previous Expo starter plus generated tree dump. Renamed the package metadata from `test-tempo` to `winalyze`, updated the thin pre-match route comment to the current `homepage/duels` module naming, removed the completed root-identity item from `docs/Critical_points.md`, and normalized the allowed ADR/SUMMARY/Refactor references from `compare-teams` to `duels` or equivalent current wording.
+- Key changes: Replaced the root README with a curated WinAlyze entrypoint covering stack, setup, quality gates, repo shape, and operational docs instead of the previous Expo starter plus generated tree dump. Renamed the package metadata from the initial placeholder to `winalyze`, updated the thin pre-match route comment to the current `homepage/duels` module naming, removed the completed root-identity item from `docs/Critical_points.md`, and normalized the allowed ADR/SUMMARY/Refactor references from `compare-teams` to `duels` or equivalent current wording.
 - Validation:
   - Inspected `README.md` and confirmed it is now `2914` bytes / `78` lines with no cache/tree-dump sections.
   - Inspected `package.json` and confirmed the package name is now `winalyze`.
@@ -862,3 +879,20 @@
   - Re-ran `eas workflow:validate .eas/workflows/e2e-p0-android.yml --non-interactive`; EAS now reaches account validation and blocks the remote Maestro job with `Running maestro_test jobs requires a paid plan`.
   - Ran `npx expo config --type public --json` and confirmed the linked public config resolves with slug `winalyze`, owner `winalyzeapp`, and project id `0c39fd3b-9e77-47a7-98fe-521b6551002d`.
 - Residual follow-ups: upgrade/enable an Expo/EAS plan that supports Maestro jobs or keep the local `npm run e2e:p0:android` gate as the release blocker until remote Maestro is available; configure the EAS `preview` environment with `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `E2E_TEST_EMAIL`, and `E2E_TEST_PASSWORD`; then run the manual workflow on the next release candidate. Local Maestro artifacts from authenticated runs were removed after recording the validation outcome.
+
+## 2026-06-02 - Release Publication Resume And EAS/Sentry Hardening
+
+- Status: completed locally; EAS production environment variables are configured and remote production builds can be retried.
+- Context restored: the unpublished release-prep diff still contains the WinAlyze identity cleanup, hidden pricing tab, visible account tab, removal of stale ADR/TODO/SUMMARY docs, removal of the unused starter devtools dependency, and EAS/Sentry runtime configuration.
+- EAS finding: `eas build:list --platform all --limit 5` shows the production builds from 2026-05-10 failed for Android build `38bf968c-173c-48a5-bed4-3b01fe1e800d` and iOS build `14da12ea-7984-4847-a7e4-b4851b59ad1e`. Android failed at `:app:createBundleReleaseJsAndAssets_SentryUpload_com.winalyze.app@1.0.0+3_3`; iOS failed in Xcode/fastlane. Both failures require `SENTRY_AUTH_TOKEN` for Sentry sourcemap upload.
+- Environment finding: `eas env:list --environment production` now shows `EXPO_PUBLIC_APP_ENV`, `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `EXPO_PUBLIC_SENTRY_DSN`, and secret `SENTRY_AUTH_TOKEN`. Values were created from local release env without printing secrets in chat.
+- Key changes: Added `.easignore` to keep `node_modules/`, `.tmp/`, coverage, docs/tooling, and native build outputs out of EAS archives; cleaned duplicate Android permission declarations in `app.json`; added `android/.kotlin/` to `.gitignore`/`.easignore`; removed a local sensitive shell log; updated Expo SDK 54 package patch versions; added missing `expo-linking`; removed `@types/react-native`; documented EAS env commands and the May build failure in `docs/codex/release-readiness-checklist.md`.
+- Validation:
+  - Ran `npx expo install --check`: dependencies are up to date.
+  - Ran `npx expo-doctor`: 17/18 checks pass; only the expected non-CNG warning remains because native folders are present.
+  - Ran `npm run typecheck`.
+  - Ran `npm run lint`.
+  - Ran focused Jest for `app/homepage/(tabs)/__tests__/release-surface.route.test.tsx` and `src/core/config/__tests__/env.bootstrap.test.ts`.
+  - Verified `android/app/src/main/AndroidManifest.xml` declares only `INTERNET` and `VIBRATE`.
+  - Attempted local `:app:assembleRelease` with `SENTRY_DISABLE_AUTO_UPLOAD=true`; it exceeded the tool timeout and is not counted as a passing validation. Stale Android build outputs from the old starter package were removed afterward.
+- Residual follow-ups: rerun production builds, verify Sentry sourcemap upload, inspect final Android permissions from the produced artifact, then submit via App Store Connect and Google Play Console.

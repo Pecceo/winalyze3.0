@@ -86,11 +86,12 @@ A small set of root `tsconfig.module-*.json` files remains only because current 
 - `supabase/`
   Migrations, edge functions, and local workspace notes.
 - `docs/`
-  ADRs, refactor summaries, audit follow-ups, and Codex execution journals.
+  Release policy, testing notes, audit follow-ups, blueprints, and Codex execution journals.
 
 ## Key Docs
 
 - [Release Config Policy](docs/codex/release-config-policy.md)
+- [Release Readiness Checklist](docs/codex/release-readiness-checklist.md)
 - [Testing Taxonomy](docs/testing-taxonomy.md)
 - [Current Critical Points](docs/Critical_points.md)
 - [Codex Status Journal](docs/codex/status.md)

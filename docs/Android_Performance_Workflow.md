@@ -189,7 +189,6 @@ npm run android:logs:perf
 npm run android:logs:perf:home
 npm run android:logs:perf:today
 npm run android:logs:perf:duels
-npm run android:logs:perf:price
 npm run android:logs:perf:account
 npm run android:logs:perf:leagues
 npm run android:logs:perf:leagues:matchday
@@ -237,7 +236,6 @@ Puoi anche usare uno scope specifico:
 
 ```bash
 node ./scripts/android-logcat-perf.cjs duels --clear
-node ./scripts/android-logcat-perf.cjs price --clear
 node ./scripts/android-logcat-perf.cjs account --clear
 node ./scripts/android-logcat-perf.cjs match-completed --clear
 node ./scripts/android-logcat-perf.cjs match-upcoming --clear
@@ -285,7 +283,7 @@ Il login resta fuori dal report perche' il runner avvia logcat solo dopo il
 setup:
 
 ```bash
-npm run android:perf:maestro -- --setup-flow .maestro/performance/setup-authenticated-home.yml --flow .maestro/performance/homepage-price.yml --scope price --module homepage.price --run-type cold --out .tmp/performance/homepage-price-cold.md
+npm run android:perf:maestro -- --setup-flow .maestro/performance/setup-authenticated-home.yml --flow .maestro/performance/homepage-account.yml --scope account --module homepage.account --run-type cold --out .tmp/performance/homepage-account-cold.md
 ```
 
 Precondizioni:

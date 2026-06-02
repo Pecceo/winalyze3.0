@@ -201,7 +201,6 @@ Da BUNDLE-50 esiste una suite Maestro separata dai P0 release gate:
 - `.maestro/performance/homepage-home.yml`
 - `.maestro/performance/homepage-today.yml`
 - `.maestro/performance/homepage-duels.yml`
-- `.maestro/performance/homepage-price.yml`
 - `.maestro/performance/homepage-account.yml`
 
 Il comando consigliato e':
@@ -511,14 +510,14 @@ Non usare queste soglie come verita assoluta: servono solo come semaforo inizial
 Prima di ottimizzare davvero `Today`, fare una seconda sessione di conferma.
 Se i numeri restano vicini a `1.5-1.9s`, iniziare da rendering/liste prima di fare interventi piu invasivi sul backend.
 
-## Procedura pratica - HOMEPAGE-DUELS / PRICE / ACCOUNT
+## Procedura pratica - HOMEPAGE-DUELS / ACCOUNT
 
 ### Stato attuale
 
-- telemetria minima `perf:open` aggiunta per Duels, Price e Account
+- telemetria minima `perf:open` aggiunta per Duels e Account
 - i log usano lo stesso formato sintetico degli altri moduli: `perf:open:summary`
 - Duels ha una baseline cold iniziale raccolta il `2026-05-05`
-- Price e Account non hanno ancora baseline Android emulator
+- Account non ha ancora baseline Android emulator
 
 ### Baseline Duels Android emulator - 2026-05-05
 
@@ -535,13 +534,12 @@ Lettura pratica:
 - i fetch team dopo la selezione lega sembrano rapidi nei log raccolti, circa `170-230ms`
 - il tempo totale fino allo step `5` non va usato come metrica performance, perche include il tempo umano di scelta tra leghe e squadre
 - la telemetria ora resetta il timer a ogni focus della schermata, quindi i warm run sono tracciabili correttamente
-- prossima azione: chiudere Duels come baseline ok e passare a Price
+- prossima azione: chiudere Duels come baseline ok e passare a Account
 
 ### Comandi log consigliati
 
 ```bash
 npm run android:logs:perf:duels
-npm run android:logs:perf:price
 npm run android:logs:perf:account
 npm run android:logs:perf:leagues
 npm run android:logs:perf:leagues:matchday
@@ -580,7 +578,6 @@ Oppure, se vuoi pulire i log prima di partire:
 
 ```bash
 node ./scripts/android-logcat-perf.cjs duels --clear
-node ./scripts/android-logcat-perf.cjs price --clear
 node ./scripts/android-logcat-perf.cjs account --clear
 node ./scripts/android-logcat-perf.cjs leagues --clear
 node ./scripts/android-logcat-perf.cjs team-player --clear
@@ -626,8 +623,7 @@ Gli output locali devono restare sotto `.tmp/performance/` o altro percorso igno
 ### Ordine consigliato
 
 1. `HOMEPAGE-DUELS`
-2. `HOMEPAGE-PRICE`
-3. `HOMEPAGE-ACCOUNT`
+2. `HOMEPAGE-ACCOUNT`
 
 Per ogni modulo fare `3` run cold e `3` run warm, come gia fatto per Home e Today.
 
@@ -689,8 +685,7 @@ Meglio pochi numeri credibili che tanti numeri poco chiari.
 | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ----- |
 | HOMEPAGE-HOME                      | Android emulator 2026-05-03: cold TTI media `741ms`; warm primo ingresso media `507ms`; ricerca tipica cold `504ms` senza outlier.   | Ricerca con outlier: `4670ms` cold iniziale e `1921ms` warm. Aggiungere `250ms` circa al log ricerca per stimare il percepito.      | Confermare con seconda sessione; se gli outlier restano, indagare query/rete/cache prima della UI.          | 🟢    |
 | HOMEPAGE-TODAY                     | Android emulator 2026-05-03: cold open media `1895ms`; warm open media `1509ms`; `72` match e `20` leghe.                            | Schermata piu pesante della Home; possibili costi da `ScrollView`, grouping/sorting, immagini, `BlurView`, tracking `onLayout`.     | Confermare baseline; poi valutare render iniziale, lista/virtualizzazione e riduzione lavoro sopra la fold. | 🟡    |
-| HOMEPAGE-DUELS                     | Android emulator 2026-05-05: cold open media `438ms`; warm open media `56ms`; `22` leghe.                                            | Apertura wizard buona; warm molto veloce. Il tempo fino allo step `5` include scelte umane e non va usato come metrica apertura.    | Baseline completata; passare a `HOMEPAGE-PRICE`.                                                            | 🟢    |
-| HOMEPAGE-PRICE                     | Telemetria `perf:open` pronta; baseline Android emulator non ancora raccolta.                                                        | Il modulo puo essere `disabled`; in quel caso misurare comunque `status=disabled` come apertura tab.                                | Raccogliere `3` cold + `3` warm con `npm run android:logs:perf:price`.                                      | 🟡    |
+| HOMEPAGE-DUELS                     | Android emulator 2026-05-05: cold open media `438ms`; warm open media `56ms`; `22` leghe.                                            | Apertura wizard buona; warm molto veloce. Il tempo fino allo step `5` include scelte umane e non va usato come metrica apertura.    | Baseline completata; passare a `HOMEPAGE-ACCOUNT`.                                                          | 🟢    |
 | HOMEPAGE-ACCOUNT                   | Telemetria `perf:open` pronta; baseline Android emulator non ancora raccolta.                                                        | Dipende da profilo/account, preferenze, biometria e flag paese; non includere login nel tempo del modulo.                           | Raccogliere `3` cold + `3` warm con `npm run android:logs:perf:account`.                                    | 🟡    |
 | LEAGUES-MATCHDAY                   | Android emulator dev 2026-05-09 via Expo Go: cold smoke `969ms`, warm smoke `6104ms`; dev cached cold-smoke 2026-05-10 median `0ms`. | Conteggi `fixturesCount` e `roundsCount`; i `0ms` del 2026-05-10 indicano stato gia' idratato/cached, non release-like.             | Confermare con BUNDLE-54 release-like o con cold dati piu pulito prima di ottimizzare.                      | 🟢    |
 | LEAGUES-STANDINGS                  | Android emulator dev 2026-05-10 value-surfaces cold-smoke: median `0ms`, range `0-1ms`, `status=success`.                            | Conteggi `rowsCount` e `prefetchTeamsCount`; prefetch team resta fuori dalle ottimizzazioni di questo bundle.                       | Confermare con BUNDLE-54 release-like o con cold dati piu pulito prima di ottimizzare.                      | 🟢    |

@@ -1,5 +1,13 @@
 # Codex Plan
 
+## 2026-05-10 - Release Publication Prep Follow-Up
+
+- Bundle: ad-hoc release publication prep
+- Outcome: completed locally and journaled in `status.md`
+- Open follow-ups: confirm `com.winalyze.app` as the definitive iOS/Android store identifier; configure EAS environment values and `SENTRY_AUTH_TOKEN`; run a release-like build smoke with Sentry before submission
+- Next recommended step: perform the EAS production/preview environment setup, then run `npx eas build --platform android --profile production` and `npx eas build --platform ios --profile production` when store metadata is ready
+- Scope notes: Pricing was hidden without deleting the module, Account now occupies the former pricing tab slot, and historical refactor/agent/template artifacts were removed from the tracked repo surface.
+
 ## 2026-04-04 - BUNDLE-27 Post-Completion Plan
 
 - Bundle: `BUNDLE-27 Auth Consent And Test Gate`
@@ -495,3 +503,11 @@
 - Open follow-ups: optionally align stale historical Detox mentions in `.github/copilot-instructions.md`, older ADR/TODO/summary docs, and the `detox_api35` Android AVD preference name in a future docs/tooling hygiene bundle; do not reintroduce Detox scripts or flows without reopening the roadmap decision explicitly.
 - Next recommended step: `E2E-BUNDLE-02 E2E Harness And First Smoke`, now that the legacy Detox gate ambiguity has been removed from active package/config/test surfaces.
 - Scope notes: Kept the write scope limited to `package.json`, `package-lock.json`, old Detox/E2E files, `docs/testing-taxonomy.md`, and `docs/codex/**` as required by the roadmap bundle. No Supabase credentials, staging account, or E2E data decision was needed for this reset bundle.
+
+## 2026-06-02 - Release Publication Next Plan
+
+- Outcome so far: local release-prep hardening is back in sync and journaled in `status.md`; Expo dependency compatibility is clean except for the expected non-CNG warning.
+- Immediate blocker: cleared. EAS production now has `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `EXPO_PUBLIC_SENTRY_DSN`, `EXPO_PUBLIC_APP_ENV`, and secret `SENTRY_AUTH_TOKEN`.
+- Next recommended step: run `eas build --platform android --profile production` and `eas build --platform ios --profile production`. The May 2026 failures point to Sentry auth token upload, not to separate Android package or iOS credential issues.
+- Verification after successful builds: inspect Android manifest/permissions from the generated artifact, confirm Sentry receives a non-dev event and sourcemaps, run the local Maestro P0 gate against the release candidate if an emulator/device build is available, then proceed with `eas submit --platform android --latest` and `eas submit --platform ios --latest`.
+- Scope note: keep `com.winalyze.app` fixed unless the owner explicitly changes bundle/package strategy before store submission; it is already registered on Apple from the May EAS credential flow.

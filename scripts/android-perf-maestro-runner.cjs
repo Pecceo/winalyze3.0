@@ -56,7 +56,7 @@ function printHelp() {
     '  node scripts/android-perf-maestro-runner.cjs --flow .maestro/performance/homepage-duels.yml --scope duels --module homepage.duels --run-type warm --out .tmp/performance/duels-warm.md',
   );
   console.log(
-    '  node scripts/android-perf-maestro-runner.cjs --setup-flow .maestro/performance/setup-authenticated-home.yml --flow .maestro/performance/homepage-price.yml --scope price --module homepage.price --run-type cold --out .tmp/performance/price-cold.md',
+    '  node scripts/android-perf-maestro-runner.cjs --setup-flow .maestro/performance/setup-authenticated-home.yml --flow .maestro/performance/homepage-account.yml --scope account --module homepage.account --run-type cold --out .tmp/performance/account-cold.md',
   );
 }
 

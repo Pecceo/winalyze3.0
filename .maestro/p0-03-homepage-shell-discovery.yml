@@ -1,4 +1,4 @@
-appId: com.tempo.testtempo
+appId: com.winalyze.app
 name: P0 03 Homepage Shell Discovery
 tags:
   - p0
@@ -43,7 +43,7 @@ tags:
 - assertVisible:
     id: tab.home.winai
 - assertVisible:
-    id: tab.home.price
+    id: tab.home.account
 - tapOn:
     id: tab.home.today
 - extendedWaitUntil:
@@ -75,10 +75,10 @@ tags:
 - assertVisible:
     id: winai-search-button
 - tapOn:
-    id: tab.home.price
+    id: tab.home.account
 - extendedWaitUntil:
     visible:
-      id: screen.home.price
+      id: account.scroll
     timeout: 20000
 - tapOn:
     id: tab.home.leagues

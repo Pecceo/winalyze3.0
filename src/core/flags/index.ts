@@ -67,7 +67,7 @@ function isFeatureEnabled(key: string, defaultEnabled = true): boolean {
 
 // Homepage / Price
 export function isPriceEnabled(): boolean {
-  return isFeatureEnabled('price');
+  return isFeatureEnabled('price', false);
 }
 
 // Leagues: sotto-moduli

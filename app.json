@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "test-tempo",
+    "name": "WinAlyze",
     "slug": "winalyze",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -12,9 +12,13 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.tempo.testtempo",
+      "bundleIdentifier": "com.winalyze.app",
       "infoPlist": {
-        "NSFaceIDUsageDescription": "Consenti l'uso di Face ID per accedere piu rapidamente."
+        "NSFaceIDUsageDescription": "Consenti l'uso di Face ID per accedere piu rapidamente.",
+        "ITSAppUsesNonExemptEncryption": false
+      },
+      "runtimeVersion": {
+        "policy": "appVersion"
       }
     },
     "android": {
@@ -22,8 +26,10 @@
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
+      "permissions": ["android.permission.INTERNET", "android.permission.VIBRATE"],
       "blockedPermissions": ["android.permission.RECORD_AUDIO"],
-      "package": "com.tempo.testtempo"
+      "package": "com.winalyze.app",
+      "runtimeVersion": "1.0.0"
     },
     "web": {
       "bundler": "metro",
@@ -110,6 +116,9 @@
         "projectId": "0c39fd3b-9e77-47a7-98fe-521b6551002d"
       }
     },
-    "owner": "winalyzeapp"
+    "owner": "winalyzeapp",
+    "updates": {
+      "url": "https://u.expo.dev/0c39fd3b-9e77-47a7-98fe-521b6551002d"
+    }
   }
 }

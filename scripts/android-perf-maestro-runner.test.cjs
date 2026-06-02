@@ -45,9 +45,9 @@ test('parses optional setup flow and keep-logcat mode', () => {
     '--setup-flow',
     '.maestro/performance/setup-authenticated-home.yml',
     '--flow',
-    '.maestro/performance/homepage-price.yml',
+    '.maestro/performance/homepage-account.yml',
     '--scope',
-    'price',
+    'account',
     '--keep-logcat',
     '--app-id',
     'host.exp.exponent',
@@ -74,7 +74,7 @@ test('can override a Maestro flow app id and skip relaunch in a temporary copy',
   const sourceFlow = path.join(tempDir, 'flow.yml');
   fs.writeFileSync(
     sourceFlow,
-    ['appId: com.tempo.testtempo', '---', '- launchApp', ''].join('\n'),
+    ['appId: com.winalyze.app', '---', '- launchApp', ''].join('\n'),
     'utf8',
   );
 
@@ -87,7 +87,7 @@ test('can override a Maestro flow app id and skip relaunch in a temporary copy',
     const overridden = fs.readFileSync(result.flowPath, 'utf8');
     assert.match(overridden, /^appId: host\.exp\.exponent$/m);
     assert.doesNotMatch(overridden, /^- launchApp$/m);
-    assert.match(fs.readFileSync(sourceFlow, 'utf8'), /^appId: com\.tempo\.testtempo$/m);
+    assert.match(fs.readFileSync(sourceFlow, 'utf8'), /^appId: com\.winalyze\.app$/m);
   } finally {
     result.cleanup();
     fs.rmSync(tempDir, { force: true, recursive: true });
@@ -99,7 +99,7 @@ test('can override a Maestro flow app id and skip relaunch in a temporary copy',
 test('strips only leading app relaunch commands from a Maestro flow', () => {
   const stripped = stripInitialAppRelaunchCommands(
     [
-      'appId: com.tempo.testtempo',
+      'appId: com.winalyze.app',
       '---',
       '- stopApp',
       '- launchApp',

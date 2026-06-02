@@ -32,7 +32,10 @@ Stato verificato il 2026-06-02:
 - I build production del 2026-05-10 sono falliti entrambi per upload Sentry senza auth token:
   - Android build `38bf968c-173c-48a5-bed4-3b01fe1e800d`
   - iOS build `14da12ea-7984-4847-a7e4-b4851b59ad1e`
-- La build Android cloud e' arrivata al task Sentry sourcemap upload; non c'e' evidenza di un errore Gradle diverso.
+- Le build production del 2026-06-02 sono riuscite con Sentry attivo:
+  - Android build `06d0f74f-2a25-4dbe-abdf-9608b1eb083e`, app build `4`, AAB `https://expo.dev/artifacts/eas/QPugi7LVdW8eNLgMhsDj7.aab`
+  - iOS build `740321fc-23da-49d7-b2c8-e26fc7bc3eaf`, app build `3`, IPA `https://expo.dev/artifacts/eas/fjTBbnaFKMDKPCtof3G6PV.ipa`
+- La build iOS ha caricato correttamente i debug symbols Sentry (`Uploaded 5 missing debug information files`).
 
 Comandi usati per configurare/aggiornare EAS con valori reali:
 
@@ -69,6 +72,14 @@ npx eas submit --platform ios --latest
 npx eas build --platform android --profile production
 npx eas submit --platform android --latest
 ```
+
+Prima di eseguire `eas submit`, confermare:
+
+- App Store Connect: app record `WinAlyze` creato con bundle id `com.winalyze.app`.
+- Google Play Console: app record `WinAlyze` creato con package `com.winalyze.app`.
+- Google Play: service account JSON configurato per EAS Submit oppure upload manuale dell'AAB.
+- Store listing: nome, descrizione breve/lunga, categoria, privacy policy URL, screenshot, icone e classificazione contenuti.
+- Test interno: installare almeno una build store-like o TestFlight/Play internal testing prima della review pubblica.
 
 Prima dei build production:
 

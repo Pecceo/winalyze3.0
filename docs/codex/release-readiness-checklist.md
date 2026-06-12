@@ -1,6 +1,6 @@
 # Release Readiness Checklist
 
-Ultimo aggiornamento: 2026-06-06
+Ultimo aggiornamento: 2026-06-12
 
 Questa checklist raccoglie i passaggi operativi per preparare WinAlyze alla prima pubblicazione con Expo EAS e Sentry.
 
@@ -91,6 +91,20 @@ Stato submit verificato il 2026-06-06:
 - Google Play Console: app `WinAlyze` creata con package `com.winalyze.app`.
 - Android internal testing: primo upload manuale dell'AAB `1.0.0 (4)` completato.
 - Prossimo step Android: installare la build dal link di internal testing, poi configurare la Google Service Account Key per EAS Submit.
+
+Aggiornamento iOS verificato il 2026-06-12:
+
+- Controlli pre-build completati con successo:
+  - `npm run typecheck`
+  - `npm run lint`
+  - `npm test -- --runInBand`
+- Commit buildato: `e9dee220a2a62eda1619da5bcf2d11f7a149a625` (`Prepare iOS TestFlight update`).
+- iOS build EAS `09a4b457-ee7e-468c-a443-a05492dce8c3` completata con successo.
+- Build iOS caricata: `1.0.0 (4)`.
+- IPA: `https://expo.dev/artifacts/eas/D60v2TPod-jJO7JZ9tgsKOT2s0761szgY95OQ11fcuE.ipa`.
+- iOS submission `7336c2a4-b6da-48b0-89c0-200849c526bb` completata con successo via EAS Submit.
+- Apple sta elaborando la build; App Store Connect inviera' una email quando il processing sara' finito.
+- Link TestFlight: `https://appstoreconnect.apple.com/apps/6776729655/testflight/ios`.
 
 Prima dei build production:
 

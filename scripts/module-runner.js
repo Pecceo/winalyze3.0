@@ -161,6 +161,7 @@ const MODULES = {
         'src/core/flags/**/*',
         'src/core/i18n/**/*',
         'src/shared/**/*',
+        'src/types/**/*.d.ts',
       ],
       {
         compilerOptions: EXACT_OPTIONAL_BASE_URL_COMPILER_OPTIONS,

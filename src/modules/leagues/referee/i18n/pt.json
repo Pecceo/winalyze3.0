@@ -28,9 +28,11 @@
     "fouls": "Faltas",
     "yellow": "Amarelos",
     "red": "Vermelhos",
+    "winPctMain": "Vitória",
     "homeWinPct": "% Vit. Casa",
     "homeWinPctShort": "Casa %",
     "drawPct": "Empate",
+    "drawPctCompact": "Empate",
     "drawPctShort": "Empate",
     "awayWinPct": "% Vit. Fora",
     "awayWinPctShort": "Fora %"

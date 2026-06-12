@@ -37,6 +37,39 @@ describe('usePreMatchClassicAnalysis', () => {
     mockUseAnalysisMatchesQuery.mockReset();
   });
 
+  it('inoltra i league id specifici per squadra alla query', () => {
+    mockUseAnalysisMatchesQuery.mockReturnValue({
+      data: {
+        homeMatches: [],
+        awayMatches: [],
+      },
+      isLoading: false,
+      isFetching: false,
+      error: null,
+      refetch: jest.fn(),
+    });
+
+    renderHook(
+      () =>
+        usePreMatchClassicAnalysis({
+          homeTeam,
+          awayTeam,
+          leagueId: '1',
+          homeLeagueId: '1',
+          awayLeagueId: '2',
+        }),
+      { wrapper },
+    );
+
+    expect(mockUseAnalysisMatchesQuery).toHaveBeenCalledWith(
+      expect.objectContaining({
+        awayLeagueId: '2',
+        homeLeagueId: '1',
+        leagueId: '1',
+      }),
+    );
+  });
+
   it('voids HT-dependent combo outcomes when HT data is missing', async () => {
     mockUseAnalysisMatchesQuery.mockReturnValue({
       data: {

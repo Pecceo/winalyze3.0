@@ -24,7 +24,7 @@ type Props = {
   onClose: () => void;
 };
 
-type StatEntry = [string, number | string | null];
+type StatEntry = [string, number | string | boolean | null];
 
 const SKIP_KEYS = new Set([
   'fixture_id',
@@ -32,6 +32,11 @@ const SKIP_KEYS = new Set([
   'player_team_id',
   'created_at',
   'updated_at',
+  'expected_assists',
+  'expected_goals',
+  'expected_goals_on_target',
+  'expected_goals_prevented',
+  'extra_stats',
 ]);
 
 const STAT_KEY_ALIASES: Record<string, string> = {
@@ -43,12 +48,70 @@ const STAT_KEY_ALIASES: Record<string, string> = {
 };
 
 const FALLBACK_LABELS: Record<string, string> = {
+  accurate_crosses: 'Cross riusciti',
+  accurate_passes: 'Passaggi riusciti',
+  accurate_passes_percentage: 'Precisione passaggi',
   minutes_played: 'Minuti',
   rating: 'Valutazione',
   goals: 'Gol',
   assists: 'Assist',
+  aerials: 'Duelli aerei',
+  areals_lost: 'Duelli aerei persi',
+  areals_won: 'Duelli aerei vinti',
+  areals_won_percentage: 'Duelli aerei vinti %',
+  backward_passes: 'Retropassaggi',
+  ball_recovery: 'Palle recuperate',
+  big_chances_created: 'Grandi occasioni create',
+  big_chances_missed: 'Grandi occasioni mancate',
+  blocked_shots: 'Tiri respinti',
+  captain: 'Capitano',
+  cleansheets: 'Porta inviolata',
+  clearances: 'Respinte',
+  dispossessed: 'Palle perse su contrasto',
+  dribble_attemps: 'Dribbling tentati',
+  dribbled_past: 'Dribbling subiti',
+  duels_lost: 'Duelli persi',
+  duels_won: 'Duelli vinti',
+  duels_won_percentage: 'Duelli vinti %',
+  fouls: 'Falli',
+  fouls_drawn: 'Falli subiti',
+  goals_conceded: 'Gol subiti',
+  hit_woodwork: 'Legni colpiti',
+  injuries: 'Infortuni',
+  interceptions: 'Intercetti',
+  key_passes: 'Passaggi chiave',
+  long_balls: 'Lanci lunghi',
+  long_balls_percentage: 'Lanci lunghi %',
+  long_balls_won: 'Lanci lunghi riusciti',
+  offsides: 'Fuorigioco',
+  passes: 'Passaggi',
+  passes_in_final_third: 'Passaggi terzo finale',
+  penalties_missed: 'Rigori sbagliati',
+  penalties_saved: 'Rigori parati',
+  penalties_scored: 'Rigori segnati',
+  penalties_taken: 'Rigori calciati',
+  possession_lost: 'Palle perse',
   yellow_cards: 'Cartellini gialli',
   red_cards: 'Cartellini rossi',
+  saves: 'Parate',
+  saves_inside_box: 'Parate in area',
+  second_yellow_cards: 'Secondi gialli',
+  shots_blocked: 'Tiri bloccati',
+  shots_blocked_defensive: 'Tiri bloccati difensivi',
+  shots_blocked_offensive: 'Tiri bloccati offensivi',
+  shots_off_target: 'Tiri fuori',
+  shots_on_target: 'Tiri in porta',
+  shots_total: 'Tiri totali',
+  substitutions: 'Sostituzioni',
+  successful_dribbles: 'Dribbling riusciti',
+  tackles: 'Contrasti',
+  tackles_won: 'Contrasti vinti',
+  tackles_won_percentage: 'Contrasti vinti %',
+  through_balls: 'Filtranti',
+  through_balls_won: 'Filtranti riusciti',
+  total_crosses: 'Cross totali',
+  total_duels: 'Duelli totali',
+  touches: 'Tocchi',
 };
 
 const PRIMARY_ORDER = [
@@ -59,10 +122,29 @@ const PRIMARY_ORDER = [
   'shots_total',
   'shots_on_target',
   'shots_off_target',
+  'blocked_shots',
+  'shots_blocked',
+  'hit_woodwork',
+  'big_chances_created',
+  'big_chances_missed',
+  'offsides',
+  'penalties_taken',
+  'penalties_scored',
+  'penalties_missed',
+  'penalties_saved',
   'key_passes',
   'passes',
   'accurate_passes',
   'accurate_passes_percentage',
+  'passes_in_final_third',
+  'backward_passes',
+  'long_balls',
+  'long_balls_won',
+  'long_balls_won_percentage',
+  'total_crosses',
+  'accurate_crosses',
+  'through_balls',
+  'through_balls_won',
   'dribble_attempts',
   'successful_dribbles',
   'dribbled_past',
@@ -72,27 +154,31 @@ const PRIMARY_ORDER = [
   'interceptions',
   'clearances',
   'ball_recovery',
+  'shots_blocked_defensive',
+  'shots_blocked_offensive',
   'duels_won',
   'duels_lost',
   'total_duels',
+  'duels_won_percentage',
+  'aerials',
   'aerials_won',
   'aerials_lost',
   'aerials_won_percentage',
   'fouls',
   'fouls_drawn',
   'yellow_cards',
+  'second_yellow_cards',
   'red_cards',
   'saves',
+  'saves_inside_box',
+  'goals_conceded',
+  'cleansheets',
   'touches',
   'possession_lost',
-  'backward_passes',
-  'long_balls',
-  'long_balls_won',
-  'long_balls_won_percentage',
-  'passes_in_final_third',
-  'shots_blocked_defensive',
-  'shots_blocked_offensive',
-  'aerials',
+  'dispossessed',
+  'captain',
+  'substitutions',
+  'injuries',
 ];
 
 const PRIMARY_ORDER_INDEX = new Map(PRIMARY_ORDER.map((key, index) => [key, index]));
@@ -112,11 +198,11 @@ function humanizeKey(key: string) {
 
 function getStatLabel(key: string) {
   const alias = STAT_KEY_ALIASES[key] ?? key;
-  const fallback = FALLBACK_LABELS[key] ?? humanizeKey(key);
-  return t(`player.statistics.fields.${alias}`, fallback);
+  const fallback = FALLBACK_LABELS[key] ?? FALLBACK_LABELS[alias] ?? humanizeKey(key);
+  return pf(`modal.stats.${alias}`, t(`player.statistics.fields.${alias}`, fallback));
 }
 
-function formatStatValue(key: string, value: number | string | null) {
+function formatStatValue(key: string, value: number | string | boolean | null) {
   if (value === null || value === undefined) return '-';
   if (typeof value === 'number') {
     if (key === 'rating') return value.toFixed(1);
@@ -124,6 +210,8 @@ function formatStatValue(key: string, value: number | string | null) {
     if (Number.isInteger(value)) return String(value);
     return value.toFixed(1);
   }
+  if (typeof value === 'boolean')
+    return value ? pf('modal.boolean.yes', 'Sì') : pf('modal.boolean.no', 'No');
   return String(value);
 }
 
@@ -131,6 +219,7 @@ function buildEntries(data: PlayerStatsMatchRow | null): StatEntry[] {
   if (!data) return [];
   const entries = Object.entries(data).filter(([key, value]) => {
     if (SKIP_KEYS.has(key)) return false;
+    if (key.startsWith('expected_')) return false;
     return value !== null && value !== undefined;
   }) as StatEntry[];
 

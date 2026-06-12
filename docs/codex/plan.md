@@ -511,3 +511,10 @@
 - Next recommended step: run `eas build --platform android --profile production` and `eas build --platform ios --profile production`. The May 2026 failures point to Sentry auth token upload, not to separate Android package or iOS credential issues.
 - Verification after successful builds: inspect Android manifest/permissions from the generated artifact, confirm Sentry receives a non-dev event and sourcemaps, run the local Maestro P0 gate against the release candidate if an emulator/device build is available, then proceed with `eas submit --platform android --latest` and `eas submit --platform ios --latest`.
 - Scope note: keep `com.winalyze.app` fixed unless the owner explicitly changes bundle/package strategy before store submission; it is already registered on Apple from the May EAS credential flow.
+
+## 2026-06-10 - Leagues Matchday Default Round Windows Next Plan
+
+- Outcome so far: completed locally and journaled in `status.md`; Matchday default selection now uses round date windows in both TypeScript fallback logic and the `get_league_matchday` RPC migration. The matchday read-model/default-round query keys are versioned to bypass stale persisted query payloads after rollout.
+- Open follow-ups: run Supabase DB lint and a staging RPC smoke check once a database is reachable. The local `npx supabase db lint --local` attempt was blocked because Postgres on `127.0.0.1:54322` was not running.
+- Next recommended step: apply the new migration to the active Supabase environment, then manually verify a completed league opens its last matchday and a live season opens the active multi-day round or the next future round when today falls between rounds.
+- Scope note: no UI changes were needed; the Matchday screen continues to consume the existing read model contract.

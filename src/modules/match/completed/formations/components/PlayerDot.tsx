@@ -111,7 +111,6 @@ export function PlayerDot({
           fontSize: Math.max(8, Math.round(theme.fontSizes.xs * 0.7)),
         },
         mirrored: { transform: [{ scaleX: -1 }] },
-        mirroredText: { transform: [{ scaleX: -1 }] },
         mvp: {
           color: theme.colors.warning,
           fontSize: mvpSize,
@@ -167,7 +166,7 @@ export function PlayerDot({
     >
       <View style={[styles.stack, mirror ? styles.mirrored : null]}>
         <View style={styles.dotWrap}>
-          {isMvp ? <Text style={[styles.mvp, mirror ? styles.mirroredText : null]}>★</Text> : null}
+          {isMvp ? <Text style={styles.mvp}>★</Text> : null}
           {eventIconsSorted.length > 0 ? (
             <View style={styles.eventIconsWrap}>
               {visibleIcons.map((item, index) => (
@@ -175,32 +174,20 @@ export function PlayerDot({
                   <EventIcon typeId={item.typeId} size="small" />
                 </View>
               ))}
-              {extraIcons > 0 ? (
-                <Text style={[styles.eventOverflow, mirror ? styles.mirroredText : null]}>
-                  +{extraIcons}
-                </Text>
-              ) : null}
+              {extraIcons > 0 ? <Text style={styles.eventOverflow}>+{extraIcons}</Text> : null}
             </View>
           ) : null}
           <View style={styles.dot}>
-            <Text style={[styles.number, mirror ? styles.mirroredText : null]}>
-              {number ?? '?'}
-            </Text>
+            <Text style={styles.number}>{number ?? '?'}</Text>
             {isCaptain ? (
               <View style={styles.captainBadge}>
-                <Text style={[styles.captainText, mirror ? styles.mirroredText : null]}>
-                  {mf('captain.short', 'C')}
-                </Text>
+                <Text style={styles.captainText}>{mf('captain.short', 'C')}</Text>
               </View>
             ) : null}
           </View>
         </View>
-        <Text style={[styles.rating, mirror ? styles.mirroredText : null]}>{ratingLabel}</Text>
-        <Text
-          style={[styles.name, mirror ? styles.mirroredText : null]}
-          numberOfLines={1}
-          ellipsizeMode="tail"
-        >
+        <Text style={styles.rating}>{ratingLabel}</Text>
+        <Text style={styles.name} numberOfLines={1} ellipsizeMode="tail">
           {formatPlayerName(name)}
         </Text>
       </View>

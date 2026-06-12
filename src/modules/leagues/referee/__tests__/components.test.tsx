@@ -84,6 +84,33 @@ describe('componenti modulo arbitri', () => {
     expect(onPress).toHaveBeenCalledWith('r1');
   });
 
+  it('separa le intestazioni lunghe in modalità risultati', () => {
+    const { getByTestId, queryByTestId } = renderWithTheme(
+      <RefereeTable
+        referees={referees}
+        averages={{ fouls: 9.1, yellowCards: 2.3, redCards: 0.2 }}
+        resultsByReferee={{
+          r1: { homeWinPct: 40, drawPct: 30, awayWinPct: 30 },
+          r2: { homeWinPct: 50, drawPct: 20, awayWinPct: 30 },
+        }}
+        resultsAverages={{ homeWinPct: 45, drawPct: 25, awayWinPct: 30 }}
+        viewMode="results"
+        sortColumn="homeWinPct"
+        sortDirection="desc"
+        onSort={jest.fn()}
+      />,
+    );
+
+    const homeMain = getByTestId('referee-header-homeWinPct-main');
+    expect(homeMain.props.children).toBe('Vittoria');
+    expect(homeMain.props.numberOfLines).toBe(2);
+    expect(getByTestId('referee-header-homeWinPct-tag').props.children).toBe('Casa %');
+    expect(getByTestId('referee-header-drawPct-main').props.children).toBe('Pari');
+    expect(queryByTestId('referee-header-drawPct-tag')).toBeNull();
+    expect(getByTestId('referee-header-awayWinPct-main').props.children).toBe('Vittoria');
+    expect(getByTestId('referee-header-awayWinPct-tag').props.children).toBe('Trasf. %');
+  });
+
   it('renderizza loading state con accessibility label', () => {
     const { getByTestId, getByLabelText } = renderWithTheme(<LoadingState />);
 

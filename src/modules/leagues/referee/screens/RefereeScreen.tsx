@@ -1,6 +1,6 @@
 // File: src/modules/leagues/referee/screens/RefereeScreen.tsx
 // Descrizione: Screen orchestratore per la tab "Arbitri" nel dominio leagues.
-// Responsabilità: Gestire kill-switch, stati loading/empty/error, tracking e la release availability del dettaglio arbitro.
+// Responsabilità: Gestire kill-switch, stati loading/empty/error, tracking e tabella arbitri.
 // Utilizzo: montato dalla route app/league/[id]/referee.
 
 // Import librerie di base
@@ -60,12 +60,6 @@ export function RefereeScreen({ leagueId, leagueName }: RefereeScreenProps) {
     disabledText: {
       color: theme.colors.textMuted,
       fontFamily: theme.fonts.medium,
-    },
-    releaseNote: {
-      color: theme.colors.textMuted,
-      fontFamily: theme.fonts.medium,
-      marginBottom: theme.spacing.md,
-      textAlign: 'center',
     },
   });
 
@@ -150,9 +144,6 @@ export function RefereeScreen({ leagueId, leagueName }: RefereeScreenProps) {
     >
       <View style={ui.container} testID="screen.league.referee">
         <ViewModeToggle mode={viewMode} onChange={setViewMode} />
-        <Text style={ui.releaseNote}>
-          {rf('detail.unavailable', 'Il dettaglio arbitro non è disponibile in questa release.')}
-        </Text>
         <RefereeTable
           referees={sortedReferees}
           averages={averages}

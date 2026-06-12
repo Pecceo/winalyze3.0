@@ -27,7 +27,6 @@ import type {
 import {
   computeFormationString,
   findMVP,
-  flipForAway,
   parseRowCol,
   sortPlayers,
   type ParsedPlayer,
@@ -214,13 +213,11 @@ export function useMatchFormations(params: {
     const fh = computeFormationString(home);
     const fa = computeFormationString(away);
 
-    const flippedAway = flipForAway(away);
-
     const mv = findMVP(home, away);
 
     return {
       playersHome: home,
-      playersAway: flippedAway,
+      playersAway: away,
       formationHome: fh,
       formationAway: fa,
       mvp: mv,

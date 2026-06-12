@@ -42,6 +42,8 @@ export type ClassicAnalysisViewProps = {
   homeTeam: Team;
   awayTeam: Team;
   leagueId: string;
+  homeLeagueId?: string;
+  awayLeagueId?: string;
 };
 
 export function ClassicAnalysisView(props: ClassicAnalysisViewProps) {
@@ -113,7 +115,7 @@ export function ClassicAnalysisView(props: ClassicAnalysisViewProps) {
     analyticsEvent: 'Match.PreMatch.Analysis.Perf.Open',
     loading,
     metrics: perfMetrics,
-    resetKey: `${props.homeTeam.id}:${props.awayTeam.id}:${props.leagueId}:classic`,
+    resetKey: `${props.homeTeam.id}:${props.awayTeam.id}:${props.homeLeagueId ?? props.leagueId}:${props.awayLeagueId ?? props.leagueId}:classic`,
     scope: 'match.upcoming.analysis',
     status: perfStatus,
   });

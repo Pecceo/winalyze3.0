@@ -79,7 +79,7 @@ describe('getAnalysisMatches', () => {
     });
   });
 
-  test('scopes both team queries to the selected league', async () => {
+  test('scopes each team query to its league', async () => {
     const data: AnyRecord[] = [makeFixture({ id: 1, league_id: 99 })];
     const eqCalls: Array<[string, unknown]> = [];
 
@@ -112,14 +112,20 @@ describe('getAnalysisMatches', () => {
     await jest.isolateModulesAsync(async () => {
       // eslint-disable-next-line @typescript-eslint/no-require-imports
       const { getAnalysisMatches: run } = require('../services/getAnalysisMatches');
-      await run({ homeTeamId: '10', awayTeamId: '20', leagueId: '99' });
+      await run({
+        homeTeamId: '10',
+        awayTeamId: '20',
+        leagueId: '99',
+        homeLeagueId: '99',
+        awayLeagueId: '101',
+      });
     });
 
     expect(eqCalls).toEqual([
       ['status', 'FT'],
       ['league_id', 99],
       ['status', 'FT'],
-      ['league_id', 99],
+      ['league_id', 101],
     ]);
   });
 

@@ -56,6 +56,36 @@ describe('usePreMatchAnalysis', () => {
     expect(Array.isArray(result.current.availableStatButtons)).toBe(true);
   });
 
+  test('inoltra i league id specifici per squadra alla query', () => {
+    mockUseAnalysisMatchesQuery.mockReturnValue({
+      data: { homeMatches: [], awayMatches: [] },
+      isLoading: false,
+      isFetching: false,
+      error: null,
+      refetch: jest.fn(),
+    });
+
+    renderHook(
+      () =>
+        usePreMatchAnalysis({
+          homeTeam,
+          awayTeam,
+          leagueId: '1',
+          homeLeagueId: '1',
+          awayLeagueId: '2',
+        }),
+      { wrapper },
+    );
+
+    expect(mockUseAnalysisMatchesQuery).toHaveBeenCalledWith(
+      expect.objectContaining({
+        awayLeagueId: '2',
+        homeLeagueId: '1',
+        leagueId: '1',
+      }),
+    );
+  });
+
   test('cambia mode e filtra Possesso Palla dai bottoni', () => {
     mockUseAnalysisMatchesQuery.mockReturnValue({
       data: { homeMatches: [], awayMatches: [] },

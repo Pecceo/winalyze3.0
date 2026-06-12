@@ -33,13 +33,13 @@ function StandingsRowInner({ item, index, onPress, viewMode, layout }: Standings
     const rowPaddingVertical = layout.row.paddingVertical;
     const numberFontSize = theme.fontSizes.xs;
     const teamFontSize = theme.fontSizes.sm;
+    const teamNameWidth = Math.max(0, layout.col.team - layout.logo.size - theme.spacing.xs);
     const next: {
       bodyRow: ViewStyle;
       cellRank: TextStyle;
       cellRankMuted: TextStyle;
       cellSmall: TextStyle;
       cellSmallBold: TextStyle;
-      cellTeam: TextStyle;
       dot: ViewStyle;
       dotDefault: ViewStyle;
       dotDraw: ViewStyle;
@@ -49,6 +49,7 @@ function StandingsRowInner({ item, index, onPress, viewMode, layout }: Standings
       formCell: ViewStyle;
       logo: ImageStyle;
       rowContent: ViewStyle;
+      teamName: TextStyle;
       teamRow: ViewStyle;
     } = {
       bodyRow: {
@@ -78,12 +79,6 @@ function StandingsRowInner({ item, index, onPress, viewMode, layout }: Standings
         fontFamily: theme.fonts.semibold,
         fontSize: numberFontSize,
       },
-      cellTeam: {
-        color: theme.colors.textPrimary,
-        fontFamily: theme.fonts.medium,
-        fontSize: teamFontSize,
-        width: layout.col.team,
-      },
       dot: {
         borderRadius: layout.dot.radius,
         height: layout.dot.size,
@@ -96,14 +91,25 @@ function StandingsRowInner({ item, index, onPress, viewMode, layout }: Standings
       dotsRow: { flexDirection: 'row', gap: layout.gap.xs },
       formCell: { alignItems: 'center', width: layout.col.form },
       logo: {
+        flexShrink: 0,
         height: layout.logo.size,
         marginRight: theme.spacing.xs,
         width: layout.logo.size,
       },
       rowContent: { alignItems: 'center', flexDirection: 'row' },
+      teamName: {
+        color: theme.colors.textPrimary,
+        flexShrink: 1,
+        fontFamily: theme.fonts.medium,
+        fontSize: teamFontSize,
+        maxWidth: teamNameWidth,
+        minWidth: 0,
+        width: teamNameWidth,
+      },
       teamRow: {
         alignItems: 'center',
         flexDirection: 'row',
+        overflow: 'hidden',
         width: layout.col.team,
       },
     };
@@ -133,7 +139,7 @@ function StandingsRowInner({ item, index, onPress, viewMode, layout }: Standings
             style={styles.logo}
             contentFit="cover"
           />
-          <Text style={styles.cellTeam} numberOfLines={1} ellipsizeMode="tail">
+          <Text style={styles.teamName} numberOfLines={1} ellipsizeMode="tail">
             {item.team?.name}
           </Text>
         </View>

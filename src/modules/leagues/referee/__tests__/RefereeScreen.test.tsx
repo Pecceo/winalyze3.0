@@ -95,10 +95,10 @@ describe('RefereeScreen', () => {
     expect(mockSetSort).toHaveBeenCalledWith('matchesCount');
   });
 
-  it('mostra la nota che blocca il dettaglio arbitro in release', () => {
-    const { getByText } = renderWithTheme(<RefereeScreen leagueId="l1" />);
+  it('non mostra la nota che blocca il dettaglio arbitro in release', () => {
+    const { queryByText } = renderWithTheme(<RefereeScreen leagueId="l1" />);
 
-    expect(getByText('Il dettaglio arbitro non è disponibile in questa release.')).toBeTruthy();
+    expect(queryByText('Il dettaglio arbitro non è disponibile in questa release.')).toBeNull();
   });
 
   it('renderizza stato vuoto', async () => {

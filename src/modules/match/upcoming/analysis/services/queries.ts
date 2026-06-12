@@ -8,7 +8,12 @@ import { analysisFixturesKey } from './queryKeys';
 
 export function useAnalysisMatchesQuery(params: GetAnalysisMatchesParams & { page?: number }) {
   const page = params.page ?? 1;
-  const key = analysisFixturesKey(params.leagueId, params.homeTeamId, params.awayTeamId, page);
+  const homeLeagueId = params.homeLeagueId ?? params.leagueId;
+  const awayLeagueId = params.awayLeagueId ?? params.leagueId;
+  const key = analysisFixturesKey(params.leagueId, params.homeTeamId, params.awayTeamId, page, {
+    awayLeagueId,
+    homeLeagueId,
+  });
   return useQuery<GetAnalysisMatchesResult, Error>({
     queryKey: key,
     queryFn: () => getAnalysisMatches(params),
@@ -17,7 +22,7 @@ export function useAnalysisMatchesQuery(params: GetAnalysisMatchesParams & { pag
     retry: 1,
     refetchOnReconnect: true,
     refetchOnWindowFocus: false,
-    enabled: Boolean(params.leagueId && params.homeTeamId && params.awayTeamId),
+    enabled: Boolean(homeLeagueId && awayLeagueId && params.homeTeamId && params.awayTeamId),
     // v5: usa placeholderData per simulare keepPreviousData
     placeholderData: (prev: GetAnalysisMatchesResult | undefined) =>
       prev as GetAnalysisMatchesResult,

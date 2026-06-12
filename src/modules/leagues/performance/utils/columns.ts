@@ -16,13 +16,32 @@ export type ColumnDef = {
   label: string;
   width: number;
   format?: (value: unknown) => string;
+  heatDirection?: HeatDirection;
 };
+
+export type HeatDirection = 'higher-is-better' | 'lower-is-better';
+
+export function getColumnHeatDirection(key: string): HeatDirection | undefined {
+  if (key === 'avg_fouls_for' || key === 'avg_offsides_for' || key === 'avg_saves_for') {
+    return 'lower-is-better';
+  }
+  if (
+    key === 'avg_fouls_against' ||
+    key === 'avg_offsides_against' ||
+    key === 'avg_saves_against'
+  ) {
+    return 'higher-is-better';
+  }
+  if (key.endsWith('_for')) return 'higher-is-better';
+  if (key.endsWith('_against')) return 'lower-is-better';
+  return undefined;
+}
 
 // Funzione factory colonne
 export function getColumns(theme: AppTheme, scale = 1): ColumnDef[] {
   const clampScale = Math.max(0.6, Math.min(scale, 1.1));
   const columnWidth = Math.round(theme.spacing['9xl'] * clampScale);
-  return [
+  const columns: ColumnDef[] = [
     {
       label: lp('columns.possession', 'Possesso Palla'),
       key: 'avg_possession',
@@ -198,6 +217,11 @@ export function getColumns(theme: AppTheme, scale = 1): ColumnDef[] {
       format: (v) => formatValue('number', v),
     },
   ];
+
+  return columns.map((column) => {
+    const heatDirection = getColumnHeatDirection(column.key);
+    return heatDirection ? { ...column, heatDirection } : column;
+  });
 }
 
 // Esportazioni: ColumnDef, getColumns.

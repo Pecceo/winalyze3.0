@@ -28,9 +28,11 @@
     "fouls": "Faltas",
     "yellow": "Amarillas",
     "red": "Rojas",
+    "winPctMain": "Victoria",
     "homeWinPct": "% Victoria local",
     "homeWinPctShort": "Local %",
     "drawPct": "Empate",
+    "drawPctCompact": "Empate",
     "drawPctShort": "Empate",
     "awayWinPct": "% Victoria visitante",
     "awayWinPctShort": "Visit. %"

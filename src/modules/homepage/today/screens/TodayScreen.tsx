@@ -5,9 +5,11 @@
 
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
+import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react-native';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { RefreshControl, ScrollView, View } from 'react-native';
-import type { ViewStyle } from 'react-native';
+import type { TextStyle, ViewStyle } from 'react-native';
+import { TouchableRipple } from 'react-native-paper';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const SafeAreaViewWithStyle = SafeAreaView as unknown as React.ComponentType<
@@ -17,7 +19,7 @@ const SafeAreaViewWithStyle = SafeAreaView as unknown as React.ComponentType<
 >;
 
 import { track } from '@/core/analytics';
-import { t } from '@/core/i18n';
+import { t, useLocale } from '@/core/i18n';
 import { logger } from '@/core/logger/logger';
 import { Text as AppText, useAppTheme } from '@/core/theme';
 import { getMatchStatistics } from '@/modules/match/completed/statistics/services/getMatchStatistics';
@@ -34,13 +36,86 @@ import { useCollapsibleSections } from '../hooks/useCollapsibleSections';
 import { useTodayMatches } from '../hooks/useTodayMatches';
 import { ht, registerHomepageTodayI18n } from '../i18n/register';
 import type { Match } from '../services/schemas';
-import { getTodayRangeUTC } from '../utils/dateRange';
+import { addLocalDays, getDayRangeUTC, getLocalDateKey, startOfLocalDay } from '../utils/dateRange';
 import { groupBy } from '../utils/groupBy';
 import { profileGrouping } from '../utils/profile';
 
-function useDateRangeToday() {
-  const { from, to } = getTodayRangeUTC();
-  return { from, to };
+const CALENDAR_WEEKDAYS = ['L', 'M', 'M', 'G', 'V', 'S', 'D'] as const;
+
+type CalendarCell = {
+  date: Date;
+  key: string;
+};
+
+function getMonthKey(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+}
+
+function addLocalMonths(date: Date, months: number): Date {
+  return startOfLocalDay(new Date(date.getFullYear(), date.getMonth() + months, 1));
+}
+
+function buildCalendarCells(monthDate: Date): Array<CalendarCell | null> {
+  const firstDay = new Date(monthDate.getFullYear(), monthDate.getMonth(), 1);
+  const leadingEmptyCells = (firstDay.getDay() + 6) % 7;
+  const daysInMonth = new Date(monthDate.getFullYear(), monthDate.getMonth() + 1, 0).getDate();
+  const cells: Array<CalendarCell | null> = [];
+
+  for (let i = 0; i < leadingEmptyCells; i += 1) {
+    cells.push(null);
+  }
+
+  for (let day = 1; day <= daysInMonth; day += 1) {
+    const date = startOfLocalDay(new Date(monthDate.getFullYear(), monthDate.getMonth(), day));
+    cells.push({ date, key: getLocalDateKey(date) });
+  }
+
+  while (cells.length % 7 !== 0) {
+    cells.push(null);
+  }
+
+  return cells;
+}
+
+function capitalize(value: string): string {
+  return value.length ? `${value.charAt(0).toUpperCase()}${value.slice(1)}` : value;
+}
+
+function formatMonthLabel(date: Date, locale: string): string {
+  return capitalize(
+    new Intl.DateTimeFormat(locale, {
+      month: 'long',
+      year: 'numeric',
+    }).format(date),
+  );
+}
+
+function formatDateLabel(date: Date, locale: string): string {
+  return capitalize(
+    new Intl.DateTimeFormat(locale, {
+      day: '2-digit',
+      month: 'long',
+      year: 'numeric',
+    }).format(date),
+  );
+}
+
+function formatRelativeDayLabel(date: Date, locale: string): string {
+  const dateKey = getLocalDateKey(date);
+  const today = startOfLocalDay(new Date());
+  const todayKey = getLocalDateKey(today);
+  const tomorrowKey = getLocalDateKey(addLocalDays(today, 1));
+  const yesterdayKey = getLocalDateKey(addLocalDays(today, -1));
+
+  if (dateKey === todayKey) return ht('date.today', 'Oggi');
+  if (dateKey === tomorrowKey) return ht('date.tomorrow', 'Domani');
+  if (dateKey === yesterdayKey) return ht('date.yesterday', 'Ieri');
+
+  return capitalize(
+    new Intl.DateTimeFormat(locale, {
+      weekday: 'long',
+    }).format(date),
+  );
 }
 
 export function TodayScreen() {
@@ -48,7 +123,22 @@ export function TodayScreen() {
   const theme = useAppTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { from, to } = useDateRangeToday();
+  const locale = useLocale();
+  const [selectedDate, setSelectedDate] = useState(() => startOfLocalDay(new Date()));
+  const [visibleMonth, setVisibleMonth] = useState(() => startOfLocalDay(new Date()));
+  const [isCalendarOpen, setIsCalendarOpen] = useState(false);
+  const selectedDateKey = getLocalDateKey(selectedDate);
+  const { from, to } = useMemo(() => getDayRangeUTC(selectedDate), [selectedDate]);
+  const dateHeading = useMemo(
+    () => formatRelativeDayLabel(selectedDate, locale),
+    [locale, selectedDate],
+  );
+  const dateSubheading = useMemo(
+    () => formatDateLabel(selectedDate, locale),
+    [locale, selectedDate],
+  );
+  const monthLabel = useMemo(() => formatMonthLabel(visibleMonth, locale), [locale, visibleMonth]);
+  const calendarCells = useMemo(() => buildCalendarCells(visibleMonth), [visibleMonth]);
   const showDevInfo = __DEV__ && process.env.NODE_ENV !== 'test';
   const q = useTodayMatches(from, to, true);
   const { isCollapsed, toggleSection } = useCollapsibleSections();
@@ -58,6 +148,7 @@ export function TodayScreen() {
   const [scrolled, setScrolled] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const perfLoggedRef = useRef(false);
+  const lastSelectedDateKeyRef = useRef(selectedDateKey);
   const perfStartRef = useRef<number>(
     typeof performance !== 'undefined' && typeof performance.now === 'function'
       ? performance.now()
@@ -72,13 +163,105 @@ export function TodayScreen() {
   const prefetchFn = queryClientU?.prefetchQuery?.bind(queryClientU);
   const styles = useMemo(() => {
     const next: {
+      calendarButton: ViewStyle;
+      calendarButtonActive: ViewStyle;
+      calendarDay: ViewStyle;
+      calendarDayActive: ViewStyle;
+      calendarDayDisabled: ViewStyle;
+      calendarDayText: TextStyle;
+      calendarDayTextActive: TextStyle;
+      calendarGrid: ViewStyle;
+      calendarMonthButton: ViewStyle;
+      calendarMonthHeader: ViewStyle;
+      calendarMonthTitle: TextStyle;
+      calendarPanel: ViewStyle;
+      calendarWeekday: TextStyle;
       content: ViewStyle;
       contentContainer: ViewStyle;
+      dateButton: ViewStyle;
+      dateHeading: TextStyle;
+      dateNavigator: ViewStyle;
+      dateSubheading: TextStyle;
+      dateTextWrap: ViewStyle;
+      navButton: ViewStyle;
       safeArea: ViewStyle;
       section: ViewStyle;
       simpleHeader: ViewStyle;
       stateContainer: ViewStyle;
     } = {
+      calendarButton: {
+        alignItems: 'center',
+        borderColor: theme.colors.borderStrong,
+        borderRadius: theme.radius.md,
+        borderWidth: 1,
+        height: Math.round(theme.spacing['4xl']),
+        justifyContent: 'center',
+        width: Math.round(theme.spacing['4xl']),
+      },
+      calendarButtonActive: {
+        backgroundColor: theme.colors.accentSoft,
+        borderColor: theme.colors.accent,
+      },
+      calendarDay: {
+        alignItems: 'center',
+        borderRadius: theme.radius.md,
+        height: Math.round(theme.spacing['4xl']),
+        justifyContent: 'center',
+        width: '14.285%',
+      },
+      calendarDayActive: {
+        backgroundColor: theme.colors.accent,
+      },
+      calendarDayDisabled: {
+        opacity: 0,
+      },
+      calendarDayText: {
+        color: theme.colors.textPrimary,
+        fontFamily: theme.fonts.semibold,
+        fontSize: theme.fontSizes.sm,
+      },
+      calendarDayTextActive: {
+        color: theme.colors.accentContrast,
+        fontFamily: theme.fonts.bold,
+      },
+      calendarGrid: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        marginTop: theme.spacing.sm,
+      },
+      calendarMonthButton: {
+        alignItems: 'center',
+        height: Math.round(theme.spacing.xxxl),
+        justifyContent: 'center',
+        width: Math.round(theme.spacing.xxxl),
+      },
+      calendarMonthHeader: {
+        alignItems: 'center',
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+      },
+      calendarMonthTitle: {
+        color: theme.colors.textPrimary,
+        fontFamily: theme.fonts.bold,
+        fontSize: theme.fontSizes.md,
+        textAlign: 'center',
+      },
+      calendarPanel: {
+        backgroundColor: theme.colors.surface,
+        borderColor: theme.colors.borderStrong,
+        borderRadius: theme.radius.lg,
+        borderWidth: 1,
+        marginTop: theme.spacing.md,
+        padding: theme.spacing.md,
+      },
+      calendarWeekday: {
+        color: theme.colors.textMuted,
+        fontFamily: theme.fonts.semibold,
+        fontSize: theme.fontSizes.xs,
+        marginTop: theme.spacing.sm,
+        textAlign: 'center',
+        width: '14.285%',
+      },
       content: {
         backgroundColor: theme.colors.transparent,
         flex: 1,
@@ -86,6 +269,44 @@ export function TodayScreen() {
         paddingTop: theme.spacing.lg,
       },
       contentContainer: { paddingBottom: theme.spacing['9xl'] + insets.bottom },
+      dateButton: {
+        borderRadius: theme.radius.md,
+        flex: 1,
+        minWidth: 0,
+      },
+      dateHeading: {
+        color: theme.colors.textPrimary,
+        fontFamily: theme.fonts.bold,
+        fontSize: theme.fontSizes.xl,
+        textAlign: 'center',
+      },
+      dateNavigator: {
+        alignItems: 'center',
+        flexDirection: 'row',
+        gap: theme.spacing.sm,
+      },
+      dateSubheading: {
+        color: theme.colors.textSecondary,
+        fontFamily: theme.fonts.medium,
+        fontSize: theme.fontSizes.sm,
+        marginTop: 2,
+        textAlign: 'center',
+      },
+      dateTextWrap: {
+        alignItems: 'center',
+        justifyContent: 'center',
+        minHeight: Math.round(theme.spacing['4xl']),
+        paddingHorizontal: theme.spacing.sm,
+      },
+      navButton: {
+        alignItems: 'center',
+        borderColor: theme.colors.borderStrong,
+        borderRadius: theme.radius.md,
+        borderWidth: 1,
+        height: Math.round(theme.spacing['4xl']),
+        justifyContent: 'center',
+        width: Math.round(theme.spacing['4xl']),
+      },
       safeArea: { backgroundColor: theme.colors.transparent, flex: 1 },
       section: { marginBottom: theme.spacing.lg },
       simpleHeader: {
@@ -107,6 +328,62 @@ export function TodayScreen() {
   useEffect(() => {
     track(`${SCOPE}.Opened`);
   }, []);
+
+  useEffect(() => {
+    if (lastSelectedDateKeyRef.current === selectedDateKey) return;
+
+    lastSelectedDateKeyRef.current = selectedDateKey;
+    setSeenLeagues(new Set());
+    setSeenMatchByLeague(new Set());
+    setScrolled(false);
+    perfLoggedRef.current = false;
+    perfStartRef.current =
+      typeof performance !== 'undefined' && typeof performance.now === 'function'
+        ? performance.now()
+        : Date.now();
+  }, [selectedDateKey]);
+
+  const selectDate = useCallback((nextDate: Date, source: 'calendar' | 'next' | 'previous') => {
+    const normalized = startOfLocalDay(nextDate);
+    const nextDateKey = getLocalDateKey(normalized);
+
+    setSelectedDate(normalized);
+    setVisibleMonth(normalized);
+    setIsCalendarOpen(false);
+    track(`${SCOPE}.Date.Changed`, { date: nextDateKey, source });
+  }, []);
+
+  const openPreviousDay = useCallback(() => {
+    selectDate(addLocalDays(selectedDate, -1), 'previous');
+  }, [selectDate, selectedDate]);
+
+  const openNextDay = useCallback(() => {
+    selectDate(addLocalDays(selectedDate, 1), 'next');
+  }, [selectDate, selectedDate]);
+
+  const toggleCalendar = useCallback(() => {
+    setVisibleMonth(selectedDate);
+    setIsCalendarOpen((current) => !current);
+    track(`${SCOPE}.Date.CalendarToggled`, { date: selectedDateKey });
+  }, [selectedDate, selectedDateKey]);
+
+  const openPreviousMonth = useCallback(() => {
+    const nextMonth = addLocalMonths(visibleMonth, -1);
+    setVisibleMonth(nextMonth);
+    track(`${SCOPE}.Date.CalendarMonthChanged`, {
+      direction: 'previous',
+      month: getMonthKey(nextMonth),
+    });
+  }, [visibleMonth]);
+
+  const openNextMonth = useCallback(() => {
+    const nextMonth = addLocalMonths(visibleMonth, 1);
+    setVisibleMonth(nextMonth);
+    track(`${SCOPE}.Date.CalendarMonthChanged`, {
+      direction: 'next',
+      month: getMonthKey(nextMonth),
+    });
+  }, [visibleMonth]);
 
   const grouped = useMemo(() => {
     const t0 = Date.now();
@@ -167,6 +444,7 @@ export function TodayScreen() {
     const openMs = now - perfStartRef.current;
 
     logger.info('homepage.today', 'perf:open', {
+      date: selectedDateKey,
       openMs,
       matchesCount,
       leaguesCount,
@@ -174,15 +452,16 @@ export function TodayScreen() {
     });
     logger.info(
       'homepage.today',
-      `perf:open:summary openMs=${Math.round(openMs)} matchesCount=${matchesCount} leaguesCount=${leaguesCount} status=${status}`,
+      `perf:open:summary openMs=${Math.round(openMs)} date=${selectedDateKey} matchesCount=${matchesCount} leaguesCount=${leaguesCount} status=${status}`,
     );
     track('Homepage.Today.Perf.Open', {
+      date: selectedDateKey,
       openMs,
       matchesCount,
       leaguesCount,
       status,
     });
-  }, [q.loading, q.data, q.error, sortedEntries]);
+  }, [q.loading, q.data, q.error, selectedDateKey, sortedEntries]);
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
@@ -229,7 +508,117 @@ export function TodayScreen() {
   return (
     <SafeAreaViewWithStyle edges={['top']} style={styles.safeArea} testID="screen.home.today">
       <View style={styles.simpleHeader}>
-        <AppText variant="sectionTitle">{ht('header.title', 'In Programma Oggi')}</AppText>
+        <View style={styles.dateNavigator}>
+          <TouchableRipple
+            accessibilityLabel={ht('date.previousDay', 'Giorno precedente')}
+            accessibilityRole="button"
+            onPress={openPreviousDay}
+            style={styles.navButton}
+            testID="today-date-prev"
+          >
+            <ChevronLeft size={22} color={theme.colors.textPrimary} />
+          </TouchableRipple>
+          <TouchableRipple
+            accessibilityLabel={`${dateHeading}, ${dateSubheading}`}
+            accessibilityRole="button"
+            onPress={toggleCalendar}
+            style={styles.dateButton}
+            testID="today-date-current"
+          >
+            <View style={styles.dateTextWrap}>
+              <AppText style={styles.dateHeading} numberOfLines={1} adjustsFontSizeToFit>
+                {dateHeading}
+              </AppText>
+              <AppText style={styles.dateSubheading} numberOfLines={1} adjustsFontSizeToFit>
+                {dateSubheading}
+              </AppText>
+            </View>
+          </TouchableRipple>
+          <TouchableRipple
+            accessibilityLabel={ht('date.nextDay', 'Giorno successivo')}
+            accessibilityRole="button"
+            onPress={openNextDay}
+            style={styles.navButton}
+            testID="today-date-next"
+          >
+            <ChevronRight size={22} color={theme.colors.textPrimary} />
+          </TouchableRipple>
+          <TouchableRipple
+            accessibilityLabel={ht('date.openCalendar', 'Apri calendario')}
+            accessibilityRole="button"
+            onPress={toggleCalendar}
+            style={[styles.calendarButton, isCalendarOpen ? styles.calendarButtonActive : null]}
+            testID="today-date-calendar"
+          >
+            <CalendarDays size={20} color={theme.colors.textPrimary} />
+          </TouchableRipple>
+        </View>
+        {isCalendarOpen ? (
+          <View style={styles.calendarPanel} testID="today-calendar-panel">
+            <View style={styles.calendarMonthHeader}>
+              <TouchableRipple
+                accessibilityLabel={ht('date.previousMonth', 'Mese precedente')}
+                accessibilityRole="button"
+                onPress={openPreviousMonth}
+                style={styles.calendarMonthButton}
+                testID="today-calendar-month-prev"
+              >
+                <ChevronLeft size={20} color={theme.colors.textPrimary} />
+              </TouchableRipple>
+              <AppText style={styles.calendarMonthTitle} numberOfLines={1}>
+                {monthLabel}
+              </AppText>
+              <TouchableRipple
+                accessibilityLabel={ht('date.nextMonth', 'Mese successivo')}
+                accessibilityRole="button"
+                onPress={openNextMonth}
+                style={styles.calendarMonthButton}
+                testID="today-calendar-month-next"
+              >
+                <ChevronRight size={20} color={theme.colors.textPrimary} />
+              </TouchableRipple>
+            </View>
+            <View style={styles.calendarGrid}>
+              {CALENDAR_WEEKDAYS.map((weekday, index) => (
+                <AppText key={`${weekday}-${index}`} style={styles.calendarWeekday}>
+                  {weekday}
+                </AppText>
+              ))}
+              {calendarCells.map((cell, index) => {
+                if (!cell) {
+                  return (
+                    <View
+                      key={`empty-${index}`}
+                      style={[styles.calendarDay, styles.calendarDayDisabled]}
+                    />
+                  );
+                }
+
+                const isSelected = cell.key === selectedDateKey;
+                return (
+                  <TouchableRipple
+                    key={cell.key}
+                    accessibilityLabel={formatDateLabel(cell.date, locale)}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: isSelected }}
+                    onPress={() => selectDate(cell.date, 'calendar')}
+                    style={[styles.calendarDay, isSelected ? styles.calendarDayActive : null]}
+                    testID={`today-calendar-day-${cell.key}`}
+                  >
+                    <AppText
+                      style={[
+                        styles.calendarDayText,
+                        isSelected ? styles.calendarDayTextActive : null,
+                      ]}
+                    >
+                      {cell.date.getDate()}
+                    </AppText>
+                  </TouchableRipple>
+                );
+              })}
+            </View>
+          </View>
+        ) : null}
       </View>
       <QueryState
         isLoading={q.loading}
@@ -255,8 +644,11 @@ export function TodayScreen() {
         renderEmpty={() => (
           <View style={styles.stateContainer}>
             <AppEmptyState
-              title={ht('empty.title', 'Nessuna partita prevista per oggi')}
-              accessibilityLabel={ht('empty.accessibility', 'Nessuna partita disponibile')}
+              title={ht('empty.title', 'Nessuna partita prevista per questa data')}
+              accessibilityLabel={ht(
+                'empty.accessibility',
+                'Nessuna partita disponibile per questa data',
+              )}
               testID="matches-empty"
             />
           </View>

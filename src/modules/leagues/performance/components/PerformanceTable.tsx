@@ -21,7 +21,7 @@ import { getPerformanceLayout } from '../constants/layout';
 import { usePerformance } from '../context/PerformanceProvider';
 import { lp } from '../i18n/register';
 import type { TeamStats } from '../services/schemas';
-import { getColumns } from '../utils/columns';
+import { getColumns, type HeatDirection } from '../utils/columns';
 
 export type SortDirection = 'asc' | 'desc';
 type TableDensity = 'default' | 'fullscreen';
@@ -162,15 +162,19 @@ export function PerformanceTable({
   const arrowSize = Math.round(theme.fontSizes.sm * densityScale * 1.1);
   const leagueLabel = leagueInfo?.name ?? lp('leagueAverage', 'Media campionato');
   const leagueLogo = leagueInfo?.logo ?? null;
-  const splitHeaderLabel = useCallback((key: string, label: string) => {
-    if (key === 'avg_saves_for' || key === 'avg_saves_against') {
-      return { main: label.trim(), tag: null };
-    }
+  const splitHeaderLabel = useCallback((_key: string, label: string) => {
     const trimmed = label.trim();
     const parts = trimmed.split(/\s+/);
     if (parts.length <= 1) return { main: trimmed, tag: null };
     const last = parts[parts.length - 1] ?? '';
-    const tagCandidates = new Set(['Effettuati', 'Subiti', 'for', 'against']);
+    const tagCandidates = new Set([
+      'Effettuati',
+      'Effettuate',
+      'Subiti',
+      'Subite',
+      'for',
+      'against',
+    ]);
     if (!tagCandidates.has(last)) return { main: trimmed, tag: null };
     return { main: parts.slice(0, -1).join(' '), tag: last };
   }, []);
@@ -213,11 +217,12 @@ export function PerformanceTable({
     const danger = theme.colors.danger;
     const warning = theme.colors.warning;
     const success = theme.colors.success;
-    return (value: number, average: number) => {
+    return (value: number, average: number, direction: HeatDirection) => {
       if (!Number.isFinite(value) || !Number.isFinite(average) || average === 0) return null;
       const delta = (value - average) / Math.abs(average);
+      const directionalDelta = direction === 'lower-is-better' ? -delta : delta;
       const scale = 0.3;
-      const clamped = Math.max(-1, Math.min(1, delta / scale));
+      const clamped = Math.max(-1, Math.min(1, directionalDelta / scale));
       if (clamped >= 0) return mix(warning, success, clamped);
       return mix(warning, danger, Math.abs(clamped));
     };
@@ -532,14 +537,20 @@ export function PerformanceTable({
                 >
                   <View style={styles.headerCellContent}>
                     <Text
+                      testID={`league.performance.header.${c.key}.main`}
                       style={[styles.headerLabel, active && styles.headerLabelActive]}
-                      numberOfLines={1}
+                      numberOfLines={2}
                       ellipsizeMode="tail"
                     >
                       {headerParts.main}
                     </Text>
                     {headerParts.tag ? (
-                      <Text style={styles.headerTag} numberOfLines={1} ellipsizeMode="tail">
+                      <Text
+                        testID={`league.performance.header.${c.key}.tag`}
+                        style={styles.headerTag}
+                        numberOfLines={1}
+                        ellipsizeMode="tail"
+                      >
                         {headerParts.tag}
                       </Text>
                     ) : null}
@@ -600,13 +611,17 @@ export function PerformanceTable({
                   const display = c.format ? c.format(raw) : String(raw ?? '');
                   const avg = averageStats?.[c.key];
                   const valueNum = Number(raw ?? 0);
-                  const heatColor = avg !== undefined ? getHeatColor(valueNum, avg) : null;
+                  const heatColor =
+                    avg !== undefined && c.heatDirection
+                      ? getHeatColor(valueNum, avg, c.heatDirection)
+                      : null;
                   return (
                     <View
                       key={c.key}
                       style={[styles.cell, active && styles.activeCell, columnWidths[c.key]]}
                     >
                       <Text
+                        testID={`league.performance.cell.${r.team_id}.${c.key}`}
                         style={[
                           styles.cellText,
                           active && styles.activeCellText,

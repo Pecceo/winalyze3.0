@@ -44,6 +44,8 @@ export type UsePreMatchClassicAnalysisParams = {
   homeTeam: Team;
   awayTeam: Team;
   leagueId: string;
+  homeLeagueId?: string;
+  awayLeagueId?: string;
 };
 
 const MATCH_LINES: ClassicMatchLinePreset[] = [0.5, 1.5, 2.5, 3.5, 4.5];
@@ -87,6 +89,8 @@ function buildSummary(matches: ClassicAnalyzedMatch[]): ClassicSummary {
 
 export function usePreMatchClassicAnalysis(params: UsePreMatchClassicAnalysisParams) {
   const { homeTeam, awayTeam, leagueId } = params;
+  const homeLeagueId = params.homeLeagueId ?? leagueId;
+  const awayLeagueId = params.awayLeagueId ?? leagueId;
 
   const [market, setMarket] = useState<ClassicMarketKey>('one_x_two');
   const [locationFilter, setLocationFilter] = useState<LocationFilter>('Casa/Trasferta');
@@ -108,16 +112,20 @@ export function usePreMatchClassicAnalysis(params: UsePreMatchClassicAnalysisPar
     if (openedTrackedRef.current) return;
     openedTrackedRef.current = true;
     track('Match.PreMatch.Analysis.Classic.Opened' as EventName, {
+      awayLeagueId,
       leagueId,
+      homeLeagueId,
       homeTeamId: homeTeam.id,
       awayTeamId: awayTeam.id,
     });
-  }, [awayTeam.id, homeTeam.id, leagueId]);
+  }, [awayLeagueId, awayTeam.id, homeLeagueId, homeTeam.id, leagueId]);
 
   const { data, isLoading, isFetching, error, refetch } = useAnalysisMatchesQuery({
     homeTeamId: homeTeam.id,
     awayTeamId: awayTeam.id,
     leagueId,
+    homeLeagueId,
+    awayLeagueId,
   });
 
   const homeMatches = data?.homeMatches ?? [];

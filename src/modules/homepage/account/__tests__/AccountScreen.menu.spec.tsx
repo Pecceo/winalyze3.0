@@ -7,6 +7,10 @@ import { AccountScreen } from '../screens/AccountScreen';
 
 jest.mock('@/core/analytics', () => ({ track: jest.fn() }));
 jest.mock('expo-router', () => ({
+  useFocusEffect: (callback: () => void | (() => void)) => {
+    const ReactModule = jest.requireActual('react') as typeof import('react');
+    ReactModule.useEffect(callback, [callback]);
+  },
   useRouter: () => ({
     back: jest.fn(),
     canGoBack: jest.fn(() => true),

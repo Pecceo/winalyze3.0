@@ -14,4 +14,19 @@ describe('PlayersGrid', () => {
     const { getAllByTestId } = render(<PlayersGrid players={players} team="home" />);
     expect(getAllByTestId('PlayerDot').length).toBe(2);
   });
+
+  it('inverts away rows without mirroring the player content', () => {
+    const players: ParsedPlayer[] = [
+      { id: 1, name: 'Top Row', team_id: 1, row: 1, col: 1, number: 1 },
+      { id: 2, name: 'Bottom Row', team_id: 1, row: 3, col: 1, number: 9 },
+    ];
+
+    const { getAllByTestId, getByText } = render(
+      <PlayersGrid players={players} team="away" invertRows />,
+    );
+
+    expect(getAllByTestId('PlayerDot')[0]?.props.accessibilityLabel).toContain('B. Row');
+    expect(getByText('9')).toBeTruthy();
+    expect(getByText('B. Row')).toBeTruthy();
+  });
 });

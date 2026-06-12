@@ -28,9 +28,11 @@
     "fouls": "Fouls",
     "yellow": "Yellow",
     "red": "Red",
+    "winPctMain": "Win",
     "homeWinPct": "% Home Win",
     "homeWinPctShort": "Home %",
     "drawPct": "Draw",
+    "drawPctCompact": "Draw",
     "drawPctShort": "Draw",
     "awayWinPct": "% Away Win",
     "awayWinPctShort": "Away %"

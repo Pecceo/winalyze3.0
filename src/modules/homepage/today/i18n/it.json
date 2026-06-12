@@ -1,10 +1,20 @@
 {
   "header": {
-    "title": "In Programma Oggi"
+    "title": "Partite"
+  },
+  "date": {
+    "today": "Oggi",
+    "tomorrow": "Domani",
+    "yesterday": "Ieri",
+    "previousDay": "Giorno precedente",
+    "nextDay": "Giorno successivo",
+    "openCalendar": "Apri calendario",
+    "previousMonth": "Mese precedente",
+    "nextMonth": "Mese successivo"
   },
   "empty": {
-    "title": "Nessuna partita prevista per oggi",
-    "accessibility": "Nessuna partita disponibile"
+    "title": "Nessuna partita prevista per questa data",
+    "accessibility": "Nessuna partita disponibile per questa data"
   },
   "error": {
     "accessibility": "Errore caricamento partite"

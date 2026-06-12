@@ -33,6 +33,8 @@ export type MatchData = {
   away_team?: MatchTeamInfo | null;
   referee?: MatchRefereeInfo | null;
   league?: MatchLeagueInfo | null;
+  centerLabel?: string | null;
+  isSynthetic?: boolean;
 };
 
 export type MatchEventItem = {

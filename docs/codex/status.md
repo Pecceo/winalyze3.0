@@ -896,3 +896,35 @@
   - Verified `android/app/src/main/AndroidManifest.xml` declares only `INTERNET` and `VIBRATE`.
   - Attempted local `:app:assembleRelease` with `SENTRY_DISABLE_AUTO_UPLOAD=true`; it exceeded the tool timeout and is not counted as a passing validation. Stale Android build outputs from the old starter package were removed afterward.
 - Residual follow-ups: rerun production builds, verify Sentry sourcemap upload, inspect final Android permissions from the produced artifact, then submit via App Store Connect and Google Play Console.
+
+## 2026-06-10 - Duels Upcoming Shell Polish And Cross-League Analysis
+
+- Status: completed locally.
+- Key changes: `src/modules/homepage/duels/screens/DuelsAdhocScreen.tsx` now keeps the match-upcoming shell for ad-hoc duels while passing separate `homeLeagueId` and `awayLeagueId` into the analysis tab. `src/app-lib/match/MatchHeader.tsx` hides synthetic match metadata, round, referee, and stadium rows so Duels no longer shows fake `Duelli | Ad hoc`, `Confronto`, `N/D`, or `Stadio N/D` header data. `src/modules/match/upcoming/analysis/**` now supports team-specific league filters for statistics and classic analysis, preserving the single-`leagueId` path for real upcoming fixtures.
+- Validation:
+  - Ran `npm run module:verify -- homepage-duels`
+  - Ran `npm run module:verify -- match-upcoming-analysis`
+  - Ran `npx jest src/app-lib/match/__tests__/MatchHeader.hiddenLeague.test.tsx --runInBand --no-coverage`
+  - Ran `npx eslint src/app-lib/match/MatchHeader.tsx src/app-lib/match/MatchContext.tsx src/app-lib/match/__tests__/MatchHeader.hiddenLeague.test.tsx`
+- Residual follow-ups: none identified for this route polish. Manual device QA should confirm that cross-league Duels analysis now shows both teams' columns with real league-specific histories.
+
+## 2026-06-10 - Homepage Today Date Navigation
+
+- Status: completed locally.
+- Key changes: `src/modules/homepage/today/screens/TodayScreen.tsx` now drives the matches query from a selected date instead of a fixed "today" range. The header exposes previous/next day controls, a central date label, and an inline calendar month picker for direct date selection. `src/modules/homepage/today/utils/dateRange.ts` now provides reusable local-day helpers, and today i18n strings now describe date-scoped empty states.
+- Validation:
+  - Ran `npm run module:test -- homepage-today`
+  - Ran `npm run module:lint -- homepage-today`
+  - Ran `npm run module:typecheck -- homepage-today`
+  - Ran `npm run module:verify -- homepage-today`
+- Residual follow-ups: manual device QA should confirm the header spacing and calendar panel on the smallest supported viewport. The module tests still emit the pre-existing Jest storage fallback warning from `persist.ts`, but the suite passes.
+
+## 2026-06-10 - Leagues Matchday Default Round Windows
+
+- Status: completed locally.
+- Key changes: `src/modules/leagues/matchday/services/queries.ts` now resolves the default round from round date windows: current-day fixture first, active round window second, next future round third, and final available round when the season is complete. Added `supabase/migrations/20260610_0001_league_matchday_default_round_windows.sql` to apply the same behavior to the `get_league_matchday` RPC used by the Matchday screen. The SQL resolver now mirrors TypeScript by falling back from `round` to `name_round` in classic mode when `round` is empty, and it no longer stops at `null` when the current date window contains rows without a valid round but later valid windows exist. `src/modules/leagues/matchday/services/queryKeys.ts` now versions the read-model/default-round keys so persisted MMKV query cache cannot keep serving the old `defaultRound: null` payload after the RPC upgrade. Focused tests now cover active multi-day matchdays, gaps between rounds, domestic cup `name_round`, classic `name_round` fallback, invalid data, and completed seasons.
+- Validation:
+  - Ran `npx jest src/modules/leagues/matchday/__tests__/queries.defaultRound.test.ts --runInBand --no-coverage`
+  - Ran `npm run module:verify -- leagues-matchday`
+  - Attempted `npx supabase db lint --local`; it could not connect because the local Postgres service on `127.0.0.1:54322` was not running.
+- Residual follow-ups: run Supabase DB lint and, ideally, a staging RPC smoke check once a Supabase database is available. Manual QA should confirm finished leagues open the last matchday and in-progress leagues open the active or next matchday according to real fixture dates.

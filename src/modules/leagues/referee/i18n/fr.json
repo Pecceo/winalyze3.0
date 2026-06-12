@@ -28,9 +28,11 @@
     "fouls": "Fautes",
     "yellow": "Jaunes",
     "red": "Rouges",
+    "winPctMain": "Victoire",
     "homeWinPct": "% Victoire Dom.",
     "homeWinPctShort": "Dom. %",
     "drawPct": "Nul",
+    "drawPctCompact": "Nul",
     "drawPctShort": "Nul",
     "awayWinPct": "% Victoire Ext.",
     "awayWinPctShort": "Ext. %"

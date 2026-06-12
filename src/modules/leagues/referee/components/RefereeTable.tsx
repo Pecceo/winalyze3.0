@@ -48,6 +48,7 @@ type ColumnDef = {
   a11yLabel: string;
   key: SortColumn;
   label: string;
+  tag?: string;
   width: number;
 };
 
@@ -79,15 +80,16 @@ export function RefereeTable({
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const densityScale = Math.min(1, width / 390);
+  const isResultsMode = viewMode === 'results';
   const containerWidth = Math.max(0, width - theme.spacing.lg * 2);
   const contentWidth = Math.max(0, containerWidth - theme.spacing.sm * 2);
-  const nameColWidth = Math.round(contentWidth * 0.45);
+  const nameColWidth = Math.round(contentWidth * (isResultsMode ? 0.4 : 0.45));
   const valueColWidth = Math.max(0, Math.floor((contentWidth - nameColWidth) / 4));
   const arrowSize = 12;
-  const headerFontSize = theme.fontSizes.xs;
+  const headerFontSize = Math.max(9, Math.round(theme.fontSizes.xs * 0.9 * densityScale));
+  const headerLineHeight = Math.round(headerFontSize * 1.15);
   const cellFontSize = Math.round(theme.fontSizes.sm * 0.9 * densityScale);
   const averageLabel = leagueName?.trim() || rf('averages.title', 'Media del Campionato');
-  const isResultsMode = viewMode === 'results';
   const columns = useMemo<ColumnDef[]>(() => {
     if (isResultsMode) {
       return [
@@ -100,19 +102,21 @@ export function RefereeTable({
         {
           a11yLabel: rf('table.homeWinPct', fallbackLabels.homeWinPct),
           key: 'homeWinPct',
-          label: rf('table.homeWinPctShort', 'Casa %'),
+          label: rf('table.winPctMain', 'Vittoria'),
+          tag: rf('table.homeWinPctShort', 'Casa %'),
           width: valueColWidth,
         },
         {
           a11yLabel: rf('table.drawPct', fallbackLabels.drawPct),
           key: 'drawPct',
-          label: rf('table.drawPctShort', 'X'),
+          label: rf('table.drawPctCompact', 'Pari'),
           width: valueColWidth,
         },
         {
           a11yLabel: rf('table.awayWinPct', fallbackLabels.awayWinPct),
           key: 'awayWinPct',
-          label: rf('table.awayWinPctShort', 'Trasf. %'),
+          label: rf('table.winPctMain', 'Vittoria'),
+          tag: rf('table.awayWinPctShort', 'Trasf. %'),
           width: valueColWidth,
         },
       ];
@@ -210,6 +214,7 @@ export function RefereeTable({
       headerCell: ViewStyle;
       headerCellContent: ViewStyle;
       headerRow: ViewStyle;
+      headerTag: TextStyle;
       headerText: TextStyle;
       headerWrap: ViewStyle;
       horizontalContainer: ViewStyle;
@@ -247,8 +252,10 @@ export function RefereeTable({
       },
       headerCellContent: {
         alignItems: 'center',
-        flexDirection: 'row',
+        flexDirection: isResultsMode ? 'column' : 'row',
+        gap: Math.max(1, Math.round(theme.spacing.xs * 0.5)),
         justifyContent: 'center',
+        width: '100%',
       },
       headerRow: {
         alignItems: 'center',
@@ -257,15 +264,27 @@ export function RefereeTable({
         borderBottomWidth: 1,
         flexDirection: 'row',
         marginBottom: theme.spacing.sm,
-        minHeight: Math.round(theme.fontSizes.sm * 2.6),
+        minHeight: isResultsMode
+          ? Math.max(
+              Math.round(theme.fontSizes.sm * 2.6),
+              headerLineHeight * 3 + arrowSize + theme.spacing.sm * 2,
+            )
+          : Math.round(theme.fontSizes.sm * 2.6),
         paddingHorizontal: theme.spacing.xs,
         paddingVertical: theme.spacing.sm,
+      },
+      headerTag: {
+        color: theme.colors.textSecondary,
+        fontFamily: theme.fonts.semibold,
+        fontSize: headerFontSize,
+        lineHeight: headerLineHeight,
+        textAlign: 'center',
       },
       headerText: {
         color: theme.colors.textPrimary,
         fontFamily: theme.fonts.semibold,
         fontSize: headerFontSize,
-        lineHeight: Math.round(headerFontSize * 1.1),
+        lineHeight: headerLineHeight,
         textAlign: 'center',
       },
       headerWrap: {
@@ -313,7 +332,16 @@ export function RefereeTable({
     };
 
     return next;
-  }, [cellFontSize, headerFontSize, insets.bottom, nameColWidth, theme]);
+  }, [
+    arrowSize,
+    cellFontSize,
+    headerFontSize,
+    headerLineHeight,
+    insets.bottom,
+    isResultsMode,
+    nameColWidth,
+    theme,
+  ]);
   const headerRow = useMemo(
     () => (
       <View style={ui.headerWrap}>
@@ -333,9 +361,24 @@ export function RefereeTable({
                 onPress={() => onSort(col.key)}
               >
                 <View style={ui.headerCellContent}>
-                  <Text style={ui.headerText} numberOfLines={1} ellipsizeMode="clip">
+                  <Text
+                    testID={`referee-header-${col.key}-main`}
+                    style={ui.headerText}
+                    numberOfLines={isResultsMode ? 2 : 1}
+                    ellipsizeMode={isResultsMode ? 'tail' : 'clip'}
+                  >
                     {col.label}
                   </Text>
+                  {col.tag ? (
+                    <Text
+                      testID={`referee-header-${col.key}-tag`}
+                      style={ui.headerTag}
+                      numberOfLines={1}
+                      ellipsizeMode="tail"
+                    >
+                      {col.tag}
+                    </Text>
+                  ) : null}
                   {active ? (
                     sortDirection === 'asc' ? (
                       <ArrowUp size={arrowSize} color={theme.colors.textMuted} />

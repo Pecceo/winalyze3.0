@@ -22,10 +22,14 @@ export type UsePreMatchAnalysisParams = {
   homeTeam: Team;
   awayTeam: Team;
   leagueId: string;
+  homeLeagueId?: string;
+  awayLeagueId?: string;
 };
 
 export function usePreMatchAnalysis(params: UsePreMatchAnalysisParams) {
   const { homeTeam, awayTeam, leagueId } = params;
+  const homeLeagueId = params.homeLeagueId ?? leagueId;
+  const awayLeagueId = params.awayLeagueId ?? leagueId;
 
   // Filtri
   const [analysisMode, setAnalysisMode] = useState<AnalysisMode>('U/O Squadra');
@@ -64,11 +68,13 @@ export function usePreMatchAnalysis(params: UsePreMatchAnalysisParams) {
     if (openedTrackedRef.current) return;
     openedTrackedRef.current = true;
     track('Match.PreMatch.Analysis.Opened' as EventName, {
+      awayLeagueId,
       leagueId,
+      homeLeagueId,
       homeTeamId: homeTeam.id,
       awayTeamId: awayTeam.id,
     });
-  }, []);
+  }, [awayLeagueId, awayTeam.id, homeLeagueId, homeTeam.id, leagueId]);
 
   // Fetch
   const [page, setPage] = useState<number>(1);
@@ -76,6 +82,8 @@ export function usePreMatchAnalysis(params: UsePreMatchAnalysisParams) {
     homeTeamId: homeTeam.id,
     awayTeamId: awayTeam.id,
     leagueId,
+    homeLeagueId,
+    awayLeagueId,
     page,
   });
 

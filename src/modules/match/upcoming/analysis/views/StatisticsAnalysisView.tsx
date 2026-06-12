@@ -28,6 +28,8 @@ export type StatisticsAnalysisViewProps = {
   homeTeam: Team;
   awayTeam: Team;
   leagueId: string;
+  homeLeagueId?: string;
+  awayLeagueId?: string;
   showClassicFallbackNotice?: boolean;
 };
 
@@ -92,7 +94,7 @@ export function StatisticsAnalysisView(props: StatisticsAnalysisViewProps) {
     analyticsEvent: 'Match.PreMatch.Analysis.Perf.Open',
     loading,
     metrics: perfMetrics,
-    resetKey: `${props.homeTeam.id}:${props.awayTeam.id}:${props.leagueId}:statistics`,
+    resetKey: `${props.homeTeam.id}:${props.awayTeam.id}:${props.homeLeagueId ?? props.leagueId}:${props.awayLeagueId ?? props.leagueId}:statistics`,
     scope: 'match.upcoming.analysis',
     status: perfStatus,
   });

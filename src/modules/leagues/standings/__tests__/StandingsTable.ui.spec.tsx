@@ -6,10 +6,12 @@
 import { ThemeProvider } from '@shopify/restyle';
 import { fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
+import { StyleSheet } from 'react-native';
 
 import { baseTheme } from '@/core/theme/theme';
 
 import { StandingsTable } from '../components/StandingsTable';
+import { getStandingsLayout } from '../constants/layout';
 
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ bottom: 0, left: 0, right: 0, top: 0 }),
@@ -120,5 +122,69 @@ describe('StandingsTable UI', () => {
 
     expect(getByTestId('sort-goals_for')).toBeTruthy();
     expect(getByTestId('sort-goalDifference')).toBeTruthy();
+  });
+
+  it('keeps full-mode team names narrower than the team column', () => {
+    const longName = 'Olympique Lyonnais';
+    const onSort = jest.fn();
+    const onRowPress = jest.fn();
+    const { getByText } = renderWithTheme(
+      <StandingsTable
+        data={[
+          {
+            ...sample[0]!,
+            team: { id: '1', name: longName, logo: 'logo.png' },
+          },
+        ]}
+        sortColumn="points"
+        sortDirection="desc"
+        onSort={onSort}
+        viewMode="full"
+        onRowPress={onRowPress}
+      />,
+    );
+
+    const teamHeaderStyle = StyleSheet.flatten(getByText('Squadra').props.style);
+    const teamNameStyle = StyleSheet.flatten(getByText(longName).props.style);
+
+    expect(teamNameStyle.width).toBeLessThan(teamHeaderStyle.width);
+  });
+
+  it('sizes full-mode stat columns to leave a half column visible', () => {
+    const availableWidth = 350;
+    const layout = getStandingsLayout(baseTheme, {
+      availableWidth,
+      includeForm: true,
+      smallColumns: 8,
+    });
+    const leftWidth = layout.col.rank + layout.col.team + baseTheme.spacing.xs * 2;
+    const rightCellViewport = availableWidth - leftWidth - baseTheme.spacing.xs * 2;
+    const visibleColumns = rightCellViewport / layout.col.small;
+
+    expect(visibleColumns).toBeGreaterThan(4.3);
+    expect(visibleColumns).toBeLessThan(4.7);
+  });
+
+  it('renders a clipped full-mode horizontal viewport without an overlay hint', () => {
+    const onSort = jest.fn();
+    const onRowPress = jest.fn();
+    const { getByTestId, queryByTestId } = renderWithTheme(
+      <StandingsTable
+        data={sample}
+        sortColumn="points"
+        sortDirection="desc"
+        onSort={onSort}
+        viewMode="full"
+        onRowPress={onRowPress}
+      />,
+    );
+
+    const viewportStyle = StyleSheet.flatten(
+      getByTestId('standings.fullRightViewport').props.style,
+    );
+    const contentStyle = StyleSheet.flatten(getByTestId('standings.fullRightContent').props.style);
+
+    expect(contentStyle.width).toBeGreaterThan(viewportStyle.width);
+    expect(queryByTestId('standings.horizontalHint')).toBeNull();
   });
 });

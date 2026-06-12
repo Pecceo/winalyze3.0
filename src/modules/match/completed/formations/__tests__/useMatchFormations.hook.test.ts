@@ -105,7 +105,7 @@ describe('useMatchFormations', () => {
 
     const awayDef = result.current.playersAway.find((p) => p.id === 2);
     expect(awayDef?.eventIcons).toEqual([{ typeId: ASSIST_EVENT_TYPE, minute: 10 }]);
-    expect(awayDef?.row).toBe(1);
+    expect(awayDef?.row).toBe(2);
 
     expect(logger.warn).toHaveBeenCalled();
   });

@@ -65,6 +65,7 @@ export function MatchHeader() {
   }
 
   const { matchData, isFinished } = match;
+  const isSyntheticMatch = Boolean(matchData.isSynthetic);
   const matchDate = new Date(matchData.date);
   const formattedDateShort = matchDate.toLocaleDateString('it-IT', {
     day: '2-digit',
@@ -88,9 +89,12 @@ export function MatchHeader() {
   const roundLabel = rawRound
     ? formatRoundLabel(String(rawRound), { isDomesticCup, translate: md })
     : 'N/D';
+  const showHeaderMeta = !isSyntheticMatch;
+  const showInfoRow = !isSyntheticMatch;
   const headerMeta = [leagueLabel, seasonLabel].join(' | ');
   const stadiumLabel = matchData.home_team?.venue_name?.trim() || 'Stadio N/D';
   const refereeLabel = matchData.referee?.common_name?.trim() || 'N/D';
+  const centerLabel = matchData.centerLabel?.trim();
   const textPrimary = theme.colors.white;
   const textSecondary = withAlpha(theme.colors.white, 0.78);
   const brandBlue = theme.colors.matchBrand ?? theme.colors.info;
@@ -128,6 +132,11 @@ export function MatchHeader() {
     centerColumnUpcoming: {
       flex: 0.82,
       minWidth: 120,
+    },
+    centerLabelText: {
+      color: textPrimary,
+      fontFamily: theme.fonts.bold,
+      fontSize: theme.fontSizes['2xl'],
     },
     chevronsRow: {
       alignItems: 'center',
@@ -390,12 +399,16 @@ export function MatchHeader() {
             style={styles.iconButton}
           />
           <View style={styles.headerBarTitleWrap}>
-            <Text style={styles.headerBarTitle} numberOfLines={1}>
-              {headerMeta}
-            </Text>
-            <Text style={styles.headerBarSubtitle} numberOfLines={1}>
-              {roundLabel}
-            </Text>
+            {showHeaderMeta ? (
+              <>
+                <Text style={styles.headerBarTitle} numberOfLines={1}>
+                  {headerMeta}
+                </Text>
+                <Text style={styles.headerBarSubtitle} numberOfLines={1}>
+                  {roundLabel}
+                </Text>
+              </>
+            ) : null}
           </View>
           <IconButton
             icon={({ size, color }) => <Home size={size} color={color} />}
@@ -444,14 +457,20 @@ export function MatchHeader() {
               </View>
             ) : (
               <View style={[styles.scoreCard, styles.scoreCardColumn, styles.scoreCardUpcoming]}>
-                <View style={styles.dateStack}>
-                  <Text style={styles.dateText} numberOfLines={1}>
-                    {formattedDateShort}
+                {centerLabel ? (
+                  <Text style={styles.centerLabelText} numberOfLines={1}>
+                    {centerLabel}
                   </Text>
-                  <Text style={styles.timeText} numberOfLines={1}>
-                    {formattedTime}
-                  </Text>
-                </View>
+                ) : (
+                  <View style={styles.dateStack}>
+                    <Text style={styles.dateText} numberOfLines={1}>
+                      {formattedDateShort}
+                    </Text>
+                    <Text style={styles.timeText} numberOfLines={1}>
+                      {formattedTime}
+                    </Text>
+                  </View>
+                )}
               </View>
             )}
           </View>
@@ -572,21 +591,25 @@ export function MatchHeader() {
           </View>
         ) : null}
 
-        <View style={styles.divider} />
-        <View style={styles.infoRow}>
-          <View style={styles.infoCell}>
-            <Image source={WHISTLE_ICON_WHITE} style={styles.infoIcon} contentFit="contain" />
-            <Text style={styles.infoValue} numberOfLines={1}>
-              {refereeLabel}
-            </Text>
-          </View>
-          <View style={styles.infoCell}>
-            <Image source={STADIUM_ICON_WHITE} style={styles.infoIcon} contentFit="contain" />
-            <Text style={styles.infoValue} numberOfLines={1}>
-              {stadiumLabel}
-            </Text>
-          </View>
-        </View>
+        {showInfoRow ? (
+          <>
+            <View style={styles.divider} />
+            <View style={styles.infoRow}>
+              <View style={styles.infoCell}>
+                <Image source={WHISTLE_ICON_WHITE} style={styles.infoIcon} contentFit="contain" />
+                <Text style={styles.infoValue} numberOfLines={1}>
+                  {refereeLabel}
+                </Text>
+              </View>
+              <View style={styles.infoCell}>
+                <Image source={STADIUM_ICON_WHITE} style={styles.infoIcon} contentFit="contain" />
+                <Text style={styles.infoValue} numberOfLines={1}>
+                  {stadiumLabel}
+                </Text>
+              </View>
+            </View>
+          </>
+        ) : null}
       </LinearGradient>
     </View>
   );

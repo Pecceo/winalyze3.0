@@ -28,9 +28,11 @@
     "fouls": "Falli",
     "yellow": "Gialli",
     "red": "Rossi",
+    "winPctMain": "Vittoria",
     "homeWinPct": "% Vittoria Casa",
     "homeWinPctShort": "Casa %",
     "drawPct": "Pareggio",
+    "drawPctCompact": "Pari",
     "drawPctShort": "X",
     "awayWinPct": "% Vittoria Trasferta",
     "awayWinPctShort": "Trasf. %"

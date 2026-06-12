@@ -250,7 +250,7 @@ export function MatchFormationsTabScreen({
               <PlayersGrid
                 players={formations.playersAway}
                 team="away"
-                mirror
+                invertRows
                 {...(formations.mvpPlayerId ? { mvpId: formations.mvpPlayerId } : {})}
                 onPress={onPressPlayer}
               />

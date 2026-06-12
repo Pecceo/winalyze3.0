@@ -31,6 +31,13 @@ type RpcRequest<T> = PromiseLike<T> & {
   abortSignal?: (signal: AbortSignal) => RpcRequest<T>;
 };
 
+type RoundDateRow = { round?: unknown; name_round?: unknown; date?: unknown };
+type RoundWindow = {
+  firstDateMs: number;
+  lastDateMs: number;
+  round: string;
+};
+
 function resolveRoundColumn(mode: MatchdayRoundMode): 'round' | 'name_round' {
   return mode === 'domestic_cup' ? 'name_round' : 'round';
 }
@@ -117,6 +124,67 @@ function resolveLocalDayWindow(nowISO?: string): { startISO: string; nextStartIS
     startISO: start.toISOString(),
     nextStartISO: nextStart.toISOString(),
   };
+}
+
+function parseDateMs(value: unknown): number | null {
+  if (typeof value !== 'string' && typeof value !== 'number' && !(value instanceof Date)) {
+    return null;
+  }
+
+  const ms = new Date(value).getTime();
+  return Number.isFinite(ms) ? ms : null;
+}
+
+function buildRoundWindows(rows: RoundDateRow[], mode: MatchdayRoundMode): RoundWindow[] {
+  const windowsByRound = new Map<string, RoundWindow>();
+
+  rows.forEach((row) => {
+    const round = resolveRoundFromRow(row, mode);
+    const dateMs = parseDateMs(row.date);
+    if (!round || dateMs === null) return;
+
+    const existing = windowsByRound.get(round);
+    if (!existing) {
+      windowsByRound.set(round, {
+        firstDateMs: dateMs,
+        lastDateMs: dateMs,
+        round,
+      });
+      return;
+    }
+
+    existing.firstDateMs = Math.min(existing.firstDateMs, dateMs);
+    existing.lastDateMs = Math.max(existing.lastDateMs, dateMs);
+  });
+
+  return [...windowsByRound.values()].sort((a, b) => {
+    if (a.firstDateMs !== b.firstDateMs) return a.firstDateMs - b.firstDateMs;
+    return a.round.localeCompare(b.round);
+  });
+}
+
+function trackDefaultRoundResolved(
+  leagueId: string,
+  round: string,
+  source: 'current-day' | 'active-round' | 'next-fixture' | 'last-round',
+  roundColumn: string,
+  startedAt: number,
+) {
+  track('Leagues.Matchday.DefaultRound.Resolved', {
+    leagueId,
+    round,
+    source,
+    roundColumn,
+    durationMs: Math.round(nowMs() - startedAt),
+  });
+}
+
+function trackDefaultRoundMissed(leagueId: string, reason: string, startedAt: number) {
+  track('Leagues.Matchday.DefaultRound.Missed', {
+    leagueId,
+    reason,
+    durationMs: Math.round(nowMs() - startedAt),
+  });
 }
 
 // Garantisce che il client Supabase esista
@@ -470,9 +538,10 @@ export async function getFixturesByLeagueAndRound(
 
 /**
  * Trova il round di default:
- * - Se oggi esiste almeno una fixture della lega, usa il round di oggi
- * - Se oggi non esistono fixture, usa il round della prossima fixture successiva
- * - Se non ci sono fixture future → null (normale, non errore)
+ * - Se il giorno locale corrente ha fixture, usa il loro round.
+ * - Se oggi cade fra la prima e l'ultima fixture di un round, usa quel round.
+ * - Se oggi è in un buco fra giornate, usa il prossimo round futuro.
+ * - Se la stagione è finita, usa l'ultimo round disponibile.
  */
 export async function getNextFixtureRoundForLeague(
   leagueId: string,
@@ -503,90 +572,26 @@ export async function getNextFixtureRoundForLeague(
 
   const dayWindow = resolveLocalDayWindow(opt?.nowISO);
   if (!dayWindow) {
-    track('Leagues.Matchday.DefaultRound.Missed', {
-      leagueId,
-      reason: 'invalid-now',
-      durationMs: Math.round(nowMs() - startedAt),
-    });
+    trackDefaultRoundMissed(leagueId, 'invalid-now', startedAt);
     return null;
   }
 
   const { startISO, nextStartISO } = dayWindow;
-
-  // 1) Se esistono partite nel giorno locale corrente scegli il loro round
-  const { data: todayData, error: todayError } = await supabase
-    .from('fixtures')
-    .select('round,name_round,date')
-    .eq('league_id', leagueIdNum)
-    .gte('date', startISO)
-    .lt('date', nextStartISO)
-    .order('date', { ascending: true })
-    .limit(20);
-
-  if (todayError) {
-    logger.warn(`${SCOPE}: default round current-day resolve failed`, todayError);
-    track('Leagues.Matchday.DefaultRound.Error', {
-      leagueId,
-      stage: 'current-day',
-      durationMs: Math.round(nowMs() - startedAt),
-    });
-    throw todayError;
-  }
-
-  if (opt?.signal?.aborted) {
-    track('Leagues.Matchday.Fetch.Timeout', {
-      scope: SCOPE,
-      what: 'defaultRound',
-      leagueId,
-      phase: 'after-current-day',
-      durationMs: Math.round(nowMs() - startedAt),
-    });
-    throw new DOMException('Aborted', 'AbortError');
-  }
-
-  const todayRows = (Array.isArray(todayData) ? todayData : []) as Array<{
-    round?: unknown;
-    name_round?: unknown;
-    date?: unknown;
-  }>;
-  const todayRound = todayRows
-    .map((row) => resolveRoundFromRow(row, mode))
-    .find((candidate): candidate is string => Boolean(normalizeRoundValue(candidate)));
-
-  if (todayRound) {
-    const roundValid = normalizeRoundValue(todayRound);
-    if (roundValid) {
-      track('Leagues.Matchday.DefaultRound.Resolved', {
-        leagueId,
-        round: roundValid,
-        source: 'current-day',
-        roundColumn,
-        durationMs: Math.round(nowMs() - startedAt),
-      });
-      return roundValid;
-    }
-  }
-
-  if (todayRows.length > 0) {
-    track('Leagues.Matchday.DefaultRound.Missed', {
-      leagueId,
-      reason: 'invalid-round-format',
-      durationMs: Math.round(nowMs() - startedAt),
-    });
+  const dayStartMs = parseDateMs(startISO);
+  const nextDayStartMs = parseDateMs(nextStartISO);
+  if (dayStartMs === null || nextDayStartMs === null) {
+    trackDefaultRoundMissed(leagueId, 'invalid-now', startedAt);
     return null;
   }
 
-  // 2) Fallback: prossimo round futuro dopo la fine del giorno corrente
   const { data, error } = await supabase
     .from('fixtures')
     .select('round,name_round,date')
     .eq('league_id', leagueIdNum)
-    .gte('date', nextStartISO)
-    .order('date', { ascending: true })
-    .limit(1);
+    .order('date', { ascending: true });
 
   if (error) {
-    logger.warn(`${SCOPE}: next fixture round resolve failed`, error);
+    logger.warn(`${SCOPE}: default round resolve failed`, error);
     track('Leagues.Matchday.DefaultRound.Error', {
       leagueId,
       durationMs: Math.round(nowMs() - startedAt),
@@ -598,66 +603,57 @@ export async function getNextFixtureRoundForLeague(
     track('Leagues.Matchday.Fetch.Timeout', {
       scope: SCOPE,
       what: 'defaultRound',
+      phase: 'after-fetch',
       leagueId,
-      phase: 'after-next-fixture',
       durationMs: Math.round(nowMs() - startedAt),
     });
     throw new DOMException('Aborted', 'AbortError');
   }
-  const row = (Array.isArray(data) ? data[0] : undefined) as
-    | { round?: unknown; name_round?: unknown; date?: unknown; status?: unknown }
-    | undefined;
 
-  const candidateRound = resolveRoundFromRow(row, mode);
-  if (!row || !candidateRound) {
-    track('Leagues.Matchday.DefaultRound.Missed', {
-      leagueId,
-      reason: 'no-upcoming-fixture',
-      durationMs: Math.round(nowMs() - startedAt),
-    });
-    return null;
-  }
+  const rows = (Array.isArray(data) ? data : []) as RoundDateRow[];
+  const currentDayRows = rows.filter((row) => {
+    const dateMs = parseDateMs(row.date);
+    return dateMs !== null && dateMs >= dayStartMs && dateMs < nextDayStartMs;
+  });
+  const currentDayRound = currentDayRows
+    .map((row) => resolveRoundFromRow(row, mode))
+    .find((candidate): candidate is string => Boolean(normalizeRoundValue(candidate)));
 
-  const dateValid = row.date ? !Number.isNaN(new Date(row.date as string).getTime()) : false;
-  if (!dateValid) {
-    track('Leagues.Matchday.DefaultRound.Missed', {
-      leagueId,
-      reason: 'invalid-date',
-      durationMs: Math.round(nowMs() - startedAt),
-    });
-    return null;
-  }
-
-  try {
-    const roundValid = normalizeRoundValue(candidateRound);
-    if (!roundValid) {
-      track('Leagues.Matchday.DefaultRound.Missed', {
-        leagueId,
-        reason: 'invalid-round-format',
-        durationMs: Math.round(nowMs() - startedAt),
-      });
-      return null;
+  if (currentDayRound) {
+    const roundValid = normalizeRoundValue(currentDayRound);
+    if (roundValid) {
+      trackDefaultRoundResolved(leagueId, roundValid, 'current-day', roundColumn, startedAt);
+      return roundValid;
     }
-
-    track('Leagues.Matchday.DefaultRound.Resolved', {
-      leagueId,
-      round: roundValid,
-      source: 'next-fixture',
-      roundColumn,
-      durationMs: Math.round(nowMs() - startedAt),
-    });
-
-    return roundValid;
-  } catch (err) {
-    logger.warn(`${SCOPE}: invalid round for next fixture`, {
-      value: row.round,
-      error: err,
-    });
-    track('Leagues.Matchday.DefaultRound.Missed', {
-      leagueId,
-      reason: 'invalid-round-format',
-      durationMs: Math.round(nowMs() - startedAt),
-    });
-    return null;
   }
+
+  const windows = buildRoundWindows(rows, mode);
+  const activeRound = windows.find(
+    (window) => window.firstDateMs < nextDayStartMs && window.lastDateMs >= dayStartMs,
+  );
+
+  if (activeRound) {
+    trackDefaultRoundResolved(leagueId, activeRound.round, 'active-round', roundColumn, startedAt);
+    return activeRound.round;
+  }
+
+  const nextRound = windows.find((window) => window.firstDateMs >= nextDayStartMs);
+  if (nextRound) {
+    trackDefaultRoundResolved(leagueId, nextRound.round, 'next-fixture', roundColumn, startedAt);
+    return nextRound.round;
+  }
+
+  const lastRound = windows[windows.length - 1];
+  if (lastRound) {
+    trackDefaultRoundResolved(leagueId, lastRound.round, 'last-round', roundColumn, startedAt);
+    return lastRound.round;
+  }
+
+  const hasResolvedRound = rows.some((row) => Boolean(resolveRoundFromRow(row, mode)));
+  trackDefaultRoundMissed(
+    leagueId,
+    hasResolvedRound ? 'invalid-date' : rows.length > 0 ? 'invalid-round-format' : 'no-fixtures',
+    startedAt,
+  );
+  return null;
 }

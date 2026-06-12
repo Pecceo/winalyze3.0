@@ -28,9 +28,11 @@
     "fouls": "Fouls",
     "yellow": "Gelb",
     "red": "Rot",
+    "winPctMain": "Sieg",
     "homeWinPct": "% Heimsieg",
     "homeWinPctShort": "Heim %",
     "drawPct": "Unentschieden",
+    "drawPctCompact": "Remis",
     "drawPctShort": "X",
     "awayWinPct": "% Auswärtssieg",
     "awayWinPctShort": "Gast %"

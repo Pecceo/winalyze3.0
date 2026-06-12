@@ -56,7 +56,7 @@ const createRpcRow = (overrides: Record<string, unknown> = {}) => ({
   delay_matches: 2,
   delay_minutes: 170,
   last_fixture_id: 1000,
-  last_fixture_date: '2025-01-01T00:00:00Z',
+  last_fixture_date: '2025-01-01T20:45:00',
   last_home_team_id: 100,
   last_home_team_name: 'Team A',
   last_home_team_logo_url: 'logo-a',
@@ -64,7 +64,7 @@ const createRpcRow = (overrides: Record<string, unknown> = {}) => ({
   last_away_team_name: 'Team B',
   last_away_team_logo_url: 'logo-b',
   next_fixture_id: 2000,
-  next_fixture_date: '2025-04-01T00:00:00Z',
+  next_fixture_date: '2025-04-01T18:30:00',
   next_home_team_id: 100,
   next_home_team_name: 'Team A',
   next_home_team_logo_url: 'logo-a',
@@ -90,13 +90,13 @@ describe('mapResearchRpcRows', () => {
       delayMinutes: 170,
       lastMatch: {
         id: 1000,
-        date: '01/01/2025',
+        date: '01-01-2025 - 20:45',
         home: { id: 100, name: 'Team A', logoUrl: 'logo-a' },
         away: { id: 200, name: 'Team B', logoUrl: 'logo-b' },
       },
       nextMatch: {
         id: 2000,
-        date: '01/04/2025',
+        date: '01-04-2025 - 18:30',
       },
     });
     expect(results[0]?.player.photoUrl).toContain('api.dicebear.com');

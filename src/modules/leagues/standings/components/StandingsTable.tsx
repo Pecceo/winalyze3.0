@@ -128,8 +128,10 @@ export function StandingsTable({
     const bottomPadding = theme.spacing['8xl'] + insets.bottom;
     const headerMargin = theme.spacing.sm;
     const leftWidth = layout.col.rank + layout.col.team + theme.spacing.xs * 2;
+    const rightViewportWidth = Math.max(0, availableWidth - leftWidth);
     const rightWidth =
       layout.col.small * smallColumns + (isCompact ? 0 : layout.col.form) + theme.spacing.xs * 2;
+    const teamNameWidth = Math.max(0, layout.col.team - layout.logo.size - theme.spacing.xs);
     const next: {
       cellRank: TextStyle;
       cellRankMuted: TextStyle;
@@ -145,6 +147,8 @@ export function StandingsTable({
       formCell: ViewStyle;
       fullLeft: ViewStyle;
       fullRightContent: ViewStyle;
+      fullRightScroll: ViewStyle;
+      fullRightViewport: ViewStyle;
       fullWrap: ViewStyle;
       header: ViewStyle;
       headerBase: ViewStyle;
@@ -164,6 +168,7 @@ export function StandingsTable({
       rowsContent: ViewStyle;
       rowsSpacer: ViewStyle;
       scrollContent: ViewStyle;
+      teamName: TextStyle;
       teamRow: ViewStyle;
     } = {
       cellRank: {
@@ -209,6 +214,12 @@ export function StandingsTable({
       },
       fullLeft: { width: leftWidth },
       fullRightContent: { width: rightWidth },
+      fullRightScroll: { width: rightViewportWidth },
+      fullRightViewport: {
+        overflow: 'hidden',
+        position: 'relative',
+        width: rightViewportWidth,
+      },
       fullWrap: { flex: 1, flexDirection: 'row' },
       header: {
         alignItems: 'center',
@@ -266,6 +277,7 @@ export function StandingsTable({
       },
       headerSortIcon: { marginLeft: theme.spacing.xs },
       logo: {
+        flexShrink: 0,
         height: layout.logo.size,
         marginRight: theme.spacing.xs,
         width: layout.logo.size,
@@ -285,15 +297,25 @@ export function StandingsTable({
       rowsContent: { paddingBottom: bottomPadding },
       rowsSpacer: { height: bottomPadding },
       scrollContent: { paddingRight: theme.spacing.lg },
+      teamName: {
+        color: theme.colors.textPrimary,
+        flexShrink: 1,
+        fontFamily: theme.fonts.medium,
+        fontSize: theme.fontSizes.sm,
+        maxWidth: teamNameWidth,
+        minWidth: 0,
+        width: teamNameWidth,
+      },
       teamRow: {
         alignItems: 'center',
         flexDirection: 'row',
+        overflow: 'hidden',
         width: layout.col.team,
       },
     };
 
     return next;
-  }, [insets.bottom, layout, theme, viewMode]);
+  }, [availableWidth, insets.bottom, layout, smallColumns, theme, viewMode]);
   const handleContainerLayout = useCallback((event: LayoutChangeEvent) => {
     const nextWidth = Math.round(event.nativeEvent.layout.width);
     setContainerWidth((prev) => (Math.abs(prev - nextWidth) > 1 ? nextWidth : prev));
@@ -521,7 +543,7 @@ export function StandingsTable({
                       style={styles.logo}
                       contentFit="cover"
                     />
-                    <Text style={styles.cellTeam} numberOfLines={1} ellipsizeMode="tail">
+                    <Text style={styles.teamName} numberOfLines={1} ellipsizeMode="tail">
                       {item.team?.name}
                     </Text>
                   </View>
@@ -531,140 +553,143 @@ export function StandingsTable({
             <View style={styles.rowsSpacer} />
           </ScrollView>
         </View>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.scrollContent}
-        >
-          <View style={styles.fullRightContent}>
-            <View style={[styles.headerBase, styles.headerRight]}>
-              <View style={styles.headerCellSmall}>
-                <SortHeader
-                  label={labels.played}
-                  col="played"
-                  active={sortColumn === 'played'}
-                  dir={sortDirection}
-                />
+        <View style={styles.fullRightViewport} testID="standings.fullRightViewport">
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.scrollContent}
+            style={styles.fullRightScroll}
+          >
+            <View style={styles.fullRightContent} testID="standings.fullRightContent">
+              <View style={[styles.headerBase, styles.headerRight]}>
+                <View style={styles.headerCellSmall}>
+                  <SortHeader
+                    label={labels.played}
+                    col="played"
+                    active={sortColumn === 'played'}
+                    dir={sortDirection}
+                  />
+                </View>
+                <View style={styles.headerCellSmall}>
+                  <SortHeader
+                    label={labels.won}
+                    col="won"
+                    active={sortColumn === 'won'}
+                    dir={sortDirection}
+                  />
+                </View>
+                <View style={styles.headerCellSmall}>
+                  <SortHeader
+                    label={labels.draw}
+                    col="draw"
+                    active={sortColumn === 'draw'}
+                    dir={sortDirection}
+                  />
+                </View>
+                <View style={styles.headerCellSmall}>
+                  <SortHeader
+                    label={labels.lost}
+                    col="lost"
+                    active={sortColumn === 'lost'}
+                    dir={sortDirection}
+                  />
+                </View>
+                <View style={styles.headerCellSmall}>
+                  <SortHeader
+                    label={labels.goalsFor}
+                    col="goals_for"
+                    active={sortColumn === 'goals_for'}
+                    dir={sortDirection}
+                  />
+                </View>
+                <View style={styles.headerCellSmall}>
+                  <SortHeader
+                    label={labels.goalsAgainst}
+                    col="goals_against"
+                    active={sortColumn === 'goals_against'}
+                    dir={sortDirection}
+                  />
+                </View>
+                <View style={styles.headerCellSmall}>
+                  <SortHeader
+                    label={labels.goalDiff}
+                    col="goalDifference"
+                    active={sortColumn === 'goalDifference'}
+                    dir={sortDirection}
+                  />
+                </View>
+                <View style={styles.formCell}>
+                  <Text style={styles.headerLabel} numberOfLines={1} ellipsizeMode="clip">
+                    {labels.form}
+                  </Text>
+                </View>
+                <View style={styles.headerCellSmall}>
+                  <SortHeader
+                    label={labels.points}
+                    col="points"
+                    active={sortColumn === 'points'}
+                    dir={sortDirection}
+                  />
+                </View>
               </View>
-              <View style={styles.headerCellSmall}>
-                <SortHeader
-                  label={labels.won}
-                  col="won"
-                  active={sortColumn === 'won'}
-                  dir={sortDirection}
-                />
-              </View>
-              <View style={styles.headerCellSmall}>
-                <SortHeader
-                  label={labels.draw}
-                  col="draw"
-                  active={sortColumn === 'draw'}
-                  dir={sortDirection}
-                />
-              </View>
-              <View style={styles.headerCellSmall}>
-                <SortHeader
-                  label={labels.lost}
-                  col="lost"
-                  active={sortColumn === 'lost'}
-                  dir={sortDirection}
-                />
-              </View>
-              <View style={styles.headerCellSmall}>
-                <SortHeader
-                  label={labels.goalsFor}
-                  col="goals_for"
-                  active={sortColumn === 'goals_for'}
-                  dir={sortDirection}
-                />
-              </View>
-              <View style={styles.headerCellSmall}>
-                <SortHeader
-                  label={labels.goalsAgainst}
-                  col="goals_against"
-                  active={sortColumn === 'goals_against'}
-                  dir={sortDirection}
-                />
-              </View>
-              <View style={styles.headerCellSmall}>
-                <SortHeader
-                  label={labels.goalDiff}
-                  col="goalDifference"
-                  active={sortColumn === 'goalDifference'}
-                  dir={sortDirection}
-                />
-              </View>
-              <View style={styles.formCell}>
-                <Text style={styles.headerLabel} numberOfLines={1} ellipsizeMode="clip">
-                  {labels.form}
-                </Text>
-              </View>
-              <View style={styles.headerCellSmall}>
-                <SortHeader
-                  label={labels.points}
-                  col="points"
-                  active={sortColumn === 'points'}
-                  dir={sortDirection}
-                />
-              </View>
-            </View>
-            <ScrollView
-              ref={setRightRef}
-              showsVerticalScrollIndicator={false}
-              contentContainerStyle={styles.rowsContent}
-              onScroll={handleRightScroll}
-              onScrollEndDrag={handleRightScrollEnd}
-              onMomentumScrollEnd={handleRightScrollEnd}
-              scrollEventThrottle={16}
-            >
-              {data.map((item, index) => {
-                const formDots = getFormDots(item.form ?? null);
-                return (
-                  <TouchableRipple
-                    key={item.team_id}
-                    testID={`team-row-${item.team_id}-${index}`}
-                    accessibilityLabel={`team-row-${item.team_id}-${index}`}
-                    accessibilityRole="button"
-                    style={[styles.rowBase, styles.rowRight]}
-                    onPress={() => handlePress(item.team_id)}
-                  >
-                    <>
-                      <Text style={styles.cellSmall}>{item.played}</Text>
-                      <Text style={styles.cellSmall}>{item.won}</Text>
-                      <Text style={styles.cellSmall}>{item.draw}</Text>
-                      <Text style={styles.cellSmall}>{item.lost}</Text>
-                      <Text style={styles.cellSmall}>{item.goals_for}</Text>
-                      <Text style={styles.cellSmall}>{item.goals_against}</Text>
-                      <Text style={styles.cellSmall}>
-                        {formatGoalDifference(item.goalDifference)}
-                      </Text>
-                      <View
-                        style={styles.formCell}
-                        accessibilityLabel={`Forma: ultimi ${formDots.length} risultati`}
-                      >
-                        <View style={styles.dotsRow}>
-                          {formDots.map((d) => {
-                            const dotVariant =
-                              d.result === 'W'
-                                ? styles.dotWin
-                                : d.result === 'D'
-                                  ? styles.dotDraw
-                                  : d.result === 'L'
-                                    ? styles.dotLoss
-                                    : styles.dotDefault;
-                            return <View key={d.key} style={[styles.dot, dotVariant]} />;
-                          })}
+              <ScrollView
+                ref={setRightRef}
+                showsVerticalScrollIndicator={false}
+                contentContainerStyle={styles.rowsContent}
+                onScroll={handleRightScroll}
+                onScrollEndDrag={handleRightScrollEnd}
+                onMomentumScrollEnd={handleRightScrollEnd}
+                scrollEventThrottle={16}
+              >
+                {data.map((item, index) => {
+                  const formDots = getFormDots(item.form ?? null);
+                  return (
+                    <TouchableRipple
+                      key={item.team_id}
+                      testID={`team-row-${item.team_id}-${index}`}
+                      accessibilityLabel={`team-row-${item.team_id}-${index}`}
+                      accessibilityRole="button"
+                      style={[styles.rowBase, styles.rowRight]}
+                      onPress={() => handlePress(item.team_id)}
+                    >
+                      <>
+                        <Text style={styles.cellSmall}>{item.played}</Text>
+                        <Text style={styles.cellSmall}>{item.won}</Text>
+                        <Text style={styles.cellSmall}>{item.draw}</Text>
+                        <Text style={styles.cellSmall}>{item.lost}</Text>
+                        <Text style={styles.cellSmall}>{item.goals_for}</Text>
+                        <Text style={styles.cellSmall}>{item.goals_against}</Text>
+                        <Text style={styles.cellSmall}>
+                          {formatGoalDifference(item.goalDifference)}
+                        </Text>
+                        <View
+                          style={styles.formCell}
+                          accessibilityLabel={`Forma: ultimi ${formDots.length} risultati`}
+                        >
+                          <View style={styles.dotsRow}>
+                            {formDots.map((d) => {
+                              const dotVariant =
+                                d.result === 'W'
+                                  ? styles.dotWin
+                                  : d.result === 'D'
+                                    ? styles.dotDraw
+                                    : d.result === 'L'
+                                      ? styles.dotLoss
+                                      : styles.dotDefault;
+                              return <View key={d.key} style={[styles.dot, dotVariant]} />;
+                            })}
+                          </View>
                         </View>
-                      </View>
-                      <Text style={[styles.cellSmall, styles.cellSmallBold]}>{item.points}</Text>
-                    </>
-                  </TouchableRipple>
-                );
-              })}
-              <View style={styles.rowsSpacer} />
-            </ScrollView>
-          </View>
-        </ScrollView>
+                        <Text style={[styles.cellSmall, styles.cellSmallBold]}>{item.points}</Text>
+                      </>
+                    </TouchableRipple>
+                  );
+                })}
+                <View style={styles.rowsSpacer} />
+              </ScrollView>
+            </View>
+          </ScrollView>
+        </View>
       </View>
     );
   }

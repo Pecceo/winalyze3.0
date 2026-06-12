@@ -4,17 +4,18 @@
 
 import { Image } from 'expo-image';
 import React, { useCallback, useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { Button, Surface } from 'react-native-paper';
 
 import { track } from '@/core/analytics';
 import { useAppTheme } from '@/core/theme';
+import type { AppTheme } from '@/core/theme/theme';
 import { AppEmptyState, AppErrorState } from '@/shared/ui/states';
 
 import { FilterSlider } from '../components/FilterSlider';
 import { useResearchPlayers } from '../hooks/useResearchPlayers';
 import { lr, registerResearchI18n } from '../i18n/register';
-import type { ResearchFilters, ResearchMatch } from '../types';
+import type { ResearchFilters, ResearchMatch, ResearchTeam } from '../types';
 
 const CATEGORIES = [
   { id: 'inceppato', labelKey: 'categories.inceppato', fallback: 'Inceppato' },
@@ -218,11 +219,40 @@ const DESCRIPTION_BY_CATEGORY: Record<CategoryId, { key: string; fallback: strin
 };
 
 const TABLE_COLUMNS = [
-  { key: 'player', labelKey: 'table.player', fallback: 'Giocatore', width: 240 },
-  { key: 'delay', labelKey: 'table.delay', fallback: 'Ritardo', width: 140 },
-  { key: 'last', labelKey: 'table.last', fallback: 'Ultima volta', width: 240 },
-  { key: 'next', labelKey: 'table.next', fallback: 'Prossima partita', width: 240 },
+  { key: 'player', labelKey: 'table.player', fallback: 'Giocatore' },
+  { key: 'delay', labelKey: 'table.delay', fallback: 'Ritardo' },
+  { key: 'last', labelKey: 'table.last', fallback: 'Ultima volta' },
+  { key: 'next', labelKey: 'table.next', fallback: 'Prossima partita' },
 ] as const;
+
+type TableColumnKey = (typeof TABLE_COLUMNS)[number]['key'];
+
+export function getResearchResultsTableLayout(theme: AppTheme, screenWidth: number) {
+  const viewportWidth = Math.max(0, screenWidth - theme.spacing.lg * 2);
+  const playerWidth = Math.max(
+    Math.round(theme.fontSizes.md * 8.5),
+    Math.round(viewportWidth * 0.52),
+  );
+  const delayWidth = Math.max(
+    Math.round(theme.fontSizes.md * 4.5),
+    Math.round(viewportWidth * 0.27),
+  );
+  const halfMatchViewport = Math.max(0, viewportWidth - playerWidth - delayWidth);
+  const matchColumnWidth = Math.max(1, Math.round(halfMatchViewport * 2));
+  const columnWidths: Record<TableColumnKey, number> = {
+    delay: delayWidth,
+    last: matchColumnWidth,
+    next: matchColumnWidth,
+    player: playerWidth,
+  };
+  const contentWidth = playerWidth + delayWidth + matchColumnWidth * 2;
+
+  return {
+    columnWidths,
+    contentWidth,
+    viewportWidth,
+  };
+}
 
 export type ResearchScreenProps = {
   leagueId: string;
@@ -232,6 +262,8 @@ export type ResearchScreenProps = {
 export function ResearchScreen({ leagueId, seasonId }: ResearchScreenProps) {
   registerResearchI18n();
   const theme = useAppTheme();
+  const { width: screenWidth } = useWindowDimensions();
+  const tableLayout = getResearchResultsTableLayout(theme, screenWidth);
   const labelVariant = theme.textVariants?.label ?? {
     fontFamily: theme.fonts.semibold,
     fontSize: theme.fontSizes.sm,
@@ -430,6 +462,9 @@ export function ResearchScreen({ leagueId, seasonId }: ResearchScreenProps) {
       paddingHorizontal: theme.spacing.sm,
       paddingVertical: theme.spacing.sm,
     },
+    tableContent: {
+      flexShrink: 0,
+    },
     tableHeaderCell: {
       paddingHorizontal: theme.spacing.sm,
       paddingVertical: theme.spacing.sm,
@@ -450,6 +485,9 @@ export function ResearchScreen({ leagueId, seasonId }: ResearchScreenProps) {
       borderBottomColor: theme.colors.border,
       borderBottomWidth: StyleSheet.hairlineWidth,
       flexDirection: 'row',
+    },
+    tableScrollViewport: {
+      width: '100%',
     },
     teamLogo: {
       borderRadius: 8,
@@ -557,18 +595,33 @@ export function ResearchScreen({ leagueId, seasonId }: ResearchScreenProps) {
     DESCRIPTION_BY_CATEGORY[categoryId].fallback,
   );
 
-  const renderMatchCell = (match: ResearchMatch | null) => {
+  const renderMatchCell = (match: ResearchMatch | null, playerTeam: ResearchTeam | null) => {
     if (!match) {
       return <Text style={styles.matchText}>-</Text>;
     }
 
     const home = match.home;
     const away = match.away;
+    const playerTeamId = playerTeam?.id ?? null;
+    const opponent =
+      playerTeamId !== null && home?.id === playerTeamId
+        ? away
+        : playerTeamId !== null && away?.id === playerTeamId
+          ? home
+          : null;
     const hasTeams = !!home || !!away;
 
     return (
       <>
-        {hasTeams ? (
+        {opponent ? (
+          <View style={styles.matchRow}>
+            <Text style={styles.matchText}>vs</Text>
+            {opponent.logoUrl ? (
+              <Image source={{ uri: opponent.logoUrl }} style={styles.teamLogo} />
+            ) : null}
+            <Text style={styles.matchText}>{opponent.name}</Text>
+          </View>
+        ) : hasTeams ? (
           <View style={styles.matchRow}>
             {home?.logoUrl ? (
               <Image source={{ uri: home.logoUrl }} style={styles.teamLogo} />
@@ -722,24 +775,41 @@ export function ResearchScreen({ leagueId, seasonId }: ResearchScreenProps) {
                 </Text>
               </View>
               <Surface style={styles.table} elevation={0}>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-                  <View>
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  style={styles.tableScrollViewport}
+                  testID="league.research.results.viewport"
+                >
+                  <View
+                    style={[styles.tableContent, { width: tableLayout.contentWidth }]}
+                    testID="league.research.results.content"
+                  >
                     <View style={styles.tableHeaderRow}>
                       {TABLE_COLUMNS.map((col) => (
-                        <View key={col.key} style={[styles.tableHeaderCell, { width: col.width }]}>
+                        <View
+                          key={col.key}
+                          style={[
+                            styles.tableHeaderCell,
+                            { width: tableLayout.columnWidths[col.key] },
+                          ]}
+                          testID={`league.research.header.${col.key}`}
+                        >
                           <Text style={styles.tableHeaderText}>
                             {lr(col.labelKey, col.fallback)}
                           </Text>
                         </View>
                       ))}
                     </View>
-                    {results.map((row) => (
+                    {results.map((row, rowIndex) => (
                       <View
-                        key={row.id}
+                        key={`${row.id}-${rowIndex}`}
                         style={styles.tableRow}
                         testID={`league.research.player.${row.player.id}`}
                       >
-                        <View style={[styles.tableCell, { width: TABLE_COLUMNS[0].width }]}>
+                        <View
+                          style={[styles.tableCell, { width: tableLayout.columnWidths.player }]}
+                        >
                           <View style={styles.playerCell}>
                             <View style={styles.playerAvatarWrap}>
                               <Image
@@ -765,16 +835,16 @@ export function ResearchScreen({ leagueId, seasonId }: ResearchScreenProps) {
                             </View>
                           </View>
                         </View>
-                        <View style={[styles.tableCell, { width: TABLE_COLUMNS[1].width }]}>
+                        <View style={[styles.tableCell, { width: tableLayout.columnWidths.delay }]}>
                           <Text style={styles.delayText}>
                             {`${row.delayMinutes} ${minutesLabel}`}
                           </Text>
                         </View>
-                        <View style={[styles.tableCell, { width: TABLE_COLUMNS[2].width }]}>
-                          {renderMatchCell(row.lastMatch)}
+                        <View style={[styles.tableCell, { width: tableLayout.columnWidths.last }]}>
+                          {renderMatchCell(row.lastMatch, row.player.team)}
                         </View>
-                        <View style={[styles.tableCell, { width: TABLE_COLUMNS[3].width }]}>
-                          {renderMatchCell(row.nextMatch)}
+                        <View style={[styles.tableCell, { width: tableLayout.columnWidths.next }]}>
+                          {renderMatchCell(row.nextMatch, row.player.team)}
                         </View>
                       </View>
                     ))}

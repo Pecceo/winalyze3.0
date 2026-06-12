@@ -21,12 +21,28 @@ jest.mock('expo-router', () => {
   };
 
   return {
+    router: { back: jest.fn(), push: jest.fn() },
     useFocusEffect,
     useLocalSearchParams: () => ({ homeTeamId: '10', awayTeamId: '20' }),
   };
 });
 
+jest.mock('react-native-safe-area-context', () => ({
+  SafeAreaView: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+  useSafeAreaInsets: () => ({ bottom: 0, left: 0, right: 0, top: 0 }),
+}));
+
 // Nota: `LazyImage` è stato rimosso; `expo-image` è già mockato globalmente in jest.setup.ts.
+
+jest.mock('@/src/core/flags', () => ({
+  isMatchPreMatchMarketPickerEnabled: () => false,
+}));
+
+jest.mock('@/modules/match/upcoming/compare', () => {
+  const Mock = () => null;
+  Mock.displayName = 'MockPreMatchCompareScreen';
+  return { PreMatchCompareScreen: Mock };
+});
 
 jest.mock('@/modules/match/upcoming/analysis', () => {
   const Mock = () => null;
@@ -34,10 +50,16 @@ jest.mock('@/modules/match/upcoming/analysis', () => {
   return { PreMatchAnalysisScreen: Mock };
 });
 
-jest.mock('@/app/match/upcoming/[id]/officials', () => {
+jest.mock('@/modules/match/upcoming/officials', () => {
   const Mock = () => null;
-  Mock.displayName = 'MockOfficialsRoute';
-  return Mock;
+  Mock.displayName = 'MockOfficialsTabScreen';
+  return { OfficialsTabScreen: Mock };
+});
+
+jest.mock('@/modules/match/upcoming/combined-formations', () => {
+  const Mock = () => null;
+  Mock.displayName = 'MockCombinedFormationsScreen';
+  return { CombinedFormationsScreen: Mock };
 });
 
 // Mock i18n t

@@ -1,10 +1,12 @@
 import { ThemeProvider } from '@shopify/restyle';
 import { fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
+import { StyleSheet } from 'react-native';
 
 import { baseTheme } from '@/core/theme/theme';
 
 import { StandingsRow } from '../components/StandingsRow';
+import { getStandingsLayout } from '../constants/layout';
 import type { ViewMode } from '../hooks/useStandings';
 import type { Standing } from '../services/schemas';
 
@@ -53,5 +55,17 @@ describe('StandingsRow', () => {
 
     const formLabel = getByLabelText(/Forma: ultimi 3 risultati/i);
     expect(formLabel).toBeTruthy();
+  });
+
+  it('keeps long team names inside the team column after the logo', () => {
+    const longName = 'Paris Saint Germain';
+    const { getByText } = renderRow('compact', {
+      team: { id: 't1', name: longName, logo: 'logo.png' },
+    });
+    const layout = getStandingsLayout(baseTheme);
+    const nameStyle = StyleSheet.flatten(getByText(longName).props.style);
+
+    expect(nameStyle.width).toBe(layout.col.team - layout.logo.size - baseTheme.spacing.xs);
+    expect(nameStyle.width).toBeLessThan(layout.col.team);
   });
 });

@@ -1,6 +1,6 @@
 # Release Readiness Checklist
 
-Ultimo aggiornamento: 2026-06-12
+Ultimo aggiornamento: 2026-06-16
 
 Questa checklist raccoglie i passaggi operativi per preparare WinAlyze alla prima pubblicazione con Expo EAS e Sentry.
 
@@ -103,6 +103,22 @@ Aggiornamento iOS verificato il 2026-06-12:
 - Build iOS caricata: `1.0.0 (4)`.
 - IPA: `https://expo.dev/artifacts/eas/D60v2TPod-jJO7JZ9tgsKOT2s0761szgY95OQ11fcuE.ipa`.
 - iOS submission `7336c2a4-b6da-48b0-89c0-200849c526bb` completata con successo via EAS Submit.
+- Apple sta elaborando la build; App Store Connect inviera' una email quando il processing sara' finito.
+- Link TestFlight: `https://appstoreconnect.apple.com/apps/6776729655/testflight/ios`.
+
+Aggiornamento iOS verificato il 2026-06-16:
+
+- Controlli pre-build completati con successo:
+  - `npm run typecheck`
+  - `npm run lint`
+  - `npx expo install --check`
+  - `npm test -- --runInBand`
+  - `npx expo config --type public --json`
+- Commit buildato: `2acaf13e2bff95a33ebde886570d40c3769fd787` (`Prepare iOS TestFlight update 2026-06-16`).
+- iOS build EAS `6aef088a-ad3f-496f-9592-07ad27d31ac9` completata con successo.
+- Build iOS caricata: `1.0.0 (5)`.
+- IPA: `https://expo.dev/artifacts/eas/vIezTLLouCMNM6QJZCHHa5RS0n0JXd5FGJnWoXbFhh0.ipa`.
+- iOS submission `c0d579a3-0cdf-4937-bcab-3b1503139cb0` completata con successo via EAS Submit.
 - Apple sta elaborando la build; App Store Connect inviera' una email quando il processing sara' finito.
 - Link TestFlight: `https://appstoreconnect.apple.com/apps/6776729655/testflight/ios`.
 

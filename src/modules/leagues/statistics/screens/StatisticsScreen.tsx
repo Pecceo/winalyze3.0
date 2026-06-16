@@ -10,6 +10,7 @@ import { ScrollView, View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 // Import helper/utilità
+import { useLeagueContext } from '@/app-lib/league/LeagueContext';
 import { track } from '@/core/analytics';
 import { t } from '@/core/i18n';
 import { useAppTheme } from '@/core/theme';
@@ -24,15 +25,33 @@ import { useCategoryModal } from '../hooks/useCategoryModal';
 import { getPlayerCategories, useLeagueStatistics } from '../hooks/useLeagueStatistics';
 import { getTeamCategories, useLeagueTeamStatistics } from '../hooks/useLeagueTeamStatistics';
 import { registerLeagueStatisticsI18n, ls } from '../i18n/register';
+import {
+  LEAGUE_STATISTICS_DOMESTIC_CUP_MIN_MATCHES,
+  LEAGUE_STATISTICS_MIN_MATCHES,
+} from '../services/queries';
 import type { StatisticsMode } from '../services/schemas';
 import { getCategoryFormatter, getTeamCategoryFormatter } from '../utils/formatters';
 
 export function StatisticsScreen({ leagueId }: { leagueId: string }) {
   registerLeagueStatisticsI18n();
+  const league = useLeagueContext();
+  const normalizedSubType = (league?.leagueData?.subType ?? '').trim().toLowerCase();
+  const isDomesticCup = normalizedSubType === 'domestic_cup';
+  const playerMinMatches = isDomesticCup
+    ? LEAGUE_STATISTICS_DOMESTIC_CUP_MIN_MATCHES
+    : LEAGUE_STATISTICS_MIN_MATCHES;
+  const currentTeamOnly = !isDomesticCup;
   const [mode, setMode] = useState<StatisticsMode>('teams');
-  const players = useLeagueStatistics(leagueId, { enabled: mode === 'players' });
+  const players = useLeagueStatistics(leagueId, {
+    enabled: mode === 'players',
+    minMatches: playerMinMatches,
+    currentTeamOnly,
+  });
   const teams = useLeagueTeamStatistics(leagueId, { enabled: mode === 'teams' });
-  const modal = useCategoryModal(leagueId, mode);
+  const modal = useCategoryModal(leagueId, mode, {
+    minMatches: playerMinMatches,
+    currentTeamOnly,
+  });
   const theme = useAppTheme();
   const playerCategories = getPlayerCategories();
   const teamCategories = getTeamCategories();

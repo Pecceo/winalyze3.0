@@ -2,7 +2,7 @@
 // Legge il parametro id e monta la Screen del modulo src (player/synopsis)
 
 import { useLocalSearchParams } from 'expo-router';
-import React from 'react';
+import React, { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { z } from 'zod';
 
@@ -19,6 +19,24 @@ export default function PlayerSynopsisRoute() {
   const parsed = Params.safeParse({ id: Array.isArray(id) ? id[0] : (id ?? '') });
   const playerId = player?.playerId ?? (parsed.success ? parsed.data.id : '');
   const positionName = player?.playerData?.position?.name ?? undefined;
+  const seasonName = useMemo(() => {
+    const options = player?.competitionOptions ?? [];
+    if (!options.length) return null;
+
+    if (player?.selectedCompetitionId !== null && player?.selectedCompetitionId !== undefined) {
+      return (
+        options.find((option) => option.leagueId === player.selectedCompetitionId)?.seasonName ??
+        null
+      );
+    }
+
+    return (
+      options.find((option) => option.subType?.toLowerCase() === 'domestic')?.seasonName ??
+      options.find((option) => option.seasonName)?.seasonName ??
+      null
+    );
+  }, [player?.competitionOptions, player?.selectedCompetitionId]);
+
   return (
     <PlayerTabFrame>
       {playerId ? (
@@ -26,6 +44,7 @@ export default function PlayerSynopsisRoute() {
           playerId={playerId}
           playerPositionName={positionName}
           competitionScope={player?.competitionScope}
+          seasonName={seasonName}
         />
       ) : (
         <View style={styles.center}>

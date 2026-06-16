@@ -21,6 +21,10 @@ import type { PlayerView } from '../types';
 const HIT_SLOP = { top: 2, right: 2, bottom: 2, left: 2 };
 const FIELD_HEIGHT_RATIO = 1.8;
 
+function clamp(value: number, min: number, max: number) {
+  return Math.min(max, Math.max(min, value));
+}
+
 export type FieldProps = {
   homeFormation: string;
   awayFormation: string;
@@ -69,13 +73,12 @@ export const Field = memo(function Field({
       const pos = getPlayerPosition ? getPlayerPosition(p) : { x: 0.5, y: 0.5 };
       const y = pos.y * height;
       const x = pos.x * width;
+      const top = clamp(y - ringSize / 2, 0, height - ringSize);
+      const left = clamp(x - ringSize / 2, 0, width - ringSize);
       const teamLabel = color === 'home' ? cf('home', 'Casa') : cf('away', 'Ospiti');
 
       return (
-        <View
-          key={String(p.id)}
-          style={[styles.playerWrapper, { top: y - ringSize / 2, left: x - ringSize / 2 }]}
-        >
+        <View key={String(p.id)} style={[styles.playerWrapper, { top, left }]}>
           <TouchableRipple
             accessibilityRole="button"
             accessibilityState={{ selected: !!sel }}
@@ -292,7 +295,7 @@ const createStyles = (theme: ReturnType<typeof useAppTheme>, dotSize: number, ri
     nameText: {
       color: theme.colors.textPrimary,
       fontFamily: theme.textVariants.label.fontFamily,
-      fontSize: Math.max(theme.fontSizes.xs - 1, 10),
+      fontSize: Math.max(9, theme.fontSizes.xs - 2),
       left: nameLeft,
       position: 'absolute',
       textAlign: 'center',

@@ -28,6 +28,24 @@ function toMinuteNumber(value: unknown): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
+function toChronologicalMinute(value: unknown): number {
+  const minuteNum = toMinuteNumber(value);
+  if (minuteNum !== null) return minuteNum;
+
+  const match = String(value)
+    .trim()
+    .match(/^(\d+)(?:\s*\+\s*(\d+))?/);
+  if (!match) return Number.POSITIVE_INFINITY;
+
+  const baseMinute = Number(match[1]);
+  const stoppageMinute = match[2] ? Number(match[2]) : 0;
+  if (!Number.isFinite(baseMinute) || !Number.isFinite(stoppageMinute)) {
+    return Number.POSITIVE_INFINITY;
+  }
+
+  return baseMinute + stoppageMinute / 1000;
+}
+
 export function useMatchSubstitutions(params: {
   fixtureId: string | number;
   homeTeamId: string | number;
@@ -141,18 +159,26 @@ export function useMatchSubstitutions(params: {
             : [],
       } as SubstitutionItem;
     });
+    const chronologicalSubs = withBadges
+      .map((item, index) => ({ index, item, sortMinute: toChronologicalMinute(item.minute) }))
+      .sort((a, b) => a.sortMinute - b.sortMinute || a.index - b.index)
+      .map(({ item }) => item);
     const grouped = {
-      home: withBadges.filter((s: SubstitutionItem) => String(s.team_id) === String(homeTeamId)),
-      away: withBadges.filter((s: SubstitutionItem) => String(s.team_id) === String(awayTeamId)),
+      home: chronologicalSubs.filter(
+        (s: SubstitutionItem) => String(s.team_id) === String(homeTeamId),
+      ),
+      away: chronologicalSubs.filter(
+        (s: SubstitutionItem) => String(s.team_id) === String(awayTeamId),
+      ),
     } as { home: SubstitutionItem[]; away: SubstitutionItem[] };
     const filtered: SubstitutionItem[] =
-      filter === 'home' ? grouped.home : filter === 'away' ? grouped.away : withBadges;
+      filter === 'home' ? grouped.home : filter === 'away' ? grouped.away : chronologicalSubs;
     return {
-      all: withBadges,
+      all: chronologicalSubs,
       grouped,
       filtered,
-      isEmpty: withBadges.length === 0,
-      hasData: withBadges.length > 0,
+      isEmpty: chronologicalSubs.length === 0,
+      hasData: chronologicalSubs.length > 0,
     };
   }, [subsQ.data, goalsQ.data, cardsQ.data, filter, homeTeamId, awayTeamId]);
 

@@ -40,12 +40,27 @@
   "retryLabel": "Tentar novamente",
   "resultsTitle": "Resultados",
   "resultsCount": "{{count}} jogadores",
+  "resultsAverage": "Média {{value}}",
   "emptyTitle": "Nenhum resultado",
   "emptySubtitle": "Ajuste os filtros e tente novamente.",
   "table": {
     "player": "Jogador",
     "delay": "Atraso",
     "last": "Última vez",
-    "next": "Próxima partida"
+    "next": "Próxima partida",
+    "seasonStats": "Temporada"
+  },
+  "actions": {
+    "close": "Fechar",
+    "lastMatchCell": "Abrir ações da última partida",
+    "openMatch": "Ver partida",
+    "openMatchStats": "Estatísticas do jogador",
+    "openNextMatch": "Abrir próxima partida",
+    "openSeasonStats": "Stats"
+  },
+  "modals": {
+    "lastMatchTitle": "Última vez",
+    "seasonStatsTitle": "Estatísticas da temporada",
+    "seasonStatsEmpty": "Nenhum dado disponível"
   }
 }

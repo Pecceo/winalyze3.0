@@ -29,6 +29,9 @@ export const OverviewStatsSchema = z.object({
     .nullable()
     .default(0)
     .transform((v: number | null) => v ?? 0),
+  total_saves: z.number().int().nonnegative().nullable().optional(),
+  total_cleansheets: z.number().int().nonnegative().nullable().optional(),
+  total_starts: z.number().int().nonnegative().nullable().optional(),
   total_goals: z.number().int().nonnegative().default(0),
   total_assists: z.number().int().nonnegative().default(0),
   total_yellow_cards: z.number().int().nonnegative().default(0),
@@ -42,6 +45,9 @@ export const SeasonStatsSchema = z.object({
   matches_played: z.number().int().nonnegative().default(0),
   total_goals: z.number().int().nonnegative().default(0),
   total_assists: z.number().int().nonnegative().default(0),
+  total_saves: z.number().int().nonnegative().nullable().optional(),
+  total_cleansheets: z.number().int().nonnegative().nullable().optional(),
+  total_starts: z.number().int().nonnegative().nullable().optional(),
   total_yellow_cards: z.number().int().nonnegative().default(0),
   total_red_cards: z.number().int().nonnegative().default(0),
 });
@@ -214,6 +220,9 @@ export const GeneralStatsSchema = z.object({
   cleansheets_avg: z.number().nullable().optional(),
   goals_conceded_avg: z.number().nullable().optional(),
   expected_goals_prevented_avg: z.number().nullable().optional(),
+  total_saves: z.number().int().nonnegative().optional(),
+  total_cleansheets: z.number().int().nonnegative().optional(),
+  total_starts: z.number().int().nonnegative().optional(),
   total_yellow_cards: z.number().int().nonnegative().optional(),
   total_red_cards: z.number().int().nonnegative().optional(),
 });

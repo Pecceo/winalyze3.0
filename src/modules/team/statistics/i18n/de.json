@@ -27,8 +27,8 @@
     "defense": "Abwehr"
   },
   "legend": {
-    "positive": "Grün: Top Platzierung (Erzielt/Ballbesitz) oder niedrigste (Kassiert).",
-    "negative": "Rot: Niedrigste Platzierung (Erzielt/Ballbesitz) oder Top (Kassiert)."
+    "positive": "Unter den Top 5 der Liga.",
+    "negative": "Unter den letzten 5 der Liga."
   },
   "error": "Ein Fehler ist aufgetreten.",
   "errorHelper": "Überprüfe deine Verbindung und versuche es erneut. Falls das Problem weiterhin besteht, versuche es später noch einmal.",
@@ -38,29 +38,29 @@
   },
   "labels": {
     "possession": "Durchschn. Ballbesitz",
-    "shotsFor": "Schüsse (dafür)",
+    "shotsFor": "Schüsse abgegeben",
     "shotsAgainst": "Schüsse (dagegen)",
-    "shotsOnFor": "Schüsse aufs Tor (dafür)",
+    "shotsOnFor": "Torschüsse abgegeben",
     "shotsOnAgainst": "Schüsse aufs Tor (dagegen)",
-    "shotsOffFor": "Schüsse neben das Tor (dafür)",
+    "shotsOffFor": "Schüsse neben das Tor abgegeben",
     "shotsOffAgainst": "Schüsse neben das Tor (dagegen)",
-    "cornersFor": "Eckbälle (dafür)",
+    "cornersFor": "Eckbälle ausgeführt",
     "cornersAgainst": "Eckbälle (dagegen)",
     "foulsFor": "Begangene Fouls",
     "foulsAgainst": "Erlittene Fouls",
-    "offsidesFor": "Abseits (dafür)",
+    "offsidesFor": "Abseits begangen",
     "offsidesAgainst": "Abseits (dagegen)",
-    "yellowFor": "Gelbe Karten (dafür)",
+    "yellowFor": "Gelbe Karten erhalten",
     "yellowAgainst": "Gelbe Karten (dagegen)",
-    "redFor": "Rote Karten (dafür)",
+    "redFor": "Rote Karten erhalten",
     "redAgainst": "Rote Karten (dagegen)",
-    "savesFor": "Paraden (dafür)",
+    "savesFor": "Paraden ausgeführt",
     "savesAgainst": "Paraden (dagegen)",
-    "tacklesFor": "Zweikämpfe (dafür)",
+    "tacklesFor": "Zweikämpfe geführt",
     "tacklesAgainst": "Zweikämpfe (dagegen)",
-    "interceptionsFor": "Abfangaktionen (dafür)",
+    "interceptionsFor": "Abfangaktionen ausgeführt",
     "interceptionsAgainst": "Abfangaktionen (dagegen)",
-    "throwinsFor": "Einwürfe (dafür)",
+    "throwinsFor": "Einwürfe ausgeführt",
     "throwinsAgainst": "Einwürfe (dagegen)"
   }
 }

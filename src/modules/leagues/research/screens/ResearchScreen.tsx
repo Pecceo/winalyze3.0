@@ -3,6 +3,7 @@
 // Utilizzo: <ResearchScreen leagueId={...} seasonId={...} />
 
 import { Image } from 'expo-image';
+import { router } from 'expo-router';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { Button, Surface } from 'react-native-paper';
@@ -10,12 +11,19 @@ import { Button, Surface } from 'react-native-paper';
 import { track } from '@/core/analytics';
 import { useAppTheme } from '@/core/theme';
 import type { AppTheme } from '@/core/theme/theme';
+import {
+  buildPlayerCompetitionScopeCacheKey,
+  type PlayerCompetitionScope,
+} from '@/modules/player/common/competitionScope';
 import { AppEmptyState, AppErrorState } from '@/shared/ui/states';
 
 import { FilterSlider } from '../components/FilterSlider';
+import { LastMatchActionsModal } from '../components/LastMatchActionsModal';
+import { ResearchPlayerMatchStatsModal } from '../components/ResearchPlayerMatchStatsModal';
+import { ResearchSeasonStatsModal } from '../components/ResearchSeasonStatsModal';
 import { useResearchPlayers } from '../hooks/useResearchPlayers';
 import { lr, registerResearchI18n } from '../i18n/register';
-import type { ResearchFilters, ResearchMatch, ResearchTeam } from '../types';
+import type { ResearchFilters, ResearchMatch, ResearchPlayer, ResearchTeam } from '../types';
 
 const CATEGORIES = [
   { id: 'inceppato', labelKey: 'categories.inceppato', fallback: 'Inceppato' },
@@ -223,6 +231,7 @@ const TABLE_COLUMNS = [
   { key: 'delay', labelKey: 'table.delay', fallback: 'Ritardo' },
   { key: 'last', labelKey: 'table.last', fallback: 'Ultima volta' },
   { key: 'next', labelKey: 'table.next', fallback: 'Prossima partita' },
+  { key: 'seasonStats', labelKey: 'table.seasonStats', fallback: 'Stagionali' },
 ] as const;
 
 type TableColumnKey = (typeof TABLE_COLUMNS)[number]['key'];
@@ -239,13 +248,18 @@ export function getResearchResultsTableLayout(theme: AppTheme, screenWidth: numb
   );
   const halfMatchViewport = Math.max(0, viewportWidth - playerWidth - delayWidth);
   const matchColumnWidth = Math.max(1, Math.round(halfMatchViewport * 2));
+  const seasonStatsWidth = Math.max(
+    Math.round(theme.fontSizes.md * 8),
+    Math.round(matchColumnWidth * 0.72),
+  );
   const columnWidths: Record<TableColumnKey, number> = {
     delay: delayWidth,
     last: matchColumnWidth,
     next: matchColumnWidth,
     player: playerWidth,
+    seasonStats: seasonStatsWidth,
   };
-  const contentWidth = playerWidth + delayWidth + matchColumnWidth * 2;
+  const contentWidth = playerWidth + delayWidth + matchColumnWidth * 2 + seasonStatsWidth;
 
   return {
     columnWidths,
@@ -329,6 +343,12 @@ export function ResearchScreen({ leagueId, seasonId }: ResearchScreenProps) {
       paddingHorizontal: theme.spacing.lg,
       paddingTop: theme.spacing.md,
     },
+    delayAverageText: {
+      color: theme.colors.textMuted,
+      fontFamily: captionVariant.fontFamily,
+      fontSize: captionVariant.fontSize,
+      marginTop: theme.spacing.xs,
+    },
     delayText: {
       color: theme.colors.accent,
       fontFamily: labelVariant.fontFamily,
@@ -357,6 +377,10 @@ export function ResearchScreen({ leagueId, seasonId }: ResearchScreenProps) {
       fontSize: captionVariant.fontSize,
       marginBottom: theme.spacing.md,
       textAlign: 'center',
+    },
+    matchCellButton: {
+      borderRadius: theme.radius.sm,
+      minHeight: theme.spacing.xxl,
     },
     matchDate: {
       color: theme.colors.textMuted,
@@ -448,6 +472,23 @@ export function ResearchScreen({ leagueId, seasonId }: ResearchScreenProps) {
     searchButtonDisabled: {
       borderColor: theme.colors.border,
     },
+    seasonStatsButton: {
+      alignSelf: 'flex-start',
+      borderColor: theme.colors.accent,
+      borderRadius: theme.radius.pill,
+      borderWidth: 1,
+      minWidth: Math.round(theme.fontSizes.md * 4.8),
+    },
+    seasonStatsButtonContent: {
+      paddingHorizontal: theme.spacing.sm,
+      paddingVertical: Math.max(2, Math.round(theme.spacing.xs / 2)),
+    },
+    seasonStatsButtonLabel: {
+      color: theme.colors.accent,
+      fontFamily: labelVariant.fontFamily,
+      fontSize: theme.fontSizes.xs,
+      marginHorizontal: 0,
+    },
     slider: {
       height: theme.spacing.xl,
     },
@@ -511,6 +552,15 @@ export function ResearchScreen({ leagueId, seasonId }: ResearchScreenProps) {
   const [liveValuesByCategory, setLiveValuesByCategory] = useState(INITIAL_FILTERS);
   const [searchSnapshot, setSearchSnapshot] = useState<ResearchFilters | null>(null);
   const [isDraggingSlider, setIsDraggingSlider] = useState(false);
+  const [lastMatchActions, setLastMatchActions] = useState<{
+    player: ResearchPlayer;
+    match: ResearchMatch;
+  } | null>(null);
+  const [matchStatsRequest, setMatchStatsRequest] = useState<{
+    player: ResearchPlayer;
+    match: ResearchMatch;
+  } | null>(null);
+  const [seasonStatsPlayer, setSeasonStatsPlayer] = useState<ResearchPlayer | null>(null);
   const searchQuery = useResearchPlayers(searchSnapshot);
 
   useEffect(() => {
@@ -584,6 +634,25 @@ export function ResearchScreen({ leagueId, seasonId }: ResearchScreenProps) {
   };
 
   const results = searchQuery.data ?? [];
+  const scopedLeagueId = Number(leagueId);
+  const scopedSeasonId = Number(seasonId ?? NaN);
+  const playerCompetitionScope: PlayerCompetitionScope | undefined = Number.isFinite(scopedLeagueId)
+    ? {
+        mode: 'single',
+        pairs: [
+          {
+            leagueId: scopedLeagueId,
+            ...(Number.isFinite(scopedSeasonId) ? { seasonId: scopedSeasonId } : {}),
+          },
+        ],
+        cacheKey: buildPlayerCompetitionScopeCacheKey('single', [
+          {
+            leagueId: scopedLeagueId,
+            ...(Number.isFinite(scopedSeasonId) ? { seasonId: scopedSeasonId } : {}),
+          },
+        ]),
+      }
+    : undefined;
 
   const hasSearched = !!searchSnapshot;
   const isLoading = hasSearched && searchQuery.isLoading;
@@ -595,7 +664,15 @@ export function ResearchScreen({ leagueId, seasonId }: ResearchScreenProps) {
     DESCRIPTION_BY_CATEGORY[categoryId].fallback,
   );
 
-  const renderMatchCell = (match: ResearchMatch | null, playerTeam: ResearchTeam | null) => {
+  const isNavigableMatch = (match: ResearchMatch | null): match is ResearchMatch =>
+    Boolean(match && Number.isFinite(Number(match.id)) && Number(match.id) > 0);
+
+  const navigateToMatch = (match: ResearchMatch, source: 'last' | 'next') => {
+    track('Leagues.Research.Navigate.Match', { fixtureId: match.id, source });
+    router.push(`/match/${match.id}`);
+  };
+
+  const renderMatchContent = (match: ResearchMatch | null, playerTeam: ResearchTeam | null) => {
     if (!match) {
       return <Text style={styles.matchText}>-</Text>;
     }
@@ -639,6 +716,59 @@ export function ResearchScreen({ leagueId, seasonId }: ResearchScreenProps) {
         {match.date ? <Text style={styles.matchDate}>{match.date}</Text> : null}
       </>
     );
+  };
+
+  const renderLastMatchCell = (player: ResearchPlayer, match: ResearchMatch | null) => {
+    if (!isNavigableMatch(match)) {
+      return renderMatchContent(match, player.team);
+    }
+
+    return (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={lr('actions.lastMatchCell', 'Apri azioni ultima partita')}
+        onPress={() => setLastMatchActions({ player, match })}
+        style={styles.matchCellButton}
+        testID={`league.research.match.last.${player.id}`}
+      >
+        {renderMatchContent(match, player.team)}
+      </Pressable>
+    );
+  };
+
+  const renderNextMatchCell = (player: ResearchPlayer, match: ResearchMatch | null) => {
+    if (!isNavigableMatch(match)) {
+      return renderMatchContent(match, player.team);
+    }
+
+    return (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={lr('actions.openNextMatch', 'Apri prossima partita')}
+        onPress={() => navigateToMatch(match, 'next')}
+        style={styles.matchCellButton}
+        testID={`league.research.match.next.${player.id}`}
+      >
+        {renderMatchContent(match, player.team)}
+      </Pressable>
+    );
+  };
+
+  const openLastMatchPage = () => {
+    if (!lastMatchActions) return;
+    const { match } = lastMatchActions;
+    setLastMatchActions(null);
+    navigateToMatch(match, 'last');
+  };
+
+  const openLastMatchStats = () => {
+    if (!lastMatchActions) return;
+    setMatchStatsRequest(lastMatchActions);
+    setLastMatchActions(null);
+    track('Leagues.Research.Open.MatchStats', {
+      fixtureId: lastMatchActions.match.id,
+      playerId: lastMatchActions.player.id,
+    });
   };
 
   return (
@@ -839,12 +969,43 @@ export function ResearchScreen({ leagueId, seasonId }: ResearchScreenProps) {
                           <Text style={styles.delayText}>
                             {`${row.delayMinutes} ${minutesLabel}`}
                           </Text>
+                          {typeof row.categoryAverage === 'number' &&
+                          Number.isFinite(row.categoryAverage) ? (
+                            <Text style={styles.delayAverageText}>
+                              {lr('resultsAverage', 'Media {{value}}', {
+                                value: row.categoryAverage.toFixed(1),
+                              })}
+                            </Text>
+                          ) : null}
                         </View>
                         <View style={[styles.tableCell, { width: tableLayout.columnWidths.last }]}>
-                          {renderMatchCell(row.lastMatch, row.player.team)}
+                          {renderLastMatchCell(row.player, row.lastMatch)}
                         </View>
                         <View style={[styles.tableCell, { width: tableLayout.columnWidths.next }]}>
-                          {renderMatchCell(row.nextMatch, row.player.team)}
+                          {renderNextMatchCell(row.player, row.nextMatch)}
+                        </View>
+                        <View
+                          style={[
+                            styles.tableCell,
+                            { width: tableLayout.columnWidths.seasonStats },
+                          ]}
+                        >
+                          <Button
+                            mode="outlined"
+                            onPress={() => {
+                              setSeasonStatsPlayer(row.player);
+                              track('Leagues.Research.Open.SeasonStats', {
+                                playerId: row.player.id,
+                              });
+                            }}
+                            style={styles.seasonStatsButton}
+                            contentStyle={styles.seasonStatsButtonContent}
+                            labelStyle={styles.seasonStatsButtonLabel}
+                            textColor={theme.colors.accent}
+                            testID={`league.research.seasonStats.${row.player.id}`}
+                          >
+                            {lr('actions.openSeasonStats', 'Stats')}
+                          </Button>
                         </View>
                       </View>
                     ))}
@@ -861,6 +1022,29 @@ export function ResearchScreen({ leagueId, seasonId }: ResearchScreenProps) {
           )
         ) : null}
       </ScrollView>
+      <LastMatchActionsModal
+        visible={Boolean(lastMatchActions)}
+        onClose={() => setLastMatchActions(null)}
+        onOpenMatch={openLastMatchPage}
+        onOpenStats={openLastMatchStats}
+      />
+      {matchStatsRequest ? (
+        <ResearchPlayerMatchStatsModal
+          fixtureId={matchStatsRequest.match.id}
+          playerId={matchStatsRequest.player.id}
+          playerName={matchStatsRequest.player.name}
+          playerImage={matchStatsRequest.player.photoUrl}
+          onClose={() => setMatchStatsRequest(null)}
+        />
+      ) : null}
+      {seasonStatsPlayer ? (
+        <ResearchSeasonStatsModal
+          playerId={seasonStatsPlayer.id}
+          playerName={seasonStatsPlayer.name}
+          {...(playerCompetitionScope ? { competitionScope: playerCompetitionScope } : {})}
+          onClose={() => setSeasonStatsPlayer(null)}
+        />
+      ) : null}
     </View>
   );
 }

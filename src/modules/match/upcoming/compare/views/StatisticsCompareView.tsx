@@ -138,6 +138,19 @@ export function StatisticsCompareView(props: StatisticsCompareViewProps) {
     },
     expectedRowSingle: { alignItems: 'center' },
     expectedSection: { marginTop: theme.spacing.xl },
+    expectedTeamLabel: {
+      color: theme.colors.textPrimary,
+      fontFamily: theme.fonts.bold,
+      fontSize: theme.fontSizes.md,
+      marginBottom: theme.spacing.sm,
+      textAlign: 'center',
+      width: '100%',
+    },
+    expectedTeamSlot: {
+      alignItems: 'center',
+      flex: 1,
+      minWidth: 0,
+    },
     ringTopLabel: {
       color: theme.colors.textPrimary,
       fontFamily: theme.fonts.bold,
@@ -400,8 +413,15 @@ export function StatisticsCompareView(props: StatisticsCompareViewProps) {
             {selectedCategory.expected ? (
               <View style={styles.expectedSection}>
                 <View style={styles.expectedRow}>
-                  <View>
-                    <Text style={styles.ringTopLabel}>{props.homeTeam.name}</Text>
+                  <View style={styles.expectedTeamSlot} testID="match.compare.expected.homeSlot">
+                    <Text
+                      style={styles.expectedTeamLabel}
+                      numberOfLines={2}
+                      adjustsFontSizeToFit
+                      minimumFontScale={0.7}
+                    >
+                      {props.homeTeam.name}
+                    </Text>
                     <ExpectedRing
                       color={theme.colors.accent}
                       label={props.homeTeam.name}
@@ -414,8 +434,15 @@ export function StatisticsCompareView(props: StatisticsCompareViewProps) {
                         : {})}
                     />
                   </View>
-                  <View>
-                    <Text style={styles.ringTopLabel}>{props.awayTeam.name}</Text>
+                  <View style={styles.expectedTeamSlot} testID="match.compare.expected.awaySlot">
+                    <Text
+                      style={styles.expectedTeamLabel}
+                      numberOfLines={2}
+                      adjustsFontSizeToFit
+                      minimumFontScale={0.7}
+                    >
+                      {props.awayTeam.name}
+                    </Text>
                     <ExpectedRing
                       color={theme.colors.danger}
                       label={props.awayTeam.name}

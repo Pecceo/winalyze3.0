@@ -23,6 +23,8 @@ interface LeagueTeamRow {
   team: TeamRow | TeamRow[] | null;
 }
 
+const PLACEHOLDER_TEAM_NAME_RE = /^(?:tbc|\d+(?:st|nd|rd|th)\s+ranked)$/i;
+
 function getClientOrThrow(client?: SupabaseClientType) {
   const resolved = client ?? getSupabaseClient();
   if (!resolved) {
@@ -84,6 +86,7 @@ export async function fetchTeamsByLeague(
           team.logo !== null && team.logo !== undefined ? String(team.logo).trim() : null;
         return { id, name, logo };
       })
+      .filter((team) => !PLACEHOLDER_TEAM_NAME_RE.test(team.name))
       .filter((team) => {
         if (seen.has(team.id)) return false;
         seen.add(team.id);

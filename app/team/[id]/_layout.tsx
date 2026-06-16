@@ -2,6 +2,7 @@ import { router, Slot, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 
+import { getTeamRankReferenceOption } from '@/app-lib/team/competitionRank';
 import { registerTeamDetailI18n, td } from '@/app-lib/team/i18n/register';
 import { TeamProvider } from '@/app-lib/team/TeamContext';
 import { TeamHeader } from '@/app-lib/team/TeamHeader';
@@ -24,6 +25,7 @@ type Team = {
   league_id?: number | null;
   leagueName?: string | null;
   leaguePosition?: number | null;
+  showLeagueRank?: boolean;
   primaryColor?: string | null;
   secondaryColor?: string | null;
   textColor?: string | null;
@@ -119,10 +121,10 @@ export default function TeamDetailLayout() {
     }
   }, [competitionOptions, selectedCompetitionId]);
 
-  const selectedOption = useMemo(() => {
-    if (selectedCompetitionId === null) return null;
-    return competitionOptions.find((option) => option.leagueId === selectedCompetitionId) ?? null;
-  }, [competitionOptions, selectedCompetitionId]);
+  const rankReferenceOption = useMemo(
+    () => getTeamRankReferenceOption(competitionOptions, selectedCompetitionId),
+    [competitionOptions, selectedCompetitionId],
+  );
 
   const competitionScope = useMemo(
     () =>
@@ -137,10 +139,11 @@ export default function TeamDetailLayout() {
     if (!teamData) return null;
     return {
       ...teamData,
-      leagueName: selectedOption?.leagueName ?? null,
-      leaguePosition: selectedOption?.leaguePosition ?? null,
+      leagueName: rankReferenceOption?.leagueName ?? null,
+      leaguePosition: rankReferenceOption?.leaguePosition ?? null,
+      showLeagueRank: rankReferenceOption !== null,
     };
-  }, [selectedOption, teamData]);
+  }, [rankReferenceOption, teamData]);
 
   if (loading) {
     return (

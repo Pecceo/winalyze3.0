@@ -155,6 +155,127 @@ describe('fetchLeaguePlayerStatisticsDataset', () => {
       sampleCount: 0,
     });
   });
+
+  it('derives goal plus assist category without sending it to the RPC', async () => {
+    const rpc = jest.fn();
+    const limit = jest.fn().mockResolvedValue({
+      data: [
+        {
+          player_id: 1,
+          team_id: 10,
+          league_id: 1,
+          total_goals: 6,
+          total_assists: 2,
+          players: {
+            id: 1,
+            name: 'A',
+            display_name: 'A',
+            country_id: 10,
+            image_path: 'ph-a',
+            team_id: 10,
+          },
+          teams: { id: 10, name: 'Team A', logo: 'logo-a' },
+        },
+        {
+          player_id: 2,
+          team_id: 20,
+          league_id: 1,
+          total_goals: 3,
+          total_assists: 7,
+          players: {
+            id: 2,
+            name: 'B',
+            display_name: 'B',
+            country_id: 20,
+            image_path: 'ph-b',
+            team_id: 20,
+          },
+          teams: { id: 20, name: 'Team B', logo: 'logo-b' },
+        },
+      ],
+      error: null,
+    });
+    const query: QueryMock = {
+      select: jest.fn().mockReturnThis(),
+      eq: jest.fn().mockReturnThis(),
+      not: jest.fn().mockReturnThis(),
+      order: jest.fn().mockReturnThis(),
+      neq: jest.fn().mockReturnThis(),
+      gte: jest.fn().mockReturnThis(),
+      lt: jest.fn().mockReturnThis(),
+      limit,
+    };
+    const from = jest.fn(() => query);
+    (supabaseMod.getSupabaseClient as jest.Mock).mockReturnValue({ from, rpc });
+
+    const result = await fetchLeaguePlayerStatisticsDataset({
+      leagueId: '1',
+      categories: ['goal_assist_total'],
+      limit: 20,
+    });
+
+    expect(rpc).not.toHaveBeenCalled();
+    expect(query.order).toHaveBeenCalledWith('total_goals', { ascending: false });
+    expect(query.order).toHaveBeenCalledWith('total_assists', { ascending: false });
+    expect(result.failedCategories).toEqual([]);
+    expect(result.categories.goal_assist_total?.list.map((row) => row.value)).toEqual([10, 8]);
+    expect(result.categories.goal_assist_total?.list.map((row) => row.id)).toEqual(['2', '1']);
+  });
+
+  it('uses direct cup-style loading without current-team pruning when requested', async () => {
+    const rpc = jest.fn();
+    const limit = jest.fn().mockResolvedValue({
+      data: [
+        {
+          player_id: 1,
+          team_id: 10,
+          league_id: 1,
+          rating_avg: 8.5,
+          matches_played: 1,
+          players: {
+            id: 1,
+            name: 'Moved Player',
+            display_name: 'Moved Player',
+            country_id: 10,
+            image_path: 'ph-a',
+            team_id: 99,
+          },
+          teams: { id: 10, name: 'Cup Team', logo: 'logo-a' },
+        },
+      ],
+      error: null,
+    });
+    const query: QueryMock = {
+      select: jest.fn().mockReturnThis(),
+      eq: jest.fn().mockReturnThis(),
+      not: jest.fn().mockReturnThis(),
+      order: jest.fn().mockReturnThis(),
+      neq: jest.fn().mockReturnThis(),
+      gte: jest.fn().mockReturnThis(),
+      lt: jest.fn().mockReturnThis(),
+      limit,
+    };
+    const from = jest.fn(() => query);
+    (supabaseMod.getSupabaseClient as jest.Mock).mockReturnValue({ from, rpc });
+
+    const result = await fetchLeaguePlayerStatisticsDataset({
+      leagueId: '1',
+      categories: ['rating_avg'],
+      limit: 20,
+      minMatches: 1,
+      currentTeamOnly: false,
+    });
+
+    expect(rpc).not.toHaveBeenCalled();
+    expect(query.gte).toHaveBeenCalledWith('matches_played', 1);
+    expect(result.failedCategories).toEqual([]);
+    expect(result.categories.rating_avg?.list).toHaveLength(1);
+    expect(result.categories.rating_avg?.list[0]).toMatchObject({
+      id: '1',
+      team_name: 'Cup Team',
+      value: 8.5,
+    });
+  });
 });
 
 describe('fetchPlayerStatsByCategory', () => {

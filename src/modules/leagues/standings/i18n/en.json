@@ -19,5 +19,14 @@
     "goalDiff": "GD",
     "form": "Form",
     "points": "Pts"
+  },
+  "rules": {
+    "promotion": "Promotion",
+    "uefaChampionsLeague": "UEFA Champions League",
+    "uefaEuropaLeague": "UEFA Europa League",
+    "relegation": "Relegation",
+    "relegationPlayOff": "Relegation play-off",
+    "promotionPlayOff": "Promotion play-off",
+    "uefaConferenceLeagueQualifiers": "UEFA Conference League qualifiers"
   }
 }

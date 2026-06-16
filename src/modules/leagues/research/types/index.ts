@@ -38,6 +38,7 @@ export type ResearchPlayer = {
 export type ResearchResult = {
   id: string;
   player: ResearchPlayer;
+  categoryAverage: number | null;
   delayMatches: number;
   delayMinutes: number;
   lastMatch: ResearchMatch | null;

@@ -40,6 +40,36 @@ describe('OfficialFormationsCard (smoke)', () => {
     fireEvent.press(getByText('9'));
     expect(onPlayerPress).toHaveBeenCalledWith('p1');
   });
+
+  it('renderizza tutti i dot quando una riga ha cinque giocatori', () => {
+    const onPlayerPress = jest.fn();
+    const midfielders = Array.from({ length: 5 }, (_, index) => ({
+      id: `m${index + 1}`,
+      name: `Midfielder ${index + 1}`,
+      jersey: String(index + 2),
+      image: null,
+      row: 3,
+      col: index + 1,
+    }));
+
+    const { getByTestId } = render(
+      <OfficialFormationsCard
+        isOfficialLineup
+        homePlayers={[
+          { id: 'gk', name: 'Goalkeeper', jersey: '1', image: null, row: 1, col: 1 },
+          ...midfielders,
+        ]}
+        awayPlayers={[]}
+        homeFormation="3-5-2"
+        awayFormation=""
+        onPlayerPress={onPlayerPress}
+      />,
+    );
+
+    for (const player of midfielders) {
+      expect(getByTestId(`official-player-${player.id}`)).toBeTruthy();
+    }
+  });
 });
 
 describe('UnavailablePlayersCard (smoke)', () => {

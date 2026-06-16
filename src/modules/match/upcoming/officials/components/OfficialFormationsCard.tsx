@@ -170,35 +170,40 @@ function renderFormation({
 
   return (
     <View style={styles.rows}>
-      {sortedRows.map((row) => (
-        <View key={row} style={styles.row}>
-          {playersByRow[row].map((player) => (
-            <Pressable
-              key={String(player.id)}
-              style={styles.playerTouch}
-              onPress={() => onPlayerPress(player.id)}
-              accessibilityRole="button"
-              accessibilityLabel={`${formatPlayerName(player.name)} ${player.jersey}`}
-            >
-              <View style={styles.playerStack}>
-                <View style={styles.dotWrap}>
-                  <View style={styles.dot}>
-                    <Text style={styles.dotText}>{player.jersey ?? '?'}</Text>
-                    {player.isCaptain ? (
-                      <View style={styles.captainBadge}>
-                        <Text style={styles.captainText}>{of('captain.short', 'C')}</Text>
+      {sortedRows.map((row) => {
+        const rowPlayers = playersByRow[row] ?? [];
+        return (
+          <View key={row} style={styles.row}>
+            {rowPlayers.map((player) => (
+              <View key={String(player.id)} style={styles.playerCell}>
+                <Pressable
+                  style={styles.playerTouch}
+                  onPress={() => onPlayerPress(player.id)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${formatPlayerName(player.name)} ${player.jersey}`}
+                  testID={`official-player-${player.id}`}
+                >
+                  <View style={styles.playerStack}>
+                    <View style={styles.dotWrap}>
+                      <View style={styles.dot}>
+                        <Text style={styles.dotText}>{player.jersey ?? '?'}</Text>
+                        {player.isCaptain ? (
+                          <View style={styles.captainBadge}>
+                            <Text style={styles.captainText}>{of('captain.short', 'C')}</Text>
+                          </View>
+                        ) : null}
                       </View>
-                    ) : null}
+                    </View>
+                    <Text style={styles.playerName} numberOfLines={1}>
+                      {formatPlayerName(player.name)}
+                    </Text>
                   </View>
-                </View>
-                <Text style={styles.playerName} numberOfLines={1}>
-                  {formatPlayerName(player.name)}
-                </Text>
+                </Pressable>
               </View>
-            </Pressable>
-          ))}
-        </View>
-      ))}
+            ))}
+          </View>
+        );
+      })}
     </View>
   );
 }
@@ -289,14 +294,21 @@ function createStyles(
     playerName: {
       color: theme.colors.textPrimary,
       fontFamily: theme.textVariants.label.fontFamily,
-      fontSize: theme.fontSizes.xs,
+      fontSize: Math.max(9, theme.fontSizes.xs - 2),
       marginTop: 2,
+      maxWidth: '100%',
       textAlign: 'center',
       width: resolvedNameWidth,
     },
-    playerStack: { alignItems: 'center' },
-    playerTouch: { alignItems: 'center', position: 'relative', zIndex: 1 },
-    row: { flexDirection: 'row', justifyContent: 'space-around', marginVertical: theme.spacing.xs },
+    playerStack: { alignItems: 'center', width: '100%' },
+    playerTouch: { alignItems: 'center', position: 'relative', width: '100%', zIndex: 1 },
+    playerCell: { alignItems: 'center', flexBasis: 0, flexGrow: 1, minWidth: 0 },
+    row: {
+      flexDirection: 'row',
+      justifyContent: 'center',
+      marginVertical: theme.spacing.xs,
+      width: '100%',
+    },
     rows: { flex: 1, justifyContent: 'space-evenly', paddingVertical: theme.spacing.xs },
     title: {
       color: theme.colors.textPrimary,

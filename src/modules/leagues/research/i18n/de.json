@@ -40,12 +40,27 @@
   "retryLabel": "Wiederholen",
   "resultsTitle": "Ergebnisse",
   "resultsCount": "{{count}} Spieler",
+  "resultsAverage": "Schnitt {{value}}",
   "emptyTitle": "Keine Ergebnisse",
   "emptySubtitle": "Filter anpassen und erneut versuchen.",
   "table": {
     "player": "Spieler",
     "delay": "Verzug",
     "last": "Letztes Mal",
-    "next": "Nächstes Spiel"
+    "next": "Nächstes Spiel",
+    "seasonStats": "Saisonwerte"
+  },
+  "actions": {
+    "close": "Schließen",
+    "lastMatchCell": "Aktionen zum letzten Spiel öffnen",
+    "openMatch": "Spiel öffnen",
+    "openMatchStats": "Spielerstatistiken",
+    "openNextMatch": "Nächstes Spiel öffnen",
+    "openSeasonStats": "Stats"
+  },
+  "modals": {
+    "lastMatchTitle": "Letztes Mal",
+    "seasonStatsTitle": "Saisonstatistiken",
+    "seasonStatsEmpty": "Keine Daten verfügbar"
   }
 }

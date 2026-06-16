@@ -18,19 +18,25 @@
     "error": "Impossibile caricare statistiche"
   },
   "season": {
-    "title": "Stagione in corso",
+    "title": "Stagione",
     "matches": "Partite",
     "goals": "Gol",
     "assists": "Assist",
     "yellow": "Gialli",
-    "red": "Rossi"
+    "red": "Rossi",
+    "minutesAvg": "Minuti medi",
+    "rating": "Valutazione",
+    "cards": "Cartellini",
+    "saves": "Parate",
+    "cleanSheets": "Clean sheet",
+    "starts": "Titolare"
   },
   "superpowers": {
     "title": "Superpoteri",
     "error": "Impossibile caricare",
     "empty": "Nessun superpotere",
     "loading": "Sto analizzando i superpoteri…",
-    "selectCompetition": "Seleziona una competizione",
+    "selectCompetition": "Seleziona una competizione per vedere ranking nel campionato e nei Top 5 d’Europa",
     "templates": {
       "league": "{{rank}} per {{stat}}, come {{role}}",
       "leagueEurope": "{{rank}} per {{stat}}, {{euroRank}} nei Top 5 d'Europa, come {{role}}"

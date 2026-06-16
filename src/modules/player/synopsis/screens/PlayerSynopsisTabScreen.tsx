@@ -25,8 +25,6 @@ import { PositionRatingsField, type PositionAverages } from '../components/Posit
 import { PositionRatingsFieldSkeleton } from '../components/PositionRatingsFieldSkeleton';
 import { ProsCons } from '../components/ProsCons';
 import { SeasonSummaryCard } from '../components/SeasonSummaryCard';
-import { StatsCards, type StatCard } from '../components/StatsCards';
-import { StatsCardsSkeleton } from '../components/StatsCardsSkeleton';
 import { SuperpowersList } from '../components/SuperpowersList';
 import { usePlayerSynopsis } from '../hooks/usePlayerSynopsis';
 import { psy, registerPlayerSynopsisI18n } from '../i18n/register';
@@ -44,14 +42,46 @@ const ParamsSchema = z.object({
   playerPositionName: z.string().optional(),
 });
 
+const STARTER_TYPE_ID = 11;
+
+function normalizeRoleName(value?: string | null) {
+  return (value ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+}
+
+function isGoalkeeperRole(value?: string | null) {
+  const normalized = normalizeRoleName(value);
+  return [
+    'goalkeeper',
+    'keeper',
+    'portiere',
+    'portero',
+    'arquero',
+    'goleiro',
+    'torwart',
+    'gardien',
+    'guarda-redes',
+  ].some((token) => normalized.includes(token));
+}
+
+type RatingsWithLineups = {
+  lineupsQuery?: {
+    data?: Array<{ fixture_id?: unknown; type_id?: unknown }>;
+  };
+};
+
 export function PlayerSynopsisTabScreen({
   playerId,
   playerPositionName,
   competitionScope,
+  seasonName,
 }: {
   playerId: string;
   playerPositionName?: string;
   competitionScope?: PlayerCompetitionScope;
+  seasonName?: string | null;
 }) {
   const theme = useAppTheme();
   registerPlayerSynopsisI18n();
@@ -129,51 +159,6 @@ export function PlayerSynopsisTabScreen({
   // Derivati UI
   // overview.data è un array di righe validate (OverviewStats[]).
   const overviewRow = Array.isArray(overview.data) ? overview.data[0] : undefined;
-  const nf2 = new Intl.NumberFormat('it-IT', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
-  const nf0 = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 0 });
-  const nd = t('common.nd', 'N/D');
-
-  const cards: StatCard[] = overviewRow
-    ? [
-        {
-          key: 'matches',
-          label: psy('cards.matches', 'Partite'),
-          value: nf0.format(overviewRow.matches_played ?? 0),
-        },
-        {
-          key: 'minutes',
-          label: psy('cards.minutes', 'Minuti'),
-          value: nf0.format(overviewRow.minutes_played_avg ?? 0),
-        },
-        {
-          key: 'rating',
-          label: psy('cards.rating', 'Valutazione'),
-          value:
-            overviewRow.rating_avg === null || overviewRow.rating_avg === undefined
-              ? nd
-              : nf2.format(Number(overviewRow.rating_avg)),
-        },
-        {
-          key: 'goals',
-          label: psy('cards.goals', 'Gol'),
-          value: nf0.format(overviewRow.total_goals ?? 0),
-        },
-        {
-          key: 'assists',
-          label: psy('cards.assists', 'Assist'),
-          value: nf0.format(overviewRow.total_assists ?? 0),
-        },
-        {
-          key: 'cards',
-          label: psy('cards.cards', 'Cartellini'),
-          value: `${nf0.format(overviewRow.total_yellow_cards ?? 0)}/${nf0.format(overviewRow.total_red_cards ?? 0)}`,
-        },
-      ]
-    : [];
-
   const positionMap: PositionAverages = (ratings.data ?? []).reduce<PositionAverages>((acc, r) => {
     acc[r.position] = {
       avg: r.averageRating,
@@ -220,13 +205,30 @@ export function PlayerSynopsisTabScreen({
     ? superpowersLoading
       ? psy('superpowers.loading', 'Sto analizzando i superpoteri…')
       : null
-    : psy('superpowers.selectCompetition', 'Seleziona una competizione');
+    : psy(
+        'superpowers.selectCompetition',
+        'Seleziona una competizione per vedere ranking nel campionato e nei Top 5 d’Europa',
+      );
+  const isGoalkeeper = isGoalkeeperRole(parsed.data.playerPositionName);
+  const lineupRows = (ratings as RatingsWithLineups).lineupsQuery?.data;
+  const startsFromLineups = useMemo(() => {
+    if (!Array.isArray(lineupRows)) return null;
+
+    const fixtureIds = new Set<string>();
+    lineupRows.forEach((lineup) => {
+      if (Number(lineup.type_id) !== STARTER_TYPE_ID) return;
+      const fixtureId = lineup.fixture_id;
+      if (fixtureId === null || fixtureId === undefined) return;
+      fixtureIds.add(String(fixtureId));
+    });
+    return fixtureIds.size;
+  }, [lineupRows]);
   const synopsisPerf = useMemo(() => {
     const status = isError ? 'error' : isEmpty ? 'empty' : 'success';
 
     return {
       metrics: {
-        cardsCount: cards.length,
+        cardsCount: overviewRow || seasonStats.data ? 1 : 0,
         consCount: prosCons.cons.length,
         overviewRowsCount: Array.isArray(overview.data) ? overview.data.length : 0,
         prosCount: prosCons.pros.length,
@@ -239,10 +241,10 @@ export function PlayerSynopsisTabScreen({
       status,
     } as const;
   }, [
-    cards.length,
     isEmpty,
     isError,
     overview.data,
+    overviewRow,
     prosCons.cons.length,
     prosCons.pros.length,
     ratingsItems.length,
@@ -272,8 +274,14 @@ export function PlayerSynopsisTabScreen({
           contentContainerStyle={styles.content}
           testID="screen.player.synopsis.loading"
         >
-          <SeasonSummaryCard stats={null} isLoading />
-          <StatsCardsSkeleton />
+          <SeasonSummaryCard
+            stats={null}
+            overview={null}
+            isGoalkeeper={isGoalkeeper}
+            seasonName={seasonName}
+            starts={startsFromLineups}
+            isLoading
+          />
           <SuperpowersList
             items={[]}
             infoMessage={
@@ -309,9 +317,16 @@ export function PlayerSynopsisTabScreen({
         contentContainerStyle={styles.content}
         testID="screen.player.synopsis"
       >
-        <SeasonSummaryCard stats={seasonStats.data ?? null} isLoading={seasonStats.isLoading} />
+        <SeasonSummaryCard
+          stats={seasonStats.data ?? null}
+          overview={overviewRow ?? null}
+          isGoalkeeper={isGoalkeeper}
+          seasonName={seasonName}
+          starts={startsFromLineups}
+          isLoading={seasonStats.isLoading}
+        />
 
-        {/* Stats cards con fallback locale */}
+        {/* Fallback locale per dettagli overview non disponibili */}
         {overview.error ? (
           <View style={styles.errorCardRow}>
             <Text style={styles.errorText}>
@@ -327,8 +342,6 @@ export function PlayerSynopsisTabScreen({
               {t('common.retry', 'Riprova')}
             </Text>
           </View>
-        ) : cards.length > 0 ? (
-          <StatsCards cards={cards} />
         ) : null}
 
         {/* Superpowers */}

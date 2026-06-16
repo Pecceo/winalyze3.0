@@ -27,8 +27,8 @@
     "defense": "Defense"
   },
   "legend": {
-    "positive": "Green: first for (for/possession) or last for (against).",
-    "negative": "Red: last for (for/possession) or first for (against)."
+    "positive": "Among the league top 5.",
+    "negative": "Among the league bottom 5."
   },
   "error": "An error occurred.",
   "errorHelper": "Check your connection and try again. If the problem persists, try later.",
@@ -38,29 +38,29 @@
   },
   "labels": {
     "possession": "Average possession",
-    "shotsFor": "Shots for",
+    "shotsFor": "Shots taken",
     "shotsAgainst": "Shots against",
-    "shotsOnFor": "Shots on target (for)",
+    "shotsOnFor": "Shots on target taken",
     "shotsOnAgainst": "Shots on target (against)",
-    "shotsOffFor": "Shots off target (for)",
+    "shotsOffFor": "Shots off target taken",
     "shotsOffAgainst": "Shots off target (against)",
-    "cornersFor": "Corners for",
+    "cornersFor": "Corners taken",
     "cornersAgainst": "Corners against",
     "foulsFor": "Fouls committed",
     "foulsAgainst": "Fouls suffered",
-    "offsidesFor": "Offsides for",
+    "offsidesFor": "Offsides committed",
     "offsidesAgainst": "Offsides against",
-    "yellowFor": "Yellow cards for",
+    "yellowFor": "Yellow cards received",
     "yellowAgainst": "Yellow cards against",
-    "redFor": "Red cards for",
+    "redFor": "Red cards received",
     "redAgainst": "Red cards against",
-    "savesFor": "Saves for",
+    "savesFor": "Saves made",
     "savesAgainst": "Saves against",
-    "tacklesFor": "Tackles for",
+    "tacklesFor": "Tackles made",
     "tacklesAgainst": "Tackles against",
-    "interceptionsFor": "Interceptions for",
+    "interceptionsFor": "Interceptions made",
     "interceptionsAgainst": "Interceptions against",
-    "throwinsFor": "Throw-ins for",
+    "throwinsFor": "Throw-ins taken",
     "throwinsAgainst": "Throw-ins against"
   }
 }

@@ -40,6 +40,7 @@ const ResearchRpcRowSchema = z.object({
   team_id: z.number().int().nullable(),
   team_name: z.string().nullable(),
   team_logo_url: z.string().nullable(),
+  category_avg: z.coerce.number().nullable().optional(),
   delay_matches: z.number().int().nonnegative(),
   delay_minutes: z.number().int().nonnegative(),
   last_fixture_id: z.number().int().nullable(),
@@ -150,6 +151,7 @@ export function mapResearchRpcRows(rows: unknown[]): ResearchResult[] {
           photoUrl: row.player_photo_url ?? makeDicebear(playerName),
           team,
         },
+        categoryAverage: row.category_avg ?? null,
         delayMatches: row.delay_matches,
         delayMinutes: row.delay_minutes,
         lastMatch: toMatch(

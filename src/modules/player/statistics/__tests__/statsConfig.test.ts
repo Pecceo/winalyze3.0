@@ -13,4 +13,15 @@ describe('statsConfig', () => {
     const keys = fields.map((field) => String(field.key));
     expect(keys).toContain('saves_avg');
   });
+
+  it('includes the expanded useful stat set without expected metrics', () => {
+    const fields = buildRankFields('_avg', true);
+    const keys = fields.map((field) => String(field.key));
+
+    expect(keys).toContain('big_chances_created_avg');
+    expect(keys).toContain('yellow_cards_avg');
+    expect(keys).toContain('saves_inside_box_avg');
+    expect(keys).not.toContain('expected_goals_avg');
+    expect(keys).not.toContain('expected_assists_avg');
+  });
 });

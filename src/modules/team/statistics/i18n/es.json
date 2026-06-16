@@ -27,8 +27,8 @@
     "defense": "Defensa"
   },
   "legend": {
-    "positive": "Verde: primero en (a favor/posesión) o último en (en contra).",
-    "negative": "Rojo: último en (a favor/posesión) o primero en (en contra)."
+    "positive": "Entre los 5 primeros del campeonato.",
+    "negative": "Entre los 5 últimos del campeonato."
   },
   "error": "Se produjo un error.",
   "errorHelper": "Comprueba tu conexión y vuelve a intentarlo. Si el problema continúa, inténtalo más tarde.",
@@ -38,29 +38,29 @@
   },
   "labels": {
     "possession": "Posesión media",
-    "shotsFor": "Tiros a favor",
+    "shotsFor": "Tiros realizados",
     "shotsAgainst": "Tiros en contra",
-    "shotsOnFor": "Tiros a puerta (a favor)",
+    "shotsOnFor": "Tiros a puerta realizados",
     "shotsOnAgainst": "Tiros a puerta (en contra)",
-    "shotsOffFor": "Tiros fuera (a favor)",
+    "shotsOffFor": "Tiros fuera realizados",
     "shotsOffAgainst": "Tiros fuera (en contra)",
-    "cornersFor": "Corners a favor",
+    "cornersFor": "Corners ejecutados",
     "cornersAgainst": "Corners en contra",
     "foulsFor": "Faltas cometidas",
     "foulsAgainst": "Faltas recibidas",
-    "offsidesFor": "Fueras de juego a favor",
+    "offsidesFor": "Fueras de juego cometidos",
     "offsidesAgainst": "Fueras de juego en contra",
-    "yellowFor": "Tarjetas amarillas a favor",
+    "yellowFor": "Tarjetas amarillas recibidas",
     "yellowAgainst": "Tarjetas amarillas en contra",
-    "redFor": "Tarjetas rojas a favor",
+    "redFor": "Tarjetas rojas recibidas",
     "redAgainst": "Tarjetas rojas en contra",
-    "savesFor": "Paradas a favor",
+    "savesFor": "Paradas realizadas",
     "savesAgainst": "Paradas en contra",
-    "tacklesFor": "Entradas a favor",
+    "tacklesFor": "Entradas realizadas",
     "tacklesAgainst": "Entradas en contra",
-    "interceptionsFor": "Intercepciones a favor",
+    "interceptionsFor": "Intercepciones realizadas",
     "interceptionsAgainst": "Intercepciones en contra",
-    "throwinsFor": "Saques de banda a favor",
+    "throwinsFor": "Saques de banda realizados",
     "throwinsAgainst": "Saques de banda en contra"
   }
 }

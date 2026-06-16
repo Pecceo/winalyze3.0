@@ -82,15 +82,57 @@ describe('usePositionRatings', () => {
         },
       }),
     ).toEqual({
-      key: '3:1:5',
+      key: '3:5:5',
       row: 3,
-      col: 1,
+      col: 5,
       colCount: 5,
       rowCount: 4,
     });
   });
 
-  it('does not mirror away rows with only two tactical slots', () => {
+  it('mirrors home rows into the neutral player-field perspective', () => {
+    expect(
+      normalizeLineupPosition({
+        formation_field: '2:4',
+        team_id: 10,
+        type_id: 11,
+        fixture: {
+          home_team_id: 10,
+          away_team_id: 20,
+          lineups_home: '4231',
+          lineups_away: '4231',
+        },
+      }),
+    ).toEqual({
+      key: '2:1:4',
+      row: 2,
+      col: 1,
+      colCount: 4,
+      rowCount: 5,
+    });
+
+    expect(
+      normalizeLineupPosition({
+        formation_field: '2:1',
+        team_id: 20,
+        type_id: 11,
+        fixture: {
+          home_team_id: 10,
+          away_team_id: 20,
+          lineups_home: '4231',
+          lineups_away: '4231',
+        },
+      }),
+    ).toEqual({
+      key: '2:1:4',
+      row: 2,
+      col: 1,
+      colCount: 4,
+      rowCount: 5,
+    });
+  });
+
+  it('keeps two-slot rows neutral', () => {
     expect(
       normalizeLineupPosition({
         formation_field: '4:1',
@@ -117,11 +159,11 @@ describe('usePositionRatings', () => {
     expect(getTacticalRowAnchor(3, 4)).toBeLessThan(0.5);
   });
 
-  it('merges mirrored home and away slots into one tactical bucket', async () => {
+  it('merges home and away provider slots into one tactical bucket', async () => {
     mockedGetLineups.mockResolvedValue([
       {
         fixture_id: 'home-1',
-        formation_field: '2:1',
+        formation_field: '2:4',
         team_id: 1087,
         type_id: 11,
         fixture: {
@@ -141,7 +183,7 @@ describe('usePositionRatings', () => {
       },
       {
         fixture_id: 'away-1',
-        formation_field: '2:4',
+        formation_field: '2:1',
         team_id: 1087,
         type_id: 11,
         fixture: {

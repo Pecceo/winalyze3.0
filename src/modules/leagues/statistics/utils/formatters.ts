@@ -16,6 +16,7 @@ export const defaultFormatter: ValueFormatter = (x: number) => `${x}`;
 export const CATEGORY_FORMATTERS: Record<CategoryField, ValueFormatter> = {
   total_goals: (v) => `${v}`,
   total_assists: (v) => `${v}`,
+  goal_assist_total: (v) => `${v}`,
   rating_avg: (v) => v.toFixed(1),
   minutes_played_avg: (v) => `${Math.round(v)}`,
   shots_total_avg: (v) => v.toFixed(1),

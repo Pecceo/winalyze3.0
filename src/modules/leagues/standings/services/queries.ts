@@ -58,10 +58,11 @@ export async function getStandingsByLeague({
       abortSignal?: (signal: AbortSignal) => typeof from;
       select: (cols: string) => typeof from;
     };
-    const withAbort = signal && maybeAbortable.abortSignal ? maybeAbortable.abortSignal(signal) : from;
+    const withAbort =
+      signal && maybeAbortable.abortSignal ? maybeAbortable.abortSignal(signal) : from;
     const { data, error } = await withAbort
       .select(
-        'team_id, league_id, points, played, won, draw, lost, goals_for, goals_against, form, team:teams ( id, name, logo )',
+        'team_id, league_id, points, played, won, draw, lost, goals_for, goals_against, form, standing_rule_type_id, team:teams ( id, name, logo )',
       )
       .eq('league_id', leagueIdNum);
 
@@ -105,6 +106,7 @@ export async function getStandingsByLeague({
           goals_for: base.goals_for,
           goals_against: base.goals_against,
           form: base.form ?? null,
+          standing_rule_type_id: base.standing_rule_type_id ?? null,
           team: base.team
             ? {
                 id: base.team.id,

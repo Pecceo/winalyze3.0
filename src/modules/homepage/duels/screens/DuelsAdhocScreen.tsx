@@ -66,14 +66,35 @@ const EMPTY_MATCH_EVENTS: MatchEvents = { away: [], home: [] };
 const EMPTY_PENALTY_SHOOTOUT: PenaltyShootout = { away: [], home: [] };
 
 const TAB_CONFIG: Array<{
+  fallback: string;
   key: DuelsTab;
-  label: string;
+  labelKey: string;
   testID: string;
 }> = [
-  { key: 'compare', label: 'Confronta', testID: 'tab.match.compare' },
-  { key: 'analysis', label: 'Analisi', testID: 'tab.match.analysis' },
-  { key: 'officials', label: 'Ufficiali', testID: 'tab.match.officials' },
-  { key: 'duels', label: 'Duelli', testID: 'tab.match.combinedFormations' },
+  {
+    fallback: 'Confronta',
+    key: 'compare',
+    labelKey: 'compare.tabs.compare',
+    testID: 'tab.match.compare',
+  },
+  {
+    fallback: 'Analisi',
+    key: 'analysis',
+    labelKey: 'compare.tabs.analysis',
+    testID: 'tab.match.analysis',
+  },
+  {
+    fallback: 'Formazioni',
+    key: 'officials',
+    labelKey: 'compare.tabs.formations',
+    testID: 'tab.match.officials',
+  },
+  {
+    fallback: 'Duelli',
+    key: 'duels',
+    labelKey: 'compare.tabs.duels',
+    testID: 'tab.match.combinedFormations',
+  },
 ];
 
 const withAlpha = (hex: string, alpha: number): string => {
@@ -459,6 +480,7 @@ function DuelsTopTabBar({
     >
       {TAB_CONFIG.map((tab) => {
         const active = activeTab === tab.key;
+        const label = hd(tab.labelKey, tab.fallback);
         return (
           <TouchableRipple
             key={tab.key}
@@ -472,7 +494,7 @@ function DuelsTopTabBar({
               <AppText
                 style={[styles.tabLabel, { color: active ? theme.colors.white : inactiveColor }]}
               >
-                {tab.label}
+                {label}
               </AppText>
               <View style={[styles.tabIndicator, active ? styles.tabIndicatorActive : null]} />
             </View>

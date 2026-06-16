@@ -40,12 +40,27 @@
   "retryLabel": "Retry",
   "resultsTitle": "Results",
   "resultsCount": "{{count}} players",
+  "resultsAverage": "Avg {{value}}",
   "emptyTitle": "No results",
   "emptySubtitle": "Adjust the filters and try again.",
   "table": {
     "player": "Player",
     "delay": "Delay",
     "last": "Last time",
-    "next": "Next match"
+    "next": "Next match",
+    "seasonStats": "Season stats"
+  },
+  "actions": {
+    "close": "Close",
+    "lastMatchCell": "Open last match actions",
+    "openMatch": "Open match",
+    "openMatchStats": "Player match stats",
+    "openNextMatch": "Open next match",
+    "openSeasonStats": "Stats"
+  },
+  "modals": {
+    "lastMatchTitle": "Last time",
+    "seasonStatsTitle": "Season stats",
+    "seasonStatsEmpty": "No data available"
   }
 }

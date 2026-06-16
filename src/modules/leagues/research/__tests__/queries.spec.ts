@@ -53,6 +53,7 @@ const createRpcRow = (overrides: Record<string, unknown> = {}) => ({
   team_id: 100,
   team_name: 'Team A',
   team_logo_url: null,
+  category_avg: 2.4,
   delay_matches: 2,
   delay_minutes: 170,
   last_fixture_id: 1000,
@@ -86,6 +87,7 @@ describe('mapResearchRpcRows', () => {
         name: 'P1',
         team: { id: 100, name: 'Team A' },
       },
+      categoryAverage: 2.4,
       delayMatches: 2,
       delayMinutes: 170,
       lastMatch: {

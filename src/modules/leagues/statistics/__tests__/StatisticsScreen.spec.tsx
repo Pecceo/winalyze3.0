@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import React from 'react';
 
+import { LeagueProvider } from '@/app-lib/league/LeagueContext';
 import { track } from '@/core/analytics';
 import { baseTheme } from '@/core/theme/theme';
 
@@ -126,7 +127,11 @@ describe('StatisticsScreen', () => {
     );
 
     expect(useLeagueTeamStatistics).toHaveBeenCalledWith('L1', { enabled: true });
-    expect(useLeagueStatistics).toHaveBeenCalledWith('L1', { enabled: false });
+    expect(useLeagueStatistics).toHaveBeenCalledWith('L1', {
+      enabled: false,
+      minMatches: 5,
+      currentTeamOnly: true,
+    });
     expect(screen.getByText('Miglior Attacco')).toBeTruthy();
     expect(screen.getByText('Lazio')).toBeTruthy();
     fireEvent.press(screen.getByText('Mostra Altro'));
@@ -199,5 +204,39 @@ describe('StatisticsScreen', () => {
     );
 
     expect(screen.getByText('Alcune categorie non sono disponibili al momento')).toBeTruthy();
+  });
+
+  it('uses cup player rules for domestic_cup leagues', () => {
+    render(
+      <ThemeProvider theme={baseTheme}>
+        <LeagueProvider
+          value={{
+            leagueId: 'L1',
+            loading: false,
+            error: null,
+            leagueData: {
+              id: 'L1',
+              name: 'Coppa Italia',
+              country: 'Italia',
+              logo: null,
+              countryFlag: null,
+              subType: 'domestic_cup',
+            },
+          }}
+        >
+          <StatisticsScreen leagueId="L1" />
+        </LeagueProvider>
+      </ThemeProvider>,
+    );
+
+    expect(useLeagueStatistics).toHaveBeenCalledWith('L1', {
+      enabled: false,
+      minMatches: 1,
+      currentTeamOnly: false,
+    });
+    expect(useCategoryModal).toHaveBeenCalledWith('L1', 'teams', {
+      minMatches: 1,
+      currentTeamOnly: false,
+    });
   });
 });

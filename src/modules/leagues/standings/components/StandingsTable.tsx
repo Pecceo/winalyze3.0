@@ -6,7 +6,7 @@
 // Import librerie di base
 import { Image } from 'expo-image';
 import { ArrowDown, ArrowUp } from 'lucide-react-native';
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, View, useWindowDimensions } from 'react-native';
 import type { ImageStyle, LayoutChangeEvent, TextStyle, ViewStyle } from 'react-native';
 import { TouchableRipple } from 'react-native-paper';
@@ -21,6 +21,7 @@ import type { Standing } from '../services/schemas';
 import { formatGoalDifference } from '../utils/formatters';
 import { getFormDots } from '../utils/formDots';
 
+import { StandingRankBadge } from './StandingRankBadge';
 import { StandingsRow } from './StandingsRow';
 
 type ScrollEventLike = { nativeEvent: { contentOffset: { y: number } } };
@@ -28,6 +29,14 @@ type ScrollEventLike = { nativeEvent: { contentOffset: { y: number } } };
 type ScrollSyncRef = {
   scrollTo?: (opts: { y?: number; animated?: boolean }) => void;
 };
+
+type RuleToast = {
+  color: string;
+  label: string;
+  textColor: string;
+};
+
+const RULE_TOAST_DURATION_MS = 2200;
 
 function useSyncedScroll() {
   const leftRef = useRef<ScrollSyncRef | null>(null);
@@ -101,6 +110,7 @@ export function StandingsTable({
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const [containerWidth, setContainerWidth] = useState(0);
+  const [ruleToast, setRuleToast] = useState<RuleToast | null>(null);
   const availableWidth = Math.max(
     0,
     (containerWidth > 0 ? containerWidth : width - theme.spacing.lg * 2) - theme.spacing.xs * 2,
@@ -134,7 +144,6 @@ export function StandingsTable({
     const teamNameWidth = Math.max(0, layout.col.team - layout.logo.size - theme.spacing.xs);
     const next: {
       cellRank: TextStyle;
-      cellRankMuted: TextStyle;
       cellSmall: TextStyle;
       cellSmallBold: TextStyle;
       cellTeam: TextStyle;
@@ -165,6 +174,9 @@ export function StandingsTable({
       rowBase: ViewStyle;
       rowLeft: ViewStyle;
       rowRight: ViewStyle;
+      ruleToast: ViewStyle;
+      ruleToastLayer: ViewStyle;
+      ruleToastText: TextStyle;
       rowsContent: ViewStyle;
       rowsSpacer: ViewStyle;
       scrollContent: ViewStyle;
@@ -178,7 +190,6 @@ export function StandingsTable({
         textAlign: 'center',
         width: layout.col.rank,
       },
-      cellRankMuted: { color: theme.colors.textSecondary },
       cellSmall: {
         color: theme.colors.textSecondary,
         fontSize: headerFontSize,
@@ -294,6 +305,33 @@ export function StandingsTable({
       },
       rowLeft: { width: leftWidth },
       rowRight: { width: rightWidth },
+      ruleToast: {
+        alignSelf: 'center',
+        backgroundColor: ruleToast?.color ?? theme.colors.surfaceElevated,
+        borderRadius: theme.radius.pill,
+        elevation: 6,
+        maxWidth: '100%',
+        paddingHorizontal: theme.spacing.md,
+        paddingVertical: theme.spacing.sm,
+        shadowColor: theme.colors.black,
+        shadowOffset: { height: 4, width: 0 },
+        shadowOpacity: 0.24,
+        shadowRadius: 8,
+      },
+      ruleToastLayer: {
+        bottom: theme.spacing.lg + insets.bottom,
+        left: 0,
+        paddingHorizontal: theme.spacing.lg,
+        position: 'absolute',
+        right: 0,
+        zIndex: 20,
+      },
+      ruleToastText: {
+        color: ruleToast?.textColor ?? theme.colors.textPrimary,
+        fontFamily: theme.fonts.semibold,
+        fontSize: theme.fontSizes.xs,
+        textAlign: 'center',
+      },
       rowsContent: { paddingBottom: bottomPadding },
       rowsSpacer: { height: bottomPadding },
       scrollContent: { paddingRight: theme.spacing.lg },
@@ -315,7 +353,7 @@ export function StandingsTable({
     };
 
     return next;
-  }, [availableWidth, insets.bottom, layout, smallColumns, theme, viewMode]);
+  }, [availableWidth, insets.bottom, layout, ruleToast, smallColumns, theme, viewMode]);
   const handleContainerLayout = useCallback((event: LayoutChangeEvent) => {
     const nextWidth = Math.round(event.nativeEvent.layout.width);
     setContainerWidth((prev) => (Math.abs(prev - nextWidth) > 1 ? nextWidth : prev));
@@ -338,6 +376,14 @@ export function StandingsTable({
     },
     [onRowPress],
   );
+  const handleRulePress = useCallback((rule: RuleToast) => {
+    setRuleToast(rule);
+  }, []);
+  useEffect(() => {
+    if (!ruleToast) return undefined;
+    const timeout = setTimeout(() => setRuleToast(null), RULE_TOAST_DURATION_MS);
+    return () => clearTimeout(timeout);
+  }, [ruleToast]);
   const {
     setLeftRef,
     setRightRef,
@@ -485,11 +531,22 @@ export function StandingsTable({
           layout={layout}
           viewMode={viewMode}
           onPress={handlePress}
+          onRulePress={handleRulePress}
         />
       ))}
       <View style={styles.rowsSpacer} />
     </ScrollView>
   );
+
+  const ruleToastNode = ruleToast ? (
+    <View pointerEvents="none" style={styles.ruleToastLayer} testID="standings.rankRule.toast">
+      <View style={styles.ruleToast}>
+        <Text style={styles.ruleToastText} numberOfLines={1} ellipsizeMode="tail">
+          {ruleToast.label}
+        </Text>
+      </View>
+    </View>
+  ) : null;
 
   if (viewMode === 'full') {
     return (
@@ -536,7 +593,12 @@ export function StandingsTable({
                 onPress={() => handlePress(item.team_id)}
               >
                 <>
-                  <Text style={[styles.cellRank, styles.cellRankMuted]}>{index + 1}</Text>
+                  <StandingRankBadge
+                    rank={index + 1}
+                    ruleTypeId={item.standing_rule_type_id}
+                    width={layout.col.rank}
+                    onRulePress={handleRulePress}
+                  />
                   <View style={styles.teamRow}>
                     <Image
                       source={item.team?.logo ? { uri: item.team.logo } : null}
@@ -690,6 +752,7 @@ export function StandingsTable({
             </View>
           </ScrollView>
         </View>
+        {ruleToastNode}
       </View>
     );
   }
@@ -698,6 +761,7 @@ export function StandingsTable({
     <View onLayout={handleContainerLayout}>
       {headerRow}
       {rowsList}
+      {ruleToastNode}
     </View>
   );
 }

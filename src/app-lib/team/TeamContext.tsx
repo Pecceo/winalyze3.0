@@ -16,6 +16,7 @@ export type TeamData = {
   league_id?: number | null;
   leagueName?: string | null;
   leaguePosition?: number | null;
+  showLeagueRank?: boolean;
   primaryColor?: string | null;
   secondaryColor?: string | null;
   textColor?: string | null;

@@ -22,6 +22,7 @@ export type PlayerDotProps = {
   isCaptain?: boolean | undefined;
   team: 'home' | 'away';
   mirror?: boolean;
+  fitToParent?: boolean;
   eventIcons?: PlayerEventIcon[] | undefined;
   onPress?: ((id: string | number, anchor?: { x: number; y: number }) => void) | undefined;
 };
@@ -47,6 +48,7 @@ export function PlayerDot({
   isCaptain,
   team,
   mirror,
+  fitToParent,
   eventIcons,
   onPress,
 }: PlayerDotProps) {
@@ -85,7 +87,11 @@ export function PlayerDot({
           fontSize: Math.max(8, Math.round(theme.fontSizes.xs * 0.7)),
           letterSpacing: 0.4,
         },
-        container: { alignItems: 'center', position: 'relative' },
+        container: {
+          alignItems: 'center',
+          position: 'relative',
+          width: fitToParent ? '100%' : undefined,
+        },
         dot: {
           alignItems: 'center',
           backgroundColor: theme.colors.surface,
@@ -120,8 +126,9 @@ export function PlayerDot({
         name: {
           color: theme.colors.textPrimary,
           fontFamily: theme.textVariants.label.fontFamily,
-          fontSize: theme.fontSizes.xs,
+          fontSize: Math.max(9, theme.fontSizes.xs - 2),
           marginTop: 2,
+          maxWidth: fitToParent ? '100%' : undefined,
           textAlign: 'center',
           width: nameWidth,
         },
@@ -136,9 +143,9 @@ export function PlayerDot({
           fontSize: theme.fontSizes.xs,
           marginTop: 2,
         },
-        stack: { alignItems: 'center' },
+        stack: { alignItems: 'center', width: fitToParent ? '100%' : undefined },
       }) as const,
-    [dotColor, dotRadius, dotSize, mvpOffset, mvpSize, nameWidth, ratingColor, theme],
+    [dotColor, dotRadius, dotSize, fitToParent, mvpOffset, mvpSize, nameWidth, ratingColor, theme],
   );
   const visibleIcons = eventIconsSorted.slice(0, 2);
   const extraIcons = eventIconsSorted.length - visibleIcons.length;

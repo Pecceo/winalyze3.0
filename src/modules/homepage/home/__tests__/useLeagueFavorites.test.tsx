@@ -46,6 +46,28 @@ describe('home/useLeagueFavorites hook', () => {
     await waitFor(() => expect(result.current.favoriteLeagueIds).toEqual([]));
   });
 
+  it('does not erase persisted favorites while leagues are still loading', async () => {
+    await saveFavoriteLeagueIds(['2']);
+
+    let currentLeagues: typeof leagues = [];
+    const { result, rerender } = renderHook(() => useLeagueFavorites(currentLeagues));
+
+    await waitFor(() => expect(result.current.hydrated).toBe(true));
+
+    expect(result.current.favoriteLeagueIds).toEqual(['2']);
+    await waitFor(async () => {
+      const saved = await loadFavoriteLeagueIds();
+      expect(saved).toEqual(['2']);
+    });
+
+    currentLeagues = leagues;
+    rerender({});
+
+    await waitFor(() => {
+      expect(result.current.favoriteLeagues.map((league) => league.id)).toEqual(['2']);
+    });
+  });
+
   it('prunes stale ids that are not present in leagues', async () => {
     await saveFavoriteLeagueIds(['999', '2']);
 

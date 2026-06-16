@@ -18,19 +18,25 @@
     "error": "Statistiken konnten nicht geladen werden"
   },
   "season": {
-    "title": "Laufende Saison",
+    "title": "Saison",
     "matches": "Spiele",
     "goals": "Tore",
     "assists": "Vorlagen",
     "yellow": "Gelbe Karten",
-    "red": "Rote Karten"
+    "red": "Rote Karten",
+    "minutesAvg": "Minuten im Schnitt",
+    "rating": "Bewertung",
+    "cards": "Karten",
+    "saves": "Paraden",
+    "cleanSheets": "Zu null",
+    "starts": "Startelf"
   },
   "superpowers": {
     "title": "Superkräfte",
     "error": "Laden fehlgeschlagen",
     "empty": "Keine Superkräfte",
     "loading": "Superkräfte werden analysiert…",
-    "selectCompetition": "Wettbewerb auswählen",
+    "selectCompetition": "Wähle einen Wettbewerb, um Liga- und Top-5-Europa-Rankings zu sehen",
     "templates": {
       "league": "{{rank}} bei {{stat}}, als {{role}}",
       "leagueEurope": "{{rank}} bei {{stat}}, {{euroRank}} in Europas Top 5 Ligen, als {{role}}"

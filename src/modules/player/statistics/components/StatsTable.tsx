@@ -45,6 +45,15 @@ function formatNumber(val: number | null | undefined, digits = 2) {
   });
 }
 
+function formatInteger(val: number | null | undefined) {
+  if (val === null || val === undefined) return '0';
+  const fixed = Number(val.toFixed(0));
+  return fixed.toLocaleString(undefined, {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  });
+}
+
 function formatPercent(val: number | null | undefined, digits = 1) {
   if (val === null || val === undefined) return '0.0%';
   const fixed = Number(val.toFixed(digits));
@@ -56,7 +65,12 @@ function formatPercent(val: number | null | undefined, digits = 1) {
 
 function buildSections(suffix: Suffix, isGoalkeeper: boolean): SectionConf[] {
   const field = (config: FieldConfig): FieldConf => {
-    const fmt = config.format === 'percent' ? formatPercent : formatNumber;
+    const fmt =
+      config.format === 'percent'
+        ? formatPercent
+        : config.format === 'integer'
+          ? formatInteger
+          : formatNumber;
     return {
       key: `${config.key}${suffix}` as keyof PlayerStatsRow,
       labelKey: `fields.${config.key}`,

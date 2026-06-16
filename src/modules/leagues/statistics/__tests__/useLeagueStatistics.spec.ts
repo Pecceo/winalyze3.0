@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react-native';
 import React, { createElement } from 'react';
 
-import { useLeagueStatistics } from '../hooks/useLeagueStatistics';
+import { getPlayerCategories, useLeagueStatistics } from '../hooks/useLeagueStatistics';
 import * as svc from '../services/queries';
 import type { CategoryField } from '../services/schemas';
 
@@ -45,6 +45,14 @@ afterEach(() => {
 });
 
 describe('useLeagueStatistics', () => {
+  it('places G+A after assists and before rating', () => {
+    expect(
+      getPlayerCategories()
+        .map((category) => category.field)
+        .slice(0, 4),
+    ).toEqual(['total_goals', 'total_assists', 'goal_assist_total', 'rating_avg']);
+  });
+
   it('returns top3 per category and success status', async () => {
     jest
       .spyOn(svc, 'fetchLeaguePlayerStatisticsDataset')

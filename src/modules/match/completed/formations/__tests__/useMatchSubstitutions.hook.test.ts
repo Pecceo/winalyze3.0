@@ -97,4 +97,52 @@ describe('useMatchSubstitutions', () => {
     ]);
     expect(result.current.isEmpty).toBe(false);
   });
+
+  it('sorts substitutions chronologically from earliest to latest', async () => {
+    subsSpy.mockResolvedValue([
+      {
+        id: 1,
+        minute: 75,
+        team_id: 1,
+        player: { id: 10, display_name: 'Late In' },
+        related_player: { id: 20, display_name: 'Late Out' },
+      },
+      {
+        id: 2,
+        minute: '45+2',
+        team_id: 1,
+        player: { id: 11, display_name: 'Stoppage In' },
+        related_player: { id: 21, display_name: 'Stoppage Out' },
+      },
+      {
+        id: 3,
+        minute: 30,
+        team_id: 1,
+        player: { id: 12, display_name: 'Early In' },
+        related_player: { id: 22, display_name: 'Early Out' },
+      },
+      {
+        id: 4,
+        minute: 46,
+        team_id: 1,
+        player: { id: 13, display_name: 'Second Half In' },
+        related_player: { id: 23, display_name: 'Second Half Out' },
+      },
+    ] as unknown as TSubEventRow[]);
+
+    const { result } = renderHook(
+      () => useMatchSubstitutions({ fixtureId: 'f', homeTeamId: 1, awayTeamId: 2 }),
+      { wrapper },
+    );
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    expect(result.current.all.map((item) => item.minute)).toEqual([30, '45+2', 46, 75]);
+    expect(result.current.filtered.map((item) => item.player?.display_name)).toEqual([
+      'Early In',
+      'Stoppage In',
+      'Second Half In',
+      'Late In',
+    ]);
+  });
 });

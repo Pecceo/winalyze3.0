@@ -1,7 +1,12 @@
 import { formatPlayerName as sharedFormat } from '@/shared/utils/format';
 
 import type { CategoryField } from '../services/schemas';
-import { formatPlayerName, getCategoryFormatter, CATEGORY_FORMATTERS, defaultFormatter } from '../utils/formatters';
+import {
+  formatPlayerName,
+  getCategoryFormatter,
+  CATEGORY_FORMATTERS,
+  defaultFormatter,
+} from '../utils/formatters';
 
 jest.mock('@/shared/utils/format', () => ({
   formatPlayerName: jest.fn((name: string) => name.toUpperCase()),
@@ -11,6 +16,7 @@ describe('formatters', () => {
   it('returns formatter per category and formats decimals', () => {
     expect(getCategoryFormatter('rating_avg')(7.234)).toBe('7.2');
     expect(getCategoryFormatter('total_goals')(3)).toBe('3');
+    expect(getCategoryFormatter('goal_assist_total')(9)).toBe('9');
   });
 
   it('falls back to default formatter when field unknown or missing', () => {

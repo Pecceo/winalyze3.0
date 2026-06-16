@@ -56,6 +56,7 @@ export function useLeagueFavorites(leagues: readonly League[]) {
 
   useEffect(() => {
     if (!hydrated) return;
+    if (validLeagueIds.size === 0) return;
 
     setFavoriteLeagueIds((prev) => {
       const next = pruneFavoriteLeagueIds(prev, validLeagueIds);

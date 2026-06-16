@@ -48,6 +48,16 @@ const LEAGUE_KEY_MAP: Partial<Record<RowKey, keyof LeagueTeamStats>> = {
   avg_interceptions_against: 'avg_interceptions_against',
 };
 
+const RANK_EDGE_COUNT = 5;
+const REVERSED_RANK_KEYS = new Set<RowKey>([
+  'avg_fouls_for',
+  'avg_fouls_against',
+  'avg_offsides_for',
+  'avg_offsides_against',
+  'avg_saves_for',
+  'avg_saves_against',
+]);
+
 export function StatsTable({ stats, teamId, leagueStats }: StatsTableProps) {
   const theme = useAppTheme();
   const styles = StyleSheet.create({
@@ -111,7 +121,7 @@ export function StatsTable({ stats, teamId, leagueStats }: StatsTableProps) {
       kind: 'possession',
     },
     {
-      label: ts('labels.shotsFor', 'Tiri a favore'),
+      label: ts('labels.shotsFor', 'Tiri effettuati'),
       value: stats.avg_shots_for,
       key: 'avg_shots_for',
       group: 'shots',
@@ -125,7 +135,7 @@ export function StatsTable({ stats, teamId, leagueStats }: StatsTableProps) {
       kind: 'against',
     },
     {
-      label: ts('labels.shotsOnFor', 'Tiri in porta a favore'),
+      label: ts('labels.shotsOnFor', 'Tiri in porta effettuati'),
       value: stats.avg_shots_on_target_for,
       key: 'avg_shots_on_target_for',
       group: 'shots',
@@ -139,7 +149,7 @@ export function StatsTable({ stats, teamId, leagueStats }: StatsTableProps) {
       kind: 'against',
     },
     {
-      label: ts('labels.shotsOffFor', 'Tiri fuori a favore'),
+      label: ts('labels.shotsOffFor', 'Tiri fuori effettuati'),
       value: stats.avg_shots_off_for,
       key: 'avg_shots_off_for',
       group: 'shots',
@@ -153,7 +163,7 @@ export function StatsTable({ stats, teamId, leagueStats }: StatsTableProps) {
       kind: 'against',
     },
     {
-      label: ts('labels.cornersFor', 'Corner a favore'),
+      label: ts('labels.cornersFor', 'Corner effettuati'),
       value: stats.avg_corners_for,
       key: 'avg_corners_for',
       group: 'shots',
@@ -167,7 +177,7 @@ export function StatsTable({ stats, teamId, leagueStats }: StatsTableProps) {
       kind: 'against',
     },
     {
-      label: ts('labels.foulsFor', 'Falli commessi'),
+      label: ts('labels.foulsFor', 'Falli effettuati'),
       value: stats.avg_fouls_for,
       key: 'avg_fouls_for',
       group: 'fouls',
@@ -181,7 +191,7 @@ export function StatsTable({ stats, teamId, leagueStats }: StatsTableProps) {
       kind: 'against',
     },
     {
-      label: ts('labels.offsidesFor', 'Fuorigioco a favore'),
+      label: ts('labels.offsidesFor', 'Fuorigioco effettuati'),
       value: stats.avg_offsides_for,
       key: 'avg_offsides_for',
       group: 'fouls',
@@ -195,7 +205,7 @@ export function StatsTable({ stats, teamId, leagueStats }: StatsTableProps) {
       kind: 'against',
     },
     {
-      label: ts('labels.yellowFor', 'Ammonizioni a favore'),
+      label: ts('labels.yellowFor', 'Ammonizioni effettuate'),
       value: stats.avg_yellow_cards_for,
       key: 'avg_yellow_cards_for',
       group: 'cards',
@@ -209,7 +219,7 @@ export function StatsTable({ stats, teamId, leagueStats }: StatsTableProps) {
       kind: 'against',
     },
     {
-      label: ts('labels.redFor', 'Espulsioni a favore'),
+      label: ts('labels.redFor', 'Espulsioni effettuate'),
       value: stats.avg_red_cards_for,
       key: 'avg_red_cards_for',
       group: 'cards',
@@ -223,7 +233,7 @@ export function StatsTable({ stats, teamId, leagueStats }: StatsTableProps) {
       kind: 'against',
     },
     {
-      label: ts('labels.savesFor', 'Parate a favore'),
+      label: ts('labels.savesFor', 'Parate effettuate'),
       value: stats.avg_saves_for,
       key: 'avg_saves_for',
       group: 'defense',
@@ -237,7 +247,7 @@ export function StatsTable({ stats, teamId, leagueStats }: StatsTableProps) {
       kind: 'against',
     },
     {
-      label: ts('labels.tacklesFor', 'Contrasti a favore'),
+      label: ts('labels.tacklesFor', 'Contrasti effettuati'),
       value: stats.avg_tackles_for,
       key: 'avg_tackles_for',
       group: 'defense',
@@ -251,7 +261,7 @@ export function StatsTable({ stats, teamId, leagueStats }: StatsTableProps) {
       kind: 'against',
     },
     {
-      label: ts('labels.interceptionsFor', 'Intercetti a favore'),
+      label: ts('labels.interceptionsFor', 'Intercetti effettuati'),
       value: stats.avg_interceptions_for,
       key: 'avg_interceptions_for',
       group: 'defense',
@@ -265,7 +275,7 @@ export function StatsTable({ stats, teamId, leagueStats }: StatsTableProps) {
       kind: 'against',
     },
     {
-      label: ts('labels.throwinsFor', 'Rimesse laterali a favore'),
+      label: ts('labels.throwinsFor', 'Rimesse laterali effettuate'),
       value: stats.avg_throwins_for,
       key: 'avg_throwins_for',
       group: 'fouls',
@@ -304,13 +314,13 @@ export function StatsTable({ stats, teamId, leagueStats }: StatsTableProps) {
         <View style={styles.legendRow}>
           <View style={[styles.legendDot, { backgroundColor: theme.colors.success }]} />
           <Text style={styles.legendText}>
-            {ts('legend.positive', 'Verde: primi per effettuati/possesso o ultimi per subiti.')}
+            {ts('legend.positive', 'Tra le prime 5 del campionato.')}
           </Text>
         </View>
         <View style={styles.legendRow}>
           <View style={[styles.legendDot, { backgroundColor: theme.colors.danger }]} />
           <Text style={styles.legendText}>
-            {ts('legend.negative', 'Rosso: ultimi per effettuati/possesso o primi per subiti.')}
+            {ts('legend.negative', 'Tra le ultime 5 del campionato.')}
           </Text>
         </View>
       </View>
@@ -369,14 +379,17 @@ function getRankTone({
   if (idx < 0) return 'neutral';
 
   const total = sorted.length;
-  const isTop = idx === 0;
-  const isBottom = idx === total - 1;
+  const topLimit = Math.min(RANK_EDGE_COUNT, total);
+  const bottomStart = Math.max(topLimit, total - RANK_EDGE_COUNT);
+  const isTop = idx < topLimit;
+  const isBottom = idx >= bottomStart;
+  const higherIsBetter = REVERSED_RANK_KEYS.has(key) ? kind === 'against' : kind !== 'against';
 
   if (isTop) {
-    return kind === 'against' ? 'negative' : 'positive';
+    return higherIsBetter ? 'positive' : 'negative';
   }
   if (isBottom) {
-    return kind === 'against' ? 'positive' : 'negative';
+    return higherIsBetter ? 'negative' : 'positive';
   }
 
   return 'neutral';

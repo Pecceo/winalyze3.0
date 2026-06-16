@@ -12,7 +12,7 @@ import { track } from '@/core/analytics';
 
 // Import servizi/tipi del modulo
 import { CATEGORY_EXCLUDE_GK } from '../constants/excludeGK';
-import { fetchPlayerStatsByCategory } from '../services/queries';
+import { fetchPlayerStatsByCategory, LEAGUE_STATISTICS_MIN_MATCHES } from '../services/queries';
 import { leaguesStatisticsKeys } from '../services/queryKeys';
 import type {
   CategoryField,
@@ -43,10 +43,16 @@ function isPlayerField(field: CategoryModalField | null): field is CategoryField
   return field in CATEGORY_EXCLUDE_GK;
 }
 
-export function useCategoryModal(leagueId: string, mode: StatisticsMode) {
+export function useCategoryModal(
+  leagueId: string,
+  mode: StatisticsMode,
+  options?: { minMatches?: number; currentTeamOnly?: boolean },
+) {
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState<string>('');
   const [field, setField] = useState<CategoryModalField | null>(null);
+  const minMatches = options?.minMatches ?? LEAGUE_STATISTICS_MIN_MATCHES;
+  const currentTeamOnly = options?.currentTeamOnly ?? true;
 
   const startedRef = useRef<number>(0);
   const qc = useQueryClient();
@@ -64,7 +70,14 @@ export function useCategoryModal(leagueId: string, mode: StatisticsMode) {
     refetchOnReconnect: true,
     queryKey:
       field && mode === 'players' && isPlayerField(field)
-        ? leaguesStatisticsKeys.categoryTop(leagueId, field, 20, CATEGORY_EXCLUDE_GK[field])
+        ? leaguesStatisticsKeys.categoryTop(
+            leagueId,
+            field,
+            20,
+            CATEGORY_EXCLUDE_GK[field],
+            minMatches,
+            currentTeamOnly,
+          )
         : field && mode === 'teams'
           ? leaguesStatisticsKeys.teamCategoryTop(leagueId, field as TeamCategoryField, 20)
           : [
@@ -103,6 +116,8 @@ export function useCategoryModal(leagueId: string, mode: StatisticsMode) {
           field,
           limit: 20,
           excludeGK: CATEGORY_EXCLUDE_GK[field],
+          minMatches,
+          currentTeamOnly,
           ...(signal ? { signal } : {}),
         }),
       };
@@ -130,19 +145,28 @@ export function useCategoryModal(leagueId: string, mode: StatisticsMode) {
     async (f: CategoryModalField) => {
       if (mode !== 'players' || !isPlayerField(f)) return;
       await qc.prefetchQuery({
-        queryKey: leaguesStatisticsKeys.categoryTop(leagueId, f, 20, CATEGORY_EXCLUDE_GK[f]),
+        queryKey: leaguesStatisticsKeys.categoryTop(
+          leagueId,
+          f,
+          20,
+          CATEGORY_EXCLUDE_GK[f],
+          minMatches,
+          currentTeamOnly,
+        ),
         queryFn: async ({ signal }: { signal?: AbortSignal }) => ({
           list: await fetchPlayerStatsByCategory({
             leagueId,
             field: f,
             limit: 20,
             excludeGK: CATEGORY_EXCLUDE_GK[f],
+            minMatches,
+            currentTeamOnly,
             ...(signal ? { signal } : {}),
           }),
         }),
       });
     },
-    [leagueId, mode, qc],
+    [currentTeamOnly, leagueId, minMatches, mode, qc],
   );
 
   const onOpen = useCallback(

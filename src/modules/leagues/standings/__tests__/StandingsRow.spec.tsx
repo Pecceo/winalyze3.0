@@ -10,6 +10,10 @@ import { getStandingsLayout } from '../constants/layout';
 import type { ViewMode } from '../hooks/useStandings';
 import type { Standing } from '../services/schemas';
 
+jest.mock('react-native-safe-area-context', () => ({
+  useSafeAreaInsets: () => ({ bottom: 0, left: 0, right: 0, top: 0 }),
+}));
+
 describe('StandingsRow', () => {
   const baseItem: Standing = {
     team_id: 't1',
@@ -29,12 +33,19 @@ describe('StandingsRow', () => {
   function renderRow(viewMode: ViewMode, overrides: Partial<Standing> = {}) {
     const item = { ...baseItem, ...overrides };
     const onPress = jest.fn();
+    const onRulePress = jest.fn();
     const result = render(
       <ThemeProvider theme={baseTheme}>
-        <StandingsRow item={item} index={0} viewMode={viewMode} onPress={onPress} />
+        <StandingsRow
+          item={item}
+          index={0}
+          viewMode={viewMode}
+          onPress={onPress}
+          onRulePress={onRulePress}
+        />
       </ThemeProvider>,
     );
-    return { ...result, onPress };
+    return { ...result, onPress, onRulePress };
   }
 
   it('renders compact view without form dots and triggers press', () => {
@@ -67,5 +78,23 @@ describe('StandingsRow', () => {
 
     expect(nameStyle.width).toBe(layout.col.team - layout.logo.size - baseTheme.spacing.xs);
     expect(nameStyle.width).toBeLessThan(layout.col.team);
+  });
+
+  it('renders a colored clickable rank badge and emits the translated rule label', () => {
+    const { getByTestId, onPress, onRulePress } = renderRow('compact', {
+      standing_rule_type_id: 180,
+    });
+    const badgeStyle = StyleSheet.flatten(getByTestId('standings.rankBadge.1').props.style);
+
+    expect(badgeStyle.backgroundColor).toBe('#003366');
+
+    fireEvent.press(getByTestId('standings.rankBadge.1'));
+
+    expect(onRulePress).toHaveBeenCalledWith({
+      color: '#003366',
+      label: 'UEFA Champions League',
+      textColor: baseTheme.colors.white,
+    });
+    expect(onPress).not.toHaveBeenCalled();
   });
 });

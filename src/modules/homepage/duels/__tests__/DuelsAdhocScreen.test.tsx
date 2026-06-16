@@ -174,6 +174,8 @@ describe('DuelsAdhocScreen', () => {
     expect(getByTestId('tab.match.analysis')).toBeTruthy();
     expect(getByTestId('tab.match.officials')).toBeTruthy();
     expect(getByTestId('tab.match.combinedFormations')).toBeTruthy();
+    expect(getByText('Formazioni')).toBeTruthy();
+    expect(queryByText('Ufficiali')).toBeNull();
     expect(
       queryByText(
         'Le squadre appartengono a campionati diversi. I valori sono mostrati usando le rispettive basi dati; alcune metriche potrebbero non essere comparabili 1:1.',

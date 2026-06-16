@@ -18,19 +18,25 @@
     "error": "Não foi possível carregar estatísticas"
   },
   "season": {
-    "title": "Temporada atual",
+    "title": "Temporada",
     "matches": "Jogos",
     "goals": "Golos",
     "assists": "Assistências",
     "yellow": "Cartões amarelos",
-    "red": "Cartões vermelhos"
+    "red": "Cartões vermelhos",
+    "minutesAvg": "Minutos médios",
+    "rating": "Avaliação",
+    "cards": "Cartões",
+    "saves": "Defesas",
+    "cleanSheets": "Clean sheets",
+    "starts": "Titular"
   },
   "superpowers": {
     "title": "Pontos fortes",
     "error": "Não foi possível carregar",
     "empty": "Sem pontos fortes",
     "loading": "A analisar pontos fortes…",
-    "selectCompetition": "Selecione uma competição",
+    "selectCompetition": "Selecione uma competição para ver rankings da liga e Top 5 da Europa",
     "templates": {
       "league": "{{rank}} em {{stat}}, como {{role}}",
       "leagueEurope": "{{rank}} em {{stat}}, {{euroRank}} nas 5 principais ligas da Europa, como {{role}}"

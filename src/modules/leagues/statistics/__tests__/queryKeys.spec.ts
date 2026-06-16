@@ -27,6 +27,10 @@ describe('leaguesStatisticsKeys', () => {
       20,
       'excludeGK',
       false,
+      'minMatches',
+      5,
+      'currentTeamOnly',
+      true,
     ]);
   });
 
@@ -49,7 +53,9 @@ describe('leaguesStatisticsKeys', () => {
     const a = leaguesStatisticsKeys.categoryTop('L1', 'rating_avg', 20, false);
     const b = leaguesStatisticsKeys.categoryTop('L1', 'rating_avg', 20, true);
     const c = leaguesStatisticsKeys.categoryTop('L1', 'total_assists', 20, false);
+    const d = leaguesStatisticsKeys.categoryTop('L1', 'rating_avg', 20, false, 1, false);
     expect(a).not.toEqual(b);
     expect(a).not.toEqual(c);
+    expect(a).not.toEqual(d);
   });
 });

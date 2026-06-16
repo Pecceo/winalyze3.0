@@ -6290,6 +6290,7 @@ export type Database = {
           season_id?: number | null;
         };
         Returns: {
+          category_avg: number | null;
           delay_matches: number;
           delay_minutes: number;
           last_away_team_id: number | null;

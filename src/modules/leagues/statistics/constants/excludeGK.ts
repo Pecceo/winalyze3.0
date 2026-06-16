@@ -7,6 +7,7 @@ import type { CategoryField } from '../services/schemas';
 export const CATEGORY_EXCLUDE_GK: Record<CategoryField, boolean> = {
   total_goals: false,
   total_assists: false,
+  goal_assist_total: false,
   rating_avg: false,
   minutes_played_avg: true,
   shots_total_avg: false,

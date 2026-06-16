@@ -16,15 +16,25 @@ import type { Standing } from '../services/schemas';
 import { formatGoalDifference } from '../utils/formatters';
 import { getFormDots } from '../utils/formDots';
 
+import { StandingRankBadge } from './StandingRankBadge';
+
 export interface StandingsRowProps {
   item: Standing;
   index: number;
   viewMode: ViewMode;
   onPress: (teamId: string) => void;
+  onRulePress?: (rule: { color: string; label: string; textColor: string }) => void;
   layout?: ReturnType<typeof getStandingsLayout>;
 }
 
-function StandingsRowInner({ item, index, onPress, viewMode, layout }: StandingsRowProps) {
+function StandingsRowInner({
+  item,
+  index,
+  onPress,
+  onRulePress,
+  viewMode,
+  layout,
+}: StandingsRowProps) {
   const theme = useAppTheme();
   const resolvedLayout = useMemo(() => layout ?? getStandingsLayout(theme), [layout, theme]);
   const styles = useMemo(() => {
@@ -36,8 +46,6 @@ function StandingsRowInner({ item, index, onPress, viewMode, layout }: Standings
     const teamNameWidth = Math.max(0, layout.col.team - layout.logo.size - theme.spacing.xs);
     const next: {
       bodyRow: ViewStyle;
-      cellRank: TextStyle;
-      cellRankMuted: TextStyle;
       cellSmall: TextStyle;
       cellSmallBold: TextStyle;
       dot: ViewStyle;
@@ -61,13 +69,6 @@ function StandingsRowInner({ item, index, onPress, viewMode, layout }: Standings
         paddingHorizontal,
         paddingVertical: rowPaddingVertical,
       },
-      cellRank: {
-        color: theme.colors.textPrimary,
-        fontSize: numberFontSize,
-        textAlign: 'center',
-        width: layout.col.rank,
-      },
-      cellRankMuted: { color: theme.colors.textSecondary },
       cellSmall: {
         color: theme.colors.textSecondary,
         fontSize: numberFontSize,
@@ -132,7 +133,12 @@ function StandingsRowInner({ item, index, onPress, viewMode, layout }: Standings
       onPress={() => onPress(item.team_id)}
     >
       <View style={styles.rowContent} testID={`standings.row.${item.team_id}`}>
-        <Text style={[styles.cellRank, styles.cellRankMuted]}>{index + 1}</Text>
+        <StandingRankBadge
+          rank={index + 1}
+          ruleTypeId={item.standing_rule_type_id}
+          width={resolvedLayout.col.rank}
+          onRulePress={onRulePress}
+        />
         <View style={styles.teamRow}>
           <Image
             source={item.team?.logo ? { uri: item.team.logo } : null}
@@ -185,6 +191,7 @@ export const StandingsRow = memo(StandingsRowInner, (prev, next) => {
   return (
     prev.index === next.index &&
     prev.viewMode === next.viewMode &&
+    prev.onRulePress === next.onRulePress &&
     a.team_id === b.team_id &&
     a.points === b.points &&
     a.played === b.played &&
@@ -195,6 +202,7 @@ export const StandingsRow = memo(StandingsRowInner, (prev, next) => {
     a.goals_against === b.goals_against &&
     a.goalDifference === b.goalDifference &&
     a.form === b.form &&
+    a.standing_rule_type_id === b.standing_rule_type_id &&
     (a.team?.name ?? '') === (b.team?.name ?? '') &&
     (a.team?.logo ?? null) === (b.team?.logo ?? null)
   );

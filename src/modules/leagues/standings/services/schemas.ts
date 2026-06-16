@@ -28,6 +28,7 @@ export const StandingSchema = z
     goals_for: z.coerce.number().catch(0),
     goals_against: z.coerce.number().catch(0),
     form: z.string().nullable().optional(),
+    standing_rule_type_id: z.coerce.number().nullable().optional().catch(null),
     team: TeamJoinSchema,
   })
   .strict();

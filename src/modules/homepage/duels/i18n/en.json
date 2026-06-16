@@ -8,6 +8,8 @@
   "compare.crossLeagueNotice": "Teams belong to different leagues. Values are shown using their respective datasets; some metrics may not be comparable 1:1.",
   "compare.tabs.compare": "Compare",
   "compare.tabs.analysis": "Analysis",
+  "compare.tabs.formations": "Lineups",
+  "compare.tabs.duels": "Duels",
   "compare.formations.title": "Lineups",
   "compare.empty.generic": "No items available.",
   "compare.empty.leagues.hint": "No leagues available. Please try again later.",

@@ -1,7 +1,14 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { ArrowLeft, Building2, CalendarClock, ChevronDown, Home } from 'lucide-react-native';
+import {
+  ArrowLeft,
+  Building2,
+  CalendarClock,
+  ChevronDown,
+  Home,
+  Trophy,
+} from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, View, type ColorValue } from 'react-native';
 import { IconButton } from 'react-native-paper';
@@ -12,6 +19,7 @@ import { STADIUM_ICON_BLACK, STADIUM_ICON_WHITE } from '@/shared/assets/images';
 import { t } from '@/src/core/i18n';
 import { isHttpUrl } from '@/src/shared/utils/url';
 
+import { isDomesticCupCompetition } from './competitionRank';
 import { td } from './i18n/register';
 import { useTeamContext } from './TeamContext';
 
@@ -62,14 +70,18 @@ export function TeamHeader() {
     [teamData?.primaryColor],
   );
   const resolvedText = useMemo(() => normalizeHexColor(teamData?.textColor), [teamData?.textColor]);
+  const selectedCompetition = useMemo(() => {
+    if (selectedCompetitionId === null) {
+      return null;
+    }
+    return competitionOptions.find((option) => option.leagueId === selectedCompetitionId) ?? null;
+  }, [competitionOptions, selectedCompetitionId]);
   const selectedCompetitionLabel = useMemo(() => {
     if (selectedCompetitionId === null) {
       return td('header.competitionAll', 'Tutte le competizioni');
     }
-    const selected =
-      competitionOptions.find((option) => option.leagueId === selectedCompetitionId) ?? null;
-    return selected?.leagueName ?? td('header.competitionAll', 'Tutte le competizioni');
-  }, [competitionOptions, selectedCompetitionId]);
+    return selectedCompetition?.leagueName ?? td('header.competitionAll', 'Tutte le competizioni');
+  }, [selectedCompetition, selectedCompetitionId]);
 
   if (!teamData) {
     return null;
@@ -90,12 +102,16 @@ export function TeamHeader() {
   const metaIconSize = Math.round(theme.fontSizes.lg);
   const stadiumIconSize = Math.round(theme.spacing['2xl']);
   const foundedIconSize = Math.round(theme.fontSizes.xl);
-  const rankLabel = teamData.leaguePosition
-    ? td('header.rankInLeague', '{{position}} in classifica {{league}}', {
-        position: String(teamData.leaguePosition),
-        league: teamData.leagueName ?? '',
-      }).trim()
-    : td('header.rankUnavailable', 'Classifica non disponibile');
+  const shouldShowRankLabel =
+    teamData.showLeagueRank !== false && !isDomesticCupCompetition(selectedCompetition);
+  const rankLabel = shouldShowRankLabel
+    ? teamData.leaguePosition
+      ? td('header.rankInLeague', '{{position}} in classifica {{league}}', {
+          position: String(teamData.leaguePosition),
+          league: teamData.leagueName ?? '',
+        }).trim()
+      : td('header.rankUnavailable', 'Classifica non disponibile')
+    : null;
   const cityLabel = teamData.city || td('header.cityUnavailable', 'N/A');
   const stadiumLabel = teamData.venue_name || td('header.stadiumUnavailable', 'N/A');
   const foundedLabel =
@@ -293,9 +309,16 @@ export function TeamHeader() {
             <View style={styles.logoPlaceholder} />
           )}
           <View style={styles.headerText}>
-            <Text style={styles.rankText} numberOfLines={2}>
-              {rankLabel}
-            </Text>
+            {rankLabel ? (
+              <View style={styles.metaRow}>
+                <View style={styles.metaIconWrap}>
+                  <Trophy size={metaIconSize} color={iconColor} />
+                </View>
+                <Text style={styles.rankText} numberOfLines={2}>
+                  {rankLabel}
+                </Text>
+              </View>
+            ) : null}
             <View style={styles.metaRow}>
               <View style={styles.metaIconWrap}>
                 <Building2 size={metaIconSize} color={iconColor} />

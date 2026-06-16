@@ -7,6 +7,7 @@ import { track } from '@/core/analytics';
 import { logger } from '@/core/logger/logger';
 import { getSupabaseClient, type SupabaseClientType } from '@/core/supabase';
 
+import { CATEGORY_EXCLUDE_GK } from '../constants/excludeGK';
 import { ls } from '../i18n/register';
 
 import { mapRawRowToPlayerStat, type RawRow } from './adapters';
@@ -23,8 +24,14 @@ import {
 const SCOPE = 'leagues.statistics';
 const GK_POSITION_ID = 24;
 export const LEAGUE_STATISTICS_MIN_MATCHES = 5;
+export const LEAGUE_STATISTICS_DOMESTIC_CUP_MIN_MATCHES = 1;
 const CURRENT_TEAM_CANDIDATE_LIMIT = 40;
-const MIN_MATCHES_EXEMPT_FIELDS = new Set<CategoryField>(['total_goals', 'total_assists']);
+const MIN_MATCHES_EXEMPT_FIELDS = new Set<CategoryField>([
+  'total_goals',
+  'total_assists',
+  'goal_assist_total',
+]);
+const GOAL_ASSIST_FIELD: CategoryField = 'goal_assist_total';
 
 type RpcResponse = { data?: unknown; error?: unknown };
 type RpcRequest<T> = PromiseLike<T> & {
@@ -158,6 +165,10 @@ function normalizeTeamJoin(team: unknown): StatisticsTeamMini | null {
 
 function toSafeNumber(value: unknown): number {
   return toFiniteNumber(value) ?? 0;
+}
+
+function isGoalAssistField(field: CategoryField): boolean {
+  return field === GOAL_ASSIST_FIELD;
 }
 
 function createEmptyPlayerStatisticsDataset(
@@ -366,6 +377,7 @@ export async function fetchLeaguePlayerStatisticsDataset(params: {
   categories: CategoryField[];
   limit: number;
   minMatches?: number;
+  currentTeamOnly?: boolean;
   signal?: AbortSignal;
   client?: SupabaseClientType;
 }): Promise<LeaguePlayerStatisticsDatasetResult> {
@@ -374,6 +386,7 @@ export async function fetchLeaguePlayerStatisticsDataset(params: {
     categories,
     limit,
     minMatches = LEAGUE_STATISTICS_MIN_MATCHES,
+    currentTeamOnly = true,
     signal,
     client,
   } = params;
@@ -397,86 +410,153 @@ export async function fetchLeaguePlayerStatisticsDataset(params: {
   const supabase = getClientOrThrow(client);
   const leagueIdNum = Number(leagueId);
   if (!Number.isFinite(leagueIdNum)) return emptyResult;
+  const rpcCategories = parsedCategories.data.filter((category) => !isGoalAssistField(category));
 
   try {
-    let request = supabase.rpc('get_league_player_statistics_dataset', {
-      p_league_id: leagueIdNum,
-      p_season_id: null,
-      p_categories: parsedCategories.data,
-      p_limit_count: Math.max(limit, 1),
-      p_min_matches: Math.max(minMatches, 0),
-    }) as RpcRequest<RpcResponse>;
-
-    request = attachAbortSignal(request, signal);
-    const { data, error } = await request;
-
-    if (signal?.aborted) {
-      throw makeAbortError();
-    }
-
-    if (error) {
-      logger.error(`[${SCOPE}.fetchLeaguePlayerStatisticsDataset] rpc error`, error);
-      throw error;
-    }
-
-    const safe = PlayerStatisticsDatasetRpcRowsSchema.safeParse(Array.isArray(data) ? data : []);
-    if (!safe.success) {
-      track('Leagues.Statistics.Dataset.SchemaDrift', {
-        scope: SCOPE,
-        requestedCategories,
-      });
-      logger.error(
-        `[${SCOPE}.fetchLeaguePlayerStatisticsDataset] invalid dataset payload`,
-        safe.error.flatten(),
-      );
-      throw new Error('Invalid player statistics dataset');
-    }
-
     const categoriesMap = emptyResult.categories;
     const seenCategories = new Set<CategoryField>();
-    safe.data.forEach((row) => {
-      const category = row.category_key;
-      if (!requestedCategories.includes(category)) return;
 
-      const current = categoriesMap[category] ?? {
-        list: [],
-        minMatchesBlocked: false,
-        sampleCount: 0,
-      };
-      seenCategories.add(category);
-      current.minMatchesBlocked ||= Boolean(row.min_matches_blocked);
-      current.sampleCount = Math.max(current.sampleCount, row.category_sample_count ?? 0);
+    if (!currentTeamOnly) {
+      await Promise.all(
+        parsedCategories.data.map(async (category) => {
+          try {
+            const list = await fetchPlayerStatsByCategory({
+              leagueId,
+              field: category,
+              limit,
+              excludeGK: CATEGORY_EXCLUDE_GK[category],
+              minMatches,
+              currentTeamOnly,
+              ...(signal ? { signal } : {}),
+              ...(client ? { client } : {}),
+            });
+            const minMatchesBlocked =
+              list.length === 0 && shouldApplyMinimumMatches(category)
+                ? await hasPlayerStatsBelowMinimumMatches({
+                    leagueId,
+                    field: category,
+                    excludeGK: CATEGORY_EXCLUDE_GK[category],
+                    minMatches,
+                    currentTeamOnly,
+                    ...(signal ? { signal } : {}),
+                    ...(client ? { client } : {}),
+                  })
+                : false;
 
-      if (row.player_id !== null && row.player_id !== undefined) {
-        current.list.push(
-          mapRawRowToPlayerStat(
-            {
-              player_id: row.player_id,
-              team_id: row.team_id ?? null,
-              [category]: row.stat_value ?? 0,
-              players: {
-                id: row.player_id,
-                name: row.player_name ?? null,
-                image_path: row.player_photo_url ?? null,
-                country_id: row.country_id ?? null,
-                display_name: row.player_display_name ?? null,
-              },
-              teams: {
-                id: row.team_id ?? null,
-                name: row.team_name ?? null,
-                logo: row.team_logo_url ?? null,
-              },
-            },
-            category,
-            {
-              unknownTeamLabel: ls('unknownTeam', 'Squadra Sconosciuta'),
-            },
-          ),
-        );
+            categoriesMap[category] = {
+              list,
+              minMatchesBlocked,
+              sampleCount: list.length,
+            };
+            seenCategories.add(category);
+          } catch (err) {
+            if (signal?.aborted || isAbortError(err)) throw makeAbortError();
+            logger.error(`[${SCOPE}.fetchLeaguePlayerStatisticsDataset] direct category error`, {
+              category,
+              err,
+            });
+          }
+        }),
+      );
+    } else if (rpcCategories.length > 0) {
+      let request = supabase.rpc('get_league_player_statistics_dataset', {
+        p_league_id: leagueIdNum,
+        p_season_id: null,
+        p_categories: rpcCategories,
+        p_limit_count: Math.max(limit, 1),
+        p_min_matches: Math.max(minMatches, 0),
+      }) as RpcRequest<RpcResponse>;
+
+      request = attachAbortSignal(request, signal);
+      const { data, error } = await request;
+
+      if (signal?.aborted) {
+        throw makeAbortError();
       }
 
-      categoriesMap[category] = current;
-    });
+      if (error) {
+        logger.error(`[${SCOPE}.fetchLeaguePlayerStatisticsDataset] rpc error`, error);
+        throw error;
+      }
+
+      const safe = PlayerStatisticsDatasetRpcRowsSchema.safeParse(Array.isArray(data) ? data : []);
+      if (!safe.success) {
+        track('Leagues.Statistics.Dataset.SchemaDrift', {
+          scope: SCOPE,
+          requestedCategories: rpcCategories,
+        });
+        logger.error(
+          `[${SCOPE}.fetchLeaguePlayerStatisticsDataset] invalid dataset payload`,
+          safe.error.flatten(),
+        );
+        throw new Error('Invalid player statistics dataset');
+      }
+
+      safe.data.forEach((row) => {
+        const category = row.category_key;
+        if (!requestedCategories.includes(category)) return;
+
+        const current = categoriesMap[category] ?? {
+          list: [],
+          minMatchesBlocked: false,
+          sampleCount: 0,
+        };
+        seenCategories.add(category);
+        current.minMatchesBlocked ||= Boolean(row.min_matches_blocked);
+        current.sampleCount = Math.max(current.sampleCount, row.category_sample_count ?? 0);
+
+        if (row.player_id !== null && row.player_id !== undefined) {
+          current.list.push(
+            mapRawRowToPlayerStat(
+              {
+                player_id: row.player_id,
+                team_id: row.team_id ?? null,
+                [category]: row.stat_value ?? 0,
+                players: {
+                  id: row.player_id,
+                  name: row.player_name ?? null,
+                  image_path: row.player_photo_url ?? null,
+                  country_id: row.country_id ?? null,
+                  display_name: row.player_display_name ?? null,
+                },
+                teams: {
+                  id: row.team_id ?? null,
+                  name: row.team_name ?? null,
+                  logo: row.team_logo_url ?? null,
+                },
+              },
+              category,
+              {
+                unknownTeamLabel: ls('unknownTeam', 'Squadra Sconosciuta'),
+              },
+            ),
+          );
+        }
+
+        categoriesMap[category] = current;
+      });
+    }
+
+    if (requestedCategories.includes(GOAL_ASSIST_FIELD) && !seenCategories.has(GOAL_ASSIST_FIELD)) {
+      try {
+        const list = await fetchGoalAssistStatsByLeague({
+          leagueId,
+          limit,
+          currentTeamOnly,
+          ...(signal ? { signal } : {}),
+          ...(client ? { client } : {}),
+        });
+        categoriesMap[GOAL_ASSIST_FIELD] = {
+          list,
+          minMatchesBlocked: false,
+          sampleCount: list.length,
+        };
+        seenCategories.add(GOAL_ASSIST_FIELD);
+      } catch (err) {
+        if (signal?.aborted || isAbortError(err)) throw makeAbortError();
+        logger.error(`[${SCOPE}.fetchLeaguePlayerStatisticsDataset] goal+assist error`, err);
+      }
+    }
 
     requestedCategories.forEach((category) => {
       const current = categoriesMap[category] ?? {
@@ -511,6 +591,123 @@ export type TeamCrossAverage = {
   value: number;
 };
 
+async function fetchGoalAssistStatsByLeague(params: {
+  leagueId: string;
+  limit: number;
+  currentTeamOnly?: boolean;
+  signal?: AbortSignal;
+  client?: SupabaseClientType;
+}): Promise<PlayerStat[]> {
+  const { leagueId, limit, currentTeamOnly = true, signal, client } = params;
+
+  if (signal?.aborted) {
+    track('Leagues.Statistics.Fetch.Timeout', {
+      scope: SCOPE,
+      where: 'before-query',
+      field: GOAL_ASSIST_FIELD,
+    });
+    throw new DOMException('Aborted', 'AbortError');
+  }
+
+  const supabase = getClientOrThrow(client);
+  const leagueIdNum = Number(leagueId);
+  if (!Number.isFinite(leagueIdNum)) return [];
+
+  const select = `
+    player_id,
+    team_id,
+    league_id,
+    matches_played,
+    total_goals,
+    total_assists,
+    players:players!inner(
+      id,
+      name,
+      image_path,
+      position_id,
+      country_id,
+      display_name,
+      team_id
+    ),
+    teams:teams!inner(
+      id,
+      name,
+      logo
+    )
+  `;
+  const candidateLimit = Math.max(limit, CURRENT_TEAM_CANDIDATE_LIMIT);
+
+  try {
+    const fetchRows = async (orderField: 'total_goals' | 'total_assists') => {
+      const query = withAbortSignal(
+        supabase
+          .from('player_general_stats')
+          .select(select)
+          .eq('league_id', leagueIdNum)
+          .order(orderField, { ascending: false }),
+        signal,
+      );
+      const { data, error } = await query.limit(candidateLimit);
+
+      if (signal?.aborted) {
+        track('Leagues.Statistics.Fetch.Timeout', {
+          scope: SCOPE,
+          where: 'after-query',
+          field: GOAL_ASSIST_FIELD,
+        });
+        throw new DOMException('Aborted', 'AbortError');
+      }
+
+      if (error) {
+        logger.error(`[${SCOPE}.fetchGoalAssistStatsByLeague] supabase error`, error);
+        throw error;
+      }
+
+      return (data ?? []) as RawRow[];
+    };
+
+    const [goalRows, assistRows] = await Promise.all([
+      fetchRows('total_goals'),
+      fetchRows('total_assists'),
+    ]);
+    const uniqueRows = new Map<string, RawRow>();
+
+    [...goalRows, ...assistRows].forEach((row) => {
+      const playerId = row.player_id ?? row.players?.id ?? '';
+      const teamId = row.team_id ?? row.teams?.id ?? '';
+      const key = `${String(playerId)}:${String(teamId)}`;
+      if (!playerId || uniqueRows.has(key)) return;
+      uniqueRows.set(key, row);
+    });
+
+    const mapped = Array.from(uniqueRows.values())
+      .filter((row) => !currentTeamOnly || isCurrentTeamRow(row))
+      .map((row) => {
+        const totalGoals = toSafeNumber(row.total_goals);
+        const totalAssists = toSafeNumber(row.total_assists);
+        const goalAssistTotal = totalGoals + totalAssists;
+        return mapRawRowToPlayerStat(
+          { ...row, [GOAL_ASSIST_FIELD]: goalAssistTotal },
+          GOAL_ASSIST_FIELD,
+          {
+            unknownTeamLabel: ls('unknownTeam', 'Squadra Sconosciuta'),
+          },
+        );
+      })
+      .filter((row) => row.value > 0)
+      .sort((a, b) => b.value - a.value || a.id.localeCompare(b.id))
+      .slice(0, limit);
+
+    return normalizePlayerStatList(GOAL_ASSIST_FIELD, mapped);
+  } catch (err) {
+    if (signal?.aborted || isAbortError(err)) {
+      throw makeAbortError();
+    }
+    logger.error(`[${SCOPE}.fetchGoalAssistStatsByLeague] error`, err);
+    throw err instanceof Error ? err : new Error('Impossibile caricare gol + assist');
+  }
+}
+
 /**
  * Restituisce i top player per una certa categoria statistica in una lega.
  *
@@ -526,10 +723,21 @@ export async function fetchPlayerStatsByCategory(params: {
   field: CategoryField;
   limit: number;
   excludeGK?: boolean;
+  minMatches?: number;
+  currentTeamOnly?: boolean;
   signal?: AbortSignal;
   client?: SupabaseClientType;
 }): Promise<PlayerStat[]> {
-  const { leagueId, field, limit, excludeGK, signal, client } = params;
+  const {
+    leagueId,
+    field,
+    limit,
+    excludeGK,
+    minMatches = LEAGUE_STATISTICS_MIN_MATCHES,
+    currentTeamOnly = true,
+    signal,
+    client,
+  } = params;
   const parsedField = PlayerCategoryFieldSchema.safeParse(field);
 
   if (!parsedField.success) {
@@ -537,6 +745,16 @@ export async function fetchPlayerStatsByCategory(params: {
   }
 
   const resolvedField = parsedField.data;
+
+  if (isGoalAssistField(resolvedField)) {
+    return fetchGoalAssistStatsByLeague({
+      leagueId,
+      limit,
+      currentTeamOnly,
+      ...(signal ? { signal } : {}),
+      ...(client ? { client } : {}),
+    });
+  }
 
   // Regola automatica: per "minutes" escludi sempre i portieri
   const shouldExcludeGK = excludeGK ?? resolvedField === 'minutes_played_avg';
@@ -586,7 +804,7 @@ export async function fetchPlayerStatsByCategory(params: {
       .order(resolvedField, { ascending: false });
 
     if (shouldApplyMinimumMatches(resolvedField)) {
-      query = query.gte('matches_played', LEAGUE_STATISTICS_MIN_MATCHES);
+      query = query.gte('matches_played', Math.max(minMatches, 0));
     }
 
     // Filtro DB (ora funziona davvero perché players è inner)
@@ -615,7 +833,7 @@ export async function fetchPlayerStatsByCategory(params: {
     }
 
     const rows = (data ?? []) as RawRow[];
-    const currentTeamRows = rows.filter(isCurrentTeamRow);
+    const currentTeamRows = currentTeamOnly ? rows.filter(isCurrentTeamRow) : rows;
 
     // Safety-net lato client (tieni questo: ti salva da edge-case/relazioni strane)
     const filteredRows = shouldExcludeGK
@@ -642,10 +860,20 @@ export async function hasPlayerStatsBelowMinimumMatches(params: {
   leagueId: string;
   field: CategoryField;
   excludeGK?: boolean;
+  minMatches?: number;
+  currentTeamOnly?: boolean;
   signal?: AbortSignal;
   client?: SupabaseClientType;
 }): Promise<boolean> {
-  const { leagueId, field, excludeGK, signal, client } = params;
+  const {
+    leagueId,
+    field,
+    excludeGK,
+    minMatches = LEAGUE_STATISTICS_MIN_MATCHES,
+    currentTeamOnly = true,
+    signal,
+    client,
+  } = params;
 
   if (!shouldApplyMinimumMatches(field) || signal?.aborted) return false;
 
@@ -672,7 +900,7 @@ export async function hasPlayerStatsBelowMinimumMatches(params: {
       )
       .eq('league_id', leagueIdNum)
       .not(field, 'is', null)
-      .lt('matches_played', LEAGUE_STATISTICS_MIN_MATCHES)
+      .lt('matches_played', Math.max(minMatches, 0))
       .order(field, { ascending: false });
 
     if (shouldExcludeGK) {
@@ -689,7 +917,7 @@ export async function hasPlayerStatsBelowMinimumMatches(params: {
     }
 
     const rows = (data ?? []) as RawRow[];
-    const currentTeamRows = rows.filter(isCurrentTeamRow);
+    const currentTeamRows = currentTeamOnly ? rows.filter(isCurrentTeamRow) : rows;
 
     if (!shouldExcludeGK) return currentTeamRows.length > 0;
 

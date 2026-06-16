@@ -196,7 +196,7 @@ export function useMatchFormations(params: {
           col: c,
           rating: stat?.rating ?? 0,
           goals: stat?.goals ?? 0,
-          assists: stat?.assist ?? 0,
+          assists: stat?.assists ?? stat?.assist ?? 0,
           captain: row.captain ?? false,
           eventIcons: (eventsByPlayerId.get(String(row.player_id)) ?? []).sort(
             (a, b) => a.minute - b.minute,

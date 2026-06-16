@@ -30,6 +30,7 @@ const sample = [
     goals_against: 4,
     form: 'WWDLW',
     goalDifference: 4,
+    standing_rule_type_id: 180,
     team: { id: '1', name: 'Team A', logo: null },
   },
   {
@@ -44,6 +45,7 @@ const sample = [
     goals_against: 3,
     form: 'LWWWW',
     goalDifference: 6,
+    standing_rule_type_id: null,
     team: { id: '2', name: 'Team B', logo: null },
   },
 ];
@@ -104,6 +106,28 @@ describe('StandingsTable UI', () => {
     );
 
     expect(queryByTestId('row-0')).toBeNull();
+  });
+
+  it('shows a non-blocking rule toast when a colored rank badge is pressed', () => {
+    const onRowPress = jest.fn();
+    const { getByTestId, getByText } = renderWithTheme(
+      <StandingsTable
+        data={sample}
+        sortColumn="points"
+        sortDirection="desc"
+        onSort={() => {}}
+        viewMode="compact"
+        onRowPress={onRowPress}
+      />,
+    );
+
+    fireEvent.press(getByTestId('standings.rankBadge.1'));
+
+    const toastTextStyle = StyleSheet.flatten(getByText('UEFA Champions League').props.style);
+
+    expect(getByTestId('standings.rankRule.toast').props.pointerEvents).toBe('none');
+    expect(toastTextStyle.color).toBe(baseTheme.colors.white);
+    expect(onRowPress).not.toHaveBeenCalled();
   });
 
   it('shows extra headers when viewMode is "full"', () => {

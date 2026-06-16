@@ -5,6 +5,7 @@
 import { ThemeProvider } from '@shopify/restyle';
 import { fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
+import { StyleSheet } from 'react-native';
 
 import { baseTheme } from '@/core/theme/theme';
 
@@ -117,6 +118,46 @@ describe('PreMatchCompareScreen', () => {
     expect(getByText('Possesso Palla')).toBeTruthy();
     expect(getByText('Partita')).toBeTruthy();
     expect(getByLabelText("Possesso Palla attesi nell'incontro: 100.0%")).toBeTruthy();
+  });
+
+  it('keeps team labels centered with their expected rings', () => {
+    mockIsEnabled.mockReturnValue(true);
+    mockUseCompareStatsQuery.mockReturnValue({
+      data: null,
+      isLoading: false,
+      isFetching: false,
+      error: null,
+      refetch: jest.fn(),
+    });
+    mockUsePreMatchCompare.mockReturnValue({
+      loading: false,
+      errorMessage: null,
+      statCards: [],
+      possessionCard: { title: 'Possesso Palla', homeValue: 83.8, awayValue: 16.2 },
+      onChangeFilter: jest.fn(),
+      isEmpty: false,
+    });
+
+    const { getByTestId, getByText } = renderWithTheme(
+      <PreMatchCompareScreen
+        {...baseProps}
+        homeTeam={{ name: 'FC Barcelona', logo: 'http://home' }}
+        awayTeam={{ name: 'Paris Saint Germain', logo: 'http://away' }}
+      />,
+    );
+
+    const homeSlotStyle = StyleSheet.flatten(
+      getByTestId('match.compare.expected.homeSlot').props.style,
+    );
+    const awaySlotStyle = StyleSheet.flatten(
+      getByTestId('match.compare.expected.awaySlot').props.style,
+    );
+
+    expect(getByText('Paris Saint Germain')).toBeTruthy();
+    expect(homeSlotStyle.alignItems).toBe('center');
+    expect(awaySlotStyle.alignItems).toBe('center');
+    expect(homeSlotStyle.flex).toBe(1);
+    expect(awaySlotStyle.flex).toBe(1);
   });
 
   it('renders loading state', () => {

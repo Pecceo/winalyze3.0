@@ -67,12 +67,8 @@ export function PlayerStatisticsTabScreen({
     isGoalkeeper: isGK,
     competitionScope,
   });
-  const eliteCount =
-    highlightedKeys instanceof Set
-      ? highlightedKeys.size
-      : Array.isArray(highlightedKeys)
-        ? highlightedKeys.length
-        : 0;
+  const highlightedKeysCount = highlightedKeys.size;
+  const eliteCount = highlightedKeysCount;
   const styles = StyleSheet.create({
     container: { backgroundColor: theme.colors.transparent, flex: 1 },
     content: {
@@ -86,11 +82,7 @@ export function PlayerStatisticsTabScreen({
     return {
       metrics: {
         filter,
-        highlightedKeysCount: Array.isArray(highlightedKeys)
-          ? highlightedKeys.length
-          : highlightedKeys instanceof Set
-            ? highlightedKeys.size
-            : 0,
+        highlightedKeysCount,
         isGoalkeeper: isGK,
         per90,
         scopeKey: competitionScope?.cacheKey ?? 'all:none',
@@ -98,7 +90,7 @@ export function PlayerStatisticsTabScreen({
       },
       status,
     } as const;
-  }, [competitionScope?.cacheKey, filter, highlightedKeys, isGK, per90, query.isError, row]);
+  }, [competitionScope?.cacheKey, filter, highlightedKeysCount, isGK, per90, query.isError, row]);
 
   usePlayerPerfOpen({
     analyticsEvent: 'Player.Statistics.Perf.Open',

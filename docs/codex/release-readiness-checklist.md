@@ -1,6 +1,6 @@
 # Release Readiness Checklist
 
-Ultimo aggiornamento: 2026-06-16
+Ultimo aggiornamento: 2026-06-23
 
 Questa checklist raccoglie i passaggi operativi per preparare WinAlyze alla prima pubblicazione con Expo EAS e Sentry.
 
@@ -119,6 +119,23 @@ Aggiornamento iOS verificato il 2026-06-16:
 - Build iOS caricata: `1.0.0 (5)`.
 - IPA: `https://expo.dev/artifacts/eas/vIezTLLouCMNM6QJZCHHa5RS0n0JXd5FGJnWoXbFhh0.ipa`.
 - iOS submission `c0d579a3-0cdf-4937-bcab-3b1503139cb0` completata con successo via EAS Submit.
+- Apple sta elaborando la build; App Store Connect inviera' una email quando il processing sara' finito.
+- Link TestFlight: `https://appstoreconnect.apple.com/apps/6776729655/testflight/ios`.
+
+Aggiornamento iOS verificato il 2026-06-23:
+
+- Controlli pre-build completati con successo:
+  - `npm run typecheck`
+  - `npm run lint`
+  - `npx expo install --check`
+  - `npm test -- --runInBand`
+  - `npx expo config --type public --json`
+- Commit buildato: `825b1582b85e71eb4e8195d2463d3fa8c13cc03b` (`Fix player statistics highlight count typing`).
+- iOS build EAS `0ec2a76a-5b66-4383-b468-59055bd9f403` completata con successo.
+- Build iOS caricata: `1.0.0 (6)`.
+- IPA: `https://expo.dev/artifacts/eas/6vo9Cseb6gHJCFoII0Uk6Jvoe413V0cnoAEwd9iZQSg.ipa`.
+- I primi submit sono stati bloccati da Apple per accordo mancante/scaduto (`FORBIDDEN.REQUIRED_AGREEMENTS_MISSING_OR_EXPIRED`); l'accordo e' stato accettato e il retry successivo e' riuscito.
+- iOS submission `aac3c11e-8c4f-4fe7-a9bd-786722ebcc0b` completata con successo via EAS Submit.
 - Apple sta elaborando la build; App Store Connect inviera' una email quando il processing sara' finito.
 - Link TestFlight: `https://appstoreconnect.apple.com/apps/6776729655/testflight/ios`.
 

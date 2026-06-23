@@ -5,7 +5,7 @@
 import { BlurView } from 'expo-blur';
 import { Image } from 'expo-image';
 import { X } from 'lucide-react-native';
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { t } from '@/core/i18n';
@@ -14,6 +14,7 @@ import { Text, useAppTheme } from '@/core/theme';
 import { pf } from '../i18n/register';
 import type { PlayerStatsMatchRow } from '../services/getPlayerMatchStats';
 import type { TPlayerFormMatch } from '../services/schemas';
+import { withAlpha } from '../utils/color';
 
 type Props = {
   open: boolean;
@@ -21,10 +22,12 @@ type Props = {
   loading: boolean;
   data: PlayerStatsMatchRow | null;
   error: string | null;
+  onRetry?: () => void;
   onClose: () => void;
 };
 
 type StatEntry = [string, number | string | boolean | null];
+type StatGroup = 'summary' | 'attack' | 'passing' | 'defense' | 'discipline';
 
 const SKIP_KEYS = new Set([
   'fixture_id',
@@ -183,14 +186,67 @@ const PRIMARY_ORDER = [
 
 const PRIMARY_ORDER_INDEX = new Map(PRIMARY_ORDER.map((key, index) => [key, index]));
 
-function withOpacity(color: string, opacity: number) {
-  const hex = color.replace('#', '');
-  if (!/^[0-9a-fA-F]{6}$/.test(hex)) return color;
-  const r = parseInt(hex.slice(0, 2), 16);
-  const g = parseInt(hex.slice(2, 4), 16);
-  const b = parseInt(hex.slice(4, 6), 16);
-  return `rgba(${r}, ${g}, ${b}, ${opacity})`;
-}
+const GROUPS: Array<{ key: StatGroup; labelKey: string; fallback: string }> = [
+  { key: 'summary', labelKey: 'modal.tabs.summary', fallback: 'Sintesi' },
+  { key: 'attack', labelKey: 'modal.tabs.attack', fallback: 'Attacco' },
+  { key: 'passing', labelKey: 'modal.tabs.passing', fallback: 'Passaggi' },
+  { key: 'defense', labelKey: 'modal.tabs.defense', fallback: 'Difesa' },
+  { key: 'discipline', labelKey: 'modal.tabs.discipline', fallback: 'Disciplina' },
+];
+
+const STAT_GROUP_BY_KEY: Partial<Record<string, Exclude<StatGroup, 'summary'>>> = {
+  assists: 'attack',
+  big_chances_created: 'attack',
+  big_chances_missed: 'attack',
+  blocked_shots: 'attack',
+  goals: 'attack',
+  hit_woodwork: 'attack',
+  offsides: 'attack',
+  penalties_missed: 'attack',
+  penalties_scored: 'attack',
+  penalties_taken: 'attack',
+  shots_blocked: 'attack',
+  shots_off_target: 'attack',
+  shots_on_target: 'attack',
+  shots_total: 'attack',
+  successful_dribbles: 'attack',
+  accurate_crosses: 'passing',
+  accurate_passes: 'passing',
+  accurate_passes_percentage: 'passing',
+  backward_passes: 'passing',
+  key_passes: 'passing',
+  long_balls: 'passing',
+  long_balls_won: 'passing',
+  long_balls_won_percentage: 'passing',
+  passes: 'passing',
+  passes_in_final_third: 'passing',
+  through_balls: 'passing',
+  through_balls_won: 'passing',
+  total_crosses: 'passing',
+  aerials: 'defense',
+  aerials_lost: 'defense',
+  aerials_won: 'defense',
+  aerials_won_percentage: 'defense',
+  ball_recovery: 'defense',
+  clearances: 'defense',
+  dribbled_past: 'defense',
+  duels_lost: 'defense',
+  duels_won: 'defense',
+  duels_won_percentage: 'defense',
+  interceptions: 'defense',
+  saves: 'defense',
+  saves_inside_box: 'defense',
+  tackles: 'defense',
+  tackles_won: 'defense',
+  tackles_won_percentage: 'defense',
+  total_duels: 'defense',
+  fouls: 'discipline',
+  fouls_drawn: 'discipline',
+  injuries: 'discipline',
+  red_cards: 'discipline',
+  second_yellow_cards: 'discipline',
+  yellow_cards: 'discipline',
+};
 
 function humanizeKey(key: string) {
   return key.replace(/_/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase());
@@ -231,11 +287,49 @@ function buildEntries(data: PlayerStatsMatchRow | null): StatEntry[] {
   });
 }
 
-export function PlayerMatchStatsModal({ open, match, loading, data, error, onClose }: Props) {
+function getScoreLabel(match: TPlayerFormMatch | null) {
+  if (!match) return '-';
+  if (match.status === 'FT') return `${match.score_home ?? '-'}-${match.score_away ?? '-'}`;
+  return match.status;
+}
+
+function filterEntriesByGroup(entries: StatEntry[], group: StatGroup) {
+  if (group === 'summary') return entries;
+  return entries.filter(([key]) => STAT_GROUP_BY_KEY[key] === group);
+}
+
+function getAppearanceLabel(match: TPlayerFormMatch | null) {
+  if (!match) return null;
+  const status = match.appearance?.status;
+  if (status === 'starter') return pf('appearance.starter', 'Titolare');
+  if (status === 'substitute') return pf('appearance.substitute', 'Subentrato');
+  if (status === 'bench') return pf('appearance.bench', 'Non utilizzato');
+  if (status === 'sidelined') {
+    return match.appearance?.label ?? pf('appearance.sidelined', 'Squalificato/Infortunato');
+  }
+  if (status === 'upcoming') return pf('appearance.upcoming', 'Da giocare');
+  return null;
+}
+
+export function PlayerMatchStatsModal({
+  open,
+  match,
+  loading,
+  data,
+  error,
+  onRetry,
+  onClose,
+}: Props) {
   const theme = useAppTheme();
+  const [activeGroup, setActiveGroup] = useState<StatGroup>('summary');
 
   const entries = useMemo(() => buildEntries(data), [data]);
-  const cardBackground = withOpacity(theme.colors.surfaceElevated, 0.78);
+  const visibleEntries = useMemo(
+    () => filterEntriesByGroup(entries, activeGroup),
+    [activeGroup, entries],
+  );
+  const scoreLabel = getScoreLabel(match);
+  const appearanceLabel = getAppearanceLabel(match);
 
   const styles = useMemo(
     () =>
@@ -246,35 +340,57 @@ export function PlayerMatchStatsModal({ open, match, loading, data, error, onClo
           justifyContent: 'center',
         },
         card: {
-          backgroundColor: cardBackground,
-          borderRadius: theme.radius.md,
+          backgroundColor: theme.colors.transparent,
+          borderRadius: theme.radius.lg,
+          overflow: 'hidden',
           padding: theme.spacing.lg,
           width: '100%',
         },
         cardWrapper: {
-          maxHeight: '80%',
+          maxHeight: '82%',
           position: 'relative',
-          width: '90%',
+          width: '92%',
         },
         centered: { alignItems: 'center' },
         closeHit: {
           alignItems: 'center',
+          backgroundColor: withAlpha(theme.colors.surfaceElevated, 0.92),
+          borderColor: theme.colors.glassBorder,
+          borderRadius: theme.radius.pill,
+          borderWidth: StyleSheet.hairlineWidth,
           height: 45,
           justifyContent: 'center',
           width: 45,
         },
         closeWrap: {
           position: 'absolute',
-          right: 0,
-          top: 0,
+          right: -10,
+          top: -10,
           zIndex: 3,
         },
         emptyText: { color: theme.colors.textSecondary, marginTop: theme.spacing.sm },
+        errorButton: {
+          alignItems: 'center',
+          alignSelf: 'center',
+          backgroundColor: theme.colors.accent,
+          borderRadius: theme.radius.md,
+          marginTop: theme.spacing.md,
+          paddingHorizontal: theme.spacing.lg,
+          paddingVertical: theme.spacing.sm,
+        },
+        errorButtonText: {
+          color: theme.colors.black,
+          fontFamily: theme.fonts.semibold,
+          fontSize: theme.fontSizes.sm,
+        },
         header: {
           alignItems: 'center',
+          backgroundColor: theme.colors.transparent,
+          borderRadius: theme.radius.md,
           flexDirection: 'row',
           justifyContent: 'center',
-          marginBottom: theme.spacing.lg,
+          marginBottom: theme.spacing.sm,
+          padding: theme.spacing.sm,
         },
         headerName: {
           color: theme.colors.textPrimary,
@@ -286,13 +402,22 @@ export function PlayerMatchStatsModal({ open, match, loading, data, error, onClo
         logo: { height: 28, marginRight: theme.spacing.sm, width: 28 },
         logoFallback: {
           alignItems: 'center',
-          backgroundColor: theme.colors.border,
+          backgroundColor: theme.colors.surfaceElevated,
+          borderColor: theme.colors.border,
+          borderRadius: theme.radius.md,
+          borderWidth: StyleSheet.hairlineWidth,
           height: 28,
           justifyContent: 'center',
           marginRight: theme.spacing.sm,
           width: 28,
         },
         logoFallbackText: { color: theme.colors.textPrimary, fontWeight: '700' },
+        metaLine: {
+          color: theme.colors.textMuted,
+          fontSize: theme.fontSizes.xs,
+          marginBottom: theme.spacing.md,
+          textAlign: 'center',
+        },
         overlay: {
           ...StyleSheet.absoluteFillObject,
           backgroundColor: theme.colors.black,
@@ -300,9 +425,13 @@ export function PlayerMatchStatsModal({ open, match, loading, data, error, onClo
         },
         row: {
           alignItems: 'center',
+          backgroundColor: theme.colors.transparent,
+          borderRadius: theme.radius.md,
           flexDirection: 'row',
           justifyContent: 'space-between',
-          paddingVertical: theme.spacing.xs,
+          marginBottom: theme.spacing.sm,
+          paddingHorizontal: theme.spacing.md,
+          paddingVertical: theme.spacing.sm,
         },
         rowKey: { color: theme.colors.textSecondary, flex: 1, fontSize: theme.fontSizes.sm },
         rowValue: {
@@ -310,9 +439,39 @@ export function PlayerMatchStatsModal({ open, match, loading, data, error, onClo
           fontSize: theme.fontSizes.sm,
           fontWeight: '600',
         },
+        score: {
+          color: theme.colors.textPrimary,
+          fontFamily: theme.fonts.semibold,
+          fontSize: theme.fontSizes.md,
+          marginHorizontal: theme.spacing.sm,
+        },
+        tab: {
+          backgroundColor: theme.colors.surfaceAlt,
+          borderColor: theme.colors.border,
+          borderRadius: theme.radius.pill,
+          borderWidth: StyleSheet.hairlineWidth,
+          marginRight: theme.spacing.sm,
+          paddingHorizontal: theme.spacing.md,
+          paddingVertical: theme.spacing.xs,
+        },
+        tabSelected: {
+          backgroundColor: theme.colors.accentSoft,
+          borderColor: theme.colors.accent,
+        },
+        tabText: {
+          color: theme.colors.textSecondary,
+          fontFamily: theme.fonts.semibold,
+          fontSize: theme.fontSizes.xs,
+        },
+        tabTextSelected: {
+          color: theme.colors.textPrimary,
+        },
+        tabs: {
+          marginBottom: theme.spacing.md,
+        },
         teamBlock: { alignItems: 'center', flexDirection: 'row' },
       }) as const,
-    [cardBackground, theme],
+    [theme],
   );
 
   if (!open) return null;
@@ -338,7 +497,7 @@ export function PlayerMatchStatsModal({ open, match, loading, data, error, onClo
             accessibilityLabel={pf('modal.close', 'Chiudi')}
           >
             <View style={styles.closeHit}>
-              <X color={theme.colors.white} size={28} />
+              <X color={theme.colors.textPrimary} size={28} />
             </View>
           </Pressable>
           <View style={styles.card}>
@@ -357,7 +516,7 @@ export function PlayerMatchStatsModal({ open, match, loading, data, error, onClo
                   {home?.name ?? pf('unknownTeam', 'Sconosciuto')}
                 </Text>
               </View>
-              <Text style={styles.headerSpacer}>•</Text>
+              <Text style={styles.score}>{scoreLabel}</Text>
               <View style={styles.teamBlock}>
                 {away?.logo ? (
                   <Image source={{ uri: away.logo }} style={styles.logo} contentFit="contain" />
@@ -373,6 +532,22 @@ export function PlayerMatchStatsModal({ open, match, loading, data, error, onClo
                 </Text>
               </View>
             </View>
+            <Text style={styles.metaLine}>
+              {[
+                data?.rating !== null && data?.rating !== undefined
+                  ? `${pf('modal.stats.rating', 'Valutazione')} ${formatStatValue('rating', data.rating)}`
+                  : null,
+                data?.minutes_played !== null && data?.minutes_played !== undefined
+                  ? `${formatStatValue('minutes_played', data.minutes_played)} ${pf(
+                      'modal.minuteShort',
+                      'min',
+                    )}`
+                  : null,
+                appearanceLabel,
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            </Text>
             {loading ? (
               <View style={styles.centered}>
                 <ActivityIndicator color={theme.colors.accent} />
@@ -381,16 +556,64 @@ export function PlayerMatchStatsModal({ open, match, loading, data, error, onClo
                 </Text>
               </View>
             ) : error ? (
-              <Text style={styles.emptyText}>{pf('modal.error', 'Si è verificato un errore')}</Text>
+              <View style={styles.centered}>
+                <Text style={styles.emptyText}>
+                  {pf('modal.error', 'Si è verificato un errore')}
+                </Text>
+                {onRetry ? (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={pf('actions.retry', 'Riprova')}
+                    onPress={onRetry}
+                    style={styles.errorButton}
+                    testID="player-match-stats-retry"
+                  >
+                    <Text style={styles.errorButtonText}>{pf('actions.retry', 'Riprova')}</Text>
+                  </Pressable>
+                ) : null}
+              </View>
             ) : entries.length > 0 ? (
-              <ScrollView showsVerticalScrollIndicator={false}>
-                {entries.map(([key, value]) => (
-                  <View key={key} style={styles.row}>
-                    <Text style={styles.rowKey}>{getStatLabel(key)}</Text>
-                    <Text style={styles.rowValue}>{formatStatValue(key, value)}</Text>
-                  </View>
-                ))}
-              </ScrollView>
+              <>
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  style={styles.tabs}
+                  testID="player-match-stats-tabs"
+                >
+                  {GROUPS.map((group) => {
+                    const selected = activeGroup === group.key;
+                    return (
+                      <Pressable
+                        key={group.key}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected }}
+                        accessibilityLabel={pf(group.labelKey, group.fallback)}
+                        onPress={() => setActiveGroup(group.key)}
+                        style={[styles.tab, selected ? styles.tabSelected : null]}
+                        testID={`player-match-stats-tab-${group.key}`}
+                      >
+                        <Text style={[styles.tabText, selected ? styles.tabTextSelected : null]}>
+                          {pf(group.labelKey, group.fallback).toUpperCase()}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </ScrollView>
+                {visibleEntries.length > 0 ? (
+                  <ScrollView showsVerticalScrollIndicator={false}>
+                    {visibleEntries.map(([key, value]) => (
+                      <View key={key} style={styles.row}>
+                        <Text style={styles.rowKey}>{getStatLabel(key)}</Text>
+                        <Text style={styles.rowValue}>{formatStatValue(key, value)}</Text>
+                      </View>
+                    ))}
+                  </ScrollView>
+                ) : (
+                  <Text style={styles.emptyText}>
+                    {pf('modal.emptyGroup', 'Nessuna statistica in questa sezione')}
+                  </Text>
+                )}
+              </>
             ) : (
               <Text style={styles.emptyText}>
                 {pf('modal.empty', 'Nessuna statistica disponibile')}

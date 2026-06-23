@@ -29,7 +29,16 @@
     "cards": "Cartellini",
     "saves": "Parate",
     "cleanSheets": "Clean sheet",
-    "starts": "Titolare"
+    "starts": "Titolare",
+    "ratingLabel": "Voto medio"
+  },
+  "ratingTier": {
+    "excellent": "Eccellente",
+    "veryGood": "Ottimo",
+    "good": "Buono",
+    "fair": "Sufficiente",
+    "poor": "Insufficiente",
+    "none": "N/D"
   },
   "superpowers": {
     "title": "Superpoteri",
@@ -37,18 +46,26 @@
     "empty": "Nessun superpotere",
     "loading": "Sto analizzando i superpoteri…",
     "selectCompetition": "Seleziona una competizione per vedere ranking nel campionato e nei Top 5 d’Europa",
+    "inLeague": "in {{league}}",
+    "europe": "{{rank}}° in Europa",
     "templates": {
       "league": "{{rank}} per {{stat}}, come {{role}}",
       "leagueEurope": "{{rank}} per {{stat}}, {{euroRank}} nei Top 5 d'Europa, come {{role}}"
     }
   },
   "positions": {
+    "title": "Rating per posizione",
     "attack": "ATTACCO",
     "defense": "DIFESA",
     "countOne": "{{count}} posizione giocata",
     "countMany": "{{count}} posizioni giocate",
     "error": "Impossibile caricare rating",
-    "legend": "Valutazione media (partite)"
+    "legend": "Valutazione media (partite)",
+    "legendLow": "Scarso",
+    "legendHigh": "Top",
+    "games": "{{count}} gare",
+    "gamesOne": "{{count}} gara",
+    "mostPlayed": "Più giocata"
   },
   "pros": "PRO",
   "cons": "CONTRO",

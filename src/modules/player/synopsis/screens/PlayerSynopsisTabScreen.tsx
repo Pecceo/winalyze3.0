@@ -278,7 +278,7 @@ export function PlayerSynopsisTabScreen({
             stats={null}
             overview={null}
             isGoalkeeper={isGoalkeeper}
-            seasonName={seasonName}
+            seasonName={seasonName ?? null}
             starts={startsFromLineups}
             isLoading
           />
@@ -321,7 +321,7 @@ export function PlayerSynopsisTabScreen({
           stats={seasonStats.data ?? null}
           overview={overviewRow ?? null}
           isGoalkeeper={isGoalkeeper}
-          seasonName={seasonName}
+          seasonName={seasonName ?? null}
           starts={startsFromLineups}
           isLoading={seasonStats.isLoading}
         />

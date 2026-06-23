@@ -22,6 +22,7 @@ jest.mock('../hooks/usePlayerStatistics', () => ({
 jest.mock('../hooks/usePlayerStatHighlights', () => ({
   usePlayerStatHighlights: jest.fn(() => ({
     highlightedKeys: new Set(),
+    highlightRanks: new Map(),
     isLoading: false,
   })),
 }));

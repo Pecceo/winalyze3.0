@@ -1,10 +1,10 @@
 // File: src/modules/player/statistics/components/FiltersToggle.tsx
-// Descrizione: Toggle filtro (all/home/away) per la tab Statistiche giocatore.
-// Responsabilità: Gestire la selezione del filtro e renderizzare le opzioni localizzate.
+// Descrizione: Controllo segmentato del filtro partite (all/home/away) per la tab Statistiche giocatore.
+// Responsabilità: Gestire la selezione del filtro con un segmented pill localizzato.
 // Utilizzo: Usato dallo screen PlayerStatisticsTabScreen.
 
 import React, { useMemo } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import type { TextStyle, ViewStyle } from 'react-native';
 
 import { Text, useAppTheme } from '@/core/theme';
@@ -28,37 +28,36 @@ export function FiltersToggle({
   const theme = useAppTheme();
   const styles = useMemo(() => {
     const next: {
-      button: ViewStyle;
-      buttonActive: ViewStyle;
       label: TextStyle;
       labelActive: TextStyle;
       root: ViewStyle;
+      segment: ViewStyle;
+      segmentActive: ViewStyle;
     } = {
-      button: {
-        alignItems: 'center',
-        flex: 1,
-        paddingBottom: theme.spacing.xs,
-        paddingTop: theme.spacing.sm,
-      },
-      buttonActive: {
-        borderBottomColor: theme.colors.textPrimary,
-        borderBottomWidth: 2,
-      },
       label: {
         color: theme.colors.textSecondary,
         fontFamily: theme.fonts.semibold,
-        fontSize: theme.fontSizes.sm,
+        fontSize: theme.fontSizes.xs,
         letterSpacing: 0.6,
       },
-      labelActive: { color: theme.colors.textPrimary },
+      labelActive: { color: theme.colors.accentContrast },
       root: {
         alignSelf: 'stretch',
+        backgroundColor: theme.colors.surfaceAlt,
+        borderColor: theme.colors.border,
+        borderRadius: theme.radius.pill,
+        borderWidth: StyleSheet.hairlineWidth,
         flexDirection: 'row',
-        gap: theme.spacing.md,
-        justifyContent: 'center',
-        marginBottom: theme.spacing.lg,
-        width: '100%',
+        marginBottom: theme.spacing.md,
+        padding: 3,
       },
+      segment: {
+        alignItems: 'center',
+        borderRadius: theme.radius.pill,
+        flex: 1,
+        paddingVertical: theme.spacing.sm,
+      },
+      segmentActive: { backgroundColor: theme.colors.accent },
     };
 
     return next;
@@ -75,7 +74,7 @@ export function FiltersToggle({
             accessibilityState={{ selected }}
             accessibilityLabel={ps(f.i18nKey, f.label)}
             onPress={() => onChange(f.key)}
-            style={[styles.button, selected ? styles.buttonActive : null]}
+            style={[styles.segment, selected ? styles.segmentActive : null]}
           >
             <Text style={[styles.label, selected ? styles.labelActive : null]}>
               {ps(f.i18nKey, f.label).toUpperCase()}

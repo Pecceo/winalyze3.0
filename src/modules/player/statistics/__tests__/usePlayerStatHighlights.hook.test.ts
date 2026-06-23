@@ -60,6 +60,7 @@ describe('usePlayerStatHighlights', () => {
     );
 
     expect(result.current.highlightedKeys.size).toBe(0);
+    expect(result.current.highlightRanks.size).toBe(0);
   });
 
   it('highlights fields when player is in top 20', async () => {
@@ -88,6 +89,10 @@ describe('usePlayerStatHighlights', () => {
       p_is_goalkeeper: false,
       p_top_limit: 20,
     });
+
+    expect(result.current.highlightRanks.size).toBe(expected.size);
+    const firstKey = [...expected][0];
+    expect(result.current.highlightRanks.get(firstKey)).toBe(1);
   });
 
   it('disables highlights in all-competitions scope', async () => {

@@ -13,6 +13,20 @@
   "toggle": {
     "avg": "Promedio"
   },
+  "summary": {
+    "title": "Estadísticas",
+    "rating": "Nota",
+    "goals": "Goles",
+    "assists": "Asistencias",
+    "minutes": "Min"
+  },
+  "elite": {
+    "sectionCount": "{{count}} Top 20",
+    "summaryCount": "{{count}} métricas en el Top 20 de la liga",
+    "summaryCountOne": "{{count}} métrica en el Top 20 de la liga",
+    "summaryNone": "Ninguna métrica en el Top 20 de la liga",
+    "legend": "#N = posición en el Top 20 de la liga"
+  },
   "suggest": {
     "filter": "Cambiar filtro",
     "per90": "Desactivar per90"

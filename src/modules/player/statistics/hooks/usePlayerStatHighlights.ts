@@ -17,6 +17,11 @@ const TOP_LIMIT = 20;
 
 type RankField = { key: keyof PlayerStatsRow; direction: 'higher' | 'lower' };
 
+type HighlightResult = {
+  keys: Set<keyof PlayerStatsRow>;
+  ranks: Map<keyof PlayerStatsRow, number>;
+};
+
 type RpcResponse = {
   data: unknown;
   error: unknown;
@@ -40,12 +45,12 @@ async function fetchHighlightFields(params: {
   fields: RankField[];
   signal?: AbortSignal;
   client?: SupabaseClientType;
-}): Promise<Set<keyof PlayerStatsRow>> {
+}): Promise<HighlightResult> {
   const { playerId, leagueId, seasonId, filter, per90, fields, signal, client } = params;
   const supabase = client ?? getSupabaseClient();
-  if (!supabase) return new Set();
+  if (!supabase) return { keys: new Set(), ranks: new Map() };
 
-  if (signal?.aborted) return new Set();
+  if (signal?.aborted) return { keys: new Set(), ranks: new Map() };
 
   const rpcClient = resolveRpcClient(supabase);
   if (!rpcClient) {
@@ -62,7 +67,7 @@ async function fetchHighlightFields(params: {
     p_top_limit: TOP_LIMIT,
   });
 
-  if (signal?.aborted) return new Set();
+  if (signal?.aborted) return { keys: new Set(), ranks: new Map() };
 
   if (error) {
     const mapped = mapSupabaseError(error as { code?: string; message?: string } | null);
@@ -78,14 +83,20 @@ async function fetchHighlightFields(params: {
 
   const requested = new Set(fields.map((field) => String(field.key)));
   const highlighted = new Set<keyof PlayerStatsRow>();
+  const ranks = new Map<keyof PlayerStatsRow, number>();
   parsed.data.forEach((fact) => {
     if (fact.player_id !== String(playerId)) return;
     if (fact.rank > TOP_LIMIT) return;
     if (!requested.has(fact.metric_key)) return;
-    highlighted.add(fact.metric_key as keyof PlayerStatsRow);
+    const key = fact.metric_key as keyof PlayerStatsRow;
+    highlighted.add(key);
+    const existing = ranks.get(key);
+    if (existing === undefined || fact.rank < existing) {
+      ranks.set(key, fact.rank);
+    }
   });
 
-  return highlighted;
+  return { keys: highlighted, ranks };
 }
 
 export function usePlayerStatHighlights(params: {
@@ -151,7 +162,8 @@ export function usePlayerStatHighlights(params: {
   });
 
   return {
-    highlightedKeys: query.data ?? new Set<keyof PlayerStatsRow>(),
+    highlightedKeys: query.data?.keys ?? new Set<keyof PlayerStatsRow>(),
+    highlightRanks: query.data?.ranks ?? new Map<keyof PlayerStatsRow, number>(),
     isLoading: canHighlightByScope ? query.isPending : false,
   } as const;
 }

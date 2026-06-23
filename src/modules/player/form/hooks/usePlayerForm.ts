@@ -14,22 +14,30 @@ export function usePlayerForm({
   teamId,
   competitionScope,
   filterRecentWeeks,
+  limitCount,
+  enabled = true,
 }: {
   playerId: string | number;
   teamId?: string | number | null | undefined;
   competitionScope?: PlayerCompetitionScope | undefined;
   /** Opzionale: filtra i match alle ultime N settimane (UX: "nessun dato recente"). */
   filterRecentWeeks?: number;
+  /** Opzionale: limita il read model SQL alle ultime N partite finite. */
+  limitCount?: number | null;
+  enabled?: boolean;
 }) {
   const scopeKey = competitionScope?.cacheKey ?? 'all:none';
+  const hasPlayer = playerId !== null && playerId !== undefined && playerId !== '';
+  const hasTeam = teamId !== null && teamId !== undefined && teamId !== '';
   const q = useQuery<TPlayerFormMatch[], Error>({
-    queryKey: queryKeys.player.form.matches(playerId, teamId ?? null, scopeKey),
+    queryKey: queryKeys.player.form.matches(playerId, teamId ?? null, scopeKey, limitCount ?? null),
     queryFn: async (ctx: unknown) => {
       const signal = (ctx as { signal?: AbortSignal }).signal;
       const data = await getPlayerFormMatches({
         playerId,
         teamId: teamId ?? null,
         competitionScope,
+        ...(limitCount !== undefined ? { limitCount } : {}),
         ...(signal ? { signal } : {}),
       });
       return data;
@@ -39,7 +47,7 @@ export function usePlayerForm({
     // Retry leggero per robustezza su reti instabili
     retry: 1,
     retryDelay: 1000,
-    enabled: !!playerId,
+    enabled: enabled && hasPlayer && hasTeam,
     refetchOnWindowFocus: false,
     refetchOnReconnect: true,
     // Ordina i match per data decrescente e filtra alle ultime N settimane se richiesto

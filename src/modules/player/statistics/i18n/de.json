@@ -13,6 +13,20 @@
   "toggle": {
     "avg": "Durchschnitt"
   },
+  "summary": {
+    "title": "Statistiken",
+    "rating": "Note",
+    "goals": "Tore",
+    "assists": "Vorlagen",
+    "minutes": "Min"
+  },
+  "elite": {
+    "sectionCount": "{{count}} Top 20",
+    "summaryCount": "{{count}} Werte in den Top 20 der Liga",
+    "summaryCountOne": "{{count}} Wert in den Top 20 der Liga",
+    "summaryNone": "Keine Werte in den Top 20 der Liga",
+    "legend": "#N = Platzierung in den Top 20 der Liga"
+  },
   "suggest": {
     "filter": "Filter ändern",
     "per90": "Pro 90 Min deaktivieren"

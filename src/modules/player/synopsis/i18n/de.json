@@ -29,7 +29,16 @@
     "cards": "Karten",
     "saves": "Paraden",
     "cleanSheets": "Zu null",
-    "starts": "Startelf"
+    "starts": "Startelf",
+    "ratingLabel": "Schnittnote"
+  },
+  "ratingTier": {
+    "excellent": "Herausragend",
+    "veryGood": "Sehr gut",
+    "good": "Gut",
+    "fair": "Ausreichend",
+    "poor": "Ungenügend",
+    "none": "k.A."
   },
   "superpowers": {
     "title": "Superkräfte",
@@ -37,18 +46,26 @@
     "empty": "Keine Superkräfte",
     "loading": "Superkräfte werden analysiert…",
     "selectCompetition": "Wähle einen Wettbewerb, um Liga- und Top-5-Europa-Rankings zu sehen",
+    "inLeague": "in {{league}}",
+    "europe": "{{rank}}° in Europa",
     "templates": {
       "league": "{{rank}} bei {{stat}}, als {{role}}",
       "leagueEurope": "{{rank}} bei {{stat}}, {{euroRank}} in Europas Top 5 Ligen, als {{role}}"
     }
   },
   "positions": {
+    "title": "Bewertung nach Position",
     "attack": "ANGRIFF",
     "defense": "VERTEIDIGUNG",
     "countOne": "{{count}} gespielte Position",
     "countMany": "{{count}} gespielte Positionen",
     "error": "Bewertungen konnten nicht geladen werden",
-    "legend": "Durchschnittliche Bewertung (Spiele)"
+    "legend": "Durchschnittliche Bewertung (Spiele)",
+    "legendLow": "Schwach",
+    "legendHigh": "Top",
+    "games": "{{count}} Spiele",
+    "gamesOne": "{{count}} Spiel",
+    "mostPlayed": "Meistgespielt"
   },
   "pros": "PRO",
   "cons": "CONTRA",

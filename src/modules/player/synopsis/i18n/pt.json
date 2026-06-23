@@ -29,7 +29,16 @@
     "cards": "Cartões",
     "saves": "Defesas",
     "cleanSheets": "Clean sheets",
-    "starts": "Titular"
+    "starts": "Titular",
+    "ratingLabel": "Avaliação média"
+  },
+  "ratingTier": {
+    "excellent": "Excelente",
+    "veryGood": "Muito bom",
+    "good": "Bom",
+    "fair": "Suficiente",
+    "poor": "Insuficiente",
+    "none": "N/D"
   },
   "superpowers": {
     "title": "Pontos fortes",
@@ -37,18 +46,26 @@
     "empty": "Sem pontos fortes",
     "loading": "A analisar pontos fortes…",
     "selectCompetition": "Selecione uma competição para ver rankings da liga e Top 5 da Europa",
+    "inLeague": "em {{league}}",
+    "europe": "{{rank}}° na Europa",
     "templates": {
       "league": "{{rank}} em {{stat}}, como {{role}}",
       "leagueEurope": "{{rank}} em {{stat}}, {{euroRank}} nas 5 principais ligas da Europa, como {{role}}"
     }
   },
   "positions": {
+    "title": "Avaliação por posição",
     "attack": "ATAQUE",
     "defense": "DEFESA",
     "countOne": "{{count}} posição jogada",
     "countMany": "{{count}} posições jogadas",
     "error": "Não foi possível carregar avaliações",
-    "legend": "Avaliação média (jogos)"
+    "legend": "Avaliação média (jogos)",
+    "legendLow": "Fraco",
+    "legendHigh": "Top",
+    "games": "{{count}} jogos",
+    "gamesOne": "{{count}} jogo",
+    "mostPlayed": "Mais jogada"
   },
   "pros": "PRÓS",
   "cons": "CONTRAS",

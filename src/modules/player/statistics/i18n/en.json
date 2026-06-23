@@ -13,6 +13,20 @@
   "toggle": {
     "avg": "Average"
   },
+  "summary": {
+    "title": "Statistics",
+    "rating": "Rating",
+    "goals": "Goals",
+    "assists": "Assists",
+    "minutes": "Min"
+  },
+  "elite": {
+    "sectionCount": "{{count}} Top 20",
+    "summaryCount": "{{count}} metrics in the league Top 20",
+    "summaryCountOne": "{{count}} metric in the league Top 20",
+    "summaryNone": "No metrics in the league Top 20",
+    "legend": "#N = ranking in the league Top 20"
+  },
   "suggest": {
     "filter": "Change filter",
     "per90": "Disable per90"

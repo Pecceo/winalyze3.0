@@ -18,6 +18,7 @@ const SCOPE = 'Player.Statistics' as const;
 import { FiltersToggle } from '../components/FiltersToggle';
 import { LoadingState } from '../components/LoadingState';
 import { Per90Toggle } from '../components/Per90Toggle';
+import { StatsScoreboard } from '../components/StatsScoreboard';
 import { StatsTable } from '../components/StatsTable';
 import { usePlayerStatHighlights } from '../hooks/usePlayerStatHighlights';
 import { usePlayerStatistics } from '../hooks/usePlayerStatistics';
@@ -58,7 +59,7 @@ export function PlayerStatisticsTabScreen({
 
   const isGK = playerPositionName === 'Goalkeeper';
   const theme = useAppTheme();
-  const { highlightedKeys } = usePlayerStatHighlights({
+  const { highlightedKeys, highlightRanks } = usePlayerStatHighlights({
     playerId,
     row,
     filter,
@@ -66,6 +67,12 @@ export function PlayerStatisticsTabScreen({
     isGoalkeeper: isGK,
     competitionScope,
   });
+  const eliteCount =
+    highlightedKeys instanceof Set
+      ? highlightedKeys.size
+      : Array.isArray(highlightedKeys)
+        ? highlightedKeys.length
+        : 0;
   const styles = StyleSheet.create({
     container: { backgroundColor: theme.colors.transparent, flex: 1 },
     content: {
@@ -147,6 +154,12 @@ export function PlayerStatisticsTabScreen({
         showsVerticalScrollIndicator={false}
         testID="screen.player.statistics"
       >
+        <StatsScoreboard
+          row={row as NonNullable<typeof row>}
+          suffix={suffix as Suffix}
+          isGoalkeeper={isGK}
+          eliteCount={eliteCount}
+        />
         <FiltersToggle value={filter} onChange={actions.setFilter} />
         <Per90Toggle value={per90} onChange={actions.togglePer90} />
         <StatsTable
@@ -154,6 +167,7 @@ export function PlayerStatisticsTabScreen({
           suffix={suffix as Suffix}
           isGoalkeeper={isGK}
           highlightedKeys={highlightedKeys}
+          highlightRanks={highlightRanks}
         />
       </ScrollView>
     </QueryState>

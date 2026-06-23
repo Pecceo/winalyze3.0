@@ -5,6 +5,8 @@
 **Modulo:** `src/modules/player/statistics`  
 **Scopo:** mostrare le **statistiche** di un giocatore con filtro **all/home/away** e toggle **avg vs per90**, gestendo stati UI (loading/error/empty) e fetch dati via **TanStack Query** con caching e prefetch.
 
+> **Redesign bold/sportivo:** in cima uno **scoreboard** di sintesi (voto colorato + gol/assist/minuti + conteggio metriche Top 20), controlli **segmentati** (filtro + per90), e una tabella a **sezioni-card** con **badge `#rank`** (Top 20 del campionato) e **barre** per le percentuali. Sistema di card condiviso `StatsCard`.
+
 Cosa offre, in breve:
 
 - Una screen pronta: `PlayerStatisticsTabScreen`.
@@ -15,9 +17,10 @@ Cosa offre, in breve:
   - prefetch delle varianti `avg`/`per90`.
 - Un service `getPlayerStats(...)` che fa fetch da **Supabase** su tabelle `player_*_stats` e, se richiesto, prova `*_per90` con **fallback** su avg.
 - Componenti UI:
-  - `FiltersToggle`, `Per90Toggle`
-  - `StatsTable`
-  - `LoadingState`, `ErrorView`, `EmptyState`.
+  - `StatsScoreboard` (sintesi numeri chiave + Top 20), `StatsCard` (card coordinata)
+  - `FiltersToggle`, `Per90Toggle` (segmented control)
+  - `StatsTable` (sezioni-card, barre %, badge `#rank`, legenda)
+  - `LoadingState`; stati error/empty via `@/shared/ui/states` (`AppErrorState`/`AppEmptyState`).
 
 **Quando usarlo**
 
@@ -172,8 +175,8 @@ Riferimento: `./screens/PlayerStatisticsTabScreen.tsx`
 Riferimento: `./hooks/usePlayerStatistics.ts`
 
 - `./hooks/usePlayerStatHighlights.ts`
-  - Calcola le metriche in **Top 20** (per lega/stagione) per evidenziare i valori in verde.
-  - Usa la stessa tabella del filtro corrente e tenta `*_per90` se attivo.
+  - Calcola le metriche in **Top 20** (per lega/stagione) via RPC `get_player_rank_facts`.
+  - Ritorna `highlightedKeys: Set` (evidenza verde) **e** `highlightRanks: Map<key, number>` (posizione reale, usata per i badge `#N`).
 
 Riferimento: `./hooks/usePlayerStatHighlights.ts`
 
@@ -213,13 +216,14 @@ Riferimenti:
 - `./components/Per90Toggle.tsx`
   - switch `avg` ↔ `x90’`.
 
+- `./components/StatsScoreboard.tsx`
+  - scoreboard di sintesi (voto colorato per fascia via `utils/ratingColor`, gol/assist/minuti dal `row[suffix]`, riga "metriche in Top 20").
+- `./components/StatsCard.tsx`
+  - card coordinata condivisa (header icona + eyebrow, header opzionalmente premibile per il collapse).
 - `./components/StatsTable.tsx`
-  - costruisce sezioni (offensive/passing/duels/defense + opzionale goalkeeper).
-  - formatting:
-    - `formatNumber` con `toLocaleString`
-    - `formatPercent` con `%`
-  - evidenziazione top20 (verde) quando il giocatore rientra nei migliori della lega.
-  - sezioni collassabili, scroll delegato alla pagina.
+  - una **StatsCard per sezione** (offensive/passing/duels/defense + opzionale goalkeeper), collassabile (default chiuso), con chip "N Top 20".
+  - formatting: `formatNumber`/`formatInteger`/`formatPercent` con `toLocaleString`.
+  - righe: **barra** per le percentuali, **badge `#rank`** + valore verde per le metriche Top 20, legenda finale.
 
 - `./components/LoadingState.tsx`
   - skeleton shimmer con `react-native-reanimated`.

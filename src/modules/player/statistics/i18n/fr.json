@@ -13,6 +13,20 @@
   "toggle": {
     "avg": "Moyenne"
   },
+  "summary": {
+    "title": "Statistiques",
+    "rating": "Note",
+    "goals": "Buts",
+    "assists": "Passes déc.",
+    "minutes": "Min"
+  },
+  "elite": {
+    "sectionCount": "{{count}} Top 20",
+    "summaryCount": "{{count}} statistiques dans le Top 20 du championnat",
+    "summaryCountOne": "{{count}} statistique dans le Top 20 du championnat",
+    "summaryNone": "Aucune statistique dans le Top 20 du championnat",
+    "legend": "#N = classement dans le Top 20 du championnat"
+  },
   "suggest": {
     "filter": "Changer de filtre",
     "per90": "Désactiver par 90"

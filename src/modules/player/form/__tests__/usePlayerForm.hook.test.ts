@@ -66,4 +66,32 @@ describe('usePlayerForm', () => {
       }),
     );
   });
+
+  test('passes limitCount to service', async () => {
+    const client = new QueryClient();
+    const wrapper = ({ children }: { children: ReactNode }) =>
+      createElement(QueryClientProvider, { client }, children as ReactNode);
+
+    const { result } = renderHook(() => usePlayerForm({ playerId: 1, teamId: 2, limitCount: 5 }), {
+      wrapper,
+    });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(getPlayerFormMatches).toHaveBeenCalledWith(
+      expect.objectContaining({
+        limitCount: 5,
+      }),
+    );
+  });
+
+  test('does not fetch when disabled or missing team', () => {
+    const client = new QueryClient();
+    const wrapper = ({ children }: { children: ReactNode }) =>
+      createElement(QueryClientProvider, { client }, children as ReactNode);
+
+    renderHook(() => usePlayerForm({ playerId: 1, teamId: null, enabled: true }), { wrapper });
+    renderHook(() => usePlayerForm({ playerId: 1, teamId: 2, enabled: false }), { wrapper });
+
+    expect(getPlayerFormMatches).not.toHaveBeenCalled();
+  });
 });

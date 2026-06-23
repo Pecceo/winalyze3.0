@@ -228,6 +228,20 @@ describe('getPlayerFormMatches', () => {
     });
   });
 
+  test('passes positive limit count to rpc arguments', async () => {
+    const client = createRpcClient({ data: [], error: null });
+
+    await getPlayerFormMatches({ playerId: 123, teamId: 10, limitCount: 5, client });
+
+    expect(client.rpc).toHaveBeenCalledWith('get_player_form_matches', {
+      p_player_id: 123,
+      p_team_id: 10,
+      p_league_ids: null,
+      p_season_id: null,
+      p_limit_count: 5,
+    });
+  });
+
   test('throws on invalid rpc payload', async () => {
     const client = createRpcClient({
       data: [{ id: 'bad-row' }],

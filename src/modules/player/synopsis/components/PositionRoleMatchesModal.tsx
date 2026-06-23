@@ -41,7 +41,7 @@ export function PositionRoleMatchesModal({ open, position, onClose }: Props) {
           justifyContent: 'center',
         },
         card: {
-          backgroundColor: withOpacity(theme.colors.surfaceElevated, 0.8),
+          backgroundColor: theme.colors.transparent,
           borderRadius: theme.radius.md,
           maxHeight: '82%',
           minHeight: 320,
@@ -196,13 +196,4 @@ function formatNumber(num: number | null | undefined, fractionDigits = 2) {
   } catch {
     return String(num.toFixed?.(fractionDigits) ?? num);
   }
-}
-
-function withOpacity(color: string, opacity: number) {
-  const hex = color.replace('#', '');
-  if (!/^[0-9a-fA-F]{6}$/.test(hex)) return color;
-  const r = parseInt(hex.slice(0, 2), 16);
-  const g = parseInt(hex.slice(2, 4), 16);
-  const b = parseInt(hex.slice(4, 6), 16);
-  return `rgba(${r}, ${g}, ${b}, ${opacity})`;
 }

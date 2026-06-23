@@ -340,4 +340,12 @@ export const SuperpowerRankFactSchema = z.object({
 export const SuperpowerRankFactsSchema = z.array(SuperpowerRankFactSchema);
 export type SuperpowerRankFact = ZInfer<typeof SuperpowerRankFactSchema>;
 
-export const SuperpowerListSchema = z.array(z.string());
+export const SuperpowerItemSchema = z.object({
+  metricKey: z.string(),
+  statLabel: z.string(),
+  leagueRank: z.number().int().positive(),
+  leagueName: z.string().nullable(),
+  euroRank: z.number().int().positive().nullable(),
+});
+export type SuperpowerItem = ZInfer<typeof SuperpowerItemSchema>;
+export const SuperpowerListSchema = z.array(SuperpowerItemSchema);

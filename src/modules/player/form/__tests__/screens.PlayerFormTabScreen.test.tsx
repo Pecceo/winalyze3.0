@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react-native';
+import { fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
 
 import { PlayerFormTabScreen } from '@/modules/player/form/screens/PlayerFormTabScreen';
@@ -55,5 +55,40 @@ describe('PlayerFormTabScreen', () => {
     const { queryByText, getByText } = render(<PlayerFormTabScreen playerId="1" teamId="10" />);
     expect(queryByText('Tutte le Partite (1)')).toBeNull();
     expect(getByText('Away')).toBeTruthy();
+  });
+
+  it('supports all matches limit without showing the manual refresh button', () => {
+    mockUsePlayerForm.mockReturnValue({
+      data: [
+        {
+          id: 1,
+          date: '2025-01-01T12:00:00.000Z',
+          status: 'FT',
+          round: '1',
+          league_id: 1,
+          season_id: 2025,
+          home_team_id: 10,
+          away_team_id: 20,
+          score_home: 2,
+          score_away: 1,
+          home_team: { id: 10, name: 'Home', logo: null },
+          away_team: { id: 20, name: 'Away', logo: null },
+          rating: 7.0,
+          minutes_played: 90,
+          appearance: { status: 'starter' },
+        },
+      ],
+      isLoading: false,
+      isError: false,
+      isFetching: false,
+    });
+
+    const { getByTestId, queryByTestId } = render(<PlayerFormTabScreen playerId="1" teamId="10" />);
+
+    expect(queryByTestId('player.form.refresh')).toBeNull();
+    fireEvent.press(getByTestId('player.form.limit.all'));
+    expect(mockUsePlayerForm).toHaveBeenLastCalledWith(
+      expect.objectContaining({ limitCount: null }),
+    );
   });
 });

@@ -35,14 +35,30 @@ jest.mock('../../hooks/useTeamOverview', () => ({
         context: 'generale',
       },
     ],
+    nextMatch: null,
+    performanceEnabled: true,
     refetchAll: jest.fn(),
   }),
 }));
 
 // Mock expo-image Image to avoid RN native linking in tests
 jest.mock('expo-image', () => ({ Image: 'ExpoImageMock' }));
+jest.mock('expo-router', () => {
+  const mockRouterPush = jest.fn();
+  return {
+    mockRouterPush,
+    useRouter: () => ({ push: mockRouterPush }),
+  };
+});
 
 describe('TeamOverviewTabScreen', () => {
+  beforeEach(() => {
+    const { mockRouterPush } = jest.requireMock('expo-router') as {
+      mockRouterPush: jest.Mock;
+    };
+    mockRouterPush.mockClear();
+  });
+
   test('renders overview content', async () => {
     let tree: TestRenderer.ReactTestRenderer;
     await act(async () => {
@@ -61,5 +77,37 @@ describe('TeamOverviewTabScreen', () => {
       );
     });
     expect(tree!.toJSON()).toBeTruthy();
+  });
+
+  test('renders win-rate gauge and navigates to key player', async () => {
+    let tree: TestRenderer.ReactTestRenderer;
+    await act(async () => {
+      tree = create(
+        <ThemeProvider theme={baseTheme}>
+          <TeamOverviewTabScreen
+            teamId={'10'}
+            teamData={{ name: 'Team X' }}
+            competitionScope={{
+              mode: 'single',
+              pairs: [{ leagueId: 99, seasonId: 2024 }],
+              cacheKey: 'single:99:2024',
+            }}
+          />
+        </ThemeProvider>,
+      );
+    });
+
+    expect(
+      tree!.root.findByProps({ testID: 'team.overview.form.winRate.value' }).props.children,
+    ).toBe('33%');
+
+    await act(async () => {
+      tree!.root.findByProps({ testID: 'team.overview.leader.goals.1' }).props.onPress();
+    });
+
+    const { mockRouterPush } = jest.requireMock('expo-router') as {
+      mockRouterPush: jest.Mock;
+    };
+    expect(mockRouterPush).toHaveBeenCalledWith('/player/1');
   });
 });

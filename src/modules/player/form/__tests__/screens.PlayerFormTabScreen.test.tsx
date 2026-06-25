@@ -52,8 +52,13 @@ describe('PlayerFormTabScreen', () => {
       isLoading: false,
       isError: false,
     });
-    const { queryByText, getByText } = render(<PlayerFormTabScreen playerId="1" teamId="10" />);
+    const { queryByTestId, queryByText, getByText } = render(
+      <PlayerFormTabScreen playerId="1" teamId="10" />,
+    );
     expect(queryByText('Tutte le Partite (1)')).toBeNull();
+    expect(getByText('Tutte')).toBeTruthy();
+    expect(getByText('TUTTE')).toBeTruthy();
+    expect(queryByTestId('player.form.filter.absent')).toBeNull();
     expect(getByText('Away')).toBeTruthy();
   });
 
@@ -83,10 +88,13 @@ describe('PlayerFormTabScreen', () => {
       isFetching: false,
     });
 
-    const { getByTestId, queryByTestId } = render(<PlayerFormTabScreen playerId="1" teamId="10" />);
+    const { getByTestId, getByText, queryByTestId } = render(
+      <PlayerFormTabScreen playerId="1" teamId="10" />,
+    );
 
     expect(queryByTestId('player.form.refresh')).toBeNull();
     fireEvent.press(getByTestId('player.form.limit.all'));
+    expect(getByText('Forma · tutte')).toBeTruthy();
     expect(mockUsePlayerForm).toHaveBeenLastCalledWith(
       expect.objectContaining({ limitCount: null }),
     );

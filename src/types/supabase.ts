@@ -6151,6 +6151,28 @@ export type Database = {
           used_season_fallback: boolean | null;
         }[];
       };
+      get_team_shot_heatmap_coordinates: {
+        Args: {
+          p_direction?: string;
+          p_league_ids?: number[] | null;
+          p_scope_mode?: string;
+          p_single_league_id?: number | null;
+          p_single_season_id?: number | null;
+          p_team_id: number;
+        };
+        Returns: {
+          fixture_id: number;
+          is_against: boolean;
+          league_id: number | null;
+          playercoordinates_x: number;
+          playercoordinates_y: number;
+          season_id: number | null;
+          shooting_team_id: number;
+          shot_id: number;
+          shottype: string;
+          used_season_fallback: boolean;
+        }[];
+      };
       get_team_ideal_formation: {
         Args: {
           p_league_ids?: number[] | null;

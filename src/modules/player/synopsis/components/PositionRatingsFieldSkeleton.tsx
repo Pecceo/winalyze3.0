@@ -31,14 +31,6 @@ export function PositionRatingsFieldSkeleton() {
       marginBottom: theme.spacing.sm,
       width: 70,
     },
-    legendSkel: {
-      alignSelf: 'center',
-      backgroundColor: theme.colors.surfaceAlt,
-      borderRadius: theme.radius.pill,
-      height: 8,
-      marginTop: theme.spacing.md,
-      width: '70%',
-    },
   });
   return (
     <SynopsisCard
@@ -48,7 +40,6 @@ export function PositionRatingsFieldSkeleton() {
     >
       <View style={styles.labelSkel} />
       <View style={styles.field} />
-      <View style={styles.legendSkel} />
     </SynopsisCard>
   );
 }

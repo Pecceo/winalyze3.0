@@ -32,42 +32,6 @@ interface Props {
 
 const DEFAULT_LIMIT_COUNT: PlayerFormLimitOption = 10;
 
-function buildScopeLabel(competitionScope?: PlayerCompetitionScope) {
-  if (!competitionScope || competitionScope.mode === 'all') {
-    return pf('scope.all', 'Tutte le competizioni');
-  }
-
-  const selected = competitionScope.pairs[0];
-  if (!selected) return pf('scope.all', 'Tutte le competizioni');
-
-  if (selected.seasonId) {
-    return pf('scope.singleWithSeason', 'Competizione {{leagueId}} · Stagione {{seasonId}}', {
-      leagueId: selected.leagueId,
-      seasonId: selected.seasonId,
-    });
-  }
-
-  return pf('scope.single', 'Competizione {{leagueId}}', { leagueId: selected.leagueId });
-}
-
-function buildSummary(matches: TPlayerFormMatch[]) {
-  const ratings = matches
-    .map((match) => match.rating)
-    .filter((rating): rating is number => typeof rating === 'number' && Number.isFinite(rating));
-  const averageRating =
-    ratings.length > 0
-      ? ratings.reduce((total, rating) => total + rating, 0) / ratings.length
-      : null;
-
-  return {
-    averageRating,
-    starterCount: matches.filter((match) => match.appearance.status === 'starter').length,
-    substituteCount: matches.filter((match) => match.appearance.status === 'substitute').length,
-    absentCount: matches.filter((match) => ['bench', 'sidelined'].includes(match.appearance.status))
-      .length,
-  };
-}
-
 function matchesAppearanceFilter(
   match: TPlayerFormMatch,
   appearanceFilter: PlayerFormAppearanceFilter,
@@ -77,8 +41,6 @@ function matchesAppearanceFilter(
       return match.appearance.status === 'starter' || match.appearance.status === 'substitute';
     case 'starter':
       return match.appearance.status === 'starter';
-    case 'absent':
-      return match.appearance.status === 'bench' || match.appearance.status === 'sidelined';
     case 'all':
     default:
       return true;
@@ -122,8 +84,6 @@ export function PlayerFormTabScreen({ playerId, teamId, competitionScope }: Prop
     () => matches.filter((match) => matchesAppearanceFilter(match, appearanceFilter)),
     [appearanceFilter, matches],
   );
-  const summary = useMemo(() => buildSummary(matches), [matches]);
-  const scopeLabel = useMemo(() => buildScopeLabel(competitionScope), [competitionScope]);
 
   useEffect(() => {
     if (data) {
@@ -212,13 +172,14 @@ export function PlayerFormTabScreen({ playerId, teamId, competitionScope }: Prop
   const header = useMemo(
     () => (
       <FormHeader
-        scopeLabel={scopeLabel}
+        matches={visibleMatches}
+        teamId={teamId as string | number}
         limitCount={limitCount}
         appearanceFilter={appearanceFilter}
-        summary={summary}
         refreshing={Boolean(isFetching)}
         onLimitChange={handleLimitChange}
         onFilterChange={handleAppearanceFilterChange}
+        onMatchPress={(match) => setSelectedMatch(match)}
       />
     ),
     [
@@ -227,8 +188,8 @@ export function PlayerFormTabScreen({ playerId, teamId, competitionScope }: Prop
       handleLimitChange,
       isFetching,
       limitCount,
-      scopeLabel,
-      summary,
+      teamId,
+      visibleMatches,
     ],
   );
 
@@ -300,7 +261,7 @@ export function PlayerFormTabScreen({ playerId, teamId, competitionScope }: Prop
             <AppEmptyState
               title={pf('emptyFilter', 'Nessuna partita per questo filtro')}
               subtitle={pf('emptyFilterSuggestion', 'Mostra tutte le presenze o cambia limite.')}
-              actionLabel={pf('filters.all', 'Tutti')}
+              actionLabel={pf('filters.all', 'Tutte')}
               onAction={() => setAppearanceFilter('all')}
               testID="screen.player.form.emptyFilter"
             />

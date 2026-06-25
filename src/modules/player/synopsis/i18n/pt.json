@@ -60,9 +60,6 @@
     "countOne": "{{count}} posição jogada",
     "countMany": "{{count}} posições jogadas",
     "error": "Não foi possível carregar avaliações",
-    "legend": "Avaliação média (jogos)",
-    "legendLow": "Fraco",
-    "legendHigh": "Top",
     "games": "{{count}} jogos",
     "gamesOne": "{{count}} jogo",
     "mostPlayed": "Mais jogada"

@@ -6,9 +6,14 @@
     "retry": "Erneut versuchen"
   },
   "form": {
-    "title": "Form (letzte 5)",
-    "summary": "{{wins}}S {{draws}}U {{losses}}N",
-    "empty": "Formdaten nicht verfügbar"
+    "title": "Form",
+    "summary": "{{wins}}V {{draws}}P {{losses}}S",
+    "empty": "Formdaten nicht verfügbar",
+    "win": "V",
+    "draw": "P",
+    "loss": "S",
+    "winRate": "{{value}}% Siege",
+    "winRateLabel": "Siege"
   },
   "performance": {
     "title": "Leistungs-Highlights",
@@ -39,6 +44,7 @@
       "shotsOnFor": "Schüsse aufs Tor",
       "cornersFor": "Eckbälle",
       "foulsFor": "Begangene Fouls",
+      "offsidesFor": "Abseits begangen",
       "yellowFor": "Gelbe Karten",
       "redFor": "Rote Karten"
     }
@@ -104,6 +110,7 @@
     }
   },
   "next": {
-    "title": "Nächstes Spiel"
+    "title": "Nächstes Spiel",
+    "kicker": "Nächstes"
   }
 }

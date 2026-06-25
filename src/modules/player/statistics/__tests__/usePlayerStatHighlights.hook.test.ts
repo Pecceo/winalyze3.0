@@ -91,8 +91,9 @@ describe('usePlayerStatHighlights', () => {
     });
 
     expect(result.current.highlightRanks.size).toBe(expected.size);
-    const firstKey = [...expected][0];
-    expect(result.current.highlightRanks.get(firstKey)).toBe(1);
+    expected.forEach((key) => {
+      expect(result.current.highlightRanks.get(key)).toBe(1);
+    });
   });
 
   it('disables highlights in all-competitions scope', async () => {

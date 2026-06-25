@@ -2,6 +2,13 @@
   "title": "Estatísticas da Equipa",
   "heatmap": {
     "title": "Mapa de Calor de Remates",
+    "titleFor": "Mapa de Remates Feitos",
+    "titleAgainst": "Mapa de Remates Sofridos",
+    "error": "Mapa de calor indisponível",
+    "modes": {
+      "for": "Feitos",
+      "against": "Sofridos"
+    },
     "origins": {
       "title": "Origem dos remates",
       "left": "Esquerda",

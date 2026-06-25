@@ -5,6 +5,18 @@
     "generic": "Une erreur est survenue"
   },
   "retry": "Réessayer",
+  "heatmap": {
+    "title": "Heatmap des tirs",
+    "origins": {
+      "left": "Gauche",
+      "center": "Centre",
+      "right": "Droite"
+    },
+    "area": {
+      "inside": "Dans la surface",
+      "outside": "Hors surface"
+    }
+  },
   "filters": {
     "all": "Tous",
     "home": "Domicile",

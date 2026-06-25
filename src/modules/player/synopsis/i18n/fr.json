@@ -60,9 +60,6 @@
     "countOne": "{{count}} position jouée",
     "countMany": "{{count}} positions jouées",
     "error": "Impossible de charger les notes",
-    "legend": "Note moyenne (matchs)",
-    "legendLow": "Faible",
-    "legendHigh": "Top",
     "games": "{{count}} matchs",
     "gamesOne": "{{count}} match",
     "mostPlayed": "Plus jouée"

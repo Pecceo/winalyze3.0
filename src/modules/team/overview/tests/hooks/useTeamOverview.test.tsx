@@ -44,6 +44,10 @@ jest.mock('../../services/getTeamOverview', () => ({
   })),
 }));
 
+jest.mock('../../services/getNextMatch', () => ({
+  getNextMatch: jest.fn(async () => null),
+}));
+
 function wrapper({ children }: any) {
   const qc = new QueryClient();
   return <QueryClientProvider client={qc}>{children}</QueryClientProvider>;
@@ -65,6 +69,7 @@ describe('useTeamOverview', () => {
     expect(result.current.performanceHighlights).toHaveLength(1);
     expect(result.current.leaders.goals?.id).toEqual('1');
     expect(result.current.insights).toHaveLength(1);
+    expect(result.current.nextMatch).toBeNull();
     expect(typeof result.current.refetchAll).toBe('function');
   });
 });

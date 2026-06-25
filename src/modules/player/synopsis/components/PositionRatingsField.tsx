@@ -1,6 +1,6 @@
 // File: src/modules/player/synopsis/components/PositionRatingsField.tsx
-// Descrizione: Campo verticale con i marker delle posizioni giocate (voto medio + gare), legenda colore→qualità e posizione più giocata.
-// Responsabilità: Render del campo, mapping row/col su coordinate verticali, legenda e highlight.
+// Descrizione: Campo verticale con i marker delle posizioni giocate (voto medio + gare) e posizione più giocata.
+// Responsabilità: Render del campo, mapping row/col su coordinate verticali e highlight.
 // Utilizzo: Componente della screen PlayerSynopsisTabScreen.
 
 import { LinearGradient } from 'expo-linear-gradient';
@@ -77,19 +77,14 @@ export function PositionRatingsField({
   const positionsCount = Object.keys(positions).length;
   const mostPlayedKey = useMemo(() => {
     if (markers.length < 2) return null;
-    return markers.reduce<Marker | null>(
-      (best, marker) => (best === null || marker.count > best.count ? marker : best),
-      null,
-    )?.key ?? null;
+    return (
+      markers.reduce<Marker | null>(
+        (best, marker) => (best === null || marker.count > best.count ? marker : best),
+        null,
+      )?.key ?? null
+    );
   }, [markers]);
   const markerSize = Math.round(theme.spacing['3xl'] * 1.4);
-  const legendStops = [
-    theme.colors.danger,
-    theme.colors.tierBronze,
-    theme.colors.info,
-    theme.colors.warning,
-    theme.colors.success,
-  ];
   const lineOpacity = 0.32;
   const styles = StyleSheet.create({
     attackLabel: {
@@ -177,33 +172,6 @@ export function PositionRatingsField({
       position: 'absolute',
       top: 0,
       width: '40%',
-    },
-    legendBar: {
-      borderRadius: theme.radius.pill,
-      flexDirection: 'row',
-      flex: 1,
-      gap: 3,
-    },
-    legendCaption: {
-      color: theme.colors.textMuted,
-      fontSize: theme.fontSizes.xs,
-      marginTop: theme.spacing.xs,
-      textAlign: 'center',
-    },
-    legendLabel: {
-      color: theme.colors.textMuted,
-      fontSize: theme.fontSizes.xs,
-    },
-    legendRow: {
-      alignItems: 'center',
-      flexDirection: 'row',
-      gap: theme.spacing.sm,
-      marginTop: theme.spacing.md,
-    },
-    legendSwatch: {
-      borderRadius: 3,
-      flex: 1,
-      height: 8,
     },
     marker: {
       alignItems: 'center',
@@ -295,7 +263,10 @@ export function PositionRatingsField({
             pointerEvents="none"
             style={[
               styles.stripe,
-              { top: `${band * (100 / 6)}%`, backgroundColor: withAlpha(theme.colors.white, 0.025) },
+              {
+                top: `${band * (100 / 6)}%`,
+                backgroundColor: withAlpha(theme.colors.white, 0.025),
+              },
             ]}
           />
         ))}
@@ -346,20 +317,6 @@ export function PositionRatingsField({
         ))}
       </Animated.View>
       <Text style={styles.defenseLabel}>{psy('positions.defense', 'DIFESA')}</Text>
-
-      {/* Legend color -> quality */}
-      <View style={styles.legendRow}>
-        <Text style={styles.legendLabel}>{psy('positions.legendLow', 'Scarso')}</Text>
-        <View style={styles.legendBar}>
-          {legendStops.map((color, index) => (
-            <View key={index} style={[styles.legendSwatch, { backgroundColor: color }]} />
-          ))}
-        </View>
-        <Text style={styles.legendLabel}>{psy('positions.legendHigh', 'Top')}</Text>
-      </View>
-      <Text style={styles.legendCaption}>
-        {psy('positions.legend', 'Valutazione media (partite)')}
-      </Text>
 
       {error ? (
         <View style={styles.footerRow}>

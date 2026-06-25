@@ -10,6 +10,7 @@ import { useMemo } from 'react';
 import type { TeamCompetitionScope } from '@/modules/team/common/competitionScope';
 
 // Import componenti/moduli interni
+import { getNextMatch } from '../services/getNextMatch';
 import { getTeamOverview, type TeamOverviewData } from '../services/getTeamOverview';
 import { queryKeys } from '../services/queryKeys';
 import type { FixtureRow, FormSummary, PlayerLeader, PlayerLeaders } from '../types';
@@ -66,6 +67,14 @@ export function useTeamOverview(
     gcTime: 30 * 60 * 1000, // 30m
   });
 
+  const nextMatchQ = useQuery<FixtureRow | null>({
+    queryKey: queryKeys.nextMatch(teamId ?? 'none', scopeKey),
+    queryFn: () => getNextMatch(String(teamId)),
+    enabled: enabledTeam,
+    staleTime: 60 * 1000, // 60s
+    gcTime: 30 * 60 * 1000, // 30m
+  });
+
   const form = useMemo(
     () => computeFormSummary(overviewQ.data?.recentMatches ?? [], teamId),
     [overviewQ.data?.recentMatches, teamId],
@@ -92,9 +101,10 @@ export function useTeamOverview(
     performanceHighlights: overviewQ.data?.performanceHighlights ?? [],
     leaders,
     insights: overviewQ.data?.insights ?? [],
+    nextMatch: nextMatchQ.data ?? null,
     performanceEnabled: enabledSingleCompetition,
     refetchAll: async () => {
-      await overviewQ.refetch();
+      await Promise.all([overviewQ.refetch(), nextMatchQ.refetch()]);
     },
   } as const;
 }

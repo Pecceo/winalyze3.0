@@ -5,6 +5,18 @@
     "generic": "Ein Fehler ist aufgetreten"
   },
   "retry": "Erneut versuchen",
+  "heatmap": {
+    "title": "Schuss-Heatmap",
+    "origins": {
+      "left": "Links",
+      "center": "Zentrum",
+      "right": "Rechts"
+    },
+    "area": {
+      "inside": "Im Strafraum",
+      "outside": "Außerhalb des Strafraums"
+    }
+  },
   "filters": {
     "all": "Alle",
     "home": "Heim",

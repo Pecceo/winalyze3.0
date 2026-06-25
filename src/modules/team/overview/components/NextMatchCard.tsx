@@ -1,17 +1,17 @@
 // File: src/modules/team/overview/components/NextMatchCard.tsx
-// Import librerie di base
+// Descrizione: Card "prossima partita" della squadra, tappabile verso il dettaglio match.
+
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
+import { CalendarClock } from 'lucide-react-native';
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import { Surface, TouchableRipple } from 'react-native-paper';
+import { StyleSheet, View } from 'react-native';
+import { TouchableRipple } from 'react-native-paper';
 
-// Import helper/utilità
 import { t } from '@/core/i18n';
-import { useAppTheme } from '@/core/theme';
+import { Text, useAppTheme } from '@/core/theme';
 
 import { to } from '../i18n/register';
-// Import tipi pubblici del modulo
 import type { FixtureRow } from '../types';
 
 export function NextMatchCard({ match }: { match: FixtureRow }) {
@@ -19,99 +19,100 @@ export function NextMatchCard({ match }: { match: FixtureRow }) {
   const theme = useAppTheme();
   const styles = StyleSheet.create({
     card: {
-      backgroundColor: theme.colors.surface,
-      borderRadius: theme.radius.md,
-      elevation: 2,
-    },
-    cardContent: { padding: theme.spacing.md },
-    cardInner: {
-      borderRadius: theme.radius.md,
+      backgroundColor: theme.colors.surfaceAlt,
+      borderRadius: theme.radius.lg,
       overflow: 'hidden',
     },
-    centerCol: { alignItems: 'center', flex: 1 },
-    content: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
-    date: { color: theme.colors.textPrimary, fontSize: theme.fontSizes.sm, fontWeight: '600' },
-    leftBorder: {
-      borderBottomLeftRadius: theme.radius.md,
-      borderTopLeftRadius: theme.radius.md,
-      bottom: 0,
-      left: 0,
-      position: 'absolute',
-      top: 0,
-      width: 4,
+    content: { padding: theme.spacing.lg },
+    date: { color: theme.colors.textMuted, fontSize: theme.fontSizes.xs, marginLeft: 'auto' },
+    eyebrow: {
+      color: theme.colors.textSecondary,
+      fontFamily: theme.fonts.semibold,
+      fontSize: theme.fontSizes.xs,
+      letterSpacing: 0.8,
+      textTransform: 'uppercase',
     },
-    logo: { borderRadius: 14, height: 28, marginBottom: theme.spacing.xs, width: 28 },
-    teamCol: { alignItems: 'center', flex: 2 },
+    eyebrowRow: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      gap: theme.spacing.sm,
+      marginBottom: theme.spacing.md,
+    },
+    iconChip: {
+      alignItems: 'center',
+      backgroundColor: theme.colors.accentSoft,
+      borderRadius: theme.radius.sm,
+      height: 28,
+      justifyContent: 'center',
+      width: 28,
+    },
+    logo: { borderRadius: theme.radius.sm, height: 34, marginBottom: theme.spacing.xs, width: 34 },
+    teamCol: { alignItems: 'center', flex: 2, gap: 2 },
     teamName: {
       color: theme.colors.textPrimary,
       fontSize: theme.fontSizes.sm,
       textAlign: 'center',
     },
-    time: { color: theme.colors.textPrimary, fontSize: theme.fontSizes.sm, marginTop: 2 },
-    title: {
+    teamsRow: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
+    time: {
       color: theme.colors.textPrimary,
+      fontFamily: theme.fonts.bold,
       fontSize: theme.fontSizes.lg,
-      fontWeight: '600',
-      marginBottom: theme.spacing.sm,
     },
-    touch: { borderRadius: theme.radius.md },
-    vs: {
-      color: theme.colors.textPrimary,
-      fontSize: theme.fontSizes.md,
-      fontWeight: '500',
-      marginTop: theme.spacing.xs,
-    },
-    wrapper: { marginBottom: theme.spacing.md },
+    timeCol: { alignItems: 'center', flex: 1, gap: 2 },
+    vs: { color: theme.colors.textMuted, fontSize: theme.fontSizes.xs, fontWeight: '600' },
+    wrapper: { borderRadius: theme.radius.lg, marginBottom: theme.spacing.lg, overflow: 'hidden' },
   });
-  const accent = theme.colors.info;
+
+  const matchDate = new Date(match.date);
+
   return (
     <View style={styles.wrapper}>
-      <Surface style={styles.card} elevation={2}>
-        <View style={styles.cardInner}>
-          <TouchableRipple onPress={() => router.push(`/match/${match.id}`)} style={styles.touch}>
-            <View style={styles.cardContent}>
-              <View style={[styles.leftBorder, { backgroundColor: accent }]} />
-              <Text style={styles.title}>{to('next.title', 'Prossima partita')}</Text>
-              <View style={styles.content}>
-                <View style={styles.teamCol}>
-                  <Image
-                    source={{ uri: match.home_team.logo }}
-                    style={styles.logo}
-                    contentFit="contain"
-                    cachePolicy="memory-disk"
-                  />
-                  <Text numberOfLines={2} style={styles.teamName}>
-                    {match.home_team.name}
-                  </Text>
-                </View>
-                <View style={styles.centerCol}>
-                  <Text style={styles.date}>
-                    {new Date(match.date).toLocaleDateString('it-IT')}
-                  </Text>
-                  <Text style={styles.time}>
-                    {new Date(match.date).toLocaleTimeString('it-IT', {
-                      hour: '2-digit',
-                      minute: '2-digit',
-                    })}
-                  </Text>
-                  <Text style={styles.vs}>{t('common.vs', 'VS')}</Text>
-                </View>
-                <View style={styles.teamCol}>
-                  <Image
-                    source={{ uri: match.away_team.logo }}
-                    style={styles.logo}
-                    contentFit="contain"
-                    cachePolicy="memory-disk"
-                  />
-                  <Text numberOfLines={2} style={styles.teamName}>
-                    {match.away_team.name}
-                  </Text>
-                </View>
-              </View>
+      <TouchableRipple
+        onPress={() => router.push(`/match/${match.id}`)}
+        accessibilityRole="button"
+        style={styles.card}
+      >
+        <View style={styles.content}>
+          <View style={styles.eyebrowRow}>
+            <View style={styles.iconChip}>
+              <CalendarClock color={theme.colors.accent} size={15} strokeWidth={2.4} />
             </View>
-          </TouchableRipple>
+            <Text style={styles.eyebrow}>{to('next.title', 'Prossima partita')}</Text>
+            <Text style={styles.date}>{matchDate.toLocaleDateString('it-IT')}</Text>
+          </View>
+          <View style={styles.teamsRow}>
+            <View style={styles.teamCol}>
+              <Image
+                source={{ uri: match.home_team.logo }}
+                style={styles.logo}
+                contentFit="contain"
+                cachePolicy="memory-disk"
+              />
+              <Text numberOfLines={2} style={styles.teamName}>
+                {match.home_team.name}
+              </Text>
+            </View>
+            <View style={styles.timeCol}>
+              <Text style={styles.time}>
+                {matchDate.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}
+              </Text>
+              <Text style={styles.vs}>{t('common.vs', 'VS')}</Text>
+            </View>
+            <View style={styles.teamCol}>
+              <Image
+                source={{ uri: match.away_team.logo }}
+                style={styles.logo}
+                contentFit="contain"
+                cachePolicy="memory-disk"
+              />
+              <Text numberOfLines={2} style={styles.teamName}>
+                {match.away_team.name}
+              </Text>
+            </View>
+          </View>
         </View>
-      </Surface>
+      </TouchableRipple>
     </View>
   );
 }

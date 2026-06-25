@@ -2,6 +2,13 @@
   "title": "Mannschaftsstatistiken",
   "heatmap": {
     "title": "Schuss-Heatmap",
+    "titleFor": "Heatmap abgegebene Schüsse",
+    "titleAgainst": "Heatmap zugelassene Schüsse",
+    "error": "Heatmap nicht verfügbar",
+    "modes": {
+      "for": "Abgegeben",
+      "against": "Zugelassen"
+    },
     "origins": {
       "title": "Schussherkunft",
       "left": "Links",

@@ -60,9 +60,6 @@
     "countOne": "{{count}} gespielte Position",
     "countMany": "{{count}} gespielte Positionen",
     "error": "Bewertungen konnten nicht geladen werden",
-    "legend": "Durchschnittliche Bewertung (Spiele)",
-    "legendLow": "Schwach",
-    "legendHigh": "Top",
     "games": "{{count}} Spiele",
     "gamesOne": "{{count}} Spiel",
     "mostPlayed": "Meistgespielt"

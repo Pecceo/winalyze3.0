@@ -8,7 +8,9 @@
     "back": "Atrás",
     "home": "Inicio",
     "competitionAll": "Todas las competiciones",
-    "selectCompetition": "Seleccionar competición"
+    "selectCompetition": "Seleccionar competición",
+    "age": "{{count}} años",
+    "contract": "Contrato"
   },
   "layout": {
     "loadPlayerError": "Se produjo un error al cargar el jugador",

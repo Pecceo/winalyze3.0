@@ -45,4 +45,18 @@ describe('MatchItem', () => {
 
     expect(getByText('VS')).toBeTruthy();
   });
+
+  it('does not render raw FTP status for upcoming match', () => {
+    const scheduled: TeamMatch = {
+      ...baseMatch,
+      status: 'FTP',
+      score_home: null,
+      score_away: null,
+    };
+
+    const { getByText, queryByText } = renderWithTheme(<MatchItem match={scheduled} teamId="10" />);
+
+    expect(queryByText('FTP')).toBeNull();
+    expect(getByText('VS')).toBeTruthy();
+  });
 });

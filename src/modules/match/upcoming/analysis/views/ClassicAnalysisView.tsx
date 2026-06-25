@@ -626,28 +626,26 @@ function SettlementCard({ teamId, item }: SettlementCardProps) {
   const isItalian = getLocale() === 'it';
 
   const toneColor =
-    item.settlement === 'win'
+    item.teamResult === 'win'
       ? theme.colors.success
-      : item.settlement === 'loss'
+      : item.teamResult === 'loss'
         ? theme.colors.danger
-        : theme.colors.white;
+        : theme.colors.warning;
 
   const toneLabel =
-    item.settlement === 'win'
+    item.teamResult === 'win'
       ? isItalian
         ? 'V'
         : 'W'
-      : item.settlement === 'loss'
+      : item.teamResult === 'loss'
         ? isItalian
           ? 'S'
           : 'L'
-        : item.settlement === 'void'
-          ? isItalian
-            ? 'N'
-            : '-'
-          : '-';
+        : isItalian
+          ? 'P'
+          : 'D';
   const badgeTextColor =
-    item.settlement === 'void' ? theme.colors.black : theme.colors.accentContrast;
+    item.teamResult === 'draw' ? theme.colors.black : theme.colors.accentContrast;
 
   return (
     <View style={[styles.card, { borderColor: toneColor }]}>

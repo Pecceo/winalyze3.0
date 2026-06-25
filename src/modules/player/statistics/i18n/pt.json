@@ -5,6 +5,18 @@
     "generic": "Ocorreu um erro"
   },
   "retry": "Tentar novamente",
+  "heatmap": {
+    "title": "Mapa de remates",
+    "origins": {
+      "left": "Esquerda",
+      "center": "Centro",
+      "right": "Direita"
+    },
+    "area": {
+      "inside": "Dentro da área",
+      "outside": "Fora da área"
+    }
+  },
   "filters": {
     "all": "Todos",
     "home": "Casa",

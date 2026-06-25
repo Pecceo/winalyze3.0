@@ -1,11 +1,12 @@
 // File: src/modules/team/overview/screens/TeamOverviewTabScreen.tsx
-// Descrizione: Schermo sottile che compone hook e componenti per la tab Panoramica.
+// Descrizione: Schermo della tab Panoramica squadra: forma, prossima partita, performance, leaders, insight.
 
 import { Image } from 'expo-image';
+import { useRouter } from 'expo-router';
+import { BarChart3, Star } from 'lucide-react-native';
 import React, { useEffect, useMemo } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-// Import helper/utilità
 import { logger } from '@/core/logger/logger';
 import { useAppTheme } from '@/core/theme';
 import { formatValue } from '@/modules/leagues/performance/utils/format';
@@ -13,18 +14,42 @@ import type { TeamCompetitionScope } from '@/modules/team/common/competitionScop
 import { useTeamPerfOpen } from '@/modules/team/performance/useTeamPerfOpen';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
+import { FormStreak } from '../components/FormStreak';
 import { InsightsList } from '../components/InsightsList';
 import { LoadingState } from '../components/LoadingState';
+import { NextMatchCard } from '../components/NextMatchCard';
+import { TeamCard } from '../components/TeamCard';
 import { useTeamOverview } from '../hooks/useTeamOverview';
 import { registerTeamOverviewI18n, to } from '../i18n/register';
-// Import tipi pubblici del modulo
+import { getPerformanceHeatDirection } from '../services/teamOverviewFacts';
 import type { PerformanceHighlight, PlayerLeaders } from '../types';
+import { withAlpha } from '../utils/color';
 
 type Props = {
   teamId: string;
   teamData?: { name?: string };
   competitionScope?: TeamCompetitionScope;
 };
+
+function rankColor(theme: ReturnType<typeof useAppTheme>, item: PerformanceHighlight) {
+  const heatDirection = getPerformanceHeatDirection(item.key);
+  const isPositive =
+    (heatDirection === 'higher-is-better' && item.direction === 'top') ||
+    (heatDirection === 'lower-is-better' && item.direction === 'bottom');
+  if (!isPositive) return theme.colors.danger;
+  if (item.direction === 'bottom') return theme.colors.success;
+  if (item.position === 1) return theme.colors.tierGold;
+  if (item.position === 2) return theme.colors.tierSilver;
+  if (item.position === 3) return theme.colors.tierBronze;
+  return theme.colors.accent;
+}
+
+function ratingLeaderColor(theme: ReturnType<typeof useAppTheme>, value: number) {
+  if (value >= 7.5) return theme.colors.success;
+  if (value >= 7.0) return theme.colors.warning;
+  if (value >= 6.5) return theme.colors.info;
+  return theme.colors.textPrimary;
+}
 
 function PerformanceCard({
   highlights,
@@ -35,30 +60,36 @@ function PerformanceCard({
 }) {
   const theme = useAppTheme();
   const styles = StyleSheet.create({
-    card: {
-      backgroundColor: theme.colors.transparent,
-      borderRadius: theme.radius.md,
-      marginBottom: theme.spacing.lg,
-      padding: theme.spacing.md,
+    badge: {
+      alignItems: 'center',
+      borderRadius: theme.radius.pill,
+      borderWidth: StyleSheet.hairlineWidth,
+      height: 28,
+      justifyContent: 'center',
+      width: 28,
     },
-    performanceSentence: {
-      borderRadius: theme.radius.sm,
-      marginBottom: theme.spacing.sm,
-      padding: theme.spacing.sm,
+    badgeText: { fontFamily: theme.fonts.bold, fontSize: theme.fontSizes.xs },
+    ordinal: { color: theme.colors.textMuted, fontSize: theme.fontSizes.xs },
+    row: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      gap: theme.spacing.md,
+      paddingVertical: theme.spacing.sm,
     },
-    performanceSentenceText: { color: theme.colors.textPrimary, fontSize: theme.fontSizes.md },
-    title: {
+    rowDivider: { borderTopColor: theme.colors.border, borderTopWidth: StyleSheet.hairlineWidth },
+    rowLabel: { color: theme.colors.textPrimary, fontSize: theme.fontSizes.sm },
+    rowMain: { flex: 1, minWidth: 0 },
+    value: {
       color: theme.colors.textPrimary,
-      fontSize: theme.fontSizes.lg,
-      fontWeight: '700',
-      marginBottom: theme.spacing.sm,
+      fontFamily: theme.fonts.bold,
+      fontSize: theme.fontSizes.md,
     },
   });
   const title = to('performance.title', 'Indicatori di performance');
+
   if (!highlights.length) {
     return (
-      <View style={styles.card}>
-        <Text style={styles.title}>{title}</Text>
+      <TeamCard icon={BarChart3} title={title}>
         <AppEmptyState
           title={
             performanceEnabled
@@ -69,80 +100,90 @@ function PerformanceCard({
                 )
           }
         />
-      </View>
+      </TeamCard>
     );
   }
 
+  const topLabels = [
+    to('performance.ordinals.top.first', 'Prima'),
+    to('performance.ordinals.top.second', 'Seconda'),
+    to('performance.ordinals.top.third', 'Terza'),
+    to('performance.ordinals.top.fourth', 'Quarta'),
+    to('performance.ordinals.top.fifth', 'Quinta'),
+  ];
+  const bottomLabels = [
+    to('performance.ordinals.bottom.first', 'Ultima'),
+    to('performance.ordinals.bottom.second', 'Penultima'),
+    to('performance.ordinals.bottom.third', 'Terzultima'),
+    to('performance.ordinals.bottom.fourth', 'Quartultima'),
+    to('performance.ordinals.bottom.fifth', 'Quintultima'),
+  ];
+
   return (
-    <View style={styles.card}>
-      <Text style={styles.title}>{title}</Text>
-      {highlights.map((item) => {
-        const formattedValue = formatValue(item.format, item.value);
-        const topLabels = [
-          to('performance.ordinals.top.first', 'Prima'),
-          to('performance.ordinals.top.second', 'Seconda'),
-          to('performance.ordinals.top.third', 'Terza'),
-          to('performance.ordinals.top.fourth', 'Quarta'),
-          to('performance.ordinals.top.fifth', 'Quinta'),
-        ];
-        const bottomLabels = [
-          to('performance.ordinals.bottom.first', 'Ultima'),
-          to('performance.ordinals.bottom.second', 'Penultima'),
-          to('performance.ordinals.bottom.third', 'Terzultima'),
-          to('performance.ordinals.bottom.fourth', 'Quartultima'),
-          to('performance.ordinals.bottom.fifth', 'Quintultima'),
-        ];
+    <TeamCard icon={BarChart3} title={title}>
+      {highlights.map((item, idx) => {
+        const color = rankColor(theme, item);
         const rankFromBottom = Math.max(1, item.total - item.position + 1);
         const ordinal =
           item.direction === 'top'
             ? (topLabels[item.position - 1] ?? to('performance.rank', 'In classifica'))
             : (bottomLabels[rankFromBottom - 1] ?? to('performance.rank', 'In classifica'));
-        const sentence = to('performance.sentence', '{{ordinal}} per {{label}}{{value}}', {
-          ordinal,
-          label: item.label,
-          value: formattedValue ? ` (${formattedValue})` : '',
-        });
+        const formattedValue = formatValue(item.format, item.value);
         return (
-          <View key={`${item.key}-${item.direction}`} style={styles.performanceSentence}>
-            <Text style={styles.performanceSentenceText}>{sentence}</Text>
+          <View
+            key={`${item.key}-${item.direction}`}
+            style={[styles.row, idx > 0 ? styles.rowDivider : null]}
+          >
+            <View
+              style={[
+                styles.badge,
+                { backgroundColor: withAlpha(color, 0.16), borderColor: color },
+              ]}
+            >
+              <Text style={[styles.badgeText, { color }]}>{`${item.position}°`}</Text>
+            </View>
+            <View style={styles.rowMain}>
+              <Text style={styles.rowLabel}>{item.label}</Text>
+              {item.direction === 'bottom' ? <Text style={styles.ordinal}>{ordinal}</Text> : null}
+            </View>
+            {formattedValue ? <Text style={styles.value}>{formattedValue}</Text> : null}
           </View>
         );
       })}
-    </View>
+    </TeamCard>
   );
 }
 
 function LeadersCard({ leaders }: { leaders: PlayerLeaders }) {
   const theme = useAppTheme();
+  const router = useRouter();
+  const avatarSize = Math.round(theme.spacing.xxl);
   const styles = StyleSheet.create({
-    card: {
-      backgroundColor: theme.colors.transparent,
-      borderRadius: theme.radius.md,
-      marginBottom: theme.spacing.lg,
-      padding: theme.spacing.md,
-    },
-    leaderAvatar: {
-      backgroundColor: theme.colors.border,
+    avatar: {
+      backgroundColor: theme.colors.surfaceAlt,
       borderRadius: theme.radius.pill,
-      marginRight: theme.spacing.sm,
+      height: avatarSize,
+      width: avatarSize,
     },
-    leaderCategory: { color: theme.colors.white, fontSize: theme.fontSizes.sm },
-    leaderIdentity: { alignItems: 'center', flexDirection: 'row', marginTop: theme.spacing.xs },
-    leaderLeft: { flex: 1, marginRight: theme.spacing.md },
-    leaderName: { color: theme.colors.white, fontSize: theme.fontSizes.md },
-    leaderRow: {
+    category: { color: theme.colors.textMuted, fontSize: theme.fontSizes.xs, marginTop: 2 },
+    empty: { color: theme.colors.textSecondary, fontSize: theme.fontSizes.sm },
+    main: { flex: 1, minWidth: 0 },
+    name: { color: theme.colors.textPrimary, fontSize: theme.fontSizes.md, fontWeight: '600' },
+    row: {
       alignItems: 'center',
       flexDirection: 'row',
-      justifyContent: 'space-between',
+      gap: theme.spacing.md,
       paddingVertical: theme.spacing.sm,
     },
-    leaderValue: { color: theme.colors.white, fontSize: theme.fontSizes.md },
-    leadersTitle: {
-      color: theme.colors.white,
-      fontSize: theme.fontSizes.lg,
-      fontWeight: '700',
-      marginBottom: theme.spacing.sm,
+    rowDivider: { borderTopColor: theme.colors.border, borderTopWidth: StyleSheet.hairlineWidth },
+    rowPressed: { opacity: 0.72 },
+    suffix: { color: theme.colors.textMuted, fontSize: theme.fontSizes.xs },
+    value: {
+      fontFamily: theme.fonts.bold,
+      fontSize: theme.fontSizes.xl,
+      lineHeight: theme.fontSizes.xl,
     },
+    valueBox: { alignItems: 'flex-end', minWidth: 56 },
   });
   const tiles: Array<{ key: keyof PlayerLeaders; title: string; suffix: string }> = [
     {
@@ -162,63 +203,94 @@ function LeadersCard({ leaders }: { leaders: PlayerLeaders }) {
     },
   ];
 
-  return (
-    <View style={styles.card}>
-      <Text style={styles.leadersTitle}>{to('leaders.title', 'Giocatori chiave')}</Text>
-      {tiles.map((tile) => {
-        const leader = leaders[tile.key];
-        const label = leader?.displayName || leader?.name;
-        const matchesLabel = leader
-          ? to('leaders.matches', 'in {{count}} partite', {
-              count: leader.matchesPlayed,
-            })
-          : '';
-        const metricValue = leader
-          ? tile.key === 'rating'
-            ? leader.value.toFixed(1)
-            : String(leader.value)
-          : '';
-        const baseValue = leader ? `${metricValue}${tile.suffix ? ` ${tile.suffix}` : ''}` : '';
-        const valueLabel = leader
-          ? matchesLabel
-            ? `${baseValue}\n${matchesLabel}`
-            : baseValue
-          : to('leaders.empty', 'Dato non disponibile');
-        const avatarSize = Math.round(theme.spacing.xl);
+  const valueColor = (key: keyof PlayerLeaders, value: number) => {
+    if (key === 'goals') return theme.colors.accent;
+    if (key === 'rating') return ratingLeaderColor(theme, value);
+    return theme.colors.textPrimary;
+  };
 
-        return (
-          <View key={tile.key} style={styles.leaderRow}>
-            <View style={styles.leaderLeft}>
-              <Text style={styles.leaderCategory}>{tile.title}</Text>
-              {leader ? (
-                <View style={styles.leaderIdentity}>
-                  {leader.photo ? (
-                    <Image
-                      source={{ uri: leader.photo }}
-                      style={[styles.leaderAvatar, { height: avatarSize, width: avatarSize }]}
-                      contentFit="cover"
-                      cachePolicy="memory-disk"
-                    />
-                  ) : (
-                    <View
-                      style={[styles.leaderAvatar, { height: avatarSize, width: avatarSize }]}
-                    />
-                  )}
-                  <Text style={styles.leaderName} numberOfLines={1}>
-                    {label}
-                  </Text>
-                </View>
-              ) : (
-                <Text style={styles.leaderName}>{to('leaders.empty', 'Dato non disponibile')}</Text>
-              )}
-            </View>
-            <Text style={styles.leaderValue} numberOfLines={2}>
-              {valueLabel}
+  const renderLeaderContent = (
+    tile: { key: keyof PlayerLeaders; title: string; suffix: string },
+    leader: PlayerLeaders[keyof PlayerLeaders],
+  ) => {
+    const label = leader?.displayName || leader?.name;
+    const metricValue = leader
+      ? tile.key === 'rating'
+        ? leader.value.toFixed(1)
+        : String(leader.value)
+      : '';
+    const matchesLabel = leader
+      ? to('leaders.matches', 'in {{count}} partite', { count: leader.matchesPlayed })
+      : '';
+
+    return (
+      <>
+        {leader?.photo ? (
+          <Image
+            source={{ uri: leader.photo }}
+            style={styles.avatar}
+            contentFit="cover"
+            cachePolicy="memory-disk"
+          />
+        ) : (
+          <View style={styles.avatar} />
+        )}
+        <View style={styles.main}>
+          {leader ? (
+            <Text style={styles.name} numberOfLines={1}>
+              {label}
             </Text>
+          ) : (
+            <Text style={styles.empty}>{to('leaders.empty', 'Dato non disponibile')}</Text>
+          )}
+          <Text style={styles.category} numberOfLines={1}>
+            {leader ? `${tile.title} · ${matchesLabel}` : tile.title}
+          </Text>
+        </View>
+        {leader ? (
+          <View style={styles.valueBox}>
+            <Text style={[styles.value, { color: valueColor(tile.key, leader.value) }]}>
+              {metricValue}
+            </Text>
+            <Text style={styles.suffix}>{tile.suffix}</Text>
           </View>
+        ) : null}
+      </>
+    );
+  };
+
+  return (
+    <TeamCard
+      icon={Star}
+      iconColor={theme.colors.warning}
+      title={to('leaders.title', 'Giocatori chiave')}
+    >
+      {tiles.map((tile, idx) => {
+        const leader = leaders[tile.key];
+        const dividerStyle = idx > 0 ? styles.rowDivider : null;
+        if (!leader) {
+          return (
+            <View key={tile.key} style={[styles.row, dividerStyle]}>
+              {renderLeaderContent(tile, leader)}
+            </View>
+          );
+        }
+
+        const label = leader.displayName || leader.name;
+        return (
+          <Pressable
+            key={tile.key}
+            accessibilityRole="button"
+            accessibilityLabel={`${label} · ${tile.title}`}
+            onPress={() => router.push(`/player/${leader.id}`)}
+            style={({ pressed }) => [styles.row, dividerStyle, pressed ? styles.rowPressed : null]}
+            testID={`team.overview.leader.${tile.key}.${leader.id}`}
+          >
+            {renderLeaderContent(tile, leader)}
+          </Pressable>
         );
       })}
-    </View>
+    </TeamCard>
   );
 }
 
@@ -232,6 +304,8 @@ export function TeamOverviewTabScreen({ teamId, teamData, competitionScope }: Pr
   const {
     loading,
     error,
+    form,
+    nextMatch,
     performanceHighlights,
     leaders,
     insights,
@@ -270,7 +344,6 @@ export function TeamOverviewTabScreen({ teamId, teamData, competitionScope }: Pr
     status: overviewPerf.status,
   });
 
-  // Effetti (useEffect)
   useEffect(() => {
     if (error) {
       logger.error('TeamOverviewTabScreen: fetch error', { error });
@@ -303,6 +376,8 @@ export function TeamOverviewTabScreen({ teamId, teamData, competitionScope }: Pr
         showsVerticalScrollIndicator={false}
         testID="screen.team.overview"
       >
+        {form.results.length ? <FormStreak form={form} /> : null}
+        {nextMatch ? <NextMatchCard match={nextMatch} /> : null}
         <PerformanceCard
           highlights={performanceHighlights}
           performanceEnabled={performanceEnabled}

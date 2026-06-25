@@ -20,12 +20,14 @@ export default function PlayerStatisticsRoute() {
   const parsed = Params.safeParse({ id: Array.isArray(id) ? id[0] : (id ?? '') });
   const playerId = player?.playerId ?? (parsed.success ? parsed.data.id : '');
   const positionName = player?.playerData?.position?.name ?? null;
+  const detailedPositionName = player?.playerData?.detailed_position?.name ?? null;
   return (
     <PlayerTabFrame>
       {playerId ? (
         <PlayerStatisticsTabScreen
           playerId={playerId}
           playerPositionName={positionName}
+          playerDetailedPositionName={detailedPositionName}
           competitionScope={player?.competitionScope}
         />
       ) : (

@@ -2,6 +2,13 @@
   "title": "Team Statistics",
   "heatmap": {
     "title": "Shot Heatmap",
+    "titleFor": "Shots Taken Heatmap",
+    "titleAgainst": "Shots Against Heatmap",
+    "error": "Heatmap unavailable",
+    "modes": {
+      "for": "Taken",
+      "against": "Against"
+    },
     "origins": {
       "title": "Shot origins",
       "left": "Left",

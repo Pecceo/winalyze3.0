@@ -5,6 +5,8 @@
 **Modulo:** `src/modules/team/overview`  
 **Scopo:** fornire la tab **Panoramica** di una squadra: **forma recente (ultime 5)**, **highlight di performance** (se la lega è nota), **leader giocatori** (gol/assist/rating) e **insight statistici** (last10/last5 vs media stagionale).
 
+> **Redesign bold/sportivo:** in cima lo **stato di forma** (streak V/P/S + record + % vittorie, `FormStreak`) e la **prossima partita** (`NextMatchCard`, ora collegata via `getNextMatch`). Performance con **badge di ranking**, leaders ricchi (avatar + valore colorato), insight con **icone di trend**. Sistema di card condiviso `TeamCard` (sfondo transparent).
+
 Cosa offre, in breve:
 
 - Una screen pronta: `TeamOverviewTabScreen`.
@@ -15,7 +17,7 @@ Cosa offre, in breve:
   - `getTeamLeaders` (leader da `player_general_stats`)
   - `getTeamInsights` (insight da tabelle `team*_stats` / last10 / last5)
   - `getNextMatch` (prossima `NS`/`LIVE`, utile anche fuori da questa screen)
-- Componenti UI “pronti” per stati e card: `LoadingState`, `ErrorView`, `EmptyState`, `InsightsList`, `MatchCard`, `NextMatchCard`.
+- Componenti UI “pronti”: `TeamCard` (card coordinata), `FormStreak` (stato di forma), `NextMatchCard` (prossima partita), `InsightsList` (con trend), `LoadingState`, `MatchCard`; stati error/empty via `@/shared/ui/states`.
 
 **Quando usarlo**
 
@@ -94,7 +96,7 @@ Hook (comodo per comporre la stessa UI o estrarre dati):
 import { useTeamOverview } from '@/src/modules/team/overview';
 
 const o = useTeamOverview(teamId, teamName, leagueId);
-// o.loading, o.error, o.form, o.performanceHighlights, o.leaders, o.insights, o.refetchAll
+// o.loading, o.error, o.form, o.nextMatch, o.performanceHighlights, o.leaders, o.insights, o.refetchAll
 ```
 
 Servizi (uso a basso livello):

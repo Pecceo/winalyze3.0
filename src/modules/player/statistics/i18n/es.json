@@ -5,6 +5,18 @@
     "generic": "Se produjo un error"
   },
   "retry": "Reintentar",
+  "heatmap": {
+    "title": "Mapa de tiros",
+    "origins": {
+      "left": "Izquierda",
+      "center": "Centro",
+      "right": "Derecha"
+    },
+    "area": {
+      "inside": "Dentro del área",
+      "outside": "Fuera del área"
+    }
+  },
   "filters": {
     "all": "Todos",
     "home": "Local",

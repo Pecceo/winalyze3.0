@@ -1,30 +1,13 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import {
-  ArrowLeft,
-  BicepsFlexed,
-  CalendarClock,
-  ChevronDown,
-  Home,
-  PencilLine,
-  PencilOff,
-} from 'lucide-react-native';
+import { ArrowLeft, Cake, ChevronDown, FileText, Home, Ruler } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
-import {
-  Modal,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  View,
-  type ColorValue,
-  type StyleProp,
-  type ViewStyle,
-} from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, View, type ColorValue } from 'react-native';
 import { IconButton } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { formatDate, translateDetailedPosition, translatePosition } from '@/app/player/utils';
+import { calculateAge, translateDetailedPosition, translatePosition } from '@/app/player/utils';
 import { Text, useAppTheme } from '@/core/theme';
 import { t } from '@/src/core/i18n';
 import { isHttpUrl } from '@/src/shared/utils/url';
@@ -52,6 +35,12 @@ const withAlpha = (hex: string, alpha: number): string => {
   const g = parseInt(m[2], 16);
   const b = parseInt(m[3], 16);
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+};
+
+const yearOf = (value?: string | null): number | null => {
+  if (!value) return null;
+  const year = new Date(value).getFullYear();
+  return Number.isFinite(year) ? year : null;
 };
 
 export function PlayerHeader() {
@@ -105,25 +94,46 @@ export function PlayerHeader() {
       competitionOptions.find((option) => option.leagueId === selectedCompetitionId) ?? null;
     return selected?.leagueName ?? pd('header.competitionAll', 'Tutte le competizioni');
   }, [competitionOptions, selectedCompetitionId]);
-
-  if (!playerData) {
-    return null;
-  }
-  const textHex = resolvedText?.toLowerCase();
-  const useBlackIcons = textHex === '#000000';
-  const iconColor = useBlackIcons ? '#000000' : '#FFFFFF';
-  const textPrimary = resolvedText ?? theme.colors.textPrimary;
-  const textSecondary = resolvedText ? withAlpha(resolvedText, 0.72) : theme.colors.textSecondary;
   const backgroundColors = useMemo<[ColorValue, ColorValue]>(() => {
     const primary = resolvedPrimary ?? theme.colors.surface;
     return [primary, primary];
   }, [resolvedPrimary, theme.colors.surface]);
-  const avatarSize = Math.round(theme.spacing['9xl']);
+
+  if (!playerData) {
+    return null;
+  }
+  const textPrimary = resolvedText ?? theme.colors.textPrimary;
+  const textSecondary = resolvedText ? withAlpha(resolvedText, 0.72) : theme.colors.textSecondary;
+  const avatarSize = Math.round(theme.spacing['8xl']);
   const ringPadding = Math.max(2, Math.round(theme.spacing.xs / 2));
   const avatarInnerSize = avatarSize - ringPadding * 2;
   const teamBadgeLogoSize = Math.round(theme.spacing.lg);
-  const lucideInfoIconSize = Math.round(theme.fontSizes.lg);
   const flagIconSize = Math.round(theme.spacing.xl);
+  const chipIconColor = withAlpha(textPrimary, 0.7);
+
+  const isGoalkeeper =
+    playerData.position?.name === 'Goalkeeper' ||
+    playerData.detailed_position?.name === 'Goalkeeper';
+  const positionLabel = isGoalkeeper
+    ? (basePositionLabel ?? detailedPositionLabel ?? t('common.unknown'))
+    : [basePositionLabel, detailedPositionLabel].filter(Boolean).join(', ') || t('common.unknown');
+  const jerseyLabel =
+    playerData.jersey !== null && playerData.jersey !== undefined
+      ? String(playerData.jersey)
+      : null;
+  const teamDisplayName =
+    playerData.team?.name && playerData.team?.name !== 'undefined'
+      ? playerData.team?.name
+      : t('common.unknown');
+  const age = calculateAge(playerData.date_of_birth ?? null);
+  const ageLabel = age !== null ? pd('header.age', '{{count}} anni', { count: age }) : null;
+  const heightLabel = playerData.height ? `${playerData.height} cm` : null;
+  const weightLabel = playerData.weight ? `${playerData.weight} kg` : null;
+  const bodyLabel = [heightLabel, weightLabel].filter(Boolean).join(' · ') || null;
+  const startYear = yearOf(playerData.start);
+  const endYear = yearOf(playerData.end);
+  const contractLabel = startYear || endYear ? `${startYear ?? '—'}–${endYear ?? '—'}` : null;
+
   const styles = StyleSheet.create({
     avatar: {
       alignItems: 'center',
@@ -135,7 +145,6 @@ export function PlayerHeader() {
       padding: ringPadding,
       width: avatarSize,
     },
-    avatarColumn: { alignItems: 'center' },
     avatarImage: {
       borderRadius: avatarInnerSize / 2,
       height: avatarInnerSize,
@@ -144,21 +153,38 @@ export function PlayerHeader() {
     avatarWrap: { position: 'relative' },
     captainBadge: {
       alignItems: 'center',
-      backgroundColor: theme.colors.surface,
+      backgroundColor: theme.colors.background,
       borderColor: theme.colors.warning,
       borderRadius: theme.radius.pill,
       borderWidth: 1,
-      bottom: -theme.spacing.xs,
-      paddingHorizontal: theme.spacing.xs,
-      paddingVertical: 2,
+      height: 22,
+      justifyContent: 'center',
       position: 'absolute',
       right: -theme.spacing.xs,
+      top: -theme.spacing.xs / 2,
+      width: 22,
     },
     captainBadgeText: {
       color: theme.colors.warning,
       fontFamily: theme.fonts.bold,
       fontSize: theme.fontSizes.xs,
-      letterSpacing: 0.6,
+    },
+    chip: {
+      alignItems: 'center',
+      backgroundColor: theme.colors.transparent,
+      borderRadius: theme.radius.pill,
+      flexDirection: 'row',
+      gap: theme.spacing.xs,
+      paddingHorizontal: theme.spacing.sm,
+      paddingVertical: 5,
+    },
+    chipText: { color: textPrimary, fontSize: theme.fontSizes.xs },
+    chipsRow: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: theme.spacing.sm,
+      marginTop: theme.spacing.md,
+      paddingHorizontal: theme.spacing.sm,
     },
     competitionBackdrop: {
       alignItems: 'center',
@@ -168,10 +194,7 @@ export function PlayerHeader() {
       paddingHorizontal: theme.spacing.lg,
       paddingVertical: theme.spacing.xl,
     },
-    competitionList: {
-      paddingBottom: theme.spacing.md,
-      paddingTop: theme.spacing.xs,
-    },
+    competitionList: { paddingBottom: theme.spacing.md, paddingTop: theme.spacing.xs },
     competitionModalCard: {
       backgroundColor: theme.colors.surface,
       borderColor: theme.colors.border,
@@ -187,159 +210,116 @@ export function PlayerHeader() {
       paddingHorizontal: theme.spacing.md,
       paddingTop: theme.spacing.md,
     },
-    competitionOption: {
-      paddingHorizontal: theme.spacing.md,
-      paddingVertical: theme.spacing.sm,
-    },
-    competitionOptionActive: {
-      backgroundColor: theme.colors.surfaceAlt,
-    },
-    competitionOptionText: {
-      color: theme.colors.textPrimary,
-      fontSize: theme.fontSizes.md,
-    },
-    competitionOptionTextActive: {
-      fontFamily: theme.fonts.semibold,
-    },
+    competitionOption: { paddingHorizontal: theme.spacing.md, paddingVertical: theme.spacing.sm },
+    competitionOptionActive: { backgroundColor: theme.colors.surfaceAlt },
+    competitionOptionText: { color: theme.colors.textPrimary, fontSize: theme.fontSizes.md },
+    competitionOptionTextActive: { fontFamily: theme.fonts.semibold },
     competitionPill: {
       alignItems: 'center',
-      alignSelf: 'center',
-      backgroundColor: withAlpha(textPrimary, 0.14),
+      backgroundColor: withAlpha(textPrimary, 0.16),
       borderColor: withAlpha(textPrimary, 0.36),
       borderRadius: theme.radius.pill,
       borderWidth: StyleSheet.hairlineWidth,
       flexDirection: 'row',
       gap: theme.spacing.xs,
-      marginTop: 2,
       maxWidth: '100%',
-      paddingHorizontal: theme.spacing.sm,
-      paddingVertical: 4,
+      paddingHorizontal: theme.spacing.md,
+      paddingVertical: 6,
     },
-    competitionPillDisabled: {
-      opacity: 0.72,
-    },
+    competitionPillDisabled: { opacity: 0.72 },
     competitionPillText: {
       color: textPrimary,
       fontFamily: theme.fonts.semibold,
       fontSize: theme.fontSizes.sm,
     },
+    competitionPillWrap: { alignItems: 'center', flex: 1, minWidth: 0 },
     countryFlag: {
+      borderColor: withAlpha(textPrimary, 0.4),
       borderRadius: Math.round(flagIconSize / 2),
+      borderWidth: StyleSheet.hairlineWidth,
       height: flagIconSize,
       width: flagIconSize,
     },
-    headerBackground: {
-      paddingBottom: theme.spacing.sm,
-      width: '100%',
-    },
+    headerBackground: { paddingBottom: theme.spacing.md, width: '100%' },
     headerBar: {
       alignItems: 'center',
       flexDirection: 'row',
       justifyContent: 'space-between',
-      paddingBottom: theme.spacing.xs,
+      paddingBottom: theme.spacing.sm,
       paddingHorizontal: theme.spacing.sm,
     },
-    headerBarSubtitle: {
-      color: textSecondary,
-      fontFamily: theme.textVariants.body.fontFamily,
-      fontSize: theme.fontSizes.xs,
-      textAlign: 'center',
+    heroName: {
+      color: textPrimary,
+      fontFamily: theme.fonts.bold,
+      fontSize: theme.fontSizes.xl,
     },
-    headerBarSubtitleLogo: {
+    heroRow: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      gap: theme.spacing.md,
+      paddingHorizontal: theme.spacing.sm,
+    },
+    heroText: { flex: 1, minWidth: 0 },
+    iconButton: { margin: 0 },
+    jerseyBadge: {
+      alignItems: 'center',
+      backgroundColor: theme.colors.background,
+      borderColor: resolvedPrimary ?? theme.colors.borderStrong,
+      borderRadius: theme.radius.sm,
+      borderWidth: 2,
+      bottom: -theme.spacing.xs / 2,
+      height: 26,
+      justifyContent: 'center',
+      minWidth: 26,
+      paddingHorizontal: 5,
+      position: 'absolute',
+      right: -theme.spacing.xs,
+    },
+    jerseyBadgeText: {
+      color: theme.colors.white,
+      fontFamily: theme.fonts.bold,
+      fontSize: theme.fontSizes.sm,
+    },
+    roleChip: {
+      alignItems: 'center',
+      backgroundColor: theme.colors.transparent,
+      borderRadius: theme.radius.pill,
+      flexDirection: 'row',
+      flexShrink: 1,
+      gap: theme.spacing.xs,
+      paddingHorizontal: theme.spacing.sm,
+      paddingVertical: 4,
+    },
+    roleRow: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      gap: theme.spacing.sm,
+      marginTop: theme.spacing.sm,
+    },
+    roleText: {
+      color: textPrimary,
+      flexShrink: 1,
+      fontFamily: theme.fonts.semibold,
+      fontSize: theme.fontSizes.sm,
+    },
+    teamLogo: {
       borderRadius: Math.round(teamBadgeLogoSize / 2),
       height: teamBadgeLogoSize,
-      marginRight: theme.spacing.xs,
       width: teamBadgeLogoSize,
     },
-    headerBarSubtitleRow: {
+    teamName: { color: textSecondary, fontSize: theme.fontSizes.xs },
+    teamRow: {
       alignItems: 'center',
       flexDirection: 'row',
-      justifyContent: 'center',
-      marginTop: 4,
-    },
-    headerBarTitle: {
-      color: textPrimary,
-      fontFamily: theme.textVariants.label.fontFamily,
-      fontSize: theme.fontSizes.lg,
-      textAlign: 'center',
-    },
-    headerBarTitleWrap: {
-      alignItems: 'center',
-      flex: 1,
-      minWidth: 0,
-    },
-    headerRow: {
-      alignItems: 'center',
-      flexDirection: 'row',
-      paddingHorizontal: theme.spacing.sm,
-      paddingTop: 0,
-    },
-    headerText: {
-      flex: 1,
-      marginLeft: theme.spacing.md,
-    },
-    headerTitlePressable: {
-      alignItems: 'center',
-      minWidth: 0,
-      paddingHorizontal: theme.spacing.xs,
-      paddingVertical: 2,
-    },
-    iconButton: { margin: 0 },
-    infoCell: {
-      alignItems: 'center',
-      flex: 1,
-      flexDirection: 'row',
-      minWidth: 0,
-    },
-    infoCellSpacer: { marginRight: theme.spacing.sm },
-    infoIconWrap: { alignItems: 'center', justifyContent: 'center', marginRight: theme.spacing.xs },
-    infoRow: { alignItems: 'center', flexDirection: 'row', marginTop: theme.spacing.xs },
-    infoText: { color: textSecondary, flexShrink: 1, fontSize: theme.fontSizes.xs },
-    infoWrap: { marginTop: theme.spacing.sm },
-    jerseyText: {
-      color: iconColor,
-      fontFamily: theme.textVariants.label.fontFamily,
-      fontSize: Math.max(9, theme.fontSizes.xs - 2),
-      marginRight: theme.spacing.sm,
-      textAlign: 'center',
-    },
-    positionRow: {
-      alignItems: 'flex-start',
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      marginBottom: theme.spacing.xs,
-    },
-    positionText: {
-      color: textSecondary,
-      flex: 1,
-      flexShrink: 1,
-      fontSize: theme.fontSizes.sm,
-      lineHeight: theme.fontSizes.sm * 1.3,
-      marginRight: theme.spacing.sm,
-      minWidth: 0,
+      gap: theme.spacing.xs,
+      marginTop: theme.spacing.sm,
     },
   });
+
   const backgroundStyle = [
     styles.headerBackground,
     resolvedPrimary ? { backgroundColor: resolvedPrimary } : null,
   ];
-  const positionLabel =
-    [basePositionLabel, detailedPositionLabel].filter(Boolean).join(', ') || t('common.unknown');
-  const jerseyLabel =
-    playerData.jersey !== null && playerData.jersey !== undefined
-      ? String(playerData.jersey)
-      : null;
-  const teamDisplayName =
-    playerData.team?.name && playerData.team?.name !== 'undefined'
-      ? playerData.team?.name
-      : t('common.unknown');
-  const birthDateLabel = formatDate(playerData.date_of_birth ?? null);
-  const heightLabel = playerData.height ? `${playerData.height} cm` : null;
-  const weightLabel = playerData.weight ? `${playerData.weight} kg` : null;
-  const bodyLabel =
-    [heightLabel, weightLabel].filter(Boolean).join(' / ') || t('common.unknown', 'N/A');
-  const contractStartLabel = formatDate(playerData.start ?? null);
-  const contractEndLabel = formatDate(playerData.end ?? null);
 
   return (
     <View>
@@ -360,17 +340,13 @@ export function PlayerHeader() {
             accessibilityLabel={pd('header.back', 'Indietro')}
             style={styles.iconButton}
           />
-          <View style={styles.headerBarTitleWrap}>
+          <View style={styles.competitionPillWrap}>
             <Pressable
               disabled={!canSelectCompetition}
               onPress={() => setCompetitionModalVisible(true)}
-              style={styles.headerTitlePressable}
               accessibilityRole="button"
               accessibilityHint={pd('header.selectCompetition', 'Seleziona competizione')}
             >
-              <Text style={styles.headerBarTitle} numberOfLines={1}>
-                {displayName}
-              </Text>
               <View
                 style={[
                   styles.competitionPill,
@@ -380,21 +356,9 @@ export function PlayerHeader() {
                 <Text style={styles.competitionPillText} numberOfLines={1}>
                   {selectedCompetitionLabel}
                 </Text>
-                <ChevronDown size={14} color={textPrimary} />
+                <ChevronDown size={15} color={textPrimary} />
               </View>
             </Pressable>
-            <View style={styles.headerBarSubtitleRow}>
-              {teamLogoUri ? (
-                <Image
-                  source={{ uri: teamLogoUri }}
-                  style={styles.headerBarSubtitleLogo}
-                  contentFit="cover"
-                />
-              ) : null}
-              <Text style={styles.headerBarSubtitle} numberOfLines={1}>
-                {teamDisplayName}
-              </Text>
-            </View>
           </View>
           <IconButton
             icon={({ size, color }: { size: number; color: string }) => (
@@ -408,31 +372,38 @@ export function PlayerHeader() {
           />
         </View>
 
-        <View style={styles.headerRow}>
-          <View style={styles.avatarColumn}>
-            <View style={styles.avatarWrap}>
-              <View style={styles.avatar}>
-                {portraitUri ? (
-                  <Image
-                    source={{ uri: portraitUri }}
-                    style={styles.avatarImage}
-                    contentFit="cover"
-                  />
-                ) : null}
-              </View>
-              {playerData.captain ? (
-                <View style={styles.captainBadge}>
-                  <Text style={styles.captainBadgeText}>C</Text>
-                </View>
+        <View style={styles.heroRow}>
+          <View style={styles.avatarWrap}>
+            <View style={styles.avatar}>
+              {portraitUri ? (
+                <Image
+                  source={{ uri: portraitUri }}
+                  style={styles.avatarImage}
+                  contentFit="cover"
+                />
               ) : null}
             </View>
+            {jerseyLabel ? (
+              <View style={styles.jerseyBadge}>
+                <Text style={styles.jerseyBadgeText}>{jerseyLabel}</Text>
+              </View>
+            ) : null}
+            {playerData.captain ? (
+              <View style={styles.captainBadge}>
+                <Text style={styles.captainBadgeText}>C</Text>
+              </View>
+            ) : null}
           </View>
-          <View style={styles.headerText}>
-            <View style={styles.positionRow}>
-              <Text style={styles.positionText} numberOfLines={2}>
-                {positionLabel}
-              </Text>
-              {jerseyLabel ? <Text style={styles.jerseyText}>#{jerseyLabel}</Text> : null}
+          <View style={styles.heroText}>
+            <Text style={styles.heroName} numberOfLines={1} adjustsFontSizeToFit>
+              {displayName}
+            </Text>
+            <View style={styles.roleRow}>
+              <View style={styles.roleChip}>
+                <Text style={styles.roleText} numberOfLines={1}>
+                  {positionLabel}
+                </Text>
+              </View>
               {countryFlagUri ? (
                 <Image
                   source={{ uri: countryFlagUri }}
@@ -441,37 +412,39 @@ export function PlayerHeader() {
                 />
               ) : null}
             </View>
-
-            <View style={styles.infoWrap}>
-              <View style={styles.infoRow}>
-                <InfoCell
-                  icon={<CalendarClock size={lucideInfoIconSize} color={iconColor} />}
-                  value={birthDateLabel}
-                  styles={styles}
-                  style={styles.infoCellSpacer}
-                />
-                <InfoCell
-                  icon={<BicepsFlexed size={lucideInfoIconSize} color={iconColor} />}
-                  value={bodyLabel}
-                  styles={styles}
-                />
-              </View>
-
-              <View style={styles.infoRow}>
-                <InfoCell
-                  icon={<PencilLine size={lucideInfoIconSize} color={iconColor} />}
-                  value={contractStartLabel}
-                  styles={styles}
-                  style={styles.infoCellSpacer}
-                />
-                <InfoCell
-                  icon={<PencilOff size={lucideInfoIconSize} color={iconColor} />}
-                  value={contractEndLabel}
-                  styles={styles}
-                />
-              </View>
+            <View style={styles.teamRow}>
+              {teamLogoUri ? (
+                <Image source={{ uri: teamLogoUri }} style={styles.teamLogo} contentFit="cover" />
+              ) : null}
+              <Text style={styles.teamName} numberOfLines={1}>
+                {teamDisplayName}
+              </Text>
             </View>
           </View>
+        </View>
+
+        <View style={styles.chipsRow}>
+          {ageLabel ? (
+            <View style={styles.chip}>
+              <Cake size={15} color={chipIconColor} />
+              <Text style={styles.chipText}>{ageLabel}</Text>
+            </View>
+          ) : null}
+          {bodyLabel ? (
+            <View style={styles.chip}>
+              <Ruler size={15} color={chipIconColor} />
+              <Text style={styles.chipText}>{bodyLabel}</Text>
+            </View>
+          ) : null}
+          {contractLabel ? (
+            <View
+              style={styles.chip}
+              accessibilityLabel={`${pd('header.contract', 'Contratto')} ${contractLabel}`}
+            >
+              <FileText size={15} color={chipIconColor} />
+              <Text style={styles.chipText}>{contractLabel}</Text>
+            </View>
+          ) : null}
         </View>
       </LinearGradient>
 
@@ -540,27 +513,6 @@ export function PlayerHeader() {
           </Pressable>
         </Pressable>
       </Modal>
-    </View>
-  );
-}
-
-function InfoCell({
-  icon,
-  value,
-  styles,
-  style,
-}: {
-  icon: React.ReactNode;
-  value: string;
-  styles: ReturnType<typeof StyleSheet.create>;
-  style?: StyleProp<ViewStyle>;
-}) {
-  return (
-    <View style={[styles.infoCell, style]}>
-      <View style={styles.infoIconWrap}>{icon}</View>
-      <Text style={styles.infoText} numberOfLines={1}>
-        {value}
-      </Text>
     </View>
   );
 }

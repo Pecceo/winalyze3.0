@@ -6,9 +6,14 @@
     "retry": "Tentar novamente"
   },
   "form": {
-    "title": "Forma (últimos 5)",
-    "summary": "{{wins}}V {{draws}}E {{losses}}D",
-    "empty": "Dados de forma indisponíveis"
+    "title": "Forma",
+    "summary": "{{wins}}V {{draws}}P {{losses}}S",
+    "empty": "Dados de forma indisponíveis",
+    "win": "V",
+    "draw": "P",
+    "loss": "S",
+    "winRate": "{{value}}% vitórias",
+    "winRateLabel": "vitórias"
   },
   "performance": {
     "title": "Destaques de desempenho",
@@ -37,8 +42,9 @@
       "shotsFor": "Remates efetuados",
       "shotsAgainst": "Remates concedidos",
       "shotsOnFor": "Remates à baliza",
-      "cornersFor": "Pontapés de canto a favor",
+      "cornersFor": "Pontapés de canto efetuados",
       "foulsFor": "Faltas cometidas",
+      "offsidesFor": "Foras de jogo efetuados",
       "yellowFor": "Cartões amarelos",
       "redFor": "Cartões vermelhos"
     }
@@ -104,6 +110,7 @@
     }
   },
   "next": {
-    "title": "Próximo jogo"
+    "title": "Próximo jogo",
+    "kicker": "Próximo"
   }
 }

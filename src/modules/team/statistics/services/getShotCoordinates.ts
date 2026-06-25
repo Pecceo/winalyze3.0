@@ -1,6 +1,6 @@
 // File: src/modules/team/statistics/services/getShotCoordinates.ts
-// Descrizione: Fetch coordinate tiri (ballcoordinates) con validazione e fallback.
-// Responsabilità: Gestire tabella mancante (relation missing), righe nulle e logging/analytics.
+// Descrizione: Fetch coordinate tiri heatmap via read model Supabase.
+// Responsabilità: Gestire scope competizione, lato for/against, validazione e observability.
 
 // Import helper/utilità
 
@@ -8,20 +8,70 @@ import { track, type EventName } from '@/core/analytics';
 import { logger } from '@/core/logger/logger';
 import { getSupabaseClient, mapSupabaseError, type SupabaseClientType } from '@/core/supabase';
 import {
-  filterRowsByCompetitionScopeWithFallback,
   getCompetitionLeagueIds,
   type TeamCompetitionScope,
 } from '@/modules/team/common/competitionScope';
 
 // Import componenti/moduli interni
-import { ShotCoordinateListSchema, type ShotCoordinate } from './schemas';
+import {
+  ShotHeatmapModeSchema,
+  TeamShotHeatmapCoordinateListSchema,
+  type ShotCoordinate,
+  type ShotHeatmapMode,
+} from './schemas';
+
+type RpcError = { code?: string; message?: string; status?: number; name?: string } | Error | null;
+type RpcResponse = {
+  data: unknown;
+  error: RpcError;
+};
+type RpcRequest<T> = PromiseLike<T> & {
+  abortSignal?: (signal: AbortSignal) => RpcRequest<T>;
+};
+
+function attachAbortSignal<T>(request: RpcRequest<T>, signal?: AbortSignal): RpcRequest<T> {
+  if (signal && typeof request.abortSignal === 'function') {
+    return request.abortSignal(signal);
+  }
+
+  return request;
+}
+
+function toPositiveInteger(value: unknown): number | null {
+  const parsed = Number(value);
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
+}
+
+function buildShotHeatmapRpcArgs(
+  teamId: number,
+  competitionScope?: TeamCompetitionScope,
+  mode: ShotHeatmapMode = 'for',
+) {
+  const singlePair = competitionScope?.mode === 'single' ? competitionScope.pairs[0] : null;
+  const leagueIds = getCompetitionLeagueIds(competitionScope).filter(
+    (value) => Number.isInteger(value) && value > 0,
+  );
+
+  return {
+    p_team_id: teamId,
+    p_scope_mode: competitionScope?.mode ?? 'all',
+    p_league_ids: competitionScope?.mode === 'all' && leagueIds.length > 0 ? leagueIds : null,
+    p_single_league_id: toPositiveInteger(singlePair?.leagueId) ?? null,
+    p_single_season_id: toPositiveInteger(singlePair?.seasonId) ?? null,
+    p_direction: mode,
+  };
+}
 
 export async function getShotCoordinates(
   teamId: string,
   competitionScope?: TeamCompetitionScope,
-  _signal?: AbortSignal,
+  signal?: AbortSignal,
   client?: SupabaseClientType,
+  mode: ShotHeatmapMode = 'for',
 ): Promise<ShotCoordinate[]> {
+  const parsedMode = ShotHeatmapModeSchema.safeParse(mode);
+  const heatmapMode = parsedMode.success ? parsedMode.data : 'for';
+
   try {
     const supabaseClient = client ?? getSupabaseClient();
     if (!supabaseClient) {
@@ -29,97 +79,64 @@ export async function getShotCoordinates(
       return [];
     }
 
-    const teamIdNum = Number(teamId);
-    if (!Number.isFinite(teamIdNum)) {
+    const teamIdNum = toPositiveInteger(teamId);
+    if (!teamIdNum) {
       return [];
     }
 
-    const singlePair = competitionScope?.mode === 'single' ? competitionScope.pairs[0] : null;
-    const scopeLeagueIds = getCompetitionLeagueIds(competitionScope);
+    let request = supabaseClient.rpc(
+      'get_team_shot_heatmap_coordinates',
+      buildShotHeatmapRpcArgs(teamIdNum, competitionScope, heatmapMode),
+    ) as RpcRequest<RpcResponse>;
 
-    let query = supabaseClient
-      .from('ballcoordinates')
-      .select(
-        'playercoordinates_x, playercoordinates_y, shottype, fixture:fixtures!inner(league_id, season_id)',
-      )
-      .eq('team_id', teamIdNum);
-
-    if (singlePair?.leagueId) {
-      query = query.eq('fixtures.league_id', singlePair.leagueId);
-    } else if (scopeLeagueIds.length > 0) {
-      query = query.in('fixtures.league_id', scopeLeagueIds);
-    }
-
-    const { data, error } = await query;
+    request = attachAbortSignal(request, signal);
+    const { data, error } = await request;
 
     if (error) {
       const mapped = mapSupabaseError(error);
-      const isMissingTable =
-        mapped.code === 'relation-missing' ||
-        error.message?.includes('does not exist') ||
-        error.message?.includes('relation "ballcoordinates" does not exist');
-
-      if (isMissingTable) {
-        logger.warn('team.statistics', 'getShotCoordinates:table-missing', { code: error.code });
-        track('Team.Stats.Fetch.Heatmap.Empty' as EventName, { teamId, reason: 'missing-table' });
-        return [];
-      }
-
       logger.error('team.statistics', 'getShotCoordinates:error:query', {
-        code: error.code,
-        msg: error.message,
+        code: mapped.supabaseCode,
+        mode: heatmapMode,
+        msg: mapped.message,
       });
       track('Team.Stats.Fetch.Heatmap.Error' as EventName, {
         teamId,
-        code: error.code,
-        msg: error.message,
+        code: mapped.supabaseCode,
+        mode: heatmapMode,
+        msg: mapped.message,
       });
-      return [];
+      throw new Error(mapped.message ?? 'get_team_shot_heatmap_coordinates failed');
     }
 
-    // Filtra shottype presente e coordinate valide
-    const rawRows = (Array.isArray(data) ? data : []).filter(
-      (row) =>
-        Boolean(row) &&
-        Boolean(row.shottype) &&
-        row.playercoordinates_x !== null &&
-        row.playercoordinates_x !== undefined &&
-        row.playercoordinates_y !== null &&
-        row.playercoordinates_y !== undefined,
-    );
-    const filteredRaw = filterRowsByCompetitionScopeWithFallback(
-      rawRows,
-      competitionScope,
-      (row) => {
-        const fixture = (
-          row as {
-            fixture?: { league_id?: number | null; season_id?: number | null } | null;
-          }
-        ).fixture;
-        return {
-          league_id: fixture?.league_id ?? null,
-          season_id: fixture?.season_id ?? null,
-        };
-      },
-    ).rows;
-
-    // Validazione tipizzata del modulo (evita doppia validazione Zod)
-    const parsed = ShotCoordinateListSchema.safeParse(filteredRaw);
+    const parsed = TeamShotHeatmapCoordinateListSchema.safeParse(Array.isArray(data) ? data : []);
     if (!parsed.success) {
       logger.error('team.statistics', 'getShotCoordinates:error:validation', {
         issues: parsed.error.issues,
+        mode: heatmapMode,
       });
-      track('Team.Stats.Fetch.Heatmap.Error' as EventName, { teamId, validation: true });
-      return [];
+      track('Team.Stats.Fetch.Heatmap.Error' as EventName, {
+        teamId,
+        mode: heatmapMode,
+        validation: true,
+      });
+      throw new Error('Invalid team shot heatmap response');
     }
 
-    if (parsed.data.length === 0) {
-      track('Team.Stats.Fetch.Heatmap.Empty' as EventName, { teamId });
+    const coordinates = parsed.data.filter(
+      (row) => Number.isFinite(row.playercoordinates_x) && Number.isFinite(row.playercoordinates_y),
+    );
+
+    if (coordinates.length === 0) {
+      track('Team.Stats.Fetch.Heatmap.Empty' as EventName, { teamId, mode: heatmapMode });
     } else {
-      track('Team.Stats.Fetch.Heatmap.Success' as EventName, { teamId, count: parsed.data.length });
+      track('Team.Stats.Fetch.Heatmap.Success' as EventName, {
+        teamId,
+        count: coordinates.length,
+        mode: heatmapMode,
+      });
     }
 
-    return parsed.data;
+    return coordinates;
   } catch (err) {
     if ((err as unknown as { name?: string }).name === 'AbortError') {
       logger.warn('team.statistics', 'getShotCoordinates:warn:aborted');
@@ -127,9 +144,14 @@ export async function getShotCoordinates(
       return [];
     }
     logger.error('team.statistics', 'getShotCoordinates:error:exception', {
+      mode: heatmapMode,
       msg: (err as Error)?.message,
     });
-    track('Team.Stats.Fetch.Heatmap.Error' as EventName, { teamId, exception: true });
-    return [];
+    track('Team.Stats.Fetch.Heatmap.Error' as EventName, {
+      teamId,
+      exception: true,
+      mode: heatmapMode,
+    });
+    throw err instanceof Error ? err : new Error('getShotCoordinates failed');
   }
 }

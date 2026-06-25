@@ -40,8 +40,8 @@ const renderWithTheme = (ui: React.ReactElement) =>
   render(<ThemeProvider theme={baseTheme}>{ui}</ThemeProvider>);
 
 describe('TeamMatchesTabScreen', () => {
-  it('renders matches list and season badge', () => {
-    const { getByText } = renderWithTheme(
+  it('renders matches list without season summary', () => {
+    const { getByText, queryByText } = renderWithTheme(
       <TeamMatchesTabScreen
         teamId="10"
         competitionScope={{
@@ -52,7 +52,7 @@ describe('TeamMatchesTabScreen', () => {
       />,
     );
 
-    expect(getByText('Stagione 2024/25')).toBeTruthy();
+    expect(queryByText('Stagione 2024/25')).toBeNull();
     expect(getByText('Away')).toBeTruthy();
   });
 });

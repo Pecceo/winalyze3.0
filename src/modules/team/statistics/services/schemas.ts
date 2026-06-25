@@ -62,3 +62,19 @@ export const ShotCoordinateSchema = z.object({
 export type ShotCoordinate = ZInfer<typeof ShotCoordinateSchema>;
 
 export const ShotCoordinateListSchema = z.array(ShotCoordinateSchema);
+
+export const ShotHeatmapModeSchema = z.enum(['for', 'against']);
+export type ShotHeatmapMode = ZInfer<typeof ShotHeatmapModeSchema>;
+
+export const TeamShotHeatmapCoordinateSchema = ShotCoordinateSchema.extend({
+  fixture_id: z.number().nullable().optional(),
+  is_against: z.boolean().nullable().optional(),
+  league_id: z.number().nullable().optional(),
+  season_id: z.number().nullable().optional(),
+  shooting_team_id: z.number().nullable().optional(),
+  shot_id: z.number().nullable().optional(),
+  used_season_fallback: z.boolean().nullable().optional(),
+});
+export type TeamShotHeatmapCoordinate = ZInfer<typeof TeamShotHeatmapCoordinateSchema>;
+
+export const TeamShotHeatmapCoordinateListSchema = z.array(TeamShotHeatmapCoordinateSchema);

@@ -2,6 +2,13 @@
   "title": "Statistiche Squadra",
   "heatmap": {
     "title": "Heatmap Tiri",
+    "titleFor": "Heatmap Tiri Effettuati",
+    "titleAgainst": "Heatmap Tiri Subiti",
+    "error": "Heatmap non disponibile",
+    "modes": {
+      "for": "Effettuati",
+      "against": "Subiti"
+    },
     "origins": {
       "title": "Provenienza tiri",
       "left": "Sinistra",

@@ -13,7 +13,7 @@ import type { TeamCompetitionScope } from '@/modules/team/common/competitionScop
 
 import { getShotCoordinates } from '../services/getShotCoordinates';
 import { teamStatisticsKeys } from '../services/queryKeys';
-import type { ShotCoordinate } from '../services/schemas';
+import type { ShotCoordinate, ShotHeatmapMode } from '../services/schemas';
 import {
   HEATMAP_CONFIG,
   calculateKDEHeatmap,
@@ -21,12 +21,16 @@ import {
   type DensityPoint,
 } from '../utils/heatmap';
 
-export function useShotHeatmap(teamId: string, competitionScope?: TeamCompetitionScope) {
+export function useShotHeatmap(
+  teamId: string,
+  competitionScope?: TeamCompetitionScope,
+  mode: ShotHeatmapMode = 'for',
+) {
   const scopeKey = competitionScope?.cacheKey ?? 'all:none';
   const { data, isLoading, error, refetch } = useQuery<ShotCoordinate[]>({
-    queryKey: teamStatisticsKeys.heatmap(teamId, scopeKey),
+    queryKey: teamStatisticsKeys.heatmap(teamId, scopeKey, mode),
     queryFn: ({ signal }: { signal?: AbortSignal }) =>
-      getShotCoordinates(teamId, competitionScope, signal),
+      getShotCoordinates(teamId, competitionScope, signal, undefined, mode),
     enabled: !!teamId,
     refetchOnWindowFocus: false,
     refetchOnReconnect: true,
@@ -65,6 +69,7 @@ export function useShotHeatmap(teamId: string, competitionScope?: TeamCompetitio
     const dt = Date.now() - t0;
     track('Team.Stats.Heatmap.Calculated' as EventName, {
       teamId,
+      mode,
       pointsIn: rawShots.length,
       pointsSampled: sampled.length,
       resolution: override?.resolution ?? HEATMAP_CONFIG.resolution,
@@ -72,7 +77,7 @@ export function useShotHeatmap(teamId: string, competitionScope?: TeamCompetitio
       ms: dt,
     });
     return result;
-  }, [rawShots, teamId]);
+  }, [rawShots, teamId, mode]);
 
   return {
     isLoading,

@@ -60,9 +60,6 @@
     "countOne": "{{count}} posizione giocata",
     "countMany": "{{count}} posizioni giocate",
     "error": "Impossibile caricare rating",
-    "legend": "Valutazione media (partite)",
-    "legendLow": "Scarso",
-    "legendHigh": "Top",
     "games": "{{count}} gare",
     "gamesOne": "{{count}} gara",
     "mostPlayed": "Più giocata"

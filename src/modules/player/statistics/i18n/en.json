@@ -5,6 +5,18 @@
     "generic": "An error occurred"
   },
   "retry": "Try again",
+  "heatmap": {
+    "title": "Shot Heatmap",
+    "origins": {
+      "left": "Left",
+      "center": "Center",
+      "right": "Right"
+    },
+    "area": {
+      "inside": "Inside box",
+      "outside": "Outside box"
+    }
+  },
   "filters": {
     "all": "All",
     "home": "Home",

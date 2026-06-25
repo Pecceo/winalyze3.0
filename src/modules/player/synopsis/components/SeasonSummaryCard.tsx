@@ -263,8 +263,14 @@ export function SeasonSummaryCard({
     },
     ratingLabel: {
       color: theme.colors.textMuted,
+      flexShrink: 1,
       fontSize: theme.fontSizes.xs,
-      marginBottom: theme.spacing.xs,
+    },
+    ratingMetaRow: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: theme.spacing.sm,
     },
     tier: {
       alignItems: 'center',
@@ -315,23 +321,27 @@ export function SeasonSummaryCard({
       <View style={styles.heroRow}>
         <RatingRing rating={ratingAvg} color={ratingColor} isLoading={isLoading} />
         <View style={styles.heroInfo}>
-          <Text style={styles.ratingLabel}>{psy('season.ratingLabel', 'Voto medio')}</Text>
-          {showTier ? (
-            <View
-              style={[
-                styles.tier,
-                {
-                  backgroundColor: withAlpha(ratingColor, 0.16),
-                  borderColor: withAlpha(ratingColor, 0.34),
-                },
-              ]}
-            >
-              <View style={[styles.ratingDot, { backgroundColor: ratingColor }]} />
-              <Text style={[styles.tierText, { color: ratingColor }]} numberOfLines={1}>
-                {tierLabel}
-              </Text>
-            </View>
-          ) : null}
+          <View style={styles.ratingMetaRow}>
+            <Text style={styles.ratingLabel} numberOfLines={1} adjustsFontSizeToFit>
+              {psy('season.ratingLabel', 'Voto medio')}
+            </Text>
+            {showTier ? (
+              <View
+                style={[
+                  styles.tier,
+                  {
+                    backgroundColor: withAlpha(ratingColor, 0.16),
+                    borderColor: withAlpha(ratingColor, 0.34),
+                  },
+                ]}
+              >
+                <View style={[styles.ratingDot, { backgroundColor: ratingColor }]} />
+                <Text style={[styles.tierText, { color: ratingColor }]} numberOfLines={1}>
+                  {tierLabel}
+                </Text>
+              </View>
+            ) : null}
+          </View>
         </View>
       </View>
 

@@ -1,7 +1,7 @@
 // File: src/modules/player/synopsis/utils/color.ts
 // Descrizione: Helper colore per applicare un alpha a colori hex (#RRGGBB) o rgba() del tema.
 // Responsabilità: Centralizzare la composizione di fill/border traslucidi guidati dai token.
-// Utilizzo: Hero stagione, superpoteri, legenda campo, pro/contro.
+// Utilizzo: Hero stagione, superpoteri, campo posizioni, pro/contro.
 
 export function withAlpha(color: string, alpha: number): string {
   const hex = color.replace('#', '');

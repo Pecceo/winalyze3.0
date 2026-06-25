@@ -5,7 +5,7 @@
 **Modulo:** `src/modules/player/statistics`  
 **Scopo:** mostrare le **statistiche** di un giocatore con filtro **all/home/away** e toggle **avg vs per90**, gestendo stati UI (loading/error/empty) e fetch dati via **TanStack Query** con caching e prefetch.
 
-> **Redesign bold/sportivo:** in cima uno **scoreboard** di sintesi (voto colorato + gol/assist/minuti + conteggio metriche Top 20), controlli **segmentati** (filtro + per90), e una tabella a **sezioni-card** con **badge `#rank`** (Top 20 del campionato) e **barre** per le percentuali. Sistema di card condiviso `StatsCard`.
+> **Redesign bold/sportivo:** la tab parte dai controlli **segmentati** (filtro + per90), poi mostra una tabella a **sezioni-card** con **badge `#rank`** (Top 20 del campionato) e **barre** per le percentuali. Sistema di card condiviso `StatsCard`.
 
 Cosa offre, in breve:
 
@@ -17,7 +17,7 @@ Cosa offre, in breve:
   - prefetch delle varianti `avg`/`per90`.
 - Un service `getPlayerStats(...)` che fa fetch da **Supabase** su tabelle `player_*_stats` e, se richiesto, prova `*_per90` con **fallback** su avg.
 - Componenti UI:
-  - `StatsScoreboard` (sintesi numeri chiave + Top 20), `StatsCard` (card coordinata)
+  - `StatsCard` (card coordinata)
   - `FiltersToggle`, `Per90Toggle` (segmented control)
   - `StatsTable` (sezioni-card, barre %, badge `#rank`, legenda)
   - `LoadingState`; stati error/empty via `@/shared/ui/states` (`AppErrorState`/`AppEmptyState`).
@@ -216,8 +216,6 @@ Riferimenti:
 - `./components/Per90Toggle.tsx`
   - switch `avg` ↔ `x90’`.
 
-- `./components/StatsScoreboard.tsx`
-  - scoreboard di sintesi (voto colorato per fascia via `utils/ratingColor`, gol/assist/minuti dal `row[suffix]`, riga "metriche in Top 20").
 - `./components/StatsCard.tsx`
   - card coordinata condivisa (header icona + eyebrow, header opzionalmente premibile per il collapse).
 - `./components/StatsTable.tsx`

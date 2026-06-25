@@ -109,6 +109,39 @@ describe('usePreMatchClassicAnalysis', () => {
     expect(result.current.homeMatches[0]?.settlement).toBe('void');
   });
 
+  it('marks drawn matches with a draw result for card tone without changing market settlement', async () => {
+    mockUseAnalysisMatchesQuery.mockReturnValue({
+      data: {
+        homeMatches: [
+          {
+            id: 3,
+            home_team_id: 10,
+            away_team_id: 33,
+            score_home: 1,
+            score_away: 1,
+            ht_home: 0,
+            ht_away: 0,
+            home_team: { name: 'Home', logo: '' },
+            away_team: { name: 'Opp', logo: '' },
+          },
+        ],
+        awayMatches: [],
+      },
+      isLoading: false,
+      isFetching: false,
+      error: null,
+      refetch: jest.fn(),
+    });
+
+    const { result } = renderHook(
+      () => usePreMatchClassicAnalysis({ homeTeam, awayTeam, leagueId: '1' }),
+      { wrapper },
+    );
+
+    expect(result.current.homeMatches[0]?.settlement).toBe('loss');
+    expect(result.current.homeMatches[0]?.teamResult).toBe('draw');
+  });
+
   it('settles FT-only combo outcomes even without HT data', async () => {
     mockUseAnalysisMatchesQuery.mockReturnValue({
       data: {

@@ -1,7 +1,7 @@
 // File: src/modules/player/statistics/components/StatsCard.tsx
 // Descrizione: Card coordinata del modulo statistics (header icona+eyebrow, slot azione, header opzionalmente premibile).
-// Responsabilità: Contenitore visivo condiviso (sfondo transparent + bordo) per scoreboard e sezioni della tabella.
-// Utilizzo: Wrapper di StatsScoreboard e delle sezioni di StatsTable.
+// Responsabilità: Contenitore visivo condiviso (sfondo transparent + bordo) per le sezioni della tabella.
+// Utilizzo: Wrapper delle sezioni di StatsTable.
 
 import React from 'react';
 import { Pressable, View, Text, StyleSheet } from 'react-native';

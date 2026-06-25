@@ -1,5 +1,5 @@
 import { ThemeProvider } from '@shopify/restyle';
-import { render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
 
 import { baseTheme } from '@/core/theme/theme';
@@ -73,13 +73,36 @@ describe('TeamStatisticsTabScreen', () => {
       </ThemeProvider>,
     );
 
-    expect(screen.getByText('Heatmap Tiri')).toBeTruthy();
+    expect(screen.getByText('Heatmap Tiri Effettuati')).toBeTruthy();
+    expect(screen.getByText('EFFETTUATI')).toBeTruthy();
+    expect(screen.getByText('SUBITI')).toBeTruthy();
     expect(screen.getByText('Sinistra')).toBeTruthy();
     expect(screen.getByText('Centro')).toBeTruthy();
     expect(screen.getByText('Destra')).toBeTruthy();
     expect(screen.getByText('Dentro area')).toBeTruthy();
     expect(screen.getByText('Fuori area')).toBeTruthy();
-    expect(screen.getAllByText('50% (1/2)').length).toBe(2);
-    expect(screen.getAllByText('0% (0/2)').length).toBe(2);
+    expect(screen.getAllByText('50%').length).toBe(2);
+    expect(screen.getAllByText('0%').length).toBe(2);
+    expect(useShotHeatmap).toHaveBeenLastCalledWith(
+      '1',
+      {
+        mode: 'single',
+        pairs: [{ leagueId: 10, seasonId: 2024 }],
+        cacheKey: 'single:10:2024',
+      },
+      'for',
+    );
+
+    fireEvent.press(screen.getByText('SUBITI'));
+
+    expect(useShotHeatmap).toHaveBeenLastCalledWith(
+      '1',
+      {
+        mode: 'single',
+        pairs: [{ leagueId: 10, seasonId: 2024 }],
+        cacheKey: 'single:10:2024',
+      },
+      'against',
+    );
   });
 });

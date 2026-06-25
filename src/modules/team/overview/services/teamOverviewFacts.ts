@@ -9,6 +9,7 @@ export type PerformanceStatKey =
   | 'avg_shots_on_target_for'
   | 'avg_corners_for'
   | 'avg_fouls_for'
+  | 'avg_offsides_for'
   | 'avg_yellow_cards_for'
   | 'avg_red_cards_for';
 
@@ -17,6 +18,16 @@ export type PerformanceField = {
   format: 'percent' | 'number';
   label: string;
 };
+
+export type PerformanceHeatDirection = 'higher-is-better' | 'lower-is-better';
+
+export function getPerformanceHeatDirection(key: PerformanceStatKey): PerformanceHeatDirection {
+  if (key === 'avg_shots_against' || key === 'avg_fouls_for' || key === 'avg_offsides_for') {
+    return 'lower-is-better';
+  }
+
+  return 'higher-is-better';
+}
 
 export function getPerformanceFields(): PerformanceField[] {
   return [
@@ -43,12 +54,17 @@ export function getPerformanceFields(): PerformanceField[] {
     {
       key: 'avg_corners_for',
       format: 'number',
-      label: to('performance.labels.cornersFor', "Calci d'angolo"),
+      label: to('performance.labels.cornersFor', "Calci d'angolo effettuati"),
     },
     {
       key: 'avg_fouls_for',
       format: 'number',
       label: to('performance.labels.foulsFor', 'Falli commessi'),
+    },
+    {
+      key: 'avg_offsides_for',
+      format: 'number',
+      label: to('performance.labels.offsidesFor', 'Fuorigioco effettuati'),
     },
     {
       key: 'avg_yellow_cards_for',

@@ -5,6 +5,18 @@
     "generic": "Si è verificato un errore"
   },
   "retry": "Riprova",
+  "heatmap": {
+    "title": "Heatmap Tiri",
+    "origins": {
+      "left": "Sinistra",
+      "center": "Centro",
+      "right": "Destra"
+    },
+    "area": {
+      "inside": "Dentro area",
+      "outside": "Fuori area"
+    }
+  },
   "filters": {
     "all": "Tutte",
     "home": "Casa",

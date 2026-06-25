@@ -2,6 +2,13 @@
   "title": "Statistiques de l'équipe",
   "heatmap": {
     "title": "Carte de chaleur des tirs",
+    "titleFor": "Carte des tirs effectués",
+    "titleAgainst": "Carte des tirs subis",
+    "error": "Carte de chaleur indisponible",
+    "modes": {
+      "for": "Effectués",
+      "against": "Subis"
+    },
     "origins": {
       "title": "Origines des tirs",
       "left": "Gauche",

@@ -5,8 +5,9 @@
 
 // Import librerie di base
 import { useQuery } from '@tanstack/react-query';
-import React, { useMemo } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useMemo, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import type { TextStyle, ViewStyle } from 'react-native';
 
 // Import helper/utilità
 import { useAppTheme } from '@/core/theme';
@@ -23,10 +24,108 @@ import { StatsTable } from '../components/StatsTable';
 import { useShotHeatmap } from '../hooks/useShotHeatmap';
 import { useTeamStatistics } from '../hooks/useTeamStatistics';
 import { registerTeamStatisticsI18n, ts } from '../i18n/register';
-import type { ShotCoordinate } from '../services/schemas';
+import type { ShotCoordinate, ShotHeatmapMode } from '../services/schemas';
 
 type ShotOriginCounts = { left: number; center: number; right: number; total: number };
 type ShotAreaCounts = { inside: number; outside: number; total: number };
+
+function clampPercent(value: number): number {
+  return Math.max(0, Math.min(100, value));
+}
+
+function percentWidth(value: number): `${number}%` {
+  return `${clampPercent(value)}%`;
+}
+
+function withAlpha(hex: string, alpha: number): string {
+  if (!hex.startsWith('#')) return hex;
+  const cleaned = hex.replace('#', '');
+  const parsed =
+    cleaned.length === 3
+      ? cleaned
+          .split('')
+          .map((c) => `${c}${c}`)
+          .join('')
+      : cleaned;
+  const r = parseInt(parsed.slice(0, 2), 16);
+  const g = parseInt(parsed.slice(2, 4), 16);
+  const b = parseInt(parsed.slice(4, 6), 16);
+  if ([r, g, b].some((v) => Number.isNaN(v))) return hex;
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+function HeatmapModeToggle({
+  value,
+  onChange,
+}: {
+  value: ShotHeatmapMode;
+  onChange: (mode: ShotHeatmapMode) => void;
+}) {
+  const theme = useAppTheme();
+  const styles = useMemo(() => {
+    const next: {
+      button: ViewStyle;
+      buttonActive: ViewStyle;
+      label: TextStyle;
+      labelActive: TextStyle;
+      root: ViewStyle;
+    } = {
+      button: {
+        alignItems: 'center',
+        flex: 1,
+        paddingBottom: theme.spacing.xs,
+        paddingTop: theme.spacing.sm,
+      },
+      buttonActive: {
+        borderBottomColor: theme.colors.textPrimary,
+        borderBottomWidth: 2,
+      },
+      label: {
+        color: theme.colors.textSecondary,
+        fontFamily: theme.fonts.semibold,
+        fontSize: theme.fontSizes.sm,
+        letterSpacing: 0.6,
+      },
+      labelActive: { color: theme.colors.textPrimary },
+      root: {
+        alignSelf: 'stretch',
+        flexDirection: 'row',
+        gap: theme.spacing.md,
+        justifyContent: 'center',
+        marginTop: theme.spacing.xs,
+        width: '100%',
+      },
+    };
+
+    return next;
+  }, [theme]);
+  const options: { label: string; value: ShotHeatmapMode }[] = [
+    { value: 'for', label: ts('heatmap.modes.for', 'Effettuati') },
+    { value: 'against', label: ts('heatmap.modes.against', 'Subiti') },
+  ];
+
+  return (
+    <View style={styles.root}>
+      {options.map((option) => {
+        const selected = option.value === value;
+        return (
+          <Pressable
+            key={option.value}
+            accessibilityRole="button"
+            accessibilityState={{ selected }}
+            accessibilityLabel={option.label}
+            onPress={() => onChange(option.value)}
+            style={[styles.button, selected ? styles.buttonActive : null]}
+          >
+            <Text style={[styles.label, selected ? styles.labelActive : null]}>
+              {option.label.toUpperCase()}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
 
 function computeShotOrigins(shots: ShotCoordinate[]): ShotOriginCounts {
   let left = 0;
@@ -65,6 +164,7 @@ export type TeamStatisticsScreenProps = {
 export function TeamStatisticsTabScreen({ teamId, competitionScope }: TeamStatisticsScreenProps) {
   registerTeamStatisticsI18n();
   const theme = useAppTheme();
+  const [heatmapMode, setHeatmapMode] = useState<ShotHeatmapMode>('for');
   const singleCompetition = competitionScope?.mode === 'single' ? competitionScope.pairs[0] : null;
   const singleLeagueId = singleCompetition?.leagueId ?? null;
   const scopeKey = competitionScope?.cacheKey ?? 'all:none';
@@ -83,8 +183,15 @@ export function TeamStatisticsTabScreen({ teamId, competitionScope }: TeamStatis
     fieldHeight,
     rawShots,
     isLoading: heatmapLoading,
-    // refetch disponibile per integrazioni future (retry heatmap)
-  } = useShotHeatmap(teamId, competitionScope);
+    isError: heatmapError,
+    refetch: refetchHeatmap,
+  } = useShotHeatmap(teamId, competitionScope, heatmapMode);
+  const summaryAccent = heatmapMode === 'against' ? theme.colors.danger : theme.colors.accent;
+  const summaryAccentSoft = withAlpha(summaryAccent, 0.18);
+  const summarySecondaryFill = withAlpha(
+    theme.colors.textPrimary,
+    theme.mode === 'dark' ? 0.28 : 0.22,
+  );
   const viewMode: ViewMode =
     filter === 'home' ? 'casa' : filter === 'away' ? 'trasferta' : 'generale';
   const { data: leagueStats, isLoading: leagueStatsLoading } = useQuery<TeamStats[]>({
@@ -98,10 +205,50 @@ export function TeamStatisticsTabScreen({ teamId, competitionScope }: TeamStatis
   });
 
   const styles = StyleSheet.create({
-    areaColumnCenter: { flex: 1 },
-    areaColumnLeft: { alignItems: 'flex-end', flex: 1 },
-    areaColumnRight: { alignItems: 'flex-start', flex: 1 },
+    areaComparison: {
+      borderTopColor: theme.colors.border,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      paddingTop: theme.spacing.md,
+    },
+    areaLabels: {
+      alignItems: 'flex-start',
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      marginBottom: theme.spacing.sm,
+    },
+    areaLabelsLeft: { flex: 1, minWidth: 0 },
+    areaLabelsRight: { alignItems: 'flex-end', flex: 1, minWidth: 0 },
+    areaSplitInside: {
+      backgroundColor: summaryAccent,
+      borderRadius: theme.borderRadii.pill,
+      height: '100%',
+    },
+    areaSplitOutside: {
+      backgroundColor: summarySecondaryFill,
+      borderRadius: theme.borderRadii.pill,
+      height: '100%',
+    },
+    areaSplitTrack: {
+      backgroundColor: theme.colors.border,
+      borderRadius: theme.borderRadii.pill,
+      flexDirection: 'row',
+      height: 7,
+      overflow: 'hidden',
+    },
     container: { backgroundColor: theme.colors.transparent, flex: 1 },
+    heatmapErrorAction: { alignItems: 'center', paddingVertical: theme.spacing.lg },
+    heatmapErrorText: {
+      color: theme.colors.textSecondary,
+      fontSize: theme.fontSizes.sm,
+      textAlign: 'center',
+    },
+    heatmapRetryText: {
+      color: theme.colors.textPrimary,
+      fontFamily: theme.fonts.semibold,
+      fontSize: theme.fontSizes.sm,
+      marginTop: theme.spacing.xs,
+      textAlign: 'center',
+    },
     heatmapTitle: {
       color: theme.colors.textSecondary,
       fontFamily: theme.fonts.semibold,
@@ -111,21 +258,52 @@ export function TeamStatisticsTabScreen({ teamId, competitionScope }: TeamStatis
       textTransform: 'uppercase',
     },
     heatmapWrap: { alignItems: 'center' },
-    originColumn: { alignItems: 'flex-start', flex: 1 },
-    originColumnCenter: { alignItems: 'center', flex: 1 },
-    originColumnRight: { alignItems: 'flex-end', flex: 1 },
-    originGrid: { flexDirection: 'row', marginTop: theme.spacing.md },
-    originLabel: { color: theme.colors.textSecondary, fontSize: theme.fontSizes.sm },
-    originTextCenter: { textAlign: 'center', width: '100%' },
-    originTextLeft: { textAlign: 'left', width: '100%' },
-    originTextRight: { textAlign: 'right', width: '100%' },
-    originValue: {
+    metricFill: {
+      backgroundColor: summaryAccent,
+      borderRadius: theme.borderRadii.pill,
+      height: '100%',
+    },
+    metricHeader: {
+      alignItems: 'flex-end',
+      flexDirection: 'row',
+      gap: theme.spacing.xs,
+      justifyContent: 'space-between',
+    },
+    metricItem: { flex: 1, minWidth: 0 },
+    metricLabel: {
+      color: theme.colors.textSecondary,
+      flexShrink: 1,
+      fontFamily: theme.fonts.semibold,
+      fontSize: theme.fontSizes.xs,
+      letterSpacing: 0.4,
+      textTransform: 'uppercase',
+    },
+    metricTrack: {
+      backgroundColor: summaryAccentSoft,
+      borderRadius: theme.borderRadii.pill,
+      height: 5,
+      marginTop: theme.spacing.xs,
+      overflow: 'hidden',
+    },
+    metricValue: {
       color: theme.colors.textPrimary,
       fontFamily: theme.fonts.semibold,
-      fontSize: theme.fontSizes.sm,
-      marginTop: theme.spacing.xs,
+      fontSize: theme.fontSizes.lg,
     },
-    originWrap: { marginTop: theme.spacing.md },
+    originGrid: {
+      flexDirection: 'row',
+      gap: theme.spacing.sm,
+    },
+    originWrap: {
+      alignSelf: 'stretch',
+      borderBottomColor: theme.colors.border,
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderTopColor: theme.colors.border,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      gap: theme.spacing.md,
+      marginTop: theme.spacing.lg,
+      paddingVertical: theme.spacing.md,
+    },
     scrollContent: {
       padding: theme.spacing.lg,
       paddingBottom: theme.spacing['6xl'],
@@ -145,17 +323,20 @@ export function TeamStatisticsTabScreen({ teamId, competitionScope }: TeamStatis
     { key: 'center', label: ts('heatmap.origins.center', 'Centro'), count: origins.center },
     { key: 'right', label: ts('heatmap.origins.right', 'Destra'), count: origins.right },
   ];
+  const originDistribution = originRows.map((row) => ({
+    ...row,
+    percent: origins.total ? Math.round((row.count / origins.total) * 100) : 0,
+  }));
   const insidePercent = areas.total ? Math.round((areas.inside / areas.total) * 100) : 0;
-  const insideFraction = `${areas.inside}/${areas.total}`;
   const outsidePercent = areas.total ? Math.round((areas.outside / areas.total) * 100) : 0;
-  const outsideFraction = `${areas.outside}/${areas.total}`;
   const statisticsPerf = useMemo(() => {
     const rowsCount = data ? 1 : 0;
-    const status = error ? 'error' : rowsCount === 0 ? 'empty' : 'success';
+    const status = error || heatmapError ? 'error' : rowsCount === 0 ? 'empty' : 'success';
 
     return {
       metrics: {
         filter,
+        heatmapMode,
         leagueRowsCount: leagueStats?.length ?? 0,
         scopeKey,
         shotRowsCount: rawShots.length,
@@ -164,7 +345,17 @@ export function TeamStatisticsTabScreen({ teamId, competitionScope }: TeamStatis
       },
       status,
     } as const;
-  }, [data, error, filter, leagueStats?.length, rawShots.length, scopeKey, viewMode]);
+  }, [
+    data,
+    error,
+    filter,
+    heatmapError,
+    heatmapMode,
+    leagueStats?.length,
+    rawShots.length,
+    scopeKey,
+    viewMode,
+  ]);
 
   useTeamPerfOpen({
     analyticsEvent: 'Team.Statistics.Perf.Open',
@@ -210,13 +401,30 @@ export function TeamStatisticsTabScreen({ teamId, competitionScope }: TeamStatis
           leagueStats={singleLeagueId ? (leagueStats ?? []) : []}
         />
         <View style={styles.sectionHeader}>
-          <Text style={styles.heatmapTitle}>{ts('heatmap.title', 'Heatmap Tiri')}</Text>
+          <Text style={styles.heatmapTitle}>
+            {heatmapMode === 'against'
+              ? ts('heatmap.titleAgainst', 'Heatmap Tiri Subiti')
+              : ts('heatmap.titleFor', 'Heatmap Tiri Effettuati')}
+          </Text>
+          <HeatmapModeToggle value={heatmapMode} onChange={setHeatmapMode} />
         </View>
         <View style={styles.heatmapWrap}>
           {heatmapLoading ? (
             <View testID="team.statistics.heatmap.loading">
               <LoadingState variant="heatmap" />
             </View>
+          ) : heatmapError ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => refetchHeatmap()}
+              style={styles.heatmapErrorAction}
+              testID="team.statistics.heatmap.retry"
+            >
+              <Text style={styles.heatmapErrorText}>
+                {ts('heatmap.error', 'Heatmap non disponibile')}
+              </Text>
+              <Text style={styles.heatmapRetryText}>{ts('retry', 'Riprova')}</Text>
+            </Pressable>
           ) : (
             <Heatmap
               width={fieldWidth}
@@ -226,53 +434,57 @@ export function TeamStatisticsTabScreen({ teamId, competitionScope }: TeamStatis
             />
           )}
         </View>
-        <View style={styles.originWrap}>
-          <View style={styles.originGrid}>
-            {originRows.map((row, index) => {
-              const percent = origins.total ? Math.round((row.count / origins.total) * 100) : 0;
-              const fraction = `${row.count}/${origins.total}`;
-              const columnStyle =
-                index === 0
-                  ? styles.originColumn
-                  : index === 1
-                    ? styles.originColumnCenter
-                    : styles.originColumnRight;
-              const textStyle =
-                index === 0
-                  ? styles.originTextLeft
-                  : index === 1
-                    ? styles.originTextCenter
-                    : styles.originTextRight;
-              return (
-                <View key={row.key} style={columnStyle}>
-                  <Text style={[styles.originLabel, textStyle]}>{row.label}</Text>
-                  <Text style={[styles.originValue, textStyle]}>{`${percent}% (${fraction})`}</Text>
+        {!heatmapError ? (
+          <View style={styles.originWrap}>
+            <View style={styles.originGrid}>
+              {originDistribution.map((row) => {
+                return (
+                  <View
+                    key={row.key}
+                    accessibilityLabel={`${row.label}: ${row.percent}%`}
+                    style={styles.metricItem}
+                  >
+                    <View style={styles.metricHeader}>
+                      <Text numberOfLines={1} style={styles.metricLabel}>
+                        {row.label}
+                      </Text>
+                      <Text numberOfLines={1} style={styles.metricValue}>{`${row.percent}%`}</Text>
+                    </View>
+                    <View style={styles.metricTrack}>
+                      <View style={[styles.metricFill, { width: percentWidth(row.percent) }]} />
+                    </View>
+                  </View>
+                );
+              })}
+            </View>
+            <View style={styles.areaComparison}>
+              <View style={styles.areaLabels}>
+                <View
+                  accessibilityLabel={`${ts('heatmap.area.inside', 'Dentro area')}: ${insidePercent}%`}
+                  style={styles.areaLabelsLeft}
+                >
+                  <Text numberOfLines={1} style={styles.metricLabel}>
+                    {ts('heatmap.area.inside', 'Dentro area')}
+                  </Text>
+                  <Text numberOfLines={1} style={styles.metricValue}>{`${insidePercent}%`}</Text>
                 </View>
-              );
-            })}
-          </View>
-          <View style={styles.originGrid}>
-            <View style={styles.areaColumnLeft}>
-              <Text style={[styles.originLabel, styles.originTextRight]}>
-                {ts('heatmap.area.inside', 'Dentro area')}
-              </Text>
-              <Text style={[styles.originValue, styles.originTextRight]}>
-                {`${insidePercent}% (${insideFraction})`}
-              </Text>
-            </View>
-            <View style={styles.areaColumnCenter} />
-            <View style={styles.areaColumnRight}>
-              <Text style={[styles.originLabel, styles.originTextLeft]}>
-                {ts('heatmap.area.outside', 'Fuori area')}
-              </Text>
-              <Text style={[styles.originValue, styles.originTextLeft]}>
-                {`${outsidePercent}% (${outsideFraction})`}
-              </Text>
+                <View
+                  accessibilityLabel={`${ts('heatmap.area.outside', 'Fuori area')}: ${outsidePercent}%`}
+                  style={styles.areaLabelsRight}
+                >
+                  <Text numberOfLines={1} style={styles.metricLabel}>
+                    {ts('heatmap.area.outside', 'Fuori area')}
+                  </Text>
+                  <Text numberOfLines={1} style={styles.metricValue}>{`${outsidePercent}%`}</Text>
+                </View>
+              </View>
+              <View style={styles.areaSplitTrack}>
+                <View style={[styles.areaSplitInside, { width: percentWidth(insidePercent) }]} />
+                <View style={[styles.areaSplitOutside, { width: percentWidth(outsidePercent) }]} />
+              </View>
             </View>
           </View>
-        </View>
-        {/* In caso di problemi heatmap (errore non blocca lo screen), possiamo mostrare retry inline */}
-        {/* Nota: qui non abbiamo error esplicito dalla heatmap, ma refetch è disponibile per eventuale pulsante futuro */}
+        ) : null}
       </ScrollView>
     </QueryState>
   );

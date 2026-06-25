@@ -1,7 +1,7 @@
 // File: src/modules/player/synopsis/utils/rating.ts
 // Descrizione: Mappa il voto medio in una fascia qualitativa (tier) coerente con getRatingColor.
 // Responsabilità: Fornire chiave tier + label di fallback, riusando le bande cromatiche del campo.
-// Utilizzo: Anello voto, tag qualitativo e legenda del modulo player/synopsis.
+// Utilizzo: Anello voto e tag qualitativo del modulo player/synopsis.
 
 export type RatingTierKey = 'excellent' | 'veryGood' | 'good' | 'fair' | 'poor' | 'none';
 

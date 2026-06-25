@@ -60,9 +60,6 @@
     "countOne": "{{count}} posición jugada",
     "countMany": "{{count}} posiciones jugadas",
     "error": "No se pueden cargar las valoraciones",
-    "legend": "Valoración media (partidos)",
-    "legendLow": "Bajo",
-    "legendHigh": "Top",
     "games": "{{count}} partidos",
     "gamesOne": "{{count}} partido",
     "mostPlayed": "Más jugada"

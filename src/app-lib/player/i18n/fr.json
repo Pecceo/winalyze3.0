@@ -8,7 +8,9 @@
     "back": "Back",
     "home": "Home",
     "competitionAll": "All competitions",
-    "selectCompetition": "Select competition"
+    "selectCompetition": "Select competition",
+    "age": "{{count}} years",
+    "contract": "Contract"
   },
   "layout": {
     "loadPlayerError": "An error occurred while loading the player",

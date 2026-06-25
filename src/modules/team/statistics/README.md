@@ -3,17 +3,17 @@
 ## 1) Titolo + TL;DR
 
 **Modulo:** `src/modules/team/statistics`  
-**Scopo:** mostrare le **statistiche medie** di una squadra (filtrabili per **Tutte/Casa/Trasferta**) e una **heatmap dei tiri** calcolata lato client (KDE), con evidenze colore basate sulla posizione (top/bottom 5) rispetto alle altre squadre della lega.
+**Scopo:** mostrare le **statistiche medie** di una squadra (filtrabili per **Tutte/Casa/Trasferta**) e una **heatmap dei tiri effettuati/subiti** calcolata lato client (KDE), con evidenze colore basate sulla posizione (top/bottom 5) rispetto alle altre squadre della lega.
 
 Cosa offre, in breve:
 
 - Una screen pronta: `TeamStatisticsTabScreen` (export pubblico del modulo).
 - Due hook basati su **TanStack Query**:
   - `useTeamStatistics(teamId)` per fetch stats con filtro.
-  - `useShotHeatmap(teamId)` per fetch coordinate e calcolo densità heatmap.
+  - `useShotHeatmap(teamId, scope, mode)` per fetch coordinate e calcolo densità heatmap (`mode`: `for | against`).
 - Services:
   - `getTeamStats(teamId, filter, signal?)` (Supabase + Zod + normalizzazione).
-  - `getShotCoordinates(teamId, signal?)` (Supabase + Zod + fallback su tabella mancante).
+  - `getShotCoordinates(teamId, scope, signal?, client?, mode?)` (RPC Supabase + Zod).
 - UI modulare: `FiltersToggle`, `StatsTable`, `Heatmap`, più stati `LoadingState` / `ErrorView` / `EmptyState`.
 - i18n per modulo: `./i18n/{it,en}.json` + registrazione `./i18n/register.ts` (namespace `team.statistics`).
 
@@ -22,7 +22,7 @@ Cosa offre, in breve:
 - Quando vuoi una tab “Statistiche” nella schermata Team.
 - Quando hai la struttura dati su Supabase con:
   - `team_general_stats`, `team_home_stats`, `team_away_stats`
-  - `ballcoordinates` (opzionale: se manca, la heatmap ritorna vuota senza bloccare lo screen)
+  - `ballcoordinates` + `fixtures` per il read model `get_team_shot_heatmap_coordinates`
 
 ---
 
@@ -35,6 +35,7 @@ Include:
 - Fetch statistiche squadra dal DB (in base al filtro).
 - Render tabella statistiche con formattazioni e colori valori (top/bottom 5, for/against/possession).
 - Fetch coordinate tiri e calcolo KDE heatmap (derivazione pesante isolata nelle utils).
+- Ricavare i tiri subiti come shot map delle squadre avversarie nelle fixture della squadra, filtrate lato DB.
 - Integrazioni trasversali: analytics (`track`), i18n (`t`), logger (`logger`), Supabase (`getSupabaseClient`).
 
 Non include (dal codice fornito):
@@ -89,8 +90,10 @@ Composizione UI nello screen:
 - `FiltersToggle` (filtro all/home/away con stile “tab”)
 - `StatsTable` (valori medi + colori top/bottom 5)
 - sezione heatmap:
+  - toggle `Effettuati/Subiti`
   - loading → `LoadingState variant="heatmap"`
   - success → `Heatmap`
+  - errore RPC → retry inline senza bloccare la tabella statistiche
 
 Riferimento: `./screens/TeamStatisticsTabScreen.tsx`
 
@@ -100,8 +103,8 @@ Riferimento: `./screens/TeamStatisticsTabScreen.tsx`
   - mantiene stato filtro locale `Filter` (`all | home | away`).
   - chiama `getTeamStats(teamId, filter, signal)` con query key `teamStatisticsKeys.stats(teamId, filter)`.
 
-- `useShotHeatmap(teamId)` (`./hooks/useShotHeatmap.ts`)
-  - chiama `getShotCoordinates(teamId, signal)` con query key `teamStatisticsKeys.heatmap(teamId)`.
+- `useShotHeatmap(teamId, scope, mode)` (`./hooks/useShotHeatmap.ts`)
+  - chiama `getShotCoordinates(teamId, scope, signal, client, mode)` con query key `teamStatisticsKeys.heatmap(teamId, scopeKey, mode)`.
   - filtra coordinate non finite.
   - downsampling (1/2 o 1/3) sopra 2000/4000 punti.
   - calcolo KDE via `calculateKDEHeatmap(points, override)`.
@@ -126,11 +129,12 @@ Riferimenti:
     - `Team.Stats.Fetch.Stats.Error`
     - `Team.Stats.Fetch.Stats.Aborted`
 
-- `getShotCoordinates(teamId, signal?)` (`./services/getShotCoordinates.ts`)
-  - query su `ballcoordinates` con select: `playercoordinates_x, playercoordinates_y, shottype`.
-  - filtra righe con coordinate null/undefined e senza `shottype`.
-  - validazione Zod `ShotCoordinateListSchema`.
-  - fallback esplicito su tabella mancante (`relation-missing`, es. `PGRST301`/`42P01`) → ritorna `[]` e traccia `Team.Stats.Fetch.Heatmap.Empty`.
+- `getShotCoordinates(teamId, scope, signal?, client?, mode?)` (`./services/getShotCoordinates.ts`)
+  - usa la RPC `get_team_shot_heatmap_coordinates`.
+  - `mode = 'for'` restituisce i tiri della squadra; `mode = 'against'` restituisce i tiri degli avversari nelle fixture della squadra.
+  - lo scope lega/stagione e il fallback stagione sono risolti lato SQL.
+  - validazione Zod `TeamShotHeatmapCoordinateListSchema` e filtro difensivo su coordinate finite.
+  - errori RPC/validazione vengono esposti a TanStack Query; la UI mostra retry inline per la sola heatmap.
   - analytics:
     - `Team.Stats.Fetch.Heatmap.Success`
     - `Team.Stats.Fetch.Heatmap.Empty`
@@ -156,7 +160,7 @@ Riferimenti:
     - `useShotHeatmap` per heatmap
   - error handling:
     - se stats falliscono → `ErrorView` con retry (`refetchStats`).
-    - heatmap non espone error nello screen (solo `isLoading`): se in futuro serve, lo hook espone `isError` e `refetch`.
+    - se la heatmap fallisce → retry inline senza bloccare la tabella statistiche.
 
 Riferimento: `./screens/TeamStatisticsTabScreen.tsx`
 
@@ -205,7 +209,7 @@ Riferimenti: `./components/*`
   - tracking su cambio filtro: `Team.Statistics.Filter.Changed`.
 
 - `./hooks/useShotHeatmap.ts`
-  - TanStack Query con `teamStatisticsKeys.heatmap(teamId)`.
+  - TanStack Query con `teamStatisticsKeys.heatmap(teamId, scopeKey, mode)`.
   - caching:
     - `staleTime`: 6h
     - `gcTime`: 12h
@@ -222,12 +226,12 @@ Riferimenti:
 - `./services/queryKeys.ts`
   - `teamStatisticsKeys.root = ['team','statistics']`
   - `stats(teamId, filter)`
-  - `heatmap(teamId)`
+  - `heatmap(teamId, scopeKey, mode)`
 
 - `./services/schemas.ts`
   - `FilterSchema` e `TeamStatsRowSchema`.
   - util `normalizeTeamStatsRow` per coercion safe a `number | null`.
-  - `ShotCoordinateSchema` e `ShotCoordinateListSchema`.
+  - `ShotCoordinateSchema`, `TeamShotHeatmapCoordinateSchema` e schema mode `for | against`.
 
 Riferimenti:
 
@@ -258,9 +262,9 @@ Riferimento: `./utils/heatmap.ts`
    - query key: `teamStatisticsKeys.stats(teamId, filter)`
    - query fn: `getTeamStats(teamId, filter)` → Supabase → Zod → `normalizeTeamStatsRow`.
 3. Hook heatmap:
-   - `useShotHeatmap(teamId)`
-   - query key: `teamStatisticsKeys.heatmap(teamId)`
-   - query fn: `getShotCoordinates(teamId)` → Supabase → filtro righe → Zod.
+   - `useShotHeatmap(teamId, scope, mode)`
+   - query key: `teamStatisticsKeys.heatmap(teamId, scopeKey, mode)`
+   - query fn: `getShotCoordinates(teamId, scope, signal, client, mode)` → RPC Supabase → Zod → filtro righe.
    - trasformazione: coordinate → punti schermo (`convertCoordinates`) → KDE (`calculateKDEHeatmap`).
 4. UI:
    - loading stats → `LoadingState(table)`
@@ -284,8 +288,9 @@ Riferimenti:
 - **Screen thin**: orchestration + UI states nello screen, logica in hook/service.
 - **Query keys centralizzate**: `teamStatisticsKeys` in `./services/queryKeys.ts`.
 - **Validazione runtime**: Zod in `./services/schemas.ts` per ridurre crash su payload inconsistenti.
-- **Fail-soft su heatmap**:
-  - tabella `ballcoordinates` mancante → ritorna `[]` (non blocca lo screen).
+- **Errore heatmap isolato**:
+  - errori RPC/validazione restano visibili al hook.
+  - lo screen mostra retry inline e non blocca la tabella statistiche.
 - **Performance**:
   - downsampling quando i punti sono tanti.
   - override dinamico di `resolution`/`kernelRadius` con dataset grandi.
@@ -340,7 +345,8 @@ Nella cartella `./__tests__/` esistono test per:
 ### Suggerimenti per nuovi test utili
 
 - Service `getShotCoordinates`:
-  - caso tabella mancante (`relation-missing`, es. `PGRST301`/`42P01`) → ritorna `[]` e traccia `Team.Stats.Fetch.Heatmap.Empty`.
+  - verifica argomenti RPC per mode `for` e `against`.
+  - caso errore RPC → errore esposto al hook e tracciamento `Team.Stats.Fetch.Heatmap.Error`.
 - Heatmap rendering:
   - smoke su `Heatmap` con `showLegend=false` e pochi punti.
 - Screen-level:
@@ -362,7 +368,7 @@ Nella cartella `./__tests__/` esistono test per:
 | `./services/queryKeys.ts`                | Factory query keys TanStack Query                                           |
 | `./services/schemas.ts`                  | Schemi Zod + normalizzatori (`normalizeTeamStatsRow`)                       |
 | `./services/getTeamStats.ts`             | Service stats: Supabase tables per filtro + Zod + analytics                 |
-| `./services/getShotCoordinates.ts`       | Service heatmap: Supabase `ballcoordinates` + fallback mancante + Zod       |
+| `./services/getShotCoordinates.ts`       | Service heatmap: RPC `get_team_shot_heatmap_coordinates` + Zod              |
 | `./utils/heatmap.ts`                     | Conversione coordinate + KDE + mapping colori + config heatmap              |
 | `./components/FiltersToggle.tsx`         | Toggle filtro (all/home/away) con stile tab                                 |
 | `./components/StatsTable.tsx`            | Tabella stats con grouping, formatting e colori top/bottom 5                |

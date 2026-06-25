@@ -60,9 +60,6 @@
     "countOne": "{{count}} position played",
     "countMany": "{{count}} positions played",
     "error": "Unable to load ratings",
-    "legend": "Average rating (matches)",
-    "legendLow": "Poor",
-    "legendHigh": "Top",
     "games": "{{count}} games",
     "gamesOne": "{{count}} game",
     "mostPlayed": "Most played"

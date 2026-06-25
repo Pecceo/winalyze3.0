@@ -1,7 +1,7 @@
 // File: src/modules/player/statistics/components/StatsScoreboard.tsx
 // Descrizione: Scoreboard di sintesi della tab Statistiche: numeri chiave + conteggio metriche Top 20.
 // Responsabilità: Dare una lettura immediata (voto colorato, gol/assist/minuti) senza espandere le sezioni.
-// Utilizzo: Renderizzato in cima allo screen PlayerStatisticsTabScreen (solo in stato success).
+// Utilizzo: Componente disponibile per sintesi statistiche, non montato nella tab principale.
 
 import { BarChart3, Zap } from 'lucide-react-native';
 import React from 'react';
@@ -84,7 +84,11 @@ export function StatsScoreboard({
           label: ps('fields.cleansheets', 'Porta inviolata'),
           value: formatNumber(read('cleansheets')),
         },
-        { key: 'minutes', label: ps('summary.minutes', 'Min'), value: formatMinutes(read('minutes_played')) },
+        {
+          key: 'minutes',
+          label: ps('summary.minutes', 'Min'),
+          value: formatMinutes(read('minutes_played')),
+        },
       ]
     : [
         {
@@ -99,8 +103,16 @@ export function StatsScoreboard({
           value: formatNumber(read('goals')),
           color: theme.colors.accent,
         },
-        { key: 'assists', label: ps('summary.assists', 'Assist'), value: formatNumber(read('assists')) },
-        { key: 'minutes', label: ps('summary.minutes', 'Min'), value: formatMinutes(read('minutes_played')) },
+        {
+          key: 'assists',
+          label: ps('summary.assists', 'Assist'),
+          value: formatNumber(read('assists')),
+        },
+        {
+          key: 'minutes',
+          label: ps('summary.minutes', 'Min'),
+          value: formatMinutes(read('minutes_played')),
+        },
       ];
 
   const eliteText =
@@ -152,10 +164,7 @@ export function StatsScoreboard({
     <StatsCard icon={BarChart3} title={ps('summary.title', 'Statistiche')}>
       <View style={styles.cellsRow}>
         {cells.map((cell, index) => (
-          <View
-            key={cell.key}
-            style={styled(styles.cell, index > 0 ? styles.cellDivider : null)}
-          >
+          <View key={cell.key} style={styled(styles.cell, index > 0 ? styles.cellDivider : null)}>
             <Text
               style={[styles.cellValue, cell.color ? ({ color: cell.color } as TextStyle) : null]}
               numberOfLines={1}

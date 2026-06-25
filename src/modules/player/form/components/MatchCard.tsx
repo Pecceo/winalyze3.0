@@ -1,6 +1,6 @@
 // File: src/modules/player/form/components/MatchCard.tsx
-// Descrizione: Card UI per una singola partita nel form del giocatore, stile team-matches.
-// Responsabilità: Mostrare info match + rating + stato presenze.
+// Descrizione: Card UI per una singola partita nel form del giocatore, con esito V/N/P, rating e stato presenze.
+// Responsabilità: Mostrare info match + esito + rating (colore per fascia) + presenza.
 
 import { Image } from 'expo-image';
 import React, { useMemo } from 'react';
@@ -13,6 +13,8 @@ import { AWAY_ICON_WHITE, HOME_ICON_WHITE } from '@/shared/assets/images';
 import { pf } from '../i18n/register';
 import type { TPlayerFormMatch } from '../services/schemas';
 import { withAlpha } from '../utils/color';
+import { getMatchOutcome, type MatchOutcome } from '../utils/outcome';
+import { getRatingTierColor, type RatingTierPalette } from '../utils/rating';
 
 type Props = {
   item: TPlayerFormMatch;
@@ -44,15 +46,6 @@ function getAppearanceLabel(item: TPlayerFormMatch) {
   return null;
 }
 
-function getRatingColor(theme: ReturnType<typeof useAppTheme>, rating?: number | null) {
-  if (rating === null || rating === undefined) return theme.colors.textMuted;
-  if (rating >= 8.5) return theme.colors.success;
-  if (rating >= 7.0) return theme.colors.warning;
-  if (rating >= 6.0) return theme.colors.info;
-  if (rating > 0) return theme.colors.danger;
-  return theme.colors.textMuted;
-}
-
 function getScoreLabel(item: TPlayerFormMatch) {
   if (item.status === 'FT') return `${item.score_home ?? '-'}-${item.score_away ?? '-'}`;
   return item.status;
@@ -61,6 +54,24 @@ function getScoreLabel(item: TPlayerFormMatch) {
 function getMinutesLabel(item: TPlayerFormMatch) {
   if (typeof item.minutes_played !== 'number' || item.minutes_played <= 0) return null;
   return `${item.minutes_played}'`;
+}
+
+function outcomeColor(theme: ReturnType<typeof useAppTheme>, outcome: MatchOutcome) {
+  if (outcome === 'win') return theme.colors.success;
+  if (outcome === 'loss') return theme.colors.danger;
+  return theme.colors.textSecondary;
+}
+
+function outcomeShort(outcome: MatchOutcome) {
+  if (outcome === 'win') return pf('outcome.winShort', 'V');
+  if (outcome === 'loss') return pf('outcome.lossShort', 'P');
+  return pf('outcome.drawShort', 'N');
+}
+
+function outcomeLabel(outcome: MatchOutcome) {
+  if (outcome === 'win') return pf('outcome.win', 'Vittoria');
+  if (outcome === 'loss') return pf('outcome.loss', 'Sconfitta');
+  return pf('outcome.draw', 'Pareggio');
 }
 
 function getBadgeBackground(theme: ReturnType<typeof useAppTheme>, item: TPlayerFormMatch) {
@@ -90,23 +101,33 @@ function getBadgeTextColor(theme: ReturnType<typeof useAppTheme>, item: TPlayerF
 
 export function MatchCard({ item, teamId, onPress }: Props) {
   const theme = useAppTheme();
+  const palette: RatingTierPalette = {
+    muted: theme.colors.textMuted,
+    success: theme.colors.success,
+    warning: theme.colors.warning,
+    info: theme.colors.info,
+    danger: theme.colors.danger,
+  };
   const isHome = item.home_team_id === Number(teamId);
   const opponent = isHome ? item.away_team : item.home_team;
   const venueIcon = isHome ? HOME_ICON_WHITE : AWAY_ICON_WHITE;
-  const ratingColor = getRatingColor(theme, item.rating ?? null);
+  const ratingColor = getRatingTierColor(item.rating ?? null, palette);
   const ratingLabel =
     item.rating !== null && item.rating !== undefined ? item.rating.toFixed(1) : '-';
   const appearanceLabel = getAppearanceLabel(item);
   const minutesLabel = getMinutesLabel(item);
   const scoreLabel = getScoreLabel(item);
+  const outcome = getMatchOutcome(item, teamId);
+  const accentColor = outcome ? outcomeColor(theme, outcome) : ratingColor;
   const handlePress = onPress ?? (() => undefined);
 
   const styles = StyleSheet.create({
     accentBar: {
-      backgroundColor: ratingColor,
+      backgroundColor: accentColor,
+      borderRadius: 3,
       bottom: theme.spacing.lg,
       left: 0,
-      opacity: item.rating === null || item.rating === undefined ? 0.28 : 0.8,
+      opacity: item.rating === null || item.rating === undefined ? 0.4 : 0.9,
       position: 'absolute',
       top: theme.spacing.lg,
       width: 3,
@@ -135,9 +156,7 @@ export function MatchCard({ item, teamId, onPress }: Props) {
     datePill: {
       alignItems: 'center',
       backgroundColor: theme.colors.surfaceAlt,
-      borderColor: theme.colors.border,
       borderRadius: theme.radius.pill,
-      borderWidth: StyleSheet.hairlineWidth,
       flexDirection: 'row',
       gap: theme.spacing.sm,
       paddingHorizontal: theme.spacing.sm,
@@ -148,23 +167,27 @@ export function MatchCard({ item, teamId, onPress }: Props) {
       flexDirection: 'row',
       justifyContent: 'space-between',
       marginBottom: theme.spacing.sm,
+      paddingLeft: theme.spacing.sm,
     },
-    headerLeft: { flex: 1, marginRight: theme.spacing.sm },
-    headerRight: { alignItems: 'flex-end', justifyContent: 'center' },
+    headerLeft: { alignItems: 'center', flexDirection: 'row', flex: 1, gap: theme.spacing.sm },
+    headerRight: { alignItems: 'center', flexDirection: 'row', gap: theme.spacing.sm },
     logo: { height: 30, marginRight: theme.spacing.sm, width: 30 },
     logoFallback: {
       alignItems: 'center',
       backgroundColor: theme.colors.surfaceAlt,
-      borderColor: theme.colors.border,
       borderRadius: theme.radius.md,
-      borderWidth: StyleSheet.hairlineWidth,
       height: 30,
       justifyContent: 'center',
       marginRight: theme.spacing.sm,
       width: 30,
     },
     logoFallbackText: { color: theme.colors.textPrimary, fontWeight: '700' },
-    mainRow: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
+    mainRow: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      paddingLeft: theme.spacing.sm,
+    },
     opponentInfo: { flex: 1 },
     opponentName: {
       color: theme.colors.textPrimary,
@@ -173,6 +196,14 @@ export function MatchCard({ item, teamId, onPress }: Props) {
     },
     opponentNameRow: { alignItems: 'center', flexDirection: 'row' },
     opponentRow: { alignItems: 'center', flexDirection: 'row', flex: 1 },
+    outcomeChip: {
+      alignItems: 'center',
+      borderRadius: theme.radius.sm,
+      height: 22,
+      justifyContent: 'center',
+      width: 22,
+    },
+    outcomeChipText: { fontFamily: theme.fonts.bold, fontSize: theme.fontSizes.xs },
     rating: { color: ratingColor, fontSize: theme.fontSizes.lg, fontWeight: '700' },
     ratingBox: {
       alignItems: 'center',
@@ -185,19 +216,7 @@ export function MatchCard({ item, teamId, onPress }: Props) {
       paddingVertical: theme.spacing.xs,
     },
     round: { color: theme.colors.textMuted, fontSize: theme.fontSizes.xs },
-    roundPill: {
-      backgroundColor: theme.colors.surfaceAlt,
-      borderColor: theme.colors.border,
-      borderRadius: theme.radius.pill,
-      borderWidth: StyleSheet.hairlineWidth,
-      paddingHorizontal: theme.spacing.sm,
-      paddingVertical: 3,
-    },
-    score: {
-      color: theme.colors.textSecondary,
-      fontSize: theme.fontSizes.xs,
-      fontWeight: '600',
-    },
+    score: { color: theme.colors.textSecondary, fontSize: theme.fontSizes.xs, fontWeight: '600' },
     time: { color: theme.colors.textSecondary, fontSize: theme.fontSizes.xs },
     touchable: { borderRadius: theme.radius.lg },
     venueIcon: { height: 14, marginLeft: theme.spacing.md, opacity: 0.75, width: 14 },
@@ -211,10 +230,7 @@ export function MatchCard({ item, teamId, onPress }: Props) {
     [item, theme],
   );
   const badgeTextStyle = useMemo(
-    () => ({
-      color: getBadgeTextColor(theme, item),
-      fontSize: theme.fontSizes.xs,
-    }),
+    () => ({ color: getBadgeTextColor(theme, item), fontSize: theme.fontSizes.xs }),
     [item, theme],
   );
   const appearanceText = [appearanceLabel, minutesLabel].filter(Boolean).join(' · ');
@@ -228,12 +244,23 @@ export function MatchCard({ item, teamId, onPress }: Props) {
             <Text style={styles.date}>{formatDate(item.date)}</Text>
             <Text style={styles.time}>{formatTime(item.date)}</Text>
           </View>
+          {item.round ? (
+            <Text style={styles.round} numberOfLines={1}>
+              {`${pf('round.label', 'Giornata')} ${item.round}`}
+            </Text>
+          ) : null}
         </View>
-        {item.round ? (
+        {outcome ? (
           <View style={styles.headerRight}>
-            <View style={styles.roundPill}>
-              <Text style={styles.round}>
-                {pf('round.label', 'Round')} {item.round}
+            <View
+              style={[
+                styles.outcomeChip,
+                { backgroundColor: withAlpha(outcomeColor(theme, outcome), 0.18) },
+              ]}
+              accessibilityLabel={outcomeLabel(outcome)}
+            >
+              <Text style={[styles.outcomeChipText, { color: outcomeColor(theme, outcome) }]}>
+                {outcomeShort(outcome)}
               </Text>
             </View>
           </View>

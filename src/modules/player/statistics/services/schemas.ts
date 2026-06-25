@@ -69,3 +69,12 @@ export const PlayerStatHighlightRankFactSchema = z.object({
 
 export const PlayerStatHighlightRankFactsSchema = z.array(PlayerStatHighlightRankFactSchema);
 export type PlayerStatHighlightRankFact = ZInfer<typeof PlayerStatHighlightRankFactSchema>;
+
+export const ShotCoordinateSchema = z.object({
+  playercoordinates_x: z.number().nullable(),
+  playercoordinates_y: z.number().nullable(),
+  shottype: z.string().nullable().optional(),
+});
+export type ShotCoordinate = ZInfer<typeof ShotCoordinateSchema>;
+
+export const ShotCoordinateListSchema = z.array(ShotCoordinateSchema);

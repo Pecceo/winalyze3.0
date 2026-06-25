@@ -30,6 +30,7 @@ import type { LocationFilter, Team } from '../types';
 export type ClassicAnalyzedMatch = {
   match: MatchData;
   settlement: 'win' | 'loss' | 'void';
+  teamResult: 'win' | 'draw' | 'loss';
   scoreLabel: string;
 };
 
@@ -73,6 +74,18 @@ const toInteger = (value: unknown): number | null => {
   if (!Number.isFinite(numeric) || numeric < 0 || !Number.isInteger(numeric)) return null;
   return numeric;
 };
+
+function resolveTeamResult(
+  match: MatchData,
+  teamId: string,
+  scoreHome: number,
+  scoreAway: number,
+): ClassicAnalyzedMatch['teamResult'] {
+  if (scoreHome === scoreAway) return 'draw';
+  const isTeamHome = String(match.home_team_id ?? '') === String(teamId);
+  const teamWon = isTeamHome ? scoreHome > scoreAway : scoreAway > scoreHome;
+  return teamWon ? 'win' : 'loss';
+}
 
 function buildSummary(matches: ClassicAnalyzedMatch[]): ClassicSummary {
   const wins = matches.filter((item) => item.settlement === 'win').length;
@@ -300,12 +313,13 @@ export function usePreMatchClassicAnalysis(params: UsePreMatchClassicAnalysisPar
   );
 
   const analyze = useCallback(
-    (matches: MatchData[], side: 'home' | 'away'): ClassicAnalyzedMatch[] => {
+    (matches: MatchData[], side: 'home' | 'away', teamId: string): ClassicAnalyzedMatch[] => {
       return matches
         .map((match) => {
           const scoreHome = toInteger(match.score_home);
           const scoreAway = toInteger(match.score_away);
           if (scoreHome === null || scoreAway === null) return null;
+          const teamResult = resolveTeamResult(match, teamId, scoreHome, scoreAway);
 
           if (market === 'combo_base' || market === 'combo_chance') {
             if (!selectedComboOutcome) return null;
@@ -320,6 +334,7 @@ export function usePreMatchClassicAnalysis(params: UsePreMatchClassicAnalysisPar
             return {
               match,
               settlement,
+              teamResult,
               scoreLabel: `${scoreHome}-${scoreAway}`,
             };
           }
@@ -330,6 +345,7 @@ export function usePreMatchClassicAnalysis(params: UsePreMatchClassicAnalysisPar
           return {
             match,
             settlement: settleSelection(scoreHome, scoreAway, selection),
+            teamResult,
             scoreLabel: `${scoreHome}-${scoreAway}`,
           };
         })
@@ -339,12 +355,12 @@ export function usePreMatchClassicAnalysis(params: UsePreMatchClassicAnalysisPar
   );
 
   const homeAnalyzedMatches = useMemo(
-    () => analyze(filteredHomeMatches, 'home'),
-    [analyze, filteredHomeMatches],
+    () => analyze(filteredHomeMatches, 'home', homeTeam.id),
+    [analyze, filteredHomeMatches, homeTeam.id],
   );
   const awayAnalyzedMatches = useMemo(
-    () => analyze(filteredAwayMatches, 'away'),
-    [analyze, filteredAwayMatches],
+    () => analyze(filteredAwayMatches, 'away', awayTeam.id),
+    [analyze, awayTeam.id, filteredAwayMatches],
   );
 
   const homeSummary = useMemo(() => buildSummary(homeAnalyzedMatches), [homeAnalyzedMatches]);

@@ -88,6 +88,7 @@ export function calculateKDEHeatmap(
 
       for (let i = 0; i < points.length; i++) {
         const p = points[i];
+        if (!p) continue;
         const dx = x - p.x;
         const dy = y - p.y;
         const distance2 = dx * dx + dy * dy;

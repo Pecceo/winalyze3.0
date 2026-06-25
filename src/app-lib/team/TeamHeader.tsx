@@ -4,9 +4,10 @@ import { router } from 'expo-router';
 import {
   ArrowLeft,
   Building2,
-  CalendarClock,
+  Calendar,
   ChevronDown,
   Home,
+  MapPin,
   Trophy,
 } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
@@ -15,7 +16,6 @@ import { IconButton } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Text, useAppTheme } from '@/core/theme';
-import { STADIUM_ICON_BLACK, STADIUM_ICON_WHITE } from '@/shared/assets/images';
 import { t } from '@/src/core/i18n';
 import { isHttpUrl } from '@/src/shared/utils/url';
 
@@ -47,6 +47,12 @@ const withAlpha = (hex: string, alpha: number): string => {
 
 const TEAM_HEADER_BACKDROP = 'rgba(0, 0, 0, 0.64)';
 
+const formatCapacity = (value?: number | null): string | null => {
+  const numeric = Number(value);
+  if (!Number.isFinite(numeric) || numeric <= 0) return null;
+  return numeric.toLocaleString('it-IT');
+};
+
 export function TeamHeader() {
   const team = useTeamContext();
   const teamData = team?.teamData;
@@ -62,9 +68,14 @@ export function TeamHeader() {
   }, [teamData?.name]);
   const logoUri = useMemo(() => {
     const logo = teamData?.logo ?? undefined;
-    if (isHttpUrl(logo)) return logo as string;
+    if (logo && isHttpUrl(logo)) return logo;
     return undefined;
   }, [teamData?.logo]);
+  const countryFlagUri = useMemo(() => {
+    const flag = teamData?.country?.flag_image ?? undefined;
+    if (flag && isHttpUrl(flag)) return flag;
+    return undefined;
+  }, [teamData?.country?.flag_image]);
   const resolvedPrimary = useMemo(
     () => normalizeHexColor(teamData?.primaryColor),
     [teamData?.primaryColor],
@@ -82,6 +93,10 @@ export function TeamHeader() {
     }
     return selectedCompetition?.leagueName ?? td('header.competitionAll', 'Tutte le competizioni');
   }, [selectedCompetition, selectedCompetitionId]);
+  const backgroundColors = useMemo<[ColorValue, ColorValue]>(() => {
+    const primary = resolvedPrimary ?? theme.colors.surface;
+    return [primary, primary];
+  }, [resolvedPrimary, theme.colors.surface]);
 
   if (!teamData) {
     return null;
@@ -90,35 +105,58 @@ export function TeamHeader() {
   const textSecondary = resolvedText ? withAlpha(resolvedText, 0.72) : theme.colors.textSecondary;
   const skeletonBase = resolvedText ?? theme.colors.textPrimary;
   const skeletonColor = withAlpha(skeletonBase, theme.mode === 'dark' ? 0.18 : 0.12);
-  const textHex = resolvedText?.toLowerCase();
-  const useBlackIcons = textHex === '#000000';
-  const iconColor = useBlackIcons ? '#000000' : '#FFFFFF';
-  const stadiumIconSource = useBlackIcons ? STADIUM_ICON_BLACK : STADIUM_ICON_WHITE;
-  const backgroundColors = useMemo<[ColorValue, ColorValue]>(() => {
-    const primary = resolvedPrimary ?? theme.colors.surface;
-    return [primary, primary];
-  }, [resolvedPrimary, theme.colors.surface]);
+  const chipIconColor = withAlpha(textPrimary, 0.7);
   const logoSize = Math.round(theme.spacing['8xl']);
-  const metaIconSize = Math.round(theme.fontSizes.lg);
-  const stadiumIconSize = Math.round(theme.spacing['2xl']);
-  const foundedIconSize = Math.round(theme.fontSizes.xl);
-  const shouldShowRankLabel =
+  const flagIconSize = Math.round(theme.spacing.xl);
+
+  const showRank =
     teamData.showLeagueRank !== false && !isDomesticCupCompetition(selectedCompetition);
-  const rankLabel = shouldShowRankLabel
-    ? teamData.leaguePosition
+  const rankPosition = showRank && teamData.leaguePosition ? Number(teamData.leaguePosition) : null;
+  const rankColor =
+    rankPosition === 1
+      ? theme.colors.tierGold
+      : rankPosition !== null && rankPosition <= 4
+        ? theme.colors.success
+        : null;
+  const rankAccessibilityLabel =
+    rankPosition !== null
       ? td('header.rankInLeague', '{{position}} in classifica {{league}}', {
-          position: String(teamData.leaguePosition),
+          position: String(rankPosition),
           league: teamData.leagueName ?? '',
         }).trim()
-      : td('header.rankUnavailable', 'Classifica non disponibile')
-    : null;
-  const cityLabel = teamData.city || td('header.cityUnavailable', 'N/A');
-  const stadiumLabel = teamData.venue_name || td('header.stadiumUnavailable', 'N/A');
+      : td('header.rankUnavailable', 'Classifica non disponibile');
+
+  const cityLabel = teamData.city?.trim() || null;
   const foundedLabel =
-    teamData.founded !== null && teamData.founded !== undefined
-      ? String(teamData.founded)
-      : td('header.foundedUnavailable', 'N/A');
+    teamData.founded !== null && teamData.founded !== undefined ? String(teamData.founded) : null;
+  const venueName = teamData.venue_name?.trim() || null;
+  const capacityLabel = formatCapacity(teamData.venue_capacity);
+  const stadiumLabel = venueName
+    ? capacityLabel
+      ? `${venueName} · ${capacityLabel}`
+      : venueName
+    : null;
+
   const styles = StyleSheet.create({
+    chip: {
+      alignItems: 'center',
+      backgroundColor: withAlpha(textPrimary, 0.12),
+      borderColor: withAlpha(textPrimary, 0.22),
+      borderRadius: theme.radius.pill,
+      borderWidth: StyleSheet.hairlineWidth,
+      flexDirection: 'row',
+      gap: theme.spacing.xs,
+      paddingHorizontal: theme.spacing.sm,
+      paddingVertical: 5,
+    },
+    chipText: { color: textPrimary, flexShrink: 1, fontSize: theme.fontSizes.xs },
+    chipsRow: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: theme.spacing.sm,
+      marginTop: theme.spacing.md,
+      paddingHorizontal: theme.spacing.sm,
+    },
     competitionBackdrop: {
       alignItems: 'center',
       backgroundColor: TEAM_HEADER_BACKDROP,
@@ -127,10 +165,7 @@ export function TeamHeader() {
       paddingHorizontal: theme.spacing.lg,
       paddingVertical: theme.spacing.xl,
     },
-    competitionList: {
-      paddingBottom: theme.spacing.md,
-      paddingTop: theme.spacing.xs,
-    },
+    competitionList: { paddingBottom: theme.spacing.md, paddingTop: theme.spacing.xs },
     competitionModalCard: {
       backgroundColor: theme.colors.surface,
       borderColor: theme.colors.border,
@@ -146,106 +181,88 @@ export function TeamHeader() {
       paddingHorizontal: theme.spacing.md,
       paddingTop: theme.spacing.md,
     },
-    competitionOption: {
-      paddingHorizontal: theme.spacing.md,
-      paddingVertical: theme.spacing.sm,
-    },
-    competitionOptionActive: {
-      backgroundColor: theme.colors.surfaceAlt,
-    },
-    competitionOptionText: {
-      color: theme.colors.textPrimary,
-      fontSize: theme.fontSizes.md,
-    },
-    competitionOptionTextActive: {
-      fontFamily: theme.fonts.semibold,
-    },
+    competitionOption: { paddingHorizontal: theme.spacing.md, paddingVertical: theme.spacing.sm },
+    competitionOptionActive: { backgroundColor: theme.colors.surfaceAlt },
+    competitionOptionText: { color: theme.colors.textPrimary, fontSize: theme.fontSizes.md },
+    competitionOptionTextActive: { fontFamily: theme.fonts.semibold },
     competitionPill: {
       alignItems: 'center',
-      alignSelf: 'center',
-      backgroundColor: withAlpha(textPrimary, 0.14),
+      backgroundColor: withAlpha(textPrimary, 0.16),
       borderColor: withAlpha(textPrimary, 0.36),
       borderRadius: theme.radius.pill,
       borderWidth: StyleSheet.hairlineWidth,
       flexDirection: 'row',
       gap: theme.spacing.xs,
-      marginTop: 2,
       maxWidth: '100%',
-      paddingHorizontal: theme.spacing.sm,
-      paddingVertical: 4,
+      paddingHorizontal: theme.spacing.md,
+      paddingVertical: 6,
     },
-    competitionPillDisabled: {
-      opacity: 0.72,
-    },
+    competitionPillDisabled: { opacity: 0.72 },
     competitionPillText: {
       color: textPrimary,
       fontFamily: theme.fonts.semibold,
       fontSize: theme.fontSizes.sm,
     },
-    headerBackground: {
-      paddingBottom: theme.spacing.sm,
-      width: '100%',
+    competitionPillWrap: { alignItems: 'center', flex: 1, minWidth: 0 },
+    countryFlag: {
+      borderColor: withAlpha(textPrimary, 0.4),
+      borderRadius: Math.round(flagIconSize / 2),
+      borderWidth: StyleSheet.hairlineWidth,
+      height: flagIconSize,
+      width: flagIconSize,
     },
+    headerBackground: { paddingBottom: theme.spacing.md, width: '100%' },
     headerBar: {
       alignItems: 'center',
       flexDirection: 'row',
       justifyContent: 'space-between',
-      paddingBottom: theme.spacing.xs,
+      paddingBottom: theme.spacing.sm,
       paddingHorizontal: theme.spacing.sm,
     },
-    headerBarTitle: {
-      color: textPrimary,
-      fontFamily: theme.textVariants.label.fontFamily,
-      fontSize: theme.fontSizes.lg,
-      textAlign: 'center',
-    },
-    headerBarTitleWrap: {
-      alignItems: 'center',
-      flex: 1,
-      minWidth: 0,
-    },
-    headerRow: {
+    heroName: { color: textPrimary, fontFamily: theme.fonts.bold, fontSize: theme.fontSizes.xl },
+    heroRow: {
       alignItems: 'center',
       flexDirection: 'row',
+      gap: theme.spacing.md,
       paddingHorizontal: theme.spacing.sm,
-      paddingTop: 0,
     },
-    headerText: {
-      flex: 1,
-      marginLeft: theme.spacing.md,
-    },
-    headerTitlePressable: {
-      alignItems: 'center',
-      minWidth: 0,
-      paddingHorizontal: theme.spacing.xs,
-      paddingVertical: 2,
-    },
+    heroText: { flex: 1, minWidth: 0 },
     iconButton: { margin: 0 },
-    logo: {
-      borderRadius: theme.radius.md,
-      height: logoSize,
-      width: logoSize,
-    },
+    logo: { borderRadius: theme.radius.md, height: logoSize, width: logoSize },
     logoPlaceholder: {
       backgroundColor: skeletonColor,
       borderRadius: theme.radius.md,
       height: logoSize,
       width: logoSize,
     },
-    metaIconWrap: { marginRight: theme.spacing.xs },
-    metaRow: { alignItems: 'center', flexDirection: 'row', marginTop: theme.spacing.xs },
-    metaText: { color: textSecondary, fontSize: theme.fontSizes.sm },
-    rankText: { color: textSecondary, fontSize: theme.fontSizes.sm },
-    stadiumIcon: {
-      height: stadiumIconSize,
-      marginBottom: theme.spacing.xs,
-      width: stadiumIconSize,
+    nameRow: { alignItems: 'center', flexDirection: 'row', gap: theme.spacing.sm },
+    rankChip: {
+      alignItems: 'center',
+      alignSelf: 'flex-start',
+      borderRadius: theme.radius.pill,
+      borderWidth: StyleSheet.hairlineWidth,
+      flexDirection: 'row',
+      gap: theme.spacing.xs,
+      marginTop: theme.spacing.sm,
+      maxWidth: '100%',
+      paddingHorizontal: theme.spacing.sm,
+      paddingVertical: 4,
+    },
+    rankLeague: { color: textSecondary, flexShrink: 1, fontSize: theme.fontSizes.sm },
+    rankPosition: {
+      color: textPrimary,
+      fontFamily: theme.fonts.bold,
+      fontSize: theme.fontSizes.sm,
     },
   });
+
   const backgroundStyle = [
     styles.headerBackground,
     resolvedPrimary ? { backgroundColor: resolvedPrimary } : null,
   ];
+
+  const rankChipBackground = rankColor ? withAlpha(rankColor, 0.22) : withAlpha(textPrimary, 0.12);
+  const rankChipBorder = rankColor ? withAlpha(rankColor, 0.5) : withAlpha(textPrimary, 0.22);
 
   return (
     <View>
@@ -266,17 +283,13 @@ export function TeamHeader() {
             accessibilityLabel={td('header.back', 'Indietro')}
             style={styles.iconButton}
           />
-          <View style={styles.headerBarTitleWrap}>
+          <View style={styles.competitionPillWrap}>
             <Pressable
               disabled={!canSelectCompetition}
               onPress={() => setCompetitionModalVisible(true)}
-              style={styles.headerTitlePressable}
               accessibilityRole="button"
               accessibilityHint={td('header.selectCompetition', 'Seleziona competizione')}
             >
-              <Text style={styles.headerBarTitle} numberOfLines={1}>
-                {displayName}
-              </Text>
               <View
                 style={[
                   styles.competitionPill,
@@ -286,7 +299,7 @@ export function TeamHeader() {
                 <Text style={styles.competitionPillText} numberOfLines={1}>
                   {selectedCompetitionLabel}
                 </Text>
-                <ChevronDown size={14} color={textPrimary} />
+                <ChevronDown size={15} color={textPrimary} />
               </View>
             </Pressable>
           </View>
@@ -302,50 +315,74 @@ export function TeamHeader() {
           />
         </View>
 
-        <View style={styles.headerRow}>
+        <View style={styles.heroRow}>
           {logoUri ? (
-            <Image source={{ uri: logoUri }} style={styles.logo} contentFit="cover" />
+            <Image source={{ uri: logoUri }} style={styles.logo} contentFit="contain" />
           ) : (
             <View style={styles.logoPlaceholder} />
           )}
-          <View style={styles.headerText}>
-            {rankLabel ? (
-              <View style={styles.metaRow}>
-                <View style={styles.metaIconWrap}>
-                  <Trophy size={metaIconSize} color={iconColor} />
-                </View>
-                <Text style={styles.rankText} numberOfLines={2}>
-                  {rankLabel}
-                </Text>
+          <View style={styles.heroText}>
+            <View style={styles.nameRow}>
+              <Text style={styles.heroName} numberOfLines={1} adjustsFontSizeToFit>
+                {displayName}
+              </Text>
+              {countryFlagUri ? (
+                <Image
+                  source={{ uri: countryFlagUri }}
+                  style={styles.countryFlag}
+                  contentFit="cover"
+                />
+              ) : null}
+            </View>
+            {showRank ? (
+              <View
+                style={[
+                  styles.rankChip,
+                  { backgroundColor: rankChipBackground, borderColor: rankChipBorder },
+                ]}
+                accessibilityLabel={rankAccessibilityLabel}
+              >
+                <Trophy size={15} color={rankColor ?? chipIconColor} />
+                {rankPosition !== null ? (
+                  <Text numberOfLines={1}>
+                    <Text style={styles.rankPosition}>{`${rankPosition}°`}</Text>
+                    {teamData.leagueName ? (
+                      <Text style={styles.rankLeague}>{` · ${teamData.leagueName}`}</Text>
+                    ) : null}
+                  </Text>
+                ) : (
+                  <Text style={styles.rankLeague} numberOfLines={1}>
+                    {td('header.rankUnavailable', 'Classifica non disponibile')}
+                  </Text>
+                )}
               </View>
             ) : null}
-            <View style={styles.metaRow}>
-              <View style={styles.metaIconWrap}>
-                <Building2 size={metaIconSize} color={iconColor} />
-              </View>
-              <Text style={styles.metaText} numberOfLines={1}>
+          </View>
+        </View>
+
+        <View style={styles.chipsRow}>
+          {cityLabel ? (
+            <View style={styles.chip}>
+              <Building2 size={15} color={chipIconColor} />
+              <Text style={styles.chipText} numberOfLines={1}>
                 {cityLabel}
               </Text>
             </View>
-            <View style={styles.metaRow}>
-              <View style={styles.metaIconWrap}>
-                <CalendarClock size={foundedIconSize} color={iconColor} />
-              </View>
-              <Text style={styles.metaText} numberOfLines={1}>
-                {foundedLabel}
-              </Text>
+          ) : null}
+          {foundedLabel ? (
+            <View style={styles.chip}>
+              <Calendar size={15} color={chipIconColor} />
+              <Text style={styles.chipText}>{foundedLabel}</Text>
             </View>
-            <View style={styles.metaRow}>
-              <Image
-                source={stadiumIconSource}
-                style={[styles.stadiumIcon, styles.metaIconWrap]}
-                contentFit="contain"
-              />
-              <Text style={styles.metaText} numberOfLines={2}>
+          ) : null}
+          {stadiumLabel ? (
+            <View style={styles.chip}>
+              <MapPin size={15} color={chipIconColor} />
+              <Text style={styles.chipText} numberOfLines={1}>
                 {stadiumLabel}
               </Text>
             </View>
-          </View>
+          ) : null}
         </View>
       </LinearGradient>
 

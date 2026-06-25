@@ -1,6 +1,6 @@
 # Release Readiness Checklist
 
-Ultimo aggiornamento: 2026-06-23
+Ultimo aggiornamento: 2026-06-25
 
 Questa checklist raccoglie i passaggi operativi per preparare WinAlyze alla prima pubblicazione con Expo EAS e Sentry.
 
@@ -136,6 +136,23 @@ Aggiornamento iOS verificato il 2026-06-23:
 - IPA: `https://expo.dev/artifacts/eas/6vo9Cseb6gHJCFoII0Uk6Jvoe413V0cnoAEwd9iZQSg.ipa`.
 - I primi submit sono stati bloccati da Apple per accordo mancante/scaduto (`FORBIDDEN.REQUIRED_AGREEMENTS_MISSING_OR_EXPIRED`); l'accordo e' stato accettato e il retry successivo e' riuscito.
 - iOS submission `aac3c11e-8c4f-4fe7-a9bd-786722ebcc0b` completata con successo via EAS Submit.
+- Apple sta elaborando la build; App Store Connect inviera' una email quando il processing sara' finito.
+- Link TestFlight: `https://appstoreconnect.apple.com/apps/6776729655/testflight/ios`.
+
+Aggiornamento iOS verificato il 2026-06-25:
+
+- Controlli pre-build completati con successo:
+  - `npm run typecheck`
+  - `npm run lint`
+  - `npx expo install --check`
+  - `npm test -- --runInBand`
+  - `npx expo config --type public --json`
+- Commit buildato: `8c752837e318fd3d71fe826de7c10d76eb6fe324` (`Prepare iOS TestFlight update 2026-06-25`).
+- iOS build EAS `0c36107d-78ba-46d0-8394-cf4adef8d59d` completata con successo.
+- Build iOS caricata: `1.0.0 (7)`.
+- IPA: `https://expo.dev/artifacts/eas/RYRmvOm2V5lyGWEe2Iw8TeGiS4BZT5PcgImTYQLg6BU.ipa`.
+- Durante l'avvio build EAS ha mostrato un warning Apple 401 sulla validazione remota dei provisioning profile, ma ha proseguito con credenziali locali valide e la build e' riuscita.
+- iOS submission `8167f8a3-90ae-4c08-b600-f2027a18ca6c` completata con successo via EAS Submit.
 - Apple sta elaborando la build; App Store Connect inviera' una email quando il processing sara' finito.
 - Link TestFlight: `https://appstoreconnect.apple.com/apps/6776729655/testflight/ios`.
 

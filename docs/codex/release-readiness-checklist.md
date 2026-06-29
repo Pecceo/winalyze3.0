@@ -190,8 +190,10 @@ Aggiornamento Android verificato il 2026-06-29:
 - Android build EAS `58fe808c-e20e-45d3-8d0f-1adb5e1ad538` completata con successo.
 - Build Android generata: `1.0.0 (5)`.
 - AAB: `https://expo.dev/artifacts/eas/5lW9mxdFQsRPtmJ_RqOGJ2joPwYNI69kfc2brYZp76Y.aab`.
-- Submit automatico non ancora completato: EAS richiede una Google Service Account Key (`Google Service Account Keys cannot be set up in --non-interactive mode`).
-- `eas.json` configura il submit Android production sul track `internal`; la service account key deve restare fuori dal repository.
+- Submit automatico inizialmente bloccato dalla Google Service Account Key mancante; la key e' stata creata fuori repository e il retry e' riuscito.
+- Android submission `c888e016-e319-4844-8633-147b04633a8a` completata con successo via EAS Submit.
+- Build Android caricata su Google Play Store track `internal` con release status `COMPLETED`.
+- `eas.json` configura il submit Android production sul track `internal`; la service account key resta fuori dal repository in `google-service-account.json`.
 
 Prima dei build production:
 

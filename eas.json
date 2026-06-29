@@ -52,7 +52,8 @@
         "ascAppId": "6776729655"
       },
       "android": {
-        "track": "internal"
+        "track": "internal",
+        "serviceAccountKeyPath": "./google-service-account.json"
       }
     }
   }

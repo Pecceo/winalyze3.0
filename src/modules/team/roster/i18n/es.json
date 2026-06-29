@@ -15,11 +15,22 @@
       "attacker": "A"
     }
   },
+  "roleSingular": {
+    "goalkeeper": "Portero",
+    "defender": "Defensa",
+    "midfielder": "Centrocampista",
+    "attacker": "Delantero"
+  },
   "captain": {
     "short": "C"
   },
   "coach": {
     "label": "Entrenador"
+  },
+  "summary": {
+    "title": "Plantilla",
+    "players": "jugadores",
+    "nationalities": "Nacionalidades"
   },
   "empty": "No hay jugadores disponibles",
   "loading": "Cargando plantilla...",

@@ -1,6 +1,6 @@
 // File: src/modules/team/statistics/components/StatsTable.tsx
-// Descrizione: Tabella valori medi statistici per squadra (presentazionale).
-// Responsabilità: Mostrare etichette localizzate e valori formattati.
+// Descrizione: Tabella statistiche squadra a card: barra di confronto + posizione in classifica + valore colorato per rank.
+// Responsabilità: Mostrare etichette localizzate, valori formattati e contesto visivo.
 // Utilizzo: Composta nello screen TeamStatisticsTabScreen.
 
 // Import librerie di base
@@ -12,9 +12,8 @@ import type { TeamStats as LeagueTeamStats } from '@/modules/leagues/performance
 
 import { ts } from '../i18n/register';
 import type { TeamStatsRow } from '../services/schemas';
-
-type StatKind = 'for' | 'against' | 'possession';
-type RowKey = keyof TeamStatsRow | 'avg_possession_pct';
+import { withAlpha } from '../utils/color';
+import { getRankInfo, type RankTone, type RowKey, type StatKind } from '../utils/rank';
 
 type StatsTableProps = {
   stats: TeamStatsRow | null;
@@ -22,80 +21,52 @@ type StatsTableProps = {
   leagueStats?: LeagueTeamStats[];
 };
 
-const LEAGUE_KEY_MAP: Partial<Record<RowKey, keyof LeagueTeamStats>> = {
-  avg_possession_pct: 'avg_possession',
-  avg_shots_for: 'avg_shots_for',
-  avg_shots_against: 'avg_shots_against',
-  avg_shots_on_target_for: 'avg_shots_on_target_for',
-  avg_shots_on_target_against: 'avg_shots_on_target_against',
-  avg_shots_off_for: 'avg_shots_off_for',
-  avg_shots_off_against: 'avg_shots_off_against',
-  avg_corners_for: 'avg_corners_for',
-  avg_corners_against: 'avg_corners_against',
-  avg_fouls_for: 'avg_fouls_for',
-  avg_fouls_against: 'avg_fouls_against',
-  avg_offsides_for: 'avg_offsides_for',
-  avg_offsides_against: 'avg_offsides_against',
-  avg_yellow_cards_for: 'avg_yellow_cards_for',
-  avg_yellow_cards_against: 'avg_yellow_cards_against',
-  avg_red_cards_for: 'avg_red_cards_for',
-  avg_red_cards_against: 'avg_red_cards_against',
-  avg_saves_for: 'avg_saves_for',
-  avg_saves_against: 'avg_saves_against',
-  avg_tackles_for: 'avg_tackles_for',
-  avg_tackles_against: 'avg_tackles_against',
-  avg_interceptions_for: 'avg_interceptions_for',
-  avg_interceptions_against: 'avg_interceptions_against',
-};
-
-const RANK_EDGE_COUNT = 5;
-const REVERSED_RANK_KEYS = new Set<RowKey>([
-  'avg_fouls_for',
-  'avg_fouls_against',
-  'avg_offsides_for',
-  'avg_offsides_against',
-  'avg_saves_for',
-  'avg_saves_against',
-]);
+function clampPercent(value: number): number {
+  return Math.max(0, Math.min(100, value));
+}
 
 export function StatsTable({ stats, teamId, leagueStats }: StatsTableProps) {
   const theme = useAppTheme();
   const styles = StyleSheet.create({
+    bar: { borderRadius: theme.radius.pill, height: '100%' },
+    barTrack: {
+      borderRadius: theme.radius.pill,
+      height: 6,
+      marginTop: theme.spacing.xs,
+      overflow: 'hidden',
+    },
     card: {
-      backgroundColor: theme.colors.transparent,
+      backgroundColor: theme.colors.surfaceElevated,
+      borderRadius: theme.radius.lg,
+      marginBottom: theme.spacing.md,
       padding: theme.spacing.md,
     },
     emptyText: { color: theme.colors.textMuted },
     emptyWrap: { padding: theme.spacing.md },
     label: { color: theme.colors.textPrimary, flex: 1, marginRight: theme.spacing.sm },
-    legendDot: {
-      borderRadius: 4,
-      height: 8,
-      marginRight: theme.spacing.xs,
-      width: 8,
-    },
+    legendDot: { borderRadius: 4, height: 8, marginRight: theme.spacing.xs, width: 8 },
     legendRow: { alignItems: 'center', flexDirection: 'row', marginBottom: theme.spacing.xs },
     legendText: { color: theme.colors.textSecondary, flex: 1, fontSize: theme.fontSizes.xs },
     legendWrap: { marginBottom: theme.spacing.md },
-    row: {
-      alignItems: 'center',
-      borderBottomColor: theme.colors.border,
-      borderBottomWidth: StyleSheet.hairlineWidth,
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      paddingVertical: theme.spacing.sm,
+    rankBadge: {
+      borderRadius: theme.radius.sm,
+      marginRight: theme.spacing.sm,
+      paddingHorizontal: theme.spacing.xs,
+      paddingVertical: 1,
     },
-    section: { marginBottom: theme.spacing.md },
+    rankText: { fontFamily: theme.fonts.bold, fontSize: Math.max(10, theme.fontSizes.xs - 1) },
+    row: { paddingVertical: theme.spacing.sm },
+    rowTop: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
     sectionTitle: {
       color: theme.colors.textMuted,
       fontFamily: theme.fonts.semibold,
       letterSpacing: 0.6,
-      marginBottom: theme.spacing.xs,
+      marginBottom: theme.spacing.sm,
       textTransform: 'uppercase',
     },
-    value: { color: theme.colors.textPrimary, fontWeight: '600' },
-    valueNegative: { color: theme.colors.danger, fontWeight: '600' },
-    valuePositive: { color: theme.colors.success, fontWeight: '600' },
+    value: { color: theme.colors.textPrimary, fontFamily: theme.fonts.bold },
+    valueNegative: { color: theme.colors.danger, fontFamily: theme.fonts.bold },
+    valuePositive: { color: theme.colors.success, fontFamily: theme.fonts.bold },
   });
 
   if (!stats) {
@@ -290,7 +261,6 @@ export function StatsTable({ stats, teamId, leagueStats }: StatsTableProps) {
     },
   ];
 
-  // Raggruppo righe per sezione
   const groupLabels: Record<string, string> = {
     general: ts('groups.general', 'Generale'),
     shots: ts('groups.shots', 'Tiri'),
@@ -301,15 +271,20 @@ export function StatsTable({ stats, teamId, leagueStats }: StatsTableProps) {
   const groupOrder = ['general', 'shots', 'fouls', 'cards', 'defense'] as const;
   type GroupKey = (typeof groupOrder)[number];
   const groups: Array<{ key: GroupKey; label: string; items: typeof rows }> = groupOrder.map(
-    (key) => ({
-      key,
-      label: groupLabels[key],
-      items: rows.filter((r) => r.group === key),
-    }),
+    (key) => ({ key, label: groupLabels[key], items: rows.filter((r) => r.group === key) }),
   );
 
+  const toneColor = (tone: RankTone): string =>
+    tone === 'positive'
+      ? theme.colors.success
+      : tone === 'negative'
+        ? theme.colors.danger
+        : theme.colors.textMuted;
+  const kindColor = (kind: StatKind): string =>
+    kind === 'against' ? theme.colors.danger : theme.colors.accent;
+
   return (
-    <View style={styles.card}>
+    <View>
       <View style={styles.legendWrap}>
         <View style={styles.legendRow}>
           <View style={[styles.legendDot, { backgroundColor: theme.colors.success }]} />
@@ -324,75 +299,65 @@ export function StatsTable({ stats, teamId, leagueStats }: StatsTableProps) {
           </Text>
         </View>
       </View>
-      {groups.map((g) => (
-        <View key={g.key} style={styles.section}>
-          <Text style={styles.sectionTitle}>{g.label}</Text>
-          {g.items.map((r) => {
-            const tone = getRankTone({
-              key: r.key,
-              kind: r.kind,
-              leagueStats,
-              teamId,
-            });
-            const valueStyle =
-              tone === 'positive'
-                ? styles.valuePositive
-                : tone === 'negative'
-                  ? styles.valueNegative
-                  : styles.value;
-            return (
-              <View style={styles.row} key={r.label}>
-                <Text style={styles.label}>{r.label}</Text>
-                <Text style={valueStyle}>{formatValue(r.key, r.value)}</Text>
-              </View>
-            );
-          })}
-        </View>
-      ))}
+      {groups.map((g) => {
+        const groupMax = Math.max(
+          0,
+          ...g.items.map((r) =>
+            typeof r.value === 'number' && Number.isFinite(r.value) ? Math.abs(r.value) : 0,
+          ),
+        );
+        return (
+          <View key={g.key} style={styles.card}>
+            <Text style={styles.sectionTitle}>{g.label}</Text>
+            {g.items.map((r) => {
+              const rank = getRankInfo({ key: r.key, kind: r.kind, leagueStats, teamId });
+              const valueStyle =
+                rank.tone === 'positive'
+                  ? styles.valuePositive
+                  : rank.tone === 'negative'
+                    ? styles.valueNegative
+                    : styles.value;
+              const numeric = typeof r.value === 'number' && Number.isFinite(r.value) ? r.value : 0;
+              const barPct =
+                r.kind === 'possession'
+                  ? clampPercent(numeric <= 1 ? numeric * 100 : numeric)
+                  : groupMax > 0
+                    ? clampPercent((Math.abs(numeric) / groupMax) * 100)
+                    : 0;
+              const fill = kindColor(r.kind);
+              return (
+                <View style={styles.row} key={r.label}>
+                  <View style={styles.rowTop}>
+                    <Text style={styles.label}>{r.label}</Text>
+                    {rank.position ? (
+                      <View
+                        style={[
+                          styles.rankBadge,
+                          { backgroundColor: withAlpha(toneColor(rank.tone), 0.16) },
+                        ]}
+                        accessibilityLabel={ts('rank.a11y', 'Posizione {{position}} su {{total}}', {
+                          position: rank.position,
+                          total: rank.total,
+                        })}
+                      >
+                        <Text style={[styles.rankText, { color: toneColor(rank.tone) }]}>
+                          {`${rank.position}°`}
+                        </Text>
+                      </View>
+                    ) : null}
+                    <Text style={valueStyle}>{formatValue(r.key, r.value)}</Text>
+                  </View>
+                  <View style={[styles.barTrack, { backgroundColor: withAlpha(fill, 0.14) }]}>
+                    <View style={[styles.bar, { backgroundColor: fill, width: `${barPct}%` }]} />
+                  </View>
+                </View>
+              );
+            })}
+          </View>
+        );
+      })}
     </View>
   );
-}
-
-function getRankTone({
-  key,
-  kind,
-  leagueStats,
-  teamId,
-}: {
-  key: RowKey;
-  kind: StatKind;
-  leagueStats?: LeagueTeamStats[];
-  teamId?: string;
-}): 'positive' | 'negative' | 'neutral' {
-  if (!leagueStats?.length || !teamId) return 'neutral';
-  const leagueKey = LEAGUE_KEY_MAP[key];
-  if (!leagueKey) return 'neutral';
-
-  const sorted = leagueStats
-    .map((row) => ({
-      id: String(row.team_id),
-      value: Number(row[leagueKey] ?? 0),
-    }))
-    .sort((a, b) => b.value - a.value);
-
-  const idx = sorted.findIndex((row) => row.id === String(teamId));
-  if (idx < 0) return 'neutral';
-
-  const total = sorted.length;
-  const topLimit = Math.min(RANK_EDGE_COUNT, total);
-  const bottomStart = Math.max(topLimit, total - RANK_EDGE_COUNT);
-  const isTop = idx < topLimit;
-  const isBottom = idx >= bottomStart;
-  const higherIsBetter = REVERSED_RANK_KEYS.has(key) ? kind === 'against' : kind !== 'against';
-
-  if (isTop) {
-    return higherIsBetter ? 'positive' : 'negative';
-  }
-  if (isBottom) {
-    return higherIsBetter ? 'negative' : 'positive';
-  }
-
-  return 'neutral';
 }
 
 function formatValue(key: RowKey, v?: number | null) {

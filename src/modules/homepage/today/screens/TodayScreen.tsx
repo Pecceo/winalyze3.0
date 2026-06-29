@@ -39,6 +39,7 @@ import type { Match } from '../services/schemas';
 import { addLocalDays, getDayRangeUTC, getLocalDateKey, startOfLocalDay } from '../utils/dateRange';
 import { groupBy } from '../utils/groupBy';
 import { profileGrouping } from '../utils/profile';
+import { countLiveMatches } from '../utils/today';
 
 const CALENDAR_WEEKDAYS = ['L', 'M', 'M', 'G', 'V', 'S', 'D'] as const;
 
@@ -188,6 +189,10 @@ export function TodayScreen() {
       section: ViewStyle;
       simpleHeader: ViewStyle;
       stateContainer: ViewStyle;
+      summaryCard: ViewStyle;
+      summaryLabel: TextStyle;
+      summaryRow: ViewStyle;
+      summaryValue: TextStyle;
     } = {
       calendarButton: {
         alignItems: 'center',
@@ -319,6 +324,31 @@ export function TodayScreen() {
         flex: 1,
         justifyContent: 'center',
         minHeight: 300,
+      },
+      summaryCard: {
+        alignItems: 'center',
+        backgroundColor: theme.colors.surfaceElevated,
+        borderRadius: theme.radius.md,
+        flex: 1,
+        paddingVertical: theme.spacing.md,
+      },
+      summaryLabel: {
+        color: theme.colors.textMuted,
+        fontFamily: theme.fonts.semibold,
+        fontSize: theme.fontSizes.xs,
+        letterSpacing: 0.4,
+        marginTop: 2,
+        textTransform: 'uppercase',
+      },
+      summaryRow: {
+        flexDirection: 'row',
+        gap: theme.spacing.sm,
+        marginBottom: theme.spacing.lg,
+      },
+      summaryValue: {
+        color: theme.colors.textPrimary,
+        fontFamily: theme.fonts.bold,
+        fontSize: theme.fontSizes.xl,
       },
     };
 
@@ -505,6 +535,29 @@ export function TodayScreen() {
     [prefetchFn, seenFirstInteraction],
   );
 
+  const matchesForSummary: Match[] = Array.isArray(q.data) ? q.data : [];
+  const liveMatchesCount = countLiveMatches(matchesForSummary);
+  const todaySummary: { key: string; value: number; label: string; color: string }[] = [
+    {
+      key: 'matches',
+      value: matchesForSummary.length,
+      label: ht('summary.matches', 'Partite'),
+      color: theme.colors.textPrimary,
+    },
+    {
+      key: 'live',
+      value: liveMatchesCount,
+      label: ht('summary.live', 'Live'),
+      color: liveMatchesCount > 0 ? theme.colors.danger : theme.colors.textPrimary,
+    },
+    {
+      key: 'leagues',
+      value: sortedEntries.length,
+      label: ht('summary.leagues', 'Leghe'),
+      color: theme.colors.textPrimary,
+    },
+  ];
+
   return (
     <SafeAreaViewWithStyle edges={['top']} style={styles.safeArea} testID="screen.home.today">
       <View style={styles.simpleHeader}>
@@ -666,6 +719,16 @@ export function TodayScreen() {
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
           testID="today-scroll"
         >
+          <View style={styles.summaryRow}>
+            {todaySummary.map((stat) => (
+              <View key={stat.key} style={styles.summaryCard}>
+                <AppText style={[styles.summaryValue, { color: stat.color }]}>
+                  {String(stat.value)}
+                </AppText>
+                <AppText style={styles.summaryLabel}>{stat.label}</AppText>
+              </View>
+            ))}
+          </View>
           {sortedEntries.map(({ leagueId, matches }, idx) => {
             const league = matches[0]?.league ?? null;
             return (
@@ -686,6 +749,8 @@ export function TodayScreen() {
               >
                 <LeagueHeader
                   league={league}
+                  matchCount={matches.length}
+                  liveCount={countLiveMatches(matches)}
                   isCollapsed={isCollapsed(leagueId)}
                   onToggle={() => {
                     if (!seenFirstInteraction) {

@@ -1,6 +1,7 @@
 {
   "title": "Escalação Ideal",
   "module": "({{module}})",
+  "sampleMatches": "de {{count}} partidas",
   "loading": "Carregando escalação ideal...",
   "empty": {
     "title": "Escalação não disponível",
@@ -17,6 +18,12 @@
   },
   "captain": {
     "short": "C"
+  },
+  "lines": {
+    "gk": "GR",
+    "def": "DEF",
+    "mid": "MEI",
+    "att": "ATA"
   },
   "a11y": {
     "empty": "Estado da escalação vazio",

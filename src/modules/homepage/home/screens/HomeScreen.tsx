@@ -24,6 +24,7 @@ import {
 import { useHomeLeagueFavorites, useHomeLeagues, useHomeSearch, useHomeTokens } from '../hooks';
 import { hh, registerHomepageHomeI18n } from '../i18n/register';
 import { recordHomePerfMetric } from '../lib/perfRecorder';
+import { summarizeLeagues } from '../lib/summary';
 
 export function HomeScreen() {
   registerHomepageHomeI18n();
@@ -93,6 +94,9 @@ export function HomeScreen() {
 
     return next;
   }, [theme]);
+
+  const summary = useMemo(() => summarizeLeagues(leagues ?? []), [leagues]);
+  const favoritesCount = favoriteLeagues.length;
 
   useEffect(() => {
     track('Homepage.Home.Opened');
@@ -195,7 +199,9 @@ export function HomeScreen() {
     return (
       <View>
         <View style={horizontalPaddingStyle}>
-          <SectionTitle>{hh('sections.favorites', 'Leghe preferite')}</SectionTitle>
+          <SectionTitle count={favoritesCount}>
+            {hh('sections.favorites', 'Leghe preferite')}
+          </SectionTitle>
         </View>
         <View style={favoritesWrapStyle}>
           {favoriteLeagues.length > 0 ? (
@@ -210,7 +216,9 @@ export function HomeScreen() {
         </View>
 
         <View style={allLeaguesTitleWrapStyle}>
-          <SectionTitle>{hh('sections.allLeagues', 'Tutti i campionati')}</SectionTitle>
+          <SectionTitle count={summary.leaguesCount}>
+            {hh('sections.allLeagues', 'Tutti i campionati')}
+          </SectionTitle>
         </View>
         <View style={allLeaguesContentWrapStyle}>
           <CountryLeaguesAccordion

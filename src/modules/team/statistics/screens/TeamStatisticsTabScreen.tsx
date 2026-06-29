@@ -7,7 +7,6 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import type { TextStyle, ViewStyle } from 'react-native';
 
 // Import helper/utilità
 import { useAppTheme } from '@/core/theme';
@@ -20,11 +19,14 @@ import { AppErrorState, QueryState } from '@/shared/ui/states';
 import { FiltersToggle } from '../components/FiltersToggle';
 import { Heatmap } from '../components/Heatmap';
 import { LoadingState } from '../components/LoadingState';
+import { SegmentedToggle } from '../components/SegmentedToggle';
+import { StatsSummary } from '../components/StatsSummary';
 import { StatsTable } from '../components/StatsTable';
 import { useShotHeatmap } from '../hooks/useShotHeatmap';
 import { useTeamStatistics } from '../hooks/useTeamStatistics';
 import { registerTeamStatisticsI18n, ts } from '../i18n/register';
 import type { ShotCoordinate, ShotHeatmapMode } from '../services/schemas';
+import { withAlpha } from '../utils/color';
 
 type ShotOriginCounts = { left: number; center: number; right: number; total: number };
 type ShotAreaCounts = { inside: number; outside: number; total: number };
@@ -37,23 +39,6 @@ function percentWidth(value: number): `${number}%` {
   return `${clampPercent(value)}%`;
 }
 
-function withAlpha(hex: string, alpha: number): string {
-  if (!hex.startsWith('#')) return hex;
-  const cleaned = hex.replace('#', '');
-  const parsed =
-    cleaned.length === 3
-      ? cleaned
-          .split('')
-          .map((c) => `${c}${c}`)
-          .join('')
-      : cleaned;
-  const r = parseInt(parsed.slice(0, 2), 16);
-  const g = parseInt(parsed.slice(2, 4), 16);
-  const b = parseInt(parsed.slice(4, 6), 16);
-  if ([r, g, b].some((v) => Number.isNaN(v))) return hex;
-  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-}
-
 function HeatmapModeToggle({
   value,
   onChange,
@@ -62,43 +47,7 @@ function HeatmapModeToggle({
   onChange: (mode: ShotHeatmapMode) => void;
 }) {
   const theme = useAppTheme();
-  const styles = useMemo(() => {
-    const next: {
-      button: ViewStyle;
-      buttonActive: ViewStyle;
-      label: TextStyle;
-      labelActive: TextStyle;
-      root: ViewStyle;
-    } = {
-      button: {
-        alignItems: 'center',
-        flex: 1,
-        paddingBottom: theme.spacing.xs,
-        paddingTop: theme.spacing.sm,
-      },
-      buttonActive: {
-        borderBottomColor: theme.colors.textPrimary,
-        borderBottomWidth: 2,
-      },
-      label: {
-        color: theme.colors.textSecondary,
-        fontFamily: theme.fonts.semibold,
-        fontSize: theme.fontSizes.sm,
-        letterSpacing: 0.6,
-      },
-      labelActive: { color: theme.colors.textPrimary },
-      root: {
-        alignSelf: 'stretch',
-        flexDirection: 'row',
-        gap: theme.spacing.md,
-        justifyContent: 'center',
-        marginTop: theme.spacing.xs,
-        width: '100%',
-      },
-    };
-
-    return next;
-  }, [theme]);
+  const styles = StyleSheet.create({ root: { marginTop: theme.spacing.sm } });
   const options: { label: string; value: ShotHeatmapMode }[] = [
     { value: 'for', label: ts('heatmap.modes.for', 'Effettuati') },
     { value: 'against', label: ts('heatmap.modes.against', 'Subiti') },
@@ -106,23 +55,7 @@ function HeatmapModeToggle({
 
   return (
     <View style={styles.root}>
-      {options.map((option) => {
-        const selected = option.value === value;
-        return (
-          <Pressable
-            key={option.value}
-            accessibilityRole="button"
-            accessibilityState={{ selected }}
-            accessibilityLabel={option.label}
-            onPress={() => onChange(option.value)}
-            style={[styles.button, selected ? styles.buttonActive : null]}
-          >
-            <Text style={[styles.label, selected ? styles.labelActive : null]}>
-              {option.label.toUpperCase()}
-            </Text>
-          </Pressable>
-        );
-      })}
+      <SegmentedToggle value={value} onChange={onChange} options={options} />
     </View>
   );
 }
@@ -311,8 +244,8 @@ export function TeamStatisticsTabScreen({ teamId, competitionScope }: TeamStatis
     sectionHeader: { marginBottom: theme.spacing.sm, marginTop: theme.spacing.lg },
     title: {
       color: theme.colors.textPrimary,
+      fontFamily: theme.fonts.bold,
       fontSize: theme.fontSizes.xl,
-      fontWeight: '600',
       marginBottom: theme.spacing.md,
     },
   });
@@ -395,6 +328,7 @@ export function TeamStatisticsTabScreen({ teamId, competitionScope }: TeamStatis
       >
         <Text style={styles.title}>{ts('title', 'Statistiche Squadra')}</Text>
         <FiltersToggle value={filter} onChange={setFilter} />
+        <StatsSummary stats={data} />
         <StatsTable
           stats={data}
           teamId={teamId}

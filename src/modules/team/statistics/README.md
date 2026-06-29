@@ -3,7 +3,7 @@
 ## 1) Titolo + TL;DR
 
 **Modulo:** `src/modules/team/statistics`  
-**Scopo:** mostrare le **statistiche medie** di una squadra (filtrabili per **Tutte/Casa/Trasferta**) e una **heatmap dei tiri effettuati/subiti** calcolata lato client (KDE), con evidenze colore basate sulla posizione (top/bottom 5) rispetto alle altre squadre della lega.
+**Scopo:** mostrare le **statistiche medie** di una squadra (filtrabili per **Tutte/Casa/Trasferta**) e una **heatmap dei tiri effettuati/subiti** calcolata lato client (KDE). Veste bold/sportiva: **filtri a pill**, **banda riepilogo** (possesso + tiri eff./sub.), **tabella a card con barre di confronto** e **posizione in classifica** (es. "4°"), con valore colorato per top/bottom 5 rispetto alla lega.
 
 Cosa offre, in breve:
 
@@ -14,8 +14,9 @@ Cosa offre, in breve:
 - Services:
   - `getTeamStats(teamId, filter, signal?)` (Supabase + Zod + normalizzazione).
   - `getShotCoordinates(teamId, scope, signal?, client?, mode?)` (RPC Supabase + Zod).
-- UI modulare: `FiltersToggle`, `StatsTable`, `Heatmap`, più stati `LoadingState` / `ErrorView` / `EmptyState`.
-- i18n per modulo: `./i18n/{it,en}.json` + registrazione `./i18n/register.ts` (namespace `team.statistics`).
+- UI modulare: `SegmentedToggle` (pill), `FiltersToggle`, `StatsSummary` (banda riepilogo), `StatsTable` (card + barre + posizione), `Heatmap`; gli stati error/empty arrivano da `@/shared/ui/states`.
+- Util: `utils/color.ts` (`withAlpha`), `utils/rank.ts` (`getRankInfo` → tono + posizione).
+- i18n per modulo: `./i18n/{it,en,de,es,fr,pt}.json` + registrazione `./i18n/register.ts` (namespace `team.statistics`).
 
 **Quando usarlo**
 
@@ -86,11 +87,12 @@ export function TeamStatsTab({ teamId, leagueId }: { teamId: string; leagueId?: 
 
 Composizione UI nello screen:
 
-- titolo
-- `FiltersToggle` (filtro all/home/away con stile “tab”)
-- `StatsTable` (valori medi + colori top/bottom 5)
+- titolo (bold)
+- `FiltersToggle` (pill all/home/away)
+- `StatsSummary` (banda: possesso + tiri eff./sub. + tiri in porta)
+- `StatsTable` (card per gruppo + barra di confronto + posizione in classifica + valore colorato top/bottom 5)
 - sezione heatmap:
-  - toggle `Effettuati/Subiti`
+  - toggle `Effettuati/Subiti` (pill)
   - loading → `LoadingState variant="heatmap"`
   - success → `Heatmap`
   - errore RPC → retry inline senza bloccare la tabella statistiche
@@ -166,18 +168,20 @@ Riferimento: `./screens/TeamStatisticsTabScreen.tsx`
 
 ### `components/`
 
+- `./components/SegmentedToggle.tsx`
+  - pill segmentate generiche (attivo = fill accent); usate da `FiltersToggle` e dal toggle heatmap.
+
 - `./components/FiltersToggle.tsx`
-  - toggle per filtro `Filter` (all/home/away).
-  - usa i18n `team.statistics.filters.*`.
+  - filtro `Filter` (all/home/away) a **pill** (via `SegmentedToggle`); i18n `team.statistics.filters.*`.
+
+- `./components/StatsSummary.tsx`
+  - banda riepilogo: possesso (X.X%) + tiri eff./sub. + tiri in porta eff./sub. (da `TeamStatsRow`).
 
 - `./components/StatsTable.tsx`
-  - tabella presentazionale per `TeamStatsRow`.
-  - raggruppa righe per sezioni (`Generale`, `Tiri`, `Falli`, `Cartellini`, `Difesa`).
-  - formattazione:
-    - possesso in % con 1 decimale.
-    - interi senza decimali.
-    - medie in 1 o 2 decimali.
-  - colori valori basati su top/bottom 5 rispetto alla lega (for/against/possession).
+  - tabella a **card** per gruppo (`Generale`, `Tiri`, `Falli`, `Cartellini`, `Difesa`).
+  - ogni riga: label + **badge posizione** (es. "4°", solo con dati lega) + **barra di confronto** (colore per effettuati/subiti) + valore.
+  - formattazione: possesso in % (1 decimale), interi senza decimali, medie in 1/2 decimali.
+  - **colore valore** per top/bottom 5 in classifica (via `utils/rank.ts`).
 
 - `./components/Heatmap.tsx`
   - rendering SVG (campo + isobande KDE) con `d3-contour` e `react-native-svg`.
@@ -240,6 +244,10 @@ Riferimenti:
 
 ### `utils/`
 
+- `./utils/color.ts`
+  - `withAlpha(color, alpha)` per fill/track/badge traslucidi (token-only).
+- `./utils/rank.ts`
+  - `getRankInfo({key,kind,leagueStats,teamId})` → `{ tone, position, total }`: tono (top/bottom 5) + posizione in classifica.
 - `./utils/heatmap.ts`
   - `convertCoordinates` (clamp 0..100 → coordinate schermo con padding).
   - `calculateKDEHeatmap` (KDE grid su field 350x300 con `resolution` e `kernelRadius`).
@@ -307,7 +315,7 @@ Nella cartella `./__tests__/` esistono test per:
 - UI/components: `FiltersToggle`, `StatsTable`
 - Hooks: `useTeamStatistics`, `useShotHeatmap`
 - Services: `getTeamStats`, `getShotCoordinates`
-- Utils: `heatmap` (convert/kde/color)
+- Utils: `heatmap` (convert/kde/color), `rank` (tono + posizione)
 
 ### Mappa test → feature
 
@@ -370,8 +378,12 @@ Nella cartella `./__tests__/` esistono test per:
 | `./services/getTeamStats.ts`             | Service stats: Supabase tables per filtro + Zod + analytics                 |
 | `./services/getShotCoordinates.ts`       | Service heatmap: RPC `get_team_shot_heatmap_coordinates` + Zod              |
 | `./utils/heatmap.ts`                     | Conversione coordinate + KDE + mapping colori + config heatmap              |
-| `./components/FiltersToggle.tsx`         | Toggle filtro (all/home/away) con stile tab                                 |
-| `./components/StatsTable.tsx`            | Tabella stats con grouping, formatting e colori top/bottom 5                |
+| `./utils/color.ts`                       | `withAlpha` per fill/track/badge traslucidi                                 |
+| `./utils/rank.ts`                        | `getRankInfo` → tono (top/bottom 5) + posizione in classifica               |
+| `./components/SegmentedToggle.tsx`       | Pill segmentate generiche (filtri + toggle heatmap)                         |
+| `./components/FiltersToggle.tsx`         | Filtro (all/home/away) a pill                                               |
+| `./components/StatsSummary.tsx`          | Banda riepilogo: possesso + tiri eff./sub. + in porta                       |
+| `./components/StatsTable.tsx`            | Tabella a card: barre di confronto + posizione + colori top/bottom 5        |
 | `./components/Heatmap.tsx`               | Render SVG heatmap con isobande (d3-contour) + overlay campo                |
 | `./components/ShotZoneSummary.tsx`       | Mini summary (totale) — non usato nello screen attuale                      |
 | `./components/LoadingState.tsx`          | Loading variants: generic/table/heatmap                                     |

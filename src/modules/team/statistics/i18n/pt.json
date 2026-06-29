@@ -1,5 +1,13 @@
 {
   "title": "Estatísticas da Equipa",
+  "summary": {
+    "possession": "Posse",
+    "shots": "Remates",
+    "shotsOnTarget": "No alvo"
+  },
+  "rank": {
+    "a11y": "Posição {{position}} de {{total}}"
+  },
   "heatmap": {
     "title": "Mapa de Calor de Remates",
     "titleFor": "Mapa de Remates Feitos",

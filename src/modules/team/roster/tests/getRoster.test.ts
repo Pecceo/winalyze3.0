@@ -55,6 +55,7 @@ const readModelRow = {
       captain: true,
       role: 'Attacker',
       position: { id: 4, name: 'F' },
+      detailed_position: { id: 16, name: 'Centre Forward' },
     },
     {
       id: '11',
@@ -151,6 +152,8 @@ describe('getRoster', () => {
     expect(client.rpc).toHaveBeenCalledWith('get_team_roster', { p_team_id: 1 });
     expect(res.players).toHaveLength(4);
     expect(res.players[0]?.role).toBe('Attacker');
+    expect(res.players[0]?.detailed_position?.id).toBe('16');
+    expect(res.players[0]?.detailed_position?.name).toBe('Centre Forward');
     expect(res.players[0]?.jersey).toBe(9);
     expect(res.players[1]?.role).toBe('Goalkeeper');
     expect(res.players[2]?.role).toBe('Defender');

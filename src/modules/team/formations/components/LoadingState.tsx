@@ -11,6 +11,7 @@ import { useAppTheme } from '@/core/theme';
 
 import { useResponsiveDotSize } from '../hooks/useResponsiveDotSize';
 import { tf } from '../i18n/register';
+import { withAlpha } from '../utils/color';
 import {
   computeRowMeta,
   FORMATION_POSITION_CONFIG,
@@ -52,9 +53,8 @@ export function FormationSkeleton() {
   }, []);
   const styles = StyleSheet.create({
     dot: {
-      backgroundColor: theme.colors.borderStrong,
+      backgroundColor: withAlpha(theme.colors.white, 0.16),
       borderRadius: 999,
-      opacity: 0.35,
       position: 'absolute',
     },
     wrap: { flex: 1, position: 'relative', width: '100%' },

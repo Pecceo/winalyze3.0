@@ -1,14 +1,15 @@
 // File: src/modules/team/roster/components/FiltersChips.tsx
-// Descrizione: Chips orizzontali per filtro ruolo del roster.
-// Responsabilità: Esporre UI per filtro ruoli con i18n e tipo tecnico disaccoppiato dalla label.
+// Descrizione: Controllo segmentato per filtro ruolo del roster.
+// Responsabilità: UI filtro ruoli con i18n; tipo tecnico disaccoppiato dalla label.
 // Utilizzo: <FiltersChips value={role} onChange={setRole} />
 
 // Import librerie di base
 import React from 'react';
-import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import type { TextStyle, ViewStyle } from 'react-native';
 
 // Import stili/tema
-import { useAppTheme } from '@/core/theme';
+import { Text, useAppTheme } from '@/core/theme';
 
 // Import tipi
 import type { RoleFilter } from '../hooks/useRoster';
@@ -21,81 +22,73 @@ export type FiltersChipsProps = {
 
 const OPTIONS: RoleFilter[] = ['ALL', 'GK', 'DEF', 'MID', 'ATT'];
 
+const SHORT: Record<Exclude<RoleFilter, 'ALL'>, { key: string; fallback: string }> = {
+  GK: { key: 'roles.short.goalkeeper', fallback: 'P' },
+  DEF: { key: 'roles.short.defender', fallback: 'D' },
+  MID: { key: 'roles.short.midfielder', fallback: 'C' },
+  ATT: { key: 'roles.short.attacker', fallback: 'A' },
+};
+
+const FULL: Record<Exclude<RoleFilter, 'ALL'>, { key: string; fallback: string }> = {
+  GK: { key: 'roles.goalkeeper', fallback: 'Portieri' },
+  DEF: { key: 'roles.defender', fallback: 'Difensori' },
+  MID: { key: 'roles.midfielder', fallback: 'Centrocampisti' },
+  ATT: { key: 'roles.attacker', fallback: 'Attaccanti' },
+};
+
 export function FiltersChips({ value, onChange }: FiltersChipsProps) {
   const theme = useAppTheme();
   const styles = StyleSheet.create({
-    container: { marginBottom: theme.spacing.md, minHeight: 38 },
-    containerContent: {
-      alignItems: 'center',
-      flexDirection: 'row',
-      gap: theme.spacing.md,
-      paddingBottom: theme.spacing.xs,
-      paddingHorizontal: theme.spacing.xs,
-      paddingTop: 0,
-    },
-    tab: {
-      alignItems: 'center',
-      borderBottomColor: theme.colors.transparent,
-      borderBottomWidth: 2,
-      flexShrink: 0,
-      justifyContent: 'center',
-      minHeight: 34,
-      paddingBottom: 4,
-      paddingTop: 4,
-    },
-    tabActive: {
-      borderBottomColor: theme.colors.textPrimary,
-    },
-    tabLabel: {
+    label: {
       color: theme.colors.textSecondary,
-      flexShrink: 0,
       fontFamily: theme.fonts.semibold,
-      fontSize: theme.fontSizes.sm,
+      fontSize: theme.fontSizes.xs,
       letterSpacing: 0.6,
-      lineHeight: theme.fontSizes.sm + 2,
-      textAlign: 'center',
     },
-    tabLabelActive: { color: theme.colors.textPrimary },
-  });
+    labelActive: { color: theme.colors.accentContrast },
+    root: {
+      alignSelf: 'stretch',
+      backgroundColor: theme.colors.surfaceAlt,
+      borderColor: theme.colors.border,
+      borderRadius: theme.radius.pill,
+      borderWidth: StyleSheet.hairlineWidth,
+      flexDirection: 'row',
+      marginBottom: theme.spacing.md,
+      padding: 3,
+    },
+    segment: {
+      alignItems: 'center',
+      borderRadius: theme.radius.pill,
+      flex: 1,
+      paddingVertical: theme.spacing.sm,
+    },
+    segmentActive: { backgroundColor: theme.colors.accent },
+  } satisfies Record<string, TextStyle | ViewStyle>);
 
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      style={styles.container}
-      contentContainerStyle={styles.containerContent}
-    >
+    <View style={styles.root} testID="team.roster.filters">
       {OPTIONS.map((opt) => {
         const active = value === opt;
         const label =
-          opt === 'ALL'
-            ? tr('filters.all', 'Tutti')
-            : opt === 'GK'
-              ? tr('roles.goalkeeper', 'Portieri')
-              : opt === 'DEF'
-                ? tr('roles.defender', 'Difensori')
-                : opt === 'MID'
-                  ? tr('roles.midfielder', 'Centrocampisti')
-                  : tr('roles.attacker', 'Attaccanti');
+          opt === 'ALL' ? tr('filters.all', 'Tutti') : tr(SHORT[opt].key, SHORT[opt].fallback);
+        const a11yLabel =
+          opt === 'ALL' ? tr('filters.all', 'Tutti') : tr(FULL[opt].key, FULL[opt].fallback);
         return (
           <Pressable
             key={opt}
             accessibilityRole="button"
             accessibilityState={{ selected: active }}
-            accessibilityLabel={label}
+            accessibilityLabel={a11yLabel}
             onPress={() => onChange(opt)}
-            style={[styles.tab, active ? styles.tabActive : null]}
+            style={[styles.segment, active ? styles.segmentActive : null]}
+            testID={`team.roster.filter.${opt}`}
           >
-            <Text
-              style={[styles.tabLabel, active ? styles.tabLabelActive : null]}
-              numberOfLines={1}
-              ellipsizeMode="clip"
-            >
+            <Text style={[styles.label, active ? styles.labelActive : null]} numberOfLines={1}>
               {label.toUpperCase()}
             </Text>
           </Pressable>
         );
       })}
-    </ScrollView>
+    </View>
   );
 }

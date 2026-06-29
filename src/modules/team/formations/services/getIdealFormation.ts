@@ -180,6 +180,7 @@ export async function getIdealFormation(
       players: (readModel?.positions ?? []).map((position, index) =>
         mapRpcPosition(position, index, idNum),
       ),
+      sampleMatches: readModel?.sample_matches ?? null,
     };
 
     const ok = IdealFormationSchema.safeParse(transformed);

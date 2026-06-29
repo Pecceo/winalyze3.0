@@ -1,5 +1,13 @@
 {
   "title": "Team Statistics",
+  "summary": {
+    "possession": "Possession",
+    "shots": "Shots",
+    "shotsOnTarget": "On target"
+  },
+  "rank": {
+    "a11y": "Rank {{position}} of {{total}}"
+  },
   "heatmap": {
     "title": "Shot Heatmap",
     "titleFor": "Shots Taken Heatmap",

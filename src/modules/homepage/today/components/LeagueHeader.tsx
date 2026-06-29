@@ -18,6 +18,7 @@ import { Text as AppText, useAppTheme } from '@/core/theme';
 // Import componenti/modulo
 import { ht } from '../i18n/register';
 import type { League } from '../services/schemas';
+import { withAlpha } from '../utils/color';
 
 export type LeagueHeaderProps = {
   league: League | null;
@@ -25,6 +26,8 @@ export type LeagueHeaderProps = {
   onToggle: () => void;
   accessibilityLabel?: string;
   testID?: string;
+  matchCount?: number;
+  liveCount?: number;
 };
 
 export function LeagueHeader({
@@ -33,6 +36,8 @@ export function LeagueHeader({
   onToggle,
   accessibilityLabel,
   testID,
+  matchCount,
+  liveCount,
 }: LeagueHeaderProps) {
   const theme = useAppTheme();
   const blurIntensity = theme.mode === 'dark' ? 55 : 35;
@@ -49,9 +54,14 @@ export function LeagueHeader({
   const countryFlagUri = league?.countryFlag ?? undefined;
   const styles = useMemo(() => {
     const next: {
+      countChip: ViewStyle;
+      countText: TextStyle;
       countryFlag: ImageStyle;
       container: ViewStyle;
+      headerRight: ViewStyle;
       iconWrap: ViewStyle;
+      liveChip: ViewStyle;
+      liveChipText: TextStyle;
       logo: ImageStyle;
       row: ViewStyle;
       titleRow: ViewStyle;
@@ -59,6 +69,17 @@ export function LeagueHeader({
       touch: ViewStyle;
       touchContent: ViewStyle;
     } = {
+      countChip: {
+        backgroundColor: withAlpha(theme.colors.textMuted, 0.14),
+        borderRadius: theme.radius.pill,
+        paddingHorizontal: theme.spacing.sm,
+        paddingVertical: 1,
+      },
+      countText: {
+        color: theme.colors.textMuted,
+        fontFamily: theme.fonts.bold,
+        fontSize: theme.fontSizes.xs,
+      },
       countryFlag: {
         borderRadius: theme.radius.xs,
         height: Math.round(logoSize * 0.6),
@@ -73,7 +94,19 @@ export function LeagueHeader({
         overflow: 'hidden',
         width: '100%',
       },
+      headerRight: { alignItems: 'center', flexDirection: 'row', gap: theme.spacing.sm },
       iconWrap: { alignItems: 'center', justifyContent: 'center' },
+      liveChip: {
+        backgroundColor: withAlpha(theme.colors.danger, 0.16),
+        borderRadius: theme.radius.pill,
+        paddingHorizontal: theme.spacing.sm,
+        paddingVertical: 1,
+      },
+      liveChipText: {
+        color: theme.colors.danger,
+        fontFamily: theme.fonts.bold,
+        fontSize: theme.fontSizes.xs,
+      },
       logo: {
         borderRadius: theme.radius.sm,
         height: logoSize,
@@ -95,7 +128,7 @@ export function LeagueHeader({
       title: {
         color: theme.colors.textPrimary,
         flexShrink: 1,
-        fontFamily: theme.fonts.semibold,
+        fontFamily: theme.fonts.bold,
         fontSize: titleSize,
       },
       touch: { borderRadius: cardRadius, width: '100%' },
@@ -161,14 +194,30 @@ export function LeagueHeader({
               ) : null}
             </View>
           </View>
-          <View style={styles.iconWrap}>
-            <Icon
-              size={iconSize}
-              color={theme.colors.textPrimary}
-              accessibilityLabel={
-                isCollapsed ? t('common.collapsed', 'collassato') : t('common.expanded', 'espanso')
-              }
-            />
+          <View style={styles.headerRight}>
+            {typeof liveCount === 'number' && liveCount > 0 ? (
+              <View style={styles.liveChip}>
+                <AppText style={styles.liveChipText}>
+                  {ht('summary.liveCount', '{{count}} live', { count: liveCount })}
+                </AppText>
+              </View>
+            ) : null}
+            {typeof matchCount === 'number' ? (
+              <View style={styles.countChip}>
+                <AppText style={styles.countText}>{String(matchCount)}</AppText>
+              </View>
+            ) : null}
+            <View style={styles.iconWrap}>
+              <Icon
+                size={iconSize}
+                color={theme.colors.textPrimary}
+                accessibilityLabel={
+                  isCollapsed
+                    ? t('common.collapsed', 'collassato')
+                    : t('common.expanded', 'espanso')
+                }
+              />
+            </View>
           </View>
         </View>
       </TouchableRipple>

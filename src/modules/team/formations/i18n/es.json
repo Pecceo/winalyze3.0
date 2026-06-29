@@ -1,6 +1,7 @@
 {
   "title": "Formación ideal",
   "module": "({{module}})",
+  "sampleMatches": "de {{count}} partidos",
   "loading": "Cargando formación ideal...",
   "empty": {
     "title": "Formación no disponible",
@@ -17,6 +18,12 @@
   },
   "captain": {
     "short": "C"
+  },
+  "lines": {
+    "gk": "POR",
+    "def": "DEF",
+    "mid": "MED",
+    "att": "DEL"
   },
   "a11y": {
     "empty": "Estado vacío de formación",

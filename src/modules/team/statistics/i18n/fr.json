@@ -1,5 +1,13 @@
 {
   "title": "Statistiques de l'équipe",
+  "summary": {
+    "possession": "Possession",
+    "shots": "Tirs",
+    "shotsOnTarget": "Cadrés"
+  },
+  "rank": {
+    "a11y": "Classement {{position}} sur {{total}}"
+  },
   "heatmap": {
     "title": "Carte de chaleur des tirs",
     "titleFor": "Carte des tirs effectués",

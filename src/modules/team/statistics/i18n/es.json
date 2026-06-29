@@ -1,5 +1,13 @@
 {
   "title": "Estadísticas del equipo",
+  "summary": {
+    "possession": "Posesión",
+    "shots": "Tiros",
+    "shotsOnTarget": "A puerta"
+  },
+  "rank": {
+    "a11y": "Posición {{position}} de {{total}}"
+  },
   "heatmap": {
     "title": "Mapa de calor de tiros",
     "titleFor": "Mapa de tiros realizados",

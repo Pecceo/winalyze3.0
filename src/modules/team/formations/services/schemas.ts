@@ -67,6 +67,7 @@ export const PlayerInFieldSchema = z.object({
 export const IdealFormationSchema = z.object({
   formation: z.string(),
   players: z.array(PlayerInFieldSchema).default([]),
+  sampleMatches: z.number().nullable().optional(),
 });
 
 export type PlayerInFieldDomain = ZInfer<typeof PlayerInFieldSchema>;

@@ -19,6 +19,7 @@ import { formatTimeLocal } from '@/shared/datetime/timezone';
 // Import componenti/modulo
 import { ht } from '../i18n/register';
 import type { Match } from '../services/schemas';
+import { withAlpha } from '../utils/color';
 
 export type MatchCardProps = {
   match: Match;
@@ -62,12 +63,16 @@ export function MatchCard({
   const styles = useMemo(() => {
     const next: {
       card: ViewStyle;
+      finishedChip: ViewStyle;
+      finishedChipText: TextStyle;
+      liveDot: ViewStyle;
+      livePill: ViewStyle;
+      livePillText: TextStyle;
       logo: ImageStyle;
       score: TextStyle;
       scoreCol: ViewStyle;
       scoreRow: ViewStyle;
       scoreSep: TextStyle;
-      status: TextStyle;
       teamCol: ViewStyle;
       teamName: TextStyle;
       teamsRow: ViewStyle;
@@ -84,6 +89,41 @@ export function MatchCard({
         borderWidth: StyleSheet.hairlineWidth,
         marginBottom: theme.spacing.sm,
         overflow: 'hidden',
+      },
+      finishedChip: {
+        backgroundColor: withAlpha(theme.colors.textMuted, 0.14),
+        borderRadius: theme.radius.pill,
+        marginTop: theme.spacing.xs,
+        paddingHorizontal: theme.spacing.sm,
+        paddingVertical: 1,
+      },
+      finishedChipText: {
+        color: theme.colors.textMuted,
+        fontFamily: theme.fonts.bold,
+        fontSize: Math.max(9, theme.fontSizes.xs - 1),
+        letterSpacing: 0.4,
+      },
+      liveDot: {
+        backgroundColor: theme.colors.white,
+        borderRadius: 3,
+        height: 5,
+        marginRight: 4,
+        width: 5,
+      },
+      livePill: {
+        alignItems: 'center',
+        backgroundColor: theme.colors.danger,
+        borderRadius: theme.radius.pill,
+        flexDirection: 'row',
+        marginTop: theme.spacing.xs,
+        paddingHorizontal: theme.spacing.sm,
+        paddingVertical: 1,
+      },
+      livePillText: {
+        color: theme.colors.white,
+        fontFamily: theme.fonts.bold,
+        fontSize: Math.max(9, theme.fontSizes.xs - 1),
+        letterSpacing: 0.4,
       },
       logo: {
         backgroundColor: theme.colors.transparent,
@@ -103,11 +143,6 @@ export function MatchCard({
         fontFamily: theme.fonts.bold,
         fontSize: timeFontSize,
         marginHorizontal: theme.spacing.sm,
-      },
-      status: {
-        color: theme.colors.textSecondary,
-        fontSize: theme.fontSizes.sm,
-        marginTop: theme.spacing.xs,
       },
       teamCol: { alignItems: 'center', flex: 1 },
       teamName: {
@@ -189,7 +224,7 @@ export function MatchCard({
             </View>
 
             <View style={styles.scoreCol}>
-              {finished ? (
+              {finished || live ? (
                 <View style={styles.scoreRow}>
                   <Text style={styles.score}>{match.score_home ?? '-'}</Text>
                   <Text style={styles.scoreSep}>-</Text>
@@ -198,11 +233,18 @@ export function MatchCard({
               ) : isUpcoming ? (
                 <Text style={styles.timeCentered}>{time}</Text>
               ) : null}
-              {(finished || live) && (
-                <Text style={styles.status}>
-                  {finished ? ht('status.finished', 'Finale') : ht('status.live', 'Live')}
-                </Text>
-              )}
+              {live ? (
+                <View style={styles.livePill}>
+                  <View style={styles.liveDot} />
+                  <Text style={styles.livePillText}>{ht('status.live', 'Live').toUpperCase()}</Text>
+                </View>
+              ) : finished ? (
+                <View style={styles.finishedChip}>
+                  <Text style={styles.finishedChipText}>
+                    {ht('status.finished', 'Finale').toUpperCase()}
+                  </Text>
+                </View>
+              ) : null}
             </View>
 
             <View style={styles.teamCol}>

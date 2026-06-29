@@ -19,6 +19,7 @@ import { FiltersChips } from '../components/FiltersChips';
 import { LoadingState } from '../components/LoadingState';
 import { RosterCard } from '../components/RosterCard';
 import { RosterList } from '../components/RosterList';
+import { RosterSummary } from '../components/RosterSummary';
 import { useRoster } from '../hooks/useRoster';
 import { registerTeamRosterI18n, tr } from '../i18n/register';
 
@@ -103,11 +104,15 @@ export function RosterTabScreen({ teamId, header }: Props) {
     !isLoading && !isError && (rawData?.length ?? 0) > 0 && !hasPlayers && !hasCoach;
   const isEmpty = noResults || (!hasPlayers && !hasCoach);
 
+  const showSummary = (rawData?.length ?? 0) > 0;
+  const showFilters = (rawData?.length ?? 0) > 0;
   const listHeader =
-    header || showCoach ? (
+    header || showSummary || showFilters || showCoach ? (
       <View style={styles.listHeader}>
         {header ?? null}
-        {showCoach ? <RosterCard player={coach} pressable={false} /> : null}
+        {showSummary ? <RosterSummary players={rawData ?? []} /> : null}
+        {showFilters ? <FiltersChips value={roleFilter} onChange={setRole} /> : null}
+        {showCoach && coach ? <RosterCard player={coach} pressable={false} /> : null}
       </View>
     ) : undefined;
 
@@ -116,7 +121,6 @@ export function RosterTabScreen({ teamId, header }: Props) {
     <View style={styles.root} testID="screen.team.roster">
       <SafeAreaView style={styles.safeArea} edges={['bottom']}>
         <View style={styles.container}>
-          <FiltersChips value={roleFilter} onChange={setRole} />
           <QueryState
             isLoading={isLoading}
             error={isError ? new Error('roster.load') : null}

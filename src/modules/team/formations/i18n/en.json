@@ -1,6 +1,7 @@
 {
   "title": "Ideal Formation",
   "module": "({{module}})",
+  "sampleMatches": "from {{count}} matches",
   "loading": "Loading ideal formation...",
   "empty": {
     "title": "Formation unavailable",
@@ -17,6 +18,12 @@
   },
   "captain": {
     "short": "C"
+  },
+  "lines": {
+    "gk": "GK",
+    "def": "DEF",
+    "mid": "MID",
+    "att": "FWD"
   },
   "a11y": {
     "empty": "Formation empty state",

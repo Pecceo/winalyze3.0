@@ -28,6 +28,12 @@
     "accessibility": "Partido",
     "hint": "Abrir detalles del partido"
   },
+  "summary": {
+    "matches": "Partidos",
+    "live": "En vivo",
+    "leagues": "Ligas",
+    "liveCount": "{{count}} en vivo"
+  },
   "status": {
     "finished": "Final",
     "live": "En vivo"

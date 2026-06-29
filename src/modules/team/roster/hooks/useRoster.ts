@@ -70,8 +70,9 @@ export function useRoster(teamId: string) {
             jersey: p.jersey ?? null,
             captain: p.captain ?? null,
             role: p.role ?? null,
+            detailed_position: p.detailed_position ?? null,
             country: p.country ?? null,
-          } as Player),
+          }) as Player,
       ),
       coach: payload.coach
         ? {

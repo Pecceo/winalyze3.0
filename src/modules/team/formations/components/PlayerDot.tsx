@@ -1,13 +1,14 @@
 // File: src/modules/team/formations/components/PlayerDot.tsx
-// Descrizione: Punto giocatore con numero e nome, navigazione al profilo.
+// Descrizione: Dot giocatore con foto, anello colore reparto, badge numero/capitano e nome; naviga al profilo.
 // Responsabilità: Presentazione singolo giocatore con a11y e press handler.
-// Utilizzo: <PlayerDot id={player.id} number={player.number} name={player.name} />
+// Utilizzo: <PlayerDot id={player.id} number={player.number} name={player.name} photo={player.photo} accentColor={color} />
 
 // Import librerie di base
+import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import React, { useCallback, useMemo } from 'react';
 import { Text, View } from 'react-native';
-import type { TextStyle, ViewStyle } from 'react-native';
+import type { ImageStyle, TextStyle, ViewStyle } from 'react-native';
 import { TouchableRipple } from 'react-native-paper';
 
 // Import componenti/moduli interni
@@ -17,6 +18,7 @@ import { formatPlayerName } from '@/shared/utils/format';
 
 import { useResponsiveDotSize } from '../hooks/useResponsiveDotSize';
 import { tf } from '../i18n/register';
+import { withAlpha } from '../utils/color';
 
 type Props = {
   id: number | string;
@@ -27,16 +29,21 @@ type Props = {
   rowSize?: number;
   isCaptain?: boolean;
   labelWidth?: number;
+  photo?: string | null;
+  accentColor?: string;
 };
 
 type Styles = {
+  avatarImage: ImageStyle;
   captainBadge: ViewStyle;
   captainText: TextStyle;
   dot: ViewStyle;
   dotPlaceholder: ViewStyle;
   dotWrap: ViewStyle;
   name: TextStyle;
-  number: TextStyle;
+  numberBadge: ViewStyle;
+  numberBadgeText: TextStyle;
+  touchable: ViewStyle;
   wrapper: ViewStyle;
 };
 
@@ -53,42 +60,54 @@ const createStyles = ({
   resolvedLabelWidth,
   theme,
 }: StyleParams): Styles => ({
+  avatarImage: {
+    borderRadius: (dotSize - 5) / 2,
+    height: dotSize - 5,
+    width: dotSize - 5,
+  },
   captainBadge: {
     alignItems: 'center',
-    backgroundColor: theme.colors.surface,
+    backgroundColor: theme.colors.background,
     borderColor: theme.colors.warning,
-    borderRadius: 999,
+    borderRadius: theme.radius.pill,
     borderWidth: 1,
-    bottom: -2,
-    paddingHorizontal: 3,
-    paddingVertical: 1,
+    height: 22,
+    justifyContent: 'center',
     position: 'absolute',
-    right: -2,
+    right: -theme.spacing.xs,
+    top: -theme.spacing.xs / 2,
+    width: 22,
+    zIndex: 3,
   },
   captainText: {
     color: theme.colors.warning,
     fontFamily: theme.fonts.bold,
-    fontSize: Math.max(8, Math.round(theme.fontSizes.xs * 0.7)),
-    letterSpacing: 0.4,
+    fontSize: theme.fontSizes.xs,
   },
   dot: {
     alignItems: 'center',
-    backgroundColor: theme.colors.white,
-    borderColor: theme.colors.white,
     borderRadius: 999,
     borderWidth: 2,
     justifyContent: 'center',
+    overflow: 'hidden',
   },
   dotPlaceholder: {
     backgroundColor: theme.colors.surfaceAlt,
     borderColor: theme.colors.borderStrong,
     opacity: 0.55,
   },
-  dotWrap: { alignItems: 'center', justifyContent: 'center' },
+  dotWrap: {
+    alignItems: 'center',
+    height: dotSize,
+    justifyContent: 'center',
+    overflow: 'visible',
+    position: 'relative',
+    width: dotSize,
+  },
   name: {
     color: theme.colors.textPrimary,
+    fontFamily: theme.fonts.semibold,
     fontSize: labelFontSize,
-    fontWeight: '500',
     left: '50%',
     position: 'absolute',
     textAlign: 'center',
@@ -96,10 +115,28 @@ const createStyles = ({
     transform: [{ translateX: -resolvedLabelWidth / 2 }],
     width: resolvedLabelWidth,
   },
-  number: {
-    color: theme.colors.black,
+  numberBadge: {
+    alignItems: 'center',
+    backgroundColor: theme.colors.background,
+    borderRadius: theme.radius.sm,
+    borderWidth: 2,
+    bottom: -theme.spacing.xs / 2,
+    height: 26,
+    justifyContent: 'center',
+    minWidth: 26,
+    paddingHorizontal: 5,
+    position: 'absolute',
+    right: -theme.spacing.xs,
+    zIndex: 2,
+  },
+  numberBadgeText: {
+    color: theme.colors.white,
+    fontFamily: theme.fonts.bold,
     fontSize: theme.fontSizes.sm,
-    fontWeight: '700',
+  },
+  touchable: {
+    borderRadius: dotSize / 2,
+    overflow: 'visible',
   },
   wrapper: {
     alignItems: 'center',
@@ -121,11 +158,16 @@ export function PlayerDot({
   rowSize,
   isCaptain,
   labelWidth,
+  photo,
+  accentColor,
 }: Props) {
   const theme = useAppTheme();
   const responsiveSize = useResponsiveDotSize(36);
   const dotSize = size ?? responsiveSize;
   const disabled = Boolean(isPlaceholder);
+  const hasPhoto = Boolean(photo) && !disabled;
+  const ringColor = accentColor ?? theme.colors.white;
+  const dotBackground = hasPhoto ? theme.colors.surfaceAlt : theme.colors.white;
   const density = rowSize ?? 1;
   const fallbackLabelWidth =
     density >= 5
@@ -173,21 +215,43 @@ export function PlayerDot({
         }
         disabled={disabled}
         onPress={handlePress}
-        style={styles.dotWrap}
+        style={styles.touchable}
       >
-        <View
-          style={[
-            styles.dot,
-            disabled && styles.dotPlaceholder,
-            { width: dotSize, height: dotSize },
-          ]}
-        >
-          {!disabled && <Text style={styles.number}>{String(number)}</Text>}
-          {!disabled && isCaptain && (
-            <View style={styles.captainBadge}>
+        <View style={styles.dotWrap}>
+          <View
+            style={[
+              styles.dot,
+              {
+                width: dotSize,
+                height: dotSize,
+                borderColor: ringColor,
+                backgroundColor: dotBackground,
+              },
+              disabled && styles.dotPlaceholder,
+            ]}
+          >
+            {hasPhoto && photo ? (
+              <Image
+                source={{ uri: photo }}
+                style={styles.avatarImage}
+                contentFit="cover"
+                cachePolicy="memory-disk"
+              />
+            ) : null}
+          </View>
+          {!disabled ? (
+            <View
+              pointerEvents="none"
+              style={[styles.numberBadge, { borderColor: withAlpha(ringColor, 0.9) }]}
+            >
+              <Text style={styles.numberBadgeText}>{String(number)}</Text>
+            </View>
+          ) : null}
+          {!disabled && isCaptain ? (
+            <View pointerEvents="none" style={styles.captainBadge}>
               <Text style={styles.captainText}>{tf('captain.short', 'C')}</Text>
             </View>
-          )}
+          ) : null}
         </View>
       </TouchableRipple>
       {!disabled && (

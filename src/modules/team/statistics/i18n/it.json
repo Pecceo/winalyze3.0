@@ -1,5 +1,13 @@
 {
   "title": "Statistiche Squadra",
+  "summary": {
+    "possession": "Possesso",
+    "shots": "Tiri",
+    "shotsOnTarget": "In porta"
+  },
+  "rank": {
+    "a11y": "Posizione {{position}} su {{total}}"
+  },
   "heatmap": {
     "title": "Heatmap Tiri",
     "titleFor": "Heatmap Tiri Effettuati",

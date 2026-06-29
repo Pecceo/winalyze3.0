@@ -152,7 +152,7 @@ export function CountryLeaguesAccordion({
       },
       countryName: {
         color: theme.colors.textPrimary,
-        fontFamily: theme.fonts.semibold,
+        fontFamily: theme.fonts.bold,
         fontSize: theme.fontSizes.md,
       },
       emptyLabel: {

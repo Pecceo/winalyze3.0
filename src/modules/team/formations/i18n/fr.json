@@ -1,6 +1,7 @@
 {
   "title": "Formation Idéale",
   "module": "({{module}})",
+  "sampleMatches": "sur {{count}} matchs",
   "loading": "Chargement de la formation idéale...",
   "empty": {
     "title": "Formation indisponible",
@@ -17,6 +18,12 @@
   },
   "captain": {
     "short": "C"
+  },
+  "lines": {
+    "gk": "GB",
+    "def": "DÉF",
+    "mid": "MIL",
+    "att": "ATT"
   },
   "a11y": {
     "empty": "État de la formation vide",

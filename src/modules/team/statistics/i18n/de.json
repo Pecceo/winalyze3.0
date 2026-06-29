@@ -1,5 +1,13 @@
 {
   "title": "Mannschaftsstatistiken",
+  "summary": {
+    "possession": "Ballbesitz",
+    "shots": "Schüsse",
+    "shotsOnTarget": "Aufs Tor"
+  },
+  "rank": {
+    "a11y": "Platz {{position}} von {{total}}"
+  },
   "heatmap": {
     "title": "Schuss-Heatmap",
     "titleFor": "Heatmap abgegebene Schüsse",

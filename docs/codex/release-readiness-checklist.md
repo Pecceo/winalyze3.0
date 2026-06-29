@@ -173,6 +173,26 @@ Aggiornamento iOS verificato il 2026-06-29:
 - Apple sta elaborando la build; App Store Connect inviera' una email quando il processing sara' finito.
 - Link TestFlight: `https://appstoreconnect.apple.com/apps/6776729655/testflight/ios`.
 
+Aggiornamento Android verificato il 2026-06-29:
+
+- Controlli pre-build gia' completati con successo sul commit corrente:
+  - `npm run typecheck`
+  - `npm run lint`
+  - `npx expo install --check`
+  - `npm test -- --runInBand`
+  - `npx expo config --type public --json`
+- Verifiche Android release:
+  - package nativo: `com.winalyze.app`
+  - deep link nativo: `winalyze`
+  - manifest release con soli permessi `INTERNET` e `VIBRATE`
+  - keystore remota EAS disponibile (`Build Credentials 9ZoBa28cYs`)
+- Commit buildato: `3ed01720adfff0e51488b29175fcd86c9b56cfdb` (`Record iOS TestFlight update 2026-06-29`).
+- Android build EAS `58fe808c-e20e-45d3-8d0f-1adb5e1ad538` completata con successo.
+- Build Android generata: `1.0.0 (5)`.
+- AAB: `https://expo.dev/artifacts/eas/5lW9mxdFQsRPtmJ_RqOGJ2joPwYNI69kfc2brYZp76Y.aab`.
+- Submit automatico non ancora completato: EAS richiede una Google Service Account Key (`Google Service Account Keys cannot be set up in --non-interactive mode`).
+- `eas.json` configura il submit Android production sul track `internal`; la service account key deve restare fuori dal repository.
+
 Prima dei build production:
 
 - eseguire `npm run lint`

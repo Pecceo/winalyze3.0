@@ -133,9 +133,12 @@ export function DuelsTeamsScreen() {
       stepDotFill: ViewStyle;
       stepDotIdle: ViewStyle;
       stepsRow: ViewStyle;
-      title: ViewStyle;
+      titleCountChip: ViewStyle;
+      titleCountText: TextStyle;
+      titleRow: ViewStyle;
       topControls: ViewStyle;
       vs: TextStyle;
+      vsBadge: ViewStyle;
     } = {
       actionButton: {
         borderRadius: theme.radius.pill,
@@ -208,7 +211,7 @@ export function DuelsTeamsScreen() {
         borderRadius: theme.radius.pill,
         height: theme.spacing.sm,
         marginHorizontal: theme.spacing.xs,
-        width: theme.spacing.sm,
+        width: theme.spacing['2xl'],
       },
       stepDotActive: { backgroundColor: theme.colors.accent },
       stepDotDone: { backgroundColor: theme.colors.accentSoft },
@@ -219,7 +222,21 @@ export function DuelsTeamsScreen() {
         justifyContent: 'center',
         marginBottom: theme.spacing.xl,
       },
-      title: {
+      titleCountChip: {
+        backgroundColor: theme.colors.accentSoft,
+        borderRadius: theme.radius.pill,
+        paddingHorizontal: theme.spacing.sm,
+        paddingVertical: 1,
+      },
+      titleCountText: {
+        color: theme.colors.accent,
+        fontFamily: theme.fonts.bold,
+        fontSize: theme.fontSizes.xs,
+      },
+      titleRow: {
+        alignItems: 'center',
+        flexDirection: 'row',
+        gap: theme.spacing.sm,
         marginBottom: theme.spacing.md,
         marginTop: theme.spacing.sm,
       },
@@ -233,10 +250,18 @@ export function DuelsTeamsScreen() {
         zIndex: 5,
       },
       vs: {
-        color: theme.colors.textMuted,
-        fontFamily: theme.fonts.semibold,
+        color: theme.colors.accentContrast,
+        fontFamily: theme.fonts.bold,
         fontSize: theme.fontSizes.sm,
-        marginHorizontal: theme.spacing.sm,
+      },
+      vsBadge: {
+        alignItems: 'center',
+        backgroundColor: theme.colors.accent,
+        borderRadius: theme.radius.pill,
+        height: theme.spacing['3xl'],
+        justifyContent: 'center',
+        marginHorizontal: theme.spacing.xs,
+        width: theme.spacing['3xl'],
       },
     };
 
@@ -269,6 +294,15 @@ export function DuelsTeamsScreen() {
   };
   const steps = [STEP.HomeLeague, STEP.HomeTeam, STEP.AwayLeague, STEP.AwayTeam];
   const activeStep = flow.currentStep === STEP.Summary ? STEP.AwayTeam : flow.currentStep;
+  const currentCount = isLeaguesStep
+    ? (leaguesQ.data?.length ?? 0)
+    : (() => {
+        const teamsList = teamsQ.data ?? [];
+        if (flow.currentStep === STEP.AwayTeam && flow.homeTeam) {
+          return teamsList.filter((t_: Team) => t_.id !== flow.homeTeam?.id).length;
+        }
+        return teamsList.length;
+      })();
 
   const proceed = async () => {
     if (!flow.homeTeam || !flow.awayTeam || !flow.homeLeague || !flow.awayLeague) {
@@ -443,7 +477,9 @@ export function DuelsTeamsScreen() {
               onPress={() => flow.goTo(STEP.HomeTeam)}
               disabled={!flow.homeTeam}
             />
-            <AppText style={styles.vs}>{t('common.vs')}</AppText>
+            <View style={styles.vsBadge}>
+              <AppText style={styles.vs}>{t('common.vs')}</AppText>
+            </View>
             <TeamHeaderSlot
               side="away"
               team={flow.awayTeam}
@@ -523,9 +559,14 @@ export function DuelsTeamsScreen() {
         )}
 
         {flow.currentStep !== STEP.Summary && (
-          <AppText variant="sectionTitle" style={styles.title}>
-            {renderTitle()}
-          </AppText>
+          <View style={styles.titleRow}>
+            <AppText variant="sectionTitle">{renderTitle()}</AppText>
+            {currentCount > 0 ? (
+              <View style={styles.titleCountChip}>
+                <AppText style={styles.titleCountText}>{String(currentCount)}</AppText>
+              </View>
+            ) : null}
+          </View>
         )}
 
         <QueryState
@@ -603,9 +644,8 @@ function TeamHeaderSlot({
       slotContent: ViewStyle;
       slotFilled: ViewStyle;
       slotPlaceholder: TextStyle;
-      slotTitle: TextStyle;
     } = {
-      logo: { height: logoSize, marginBottom: theme.spacing.xs, width: logoSize },
+      logo: { height: logoSize, width: logoSize },
       slot: {
         backgroundColor: theme.colors.transparent,
         borderColor: theme.colors.border,
@@ -622,20 +662,16 @@ function TeamHeaderSlot({
         minHeight: theme.spacing['5xl'],
         width: '100%',
       },
-      slotFilled: { borderColor: theme.colors.transparent, borderWidth: 0 },
+      slotFilled: {
+        backgroundColor: theme.colors.transparent,
+        borderColor: theme.colors.transparent,
+        borderWidth: 0,
+      },
       slotPlaceholder: {
         color: theme.colors.textMuted,
         fontFamily: theme.fonts.medium,
         fontSize: theme.fontSizes.sm,
         textAlign: 'center',
-      },
-      slotTitle: {
-        color: theme.colors.textPrimary,
-        flexShrink: 1,
-        fontFamily: theme.fonts.semibold,
-        fontSize: theme.fontSizes.md,
-        textAlign: 'center',
-        width: '100%',
       },
     };
 
@@ -667,9 +703,6 @@ function TeamHeaderSlot({
             style={styles.slotContent}
           >
             <Image source={logoUri} style={styles.logo} contentFit="contain" />
-            <AppText style={styles.slotTitle} numberOfLines={2} ellipsizeMode="tail">
-              {team.name}
-            </AppText>
           </Animated.View>
         ) : (
           <AppText style={styles.slotPlaceholder}>{placeholder}</AppText>

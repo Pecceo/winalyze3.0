@@ -25,6 +25,7 @@ export type TeamPerformanceErrorType = 'abort' | 'network' | 'unknown' | 'valida
 type UsePersistedTeamSelectionOptions = {
   leagueId: string;
   maxSelectedTeams: number;
+  seasonId?: string | number | null | undefined;
   storageVersion: string;
 };
 
@@ -33,6 +34,7 @@ type UseTeamPerformanceQuerySideEffectsOptions = {
   queryClient: QueryClient;
   queryData: TeamStats[] | undefined;
   queryError: Error | null;
+  seasonId?: string | number | null | undefined;
   scope: string;
   startRef: MutableRefObject<number>;
   viewMode: ViewMode;
@@ -42,14 +44,19 @@ type UseTeamSelectionSanitizerOptions = {
   leagueId: string;
   maxSelectedTeams: number;
   scope: string;
+  seasonId?: string | number | null | undefined;
   selectedTeams: string[];
   setSelectedTeams: Dispatch<SetStateAction<string[]>>;
   teamStats: TeamStats[];
   viewMode: ViewMode;
 };
 
-function storageKey(leagueId: string, storageVersion: string) {
-  return `perfSel:${storageVersion}:${leagueId}`;
+function storageKey(leagueId: string, storageVersion: string, seasonId?: string | number | null) {
+  const seasonSegment =
+    seasonId === null || seasonId === undefined || seasonId === ''
+      ? 'season:all'
+      : `season:${String(seasonId)}`;
+  return `perfSel:${storageVersion}:${leagueId}:${seasonSegment}`;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -93,6 +100,7 @@ export function classifyTeamPerformanceError(error: unknown): TeamPerformanceErr
 export function usePersistedTeamSelection({
   leagueId,
   maxSelectedTeams,
+  seasonId,
   storageVersion,
 }: UsePersistedTeamSelectionOptions) {
   const [selectedTeams, setSelectedTeams] = useState<string[]>([]);
@@ -102,14 +110,18 @@ export function usePersistedTeamSelection({
       return;
     }
 
-    const key = storageKey(leagueId, storageVersion);
+    const key = storageKey(leagueId, storageVersion, seasonId);
     const legacyKey = `perfSel:${leagueId}`;
+    const legacyVersionedKey = `perfSel:${storageVersion}:${leagueId}`;
     let mounted = true;
 
     void (async () => {
       const persistedSelection = await withBestEffortFallback(
         async () => {
-          const raw = (await AsyncStorage.getItem(key)) ?? (await AsyncStorage.getItem(legacyKey));
+          const raw =
+            (await AsyncStorage.getItem(key)) ??
+            (await AsyncStorage.getItem(legacyVersionedKey)) ??
+            (await AsyncStorage.getItem(legacyKey));
           if (!raw) {
             return null;
           }
@@ -124,7 +136,7 @@ export function usePersistedTeamSelection({
         {
           fallback: null as string[] | null,
           onFailure: (error) => {
-            logger.warn('leagues.performance.selection.load_failed', { error, leagueId });
+            logger.warn('leagues.performance.selection.load_failed', { error, leagueId, seasonId });
           },
         },
       );
@@ -137,23 +149,23 @@ export function usePersistedTeamSelection({
     return () => {
       mounted = false;
     };
-  }, [leagueId, maxSelectedTeams, storageVersion]);
+  }, [leagueId, maxSelectedTeams, seasonId, storageVersion]);
 
   useEffect(() => {
     if (!leagueId) {
       return;
     }
 
-    const key = storageKey(leagueId, storageVersion);
+    const key = storageKey(leagueId, storageVersion, seasonId);
     void runBestEffort(
       async () => {
         await AsyncStorage.setItem(key, JSON.stringify(selectedTeams));
       },
       (error) => {
-        logger.warn('leagues.performance.selection.save_failed', { error, leagueId });
+        logger.warn('leagues.performance.selection.save_failed', { error, leagueId, seasonId });
       },
     );
-  }, [leagueId, selectedTeams, storageVersion]);
+  }, [leagueId, seasonId, selectedTeams, storageVersion]);
 
   return {
     selectedTeams,
@@ -166,6 +178,7 @@ export function useTeamPerformanceQuerySideEffects({
   queryClient,
   queryData,
   queryError,
+  seasonId,
   scope,
   startRef,
   viewMode,
@@ -186,6 +199,7 @@ export function useTeamPerformanceQuerySideEffects({
       count: queryData.length,
       leagueId,
       ms,
+      seasonId,
       viewMode,
     });
 
@@ -198,7 +212,7 @@ export function useTeamPerformanceQuerySideEffects({
           continue;
         }
 
-        const key = performanceQueryKeys.stats.byLeague(leagueId, mode);
+        const key = performanceQueryKeys.stats.byLeague(leagueId, mode, seasonId);
         const state = queryClient.getQueryState(key);
         const isFresh = state?.dataUpdatedAt ? now - state.dataUpdatedAt < 60_000 : false;
         if (isFresh) {
@@ -208,7 +222,7 @@ export function useTeamPerformanceQuerySideEffects({
         prefetched.push(mode);
         void queryClient.prefetchQuery({
           gcTime: 60 * 60 * 1000,
-          queryFn: () => getTeamStatsByLeague(leagueId, mode),
+          queryFn: () => getTeamStatsByLeague(leagueId, mode, { seasonId }),
           queryKey: key,
           staleTime: 5 * 60 * 1000,
         });
@@ -219,6 +233,7 @@ export function useTeamPerformanceQuerySideEffects({
           from: viewMode,
           leagueId,
           modes: prefetched,
+          seasonId,
         });
       }
 
@@ -233,6 +248,7 @@ export function useTeamPerformanceQuerySideEffects({
           count: logos.length,
           leagueId,
           ms: Date.now() - logosStart,
+          seasonId,
           viewMode,
         });
       })();
@@ -241,7 +257,7 @@ export function useTeamPerformanceQuerySideEffects({
     return () => {
       clearTimeout(timer);
     };
-  }, [leagueId, queryClient, queryData, scope, startRef, viewMode]);
+  }, [leagueId, queryClient, queryData, scope, seasonId, startRef, viewMode]);
 
   useEffect(() => {
     if (!queryError) {
@@ -256,9 +272,10 @@ export function useTeamPerformanceQuerySideEffects({
       leagueId,
       message: queryError.message,
       ms: Date.now() - startRef.current,
+      seasonId,
       viewMode,
     });
-  }, [leagueId, queryError, scope, startRef, viewMode]);
+  }, [leagueId, queryError, scope, seasonId, startRef, viewMode]);
 
   useEffect(() => {
     if (!queryData) {
@@ -272,7 +289,7 @@ export function useTeamPerformanceQuerySideEffects({
 
     const otherModes = VIEW_MODES.filter((mode) => mode !== viewMode).filter((mode) => {
       const cached = queryClient.getQueryData<TeamStats[]>(
-        performanceQueryKeys.stats.byLeague(leagueId, mode),
+        performanceQueryKeys.stats.byLeague(leagueId, mode, seasonId),
       );
       return Array.isArray(cached) && cached.length > 0;
     });
@@ -282,16 +299,18 @@ export function useTeamPerformanceQuerySideEffects({
       track(`${scope}.Data.Inconsistent`, {
         leagueId,
         otherModes,
+        seasonId,
         viewMode,
       });
     }
-  }, [leagueId, queryClient, queryData, scope, viewMode]);
+  }, [leagueId, queryClient, queryData, scope, seasonId, viewMode]);
 }
 
 export function useTeamSelectionSanitizer({
   leagueId,
   maxSelectedTeams,
   scope,
+  seasonId,
   selectedTeams,
   setSelectedTeams,
   teamStats,
@@ -317,7 +336,17 @@ export function useTeamSelectionSanitizer({
       after: next.length,
       before: selectedTeams.length,
       leagueId,
+      seasonId,
       viewMode,
     });
-  }, [leagueId, maxSelectedTeams, scope, selectedTeams, setSelectedTeams, teamStats, viewMode]);
+  }, [
+    leagueId,
+    maxSelectedTeams,
+    scope,
+    seasonId,
+    selectedTeams,
+    setSelectedTeams,
+    teamStats,
+    viewMode,
+  ]);
 }

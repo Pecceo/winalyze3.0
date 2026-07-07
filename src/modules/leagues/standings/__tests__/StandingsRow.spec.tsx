@@ -19,6 +19,7 @@ describe('StandingsRow', () => {
     team_id: 't1',
     league_id: 'l1',
     team: { id: 't1', name: 'Team 1', logo: null },
+    position: 1,
     points: 12,
     played: 5,
     won: 4,
@@ -96,5 +97,12 @@ describe('StandingsRow', () => {
       textColor: baseTheme.colors.white,
     });
     expect(onPress).not.toHaveBeenCalled();
+  });
+
+  it('uses the official position instead of the rendered index', () => {
+    const { getByTestId, queryByTestId } = renderRow('compact', { position: 7 });
+
+    expect(getByTestId('standings.rankBadge.7')).toBeTruthy();
+    expect(queryByTestId('standings.rankBadge.1')).toBeNull();
   });
 });

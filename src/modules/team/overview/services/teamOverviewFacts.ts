@@ -234,7 +234,7 @@ export function resolveInsightVerb(config: InsightStatConfig, type: 'increase' |
 }
 
 export function buildInsightMessage(params: {
-  teamName?: string;
+  teamName?: string | undefined;
   verb: string;
   contextLabel: string;
   windowLabel: string;

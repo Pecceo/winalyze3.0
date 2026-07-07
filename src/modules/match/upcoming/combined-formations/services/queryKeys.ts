@@ -10,14 +10,36 @@ export const combinedNormalizedLineupsKey = (
   matchId: string | number,
   homeId: string | number,
   awayId: string | number,
+  seasonId?: string | number | null,
 ) =>
-  ['match', 'prematch', 'combined', 'lineupsNormalized', String(matchId), String(homeId), String(awayId)] as const;
+  [
+    'match',
+    'prematch',
+    'combined',
+    'lineupsNormalized',
+    String(matchId),
+    String(homeId),
+    String(awayId),
+    seasonId ?? 'season:unknown',
+  ] as const;
 
 export const combinedFrequentKey = (homeId: string | number, awayId: string | number) =>
   ['match', 'prematch', 'combined', 'frequent', String(homeId), String(awayId)] as const;
 
-export const combinedPlayerAggKey = (idsHash: string) =>
-  ['match', 'prematch', 'combined', 'playerAgg', idsHash] as const;
+export const combinedPlayerAggKey = (
+  idsHash: string,
+  leagueId?: string | number | null,
+  seasonId?: string | number | null,
+) =>
+  [
+    'match',
+    'prematch',
+    'combined',
+    'playerAgg',
+    leagueId ?? 'league:unknown',
+    seasonId ?? 'season:unknown',
+    idsHash,
+  ] as const;
 
 export const combinedPlayerStatsKey = (matchId: string | number, playerId?: string | number) =>
   ['match', 'prematch', 'combined', 'playerStats', String(matchId), playerId ?? 'all'] as const;

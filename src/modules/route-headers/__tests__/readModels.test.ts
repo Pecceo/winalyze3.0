@@ -158,6 +158,7 @@ describe('route header read models', () => {
           status: 'FT',
           date: '2026-04-25T19:45:00Z',
           league_id: 1,
+          season_id: 2027,
           home_team_id: 10,
           away_team_id: 11,
           referee_id: 3,
@@ -210,6 +211,7 @@ describe('route header read models', () => {
 
     expect(rpc).toHaveBeenCalledWith('get_match_header', { p_match_id: 99 });
     expect(result?.matchData.home_team?.venue_name).toBe('Home Ground');
+    expect(result?.matchData.season_id).toBe(2027);
     expect(result?.matchEvents.home).toHaveLength(1);
     expect(result?.penaltyShootout.home[0]?.scored).toBe(true);
   });

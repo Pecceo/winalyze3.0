@@ -23,7 +23,7 @@ const sessionPrefetchAt = new Map<string, number>();
 export interface PrefetchTeamOverviewOptions {
   teamId: string;
   teamName?: string | undefined;
-  competitionScope?: TeamCompetitionScope;
+  competitionScope?: TeamCompetitionScope | undefined;
   matchesLimit?: number;
   staleTimes?: {
     overviewMs?: number;

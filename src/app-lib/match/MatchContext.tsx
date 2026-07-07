@@ -22,6 +22,7 @@ export type MatchData = {
   status: 'FT' | string;
   date: string;
   league_id: number;
+  season_id?: number | null;
   home_team_id: number;
   away_team_id: number;
   referee_id?: number | null;

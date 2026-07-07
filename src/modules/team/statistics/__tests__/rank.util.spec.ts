@@ -1,14 +1,14 @@
 // File: src/modules/team/statistics/__tests__/rank.util.spec.ts
 // Descrizione: Test della util classifica (getRankInfo: tono + posizione).
 
-import type { TeamStats as LeagueTeamStats } from '@/modules/leagues/performance';
-import { getRankInfo } from '@/modules/team/statistics/utils/rank';
+import type { LeagueTeamStatsRow } from '@/modules/team/statistics/services/schemas';
+import { getRankBarPercent, getRankInfo } from '@/modules/team/statistics/utils/rank';
 
-const make = (key: string, n = 10): LeagueTeamStats[] =>
+const make = (key: string, n = 10): LeagueTeamStatsRow[] =>
   Array.from({ length: n }, (_, i) => ({
     team_id: String(i + 1),
     [key]: n - i,
-  })) as unknown as LeagueTeamStats[];
+  })) as unknown as LeagueTeamStatsRow[];
 
 describe('getRankInfo', () => {
   it('è neutro senza dati lega', () => {
@@ -51,5 +51,12 @@ describe('getRankInfo', () => {
     });
     expect(r.tone).toBe('positive');
     expect(r.position).toBe(1);
+  });
+
+  it('calcola la barra come ranking di lega', () => {
+    expect(getRankBarPercent({ position: null, total: 10 })).toBeNull();
+    expect(getRankBarPercent({ position: 1, total: 20 })).toBe(100);
+    expect(getRankBarPercent({ position: 10, total: 20 })).toBe(55);
+    expect(getRankBarPercent({ position: 20, total: 20 })).toBe(5);
   });
 });

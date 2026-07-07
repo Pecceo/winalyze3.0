@@ -20,6 +20,7 @@ export type PreMatchCompareScreenProps = {
   homeTeamId: string;
   awayTeamId: string;
   leagueId: string;
+  seasonId?: string | number | null;
   homeTeam: { name: string; logo: string };
   awayTeam: { name: string; logo: string };
   marketFamily?: MarketFamily;
@@ -47,6 +48,7 @@ export function PreMatchCompareScreen(props: PreMatchCompareScreenProps) {
     homeTeamId: props.homeTeamId,
     awayTeamId: props.awayTeamId,
     leagueId: props.leagueId,
+    seasonId: props.seasonId ?? null,
     homeTeam: props.homeTeam,
     awayTeam: props.awayTeam,
   };
@@ -55,16 +57,17 @@ export function PreMatchCompareScreen(props: PreMatchCompareScreenProps) {
       awayTeamId: props.awayTeamId,
       homeTeamId: props.homeTeamId,
       leagueId: props.leagueId,
+      seasonId: props.seasonId ?? null,
       marketFamily: requestedFamily,
     }),
-    [props.awayTeamId, props.homeTeamId, props.leagueId, requestedFamily],
+    [props.awayTeamId, props.homeTeamId, props.leagueId, props.seasonId, requestedFamily],
   );
   useMatchPerfOpen({
     analyticsEvent: 'Match.PreMatch.Compare.Perf.Open',
     enabled: !compareEnabled,
     loading: false,
     metrics: disabledPerfMetrics,
-    resetKey: `${props.homeTeamId}:${props.awayTeamId}:${props.leagueId}:${requestedFamily}`,
+    resetKey: `${props.homeTeamId}:${props.awayTeamId}:${props.leagueId}:${props.seasonId ?? 'season:unknown'}:${requestedFamily}`,
     scope: 'match.upcoming.compare',
     status: 'disabled',
   });
@@ -73,16 +76,18 @@ export function PreMatchCompareScreen(props: PreMatchCompareScreenProps) {
     if (!compareEnabled) {
       logger.info('Match.PreMatch.Compare.Disabled', {
         leagueId: props.leagueId,
+        seasonId: props.seasonId ?? null,
         homeTeamId: props.homeTeamId,
         awayTeamId: props.awayTeamId,
       });
       track('Match.PreMatch.Compare.Disabled', {
         leagueId: props.leagueId,
+        seasonId: props.seasonId ?? null,
         homeTeamId: props.homeTeamId,
         awayTeamId: props.awayTeamId,
       });
     }
-  }, [compareEnabled, props.awayTeamId, props.homeTeamId, props.leagueId]);
+  }, [compareEnabled, props.awayTeamId, props.homeTeamId, props.leagueId, props.seasonId]);
 
   if (!compareEnabled) {
     return (

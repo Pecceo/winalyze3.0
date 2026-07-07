@@ -16,12 +16,20 @@ export function resetLeaguePredictionsBackfillStateForTests() {
   // No-op after BUNDLE-24: runtime backfill side effects were removed from hook mount.
 }
 
-export function useLeaguePredictions(leagueId?: string) {
+export function useLeaguePredictions(leagueId?: string, seasonId?: string | number | null) {
   const enabled = Boolean(leagueId) && isLeaguesPredictionsEnabled();
   const [selectedRound, setSelectedRound] = useState('');
 
-  const roundsQ = useRounds(leagueId, { enabled });
-  const defaultRoundQ = useDefaultRound(leagueId, { enabled });
+  const matchdayScope = useMemo(
+    () => ({
+      enabled,
+      ...(seasonId !== undefined ? { seasonId } : {}),
+    }),
+    [enabled, seasonId],
+  );
+
+  const roundsQ = useRounds(leagueId, matchdayScope);
+  const defaultRoundQ = useDefaultRound(leagueId, matchdayScope);
   const rounds = useMemo(
     () =>
       (roundsQ.data ?? []).filter(
@@ -32,7 +40,7 @@ export function useLeaguePredictions(leagueId?: string) {
 
   useEffect(() => {
     setSelectedRound('');
-  }, [leagueId]);
+  }, [leagueId, seasonId]);
 
   useEffect(() => {
     if (selectedRound) return;
@@ -58,6 +66,7 @@ export function useLeaguePredictions(leagueId?: string) {
 
   const fixturesQ = useFixtures(leagueId, selectedRound, {
     enabled,
+    ...(seasonId !== undefined ? { seasonId } : {}),
     ...(roundsQ.data ? { roundsHint: roundsQ.data } : {}),
     refetchIntervalMs: enabled ? 5 * 60 * 1000 : false,
   });

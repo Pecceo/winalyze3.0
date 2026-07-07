@@ -15,6 +15,7 @@ import type { ViewMode } from '../hooks/useStandings';
 import type { Standing } from '../services/schemas';
 import { formatGoalDifference } from '../utils/formatters';
 import { getFormDots } from '../utils/formDots';
+import { resolveStandingPosition } from '../utils/position';
 
 import { StandingRankBadge } from './StandingRankBadge';
 
@@ -120,13 +121,14 @@ function StandingsRowInner({
 
   // Nota: con massimo ~20 squadre l'allocazione di piccole array di stile per i dot è trascurabile.
   const formDots = useMemo(() => getFormDots(item.form ?? null), [item.form]);
+  const officialPosition = resolveStandingPosition(item, index);
 
   return (
     <TouchableRipple
       key={item.team_id}
       testID={`row-${index}`}
       accessibilityRole="button"
-      accessibilityLabel={`Riga ${index + 1}: ${item.team?.name ?? 'Squadra'}; Giocate ${
+      accessibilityLabel={`Riga ${officialPosition}: ${item.team?.name ?? 'Squadra'}; Giocate ${
         item.played
       }; Punti ${item.points}`}
       style={styles.bodyRow}
@@ -134,10 +136,10 @@ function StandingsRowInner({
     >
       <View style={styles.rowContent} testID={`standings.row.${item.team_id}`}>
         <StandingRankBadge
-          rank={index + 1}
-          ruleTypeId={item.standing_rule_type_id}
+          rank={officialPosition}
+          ruleTypeId={item.standing_rule_type_id ?? null}
           width={resolvedLayout.col.rank}
-          onRulePress={onRulePress}
+          {...(onRulePress ? { onRulePress } : {})}
         />
         <View style={styles.teamRow}>
           <Image
@@ -201,6 +203,7 @@ export const StandingsRow = memo(StandingsRowInner, (prev, next) => {
     a.goals_for === b.goals_for &&
     a.goals_against === b.goals_against &&
     a.goalDifference === b.goalDifference &&
+    a.position === b.position &&
     a.form === b.form &&
     a.standing_rule_type_id === b.standing_rule_type_id &&
     (a.team?.name ?? '') === (b.team?.name ?? '') &&

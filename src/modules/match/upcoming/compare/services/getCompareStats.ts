@@ -19,6 +19,7 @@ export type GetCompareStatsParams = {
   homeTeamId: string;
   awayTeamId: string;
   leagueId: string;
+  seasonId?: string | number | null;
   filterMode: FilterMode;
   signal?: AbortSignal;
   client?: SupabaseClientType;
@@ -102,16 +103,22 @@ export async function getCompareStats(
   const homeTeamIdNum = Number(homeTeamId);
   const awayTeamIdNum = Number(awayTeamId);
   const leagueIdNum = Number(leagueId);
+  const seasonIdNum =
+    params.seasonId !== null && params.seasonId !== undefined && params.seasonId !== ''
+      ? Number(params.seasonId)
+      : null;
   if (
     !Number.isFinite(homeTeamIdNum) ||
     !Number.isFinite(awayTeamIdNum) ||
-    !Number.isFinite(leagueIdNum)
+    !Number.isFinite(leagueIdNum) ||
+    (seasonIdNum !== null && !Number.isFinite(seasonIdNum))
   ) {
     logger.warn(`${SCOPE}.Fetch.Error`, {
       reason: 'invalid-ids',
       homeTeamId,
       awayTeamId,
       leagueId,
+      seasonId: params.seasonId,
       filterMode,
     });
     return { homeStats: defaultTeamStats, awayStats: defaultTeamStats };
@@ -122,20 +129,23 @@ export async function getCompareStats(
   const timeoutId = setTimeout(() => abortController.abort(), 10_000);
 
   try {
+    const buildStatsQuery = (table: string, teamId: number) => {
+      let query = fromUntyped(table)
+        .select(STAT_COLUMNS)
+        .eq('team_id', teamId)
+        .eq('league_id', leagueIdNum);
+
+      if (seasonIdNum !== null) {
+        query = query.eq('season_id', seasonIdNum);
+      }
+
+      return query.abortSignal(abortController.signal).maybeSingle();
+    };
+
     const [homeRes, awayRes]: [SupabaseSingle<unknown>, SupabaseSingle<unknown>] =
       await Promise.all([
-        fromUntyped(homeTable)
-          .select(STAT_COLUMNS)
-          .eq('team_id', homeTeamIdNum)
-          .eq('league_id', leagueIdNum)
-          .abortSignal(abortController.signal)
-          .maybeSingle(),
-        fromUntyped(awayTable)
-          .select(STAT_COLUMNS)
-          .eq('team_id', awayTeamIdNum)
-          .eq('league_id', leagueIdNum)
-          .abortSignal(abortController.signal)
-          .maybeSingle(),
+        buildStatsQuery(homeTable, homeTeamIdNum),
+        buildStatsQuery(awayTable, awayTeamIdNum),
       ]);
 
     const normalize = (res: SupabaseSingle<unknown>, role: 'home' | 'away'): TeamStats => {
@@ -198,6 +208,7 @@ export async function getCompareStats(
       filterMode,
       homeTable,
       awayTable,
+      seasonId: seasonIdNum,
     });
 
     return { homeStats, awayStats };

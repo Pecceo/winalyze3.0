@@ -18,6 +18,7 @@ export type GetAnalysisMatchesParams = {
   homeTeamId: string;
   awayTeamId: string;
   leagueId: string;
+  seasonId?: string | number | null;
   homeLeagueId?: string;
   awayLeagueId?: string;
   client?: SupabaseClientType;
@@ -40,14 +41,27 @@ export async function getAnalysisMatches(
   const supabase = params.client ?? getSupabaseClient();
   const homeLeagueIdFilter = Number(homeLeagueId);
   const awayLeagueIdFilter = Number(awayLeagueId);
+  const seasonIdFilter =
+    params.seasonId !== null && params.seasonId !== undefined && params.seasonId !== ''
+      ? Number(params.seasonId)
+      : null;
 
   if (!supabase) {
     logger.error(`${SCOPE}.Supabase.NotInitialized`);
     throw new Error(ta('error.generic', 'Servizio non disponibile'));
   }
 
-  if (!Number.isFinite(homeLeagueIdFilter) || !Number.isFinite(awayLeagueIdFilter)) {
-    logger.error(`${SCOPE}.League.Invalid`, { awayLeagueId, homeLeagueId, leagueId });
+  if (
+    !Number.isFinite(homeLeagueIdFilter) ||
+    !Number.isFinite(awayLeagueIdFilter) ||
+    (seasonIdFilter !== null && !Number.isFinite(seasonIdFilter))
+  ) {
+    logger.error(`${SCOPE}.Scope.Invalid`, {
+      awayLeagueId,
+      homeLeagueId,
+      leagueId,
+      seasonId: params.seasonId,
+    });
     throw new Error(ta('error.generic', 'Servizio non disponibile'));
   }
 
@@ -79,16 +93,23 @@ export async function getAnalysisMatches(
       teamId: string,
       leagueIdFilter: number,
       signal: AbortSignal,
-    ): Promise<SupabaseList<MatchData>> =>
-      supabase
+    ): Promise<SupabaseList<MatchData>> => {
+      let query = supabase
         .from('fixtures')
         .select(select)
         .or(`home_team_id.eq.${teamId},away_team_id.eq.${teamId}`)
         .eq('status', 'FT')
-        .eq('league_id', leagueIdFilter)
+        .eq('league_id', leagueIdFilter);
+
+      if (seasonIdFilter !== null) {
+        query = query.eq('season_id', seasonIdFilter);
+      }
+
+      return query
         .order('date', { ascending: false })
         .limit(50)
         .abortSignal(signal) as unknown as Promise<SupabaseList<MatchData>>;
+    };
 
     const fetchPair = async (
       signal: AbortSignal,
@@ -192,6 +213,7 @@ export async function getAnalysisMatches(
 
     track('Match.PreMatch.Analysis.Fetch.Success' as EventName, {
       awayLeagueId,
+      seasonId: seasonIdFilter,
       homeCount: homeMatches.length,
       homeLeagueId,
       awayCount: awayMatches.length,

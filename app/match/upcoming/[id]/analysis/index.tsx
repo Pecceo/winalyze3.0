@@ -12,12 +12,14 @@ export default function Route(props?: {
   homeTeam?: { id: string; name?: string; logo?: string };
   awayTeam?: { id: string; name?: string; logo?: string };
   leagueId?: string;
+  seasonId?: string | number | null;
 }) {
   const {
     id,
     homeTeamId,
     awayTeamId,
     leagueId,
+    seasonId,
     homeTeamName,
     awayTeamName,
     homeTeamLogo,
@@ -28,6 +30,7 @@ export default function Route(props?: {
   const resolvedHomeTeamId = props?.homeTeam?.id ?? getParam(homeTeamId);
   const resolvedAwayTeamId = props?.awayTeam?.id ?? getParam(awayTeamId);
   const resolvedLeagueId = props?.leagueId ?? getParam(leagueId);
+  const resolvedSeasonId = props?.seasonId ?? getParam(seasonId) ?? null;
 
   if (!resolvedHomeTeamId || !resolvedAwayTeamId || !resolvedLeagueId) {
     return (
@@ -52,6 +55,7 @@ export default function Route(props?: {
         logo: String(props?.awayTeam?.logo ?? getParam(awayTeamLogo) ?? ''),
       }}
       leagueId={String(resolvedLeagueId)}
+      seasonId={resolvedSeasonId}
     />
   );
 }

@@ -5,6 +5,7 @@
 import { logger } from '@/core/logger/logger';
 import { getSupabaseClient, type SupabaseClientType } from '@/core/supabase';
 import {
+  buildPlayerScopePairsPayload,
   getPlayerCompetitionLeagueIds,
   type PlayerCompetitionScope,
 } from '@/modules/player/common/competitionScope';
@@ -196,6 +197,7 @@ function buildPlayerFormRpcArgs(params: {
     p_league_ids: leagueIds.length > 0 ? leagueIds : null,
     p_season_id: toPositiveInteger(singlePair?.seasonId) ?? null,
     p_limit_count: toPositiveLimit(limitCount),
+    p_scope_pairs: buildPlayerScopePairsPayload(competitionScope),
   };
 }
 

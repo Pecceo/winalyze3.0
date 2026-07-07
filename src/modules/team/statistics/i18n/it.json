@@ -9,10 +9,10 @@
     "a11y": "Posizione {{position}} su {{total}}"
   },
   "heatmap": {
-    "title": "Heatmap Tiri",
-    "titleFor": "Heatmap Tiri Effettuati",
-    "titleAgainst": "Heatmap Tiri Subiti",
-    "error": "Heatmap non disponibile",
+    "title": "Shotmap tiri",
+    "titleFor": "Shotmap tiri effettuati",
+    "titleAgainst": "Shotmap tiri subiti",
+    "error": "Shotmap non disponibile",
     "modes": {
       "for": "Effettuati",
       "against": "Subiti"

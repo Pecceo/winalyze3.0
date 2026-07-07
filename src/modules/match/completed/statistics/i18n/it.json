@@ -22,5 +22,10 @@
     "yellow_cards": "Cartellini gialli",
     "red_cards": "Cartellini rossi",
     "saves": "Parate"
+  },
+  "categories": {
+    "attack": "Attacco",
+    "build": "Costruzione",
+    "discipline": "Difesa e disciplina"
   }
 }

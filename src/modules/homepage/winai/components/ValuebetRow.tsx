@@ -1,7 +1,7 @@
-/* eslint-disable react-native/no-unused-styles */
+/* eslint-disable react-native/no-unused-styles, react-native/no-raw-text */
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
-import { ArrowUpRight, Clock3 } from 'lucide-react-native';
+import { ChevronRight, Flame } from 'lucide-react-native';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -14,87 +14,59 @@ import {
   formatWinAiOdds,
   formatWinAiTime,
   resolveWinAiFixtureLabel,
-  resolveWinAiMarketLabel,
-  resolveWinAiSelectionBaseLabel,
+  resolveWinAiPickLabel,
 } from '../services/display';
 import type { WinAiValuebetRow as WinAiValuebetRowType } from '../services/schemas';
+import { withAlpha } from '../utils/color';
+import {
+  computeWinAiValueScore,
+  resolveWinAiValueLevel,
+  type WinAiValueLevelId,
+} from '../utils/valueScore';
 
-import { WinAiBetTerms } from './WinAiBetTerms';
+type AppThemeShape = ReturnType<typeof useAppTheme>;
 
 type ValuebetRowProps = {
   row: WinAiValuebetRowType;
+  isTopValue?: boolean;
 };
 
-type TeamBadgeProps = {
-  label: string | null | undefined;
-  logo: string | null | undefined;
-  size?: number;
-};
+// Scala "calore" delle fiamme: rosso (top) → arancione → giallo.
+const FLAME_ORANGE = '#F97316';
 
-function TeamBadge({ label, logo, size = 22 }: TeamBadgeProps): React.ReactElement {
-  const theme = useAppTheme();
-  const styles = useMemo(
-    () =>
-      StyleSheet.create({
-        fallback: {
-          alignItems: 'center',
-          backgroundColor: theme.colors.surfaceAlt,
-          borderColor: theme.colors.borderStrong,
-          borderRadius: theme.borderRadii.pill,
-          borderWidth: 1,
-          height: size,
-          justifyContent: 'center',
-          width: size,
-        },
-        image: {
-          borderRadius: theme.borderRadii.pill,
-          height: size,
-          width: size,
-        },
-      }),
-    [size, theme],
-  );
-
-  const initials = (label ?? '?')
-    .split(' ')
-    .map((part) => part.trim().charAt(0).toUpperCase())
-    .filter(Boolean)
-    .slice(0, 2)
-    .join('');
-
-  if (logo) {
-    return <Image source={{ uri: logo }} style={styles.image} contentFit="contain" />;
-  }
-
-  return (
-    <View style={styles.fallback}>
-      <AppText variant="caption" style={{ color: theme.colors.textPrimary }}>
-        {initials || '?'}
-      </AppText>
-    </View>
-  );
+function resolveFlameColor(id: WinAiValueLevelId, theme: AppThemeShape): string {
+  if (id === 'high') return theme.colors.danger;
+  if (id === 'medium') return FLAME_ORANGE;
+  return theme.colors.warning;
 }
 
-function TeamTitleRow({
+function TeamRow({
   label,
   logo,
-  size = 22,
 }: {
   label: string | null | undefined;
   logo: string | null | undefined;
-  size?: number;
 }): React.ReactElement | null {
   const theme = useAppTheme();
   const styles = useMemo(
     () =>
       StyleSheet.create({
-        row: {
+        badge: {
           alignItems: 'center',
-          flexDirection: 'row',
-          gap: theme.spacing.xs,
+          backgroundColor: theme.colors.surfaceAlt,
+          borderColor: theme.colors.borderStrong,
+          borderRadius: theme.borderRadii.pill,
+          borderWidth: 1,
+          height: 22,
+          justifyContent: 'center',
+          width: 22,
         },
+        image: { borderRadius: theme.borderRadii.pill, height: 22, width: 22 },
+        row: { alignItems: 'center', flexDirection: 'row', gap: theme.spacing.sm },
         text: {
+          color: theme.colors.textPrimary,
           flex: 1,
+          fontFamily: theme.fonts.bold,
           minWidth: 0,
         },
       }),
@@ -102,10 +74,24 @@ function TeamTitleRow({
   );
 
   if (!label) return null;
+  const initials = label
+    .split(' ')
+    .map((part) => part.trim().charAt(0).toUpperCase())
+    .filter(Boolean)
+    .slice(0, 2)
+    .join('');
 
   return (
     <View style={styles.row}>
-      <TeamBadge label={label} logo={logo} size={size} />
+      {logo ? (
+        <Image source={{ uri: logo }} style={styles.image} contentFit="contain" />
+      ) : (
+        <View style={styles.badge}>
+          <AppText variant="caption" style={{ color: theme.colors.textSecondary }}>
+            {initials || '?'}
+          </AppText>
+        </View>
+      )}
       <AppText numberOfLines={1} variant="label" style={styles.text}>
         {label}
       </AppText>
@@ -113,7 +99,7 @@ function TeamTitleRow({
   );
 }
 
-export function ValuebetRow({ row }: ValuebetRowProps): React.ReactElement {
+export function ValuebetRow({ row, isTopValue = false }: ValuebetRowProps): React.ReactElement {
   const router = useRouter();
   const theme = useAppTheme();
   const flagSource = isHttpUrl(row.leagueCountryFlag ?? undefined) ? row.leagueCountryFlag : null;
@@ -123,6 +109,10 @@ export function ValuebetRow({ row }: ValuebetRowProps): React.ReactElement {
     setFlagVisible(Boolean(flagSource));
   }, [flagSource]);
 
+  const level = resolveWinAiValueLevel(computeWinAiValueScore(row));
+  const flameColor = resolveFlameColor(level.id, theme);
+  const pick = resolveWinAiPickLabel(row);
+
   const styles = useMemo(
     () =>
       StyleSheet.create({
@@ -131,40 +121,20 @@ export function ValuebetRow({ row }: ValuebetRowProps): React.ReactElement {
           borderColor: theme.colors.border,
           borderRadius: theme.borderRadii.lg,
           borderWidth: 1,
-          gap: theme.spacing.xs,
-          overflow: 'hidden',
-          paddingHorizontal: theme.spacing.sm,
+          gap: theme.spacing.sm,
+          paddingHorizontal: theme.spacing.md,
           paddingVertical: theme.spacing.sm,
         },
-        content: {
-          gap: theme.spacing.xs,
-          minWidth: 0,
-        },
-        dateBox: {
-          alignItems: 'flex-end',
-          gap: 1,
-          minWidth: 58,
-        },
-        fixtureFallback: {
-          marginTop: theme.spacing.xs,
-        },
+        cardTop: { borderColor: withAlpha(theme.colors.accent, 0.5) },
+        dateText: { color: theme.colors.textMuted },
         flag: {
           borderColor: theme.colors.border,
           borderRadius: theme.radius.sm,
           borderWidth: StyleSheet.hairlineWidth,
-          height: 24,
-          width: 24,
+          height: 20,
+          width: 20,
         },
-        footer: {
-          alignItems: 'center',
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          marginTop: 2,
-        },
-        leagueCopy: {
-          flex: 1,
-          minWidth: 0,
-        },
+        flames: { flexDirection: 'row', gap: 3 },
         leagueRow: {
           alignItems: 'center',
           flex: 1,
@@ -172,46 +142,68 @@ export function ValuebetRow({ row }: ValuebetRowProps): React.ReactElement {
           gap: theme.spacing.xs,
           minWidth: 0,
         },
-        matchButton: {
-          alignItems: 'center',
-          borderColor: theme.colors.border,
-          borderRadius: theme.borderRadii.pill,
-          borderWidth: 1,
-          flexDirection: 'row',
-          gap: theme.spacing.xs,
-          justifyContent: 'center',
-          paddingHorizontal: theme.spacing.md,
-          paddingVertical: 6,
-        },
-        metaItem: {
-          alignItems: 'center',
-          flexDirection: 'row',
-          gap: theme.spacing.xs,
-        },
-        metaRow: {
+        leagueText: { color: theme.colors.textMuted, flex: 1, minWidth: 0 },
+        metaRight: { alignItems: 'center', flexDirection: 'row', gap: 2 },
+        metaRow: { alignItems: 'center', flexDirection: 'row', gap: theme.spacing.sm },
+        midRow: {
           alignItems: 'center',
           flexDirection: 'row',
           gap: theme.spacing.sm,
           justifyContent: 'space-between',
         },
-        quote: {
+        oddCol: { alignItems: 'flex-end', minWidth: 60 },
+        oddValue: {
           color: theme.colors.accent,
-          fontSize: 20,
-          lineHeight: 24,
+          fontFamily: theme.fonts.bold,
+          fontSize: theme.fontSizes['2xl'],
+          lineHeight: theme.fontSizes['2xl'] + 2,
         },
-        termsWrap: {
-          minWidth: 0,
+        pickContext: { color: theme.colors.textMuted, marginTop: 1 },
+        pickHeadline: {
+          color: theme.colors.textPrimary,
+          fontFamily: theme.fonts.bold,
+          fontSize: theme.fontSizes.md,
         },
-        titleStack: {
-          gap: 3,
+        pickLeft: { flex: 1, minWidth: 0 },
+        pickRow: {
+          alignItems: 'center',
+          borderTopColor: theme.colors.border,
+          borderTopWidth: StyleSheet.hairlineWidth,
+          flexDirection: 'row',
+          gap: theme.spacing.sm,
+          justifyContent: 'space-between',
+          paddingTop: theme.spacing.sm,
+        },
+        teamsCol: { flex: 1, gap: 3, minWidth: 0 },
+        topBadge: {
+          alignItems: 'center',
+          alignSelf: 'flex-start',
+          backgroundColor: withAlpha(theme.colors.accent, 0.16),
+          borderRadius: theme.borderRadii.pill,
+          flexDirection: 'row',
+          gap: theme.spacing.xs,
+          paddingHorizontal: theme.spacing.sm,
+          paddingVertical: 2,
+        },
+        topBadgeText: {
+          color: theme.colors.accent,
+          fontFamily: theme.fonts.bold,
+          letterSpacing: 0.4,
+          textTransform: 'uppercase',
+        },
+        valueCol: { alignItems: 'flex-end' },
+        valueTitle: {
+          color: theme.colors.textMuted,
+          fontFamily: theme.fonts.semibold,
+          fontSize: theme.fontSizes.xs,
+          letterSpacing: 0.4,
+          marginBottom: 3,
+          textTransform: 'uppercase',
         },
       }),
     [theme],
   );
 
-  const fixtureLabel = resolveWinAiFixtureLabel(row);
-  const marketLabel = resolveWinAiMarketLabel(row);
-  const selectionLabel = resolveWinAiSelectionBaseLabel(row.selectionKey);
   const leagueLabel = row.leagueName ?? `League #${row.leagueId ?? '-'}`;
   const dateLabel = formatWinAiNumericDate(row.kickoffAt ?? row.createdAt);
   const timeLabel = formatWinAiTime(row.kickoffAt ?? row.createdAt);
@@ -222,7 +214,20 @@ export function ValuebetRow({ row }: ValuebetRowProps): React.ReactElement {
   };
 
   return (
-    <View style={styles.card}>
+    <Pressable
+      accessibilityRole="button"
+      onPress={openMatch}
+      style={[styles.card, isTopValue && styles.cardTop]}
+    >
+      {isTopValue ? (
+        <View style={styles.topBadge}>
+          <Flame size={12} color={theme.colors.accent} fill={theme.colors.accent} />
+          <AppText variant="caption" style={styles.topBadgeText}>
+            {hw('value.top', 'Migliore')}
+          </AppText>
+        </View>
+      ) : null}
+
       <View style={styles.metaRow}>
         <View style={styles.leagueRow}>
           {flagVisible && flagSource ? (
@@ -233,48 +238,54 @@ export function ValuebetRow({ row }: ValuebetRowProps): React.ReactElement {
               onError={() => setFlagVisible(false)}
             />
           ) : null}
-          <AppText numberOfLines={1} variant="caption" style={styles.leagueCopy}>
+          <AppText numberOfLines={1} variant="caption" style={styles.leagueText}>
             {leagueLabel}
           </AppText>
         </View>
+        <View style={styles.metaRight}>
+          <AppText variant="caption" style={styles.dateText}>
+            {`${dateLabel} · ${timeLabel}`}
+          </AppText>
+          <ChevronRight size={15} color={theme.colors.textMuted} />
+        </View>
+      </View>
 
-        <View style={styles.dateBox}>
-          <AppText variant="label">{dateLabel}</AppText>
-          <View style={styles.metaItem}>
-            <Clock3 size={12} color={theme.colors.textMuted} />
-            <AppText variant="caption">{timeLabel}</AppText>
+      <View style={styles.midRow}>
+        <View style={styles.teamsCol}>
+          {hasTeamTitle ? (
+            <>
+              <TeamRow label={row.homeTeam} logo={row.homeTeamLogo} />
+              <TeamRow label={row.awayTeam} logo={row.awayTeamLogo} />
+            </>
+          ) : (
+            <AppText numberOfLines={2} variant="label">
+              {resolveWinAiFixtureLabel(row)}
+            </AppText>
+          )}
+        </View>
+        <View style={styles.oddCol}>
+          <AppText style={styles.oddValue}>{formatWinAiOdds(row.odd)}</AppText>
+        </View>
+      </View>
+
+      <View style={styles.pickRow}>
+        <View style={styles.pickLeft}>
+          <AppText numberOfLines={1} style={styles.pickHeadline}>
+            {pick.headline}
+          </AppText>
+          <AppText numberOfLines={1} variant="caption" style={styles.pickContext}>
+            {pick.context}
+          </AppText>
+        </View>
+        <View style={styles.valueCol}>
+          <AppText style={styles.valueTitle}>{hw('value.title', 'Valore')}</AppText>
+          <View style={styles.flames}>
+            {Array.from({ length: level.flames }).map((_, index) => (
+              <Flame key={`flame-${index}`} size={16} color={flameColor} fill={flameColor} />
+            ))}
           </View>
         </View>
       </View>
-
-      <View style={styles.content}>
-        <View style={styles.titleStack}>
-          <TeamTitleRow label={row.homeTeam} logo={row.homeTeamLogo} />
-          <TeamTitleRow label={row.awayTeam} logo={row.awayTeamLogo} />
-          {!hasTeamTitle ? (
-            <View style={styles.fixtureFallback}>
-              <AppText numberOfLines={2} variant="label">
-                {fixtureLabel}
-              </AppText>
-            </View>
-          ) : null}
-        </View>
-
-        <View style={styles.termsWrap}>
-          <WinAiBetTerms market={marketLabel} selection={selectionLabel} total={row.total} />
-        </View>
-      </View>
-
-      <View style={styles.footer}>
-        <Pressable accessibilityRole="button" onPress={openMatch} style={styles.matchButton}>
-          <AppText variant="caption">{hw('valuebet.openMatchCta', 'Vai alla partita')}</AppText>
-          <ArrowUpRight size={14} color={theme.colors.textSecondary} />
-        </Pressable>
-
-        <AppText variant="label" style={styles.quote}>
-          {formatWinAiOdds(row.odd)}
-        </AppText>
-      </View>
-    </View>
+    </Pressable>
   );
 }

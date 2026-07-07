@@ -21,6 +21,7 @@ const sample = [
   {
     team_id: '1',
     league_id: 'league-1',
+    position: 1,
     points: 10,
     played: 5,
     won: 3,
@@ -36,6 +37,7 @@ const sample = [
   {
     team_id: '2',
     league_id: 'league-1',
+    position: 2,
     points: 12,
     played: 5,
     won: 4,

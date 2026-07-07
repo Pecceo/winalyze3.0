@@ -26,9 +26,11 @@ const SCOPE = 'leagues.matchday';
 const FIXTURES_STALE_MS = 7 * 60 * 1000; // 7 min
 const PREFETCH_DEBOUNCE_MS = 300;
 
-type EnabledOpt = { enabled?: boolean; mode?: MatchdayRoundMode };
-type FixturesOpt = EnabledOpt & { roundsHint?: Round[]; refetchIntervalMs?: number | false };
-type MatchdayReadModelOpt = EnabledOpt & { nowISO?: string };
+type SeasonOpt = { seasonId?: string | number | null | undefined };
+type EnabledOpt = SeasonOpt & { enabled?: boolean; mode?: MatchdayRoundMode };
+type FixturesOpt = EnabledOpt &
+  SeasonOpt & { roundsHint?: Round[]; refetchIntervalMs?: number | false };
+type MatchdayReadModelOpt = EnabledOpt & SeasonOpt & { nowISO?: string };
 
 export function useLeagueMatchdayReadModel(
   leagueId?: string,
@@ -39,8 +41,15 @@ export function useLeagueMatchdayReadModel(
   const enabled = Boolean(leagueId) && (opt.enabled ?? true);
   const normalizedRound = selectedRound?.trim() || undefined;
   const key = leagueId
-    ? QK.readModel(leagueId, normalizedRound, mode)
-    : (['leagues', 'matchday', 'read-model', mode, normalizedRound ?? 'default'] as const);
+    ? QK.readModel(leagueId, normalizedRound, mode, opt.seasonId)
+    : ([
+        'leagues',
+        'matchday',
+        'read-model',
+        opt.seasonId ?? 'all',
+        mode,
+        normalizedRound ?? 'default',
+      ] as const);
 
   return useQuery({
     queryKey: key,
@@ -49,6 +58,7 @@ export function useLeagueMatchdayReadModel(
         ...(signal ? { signal } : {}),
         ...(normalizedRound ? { selectedRound: normalizedRound } : {}),
         ...(opt.nowISO ? { nowISO: opt.nowISO } : {}),
+        ...(opt.seasonId !== undefined ? { seasonId: opt.seasonId } : {}),
         mode,
       }),
     enabled,
@@ -64,12 +74,16 @@ export function useRounds(leagueId?: string, opt: EnabledOpt = {}) {
   const mode = opt.mode ?? 'classic';
   const enabled = Boolean(leagueId) && (opt.enabled ?? true);
   const key = leagueId
-    ? QK.rounds(leagueId, mode)
-    : (['leagues', 'matchday', 'rounds', mode] as const);
+    ? QK.rounds(leagueId, mode, opt.seasonId)
+    : (['leagues', 'matchday', 'rounds', opt.seasonId ?? 'all', mode] as const);
   return useQuery<Round[], Error>({
     queryKey: key,
     queryFn: ({ signal }: { signal?: AbortSignal }) =>
-      getRoundsByLeague(leagueId!, { ...(signal ? { signal } : {}), mode }),
+      getRoundsByLeague(leagueId!, {
+        ...(signal ? { signal } : {}),
+        ...(opt.seasonId !== undefined ? { seasonId: opt.seasonId } : {}),
+        mode,
+      }),
     enabled,
     staleTime: 24 * 60 * 60 * 1000, // 24h
     gcTime: 24 * 60 * 60 * 1000, // 24h
@@ -83,12 +97,16 @@ export function useDefaultRound(leagueId?: string, opt: EnabledOpt = {}) {
   const mode = opt.mode ?? 'classic';
   const enabled = Boolean(leagueId) && (opt.enabled ?? true);
   const key = leagueId
-    ? QK.defaultRound(leagueId, mode)
-    : (['leagues', 'matchday', 'default-round', mode] as const);
+    ? QK.defaultRound(leagueId, mode, opt.seasonId)
+    : (['leagues', 'matchday', 'default-round', opt.seasonId ?? 'all', mode] as const);
   return useQuery<string | null, Error>({
     queryKey: key,
     queryFn: ({ signal }: { signal?: AbortSignal }) =>
-      getNextFixtureRoundForLeague(leagueId!, { ...(signal ? { signal } : {}), mode }),
+      getNextFixtureRoundForLeague(leagueId!, {
+        ...(signal ? { signal } : {}),
+        ...(opt.seasonId !== undefined ? { seasonId: opt.seasonId } : {}),
+        mode,
+      }),
     staleTime: 20 * 60 * 1000, // 20 min
     gcTime: 20 * 60 * 1000,
     enabled,
@@ -104,13 +122,17 @@ export function useFixtures(leagueId?: string, round?: string, opt: FixturesOpt 
   const refetchInterval = opt.refetchIntervalMs ?? (enabled ? 5 * 60 * 1000 : false);
   const key =
     leagueId && round
-      ? QK.fixtures(leagueId, round, mode)
-      : (['leagues', 'matchday', 'fixtures', mode] as const);
+      ? QK.fixtures(leagueId, round, mode, opt.seasonId)
+      : (['leagues', 'matchday', 'fixtures', opt.seasonId ?? 'all', mode] as const);
   const queryClient = useQueryClient();
   const fixturesQ = useQuery<Fixture[], Error>({
     queryKey: key,
     queryFn: ({ signal }: { signal?: AbortSignal }) =>
-      getFixturesByLeagueAndRound(leagueId!, round!, { ...(signal ? { signal } : {}), mode }),
+      getFixturesByLeagueAndRound(leagueId!, round!, {
+        ...(signal ? { signal } : {}),
+        ...(opt.seasonId !== undefined ? { seasonId: opt.seasonId } : {}),
+        mode,
+      }),
     enabled,
     staleTime: FIXTURES_STALE_MS,
     gcTime: FIXTURES_STALE_MS,
@@ -165,24 +187,26 @@ export function useFixtures(leagueId?: string, round?: string, opt: FixturesOpt 
     };
 
     const timer = setTimeout(() => {
-      if (prevRound && shouldPrefetch(QK.fixtures(leagueId, prevRound, mode))) {
+      if (prevRound && shouldPrefetch(QK.fixtures(leagueId, prevRound, mode, opt.seasonId))) {
         queryClient.prefetchQuery({
-          queryKey: QK.fixtures(leagueId, prevRound, mode),
+          queryKey: QK.fixtures(leagueId, prevRound, mode, opt.seasonId),
           queryFn: ({ signal }: { signal?: AbortSignal }) =>
             getFixturesByLeagueAndRound(leagueId, prevRound, {
               ...(signal ? { signal } : {}),
+              ...(opt.seasonId !== undefined ? { seasonId: opt.seasonId } : {}),
               mode,
             }),
           staleTime: FIXTURES_STALE_MS,
           gcTime: FIXTURES_STALE_MS,
         });
       }
-      if (nextRound && shouldPrefetch(QK.fixtures(leagueId, nextRound, mode))) {
+      if (nextRound && shouldPrefetch(QK.fixtures(leagueId, nextRound, mode, opt.seasonId))) {
         queryClient.prefetchQuery({
-          queryKey: QK.fixtures(leagueId, nextRound, mode),
+          queryKey: QK.fixtures(leagueId, nextRound, mode, opt.seasonId),
           queryFn: ({ signal }: { signal?: AbortSignal }) =>
             getFixturesByLeagueAndRound(leagueId, nextRound, {
               ...(signal ? { signal } : {}),
+              ...(opt.seasonId !== undefined ? { seasonId: opt.seasonId } : {}),
               mode,
             }),
           staleTime: FIXTURES_STALE_MS,
@@ -195,16 +219,16 @@ export function useFixtures(leagueId?: string, round?: string, opt: FixturesOpt 
       clearTimeout(timer);
       if (prevRound)
         queryClient.cancelQueries({
-          queryKey: QK.fixtures(leagueId, prevRound, mode),
+          queryKey: QK.fixtures(leagueId, prevRound, mode, opt.seasonId),
           exact: true,
         });
       if (nextRound)
         queryClient.cancelQueries({
-          queryKey: QK.fixtures(leagueId, nextRound, mode),
+          queryKey: QK.fixtures(leagueId, nextRound, mode, opt.seasonId),
           exact: true,
         });
     };
-  }, [fixturesQ.isSuccess, leagueId, mode, round, opt.roundsHint, queryClient]);
+  }, [fixturesQ.isSuccess, leagueId, mode, opt.roundsHint, opt.seasonId, queryClient, round]);
 
   return fixturesQ;
 }
@@ -217,6 +241,7 @@ export function useMatchdayMatches(leagueId?: string, round?: string, opt: Enabl
   const fixturesOpt: FixturesOpt = {
     ...(opt.enabled !== undefined ? { enabled: opt.enabled } : {}),
     ...(opt.mode ? { mode: opt.mode } : {}),
+    ...(opt.seasonId !== undefined ? { seasonId: opt.seasonId } : {}),
     ...(roundsQ.data ? { roundsHint: roundsQ.data } : {}),
   };
   const fixturesQ = useFixtures(leagueId, effectiveRound, fixturesOpt);

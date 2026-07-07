@@ -18,6 +18,7 @@ import { useQuotesSelectionSanitizers } from './useQuotesScreenEffects';
 
 type UseQuotesScreenDataOptions = {
   leagueId: string;
+  seasonId?: string | number | null | undefined;
   sanitizeSelections: (payload: {
     availableMarketIds?: string[];
     availableMatchIds?: string[];
@@ -27,12 +28,13 @@ type UseQuotesScreenDataOptions = {
 
 export function useQuotesScreenData({
   leagueId,
+  seasonId,
   sanitizeSelections,
   state,
 }: UseQuotesScreenDataOptions) {
   const matchesQ = useQuery<Fixture[]>({
-    queryFn: () => getUpcomingMatchesForNextRound(leagueId),
-    queryKey: queryKeys.matches.byLeague(leagueId),
+    queryFn: () => getUpcomingMatchesForNextRound(leagueId, { seasonId }),
+    queryKey: queryKeys.matches.byLeague(leagueId, seasonId),
   });
 
   const fixtureId = state.match?.id ?? '';

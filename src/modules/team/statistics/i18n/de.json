@@ -9,10 +9,10 @@
     "a11y": "Platz {{position}} von {{total}}"
   },
   "heatmap": {
-    "title": "Schuss-Heatmap",
-    "titleFor": "Heatmap abgegebene Schüsse",
-    "titleAgainst": "Heatmap zugelassene Schüsse",
-    "error": "Heatmap nicht verfügbar",
+    "title": "Schuss-Shotmap",
+    "titleFor": "Shotmap abgegebene Schüsse",
+    "titleAgainst": "Shotmap zugelassene Schüsse",
+    "error": "Shotmap nicht verfügbar",
     "modes": {
       "for": "Abgegeben",
       "against": "Zugelassen"

@@ -60,6 +60,7 @@ describe('getPlayerSynopsisSummary', () => {
       p_league_ids: [10, 20],
       p_single_league_id: null,
       p_single_season_id: null,
+      p_scope_pairs: null,
     });
     expect(result.overview).toHaveLength(1);
     expect(result.overview[0]?.matches_played).toBe(12);
@@ -101,6 +102,7 @@ describe('getPlayerSynopsisSummary', () => {
       p_league_ids: null,
       p_single_league_id: 390,
       p_single_season_id: 2025,
+      p_scope_pairs: [{ league_id: 390, season_id: 2025 }],
     });
     expect(result.overview).toEqual([]);
     expect(result.generalStats).toBeNull();

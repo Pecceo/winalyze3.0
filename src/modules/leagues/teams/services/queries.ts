@@ -37,7 +37,11 @@ function getClientOrThrow(client?: SupabaseClientType) {
 
 export async function fetchTeamsByLeague(
   leagueId: string,
-  opts?: { signal?: AbortSignal | undefined; client?: SupabaseClientType },
+  opts?: {
+    seasonId?: string | number | null | undefined;
+    signal?: AbortSignal | undefined;
+    client?: SupabaseClientType;
+  },
 ): Promise<Team[]> {
   // Abort precoce se cancellato
   if (!leagueId) return [];
@@ -52,10 +56,26 @@ export async function fetchTeamsByLeague(
   try {
     const leagueNumeric = Number(leagueId);
     if (!Number.isFinite(leagueNumeric)) return [];
-    const query = supabase
+    const seasonNumeric =
+      opts?.seasonId === undefined || opts.seasonId === null || opts.seasonId === ''
+        ? null
+        : Number(opts.seasonId);
+    if (
+      opts?.seasonId !== undefined &&
+      opts.seasonId !== null &&
+      opts.seasonId !== '' &&
+      !Number.isFinite(seasonNumeric)
+    ) {
+      return [];
+    }
+
+    let query = supabase
       .from('league_teams')
       .select('team:teams(id, name, logo)')
       .eq('league_id', leagueNumeric);
+    if (seasonNumeric !== null) {
+      query = query.eq('season_id', seasonNumeric);
+    }
 
     const executedQuery =
       opts?.signal && typeof (query as { abortSignal?: unknown }).abortSignal === 'function'

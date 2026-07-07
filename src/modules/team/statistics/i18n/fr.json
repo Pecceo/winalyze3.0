@@ -9,10 +9,10 @@
     "a11y": "Classement {{position}} sur {{total}}"
   },
   "heatmap": {
-    "title": "Carte de chaleur des tirs",
-    "titleFor": "Carte des tirs effectués",
-    "titleAgainst": "Carte des tirs subis",
-    "error": "Carte de chaleur indisponible",
+    "title": "Shotmap des tirs",
+    "titleFor": "Shotmap des tirs effectués",
+    "titleAgainst": "Shotmap des tirs subis",
+    "error": "Shotmap indisponible",
     "modes": {
       "for": "Effectués",
       "against": "Subis"

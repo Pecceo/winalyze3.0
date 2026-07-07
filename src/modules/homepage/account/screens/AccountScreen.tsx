@@ -20,6 +20,7 @@ import {
 } from '@/modules/homepage/account/components/AccountMenu';
 import { BackupCodesModal } from '@/modules/homepage/account/components/BackupCodesModal';
 import { BiometricAccessCard } from '@/modules/homepage/account/components/BiometricAccessCard';
+import { BirthDateModal } from '@/modules/homepage/account/components/BirthDateModal';
 import { ChangeEmailModal } from '@/modules/homepage/account/components/ChangeEmailModal';
 import { ChangePasswordModal } from '@/modules/homepage/account/components/ChangePasswordModal';
 import { DeleteAccountModal } from '@/modules/homepage/account/components/DeleteAccountModal';
@@ -35,6 +36,7 @@ import { COPY } from '@/modules/homepage/account/constants';
 import { registerHomepageAccountI18n } from '@/modules/homepage/account/i18n/register';
 import { useCountryFlagsQuery } from '@/modules/homepage/account/services/countries';
 import { useUpdateProfile } from '@/modules/homepage/account/services/mutations';
+import { usePlanName } from '@/modules/homepage/account/services/plans';
 import { useLogout, useProfileQuery } from '@/modules/homepage/account/services/queries';
 import { mapErrorToUserMessage } from '@/modules/homepage/account/utils/mapErrorToUserMessage';
 import { showToast } from '@/modules/homepage/account/utils/toast';
@@ -56,10 +58,14 @@ export function AccountScreen(): React.JSX.Element {
   const logout = useLogout();
   const flagsQuery = useCountryFlagsQuery();
   const updateProfile = useUpdateProfile();
+  const planQuery = usePlanName(profile.data?.planId);
+  const planName =
+    planQuery.data?.name ?? (profile.data?.planId ? COPY.planUnknown : COPY.planFreeLabel);
   const [showEmail, setShowEmail] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showBackup, setShowBackup] = useState(false);
   const [showDeleteAccount, setShowDeleteAccount] = useState(false);
+  const [showBirthDate, setShowBirthDate] = useState(false);
   const [savingPreferences, setSavingPreferences] = useState(false);
   const [savingBiometric, setSavingBiometric] = useState(false);
 
@@ -167,19 +173,25 @@ export function AccountScreen(): React.JSX.Element {
   const onSavePreferences = useCallback(async () => {
     if (!isDirty || savingPreferences) return;
     const previousLocale = locale;
+    const previousTheme = mode;
     setSavingPreferences(true);
     try {
+      // Tema: persistito localmente da useThemeMode (il profilo server non ha un campo tema).
+      if (draftTheme !== mode) {
+        setMode(draftTheme);
+      }
       if (draftLocale !== locale) {
         setLocale(draftLocale);
         await updateProfile.mutateAsync({ locale: draftLocale });
       }
-      if (draftTheme !== mode) {
-        setMode(draftTheme);
-      }
       showToast(COPY.preferencesSaved);
     } catch (err) {
+      // Revert coerente: ripristina sia lingua sia tema se il salvataggio fallisce.
       if (draftLocale !== previousLocale) {
         setLocale(previousLocale);
+      }
+      if (draftTheme !== previousTheme) {
+        setMode(previousTheme);
       }
       const message = mapErrorToUserMessage((err as Error | null)?.message);
       showToast(message);
@@ -350,7 +362,13 @@ export function AccountScreen(): React.JSX.Element {
         </View>
 
         <ScrollView contentContainerStyle={styles.content} testID="account.scroll">
-          <ProfileHeaderCard email={profile.data?.email} username={profile.data?.username} />
+          <ProfileHeaderCard
+            email={profile.data?.email}
+            username={profile.data?.username}
+            planName={planName}
+            birthDate={profile.data?.birthDate}
+            onEditBirthDate={() => setShowBirthDate(true)}
+          />
 
           <Text variant="caption" style={styles.sectionLabel}>
             {COPY.sectionPreferences}
@@ -413,6 +431,11 @@ export function AccountScreen(): React.JSX.Element {
         <DeleteAccountModal
           visible={showDeleteAccount}
           onClose={() => setShowDeleteAccount(false)}
+        />
+        <BirthDateModal
+          visible={showBirthDate}
+          onClose={() => setShowBirthDate(false)}
+          initialValue={profile.data?.birthDate}
         />
       </SafeAreaViewWithStyle>
     </QueryState>

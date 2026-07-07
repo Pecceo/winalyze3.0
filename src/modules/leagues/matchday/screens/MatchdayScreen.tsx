@@ -33,10 +33,11 @@ import { md, registerMatchdayI18n } from '../i18n/register';
 
 export interface MatchdayScreenProps {
   leagueId: string;
+  seasonId?: number | string | null;
   isDomesticCup?: boolean;
 }
 
-export function MatchdayScreen({ leagueId, isDomesticCup = false }: MatchdayScreenProps) {
+export function MatchdayScreen({ leagueId, seasonId, isDomesticCup = false }: MatchdayScreenProps) {
   registerMatchdayI18n();
   const theme = useAppTheme();
   const [selectedRound, setSelectedRound] = useState('');
@@ -142,6 +143,7 @@ export function MatchdayScreen({ leagueId, isDomesticCup = false }: MatchdayScre
   const matchdayQ = useLeagueMatchdayReadModel(leagueId, selectedRound, {
     enabled,
     mode: queryMode,
+    ...(seasonId !== undefined ? { seasonId } : {}),
   });
   const currentRound =
     selectedRound || matchdayQ.data?.selectedRound || matchdayQ.data?.defaultRound || '';
@@ -205,14 +207,14 @@ export function MatchdayScreen({ leagueId, isDomesticCup = false }: MatchdayScre
 
   useEffect(() => {
     if (!isLeaguesMatchdayEnabled()) return;
-    track('Leagues.Matchday.Opened', { leagueId });
-  }, [leagueId]);
+    track('Leagues.Matchday.Opened', { leagueId, seasonId: seasonId ?? null });
+  }, [leagueId, seasonId]);
 
-  // Reset stato locale al cambio lega
+  // Reset stato locale al cambio lega/stagione
   useEffect(() => {
     setSelectedRound('');
     setShowDropdown(false);
-  }, [leagueId]);
+  }, [leagueId, seasonId]);
 
   if (!enabled) {
     return (
@@ -381,7 +383,11 @@ export function MatchdayScreen({ leagueId, isDomesticCup = false }: MatchdayScre
             highlightCompletedFinalWinner={isDomesticCup}
             showDateBeforeTime={isDomesticCup}
             onNavigate={(mid) => {
-              track('Leagues.Matchday.Navigate.Match', { leagueId, matchId: mid });
+              track('Leagues.Matchday.Navigate.Match', {
+                leagueId,
+                matchId: mid,
+                seasonId: seasonId ?? null,
+              });
               router.push(`/match/${mid}`);
             }}
           />

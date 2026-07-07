@@ -1,17 +1,18 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import {
-  WINAI_PROGRESS_IDLE_CAP,
   WINAI_PROGRESS_INTERVAL_MS,
-  WINAI_SEARCH_MIN_MS,
-  WINAI_SEARCH_STAGE_IDS,
+  WINAI_SEARCH_CINEMATIC_MS,
+  WINAI_SEARCH_FAST_MS,
 } from '../constants';
 
-type WinAiSearchPhase = 'idle' | 'searching' | 'ready' | 'error';
+type WinAiSearchPhase = 'idle' | 'searching' | 'reveal' | 'ready' | 'error';
 
 type UseWinAiSearchExperienceOptions = {
   onSearch: () => Promise<unknown>;
 };
+
+const REVEAL_HOLD_MS = 140;
 
 function delay(ms: number) {
   return new Promise<void>((resolve) => {
@@ -29,6 +30,7 @@ export function useWinAiSearchExperience({ onSearch }: UseWinAiSearchExperienceO
   const [progress, setProgress] = useState(0);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [searchVersion, setSearchVersion] = useState(0);
+  const hasRevealedOnce = useRef(false);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -45,35 +47,30 @@ export function useWinAiSearchExperience({ onSearch }: UseWinAiSearchExperienceO
 
   useEffect(() => clearTimers, [clearTimers]);
 
-  const currentStageId = useMemo(() => {
-    if (progress < 0.24) return WINAI_SEARCH_STAGE_IDS[0];
-    if (progress < 0.52) return WINAI_SEARCH_STAGE_IDS[1];
-    if (progress < 0.8) return WINAI_SEARCH_STAGE_IDS[2];
-    return WINAI_SEARCH_STAGE_IDS[3];
-  }, [progress]);
-
   const startSearch = useCallback(async () => {
     clearTimers();
     setPhase('searching');
-    setProgress(0.04);
+    setProgress(0);
     setErrorMessage(null);
     setSearchVersion((value) => value + 1);
 
+    const cinematic = !hasRevealedOnce.current;
+    const total = cinematic ? WINAI_SEARCH_CINEMATIC_MS : WINAI_SEARCH_FAST_MS;
+
+    // Counter finto ma fluido: lineare 0→100% su durata fissa (i dati esistono già).
+    const startedAt = Date.now();
     intervalRef.current = setInterval(() => {
-      setProgress((current) => {
-        if (current >= WINAI_PROGRESS_IDLE_CAP) return current;
-        const next = current + (1 - current) * 0.09;
-        return Math.min(next, WINAI_PROGRESS_IDLE_CAP);
-      });
+      setProgress(Math.min(1, (Date.now() - startedAt) / total));
     }, WINAI_PROGRESS_INTERVAL_MS);
 
     try {
-      await Promise.all([onSearch(), delay(WINAI_SEARCH_MIN_MS)]);
+      await Promise.all([onSearch(), delay(total)]);
       clearTimers();
       setProgress(1);
+      // Piccolo hold per far "vedere" il 100%, poi apre.
       timeoutRef.current = setTimeout(() => {
-        setPhase('ready');
-      }, 180);
+        setPhase(cinematic ? 'reveal' : 'ready');
+      }, REVEAL_HOLD_MS);
     } catch (error) {
       clearTimers();
       setProgress(0);
@@ -81,6 +78,12 @@ export function useWinAiSearchExperience({ onSearch }: UseWinAiSearchExperienceO
       setErrorMessage(getErrorMessage(error));
     }
   }, [clearTimers, onSearch]);
+
+  const confirmReveal = useCallback(() => {
+    clearTimers();
+    hasRevealedOnce.current = true;
+    setPhase('ready');
+  }, [clearTimers]);
 
   const resetToIdle = useCallback(() => {
     clearTimers();
@@ -92,10 +95,10 @@ export function useWinAiSearchExperience({ onSearch }: UseWinAiSearchExperienceO
   return {
     phase,
     progress,
-    currentStageId,
     errorMessage,
     searchVersion,
     startSearch,
+    confirmReveal,
     resetToIdle,
   };
 }

@@ -27,9 +27,9 @@ const LOG_SCOPE = SCOPE_KEY;
 const fetchEvent = (suffix: string) => `${FETCH_SCOPE}.${suffix}`;
 const INVALID_INPUT_EVENT = `${SCOPE}.Input.InvalidId` as const;
 
-type NumericIdKind = 'leagueId' | 'fixtureId' | 'marketId';
+type NumericIdKind = 'leagueId' | 'fixtureId' | 'marketId' | 'seasonId';
 
-function ensureNumericId(raw: string, kind: NumericIdKind) {
+function ensureNumericId(raw: string | number, kind: NumericIdKind) {
   const parsed = Number(raw);
   if (!Number.isFinite(parsed)) {
     const error = new Error(`Invalid ${kind}: expected numeric`);
@@ -37,6 +37,11 @@ function ensureNumericId(raw: string, kind: NumericIdKind) {
     throw error;
   }
   return parsed;
+}
+
+function optionalNumericId(raw: string | number | null | undefined, kind: NumericIdKind) {
+  if (raw === null || raw === undefined || raw === '') return null;
+  return ensureNumericId(raw, kind);
 }
 
 function getClientOrThrow(client?: SupabaseClientType) {
@@ -75,6 +80,7 @@ function mapRpcFixtureToFixture(row: LeagueOpenFixtureWithOddsRpcRow) {
   return {
     id: row.id,
     league_id: row.league_id,
+    season_id: row.season_id ?? null,
     date: row.date,
     round: row.round ?? null,
     status: row.status ?? null,
@@ -101,17 +107,33 @@ function mapRpcFixtureToFixture(row: LeagueOpenFixtureWithOddsRpcRow) {
   };
 }
 
+type UpcomingMatchesOptions = {
+  client?: SupabaseClientType;
+  seasonId?: string | number | null | undefined;
+};
+
+function resolveUpcomingMatchesOptions(
+  input?: SupabaseClientType | UpcomingMatchesOptions,
+): UpcomingMatchesOptions {
+  if (!input) return {};
+  if ('client' in input || 'seasonId' in input) return input as UpcomingMatchesOptions;
+  return { client: input as SupabaseClientType };
+}
+
 export async function getUpcomingMatchesForNextRound(
   leagueId: string,
-  client?: SupabaseClientType,
+  optionsOrClient?: SupabaseClientType | UpcomingMatchesOptions,
 ): Promise<Fixture[]> {
-  const supabase = getClientOrThrow(client);
+  const options = resolveUpcomingMatchesOptions(optionsOrClient);
+  const supabase = getClientOrThrow(options.client);
   const refs = buildAnalyticsRefs({ leagueId });
   const leagueIdNum = ensureNumericId(leagueId, 'leagueId');
+  const seasonIdNum = optionalNumericId(options.seasonId, 'seasonId');
 
   const { data, error } = await supabase.rpc('get_league_open_fixtures_with_odds', {
     p_league_id: leagueIdNum,
     p_limit_count: null,
+    p_season_id: seasonIdNum,
   });
 
   if (error) {

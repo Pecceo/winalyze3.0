@@ -46,13 +46,14 @@ function isPlayerField(field: CategoryModalField | null): field is CategoryField
 export function useCategoryModal(
   leagueId: string,
   mode: StatisticsMode,
-  options?: { minMatches?: number; currentTeamOnly?: boolean },
+  options?: { seasonId?: string | number | null; minMatches?: number; currentTeamOnly?: boolean },
 ) {
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState<string>('');
   const [field, setField] = useState<CategoryModalField | null>(null);
   const minMatches = options?.minMatches ?? LEAGUE_STATISTICS_MIN_MATCHES;
   const currentTeamOnly = options?.currentTeamOnly ?? true;
+  const seasonId = options?.seasonId ?? null;
 
   const startedRef = useRef<number>(0);
   const qc = useQueryClient();
@@ -72,6 +73,7 @@ export function useCategoryModal(
       field && mode === 'players' && isPlayerField(field)
         ? leaguesStatisticsKeys.categoryTop(
             leagueId,
+            seasonId,
             field,
             20,
             CATEGORY_EXCLUDE_GK[field],
@@ -79,11 +81,18 @@ export function useCategoryModal(
             currentTeamOnly,
           )
         : field && mode === 'teams'
-          ? leaguesStatisticsKeys.teamCategoryTop(leagueId, field as TeamCategoryField, 20)
+          ? leaguesStatisticsKeys.teamCategoryTop(
+              leagueId,
+              seasonId,
+              field as TeamCategoryField,
+              20,
+            )
           : [
               'leagues_statistics',
               'league',
               leagueId,
+              'season',
+              seasonId ?? 'all',
               'mode',
               mode,
               'category',
@@ -95,13 +104,13 @@ export function useCategoryModal(
       startedRef.current = Date.now();
       if (mode === 'teams' && field) {
         const cachedCategory = qc.getQueryData(
-          leaguesStatisticsKeys.teamCategoryTop(leagueId, field as TeamCategoryField, 20),
+          leaguesStatisticsKeys.teamCategoryTop(leagueId, seasonId, field as TeamCategoryField, 20),
         ) as { list?: TeamStat[] } | undefined;
         if (cachedCategory?.list) return { list: cachedCategory.list };
 
-        const cachedDataset = qc.getQueryData(leaguesStatisticsKeys.teamsDataset(leagueId)) as
-          | { full?: Partial<Record<TeamCategoryField, TeamStat[]>> }
-          | undefined;
+        const cachedDataset = qc.getQueryData(
+          leaguesStatisticsKeys.teamsDataset(leagueId, seasonId),
+        ) as { full?: Partial<Record<TeamCategoryField, TeamStat[]>> } | undefined;
 
         return { list: cachedDataset?.full?.[field as TeamCategoryField] ?? [] };
       }
@@ -113,6 +122,7 @@ export function useCategoryModal(
       return {
         list: await fetchPlayerStatsByCategory({
           leagueId,
+          seasonId,
           field,
           limit: 20,
           excludeGK: CATEGORY_EXCLUDE_GK[field],
@@ -133,13 +143,14 @@ export function useCategoryModal(
     } else if (data?.list) {
       track('Leagues.Statistics.ShowMore.Success', {
         leagueId,
+        seasonId,
         field,
         durationMs: ms,
         count: data.list.length,
         mode,
       });
     }
-  }, [data, error, field, isFetching, leagueId, mode, open]);
+  }, [data, error, field, isFetching, leagueId, mode, open, seasonId]);
 
   const prefetch = useCallback(
     async (f: CategoryModalField) => {
@@ -147,6 +158,7 @@ export function useCategoryModal(
       await qc.prefetchQuery({
         queryKey: leaguesStatisticsKeys.categoryTop(
           leagueId,
+          seasonId,
           f,
           20,
           CATEGORY_EXCLUDE_GK[f],
@@ -156,6 +168,7 @@ export function useCategoryModal(
         queryFn: async ({ signal }: { signal?: AbortSignal }) => ({
           list: await fetchPlayerStatsByCategory({
             leagueId,
+            seasonId,
             field: f,
             limit: 20,
             excludeGK: CATEGORY_EXCLUDE_GK[f],
@@ -166,7 +179,7 @@ export function useCategoryModal(
         }),
       });
     },
-    [currentTeamOnly, leagueId, minMatches, mode, qc],
+    [currentTeamOnly, leagueId, minMatches, mode, qc, seasonId],
   );
 
   const onOpen = useCallback(
@@ -179,12 +192,13 @@ export function useCategoryModal(
           setOpen(true);
           track('Leagues.Statistics.ShowMore.Opened', {
             leagueId,
+            seasonId,
             field: payload.field,
             mode,
           });
         });
     },
-    [leagueId, mode, prefetch],
+    [leagueId, mode, prefetch, seasonId],
   );
 
   const onClose = useCallback(() => {

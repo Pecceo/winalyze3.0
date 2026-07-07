@@ -18,25 +18,40 @@ function assertPrimitives(parts: readonly Primitive[]): readonly Primitive[] {
 
 export const leaguesStatisticsKeys = {
   root: assertPrimitives(['leagues_statistics'] as const),
-  league: (leagueId: string) =>
-    assertPrimitives([...leaguesStatisticsKeys.root, 'league', leagueId] as const),
-  mode: (leagueId: string, mode: StatisticsMode) =>
-    assertPrimitives([...leaguesStatisticsKeys.league(leagueId), 'mode', mode] as const),
-  playersDataset: (leagueId: string, minMatches = 5, currentTeamOnly = true) =>
+  league: (leagueId: string, seasonId?: string | number | null) =>
     assertPrimitives([
-      ...leaguesStatisticsKeys.mode(leagueId, 'players'),
+      ...leaguesStatisticsKeys.root,
+      'league',
+      leagueId,
+      'season',
+      seasonId ?? 'all',
+    ] as const),
+  mode: (leagueId: string, mode: StatisticsMode, seasonId?: string | number | null) =>
+    assertPrimitives([...leaguesStatisticsKeys.league(leagueId, seasonId), 'mode', mode] as const),
+  playersDataset: (
+    leagueId: string,
+    seasonId?: string | number | null,
+    minMatches = 5,
+    currentTeamOnly = true,
+  ) =>
+    assertPrimitives([
+      ...leaguesStatisticsKeys.mode(leagueId, 'players', seasonId),
       'dataset',
       'minMatches',
       minMatches,
       'currentTeamOnly',
       currentTeamOnly,
     ] as const),
-  teamsDataset: (leagueId: string) =>
-    assertPrimitives([...leaguesStatisticsKeys.mode(leagueId, 'teams'), 'dataset'] as const),
-  teamsInLeague: (leagueId: string) =>
-    assertPrimitives([...leaguesStatisticsKeys.league(leagueId), 'teams'] as const),
+  teamsDataset: (leagueId: string, seasonId?: string | number | null) =>
+    assertPrimitives([
+      ...leaguesStatisticsKeys.mode(leagueId, 'teams', seasonId),
+      'dataset',
+    ] as const),
+  teamsInLeague: (leagueId: string, seasonId?: string | number | null) =>
+    assertPrimitives([...leaguesStatisticsKeys.league(leagueId, seasonId), 'teams'] as const),
   categoryTop: (
     leagueId: string,
+    seasonId: string | number | null | undefined,
     field: CategoryField,
     limit: number,
     excludeGK: boolean,
@@ -44,7 +59,7 @@ export const leaguesStatisticsKeys = {
     currentTeamOnly = true,
   ) =>
     assertPrimitives([
-      ...leaguesStatisticsKeys.mode(leagueId, 'players'),
+      ...leaguesStatisticsKeys.mode(leagueId, 'players', seasonId),
       'category',
       field,
       'limit',
@@ -56,9 +71,14 @@ export const leaguesStatisticsKeys = {
       'currentTeamOnly',
       currentTeamOnly,
     ] as const),
-  teamCategoryTop: (leagueId: string, field: TeamCategoryField, limit: number) =>
+  teamCategoryTop: (
+    leagueId: string,
+    seasonId: string | number | null | undefined,
+    field: TeamCategoryField,
+    limit: number,
+  ) =>
     assertPrimitives([
-      ...leaguesStatisticsKeys.mode(leagueId, 'teams'),
+      ...leaguesStatisticsKeys.mode(leagueId, 'teams', seasonId),
       'category',
       field,
       'limit',

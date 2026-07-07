@@ -564,8 +564,8 @@ export function ResearchScreen({ leagueId, seasonId }: ResearchScreenProps) {
   const searchQuery = useResearchPlayers(searchSnapshot);
 
   useEffect(() => {
-    track('Leagues.Research.Opened', { leagueId });
-  }, [leagueId]);
+    track('Leagues.Research.Opened', { leagueId, seasonId: seasonId ?? null });
+  }, [leagueId, seasonId]);
 
   const clearSearch = useCallback(() => {
     setSearchSnapshot(null);

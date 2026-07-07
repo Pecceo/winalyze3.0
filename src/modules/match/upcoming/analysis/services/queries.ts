@@ -13,6 +13,7 @@ export function useAnalysisMatchesQuery(params: GetAnalysisMatchesParams & { pag
   const key = analysisFixturesKey(params.leagueId, params.homeTeamId, params.awayTeamId, page, {
     awayLeagueId,
     homeLeagueId,
+    seasonId: params.seasonId ?? null,
   });
   return useQuery<GetAnalysisMatchesResult, Error>({
     queryKey: key,

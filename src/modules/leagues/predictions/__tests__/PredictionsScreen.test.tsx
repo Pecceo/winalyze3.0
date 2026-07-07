@@ -114,8 +114,9 @@ describe('PredictionsScreen', () => {
 
   test('renders disabled state when feature is off', () => {
     (useLeaguePredictions as jest.Mock).mockReturnValue(hookState({ enabled: false }));
-    const { getByText } = render(<PredictionsScreen leagueId="39" />);
+    const { getByText } = render(<PredictionsScreen leagueId="39" seasonId={2026} />);
     expect(getByText('Feature temporaneamente disabilitata')).toBeTruthy();
+    expect(useLeaguePredictions).toHaveBeenCalledWith('39', 2026);
   });
 
   test('renders loading/error/empty states and retries on error', () => {

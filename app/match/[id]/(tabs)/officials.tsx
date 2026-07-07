@@ -26,6 +26,7 @@ export default function OfficialsTab() {
             id: matchData.id,
             status: matchData.status,
             date: matchData.date,
+            season_id: matchData.season_id ?? matchData.league?.season ?? null,
             home_team_id: matchData.home_team_id,
             away_team_id: matchData.away_team_id,
             home_team: { logo: matchData.home_team?.logo ?? null },

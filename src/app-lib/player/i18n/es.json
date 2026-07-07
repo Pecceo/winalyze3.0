@@ -7,8 +7,11 @@
   "header": {
     "back": "Atrás",
     "home": "Inicio",
-    "competitionAll": "Todas las competiciones",
+    "competitionAll": "Temporada",
+    "competitionAllShort": "Temporada",
+    "competition": "Competición",
     "selectCompetition": "Seleccionar competición",
+    "season": "Temporada",
     "age": "{{count}} años",
     "contract": "Contrato"
   },

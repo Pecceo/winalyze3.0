@@ -20,6 +20,7 @@ import { st } from '../i18n/register';
 import type { Standing } from '../services/schemas';
 import { formatGoalDifference } from '../utils/formatters';
 import { getFormDots } from '../utils/formDots';
+import { resolveStandingPosition } from '../utils/position';
 
 import { StandingRankBadge } from './StandingRankBadge';
 import { StandingsRow } from './StandingsRow';
@@ -581,37 +582,40 @@ export function StandingsTable({
             onMomentumScrollEnd={handleLeftScrollEnd}
             scrollEventThrottle={16}
           >
-            {data.map((item, index) => (
-              <TouchableRipple
-                key={item.team_id}
-                testID={`row-${index}`}
-                accessibilityRole="button"
-                accessibilityLabel={`Riga ${index + 1}: ${
-                  item.team?.name ?? 'Squadra'
-                }; Giocate ${item.played}; Punti ${item.points}`}
-                style={[styles.rowBase, styles.rowLeft]}
-                onPress={() => handlePress(item.team_id)}
-              >
-                <>
-                  <StandingRankBadge
-                    rank={index + 1}
-                    ruleTypeId={item.standing_rule_type_id}
-                    width={layout.col.rank}
-                    onRulePress={handleRulePress}
-                  />
-                  <View style={styles.teamRow}>
-                    <Image
-                      source={item.team?.logo ? { uri: item.team.logo } : null}
-                      style={styles.logo}
-                      contentFit="cover"
+            {data.map((item, index) => {
+              const officialPosition = resolveStandingPosition(item, index);
+              return (
+                <TouchableRipple
+                  key={item.team_id}
+                  testID={`row-${index}`}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Riga ${officialPosition}: ${
+                    item.team?.name ?? 'Squadra'
+                  }; Giocate ${item.played}; Punti ${item.points}`}
+                  style={[styles.rowBase, styles.rowLeft]}
+                  onPress={() => handlePress(item.team_id)}
+                >
+                  <>
+                    <StandingRankBadge
+                      rank={officialPosition}
+                      ruleTypeId={item.standing_rule_type_id ?? null}
+                      width={layout.col.rank}
+                      onRulePress={handleRulePress}
                     />
-                    <Text style={styles.teamName} numberOfLines={1} ellipsizeMode="tail">
-                      {item.team?.name}
-                    </Text>
-                  </View>
-                </>
-              </TouchableRipple>
-            ))}
+                    <View style={styles.teamRow}>
+                      <Image
+                        source={item.team?.logo ? { uri: item.team.logo } : null}
+                        style={styles.logo}
+                        contentFit="cover"
+                      />
+                      <Text style={styles.teamName} numberOfLines={1} ellipsizeMode="tail">
+                        {item.team?.name}
+                      </Text>
+                    </View>
+                  </>
+                </TouchableRipple>
+              );
+            })}
             <View style={styles.rowsSpacer} />
           </ScrollView>
         </View>

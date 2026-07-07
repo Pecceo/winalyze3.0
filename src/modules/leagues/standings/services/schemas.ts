@@ -20,6 +20,7 @@ export const StandingSchema = z
   .object({
     team_id: z.coerce.string(),
     league_id: z.coerce.string(),
+    season_id: z.coerce.string().nullable().optional(),
     points: z.coerce.number().catch(0),
     played: z.coerce.number().catch(0),
     won: z.coerce.number().catch(0),
@@ -27,6 +28,7 @@ export const StandingSchema = z
     lost: z.coerce.number().catch(0),
     goals_for: z.coerce.number().catch(0),
     goals_against: z.coerce.number().catch(0),
+    position: z.coerce.number().int().positive().nullable().optional().catch(null),
     form: z.string().nullable().optional(),
     standing_rule_type_id: z.coerce.number().nullable().optional().catch(null),
     team: TeamJoinSchema,
@@ -35,6 +37,7 @@ export const StandingSchema = z
 
 export type StandingBase = ZInfer<typeof StandingSchema>;
 
-export type Standing = StandingBase & {
+export type Standing = Omit<StandingBase, 'position'> & {
+  position: number | null;
   goalDifference: number;
 };

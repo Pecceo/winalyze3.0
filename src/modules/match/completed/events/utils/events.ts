@@ -94,4 +94,70 @@ export function groupEventsByPeriod(events: RawEvent[]) {
 
 export const groupByHalf = groupEventsByPeriod;
 
+// Tipi evento che incrementano il punteggio a tabellone (gol, autogol, rigore segnato).
+// I rigori della lotteria finale (22/23) NON contano nel punteggio: restano nella sezione dedicata.
+export const GOAL_EVENT_TYPES = new Set<number>([14, 15, 16]);
+
+// Nome e ruolo: EventCategory — classificazione semantica dell'evento per la resa visiva (colore/chip).
+export type EventCategory =
+  | 'goal'
+  | 'ownGoal'
+  | 'penaltyMissed'
+  | 'yellow'
+  | 'red'
+  | 'substitution'
+  | 'var'
+  | 'other';
+
+// Nome e ruolo: resolveEventCategory — mappa il type.id grezzo in una categoria stabile e testabile.
+export function resolveEventCategory(event: RawEvent): EventCategory {
+  switch (event?.type?.id) {
+    case 14:
+    case 16:
+    case 23:
+      return 'goal';
+    case EVENT_TYPE.OWN_GOAL:
+      return 'ownGoal';
+    case 17:
+    case EVENT_TYPE.PENALTY_SHOOTOUT_MISS:
+      return 'penaltyMissed';
+    case 19:
+      return 'yellow';
+    case 20:
+    case 21:
+    case 1608:
+    case 1610:
+    case 1611:
+    case 1612:
+      return 'red';
+    case EVENT_TYPE.SUBSTITUTION:
+      return 'substitution';
+    case EVENT_TYPE.VAR:
+      return 'var';
+    default:
+      return 'other';
+  }
+}
+
+// Nome e ruolo: computeRunningScore — punteggio progressivo a ogni gol, con flip autogol.
+// Attende gli eventi in ordine cronologico; salta i rigori della lotteria (fuori dal punteggio match).
+// Restituisce una mappa id-evento -> { home, away } valida solo per gli eventi-gol.
+export function computeRunningScore(
+  events: RawEvent[],
+  homeTeamId: string | number,
+): Map<string, { home: number; away: number }> {
+  const map = new Map<string, { home: number; away: number }>();
+  let home = 0;
+  let away = 0;
+  for (const event of events) {
+    if (isPenaltyShootoutEvent(event)) continue;
+    const typeId = event?.type?.id;
+    if (typeId === undefined || typeId === null || !GOAL_EVENT_TYPES.has(typeId)) continue;
+    if (isHomeTeamEvent(event, homeTeamId)) home += 1;
+    else away += 1;
+    map.set(String(event.id), { home, away });
+  }
+  return map;
+}
+
 // Esportazioni: le utility qui definite sono usate trasversalmente nel modulo per mantenere la logica di dominio centralizzata.

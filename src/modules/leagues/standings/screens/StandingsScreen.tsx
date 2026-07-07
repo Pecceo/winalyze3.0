@@ -29,12 +29,13 @@ import { registerStandingsI18n, st } from '../i18n/register';
 
 export interface StandingsScreenProps {
   leagueId: string;
+  seasonId?: string | number | null;
   onNavigateTeam?: (teamId: string) => void;
 }
 
-export function StandingsScreen({ leagueId, onNavigateTeam }: StandingsScreenProps) {
+export function StandingsScreen({ leagueId, seasonId, onNavigateTeam }: StandingsScreenProps) {
   registerStandingsI18n();
-  const s = useStandings(leagueId);
+  const s = useStandings(leagueId, seasonId);
   const queryClient = useQueryClient();
   const theme = useAppTheme();
   const enabled = isLeaguesStandingsEnabled();
@@ -82,8 +83,8 @@ export function StandingsScreen({ leagueId, onNavigateTeam }: StandingsScreenPro
 
   useEffect(() => {
     if (!enabled) return;
-    track('Leagues.Standings.Opened', { leagueId });
-  }, [enabled, leagueId]);
+    track('Leagues.Standings.Opened', { leagueId, seasonId: seasonId ?? null });
+  }, [enabled, leagueId, seasonId]);
 
   // Prefetch dei dati principali della schermata Team Overview per i primi team in classifica
   useEffect(() => {
@@ -155,7 +156,11 @@ export function StandingsScreen({ leagueId, onNavigateTeam }: StandingsScreenPro
                 cooldownMs: 0,
               });
             }
-            track('Leagues.Standings.Navigate.Team', { leagueId, teamId: tid });
+            track('Leagues.Standings.Navigate.Team', {
+              leagueId,
+              seasonId: seasonId ?? null,
+              teamId: tid,
+            });
             onNavigateTeam?.(tid);
           }}
         />

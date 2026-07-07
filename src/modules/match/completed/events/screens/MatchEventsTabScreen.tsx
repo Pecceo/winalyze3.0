@@ -24,6 +24,7 @@ import { LoadingState } from '../components/LoadingState';
 import { useMatchEvents } from '../hooks/useMatchEvents';
 import { registerMatchEventsI18n, me } from '../i18n/register';
 import type { MatchEventsTabProps, RawEvent } from '../types';
+import { computeRunningScore } from '../utils/events';
 
 // Nome e ruolo: MatchEventsTabScreen — screen contenitore per la tab eventi di un match.
 // Quando viene usata: nella navigazione del match completato, come tab dedicata agli eventi.
@@ -196,14 +197,33 @@ export function MatchEventsTabScreen({ fixtureId, home_team_id }: MatchEventsTab
     status: perfStatus,
   });
 
+  // Punteggio progressivo: calcolato sugli eventi-gol in ordine cronologico (rigori lotteria esclusi).
+  const runningScore = useMemo(() => {
+    const withPlayer = (arr: RawEvent[]) => arr.filter((event) => event.player_id !== null);
+    const ordered = [
+      ...withPlayer(sections.first),
+      ...withPlayer(sections.second),
+      ...withPlayer(sections.extraFirst),
+      ...withPlayer(sections.extraSecond),
+    ];
+    return computeRunningScore(ordered, home_team_id);
+  }, [home_team_id, sections.extraFirst, sections.extraSecond, sections.first, sections.second]);
+
   const renderItem = useCallback(
     ({ item }: { item: ListItem }) => {
       if (item.type === 'header') {
         return <HalfHeader label={item.title} />;
       }
-      return <EventRow event={item.event} homeTeamId={home_team_id} nextEvent={item.nextEvent} />;
+      return (
+        <EventRow
+          event={item.event}
+          homeTeamId={home_team_id}
+          nextEvent={item.nextEvent}
+          score={runningScore.get(String(item.event.id)) ?? null}
+        />
+      );
     },
-    [home_team_id],
+    [home_team_id, runningScore],
   );
 
   const keyExtractor = useCallback((item: ListItem) => item.key, []);

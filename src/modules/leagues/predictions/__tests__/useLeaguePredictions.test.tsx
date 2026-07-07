@@ -123,11 +123,22 @@ describe('useLeaguePredictions', () => {
       }),
     );
 
-    const hook = renderHook(() => useLeaguePredictions('39'));
+    const hook = renderHook(() => useLeaguePredictions('39', 2026));
 
     await waitFor(() => expect(hook.result.current.round).toBe('1'));
     expect(hook.result.current.fixtures).toEqual([{ id: 91 }]);
     expect(mapPredictionFixtures).toHaveBeenCalledWith([{ id: 91 }]);
+    expect(useRounds).toHaveBeenCalledWith('39', { enabled: true, seasonId: 2026 });
+    expect(useDefaultRound).toHaveBeenCalledWith('39', { enabled: true, seasonId: 2026 });
+    expect(useFixtures).toHaveBeenLastCalledWith(
+      '39',
+      '1',
+      expect.objectContaining({
+        enabled: true,
+        seasonId: 2026,
+        roundsHint: ['1'],
+      }),
+    );
 
     await act(async () => {
       await hook.result.current.refetch();

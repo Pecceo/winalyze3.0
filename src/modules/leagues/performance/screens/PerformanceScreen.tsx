@@ -35,24 +35,35 @@ import { registerLeaguePerformanceI18n, lp } from '../i18n/register';
 
 export type PerformanceScreenProps = {
   leagueId: string;
+  seasonId?: string | number | null;
   leagueInfo?: { name?: string | null; logo?: string | null };
 };
 
 // Nome e ruolo: PerformanceScreen — orchestratore della vista performance.
-export function PerformanceScreen({ leagueId, leagueInfo }: PerformanceScreenProps) {
+export function PerformanceScreen({
+  leagueId,
+  seasonId = null,
+  leagueInfo,
+}: PerformanceScreenProps) {
   registerLeaguePerformanceI18n();
   return (
-    <PerformanceProvider leagueId={leagueId}>
-      <PerformanceInnerScreen leagueId={leagueId} {...(leagueInfo ? { leagueInfo } : {})} />
+    <PerformanceProvider leagueId={leagueId} seasonId={seasonId}>
+      <PerformanceInnerScreen
+        leagueId={leagueId}
+        seasonId={seasonId}
+        {...(leagueInfo ? { leagueInfo } : {})}
+      />
     </PerformanceProvider>
   );
 }
 
 function PerformanceInnerScreen({
   leagueId,
+  seasonId,
   leagueInfo,
 }: {
   leagueId: string;
+  seasonId?: string | number | null;
   leagueInfo?: { name?: string | null; logo?: string | null };
 }) {
   const theme = useAppTheme();
@@ -138,8 +149,8 @@ function PerformanceInnerScreen({
 
   // Effetti
   useEffect(() => {
-    track('Leagues.Performance.Opened', { leagueId });
-  }, [leagueId]);
+    track('Leagues.Performance.Opened', { leagueId, seasonId });
+  }, [leagueId, seasonId]);
 
   useEffect(() => {
     if (isFullscreen) {
@@ -205,6 +216,7 @@ function PerformanceInnerScreen({
         }
         track('Leagues.Performance.OrientationLock.Failed', {
           leagueId,
+          seasonId,
           message: err instanceof Error ? err.message : String(err),
         });
       }
@@ -213,7 +225,7 @@ function PerformanceInnerScreen({
     return () => {
       cancelled = true;
     };
-  }, [isFullscreen, leagueId]);
+  }, [isFullscreen, leagueId, seasonId]);
 
   // Derivazioni memorizzate
   const rows = useMemo(() => sortedTeamStats ?? [], [sortedTeamStats]);
@@ -301,7 +313,7 @@ function PerformanceInnerScreen({
         );
       }}
       renderEmpty={() => {
-        track('Leagues.Performance.EmptyState.Rendered', { leagueId, viewMode });
+        track('Leagues.Performance.EmptyState.Rendered', { leagueId, seasonId, viewMode });
         return (
           <View testID="performance-empty">
             <AppEmptyState

@@ -37,19 +37,28 @@ function makeResult(data: unknown, err: unknown = null) {
 function createSupabaseStub(
   homeResolver: (signal: AbortSignal) => Promise<unknown>,
   awayResolver: (signal: AbortSignal) => Promise<unknown>,
+  eqCalls?: Array<{ table: string; column: string; value: number }>,
 ) {
   let currentSignal: AbortSignal | null = null;
-  const chain = (resolver: (signal: AbortSignal) => Promise<unknown>) => ({
-    select: () => chain(resolver),
-    eq: () => chain(resolver),
+  let fromCallCount = 0;
+  const chain = (table: string, resolver: (signal: AbortSignal) => Promise<unknown>) => ({
+    select: () => chain(table, resolver),
+    eq: (column: string, value: number) => {
+      eqCalls?.push({ table, column, value });
+      return chain(table, resolver);
+    },
     abortSignal: (signal: AbortSignal) => {
       currentSignal = signal;
-      return chain(resolver);
+      return chain(table, resolver);
     },
     maybeSingle: () => resolver(currentSignal as AbortSignal),
   });
   return {
-    from: (table: string) => (table.includes('home') ? chain(homeResolver) : chain(awayResolver)),
+    from: (table: string) => {
+      const resolver = fromCallCount % 2 === 0 ? homeResolver : awayResolver;
+      fromCallCount += 1;
+      return chain(table, resolver);
+    },
   };
 }
 
@@ -82,6 +91,59 @@ describe('getCompareStats', () => {
     const res = await getCompareStats(baseParams);
     expect(res.homeStats.avg_shots_for).toBe(11);
     expect(res.awayStats.avg_shots_for).toBe(7);
+  });
+
+  it('scopes team stats to league and season', async () => {
+    const eqCalls: Array<{ table: string; column: string; value: number }> = [];
+
+    mockGetSupabaseClient.mockReturnValue(
+      createSupabaseStub(
+        async () => makeResult(defaultTeamStats),
+        async () => makeResult(defaultTeamStats),
+        eqCalls,
+      ),
+    );
+
+    await getCompareStats({ ...baseParams, seasonId: 2026 });
+
+    expect(eqCalls).toEqual([
+      { table: 'team_general_stats', column: 'team_id', value: 1 },
+      { table: 'team_general_stats', column: 'league_id', value: 3 },
+      { table: 'team_general_stats', column: 'season_id', value: 2026 },
+      { table: 'team_general_stats', column: 'team_id', value: 2 },
+      { table: 'team_general_stats', column: 'league_id', value: 3 },
+      { table: 'team_general_stats', column: 'season_id', value: 2026 },
+    ]);
+  });
+
+  it('uses rolling general tables for rolling filters', async () => {
+    const eqCalls: Array<{ table: string; column: string; value: number }> = [];
+
+    mockGetSupabaseClient.mockReturnValue(
+      createSupabaseStub(
+        async () => makeResult(defaultTeamStats),
+        async () => makeResult(defaultTeamStats),
+        eqCalls,
+      ),
+    );
+
+    await getCompareStats({ ...baseParams, filterMode: 'ultime5', seasonId: 2026 });
+    await getCompareStats({ ...baseParams, filterMode: 'ultime10', seasonId: 2026 });
+
+    expect(eqCalls.map((call) => call.table)).toEqual([
+      'team_last5_general_stats',
+      'team_last5_general_stats',
+      'team_last5_general_stats',
+      'team_last5_general_stats',
+      'team_last5_general_stats',
+      'team_last5_general_stats',
+      'team_last10_general_stats',
+      'team_last10_general_stats',
+      'team_last10_general_stats',
+      'team_last10_general_stats',
+      'team_last10_general_stats',
+      'team_last10_general_stats',
+    ]);
   });
 
   it('throws when supabase client is unavailable', async () => {

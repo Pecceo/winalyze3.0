@@ -62,10 +62,11 @@ describe('TeamsScreen flag behavior', () => {
 
     render(
       <Providers>
-        <TeamsScreen leagueId="10" />
+        <TeamsScreen leagueId="10" seasonId={2026} />
       </Providers>,
     );
 
+    expect(useTeamsHook.useTeams).toHaveBeenCalledWith('10', 2026);
     expect(await screen.findByText('Team A')).toBeTruthy();
   });
 

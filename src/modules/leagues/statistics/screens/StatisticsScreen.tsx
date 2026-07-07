@@ -32,9 +32,16 @@ import {
 import type { StatisticsMode } from '../services/schemas';
 import { getCategoryFormatter, getTeamCategoryFormatter } from '../utils/formatters';
 
-export function StatisticsScreen({ leagueId }: { leagueId: string }) {
+export function StatisticsScreen({
+  leagueId,
+  seasonId = null,
+}: {
+  leagueId: string;
+  seasonId?: string | number | null;
+}) {
   registerLeagueStatisticsI18n();
   const league = useLeagueContext();
+  const resolvedSeasonId = seasonId ?? league?.leagueData?.season ?? null;
   const normalizedSubType = (league?.leagueData?.subType ?? '').trim().toLowerCase();
   const isDomesticCup = normalizedSubType === 'domestic_cup';
   const playerMinMatches = isDomesticCup
@@ -43,12 +50,17 @@ export function StatisticsScreen({ leagueId }: { leagueId: string }) {
   const currentTeamOnly = !isDomesticCup;
   const [mode, setMode] = useState<StatisticsMode>('teams');
   const players = useLeagueStatistics(leagueId, {
+    seasonId: resolvedSeasonId,
     enabled: mode === 'players',
     minMatches: playerMinMatches,
     currentTeamOnly,
   });
-  const teams = useLeagueTeamStatistics(leagueId, { enabled: mode === 'teams' });
+  const teams = useLeagueTeamStatistics(leagueId, {
+    seasonId: resolvedSeasonId,
+    enabled: mode === 'teams',
+  });
   const modal = useCategoryModal(leagueId, mode, {
+    seasonId: resolvedSeasonId,
     minMatches: playerMinMatches,
     currentTeamOnly,
   });
@@ -73,8 +85,8 @@ export function StatisticsScreen({ leagueId }: { leagueId: string }) {
   }, [theme]);
 
   useEffect(() => {
-    track('Leagues.Statistics.Opened', { leagueId, mode: 'teams' });
-  }, [leagueId]);
+    track('Leagues.Statistics.Opened', { leagueId, seasonId: resolvedSeasonId, mode: 'teams' });
+  }, [leagueId, resolvedSeasonId]);
 
   useEffect(() => {
     modal.onClose();
@@ -82,23 +94,33 @@ export function StatisticsScreen({ leagueId }: { leagueId: string }) {
       modeTrackedRef.current = true;
       return;
     }
-    track('Leagues.Statistics.ViewMode.Changed', { leagueId, mode });
-  }, [leagueId, modal.onClose, mode]);
+    track('Leagues.Statistics.ViewMode.Changed', { leagueId, seasonId: resolvedSeasonId, mode });
+  }, [leagueId, modal.onClose, mode, resolvedSeasonId]);
 
   const onNavigatePlayer = useCallback(
     (id: string) => {
-      track('Leagues.Statistics.Navigate.Player', { id, leagueId, mode: 'players' });
+      track('Leagues.Statistics.Navigate.Player', {
+        id,
+        leagueId,
+        seasonId: resolvedSeasonId,
+        mode: 'players',
+      });
       router.push(`/player/${id}`);
     },
-    [leagueId],
+    [leagueId, resolvedSeasonId],
   );
 
   const onNavigateTeam = useCallback(
     (id: string) => {
-      track('Leagues.Statistics.Navigate.Team', { id, leagueId, mode: 'teams' });
+      track('Leagues.Statistics.Navigate.Team', {
+        id,
+        leagueId,
+        seasonId: resolvedSeasonId,
+        mode: 'teams',
+      });
       router.push(`/team/${id}`);
     },
-    [leagueId],
+    [leagueId, resolvedSeasonId],
   );
 
   const activeLoading = mode === 'teams' ? teams.loading : players.loading;

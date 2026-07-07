@@ -84,8 +84,8 @@ function toPositiveInteger(value: unknown) {
 
 function buildTeamOverviewRpcArgs(params: {
   teamId: number;
-  competitionScope?: TeamCompetitionScope;
-  recentMatchLimit?: number;
+  competitionScope?: TeamCompetitionScope | undefined;
+  recentMatchLimit?: number | undefined;
 }) {
   const { teamId, competitionScope, recentMatchLimit = DEFAULT_RECENT_MATCH_LIMIT } = params;
   const singlePair = competitionScope?.mode === 'single' ? competitionScope.pairs[0] : null;
@@ -203,9 +203,9 @@ function mapInsights(facts: TeamOverviewInsightFactRpcItem[], teamName?: string)
 
 async function fetchTeamOverviewData(params: {
   teamId: number;
-  competitionScope?: TeamCompetitionScope;
-  recentMatchLimit?: number;
-  signal?: AbortSignal;
+  competitionScope?: TeamCompetitionScope | undefined;
+  recentMatchLimit?: number | undefined;
+  signal?: AbortSignal | undefined;
   client: SupabaseClientType;
 }) {
   const { teamId, competitionScope, recentMatchLimit, signal, client } = params;
@@ -241,11 +241,11 @@ async function fetchTeamOverviewData(params: {
 
 export async function getTeamOverview(params: {
   teamId: string | number;
-  teamName?: string;
-  competitionScope?: TeamCompetitionScope;
-  recentMatchLimit?: number;
-  signal?: AbortSignal;
-  client?: SupabaseClientType;
+  teamName?: string | undefined;
+  competitionScope?: TeamCompetitionScope | undefined;
+  recentMatchLimit?: number | undefined;
+  signal?: AbortSignal | undefined;
+  client?: SupabaseClientType | undefined;
 }): Promise<TeamOverviewData> {
   const {
     teamId,

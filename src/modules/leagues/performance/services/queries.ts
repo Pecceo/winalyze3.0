@@ -10,12 +10,7 @@ import { logger } from '@/core/logger/logger';
 import { getSupabaseClient, type SupabaseClientType } from '@/core/supabase';
 
 // Import schema/adapters modulo
-import {
-  RawTeamStatsSchema,
-  adaptTeamStats,
-  type TeamStats,
-  type ViewMode,
-} from './schemas';
+import { RawTeamStatsSchema, adaptTeamStats, type TeamStats, type ViewMode } from './schemas';
 
 // Costanti dominio
 const SCOPE = 'leagues.performance';
@@ -28,6 +23,13 @@ function createAbortError() {
 
 // Tipi interni
 type StatsTable = 'team_home_stats' | 'team_away_stats' | 'team_general_stats';
+type SeasonIdInput = string | number | null | undefined;
+
+type TeamStatsQueryOptions = {
+  client?: SupabaseClientType | undefined;
+  seasonId?: SeasonIdInput;
+  signal?: AbortSignal | undefined;
+};
 
 // Mapping view mode -> tabella Supabase
 function tableFor(mode: ViewMode): StatsTable {
@@ -57,6 +59,31 @@ function getClientOrThrow(client?: SupabaseClientType) {
   return resolved;
 }
 
+function toOptionalSeasonNumber(value: SeasonIdInput): number | null {
+  if (value === null || value === undefined || value === '') {
+    return null;
+  }
+
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : Number.NaN;
+}
+
+function resolveOptions(
+  signalOrOpts?: AbortSignal | TeamStatsQueryOptions,
+  legacyClient?: SupabaseClientType,
+): TeamStatsQueryOptions {
+  if (
+    signalOrOpts &&
+    typeof signalOrOpts === 'object' &&
+    'aborted' in signalOrOpts &&
+    typeof signalOrOpts.aborted === 'boolean'
+  ) {
+    return { client: legacyClient, signal: signalOrOpts as AbortSignal };
+  }
+
+  return { ...(signalOrOpts ?? {}), ...(legacyClient ? { client: legacyClient } : {}) };
+}
+
 // Contratto: getTeamStatsByLeague
 // Input: leagueId (string), mode (ViewMode)
 // Output: Promise<TeamStats[]> adattati e validati; può restituire [] se nessun dato.
@@ -64,17 +91,25 @@ function getClientOrThrow(client?: SupabaseClientType) {
 export async function getTeamStatsByLeague(
   leagueId: string,
   mode: ViewMode,
-  signal?: AbortSignal,
+  signalOrOpts?: AbortSignal | TeamStatsQueryOptions,
   client?: SupabaseClientType,
 ): Promise<TeamStats[]> {
   const started = Date.now();
-  const supabase = getClientOrThrow(client);
+  const opts = resolveOptions(signalOrOpts, client);
+  const supabase = getClientOrThrow(opts.client);
   const table = tableFor(mode);
   const leagueIdNum = Number(leagueId);
+  const seasonIdNum = toOptionalSeasonNumber(opts.seasonId);
 
   // Early abort check (LP-007): non restituisce [] per evitare stato Empty
-  if (signal?.aborted) {
-    track('Leagues.Performance.Fetch.Abort', { leagueId, mode, table, ms: 0 });
+  if (opts.signal?.aborted) {
+    track('Leagues.Performance.Fetch.Abort', {
+      leagueId,
+      mode,
+      seasonId: seasonIdNum,
+      table,
+      ms: 0,
+    });
     throw createAbortError();
   }
 
@@ -83,6 +118,7 @@ export async function getTeamStatsByLeague(
       track('Leagues.Performance.Fetch.Empty', {
         leagueId,
         mode,
+        seasonId: seasonIdNum,
         table,
         ms: Date.now() - started,
         reason: 'invalid-league-id',
@@ -90,13 +126,42 @@ export async function getTeamStatsByLeague(
       return [];
     }
 
-    const { data, error } = await supabase
+    if (
+      opts.seasonId !== null &&
+      opts.seasonId !== undefined &&
+      opts.seasonId !== '' &&
+      !Number.isFinite(seasonIdNum)
+    ) {
+      track('Leagues.Performance.Fetch.Empty', {
+        leagueId,
+        mode,
+        seasonId: opts.seasonId,
+        table,
+        ms: Date.now() - started,
+        reason: 'invalid-season-id',
+      });
+      return [];
+    }
+
+    let query = supabase
       .from(table)
       .select('*, team:teams(id, name, logo)')
       .eq('league_id', leagueIdNum);
 
-    if (signal?.aborted) {
-      track('Leagues.Performance.Fetch.Abort', { leagueId, mode, table, ms: Date.now() - started });
+    if (seasonIdNum !== null) {
+      query = query.eq('season_id', seasonIdNum);
+    }
+
+    const { data, error } = await query;
+
+    if (opts.signal?.aborted) {
+      track('Leagues.Performance.Fetch.Abort', {
+        leagueId,
+        mode,
+        seasonId: seasonIdNum,
+        table,
+        ms: Date.now() - started,
+      });
       throw createAbortError();
     }
 
@@ -122,6 +187,7 @@ export async function getTeamStatsByLeague(
       track('Leagues.Performance.Fetch.Empty', {
         leagueId,
         mode,
+        seasonId: seasonIdNum,
         table,
         ms,
       });
@@ -129,6 +195,7 @@ export async function getTeamStatsByLeague(
       track('Leagues.Performance.Fetch.Success', {
         leagueId,
         mode,
+        seasonId: seasonIdNum,
         table,
         ms,
         count: parsed.length,
@@ -146,6 +213,7 @@ export async function getTeamStatsByLeague(
     track('Leagues.Performance.Fetch.Error', {
       leagueId,
       mode,
+      seasonId: seasonIdNum,
       table,
       ms,
     });

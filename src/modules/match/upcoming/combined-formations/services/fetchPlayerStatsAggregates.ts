@@ -32,16 +32,85 @@ type CombinedRow = {
 
 const SINGLE_CALL_FN = 'player_stats_combined';
 
+type PlayerStatsScope = {
+  leagueId?: string | number | null;
+  seasonId?: string | number | null;
+};
+
+function isAbortSignalLike(value: unknown): value is AbortSignal {
+  return (
+    Boolean(value) &&
+    typeof (value as AbortSignal).aborted === 'boolean' &&
+    typeof (value as AbortSignal).addEventListener === 'function' &&
+    typeof (value as AbortSignal).removeEventListener === 'function'
+  );
+}
+
+function isSupabaseClientLike(value: unknown): value is SupabaseClientType {
+  return Boolean(value) && typeof (value as SupabaseClientType).from === 'function';
+}
+
+function resolveOptionalArgs(
+  scopeOrSignalOrClient?: PlayerStatsScope | AbortSignal | SupabaseClientType,
+  signalOrClient?: AbortSignal | SupabaseClientType,
+  explicitClient?: SupabaseClientType,
+) {
+  let scope: PlayerStatsScope | undefined;
+  let signal: AbortSignal | undefined;
+  let client: SupabaseClientType | undefined = explicitClient;
+
+  if (isAbortSignalLike(scopeOrSignalOrClient)) {
+    signal = scopeOrSignalOrClient;
+  } else if (isSupabaseClientLike(scopeOrSignalOrClient)) {
+    client = scopeOrSignalOrClient;
+  } else {
+    scope = scopeOrSignalOrClient;
+  }
+
+  if (isAbortSignalLike(signalOrClient)) {
+    signal = signalOrClient;
+  } else if (isSupabaseClientLike(signalOrClient)) {
+    client = signalOrClient;
+  }
+
+  return { client, scope, signal };
+}
+
 export async function fetchPlayerStatsAggregates(
   playerIds: Array<string | number>,
-  signal?: AbortSignal,
-  client?: SupabaseClientType,
+  scopeOrSignalOrClient?: PlayerStatsScope | AbortSignal | SupabaseClientType,
+  signalOrClient?: AbortSignal | SupabaseClientType,
+  explicitClient?: SupabaseClientType,
 ): Promise<AggregatedPlayerStats> {
+  const { client, scope, signal } = resolveOptionalArgs(
+    scopeOrSignalOrClient,
+    signalOrClient,
+    explicitClient,
+  );
   const ids = [
     ...new Set(playerIds.map((x) => Number(x)).filter((x) => Number.isFinite(x))),
   ] as number[];
 
   if (!ids.length) {
+    return {};
+  }
+
+  const leagueId =
+    scope?.leagueId !== null && scope?.leagueId !== undefined && scope.leagueId !== ''
+      ? Number(scope.leagueId)
+      : null;
+  const seasonId =
+    scope?.seasonId !== null && scope?.seasonId !== undefined && scope.seasonId !== ''
+      ? Number(scope.seasonId)
+      : null;
+  if (
+    (leagueId !== null && !Number.isFinite(leagueId)) ||
+    (seasonId !== null && !Number.isFinite(seasonId))
+  ) {
+    logger.warn(`${SCOPE}.Scope.Invalid`, {
+      leagueId: scope?.leagueId,
+      seasonId: scope?.seasonId,
+    });
     return {};
   }
 
@@ -61,6 +130,8 @@ export async function fetchPlayerStatsAggregates(
   };
 
   const trySingleCall = async (): Promise<AggregatedPlayerStats | null> => {
+    if (leagueId !== null || seasonId !== null) return null;
+
     try {
       // Nota: la funzione RPC potrebbe non essere presente nel tipo generato di Supabase.
       // A runtime esiste (edge/prod), quindi facciamo un cast locale solo per TypeScript.
@@ -126,27 +197,42 @@ export async function fetchPlayerStatsAggregates(
       tackles_per90: number | null;
     };
 
+    const applyScope = <T extends { eq: (column: string, value: number) => T }>(query: T): T => {
+      let next = query;
+      if (leagueId !== null) {
+        next = next.eq('league_id', leagueId);
+      }
+      if (seasonId !== null) {
+        next = next.eq('season_id', seasonId);
+      }
+      return next;
+    };
+
     const [homeAvg, awayAvg, homeP90, awayP90] = await Promise.all([
-      supabase
-        .from('player_home_stats')
-        .select('player_id,fouls_avg,fouls_drawn_avg,tackles_avg')
-        .in('player_id', ids)
-        .abortSignal(ac.signal),
-      supabase
-        .from('player_away_stats')
-        .select('player_id,fouls_avg,fouls_drawn_avg,tackles_avg')
-        .in('player_id', ids)
-        .abortSignal(ac.signal),
-      supabase
-        .from('player_home_stats_per90')
-        .select('player_id,fouls_per90,fouls_drawn_per90,tackles_per90')
-        .in('player_id', ids)
-        .abortSignal(ac.signal),
-      supabase
-        .from('player_away_stats_per90')
-        .select('player_id,fouls_per90,fouls_drawn_per90,tackles_per90')
-        .in('player_id', ids)
-        .abortSignal(ac.signal),
+      applyScope(
+        supabase
+          .from('player_home_stats')
+          .select('player_id,fouls_avg,fouls_drawn_avg,tackles_avg')
+          .in('player_id', ids),
+      ).abortSignal(ac.signal),
+      applyScope(
+        supabase
+          .from('player_away_stats')
+          .select('player_id,fouls_avg,fouls_drawn_avg,tackles_avg')
+          .in('player_id', ids),
+      ).abortSignal(ac.signal),
+      applyScope(
+        supabase
+          .from('player_home_stats_per90')
+          .select('player_id,fouls_per90,fouls_drawn_per90,tackles_per90')
+          .in('player_id', ids),
+      ).abortSignal(ac.signal),
+      applyScope(
+        supabase
+          .from('player_away_stats_per90')
+          .select('player_id,fouls_per90,fouls_drawn_per90,tackles_per90')
+          .in('player_id', ids),
+      ).abortSignal(ac.signal),
     ]);
 
     cleanup();
@@ -211,11 +297,15 @@ export async function fetchPlayerStatsAggregates(
       homeP90: (homeP90.data ?? []).length,
       awayP90: (awayP90.data ?? []).length,
       fallback: true,
+      leagueId,
+      seasonId,
     });
 
     logger.info(`${SCOPE}.Success`, {
       idsCount: ids.length,
       fallback: true,
+      leagueId,
+      seasonId,
     });
 
     return map;

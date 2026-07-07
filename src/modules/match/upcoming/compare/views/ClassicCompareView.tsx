@@ -114,6 +114,7 @@ export function ClassicCompareView(props: ClassicCompareViewProps) {
     homeTeamId: props.homeTeamId,
     awayTeamId: props.awayTeamId,
     leagueId: props.leagueId,
+    seasonId: props.seasonId ?? null,
     enabled: true,
   });
   const calibrationWarnedRef = useRef(false);
@@ -158,9 +159,10 @@ export function ClassicCompareView(props: ClassicCompareViewProps) {
       homeTeamId: props.homeTeamId,
       awayTeamId: props.awayTeamId,
       leagueId: props.leagueId,
+      seasonId: props.seasonId ?? null,
       message: calibrationQuery.error.message,
     });
-  }, [calibrationQuery.error, props.awayTeamId, props.homeTeamId, props.leagueId]);
+  }, [calibrationQuery.error, props.awayTeamId, props.homeTeamId, props.leagueId, props.seasonId]);
 
   const homeFirstHalfShare = calibrationQuery.data?.homeShare ?? DEFAULT_FIRST_HALF_SHARE;
   const awayFirstHalfShare = calibrationQuery.data?.awayShare ?? DEFAULT_FIRST_HALF_SHARE;
@@ -364,7 +366,7 @@ export function ClassicCompareView(props: ClassicCompareViewProps) {
     analyticsEvent: 'Match.PreMatch.Compare.Perf.Open',
     loading: statsQuery.isLoading || statsQuery.isFetching,
     metrics: perfMetrics,
-    resetKey: `${props.homeTeamId}:${props.awayTeamId}:${props.leagueId}:classic`,
+    resetKey: `${props.homeTeamId}:${props.awayTeamId}:${props.leagueId}:${props.seasonId ?? 'season:unknown'}:classic`,
     scope: 'match.upcoming.compare',
     status: perfStatus,
   });

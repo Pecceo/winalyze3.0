@@ -37,6 +37,7 @@ type RoundWindow = {
   lastDateMs: number;
   round: string;
 };
+type SeasonScope = string | number | null | undefined;
 
 function resolveRoundColumn(mode: MatchdayRoundMode): 'round' | 'name_round' {
   return mode === 'domestic_cup' ? 'name_round' : 'round';
@@ -108,6 +109,19 @@ function attachAbortSignal<T>(request: RpcRequest<T>, signal?: AbortSignal): Rpc
 
 function makeAbortError(): DOMException {
   return new DOMException('Aborted', 'AbortError');
+}
+
+function toPositiveInteger(value: unknown): number | null {
+  const parsed = Number(value);
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
+}
+
+function toOptionalPositiveInteger(value: SeasonScope): number | null {
+  return value === undefined || value === null ? null : toPositiveInteger(value);
+}
+
+function hasInvalidSeasonScope(value: SeasonScope, parsed: number | null): boolean {
+  return value !== undefined && value !== null && parsed === null;
 }
 
 function resolveLocalDayWindow(nowISO?: string): { startISO: string; nextStartISO: string } | null {
@@ -268,7 +282,12 @@ async function attachPenaltyShootoutScores(
  */
 export async function getRoundsByLeague(
   leagueId: string,
-  opt?: { signal?: AbortSignal; client?: SupabaseClientType; mode?: MatchdayRoundMode },
+  opt?: {
+    signal?: AbortSignal;
+    client?: SupabaseClientType;
+    mode?: MatchdayRoundMode;
+    seasonId?: SeasonScope;
+  },
 ): Promise<Round[]> {
   const startedAt = nowMs();
   const mode = opt?.mode ?? 'classic';
@@ -285,11 +304,16 @@ export async function getRoundsByLeague(
   }
   const supabase = getClientOrThrow(opt?.client);
 
-  const leagueIdNum = Number(leagueId);
-  if (!Number.isFinite(leagueIdNum)) return [];
+  const leagueIdNum = toPositiveInteger(leagueId);
+  if (!leagueIdNum) return [];
+  const seasonIdNum = toOptionalPositiveInteger(opt?.seasonId);
+  if (hasInvalidSeasonScope(opt?.seasonId, seasonIdNum)) return [];
 
   const selectColumns = mode === 'domestic_cup' ? 'round,name_round,date' : 'round';
-  const roundsQuery = supabase.from('fixtures').select(selectColumns).eq('league_id', leagueIdNum);
+  let roundsQuery = supabase.from('fixtures').select(selectColumns).eq('league_id', leagueIdNum);
+  if (seasonIdNum) {
+    roundsQuery = roundsQuery.eq('season_id', seasonIdNum);
+  }
 
   const { data, error } =
     mode === 'domestic_cup'
@@ -326,6 +350,7 @@ export async function getRoundsByLeague(
     scope: SCOPE,
     what: 'rounds',
     leagueId,
+    seasonId: seasonIdNum,
     roundColumn,
     count: out.length,
     durationMs: Math.round(nowMs() - startedAt),
@@ -341,6 +366,7 @@ export async function getLeagueMatchday(
     nowISO?: string;
     client?: SupabaseClientType;
     mode?: MatchdayRoundMode;
+    seasonId?: SeasonScope;
   },
 ): Promise<MatchdayReadModel> {
   const startedAt = nowMs();
@@ -357,8 +383,12 @@ export async function getLeagueMatchday(
   }
 
   const supabase = getClientOrThrow(opt?.client);
-  const leagueIdNum = Number(leagueId);
-  if (!Number.isFinite(leagueIdNum)) {
+  const leagueIdNum = toPositiveInteger(leagueId);
+  if (!leagueIdNum) {
+    return { rounds: [], defaultRound: null, selectedRound: null, fixtures: [] };
+  }
+  const seasonIdNum = toOptionalPositiveInteger(opt?.seasonId);
+  if (hasInvalidSeasonScope(opt?.seasonId, seasonIdNum)) {
     return { rounds: [], defaultRound: null, selectedRound: null, fixtures: [] };
   }
 
@@ -368,6 +398,7 @@ export async function getLeagueMatchday(
     p_selected_round: opt?.selectedRound?.trim() ? opt.selectedRound.trim() : null,
     p_window_start: dayWindow?.startISO ?? null,
     p_window_end: dayWindow?.nextStartISO ?? null,
+    p_season_id: seasonIdNum,
     p_mode: mode,
   };
 
@@ -407,6 +438,7 @@ export async function getLeagueMatchday(
     scope: SCOPE,
     what: 'readModel',
     leagueId,
+    seasonId: seasonIdNum,
     selectedRound: readModel.selectedRound,
     roundsCount: readModel.rounds.length,
     fixturesCount: readModel.fixtures.length,
@@ -425,7 +457,12 @@ export async function getLeagueMatchday(
 export async function getFixturesByLeagueAndRound(
   leagueId: string,
   round: string,
-  opt?: { signal?: AbortSignal; client?: SupabaseClientType; mode?: MatchdayRoundMode },
+  opt?: {
+    signal?: AbortSignal;
+    client?: SupabaseClientType;
+    mode?: MatchdayRoundMode;
+    seasonId?: SeasonScope;
+  },
 ): Promise<Fixture[]> {
   const startedAt = nowMs();
   const mode = opt?.mode ?? 'classic';
@@ -443,10 +480,12 @@ export async function getFixturesByLeagueAndRound(
   }
   const supabase = getClientOrThrow(opt?.client);
 
-  const leagueIdNum = Number(leagueId);
-  if (!Number.isFinite(leagueIdNum)) return [];
+  const leagueIdNum = toPositiveInteger(leagueId);
+  if (!leagueIdNum) return [];
+  const seasonIdNum = toOptionalPositiveInteger(opt?.seasonId);
+  if (hasInvalidSeasonScope(opt?.seasonId, seasonIdNum)) return [];
 
-  const { data, error } = await supabase
+  let fixturesQuery = supabase
     .from('fixtures')
     .select(
       `
@@ -457,8 +496,11 @@ export async function getFixturesByLeagueAndRound(
     `,
     )
     .eq('league_id', leagueIdNum)
-    .eq(roundColumn, round)
-    .order('date', { ascending: true });
+    .eq(roundColumn, round);
+  if (seasonIdNum) {
+    fixturesQuery = fixturesQuery.eq('season_id', seasonIdNum);
+  }
+  const { data, error } = await fixturesQuery.order('date', { ascending: true });
 
   if (error) {
     logger.error(`${SCOPE}: fixtures fetch error`, error);
@@ -467,6 +509,7 @@ export async function getFixturesByLeagueAndRound(
       reason: 'fixtures',
       leagueId,
       round,
+      seasonId: seasonIdNum,
       durationMs: Math.round(nowMs() - startedAt),
     });
     throw error;
@@ -527,6 +570,7 @@ export async function getFixturesByLeagueAndRound(
       count: parsedWithShootouts.length,
       leagueId,
       round,
+      seasonId: seasonIdNum,
       roundColumn,
       durationMs: Math.round(nowMs() - startedAt),
       ...(invalidStats?.invalidCount ? { invalidCount: invalidStats.invalidCount } : {}),
@@ -550,6 +594,7 @@ export async function getNextFixtureRoundForLeague(
     nowISO?: string;
     client?: SupabaseClientType;
     mode?: MatchdayRoundMode;
+    seasonId?: SeasonScope;
   },
 ): Promise<string | null> {
   const startedAt = nowMs();
@@ -567,8 +612,10 @@ export async function getNextFixtureRoundForLeague(
   }
   const supabase = getClientOrThrow(opt?.client);
 
-  const leagueIdNum = Number(leagueId);
-  if (!Number.isFinite(leagueIdNum)) return null;
+  const leagueIdNum = toPositiveInteger(leagueId);
+  if (!leagueIdNum) return null;
+  const seasonIdNum = toOptionalPositiveInteger(opt?.seasonId);
+  if (hasInvalidSeasonScope(opt?.seasonId, seasonIdNum)) return null;
 
   const dayWindow = resolveLocalDayWindow(opt?.nowISO);
   if (!dayWindow) {
@@ -584,11 +631,14 @@ export async function getNextFixtureRoundForLeague(
     return null;
   }
 
-  const { data, error } = await supabase
+  let roundQuery = supabase
     .from('fixtures')
     .select('round,name_round,date')
-    .eq('league_id', leagueIdNum)
-    .order('date', { ascending: true });
+    .eq('league_id', leagueIdNum);
+  if (seasonIdNum) {
+    roundQuery = roundQuery.eq('season_id', seasonIdNum);
+  }
+  const { data, error } = await roundQuery.order('date', { ascending: true });
 
   if (error) {
     logger.warn(`${SCOPE}: default round resolve failed`, error);

@@ -29,6 +29,7 @@ import type { PredictionFixture } from '../types';
 
 export interface PredictionsScreenProps {
   leagueId: string;
+  seasonId?: string | number | null;
 }
 
 function formatRoundLabel(round: string): string {
@@ -39,11 +40,11 @@ function formatRoundLabel(round: string): string {
     : trimmed;
 }
 
-export function PredictionsScreen({ leagueId }: PredictionsScreenProps) {
+export function PredictionsScreen({ leagueId, seasonId }: PredictionsScreenProps) {
   registerPredictionsI18n();
   const theme = useAppTheme();
   const queryClient = useQueryClient();
-  const q = useLeaguePredictions(leagueId);
+  const q = useLeaguePredictions(leagueId, seasonId);
   const iconSize = Math.round(theme.fontSizes.lg);
 
   const [showDropdown, setShowDropdown] = useState(false);

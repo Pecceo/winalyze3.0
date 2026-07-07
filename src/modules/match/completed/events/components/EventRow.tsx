@@ -1,9 +1,11 @@
 // File: src/modules/match/completed/events/components/EventRow.tsx
-// Descrizione: Riga evento per la lista eventi di un match completato.
-// Responsabilità: Mostrare minuto, giocatore coinvolto e icona evento, gestendo allineamento casa/trasferta.
-// Utilizzo: Renderizzata dalla MatchEventsTabScreen all'interno della SectionList degli eventi.
+// Descrizione: Riga evento (timeline) per la lista eventi di un match completato.
+// Responsabilità: Nodo-minuto sulla spina centrale, chip colorato per tipo, nodo-punteggio ai gol,
+// frecce entra/esce per i cambi e blocco VAR centrato; allineamento casa (sx) / trasferta (dx).
+// Utilizzo: Renderizzata dalla MatchEventsTabScreen all'interno della lista eventi.
 
 // Import librerie di base
+import { ArrowDown, ArrowUp } from 'lucide-react-native';
 import React, { memo, useMemo } from 'react';
 import { Text, View } from 'react-native';
 
@@ -18,27 +20,61 @@ import {
   formatEventMinuteLabel,
   isHomeTeamEvent,
   isPenaltyShootoutEvent,
+  resolveEventCategory,
   toMinuteNumber,
+  type EventCategory,
 } from '../utils/events';
 
 import { EventIcon } from './EventIconAdapter';
 
+type AppThemeShape = ReturnType<typeof useAppTheme>;
+
+// Alpha su colori hex del tema (accent/danger/warning/info/textPrimary).
+const withAlpha = (hex: string, alpha: number): string => {
+  const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+  if (!m) return hex;
+  const r = parseInt(m[1], 16);
+  const g = parseInt(m[2], 16);
+  const b = parseInt(m[3], 16);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+};
+
+// Categoria evento -> tinta chip (colore icona-accento + sfondo traslucido).
+function resolveTint(category: EventCategory, theme: AppThemeShape): { color: string; bg: string } {
+  switch (category) {
+    case 'goal':
+      return { color: theme.colors.accent, bg: withAlpha(theme.colors.accent, 0.16) };
+    case 'ownGoal':
+    case 'penaltyMissed':
+    case 'red':
+      return { color: theme.colors.danger, bg: withAlpha(theme.colors.danger, 0.16) };
+    case 'yellow':
+      return { color: theme.colors.warning, bg: withAlpha(theme.colors.warning, 0.16) };
+    case 'substitution':
+    case 'var':
+      return { color: theme.colors.info, bg: withAlpha(theme.colors.info, 0.16) };
+    default:
+      return { color: theme.colors.textMuted, bg: withAlpha(theme.colors.textPrimary, 0.1) };
+  }
+}
+
 // Nome e ruolo: EventRow — componente di riga per un singolo evento del match.
-// Quando viene usata: all'interno della lista eventi della tab "Events" di un match completato.
-// Note tecniche: logica di allineamento home/away e own-goal delegata a isHomeTeamEvent e costanti EVENT_TYPE.
 interface Props {
   event: RawEvent;
   homeTeamId: string | number;
   nextEvent?: RawEvent | null;
+  score?: { home: number; away: number } | null;
 }
 
-function Row({ event, homeTeamId, nextEvent }: Props) {
+function Row({ event, homeTeamId, nextEvent, score = null }: Props) {
   const theme = useAppTheme();
-  // Stato e variabili locali
   const isVar = event.type?.id === EVENT_TYPE.VAR;
-  const isSub = event.type?.id === EVENT_TYPE.SUBSTITUTION || event.type?.id === 14;
+  const isRealSub = event.type?.id === EVENT_TYPE.SUBSTITUTION;
   const isHome = isHomeTeamEvent(event, homeTeamId);
-  const showMinute = !isPenaltyShootoutEvent(event);
+  const isShootout = isPenaltyShootoutEvent(event);
+  const category = resolveEventCategory(event);
+  const isGoal = category === 'goal' || category === 'ownGoal';
+  const tint = resolveTint(category, theme);
 
   const playerName = event.player?.display_name
     ? formatPlayerName(event.player.display_name)
@@ -49,87 +85,14 @@ function Row({ event, homeTeamId, nextEvent }: Props) {
 
   const infoValue = event.info?.trim();
   const infoKey = infoValue?.toLowerCase();
+  const minuteLabel = formatEventMinuteLabel(event);
+  const scoreLabel = score ? `${score.home} - ${score.away}` : null;
+  // Gol (14) con giocatore correlato = assist: mostrato come riga secondaria.
+  const sideSecondaryLine = event.type?.id === 14 && relatedPlayerName ? relatedPlayerName : null;
 
-  const styles = useMemo(
-    () =>
-      ({
-        away: {
-          justifyContent: 'flex-start',
-          paddingLeft: 2,
-        },
-        container: {
-          alignItems: 'center',
-          flexDirection: 'row',
-          paddingVertical: theme.spacing.md,
-        },
-        dimmed: { opacity: 0.3 },
-        home: {
-          justifyContent: 'flex-end',
-          paddingRight: 2,
-        },
-        iconPillLeft: {
-          borderRadius: theme.radius.sm,
-          marginRight: theme.spacing.xs,
-          paddingHorizontal: theme.spacing.xs + theme.spacing.xs,
-          paddingVertical: theme.spacing.xs / 2,
-        },
-        iconPillRight: {
-          borderRadius: theme.radius.sm,
-          marginLeft: theme.spacing.xs,
-          paddingHorizontal: theme.spacing.xs + theme.spacing.xs,
-          paddingVertical: theme.spacing.xs / 2,
-        },
-        minute: {
-          color: theme.colors.textPrimary,
-          fontFamily: theme.textVariants.label.fontFamily,
-          minWidth: 40,
-          textAlign: 'center',
-        },
-        minuteCol: {
-          alignItems: 'center',
-          width: 44,
-        },
-        name: {
-          color: theme.colors.textPrimary,
-          fontFamily: theme.textVariants.body.fontFamily,
-        },
-        namesLeft: {
-          alignItems: 'flex-start',
-        },
-        namesRight: {
-          alignItems: 'flex-end',
-        },
-        related: {
-          color: theme.colors.textMuted,
-          fontSize: theme.fontSizes.xs,
-        },
-        side: {
-          alignItems: 'center',
-          flex: 1,
-          flexDirection: 'row',
-        },
-        varMainRow: {
-          alignItems: 'center',
-          flexDirection: 'row',
-        },
-        varContainer: {
-          justifyContent: 'center',
-        },
-        varInner: {
-          alignItems: 'center',
-        },
-        varSecondary: {
-          marginTop: theme.spacing.xs,
-          textAlign: 'center',
-        },
-        varTitle: {
-          marginLeft: theme.spacing.xs,
-        },
-        visible: { opacity: 1 },
-      }) as const,
-    [theme],
-  );
+  const styles = useMemo(() => buildStyles(theme), [theme]);
 
+  // --- Logica VAR preservata invariata ---
   const shouldShowPenaltyInfo = (() => {
     if (!isVar) return false;
     if (!nextEvent || nextEvent.type?.id !== 16) return false;
@@ -166,28 +129,24 @@ function Row({ event, homeTeamId, nextEvent }: Props) {
                 team: penaltyParticipant,
               })
             : null;
-
-  const secondaryLine =
-    isSub && !!relatedPlayerName ? relatedPlayerName : isVar ? varSecondaryLine : null;
   const varTitle = event.type?.name?.trim() || 'VAR';
 
   if (isVar) {
     return (
-      <View style={[styles.container, styles.varContainer]}>
-        <View style={styles.varInner}>
-          <View style={styles.varMainRow}>
-            <EventIcon typeId={event.type?.id ?? EVENT_TYPE.VAR} size="medium" />
-            <Text style={[styles.name, styles.varTitle]} numberOfLines={1} ellipsizeMode="tail">
+      <View style={styles.varContainer}>
+        <View style={styles.varCard}>
+          <View style={styles.varHeaderRow}>
+            <View style={[styles.chip, styles.varChip, { backgroundColor: tint.bg }]}>
+              <EventIcon typeId={event.type?.id ?? EVENT_TYPE.VAR} size="small" />
+            </View>
+            <Text style={styles.varTitle} numberOfLines={1}>
               {varTitle}
             </Text>
+            {minuteLabel ? <Text style={styles.varMinute}>{minuteLabel}</Text> : null}
           </View>
-          {secondaryLine ? (
-            <Text
-              style={[styles.related, styles.varSecondary]}
-              numberOfLines={2}
-              ellipsizeMode="tail"
-            >
-              {secondaryLine}
+          {varSecondaryLine ? (
+            <Text style={styles.varSecondary} numberOfLines={2} ellipsizeMode="tail">
+              {varSecondaryLine}
             </Text>
           ) : null}
         </View>
@@ -195,61 +154,206 @@ function Row({ event, homeTeamId, nextEvent }: Props) {
     );
   }
 
+  const chip = (
+    <View style={[styles.chip, { backgroundColor: tint.bg }]}>
+      <EventIcon typeId={event.type?.id ?? 0} size="small" />
+    </View>
+  );
+
+  const names = (
+    <View style={isHome ? styles.namesHome : styles.namesAway}>
+      {isRealSub ? (
+        <>
+          <View style={styles.subLine}>
+            <ArrowUp size={12} color={theme.colors.accent} />
+            <Text
+              style={[styles.name, isHome ? styles.textRight : styles.textLeft]}
+              numberOfLines={1}
+              ellipsizeMode="tail"
+            >
+              {playerName}
+            </Text>
+          </View>
+          {relatedPlayerName ? (
+            <View style={styles.subLine}>
+              <ArrowDown size={12} color={theme.colors.danger} />
+              <Text
+                style={[styles.related, isHome ? styles.textRight : styles.textLeft]}
+                numberOfLines={1}
+                ellipsizeMode="tail"
+              >
+                {relatedPlayerName}
+              </Text>
+            </View>
+          ) : null}
+        </>
+      ) : (
+        <>
+          <Text
+            style={[styles.name, isHome ? styles.textRight : styles.textLeft]}
+            numberOfLines={1}
+            ellipsizeMode="tail"
+          >
+            {playerName}
+          </Text>
+          {sideSecondaryLine ? (
+            <Text
+              style={[styles.related, isHome ? styles.textRight : styles.textLeft]}
+              numberOfLines={1}
+              ellipsizeMode="tail"
+            >
+              {sideSecondaryLine}
+            </Text>
+          ) : null}
+        </>
+      )}
+    </View>
+  );
+
+  const node = isShootout ? (
+    <View style={[styles.shootoutDot, { backgroundColor: tint.color }]} />
+  ) : isGoal && scoreLabel ? (
+    <View style={styles.goalNode}>
+      <View style={styles.scorePill}>
+        <Text style={styles.scoreText}>{scoreLabel}</Text>
+      </View>
+      {minuteLabel ? <Text style={styles.goalMinute}>{minuteLabel}</Text> : null}
+    </View>
+  ) : (
+    <View style={styles.minutePill}>
+      {minuteLabel ? <Text style={styles.minuteText}>{minuteLabel}</Text> : null}
+    </View>
+  );
+
   // Render JSX
   return (
-    <View style={styles.container}>
-      {/* Home side */}
-      <View style={[styles.side, styles.home, isHome ? styles.visible : styles.dimmed]}>
-        {isHome && (
+    <View style={styles.row}>
+      <View style={styles.sideLeft}>
+        {isHome ? (
           <>
-            <View style={styles.namesRight}>
-              <Text style={styles.name} numberOfLines={1} ellipsizeMode="tail">
-                {playerName}
-              </Text>
-              {secondaryLine ? (
-                <Text style={styles.related} numberOfLines={1} ellipsizeMode="tail">
-                  {secondaryLine}
-                </Text>
-              ) : null}
-            </View>
-            <View style={styles.iconPillRight}>
-              <EventIcon typeId={event.type?.id ?? 0} size="medium" />
-            </View>
+            {names}
+            {chip}
           </>
-        )}
-      </View>
-
-      {/* Minute center */}
-      <View style={styles.minuteCol}>
-        {showMinute ? (
-          <Text style={styles.minute} numberOfLines={1}>
-            {formatEventMinuteLabel(event)}
-          </Text>
         ) : null}
       </View>
 
-      {/* Away side */}
-      <View style={[styles.side, styles.away, isHome ? styles.dimmed : styles.visible]}>
-        {!isHome && (
+      <View style={styles.center}>
+        <View style={styles.connector} />
+        {node}
+        <View style={styles.connector} />
+      </View>
+
+      <View style={styles.sideRight}>
+        {!isHome ? (
           <>
-            <View style={styles.iconPillLeft}>
-              <EventIcon typeId={event.type?.id ?? 0} size="medium" />
-            </View>
-            <View style={styles.namesLeft}>
-              <Text style={styles.name} numberOfLines={1} ellipsizeMode="tail">
-                {playerName}
-              </Text>
-              {secondaryLine ? (
-                <Text style={styles.related} numberOfLines={1} ellipsizeMode="tail">
-                  {secondaryLine}
-                </Text>
-              ) : null}
-            </View>
+            {chip}
+            {names}
           </>
-        )}
+        ) : null}
       </View>
     </View>
   );
 }
+
+function buildStyles(theme: AppThemeShape) {
+  return {
+    center: { alignItems: 'center', justifyContent: 'center', width: 58 },
+    chip: {
+      alignItems: 'center',
+      borderRadius: theme.radius.sm,
+      height: 28,
+      justifyContent: 'center',
+      width: 28,
+    },
+    connector: {
+      backgroundColor: theme.colors.border,
+      flex: 1,
+      minHeight: 6,
+      width: 2,
+    },
+    goalMinute: { color: theme.colors.textMuted, fontSize: 10 },
+    goalNode: { alignItems: 'center', gap: 2, marginVertical: 3 },
+    minutePill: {
+      backgroundColor: theme.colors.surface,
+      borderColor: theme.colors.border,
+      borderRadius: theme.radius.pill,
+      borderWidth: 1,
+      marginVertical: 3,
+      paddingHorizontal: theme.spacing.sm,
+      paddingVertical: 3,
+    },
+    minuteText: {
+      color: theme.colors.textSecondary,
+      fontFamily: theme.textVariants.label.fontFamily,
+      fontSize: theme.fontSizes.xs,
+    },
+    name: {
+      color: theme.colors.textPrimary,
+      fontFamily: theme.textVariants.body.fontFamily,
+      fontSize: theme.fontSizes.sm,
+    },
+    namesAway: { alignItems: 'flex-start', flexShrink: 1, gap: 1, minWidth: 0 },
+    namesHome: { alignItems: 'flex-end', flexShrink: 1, gap: 1, minWidth: 0 },
+    related: { color: theme.colors.textMuted, fontSize: theme.fontSizes.xs },
+    row: { alignItems: 'stretch', flexDirection: 'row', minHeight: 46 },
+    scorePill: {
+      backgroundColor: theme.colors.accent,
+      borderRadius: theme.radius.sm,
+      paddingHorizontal: theme.spacing.sm,
+      paddingVertical: 2,
+    },
+    scoreText: {
+      color: theme.colors.accentContrast,
+      fontFamily: theme.fonts.bold,
+      fontSize: theme.fontSizes.sm,
+    },
+    shootoutDot: { borderRadius: 5, height: 10, marginVertical: 6, width: 10 },
+    sideLeft: {
+      alignItems: 'center',
+      flex: 1,
+      flexDirection: 'row',
+      gap: theme.spacing.sm,
+      justifyContent: 'flex-end',
+      paddingRight: 4,
+    },
+    sideRight: {
+      alignItems: 'center',
+      flex: 1,
+      flexDirection: 'row',
+      gap: theme.spacing.sm,
+      justifyContent: 'flex-start',
+      paddingLeft: 4,
+    },
+    subLine: { alignItems: 'center', flexDirection: 'row', gap: 3 },
+    textLeft: { textAlign: 'left' },
+    textRight: { textAlign: 'right' },
+    varCard: {
+      alignItems: 'center',
+      backgroundColor: withAlpha(theme.colors.info, 0.1),
+      borderColor: withAlpha(theme.colors.info, 0.28),
+      borderRadius: theme.radius.md,
+      borderWidth: 1,
+      gap: 3,
+      maxWidth: '86%',
+      paddingHorizontal: theme.spacing.md,
+      paddingVertical: theme.spacing.sm,
+    },
+    varChip: { height: 24, width: 24 },
+    varContainer: { alignItems: 'center', paddingVertical: theme.spacing.sm, width: '100%' },
+    varHeaderRow: { alignItems: 'center', flexDirection: 'row', gap: theme.spacing.xs },
+    varMinute: { color: theme.colors.textMuted, fontSize: theme.fontSizes.xs },
+    varSecondary: {
+      color: theme.colors.textSecondary,
+      fontSize: theme.fontSizes.xs,
+      textAlign: 'center',
+    },
+    varTitle: {
+      color: theme.colors.info,
+      fontFamily: theme.textVariants.label.fontFamily,
+      fontSize: theme.fontSizes.sm,
+    },
+  } as const;
+}
+
 // Esportazioni: EventRow è memoizzata per evitare re-render inutili nella lista eventi.
 export const EventRow = memo(Row);

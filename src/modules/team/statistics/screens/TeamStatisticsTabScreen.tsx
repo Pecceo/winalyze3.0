@@ -1,5 +1,5 @@
 // File: src/modules/team/statistics/screens/TeamStatisticsTabScreen.tsx
-// Descrizione: Schermo sottile della tab Team Statistics: compone filtri, tabella e heatmap.
+// Descrizione: Schermo sottile della tab Team Statistics: compone filtri, tabella e shotmap.
 // Responsabilità: Orchestrare i componenti presentazionali e delegare fetching/logic agli hooks.
 // Utilizzo: importato da route/schermo superiore per visualizzare le statistiche squadra.
 
@@ -10,7 +10,6 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 // Import helper/utilità
 import { useAppTheme } from '@/core/theme';
-import { getTeamStatsByLeague, type TeamStats, type ViewMode } from '@/modules/leagues/performance';
 import type { TeamCompetitionScope } from '@/modules/team/common/competitionScope';
 import { useTeamPerfOpen } from '@/modules/team/performance/useTeamPerfOpen';
 import { AppErrorState, QueryState } from '@/shared/ui/states';
@@ -20,11 +19,12 @@ import { FiltersToggle } from '../components/FiltersToggle';
 import { Heatmap } from '../components/Heatmap';
 import { LoadingState } from '../components/LoadingState';
 import { SegmentedToggle } from '../components/SegmentedToggle';
-import { StatsSummary } from '../components/StatsSummary';
 import { StatsTable } from '../components/StatsTable';
 import { useShotHeatmap } from '../hooks/useShotHeatmap';
 import { useTeamStatistics } from '../hooks/useTeamStatistics';
 import { registerTeamStatisticsI18n, ts } from '../i18n/register';
+import { getLeagueTeamStatistics } from '../services/getTeamStats';
+import { teamStatisticsKeys } from '../services/queryKeys';
 import type { ShotCoordinate, ShotHeatmapMode } from '../services/schemas';
 import { withAlpha } from '../utils/color';
 
@@ -125,12 +125,18 @@ export function TeamStatisticsTabScreen({ teamId, competitionScope }: TeamStatis
     theme.colors.textPrimary,
     theme.mode === 'dark' ? 0.28 : 0.22,
   );
-  const viewMode: ViewMode =
-    filter === 'home' ? 'casa' : filter === 'away' ? 'trasferta' : 'generale';
-  const { data: leagueStats, isLoading: leagueStatsLoading } = useQuery<TeamStats[]>({
-    queryKey: ['team', 'statistics', 'league', singleLeagueId ?? 'none', viewMode, scopeKey],
+  const viewMode = filter === 'home' ? 'casa' : filter === 'away' ? 'trasferta' : 'generale';
+  const singleSeasonId = singleCompetition?.seasonId ?? null;
+  const { data: leagueStats, isLoading: leagueStatsLoading } = useQuery({
+    queryKey: teamStatisticsKeys.leagueStats(
+      singleLeagueId ?? 'none',
+      singleSeasonId ?? 'any',
+      filter,
+    ),
     queryFn: () =>
-      singleLeagueId ? getTeamStatsByLeague(String(singleLeagueId), viewMode) : Promise.resolve([]),
+      singleLeagueId
+        ? getLeagueTeamStatistics(String(singleLeagueId), singleSeasonId, filter)
+        : Promise.resolve([]),
     enabled: Boolean(singleLeagueId),
     staleTime: 6 * 60 * 60 * 1000, // 6h
     gcTime: 24 * 60 * 60 * 1000, // 24h
@@ -242,12 +248,6 @@ export function TeamStatisticsTabScreen({ teamId, competitionScope }: TeamStatis
       paddingBottom: theme.spacing['6xl'],
     },
     sectionHeader: { marginBottom: theme.spacing.sm, marginTop: theme.spacing.lg },
-    title: {
-      color: theme.colors.textPrimary,
-      fontFamily: theme.fonts.bold,
-      fontSize: theme.fontSizes.xl,
-      marginBottom: theme.spacing.md,
-    },
   });
   const origins = useMemo(() => computeShotOrigins(rawShots), [rawShots]);
   const areas = useMemo(() => computeShotAreas(rawShots), [rawShots]);
@@ -326,9 +326,7 @@ export function TeamStatisticsTabScreen({ teamId, competitionScope }: TeamStatis
         showsVerticalScrollIndicator={false}
         testID="screen.team.statistics"
       >
-        <Text style={styles.title}>{ts('title', 'Statistiche Squadra')}</Text>
         <FiltersToggle value={filter} onChange={setFilter} />
-        <StatsSummary stats={data} />
         <StatsTable
           stats={data}
           teamId={teamId}
@@ -337,8 +335,8 @@ export function TeamStatisticsTabScreen({ teamId, competitionScope }: TeamStatis
         <View style={styles.sectionHeader}>
           <Text style={styles.heatmapTitle}>
             {heatmapMode === 'against'
-              ? ts('heatmap.titleAgainst', 'Heatmap Tiri Subiti')
-              : ts('heatmap.titleFor', 'Heatmap Tiri Effettuati')}
+              ? ts('heatmap.titleAgainst', 'Shotmap tiri subiti')
+              : ts('heatmap.titleFor', 'Shotmap tiri effettuati')}
           </Text>
           <HeatmapModeToggle value={heatmapMode} onChange={setHeatmapMode} />
         </View>
@@ -355,7 +353,7 @@ export function TeamStatisticsTabScreen({ teamId, competitionScope }: TeamStatis
               testID="team.statistics.heatmap.retry"
             >
               <Text style={styles.heatmapErrorText}>
-                {ts('heatmap.error', 'Heatmap non disponibile')}
+                {ts('heatmap.error', 'Shotmap non disponibile')}
               </Text>
               <Text style={styles.heatmapRetryText}>{ts('retry', 'Riprova')}</Text>
             </Pressable>

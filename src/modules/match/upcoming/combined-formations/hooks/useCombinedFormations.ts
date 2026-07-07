@@ -66,6 +66,8 @@ export function useCombinedFormations({
 
   const playerAggQuery = usePlayerAggregatesQuery(playerIds, {
     enabled: enabled && playerIds.length > 0,
+    leagueId: matchData?.league_id ?? null,
+    seasonId: matchData?.season_id ?? null,
   });
 
   const statsMap = useMemo<AggregatedPlayerStats>(

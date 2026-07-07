@@ -76,6 +76,8 @@ export function useFrequentLineupsQuery(
 
 type UsePlayerAggregatesOptions = {
   enabled?: boolean;
+  leagueId?: string | number | null;
+  seasonId?: string | number | null;
 };
 
 export function usePlayerAggregatesQuery(
@@ -86,9 +88,16 @@ export function usePlayerAggregatesQuery(
   const hash = ids.join(',');
 
   const query = useQuery<AggregatedPlayerStats, Error>({
-    queryKey: combinedPlayerAggKey(hash),
+    queryKey: combinedPlayerAggKey(hash, options?.leagueId ?? null, options?.seasonId ?? null),
     queryFn: async ({ signal }: { signal?: AbortSignal }) =>
-      fetchPlayerStatsAggregates(playerIds, signal),
+      fetchPlayerStatsAggregates(
+        playerIds,
+        {
+          leagueId: options?.leagueId ?? null,
+          seasonId: options?.seasonId ?? null,
+        },
+        signal,
+      ),
     staleTime: 60_000,
     gcTime: 5 * 60_000,
     retry: 1,
@@ -123,6 +132,7 @@ export function useCombinedLineupsQuery(
   options?: UseCombinedLineupsOptions,
 ) {
   const matchId = matchData?.id ?? null;
+  const seasonId = matchData?.season_id ?? null;
   const homeId = matchData?.home_team_id ?? null;
   const awayId = matchData?.away_team_id ?? null;
   const matchTeams =
@@ -135,6 +145,7 @@ export function useCombinedLineupsQuery(
       matchId ?? 'missing',
       homeId ?? 'missing',
       awayId ?? 'missing',
+      seasonId,
     ),
     enabled: Boolean(matchTeams) && (options?.enabled ?? true),
     queryFn: async ({ signal }: { signal?: AbortSignal }) => {
@@ -183,11 +194,12 @@ export function useCombinedLineupsQuery(
     if (source === 'frequent' && query.data?.normalized) {
       track('Match.PreMatch.Combined.FallbackToFrequent', {
         matchId,
+        seasonId,
         home: query.data.normalized.homePlayers.length,
         away: query.data.normalized.awayPlayers.length,
       });
     }
-  }, [matchId, query.data]);
+  }, [matchId, query.data, seasonId]);
 
   useEffect(() => {
     if (!query.error) return;
@@ -196,6 +208,7 @@ export function useCombinedLineupsQuery(
       matchId,
       homeId,
       awayId,
+      seasonId,
       error: errorMessage,
     };
     if (isExpectedCombinedError(errorMessage)) {
@@ -203,7 +216,7 @@ export function useCombinedLineupsQuery(
       return;
     }
     logger.error('Match.PreMatch.Combined.Fetch.Error', payload);
-  }, [awayId, homeId, matchId, query.error]);
+  }, [awayId, homeId, matchId, query.error, seasonId]);
 
   return query;
 }

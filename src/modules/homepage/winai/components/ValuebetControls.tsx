@@ -23,6 +23,7 @@ import type {
   WinAiLeagueFilter,
   WinAiOddsRangeFilter,
   WinAiTimeRangeFilter,
+  WinAiValueFilter,
   WinAiValuebetSort,
 } from '../services/valuebetFilters';
 
@@ -33,7 +34,7 @@ type Option<T extends string> = {
   timestamp?: number;
 };
 
-type FilterCategory = 'league' | 'odds' | 'time';
+type FilterCategory = 'league' | 'odds' | 'time' | 'value';
 type OpenMenu = 'filter' | 'sort' | null;
 
 type ValuebetControlsProps = {
@@ -48,8 +49,10 @@ type ValuebetControlsProps = {
   onReset: () => void;
   onSortChange: (value: WinAiValuebetSort) => void;
   onTimeRangeChange: (value: WinAiTimeRangeFilter) => void;
+  onValueChange: (value: WinAiValueFilter) => void;
   sort: WinAiValuebetSort;
   timeRange: WinAiTimeRangeFilter;
+  value: WinAiValueFilter;
 };
 
 const LOCALE_BY_LANGUAGE = {
@@ -142,8 +145,10 @@ export function ValuebetControls({
   onReset,
   onSortChange,
   onTimeRangeChange,
+  onValueChange,
   sort,
   timeRange,
+  value,
 }: ValuebetControlsProps): React.ReactElement {
   const theme = useAppTheme();
   const locale = useLocale();
@@ -167,16 +172,25 @@ export function ValuebetControls({
   const oddsOptions = useMemo<Option<WinAiOddsRangeFilter>[]>(
     () => [
       { key: 'all', label: hw('filter.odds.all', 'Tutte le quote') },
-      { key: 'lt_180', label: hw('filter.odds.lt_180', 'Fino a 1.79') },
-      { key: '180_220', label: hw('filter.odds.180_220', 'Da 1.80 a 2.20') },
-      { key: '220_300', label: hw('filter.odds.220_300', 'Da 2.21 a 2.99') },
-      { key: 'gte_300', label: hw('filter.odds.gte_300', 'Da 3.00 in su') },
+      { key: 'prudent', label: hw('filter.odds.prudent', 'Prudenti') },
+      { key: 'balanced', label: hw('filter.odds.balanced', 'Equilibrate') },
+      { key: 'risky', label: hw('filter.odds.risky', 'Rischiose') },
+    ],
+    [],
+  );
+
+  const valueOptions = useMemo<Option<WinAiValueFilter>[]>(
+    () => [
+      { key: 'all', label: hw('filter.value.all', 'Tutte') },
+      { key: 'top', label: hw('filter.value.top', 'Solo top') },
+      { key: 'good_up', label: hw('filter.value.good_up', 'Buon valore in su') },
     ],
     [],
   );
 
   const sortOptions = useMemo<Option<WinAiValuebetSort>[]>(
     () => [
+      { key: 'value_desc', label: hw('filter.sort.value_desc', 'Valore') },
       { key: 'kickoff_near', label: hw('filter.sort.kickoff_near', 'Più recenti') },
       { key: 'date_desc', label: hw('filter.sort.date_desc', 'Meno recenti') },
       { key: 'odd_desc', label: hw('filter.sort.odd_desc', 'Quota più alta') },
@@ -245,8 +259,13 @@ export function ValuebetControls({
           value:
             oddsOptions.find((option) => option.key === oddsRange)?.label ?? oddsOptions[0].label,
         },
+        value: {
+          label: hw('filter.value.label', 'Valore'),
+          value:
+            valueOptions.find((option) => option.key === value)?.label ?? valueOptions[0].label,
+        },
       }) satisfies Record<FilterCategory, { label: string; value: string }>,
-    [league, leagueOptions, oddsOptions, oddsRange, timeOptions, timeRange],
+    [league, leagueOptions, oddsOptions, oddsRange, timeOptions, timeRange, value, valueOptions],
   );
 
   const sortValue =
@@ -262,7 +281,7 @@ export function ValuebetControls({
         label: categoryMeta.league.label,
         options: leagueOptions,
         selectedKey: league,
-        onSelect: (value: string) => onLeagueChange(value),
+        onSelect: (key: string) => onLeagueChange(key),
       };
     }
 
@@ -271,7 +290,7 @@ export function ValuebetControls({
         label: categoryMeta.time.label,
         options: timeOptions,
         selectedKey: timeRange,
-        onSelect: (value: string) => onTimeRangeChange(value as WinAiTimeRangeFilter),
+        onSelect: (key: string) => onTimeRangeChange(key as WinAiTimeRangeFilter),
       };
     }
 
@@ -280,7 +299,16 @@ export function ValuebetControls({
         label: categoryMeta.odds.label,
         options: oddsOptions,
         selectedKey: oddsRange,
-        onSelect: (value: string) => onOddsRangeChange(value as WinAiOddsRangeFilter),
+        onSelect: (key: string) => onOddsRangeChange(key as WinAiOddsRangeFilter),
+      };
+    }
+
+    if (activeCategory === 'value') {
+      return {
+        label: categoryMeta.value.label,
+        options: valueOptions,
+        selectedKey: value,
+        onSelect: (key: string) => onValueChange(key as WinAiValueFilter),
       };
     }
 
@@ -295,8 +323,11 @@ export function ValuebetControls({
     onLeagueChange,
     onOddsRangeChange,
     onTimeRangeChange,
+    onValueChange,
     timeOptions,
     timeRange,
+    value,
+    valueOptions,
   ]);
 
   const styles = useMemo(
@@ -526,7 +557,7 @@ export function ValuebetControls({
                 </View>
               ) : null}
 
-              {(['league', 'time', 'odds'] as FilterCategory[]).map((category) => (
+              {(['league', 'time', 'odds', 'value'] as FilterCategory[]).map((category) => (
                 <Pressable
                   key={category}
                   accessibilityRole="button"

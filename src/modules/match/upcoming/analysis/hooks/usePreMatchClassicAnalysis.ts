@@ -45,6 +45,7 @@ export type UsePreMatchClassicAnalysisParams = {
   homeTeam: Team;
   awayTeam: Team;
   leagueId: string;
+  seasonId?: string | number | null;
   homeLeagueId?: string;
   awayLeagueId?: string;
 };
@@ -127,16 +128,18 @@ export function usePreMatchClassicAnalysis(params: UsePreMatchClassicAnalysisPar
     track('Match.PreMatch.Analysis.Classic.Opened' as EventName, {
       awayLeagueId,
       leagueId,
+      seasonId: params.seasonId ?? null,
       homeLeagueId,
       homeTeamId: homeTeam.id,
       awayTeamId: awayTeam.id,
     });
-  }, [awayLeagueId, awayTeam.id, homeLeagueId, homeTeam.id, leagueId]);
+  }, [awayLeagueId, awayTeam.id, homeLeagueId, homeTeam.id, leagueId, params.seasonId]);
 
   const { data, isLoading, isFetching, error, refetch } = useAnalysisMatchesQuery({
     homeTeamId: homeTeam.id,
     awayTeamId: awayTeam.id,
     leagueId,
+    seasonId: params.seasonId ?? null,
     homeLeagueId,
     awayLeagueId,
   });

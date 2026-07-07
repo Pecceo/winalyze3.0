@@ -17,10 +17,35 @@ jest.mock('@/src/core/logger/logger', () => ({
 }));
 
 function createSupabaseMock(data: unknown, error: unknown = null) {
-  const eq = jest.fn().mockResolvedValue({ data, error });
-  const select = jest.fn().mockReturnValue({ eq });
+  const eqCalls: Array<{ column: string; value: unknown }> = [];
+  const orderCalls: Array<{
+    column: string;
+    options: { ascending?: boolean; nullsFirst?: boolean } | undefined;
+  }> = [];
+  type Builder = {
+    eq: jest.Mock<Builder, [string, unknown]>;
+    order: jest.Mock<Builder, [string, { ascending?: boolean; nullsFirst?: boolean } | undefined]>;
+    select: jest.Mock<Builder, [string]>;
+    then: Promise<{ data: unknown; error: unknown }>['then'];
+  };
+  const builder = {} as Builder;
+  builder.select = jest.fn((_columns: string) => builder);
+  builder.order = jest.fn(
+    (column: string, options: { ascending?: boolean; nullsFirst?: boolean } | undefined) => {
+      orderCalls.push({ column, options });
+      return builder;
+    },
+  );
+  builder.eq = jest.fn((column: string, value: unknown) => {
+    eqCalls.push({ column, value });
+    return builder;
+  });
+  builder.then = Promise.resolve({ data, error }).then.bind(Promise.resolve({ data, error }));
+  const select = builder.select;
   const from = jest.fn().mockReturnValue({ select });
-  return { from } as unknown as Parameters<typeof getStandingsByLeague>[0]['client'];
+  return { from, __eqCalls: eqCalls, __orderCalls: orderCalls } as unknown as Parameters<
+    typeof getStandingsByLeague
+  >[0]['client'] & { __eqCalls: typeof eqCalls; __orderCalls: typeof orderCalls };
 }
 
 describe('getStandingsByLeague', () => {
@@ -59,6 +84,7 @@ describe('getStandingsByLeague', () => {
       {
         team_id: '1',
         league_id: 9,
+        position: 1,
         points: 10,
         played: 5,
         won: 3,
@@ -86,6 +112,7 @@ describe('getStandingsByLeague', () => {
 
     expect(result).toHaveLength(1);
     expect(result[0]?.goalDifference).toBe(4);
+    expect(result[0]?.position).toBe(1);
     expect(result[0]?.standing_rule_type_id).toBe(180);
 
     const invalidEvents = (track as jest.Mock).mock.calls.filter(
@@ -108,6 +135,41 @@ describe('getStandingsByLeague', () => {
       'Leagues.Standings.Fetch.Empty',
       expect.objectContaining({ leagueId: '10' }),
     );
+  });
+
+  it('filters standings by season when seasonId is provided', async () => {
+    const client = createSupabaseMock([
+      {
+        team_id: '1',
+        league_id: 82,
+        season_id: 25646,
+        position: 1,
+        points: 10,
+        played: 5,
+        won: 3,
+        draw: 1,
+        lost: 1,
+        goals_for: 8,
+        goals_against: 4,
+        team: { id: '1', name: 'Bayern Monaco', logo: null },
+      },
+    ]);
+
+    const result = await getStandingsByLeague({ leagueId: '82', seasonId: 25646, client });
+
+    expect(result).toHaveLength(1);
+    expect(result[0]?.season_id).toBe('25646');
+    expect(result[0]?.position).toBe(1);
+    expect(client.from('standings').select).toHaveBeenCalledWith(
+      expect.stringContaining('position'),
+    );
+    expect(client.__orderCalls).toEqual([
+      { column: 'position', options: { ascending: true, nullsFirst: false } },
+    ]);
+    expect(client.__eqCalls).toEqual([
+      { column: 'league_id', value: 82 },
+      { column: 'season_id', value: 25646 },
+    ]);
   });
 
   it('maps supabase errors to user-friendly message and tracking', async () => {
@@ -193,8 +255,13 @@ describe('getStandingsByLeague', () => {
 
   it('propagates abort errors without tracking', async () => {
     const abortErr = new DOMException('Aborted', 'AbortError');
-    const eq = jest.fn().mockRejectedValue(abortErr);
-    const select = jest.fn().mockReturnValue({ eq });
+    const builder = {
+      eq: jest.fn(),
+      order: jest.fn(),
+    };
+    builder.eq.mockReturnValue(builder);
+    builder.order.mockRejectedValue(abortErr);
+    const select = jest.fn().mockReturnValue(builder);
     const from = jest.fn().mockReturnValue({ select });
     const client = { from } as unknown as NonNullable<
       Parameters<typeof getStandingsByLeague>[0]['client']
@@ -209,8 +276,13 @@ describe('getStandingsByLeague', () => {
   });
 
   it('classifies unexpected network errors', async () => {
-    const eq = jest.fn().mockRejectedValue(new Error('network timeout'));
-    const select = jest.fn().mockReturnValue({ eq });
+    const builder = {
+      eq: jest.fn(),
+      order: jest.fn(),
+    };
+    builder.eq.mockReturnValue(builder);
+    builder.order.mockRejectedValue(new Error('network timeout'));
+    const select = jest.fn().mockReturnValue(builder);
     const from = jest.fn().mockReturnValue({ select });
     const client = { from } as unknown as NonNullable<
       Parameters<typeof getStandingsByLeague>[0]['client']
@@ -227,8 +299,13 @@ describe('getStandingsByLeague', () => {
   });
 
   it('classifies unexpected non-network errors', async () => {
-    const eq = jest.fn().mockRejectedValue(new Error('boom'));
-    const select = jest.fn().mockReturnValue({ eq });
+    const builder = {
+      eq: jest.fn(),
+      order: jest.fn(),
+    };
+    builder.eq.mockReturnValue(builder);
+    builder.order.mockRejectedValue(new Error('boom'));
+    const select = jest.fn().mockReturnValue(builder);
     const from = jest.fn().mockReturnValue({ select });
     const client = { from } as unknown as NonNullable<
       Parameters<typeof getStandingsByLeague>[0]['client']

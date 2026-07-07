@@ -2,7 +2,7 @@ import type { TeamCompetitionScope } from '@/modules/team/common/competitionScop
 import { getTeamStats } from '@/modules/team/statistics/services/getTeamStats';
 
 type MockState = {
-  eqCalls: Array<[string, number]>;
+  eqCalls: Array<[string, number | string]>;
   inCalls: Array<[string, number[]]>;
 };
 
@@ -11,7 +11,7 @@ function createMockClient(rows: unknown[]) {
 
   type QueryMock = {
     select: jest.Mock<QueryMock, []>;
-    eq: jest.Mock<QueryMock, [string, number]>;
+    eq: jest.Mock<QueryMock, [string, number | string]>;
     in: jest.Mock<QueryMock, [string, number[]]>;
     then: (
       resolve: (value: { data: unknown[]; error: null }) => unknown,
@@ -21,7 +21,7 @@ function createMockClient(rows: unknown[]) {
 
   const query: QueryMock = {
     select: jest.fn(() => query),
-    eq: jest.fn((column: string, value: number) => {
+    eq: jest.fn((column: string, value: number | string) => {
       state.eqCalls.push([column, value]);
       return query;
     }),
@@ -50,6 +50,9 @@ describe('getTeamStats', () => {
         matches_played: 2,
         avg_possession: 50,
         avg_shots_for: 10,
+        avg_shots_against: 8,
+        avg_goals_for: 1,
+        avg_goals_against: 0.5,
       },
       {
         league_id: 2,
@@ -57,6 +60,9 @@ describe('getTeamStats', () => {
         matches_played: 8,
         avg_possession: 70,
         avg_shots_for: 14,
+        avg_shots_against: 10,
+        avg_goals_for: 3,
+        avg_goals_against: 1.5,
       },
     ]);
     const scope: TeamCompetitionScope = {
@@ -76,6 +82,8 @@ describe('getTeamStats', () => {
         avg_shots_for: 13.2, // (10*2 + 14*8) / 10
       }),
     );
+    expect(res?.shot_differential).toBeCloseTo(3.6);
+    expect(res?.shot_conversion_for_pct).toBeCloseTo(19.6969);
     expect(state.inCalls).toContainEqual(['league_id', [1, 2]]);
   });
 

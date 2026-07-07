@@ -70,6 +70,7 @@ export type StatisticsCompareViewProps = {
   homeTeamId: string;
   awayTeamId: string;
   leagueId: string;
+  seasonId?: string | number | null;
   homeTeam: TeamInfo;
   awayTeam: TeamInfo;
   showClassicFallbackNotice?: boolean;
@@ -276,7 +277,7 @@ export function StatisticsCompareView(props: StatisticsCompareViewProps) {
     analyticsEvent: 'Match.PreMatch.Compare.Perf.Open',
     loading,
     metrics: perfMetrics,
-    resetKey: `${props.homeTeamId}:${props.awayTeamId}:${props.leagueId}:statistics`,
+    resetKey: `${props.homeTeamId}:${props.awayTeamId}:${props.leagueId}:${props.seasonId ?? 'season:unknown'}:statistics`,
     scope: 'match.upcoming.compare',
     status: perfStatus,
   });

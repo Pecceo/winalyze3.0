@@ -38,6 +38,8 @@ export type AggregatedPlayerStats = Record<
 export type CombinedFormationsParams = {
   matchData: {
     id: string | number;
+    league_id?: string | number | null;
+    season_id?: string | number | null;
     home_team_id: string | number;
     away_team_id: string | number;
     status?: string;

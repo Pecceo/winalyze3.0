@@ -105,11 +105,17 @@ describe('PerformanceScreen', () => {
   afterEach(() => jest.restoreAllMocks());
 
   it('toggles view mode e gestisce selezione/reset senza navigazione', async () => {
+    const fetchSpy = jest.spyOn(queries, 'getTeamStatsByLeague');
     const { getByText, getByTestId, queryByText, queryByTestId } = render(
-      wrapper(<PerformanceScreen leagueId="l1" />),
+      wrapper(<PerformanceScreen leagueId="l1" seasonId={25646} />),
     );
 
     await waitFor(() => expect(getByTestId('first-col')).toBeTruthy());
+    expect(fetchSpy).toHaveBeenCalledWith(
+      'l1',
+      'generale',
+      expect.objectContaining({ seasonId: 25646 }),
+    );
     expect(queryByTestId('performance-refresh-indicator')).toBeNull();
 
     fireEvent.press(getByText('CASA'));

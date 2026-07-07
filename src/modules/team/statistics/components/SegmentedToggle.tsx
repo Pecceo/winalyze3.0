@@ -3,10 +3,11 @@
 // Responsabilità: UI selezione + accessibilità; usato da FiltersToggle e dal toggle heatmap.
 // Utilizzo: <SegmentedToggle value={v} onChange={set} options={[{value,label}]} />
 
-import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useMemo } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import type { TextStyle, ViewStyle } from 'react-native';
 
-import { useAppTheme } from '@/core/theme';
+import { Text, useAppTheme } from '@/core/theme';
 
 export type SegmentedOption<T extends string> = { value: T; label: string };
 
@@ -20,26 +21,45 @@ export function SegmentedToggle<T extends string>({
   options: SegmentedOption<T>[];
 }) {
   const theme = useAppTheme();
-  const styles = StyleSheet.create({
-    label: {
-      color: theme.colors.textSecondary,
-      fontFamily: theme.fonts.semibold,
-      fontSize: theme.fontSizes.sm,
-      letterSpacing: 0.4,
-    },
-    labelActive: { color: theme.colors.accentContrast },
-    pill: {
-      alignItems: 'center',
-      backgroundColor: theme.colors.surfaceElevated,
-      borderRadius: theme.radius.pill,
-      flex: 1,
-      justifyContent: 'center',
-      paddingHorizontal: theme.spacing.sm,
-      paddingVertical: theme.spacing.xs + 2,
-    },
-    pillActive: { backgroundColor: theme.colors.accent },
-    root: { alignSelf: 'stretch', flexDirection: 'row', gap: theme.spacing.sm, width: '100%' },
-  });
+  const styles = useMemo(() => {
+    const next: {
+      label: TextStyle;
+      labelActive: TextStyle;
+      root: ViewStyle;
+      segment: ViewStyle;
+      segmentActive: ViewStyle;
+    } = {
+      label: {
+        color: theme.colors.textSecondary,
+        fontFamily: theme.fonts.semibold,
+        fontSize: theme.fontSizes.xs,
+        letterSpacing: 0.6,
+      },
+      labelActive: { color: theme.colors.accentContrast },
+      root: {
+        alignSelf: 'stretch',
+        backgroundColor: theme.colors.surfaceAlt,
+        borderColor: theme.colors.border,
+        borderRadius: theme.radius.pill,
+        borderWidth: StyleSheet.hairlineWidth,
+        flexDirection: 'row',
+        marginBottom: theme.spacing.md,
+        padding: 3,
+        width: '100%',
+      },
+      segment: {
+        alignItems: 'center',
+        borderRadius: theme.radius.pill,
+        flex: 1,
+        justifyContent: 'center',
+        paddingHorizontal: theme.spacing.sm,
+        paddingVertical: theme.spacing.sm,
+      },
+      segmentActive: { backgroundColor: theme.colors.accent },
+    };
+
+    return next;
+  }, [theme]);
 
   return (
     <View style={styles.root}>
@@ -52,7 +72,7 @@ export function SegmentedToggle<T extends string>({
             accessibilityState={{ selected }}
             accessibilityLabel={option.label}
             onPress={() => onChange(option.value)}
-            style={[styles.pill, selected ? styles.pillActive : null]}
+            style={[styles.segment, selected ? styles.segmentActive : null]}
           >
             <Text style={[styles.label, selected ? styles.labelActive : null]} numberOfLines={1}>
               {option.label.toUpperCase()}

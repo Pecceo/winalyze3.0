@@ -22,6 +22,7 @@ export type PreMatchAnalysisScreenProps = {
   homeTeam: Team;
   awayTeam: Team;
   leagueId: string;
+  seasonId?: string | number | null;
   homeLeagueId?: string;
   awayLeagueId?: string;
   marketFamily?: MarketFamily;
@@ -35,6 +36,7 @@ export function PreMatchAnalysisScreen(props: PreMatchAnalysisScreenProps) {
     homeTeam: props.homeTeam,
     awayTeam: props.awayTeam,
     leagueId: props.leagueId,
+    seasonId: props.seasonId ?? null,
     ...(props.homeLeagueId ? { homeLeagueId: props.homeLeagueId } : {}),
     ...(props.awayLeagueId ? { awayLeagueId: props.awayLeagueId } : {}),
   };

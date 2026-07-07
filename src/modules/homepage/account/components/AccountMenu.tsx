@@ -20,6 +20,7 @@ import { useAppTheme } from '@/core/theme';
 
 import { COPY } from '../constants';
 import type { AccountMenuItem } from '../types';
+import { withAlpha } from '../utils/color';
 
 const ACCOUNT_MENU_TEST_IDS: Partial<Record<AccountMenuItem['id'], string>> = {
   'backup-codes': 'account.menu.backup-codes',
@@ -36,9 +37,9 @@ export function AccountMenu({ items }: { items: AccountMenuItem[] }): React.JSX.
     const next: {
       container: ViewStyle;
       divider: ViewStyle;
+      iconChip: ViewStyle;
       inner: ViewStyle;
       row: ViewStyle;
-      rowIcon: ViewStyle;
       dangerTitle: TextStyle;
       subtitle: TextStyle;
       title: TextStyle;
@@ -51,9 +52,16 @@ export function AccountMenu({ items }: { items: AccountMenuItem[] }): React.JSX.
       },
       dangerTitle: { color: theme.colors.danger },
       divider: { backgroundColor: theme.colors.border, height: StyleSheet.hairlineWidth },
+      iconChip: {
+        alignItems: 'center',
+        borderRadius: theme.radius.md,
+        height: theme.spacing['3xl'],
+        justifyContent: 'center',
+        marginRight: theme.spacing.md,
+        width: theme.spacing['3xl'],
+      },
       inner: { borderRadius: theme.radius.lg, overflow: 'hidden' },
       row: { paddingHorizontal: theme.spacing.xl, paddingVertical: theme.spacing.lg },
-      rowIcon: { marginRight: theme.spacing.md },
       subtitle: { color: theme.colors.textSecondary, fontSize: theme.fontSizes.md },
       title: { color: theme.colors.textPrimary, fontSize: theme.fontSizes.lg, fontWeight: '600' },
     };
@@ -83,12 +91,23 @@ export function AccountMenu({ items }: { items: AccountMenuItem[] }): React.JSX.
                 descriptionStyle={styles.subtitle}
                 style={styles.row}
                 left={() => (
-                  <RowIcon
-                    id={it.id}
-                    color={isDeleteAccount ? theme.colors.danger : theme.colors.textSecondary}
-                    size={iconSize}
-                    style={styles.rowIcon}
-                  />
+                  <View
+                    style={[
+                      styles.iconChip,
+                      {
+                        backgroundColor: withAlpha(
+                          isDeleteAccount ? theme.colors.danger : theme.colors.textSecondary,
+                          0.14,
+                        ),
+                      },
+                    ]}
+                  >
+                    <RowIcon
+                      id={it.id}
+                      color={isDeleteAccount ? theme.colors.danger : theme.colors.textSecondary}
+                      size={iconSize}
+                    />
+                  </View>
                 )}
                 right={() => <ChevronRight size={iconSize} color={theme.colors.textSecondary} />}
               />
@@ -149,7 +168,7 @@ function RowIcon({
   id: AccountMenuItem['id'];
   color: string;
   size: number;
-  style: ViewStyle;
+  style?: ViewStyle;
 }) {
   switch (id) {
     case 'profile':

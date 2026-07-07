@@ -13,6 +13,7 @@ import { AppEmptyState } from '@/shared/ui/states';
 export default function LeagueQuotesRoute() {
   const league = useLeagueContext();
   const leagueId = league?.leagueId;
+  const seasonId = league?.leagueData?.season ?? null;
   const auth = useSupabaseAuth();
   const theme = useAppTheme();
   const isAuthReady = !auth.loading;
@@ -44,7 +45,7 @@ export default function LeagueQuotesRoute() {
             />
           </View>
         ) : (
-          <QuotesScreen leagueId={leagueId} />
+          <QuotesScreen leagueId={leagueId} seasonId={seasonId} />
         )
       ) : (
         <View style={styles.center}>

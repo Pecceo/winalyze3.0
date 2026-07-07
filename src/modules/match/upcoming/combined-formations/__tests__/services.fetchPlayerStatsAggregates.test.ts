@@ -29,9 +29,15 @@ type AggClientInput = {
   rpcThrows?: unknown;
   tableData?: Record<string, unknown[]>;
   tableErrors?: Record<string, unknown>;
+  eqCalls?: Array<{ table: string; column: string; value: number }>;
 };
 
 function makeAggClient(input: AggClientInput) {
+  type TableQueryMock = {
+    eq: jest.Mock<TableQueryMock, [string, number]>;
+    abortSignal: jest.Mock<Promise<{ data: unknown[]; error: unknown }>, [AbortSignal]>;
+  };
+
   return {
     rpc: jest.fn(() => ({
       abortSignal: jest.fn(async () => {
@@ -41,12 +47,18 @@ function makeAggClient(input: AggClientInput) {
     })),
     from: jest.fn((table: string) => ({
       select: jest.fn(() => ({
-        in: jest.fn(() => ({
-          abortSignal: jest.fn(async () => ({
+        in: jest.fn(() => {
+          const chain = {} as TableQueryMock;
+          chain.eq = jest.fn((column: string, value: number) => {
+            input.eqCalls?.push({ table, column, value });
+            return chain;
+          });
+          chain.abortSignal = jest.fn(async (_signal: AbortSignal) => ({
             data: input.tableData?.[table] ?? [],
             error: input.tableErrors?.[table] ?? null,
-          })),
-        })),
+          }));
+          return chain;
+        }),
       })),
     })),
   };
@@ -117,6 +129,36 @@ describe('fetchPlayerStatsAggregates', () => {
       'Match.PreMatch.Combined.Aggregates.SingleCall.Fallback',
       expect.any(Object),
     );
+  });
+
+  test('scopes fallback table queries to league and season without calling unscoped rpc', async () => {
+    const eqCalls: Array<{ table: string; column: string; value: number }> = [];
+    const client = makeAggClient({
+      eqCalls,
+      tableData: {
+        player_home_stats: [{ player_id: 1, fouls_avg: 2, fouls_drawn_avg: 3, tackles_avg: 4 }],
+      },
+    });
+
+    const out = await fetchPlayerStatsAggregates(
+      [1],
+      { leagueId: 390, seasonId: 2026 },
+      undefined,
+      client as never,
+    );
+
+    expect(client.rpc).not.toHaveBeenCalled();
+    expect(out[1]).toEqual(expect.objectContaining({ home_fouls_avg: 2 }));
+    expect(eqCalls).toEqual([
+      { table: 'player_home_stats', column: 'league_id', value: 390 },
+      { table: 'player_home_stats', column: 'season_id', value: 2026 },
+      { table: 'player_away_stats', column: 'league_id', value: 390 },
+      { table: 'player_away_stats', column: 'season_id', value: 2026 },
+      { table: 'player_home_stats_per90', column: 'league_id', value: 390 },
+      { table: 'player_home_stats_per90', column: 'season_id', value: 2026 },
+      { table: 'player_away_stats_per90', column: 'league_id', value: 390 },
+      { table: 'player_away_stats_per90', column: 'season_id', value: 2026 },
+    ]);
   });
 
   test('ignores soft table errors and returns partial map', async () => {

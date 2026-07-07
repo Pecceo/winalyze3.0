@@ -23,6 +23,9 @@ const CompetitionOptionSchema = z.object({
   seasonName: NullableTextSchema,
   subType: NullableTextSchema,
   leaguePosition: z.number().nullable().optional(),
+  isCurrentSeason: z.boolean().nullable().optional(),
+  startingAt: NullableTextSchema,
+  endingAt: NullableTextSchema,
 });
 
 const CompetitionOptionsSchema = z.preprocess(
@@ -141,6 +144,7 @@ export const MatchHeaderMatchSchema = z.object({
   status: z.string(),
   date: z.string().nullable(),
   league_id: z.number().nullable(),
+  season_id: z.number().nullable().optional(),
   home_team_id: z.number().nullable(),
   away_team_id: z.number().nullable(),
   referee_id: z.number().nullable().optional(),

@@ -24,10 +24,11 @@ import type { RefereeViewMode } from '../types';
 
 export type RefereeScreenProps = {
   leagueId: string;
+  seasonId?: string | number | null;
   leagueName?: string | null;
 };
 
-export function RefereeScreen({ leagueId, leagueName }: RefereeScreenProps) {
+export function RefereeScreen({ leagueId, seasonId = null, leagueName }: RefereeScreenProps) {
   const theme = useAppTheme();
   registerRefereeI18n();
   const [viewMode, setViewMode] = useState<RefereeViewMode>('discipline');
@@ -45,7 +46,7 @@ export function RefereeScreen({ leagueId, leagueName }: RefereeScreenProps) {
     errorMessage,
     emptyMessage,
     refetch,
-  } = useReferees(leagueId, viewMode);
+  } = useReferees(leagueId, viewMode, seasonId);
   const ui = StyleSheet.create({
     container: {
       backgroundColor: theme.colors.transparent,
@@ -65,8 +66,8 @@ export function RefereeScreen({ leagueId, leagueName }: RefereeScreenProps) {
 
   useEffect(() => {
     if (!enabled) return;
-    track('Leagues.Referee.Opened', { leagueId });
-  }, [enabled, leagueId]);
+    track('Leagues.Referee.Opened', { leagueId, seasonId });
+  }, [enabled, leagueId, seasonId]);
 
   const refereePerf = useMemo(() => {
     const resultsRefereesCount =
@@ -86,11 +87,20 @@ export function RefereeScreen({ leagueId, leagueName }: RefereeScreenProps) {
         hasAverages: Boolean(averages),
         refereesCount: sortedReferees.length,
         resultsRefereesCount,
+        seasonId,
         viewMode,
       },
       status,
     } as const;
-  }, [averages, enabled, errorMessage, resultsByReferee, sortedReferees.length, viewMode]);
+  }, [
+    averages,
+    enabled,
+    errorMessage,
+    resultsByReferee,
+    seasonId,
+    sortedReferees.length,
+    viewMode,
+  ]);
 
   useLeaguePerfOpen({
     analyticsEvent: 'Leagues.Referee.Perf.Open',

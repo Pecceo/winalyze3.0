@@ -84,9 +84,10 @@ describe('RefereeScreen', () => {
 
   it('mostra tabella e consente sorting per partite', async () => {
     const { getByTestId, getAllByTestId, getByText } = renderWithTheme(
-      <RefereeScreen leagueId="l1" />,
+      <RefereeScreen leagueId="l1" seasonId={25646} />,
     );
 
+    expect(mockUseReferees).toHaveBeenCalledWith('l1', 'discipline', 25646);
     const rows = getAllByTestId(/referee-row-/);
     expect(getByTestId('referee-table')).toBeTruthy();
     expect(rows[0]!.props.testID).toBe('referee-row-r1');

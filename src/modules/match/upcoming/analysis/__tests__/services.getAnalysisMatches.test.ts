@@ -79,7 +79,7 @@ describe('getAnalysisMatches', () => {
     });
   });
 
-  test('scopes each team query to its league', async () => {
+  test('scopes each team query to its league and season', async () => {
     const data: AnyRecord[] = [makeFixture({ id: 1, league_id: 99 })];
     const eqCalls: Array<[string, unknown]> = [];
 
@@ -116,6 +116,7 @@ describe('getAnalysisMatches', () => {
         homeTeamId: '10',
         awayTeamId: '20',
         leagueId: '99',
+        seasonId: 2026,
         homeLeagueId: '99',
         awayLeagueId: '101',
       });
@@ -124,8 +125,10 @@ describe('getAnalysisMatches', () => {
     expect(eqCalls).toEqual([
       ['status', 'FT'],
       ['league_id', 99],
+      ['season_id', 2026],
       ['status', 'FT'],
       ['league_id', 101],
+      ['season_id', 2026],
     ]);
   });
 

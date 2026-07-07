@@ -22,6 +22,7 @@ export type UsePreMatchAnalysisParams = {
   homeTeam: Team;
   awayTeam: Team;
   leagueId: string;
+  seasonId?: string | number | null;
   homeLeagueId?: string;
   awayLeagueId?: string;
 };
@@ -70,11 +71,12 @@ export function usePreMatchAnalysis(params: UsePreMatchAnalysisParams) {
     track('Match.PreMatch.Analysis.Opened' as EventName, {
       awayLeagueId,
       leagueId,
+      seasonId: params.seasonId ?? null,
       homeLeagueId,
       homeTeamId: homeTeam.id,
       awayTeamId: awayTeam.id,
     });
-  }, [awayLeagueId, awayTeam.id, homeLeagueId, homeTeam.id, leagueId]);
+  }, [awayLeagueId, awayTeam.id, homeLeagueId, homeTeam.id, leagueId, params.seasonId]);
 
   // Fetch
   const [page, setPage] = useState<number>(1);
@@ -82,6 +84,7 @@ export function usePreMatchAnalysis(params: UsePreMatchAnalysisParams) {
     homeTeamId: homeTeam.id,
     awayTeamId: awayTeam.id,
     leagueId,
+    seasonId: params.seasonId ?? null,
     homeLeagueId,
     awayLeagueId,
     page,

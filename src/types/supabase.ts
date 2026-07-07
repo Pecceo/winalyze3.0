@@ -3902,8 +3902,10 @@ export type Database = {
           avg_yellow_cards_home: number | null;
           avg_yellow_cards_per_match: number | null;
           created_at: string | null;
+          league_id: number;
           matches_count: number;
           referee_id: number;
+          season_id: number;
           updated_at: string | null;
         };
         Insert: {
@@ -3917,8 +3919,10 @@ export type Database = {
           avg_yellow_cards_home?: number | null;
           avg_yellow_cards_per_match?: number | null;
           created_at?: string | null;
+          league_id: number;
           matches_count?: number;
           referee_id: number;
+          season_id: number;
           updated_at?: string | null;
         };
         Update: {
@@ -3932,8 +3936,10 @@ export type Database = {
           avg_yellow_cards_home?: number | null;
           avg_yellow_cards_per_match?: number | null;
           created_at?: string | null;
+          league_id?: number;
           matches_count?: number;
           referee_id?: number;
+          season_id?: number;
           updated_at?: string | null;
         };
         Relationships: [
@@ -4177,6 +4183,7 @@ export type Database = {
           league_id: number | null;
           lost: number | null;
           played: number | null;
+          position: number | null;
           points: number | null;
           season_id: number | null;
           team_id: number | null;
@@ -4193,6 +4200,7 @@ export type Database = {
           league_id?: number | null;
           lost?: number | null;
           played?: number | null;
+          position?: number | null;
           points?: number | null;
           season_id?: number | null;
           team_id?: number | null;
@@ -4209,6 +4217,7 @@ export type Database = {
           league_id?: number | null;
           lost?: number | null;
           played?: number | null;
+          position?: number | null;
           points?: number | null;
           season_id?: number | null;
           team_id?: number | null;
@@ -6091,6 +6100,7 @@ export type Database = {
           p_league_ids?: number[] | null;
           p_player_id: number;
           p_scope_mode?: string;
+          p_scope_pairs?: Json | null;
           p_single_league_id?: number | null;
           p_single_season_id?: number | null;
         };
@@ -6109,6 +6119,7 @@ export type Database = {
           p_limit_count?: number | null;
           p_player_id: number;
           p_season_id?: number | null;
+          p_scope_pairs?: Json | null;
           p_team_id: number;
         };
         Returns: {
@@ -6209,7 +6220,7 @@ export type Database = {
         }[];
       };
       referee_results_by_league: {
-        Args: { league_id: number };
+        Args: { league_id: number; season_id?: number | null };
         Returns: {
           away_win_count: number;
           away_win_pct: number;
@@ -6226,7 +6237,7 @@ export type Database = {
         }[];
       };
       referees_by_league: {
-        Args: { league_id: number };
+        Args: { league_id: number; season_id?: number | null };
         Returns: {
           common_name: string | null;
           country_id: number | null;
@@ -6260,7 +6271,11 @@ export type Database = {
         }[];
       };
       get_league_open_fixtures_with_odds: {
-        Args: { p_league_id: number; p_limit_count?: number | null };
+        Args: {
+          p_league_id: number;
+          p_limit_count?: number | null;
+          p_season_id?: number | null;
+        };
         Returns: {
           away_team_id: number | null;
           away_team_logo: string | null;
@@ -6272,6 +6287,7 @@ export type Database = {
           id: number;
           league_id: number;
           round: string | null;
+          season_id: number | null;
           status: string | null;
         }[];
       };
@@ -6279,6 +6295,7 @@ export type Database = {
         Args: {
           p_league_id: number;
           p_mode?: string;
+          p_season_id?: number | null;
           p_selected_round?: string | null;
           p_window_end?: string | null;
           p_window_start?: string | null;
@@ -6291,7 +6308,7 @@ export type Database = {
         }[];
       };
       get_league_team_cross_averages: {
-        Args: { p_league_id: number };
+        Args: { p_league_id: number; p_season_id?: number | null };
         Returns: {
           crosses_avg: number;
           sample_matches: number;

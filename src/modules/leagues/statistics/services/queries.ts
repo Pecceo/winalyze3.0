@@ -37,6 +37,7 @@ type RpcResponse = { data?: unknown; error?: unknown };
 type RpcRequest<T> = PromiseLike<T> & {
   abortSignal?: (signal: AbortSignal) => RpcRequest<T>;
 };
+type SeasonIdInput = string | number | null | undefined;
 
 export type StatisticsTeamMini = {
   id: string;
@@ -64,6 +65,7 @@ export type StatisticsPerformanceTeamStats = {
   avg_tackles_for: number;
   avg_yellow_cards_for: number;
   league_id: string;
+  season_id: string | null;
   team: StatisticsTeamMini | null;
   team_id: string;
 };
@@ -78,6 +80,7 @@ export type StatisticsStanding = {
   lost: number;
   played: number;
   points: number;
+  season_id: string | null;
   team: StatisticsTeamMini | null;
   team_id: string;
   won: number;
@@ -97,6 +100,12 @@ function toFiniteNumber(value: unknown): number | null {
   if (value === null || value === undefined || value === '') return null;
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : null;
+}
+
+function toOptionalSeasonNumber(seasonId: SeasonIdInput): number | null {
+  if (seasonId === undefined || seasonId === null || seasonId === '') return null;
+  const parsed = Number(seasonId);
+  return Number.isFinite(parsed) ? parsed : Number.NaN;
 }
 
 function isAbortError(error: unknown): boolean {
@@ -218,26 +227,28 @@ function normalizePlayerStatList(field: CategoryField, mapped: PlayerStat[]): Pl
 
 export async function fetchTeamPerformanceByLeague(params: {
   leagueId: string;
+  seasonId?: SeasonIdInput;
   signal?: AbortSignal;
   client?: SupabaseClientType;
 }): Promise<StatisticsPerformanceTeamStats[]> {
-  const { leagueId, signal, client } = params;
+  const { leagueId, seasonId, signal, client } = params;
 
   if (signal?.aborted) return [];
 
   const supabase = getClientOrThrow(client);
   const leagueIdNum = Number(leagueId);
+  const seasonIdNum = toOptionalSeasonNumber(seasonId);
 
-  if (!Number.isFinite(leagueIdNum)) return [];
+  if (!Number.isFinite(leagueIdNum) || Number.isNaN(seasonIdNum)) return [];
 
   try {
-    const query = withAbortSignal(
-      supabase
-        .from('team_general_stats')
-        .select(
-          `
+    let query = supabase
+      .from('team_general_stats')
+      .select(
+        `
           team_id,
           league_id,
+          season_id,
           avg_shots_for,
           avg_shots_on_target_for,
           avg_corners_for,
@@ -247,10 +258,12 @@ export async function fetchTeamPerformanceByLeague(params: {
           avg_red_cards_for,
           team:teams(id, name, logo)
         `,
-        )
-        .eq('league_id', leagueIdNum),
-      signal,
-    );
+      )
+      .eq('league_id', leagueIdNum);
+    if (seasonIdNum !== null) {
+      query = query.eq('season_id', seasonIdNum);
+    }
+    query = withAbortSignal(query, signal);
     const { data, error } = await query;
 
     if (signal?.aborted) return [];
@@ -279,6 +292,8 @@ export async function fetchTeamPerformanceByLeague(params: {
             row.league_id !== undefined && row.league_id !== null
               ? String(row.league_id)
               : String(leagueIdNum),
+          season_id:
+            row.season_id !== undefined && row.season_id !== null ? String(row.season_id) : null,
           team: normalizedTeam,
           team_id: teamId,
         } satisfies StatisticsPerformanceTeamStats;
@@ -295,26 +310,28 @@ export async function fetchTeamPerformanceByLeague(params: {
 
 export async function fetchStandingsByLeague(params: {
   leagueId: string;
+  seasonId?: SeasonIdInput;
   signal?: AbortSignal;
   client?: SupabaseClientType;
 }): Promise<StatisticsStanding[]> {
-  const { leagueId, signal, client } = params;
+  const { leagueId, seasonId, signal, client } = params;
 
   if (signal?.aborted) return [];
 
   const supabase = getClientOrThrow(client);
   const leagueIdNum = Number(leagueId);
+  const seasonIdNum = toOptionalSeasonNumber(seasonId);
 
-  if (!Number.isFinite(leagueIdNum)) return [];
+  if (!Number.isFinite(leagueIdNum) || Number.isNaN(seasonIdNum)) return [];
 
   try {
-    const query = withAbortSignal(
-      supabase
-        .from('standings')
-        .select(
-          `
+    let query = supabase
+      .from('standings')
+      .select(
+        `
           team_id,
           league_id,
+          season_id,
           points,
           played,
           won,
@@ -325,10 +342,12 @@ export async function fetchStandingsByLeague(params: {
           form,
           team:teams(id, name, logo)
         `,
-        )
-        .eq('league_id', leagueIdNum),
-      signal,
-    );
+      )
+      .eq('league_id', leagueIdNum);
+    if (seasonIdNum !== null) {
+      query = query.eq('season_id', seasonIdNum);
+    }
+    query = withAbortSignal(query, signal);
     const { data, error } = await query;
 
     if (signal?.aborted) return [];
@@ -359,6 +378,8 @@ export async function fetchStandingsByLeague(params: {
           lost: toSafeNumber(row.lost),
           played: toSafeNumber(row.played),
           points: toSafeNumber(row.points),
+          season_id:
+            row.season_id !== undefined && row.season_id !== null ? String(row.season_id) : null,
           team: normalizeTeamJoin(row.team),
           team_id: teamId,
           won: toSafeNumber(row.won),
@@ -374,6 +395,7 @@ export async function fetchStandingsByLeague(params: {
 
 export async function fetchLeaguePlayerStatisticsDataset(params: {
   leagueId: string;
+  seasonId?: SeasonIdInput;
   categories: CategoryField[];
   limit: number;
   minMatches?: number;
@@ -383,6 +405,7 @@ export async function fetchLeaguePlayerStatisticsDataset(params: {
 }): Promise<LeaguePlayerStatisticsDatasetResult> {
   const {
     leagueId,
+    seasonId,
     categories,
     limit,
     minMatches = LEAGUE_STATISTICS_MIN_MATCHES,
@@ -409,7 +432,8 @@ export async function fetchLeaguePlayerStatisticsDataset(params: {
 
   const supabase = getClientOrThrow(client);
   const leagueIdNum = Number(leagueId);
-  if (!Number.isFinite(leagueIdNum)) return emptyResult;
+  const seasonIdNum = toOptionalSeasonNumber(seasonId);
+  if (!Number.isFinite(leagueIdNum) || Number.isNaN(seasonIdNum)) return emptyResult;
   const rpcCategories = parsedCategories.data.filter((category) => !isGoalAssistField(category));
 
   try {
@@ -422,6 +446,7 @@ export async function fetchLeaguePlayerStatisticsDataset(params: {
           try {
             const list = await fetchPlayerStatsByCategory({
               leagueId,
+              seasonId,
               field: category,
               limit,
               excludeGK: CATEGORY_EXCLUDE_GK[category],
@@ -434,6 +459,7 @@ export async function fetchLeaguePlayerStatisticsDataset(params: {
               list.length === 0 && shouldApplyMinimumMatches(category)
                 ? await hasPlayerStatsBelowMinimumMatches({
                     leagueId,
+                    seasonId,
                     field: category,
                     excludeGK: CATEGORY_EXCLUDE_GK[category],
                     minMatches,
@@ -461,7 +487,7 @@ export async function fetchLeaguePlayerStatisticsDataset(params: {
     } else if (rpcCategories.length > 0) {
       let request = supabase.rpc('get_league_player_statistics_dataset', {
         p_league_id: leagueIdNum,
-        p_season_id: null,
+        p_season_id: seasonIdNum,
         p_categories: rpcCategories,
         p_limit_count: Math.max(limit, 1),
         p_min_matches: Math.max(minMatches, 0),
@@ -541,6 +567,7 @@ export async function fetchLeaguePlayerStatisticsDataset(params: {
       try {
         const list = await fetchGoalAssistStatsByLeague({
           leagueId,
+          seasonId,
           limit,
           currentTeamOnly,
           ...(signal ? { signal } : {}),
@@ -593,12 +620,13 @@ export type TeamCrossAverage = {
 
 async function fetchGoalAssistStatsByLeague(params: {
   leagueId: string;
+  seasonId?: SeasonIdInput;
   limit: number;
   currentTeamOnly?: boolean;
   signal?: AbortSignal;
   client?: SupabaseClientType;
 }): Promise<PlayerStat[]> {
-  const { leagueId, limit, currentTeamOnly = true, signal, client } = params;
+  const { leagueId, seasonId, limit, currentTeamOnly = true, signal, client } = params;
 
   if (signal?.aborted) {
     track('Leagues.Statistics.Fetch.Timeout', {
@@ -611,7 +639,8 @@ async function fetchGoalAssistStatsByLeague(params: {
 
   const supabase = getClientOrThrow(client);
   const leagueIdNum = Number(leagueId);
-  if (!Number.isFinite(leagueIdNum)) return [];
+  const seasonIdNum = toOptionalSeasonNumber(seasonId);
+  if (!Number.isFinite(leagueIdNum) || Number.isNaN(seasonIdNum)) return [];
 
   const select = `
     player_id,
@@ -639,14 +668,15 @@ async function fetchGoalAssistStatsByLeague(params: {
 
   try {
     const fetchRows = async (orderField: 'total_goals' | 'total_assists') => {
-      const query = withAbortSignal(
-        supabase
-          .from('player_general_stats')
-          .select(select)
-          .eq('league_id', leagueIdNum)
-          .order(orderField, { ascending: false }),
-        signal,
-      );
+      let query = supabase
+        .from('player_general_stats')
+        .select(select)
+        .eq('league_id', leagueIdNum)
+        .order(orderField, { ascending: false });
+      if (seasonIdNum !== null) {
+        query = query.eq('season_id', seasonIdNum);
+      }
+      query = withAbortSignal(query, signal);
       const { data, error } = await query.limit(candidateLimit);
 
       if (signal?.aborted) {
@@ -720,6 +750,7 @@ async function fetchGoalAssistStatsByLeague(params: {
  */
 export async function fetchPlayerStatsByCategory(params: {
   leagueId: string;
+  seasonId?: SeasonIdInput;
   field: CategoryField;
   limit: number;
   excludeGK?: boolean;
@@ -730,6 +761,7 @@ export async function fetchPlayerStatsByCategory(params: {
 }): Promise<PlayerStat[]> {
   const {
     leagueId,
+    seasonId,
     field,
     limit,
     excludeGK,
@@ -749,6 +781,7 @@ export async function fetchPlayerStatsByCategory(params: {
   if (isGoalAssistField(resolvedField)) {
     return fetchGoalAssistStatsByLeague({
       leagueId,
+      seasonId,
       limit,
       currentTeamOnly,
       ...(signal ? { signal } : {}),
@@ -771,7 +804,8 @@ export async function fetchPlayerStatsByCategory(params: {
   const supabase = getClientOrThrow(client);
 
   const leagueIdNum = Number(leagueId);
-  if (!Number.isFinite(leagueIdNum)) return [];
+  const seasonIdNum = toOptionalSeasonNumber(seasonId);
+  if (!Number.isFinite(leagueIdNum) || Number.isNaN(seasonIdNum)) return [];
 
   try {
     let query = supabase
@@ -802,6 +836,10 @@ export async function fetchPlayerStatsByCategory(params: {
       .eq('league_id', leagueIdNum)
       .not(resolvedField, 'is', null)
       .order(resolvedField, { ascending: false });
+
+    if (seasonIdNum !== null) {
+      query = query.eq('season_id', seasonIdNum);
+    }
 
     if (shouldApplyMinimumMatches(resolvedField)) {
       query = query.gte('matches_played', Math.max(minMatches, 0));
@@ -858,6 +896,7 @@ export async function fetchPlayerStatsByCategory(params: {
 
 export async function hasPlayerStatsBelowMinimumMatches(params: {
   leagueId: string;
+  seasonId?: SeasonIdInput;
   field: CategoryField;
   excludeGK?: boolean;
   minMatches?: number;
@@ -867,6 +906,7 @@ export async function hasPlayerStatsBelowMinimumMatches(params: {
 }): Promise<boolean> {
   const {
     leagueId,
+    seasonId,
     field,
     excludeGK,
     minMatches = LEAGUE_STATISTICS_MIN_MATCHES,
@@ -880,8 +920,9 @@ export async function hasPlayerStatsBelowMinimumMatches(params: {
   const shouldExcludeGK = excludeGK ?? field === 'minutes_played_avg';
   const supabase = getClientOrThrow(client);
   const leagueIdNum = Number(leagueId);
+  const seasonIdNum = toOptionalSeasonNumber(seasonId);
 
-  if (!Number.isFinite(leagueIdNum)) return false;
+  if (!Number.isFinite(leagueIdNum) || Number.isNaN(seasonIdNum)) return false;
 
   try {
     let query = supabase
@@ -902,6 +943,10 @@ export async function hasPlayerStatsBelowMinimumMatches(params: {
       .not(field, 'is', null)
       .lt('matches_played', Math.max(minMatches, 0))
       .order(field, { ascending: false });
+
+    if (seasonIdNum !== null) {
+      query = query.eq('season_id', seasonIdNum);
+    }
 
     if (shouldExcludeGK) {
       query = query.neq('players.position_id', GK_POSITION_ID);
@@ -933,21 +978,24 @@ export async function hasPlayerStatsBelowMinimumMatches(params: {
 
 export async function fetchTeamCrossAveragesByLeague(params: {
   leagueId: string;
+  seasonId?: SeasonIdInput;
   signal?: AbortSignal;
   client?: SupabaseClientType;
 }): Promise<TeamCrossAverage[]> {
-  const { leagueId, signal, client } = params;
+  const { leagueId, seasonId, signal, client } = params;
 
   if (signal?.aborted) return [];
 
   const supabase = getClientOrThrow(client);
   const leagueIdNum = Number(leagueId);
+  const seasonIdNum = toOptionalSeasonNumber(seasonId);
 
-  if (!Number.isFinite(leagueIdNum)) return [];
+  if (!Number.isFinite(leagueIdNum) || Number.isNaN(seasonIdNum)) return [];
 
   try {
     let request = supabase.rpc('get_league_team_cross_averages', {
       p_league_id: leagueIdNum,
+      p_season_id: seasonIdNum,
     }) as RpcRequest<RpcResponse>;
 
     request = attachAbortSignal(request, signal);
@@ -965,6 +1013,7 @@ export async function fetchTeamCrossAveragesByLeague(params: {
       track('Leagues.Statistics.TeamCross.SchemaDrift', {
         scope: SCOPE,
         leagueId: leagueIdNum,
+        seasonId: seasonIdNum,
       });
       logger.error(
         `[${SCOPE}.fetchTeamCrossAveragesByLeague] invalid team cross averages payload`,

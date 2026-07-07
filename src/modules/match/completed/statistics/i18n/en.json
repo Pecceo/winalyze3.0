@@ -22,5 +22,10 @@
     "yellow_cards": "Yellow cards",
     "red_cards": "Red cards",
     "saves": "Saves"
+  },
+  "categories": {
+    "attack": "Attack",
+    "build": "Build-up",
+    "discipline": "Defence & discipline"
   }
 }

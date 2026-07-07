@@ -24,6 +24,8 @@ export default function ProvaTab() {
         <CombinedFormationsScreen
           matchData={{
             id: matchData.id,
+            season_id: matchData.season_id ?? matchData.league?.season ?? null,
+            league_id: matchData.league_id,
             home_team_id: matchData.home_team_id,
             away_team_id: matchData.away_team_id,
           }}

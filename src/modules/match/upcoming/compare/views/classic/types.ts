@@ -11,6 +11,7 @@ export type ClassicCompareViewProps = {
   homeTeamId: string;
   awayTeamId: string;
   leagueId: string;
+  seasonId?: string | number | null;
   homeTeam: TeamInfo;
   awayTeam: TeamInfo;
 };

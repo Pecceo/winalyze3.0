@@ -9,8 +9,8 @@ import { StyleSheet } from 'react-native';
 
 // Import componenti/moduli interni
 import { baseTheme } from '@/core/theme/theme';
-import type { TeamStats as LeagueTeamStats } from '@/modules/leagues/performance';
 import { StatsTable } from '@/modules/team/statistics/components/StatsTable';
+import type { LeagueTeamStatsRow } from '@/modules/team/statistics/services/schemas';
 
 // Import helper/utilità
 jest.mock('@/core/i18n', () => ({
@@ -73,7 +73,7 @@ describe('StatsTable', () => {
     const leagueStats = Array.from({ length: 10 }, (_, index) => ({
       team_id: String(index + 1),
       avg_shots_for: 10 - index,
-    })) as LeagueTeamStats[];
+    })) as LeagueTeamStatsRow[];
 
     render(
       <ThemeProvider theme={baseTheme}>
@@ -88,7 +88,7 @@ describe('StatsTable', () => {
     const leagueStats = Array.from({ length: 10 }, (_, index) => ({
       team_id: String(index + 1),
       avg_fouls_for: 10 - index,
-    })) as LeagueTeamStats[];
+    })) as LeagueTeamStatsRow[];
 
     render(
       <ThemeProvider theme={baseTheme}>
@@ -103,7 +103,7 @@ describe('StatsTable', () => {
     const leagueStats = Array.from({ length: 10 }, (_, index) => ({
       team_id: String(index + 1),
       avg_fouls_against: 10 - index,
-    })) as LeagueTeamStats[];
+    })) as LeagueTeamStatsRow[];
 
     render(
       <ThemeProvider theme={baseTheme}>

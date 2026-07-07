@@ -65,6 +65,7 @@ function SelectableGrid<T>({
       },
       cardContent: { alignItems: 'center' },
       cardSelected: {
+        backgroundColor: theme.colors.accentSoft,
         borderColor: theme.colors.accent,
         borderWidth: 1.5,
       },

@@ -93,7 +93,7 @@ describe('StatisticsScreen', () => {
 
     render(
       <ThemeProvider theme={baseTheme}>
-        <StatisticsScreen leagueId="L1" />
+        <StatisticsScreen leagueId="L1" seasonId={2026} />
       </ThemeProvider>,
     );
 
@@ -122,12 +122,16 @@ describe('StatisticsScreen', () => {
 
     render(
       <ThemeProvider theme={baseTheme}>
-        <StatisticsScreen leagueId="L1" />
+        <StatisticsScreen leagueId="L1" seasonId={2026} />
       </ThemeProvider>,
     );
 
-    expect(useLeagueTeamStatistics).toHaveBeenCalledWith('L1', { enabled: true });
+    expect(useLeagueTeamStatistics).toHaveBeenCalledWith('L1', {
+      seasonId: 2026,
+      enabled: true,
+    });
     expect(useLeagueStatistics).toHaveBeenCalledWith('L1', {
+      seasonId: 2026,
       enabled: false,
       minMatches: 5,
       currentTeamOnly: true,
@@ -141,6 +145,7 @@ describe('StatisticsScreen', () => {
     expect(track).toHaveBeenCalledWith('Leagues.Statistics.Navigate.Team', {
       id: 't1',
       leagueId: 'L1',
+      seasonId: 2026,
       mode: 'teams',
     });
     expect(router.push).toHaveBeenCalledWith('/team/t1');
@@ -180,6 +185,7 @@ describe('StatisticsScreen', () => {
     expect(track).toHaveBeenCalledWith('Leagues.Statistics.Navigate.Player', {
       id: 'p1',
       leagueId: 'L1',
+      seasonId: null,
       mode: 'players',
     });
     expect(router.push).toHaveBeenCalledWith('/player/p1');
@@ -216,6 +222,7 @@ describe('StatisticsScreen', () => {
             error: null,
             leagueData: {
               id: 'L1',
+              season: 2026,
               name: 'Coppa Italia',
               country: 'Italia',
               logo: null,
@@ -230,11 +237,13 @@ describe('StatisticsScreen', () => {
     );
 
     expect(useLeagueStatistics).toHaveBeenCalledWith('L1', {
+      seasonId: 2026,
       enabled: false,
       minMatches: 1,
       currentTeamOnly: false,
     });
     expect(useCategoryModal).toHaveBeenCalledWith('L1', 'teams', {
+      seasonId: 2026,
       minMatches: 1,
       currentTeamOnly: false,
     });

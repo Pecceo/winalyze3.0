@@ -52,14 +52,16 @@ const resultsColumns = new Set<SortColumn>(['matchesCount', 'homeWinPct', 'drawP
 export function useReferees(
   leagueId: string,
   viewMode: RefereeViewMode = 'discipline',
+  seasonId?: string | number | null,
 ): UseRefereesReturn {
   const [sortColumn, setSortColumn] = useState<SortColumn>('matchesCount');
   const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
   const isResultsMode = viewMode === 'results';
 
   const query = useQuery<RefereesFetchResult, Error>({
-    queryKey: refereeKeys.byLeague(leagueId),
-    queryFn: ({ signal }: { signal: AbortSignal }) => getRefereesByLeague(leagueId, { signal }),
+    queryKey: refereeKeys.byLeague(leagueId, seasonId),
+    queryFn: ({ signal }: { signal: AbortSignal }) =>
+      getRefereesByLeague(leagueId, { seasonId, signal }),
     enabled: Boolean(leagueId),
     staleTime: 10 * 60 * 1000,
     gcTime: 60 * 60 * 1000,
@@ -68,9 +70,9 @@ export function useReferees(
     meta: { scope: SCOPE },
   });
   const resultsQuery = useQuery<RefereeResultsFetchResult, Error>({
-    queryKey: refereeKeys.resultsByLeague(leagueId),
+    queryKey: refereeKeys.resultsByLeague(leagueId, seasonId),
     queryFn: ({ signal }: { signal: AbortSignal }) =>
-      getRefereeResultsByLeague(leagueId, { signal }),
+      getRefereeResultsByLeague(leagueId, { seasonId, signal }),
     enabled: Boolean(leagueId) && isResultsMode,
     staleTime: 10 * 60 * 1000,
     gcTime: 60 * 60 * 1000,

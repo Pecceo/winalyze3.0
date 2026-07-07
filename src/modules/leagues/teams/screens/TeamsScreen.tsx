@@ -20,13 +20,13 @@ import { TeamList } from '../components/TeamList';
 import { useTeams } from '../hooks/useTeams';
 import { registerTeamsI18n, lt } from '../i18n/register';
 
-export type TeamsScreenProps = { leagueId: string };
+export type TeamsScreenProps = { leagueId: string; seasonId?: string | number | null };
 
-export function TeamsScreen({ leagueId }: TeamsScreenProps) {
+export function TeamsScreen({ leagueId, seasonId = null }: TeamsScreenProps) {
   registerTeamsI18n();
   const router = useRouter();
   const theme = useAppTheme();
-  const { data, loading, errorMessage, refresh } = useTeams(leagueId);
+  const { data, loading, errorMessage, refresh } = useTeams(leagueId, seasonId);
   const enabled = isLeaguesTeamsEnabled();
   const styles = useMemo(() => {
     const next: { disabledText: TextStyle; disabledWrap: ViewStyle; screen: ViewStyle } = {
@@ -44,8 +44,8 @@ export function TeamsScreen({ leagueId }: TeamsScreenProps) {
 
   // Effetti (useEffect)
   useEffect(() => {
-    track('Leagues.Teams.Opened', { leagueId });
-  }, [leagueId]);
+    track('Leagues.Teams.Opened', { leagueId, seasonId });
+  }, [leagueId, seasonId]);
 
   const teamsPerf = useMemo(() => {
     const status = !enabled
@@ -90,12 +90,12 @@ export function TeamsScreen({ leagueId }: TeamsScreenProps) {
         error={errorMessage}
         onRefresh={() => {
           // Pull-to-refresh richiama il refetch dell'hook
-          track('Leagues.Teams.PullToRefresh', { leagueId });
+          track('Leagues.Teams.PullToRefresh', { leagueId, seasonId });
           // usa il metodo refresh esposto dall'hook
           refresh();
         }}
         onTeamPress={(id) => {
-          track('Leagues.Teams.Navigate.Team', { leagueId, teamId: id });
+          track('Leagues.Teams.Navigate.Team', { leagueId, seasonId, teamId: id });
           router.push(`/team/${id}`);
         }}
       />

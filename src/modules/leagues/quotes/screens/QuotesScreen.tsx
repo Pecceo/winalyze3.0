@@ -23,7 +23,10 @@ import {
 import { lq, registerQuotesI18n } from '../i18n/register';
 import type { Fixture } from '../services/schemas';
 
-export type QuotesScreenProps = { leagueId: string };
+export type QuotesScreenProps = {
+  leagueId: string;
+  seasonId?: string | number | null | undefined;
+};
 
 const CARD_IDS: QuotesCardId[] = ['match', 'category', 'market'];
 const CARD_TEST_IDS: Record<QuotesCardId, string> = {
@@ -152,11 +155,12 @@ function SelectedMatchSummary({
   );
 }
 
-export function QuotesScreen({ leagueId }: QuotesScreenProps) {
+export function QuotesScreen({ leagueId, seasonId }: QuotesScreenProps) {
   registerQuotesI18n();
 
   const { state, actions, cards, summaries, isHydrated } = useQuotesFlow({
     leagueId,
+    seasonId,
     persistSession: true,
   });
   const scrollRef = useRef<ScrollView>(null);
@@ -167,11 +171,12 @@ export function QuotesScreen({ leagueId }: QuotesScreenProps) {
   });
   const { displayedMarkets, marketsQ, matchesQ, oddsQ, rankedOdds } = useQuotesScreenData({
     leagueId,
+    seasonId,
     sanitizeSelections: actions.sanitizeSelections,
     state,
   });
 
-  useQuotesScreenTelemetry({ leagueId, state });
+  useQuotesScreenTelemetry({ leagueId, seasonId, state });
   useQuotesActiveCardScroll({
     activeCard: state.activeCard,
     cardPositions,

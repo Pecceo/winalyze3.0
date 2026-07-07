@@ -225,6 +225,7 @@ describe('getPlayerFormMatches', () => {
       p_league_ids: [390],
       p_season_id: 2025,
       p_limit_count: null,
+      p_scope_pairs: [{ league_id: 390, season_id: 2025 }],
     });
   });
 
@@ -239,6 +240,7 @@ describe('getPlayerFormMatches', () => {
       p_league_ids: null,
       p_season_id: null,
       p_limit_count: 5,
+      p_scope_pairs: null,
     });
   });
 

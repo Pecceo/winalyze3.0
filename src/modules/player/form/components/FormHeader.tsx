@@ -385,7 +385,7 @@ export function FormHeader({
           <FormTrend
             matches={matches}
             teamId={teamId}
-            maxBars={limitCount === 'all' ? null : undefined}
+            {...(limitCount === 'all' ? { maxBars: null } : {})}
             {...(onMatchPress ? { onMatchPress } : {})}
           />
         </View>

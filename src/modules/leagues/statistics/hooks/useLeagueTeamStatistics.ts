@@ -246,11 +246,14 @@ function extractTeamMetaFromFull(full: Record<TeamCategoryField, TeamStat[]> | u
 function cacheCategoryLists(
   qc: ReturnType<typeof useQueryClient>,
   leagueId: string,
+  seasonId: string | number | null,
   full: Partial<Record<TeamCategoryField, TeamStat[]>>,
 ) {
   TEAM_CATEGORY_BASE.forEach((category) => {
     const list = (full[category.field] ?? []).slice(0, 20);
-    qc.setQueryData(leaguesStatisticsKeys.teamCategoryTop(leagueId, category.field, 20), { list });
+    qc.setQueryData(leaguesStatisticsKeys.teamCategoryTop(leagueId, seasonId, category.field, 20), {
+      list,
+    });
   });
 }
 
@@ -261,12 +264,19 @@ export function getTeamCategories(): TeamCategory[] {
   }));
 }
 
-export function useLeagueTeamStatistics(leagueId: string, options?: { enabled?: boolean }) {
+export function useLeagueTeamStatistics(
+  leagueId: string,
+  options?: { enabled?: boolean; seasonId?: string | number | null },
+) {
   const categories = getTeamCategories();
   const qc = useQueryClient();
   const startedRef = useRef<number>(0);
   const isEnabled = options?.enabled ?? Boolean(leagueId);
-  const mainKey = useMemo(() => leaguesStatisticsKeys.teamsDataset(leagueId), [leagueId]);
+  const seasonId = options?.seasonId ?? null;
+  const mainKey = useMemo(
+    () => leaguesStatisticsKeys.teamsDataset(leagueId, seasonId),
+    [leagueId, seasonId],
+  );
 
   const { data, isLoading, isError, refetch, error } = useQuery<
     LeagueTeamStatisticsQueryData,
@@ -285,8 +295,8 @@ export function useLeagueTeamStatistics(leagueId: string, options?: { enabled?: 
       const teamMetaById = new Map<string, TeamMeta>();
 
       const [standingsResult, performanceResult] = await Promise.allSettled([
-        fetchStandingsByLeague({ leagueId, ...(signal ? { signal } : {}) }),
-        fetchTeamPerformanceByLeague({ leagueId, ...(signal ? { signal } : {}) }),
+        fetchStandingsByLeague({ leagueId, seasonId, ...(signal ? { signal } : {}) }),
+        fetchTeamPerformanceByLeague({ leagueId, seasonId, ...(signal ? { signal } : {}) }),
       ]);
 
       if (standingsResult.status === 'fulfilled') {
@@ -312,6 +322,7 @@ export function useLeagueTeamStatistics(leagueId: string, options?: { enabled?: 
       try {
         const crossAverages = await fetchTeamCrossAveragesByLeague({
           leagueId,
+          seasonId,
           ...(signal ? { signal } : {}),
         });
         full[CROSS_FIELD] = buildCrossCategory(crossAverages, teamMetaById);
@@ -327,7 +338,7 @@ export function useLeagueTeamStatistics(leagueId: string, options?: { enabled?: 
         map[category.field] = list.slice(0, 3);
       });
 
-      cacheCategoryLists(qc, leagueId, full);
+      cacheCategoryLists(qc, leagueId, seasonId, full);
 
       return {
         failed: Array.from(failed),
@@ -364,6 +375,7 @@ export function useLeagueTeamStatistics(leagueId: string, options?: { enabled?: 
         durationMs,
         failedCategories,
         leagueId,
+        seasonId,
         message: fullError?.message ?? ls('error', 'Si è verificato un errore'),
         mode: 'teams',
       });
@@ -375,6 +387,7 @@ export function useLeagueTeamStatistics(leagueId: string, options?: { enabled?: 
         durationMs,
         failedCategories,
         leagueId,
+        seasonId,
         message:
           partialError?.message ??
           ls('partialError', 'Alcune categorie non sono disponibili al momento'),
@@ -388,6 +401,7 @@ export function useLeagueTeamStatistics(leagueId: string, options?: { enabled?: 
         durationMs,
         failedCategories,
         leagueId,
+        seasonId,
         mode: 'teams',
         perCategoryCounts: Object.fromEntries(
           Object.entries(data.full).map(([field, list]) => [field, list.length]),
@@ -403,17 +417,23 @@ export function useLeagueTeamStatistics(leagueId: string, options?: { enabled?: 
     isLoading,
     leagueId,
     partialError?.message,
+    seasonId,
     status,
   ]);
 
   const retryCategory = useCallback(
     async (field: TeamCategoryField) => {
-      const categoryKey = leaguesStatisticsKeys.teamCategoryTop(leagueId, field, 20);
+      const categoryKey = leaguesStatisticsKeys.teamCategoryTop(leagueId, seasonId, field, 20);
 
       const applyUpdates = (updates: Partial<Record<TeamCategoryField, TeamStat[]>>) => {
         Object.entries(updates).forEach(([nextField, list]) => {
           qc.setQueryData(
-            leaguesStatisticsKeys.teamCategoryTop(leagueId, nextField as TeamCategoryField, 20),
+            leaguesStatisticsKeys.teamCategoryTop(
+              leagueId,
+              seasonId,
+              nextField as TeamCategoryField,
+              20,
+            ),
             { list: (list ?? []).slice(0, 20) },
           );
         });
@@ -447,14 +467,14 @@ export function useLeagueTeamStatistics(leagueId: string, options?: { enabled?: 
 
       try {
         if (STANDINGS_FIELDS.includes(field)) {
-          const standings = await fetchStandingsByLeague({ leagueId });
+          const standings = await fetchStandingsByLeague({ leagueId, seasonId });
           const updates = buildStandingsCategories(standings);
           applyUpdates(updates);
           return;
         }
 
         if (PERFORMANCE_FIELDS.includes(field)) {
-          const performance = await fetchTeamPerformanceByLeague({ leagueId });
+          const performance = await fetchTeamPerformanceByLeague({ leagueId, seasonId });
           const updates = buildPerformanceCategories(performance);
           applyUpdates(updates);
           return;
@@ -462,7 +482,7 @@ export function useLeagueTeamStatistics(leagueId: string, options?: { enabled?: 
 
         const cachedDataset = qc.getQueryData(mainKey) as LeagueTeamStatisticsQueryData | undefined;
         const teamMetaById = extractTeamMetaFromFull(cachedDataset?.full);
-        const crossAverages = await fetchTeamCrossAveragesByLeague({ leagueId });
+        const crossAverages = await fetchTeamCrossAveragesByLeague({ leagueId, seasonId });
         const updates = {
           [CROSS_FIELD]: buildCrossCategory(crossAverages, teamMetaById),
         } as Partial<Record<TeamCategoryField, TeamStat[]>>;
@@ -474,7 +494,7 @@ export function useLeagueTeamStatistics(leagueId: string, options?: { enabled?: 
         );
       }
     },
-    [leagueId, mainKey, qc],
+    [leagueId, mainKey, qc, seasonId],
   );
 
   return {

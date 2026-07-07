@@ -9,10 +9,10 @@
     "a11y": "Posição {{position}} de {{total}}"
   },
   "heatmap": {
-    "title": "Mapa de Calor de Remates",
-    "titleFor": "Mapa de Remates Feitos",
-    "titleAgainst": "Mapa de Remates Sofridos",
-    "error": "Mapa de calor indisponível",
+    "title": "Shotmap de remates",
+    "titleFor": "Shotmap de remates feitos",
+    "titleAgainst": "Shotmap de remates sofridos",
+    "error": "Shotmap indisponível",
     "modes": {
       "for": "Feitos",
       "against": "Sofridos"

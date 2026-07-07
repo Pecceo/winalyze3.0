@@ -93,4 +93,25 @@ describe('fetchTeamsByLeague edge cases', () => {
 
     expect(result).toEqual([{ id: '445', logo: 'bari.png', name: 'Bari 1908' }]);
   });
+
+  it('filters teams by season when seasonId is provided', async () => {
+    const response = Promise.resolve({
+      data: [{ team: { id: 503, logo: 'bayern.png', name: 'Bayern Monaco' } }],
+      error: null,
+    });
+    const query = {
+      select: jest.fn().mockReturnThis(),
+      eq: jest.fn().mockReturnThis(),
+      then: response.then.bind(response),
+    };
+    const from = jest.fn(() => query);
+    const client = { from } as unknown as SupabaseClientType;
+
+    const result = await fetchTeamsByLeague('82', { seasonId: 25646, client });
+
+    expect(from).toHaveBeenCalledWith('league_teams');
+    expect(query.eq).toHaveBeenCalledWith('league_id', 82);
+    expect(query.eq).toHaveBeenCalledWith('season_id', 25646);
+    expect(result).toEqual([{ id: '503', logo: 'bayern.png', name: 'Bayern Monaco' }]);
+  });
 });

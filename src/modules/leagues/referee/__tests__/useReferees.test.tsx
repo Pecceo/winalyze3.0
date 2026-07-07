@@ -134,6 +134,37 @@ describe('useReferees', () => {
     unmount();
   });
 
+  it('passa seasonId ai fetch arbitri e risultati', async () => {
+    const refereesSpy = jest.spyOn(queries, 'getRefereesByLeague').mockResolvedValue({
+      referees: sample,
+      discardedCount: 0,
+      rawCount: 2,
+      source: 'referees_by_league',
+      rpcAttempted: true,
+      rpcFailed: false,
+      timings: { queryMs: 1, totalMs: 1 },
+    });
+    const resultsSpy = jest.spyOn(queries, 'getRefereeResultsByLeague').mockResolvedValue({
+      resultsByReferee: {},
+      averages: { homeWinPct: 0, drawPct: 0, awayWinPct: 0 },
+      totalMatches: 0,
+    });
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false, gcTime: 0, staleTime: 0 } },
+    });
+    clients.push(client);
+
+    const { result, unmount } = renderHook(() => useReferees('l1', 'results', 25646), {
+      wrapper: createWrapper(client),
+    });
+
+    await waitFor(() => expect(result.current.sortedReferees.length).toBe(2));
+    await waitFor(() => expect(resultsSpy).toHaveBeenCalledTimes(1));
+    expect(refereesSpy).toHaveBeenCalledWith('l1', expect.objectContaining({ seasonId: 25646 }));
+    expect(resultsSpy).toHaveBeenCalledWith('l1', expect.objectContaining({ seasonId: 25646 }));
+    unmount();
+  });
+
   it('propaga errori come messaggio', async () => {
     jest.spyOn(queries, 'getRefereesByLeague').mockRejectedValue(new Error('boom'));
     const client = new QueryClient({

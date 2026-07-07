@@ -9,10 +9,10 @@
     "a11y": "Rank {{position}} of {{total}}"
   },
   "heatmap": {
-    "title": "Shot Heatmap",
-    "titleFor": "Shots Taken Heatmap",
-    "titleAgainst": "Shots Against Heatmap",
-    "error": "Heatmap unavailable",
+    "title": "Shotmap",
+    "titleFor": "Shotmap shots taken",
+    "titleAgainst": "Shotmap shots against",
+    "error": "Shotmap unavailable",
     "modes": {
       "for": "Taken",
       "against": "Against"

@@ -10,6 +10,7 @@ const IdSchema = z.union([z.string(), z.number()]).transform((v: string | number
 
 const RefereeStatsSchema = z.object({
   league_id: z.number().nullable().optional(),
+  season_id: z.number().nullable().optional(),
   matches_count: z.number().nullable().optional(),
   avg_fouls_per_match: z.number().nullable().optional(),
   avg_yellow_cards_per_match: z.number().nullable().optional(),

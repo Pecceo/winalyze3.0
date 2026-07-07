@@ -9,10 +9,9 @@ import { AppEmptyState, AppErrorState } from '@/shared/ui/states';
 
 import {
   BankrollInsightsPanel,
-  SearchLaunchPanel,
-  SearchSequence,
   SchedinaPanel,
   ValuebetList,
+  WinAiScanStage,
   WinAiWorkspaceTabs,
   type WinAiWorkspaceTab,
 } from '../components';
@@ -100,10 +99,15 @@ export function WinAiScreen(): React.ReactElement {
             <AppText variant="sectionTitle">WinAI</AppText>
           </View>
 
-          {search.phase === 'idle' ? <SearchLaunchPanel onPress={search.startSearch} /> : null}
-
-          {search.phase === 'searching' ? (
-            <SearchSequence progress={search.progress} stageId={search.currentStageId} />
+          {search.phase === 'idle' || search.phase === 'searching' || search.phase === 'reveal' ? (
+            <WinAiScanStage
+              phase={search.phase}
+              progress={search.progress}
+              searchVersion={search.searchVersion}
+              resultCount={valuebets.items.length}
+              onLaunch={search.startSearch}
+              onReveal={search.confirmReveal}
+            />
           ) : null}
 
           {search.phase === 'error' ? (
@@ -165,6 +169,7 @@ export function WinAiScreen(): React.ReactElement {
 
               {activeTab === 'schedina' ? (
                 <SchedinaPanel
+                  candidatesCount={schedina.candidatesCount}
                   errorMessage={schedina.error?.message ?? null}
                   loading={schedina.loading}
                   tickets={schedina.tickets}

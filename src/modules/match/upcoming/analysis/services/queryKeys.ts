@@ -5,7 +5,7 @@ export const analysisFixturesKey = (
   homeTeamId: string,
   awayTeamId: string,
   page = 1,
-  leagueScope?: { homeLeagueId?: string; awayLeagueId?: string },
+  leagueScope?: { homeLeagueId?: string; awayLeagueId?: string; seasonId?: string | number | null },
 ) =>
   [
     'match',
@@ -15,6 +15,7 @@ export const analysisFixturesKey = (
     leagueId,
     leagueScope?.homeLeagueId ?? leagueId,
     leagueScope?.awayLeagueId ?? leagueId,
+    leagueScope?.seasonId ?? 'season:unknown',
     homeTeamId,
     awayTeamId,
     { page },

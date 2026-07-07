@@ -7,8 +7,11 @@
   "header": {
     "back": "Back",
     "home": "Home",
-    "competitionAll": "All competitions",
+    "competitionAll": "Seasonal",
+    "competitionAllShort": "Seasonal",
+    "competition": "Competition",
     "selectCompetition": "Select competition",
+    "season": "Season",
     "age": "{{count}} years",
     "contract": "Contract"
   },

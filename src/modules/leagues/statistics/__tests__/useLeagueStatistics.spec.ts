@@ -54,7 +54,7 @@ describe('useLeagueStatistics', () => {
   });
 
   it('returns top3 per category and success status', async () => {
-    jest
+    const fetchDataset = jest
       .spyOn(svc, 'fetchLeaguePlayerStatisticsDataset')
       .mockImplementation(async ({ categories }) => {
         return {
@@ -77,9 +77,14 @@ describe('useLeagueStatistics', () => {
         };
       });
 
-    const { result } = renderHook(() => useLeagueStatistics('L1'), { wrapper });
+    const { result } = renderHook(() => useLeagueStatistics('L1', { seasonId: 2026 }), {
+      wrapper,
+    });
     await waitFor(() => expect(result.current.loading).toBe(false));
 
+    expect(fetchDataset).toHaveBeenCalledWith(
+      expect.objectContaining({ leagueId: 'L1', seasonId: 2026 }),
+    );
     expect(result.current.status).toBe('success');
     expect(result.current.failedCategories).toEqual([]);
     expect(result.current.minMatchesBlockedCategories).toEqual([]);

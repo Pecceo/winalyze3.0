@@ -35,6 +35,7 @@ export type Player = ZInfer<typeof PlayerSchema>;
 export const LeagueOpenFixtureWithOddsRpcRowSchema = z.object({
   id: z.number().int().positive(),
   league_id: z.number().int().positive(),
+  season_id: z.number().int().positive().nullable().optional(),
   date: z.union([z.string(), z.date()]),
   round: z.union([z.string(), z.number()]).nullable().optional(),
   status: z.union([z.string(), z.number()]).nullable().optional(),
@@ -54,6 +55,11 @@ export const LeagueOpenFixtureWithOddsRpcRowsSchema = z.array(
 export const FixtureSchema = z.object({
   id: z.union([z.string(), z.number()]).transform(String),
   league_id: z.union([z.string(), z.number()]).transform(String),
+  season_id: z
+    .union([z.string(), z.number()])
+    .nullable()
+    .optional()
+    .transform((v) => (v === null || v === undefined ? null : String(v))),
   date: z
     .union([z.string(), z.date()])
     .transform((v: string | Date) => (v instanceof Date ? v.toISOString() : v)),

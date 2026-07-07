@@ -199,51 +199,69 @@ describe('WinAiScreen', () => {
     hooks.useWinAiSearchExperience.mockReturnValue({
       phase: 'idle',
       progress: 0,
-      currentStageId: 'sync',
       errorMessage: null,
       searchVersion: 0,
       startSearch: jest.fn(),
+      confirmReveal: jest.fn(),
       resetToIdle: jest.fn(),
     });
   });
 
-  it('renders the launch panel in idle state', () => {
-    const { getAllByText, getByText } = render(<WinAiScreen />, { wrapper });
-    expect(getByText('Scansione archivio valuebet')).toBeTruthy();
-    expect(getAllByText('Ricerca valuebet').length).toBeGreaterThan(0);
+  it('renders the bot stage in idle state', () => {
+    const { getByTestId, queryByTestId } = render(<WinAiScreen />, { wrapper });
+    expect(getByTestId('winai-scan-stage')).toBeTruthy();
+    expect(getByTestId('winai-search-button')).toBeTruthy();
+    expect(queryByTestId('winai-tab-valuebets')).toBeNull();
   });
 
-  it('renders the fake search sequence while searching', () => {
+  it('renders the bot stage while searching', () => {
     hooks.useWinAiSearchExperience.mockReturnValue({
       phase: 'searching',
       progress: 0.56,
-      currentStageId: 'pricing',
       errorMessage: null,
       searchVersion: 1,
       startSearch: jest.fn(),
+      confirmReveal: jest.fn(),
       resetToIdle: jest.fn(),
     });
 
-    const { getAllByText, getByText } = render(<WinAiScreen />, { wrapper });
-    expect(getByText('Scansione in corso')).toBeTruthy();
-    expect(getAllByText('Pricing').length).toBeGreaterThan(0);
-    expect(getByText('56%')).toBeTruthy();
+    const { getByTestId, queryByTestId } = render(<WinAiScreen />, { wrapper });
+    expect(getByTestId('winai-scan-stage')).toBeTruthy();
+    expect(queryByTestId('winai-tab-valuebets')).toBeNull();
+  });
+
+  it('renders the reveal gate (envelope + CTA) when a search resolves', () => {
+    hooks.useWinAiSearchExperience.mockReturnValue({
+      phase: 'reveal',
+      progress: 1,
+      errorMessage: null,
+      searchVersion: 1,
+      startSearch: jest.fn(),
+      confirmReveal: jest.fn(),
+      resetToIdle: jest.fn(),
+    });
+
+    const { getByTestId, queryByTestId } = render(<WinAiScreen />, { wrapper });
+    expect(getByTestId('winai-scan-stage')).toBeTruthy();
+    expect(getByTestId('winai-reveal-button')).toBeTruthy();
+    expect(queryByTestId('winai-tab-valuebets')).toBeNull();
   });
 
   it('renders valuebets by default and switches to bankroll without a winrate tab', () => {
     hooks.useWinAiSearchExperience.mockReturnValue({
       phase: 'ready',
       progress: 1,
-      currentStageId: 'dispatch',
       errorMessage: null,
       searchVersion: 1,
       startSearch: jest.fn(),
+      confirmReveal: jest.fn(),
       resetToIdle: jest.fn(),
     });
 
     const { getByText, getByTestId, queryByTestId, queryByText } = render(<WinAiScreen />, {
       wrapper,
     });
+    expect(queryByTestId('winai-scan-stage')).toBeNull();
     expect(getByText('Alpha')).toBeTruthy();
     expect(getByText('Beta')).toBeTruthy();
     expect(queryByTestId('winai-tab-winrate')).toBeNull();
@@ -251,24 +269,25 @@ describe('WinAiScreen', () => {
     expect(queryByTestId('winai-tab-book')).toBeNull();
 
     fireEvent.press(getByTestId('winai-tab-bankroll'));
-    expect(getByText('Flat')).toBeTruthy();
-    expect(getByText('Stake')).toBeTruthy();
+    expect(getByText('Puntata fissa')).toBeTruthy();
+    expect(getByText('Puntata a valore')).toBeTruthy();
     expect(getByText('Gamma vs Delta')).toBeTruthy();
 
     fireEvent.press(getByTestId('winai-tab-schedina'));
     expect(queryByText('Schedina WinAI')).toBeNull();
-    expect(getByText('🎯 Singola')).toBeTruthy();
-    expect(queryByText('Schedina in arrivo')).toBeNull();
+    expect(getByText('La tua schedina, già pronta')).toBeTruthy();
+    expect(getByText('Singola')).toBeTruthy();
+    expect(getByText('La più sicura')).toBeTruthy();
   });
 
   it('renders the error state when the search experience fails', () => {
     hooks.useWinAiSearchExperience.mockReturnValue({
       phase: 'error',
       progress: 0,
-      currentStageId: 'sync',
       errorMessage: 'Boom',
       searchVersion: 1,
       startSearch: jest.fn(),
+      confirmReveal: jest.fn(),
       resetToIdle: jest.fn(),
     });
 

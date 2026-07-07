@@ -25,6 +25,8 @@ import { cf, registerMatchCombinedFormationsI18n } from '../i18n/register';
 export type CombinedFormationsScreenProps = {
   matchData: {
     id: string | number;
+    league_id?: string | number | null;
+    season_id?: string | number | null;
     home_team_id: string | number;
     away_team_id: string | number;
     home_team?: { logo?: string | null; image_path?: string | null } | null;

@@ -284,6 +284,23 @@ const MODULES = {
     }),
   },
 
+  'homepage-winai': {
+    eslint: { args: ['src/modules/homepage/winai/**/*.{ts,tsx,js,jsx}'] },
+    typecheck: generatedTypecheck(
+      ['src/modules/homepage/winai/**/*', 'app/homepage/(tabs)/winai.tsx'],
+      {
+        compilerOptions: {
+          skipLibCheck: true,
+          esModuleInterop: true,
+        },
+      },
+    ),
+    jest: jestTask({
+      scope: 'src/modules/homepage/winai',
+      testPathPattern: 'src/modules/homepage/winai/__tests__',
+    }),
+  },
+
   'leagues-quotes': {
     eslint: { args: ['src/modules/leagues/quotes/**/*.{ts,tsx,js,jsx}'] },
     typecheck: generatedTypecheck(

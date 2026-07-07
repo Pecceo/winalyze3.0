@@ -102,9 +102,15 @@ describe('useTeamPerformance', () => {
   });
 
   it('fetches and sorts by default column desc', async () => {
-    const { result } = renderHook(() => useTeamPerformance(leagueId), { wrapper });
+    const fetchSpy = jest.spyOn(queries, 'getTeamStatsByLeague');
+    const { result } = renderHook(() => useTeamPerformance(leagueId, 25646), { wrapper });
     await waitFor(() => expect(result.current.sortedTeamStats.length).toBeGreaterThan(0));
     expect(result.current.sortedTeamStats[0].avg_possession).toBe(55);
+    expect(fetchSpy).toHaveBeenCalledWith(
+      leagueId,
+      'generale',
+      expect.objectContaining({ seasonId: 25646 }),
+    );
   });
 
   it('changes sort on setSort', async () => {

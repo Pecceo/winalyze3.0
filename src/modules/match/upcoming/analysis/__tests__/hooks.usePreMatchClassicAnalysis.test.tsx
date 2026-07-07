@@ -55,6 +55,7 @@ describe('usePreMatchClassicAnalysis', () => {
           homeTeam,
           awayTeam,
           leagueId: '1',
+          seasonId: 2026,
           homeLeagueId: '1',
           awayLeagueId: '2',
         }),
@@ -66,6 +67,7 @@ describe('usePreMatchClassicAnalysis', () => {
         awayLeagueId: '2',
         homeLeagueId: '1',
         leagueId: '1',
+        seasonId: 2026,
       }),
     );
   });

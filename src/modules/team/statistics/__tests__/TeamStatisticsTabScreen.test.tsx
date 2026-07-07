@@ -73,7 +73,7 @@ describe('TeamStatisticsTabScreen', () => {
       </ThemeProvider>,
     );
 
-    expect(screen.getByText('Heatmap Tiri Effettuati')).toBeTruthy();
+    expect(screen.getByText('Shotmap tiri effettuati')).toBeTruthy();
     expect(screen.getByText('EFFETTUATI')).toBeTruthy();
     expect(screen.getByText('SUBITI')).toBeTruthy();
     expect(screen.getByText('Sinistra')).toBeTruthy();

@@ -115,11 +115,23 @@ describe('combined-formations queries hooks', () => {
       return { data: null, error: new Error('agg err'), isPending: false, isError: true };
     });
 
-    renderHook(() => usePlayerAggregatesQuery([2, '1', 2]));
+    renderHook(() => usePlayerAggregatesQuery([2, '1', 2], { leagueId: 390, seasonId: 2026 }));
 
-    expect(lastOptions.queryKey).toEqual(['match', 'prematch', 'combined', 'playerAgg', '1,2']);
+    expect(lastOptions.queryKey).toEqual([
+      'match',
+      'prematch',
+      'combined',
+      'playerAgg',
+      390,
+      2026,
+      '1,2',
+    ]);
     await expect(lastOptions.queryFn({})).resolves.toEqual({});
-    expect(fetchAggMock).toHaveBeenCalledWith([2, '1', 2], undefined);
+    expect(fetchAggMock).toHaveBeenCalledWith(
+      [2, '1', 2],
+      { leagueId: 390, seasonId: 2026 },
+      undefined,
+    );
     expect(logger.warn).toHaveBeenCalledWith(
       'Match.PreMatch.Combined.Aggregates.QueryError',
       expect.any(Object),
@@ -127,7 +139,7 @@ describe('combined-formations queries hooks', () => {
   });
 
   test('useCombinedLineupsQuery queryFn returns official when available', async () => {
-    const matchData = { id: 10, home_team_id: 'H', away_team_id: 'A' };
+    const matchData = { id: 10, season_id: 2026, home_team_id: 'H', away_team_id: 'A' };
     fetchOfficialMock.mockResolvedValue({ ok: true, data: [{ row: 1 }], noOfficial: false });
     adaptOfficialMock.mockReturnValue({ homePlayers: [1], awayPlayers: [2], isOfficial: true });
 
@@ -139,7 +151,7 @@ describe('combined-formations queries hooks', () => {
   });
 
   test('useCombinedLineupsQuery falls back to frequent and tracks fallback source', async () => {
-    const matchData = { id: 10, home_team_id: 'H', away_team_id: 'A' };
+    const matchData = { id: 10, season_id: 2026, home_team_id: 'H', away_team_id: 'A' };
 
     fetchOfficialMock.mockResolvedValue({ ok: true, data: [], noOfficial: true });
     fetchFrequentMock.mockResolvedValue({ home: [{ id: 1 }], away: [{ id: 2 }] });
@@ -167,7 +179,7 @@ describe('combined-formations queries hooks', () => {
     await waitFor(() => {
       expect(trackMock).toHaveBeenCalledWith(
         'Match.PreMatch.Combined.FallbackToFrequent',
-        expect.objectContaining({ matchId: 10 }),
+        expect.objectContaining({ matchId: 10, seasonId: 2026 }),
       );
     });
   });

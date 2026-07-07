@@ -10,8 +10,12 @@ export const performanceQueryKeys = {
     // Tutte le statistiche (base per invalidation)
     all: ['leagues', 'performance', 'stats'] as const,
     // Per league + view mode
-    byLeague: (leagueId: string, viewMode: 'generale' | 'casa' | 'trasferta') =>
-      ['leagues', 'performance', 'stats', leagueId, viewMode] as const,
+    byLeague: (
+      leagueId: string,
+      viewMode: 'generale' | 'casa' | 'trasferta',
+      seasonId?: string | number | null,
+    ) =>
+      ['leagues', 'performance', 'stats', leagueId, viewMode, 'season', seasonId ?? 'all'] as const,
   },
 } as const;
 

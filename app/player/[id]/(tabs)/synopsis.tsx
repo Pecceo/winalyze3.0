@@ -8,6 +8,10 @@ import { z } from 'zod';
 
 import { usePlayerContext } from '@/app-lib/player/PlayerContext';
 import { PlayerTabFrame } from '@/app-lib/player/PlayerTabFrame';
+import {
+  getPlayerSeasonOptions,
+  resolvePlayerSeasonKey,
+} from '@/modules/player/common/competitionScope';
 import { PlayerSynopsisTabScreen } from '@/modules/player/synopsis/screens/PlayerSynopsisTabScreen';
 
 const Params = z.object({ id: z.string().min(1) });
@@ -23,19 +27,18 @@ export default function PlayerSynopsisRoute() {
     const options = player?.competitionOptions ?? [];
     if (!options.length) return null;
 
-    if (player?.selectedCompetitionId !== null && player?.selectedCompetitionId !== undefined) {
-      return (
-        options.find((option) => option.leagueId === player.selectedCompetitionId)?.seasonName ??
-        null
-      );
-    }
-
+    const selectedCompetitionId = player?.selectedCompetitionId ?? null;
+    const selectedSeasonKey = resolvePlayerSeasonKey({
+      options,
+      selectedCompetitionId,
+      selectedSeasonKey: player?.selectedSeasonKey ?? null,
+    });
     return (
-      options.find((option) => option.subType?.toLowerCase() === 'domestic')?.seasonName ??
-      options.find((option) => option.seasonName)?.seasonName ??
-      null
+      getPlayerSeasonOptions({ options, selectedCompetitionId }).find(
+        (option) => option.key === selectedSeasonKey,
+      )?.label ?? null
     );
-  }, [player?.competitionOptions, player?.selectedCompetitionId]);
+  }, [player?.competitionOptions, player?.selectedCompetitionId, player?.selectedSeasonKey]);
 
   return (
     <PlayerTabFrame>

@@ -14,6 +14,7 @@ const SCOPE = 'leagues.standings';
 
 export interface GetStandingsByLeagueParams {
   leagueId: string;
+  seasonId?: string | number | null;
   signal?: AbortSignal;
   client?: SupabaseClientType;
 }
@@ -34,6 +35,7 @@ function getClientOrThrow(client?: SupabaseClientType) {
 
 export async function getStandingsByLeague({
   leagueId,
+  seasonId,
   signal,
   client,
 }: GetStandingsByLeagueParams): Promise<Standing[]> {
@@ -51,6 +53,24 @@ export async function getStandingsByLeague({
     });
     throw new Error(message);
   }
+  const seasonIdNum =
+    seasonId === undefined || seasonId === null || seasonId === '' ? null : Number(seasonId);
+  if (
+    seasonId !== undefined &&
+    seasonId !== null &&
+    seasonId !== '' &&
+    !Number.isFinite(seasonIdNum)
+  ) {
+    const message = 'ID stagione non valido';
+    track('Leagues.Standings.Fetch.Error', {
+      scope: SCOPE,
+      leagueId,
+      seasonId,
+      reason: 'invalid-input',
+      ...common,
+    });
+    throw new Error(message);
+  }
 
   try {
     const from = supabase.from('standings');
@@ -60,11 +80,16 @@ export async function getStandingsByLeague({
     };
     const withAbort =
       signal && maybeAbortable.abortSignal ? maybeAbortable.abortSignal(signal) : from;
-    const { data, error } = await withAbort
+    let query = withAbort
       .select(
-        'team_id, league_id, points, played, won, draw, lost, goals_for, goals_against, form, standing_rule_type_id, team:teams ( id, name, logo )',
+        'team_id, league_id, season_id, position, points, played, won, draw, lost, goals_for, goals_against, form, standing_rule_type_id, team:teams ( id, name, logo )',
       )
       .eq('league_id', leagueIdNum);
+    if (seasonIdNum !== null) {
+      query = query.eq('season_id', seasonIdNum);
+    }
+    query = query.order('position', { ascending: true, nullsFirst: false });
+    const { data, error } = await query;
 
     if (error) {
       const { reason, userMessage } = classifySupabaseError(
@@ -74,6 +99,7 @@ export async function getStandingsByLeague({
       track('Leagues.Standings.Fetch.Error', {
         scope: SCOPE,
         leagueId,
+        seasonId: seasonIdNum,
         reason,
         ...common,
       });
@@ -98,6 +124,8 @@ export async function getStandingsByLeague({
         return {
           team_id: base.team_id,
           league_id: base.league_id,
+          season_id: base.season_id ?? null,
+          position: base.position ?? null,
           points: base.points,
           played: base.played,
           won: base.won,
@@ -127,6 +155,7 @@ export async function getStandingsByLeague({
       track('Leagues.Standings.Data.InvalidRow', {
         scope: SCOPE,
         leagueId,
+        seasonId: seasonIdNum,
         invalidCount,
         ...common,
       });
@@ -136,12 +165,14 @@ export async function getStandingsByLeague({
       track('Leagues.Standings.Fetch.Empty', {
         scope: SCOPE,
         leagueId,
+        seasonId: seasonIdNum,
         ...common,
       });
     } else {
       track('Leagues.Standings.Fetch.Success', {
         scope: SCOPE,
         leagueId,
+        seasonId: seasonIdNum,
         count: parsed.length,
         ...common,
       });
@@ -159,6 +190,7 @@ export async function getStandingsByLeague({
     track('Leagues.Standings.Fetch.Error', {
       scope: SCOPE,
       leagueId,
+      seasonId: seasonIdNum,
       reason,
       ...common,
     });

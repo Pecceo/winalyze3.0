@@ -14,8 +14,10 @@ import {
   listWinAiLeagues,
   type WinAiOddsRangeFilter,
   type WinAiTimeRangeFilter,
+  type WinAiValueFilter,
   type WinAiValuebetSort,
 } from '../services/valuebetFilters';
+import { computeWinAiValueScore, isWinAiTopValue } from '../utils/valueScore';
 
 import { ValuebetControls } from './ValuebetControls';
 import { ValuebetRow } from './ValuebetRow';
@@ -50,7 +52,8 @@ export function ValuebetList({
   const [league, setLeague] = useState<'all' | string>('all');
   const [timeRange, setTimeRange] = useState<WinAiTimeRangeFilter>('all');
   const [oddsRange, setOddsRange] = useState<WinAiOddsRangeFilter>('all');
-  const [sort, setSort] = useState<WinAiValuebetSort>('kickoff_near');
+  const [value, setValue] = useState<WinAiValueFilter>('all');
+  const [sort, setSort] = useState<WinAiValuebetSort>('value_desc');
 
   const leagues = useMemo(() => listWinAiLeagues(items), [items]);
   const leagueFlags = useMemo(() => {
@@ -78,9 +81,22 @@ export function ValuebetList({
     [dateOptions],
   );
   const filteredItems = useMemo(
-    () => filterWinAiValuebets(items, { league, oddsRange, sort, timeRange }),
-    [items, league, oddsRange, sort, timeRange],
+    () => filterWinAiValuebets(items, { league, oddsRange, sort, timeRange, value }),
+    [items, league, oddsRange, sort, timeRange, value],
   );
+
+  const topValueId = useMemo(() => {
+    let bestId: string | null = null;
+    let bestScore = Number.NEGATIVE_INFINITY;
+    for (const row of filteredItems) {
+      const score = computeWinAiValueScore(row);
+      if (score > bestScore) {
+        bestScore = score;
+        bestId = row.id;
+      }
+    }
+    return bestId !== null && isWinAiTopValue(bestScore) ? bestId : null;
+  }, [filteredItems]);
 
   useEffect(() => {
     if (league !== 'all' && !leagues.includes(league)) {
@@ -94,7 +110,8 @@ export function ValuebetList({
     }
   }, [dateOptionKeys, timeRange]);
 
-  const hasActiveFilters = league !== 'all' || timeRange !== 'all' || oddsRange !== 'all';
+  const hasActiveFilters =
+    league !== 'all' || timeRange !== 'all' || oddsRange !== 'all' || value !== 'all';
 
   const styles = useMemo(
     () =>
@@ -122,6 +139,7 @@ export function ValuebetList({
     setLeague('all');
     setTimeRange('all');
     setOddsRange('all');
+    setValue('all');
   };
 
   return (
@@ -138,8 +156,10 @@ export function ValuebetList({
         onReset={resetFilters}
         onSortChange={setSort}
         onTimeRangeChange={setTimeRange}
+        onValueChange={setValue}
         sort={sort}
         timeRange={timeRange}
+        value={value}
       />
 
       {filteredItems.length === 0 ? (
@@ -155,7 +175,7 @@ export function ValuebetList({
       ) : (
         <View style={styles.stack}>
           {filteredItems.map((row) => (
-            <ValuebetRow key={row.id} row={row} />
+            <ValuebetRow key={row.id} row={row} isTopValue={row.id === topValueId} />
           ))}
         </View>
       )}

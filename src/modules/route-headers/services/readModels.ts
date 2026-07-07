@@ -5,6 +5,7 @@ import type { MatchData, MatchEvents, PenaltyShootout } from '@/app-lib/match/Ma
 import type { PlayerData } from '@/app-lib/player/PlayerContext';
 import type { TeamData } from '@/app-lib/team/TeamContext';
 import { getSupabaseClient, type SupabaseClientType } from '@/core/supabase';
+import type { PlayerCompetitionOption } from '@/modules/player/common/competitionScope';
 import type { TeamCompetitionOption } from '@/modules/team/common/competitionScope';
 import { isHiddenLeagueId } from '@/shared/utils/hiddenLeagues';
 import { isFinalStatus } from '@/shared/utils/matchStatus';
@@ -39,6 +40,9 @@ type RpcRequest<T> = PromiseLike<T> & {
 
 export type TeamHeaderCompetitionOption = TeamCompetitionOption & {
   leaguePosition?: number | null;
+  isCurrentSeason?: boolean | null;
+  startingAt?: string | null;
+  endingAt?: string | null;
 };
 
 export type TeamHeaderReadModel = {
@@ -48,7 +52,7 @@ export type TeamHeaderReadModel = {
 
 export type PlayerHeaderReadModel = {
   playerData: PlayerData;
-  competitionOptions: TeamCompetitionOption[];
+  competitionOptions: PlayerCompetitionOption[];
 };
 
 export type LeagueHeaderReadModel = {
@@ -117,6 +121,15 @@ function normalizeCompetitionOptions(
       seasonName: option.seasonName ?? null,
       subType: option.subType ?? null,
       leaguePosition: option.leaguePosition ?? null,
+      ...(option.isCurrentSeason !== null && option.isCurrentSeason !== undefined
+        ? { isCurrentSeason: option.isCurrentSeason }
+        : {}),
+      ...(option.startingAt !== null && option.startingAt !== undefined
+        ? { startingAt: option.startingAt }
+        : {}),
+      ...(option.endingAt !== null && option.endingAt !== undefined
+        ? { endingAt: option.endingAt }
+        : {}),
     }));
 }
 
@@ -218,6 +231,7 @@ function normalizeMatchData(match: MatchHeaderMatch): MatchData | null {
     status: match.status,
     date: match.date,
     league_id: match.league_id,
+    season_id: match.season_id ?? match.league?.season ?? null,
     home_team_id: match.home_team_id,
     away_team_id: match.away_team_id,
     referee_id: match.referee_id ?? null,

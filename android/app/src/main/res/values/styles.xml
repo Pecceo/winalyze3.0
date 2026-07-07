@@ -4,6 +4,18 @@
     <item name="android:editTextBackground">@drawable/rn_edit_text_material</item>
     <item name="colorPrimary">@color/colorPrimary</item>
     <item name="android:statusBarColor">#ffffff</item>
+    <item name="android:datePickerDialogTheme">@style/DatePickerDialogTheme</item>
+  </style>
+  <style name="DatePickerDialogTheme" parent="Theme.AppCompat.Light.Dialog">
+    <item name="android:windowBackground">@color/datePicker_windowBackground</item>
+    <item name="android:textColor">@color/datePicker_textColor</item>
+    <item name="android:textColorPrimary">@color/datePicker_textColorPrimary</item>
+    <item name="android:textColorPrimaryInverse">@color/datePicker_textColorPrimaryInverse</item>
+    <item name="android:textColorSecondary">@color/datePicker_textColorSecondary</item>
+    <item name="android:textColorSecondaryInverse">@color/datePicker_textColorSecondaryInverse</item>
+    <item name="colorAccent">@color/datePicker_colorAccent</item>
+    <item name="colorControlActivated">@color/datePicker_colorControlActivated</item>
+    <item name="colorControlHighlight">@color/datePicker_colorControlHighlight</item>
   </style>
   <style name="Theme.App.SplashScreen" parent="Theme.SplashScreen">
     <item name="windowSplashScreenBackground">@color/splashscreen_background</item>

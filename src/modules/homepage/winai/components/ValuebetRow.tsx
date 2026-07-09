@@ -16,6 +16,7 @@ import {
   resolveWinAiFixtureLabel,
   resolveWinAiPickLabel,
 } from '../services/display';
+import { markWinAiValuebetsReturn } from '../services/navigationState';
 import type { WinAiValuebetRow as WinAiValuebetRowType } from '../services/schemas';
 import { withAlpha } from '../utils/color';
 import {
@@ -210,7 +211,11 @@ export function ValuebetRow({ row, isTopValue = false }: ValuebetRowProps): Reac
   const hasTeamTitle = Boolean(row.homeTeam || row.awayTeam);
 
   const openMatch = () => {
-    router.push(`/match/${row.fixtureId}`);
+    markWinAiValuebetsReturn();
+    router.push({
+      pathname: '/match/[id]',
+      params: { id: String(row.fixtureId), returnTo: 'winai-valuebets' },
+    });
   };
 
   return (

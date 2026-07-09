@@ -51,6 +51,7 @@ export function useShotHeatmap(
 
     const sampled = rawShots.filter((_, i) => i % sampleStep === 0);
 
+    // Heatmap = distribuzione tiri (densità di volume, ogni tiro pesa uguale).
     const points: Array<{ x: number; y: number }> = sampled.map((c: ShotCoordinate) =>
       convertCoordinates(c.playercoordinates_x, c.playercoordinates_y),
     );
@@ -79,11 +80,47 @@ export function useShotHeatmap(
     return result;
   }, [rawShots, teamId, mode]);
 
+  // Vista pallini: ogni tiro come punto (coord REF) + xG (dimensione) + gol (evidenziato).
+  // Cap prudente per il rendering SVG; i gol vengono messi in coda così restano sopra.
+  const shotDots = useMemo<
+    Array<{ x: number; y: number; xg: number | null; isGoal: boolean }>
+  >(() => {
+    const MAX_DOTS = 1200;
+    const step = rawShots.length > MAX_DOTS ? Math.ceil(rawShots.length / MAX_DOTS) : 1;
+    const dots = rawShots
+      .filter((_, i) => i % step === 0)
+      .map((s: ShotCoordinate) => ({
+        ...convertCoordinates(s.playercoordinates_x, s.playercoordinates_y),
+        xg: typeof s.xg === 'number' && Number.isFinite(s.xg) ? s.xg : null,
+        isGoal: s.is_goal === true,
+      }));
+    // gol in coda → disegnati sopra i tiri normali
+    return dots.sort((a, b) => Number(a.isGoal) - Number(b.isGoal));
+  }, [rawShots]);
+
+  const goals = useMemo<Array<{ x: number; y: number }>>(
+    () =>
+      rawShots
+        .filter((s: ShotCoordinate) => s.is_goal === true)
+        .map((s: ShotCoordinate) =>
+          convertCoordinates(s.playercoordinates_x, s.playercoordinates_y),
+        ),
+    [rawShots],
+  );
+
+  const goalsCount = useMemo(
+    () => rawShots.reduce((acc, s: ShotCoordinate) => acc + (s.is_goal === true ? 1 : 0), 0),
+    [rawShots],
+  );
+
   return {
     isLoading,
     isError: !!error,
     densityPoints: densityPoints as DensityPoint[],
     maxDensity,
+    goals,
+    shotDots,
+    goalsCount,
     fieldWidth,
     fieldHeight,
     rawShots,

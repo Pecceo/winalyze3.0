@@ -10,6 +10,8 @@ import {
   type MatchPerfStatus,
 } from '@/modules/match/performance/useMatchPerfOpen';
 import {
+  DEFAULT_MAX_GOALS_BUCKET,
+  DIXON_COLES_RHO,
   buildPoissonMatrix,
   computeGoalModel,
   toPercent,
@@ -26,7 +28,11 @@ import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 import { LoadingState } from '../components/LoadingState';
 import { mc } from '../i18n/register';
 import { DEFAULT_FIRST_HALF_SHARE } from '../services/halfTimeCalibration';
-import { useCompareHalfTimeCalibrationQuery, useCompareStatsQuery } from '../services/queries';
+import {
+  useCompareClassicModelQuery,
+  useCompareHalfTimeCalibrationQuery,
+  useCompareStatsQuery,
+} from '../services/queries';
 import { sanitizeTeamStats } from '../types/teamStats';
 
 import { resolveComboRingColor, resolveOutcomeRingColor } from './classic/colors';
@@ -117,6 +123,16 @@ export function ClassicCompareView(props: ClassicCompareViewProps) {
     seasonId: props.seasonId ?? null,
     enabled: true,
   });
+  // Input extra del modello gol (venue split + lambda server). Non-bloccante.
+  const classicModelQuery = useCompareClassicModelQuery({
+    homeTeamId: props.homeTeamId,
+    awayTeamId: props.awayTeamId,
+    leagueId: props.leagueId,
+    seasonId: props.seasonId ?? null,
+    fixtureId: props.fixtureId ?? null,
+    enabled: true,
+  });
+  const classicInputs = classicModelQuery.data ?? null;
   const calibrationWarnedRef = useRef(false);
 
   const homeStats = useMemo(() => sanitizeTeamStats(statsQuery.data?.homeStats), [statsQuery.data]);
@@ -146,11 +162,28 @@ export function ClassicCompareView(props: ClassicCompareViewProps) {
 
       matchesPlayedHome: homeStats.matches_played,
       matchesPlayedAway: awayStats.matches_played,
+
+      // Vantaggio-campo (venue split) — non-bloccante, null se non disponibile.
+      homeVenueGoalsFor: classicInputs?.homeVenue?.goalsFor ?? null,
+      homeVenueGoalsAgainst: classicInputs?.homeVenue?.goalsAgainst ?? null,
+      homeVenueMatches: classicInputs?.homeVenue?.matchesPlayed ?? null,
+      awayVenueGoalsFor: classicInputs?.awayVenue?.goalsFor ?? null,
+      awayVenueGoalsAgainst: classicInputs?.awayVenue?.goalsAgainst ?? null,
+      awayVenueMatches: classicInputs?.awayVenue?.matchesPlayed ?? null,
+
+      // Server-first: lambda calibrati di prediction_ai, se la fixture è coperta.
+      serverLambdaHome: classicInputs?.serverLambdas?.lambdaHome ?? null,
+      serverLambdaAway: classicInputs?.serverLambdas?.lambdaAway ?? null,
     });
 
-    const matrix = buildPoissonMatrix(modelOutput.lambdaHome, modelOutput.lambdaAway).matrix;
+    const matrix = buildPoissonMatrix(
+      modelOutput.lambdaHome,
+      modelOutput.lambdaAway,
+      DEFAULT_MAX_GOALS_BUCKET,
+      DIXON_COLES_RHO,
+    ).matrix;
     return { ...modelOutput, matrix };
-  }, [awayStats, homeStats]);
+  }, [awayStats, homeStats, classicInputs]);
 
   useEffect(() => {
     if (!calibrationQuery.error || calibrationWarnedRef.current) return;
@@ -172,6 +205,8 @@ export function ClassicCompareView(props: ClassicCompareViewProps) {
     return buildPoissonMatrix(
       model.lambdaHome * homeFirstHalfShare,
       model.lambdaAway * awayFirstHalfShare,
+      DEFAULT_MAX_GOALS_BUCKET,
+      DIXON_COLES_RHO,
     ).matrix;
   }, [awayFirstHalfShare, homeFirstHalfShare, model]);
 
@@ -179,7 +214,8 @@ export function ClassicCompareView(props: ClassicCompareViewProps) {
     if (!model) return null;
     const lambdaHome2T = Math.max(model.lambdaHome * (1 - homeFirstHalfShare), 0);
     const lambdaAway2T = Math.max(model.lambdaAway * (1 - awayFirstHalfShare), 0);
-    return buildPoissonMatrix(lambdaHome2T, lambdaAway2T).matrix;
+    return buildPoissonMatrix(lambdaHome2T, lambdaAway2T, DEFAULT_MAX_GOALS_BUCKET, DIXON_COLES_RHO)
+      .matrix;
   }, [awayFirstHalfShare, homeFirstHalfShare, model]);
 
   const activeUoMatrix = uoPeriod === 'first_half' ? firstHalfMatrix : (model?.matrix ?? null);

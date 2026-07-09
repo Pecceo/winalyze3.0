@@ -10,6 +10,7 @@ import { track } from '@/core/analytics';
 import { logger } from '@/core/logger/logger';
 import { getSupabaseClient, type SupabaseClientType } from '@/core/supabase';
 import {
+  buildTeamScopePairsPayload,
   getCompetitionLeagueIds,
   type TeamCompetitionScope,
 } from '@/modules/team/common/competitionScope';
@@ -21,6 +22,7 @@ import type { IdealFormation } from '../types';
 import {
   IdealFormationRpcRowsSchema,
   IdealFormationSchema,
+  type IdealFormationRpcRow,
   type IdealFormationRpcPosition,
 } from './schemas';
 
@@ -55,9 +57,10 @@ function buildIdealFormationRpcArgs(teamId: number, competitionScope?: TeamCompe
   return {
     p_team_id: teamId,
     p_scope_mode: competitionScope?.mode ?? 'all',
-    p_league_ids: competitionScope?.mode === 'all' && leagueIds.length > 0 ? leagueIds : null,
-    p_single_league_id: toPositiveInteger(singlePair?.leagueId) ?? null,
-    p_single_season_id: toPositiveInteger(singlePair?.seasonId) ?? null,
+    p_league_ids: competitionScope?.mode === 'all' && leagueIds.length > 0 ? leagueIds : undefined,
+    p_single_league_id: toPositiveInteger(singlePair?.leagueId) ?? undefined,
+    p_single_season_id: toPositiveInteger(singlePair?.seasonId) ?? undefined,
+    p_scope_pairs: buildTeamScopePairsPayload(competitionScope) ?? undefined,
   };
 }
 
@@ -95,6 +98,46 @@ async function runIdealFormationQuery(
 
   request = attachAbortSignal(request, signal);
   return request;
+}
+
+function pickIdealFormationReadModel(rows: IdealFormationRpcRow[]): IdealFormationRpcRow | null {
+  if (rows.length <= 1) return rows[0] ?? null;
+
+  const grouped = new Map<
+    string,
+    { sampleMatches: number; bestRow: IdealFormationRpcRow; bestRowSample: number }
+  >();
+
+  rows.forEach((row) => {
+    const key = row.formation ?? '';
+    const sample = Number(row.sample_matches ?? row.formation_occurrences ?? 0);
+    const current = grouped.get(key);
+    if (!current) {
+      grouped.set(key, {
+        sampleMatches: sample,
+        bestRow: row,
+        bestRowSample: sample,
+      });
+      return;
+    }
+
+    current.sampleMatches += sample;
+    if (sample > current.bestRowSample) {
+      current.bestRow = row;
+      current.bestRowSample = sample;
+    }
+  });
+
+  const winner = Array.from(grouped.values()).sort((a, b) => {
+    if (a.sampleMatches !== b.sampleMatches) return b.sampleMatches - a.sampleMatches;
+    return b.bestRowSample - a.bestRowSample;
+  })[0];
+
+  if (!winner) return null;
+  return {
+    ...winner.bestRow,
+    sample_matches: winner.sampleMatches,
+  };
 }
 
 function getErrorCode(error: RpcError): string | undefined {
@@ -174,7 +217,7 @@ export async function getIdealFormation(
       throw new Error('validation');
     }
 
-    const readModel = parsed.data[0];
+    const readModel = pickIdealFormationReadModel(parsed.data);
     const transformed: IdealFormation = {
       formation: readModel?.formation ?? '',
       players: (readModel?.positions ?? []).map((position, index) =>

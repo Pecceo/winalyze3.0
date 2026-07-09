@@ -55,6 +55,7 @@ export function PlayerFormTabScreen({ playerId, teamId, competitionScope }: Prop
   const [appearanceFilter, setAppearanceFilter] = useState<PlayerFormAppearanceFilter>('all');
   const featureEnabled = isPlayerFormEnabled();
   const hasTeam = teamId !== null && teamId !== undefined && teamId !== '';
+  const fallbackTeamId = teamId ?? '';
   const queryLimitCount = limitCount === 'all' ? null : limitCount;
 
   useEffect(() => {
@@ -75,7 +76,7 @@ export function PlayerFormTabScreen({ playerId, teamId, competitionScope }: Prop
     playerId,
     teamId,
     competitionScope,
-    enabled: featureEnabled && hasTeam,
+    enabled: featureEnabled,
     limitCount: queryLimitCount,
   });
 
@@ -97,21 +98,20 @@ export function PlayerFormTabScreen({ playerId, teamId, competitionScope }: Prop
   }, [appearanceFilter, data, limitCount, visibleMatches.length]);
 
   useEffect(() => {
-    if (!featureEnabled || !hasTeam || isLoading || isError || data === undefined) return;
+    if (!featureEnabled || isLoading || isError || data === undefined) return;
     if (matches.length === 0) {
       track('Player.Form.Fetch.Empty', { playerId, teamId: teamId ?? null });
     }
-  }, [data, featureEnabled, hasTeam, isError, isLoading, matches.length, playerId, teamId]);
+  }, [data, featureEnabled, isError, isLoading, matches.length, playerId, teamId]);
 
   const formPerf = useMemo(() => {
-    const status =
-      !featureEnabled || !hasTeam
-        ? 'empty'
-        : isError
-          ? 'error'
-          : matches.length === 0
-            ? 'empty'
-            : 'success';
+    const status = !featureEnabled
+      ? 'empty'
+      : isError
+        ? 'error'
+        : matches.length === 0
+          ? 'empty'
+          : 'success';
 
     return {
       metrics: {
@@ -135,7 +135,7 @@ export function PlayerFormTabScreen({ playerId, teamId, competitionScope }: Prop
 
   usePlayerPerfOpen({
     analyticsEvent: 'Player.Form.Perf.Open',
-    loading: hasTeam ? isLoading : false,
+    loading: isLoading,
     metrics: formPerf.metrics,
     scope: 'player.form',
     status: formPerf.status,
@@ -173,7 +173,7 @@ export function PlayerFormTabScreen({ playerId, teamId, competitionScope }: Prop
     () => (
       <FormHeader
         matches={visibleMatches}
-        teamId={teamId as string | number}
+        teamId={fallbackTeamId}
         limitCount={limitCount}
         appearanceFilter={appearanceFilter}
         refreshing={Boolean(isFetching)}
@@ -189,6 +189,7 @@ export function PlayerFormTabScreen({ playerId, teamId, competitionScope }: Prop
       isFetching,
       limitCount,
       teamId,
+      fallbackTeamId,
       visibleMatches,
     ],
   );
@@ -202,19 +203,6 @@ export function PlayerFormTabScreen({ playerId, teamId, competitionScope }: Prop
           'Stiamo lavorando per abilitarla presto. Consulta le FAQ o riprova più tardi.',
         )}
         testID="screen.player.form.disabled"
-      />
-    );
-  }
-
-  if (!hasTeam) {
-    return (
-      <AppEmptyState
-        title={pf('missingTeam', 'Squadra non disponibile')}
-        subtitle={pf(
-          'missingTeamSuggestion',
-          'Assicurati che il giocatore abbia una squadra associata.',
-        )}
-        testID="screen.player.form.missingTeam"
       />
     );
   }
@@ -254,7 +242,7 @@ export function PlayerFormTabScreen({ playerId, teamId, competitionScope }: Prop
       <View style={styles.container} testID="screen.player.form">
         <MatchesList
           matches={visibleMatches}
-          teamId={teamId as string | number}
+          teamId={fallbackTeamId}
           onMatchPress={(match) => setSelectedMatch(match)}
           ListHeaderComponent={header}
           ListEmptyComponent={

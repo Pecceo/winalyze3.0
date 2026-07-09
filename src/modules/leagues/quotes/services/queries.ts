@@ -132,8 +132,8 @@ export async function getUpcomingMatchesForNextRound(
 
   const { data, error } = await supabase.rpc('get_league_open_fixtures_with_odds', {
     p_league_id: leagueIdNum,
-    p_limit_count: null,
-    p_season_id: seasonIdNum,
+    p_limit_count: undefined,
+    p_season_id: seasonIdNum ?? undefined,
   });
 
   if (error) {

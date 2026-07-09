@@ -20,3 +20,13 @@ export const analysisFixturesKey = (
     awayTeamId,
     { page },
   ] as const;
+
+export const analysisLeagueAveragesKey = (leagueId: string, seasonId?: string | number | null) =>
+  [
+    'match',
+    'upcoming',
+    'analysis',
+    'league-averages',
+    leagueId,
+    seasonId ?? 'season:unknown',
+  ] as const;

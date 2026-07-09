@@ -9,6 +9,15 @@
     "a11y": "Posição {{position}} de {{total}}"
   },
   "heatmap": {
+    "legend": {
+      "density": "Densidade de remates",
+      "low": "baixa",
+      "high": "alta",
+      "shot": "remate",
+      "goal": "golo",
+      "xgSize": "maior = xG alto"
+    },
+    "view": { "dots": "Remates e golos", "heatmap": "Densidade" },
     "title": "Shotmap de remates",
     "titleFor": "Shotmap de remates feitos",
     "titleAgainst": "Shotmap de remates sofridos",

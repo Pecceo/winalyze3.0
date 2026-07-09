@@ -7,6 +7,18 @@ import { baseTheme } from '@/core/theme/theme';
 
 import { WinAiScreen } from '../screens/WinAiScreen';
 
+const mockRouterPush = jest.fn();
+const mockSearchParams = jest.fn(() => ({}));
+
+jest.mock('expo-router', () => ({
+  useFocusEffect: (effect: () => void | (() => void)) => {
+    const ReactLocal = jest.requireActual('react') as typeof React;
+    ReactLocal.useEffect(() => effect(), [effect]);
+  },
+  useLocalSearchParams: () => mockSearchParams(),
+  useRouter: () => ({ push: mockRouterPush }),
+}));
+
 jest.mock('@/modules/homepage/shared/components/AppBackground', () => ({
   AppBackground: ({ children }: { children?: React.ReactNode }) => <>{children}</>,
 }));
@@ -183,6 +195,8 @@ const schedinaState = {
 
 describe('WinAiScreen', () => {
   beforeEach(() => {
+    mockRouterPush.mockClear();
+    mockSearchParams.mockReturnValue({});
     hooks.useWinAiDashboardMetrics.mockReturnValue({
       data: dashboardMetrics,
       loading: false,
@@ -204,6 +218,7 @@ describe('WinAiScreen', () => {
       startSearch: jest.fn(),
       confirmReveal: jest.fn(),
       resetToIdle: jest.fn(),
+      restoreReady: jest.fn(),
     });
   });
 
@@ -223,6 +238,7 @@ describe('WinAiScreen', () => {
       startSearch: jest.fn(),
       confirmReveal: jest.fn(),
       resetToIdle: jest.fn(),
+      restoreReady: jest.fn(),
     });
 
     const { getByTestId, queryByTestId } = render(<WinAiScreen />, { wrapper });
@@ -239,6 +255,7 @@ describe('WinAiScreen', () => {
       startSearch: jest.fn(),
       confirmReveal: jest.fn(),
       resetToIdle: jest.fn(),
+      restoreReady: jest.fn(),
     });
 
     const { getByTestId, queryByTestId } = render(<WinAiScreen />, { wrapper });
@@ -256,6 +273,7 @@ describe('WinAiScreen', () => {
       startSearch: jest.fn(),
       confirmReveal: jest.fn(),
       resetToIdle: jest.fn(),
+      restoreReady: jest.fn(),
     });
 
     const { getByText, getByTestId, queryByTestId, queryByText } = render(<WinAiScreen />, {
@@ -280,6 +298,16 @@ describe('WinAiScreen', () => {
     expect(getByText('La più sicura')).toBeTruthy();
   });
 
+  it('starts in ready mode when returning from a valuebet match', () => {
+    mockSearchParams.mockReturnValue({ view: 'valuebets' });
+
+    render(<WinAiScreen />, { wrapper });
+
+    expect(hooks.useWinAiSearchExperience).toHaveBeenCalledWith(
+      expect.objectContaining({ initialPhase: 'ready' }),
+    );
+  });
+
   it('renders the error state when the search experience fails', () => {
     hooks.useWinAiSearchExperience.mockReturnValue({
       phase: 'error',
@@ -289,6 +317,7 @@ describe('WinAiScreen', () => {
       startSearch: jest.fn(),
       confirmReveal: jest.fn(),
       resetToIdle: jest.fn(),
+      restoreReady: jest.fn(),
     });
 
     const { getByText } = render(<WinAiScreen />, { wrapper });

@@ -624,7 +624,7 @@ describe('fetchTeamCrossAveragesByLeague', () => {
 
     expect(rpc).toHaveBeenCalledWith('get_league_team_cross_averages', {
       p_league_id: 1,
-      p_season_id: null,
+      p_season_id: undefined,
     });
     expect(result).toEqual([
       { teamId: '10', sampleMatches: 2, value: 10 },

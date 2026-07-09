@@ -12,21 +12,23 @@ import { track } from '@/core/analytics';
 import { logger } from '@/core/logger/logger';
 
 // Import componenti/moduli interni
+import type { RosterPlayer } from '../utils/substitution';
+
 import { fetchFrequentLineups } from './fetchFrequentLineups';
+import { fetchIdealXi, type IdealXi } from './fetchIdealXi';
 import { fetchLineupsWithPlayers } from './fetchLineupsWithPlayers';
 import { fetchPlayerStatsForMatch } from './fetchPlayerStatsForMatch';
-import { fetchUnavailablePlayers, type NormalizedUnavailablePlayer } from './fetchUnavailablePlayers';
+import { fetchTeamRosterImportance } from './fetchTeamRosterImportance';
+import {
+  fetchUnavailablePlayers,
+  type NormalizedUnavailablePlayer,
+} from './fetchUnavailablePlayers';
 import { queryKeys } from './queryKeys';
-import type {
-  PlayerStatsRow,
-} from './schemas';
+import type { PlayerStatsRow } from './schemas';
 
 type QueryOpts = { enabled?: boolean };
 
-export function useLineupsQuery(
-  matchId: string | number | null | undefined,
-  options?: QueryOpts,
-) {
+export function useLineupsQuery(matchId: string | number | null | undefined, options?: QueryOpts) {
   const query = useQuery<Awaited<ReturnType<typeof fetchLineupsWithPlayers>>, Error>({
     queryKey: queryKeys.lineups(matchId ?? 'missing'),
     enabled: Boolean(matchId) && (options?.enabled ?? true),
@@ -123,6 +125,37 @@ export function usePlayerStatsQuery(
   }, [matchId, playerId, query.error]);
 
   return query;
+}
+
+export function useIdealXiQuery(teamId: string | number | null | undefined, options?: QueryOpts) {
+  return useQuery<IdealXi | null, Error>({
+    queryKey: queryKeys.idealXi(teamId ?? 'missing'),
+    enabled: Boolean(teamId) && (options?.enabled ?? true),
+    queryFn: ({ signal }: { signal?: AbortSignal }) =>
+      fetchIdealXi(teamId as string | number, signal),
+    staleTime: 30 * 60_000,
+    gcTime: 60 * 60_000,
+    retry: 1,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: true,
+  });
+}
+
+export function useTeamRosterImportanceQuery(
+  teamId: string | number | null | undefined,
+  options?: QueryOpts,
+) {
+  return useQuery<RosterPlayer[], Error>({
+    queryKey: queryKeys.rosterImportance(teamId ?? 'missing'),
+    enabled: Boolean(teamId) && (options?.enabled ?? true),
+    queryFn: ({ signal }: { signal?: AbortSignal }) =>
+      fetchTeamRosterImportance(teamId as string | number, signal),
+    staleTime: 30 * 60_000,
+    gcTime: 60 * 60_000,
+    retry: 1,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: true,
+  });
 }
 
 export function useUnavailablePlayersQuery(

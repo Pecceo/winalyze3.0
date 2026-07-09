@@ -9,6 +9,15 @@
     "a11y": "Rank {{position}} of {{total}}"
   },
   "heatmap": {
+    "legend": {
+      "density": "Shot density",
+      "low": "low",
+      "high": "high",
+      "shot": "shot",
+      "goal": "goal",
+      "xgSize": "bigger = higher xG"
+    },
+    "view": { "dots": "Shots & goals", "heatmap": "Density" },
     "title": "Shotmap",
     "titleFor": "Shotmap shots taken",
     "titleAgainst": "Shotmap shots against",

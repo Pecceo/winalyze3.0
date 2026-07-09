@@ -89,4 +89,19 @@ describe('components/EventRow', () => {
     const { getByText } = render(<EventRow event={offsideEvent} homeTeamId="H" />);
     expect(getByText('Gol annullato per la squadra Roma per fuorigioco di p1')).toBeTruthy();
   });
+
+  test('renders previous goal review message for VAR without info', () => {
+    const previousGoal: RawEvent = {
+      ...base,
+      id: 9,
+      minute: 18,
+      participant_id: 'A',
+      participant: { id: 'A', name: 'Manchester United' },
+    };
+    const { getByText } = render(
+      <EventRow event={varBase} homeTeamId="H" previousEvent={previousGoal} />,
+    );
+
+    expect(getByText('Revisione VAR sul gol di M. Rossi')).toBeTruthy();
+  });
 });

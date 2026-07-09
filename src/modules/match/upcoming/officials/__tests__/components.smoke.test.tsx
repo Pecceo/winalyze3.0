@@ -14,10 +14,10 @@ jest.mock('@/core/i18n', () => ({ t: (_k: string, d: string) => d }));
 jest.mock('@/shared/components/EventIcon', () => ({ EventIcon: () => null }));
 
 describe('OfficialFormationsCard (smoke)', () => {
-  it('renderizza titolo e formazioni e gestisce onPlayerPress', () => {
+  it('renderizza formazioni e gestisce onPlayerPress', () => {
     const onPlayerPress = jest.fn();
     const player = { id: 'p1', name: 'P1', jersey: '9', image: null, row: 1, col: 1 };
-    const { getByText, getAllByText } = render(
+    const { getByText } = render(
       <OfficialFormationsCard
         isOfficialLineup
         homePlayers={[player]}
@@ -30,8 +30,6 @@ describe('OfficialFormationsCard (smoke)', () => {
       />,
     );
 
-    // titolo
-    expect(getAllByText('Formazioni confermate').length).toBeGreaterThan(0);
     // modulo sotto al logo
     expect(getByText('(4-3-3)')).toBeTruthy();
     expect(getByText('(3-5-2)')).toBeTruthy();

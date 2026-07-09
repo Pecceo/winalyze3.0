@@ -60,7 +60,7 @@ describe('getRefereesByLeague', () => {
 
     expect(rpc).toHaveBeenCalledWith('referees_by_league', {
       league_id: 384,
-      season_id: null,
+      season_id: undefined,
     });
     expect(result.source).toBe('referees_by_league');
     expect(result.rpcAttempted).toBe(true);
@@ -182,7 +182,7 @@ describe('getRefereeResultsByLeague', () => {
 
     expect(rpc).toHaveBeenCalledWith('referee_results_by_league', {
       league_id: 88,
-      season_id: null,
+      season_id: undefined,
     });
     expect(result.resultsByReferee['1']).toEqual({
       awayWinPct: 0,

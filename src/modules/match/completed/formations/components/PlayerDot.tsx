@@ -3,8 +3,10 @@
 // Responsabilità: Componente presentazionale interattivo
 
 // Import librerie di base
+import { Image } from 'expo-image';
 import React, { useMemo } from 'react';
 import { Pressable, Text, View } from 'react-native';
+import type { ImageStyle } from 'react-native';
 
 import { useAppTheme } from '@/core/theme';
 import { EventIcon } from '@/shared/components/EventIcon';
@@ -17,6 +19,7 @@ export type PlayerDotProps = {
   id: string | number;
   number?: string | number | null | undefined;
   name: string;
+  photo?: string | null | undefined;
   rating?: number | null | undefined;
   isMvp?: boolean | undefined;
   isCaptain?: boolean | undefined;
@@ -43,6 +46,7 @@ export function PlayerDot({
   id,
   number,
   name,
+  photo,
   rating,
   isMvp,
   isCaptain,
@@ -53,10 +57,11 @@ export function PlayerDot({
   onPress,
 }: PlayerDotProps) {
   const theme = useAppTheme();
-  const dotSize = theme.spacing['3xl'];
+  const dotSize = Math.round(theme.spacing['3xl'] * 1.18);
   const dotRadius = dotSize / 2;
   const ratingValue = rating !== null && rating !== undefined ? Number(rating) : null;
-  const ratingLabel = ratingValue && ratingValue > 0 ? ratingValue.toFixed(1) : '-';
+  const showRating = ratingValue !== null && ratingValue > 0;
+  const ratingLabel = showRating ? (ratingValue as number).toFixed(1) : '-';
   const ratingColor = getRatingColor(ratingValue, theme);
   const dotColor = team === 'home' ? theme.colors.info : theme.colors.danger;
   const nameWidth = Math.max(dotSize * 3, theme.spacing['8xl']);
@@ -75,7 +80,7 @@ export function PlayerDot({
           borderColor: theme.colors.warning,
           borderRadius: theme.radius.pill,
           borderWidth: 1,
-          bottom: -2,
+          top: -2,
           paddingHorizontal: 3,
           paddingVertical: 1,
           position: 'absolute',
@@ -100,9 +105,15 @@ export function PlayerDot({
           borderWidth: 2,
           height: dotSize,
           justifyContent: 'center',
+          overflow: 'hidden',
           width: dotSize,
         },
-        dotWrap: { alignItems: 'center', justifyContent: 'center', position: 'relative' },
+        dotWrap: {
+          alignItems: 'center',
+          justifyContent: 'center',
+          marginBottom: 4,
+          position: 'relative',
+        },
         eventIcon: { transform: [{ scale: 0.8 }] },
         eventIconsWrap: {
           flexDirection: 'column',
@@ -137,13 +148,56 @@ export function PlayerDot({
           fontFamily: theme.textVariants.label.fontFamily,
           fontSize: theme.fontSizes.xs,
         },
-        rating: {
-          color: ratingColor,
+        numberBadge: {
+          alignItems: 'center',
+          backgroundColor: theme.colors.background,
+          borderColor: dotColor,
+          borderRadius: 999,
+          borderWidth: 1,
+          bottom: -5,
+          height: 16,
+          justifyContent: 'center',
+          minWidth: 16,
+          paddingHorizontal: 3,
+          position: 'absolute',
+          right: -4,
+        },
+        numberBadgeText: {
+          color: theme.colors.white,
+          fontFamily: theme.fonts.bold,
+          fontSize: Math.max(7, theme.fontSizes.xs - 4),
+          lineHeight: Math.max(9, theme.fontSizes.xs - 2),
+        },
+        ratingEmptyText: {
+          color: theme.colors.textMuted,
           fontFamily: theme.textVariants.label.fontFamily,
-          fontSize: theme.fontSizes.xs,
-          marginTop: 2,
+          fontSize: Math.max(9, theme.fontSizes.xs - 1),
+        },
+        ratingPill: {
+          borderRadius: theme.radius.sm,
+          marginTop: 3,
+          paddingHorizontal: 5,
+          paddingVertical: 1,
+        },
+        ratingPillEmpty: {
+          borderColor: theme.colors.border,
+          borderRadius: theme.radius.sm,
+          borderWidth: 1,
+          marginTop: 3,
+          paddingHorizontal: 5,
+          paddingVertical: 1,
+        },
+        ratingPillText: {
+          color: theme.colors.background,
+          fontFamily: theme.fonts.bold,
+          fontSize: Math.max(9, theme.fontSizes.xs - 1),
         },
         stack: { alignItems: 'center', width: fitToParent ? '100%' : undefined },
+        avatarImage: {
+          borderRadius: (dotSize - 5) / 2,
+          height: dotSize - 5,
+          width: dotSize - 5,
+        } satisfies ImageStyle,
       }) as const,
     [dotColor, dotRadius, dotSize, fitToParent, mvpOffset, mvpSize, nameWidth, ratingColor, theme],
   );
@@ -185,15 +239,37 @@ export function PlayerDot({
             </View>
           ) : null}
           <View style={styles.dot}>
-            <Text style={styles.number}>{number ?? '?'}</Text>
-            {isCaptain ? (
-              <View style={styles.captainBadge}>
-                <Text style={styles.captainText}>{mf('captain.short', 'C')}</Text>
-              </View>
-            ) : null}
+            {photo ? (
+              <Image
+                source={{ uri: photo }}
+                style={styles.avatarImage}
+                contentFit="cover"
+                cachePolicy="memory-disk"
+              />
+            ) : (
+              <Text style={styles.number}>{number ?? '?'}</Text>
+            )}
           </View>
+          {photo ? (
+            <View pointerEvents="none" style={styles.numberBadge}>
+              <Text style={styles.numberBadgeText}>{number ?? '?'}</Text>
+            </View>
+          ) : null}
+          {isCaptain ? (
+            <View pointerEvents="none" style={styles.captainBadge}>
+              <Text style={styles.captainText}>{mf('captain.short', 'C')}</Text>
+            </View>
+          ) : null}
         </View>
-        <Text style={styles.rating}>{ratingLabel}</Text>
+        {showRating ? (
+          <View style={[styles.ratingPill, { backgroundColor: ratingColor }]}>
+            <Text style={styles.ratingPillText}>{ratingLabel}</Text>
+          </View>
+        ) : (
+          <View style={styles.ratingPillEmpty}>
+            <Text style={styles.ratingEmptyText}>{ratingLabel}</Text>
+          </View>
+        )}
         <Text style={styles.name} numberOfLines={1} ellipsizeMode="tail">
           {formatPlayerName(name)}
         </Text>

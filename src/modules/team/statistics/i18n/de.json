@@ -9,6 +9,15 @@
     "a11y": "Platz {{position}} von {{total}}"
   },
   "heatmap": {
+    "legend": {
+      "density": "Schussdichte",
+      "low": "niedrig",
+      "high": "hoch",
+      "shot": "Schuss",
+      "goal": "Tor",
+      "xgSize": "größer = höherer xG"
+    },
+    "view": { "dots": "Schüsse & Tore", "heatmap": "Dichte" },
     "title": "Schuss-Shotmap",
     "titleFor": "Shotmap abgegebene Schüsse",
     "titleAgainst": "Shotmap zugelassene Schüsse",

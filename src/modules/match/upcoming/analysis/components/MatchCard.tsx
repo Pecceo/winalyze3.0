@@ -19,19 +19,12 @@ import { ta } from '../i18n/register';
 import type { MatchData } from '../services/schemas';
 import type { StatTone } from '../utils/compute';
 
-const COLOR_TONE = {
-  success: '#10b981',
-  danger: '#ef4444',
-  warning: '#fbbf24',
-} as const;
-
 type Props = {
   match: MatchData;
   teamId: string | number;
   getValue: (m: MatchData, teamId: string | number) => number | string | null;
   getNumericValue: (m: MatchData, teamId: string | number) => number | null;
-  getBorderColor: (m: MatchData, teamId: string | number) => string;
-  getTone?: (m: MatchData, teamId: string | number) => StatTone;
+  getTone: (m: MatchData, teamId: string | number) => StatTone;
   maxValue: number;
   showLocationIcon?: boolean;
   compactBar?: boolean;
@@ -42,7 +35,6 @@ function MatchCardBase({
   teamId,
   getValue,
   getNumericValue,
-  getBorderColor,
   getTone,
   maxValue,
   showLocationIcon = false,
@@ -57,16 +49,7 @@ function MatchCardBase({
   const opponent = isHomeTeam ? match.away_team : match.home_team;
   const statValue = getValue(match, teamId);
   const numericValue = getNumericValue(match, teamId);
-  const borderColor = getBorderColor(match, teamId);
-  const toneFromColor =
-    borderColor === COLOR_TONE.success
-      ? 'success'
-      : borderColor === COLOR_TONE.danger
-        ? 'danger'
-        : borderColor === COLOR_TONE.warning
-          ? 'warning'
-          : 'neutral';
-  const tone = getTone ? getTone(match, teamId) : toneFromColor;
+  const tone = getTone(match, teamId);
   const barColor =
     tone === 'success'
       ? theme.colors.success
@@ -186,7 +169,6 @@ export const MatchCard = memo(
     prev.match.home_team_id === next.match.home_team_id &&
     prev.match.away_team_id === next.match.away_team_id &&
     prev.getValue === next.getValue &&
-    prev.getBorderColor === next.getBorderColor &&
     prev.getTone === next.getTone &&
     prev.getNumericValue === next.getNumericValue &&
     prev.maxValue === next.maxValue &&

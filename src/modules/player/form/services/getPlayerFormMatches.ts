@@ -132,6 +132,7 @@ function mapRpcRowToFixture(row: TPlayerFormMatchRpcRow): TFixtureRow {
     season_id: row.season_id ?? undefined,
     home_team_id: row.home_team_id,
     away_team_id: row.away_team_id,
+    player_team_id: row.player_team_id ?? undefined,
     score_home: row.score_home ?? null,
     score_away: row.score_away ?? null,
     home_team: {
@@ -182,7 +183,7 @@ function mapRpcRowToSidelined(row: TPlayerFormMatchRpcRow): TSidelinedRow | null
 }
 
 function buildPlayerFormRpcArgs(params: {
-  teamId: number;
+  teamId?: number | null;
   competitionScope?: PlayerCompetitionScope | undefined;
   limitCount?: number | null | undefined;
 }) {
@@ -193,7 +194,7 @@ function buildPlayerFormRpcArgs(params: {
   ).filter((value) => Number.isInteger(value) && value > 0);
 
   return {
-    p_team_id: teamId,
+    p_team_id: teamId ?? null,
     p_league_ids: leagueIds.length > 0 ? leagueIds : null,
     p_season_id: toPositiveInteger(singlePair?.seasonId) ?? null,
     p_limit_count: toPositiveLimit(limitCount),
@@ -203,7 +204,7 @@ function buildPlayerFormRpcArgs(params: {
 
 async function fetchPlayerFormMatchRows(params: {
   playerId: number;
-  teamId: number;
+  teamId?: number | null;
   competitionScope?: PlayerCompetitionScope | undefined;
   limitCount?: number | null | undefined;
   signal?: AbortSignal;
@@ -212,7 +213,9 @@ async function fetchPlayerFormMatchRows(params: {
   const { playerId, teamId, competitionScope, limitCount, signal, client } = params;
   if (signal?.aborted) return [];
 
-  let request = client.rpc('get_player_form_matches', {
+  const rpc = (client as unknown as { rpc: (fn: string, args: Record<string, unknown>) => unknown })
+    .rpc;
+  let request = rpc.call(client, 'get_player_form_matches', {
     p_player_id: playerId,
     ...buildPlayerFormRpcArgs({ teamId, competitionScope, limitCount }),
   }) as RpcRequest<RpcResponse>;
@@ -252,14 +255,9 @@ export async function getPlayerFormMatches(params: {
       return [];
     }
 
-    if (teamId === null || teamId === undefined || teamId === '') {
-      logger.info(`${SCOPE}: skipped - missing teamId`, { playerId: String(playerId) });
-      return [];
-    }
-
     const playerIdNum = toPositiveInteger(playerId);
     const teamIdNum = toPositiveInteger(teamId);
-    if (!playerIdNum || !teamIdNum) {
+    if (!playerIdNum) {
       return [];
     }
 
@@ -273,7 +271,7 @@ export async function getPlayerFormMatches(params: {
     });
 
     if (rows.length === 0) {
-      logger.info(`${SCOPE}.empty`, { playerId: String(playerId), teamId: teamIdNum });
+      logger.info(`${SCOPE}.empty`, { playerId: String(playerId), teamId: teamIdNum ?? null });
       return [];
     }
 
@@ -304,7 +302,7 @@ export async function getPlayerFormMatches(params: {
 
     logger.info(`${SCOPE}.success`, {
       playerId: String(playerId),
-      teamId: teamIdNum,
+      teamId: teamIdNum ?? null,
       count: parsed.data.length,
     });
 

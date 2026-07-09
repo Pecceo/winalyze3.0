@@ -37,6 +37,8 @@ const ParamsSchema = z.object({
   awayTeamId: z.string().min(1),
   homeLeagueId: z.string().optional(),
   awayLeagueId: z.string().optional(),
+  homeSeasonId: z.string().optional(),
+  awaySeasonId: z.string().optional(),
 });
 
 type DuelsTab = 'compare' | 'analysis' | 'officials' | 'duels';
@@ -155,11 +157,23 @@ export function DuelsAdhocScreen() {
         : Array.isArray(params.homeLeagueId)
           ? params.homeLeagueId[0]
           : undefined,
+    homeSeasonId:
+      typeof params.homeSeasonId === 'string'
+        ? params.homeSeasonId
+        : Array.isArray(params.homeSeasonId)
+          ? params.homeSeasonId[0]
+          : undefined,
     homeTeamId:
       typeof params.homeTeamId === 'string'
         ? params.homeTeamId
         : Array.isArray(params.homeTeamId)
           ? params.homeTeamId[0]
+          : undefined,
+    awaySeasonId:
+      typeof params.awaySeasonId === 'string'
+        ? params.awaySeasonId
+        : Array.isArray(params.awaySeasonId)
+          ? params.awaySeasonId[0]
           : undefined,
   });
 
@@ -168,7 +182,10 @@ export function DuelsAdhocScreen() {
   const paramsAwayTeamId = parsedParams?.awayTeamId ?? '';
   const homeLeagueId = parsedParams?.homeLeagueId ?? '';
   const awayLeagueId = parsedParams?.awayLeagueId ?? '';
+  const homeSeasonId = parsedParams?.homeSeasonId ?? '';
+  const awaySeasonId = parsedParams?.awaySeasonId ?? '';
   const leagueIdToUse = homeLeagueId || awayLeagueId || '';
+  const seasonIdToUse = homeSeasonId || awaySeasonId || '';
   const sameLeague = Boolean(
     homeLeagueId && awayLeagueId && String(homeLeagueId) === String(awayLeagueId),
   );
@@ -250,15 +267,25 @@ export function DuelsAdhocScreen() {
     const payload = parsed.success
       ? {
           awayLeagueId: awayLeagueId || undefined,
+          awaySeasonId: awaySeasonId || undefined,
           awayTeamId: paramsAwayTeamId,
           homeLeagueId: homeLeagueId || undefined,
+          homeSeasonId: homeSeasonId || undefined,
           homeTeamId: paramsHomeTeamId,
         }
       : { invalid: true };
 
     track('Duels.Opened', { screen: 'adhoc' });
     logger.info(DUELS_SCOPE, 'adhoc:enter', payload);
-  }, [awayLeagueId, homeLeagueId, paramsAwayTeamId, paramsHomeTeamId, parsed.success]);
+  }, [
+    awayLeagueId,
+    awaySeasonId,
+    homeLeagueId,
+    homeSeasonId,
+    paramsAwayTeamId,
+    paramsHomeTeamId,
+    parsed.success,
+  ]);
 
   const syntheticMatchData = useMemo<MatchData | null>(() => {
     if (!homeTeam || !awayTeam || !paramsHomeTeamId || !paramsAwayTeamId) return null;
@@ -270,6 +297,9 @@ export function DuelsAdhocScreen() {
       leagueIdToUse,
       `duel:${paramsHomeTeamId}:${paramsAwayTeamId}`,
     );
+    const seasonNumericId = seasonIdToUse
+      ? toNumericId(seasonIdToUse, `season:${paramsHomeTeamId}:${paramsAwayTeamId}`)
+      : null;
 
     return {
       away_team: {
@@ -294,7 +324,7 @@ export function DuelsAdhocScreen() {
         current_season_name: hd('compare.synthetic.season', 'Ad hoc'),
         id: leagueNumericId,
         name: hd('compare.synthetic.league', 'Duelli'),
-        season: null,
+        season: seasonNumericId,
         sub_type: null,
       },
       league_id: leagueNumericId,
@@ -303,9 +333,10 @@ export function DuelsAdhocScreen() {
       round: hd('compare.synthetic.round', 'Confronto'),
       score_away: null,
       score_home: null,
+      season_id: seasonNumericId,
       status: 'NS',
     };
-  }, [awayTeam, homeTeam, leagueIdToUse, paramsAwayTeamId, paramsHomeTeamId]);
+  }, [awayTeam, homeTeam, leagueIdToUse, paramsAwayTeamId, paramsHomeTeamId, seasonIdToUse]);
 
   const handleTabChange = (next: DuelsTab) => {
     if (next === activeTab) return;
@@ -381,6 +412,7 @@ export function DuelsAdhocScreen() {
                   homeTeamId={String(homeTeam.id)}
                   leagueId={leagueIdToUse}
                   marketFamily={marketFamily}
+                  seasonId={seasonIdToUse || null}
                 />
               ) : (
                 <WaitingMarketSelection />
@@ -405,6 +437,7 @@ export function DuelsAdhocScreen() {
                   homeLeagueId={homeLeagueId || leagueIdToUse}
                   leagueId={leagueIdToUse}
                   marketFamily={marketFamily}
+                  seasonId={seasonIdToUse || null}
                 />
               ) : (
                 <WaitingMarketSelection />
@@ -421,6 +454,7 @@ export function DuelsAdhocScreen() {
                   home_team: { logo: homeTeam.logo ?? null },
                   home_team_id: homeTeam.id,
                   id: syntheticMatchData.id,
+                  season_id: syntheticMatchData.season_id ?? null,
                   status: syntheticMatchData.status,
                 }}
                 teams={{
@@ -443,6 +477,8 @@ export function DuelsAdhocScreen() {
                   home_team_id: homeTeam.id,
                   home_team_logo: homeTeam.logo ?? null,
                   id: syntheticMatchData.id,
+                  league_id: syntheticMatchData.league_id,
+                  season_id: syntheticMatchData.season_id ?? null,
                 }}
               />
             </MatchTabFrame>

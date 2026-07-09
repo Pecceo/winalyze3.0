@@ -17,6 +17,7 @@ import {
 } from '@/modules/match/performance/useMatchPerfOpen';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
+import { LineupStatusBanner } from '../components/LineupStatusBanner';
 import { LoadingState } from '../components/LoadingState';
 import { OfficialFormationsCard } from '../components/OfficialFormationsCard';
 import { UnavailablePlayersCard } from '../components/UnavailablePlayersCard';
@@ -69,12 +70,18 @@ export function OfficialsTabScreen({ matchData, teams }: OfficialsTabScreenProps
     loading: formationsLoading,
     error: formationsError,
     isOfficialLineup,
+    status: lineupStatus,
+    countdownLabel,
     hasData: formationsHasData,
     isEmpty: formationsIsEmpty,
     homePlayers,
     awayPlayers,
     homeFormation,
     awayFormation,
+    homeUnavailableIds,
+    awayUnavailableIds,
+    homeReplacedIds,
+    awayReplacedIds,
     refetch: refetchFormations,
   } = useOfficialFormations({ enabled, matchData, teams });
 
@@ -210,6 +217,8 @@ export function OfficialsTabScreen({ matchData, teams }: OfficialsTabScreenProps
         testID="screen.match.officials"
       >
         <View style={styles.container}>
+          <LineupStatusBanner status={lineupStatus} countdownLabel={countdownLabel} />
+
           <OfficialFormationsCard
             isOfficialLineup={isOfficialLineup}
             homePlayers={homePlayers}
@@ -219,6 +228,10 @@ export function OfficialsTabScreen({ matchData, teams }: OfficialsTabScreenProps
             homeTeamLogo={matchData.home_team?.logo ?? teams?.homeTeam?.logo}
             awayTeamLogo={matchData.away_team?.logo ?? teams?.awayTeam?.logo}
             onPlayerPress={onPlayerPress}
+            homeUnavailableIds={homeUnavailableIds}
+            awayUnavailableIds={awayUnavailableIds}
+            homeReplacedIds={homeReplacedIds}
+            awayReplacedIds={awayReplacedIds}
           />
 
           <UnavailablePlayersCard

@@ -4,17 +4,26 @@
 // Import helper/utilità
 import { logger } from '@/core/logger/logger';
 import { getSupabaseClient, type SupabaseClientType } from '@/core/supabase';
+import {
+  filterRowsByExactTeamCompetitionScope,
+  getCompetitionLeagueIds,
+  type TeamCompetitionScope,
+} from '@/modules/team/common/competitionScope';
 
-import { FixtureRowSchema, type FixtureRow } from './schemas';
+import { FixtureListSchema, type FixtureRow } from './schemas';
 
 export async function getNextMatch(
   teamId: string,
+  competitionScope?: TeamCompetitionScope,
   client?: SupabaseClientType,
 ): Promise<FixtureRow | null> {
   try {
     const supabaseClient = client ?? getSupabaseClient();
     if (!teamId || !supabaseClient) return null;
-    const { data, error } = await supabaseClient
+    const singlePair = competitionScope?.mode === 'single' ? competitionScope.pairs[0] : null;
+    const scopeLeagueIds = getCompetitionLeagueIds(competitionScope);
+
+    let query = supabaseClient
       .from('fixtures')
       .select(
         `
@@ -31,14 +40,28 @@ export async function getNextMatch(
       )
       .or(`home_team_id.eq.${teamId},away_team_id.eq.${teamId}`)
       .in('status', ['NS', 'LIVE'])
-      .order('date', { ascending: true })
-      .limit(1)
-      .maybeSingle();
+      .order('date', { ascending: true });
+
+    if (singlePair?.leagueId) {
+      query = query.eq('league_id', singlePair.leagueId);
+      if (singlePair.seasonId) {
+        query = query.eq('season_id', singlePair.seasonId);
+      }
+    } else if (scopeLeagueIds.length > 0) {
+      query = query.in('league_id', scopeLeagueIds);
+    }
+
+    const { data, error } = await query;
 
     if (error) throw error;
-    if (!data) return null;
 
-    return FixtureRowSchema.parse(data);
+    const parsed = FixtureListSchema.parse(data ?? []);
+    return (
+      filterRowsByExactTeamCompetitionScope(parsed, competitionScope, (fixture) => ({
+        league_id: fixture.league_id ?? null,
+        season_id: fixture.season_id ?? null,
+      })).rows[0] ?? null
+    );
   } catch (err) {
     logger.error('[team.overview.getNextMatch] error', err);
     return null;

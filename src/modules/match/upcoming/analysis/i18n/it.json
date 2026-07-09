@@ -51,6 +51,10 @@
     "effettuati": "Effettuati",
     "subiti": "Subiti"
   },
+  "summary": {
+    "lowSample": "pochi dati",
+    "leagueAvg": "Media lega"
+  },
   "empty": {
     "message": "Nessuna partita trovata con questi filtri. Prova a cambiare modalità/statistica o togliere Casa/Trasferta.",
     "reset": "Reset filtri"

@@ -9,6 +9,15 @@
     "a11y": "Posizione {{position}} su {{total}}"
   },
   "heatmap": {
+    "legend": {
+      "density": "Densità tiri",
+      "low": "bassa",
+      "high": "alta",
+      "shot": "tiro",
+      "goal": "gol",
+      "xgSize": "grande = xG alto"
+    },
+    "view": { "dots": "Tiri e gol", "heatmap": "Densità" },
     "title": "Shotmap tiri",
     "titleFor": "Shotmap tiri effettuati",
     "titleAgainst": "Shotmap tiri subiti",

@@ -3,37 +3,55 @@
   "disabledSubtitle": "La función está temporalmente deshabilitada para este partido.",
   "loading": "Cargando coordenadas de tiros...",
   "error": {
-    "generic": "No pudimos cargar los datos de los tiros.",
-    "tryAgain": "Por favor, inténtalo de nuevo más tarde mientras actualizamos los datos."
+    "generic": "No se pudieron cargar los datos de los tiros.",
+    "tryAgain": "Inténtalo más tarde: los datos se actualizarán pronto."
   },
   "tableMissing": {
-    "title": "Datos no sincronizados aún",
-    "subtitle": "Las coordenadas de los tiros aún no están disponibles para este partido. Vuelve pronto."
+    "title": "Datos no sincronizados",
+    "subtitle": "Las coordenadas aún no están disponibles para este partido. Vuelve más tarde."
   },
   "empty": "No hay tiros disponibles para este partido.",
   "unknown": "No disponible",
+  "summary": {
+    "eyebrow": "Expected Goals",
+    "shots": "tiros",
+    "onTarget": "a puerta",
+    "goals": "goles"
+  },
+  "view": {
+    "pitch": "Campo",
+    "goal": "Portería"
+  },
   "outcome": {
     "goal": "Gol",
     "save": "Parada",
-    "miss": "Tiro fuera",
-    "block": "Tiro bloqueado",
-    "post": "Poste",
-    "assisted": "Asistido"
+    "miss": "Fuera",
+    "block": "Bloqueado",
+    "post": "Palo"
   },
   "situation": {
-    "freeKick": "Tiro libre",
-    "setPiece": "Jugada a balón parado",
-    "fastBreak": "Contraataque",
-    "corner": "Saque de esquina",
-    "openPlay": "Jugada en movimiento",
+    "assisted": "Con asistencia",
+    "openPlay": "Jugada",
+    "corner": "Córner",
+    "fastBreak": "Contragolpe",
+    "setPiece": "Balón parado",
+    "throwInSetPiece": "Saque de banda",
+    "freeKick": "Falta",
     "penalty": "Penalti"
   },
   "bodyPart": {
     "head": "Cabeza",
     "leftFoot": "Pie izquierdo",
     "rightFoot": "Pie derecho",
-    "chest": "Pecho",
     "other": "Otro"
+  },
+  "placement": {
+    "low": "raso",
+    "high": "alto",
+    "close": "ajustado",
+    "left": "izquierda",
+    "right": "derecha",
+    "centre": "centro"
   },
   "modal": {
     "player": "Jugador",
@@ -41,13 +59,11 @@
     "minute": "Minuto",
     "situation": "Situación",
     "bodyPart": "Parte del cuerpo",
-    "goalMouth": "Portería",
+    "placement": "Ubicación en portería",
     "close": "Cerrar"
   },
-  "navigator": {
-    "prev": "Tiro anterior",
-    "next": "Tiro siguiente",
-    "label": "Tiro {x} de {y}"
+  "legend": {
+    "xgSize": "● más grande = mayor xG"
   },
   "filters": {
     "home": "Local",

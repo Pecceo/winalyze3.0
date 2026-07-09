@@ -112,7 +112,7 @@ describe('getTeamStats', () => {
 
     expect(res).toEqual(expect.objectContaining({ avg_possession: 61 }));
     expect(state.eqCalls).toContainEqual(['league_id', 1]);
-    expect(state.eqCalls).not.toContainEqual(['season_id', 2024]);
+    expect(state.eqCalls).toContainEqual(['season_id', 2024]);
   });
 
   it('returns null on invalid filter', async () => {

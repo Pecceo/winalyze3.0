@@ -83,7 +83,13 @@ export function MatchEventsTabScreen({ fixtureId, home_team_id }: MatchEventsTab
 
   type ListItem =
     | { type: 'header'; title: string; key: string }
-    | { type: 'event'; event: RawEvent; nextEvent?: RawEvent | null; key: string };
+    | {
+        type: 'event';
+        event: RawEvent;
+        nextEvent?: RawEvent | null;
+        previousEvent?: RawEvent | null;
+        key: string;
+      };
 
   const firstTitle = me('halves.first', 'Primo tempo');
   const secondTitle = me('halves.second', 'Secondo tempo');
@@ -127,9 +133,12 @@ export function MatchEventsTabScreen({ fixtureId, home_team_id }: MatchEventsTab
     ];
     const orderedEvents = sectionItems.flatMap((section) => section.events);
     const nextEventMap = new Map<string, RawEvent | null>();
+    const previousEventMap = new Map<string, RawEvent | null>();
     orderedEvents.forEach((event, index) => {
       const nextEvent = index + 1 < orderedEvents.length ? orderedEvents[index + 1] : null;
+      const previousEvent = index > 0 ? orderedEvents[index - 1] : null;
       nextEventMap.set(String(event.id), nextEvent);
+      previousEventMap.set(String(event.id), previousEvent);
     });
 
     sectionItems.forEach((section) => {
@@ -141,6 +150,7 @@ export function MatchEventsTabScreen({ fixtureId, home_team_id }: MatchEventsTab
           type: 'event',
           event,
           nextEvent: nextEventMap.get(String(event.id)) ?? null,
+          previousEvent: previousEventMap.get(String(event.id)) ?? null,
           key: `event-${event.id}`,
         });
       });
@@ -219,6 +229,7 @@ export function MatchEventsTabScreen({ fixtureId, home_team_id }: MatchEventsTab
           event={item.event}
           homeTeamId={home_team_id}
           nextEvent={item.nextEvent}
+          previousEvent={item.previousEvent}
           score={runningScore.get(String(item.event.id)) ?? null}
         />
       );

@@ -89,8 +89,8 @@ describe('quotes/services/queries', () => {
       expect(result.map((f) => f.id)).toEqual(['11', '12']);
       expect(rpc).toHaveBeenCalledWith('get_league_open_fixtures_with_odds', {
         p_league_id: 1,
-        p_limit_count: null,
-        p_season_id: null,
+        p_limit_count: undefined,
+        p_season_id: undefined,
       });
     });
 
@@ -125,7 +125,7 @@ describe('quotes/services/queries', () => {
       expect(result[0]?.season_id).toBe('2026');
       expect(rpc).toHaveBeenCalledWith('get_league_open_fixtures_with_odds', {
         p_league_id: 1,
-        p_limit_count: null,
+        p_limit_count: undefined,
         p_season_id: 2026,
       });
     });

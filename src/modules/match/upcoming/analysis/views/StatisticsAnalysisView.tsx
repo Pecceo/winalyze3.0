@@ -20,9 +20,24 @@ import { MatchCard } from '../components/MatchCard';
 import { StatTypeChips } from '../components/StatTypeChips';
 import { usePreMatchAnalysis } from '../hooks/usePreMatchAnalysis';
 import { ta } from '../i18n/register';
-import type { Team } from '../types';
+import { useLeagueAveragesQuery } from '../services/queries';
+import type { StatType, Team } from '../types';
 
 type SummaryData = { value: number; total: number; percentage: number };
+
+// Sotto questa numerosità di partite l'hit-rate è poco affidabile.
+const LOW_SAMPLE_THRESHOLD = 5;
+
+// Mappa statistica -> stat_key di ai_stats_league_averages (per il benchmark di lega).
+const STAT_LEAGUE_KEY: Partial<Record<StatType, string>> = {
+  'Tiri Totali': 'shots',
+  'Tiri In Porta': 'shots_on_target',
+  Falli: 'fouls',
+  Contrasti: 'tackles',
+  Fuorigioco: 'offsides',
+  "Calci d'Angolo": 'corners',
+  'Cartellini Gialli': 'cards',
+};
 
 export type StatisticsAnalysisViewProps = {
   homeTeam: Team;
@@ -62,7 +77,6 @@ export function StatisticsAnalysisView(props: StatisticsAnalysisViewProps) {
 
     getStatForMatch,
     getNumericForMatch,
-    getCardColor,
     getCardTone,
 
     onChangeMode,
@@ -73,6 +87,21 @@ export function StatisticsAnalysisView(props: StatisticsAnalysisViewProps) {
     onAdjustLinea,
     isEmpty,
   } = usePreMatchAnalysis(props);
+
+  // Contesto lega (benchmark): media della lega per la statistica selezionata.
+  const leagueAveragesQuery = useLeagueAveragesQuery({
+    leagueId: props.leagueId,
+    seasonId: props.seasonId ?? null,
+  });
+  const leagueAverages = leagueAveragesQuery.data ?? {};
+  const leagueKey = STAT_LEAGUE_KEY[selectedStat];
+  const leagueAvg = leagueKey ? leagueAverages[leagueKey] : undefined;
+  const leagueRef = leagueAvg
+    ? analysisMode === 'U/O Partita'
+      ? leagueAvg.matchTotal
+      : (leagueAvg.homeFor + leagueAvg.awayFor) / 2
+    : null;
+
   const perfMetrics = useMemo(
     () => ({
       analysisMode,
@@ -221,6 +250,13 @@ export function StatisticsAnalysisView(props: StatisticsAnalysisViewProps) {
                   : ta('labels.lineaPlaceholder', 'es. 6.5')
               }
             />
+            {leagueRef !== null ? (
+              <View style={styles.leagueRef}>
+                <Text style={styles.leagueRefText}>
+                  {`${ta('summary.leagueAvg', 'Media lega')}: ${leagueRef.toFixed(1)}`}
+                </Text>
+              </View>
+            ) : null}
           </View>
         ) : null}
 
@@ -230,6 +266,11 @@ export function StatisticsAnalysisView(props: StatisticsAnalysisViewProps) {
               fraction={`${homeData.value}/${homeData.total}`}
               percentage={homeData.percentage}
               label={leftLabel}
+              caption={
+                homeData.total > 0 && homeData.total < LOW_SAMPLE_THRESHOLD
+                  ? ta('summary.lowSample', 'pochi dati')
+                  : undefined
+              }
             />
           </View>
           <View style={styles.ringColumn}>
@@ -237,6 +278,11 @@ export function StatisticsAnalysisView(props: StatisticsAnalysisViewProps) {
               fraction={`${awayData.value}/${awayData.total}`}
               percentage={awayData.percentage}
               label={rightLabel}
+              caption={
+                awayData.total > 0 && awayData.total < LOW_SAMPLE_THRESHOLD
+                  ? ta('summary.lowSample', 'pochi dati')
+                  : undefined
+              }
             />
           </View>
           {analysisMode === 'U/O Squadra' ? (
@@ -302,7 +348,6 @@ export function StatisticsAnalysisView(props: StatisticsAnalysisViewProps) {
                 teamId={props.homeTeam.id}
                 getValue={getStatForMatch}
                 getNumericValue={getNumericForMatch}
-                getBorderColor={getCardColor}
                 getTone={getCardTone}
                 maxValue={maxBarValue}
                 showLocationIcon={showLocationIcon}
@@ -340,7 +385,6 @@ export function StatisticsAnalysisView(props: StatisticsAnalysisViewProps) {
                 teamId={props.awayTeam.id}
                 getValue={getStatForMatch}
                 getNumericValue={getNumericForMatch}
-                getBorderColor={getCardColor}
                 getTone={getCardTone}
                 maxValue={maxBarValue}
                 showLocationIcon={showLocationIcon}
@@ -392,6 +436,18 @@ const createStyles = (theme: ReturnType<typeof useAppTheme>) =>
       textAlign: 'center',
     },
     lineSection: { alignItems: 'center', marginBottom: theme.spacing.lg },
+    leagueRef: {
+      backgroundColor: theme.colors.surfaceAlt,
+      borderRadius: theme.radius.pill,
+      marginTop: theme.spacing.sm,
+      paddingHorizontal: theme.spacing.md,
+      paddingVertical: theme.spacing.xs / 1.5,
+    },
+    leagueRefText: {
+      color: theme.colors.textSecondary,
+      fontFamily: theme.fonts.medium,
+      fontSize: theme.fontSizes.xs,
+    },
     ringColumn: { alignItems: 'center', flex: 1 },
     ringsRow: {
       alignItems: 'center',

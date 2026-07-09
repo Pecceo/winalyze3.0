@@ -30,6 +30,7 @@ export default function CompareTab() {
           awayTeamId={String(matchData.away_team_id)}
           leagueId={String(matchData.league_id)}
           seasonId={matchData.season_id ?? matchData.league?.season ?? null}
+          fixtureId={matchData.id ?? null}
           marketFamily={marketFamily}
           homeTeam={{
             name: matchData.home_team?.name ?? '',

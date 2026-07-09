@@ -6,42 +6,60 @@ import { useTeamOverview } from '@/modules/team/overview/hooks/useTeamOverview';
 
 jest.mock('../../services/getTeamOverview', () => ({
   getTeamOverview: jest.fn(async () => ({
-    recentMatches: [
-      {
-        id: 1,
-        date: new Date().toISOString(),
-        status: 'FT',
-        home_team_id: 10,
-        away_team_id: 20,
-        score_home: 2,
-        score_away: 1,
-        home_team: { id: 10, name: 'A', logo: null },
-        away_team: { id: 20, name: 'B', logo: null },
-      },
-    ],
-    performanceHighlights: [
-      {
-        key: 'avg_possession',
-        label: 'Possesso',
-        position: 2,
-        total: 20,
-        value: 60,
-        direction: 'top',
-        format: 'percent',
-      },
-    ],
-    leaders: [{ id: '1', name: 'Player 1', metric: 'goals', value: 5, matchesPlayed: 10 }],
-    insights: [
-      {
-        message: 'm',
-        type: 'increase',
-        polarity: 'positive',
-        period: 'last10',
-        context: 'generale',
-      },
-    ],
+    recentMatches: [],
+    performanceHighlights: [],
+    leaders: [],
+    insights: [],
     usedSeasonFallback: false,
   })),
+}));
+
+jest.mock('../../services/getTeamMatches', () => ({
+  getTeamMatches: jest.fn(async () => [
+    {
+      id: 1,
+      date: new Date().toISOString(),
+      status: 'FT',
+      home_team_id: 10,
+      away_team_id: 20,
+      score_home: 2,
+      score_away: 1,
+      home_team: { id: 10, name: 'A', logo: null },
+      away_team: { id: 20, name: 'B', logo: null },
+    },
+  ]),
+}));
+
+jest.mock('../../services/getPerformanceHighlights', () => ({
+  getPerformanceHighlights: jest.fn(async () => [
+    {
+      key: 'avg_possession',
+      label: 'Possesso',
+      position: 2,
+      total: 20,
+      value: 60,
+      direction: 'top',
+      format: 'percent',
+    },
+  ]),
+}));
+
+jest.mock('../../services/getTeamLeaders', () => ({
+  getTeamLeaders: jest.fn(async () => [
+    { id: '1', name: 'Player 1', metric: 'goals', value: 5, matchesPlayed: 10 },
+  ]),
+}));
+
+jest.mock('../../services/getTeamInsights', () => ({
+  getTeamInsights: jest.fn(async () => [
+    {
+      message: 'm',
+      type: 'increase',
+      polarity: 'positive',
+      period: 'last10',
+      context: 'generale',
+    },
+  ]),
 }));
 
 jest.mock('../../services/getNextMatch', () => ({

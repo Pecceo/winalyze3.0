@@ -90,8 +90,8 @@ export function ProfileHeaderCard({
         marginTop: 1,
       },
       card: {
-        backgroundColor: withAlpha(theme.colors.accent, 0.08),
-        borderColor: withAlpha(theme.colors.accent, 0.22),
+        backgroundColor: theme.colors.surface,
+        borderColor: theme.colors.border,
         borderRadius: theme.radius.lg,
         borderWidth: 1,
         marginHorizontal: theme.spacing.xl,

@@ -12,7 +12,11 @@ import {
   getTeamHeaderReadModel,
   type TeamHeaderCompetitionOption,
 } from '@/modules/route-headers/services';
-import { buildTeamCompetitionScope } from '@/modules/team/common/competitionScope';
+import {
+  buildTeamCompetitionScope,
+  getTeamSeasonKey,
+  resolveTeamSeasonKey,
+} from '@/modules/team/common/competitionScope';
 
 type Team = {
   id?: number | string;
@@ -42,6 +46,7 @@ export default function TeamDetailLayout() {
   const [teamData, setTeamData] = useState<Team | null>(null);
   const [competitionOptions, setCompetitionOptions] = useState<TeamHeaderCompetitionOption[]>([]);
   const [selectedCompetitionId, setSelectedCompetitionId] = useState<number | null>(null);
+  const [selectedSeasonKey, setSelectedSeasonKey] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const styles = useMemo(
@@ -69,6 +74,8 @@ export default function TeamDetailLayout() {
     if (!supabase || !idParam) {
       setTeamData(null);
       setCompetitionOptions([]);
+      setSelectedCompetitionId(null);
+      setSelectedSeasonKey(null);
       setLoading(false);
       return;
     }
@@ -81,6 +88,9 @@ export default function TeamDetailLayout() {
       if (!Number.isFinite(numericId)) {
         setError(td('layout.invalidId', 'ID squadra non valido'));
         setTeamData(null);
+        setCompetitionOptions([]);
+        setSelectedCompetitionId(null);
+        setSelectedSeasonKey(null);
         return;
       }
 
@@ -95,6 +105,8 @@ export default function TeamDetailLayout() {
         );
         setTeamData(null);
         setCompetitionOptions([]);
+        setSelectedCompetitionId(null);
+        setSelectedSeasonKey(null);
         return;
       }
 
@@ -105,6 +117,9 @@ export default function TeamDetailLayout() {
         td('layout.loadDataError', 'Si è verificato un errore durante il caricamento dei dati'),
       );
       setTeamData(null);
+      setCompetitionOptions([]);
+      setSelectedCompetitionId(null);
+      setSelectedSeasonKey(null);
     } finally {
       setLoading(false);
     }
@@ -115,24 +130,59 @@ export default function TeamDetailLayout() {
   }, [idParam]);
 
   useEffect(() => {
-    if (selectedCompetitionId === null) return;
-    if (!competitionOptions.some((option) => option.leagueId === selectedCompetitionId)) {
+    const normalizedCompetitionId =
+      selectedCompetitionId !== null &&
+      !competitionOptions.some((option) => option.leagueId === selectedCompetitionId)
+        ? null
+        : selectedCompetitionId;
+
+    if (normalizedCompetitionId !== selectedCompetitionId) {
       setSelectedCompetitionId(null);
+      return;
     }
-  }, [competitionOptions, selectedCompetitionId]);
+
+    const resolvedSeasonKey = resolveTeamSeasonKey({
+      options: competitionOptions,
+      selectedCompetitionId: normalizedCompetitionId,
+      selectedSeasonKey,
+    });
+
+    if (resolvedSeasonKey !== selectedSeasonKey) {
+      setSelectedSeasonKey(resolvedSeasonKey);
+    }
+  }, [competitionOptions, selectedCompetitionId, selectedSeasonKey]);
+
+  const effectiveSeasonKey = useMemo(
+    () =>
+      resolveTeamSeasonKey({
+        options: competitionOptions,
+        selectedCompetitionId: null,
+        selectedSeasonKey,
+      }),
+    [competitionOptions, selectedSeasonKey],
+  );
+
+  const rankCompetitionOptions = useMemo(
+    () =>
+      effectiveSeasonKey
+        ? competitionOptions.filter((option) => getTeamSeasonKey(option) === effectiveSeasonKey)
+        : competitionOptions,
+    [competitionOptions, effectiveSeasonKey],
+  );
 
   const rankReferenceOption = useMemo(
-    () => getTeamRankReferenceOption(competitionOptions, selectedCompetitionId),
-    [competitionOptions, selectedCompetitionId],
+    () => getTeamRankReferenceOption(rankCompetitionOptions, selectedCompetitionId),
+    [rankCompetitionOptions, selectedCompetitionId],
   );
 
   const competitionScope = useMemo(
     () =>
       buildTeamCompetitionScope({
         selectedCompetitionId,
+        selectedSeasonKey,
         options: competitionOptions,
       }),
-    [competitionOptions, selectedCompetitionId],
+    [competitionOptions, selectedCompetitionId, selectedSeasonKey],
   );
 
   const teamDataWithCompetition = useMemo(() => {
@@ -196,6 +246,8 @@ export default function TeamDetailLayout() {
           competitionOptions,
           selectedCompetitionId,
           setSelectedCompetitionId,
+          selectedSeasonKey,
+          setSelectedSeasonKey,
           competitionScope,
         }}
       >

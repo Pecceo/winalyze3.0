@@ -18,7 +18,7 @@ const match: MatchData = {
 };
 
 const getValue = () => '8 - 5';
-const getBorderColor = () => '#10b981';
+const getTone = () => 'success' as const;
 const getNumericValue = () => 8;
 
 const renderWithTheme = (ui: React.ReactElement) =>
@@ -31,7 +31,7 @@ test('MatchCard renders accessibility label and row', () => {
       teamId={10}
       getValue={getValue}
       getNumericValue={getNumericValue}
-      getBorderColor={getBorderColor}
+      getTone={getTone}
       maxValue={10}
     />,
   );

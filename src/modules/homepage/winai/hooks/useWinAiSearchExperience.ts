@@ -6,9 +6,10 @@ import {
   WINAI_SEARCH_FAST_MS,
 } from '../constants';
 
-type WinAiSearchPhase = 'idle' | 'searching' | 'reveal' | 'ready' | 'error';
+export type WinAiSearchPhase = 'idle' | 'searching' | 'reveal' | 'ready' | 'error';
 
 type UseWinAiSearchExperienceOptions = {
+  initialPhase?: WinAiSearchPhase;
   onSearch: () => Promise<unknown>;
 };
 
@@ -25,12 +26,16 @@ function getErrorMessage(error: unknown): string {
   return 'La scansione WinAI si è interrotta. Riprova.';
 }
 
-export function useWinAiSearchExperience({ onSearch }: UseWinAiSearchExperienceOptions) {
-  const [phase, setPhase] = useState<WinAiSearchPhase>('idle');
-  const [progress, setProgress] = useState(0);
+export function useWinAiSearchExperience({
+  initialPhase = 'idle',
+  onSearch,
+}: UseWinAiSearchExperienceOptions) {
+  const startsReady = initialPhase === 'ready' || initialPhase === 'reveal';
+  const [phase, setPhase] = useState<WinAiSearchPhase>(initialPhase);
+  const [progress, setProgress] = useState(startsReady ? 1 : 0);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [searchVersion, setSearchVersion] = useState(0);
-  const hasRevealedOnce = useRef(false);
+  const hasRevealedOnce = useRef(startsReady);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -92,6 +97,14 @@ export function useWinAiSearchExperience({ onSearch }: UseWinAiSearchExperienceO
     setErrorMessage(null);
   }, [clearTimers]);
 
+  const restoreReady = useCallback(() => {
+    clearTimers();
+    hasRevealedOnce.current = true;
+    setPhase('ready');
+    setProgress(1);
+    setErrorMessage(null);
+  }, [clearTimers]);
+
   return {
     phase,
     progress,
@@ -100,5 +113,6 @@ export function useWinAiSearchExperience({ onSearch }: UseWinAiSearchExperienceO
     startSearch,
     confirmReveal,
     resetToIdle,
+    restoreReady,
   };
 }

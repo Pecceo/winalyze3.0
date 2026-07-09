@@ -148,7 +148,7 @@ export async function getRefereesByLeague(
     const request = withAbortSignal(
       supabase.rpc('referees_by_league', {
         league_id: leagueNumeric,
-        season_id: seasonNumeric,
+        season_id: seasonNumeric ?? undefined,
       }) as RpcRequest<RpcResponse>,
       ac.signal,
     );
@@ -274,7 +274,7 @@ export async function getRefereeResultsByLeague(
     const request = withAbortSignal(
       supabase.rpc('referee_results_by_league', {
         league_id: leagueNumeric,
-        season_id: seasonNumeric,
+        season_id: seasonNumeric ?? undefined,
       }) as RpcRequest<RpcResponse>,
       ac.signal,
     );

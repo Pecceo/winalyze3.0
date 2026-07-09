@@ -9,6 +9,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 
 // Import helper/utilità
 import { track } from '@/core/analytics';
+import type { TeamCompetitionScope } from '@/modules/team/common/competitionScope';
 
 import { getRoster } from '../services/getRoster';
 // Import servizi
@@ -37,7 +38,7 @@ const ROLE_MAP: Record<RoleFilter, Role | null> = {
  *
  * Esempio d’uso: mostrare “nessun risultato” quando `rawData` ha elementi ma `data` è vuota.
  */
-export function useRoster(teamId: string) {
+export function useRoster(teamId: string, competitionScope?: TeamCompetitionScope) {
   // Stato e variabili locali
   const [roleFilter, setRoleFilter] = useState<RoleFilter>('ALL');
   const [search, setSearch] = useState<string>('');
@@ -54,11 +55,14 @@ export function useRoster(teamId: string) {
     return () => clearTimeout(h);
   }, [search]);
 
+  const scopeKey = competitionScope?.cacheKey ?? 'all:none';
+
   // Fetching
   const query = useQuery({
-    queryKey: rosterKeys.list(teamId),
+    queryKey: rosterKeys.list(teamId, scopeKey),
     // TanStack Query v5 passa AbortSignal al queryFn
-    queryFn: ({ signal }: { signal?: AbortSignal }) => getRoster(teamId, signal),
+    queryFn: ({ signal }: { signal?: AbortSignal }) =>
+      getRoster(teamId, signal, undefined, competitionScope),
     // Proietta solo i campi necessari alla UI per evitare re-render superflui
     select: (payload: RosterData) => ({
       players: payload.players.map(

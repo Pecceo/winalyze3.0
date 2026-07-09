@@ -9,6 +9,15 @@
     "a11y": "Classement {{position}} sur {{total}}"
   },
   "heatmap": {
+    "legend": {
+      "density": "Densité des tirs",
+      "low": "faible",
+      "high": "élevée",
+      "shot": "tir",
+      "goal": "but",
+      "xgSize": "plus grand = xG élevé"
+    },
+    "view": { "dots": "Tirs et buts", "heatmap": "Densité" },
     "title": "Shotmap des tirs",
     "titleFor": "Shotmap des tirs effectués",
     "titleAgainst": "Shotmap des tirs subis",

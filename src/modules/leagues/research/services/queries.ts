@@ -203,7 +203,7 @@ export async function searchResearchPlayers(
   try {
     let request = supabase.rpc('search_research_players', {
       league_id: leagueIdNum,
-      season_id: Number.isFinite(seasonIdNum) ? seasonIdNum : null,
+      season_id: Number.isFinite(seasonIdNum) ? seasonIdNum : undefined,
       position_type_id: filters.positionTypeId,
       category: filters.category,
       min_matches: filters.minMatches,

@@ -52,7 +52,7 @@ describe('getShotCoordinates', () => {
 
     expect(mockRpc).toHaveBeenCalledWith('get_team_shot_heatmap_coordinates', {
       p_direction: 'against',
-      p_league_ids: null,
+      p_league_ids: undefined,
       p_scope_mode: 'single',
       p_single_league_id: 8,
       p_single_season_id: 25583,

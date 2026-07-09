@@ -12,6 +12,7 @@ import { baseTheme } from '@/core/theme/theme';
 import { PreMatchCompareScreen } from '../screens/PreMatchCompareScreen';
 
 const mockUseCompareStatsQuery = jest.fn();
+const mockUseCompareStatMarketsQuery = jest.fn();
 const mockUsePreMatchCompare = jest.fn();
 const mockIsEnabled = jest.fn();
 
@@ -36,6 +37,7 @@ jest.mock('../i18n/register', () => ({
 
 jest.mock('../services/queries', () => ({
   useCompareStatsQuery: (...args: unknown[]) => mockUseCompareStatsQuery(...args),
+  useCompareStatMarketsQuery: (...args: unknown[]) => mockUseCompareStatMarketsQuery(...args),
 }));
 
 jest.mock('../hooks/usePreMatchCompare', () => ({
@@ -56,8 +58,16 @@ const baseProps = {
 describe('PreMatchCompareScreen', () => {
   beforeEach(() => {
     mockUseCompareStatsQuery.mockReset();
+    mockUseCompareStatMarketsQuery.mockReset();
     mockUsePreMatchCompare.mockReset();
     mockIsEnabled.mockReset();
+    mockUseCompareStatMarketsQuery.mockReturnValue({
+      data: null,
+      isLoading: false,
+      isFetching: false,
+      error: null,
+      refetch: jest.fn(),
+    });
   });
 
   it('renders disabled state when feature flag is off', () => {

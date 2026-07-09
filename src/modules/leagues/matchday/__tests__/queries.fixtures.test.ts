@@ -145,10 +145,10 @@ describe('queries fixtures/rounds', () => {
 
     expect(rpc).toHaveBeenCalledWith('get_league_matchday', {
       p_league_id: 570,
-      p_selected_round: null,
+      p_selected_round: undefined,
       p_window_start: '2026-04-17T22:00:00.000Z',
       p_window_end: '2026-04-18T22:00:00.000Z',
-      p_season_id: null,
+      p_season_id: undefined,
       p_mode: 'domestic_cup',
     });
     expect(readModel.rounds).toEqual(['Final']);

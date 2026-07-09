@@ -5,6 +5,7 @@
     "generic": "Si è verificato un errore"
   },
   "subs": {
+    "title": "Sostituzioni",
     "loading": "Caricamento sostituzioni...",
     "error": {
       "generic": "Errore nel caricamento sostituzioni"

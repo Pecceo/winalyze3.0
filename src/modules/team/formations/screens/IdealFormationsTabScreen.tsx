@@ -40,7 +40,7 @@ export function IdealFormationsTabScreen({ teamId, competitionScope }: Props) {
   registerTeamFormationsI18n();
   const formationsEnabled = isTeamFormationsEnabled?.() ?? false;
   const theme = useAppTheme();
-  const dotSize = useResponsiveDotSize(36);
+  const dotSize = Math.round(useResponsiveDotSize(36) * 1.18);
   const [fieldWidth, setFieldWidth] = useState(0);
   const linePalette: LinePalette = {
     GK: theme.colors.warning,

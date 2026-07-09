@@ -111,6 +111,8 @@ export const ShotCoordinateSchema = z.object({
   playercoordinates_x: z.number().nullable(),
   playercoordinates_y: z.number().nullable(),
   shottype: z.string().nullable().optional(),
+  xg: z.number().nullable().optional(),
+  is_goal: z.boolean().nullable().optional(),
 });
 export type ShotCoordinate = ZInfer<typeof ShotCoordinateSchema>;
 

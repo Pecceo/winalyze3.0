@@ -12,9 +12,16 @@ type QueryClientLike = {
   }) => Promise<unknown>;
 };
 
-import type { TeamCompetitionScope } from '@/modules/team/common/competitionScope';
+import {
+  hasExplicitSeasonScope,
+  type TeamCompetitionScope,
+} from '@/modules/team/common/competitionScope';
 
 import { getNextMatch } from './getNextMatch';
+import { getPerformanceHighlights } from './getPerformanceHighlights';
+import { getTeamInsights } from './getTeamInsights';
+import { getTeamLeaders } from './getTeamLeaders';
+import { getTeamMatches } from './getTeamMatches';
 import { getTeamOverview } from './getTeamOverview';
 import { queryKeys } from './queryKeys';
 
@@ -71,18 +78,36 @@ export async function prefetchTeamOverview(
   await Promise.allSettled([
     queryClient.prefetchQuery({
       queryKey: queryKeys.overview(teamId, scopeKey, matchesLimit),
-      queryFn: () =>
-        getTeamOverview({
+      queryFn: async () => {
+        if (hasExplicitSeasonScope(opts.competitionScope)) {
+          const [recentMatches, leaders, insights, performanceHighlights] = await Promise.all([
+            getTeamMatches(teamId, opts.competitionScope, matchesLimit),
+            getTeamLeaders(teamId, opts.competitionScope),
+            getTeamInsights(teamId, opts.teamName, opts.competitionScope),
+            getPerformanceHighlights(teamId, opts.competitionScope),
+          ]);
+
+          return {
+            recentMatches,
+            performanceHighlights,
+            leaders,
+            insights,
+            usedSeasonFallback: false,
+          };
+        }
+
+        return getTeamOverview({
           teamId,
           teamName: opts.teamName,
           competitionScope: opts.competitionScope,
           recentMatchLimit: matchesLimit,
-        }),
+        });
+      },
       staleTime: st.overviewMs,
     }),
     queryClient.prefetchQuery({
       queryKey: queryKeys.nextMatch(teamId, scopeKey),
-      queryFn: () => getNextMatch(teamId),
+      queryFn: () => getNextMatch(teamId, opts.competitionScope),
       staleTime: st.nextMatchMs,
     }),
   ]);

@@ -96,9 +96,9 @@ function buildTeamOverviewRpcArgs(params: {
   return {
     p_team_id: teamId,
     p_scope_mode: competitionScope?.mode ?? 'all',
-    p_league_ids: competitionScope?.mode === 'all' && leagueIds.length > 0 ? leagueIds : null,
-    p_single_league_id: toPositiveInteger(singlePair?.leagueId) ?? null,
-    p_single_season_id: toPositiveInteger(singlePair?.seasonId) ?? null,
+    p_league_ids: competitionScope?.mode === 'all' && leagueIds.length > 0 ? leagueIds : undefined,
+    p_single_league_id: toPositiveInteger(singlePair?.leagueId) ?? undefined,
+    p_single_season_id: toPositiveInteger(singlePair?.seasonId) ?? undefined,
     p_recent_match_limit: toPositiveInteger(recentMatchLimit) ?? DEFAULT_RECENT_MATCH_LIMIT,
   };
 }

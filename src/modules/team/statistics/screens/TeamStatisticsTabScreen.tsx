@@ -16,7 +16,8 @@ import { AppErrorState, QueryState } from '@/shared/ui/states';
 
 // Import componenti/moduli interni
 import { FiltersToggle } from '../components/FiltersToggle';
-import { Heatmap } from '../components/Heatmap';
+import { Heatmap, type ShotMapMode } from '../components/Heatmap';
+import { HeatmapLegend } from '../components/HeatmapLegend';
 import { LoadingState } from '../components/LoadingState';
 import { SegmentedToggle } from '../components/SegmentedToggle';
 import { StatsTable } from '../components/StatsTable';
@@ -51,6 +52,27 @@ function HeatmapModeToggle({
   const options: { label: string; value: ShotHeatmapMode }[] = [
     { value: 'for', label: ts('heatmap.modes.for', 'Effettuati') },
     { value: 'against', label: ts('heatmap.modes.against', 'Subiti') },
+  ];
+
+  return (
+    <View style={styles.root}>
+      <SegmentedToggle value={value} onChange={onChange} options={options} />
+    </View>
+  );
+}
+
+function ShotViewToggle({
+  value,
+  onChange,
+}: {
+  value: ShotMapMode;
+  onChange: (view: ShotMapMode) => void;
+}) {
+  const theme = useAppTheme();
+  const styles = StyleSheet.create({ root: { marginBottom: theme.spacing.sm } });
+  const options: { label: string; value: ShotMapMode }[] = [
+    { value: 'dots', label: ts('heatmap.view.dots', 'Tiri e gol') },
+    { value: 'heatmap', label: ts('heatmap.view.heatmap', 'Densità') },
   ];
 
   return (
@@ -98,6 +120,7 @@ export function TeamStatisticsTabScreen({ teamId, competitionScope }: TeamStatis
   registerTeamStatisticsI18n();
   const theme = useAppTheme();
   const [heatmapMode, setHeatmapMode] = useState<ShotHeatmapMode>('for');
+  const [shotView, setShotView] = useState<ShotMapMode>('dots');
   const singleCompetition = competitionScope?.mode === 'single' ? competitionScope.pairs[0] : null;
   const singleLeagueId = singleCompetition?.leagueId ?? null;
   const scopeKey = competitionScope?.cacheKey ?? 'all:none';
@@ -112,6 +135,7 @@ export function TeamStatisticsTabScreen({ teamId, competitionScope }: TeamStatis
   const {
     densityPoints,
     maxDensity,
+    shotDots,
     fieldWidth,
     fieldHeight,
     rawShots,
@@ -358,12 +382,18 @@ export function TeamStatisticsTabScreen({ teamId, competitionScope }: TeamStatis
               <Text style={styles.heatmapRetryText}>{ts('retry', 'Riprova')}</Text>
             </Pressable>
           ) : (
-            <Heatmap
-              width={fieldWidth}
-              height={fieldHeight}
-              points={densityPoints}
-              maxDensity={maxDensity}
-            />
+            <>
+              <ShotViewToggle value={shotView} onChange={setShotView} />
+              <Heatmap
+                width={fieldWidth}
+                height={fieldHeight}
+                mode={shotView}
+                points={densityPoints}
+                maxDensity={maxDensity}
+                shotDots={shotDots}
+              />
+              <HeatmapLegend mode={shotView} />
+            </>
           )}
         </View>
         {!heatmapError ? (

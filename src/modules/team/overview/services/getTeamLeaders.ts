@@ -6,7 +6,7 @@
 import { logger } from '@/core/logger/logger';
 import { getSupabaseClient, type SupabaseClientType } from '@/core/supabase';
 import {
-  filterRowsByCompetitionScopeWithFallback,
+  filterRowsByExactTeamCompetitionScope,
   getCompetitionLeagueIds,
   type TeamCompetitionScope,
 } from '@/modules/team/common/competitionScope';
@@ -117,6 +117,9 @@ export async function getTeamLeaders(
 
     if (singlePair?.leagueId) {
       query = query.eq('league_id', singlePair.leagueId);
+      if (singlePair.seasonId) {
+        query = query.eq('season_id', singlePair.seasonId);
+      }
     } else if (scopeLeagueIds.length > 0) {
       query = query.in('league_id', scopeLeagueIds);
     }
@@ -128,7 +131,7 @@ export async function getTeamLeaders(
     }
 
     const rows = (data ?? []) as RawPlayerRow[];
-    const scopedRows = filterRowsByCompetitionScopeWithFallback(
+    const scopedRows = filterRowsByExactTeamCompetitionScope(
       rows,
       competitionScope,
       (row) => row,

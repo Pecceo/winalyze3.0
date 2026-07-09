@@ -108,8 +108,11 @@ export function MatchCard({ item, teamId, onPress }: Props) {
     info: theme.colors.info,
     danger: theme.colors.danger,
   };
-  const isHome = item.home_team_id === Number(teamId);
-  const opponent = isHome ? item.away_team : item.home_team;
+  const perspectiveTeamId = item.player_team_id ?? teamId;
+  const perspectiveTeamIdNum = Number(perspectiveTeamId);
+  const isHome = item.home_team_id === perspectiveTeamIdNum;
+  const isAway = item.away_team_id === perspectiveTeamIdNum;
+  const opponent = isHome ? item.away_team : isAway ? item.home_team : item.away_team;
   const venueIcon = isHome ? HOME_ICON_WHITE : AWAY_ICON_WHITE;
   const ratingColor = getRatingTierColor(item.rating ?? null, palette);
   const ratingLabel =
@@ -117,7 +120,7 @@ export function MatchCard({ item, teamId, onPress }: Props) {
   const appearanceLabel = getAppearanceLabel(item);
   const minutesLabel = getMinutesLabel(item);
   const scoreLabel = getScoreLabel(item);
-  const outcome = getMatchOutcome(item, teamId);
+  const outcome = getMatchOutcome(item, perspectiveTeamId);
   const accentColor = outcome ? outcomeColor(theme, outcome) : ratingColor;
   const handlePress = onPress ?? (() => undefined);
 

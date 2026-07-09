@@ -12,6 +12,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { track } from '@/core/analytics';
 import { isTeamRosterEnabled } from '@/core/flags';
 import { useAppTheme } from '@/core/theme';
+import type { TeamCompetitionScope } from '@/modules/team/common/competitionScope';
 import { useTeamPerfOpen } from '@/modules/team/performance/useTeamPerfOpen';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
@@ -23,12 +24,17 @@ import { RosterSummary } from '../components/RosterSummary';
 import { useRoster } from '../hooks/useRoster';
 import { registerTeamRosterI18n, tr } from '../i18n/register';
 
-type Props = { teamId: string; teamData?: unknown; header?: React.ReactElement | null };
+type Props = {
+  teamId: string;
+  teamData?: unknown;
+  header?: React.ReactElement | null;
+  competitionScope?: TeamCompetitionScope;
+};
 
 // Nome e ruolo: RosterTabScreen — orchestratore thin della tab roster.
 // Quando viene usata: nella route tab del team.
 // Note tecniche: controlla flag feature e renderizza stati (loading/error/empty/data).
-export function RosterTabScreen({ teamId, header }: Props) {
+export function RosterTabScreen({ teamId, header, competitionScope }: Props) {
   registerTeamRosterI18n();
   const theme = useAppTheme();
   const enabled = isTeamRosterEnabled();
@@ -49,8 +55,10 @@ export function RosterTabScreen({ teamId, header }: Props) {
     if (!enabled) track('Team.Roster.Disabled');
   }, [enabled]);
 
-  const { data, rawData, coach, isLoading, isError, roleFilter, setRole, refetch } =
-    useRoster(teamId);
+  const { data, rawData, coach, isLoading, isError, roleFilter, setRole, refetch } = useRoster(
+    teamId,
+    competitionScope,
+  );
   const rosterPerf = useMemo(() => {
     const playersCount = data?.length ?? 0;
     const rawPlayersCount = rawData?.length ?? 0;

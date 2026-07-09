@@ -4,7 +4,6 @@
 // con una frase e il CTA finale.
 /* eslint-disable react-native/no-raw-text -- testo letterale dentro AppText (Text del tema) */
 
-import { LinearGradient } from 'expo-linear-gradient';
 import React, { useMemo } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import type { TextStyle, ViewStyle } from 'react-native';
@@ -106,22 +105,12 @@ export function WinAiScanStage({
 
   return (
     <View style={styles.stage} testID="winai-scan-stage">
-      <LinearGradient
-        colors={[withAlpha(theme.colors.accent, 0.12), 'transparent']}
-        start={{ x: 0.5, y: 0 }}
-        end={{ x: 0.5, y: 0.6 }}
-        style={StyleSheet.absoluteFillObject}
-      />
-
       <View style={styles.content}>
         <View style={styles.radarWrap}>
           <ValueRadar scan={s} progress={progress} revealed={phase === 'reveal'} />
           {/* idle/searching: percentuale */}
           <Animated.View style={[styles.centerOverlay, pctStyle]} pointerEvents="none">
             <AppText style={styles.pctText}>{pct}</AppText>
-            <AppText variant="caption" style={styles.centerLabel}>
-              {hw('scan.core', 'valore')}
-            </AppText>
           </Animated.View>
           {/* reveal: conteggio reale */}
           <Animated.View style={[styles.centerOverlay, countStyle]} pointerEvents="none">

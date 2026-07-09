@@ -17,7 +17,8 @@ jest.mock('expo-linear-gradient', () => ({
 }));
 
 jest.mock('expo-router', () => ({
-  router: { back: jest.fn(), push: jest.fn() },
+  router: { back: jest.fn(), push: jest.fn(), replace: jest.fn() },
+  useLocalSearchParams: () => ({}),
 }));
 
 jest.mock('lucide-react-native', () => ({
@@ -165,6 +166,7 @@ describe('MatchHeader hidden league', () => {
 
     expect(getByText(/Campionato \| 2024\/2025/i)).toBeTruthy();
     expect(queryByText(/UEFA Europa League Play-offs/i)).toBeNull();
+    expect(queryByText(/In programma/i)).toBeNull();
   });
 
   it('renders penalty shootout detail below the base score', () => {

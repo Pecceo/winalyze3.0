@@ -21,6 +21,7 @@ export type PreMatchCompareScreenProps = {
   awayTeamId: string;
   leagueId: string;
   seasonId?: string | number | null;
+  fixtureId?: string | number | null;
   homeTeam: { name: string; logo: string };
   awayTeam: { name: string; logo: string };
   marketFamily?: MarketFamily;
@@ -49,6 +50,7 @@ export function PreMatchCompareScreen(props: PreMatchCompareScreenProps) {
     awayTeamId: props.awayTeamId,
     leagueId: props.leagueId,
     seasonId: props.seasonId ?? null,
+    fixtureId: props.fixtureId ?? null,
     homeTeam: props.homeTeam,
     awayTeam: props.awayTeam,
   };

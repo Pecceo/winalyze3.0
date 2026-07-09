@@ -159,14 +159,3 @@ export function getCardTone(
   }
   return 'neutral';
 }
-
-export function getCardBorderColor(
-  match: MatchData,
-  ctx: Omit<GetStatValueParams, 'match'> & { lineValue?: string | undefined },
-) {
-  const tone = getCardTone(match, ctx);
-  if (tone === 'success') return '#10b981';
-  if (tone === 'danger') return '#ef4444';
-  if (tone === 'warning') return '#fbbf24';
-  return 'transparent';
-}

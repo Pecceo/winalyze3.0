@@ -4,7 +4,8 @@ import { useQuery } from '@tanstack/react-query';
 
 import { getAnalysisMatches } from './getAnalysisMatches';
 import type { GetAnalysisMatchesParams, GetAnalysisMatchesResult } from './getAnalysisMatches';
-import { analysisFixturesKey } from './queryKeys';
+import { getLeagueAverages, type LeagueStatAverage } from './getLeagueAverages';
+import { analysisFixturesKey, analysisLeagueAveragesKey } from './queryKeys';
 
 export function useAnalysisMatchesQuery(params: GetAnalysisMatchesParams & { page?: number }) {
   const page = params.page ?? 1;
@@ -27,5 +28,25 @@ export function useAnalysisMatchesQuery(params: GetAnalysisMatchesParams & { pag
     // v5: usa placeholderData per simulare keepPreviousData
     placeholderData: (prev: GetAnalysisMatchesResult | undefined) =>
       prev as GetAnalysisMatchesResult,
+  });
+}
+
+// Medie di lega per statistica (contesto/benchmark). Non-bloccante.
+export function useLeagueAveragesQuery(params: {
+  leagueId: string;
+  seasonId?: string | number | null;
+  enabled?: boolean;
+}) {
+  const { enabled = true } = params;
+  return useQuery<Record<string, LeagueStatAverage>, Error>({
+    queryKey: analysisLeagueAveragesKey(params.leagueId, params.seasonId ?? null),
+    queryFn: ({ signal }: { signal: AbortSignal }) =>
+      getLeagueAverages({ leagueId: params.leagueId, seasonId: params.seasonId ?? null, signal }),
+    staleTime: 30 * 60_000,
+    gcTime: 60 * 60_000,
+    retry: 1,
+    refetchOnReconnect: true,
+    refetchOnWindowFocus: false,
+    enabled: enabled && Boolean(params.leagueId),
   });
 }

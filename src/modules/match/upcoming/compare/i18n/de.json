@@ -45,6 +45,11 @@
     "team": "{{stat}} erwartet für {{team}}",
     "match": "{{stat}} im Spiel erwartet"
   },
+  "stat": {
+    "leagueAvg": "Liga-Schnitt",
+    "over": "Over",
+    "under": "Under"
+  },
   "navigation": {
     "previous": "Vorherige Kategorie",
     "next": "Nächste Kategorie"

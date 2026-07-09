@@ -215,8 +215,8 @@ export function useCompareFlow() {
       // Prefetch di squadre per lato away nella stessa lega (miglioria prefetch)
       queryClient
         .prefetchQuery({
-          queryKey: duelsQueryKeys.teams.byLeague(league.id, 'away'),
-          queryFn: () => fetchTeamsByLeague(league.id),
+          queryKey: duelsQueryKeys.teams.byLeague(league.id, league.seasonId, 'away'),
+          queryFn: () => fetchTeamsByLeague(league.id, { seasonId: league.seasonId }),
           staleTime: STALE_TEAMS_MS,
         })
         .catch(() => {

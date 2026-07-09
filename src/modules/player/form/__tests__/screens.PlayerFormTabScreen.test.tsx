@@ -23,9 +23,12 @@ describe('PlayerFormTabScreen', () => {
     mockUsePlayerMatchStats.mockReturnValue({ data: null, isLoading: false, isError: false });
   });
 
-  it('renders missing team state when teamId is absent', () => {
-    const { getByText } = render(<PlayerFormTabScreen playerId="1" />);
-    expect(getByText('Squadra non disponibile')).toBeTruthy();
+  it('keeps form enabled when teamId is absent', () => {
+    const { getByTestId } = render(<PlayerFormTabScreen playerId="1" />);
+    expect(getByTestId('screen.player.form.empty')).toBeTruthy();
+    expect(mockUsePlayerForm).toHaveBeenCalledWith(
+      expect.objectContaining({ playerId: '1', teamId: undefined, enabled: true }),
+    );
   });
 
   it('renders matches list without header title when data is available', () => {

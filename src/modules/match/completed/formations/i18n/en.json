@@ -5,6 +5,7 @@
     "generic": "Something went wrong"
   },
   "subs": {
+    "title": "Substitutions",
     "loading": "Loading substitutions...",
     "error": {
       "generic": "Error while loading substitutions"

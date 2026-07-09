@@ -1,5 +1,5 @@
 // File: src/modules/team/formations/components/PlayerDot.tsx
-// Descrizione: Dot giocatore con foto, anello colore reparto, badge numero/capitano e nome; naviga al profilo.
+// Descrizione: Dot giocatore con foto, anello colore reparto, capitano e nome; naviga al profilo.
 // Responsabilità: Presentazione singolo giocatore con a11y e press handler.
 // Utilizzo: <PlayerDot id={player.id} number={player.number} name={player.name} photo={player.photo} accentColor={color} />
 
@@ -18,7 +18,6 @@ import { formatPlayerName } from '@/shared/utils/format';
 
 import { useResponsiveDotSize } from '../hooks/useResponsiveDotSize';
 import { tf } from '../i18n/register';
-import { withAlpha } from '../utils/color';
 
 type Props = {
   id: number | string;
@@ -41,8 +40,6 @@ type Styles = {
   dotPlaceholder: ViewStyle;
   dotWrap: ViewStyle;
   name: TextStyle;
-  numberBadge: ViewStyle;
-  numberBadgeText: TextStyle;
   touchable: ViewStyle;
   wrapper: ViewStyle;
 };
@@ -67,22 +64,22 @@ const createStyles = ({
   },
   captainBadge: {
     alignItems: 'center',
-    backgroundColor: theme.colors.background,
+    backgroundColor: theme.colors.surface,
     borderColor: theme.colors.warning,
     borderRadius: theme.radius.pill,
     borderWidth: 1,
-    height: 22,
-    justifyContent: 'center',
+    paddingHorizontal: 3,
+    paddingVertical: 1,
     position: 'absolute',
-    right: -theme.spacing.xs,
-    top: -theme.spacing.xs / 2,
-    width: 22,
+    right: -2,
+    top: -2,
     zIndex: 3,
   },
   captainText: {
     color: theme.colors.warning,
     fontFamily: theme.fonts.bold,
-    fontSize: theme.fontSizes.xs,
+    fontSize: Math.max(8, Math.round(theme.fontSizes.xs * 0.7)),
+    letterSpacing: 0.4,
   },
   dot: {
     alignItems: 'center',
@@ -100,6 +97,7 @@ const createStyles = ({
     alignItems: 'center',
     height: dotSize,
     justifyContent: 'center',
+    marginBottom: 4,
     overflow: 'visible',
     position: 'relative',
     width: dotSize,
@@ -114,25 +112,6 @@ const createStyles = ({
     top: dotSize + 4,
     transform: [{ translateX: -resolvedLabelWidth / 2 }],
     width: resolvedLabelWidth,
-  },
-  numberBadge: {
-    alignItems: 'center',
-    backgroundColor: theme.colors.background,
-    borderRadius: theme.radius.sm,
-    borderWidth: 2,
-    bottom: -theme.spacing.xs / 2,
-    height: 26,
-    justifyContent: 'center',
-    minWidth: 26,
-    paddingHorizontal: 5,
-    position: 'absolute',
-    right: -theme.spacing.xs,
-    zIndex: 2,
-  },
-  numberBadgeText: {
-    color: theme.colors.white,
-    fontFamily: theme.fonts.bold,
-    fontSize: theme.fontSizes.sm,
   },
   touchable: {
     borderRadius: dotSize / 2,
@@ -163,11 +142,11 @@ export function PlayerDot({
 }: Props) {
   const theme = useAppTheme();
   const responsiveSize = useResponsiveDotSize(36);
-  const dotSize = size ?? responsiveSize;
+  const dotSize = size ?? Math.round(responsiveSize * 1.18);
   const disabled = Boolean(isPlaceholder);
   const hasPhoto = Boolean(photo) && !disabled;
   const ringColor = accentColor ?? theme.colors.white;
-  const dotBackground = hasPhoto ? theme.colors.surfaceAlt : theme.colors.white;
+  const dotBackground = theme.colors.surface;
   const density = rowSize ?? 1;
   const fallbackLabelWidth =
     density >= 5
@@ -239,14 +218,6 @@ export function PlayerDot({
               />
             ) : null}
           </View>
-          {!disabled ? (
-            <View
-              pointerEvents="none"
-              style={[styles.numberBadge, { borderColor: withAlpha(ringColor, 0.9) }]}
-            >
-              <Text style={styles.numberBadgeText}>{String(number)}</Text>
-            </View>
-          ) : null}
           {!disabled && isCaptain ? (
             <View pointerEvents="none" style={styles.captainBadge}>
               <Text style={styles.captainText}>{tf('captain.short', 'C')}</Text>

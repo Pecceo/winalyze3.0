@@ -71,6 +71,7 @@ export function PlayersGrid({
                   id={p.id}
                   name={p.name}
                   number={p.number ?? null}
+                  photo={p.photo ?? null}
                   rating={Number(p.rating ?? 0)}
                   isMvp={mvpId !== undefined && String(mvpId) === String(p.id)}
                   isCaptain={Boolean(p.captain)}

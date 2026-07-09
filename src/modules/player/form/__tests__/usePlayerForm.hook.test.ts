@@ -84,12 +84,25 @@ describe('usePlayerForm', () => {
     );
   });
 
-  test('does not fetch when disabled or missing team', () => {
+  test('fetches when team is missing because form is player-scoped', async () => {
     const client = new QueryClient();
     const wrapper = ({ children }: { children: ReactNode }) =>
       createElement(QueryClientProvider, { client }, children as ReactNode);
 
     renderHook(() => usePlayerForm({ playerId: 1, teamId: null, enabled: true }), { wrapper });
+
+    await waitFor(() =>
+      expect(getPlayerFormMatches).toHaveBeenCalledWith(
+        expect.objectContaining({ playerId: 1, teamId: null }),
+      ),
+    );
+  });
+
+  test('does not fetch when disabled', () => {
+    const client = new QueryClient();
+    const wrapper = ({ children }: { children: ReactNode }) =>
+      createElement(QueryClientProvider, { client }, children as ReactNode);
+
     renderHook(() => usePlayerForm({ playerId: 1, teamId: 2, enabled: false }), { wrapper });
 
     expect(getPlayerFormMatches).not.toHaveBeenCalled();

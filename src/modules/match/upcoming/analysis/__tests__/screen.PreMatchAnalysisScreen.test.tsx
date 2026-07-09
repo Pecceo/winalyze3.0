@@ -13,6 +13,10 @@ jest.mock('../hooks/usePreMatchAnalysis', () => ({
   usePreMatchAnalysis: (...args: unknown[]) => mockUsePreMatchAnalysis(...args),
 }));
 
+jest.mock('../services/queries', () => ({
+  useLeagueAveragesQuery: () => ({ data: {} }),
+}));
+
 jest.mock('../i18n/register', () => ({
   registerMatchAnalysisI18n: jest.fn(),
   ta: (_key: string, fallback?: string) => fallback ?? _key,
@@ -53,7 +57,7 @@ const buildHookState = (overrides?: Partial<ReturnType<typeof mockUsePreMatchAna
   awaySummary: { exceeded: 2, total: 5, percentage: 40 },
   getStatForMatch: jest.fn(() => 10),
   getNumericForMatch: jest.fn(() => 10),
-  getCardColor: jest.fn(() => '#10b981'),
+  getCardTone: jest.fn(() => 'success'),
   onChangeMode: jest.fn(),
   onChangeLocation: jest.fn(),
   onChangeStat: jest.fn(),

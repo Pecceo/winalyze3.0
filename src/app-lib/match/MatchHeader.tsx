@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { ArrowLeft, ChevronsDown, ChevronsUp, Home } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
 import { StyleSheet, View, type ColorValue } from 'react-native';
@@ -13,12 +13,18 @@ import { STADIUM_ICON_WHITE, WHISTLE_ICON_WHITE } from '@/shared/assets/images';
 import { EventIcon } from '@/shared/components/EventIcon';
 import { isHiddenLeagueId } from '@/shared/utils/hiddenLeagues';
 import { formatRoundLabel } from '@/shared/utils/roundLabels';
+import { markWinAiValuebetsReturn } from '@/src/modules/homepage/winai/services/navigationState';
 import { md } from '@/src/modules/leagues/matchday/i18n/register';
 
 import { useMatchContext } from './MatchContext';
 import { formatPlayerName } from './utils';
 
 const MAX_SCORERS_VISIBLE = 3;
+const WINAI_VALUEBETS_RETURN = 'winai-valuebets';
+
+type MatchHeaderRouteParams = {
+  returnTo?: string | string[];
+};
 
 const withAlpha = (hex: string, alpha: number): string => {
   const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
@@ -52,8 +58,20 @@ const getRoundValue = (round?: string | number | null): string | null => {
   return raw;
 };
 
+const cleanStadiumLabel = (value?: string | null): string | null => {
+  const trimmed = value?.trim();
+  if (!trimmed) return null;
+  const cleaned = trimmed
+    .replace(/^\s*stadio\b[:\-\s]*/i, '')
+    .replace(/[\s:,-]*\bstadio\s*$/i, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+  return cleaned || null;
+};
+
 export function MatchHeader() {
   const match = useMatchContext();
+  const params = useLocalSearchParams<MatchHeaderRouteParams>();
   const insets = useSafeAreaInsets();
   const theme = useAppTheme();
   const [showAllScorers, setShowAllScorers] = useState(false);
@@ -104,9 +122,10 @@ export function MatchHeader() {
   const showHeaderMeta = !isSyntheticMatch;
   const showInfoRow = !isSyntheticMatch;
   const headerMeta = [leagueLabel, seasonLabel].join(' | ');
-  const stadiumLabel = matchData.home_team?.venue_name?.trim() || 'Stadio N/D';
+  const stadiumLabel = cleanStadiumLabel(matchData.home_team?.venue_name) || 'N/D';
   const refereeLabel = matchData.referee?.common_name?.trim() || 'N/D';
-  const centerLabel = matchData.centerLabel?.trim();
+  const rawCenterLabel = matchData.centerLabel?.trim();
+  const centerLabel = rawCenterLabel && !/^finale$/i.test(rawCenterLabel) ? rawCenterLabel : null;
 
   const white = theme.colors.white;
   const textPrimary = white;
@@ -117,6 +136,9 @@ export function MatchHeader() {
 
   const logoTileSize = Math.round(theme.spacing['6xl'] * 1.3);
   const logoImageSize = logoTileSize - theme.spacing.sm * 2;
+  const scoreFontSize = theme.fontSizes.display;
+  const scoreLineHeight = Math.round(scoreFontSize * 1.14);
+  const scoreDashWidth = Math.round(scoreFontSize * 0.34);
   const penaltyDotSize = Math.round(theme.spacing.sm);
   const penaltyLabel = t('match.header.penaltyShootoutAbbrev', 'DCR');
   const shootoutTitle = t('match.header.penaltyShootoutTitle', 'Calci di rigore');
@@ -124,12 +146,16 @@ export function MatchHeader() {
   const hasScorers = safeHomeEvents.length > 0 || safeAwayEvents.length > 0;
   const hasMoreScorers =
     safeHomeEvents.length > MAX_SCORERS_VISIBLE || safeAwayEvents.length > MAX_SCORERS_VISIBLE;
+  const returnTo = Array.isArray(params.returnTo) ? params.returnTo[0] : params.returnTo;
+  const handleBackPress = () => {
+    if (returnTo === WINAI_VALUEBETS_RETURN) {
+      markWinAiValuebetsReturn();
+      router.replace({ pathname: '/homepage/winai', params: { view: 'valuebets' } });
+      return;
+    }
 
-  const statusTone = isFinished ? theme.colors.success : textSecondary;
-  const statusBg = isFinished ? withAlpha(theme.colors.success, 0.16) : withAlpha(white, 0.12);
-  const statusText = isFinished
-    ? t('match.header.statusFinished', 'Finale')
-    : t('match.header.statusUpcoming', 'In programma');
+    router.back();
+  };
 
   const styles = StyleSheet.create({
     awayEventRow: {
@@ -143,8 +169,10 @@ export function MatchHeader() {
     centerCol: {
       alignItems: 'center',
       flexShrink: 0,
-      justifyContent: 'flex-start',
+      justifyContent: 'center',
+      minHeight: logoTileSize,
       paddingHorizontal: theme.spacing.sm,
+      width: Math.max(logoTileSize, theme.spacing['8xl']),
     },
     centerLabel: {
       color: textPrimary,
@@ -235,7 +263,7 @@ export function MatchHeader() {
     logoImage: { height: logoImageSize, width: logoImageSize },
     logoTile: {
       alignItems: 'center',
-      backgroundColor: theme.colors.white,
+      backgroundColor: theme.colors.transparent,
       borderRadius: theme.radius.md,
       height: logoTileSize,
       justifyContent: 'center',
@@ -258,14 +286,22 @@ export function MatchHeader() {
     score: {
       color: textPrimary,
       fontFamily: theme.fonts.bold,
-      fontSize: theme.fontSizes.display,
-      lineHeight: theme.fontSizes.display,
+      fontSize: scoreFontSize,
+      includeFontPadding: false,
+      lineHeight: scoreLineHeight,
+      textAlignVertical: 'center',
     },
-    scoreRow: { alignItems: 'center', flexDirection: 'row', gap: theme.spacing.sm },
+    scoreRow: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      gap: theme.spacing.sm,
+      minHeight: scoreLineHeight,
+    },
     scoreSep: {
-      color: textMuted,
-      fontFamily: theme.fonts.medium,
-      fontSize: theme.fontSizes.xl,
+      backgroundColor: textMuted,
+      borderRadius: 999,
+      height: 2,
+      width: scoreDashWidth,
     },
     scorersBlock: {
       marginTop: theme.spacing.sm,
@@ -313,19 +349,6 @@ export function MatchHeader() {
       textAlign: 'center',
       textTransform: 'uppercase',
     },
-    statusChip: {
-      alignSelf: 'center',
-      borderRadius: theme.radius.pill,
-      marginBottom: theme.spacing.xs,
-      paddingHorizontal: theme.spacing.sm,
-      paddingVertical: 3,
-    },
-    statusText: {
-      fontFamily: theme.fonts.semibold,
-      fontSize: theme.fontSizes.xs,
-      letterSpacing: 0.6,
-      textTransform: 'uppercase',
-    },
     teamColumn: { alignItems: 'center', flex: 1, gap: theme.spacing.sm, minWidth: 0 },
     teamName: {
       color: textPrimary,
@@ -361,7 +384,7 @@ export function MatchHeader() {
             icon={({ size, color }) => <ArrowLeft size={size} color={color} />}
             size={24}
             iconColor={textPrimary}
-            onPress={() => router.back()}
+            onPress={handleBackPress}
             accessibilityLabel="Indietro"
             style={styles.iconButton}
           />
@@ -414,12 +437,9 @@ export function MatchHeader() {
               </Text>
             ) : isFinished ? (
               <>
-                <View style={[styles.statusChip, { backgroundColor: statusBg }]}>
-                  <Text style={[styles.statusText, { color: statusTone }]}>{statusText}</Text>
-                </View>
                 <View style={styles.scoreRow}>
                   <Text style={styles.score}>{matchData.score_home}</Text>
-                  <Text style={styles.scoreSep}>–</Text>
+                  <View style={styles.scoreSep} />
                   <Text style={styles.score}>{matchData.score_away}</Text>
                 </View>
                 {hasPenaltyShootout ? (
@@ -430,9 +450,6 @@ export function MatchHeader() {
               </>
             ) : (
               <>
-                <View style={[styles.statusChip, { backgroundColor: statusBg }]}>
-                  <Text style={[styles.statusText, { color: statusTone }]}>{statusText}</Text>
-                </View>
                 <Text style={styles.dateBig} numberOfLines={1}>
                   {friendlyDate}
                 </Text>

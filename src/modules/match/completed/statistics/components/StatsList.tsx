@@ -188,10 +188,8 @@ function buildStyles(theme: AppThemeShape) {
       paddingTop: theme.spacing.xs,
     },
     hero: {
-      backgroundColor: theme.colors.surface,
-      borderColor: theme.colors.border,
+      backgroundColor: theme.colors.transparent,
       borderRadius: theme.radius.md,
-      borderWidth: 1,
       marginBottom: theme.spacing.sm,
       paddingHorizontal: theme.spacing.md,
       paddingVertical: theme.spacing.md,

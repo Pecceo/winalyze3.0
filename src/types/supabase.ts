@@ -8,54 +8,651 @@ export type Database = {
   };
   public: {
     Tables: {
+      ai_backtest_features: {
+        Row: {
+          at_home: boolean | null;
+          fixture_id: number | null;
+          gen_ga: number | null;
+          gen_ga1h: number | null;
+          gen_gf: number | null;
+          gen_gf1h: number | null;
+          gen_n: number | null;
+          l10_ga: number | null;
+          l10_ga1h: number | null;
+          l10_gf: number | null;
+          l10_gf1h: number | null;
+          l5_ga: number | null;
+          l5_ga1h: number | null;
+          l5_gf: number | null;
+          l5_gf1h: number | null;
+          team_id: number | null;
+          ven_ga: number | null;
+          ven_ga1h: number | null;
+          ven_gf: number | null;
+          ven_gf1h: number | null;
+          ven_n: number | null;
+        };
+        Insert: {
+          at_home?: boolean | null;
+          fixture_id?: number | null;
+          gen_ga?: number | null;
+          gen_ga1h?: number | null;
+          gen_gf?: number | null;
+          gen_gf1h?: number | null;
+          gen_n?: number | null;
+          l10_ga?: number | null;
+          l10_ga1h?: number | null;
+          l10_gf?: number | null;
+          l10_gf1h?: number | null;
+          l5_ga?: number | null;
+          l5_ga1h?: number | null;
+          l5_gf?: number | null;
+          l5_gf1h?: number | null;
+          team_id?: number | null;
+          ven_ga?: number | null;
+          ven_ga1h?: number | null;
+          ven_gf?: number | null;
+          ven_gf1h?: number | null;
+          ven_n?: number | null;
+        };
+        Update: {
+          at_home?: boolean | null;
+          fixture_id?: number | null;
+          gen_ga?: number | null;
+          gen_ga1h?: number | null;
+          gen_gf?: number | null;
+          gen_gf1h?: number | null;
+          gen_n?: number | null;
+          l10_ga?: number | null;
+          l10_ga1h?: number | null;
+          l10_gf?: number | null;
+          l10_gf1h?: number | null;
+          l5_ga?: number | null;
+          l5_ga1h?: number | null;
+          l5_gf?: number | null;
+          l5_gf1h?: number | null;
+          team_id?: number | null;
+          ven_ga?: number | null;
+          ven_ga1h?: number | null;
+          ven_gf?: number | null;
+          ven_gf1h?: number | null;
+          ven_n?: number | null;
+        };
+        Relationships: [];
+      };
+      ai_backtest_lambdas: {
+        Row: {
+          a_gen_n: number | null;
+          a_ven_n: number | null;
+          date: string | null;
+          fixture_id: number | null;
+          h_gen_n: number | null;
+          h_ven_n: number | null;
+          ht_away: number | null;
+          ht_home: number | null;
+          lambda_away: number | null;
+          lambda_away_1h: number | null;
+          lambda_home: number | null;
+          lambda_home_1h: number | null;
+          league_id: number | null;
+          lg_avg: number | null;
+          lg_avg1h: number | null;
+          lg_n: number | null;
+          score_away: number | null;
+          score_home: number | null;
+          season_id: number | null;
+          yr: number | null;
+        };
+        Insert: {
+          a_gen_n?: number | null;
+          a_ven_n?: number | null;
+          date?: string | null;
+          fixture_id?: number | null;
+          h_gen_n?: number | null;
+          h_ven_n?: number | null;
+          ht_away?: number | null;
+          ht_home?: number | null;
+          lambda_away?: number | null;
+          lambda_away_1h?: number | null;
+          lambda_home?: number | null;
+          lambda_home_1h?: number | null;
+          league_id?: number | null;
+          lg_avg?: number | null;
+          lg_avg1h?: number | null;
+          lg_n?: number | null;
+          score_away?: number | null;
+          score_home?: number | null;
+          season_id?: number | null;
+          yr?: number | null;
+        };
+        Update: {
+          a_gen_n?: number | null;
+          a_ven_n?: number | null;
+          date?: string | null;
+          fixture_id?: number | null;
+          h_gen_n?: number | null;
+          h_ven_n?: number | null;
+          ht_away?: number | null;
+          ht_home?: number | null;
+          lambda_away?: number | null;
+          lambda_away_1h?: number | null;
+          lambda_home?: number | null;
+          lambda_home_1h?: number | null;
+          league_id?: number | null;
+          lg_avg?: number | null;
+          lg_avg1h?: number | null;
+          lg_n?: number | null;
+          score_away?: number | null;
+          score_home?: number | null;
+          season_id?: number | null;
+          yr?: number | null;
+        };
+        Relationships: [];
+      };
+      ai_backtest_league_avg: {
+        Row: {
+          fixture_id: number | null;
+          lg_avg: number | null;
+          lg_avg1h: number | null;
+          lg_n: number | null;
+        };
+        Insert: {
+          fixture_id?: number | null;
+          lg_avg?: number | null;
+          lg_avg1h?: number | null;
+          lg_n?: number | null;
+        };
+        Update: {
+          fixture_id?: number | null;
+          lg_avg?: number | null;
+          lg_avg1h?: number | null;
+          lg_n?: number | null;
+        };
+        Relationships: [];
+      };
+      ai_backtest_predictions: {
+        Row: {
+          date: string | null;
+          fixture_id: number | null;
+          league_id: number | null;
+          line: number | null;
+          market_key: string | null;
+          p: number | null;
+          season_id: number | null;
+          selection_key: string | null;
+          won: boolean | null;
+          yr: number | null;
+        };
+        Insert: {
+          date?: string | null;
+          fixture_id?: number | null;
+          league_id?: number | null;
+          line?: number | null;
+          market_key?: string | null;
+          p?: number | null;
+          season_id?: number | null;
+          selection_key?: string | null;
+          won?: boolean | null;
+          yr?: number | null;
+        };
+        Update: {
+          date?: string | null;
+          fixture_id?: number | null;
+          league_id?: number | null;
+          line?: number | null;
+          market_key?: string | null;
+          p?: number | null;
+          season_id?: number | null;
+          selection_key?: string | null;
+          won?: boolean | null;
+          yr?: number | null;
+        };
+        Relationships: [];
+      };
+      ai_backtest_probs_1h: {
+        Row: {
+          fixture_id: number | null;
+          p_away_1h: number | null;
+          p_draw_1h: number | null;
+          p_home_1h: number | null;
+          p_o05_1h: number | null;
+          p_o15_1h: number | null;
+        };
+        Insert: {
+          fixture_id?: number | null;
+          p_away_1h?: number | null;
+          p_draw_1h?: number | null;
+          p_home_1h?: number | null;
+          p_o05_1h?: number | null;
+          p_o15_1h?: number | null;
+        };
+        Update: {
+          fixture_id?: number | null;
+          p_away_1h?: number | null;
+          p_draw_1h?: number | null;
+          p_home_1h?: number | null;
+          p_o05_1h?: number | null;
+          p_o15_1h?: number | null;
+        };
+        Relationships: [];
+      };
+      ai_backtest_probs_ft: {
+        Row: {
+          fixture_id: number | null;
+          p_away: number | null;
+          p_btts: number | null;
+          p_draw: number | null;
+          p_home: number | null;
+          p_o15: number | null;
+          p_o25: number | null;
+          p_o35: number | null;
+        };
+        Insert: {
+          fixture_id?: number | null;
+          p_away?: number | null;
+          p_btts?: number | null;
+          p_draw?: number | null;
+          p_home?: number | null;
+          p_o15?: number | null;
+          p_o25?: number | null;
+          p_o35?: number | null;
+        };
+        Update: {
+          fixture_id?: number | null;
+          p_away?: number | null;
+          p_btts?: number | null;
+          p_draw?: number | null;
+          p_home?: number | null;
+          p_o15?: number | null;
+          p_o25?: number | null;
+          p_o35?: number | null;
+        };
+        Relationships: [];
+      };
+      ai_backtest_team_matches: {
+        Row: {
+          at_home: boolean | null;
+          date: string | null;
+          fixture_id: number | null;
+          ga: number | null;
+          ga1h: number | null;
+          gf: number | null;
+          gf1h: number | null;
+          league_id: number | null;
+          season_id: number | null;
+          team_id: number | null;
+        };
+        Insert: {
+          at_home?: boolean | null;
+          date?: string | null;
+          fixture_id?: number | null;
+          ga?: number | null;
+          ga1h?: number | null;
+          gf?: number | null;
+          gf1h?: number | null;
+          league_id?: number | null;
+          season_id?: number | null;
+          team_id?: number | null;
+        };
+        Update: {
+          at_home?: boolean | null;
+          date?: string | null;
+          fixture_id?: number | null;
+          ga?: number | null;
+          ga1h?: number | null;
+          gf?: number | null;
+          gf1h?: number | null;
+          league_id?: number | null;
+          season_id?: number | null;
+          team_id?: number | null;
+        };
+        Relationships: [];
+      };
+      ai_stats_analysis_queue: {
+        Row: {
+          fixture_id: number;
+          last_error: string | null;
+          priority: number | null;
+          processed_at: string | null;
+          queued_at: string;
+          source: string | null;
+          started_at: string | null;
+          status: string;
+          updated_at: string;
+        };
+        Insert: {
+          fixture_id: number;
+          last_error?: string | null;
+          priority?: number | null;
+          processed_at?: string | null;
+          queued_at?: string;
+          source?: string | null;
+          started_at?: string | null;
+          status?: string;
+          updated_at?: string;
+        };
+        Update: {
+          fixture_id?: number;
+          last_error?: string | null;
+          priority?: number | null;
+          processed_at?: string | null;
+          queued_at?: string;
+          source?: string | null;
+          started_at?: string | null;
+          status?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      ai_stats_league_averages: {
+        Row: {
+          avg_away_for: number | null;
+          avg_home_for: number | null;
+          avg_match_total: number | null;
+          league_id: number;
+          matches_n: number;
+          refreshed_at: string;
+          season_id: number;
+          stat_key: string;
+        };
+        Insert: {
+          avg_away_for?: number | null;
+          avg_home_for?: number | null;
+          avg_match_total?: number | null;
+          league_id: number;
+          matches_n: number;
+          refreshed_at?: string;
+          season_id: number;
+          stat_key: string;
+        };
+        Update: {
+          avg_away_for?: number | null;
+          avg_home_for?: number | null;
+          avg_match_total?: number | null;
+          league_id?: number;
+          matches_n?: number;
+          refreshed_at?: string;
+          season_id?: number;
+          stat_key?: string;
+        };
+        Relationships: [];
+      };
+      ai_stats_league_shot_zone_averages: {
+        Row: {
+          box_central_pm: number | null;
+          box_wide_pm: number | null;
+          league_id: number;
+          matches_n: number;
+          outside_pm: number | null;
+          refreshed_at: string;
+          season_id: number;
+          shots_pm: number | null;
+          sot_rate: number | null;
+        };
+        Insert: {
+          box_central_pm?: number | null;
+          box_wide_pm?: number | null;
+          league_id: number;
+          matches_n: number;
+          outside_pm?: number | null;
+          refreshed_at?: string;
+          season_id: number;
+          shots_pm?: number | null;
+          sot_rate?: number | null;
+        };
+        Update: {
+          box_central_pm?: number | null;
+          box_wide_pm?: number | null;
+          league_id?: number;
+          matches_n?: number;
+          outside_pm?: number | null;
+          refreshed_at?: string;
+          season_id?: number;
+          shots_pm?: number | null;
+          sot_rate?: number | null;
+        };
+        Relationships: [];
+      };
+      ai_stats_market_registry: {
+        Row: {
+          card_threshold: number | null;
+          correlation_family: string;
+          created_at: string;
+          enabled: boolean;
+          fixed_line: number | null;
+          market_id: number;
+          market_key: string;
+          max_odds: number | null;
+          min_edge_pct: number;
+          min_ev_pct: number;
+          period: string;
+          prediction_ai_enabled: boolean;
+          scope_type: string;
+          selection_model: string | null;
+          stat_key: string;
+          updated_at: string;
+        };
+        Insert: {
+          card_threshold?: number | null;
+          correlation_family: string;
+          created_at?: string;
+          enabled?: boolean;
+          fixed_line?: number | null;
+          market_id: number;
+          market_key: string;
+          max_odds?: number | null;
+          min_edge_pct?: number;
+          min_ev_pct?: number;
+          period?: string;
+          prediction_ai_enabled?: boolean;
+          scope_type: string;
+          selection_model?: string | null;
+          stat_key: string;
+          updated_at?: string;
+        };
+        Update: {
+          card_threshold?: number | null;
+          correlation_family?: string;
+          created_at?: string;
+          enabled?: boolean;
+          fixed_line?: number | null;
+          market_id?: number;
+          market_key?: string;
+          max_odds?: number | null;
+          min_edge_pct?: number;
+          min_ev_pct?: number;
+          period?: string;
+          prediction_ai_enabled?: boolean;
+          scope_type?: string;
+          selection_model?: string | null;
+          stat_key?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      ai_stats_player_shot_profile: {
+        Row: {
+          box_central_share: number | null;
+          box_wide_share: number | null;
+          fixtures_n: number;
+          goals_total: number;
+          league_id: number;
+          outside_share: number | null;
+          player_id: number;
+          refreshed_at: string;
+          season_id: number;
+          shots_total: number;
+          sot_rate: number | null;
+          sot_total: number;
+          xg_per_shot: number | null;
+          xgot_per_shot: number | null;
+        };
+        Insert: {
+          box_central_share?: number | null;
+          box_wide_share?: number | null;
+          fixtures_n: number;
+          goals_total: number;
+          league_id: number;
+          outside_share?: number | null;
+          player_id: number;
+          refreshed_at?: string;
+          season_id: number;
+          shots_total: number;
+          sot_rate?: number | null;
+          sot_total: number;
+          xg_per_shot?: number | null;
+          xgot_per_shot?: number | null;
+        };
+        Update: {
+          box_central_share?: number | null;
+          box_wide_share?: number | null;
+          fixtures_n?: number;
+          goals_total?: number;
+          league_id?: number;
+          outside_share?: number | null;
+          player_id?: number;
+          refreshed_at?: string;
+          season_id?: number;
+          shots_total?: number;
+          sot_rate?: number | null;
+          sot_total?: number;
+          xg_per_shot?: number | null;
+          xgot_per_shot?: number | null;
+        };
+        Relationships: [];
+      };
+      ai_stats_team_shot_concession: {
+        Row: {
+          box_central_conceded_pm: number | null;
+          box_wide_conceded_pm: number | null;
+          league_id: number;
+          matches_n: number;
+          outside_conceded_pm: number | null;
+          refreshed_at: string;
+          season_id: number;
+          shots_conceded_pm: number | null;
+          sot_conceded_pm: number | null;
+          sot_rate_allowed: number | null;
+          team_id: number;
+          xg_per_shot_allowed: number | null;
+        };
+        Insert: {
+          box_central_conceded_pm?: number | null;
+          box_wide_conceded_pm?: number | null;
+          league_id: number;
+          matches_n: number;
+          outside_conceded_pm?: number | null;
+          refreshed_at?: string;
+          season_id: number;
+          shots_conceded_pm?: number | null;
+          sot_conceded_pm?: number | null;
+          sot_rate_allowed?: number | null;
+          team_id: number;
+          xg_per_shot_allowed?: number | null;
+        };
+        Update: {
+          box_central_conceded_pm?: number | null;
+          box_wide_conceded_pm?: number | null;
+          league_id?: number;
+          matches_n?: number;
+          outside_conceded_pm?: number | null;
+          refreshed_at?: string;
+          season_id?: number;
+          shots_conceded_pm?: number | null;
+          sot_conceded_pm?: number | null;
+          sot_rate_allowed?: number | null;
+          team_id?: number;
+          xg_per_shot_allowed?: number | null;
+        };
+        Relationships: [];
+      };
       ballcoordinates: {
         Row: {
+          added_time: number | null;
           bodypart: string | null;
           fixture_id: number | null;
+          goalmouth_location: string | null;
           goalmouthcoordinates_x: number | null;
           goalmouthcoordinates_y: number | null;
           goalmouthcoordinates_z: number | null;
           id: number;
+          imported_at: string;
+          is_goal: boolean | null;
           last_updated: string;
+          payload_hash: string | null;
+          period_time_seconds: number | null;
           player_id: number | null;
           playercoordinates_x: number | null;
           playercoordinates_y: number | null;
+          raw: Json | null;
           shottype: string | null;
           situation: string | null;
+          source: string;
+          source_fixture_id: number | null;
+          source_shot_key: string | null;
           team_id: number | null;
           time: number | null;
+          time_seconds: number | null;
+          xg: number | null;
+          xgot: number | null;
         };
         Insert: {
+          added_time?: number | null;
           bodypart?: string | null;
           fixture_id?: number | null;
+          goalmouth_location?: string | null;
           goalmouthcoordinates_x?: number | null;
           goalmouthcoordinates_y?: number | null;
           goalmouthcoordinates_z?: number | null;
           id?: number;
+          imported_at?: string;
+          is_goal?: boolean | null;
           last_updated?: string;
+          payload_hash?: string | null;
+          period_time_seconds?: number | null;
           player_id?: number | null;
           playercoordinates_x?: number | null;
           playercoordinates_y?: number | null;
+          raw?: Json | null;
           shottype?: string | null;
           situation?: string | null;
+          source?: string;
+          source_fixture_id?: number | null;
+          source_shot_key?: string | null;
           team_id?: number | null;
           time?: number | null;
+          time_seconds?: number | null;
+          xg?: number | null;
+          xgot?: number | null;
         };
         Update: {
+          added_time?: number | null;
           bodypart?: string | null;
           fixture_id?: number | null;
+          goalmouth_location?: string | null;
           goalmouthcoordinates_x?: number | null;
           goalmouthcoordinates_y?: number | null;
           goalmouthcoordinates_z?: number | null;
           id?: number;
+          imported_at?: string;
+          is_goal?: boolean | null;
           last_updated?: string;
+          payload_hash?: string | null;
+          period_time_seconds?: number | null;
           player_id?: number | null;
           playercoordinates_x?: number | null;
           playercoordinates_y?: number | null;
+          raw?: Json | null;
           shottype?: string | null;
           situation?: string | null;
+          source?: string;
+          source_fixture_id?: number | null;
+          source_shot_key?: string | null;
           team_id?: number | null;
           time?: number | null;
+          time_seconds?: number | null;
+          xg?: number | null;
+          xgot?: number | null;
         };
         Relationships: [
           {
@@ -178,11 +775,25 @@ export type Database = {
             referencedColumns: ['id'];
           },
           {
+            foreignKeyName: 'coaches_country_id_fkey';
+            columns: ['country_id'];
+            isOneToOne: false;
+            referencedRelation: 'home_leagues_with_colors';
+            referencedColumns: ['country_id'];
+          },
+          {
             foreignKeyName: 'coaches_nationality_id_fkey';
             columns: ['nationality_id'];
             isOneToOne: false;
             referencedRelation: 'countries';
             referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'coaches_nationality_id_fkey';
+            columns: ['nationality_id'];
+            isOneToOne: false;
+            referencedRelation: 'home_leagues_with_colors';
+            referencedColumns: ['country_id'];
           },
           {
             foreignKeyName: 'coaches_team_id_fkey';
@@ -328,6 +939,398 @@ export type Database = {
           },
         ];
       };
+      feature_snapshots: {
+        Row: {
+          away_away_avg_goals_against: number | null;
+          away_away_avg_goals_against_1h: number | null;
+          away_away_avg_goals_for: number | null;
+          away_away_avg_goals_for_1h: number | null;
+          away_away_avg_shots_on_target_against: number | null;
+          away_away_avg_shots_on_target_for: number | null;
+          away_away_matches: number | null;
+          away_away_xg_against: number | null;
+          away_away_xg_for: number | null;
+          away_away_xg_matches: number | null;
+          away_elo: number | null;
+          away_general_avg_goals_against: number | null;
+          away_general_avg_goals_against_1h: number | null;
+          away_general_avg_goals_for: number | null;
+          away_general_avg_goals_for_1h: number | null;
+          away_general_bc_against: number | null;
+          away_general_bc_for: number | null;
+          away_general_matches: number | null;
+          away_general_si_against: number | null;
+          away_general_si_for: number | null;
+          away_general_xg_against: number | null;
+          away_general_xg_for: number | null;
+          away_general_xg_matches: number | null;
+          away_general_xgot_against: number | null;
+          away_general_xgot_for: number | null;
+          away_last10_away_avg_goals_against: number | null;
+          away_last10_away_avg_goals_against_1h: number | null;
+          away_last10_away_avg_goals_for: number | null;
+          away_last10_away_avg_goals_for_1h: number | null;
+          away_last5_away_avg_goals_against: number | null;
+          away_last5_away_avg_goals_against_1h: number | null;
+          away_last5_away_avg_goals_for: number | null;
+          away_last5_away_avg_goals_for_1h: number | null;
+          away_played: number | null;
+          away_points: number | null;
+          away_rest_days: number | null;
+          away_team_id: number | null;
+          captured_at: string | null;
+          fixture_date: string | null;
+          fixture_id: number;
+          home_elo: number | null;
+          home_general_avg_goals_against: number | null;
+          home_general_avg_goals_against_1h: number | null;
+          home_general_avg_goals_for: number | null;
+          home_general_avg_goals_for_1h: number | null;
+          home_general_bc_against: number | null;
+          home_general_bc_for: number | null;
+          home_general_matches: number | null;
+          home_general_si_against: number | null;
+          home_general_si_for: number | null;
+          home_general_xg_against: number | null;
+          home_general_xg_for: number | null;
+          home_general_xg_matches: number | null;
+          home_general_xgot_against: number | null;
+          home_general_xgot_for: number | null;
+          home_home_avg_goals_against: number | null;
+          home_home_avg_goals_against_1h: number | null;
+          home_home_avg_goals_for: number | null;
+          home_home_avg_goals_for_1h: number | null;
+          home_home_avg_shots_on_target_against: number | null;
+          home_home_avg_shots_on_target_for: number | null;
+          home_home_matches: number | null;
+          home_home_xg_against: number | null;
+          home_home_xg_for: number | null;
+          home_home_xg_matches: number | null;
+          home_last10_home_avg_goals_against: number | null;
+          home_last10_home_avg_goals_against_1h: number | null;
+          home_last10_home_avg_goals_for: number | null;
+          home_last10_home_avg_goals_for_1h: number | null;
+          home_last5_home_avg_goals_against: number | null;
+          home_last5_home_avg_goals_against_1h: number | null;
+          home_last5_home_avg_goals_for: number | null;
+          home_last5_home_avg_goals_for_1h: number | null;
+          home_played: number | null;
+          home_points: number | null;
+          home_rest_days: number | null;
+          home_team_id: number | null;
+          league_avg_bc_for: number | null;
+          league_avg_goals_against: number | null;
+          league_avg_goals_for: number | null;
+          league_avg_goals_for_1h: number | null;
+          league_avg_si_for: number | null;
+          league_avg_sot_against: number | null;
+          league_avg_sot_for: number | null;
+          league_avg_xg_against: number | null;
+          league_avg_xg_for: number | null;
+          league_avg_xgot_against: number | null;
+          league_avg_xgot_for: number | null;
+          league_id: number | null;
+          season_id: number | null;
+        };
+        Insert: {
+          away_away_avg_goals_against?: number | null;
+          away_away_avg_goals_against_1h?: number | null;
+          away_away_avg_goals_for?: number | null;
+          away_away_avg_goals_for_1h?: number | null;
+          away_away_avg_shots_on_target_against?: number | null;
+          away_away_avg_shots_on_target_for?: number | null;
+          away_away_matches?: number | null;
+          away_away_xg_against?: number | null;
+          away_away_xg_for?: number | null;
+          away_away_xg_matches?: number | null;
+          away_elo?: number | null;
+          away_general_avg_goals_against?: number | null;
+          away_general_avg_goals_against_1h?: number | null;
+          away_general_avg_goals_for?: number | null;
+          away_general_avg_goals_for_1h?: number | null;
+          away_general_bc_against?: number | null;
+          away_general_bc_for?: number | null;
+          away_general_matches?: number | null;
+          away_general_si_against?: number | null;
+          away_general_si_for?: number | null;
+          away_general_xg_against?: number | null;
+          away_general_xg_for?: number | null;
+          away_general_xg_matches?: number | null;
+          away_general_xgot_against?: number | null;
+          away_general_xgot_for?: number | null;
+          away_last10_away_avg_goals_against?: number | null;
+          away_last10_away_avg_goals_against_1h?: number | null;
+          away_last10_away_avg_goals_for?: number | null;
+          away_last10_away_avg_goals_for_1h?: number | null;
+          away_last5_away_avg_goals_against?: number | null;
+          away_last5_away_avg_goals_against_1h?: number | null;
+          away_last5_away_avg_goals_for?: number | null;
+          away_last5_away_avg_goals_for_1h?: number | null;
+          away_played?: number | null;
+          away_points?: number | null;
+          away_rest_days?: number | null;
+          away_team_id?: number | null;
+          captured_at?: string | null;
+          fixture_date?: string | null;
+          fixture_id: number;
+          home_elo?: number | null;
+          home_general_avg_goals_against?: number | null;
+          home_general_avg_goals_against_1h?: number | null;
+          home_general_avg_goals_for?: number | null;
+          home_general_avg_goals_for_1h?: number | null;
+          home_general_bc_against?: number | null;
+          home_general_bc_for?: number | null;
+          home_general_matches?: number | null;
+          home_general_si_against?: number | null;
+          home_general_si_for?: number | null;
+          home_general_xg_against?: number | null;
+          home_general_xg_for?: number | null;
+          home_general_xg_matches?: number | null;
+          home_general_xgot_against?: number | null;
+          home_general_xgot_for?: number | null;
+          home_home_avg_goals_against?: number | null;
+          home_home_avg_goals_against_1h?: number | null;
+          home_home_avg_goals_for?: number | null;
+          home_home_avg_goals_for_1h?: number | null;
+          home_home_avg_shots_on_target_against?: number | null;
+          home_home_avg_shots_on_target_for?: number | null;
+          home_home_matches?: number | null;
+          home_home_xg_against?: number | null;
+          home_home_xg_for?: number | null;
+          home_home_xg_matches?: number | null;
+          home_last10_home_avg_goals_against?: number | null;
+          home_last10_home_avg_goals_against_1h?: number | null;
+          home_last10_home_avg_goals_for?: number | null;
+          home_last10_home_avg_goals_for_1h?: number | null;
+          home_last5_home_avg_goals_against?: number | null;
+          home_last5_home_avg_goals_against_1h?: number | null;
+          home_last5_home_avg_goals_for?: number | null;
+          home_last5_home_avg_goals_for_1h?: number | null;
+          home_played?: number | null;
+          home_points?: number | null;
+          home_rest_days?: number | null;
+          home_team_id?: number | null;
+          league_avg_bc_for?: number | null;
+          league_avg_goals_against?: number | null;
+          league_avg_goals_for?: number | null;
+          league_avg_goals_for_1h?: number | null;
+          league_avg_si_for?: number | null;
+          league_avg_sot_against?: number | null;
+          league_avg_sot_for?: number | null;
+          league_avg_xg_against?: number | null;
+          league_avg_xg_for?: number | null;
+          league_avg_xgot_against?: number | null;
+          league_avg_xgot_for?: number | null;
+          league_id?: number | null;
+          season_id?: number | null;
+        };
+        Update: {
+          away_away_avg_goals_against?: number | null;
+          away_away_avg_goals_against_1h?: number | null;
+          away_away_avg_goals_for?: number | null;
+          away_away_avg_goals_for_1h?: number | null;
+          away_away_avg_shots_on_target_against?: number | null;
+          away_away_avg_shots_on_target_for?: number | null;
+          away_away_matches?: number | null;
+          away_away_xg_against?: number | null;
+          away_away_xg_for?: number | null;
+          away_away_xg_matches?: number | null;
+          away_elo?: number | null;
+          away_general_avg_goals_against?: number | null;
+          away_general_avg_goals_against_1h?: number | null;
+          away_general_avg_goals_for?: number | null;
+          away_general_avg_goals_for_1h?: number | null;
+          away_general_bc_against?: number | null;
+          away_general_bc_for?: number | null;
+          away_general_matches?: number | null;
+          away_general_si_against?: number | null;
+          away_general_si_for?: number | null;
+          away_general_xg_against?: number | null;
+          away_general_xg_for?: number | null;
+          away_general_xg_matches?: number | null;
+          away_general_xgot_against?: number | null;
+          away_general_xgot_for?: number | null;
+          away_last10_away_avg_goals_against?: number | null;
+          away_last10_away_avg_goals_against_1h?: number | null;
+          away_last10_away_avg_goals_for?: number | null;
+          away_last10_away_avg_goals_for_1h?: number | null;
+          away_last5_away_avg_goals_against?: number | null;
+          away_last5_away_avg_goals_against_1h?: number | null;
+          away_last5_away_avg_goals_for?: number | null;
+          away_last5_away_avg_goals_for_1h?: number | null;
+          away_played?: number | null;
+          away_points?: number | null;
+          away_rest_days?: number | null;
+          away_team_id?: number | null;
+          captured_at?: string | null;
+          fixture_date?: string | null;
+          fixture_id?: number;
+          home_elo?: number | null;
+          home_general_avg_goals_against?: number | null;
+          home_general_avg_goals_against_1h?: number | null;
+          home_general_avg_goals_for?: number | null;
+          home_general_avg_goals_for_1h?: number | null;
+          home_general_bc_against?: number | null;
+          home_general_bc_for?: number | null;
+          home_general_matches?: number | null;
+          home_general_si_against?: number | null;
+          home_general_si_for?: number | null;
+          home_general_xg_against?: number | null;
+          home_general_xg_for?: number | null;
+          home_general_xg_matches?: number | null;
+          home_general_xgot_against?: number | null;
+          home_general_xgot_for?: number | null;
+          home_home_avg_goals_against?: number | null;
+          home_home_avg_goals_against_1h?: number | null;
+          home_home_avg_goals_for?: number | null;
+          home_home_avg_goals_for_1h?: number | null;
+          home_home_avg_shots_on_target_against?: number | null;
+          home_home_avg_shots_on_target_for?: number | null;
+          home_home_matches?: number | null;
+          home_home_xg_against?: number | null;
+          home_home_xg_for?: number | null;
+          home_home_xg_matches?: number | null;
+          home_last10_home_avg_goals_against?: number | null;
+          home_last10_home_avg_goals_against_1h?: number | null;
+          home_last10_home_avg_goals_for?: number | null;
+          home_last10_home_avg_goals_for_1h?: number | null;
+          home_last5_home_avg_goals_against?: number | null;
+          home_last5_home_avg_goals_against_1h?: number | null;
+          home_last5_home_avg_goals_for?: number | null;
+          home_last5_home_avg_goals_for_1h?: number | null;
+          home_played?: number | null;
+          home_points?: number | null;
+          home_rest_days?: number | null;
+          home_team_id?: number | null;
+          league_avg_bc_for?: number | null;
+          league_avg_goals_against?: number | null;
+          league_avg_goals_for?: number | null;
+          league_avg_goals_for_1h?: number | null;
+          league_avg_si_for?: number | null;
+          league_avg_sot_against?: number | null;
+          league_avg_sot_for?: number | null;
+          league_avg_xg_against?: number | null;
+          league_avg_xg_for?: number | null;
+          league_avg_xgot_against?: number | null;
+          league_avg_xgot_for?: number | null;
+          league_id?: number | null;
+          season_id?: number | null;
+        };
+        Relationships: [];
+      };
+      fixture_mapping_sofascore: {
+        Row: {
+          attempts: number;
+          candidate_count: number;
+          confidence: number | null;
+          created_at: string;
+          internal_fixture_id: number;
+          kickoff_diff_minutes: number | null;
+          last_checked_at: string | null;
+          last_error: string | null;
+          league_id: number | null;
+          mapping_status: string;
+          match_method: string | null;
+          matched_at: string | null;
+          next_retry_at: string | null;
+          season_id: number | null;
+          shotmap_hash: string | null;
+          shotmap_last_imported_at: string | null;
+          shotmap_status: string;
+          sofascore_away_team_id: number | null;
+          sofascore_event_id: number | null;
+          sofascore_event_slug: string | null;
+          sofascore_home_team_id: number | null;
+          sofascore_season_id: number | null;
+          sofascore_tournament_id: number | null;
+          source_payload: Json | null;
+          updated_at: string;
+        };
+        Insert: {
+          attempts?: number;
+          candidate_count?: number;
+          confidence?: number | null;
+          created_at?: string;
+          internal_fixture_id: number;
+          kickoff_diff_minutes?: number | null;
+          last_checked_at?: string | null;
+          last_error?: string | null;
+          league_id?: number | null;
+          mapping_status?: string;
+          match_method?: string | null;
+          matched_at?: string | null;
+          next_retry_at?: string | null;
+          season_id?: number | null;
+          shotmap_hash?: string | null;
+          shotmap_last_imported_at?: string | null;
+          shotmap_status?: string;
+          sofascore_away_team_id?: number | null;
+          sofascore_event_id?: number | null;
+          sofascore_event_slug?: string | null;
+          sofascore_home_team_id?: number | null;
+          sofascore_season_id?: number | null;
+          sofascore_tournament_id?: number | null;
+          source_payload?: Json | null;
+          updated_at?: string;
+        };
+        Update: {
+          attempts?: number;
+          candidate_count?: number;
+          confidence?: number | null;
+          created_at?: string;
+          internal_fixture_id?: number;
+          kickoff_diff_minutes?: number | null;
+          last_checked_at?: string | null;
+          last_error?: string | null;
+          league_id?: number | null;
+          mapping_status?: string;
+          match_method?: string | null;
+          matched_at?: string | null;
+          next_retry_at?: string | null;
+          season_id?: number | null;
+          shotmap_hash?: string | null;
+          shotmap_last_imported_at?: string | null;
+          shotmap_status?: string;
+          sofascore_away_team_id?: number | null;
+          sofascore_event_id?: number | null;
+          sofascore_event_slug?: string | null;
+          sofascore_home_team_id?: number | null;
+          sofascore_season_id?: number | null;
+          sofascore_tournament_id?: number | null;
+          source_payload?: Json | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'fixture_mapping_sofascore_internal_fixture_id_fkey';
+            columns: ['internal_fixture_id'];
+            isOneToOne: true;
+            referencedRelation: 'fixtures';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'fixture_mapping_sofascore_league_id_fkey';
+            columns: ['league_id'];
+            isOneToOne: false;
+            referencedRelation: 'home_leagues_with_colors';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'fixture_mapping_sofascore_league_id_fkey';
+            columns: ['league_id'];
+            isOneToOne: false;
+            referencedRelation: 'leagues';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'fixture_mapping_sofascore_season_id_fkey';
+            columns: ['season_id'];
+            isOneToOne: false;
+            referencedRelation: 'seasons';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       fixtures: {
         Row: {
           away_team_id: number | null;
@@ -340,13 +1343,14 @@ export type Database = {
           league_id: number | null;
           lineups_away: string | null;
           lineups_home: string | null;
+          name_round: string | null;
           referee_id: number | null;
           round: string | null;
           score_away: number | null;
           score_home: number | null;
           season_id: number | null;
-          sofascore_url: string | null;
           status: string | null;
+          type_id: number | null;
         };
         Insert: {
           away_team_id?: number | null;
@@ -359,13 +1363,14 @@ export type Database = {
           league_id?: number | null;
           lineups_away?: string | null;
           lineups_home?: string | null;
+          name_round?: string | null;
           referee_id?: number | null;
           round?: string | null;
           score_away?: number | null;
           score_home?: number | null;
           season_id?: number | null;
-          sofascore_url?: string | null;
           status?: string | null;
+          type_id?: number | null;
         };
         Update: {
           away_team_id?: number | null;
@@ -378,13 +1383,14 @@ export type Database = {
           league_id?: number | null;
           lineups_away?: string | null;
           lineups_home?: string | null;
+          name_round?: string | null;
           referee_id?: number | null;
           round?: string | null;
           score_away?: number | null;
           score_home?: number | null;
           season_id?: number | null;
-          sofascore_url?: string | null;
           status?: string | null;
+          type_id?: number | null;
         };
         Relationships: [
           {
@@ -405,6 +1411,13 @@ export type Database = {
             foreignKeyName: 'fixtures_league_id_fkey';
             columns: ['league_id'];
             isOneToOne: false;
+            referencedRelation: 'home_leagues_with_colors';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'fixtures_league_id_fkey';
+            columns: ['league_id'];
+            isOneToOne: false;
             referencedRelation: 'leagues';
             referencedColumns: ['id'];
           },
@@ -413,6 +1426,13 @@ export type Database = {
             columns: ['season_id'];
             isOneToOne: false;
             referencedRelation: 'seasons';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'fixtures_type_id_fkey';
+            columns: ['type_id'];
+            isOneToOne: false;
+            referencedRelation: 'type';
             referencedColumns: ['id'];
           },
           {
@@ -445,10 +1465,47 @@ export type Database = {
             foreignKeyName: 'league_colors_id_fkey';
             columns: ['id'];
             isOneToOne: true;
+            referencedRelation: 'home_leagues_with_colors';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'league_colors_id_fkey';
+            columns: ['id'];
+            isOneToOne: true;
             referencedRelation: 'leagues';
             referencedColumns: ['id'];
           },
         ];
+      };
+      league_market_profiles: {
+        Row: {
+          league_id: number;
+          market_key: string;
+          measured_n: number | null;
+          measured_roi: number | null;
+          stake_multiplier: number;
+          status: string;
+          updated_at: string;
+        };
+        Insert: {
+          league_id: number;
+          market_key: string;
+          measured_n?: number | null;
+          measured_roi?: number | null;
+          stake_multiplier?: number;
+          status?: string;
+          updated_at?: string;
+        };
+        Update: {
+          league_id?: number;
+          market_key?: string;
+          measured_n?: number | null;
+          measured_roi?: number | null;
+          stake_multiplier?: number;
+          status?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
       };
       league_teams: {
         Row: {
@@ -473,6 +1530,13 @@ export type Database = {
           team_id?: number;
         };
         Relationships: [
+          {
+            foreignKeyName: 'league_teams_league_id_fkey';
+            columns: ['league_id'];
+            isOneToOne: false;
+            referencedRelation: 'home_leagues_with_colors';
+            referencedColumns: ['id'];
+          },
           {
             foreignKeyName: 'league_teams_league_id_fkey';
             columns: ['league_id'];
@@ -543,6 +1607,13 @@ export type Database = {
             referencedRelation: 'countries';
             referencedColumns: ['id'];
           },
+          {
+            foreignKeyName: 'fk_leagues_country';
+            columns: ['country'];
+            isOneToOne: false;
+            referencedRelation: 'home_leagues_with_colors';
+            referencedColumns: ['country_id'];
+          },
         ];
       };
       lineups: {
@@ -600,6 +1671,42 @@ export type Database = {
             referencedColumns: ['id'];
           },
         ];
+      };
+      market_whitelist: {
+        Row: {
+          market_key: string;
+          max_odd: number;
+          measured_n: number | null;
+          measured_roi: number | null;
+          min_edge: number;
+          min_odd: number;
+          reason: string | null;
+          status: string;
+          updated_at: string;
+        };
+        Insert: {
+          market_key: string;
+          max_odd?: number;
+          measured_n?: number | null;
+          measured_roi?: number | null;
+          min_edge?: number;
+          min_odd?: number;
+          reason?: string | null;
+          status?: string;
+          updated_at?: string;
+        };
+        Update: {
+          market_key?: string;
+          max_odd?: number;
+          measured_n?: number | null;
+          measured_roi?: number | null;
+          min_edge?: number;
+          min_odd?: number;
+          reason?: string | null;
+          status?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
       };
       markets: {
         Row: {
@@ -1004,7 +2111,7 @@ export type Database = {
           interceptions_avg: number | null;
           key_passes_avg: number | null;
           last_updated: string | null;
-          league_id: number | null;
+          league_id: number;
           long_balls_avg: number | null;
           long_balls_won_avg: number | null;
           long_balls_won_percentage_avg: number | null;
@@ -1023,7 +2130,7 @@ export type Database = {
           red_cards_avg: number | null;
           saves_avg: number | null;
           saves_inside_box_avg: number | null;
-          season_id: number | null;
+          season_id: number;
           second_yellow_cards_avg: number | null;
           shots_blocked_avg: number | null;
           shots_blocked_defensive_avg: number | null;
@@ -1143,7 +2250,7 @@ export type Database = {
           interceptions_avg?: number | null;
           key_passes_avg?: number | null;
           last_updated?: string | null;
-          league_id?: number | null;
+          league_id: number;
           long_balls_avg?: number | null;
           long_balls_won_avg?: number | null;
           long_balls_won_percentage_avg?: number | null;
@@ -1162,7 +2269,7 @@ export type Database = {
           red_cards_avg?: number | null;
           saves_avg?: number | null;
           saves_inside_box_avg?: number | null;
-          season_id?: number | null;
+          season_id: number;
           second_yellow_cards_avg?: number | null;
           shots_blocked_avg?: number | null;
           shots_blocked_defensive_avg?: number | null;
@@ -1282,7 +2389,7 @@ export type Database = {
           interceptions_avg?: number | null;
           key_passes_avg?: number | null;
           last_updated?: string | null;
-          league_id?: number | null;
+          league_id?: number;
           long_balls_avg?: number | null;
           long_balls_won_avg?: number | null;
           long_balls_won_percentage_avg?: number | null;
@@ -1301,7 +2408,7 @@ export type Database = {
           red_cards_avg?: number | null;
           saves_avg?: number | null;
           saves_inside_box_avg?: number | null;
-          season_id?: number | null;
+          season_id?: number;
           second_yellow_cards_avg?: number | null;
           shots_blocked_avg?: number | null;
           shots_blocked_defensive_avg?: number | null;
@@ -1396,6 +2503,13 @@ export type Database = {
             foreignKeyName: 'player_away_stats_league_id_fkey';
             columns: ['league_id'];
             isOneToOne: false;
+            referencedRelation: 'home_leagues_with_colors';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'player_away_stats_league_id_fkey';
+            columns: ['league_id'];
+            isOneToOne: false;
             referencedRelation: 'leagues';
             referencedColumns: ['id'];
           },
@@ -1453,7 +2567,7 @@ export type Database = {
           interceptions_per90: number | null;
           key_passes_per90: number | null;
           last_updated: string | null;
-          league_id: number | null;
+          league_id: number;
           long_balls_per90: number | null;
           long_balls_won_per90: number | null;
           long_balls_won_percentage_per90: number | null;
@@ -1472,7 +2586,7 @@ export type Database = {
           red_cards_per90: number | null;
           saves_inside_box_per90: number | null;
           saves_per90: number | null;
-          season_id: number | null;
+          season_id: number;
           second_yellow_cards_per90: number | null;
           shots_blocked_defensive_per90: number | null;
           shots_blocked_offensive_per90: number | null;
@@ -1530,7 +2644,7 @@ export type Database = {
           interceptions_per90?: number | null;
           key_passes_per90?: number | null;
           last_updated?: string | null;
-          league_id?: number | null;
+          league_id: number;
           long_balls_per90?: number | null;
           long_balls_won_per90?: number | null;
           long_balls_won_percentage_per90?: number | null;
@@ -1549,7 +2663,7 @@ export type Database = {
           red_cards_per90?: number | null;
           saves_inside_box_per90?: number | null;
           saves_per90?: number | null;
-          season_id?: number | null;
+          season_id: number;
           second_yellow_cards_per90?: number | null;
           shots_blocked_defensive_per90?: number | null;
           shots_blocked_offensive_per90?: number | null;
@@ -1607,7 +2721,7 @@ export type Database = {
           interceptions_per90?: number | null;
           key_passes_per90?: number | null;
           last_updated?: string | null;
-          league_id?: number | null;
+          league_id?: number;
           long_balls_per90?: number | null;
           long_balls_won_per90?: number | null;
           long_balls_won_percentage_per90?: number | null;
@@ -1626,7 +2740,7 @@ export type Database = {
           red_cards_per90?: number | null;
           saves_inside_box_per90?: number | null;
           saves_per90?: number | null;
-          season_id?: number | null;
+          season_id?: number;
           second_yellow_cards_per90?: number | null;
           shots_blocked_defensive_per90?: number | null;
           shots_blocked_offensive_per90?: number | null;
@@ -1648,6 +2762,13 @@ export type Database = {
           yellow_cards_per90?: number | null;
         };
         Relationships: [
+          {
+            foreignKeyName: 'player_away_stats_per90_league_id_fkey';
+            columns: ['league_id'];
+            isOneToOne: false;
+            referencedRelation: 'home_leagues_with_colors';
+            referencedColumns: ['id'];
+          },
           {
             foreignKeyName: 'player_away_stats_per90_league_id_fkey';
             columns: ['league_id'];
@@ -1716,7 +2837,7 @@ export type Database = {
           interceptions_avg: number | null;
           key_passes_avg: number | null;
           last_updated: string | null;
-          league_id: number | null;
+          league_id: number;
           long_balls_avg: number | null;
           long_balls_won_avg: number | null;
           long_balls_won_percentage_avg: number | null;
@@ -1735,7 +2856,7 @@ export type Database = {
           red_cards_avg: number | null;
           saves_avg: number | null;
           saves_inside_box_avg: number | null;
-          season_id: number | null;
+          season_id: number;
           second_yellow_cards_avg: number | null;
           shots_blocked_avg: number | null;
           shots_blocked_defensive_avg: number | null;
@@ -1855,7 +2976,7 @@ export type Database = {
           interceptions_avg?: number | null;
           key_passes_avg?: number | null;
           last_updated?: string | null;
-          league_id?: number | null;
+          league_id: number;
           long_balls_avg?: number | null;
           long_balls_won_avg?: number | null;
           long_balls_won_percentage_avg?: number | null;
@@ -1874,7 +2995,7 @@ export type Database = {
           red_cards_avg?: number | null;
           saves_avg?: number | null;
           saves_inside_box_avg?: number | null;
-          season_id?: number | null;
+          season_id: number;
           second_yellow_cards_avg?: number | null;
           shots_blocked_avg?: number | null;
           shots_blocked_defensive_avg?: number | null;
@@ -1994,7 +3115,7 @@ export type Database = {
           interceptions_avg?: number | null;
           key_passes_avg?: number | null;
           last_updated?: string | null;
-          league_id?: number | null;
+          league_id?: number;
           long_balls_avg?: number | null;
           long_balls_won_avg?: number | null;
           long_balls_won_percentage_avg?: number | null;
@@ -2013,7 +3134,7 @@ export type Database = {
           red_cards_avg?: number | null;
           saves_avg?: number | null;
           saves_inside_box_avg?: number | null;
-          season_id?: number | null;
+          season_id?: number;
           second_yellow_cards_avg?: number | null;
           shots_blocked_avg?: number | null;
           shots_blocked_defensive_avg?: number | null;
@@ -2108,6 +3229,13 @@ export type Database = {
             foreignKeyName: 'player_general_stats_league_id_fkey';
             columns: ['league_id'];
             isOneToOne: false;
+            referencedRelation: 'home_leagues_with_colors';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'player_general_stats_league_id_fkey';
+            columns: ['league_id'];
+            isOneToOne: false;
             referencedRelation: 'leagues';
             referencedColumns: ['id'];
           },
@@ -2165,7 +3293,7 @@ export type Database = {
           interceptions_per90: number | null;
           key_passes_per90: number | null;
           last_updated: string | null;
-          league_id: number | null;
+          league_id: number;
           long_balls_per90: number | null;
           long_balls_won_per90: number | null;
           long_balls_won_percentage_per90: number | null;
@@ -2184,7 +3312,7 @@ export type Database = {
           red_cards_per90: number | null;
           saves_inside_box_per90: number | null;
           saves_per90: number | null;
-          season_id: number | null;
+          season_id: number;
           second_yellow_cards_per90: number | null;
           shots_blocked_defensive_per90: number | null;
           shots_blocked_offensive_per90: number | null;
@@ -2242,7 +3370,7 @@ export type Database = {
           interceptions_per90?: number | null;
           key_passes_per90?: number | null;
           last_updated?: string | null;
-          league_id?: number | null;
+          league_id: number;
           long_balls_per90?: number | null;
           long_balls_won_per90?: number | null;
           long_balls_won_percentage_per90?: number | null;
@@ -2261,7 +3389,7 @@ export type Database = {
           red_cards_per90?: number | null;
           saves_inside_box_per90?: number | null;
           saves_per90?: number | null;
-          season_id?: number | null;
+          season_id: number;
           second_yellow_cards_per90?: number | null;
           shots_blocked_defensive_per90?: number | null;
           shots_blocked_offensive_per90?: number | null;
@@ -2319,7 +3447,7 @@ export type Database = {
           interceptions_per90?: number | null;
           key_passes_per90?: number | null;
           last_updated?: string | null;
-          league_id?: number | null;
+          league_id?: number;
           long_balls_per90?: number | null;
           long_balls_won_per90?: number | null;
           long_balls_won_percentage_per90?: number | null;
@@ -2338,7 +3466,7 @@ export type Database = {
           red_cards_per90?: number | null;
           saves_inside_box_per90?: number | null;
           saves_per90?: number | null;
-          season_id?: number | null;
+          season_id?: number;
           second_yellow_cards_per90?: number | null;
           shots_blocked_defensive_per90?: number | null;
           shots_blocked_offensive_per90?: number | null;
@@ -2360,6 +3488,13 @@ export type Database = {
           yellow_cards_per90?: number | null;
         };
         Relationships: [
+          {
+            foreignKeyName: 'player_general_stats_per90_league_id_fkey';
+            columns: ['league_id'];
+            isOneToOne: false;
+            referencedRelation: 'home_leagues_with_colors';
+            referencedColumns: ['id'];
+          },
           {
             foreignKeyName: 'player_general_stats_per90_league_id_fkey';
             columns: ['league_id'];
@@ -2428,7 +3563,7 @@ export type Database = {
           interceptions_avg: number | null;
           key_passes_avg: number | null;
           last_updated: string | null;
-          league_id: number | null;
+          league_id: number;
           long_balls_avg: number | null;
           long_balls_won_avg: number | null;
           long_balls_won_percentage_avg: number | null;
@@ -2447,7 +3582,7 @@ export type Database = {
           red_cards_avg: number | null;
           saves_avg: number | null;
           saves_inside_box_avg: number | null;
-          season_id: number | null;
+          season_id: number;
           second_yellow_cards_avg: number | null;
           shots_blocked_avg: number | null;
           shots_blocked_defensive_avg: number | null;
@@ -2567,7 +3702,7 @@ export type Database = {
           interceptions_avg?: number | null;
           key_passes_avg?: number | null;
           last_updated?: string | null;
-          league_id?: number | null;
+          league_id: number;
           long_balls_avg?: number | null;
           long_balls_won_avg?: number | null;
           long_balls_won_percentage_avg?: number | null;
@@ -2586,7 +3721,7 @@ export type Database = {
           red_cards_avg?: number | null;
           saves_avg?: number | null;
           saves_inside_box_avg?: number | null;
-          season_id?: number | null;
+          season_id: number;
           second_yellow_cards_avg?: number | null;
           shots_blocked_avg?: number | null;
           shots_blocked_defensive_avg?: number | null;
@@ -2706,7 +3841,7 @@ export type Database = {
           interceptions_avg?: number | null;
           key_passes_avg?: number | null;
           last_updated?: string | null;
-          league_id?: number | null;
+          league_id?: number;
           long_balls_avg?: number | null;
           long_balls_won_avg?: number | null;
           long_balls_won_percentage_avg?: number | null;
@@ -2725,7 +3860,7 @@ export type Database = {
           red_cards_avg?: number | null;
           saves_avg?: number | null;
           saves_inside_box_avg?: number | null;
-          season_id?: number | null;
+          season_id?: number;
           second_yellow_cards_avg?: number | null;
           shots_blocked_avg?: number | null;
           shots_blocked_defensive_avg?: number | null;
@@ -2820,6 +3955,13 @@ export type Database = {
             foreignKeyName: 'player_home_stats_league_id_fkey';
             columns: ['league_id'];
             isOneToOne: false;
+            referencedRelation: 'home_leagues_with_colors';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'player_home_stats_league_id_fkey';
+            columns: ['league_id'];
+            isOneToOne: false;
             referencedRelation: 'leagues';
             referencedColumns: ['id'];
           },
@@ -2877,7 +4019,7 @@ export type Database = {
           interceptions_per90: number | null;
           key_passes_per90: number | null;
           last_updated: string | null;
-          league_id: number | null;
+          league_id: number;
           long_balls_per90: number | null;
           long_balls_won_per90: number | null;
           long_balls_won_percentage_per90: number | null;
@@ -2896,7 +4038,7 @@ export type Database = {
           red_cards_per90: number | null;
           saves_inside_box_per90: number | null;
           saves_per90: number | null;
-          season_id: number | null;
+          season_id: number;
           second_yellow_cards_per90: number | null;
           shots_blocked_defensive_per90: number | null;
           shots_blocked_offensive_per90: number | null;
@@ -2954,7 +4096,7 @@ export type Database = {
           interceptions_per90?: number | null;
           key_passes_per90?: number | null;
           last_updated?: string | null;
-          league_id?: number | null;
+          league_id: number;
           long_balls_per90?: number | null;
           long_balls_won_per90?: number | null;
           long_balls_won_percentage_per90?: number | null;
@@ -2973,7 +4115,7 @@ export type Database = {
           red_cards_per90?: number | null;
           saves_inside_box_per90?: number | null;
           saves_per90?: number | null;
-          season_id?: number | null;
+          season_id: number;
           second_yellow_cards_per90?: number | null;
           shots_blocked_defensive_per90?: number | null;
           shots_blocked_offensive_per90?: number | null;
@@ -3031,7 +4173,7 @@ export type Database = {
           interceptions_per90?: number | null;
           key_passes_per90?: number | null;
           last_updated?: string | null;
-          league_id?: number | null;
+          league_id?: number;
           long_balls_per90?: number | null;
           long_balls_won_per90?: number | null;
           long_balls_won_percentage_per90?: number | null;
@@ -3050,7 +4192,7 @@ export type Database = {
           red_cards_per90?: number | null;
           saves_inside_box_per90?: number | null;
           saves_per90?: number | null;
-          season_id?: number | null;
+          season_id?: number;
           second_yellow_cards_per90?: number | null;
           shots_blocked_defensive_per90?: number | null;
           shots_blocked_offensive_per90?: number | null;
@@ -3072,6 +4214,13 @@ export type Database = {
           yellow_cards_per90?: number | null;
         };
         Relationships: [
+          {
+            foreignKeyName: 'player_home_stats_per90_league_id_fkey';
+            columns: ['league_id'];
+            isOneToOne: false;
+            referencedRelation: 'home_leagues_with_colors';
+            referencedColumns: ['id'];
+          },
           {
             foreignKeyName: 'player_home_stats_per90_league_id_fkey';
             columns: ['league_id'];
@@ -3098,32 +4247,6 @@ export type Database = {
             columns: ['team_id'];
             isOneToOne: false;
             referencedRelation: 'teams';
-            referencedColumns: ['id'];
-          },
-        ];
-      };
-      player_mapping_sofascore: {
-        Row: {
-          internal_player_id: number;
-          last_updated: string;
-          sofascore_player_id: number;
-        };
-        Insert: {
-          internal_player_id: number;
-          last_updated?: string;
-          sofascore_player_id: number;
-        };
-        Update: {
-          internal_player_id?: number;
-          last_updated?: string;
-          sofascore_player_id?: number;
-        };
-        Relationships: [
-          {
-            foreignKeyName: 'player_mapping_sofascore_internal_player_id_fkey';
-            columns: ['internal_player_id'];
-            isOneToOne: false;
-            referencedRelation: 'players';
             referencedColumns: ['id'];
           },
         ];
@@ -3543,6 +4666,13 @@ export type Database = {
             referencedColumns: ['id'];
           },
           {
+            foreignKeyName: 'players_country_id_fkey';
+            columns: ['country_id'];
+            isOneToOne: false;
+            referencedRelation: 'home_leagues_with_colors';
+            referencedColumns: ['country_id'];
+          },
+          {
             foreignKeyName: 'players_detailed_position_id_fkey';
             columns: ['detailed_position_id'];
             isOneToOne: false;
@@ -3557,6 +4687,529 @@ export type Database = {
             referencedColumns: ['id'];
           },
         ];
+      };
+      prediction_ai: {
+        Row: {
+          calibration_applied: boolean | null;
+          calibration_reliability_effective: number | null;
+          calibration_sample_size: number | null;
+          calibration_source: string | null;
+          confidence_score: number | null;
+          edge: number | null;
+          expected_value: number | null;
+          fixture_id: number;
+          handicap: number | null;
+          id: number;
+          implied_probability: number | null;
+          is_playable: boolean;
+          is_winning: string | null;
+          lambda_away: number | null;
+          lambda_home: number | null;
+          lambda_total: number | null;
+          league_id: number;
+          market_id: number;
+          market_key: string;
+          market_status: string | null;
+          model_probability_cal: number | null;
+          model_probability_raw: number | null;
+          odd: number;
+          odd_id: number | null;
+          prediction_key: string | null;
+          selection_key: string;
+          settled_at: string | null;
+          suggested_stake: number | null;
+          total: number | null;
+          updated_at: string;
+        };
+        Insert: {
+          calibration_applied?: boolean | null;
+          calibration_reliability_effective?: number | null;
+          calibration_sample_size?: number | null;
+          calibration_source?: string | null;
+          confidence_score?: number | null;
+          edge?: number | null;
+          expected_value?: number | null;
+          fixture_id: number;
+          handicap?: number | null;
+          id?: never;
+          implied_probability?: number | null;
+          is_playable?: boolean;
+          is_winning?: string | null;
+          lambda_away?: number | null;
+          lambda_home?: number | null;
+          lambda_total?: number | null;
+          league_id: number;
+          market_id: number;
+          market_key: string;
+          market_status?: string | null;
+          model_probability_cal?: number | null;
+          model_probability_raw?: number | null;
+          odd: number;
+          odd_id?: number | null;
+          prediction_key?: string | null;
+          selection_key: string;
+          settled_at?: string | null;
+          suggested_stake?: number | null;
+          total?: number | null;
+          updated_at?: string;
+        };
+        Update: {
+          calibration_applied?: boolean | null;
+          calibration_reliability_effective?: number | null;
+          calibration_sample_size?: number | null;
+          calibration_source?: string | null;
+          confidence_score?: number | null;
+          edge?: number | null;
+          expected_value?: number | null;
+          fixture_id?: number;
+          handicap?: number | null;
+          id?: never;
+          implied_probability?: number | null;
+          is_playable?: boolean;
+          is_winning?: string | null;
+          lambda_away?: number | null;
+          lambda_home?: number | null;
+          lambda_total?: number | null;
+          league_id?: number;
+          market_id?: number;
+          market_key?: string;
+          market_status?: string | null;
+          model_probability_cal?: number | null;
+          model_probability_raw?: number | null;
+          odd?: number;
+          odd_id?: number | null;
+          prediction_key?: string | null;
+          selection_key?: string;
+          settled_at?: string | null;
+          suggested_stake?: number | null;
+          total?: number | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'prediction_ai_fixture_id_fkey';
+            columns: ['fixture_id'];
+            isOneToOne: false;
+            referencedRelation: 'fixtures';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'prediction_ai_league_id_fkey';
+            columns: ['league_id'];
+            isOneToOne: false;
+            referencedRelation: 'home_leagues_with_colors';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'prediction_ai_league_id_fkey';
+            columns: ['league_id'];
+            isOneToOne: false;
+            referencedRelation: 'leagues';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'prediction_ai_market_id_fkey';
+            columns: ['market_id'];
+            isOneToOne: false;
+            referencedRelation: 'markets';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      prediction_ai_calibration_links: {
+        Row: {
+          basis_at: string;
+          calibration_run_id: number;
+          link_source: string;
+          linked_at: string;
+          prediction_ai_id: number;
+        };
+        Insert: {
+          basis_at: string;
+          calibration_run_id: number;
+          link_source?: string;
+          linked_at?: string;
+          prediction_ai_id: number;
+        };
+        Update: {
+          basis_at?: string;
+          calibration_run_id?: number;
+          link_source?: string;
+          linked_at?: string;
+          prediction_ai_id?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'prediction_ai_calibration_links_calibration_run_id_fkey';
+            columns: ['calibration_run_id'];
+            isOneToOne: false;
+            referencedRelation: 'prediction_calibration_runs';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'prediction_ai_calibration_links_prediction_ai_id_fkey';
+            columns: ['prediction_ai_id'];
+            isOneToOne: true;
+            referencedRelation: 'prediction_ai';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'prediction_ai_calibration_links_prediction_ai_id_fkey';
+            columns: ['prediction_ai_id'];
+            isOneToOne: true;
+            referencedRelation: 'vw_value_bets_playable';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'prediction_ai_calibration_links_prediction_ai_id_fkey';
+            columns: ['prediction_ai_id'];
+            isOneToOne: true;
+            referencedRelation: 'vw_value_bets_staked';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'prediction_ai_calibration_links_prediction_ai_id_fkey';
+            columns: ['prediction_ai_id'];
+            isOneToOne: true;
+            referencedRelation: 'vw_value_bets_vs_consensus';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      prediction_ai_sniper: {
+        Row: {
+          calibration_applied: boolean | null;
+          calibration_reliability_effective: number | null;
+          calibration_sample_size: number | null;
+          calibration_source: string | null;
+          confidence_score: number | null;
+          created_at: string;
+          edge: number | null;
+          expected_value: number | null;
+          fixture_id: number | null;
+          handicap: string | null;
+          id: number;
+          implied_probability: number | null;
+          is_winning: string | null;
+          lambda_away: number | null;
+          lambda_home: number | null;
+          lambda_total: number | null;
+          league_id: number | null;
+          market_id: number | null;
+          market_key: string;
+          model_probability_cal: number | null;
+          model_probability_raw: number | null;
+          odd: number;
+          odd_id: number | null;
+          prediction_ai_id: number | null;
+          prediction_key: string;
+          selection_key: string | null;
+          settled_at: string | null;
+          sniper_profile: string;
+          sniper_reason: Json | null;
+          total: number | null;
+          updated_at: string;
+        };
+        Insert: {
+          calibration_applied?: boolean | null;
+          calibration_reliability_effective?: number | null;
+          calibration_sample_size?: number | null;
+          calibration_source?: string | null;
+          confidence_score?: number | null;
+          created_at?: string;
+          edge?: number | null;
+          expected_value?: number | null;
+          fixture_id?: number | null;
+          handicap?: string | null;
+          id?: number;
+          implied_probability?: number | null;
+          is_winning?: string | null;
+          lambda_away?: number | null;
+          lambda_home?: number | null;
+          lambda_total?: number | null;
+          league_id?: number | null;
+          market_id?: number | null;
+          market_key: string;
+          model_probability_cal?: number | null;
+          model_probability_raw?: number | null;
+          odd: number;
+          odd_id?: number | null;
+          prediction_ai_id?: number | null;
+          prediction_key: string;
+          selection_key?: string | null;
+          settled_at?: string | null;
+          sniper_profile?: string;
+          sniper_reason?: Json | null;
+          total?: number | null;
+          updated_at?: string;
+        };
+        Update: {
+          calibration_applied?: boolean | null;
+          calibration_reliability_effective?: number | null;
+          calibration_sample_size?: number | null;
+          calibration_source?: string | null;
+          confidence_score?: number | null;
+          created_at?: string;
+          edge?: number | null;
+          expected_value?: number | null;
+          fixture_id?: number | null;
+          handicap?: string | null;
+          id?: number;
+          implied_probability?: number | null;
+          is_winning?: string | null;
+          lambda_away?: number | null;
+          lambda_home?: number | null;
+          lambda_total?: number | null;
+          league_id?: number | null;
+          market_id?: number | null;
+          market_key?: string;
+          model_probability_cal?: number | null;
+          model_probability_raw?: number | null;
+          odd?: number;
+          odd_id?: number | null;
+          prediction_ai_id?: number | null;
+          prediction_key?: string;
+          selection_key?: string | null;
+          settled_at?: string | null;
+          sniper_profile?: string;
+          sniper_reason?: Json | null;
+          total?: number | null;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      prediction_ai_sync_log: {
+        Row: {
+          emission_id: number | null;
+          fired_at: string;
+          fixture_id: number | null;
+          id: number;
+          market_key: string | null;
+          odd_id: number | null;
+          prediction_ai_sniper_updated: number;
+          prediction_ai_updated: number;
+          prediction_key: string | null;
+          selection_key: string | null;
+          settlement_status: string | null;
+        };
+        Insert: {
+          emission_id?: number | null;
+          fired_at?: string;
+          fixture_id?: number | null;
+          id?: number;
+          market_key?: string | null;
+          odd_id?: number | null;
+          prediction_ai_sniper_updated?: number;
+          prediction_ai_updated?: number;
+          prediction_key?: string | null;
+          selection_key?: string | null;
+          settlement_status?: string | null;
+        };
+        Update: {
+          emission_id?: number | null;
+          fired_at?: string;
+          fixture_id?: number | null;
+          id?: number;
+          market_key?: string | null;
+          odd_id?: number | null;
+          prediction_ai_sniper_updated?: number;
+          prediction_ai_updated?: number;
+          prediction_key?: string | null;
+          selection_key?: string | null;
+          settlement_status?: string | null;
+        };
+        Relationships: [];
+      };
+      prediction_calibration_buckets: {
+        Row: {
+          actual_win_rate: number | null;
+          avg_predicted_prob: number | null;
+          balance_ratio: number | null;
+          bucket_scope: string;
+          calibration_factor: number | null;
+          calibration_run_id: number | null;
+          id: number;
+          is_default: boolean;
+          losses: number;
+          market_key: string;
+          prob_bucket_high: number;
+          prob_bucket_low: number;
+          sample_size: number;
+          selection_key: string | null;
+          updated_at: string;
+          wins: number;
+        };
+        Insert: {
+          actual_win_rate?: number | null;
+          avg_predicted_prob?: number | null;
+          balance_ratio?: number | null;
+          bucket_scope?: string;
+          calibration_factor?: number | null;
+          calibration_run_id?: number | null;
+          id?: number;
+          is_default?: boolean;
+          losses?: number;
+          market_key: string;
+          prob_bucket_high: number;
+          prob_bucket_low: number;
+          sample_size?: number;
+          selection_key?: string | null;
+          updated_at?: string;
+          wins?: number;
+        };
+        Update: {
+          actual_win_rate?: number | null;
+          avg_predicted_prob?: number | null;
+          balance_ratio?: number | null;
+          bucket_scope?: string;
+          calibration_factor?: number | null;
+          calibration_run_id?: number | null;
+          id?: number;
+          is_default?: boolean;
+          losses?: number;
+          market_key?: string;
+          prob_bucket_high?: number;
+          prob_bucket_low?: number;
+          sample_size?: number;
+          selection_key?: string | null;
+          updated_at?: string;
+          wins?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'prediction_calibration_buckets_run_fk';
+            columns: ['calibration_run_id'];
+            isOneToOne: false;
+            referencedRelation: 'prediction_calibration_runs';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      prediction_calibration_buckets_backup_20260326: {
+        Row: {
+          actual_win_rate: number | null;
+          avg_predicted_prob: number | null;
+          calibration_factor: number | null;
+          id: number | null;
+          is_default: boolean | null;
+          market_key: string | null;
+          prob_bucket_high: number | null;
+          prob_bucket_low: number | null;
+          sample_size: number | null;
+          selection_key: string | null;
+          updated_at: string | null;
+        };
+        Insert: {
+          actual_win_rate?: number | null;
+          avg_predicted_prob?: number | null;
+          calibration_factor?: number | null;
+          id?: number | null;
+          is_default?: boolean | null;
+          market_key?: string | null;
+          prob_bucket_high?: number | null;
+          prob_bucket_low?: number | null;
+          sample_size?: number | null;
+          selection_key?: string | null;
+          updated_at?: string | null;
+        };
+        Update: {
+          actual_win_rate?: number | null;
+          avg_predicted_prob?: number | null;
+          calibration_factor?: number | null;
+          id?: number | null;
+          is_default?: boolean | null;
+          market_key?: string | null;
+          prob_bucket_high?: number | null;
+          prob_bucket_low?: number | null;
+          sample_size?: number | null;
+          selection_key?: string | null;
+          updated_at?: string | null;
+        };
+        Relationships: [];
+      };
+      prediction_calibration_buckets_backup_20260411: {
+        Row: {
+          actual_win_rate: number | null;
+          avg_predicted_prob: number | null;
+          calibration_factor: number | null;
+          calibration_run_id: number | null;
+          id: number | null;
+          is_default: boolean | null;
+          market_key: string | null;
+          prob_bucket_high: number | null;
+          prob_bucket_low: number | null;
+          sample_size: number | null;
+          selection_key: string | null;
+          updated_at: string | null;
+        };
+        Insert: {
+          actual_win_rate?: number | null;
+          avg_predicted_prob?: number | null;
+          calibration_factor?: number | null;
+          calibration_run_id?: number | null;
+          id?: number | null;
+          is_default?: boolean | null;
+          market_key?: string | null;
+          prob_bucket_high?: number | null;
+          prob_bucket_low?: number | null;
+          sample_size?: number | null;
+          selection_key?: string | null;
+          updated_at?: string | null;
+        };
+        Update: {
+          actual_win_rate?: number | null;
+          avg_predicted_prob?: number | null;
+          calibration_factor?: number | null;
+          calibration_run_id?: number | null;
+          id?: number | null;
+          is_default?: boolean | null;
+          market_key?: string | null;
+          prob_bucket_high?: number | null;
+          prob_bucket_low?: number | null;
+          sample_size?: number | null;
+          selection_key?: string | null;
+          updated_at?: string | null;
+        };
+        Relationships: [];
+      };
+      prediction_calibration_runs: {
+        Row: {
+          activated_at: string | null;
+          bucket_width: number;
+          created_at: string;
+          id: number;
+          lookback_days: number | null;
+          min_bucket_sample: number;
+          notes: string | null;
+          raw_model_version: string;
+          source_rows: number;
+          status: string;
+        };
+        Insert: {
+          activated_at?: string | null;
+          bucket_width?: number;
+          created_at?: string;
+          id?: never;
+          lookback_days?: number | null;
+          min_bucket_sample?: number;
+          notes?: string | null;
+          raw_model_version: string;
+          source_rows?: number;
+          status?: string;
+        };
+        Update: {
+          activated_at?: string | null;
+          bucket_width?: number;
+          created_at?: string;
+          id?: never;
+          lookback_days?: number | null;
+          min_bucket_sample?: number;
+          notes?: string | null;
+          raw_model_version?: string;
+          source_rows?: number;
+          status?: string;
+        };
+        Relationships: [];
       };
       prediction_calibrators: {
         Row: {
@@ -3602,112 +5255,372 @@ export type Database = {
       };
       prediction_emissions: {
         Row: {
+          actual_label: string | null;
+          actual_value: number | null;
+          bet_score: number | null;
+          bookmaker_id: number | null;
+          bookmaker_id_at_emit: number | null;
+          calibration_applied: boolean;
+          calibration_bucket_center: number | null;
+          calibration_bucket_distance: number | null;
+          calibration_factor: number | null;
+          calibration_guard_passed: boolean | null;
+          calibration_losses: number | null;
+          calibration_metadata_exists: boolean;
+          calibration_penalty_factor: number | null;
+          calibration_prob_delta: number | null;
+          calibration_reason: string | null;
+          calibration_reliability_effective: number | null;
+          calibration_reliability_raw: number | null;
+          calibration_run_id_used: number | null;
+          calibration_sample_size: number;
+          calibration_shift_logit: number | null;
+          calibration_source: string | null;
+          calibration_weight_effective: number | null;
+          calibration_wins: number | null;
           calibrator_id: number | null;
           card_id: string;
-          confidence: number;
-          created_at: string;
+          closing_captured_at: string | null;
+          closing_minutes_to_kickoff: number | null;
+          closing_odd_id: number | null;
+          closing_source_updated_at: string | null;
+          closing_status: string | null;
+          clv_implied_prob_abs: number | null;
+          clv_implied_prob_rel_pct: number | null;
+          clv_odds_abs: number | null;
+          clv_odds_pct: number | null;
+          confidence: number | null;
+          correlation_family: string | null;
           direction: string;
-          entity_id: number;
-          expected: number;
+          edge: number | null;
+          edge_novig: number | null;
+          emitted_at: string;
+          emitted_at_first: string | null;
+          entity_id: number | null;
+          expected: number | null;
+          expected_value: number | null;
+          fair_prob_novig: number | null;
           fixture_id: number;
+          handicap: number | null;
+          has_calibration: boolean;
           id: number;
-          line: number;
+          implied_prob_at_emit: number | null;
+          implied_probability: number | null;
+          implied_probability_closing: number | null;
+          lambda_away: number | null;
+          lambda_home: number | null;
+          lambda_total: number | null;
+          last_updated: string;
+          league_id: number | null;
+          line: number | null;
+          line_key: string | null;
+          market_family: string | null;
+          market_id: number | null;
           market_key: string;
+          market_overround: number | null;
           meta: Json | null;
+          minutes_to_kickoff_at_emit: number | null;
+          odd_id: number;
+          odd_id_at_emit: number | null;
+          odds_at_emit: number | null;
+          odds_closing: number | null;
           odds_decimal: number | null;
+          prediction_key: string;
           prob: number;
           prob_cal: number | null;
           prob_raw: number | null;
+          probability_source: string | null;
+          quality_class: string | null;
+          raw_model_version: string | null;
           scope: string;
+          selection_key: string | null;
+          selection_label: string | null;
+          settled_at: string | null;
+          settlement_result: string | null;
+          settlement_status: string;
           side: string | null;
           team_id: number | null;
+          total: number | null;
+          used_lambda: number | null;
         };
         Insert: {
+          actual_label?: string | null;
+          actual_value?: number | null;
+          bet_score?: number | null;
+          bookmaker_id?: number | null;
+          bookmaker_id_at_emit?: number | null;
+          calibration_applied?: boolean;
+          calibration_bucket_center?: number | null;
+          calibration_bucket_distance?: number | null;
+          calibration_factor?: number | null;
+          calibration_guard_passed?: boolean | null;
+          calibration_losses?: number | null;
+          calibration_metadata_exists?: boolean;
+          calibration_penalty_factor?: number | null;
+          calibration_prob_delta?: number | null;
+          calibration_reason?: string | null;
+          calibration_reliability_effective?: number | null;
+          calibration_reliability_raw?: number | null;
+          calibration_run_id_used?: number | null;
+          calibration_sample_size?: number;
+          calibration_shift_logit?: number | null;
+          calibration_source?: string | null;
+          calibration_weight_effective?: number | null;
+          calibration_wins?: number | null;
           calibrator_id?: number | null;
           card_id: string;
-          confidence: number;
-          created_at?: string;
+          closing_captured_at?: string | null;
+          closing_minutes_to_kickoff?: number | null;
+          closing_odd_id?: number | null;
+          closing_source_updated_at?: string | null;
+          closing_status?: string | null;
+          clv_implied_prob_abs?: number | null;
+          clv_implied_prob_rel_pct?: number | null;
+          clv_odds_abs?: number | null;
+          clv_odds_pct?: number | null;
+          confidence?: number | null;
+          correlation_family?: string | null;
           direction: string;
-          entity_id: number;
-          expected: number;
+          edge?: number | null;
+          edge_novig?: number | null;
+          emitted_at?: string;
+          emitted_at_first?: string | null;
+          entity_id?: number | null;
+          expected?: number | null;
+          expected_value?: number | null;
+          fair_prob_novig?: number | null;
           fixture_id: number;
+          handicap?: number | null;
+          has_calibration?: boolean;
           id?: number;
-          line: number;
+          implied_prob_at_emit?: number | null;
+          implied_probability?: number | null;
+          implied_probability_closing?: number | null;
+          lambda_away?: number | null;
+          lambda_home?: number | null;
+          lambda_total?: number | null;
+          last_updated?: string;
+          league_id?: number | null;
+          line?: number | null;
+          line_key?: string | null;
+          market_family?: string | null;
+          market_id?: number | null;
           market_key: string;
+          market_overround?: number | null;
           meta?: Json | null;
+          minutes_to_kickoff_at_emit?: number | null;
+          odd_id: number;
+          odd_id_at_emit?: number | null;
+          odds_at_emit?: number | null;
+          odds_closing?: number | null;
           odds_decimal?: number | null;
+          prediction_key: string;
           prob: number;
           prob_cal?: number | null;
           prob_raw?: number | null;
+          probability_source?: string | null;
+          quality_class?: string | null;
+          raw_model_version?: string | null;
           scope: string;
+          selection_key?: string | null;
+          selection_label?: string | null;
+          settled_at?: string | null;
+          settlement_result?: string | null;
+          settlement_status?: string;
           side?: string | null;
           team_id?: number | null;
+          total?: number | null;
+          used_lambda?: number | null;
         };
         Update: {
+          actual_label?: string | null;
+          actual_value?: number | null;
+          bet_score?: number | null;
+          bookmaker_id?: number | null;
+          bookmaker_id_at_emit?: number | null;
+          calibration_applied?: boolean;
+          calibration_bucket_center?: number | null;
+          calibration_bucket_distance?: number | null;
+          calibration_factor?: number | null;
+          calibration_guard_passed?: boolean | null;
+          calibration_losses?: number | null;
+          calibration_metadata_exists?: boolean;
+          calibration_penalty_factor?: number | null;
+          calibration_prob_delta?: number | null;
+          calibration_reason?: string | null;
+          calibration_reliability_effective?: number | null;
+          calibration_reliability_raw?: number | null;
+          calibration_run_id_used?: number | null;
+          calibration_sample_size?: number;
+          calibration_shift_logit?: number | null;
+          calibration_source?: string | null;
+          calibration_weight_effective?: number | null;
+          calibration_wins?: number | null;
           calibrator_id?: number | null;
           card_id?: string;
-          confidence?: number;
-          created_at?: string;
+          closing_captured_at?: string | null;
+          closing_minutes_to_kickoff?: number | null;
+          closing_odd_id?: number | null;
+          closing_source_updated_at?: string | null;
+          closing_status?: string | null;
+          clv_implied_prob_abs?: number | null;
+          clv_implied_prob_rel_pct?: number | null;
+          clv_odds_abs?: number | null;
+          clv_odds_pct?: number | null;
+          confidence?: number | null;
+          correlation_family?: string | null;
           direction?: string;
-          entity_id?: number;
-          expected?: number;
+          edge?: number | null;
+          edge_novig?: number | null;
+          emitted_at?: string;
+          emitted_at_first?: string | null;
+          entity_id?: number | null;
+          expected?: number | null;
+          expected_value?: number | null;
+          fair_prob_novig?: number | null;
           fixture_id?: number;
+          handicap?: number | null;
+          has_calibration?: boolean;
           id?: number;
-          line?: number;
+          implied_prob_at_emit?: number | null;
+          implied_probability?: number | null;
+          implied_probability_closing?: number | null;
+          lambda_away?: number | null;
+          lambda_home?: number | null;
+          lambda_total?: number | null;
+          last_updated?: string;
+          league_id?: number | null;
+          line?: number | null;
+          line_key?: string | null;
+          market_family?: string | null;
+          market_id?: number | null;
           market_key?: string;
+          market_overround?: number | null;
           meta?: Json | null;
+          minutes_to_kickoff_at_emit?: number | null;
+          odd_id?: number;
+          odd_id_at_emit?: number | null;
+          odds_at_emit?: number | null;
+          odds_closing?: number | null;
           odds_decimal?: number | null;
+          prediction_key?: string;
           prob?: number;
           prob_cal?: number | null;
           prob_raw?: number | null;
+          probability_source?: string | null;
+          quality_class?: string | null;
+          raw_model_version?: string | null;
           scope?: string;
+          selection_key?: string | null;
+          selection_label?: string | null;
+          settled_at?: string | null;
+          settlement_result?: string | null;
+          settlement_status?: string;
           side?: string | null;
           team_id?: number | null;
+          total?: number | null;
+          used_lambda?: number | null;
         };
         Relationships: [
           {
-            foreignKeyName: 'prediction_emissions_calibrator_id_fkey';
-            columns: ['calibrator_id'];
+            foreignKeyName: 'prediction_emissions_calibration_run_fk';
+            columns: ['calibration_run_id_used'];
             isOneToOne: false;
-            referencedRelation: 'prediction_calibrators';
+            referencedRelation: 'prediction_calibration_runs';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'prediction_emissions_fixture_fk';
+            columns: ['fixture_id'];
+            isOneToOne: false;
+            referencedRelation: 'fixtures';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'prediction_emissions_market_fk';
+            columns: ['market_id'];
+            isOneToOne: false;
+            referencedRelation: 'markets';
             referencedColumns: ['id'];
           },
         ];
       };
       prediction_settlements: {
         Row: {
+          away_ht_score: number | null;
+          away_score: number | null;
           emission_id: number;
           fixture_id: number;
+          home_ht_score: number | null;
+          home_score: number | null;
           id: number;
+          line: number | null;
+          market_key: string | null;
+          meta: Json;
+          odds_decimal: number | null;
           outcome: string;
+          prob_cal: number | null;
+          prob_raw: number | null;
           profit_per_unit: number | null;
+          scope: string | null;
+          selection_key: string | null;
           settled_at: string;
           settled_value: number | null;
+          side: string | null;
+          updated_at: string;
         };
         Insert: {
+          away_ht_score?: number | null;
+          away_score?: number | null;
           emission_id: number;
           fixture_id: number;
+          home_ht_score?: number | null;
+          home_score?: number | null;
           id?: number;
+          line?: number | null;
+          market_key?: string | null;
+          meta?: Json;
+          odds_decimal?: number | null;
           outcome: string;
+          prob_cal?: number | null;
+          prob_raw?: number | null;
           profit_per_unit?: number | null;
+          scope?: string | null;
+          selection_key?: string | null;
           settled_at?: string;
           settled_value?: number | null;
+          side?: string | null;
+          updated_at?: string;
         };
         Update: {
+          away_ht_score?: number | null;
+          away_score?: number | null;
           emission_id?: number;
           fixture_id?: number;
+          home_ht_score?: number | null;
+          home_score?: number | null;
           id?: number;
+          line?: number | null;
+          market_key?: string | null;
+          meta?: Json;
+          odds_decimal?: number | null;
           outcome?: string;
+          prob_cal?: number | null;
+          prob_raw?: number | null;
           profit_per_unit?: number | null;
+          scope?: string | null;
+          selection_key?: string | null;
           settled_at?: string;
           settled_value?: number | null;
+          side?: string | null;
+          updated_at?: string;
         };
         Relationships: [
           {
-            foreignKeyName: 'prediction_settlements_emission_id_fkey';
-            columns: ['emission_id'];
+            foreignKeyName: 'prediction_settlements_fixture_id_fkey';
+            columns: ['fixture_id'];
             isOneToOne: false;
-            referencedRelation: 'prediction_emissions';
+            referencedRelation: 'fixtures';
             referencedColumns: ['id'];
           },
         ];
@@ -3807,6 +5720,13 @@ export type Database = {
             foreignKeyName: 'premium_odds_league_id_fkey';
             columns: ['league_id'];
             isOneToOne: false;
+            referencedRelation: 'home_leagues_with_colors';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'premium_odds_league_id_fkey';
+            columns: ['league_id'];
+            isOneToOne: false;
             referencedRelation: 'leagues';
             referencedColumns: ['id'];
           },
@@ -3821,16 +5741,52 @@ export type Database = {
       };
       processed_fixtures: {
         Row: {
+          attempt_count: number;
+          closed_at: string | null;
+          first_attempt_at: string | null;
           fixture_id: number;
+          has_events: boolean | null;
+          has_lineups: boolean | null;
+          has_match_statistics: boolean | null;
+          has_player_stats: boolean | null;
+          last_attempt_at: string | null;
+          last_error: string | null;
+          next_retry_at: string | null;
           processed_at: string | null;
+          status: string | null;
+          workflow_name: string | null;
         };
         Insert: {
+          attempt_count?: number;
+          closed_at?: string | null;
+          first_attempt_at?: string | null;
           fixture_id: number;
+          has_events?: boolean | null;
+          has_lineups?: boolean | null;
+          has_match_statistics?: boolean | null;
+          has_player_stats?: boolean | null;
+          last_attempt_at?: string | null;
+          last_error?: string | null;
+          next_retry_at?: string | null;
           processed_at?: string | null;
+          status?: string | null;
+          workflow_name?: string | null;
         };
         Update: {
+          attempt_count?: number;
+          closed_at?: string | null;
+          first_attempt_at?: string | null;
           fixture_id?: number;
+          has_events?: boolean | null;
+          has_lineups?: boolean | null;
+          has_match_statistics?: boolean | null;
+          has_player_stats?: boolean | null;
+          last_attempt_at?: string | null;
+          last_error?: string | null;
+          next_retry_at?: string | null;
           processed_at?: string | null;
+          status?: string | null;
+          workflow_name?: string | null;
         };
         Relationships: [
           {
@@ -3880,6 +5836,13 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: 'countries';
             referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'profiles_country_id_fkey';
+            columns: ['country_id'];
+            isOneToOne: false;
+            referencedRelation: 'home_leagues_with_colors';
+            referencedColumns: ['country_id'];
           },
           {
             foreignKeyName: 'profiles_plan_id_fkey';
@@ -3944,10 +5907,31 @@ export type Database = {
         };
         Relationships: [
           {
+            foreignKeyName: 'fk_referee_statistics_league';
+            columns: ['league_id'];
+            isOneToOne: false;
+            referencedRelation: 'home_leagues_with_colors';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'fk_referee_statistics_league';
+            columns: ['league_id'];
+            isOneToOne: false;
+            referencedRelation: 'leagues';
+            referencedColumns: ['id'];
+          },
+          {
             foreignKeyName: 'fk_referee_statistics_referee';
             columns: ['referee_id'];
-            isOneToOne: true;
+            isOneToOne: false;
             referencedRelation: 'referees';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'referee_statistics_season_fk';
+            columns: ['season_id'];
+            isOneToOne: false;
+            referencedRelation: 'seasons';
             referencedColumns: ['id'];
           },
         ];
@@ -3964,10 +5948,12 @@ export type Database = {
           avg_yellow_cards_home: number | null;
           avg_yellow_cards_total: number | null;
           created_at: string | null;
+          league_id: number;
           matches_away: number;
           matches_count: number;
           matches_home: number;
           referee_id: number;
+          season_id: number;
           team_id: number;
           updated_at: string | null;
         };
@@ -3982,10 +5968,12 @@ export type Database = {
           avg_yellow_cards_home?: number | null;
           avg_yellow_cards_total?: number | null;
           created_at?: string | null;
+          league_id: number;
           matches_away?: number;
           matches_count?: number;
           matches_home?: number;
           referee_id: number;
+          season_id: number;
           team_id: number;
           updated_at?: string | null;
         };
@@ -4000,14 +5988,30 @@ export type Database = {
           avg_yellow_cards_home?: number | null;
           avg_yellow_cards_total?: number | null;
           created_at?: string | null;
+          league_id?: number;
           matches_away?: number;
           matches_count?: number;
           matches_home?: number;
           referee_id?: number;
+          season_id?: number;
           team_id?: number;
           updated_at?: string | null;
         };
         Relationships: [
+          {
+            foreignKeyName: 'fk_referee_team_statistics_league';
+            columns: ['league_id'];
+            isOneToOne: false;
+            referencedRelation: 'home_leagues_with_colors';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'fk_referee_team_statistics_league';
+            columns: ['league_id'];
+            isOneToOne: false;
+            referencedRelation: 'leagues';
+            referencedColumns: ['id'];
+          },
           {
             foreignKeyName: 'fk_referee_team_statistics_referee';
             columns: ['referee_id'];
@@ -4020,6 +6024,13 @@ export type Database = {
             columns: ['team_id'];
             isOneToOne: false;
             referencedRelation: 'teams';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'referee_team_statistics_season_fk';
+            columns: ['season_id'];
+            isOneToOne: false;
+            referencedRelation: 'seasons';
             referencedColumns: ['id'];
           },
         ];
@@ -4069,6 +6080,13 @@ export type Database = {
             referencedRelation: 'countries';
             referencedColumns: ['id'];
           },
+          {
+            foreignKeyName: 'referees_country_id_fkey';
+            columns: ['country_id'];
+            isOneToOne: false;
+            referencedRelation: 'home_leagues_with_colors';
+            referencedColumns: ['country_id'];
+          },
         ];
       };
       seasons: {
@@ -4107,10 +6125,71 @@ export type Database = {
             foreignKeyName: 'seasons_league_id_fkey';
             columns: ['league_id'];
             isOneToOne: false;
+            referencedRelation: 'home_leagues_with_colors';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'seasons_league_id_fkey';
+            columns: ['league_id'];
+            isOneToOne: false;
             referencedRelation: 'leagues';
             referencedColumns: ['id'];
           },
         ];
+      };
+      shotmap_import_runs: {
+        Row: {
+          finished_at: string | null;
+          fixtures_failed: number;
+          fixtures_ok: number;
+          fixtures_skipped: number;
+          fixtures_total: number;
+          id: number;
+          meta: Json;
+          mode: string;
+          notes: string | null;
+          provider: string;
+          shots_inserted: number;
+          shots_staged: number;
+          shots_updated: number;
+          started_at: string;
+          status: string;
+        };
+        Insert: {
+          finished_at?: string | null;
+          fixtures_failed?: number;
+          fixtures_ok?: number;
+          fixtures_skipped?: number;
+          fixtures_total?: number;
+          id?: number;
+          meta?: Json;
+          mode: string;
+          notes?: string | null;
+          provider?: string;
+          shots_inserted?: number;
+          shots_staged?: number;
+          shots_updated?: number;
+          started_at?: string;
+          status?: string;
+        };
+        Update: {
+          finished_at?: string | null;
+          fixtures_failed?: number;
+          fixtures_ok?: number;
+          fixtures_skipped?: number;
+          fixtures_total?: number;
+          id?: number;
+          meta?: Json;
+          mode?: string;
+          notes?: string | null;
+          provider?: string;
+          shots_inserted?: number;
+          shots_staged?: number;
+          shots_updated?: number;
+          started_at?: string;
+          status?: string;
+        };
+        Relationships: [];
       };
       sidelined: {
         Row: {
@@ -4171,6 +6250,326 @@ export type Database = {
           },
         ];
       };
+      sofascore_matchup_mapping: {
+        Row: {
+          confidence: number | null;
+          created_at: string;
+          custom_id: string;
+          first_seen_event_id: number | null;
+          first_seen_fixture_id: number | null;
+          full_slug: string;
+          key_type: string;
+          key_value: string;
+          last_seen_event_id: number | null;
+          last_seen_fixture_id: number | null;
+          league_id: number | null;
+          local_team_high: number | null;
+          local_team_low: number | null;
+          season_id: number | null;
+          slug_base: string | null;
+          sofascore_team_high: number | null;
+          sofascore_team_low: number | null;
+          source: string | null;
+          status: string;
+          updated_at: string;
+        };
+        Insert: {
+          confidence?: number | null;
+          created_at?: string;
+          custom_id: string;
+          first_seen_event_id?: number | null;
+          first_seen_fixture_id?: number | null;
+          full_slug: string;
+          key_type: string;
+          key_value: string;
+          last_seen_event_id?: number | null;
+          last_seen_fixture_id?: number | null;
+          league_id?: number | null;
+          local_team_high?: number | null;
+          local_team_low?: number | null;
+          season_id?: number | null;
+          slug_base?: string | null;
+          sofascore_team_high?: number | null;
+          sofascore_team_low?: number | null;
+          source?: string | null;
+          status?: string;
+          updated_at?: string;
+        };
+        Update: {
+          confidence?: number | null;
+          created_at?: string;
+          custom_id?: string;
+          first_seen_event_id?: number | null;
+          first_seen_fixture_id?: number | null;
+          full_slug?: string;
+          key_type?: string;
+          key_value?: string;
+          last_seen_event_id?: number | null;
+          last_seen_fixture_id?: number | null;
+          league_id?: number | null;
+          local_team_high?: number | null;
+          local_team_low?: number | null;
+          season_id?: number | null;
+          slug_base?: string | null;
+          sofascore_team_high?: number | null;
+          sofascore_team_low?: number | null;
+          source?: string | null;
+          status?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      sofascore_player_mapping: {
+        Row: {
+          confidence: number | null;
+          first_seen_at: string;
+          last_seen_at: string;
+          league_id: number;
+          local_player_id: number;
+          local_player_name: string | null;
+          local_team_id: number | null;
+          match_method: string | null;
+          raw_player: Json | null;
+          season_id: number;
+          sofascore_jersey_number: string | null;
+          sofascore_player_id: number;
+          sofascore_player_name: string | null;
+          sofascore_player_slug: string | null;
+          sofascore_position: string | null;
+          sofascore_short_name: string | null;
+          sofascore_team_id: number | null;
+          source_event_id: number | null;
+          source_fixture_id: number | null;
+          status: string;
+          updated_at: string;
+        };
+        Insert: {
+          confidence?: number | null;
+          first_seen_at?: string;
+          last_seen_at?: string;
+          league_id: number;
+          local_player_id: number;
+          local_player_name?: string | null;
+          local_team_id?: number | null;
+          match_method?: string | null;
+          raw_player?: Json | null;
+          season_id: number;
+          sofascore_jersey_number?: string | null;
+          sofascore_player_id: number;
+          sofascore_player_name?: string | null;
+          sofascore_player_slug?: string | null;
+          sofascore_position?: string | null;
+          sofascore_short_name?: string | null;
+          sofascore_team_id?: number | null;
+          source_event_id?: number | null;
+          source_fixture_id?: number | null;
+          status?: string;
+          updated_at?: string;
+        };
+        Update: {
+          confidence?: number | null;
+          first_seen_at?: string;
+          last_seen_at?: string;
+          league_id?: number;
+          local_player_id?: number;
+          local_player_name?: string | null;
+          local_team_id?: number | null;
+          match_method?: string | null;
+          raw_player?: Json | null;
+          season_id?: number;
+          sofascore_jersey_number?: string | null;
+          sofascore_player_id?: number;
+          sofascore_player_name?: string | null;
+          sofascore_player_slug?: string | null;
+          sofascore_position?: string | null;
+          sofascore_short_name?: string | null;
+          sofascore_team_id?: number | null;
+          source_event_id?: number | null;
+          source_fixture_id?: number | null;
+          status?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      sofascore_shots_staging: {
+        Row: {
+          added_time: number | null;
+          body_part: string | null;
+          created_at: string | null;
+          first_seen_at: string;
+          goalmouthcoordinates_x: number | null;
+          goalmouthcoordinates_y: number | null;
+          goalmouthcoordinates_z: number | null;
+          import_run_id: number | null;
+          internal_fixture_id: number;
+          internal_player_id: number | null;
+          internal_team_id: number | null;
+          is_goal: boolean | null;
+          last_seen_at: string;
+          mapping_status: string | null;
+          minute: number | null;
+          payload_hash: string | null;
+          playercoordinates_x: number | null;
+          playercoordinates_y: number | null;
+          raw: Json;
+          resolution_status: string;
+          shot_type: string | null;
+          situation: string | null;
+          source_fixture_id: number;
+          source_player_id: number | null;
+          source_player_name: string | null;
+          source_shot_key: string;
+          source_team_id: number | null;
+          source_team_side: string | null;
+          updated_at: string;
+          xg: number | null;
+          xgot: number | null;
+        };
+        Insert: {
+          added_time?: number | null;
+          body_part?: string | null;
+          created_at?: string | null;
+          first_seen_at?: string;
+          goalmouthcoordinates_x?: number | null;
+          goalmouthcoordinates_y?: number | null;
+          goalmouthcoordinates_z?: number | null;
+          import_run_id?: number | null;
+          internal_fixture_id: number;
+          internal_player_id?: number | null;
+          internal_team_id?: number | null;
+          is_goal?: boolean | null;
+          last_seen_at?: string;
+          mapping_status?: string | null;
+          minute?: number | null;
+          payload_hash?: string | null;
+          playercoordinates_x?: number | null;
+          playercoordinates_y?: number | null;
+          raw: Json;
+          resolution_status?: string;
+          shot_type?: string | null;
+          situation?: string | null;
+          source_fixture_id: number;
+          source_player_id?: number | null;
+          source_player_name?: string | null;
+          source_shot_key: string;
+          source_team_id?: number | null;
+          source_team_side?: string | null;
+          updated_at?: string;
+          xg?: number | null;
+          xgot?: number | null;
+        };
+        Update: {
+          added_time?: number | null;
+          body_part?: string | null;
+          created_at?: string | null;
+          first_seen_at?: string;
+          goalmouthcoordinates_x?: number | null;
+          goalmouthcoordinates_y?: number | null;
+          goalmouthcoordinates_z?: number | null;
+          import_run_id?: number | null;
+          internal_fixture_id?: number;
+          internal_player_id?: number | null;
+          internal_team_id?: number | null;
+          is_goal?: boolean | null;
+          last_seen_at?: string;
+          mapping_status?: string | null;
+          minute?: number | null;
+          payload_hash?: string | null;
+          playercoordinates_x?: number | null;
+          playercoordinates_y?: number | null;
+          raw?: Json;
+          resolution_status?: string;
+          shot_type?: string | null;
+          situation?: string | null;
+          source_fixture_id?: number;
+          source_player_id?: number | null;
+          source_player_name?: string | null;
+          source_shot_key?: string;
+          source_team_id?: number | null;
+          source_team_side?: string | null;
+          updated_at?: string;
+          xg?: number | null;
+          xgot?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'sofascore_shots_staging_import_run_id_fkey';
+            columns: ['import_run_id'];
+            isOneToOne: false;
+            referencedRelation: 'shotmap_import_runs';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'sofascore_shots_staging_internal_fixture_id_fkey';
+            columns: ['internal_fixture_id'];
+            isOneToOne: false;
+            referencedRelation: 'fixtures';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'sofascore_shots_staging_internal_player_id_fkey';
+            columns: ['internal_player_id'];
+            isOneToOne: false;
+            referencedRelation: 'players';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'sofascore_shots_staging_internal_team_id_fkey';
+            columns: ['internal_team_id'];
+            isOneToOne: false;
+            referencedRelation: 'teams';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      sofascore_team_mapping: {
+        Row: {
+          confidence: number | null;
+          first_seen_at: string;
+          last_seen_at: string;
+          league_id: number;
+          local_team_id: number;
+          local_team_name: string | null;
+          season_id: number;
+          side_first_seen: string | null;
+          sofascore_team_id: number;
+          sofascore_team_name: string | null;
+          source_event_id: number | null;
+          source_fixture_id: number | null;
+          updated_at: string;
+        };
+        Insert: {
+          confidence?: number | null;
+          first_seen_at?: string;
+          last_seen_at?: string;
+          league_id: number;
+          local_team_id: number;
+          local_team_name?: string | null;
+          season_id: number;
+          side_first_seen?: string | null;
+          sofascore_team_id: number;
+          sofascore_team_name?: string | null;
+          source_event_id?: number | null;
+          source_fixture_id?: number | null;
+          updated_at?: string;
+        };
+        Update: {
+          confidence?: number | null;
+          first_seen_at?: string;
+          last_seen_at?: string;
+          league_id?: number;
+          local_team_id?: number;
+          local_team_name?: string | null;
+          season_id?: number;
+          side_first_seen?: string | null;
+          sofascore_team_id?: number;
+          sofascore_team_name?: string | null;
+          source_event_id?: number | null;
+          source_fixture_id?: number | null;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       standings: {
         Row: {
           data: Json | null;
@@ -4183,9 +6582,10 @@ export type Database = {
           league_id: number | null;
           lost: number | null;
           played: number | null;
-          position: number | null;
           points: number | null;
+          position: number | null;
           season_id: number | null;
+          standing_rule_type_id: number | null;
           team_id: number | null;
           won: number | null;
         };
@@ -4200,9 +6600,10 @@ export type Database = {
           league_id?: number | null;
           lost?: number | null;
           played?: number | null;
-          position?: number | null;
           points?: number | null;
+          position?: number | null;
           season_id?: number | null;
+          standing_rule_type_id?: number | null;
           team_id?: number | null;
           won?: number | null;
         };
@@ -4217,13 +6618,21 @@ export type Database = {
           league_id?: number | null;
           lost?: number | null;
           played?: number | null;
-          position?: number | null;
           points?: number | null;
+          position?: number | null;
           season_id?: number | null;
+          standing_rule_type_id?: number | null;
           team_id?: number | null;
           won?: number | null;
         };
         Relationships: [
+          {
+            foreignKeyName: 'standings_league_id_fkey';
+            columns: ['league_id'];
+            isOneToOne: false;
+            referencedRelation: 'home_leagues_with_colors';
+            referencedColumns: ['id'];
+          },
           {
             foreignKeyName: 'standings_league_id_fkey';
             columns: ['league_id'];
@@ -4239,6 +6648,13 @@ export type Database = {
             referencedColumns: ['id'];
           },
           {
+            foreignKeyName: 'standings_standing_rule_type_id_fkey';
+            columns: ['standing_rule_type_id'];
+            isOneToOne: false;
+            referencedRelation: 'type';
+            referencedColumns: ['id'];
+          },
+          {
             foreignKeyName: 'standings_team_id_fkey';
             columns: ['team_id'];
             isOneToOne: false;
@@ -4249,12 +6665,18 @@ export type Database = {
       };
       team_away_stats: {
         Row: {
+          avg_cards_against: number | null;
+          avg_cards_for: number | null;
           avg_corners_against: number | null;
           avg_corners_for: number | null;
           avg_fouls_against: number | null;
           avg_fouls_for: number | null;
           avg_goals_against: number | null;
+          avg_goals_against_1h: number | null;
+          avg_goals_against_2h: number | null;
           avg_goals_for: number | null;
+          avg_goals_for_1h: number | null;
+          avg_goals_for_2h: number | null;
           avg_interceptions_against: number | null;
           avg_interceptions_for: number | null;
           avg_offsides_against: number | null;
@@ -4291,12 +6713,18 @@ export type Database = {
           team_id: number;
         };
         Insert: {
+          avg_cards_against?: number | null;
+          avg_cards_for?: number | null;
           avg_corners_against?: number | null;
           avg_corners_for?: number | null;
           avg_fouls_against?: number | null;
           avg_fouls_for?: number | null;
           avg_goals_against?: number | null;
+          avg_goals_against_1h?: number | null;
+          avg_goals_against_2h?: number | null;
           avg_goals_for?: number | null;
+          avg_goals_for_1h?: number | null;
+          avg_goals_for_2h?: number | null;
           avg_interceptions_against?: number | null;
           avg_interceptions_for?: number | null;
           avg_offsides_against?: number | null;
@@ -4333,12 +6761,18 @@ export type Database = {
           team_id: number;
         };
         Update: {
+          avg_cards_against?: number | null;
+          avg_cards_for?: number | null;
           avg_corners_against?: number | null;
           avg_corners_for?: number | null;
           avg_fouls_against?: number | null;
           avg_fouls_for?: number | null;
           avg_goals_against?: number | null;
+          avg_goals_against_1h?: number | null;
+          avg_goals_against_2h?: number | null;
           avg_goals_for?: number | null;
+          avg_goals_for_1h?: number | null;
+          avg_goals_for_2h?: number | null;
           avg_interceptions_against?: number | null;
           avg_interceptions_for?: number | null;
           avg_offsides_against?: number | null;
@@ -4375,6 +6809,13 @@ export type Database = {
           team_id?: number;
         };
         Relationships: [
+          {
+            foreignKeyName: 'team_away_stats_league_id_fkey';
+            columns: ['league_id'];
+            isOneToOne: false;
+            referencedRelation: 'home_leagues_with_colors';
+            referencedColumns: ['id'];
+          },
           {
             foreignKeyName: 'team_away_stats_league_id_fkey';
             columns: ['league_id'];
@@ -4481,14 +6922,47 @@ export type Database = {
           },
         ];
       };
+      team_elo: {
+        Row: {
+          elo: number;
+          games: number;
+          league_id: number;
+          season_id: number;
+          team_id: number;
+          updated_at: string;
+        };
+        Insert: {
+          elo: number;
+          games?: number;
+          league_id: number;
+          season_id: number;
+          team_id: number;
+          updated_at?: string;
+        };
+        Update: {
+          elo?: number;
+          games?: number;
+          league_id?: number;
+          season_id?: number;
+          team_id?: number;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       team_general_stats: {
         Row: {
+          avg_cards_against: number | null;
+          avg_cards_for: number | null;
           avg_corners_against: number | null;
           avg_corners_for: number | null;
           avg_fouls_against: number | null;
           avg_fouls_for: number | null;
           avg_goals_against: number | null;
+          avg_goals_against_1h: number | null;
+          avg_goals_against_2h: number | null;
           avg_goals_for: number | null;
+          avg_goals_for_1h: number | null;
+          avg_goals_for_2h: number | null;
           avg_interceptions_against: number | null;
           avg_interceptions_for: number | null;
           avg_offsides_against: number | null;
@@ -4525,12 +6999,18 @@ export type Database = {
           team_id: number;
         };
         Insert: {
+          avg_cards_against?: number | null;
+          avg_cards_for?: number | null;
           avg_corners_against?: number | null;
           avg_corners_for?: number | null;
           avg_fouls_against?: number | null;
           avg_fouls_for?: number | null;
           avg_goals_against?: number | null;
+          avg_goals_against_1h?: number | null;
+          avg_goals_against_2h?: number | null;
           avg_goals_for?: number | null;
+          avg_goals_for_1h?: number | null;
+          avg_goals_for_2h?: number | null;
           avg_interceptions_against?: number | null;
           avg_interceptions_for?: number | null;
           avg_offsides_against?: number | null;
@@ -4567,12 +7047,18 @@ export type Database = {
           team_id: number;
         };
         Update: {
+          avg_cards_against?: number | null;
+          avg_cards_for?: number | null;
           avg_corners_against?: number | null;
           avg_corners_for?: number | null;
           avg_fouls_against?: number | null;
           avg_fouls_for?: number | null;
           avg_goals_against?: number | null;
+          avg_goals_against_1h?: number | null;
+          avg_goals_against_2h?: number | null;
           avg_goals_for?: number | null;
+          avg_goals_for_1h?: number | null;
+          avg_goals_for_2h?: number | null;
           avg_interceptions_against?: number | null;
           avg_interceptions_for?: number | null;
           avg_offsides_against?: number | null;
@@ -4613,6 +7099,13 @@ export type Database = {
             foreignKeyName: 'team_general_stats_league_id_fkey';
             columns: ['league_id'];
             isOneToOne: false;
+            referencedRelation: 'home_leagues_with_colors';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'team_general_stats_league_id_fkey';
+            columns: ['league_id'];
+            isOneToOne: false;
             referencedRelation: 'leagues';
             referencedColumns: ['id'];
           },
@@ -4634,12 +7127,18 @@ export type Database = {
       };
       team_home_stats: {
         Row: {
+          avg_cards_against: number | null;
+          avg_cards_for: number | null;
           avg_corners_against: number | null;
           avg_corners_for: number | null;
           avg_fouls_against: number | null;
           avg_fouls_for: number | null;
           avg_goals_against: number | null;
+          avg_goals_against_1h: number | null;
+          avg_goals_against_2h: number | null;
           avg_goals_for: number | null;
+          avg_goals_for_1h: number | null;
+          avg_goals_for_2h: number | null;
           avg_interceptions_against: number | null;
           avg_interceptions_for: number | null;
           avg_offsides_against: number | null;
@@ -4676,12 +7175,18 @@ export type Database = {
           team_id: number;
         };
         Insert: {
+          avg_cards_against?: number | null;
+          avg_cards_for?: number | null;
           avg_corners_against?: number | null;
           avg_corners_for?: number | null;
           avg_fouls_against?: number | null;
           avg_fouls_for?: number | null;
           avg_goals_against?: number | null;
+          avg_goals_against_1h?: number | null;
+          avg_goals_against_2h?: number | null;
           avg_goals_for?: number | null;
+          avg_goals_for_1h?: number | null;
+          avg_goals_for_2h?: number | null;
           avg_interceptions_against?: number | null;
           avg_interceptions_for?: number | null;
           avg_offsides_against?: number | null;
@@ -4718,12 +7223,18 @@ export type Database = {
           team_id: number;
         };
         Update: {
+          avg_cards_against?: number | null;
+          avg_cards_for?: number | null;
           avg_corners_against?: number | null;
           avg_corners_for?: number | null;
           avg_fouls_against?: number | null;
           avg_fouls_for?: number | null;
           avg_goals_against?: number | null;
+          avg_goals_against_1h?: number | null;
+          avg_goals_against_2h?: number | null;
           avg_goals_for?: number | null;
+          avg_goals_for_1h?: number | null;
+          avg_goals_for_2h?: number | null;
           avg_interceptions_against?: number | null;
           avg_interceptions_for?: number | null;
           avg_offsides_against?: number | null;
@@ -4764,6 +7275,13 @@ export type Database = {
             foreignKeyName: 'team_home_stats_league_id_fkey';
             columns: ['league_id'];
             isOneToOne: false;
+            referencedRelation: 'home_leagues_with_colors';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'team_home_stats_league_id_fkey';
+            columns: ['league_id'];
+            isOneToOne: false;
             referencedRelation: 'leagues';
             referencedColumns: ['id'];
           },
@@ -4785,12 +7303,18 @@ export type Database = {
       };
       team_last10_away_stats: {
         Row: {
+          avg_cards_against: number | null;
+          avg_cards_for: number | null;
           avg_corners_against: number | null;
           avg_corners_for: number | null;
           avg_fouls_against: number | null;
           avg_fouls_for: number | null;
           avg_goals_against: number | null;
+          avg_goals_against_1h: number | null;
+          avg_goals_against_2h: number | null;
           avg_goals_for: number | null;
+          avg_goals_for_1h: number | null;
+          avg_goals_for_2h: number | null;
           avg_interceptions_against: number | null;
           avg_interceptions_for: number | null;
           avg_offsides_against: number | null;
@@ -4826,12 +7350,18 @@ export type Database = {
           total_matches: number | null;
         };
         Insert: {
+          avg_cards_against?: number | null;
+          avg_cards_for?: number | null;
           avg_corners_against?: number | null;
           avg_corners_for?: number | null;
           avg_fouls_against?: number | null;
           avg_fouls_for?: number | null;
           avg_goals_against?: number | null;
+          avg_goals_against_1h?: number | null;
+          avg_goals_against_2h?: number | null;
           avg_goals_for?: number | null;
+          avg_goals_for_1h?: number | null;
+          avg_goals_for_2h?: number | null;
           avg_interceptions_against?: number | null;
           avg_interceptions_for?: number | null;
           avg_offsides_against?: number | null;
@@ -4867,12 +7397,18 @@ export type Database = {
           total_matches?: number | null;
         };
         Update: {
+          avg_cards_against?: number | null;
+          avg_cards_for?: number | null;
           avg_corners_against?: number | null;
           avg_corners_for?: number | null;
           avg_fouls_against?: number | null;
           avg_fouls_for?: number | null;
           avg_goals_against?: number | null;
+          avg_goals_against_1h?: number | null;
+          avg_goals_against_2h?: number | null;
           avg_goals_for?: number | null;
+          avg_goals_for_1h?: number | null;
+          avg_goals_for_2h?: number | null;
           avg_interceptions_against?: number | null;
           avg_interceptions_for?: number | null;
           avg_offsides_against?: number | null;
@@ -4912,6 +7448,13 @@ export type Database = {
             foreignKeyName: 'team_last10_away_stats_league_id_fkey';
             columns: ['league_id'];
             isOneToOne: false;
+            referencedRelation: 'home_leagues_with_colors';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'team_last10_away_stats_league_id_fkey';
+            columns: ['league_id'];
+            isOneToOne: false;
             referencedRelation: 'leagues';
             referencedColumns: ['id'];
           },
@@ -4933,12 +7476,18 @@ export type Database = {
       };
       team_last10_general_stats: {
         Row: {
+          avg_cards_against: number | null;
+          avg_cards_for: number | null;
           avg_corners_against: number | null;
           avg_corners_for: number | null;
           avg_fouls_against: number | null;
           avg_fouls_for: number | null;
           avg_goals_against: number | null;
+          avg_goals_against_1h: number | null;
+          avg_goals_against_2h: number | null;
           avg_goals_for: number | null;
+          avg_goals_for_1h: number | null;
+          avg_goals_for_2h: number | null;
           avg_interceptions_against: number | null;
           avg_interceptions_for: number | null;
           avg_offsides_against: number | null;
@@ -4974,12 +7523,18 @@ export type Database = {
           total_matches: number | null;
         };
         Insert: {
+          avg_cards_against?: number | null;
+          avg_cards_for?: number | null;
           avg_corners_against?: number | null;
           avg_corners_for?: number | null;
           avg_fouls_against?: number | null;
           avg_fouls_for?: number | null;
           avg_goals_against?: number | null;
+          avg_goals_against_1h?: number | null;
+          avg_goals_against_2h?: number | null;
           avg_goals_for?: number | null;
+          avg_goals_for_1h?: number | null;
+          avg_goals_for_2h?: number | null;
           avg_interceptions_against?: number | null;
           avg_interceptions_for?: number | null;
           avg_offsides_against?: number | null;
@@ -5015,12 +7570,18 @@ export type Database = {
           total_matches?: number | null;
         };
         Update: {
+          avg_cards_against?: number | null;
+          avg_cards_for?: number | null;
           avg_corners_against?: number | null;
           avg_corners_for?: number | null;
           avg_fouls_against?: number | null;
           avg_fouls_for?: number | null;
           avg_goals_against?: number | null;
+          avg_goals_against_1h?: number | null;
+          avg_goals_against_2h?: number | null;
           avg_goals_for?: number | null;
+          avg_goals_for_1h?: number | null;
+          avg_goals_for_2h?: number | null;
           avg_interceptions_against?: number | null;
           avg_interceptions_for?: number | null;
           avg_offsides_against?: number | null;
@@ -5060,6 +7621,13 @@ export type Database = {
             foreignKeyName: 'team_last10_general_stats_league_id_fkey';
             columns: ['league_id'];
             isOneToOne: false;
+            referencedRelation: 'home_leagues_with_colors';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'team_last10_general_stats_league_id_fkey';
+            columns: ['league_id'];
+            isOneToOne: false;
             referencedRelation: 'leagues';
             referencedColumns: ['id'];
           },
@@ -5081,12 +7649,18 @@ export type Database = {
       };
       team_last10_home_stats: {
         Row: {
+          avg_cards_against: number | null;
+          avg_cards_for: number | null;
           avg_corners_against: number | null;
           avg_corners_for: number | null;
           avg_fouls_against: number | null;
           avg_fouls_for: number | null;
           avg_goals_against: number | null;
+          avg_goals_against_1h: number | null;
+          avg_goals_against_2h: number | null;
           avg_goals_for: number | null;
+          avg_goals_for_1h: number | null;
+          avg_goals_for_2h: number | null;
           avg_interceptions_against: number | null;
           avg_interceptions_for: number | null;
           avg_offsides_against: number | null;
@@ -5122,12 +7696,18 @@ export type Database = {
           total_matches: number | null;
         };
         Insert: {
+          avg_cards_against?: number | null;
+          avg_cards_for?: number | null;
           avg_corners_against?: number | null;
           avg_corners_for?: number | null;
           avg_fouls_against?: number | null;
           avg_fouls_for?: number | null;
           avg_goals_against?: number | null;
+          avg_goals_against_1h?: number | null;
+          avg_goals_against_2h?: number | null;
           avg_goals_for?: number | null;
+          avg_goals_for_1h?: number | null;
+          avg_goals_for_2h?: number | null;
           avg_interceptions_against?: number | null;
           avg_interceptions_for?: number | null;
           avg_offsides_against?: number | null;
@@ -5163,12 +7743,18 @@ export type Database = {
           total_matches?: number | null;
         };
         Update: {
+          avg_cards_against?: number | null;
+          avg_cards_for?: number | null;
           avg_corners_against?: number | null;
           avg_corners_for?: number | null;
           avg_fouls_against?: number | null;
           avg_fouls_for?: number | null;
           avg_goals_against?: number | null;
+          avg_goals_against_1h?: number | null;
+          avg_goals_against_2h?: number | null;
           avg_goals_for?: number | null;
+          avg_goals_for_1h?: number | null;
+          avg_goals_for_2h?: number | null;
           avg_interceptions_against?: number | null;
           avg_interceptions_for?: number | null;
           avg_offsides_against?: number | null;
@@ -5208,6 +7794,13 @@ export type Database = {
             foreignKeyName: 'team_last10_home_stats_league_id_fkey';
             columns: ['league_id'];
             isOneToOne: false;
+            referencedRelation: 'home_leagues_with_colors';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'team_last10_home_stats_league_id_fkey';
+            columns: ['league_id'];
+            isOneToOne: false;
             referencedRelation: 'leagues';
             referencedColumns: ['id'];
           },
@@ -5229,12 +7822,18 @@ export type Database = {
       };
       team_last5_away_stats: {
         Row: {
+          avg_cards_against: number | null;
+          avg_cards_for: number | null;
           avg_corners_against: number | null;
           avg_corners_for: number | null;
           avg_fouls_against: number | null;
           avg_fouls_for: number | null;
           avg_goals_against: number | null;
+          avg_goals_against_1h: number | null;
+          avg_goals_against_2h: number | null;
           avg_goals_for: number | null;
+          avg_goals_for_1h: number | null;
+          avg_goals_for_2h: number | null;
           avg_interceptions_against: number | null;
           avg_interceptions_for: number | null;
           avg_offsides_against: number | null;
@@ -5270,12 +7869,18 @@ export type Database = {
           total_matches: number | null;
         };
         Insert: {
+          avg_cards_against?: number | null;
+          avg_cards_for?: number | null;
           avg_corners_against?: number | null;
           avg_corners_for?: number | null;
           avg_fouls_against?: number | null;
           avg_fouls_for?: number | null;
           avg_goals_against?: number | null;
+          avg_goals_against_1h?: number | null;
+          avg_goals_against_2h?: number | null;
           avg_goals_for?: number | null;
+          avg_goals_for_1h?: number | null;
+          avg_goals_for_2h?: number | null;
           avg_interceptions_against?: number | null;
           avg_interceptions_for?: number | null;
           avg_offsides_against?: number | null;
@@ -5311,12 +7916,18 @@ export type Database = {
           total_matches?: number | null;
         };
         Update: {
+          avg_cards_against?: number | null;
+          avg_cards_for?: number | null;
           avg_corners_against?: number | null;
           avg_corners_for?: number | null;
           avg_fouls_against?: number | null;
           avg_fouls_for?: number | null;
           avg_goals_against?: number | null;
+          avg_goals_against_1h?: number | null;
+          avg_goals_against_2h?: number | null;
           avg_goals_for?: number | null;
+          avg_goals_for_1h?: number | null;
+          avg_goals_for_2h?: number | null;
           avg_interceptions_against?: number | null;
           avg_interceptions_for?: number | null;
           avg_offsides_against?: number | null;
@@ -5356,6 +7967,13 @@ export type Database = {
             foreignKeyName: 'team_last5_away_stats_league_id_fkey';
             columns: ['league_id'];
             isOneToOne: false;
+            referencedRelation: 'home_leagues_with_colors';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'team_last5_away_stats_league_id_fkey';
+            columns: ['league_id'];
+            isOneToOne: false;
             referencedRelation: 'leagues';
             referencedColumns: ['id'];
           },
@@ -5377,12 +7995,18 @@ export type Database = {
       };
       team_last5_general_stats: {
         Row: {
+          avg_cards_against: number | null;
+          avg_cards_for: number | null;
           avg_corners_against: number | null;
           avg_corners_for: number | null;
           avg_fouls_against: number | null;
           avg_fouls_for: number | null;
           avg_goals_against: number | null;
+          avg_goals_against_1h: number | null;
+          avg_goals_against_2h: number | null;
           avg_goals_for: number | null;
+          avg_goals_for_1h: number | null;
+          avg_goals_for_2h: number | null;
           avg_interceptions_against: number | null;
           avg_interceptions_for: number | null;
           avg_offsides_against: number | null;
@@ -5418,12 +8042,18 @@ export type Database = {
           total_matches: number | null;
         };
         Insert: {
+          avg_cards_against?: number | null;
+          avg_cards_for?: number | null;
           avg_corners_against?: number | null;
           avg_corners_for?: number | null;
           avg_fouls_against?: number | null;
           avg_fouls_for?: number | null;
           avg_goals_against?: number | null;
+          avg_goals_against_1h?: number | null;
+          avg_goals_against_2h?: number | null;
           avg_goals_for?: number | null;
+          avg_goals_for_1h?: number | null;
+          avg_goals_for_2h?: number | null;
           avg_interceptions_against?: number | null;
           avg_interceptions_for?: number | null;
           avg_offsides_against?: number | null;
@@ -5459,12 +8089,18 @@ export type Database = {
           total_matches?: number | null;
         };
         Update: {
+          avg_cards_against?: number | null;
+          avg_cards_for?: number | null;
           avg_corners_against?: number | null;
           avg_corners_for?: number | null;
           avg_fouls_against?: number | null;
           avg_fouls_for?: number | null;
           avg_goals_against?: number | null;
+          avg_goals_against_1h?: number | null;
+          avg_goals_against_2h?: number | null;
           avg_goals_for?: number | null;
+          avg_goals_for_1h?: number | null;
+          avg_goals_for_2h?: number | null;
           avg_interceptions_against?: number | null;
           avg_interceptions_for?: number | null;
           avg_offsides_against?: number | null;
@@ -5504,6 +8140,13 @@ export type Database = {
             foreignKeyName: 'team_last5_general_stats_league_id_fkey';
             columns: ['league_id'];
             isOneToOne: false;
+            referencedRelation: 'home_leagues_with_colors';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'team_last5_general_stats_league_id_fkey';
+            columns: ['league_id'];
+            isOneToOne: false;
             referencedRelation: 'leagues';
             referencedColumns: ['id'];
           },
@@ -5525,12 +8168,18 @@ export type Database = {
       };
       team_last5_home_stats: {
         Row: {
+          avg_cards_against: number | null;
+          avg_cards_for: number | null;
           avg_corners_against: number | null;
           avg_corners_for: number | null;
           avg_fouls_against: number | null;
           avg_fouls_for: number | null;
           avg_goals_against: number | null;
+          avg_goals_against_1h: number | null;
+          avg_goals_against_2h: number | null;
           avg_goals_for: number | null;
+          avg_goals_for_1h: number | null;
+          avg_goals_for_2h: number | null;
           avg_interceptions_against: number | null;
           avg_interceptions_for: number | null;
           avg_offsides_against: number | null;
@@ -5566,12 +8215,18 @@ export type Database = {
           total_matches: number | null;
         };
         Insert: {
+          avg_cards_against?: number | null;
+          avg_cards_for?: number | null;
           avg_corners_against?: number | null;
           avg_corners_for?: number | null;
           avg_fouls_against?: number | null;
           avg_fouls_for?: number | null;
           avg_goals_against?: number | null;
+          avg_goals_against_1h?: number | null;
+          avg_goals_against_2h?: number | null;
           avg_goals_for?: number | null;
+          avg_goals_for_1h?: number | null;
+          avg_goals_for_2h?: number | null;
           avg_interceptions_against?: number | null;
           avg_interceptions_for?: number | null;
           avg_offsides_against?: number | null;
@@ -5607,12 +8262,18 @@ export type Database = {
           total_matches?: number | null;
         };
         Update: {
+          avg_cards_against?: number | null;
+          avg_cards_for?: number | null;
           avg_corners_against?: number | null;
           avg_corners_for?: number | null;
           avg_fouls_against?: number | null;
           avg_fouls_for?: number | null;
           avg_goals_against?: number | null;
+          avg_goals_against_1h?: number | null;
+          avg_goals_against_2h?: number | null;
           avg_goals_for?: number | null;
+          avg_goals_for_1h?: number | null;
+          avg_goals_for_2h?: number | null;
           avg_interceptions_against?: number | null;
           avg_interceptions_for?: number | null;
           avg_offsides_against?: number | null;
@@ -5652,6 +8313,13 @@ export type Database = {
             foreignKeyName: 'team_last5_home_stats_league_id_fkey';
             columns: ['league_id'];
             isOneToOne: false;
+            referencedRelation: 'home_leagues_with_colors';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'team_last5_home_stats_league_id_fkey';
+            columns: ['league_id'];
+            isOneToOne: false;
             referencedRelation: 'leagues';
             referencedColumns: ['id'];
           },
@@ -5665,32 +8333,6 @@ export type Database = {
           {
             foreignKeyName: 'team_last5_home_stats_team_id_fkey';
             columns: ['team_id'];
-            isOneToOne: false;
-            referencedRelation: 'teams';
-            referencedColumns: ['id'];
-          },
-        ];
-      };
-      team_mapping_sofascore: {
-        Row: {
-          internal_team_id: number;
-          last_updated: string;
-          sofascore_team_id: number;
-        };
-        Insert: {
-          internal_team_id: number;
-          last_updated?: string;
-          sofascore_team_id: number;
-        };
-        Update: {
-          internal_team_id?: number;
-          last_updated?: string;
-          sofascore_team_id?: number;
-        };
-        Relationships: [
-          {
-            foreignKeyName: 'team_mapping_sofascore_internal_team_id_fkey';
-            columns: ['internal_team_id'];
             isOneToOne: false;
             referencedRelation: 'teams';
             referencedColumns: ['id'];
@@ -5733,6 +8375,13 @@ export type Database = {
             foreignKeyName: 'team_memberships_league_id_fkey';
             columns: ['league_id'];
             isOneToOne: false;
+            referencedRelation: 'home_leagues_with_colors';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'team_memberships_league_id_fkey';
+            columns: ['league_id'];
+            isOneToOne: false;
             referencedRelation: 'leagues';
             referencedColumns: ['id'];
           },
@@ -5751,6 +8400,78 @@ export type Database = {
             referencedColumns: ['id'];
           },
         ];
+      };
+      team_quality_stats: {
+        Row: {
+          bc_against: number | null;
+          bc_for: number | null;
+          league_id: number;
+          n: number | null;
+          season_id: number;
+          si_against: number | null;
+          si_for: number | null;
+          team_id: number;
+          venue: string;
+        };
+        Insert: {
+          bc_against?: number | null;
+          bc_for?: number | null;
+          league_id: number;
+          n?: number | null;
+          season_id: number;
+          si_against?: number | null;
+          si_for?: number | null;
+          team_id: number;
+          venue: string;
+        };
+        Update: {
+          bc_against?: number | null;
+          bc_for?: number | null;
+          league_id?: number;
+          n?: number | null;
+          season_id?: number;
+          si_against?: number | null;
+          si_for?: number | null;
+          team_id?: number;
+          venue?: string;
+        };
+        Relationships: [];
+      };
+      team_xg_stats: {
+        Row: {
+          league_id: number;
+          n: number | null;
+          season_id: number;
+          team_id: number;
+          venue: string;
+          xg_against: number | null;
+          xg_for: number | null;
+          xgot_against: number | null;
+          xgot_for: number | null;
+        };
+        Insert: {
+          league_id: number;
+          n?: number | null;
+          season_id: number;
+          team_id: number;
+          venue: string;
+          xg_against?: number | null;
+          xg_for?: number | null;
+          xgot_against?: number | null;
+          xgot_for?: number | null;
+        };
+        Update: {
+          league_id?: number;
+          n?: number | null;
+          season_id?: number;
+          team_id?: number;
+          venue?: string;
+          xg_against?: number | null;
+          xg_for?: number | null;
+          xgot_against?: number | null;
+          xgot_for?: number | null;
+        };
+        Relationships: [];
       };
       teams: {
         Row: {
@@ -5807,6 +8528,20 @@ export type Database = {
             referencedColumns: ['id'];
           },
           {
+            foreignKeyName: 'teams_country_foreign';
+            columns: ['country'];
+            isOneToOne: false;
+            referencedRelation: 'home_leagues_with_colors';
+            referencedColumns: ['country_id'];
+          },
+          {
+            foreignKeyName: 'teams_league_id_fkey';
+            columns: ['league_id'];
+            isOneToOne: false;
+            referencedRelation: 'home_leagues_with_colors';
+            referencedColumns: ['id'];
+          },
+          {
             foreignKeyName: 'teams_league_id_fkey';
             columns: ['league_id'];
             isOneToOne: false;
@@ -5838,6 +8573,40 @@ export type Database = {
       };
     };
     Views: {
+      ai_stats_opponent_role_allowed_cache: {
+        Row: {
+          hist_role_group: string | null;
+          hist_role_side: string | null;
+          league_id: number | null;
+          opponent_role_allowed: Json | null;
+          opponent_team_id: number | null;
+          refreshed_at: string | null;
+          season_id: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'fixtures_league_id_fkey';
+            columns: ['league_id'];
+            isOneToOne: false;
+            referencedRelation: 'home_leagues_with_colors';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'fixtures_league_id_fkey';
+            columns: ['league_id'];
+            isOneToOne: false;
+            referencedRelation: 'leagues';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'fixtures_season_id_fkey';
+            columns: ['season_id'];
+            isOneToOne: false;
+            referencedRelation: 'seasons';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       home_leagues_with_colors: {
         Row: {
           background_color: string | null;
@@ -5847,11 +8616,529 @@ export type Database = {
           country_id: number | null;
           country_name: string | null;
           current_season_name: string | null;
-          id: number;
+          id: number | null;
           logo: string | null;
-          name: string;
+          name: string | null;
         };
         Relationships: [];
+      };
+      team_match_flow_stats: {
+        Row: {
+          avg_accurate_crosses_against: number | null;
+          avg_accurate_crosses_for: number | null;
+          avg_accurate_passes_against: number | null;
+          avg_accurate_passes_for: number | null;
+          avg_attacks_against: number | null;
+          avg_attacks_for: number | null;
+          avg_big_chances_against: number | null;
+          avg_big_chances_for: number | null;
+          avg_big_chances_missed_against: number | null;
+          avg_big_chances_missed_for: number | null;
+          avg_crosses_against: number | null;
+          avg_crosses_for: number | null;
+          avg_dangerous_attacks_against: number | null;
+          avg_dangerous_attacks_for: number | null;
+          avg_passes_against: number | null;
+          avg_passes_for: number | null;
+          cross_accuracy_against_pct: number | null;
+          cross_accuracy_for_pct: number | null;
+          league_id: number | null;
+          matches_played: number | null;
+          pass_accuracy_against_pct: number | null;
+          pass_accuracy_for_pct: number | null;
+          season_id: number | null;
+          team_id: number | null;
+          venue: string | null;
+        };
+        Relationships: [];
+      };
+      v_prediction_performance_base: {
+        Row: {
+          actual_win: number | null;
+          bet_score: number | null;
+          bookmaker_id: number | null;
+          bookmaker_name: string | null;
+          brier_score: number | null;
+          calibration_source: string | null;
+          closing_captured_at: string | null;
+          closing_minutes_to_kickoff: number | null;
+          closing_status: string | null;
+          clv_implied_prob_abs: number | null;
+          clv_implied_prob_rel_pct: number | null;
+          clv_odds_abs: number | null;
+          clv_odds_pct: number | null;
+          correlation_family: string | null;
+          edge: number | null;
+          edge_band: string | null;
+          emission_id: number | null;
+          emit_timing_band: string | null;
+          emitted_at: string | null;
+          ev_band: string | null;
+          expected_value: number | null;
+          fixture_date: string | null;
+          fixture_id: number | null;
+          handicap: number | null;
+          has_calibration: boolean | null;
+          implied_prob_at_emit: number | null;
+          implied_probability_closing: number | null;
+          league_id: number | null;
+          league_name: string | null;
+          line_key: string | null;
+          log_loss: number | null;
+          market_family: string | null;
+          market_key: string | null;
+          minutes_to_kickoff_at_emit: number | null;
+          model_prob_band: string | null;
+          odds_at_emit: number | null;
+          odds_band: string | null;
+          odds_closing: number | null;
+          outcome: string | null;
+          prob: number | null;
+          prob_cal: number | null;
+          prob_raw: number | null;
+          profit_per_unit: number | null;
+          quality_class: string | null;
+          selection_key: string | null;
+          selection_label: string | null;
+          settled_at: string | null;
+          total: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'prediction_emissions_fixture_fk';
+            columns: ['fixture_id'];
+            isOneToOne: false;
+            referencedRelation: 'fixtures';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      vw_fixture_absences: {
+        Row: {
+          attacking_importance_out: number | null;
+          fixture_id: number | null;
+          players_out: number | null;
+          suspensions_out: number | null;
+          team_id: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'sidelined_fixture_id_fkey';
+            columns: ['fixture_id'];
+            isOneToOne: false;
+            referencedRelation: 'fixtures';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'sidelined_team_id_fkey';
+            columns: ['team_id'];
+            isOneToOne: false;
+            referencedRelation: 'teams';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      vw_market_consensus_novig: {
+        Row: {
+          best_odd: number | null;
+          consensus_prob_novig: number | null;
+          fixture_id: number | null;
+          handicap: number | null;
+          market_id: number | null;
+          median_odd: number | null;
+          n_books: number | null;
+          n_quotes: number | null;
+          n_sel: number | null;
+          overround: number | null;
+          selection_raw: string | null;
+          target_sum: number | null;
+          total: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'premium_odds_fixture_fkey';
+            columns: ['fixture_id'];
+            isOneToOne: false;
+            referencedRelation: 'fixtures';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'premium_odds_market_fkey';
+            columns: ['market_id'];
+            isOneToOne: false;
+            referencedRelation: 'markets';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      vw_model_performance: {
+        Row: {
+          avg_clv_rel_pct: number | null;
+          calibration_applied: boolean | null;
+          hit_rate: number | null;
+          market_key: string | null;
+          n_settled: number | null;
+          roi: number | null;
+          wins: number | null;
+        };
+        Relationships: [];
+      };
+      vw_playable_performance: {
+        Row: {
+          is_playable: boolean | null;
+          market_key: string | null;
+          market_status: string | null;
+          n_settled: number | null;
+          roi: number | null;
+          wins: number | null;
+        };
+        Relationships: [];
+      };
+      vw_player_importance: {
+        Row: {
+          apps: number | null;
+          assists: number | null;
+          goal_involvement: number | null;
+          goals: number | null;
+          minutes: number | null;
+          player_id: number | null;
+          team_id: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'player_stats_match_player_team_id_fkey';
+            columns: ['team_id'];
+            isOneToOne: false;
+            referencedRelation: 'teams';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'player_stats_player_id_fkey';
+            columns: ['player_id'];
+            isOneToOne: false;
+            referencedRelation: 'players';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      vw_team_quality_stats: {
+        Row: {
+          bc_against: number | null;
+          bc_for: number | null;
+          league_id: number | null;
+          n: number | null;
+          season_id: number | null;
+          si_against: number | null;
+          si_for: number | null;
+          team_id: number | null;
+          venue: string | null;
+        };
+        Relationships: [];
+      };
+      vw_team_xg_stats: {
+        Row: {
+          league_id: number | null;
+          n: number | null;
+          season_id: number | null;
+          team_id: number | null;
+          venue: string | null;
+          xg_against: number | null;
+          xg_for: number | null;
+          xgot_against: number | null;
+          xgot_for: number | null;
+        };
+        Relationships: [];
+      };
+      vw_value_bets_playable: {
+        Row: {
+          calibration_applied: boolean | null;
+          calibration_reliability_effective: number | null;
+          calibration_sample_size: number | null;
+          calibration_source: string | null;
+          confidence_score: number | null;
+          edge: number | null;
+          expected_value: number | null;
+          fixture_id: number | null;
+          handicap: number | null;
+          id: number | null;
+          implied_probability: number | null;
+          is_playable: boolean | null;
+          is_winning: string | null;
+          lambda_away: number | null;
+          lambda_home: number | null;
+          lambda_total: number | null;
+          league_id: number | null;
+          market_id: number | null;
+          market_key: string | null;
+          market_status: string | null;
+          model_probability_cal: number | null;
+          model_probability_raw: number | null;
+          odd: number | null;
+          odd_id: number | null;
+          prediction_key: string | null;
+          selection_key: string | null;
+          settled_at: string | null;
+          total: number | null;
+          updated_at: string | null;
+        };
+        Insert: {
+          calibration_applied?: boolean | null;
+          calibration_reliability_effective?: number | null;
+          calibration_sample_size?: number | null;
+          calibration_source?: string | null;
+          confidence_score?: number | null;
+          edge?: number | null;
+          expected_value?: number | null;
+          fixture_id?: number | null;
+          handicap?: number | null;
+          id?: number | null;
+          implied_probability?: number | null;
+          is_playable?: boolean | null;
+          is_winning?: string | null;
+          lambda_away?: number | null;
+          lambda_home?: number | null;
+          lambda_total?: number | null;
+          league_id?: number | null;
+          market_id?: number | null;
+          market_key?: string | null;
+          market_status?: string | null;
+          model_probability_cal?: number | null;
+          model_probability_raw?: number | null;
+          odd?: number | null;
+          odd_id?: number | null;
+          prediction_key?: string | null;
+          selection_key?: string | null;
+          settled_at?: string | null;
+          total?: number | null;
+          updated_at?: string | null;
+        };
+        Update: {
+          calibration_applied?: boolean | null;
+          calibration_reliability_effective?: number | null;
+          calibration_sample_size?: number | null;
+          calibration_source?: string | null;
+          confidence_score?: number | null;
+          edge?: number | null;
+          expected_value?: number | null;
+          fixture_id?: number | null;
+          handicap?: number | null;
+          id?: number | null;
+          implied_probability?: number | null;
+          is_playable?: boolean | null;
+          is_winning?: string | null;
+          lambda_away?: number | null;
+          lambda_home?: number | null;
+          lambda_total?: number | null;
+          league_id?: number | null;
+          market_id?: number | null;
+          market_key?: string | null;
+          market_status?: string | null;
+          model_probability_cal?: number | null;
+          model_probability_raw?: number | null;
+          odd?: number | null;
+          odd_id?: number | null;
+          prediction_key?: string | null;
+          selection_key?: string | null;
+          settled_at?: string | null;
+          total?: number | null;
+          updated_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'prediction_ai_fixture_id_fkey';
+            columns: ['fixture_id'];
+            isOneToOne: false;
+            referencedRelation: 'fixtures';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'prediction_ai_league_id_fkey';
+            columns: ['league_id'];
+            isOneToOne: false;
+            referencedRelation: 'home_leagues_with_colors';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'prediction_ai_league_id_fkey';
+            columns: ['league_id'];
+            isOneToOne: false;
+            referencedRelation: 'leagues';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'prediction_ai_market_id_fkey';
+            columns: ['market_id'];
+            isOneToOne: false;
+            referencedRelation: 'markets';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      vw_value_bets_staked: {
+        Row: {
+          calibration_applied: boolean | null;
+          calibration_reliability_effective: number | null;
+          calibration_sample_size: number | null;
+          calibration_source: string | null;
+          confidence_score: number | null;
+          edge: number | null;
+          expected_value: number | null;
+          fixture_id: number | null;
+          handicap: number | null;
+          id: number | null;
+          implied_probability: number | null;
+          is_playable: boolean | null;
+          is_winning: string | null;
+          lambda_away: number | null;
+          lambda_home: number | null;
+          lambda_total: number | null;
+          league_id: number | null;
+          market_id: number | null;
+          market_key: string | null;
+          market_status: string | null;
+          model_probability_cal: number | null;
+          model_probability_raw: number | null;
+          odd: number | null;
+          odd_id: number | null;
+          prediction_key: string | null;
+          prob_used: number | null;
+          selection_key: string | null;
+          settled_at: string | null;
+          stake_fraction: number | null;
+          total: number | null;
+          updated_at: string | null;
+        };
+        Insert: {
+          calibration_applied?: boolean | null;
+          calibration_reliability_effective?: number | null;
+          calibration_sample_size?: number | null;
+          calibration_source?: string | null;
+          confidence_score?: number | null;
+          edge?: number | null;
+          expected_value?: number | null;
+          fixture_id?: number | null;
+          handicap?: number | null;
+          id?: number | null;
+          implied_probability?: number | null;
+          is_playable?: boolean | null;
+          is_winning?: string | null;
+          lambda_away?: number | null;
+          lambda_home?: number | null;
+          lambda_total?: number | null;
+          league_id?: number | null;
+          market_id?: number | null;
+          market_key?: string | null;
+          market_status?: string | null;
+          model_probability_cal?: number | null;
+          model_probability_raw?: number | null;
+          odd?: number | null;
+          odd_id?: number | null;
+          prediction_key?: string | null;
+          prob_used?: never;
+          selection_key?: string | null;
+          settled_at?: string | null;
+          stake_fraction?: never;
+          total?: number | null;
+          updated_at?: string | null;
+        };
+        Update: {
+          calibration_applied?: boolean | null;
+          calibration_reliability_effective?: number | null;
+          calibration_sample_size?: number | null;
+          calibration_source?: string | null;
+          confidence_score?: number | null;
+          edge?: number | null;
+          expected_value?: number | null;
+          fixture_id?: number | null;
+          handicap?: number | null;
+          id?: number | null;
+          implied_probability?: number | null;
+          is_playable?: boolean | null;
+          is_winning?: string | null;
+          lambda_away?: number | null;
+          lambda_home?: number | null;
+          lambda_total?: number | null;
+          league_id?: number | null;
+          market_id?: number | null;
+          market_key?: string | null;
+          market_status?: string | null;
+          model_probability_cal?: number | null;
+          model_probability_raw?: number | null;
+          odd?: number | null;
+          odd_id?: number | null;
+          prediction_key?: string | null;
+          prob_used?: never;
+          selection_key?: string | null;
+          settled_at?: string | null;
+          stake_fraction?: never;
+          total?: number | null;
+          updated_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'prediction_ai_fixture_id_fkey';
+            columns: ['fixture_id'];
+            isOneToOne: false;
+            referencedRelation: 'fixtures';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'prediction_ai_league_id_fkey';
+            columns: ['league_id'];
+            isOneToOne: false;
+            referencedRelation: 'home_leagues_with_colors';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'prediction_ai_league_id_fkey';
+            columns: ['league_id'];
+            isOneToOne: false;
+            referencedRelation: 'leagues';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'prediction_ai_market_id_fkey';
+            columns: ['market_id'];
+            isOneToOne: false;
+            referencedRelation: 'markets';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      vw_value_bets_vs_consensus: {
+        Row: {
+          consensus_best_odd: number | null;
+          consensus_median_odd: number | null;
+          consensus_prob_novig: number | null;
+          edge_vs_book: number | null;
+          edge_vs_consensus: number | null;
+          fixture_id: number | null;
+          handicap: number | null;
+          id: number | null;
+          market_id: number | null;
+          market_key: string | null;
+          model_prob: number | null;
+          n_books: number | null;
+          odd: number | null;
+          selection_key: string | null;
+          total: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'prediction_ai_fixture_id_fkey';
+            columns: ['fixture_id'];
+            isOneToOne: false;
+            referencedRelation: 'fixtures';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'prediction_ai_market_id_fkey';
+            columns: ['market_id'];
+            isOneToOne: false;
+            referencedRelation: 'markets';
+            referencedColumns: ['id'];
+          },
+        ];
       };
     };
     Functions: {
@@ -5898,91 +9185,543 @@ export type Database = {
           team_id: number;
         }[];
       };
+      apply_prediction_calibration_v2: {
+        Args: {
+          p_market_key: string;
+          p_prob_raw: number;
+          p_raw_model_version: string;
+          p_selection_key: string;
+        };
+        Returns: {
+          calibration_factor: number;
+          calibration_run_id: number;
+          calibration_sample_size: number;
+          calibration_source: string;
+          prob_bucket_high: number;
+          prob_bucket_low: number;
+          prob_cal: number;
+          prob_raw: number;
+          raw_model_version: string;
+        }[];
+      };
+      backfill_prediction_ai_from_settled_emissions: {
+        Args: { p_fixture_id?: number };
+        Returns: {
+          prediction_ai_sniper_updated: number;
+          prediction_ai_updated: number;
+        }[];
+      };
+      build_prediction_selection_key: {
+        Args: {
+          p_direction: string;
+          p_line: number;
+          p_market_key: string;
+          p_meta?: Json;
+          p_side: string;
+        };
+        Returns: string;
+      };
+      build_sofascore_shot_key: {
+        Args: {
+          p_added_time: number;
+          p_body_part: string;
+          p_goal_x: number;
+          p_goal_y: number;
+          p_goal_z: number;
+          p_minute: number;
+          p_player_x: number;
+          p_player_y: number;
+          p_shot_type: string;
+          p_situation: string;
+          p_source_fixture_id: number;
+          p_source_player_id: number;
+          p_source_player_name: string;
+          p_source_team_id: number;
+        };
+        Returns: string;
+      };
+      bulk_load_fixtures: { Args: { p_rows: Json }; Returns: number };
+      capture_emission_closing_lines_for_fixture: {
+        Args: { p_fixture_id: number };
+        Returns: {
+          exact_updated_rows: number;
+          processed_rows: number;
+          status_marked_rows: number;
+        }[];
+      };
       compute_team_formation: {
         Args: { p_fixture_id: number; p_team_id: number };
         Returns: string;
       };
-      get_prediction_fixture_team_packs: {
+      devig_proportional: { Args: { p_odds: number[] }; Returns: number[] };
+      evaluate_prediction_emission: {
+        Args: {
+          p_actual_value: number;
+          p_direction: string;
+          p_line: number;
+          p_market_key: string;
+          p_meta?: Json;
+          p_score_away: number;
+          p_score_home: number;
+          p_side: string;
+        };
+        Returns: string;
+      };
+      fn_activate_calibration_run: { Args: { p_run_id: number }; Returns: Json };
+      fn_ai_hourly_maintenance: { Args: never; Returns: Json };
+      fn_ai_market_report: {
+        Args: { p_days?: number; p_model?: string };
+        Returns: {
+          avg_clv_pct: number;
+          avg_edge: number;
+          avg_odd: number;
+          brier: number;
+          market_key: string;
+          n_clv: number;
+          n_settled: number;
+          roi: number;
+          win_rate: number;
+        }[];
+      };
+      fn_ai_stats_daily_maintenance: { Args: never; Returns: Json };
+      fn_capture_feature_snapshots: {
+        Args: { p_horizon?: string };
+        Returns: number;
+      };
+      fn_eval_calibration_run: {
+        Args: { p_days?: number; p_model?: string; p_run_id: number };
+        Returns: {
+          applied_n: number;
+          brier_cal: number;
+          brier_raw: number;
+          n: number;
+          run_id: number;
+        }[];
+      };
+      fn_kelly_fraction: {
+        Args: { cap?: number; frac?: number; odd: number; p: number };
+        Returns: number;
+      };
+      fn_rebuild_calibration_run: {
+        Args: {
+          p_bucket_width?: number;
+          p_lookback_days?: number;
+          p_min_sample?: number;
+          p_model?: string;
+        };
+        Returns: Json;
+      };
+      fn_rebuild_team_elo: {
+        Args: { p_base?: number; p_hfa?: number; p_k?: number };
+        Returns: number;
+      };
+      fn_refresh_team_quality_stats: { Args: never; Returns: number };
+      fn_refresh_team_xg_stats: { Args: never; Returns: number };
+      fn_retire_stale_prediction_ai: {
+        Args: { p_hours?: number };
+        Returns: number;
+      };
+      fn_upsert_feature_snapshot: { Args: { p_ctx: Json }; Returns: undefined };
+      get_fixture_1h_goal_context: {
         Args: { p_fixture_id: number };
         Returns: {
-          away_prior_attacks: number | null;
-          away_prior_corners: number | null;
-          away_prior_crosses: number | null;
-          away_prior_dangerous_attacks: number | null;
-          away_prior_fouls: number | null;
-          away_prior_offsides: number | null;
-          away_prior_possession_pct: number | null;
-          away_prior_red_cards: number | null;
-          away_prior_sample_matches: number;
-          away_prior_shots: number | null;
-          away_prior_shots_on_target: number | null;
-          away_prior_tackles: number | null;
-          away_prior_xg: number | null;
-          away_prior_yellow_cards: number | null;
-          away_recent_attacks: number | null;
-          away_recent_corners: number | null;
-          away_recent_crosses: number | null;
-          away_recent_dangerous_attacks: number | null;
-          away_recent_fouls: number | null;
-          away_recent_offsides: number | null;
-          away_recent_possession_pct: number | null;
-          away_recent_red_cards: number | null;
-          away_recent_sample_matches: number;
-          away_recent_shots: number | null;
-          away_recent_shots_on_target: number | null;
-          away_recent_tackles: number | null;
-          away_recent_xg: number | null;
-          away_recent_yellow_cards: number | null;
-          away_referee_factor_fouls: number | null;
-          away_referee_factor_red_cards: number | null;
-          away_referee_factor_yellow_cards: number | null;
-          fixture_date: string | null;
-          fixture_id: number;
-          fixture_status: string | null;
-          home_prior_attacks: number | null;
-          home_prior_corners: number | null;
-          home_prior_crosses: number | null;
-          home_prior_dangerous_attacks: number | null;
-          home_prior_fouls: number | null;
-          home_prior_offsides: number | null;
-          home_prior_possession_pct: number | null;
-          home_prior_red_cards: number | null;
-          home_prior_sample_matches: number;
-          home_prior_shots: number | null;
-          home_prior_shots_on_target: number | null;
-          home_prior_tackles: number | null;
-          home_prior_xg: number | null;
-          home_prior_yellow_cards: number | null;
-          home_recent_attacks: number | null;
-          home_recent_corners: number | null;
-          home_recent_crosses: number | null;
-          home_recent_dangerous_attacks: number | null;
-          home_recent_fouls: number | null;
-          home_recent_offsides: number | null;
-          home_recent_possession_pct: number | null;
-          home_recent_red_cards: number | null;
-          home_recent_sample_matches: number;
-          home_recent_shots: number | null;
-          home_recent_shots_on_target: number | null;
-          home_recent_tackles: number | null;
-          home_recent_xg: number | null;
-          home_recent_yellow_cards: number | null;
-          home_referee_factor_fouls: number | null;
-          home_referee_factor_red_cards: number | null;
-          home_referee_factor_yellow_cards: number | null;
-          home_team_id: number;
-          league_id: number;
-          referee_base_fouls_total: number | null;
-          referee_base_red_cards_total: number | null;
-          referee_base_yellow_cards_total: number | null;
-          referee_id: number | null;
-          referee_matches_count: number | null;
-          referee_team_adjusted_fouls_total: number | null;
-          referee_team_adjusted_red_cards_total: number | null;
-          referee_team_adjusted_yellow_cards_total: number | null;
-          season_id: number | null;
-          away_team_id: number;
+          away_away_avg_goals_against_1h: number;
+          away_away_avg_goals_for_1h: number;
+          away_general_avg_goals_against_1h: number;
+          away_general_avg_goals_for_1h: number;
+          away_last10_away_avg_goals_against_1h: number;
+          away_last10_away_avg_goals_for_1h: number;
+          away_last5_away_avg_goals_against_1h: number;
+          away_last5_away_avg_goals_for_1h: number;
+          home_general_avg_goals_against_1h: number;
+          home_general_avg_goals_for_1h: number;
+          home_home_avg_goals_against_1h: number;
+          home_home_avg_goals_for_1h: number;
+          home_last10_home_avg_goals_against_1h: number;
+          home_last10_home_avg_goals_for_1h: number;
+          home_last5_home_avg_goals_against_1h: number;
+          home_last5_home_avg_goals_for_1h: number;
+          league_avg_goals_for_1h: number;
         }[];
+      };
+      get_fixture_ids_for_odds: {
+        Args: { p_from: string; p_limit?: number; p_to: string };
+        Returns: {
+          id: number;
+        }[];
+      };
+      get_fixture_value_context: {
+        Args: { p_fixture_id: number };
+        Returns: {
+          away_away_avg_goals_against: number;
+          away_away_avg_goals_for: number;
+          away_away_avg_shots_on_target_against: number;
+          away_away_avg_shots_on_target_for: number;
+          away_away_matches: number;
+          away_general_avg_goals_against: number;
+          away_general_avg_goals_for: number;
+          away_general_matches: number;
+          away_last10_away_avg_goals_against: number;
+          away_last10_away_avg_goals_for: number;
+          away_last5_away_avg_goals_against: number;
+          away_last5_away_avg_goals_for: number;
+          away_played: number;
+          away_points: number;
+          away_team_id: number;
+          fixture_date: string;
+          fixture_id: number;
+          home_general_avg_goals_against: number;
+          home_general_avg_goals_for: number;
+          home_general_matches: number;
+          home_home_avg_goals_against: number;
+          home_home_avg_goals_for: number;
+          home_home_avg_shots_on_target_against: number;
+          home_home_avg_shots_on_target_for: number;
+          home_home_matches: number;
+          home_last10_home_avg_goals_against: number;
+          home_last10_home_avg_goals_for: number;
+          home_last5_home_avg_goals_against: number;
+          home_last5_home_avg_goals_for: number;
+          home_played: number;
+          home_points: number;
+          home_team_id: number;
+          league_avg_goals_against: number;
+          league_avg_goals_for: number;
+          league_id: number;
+          season_id: number;
+        }[];
+      };
+      get_fixture_value_context_v2: {
+        Args: { p_fixture_id: number };
+        Returns: {
+          away_away_avg_goals_against: number;
+          away_away_avg_goals_for: number;
+          away_away_avg_shots_on_target_against: number;
+          away_away_avg_shots_on_target_for: number;
+          away_away_matches: number;
+          away_away_xg_against: number;
+          away_away_xg_for: number;
+          away_away_xg_matches: number;
+          away_elo: number;
+          away_general_avg_goals_against: number;
+          away_general_avg_goals_for: number;
+          away_general_bc_against: number;
+          away_general_bc_for: number;
+          away_general_matches: number;
+          away_general_si_against: number;
+          away_general_si_for: number;
+          away_general_xg_against: number;
+          away_general_xg_for: number;
+          away_general_xg_matches: number;
+          away_general_xgot_against: number;
+          away_general_xgot_for: number;
+          away_last10_away_avg_goals_against: number;
+          away_last10_away_avg_goals_for: number;
+          away_last5_away_avg_goals_against: number;
+          away_last5_away_avg_goals_for: number;
+          away_played: number;
+          away_points: number;
+          away_rest_days: number;
+          away_team_id: number;
+          fixture_date: string;
+          fixture_id: number;
+          home_elo: number;
+          home_general_avg_goals_against: number;
+          home_general_avg_goals_for: number;
+          home_general_bc_against: number;
+          home_general_bc_for: number;
+          home_general_matches: number;
+          home_general_si_against: number;
+          home_general_si_for: number;
+          home_general_xg_against: number;
+          home_general_xg_for: number;
+          home_general_xg_matches: number;
+          home_general_xgot_against: number;
+          home_general_xgot_for: number;
+          home_home_avg_goals_against: number;
+          home_home_avg_goals_for: number;
+          home_home_avg_shots_on_target_against: number;
+          home_home_avg_shots_on_target_for: number;
+          home_home_matches: number;
+          home_home_xg_against: number;
+          home_home_xg_for: number;
+          home_home_xg_matches: number;
+          home_last10_home_avg_goals_against: number;
+          home_last10_home_avg_goals_for: number;
+          home_last5_home_avg_goals_against: number;
+          home_last5_home_avg_goals_for: number;
+          home_played: number;
+          home_points: number;
+          home_rest_days: number;
+          home_team_id: number;
+          league_avg_bc_for: number;
+          league_avg_goals_against: number;
+          league_avg_goals_for: number;
+          league_avg_si_for: number;
+          league_avg_sot_against: number;
+          league_avg_sot_for: number;
+          league_avg_xg_against: number;
+          league_avg_xg_for: number;
+          league_avg_xgot_against: number;
+          league_avg_xgot_for: number;
+          league_id: number;
+          season_id: number;
+        }[];
+      };
+      get_league_header: {
+        Args: { p_league_id: number };
+        Returns: {
+          league: Json;
+        }[];
+      };
+      get_league_matchday: {
+        Args: {
+          p_league_id: number;
+          p_mode?: string;
+          p_season_id?: number;
+          p_selected_round?: string;
+          p_window_end?: string;
+          p_window_start?: string;
+        };
+        Returns: {
+          default_round: string;
+          fixtures: Json;
+          rounds: Json;
+          selected_round: string;
+        }[];
+      };
+      get_league_open_fixtures_with_odds: {
+        Args: {
+          p_league_id: number;
+          p_limit_count?: number;
+          p_season_id?: number;
+        };
+        Returns: {
+          away_team_id: number;
+          away_team_logo: string;
+          away_team_name: string;
+          date: string;
+          home_team_id: number;
+          home_team_logo: string;
+          home_team_name: string;
+          id: number;
+          league_id: number;
+          round: string;
+          season_id: number;
+          status: string;
+        }[];
+      };
+      get_league_player_statistics_dataset: {
+        Args: {
+          p_categories?: string[];
+          p_league_id: number;
+          p_limit_count?: number;
+          p_min_matches?: number;
+          p_season_id?: number;
+        };
+        Returns: {
+          category_key: string;
+          category_sample_count: number;
+          country_id: number;
+          matches_played: number;
+          min_matches_blocked: boolean;
+          player_display_name: string;
+          player_id: number;
+          player_name: string;
+          player_photo_url: string;
+          row_rank: number;
+          stat_value: number;
+          team_id: number;
+          team_logo_url: string;
+          team_name: string;
+        }[];
+      };
+      get_league_team_cross_averages: {
+        Args: { p_league_id: number; p_season_id?: number };
+        Returns: {
+          crosses_avg: number;
+          sample_matches: number;
+          team_id: number;
+          team_logo_url: string;
+          team_name: string;
+        }[];
+      };
+      get_match_ai_context: { Args: { p_fixture_id: number }; Returns: Json };
+      get_match_header: {
+        Args: { p_match_id: number };
+        Returns: {
+          events: Json;
+          match: Json;
+          penalty_shootout: Json;
+        }[];
+      };
+      get_open_fixture_ids: {
+        Args: { p_from: string; p_limit?: number; p_to: string };
+        Returns: {
+          id: number;
+        }[];
+      };
+      get_player_form_matches: {
+        Args: {
+          p_league_ids?: number[];
+          p_limit_count?: number;
+          p_player_id: number;
+          p_scope_pairs?: Json;
+          p_season_id?: number;
+          p_team_id: number;
+        };
+        Returns: {
+          away_team_id: number;
+          away_team_logo: string;
+          away_team_name: string;
+          date: string;
+          home_team_id: number;
+          home_team_logo: string;
+          home_team_name: string;
+          id: number;
+          league_id: number;
+          lineup_type_id: number;
+          minutes_played: number;
+          player_team_id: number;
+          rating: number;
+          round: string;
+          score_away: number;
+          score_home: number;
+          season_id: number;
+          sidelined_category: string;
+          sidelined_type_id: number;
+          sidelined_type_name: string;
+          status: string;
+        }[];
+      };
+      get_player_header: {
+        Args: { p_player_id: number };
+        Returns: {
+          competition_options: Json;
+          player: Json;
+        }[];
+      };
+      get_player_rank_facts: {
+        Args: {
+          p_filter?: string;
+          p_is_goalkeeper?: boolean;
+          p_league_id: number;
+          p_per90?: boolean;
+          p_player_id: number;
+          p_season_id?: number;
+          p_top_limit?: number;
+        };
+        Returns: {
+          direction: string;
+          is_goalkeeper_metric: boolean;
+          league_id: number;
+          metric_key: string;
+          player_id: number;
+          rank: number;
+          sample_size: number;
+          scope: string;
+          season_id: number;
+          value: number;
+        }[];
+      };
+      get_player_superpowers: {
+        Args: { p_league_id: number; p_player_id: number; p_season_id?: number };
+        Returns: {
+          euro_rank: number;
+          euro_sample_size: number;
+          is_goalkeeper_metric: boolean;
+          league_id: number;
+          league_name: string;
+          league_rank: number;
+          league_sample_size: number;
+          metric_key: string;
+          player_id: number;
+          position_id: number;
+          position_name: string;
+          scope: string;
+          season_id: number;
+          value: number;
+        }[];
+      };
+      get_player_synopsis_summary: {
+        Args: {
+          p_league_ids?: number[];
+          p_player_id: number;
+          p_scope_mode?: string;
+          p_scope_pairs?: Json;
+          p_single_league_id?: number;
+          p_single_season_id?: number;
+        };
+        Returns: {
+          general_stats: Json;
+          missing_flags: Json;
+          overview: Json;
+          season_stats: Json;
+          sidelined_count: number;
+          used_season_fallback: boolean;
+        }[];
+      };
+      get_prediction_calibration_bucket: {
+        Args: {
+          p_market_key: string;
+          p_model_probability: number;
+          p_raw_model_version: string;
+          p_selection_key: string;
+        };
+        Returns: {
+          actual_win_rate: number;
+          avg_predicted_prob: number;
+          calibration_factor: number;
+          calibration_run_id: number;
+          is_default: boolean;
+          market_key: string;
+          prob_bucket_high: number;
+          prob_bucket_low: number;
+          raw_model_version: string;
+          sample_size: number;
+          selection_key: string;
+        }[];
+      };
+      get_prediction_calibration_bucket_v2: {
+        Args: {
+          p_allow_market_default?: boolean;
+          p_market_key: string;
+          p_prob_raw: number;
+          p_raw_model_version?: string;
+          p_selection_key: string;
+        };
+        Returns: {
+          actual_win_rate: number;
+          avg_predicted_prob: number;
+          balance_ratio: number;
+          bucket_center: number;
+          bucket_distance: number;
+          bucket_scope: string;
+          calibration_factor: number;
+          calibration_run_id: number;
+          is_default: boolean;
+          losses: number;
+          market_key: string;
+          prob_bucket_high: number;
+          prob_bucket_low: number;
+          raw_model_version: string;
+          sample_size: number;
+          selection_key: string;
+          wins: number;
+        }[];
+      };
+      get_prediction_correlation_family: {
+        Args: { p_market_key: string };
+        Returns: string;
+      };
+      get_prediction_emission_actual_value: {
+        Args: {
+          p_fixture_id: number;
+          p_market_key: string;
+          p_scope?: string;
+          p_side?: string;
+        };
+        Returns: number;
       };
       get_prediction_fixture_player_packs: {
         Args: {
@@ -5999,214 +9738,254 @@ export type Database = {
           is_starter: boolean;
           league_id: number;
           player_id: number;
-          player_image_path: string | null;
+          player_image_path: string;
           player_name: string;
           position_group: string;
-          prior_accurate_pass_pct: number | null;
-          prior_aerials_won_per90: number | null;
-          prior_duels_won_per90: number | null;
-          prior_fouls_drawn_per90: number | null;
-          prior_fouls_per90: number | null;
-          prior_interceptions_per90: number | null;
-          prior_key_passes_per90: number | null;
-          prior_offsides_per90: number | null;
-          prior_passes_per90: number | null;
+          prior_accurate_pass_pct: number;
+          prior_aerials_won_per90: number;
+          prior_duels_won_per90: number;
+          prior_fouls_drawn_per90: number;
+          prior_fouls_per90: number;
+          prior_interceptions_per90: number;
+          prior_key_passes_per90: number;
+          prior_offsides_per90: number;
+          prior_passes_per90: number;
           prior_sample_matches: number;
-          prior_saves_per90: number | null;
-          prior_shots_on_target_per90: number | null;
-          prior_shots_per90: number | null;
-          prior_successful_dribbles_per90: number | null;
-          prior_tackles_per90: number | null;
-          prior_xa_per90: number | null;
-          prior_xg_per90: number | null;
-          prior_yellow_cards_per90: number | null;
-          recent_accurate_pass_pct: number | null;
-          recent_aerials_won_per90: number | null;
-          recent_duels_won_per90: number | null;
-          recent_expected_minutes: number | null;
-          recent_fouls_drawn_per90: number | null;
-          recent_fouls_per90: number | null;
-          recent_interceptions_per90: number | null;
-          recent_key_passes_per90: number | null;
-          recent_offsides_per90: number | null;
-          recent_passes_per90: number | null;
+          prior_saves_per90: number;
+          prior_shots_on_target_per90: number;
+          prior_shots_per90: number;
+          prior_successful_dribbles_per90: number;
+          prior_tackles_per90: number;
+          prior_xa_per90: number;
+          prior_xg_per90: number;
+          prior_yellow_cards_per90: number;
+          recent_accurate_pass_pct: number;
+          recent_aerials_won_per90: number;
+          recent_duels_won_per90: number;
+          recent_expected_minutes: number;
+          recent_fouls_drawn_per90: number;
+          recent_fouls_per90: number;
+          recent_interceptions_per90: number;
+          recent_key_passes_per90: number;
+          recent_offsides_per90: number;
+          recent_passes_per90: number;
           recent_sample_matches: number;
-          recent_saves_per90: number | null;
-          recent_shots_on_target_per90: number | null;
-          recent_shots_per90: number | null;
-          recent_successful_dribbles_per90: number | null;
-          recent_tackles_per90: number | null;
-          recent_xa_per90: number | null;
-          recent_xg_per90: number | null;
-          recent_yellow_cards_per90: number | null;
-          season_id: number | null;
+          recent_saves_per90: number;
+          recent_shots_on_target_per90: number;
+          recent_shots_per90: number;
+          recent_successful_dribbles_per90: number;
+          recent_tackles_per90: number;
+          recent_xa_per90: number;
+          recent_xg_per90: number;
+          recent_yellow_cards_per90: number;
+          season_id: number;
           team_id: number;
         }[];
       };
-      get_match_ai_context: { Args: { p_fixture_id: number }; Returns: Json };
-      get_team_header: {
-        Args: { p_team_id: number };
+      get_prediction_fixture_team_packs: {
+        Args: { p_fixture_id: number };
         Returns: {
-          competition_options: Json | null;
-          team: Json | null;
+          away_prior_attacks: number;
+          away_prior_corners: number;
+          away_prior_crosses: number;
+          away_prior_dangerous_attacks: number;
+          away_prior_fouls: number;
+          away_prior_offsides: number;
+          away_prior_possession_pct: number;
+          away_prior_red_cards: number;
+          away_prior_sample_matches: number;
+          away_prior_shots: number;
+          away_prior_shots_on_target: number;
+          away_prior_tackles: number;
+          away_prior_xg: number;
+          away_prior_yellow_cards: number;
+          away_recent_attacks: number;
+          away_recent_corners: number;
+          away_recent_crosses: number;
+          away_recent_dangerous_attacks: number;
+          away_recent_fouls: number;
+          away_recent_offsides: number;
+          away_recent_possession_pct: number;
+          away_recent_red_cards: number;
+          away_recent_sample_matches: number;
+          away_recent_shots: number;
+          away_recent_shots_on_target: number;
+          away_recent_tackles: number;
+          away_recent_xg: number;
+          away_recent_yellow_cards: number;
+          away_referee_factor_fouls: number;
+          away_referee_factor_red_cards: number;
+          away_referee_factor_yellow_cards: number;
+          away_team_id: number;
+          fixture_date: string;
+          fixture_id: number;
+          fixture_status: string;
+          home_prior_attacks: number;
+          home_prior_corners: number;
+          home_prior_crosses: number;
+          home_prior_dangerous_attacks: number;
+          home_prior_fouls: number;
+          home_prior_offsides: number;
+          home_prior_possession_pct: number;
+          home_prior_red_cards: number;
+          home_prior_sample_matches: number;
+          home_prior_shots: number;
+          home_prior_shots_on_target: number;
+          home_prior_tackles: number;
+          home_prior_xg: number;
+          home_prior_yellow_cards: number;
+          home_recent_attacks: number;
+          home_recent_corners: number;
+          home_recent_crosses: number;
+          home_recent_dangerous_attacks: number;
+          home_recent_fouls: number;
+          home_recent_offsides: number;
+          home_recent_possession_pct: number;
+          home_recent_red_cards: number;
+          home_recent_sample_matches: number;
+          home_recent_shots: number;
+          home_recent_shots_on_target: number;
+          home_recent_tackles: number;
+          home_recent_xg: number;
+          home_recent_yellow_cards: number;
+          home_referee_factor_fouls: number;
+          home_referee_factor_red_cards: number;
+          home_referee_factor_yellow_cards: number;
+          home_team_id: number;
+          league_id: number;
+          referee_base_fouls_total: number;
+          referee_base_red_cards_total: number;
+          referee_base_yellow_cards_total: number;
+          referee_id: number;
+          referee_matches_count: number;
+          referee_team_adjusted_fouls_total: number;
+          referee_team_adjusted_red_cards_total: number;
+          referee_team_adjusted_yellow_cards_total: number;
+          season_id: number;
         }[];
       };
-      get_player_header: {
-        Args: { p_player_id: number };
-        Returns: {
-          competition_options: Json | null;
-          player: Json | null;
-        }[];
-      };
-      get_league_header: {
-        Args: { p_league_id: number };
-        Returns: {
-          league: Json | null;
-        }[];
-      };
-      get_match_header: {
-        Args: { p_match_id: number };
-        Returns: {
-          events: Json | null;
-          match: Json | null;
-          penalty_shootout: Json | null;
-        }[];
-      };
-      get_player_superpowers: {
+      get_team_goal_split_avgs: {
         Args: {
           p_league_id: number;
-          p_player_id: number;
-          p_season_id?: number | null;
-        };
-        Returns: {
-          euro_rank: number | null;
-          euro_sample_size: number;
-          is_goalkeeper_metric: boolean;
-          league_id: number;
-          league_name: string | null;
-          league_rank: number | null;
-          league_sample_size: number;
-          metric_key: string;
-          player_id: number;
-          position_id: number | null;
-          position_name: string | null;
-          scope: string | null;
-          season_id: number | null;
-          value: number;
-        }[];
-      };
-      get_player_synopsis_summary: {
-        Args: {
-          p_league_ids?: number[] | null;
-          p_player_id: number;
-          p_scope_mode?: string;
-          p_scope_pairs?: Json | null;
-          p_single_league_id?: number | null;
-          p_single_season_id?: number | null;
-        };
-        Returns: {
-          general_stats: Json | null;
-          missing_flags: Json | null;
-          overview: Json | null;
-          season_stats: Json | null;
-          sidelined_count: number;
-          used_season_fallback: boolean | null;
-        }[];
-      };
-      get_player_form_matches: {
-        Args: {
-          p_league_ids?: number[] | null;
-          p_limit_count?: number | null;
-          p_player_id: number;
-          p_season_id?: number | null;
-          p_scope_pairs?: Json | null;
+          p_limit?: number;
+          p_scope: string;
+          p_season_id: number;
           p_team_id: number;
         };
         Returns: {
-          away_team_id: number;
-          away_team_logo: string | null;
-          away_team_name: string | null;
-          date: string;
-          home_team_id: number;
-          home_team_logo: string | null;
-          home_team_name: string | null;
-          id: number;
-          league_id: number | null;
-          lineup_type_id: number | null;
-          minutes_played: number | null;
-          rating: number | null;
-          round: string | null;
-          score_away: number | null;
-          score_home: number | null;
-          season_id: number | null;
-          sidelined_category: string | null;
-          sidelined_type_id: number | null;
-          sidelined_type_name: string | null;
-          status: string | null;
+          avg_goals_against_1h: number;
+          avg_goals_against_2h: number;
+          avg_goals_for_1h: number;
+          avg_goals_for_2h: number;
+        }[];
+      };
+      get_team_header: {
+        Args: { p_team_id: number };
+        Returns: {
+          competition_options: Json;
+          team: Json;
+        }[];
+      };
+      get_team_ideal_formation: {
+        Args: {
+          p_league_ids?: number[];
+          p_scope_mode?: string;
+          p_scope_pairs?: Json;
+          p_single_league_id?: number;
+          p_single_season_id?: number;
+          p_team_id: number;
+        };
+        Returns: {
+          formation: string;
+          formation_occurrences: number;
+          positions: Json;
+          sample_matches: number;
+          used_season_fallback: boolean;
         }[];
       };
       get_team_overview: {
         Args: {
-          p_league_ids?: number[] | null;
+          p_league_ids?: number[];
           p_recent_match_limit?: number;
           p_scope_mode?: string;
-          p_single_league_id?: number | null;
-          p_single_season_id?: number | null;
+          p_single_league_id?: number;
+          p_single_season_id?: number;
           p_team_id: number;
         };
         Returns: {
-          insight_facts: Json | null;
-          leaders: Json | null;
-          performance_highlights: Json | null;
-          recent_matches: Json | null;
-          used_season_fallback: boolean | null;
+          insight_facts: Json;
+          leaders: Json;
+          performance_highlights: Json;
+          recent_matches: Json;
+          used_season_fallback: boolean;
         }[];
       };
+      get_team_roster:
+        | {
+            Args: { p_team_id: number };
+            Returns: {
+              coach: Json;
+              data_completeness: Json;
+              players: Json;
+            }[];
+          }
+        | {
+            Args: {
+              p_league_ids: number[];
+              p_scope_mode: string;
+              p_scope_pairs: Json;
+              p_single_league_id: number;
+              p_single_season_id: number;
+              p_team_id: number;
+            };
+            Returns: {
+              coach: Json;
+              data_completeness: Json;
+              players: Json;
+            }[];
+          };
       get_team_shot_heatmap_coordinates: {
         Args: {
           p_direction?: string;
-          p_league_ids?: number[] | null;
+          p_league_ids?: number[];
           p_scope_mode?: string;
-          p_single_league_id?: number | null;
-          p_single_season_id?: number | null;
+          p_single_league_id?: number;
+          p_single_season_id?: number;
           p_team_id: number;
         };
         Returns: {
           fixture_id: number;
           is_against: boolean;
-          league_id: number | null;
+          is_goal: boolean;
+          league_id: number;
           playercoordinates_x: number;
           playercoordinates_y: number;
-          season_id: number | null;
+          season_id: number;
           shooting_team_id: number;
           shot_id: number;
           shottype: string;
           used_season_fallback: boolean;
+          xg: number;
         }[];
       };
-      get_team_ideal_formation: {
-        Args: {
-          p_league_ids?: number[] | null;
-          p_scope_mode?: string;
-          p_single_league_id?: number | null;
-          p_single_season_id?: number | null;
-          p_team_id: number;
-        };
+      get_tracked_league_ids: {
+        Args: never;
         Returns: {
-          formation: string | null;
-          formation_occurrences: number | null;
-          positions: Json | null;
-          sample_matches: number | null;
-          used_season_fallback: boolean | null;
+          league_id: number;
         }[];
       };
-      get_team_roster: {
-        Args: { p_team_id: number };
-        Returns: {
-          coach: Json | null;
-          data_completeness: Json | null;
-          players: Json | null;
-        }[];
+      get_winai_bankroll_bets_page: {
+        Args: { cursor?: string; limit_count?: number };
+        Returns: Json;
+      };
+      get_winai_dashboard_metrics: { Args: never; Returns: Json };
+      get_winai_schedina_candidates: {
+        Args: { limit_count?: number };
+        Returns: Json;
+      };
+      get_winai_valuebets_page: {
+        Args: { cursor?: string; limit_count?: number; outcome_filter?: string };
+        Returns: Json;
       };
       home_search_entities: {
         Args: { limit_count?: number; search_text: string };
@@ -6219,158 +9998,96 @@ export type Database = {
           type: string;
         }[];
       };
-      referee_results_by_league: {
-        Args: { league_id: number; season_id?: number | null };
-        Returns: {
-          away_win_count: number;
-          away_win_pct: number;
-          draw_count: number;
-          draw_pct: number;
-          home_win_count: number;
-          home_win_pct: number;
-          league_away_win_pct: number;
-          league_draw_pct: number;
-          league_home_win_pct: number;
-          league_total_matches: number;
-          matches_count: number;
-          referee_id: number;
-        }[];
+      home_search_normalize: { Args: { value: string }; Returns: string };
+      ingest_premium_odds_payload: {
+        Args: { p_payload: Json };
+        Returns: number;
       };
-      referees_by_league: {
-        Args: { league_id: number; season_id?: number | null };
-        Returns: {
-          common_name: string | null;
-          country_id: number | null;
-          id: number;
-          referee_statistics: Json | null;
-        }[];
-      };
-      get_league_player_statistics_dataset: {
-        Args: {
-          p_categories?: string[] | null;
-          p_league_id: number;
-          p_limit_count?: number;
-          p_min_matches?: number;
-          p_season_id?: number | null;
-        };
-        Returns: {
-          category_key: string;
-          category_sample_count: number;
-          country_id: number | null;
-          matches_played: number | null;
-          min_matches_blocked: boolean;
-          player_display_name: string | null;
-          player_id: number | null;
-          player_name: string | null;
-          player_photo_url: string | null;
-          row_rank: number | null;
-          stat_value: number | null;
-          team_id: number | null;
-          team_logo_url: string | null;
-          team_name: string | null;
-        }[];
-      };
-      get_league_open_fixtures_with_odds: {
-        Args: {
-          p_league_id: number;
-          p_limit_count?: number | null;
-          p_season_id?: number | null;
-        };
-        Returns: {
-          away_team_id: number | null;
-          away_team_logo: string | null;
-          away_team_name: string | null;
-          date: string;
-          home_team_id: number | null;
-          home_team_logo: string | null;
-          home_team_name: string | null;
-          id: number;
-          league_id: number;
-          round: string | null;
-          season_id: number | null;
-          status: string | null;
-        }[];
-      };
-      get_league_matchday: {
-        Args: {
-          p_league_id: number;
-          p_mode?: string;
-          p_season_id?: number | null;
-          p_selected_round?: string | null;
-          p_window_end?: string | null;
-          p_window_start?: string | null;
-        };
-        Returns: {
-          default_round: string | null;
-          fixtures: Json | null;
-          rounds: Json | null;
-          selected_round: string | null;
-        }[];
-      };
-      get_league_team_cross_averages: {
-        Args: { p_league_id: number; p_season_id?: number | null };
-        Returns: {
-          crosses_avg: number;
-          sample_matches: number;
-          team_id: number;
-          team_logo_url: string | null;
-          team_name: string | null;
-        }[];
-      };
-      search_research_players: {
-        Args: {
-          avg_threshold?: number;
-          category?: string;
-          league_id: number;
-          limit_count?: number;
-          min_matches?: number;
-          min_no_event_matches?: number;
-          position_type_id?: number | null;
-          season_id?: number | null;
-        };
-        Returns: {
-          category_avg: number | null;
-          delay_matches: number;
-          delay_minutes: number;
-          last_away_team_id: number | null;
-          last_away_team_logo_url: string | null;
-          last_away_team_name: string | null;
-          last_fixture_date: string | null;
-          last_fixture_id: number | null;
-          last_home_team_id: number | null;
-          last_home_team_logo_url: string | null;
-          last_home_team_name: string | null;
-          next_away_team_id: number | null;
-          next_away_team_logo_url: string | null;
-          next_away_team_name: string | null;
-          next_fixture_date: string | null;
-          next_fixture_id: number | null;
-          next_home_team_id: number | null;
-          next_home_team_logo_url: string | null;
-          next_home_team_name: string | null;
-          player_id: number;
-          player_name: string | null;
-          player_photo_url: string | null;
-          team_id: number | null;
-          team_logo_url: string | null;
-          team_name: string | null;
-        }[];
-      };
-      get_winai_dashboard_metrics: { Args: never; Returns: Json };
-      get_winai_bankroll_bets_page: {
-        Args: { cursor?: string; limit_count?: number };
-        Returns: Json;
-      };
-      get_winai_valuebets_page: {
-        Args: { cursor?: string; limit_count?: number; outcome_filter?: string };
-        Returns: Json;
-      };
-      get_winai_schedina_candidates: {
-        Args: { limit_count?: number };
-        Returns: Json;
-      };
+      norm_key_name: { Args: { input: string }; Returns: string };
+      norm_words: { Args: { input: string }; Returns: string };
+      normalize_entity_name: { Args: { p_text: string }; Returns: string };
       normalize_percentage: { Args: { p: number }; Returns: number };
       normalize_rating: { Args: { p: number }; Returns: number };
+      normalize_selection_label: { Args: { p_label: string }; Returns: string };
+      rebuild_all_stats: { Args: never; Returns: string };
+      rebuild_all_stats_for_league_season: {
+        Args: { p_league_id: number; p_season_id: number };
+        Returns: string;
+      };
+      rebuild_player_stats_for_league_season: {
+        Args: { p_league_id: number; p_season_id: number };
+        Returns: number;
+      };
+      rebuild_player_stats_for_player: {
+        Args: {
+          p_league_id: number;
+          p_player_id: number;
+          p_season_id: number;
+          p_team_id: number;
+        };
+        Returns: undefined;
+      };
+      rebuild_player_stats_per90_for_league_season: {
+        Args: { p_league_id: number; p_season_id: number };
+        Returns: number;
+      };
+      rebuild_player_stats_per90_for_player: {
+        Args: {
+          p_league_id: number;
+          p_player_id: number;
+          p_season_id: number;
+          p_team_id: number;
+        };
+        Returns: undefined;
+      };
+      rebuild_prediction_calibration_buckets: {
+        Args: never;
+        Returns: {
+          rows_inserted: number;
+        }[];
+      };
+      rebuild_prediction_calibration_buckets_for_model: {
+        Args: {
+          p_bucket_width: number;
+          p_lookback_days: number;
+          p_min_bucket_sample: number;
+          p_raw_model_version: string;
+        };
+        Returns: Json;
+      };
+      rebuild_prediction_calibration_buckets_for_model_v2: {
+        Args: {
+          p_bucket_width?: number;
+          p_build_market_default?: boolean;
+          p_lookback_days?: number;
+          p_min_bucket_sample_default?: number;
+          p_min_bucket_sample_fallback?: number;
+          p_min_bucket_sample_specific?: number;
+          p_raw_model_version: string;
+        };
+        Returns: Json;
+      };
+      rebuild_prediction_calibration_buckets_for_model_v3: {
+        Args: {
+          p_archive_previous?: boolean;
+          p_bucket_width?: number;
+          p_default_min_sample?: number;
+          p_lookback_days?: number;
+          p_min_bucket_sample?: number;
+          p_min_wins_losses?: number;
+          p_raw_model_version?: string;
+          p_reliability_full_sample?: number;
+        };
+        Returns: Json;
+      };
+      rebuild_team_stats_for_league_season: {
+        Args: { p_league_id: number; p_season_id: number };
+        Returns: number;
+      };
+      rebuild_team_stats_for_team: {
+        Args: { p_league_id: number; p_season_id: number; p_team_id: number };
+        Returns: undefined;
+      };
       recompute_player_aggregates_for_player_team: {
         Args: {
           p_league_id: number;
@@ -6388,13 +10105,86 @@ export type Database = {
         Args: { p_league_id: number; p_season_id: number; p_team_id: number };
         Returns: undefined;
       };
+      referee_results_by_league: {
+        Args: { league_id: number; season_id?: number };
+        Returns: {
+          away_win_count: number;
+          away_win_pct: number;
+          draw_count: number;
+          draw_pct: number;
+          home_win_count: number;
+          home_win_pct: number;
+          league_away_win_pct: number;
+          league_draw_pct: number;
+          league_home_win_pct: number;
+          league_total_matches: number;
+          matches_count: number;
+          referee_id: number;
+        }[];
+      };
+      referees_by_league: {
+        Args: { league_id: number; season_id?: number };
+        Returns: {
+          common_name: string;
+          country_id: number;
+          id: number;
+          referee_statistics: Json;
+        }[];
+      };
+      refresh_ai_stats_league_averages: { Args: never; Returns: Json };
+      refresh_ai_stats_opponent_role_allowed_cache: {
+        Args: never;
+        Returns: undefined;
+      };
+      refresh_ai_stats_shot_zone_caches: { Args: never; Returns: Json };
       refresh_player_per90_stats: { Args: never; Returns: undefined };
       refresh_player_stats_for_fixture: {
         Args: { p_fixture_id: number };
         Returns: undefined;
       };
+      refresh_player_stats_for_fixture_ctx: {
+        Args: { p_fixture_id: number; p_league_id: number; p_season_id: number };
+        Returns: undefined;
+      };
+      refresh_prediction_calibration_buckets: {
+        Args: never;
+        Returns: undefined;
+      };
+      refresh_referee_statistics_key: {
+        Args: { p_league_id: number; p_referee_id: number; p_season_id: number };
+        Returns: undefined;
+      };
+      refresh_referee_stats_for_fixture: {
+        Args: { p_fixture_id: number };
+        Returns: undefined;
+      };
+      refresh_referee_team_statistics_key: {
+        Args: {
+          p_league_id: number;
+          p_referee_id: number;
+          p_season_id: number;
+          p_team_id: number;
+        };
+        Returns: undefined;
+      };
+      refresh_standings_for_context: {
+        Args: {
+          p_form_matches?: number;
+          p_league_id: number;
+          p_season_id: number;
+        };
+        Returns: undefined;
+      };
       refresh_standings_for_fixture: {
         Args: { p_fixture_id: number; p_form_matches?: number };
+        Returns: undefined;
+      };
+      refresh_team_away_goals_stats: {
+        Args: { p_league_id: number; p_season_id: number; p_team_id: number };
+        Returns: undefined;
+      };
+      refresh_team_goal_split_for_team: {
+        Args: { p_league_id: number; p_season_id: number; p_team_id: number };
         Returns: undefined;
       };
       refresh_team_stats_for_fixture: {
@@ -6405,6 +10195,62 @@ export type Database = {
         Args: { p_fixture_id: number };
         Returns: undefined;
       };
+      search_research_players: {
+        Args: {
+          avg_threshold?: number;
+          category?: string;
+          league_id: number;
+          limit_count?: number;
+          min_matches?: number;
+          min_no_event_matches?: number;
+          position_type_id?: number;
+          season_id?: number;
+        };
+        Returns: {
+          category_avg: number;
+          delay_matches: number;
+          delay_minutes: number;
+          last_away_team_id: number;
+          last_away_team_logo_url: string;
+          last_away_team_name: string;
+          last_fixture_date: string;
+          last_fixture_id: number;
+          last_home_team_id: number;
+          last_home_team_logo_url: string;
+          last_home_team_name: string;
+          next_away_team_id: number;
+          next_away_team_logo_url: string;
+          next_away_team_name: string;
+          next_fixture_date: string;
+          next_fixture_id: number;
+          next_home_team_id: number;
+          next_home_team_logo_url: string;
+          next_home_team_name: string;
+          player_id: number;
+          player_name: string;
+          player_photo_url: string;
+          team_id: number;
+          team_logo_url: string;
+          team_name: string;
+        }[];
+      };
+      settle_prediction_emissions_for_fixture: {
+        Args: { p_fixture_id: number };
+        Returns: Json;
+      };
+      show_limit: { Args: never; Returns: number };
+      show_trgm: { Args: { '': string }; Returns: string[] };
+      sync_fixture_complete: {
+        Args: {
+          p_events: Json;
+          p_fixture: Json;
+          p_lineups: Json;
+          p_match_statistics: Json;
+          p_player_stats: Json;
+          p_workflow_name?: string;
+        };
+        Returns: Json;
+      };
       sync_fixture_formation: {
         Args: { p_fixture_id: number; p_team_id: number };
         Returns: undefined;
@@ -6413,6 +10259,22 @@ export type Database = {
         Args: { p_fixture_id: number; p_rows: Json };
         Returns: undefined;
       };
+      sync_prediction_ai_settlement_from_emissions: {
+        Args: { p_fixture_id?: number };
+        Returns: number;
+      };
+      sync_team_players: {
+        Args: { p_rows: Json; p_team_id: number };
+        Returns: {
+          detached_rows: number;
+          result_team_id: number;
+          upserted_rows: number;
+        }[];
+      };
+      try_bigint: { Args: { p_text: string }; Returns: number };
+      try_int: { Args: { p_text: string }; Returns: number };
+      try_numeric: { Args: { p_text: string }; Returns: number };
+      unaccent: { Args: { '': string }; Returns: string };
       update_referee_stats_from_fixture: {
         Args: { fixture_id: number };
         Returns: undefined;
@@ -6420,6 +10282,39 @@ export type Database = {
       update_team_stats_for_fixture: {
         Args: { p_fixture_id: number };
         Returns: undefined;
+      };
+      upsert_fixtures_batch: { Args: { p_rows: Json }; Returns: number };
+      upsert_jsonb_rows: {
+        Args: { p_conflict_cols: string[]; p_rows: Json; p_target: unknown };
+        Returns: number;
+      };
+      upsert_team_goal_split_columns: {
+        Args: {
+          p_league_id: number;
+          p_limit?: number;
+          p_scope: string;
+          p_season_id: number;
+          p_table_name: string;
+          p_team_id: number;
+        };
+        Returns: undefined;
+      };
+      winai_normalize_outcome: { Args: { raw_value: string }; Returns: string };
+      winai_prediction_basis_at: {
+        Args: { p_fallback?: string; p_fixture_id: number };
+        Returns: string;
+      };
+      winai_resolve_calibration_run_id: {
+        Args: { p_fallback?: string; p_fixture_id: number };
+        Returns: number;
+      };
+      winai_resolve_kelly_fraction: {
+        Args: { p_odd: number; p_probability: number };
+        Returns: number;
+      };
+      winai_resolve_model_probability: {
+        Args: { p_edge?: number; p_expected_value?: number; p_odd: number };
+        Returns: number;
       };
     };
     Enums: {

@@ -395,10 +395,10 @@ export async function getLeagueMatchday(
   const dayWindow = resolveLocalDayWindow(opt?.nowISO);
   const params = {
     p_league_id: leagueIdNum,
-    p_selected_round: opt?.selectedRound?.trim() ? opt.selectedRound.trim() : null,
-    p_window_start: dayWindow?.startISO ?? null,
-    p_window_end: dayWindow?.nextStartISO ?? null,
-    p_season_id: seasonIdNum,
+    p_selected_round: opt?.selectedRound?.trim() ? opt.selectedRound.trim() : undefined,
+    p_window_start: dayWindow?.startISO ?? undefined,
+    p_window_end: dayWindow?.nextStartISO ?? undefined,
+    p_season_id: seasonIdNum ?? undefined,
     p_mode: mode,
   };
 

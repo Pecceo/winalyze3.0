@@ -150,7 +150,7 @@ describe('searchResearchPlayers', () => {
 
     expect(supabase.rpc).toHaveBeenCalledWith('search_research_players', {
       league_id: 99,
-      season_id: null,
+      season_id: undefined,
       position_type_id: 25,
       category: 'inceppato',
       min_matches: 1,

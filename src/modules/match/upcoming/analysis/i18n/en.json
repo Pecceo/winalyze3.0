@@ -51,6 +51,10 @@
     "effettuati": "For",
     "subiti": "Against"
   },
+  "summary": {
+    "lowSample": "few matches",
+    "leagueAvg": "League avg"
+  },
   "empty": {
     "message": "No matches found with these filters. Try changing mode/stat or disabling Home/Away.",
     "reset": "Reset filters"

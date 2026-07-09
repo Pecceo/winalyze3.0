@@ -82,7 +82,7 @@ export function FormTrend({
           const pct = rating && rating > 0 ? clamp(rating / 10, 0.08, 1) : 0.05;
           const barColor =
             rating && rating > 0 ? getRatingTierColor(rating, palette) : theme.colors.borderStrong;
-          const outcome = getMatchOutcome(match, teamId);
+          const outcome = getMatchOutcome(match, match.player_team_id ?? teamId);
           return (
             <Pressable
               key={match.id}

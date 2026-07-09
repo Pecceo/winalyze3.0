@@ -10,7 +10,7 @@ Cosa include:
 - Screen pronta: `IdealFormationsTabScreen`.
 - Hook: `useIdealFormation(teamId, competitionScope?)` basato su TanStack Query.
 - Service: `getIdealFormation(teamId, competitionScope?, signal?)` con RPC Supabase, timeout, validazione Zod e tracking.
-- Componenti UI: `FormationField` (pitch), `PlayerDot` (foto + anello + numero/capitano), `FormationSkeleton` (in `LoadingState`); gli stati error/empty arrivano da `@/shared/ui/states`.
+- Componenti UI: `FormationField` (pitch), `PlayerDot` (foto + anello + capitano), `FormationSkeleton` (in `LoadingState`); gli stati error/empty arrivano da `@/shared/ui/states`.
 - Utils: `utils/color.ts` (`withAlpha`), `utils/line.ts` (reparto + colore), parsing coordinate `row:col` e firma formazione (`formation.ts`).
 
 Riferimenti principali:
@@ -172,7 +172,7 @@ Riferimenti:
 ### `components/`
 
 - `FormationField`: **pitch scuro on-brand** (tint verde + righe falciate + marcature), token-only via `withAlpha`
-- `PlayerDot`: dot con **foto** + **anello colore reparto** (`accentColor`) + **numero badge**/capitano + nome; a11y + navigazione `router.push('/player/:id')`
+- `PlayerDot`: dot con **foto** + **anello colore reparto** (`accentColor`) + capitano + nome; a11y + navigazione `router.push('/player/:id')`
 - `FormationSkeleton` (in `LoadingState`): placeholder (layout 4-4-2) allineato al pitch
 - stati error/empty: `AppErrorState`/`AppEmptyState` da `@/shared/ui/states`
 
@@ -282,7 +282,7 @@ Nella cartella `./__tests__/` esistono test per:
 | `./utils/color.ts`                       | `withAlpha` per fill/border traslucidi          |
 | `./utils/line.ts`                        | Reparto da riga + colore (GK/DEF/MID/ATT)       |
 | `./components/FormationField.tsx`        | Pitch scuro: righe falciate + marcature         |
-| `./components/PlayerDot.tsx`             | Dot foto + anello reparto + numero + a11y/nav   |
+| `./components/PlayerDot.tsx`             | Dot foto + anello reparto + a11y/nav            |
 | `./components/LoadingState.tsx`          | Skeleton UI                                     |
 | `./i18n/register.ts`                     | Registrazione bundle i18n locale                |
 | `./constants/query.ts`                   | stale/gc/timeout                                |

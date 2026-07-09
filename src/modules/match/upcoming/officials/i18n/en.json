@@ -14,6 +14,15 @@
   "disabled": "Feature temporarily disabled",
   "empty": "Data not available for this match",
   "noFormation": "Lineup not available",
+  "status": {
+    "official": "Official lineup",
+    "probable": "Probable lineup",
+    "estimated": "Estimated lineup",
+    "kickoffLabel": "Kickoff in",
+    "estimatedHint": "Estimated XI: injuries and suspensions accounted for",
+    "substituted": "substituted",
+    "out": "unavailable"
+  },
   "unavailable": {
     "title": "Unavailable",
     "countTitle": "Unavailable",

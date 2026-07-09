@@ -1,11 +1,10 @@
 // File: src/modules/match/completed/events/components/EventRow.tsx
 // Descrizione: Riga evento (timeline) per la lista eventi di un match completato.
 // Responsabilità: Nodo-minuto sulla spina centrale, chip colorato per tipo, nodo-punteggio ai gol,
-// frecce entra/esce per i cambi e blocco VAR centrato; allineamento casa (sx) / trasferta (dx).
+// blocco cambi e blocco VAR centrato; allineamento casa (sx) / trasferta (dx).
 // Utilizzo: Renderizzata dalla MatchEventsTabScreen all'interno della lista eventi.
 
 // Import librerie di base
-import { ArrowDown, ArrowUp } from 'lucide-react-native';
 import React, { memo, useMemo } from 'react';
 import { Text, View } from 'react-native';
 
@@ -17,6 +16,7 @@ import { me } from '../i18n/register';
 import type { RawEvent } from '../types';
 import {
   EVENT_TYPE,
+  GOAL_EVENT_TYPES,
   formatEventMinuteLabel,
   isHomeTeamEvent,
   isPenaltyShootoutEvent,
@@ -63,10 +63,11 @@ interface Props {
   event: RawEvent;
   homeTeamId: string | number;
   nextEvent?: RawEvent | null;
+  previousEvent?: RawEvent | null;
   score?: { home: number; away: number } | null;
 }
 
-function Row({ event, homeTeamId, nextEvent, score = null }: Props) {
+function Row({ event, homeTeamId, nextEvent, previousEvent, score = null }: Props) {
   const theme = useAppTheme();
   const isVar = event.type?.id === EVENT_TYPE.VAR;
   const isRealSub = event.type?.id === EVENT_TYPE.SUBSTITUTION;
@@ -102,6 +103,24 @@ function Row({ event, homeTeamId, nextEvent, score = null }: Props) {
     const diff = nextMinute - currentMinute;
     return diff >= 0 && diff <= 6;
   })();
+  const previousGoalReview = (() => {
+    if (!isVar || !previousEvent || !GOAL_EVENT_TYPES.has(previousEvent.type?.id ?? -1)) {
+      return null;
+    }
+    const currentMinute = toMinuteNumber(event.minute);
+    const previousMinute = toMinuteNumber(previousEvent.minute);
+    if (currentMinute === null || previousMinute === null) return null;
+    const diff = currentMinute - previousMinute;
+    if (diff < 0 || diff > 5) return null;
+
+    const reviewedPlayer = previousEvent.player?.display_name
+      ? formatPlayerName(previousEvent.player.display_name)
+      : (previousEvent.player?.name ?? null);
+
+    return me('var.previous_goal_review', 'Revisione VAR sul gol di {{player}}', {
+      player: reviewedPlayer || String(previousEvent.player_id ?? 'N/D'),
+    });
+  })();
   const penaltyParticipant =
     event.participant?.name?.trim() ?? String(event.participant_id ?? 'N/D');
   const varPlayerLabel = playerName || String(event.player_id ?? 'N/D');
@@ -128,7 +147,7 @@ function Row({ event, homeTeamId, nextEvent, score = null }: Props) {
             ? me('var.penalty_assigned', 'Rigore assegnato per {{team}}', {
                 team: penaltyParticipant,
               })
-            : null;
+            : previousGoalReview;
   const varTitle = event.type?.name?.trim() || 'VAR';
 
   if (isVar) {
@@ -165,7 +184,6 @@ function Row({ event, homeTeamId, nextEvent, score = null }: Props) {
       {isRealSub ? (
         <>
           <View style={styles.subLine}>
-            <ArrowUp size={12} color={theme.colors.accent} />
             <Text
               style={[styles.name, isHome ? styles.textRight : styles.textLeft]}
               numberOfLines={1}
@@ -176,7 +194,6 @@ function Row({ event, homeTeamId, nextEvent, score = null }: Props) {
           </View>
           {relatedPlayerName ? (
             <View style={styles.subLine}>
-              <ArrowDown size={12} color={theme.colors.danger} />
               <Text
                 style={[styles.related, isHome ? styles.textRight : styles.textLeft]}
                 numberOfLines={1}

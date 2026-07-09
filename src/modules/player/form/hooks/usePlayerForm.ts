@@ -28,7 +28,6 @@ export function usePlayerForm({
 }) {
   const scopeKey = competitionScope?.cacheKey ?? 'all:none';
   const hasPlayer = playerId !== null && playerId !== undefined && playerId !== '';
-  const hasTeam = teamId !== null && teamId !== undefined && teamId !== '';
   const q = useQuery<TPlayerFormMatch[], Error>({
     queryKey: queryKeys.player.form.matches(playerId, teamId ?? null, scopeKey, limitCount ?? null),
     queryFn: async (ctx: unknown) => {
@@ -47,7 +46,7 @@ export function usePlayerForm({
     // Retry leggero per robustezza su reti instabili
     retry: 1,
     retryDelay: 1000,
-    enabled: enabled && hasPlayer && hasTeam,
+    enabled: enabled && hasPlayer,
     refetchOnWindowFocus: false,
     refetchOnReconnect: true,
     // Ordina i match per data decrescente e filtra alle ultime N settimane se richiesto

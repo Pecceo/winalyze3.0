@@ -1,5 +1,6 @@
 /* eslint-disable react-native/no-raw-text, react-native/no-unused-styles */
-import React, { startTransition, useCallback, useMemo, useState } from 'react';
+import { useFocusEffect, useLocalSearchParams } from 'expo-router';
+import React, { startTransition, useCallback, useMemo, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -23,15 +24,35 @@ import {
   useWinAiValuebetsPage,
 } from '../hooks';
 import { hw, registerHomepageWinAiI18n } from '../i18n/register';
+import { consumeWinAiValuebetsReturn } from '../services/navigationState';
 import type { WinAiDashboardMetrics } from '../services/schemas';
 
 const SAFE_AREA_STYLE = { flex: 1 } as const;
+const VALUEBETS_RETURN_KEY = 'winai-valuebets';
+
+type WinAiRouteParams = {
+  returnTo?: string | string[];
+  view?: string | string[];
+};
+
+function readParam(value?: string | string[]): string | null {
+  if (Array.isArray(value)) return value[0] ?? null;
+  return value ?? null;
+}
 
 export function WinAiScreen(): React.ReactElement {
   registerHomepageWinAiI18n();
   const theme = useAppTheme();
+  const params = useLocalSearchParams<WinAiRouteParams>();
+  const hasValuebetsRouteIntent =
+    readParam(params.view) === 'valuebets' || readParam(params.returnTo) === VALUEBETS_RETURN_KEY;
+  const [shouldRestoreOnMount] = useState(
+    () => hasValuebetsRouteIntent || consumeWinAiValuebetsReturn(),
+  );
   const [activeTab, setActiveTab] = useState<WinAiWorkspaceTab>('valuebets');
   const [resolvedMetrics, setResolvedMetrics] = useState<WinAiDashboardMetrics | null>(null);
+  const focusRestoreAppliedRef = useRef(false);
+  const restoreFetchStartedRef = useRef(false);
 
   const dashboard = useWinAiDashboardMetrics();
   const valuebets = useWinAiValuebetsPage();
@@ -65,7 +86,33 @@ export function WinAiScreen(): React.ReactElement {
     return null;
   }, [bankrollBets, dashboard, schedina, valuebets]);
 
-  const search = useWinAiSearchExperience({ onSearch: runSearch });
+  const search = useWinAiSearchExperience({
+    initialPhase: shouldRestoreOnMount ? 'ready' : 'idle',
+    onSearch: runSearch,
+  });
+
+  const restoreValuebets = useCallback(() => {
+    startTransition(() => setActiveTab('valuebets'));
+    search.restoreReady();
+
+    if (!restoreFetchStartedRef.current && !valuebets.hasSearched) {
+      restoreFetchStartedRef.current = true;
+      void runSearch();
+    }
+  }, [runSearch, search.restoreReady, valuebets.hasSearched]);
+
+  useFocusEffect(
+    useCallback(() => {
+      const hasReturnFlag = consumeWinAiValuebetsReturn();
+      const shouldRestore = shouldRestoreOnMount || hasValuebetsRouteIntent || hasReturnFlag;
+
+      if (shouldRestore && (hasReturnFlag || !focusRestoreAppliedRef.current)) {
+        focusRestoreAppliedRef.current = true;
+        restoreValuebets();
+      }
+      return undefined;
+    }, [hasValuebetsRouteIntent, restoreValuebets, shouldRestoreOnMount]),
+  );
   const metrics = useMemo(() => {
     if (resolvedMetrics) return resolvedMetrics;
     if (dashboard.data) return dashboard.data;

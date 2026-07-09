@@ -8,6 +8,7 @@ import { track, type EventName } from '@/core/analytics';
 import { logger } from '@/core/logger/logger';
 import { getSupabaseClient, mapSupabaseError, type SupabaseClientType } from '@/core/supabase';
 import {
+  buildTeamScopePairsPayload,
   getCompetitionLeagueIds,
   type TeamCompetitionScope,
 } from '@/modules/team/common/competitionScope';
@@ -55,11 +56,27 @@ function buildShotHeatmapRpcArgs(
   return {
     p_team_id: teamId,
     p_scope_mode: competitionScope?.mode ?? 'all',
-    p_league_ids: competitionScope?.mode === 'all' && leagueIds.length > 0 ? leagueIds : null,
-    p_single_league_id: toPositiveInteger(singlePair?.leagueId) ?? null,
-    p_single_season_id: toPositiveInteger(singlePair?.seasonId) ?? null,
+    p_league_ids: competitionScope?.mode === 'all' && leagueIds.length > 0 ? leagueIds : undefined,
+    p_single_league_id: toPositiveInteger(singlePair?.leagueId) ?? undefined,
+    p_single_season_id: toPositiveInteger(singlePair?.seasonId) ?? undefined,
     p_direction: mode,
   };
+}
+
+async function runShotHeatmapRpc(
+  supabaseClient: SupabaseClientType,
+  teamId: number,
+  competitionScope: TeamCompetitionScope | undefined,
+  mode: ShotHeatmapMode,
+  signal?: AbortSignal,
+) {
+  let request = supabaseClient.rpc(
+    'get_team_shot_heatmap_coordinates',
+    buildShotHeatmapRpcArgs(teamId, competitionScope, mode),
+  ) as RpcRequest<RpcResponse>;
+
+  request = attachAbortSignal(request, signal);
+  return request;
 }
 
 export async function getShotCoordinates(
@@ -84,13 +101,38 @@ export async function getShotCoordinates(
       return [];
     }
 
-    let request = supabaseClient.rpc(
-      'get_team_shot_heatmap_coordinates',
-      buildShotHeatmapRpcArgs(teamIdNum, competitionScope, heatmapMode),
-    ) as RpcRequest<RpcResponse>;
-
-    request = attachAbortSignal(request, signal);
-    const { data, error } = await request;
+    const scopedPairs =
+      competitionScope?.mode === 'all' ? buildTeamScopePairsPayload(competitionScope) : null;
+    const responses =
+      scopedPairs && scopedPairs.length > 0
+        ? await Promise.all(
+            scopedPairs.map((pair) =>
+              runShotHeatmapRpc(
+                supabaseClient,
+                teamIdNum,
+                {
+                  mode: 'single',
+                  pairs: [{ leagueId: pair.league_id, seasonId: pair.season_id }],
+                  cacheKey: `single:${pair.league_id}:${pair.season_id}`,
+                },
+                heatmapMode,
+                signal,
+              ),
+            ),
+          )
+        : [
+            await runShotHeatmapRpc(
+              supabaseClient,
+              teamIdNum,
+              competitionScope,
+              heatmapMode,
+              signal,
+            ),
+          ];
+    const error = responses.find((response) => response.error)?.error ?? null;
+    const data = responses.flatMap((response) =>
+      Array.isArray(response.data) ? response.data : [],
+    );
 
     if (error) {
       const mapped = mapSupabaseError(error);

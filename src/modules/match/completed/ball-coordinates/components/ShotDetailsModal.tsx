@@ -1,21 +1,15 @@
 // File: src/modules/match/completed/ball-coordinates/components/ShotDetailsModal.tsx
-// Descrizione: Overlay stile modal con dettagli del tiro selezionato (esito, minuto, giocatore, squadra, ecc.).
-// Responsabilità: Visualizzare informazioni arricchite del tiro e fornire azione di chiusura.
-// Utilizzo: Componente presentazionale usato da MatchBallCoordinatesTabScreen.
+// Descrizione: Modale dettaglio del tiro selezionato (esito, minuto, xG/xGOT, situazione, corpo, placement).
+// Utilizzo: Aperta al tap su un pallino nella mappa/porta.
 
-// Import librerie di base
-import { BlurView } from 'expo-blur';
-import { Image } from 'expo-image';
-import React, { useEffect, useMemo, useRef } from 'react';
-import { AccessibilityInfo, findNodeHandle, Modal, Pressable, Text, View } from 'react-native';
+import React, { useMemo } from 'react';
+import { Modal, Pressable, Text, View } from 'react-native';
 
 import { useAppTheme } from '@/core/theme';
-import { GOAL_ICON } from '@/shared/assets/images';
 
-// Import componenti/moduli interni
 import { bc } from '../i18n/register';
 import type { BallCoordinateShot } from '../types';
-import { mapShotDetails } from '../utils/shots';
+import { formatXg, mapShotDetails } from '../utils/shots';
 
 type Props = {
   visible: boolean;
@@ -24,245 +18,149 @@ type Props = {
   onAfterCloseFocus?: () => void;
 };
 
-// Nome e ruolo: ShotDetailsModal — pannello overlay per i dettagli di un tiro.
-// Quando viene usata: dopo selezione di un marker nel campo.
-// Note tecniche: no RN Modal per evitare stubs in typecheck; overlay View full-screen.
 export function ShotDetailsModal({ visible, shot, onClose, onAfterCloseFocus }: Props) {
   const theme = useAppTheme();
-  const overlayColor = useMemo(() => `${theme.colors.black}4D`, [theme.colors.black]);
-
-  // A11y: porta il focus sul titolo della modal all'apertura
-  const titleRef = useRef<Text | null>(null);
-
-  useEffect(() => {
-    const handle = findNodeHandle?.(titleRef.current);
-    if (handle !== null && handle !== undefined) {
-      setTimeout(() => AccessibilityInfo?.setAccessibilityFocus?.(handle), 0);
-    }
-  }, []);
-
-  const handleClose = () => {
-    onClose();
-    if (onAfterCloseFocus) {
-      // Usiamo un piccolo delay per dare tempo allo screen di aggiornare lo stato
-      setTimeout(() => {
-        onAfterCloseFocus();
-      }, 30);
-    }
-  };
-
-  if (!visible) return null;
-
   const enriched = useMemo(() => mapShotDetails(shot ?? null, theme), [shot, theme]);
-  if (!enriched) return null;
-  const { color, icon, labels } = enriched;
-  const safeNumber = (value: number | null | undefined) =>
-    typeof value === 'number' && Number.isFinite(value) ? value : null;
-  const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
-  const goalX = safeNumber(enriched.goalmouthcoordinates_x);
-  const goalY = safeNumber(enriched.goalmouthcoordinates_y);
-  const goalZ = safeNumber(enriched.goalmouthcoordinates_z);
-  const hasGoalCoords = goalX !== null && goalY !== null;
-  const normalizedX = goalX !== null ? clamp(goalX, 0, 100) : null;
-  const normalizedY = goalY !== null ? clamp(goalY, 0, 100) : null;
-  const normalizedZ = goalZ !== null ? clamp(goalZ, 0, 100) : null;
-  const dotSize = normalizedZ !== null ? Math.round(8 + (normalizedZ / 100) * 6) : 10;
   const styles = useMemo(
     () =>
       ({
         backdrop: {
           alignItems: 'center',
-          backgroundColor: overlayColor,
-          bottom: 0,
+          backgroundColor: 'rgba(0,0,0,0.6)',
+          flex: 1,
           justifyContent: 'center',
-          left: 0,
-          position: 'absolute',
-          right: 0,
-          top: 0,
-        },
-        blur: {
-          bottom: 0,
-          left: 0,
-          position: 'absolute',
-          right: 0,
-          top: 0,
+          padding: theme.spacing.xl,
         },
         card: {
-          backgroundColor: 'rgba(0, 0, 0, 0.6)',
-          borderRadius: theme.radius.lg,
-          height: '46%',
-          margin: theme.spacing.sm,
-          maxWidth: 320,
-          padding: theme.spacing.sm,
-          width: '70%',
+          backgroundColor: theme.colors.surfaceElevated,
+          borderColor: theme.colors.border,
+          borderRadius: theme.borderRadii.lg,
+          borderWidth: 1,
+          maxWidth: 360,
+          padding: theme.spacing.lg,
+          width: '100%',
         },
-        closeButton: {
-          alignItems: 'center',
-          height: theme.spacing['4xl'],
-          justifyContent: 'center',
-          position: 'absolute',
-          right: -theme.spacing['2xl'],
-          top: -theme.spacing['2xl'],
-          width: theme.spacing['4xl'],
-        },
+        close: { padding: theme.spacing.xs },
         closeText: {
-          color: theme.colors.white,
-          fontFamily: theme.textVariants.label.fontFamily,
-          fontSize: Math.max(theme.fontSizes.xl ?? theme.fontSizes.md * 2, theme.fontSizes.md * 2),
+          color: theme.colors.textMuted,
+          fontFamily: theme.fonts.bold,
+          fontSize: theme.fontSizes.lg,
         },
+        dot: { borderRadius: 6, height: 12, width: 12 },
         header: {
           alignItems: 'center',
           flexDirection: 'row',
-          justifyContent: 'center',
-          marginBottom: theme.spacing.xl,
-          paddingRight: theme.spacing.lg,
+          gap: theme.spacing.sm,
+          marginBottom: theme.spacing.md,
         },
         headerText: {
           color: theme.colors.textPrimary,
+          flex: 1,
           fontFamily: theme.fonts.bold,
           fontSize: theme.fontSizes.lg,
-          fontWeight: '800',
         },
-        goalBall: {
-          height: dotSize,
-          position: 'absolute',
-          width: dotSize,
+        player: {
+          color: theme.colors.textPrimary,
+          fontFamily: theme.fonts.semibold,
+          fontSize: theme.fontSizes.md,
         },
-        goalFrame: {
-          borderColor: theme.colors.borderStrong,
-          borderRadius: theme.radius.xs,
-          borderWidth: 2,
-          bottom: '10%',
-          left: '10%',
-          position: 'absolute',
-          right: '10%',
-          top: '10%',
-        },
-        goalSection: {
+        row: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 5 },
+        rowKey: { color: theme.colors.textMuted, fontSize: theme.fontSizes.sm },
+        rowValue: { color: theme.colors.textPrimary, fontSize: theme.fontSizes.sm },
+        statCell: {
           alignItems: 'center',
-          marginBottom: theme.spacing.md,
+          backgroundColor: theme.colors.surfaceAlt,
+          borderRadius: theme.borderRadii.sm,
+          flex: 1,
+          gap: 2,
+          paddingVertical: theme.spacing.sm,
         },
-        goalTitle: {
+        statLabel: {
           color: theme.colors.textMuted,
-          fontFamily: theme.textVariants.body.fontFamily,
-          fontSize: Math.max(theme.fontSizes.xs, 11),
-          marginBottom: theme.spacing.xs,
+          fontSize: theme.fontSizes.xs,
+          letterSpacing: 0.4,
+          textTransform: 'uppercase',
         },
-        goalView: {
-          backgroundColor: 'rgba(255, 255, 255, 0.05)',
-          borderColor: theme.colors.borderStrong,
-          borderRadius: theme.radius.sm,
-          borderWidth: 1,
-          overflow: 'hidden',
-          position: 'relative',
-          width: '100%',
-          aspectRatio: 3 / 2,
+        statRow: {
+          flexDirection: 'row',
+          gap: theme.spacing.sm,
+          marginBottom: theme.spacing.sm,
+          marginTop: theme.spacing.xs,
         },
-        row: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 },
-        rowKey: { color: theme.colors.textMuted },
-        rowValue: { color: theme.colors.textPrimary },
+        statValue: {
+          color: theme.colors.textPrimary,
+          fontFamily: theme.fonts.bold,
+          fontSize: theme.fontSizes.lg,
+        },
+        team: {
+          color: theme.colors.textSecondary,
+          fontSize: theme.fontSizes.sm,
+          marginBottom: theme.spacing.sm,
+        },
       }) as const,
-    [color, dotSize, overlayColor, theme],
+    [theme],
   );
 
+  const handleClose = () => {
+    onClose();
+    if (onAfterCloseFocus) setTimeout(onAfterCloseFocus, 30);
+  };
+
+  if (!visible || !enriched) return null;
+
+  const rows: Array<{ key: string; value: string | null }> = [
+    { key: bc('modal.situation', 'Situazione'), value: enriched.labels.situation },
+    { key: bc('modal.bodyPart', 'Parte del corpo'), value: enriched.labels.bodyPart },
+    { key: bc('modal.placement', 'Placement'), value: enriched.labels.placement },
+  ];
+
   return (
-    <Modal animationType="fade" transparent visible>
+    <Modal animationType="fade" transparent visible onRequestClose={handleClose}>
       <Pressable
         accessibilityRole="button"
         onPress={handleClose}
         style={styles.backdrop}
         testID="backdrop"
       >
-        <BlurView intensity={25} tint="dark" style={styles.blur} />
-        <Pressable style={styles.card} onPress={() => undefined} testID="shot-details-card">
-          <View>
-            <View style={styles.header}>
-              <Text
-                ref={titleRef}
-                allowFontScaling
-                maxFontSizeMultiplier={2}
-                style={[styles.headerText, { color }]}
-              >
-                {icon} {labels.outcome}
-              </Text>
-            </View>
-            <View style={styles.goalSection}>
-              <Text allowFontScaling maxFontSizeMultiplier={2} style={styles.goalTitle}>
-                {bc('modal.goalMouth', 'Porta')}
-              </Text>
-              <View style={styles.goalView}>
-                <View style={styles.goalFrame}>
-                  {hasGoalCoords && normalizedX !== null && normalizedY !== null ? (
-                    <Image
-                      source={GOAL_ICON}
-                      style={[
-                        styles.goalBall,
-                        {
-                          left: `${normalizedX}%`,
-                          top: `${100 - normalizedY}%`,
-                          transform: [{ translateX: -dotSize / 2 }, { translateY: -dotSize / 2 }],
-                        },
-                      ]}
-                    />
-                  ) : null}
-                </View>
-              </View>
-            </View>
+        <Pressable onPress={() => undefined} style={styles.card} testID="shot-details-card">
+          <View style={styles.header}>
+            <View style={[styles.dot, { backgroundColor: enriched.color }]} />
+            <Text style={styles.headerText}>{enriched.labels.outcome}</Text>
             <Pressable
-              accessibilityRole="button"
               accessibilityLabel={bc('modal.close', 'Chiudi')}
               onPress={handleClose}
-              style={styles.closeButton}
+              style={styles.close}
             >
               <Text style={styles.closeText}>×</Text>
             </Pressable>
-            <View>
-              <View style={styles.row}>
-                <Text allowFontScaling maxFontSizeMultiplier={2} style={styles.rowKey}>
-                  {bc('modal.player')}
-                </Text>
-                <Text allowFontScaling maxFontSizeMultiplier={2} style={styles.rowValue}>
-                  {enriched.player?.display_name ?? bc('unknown', 'Sconosciuto')}
-                </Text>
-              </View>
-              <View style={styles.row}>
-                <Text allowFontScaling maxFontSizeMultiplier={2} style={styles.rowKey}>
-                  {bc('modal.team')}
-                </Text>
-                <Text allowFontScaling maxFontSizeMultiplier={2} style={styles.rowValue}>
-                  {enriched.team?.name ?? bc('unknown', 'Sconosciuto')}
-                </Text>
-              </View>
-              <View style={styles.row}>
-                <Text allowFontScaling maxFontSizeMultiplier={2} style={styles.rowKey}>
-                  {bc('modal.minute')}
-                </Text>
-                <Text allowFontScaling maxFontSizeMultiplier={2} style={styles.rowValue}>
-                  {String(enriched.time ?? '—')}′
-                </Text>
-              </View>
-              {labels.situation ? (
-                <View style={styles.row}>
-                  <Text allowFontScaling maxFontSizeMultiplier={2} style={styles.rowKey}>
-                    {bc('modal.situation')}
-                  </Text>
-                  <Text allowFontScaling maxFontSizeMultiplier={2} style={styles.rowValue}>
-                    {labels.situation}
-                  </Text>
-                </View>
-              ) : null}
-              {labels.bodyPart ? (
-                <View style={styles.row}>
-                  <Text allowFontScaling maxFontSizeMultiplier={2} style={styles.rowKey}>
-                    {bc('modal.bodyPart')}
-                  </Text>
-                  <Text allowFontScaling maxFontSizeMultiplier={2} style={styles.rowValue}>
-                    {labels.bodyPart}
-                  </Text>
-                </View>
-              ) : null}
+          </View>
+
+          <Text numberOfLines={1} style={styles.player}>
+            {enriched.player?.display_name ?? bc('unknown', 'Sconosciuto')}
+          </Text>
+          <Text numberOfLines={1} style={styles.team}>
+            {enriched.team?.name ?? bc('unknown', 'Sconosciuto')} · {String(enriched.time ?? '—')}′
+          </Text>
+
+          <View style={styles.statRow}>
+            <View style={styles.statCell}>
+              <Text style={styles.statLabel}>xG</Text>
+              <Text style={styles.statValue}>{formatXg(enriched.xg)}</Text>
+            </View>
+            <View style={styles.statCell}>
+              <Text style={styles.statLabel}>xGOT</Text>
+              <Text style={styles.statValue}>{formatXg(enriched.xgot)}</Text>
             </View>
           </View>
+
+          {rows
+            .filter((row) => Boolean(row.value))
+            .map((row) => (
+              <View key={row.key} style={styles.row}>
+                <Text style={styles.rowKey}>{row.key}</Text>
+                <Text style={styles.rowValue}>{row.value}</Text>
+              </View>
+            ))}
         </Pressable>
       </Pressable>
     </Modal>

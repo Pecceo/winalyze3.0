@@ -160,9 +160,20 @@ describe('getPlayerFormMatches', () => {
     expect(res[1]?.appearance.isRedCard).toBe(true);
   });
 
-  test('returns empty when teamId missing', async () => {
-    const res = await getPlayerFormMatches({ playerId: 123, teamId: null });
+  test('passes null teamId when current team is missing', async () => {
+    const client = createRpcClient({ data: [], error: null });
+
+    const res = await getPlayerFormMatches({ playerId: 123, teamId: null, client });
+
     expect(res).toEqual([]);
+    expect(client.rpc).toHaveBeenCalledWith('get_player_form_matches', {
+      p_player_id: 123,
+      p_team_id: null,
+      p_league_ids: null,
+      p_season_id: null,
+      p_limit_count: null,
+      p_scope_pairs: null,
+    });
   });
 
   test('returns empty and logs empty on no rpc rows', async () => {

@@ -7,7 +7,10 @@ import type { TPlayerFormMatch } from '../services/schemas';
 export type MatchOutcome = 'win' | 'draw' | 'loss';
 
 export function getMatchOutcome(
-  match: Pick<TPlayerFormMatch, 'status' | 'score_home' | 'score_away' | 'home_team_id'>,
+  match: Pick<
+    TPlayerFormMatch,
+    'status' | 'score_home' | 'score_away' | 'home_team_id' | 'away_team_id'
+  >,
   teamId: string | number,
 ): MatchOutcome | null {
   if (match.status !== 'FT') return null;
@@ -15,7 +18,11 @@ export function getMatchOutcome(
   const away = match.score_away;
   if (typeof home !== 'number' || typeof away !== 'number') return null;
 
-  const isHome = match.home_team_id === Number(teamId);
+  const teamIdNum = Number(teamId);
+  const isHome = match.home_team_id === teamIdNum;
+  const isAway = match.away_team_id === teamIdNum;
+  if (!isHome && !isAway) return null;
+
   const teamGoals = isHome ? home : away;
   const opponentGoals = isHome ? away : home;
 

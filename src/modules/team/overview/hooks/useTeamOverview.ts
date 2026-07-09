@@ -7,10 +7,17 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
-import type { TeamCompetitionScope } from '@/modules/team/common/competitionScope';
+import {
+  hasExplicitSeasonScope,
+  type TeamCompetitionScope,
+} from '@/modules/team/common/competitionScope';
 
 // Import componenti/moduli interni
 import { getNextMatch } from '../services/getNextMatch';
+import { getPerformanceHighlights } from '../services/getPerformanceHighlights';
+import { getTeamInsights } from '../services/getTeamInsights';
+import { getTeamLeaders } from '../services/getTeamLeaders';
+import { getTeamMatches } from '../services/getTeamMatches';
 import { getTeamOverview, type TeamOverviewData } from '../services/getTeamOverview';
 import { queryKeys } from '../services/queryKeys';
 import type { FixtureRow, FormSummary, PlayerLeader, PlayerLeaders } from '../types';
@@ -49,19 +56,48 @@ export function useTeamOverview(
 ) {
   const enabledTeam = Boolean(teamId);
   const enabledSingleCompetition = enabledTeam && competitionScope?.mode === 'single';
+  const useExactSeasonServices = hasExplicitSeasonScope(competitionScope);
   const scopeKey = competitionScope?.cacheKey ?? 'all:none';
   const recentMatchLimit = 5;
 
   const overviewQ = useQuery<TeamOverviewData>({
     queryKey: queryKeys.overview(teamId ?? 'none', scopeKey, recentMatchLimit),
-    queryFn: ({ signal }) =>
-      getTeamOverview({
+    queryFn: async ({ signal }) => {
+      if (useExactSeasonServices) {
+        const [recentMatches, leaders, insights, performanceHighlights] = await Promise.all([
+          getTeamMatches(String(teamId), competitionScope, recentMatchLimit),
+          getTeamLeaders(String(teamId), competitionScope),
+          getTeamInsights(String(teamId), teamName, competitionScope),
+          getPerformanceHighlights(String(teamId), competitionScope),
+        ]);
+
+        if (signal?.aborted) {
+          return {
+            recentMatches: [],
+            performanceHighlights: [],
+            leaders: [],
+            insights: [],
+            usedSeasonFallback: false,
+          };
+        }
+
+        return {
+          recentMatches,
+          performanceHighlights,
+          leaders,
+          insights,
+          usedSeasonFallback: false,
+        };
+      }
+
+      return getTeamOverview({
         teamId: String(teamId),
         teamName,
         competitionScope,
         recentMatchLimit,
         ...(signal ? { signal } : {}),
-      }),
+      });
+    },
     enabled: enabledTeam,
     staleTime: 60 * 1000, // 60s
     gcTime: 30 * 60 * 1000, // 30m
@@ -69,7 +105,7 @@ export function useTeamOverview(
 
   const nextMatchQ = useQuery<FixtureRow | null>({
     queryKey: queryKeys.nextMatch(teamId ?? 'none', scopeKey),
-    queryFn: () => getNextMatch(String(teamId)),
+    queryFn: () => getNextMatch(String(teamId), competitionScope),
     enabled: enabledTeam,
     staleTime: 60 * 1000, // 60s
     gcTime: 30 * 60 * 1000, // 30m

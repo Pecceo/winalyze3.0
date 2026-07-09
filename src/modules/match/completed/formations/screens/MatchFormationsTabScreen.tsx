@@ -49,7 +49,11 @@ export function MatchFormationsTabScreen({
   const styles = useMemo(
     () =>
       ({
-        container: { flexGrow: 1, paddingHorizontal: theme.spacing.sm },
+        container: {
+          flexGrow: 1,
+          paddingHorizontal: theme.spacing.sm,
+          paddingTop: theme.spacing.md,
+        },
         fieldLogo: {
           alignItems: 'center',
           position: 'absolute',

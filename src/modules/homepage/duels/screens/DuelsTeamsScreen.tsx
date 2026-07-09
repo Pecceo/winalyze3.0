@@ -61,10 +61,12 @@ export function DuelsTeamsScreen() {
     isLeaguesStep,
     flow.currentStep === STEP.HomeLeague ? 'home' : 'away',
   );
-  const activeLeagueId =
-    flow.currentStep === STEP.HomeTeam ? flow.homeLeague?.id : flow.awayLeague?.id;
+  const activeLeague = flow.currentStep === STEP.HomeTeam ? flow.homeLeague : flow.awayLeague;
+  const activeLeagueId = activeLeague?.id;
+  const activeSeasonId = activeLeague?.seasonId;
   const teamsQ = useTeamsByLeague(
     activeLeagueId,
+    activeSeasonId,
     (flow.currentStep === STEP.HomeTeam && !!flow.homeLeague) ||
       (flow.currentStep === STEP.AwayTeam && !!flow.awayLeague),
     flow.currentStep === STEP.HomeTeam ? 'home' : 'away',
@@ -311,18 +313,22 @@ export function DuelsTeamsScreen() {
     }
 
     const sameLeague = String(flow.homeLeague.id) === String(flow.awayLeague.id);
-    if (sameLeague) {
+    const sameSeason =
+      String(flow.homeLeague.seasonId ?? '') === String(flow.awayLeague.seasonId ?? '');
+    if (sameLeague && sameSeason) {
       const t0 = Date.now();
       logger.info(DUELS_SCOPE, 'resolver:start', {
         homeTeamId: flow.homeTeam.id,
         awayTeamId: flow.awayTeam.id,
         leagueId: flow.homeLeague.id,
+        seasonId: flow.homeLeague.seasonId ?? null,
       });
       try {
         const fixtureId = await resolveUpcomingFixtureId({
           homeTeamId: flow.homeTeam.id,
           awayTeamId: flow.awayTeam.id,
           leagueId: flow.homeLeague.id,
+          seasonId: flow.homeLeague.seasonId,
         });
         const ms = Date.now() - t0;
         if (fixtureId) {
@@ -343,12 +349,16 @@ export function DuelsTeamsScreen() {
       awayTeamId: flow.awayTeam.id,
       homeLeagueId: flow.homeLeague.id,
       awayLeagueId: flow.awayLeague.id,
+      homeSeasonId: flow.homeLeague.seasonId ?? null,
+      awaySeasonId: flow.awayLeague.seasonId ?? null,
     });
     logger.info(DUELS_SCOPE, 'nav:to:adhoc', {
       homeTeamId: flow.homeTeam.id,
       awayTeamId: flow.awayTeam.id,
       homeLeagueId: flow.homeLeague.id,
       awayLeagueId: flow.awayLeague.id,
+      homeSeasonId: flow.homeLeague.seasonId ?? null,
+      awaySeasonId: flow.awayLeague.seasonId ?? null,
     });
     router.push({
       pathname: '/match/comparison',
@@ -357,6 +367,8 @@ export function DuelsTeamsScreen() {
         awayTeamId: flow.awayTeam.id,
         homeLeagueId: flow.homeLeague.id,
         awayLeagueId: flow.awayLeague.id,
+        homeSeasonId: flow.homeLeague.seasonId ?? undefined,
+        awaySeasonId: flow.awayLeague.seasonId ?? undefined,
       },
     });
   };

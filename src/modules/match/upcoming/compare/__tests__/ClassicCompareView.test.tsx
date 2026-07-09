@@ -8,11 +8,13 @@ import { ClassicCompareView } from '../views/ClassicCompareView';
 
 const mockUseCompareStatsQuery = jest.fn();
 const mockUseCompareHalfTimeCalibrationQuery = jest.fn();
+const mockUseCompareClassicModelQuery = jest.fn();
 
 jest.mock('../services/queries', () => ({
   useCompareStatsQuery: (...args: unknown[]) => mockUseCompareStatsQuery(...args),
   useCompareHalfTimeCalibrationQuery: (...args: unknown[]) =>
     mockUseCompareHalfTimeCalibrationQuery(...args),
+  useCompareClassicModelQuery: (...args: unknown[]) => mockUseCompareClassicModelQuery(...args),
 }));
 
 jest.mock('../i18n/register', () => ({
@@ -60,6 +62,14 @@ describe('ClassicCompareView', () => {
   beforeEach(() => {
     mockUseCompareStatsQuery.mockReset();
     mockUseCompareHalfTimeCalibrationQuery.mockReset();
+    mockUseCompareClassicModelQuery.mockReset();
+    mockUseCompareClassicModelQuery.mockReturnValue({
+      data: { homeVenue: null, awayVenue: null, serverLambdas: null },
+      isLoading: false,
+      isFetching: false,
+      error: null,
+      refetch: jest.fn(),
+    });
     mockUseCompareStatsQuery.mockReturnValue({
       data: {
         homeStats: makeStats(),

@@ -8,7 +8,7 @@ import { track, type EventName } from '@/core/analytics';
 import { logger } from '@/core/logger/logger';
 import { getSupabaseClient, type SupabaseClientType } from '@/core/supabase';
 import {
-  filterRowsByCompetitionScopeWithFallback,
+  filterRowsByExactTeamCompetitionScope,
   getCompetitionLeagueIds,
   type TeamCompetitionScope,
 } from '@/modules/team/common/competitionScope';
@@ -162,7 +162,8 @@ function applyLeagueScope(query: TeamStatsQuery, competitionScope?: TeamCompetit
   const scopeLeagueIds = getCompetitionLeagueIds(competitionScope);
 
   if (singlePair?.leagueId) {
-    return query.eq('league_id', singlePair.leagueId);
+    query = query.eq('league_id', singlePair.leagueId);
+    return singlePair.seasonId ? query.eq('season_id', singlePair.seasonId) : query;
   }
   if (scopeLeagueIds.length > 0) {
     return query.in('league_id', scopeLeagueIds);
@@ -175,7 +176,7 @@ function scopeAndNormalizeRows(
   competitionScope: TeamCompetitionScope | undefined,
   normalize: (row: unknown) => TeamStatsRawRow | null,
 ): TeamStatsRawRow[] {
-  const scoped = filterRowsByCompetitionScopeWithFallback(
+  const scoped = filterRowsByExactTeamCompetitionScope(
     rows as TeamStatsRawRow[],
     competitionScope,
     (row) => row,
@@ -334,7 +335,7 @@ export async function getTeamStats(
     }
 
     const rows = (Array.isArray(data) ? data : []) as TeamStatsRawRow[];
-    const scoped = filterRowsByCompetitionScopeWithFallback(rows, competitionScope, (row) => row);
+    const scoped = filterRowsByExactTeamCompetitionScope(rows, competitionScope, (row) => row);
     const scopedRows = scoped.rows;
     if (!scopedRows.length) {
       track('Team.Stats.Fetch.Stats.Success' as EventName, { teamId, filter, empty: true });
@@ -414,7 +415,10 @@ export async function getLeagueTeamStatistics(
   };
 
   const table = TABLE_BY_FILTER[filter];
-  const query = fromUntyped(supabaseClient, table).select('*').eq('league_id', leagueIdNum);
+  let query = fromUntyped(supabaseClient, table).select('*').eq('league_id', leagueIdNum);
+  if (seasonId) {
+    query = query.eq('season_id', seasonId);
+  }
   const { data, error } = await query;
   if (error) {
     const errObj = error as { code?: string; message?: string } | null;

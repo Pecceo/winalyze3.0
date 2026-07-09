@@ -1,6 +1,6 @@
 # Release Readiness Checklist
 
-Ultimo aggiornamento: 2026-07-07
+Ultimo aggiornamento: 2026-07-09
 
 Questa checklist raccoglie i passaggi operativi per preparare WinAlyze alla prima pubblicazione con Expo EAS e Sentry.
 
@@ -220,6 +220,34 @@ Aggiornamento store verificato il 2026-07-07:
 - Build Android generata: `1.0.0 (6)`.
 - AAB: `https://expo.dev/artifacts/eas/Lijts_7UIrqtoc_tHwiza3mdq64vhIUQ644BQ617bQY.aab`.
 - Android submission `b61007d9-16e1-4e94-9c31-8be41d22b18a` completata con successo via EAS Submit.
+- Build Android caricata su Google Play Store track `internal` con release status `COMPLETED`.
+
+Aggiornamento store verificato il 2026-07-09:
+
+- Controlli pre-build completati con successo:
+  - `npm run typecheck`
+  - `npm run lint`
+  - `npx expo install --check`
+  - `npm test -- --runInBand`
+  - `npx expo config --type public --json`
+  - `npm run verify:supabase-types` contro il progetto Supabase production
+- Verifiche release aggiuntive:
+  - tipi Supabase rigenerati dal database production reale e payload RPC allineati al contratto opzionale `undefined`
+  - scansione anti-secret su app, sorgenti, script, Supabase, docs e configurazioni principali senza segreti reali trovati
+  - manifest Android release senza permessi storage; `RECORD_AUDIO` resta bloccato/rimosso nel manifest nativo
+  - `google-service-account.json` resta locale e fuori dal repository
+- Commit buildato: `ed66fb0d1af0b3fd5c004821790d6e87ecced688` (`Prepare store update 2026-07-09`).
+- iOS build EAS `043588aa-2cc9-4875-ae7b-75b723ccec4d` completata con successo.
+- Build iOS caricata: `1.0.0 (11)`.
+- IPA: `https://expo.dev/artifacts/eas/2qg2r3RfpF1yG7FpLKbyzOFfFCY8TEIFZDdZfeAIZd0.ipa`.
+- Durante l'avvio build EAS ha mostrato il warning Apple 401 sulla validazione remota dei provisioning profile, ma ha proseguito con credenziali locali valide e la build e' riuscita.
+- iOS submission `0173b521-bf17-4e27-8fe3-2b67b3c32cef` completata con successo via EAS Submit.
+- Apple sta elaborando la build; App Store Connect inviera' una email quando il processing sara' finito.
+- Link TestFlight: `https://appstoreconnect.apple.com/apps/6776729655/testflight/ios`.
+- Android build EAS `b44b106c-4c31-4d23-be82-5593d9b339b4` completata con successo.
+- Build Android generata: `1.0.0 (7)`.
+- AAB: `https://expo.dev/artifacts/eas/xHxyXyv5Mz1nRuGXyGI_SFthBToybSC18uz8wv3d_kU.aab`.
+- Android submission `36dbe691-1b08-4cf7-822f-cb910a28ba14` completata con successo via EAS Submit.
 - Build Android caricata su Google Play Store track `internal` con release status `COMPLETED`.
 
 Prima dei build production:

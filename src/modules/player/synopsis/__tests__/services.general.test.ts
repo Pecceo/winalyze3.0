@@ -112,6 +112,40 @@ describe('player/synopsis services (general)', () => {
     expect(res[0]?.fixture_id).toBe('11');
   });
 
+  it('getLineups accepts rows without formation coordinates', async () => {
+    const client = {
+      from: () => ({
+        select: () => ({
+          eq: async () => ({
+            data: [
+              {
+                fixture_id: 12,
+                formation_field: null,
+                team_id: 99,
+                type_id: 11,
+                fixture: {
+                  home_team_id: 99,
+                  away_team_id: 10,
+                  lineups_home: '433',
+                  lineups_away: '352',
+                },
+              },
+            ],
+            error: null,
+          }),
+        }),
+      }),
+    };
+    const res = await getLineups(
+      '1',
+      undefined,
+      undefined,
+      client as unknown as SupabaseClientType,
+    );
+    expect(res).toHaveLength(1);
+    expect(res[0]?.formation_field).toBeNull();
+  });
+
   it('getMatchRatings returns parsed rows', async () => {
     const client = {
       from: () => ({

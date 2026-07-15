@@ -83,6 +83,8 @@ describe('IdealFormationsTabScreen', () => {
     expect(screen.getByText(/Formazione Ideale/i)).toBeTruthy();
     expect(screen.getByText(/GK/i)).toBeTruthy();
     expect(screen.getByText(/DF1/i)).toBeTruthy();
+    expect(screen.queryByText('POR')).toBeNull();
+    expect(screen.queryByText('DIF')).toBeNull();
   });
 
   test('shows empty when feature flag disabled', () => {

@@ -1,27 +1,28 @@
 // File: src/modules/leagues/statistics/screens/StatisticsScreen.tsx
-// Descrizione: Schermata principale per le statistiche lega (thin screen).
-// Responsabilità: Orchestrare stato di caricamento/errore/vuoto e comporre sezioni/modale.
-// Utilizzo: Invocata dalla route/tab delle leghe per mostrare top player per categorie.
+// Descrizione: Statistiche lega: toggle Squadre/Giocatori, chip categorie e classifica
+//   singola (podio top-3 + righe con barre) per la categoria attiva.
+// Responsabilità: Orchestrare stato di caricamento/errore/vuoto e comporre i componenti.
+// Utilizzo: Invocata dalla route/tab delle leghe.
 
 // Import librerie di base
 import { router } from 'expo-router';
 import React, { useEffect, useCallback, useMemo, useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
-import type { ViewStyle } from 'react-native';
+import type { TextStyle, ViewStyle } from 'react-native';
 
 // Import helper/utilità
 import { useLeagueContext } from '@/app-lib/league/LeagueContext';
 import { track } from '@/core/analytics';
 import { t } from '@/core/i18n';
-import { useAppTheme } from '@/core/theme';
+import { Text, useAppTheme } from '@/core/theme';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
 // Import componenti/moduli interni
 import { useLeaguePerfOpen } from '../../utils/useLeaguePerfOpen';
-import { MemoCategorySection as CategorySection } from '../components/CategorySection';
+import { CategoryChips } from '../components/CategoryChips';
+import { Leaderboard, type LeaderboardItem } from '../components/Leaderboard';
 import { LoadingState } from '../components/LoadingState';
 import { ViewModeToggle } from '../components/ViewModeToggle';
-import { useCategoryModal } from '../hooks/useCategoryModal';
 import { getPlayerCategories, useLeagueStatistics } from '../hooks/useLeagueStatistics';
 import { getTeamCategories, useLeagueTeamStatistics } from '../hooks/useLeagueTeamStatistics';
 import { registerLeagueStatisticsI18n, ls } from '../i18n/register';
@@ -29,8 +30,20 @@ import {
   LEAGUE_STATISTICS_DOMESTIC_CUP_MIN_MATCHES,
   LEAGUE_STATISTICS_MIN_MATCHES,
 } from '../services/queries';
-import type { StatisticsMode } from '../services/schemas';
-import { getCategoryFormatter, getTeamCategoryFormatter } from '../utils/formatters';
+import type {
+  CategoryField,
+  PlayerStat,
+  StatisticsMode,
+  TeamCategoryField,
+  TeamStat,
+} from '../services/schemas';
+import {
+  compactPlayerName,
+  getCategoryFormatter,
+  getTeamCategoryFormatter,
+} from '../utils/formatters';
+
+const TOP_N = 10;
 
 export function StatisticsScreen({
   leagueId,
@@ -59,25 +72,45 @@ export function StatisticsScreen({
     seasonId: resolvedSeasonId,
     enabled: mode === 'teams',
   });
-  const modal = useCategoryModal(leagueId, mode, {
-    seasonId: resolvedSeasonId,
-    minMatches: playerMinMatches,
-    currentTeamOnly,
-  });
   const theme = useAppTheme();
   const playerCategories = getPlayerCategories();
   const teamCategories = getTeamCategories();
+  const [playerField, setPlayerField] = useState<CategoryField>(
+    playerCategories[0]?.field ?? 'total_goals',
+  );
+  const [teamField, setTeamField] = useState<TeamCategoryField>(
+    teamCategories[0]?.field ?? 'best_attack',
+  );
   const modeTrackedRef = useRef(false);
   const styles = useMemo(() => {
     const next: {
       container: ViewStyle;
       loadingWrap: ViewStyle;
       pad: ViewStyle;
+      partialBanner: ViewStyle;
+      partialBannerText: TextStyle;
       scroll: ViewStyle;
     } = {
       container: { backgroundColor: theme.colors.transparent, flex: 1 },
       loadingWrap: { alignItems: 'center', flex: 1, justifyContent: 'center' },
-      pad: { paddingHorizontal: theme.spacing.lg, paddingTop: theme.spacing.md },
+      pad: {
+        paddingBottom: theme.spacing['6xl'],
+        paddingHorizontal: theme.spacing.lg,
+        paddingTop: theme.spacing.md,
+      },
+      partialBanner: {
+        backgroundColor: theme.colors.surface,
+        borderColor: theme.colors.border,
+        borderRadius: theme.borderRadii.md,
+        borderWidth: 1,
+        marginBottom: theme.spacing.sm,
+        padding: theme.spacing.sm,
+      },
+      partialBannerText: {
+        color: theme.colors.textSecondary,
+        fontSize: theme.fontSizes.xs,
+        textAlign: 'center',
+      },
       scroll: { flex: 1 },
     };
 
@@ -89,13 +122,12 @@ export function StatisticsScreen({
   }, [leagueId, resolvedSeasonId]);
 
   useEffect(() => {
-    modal.onClose();
     if (!modeTrackedRef.current) {
       modeTrackedRef.current = true;
       return;
     }
     track('Leagues.Statistics.ViewMode.Changed', { leagueId, seasonId: resolvedSeasonId, mode });
-  }, [leagueId, modal.onClose, mode, resolvedSeasonId]);
+  }, [leagueId, mode, resolvedSeasonId]);
 
   const onNavigatePlayer = useCallback(
     (id: string) => {
@@ -123,11 +155,27 @@ export function StatisticsScreen({
     [leagueId, resolvedSeasonId],
   );
 
+  const onChangeCategory = useCallback(
+    (field: string) => {
+      if (mode === 'teams') setTeamField(field as TeamCategoryField);
+      else setPlayerField(field as CategoryField);
+      track('Leagues.Statistics.Category.Changed', {
+        leagueId,
+        seasonId: resolvedSeasonId,
+        mode,
+        field,
+      });
+    },
+    [leagueId, mode, resolvedSeasonId],
+  );
+
   const activeLoading = mode === 'teams' ? teams.loading : players.loading;
   const activeStatus = mode === 'teams' ? teams.status : players.status;
   const activeError = mode === 'teams' ? teams.error : players.error;
   const activePartialError = mode === 'teams' ? teams.partialError : players.partialError;
   const activeRefresh = mode === 'teams' ? teams.refresh : players.refresh;
+  const activeCategories = mode === 'teams' ? teamCategories : playerCategories;
+  const activeField = mode === 'teams' ? teamField : playerField;
   const activeIsEmpty =
     mode === 'teams'
       ? Object.values(teams.data).every((arr) => !Array.isArray(arr) || arr.length === 0)
@@ -137,6 +185,42 @@ export function StatisticsScreen({
     activeStatus === 'success' &&
     activeIsEmpty &&
     players.minMatchesBlockedCategories.length > 0;
+
+  // Classifica della categoria attiva: liste complete già in cache -> top N normalizzato.
+  const leaderboardItems = useMemo<LeaderboardItem[]>(() => {
+    if (mode === 'teams') {
+      const list = (teams.fullData[teamField] ?? teams.data[teamField] ?? []) as TeamStat[];
+      return list.slice(0, TOP_N).map((item) => ({
+        id: item.id,
+        label: item.name,
+        subLabel: null,
+        imageUri: item.logo,
+        value: item.value,
+      }));
+    }
+    const list = (players.fullData[playerField] ?? players.data[playerField] ?? []) as PlayerStat[];
+    return list.slice(0, TOP_N).map((item) => ({
+      id: item.id,
+      label: compactPlayerName(item.display_name ?? item.name ?? ''),
+      subLabel: item.team_name,
+      imageUri: item.photo,
+      value: item.value,
+    }));
+  }, [mode, playerField, players.data, players.fullData, teamField, teams.data, teams.fullData]);
+
+  const activeFailed =
+    mode === 'teams'
+      ? teams.failedCategories.includes(teamField)
+      : players.failedCategories.includes(playerField);
+  const activeMinBlocked =
+    mode === 'players' && players.minMatchesBlockedCategories.includes(playerField);
+  const activeFormat =
+    mode === 'teams' ? getTeamCategoryFormatter(teamField) : getCategoryFormatter(playerField);
+  const onRetryCategory = useCallback(() => {
+    if (mode === 'teams') void teams.retryCategory(teamField);
+    else void players.retryCategory(playerField);
+  }, [mode, playerField, players, teamField, teams]);
+
   const statisticsPerf = useMemo(() => {
     const activeData = mode === 'teams' ? teams.data : players.data;
     const itemsCount = Object.values(activeData).reduce(
@@ -183,60 +267,6 @@ export function StatisticsScreen({
     scope: 'leagues.statistics',
     status: statisticsPerf.status,
   });
-
-  const renderTeamCategories = () =>
-    teamCategories.map((cat) => (
-      <CategorySection
-        key={cat.field}
-        title={cat.title}
-        mode="teams"
-        items={teams.data[cat.field] ?? []}
-        expanded={modal.open && modal.field === cat.field}
-        expandedItems={modal.open && modal.field === cat.field ? modal.data : []}
-        loading={modal.open && modal.field === cat.field ? modal.loading : false}
-        format={getTeamCategoryFormatter(cat.field)}
-        onMore={() => modal.onOpen({ title: cat.title, field: cat.field })}
-        onLess={modal.onClose}
-        onNavigateItem={onNavigateTeam}
-        failed={teams.failedCategories.includes(cat.field)}
-        onRetry={() => void teams.retryCategory(cat.field)}
-        testID={`league.statistics.category.teams.${cat.field}`}
-      />
-    ));
-
-  const renderPlayerCategories = () =>
-    playerCategories.map((cat) => (
-      <CategorySection
-        key={cat.field}
-        title={cat.title}
-        mode="players"
-        items={players.data[cat.field] ?? []}
-        expanded={modal.open && modal.field === cat.field}
-        expandedItems={modal.open && modal.field === cat.field ? modal.data : []}
-        loading={modal.open && modal.field === cat.field ? modal.loading : false}
-        format={getCategoryFormatter(cat.field)}
-        onMore={() => modal.onOpen({ title: cat.title, field: cat.field })}
-        onLess={modal.onClose}
-        onNavigateItem={onNavigatePlayer}
-        failed={players.failedCategories.includes(cat.field)}
-        onRetry={() => void players.retryCategory(cat.field)}
-        testID={`league.statistics.category.players.${cat.field}`}
-        emptyTitle={
-          players.minMatchesBlockedCategories.includes(cat.field)
-            ? ls('minimumMatchesTitle', 'Statistiche in arrivo')
-            : undefined
-        }
-        emptySubtitle={
-          players.minMatchesBlockedCategories.includes(cat.field)
-            ? ls(
-                'minimumMatchesSubtitle',
-                'Le classifiche per media vengono mostrate solo dopo almeno {{count}} presenze con la squadra. A inizio campionato possono restare temporaneamente vuote.',
-                { count: players.minimumMatchesRequired },
-              )
-            : undefined
-        }
-      />
-    ));
 
   return (
     <View style={styles.container} testID="screen.league.statistics">
@@ -288,16 +318,35 @@ export function StatisticsScreen({
           )}
         >
           {activeStatus === 'partial-error' && activePartialError ? (
-            <AppErrorState
-              title={t('common.errorTitle', 'Errore')}
-              subtitle={activePartialError.message}
-              onRetry={() => void activeRefresh()}
-              retryLabel={t('common.retry', 'Riprova')}
-              testID="statistics-partial-error"
-              retryTestID="league.statistics.partialError.retry"
-            />
+            <View style={styles.partialBanner} testID="league.statistics.partialError">
+              <Text style={styles.partialBannerText}>{activePartialError.message}</Text>
+            </View>
           ) : null}
-          {mode === 'teams' ? renderTeamCategories() : renderPlayerCategories()}
+          <CategoryChips
+            categories={activeCategories}
+            active={activeField}
+            onChange={onChangeCategory}
+          />
+          <Leaderboard
+            items={leaderboardItems}
+            format={activeFormat}
+            onItemPress={mode === 'teams' ? onNavigateTeam : onNavigatePlayer}
+            failed={activeFailed}
+            onRetry={onRetryCategory}
+            emptyTitle={
+              activeMinBlocked ? ls('minimumMatchesTitle', 'Statistiche in arrivo') : undefined
+            }
+            emptySubtitle={
+              activeMinBlocked
+                ? ls(
+                    'minimumMatchesSubtitle',
+                    'Le classifiche per media vengono mostrate solo dopo almeno {{count}} presenze con la squadra. A inizio campionato possono restare temporaneamente vuote.',
+                    { count: players.minimumMatchesRequired },
+                  )
+                : undefined
+            }
+            testID={`league.statistics.leaderboard.${mode}.${activeField}`}
+          />
         </QueryState>
       </ScrollView>
     </View>

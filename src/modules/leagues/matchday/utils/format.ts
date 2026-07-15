@@ -9,6 +9,7 @@ const MAX_CACHE = 500;
 const headerCache = new Map<string, string>();
 const timeCache = new Map<string, string>();
 const dateTimeCache = new Map<string, string>();
+const dayMonthCache = new Map<string, string>();
 
 function setWithBound(cache: Map<string, string>, key: string, value: string) {
   if (cache.size > MAX_CACHE) {
@@ -67,6 +68,22 @@ export function formatMatchdayHeader(dateISO: string, locale?: string): string {
   const normalized = formatted ? formatted.charAt(0).toUpperCase() + formatted.slice(1) : formatted;
   setWithBound(headerCache, key, normalized);
   return normalized;
+}
+
+export function formatDayMonth(dateISO: string, locale?: string): string | null {
+  const normalizedLocale = normalizeDateLocale(locale);
+  const key = `${normalizedLocale}|${dateISO}`;
+  const cached = dayMonthCache.get(key);
+  if (cached) return cached;
+
+  const date = new Date(dateISO);
+  if (Number.isNaN(date.getTime())) return null;
+
+  const day = date.toLocaleDateString(normalizedLocale, { day: '2-digit' });
+  const month = date.toLocaleDateString(normalizedLocale, { month: 'short' });
+  const formatted = `${day} ${month}`;
+  setWithBound(dayMonthCache, key, formatted);
+  return formatted;
 }
 
 export function formatKickoffTime(dateISO: string, locale?: string): string {

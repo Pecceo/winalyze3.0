@@ -506,6 +506,7 @@ const MODULES = {
         'src/modules/team/matches/**/*',
         'app/team/[id]/(tabs)/matches.tsx',
         'src/core/queryClient.ts',
+        'src/types/assets.d.ts',
       ],
       {
         exclude: ['**/__tests__/**', 'src/modules/team/matches/tests/**'],

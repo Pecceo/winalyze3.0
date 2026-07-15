@@ -40,16 +40,25 @@
   "retryLabel": "Retry",
   "resultsTitle": "Results",
   "resultsCount": "{{count}} players",
-  "resultsAverage": "Avg {{value}}",
   "emptyTitle": "No results",
   "emptySubtitle": "Adjust the filters and try again.",
-  "table": {
-    "player": "Player",
-    "delay": "Delay",
-    "last": "Last time",
-    "next": "Next match",
-    "seasonStats": "Season stats"
+  "match": { "next": "Next", "last": "Last" },
+  "event": {
+    "goal": "goal",
+    "card": "card",
+    "shot": "shot",
+    "shotOnTarget": "shot on target",
+    "tackle": "tackle"
   },
+  "volume": {
+    "shotsOnTarget": "shots on target",
+    "fouls": "fouls",
+    "shots": "shots",
+    "tackles": "tackles"
+  },
+  "pressure": { "alta": "High pressure", "media": "Medium pressure", "bassa": "Low pressure" },
+  "withoutPrefix": "without",
+  "mediaPrefix": "avg",
   "actions": {
     "close": "Close",
     "lastMatchCell": "Open last match actions",

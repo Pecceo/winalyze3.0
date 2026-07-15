@@ -7,7 +7,7 @@ import { track } from '@/core/analytics';
 import { logger } from '@/core/logger/logger';
 import { getSupabaseClient, type SupabaseClientType } from '@/core/supabase';
 
-import type { ResearchFilters, ResearchResult, ResearchTeam } from '../types';
+import type { ResearchCategory, ResearchFilters, ResearchResult, ResearchTeam } from '../types';
 import { formatMatchDate } from '../utils/formatters';
 
 const SCOPE = 'leagues.research';
@@ -138,48 +138,61 @@ export function mapResearchRpcRows(rows: unknown[]): ResearchResult[] {
     );
   }
 
-  return parsed.data
-    .map((row: ResearchRpcRow) => {
-      const playerName = row.player_name ?? 'Unknown';
-      const team = toTeam(row.team_id, row.team_name, row.team_logo_url);
+  const mapped: ResearchResult[] = parsed.data.map((row: ResearchRpcRow) => {
+    const playerName = row.player_name ?? 'Unknown';
+    const team = toTeam(row.team_id, row.team_name, row.team_logo_url);
 
-      return {
-        id: String(row.player_id),
-        player: {
-          id: row.player_id,
-          name: playerName,
-          photoUrl: row.player_photo_url ?? makeDicebear(playerName),
-          team,
-        },
-        categoryAverage: row.category_avg ?? null,
-        delayMatches: row.delay_matches,
-        delayMinutes: row.delay_minutes,
-        lastMatch: toMatch(
-          row.last_fixture_id,
-          row.last_fixture_date,
-          row.last_home_team_id,
-          row.last_home_team_name,
-          row.last_home_team_logo_url,
-          row.last_away_team_id,
-          row.last_away_team_name,
-          row.last_away_team_logo_url,
-        ),
-        nextMatch: toMatch(
-          row.next_fixture_id,
-          row.next_fixture_date,
-          row.next_home_team_id,
-          row.next_home_team_name,
-          row.next_home_team_logo_url,
-          row.next_away_team_id,
-          row.next_away_team_name,
-          row.next_away_team_logo_url,
-        ),
-      };
-    })
-    .sort((a, b) => {
-      if (b.delayMinutes !== a.delayMinutes) return b.delayMinutes - a.delayMinutes;
-      return b.delayMatches - a.delayMatches;
-    });
+    return {
+      id: String(row.player_id),
+      player: {
+        id: row.player_id,
+        name: playerName,
+        photoUrl: row.player_photo_url ?? makeDicebear(playerName),
+        team,
+      },
+      categoryAverage: row.category_avg ?? null,
+      delayMatches: row.delay_matches,
+      delayMinutes: row.delay_minutes,
+      lastMatch: toMatch(
+        row.last_fixture_id,
+        row.last_fixture_date,
+        row.last_home_team_id,
+        row.last_home_team_name,
+        row.last_home_team_logo_url,
+        row.last_away_team_id,
+        row.last_away_team_name,
+        row.last_away_team_logo_url,
+      ),
+      nextMatch: toMatch(
+        row.next_fixture_id,
+        row.next_fixture_date,
+        row.next_home_team_id,
+        row.next_home_team_name,
+        row.next_home_team_logo_url,
+        row.next_away_team_id,
+        row.next_away_team_name,
+        row.next_away_team_logo_url,
+      ),
+    };
+  });
+
+  // Dedup per giocatore: le righe multiple sono stagioni diverse; teniamo quella col
+  // volume (category_avg) più alto. Lo scoping per stagione è già gestito dalla RPC.
+  const byPlayer = new Map<number, ResearchResult>();
+  for (const item of mapped) {
+    const existing = byPlayer.get(item.player.id);
+    if (
+      !existing ||
+      (item.categoryAverage ?? -Infinity) > (existing.categoryAverage ?? -Infinity)
+    ) {
+      byPlayer.set(item.player.id, item);
+    }
+  }
+
+  return [...byPlayer.values()].sort((a, b) => {
+    if (b.delayMinutes !== a.delayMinutes) return b.delayMinutes - a.delayMinutes;
+    return b.delayMatches - a.delayMatches;
+  });
 }
 
 export async function searchResearchPlayers(
@@ -201,16 +214,32 @@ export async function searchResearchPlayers(
   const seasonIdNum = Number(filters.seasonId ?? NaN);
 
   try {
-    let request = supabase.rpc('search_research_players', {
+    const rpcArgs: {
+      league_id: number;
+      season_id?: number;
+      position_type_id: number;
+      category: ResearchCategory;
+      min_matches: number;
+      avg_threshold: number;
+      min_no_event_matches: number;
+      limit_count: number;
+    } = {
       league_id: leagueIdNum,
-      season_id: Number.isFinite(seasonIdNum) ? seasonIdNum : undefined,
       position_type_id: filters.positionTypeId,
       category: filters.category,
       min_matches: filters.minMatches,
       avg_threshold: filters.avgThreshold,
       min_no_event_matches: filters.minNoEventMatches,
       limit_count: RESEARCH_RESULT_LIMIT,
-    }) as RpcRequest<{ data: unknown; error: RpcError }>;
+    };
+    if (Number.isFinite(seasonIdNum)) {
+      rpcArgs.season_id = seasonIdNum;
+    }
+
+    let request = supabase.rpc('search_research_players', rpcArgs) as RpcRequest<{
+      data: unknown;
+      error: RpcError;
+    }>;
 
     request = attachAbortSignal(request, opt?.signal);
     const { data, error } = await request;

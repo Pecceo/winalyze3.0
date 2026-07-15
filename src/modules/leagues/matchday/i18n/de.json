@@ -9,7 +9,15 @@
   "selectRoundNext": "Nächsten Spieltag wählen",
   "selectRoundCup": "Runde wählen",
   "searchRoundPlaceholder": "Spieltag suchen...",
-  "selectRoundHint": "Öffne das Dropdown, um den Spieltag auszuwählen",
+  "selectRoundHint": "Öffne das Raster, um den Spieltag auszuwählen",
+  "matchesCount": "{{count}} Spiele",
+  "sheet": {
+    "title": "Spieltag wählen",
+    "close": "Schließen",
+    "played": "gespielt",
+    "current": "aktuell",
+    "future": "kommend"
+  },
   "selectRoundItem": "Wähle {{round}}",
   "roundMenu": "Spieltag-Menü",
   "roundNumberLabel": "Spieltag {{round}}",
@@ -44,7 +52,8 @@
   },
   "status": {
     "finished": "Endstand",
-    "live": "Live"
+    "ft": "FT",
+    "live": "LIVE"
   },
   "winner": {
     "title": "Sieger"

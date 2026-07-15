@@ -77,9 +77,12 @@ export function PredictionMatchCard({
       collapsibleWrap: ViewStyle;
       disclaimer: TextStyle;
       logo: ImageStyle;
+      lossText: TextStyle;
       outcomeSummaryRow: ViewStyle;
       outcomeSummaryText: TextStyle;
       refreshing: ViewStyle;
+      voidText: TextStyle;
+      winText: TextStyle;
       scoreCol: ViewStyle;
       status: TextStyle;
       teamCol: ViewStyle;
@@ -148,6 +151,9 @@ export function PredictionMatchCard({
         fontFamily: theme.fonts.semibold,
         fontSize: theme.fontSizes.xs,
       },
+      lossText: { color: theme.colors.danger },
+      voidText: { color: theme.colors.textMuted },
+      winText: { color: theme.colors.success },
       refreshing: {
         marginLeft: theme.spacing.xs,
       },
@@ -265,15 +271,17 @@ export function PredictionMatchCard({
 
           {hasSettledSummary ? (
             <View style={styles.outcomeSummaryRow}>
-              <Text style={styles.outcomeSummaryText}>
-                {lp('card.summary.win', '🟢 {{count}}', { count: settledSummary.win })}
+              <Text style={[styles.outcomeSummaryText, styles.winText]}>
+                {settledSummary.win} ✓
               </Text>
-              <Text style={styles.outcomeSummaryText}>
-                {lp('card.summary.loss', '🔴 {{count}}', { count: settledSummary.loss })}
+              <Text style={[styles.outcomeSummaryText, styles.lossText]}>
+                {settledSummary.loss} ✕
               </Text>
-              <Text style={styles.outcomeSummaryText}>
-                {lp('card.summary.void', '⚪ {{count}}', { count: settledSummary.void })}
-              </Text>
+              {settledSummary.void > 0 ? (
+                <Text style={[styles.outcomeSummaryText, styles.voidText]}>
+                  {settledSummary.void} —
+                </Text>
+              ) : null}
             </View>
           ) : null}
 

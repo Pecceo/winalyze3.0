@@ -354,17 +354,18 @@ describe('quotes/services/queries', () => {
       const result = await getOddsForFixtureMarket('10', '2', client);
 
       expect(result.map((r) => r.id)).toEqual(['2', '1', '3', '5']);
+      // sort_order grezzo: nessun aggiustamento hardcoded per bookmaker (bet365).
       expect(result[0]).toMatchObject({
         bookmaker_name: 'Book A',
         value: 2.2,
-        sort_order: 2,
+        sort_order: 1,
         probability: 51.2,
       });
       expect(result[1]?.line).toBe(2.5);
       expect(result[1]?.probability).toBe(47);
       expect(result[2]?.line).toBe(0);
       expect(result.find((r) => r.id === '4')).toBeUndefined();
-      expect(result.find((r) => r.id === '5')?.sort_order).toBe(1);
+      expect(result.find((r) => r.id === '5')?.sort_order).toBe(0);
     });
 
     it('drops rows without valid odd value', async () => {

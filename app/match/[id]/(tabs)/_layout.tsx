@@ -97,7 +97,7 @@ export default function MatchTabsLayout() {
         }}
       />
       <TopTabs.Screen
-        name="prova"
+        name="duels"
         options={{
           tabBarTestID: 'tab.match.combinedFormations',
           title: t('match.tabs.duels', 'Duelli'),

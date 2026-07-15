@@ -9,7 +9,7 @@ import { useOfficialFormations } from '../hooks/useOfficialFormations';
 import * as lineups from '../services/fetchLineupsWithPlayers';
 
 jest.mock('@/core/analytics', () => ({ track: jest.fn() }));
-jest.mock('@/core/i18n', () => ({ t: (_k: string, d: string) => d }));
+jest.mock('@/core/i18n', () => ({ getLocale: () => 'it', t: (_k: string, d: string) => d }));
 // Nessun client Supabase: i fetch di fallback tornano vuoti (non bloccanti).
 jest.mock('@/core/supabase', () => ({
   getSupabaseClient: () => null,

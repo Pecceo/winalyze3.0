@@ -7,51 +7,41 @@
     "abort": "Operation cancelled.",
     "validation": "Invalid data."
   },
-  "team": "Team",
-  "general": "GENERAL",
-  "home": "HOME",
-  "away": "AWAY",
-  "selectSecond": "Select the second team",
-  "selectFirst": "Select a team",
-  "reset": "Reset Selection",
-  "leagueAverage": "League average",
-  "fullscreen": {
-    "enter": "Fullscreen",
-    "close": "Close fullscreen"
-  },
-  "a11y": {
-    "select": "Tap to select",
-    "deselect": "Tap to deselect"
-  },
-  "columns": {
+  "general": "Overall",
+  "home": "Home",
+  "away": "Away",
+  "unknown": "Unknown",
+  "metrics": {
     "possession": "Possession",
-    "shotsFor": "Total shots for",
-    "shotsAgainst": "Total shots against",
-    "shotsOnFor": "Shots on target for",
-    "shotsOnAgainst": "Shots on target against",
-    "shotsOffFor": "Shots off target for",
-    "shotsOffAgainst": "Shots off target against",
-    "shotsInFor": "Shots inside box for",
-    "shotsInAgainst": "Shots inside box against",
-    "shotsOutFor": "Shots outside box for",
-    "shotsOutAgainst": "Shots outside box against",
-    "blockedFor": "Blocked shots for",
-    "blockedAgainst": "Blocked shots against",
-    "cornersFor": "Corners for",
-    "cornersAgainst": "Corners against",
-    "foulsFor": "Fouls committed",
-    "foulsAgainst": "Fouls drawn",
-    "offsidesFor": "Offsides for",
-    "offsidesAgainst": "Offsides against",
-    "savesFor": "Saves made",
-    "savesAgainst": "Saves conceded",
-    "tacklesFor": "Tackles for",
-    "tacklesAgainst": "Tackles against",
-    "interceptionsFor": "Interceptions for",
-    "interceptionsAgainst": "Interceptions against",
-    "yellowFor": "Yellow cards for",
-    "yellowAgainst": "Yellow cards against",
-    "redFor": "Red cards for",
-    "redAgainst": "Red cards against"
+    "shots": "Shots",
+    "shotsOnTarget": "On target",
+    "shotsOff": "Off target",
+    "shotsInside": "Inside box",
+    "shotsOutside": "Outside box",
+    "shotsBlocked": "Blocked",
+    "corners": "Corners",
+    "fouls": "Fouls",
+    "offsides": "Offsides",
+    "saves": "Saves",
+    "tackles": "Tackles",
+    "interceptions": "Interceptions",
+    "yellowCards": "Yellows",
+    "redCards": "Reds"
+  },
+  "sort": {
+    "label": "Sort by",
+    "for": "For",
+    "against": "Against",
+    "total": "Total",
+    "totalShort": "Tot"
+  },
+  "hint": {
+    "select": "Tap a team to compare it (max 2)"
+  },
+  "compare": {
+    "selectSecond": "Select a second team to compare",
+    "reset": "Reset selection",
+    "vs": "vs",
+    "totalPerMatch": "total/match"
   }
 }

@@ -54,7 +54,18 @@
   "odds": {
     "probability": "Prob.",
     "expand": "Show {{count}} more odds",
-    "collapse": "Hide odds"
+    "collapse": "Hide odds",
+    "compareCount": "Compare {{count}} bookmakers"
+  },
+  "line": {
+    "label": "Line"
+  },
+  "value": {
+    "badge": "Best value"
+  },
+  "player": {
+    "search": "Search player…",
+    "more": "+{{count}} — refine with search"
   },
   "categories": {
     "partita": "Match",

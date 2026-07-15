@@ -5,7 +5,11 @@
   },
   "view": {
     "simple": "Einfach",
-    "full": "Vollständig"
+    "full": "Vollständig",
+    "general": "Gesamt",
+    "home": "Heim",
+    "away": "Auswärts",
+    "goals": "Tore"
   },
   "empty": "Keine Daten verfügbar",
   "table": {
@@ -18,7 +22,10 @@
     "goalsAgainst": "TA",
     "goalDiff": "TD",
     "form": "Form",
-    "points": "Pkt"
+    "points": "Pkt",
+    "avgGoals": "Tore/Sp",
+    "over25": "Üb 2.5",
+    "btts": "BTTS"
   },
   "rules": {
     "promotion": "Aufstieg",

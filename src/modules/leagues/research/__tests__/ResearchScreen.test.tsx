@@ -1,12 +1,11 @@
 import { ThemeProvider } from '@shopify/restyle';
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import React from 'react';
-import { StyleSheet } from 'react-native';
 
 import { baseTheme } from '@/core/theme/theme';
 
 import { useResearchPlayers } from '../hooks/useResearchPlayers';
-import { getResearchResultsTableLayout, ResearchScreen } from '../screens/ResearchScreen';
+import { ResearchScreen } from '../screens/ResearchScreen';
 import type { ResearchResult } from '../types';
 
 const mockRouterPush = jest.fn();
@@ -123,38 +122,7 @@ describe('ResearchScreen', () => {
     mockUseResearchPlayers.mockReturnValue(baseHookState);
   });
 
-  it('calcola la tabella risultati per mostrare sempre una mezza colonna', () => {
-    const phoneLayout = getResearchResultsTableLayout(baseTheme, 390);
-    const phoneVisibleWidth =
-      phoneLayout.columnWidths.player +
-      phoneLayout.columnWidths.delay +
-      phoneLayout.columnWidths.last / 2;
-
-    expect(phoneLayout.contentWidth).toBeGreaterThan(phoneLayout.viewportWidth);
-    expect(Math.abs(phoneVisibleWidth - phoneLayout.viewportWidth)).toBeLessThanOrEqual(1);
-    expect(phoneLayout.columnWidths.last).toBeGreaterThan(phoneLayout.columnWidths.delay);
-    expect(phoneLayout.columnWidths.seasonStats).toBeGreaterThan(0);
-    expect(phoneLayout.contentWidth).toBe(
-      phoneLayout.columnWidths.player +
-        phoneLayout.columnWidths.delay +
-        phoneLayout.columnWidths.last +
-        phoneLayout.columnWidths.next +
-        phoneLayout.columnWidths.seasonStats,
-    );
-
-    const wideLayout = getResearchResultsTableLayout(baseTheme, 900);
-    const wideVisibleWidth =
-      wideLayout.columnWidths.player +
-      wideLayout.columnWidths.delay +
-      wideLayout.columnWidths.last / 2;
-
-    expect(wideLayout.contentWidth).toBeGreaterThan(wideLayout.viewportWidth);
-    expect(Math.abs(wideVisibleWidth - wideLayout.viewportWidth)).toBeLessThanOrEqual(1);
-    expect(wideLayout.columnWidths.last).toBeGreaterThan(wideLayout.columnWidths.delay);
-    expect(wideLayout.columnWidths.seasonStats).toBeGreaterThan(0);
-  });
-
-  it('renders results only after search', async () => {
+  it('renders result cards only after search', async () => {
     mockUseResearchPlayers.mockImplementation(
       (filters) =>
         ({
@@ -185,22 +153,19 @@ describe('ResearchScreen', () => {
       }),
     );
 
+    // Card per giocatore (niente più tabella orizzontale).
+    expect(getByTestId('league.research.player.1')).toBeTruthy();
+    expect(getByTestId('league.research.player.2')).toBeTruthy();
     expect(getByText('Player A')).toBeTruthy();
     expect(getByText('Player B')).toBeTruthy();
-    expect(getAllByText('Team A')).toHaveLength(1);
-    expect(getByText('Media 2.4')).toBeTruthy();
-    expect(getAllByText('vs')).toHaveLength(2);
-    expect(getByText('Team B')).toBeTruthy();
-    expect(getByText('Team C')).toBeTruthy();
-    expect(getByText('Stagionali')).toBeTruthy();
+    expect(getByText('Team A')).toBeTruthy();
+    // Ritardo hero + volume medio con etichetta evento/unità della categoria.
+    expect(getByText(/180 min senza gol/)).toBeTruthy();
+    expect(getByText('media 2.4 tiri in porta')).toBeTruthy();
     expect(getAllByText('Stats')).toHaveLength(2);
-    expect(getByText('01-01-2025 - 20:45')).toBeTruthy();
-    expect(getByText('05-01-2025 - 18:30')).toBeTruthy();
-    expect(getAllByText('-').length).toBeGreaterThan(0);
-    expect(getByTestId('league.research.results.viewport').props.horizontal).toBe(true);
-    expect(
-      StyleSheet.flatten(getByTestId('league.research.results.content').props.style).width,
-    ).toBeGreaterThan(0);
+    // Celle partita navigabili (ultima/prossima) di Player A.
+    expect(getByTestId('league.research.match.next.1')).toBeTruthy();
+    expect(getByTestId('league.research.match.last.1')).toBeTruthy();
   });
 
   it('opens actions from the last match cell and can navigate to that match', async () => {

@@ -54,7 +54,18 @@
   "odds": {
     "probability": "Prob.",
     "expand": "Mostrar {{count}} cuotas más",
-    "collapse": "Ocultar cuotas"
+    "collapse": "Ocultar cuotas",
+    "compareCount": "Comparar {{count}} casas"
+  },
+  "line": {
+    "label": "Línea"
+  },
+  "value": {
+    "badge": "Mejor valor"
+  },
+  "player": {
+    "search": "Buscar jugador…",
+    "more": "+{{count}} — afina con la búsqueda"
   },
   "categories": {
     "partita": "Partido",

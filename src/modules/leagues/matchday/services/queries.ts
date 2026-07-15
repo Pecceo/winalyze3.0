@@ -393,13 +393,15 @@ export async function getLeagueMatchday(
   }
 
   const dayWindow = resolveLocalDayWindow(opt?.nowISO);
+  const selectedRound = opt?.selectedRound?.trim();
   const params = {
     p_league_id: leagueIdNum,
-    p_selected_round: opt?.selectedRound?.trim() ? opt.selectedRound.trim() : undefined,
-    p_window_start: dayWindow?.startISO ?? undefined,
-    p_window_end: dayWindow?.nextStartISO ?? undefined,
-    p_season_id: seasonIdNum ?? undefined,
     p_mode: mode,
+    ...(selectedRound ? { p_selected_round: selectedRound } : {}),
+    ...(dayWindow
+      ? { p_window_start: dayWindow.startISO, p_window_end: dayWindow.nextStartISO }
+      : {}),
+    ...(seasonIdNum !== null ? { p_season_id: seasonIdNum } : {}),
   };
 
   let request = supabase.rpc('get_league_matchday', params) as RpcRequest<{

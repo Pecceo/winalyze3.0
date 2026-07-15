@@ -115,6 +115,18 @@ describe('mapResearchRpcRows', () => {
     expect(results.map((row) => row.id)).toEqual(['2', '3', '1']);
   });
 
+  it('deduplicates repeated player ids keeping the highest category average', () => {
+    // Righe multiple per lo stesso giocatore = stagioni diverse: teniamo quella col volume più alto.
+    const results = mapResearchRpcRows([
+      createRpcRow({ player_id: 7, category_avg: 1.0, delay_minutes: 500, delay_matches: 5 }),
+      createRpcRow({ player_id: 7, category_avg: 1.8, delay_minutes: 500, delay_matches: 5 }),
+      createRpcRow({ player_id: 8, category_avg: 2.0, delay_minutes: 400, delay_matches: 4 }),
+    ]);
+
+    expect(results).toHaveLength(2);
+    expect(results.find((row) => row.id === '7')?.categoryAverage).toBe(1.8);
+  });
+
   it('rejects invalid RPC payloads explicitly', () => {
     expect(() => mapResearchRpcRows([createRpcRow({ player_id: 'bad' })])).toThrow(
       ResearchPlayersError,
@@ -150,7 +162,6 @@ describe('searchResearchPlayers', () => {
 
     expect(supabase.rpc).toHaveBeenCalledWith('search_research_players', {
       league_id: 99,
-      season_id: undefined,
       position_type_id: 25,
       category: 'inceppato',
       min_matches: 1,
@@ -158,6 +169,8 @@ describe('searchResearchPlayers', () => {
       min_no_event_matches: 2,
       limit_count: 100,
     });
+    const rpcArgs = (supabase.rpc as jest.Mock).mock.calls[0]?.[1] as Record<string, unknown>;
+    expect(rpcArgs).not.toHaveProperty('season_id');
     expect(supabase.request.abortSignal).toHaveBeenCalledWith(abortController.signal);
     expect(results[0]?.delayMinutes).toBe(170);
     expect(track).toHaveBeenCalledWith(

@@ -165,6 +165,9 @@ describe('MatchHeader hidden league', () => {
     const { getByText, queryByText } = render(<MatchHeader />);
 
     expect(getByText(/Campionato \| 2024\/2025/i)).toBeTruthy();
+    expect(getByText('01/01')).toBeTruthy();
+    expect(queryByText('Mer')).toBeNull();
+    expect(queryByText('Mer 01/01')).toBeNull();
     expect(queryByText(/UEFA Europa League Play-offs/i)).toBeNull();
     expect(queryByText(/In programma/i)).toBeNull();
   });

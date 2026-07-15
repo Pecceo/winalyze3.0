@@ -90,6 +90,12 @@
     "errorPredictions": "Vorhersagen für dieses Spiel konnten nicht erstellt werden",
     "disabled": "Funktion vorübergehend deaktiviert"
   },
+  "scoreboard": {
+    "title": "Modell-Bilanz",
+    "hitLabel": "getroffen",
+    "verified": "{{count}} geprüfte Prognosen",
+    "noOdds": "keine Quoten, nur Modell"
+  },
   "disclaimer": {
     "lines": "Die vorgeschlagenen Linien sind statistische Hypothesen: Sie sind keine echten Buchmacherlinien und keine Gewissheiten. Wenn du dieselbe Linie findest, gilt die hier angezeigte geschätzte Wahrscheinlichkeit."
   }

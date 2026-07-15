@@ -62,3 +62,15 @@ export function formatPlayerName(name: string): string {
     return name;
   }
 }
+
+export function compactPlayerName(name: string): string {
+  const normalized = name.trim().replace(/\s+/g, ' ');
+  const parts = normalized.split(' ').filter(Boolean);
+  if (parts.length < 2 || /^[\p{L}\p{N}]\.$/u.test(parts[0] ?? '')) return normalized;
+
+  const firstCharacter = Array.from(parts[0] ?? '')[0];
+  const surname = parts.at(-1);
+  if (!firstCharacter || !surname) return normalized;
+
+  return `${firstCharacter.toLocaleUpperCase()}. ${surname}`;
+}

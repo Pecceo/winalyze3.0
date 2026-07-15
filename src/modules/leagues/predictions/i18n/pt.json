@@ -90,6 +90,12 @@
     "errorPredictions": "Não foi possível gerar previsões para esta partida",
     "disabled": "Recurso temporariamente desativado"
   },
+  "scoreboard": {
+    "title": "Desempenho do modelo",
+    "hitLabel": "acertados",
+    "verified": "{{count}} palpites verificados",
+    "noOdds": "sem odds, só modelo"
+  },
   "disclaimer": {
     "lines": "As linhas propostas são hipóteses estatísticas: não são linhas reais de casas de apostas e não representam certezas. Se você encontrar a mesma linha, a probabilidade estimada é a indicada aqui."
   }

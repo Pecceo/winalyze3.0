@@ -90,6 +90,12 @@
     "errorPredictions": "Impossibile generare i pronostici per questa partita",
     "disabled": "Feature temporaneamente disabilitata"
   },
+  "scoreboard": {
+    "title": "Rendimento del modello",
+    "hitLabel": "azzeccati",
+    "verified": "{{count}} pronostici verificati",
+    "noOdds": "nessuna quota, solo modello"
+  },
   "disclaimer": {
     "lines": "Le linee proposte sono ipotesi statistiche: non sono reali, non provengono da bookmaker e non rappresentano certezze. Se trovi la stessa linea, la probabilità stimata è quella indicata."
   }

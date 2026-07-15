@@ -5,7 +5,11 @@
   },
   "view": {
     "simple": "Simples",
-    "full": "Completa"
+    "full": "Completa",
+    "general": "Geral",
+    "home": "Casa",
+    "away": "Fora",
+    "goals": "Gols"
   },
   "empty": "Nenhum dado disponível",
   "table": {
@@ -18,7 +22,10 @@
     "goalsAgainst": "GC",
     "goalDiff": "SG",
     "form": "Forma",
-    "points": "Pts"
+    "points": "Pts",
+    "avgGoals": "Gols/P",
+    "over25": "Ov 2.5",
+    "btts": "BTTS"
   },
   "rules": {
     "promotion": "Promoção",

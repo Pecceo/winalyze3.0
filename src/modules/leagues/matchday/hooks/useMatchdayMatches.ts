@@ -11,6 +11,7 @@ import { useEffect } from 'react';
 import { logger } from '@/src/core/logger/logger';
 
 // Import componenti/moduli interni
+import { fetchMatchWinnerOdds, type MatchWinnerOddsMap } from '../services/fetchMatchWinnerOdds';
 import {
   getFixturesByLeagueAndRound,
   getLeagueMatchday,
@@ -67,6 +68,26 @@ export function useLeagueMatchdayReadModel(
     refetchOnReconnect: true,
     refetchOnWindowFocus: false,
     refetchInterval: enabled ? 5 * 60 * 1000 : false,
+  });
+}
+
+// Quote 1X2 mediane per le partite del turno: non bloccante, le pill appaiono quando pronte.
+export function useMatchdayOdds(
+  fixtureIds: Array<string | number>,
+  opt: { enabled?: boolean } = {},
+) {
+  const ids = Array.from(new Set(fixtureIds.map((x) => String(x)))).sort();
+  const hash = ids.join(',');
+
+  return useQuery<MatchWinnerOddsMap, Error>({
+    queryKey: QK.odds(hash),
+    queryFn: ({ signal }: { signal?: AbortSignal }) => fetchMatchWinnerOdds(fixtureIds, signal),
+    enabled: ids.length > 0 && (opt.enabled ?? true),
+    staleTime: 10 * 60 * 1000,
+    gcTime: 15 * 60 * 1000,
+    retry: 1,
+    refetchOnReconnect: true,
+    refetchOnWindowFocus: false,
   });
 }
 

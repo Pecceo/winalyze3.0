@@ -253,6 +253,7 @@ export function useLeagueStatistics(
   ]);
 
   const memo = useMemo(() => data?.map ?? ({} as TopMap), [data]);
+  const fullData = useMemo(() => data?.full ?? ({} as Record<CategoryField, PlayerStat[]>), [data]);
 
   const retryCategory = useCallback(
     async (field: CategoryField) => {
@@ -320,6 +321,7 @@ export function useLeagueStatistics(
 
   return {
     data: memo,
+    fullData,
     loading: isLoading,
     status,
     error: fullError,

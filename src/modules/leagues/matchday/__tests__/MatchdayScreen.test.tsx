@@ -1,5 +1,6 @@
 // File: src/modules/leagues/matchday/__tests__/MatchdayScreen.test.tsx
-// Obiettivo: coprire gli stati principali di MatchdayScreen (feature flag, loading/error/empty) e le interazioni prev/next round.
+// Obiettivo: coprire gli stati principali di MatchdayScreen (feature flag, loading/error/empty),
+// le interazioni prev/next round e la griglia giornate.
 
 import { ThemeProvider } from '@shopify/restyle';
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
@@ -11,6 +12,7 @@ import { MatchdayScreen } from '../screens/MatchdayScreen';
 
 const mockMd = jest.fn((_k: string, fallback: string, params?: Record<string, unknown>) => {
   if (params?.round) return fallback.replace('{{round}}', String(params.round));
+  if (params?.count) return fallback.replace('{{count}}', String(params.count));
   return fallback;
 });
 
@@ -19,6 +21,12 @@ jest.mock('@/src/core/flags');
 jest.mock('@/src/core/analytics');
 jest.mock('@/src/core/i18n', () => ({
   t: (_k: string, fallback?: string) => fallback ?? _k,
+  useLocale: () => 'it',
+}));
+jest.mock('@/core/i18n', () => ({
+  getLocale: () => 'it',
+  t: (_k: string, fallback?: string) => fallback ?? _k,
+  useLocale: () => 'it',
 }));
 jest.mock('../i18n/register', () => ({
   md: (...args: [string, string, Record<string, unknown>?]) => mockMd(...args),
@@ -26,6 +34,10 @@ jest.mock('../i18n/register', () => ({
 }));
 jest.mock('expo-router', () => ({
   router: { push: jest.fn() },
+  useRouter: () => ({ push: jest.fn() }),
+}));
+jest.mock('react-native-safe-area-context', () => ({
+  useSafeAreaInsets: () => ({ top: 0, left: 0, right: 0, bottom: 0 }),
 }));
 
 type QueryMock = {
@@ -36,8 +48,11 @@ type QueryMock = {
   refetch: jest.Mock;
 };
 
-const { useLeagueMatchdayReadModel } = jest.requireMock('../hooks/useMatchdayMatches') as {
+const { useLeagueMatchdayReadModel, useMatchdayOdds } = jest.requireMock(
+  '../hooks/useMatchdayMatches',
+) as {
   useLeagueMatchdayReadModel: jest.Mock;
+  useMatchdayOdds: jest.Mock;
 };
 const { isLeaguesMatchdayEnabled } = jest.requireMock('@/src/core/flags') as {
   isLeaguesMatchdayEnabled: jest.Mock;
@@ -59,6 +74,7 @@ describe('MatchdayScreen', () => {
     mockMd.mockClear();
     isLeaguesMatchdayEnabled.mockReturnValue(true);
     useLeagueMatchdayReadModel.mockReturnValue(makeQueryMock());
+    useMatchdayOdds.mockReturnValue({ data: {}, isPending: false });
   });
 
   const renderWithTheme = (ui: React.ReactElement) =>
@@ -137,6 +153,28 @@ describe('MatchdayScreen', () => {
     await waitFor(() => getByText('Giornata 2'));
   });
 
+  it('mostra il sottotitolo con range date e conteggio partite', async () => {
+    useLeagueMatchdayReadModel.mockReturnValue(
+      makeQueryMock({
+        data: {
+          rounds: ['1'],
+          defaultRound: '1',
+          selectedRound: '1',
+          fixtures: [
+            { id: 'a', date: '2026-07-11T18:00:00Z', status: 'NS' },
+            { id: 'b', date: '2026-07-13T18:00:00Z', status: 'NS' },
+          ],
+        },
+      }),
+    );
+
+    const { getByText } = renderWithTheme(<MatchdayScreen leagueId="1" />);
+
+    await waitFor(() => {
+      expect(getByText(/11 lug.*13 lug.*2 partite/i)).toBeTruthy();
+    });
+  });
+
   it('in modalita domestic_cup mostra name_round senza prefisso giornata', async () => {
     useLeagueMatchdayReadModel.mockReturnValue(
       makeQueryMock({
@@ -154,33 +192,47 @@ describe('MatchdayScreen', () => {
     await waitFor(() => getByText('Quarti di finale'));
   });
 
-  it('nel dropdown mantiene l ordine naturale e non sposta il selezionato in testa', async () => {
-    useLeagueMatchdayReadModel.mockReturnValue(
+  it('apre la griglia giornate e seleziona un round dalla cella', async () => {
+    useLeagueMatchdayReadModel.mockImplementation((_leagueId: string, selectedRound?: string) =>
       makeQueryMock({
         data: {
-          rounds: ['Round 1', 'Round 2', 'Round 3'],
-          defaultRound: 'Round 2',
-          selectedRound: 'Round 2',
+          rounds: ['1', '2', '3'],
+          defaultRound: '2',
+          selectedRound: selectedRound || '2',
           fixtures: [],
         },
       }),
     );
 
-    const { getByTestId, getAllByRole } = renderWithTheme(<MatchdayScreen leagueId="1" />);
+    const { getByTestId, getByText } = renderWithTheme(<MatchdayScreen leagueId="1" />);
 
     fireEvent.press(getByTestId('matchday.roundSelector'));
 
-    await waitFor(() => {
-      const items = getAllByRole('menuitem');
-      expect(items).toHaveLength(3);
-      const firstItem = items[0];
-      const secondItem = items[1];
-      expect(firstItem).toBeDefined();
-      expect(secondItem).toBeDefined();
-      if (!firstItem || !secondItem) return;
-      expect(firstItem.props.accessibilityState?.selected).toBe(false);
-      expect(secondItem.props.accessibilityState?.selected).toBe(true);
-    });
+    await waitFor(() => getByTestId('matchday.roundSheet'));
+    // ordine naturale delle celle + selezione del default
+    const cellDefault = getByTestId('matchday.roundCell.2');
+    expect(cellDefault.props.accessibilityState?.selected).toBe(true);
+
+    fireEvent.press(getByTestId('matchday.roundCell.3'));
+    await waitFor(() => getByText('Giornata 3'));
+  });
+
+  it('per le coppe la griglia usa la lista verticale con etichette formattate', async () => {
+    useLeagueMatchdayReadModel.mockReturnValue(
+      makeQueryMock({
+        data: {
+          rounds: ['Quarter-Finals', 'Semi-Finals'],
+          defaultRound: 'Quarter-Finals',
+          selectedRound: 'Quarter-Finals',
+          fixtures: [],
+        },
+      }),
+    );
+
+    const { getByTestId } = renderWithTheme(<MatchdayScreen leagueId="1" isDomesticCup />);
+
+    fireEvent.press(getByTestId('matchday.roundSelector'));
+    await waitFor(() => getByTestId('matchday.roundCell.Semi-Finals'));
   });
 
   it('in modalita domestic_cup traduce i round inglesi con chiave i18n dedicata', async () => {

@@ -94,6 +94,7 @@ export async function fetchUnavailablePlayers(
                 ? Number(row.type_id)
                 : null,
         type_name: row.type?.name ?? null,
+        category: row.category ?? null,
         teamId,
       });
     }

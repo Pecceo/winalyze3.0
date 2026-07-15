@@ -281,7 +281,11 @@ const LineupFixtureLeagueSchema = z.object({
 });
 
 export const LineupRowSchema = z.object({
-  formation_field: z.string().regex(/^([1-9][0-9]*:[1-9][0-9]*|.+#[1-9][0-9]*-[1-9][0-9]*)$/),
+  formation_field: z
+    .string()
+    .regex(/^([1-9][0-9]*:[1-9][0-9]*|.+#[1-9][0-9]*-[1-9][0-9]*)$/)
+    .nullable()
+    .optional(),
   fixture_id: z.union([z.string(), z.number()]).transform((v: string | number) => String(v)),
   team_id: z.coerce
     .number()

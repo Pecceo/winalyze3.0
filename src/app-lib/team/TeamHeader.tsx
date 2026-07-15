@@ -229,7 +229,6 @@ export function TeamHeader() {
     return null;
   }
   const textPrimary = resolvedText ?? theme.colors.textPrimary;
-  const textSecondary = resolvedText ? withAlpha(resolvedText, 0.72) : theme.colors.textSecondary;
   const skeletonBase = resolvedText ?? theme.colors.textPrimary;
   const skeletonColor = withAlpha(skeletonBase, theme.mode === 'dark' ? 0.18 : 0.12);
   const chipIconColor = withAlpha(textPrimary, 0.7);
@@ -244,12 +243,6 @@ export function TeamHeader() {
   const showRank =
     teamData.showLeagueRank !== false && !isDomesticCupCompetition(selectedCompetition);
   const rankPosition = showRank && teamData.leaguePosition ? Number(teamData.leaguePosition) : null;
-  const rankColor =
-    rankPosition === 1
-      ? theme.colors.tierGold
-      : rankPosition !== null && rankPosition <= 4
-        ? theme.colors.success
-        : null;
   const rankAccessibilityLabel =
     rankPosition !== null
       ? td('header.rankInLeague', '{{position}} in classifica {{league}}', {
@@ -384,6 +377,8 @@ export function TeamHeader() {
     rankChip: {
       alignItems: 'center',
       alignSelf: 'flex-start',
+      backgroundColor: withAlpha(textPrimary, 0.12),
+      borderColor: withAlpha(textPrimary, 0.22),
       borderRadius: theme.radius.pill,
       borderWidth: StyleSheet.hairlineWidth,
       flexDirection: 'row',
@@ -393,11 +388,11 @@ export function TeamHeader() {
       paddingHorizontal: theme.spacing.sm,
       paddingVertical: 4,
     },
-    rankLeague: { color: textSecondary, flexShrink: 1, fontSize: theme.fontSizes.sm },
+    rankLeague: { color: textPrimary, flexShrink: 1, fontSize: theme.fontSizes.xs },
     rankPosition: {
       color: textPrimary,
       fontFamily: theme.fonts.bold,
-      fontSize: theme.fontSizes.sm,
+      fontSize: theme.fontSizes.xs,
     },
     seasonOption: {
       alignItems: 'center',
@@ -437,9 +432,6 @@ export function TeamHeader() {
     styles.headerBackground,
     resolvedPrimary ? { backgroundColor: resolvedPrimary } : null,
   ];
-
-  const rankChipBackground = rankColor ? withAlpha(rankColor, 0.22) : withAlpha(textPrimary, 0.12);
-  const rankChipBorder = rankColor ? withAlpha(rankColor, 0.5) : withAlpha(textPrimary, 0.22);
 
   return (
     <View>
@@ -557,14 +549,8 @@ export function TeamHeader() {
               ) : null}
             </View>
             {showRank ? (
-              <View
-                style={[
-                  styles.rankChip,
-                  { backgroundColor: rankChipBackground, borderColor: rankChipBorder },
-                ]}
-                accessibilityLabel={rankAccessibilityLabel}
-              >
-                <Trophy size={15} color={rankColor ?? chipIconColor} />
+              <View style={styles.rankChip} accessibilityLabel={rankAccessibilityLabel}>
+                <Trophy size={15} color={chipIconColor} />
                 {rankPosition !== null ? (
                   <Text numberOfLines={1}>
                     <Text style={styles.rankPosition}>{`${rankPosition}°`}</Text>

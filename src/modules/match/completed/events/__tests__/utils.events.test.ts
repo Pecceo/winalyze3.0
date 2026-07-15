@@ -85,6 +85,17 @@ describe('utils/events', () => {
     expect(isHomeTeamEvent(own, homeId)).toBe(false);
   });
 
+  test('isHomeTeamEvent prefers participant_id over the player current team for credited goals', () => {
+    const homeId = 'H';
+    const event: RawEvent = makeEvent({
+      participant_id: homeId,
+      type: { id: 14, name: 'Goal' },
+      player: { id: 'p1', name: null, display_name: null, team_id: 'OLD' },
+    });
+
+    expect(isHomeTeamEvent(event, homeId)).toBe(true);
+  });
+
   test('resolveEventCategory maps raw type ids to stable categories', () => {
     const cat = (id: number) => resolveEventCategory(makeEvent({ type: { id, name: 'x' } }));
     expect(cat(14)).toBe('goal');
@@ -107,6 +118,12 @@ describe('utils/events', () => {
       makeEvent({ id: 'b', type: { id: 14, name: 'Goal' }, player: player('A') }),
       makeEvent({ id: 'c', type: { id: EVENT_TYPE.OWN_GOAL, name: 'Own' }, player: player('A') }),
       makeEvent({ id: 'd', type: { id: 16, name: 'Penalty' }, player: player('H') }),
+      makeEvent({
+        id: 'd2',
+        participant_id: 'H',
+        type: { id: 14, name: 'Goal' },
+        player: player('OLD'),
+      }),
       makeEvent({ id: 'e', type: { id: 19, name: 'Yellow' }, player: player('H') }),
       makeEvent({
         id: 'f',
@@ -121,6 +138,7 @@ describe('utils/events', () => {
     expect(map.get('b')).toEqual({ home: 1, away: 1 });
     expect(map.get('c')).toEqual({ home: 2, away: 1 });
     expect(map.get('d')).toEqual({ home: 3, away: 1 });
+    expect(map.get('d2')).toEqual({ home: 4, away: 1 });
     expect(map.has('e')).toBe(false);
     expect(map.has('f')).toBe(false);
   });

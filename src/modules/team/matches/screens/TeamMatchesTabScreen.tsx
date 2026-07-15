@@ -1,7 +1,7 @@
 // File: src/modules/team/matches/screens/TeamMatchesTabScreen.tsx
 // Descrizione: Tab "Partite": sezioni Prossime/Giocate.
 
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import { SectionList, StyleSheet, Text, View } from 'react-native';
 
 import { logger } from '@/core/logger/logger';
@@ -36,6 +36,8 @@ const byDateDesc = (a: TeamMatch, b: TeamMatch) =>
 export function TeamMatchesTabScreen({ teamId, competitionScope }: Props) {
   registerTeamMatchesI18n();
   const theme = useAppTheme();
+  const listRef = useRef<SectionList<TeamMatch, MatchSection>>(null);
+  const centeredBoundaryKeyRef = useRef<string | null>(null);
   const { matches, loading, error, seasonName, refetch } = useTeamMatches(teamId, competitionScope);
 
   useEffect(() => {
@@ -45,11 +47,15 @@ export function TeamMatchesTabScreen({ teamId, competitionScope }: Props) {
   }, [error]);
 
   const { sections, nextMatchId } = useMemo(() => {
-    const upcoming = matches.filter((match) => match.status !== 'FT').sort(byDateAsc);
+    const upcoming = matches.filter((match) => match.status !== 'FT').sort(byDateDesc);
+    const upcomingByNearest = [...upcoming].sort(byDateAsc);
     const played = matches.filter((match) => match.status === 'FT').sort(byDateDesc);
     const now = Date.now();
     const nextId =
-      (upcoming.find((match) => new Date(match.date).getTime() >= now) ?? upcoming[0])?.id ?? null;
+      (
+        upcomingByNearest.find((match) => new Date(match.date).getTime() >= now) ??
+        upcomingByNearest[0]
+      )?.id ?? null;
     const built: MatchSection[] = [
       {
         key: 'upcoming',
@@ -66,6 +72,30 @@ export function TeamMatchesTabScreen({ teamId, competitionScope }: Props) {
     ];
     return { sections: built, nextMatchId: nextId };
   }, [matches]);
+  const upcomingCount = sections[0]?.data.length ?? 0;
+  const playedCount = sections[1]?.data.length ?? 0;
+  const boundaryKey = `${teamId}:${competitionScope?.cacheKey ?? 'all:none'}:${upcomingCount}:${playedCount}`;
+
+  useEffect(() => {
+    if (loading || error || upcomingCount === 0 || playedCount === 0) return undefined;
+    if (centeredBoundaryKeyRef.current === boundaryKey) return undefined;
+    centeredBoundaryKeyRef.current = boundaryKey;
+
+    const frame = requestAnimationFrame(() => {
+      try {
+        listRef.current?.scrollToLocation({
+          animated: false,
+          itemIndex: 0,
+          sectionIndex: 1,
+          viewPosition: 0.55,
+        });
+      } catch {
+        // La lista puo' non avere ancora misurato tutte le righe al primissimo paint.
+      }
+    });
+
+    return () => cancelAnimationFrame(frame);
+  }, [boundaryKey, error, loading, playedCount, upcomingCount]);
 
   const matchesPerf = useMemo(() => {
     const status = error ? 'error' : matches.length === 0 ? 'empty' : 'success';
@@ -134,6 +164,7 @@ export function TeamMatchesTabScreen({ teamId, competitionScope }: Props) {
       )}
     >
       <SectionList
+        ref={listRef}
         sections={sections}
         keyExtractor={(item) => String(item.id)}
         renderItem={({ item }) => (
@@ -151,6 +182,16 @@ export function TeamMatchesTabScreen({ teamId, competitionScope }: Props) {
         showsVerticalScrollIndicator={false}
         style={styles.list}
         contentContainerStyle={styles.listContent}
+        onScrollToIndexFailed={() => {
+          requestAnimationFrame(() => {
+            listRef.current?.scrollToLocation({
+              animated: false,
+              itemIndex: 0,
+              sectionIndex: 1,
+              viewPosition: 0.55,
+            });
+          });
+        }}
         testID="screen.team.matches"
       />
     </QueryState>

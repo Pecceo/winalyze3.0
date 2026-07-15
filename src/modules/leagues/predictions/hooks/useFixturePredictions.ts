@@ -11,11 +11,12 @@ import type { PredictionFixture } from '../types';
 
 export function useFixturePredictions(fixture: PredictionFixture | null, enabled = true) {
   const fixtureId = fixture?.id ?? 0;
+  const fixtureLeagueId = fixture?.leagueId ?? 0;
   const fixtureStatus = fixture?.status ?? 'unknown';
   const finalFixture = isFinalStatus(fixtureStatus);
 
   return useQuery({
-    queryKey: predictionsQueryKeys.fixtureCards(fixtureId, fixtureStatus),
+    queryKey: predictionsQueryKeys.fixtureCards(fixtureLeagueId, fixtureId, fixtureStatus),
     enabled: Boolean(fixture && enabled && fixtureId > 0),
     staleTime: finalFixture ? 60 * 60 * 1000 : 5 * 60 * 1000,
     gcTime: finalFixture ? 24 * 60 * 60 * 1000 : 10 * 60 * 1000,

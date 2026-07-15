@@ -29,27 +29,28 @@ export function ViewModeToggle({ value, onChange }: Props) {
     } = {
       button: {
         alignItems: 'center',
+        borderColor: theme.colors.border,
+        borderRadius: theme.borderRadii.pill,
+        borderWidth: 1,
         flex: 1,
-        paddingBottom: theme.spacing.xs,
-        paddingTop: theme.spacing.sm,
+        justifyContent: 'center',
+        paddingVertical: theme.spacing.sm,
       },
       buttonActive: {
-        borderBottomColor: theme.colors.textPrimary,
-        borderBottomWidth: 2,
+        backgroundColor: theme.colors.surfaceAlt,
+        borderColor: theme.colors.accent,
       },
       label: {
         color: theme.colors.textSecondary,
         fontFamily: theme.fonts.semibold,
-        fontSize: theme.fontSizes.sm,
-        letterSpacing: 0.6,
+        fontSize: Math.max(10, theme.fontSizes.xs - 1),
       },
-      labelActive: { color: theme.colors.textPrimary },
+      labelActive: { color: theme.colors.accent, fontFamily: theme.fonts.bold },
       root: {
         alignSelf: 'stretch',
         flexDirection: 'row',
-        gap: theme.spacing.md,
-        justifyContent: 'center',
-        marginBottom: theme.spacing.lg,
+        gap: theme.spacing.xs,
+        marginBottom: theme.spacing.md,
         width: '100%',
       },
     };
@@ -77,9 +78,7 @@ export function ViewModeToggle({ value, onChange }: Props) {
             onPress={() => onChange(option.value)}
             style={[styles.button, selected ? styles.buttonActive : null]}
           >
-            <Text style={[styles.label, selected ? styles.labelActive : null]}>
-              {option.label.toUpperCase()}
-            </Text>
+            <Text style={[styles.label, selected ? styles.labelActive : null]}>{option.label}</Text>
           </Pressable>
         );
       })}

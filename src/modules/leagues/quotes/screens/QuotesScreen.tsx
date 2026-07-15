@@ -36,9 +36,6 @@ const CARD_TEST_IDS: Record<QuotesCardId, string> = {
 };
 
 const styles = StyleSheet.create({
-  cardOverlap: {
-    marginTop: -10,
-  },
   cardStack: {
     gap: tokens.spacing.md,
     paddingHorizontal: tokens.spacing.lg,
@@ -343,7 +340,7 @@ export function QuotesScreen({ leagueId, seasonId }: QuotesScreenProps) {
                     previous[cardId] === y ? previous : { ...previous, [cardId]: y },
                   );
                 }}
-                style={[index > 0 && styles.cardOverlap, { zIndex }]}
+                style={{ zIndex }}
               >
                 <SelectionCard
                   active={cardState.active}
@@ -405,7 +402,7 @@ export function QuotesScreen({ leagueId, seasonId }: QuotesScreenProps) {
                 </View>
               )}
             >
-              <OddsList items={rankedOdds} />
+              <OddsList items={rankedOdds} marketId={state.market.id} category={state.category} />
             </QueryState>
           </View>
         ) : null}

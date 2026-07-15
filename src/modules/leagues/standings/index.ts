@@ -5,4 +5,5 @@
 
 export { StandingsScreen } from './screens/StandingsScreen';
 export { getStandingsByLeague } from './services/queries';
+export { standingsKeys } from './services/queryKeys';
 export type { Standing } from './services/schemas';

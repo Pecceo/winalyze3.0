@@ -1,6 +1,5 @@
 // File: src/modules/leagues/referee/__tests__/components.test.tsx
-// Descrizione: Test mirati ai componenti presentazionali del modulo Arbitri.
-// Responsabilità: Verificare rendering di base, interazioni e fallback i18n.
+// Descrizione: Test dei componenti presentazionali del ranking arbitri.
 
 import { ThemeProvider } from '@shopify/restyle';
 import { fireEvent, render } from '@testing-library/react-native';
@@ -14,106 +13,103 @@ jest.mock('@/core/i18n', () => ({
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ bottom: 0, left: 0, right: 0, top: 0 }),
 }));
+jest.mock('lucide-react-native', () => new Proxy({}, { get: () => () => null }));
 
-import { LeagueAveragesCard } from '../components/LeagueAveragesCard';
+import { LeagueAverageBand } from '../components/LeagueAverageBand';
 import { LoadingState } from '../components/LoadingState';
-import { RefereeTable } from '../components/RefereeTable';
+import { MetricChips } from '../components/MetricChips';
+import { RefereeRanking } from '../components/RefereeRanking';
 import type { Referee } from '../types';
+import { getRefereeMetric, getRefereeMetrics } from '../utils/refereeMetrics';
 
 const referees: Referee[] = [
   {
     id: 'r1',
     name: 'Alice',
     matchesCount: 4,
-    avgFoulsPerMatch: 8.1,
+    avgFoulsPerMatch: 12,
     avgYellowCardsPerMatch: 2.2,
     avgRedCardsPerMatch: 0.1,
+    foulsHome: 5.5,
+    foulsAway: 6.5,
+    yellowHome: 1,
+    yellowAway: 1.2,
+    redHome: 0,
+    redAway: 0.1,
   },
   {
     id: 'r2',
     name: 'Bob',
     matchesCount: 6,
-    avgFoulsPerMatch: 7.2,
+    avgFoulsPerMatch: 8,
     avgYellowCardsPerMatch: 1.5,
     avgRedCardsPerMatch: 0.3,
+    foulsHome: 4,
+    foulsAway: 4,
+    yellowHome: 0.8,
+    yellowAway: 0.7,
+    redHome: 0.1,
+    redAway: 0.2,
   },
 ];
 
-describe('componenti modulo arbitri', () => {
+const disciplineAvg = { fouls: 10, yellowCards: 2, redCards: 0.2 };
+const resultsAvg = { homeWinPct: 45, drawPct: 25, awayWinPct: 30 };
+
+describe('componenti ranking arbitri', () => {
   const renderWithTheme = (ui: React.ReactElement) =>
     render(<ThemeProvider theme={baseTheme}>{ui}</ThemeProvider>);
 
-  it('renderizza card medie con valori formattati', () => {
-    const { getByText } = renderWithTheme(
-      <LeagueAveragesCard averages={{ fouls: 11.5, yellowCards: 3.75, redCards: 0.28 }} />,
-    );
-
-    expect(getByText(/11\.50/)).toBeTruthy();
-    expect(getByText(/3\.75/)).toBeTruthy();
-    expect(getByText(/0\.28/)).toBeTruthy();
-  });
-
-  it('renderizza tabella arbitri e richiama sort e onPress', () => {
-    const onSort = jest.fn();
-    const onPress = jest.fn();
-
-    const { getAllByTestId, getByText, getByTestId } = renderWithTheme(
-      <RefereeTable
-        referees={referees}
-        averages={{ fouls: 9.1, yellowCards: 2.3, redCards: 0.2 }}
-        resultsByReferee={{
-          r1: { homeWinPct: 40, drawPct: 30, awayWinPct: 30 },
-          r2: { homeWinPct: 50, drawPct: 20, awayWinPct: 30 },
-        }}
-        resultsAverages={{ homeWinPct: 45, drawPct: 25, awayWinPct: 30 }}
-        viewMode="discipline"
-        sortColumn="matchesCount"
-        sortDirection="desc"
-        onSort={onSort}
-        onPressReferee={onPress}
+  it('MetricChips: mostra i chip della vista e inoltra la selezione', () => {
+    const onSelect = jest.fn();
+    const { getByTestId, getByText } = renderWithTheme(
+      <MetricChips
+        metrics={getRefereeMetrics('discipline')}
+        active="fouls"
+        direction="desc"
+        onSelect={onSelect}
       />,
     );
 
-    expect(getByTestId('referee-table')).toBeTruthy();
+    expect(getByText('Falli')).toBeTruthy();
+    expect(getByText('Gialli')).toBeTruthy();
+    fireEvent.press(getByTestId('league.referee.chip.yellow'));
+    expect(onSelect).toHaveBeenCalledWith('yellow');
+  });
+
+  it('LeagueAverageBand: mostra prefisso lega e media formattata', () => {
+    const { getByTestId, getByText } = renderWithTheme(
+      <LeagueAverageBand
+        metric={getRefereeMetric('fouls')}
+        averages={disciplineAvg}
+        resultsAverages={resultsAvg}
+        leagueName="Serie A"
+      />,
+    );
+    expect(getByTestId('referee-average-band')).toBeTruthy();
+    expect(getByText(/Serie A/)).toBeTruthy();
+    expect(getByText('10.0')).toBeTruthy();
+  });
+
+  it('RefereeRanking: renderizza le righe con valore della metrica', () => {
+    const { getByTestId, getAllByTestId, getByText } = renderWithTheme(
+      <RefereeRanking
+        referees={referees}
+        metric={getRefereeMetric('fouls')}
+        view="discipline"
+        averages={disciplineAvg}
+        resultsAverages={resultsAvg}
+        resultsByReferee={{}}
+      />,
+    );
+    expect(getByTestId('referee-ranking')).toBeTruthy();
     expect(getAllByTestId(/referee-row-/)).toHaveLength(2);
-
-    fireEvent.press(getByText('Partite'));
-    expect(onSort).toHaveBeenCalledWith('matchesCount');
-
-    fireEvent.press(getByTestId('referee-row-r1'));
-    expect(onPress).toHaveBeenCalledWith('r1');
+    expect(getByText('12.0')).toBeTruthy(); // Alice fouls
+    expect(getByText('Alice')).toBeTruthy();
   });
 
-  it('separa le intestazioni lunghe in modalità risultati', () => {
-    const { getByTestId, queryByTestId } = renderWithTheme(
-      <RefereeTable
-        referees={referees}
-        averages={{ fouls: 9.1, yellowCards: 2.3, redCards: 0.2 }}
-        resultsByReferee={{
-          r1: { homeWinPct: 40, drawPct: 30, awayWinPct: 30 },
-          r2: { homeWinPct: 50, drawPct: 20, awayWinPct: 30 },
-        }}
-        resultsAverages={{ homeWinPct: 45, drawPct: 25, awayWinPct: 30 }}
-        viewMode="results"
-        sortColumn="homeWinPct"
-        sortDirection="desc"
-        onSort={jest.fn()}
-      />,
-    );
-
-    const homeMain = getByTestId('referee-header-homeWinPct-main');
-    expect(homeMain.props.children).toBe('Vittoria');
-    expect(homeMain.props.numberOfLines).toBe(2);
-    expect(getByTestId('referee-header-homeWinPct-tag').props.children).toBe('Casa %');
-    expect(getByTestId('referee-header-drawPct-main').props.children).toBe('Pari');
-    expect(queryByTestId('referee-header-drawPct-tag')).toBeNull();
-    expect(getByTestId('referee-header-awayWinPct-main').props.children).toBe('Vittoria');
-    expect(getByTestId('referee-header-awayWinPct-tag').props.children).toBe('Trasf. %');
-  });
-
-  it('renderizza loading state con accessibility label', () => {
+  it('LoadingState: renderizza con accessibility label', () => {
     const { getByTestId, getByLabelText } = renderWithTheme(<LoadingState />);
-
     expect(getByTestId('referee-loading')).toBeTruthy();
     expect(getByLabelText('Caricamento arbitri...')).toBeTruthy();
   });

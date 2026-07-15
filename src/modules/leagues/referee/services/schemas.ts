@@ -13,8 +13,14 @@ const RefereeStatsSchema = z.object({
   season_id: z.number().nullable().optional(),
   matches_count: z.number().nullable().optional(),
   avg_fouls_per_match: z.number().nullable().optional(),
+  avg_fouls_home: z.number().nullable().optional(),
+  avg_fouls_away: z.number().nullable().optional(),
   avg_yellow_cards_per_match: z.number().nullable().optional(),
+  avg_yellow_cards_home: z.number().nullable().optional(),
+  avg_yellow_cards_away: z.number().nullable().optional(),
   avg_red_cards_per_match: z.number().nullable().optional(),
+  avg_red_cards_home: z.number().nullable().optional(),
+  avg_red_cards_away: z.number().nullable().optional(),
 });
 
 // Join: può essere oggetto o array (o null)
@@ -57,6 +63,12 @@ export const RefereeSchema = z.object({
   avgFoulsPerMatch: z.number(),
   avgYellowCardsPerMatch: z.number(),
   avgRedCardsPerMatch: z.number(),
+  foulsHome: z.number(),
+  foulsAway: z.number(),
+  yellowHome: z.number(),
+  yellowAway: z.number(),
+  redHome: z.number(),
+  redAway: z.number(),
 });
 
 export type Referee = ZInfer<typeof RefereeSchema>;

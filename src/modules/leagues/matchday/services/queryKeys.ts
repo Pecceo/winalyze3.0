@@ -51,6 +51,7 @@ export const matchdayQueryKeys = {
       seasonKey(seasonId),
       mode,
     ] as const,
+  odds: (fixtureIdsHash: string) => ['leagues', 'matchday', 'odds', fixtureIdsHash] as const,
 };
 
 export type MatchdayQueryKey = ReturnType<

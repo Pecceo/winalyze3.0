@@ -63,9 +63,17 @@ export function isPenaltyShootoutEvent(event: RawEvent): boolean {
 // Nome e ruolo: isHomeTeamEvent — determina se l'evento è associato alla squadra di casa, con flip per autogol.
 export function isHomeTeamEvent(event: RawEvent, homeTeamId: string | number): boolean {
   const playerTeamId = event?.player?.team_id;
-  const playerIsHome = String(playerTeamId) === String(homeTeamId);
-  if (isOwnGoal(event)) return !playerIsHome; // flip
-  return playerIsHome;
+  const participantTeamId = event?.participant_id;
+
+  if (isOwnGoal(event)) {
+    if (playerTeamId !== null && playerTeamId !== undefined) {
+      return String(playerTeamId) !== String(homeTeamId); // flip
+    }
+    return String(participantTeamId) === String(homeTeamId);
+  }
+
+  const teamId = participantTeamId ?? playerTeamId;
+  return String(teamId) === String(homeTeamId);
 }
 
 // Nome e ruolo: groupEventsByPeriod — separa gli eventi per tempi regolamentari, supplementari e rigori.

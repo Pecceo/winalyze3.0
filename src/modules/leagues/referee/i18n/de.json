@@ -12,29 +12,28 @@
     "invalid": "Ungültige Schiedsrichterdaten",
     "timeout": "Verbindung ist langsam oder der Server antwortet nicht"
   },
-  "averages": {
-    "title": "Ligadurchschnitt",
-    "fouls": "Fouls",
-    "yellow": "Gelb",
-    "red": "Rot"
-  },
   "view": {
     "discipline": "Disziplin",
     "results": "Ergebnisse"
   },
-  "table": {
-    "name": "Schiedsrichter",
-    "matches": "Spiele",
+  "metrics": {
     "fouls": "Fouls",
     "yellow": "Gelb",
     "red": "Rot",
-    "winPctMain": "Sieg",
-    "homeWinPct": "% Heimsieg",
-    "homeWinPctShort": "Heim %",
-    "drawPct": "Unentschieden",
-    "drawPctCompact": "Remis",
-    "drawPctShort": "X",
-    "awayWinPct": "% Auswärtssieg",
-    "awayWinPctShort": "Gast %"
+    "home": "Heim",
+    "draw": "Remis",
+    "away": "Auswärts"
+  },
+  "averages": {
+    "leaguePrefix": "Ø"
+  },
+  "vsAvg": {
+    "equal": "im Schnitt",
+    "suffix": "vs Ø"
+  },
+  "ranking": {
+    "matches": "{{count}} Spiele",
+    "splitHome": "Heim",
+    "splitAway": "Ausw."
   }
 }

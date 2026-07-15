@@ -487,7 +487,7 @@ export async function fetchLeaguePlayerStatisticsDataset(params: {
     } else if (rpcCategories.length > 0) {
       let request = supabase.rpc('get_league_player_statistics_dataset', {
         p_league_id: leagueIdNum,
-        p_season_id: seasonIdNum ?? undefined,
+        ...(seasonIdNum !== null ? { p_season_id: seasonIdNum } : {}),
         p_categories: rpcCategories,
         p_limit_count: Math.max(limit, 1),
         p_min_matches: Math.max(minMatches, 0),
@@ -995,7 +995,7 @@ export async function fetchTeamCrossAveragesByLeague(params: {
   try {
     let request = supabase.rpc('get_league_team_cross_averages', {
       p_league_id: leagueIdNum,
-      p_season_id: seasonIdNum ?? undefined,
+      ...(seasonIdNum !== null ? { p_season_id: seasonIdNum } : {}),
     }) as RpcRequest<RpcResponse>;
 
     request = attachAbortSignal(request, signal);

@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import React from 'react';
+import { StyleSheet } from 'react-native';
 
 import { QuotesScreen } from '../screens/QuotesScreen';
 import * as queries from '../services/queries';
@@ -74,7 +75,7 @@ describe('QuotesScreen integration (3-card)', () => {
   });
 
   it('selects match/category/market and renders sorted odds list', async () => {
-    const { getByTestId, findByText, getByText, getAllByTestId } = renderWithClient(
+    const { getByTestId, findByText, getByText } = renderWithClient(
       <QuotesScreen leagueId="L1" seasonId={2026} />,
     );
 
@@ -89,13 +90,10 @@ describe('QuotesScreen integration (3-card)', () => {
     const market = await findByText('Doppia Chance');
     fireEvent.press(market);
 
-    await waitFor(() => {
-      const rows = getAllByTestId(/odd-/);
-      const ids = rows.map((node) => String(node.props.testID).replace('odd-', ''));
-      expect(ids).toEqual(['o1']);
-    });
-
-    fireEvent.press(getAllByTestId(/odd-/)[0]!);
+    // Nuova UI: un outcome normalizzato ("1") con la quota migliore, espandibile per i book.
+    await waitFor(() => expect(getByTestId('quotes.outcome.o:1|')).toBeTruthy());
+    expect(getByText('2.20')).toBeTruthy(); // best = Book A
+    fireEvent.press(getByTestId('quotes.outcome.o:1|.header'));
     await findByText('Book B');
   });
 
@@ -115,6 +113,12 @@ describe('QuotesScreen integration (3-card)', () => {
 
     fireEvent.press(getByText('Partita'));
     await waitFor(() => expect(getByTestId('card-market')).toBeTruthy());
+
+    for (const testID of ['card-match', 'card-category', 'card-market']) {
+      const cardStyle = StyleSheet.flatten(getByTestId(testID).props.style);
+      expect(cardStyle.backgroundColor).toBe('transparent');
+      expect(cardStyle.borderWidth).toBe(0);
+    }
   });
 
   it('shows match error state and allows retry', async () => {

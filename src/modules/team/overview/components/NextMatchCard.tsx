@@ -19,7 +19,7 @@ export function NextMatchCard({ match }: { match: FixtureRow }) {
   const theme = useAppTheme();
   const styles = StyleSheet.create({
     card: {
-      backgroundColor: theme.colors.surfaceAlt,
+      backgroundColor: theme.colors.transparent,
       borderRadius: theme.radius.lg,
       overflow: 'hidden',
     },

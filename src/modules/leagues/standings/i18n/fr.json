@@ -5,7 +5,11 @@
   },
   "view": {
     "simple": "Simple",
-    "full": "Complet"
+    "full": "Complet",
+    "general": "Général",
+    "home": "Domicile",
+    "away": "Extérieur",
+    "goals": "Buts"
   },
   "empty": "Aucune donnée disponible",
   "table": {
@@ -18,7 +22,10 @@
     "goalsAgainst": "BC",
     "goalDiff": "+/-",
     "form": "Forme",
-    "points": "Pts"
+    "points": "Pts",
+    "avgGoals": "Buts/M",
+    "over25": "Ov 2.5",
+    "btts": "BTTS"
   },
   "rules": {
     "promotion": "Promotion",

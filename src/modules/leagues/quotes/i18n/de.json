@@ -54,7 +54,18 @@
   "odds": {
     "probability": "Wsch.",
     "expand": "{{count}} weitere Quoten anzeigen",
-    "collapse": "Quoten ausblenden"
+    "collapse": "Quoten ausblenden",
+    "compareCount": "{{count}} Buchmacher vergleichen"
+  },
+  "line": {
+    "label": "Linie"
+  },
+  "value": {
+    "badge": "Bester Wert"
+  },
+  "player": {
+    "search": "Spieler suchen…",
+    "more": "+{{count}} — mit Suche eingrenzen"
   },
   "categories": {
     "partita": "Spiel",

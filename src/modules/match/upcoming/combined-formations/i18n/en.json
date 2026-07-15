@@ -1,66 +1,72 @@
 {
   "disabled": "Feature disabled",
   "empty": "No data available",
-  "loading": "Loading lineups…",
+  "loading": "Loading duels…",
   "home": "Home",
   "away": "Away",
-  "title_official": "Official lineups",
-  "title_probable": "Probable lineups",
-  "badge_official": "Official",
-  "badge_estimated": "Estimated",
-  "hint": "Tip: tap a player to highlight nearby opponents and view related stats.",
-  "stats_unavailable": "Limited stats: some values may not be available.",
-  "stats_unavailable_short": "Partial stats: some features may not be available.",
   "error_generic": "An error occurred",
+  "select_player": "Tap a player to analyze the duel",
   "stats": {
-    "header": "Stats",
-    "fouls": "Fouls committed",
-    "fouled": "Fouls suffered",
+    "fouls": "Fouls",
+    "fouled": "Drawn",
     "tackles": "Tackles",
-    "x90_on": "x90: On",
-    "x90_off": "x90: Off"
+    "card": "Card"
   },
-  "selected": {
-    "header": "Selected player"
+  "status": {
+    "official": "Official lineup",
+    "probable": "Probable lineups",
+    "estimated": "Estimated lineup"
   },
-  "x90": {
-    "suffix": "(x90)"
+  "referee": {
+    "yellowsPerMatch": "yellows/match",
+    "foulsPerMatch": "fouls/match",
+    "severity": {
+      "strict": "Strict",
+      "balanced": "Average",
+      "lenient": "Lenient"
+    }
+  },
+  "roles": {
+    "GK": "Goalkeeper",
+    "DEF": "Defender",
+    "MID": "Midfielder",
+    "FWD": "Forward"
+  },
+  "panel": {
+    "minutes": "~{{min}}' expected",
+    "lambda": {
+      "metric": "expected {{category}}",
+      "card": "card prob."
+    },
+    "pills": {
+      "card": "card"
+    },
+    "last10": "Last 10:",
+    "hits": {
+      "metric": "{{hits}}/{{total}} with 2+ {{category}}",
+      "card": "{{hits}}/{{total}} with a card"
+    },
+    "mirror": {
+      "fouls": "fouls/90",
+      "fouled": "drawn/90"
+    },
+    "duels": "THEIR DUELS"
   },
   "nearby": {
-    "fouled": "Fouls drawn by nearby opponents",
-    "fouls": "Fouls committed by nearby opponents",
-    "tackles": "Tackles by nearby opponents",
-    "avg_fouled": "Average fouls suffered by nearby players",
-    "avg_fouls": "Average fouls committed by nearby players",
-    "avg_tackles": "Average tackles by nearby players"
+    "empty": "No nearby opponents found"
   },
-  "expected": {
-    "prefix": "Expected value",
-    "player_avg": "player average",
-    "nearby_avg": "nearby average",
-    "nearby_mean": "nearby average",
-    "context_weight": "context weight",
-    "confidence": "confidence",
-    "match_sentence": "Expected value of {{value}} {{category}} in this match",
-    "match_prefix": "Expected value of",
-    "match_suffix": "{{category}} in this match"
-  },
-  "select_player": "Select a player to view the stats",
-  "predictions": {
-    "header": "Predictions",
-    "cta": "Generate predictions",
-    "generating": "Generating predictions…",
-    "fouls_both_high": "{{name}} ({{playerValue}} fouls/match) may commit several fouls: nearby opponents draw on average {{opponentAvg}} fouls.",
-    "fouls_player_high": "{{name}} ({{playerValue}} fouls/match) could find fewer contacts: nearby opponents draw only {{opponentAvg}} fouls.",
-    "fouls_opponent_high": "{{name}} commits few fouls ({{playerValue}}/match), but nearby opponents draw many fouls ({{opponentAvg}}).",
-    "fouled_both_high": "{{name}} ({{playerValue}} fouls drawn/match) may be stopped often: nearby opponents commit {{opponentAvg}} fouls on average.",
-    "fouled_player_high": "{{name}} draws many fouls ({{playerValue}}/match), but nearby opponents commit only {{opponentAvg}} fouls.",
-    "fouled_opponent_high": "{{name}} draws few fouls ({{playerValue}}/match), but nearby opponents are aggressive ({{opponentAvg}} fouls).",
-    "tackles_both_high": "{{name}} ({{playerValue}} tackles/match) will play in a very contested zone (opponents {{opponentAvg}} tackles).",
-    "tackles_player_high": "{{name}} is very active in tackles ({{playerValue}}/match) against less physical opponents ({{opponentAvg}}).",
-    "tackles_opponent_high": "{{name}} makes few tackles ({{playerValue}}/match) against aggressive opponents ({{opponentAvg}})."
-  },
-  "player": {
-    "selected_tag": "(selected)"
+  "angles": {
+    "title": "Best angles of the match",
+    "empty": "No relevant angles for this match",
+    "loading": "Computing angles…",
+    "card": "{{name}} — card candidate",
+    "fouls": "{{name}} — over 1.5 fouls",
+    "zone": "Hot duel — {{name}} vs {{opponent}}",
+    "reason": {
+      "per90": "{{value}} fouls/90",
+      "hitrate": "{{hits}}/{{total}} recent with {{threshold}}+",
+      "referee": "strict referee ({{value}} yellows/match)",
+      "duel": "duels with {{name}} ({{value}} drawn/90)"
+    }
   }
 }

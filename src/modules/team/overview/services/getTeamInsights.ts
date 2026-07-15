@@ -81,7 +81,11 @@ async function fetchStatsGroup(
     withScope(fromUntyped(seasonTable).select('*').eq('team_id', teamIdNum)),
     withScope(fromUntyped(`team_last10_${recentGroup}_stats`).select('*').eq('team_id', teamIdNum)),
     withScope(fromUntyped(`team_last5_${recentGroup}_stats`).select('*').eq('team_id', teamIdNum)),
-  ])) as Array<{ data: RawStatsRow[] | null; error: unknown | null }>;
+  ])) as [
+    { data: RawStatsRow[] | null; error: unknown | null },
+    { data: RawStatsRow[] | null; error: unknown | null },
+    { data: RawStatsRow[] | null; error: unknown | null },
+  ];
 
   if (seasonRes.error || last10Res.error || last5Res.error) {
     return { season: null, last10: null, last5: null };

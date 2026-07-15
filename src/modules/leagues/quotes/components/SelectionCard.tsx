@@ -1,3 +1,9 @@
+// File: src/modules/leagues/quotes/components/SelectionCard.tsx
+// Descrizione: Card di step del wizard quote (partita/categoria/mercato) con stato
+//   attivo/completato/bloccato e contenuto collassabile.
+// Responsabilità: Presentazionale; segnala il tap sull'header al parent.
+
+import { Check, ChevronDown, Lock } from 'lucide-react-native';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { TouchableRipple } from 'react-native-paper';
@@ -46,7 +52,23 @@ export function SelectionCard({
         accessibilityRole="button"
         accessibilityState={{ disabled: !enabled, selected: active }}
       >
-        <View style={[styles.headerRow, collapsedWithSelection && styles.headerRowCollapsed]}>
+        <View style={styles.headerRow}>
+          <View
+            style={[
+              styles.status,
+              active && styles.statusActive,
+              completed && styles.statusCompleted,
+            ]}
+          >
+            {completed ? (
+              <Check size={16} color={tokens.colors.accentContrast} />
+            ) : !enabled ? (
+              <Lock size={13} color={tokens.colors.textMuted} />
+            ) : (
+              <View style={styles.statusDot} />
+            )}
+          </View>
+
           <View style={styles.headerTextWrap}>
             {collapsedWithSelection ? (
               (collapsedContent ?? (
@@ -63,6 +85,14 @@ export function SelectionCard({
               </>
             )}
           </View>
+
+          {enabled ? (
+            <ChevronDown
+              size={18}
+              color={tokens.colors.textMuted}
+              style={active ? styles.chevronOpen : undefined}
+            />
+          ) : null}
         </View>
       </TouchableRipple>
 
@@ -91,23 +121,42 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   cardDisabled: {
-    opacity: 0.7,
+    opacity: 0.6,
+  },
+  chevronOpen: {
+    transform: [{ rotate: '180deg' }],
   },
   headerRow: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: tokens.spacing.sm,
-    justifyContent: 'space-between',
-    minHeight: 78,
+    gap: tokens.spacing.md,
+    minHeight: 72,
     paddingHorizontal: tokens.spacing.lg,
     paddingVertical: tokens.spacing.md,
   },
-  headerRowCollapsed: {
-    minHeight: 64,
-  },
   headerTextWrap: {
     flex: 1,
-    gap: 4,
+    gap: 3,
+  },
+  status: {
+    alignItems: 'center',
+    backgroundColor: tokens.colors.surfaceAlt,
+    borderRadius: 999,
+    height: 28,
+    justifyContent: 'center',
+    width: 28,
+  },
+  statusActive: {
+    backgroundColor: tokens.colors.accentSoft,
+  },
+  statusCompleted: {
+    backgroundColor: tokens.colors.accent,
+  },
+  statusDot: {
+    backgroundColor: tokens.colors.accent,
+    borderRadius: 999,
+    height: 8,
+    width: 8,
   },
   summary: {
     color: tokens.colors.textDim,

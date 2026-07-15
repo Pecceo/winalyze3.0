@@ -90,6 +90,12 @@
     "errorPredictions": "No se pudieron generar las predicciones para este partido",
     "disabled": "Función deshabilitada temporalmente"
   },
+  "scoreboard": {
+    "title": "Rendimiento del modelo",
+    "hitLabel": "acertados",
+    "verified": "{{count}} pronósticos verificados",
+    "noOdds": "sin cuotas, solo modelo"
+  },
   "disclaimer": {
     "lines": "Las líneas propuestas son hipótesis estadísticas: no son líneas reales de casas de apuestas ni representan certezas. Si encuentras la misma línea, la probabilidad estimada es la que se indica aquí."
   }

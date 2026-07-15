@@ -99,9 +99,14 @@ export function MatchHeader() {
   const { matchData, isFinished } = match;
   const isSyntheticMatch = Boolean(matchData.isSynthetic);
   const matchDate = new Date(matchData.date);
-  const friendlyDate = capitalize(
-    matchDate.toLocaleDateString('it-IT', { weekday: 'short', day: '2-digit', month: 'short' }),
+  const weekdayLabel = capitalize(
+    matchDate.toLocaleDateString('it-IT', { weekday: 'short' }).replace(/\./g, ''),
   );
+  const dayMonthLabel = matchDate.toLocaleDateString('it-IT', {
+    day: '2-digit',
+    month: '2-digit',
+  });
+  const dateAccessibilityLabel = `${weekdayLabel} ${dayMonthLabel}`;
   const formattedTime = matchDate.toLocaleTimeString('it-IT', {
     hour: '2-digit',
     minute: '2-digit',
@@ -136,6 +141,11 @@ export function MatchHeader() {
 
   const logoTileSize = Math.round(theme.spacing['6xl'] * 1.3);
   const logoImageSize = logoTileSize - theme.spacing.sm * 2;
+  const centerColWidth = Math.max(
+    logoTileSize,
+    theme.spacing['9xl'] ?? theme.spacing['8xl'] ?? logoTileSize,
+  );
+  const dateFontSize = theme.fontSizes.md ?? theme.fontSizes.sm;
   const scoreFontSize = theme.fontSizes.display;
   const scoreLineHeight = Math.round(scoreFontSize * 1.14);
   const scoreDashWidth = Math.round(scoreFontSize * 0.34);
@@ -171,8 +181,8 @@ export function MatchHeader() {
       flexShrink: 0,
       justifyContent: 'center',
       minHeight: logoTileSize,
-      paddingHorizontal: theme.spacing.sm,
-      width: Math.max(logoTileSize, theme.spacing['8xl']),
+      paddingHorizontal: theme.spacing.xs,
+      width: centerColWidth,
     },
     centerLabel: {
       color: textPrimary,
@@ -183,7 +193,11 @@ export function MatchHeader() {
     dateBig: {
       color: textPrimary,
       fontFamily: theme.fonts.bold,
-      fontSize: theme.fontSizes.lg,
+      fontSize: dateFontSize,
+      includeFontPadding: false,
+      lineHeight: Math.round(dateFontSize * 1.12),
+      textAlign: 'center',
+      width: '100%',
     },
     dcr: {
       color: textSecondary,
@@ -367,7 +381,10 @@ export function MatchHeader() {
       color: textSecondary,
       fontFamily: theme.fonts.medium,
       fontSize: theme.fontSizes.sm,
+      includeFontPadding: false,
+      lineHeight: Math.round(theme.fontSizes.sm * 1.14),
       marginTop: 2,
+      textAlign: 'center',
     },
   });
 
@@ -450,10 +467,21 @@ export function MatchHeader() {
               </>
             ) : (
               <>
-                <Text style={styles.dateBig} numberOfLines={1}>
-                  {friendlyDate}
+                <Text
+                  style={styles.dateBig}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.85}
+                  accessibilityLabel={dateAccessibilityLabel}
+                >
+                  {dayMonthLabel}
                 </Text>
-                <Text style={styles.timeBig} numberOfLines={1}>
+                <Text
+                  style={styles.timeBig}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.85}
+                >
                   {formattedTime}
                 </Text>
               </>

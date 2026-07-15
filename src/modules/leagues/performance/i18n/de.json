@@ -7,51 +7,41 @@
     "abort": "Vorgang abgebrochen.",
     "validation": "Ungültige Daten."
   },
-  "team": "Team",
-  "general": "ALLGEMEIN",
-  "home": "HEIM",
-  "away": "AUSWÄRTS",
-  "selectSecond": "Wähle das zweite Team",
-  "selectFirst": "Wähle ein Team",
-  "reset": "Auswahl zurücksetzen",
-  "leagueAverage": "Ligadurchschnitt",
-  "fullscreen": {
-    "enter": "Vollbild",
-    "close": "Vollbild schließen"
-  },
-  "a11y": {
-    "select": "Tippen zum Auswählen",
-    "deselect": "Tippen zum Abwählen"
-  },
-  "columns": {
+  "general": "Gesamt",
+  "home": "Heim",
+  "away": "Auswärts",
+  "unknown": "Unbekannt",
+  "metrics": {
     "possession": "Ballbesitz",
-    "shotsFor": "Torschüsse gesamt",
-    "shotsAgainst": "Torschüsse gegen",
-    "shotsOnFor": "Torschüsse aufs Tor",
-    "shotsOnAgainst": "Torschüsse aufs Tor gegen",
-    "shotsOffFor": "Torschüsse daneben",
-    "shotsOffAgainst": "Torschüsse daneben gegen",
-    "shotsInFor": "Schüsse im Strafraum",
-    "shotsInAgainst": "Schüsse im Strafraum gegen",
-    "shotsOutFor": "Schüsse außerhalb",
-    "shotsOutAgainst": "Schüsse außerhalb gegen",
-    "blockedFor": "Geblockte Schüsse",
-    "blockedAgainst": "Geblockte Schüsse gegen",
-    "cornersFor": "Ecken",
-    "cornersAgainst": "Ecken gegen",
-    "foulsFor": "Begangene Fouls",
-    "foulsAgainst": "Erlittene Fouls",
-    "offsidesFor": "Abseits",
-    "offsidesAgainst": "Abseits gegen",
-    "savesFor": "Paraden",
-    "savesAgainst": "Paraden gegen",
-    "tacklesFor": "Zweikämpfe",
-    "tacklesAgainst": "Zweikämpfe gegen",
-    "interceptionsFor": "Interceptions",
-    "interceptionsAgainst": "Interceptions gegen",
-    "yellowFor": "Gelbe Karten",
-    "yellowAgainst": "Gelbe Karten gegen",
-    "redFor": "Rote Karten",
-    "redAgainst": "Rote Karten gegen"
+    "shots": "Schüsse",
+    "shotsOnTarget": "Aufs Tor",
+    "shotsOff": "Daneben",
+    "shotsInside": "Im Strafraum",
+    "shotsOutside": "Außerhalb",
+    "shotsBlocked": "Geblockt",
+    "corners": "Ecken",
+    "fouls": "Fouls",
+    "offsides": "Abseits",
+    "saves": "Paraden",
+    "tackles": "Zweikämpfe",
+    "interceptions": "Abgefangen",
+    "yellowCards": "Gelbe",
+    "redCards": "Rote"
+  },
+  "sort": {
+    "label": "Sortieren nach",
+    "for": "Erzielt",
+    "against": "Erhalten",
+    "total": "Gesamt",
+    "totalShort": "Ges"
+  },
+  "hint": {
+    "select": "Tippe auf ein Team zum Vergleichen (max. 2)"
+  },
+  "compare": {
+    "selectSecond": "Wähle ein zweites Team zum Vergleichen",
+    "reset": "Auswahl zurücksetzen",
+    "vs": "vs",
+    "totalPerMatch": "Gesamt/Spiel"
   }
 }

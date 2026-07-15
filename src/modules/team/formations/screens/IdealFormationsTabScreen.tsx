@@ -8,6 +8,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 // Import componenti/moduli interni
+import { useTeamContext } from '@/app-lib/team/TeamContext';
 import { track } from '@/core/analytics';
 import { isTeamFormationsEnabled } from '@/core/flags';
 import { useAppTheme } from '@/core/theme';
@@ -22,11 +23,21 @@ import { useDebouncedLoading } from '../hooks/useDebouncedLoading';
 import { useIdealFormation } from '../hooks/useIdealFormation';
 import { useResponsiveDotSize } from '../hooks/useResponsiveDotSize';
 import { registerTeamFormationsI18n, tf } from '../i18n/register';
-import { withAlpha } from '../utils/color';
 import { computeRowMeta, FORMATION_POSITION_CONFIG, getPositionPercent } from '../utils/formation';
-import { getLineKey, LINE_KEYS, lineKeyToI18n, type LinePalette } from '../utils/line';
+import { getLineKey, type LinePalette } from '../utils/line';
 
-const LINE_FALLBACK: Record<string, string> = { gk: 'POR', def: 'DIF', mid: 'CEN', att: 'ATT' };
+const normalizeHexColor = (value?: string | null): string | undefined => {
+  if (!value) return undefined;
+  const trimmed = value.trim();
+  if (!trimmed) return undefined;
+  const normalized = trimmed.startsWith('#') ? trimmed : `#${trimmed}`;
+  if (!/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(normalized)) return undefined;
+  if (normalized.length === 4) {
+    const [, r, g, b] = normalized;
+    return `#${r}${r}${g}${g}${b}${b}`;
+  }
+  return normalized;
+};
 
 type Props = {
   teamId: string | number;
@@ -40,8 +51,14 @@ export function IdealFormationsTabScreen({ teamId, competitionScope }: Props) {
   registerTeamFormationsI18n();
   const formationsEnabled = isTeamFormationsEnabled?.() ?? false;
   const theme = useAppTheme();
+  const team = useTeamContext();
   const dotSize = Math.round(useResponsiveDotSize(36) * 1.18);
   const [fieldWidth, setFieldWidth] = useState(0);
+  const teamTextColor = useMemo(
+    () => normalizeHexColor(team?.teamData?.textColor),
+    [team?.teamData?.textColor],
+  );
+  const headerTextColor = teamTextColor ?? theme.colors.textPrimary;
   const linePalette: LinePalette = {
     GK: theme.colors.warning,
     DEF: theme.colors.info,
@@ -49,16 +66,8 @@ export function IdealFormationsTabScreen({ teamId, competitionScope }: Props) {
     ATT: theme.colors.danger,
   };
   const styles = StyleSheet.create({
-    chip: {
-      backgroundColor: withAlpha(theme.colors.accent, 0.16),
-      borderColor: withAlpha(theme.colors.accent, 0.4),
-      borderRadius: theme.radius.md,
-      borderWidth: 1,
-      paddingHorizontal: theme.spacing.md,
-      paddingVertical: theme.spacing.xs,
-    },
     chipText: {
-      color: theme.colors.accent,
+      color: headerTextColor,
       fontFamily: theme.fonts.bold,
       fontSize: theme.fontSizes.lg,
       letterSpacing: 1,
@@ -75,20 +84,6 @@ export function IdealFormationsTabScreen({ teamId, competitionScope }: Props) {
       marginBottom: theme.spacing.md,
     },
     headerLeft: { flex: 1, marginRight: theme.spacing.sm },
-    legend: {
-      flexDirection: 'row',
-      gap: theme.spacing.lg,
-      justifyContent: 'center',
-      marginTop: theme.spacing.md,
-    },
-    legendDot: { borderRadius: 5, height: 9, width: 9 },
-    legendItem: { alignItems: 'center', flexDirection: 'row', gap: theme.spacing.xs },
-    legendText: {
-      color: theme.colors.textMuted,
-      fontFamily: theme.fonts.semibold,
-      fontSize: theme.fontSizes.xs,
-      letterSpacing: 0.6,
-    },
     playerSlot: {
       alignItems: 'center',
       position: 'absolute',
@@ -98,12 +93,12 @@ export function IdealFormationsTabScreen({ teamId, competitionScope }: Props) {
       flex: 1,
     },
     subtitle: {
-      color: theme.colors.textSecondary,
+      color: headerTextColor,
       fontSize: theme.fontSizes.sm,
       marginTop: 2,
     },
     title: {
-      color: theme.colors.textPrimary,
+      color: headerTextColor,
       fontFamily: theme.fonts.bold,
       fontSize: theme.fontSizes.lg,
     },
@@ -289,11 +284,7 @@ export function IdealFormationsTabScreen({ teamId, competitionScope }: Props) {
               </Text>
             ) : null}
           </View>
-          {data?.formation ? (
-            <View style={styles.chip}>
-              <Text style={styles.chipText}>{data.formation}</Text>
-            </View>
-          ) : null}
+          {data?.formation ? <Text style={styles.chipText}>{data.formation}</Text> : null}
         </View>
 
         <FormationField onLayout={handleFieldLayout}>
@@ -324,20 +315,6 @@ export function IdealFormationsTabScreen({ teamId, competitionScope }: Props) {
             </View>
           ))}
         </FormationField>
-
-        <View style={styles.legend}>
-          {LINE_KEYS.map((key) => {
-            const i18nKey = lineKeyToI18n(key);
-            return (
-              <View key={key} style={styles.legendItem}>
-                <View style={[styles.legendDot, { backgroundColor: linePalette[key] }]} />
-                <Text style={styles.legendText}>
-                  {tf(`lines.${i18nKey}`, LINE_FALLBACK[i18nKey] ?? '')}
-                </Text>
-              </View>
-            );
-          })}
-        </View>
       </ScrollView>
     </QueryState>
   );

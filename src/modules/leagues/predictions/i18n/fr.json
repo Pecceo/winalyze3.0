@@ -90,6 +90,12 @@
     "errorPredictions": "Impossible de générer des pronostics pour ce match",
     "disabled": "Fonctionnalité temporairement désactivée"
   },
+  "scoreboard": {
+    "title": "Bilan du modèle",
+    "hitLabel": "réussis",
+    "verified": "{{count}} pronostics vérifiés",
+    "noOdds": "sans cotes, modèle seul"
+  },
   "disclaimer": {
     "lines": "Les lignes proposées sont des hypothèses statistiques : elles ne sont pas de véritables lignes de bookmakers ni des certitudes. Si vous trouvez la même ligne, la probabilité estimée est celle indiquée ici."
   }

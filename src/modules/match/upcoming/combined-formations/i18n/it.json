@@ -1,66 +1,72 @@
 {
   "disabled": "Funzionalità disabilitata",
   "empty": "Nessun dato disponibile",
-  "loading": "Caricamento formazioni…",
+  "loading": "Caricamento duelli…",
   "home": "Casa",
   "away": "Ospiti",
-  "title_official": "Formazioni ufficiali",
-  "title_probable": "Formazioni probabili",
-  "badge_official": "Ufficiale",
-  "badge_estimated": "Stimate",
-  "hint": "Suggerimento: tocca un giocatore per evidenziare gli avversari vicini e vedere le statistiche correlate.",
-  "stats_unavailable": "Statistiche limitate: alcuni valori potrebbero non essere disponibili.",
-  "stats_unavailable_short": "Statistiche parziali: alcune funzioni potrebbero non essere disponibili.",
   "error_generic": "Si è verificato un errore",
+  "select_player": "Tocca un giocatore per l'analisi del duello",
   "stats": {
-    "header": "Statistiche",
-    "fouls": "Falli fatti",
-    "fouled": "Falli subiti",
+    "fouls": "Falli",
+    "fouled": "Subiti",
     "tackles": "Contrasti",
-    "x90_on": "x90: On",
-    "x90_off": "x90: Off"
+    "card": "Cartellino"
   },
-  "selected": {
-    "header": "Giocatore selezionato"
+  "status": {
+    "official": "Formazione ufficiale",
+    "probable": "Probabili formazioni",
+    "estimated": "Formazione stimata"
   },
-  "x90": {
-    "suffix": "(x90)"
+  "referee": {
+    "yellowsPerMatch": "gialli/partita",
+    "foulsPerMatch": "falli/partita",
+    "severity": {
+      "strict": "Severo",
+      "balanced": "Nella media",
+      "lenient": "Permissivo"
+    }
+  },
+  "roles": {
+    "GK": "Portiere",
+    "DEF": "Difensore",
+    "MID": "Centrocampista",
+    "FWD": "Attaccante"
+  },
+  "panel": {
+    "minutes": "~{{min}}' attesi",
+    "lambda": {
+      "metric": "{{category}} attesi",
+      "card": "prob. giallo"
+    },
+    "pills": {
+      "card": "giallo"
+    },
+    "last10": "Ultime 10:",
+    "hits": {
+      "metric": "{{hits}}/{{total}} con 2+ {{category}}",
+      "card": "{{hits}}/{{total}} con giallo"
+    },
+    "mirror": {
+      "fouls": "falli/90",
+      "fouled": "subiti/90"
+    },
+    "duels": "I SUOI DUELLI"
   },
   "nearby": {
-    "fouled": "Falli subiti giocatori vicini",
-    "fouls": "Falli fatti giocatori vicini",
-    "tackles": "Contrasti giocatori vicini",
-    "avg_fouled": "Media falli subiti giocatori vicini",
-    "avg_fouls": "Media falli fatti giocatori vicini",
-    "avg_tackles": "Media contrasti giocatori vicini"
+    "empty": "Nessun avversario vicino trovato"
   },
-  "expected": {
-    "prefix": "Valore atteso",
-    "player_avg": "media giocatore",
-    "nearby_avg": "media vicini",
-    "nearby_mean": "media vicini",
-    "context_weight": "peso contesto",
-    "confidence": "affidabilità",
-    "match_sentence": "Valore atteso di {{value}} {{category}} in questa partita",
-    "match_prefix": "Valore atteso di",
-    "match_suffix": "{{category}} in questa partita"
-  },
-  "select_player": "Seleziona un giocatore per visualizzare le statistiche",
-  "predictions": {
-    "header": "Previsioni",
-    "cta": "Genera previsioni",
-    "generating": "Generazione previsioni…",
-    "fouls_both_high": "{{name}} ({{playerValue}} falli/partita) potrebbe commettere diversi falli: i vicini avversari subiscono mediamente {{opponentAvg}} falli.",
-    "fouls_player_high": "{{name}} ({{playerValue}} falli/partita) potrebbe trovare meno contatti: i vicini avversari subiscono solo {{opponentAvg}} falli.",
-    "fouls_opponent_high": "{{name}} commette pochi falli ({{playerValue}}/partita), ma i vicini avversari subiscono molti falli ({{opponentAvg}}).",
-    "fouled_both_high": "{{name}} ({{playerValue}} falli subiti/partita) potrebbe essere spesso fermato fallosamente: i vicini avversari commettono {{opponentAvg}} falli in media.",
-    "fouled_player_high": "{{name}} subisce molti falli ({{playerValue}}/partita), ma i vicini avversari commettono solo {{opponentAvg}} falli.",
-    "fouled_opponent_high": "{{name}} subisce pochi falli ({{playerValue}}/partita), ma i vicini avversari sono aggressivi ({{opponentAvg}} falli).",
-    "tackles_both_high": "{{name}} ({{playerValue}} contrasti/partita) giocherà in una zona molto combattuta (avversari {{opponentAvg}} contrasti).",
-    "tackles_player_high": "{{name}} è molto attivo nei contrasti ({{playerValue}}/partita) contro avversari meno fisici ({{opponentAvg}}).",
-    "tackles_opponent_high": "{{name}} effettua pochi contrasti ({{playerValue}}/partita) contro avversari aggressivi ({{opponentAvg}})."
-  },
-  "player": {
-    "selected_tag": "(selezionato)"
+  "angles": {
+    "title": "I migliori spunti del match",
+    "empty": "Nessuno spunto rilevante per questo match",
+    "loading": "Calcolo degli spunti in corso…",
+    "card": "{{name}} — candidato al giallo",
+    "fouls": "{{name}} — over 1.5 falli",
+    "zone": "Duello caldo — {{name}} vs {{opponent}}",
+    "reason": {
+      "per90": "{{value}} falli/90",
+      "hitrate": "{{hits}}/{{total}} ultime con {{threshold}}+",
+      "referee": "arbitro severo ({{value}} gialli/partita)",
+      "duel": "duella con {{name}} ({{value}} subiti/90)"
+    }
   }
 }

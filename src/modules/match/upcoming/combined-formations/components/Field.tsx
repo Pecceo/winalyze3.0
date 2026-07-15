@@ -1,13 +1,15 @@
 // File: src/modules/match/upcoming/combined-formations/components/Field.tsx
-// Descrizione: Campo semplificato che mostra moduli e lista giocatori casa/trasferta.
-// Responsabilità: Presentare le formazioni e propagare l'evento di selezione giocatore.
-// Utilizzo: Usato dalla CombinedFormationsScreen.
+// Descrizione: Campo dei duelli: manto a fasce + linee identiche ai moduli formations,
+//   dot giocatore stile PlayerDot (foto + chip numero) e linee di duello tratteggiate
+//   dal selezionato verso gli avversari di zona (overlay SVG).
+// Responsabilità: Presentare le formazioni interleavate e propagare la selezione.
+// Utilizzo: Usato da CombinedFormationsScreen.
 
-// Import librerie di base
 import { Image } from 'expo-image';
-import React, { memo, useCallback, useMemo } from 'react';
-import { Text, View, useWindowDimensions } from 'react-native';
-import { TouchableRipple } from 'react-native-paper';
+import React, { memo, useCallback, useMemo, useState } from 'react';
+import { Pressable, Text, View } from 'react-native';
+import type { ImageStyle, LayoutChangeEvent } from 'react-native';
+import SvgBase, { Line } from 'react-native-svg';
 
 import { useAppTheme } from '@/core/theme';
 import { formatPlayerName } from '@/shared/utils/format';
@@ -15,15 +17,11 @@ import { formatPlayerName } from '@/shared/utils/format';
 import { cf } from '../i18n/register';
 import type { PlayerView } from '../types';
 
-// Import componenti/moduli interni
-// (PlayerBadge non usato in questa versione del campo)
-
-const HIT_SLOP = { top: 2, right: 2, bottom: 2, left: 2 };
-const FIELD_HEIGHT_RATIO = 1.8;
-
-function clamp(value: number, min: number, max: number) {
-  return Math.min(max, Math.max(min, value));
-}
+// Verdi del manto erboso (fasce alternate), identici a formations/officials.
+const PITCH_DARK = '#0b2c1e';
+const PITCH_STRIPE = '#0f3b28';
+const BANDS = 8;
+const FIELD_ASPECT = 2.4;
 
 export type FieldProps = {
   homeFormation: string;
@@ -40,6 +38,8 @@ export type FieldProps = {
 };
 
 export const Field = memo(function Field({
+  homeFormation,
+  awayFormation,
   homePlayers,
   awayPlayers,
   homeTeamLogo,
@@ -50,105 +50,179 @@ export const Field = memo(function Field({
   onPlayerPress,
 }: FieldProps) {
   const theme = useAppTheme();
-  const dotSize = Math.max(theme.spacing['3xl'], 32);
-  const ringSize = dotSize + 8;
-  const styles = useMemo(() => createStyles(theme, dotSize, ringSize), [theme, dotSize, ringSize]);
-  const { width: windowWidth } = useWindowDimensions();
-  const maxWidth = Math.min(windowWidth - theme.spacing.md * 2, 600);
-  const width = Math.max(300, Math.round(maxWidth));
-  const height = Math.round(width * FIELD_HEIGHT_RATIO);
+  const styles = useMemo(() => createStyles(theme), [theme]);
+  const [fieldWidth, setFieldWidth] = useState(0);
+  const fieldHeight = Math.round(fieldWidth * FIELD_ASPECT);
 
-  const fieldPlayersHome = useMemo(() => homePlayers.filter((p) => p.row !== 1), [homePlayers]);
-  const fieldPlayersAway = useMemo(() => awayPlayers.filter((p) => p.row !== 1), [awayPlayers]);
+  const onFieldLayout = useCallback((event: LayoutChangeEvent) => {
+    setFieldWidth(Math.round(event.nativeEvent.layout.width));
+  }, []);
 
-  const isNearby = useCallback(
-    (p: PlayerView) => !!nearbyPlayers?.some((x) => String(x.id) === String(p.id)),
+  const nearbyIds = useMemo(
+    () => new Set((nearbyPlayers ?? []).map((p) => String(p.id))),
     [nearbyPlayers],
   );
+  const selectedId = selectedPlayer ? String(selectedPlayer.id) : null;
+
+  const positionOf = useCallback(
+    (p: PlayerView) => (getPlayerPosition ? getPlayerPosition(p) : { x: 0.5, y: 0.5 }),
+    [getPlayerPosition],
+  );
+
+  // Linee di duello: dal selezionato verso ogni avversario di zona.
+  const duelLines = useMemo(() => {
+    if (!selectedPlayer || fieldWidth <= 0 || nearbyIds.size === 0) return [];
+    const from = positionOf(selectedPlayer);
+    return (nearbyPlayers ?? []).map((opp) => {
+      const to = positionOf(opp);
+      return {
+        key: `duel-${selectedPlayer.id}-${opp.id}`,
+        x1: from.x * fieldWidth,
+        y1: from.y * fieldHeight,
+        x2: to.x * fieldWidth,
+        y2: to.y * fieldHeight,
+      };
+    });
+  }, [selectedPlayer, nearbyPlayers, nearbyIds.size, fieldWidth, fieldHeight, positionOf]);
 
   const renderDot = useCallback(
-    (p: PlayerView, color: 'home' | 'away') => {
-      const sel = selectedPlayer && String(selectedPlayer.id) === String(p.id);
-      const near = isNearby(p);
-      const pos = getPlayerPosition ? getPlayerPosition(p) : { x: 0.5, y: 0.5 };
-      const y = pos.y * height;
-      const x = pos.x * width;
-      const top = clamp(y - ringSize / 2, 0, height - ringSize);
-      const left = clamp(x - ringSize / 2, 0, width - ringSize);
-      const teamLabel = color === 'home' ? cf('home', 'Casa') : cf('away', 'Ospiti');
+    (p: PlayerView, side: 'home' | 'away') => {
+      if (fieldWidth <= 0) return null;
+      const idStr = String(p.id);
+      const isSelected = selectedId === idStr;
+      const isNearby = nearbyIds.has(idStr);
+      const dimmed = Boolean(selectedId) && !isSelected && !isNearby;
+      const pos = positionOf(p);
+      const dotStyles = side === 'home' ? styles.dotHome : styles.dotAway;
+      const badgeStyles = side === 'home' ? styles.numberBadgeHome : styles.numberBadgeAway;
+      const teamLabel = side === 'home' ? cf('home', 'Casa') : cf('away', 'Ospiti');
+      const jersey = p.number !== null && p.number !== undefined ? String(p.number) : '?';
+      const cellLeft = pos.x * fieldWidth - CELL_W / 2;
+      const cellTop = pos.y * fieldHeight - DOT_ANCHOR_Y;
 
       return (
-        <View key={String(p.id)} style={[styles.playerWrapper, { top, left }]}>
-          <TouchableRipple
+        <View
+          key={idStr}
+          style={[
+            styles.playerCell,
+            { left: cellLeft, top: cellTop },
+            dimmed ? styles.playerCellDimmed : null,
+          ]}
+        >
+          <Pressable
             accessibilityRole="button"
-            accessibilityState={{ selected: !!sel }}
-            accessibilityLabel={`${p.name} ${teamLabel}`}
-            hitSlop={HIT_SLOP}
+            accessibilityState={{ selected: isSelected }}
+            accessibilityLabel={`${formatPlayerName(p.name)} ${teamLabel}`}
             onPress={() => onPlayerPress?.(p)}
-            style={styles.touchArea}
+            style={styles.playerTouch}
             testID={`combined-player-${p.id}`}
           >
             <View style={styles.dotWrap}>
-              <View
-                style={[
-                  styles.dotRing,
-                  sel ? styles.dotRingSelected : near ? styles.dotRingNearby : styles.dotRingIdle,
-                ]}
-              />
-              <View style={[styles.dot, color === 'home' ? styles.dotHome : styles.dotAway]}>
-                <Text style={styles.dorsal}>{p.number ?? ''}</Text>
+              {isSelected || isNearby ? (
+                <View
+                  style={[styles.focusRing, isSelected ? styles.ringSelected : styles.ringNearby]}
+                />
+              ) : null}
+              <View style={[styles.dot, dotStyles]}>
+                {p.photo ? (
+                  <Image
+                    source={{ uri: p.photo }}
+                    style={styles.avatar}
+                    contentFit="cover"
+                    cachePolicy="memory-disk"
+                  />
+                ) : (
+                  <Text style={styles.number}>{jersey}</Text>
+                )}
               </View>
+              {p.photo ? (
+                <View pointerEvents="none" style={[styles.numberBadge, badgeStyles]}>
+                  <Text style={styles.numberBadgeText}>{jersey}</Text>
+                </View>
+              ) : null}
             </View>
-          </TouchableRipple>
-          <Text style={styles.nameText} numberOfLines={1} ellipsizeMode="tail">
-            {formatPlayerName(p.name)}
-          </Text>
+            <Text style={styles.name} numberOfLines={1} ellipsizeMode="tail">
+              {formatPlayerName(p.name)}
+            </Text>
+          </Pressable>
         </View>
       );
     },
-    [getPlayerPosition, height, isNearby, onPlayerPress, ringSize, selectedPlayer, styles, width],
+    [fieldWidth, fieldHeight, selectedId, nearbyIds, positionOf, styles, onPlayerPress],
   );
 
   return (
     <View style={styles.container}>
-      <View style={[styles.field, { width, height }]}>
-        {/* Marcature del campo */}
-        <View style={styles.markings}>
-          {/* Linee porta */}
-          <View style={styles.topGoalLine} />
-          <View style={styles.bottomGoalLine} />
-          {/* Linea di centrocampo */}
-          <View style={styles.centerLine} />
-          {/* Cerchio di centrocampo */}
-          <View style={styles.centerCircle} />
-          {/* Aree rigore/porta semplificate */}
-          <View style={styles.topPenalty} />
-          <View style={styles.topGoalArea} />
-          <View style={styles.topGoal} />
-          <View style={styles.bottomPenalty} />
-          <View style={styles.bottomGoalArea} />
-          <View style={styles.bottomGoal} />
+      <View style={styles.field} onLayout={onFieldLayout} testID="combined-field">
+        <View pointerEvents="none" style={styles.turf}>
+          {Array.from({ length: BANDS }).map((_, index) => (
+            <View
+              key={`band-${index}`}
+              style={[
+                styles.band,
+                {
+                  top: `${(index * 100) / BANDS}%`,
+                  backgroundColor: index % 2 === 0 ? PITCH_DARK : PITCH_STRIPE,
+                },
+              ]}
+            />
+          ))}
         </View>
 
-        {homeTeamLogo ? (
+        <View pointerEvents="none" style={styles.markings}>
+          <View style={styles.penalty} />
+          <View style={styles.goalArea} />
+          <View style={styles.midline} />
+          <View style={styles.penaltyBottom} />
+          <View style={styles.goalAreaBottom} />
+          <View style={styles.centerCircle} />
+        </View>
+
+        {homeTeamLogo || homeFormation ? (
           <View pointerEvents="none" style={[styles.fieldLogo, styles.fieldLogoHome]}>
             <View style={styles.logoWrap}>
-              <Image source={{ uri: homeTeamLogo }} style={styles.logo} contentFit="contain" />
+              {homeTeamLogo ? (
+                <Image source={{ uri: homeTeamLogo }} style={styles.logo} contentFit="contain" />
+              ) : null}
+              {homeFormation ? <Text style={styles.logoModule}>{`(${homeFormation})`}</Text> : null}
             </View>
           </View>
         ) : null}
-        {awayTeamLogo ? (
+        {awayTeamLogo || awayFormation ? (
           <View pointerEvents="none" style={[styles.fieldLogo, styles.fieldLogoAway]}>
             <View style={styles.logoWrap}>
-              <Image source={{ uri: awayTeamLogo }} style={styles.logo} contentFit="contain" />
+              {awayTeamLogo ? (
+                <Image source={{ uri: awayTeamLogo }} style={styles.logo} contentFit="contain" />
+              ) : null}
+              {awayFormation ? <Text style={styles.logoModule}>{`(${awayFormation})`}</Text> : null}
             </View>
           </View>
         ) : null}
 
-        {/* Layer giocatori */}
+        {duelLines.length > 0 ? (
+          <View pointerEvents="none" style={styles.linesLayer} testID="combined-duel-lines">
+            <SvgBase width={fieldWidth} height={fieldHeight}>
+              {duelLines.map((line) => (
+                <Line
+                  key={line.key}
+                  x1={line.x1}
+                  y1={line.y1}
+                  x2={line.x2}
+                  y2={line.y2}
+                  stroke={theme.colors.warning}
+                  strokeWidth={1.6}
+                  strokeDasharray="6 5"
+                  strokeLinecap="round"
+                  strokeOpacity={0.9}
+                />
+              ))}
+            </SvgBase>
+          </View>
+        ) : null}
+
         <View style={styles.playersLayer}>
-          {fieldPlayersHome.map((p) => renderDot(p, 'home'))}
-          {fieldPlayersAway.map((p) => renderDot(p, 'away'))}
+          {homePlayers.map((p) => renderDot(p, 'home'))}
+          {awayPlayers.map((p) => renderDot(p, 'away'))}
         </View>
       </View>
     </View>
@@ -157,207 +231,197 @@ export const Field = memo(function Field({
 
 Field.displayName = 'Field';
 
-const createStyles = (theme: ReturnType<typeof useAppTheme>, dotSize: number, ringSize: number) => {
-  const lineColor = theme.colors.borderStrong ?? theme.colors.border;
+// Dimensioni cella: dot PlayerDot-style + nome sotto; l'ancora verticale è il centro del dot.
+const CELL_W = 76;
+const DOT_ANCHOR_Y = 22;
+
+const createStyles = (theme: ReturnType<typeof useAppTheme>) => {
+  const dotSize = Math.round(theme.spacing['3xl'] * 1.18);
   const dotRadius = dotSize / 2;
-  const ringRadius = ringSize / 2;
-  const nameWidth = Math.max(dotSize * 2.2, theme.spacing['6xl']);
-  const nameTop = ringSize + 1;
-  const nameLeft = (ringSize - nameWidth) / 2;
-  const surface = theme.colors.surface ?? theme.colors.surfaceAlt ?? theme.colors.transparent;
+  const ringSize = dotSize + 8;
+  const surface = theme.colors.surface ?? theme.colors.surfaceAlt;
+
   return {
-    container: {
-      alignItems: 'center',
-      width: '100%',
-    },
-    bottomGoal: {
-      backgroundColor: lineColor,
-      bottom: -2,
-      height: 4,
-      left: '42%',
-      position: 'absolute',
-      width: '16%',
-    },
-    bottomGoalArea: {
-      borderColor: lineColor,
-      borderLeftWidth: 2,
-      borderRightWidth: 2,
-      borderTopWidth: 2,
-      bottom: 0,
-      height: 25,
-      left: '30%',
-      position: 'absolute',
-      width: '40%',
-    },
-    bottomGoalLine: {
-      backgroundColor: lineColor,
-      bottom: 0,
-      height: 2,
-      position: 'absolute',
-      width: '100%',
-    },
-    bottomPenalty: {
-      borderColor: lineColor,
-      borderLeftWidth: 2,
-      borderRightWidth: 2,
-      borderTopWidth: 2,
-      bottom: 0,
-      height: 62,
-      left: '12%',
-      position: 'absolute',
-      width: '76%',
-    },
+    avatar: {
+      borderRadius: (dotSize - 5) / 2,
+      height: dotSize - 5,
+      width: dotSize - 5,
+    } satisfies ImageStyle,
+    band: { height: `${100 / BANDS}%`, left: 0, position: 'absolute', right: 0 },
     centerCircle: {
-      borderColor: lineColor,
+      borderColor: theme.colors.white,
       borderRadius: 30,
-      borderWidth: 2,
+      borderWidth: 1,
       height: 60,
       left: '50%',
-      marginLeft: -30,
-      marginTop: -30,
       position: 'absolute',
       top: '50%',
+      transform: [{ translateX: -30 }, { translateY: -30 }],
       width: 60,
     },
-    centerLine: {
-      backgroundColor: lineColor,
-      height: 2,
-      marginTop: -1,
-      position: 'absolute',
-      top: '50%',
-      width: '100%',
-    },
-    dorsal: {
-      color: theme.colors.textPrimary,
-      fontFamily: theme.textVariants.label.fontFamily,
-      fontSize: Math.max(theme.fontSizes.xs - 1, 10),
-    },
+    container: { alignItems: 'center', width: '100%' },
     dot: {
       alignItems: 'center',
       backgroundColor: surface,
-      borderColor: lineColor,
-      borderWidth: 2,
       borderRadius: dotRadius,
+      borderWidth: 2,
+      height: dotSize,
+      justifyContent: 'center',
+      overflow: 'hidden',
+      width: dotSize,
+    },
+    dotAway: { borderColor: theme.colors.danger },
+    dotHome: { borderColor: theme.colors.info },
+    dotWrap: {
+      alignItems: 'center',
       height: dotSize,
       justifyContent: 'center',
       width: dotSize,
     },
-    dotAway: {
-      borderColor: theme.colors.danger,
-    },
-    dotHome: {
-      borderColor: theme.colors.info,
-    },
-    dotRing: {
-      borderRadius: ringRadius,
-      borderWidth: 2,
-      height: ringSize,
-      position: 'absolute',
-      width: ringSize,
-    },
-    dotRingIdle: {
-      borderColor: 'transparent',
-    },
-    dotRingNearby: {
-      borderColor: theme.colors.warning ?? theme.colors.borderStrong ?? theme.colors.border,
-    },
-    dotRingSelected: {
-      borderColor: theme.colors.accent,
-    },
-    dotWrap: { alignItems: 'center', justifyContent: 'center', position: 'relative' },
     field: {
       alignSelf: 'center',
-      backgroundColor: theme.colors.transparent,
-      borderColor: lineColor,
+      aspectRatio: 1 / FIELD_ASPECT,
+      borderColor: theme.colors.borderStrong ?? theme.colors.border,
       borderRadius: theme.borderRadii.lg,
       borderWidth: 1,
-      marginTop: theme.spacing.xs,
+      maxWidth: 520,
       overflow: 'hidden',
       position: 'relative',
+      width: '100%',
     },
     fieldLogo: {
       alignItems: 'center',
       opacity: 0.6,
       position: 'absolute',
       right: theme.spacing.sm,
+      zIndex: 1,
     },
     fieldLogoAway: { bottom: theme.spacing.sm },
     fieldLogoHome: { top: theme.spacing.sm },
-    logo: { height: theme.spacing['3xl'], width: theme.spacing['3xl'] },
-    logoWrap: { alignItems: 'center' },
-    markings: {
-      bottom: 0,
-      left: 0,
-      position: 'absolute',
-      right: 0,
-      top: 0,
-    },
-    nameText: {
-      color: theme.colors.textPrimary,
-      fontFamily: theme.textVariants.label.fontFamily,
-      fontSize: Math.max(9, theme.fontSizes.xs - 2),
-      left: nameLeft,
-      position: 'absolute',
-      textAlign: 'center',
-      top: nameTop,
-      width: nameWidth,
-    },
-    playerWrapper: {
-      alignItems: 'center',
+    focusRing: {
+      borderRadius: ringSize / 2,
+      borderWidth: 2,
       height: ringSize,
+      left: (dotSize - ringSize) / 2,
       position: 'absolute',
+      top: (dotSize - ringSize) / 2,
       width: ringSize,
     },
-    touchArea: {
-      alignItems: 'center',
-      borderRadius: ringRadius,
-      height: ringSize,
-      justifyContent: 'center',
-      width: ringSize,
-    },
-    playersLayer: {
-      bottom: 0,
-      left: 0,
-      position: 'absolute',
-      right: 0,
-      top: 0,
-    },
-    topGoal: {
-      backgroundColor: lineColor,
-      height: 4,
-      left: '42%',
-      position: 'absolute',
-      top: -2,
-      width: '16%',
-    },
-    topGoalArea: {
-      borderBottomWidth: 2,
-      borderColor: lineColor,
-      borderLeftWidth: 2,
-      borderRightWidth: 2,
-      height: 25,
-      left: '30%',
+    goalArea: {
+      alignSelf: 'center',
+      borderBottomWidth: 1,
+      borderColor: theme.colors.white,
+      borderLeftWidth: 1,
+      borderRightWidth: 1,
+      height: '10%',
       position: 'absolute',
       top: 0,
       width: '40%',
     },
-    topGoalLine: {
-      backgroundColor: lineColor,
-      height: 3,
+    goalAreaBottom: {
+      alignSelf: 'center',
+      borderColor: theme.colors.white,
+      borderLeftWidth: 1,
+      borderRightWidth: 1,
+      borderTopWidth: 1,
+      bottom: 0,
+      height: '10%',
       position: 'absolute',
+      width: '40%',
+    },
+    linesLayer: { bottom: 0, left: 0, position: 'absolute', right: 0, top: 0, zIndex: 2 },
+    logo: { height: theme.spacing['3xl'], width: theme.spacing['3xl'] },
+    logoModule: {
+      color: theme.colors.textMuted,
+      fontFamily: theme.textVariants.label.fontFamily,
+      fontSize: theme.fontSizes.xs,
+      marginTop: 2,
+    },
+    logoWrap: { alignItems: 'center' },
+    markings: {
+      alignItems: 'center',
+      bottom: 0,
+      justifyContent: 'center',
+      left: 0,
+      opacity: 0.4,
+      position: 'absolute',
+      right: 0,
       top: 0,
+    },
+    midline: {
+      backgroundColor: theme.colors.white,
+      height: 1,
+      position: 'absolute',
+      top: '50%',
       width: '100%',
     },
-    topPenalty: {
-      borderBottomWidth: 2,
-      borderColor: lineColor,
-      borderLeftWidth: 2,
-      borderRightWidth: 2,
-      height: 62,
-      left: '12%',
+    name: {
+      color: theme.colors.textPrimary,
+      fontFamily: theme.textVariants.label.fontFamily,
+      fontSize: Math.max(9, theme.fontSizes.xs - 2),
+      marginTop: 2,
+      maxWidth: CELL_W,
+      textAlign: 'center',
+    },
+    number: {
+      color: theme.colors.textPrimary,
+      fontFamily: theme.textVariants.label.fontFamily,
+      fontSize: theme.fontSizes.xs,
+    },
+    numberBadge: {
+      alignItems: 'center',
+      backgroundColor: theme.colors.background,
+      borderRadius: 999,
+      borderWidth: 1,
+      bottom: -5,
+      height: 16,
+      justifyContent: 'center',
+      minWidth: 16,
+      paddingHorizontal: 3,
+      position: 'absolute',
+      right: -4,
+    },
+    numberBadgeAway: { borderColor: theme.colors.danger },
+    numberBadgeHome: { borderColor: theme.colors.info },
+    numberBadgeText: {
+      color: theme.colors.white,
+      fontFamily: theme.fonts.bold,
+      fontSize: Math.max(7, theme.fontSizes.xs - 4),
+      lineHeight: Math.max(9, theme.fontSizes.xs - 2),
+    },
+    playerCell: {
+      alignItems: 'center',
+      position: 'absolute',
+      width: CELL_W,
+      zIndex: 3,
+    },
+    playerCellDimmed: { opacity: 0.35 },
+    playerTouch: { alignItems: 'center', width: '100%' },
+    playersLayer: { bottom: 0, left: 0, position: 'absolute', right: 0, top: 0, zIndex: 3 },
+    penalty: {
+      alignSelf: 'center',
+      borderBottomWidth: 1,
+      borderColor: theme.colors.white,
+      borderLeftWidth: 1,
+      borderRightWidth: 1,
+      height: '22%',
       position: 'absolute',
       top: 0,
-      width: '76%',
+      width: '70%',
     },
+    penaltyBottom: {
+      alignSelf: 'center',
+      borderColor: theme.colors.white,
+      borderLeftWidth: 1,
+      borderRightWidth: 1,
+      borderTopWidth: 1,
+      bottom: 0,
+      height: '22%',
+      position: 'absolute',
+      width: '70%',
+    },
+    ringNearby: { borderColor: theme.colors.warning },
+    ringSelected: { borderColor: theme.colors.accent },
+    turf: { bottom: 0, left: 0, position: 'absolute', right: 0, top: 0 },
   } as const;
 };

@@ -19,6 +19,14 @@ function createWrapper(client: QueryClient) {
 
 describe('useReferees', () => {
   const clients: QueryClient[] = [];
+  const splitZero = {
+    foulsHome: 0,
+    foulsAway: 0,
+    yellowHome: 0,
+    yellowAway: 0,
+    redHome: 0,
+    redAway: 0,
+  };
   const sample: Referee[] = [
     {
       id: 'a',
@@ -27,6 +35,7 @@ describe('useReferees', () => {
       avgFoulsPerMatch: 10,
       avgYellowCardsPerMatch: 3,
       avgRedCardsPerMatch: 1,
+      ...splitZero,
     },
     {
       id: 'b',
@@ -35,6 +44,7 @@ describe('useReferees', () => {
       avgFoulsPerMatch: 8,
       avgYellowCardsPerMatch: 2,
       avgRedCardsPerMatch: 0.5,
+      ...splitZero,
     },
   ];
 
@@ -74,8 +84,9 @@ describe('useReferees', () => {
     expect(result.current.averages.fouls).toBeCloseTo(8.67, 2);
     expect(resultsSpy).not.toHaveBeenCalled();
 
+    // 'fouls' è la metrica attiva di default: ri-selezionarla inverte la direzione.
     act(() => {
-      result.current.setSort('matchesCount');
+      result.current.selectMetric('fouls');
     });
     await waitFor(() => expect(result.current.sortDirection).toBe('asc'));
     unmount();

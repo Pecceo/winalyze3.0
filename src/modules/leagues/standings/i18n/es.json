@@ -5,7 +5,11 @@
   },
   "view": {
     "simple": "Simple",
-    "full": "Completa"
+    "full": "Completa",
+    "general": "General",
+    "home": "Local",
+    "away": "Visitante",
+    "goals": "Goles"
   },
   "empty": "No hay datos disponibles",
   "table": {
@@ -18,7 +22,10 @@
     "goalsAgainst": "GC",
     "goalDiff": "DG",
     "form": "Forma",
-    "points": "Pts"
+    "points": "Pts",
+    "avgGoals": "Gol/P",
+    "over25": "Ov 2.5",
+    "btts": "BTTS"
   },
   "rules": {
     "promotion": "Ascenso",

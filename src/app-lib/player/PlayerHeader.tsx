@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { ArrowLeft, Cake, Check, ChevronDown, FileText, Home, Ruler } from 'lucide-react-native';
+import { ArrowLeft, Cake, Check, ChevronDown, FileText, Home, Ruler, X } from 'lucide-react-native';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Modal,
@@ -73,6 +73,7 @@ export function PlayerHeader() {
   const [seasonStripWidth, setSeasonStripWidth] = useState(0);
   const [seasonContentWidth, setSeasonContentWidth] = useState(0);
   const [seasonLayoutVersion, setSeasonLayoutVersion] = useState(0);
+  const [portraitModalVisible, setPortraitModalVisible] = useState(false);
   const seasonStripRef = useRef<ScrollView>(null);
   const seasonOptionLayoutsRef = useRef<Record<string, SeasonOptionLayout>>({});
   const hasCenteredSeasonRef = useRef(false);
@@ -88,6 +89,12 @@ export function PlayerHeader() {
     if (imagePath && isHttpUrl(imagePath)) return imagePath;
     return undefined;
   }, [playerData?.image_path]);
+  const openPortraitModal = useCallback(() => {
+    if (portraitUri) setPortraitModalVisible(true);
+  }, [portraitUri]);
+  const closePortraitModal = useCallback(() => {
+    setPortraitModalVisible(false);
+  }, []);
   const teamLogoUri = useMemo(() => {
     const logo = playerData?.team?.logo ?? undefined;
     if (logo && isHttpUrl(logo)) return logo;
@@ -279,6 +286,7 @@ export function PlayerHeader() {
       padding: ringPadding,
       width: avatarSize,
     },
+    avatarButton: { borderRadius: avatarSize / 2 },
     avatarImage: {
       borderRadius: avatarInnerSize / 2,
       height: avatarInnerSize,
@@ -413,6 +421,34 @@ export function PlayerHeader() {
     },
     heroText: { flex: 1, minWidth: 0 },
     iconButton: { margin: 0 },
+    imageViewerBackdrop: {
+      backgroundColor: theme.colors.black,
+      flex: 1,
+    },
+    imageViewerClose: {
+      backgroundColor: withAlpha(theme.colors.white, 0.12),
+      margin: 0,
+      position: 'absolute',
+      right: theme.spacing.md,
+      top: insets.top + theme.spacing.md,
+      zIndex: 2,
+    },
+    imageViewerContent: {
+      alignItems: 'center',
+      flexGrow: 1,
+      justifyContent: 'center',
+      padding: theme.spacing.lg,
+    },
+    imageViewerFrame: {
+      aspectRatio: 1,
+      maxWidth: 560,
+      width: '100%',
+    },
+    imageViewerImage: {
+      height: '100%',
+      width: '100%',
+    },
+    imageViewerScroll: { flex: 1 },
     jerseyBadge: {
       alignItems: 'center',
       backgroundColor: theme.colors.background,
@@ -603,15 +639,23 @@ export function PlayerHeader() {
 
         <View style={styles.heroRow}>
           <View style={styles.avatarWrap}>
-            <View style={styles.avatar}>
-              {portraitUri ? (
-                <Image
-                  source={{ uri: portraitUri }}
-                  style={styles.avatarImage}
-                  contentFit="cover"
-                />
-              ) : null}
-            </View>
+            <Pressable
+              accessibilityRole={portraitUri ? 'imagebutton' : 'image'}
+              accessibilityLabel={pd('header.openPortrait', 'Apri foto giocatore')}
+              disabled={!portraitUri}
+              onPress={openPortraitModal}
+              style={styles.avatarButton}
+            >
+              <View style={styles.avatar}>
+                {portraitUri ? (
+                  <Image
+                    source={{ uri: portraitUri }}
+                    style={styles.avatarImage}
+                    contentFit="cover"
+                  />
+                ) : null}
+              </View>
+            </Pressable>
             {jerseyLabel ? (
               <View style={styles.jerseyBadge}>
                 <Text style={styles.jerseyBadgeText}>{jerseyLabel}</Text>
@@ -739,6 +783,47 @@ export function PlayerHeader() {
             </ScrollView>
           </Pressable>
         </Pressable>
+      </Modal>
+
+      <Modal
+        visible={portraitModalVisible}
+        transparent
+        animationType="fade"
+        statusBarTranslucent
+        onRequestClose={closePortraitModal}
+      >
+        <View style={styles.imageViewerBackdrop}>
+          <IconButton
+            icon={({ size, color }: { size: number; color: string }) => (
+              <X size={size} color={color} />
+            )}
+            size={24}
+            iconColor={theme.colors.white}
+            onPress={closePortraitModal}
+            accessibilityLabel={pd('header.closePortrait', 'Chiudi foto giocatore')}
+            style={styles.imageViewerClose}
+          />
+          <ScrollView
+            centerContent
+            maximumZoomScale={4}
+            minimumZoomScale={1}
+            showsHorizontalScrollIndicator={false}
+            showsVerticalScrollIndicator={false}
+            style={styles.imageViewerScroll}
+            contentContainerStyle={styles.imageViewerContent}
+          >
+            {portraitUri ? (
+              <View style={styles.imageViewerFrame}>
+                <Image
+                  source={{ uri: portraitUri }}
+                  style={styles.imageViewerImage}
+                  contentFit="contain"
+                  cachePolicy="memory-disk"
+                />
+              </View>
+            ) : null}
+          </ScrollView>
+        </View>
       </Modal>
     </View>
   );

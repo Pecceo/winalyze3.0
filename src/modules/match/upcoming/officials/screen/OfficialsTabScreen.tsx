@@ -17,7 +17,6 @@ import {
 } from '@/modules/match/performance/useMatchPerfOpen';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
-import { LineupStatusBanner } from '../components/LineupStatusBanner';
 import { LoadingState } from '../components/LoadingState';
 import { OfficialFormationsCard } from '../components/OfficialFormationsCard';
 import { UnavailablePlayersCard } from '../components/UnavailablePlayersCard';
@@ -71,7 +70,6 @@ export function OfficialsTabScreen({ matchData, teams }: OfficialsTabScreenProps
     error: formationsError,
     isOfficialLineup,
     status: lineupStatus,
-    countdownLabel,
     hasData: formationsHasData,
     isEmpty: formationsIsEmpty,
     homePlayers,
@@ -112,6 +110,19 @@ export function OfficialsTabScreen({ matchData, teams }: OfficialsTabScreenProps
     },
     [matchData.id, matchData.status],
   );
+
+  const formationsTitle = useMemo(() => {
+    switch (lineupStatus) {
+      case 'official':
+        return of('status.official', 'Formazione ufficiale');
+      case 'probable':
+        return of('status.probable', 'Probabili formazioni');
+      case 'estimated':
+        return of('status.estimated', 'Formazione stimata');
+      default:
+        return undefined;
+    }
+  }, [lineupStatus]);
 
   const shouldShowInitialLoader = formationsLoading && !formationsHasData;
   const fatalError = formationsError;
@@ -217,9 +228,8 @@ export function OfficialsTabScreen({ matchData, teams }: OfficialsTabScreenProps
         testID="screen.match.officials"
       >
         <View style={styles.container}>
-          <LineupStatusBanner status={lineupStatus} countdownLabel={countdownLabel} />
-
           <OfficialFormationsCard
+            title={formationsTitle}
             isOfficialLineup={isOfficialLineup}
             homePlayers={homePlayers}
             awayPlayers={awayPlayers}

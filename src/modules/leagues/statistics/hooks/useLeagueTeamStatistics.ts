@@ -499,6 +499,7 @@ export function useLeagueTeamStatistics(
 
   return {
     data: data?.map ?? ({} as TeamTopMap),
+    fullData: data?.full ?? ({} as Record<TeamCategoryField, TeamStat[]>),
     error: fullError,
     failedCategories,
     loading: isLoading,

@@ -86,6 +86,12 @@ export function adaptReferees(
       avgFoulsPerMatch: toNumber(stats?.avg_fouls_per_match),
       avgYellowCardsPerMatch: toNumber(stats?.avg_yellow_cards_per_match),
       avgRedCardsPerMatch: toNumber(stats?.avg_red_cards_per_match),
+      foulsHome: toNumber(stats?.avg_fouls_home),
+      foulsAway: toNumber(stats?.avg_fouls_away),
+      yellowHome: toNumber(stats?.avg_yellow_cards_home),
+      yellowAway: toNumber(stats?.avg_yellow_cards_away),
+      redHome: toNumber(stats?.avg_red_cards_home),
+      redAway: toNumber(stats?.avg_red_cards_away),
     };
   });
 

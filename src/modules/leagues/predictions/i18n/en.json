@@ -90,6 +90,12 @@
     "errorPredictions": "Unable to generate predictions for this match",
     "disabled": "Feature temporarily disabled"
   },
+  "scoreboard": {
+    "title": "Model track record",
+    "hitLabel": "correct",
+    "verified": "{{count}} verified predictions",
+    "noOdds": "no odds, model only"
+  },
   "disclaimer": {
     "lines": "Proposed lines are statistical hypotheses: they are not real bookmaker lines and are not certainties. If you find the same line, the estimated probability is the one shown here."
   }

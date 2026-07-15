@@ -12,29 +12,28 @@
     "invalid": "Invalid referee data",
     "timeout": "Connection is slow or the server is not responding"
   },
-  "averages": {
-    "title": "League Averages",
-    "fouls": "Fouls",
-    "yellow": "Yellow",
-    "red": "Red"
-  },
   "view": {
     "discipline": "Discipline",
     "results": "Results"
   },
-  "table": {
-    "name": "Referee",
-    "matches": "Matches",
+  "metrics": {
     "fouls": "Fouls",
     "yellow": "Yellow",
     "red": "Red",
-    "winPctMain": "Win",
-    "homeWinPct": "% Home Win",
-    "homeWinPctShort": "Home %",
-    "drawPct": "Draw",
-    "drawPctCompact": "Draw",
-    "drawPctShort": "Draw",
-    "awayWinPct": "% Away Win",
-    "awayWinPctShort": "Away %"
+    "home": "Home",
+    "draw": "Draw",
+    "away": "Away"
+  },
+  "averages": {
+    "leaguePrefix": "Avg"
+  },
+  "vsAvg": {
+    "equal": "average",
+    "suffix": "vs avg"
+  },
+  "ranking": {
+    "matches": "{{count}} matches",
+    "splitHome": "Home",
+    "splitAway": "Away"
   }
 }

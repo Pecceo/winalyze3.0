@@ -145,11 +145,10 @@ export async function getRefereesByLeague(
     }
 
     const queryStart = Date.now();
+    const rpcParams: { league_id: number; season_id?: number } = { league_id: leagueNumeric };
+    if (seasonNumeric !== null) rpcParams.season_id = seasonNumeric;
     const request = withAbortSignal(
-      supabase.rpc('referees_by_league', {
-        league_id: leagueNumeric,
-        season_id: seasonNumeric ?? undefined,
-      }) as RpcRequest<RpcResponse>,
+      supabase.rpc('referees_by_league', rpcParams) as RpcRequest<RpcResponse>,
       ac.signal,
     );
     const { data, error } = await request;
@@ -271,11 +270,10 @@ export async function getRefereeResultsByLeague(
       throw new Error(rf('error.season', 'ID stagione non valido'));
     }
 
+    const rpcParams: { league_id: number; season_id?: number } = { league_id: leagueNumeric };
+    if (seasonNumeric !== null) rpcParams.season_id = seasonNumeric;
     const request = withAbortSignal(
-      supabase.rpc('referee_results_by_league', {
-        league_id: leagueNumeric,
-        season_id: seasonNumeric ?? undefined,
-      }) as RpcRequest<RpcResponse>,
+      supabase.rpc('referee_results_by_league', rpcParams) as RpcRequest<RpcResponse>,
       ac.signal,
     );
     const { data, error } = await request;

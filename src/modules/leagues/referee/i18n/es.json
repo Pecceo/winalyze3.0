@@ -12,29 +12,28 @@
     "invalid": "Datos de árbitros no válidos",
     "timeout": "La conexión es lenta o el servidor no responde"
   },
-  "averages": {
-    "title": "Promedios de la liga",
-    "fouls": "Faltas",
-    "yellow": "Amarillas",
-    "red": "Rojas"
-  },
   "view": {
     "discipline": "Disciplina",
     "results": "Resultados"
   },
-  "table": {
-    "name": "Árbitro",
-    "matches": "Partidos",
+  "metrics": {
     "fouls": "Faltas",
     "yellow": "Amarillas",
     "red": "Rojas",
-    "winPctMain": "Victoria",
-    "homeWinPct": "% Victoria local",
-    "homeWinPctShort": "Local %",
-    "drawPct": "Empate",
-    "drawPctCompact": "Empate",
-    "drawPctShort": "Empate",
-    "awayWinPct": "% Victoria visitante",
-    "awayWinPctShort": "Visit. %"
+    "home": "Casa",
+    "draw": "Empate",
+    "away": "Fuera"
+  },
+  "averages": {
+    "leaguePrefix": "Media"
+  },
+  "vsAvg": {
+    "equal": "en la media",
+    "suffix": "vs media"
+  },
+  "ranking": {
+    "matches": "{{count}} partidos",
+    "splitHome": "Casa",
+    "splitAway": "Fuera"
   }
 }

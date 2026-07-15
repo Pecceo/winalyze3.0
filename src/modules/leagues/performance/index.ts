@@ -6,9 +6,10 @@
 
 export { PerformanceScreen } from './screens/PerformanceScreen';
 export { useTeamPerformance } from './hooks/useTeamPerformance';
-export { PerformanceTable } from './components/PerformanceTable';
 export { ViewModeToggle } from './components/ViewModeToggle';
-export { ComparisonBanner } from './components/ComparisonBanner';
+export { MetricChips } from './components/MetricChips';
+export { ComparisonStrip } from './components/ComparisonStrip';
+export { PerformanceRanking } from './components/PerformanceRanking';
 export { PerformanceProvider, usePerformance } from './context/PerformanceProvider';
 export { getTeamStatsByLeague } from './services/queries';
 export * from './services/schemas';

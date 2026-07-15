@@ -52,7 +52,10 @@ export function ExpectedRing({
   animated = true,
 }: Props) {
   const theme = useAppTheme();
-  const valueFontSize = Math.max(theme.fontSizes.lg, Math.round(size * 0.26));
+  const valueFontSize = Math.min(
+    theme.fontSizes.xl,
+    Math.max(theme.fontSizes.md, Math.round(size * 0.18)),
+  );
   const styles = StyleSheet.create({
     caption: {
       color: theme.colors.textMuted,

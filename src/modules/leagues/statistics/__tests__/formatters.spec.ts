@@ -2,6 +2,7 @@ import { formatPlayerName as sharedFormat } from '@/shared/utils/format';
 
 import type { CategoryField } from '../services/schemas';
 import {
+  compactPlayerName,
   formatPlayerName,
   getCategoryFormatter,
   CATEGORY_FORMATTERS,
@@ -36,6 +37,14 @@ describe('formatters', () => {
       throw new Error('boom');
     });
     expect(formatPlayerName('bar')).toBe('bar');
+  });
+
+  it('compacts player names to initial and surname', () => {
+    expect(compactPlayerName('Lautaro Martinez')).toBe('L. Martinez');
+    expect(compactPlayerName('Donyell Malen')).toBe('D. Malen');
+    expect(compactPlayerName('  Lautaro   Martinez  ')).toBe('L. Martinez');
+    expect(compactPlayerName('Neymar')).toBe('Neymar');
+    expect(compactPlayerName('L. Martinez')).toBe('L. Martinez');
   });
 
   it('exposes CATEGORY_FORMATTERS for all fields', () => {

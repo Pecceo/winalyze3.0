@@ -20,8 +20,10 @@ import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 import { isFinalStatus } from '@/shared/utils/matchStatus';
 
 import { LoadingState } from '../components/LoadingState';
+import { ModelScoreboard } from '../components/ModelScoreboard';
 import { PredictionMatchCardContainer } from '../components/PredictionMatchCardContainer';
 import { useLeaguePredictions } from '../hooks/useLeaguePredictions';
+import { useModelScore } from '../hooks/useModelScore';
 import { lp, registerPredictionsI18n } from '../i18n/register';
 import { getFixturePredictionCards } from '../services/queries';
 import { predictionsQueryKeys } from '../services/queryKeys';
@@ -45,6 +47,7 @@ export function PredictionsScreen({ leagueId, seasonId }: PredictionsScreenProps
   const theme = useAppTheme();
   const queryClient = useQueryClient();
   const q = useLeaguePredictions(leagueId, seasonId);
+  const modelScore = useModelScore(Number(leagueId));
   const iconSize = Math.round(theme.fontSizes.lg);
 
   const [showDropdown, setShowDropdown] = useState(false);
@@ -241,7 +244,11 @@ export function PredictionsScreen({ leagueId, seasonId }: PredictionsScreenProps
         const batch = fixturesToPrefetch.slice(index, index + BATCH_SIZE);
         await Promise.all(
           batch.map(async (fixture) => {
-            const key = predictionsQueryKeys.fixtureCards(fixture.id, fixture.status);
+            const key = predictionsQueryKeys.fixtureCards(
+              fixture.leagueId,
+              fixture.id,
+              fixture.status,
+            );
             if (queryClient.getQueryData(key)) return;
             await queryClient.prefetchQuery({
               queryKey: key,
@@ -406,6 +413,8 @@ export function PredictionsScreen({ leagueId, seasonId }: PredictionsScreenProps
           </View>
         </View>
       ) : null}
+
+      {modelScore.settled > 0 ? <ModelScoreboard score={modelScore} /> : null}
 
       <QueryState
         isLoading={q.isLoading}

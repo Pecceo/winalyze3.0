@@ -130,11 +130,14 @@ export async function getUpcomingMatchesForNextRound(
   const leagueIdNum = ensureNumericId(leagueId, 'leagueId');
   const seasonIdNum = optionalNumericId(options.seasonId, 'seasonId');
 
-  const { data, error } = await supabase.rpc('get_league_open_fixtures_with_odds', {
-    p_league_id: leagueIdNum,
-    p_limit_count: undefined,
-    p_season_id: seasonIdNum ?? undefined,
-  });
+  const rpcParams: {
+    p_league_id: number;
+    p_limit_count?: number;
+    p_season_id?: number;
+  } = { p_league_id: leagueIdNum };
+  if (seasonIdNum !== null) rpcParams.p_season_id = seasonIdNum;
+
+  const { data, error } = await supabase.rpc('get_league_open_fixtures_with_odds', rpcParams);
 
   if (error) {
     logger.error(`${LOG_SCOPE}: open fixtures with odds rpc error`, error);
@@ -338,12 +341,9 @@ export async function getOddsForFixtureMarket(
     const lineCandidate = raw.total ?? raw.handicap;
     const lineNum = Number(lineCandidate);
     const sortOrderNum = Number(raw.sort_order);
-    const bookmakerIdNum = Number(raw.bookmaker_id);
+    // sort_order grezzo: l'allineamento tra bookmaker con offset diversi (es. bet365 parte
+    // da 0) è gestito a valle raggruppando gli outcome per label, non per sort_order.
     const normalizedSortOrder = Number.isFinite(sortOrderNum) ? sortOrderNum : null;
-    const adjustedSortOrder =
-      normalizedSortOrder !== null && bookmakerIdNum === 2
-        ? normalizedSortOrder + 1
-        : normalizedSortOrder;
 
     const payload = {
       id: raw.id,
@@ -351,7 +351,7 @@ export async function getOddsForFixtureMarket(
       market_id: raw.market_id,
       bookmaker_id: raw.bookmaker_id,
       bookmaker_name: String(raw.bookmaker?.name ?? '').trim(),
-      sort_order: adjustedSortOrder,
+      sort_order: normalizedSortOrder,
       label: typeof raw.label === 'string' ? raw.label : null,
       name: typeof raw.name === 'string' ? raw.name : null,
       line: Number.isFinite(lineNum) ? lineNum : null,

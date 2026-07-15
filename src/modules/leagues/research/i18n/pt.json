@@ -40,16 +40,25 @@
   "retryLabel": "Tentar novamente",
   "resultsTitle": "Resultados",
   "resultsCount": "{{count}} jogadores",
-  "resultsAverage": "Média {{value}}",
   "emptyTitle": "Nenhum resultado",
   "emptySubtitle": "Ajuste os filtros e tente novamente.",
-  "table": {
-    "player": "Jogador",
-    "delay": "Atraso",
-    "last": "Última vez",
-    "next": "Próxima partida",
-    "seasonStats": "Temporada"
+  "match": { "next": "Próxima", "last": "Última" },
+  "event": {
+    "goal": "gol",
+    "card": "cartão",
+    "shot": "chute",
+    "shotOnTarget": "chute no alvo",
+    "tackle": "desarme"
   },
+  "volume": {
+    "shotsOnTarget": "chutes ao gol",
+    "fouls": "faltas",
+    "shots": "chutes",
+    "tackles": "desarmes"
+  },
+  "pressure": { "alta": "Alta pressão", "media": "Média pressão", "bassa": "Baixa pressão" },
+  "withoutPrefix": "sem",
+  "mediaPrefix": "média",
   "actions": {
     "close": "Fechar",
     "lastMatchCell": "Abrir ações da última partida",

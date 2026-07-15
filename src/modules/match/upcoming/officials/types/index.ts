@@ -47,6 +47,7 @@ export type UnavailablePlayer = {
   player: PlayerRef;
   type_id?: number | null;
   type_name?: string | null;
+  category?: string | null;
 };
 
 export type UnavailableSplit = {

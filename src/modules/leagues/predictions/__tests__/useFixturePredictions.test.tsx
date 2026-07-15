@@ -34,7 +34,7 @@ describe('useFixturePredictions', () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
     const query = queryClient.getQueryCache().find({
-      queryKey: predictionsQueryKeys.fixtureCards(999, 'FT'),
+      queryKey: predictionsQueryKeys.fixtureCards(fixture.leagueId, 999, 'FT'),
     });
     const options = query?.options as { staleTime?: number; gcTime?: number } | undefined;
     expect(query).toBeTruthy();
@@ -61,7 +61,7 @@ describe('useFixturePredictions', () => {
     });
 
     const query = queryClient.getQueryCache().find({
-      queryKey: predictionsQueryKeys.fixtureCards(1000, 'NS'),
+      queryKey: predictionsQueryKeys.fixtureCards(fixture.leagueId, 1000, 'NS'),
     });
     const options = query?.options as { staleTime?: number; gcTime?: number } | undefined;
     expect(options?.staleTime).toBe(5 * 60 * 1000);

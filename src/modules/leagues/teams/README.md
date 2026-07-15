@@ -3,14 +3,22 @@
 ## 1) Titolo + TL;DR
 
 **Modulo:** `src/modules/leagues/teams`  
-**Scopo:** mostrare l’elenco **squadre** di una lega con **fetch TanStack Query**, **stati UI** (loading/error/empty), **pull-to-refresh** e **navigazione** verso la schermata Team.
+**Scopo:** **vetrina squadre** di una lega in stile MLS: uno **stemma grande** centrale
+scorrevole (paging), il **nome** squadra, un **pannello dati** sulla squadra attiva
+(**posizione+punti**, **forma a pallini**, **prossima partita** casa/trasferta + giorno/ora) e
+una **strip di miniature** in basso. Ordine **alfabetico**. Stati UI e navigazione verso la
+schermata Team.
 
 Cosa offre, in breve:
 
 - Una screen pronta: `TeamsScreen` (export pubblico del modulo).
-- Un hook `useTeams(leagueId)` basato su **TanStack Query** (cache 24h + refresh, dedup + sort client-side, abort reale con `AbortSignal`).
-- Un servizio `fetchTeamsByLeague` con fetch da **Supabase**, validazione runtime con **Zod** e logging.
-- UI modulare: `TeamList` con stati loading/error/empty tramite `QueryState` + skeleton `LoadingState`.
+- Hook `useTeamsDirectory(leagueId, seasonId)`: compone `useTeams` (anagrafica, cache 24h),
+  le **standings condivise** (stessa query key del tab Classifica → cache riusata) e
+  `fetchNextFixtures` (prima partita futura per squadra) in righe, ordinate A–Z di default.
+- Servizi `fetchTeamsByLeague` + `fetchNextFixtures` con fetch da **Supabase**, validazione
+  runtime con **Zod** e logging.
+- UI modulare: `TeamList` (stati + vetrina) + `TeamsCarousel` (hero paging + pannello dati +
+  miniature) con stati loading/error/empty tramite `QueryState` + skeleton `LoadingState`.
 
 **Quando usarlo**
 
@@ -34,11 +42,10 @@ Include:
   - analytics (`track`)
   - i18n locale (`lt`)
   - navigazione via `expo-router`
-- UI list-based con:
+- UI a vetrina (carousel) con:
   - loading skeleton
   - errore con retry (shared `AppErrorState`)
   - empty state (shared `AppEmptyState`)
-  - pull-to-refresh
 
 Non include (dal codice fornito):
 
@@ -78,8 +85,9 @@ Props disponibili (dal codice):
 Comportamento rilevante:
 
 - Se la feature è disabilitata (`isLeaguesTeamsEnabled()`): mostra un testo “disabled” (i18n) e non tenta il fetch.
-- Il tap su un team naviga con `router.push(/team/${id})`.
-- Pull-to-refresh: chiama `refresh()` dall’hook e traccia `Leagues.Teams.PullToRefresh`.
+- Il tap su uno stemma (hero) naviga con `router.push(/team/${id})`; le miniature selezionano
+  la squadra attiva della vetrina.
+- Retry in caso di errore: chiama `refresh()` dall’hook e traccia `Leagues.Teams.Refresh`.
 
 Esempio realistico:
 
@@ -118,6 +126,7 @@ Requisiti/dipendenze funzionali:
 - Abort reale: il `signal` di TanStack Query viene passato a Supabase (`abortSignal`); gli abort non vengono mostrati in UI né tracciati come errori.
 
 Riferimenti:
+
 - `./hooks/useTeams.ts`
 - `./services/queries.ts`
 
@@ -133,7 +142,7 @@ Riferimenti:
     - Feature flag gate (`isLeaguesTeamsEnabled`).
     - Analytics:
       - `Leagues.Teams.Opened`
-      - `Leagues.Teams.PullToRefresh`
+      - `Leagues.Teams.Refresh`
       - `Leagues.Teams.Navigate.Team`
     - Wiring verso `TeamList`.
 
@@ -149,23 +158,32 @@ Riferimento: `./screens/TeamsScreen.tsx`
 Componenti principali e responsabilità:
 
 - `./components/TeamList.tsx`
-  - Render list con `FlatList`.
+  - Contenitore: `QueryState` per gli stati + `TeamsCarousel` sul success.
   - Stati:
-    - **Loading:** `LoadingState` (skeleton)
-    - **Error:** shared `AppErrorState` (passa `onRetry={onRefresh}`)
-    - **Empty:** shared `AppEmptyState` dentro un `FlatList` vuoto ma refreshabile
-    - **Success:** card tappabili con logo (expo-image) o placeholder.
-  - A11y e test:
-    - `testID="team-${team.id}"` sulla card
-    - placeholder logo con `testID="team-logo-placeholder-${team.id}"`
+    - **Loading:** `LoadingState` (skeleton) — `testID="screen.league.teams.loading"`
+    - **Error:** shared `AppErrorState` (passa `onRetry={onRefresh}`) — `testID="screen.league.teams.error"`
+    - **Empty:** shared `AppEmptyState` — `testID="screen.league.teams.empty"`
+    - **Success:** `TeamsCarousel` dentro un wrapper `testID="teams.list"`.
+
+- `./components/TeamsCarousel.tsx`
+  - Vetrina in stile MLS:
+    - **hero** paging orizzontale con lo stemma grande scorrevole (`testID="team-hero-${id}"`,
+      il tap naviga alla squadra); stemma attivo pieno, adiacenti in dissolvenza.
+    - **nome** squadra attiva.
+    - **pannello dati** della squadra attiva: `posizione° · punti pt`, forma a pallini
+      (V=success / N=warning / P=danger) e pill **prossima partita** (casa/trasferta + giorno/ora).
+    - **strip miniature** in basso (`testID="team-thumb-${id}"`): seleziona la squadra attiva.
+  - Loghi SVG-aware: `SvgUri` per gli SVG, `expo-image` altrimenti, placeholder con iniziale.
 
 - `./components/LoadingState.tsx`
-  - Skeleton loading per simulare card/lista.
+  - Skeleton loading (stemma grande + fila di miniature) coerente con la vetrina.
 
   (gli stati errore/vuoto vengono da `@/shared/ui/states`, non esistono componenti locali dedicati)
 
 Riferimenti:
+
 - `./components/TeamList.tsx`
+- `./components/TeamsCarousel.tsx`
 - `./components/LoadingState.tsx`
 
 ### `hooks/`
@@ -186,6 +204,7 @@ Riferimenti:
     - TRACK: `Leagues.Teams.Fetch.Success|Empty|Error` (esclusi abort).
 
 Riferimenti:
+
 - `./hooks/useTeams.ts`
 
 ### `services/`
@@ -214,6 +233,7 @@ Riferimenti:
     - Abort handling: se `signal.aborted` prima della query → lancia `AbortError` (il segnale non viene passato a Supabase).
 
 Riferimenti:
+
 - `./services/queryKeys.ts`
 - `./services/queries.ts`
 
@@ -231,6 +251,7 @@ Riferimenti:
   - Dizionari di stringhe UI per il modulo.
 
 Riferimenti:
+
 - `./i18n/register.ts`
 - `./i18n/it.json`
 - `./i18n/en.json`
@@ -302,6 +323,7 @@ Invalidation: non presente nel modulo (nessuna mutate). Se altrove modifichi i t
   - `useTeams` espone `errorMessage` (string) per la UI.
 
 Riferimenti:
+
 - `./services/queries.ts`
 - `./hooks/useTeams.ts`
 
@@ -326,13 +348,14 @@ Presenti:
 Eventi osservabili dal codice:
 
 - `Leagues.Teams.Opened`
-- `Leagues.Teams.PullToRefresh`
+- `Leagues.Teams.Refresh`
 - `Leagues.Teams.Navigate.Team`
 - `Leagues.Teams.Fetch.Success`
 - `Leagues.Teams.Fetch.Empty`
 - `Leagues.Teams.Fetch.Error`
 
 Riferimenti:
+
 - `./screens/TeamsScreen.tsx`
 - `./hooks/useTeams.ts`
 - `./services/queries.ts`
@@ -371,24 +394,25 @@ Copre lint + typecheck + test del modulo.
 
 ### File map (file → ruolo)
 
-| File | Ruolo |
-|------|------|
-| `./index.ts` | API pubblica del modulo (barrel export) |
-| `./screens/TeamsScreen.tsx` | Screen principale: gating feature, analytics, navigazione, wiring lista |
-| `./hooks/useTeams.ts` | Hook: fetch (TanStack Query), dedup+sort, logging/analytics, refresh |
-| `./services/queryKeys.ts` | Factory query keys per caching/invalidation |
-| `./services/queries.ts` | Fetch Supabase + normalizzazione + validazione Zod + error handling |
-| `./services/schemas.ts` | Schemi Zod e tipo `Team` |
-| `./components/TeamList.tsx` | Lista team: loading/error/empty/success + onTeamPress |
-| `./components/LoadingState.tsx` | Skeleton loading |
-| (stati errore/vuoto) | Usa `AppErrorState`/`AppEmptyState` dal shared |
-| `./i18n/register.ts` | Registrazione bundle i18n (it/en) + helper `lt(...)` |
-| `./i18n/it.json` | Traduzioni italiane per il modulo |
-| `./i18n/en.json` | Traduzioni inglesi per il modulo |
-| `./__tests__/TeamsScreen.spec.tsx` | test screen |
-| `./__tests__/TeamList.spec.tsx` | test list UI |
-| `./__tests__/useTeams.spec.tsx` | test hook |
-| `./__tests__/queries.invalidPayload.spec.ts` | test validazione payload |
+| File                                         | Ruolo                                                                   |
+| -------------------------------------------- | ----------------------------------------------------------------------- |
+| `./index.ts`                                 | API pubblica del modulo (barrel export)                                 |
+| `./screens/TeamsScreen.tsx`                  | Screen principale: gating feature, analytics, navigazione, wiring lista |
+| `./hooks/useTeams.ts`                        | Hook: fetch (TanStack Query), dedup+sort, logging/analytics, refresh    |
+| `./services/queryKeys.ts`                    | Factory query keys per caching/invalidation                             |
+| `./services/queries.ts`                      | Fetch Supabase + normalizzazione + validazione Zod + error handling     |
+| `./services/schemas.ts`                      | Schemi Zod e tipo `Team`                                                |
+| `./components/TeamList.tsx`                  | Contenitore stati (QueryState) + vetrina sul success                    |
+| `./components/TeamsCarousel.tsx`             | Vetrina MLS: hero paging + pannello dati + miniature                    |
+| `./components/LoadingState.tsx`              | Skeleton loading                                                        |
+| (stati errore/vuoto)                         | Usa `AppErrorState`/`AppEmptyState` dal shared                          |
+| `./i18n/register.ts`                         | Registrazione bundle i18n (it/en) + helper `lt(...)`                    |
+| `./i18n/it.json`                             | Traduzioni italiane per il modulo                                       |
+| `./i18n/en.json`                             | Traduzioni inglesi per il modulo                                        |
+| `./__tests__/TeamsScreen.spec.tsx`           | test screen                                                             |
+| `./__tests__/TeamList.spec.tsx`              | test list UI                                                            |
+| `./__tests__/useTeams.spec.tsx`              | test hook                                                               |
+| `./__tests__/queries.invalidPayload.spec.ts` | test validazione payload                                                |
 
 ### Assunzioni
 

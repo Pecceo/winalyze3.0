@@ -1,58 +1,94 @@
 // File: src/modules/match/upcoming/combined-formations/__tests__/components.Field.test.tsx
-// Descrizione: Test di smoke per il componente Field.
-// Responsabilità: Verificare che le formazioni e i giocatori vengano renderizzati.
-// Utilizzo: Suite Jest del modulo combined-formations.
+// Descrizione: Test del campo duelli (dot, selezione, linee di duello).
+// Responsabilità: Render dopo layout, press, evidenziazione selezione/vicini.
 
-import { render } from '@testing-library/react-native';
+import { fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
 
-import { Field } from '@/modules/match/upcoming/combined-formations/components/Field';
+import { Field } from '../components/Field';
+import type { PlayerView } from '../types';
 
-describe('Field component', () => {
-  test('renders players', () => {
-    const { getAllByText } = render(
+const player = (id: number, teamId: string, row: number, col = 1): PlayerView => ({
+  id,
+  name: `Player ${id}`,
+  number: String(id),
+  photo: null,
+  row,
+  col,
+  team_id: teamId,
+});
+
+const homePlayers = [player(1, 'H', 1), player(2, 'H', 2), player(3, 'H', 3)];
+const awayPlayers = [player(11, 'A', 1), player(12, 'A', 2), player(13, 'A', 3)];
+
+const positions: Record<string, { x: number; y: number }> = {
+  '1': { x: 0.5, y: 0.05 },
+  '2': { x: 0.5, y: 0.2 },
+  '3': { x: 0.5, y: 0.4 },
+  '13': { x: 0.5, y: 0.6 },
+  '12': { x: 0.5, y: 0.8 },
+  '11': { x: 0.5, y: 0.95 },
+};
+const getPlayerPosition = (p: PlayerView) => positions[String(p.id)] ?? { x: 0.5, y: 0.5 };
+
+function layoutField(getByTestId: (id: string) => unknown) {
+  fireEvent(getByTestId('combined-field') as never, 'layout', {
+    nativeEvent: { layout: { width: 360, height: 864 } },
+  });
+}
+
+describe('Field (Duelli)', () => {
+  it('renders every player (GK inclusi) after layout with formations', () => {
+    const { getByTestId, getByText } = render(
       <Field
         homeFormation="4-3-3"
         awayFormation="3-5-2"
-        homePlayers={[
-          { id: 1, name: 'H1', number: 1, photo: null, row: 1, col: 1, team_id: 'H' },
-          { id: 2, name: 'H2', number: 2, photo: null, row: 2, col: 1, team_id: 'H' },
-        ]}
-        awayPlayers={[
-          { id: 3, name: 'A1', number: 3, photo: null, row: 1, col: 1, team_id: 'A' },
-          { id: 4, name: 'A2', number: 2, photo: null, row: 2, col: 1, team_id: 'A' },
-        ]}
+        homePlayers={homePlayers}
+        awayPlayers={awayPlayers}
+        getPlayerPosition={getPlayerPosition}
       />,
     );
-    // Verifica presenza di alcune maglie/etichette numeriche sul campo
-    expect(getAllByText('2').length).toBeGreaterThan(0);
+    layoutField(getByTestId);
+
+    for (const p of [...homePlayers, ...awayPlayers]) {
+      expect(getByTestId(`combined-player-${p.id}`)).toBeTruthy();
+    }
+    expect(getByText('(4-3-3)')).toBeTruthy();
+    expect(getByText('(3-5-2)')).toBeTruthy();
   });
 
-  test('renders every player in a five-player row', () => {
-    const midfielders = Array.from({ length: 5 }, (_, index) => ({
-      id: index + 10,
-      name: `Midfielder ${index + 1}`,
-      number: index + 2,
-      photo: null,
-      row: 3,
-      col: index + 1,
-      team_id: 'H',
-    }));
-
-    const { getByTestId } = render(
+  it('emits onPlayerPress and shows duel lines for selection with nearby', () => {
+    const onPlayerPress = jest.fn();
+    const selected = homePlayers[2];
+    const { getByTestId, queryByTestId, rerender } = render(
       <Field
-        homeFormation="3-5-2"
+        homeFormation=""
         awayFormation=""
-        homePlayers={[
-          { id: 1, name: 'Goalkeeper', number: 1, photo: null, row: 1, col: 1, team_id: 'H' },
-          ...midfielders,
-        ]}
-        awayPlayers={[]}
+        homePlayers={homePlayers}
+        awayPlayers={awayPlayers}
+        getPlayerPosition={getPlayerPosition}
+        onPlayerPress={onPlayerPress}
       />,
     );
+    layoutField(getByTestId);
 
-    for (const player of midfielders) {
-      expect(getByTestId(`combined-player-${player.id}`)).toBeTruthy();
-    }
+    expect(queryByTestId('combined-duel-lines')).toBeNull();
+
+    fireEvent.press(getByTestId('combined-player-3'));
+    expect(onPlayerPress).toHaveBeenCalledWith(expect.objectContaining({ id: 3 }));
+
+    rerender(
+      <Field
+        homeFormation=""
+        awayFormation=""
+        homePlayers={homePlayers}
+        awayPlayers={awayPlayers}
+        selectedPlayer={selected}
+        nearbyPlayers={[awayPlayers[2]]}
+        getPlayerPosition={getPlayerPosition}
+        onPlayerPress={onPlayerPress}
+      />,
+    );
+    expect(getByTestId('combined-duel-lines')).toBeTruthy();
   });
 });

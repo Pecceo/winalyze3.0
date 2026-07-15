@@ -1,16 +1,15 @@
 // File: src/modules/leagues/research/screens/ResearchScreen.tsx
-// Descrizione: Schermata ricerca giocatori con filtri a slider.
+// Descrizione: Schermata ricerca giocatori "in ritardo": pannello filtri (categoria, posizione,
+//   slider) e risultati come card verticali con ritardo, volume medio, pressione e partite.
 // Utilizzo: <ResearchScreen leagueId={...} seasonId={...} />
 
-import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import React, { useCallback, useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import { Button, Surface } from 'react-native-paper';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator, FlatList, Pressable, ScrollView, View } from 'react-native';
+import type { TextStyle, ViewStyle } from 'react-native';
 
 import { track } from '@/core/analytics';
-import { useAppTheme } from '@/core/theme';
-import type { AppTheme } from '@/core/theme/theme';
+import { Text, useAppTheme } from '@/core/theme';
 import {
   buildPlayerCompetitionScopeCacheKey,
   type PlayerCompetitionScope,
@@ -20,10 +19,13 @@ import { AppEmptyState, AppErrorState } from '@/shared/ui/states';
 import { FilterSlider } from '../components/FilterSlider';
 import { LastMatchActionsModal } from '../components/LastMatchActionsModal';
 import { ResearchPlayerMatchStatsModal } from '../components/ResearchPlayerMatchStatsModal';
+import { ResearchResultCard } from '../components/ResearchResultCard';
 import { ResearchSeasonStatsModal } from '../components/ResearchSeasonStatsModal';
 import { useResearchPlayers } from '../hooks/useResearchPlayers';
 import { lr, registerResearchI18n } from '../i18n/register';
-import type { ResearchFilters, ResearchMatch, ResearchPlayer, ResearchTeam } from '../types';
+import type { ResearchFilters, ResearchMatch, ResearchPlayer } from '../types';
+import { getCategoryMeta } from '../utils/categoryMeta';
+import { maxPressureScore, pressureScore, pressureTier } from '../utils/pressure';
 
 const CATEGORIES = [
   { id: 'inceppato', labelKey: 'categories.inceppato', fallback: 'Inceppato' },
@@ -226,48 +228,6 @@ const DESCRIPTION_BY_CATEGORY: Record<CategoryId, { key: string; fallback: strin
   },
 };
 
-const TABLE_COLUMNS = [
-  { key: 'player', labelKey: 'table.player', fallback: 'Giocatore' },
-  { key: 'delay', labelKey: 'table.delay', fallback: 'Ritardo' },
-  { key: 'last', labelKey: 'table.last', fallback: 'Ultima volta' },
-  { key: 'next', labelKey: 'table.next', fallback: 'Prossima partita' },
-  { key: 'seasonStats', labelKey: 'table.seasonStats', fallback: 'Stagionali' },
-] as const;
-
-type TableColumnKey = (typeof TABLE_COLUMNS)[number]['key'];
-
-export function getResearchResultsTableLayout(theme: AppTheme, screenWidth: number) {
-  const viewportWidth = Math.max(0, screenWidth - theme.spacing.lg * 2);
-  const playerWidth = Math.max(
-    Math.round(theme.fontSizes.md * 8.5),
-    Math.round(viewportWidth * 0.52),
-  );
-  const delayWidth = Math.max(
-    Math.round(theme.fontSizes.md * 4.5),
-    Math.round(viewportWidth * 0.27),
-  );
-  const halfMatchViewport = Math.max(0, viewportWidth - playerWidth - delayWidth);
-  const matchColumnWidth = Math.max(1, Math.round(halfMatchViewport * 2));
-  const seasonStatsWidth = Math.max(
-    Math.round(theme.fontSizes.md * 8),
-    Math.round(matchColumnWidth * 0.72),
-  );
-  const columnWidths: Record<TableColumnKey, number> = {
-    delay: delayWidth,
-    last: matchColumnWidth,
-    next: matchColumnWidth,
-    player: playerWidth,
-    seasonStats: seasonStatsWidth,
-  };
-  const contentWidth = playerWidth + delayWidth + matchColumnWidth * 2 + seasonStatsWidth;
-
-  return {
-    columnWidths,
-    contentWidth,
-    viewportWidth,
-  };
-}
-
 export type ResearchScreenProps = {
   leagueId: string;
   seasonId?: number | null;
@@ -276,276 +236,8 @@ export type ResearchScreenProps = {
 export function ResearchScreen({ leagueId, seasonId }: ResearchScreenProps) {
   registerResearchI18n();
   const theme = useAppTheme();
-  const { width: screenWidth } = useWindowDimensions();
-  const tableLayout = getResearchResultsTableLayout(theme, screenWidth);
-  const labelVariant = theme.textVariants?.label ?? {
-    fontFamily: theme.fonts.semibold,
-    fontSize: theme.fontSizes.sm,
-  };
-  const bodyVariant = theme.textVariants?.body ?? {
-    fontFamily: theme.fonts.regular,
-    fontSize: theme.fontSizes.sm,
-  };
-  const captionVariant = theme.textVariants?.caption ?? {
-    fontFamily: theme.fonts.regular,
-    fontSize: theme.fontSizes.xs,
-  };
-  const playerAvatarSize = 40;
-  const playerAvatarRingPadding = Math.max(2, Math.round(theme.spacing.xs / 2));
-  const playerAvatarInnerSize = playerAvatarSize - playerAvatarRingPadding * 2;
-  const styles = StyleSheet.create({
-    buttonLabel: {
-      color: theme.colors.white,
-      fontFamily: labelVariant.fontFamily,
-      fontSize: theme.fontSizes.lg,
-      letterSpacing: 0.4,
-    },
-    card: {
-      backgroundColor: theme.colors.transparent,
-      borderColor: theme.colors.border,
-      borderRadius: theme.radius.md,
-      borderWidth: 1,
-      marginBottom: theme.spacing.md,
-      padding: theme.spacing.md,
-    },
-    categoryLabel: {
-      color: theme.colors.textSecondary,
-      fontFamily: theme.fonts.semibold,
-      fontSize: theme.fontSizes.sm,
-      letterSpacing: 0.2,
-    },
-    categoryLabelActive: { color: theme.colors.textPrimary },
-    categoryTab: {
-      alignItems: 'center',
-      borderColor: theme.colors.border,
-      borderRadius: theme.radius.pill,
-      borderWidth: 1,
-      flexShrink: 0,
-      minHeight: theme.spacing.xxl,
-      paddingHorizontal: theme.spacing.md,
-      paddingVertical: theme.spacing.sm,
-    },
-    categoryTabActive: {
-      backgroundColor: theme.colors.surfaceAlt,
-      borderColor: theme.colors.textPrimary,
-    },
-    categoryTabsContent: {
-      gap: theme.spacing.lg,
-      paddingHorizontal: theme.spacing.lg,
-    },
-    categoryTabsScroll: {
-      marginBottom: theme.spacing.lg,
-      marginHorizontal: -theme.spacing.lg,
-    },
-    container: { backgroundColor: theme.colors.transparent, flex: 1 },
-    content: {
-      paddingBottom: theme.spacing.xxl,
-      paddingHorizontal: theme.spacing.lg,
-      paddingTop: theme.spacing.md,
-    },
-    delayAverageText: {
-      color: theme.colors.textMuted,
-      fontFamily: captionVariant.fontFamily,
-      fontSize: captionVariant.fontSize,
-      marginTop: theme.spacing.xs,
-    },
-    delayText: {
-      color: theme.colors.accent,
-      fontFamily: labelVariant.fontFamily,
-      fontSize: labelVariant.fontSize,
-    },
-    filterBlock: { marginBottom: theme.spacing.md },
-    filterHeader: {
-      alignItems: 'center',
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      marginBottom: theme.spacing.sm,
-    },
-    filterLabel: {
-      color: theme.colors.textPrimary,
-      fontFamily: labelVariant.fontFamily,
-      fontSize: labelVariant.fontSize,
-    },
-    filterValue: {
-      color: theme.colors.textSecondary,
-      fontFamily: bodyVariant.fontFamily,
-      fontSize: bodyVariant.fontSize,
-    },
-    filtersDescription: {
-      color: theme.colors.textMuted,
-      fontFamily: captionVariant.fontFamily,
-      fontSize: captionVariant.fontSize,
-      marginBottom: theme.spacing.md,
-      textAlign: 'center',
-    },
-    matchCellButton: {
-      borderRadius: theme.radius.sm,
-      minHeight: theme.spacing.xxl,
-    },
-    matchDate: {
-      color: theme.colors.textMuted,
-      fontFamily: captionVariant.fontFamily,
-      fontSize: captionVariant.fontSize,
-      marginTop: theme.spacing.xs,
-    },
-    matchRow: {
-      alignItems: 'center',
-      flexDirection: 'row',
-      flexWrap: 'wrap',
-      gap: theme.spacing.xs,
-    },
-    matchText: {
-      color: theme.colors.textPrimary,
-      fontFamily: bodyVariant.fontFamily,
-      fontSize: bodyVariant.fontSize,
-    },
-    playerAvatar: {
-      borderRadius: playerAvatarInnerSize / 2,
-      height: playerAvatarInnerSize,
-      width: playerAvatarInnerSize,
-    },
-    playerAvatarWrap: {
-      alignItems: 'center',
-      backgroundColor: theme.colors.white,
-      borderRadius: playerAvatarSize / 2,
-      height: playerAvatarSize,
-      justifyContent: 'center',
-      overflow: 'hidden',
-      padding: playerAvatarRingPadding,
-      width: playerAvatarSize,
-    },
-    playerCell: {
-      alignItems: 'center',
-      flexDirection: 'row',
-      gap: theme.spacing.sm,
-    },
-    playerMeta: { flex: 1, gap: theme.spacing.xs },
-    playerName: {
-      color: theme.colors.textPrimary,
-      fontFamily: labelVariant.fontFamily,
-      fontSize: labelVariant.fontSize,
-    },
-    positionButton: {
-      borderColor: theme.colors.white,
-      borderRadius: theme.radius.pill,
-      borderWidth: 1,
-      flex: 1,
-    },
-    positionButtonLabel: {
-      color: theme.colors.white,
-      fontFamily: labelVariant.fontFamily,
-      fontSize: theme.fontSizes.lg,
-    },
-    positionButtonSelected: {
-      borderColor: theme.colors.accent,
-    },
-    positionRow: {
-      flexDirection: 'row',
-      gap: theme.spacing.sm,
-      justifyContent: 'space-between',
-    },
-    resultsCount: {
-      color: theme.colors.textSecondary,
-      fontFamily: captionVariant.fontFamily,
-      fontSize: captionVariant.fontSize,
-    },
-    resultsHeader: {
-      alignItems: 'center',
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      marginBottom: theme.spacing.sm,
-      marginTop: theme.spacing.lg,
-    },
-    resultsTitle: {
-      color: theme.colors.textPrimary,
-      fontFamily: labelVariant.fontFamily,
-      fontSize: labelVariant.fontSize,
-    },
-    scroll: { flex: 1 },
-    searchButton: {
-      backgroundColor: theme.colors.transparent,
-      borderColor: theme.colors.accent,
-      borderRadius: theme.radius.pill,
-      borderWidth: 1,
-    },
-    searchButtonContent: { paddingVertical: theme.spacing.sm },
-    searchButtonDisabled: {
-      borderColor: theme.colors.border,
-    },
-    seasonStatsButton: {
-      alignSelf: 'flex-start',
-      borderColor: theme.colors.accent,
-      borderRadius: theme.radius.pill,
-      borderWidth: 1,
-      minWidth: Math.round(theme.fontSizes.md * 4.8),
-    },
-    seasonStatsButtonContent: {
-      paddingHorizontal: theme.spacing.sm,
-      paddingVertical: Math.max(2, Math.round(theme.spacing.xs / 2)),
-    },
-    seasonStatsButtonLabel: {
-      color: theme.colors.accent,
-      fontFamily: labelVariant.fontFamily,
-      fontSize: theme.fontSizes.xs,
-      marginHorizontal: 0,
-    },
-    slider: {
-      height: theme.spacing.xl,
-    },
-    table: {
-      backgroundColor: theme.colors.transparent,
-      borderColor: theme.colors.border,
-      borderRadius: theme.radius.md,
-      borderWidth: 1,
-      overflow: 'hidden',
-    },
-    tableCell: {
-      paddingHorizontal: theme.spacing.sm,
-      paddingVertical: theme.spacing.sm,
-    },
-    tableContent: {
-      flexShrink: 0,
-    },
-    tableHeaderCell: {
-      paddingHorizontal: theme.spacing.sm,
-      paddingVertical: theme.spacing.sm,
-    },
-    tableHeaderRow: {
-      backgroundColor: theme.colors.surfaceAlt,
-      borderBottomColor: theme.colors.border,
-      borderBottomWidth: StyleSheet.hairlineWidth,
-      flexDirection: 'row',
-    },
-    tableHeaderText: {
-      color: theme.colors.textSecondary,
-      fontFamily: captionVariant.fontFamily,
-      fontSize: captionVariant.fontSize,
-      textTransform: 'uppercase',
-    },
-    tableRow: {
-      borderBottomColor: theme.colors.border,
-      borderBottomWidth: StyleSheet.hairlineWidth,
-      flexDirection: 'row',
-    },
-    tableScrollViewport: {
-      width: '100%',
-    },
-    teamLogo: {
-      borderRadius: 8,
-      height: 16,
-      width: 16,
-    },
-    teamRow: {
-      alignItems: 'center',
-      flexDirection: 'row',
-      gap: theme.spacing.xs,
-    },
-    teamText: {
-      color: theme.colors.textSecondary,
-      fontFamily: captionVariant.fontFamily,
-      fontSize: captionVariant.fontSize,
-    },
-  });
+  const styles = useMemo(() => makeStyles(theme), [theme]);
+
   const [categoryId, setCategoryId] = useState<CategoryId>('inceppato');
   const [positionId, setPositionId] = useState<PositionId | null>(null);
   const [filtersByCategory, setFiltersByCategory] = useState(INITIAL_FILTERS);
@@ -567,12 +259,11 @@ export function ResearchScreen({ leagueId, seasonId }: ResearchScreenProps) {
     track('Leagues.Research.Opened', { leagueId, seasonId: seasonId ?? null });
   }, [leagueId, seasonId]);
 
-  const clearSearch = useCallback(() => {
-    setSearchSnapshot(null);
-  }, []);
+  const clearSearch = useCallback(() => setSearchSnapshot(null), []);
 
   const activeFilters = filtersByCategory[categoryId];
   const activeLiveValues = liveValuesByCategory[categoryId];
+
   const onSelectPosition = (nextId: PositionId) => {
     setPositionId(nextId);
     clearSearch();
@@ -581,17 +272,11 @@ export function ResearchScreen({ leagueId, seasonId }: ResearchScreenProps) {
   const onChangeFilter = (key: string, value: number) => {
     setFiltersByCategory((prev) => ({
       ...prev,
-      [categoryId]: {
-        ...prev[categoryId],
-        [key]: value,
-      },
+      [categoryId]: { ...prev[categoryId], [key]: value },
     }));
     setLiveValuesByCategory((prev) => ({
       ...prev,
-      [categoryId]: {
-        ...prev[categoryId],
-        [key]: value,
-      },
+      [categoryId]: { ...prev[categoryId], [key]: value },
     }));
     clearSearch();
   };
@@ -600,10 +285,7 @@ export function ResearchScreen({ leagueId, seasonId }: ResearchScreenProps) {
     (key: string, value: number) => {
       setLiveValuesByCategory((prev) => ({
         ...prev,
-        [categoryId]: {
-          ...prev[categoryId],
-          [key]: value,
-        },
+        [categoryId]: { ...prev[categoryId], [key]: value },
       }));
     },
     [categoryId],
@@ -621,7 +303,6 @@ export function ResearchScreen({ leagueId, seasonId }: ResearchScreenProps) {
     const noEventKey = NO_EVENT_FILTER_KEY[categoryId];
     const minNoEventMatches = activeFilters[noEventKey] ?? 1;
     const avgThreshold = activeFilters.avgCategory ?? 1;
-
     setSearchSnapshot({
       leagueId,
       seasonId: seasonId ?? null,
@@ -658,101 +339,22 @@ export function ResearchScreen({ leagueId, seasonId }: ResearchScreenProps) {
   const isLoading = hasSearched && searchQuery.isLoading;
   const isError = hasSearched && !!searchQuery.error;
   const canSearch = !!positionId;
-  const minutesLabel = lr('units.minutes', 'min');
   const descriptionText = lr(
     DESCRIPTION_BY_CATEGORY[categoryId].key,
     DESCRIPTION_BY_CATEGORY[categoryId].fallback,
   );
 
-  const isNavigableMatch = (match: ResearchMatch | null): match is ResearchMatch =>
-    Boolean(match && Number.isFinite(Number(match.id)) && Number(match.id) > 0);
+  const meta = getCategoryMeta(categoryId);
+  const eventLabel = lr(meta.eventKey, meta.eventFallback);
+  const volumeLabel = lr(meta.volumeKey, meta.volumeFallback);
+  const minutesLabel = lr('units.minutes', 'min');
+  const matchesLabel = lr('units.matches', 'partite');
+  const maxScore = useMemo(() => maxPressureScore(results), [results]);
 
-  const navigateToMatch = (match: ResearchMatch, source: 'last' | 'next') => {
+  const navigateToMatch = useCallback((match: ResearchMatch, source: 'last' | 'next') => {
     track('Leagues.Research.Navigate.Match', { fixtureId: match.id, source });
     router.push(`/match/${match.id}`);
-  };
-
-  const renderMatchContent = (match: ResearchMatch | null, playerTeam: ResearchTeam | null) => {
-    if (!match) {
-      return <Text style={styles.matchText}>-</Text>;
-    }
-
-    const home = match.home;
-    const away = match.away;
-    const playerTeamId = playerTeam?.id ?? null;
-    const opponent =
-      playerTeamId !== null && home?.id === playerTeamId
-        ? away
-        : playerTeamId !== null && away?.id === playerTeamId
-          ? home
-          : null;
-    const hasTeams = !!home || !!away;
-
-    return (
-      <>
-        {opponent ? (
-          <View style={styles.matchRow}>
-            <Text style={styles.matchText}>vs</Text>
-            {opponent.logoUrl ? (
-              <Image source={{ uri: opponent.logoUrl }} style={styles.teamLogo} />
-            ) : null}
-            <Text style={styles.matchText}>{opponent.name}</Text>
-          </View>
-        ) : hasTeams ? (
-          <View style={styles.matchRow}>
-            {home?.logoUrl ? (
-              <Image source={{ uri: home.logoUrl }} style={styles.teamLogo} />
-            ) : null}
-            {home?.name ? <Text style={styles.matchText}>{home.name}</Text> : null}
-            {home && away ? <Text style={styles.matchText}>vs</Text> : null}
-            {away?.logoUrl ? (
-              <Image source={{ uri: away.logoUrl }} style={styles.teamLogo} />
-            ) : null}
-            {away?.name ? <Text style={styles.matchText}>{away.name}</Text> : null}
-          </View>
-        ) : (
-          <Text style={styles.matchText}>-</Text>
-        )}
-        {match.date ? <Text style={styles.matchDate}>{match.date}</Text> : null}
-      </>
-    );
-  };
-
-  const renderLastMatchCell = (player: ResearchPlayer, match: ResearchMatch | null) => {
-    if (!isNavigableMatch(match)) {
-      return renderMatchContent(match, player.team);
-    }
-
-    return (
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={lr('actions.lastMatchCell', 'Apri azioni ultima partita')}
-        onPress={() => setLastMatchActions({ player, match })}
-        style={styles.matchCellButton}
-        testID={`league.research.match.last.${player.id}`}
-      >
-        {renderMatchContent(match, player.team)}
-      </Pressable>
-    );
-  };
-
-  const renderNextMatchCell = (player: ResearchPlayer, match: ResearchMatch | null) => {
-    if (!isNavigableMatch(match)) {
-      return renderMatchContent(match, player.team);
-    }
-
-    return (
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={lr('actions.openNextMatch', 'Apri prossima partita')}
-        onPress={() => navigateToMatch(match, 'next')}
-        style={styles.matchCellButton}
-        testID={`league.research.match.next.${player.id}`}
-      >
-        {renderMatchContent(match, player.team)}
-      </Pressable>
-    );
-  };
+  }, []);
 
   const openLastMatchPage = () => {
     if (!lastMatchActions) return;
@@ -771,257 +373,187 @@ export function ResearchScreen({ leagueId, seasonId }: ResearchScreenProps) {
     });
   };
 
-  return (
-    <View style={styles.container} testID="screen.league.research">
+  const onOpenSeasonStats = useCallback((player: ResearchPlayer) => {
+    setSeasonStatsPlayer(player);
+    track('Leagues.Research.Open.SeasonStats', { playerId: player.id });
+  }, []);
+
+  const renderCard = useCallback(
+    ({ item }: { item: (typeof results)[number] }) => {
+      const tier = pressureTier(pressureScore(item.delayMatches, item.categoryAverage), maxScore);
+      return (
+        <ResearchResultCard
+          result={item}
+          eventLabel={eventLabel}
+          volumeLabel={volumeLabel}
+          minutesLabel={minutesLabel}
+          matchesLabel={matchesLabel}
+          tier={tier}
+          onOpenLastMatch={(player, match) => setLastMatchActions({ player, match })}
+          onOpenNextMatch={(match) => navigateToMatch(match, 'next')}
+          onOpenSeasonStats={onOpenSeasonStats}
+        />
+      );
+    },
+    [
+      eventLabel,
+      matchesLabel,
+      maxScore,
+      minutesLabel,
+      navigateToMatch,
+      onOpenSeasonStats,
+      volumeLabel,
+    ],
+  );
+
+  const header = (
+    <View>
       <ScrollView
-        style={styles.scroll}
-        contentContainerStyle={styles.content}
-        scrollEnabled={hasSearched && !isDraggingSlider}
-        testID="league.research.scroll"
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={styles.categoryScroll}
+        contentContainerStyle={styles.categoryContent}
       >
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          style={styles.categoryTabsScroll}
-          contentContainerStyle={styles.categoryTabsContent}
-        >
-          {CATEGORIES.map((cat) => {
-            const selected = cat.id === categoryId;
-            const label = lr(cat.labelKey, cat.fallback);
+        {CATEGORIES.map((cat) => {
+          const selected = cat.id === categoryId;
+          const label = lr(cat.labelKey, cat.fallback);
+          return (
+            <Pressable
+              key={cat.id}
+              accessibilityRole="button"
+              accessibilityState={{ selected }}
+              accessibilityLabel={label}
+              onPress={() => onSelectCategory(cat.id)}
+              style={[styles.categoryTab, selected ? styles.categoryTabActive : null]}
+              testID={`league.research.category.${cat.id}`}
+            >
+              <Text
+                style={[styles.categoryLabel, selected ? styles.categoryLabelActive : null]}
+                numberOfLines={1}
+              >
+                {label}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+
+      <Text style={styles.description}>{descriptionText}</Text>
+
+      <View style={styles.card}>
+        <Text style={styles.filterLabel}>{lr('position.label', 'Posizione')}</Text>
+        <View style={styles.positionRow}>
+          {POSITION_OPTIONS.map((pos) => {
+            const selected = pos.id === positionId;
             return (
               <Pressable
-                key={cat.id}
+                key={pos.id}
                 accessibilityRole="button"
                 accessibilityState={{ selected }}
-                accessibilityLabel={label}
-                onPress={() => onSelectCategory(cat.id)}
-                style={[styles.categoryTab, selected ? styles.categoryTabActive : null]}
-                testID={`league.research.category.${cat.id}`}
+                onPress={() => onSelectPosition(pos.id)}
+                style={[styles.positionBtn, selected ? styles.positionBtnActive : null]}
+                testID={`league.research.position.${pos.id}`}
               >
-                <Text
-                  style={[styles.categoryLabel, selected ? styles.categoryLabelActive : null]}
-                  numberOfLines={1}
-                  ellipsizeMode="clip"
-                >
-                  {label}
+                <Text style={[styles.positionText, selected ? styles.positionTextActive : null]}>
+                  {lr(pos.labelKey, pos.fallback)}
                 </Text>
               </Pressable>
             );
           })}
-        </ScrollView>
+        </View>
 
-        <Text style={styles.filtersDescription}>{descriptionText}</Text>
-
-        <Surface style={styles.card} elevation={0}>
-          <View style={styles.filterBlock}>
-            <View style={styles.filterHeader}>
-              <Text style={styles.filterLabel}>{lr('position.label', 'Posizione')}</Text>
-            </View>
-            <View style={styles.positionRow}>
-              {POSITION_OPTIONS.map((pos) => {
-                const selected = pos.id === positionId;
-                return (
-                  <Button
-                    key={pos.id}
-                    mode="outlined"
-                    onPress={() => onSelectPosition(pos.id)}
-                    style={[styles.positionButton, selected ? styles.positionButtonSelected : null]}
-                    labelStyle={styles.positionButtonLabel}
-                    textColor={theme.colors.white}
-                    testID={`league.research.position.${pos.id}`}
-                  >
-                    {lr(pos.labelKey, pos.fallback)}
-                  </Button>
-                );
-              })}
-            </View>
-          </View>
-          {FILTERS_BY_CATEGORY[categoryId].map((filter) => {
-            const value = activeFilters[filter.key] ?? filter.options[0] ?? 0;
-            const liveValue = activeLiveValues?.[filter.key] ?? value;
-            const min = filter.options[0] ?? 0;
-            const max = filter.options[filter.options.length - 1] ?? min;
-            const unit = filter.unitKey ? lr(filter.unitKey, filter.unitFallback) : undefined;
-            const valueLabel = unit ? `${liveValue} ${unit}` : `${liveValue}`;
-
-            return (
-              <View key={filter.key} style={styles.filterBlock}>
-                <View style={styles.filterHeader}>
-                  <Text style={styles.filterLabel}>{lr(filter.labelKey, filter.fallback)}</Text>
-                  <Text style={styles.filterValue}>{valueLabel}</Text>
-                </View>
-                <FilterSlider
-                  min={min}
-                  max={max}
-                  value={value}
-                  onChange={(next) => onChangeFilter(filter.key, next)}
-                  onLiveValueChange={(next) => onLiveValueChange(filter.key, next)}
-                  onDragStateChange={setIsDraggingSlider}
-                  colors={{ accent: theme.colors.accent, border: theme.colors.border }}
-                  style={styles.slider}
-                />
+        {FILTERS_BY_CATEGORY[categoryId].map((filter) => {
+          const value = activeFilters[filter.key] ?? filter.options[0] ?? 0;
+          const liveValue = activeLiveValues?.[filter.key] ?? value;
+          const min = filter.options[0] ?? 0;
+          const max = filter.options[filter.options.length - 1] ?? min;
+          const unit = filter.unitKey ? lr(filter.unitKey, filter.unitFallback) : undefined;
+          const valueLabel = unit ? `${liveValue} ${unit}` : `${liveValue}`;
+          return (
+            <View key={filter.key} style={styles.filterBlock}>
+              <View style={styles.filterHeader}>
+                <Text style={styles.filterLabel}>{lr(filter.labelKey, filter.fallback)}</Text>
+                <Text style={styles.filterValue}>{valueLabel}</Text>
               </View>
-            );
-          })}
-        </Surface>
+              <FilterSlider
+                min={min}
+                max={max}
+                value={value}
+                onChange={(nextVal) => onChangeFilter(filter.key, nextVal)}
+                onLiveValueChange={(nextVal) => onLiveValueChange(filter.key, nextVal)}
+                onDragStateChange={setIsDraggingSlider}
+                colors={{ accent: theme.colors.accent, border: theme.colors.border }}
+                style={styles.slider}
+              />
+            </View>
+          );
+        })}
+      </View>
 
-        <Button
-          mode="outlined"
-          onPress={onSearch}
-          disabled={!canSearch}
-          loading={searchQuery.isFetching}
-          style={[styles.searchButton, !canSearch ? styles.searchButtonDisabled : null]}
-          contentStyle={styles.searchButtonContent}
-          labelStyle={styles.buttonLabel}
-          textColor={theme.colors.white}
-          testID="league.research.search"
-        >
-          {lr('searchButton', 'Ricerca')}
-        </Button>
-
-        {hasSearched ? (
-          isLoading ? (
-            <AppEmptyState
-              title={lr('loadingTitle', 'Ricerca in corso')}
-              testID="screen.league.research.loading"
-            />
-          ) : isError ? (
-            <AppErrorState
-              title={lr('errorTitle', 'Errore')}
-              subtitle={
-                searchQuery.error?.message ?? lr('errorSubtitle', 'Si e verificato un errore.')
-              }
-              onRetry={() => searchQuery.refetch()}
-              retryLabel={lr('retryLabel', 'Riprova')}
-              retryTestID="league.research.error.retry"
-              testID="screen.league.research.error"
-            />
-          ) : results.length ? (
-            <>
-              <View style={styles.resultsHeader}>
-                <Text style={styles.resultsTitle}>{lr('resultsTitle', 'Risultati')}</Text>
-                <Text style={styles.resultsCount}>
-                  {lr('resultsCount', '{{count}} giocatori', { count: results.length })}
-                </Text>
-              </View>
-              <Surface style={styles.table} elevation={0}>
-                <ScrollView
-                  horizontal
-                  showsHorizontalScrollIndicator={false}
-                  style={styles.tableScrollViewport}
-                  testID="league.research.results.viewport"
-                >
-                  <View
-                    style={[styles.tableContent, { width: tableLayout.contentWidth }]}
-                    testID="league.research.results.content"
-                  >
-                    <View style={styles.tableHeaderRow}>
-                      {TABLE_COLUMNS.map((col) => (
-                        <View
-                          key={col.key}
-                          style={[
-                            styles.tableHeaderCell,
-                            { width: tableLayout.columnWidths[col.key] },
-                          ]}
-                          testID={`league.research.header.${col.key}`}
-                        >
-                          <Text style={styles.tableHeaderText}>
-                            {lr(col.labelKey, col.fallback)}
-                          </Text>
-                        </View>
-                      ))}
-                    </View>
-                    {results.map((row, rowIndex) => (
-                      <View
-                        key={`${row.id}-${rowIndex}`}
-                        style={styles.tableRow}
-                        testID={`league.research.player.${row.player.id}`}
-                      >
-                        <View
-                          style={[styles.tableCell, { width: tableLayout.columnWidths.player }]}
-                        >
-                          <View style={styles.playerCell}>
-                            <View style={styles.playerAvatarWrap}>
-                              <Image
-                                source={{ uri: row.player.photoUrl }}
-                                style={styles.playerAvatar}
-                              />
-                            </View>
-                            <View style={styles.playerMeta}>
-                              <Text style={styles.playerName}>{row.player.name}</Text>
-                              {row.player.team ? (
-                                <View style={styles.teamRow}>
-                                  {row.player.team.logoUrl ? (
-                                    <Image
-                                      source={{ uri: row.player.team.logoUrl }}
-                                      style={styles.teamLogo}
-                                    />
-                                  ) : null}
-                                  <Text style={styles.teamText}>{row.player.team.name}</Text>
-                                </View>
-                              ) : (
-                                <Text style={styles.teamText}>-</Text>
-                              )}
-                            </View>
-                          </View>
-                        </View>
-                        <View style={[styles.tableCell, { width: tableLayout.columnWidths.delay }]}>
-                          <Text style={styles.delayText}>
-                            {`${row.delayMinutes} ${minutesLabel}`}
-                          </Text>
-                          {typeof row.categoryAverage === 'number' &&
-                          Number.isFinite(row.categoryAverage) ? (
-                            <Text style={styles.delayAverageText}>
-                              {lr('resultsAverage', 'Media {{value}}', {
-                                value: row.categoryAverage.toFixed(1),
-                              })}
-                            </Text>
-                          ) : null}
-                        </View>
-                        <View style={[styles.tableCell, { width: tableLayout.columnWidths.last }]}>
-                          {renderLastMatchCell(row.player, row.lastMatch)}
-                        </View>
-                        <View style={[styles.tableCell, { width: tableLayout.columnWidths.next }]}>
-                          {renderNextMatchCell(row.player, row.nextMatch)}
-                        </View>
-                        <View
-                          style={[
-                            styles.tableCell,
-                            { width: tableLayout.columnWidths.seasonStats },
-                          ]}
-                        >
-                          <Button
-                            mode="outlined"
-                            onPress={() => {
-                              setSeasonStatsPlayer(row.player);
-                              track('Leagues.Research.Open.SeasonStats', {
-                                playerId: row.player.id,
-                              });
-                            }}
-                            style={styles.seasonStatsButton}
-                            contentStyle={styles.seasonStatsButtonContent}
-                            labelStyle={styles.seasonStatsButtonLabel}
-                            textColor={theme.colors.accent}
-                            testID={`league.research.seasonStats.${row.player.id}`}
-                          >
-                            {lr('actions.openSeasonStats', 'Stats')}
-                          </Button>
-                        </View>
-                      </View>
-                    ))}
-                  </View>
-                </ScrollView>
-              </Surface>
-            </>
-          ) : (
-            <AppEmptyState
-              title={lr('emptyTitle', 'Nessun risultato')}
-              subtitle={lr('emptySubtitle', 'Regola i filtri e riprova.')}
-              testID="screen.league.research.empty"
-            />
-          )
+      <Pressable
+        accessibilityRole="button"
+        disabled={!canSearch}
+        onPress={onSearch}
+        style={[styles.searchBtn, !canSearch ? styles.searchBtnDisabled : null]}
+        testID="league.research.search"
+      >
+        {searchQuery.isFetching ? (
+          <ActivityIndicator size="small" color={theme.colors.accent} />
         ) : null}
-      </ScrollView>
+        <Text style={[styles.searchText, !canSearch ? styles.searchTextDisabled : null]}>
+          {lr('searchButton', 'Ricerca')}
+        </Text>
+      </Pressable>
+
+      {hasSearched && !isLoading && !isError && results.length ? (
+        <View style={styles.resultsHeader}>
+          <Text style={styles.resultsTitle}>{lr('resultsTitle', 'Risultati')}</Text>
+          <Text style={styles.resultsCount}>
+            {lr('resultsCount', '{{count}} giocatori', { count: results.length })}
+          </Text>
+        </View>
+      ) : null}
+    </View>
+  );
+
+  const emptyBlock = hasSearched ? (
+    isLoading ? (
+      <AppEmptyState
+        title={lr('loadingTitle', 'Ricerca in corso')}
+        testID="screen.league.research.loading"
+      />
+    ) : isError ? (
+      <AppErrorState
+        title={lr('errorTitle', 'Errore')}
+        subtitle={searchQuery.error?.message ?? lr('errorSubtitle', 'Si e verificato un errore.')}
+        onRetry={() => searchQuery.refetch()}
+        retryLabel={lr('retryLabel', 'Riprova')}
+        retryTestID="league.research.error.retry"
+        testID="screen.league.research.error"
+      />
+    ) : (
+      <AppEmptyState
+        title={lr('emptyTitle', 'Nessun risultato')}
+        subtitle={lr('emptySubtitle', 'Regola i filtri e riprova.')}
+        testID="screen.league.research.empty"
+      />
+    )
+  ) : null;
+
+  return (
+    <View style={styles.container} testID="screen.league.research">
+      <FlatList
+        data={results}
+        keyExtractor={(item, index) => `${item.id}-${index}`}
+        renderItem={renderCard}
+        ListHeaderComponent={header}
+        ListEmptyComponent={emptyBlock}
+        contentContainerStyle={styles.content}
+        scrollEnabled={!isDraggingSlider}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        testID="league.research.scroll"
+      />
       <LastMatchActionsModal
         visible={Boolean(lastMatchActions)}
         onClose={() => setLastMatchActions(null)}
@@ -1047,4 +579,151 @@ export function ResearchScreen({ leagueId, seasonId }: ResearchScreenProps) {
       ) : null}
     </View>
   );
+}
+
+function makeStyles(theme: ReturnType<typeof useAppTheme>) {
+  const s: {
+    card: ViewStyle;
+    categoryContent: ViewStyle;
+    categoryLabel: TextStyle;
+    categoryLabelActive: TextStyle;
+    categoryScroll: ViewStyle;
+    categoryTab: ViewStyle;
+    categoryTabActive: ViewStyle;
+    container: ViewStyle;
+    content: ViewStyle;
+    description: TextStyle;
+    filterBlock: ViewStyle;
+    filterHeader: ViewStyle;
+    filterLabel: TextStyle;
+    filterValue: TextStyle;
+    positionBtn: ViewStyle;
+    positionBtnActive: ViewStyle;
+    positionRow: ViewStyle;
+    positionText: TextStyle;
+    positionTextActive: TextStyle;
+    resultsCount: TextStyle;
+    resultsHeader: ViewStyle;
+    resultsTitle: TextStyle;
+    searchBtn: ViewStyle;
+    searchBtnDisabled: ViewStyle;
+    searchText: TextStyle;
+    searchTextDisabled: TextStyle;
+    slider: ViewStyle;
+  } = {
+    card: {
+      backgroundColor: theme.colors.surface,
+      borderColor: theme.colors.border,
+      borderRadius: theme.radius.lg,
+      borderWidth: 1,
+      marginBottom: theme.spacing.md,
+      padding: theme.spacing.md,
+    },
+    categoryContent: { gap: theme.spacing.sm, paddingHorizontal: theme.spacing.lg },
+    categoryLabel: {
+      color: theme.colors.textSecondary,
+      fontFamily: theme.fonts.semibold,
+      fontSize: theme.fontSizes.sm,
+    },
+    categoryLabelActive: { color: theme.colors.accent },
+    categoryScroll: { marginBottom: theme.spacing.md, marginHorizontal: -theme.spacing.lg },
+    categoryTab: {
+      alignItems: 'center',
+      borderColor: theme.colors.border,
+      borderRadius: theme.radius.pill,
+      borderWidth: 1,
+      paddingHorizontal: theme.spacing.md,
+      paddingVertical: theme.spacing.sm,
+    },
+    categoryTabActive: {
+      backgroundColor: theme.colors.surfaceAlt,
+      borderColor: theme.colors.accent,
+    },
+    container: { backgroundColor: theme.colors.transparent, flex: 1 },
+    content: {
+      paddingBottom: theme.spacing['5xl'],
+      paddingHorizontal: theme.spacing.lg,
+      paddingTop: theme.spacing.md,
+    },
+    description: {
+      color: theme.colors.textMuted,
+      fontFamily: theme.fonts.regular,
+      fontSize: theme.fontSizes.xs,
+      marginBottom: theme.spacing.md,
+      textAlign: 'center',
+    },
+    filterBlock: { marginTop: theme.spacing.md },
+    filterHeader: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      marginBottom: theme.spacing.xs,
+    },
+    filterLabel: {
+      color: theme.colors.textPrimary,
+      fontFamily: theme.fonts.semibold,
+      fontSize: theme.fontSizes.sm,
+    },
+    filterValue: {
+      color: theme.colors.textSecondary,
+      fontFamily: theme.fonts.regular,
+      fontSize: theme.fontSizes.sm,
+    },
+    positionBtn: {
+      alignItems: 'center',
+      borderColor: theme.colors.border,
+      borderRadius: theme.radius.pill,
+      borderWidth: 1,
+      flex: 1,
+      paddingVertical: theme.spacing.sm,
+    },
+    positionBtnActive: {
+      backgroundColor: theme.colors.surfaceAlt,
+      borderColor: theme.colors.accent,
+    },
+    positionRow: { flexDirection: 'row', gap: theme.spacing.sm, marginTop: theme.spacing.sm },
+    positionText: {
+      color: theme.colors.textSecondary,
+      fontFamily: theme.fonts.bold,
+      fontSize: theme.fontSizes.md,
+    },
+    positionTextActive: { color: theme.colors.accent },
+    resultsCount: {
+      color: theme.colors.textMuted,
+      fontFamily: theme.fonts.regular,
+      fontSize: theme.fontSizes.xs,
+    },
+    resultsHeader: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      marginBottom: theme.spacing.sm,
+      marginTop: theme.spacing.md,
+    },
+    resultsTitle: {
+      color: theme.colors.textPrimary,
+      fontFamily: theme.fonts.semibold,
+      fontSize: theme.fontSizes.md,
+    },
+    searchBtn: {
+      alignItems: 'center',
+      borderColor: theme.colors.accent,
+      borderRadius: theme.radius.pill,
+      borderWidth: 1,
+      flexDirection: 'row',
+      gap: theme.spacing.sm,
+      justifyContent: 'center',
+      paddingVertical: theme.spacing.md,
+    },
+    searchBtnDisabled: { borderColor: theme.colors.border },
+    searchText: {
+      color: theme.colors.accent,
+      fontFamily: theme.fonts.bold,
+      fontSize: theme.fontSizes.md,
+      letterSpacing: 0.3,
+    },
+    searchTextDisabled: { color: theme.colors.textMuted },
+    slider: { height: theme.spacing.xl },
+  };
+  return s;
 }

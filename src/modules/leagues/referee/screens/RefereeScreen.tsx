@@ -1,6 +1,7 @@
 // File: src/modules/leagues/referee/screens/RefereeScreen.tsx
 // Descrizione: Screen orchestratore per la tab "Arbitri" nel dominio leagues.
-// Responsabilità: Gestire kill-switch, stati loading/empty/error, tracking e tabella arbitri.
+// Responsabilità: Kill-switch, stati loading/empty/error, tracking e ranking arbitri con
+//   pills vista, chip metrica, banda media di lega.
 // Utilizzo: montato dalla route app/league/[id]/referee.
 
 // Import librerie di base
@@ -15,12 +16,19 @@ import { useLeaguePerfOpen } from '@/modules/leagues/utils/useLeaguePerfOpen';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
 // Import componenti/moduli interni
+import { LeagueAverageBand } from '../components/LeagueAverageBand';
 import { LoadingState } from '../components/LoadingState';
-import { RefereeTable } from '../components/RefereeTable';
+import { MetricChips } from '../components/MetricChips';
+import { RefereeRanking } from '../components/RefereeRanking';
 import { ViewModeToggle } from '../components/ViewModeToggle';
 import { useReferees } from '../hooks/useReferees';
 import { registerRefereeI18n, rf } from '../i18n/register';
 import type { RefereeViewMode } from '../types';
+import {
+  DEFAULT_METRIC_BY_VIEW,
+  getRefereeMetric,
+  getRefereeMetrics,
+} from '../utils/refereeMetrics';
 
 export type RefereeScreenProps = {
   leagueId: string;
@@ -38,20 +46,29 @@ export function RefereeScreen({ leagueId, seasonId = null, leagueName }: Referee
     averages,
     resultsByReferee,
     resultsAverages,
-    sortColumn,
+    activeMetric,
     sortDirection,
-    setSort,
+    selectMetric,
     isLoading,
     isRefreshing,
     errorMessage,
     emptyMessage,
     refetch,
   } = useReferees(leagueId, viewMode, seasonId);
+
+  const metrics = useMemo(() => getRefereeMetrics(viewMode), [viewMode]);
+  // Guardia anti-flicker: se la metrica attiva non appartiene alla vista, usa il default.
+  const activeKey = metrics.some((m) => m.key === activeMetric)
+    ? activeMetric
+    : DEFAULT_METRIC_BY_VIEW[viewMode];
+  const activeMetricDef = useMemo(() => getRefereeMetric(activeKey), [activeKey]);
+
   const ui = StyleSheet.create({
     container: {
       backgroundColor: theme.colors.transparent,
       flex: 1,
-      padding: theme.spacing.lg,
+      paddingHorizontal: theme.spacing.lg,
+      paddingTop: theme.spacing.sm,
     },
     disabledCard: {
       alignItems: 'center',
@@ -70,10 +87,7 @@ export function RefereeScreen({ leagueId, seasonId = null, leagueName }: Referee
   }, [enabled, leagueId, seasonId]);
 
   const refereePerf = useMemo(() => {
-    const resultsRefereesCount =
-      resultsByReferee instanceof Map
-        ? resultsByReferee.size
-        : Object.keys(resultsByReferee ?? {}).length;
+    const resultsRefereesCount = Object.keys(resultsByReferee ?? {}).length;
     const status = !enabled
       ? 'disabled'
       : errorMessage
@@ -84,6 +98,7 @@ export function RefereeScreen({ leagueId, seasonId = null, leagueName }: Referee
 
     return {
       metrics: {
+        activeMetric: activeKey,
         hasAverages: Boolean(averages),
         refereesCount: sortedReferees.length,
         resultsRefereesCount,
@@ -93,6 +108,7 @@ export function RefereeScreen({ leagueId, seasonId = null, leagueName }: Referee
       status,
     } as const;
   }, [
+    activeKey,
     averages,
     enabled,
     errorMessage,
@@ -154,18 +170,27 @@ export function RefereeScreen({ leagueId, seasonId = null, leagueName }: Referee
     >
       <View style={ui.container} testID="screen.league.referee">
         <ViewModeToggle mode={viewMode} onChange={setViewMode} />
-        <RefereeTable
-          referees={sortedReferees}
+        <MetricChips
+          metrics={metrics}
+          active={activeKey}
+          direction={sortDirection}
+          onSelect={selectMetric}
+        />
+        <LeagueAverageBand
+          metric={activeMetricDef}
           averages={averages}
-          resultsByReferee={resultsByReferee}
           resultsAverages={resultsAverages}
           leagueName={leagueName ?? null}
-          viewMode={viewMode}
-          sortColumn={sortColumn}
-          sortDirection={sortDirection}
+        />
+        <RefereeRanking
+          referees={sortedReferees}
+          metric={activeMetricDef}
+          view={viewMode}
+          averages={averages}
+          resultsAverages={resultsAverages}
+          resultsByReferee={resultsByReferee}
           refreshing={isRefreshing}
           onRefresh={refetch}
-          onSort={setSort}
         />
       </View>
     </QueryState>

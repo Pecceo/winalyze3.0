@@ -30,7 +30,7 @@ La screen release usa solo tre card:
 2. **Category**: permette di scegliere il contesto (`Partita`, `Squadra`, `Giocatore`).
 3. **Market**: mostra i mercati compatibili con la categoria selezionata.
 
-Dopo la selezione del mercato, la screen rende la lista quote ordinata per valore e una CTA di reset per cancellare la sessione locale.
+Dopo la selezione del mercato, la screen rende le quote **normalizzate in outcome coerenti tra bookmaker** (vedi sotto) e una CTA di reset per cancellare la sessione locale.
 
 ## Stato & persistenza
 
@@ -52,17 +52,37 @@ La screen usa TanStack Query con chiavi in `services/queryKeys.ts`:
 
 Le query validano i payload con Zod, tracciano success/error/empty e falliscono esplicitamente sugli ID non numerici invece di degradare a falsi stati vuoti.
 
+## Normalizzazione quote (`utils/outcomeModel.ts`)
+
+Il DB `premium_odds` espone lo stesso mercato con **formati eterogenei** a seconda del bookmaker:
+
+- `label` è **sempre presente** → è l'unica chiave di outcome affidabile.
+- `name` è **inaffidabile**: a volte è `null` (es. bet365 sui mercati standard), a volte contiene la linea (`"2.5"`), a volte il **nome del giocatore** (mercati marcatori/ammoniti/tiri).
+- `sort_order` è presente ma con **offset diversi per bookmaker** (es. bet365 parte da `0`, gli altri da `1`).
+- La linea vive su `total` (over/under) o `handicap`; per l'UI è unificata in `line`.
+
+`buildOutcomeView({ marketId, category, rows })` neutralizza tutto questo:
+
+1. **Classifica il mercato** (`over_under` / `handicap` / `player` / `binary` / `ternary` / `correct_score` / `generic`) dai dati reali + categoria.
+2. **Raggruppa gli outcome per `label` normalizzata** (o per nome giocatore nei mercati player): così l'offset di `sort_order` e i `name` nulli **non influiscono** — niente più hack hardcoded per bookmaker.
+3. **Estrae le linee** (`total`/`handicap`) e sceglie la **linea principale** (la più liquida = più bookmaker).
+4. **Ordina** con precedenza canonica (`1<X<2`, `Over<Under`, `Sì<No`) e fallback sul rank relativo di `sort_order`.
+5. **Confronta i bookmaker** per outcome (miglior quota + tutte le altre) e calcola il **value edge** (quota migliore vs consenso mediano) per marcare il **miglior valore**.
+
+I mercati giocatore (`name` = giocatore) sono resi come lista con ricerca invece che come card, evitando il collasso errato per `sort_order`.
+
 ## UI attiva
 
 La superficie runtime del modulo comprende:
 
-- `QuotesScreen`
-- `SelectionCard`
-- `MatchList`
-- `CategoryPicker`
-- `MarketList`
-- `OddsList`
-- `LoadingState`
+- `QuotesScreen` — orchestrazione flusso 3-card + vista quote.
+- `SelectionCard` — card di step (attivo/completato/bloccato) con stato e chevron.
+- `MatchList` / `CategoryPicker` / `MarketList` — selezione premium (card, tile icona, chevron).
+- `OddsList` — container market-aware: sceglie card outcome o lista giocatori.
+- `LineChips` — selettore linea (over/under, handicap, corner).
+- `OutcomeCard` — outcome singolo: notazione, quota migliore, confronto book espandibile, badge valore.
+- `PlayerOddsList` — mercati giocatore con ricerca.
+- `LoadingState`.
 
 Il vecchio wizard a 7 step non fa più parte del percorso release del modulo.
 

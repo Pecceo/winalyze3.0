@@ -73,6 +73,12 @@ describe('getRefereesByLeague', () => {
         avgFoulsPerMatch: 9,
         avgYellowCardsPerMatch: 2,
         avgRedCardsPerMatch: 0.5,
+        foulsHome: 0,
+        foulsAway: 0,
+        yellowHome: 0,
+        yellowAway: 0,
+        redHome: 0,
+        redAway: 0,
       },
     ]);
     expect(track).toHaveBeenCalledWith(

@@ -1,5 +1,5 @@
 // File: src/modules/leagues/performance/__tests__/PerformanceScreen.test.tsx
-// Descrizione: Test UI per PerformanceScreen (toggle, banner reset, caricamento discreto)
+// Descrizione: Test UI per PerformanceScreen (viste, chip metrica, selezione/confronto, formato %).
 
 // Import librerie di test
 import { ThemeProvider } from '@shopify/restyle';
@@ -104,13 +104,13 @@ describe('PerformanceScreen', () => {
   });
   afterEach(() => jest.restoreAllMocks());
 
-  it('toggles view mode e gestisce selezione/reset senza navigazione', async () => {
+  it('cambia vista e gestisce selezione/confronto/reset senza navigazione', async () => {
     const fetchSpy = jest.spyOn(queries, 'getTeamStatsByLeague');
-    const { getByText, getByTestId, queryByText, queryByTestId } = render(
+    const { getByTestId, queryByTestId } = render(
       wrapper(<PerformanceScreen leagueId="l1" seasonId={25646} />),
     );
 
-    await waitFor(() => expect(getByTestId('first-col')).toBeTruthy());
+    await waitFor(() => expect(getByTestId('screen.league.performance')).toBeTruthy());
     expect(fetchSpy).toHaveBeenCalledWith(
       'l1',
       'generale',
@@ -118,31 +118,31 @@ describe('PerformanceScreen', () => {
     );
     expect(queryByTestId('performance-refresh-indicator')).toBeNull();
 
-    fireEvent.press(getByText('CASA'));
-    await waitFor(() => expect(getByTestId('first-col')).toBeTruthy());
+    // Cambio vista Casa → refetch con il nuovo viewMode e ritorno ai dati
+    fireEvent.press(getByTestId('league.performance.viewMode.casa'));
+    await waitFor(() =>
+      expect(fetchSpy).toHaveBeenCalledWith('l1', 'casa', expect.objectContaining({})),
+    );
+    await waitFor(() => expect(getByTestId('screen.league.performance')).toBeTruthy());
 
-    fireEvent.press(getByText('TRASFERTA'));
-    await waitFor(() => expect(getByTestId('first-col')).toBeTruthy());
+    // Selezione singola → strip con hint per la seconda squadra
+    fireEvent.press(getByTestId('league.performance.row.t1'));
+    expect(getByTestId('performance-compare-hint')).toBeTruthy();
 
-    fireEvent.press(getByTestId('row-t1'));
-    expect(getByText('Seleziona la seconda squadra')).toBeTruthy();
+    // Deseleziona (toggle) → hint sparisce
+    fireEvent.press(getByTestId('league.performance.row.t1'));
+    await waitFor(() => expect(queryByTestId('performance-compare-hint')).toBeNull());
 
-    // Deselect prima squadra (toggle) — banner dovrebbe sparire
-    fireEvent.press(getByTestId('row-t1'));
-    await waitFor(() => expect(queryByText('Seleziona la seconda squadra')).toBeNull());
+    // Seleziona due squadre → strip di confronto + reset
+    fireEvent.press(getByTestId('league.performance.row.t1'));
+    fireEvent.press(getByTestId('league.performance.row.t2'));
+    expect(getByTestId('performance-compare-strip')).toBeTruthy();
 
-    // Seleziona di nuovo due squadre
-    fireEvent.press(getByTestId('row-t1'));
-    expect(getByText('Seleziona la seconda squadra')).toBeTruthy();
-
-    fireEvent.press(getByTestId('row-t2'));
-    expect(getByText('Reset Selezione')).toBeTruthy();
-
-    fireEvent.press(getByText('Reset Selezione'));
-    await waitFor(() => expect(queryByText('Reset Selezione')).toBeNull());
+    fireEvent.press(getByTestId('performance-compare-reset'));
+    await waitFor(() => expect(queryByTestId('performance-compare-strip')).toBeNull());
   }, 15000);
 
-  it("mostra 'Sconosciuto' quando il nome squadra è vuoto e formatta percentuali con %", async () => {
+  it('cambia metrica su Possesso: fallback nome vuoto e formato percentuale', async () => {
     const data: TeamStats[] = [
       {
         ...sample[0],
@@ -154,11 +154,13 @@ describe('PerformanceScreen', () => {
     jest.spyOn(queries, 'getTeamStatsByLeague').mockResolvedValueOnce(data);
 
     const { findByText, getByTestId } = render(wrapper(<PerformanceScreen leagueId="l1" />));
-    await waitFor(() => expect(getByTestId('first-col')).toBeTruthy());
+    await waitFor(() => expect(getByTestId('screen.league.performance')).toBeTruthy());
+
+    // Passa alla metrica Possesso (percentuale, senza colonna "subiti")
+    fireEvent.press(getByTestId('league.performance.chip.possession'));
 
     // Fallback nome sconosciuto
     expect(await findByText('Sconosciuto')).toBeTruthy();
-
     // Percentuale possesso
     expect(await findByText(/55%/)).toBeTruthy();
   });

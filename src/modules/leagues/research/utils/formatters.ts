@@ -1,6 +1,13 @@
 // File: src/modules/leagues/research/utils/formatters.ts
 // Descrizione: Formatter riutilizzabili per il modulo research.
 
+// Da una data già formattata ("24-08-2026 - 18:45") estrae il compatto "24/08".
+export const toShortDate = (formatted: string | null): string | null => {
+  if (!formatted) return null;
+  const match = /^(\d{2})-(\d{2})-\d{4}/.exec(formatted.trim());
+  return match ? `${match[1]}/${match[2]}` : null;
+};
+
 export const formatMatchDate = (value: string | null): string | null => {
   if (!value) return null;
   const trimmed = value.trim();

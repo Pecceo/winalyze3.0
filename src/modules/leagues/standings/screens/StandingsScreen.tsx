@@ -24,7 +24,7 @@ import { FeatureDisabledView } from '@/src/shared/components/FeatureDisabledView
 import { LoadingState } from '../components/LoadingState';
 import { StandingsTable } from '../components/StandingsTable';
 import { ViewModeToggle } from '../components/ViewModeToggle';
-import { useStandings } from '../hooks/useStandings';
+import { useStandingsViews } from '../hooks/useStandingsViews';
 import { registerStandingsI18n, st } from '../i18n/register';
 
 export interface StandingsScreenProps {
@@ -35,26 +35,26 @@ export interface StandingsScreenProps {
 
 export function StandingsScreen({ leagueId, seasonId, onNavigateTeam }: StandingsScreenProps) {
   registerStandingsI18n();
-  const s = useStandings(leagueId, seasonId);
+  const s = useStandingsViews(leagueId, seasonId);
   const queryClient = useQueryClient();
   const theme = useAppTheme();
   const enabled = isLeaguesStandingsEnabled();
   const styles = useMemo(() => {
     const next: { container: ViewStyle } = {
-      container: { backgroundColor: theme.colors.transparent, padding: theme.spacing.lg },
+      container: { backgroundColor: theme.colors.transparent, flex: 1, padding: theme.spacing.lg },
     };
     return next;
   }, [theme]);
 
   // Calcola una piccola shortlist di team su cui fare prefetch (top N)
   const shortlist = useMemo(() => {
-    if (!s.data || s.data.length === 0) return [] as Array<{ id: string; name?: string }>;
+    if (!s.rows || s.rows.length === 0) return [] as Array<{ id: string; name?: string }>;
     // Nota: con max ~20 squadre, prefetch limitato a 6 mantiene costi bassi e buon impatto UX
-    return s.data.slice(0, 6).map((row) => ({ id: row.team_id, name: row.team?.name }));
-  }, [s.data]);
+    return s.rows.slice(0, 6).map((row) => ({ id: row.teamId, name: row.name }));
+  }, [s.rows]);
 
   const standingsPerf = useMemo(() => {
-    const rowsCount = s.data?.length ?? 0;
+    const rowsCount = s.rows?.length ?? 0;
     const status = !enabled
       ? 'disabled'
       : s.error
@@ -67,11 +67,11 @@ export function StandingsScreen({ leagueId, seasonId, onNavigateTeam }: Standing
       metrics: {
         prefetchTeamsCount: shortlist.length,
         rowsCount,
-        viewMode: s.viewMode,
+        viewMode: s.view,
       },
       status,
     } as const;
-  }, [enabled, s.data?.length, s.error, s.viewMode, shortlist.length]);
+  }, [enabled, s.rows?.length, s.error, s.view, shortlist.length]);
 
   useLeaguePerfOpen({
     analyticsEvent: 'Leagues.Standings.Perf.Open',
@@ -109,7 +109,7 @@ export function StandingsScreen({ leagueId, seasonId, onNavigateTeam }: Standing
     <QueryState
       isLoading={s.isLoading}
       error={s.error ?? null}
-      isEmpty={!s.data || s.data.length === 0}
+      isEmpty={!s.rows || s.rows.length === 0}
       renderLoading={() => (
         <View style={styles.container} testID="screen.league.standings.loading">
           <LoadingState />
@@ -138,20 +138,19 @@ export function StandingsScreen({ leagueId, seasonId, onNavigateTeam }: Standing
       )}
     >
       <View style={styles.container} testID="screen.league.standings">
-        <ViewModeToggle mode={s.viewMode} onChange={s.setViewMode} />
+        <ViewModeToggle view={s.view} onChange={s.setView} splitsReady={s.splitsReady} />
         <StandingsTable
-          data={s.data}
+          rows={s.rows}
+          view={s.view}
           sortColumn={s.sortColumn}
           sortDirection={s.sortDirection}
           onSort={s.setSort}
-          viewMode={s.viewMode}
           onRowPress={(tid) => {
             if (tid) {
-              const row = s.data.find((r) => r.team_id === tid);
-              const teamName = row?.team?.name;
+              const row = s.rows.find((r) => r.teamId === tid);
               void prefetchTeamOverview(queryClient, {
                 teamId: tid,
-                teamName,
+                teamName: row?.name,
                 force: true,
                 cooldownMs: 0,
               });

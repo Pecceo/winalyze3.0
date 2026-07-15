@@ -25,23 +25,30 @@ export const PredictionItem = memo(function PredictionItem({
   const theme = useAppTheme();
   const [expanded, setExpanded] = useState(false);
   const showBullets = prediction.reasons.length > 1;
-  const outcomeBadge =
-    prediction.settledOutcome === 'win'
-      ? '\u{1F7E2}'
-      : prediction.settledOutcome === 'loss'
-        ? '\u{1F534}'
-        : prediction.settledOutcome === 'void'
-          ? '\u26AA'
-          : '';
+  const settled = prediction.settledOutcome ?? null;
+  const probPct = Math.round(Math.max(0, Math.min(1, prediction.prob)) * 100);
+  const dotStyleKey =
+    settled === 'win'
+      ? 'dotWin'
+      : settled === 'loss'
+        ? 'dotLoss'
+        : settled === 'void'
+          ? 'dotVoid'
+          : null;
 
   const styles = useMemo(() => {
     const next: {
       bullet: TextStyle;
       card: ViewStyle;
+      dot: ViewStyle;
+      dotLoss: ViewStyle;
+      dotVoid: ViewStyle;
+      dotWin: ViewStyle;
       headerRow: ViewStyle;
       headerMain: ViewStyle;
       playerImageWrap: ViewStyle;
       playerImage: ImageStyle;
+      prob: TextStyle;
       teamLogoPlain: ImageStyle;
       reasonRow: ViewStyle;
       toggleSymbol: TextStyle;
@@ -54,6 +61,21 @@ export const PredictionItem = memo(function PredictionItem({
         fontSize: theme.fontSizes.xs,
         marginRight: theme.spacing.xs,
         marginTop: 1,
+      },
+      dot: {
+        borderRadius: 999,
+        height: 8,
+        marginRight: theme.spacing.sm,
+        width: 8,
+      },
+      dotLoss: { backgroundColor: theme.colors.danger },
+      dotVoid: { backgroundColor: theme.colors.textMuted },
+      dotWin: { backgroundColor: theme.colors.success },
+      prob: {
+        color: theme.colors.textSecondary,
+        fontFamily: theme.fonts.bold,
+        fontSize: theme.fontSizes.sm,
+        marginLeft: theme.spacing.sm,
       },
       card: {
         backgroundColor: theme.colors.surface,
@@ -137,6 +159,7 @@ export const PredictionItem = memo(function PredictionItem({
       >
         <View style={styles.headerRow}>
           <View style={styles.headerMain}>
+            {dotStyleKey ? <View style={[styles.dot, styles[dotStyleKey]]} /> : null}
             {playerImageUri ? (
               <View style={styles.playerImageWrap}>
                 <Image
@@ -154,11 +177,11 @@ export const PredictionItem = memo(function PredictionItem({
                 cachePolicy="memory-disk"
               />
             ) : null}
-            <Text style={styles.title}>
-              {outcomeBadge ? `${outcomeBadge} ` : ''}
+            <Text style={styles.title} numberOfLines={2}>
               {prediction.title}
             </Text>
           </View>
+          <Text style={styles.prob}>{probPct}%</Text>
           <Text style={styles.toggleSymbol}>{expanded ? '-' : '+'}</Text>
         </View>
       </TouchableRipple>

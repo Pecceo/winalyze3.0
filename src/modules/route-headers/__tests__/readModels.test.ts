@@ -7,9 +7,14 @@ import {
   getTeamHeaderReadModel,
 } from '../services';
 
-function createClient(data: unknown, error: unknown = null) {
+function createClient(data: unknown, error: unknown = null, rawEvents: unknown[] | null = null) {
   const rpc = jest.fn().mockResolvedValue({ data, error });
-  return { client: { rpc } as unknown as SupabaseClientType, rpc };
+  const order = jest.fn().mockResolvedValue({ data: rawEvents, error: null });
+  const inFilter = jest.fn(() => ({ order }));
+  const eq = jest.fn(() => ({ in: inFilter }));
+  const select = jest.fn(() => ({ eq }));
+  const from = jest.fn(() => ({ select }));
+  return { client: { rpc, from } as unknown as SupabaseClientType, from, rpc };
 }
 
 describe('route header read models', () => {
@@ -123,7 +128,7 @@ describe('route header read models', () => {
     ]);
   });
 
-  it('loads league header facts through get_league_header', async () => {
+  it('loads league header facts and season options through the season read model', async () => {
     const { client, rpc } = createClient([
       {
         league: {
@@ -141,13 +146,102 @@ describe('route header read models', () => {
           backgroundColor: '#ffffff',
           textColor: '#000000',
         },
+        season_options: [
+          {
+            id: 2026,
+            name: '2025/2026',
+            current: true,
+            startingAt: '2025-08-01',
+            endingAt: '2026-05-30',
+          },
+        ],
       },
     ]);
 
     const result = await getLeagueHeaderReadModel(1, undefined, client);
 
-    expect(rpc).toHaveBeenCalledWith('get_league_header', { p_league_id: 1 });
+    expect(rpc).toHaveBeenCalledWith('get_league_header_season_read_model', {
+      p_league_id: 1,
+      p_season_id: null,
+    });
     expect(result?.leagueData.countryFlag).toBe('it.png');
+    expect(result?.seasonOptions).toEqual([
+      {
+        id: 2026,
+        name: '2025/2026',
+        current: true,
+        startingAt: '2025-08-01',
+        endingAt: '2026-05-30',
+      },
+    ]);
+    // payload legacy senza arricchimento -> campi nuovi null
+    expect(result?.leagueData.leader).toBeNull();
+    expect(result?.leagueData.progress).toBeNull();
+  });
+
+  it('passes through enriched league header facts (leader/scorer/progress)', async () => {
+    const { client } = createClient([
+      {
+        league: {
+          id: '444',
+          name: 'Eliteserien',
+          country: 'Norway',
+          logo: 'league.png',
+          countryFlag: 'no.png',
+          subType: 'domestic',
+          currentSeasonName: '2026',
+          season: 26781,
+          startingAt: '2026-03-28',
+          endingAt: '2026-11-30',
+          lastUpdated: null,
+          backgroundColor: '#003a70',
+          textColor: '#ffffff',
+          teamsCount: 16,
+          leader: { teamId: '321', name: 'Viking', logo: 'viking.png', points: 27, played: 10 },
+          topScorer: { playerId: '15061513', name: 'Kasper Høgh', image: 'kh.png', goals: 7 },
+          progress: {
+            playedMatches: 89,
+            totalMatches: 240,
+            currentRound: 13,
+            totalRounds: 30,
+            avgGoals: 2.94,
+          },
+        },
+      },
+    ]);
+
+    const result = await getLeagueHeaderReadModel(444, undefined, client);
+
+    expect(result?.leagueData.leader?.name).toBe('Viking');
+    expect(result?.leagueData.leader?.points).toBe(27);
+    expect(result?.leagueData.topScorer?.goals).toBe(7);
+    expect(result?.leagueData.progress?.currentRound).toBe(13);
+    expect(result?.leagueData.teamsCount).toBe(16);
+  });
+
+  it('requests a selected historical season', async () => {
+    const { client, rpc } = createClient([
+      {
+        league: {
+          id: '444',
+          name: 'Eliteserien',
+          country: 'Norway',
+          logo: null,
+          countryFlag: null,
+          currentSeasonName: '2025',
+          season: 24971,
+        },
+        season_options: [],
+      },
+    ]);
+
+    const result = await getLeagueHeaderReadModel(444, undefined, client, 24971);
+
+    expect(rpc).toHaveBeenCalledWith('get_league_header_season_read_model', {
+      p_league_id: 444,
+      p_season_id: 24971,
+    });
+    expect(result?.leagueData.season).toBe(24971);
   });
 
   it('loads final match header facts through get_match_header', async () => {
@@ -216,6 +310,103 @@ describe('route header read models', () => {
     expect(result?.penaltyShootout.home[0]?.scored).toBe(true);
   });
 
+  it('repairs final scorer sides from raw participant ids when RPC scorer totals conflict with fixture score', async () => {
+    const { client, from } = createClient(
+      [
+        {
+          match: {
+            id: 19635972,
+            status: 'FT',
+            date: '2026-05-31T12:00:00Z',
+            league_id: 573,
+            season_id: 26806,
+            home_team_id: 2535,
+            away_team_id: 2353,
+            referee_id: null,
+            round: '10',
+            name_round: '10',
+            score_home: 3,
+            score_away: 2,
+            home_team: { id: 2535, name: 'Hacken', logo: 'h.png', venue_name: 'Arena' },
+            away_team: { id: 2353, name: 'Hammarby', logo: 'a.png', venue_name: null },
+            referee: null,
+            league: {
+              id: 573,
+              name: 'Allsvenskan',
+              season: 26806,
+              current_season_name: '2026',
+              sub_type: 'domestic',
+            },
+          },
+          events: {
+            home: [
+              { id: 3, type: 16, name: 'Home One', display_name: 'Home One', minute: '48' },
+              { id: 5, type: 14, name: 'Home Two', display_name: 'Home Two', minute: '79' },
+            ],
+            away: [
+              { id: 1, type: 14, name: 'Away One', display_name: 'Away One', minute: '9, 39' },
+              { id: 4, type: 14, name: 'Wrong Away', display_name: 'Wrong Away', minute: '55' },
+            ],
+          },
+          penalty_shootout: { home: [], away: [] },
+        },
+      ],
+      null,
+      [
+        {
+          id: 1,
+          type: 14,
+          minute: 9,
+          player_id: 101,
+          participant_id: 2353,
+          player: { name: 'Away One', display_name: 'Away One', team_id: 2353 },
+        },
+        {
+          id: 2,
+          type: 14,
+          minute: 39,
+          player_id: 101,
+          participant_id: 2353,
+          player: { name: 'Away One', display_name: 'Away One', team_id: 2353 },
+        },
+        {
+          id: 3,
+          type: 16,
+          minute: 48,
+          player_id: 201,
+          participant_id: 2535,
+          player: { name: 'Home One', display_name: 'Home One', team_id: 2535 },
+        },
+        {
+          id: 4,
+          type: 14,
+          minute: 55,
+          player_id: 202,
+          participant_id: 2535,
+          player: { name: 'Home Two', display_name: 'Home Two', team_id: 58 },
+        },
+        {
+          id: 5,
+          type: 14,
+          minute: 79,
+          player_id: 203,
+          participant_id: 2535,
+          player: { name: 'Home Three', display_name: 'Home Three', team_id: 2535 },
+        },
+      ],
+    );
+
+    const result = await getMatchHeaderReadModel(19635972, undefined, client);
+
+    expect(from).toHaveBeenCalledWith('events');
+    expect(result?.matchEvents.home.map((event) => event.display_name)).toEqual([
+      'Home One',
+      'Home Two',
+      'Home Three',
+    ]);
+    expect(result?.matchEvents.away[0]?.minute).toBe('9, 39');
+  });
+
   it('keeps upcoming match event buckets empty', async () => {
     const { client } = createClient([
       {
@@ -269,7 +460,7 @@ describe('route header read models', () => {
     const { client } = createClient(null, { message: 'permission denied' });
 
     await expect(getLeagueHeaderReadModel(1, undefined, client)).rejects.toThrow(
-      'get_league_header: permission denied',
+      'get_league_header_season_read_model: permission denied',
     );
   });
 });

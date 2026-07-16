@@ -11,6 +11,12 @@
   "home": "Casa",
   "away": "Trasferta",
   "unknown": "Sconosciuto",
+  "categories": {
+    "sintesi": "Sintesi",
+    "attacco": "Attacco",
+    "difesa": "Difesa",
+    "disciplina": "Disciplina"
+  },
   "metrics": {
     "possession": "Possesso",
     "shots": "Tiri",
@@ -28,20 +34,33 @@
     "yellowCards": "Gialli",
     "redCards": "Rossi"
   },
-  "sort": {
-    "label": "Ordina per",
-    "for": "Fatti",
-    "against": "Subiti",
-    "total": "Totale",
-    "totalShort": "Tot"
+  "columns": {
+    "goalsFor": "Gol fatti",
+    "goalsAgainst": "Gol subiti",
+    "shotsAgainst": "Tiri concessi"
   },
-  "hint": {
-    "select": "Tocca una squadra per confrontarla (max 2)"
+  "cols": {
+    "goalsFor": "Gol F",
+    "goalsAgainst": "Gol S",
+    "shots": "Tiri",
+    "possession": "Poss",
+    "shotsOnTarget": "T. porta",
+    "corners": "Corner",
+    "shotsAgainst": "Tiri S",
+    "saves": "Parate",
+    "tackles": "Contr.",
+    "fouls": "Falli",
+    "yellow": "Gialli",
+    "red": "Rossi",
+    "offsides": "F.gioco"
+  },
+  "grid": {
+    "team": "Squadra",
+    "lowSample": "Poche partite giocate",
+    "hint": "Tocca una colonna per ordinare · tocca 2 squadre per confrontarle"
   },
   "compare": {
     "selectSecond": "Seleziona una seconda squadra per il confronto",
-    "reset": "Azzera selezione",
-    "vs": "vs",
-    "totalPerMatch": "totale/partita"
+    "reset": "Azzera selezione"
   }
 }

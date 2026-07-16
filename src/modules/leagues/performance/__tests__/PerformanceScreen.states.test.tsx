@@ -27,7 +27,7 @@ describe('PerformanceScreen (stati)', () => {
     resetSelection: jest.fn(),
     toggleTeam: jest.fn(),
     isSelected: jest.fn(() => false),
-    sortedTeamStats: [] as unknown[],
+    teamStats: [] as unknown[],
     isLoading: false,
     isRefreshing: false,
     error: null as string | null,
@@ -76,7 +76,7 @@ describe('PerformanceScreen (stati)', () => {
   it('mostra indicatore di refresh quando isRefreshing true', () => {
     (usePerformance as jest.Mock).mockReturnValue({
       ...baseState,
-      sortedTeamStats: [{ team_id: 't1', team: { id: 't1', name: 'Team 1', logo: null } }],
+      teamStats: [{ team_id: 't1', team: { id: 't1', name: 'Team 1', logo: null } }],
       isRefreshing: true,
     });
     const { getByTestId } = render(

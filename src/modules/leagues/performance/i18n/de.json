@@ -11,6 +11,12 @@
   "home": "Heim",
   "away": "Auswärts",
   "unknown": "Unbekannt",
+  "categories": {
+    "sintesi": "Übersicht",
+    "attacco": "Angriff",
+    "difesa": "Abwehr",
+    "disciplina": "Disziplin"
+  },
   "metrics": {
     "possession": "Ballbesitz",
     "shots": "Schüsse",
@@ -28,20 +34,33 @@
     "yellowCards": "Gelbe",
     "redCards": "Rote"
   },
-  "sort": {
-    "label": "Sortieren nach",
-    "for": "Erzielt",
-    "against": "Erhalten",
-    "total": "Gesamt",
-    "totalShort": "Ges"
+  "columns": {
+    "goalsFor": "Erzielte Tore",
+    "goalsAgainst": "Gegentore",
+    "shotsAgainst": "Gegn. Schüsse"
   },
-  "hint": {
-    "select": "Tippe auf ein Team zum Vergleichen (max. 2)"
+  "cols": {
+    "goalsFor": "Tore",
+    "goalsAgainst": "Geg",
+    "shots": "Sch",
+    "possession": "Ball",
+    "shotsOnTarget": "aTor",
+    "corners": "Eck",
+    "shotsAgainst": "GegS",
+    "saves": "Par",
+    "tackles": "Zwk",
+    "fouls": "Fouls",
+    "yellow": "Gelb",
+    "red": "Rot",
+    "offsides": "Abs"
+  },
+  "grid": {
+    "team": "Team",
+    "lowSample": "Wenige Spiele",
+    "hint": "Spalte tippen zum Sortieren · 2 Teams vergleichen"
   },
   "compare": {
     "selectSecond": "Wähle ein zweites Team zum Vergleichen",
-    "reset": "Auswahl zurücksetzen",
-    "vs": "vs",
-    "totalPerMatch": "Gesamt/Spiel"
+    "reset": "Auswahl zurücksetzen"
   }
 }

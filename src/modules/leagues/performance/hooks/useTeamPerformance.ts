@@ -5,7 +5,7 @@
 // Note: Mantiene logica di comparazione massima a 2 squadre; espone errore localizzato e flag di refreshing.
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { track } from '@/core/analytics';
 import { logger } from '@/core/logger/logger';
@@ -31,8 +31,6 @@ const PERSIST_VERSION = 'v1';
 
 export function useTeamPerformance(leagueId: string, seasonId?: string | number | null) {
   const [viewMode, setViewModeState] = useState<ViewMode>('generale');
-  const [sortColumn, setSortColumn] = useState<keyof TeamStats>('avg_possession');
-  const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
   const { selectedTeams, setSelectedTeams } = usePersistedTeamSelection({
     leagueId,
     maxSelectedTeams: MAX_SELECTED_TEAMS,
@@ -138,37 +136,6 @@ export function useTeamPerformance(leagueId: string, seasonId?: string | number 
     viewMode,
   });
 
-  const filteredTeams = useMemo(() => {
-    if (teamStats.length === 0) {
-      return [] as TeamStats[];
-    }
-
-    if (selectedTeams.length === MAX_SELECTED_TEAMS) {
-      return teamStats.filter((team) => selectedTeams.includes(team.team_id));
-    }
-
-    return teamStats;
-  }, [selectedTeams, teamStats]);
-
-  const sortedTeamStats = useMemo(() => {
-    if (filteredTeams.length === 0) {
-      return [] as TeamStats[];
-    }
-
-    return [...filteredTeams].sort((left, right) => {
-      const leftValue = Number(left[sortColumn] ?? 0);
-      const rightValue = Number(right[sortColumn] ?? 0);
-
-      if (leftValue === rightValue) {
-        const leftName = left.team?.name ?? '';
-        const rightName = right.team?.name ?? '';
-        return leftName.localeCompare(rightName);
-      }
-
-      return sortDirection === 'asc' ? leftValue - rightValue : rightValue - leftValue;
-    });
-  }, [filteredTeams, sortColumn, sortDirection]);
-
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   function debouncedTrack(name: string, payload?: Record<string, unknown>) {
@@ -188,17 +155,6 @@ export function useTeamPerformance(leagueId: string, seasonId?: string | number 
       }
     };
   }, []);
-
-  function setSort(column: keyof TeamStats) {
-    if (sortColumn === column) {
-      setSortDirection((currentDirection) => (currentDirection === 'asc' ? 'desc' : 'asc'));
-    } else {
-      setSortColumn(column);
-      setSortDirection('desc');
-    }
-
-    debouncedTrack(`${SCOPE}.Sort.Changed`, { column, leagueId, seasonId });
-  }
 
   function setViewMode(mode: ViewMode) {
     setViewModeState(mode);
@@ -268,7 +224,7 @@ export function useTeamPerformance(leagueId: string, seasonId?: string | number 
         ? rawError
         : error
     : null;
-  const isEmpty = isAborted ? false : sortedTeamStats.length === 0;
+  const isEmpty = isAborted ? false : teamStats.length === 0;
 
   return {
     canCompare,
@@ -284,11 +240,7 @@ export function useTeamPerformance(leagueId: string, seasonId?: string | number 
     refetch: query.refetch,
     resetSelection,
     selectedTeams,
-    setSort,
     setViewMode,
-    sortColumn,
-    sortDirection,
-    sortedTeamStats,
     teamStats,
     toggleTeam,
     viewMode,

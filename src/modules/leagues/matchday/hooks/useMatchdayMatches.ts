@@ -20,7 +20,7 @@ import {
   type MatchdayRoundMode,
 } from '../services/queries';
 import { matchdayQueryKeys as QK } from '../services/queryKeys';
-import type { Fixture, Round } from '../services/schemas';
+import type { Fixture, MatchdayReadModel, Round } from '../services/schemas';
 
 // Nota: le query keys sono state estratte in services/queryKeys.ts per coerenza con il blueprint.
 const SCOPE = 'leagues.matchday';
@@ -68,6 +68,9 @@ export function useLeagueMatchdayReadModel(
     refetchOnReconnect: true,
     refetchOnWindowFocus: false,
     refetchInterval: enabled ? 5 * 60 * 1000 : false,
+    // Cambio giornata: mantieni il contenuto precedente (rounds + fixtures) mentre carica
+    // il nuovo round, così la tab non si svuota e la toolbar resta reattiva (no full-screen loader).
+    placeholderData: (prev: MatchdayReadModel | undefined) => prev,
   });
 }
 
@@ -160,6 +163,8 @@ export function useFixtures(leagueId?: string, round?: string, opt: FixturesOpt 
     refetchOnReconnect: true,
     refetchOnWindowFocus: false,
     refetchInterval,
+    // Cambio round: mantieni le fixture precedenti finché carica il nuovo round (no svuotamento).
+    placeholderData: (prev: Fixture[] | undefined) => prev,
     // L'ordinamento per data è già applicato via Supabase (.order('date', { ascending: true }))
   });
 

@@ -209,15 +209,6 @@ export default function LeagueTabsLayout() {
           }}
         />
       ) : null}
-      <TopTabs.Screen
-        name="predictions"
-        options={{
-          tabBarLabel: ({ color }: { color: string }) =>
-            renderTabLabel('tab.league.predictions', ld('tabs.predictions', 'Pronostici'), color),
-          tabBarTestID: 'tab.league.predictions',
-          title: ld('tabs.predictions', 'Pronostici'),
-        }}
-      />
       {showQuotesTab ? (
         <TopTabs.Screen
           name="quotes"

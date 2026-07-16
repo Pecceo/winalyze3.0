@@ -184,28 +184,25 @@ export function StandingsTable({
         { key: 'btts', label: st('table.btts', 'BTTS'), width: COL.pct, sortable: true },
       ];
     }
-    const base: ColumnDef[] = [
+    // Vista Generale: compatta (G · DR · Forma · Pt) per lasciare spazio al NOME leggibile.
+    // Il dettaglio V/N/P resta nelle viste Casa/Trasferta.
+    if (view === 'general') {
+      return [
+        { key: 'played', label: st('table.played', 'G'), width: COL.small, sortable: true },
+        { key: 'goalDifference', label: st('table.goalDiff', 'DR'), width: COL.dr, sortable: true },
+        { key: 'form', label: st('table.form', 'Forma'), width: COL.form, sortable: false },
+        { key: 'points', label: st('table.points', 'Pt'), width: COL.points, sortable: true },
+      ];
+    }
+    // Viste Casa/Trasferta: dettaglio completo (niente Forma → il nome resta leggibile).
+    return [
       { key: 'played', label: st('table.played', 'G'), width: COL.small, sortable: true },
       { key: 'won', label: st('table.won', 'V'), width: COL.small, sortable: true },
       { key: 'draw', label: st('table.draw', 'N'), width: COL.small, sortable: true },
       { key: 'lost', label: st('table.lost', 'P'), width: COL.small, sortable: true },
       { key: 'goalDifference', label: st('table.goalDiff', 'DR'), width: COL.dr, sortable: true },
+      { key: 'points', label: st('table.points', 'Pt'), width: COL.points, sortable: true },
     ];
-    if (view === 'general') {
-      base.push({
-        key: 'form',
-        label: st('table.form', 'Forma'),
-        width: COL.form,
-        sortable: false,
-      });
-    }
-    base.push({
-      key: 'points',
-      label: st('table.points', 'Pt'),
-      width: COL.points,
-      sortable: true,
-    });
-    return base;
   }, [view]);
 
   const usedRules = useMemo(() => {

@@ -116,11 +116,11 @@ export function useReferees(
     [activeMetric],
   );
 
-  const isLoading =
-    isAborted ||
-    ((query as { isPending?: boolean }).isPending ?? query.isLoading) ||
-    (isResultsMode &&
-      ((resultsQuery as { isPending?: boolean }).isPending ?? resultsQuery.isLoading));
+  // Solo il PRIMO fetch attivo conta come "loading" (v5: isLoading = isPending && isFetching).
+  // Non usare isPending (vero anche per query idle/disabilitate) né isAborted (bloccherebbe lo
+  // spinner in modo permanente): in modalità risultati questo evitava che la tab restasse
+  // "in caricamento" all'infinito quando la results query è settled ma senza dati/idle.
+  const isLoading = query.isLoading || (isResultsMode && resultsQuery.isLoading);
   const isRefreshing =
     (query.isFetching || (isResultsMode && resultsQuery.isFetching)) && !isLoading;
 

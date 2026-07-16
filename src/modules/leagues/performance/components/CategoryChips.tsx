@@ -1,7 +1,8 @@
-// File: src/modules/leagues/performance/components/MetricChips.tsx
-// Descrizione: Selettore orizzontale delle metriche performance (chip scrollabili).
-// Responsabilità: UI di selezione metrica; nessuna logica dati.
-// Utilizzo: <MetricChips metrics={...} active={key} onChange={setKey} />
+// File: src/modules/leagues/performance/components/CategoryChips.tsx
+// Descrizione: Selettore orizzontale delle categorie della griglia Rendimenti
+//   (Sintesi/Attacco/Difesa/Disciplina): cambia le colonne mostrate.
+// Responsabilità: UI di selezione categoria; nessuna logica dati.
+// Utilizzo: <CategoryChips categories={...} active={key} onChange={setCategory} />
 
 import React, { memo, useMemo } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
@@ -9,16 +10,16 @@ import type { TextStyle, ViewStyle } from 'react-native';
 
 import { Text, useAppTheme } from '@/core/theme';
 
-import type { MetricDef, MetricKey } from '../utils/metrics';
+import type { PerfCategory, PerfCategoryKey } from '../utils/grid';
 
-export const MetricChips = memo(function MetricChips({
-  metrics,
+export const CategoryChips = memo(function CategoryChips({
+  categories,
   active,
   onChange,
 }: {
-  metrics: MetricDef[];
-  active: MetricKey;
-  onChange: (key: MetricKey) => void;
+  categories: PerfCategory[];
+  active: PerfCategoryKey;
+  onChange: (key: PerfCategoryKey) => void;
 }) {
   const theme = useAppTheme();
   const styles = useMemo(() => {
@@ -57,26 +58,26 @@ export const MetricChips = memo(function MetricChips({
   }, [theme]);
 
   return (
-    <View style={styles.wrap} testID="league.performance.chips">
+    <View style={styles.wrap} testID="league.performance.categories">
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.content}
       >
-        {metrics.map((metric) => {
-          const isActive = metric.key === active;
+        {categories.map((category) => {
+          const isActive = category.key === active;
           return (
             <Pressable
-              key={metric.key}
+              key={category.key}
               accessibilityRole="button"
               accessibilityState={{ selected: isActive }}
-              accessibilityLabel={metric.title}
-              onPress={() => onChange(metric.key)}
+              accessibilityLabel={category.title}
+              onPress={() => onChange(category.key)}
               style={[styles.chip, isActive ? styles.chipActive : null]}
-              testID={`league.performance.chip.${metric.key}`}
+              testID={`league.performance.category.${category.key}`}
             >
               <Text style={[styles.chipText, isActive ? styles.chipTextActive : null]}>
-                {metric.title}
+                {category.title}
               </Text>
             </Pressable>
           );
@@ -86,4 +87,4 @@ export const MetricChips = memo(function MetricChips({
   );
 });
 
-MetricChips.displayName = 'MetricChips';
+CategoryChips.displayName = 'CategoryChips';

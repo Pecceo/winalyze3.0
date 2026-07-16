@@ -11,6 +11,12 @@
   "home": "Casa",
   "away": "Fora",
   "unknown": "Desconhecido",
+  "categories": {
+    "sintesi": "Resumo",
+    "attacco": "Ataque",
+    "difesa": "Defesa",
+    "disciplina": "Disciplina"
+  },
   "metrics": {
     "possession": "Posse",
     "shots": "Chutes",
@@ -28,20 +34,33 @@
     "yellowCards": "Amarelos",
     "redCards": "Vermelhos"
   },
-  "sort": {
-    "label": "Ordenar por",
-    "for": "A favor",
-    "against": "Contra",
-    "total": "Total",
-    "totalShort": "Tot"
+  "columns": {
+    "goalsFor": "Gols marcados",
+    "goalsAgainst": "Gols sofridos",
+    "shotsAgainst": "Chutes sofridos"
   },
-  "hint": {
-    "select": "Toque num time para compará-lo (máx. 2)"
+  "cols": {
+    "goalsFor": "GM",
+    "goalsAgainst": "GS",
+    "shots": "Chut.",
+    "possession": "Pos",
+    "shotsOnTarget": "Alvo",
+    "corners": "Esc.",
+    "shotsAgainst": "Chut.S",
+    "saves": "Def.",
+    "tackles": "Desar.",
+    "fouls": "Faltas",
+    "yellow": "Amar.",
+    "red": "Verm.",
+    "offsides": "Imped."
+  },
+  "grid": {
+    "team": "Time",
+    "lowSample": "Poucos jogos",
+    "hint": "Toque numa coluna para ordenar · 2 times para comparar"
   },
   "compare": {
     "selectSecond": "Selecione um segundo time para comparar",
-    "reset": "Redefinir seleção",
-    "vs": "vs",
-    "totalPerMatch": "total/jogo"
+    "reset": "Redefinir seleção"
   }
 }

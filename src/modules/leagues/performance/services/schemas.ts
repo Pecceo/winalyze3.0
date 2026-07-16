@@ -21,6 +21,9 @@ export const RawTeamStatsSchema = z.object({
   team_id: z.coerce.string(),
   league_id: z.coerce.string(),
   season_id: z.coerce.string().nullable().optional(),
+  matches_played: z.number().nullable().default(0),
+  avg_goals_for: z.number().nullable().default(0),
+  avg_goals_against: z.number().nullable().default(0),
   avg_possession: z.number().nullable().default(0),
   avg_shots_for: z.number().nullable().default(0),
   avg_shots_against: z.number().nullable().default(0),
@@ -59,6 +62,9 @@ export interface TeamStats {
   team_id: string;
   league_id: string;
   season_id?: string | null;
+  matches_played: number;
+  avg_goals_for: number;
+  avg_goals_against: number;
   avg_possession: number;
   avg_shots_for: number;
   avg_shots_against: number;
@@ -97,6 +103,9 @@ export function adaptTeamStats(raw: RawTeamStats): TeamStats {
     team_id: raw.team_id,
     league_id: raw.league_id,
     season_id: raw.season_id ?? null,
+    matches_played: Number(raw.matches_played ?? 0),
+    avg_goals_for: Number(raw.avg_goals_for ?? 0),
+    avg_goals_against: Number(raw.avg_goals_against ?? 0),
     avg_possession: Number(raw.avg_possession ?? 0),
     avg_shots_for: Number(raw.avg_shots_for ?? 0),
     avg_shots_against: Number(raw.avg_shots_against ?? 0),

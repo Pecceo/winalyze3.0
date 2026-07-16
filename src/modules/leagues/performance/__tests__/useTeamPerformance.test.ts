@@ -26,6 +26,9 @@ describe('useTeamPerformance', () => {
     {
       team_id: 't1',
       league_id: leagueId,
+      matches_played: 20,
+      avg_goals_for: 1.8,
+      avg_goals_against: 1,
       avg_possession: 55,
       avg_shots_for: 10,
       avg_shots_against: 8,
@@ -60,6 +63,9 @@ describe('useTeamPerformance', () => {
     {
       team_id: 't2',
       league_id: leagueId,
+      matches_played: 18,
+      avg_goals_for: 1.2,
+      avg_goals_against: 1.4,
       avg_possession: 48,
       avg_shots_for: 8,
       avg_shots_against: 7,
@@ -101,11 +107,11 @@ describe('useTeamPerformance', () => {
     jest.restoreAllMocks();
   });
 
-  it('fetches and sorts by default column desc', async () => {
+  it('fetches teams preserving fetch order', async () => {
     const fetchSpy = jest.spyOn(queries, 'getTeamStatsByLeague');
     const { result } = renderHook(() => useTeamPerformance(leagueId, 25646), { wrapper });
-    await waitFor(() => expect(result.current.sortedTeamStats.length).toBeGreaterThan(0));
-    expect(result.current.sortedTeamStats[0].avg_possession).toBe(55);
+    await waitFor(() => expect(result.current.teamStats.length).toBeGreaterThan(0));
+    expect(result.current.teamStats[0]?.avg_possession).toBe(55);
     expect(fetchSpy).toHaveBeenCalledWith(
       leagueId,
       'generale',
@@ -113,20 +119,9 @@ describe('useTeamPerformance', () => {
     );
   });
 
-  it('changes sort on setSort', async () => {
-    const { result } = renderHook(() => useTeamPerformance(leagueId), { wrapper });
-    await waitFor(() => expect(result.current.sortedTeamStats.length).toBeGreaterThan(0));
-
-    act(() => result.current.setSort('avg_possession'));
-    expect(result.current.sortDirection).toBe('asc');
-
-    act(() => result.current.setSort('avg_possession'));
-    expect(result.current.sortDirection).toBe('desc');
-  });
-
   it('toggleTeam selects/deseleziona fino a due squadre e reset dopo terza', async () => {
     const { result } = renderHook(() => useTeamPerformance(leagueId), { wrapper });
-    await waitFor(() => expect(result.current.sortedTeamStats.length).toBeGreaterThan(0));
+    await waitFor(() => expect(result.current.teamStats.length).toBeGreaterThan(0));
 
     act(() => result.current.toggleTeam('t1'));
     expect(result.current.selectedTeams).toEqual(['t1']);
@@ -141,30 +136,6 @@ describe('useTeamPerformance', () => {
 
     act(() => result.current.resetSelection());
     expect(result.current.selectedTeams).toEqual([]);
-  });
-
-  it('ordina con tie-break alfabetico sul nome squadra quando i valori sono uguali', async () => {
-    const equal: TeamStats[] = [
-      {
-        ...sample[0],
-        team_id: 'a',
-        team: { id: 'a', name: 'Beta', logo: null },
-        avg_possession: 50,
-      },
-      {
-        ...sample[1],
-        team_id: 'b',
-        team: { id: 'b', name: 'Alpha', logo: null },
-        avg_possession: 50,
-      },
-    ];
-    jest.spyOn(queries, 'getTeamStatsByLeague').mockResolvedValueOnce(equal);
-
-    const { result } = renderHook(() => useTeamPerformance(leagueId), { wrapper });
-    await waitFor(() => expect(result.current.sortedTeamStats.length).toBe(2));
-    // con valori uguali su avg_possession, ordina per nome crescente: Alpha prima di Beta
-    expect(result.current.sortedTeamStats[0].team?.name).toBe('Alpha');
-    expect(result.current.sortedTeamStats[1].team?.name).toBe('Beta');
   });
 
   it('non mostra stato empty/errore su AbortError', async () => {
@@ -183,7 +154,7 @@ describe('useTeamPerformance', () => {
     const trackSpy = jest.spyOn(analytics, 'track');
     await AsyncStorage.setItem(`perfSel:v1:${leagueId}`, JSON.stringify(['ghost', 't1']));
     const { result } = renderHook(() => useTeamPerformance(leagueId), { wrapper });
-    await waitFor(() => expect(result.current.sortedTeamStats.length).toBeGreaterThan(0));
+    await waitFor(() => expect(result.current.teamStats.length).toBeGreaterThan(0));
     await waitFor(() => expect(result.current.selectedTeams).toEqual(['t1']));
     const eventNames = (trackSpy as jest.Mock).mock.calls.map((c: unknown[]) => String(c[0]));
     expect(eventNames.some((n) => n.includes('Selection.Cleaned'))).toBe(true);

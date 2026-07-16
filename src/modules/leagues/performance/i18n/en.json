@@ -11,6 +11,12 @@
   "home": "Home",
   "away": "Away",
   "unknown": "Unknown",
+  "categories": {
+    "sintesi": "Summary",
+    "attacco": "Attack",
+    "difesa": "Defense",
+    "disciplina": "Discipline"
+  },
   "metrics": {
     "possession": "Possession",
     "shots": "Shots",
@@ -28,20 +34,33 @@
     "yellowCards": "Yellows",
     "redCards": "Reds"
   },
-  "sort": {
-    "label": "Sort by",
-    "for": "For",
-    "against": "Against",
-    "total": "Total",
-    "totalShort": "Tot"
+  "columns": {
+    "goalsFor": "Goals for",
+    "goalsAgainst": "Goals against",
+    "shotsAgainst": "Shots against"
   },
-  "hint": {
-    "select": "Tap a team to compare it (max 2)"
+  "cols": {
+    "goalsFor": "GF",
+    "goalsAgainst": "GA",
+    "shots": "Shots",
+    "possession": "Poss",
+    "shotsOnTarget": "SoT",
+    "corners": "Corn.",
+    "shotsAgainst": "Sh.A",
+    "saves": "Saves",
+    "tackles": "Tack.",
+    "fouls": "Fouls",
+    "yellow": "Yel.",
+    "red": "Red",
+    "offsides": "Offs."
+  },
+  "grid": {
+    "team": "Team",
+    "lowSample": "Few matches played",
+    "hint": "Tap a column to sort · tap 2 teams to compare"
   },
   "compare": {
     "selectSecond": "Select a second team to compare",
-    "reset": "Reset selection",
-    "vs": "vs",
-    "totalPerMatch": "total/match"
+    "reset": "Reset selection"
   }
 }

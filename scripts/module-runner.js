@@ -345,26 +345,6 @@ const MODULES = {
     }),
   },
 
-  'leagues-predictions': {
-    eslint: { args: ['src/modules/leagues/predictions/**/*.{ts,tsx,js,jsx}'] },
-    typecheck: generatedTypecheck(
-      [
-        'src/modules/leagues/predictions/**/*',
-        'src/modules/leagues/matchday/**/*',
-        'src/core/flags/**/*',
-        'src/core/i18n/**/*',
-      ],
-      {
-        compilerOptions: EXACT_OPTIONAL_COMPILER_OPTIONS,
-      },
-    ),
-    jest: jestTask({
-      scope: 'src/modules/leagues/predictions',
-      testPathPattern: 'src/modules/leagues/predictions/__tests__',
-      useTempDir: true,
-    }),
-  },
-
   'leagues-referee': {
     eslint: { args: ['src/modules/leagues/referee/**/*.{ts,tsx}'] },
     typecheck: generatedTypecheck(

@@ -74,9 +74,6 @@ export function isPriceEnabled(): boolean {
 export function isLeaguesMatchdayEnabled(): boolean {
   return isFeatureEnabled('leagues_matchday');
 }
-export function isLeaguesPredictionsEnabled(): boolean {
-  return isFeatureEnabled('leagues_predictions');
-}
 export function isLeaguesStandingsEnabled(): boolean {
   return isFeatureEnabled('leagues_standings');
 }

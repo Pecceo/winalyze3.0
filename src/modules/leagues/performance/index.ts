@@ -7,11 +7,12 @@
 export { PerformanceScreen } from './screens/PerformanceScreen';
 export { useTeamPerformance } from './hooks/useTeamPerformance';
 export { ViewModeToggle } from './components/ViewModeToggle';
-export { MetricChips } from './components/MetricChips';
-export { ComparisonStrip } from './components/ComparisonStrip';
-export { PerformanceRanking } from './components/PerformanceRanking';
+export { CategoryChips } from './components/CategoryChips';
+export { ComparePanel } from './components/ComparePanel';
+export { PerformanceGrid } from './components/PerformanceGrid';
 export { PerformanceProvider, usePerformance } from './context/PerformanceProvider';
 export { getTeamStatsByLeague } from './services/queries';
+export { getCategories, getCategoryByKey, type PerfCategoryKey } from './utils/grid';
 export * from './services/schemas';
 
 // Esportazioni: componenti UI + hook + tipi dominio (schemas).

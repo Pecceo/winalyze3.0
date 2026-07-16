@@ -1,29 +1,28 @@
 // File: src/modules/leagues/performance/screens/PerformanceScreen.tsx
-// Descrizione: Screen Rendimenti: viste Generale/Casa/Trasferta, chip metrica e classifica
-//   con barre Fatti/Subiti + Totale, con confronto fino a 2 squadre.
-// Responsabilità: Tracking apertura, stato derivato dal hook e composizione componenti.
+// Descrizione: Screen Rendimenti: griglia "heatmap" squadre × dimensioni con chip categoria
+//   (Sintesi/Attacco/Difesa/Disciplina), colonne ordinabili, badge campione ridotto e
+//   confronto 1-vs-1. Viste Generale/Casa/Trasferta.
+// Responsabilità: Tracking apertura, stato di presentazione (categoria/ordinamento) e composizione.
 // Utilizzo: Richiamato dalla route della tab performance della league.
 
-// Import librerie di base
 import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, ScrollView, View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
-// Import helper/utilità (analytics)
 import { track } from '@/core/analytics';
 import { useAppTheme } from '@/core/theme';
 import { useLeaguePerfOpen } from '@/modules/leagues/utils/useLeaguePerfOpen';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
-// Import componenti/moduli interni
-import { ComparisonStrip } from '../components/ComparisonStrip';
+import { CategoryChips } from '../components/CategoryChips';
+import { ComparePanel } from '../components/ComparePanel';
 import { LoadingState } from '../components/LoadingState';
-import { MetricChips } from '../components/MetricChips';
-import { PerformanceRanking, type RankingSort } from '../components/PerformanceRanking';
+import { PerformanceGrid } from '../components/PerformanceGrid';
 import { ViewModeToggle } from '../components/ViewModeToggle';
 import { PerformanceProvider, usePerformance } from '../context/PerformanceProvider';
 import { registerLeaguePerformanceI18n, lp } from '../i18n/register';
-import { getMetricByKey, getMetrics, type MetricKey } from '../utils/metrics';
+import type { TeamStats } from '../services/schemas';
+import { getCategories, getCategoryByKey, type PerfCategoryKey } from '../utils/grid';
 
 export type PerformanceScreenProps = {
   leagueId: string;
@@ -31,7 +30,6 @@ export type PerformanceScreenProps = {
   leagueInfo?: { name?: string | null; logo?: string | null };
 };
 
-// Nome e ruolo: PerformanceScreen — orchestratore della vista performance.
 export function PerformanceScreen({ leagueId, seasonId = null }: PerformanceScreenProps) {
   registerLeaguePerformanceI18n();
   return (
@@ -56,15 +54,21 @@ function PerformanceInnerScreen({
     resetSelection,
     toggleTeam,
     isSelected,
-    sortedTeamStats,
+    teamStats,
     isLoading,
     isRefreshing,
     error,
     errorType,
   } = usePerformance();
-  const metrics = getMetrics();
-  const [metricKey, setMetricKey] = useState<MetricKey>('corners');
-  const [sortBy, setSortBy] = useState<RankingSort>('total');
+
+  const categories = getCategories();
+  const [categoryKey, setCategoryKey] = useState<PerfCategoryKey>('sintesi');
+  const activeCategory = useMemo(() => getCategoryByKey(categoryKey), [categoryKey]);
+  const [sortColumnKey, setSortColumnKey] = useState<string>(
+    () => getCategoryByKey('sintesi').columns[0]?.key ?? '',
+  );
+  const [bestFirst, setBestFirst] = useState(true);
+
   const styles = useMemo(() => {
     const next: {
       container: ViewStyle;
@@ -84,43 +88,56 @@ function PerformanceInnerScreen({
         alignItems: 'center',
         flexDirection: 'row',
         gap: theme.spacing.sm,
+        marginBottom: theme.spacing.md,
       },
     };
 
     return next;
   }, [theme]);
 
-  // Effetti
   useEffect(() => {
     track('Leagues.Performance.Opened', { leagueId, seasonId });
   }, [leagueId, seasonId]);
 
-  const activeMetric = useMemo(() => getMetricByKey(metricKey), [metricKey]);
-
-  const onMetricChange = (key: MetricKey) => {
-    setMetricKey(key);
-    track('Leagues.Performance.Metric.Changed', { leagueId, seasonId, metric: key, viewMode });
+  const onCategoryChange = (key: PerfCategoryKey) => {
+    setCategoryKey(key);
+    const firstColumn = getCategoryByKey(key).columns[0]?.key ?? '';
+    setSortColumnKey(firstColumn);
+    setBestFirst(true);
+    track('Leagues.Performance.Category.Changed', { leagueId, seasonId, category: key, viewMode });
   };
 
-  // Derivazioni memorizzate
-  const rows = useMemo(() => sortedTeamStats ?? [], [sortedTeamStats]);
-  const selectedRows = useMemo(
-    () => rows.filter((row) => selectedTeams.includes(row.team_id)),
-    [rows, selectedTeams],
-  );
+  const onSortChange = (columnKey: string) => {
+    if (columnKey === sortColumnKey) {
+      setBestFirst((current) => !current);
+    } else {
+      setSortColumnKey(columnKey);
+      setBestFirst(true);
+    }
+    track('Leagues.Performance.Sort.Changed', { leagueId, seasonId, column: columnKey });
+  };
+
+  const rows = useMemo(() => teamStats ?? [], [teamStats]);
+  const selectedRows = useMemo(() => {
+    const byId = new Map(rows.map((row) => [row.team_id, row] as const));
+    return selectedTeams
+      .map((id) => byId.get(id))
+      .filter((row): row is TeamStats => row !== undefined);
+  }, [rows, selectedTeams]);
+
   const performancePerf = useMemo(() => {
     const status = error ? 'error' : rows.length === 0 ? 'empty' : 'success';
 
     return {
       metrics: {
-        metric: metricKey,
+        category: categoryKey,
         rowsCount: rows.length,
         selectedTeamsCount: selectedTeams.length,
         viewMode,
       },
       status,
     } as const;
-  }, [error, metricKey, rows.length, selectedTeams.length, viewMode]);
+  }, [categoryKey, error, rows.length, selectedTeams.length, viewMode]);
 
   useLeaguePerfOpen({
     analyticsEvent: 'Leagues.Performance.Perf.Open',
@@ -184,17 +201,18 @@ function PerformanceInnerScreen({
             />
           ) : null}
         </View>
-        <MetricChips metrics={metrics} active={metricKey} onChange={onMetricChange} />
+        <CategoryChips categories={categories} active={categoryKey} onChange={onCategoryChange} />
         <ScrollView
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.scrollContent}
         >
-          <ComparisonStrip teams={selectedRows} metric={activeMetric} onReset={resetSelection} />
-          <PerformanceRanking
+          <ComparePanel teams={selectedRows} category={activeCategory} onReset={resetSelection} />
+          <PerformanceGrid
             rows={rows}
-            metric={activeMetric}
-            sortBy={sortBy}
-            onSortChange={setSortBy}
+            category={activeCategory}
+            sortColumnKey={sortColumnKey}
+            bestFirst={bestFirst}
+            onSortChange={onSortChange}
             isSelected={isSelected}
             onToggleTeam={toggleTeam}
           />

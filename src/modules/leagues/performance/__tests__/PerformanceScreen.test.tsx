@@ -31,6 +31,9 @@ const sample: TeamStats[] = [
   {
     team_id: 't1',
     league_id: 'l1',
+    matches_played: 20,
+    avg_goals_for: 1.8,
+    avg_goals_against: 1,
     avg_possession: 55,
     avg_shots_for: 10,
     avg_shots_against: 8,
@@ -65,6 +68,9 @@ const sample: TeamStats[] = [
   {
     team_id: 't2',
     league_id: 'l1',
+    matches_played: 18,
+    avg_goals_for: 1.2,
+    avg_goals_against: 1.4,
     avg_possession: 48,
     avg_shots_for: 8,
     avg_shots_against: 7,
@@ -133,16 +139,16 @@ describe('PerformanceScreen', () => {
     fireEvent.press(getByTestId('league.performance.row.t1'));
     await waitFor(() => expect(queryByTestId('performance-compare-hint')).toBeNull());
 
-    // Seleziona due squadre → strip di confronto + reset
+    // Seleziona due squadre → pannello di confronto + reset
     fireEvent.press(getByTestId('league.performance.row.t1'));
     fireEvent.press(getByTestId('league.performance.row.t2'));
-    expect(getByTestId('performance-compare-strip')).toBeTruthy();
+    expect(getByTestId('performance-compare-panel')).toBeTruthy();
 
     fireEvent.press(getByTestId('performance-compare-reset'));
-    await waitFor(() => expect(queryByTestId('performance-compare-strip')).toBeNull());
+    await waitFor(() => expect(queryByTestId('performance-compare-panel')).toBeNull());
   }, 15000);
 
-  it('cambia metrica su Possesso: fallback nome vuoto e formato percentuale', async () => {
+  it('Sintesi mostra possesso in % e fallback nome; il chip categoria cambia le colonne', async () => {
     const data: TeamStats[] = [
       {
         ...sample[0],
@@ -156,12 +162,12 @@ describe('PerformanceScreen', () => {
     const { findByText, getByTestId } = render(wrapper(<PerformanceScreen leagueId="l1" />));
     await waitFor(() => expect(getByTestId('screen.league.performance')).toBeTruthy());
 
-    // Passa alla metrica Possesso (percentuale, senza colonna "subiti")
-    fireEvent.press(getByTestId('league.performance.chip.possession'));
-
-    // Fallback nome sconosciuto
+    // Sintesi (default): possesso in percentuale + fallback nome sconosciuto
     expect(await findByText('Sconosciuto')).toBeTruthy();
-    // Percentuale possesso
     expect(await findByText(/55%/)).toBeTruthy();
+
+    // Il chip categoria "Attacco" cambia le colonne (compare la colonna Corner)
+    fireEvent.press(getByTestId('league.performance.category.attacco'));
+    await waitFor(() => expect(getByTestId('league.performance.col.corners_for')).toBeTruthy());
   });
 });

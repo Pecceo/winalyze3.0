@@ -11,6 +11,12 @@
   "home": "Domicile",
   "away": "Extérieur",
   "unknown": "Inconnu",
+  "categories": {
+    "sintesi": "Synthèse",
+    "attacco": "Attaque",
+    "difesa": "Défense",
+    "disciplina": "Discipline"
+  },
   "metrics": {
     "possession": "Possession",
     "shots": "Tirs",
@@ -28,20 +34,33 @@
     "yellowCards": "Jaunes",
     "redCards": "Rouges"
   },
-  "sort": {
-    "label": "Trier par",
-    "for": "Pour",
-    "against": "Contre",
-    "total": "Total",
-    "totalShort": "Tot"
+  "columns": {
+    "goalsFor": "Buts marqués",
+    "goalsAgainst": "Buts encaissés",
+    "shotsAgainst": "Tirs concédés"
   },
-  "hint": {
-    "select": "Touche une équipe pour la comparer (max 2)"
+  "cols": {
+    "goalsFor": "BM",
+    "goalsAgainst": "BE",
+    "shots": "Tirs",
+    "possession": "Poss",
+    "shotsOnTarget": "Cadr.",
+    "corners": "Corn.",
+    "shotsAgainst": "Tirs C",
+    "saves": "Arr.",
+    "tackles": "Tacl.",
+    "fouls": "Faut.",
+    "yellow": "Jaun.",
+    "red": "Rou.",
+    "offsides": "H-j"
+  },
+  "grid": {
+    "team": "Équipe",
+    "lowSample": "Peu de matchs",
+    "hint": "Touchez une colonne pour trier · 2 équipes pour comparer"
   },
   "compare": {
     "selectSecond": "Sélectionne une deuxième équipe à comparer",
-    "reset": "Réinitialiser la sélection",
-    "vs": "vs",
-    "totalPerMatch": "total/match"
+    "reset": "Réinitialiser la sélection"
   }
 }

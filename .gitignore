@@ -64,6 +64,8 @@ coverage/
 
 # Local repo-hygiene artifacts
 .copilot/
+.superpowers/
+.worktrees/
 supabase/.temp/
 InternalBytecode.js
 DATABASE AGGIORNATO AL *.txt

@@ -1,6 +1,6 @@
 import ExpoConstants from 'expo-constants';
 
-import { bootstrapEnv, EnvBootstrapError, resetBootstrappedEnv } from '../env';
+import { bootstrapEnv, EnvBootstrapError, resetBootstrappedEnv, validateEnv } from '../env';
 
 jest.mock('expo-constants', () => ({
   __esModule: true,
@@ -63,14 +63,14 @@ describe('bootstrapEnv', () => {
     expoConstants.expoConfig = {
       extra: {
         EXPO_PUBLIC_SUPABASE_URL: 'https://winalyze.supabase.co',
-        EXPO_PUBLIC_SUPABASE_ANON_KEY: 'anon-key',
+        EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_key',
       },
     };
 
     expect(bootstrapEnv()).toEqual(
       expect.objectContaining({
         EXPO_PUBLIC_SUPABASE_URL: 'https://winalyze.supabase.co',
-        EXPO_PUBLIC_SUPABASE_ANON_KEY: 'anon-key',
+        EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_key',
       }),
     );
   });
@@ -86,8 +86,32 @@ describe('bootstrapEnv', () => {
     } catch (error) {
       expect(error).toBeInstanceOf(EnvBootstrapError);
       expect((error as EnvBootstrapError).issues).toEqual(
-        expect.arrayContaining([expect.stringContaining('EXPO_PUBLIC_SUPABASE_ANON_KEY')]),
+        expect.arrayContaining([expect.stringContaining('EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY')]),
       );
     }
+  });
+
+  test('accepts a valid Supabase publishable configuration', () => {
+    const result = validateEnv({
+      EXPO_PUBLIC_SUPABASE_URL: 'https://example.supabase.co',
+      EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_key',
+    });
+
+    expect(result.ok).toBe(true);
+  });
+
+  test('rejects a legacy-anon-only configuration', () => {
+    const result = validateEnv({
+      EXPO_PUBLIC_SUPABASE_URL: 'https://example.supabase.co',
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: 'legacy-anon-value',
+    });
+
+    expect(result.ok).toBe(false);
+  });
+
+  test('names the required publishable variable in bootstrap errors', () => {
+    process.env.EXPO_PUBLIC_SUPABASE_URL = 'https://example.supabase.co';
+
+    expect(() => bootstrapEnv()).toThrow(/EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY/);
   });
 });

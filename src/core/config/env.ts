@@ -1,27 +1,17 @@
 import ExpoConstants from 'expo-constants';
 import { z } from 'zod';
 
-const envSchema = z
-  .object({
-    EXPO_PUBLIC_SUPABASE_URL: z.string().url(),
-    EXPO_PUBLIC_SUPABASE_ANON_KEY: z.string().min(1).optional(),
-    EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().min(1).optional(),
-    // Optional keys
-    EXPO_PUBLIC_SENTRY_DSN: z.string().url().optional(),
-    EXPO_PUBLIC_POSTHOG_API_KEY: z.string().optional(),
-    EXPO_PUBLIC_APP_ENV: z.string().min(1).optional(),
-  })
-  .refine(
-    (env) => Boolean(env.EXPO_PUBLIC_SUPABASE_ANON_KEY || env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY),
-    {
-      message: 'Expected EXPO_PUBLIC_SUPABASE_ANON_KEY or EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY.',
-      path: ['EXPO_PUBLIC_SUPABASE_ANON_KEY'],
-    },
-  );
+const envSchema = z.object({
+  EXPO_PUBLIC_SUPABASE_URL: z.string().url(),
+  EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().min(1),
+  // Optional keys
+  EXPO_PUBLIC_SENTRY_DSN: z.string().url().optional(),
+  EXPO_PUBLIC_POSTHOG_API_KEY: z.string().optional(),
+  EXPO_PUBLIC_APP_ENV: z.string().min(1).optional(),
+});
 
 const RUNTIME_ENV_KEYS = [
   'EXPO_PUBLIC_SUPABASE_URL',
-  'EXPO_PUBLIC_SUPABASE_ANON_KEY',
   'EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY',
   'EXPO_PUBLIC_SENTRY_DSN',
   'EXPO_PUBLIC_POSTHOG_API_KEY',
@@ -95,7 +85,6 @@ export function validateEnv(env: Partial<Record<string, string | undefined>>) {
   try {
     const parsed = envSchema.parse({
       EXPO_PUBLIC_SUPABASE_URL: env.EXPO_PUBLIC_SUPABASE_URL,
-      EXPO_PUBLIC_SUPABASE_ANON_KEY: env.EXPO_PUBLIC_SUPABASE_ANON_KEY,
       EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
       EXPO_PUBLIC_SENTRY_DSN: env.EXPO_PUBLIC_SENTRY_DSN,
       EXPO_PUBLIC_POSTHOG_API_KEY: env.EXPO_PUBLIC_POSTHOG_API_KEY,

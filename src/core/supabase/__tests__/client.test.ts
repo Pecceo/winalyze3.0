@@ -64,7 +64,7 @@ afterEach(() => {
 describe('supabase client bootstrap', () => {
   test('creates and stores a client after env bootstrap', () => {
     process.env.EXPO_PUBLIC_SUPABASE_URL = 'https://winalyze.supabase.co';
-    process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY = 'anon-key';
+    process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_key';
 
     const client = initSupabaseClient();
 
@@ -72,7 +72,7 @@ describe('supabase client bootstrap', () => {
     expect(getSupabaseClient()).toBe(mockClient);
     expect(createClientMock).toHaveBeenCalledWith(
       'https://winalyze.supabase.co',
-      'anon-key',
+      'sb_publishable_key',
       expect.objectContaining({
         auth: expect.objectContaining({
           autoRefreshToken: false,
@@ -86,17 +86,11 @@ describe('supabase client bootstrap', () => {
     expect(supabase).toBe(mockClient);
   });
 
-  test('accepts the publishable key fallback after env bootstrap', () => {
+  test('does not initialize from the legacy anon variable', () => {
     process.env.EXPO_PUBLIC_SUPABASE_URL = 'https://winalyze.supabase.co';
-    process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY = 'publishable-key';
+    process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY = 'legacy-anon-value';
 
-    initSupabaseClient();
-
-    expect(createClientMock).toHaveBeenCalledWith(
-      'https://winalyze.supabase.co',
-      'publishable-key',
-      expect.any(Object),
-    );
+    expect(() => initSupabaseClient()).toThrow(/EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY/);
   });
 
   test('throws instead of returning a null client when required env is missing', () => {

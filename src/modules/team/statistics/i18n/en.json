@@ -42,6 +42,9 @@
     "home": "Home",
     "away": "Away"
   },
+  "availability": {
+    "xgUnavailable": "xG metrics are not available for this selection."
+  },
   "empty": "No data available.",
   "groups": {
     "general": "General",

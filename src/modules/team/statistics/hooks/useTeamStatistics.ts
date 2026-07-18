@@ -13,7 +13,7 @@ import type { TeamCompetitionScope } from '@/modules/team/common/competitionScop
 
 import { getTeamStats } from '../services/getTeamStats';
 import { teamStatisticsKeys } from '../services/queryKeys';
-import type { Filter, TeamStatsRow } from '../services/schemas';
+import type { Filter, TeamStatsResult } from '../services/schemas';
 
 export function useTeamStatistics(teamId: string, competitionScope?: TeamCompetitionScope) {
   const [filter, setFilter] = useState<Filter>('all');
@@ -26,7 +26,12 @@ export function useTeamStatistics(teamId: string, competitionScope?: TeamCompeti
     [teamId],
   );
 
-  const { data, isLoading, error, refetch } = useQuery<TeamStatsRow | null>({
+  const {
+    data: result,
+    isLoading,
+    error,
+    refetch,
+  } = useQuery<TeamStatsResult>({
     queryKey: teamStatisticsKeys.stats(teamId, filter, scopeKey),
     queryFn: ({ signal }: { signal?: AbortSignal }) =>
       getTeamStats(teamId, filter, competitionScope, signal),
@@ -41,7 +46,8 @@ export function useTeamStatistics(teamId: string, competitionScope?: TeamCompeti
   return {
     filter,
     setFilter: onSetFilter,
-    data: data ?? null,
+    data: result?.stats ?? null,
+    xgStatus: result?.optionalSources.xg ?? 'empty',
     isLoading,
     error,
     refetch,

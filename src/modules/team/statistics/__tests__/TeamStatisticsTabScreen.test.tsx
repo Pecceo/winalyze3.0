@@ -41,6 +41,7 @@ describe('TeamStatisticsTabScreen', () => {
       filter: 'all',
       setFilter: jest.fn(),
       data: { avg_possession: 50 },
+      xgStatus: 'empty',
       isLoading: false,
       error: null,
       refetch: jest.fn(),
@@ -74,6 +75,8 @@ describe('TeamStatisticsTabScreen', () => {
     );
 
     expect(screen.getByText('Shotmap tiri effettuati')).toBeTruthy();
+    expect(screen.getByText('Possesso medio')).toBeTruthy();
+    expect(screen.getByTestId('team.statistics.xg-unavailable')).toBeTruthy();
     expect(screen.getByText('EFFETTUATI')).toBeTruthy();
     expect(screen.getByText('SUBITI')).toBeTruthy();
     expect(screen.getByText('Sinistra')).toBeTruthy();

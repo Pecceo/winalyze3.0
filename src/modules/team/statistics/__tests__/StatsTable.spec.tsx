@@ -22,7 +22,7 @@ describe('StatsTable', () => {
   it('renders empty state when stats is null', () => {
     render(
       <ThemeProvider theme={baseTheme}>
-        <StatsTable stats={null} />
+        <StatsTable stats={null} xgStatus="available" />
       </ThemeProvider>,
     );
     expect(screen.getByText('Nessuna statistica')).toBeTruthy();
@@ -31,7 +31,7 @@ describe('StatsTable', () => {
   it('formats possession as percentage with one decimal', () => {
     render(
       <ThemeProvider theme={baseTheme}>
-        <StatsTable stats={{ avg_possession: 55.1234 }} />
+        <StatsTable stats={{ avg_possession: 55.1234 }} xgStatus="available" />
       </ThemeProvider>,
     );
     expect(screen.getByText('Possesso medio')).toBeTruthy();
@@ -41,7 +41,7 @@ describe('StatsTable', () => {
   it('formats integer values without decimals', () => {
     render(
       <ThemeProvider theme={baseTheme}>
-        <StatsTable stats={{ avg_shots_for: 7 }} />
+        <StatsTable stats={{ avg_shots_for: 7 }} xgStatus="available" />
       </ThemeProvider>,
     );
     expect(screen.getByText('Tiri effettuati')).toBeTruthy();
@@ -51,7 +51,7 @@ describe('StatsTable', () => {
   it('formats small averages with two decimals and highlights favorable values', () => {
     render(
       <ThemeProvider theme={baseTheme}>
-        <StatsTable stats={{ avg_tackles_for: 5.234 }} />
+        <StatsTable stats={{ avg_tackles_for: 5.234 }} xgStatus="available" />
       </ThemeProvider>,
     );
     expect(screen.getByText('Contrasti effettuati')).toBeTruthy();
@@ -61,7 +61,7 @@ describe('StatsTable', () => {
   it('renders simplified league ranking legend labels', () => {
     render(
       <ThemeProvider theme={baseTheme}>
-        <StatsTable stats={{ avg_possession: 55 }} />
+        <StatsTable stats={{ avg_possession: 55 }} xgStatus="available" />
       </ThemeProvider>,
     );
 
@@ -77,7 +77,12 @@ describe('StatsTable', () => {
 
     render(
       <ThemeProvider theme={baseTheme}>
-        <StatsTable stats={{ avg_shots_for: 1 }} teamId="10" leagueStats={leagueStats} />
+        <StatsTable
+          stats={{ avg_shots_for: 1 }}
+          xgStatus="available"
+          teamId="10"
+          leagueStats={leagueStats}
+        />
       </ThemeProvider>,
     );
 
@@ -92,7 +97,12 @@ describe('StatsTable', () => {
 
     render(
       <ThemeProvider theme={baseTheme}>
-        <StatsTable stats={{ avg_fouls_for: 1 }} teamId="10" leagueStats={leagueStats} />
+        <StatsTable
+          stats={{ avg_fouls_for: 1 }}
+          xgStatus="available"
+          teamId="10"
+          leagueStats={leagueStats}
+        />
       </ThemeProvider>,
     );
 
@@ -107,11 +117,40 @@ describe('StatsTable', () => {
 
     render(
       <ThemeProvider theme={baseTheme}>
-        <StatsTable stats={{ avg_fouls_against: 10 }} teamId="1" leagueStats={leagueStats} />
+        <StatsTable
+          stats={{ avg_fouls_against: 10 }}
+          xgStatus="available"
+          teamId="1"
+          leagueStats={leagueStats}
+        />
       </ThemeProvider>,
     );
 
     expect(getTextColor('10')).toBe(baseTheme.colors.success);
+  });
+
+  it.each(['empty', 'error'] as const)('shows the neutral xG notice for %s', (xgStatus) => {
+    render(
+      <ThemeProvider theme={baseTheme}>
+        <StatsTable stats={{ avg_possession: 55 }} xgStatus={xgStatus} />
+      </ThemeProvider>,
+    );
+
+    expect(screen.getByTestId('team.statistics.xg-unavailable').props.children).toBe(
+      'Metriche xG non disponibili per questa selezione.',
+    );
+    expect(screen.getByText('Possesso medio')).toBeTruthy();
+  });
+
+  it('does not show the xG notice when the source is available', () => {
+    render(
+      <ThemeProvider theme={baseTheme}>
+        <StatsTable stats={{ avg_xg_for: 1.4 }} xgStatus="available" />
+      </ThemeProvider>,
+    );
+
+    expect(screen.queryByTestId('team.statistics.xg-unavailable')).toBeNull();
+    expect(screen.getByText('xG medio')).toBeTruthy();
   });
 });
 

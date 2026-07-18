@@ -42,6 +42,9 @@
     "home": "Casa",
     "away": "Fora"
   },
+  "availability": {
+    "xgUnavailable": "As métricas xG não estão disponíveis para esta seleção."
+  },
   "empty": "Não há dados disponíveis.",
   "groups": {
     "general": "Geral",

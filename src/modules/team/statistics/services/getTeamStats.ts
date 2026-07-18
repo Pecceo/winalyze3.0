@@ -200,12 +200,13 @@ function scopeAndNormalizeRows(
   competitionScope: TeamCompetitionScope | undefined,
   normalize: (row: unknown) => TeamStatsRawRow | null,
 ): TeamStatsRawRow[] {
+  const normalizedRows = rows.map(normalize).filter((row): row is TeamStatsRawRow => row !== null);
   const scoped = filterRowsByExactTeamCompetitionScope(
-    rows as TeamStatsRawRow[],
+    normalizedRows,
     competitionScope,
     (row) => row,
   );
-  return scoped.rows.map(normalize).filter((row): row is TeamStatsRawRow => row !== null);
+  return scoped.rows;
 }
 
 async function fetchOptionalRows({

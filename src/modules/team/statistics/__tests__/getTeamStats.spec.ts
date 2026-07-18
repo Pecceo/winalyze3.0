@@ -224,6 +224,51 @@ describe('getTeamStats', () => {
     expect(result.stats?.avg_possession).toBe(50);
   });
 
+  it('reports empty while preserving base stats when explicitly scoped xG rows are malformed', async () => {
+    const { client } = createMockClient({
+      team_general_stats: {
+        data: [
+          {
+            team_id: 1,
+            league_id: 10,
+            season_id: 2024,
+            matches_played: 1,
+            avg_possession: 50,
+          },
+        ],
+        error: null,
+      },
+      team_xg_stats: {
+        data: [
+          null,
+          {
+            team_id: 1,
+            league_id: 10,
+            season_id: 2024,
+            venue: 'general',
+            n: 2,
+            xg_for: null,
+            xg_against: null,
+            xgot_for: null,
+            xgot_against: null,
+          },
+          'malformed',
+        ],
+        error: null,
+      },
+    });
+    const scope: TeamCompetitionScope = {
+      mode: 'single',
+      pairs: [{ leagueId: 10, seasonId: 2024 }],
+      cacheKey: 'single:10:2024',
+    };
+
+    const result = await getTeamStats('1', 'all', scope, undefined, client as never);
+
+    expect(result.optionalSources.xg).toBe('empty');
+    expect(result.stats?.avg_possession).toBe(50);
+  });
+
   it('reports empty while preserving base stats when xG rows are outside exact scope', async () => {
     const { client } = createMockClient({
       team_general_stats: {

@@ -100,6 +100,36 @@ describe('bootstrapEnv', () => {
     expect(result.ok).toBe(true);
   });
 
+  test('rejects an invalid Supabase URL', () => {
+    const result = validateEnv({
+      EXPO_PUBLIC_SUPABASE_URL: 'not-a-url',
+      EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_key',
+    });
+
+    expect(result.ok).toBe(false);
+  });
+
+  test('accepts and preserves optional observability values', () => {
+    const result = validateEnv({
+      EXPO_PUBLIC_SUPABASE_URL: 'https://example.supabase.co',
+      EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_key',
+      EXPO_PUBLIC_SENTRY_DSN: 'https://public@example.ingest.sentry.io/1',
+      EXPO_PUBLIC_POSTHOG_API_KEY: 'posthog-key',
+      EXPO_PUBLIC_APP_ENV: 'test',
+    });
+
+    expect(result).toEqual({
+      ok: true,
+      parsed: {
+        EXPO_PUBLIC_SUPABASE_URL: 'https://example.supabase.co',
+        EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_key',
+        EXPO_PUBLIC_SENTRY_DSN: 'https://public@example.ingest.sentry.io/1',
+        EXPO_PUBLIC_POSTHOG_API_KEY: 'posthog-key',
+        EXPO_PUBLIC_APP_ENV: 'test',
+      },
+    });
+  });
+
   test('rejects a legacy-anon-only configuration', () => {
     const result = validateEnv({
       EXPO_PUBLIC_SUPABASE_URL: 'https://example.supabase.co',
@@ -113,5 +143,49 @@ describe('bootstrapEnv', () => {
     process.env.EXPO_PUBLIC_SUPABASE_URL = 'https://example.supabase.co';
 
     expect(() => bootstrapEnv()).toThrow(/EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY/);
+  });
+
+  test('falls back to manifest extra when Expo config extra is absent', () => {
+    expoConstants.expoConfig = undefined;
+    expoConstants.manifest = {
+      extra: {
+        EXPO_PUBLIC_SUPABASE_URL: 'https://manifest.supabase.co',
+        EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'manifest-publishable-key',
+      },
+    };
+
+    expect(bootstrapEnv()).toEqual(
+      expect.objectContaining({
+        EXPO_PUBLIC_SUPABASE_URL: 'https://manifest.supabase.co',
+        EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'manifest-publishable-key',
+      }),
+    );
+  });
+
+  test('returns the cached environment until reset', () => {
+    process.env.EXPO_PUBLIC_SUPABASE_URL = 'https://first.supabase.co';
+    process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY = 'first-publishable-key';
+
+    const cached = bootstrapEnv();
+
+    process.env.EXPO_PUBLIC_SUPABASE_URL = 'https://second.supabase.co';
+    process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY = 'second-publishable-key';
+
+    expect(bootstrapEnv()).toBe(cached);
+    expect(bootstrapEnv()).toEqual(
+      expect.objectContaining({
+        EXPO_PUBLIC_SUPABASE_URL: 'https://first.supabase.co',
+        EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'first-publishable-key',
+      }),
+    );
+
+    resetBootstrappedEnv();
+
+    expect(bootstrapEnv()).toEqual(
+      expect.objectContaining({
+        EXPO_PUBLIC_SUPABASE_URL: 'https://second.supabase.co',
+        EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'second-publishable-key',
+      }),
+    );
   });
 });

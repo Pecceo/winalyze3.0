@@ -28,7 +28,7 @@ function printUsage() {
 
 Required runtime env:
   EXPO_PUBLIC_SUPABASE_URL
-  EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY or EXPO_PUBLIC_SUPABASE_ANON_KEY
+  EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY
 
 Required E2E env:
   ${[...REQUIRED_TEXT_ENV, ...REQUIRED_INT_ENV].join('\n  ')}
@@ -71,9 +71,7 @@ function requireInt(name) {
 }
 
 function getSupabaseKey() {
-  return (
-    readEnv('EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY') || readEnv('EXPO_PUBLIC_SUPABASE_ANON_KEY')
-  );
+  return process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 }
 
 function assertContractValue(name, value) {
@@ -154,9 +152,7 @@ async function main() {
 
   const contract = createSummary();
   if (!contract.key) {
-    throw new Error(
-      'Missing EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY or EXPO_PUBLIC_SUPABASE_ANON_KEY',
-    );
+    throw new Error('Missing EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY');
   }
 
   const client = createClient(contract.url, contract.key, {

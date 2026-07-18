@@ -145,12 +145,15 @@ describe('StatsTable', () => {
   it('does not show the xG notice when the source is available', () => {
     render(
       <ThemeProvider theme={baseTheme}>
-        <StatsTable stats={{ avg_xg_for: 1.4 }} xgStatus="available" />
+        <StatsTable stats={{ avg_xg_for: 1.4, avg_xgot_for: 1.2 }} xgStatus="available" />
       </ThemeProvider>,
     );
 
     expect(screen.queryByTestId('team.statistics.xg-unavailable')).toBeNull();
-    expect(screen.getByText('xG medio')).toBeTruthy();
+    expect(screen.getByText('xG effettuati')).toBeTruthy();
+    expect(screen.getByText('1.40')).toBeTruthy();
+    expect(screen.getByText('xGOT effettuati')).toBeTruthy();
+    expect(screen.getByText('1.20')).toBeTruthy();
   });
 });
 

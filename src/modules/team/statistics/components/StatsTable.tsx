@@ -602,7 +602,7 @@ export function StatsTable({ stats, xgStatus, teamId, leagueStats }: StatsTableP
       direction: 'lower-is-better',
     },
     {
-      label: ts('labels.xgFor', 'xG medio'),
+      label: ts('labels.xgFor', 'xG effettuati'),
       value: stats.avg_xg_for,
       key: 'avg_xg_for',
       group: 'advanced',

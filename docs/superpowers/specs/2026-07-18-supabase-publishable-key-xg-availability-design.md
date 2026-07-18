@@ -1,7 +1,7 @@
 # Supabase Publishable Key and xG Availability Design
 
 **Date:** 2026-07-18
-**Status:** Approved in conversation; awaiting written-spec review
+**Status:** Approved in conversation and reviewed against the backend handoff
 **Repository:** `C:\winalyze`
 
 ## Objective

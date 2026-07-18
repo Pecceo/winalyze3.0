@@ -141,6 +141,8 @@ function normalizeStatsRow(row: unknown): TeamStatsRawRow | null {
 }
 
 function normalizeXgRow(row: unknown): TeamStatsRawRow | null {
+  if (typeof row !== 'object' || row === null || Array.isArray(row)) return null;
+
   const raw = row as {
     team_id?: number | string | null;
     league_id?: number | null;
@@ -156,7 +158,7 @@ function normalizeXgRow(row: unknown): TeamStatsRawRow | null {
     avg_xgot_against?: number | null;
   };
 
-  return normalizeStatsRow({
+  const normalized = normalizeStatsRow({
     team_id: raw.team_id,
     league_id: raw.league_id,
     season_id: raw.season_id,
@@ -166,6 +168,17 @@ function normalizeXgRow(row: unknown): TeamStatsRawRow | null {
     avg_xgot_for: raw.xgot_for ?? raw.avg_xgot_for,
     avg_xgot_against: raw.xgot_against ?? raw.avg_xgot_against,
   });
+
+  if (!normalized) return null;
+  const metrics = [
+    normalized.avg_xg_for,
+    normalized.avg_xg_against,
+    normalized.avg_xgot_for,
+    normalized.avg_xgot_against,
+  ];
+  return metrics.some((value) => typeof value === 'number' && Number.isFinite(value))
+    ? normalized
+    : null;
 }
 
 function applyLeagueScope(query: TeamStatsQuery, competitionScope?: TeamCompetitionScope) {

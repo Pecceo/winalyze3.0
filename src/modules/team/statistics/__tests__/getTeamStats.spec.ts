@@ -11,6 +11,8 @@ type QueryResponse = {
   error: null | { code?: string; message?: string };
 };
 
+type QueryOutcome = QueryResponse | Error;
+
 type QueryMock = {
   select: jest.Mock<QueryMock, []>;
   eq: jest.Mock<QueryMock, [string, number | string]>;
@@ -21,10 +23,10 @@ type QueryMock = {
   ) => Promise<unknown>;
 };
 
-function createMockClient(responses: Record<string, QueryResponse>) {
+function createMockClient(responses: Record<string, QueryOutcome>) {
   const state: MockState = { eqCalls: [], inCalls: [] };
 
-  const createQuery = (response: QueryResponse): QueryMock => {
+  const createQuery = (outcome: QueryOutcome): QueryMock => {
     const query: QueryMock = {
       select: jest.fn(() => query),
       eq: jest.fn((column: string, value: number | string) => {
@@ -35,8 +37,13 @@ function createMockClient(responses: Record<string, QueryResponse>) {
         state.inCalls.push([column, values]);
         return query;
       }),
-      then: (resolve: (value: QueryResponse) => unknown, reject?: (reason: unknown) => unknown) =>
-        Promise.resolve(response).then(resolve, reject),
+      then: (resolve: (value: QueryResponse) => unknown, reject?: (reason: unknown) => unknown) => {
+        const response =
+          outcome instanceof Error
+            ? Promise.reject<QueryResponse>(outcome)
+            : Promise.resolve(outcome);
+        return response.then(resolve, reject);
+      },
     };
     return query;
   };
@@ -133,7 +140,7 @@ describe('getTeamStats', () => {
     expect(state.eqCalls).toContainEqual(['season_id', 2024]);
   });
 
-  it('returns null on invalid filter', async () => {
+  it('returns an error envelope for an invalid filter', async () => {
     const { client } = createMockClient({});
     // @ts-expect-error testing invalid filter
     const res = await getTeamStats('1', 'invalid', undefined, undefined, client);
@@ -141,18 +148,34 @@ describe('getTeamStats', () => {
   });
 
   it('reports available when xG rows are returned', async () => {
-    const { client } = createMockClient({
+    const { client, state } = createMockClient({
       team_general_stats: {
         data: [
           { team_id: 1, league_id: 10, season_id: 2024, matches_played: 2, avg_possession: 50 },
         ],
         error: null,
       },
-      team_xg_stats: { data: [{ team_id: 1, venue: 'all', avg_xg_for: 1.4 }], error: null },
+      team_xg_stats: {
+        data: [
+          {
+            team_id: 1,
+            league_id: 10,
+            season_id: 2024,
+            venue: 'general',
+            n: 2,
+            xg_for: 1.4,
+            xg_against: null,
+            xgot_for: null,
+            xgot_against: null,
+          },
+        ],
+        error: null,
+      },
     });
     const result = await getTeamStats('1', 'all', undefined, undefined, client as never);
     expect(result.optionalSources.xg).toBe('available');
     expect(result.stats?.avg_xg_for).toBe(1.4);
+    expect(state.eqCalls).toContainEqual(['venue', 'general']);
   });
 
   it('reports empty when the xG query succeeds without rows', async () => {
@@ -168,6 +191,79 @@ describe('getTeamStats', () => {
     expect(result.stats).not.toBeNull();
   });
 
+  it('reports empty while preserving base stats when xG rows have no usable metrics', async () => {
+    const { client } = createMockClient({
+      team_general_stats: {
+        data: [{ team_id: 1, matches_played: 1, avg_possession: 50 }],
+        error: null,
+      },
+      team_xg_stats: {
+        data: [
+          {
+            team_id: 1,
+            league_id: 10,
+            season_id: 2024,
+            venue: 'general',
+            n: 2,
+            xg_for: null,
+            xg_against: null,
+            xgot_for: null,
+            xgot_against: null,
+          },
+          { team_id: 1, venue: 'general' },
+          null,
+          'malformed',
+        ],
+        error: null,
+      },
+    });
+
+    const result = await getTeamStats('1', 'all', undefined, undefined, client as never);
+
+    expect(result.optionalSources.xg).toBe('empty');
+    expect(result.stats?.avg_possession).toBe(50);
+  });
+
+  it('reports empty while preserving base stats when xG rows are outside exact scope', async () => {
+    const { client } = createMockClient({
+      team_general_stats: {
+        data: [
+          {
+            team_id: 1,
+            league_id: 10,
+            season_id: 2024,
+            matches_played: 1,
+            avg_possession: 50,
+          },
+        ],
+        error: null,
+      },
+      team_xg_stats: {
+        data: [
+          {
+            team_id: 1,
+            league_id: 10,
+            season_id: 2023,
+            venue: 'general',
+            n: 2,
+            xg_for: 1.4,
+          },
+        ],
+        error: null,
+      },
+    });
+    const scope: TeamCompetitionScope = {
+      mode: 'single',
+      pairs: [{ leagueId: 10, seasonId: 2024 }],
+      cacheKey: 'single:10:2024',
+    };
+
+    const result = await getTeamStats('1', 'all', scope, undefined, client as never);
+
+    expect(result.optionalSources.xg).toBe('empty');
+    expect(result.stats?.avg_possession).toBe(50);
+  });
+
   it('reports error while preserving base stats when the xG query fails', async () => {
     const { client } = createMockClient({
       team_general_stats: {
@@ -177,6 +273,21 @@ describe('getTeamStats', () => {
       team_xg_stats: { data: null, error: { code: '42501', message: 'permission denied' } },
     });
     const result = await getTeamStats('1', 'all', undefined, undefined, client as never);
+    expect(result.optionalSources.xg).toBe('error');
+    expect(result.stats?.avg_possession).toBe(50);
+  });
+
+  it('reports error while preserving base stats when the xG query rejects', async () => {
+    const { client } = createMockClient({
+      team_general_stats: {
+        data: [{ team_id: 1, matches_played: 1, avg_possession: 50 }],
+        error: null,
+      },
+      team_xg_stats: new Error('network unavailable'),
+    });
+
+    const result = await getTeamStats('1', 'all', undefined, undefined, client as never);
+
     expect(result.optionalSources.xg).toBe('error');
     expect(result.stats?.avg_possession).toBe(50);
   });

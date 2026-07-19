@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* eslint-disable @typescript-eslint/no-require-imports, no-console */
 
 const fs = require('node:fs');
 const path = require('node:path');

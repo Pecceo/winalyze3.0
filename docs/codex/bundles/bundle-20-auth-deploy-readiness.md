@@ -23,7 +23,7 @@ Bring auth and its adjacent Supabase configuration to deploy-readiness by switch
   - Supabase custom SMTP settings
   - database table RLS settings and policies
 - the production publishable key to use:
-  - `sb_publishable_ZfJJD01yFzZUf29RUPhQ5A_y7rjI5b_`
+  - `<set-outside-git>`
 - for IONOS SMTP setup, at least one of:
   - direct IONOS account access, or
   - the SMTP values and credentials for `no-reply@winalyze.it`

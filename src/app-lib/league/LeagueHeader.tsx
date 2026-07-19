@@ -6,7 +6,18 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { ArrowLeft, Check, ChevronDown, Home, X } from 'lucide-react-native';
+import {
+  ArrowLeft,
+  BarChart3,
+  CalendarRange,
+  Check,
+  ChevronDown,
+  Goal,
+  Home,
+  Trophy,
+  Users,
+  X,
+} from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { IconButton } from 'react-native-paper';
@@ -74,6 +85,17 @@ export function LeagueHeader() {
     () => (isHttpUrl(data?.countryFlag ?? undefined) ? (data?.countryFlag as string) : undefined),
     [data?.countryFlag],
   );
+  const leaderLogoUri = useMemo(
+    () => (isHttpUrl(data?.leader?.logo ?? undefined) ? (data?.leader?.logo as string) : undefined),
+    [data?.leader?.logo],
+  );
+  const scorerImageUri = useMemo(
+    () =>
+      isHttpUrl(data?.topScorer?.image ?? undefined)
+        ? (data?.topScorer?.image as string)
+        : undefined,
+    [data?.topScorer?.image],
+  );
   if (!context) {
     return null;
   }
@@ -81,6 +103,7 @@ export function LeagueHeader() {
   const textPrimary = resolvedText ?? theme.colors.textPrimary;
   const textSecondary = resolvedText ? withAlpha(resolvedText, 0.72) : theme.colors.textSecondary;
   const textMuted = resolvedText ? withAlpha(resolvedText, 0.6) : theme.colors.textMuted;
+  const chipIconColor = withAlpha(textPrimary, 0.72);
   const skeletonColor = withAlpha(
     resolvedText ?? theme.colors.textPrimary,
     theme.mode === 'dark' ? 0.18 : 0.12,
@@ -91,6 +114,7 @@ export function LeagueHeader() {
 
   const logoSize = Math.round(theme.spacing['8xl']);
   const flagSize = Math.round(theme.spacing.md);
+  const miniSize = 16;
 
   const displayName = data?.name && data.name !== 'undefined' ? data.name : t('common.unknown');
   const locale = getLocale();
@@ -139,8 +163,38 @@ export function LeagueHeader() {
     ? clamp01((playedMatches as number) / (totalMatches as number))
     : 0;
   const endShort = formatShortDate(data?.endingAt);
+  const startShort = formatShortDate(data?.startingAt);
+
+  const leader = isDomestic ? (data?.leader ?? null) : null;
+  const topScorer = data?.topScorer ?? null;
+  const avgGoals = typeof progress?.avgGoals === 'number' ? progress.avgGoals : null;
+  const teamsCount =
+    isDomestic && typeof data?.teamsCount === 'number' && data.teamsCount > 0
+      ? data.teamsCount
+      : null;
+  const datesChip = !showProgress && (startShort || endShort);
 
   const styles = StyleSheet.create({
+    chip: {
+      alignItems: 'center',
+      backgroundColor: withAlpha(textPrimary, 0.12),
+      borderColor: withAlpha(textPrimary, 0.22),
+      borderRadius: theme.radius.pill,
+      borderWidth: StyleSheet.hairlineWidth,
+      flexDirection: 'row',
+      gap: theme.spacing.xs,
+      paddingHorizontal: theme.spacing.sm,
+      paddingVertical: 5,
+    },
+    chipStrong: { fontFamily: theme.fonts.bold },
+    chipText: { color: textPrimary, flexShrink: 1, fontSize: theme.fontSizes.xs },
+    chipsRow: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: theme.spacing.sm,
+      marginTop: theme.spacing.md,
+      paddingHorizontal: theme.spacing.sm,
+    },
     countryFlag: {
       borderColor: withAlpha(textPrimary, 0.4),
       borderRadius: Math.round(flagSize / 2),
@@ -187,6 +241,13 @@ export function LeagueHeader() {
       borderRadius: theme.radius.lg,
       height: logoSize,
       width: logoSize,
+    },
+    miniLogo: { borderRadius: 4, height: miniSize, width: miniSize },
+    miniPhoto: {
+      backgroundColor: LEAGUE_LOGO_BG,
+      borderRadius: miniSize / 2,
+      height: miniSize,
+      width: miniSize,
     },
     progressBlock: {
       marginTop: theme.spacing.md,
@@ -440,6 +501,93 @@ export function LeagueHeader() {
                 style={[styles.progressFill, { width: `${Math.round(progressRatio * 100)}%` }]}
               />
             </View>
+          </View>
+        ) : null}
+
+        {!loading ? (
+          <View style={styles.chipsRow}>
+            {leader?.teamId ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={ld('header.leader', 'Capolista')}
+                onPress={() => router.push(`/team/${leader.teamId}`)}
+                style={styles.chip}
+                testID="league-header-leader"
+              >
+                <Trophy size={13} color={theme.colors.warning} />
+                {leaderLogoUri ? (
+                  <Image
+                    source={{ uri: leaderLogoUri }}
+                    style={styles.miniLogo}
+                    contentFit="contain"
+                  />
+                ) : null}
+                <Text style={styles.chipText} numberOfLines={1}>
+                  {leader.name}
+                  {typeof leader.points === 'number' ? (
+                    <Text
+                      style={styles.chipStrong}
+                    >{` · ${leader.points} ${ld('header.points', 'pt')}`}</Text>
+                  ) : null}
+                </Text>
+              </Pressable>
+            ) : null}
+
+            {topScorer?.playerId ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={ld('header.topScorer', 'Capocannoniere')}
+                onPress={() => router.push(`/player/${topScorer.playerId}`)}
+                style={styles.chip}
+                testID="league-header-scorer"
+              >
+                <Goal size={13} color={chipIconColor} />
+                {scorerImageUri ? (
+                  <Image
+                    source={{ uri: scorerImageUri }}
+                    style={styles.miniPhoto}
+                    contentFit="cover"
+                  />
+                ) : null}
+                <Text style={styles.chipText} numberOfLines={1}>
+                  {topScorer.name}
+                  {typeof topScorer.goals === 'number' ? (
+                    <Text
+                      style={styles.chipStrong}
+                    >{` · ${topScorer.goals} ${ld('header.goals', 'gol')}`}</Text>
+                  ) : null}
+                </Text>
+              </Pressable>
+            ) : null}
+
+            {avgGoals !== null ? (
+              <View style={styles.chip} testID="league-header-avg-goals">
+                <BarChart3 size={13} color={chipIconColor} />
+                <Text style={styles.chipText}>
+                  <Text style={styles.chipStrong}>{avgGoals.toFixed(2)}</Text>
+                  {` ${ld('header.goalsPerMatch', 'gol/partita')}`}
+                </Text>
+              </View>
+            ) : null}
+
+            {teamsCount !== null ? (
+              <View style={styles.chip} testID="league-header-teams">
+                <Users size={13} color={chipIconColor} />
+                <Text style={styles.chipText}>
+                  <Text style={styles.chipStrong}>{teamsCount}</Text>
+                  {` ${ld('header.teams', 'squadre')}`}
+                </Text>
+              </View>
+            ) : null}
+
+            {datesChip ? (
+              <View style={styles.chip} testID="league-header-dates">
+                <CalendarRange size={13} color={chipIconColor} />
+                <Text style={styles.chipText} numberOfLines={1}>
+                  {[startShort, endShort].filter(Boolean).join(' – ')}
+                </Text>
+              </View>
+            ) : null}
           </View>
         ) : null}
 

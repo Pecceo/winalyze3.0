@@ -20,7 +20,7 @@ Valori non segreti dell'ambiente candidato:
 
 - project ref: `sxoipzvinbzdwaopjvha`
 - project URL: `https://sxoipzvinbzdwaopjvha.supabase.co`
-- publishable key: `sb_publishable_kMCU2SfwKM6XdLZk5pf4DQ_0sK2pVIR`
+- publishable key: `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<set-outside-git>`
 - source dataset: progetto Supabase `2025/2026`
 - `E2E_LEAGUE_ID`: `8`
 - `E2E_LEAGUE_COUNTRY_ID`: `462`
@@ -50,8 +50,10 @@ Produzione e prod shadow non sono accettati per il gate P0 iniziale, perche' la 
 Runtime pubblico per la build `e2e-test`:
 
 - `EXPO_PUBLIC_SUPABASE_URL`
-- `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` oppure `EXPO_PUBLIC_SUPABASE_ANON_KEY`
+- `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
 - eventuali feature flag pubblici necessari alla release surface, tramite `EXPO_PUBLIC_FEATURE_FLAGS_DEFAULT_JSON`
+
+`EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` e' l'unico contratto supportato per frontend/E2E.
 
 Runner-only, fuori bundle app e fuori git:
 

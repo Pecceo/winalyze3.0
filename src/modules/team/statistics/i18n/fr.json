@@ -42,6 +42,9 @@
     "home": "Domicile",
     "away": "Extérieur"
   },
+  "availability": {
+    "xgUnavailable": "Les métriques xG ne sont pas disponibles pour cette sélection."
+  },
   "empty": "Aucune donnée disponible.",
   "groups": {
     "general": "Général",

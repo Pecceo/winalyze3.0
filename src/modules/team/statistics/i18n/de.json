@@ -42,6 +42,9 @@
     "home": "Heim",
     "away": "Auswärts"
   },
+  "availability": {
+    "xgUnavailable": "xG-Metriken sind für diese Auswahl nicht verfügbar."
+  },
   "empty": "Keine Daten verfügbar.",
   "groups": {
     "general": "Allgemein",

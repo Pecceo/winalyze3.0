@@ -1,7 +1,7 @@
 import { createClient, processLock, type SupabaseClient } from '@supabase/supabase-js';
 
 import { SecureAuthStorage } from '@/core/auth/storage';
-import { bootstrapEnv, EnvBootstrapError } from '@/core/config/env';
+import { bootstrapEnv } from '@/core/config/env';
 
 import type { Database } from './types';
 
@@ -13,40 +13,36 @@ export let supabase: SupabaseClientInstance | null = null;
 
 function createSupabaseClient(): SupabaseClientInstance {
   const env = bootstrapEnv();
-  const anonKey = env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-
-  if (!anonKey) {
-    throw new EnvBootstrapError([
-      'EXPO_PUBLIC_SUPABASE_ANON_KEY: Expected EXPO_PUBLIC_SUPABASE_ANON_KEY or EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY.',
-    ]);
-  }
-
-  return createClient<Database>(env.EXPO_PUBLIC_SUPABASE_URL, anonKey, {
-    auth: {
-      storage: {
-        getItem: SecureAuthStorage.getItem,
-        setItem: SecureAuthStorage.setItem,
-        removeItem: SecureAuthStorage.removeItem,
+  return createClient<Database>(
+    env.EXPO_PUBLIC_SUPABASE_URL,
+    env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+    {
+      auth: {
+        storage: {
+          getItem: SecureAuthStorage.getItem,
+          setItem: SecureAuthStorage.setItem,
+          removeItem: SecureAuthStorage.removeItem,
+        },
+        autoRefreshToken: false,
+        persistSession: true,
+        detectSessionInUrl: false,
+        lock: processLock,
       },
-      autoRefreshToken: false,
-      persistSession: true,
-      detectSessionInUrl: false,
-      lock: processLock,
-    },
-    db: {
-      schema: 'public',
-    },
-    global: {
-      headers: {
-        'x-client-info': 'expo-app',
+      db: {
+        schema: 'public',
       },
-    },
-    realtime: {
-      params: {
-        eventsPerSecond: 10,
+      global: {
+        headers: {
+          'x-client-info': 'expo-app',
+        },
+      },
+      realtime: {
+        params: {
+          eventsPerSecond: 10,
+        },
       },
     },
-  }) as SupabaseClientInstance;
+  ) as SupabaseClientInstance;
 }
 
 export function initSupabaseClient(): SupabaseClientInstance {

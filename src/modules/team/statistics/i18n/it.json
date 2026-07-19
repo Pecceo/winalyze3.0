@@ -42,6 +42,9 @@
     "home": "Casa",
     "away": "Trasferta"
   },
+  "availability": {
+    "xgUnavailable": "Metriche xG non disponibili per questa selezione."
+  },
   "empty": "Nessun dato disponibile.",
   "groups": {
     "general": "Generale",

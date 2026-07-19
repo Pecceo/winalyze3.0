@@ -85,6 +85,15 @@ export const TeamStatsRowSchema = z.object({
   goals_against_minus_xg_against: z.number().nullable().optional(),
 });
 export type TeamStatsRow = ZInfer<typeof TeamStatsRowSchema>;
+export type OptionalSourceStatus = 'available' | 'empty' | 'error';
+
+export type TeamStatsResult = {
+  stats: TeamStatsRow | null;
+  optionalSources: {
+    xg: OptionalSourceStatus;
+  };
+};
+
 export type LeagueTeamStatsRow = TeamStatsRow & {
   team_id: string;
   league_id?: number | null;

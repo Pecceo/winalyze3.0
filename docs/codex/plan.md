@@ -518,3 +518,11 @@
 - Open follow-ups: run Supabase DB lint and a staging RPC smoke check once a database is reachable. The local `npx supabase db lint --local` attempt was blocked because Postgres on `127.0.0.1:54322` was not running.
 - Next recommended step: apply the new migration to the active Supabase environment, then manually verify a completed league opens its last matchday and a live season opens the active multi-day round or the next future round when today falls between rounds.
 - Scope note: no UI changes were needed; the Matchday screen continues to consume the existing read model contract.
+
+## 2026-07-18 - Supabase Frontend Hardening Handoff Plan
+
+- Outcome so far: completed locally and journaled in `status.md`; frontend runtime now requires `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, tracked concrete publishable values and active anon-key fallbacks are removed, and team xG uses localized `available | empty | error` partial-success behavior.
+- Verification: the focused regression passed `8/8` suites and `37/37` tests; `npm run module:verify -- team-statistics` passed `11/11` suites and `38/38` tests; changed-file ESLint over `16` `.js`/`.ts`/`.tsx` files and `npm run typecheck` passed. `npm run verify` stopped only at the base `47c428d` import-casing lint error and unused-variable warning; separate full Jest reproduced only the approved `LeagueHeader.test.tsx` baseline with suites `1 failed`, `1 skipped`, and `373 passed` (`374 of 375`) and tests `3 failed`, `1 skipped`, and `1336 passed` (`1340` total). Synthetic Expo config resolved `HasPublishable=True` and `HasLegacyAnon=False`, and both tracked key-contract scans returned no matches.
+- Open follow-ups: Product/backend must decide whether `team_xg_stats` should receive a read policy or intentionally remain hidden.
+- Next recommended step: record the backend RLS decision before changing the visibility of `team_xg_stats`.
+- Scope note: no database, key, Supabase resource, or production-data mutation was performed; the repository-wide lint findings and three `LeagueHeader.test.tsx` failures remain pre-existing and out of scope.

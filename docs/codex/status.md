@@ -928,3 +928,16 @@
   - Ran `npm run module:verify -- leagues-matchday`
   - Attempted `npx supabase db lint --local`; it could not connect because the local Postgres service on `127.0.0.1:54322` was not running.
 - Residual follow-ups: run Supabase DB lint and, ideally, a staging RPC smoke check once a Supabase database is available. Manual QA should confirm finished leagues open the last matchday and in-progress leagues open the active or next matchday according to real fixture dates.
+
+## 2026-07-18 - Supabase Frontend Hardening
+
+- Status: completed locally with approved pre-existing repository baselines.
+- Key changes: Frontend runtime configuration now requires `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`; tracked concrete publishable values and active `EXPO_PUBLIC_SUPABASE_ANON_KEY` fallbacks were removed. Team statistics now models xG as `available | empty | error`, preserves partial success when optional xG data is unavailable, and presents localized empty/error UI.
+- Validation:
+  - Ran the eight-suite focused Jest regression command: `8/8` suites and `37/37` tests passed.
+  - Ran `npm run module:verify -- team-statistics`: `11/11` suites and `38/38` tests passed.
+  - Ran `npm run verify`; it stopped at the pre-existing, out-of-scope `src/shared/assets/images.ts:39` import-casing lint error and `src/modules/leagues/referee/hooks/useReferees.ts:84` unused-variable warning, both present at base `47c428d` and absent from this branch diff.
+  - Ran ESLint over all `16` changed `.js`, `.ts`, and `.tsx` files and ran `npm run typecheck`; both passed.
+  - Ran `npm test -- --runInBand`: only the approved `src/app-lib/league/__tests__/LeagueHeader.test.tsx` baseline failed, with `3` failed tests; suites were `1 failed`, `1 skipped`, and `373 passed` (`374 of 375`), and tests were `3 failed`, `1 skipped`, and `1336 passed` (`1340` total).
+  - Resolved public Expo config with synthetic values only and verified `HasPublishable=True` and `HasLegacyAnon=False`; active-surface legacy-reference and tracked concrete-publishable-value scans returned no matches.
+- Residual follow-ups: Product/backend must decide whether `team_xg_stats` should receive a read policy or intentionally remain hidden. No database, key, or production-data mutation was performed.

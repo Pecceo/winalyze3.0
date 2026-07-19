@@ -42,6 +42,9 @@
     "home": "Local",
     "away": "Visitante"
   },
+  "availability": {
+    "xgUnavailable": "Las métricas xG no están disponibles para esta selección."
+  },
   "empty": "No hay datos disponibles.",
   "groups": {
     "general": "General",

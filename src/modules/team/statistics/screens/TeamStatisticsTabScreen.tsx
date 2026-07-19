@@ -128,6 +128,7 @@ export function TeamStatisticsTabScreen({ teamId, competitionScope }: TeamStatis
     filter,
     setFilter,
     data,
+    xgStatus,
     isLoading,
     error,
     refetch: refetchStats,
@@ -353,6 +354,7 @@ export function TeamStatisticsTabScreen({ teamId, competitionScope }: TeamStatis
         <FiltersToggle value={filter} onChange={setFilter} />
         <StatsTable
           stats={data}
+          xgStatus={xgStatus}
           teamId={teamId}
           leagueStats={singleLeagueId ? (leagueStats ?? []) : []}
         />

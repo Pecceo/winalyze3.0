@@ -10,7 +10,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useAppTheme } from '@/core/theme';
 
 import { ts } from '../i18n/register';
-import type { LeagueTeamStatsRow, TeamStatsRow } from '../services/schemas';
+import type { LeagueTeamStatsRow, OptionalSourceStatus, TeamStatsRow } from '../services/schemas';
 import { withAlpha } from '../utils/color';
 import {
   getRankBarPercent,
@@ -23,6 +23,7 @@ import {
 
 type StatsTableProps = {
   stats: TeamStatsRow | null;
+  xgStatus: OptionalSourceStatus;
   teamId?: string;
   leagueStats?: LeagueTeamStatsRow[];
 };
@@ -31,7 +32,7 @@ function clampPercent(value: number): number {
   return Math.max(0, Math.min(100, value));
 }
 
-export function StatsTable({ stats, teamId, leagueStats }: StatsTableProps) {
+export function StatsTable({ stats, xgStatus, teamId, leagueStats }: StatsTableProps) {
   const theme = useAppTheme();
   const styles = StyleSheet.create({
     bar: { borderRadius: theme.radius.pill, height: '100%' },
@@ -73,6 +74,11 @@ export function StatsTable({ stats, teamId, leagueStats }: StatsTableProps) {
     value: { color: theme.colors.textPrimary, fontFamily: theme.fonts.bold },
     valueNegative: { color: theme.colors.danger, fontFamily: theme.fonts.bold },
     valuePositive: { color: theme.colors.success, fontFamily: theme.fonts.bold },
+    xgUnavailableText: {
+      color: theme.colors.textSecondary,
+      fontSize: theme.fontSizes.sm,
+      marginBottom: theme.spacing.sm,
+    },
   });
 
   if (!stats) {
@@ -686,13 +692,14 @@ export function StatsTable({ stats, teamId, leagueStats }: StatsTableProps) {
   const visibleRows = rows.filter(
     (row) => typeof row.value === 'number' && Number.isFinite(row.value),
   );
+  const showXgUnavailable = xgStatus !== 'available';
   const groups: Array<{ key: GroupKey; label: string; items: typeof visibleRows }> = groupOrder
     .map((key) => ({
       key,
       label: groupLabels[key],
       items: visibleRows.filter((r) => r.group === key),
     }))
-    .filter((group) => group.items.length > 0);
+    .filter((group) => group.items.length > 0 || (group.key === 'advanced' && showXgUnavailable));
 
   if (!groups.length) {
     return (
@@ -743,6 +750,14 @@ export function StatsTable({ stats, teamId, leagueStats }: StatsTableProps) {
         return (
           <View key={g.key} style={styles.card}>
             <Text style={styles.sectionTitle}>{g.label}</Text>
+            {g.key === 'advanced' && showXgUnavailable ? (
+              <Text testID="team.statistics.xg-unavailable" style={styles.xgUnavailableText}>
+                {ts(
+                  'availability.xgUnavailable',
+                  'Metriche xG non disponibili per questa selezione.',
+                )}
+              </Text>
+            ) : null}
             {g.items.map((r) => {
               const rank = getRankInfo({
                 key: r.key,

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* eslint-disable @typescript-eslint/no-require-imports, no-console */
 
 const fs = require('node:fs');
 const path = require('node:path');
@@ -11,7 +12,6 @@ const OUT_LOADER = path.join(OUT_DIR, 'load-small-e2e.ps1');
 
 const PROJECT_REF = 'sxoipzvinbzdwaopjvha';
 const PROJECT_URL = 'https://sxoipzvinbzdwaopjvha.supabase.co';
-const PUBLISHABLE_KEY = 'sb_publishable_kMCU2SfwKM6XdLZk5pf4DQ_0sK2pVIR';
 const POOLER_HOST = 'aws-0-eu-west-1.pooler.supabase.com';
 
 const CONTRACT = {
@@ -166,7 +166,7 @@ $env:SUPABASE_DB_PASSWORD = $null
 
 Write-Host "Mini dataset E2E caricato."
 Write-Host "Project URL: ${PROJECT_URL}"
-Write-Host "Publishable key: ${PUBLISHABLE_KEY}"
+Write-Host "Publishable key: configure EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY outside git."
 `;
   fs.writeFileSync(OUT_LOADER, script, 'utf8');
 }

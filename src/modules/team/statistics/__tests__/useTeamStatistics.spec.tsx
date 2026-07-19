@@ -12,7 +12,14 @@ import { useTeamStatistics } from '@/modules/team/statistics/hooks';
 // Import helper/utilità
 jest.mock('@tanstack/react-query', () => ({
   __esModule: true,
-  useQuery: jest.fn(() => ({ data: { avg_possession: 50 }, isLoading: false, error: null })),
+  useQuery: jest.fn(() => ({
+    data: {
+      stats: { avg_possession: 50 },
+      optionalSources: { xg: 'empty' },
+    },
+    isLoading: false,
+    error: null,
+  })),
 }));
 
 function TestComp() {
@@ -21,6 +28,7 @@ function TestComp() {
     <>
       <Text testID="filter">{h.filter}</Text>
       <Text testID="possession">{String(h.data?.avg_possession ?? '')}</Text>
+      <Text testID="xg-status">{h.xgStatus}</Text>
       <Text testID="set-home" onPress={() => h.setFilter('home')}>
         set-home
       </Text>
@@ -33,6 +41,7 @@ describe('useTeamStatistics', () => {
     render(<TestComp />);
     expect(screen.getByTestId('filter').props.children).toBe('all');
     expect(screen.getByTestId('possession').props.children).toBe('50');
+    expect(screen.getByTestId('xg-status').props.children).toBe('empty');
   });
 
   it('updates filter on setFilter', () => {

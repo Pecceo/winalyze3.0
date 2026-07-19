@@ -36,7 +36,7 @@ import compareTacklesIcon from '@/assets/images/tackles.png';
 import compareTotalShotsIcon from '@/assets/images/total_shots.png';
 import varIcon from '@/assets/images/var.png';
 import whistleIconWhite from '@/assets/images/whistle_icon_white.png';
-import winalyzeLogo from '@/assets/images/winalyze-logo.png';
+import winalyzeLogo from '@/assets/images/winAlyze-logo.png';
 import yellowCardIcon from '@/assets/images/yellow-card.png';
 import compareYellowCardsIcon from '@/assets/images/yellow_cards.png';
 

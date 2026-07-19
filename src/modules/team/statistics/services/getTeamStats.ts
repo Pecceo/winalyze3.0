@@ -20,6 +20,8 @@ import {
   TeamStatsRowSchema,
   normalizeTeamStatsRow,
   type Filter,
+  type OptionalSourceStatus,
+  type TeamStatsResult,
   type TeamStatsRow,
 } from './schemas';
 
@@ -40,6 +42,11 @@ type TeamStatsRawRow = TeamStatsRow & {
   matches_played?: number | null;
   league_id?: number | null;
   season_id?: number | null;
+};
+
+type OptionalRowsResult = {
+  rows: TeamStatsRawRow[];
+  status: OptionalSourceStatus;
 };
 
 type TeamStatsQuery = {
@@ -134,6 +141,8 @@ function normalizeStatsRow(row: unknown): TeamStatsRawRow | null {
 }
 
 function normalizeXgRow(row: unknown): TeamStatsRawRow | null {
+  if (typeof row !== 'object' || row === null || Array.isArray(row)) return null;
+
   const raw = row as {
     team_id?: number | string | null;
     league_id?: number | null;
@@ -143,18 +152,33 @@ function normalizeXgRow(row: unknown): TeamStatsRawRow | null {
     xg_against?: number | null;
     xgot_for?: number | null;
     xgot_against?: number | null;
+    avg_xg_for?: number | null;
+    avg_xg_against?: number | null;
+    avg_xgot_for?: number | null;
+    avg_xgot_against?: number | null;
   };
 
-  return normalizeStatsRow({
+  const normalized = normalizeStatsRow({
     team_id: raw.team_id,
     league_id: raw.league_id,
     season_id: raw.season_id,
     matches_played: raw.n,
-    avg_xg_for: raw.xg_for,
-    avg_xg_against: raw.xg_against,
-    avg_xgot_for: raw.xgot_for,
-    avg_xgot_against: raw.xgot_against,
+    avg_xg_for: raw.xg_for ?? raw.avg_xg_for,
+    avg_xg_against: raw.xg_against ?? raw.avg_xg_against,
+    avg_xgot_for: raw.xgot_for ?? raw.avg_xgot_for,
+    avg_xgot_against: raw.xgot_against ?? raw.avg_xgot_against,
   });
+
+  if (!normalized) return null;
+  const metrics = [
+    normalized.avg_xg_for,
+    normalized.avg_xg_against,
+    normalized.avg_xgot_for,
+    normalized.avg_xgot_against,
+  ];
+  return metrics.some((value) => typeof value === 'number' && Number.isFinite(value))
+    ? normalized
+    : null;
 }
 
 function applyLeagueScope(query: TeamStatsQuery, competitionScope?: TeamCompetitionScope) {
@@ -176,12 +200,13 @@ function scopeAndNormalizeRows(
   competitionScope: TeamCompetitionScope | undefined,
   normalize: (row: unknown) => TeamStatsRawRow | null,
 ): TeamStatsRawRow[] {
+  const normalizedRows = rows.map(normalize).filter((row): row is TeamStatsRawRow => row !== null);
   const scoped = filterRowsByExactTeamCompetitionScope(
-    rows as TeamStatsRawRow[],
+    normalizedRows,
     competitionScope,
     (row) => row,
   );
-  return scoped.rows.map(normalize).filter((row): row is TeamStatsRawRow => row !== null);
+  return scoped.rows;
 }
 
 async function fetchOptionalRows({
@@ -198,7 +223,7 @@ async function fetchOptionalRows({
   competitionScope?: TeamCompetitionScope;
   teamIdNum?: number;
   normalize: (row: unknown) => TeamStatsRawRow | null;
-}): Promise<TeamStatsRawRow[]> {
+}): Promise<OptionalRowsResult> {
   try {
     const venue = VENUE_BY_FILTER[filter];
     let query = fromUntyped(client, table).select('*').eq('venue', venue);
@@ -217,17 +242,28 @@ async function fetchOptionalRows({
         table,
         code: errObj?.code,
       });
-      return [];
+      return { rows: [], status: 'error' };
     }
 
-    return scopeAndNormalizeRows(Array.isArray(data) ? data : [], competitionScope, normalize);
+    const rows = scopeAndNormalizeRows(
+      Array.isArray(data) ? data : [],
+      competitionScope,
+      normalize,
+    );
+    if (!rows.length) {
+      logger.info('team.statistics', 'getTeamStats:optional-query-empty', { table, filter });
+      track('Team.Stats.Fetch.Optional.Empty' as EventName, { table, filter });
+      return { rows, status: 'empty' };
+    }
+
+    return { rows, status: 'available' };
   } catch (err) {
     const e = err as Error;
     logger.warn('team.statistics', 'getTeamStats:optional-query-exception', {
       table,
       msg: e?.message,
     });
-    return [];
+    return { rows: [], status: 'error' };
   }
 }
 
@@ -292,23 +328,23 @@ export async function getTeamStats(
   competitionScope?: TeamCompetitionScope,
   _signal?: AbortSignal,
   client?: SupabaseClientType,
-): Promise<TeamStatsRow | null> {
+): Promise<TeamStatsResult> {
   try {
     const parsed = FilterSchema.safeParse(filter);
     if (!parsed.success) {
       logger.error('team.statistics', 'getTeamStats:error:invalid-filter', { filter });
-      return null;
+      return { stats: null, optionalSources: { xg: 'error' } };
     }
 
     const supabaseClient = client ?? getSupabaseClient();
     if (!supabaseClient) {
       logger.error('team.statistics', 'getTeamStats:error:missing-supabase');
-      return null;
+      return { stats: null, optionalSources: { xg: 'error' } };
     }
 
     const teamIdNum = Number(teamId);
     if (!Number.isFinite(teamIdNum)) {
-      return null;
+      return { stats: null, optionalSources: { xg: 'error' } };
     }
 
     const table = TABLE_BY_FILTER[filter];
@@ -331,7 +367,7 @@ export async function getTeamStats(
         code: errObj?.code,
         msg: errObj?.message,
       });
-      return null;
+      return { stats: null, optionalSources: { xg: 'error' } };
     }
 
     const rows = (Array.isArray(data) ? data : []) as TeamStatsRawRow[];
@@ -339,7 +375,7 @@ export async function getTeamStats(
     const scopedRows = scoped.rows;
     if (!scopedRows.length) {
       track('Team.Stats.Fetch.Stats.Success' as EventName, { teamId, filter, empty: true });
-      return null;
+      return { stats: null, optionalSources: { xg: 'empty' } };
     }
 
     const validRows = scopedRows
@@ -350,10 +386,10 @@ export async function getTeamStats(
         count: scopedRows.length,
       });
       track('Team.Stats.Fetch.Stats.Error' as EventName, { teamId, filter, validation: true });
-      return null;
+      return { stats: null, optionalSources: { xg: 'error' } };
     }
 
-    const [flowRows, xgRows] = await Promise.all([
+    const [flowResult, xgResult] = await Promise.all([
       fetchOptionalRows({
         client: supabaseClient,
         table: 'team_match_flow_stats',
@@ -374,23 +410,23 @@ export async function getTeamStats(
 
     const normalized = mergeStatsParts([
       aggregateWeightedStats(validRows),
-      aggregateWeightedStats(flowRows),
-      aggregateWeightedStats(xgRows),
+      aggregateWeightedStats(flowResult.rows),
+      aggregateWeightedStats(xgResult.rows),
     ]);
     track('Team.Stats.Fetch.Stats.Success' as EventName, { teamId, filter });
-    return normalized;
+    return { stats: normalized, optionalSources: { xg: xgResult.status } };
   } catch (err) {
     const e = err as Error & { name?: string };
     if (e?.name === 'AbortError') {
       logger.warn('team.statistics', 'getTeamStats:warn:aborted');
       track('Team.Stats.Fetch.Stats.Aborted' as EventName, { teamId, filter });
-      return null;
+      return { stats: null, optionalSources: { xg: 'error' } };
     }
     logger.error('team.statistics', 'getTeamStats:error:exception', {
       msg: e?.message,
     });
     track('Team.Stats.Fetch.Stats.Error' as EventName, { teamId, filter, exception: true });
-    return null;
+    return { stats: null, optionalSources: { xg: 'error' } };
   }
 }
 
@@ -434,7 +470,7 @@ export async function getLeagueTeamStatistics(
     competitionScope,
     normalizeStatsRow,
   );
-  const [flowRows, xgRows] = await Promise.all([
+  const [flowResult, xgResult] = await Promise.all([
     fetchOptionalRows({
       client: supabaseClient,
       table: 'team_match_flow_stats',
@@ -453,7 +489,7 @@ export async function getLeagueTeamStatistics(
 
   return mergeLeagueStatsMaps([
     aggregateByTeam(baseRows),
-    aggregateByTeam(flowRows),
-    aggregateByTeam(xgRows),
+    aggregateByTeam(flowResult.rows),
+    aggregateByTeam(xgResult.rows),
   ]);
 }

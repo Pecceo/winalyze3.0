@@ -81,8 +81,6 @@ export function useReferees(
     meta: { scope: `${SCOPE}.results` },
   });
 
-  const isAborted = query.error && (query.error as Error).name === 'AbortError';
-
   const referees = query.data?.referees ?? [];
   const resultsByReferee = resultsQuery.data?.resultsByReferee ?? {};
   const resultsAverages = resultsQuery.data?.averages ?? {

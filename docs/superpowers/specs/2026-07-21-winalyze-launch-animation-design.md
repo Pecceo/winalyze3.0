@@ -2,7 +2,7 @@
 
 **Data:** 2026-07-21
 
-**Stato:** direzione visiva approvata dall’utente; specifica scritta in revisione
+**Stato:** direzione visiva e specifica scritta approvate dall’utente il 2026-07-21
 
 **Canvas:** [Superdesign — WinAlyze launch identity](https://superdesign.dev/teams/6fea0353-a06c-4bfc-a779-7b8714da8916/projects/2b04ae23-2293-4325-b885-6d7e959163be)
 

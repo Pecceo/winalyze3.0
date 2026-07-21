@@ -46,8 +46,9 @@ due masse asimmetriche separate da un intervallo controllato.
 - Massa sinistra: evidenza/modello.
 - Intervallo centrale: differenza misurata tra modello e mercato.
 - Massa destra: decisione/mercato.
-- Terminale destro: l’asta piena si trasforma nella freccia, senza scavi, sovrapposizioni o
-  triangoli applicati.
+- Terminale destro: l’asta parte a pieno peso dalla valle, si rastrema progressivamente da circa
+  20,6 a 11,7 unità e si risolve nella freccia piena, senza scavi, sovrapposizioni o triangoli
+  applicati.
 
 La prima asta è intenzionalmente più bassa. Il suo taglio termina circa 5,5 unità sopra il nodo
 centrale: il modello entra in scena come informazione, mentre la massa destra possiede la
@@ -65,8 +66,8 @@ Master: `viewBox="0 0 160 100"`. Le due forme sono riempimenti pieni nello stess
 <path d="M17 38 L31 34 L48 68 L68 40 L80 43 L53 88 L39 89 L36 84 Z" />
 
 <!-- Decisione / mercato + freccia integrata -->
-<path d="M84 45 L102 70 L128 28.4 L125.5 26.8 L145 14
-         L142.5 37.2 L140 35.6 L110 89 L96 89 L93 84 L77 57 Z" />
+<path d="M84 45 L102 70 L129.2 29.2 L127 27.8 L145 14
+         L141.3 36.4 L139.1 35 L110 89 L96 89 L93 84 L77 57 Z" />
 ```
 
 Master versionato:
@@ -76,7 +77,8 @@ Vincoli ottici:
 
 - intervallo minimo tra le masse: circa 4 unità nel master;
 - taglio della prima asta: `y=34–38`, circa 5,5 unità sopra il nodo centrale;
-- testa della freccia: circa `1,43×` la larghezza dell’asta;
+- asta destra: circa 20,6 unità alla valle e 11,7 unità subito prima della testa;
+- testa della freccia: circa `1,43×` la larghezza terminale dell’asta;
 - terminali netti e micro-smussi geometrici; nessun round cap o round join nel marchio risolto;
 - a 128, 48 e 24 px la W, il gap e la freccia devono restare leggibili in monocromia;
 - a 24 px si usa la geometria canonica approvata, senza dettagli aggiuntivi;
@@ -129,25 +131,25 @@ Asset da aggiornare:
 Durata attiva massima: **3,78 secondi**. Se l’app non è pronta, la motion termina e il lockup
 statico resta in hold; il tempo di attesa non riavvia né allunga la sequenza attiva.
 
-| Tempo       | Stato    | Azione                                                                                                  |
-| ----------- | -------- | ------------------------------------------------------------------------------------------------------- |
-| `0.00–0.08` | idle     | Absolute Black, nessun elemento.                                                                        |
-| `0.08–0.22` | signal   | Punto lime da 1,5 a 3 px, opacity controllata.                                                          |
-| `0.16–0.42` | signal   | Un solo anello di scansione, sottile e senza blur.                                                      |
-| `0.45–0.72` | analysis | Arco parziale e tick radiale suggeriscono precisione/target.                                            |
-| `0.72–1.02` | analysis | Cinque segmenti incernierati suggeriscono una cucitura del pallone; mai un’icona completa.              |
-| `1.02–1.32` | analysis | La stessa topologia si distende in due traiettorie: modello e riferimento mercato.                      |
-| `1.32–1.56` | analysis | Gli endpoint divergono; un misuratore minimo evidenzia il value gap.                                    |
-| `1.56–1.82` | collapse | Geometrie e tracer si ritraggono nel punto originario.                                                  |
-| `1.82–2.00` | silence  | Pausa intenzionale di 180 ms, punto quasi spento.                                                       |
-| `2.00–2.10` | monogram | Il punto si riaccende nel futuro intervallo centrale della W.                                           |
-| `2.10–2.50` | monogram | Il rail evidenza si disegna verso sinistra e acquista massa nella forma approvata.                      |
-| `2.14–2.72` | monogram | Il rail decisione attraversa la seconda valle; nell’ultimo terzo l’asta si allarga nella freccia piena. |
-| `2.67–2.80` | monogram | Tre micro-segmenti quadrati continuano il vettore e scompaiono.                                         |
-| `2.78–3.08` | brand    | Wordmark: opacity e translateY `4→0`, come blocco unico.                                                |
-| `3.02–3.25` | brand    | Payoff in dissolvenza, sempre secondario.                                                               |
-| `3.25–3.47` | hold     | Lockup nitido e fermo.                                                                                  |
-| `3.47–3.78` | exit     | Payoff sparisce per primo; lockup sale 8–12 px e l’overlay crossfada sulla route risolta.               |
+| Tempo       | Stato    | Azione                                                                                                                                  |
+| ----------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `0.00–0.08` | idle     | Absolute Black, nessun elemento.                                                                                                        |
+| `0.08–0.22` | signal   | Punto lime da 1,5 a 3 px, opacity controllata.                                                                                          |
+| `0.16–0.42` | signal   | Un solo anello di scansione, sottile e senza blur.                                                                                      |
+| `0.45–0.72` | analysis | Arco parziale e tick radiale suggeriscono precisione/target.                                                                            |
+| `0.72–1.02` | analysis | Cinque segmenti incernierati suggeriscono una cucitura del pallone; mai un’icona completa.                                              |
+| `1.02–1.32` | analysis | La stessa topologia si distende in due traiettorie: modello e riferimento mercato.                                                      |
+| `1.32–1.56` | analysis | Gli endpoint divergono; un misuratore minimo evidenzia il value gap.                                                                    |
+| `1.56–1.82` | collapse | Geometrie e tracer si ritraggono nel punto originario.                                                                                  |
+| `1.82–2.00` | silence  | Pausa intenzionale di 180 ms, punto quasi spento.                                                                                       |
+| `2.00–2.10` | monogram | Il punto si riaccende nel futuro intervallo centrale della W.                                                                           |
+| `2.10–2.50` | monogram | Il rail evidenza si disegna verso sinistra e acquista massa nella forma approvata.                                                      |
+| `2.14–2.72` | monogram | Il rail decisione attraversa la seconda valle; nell’ultimo terzo l’asta si rastrema fino a 11,7 unità e si risolve nella freccia piena. |
+| `2.67–2.80` | monogram | Tre micro-segmenti quadrati continuano il vettore e scompaiono.                                                                         |
+| `2.78–3.08` | brand    | Wordmark: opacity e translateY `4→0`, come blocco unico.                                                                                |
+| `3.02–3.25` | brand    | Payoff in dissolvenza, sempre secondario.                                                                                               |
+| `3.25–3.47` | hold     | Lockup nitido e fermo.                                                                                                                  |
+| `3.47–3.78` | exit     | Payoff sparisce per primo; lockup sale 8–12 px e l’overlay crossfada sulla route risolta.                                               |
 
 Il punto lime è l’unico protagonista continuo. Target, cuciture e grafico sono letture momentanee
 delle stesse primitive, non tre illustrazioni in sequenza.
@@ -404,7 +406,8 @@ Verifica manuale:
 Il lavoro è completo soltanto se:
 
 - il marchio coincide con il master Decision Channel Refined approvato;
-- la prima asta è accorciata e l’asta destra diventa la freccia piena;
+- la prima asta è accorciata e l’asta destra, rastremata fino a 11,7 unità, diventa la freccia
+  piena;
 - il punto lime resta il filo narrativo dell’intera Full;
 - target, calcio e analisi non sembrano icone indipendenti;
 - Full ≤3,78 s attivi, Compact nominale 1,35 s, Reduced Motion <0,90 s;

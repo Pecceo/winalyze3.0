@@ -1,6 +1,9 @@
 # WinAlyze Brand and Splash Redesign
 
-**Status:** Visual direction approved on 2026-07-17.
+> **SUPERSEDED — DO NOT IMPLEMENT.** Replaced by
+> `docs/superpowers/specs/2026-07-21-winalyze-launch-animation-design.md`.
+
+**Status:** Superseded on 2026-07-21.
 
 **Selected reference:** [Signal Fold option 1](assets/winalyze-signal-fold-selected.png), meaning the first displayed image from the most recent three-option refinement round.
 

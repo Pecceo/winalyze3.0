@@ -1,7 +1,10 @@
 # WinAlyze — App opening rebrand (logo + launch sequence)
 
+> **SUPERSEDED — DO NOT IMPLEMENT.** Replaced by
+> `docs/superpowers/specs/2026-07-21-winalyze-launch-animation-design.md`.
+
 **Date:** 2026-07-21
-**Status:** Approved design, ready for implementation plan
+**Status:** Superseded
 **Scope owner:** Design lead (this spec) → implementation plan (writing-plans)
 
 ## 1. Purpose

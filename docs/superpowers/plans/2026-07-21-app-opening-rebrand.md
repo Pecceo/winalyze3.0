@@ -1,5 +1,9 @@
 # WinAlyze App Opening Rebrand Implementation Plan
 
+> **SUPERSEDED — DO NOT EXECUTE.** The Signal Fold design and this plan were replaced by
+> `docs/superpowers/specs/2026-07-21-winalyze-launch-animation-design.md`. A new implementation
+> plan must be written after that specification is reviewed.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Replace the placeholder app icon / white-flash splash / blue-spinner loader with a new "Signal Fold" vector logo (a W that rises into an arrowhead — W / up-arrow / rising chart) and a premium "Victory Draw" launch animation that hands off cleanly to the homepage.

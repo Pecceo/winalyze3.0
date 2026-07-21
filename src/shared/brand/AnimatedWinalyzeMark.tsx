@@ -11,7 +11,7 @@ import Animated, {
   withDelay,
   withTiming,
 } from 'react-native-reanimated';
-import Svg, { ClipPath, Defs, G, Path, Polyline, Rect } from 'react-native-svg';
+import { Svg, ClipPath, Defs, G, Path, Polyline, Rect } from 'react-native-svg';
 
 import {
   ARROW_POINTS,

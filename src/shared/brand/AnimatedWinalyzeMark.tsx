@@ -17,6 +17,7 @@ import {
   ARROW_POINTS,
   ARROW_TIP,
   AREA_PATH,
+  arrowScale,
   BRAND_COLORS,
   MARK_VIEWBOX,
   W_POINTS,
@@ -44,7 +45,7 @@ export function AnimatedWinalyzeMark({
   const draw = useSharedValue(0);
   const area = useSharedValue(0);
   const arrow = useSharedValue(0);
-  const arrowScaleV = useSharedValue(0.55);
+  const arrowScaleV = useSharedValue(arrowScale(0));
 
   useEffect(() => {
     if (!play || reduceMotion) {
@@ -70,10 +71,13 @@ export function AnimatedWinalyzeMark({
     strokeDashoffset: W_STROKE_LENGTH * (1 - draw.value),
   }));
   const areaProps = useAnimatedProps(() => ({ width: area.value * MARK_VIEWBOX }));
-  const arrowProps = useAnimatedProps(() => ({
-    opacity: arrow.value,
-    scale: arrowScaleV.value,
-  }));
+  const arrowProps = useAnimatedProps(() => {
+    const s = arrowScaleV.value;
+    return {
+      opacity: arrow.value,
+      matrix: [s, 0, 0, s, ARROW_TIP.x * (1 - s), ARROW_TIP.y * (1 - s)],
+    };
+  });
 
   if (reduceMotion) {
     return <WinalyzeMark size={size} testID="winalyze-mark-static" track />;
@@ -116,7 +120,7 @@ export function AnimatedWinalyzeMark({
         strokeDasharray={W_STROKE_LENGTH}
         animatedProps={wProps}
       />
-      <AnimatedG originX={ARROW_TIP.x} originY={ARROW_TIP.y} animatedProps={arrowProps}>
+      <AnimatedG animatedProps={arrowProps}>
         <Polyline
           points={ARROW_POINTS}
           fill="none"

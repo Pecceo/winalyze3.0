@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
 import { render } from '@testing-library/react-native';
 import React from 'react';
+import { withDelay, withTiming } from 'react-native-reanimated';
 import { Polyline } from 'react-native-svg';
 
 jest.mock('react-native-reanimated', () => {
@@ -21,9 +22,9 @@ jest.mock('react-native-reanimated', () => {
     cancelAnimation: () => undefined,
     useAnimatedProps: (fn: () => unknown) => fn(),
     useSharedValue: (v: number) => ({ value: v }),
-    withDelay: (_d: number, v: unknown) => v,
+    withDelay: jest.fn((_d: number, v: unknown) => v),
     withSequence: (...a: unknown[]) => a[a.length - 1],
-    withTiming: (v: unknown) => v,
+    withTiming: jest.fn((v: unknown) => v),
   };
 });
 
@@ -47,5 +48,12 @@ describe('AnimatedWinalyzeMark', () => {
       (node) => node.props.testID === 'winalyze-mark-static-w',
     );
     expect(staticW?.props.strokeDashoffset).toBe(0);
+  });
+
+  it('configures the draw/area/arrow timing choreography when playing', () => {
+    render(<AnimatedWinalyzeMark play />);
+
+    expect(withTiming).toHaveBeenCalledWith(1, expect.objectContaining({ duration: 440 }));
+    expect(withDelay).toHaveBeenCalledWith(470, expect.anything());
   });
 });

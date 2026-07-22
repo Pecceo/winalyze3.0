@@ -56,6 +56,7 @@ export default function Route(props?: {
       }}
       leagueId={String(resolvedLeagueId)}
       seasonId={resolvedSeasonId}
+      fixtureId={matchId ?? null}
     />
   );
 }

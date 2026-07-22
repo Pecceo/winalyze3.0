@@ -20,6 +20,10 @@
     "draw": "D",
     "loss": "L"
   },
+  "firstMatchday": {
+    "title": "First matchday of the season",
+    "subtitle": "Seasonal statistics aren't available yet: predictions will be active from matchday 2."
+  },
   "filters": {
     "location": {
       "all": "All",

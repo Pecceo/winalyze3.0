@@ -17,6 +17,10 @@ jest.mock('../services/queries', () => ({
   useLeagueAveragesQuery: () => ({ data: {} }),
 }));
 
+jest.mock('@/modules/match/shared/useFixtureRoundQuery', () => ({
+  useFixtureRoundQuery: () => ({ data: null, isLoading: false }),
+}));
+
 jest.mock('../i18n/register', () => ({
   registerMatchAnalysisI18n: jest.fn(),
   ta: (_key: string, fallback?: string) => fallback ?? _key,

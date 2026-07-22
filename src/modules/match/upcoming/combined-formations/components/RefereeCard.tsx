@@ -48,18 +48,6 @@ export const RefereeCard = memo(function RefereeCard({ referee }: { referee: Ref
         ? theme.colors.accent
         : theme.colors.textSecondary;
 
-  const parts: string[] = [];
-  if (typeof referee.yellowsPerMatch === 'number') {
-    parts.push(
-      `${referee.yellowsPerMatch.toFixed(1)} ${cf('referee.yellowsPerMatch', 'gialli/partita')}`,
-    );
-  }
-  if (typeof referee.foulsPerMatch === 'number') {
-    parts.push(
-      `${referee.foulsPerMatch.toFixed(1)} ${cf('referee.foulsPerMatch', 'falli/partita')}`,
-    );
-  }
-
   return (
     <View style={styles.card} testID="combined-referee-card">
       <View style={styles.iconWrap}>
@@ -73,11 +61,22 @@ export const RefereeCard = memo(function RefereeCard({ referee }: { referee: Ref
         <Text style={styles.name} numberOfLines={1}>
           {referee.name}
         </Text>
-        {parts.length > 0 ? (
-          <Text style={styles.sub} numberOfLines={1}>
-            {parts.join(' · ')}
-          </Text>
-        ) : null}
+        <View style={styles.statsRow}>
+          {typeof referee.yellowsPerMatch === 'number' ? (
+            <View style={styles.statItem}>
+              <Text style={styles.statValue}>{referee.yellowsPerMatch.toFixed(1)}</Text>
+              <Text style={styles.statLabel}>
+                {cf('referee.yellowsPerMatch', 'gialli/partita')}
+              </Text>
+            </View>
+          ) : null}
+          {typeof referee.foulsPerMatch === 'number' ? (
+            <View style={styles.statItem}>
+              <Text style={styles.statValue}>{referee.foulsPerMatch.toFixed(1)}</Text>
+              <Text style={styles.statLabel}>{cf('referee.foulsPerMatch', 'falli/partita')}</Text>
+            </View>
+          ) : null}
+        </View>
       </View>
       <View
         style={[
@@ -103,7 +102,7 @@ const createStyles = (theme: ReturnType<typeof useAppTheme>) =>
     body: { flex: 1 },
     card: {
       alignItems: 'center',
-      backgroundColor: theme.colors.surface,
+      backgroundColor: theme.colors.transparent,
       borderColor: theme.colors.border,
       borderRadius: theme.radius.lg,
       borderWidth: 1,
@@ -128,11 +127,27 @@ const createStyles = (theme: ReturnType<typeof useAppTheme>) =>
       fontFamily: theme.fonts.semibold,
       fontSize: theme.fontSizes.sm,
     },
-    sub: {
+    statItem: {
+      alignItems: 'baseline',
+      flexDirection: 'row',
+      gap: 4,
+    },
+    statLabel: {
       color: theme.colors.textSecondary,
       fontFamily: theme.fonts.medium,
       fontSize: theme.fontSizes.xs,
-      marginTop: 1,
+    },
+    statsRow: {
+      columnGap: theme.spacing.md,
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      marginTop: 2,
+      rowGap: 2,
+    },
+    statValue: {
+      color: theme.colors.textPrimary,
+      fontFamily: theme.fonts.bold,
+      fontSize: theme.fontSizes.sm,
     },
     tag: {
       borderRadius: theme.radius.pill,

@@ -66,9 +66,13 @@ module.exports = {
       }
     : undefined,
 
-  modulePathIgnorePatterns: ['<rootDir>/src/modules/leagues/performance/__tests__/__mocks__'],
+  modulePathIgnorePatterns: [
+    '<rootDir>/.worktrees/',
+    '<rootDir>/src/modules/leagues/performance/__tests__/__mocks__',
+  ],
   testPathIgnorePatterns: [
     '/node_modules/',
+    '<rootDir>/.worktrees/',
     '<rootDir>/src/modules/leagues/performance/__tests__/__mocks__/',
     '<rootDir>/src/modules/homepage/price/__tests__/e2e/',
   ],

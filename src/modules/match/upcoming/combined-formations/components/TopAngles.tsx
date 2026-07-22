@@ -107,11 +107,9 @@ export const TopAngles = memo(function TopAngles({
           >
             <View style={styles.badgeWrap}>{renderBadge(angle)}</View>
             <View style={styles.body}>
-              <Text style={styles.rowTitle} numberOfLines={1}>
-                {angleTitle(angle)}
-              </Text>
+              <Text style={styles.rowTitle}>{angleTitle(angle)}</Text>
               {angle.reasons.length > 0 ? (
-                <Text style={styles.rowSub} numberOfLines={1}>
+                <Text style={styles.rowSub} numberOfLines={2}>
                   {angle.reasons.map(reasonText).join(' · ')}
                 </Text>
               ) : null}
@@ -155,7 +153,7 @@ const createStyles = (theme: ReturnType<typeof useAppTheme>) =>
     },
     row: {
       alignItems: 'center',
-      backgroundColor: theme.colors.surface,
+      backgroundColor: theme.colors.transparent,
       borderColor: theme.colors.border,
       borderRadius: theme.radius.lg,
       borderWidth: 1,

@@ -231,7 +231,7 @@ const createStyles = (theme: ReturnType<typeof useAppTheme>) =>
       fontSize: theme.fontSizes.sm,
     },
     card: {
-      backgroundColor: theme.colors.surface,
+      backgroundColor: theme.colors.transparent,
       borderColor: theme.colors.border,
       borderRadius: theme.radius.lg,
       borderWidth: 1,

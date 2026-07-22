@@ -7,10 +7,10 @@
   "error_generic": "An error occurred",
   "select_player": "Tap a player to analyze the duel",
   "stats": {
-    "fouls": "Fouls",
-    "fouled": "Drawn",
+    "fouls": "Fouls committed",
+    "fouled": "Fouls drawn",
     "tackles": "Tackles",
-    "card": "Card"
+    "card": "Booking"
   },
   "status": {
     "official": "Official lineup",

@@ -50,7 +50,10 @@ describe('RefereeCard', () => {
   test('renders name, means and severity tag; null-safe', () => {
     const { getByText, queryByTestId, rerender } = render(<RefereeCard referee={referee} />);
     expect(getByText('M. Guida')).toBeTruthy();
-    expect(getByText(/5\.1 gialli\/partita · 26\.4 falli\/partita/)).toBeTruthy();
+    expect(getByText('5.1')).toBeTruthy();
+    expect(getByText('gialli/partita')).toBeTruthy();
+    expect(getByText('26.4')).toBeTruthy();
+    expect(getByText('falli/partita')).toBeTruthy();
     expect(getByText('Severo')).toBeTruthy();
 
     rerender(<RefereeCard referee={null} />);

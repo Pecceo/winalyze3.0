@@ -7,10 +7,10 @@
   "error_generic": "Si è verificato un errore",
   "select_player": "Tocca un giocatore per l'analisi del duello",
   "stats": {
-    "fouls": "Falli",
-    "fouled": "Subiti",
+    "fouls": "Falli fatti",
+    "fouled": "Falli subiti",
     "tackles": "Contrasti",
-    "card": "Cartellino"
+    "card": "Ammonizione"
   },
   "status": {
     "official": "Formazione ufficiale",

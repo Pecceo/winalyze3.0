@@ -15,6 +15,11 @@
     "uoMatch": "U/O Match",
     "oneXtwo": "1X2"
   },
+  "result": {
+    "win": "W",
+    "draw": "D",
+    "loss": "L"
+  },
   "filters": {
     "location": {
       "all": "All",

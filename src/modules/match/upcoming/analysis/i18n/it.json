@@ -15,6 +15,11 @@
     "uoMatch": "U/O Partita",
     "oneXtwo": "1X2"
   },
+  "result": {
+    "win": "V",
+    "draw": "P",
+    "loss": "S"
+  },
   "filters": {
     "location": {
       "all": "Tutte",

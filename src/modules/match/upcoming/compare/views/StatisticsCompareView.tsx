@@ -61,14 +61,14 @@ const hasCategoryImage = (id: string): id is keyof typeof CATEGORY_IMAGES =>
 
 // Mappa categoria -> campo TeamStats base, chiave media-lega e se è un conteggio (per O/U).
 type StatMeta = { base?: string; leagueKey?: string; count: boolean };
-const STAT_MARKET_META: Record<keyof typeof CATEGORY_IMAGES, StatMeta> = {
+export const STAT_MARKET_META: Record<keyof typeof CATEGORY_IMAGES, StatMeta> = {
   shotsTotal: { base: 'avg_shots', leagueKey: 'shots', count: true },
   shotsOnTarget: { base: 'avg_shots_on_target', leagueKey: 'shots_on_target', count: true },
   fouls: { base: 'avg_fouls', leagueKey: 'fouls', count: true },
   tackles: { base: 'avg_tackles', leagueKey: 'tackles', count: true },
   offsides: { base: 'avg_offsides', leagueKey: 'offsides', count: true },
   corners: { base: 'avg_corners', leagueKey: 'corners', count: true },
-  yellowCards: { base: 'avg_yellow_cards', count: true },
+  yellowCards: { base: 'avg_yellow_cards', leagueKey: 'cards', count: true },
   redCards: { base: 'avg_red_cards', count: true },
   saves: { base: 'avg_saves', count: true },
   possession: { count: false },

@@ -9,6 +9,8 @@ import { isMatchPreMatchClassicMarketsEnabled, isMatchPreMatchCompareEnabled } f
 import { logger } from '@/core/logger/logger';
 import { useAppTheme } from '@/core/theme';
 import { useMatchPerfOpen } from '@/modules/match/performance/useMatchPerfOpen';
+import { isFirstMatchday } from '@/modules/match/shared/getFixtureRound';
+import { useFixtureRoundQuery } from '@/modules/match/shared/useFixtureRoundQuery';
 import type { MarketFamily } from '@/shared/markets/types';
 import { AppEmptyState } from '@/shared/ui/states';
 
@@ -91,12 +93,29 @@ export function PreMatchCompareScreen(props: PreMatchCompareScreenProps) {
     }
   }, [compareEnabled, props.awayTeamId, props.homeTeamId, props.leagueId, props.seasonId]);
 
+  const roundQuery = useFixtureRoundQuery(props.fixtureId ?? null);
+
   if (!compareEnabled) {
     return (
       <View style={centeredStyle} testID="screen.match.compare.disabled">
         <AppEmptyState
           title={mc('disabled', 'Confronto temporaneamente disabilitato')}
           testID="match.compare.disabled.empty"
+        />
+      </View>
+    );
+  }
+
+  if (isFirstMatchday(roundQuery.data)) {
+    return (
+      <View style={centeredStyle} testID="screen.match.compare.firstMatchday">
+        <AppEmptyState
+          title={mc('firstMatchday.title', 'Prima giornata di campionato')}
+          subtitle={mc(
+            'firstMatchday.subtitle',
+            'Le statistiche stagionali non sono ancora disponibili: le predizioni saranno attive dalla 2ª giornata.',
+          )}
+          testID="match.compare.firstMatchday.empty"
         />
       </View>
     );

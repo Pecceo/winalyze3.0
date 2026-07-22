@@ -23,6 +23,10 @@ jest.mock('@/core/flags', () => ({
 
 jest.mock('@/core/analytics', () => ({ track: jest.fn() }));
 
+jest.mock('@/modules/match/shared/useFixtureRoundQuery', () => ({
+  useFixtureRoundQuery: () => ({ data: null, isLoading: false }),
+}));
+
 jest.mock('@/core/logger/logger', () => ({
   logger: { info: jest.fn(), error: jest.fn(), warn: jest.fn(), debug: jest.fn() },
 }));

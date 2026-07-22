@@ -5,6 +5,10 @@
     "title": "Statistiche non disponibili",
     "subtitle": "Ricarica la schermata o riprova più tardi per vedere se arrivano nuovi dati."
   },
+  "firstMatchday": {
+    "title": "Prima giornata di campionato",
+    "subtitle": "Le statistiche stagionali non sono ancora disponibili: le predizioni saranno attive dalla 2ª giornata."
+  },
   "error": {
     "generic": "Si è verificato un errore durante il caricamento delle statistiche",
     "timeout": "Timeout nel caricamento delle statistiche. Riprova più tardi.",

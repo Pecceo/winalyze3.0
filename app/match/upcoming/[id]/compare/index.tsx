@@ -60,6 +60,7 @@ export default function CompareRoute(props?: RouteProps) {
       awayTeamId={String(resolvedAwayTeamId)}
       leagueId={String(resolvedLeagueId)}
       seasonId={resolvedSeasonId}
+      fixtureId={matchId ?? null}
       homeTeam={resolvedHomeTeam}
       awayTeam={resolvedAwayTeam}
     />

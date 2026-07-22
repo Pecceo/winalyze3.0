@@ -251,7 +251,7 @@ export function StatisticsAnalysisView(props: StatisticsAnalysisViewProps) {
               }
             />
             {leagueRef !== null ? (
-              <View style={styles.leagueRef}>
+              <View style={styles.leagueRef} testID="analysis-league-ref">
                 <Text style={styles.leagueRefText}>
                   {`${ta('summary.leagueAvg', 'Media lega')}: ${leagueRef.toFixed(1)}`}
                 </Text>
@@ -437,8 +437,10 @@ const createStyles = (theme: ReturnType<typeof useAppTheme>) =>
     },
     lineSection: { alignItems: 'center', marginBottom: theme.spacing.lg },
     leagueRef: {
-      backgroundColor: theme.colors.surfaceAlt,
+      backgroundColor: theme.colors.transparent,
+      borderColor: theme.colors.border,
       borderRadius: theme.radius.pill,
+      borderWidth: 1,
       marginTop: theme.spacing.sm,
       paddingHorizontal: theme.spacing.md,
       paddingVertical: theme.spacing.xs / 1.5,

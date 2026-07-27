@@ -74,8 +74,12 @@ describe('useStandingsViews', () => {
     const { result } = setup();
     expect(result.current.view).toBe('general');
     expect(result.current.rows.map((r) => r.teamId)).toEqual(['1', '2']);
-    expect(result.current.rows[0].ruleTypeId).toBe(180);
-    expect(result.current.rows[0].position).toBe(1);
+    expect(result.current.rows[0]).toMatchObject({
+      goalsAgainst: 10,
+      goalsFor: 15,
+      position: 1,
+      ruleTypeId: 180,
+    });
     expect(result.current.splitsReady).toBe(true);
     expect(result.current.hasRules).toBe(true);
   });
@@ -85,33 +89,40 @@ describe('useStandingsViews', () => {
     act(() => result.current.setView('away'));
     // team2 ha 13 punti in trasferta vs 4 di team1
     expect(result.current.rows.map((r) => r.teamId)).toEqual(['2', '1']);
-    expect(result.current.rows[0].position).toBe(1);
-    expect(result.current.rows[0].points).toBe(13);
-    expect(result.current.rows[1].points).toBe(4);
+    expect(result.current.rows[0]).toMatchObject({
+      goalsAgainst: 3,
+      goalsFor: 10,
+      points: 13,
+      position: 1,
+    });
+    expect(result.current.rows[1]).toMatchObject({ points: 4 });
   });
 
   it('home view uses home splits', () => {
     const { result } = setup();
     act(() => result.current.setView('home'));
-    expect(result.current.rows[0].teamId).toBe('1');
-    expect(result.current.rows[0].points).toBe(15);
-    expect(result.current.rows[0].goalDifference).toBe(10);
+    expect(result.current.rows[0]).toMatchObject({
+      goalDifference: 10,
+      goalsAgainst: 2,
+      goalsFor: 12,
+      points: 15,
+      teamId: '1',
+    });
   });
 
   it('goals view exposes averages and percentages, sortable by over25', () => {
     const { result } = setup();
     act(() => result.current.setView('goals'));
-    expect(result.current.rows[0].avgGoals).toBeCloseTo(3.1, 5);
-    expect(result.current.rows[0].over25Pct).toBe(70);
+    expect(result.current.rows[0]).toMatchObject({ avgGoals: 3.1, over25Pct: 70 });
 
     act(() => result.current.setSort('over25'));
     expect(result.current.sortColumn).toBe('over25');
     expect(result.current.sortDirection).toBe('desc');
-    expect(result.current.rows[0].teamId).toBe('1');
+    expect(result.current.rows[0]).toMatchObject({ teamId: '1' });
 
     act(() => result.current.setSort('over25'));
     expect(result.current.sortDirection).toBe('asc');
-    expect(result.current.rows[0].teamId).toBe('2');
+    expect(result.current.rows[0]).toMatchObject({ teamId: '2' });
   });
 
   it('view change resets sort; splitsReady false without splits', () => {

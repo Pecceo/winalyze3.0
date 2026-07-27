@@ -24,6 +24,8 @@ export type ViewSortColumn =
   | 'won'
   | 'draw'
   | 'lost'
+  | 'goalsFor'
+  | 'goalsAgainst'
   | 'goalDifference'
   | 'points'
   | 'avgGoals'
@@ -42,6 +44,8 @@ export type StandingsViewRow = {
   won: number;
   draw: number;
   lost: number;
+  goalsFor: number;
+  goalsAgainst: number;
   goalDifference: number;
   points: number;
   avgGoals: number;
@@ -84,6 +88,8 @@ function buildBaseRows(standings: Standing[], splits: SeasonSplitsMap): Standing
       won: item.won,
       draw: item.draw,
       lost: item.lost,
+      goalsFor: item.goals_for,
+      goalsAgainst: item.goals_against,
       goalDifference: item.goalDifference,
       points: item.points,
       avgGoals: split?.goals.avgTotalGoals ?? 0,
@@ -106,6 +112,8 @@ function buildVenueRows(
       won: split?.won ?? 0,
       draw: split?.draw ?? 0,
       lost: split?.lost ?? 0,
+      goalsFor: split?.goalsFor ?? 0,
+      goalsAgainst: split?.goalsAgainst ?? 0,
       goalDifference: (split?.goalsFor ?? 0) - (split?.goalsAgainst ?? 0),
       points: split?.points ?? 0,
     };
@@ -131,6 +139,10 @@ function sortValue(row: StandingsViewRow, column: ViewSortColumn): number {
       return row.draw;
     case 'lost':
       return row.lost;
+    case 'goalsFor':
+      return row.goalsFor;
+    case 'goalsAgainst':
+      return row.goalsAgainst;
     case 'goalDifference':
       return row.goalDifference;
     case 'points':

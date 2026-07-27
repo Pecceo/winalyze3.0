@@ -115,6 +115,50 @@ describe('useStandings', () => {
     await waitFor(() => expect(result.current.error).toBeNull());
   });
 
+  it('falls back to points and goal statistics when official positions are missing', async () => {
+    const standing = (
+      teamId: string,
+      name: string,
+      points: number,
+      goalDifference: number,
+      goalsFor: number,
+    ) => ({
+      team_id: teamId,
+      league_id: '384',
+      season_id: '25533',
+      position: null,
+      points,
+      played: 10,
+      won: 0,
+      draw: 0,
+      lost: 0,
+      goals_for: goalsFor,
+      goals_against: goalsFor - goalDifference,
+      form: null,
+      goalDifference,
+      team: { id: teamId, name, logo: null },
+    });
+    (q.getStandingsByLeague as jest.Mock).mockResolvedValueOnce([
+      standing('1', 'Zeta', 25, 10, 20),
+      standing('2', 'Gamma', 25, 5, 30),
+      standing('3', 'Beta', 30, 1, 10),
+      standing('4', 'Delta', 25, 10, 25),
+      standing('5', 'Alpha', 25, 10, 20),
+    ]);
+
+    const { result } = renderHook(() => useStandings('league-3'), { wrapper });
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    expect(result.current.data.map((item) => item.team?.name)).toEqual([
+      'Beta',
+      'Delta',
+      'Alpha',
+      'Zeta',
+      'Gamma',
+    ]);
+    expect(result.current.data.map((item) => item.position)).toEqual([1, 2, 3, 4, 5]);
+  });
+
   it('flushes last sort analytics event on unmount (debounced)', async () => {
     (q.getStandingsByLeague as jest.Mock).mockResolvedValueOnce([
       {

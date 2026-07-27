@@ -15,6 +15,7 @@ import { getCommonAnalyticsContext } from '@/src/core/analytics/context';
 import { getStandingsByLeague, type GetStandingsByLeagueParams } from '../services/queries';
 import { standingsKeys } from '../services/queryKeys';
 import type { Standing } from '../services/schemas';
+import { normalizeDefaultStandings } from '../utils/normalizeStandings';
 import { resolveStandingPosition } from '../utils/position';
 
 export type SortColumn =
@@ -68,7 +69,7 @@ export function useStandings(leagueId: string, seasonId?: string | number | null
   });
 
   const data = useMemo(() => {
-    const items = q.data ?? [];
+    const items = normalizeDefaultStandings(q.data ?? []);
     const list = [...items].sort((a, b) => {
       if (sortColumn === 'position') {
         const av = resolveStandingPosition(a, Number.MAX_SAFE_INTEGER - 1);

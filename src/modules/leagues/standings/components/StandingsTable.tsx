@@ -18,7 +18,6 @@ import { STANDING_RULES, getStandingRuleConfig } from '../constants/standingRule
 import type { StandingsView, StandingsViewRow, ViewSortColumn } from '../hooks/useStandingsViews';
 import { st } from '../i18n/register';
 import { formatGoalDifference } from '../utils/formatters';
-import { getFormDots } from '../utils/formDots';
 
 export interface StandingsTableProps {
   rows: StandingsViewRow[];
@@ -30,7 +29,7 @@ export interface StandingsTableProps {
 }
 
 type ColumnDef = {
-  key: ViewSortColumn | 'form';
+  key: ViewSortColumn;
   label: string;
   width: number;
   sortable: boolean;
@@ -40,7 +39,6 @@ const COL = {
   rank: 26,
   small: 26,
   dr: 34,
-  form: 66,
   points: 34,
   pct: 44,
   avg: 38,
@@ -61,8 +59,6 @@ export function StandingsTable({
     const next: {
       arrowWrap: ViewStyle;
       cellSmall: TextStyle;
-      dot: ViewStyle;
-      dotsRow: ViewStyle;
       drNegative: TextStyle;
       drPositive: TextStyle;
       headerCell: ViewStyle;
@@ -92,8 +88,6 @@ export function StandingsTable({
         fontSize: theme.fontSizes.xs,
         textAlign: 'center',
       },
-      dot: { borderRadius: 4, height: 7, width: 7 },
-      dotsRow: { flexDirection: 'row', gap: 3, justifyContent: 'center' },
       drNegative: { color: theme.colors.danger },
       drPositive: { color: theme.colors.accent },
       headerCell: { alignItems: 'center', justifyContent: 'center' },
@@ -184,13 +178,20 @@ export function StandingsTable({
         { key: 'btts', label: st('table.btts', 'BTTS'), width: COL.pct, sortable: true },
       ];
     }
-    // Vista Generale: compatta (G · DR · Forma · Pt) per lasciare spazio al NOME leggibile.
-    // Il dettaglio V/N/P resta nelle viste Casa/Trasferta.
+    // Vista Generale: risultati e gol completi, in colonne compatte e senza scroll orizzontale.
     if (view === 'general') {
       return [
         { key: 'played', label: st('table.played', 'G'), width: COL.small, sortable: true },
-        { key: 'goalDifference', label: st('table.goalDiff', 'DR'), width: COL.dr, sortable: true },
-        { key: 'form', label: st('table.form', 'Forma'), width: COL.form, sortable: false },
+        { key: 'won', label: st('table.won', 'V'), width: COL.small, sortable: true },
+        { key: 'draw', label: st('table.draw', 'N'), width: COL.small, sortable: true },
+        { key: 'lost', label: st('table.lost', 'P'), width: COL.small, sortable: true },
+        { key: 'goalsFor', label: st('table.goalsFor', 'GF'), width: COL.small, sortable: true },
+        {
+          key: 'goalsAgainst',
+          label: st('table.goalsAgainst', 'GS'),
+          width: COL.small,
+          sortable: true,
+        },
         { key: 'points', label: st('table.points', 'Pt'), width: COL.points, sortable: true },
       ];
     }
@@ -236,6 +237,10 @@ export function StandingsTable({
         return <Text style={[styles.cellSmall, { width: column.width }]}>{row.draw}</Text>;
       case 'lost':
         return <Text style={[styles.cellSmall, { width: column.width }]}>{row.lost}</Text>;
+      case 'goalsFor':
+        return <Text style={[styles.cellSmall, { width: column.width }]}>{row.goalsFor}</Text>;
+      case 'goalsAgainst':
+        return <Text style={[styles.cellSmall, { width: column.width }]}>{row.goalsAgainst}</Text>;
       case 'goalDifference': {
         const variant =
           row.goalDifference > 0
@@ -247,24 +252,6 @@ export function StandingsTable({
           <Text style={[styles.cellSmall, variant, { width: column.width }]}>
             {formatGoalDifference(row.goalDifference)}
           </Text>
-        );
-      }
-      case 'form': {
-        const dots = getFormDots(row.form);
-        return (
-          <View style={[styles.dotsRow, { width: column.width }]}>
-            {dots.map((d) => {
-              const color =
-                d.result === 'W'
-                  ? theme.colors.success
-                  : d.result === 'D'
-                    ? theme.colors.warning
-                    : d.result === 'L'
-                      ? theme.colors.danger
-                      : theme.colors.textMuted;
-              return <View key={d.key} style={[styles.dot, { backgroundColor: color }]} />;
-            })}
-          </View>
         );
       }
       case 'avgGoals':

@@ -26,6 +26,8 @@ const row = (over: Partial<StandingsViewRow> = {}): StandingsViewRow => ({
   won: 8,
   draw: 1,
   lost: 1,
+  goalsFor: 24,
+  goalsAgainst: 12,
   goalDifference: 12,
   points: 25,
   avgGoals: 3.1,
@@ -53,10 +55,10 @@ describe('StandingsTable UI', () => {
   const renderWithTheme = (ui: React.ReactElement) =>
     render(<ThemeProvider theme={baseTheme}>{ui}</ThemeProvider>);
 
-  it('renders general view with form, legend and sortable headers', () => {
+  it('renders general view with result and goal columns', () => {
     const onSort = jest.fn();
     const onRowPress = jest.fn();
-    const { getByTestId, getByText } = renderWithTheme(
+    const { getByTestId, getByText, queryByText } = renderWithTheme(
       <StandingsTable
         rows={rows}
         view="general"
@@ -69,6 +71,16 @@ describe('StandingsTable UI', () => {
 
     expect(getByText('Team A')).toBeTruthy();
     expect(getByText('25')).toBeTruthy();
+    for (const column of ['G', 'V', 'N', 'P', 'GF', 'GS', 'Pt']) {
+      expect(getByText(column)).toBeTruthy();
+    }
+    expect(getByTestId('sort-won')).toBeTruthy();
+    expect(getByTestId('sort-draw')).toBeTruthy();
+    expect(getByTestId('sort-lost')).toBeTruthy();
+    expect(getByTestId('sort-goalsFor')).toBeTruthy();
+    expect(getByTestId('sort-goalsAgainst')).toBeTruthy();
+    expect(queryByText('Forma')).toBeNull();
+    expect(queryByText('DR')).toBeNull();
     // legenda presente (una riga ha rule 180 -> Champions League)
     expect(getByTestId('standings.legend')).toBeTruthy();
 

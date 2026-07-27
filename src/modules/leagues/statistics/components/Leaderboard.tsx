@@ -57,6 +57,7 @@ function PodiumSpot({
   const theme = useAppTheme();
   const styles = useMemo(() => {
     const avatarSize = big ? 64 : 52;
+    const logoSize = Math.round(avatarSize * 0.72);
     const badgeSize = big ? 22 : 20;
     const next: {
       avatar: ImageStyle;
@@ -70,9 +71,9 @@ function PodiumSpot({
       value: TextStyle;
     } = {
       avatar: {
-        borderRadius: Math.round((avatarSize - 10) / 2),
-        height: avatarSize - 10,
-        width: avatarSize - 10,
+        borderRadius: Math.round(logoSize / 2),
+        height: logoSize,
+        width: logoSize,
       },
       avatarWrap: {
         alignItems: 'center',

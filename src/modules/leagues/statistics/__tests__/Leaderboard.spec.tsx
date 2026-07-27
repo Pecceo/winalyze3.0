@@ -76,10 +76,10 @@ describe('Leaderboard', () => {
 
     expect(
       StyleSheet.flatten(getByTestId('league.statistics.podium.1.image').props.style),
-    ).toMatchObject({ height: 54, width: 54 });
+    ).toMatchObject({ height: 46, width: 46 });
     expect(
       StyleSheet.flatten(getByTestId('league.statistics.podium.2.image').props.style),
-    ).toMatchObject({ height: 42, width: 42 });
+    ).toMatchObject({ height: 37, width: 37 });
   });
 
   it('renders skeleton while loading and empty/failed states', () => {

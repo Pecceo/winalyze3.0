@@ -93,7 +93,7 @@ jest.mock('@/modules/homepage/account/services/queries', () => ({
   useLogout: () => ({ mutateAsync: jest.fn() }),
 }));
 jest.mock('@/modules/homepage/account/services/plans', () => ({
-  usePlanName: (...args: unknown[]) => mockUsePlanName(...args),
+  usePlanName: mockUsePlanName,
 }));
 jest.mock('../components/AccountMenu', () => ({
   AccountMenu: () => null,

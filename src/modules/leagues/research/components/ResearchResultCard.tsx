@@ -101,10 +101,9 @@ export const ResearchResultCard = memo(function ResearchResultCard({
         fontSize: Math.max(10, theme.fontSizes.xs - 1),
       },
       card: {
-        backgroundColor: theme.colors.surface,
-        borderColor: theme.colors.border,
+        backgroundColor: theme.colors.transparent,
         borderRadius: theme.radius.lg,
-        borderWidth: 1,
+        borderWidth: 0,
         marginBottom: theme.spacing.sm,
         padding: theme.spacing.md,
       },

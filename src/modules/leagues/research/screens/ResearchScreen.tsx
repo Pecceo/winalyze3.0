@@ -4,7 +4,7 @@
 // Utilizzo: <ResearchScreen leagueId={...} seasonId={...} />
 
 import { router } from 'expo-router';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, ScrollView, View } from 'react-native';
 import type { TextStyle, ViewStyle } from 'react-native';
 
@@ -253,10 +253,22 @@ export function ResearchScreen({ leagueId, seasonId }: ResearchScreenProps) {
     match: ResearchMatch;
   } | null>(null);
   const [seasonStatsPlayer, setSeasonStatsPlayer] = useState<ResearchPlayer | null>(null);
+  const previousScopeRef = useRef({ leagueId, seasonId });
   const searchQuery = useResearchPlayers(searchSnapshot);
 
   useEffect(() => {
     track('Leagues.Research.Opened', { leagueId, seasonId: seasonId ?? null });
+  }, [leagueId, seasonId]);
+
+  useEffect(() => {
+    const previousScope = previousScopeRef.current;
+    if (previousScope.leagueId !== leagueId || previousScope.seasonId !== seasonId) {
+      setSearchSnapshot(null);
+      setLastMatchActions(null);
+      setMatchStatsRequest(null);
+      setSeasonStatsPlayer(null);
+    }
+    previousScopeRef.current = { leagueId, seasonId };
   }, [leagueId, seasonId]);
 
   const clearSearch = useCallback(() => setSearchSnapshot(null), []);
@@ -440,7 +452,7 @@ export function ResearchScreen({ leagueId, seasonId }: ResearchScreenProps) {
 
       <Text style={styles.description}>{descriptionText}</Text>
 
-      <View style={styles.card}>
+      <View style={styles.card} testID="league.research.filters">
         <Text style={styles.filterLabel}>{lr('position.label', 'Posizione')}</Text>
         <View style={styles.positionRow}>
           {POSITION_OPTIONS.map((pos) => {
@@ -612,10 +624,9 @@ function makeStyles(theme: ReturnType<typeof useAppTheme>) {
     slider: ViewStyle;
   } = {
     card: {
-      backgroundColor: theme.colors.surface,
-      borderColor: theme.colors.border,
+      backgroundColor: theme.colors.transparent,
       borderRadius: theme.radius.lg,
-      borderWidth: 1,
+      borderWidth: 0,
       marginBottom: theme.spacing.md,
       padding: theme.spacing.md,
     },

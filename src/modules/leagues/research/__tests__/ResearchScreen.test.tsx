@@ -1,6 +1,7 @@
 import { ThemeProvider } from '@shopify/restyle';
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import React from 'react';
+import { StyleSheet } from 'react-native';
 
 import { baseTheme } from '@/core/theme/theme';
 
@@ -166,6 +167,68 @@ describe('ResearchScreen', () => {
     // Celle partita navigabili (ultima/prossima) di Player A.
     expect(getByTestId('league.research.match.next.1')).toBeTruthy();
     expect(getByTestId('league.research.match.last.1')).toBeTruthy();
+  });
+
+  it('renders filter and result wrappers with transparent surfaces', async () => {
+    mockUseResearchPlayers.mockImplementation(
+      (filters) =>
+        ({
+          ...baseHookState,
+          data: filters ? sampleResults : [],
+        }) as unknown as ReturnType<typeof useResearchPlayers>,
+    );
+
+    const { getByText, getByTestId } = renderWithTheme(
+      <ResearchScreen leagueId="99" seasonId={2025} />,
+    );
+
+    const filterStyle = StyleSheet.flatten(getByTestId('league.research.filters').props.style);
+    expect(filterStyle).toMatchObject({
+      backgroundColor: baseTheme.colors.transparent,
+      borderWidth: 0,
+    });
+
+    fireEvent.press(getByText('D'));
+    fireEvent.press(getByText('Ricerca'));
+
+    await waitFor(() => {
+      const resultStyle = StyleSheet.flatten(getByTestId('league.research.player.1').props.style);
+      expect(resultStyle).toMatchObject({
+        backgroundColor: baseTheme.colors.transparent,
+        borderWidth: 0,
+      });
+    });
+  });
+
+  it('clears submitted results when the selected season changes', async () => {
+    mockUseResearchPlayers.mockImplementation(
+      (filters) =>
+        ({
+          ...baseHookState,
+          data: filters ? sampleResults : [],
+        }) as unknown as ReturnType<typeof useResearchPlayers>,
+    );
+
+    const view = render(
+      <ThemeProvider theme={baseTheme}>
+        <ResearchScreen leagueId="99" seasonId={2025} />
+      </ThemeProvider>,
+    );
+
+    fireEvent.press(view.getByText('D'));
+    fireEvent.press(view.getByText('Ricerca'));
+    await waitFor(() => expect(view.getByText('Risultati')).toBeTruthy());
+
+    view.rerender(
+      <ThemeProvider theme={baseTheme}>
+        <ResearchScreen leagueId="99" seasonId={2026} />
+      </ThemeProvider>,
+    );
+
+    await waitFor(() => {
+      expect(view.queryByText('Risultati')).toBeNull();
+      expect(mockUseResearchPlayers).toHaveBeenLastCalledWith(null);
+    });
   });
 
   it('opens actions from the last match cell and can navigate to that match', async () => {

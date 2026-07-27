@@ -1,5 +1,5 @@
 // File: src/modules/leagues/standings/__tests__/useStandingsViews.spec.ts
-// Descrizione: Test dell'hook viste classifica (general/home/away/goals + sort).
+// Descrizione: Test dell'hook viste classifica (general/home/away/form + sort).
 
 import { act, renderHook } from '@testing-library/react-native';
 
@@ -19,7 +19,7 @@ jest.mock('@tanstack/react-query', () => ({
   useQuery: (opts: unknown) => mockSplitsQuery(opts),
 }));
 
-const standing = (teamId: string, position: number, points: number): Standing => ({
+const standing = (teamId: string, position: number, points: number, form = 'WWDLW'): Standing => ({
   team_id: teamId,
   league_id: '444',
   season_id: '26781',
@@ -31,7 +31,7 @@ const standing = (teamId: string, position: number, points: number): Standing =>
   goals_for: 15,
   goals_against: 10,
   position,
-  form: 'WWDLW',
+  form,
   standing_rule_type_id: position === 1 ? 180 : null,
   team: { id: teamId, name: `Team ${teamId}`, logo: null },
   goalDifference: 5,
@@ -52,7 +52,7 @@ const splits = {
 
 function setup({ withSplits = true } = {}) {
   mockUseStandings.mockReturnValue({
-    data: [standing('1', 1, 27), standing('2', 2, 25)],
+    data: [standing('1', 1, 27), standing('2', 2, 25, 'LLLLL')],
     isLoading: false,
     error: null,
     rawError: null,
@@ -110,17 +110,18 @@ describe('useStandingsViews', () => {
     });
   });
 
-  it('goals view exposes averages and percentages, sortable by over25', () => {
+  it('form view derives recent results and sorts by form points', () => {
     const { result } = setup();
-    act(() => result.current.setView('goals'));
-    expect(result.current.rows[0]).toMatchObject({ avgGoals: 3.1, over25Pct: 70 });
-
-    act(() => result.current.setSort('over25'));
-    expect(result.current.sortColumn).toBe('over25');
+    act(() => result.current.setView('form'));
+    expect(result.current.sortColumn).toBe('formPoints');
     expect(result.current.sortDirection).toBe('desc');
-    expect(result.current.rows[0]).toMatchObject({ teamId: '1' });
+    expect(result.current.rows[0]).toMatchObject({
+      teamId: '1',
+      formResults: ['W', 'W', 'D', 'L', 'W'],
+      formPoints: 10,
+    });
 
-    act(() => result.current.setSort('over25'));
+    act(() => result.current.setSort('formPoints'));
     expect(result.current.sortDirection).toBe('asc');
     expect(result.current.rows[0]).toMatchObject({ teamId: '2' });
   });

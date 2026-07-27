@@ -1,5 +1,5 @@
 // File: src/modules/leagues/standings/components/ViewModeToggle.tsx
-// Descrizione: Selettore viste classifica (Generale / Casa / Trasferta / Gol) a pill.
+// Descrizione: Selettore viste classifica (Generale / Casa / Trasferta / Forma) a pill.
 // Responsabilità: UI per la selezione della vista attiva.
 // Utilizzo: <ViewModeToggle view={view} onChange={setView} splitsReady={splitsReady} />
 
@@ -18,7 +18,7 @@ export interface ViewModeToggleProps {
   splitsReady?: boolean;
 }
 
-const VIEWS: StandingsView[] = ['general', 'home', 'away', 'goals'];
+const VIEWS: StandingsView[] = ['general', 'home', 'away', 'form'];
 
 export function ViewModeToggle({ view, onChange, splitsReady = true }: ViewModeToggleProps) {
   const theme = useAppTheme();
@@ -42,6 +42,7 @@ export function ViewModeToggle({ view, onChange, splitsReady = true }: ViewModeT
       },
       pill: {
         alignItems: 'center',
+        backgroundColor: theme.colors.transparent,
         borderColor: theme.colors.border,
         borderRadius: theme.radius.pill,
         borderWidth: 1,
@@ -50,7 +51,7 @@ export function ViewModeToggle({ view, onChange, splitsReady = true }: ViewModeT
         paddingVertical: theme.spacing.sm,
       },
       pillActive: {
-        backgroundColor: theme.colors.surfaceAlt ?? theme.colors.surface,
+        backgroundColor: theme.colors.transparent,
         borderColor: theme.colors.accent,
       },
       pillDisabled: { opacity: 0.5 },
@@ -69,8 +70,8 @@ export function ViewModeToggle({ view, onChange, splitsReady = true }: ViewModeT
         return st('view.home', 'Casa');
       case 'away':
         return st('view.away', 'Trasferta');
-      case 'goals':
-        return st('view.goals', 'Gol');
+      case 'form':
+        return st('view.form', 'Forma');
       case 'general':
       default:
         return st('view.general', 'Generale');
@@ -81,7 +82,7 @@ export function ViewModeToggle({ view, onChange, splitsReady = true }: ViewModeT
     <View style={styles.root} testID="standings.viewMode">
       {VIEWS.map((item) => {
         const isActive = view === item;
-        const needsSplits = item !== 'general';
+        const needsSplits = item === 'home' || item === 'away';
         const disabled = needsSplits && !splitsReady;
         return (
           <Pressable

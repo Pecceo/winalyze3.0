@@ -1,9 +1,10 @@
 // File: src/modules/leagues/standings/__tests__/StandingsTable.ui.spec.tsx
-// Descrizione: Test UI per StandingsTable (viste, sort, row press, legenda, percentuali gol).
+// Descrizione: Test UI per StandingsTable (viste, forma, sort, row press e legenda).
 
 import { ThemeProvider } from '@shopify/restyle';
 import { fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
+import { StyleSheet } from 'react-native';
 
 import { baseTheme } from '@/core/theme/theme';
 
@@ -22,6 +23,8 @@ const row = (over: Partial<StandingsViewRow> = {}): StandingsViewRow => ({
   officialPosition: 1,
   ruleTypeId: null,
   form: 'WWDLW',
+  formResults: ['W', 'W', 'D', 'L', 'W'],
+  formPoints: 10,
   played: 10,
   won: 8,
   draw: 1,
@@ -91,23 +94,30 @@ describe('StandingsTable UI', () => {
     expect(onRowPress).toHaveBeenCalledWith('1');
   });
 
-  it('renders goals view with percentages and no legend', () => {
-    const { getByText, queryByTestId, getByTestId } = renderWithTheme(
+  it('renders form view with transparent result chips and form points', () => {
+    const { getAllByTestId, getByText, queryByTestId, getByTestId } = renderWithTheme(
       <StandingsTable
         rows={rows}
-        view="goals"
-        sortColumn="position"
-        sortDirection="asc"
+        view="form"
+        sortColumn="formPoints"
+        sortDirection="desc"
         onSort={jest.fn()}
         onRowPress={jest.fn()}
       />,
     );
 
-    expect(getByText('70%')).toBeTruthy();
-    expect(getByText('3.1')).toBeTruthy();
+    expect(getByText('Ultime 5')).toBeTruthy();
+    expect(getByText('Pt5')).toBeTruthy();
     expect(queryByTestId('standings.legend')).toBeNull();
-    expect(getByTestId('sort-over25')).toBeTruthy();
-    expect(getByTestId('sort-btts')).toBeTruthy();
+    expect(getByTestId('standings.form.1')).toBeTruthy();
+    expect(getByTestId('sort-formPoints')).toBeTruthy();
+    expect(queryByTestId('sort-over25')).toBeNull();
+
+    getAllByTestId(/standings\.formResult\./).forEach((chip) => {
+      expect(StyleSheet.flatten(chip.props.style).backgroundColor).toBe(
+        baseTheme.colors.transparent,
+      );
+    });
   });
 
   it('renders venue view without form column', () => {

@@ -1,6 +1,6 @@
 // File: src/modules/leagues/standings/hooks/useStandingsViews.ts
-// Descrizione: Hook viste classifica: Generale (ufficiale) + Casa/Trasferta/Gol derivate
-//   dalle fixtures FT, con ordinamento per colonna nella vista attiva.
+// Descrizione: Hook viste classifica: Generale, Casa/Trasferta derivate dalle fixtures FT
+//   e Forma derivata dal dato ufficiale, con ordinamento per colonna nella vista attiva.
 // Responsabilità: Comporre useStandings + useSeasonFixtureStats in righe pronte per la tabella.
 // Utilizzo: const v = useStandingsViews(leagueId, seasonId);
 
@@ -12,11 +12,12 @@ import { track } from '@/src/core/analytics';
 import { fetchSeasonFixtureStats, type SeasonSplitsMap } from '../services/fetchSeasonFixtureStats';
 import { standingsKeys } from '../services/queryKeys';
 import type { Standing } from '../services/schemas';
+import { getFormSummary, type FormResult } from '../utils/formDots';
 import { resolveStandingPosition } from '../utils/position';
 
 import { useStandings } from './useStandings';
 
-export type StandingsView = 'general' | 'home' | 'away' | 'goals';
+export type StandingsView = 'general' | 'home' | 'away' | 'form';
 
 export type ViewSortColumn =
   | 'position'
@@ -28,6 +29,7 @@ export type ViewSortColumn =
   | 'goalsAgainst'
   | 'goalDifference'
   | 'points'
+  | 'formPoints'
   | 'avgGoals'
   | 'over25'
   | 'btts';
@@ -40,6 +42,8 @@ export type StandingsViewRow = {
   officialPosition: number;
   ruleTypeId: number | null;
   form: string | null;
+  formResults: FormResult[];
+  formPoints: number;
   played: number;
   won: number;
   draw: number;
@@ -76,6 +80,7 @@ function buildBaseRows(standings: Standing[], splits: SeasonSplitsMap): Standing
   return standings.map((item, index) => {
     const officialPosition = resolveStandingPosition(item, index);
     const split = splits[String(item.team_id)];
+    const formSummary = getFormSummary(item.form ?? null);
     return {
       teamId: item.team_id,
       name: item.team?.name ?? '',
@@ -84,6 +89,8 @@ function buildBaseRows(standings: Standing[], splits: SeasonSplitsMap): Standing
       officialPosition,
       ruleTypeId: item.standing_rule_type_id ?? null,
       form: item.form ?? null,
+      formResults: formSummary.results,
+      formPoints: formSummary.points,
       played: item.played,
       won: item.won,
       draw: item.draw,
@@ -147,6 +154,8 @@ function sortValue(row: StandingsViewRow, column: ViewSortColumn): number {
       return row.goalDifference;
     case 'points':
       return row.points;
+    case 'formPoints':
+      return row.formPoints;
     case 'avgGoals':
       return row.avgGoals;
     case 'over25':
@@ -169,8 +178,8 @@ export function useStandingsViews(leagueId: string, seasonId?: string | number |
 
   const setView = useCallback((next: StandingsView) => {
     setViewState(next);
-    setSortColumn('position');
-    setSortDirection('asc');
+    setSortColumn(next === 'form' ? 'formPoints' : 'position');
+    setSortDirection(next === 'form' ? 'desc' : 'asc');
     track('Leagues.Standings.View.Changed', { scope: SCOPE, view: next });
   }, []);
 

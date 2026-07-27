@@ -9,7 +9,8 @@
     "general": "Generale",
     "home": "Casa",
     "away": "Trasferta",
-    "goals": "Gol"
+    "goals": "Gol",
+    "form": "Forma"
   },
   "empty": "Nessun dato disponibile",
   "table": {
@@ -25,7 +26,9 @@
     "points": "Pt",
     "avgGoals": "Gol/P",
     "over25": "Ov 2.5",
-    "btts": "BTTS"
+    "btts": "BTTS",
+    "lastFive": "Ultime 5",
+    "formPoints": "Pt5"
   },
   "rules": {
     "promotion": "Promozione",

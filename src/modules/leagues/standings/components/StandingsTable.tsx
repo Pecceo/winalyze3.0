@@ -1,6 +1,6 @@
 // File: src/modules/leagues/standings/components/StandingsTable.tsx
 // Descrizione: Tabella classifica a card: barra zona colorata (vista Generale), header ordinabili,
-//   forma a 5 pallini, vista Gol con Over 2.5% / BTTS% a soglie colorate. Nessuno scroll orizzontale.
+//   e vista Forma con ultimi cinque risultati reali. Nessuno scroll orizzontale.
 // Responsabilità: Render della lista e gestione eventi UI via props.
 // Utilizzo: <StandingsTable rows={...} view={...} onSort={...} onRowPress={...} />
 
@@ -18,6 +18,7 @@ import { STANDING_RULES, getStandingRuleConfig } from '../constants/standingRule
 import type { StandingsView, StandingsViewRow, ViewSortColumn } from '../hooks/useStandingsViews';
 import { st } from '../i18n/register';
 import { formatGoalDifference } from '../utils/formatters';
+import type { FormResult } from '../utils/formDots';
 
 export interface StandingsTableProps {
   rows: StandingsViewRow[];
@@ -28,8 +29,10 @@ export interface StandingsTableProps {
   onRowPress: (teamId: string) => void;
 }
 
+type DisplayColumnKey = ViewSortColumn | 'formResults';
+
 type ColumnDef = {
-  key: ViewSortColumn;
+  key: DisplayColumnKey;
   label: string;
   width: number;
   sortable: boolean;
@@ -65,6 +68,9 @@ export function StandingsTable({
       headerLabel: TextStyle;
       headerRow: ViewStyle;
       headerSortContent: ViewStyle;
+      formResults: ViewStyle;
+      formResultChip: ViewStyle;
+      formResultText: TextStyle;
       legendDot: ViewStyle;
       legendItem: ViewStyle;
       legendRow: ViewStyle;
@@ -108,6 +114,25 @@ export function StandingsTable({
         alignItems: 'center',
         flexDirection: 'row',
         justifyContent: 'center',
+      },
+      formResults: {
+        alignItems: 'center',
+        flexDirection: 'row',
+        gap: 3,
+        justifyContent: 'center',
+      },
+      formResultChip: {
+        alignItems: 'center',
+        backgroundColor: theme.colors.transparent,
+        borderRadius: theme.radius.pill,
+        borderWidth: 1,
+        height: 18,
+        justifyContent: 'center',
+        width: 18,
+      },
+      formResultText: {
+        fontFamily: theme.fonts.bold,
+        fontSize: Math.max(8, theme.fontSizes.xs - 3),
       },
       legendDot: { borderRadius: 2, height: 8, width: 8 },
       legendItem: { alignItems: 'center', flexDirection: 'row', gap: theme.spacing.xs },
@@ -170,12 +195,20 @@ export function StandingsTable({
   }, [insets.bottom, theme]);
 
   const columns = useMemo<ColumnDef[]>(() => {
-    if (view === 'goals') {
+    if (view === 'form') {
       return [
-        { key: 'played', label: st('table.played', 'G'), width: COL.small, sortable: true },
-        { key: 'avgGoals', label: st('table.avgGoals', 'Gol/P'), width: COL.avg, sortable: true },
-        { key: 'over25', label: st('table.over25', 'Ov 2.5'), width: COL.pct, sortable: true },
-        { key: 'btts', label: st('table.btts', 'BTTS'), width: COL.pct, sortable: true },
+        {
+          key: 'formResults',
+          label: st('table.lastFive', 'Ultime 5'),
+          width: 112,
+          sortable: false,
+        },
+        {
+          key: 'formPoints',
+          label: st('table.formPoints', 'Pt5'),
+          width: 38,
+          sortable: true,
+        },
       ];
     }
     // Vista Generale: risultati e gol completi, in colonne compatte e senza scroll orizzontale.
@@ -228,7 +261,44 @@ export function StandingsTable({
   }, [rows, view]);
 
   const renderCellValue = (row: StandingsViewRow, column: ColumnDef) => {
+    const formResultLabel = (result: FormResult | undefined) => {
+      if (result === 'W') return st('table.won', 'V');
+      if (result === 'D') return st('table.draw', 'N');
+      if (result === 'L') return st('table.lost', 'P');
+      return '–';
+    };
+
     switch (column.key) {
+      case 'formResults':
+        return (
+          <View
+            style={[styles.formResults, { width: column.width }]}
+            testID={`standings.form.${row.teamId}`}
+          >
+            {Array.from({ length: 5 }, (_, index) => {
+              const result = row.formResults[index];
+              const color =
+                result === 'W'
+                  ? theme.colors.accent
+                  : result === 'D'
+                    ? theme.colors.warning
+                    : result === 'L'
+                      ? theme.colors.danger
+                      : theme.colors.border;
+              return (
+                <View
+                  key={`${row.teamId}-${index}`}
+                  style={[styles.formResultChip, { borderColor: color }]}
+                  testID={`standings.formResult.${row.teamId}.${index}`}
+                >
+                  <Text style={[styles.formResultText, { color }]}>{formResultLabel(result)}</Text>
+                </View>
+              );
+            })}
+          </View>
+        );
+      case 'formPoints':
+        return <Text style={[styles.points, { width: column.width }]}>{row.formPoints}</Text>;
       case 'played':
         return <Text style={[styles.cellSmall, { width: column.width }]}>{row.played}</Text>;
       case 'won':

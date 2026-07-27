@@ -9,23 +9,30 @@ import { rf } from '../i18n/register';
 
 type Props = {
   value: number;
+  maximumValue: number;
   onChange: (value: number) => void;
 };
 
 const MIN_MATCHES = 1;
-const MAX_MATCHES = 10;
 
-function clampMatches(value: number) {
-  return Math.min(MAX_MATCHES, Math.max(MIN_MATCHES, Math.round(value)));
+function clampMatches(value: number, maximumValue: number) {
+  return Math.min(maximumValue, Math.max(MIN_MATCHES, Math.round(value)));
 }
 
-export function MinimumMatchesFilter({ value, onChange }: Props) {
+export function MinimumMatchesFilter({ value, maximumValue, onChange }: Props) {
   const theme = useAppTheme();
-  const [liveValue, setLiveValue] = useState(value);
+  const safeMaximum = Math.max(MIN_MATCHES, Math.round(maximumValue));
+  const [liveValue, setLiveValue] = useState(() => clampMatches(value, safeMaximum));
 
   useEffect(() => {
-    setLiveValue(value);
-  }, [value]);
+    setLiveValue(clampMatches(value, safeMaximum));
+  }, [safeMaximum, value]);
+
+  useEffect(() => {
+    if (value > safeMaximum) {
+      onChange(safeMaximum);
+    }
+  }, [onChange, safeMaximum, value]);
 
   const styles = useMemo(() => {
     const next: {
@@ -73,15 +80,15 @@ export function MinimumMatchesFilter({ value, onChange }: Props) {
       <Slider
         accessibilityLabel={rf('filters.minimumMatches', 'Minimo partite giocate')}
         maximumTrackTintColor={theme.colors.border}
-        maximumValue={MAX_MATCHES}
+        maximumValue={safeMaximum}
         minimumTrackTintColor={theme.colors.accent}
         minimumValue={MIN_MATCHES}
         onSlidingComplete={(next) => {
-          const snapped = clampMatches(next);
+          const snapped = clampMatches(next, safeMaximum);
           setLiveValue(snapped);
           if (snapped !== value) onChange(snapped);
         }}
-        onValueChange={(next) => setLiveValue(clampMatches(next))}
+        onValueChange={(next) => setLiveValue(clampMatches(next, safeMaximum))}
         step={1}
         style={styles.slider}
         testID="referee.minimumMatches.slider"

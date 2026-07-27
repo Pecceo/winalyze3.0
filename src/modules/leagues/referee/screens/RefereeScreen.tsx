@@ -68,6 +68,10 @@ export function RefereeScreen({ leagueId, seasonId = null, leagueName }: Referee
     () => sortedReferees.filter((referee) => referee.matchesCount >= minimumMatches),
     [minimumMatches, sortedReferees],
   );
+  const maximumMatches = useMemo(
+    () => Math.max(1, ...sortedReferees.map((referee) => referee.matchesCount)),
+    [sortedReferees],
+  );
 
   const ui = StyleSheet.create({
     container: {
@@ -182,7 +186,11 @@ export function RefereeScreen({ leagueId, seasonId = null, leagueName }: Referee
           direction={sortDirection}
           onSelect={selectMetric}
         />
-        <MinimumMatchesFilter value={minimumMatches} onChange={setMinimumMatches} />
+        <MinimumMatchesFilter
+          value={minimumMatches}
+          maximumValue={maximumMatches}
+          onChange={setMinimumMatches}
+        />
         <LeagueAverageBand
           metric={activeMetricDef}
           averages={averages}

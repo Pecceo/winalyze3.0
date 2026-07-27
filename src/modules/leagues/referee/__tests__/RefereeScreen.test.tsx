@@ -43,10 +43,19 @@ const sample: Referee[] = [
   {
     id: 'r2',
     name: 'Bravo',
-    matchesCount: 10,
+    matchesCount: 17,
     avgFoulsPerMatch: 8,
     avgYellowCardsPerMatch: 2,
     avgRedCardsPerMatch: 0.1,
+    ...splitZero,
+  },
+  {
+    id: 'r3',
+    name: 'Charlie',
+    matchesCount: 17,
+    avgFoulsPerMatch: 7,
+    avgYellowCardsPerMatch: 1.8,
+    avgRedCardsPerMatch: 0.2,
     ...splitZero,
   },
 ];
@@ -65,6 +74,7 @@ describe('RefereeScreen', () => {
     resultsByReferee: {
       r1: { homeWinPct: 40, drawPct: 30, awayWinPct: 30 },
       r2: { homeWinPct: 50, drawPct: 20, awayWinPct: 30 },
+      r3: { homeWinPct: 45, drawPct: 25, awayWinPct: 30 },
     },
     resultsAverages: { homeWinPct: 45, drawPct: 25, awayWinPct: 30 },
     activeMetric: 'fouls' as const,
@@ -92,27 +102,34 @@ describe('RefereeScreen', () => {
     expect(mockUseReferees).toHaveBeenCalledWith('l1', 'discipline', 25646);
     expect(getByTestId('referee-ranking')).toBeTruthy();
     expect(getByTestId('referee-average-band')).toBeTruthy();
-    expect(getAllByTestId(/referee-row-/)).toHaveLength(2);
+    expect(getAllByTestId(/referee-row-/)).toHaveLength(3);
 
     fireEvent.press(getByTestId('league.referee.chip.yellow'));
     expect(mockSelectMetric).toHaveBeenCalledWith('yellow');
   });
 
-  it('filters only ranking rows by the selected minimum matches', () => {
-    const { getByTestId, getByText, queryByText } = renderWithTheme(
+  it('derives the maximum and filters inclusively at the selected minimum', () => {
+    const { getAllByTestId, getByTestId, getByText, queryByText } = renderWithTheme(
       <RefereeScreen leagueId="l1" seasonId={25646} />,
     );
 
+    const slider = getByTestId('referee.minimumMatches.slider');
+    expect(slider.props.maximumValue).toBe(17);
     expect(getByText('9.0')).toBeTruthy();
-    fireEvent(getByTestId('referee.minimumMatches.slider'), 'slidingComplete', 6);
+    fireEvent(slider, 'slidingComplete', 17);
 
     expect(queryByText('Alpha')).toBeNull();
     expect(getByText('Bravo')).toBeTruthy();
+    expect(getByText('Charlie')).toBeTruthy();
+    expect(getAllByTestId(/referee-row-/)).toHaveLength(2);
     expect(getByText('9.0')).toBeTruthy();
-    expect(getByTestId('referee.minimumMatches.value').props.children).toBe(6);
+    expect(getByTestId('referee.minimumMatches.value').props.children).toBe(17);
   });
 
-  it('keeps controls visible when no referee reaches the threshold', () => {
+  it('clamps the selected minimum when the season maximum decreases', () => {
+    const view = renderWithTheme(<RefereeScreen leagueId="l1" />);
+    fireEvent(view.getByTestId('referee.minimumMatches.slider'), 'slidingComplete', 17);
+
     mockUseReferees.mockReturnValue({
       ...baseState,
       sortedReferees: [
@@ -123,13 +140,15 @@ describe('RefereeScreen', () => {
         },
       ],
     });
-    const { getByTestId } = renderWithTheme(<RefereeScreen leagueId="l1" />);
+    view.rerender(
+      <ThemeProvider theme={baseTheme}>
+        <RefereeScreen leagueId="l1" />
+      </ThemeProvider>,
+    );
 
-    fireEvent(getByTestId('referee.minimumMatches.slider'), 'slidingComplete', 10);
-
-    expect(getByTestId('referee.minimumMatches')).toBeTruthy();
-    expect(getByTestId('referee-average-band')).toBeTruthy();
-    expect(getByTestId('referee.filtered-empty')).toBeTruthy();
+    expect(view.getByTestId('referee.minimumMatches.slider').props.maximumValue).toBe(9);
+    expect(view.getByTestId('referee.minimumMatches.value').props.children).toBe(9);
+    expect(view.getByText('Bravo')).toBeTruthy();
   });
 
   it('renderizza stato vuoto', async () => {

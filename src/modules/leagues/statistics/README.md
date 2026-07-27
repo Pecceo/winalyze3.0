@@ -17,6 +17,8 @@ Cosa offre, in breve:
 - UI modulare: `ViewModeToggle` (pill), `CategoryChips`, `Leaderboard` (podio + righe con barre),
   `LoadingState` + stati condivisi via `QueryState`. Banner errore parziale e regole
   min-presenze per le coppe mantenuti. Il vecchio flusso "Mostra Altro" + modal è stato rimosso.
+- Nel podio il logo usa il 72% del diametro del cerchio, così stemmi con poco margine interno non
+  toccano il bordo-medaglia.
 
 **Quando usarlo**
 

@@ -34,9 +34,13 @@ Orchestra i filtri e i risultati. Pannello filtri come `ListHeaderComponent` di 
 
 ### `components/`
 
-- `ResearchResultCard.tsx` — card candidato: header giocatore (avatar+nome+squadra) + badge pressione, ritardo hero (partite grande + "N min senza <evento>"), chip volume medio, righe prossima (CTA navigabile) / ultima (modale azioni) partita, bottone Stats stagione.
+- `ResearchResultCard.tsx` — card candidato: header giocatore + badge pressione, blocco leggibile
+  squadra attuale/precedente, ritardo stagionale, chip volume medio trasparente, righe
+  prossima/ultimo evento con avversaria e data, bottone Stats stagione.
 - `FilterSlider.tsx` — slider con snapping e feedback live.
-- `LastMatchActionsModal`, `ResearchPlayerMatchStatsModal`, `ResearchSeasonStatsModal` — modali di dettaglio (riusano `@/modules/player/statistics`).
+- `LastMatchActionsModal`, `ResearchPlayerMatchStatsModal`, `ResearchSeasonStatsModal` — modali
+  di dettaglio (riusano `@/modules/player/statistics`); il modal stagionale separa il backdrop
+  dalla card per lasciare lo scroll verticale alla tabella.
 
 ### `hooks/useResearchPlayers.ts`
 
@@ -44,7 +48,9 @@ Orchestra i filtri e i risultati. Pannello filtri come `ListHeaderComponent` di 
 
 ### `services/`
 
-- `queries.ts` — `searchResearchPlayers(filters)` → RPC `search_research_players`; `mapResearchRpcRows` valida (Zod), mappa e **deduplica per `player_id`** (le righe multiple sono stagioni diverse: si tiene quella con `category_avg` più alto), ordina per ritardo.
+- `queries.ts` — `searchResearchPlayers(filters)` → RPC `search_research_players`;
+  `mapResearchRpcRows` valida (Zod), mappa squadra attuale/precedente/storico e conserva la prima
+  riga canonica se il backend viola accidentalmente l'unicità per `player_id`.
 - `queryKeys.ts` — factory `researchKeys`.
 
 ### `utils/`
@@ -72,7 +78,10 @@ UI (ResearchScreen: categoria + posizione + slider → snapshot)
 → UI (FlatList di ResearchResultCard)
 ```
 
-Il `seasonId` (dalla stagione selezionata a livello lega) è passato alla RPC: determina quali dati del giocatore vengono restituiti (in assenza di stagione, il dedup client tiene la riga col volume più alto).
+Il `seasonId` è passato alla RPC e ogni giocatore viene aggregato sull'intera stagione selezionata:
+un trasferimento non azzera presenze, medie, minuti o serie senza evento. Il cambio stagione
+azzera lo snapshot della ricerca. La RPC restituisce una sola riga per giocatore, lo storico club
+e la squadra specifica dell'ultimo evento.
 
 ## 5) Convenzioni & comandi
 

@@ -4,7 +4,7 @@
 
 **Modulo:** `src/modules/leagues/standings`  
 **Scopo:** mostrare la **classifica** di una lega in **4 viste tematiche** — Generale, **Casa**,
-**Trasferta** e **Gol** (media gol/partita, Over 2.5%, BTTS%) — con righe card, **zone colorate**
+**Trasferta** e **Forma** (ultimi cinque esiti reali + punti forma) — con righe card, **zone colorate**
 a barra laterale + legenda, forma a 5 pallini, ordinamento per colonna e **prefetch** Team.
 
 Cosa offre, in breve:

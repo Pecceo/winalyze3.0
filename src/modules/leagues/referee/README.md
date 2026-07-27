@@ -28,6 +28,8 @@ Cosa offre, in breve:
 
 - **Pill vista**: Disciplina / Risultati (default Disciplina).
 - **Chip metrica**: Disciplina → Falli (default) / Gialli / Rossi; Risultati → Casa / Pareggio (default) / Trasferta. Il chip **ordina** il ranking in modo decrescente; un tap sul chip attivo **inverte** la direzione (freccia sul chip).
+- **Minimo partite**: slider da 1 al massimo realmente arbitrato nella stagione; il filtro è
+  inclusivo (`matchesCount >= minimo`) e si adatta se il massimo cambia.
 - **Banda media di lega** per la metrica attiva.
 - **Card arbitro**: rank, nome, partite, valore; barra con **marker della media** e riempimento colorato (sopra media = warning, sotto = success); **chip scarto % vs media**; in disciplina la riga **Casa/Trasf** dello split.
 
@@ -57,6 +59,7 @@ Orchestratore: feature gate, registrazione i18n, stato `viewMode`, guardia anti-
 
 - `ViewModeToggle.tsx` — pill Disciplina/Risultati.
 - `MetricChips.tsx` — chip metrica della vista; il chip attivo ordina e mostra la direzione (freccia).
+- `MinimumMatchesFilter.tsx` — slider con massimo derivato dai dati e clamp al cambio stagione.
 - `LeagueAverageBand.tsx` — banda con la media di lega per la metrica attiva.
 - `RefereeRanking.tsx` — `FlatList` di card: valore, barra vs baseline media, chip scarto % vs media, split casa/trasferta (disciplina). testID `referee-ranking`, righe `referee-row-${id}`.
 - `LoadingState.tsx` — skeleton.

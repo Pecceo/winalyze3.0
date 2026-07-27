@@ -177,6 +177,8 @@ Riferimento: `./hooks/usePlayerStatistics.ts`
 - `./hooks/usePlayerStatHighlights.ts`
   - Calcola le metriche in **Top 20** (per lega/stagione) via RPC `get_player_rank_facts`.
   - Ritorna `highlightedKeys: Set` (evidenza verde) **e** `highlightRanks: Map<key, number>` (posizione reale, usata per i badge `#N`).
+  - La RPC filtra la stagione esatta prima di espandere colonne tipizzate; non serializza più le
+    righe complete in JSON, evitando timeout e spill temporanei.
 
 Riferimento: `./hooks/usePlayerStatHighlights.ts`
 

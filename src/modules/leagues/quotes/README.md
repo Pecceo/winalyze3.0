@@ -32,6 +32,10 @@ La screen release usa solo tre card:
 
 Dopo la selezione del mercato, la screen rende le quote **normalizzate in outcome coerenti tra bookmaker** (vedi sotto) e una CTA di reset per cancellare la sessione locale.
 
+Quando la stagione è conclusa il flusso è terminale: vengono disabilitate le query di match,
+mercati e quote e viene mostrato soltanto il messaggio “Stagione conclusa”, senza card di
+selezione, reset o CTA di retry.
+
 ## Stato & persistenza
 
 `useQuotesFlow` gestisce il flusso a 3 card:

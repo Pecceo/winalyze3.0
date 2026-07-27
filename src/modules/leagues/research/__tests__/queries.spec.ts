@@ -50,9 +50,16 @@ const createRpcRow = (overrides: Record<string, unknown> = {}) => ({
   player_id: 1,
   player_name: 'P1',
   player_photo_url: null,
-  team_id: 100,
-  team_name: 'Team A',
-  team_logo_url: null,
+  team_id: 597,
+  team_name: 'Napoli',
+  team_logo_url: 'napoli-logo',
+  previous_team_id: 1123,
+  previous_team_name: 'Hellas Verona',
+  previous_team_logo_url: 'hellas-logo',
+  team_history: [
+    { id: 1123, name: 'Hellas Verona', logo_url: 'hellas-logo' },
+    { id: 597, name: 'Napoli', logo_url: 'napoli-logo' },
+  ],
   category_avg: 2.4,
   delay_matches: 2,
   delay_minutes: 170,
@@ -64,14 +71,16 @@ const createRpcRow = (overrides: Record<string, unknown> = {}) => ({
   last_away_team_id: 200,
   last_away_team_name: 'Team B',
   last_away_team_logo_url: 'logo-b',
+  last_player_team_id: 1123,
   next_fixture_id: 2000,
   next_fixture_date: '2025-04-01T18:30:00',
-  next_home_team_id: 100,
-  next_home_team_name: 'Team A',
-  next_home_team_logo_url: 'logo-a',
+  next_home_team_id: 597,
+  next_home_team_name: 'Napoli',
+  next_home_team_logo_url: 'napoli-logo',
   next_away_team_id: 201,
   next_away_team_name: 'Team C',
   next_away_team_logo_url: 'logo-c',
+  next_player_team_id: 597,
   ...overrides,
 });
 
@@ -85,7 +94,13 @@ describe('mapResearchRpcRows', () => {
       player: {
         id: 1,
         name: 'P1',
-        team: { id: 100, name: 'Team A' },
+        team: { id: 597, name: 'Napoli' },
+        currentTeam: { id: 597, name: 'Napoli' },
+        previousTeam: { id: 1123, name: 'Hellas Verona' },
+        teamHistory: [
+          { id: 1123, name: 'Hellas Verona' },
+          { id: 597, name: 'Napoli' },
+        ],
       },
       categoryAverage: 2.4,
       delayMatches: 2,
@@ -95,14 +110,16 @@ describe('mapResearchRpcRows', () => {
         date: '01-01-2025 - 20:45',
         home: { id: 100, name: 'Team A', logoUrl: 'logo-a' },
         away: { id: 200, name: 'Team B', logoUrl: 'logo-b' },
+        playerTeamId: 1123,
       },
       nextMatch: {
         id: 2000,
         date: '01-04-2025 - 18:30',
+        playerTeamId: 597,
       },
     });
     expect(results[0]?.player.photoUrl).toContain('api.dicebear.com');
-    expect(results[0]?.player.team?.logoUrl).toContain('api.dicebear.com');
+    expect(results[0]?.player.team?.logoUrl).toBe('napoli-logo');
   });
 
   it('sorts results by delay minutes and matches as a client-side safety net', () => {
@@ -115,8 +132,7 @@ describe('mapResearchRpcRows', () => {
     expect(results.map((row) => row.id)).toEqual(['2', '3', '1']);
   });
 
-  it('deduplicates repeated player ids keeping the highest category average', () => {
-    // Righe multiple per lo stesso giocatore = stagioni diverse: teniamo quella col volume più alto.
+  it('keeps the first canonical row when the RPC repeats a player id', () => {
     const results = mapResearchRpcRows([
       createRpcRow({ player_id: 7, category_avg: 1.0, delay_minutes: 500, delay_matches: 5 }),
       createRpcRow({ player_id: 7, category_avg: 1.8, delay_minutes: 500, delay_matches: 5 }),
@@ -124,7 +140,7 @@ describe('mapResearchRpcRows', () => {
     ]);
 
     expect(results).toHaveLength(2);
-    expect(results.find((row) => row.id === '7')?.categoryAverage).toBe(1.8);
+    expect(results.find((row) => row.id === '7')?.categoryAverage).toBe(1);
   });
 
   it('rejects invalid RPC payloads explicitly', () => {

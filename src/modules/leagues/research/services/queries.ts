@@ -33,6 +33,12 @@ export class ResearchPlayersError extends Error {
 const makeDicebear = (seed: string): string =>
   `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(seed)}`;
 
+const ResearchTeamHistoryRowSchema = z.object({
+  id: z.number().int(),
+  name: z.string().nullable(),
+  logo_url: z.string().nullable(),
+});
+
 const ResearchRpcRowSchema = z.object({
   player_id: z.number().int(),
   player_name: z.string().nullable(),
@@ -40,6 +46,10 @@ const ResearchRpcRowSchema = z.object({
   team_id: z.number().int().nullable(),
   team_name: z.string().nullable(),
   team_logo_url: z.string().nullable(),
+  previous_team_id: z.number().int().nullable().optional(),
+  previous_team_name: z.string().nullable().optional(),
+  previous_team_logo_url: z.string().nullable().optional(),
+  team_history: z.array(ResearchTeamHistoryRowSchema).optional().default([]),
   category_avg: z.coerce.number().nullable().optional(),
   delay_matches: z.number().int().nonnegative(),
   delay_minutes: z.number().int().nonnegative(),
@@ -51,6 +61,7 @@ const ResearchRpcRowSchema = z.object({
   last_away_team_id: z.number().int().nullable(),
   last_away_team_name: z.string().nullable(),
   last_away_team_logo_url: z.string().nullable(),
+  last_player_team_id: z.number().int().nullable().optional(),
   next_fixture_id: z.number().int().nullable(),
   next_fixture_date: z.string().nullable(),
   next_home_team_id: z.number().int().nullable(),
@@ -59,6 +70,7 @@ const ResearchRpcRowSchema = z.object({
   next_away_team_id: z.number().int().nullable(),
   next_away_team_name: z.string().nullable(),
   next_away_team_logo_url: z.string().nullable(),
+  next_player_team_id: z.number().int().nullable().optional(),
 });
 
 const ResearchRpcRowsSchema = z.array(ResearchRpcRowSchema);
@@ -116,6 +128,7 @@ function toMatch(
   awayId: number | null,
   awayName: string | null,
   awayLogoUrl: string | null,
+  playerTeamId: number | null,
 ) {
   if (fixtureId === null || fixtureId === undefined) return null;
 
@@ -124,6 +137,7 @@ function toMatch(
     date: formatMatchDate(date),
     home: toTeam(homeId, homeName, homeLogoUrl),
     away: toTeam(awayId, awayName, awayLogoUrl),
+    playerTeamId,
   };
 }
 
@@ -140,7 +154,18 @@ export function mapResearchRpcRows(rows: unknown[]): ResearchResult[] {
 
   const mapped: ResearchResult[] = parsed.data.map((row: ResearchRpcRow) => {
     const playerName = row.player_name ?? 'Unknown';
-    const team = toTeam(row.team_id, row.team_name, row.team_logo_url);
+    const currentTeam = toTeam(row.team_id, row.team_name, row.team_logo_url);
+    const previousTeam = toTeam(
+      row.previous_team_id ?? null,
+      row.previous_team_name ?? null,
+      row.previous_team_logo_url ?? null,
+    );
+    const teamHistory = row.team_history
+      .map((team) => toTeam(team.id, team.name, team.logo_url))
+      .filter((team): team is ResearchTeam => team !== null);
+    if (teamHistory.length === 0 && currentTeam) {
+      teamHistory.push(currentTeam);
+    }
 
     return {
       id: String(row.player_id),
@@ -148,7 +173,10 @@ export function mapResearchRpcRows(rows: unknown[]): ResearchResult[] {
         id: row.player_id,
         name: playerName,
         photoUrl: row.player_photo_url ?? makeDicebear(playerName),
-        team,
+        team: currentTeam,
+        currentTeam,
+        previousTeam,
+        teamHistory,
       },
       categoryAverage: row.category_avg ?? null,
       delayMatches: row.delay_matches,
@@ -162,6 +190,7 @@ export function mapResearchRpcRows(rows: unknown[]): ResearchResult[] {
         row.last_away_team_id,
         row.last_away_team_name,
         row.last_away_team_logo_url,
+        row.last_player_team_id ?? null,
       ),
       nextMatch: toMatch(
         row.next_fixture_id,
@@ -172,21 +201,20 @@ export function mapResearchRpcRows(rows: unknown[]): ResearchResult[] {
         row.next_away_team_id,
         row.next_away_team_name,
         row.next_away_team_logo_url,
+        row.next_player_team_id ?? null,
       ),
     };
   });
 
-  // Dedup per giocatore: le righe multiple sono stagioni diverse; teniamo quella col
-  // volume (category_avg) più alto. Lo scoping per stagione è già gestito dalla RPC.
+  // La RPC canonica restituisce una riga stagionale per giocatore. Manteniamo una
+  // guardia client per evitare chiavi duplicate se il contratto remoto dovesse regredire.
   const byPlayer = new Map<number, ResearchResult>();
   for (const item of mapped) {
-    const existing = byPlayer.get(item.player.id);
-    if (
-      !existing ||
-      (item.categoryAverage ?? -Infinity) > (existing.categoryAverage ?? -Infinity)
-    ) {
-      byPlayer.set(item.player.id, item);
+    if (byPlayer.has(item.player.id)) {
+      logger.warn(`[${SCOPE}] duplicate canonical player row`, { playerId: item.player.id });
+      continue;
     }
+    byPlayer.set(item.player.id, item);
   }
 
   return [...byPlayer.values()].sort((a, b) => {

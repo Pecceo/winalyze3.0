@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react-native';
 import React, { createElement } from 'react';
@@ -117,5 +120,23 @@ describe('usePlayerStatHighlights', () => {
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(result.current.highlightedKeys.size).toBe(0);
+  });
+});
+
+describe('player rank facts typed-metric migration', () => {
+  it('filters the selected season before expanding typed metric columns', () => {
+    const sql = readFileSync(
+      join(process.cwd(), 'supabase/migrations/20260727193000_player_rank_facts_typed_metrics.sql'),
+      'utf8',
+    );
+
+    expect(sql).toContain('cross join lateral');
+    expect(sql).toContain('stats.league_id = $1');
+    expect(sql).toContain('stats.season_id = $2');
+    expect(sql).not.toContain('to_jsonb');
+    expect(sql).not.toContain('metric_scope');
+    expect(sql).toContain("('passes_avg', stats.passes_avg");
+    expect(sql).toContain("('passes_per90', stats.passes_per90");
+    expect(sql).toContain('grant execute on function public.get_player_rank_facts');
   });
 });

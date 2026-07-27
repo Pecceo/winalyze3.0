@@ -64,10 +64,8 @@ export function ResearchSeasonStatsModal({
   const styles = useMemo(
     () => ({
       backdrop: {
-        alignItems: 'center' as const,
         backgroundColor: withAlpha(theme.colors.black, 0.35),
         bottom: 0,
-        justifyContent: 'center' as const,
         left: 0,
         position: 'absolute' as const,
         right: 0,
@@ -79,6 +77,11 @@ export function ResearchSeasonStatsModal({
         position: 'absolute' as const,
         right: 0,
         top: 0,
+      },
+      layer: {
+        alignItems: 'center' as const,
+        flex: 1,
+        justifyContent: 'center' as const,
       },
       card: {
         backgroundColor: withAlpha(theme.colors.black, 0.78),
@@ -125,19 +128,16 @@ export function ResearchSeasonStatsModal({
   );
 
   return (
-    <Modal transparent animationType="fade" visible>
-      <Pressable
-        accessibilityRole="button"
-        onPress={onClose}
-        style={styles.backdrop}
-        testID="league.research.seasonStats.backdrop"
-      >
-        <BlurView intensity={25} tint="dark" style={styles.blur} />
+    <Modal transparent animationType="fade" visible onRequestClose={onClose}>
+      <View style={styles.layer} testID="league.research.seasonStats.layer">
+        <BlurView intensity={25} pointerEvents="none" tint="dark" style={styles.blur} />
         <Pressable
-          onPress={() => undefined}
-          style={styles.card}
-          testID="league.research.seasonStats.modal"
-        >
+          accessibilityRole="button"
+          onPress={onClose}
+          style={styles.backdrop}
+          testID="league.research.seasonStats.backdropPress"
+        />
+        <View style={styles.card} testID="league.research.seasonStats.modal">
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={lr('actions.close', 'Chiudi')}
@@ -163,6 +163,7 @@ export function ResearchSeasonStatsModal({
             <ScrollView
               style={styles.scroll}
               contentContainerStyle={styles.content}
+              nestedScrollEnabled
               showsVerticalScrollIndicator={false}
               testID="league.research.seasonStats.content"
             >
@@ -183,8 +184,8 @@ export function ResearchSeasonStatsModal({
               />
             </View>
           )}
-        </Pressable>
-      </Pressable>
+        </View>
+      </View>
     </Modal>
   );
 }

@@ -307,7 +307,7 @@ describe('ResearchScreen', () => {
         }) as unknown as ReturnType<typeof useResearchPlayers>,
     );
 
-    const { getByText, getByTestId } = renderWithTheme(
+    const { getByText, getByTestId, queryByTestId } = renderWithTheme(
       <ResearchScreen leagueId="99" seasonId={2025} />,
     );
 
@@ -320,7 +320,15 @@ describe('ResearchScreen', () => {
 
     fireEvent.press(getByTestId('league.research.seasonStats.1'));
 
-    expect(getByTestId('league.research.seasonStats.modal')).toBeTruthy();
+    const modal = getByTestId('league.research.seasonStats.modal');
+    const layer = getByTestId('league.research.seasonStats.layer');
+    const backdropPress = getByTestId('league.research.seasonStats.backdropPress');
+    const content = getByTestId('league.research.seasonStats.content');
+
+    expect(modal).toBeTruthy();
+    expect(layer).toBeTruthy();
+    expect(backdropPress).toBeTruthy();
+    expect(content.props.nestedScrollEnabled).toBe(true);
     expect(getByText('Statistiche stagionali - Player A')).toBeTruthy();
     expect(getByText('Season stats loaded')).toBeTruthy();
     expect(mockUsePlayerStatistics).toHaveBeenCalledWith(
@@ -330,6 +338,9 @@ describe('ResearchScreen', () => {
         mode: 'single',
       }),
     );
+
+    fireEvent.press(backdropPress);
+    expect(queryByTestId('league.research.seasonStats.modal')).toBeNull();
   });
 
   it('renders repeated player ids without duplicate row key warnings', async () => {

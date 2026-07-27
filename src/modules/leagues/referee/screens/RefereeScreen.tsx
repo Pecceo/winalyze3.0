@@ -19,6 +19,7 @@ import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 import { LeagueAverageBand } from '../components/LeagueAverageBand';
 import { LoadingState } from '../components/LoadingState';
 import { MetricChips } from '../components/MetricChips';
+import { MinimumMatchesFilter } from '../components/MinimumMatchesFilter';
 import { RefereeRanking } from '../components/RefereeRanking';
 import { ViewModeToggle } from '../components/ViewModeToggle';
 import { useReferees } from '../hooks/useReferees';
@@ -40,6 +41,7 @@ export function RefereeScreen({ leagueId, seasonId = null, leagueName }: Referee
   const theme = useAppTheme();
   registerRefereeI18n();
   const [viewMode, setViewMode] = useState<RefereeViewMode>('discipline');
+  const [minimumMatches, setMinimumMatches] = useState(1);
   const enabled = isLeaguesOfficialsEnabled();
   const {
     sortedReferees,
@@ -62,6 +64,10 @@ export function RefereeScreen({ leagueId, seasonId = null, leagueName }: Referee
     ? activeMetric
     : DEFAULT_METRIC_BY_VIEW[viewMode];
   const activeMetricDef = useMemo(() => getRefereeMetric(activeKey), [activeKey]);
+  const visibleReferees = useMemo(
+    () => sortedReferees.filter((referee) => referee.matchesCount >= minimumMatches),
+    [minimumMatches, sortedReferees],
+  );
 
   const ui = StyleSheet.create({
     container: {
@@ -176,22 +182,34 @@ export function RefereeScreen({ leagueId, seasonId = null, leagueName }: Referee
           direction={sortDirection}
           onSelect={selectMetric}
         />
+        <MinimumMatchesFilter value={minimumMatches} onChange={setMinimumMatches} />
         <LeagueAverageBand
           metric={activeMetricDef}
           averages={averages}
           resultsAverages={resultsAverages}
           leagueName={leagueName ?? null}
         />
-        <RefereeRanking
-          referees={sortedReferees}
-          metric={activeMetricDef}
-          view={viewMode}
-          averages={averages}
-          resultsAverages={resultsAverages}
-          resultsByReferee={resultsByReferee}
-          refreshing={isRefreshing}
-          onRefresh={refetch}
-        />
+        {visibleReferees.length ? (
+          <RefereeRanking
+            referees={visibleReferees}
+            metric={activeMetricDef}
+            view={viewMode}
+            averages={averages}
+            resultsAverages={resultsAverages}
+            resultsByReferee={resultsByReferee}
+            refreshing={isRefreshing}
+            onRefresh={refetch}
+          />
+        ) : (
+          <AppEmptyState
+            subtitle={rf(
+              'filters.emptySubtitle',
+              'Riduci il minimo di partite per vedere altri arbitri.',
+            )}
+            testID="referee.filtered-empty"
+            title={rf('filters.emptyTitle', 'Nessun arbitro raggiunge il minimo selezionato')}
+          />
+        )}
       </View>
     </QueryState>
   );

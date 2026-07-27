@@ -27,6 +27,11 @@
   "averages": {
     "leaguePrefix": "Ø"
   },
+  "filters": {
+    "minimumMatches": "Mindestanzahl gespielter Spiele",
+    "emptyTitle": "Kein Schiedsrichter erreicht das gewählte Minimum",
+    "emptySubtitle": "Reduziere die Mindestanzahl, um weitere Schiedsrichter zu sehen."
+  },
   "vsAvg": {
     "equal": "im Schnitt",
     "suffix": "vs Ø"

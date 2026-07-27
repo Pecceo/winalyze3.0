@@ -31,10 +31,9 @@ export function LeagueAverageBand({ metric, averages, resultsAverages, leagueNam
     } = {
       band: {
         alignItems: 'center',
-        backgroundColor: theme.colors.surfaceAlt,
-        borderColor: theme.colors.border,
+        backgroundColor: theme.colors.transparent,
         borderRadius: theme.borderRadii.md,
-        borderWidth: 1,
+        borderWidth: 0,
         flexDirection: 'row',
         justifyContent: 'space-between',
         marginBottom: theme.spacing.md,

@@ -27,6 +27,11 @@
   "averages": {
     "leaguePrefix": "Media"
   },
+  "filters": {
+    "minimumMatches": "Minimo partite giocate",
+    "emptyTitle": "Nessun arbitro raggiunge il minimo selezionato",
+    "emptySubtitle": "Riduci il minimo di partite per vedere altri arbitri."
+  },
   "vsAvg": {
     "equal": "in media",
     "suffix": "vs media"

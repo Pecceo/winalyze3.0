@@ -97,10 +97,9 @@ export function RefereeRanking({
         width: 2,
       },
       card: {
-        backgroundColor: theme.colors.surface,
-        borderColor: theme.colors.border,
+        backgroundColor: theme.colors.transparent,
         borderRadius: theme.borderRadii.lg,
-        borderWidth: 1,
+        borderWidth: 0,
         marginBottom: theme.spacing.sm,
         paddingHorizontal: theme.spacing.md,
         paddingVertical: theme.spacing.sm + 2,

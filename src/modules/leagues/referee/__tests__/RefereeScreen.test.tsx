@@ -98,6 +98,40 @@ describe('RefereeScreen', () => {
     expect(mockSelectMetric).toHaveBeenCalledWith('yellow');
   });
 
+  it('filters only ranking rows by the selected minimum matches', () => {
+    const { getByTestId, getByText, queryByText } = renderWithTheme(
+      <RefereeScreen leagueId="l1" seasonId={25646} />,
+    );
+
+    expect(getByText('9.0')).toBeTruthy();
+    fireEvent(getByTestId('referee.minimumMatches.slider'), 'slidingComplete', 6);
+
+    expect(queryByText('Alpha')).toBeNull();
+    expect(getByText('Bravo')).toBeTruthy();
+    expect(getByText('9.0')).toBeTruthy();
+    expect(getByTestId('referee.minimumMatches.value').props.children).toBe(6);
+  });
+
+  it('keeps controls visible when no referee reaches the threshold', () => {
+    mockUseReferees.mockReturnValue({
+      ...baseState,
+      sortedReferees: [
+        sample[0]!,
+        {
+          ...sample[1]!,
+          matchesCount: 9,
+        },
+      ],
+    });
+    const { getByTestId } = renderWithTheme(<RefereeScreen leagueId="l1" />);
+
+    fireEvent(getByTestId('referee.minimumMatches.slider'), 'slidingComplete', 10);
+
+    expect(getByTestId('referee.minimumMatches')).toBeTruthy();
+    expect(getByTestId('referee-average-band')).toBeTruthy();
+    expect(getByTestId('referee.filtered-empty')).toBeTruthy();
+  });
+
   it('renderizza stato vuoto', async () => {
     mockUseReferees.mockReturnValue({ ...baseState, sortedReferees: [] });
     const { findByTestId } = renderWithTheme(<RefereeScreen leagueId="l1" />);

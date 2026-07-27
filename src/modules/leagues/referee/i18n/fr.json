@@ -27,6 +27,11 @@
   "averages": {
     "leaguePrefix": "Moyenne"
   },
+  "filters": {
+    "minimumMatches": "Nombre minimum de matchs joués",
+    "emptyTitle": "Aucun arbitre n’atteint le minimum sélectionné",
+    "emptySubtitle": "Réduisez le minimum de matchs pour voir plus d’arbitres."
+  },
   "vsAvg": {
     "equal": "dans la moyenne",
     "suffix": "vs moyenne"

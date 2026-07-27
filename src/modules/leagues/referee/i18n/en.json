@@ -27,6 +27,11 @@
   "averages": {
     "leaguePrefix": "Avg"
   },
+  "filters": {
+    "minimumMatches": "Minimum matches played",
+    "emptyTitle": "No referee meets the selected minimum",
+    "emptySubtitle": "Lower the match minimum to see more referees."
+  },
   "vsAvg": {
     "equal": "average",
     "suffix": "vs avg"

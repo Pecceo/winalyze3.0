@@ -4,6 +4,7 @@
 import { ThemeProvider } from '@shopify/restyle';
 import { fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
+import { StyleSheet } from 'react-native';
 
 import { baseTheme } from '@/core/theme/theme';
 
@@ -87,6 +88,10 @@ describe('componenti ranking arbitri', () => {
       />,
     );
     expect(getByTestId('referee-average-band')).toBeTruthy();
+    expect(StyleSheet.flatten(getByTestId('referee-average-band').props.style)).toMatchObject({
+      backgroundColor: baseTheme.colors.transparent,
+      borderWidth: 0,
+    });
     expect(getByText(/Serie A/)).toBeTruthy();
     expect(getByText('10.0')).toBeTruthy();
   });
@@ -104,6 +109,10 @@ describe('componenti ranking arbitri', () => {
     );
     expect(getByTestId('referee-ranking')).toBeTruthy();
     expect(getAllByTestId(/referee-row-/)).toHaveLength(2);
+    expect(StyleSheet.flatten(getByTestId('referee-row-r1').props.style)).toMatchObject({
+      backgroundColor: baseTheme.colors.transparent,
+      borderWidth: 0,
+    });
     expect(getByText('12.0')).toBeTruthy(); // Alice fouls
     expect(getByText('Alice')).toBeTruthy();
   });

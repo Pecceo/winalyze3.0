@@ -1,7 +1,7 @@
 // File: src/modules/homepage/account/components/ProfileHeaderCard.tsx
-// Descrizione: Header profilo "hero": avatar + nome + email + badge piano + riga data di nascita tappabile.
+// Descrizione: Header profilo "hero": avatar + nome + email + riga data di nascita tappabile.
 
-import { CalendarDays, ChevronRight, Crown } from 'lucide-react-native';
+import { CalendarDays, ChevronRight } from 'lucide-react-native';
 import React, { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import type { TextStyle, ViewStyle } from 'react-native';
@@ -10,12 +10,10 @@ import { Surface, TouchableRipple } from 'react-native-paper';
 import { Text, useAppTheme } from '@/core/theme';
 
 import { COPY } from '../constants';
-import { withAlpha } from '../utils/color';
 
 type Props = {
   email?: string | null;
   username?: string | null;
-  planName?: string | null;
   birthDate?: string | null;
   onEditBirthDate?: () => void;
 };
@@ -27,13 +25,7 @@ function formatBirthDate(value?: string | null): string | null {
   return `${match[3]}/${match[2]}/${match[1]}`;
 }
 
-export function ProfileHeaderCard({
-  email,
-  username,
-  planName,
-  birthDate,
-  onEditBirthDate,
-}: Props) {
+export function ProfileHeaderCard({ email, username, birthDate, onEditBirthDate }: Props) {
   const theme = useAppTheme();
   const displayName = username ?? COPY.userUnknownName;
   const initial = displayName.trim().charAt(0).toUpperCase() || '?';
@@ -53,8 +45,6 @@ export function ProfileHeaderCard({
       email: TextStyle;
       info: ViewStyle;
       name: TextStyle;
-      planBadge: ViewStyle;
-      planText: TextStyle;
       row: ViewStyle;
     } = {
       avatar: {
@@ -105,22 +95,6 @@ export function ProfileHeaderCard({
         fontFamily: theme.fonts.bold,
         fontSize: theme.fontSizes.lg,
       },
-      planBadge: {
-        alignItems: 'center',
-        alignSelf: 'flex-start',
-        backgroundColor: withAlpha(theme.colors.accent, 0.18),
-        borderRadius: theme.radius.pill,
-        flexDirection: 'row',
-        gap: theme.spacing.xs,
-        marginTop: theme.spacing.sm,
-        paddingHorizontal: theme.spacing.sm,
-        paddingVertical: 2,
-      },
-      planText: {
-        color: theme.colors.accent,
-        fontFamily: theme.fonts.bold,
-        fontSize: theme.fontSizes.xs,
-      },
       row: { alignItems: 'center', flexDirection: 'row', gap: theme.spacing.md },
     };
 
@@ -141,12 +115,6 @@ export function ProfileHeaderCard({
             <Text style={styles.email} numberOfLines={1}>
               {email}
             </Text>
-          ) : null}
-          {planName ? (
-            <View style={styles.planBadge}>
-              <Crown size={Math.round(theme.fontSizes.xs)} color={theme.colors.accent} />
-              <Text style={styles.planText}>{planName}</Text>
-            </View>
           ) : null}
         </View>
       </View>

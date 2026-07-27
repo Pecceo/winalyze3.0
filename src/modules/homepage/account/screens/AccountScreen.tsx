@@ -36,7 +36,6 @@ import { COPY } from '@/modules/homepage/account/constants';
 import { registerHomepageAccountI18n } from '@/modules/homepage/account/i18n/register';
 import { useCountryFlagsQuery } from '@/modules/homepage/account/services/countries';
 import { useUpdateProfile } from '@/modules/homepage/account/services/mutations';
-import { usePlanName } from '@/modules/homepage/account/services/plans';
 import { useLogout, useProfileQuery } from '@/modules/homepage/account/services/queries';
 import { mapErrorToUserMessage } from '@/modules/homepage/account/utils/mapErrorToUserMessage';
 import { showToast } from '@/modules/homepage/account/utils/toast';
@@ -58,9 +57,6 @@ export function AccountScreen(): React.JSX.Element {
   const logout = useLogout();
   const flagsQuery = useCountryFlagsQuery();
   const updateProfile = useUpdateProfile();
-  const planQuery = usePlanName(profile.data?.planId);
-  const planName =
-    planQuery.data?.name ?? (profile.data?.planId ? COPY.planUnknown : COPY.planFreeLabel);
   const [showEmail, setShowEmail] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showBackup, setShowBackup] = useState(false);
@@ -365,7 +361,6 @@ export function AccountScreen(): React.JSX.Element {
           <ProfileHeaderCard
             email={profile.data?.email}
             username={profile.data?.username}
-            planName={planName}
             birthDate={profile.data?.birthDate}
             onEditBirthDate={() => setShowBirthDate(true)}
           />

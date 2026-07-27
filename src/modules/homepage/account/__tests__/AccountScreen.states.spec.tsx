@@ -7,6 +7,8 @@ import * as Queries from '@/modules/homepage/account/services/queries';
 import { COPY } from '../constants';
 import { AccountScreen } from '../screens/AccountScreen';
 
+const mockUsePlanName = jest.fn(() => ({ data: { name: 'Premium' } }));
+
 jest.mock('@/core/analytics', () => ({ track: jest.fn() }));
 jest.mock('expo-router', () => ({
   useFocusEffect: (callback: () => void | (() => void)) => {
@@ -58,12 +60,18 @@ jest.mock('@/core/theme', () => {
     radius: {
       md: 12,
       lg: 16,
+      pill: 999,
     },
     fontSizes: {
+      xs: 10,
       sm: 12,
       md: 14,
       lg: 18,
       xl: 20,
+    },
+    fonts: {
+      bold: 'System',
+      semibold: 'System',
     },
   };
   return {
@@ -84,6 +92,22 @@ jest.mock('@/modules/homepage/account/services/queries', () => ({
   useProfileQuery: jest.fn(),
   useLogout: () => ({ mutateAsync: jest.fn() }),
 }));
+jest.mock('@/modules/homepage/account/services/plans', () => ({
+  usePlanName: (...args: unknown[]) => mockUsePlanName(...args),
+}));
+jest.mock('../components/AccountMenu', () => ({
+  AccountMenu: () => null,
+  useAccountMenuItems: () => [],
+}));
+jest.mock('../components/BackupCodesModal', () => ({ BackupCodesModal: () => null }));
+jest.mock('../components/BiometricAccessCard', () => ({ BiometricAccessCard: () => null }));
+jest.mock('../components/BirthDateModal', () => ({ BirthDateModal: () => null }));
+jest.mock('../components/ChangeEmailModal', () => ({ ChangeEmailModal: () => null }));
+jest.mock('../components/ChangePasswordModal', () => ({ ChangePasswordModal: () => null }));
+jest.mock('../components/DeleteAccountModal', () => ({ DeleteAccountModal: () => null }));
+jest.mock('../components/LanguageCard', () => ({ LanguageCard: () => null }));
+jest.mock('../components/LegalLinksCard', () => ({ LegalLinksCard: () => null }));
+jest.mock('../components/ThemeToggleCard', () => ({ ThemeToggleCard: () => null }));
 jest.mock('../services/countries', () => ({
   useCountryFlagsQuery: () => ({
     data: [],
@@ -127,6 +151,34 @@ jest.mock('../services/mutations', () => ({
   }),
 }));
 describe('AccountScreen - UI states', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('does not load or render a subscription plan', () => {
+    (Queries.useProfileQuery as unknown as jest.Mock).mockReturnValue({
+      data: {
+        birthDate: null,
+        email: 'utente@example.com',
+        planId: 7,
+        username: 'utente',
+      },
+      error: null,
+      isError: false,
+      isLoading: false,
+      refetch: jest.fn(),
+    });
+    const qc = new QueryClient();
+    const { queryByText } = render(
+      <QueryClientProvider client={qc}>
+        <AccountScreen />
+      </QueryClientProvider>,
+    );
+
+    expect(queryByText('Premium')).toBeNull();
+    expect(mockUsePlanName).not.toHaveBeenCalled();
+  });
+
   it('renders LoadingState when profile is loading', async () => {
     (Queries.useProfileQuery as unknown as jest.Mock).mockReturnValue({ isLoading: true });
     const qc = new QueryClient();

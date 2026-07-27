@@ -20,7 +20,6 @@ import { isHttpUrl } from '@/src/shared/utils/url';
 
 import { useLeagueContext } from './LeagueContext';
 
-const LEAGUE_LOGO_BG = 'rgba(255, 255, 255, 0.94)';
 const MODAL_BACKDROP = 'rgba(0, 0, 0, 0.58)';
 
 const normalizeHexColor = (value?: string | null): string | undefined => {
@@ -176,7 +175,7 @@ export function LeagueHeader() {
     logo: { height: logoSize - 12, width: logoSize - 12 },
     logoWrap: {
       alignItems: 'center',
-      backgroundColor: LEAGUE_LOGO_BG,
+      backgroundColor: theme.colors.transparent,
       borderRadius: theme.radius.lg,
       height: logoSize,
       justifyContent: 'center',
@@ -320,12 +319,7 @@ export function LeagueHeader() {
       });
   const progressDetailParts: string[] = [];
   if (showProgress) {
-    progressDetailParts.push(
-      ld('header.matches', '{{played}}/{{total}} partite', {
-        played: String(playedMatches),
-        total: String(totalMatches),
-      }),
-    );
+    progressDetailParts.push(`${Math.round(progressRatio * 100)}%`);
     if (!seasonEnded && endShort) {
       progressDetailParts.push(ld('header.endsOn', 'fine {{date}}', { date: endShort }));
     }
@@ -390,7 +384,7 @@ export function LeagueHeader() {
           {loading ? (
             <View style={styles.logoWrapSkeleton} />
           ) : (
-            <View style={styles.logoWrap}>
+            <View style={styles.logoWrap} testID="league-header-logo-wrap">
               {leagueLogoUri ? (
                 <Image source={{ uri: leagueLogoUri }} style={styles.logo} contentFit="contain" />
               ) : null}

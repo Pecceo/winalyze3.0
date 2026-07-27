@@ -3,6 +3,7 @@
 
 import { fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
+import { StyleSheet } from 'react-native';
 
 import { LeagueProvider, type LeagueContextValue, type LeagueData } from '../LeagueContext';
 import { LeagueHeader } from '../LeagueHeader';
@@ -147,6 +148,20 @@ function renderHeader(overrides: Partial<LeagueContextValue> = {}) {
 describe('LeagueHeader (bold hero)', () => {
   beforeEach(() => jest.clearAllMocks());
 
+  it('renders the league logo without an opaque plate', () => {
+    const { getByTestId } = renderHeader();
+
+    const logoWrapStyle = StyleSheet.flatten(getByTestId('league-header-logo-wrap').props.style);
+    expect(logoWrapStyle.backgroundColor).toBe('transparent');
+  });
+
+  it('shows the rounded season percentage instead of played matches', () => {
+    const { getByText, queryByText } = renderHeader();
+
+    expect(getByText('37% · fine 30 nov')).toBeTruthy();
+    expect(queryByText(/89\/240 partite/)).toBeNull();
+  });
+
   it('renders hero, matchday progress and all chips for a domestic league', () => {
     const { getByText, getByTestId } = renderHeader();
 
@@ -154,7 +169,7 @@ describe('LeagueHeader (bold hero)', () => {
     expect(getByText('Norway · Campionato')).toBeTruthy();
     expect(getByText('2026')).toBeTruthy();
     expect(getByText('Giornata 13 di 30')).toBeTruthy();
-    expect(getByText(/89\/240 partite/)).toBeTruthy();
+    expect(getByText(/37%/)).toBeTruthy();
 
     expect(getByTestId('league-header-leader')).toBeTruthy();
     expect(getByText(/Viking/)).toBeTruthy();

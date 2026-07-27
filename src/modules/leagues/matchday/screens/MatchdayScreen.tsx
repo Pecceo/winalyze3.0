@@ -27,7 +27,7 @@ import { MatchdayMatches, isLiveStatus } from '../components/MatchdayMatches';
 import { RoundGridSheet } from '../components/RoundGridSheet';
 import { useLeagueMatchdayReadModel, useMatchdayOdds } from '../hooks/useMatchdayMatches';
 import { md, registerMatchdayI18n } from '../i18n/register';
-import { formatDayMonth } from '../utils/format';
+import { formatDateRange } from '../utils/format';
 
 export interface MatchdayScreenProps {
   leagueId: string;
@@ -151,7 +151,7 @@ export function MatchdayScreen({ leagueId, seasonId, isDomesticCup = false }: Ma
   );
   const oddsQ = useMatchdayOdds(upcomingFixtureIds, { enabled: enabled && !isDomesticCup });
 
-  // Sottotitolo: range date del turno + conteggio partite.
+  // Sottotitolo: range date compatto del turno, senza informazioni ridondanti.
   const roundSubtitle = useMemo(() => {
     const list = Array.isArray(fixtures) ? (fixtures as Array<{ date?: string }>) : [];
     if (list.length === 0) return null;
@@ -159,18 +159,14 @@ export function MatchdayScreen({ leagueId, seasonId, isDomesticCup = false }: Ma
       .map((fixture) => new Date(fixture.date ?? '').getTime())
       .filter((ms) => Number.isFinite(ms))
       .sort((a, b) => a - b);
-    const parts: string[] = [];
-    if (timestamps.length > 0) {
-      const firstTimestamp = timestamps[0];
-      const lastTimestamp = timestamps[timestamps.length - 1];
-      if (firstTimestamp !== undefined && lastTimestamp !== undefined) {
-        const first = formatDayMonth(new Date(firstTimestamp).toISOString(), locale);
-        const last = formatDayMonth(new Date(lastTimestamp).toISOString(), locale);
-        if (first && last) parts.push(first === last ? first : `${first} – ${last}`);
-      }
-    }
-    parts.push(md('matchesCount', '{{count}} partite', { count: String(list.length) }));
-    return parts.join(' · ');
+    const firstTimestamp = timestamps[0];
+    const lastTimestamp = timestamps[timestamps.length - 1];
+    if (firstTimestamp === undefined || lastTimestamp === undefined) return null;
+    return formatDateRange(
+      new Date(firstTimestamp).toISOString(),
+      new Date(lastTimestamp).toISOString(),
+      locale,
+    );
   }, [fixtures, locale]);
 
   const matchdayPerf = useMemo(() => {

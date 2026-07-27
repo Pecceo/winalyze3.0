@@ -10,6 +10,7 @@ const headerCache = new Map<string, string>();
 const timeCache = new Map<string, string>();
 const dateTimeCache = new Map<string, string>();
 const dayMonthCache = new Map<string, string>();
+const dateRangeCache = new Map<string, string>();
 
 function setWithBound(cache: Map<string, string>, key: string, value: string) {
   if (cache.size > MAX_CACHE) {
@@ -83,6 +84,49 @@ export function formatDayMonth(dateISO: string, locale?: string): string | null 
   const month = date.toLocaleDateString(normalizedLocale, { month: 'short' });
   const formatted = `${day} ${month}`;
   setWithBound(dayMonthCache, key, formatted);
+  return formatted;
+}
+
+export function formatDateRange(
+  firstDateISO: string,
+  lastDateISO: string,
+  locale?: string,
+): string | null {
+  const normalizedLocale = normalizeDateLocale(locale);
+  const key = `${normalizedLocale}|${firstDateISO}|${lastDateISO}`;
+  const cached = dateRangeCache.get(key);
+  if (cached) return cached;
+
+  const first = new Date(firstDateISO);
+  const last = new Date(lastDateISO);
+  if (Number.isNaN(first.getTime()) || Number.isNaN(last.getTime())) return null;
+
+  const firstDay = first.toLocaleDateString(normalizedLocale, { day: 'numeric' });
+  const lastDay = last.toLocaleDateString(normalizedLocale, { day: 'numeric' });
+  const firstMonth = first.toLocaleDateString(normalizedLocale, { month: 'long' });
+  const lastMonth = last.toLocaleDateString(normalizedLocale, { month: 'long' });
+  const sameDay =
+    first.getFullYear() === last.getFullYear() &&
+    first.getMonth() === last.getMonth() &&
+    first.getDate() === last.getDate();
+  const sameMonth =
+    first.getFullYear() === last.getFullYear() && first.getMonth() === last.getMonth();
+  const monthFirst = normalizedLocale === 'en';
+
+  let formatted: string;
+  if (sameDay) {
+    formatted = monthFirst ? `${firstMonth} ${firstDay}` : `${firstDay} ${firstMonth}`;
+  } else if (sameMonth) {
+    formatted = monthFirst
+      ? `${firstMonth} ${firstDay} – ${lastDay}`
+      : `${firstDay} – ${lastDay} ${firstMonth}`;
+  } else {
+    formatted = monthFirst
+      ? `${firstMonth} ${firstDay} – ${lastMonth} ${lastDay}`
+      : `${firstDay} ${firstMonth} – ${lastDay} ${lastMonth}`;
+  }
+
+  setWithBound(dateRangeCache, key, formatted);
   return formatted;
 }
 

@@ -1,4 +1,4 @@
-import { formatDayMonth } from '../utils/format';
+import { formatDateRange, formatDayMonth } from '../utils/format';
 
 describe('matchday date formatting', () => {
   it.each([
@@ -17,5 +17,29 @@ describe('matchday date formatting', () => {
 
   it('returns null for invalid dates', () => {
     expect(formatDayMonth('not-a-date', 'it')).toBeNull();
+  });
+
+  it.each([
+    ['2026-05-23T12:00:00Z', '2026-05-23T18:00:00Z', '23 maggio'],
+    ['2026-05-23T12:00:00Z', '2026-05-25T18:00:00Z', '23 – 25 maggio'],
+    ['2026-04-30T12:00:00Z', '2026-05-02T18:00:00Z', '30 aprile – 2 maggio'],
+  ] as const)('formats an Italian range as %s → %s', (first, last, expected) => {
+    expect(formatDateRange(first, last, 'it')).toBe(expected);
+  });
+
+  it.each([
+    ['it', '22 – 24 maggio'],
+    ['en', 'May 22 – 24'],
+    ['de', '22 – 24 Mai'],
+    ['fr', '22 – 24 mai'],
+    ['es', '22 – 24 mayo'],
+    ['pt', '22 – 24 maio'],
+  ] as const)('localizes a compact range for %s', (locale, expected) => {
+    expect(formatDateRange('2026-05-22T12:00:00Z', '2026-05-24T12:00:00Z', locale)).toBe(expected);
+  });
+
+  it('returns null when either range boundary is invalid', () => {
+    expect(formatDateRange('not-a-date', '2026-05-24T12:00:00Z', 'it')).toBeNull();
+    expect(formatDateRange('2026-05-22T12:00:00Z', 'not-a-date', 'it')).toBeNull();
   });
 });

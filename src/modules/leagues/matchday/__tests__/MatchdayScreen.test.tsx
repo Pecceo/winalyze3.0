@@ -153,7 +153,7 @@ describe('MatchdayScreen', () => {
     await waitFor(() => getByText('Giornata 2'));
   });
 
-  it('mostra il sottotitolo con range date e conteggio partite', async () => {
+  it('mostra il sottotitolo con il solo range date esteso', async () => {
     useLeagueMatchdayReadModel.mockReturnValue(
       makeQueryMock({
         data: {
@@ -168,11 +168,12 @@ describe('MatchdayScreen', () => {
       }),
     );
 
-    const { getByText } = renderWithTheme(<MatchdayScreen leagueId="1" />);
+    const { getByText, queryByText } = renderWithTheme(<MatchdayScreen leagueId="1" />);
 
     await waitFor(() => {
-      expect(getByText(/11 lug.*13 lug.*2 partite/i)).toBeTruthy();
+      expect(getByText('11 – 13 luglio')).toBeTruthy();
     });
+    expect(queryByText(/2 partite/i)).toBeNull();
   });
 
   it('in modalita domestic_cup mostra name_round senza prefisso giornata', async () => {

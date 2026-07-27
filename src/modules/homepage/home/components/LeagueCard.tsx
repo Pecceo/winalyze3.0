@@ -67,15 +67,6 @@ export const LeagueCard = memo(function LeagueCard({
           height: size * 0.42,
           width: size * 0.42,
         },
-        logoPlate: {
-          alignItems: 'center',
-          backgroundColor: theme.colors.white,
-          borderRadius: theme.radius.md,
-          height: size * 0.62,
-          justifyContent: 'center',
-          width: size * 0.62,
-          ...theme.shadows.soft,
-        },
         title: {
           color: theme.colors.textPrimary,
           fontFamily: theme.fonts.semibold,
@@ -117,9 +108,12 @@ export const LeagueCard = memo(function LeagueCard({
         style={cardStyle}
       >
         <View style={styles.cardInner}>
-          <View style={styles.logoPlate}>
-            <Image source={{ uri: logoUri }} style={styles.logo} contentFit="contain" />
-          </View>
+          <Image
+            source={{ uri: logoUri }}
+            style={styles.logo}
+            contentFit="contain"
+            testID={`home.league.${id}.logo`}
+          />
         </View>
       </LinearGradient>
       <Box paddingTop="sm" paddingHorizontal="xs">

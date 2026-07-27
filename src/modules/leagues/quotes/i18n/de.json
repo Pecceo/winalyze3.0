@@ -9,6 +9,8 @@
   },
   "selectMatch": "Spiel auswählen",
   "emptyMatches": "Keine Spiele für diese Liga verfügbar",
+  "seasonEndedTitle": "Saison beendet",
+  "seasonEndedSubtitle": "Die Saison ist beendet, daher kann es keine weiteren Spiele geben.",
   "emptyMarkets": "Keine Märkte verfügbar",
   "emptyMarketsSubtitle": "Ändere Spiel oder Kategorie und versuche es erneut",
   "oddsListTitle": "Verfügbare Quoten",

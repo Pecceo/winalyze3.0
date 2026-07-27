@@ -14,6 +14,21 @@ export default function LeagueQuotesRoute() {
   const league = useLeagueContext();
   const leagueId = league?.leagueId;
   const seasonId = league?.leagueData?.season ?? null;
+  const selectedSeason = league?.seasonOptions?.find((option) => option.id === seasonId);
+  const progress = league?.leagueData?.progress;
+  const endingAt = league?.leagueData?.endingAt;
+  const endingTimestamp = endingAt
+    ? new Date(
+        /^\d{4}-\d{2}-\d{2}$/.test(endingAt) ? `${endingAt}T23:59:59.999Z` : endingAt,
+      ).getTime()
+    : Number.NaN;
+  const seasonEnded =
+    selectedSeason?.current === false ||
+    (typeof progress?.playedMatches === 'number' &&
+      typeof progress.totalMatches === 'number' &&
+      progress.totalMatches > 0 &&
+      progress.playedMatches >= progress.totalMatches) ||
+    (Number.isFinite(endingTimestamp) && endingTimestamp < Date.now());
   const auth = useSupabaseAuth();
   const theme = useAppTheme();
   const isAuthReady = !auth.loading;
@@ -45,7 +60,7 @@ export default function LeagueQuotesRoute() {
             />
           </View>
         ) : (
-          <QuotesScreen leagueId={leagueId} seasonId={seasonId} />
+          <QuotesScreen leagueId={leagueId} seasonEnded={seasonEnded} seasonId={seasonId} />
         )
       ) : (
         <View style={styles.center}>

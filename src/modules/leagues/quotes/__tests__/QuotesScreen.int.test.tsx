@@ -135,4 +135,18 @@ describe('QuotesScreen integration (3-card)', () => {
 
     await waitFor(() => expect(getByTestId('match-m1')).toBeTruthy());
   });
+
+  it('shows a terminal empty state without retry when the season has ended', async () => {
+    (queries.getUpcomingMatchesForNextRound as jest.Mock).mockResolvedValueOnce([]);
+
+    const { findByText, queryByText } = renderWithClient(
+      <QuotesScreen leagueId="L1" seasonEnded seasonId={2025} />,
+    );
+
+    expect(await findByText('Stagione conclusa')).toBeTruthy();
+    expect(
+      await findByText('La stagione è terminata: non possono esserci altre partite.'),
+    ).toBeTruthy();
+    expect(queryByText('Riprova')).toBeNull();
+  });
 });

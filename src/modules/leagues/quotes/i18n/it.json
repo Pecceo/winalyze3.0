@@ -9,6 +9,8 @@
   },
   "selectMatch": "Seleziona Partita",
   "emptyMatches": "Nessuna partita disponibile per questo campionato",
+  "seasonEndedTitle": "Stagione conclusa",
+  "seasonEndedSubtitle": "La stagione è terminata: non possono esserci altre partite.",
   "emptyMarkets": "Nessun mercato disponibile",
   "emptyMarketsSubtitle": "Cambia partita o categoria e riprova",
   "oddsListTitle": "Quote disponibili",

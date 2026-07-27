@@ -9,6 +9,8 @@
   },
   "selectMatch": "Select Match",
   "emptyMatches": "No matches available for this league",
+  "seasonEndedTitle": "Season ended",
+  "seasonEndedSubtitle": "The season has ended, so there cannot be any more matches.",
   "emptyMarkets": "No markets available",
   "emptyMarketsSubtitle": "Change match or category and try again",
   "oddsListTitle": "Available odds",

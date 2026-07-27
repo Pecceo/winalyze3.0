@@ -25,6 +25,7 @@ import type { Fixture } from '../services/schemas';
 
 export type QuotesScreenProps = {
   leagueId: string;
+  seasonEnded?: boolean;
   seasonId?: string | number | null | undefined;
 };
 
@@ -152,7 +153,7 @@ function SelectedMatchSummary({
   );
 }
 
-export function QuotesScreen({ leagueId, seasonId }: QuotesScreenProps) {
+export function QuotesScreen({ leagueId, seasonEnded = false, seasonId }: QuotesScreenProps) {
   registerQuotesI18n();
 
   const { state, actions, cards, summaries, isHydrated } = useQuotesFlow({
@@ -284,14 +285,25 @@ export function QuotesScreen({ leagueId, seasonId }: QuotesScreenProps) {
         error={matchesQ.isError ? lq('error.generic', 'Si è verificato un errore') : null}
         isEmpty={!matchesQ.isLoading && (matchesQ.data?.length ?? 0) === 0}
         isLoading={matchesQ.isLoading || !isHydrated}
-        renderEmpty={() => (
-          <AppEmptyState
-            actionLabel={lq('retry', 'Riprova')}
-            onAction={matchesQ.refetch}
-            title={lq('emptyMatches', 'Nessuna partita disponibile per questo campionato')}
-            testID="quotes.matches.empty"
-          />
-        )}
+        renderEmpty={() =>
+          seasonEnded ? (
+            <AppEmptyState
+              subtitle={lq(
+                'seasonEndedSubtitle',
+                'La stagione è terminata: non possono esserci altre partite.',
+              )}
+              title={lq('seasonEndedTitle', 'Stagione conclusa')}
+              testID="quotes.matches.seasonEnded"
+            />
+          ) : (
+            <AppEmptyState
+              actionLabel={lq('retry', 'Riprova')}
+              onAction={matchesQ.refetch}
+              title={lq('emptyMatches', 'Nessuna partita disponibile per questo campionato')}
+              testID="quotes.matches.empty"
+            />
+          )
+        }
         renderError={(error) => (
           <AppErrorState
             debugMessage={typeof error === 'string' ? error : undefined}

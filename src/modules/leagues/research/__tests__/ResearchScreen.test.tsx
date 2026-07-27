@@ -59,10 +59,13 @@ const sampleResults: ResearchResult[] = [
       id: 1,
       name: 'Player A',
       photoUrl: 'photo-a',
-      team: { id: 10, name: 'Team A', logoUrl: 'logo-a' },
-      currentTeam: { id: 10, name: 'Team A', logoUrl: 'logo-a' },
-      previousTeam: null,
-      teamHistory: [{ id: 10, name: 'Team A', logoUrl: 'logo-a' }],
+      team: { id: 10, name: 'Team Current', logoUrl: 'logo-current' },
+      currentTeam: { id: 10, name: 'Team Current', logoUrl: 'logo-current' },
+      previousTeam: { id: 9, name: 'Team Previous', logoUrl: 'logo-previous' },
+      teamHistory: [
+        { id: 9, name: 'Team Previous', logoUrl: 'logo-previous' },
+        { id: 10, name: 'Team Current', logoUrl: 'logo-current' },
+      ],
     },
     categoryAverage: 2.4,
     delayMatches: 2,
@@ -70,9 +73,9 @@ const sampleResults: ResearchResult[] = [
     lastMatch: {
       id: 99,
       date: '01-01-2025 - 20:45',
-      home: { id: 10, name: 'Team A', logoUrl: 'logo-a' },
+      home: { id: 9, name: 'Team Previous', logoUrl: 'logo-previous' },
       away: { id: 11, name: 'Team B', logoUrl: 'logo-b' },
-      playerTeamId: 10,
+      playerTeamId: 9,
     },
     nextMatch: {
       id: 100,
@@ -168,14 +171,20 @@ describe('ResearchScreen', () => {
     expect(getByTestId('league.research.player.2')).toBeTruthy();
     expect(getByText('Player A')).toBeTruthy();
     expect(getByText('Player B')).toBeTruthy();
-    expect(getByText('Team A')).toBeTruthy();
+    expect(getByText('Attuale · Team Current')).toBeTruthy();
+    expect(getByText('Precedente · Team Previous')).toBeTruthy();
     // Ritardo hero + volume medio con etichetta evento/unità della categoria.
     expect(getByText(/180 min senza gol/)).toBeTruthy();
     expect(getByText('media 2.4 tiri in porta')).toBeTruthy();
+    expect(StyleSheet.flatten(getByTestId('league.research.average.1').props.style)).toMatchObject({
+      backgroundColor: baseTheme.colors.transparent,
+    });
     expect(getAllByText('Stats')).toHaveLength(2);
     // Celle partita navigabili (ultima/prossima) di Player A.
     expect(getByTestId('league.research.match.next.1')).toBeTruthy();
     expect(getByTestId('league.research.match.last.1')).toBeTruthy();
+    expect(getByText('vs Team C · 05/01')).toBeTruthy();
+    expect(getByText('vs Team B · 01/01')).toBeTruthy();
   });
 
   it('renders filter and result wrappers with transparent surfaces', async () => {

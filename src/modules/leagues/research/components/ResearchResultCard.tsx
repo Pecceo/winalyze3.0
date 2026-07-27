@@ -72,6 +72,7 @@ export const ResearchResultCard = memo(function ResearchResultCard({
       statsBtn: ViewStyle;
       statsText: TextStyle;
       team: TextStyle;
+      teamBlock: ViewStyle;
       teamLogo: ImageStyle;
       teamRow: ViewStyle;
       volumeChip: ViewStyle;
@@ -158,6 +159,7 @@ export const ResearchResultCard = memo(function ResearchResultCard({
       },
       nameWrap: { flex: 1, minWidth: 0 },
       statsBtn: {
+        alignSelf: 'flex-end',
         borderColor: theme.colors.accent,
         borderRadius: theme.radius.pill,
         borderWidth: 1,
@@ -171,14 +173,26 @@ export const ResearchResultCard = memo(function ResearchResultCard({
       },
       team: {
         color: theme.colors.textMuted,
+        flexShrink: 1,
         fontFamily: theme.fonts.regular,
         fontSize: theme.fontSizes.xs,
       },
+      teamBlock: {
+        gap: 2,
+        marginBottom: theme.spacing.sm,
+        paddingLeft: 38 + theme.spacing.sm,
+        paddingRight: theme.spacing.xs,
+      },
       teamLogo: { borderRadius: 7, height: 14, width: 14 },
-      teamRow: { alignItems: 'center', flexDirection: 'row', gap: theme.spacing.xs, marginTop: 1 },
+      teamRow: {
+        alignItems: 'center',
+        flexDirection: 'row',
+        gap: theme.spacing.xs,
+        minWidth: 0,
+      },
       volumeChip: {
         alignItems: 'center',
-        backgroundColor: theme.colors.surfaceAlt,
+        backgroundColor: theme.colors.transparent,
         borderRadius: theme.radius.sm,
         flexDirection: 'row',
         gap: theme.spacing.xs,
@@ -208,7 +222,6 @@ export const ResearchResultCard = memo(function ResearchResultCard({
         : lr('pressure.bassa', 'Bassa pressione');
 
   const player = result.player;
-  const teamId = player.team?.id ?? null;
   const avg = result.categoryAverage;
 
   const renderMatch = (
@@ -225,7 +238,7 @@ export const ResearchResultCard = memo(function ResearchResultCard({
         </View>
       );
     }
-    const opponent = opponentOf(match, teamId);
+    const opponent = opponentOf(match, match.playerTeamId);
     const date = toShortDate(match.date);
     const text = opponent ? `vs ${opponent.name}${date ? ` · ${date}` : ''}` : (date ?? '—');
     const inner = (
@@ -268,22 +281,37 @@ export const ResearchResultCard = memo(function ResearchResultCard({
           <Text style={styles.name} numberOfLines={1}>
             {player.name}
           </Text>
-          {player.team ? (
-            <View style={styles.teamRow}>
-              {player.team.logoUrl ? (
-                <Image source={{ uri: player.team.logoUrl }} style={styles.teamLogo} />
-              ) : null}
-              <Text style={styles.team} numberOfLines={1}>
-                {player.team.name}
-              </Text>
-            </View>
-          ) : null}
         </View>
         <View style={styles.badge}>
           {tier === 'alta' ? <Flame size={12} color={tierColor} /> : null}
           <Text style={[styles.badgeText, { color: tierColor }]}>{tierLabel}</Text>
         </View>
       </View>
+
+      {player.currentTeam || player.previousTeam ? (
+        <View style={styles.teamBlock}>
+          {player.currentTeam ? (
+            <View style={styles.teamRow}>
+              {player.currentTeam.logoUrl ? (
+                <Image source={{ uri: player.currentTeam.logoUrl }} style={styles.teamLogo} />
+              ) : null}
+              <Text style={styles.team} numberOfLines={1}>
+                {lr('team.current', 'Attuale')} · {player.currentTeam.name}
+              </Text>
+            </View>
+          ) : null}
+          {player.previousTeam ? (
+            <View style={styles.teamRow}>
+              {player.previousTeam.logoUrl ? (
+                <Image source={{ uri: player.previousTeam.logoUrl }} style={styles.teamLogo} />
+              ) : null}
+              <Text style={styles.team} numberOfLines={1}>
+                {lr('team.previous', 'Precedente')} · {player.previousTeam.name}
+              </Text>
+            </View>
+          ) : null}
+        </View>
+      ) : null}
 
       <View style={styles.delayRow}>
         <Text style={styles.delayValue}>{result.delayMatches}</Text>
@@ -295,7 +323,7 @@ export const ResearchResultCard = memo(function ResearchResultCard({
 
       {typeof avg === 'number' && Number.isFinite(avg) ? (
         <View style={styles.metaRow}>
-          <View style={styles.volumeChip}>
+          <View style={styles.volumeChip} testID={`league.research.average.${player.id}`}>
             <Target size={13} color={theme.colors.textSecondary} />
             <Text style={styles.volumeText}>
               {lr('mediaPrefix', 'media')} {avg.toFixed(1)} {volumeLabel}
@@ -311,25 +339,21 @@ export const ResearchResultCard = memo(function ResearchResultCard({
           (m) => onOpenNextMatch(m),
           true,
         )}
-        <View style={styles.metaRow}>
-          <View style={styles.matchChip}>
-            {renderMatch(
-              lr('match.last', 'Ultima'),
-              result.lastMatch,
-              (m) => onOpenLastMatch(player, m),
-              false,
-            )}
-          </View>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={lr('actions.openSeasonStats', 'Stats')}
-            onPress={() => onOpenSeasonStats(player)}
-            style={styles.statsBtn}
-            testID={`league.research.seasonStats.${player.id}`}
-          >
-            <Text style={styles.statsText}>{lr('actions.openSeasonStats', 'Stats')}</Text>
-          </Pressable>
-        </View>
+        {renderMatch(
+          lr('match.last', 'Ultima'),
+          result.lastMatch,
+          (m) => onOpenLastMatch(player, m),
+          false,
+        )}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={lr('actions.openSeasonStats', 'Stats')}
+          onPress={() => onOpenSeasonStats(player)}
+          style={styles.statsBtn}
+          testID={`league.research.seasonStats.${player.id}`}
+        >
+          <Text style={styles.statsText}>{lr('actions.openSeasonStats', 'Stats')}</Text>
+        </Pressable>
       </View>
     </View>
   );

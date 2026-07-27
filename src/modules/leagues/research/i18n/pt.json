@@ -43,6 +43,7 @@
   "emptyTitle": "Nenhum resultado",
   "emptySubtitle": "Ajuste os filtros e tente novamente.",
   "match": { "next": "Próxima", "last": "Última" },
+  "team": { "current": "Atual", "previous": "Anterior" },
   "event": {
     "goal": "gol",
     "card": "cartão",

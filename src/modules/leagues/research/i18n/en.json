@@ -43,6 +43,7 @@
   "emptyTitle": "No results",
   "emptySubtitle": "Adjust the filters and try again.",
   "match": { "next": "Next", "last": "Last" },
+  "team": { "current": "Current", "previous": "Previous" },
   "event": {
     "goal": "goal",
     "card": "card",

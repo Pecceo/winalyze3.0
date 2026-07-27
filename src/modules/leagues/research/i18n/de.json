@@ -43,6 +43,7 @@
   "emptyTitle": "Keine Ergebnisse",
   "emptySubtitle": "Filter anpassen und erneut versuchen.",
   "match": { "next": "Nächstes", "last": "Letztes" },
+  "team": { "current": "Aktuell", "previous": "Vorherig" },
   "event": {
     "goal": "Tor",
     "card": "Karte",

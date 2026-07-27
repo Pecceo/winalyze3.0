@@ -70,9 +70,9 @@ function PodiumSpot({
       value: TextStyle;
     } = {
       avatar: {
-        borderRadius: Math.round((avatarSize - 5) / 2),
-        height: avatarSize - 5,
-        width: avatarSize - 5,
+        borderRadius: Math.round((avatarSize - 10) / 2),
+        height: avatarSize - 10,
+        width: avatarSize - 10,
       },
       avatarWrap: {
         alignItems: 'center',
@@ -133,7 +133,12 @@ function PodiumSpot({
     >
       <View style={styles.spotContent} testID={`league.statistics.podium.${rank}.content`}>
         <View style={styles.avatarWrap}>
-          <Image source={{ uri: item.imageUri }} style={styles.avatar} contentFit="cover" />
+          <Image
+            source={{ uri: item.imageUri }}
+            style={styles.avatar}
+            contentFit="contain"
+            testID={`league.statistics.podium.${rank}.image`}
+          />
         </View>
         <View style={styles.badge}>
           <Text style={styles.badgeText}>{rank}</Text>

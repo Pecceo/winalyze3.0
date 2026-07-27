@@ -69,6 +69,19 @@ describe('Leaderboard', () => {
     expect(value.props.children).toBe('9 gol');
   });
 
+  it('keeps podium logos inset from their medal circles', () => {
+    const { getByTestId } = renderWithTheme(
+      <Leaderboard items={items} format={String} onItemPress={jest.fn()} />,
+    );
+
+    expect(
+      StyleSheet.flatten(getByTestId('league.statistics.podium.1.image').props.style),
+    ).toMatchObject({ height: 54, width: 54 });
+    expect(
+      StyleSheet.flatten(getByTestId('league.statistics.podium.2.image').props.style),
+    ).toMatchObject({ height: 42, width: 42 });
+  });
+
   it('renders skeleton while loading and empty/failed states', () => {
     const { getAllByLabelText, rerender, getByText, getByTestId } = renderWithTheme(
       <Leaderboard items={[]} format={String} onItemPress={jest.fn()} loading />,

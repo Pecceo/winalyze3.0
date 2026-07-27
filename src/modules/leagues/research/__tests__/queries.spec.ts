@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { track } from '@/core/analytics';
 
 import {
@@ -246,5 +249,21 @@ describe('searchResearchPlayers', () => {
     await expect(
       searchResearchPlayers(createFilters(), { client: supabase as never }),
     ).rejects.toMatchObject({ code: 'validation-error' });
+  });
+});
+
+describe('research transfer-scope migration', () => {
+  it('aggregates season totals and carries historical player teams', () => {
+    const sql = readFileSync(
+      join(process.cwd(), 'supabase/migrations/20260727190000_research_season_transfer_scope.sql'),
+      'utf8',
+    );
+
+    expect(sql).toContain('sum(pgs.matches_played)');
+    expect(sql).toContain('sum(pgs.total_shots_on_target)');
+    expect(sql).toContain('psm.player_team_id');
+    expect(sql).toContain('team_history');
+    expect(sql).toContain('last_player_team_id');
+    expect(sql).not.toContain('partition by ep.player_id, ep.team_id');
   });
 });

@@ -64,8 +64,8 @@ export const LeagueCard = memo(function LeagueCard({
           padding: theme.spacing.sm,
         },
         logo: {
-          height: size * 0.42,
-          width: size * 0.42,
+          height: size * 0.56,
+          width: size * 0.56,
         },
         title: {
           color: theme.colors.textPrimary,

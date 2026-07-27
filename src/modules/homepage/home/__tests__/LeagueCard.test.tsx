@@ -24,8 +24,10 @@ describe('HomeLeagueCard', () => {
 
     const logo = getByTestId('home.league.384.logo');
     const parentStyle = StyleSheet.flatten(logo.parent?.props.style);
+    const logoStyle = StyleSheet.flatten(logo.props.style);
 
     expect(parentStyle?.backgroundColor).not.toBe(baseTheme.colors.white);
+    expect(logoStyle).toMatchObject({ height: 78.4, width: 78.4 });
   });
 
   it('matches snapshot', () => {

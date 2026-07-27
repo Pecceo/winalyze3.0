@@ -101,33 +101,55 @@ export function formatDateRange(
   const last = new Date(lastDateISO);
   if (Number.isNaN(first.getTime()) || Number.isNaN(last.getTime())) return null;
 
-  const firstDay = first.toLocaleDateString(normalizedLocale, { day: 'numeric' });
-  const lastDay = last.toLocaleDateString(normalizedLocale, { day: 'numeric' });
-  const firstMonth = first.toLocaleDateString(normalizedLocale, { month: 'long' });
-  const lastMonth = last.toLocaleDateString(normalizedLocale, { month: 'long' });
+  const formatter = new Intl.DateTimeFormat(normalizedLocale, {
+    day: 'numeric',
+    month: 'long',
+  });
   const sameDay =
     first.getFullYear() === last.getFullYear() &&
     first.getMonth() === last.getMonth() &&
     first.getDate() === last.getDate();
   const sameMonth =
     first.getFullYear() === last.getFullYear() && first.getMonth() === last.getMonth();
-  const monthFirst = normalizedLocale === 'en';
+  const rangeFormatter = formatter as Intl.DateTimeFormat & {
+    formatRange?: (startDate: Date, endDate: Date) => string;
+    formatRangeToParts?: (startDate: Date, endDate: Date) => Intl.DateTimeFormatPart[];
+  };
+  const normalizeRange = (value: string) =>
+    value
+      .replace(/[\u00a0\u2009\u202f]/g, ' ')
+      .replace(/\s*[\u2012\u2013\u2014-]\s*/g, ' – ')
+      .replace(/ – 0(?=\d)/g, ' – ')
+      .trim();
 
-  let formatted: string;
-  if (sameDay) {
-    formatted = monthFirst ? `${firstMonth} ${firstDay}` : `${firstDay} ${firstMonth}`;
-  } else if (sameMonth) {
-    formatted = monthFirst
-      ? `${firstMonth} ${firstDay} – ${lastDay}`
-      : `${firstDay} – ${lastDay} ${firstMonth}`;
-  } else {
-    formatted = monthFirst
-      ? `${firstMonth} ${firstDay} – ${lastMonth} ${lastDay}`
-      : `${firstDay} ${firstMonth} – ${lastDay} ${lastMonth}`;
+  let formatted = formatter.format(first);
+  if (!sameDay && rangeFormatter.formatRangeToParts) {
+    formatted = rangeFormatter
+      .formatRangeToParts(first, last)
+      .map((part) => (part.type === 'day' ? String(Number(part.value)) : part.value))
+      .join('');
+  } else if (!sameDay && rangeFormatter.formatRange) {
+    formatted = rangeFormatter.formatRange(first, last);
+  } else if (!sameDay) {
+    const firstDay = first.toLocaleDateString(normalizedLocale, { day: 'numeric' });
+    const lastDay = last.toLocaleDateString(normalizedLocale, { day: 'numeric' });
+    const firstMonth = first.toLocaleDateString(normalizedLocale, { month: 'long' });
+    if (!sameMonth) {
+      formatted = `${formatter.format(first)} – ${formatter.format(last)}`;
+    } else if (normalizedLocale === 'en') {
+      formatted = `${firstMonth} ${firstDay} – ${lastDay}`;
+    } else if (normalizedLocale === 'de') {
+      formatted = `${firstDay}. – ${lastDay}. ${firstMonth}`;
+    } else if (normalizedLocale === 'es' || normalizedLocale === 'pt') {
+      formatted = `${firstDay} – ${lastDay} de ${firstMonth}`;
+    } else {
+      formatted = `${firstDay} – ${lastDay} ${firstMonth}`;
+    }
   }
 
-  setWithBound(dateRangeCache, key, formatted);
-  return formatted;
+  const normalized = normalizeRange(formatted);
+  setWithBound(dateRangeCache, key, normalized);
+  return normalized;
 }
 
 export function formatKickoffTime(dateISO: string, locale?: string): string {

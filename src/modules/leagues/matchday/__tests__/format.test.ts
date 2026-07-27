@@ -30,12 +30,23 @@ describe('matchday date formatting', () => {
   it.each([
     ['it', '22 – 24 maggio'],
     ['en', 'May 22 – 24'],
-    ['de', '22 – 24 Mai'],
+    ['de', '22. – 24. Mai'],
     ['fr', '22 – 24 mai'],
-    ['es', '22 – 24 mayo'],
-    ['pt', '22 – 24 maio'],
+    ['es', '22 – 24 de mayo'],
+    ['pt', '22 – 24 de maio'],
   ] as const)('localizes a compact range for %s', (locale, expected) => {
     expect(formatDateRange('2026-05-22T12:00:00Z', '2026-05-24T12:00:00Z', locale)).toBe(expected);
+  });
+
+  it.each([
+    ['it', '30 aprile – 2 maggio'],
+    ['en', 'April 30 – May 2'],
+    ['de', '30. April – 2. Mai'],
+    ['fr', '30 avril – 2 mai'],
+    ['es', '30 de abril – 2 de mayo'],
+    ['pt', '30 de abril – 2 de maio'],
+  ] as const)('preserves locale grammar across months for %s', (locale, expected) => {
+    expect(formatDateRange('2026-04-30T12:00:00Z', '2026-05-02T12:00:00Z', locale)).toBe(expected);
   });
 
   it('returns null when either range boundary is invalid', () => {

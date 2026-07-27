@@ -56,6 +56,10 @@ const baseContext = {
 };
 
 describe('league quotes route season status', () => {
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
   it('marks a historical selected season as ended', () => {
     mockUseLeagueContext.mockReturnValue({
       ...baseContext,
@@ -101,5 +105,37 @@ describe('league quotes route season status', () => {
     const { getByTestId } = render(<Route />);
 
     expect(getByTestId('quotes.route.seasonEnded').props.children).toBe('false');
+  });
+
+  it('keeps a date-only season active until its local calendar day has ended', () => {
+    jest.useFakeTimers();
+    jest.setSystemTime(new Date(2026, 4, 30, 23, 59));
+    mockUseLeagueContext.mockReturnValue({
+      ...baseContext,
+      leagueData: {
+        ...baseContext.leagueData,
+        endingAt: '2026-05-30',
+      },
+    });
+
+    const { getByTestId } = render(<Route />);
+
+    expect(getByTestId('quotes.route.seasonEnded').props.children).toBe('false');
+  });
+
+  it('marks a date-only season as ended on the next local calendar day', () => {
+    jest.useFakeTimers();
+    jest.setSystemTime(new Date(2026, 4, 31, 0, 1));
+    mockUseLeagueContext.mockReturnValue({
+      ...baseContext,
+      leagueData: {
+        ...baseContext.leagueData,
+        endingAt: '2026-05-30',
+      },
+    });
+
+    const { getByTestId } = render(<Route />);
+
+    expect(getByTestId('quotes.route.seasonEnded').props.children).toBe('true');
   });
 });

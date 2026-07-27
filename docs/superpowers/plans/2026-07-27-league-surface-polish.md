@@ -31,7 +31,7 @@
 - Consumes: `LeagueContextValue.leagueData.progress.playedMatches`, `totalMatches`, and `endingAt`.
 - Produces: `league-header-logo-wrap` test surface and a rounded percentage string derived from the same clamped ratio as the progress bar.
 
-- [ ] **Step 1: Write failing header regressions**
+- [x] **Step 1: Write failing header regressions**
 
 Add a logo wrapper assertion and update the progress assertion:
 
@@ -42,7 +42,7 @@ expect(getByText('50% · fine 30 nov')).toBeTruthy();
 expect(queryByText('5/10 partite')).toBeNull();
 ```
 
-- [ ] **Step 2: Run the focused test and verify red**
+- [x] **Step 2: Run the focused test and verify red**
 
 Run:
 
@@ -52,7 +52,7 @@ npx jest src/app-lib/league/__tests__/LeagueHeader.test.tsx --runInBand
 
 Expected: FAIL because the wrapper has no test id, retains the white background, and renders the match fraction.
 
-- [ ] **Step 3: Implement transparent logo and percentage detail**
+- [x] **Step 3: Implement transparent logo and percentage detail**
 
 Remove `LEAGUE_LOGO_BG`, make the wrapper transparent, expose its test id, and build detail from `progressRatio`:
 
@@ -79,7 +79,7 @@ if (showProgress) {
 
 Keep `Stagione conclusa` and the existing progress-fill width unchanged.
 
-- [ ] **Step 4: Run the focused test and verify green**
+- [x] **Step 4: Run the focused test and verify green**
 
 Run:
 
@@ -89,7 +89,7 @@ npx jest src/app-lib/league/__tests__/LeagueHeader.test.tsx --runInBand
 
 Expected: PASS.
 
-- [ ] **Step 5: Commit the header task**
+- [x] **Step 5: Commit the header task**
 
 ```powershell
 git add src/app-lib/league/LeagueHeader.tsx src/app-lib/league/__tests__/LeagueHeader.test.tsx
@@ -110,7 +110,7 @@ git commit -m "fix: polish league header progress"
 - Consumes: the existing `logoUri` and `styles.logo`.
 - Produces: a direct image node identified by `home.league.<id>.logo`; no `logoPlate` wrapper or shadow.
 
-- [ ] **Step 1: Write the failing carousel regression**
+- [x] **Step 1: Write the failing carousel regression**
 
 ```tsx
 const { getByTestId, queryByTestId } = renderWithTheme(<LeagueCard {...props} id={384} />);
@@ -118,7 +118,7 @@ expect(getByTestId('home.league.384.logo')).toBeTruthy();
 expect(queryByTestId('home.league.384.logoPlate')).toBeNull();
 ```
 
-- [ ] **Step 2: Run the focused test and verify red**
+- [x] **Step 2: Run the focused test and verify red**
 
 Run:
 
@@ -128,7 +128,7 @@ npx jest src/modules/homepage/home/__tests__/LeagueCard.test.tsx --runInBand
 
 Expected: FAIL because the image has no stable test id and remains nested in the plate.
 
-- [ ] **Step 3: Remove the plate**
+- [x] **Step 3: Remove the plate**
 
 Delete the `logoPlate` style and render the image directly:
 
@@ -145,7 +145,7 @@ Delete the `logoPlate` style and render the image directly:
 }
 ```
 
-- [ ] **Step 4: Run the focused test and verify green**
+- [x] **Step 4: Run the focused test and verify green**
 
 Run:
 
@@ -155,7 +155,7 @@ npx jest src/modules/homepage/home/__tests__/LeagueCard.test.tsx --runInBand
 
 Expected: PASS.
 
-- [ ] **Step 5: Commit the favorite-card task**
+- [x] **Step 5: Commit the favorite-card task**
 
 ```powershell
 git add src/modules/homepage/home/components/LeagueCard.tsx src/modules/homepage/home/__tests__/LeagueCard.test.tsx
@@ -178,7 +178,7 @@ git commit -m "fix: remove favorite league logo plate"
 - Consumes: profile username, email, birth date, and edit callback.
 - Produces: `ProfileHeaderCardProps` without `planName`; `AccountScreen` no longer calls `usePlanName`.
 
-- [ ] **Step 1: Write the failing account regression**
+- [x] **Step 1: Write the failing account regression**
 
 Render a successful account profile and assert that neither free-plan nor paid-plan copy appears:
 
@@ -188,7 +188,7 @@ expect(queryByText(COPY.planUnknown)).toBeNull();
 expect(mockUsePlanName).not.toHaveBeenCalled();
 ```
 
-- [ ] **Step 2: Run the account module test and verify red**
+- [x] **Step 2: Run the account module test and verify red**
 
 Run:
 
@@ -198,7 +198,7 @@ npx jest src/modules/homepage/account/__tests__/AccountScreen.states.spec.tsx --
 
 Expected: FAIL because `AccountScreen` still invokes `usePlanName` and passes the plan label.
 
-- [ ] **Step 3: Remove the plan UI contract**
+- [x] **Step 3: Remove the plan UI contract**
 
 In `ProfileHeaderCard`, remove `Crown`, `planName`, `planBadge`, `planText`, and the conditional badge. In `AccountScreen`, remove:
 
@@ -223,7 +223,7 @@ and pass only:
 
 Remove obsolete `services/plans` mocks from affected account tests; do not delete the service file.
 
-- [ ] **Step 4: Run account verification**
+- [x] **Step 4: Run account verification**
 
 Run:
 
@@ -233,7 +233,7 @@ npm run module:verify -- homepage-account
 
 Expected: PASS.
 
-- [ ] **Step 5: Commit the account task**
+- [x] **Step 5: Commit the account task**
 
 ```powershell
 git add src/modules/homepage/account
@@ -255,7 +255,7 @@ git commit -m "fix: hide account subscription plan"
 - Consumes: `leagueId` and `seasonId` props.
 - Produces: `research.filters` and `research.result.<id>` transparent wrappers; a scope-change effect that clears only submitted results and match/season modals.
 
-- [ ] **Step 1: Write failing transparency and reset tests**
+- [x] **Step 1: Write failing transparency and reset tests**
 
 Add stable wrapper ids where needed and assert flattened styles:
 
@@ -281,7 +281,7 @@ expect(view.queryByText('Risultati')).toBeNull();
 expect(mockUseResearchPlayers).toHaveBeenLastCalledWith(null);
 ```
 
-- [ ] **Step 2: Run Research tests and verify red**
+- [x] **Step 2: Run Research tests and verify red**
 
 Run:
 
@@ -291,7 +291,7 @@ npx jest src/modules/leagues/research/__tests__/ResearchScreen.test.tsx --runInB
 
 Expected: FAIL on opaque wrapper styles and stale results after `seasonId` changes.
 
-- [ ] **Step 3: Implement transparent wrappers and scoped reset**
+- [x] **Step 3: Implement transparent wrappers and scoped reset**
 
 Change only the outer card styles:
 
@@ -323,7 +323,7 @@ useEffect(() => {
 
 Keep `categoryId`, `positionId`, `filtersByCategory`, and `liveValuesByCategory` unchanged.
 
-- [ ] **Step 4: Run Research verification**
+- [x] **Step 4: Run Research verification**
 
 Run:
 
@@ -333,7 +333,7 @@ npm run module:verify -- leagues-research
 
 Expected: PASS.
 
-- [ ] **Step 5: Commit the Research task**
+- [x] **Step 5: Commit the Research task**
 
 ```powershell
 git add src/modules/leagues/research
@@ -362,7 +362,7 @@ git commit -m "fix: reset and flatten league research"
 - Consumes: selected season option, league progress, and `endingAt`.
 - Produces: `QuotesScreenProps.seasonEnded?: boolean`, and `empty.seasonEndedTitle` / `empty.seasonEndedSubtitle` translations.
 
-- [ ] **Step 1: Write failing screen and route tests**
+- [x] **Step 1: Write failing screen and route tests**
 
 For the screen:
 
@@ -382,7 +382,7 @@ expect(mockQuotesScreen).toHaveBeenCalledWith(
 );
 ```
 
-- [ ] **Step 2: Run the focused Quotes tests and verify red**
+- [x] **Step 2: Run the focused Quotes tests and verify red**
 
 Run:
 
@@ -392,7 +392,7 @@ npx jest src/modules/leagues/quotes/__tests__/QuotesScreen.int.test.tsx "app/lea
 
 Expected: FAIL because the prop and terminal empty state do not exist.
 
-- [ ] **Step 3: Derive and render season-ended state**
+- [x] **Step 3: Derive and render season-ended state**
 
 In the route, calculate:
 
@@ -436,7 +436,7 @@ renderEmpty={() =>
 
 Add equivalent natural translations for all six locale files.
 
-- [ ] **Step 4: Run Quotes verification**
+- [x] **Step 4: Run Quotes verification**
 
 Run:
 
@@ -446,7 +446,7 @@ npm run module:verify -- leagues-quotes
 
 Expected: PASS.
 
-- [ ] **Step 5: Commit the Quotes task**
+- [x] **Step 5: Commit the Quotes task**
 
 ```powershell
 git add -- 'app/league/[id]/(tabs)/quotes.tsx' 'app/league/[id]/(tabs)/__tests__/quotes.route.test.tsx' src/modules/leagues/quotes
@@ -472,7 +472,7 @@ git commit -m "fix: explain finished quotes seasons"
 - Consumes: `Standing[]` with nullable `position`, `points`, `goalDifference`, `goals_for`, and `team_name`.
 - Produces: `normalizeDefaultStandings(items: Standing[]): Standing[]`; view rows containing `goalsFor` and `goalsAgainst`.
 
-- [ ] **Step 1: Write failing normalization and column tests**
+- [x] **Step 1: Write failing normalization and column tests**
 
 ```ts
 it('orders missing positions by points, difference, goals for, then name', () => {
@@ -501,7 +501,7 @@ expect(queryByText('DR')).toBeNull();
 
 Assert home/away rows expose `goalsFor` and `goalsAgainst` from the venue split.
 
-- [ ] **Step 2: Run Standings tests and verify red**
+- [x] **Step 2: Run Standings tests and verify red**
 
 Run:
 
@@ -511,7 +511,7 @@ npx jest src/modules/leagues/standings/__tests__/normalizeStandings.spec.ts src/
 
 Expected: FAIL because normalization and the new columns do not exist.
 
-- [ ] **Step 3: Implement deterministic normalization**
+- [x] **Step 3: Implement deterministic normalization**
 
 ```ts
 import type { Standing } from '../services/schemas';
@@ -548,7 +548,7 @@ goalsAgainst: number;
 
 Map general values from `goals_for` / `goals_against` and venue values from `split.goalsFor` / `split.goalsAgainst`.
 
-- [ ] **Step 4: Replace general table columns**
+- [x] **Step 4: Replace general table columns**
 
 Use sortable compact columns:
 
@@ -566,7 +566,7 @@ const generalColumns = [
 
 Remove general-view form dots and goal-difference cells only; retain goal-difference behavior in views where it remains part of the established UI.
 
-- [ ] **Step 5: Run Standings verification**
+- [x] **Step 5: Run Standings verification**
 
 Run:
 
@@ -576,7 +576,7 @@ npm run module:verify -- leagues-standings
 
 Expected: PASS.
 
-- [ ] **Step 6: Commit the Standings task**
+- [x] **Step 6: Commit the Standings task**
 
 ```powershell
 git add src/modules/leagues/standings
@@ -597,7 +597,7 @@ git commit -m "fix: normalize standings and expose results"
 - Consumes: existing podium `avatarSize` values of 64 and 52.
 - Produces: image dimensions of `avatarSize - 10`, leaving the outer medal circle unchanged.
 
-- [ ] **Step 1: Write the failing inset assertion**
+- [x] **Step 1: Write the failing inset assertion**
 
 Expose an image id and assert both ranks:
 
@@ -616,7 +616,7 @@ expect(
 });
 ```
 
-- [ ] **Step 2: Run the focused test and verify red**
+- [x] **Step 2: Run the focused test and verify red**
 
 Run:
 
@@ -626,7 +626,7 @@ npx jest src/modules/leagues/statistics/__tests__/Leaderboard.spec.tsx --runInBa
 
 Expected: FAIL because the image is `avatarSize - 5` and has no test id.
 
-- [ ] **Step 3: Increase the inset**
+- [x] **Step 3: Increase the inset**
 
 ```tsx
 avatar: {
@@ -643,7 +643,7 @@ avatar: {
 />
 ```
 
-- [ ] **Step 4: Run Statistics verification**
+- [x] **Step 4: Run Statistics verification**
 
 Run:
 
@@ -653,7 +653,7 @@ npm run module:verify -- leagues-statistics
 
 Expected: PASS.
 
-- [ ] **Step 5: Commit the Statistics task**
+- [x] **Step 5: Commit the Statistics task**
 
 ```powershell
 git add src/modules/leagues/statistics
@@ -684,7 +684,7 @@ git commit -m "fix: inset league podium logos"
 - Consumes: referee `matchesCount`, existing ranking rows, and existing Slider dependency.
 - Produces: `MinimumMatchesFilterProps { value: number; onChange(value: number): void }`; visible ranking filtered to `matchesCount >= value`; averages remain unfiltered.
 
-- [ ] **Step 1: Write failing component and screen tests**
+- [x] **Step 1: Write failing component and screen tests**
 
 ```tsx
 expect(StyleSheet.flatten(getByTestId('referee-average-band').props.style)).toMatchObject({
@@ -708,7 +708,7 @@ expect(getByTestId('referee-average-band')).toHaveTextContent('9');
 
 Then set 10 when all rows are below it and assert the inline filtered-empty copy while controls remain mounted.
 
-- [ ] **Step 2: Run Referee tests and verify red**
+- [x] **Step 2: Run Referee tests and verify red**
 
 Run:
 
@@ -718,7 +718,7 @@ npx jest src/modules/leagues/referee/__tests__/components.test.tsx src/modules/l
 
 Expected: FAIL because the wrappers are opaque and the filter is absent.
 
-- [ ] **Step 3: Implement the slider component**
+- [x] **Step 3: Implement the slider component**
 
 Mirror the Research interaction with a referee-local component:
 
@@ -754,7 +754,7 @@ export function MinimumMatchesFilter({ value, onChange }: MinimumMatchesFilterPr
 
 Use the same horizontal spacing and label/value presentation as Research's `FilterSlider`.
 
-- [ ] **Step 4: Apply filtering and transparent surfaces**
+- [x] **Step 4: Apply filtering and transparent surfaces**
 
 In `RefereeScreen`:
 
@@ -778,7 +778,7 @@ Render `MinimumMatchesFilter` between `MetricChips` and `LeagueAverageBand`. Pas
 
 Set only outer `band` and ranking `card` styles to transparent/borderless. Add all locale strings.
 
-- [ ] **Step 5: Run Referee verification**
+- [x] **Step 5: Run Referee verification**
 
 Run:
 
@@ -788,7 +788,7 @@ npm run module:verify -- leagues-referee
 
 Expected: PASS.
 
-- [ ] **Step 6: Commit the Referee task**
+- [x] **Step 6: Commit the Referee task**
 
 ```powershell
 git add src/modules/leagues/referee
@@ -811,7 +811,7 @@ git commit -m "feat: filter referee rankings by matches"
 - Consumes: first and last fixture ISO dates plus app locale.
 - Produces: `formatDateRange(firstISO: string, lastISO: string, locale?: string): string | null`.
 
-- [ ] **Step 1: Write failing date-range tests**
+- [x] **Step 1: Write failing date-range tests**
 
 ```ts
 expect(formatDateRange('2026-05-23T12:00:00Z', '2026-05-23T20:00:00Z', 'it')).toBe('23 maggio');
@@ -831,7 +831,7 @@ expect(getByText('11 – 13 luglio')).toBeTruthy();
 expect(queryByText(/partite/i)).toBeNull();
 ```
 
-- [ ] **Step 2: Run Matchday tests and verify red**
+- [x] **Step 2: Run Matchday tests and verify red**
 
 Run:
 
@@ -841,7 +841,7 @@ npx jest src/modules/leagues/matchday/__tests__/format.test.ts src/modules/leagu
 
 Expected: FAIL because `formatDateRange` does not exist and the subtitle includes abbreviated months and match count.
 
-- [ ] **Step 3: Implement the pure formatter**
+- [x] **Step 3: Implement the pure formatter**
 
 ```ts
 export function formatDateRange(firstISO: string, lastISO: string, locale?: string): string | null {
@@ -868,7 +868,7 @@ export function formatDateRange(firstISO: string, lastISO: string, locale?: stri
 
 Use the existing locale normalization helper in this file.
 
-- [ ] **Step 4: Replace subtitle assembly**
+- [x] **Step 4: Replace subtitle assembly**
 
 After sorting timestamps:
 
@@ -882,7 +882,7 @@ return formatDateRange(
 
 Remove `matchesCount` from this subtitle only; do not remove match-count translations used elsewhere.
 
-- [ ] **Step 5: Run Matchday verification**
+- [x] **Step 5: Run Matchday verification**
 
 Run:
 
@@ -892,7 +892,7 @@ npm run module:verify -- leagues-matchday
 
 Expected: PASS.
 
-- [ ] **Step 6: Commit the Matchday task**
+- [x] **Step 6: Commit the Matchday task**
 
 ```powershell
 git add src/modules/leagues/matchday
@@ -913,7 +913,7 @@ git commit -m "fix: simplify matchday date ranges"
 - Consumes: all task deliverables.
 - Produces: evidence that focused tests, module verification, type checking, linting, and scoped diff review pass.
 
-- [ ] **Step 1: Run every affected module gate**
+- [x] **Step 1: Run every affected module gate**
 
 ```powershell
 npm run module:verify -- homepage-account
@@ -928,7 +928,7 @@ npm run module:verify -- leagues-matchday
 
 Expected: all commands exit 0.
 
-- [ ] **Step 2: Run shared header and route tests**
+- [x] **Step 2: Run shared header and route tests**
 
 ```powershell
 npx jest src/app-lib/league/__tests__/LeagueHeader.test.tsx "app/league/[id]/(tabs)/__tests__/quotes.route.test.tsx" --runInBand
@@ -936,7 +936,7 @@ npx jest src/app-lib/league/__tests__/LeagueHeader.test.tsx "app/league/[id]/(ta
 
 Expected: PASS.
 
-- [ ] **Step 3: Run repository static gates**
+- [x] **Step 3: Run repository static gates**
 
 ```powershell
 npm run typecheck
@@ -945,7 +945,7 @@ npm run lint
 
 Expected: both commands exit 0; any unrelated pre-existing failure is recorded with its exact file and command.
 
-- [ ] **Step 4: Review scope and unwanted artifacts**
+- [x] **Step 4: Review scope and unwanted artifacts**
 
 ```powershell
 git status --short
@@ -956,7 +956,7 @@ git diff HEAD -- src/app-lib/league src/modules/homepage/home src/modules/homepa
 
 Expected: only the approved implementation, its tests/translations, and this plan are changed; `.superdesign/` and `WINAI_FRONTEND_HANDOFF.md` remain untracked and untouched.
 
-- [ ] **Step 5: Commit verification bookkeeping if needed**
+- [x] **Step 5: Commit verification bookkeeping if needed**
 
 ```powershell
 git add docs/superpowers/plans/2026-07-27-league-surface-polish.md

@@ -1,5 +1,5 @@
 // File: src/app-lib/league/__tests__/LeagueHeader.test.tsx
-// Descrizione: Test del LeagueHeader bold-hero (progresso stagione + chip navigabili).
+// Descrizione: Test del LeagueHeader bold-hero e del progresso stagione.
 
 import { fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
@@ -7,8 +7,6 @@ import { StyleSheet } from 'react-native';
 
 import { LeagueProvider, type LeagueContextValue, type LeagueData } from '../LeagueContext';
 import { LeagueHeader } from '../LeagueHeader';
-
-const mockPush = jest.fn();
 
 jest.mock('expo-image', () => ({
   Image: (props: Record<string, unknown>) => {
@@ -22,7 +20,7 @@ jest.mock('expo-linear-gradient', () => ({
 }));
 
 jest.mock('expo-router', () => ({
-  router: { back: jest.fn(), push: (...args: unknown[]) => mockPush(...args) },
+  router: { back: jest.fn(), push: jest.fn() },
 }));
 
 jest.mock('lucide-react-native', () => ({
@@ -162,8 +160,8 @@ describe('LeagueHeader (bold hero)', () => {
     expect(queryByText(/89\/240 partite/)).toBeNull();
   });
 
-  it('renders hero, matchday progress and all chips for a domestic league', () => {
-    const { getByText, getByTestId } = renderHeader();
+  it('renders hero and matchday progress for a domestic league', () => {
+    const { getByText, queryByTestId, queryByText } = renderHeader();
 
     expect(getByText('Eliteserien')).toBeTruthy();
     expect(getByText('Norway · Campionato')).toBeTruthy();
@@ -171,21 +169,9 @@ describe('LeagueHeader (bold hero)', () => {
     expect(getByText('Giornata 13 di 30')).toBeTruthy();
     expect(getByText(/37%/)).toBeTruthy();
 
-    expect(getByTestId('league-header-leader')).toBeTruthy();
-    expect(getByText(/Viking/)).toBeTruthy();
-    expect(getByText(/27 pt/)).toBeTruthy();
-    expect(getByTestId('league-header-scorer')).toBeTruthy();
-    expect(getByText(/7 gol/)).toBeTruthy();
-    expect(getByText('2.94')).toBeTruthy();
-    expect(getByText('16')).toBeTruthy();
-  });
-
-  it('navigates to team and player from chips', () => {
-    const { getByTestId } = renderHeader();
-    fireEvent.press(getByTestId('league-header-leader'));
-    expect(mockPush).toHaveBeenCalledWith('/team/321');
-    fireEvent.press(getByTestId('league-header-scorer'));
-    expect(mockPush).toHaveBeenCalledWith('/player/15061513');
+    expect(queryByTestId('league-header-leader')).toBeNull();
+    expect(queryByTestId('league-header-scorer')).toBeNull();
+    expect(queryByText(/Viking|Kasper Høgh/)).toBeNull();
   });
 
   it('opens the season overlay and selects a historical season', () => {
@@ -214,8 +200,8 @@ describe('LeagueHeader (bold hero)', () => {
     expect(getByText('Stagione conclusa')).toBeTruthy();
   });
 
-  it('hides leader and progress for cups, shows dates chip', () => {
-    const { queryByTestId, queryByText, getByTestId } = renderHeader({
+  it('keeps the cup hero compact without league progress or summary chips', () => {
+    const { getByText, queryByTestId, queryByText } = renderHeader({
       leagueData: {
         ...baseLeague,
         name: 'Coppa Italia',
@@ -230,11 +216,12 @@ describe('LeagueHeader (bold hero)', () => {
         },
       },
     });
+    expect(getByText('Coppa Italia')).toBeTruthy();
     expect(queryByText(/Giornata/)).toBeNull();
     expect(queryByTestId('league-header-leader')).toBeNull();
     expect(queryByTestId('league-header-teams')).toBeNull();
-    expect(getByTestId('league-header-dates')).toBeTruthy();
-    expect(getByTestId('league-header-scorer')).toBeTruthy();
+    expect(queryByTestId('league-header-dates')).toBeNull();
+    expect(queryByTestId('league-header-scorer')).toBeNull();
   });
 
   it('renders skeleton without name while loading', () => {

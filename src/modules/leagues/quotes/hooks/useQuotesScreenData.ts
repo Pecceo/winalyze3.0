@@ -24,6 +24,7 @@ type UseQuotesScreenDataOptions = {
     availableMatchIds?: string[];
   }) => void;
   state: Pick<QuotesState, 'category' | 'market' | 'match'>;
+  enabled?: boolean;
 };
 
 export function useQuotesScreenData({
@@ -31,8 +32,10 @@ export function useQuotesScreenData({
   seasonId,
   sanitizeSelections,
   state,
+  enabled = true,
 }: UseQuotesScreenDataOptions) {
   const matchesQ = useQuery<Fixture[]>({
+    enabled,
     queryFn: () => getUpcomingMatchesForNextRound(leagueId, { seasonId }),
     queryKey: queryKeys.matches.byLeague(leagueId, seasonId),
   });
@@ -40,7 +43,7 @@ export function useQuotesScreenData({
   const fixtureId = state.match?.id ?? '';
   const category = state.category;
   const marketsQ = useQuery<Market[]>({
-    enabled: Boolean(fixtureId && category),
+    enabled: enabled && Boolean(fixtureId && category),
     queryFn: () => getMarketsForFixtureByCategory(fixtureId, category!),
     queryKey:
       fixtureId && category
@@ -50,7 +53,7 @@ export function useQuotesScreenData({
 
   const marketId = state.market?.id ?? '';
   const oddsQ = useQuery<OddsRow[]>({
-    enabled: Boolean(fixtureId && marketId),
+    enabled: enabled && Boolean(fixtureId && marketId),
     queryFn: () => getOddsForFixtureMarket(fixtureId, marketId),
     queryKey:
       fixtureId && marketId ? queryKeys.odds.byFixtureMarket(fixtureId, marketId) : ['noop-odds'],

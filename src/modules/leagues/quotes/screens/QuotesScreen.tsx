@@ -168,6 +168,7 @@ export function QuotesScreen({ leagueId, seasonEnded = false, seasonId }: Quotes
     match: 0,
   });
   const { displayedMarkets, marketsQ, matchesQ, oddsQ, rankedOdds } = useQuotesScreenData({
+    enabled: !seasonEnded,
     leagueId,
     seasonId,
     sanitizeSelections: actions.sanitizeSelections,
@@ -239,6 +240,21 @@ export function QuotesScreen({ leagueId, seasonEnded = false, seasonId }: Quotes
     status: quotesPerf.status,
   });
 
+  if (seasonEnded) {
+    return (
+      <View style={styles.container} testID="screen.league.quotes">
+        <AppEmptyState
+          subtitle={lq(
+            'seasonEndedSubtitle',
+            'La stagione è terminata: non possono esserci altre partite.',
+          )}
+          title={lq('seasonEndedTitle', 'Stagione conclusa')}
+          testID="quotes.matches.seasonEnded"
+        />
+      </View>
+    );
+  }
+
   const contentByCard: Record<QuotesCardId, React.ReactNode> = {
     category: <CategoryPicker onPick={actions.selectCategory} />,
     market: (
@@ -285,25 +301,14 @@ export function QuotesScreen({ leagueId, seasonEnded = false, seasonId }: Quotes
         error={matchesQ.isError ? lq('error.generic', 'Si è verificato un errore') : null}
         isEmpty={!matchesQ.isLoading && (matchesQ.data?.length ?? 0) === 0}
         isLoading={matchesQ.isLoading || !isHydrated}
-        renderEmpty={() =>
-          seasonEnded ? (
-            <AppEmptyState
-              subtitle={lq(
-                'seasonEndedSubtitle',
-                'La stagione è terminata: non possono esserci altre partite.',
-              )}
-              title={lq('seasonEndedTitle', 'Stagione conclusa')}
-              testID="quotes.matches.seasonEnded"
-            />
-          ) : (
-            <AppEmptyState
-              actionLabel={lq('retry', 'Riprova')}
-              onAction={matchesQ.refetch}
-              title={lq('emptyMatches', 'Nessuna partita disponibile per questo campionato')}
-              testID="quotes.matches.empty"
-            />
-          )
-        }
+        renderEmpty={() => (
+          <AppEmptyState
+            actionLabel={lq('retry', 'Riprova')}
+            onAction={matchesQ.refetch}
+            title={lq('emptyMatches', 'Nessuna partita disponibile per questo campionato')}
+            testID="quotes.matches.empty"
+          />
+        )}
         renderError={(error) => (
           <AppErrorState
             debugMessage={typeof error === 'string' ? error : undefined}

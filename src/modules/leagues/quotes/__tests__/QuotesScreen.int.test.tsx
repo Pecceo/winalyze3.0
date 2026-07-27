@@ -69,6 +69,7 @@ function renderWithClient(ui: React.ReactElement) {
 
 describe('QuotesScreen integration (3-card)', () => {
   beforeEach(() => {
+    jest.clearAllMocks();
     (AsyncStorage.getItem as jest.MockedFunction<typeof AsyncStorage.getItem>).mockResolvedValue(
       null,
     );
@@ -137,9 +138,7 @@ describe('QuotesScreen integration (3-card)', () => {
   });
 
   it('shows a terminal empty state without retry when the season has ended', async () => {
-    (queries.getUpcomingMatchesForNextRound as jest.Mock).mockResolvedValueOnce([]);
-
-    const { findByText, queryByText } = renderWithClient(
+    const { findByText, queryByTestId, queryByText } = renderWithClient(
       <QuotesScreen leagueId="L1" seasonEnded seasonId={2025} />,
     );
 
@@ -148,5 +147,10 @@ describe('QuotesScreen integration (3-card)', () => {
       await findByText('La stagione è terminata: non possono esserci altre partite.'),
     ).toBeTruthy();
     expect(queryByText('Riprova')).toBeNull();
+    expect(queryByText(/Seleziona Partita/i)).toBeNull();
+    expect(queryByText('Tocca qui per azzerare tutte le selezioni')).toBeNull();
+    expect(queryByTestId('card-match')).toBeNull();
+    expect(queryByTestId('quotes.resetAll')).toBeNull();
+    expect(queries.getUpcomingMatchesForNextRound).not.toHaveBeenCalled();
   });
 });

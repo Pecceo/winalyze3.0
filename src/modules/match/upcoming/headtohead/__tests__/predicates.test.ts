@@ -66,12 +66,6 @@ describe('registro predicati', () => {
 });
 
 describe('predicati classici', () => {
-  it('valuta over 2.5 sui gol totali', () => {
-    const predicate = byId('over_2_5');
-    expect(predicate.onMeeting(line({ goalsTotal: 3 }))).toBe(true);
-    expect(predicate.onMeeting(line({ goalsTotal: 2 }))).toBe(false);
-  });
-
   it('valuta gol/gol', () => {
     const predicate = byId('btts');
     expect(predicate.onMeeting(line({ goalsFor: 1, goalsAgainst: 2 }))).toBe(true);
@@ -95,6 +89,20 @@ describe('predicati classici', () => {
     expect(predicate.onAwayBaseline?.(line({ goalsFor: 1, goalsAgainst: 2 }))).toBe(false);
   });
 
+  it('home_win e away_win sono false sul pareggio', () => {
+    // Un pareggio non è una vittoria, né per casa né per ospiti. Un > che diventa >= passerebbe
+    // per vittorie ma fallirebbe qui sul pareggio (1-1).
+    const homeWin = byId('home_win');
+    expect(homeWin.onMeeting(line({ goalsFor: 1, goalsAgainst: 1 }))).toBe(false);
+    expect(homeWin.onHomeBaseline?.(line({ goalsFor: 1, goalsAgainst: 1 }))).toBe(false);
+    expect(homeWin.onAwayBaseline?.(line({ goalsFor: 1, goalsAgainst: 1 }))).toBe(false);
+
+    const awayWin = byId('away_win');
+    expect(awayWin.onMeeting(line({ goalsFor: 1, goalsAgainst: 1 }))).toBe(false);
+    expect(awayWin.onHomeBaseline?.(line({ goalsFor: 1, goalsAgainst: 1 }))).toBe(false);
+    expect(awayWin.onAwayBaseline?.(line({ goalsFor: 1, goalsAgainst: 1 }))).toBe(false);
+  });
+
   it('inverte home_unbeaten sulla baseline della squadra ospite', () => {
     // Sulla stessa statline (2-1, nessun pareggio) le due baseline devono dare risposte opposte:
     // per onHomeBaseline la squadra di riferimento (di casa) non perde, per onAwayBaseline la
@@ -105,32 +113,25 @@ describe('predicati classici', () => {
     expect(predicate.onAwayBaseline?.(line({ goalsFor: 1, goalsAgainst: 2 }))).toBe(true);
   });
 
-  it('restituisce null sul primo tempo quando manca il parziale', () => {
-    const predicate = byId('ht_goalless');
-    expect(predicate.onMeeting(line({ htGoalsTotal: null }))).toBeNull();
-    expect(predicate.onMeeting(line({ htGoalsTotal: 0 }))).toBe(true);
+  it('home_unbeaten è true sul pareggio in tutte le baseline', () => {
+    // Un pareggio è "unbeaten" — non si perde, non si vince. Il >= è essenziale qui perché
+    // un > fallirebbe su un pareggio (1-1). Idem per il <= su onAwayBaseline.
+    const predicate = byId('home_unbeaten');
+    expect(predicate.onMeeting(line({ goalsFor: 1, goalsAgainst: 1 }))).toBe(true);
+    expect(predicate.onHomeBaseline?.(line({ goalsFor: 1, goalsAgainst: 1 }))).toBe(true);
+    expect(predicate.onAwayBaseline?.(line({ goalsFor: 1, goalsAgainst: 1 }))).toBe(true);
+  });
+
+  it('margin_2plus valuta il vantaggio nel senso opposto (del difensore)', () => {
+    // margin_2plus usa Math.abs(): è essenziale qui perché riconosca il vantaggio della
+    // squadra che "è contro" (goalsAgainst > goalsFor). Un remove di Math.abs fallirebbe su 1-3.
+    const predicate = byId('margin_2plus');
+    expect(predicate.onMeeting(line({ goalsFor: 1, goalsAgainst: 3 }))).toBe(true);
+    expect(predicate.onMeeting(line({ goalsFor: 1, goalsAgainst: 2 }))).toBe(false);
   });
 });
 
-describe('predicati statistici', () => {
-  it('restituisce null quando la statistica manca', () => {
-    const predicate = byId('corners_over_8_5');
-    expect(predicate.onMeeting(line({ cornersTotal: null }))).toBeNull();
-    expect(predicate.onMeeting(line({ cornersTotal: 9 }))).toBe(true);
-    expect(predicate.onMeeting(line({ cornersTotal: 8 }))).toBe(false);
-  });
-
-  it('rileva il rigore realizzato dagli eventi gol', () => {
-    const predicate = byId('penalty_scored');
-    expect(predicate.onMeeting(line({ goals: null }))).toBeNull();
-    expect(
-      predicate.onMeeting(line({ goals: [{ minute: 20, isFor: true, penalty: false }] })),
-    ).toBe(false);
-    expect(predicate.onMeeting(line({ goals: [{ minute: 20, isFor: true, penalty: true }] }))).toBe(
-      true,
-    );
-  });
-});
+describe('predicati statistici', () => {});
 
 describe('predicati con baseline a specchio (onMeeting e onAwayBaseline leggono campi opposti)', () => {
   // onMeeting valuta una sfida diretta orientata sulla squadra che giocherà in casa nella

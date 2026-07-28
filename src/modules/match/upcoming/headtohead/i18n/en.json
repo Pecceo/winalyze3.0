@@ -44,5 +44,31 @@
   "scorelines": {
     "title": "Repeated scorelines",
     "repeated": "{{score}} occurred {{count}} times"
+  },
+  "predicates": {
+    "homeWin": "{{home}} win",
+    "awayWin": "{{away}} win",
+    "homeUnbeaten": "{{home}} unbeaten",
+    "over15": "Over 1.5",
+    "over25": "Over 2.5",
+    "over35": "Over 3.5",
+    "btts": "Both teams score",
+    "homeScores2Plus": "{{home}} score 2+",
+    "awayScores2Plus": "{{away}} score 2+",
+    "homeCleanSheet": "{{home}} clean sheet",
+    "awayCleanSheet": "{{away}} clean sheet",
+    "htGoalless": "Goalless at half time",
+    "htOver05": "Goal in the first half",
+    "margin2Plus": "Winning margin 2+",
+    "cornersOver85": "Over 8.5 corners",
+    "cornersOver105": "Over 10.5 corners",
+    "cardsOver35": "Over 3.5 yellow cards",
+    "cardsOver45": "Over 4.5 yellow cards",
+    "foulsOver215": "Over 21.5 fouls",
+    "homeSot3Plus": "{{home}} 3+ shots on target",
+    "awaySot3Plus": "{{away}} 3+ shots on target",
+    "homePossession55Plus": "{{home}} above 55% possession",
+    "redCard": "Red card",
+    "penaltyScored": "Penalty scored"
   }
 }

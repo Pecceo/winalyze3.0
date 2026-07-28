@@ -44,5 +44,31 @@
   "scorelines": {
     "title": "Risultati ripetuti",
     "repeated": "{{score}} uscito {{count}} volte"
+  },
+  "predicates": {
+    "homeWin": "Vince {{home}}",
+    "awayWin": "Vince {{away}}",
+    "homeUnbeaten": "{{home}} non perde",
+    "over15": "Over 1.5",
+    "over25": "Over 2.5",
+    "over35": "Over 3.5",
+    "btts": "Gol/Gol",
+    "homeScores2Plus": "{{home}} segna 2+",
+    "awayScores2Plus": "{{away}} segna 2+",
+    "homeCleanSheet": "{{home}} non subisce",
+    "awayCleanSheet": "{{away}} non subisce",
+    "htGoalless": "0-0 al primo tempo",
+    "htOver05": "Gol nel primo tempo",
+    "margin2Plus": "Scarto di 2+ gol",
+    "cornersOver85": "Più di 8.5 corner",
+    "cornersOver105": "Più di 10.5 corner",
+    "cardsOver35": "Più di 3.5 cartellini gialli",
+    "cardsOver45": "Più di 4.5 cartellini gialli",
+    "foulsOver215": "Più di 21.5 falli",
+    "homeSot3Plus": "{{home}} 3+ tiri in porta",
+    "awaySot3Plus": "{{away}} 3+ tiri in porta",
+    "homePossession55Plus": "{{home}} sopra il 55% di possesso",
+    "redCard": "Espulsione",
+    "penaltyScored": "Rigore realizzato"
   }
 }

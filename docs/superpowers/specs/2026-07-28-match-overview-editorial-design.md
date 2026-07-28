@@ -2,7 +2,8 @@
 
 ## Status
 
-Approved through collaborative design on 2026-07-28.
+Approved through collaborative design on 2026-07-28. Revised after editorial review on the same
+date to replace rigid quantity and length rules with an adaptive narrative contract.
 
 ## Objective
 
@@ -43,13 +44,21 @@ limited-evidence state.
 The same fixture, locale, and published data snapshot always return the same article to every user.
 Opening the tab never invokes a model and there is no user-facing regenerate action.
 
-The target reading time is approximately one minute. Each localized article should normally contain
-between 180 and 250 words. When the evidence is thin, the article may be shorter and must say so
-plainly rather than fill the target length.
+The target is a compact introductory read whose length follows the available evidence:
+
+- limited evidence: approximately 80–120 words;
+- normal evidence: approximately 130–180 words;
+- rich evidence: approximately 180–230 words.
+
+These are writing targets rather than minimum publication thresholds. The only rigid total limit is
+250 words. The validator rejects empty or generic sections, but never requires padding to reach a
+minimum.
 
 The rendered article contains no:
 
-- explicit statistical quantities, whether written as digits or words;
+- exact statistical quantities;
+- unsupported quantitative claims;
+- digits outside exact authorized entity names;
 - percentages;
 - odds;
 - exact scores;
@@ -57,9 +66,11 @@ The rendered article contains no:
 - betting recommendations;
 - deterministic language that presents an uncertain outcome as certain.
 
-The article may use qualitative comparisons only when the deterministic editorial engine has already
-admitted them. Ordinary grammatical references such as “both teams” are not quantitative claims and
-remain valid prose.
+The article may use qualitative comparisons, frequencies, magnitudes, continuity, and directions
+only when the deterministic editorial engine has already classified and admitted them. Expressions
+equivalent to “with continuity”, “more rarely”, or “in clear improvement” are valid when their
+semantic strength comes from the engine. The language model may realize an authorized band
+naturally, but may not promote, weaken, or invent it.
 
 ## Editorial Voice
 
@@ -72,6 +83,8 @@ The writer must:
 - use team names naturally;
 - connect facts only when the brief explicitly permits the connection;
 - preserve meaningful contradictions;
+- foreground the selected editorial angle rather than enumerate findings;
+- express an admitted critical tension or conditional scenario when available;
 - communicate limited evidence without sounding defensive;
 - leave analysis and proof to the other tabs.
 
@@ -84,12 +97,18 @@ The writer must avoid:
 - empty football clichés;
 - padding when the brief has few admitted findings.
 
+Interpretation is not treated as prediction. The article may explain why two supported profiles
+create a tension and may state a conditional match scenario. It may not turn that scenario into a
+probability, a predicted winner, or an inevitable outcome.
+
 A versioned multilingual style guide contains positive and negative examples for every supported
 locale. Prompt changes are evaluated against a fixed editorial corpus before publication.
 
 ## Information Architecture
 
-The approved format is `Due squadre, poi la sfida`.
+The approved macro-format is `Due squadre, poi la sfida`. It fixes the semantic progression, not a
+sentence template or a mandatory paragraph count. The selected angle, evidence tier, and narrative
+shape determine the amount of space given to each block.
 
 ### Opening
 
@@ -118,7 +137,9 @@ role.
 
 `Quando i due profili si incontrano` explains the admitted interactions between the two profiles.
 It may describe tensions such as control against transition, attacking pressure against defensive
-fragility, or discipline against a contact-heavy opponent. It does not state a predicted result.
+fragility, or discipline against a contact-heavy opponent. When the engine admits a conditional
+scenario, this section may explain what could become important if its supported trigger occurs. It
+does not state a predicted result.
 
 ### Contextual continuation
 
@@ -152,6 +173,13 @@ the current pre-match work:
 - probable or official lineup state when available;
 - admitted findings from the head-to-head engine.
 
+The context contract can also accept verified human-context events. An event must be structured and
+contain its type, affected team, approved source identifier, confirmation time, freshness or expiry
+time, and verification state. Initially the engine may use only events already supplied by trusted
+structured sources. Examples include confirmed absences or returns, probable or official lineup
+changes, deterministically derived fixture congestion, and an official coaching change when a
+trusted source provides it.
+
 The engine may derive these editorial topic families:
 
 - recent form;
@@ -172,7 +200,7 @@ The first version excludes:
 - model outcome probabilities;
 - unsupported expected-goals claims;
 - external news or rumours;
-- coaching-change explanations;
+- unverified coaching or corporate narratives;
 - inferred player form that is not supported by the available player data;
 - any causal explanation not present in an approved source.
 
@@ -203,7 +231,9 @@ type EditorialFinding = {
   scope: 'home' | 'away' | 'matchup';
   topic: 'form' | 'attack' | 'defence' | 'style' | 'discipline' | 'availability' | 'head_to_head';
   direction: 'positive' | 'negative' | 'neutral' | 'mixed';
-  strength: 'subtle' | 'meaningful' | 'strong';
+  magnitude: 'subtle' | 'meaningful' | 'strong';
+  continuity: 'isolated' | 'intermittent' | 'recurring' | 'sustained';
+  horizon: 'recent' | 'role' | 'season' | 'cross_horizon';
   confidence: 'limited' | 'normal' | 'high';
   priority: number;
   evidenceIds: string[];
@@ -215,24 +245,53 @@ type EditorialFinding = {
 The precise numeric evidence stays server-side. The writer-facing representation contains semantic
 classifications only.
 
-### Editorial selector
+Verified human context enters the engine through a separate bounded type:
 
-The selector removes duplication and assembles a small `EditorialBrief`. It chooses:
+```ts
+type VerifiedContextEvent = {
+  id: string;
+  teamId: string;
+  kind: 'absence' | 'return' | 'lineup' | 'fixture_congestion' | 'coach_change';
+  sourceId: string;
+  confirmedAt: string;
+  expiresAt: string;
+  verification: 'confirmed';
+  evidenceIds: string[];
+};
+```
 
-- one framing contrast for the opening;
-- a limited set of home findings;
-- a limited set of away findings;
-- one or two matchup findings;
+Adding a new event kind or source requires a context and policy change. The model never browses for,
+selects, or verifies human-context events.
+
+### Editorial director
+
+The director removes duplication and assembles a deterministic `NarrativePlan`. It chooses:
+
+- one supported editorial angle;
+- a narrative shape that preserves the home, away, then matchup progression;
+- a limited set of home and away findings;
+- meaningful contradictions rather than flattening them;
+- one matchup tension and, when supported, one conditional scenario;
+- the qualitative bands the writer may express;
+- an adaptive content tier and target budget;
 - evidence-backed contextual destinations;
 - explicit prohibited concepts.
 
-It preserves contradictions that materially change the interpretation. It does not force every
-topic family to appear.
+The initial angle registry includes divergence, convergence, recent reversal, home-away tension,
+opposed identities, shared fragility, availability disruption, and genuine uncertainty. Each angle
+has explicit eligibility conditions. Eligible angles are ranked by salience and confidence; close
+scores use a stable fixture-based tie-break. The same context and versions therefore produce the
+same plan, while different fixtures can legitimately receive different editorial constructions.
+
+A conditional scenario contains a supported trigger, the opposing pressure or response, confidence,
+and evidence identifiers. It never contains a predicted outcome. The director does not force every
+topic family, section length, or scenario to appear.
 
 ### Editorial policy
 
-The policy controls admission thresholds, strength wording, priority, section eligibility,
-unsupported inferences, and prohibited topics. It is versioned independently from the prompt.
+The policy controls admission thresholds, qualitative wording bands, angle eligibility, priority,
+section eligibility, scenario construction, unsupported inferences, and prohibited topics. It is
+versioned independently from the prompt.
 
 New knowledge requires a context or engine change. A change in what to emphasize requires a policy
 change. Tone and phrasing changes belong to the prompt and style guide. Structural changes belong to
@@ -242,15 +301,16 @@ the output schema and UI.
 
 The OpenRouter adapter receives:
 
-- the language-neutral brief;
+- the language-neutral `NarrativePlan`;
 - the versioned editorial policy;
 - the multilingual style guide;
 - the strict output schema.
 
 It receives no user identifiers, device information, authentication data, or raw user input.
 
-One primary request produces all six locales. Each locale uses the same admitted findings but may
-vary phrasing and rhythm naturally. Semantic meaning may not vary by locale.
+One primary request produces all six locales. Each locale uses the same plan, angle, qualitative
+bands, and scenario but may vary phrasing, rhythm, and idiom naturally. Semantic meaning may not
+vary by locale.
 
 The configured model is a specifically evaluated free-model slug, not the random free router. The
 slug is runtime backend configuration because free-model availability can change. Replacing it
@@ -297,8 +357,8 @@ The flow is:
 validated sources
   -> match overview context
   -> editorial engine
-  -> editorial selector and policy
-  -> brief fingerprint gate
+  -> editorial director and policy
+  -> narrative-plan fingerprint gate
   -> durable generation queue
   -> OpenRouter free writer
   -> validator
@@ -366,7 +426,8 @@ The persistence model has two public-domain tables and one private processing su
 One generation record stores:
 
 - fixture identifier;
-- brief and source hashes;
+- narrative-plan and source hashes;
+- selected angle, content tier, and optional scenario identifier;
 - data snapshot time;
 - all policy, prompt, schema, locale-set, and model versions;
 - generation status;
@@ -409,22 +470,26 @@ type LocalizedOverview = {
   locale: 'it' | 'en' | 'es' | 'fr' | 'de' | 'pt';
   headline: string;
   lead: string;
+  openingClaimIds: string[];
   openingEvidenceIds: string[];
   home: {
     heading: string;
     body: string;
+    claimIds: string[];
     evidenceIds: string[];
     targetTab?: 'compare' | 'analysis' | 'headtohead' | 'officials' | 'duels';
   } | null;
   away: {
     heading: string;
     body: string;
+    claimIds: string[];
     evidenceIds: string[];
     targetTab?: 'compare' | 'analysis' | 'headtohead' | 'officials' | 'duels';
   } | null;
   matchup: {
     heading: string;
     body: string;
+    claimIds: string[];
     evidenceIds: string[];
     targetTab?: 'compare' | 'analysis' | 'headtohead' | 'officials' | 'duels';
   } | null;
@@ -432,6 +497,7 @@ type LocalizedOverview = {
 
 type MatchOverviewWriterOutput = {
   schemaVersion: string;
+  narrativePlanId: string;
   localizations: LocalizedOverview[];
 };
 ```
@@ -443,19 +509,23 @@ The validator requires:
 
 - exactly one entry for every supported locale;
 - no unexpected fields;
+- the exact narrative-plan identifier supplied to the writer;
+- valid and authorized claim identifiers;
 - valid and authorized evidence identifiers;
 - only allowed team and player entities;
-- content within section and total length limits;
-- no explicit statistical quantities, percentages, odds, or scores;
-- no prohibited topic or tipster phrasing;
+- content within the adaptive target budget and rigid total maximum;
+- no digits or exact statistical quantities outside authorized entity names;
+- no percentages, odds, exact scores, prohibited topics, or tipster phrasing;
+- no stronger or weaker qualitative band than the plan authorizes;
+- no invented causal connection, prediction, or unsupported conditional scenario;
 - no empty generic section;
 - plausible language for the declared locale and no identical output reused across locales;
-- the same required evidence and semantic topics represented across locales.
+- the same angle, scenario, required claims, and semantic topics represented across locales.
 
 Evidence attachment is a traceability contract, not independent proof that arbitrary prose is
-entailed. Hallucination risk is constrained primarily by giving the writer only admitted semantic
-claims, then reinforced through entity, topic, evidence, prohibited-language, corpus, and human
-review gates.
+entailed. Hallucination risk is constrained primarily by giving the writer a closed narrative plan,
+then reinforced through claim, qualitative-band, entity, topic, evidence, prohibited-language,
+corpus, and human-review gates.
 
 The six locales are published only after the complete set passes. A failed locale may receive a
 targeted repair request using the same brief. The repaired complete set is then revalidated and
@@ -491,9 +561,10 @@ templates. It is intentionally less varied but remains truthful and readable.
 ## OpenRouter Cost and Safety Contract
 
 As documented on 2026-07-28, OpenRouter raises the free-model account limit to 1,000 requests per
-day after the account has purchased at least USD 10 of credits. Free-router and `:free` model calls
-are documented as zero-price inference. OpenRouter also reserves the right to expire unused credits
-after 365 days and may change commercial terms.
+day after the account has purchased at least USD 10 of credits. `:free` model calls are documented
+as zero-price inference. OpenRouter also reserves the right to expire unused credits after one year
+and may change commercial terms. The request limit is account-wide, and repair or retry calls count
+against it.
 
 The implementation therefore relies on technical controls, not on an assumption that terms never
 change:
@@ -514,7 +585,7 @@ unexpected movement.
 References:
 
 - [OpenRouter free-model limits and billing FAQ](https://openrouter.ai/docs/faq)
-- [OpenRouter free-model router](https://openrouter.ai/docs/guides/routing/routers/free-router)
+- [OpenRouter free variants](https://openrouter.ai/docs/guides/routing/model-variants/free)
 - [OpenRouter guardrails](https://openrouter.ai/docs/guides/features/guardrails/overview)
 - [OpenRouter terms](https://openrouter.ai/terms)
 
@@ -542,14 +613,18 @@ Unit tests cover:
 - positive, negative, stable, and mixed form;
 - general versus home/away role differences;
 - league-baseline admission;
+- qualitative magnitude, continuity, and horizon bands;
 - insufficient samples;
 - missing and partial data;
 - relevant availability;
+- verified human-context admission, freshness, and expiry;
 - duplicate suppression;
-- priority ordering and finding caps;
+- angle eligibility, ranking, and stable tie-breaking;
+- content-tier and target-budget selection;
 - contradictions;
+- conditional-scenario construction and rejection;
 - contextual target selection;
-- deterministic brief hashing.
+- deterministic narrative-plan hashing.
 
 ### Editorial corpus
 
@@ -562,9 +637,12 @@ A fixed corpus covers:
 - league and cup fixtures;
 - limited evidence;
 - material absences;
+- verified return, congestion, and official coaching-change events;
 - no head-to-head history;
 - very similar profiles;
-- strongly opposed profiles.
+- strongly opposed profiles;
+- recent reversal;
+- genuine uncertainty with no admissible scenario.
 
 Every engine, policy, prompt, style-guide, schema, or model change runs against this corpus in all
 six locales.
@@ -575,17 +653,22 @@ Tests assert:
 
 - strict schema compliance;
 - all locales present;
-- no visible numeric or quantity claims;
+- no visible digits or exact statistical claims outside authorized entity names;
+- authorized qualitative bands are preserved without promotion or weakening;
 - valid evidence coverage;
+- valid claim, angle, and scenario coverage;
 - no unauthorized entities or topics;
-- bounded section length;
+- adaptive target-budget and rigid maximum compliance;
 - no banned clichés;
-- acceptable variation across different fixtures;
+- acceptable lexical and structural variation across different fixtures;
 - semantic consistency across locales;
 - deterministic fallback behavior.
 
 Naturalness cannot be proven by schema validation. Release evaluation therefore includes human
-review of corpus samples and retains approved examples as regression fixtures.
+review of corpus samples for fidelity, naturalness, usefulness, critical tension, restraint, and
+distinctiveness. Approved examples remain regression fixtures. Similarity checks flag recurring
+openings, transitions, conclusions, and narrative shapes; they do not manufacture variety by merely
+swapping synonyms.
 
 ### Integration tests
 
@@ -609,6 +692,7 @@ Each generation records:
 - fixture and fingerprint;
 - all content and model versions;
 - selected free model;
+- selected angle, content tier, and scenario presence;
 - per-locale validation outcome;
 - attempt count;
 - token usage and latency;
@@ -625,6 +709,7 @@ Product analytics measure:
 - freshness at open and kickoff;
 - contextual navigation from overview into evidence tabs;
 - unavailable or rejected generation rates by model and locale.
+- angle distribution and corpus-similarity alerts.
 
 The primary product signal is whether the overview helps users continue into the relevant evidence
 tabs, not whether it artificially maximizes reading time.
@@ -650,9 +735,13 @@ remains active.
 The design succeeds when:
 
 - every eligible upcoming fixture has a readable overview or honest controlled fallback;
-- no published generated article violates the no-number rule;
-- every published paragraph maps to admitted evidence;
-- all six locales communicate the same findings;
+- no published generated article contains digits or exact statistical quantities outside authorized
+  entity names;
+- every published paragraph maps to admitted claims and evidence;
+- qualitative strength always comes from the deterministic engine;
+- all six locales communicate the same angle, scenario, and findings;
+- article length follows evidence richness without padding;
+- corpus review shows meaningful variation rooted in match context rather than random wording;
 - opening the tab never waits for model inference;
 - provider failure never removes a valid existing article;
 - no application call can consume a paid model accidentally;
@@ -670,7 +759,7 @@ The first version does not include:
 - live in-match rewriting;
 - post-match summaries;
 - external news ingestion;
-- coaching narratives;
+- rumours and unverified coaching or corporate narratives;
 - betting recommendations;
 - model-generated data analysis;
 - automatic paid-model fallback;
@@ -680,11 +769,16 @@ The first version does not include:
 
 - `Panoramica` is the first pre-match tab.
 - The format is `Due squadre, poi la sfida`.
-- The UI contains prose without numbers.
-- The target is approximately one minute of reading.
+- The UI contains no exact statistical quantities; authorized qualitative intensity and frequency
+  remain valid prose.
+- Length is adaptive to evidence richness, has no rigid minimum, and has a 250-word hard maximum.
 - The tone is sober, journalistic, and non-promotional.
 - WinAlyze owns all analysis and editorial decisions.
 - The language model is a constrained multilingual writer only.
+- A deterministic editorial director chooses the angle, narrative shape, qualitative bands, tension,
+  and optional conditional scenario.
+- Evidence-backed interpretation and conditional scenarios are allowed; outcome predictions are not.
+- Human context is allowed only when structured, verified, fresh, and supplied by an approved source.
 - All six supported locales ship together.
 - Every future fixture is covered.
 - There is one routine daily refresh, skipped when unchanged.

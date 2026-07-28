@@ -4,7 +4,7 @@
 
 **Goal:** Add a first, multilingual `Panoramica` tab to every eligible upcoming match, backed by a deterministic WinAlyze editorial engine and a fail-closed OpenRouter writer.
 
-**Architecture:** Supabase owns eligibility, source assembly, scheduling, persistence, and atomic publication. A private Edge Function converts validated match data into a language-neutral brief, optionally asks one allowlisted `:free` OpenRouter model to write all six locales, validates the untrusted result, and preserves or publishes a deterministic fallback on failure. Expo reads only the latest published localization through one security-invoker RPC and renders prose plus contextual links to the existing evidence tabs.
+**Architecture:** Supabase owns eligibility, source assembly, scheduling, persistence, and atomic publication. A pure editorial engine and deterministic director convert validated match data into findings, a supported angle, qualitative bands, an adaptive content tier, and an optional conditional scenario. A private Edge Function optionally asks one allowlisted `:free` OpenRouter model to realize that closed `NarrativePlan` in all six locales, validates the untrusted result, and preserves or publishes a plan-aware deterministic fallback on failure. Expo reads only the latest published localization through one security-invoker RPC and renders prose plus contextual links to the existing evidence tabs.
 
 **Tech Stack:** Expo Router 6, React Native 0.81, TypeScript 5.9, TanStack Query 5, Zod 4, i18next 25, Supabase Postgres/RLS/RPC/Cron/PGMQ/Edge Functions, Deno 2, OpenRouter Chat Completions with strict structured outputs, Jest 29, React Native Testing Library, pgTAP.
 
@@ -13,9 +13,12 @@
 - Source of truth: `docs/superpowers/specs/2026-07-28-match-overview-editorial-design.md`.
 - Supported locales are exactly `it`, `en`, `es`, `fr`, `de`, and `pt`; publication is atomic across the complete set.
 - Eligible means routable, non-final, future kickoff, valid home team, and valid away team.
-- Generated prose normally totals 180–250 words; evidence-limited prose may be shorter and must not be padded.
-- Visible article prose contains no explicit statistical quantities, digits, percentages, odds, exact scores, betting advice, unsupported causes, or deterministic outcome claims.
-- WinAlyze alone selects findings, strength, priority, evidence, target tab, and forbidden concepts; the model only realizes admitted semantic claims as prose.
+- Preferred length is 80–120 words for limited evidence, 130–180 for normal evidence, and 180–230 for rich evidence; these are not publication minimums, and 250 words is the only rigid total maximum.
+- Visible article prose contains no digits outside exact authorized entity names, exact statistical quantities, percentages, odds, exact scores, betting advice, unsupported causes, or deterministic outcome claims.
+- Qualitative intensity, frequency, continuity, and direction are allowed only when the deterministic engine authorizes their exact semantic bands.
+- WinAlyze alone selects findings, magnitude, continuity, horizon, priority, angle, narrative shape, scenario, evidence, target tab, and forbidden concepts; the model only realizes the closed `NarrativePlan` as prose.
+- Evidence-backed interpretation and conditional scenarios are allowed; result probabilities, predicted winners, and inevitable-outcome language are forbidden.
+- Human context is admitted only when structured, verified, fresh, and supplied or derivable from approved sources; rumours and unverified coaching or corporate narratives are forbidden.
 - The app never invokes OpenRouter, never carries its secret, never waits for inference, and never offers regeneration.
 - One routine provider generation is allowed per rolling 24 hours; one additional conditional final snapshot may start no later than 30 minutes before kickoff.
 - The writer uses one specifically evaluated model slug ending in `:free`; `openrouter/free`, paid fallback, automatic model switching, and auto-recharge are forbidden.
@@ -50,19 +53,20 @@
 - Create `supabase/functions/_shared/match-overview/context.ts`: RPC response validation and normalized context.
 - Create `supabase/functions/_shared/match-overview/policy.ts`: versioned thresholds, caps, and prohibited topics.
 - Create `supabase/functions/_shared/match-overview/engine.ts`: deterministic finding derivation.
-- Create `supabase/functions/_shared/match-overview/selector.ts`: deduplication and brief selection.
+- Create `supabase/functions/_shared/match-overview/director.ts`: deduplication, angle selection, adaptive content tier, and conditional-scenario planning.
 - Create `supabase/functions/_shared/match-overview/fingerprint.ts`: canonical serialization and SHA-256 identities.
 - Create `supabase/functions/_shared/match-overview/fallback.ts`: deterministic six-locale fallback writer.
 - Create `supabase/functions/_shared/match-overview/writer-schema.ts`: strict JSON Schema and runtime output types.
 - Create `supabase/functions/_shared/match-overview/style-guide.ts`: versioned multilingual positive and negative guidance.
 - Create `supabase/functions/_shared/match-overview/prompt.ts`: constrained system/user message builder.
-- Create `supabase/functions/_shared/match-overview/validator.ts`: schema, evidence, entity, locale, length, quantity, cliché, and semantic-parity checks.
+- Create `supabase/functions/_shared/match-overview/validator.ts`: schema, plan, claim, evidence, entity, locale, hard-length, exact-quantity, qualitative-band, cliché, scenario, and semantic-parity checks.
 - Create `supabase/functions/_shared/match-overview/openrouter.ts`: free-only OpenRouter transport.
 - Create `supabase/functions/_shared/match-overview/repository.ts`: context, generation, localization, queue, and publish persistence.
 - Create `supabase/functions/_shared/match-overview/pipeline.ts`: idempotent job orchestration and failure contract.
+- Create `supabase/functions/_shared/match-overview/similarity.ts`: locale-aware corpus similarity and repeated-structure diagnostics.
 - Create `supabase/functions/_shared/match-overview/evaluate.ts`: explicit networked corpus evaluator used only before model promotion.
 - Create `supabase/functions/_shared/match-overview/__tests__/*.test.ts`: Deno unit and integration tests.
-- Create `supabase/functions/_shared/match-overview/__tests__/fixtures/editorial-corpus.ts`: fixed ten-scenario corpus.
+- Create `supabase/functions/_shared/match-overview/__tests__/fixtures/editorial-corpus.ts`: fixed fourteen-scenario corpus spanning every initial angle and evidence tier.
 - Create `supabase/functions/generate-match-overviews/index.ts`: authenticated batch handler.
 - Create `supabase/functions/generate-match-overviews/deno.json`: shared import map.
 - Modify `supabase/config.toml`: local function declaration with JWT verification disabled in favor of the private worker token.
@@ -101,7 +105,7 @@
 
 - Consumes: `public.fixtures(id)` from the existing schema.
 - Produces: `public.match_overview_generations`, `public.match_overview_localizations`, `public.get_match_overview(integer,text)`, `public.publish_match_overview_generation(bigint,text)`, and `public.reserve_match_overview_request(bigint,integer)`.
-- `get_match_overview` returns zero or one row with `fixture_id`, `locale`, `content_mode`, `data_snapshot_at`, `headline`, `lead`, `opening_evidence_ids`, `home`, `away`, and `matchup`.
+- `get_match_overview` returns zero or one row with `fixture_id`, `locale`, `content_mode`, `data_snapshot_at`, `headline`, `lead`, `opening_evidence_ids`, `home`, `away`, and `matchup`. Claim IDs, plan identity, angle, and scenario metadata stay private.
 
 - [ ] **Step 1: Write failing pgTAP coverage for storage and public isolation**
 
@@ -155,6 +159,9 @@ Append test setup that inserts all six locale rows, then assert:
 - `anon` and `authenticated` cannot select model, hash, token, latency, budget, or rejection
   diagnostic columns directly;
 - a non-null `model_slug` that does not end in `:free` is rejected by the table constraint;
+- invalid angle, narrative shape, or content-tier values are rejected;
+- claim IDs are stored for audit but absent from `get_match_overview`;
+- plan identity, angle, shape, tier, and scenario metadata are absent from direct app-role reads;
 - the request reservation succeeds up to the supplied limit and returns `false` after it.
 
 - [ ] **Step 2: Run the database test to confirm the contract is absent**
@@ -177,8 +184,21 @@ create table public.match_overview_generations (
   id bigint generated by default as identity primary key,
   fixture_id integer not null references public.fixtures(id) on delete cascade,
   generation_key text not null unique,
-  brief_hash text not null,
+  narrative_plan_id text not null,
+  narrative_plan_hash text not null,
   source_hash text not null,
+  angle_kind text not null check (
+    angle_kind in (
+      'divergence', 'convergence', 'recent_reversal', 'home_away_tension',
+      'opposed_identities', 'shared_fragility', 'availability_disruption',
+      'genuine_uncertainty'
+    )
+  ),
+  narrative_shape text not null check (
+    narrative_shape in ('contrast', 'parallel', 'progressive', 'contradiction')
+  ),
+  content_tier text not null check (content_tier in ('limited', 'normal', 'rich')),
+  scenario_id text,
   data_snapshot_at timestamptz not null,
   refresh_kind text not null check (refresh_kind in ('initial', 'routine', 'final')),
   policy_version text not null,
@@ -222,9 +242,11 @@ create table public.match_overview_localizations (
   locale text not null check (locale in ('it', 'en', 'es', 'fr', 'de', 'pt')),
   headline text not null,
   lead text not null,
+  opening_claim_ids text[] not null default '{}',
   opening_evidence_ids text[] not null default '{}',
   home_heading text,
   home_body text,
+  home_claim_ids text[] not null default '{}',
   home_evidence_ids text[] not null default '{}',
   home_target_tab text check (
     home_target_tab is null or
@@ -232,6 +254,7 @@ create table public.match_overview_localizations (
   ),
   away_heading text,
   away_body text,
+  away_claim_ids text[] not null default '{}',
   away_evidence_ids text[] not null default '{}',
   away_target_tab text check (
     away_target_tab is null or
@@ -239,6 +262,7 @@ create table public.match_overview_localizations (
   ),
   matchup_heading text,
   matchup_body text,
+  matchup_claim_ids text[] not null default '{}',
   matchup_evidence_ids text[] not null default '{}',
   matchup_target_tab text check (
     matchup_target_tab is null or
@@ -257,9 +281,10 @@ generation whose status is `published`; localization access must use an `exists`
 its published parent. Revoke every table privilege from `anon, authenticated`, then grant SELECT
 only on these safe generation columns: `id`, `fixture_id`, `data_snapshot_at`, `status`,
 `content_mode`, and `published_at`. Grant SELECT on localization content columns. Do not grant
-access to generation keys, hashes, model slug, attempts, tokens, latency, budget state, validation
-summary, or rejection codes. This gives the security-invoker RPC the minimum column privileges it
-needs without exposing operational diagnostics to direct Data API queries.
+access to generation keys, plan identity, angle, scenario, hashes, claim IDs, model slug, attempts,
+tokens, latency, budget state, validation summary, or rejection codes. This gives the
+security-invoker RPC the minimum column privileges it needs without exposing operational diagnostics
+to direct Data API queries.
 
 - [ ] **Step 4: Add the public read, atomic publish, and daily-budget functions**
 
@@ -338,7 +363,7 @@ git commit -m "feat(match): add overview publication storage"
 
 **Interfaces:**
 
-- Consumes: existing `fixtures`, `teams`, `standings`, `team_*_stats`, `ai_stats_league_averages`, `sidelined`, `players`, `player_general_stats`, `lineups`, and `type` rows.
+- Consumes: existing `fixtures`, `teams`, `standings`, `team_*_stats`, `ai_stats_league_averages`, `sidelined`, `players`, `player_general_stats`, `lineups`, and `type` rows. No external news table or model browsing is added.
 - Produces: `get_match_overview_context(integer) -> jsonb`, `enqueue_due_match_overviews(timestamptz,integer) -> integer`, `read_match_overview_jobs(integer,integer)`, and `archive_match_overview_job(bigint) -> boolean`.
 - Queue payload is `{ "fixtureId": number, "refreshKind": "initial"|"routine"|"final", "scheduledAt": ISO-8601 }`.
 
@@ -442,6 +467,22 @@ type MatchOverviewContextRow = {
     awayKnownStarters: number;
     awayRetainedStarters: number;
   }>;
+  recentFixtures: {
+    home: Array<{
+      fixtureId: number;
+      kickoff: string;
+      teamId: number;
+      opponentId: number;
+      venue: 'home' | 'away';
+    }>;
+    away: Array<{
+      fixtureId: number;
+      kickoff: string;
+      teamId: number;
+      opponentId: number;
+      venue: 'home' | 'away';
+    }>;
+  };
   missing: string[];
 };
 ```
@@ -466,6 +507,12 @@ Map sources exactly:
 - lineup rows from `lineups`, joined to `type`.
 
 Limit direct meetings to the five most recent final fixtures before the upcoming kickoff. For retention, count prior lineup players whose current `players.team_id` still equals that meeting participant. Return raw counts so the TypeScript engine, not SQL, controls the editorial threshold.
+
+Return up to the six most recent completed fixtures for each upcoming participant in
+`recentFixtures`, ordered by kickoff descending. These dates exist only so the engine can derive a
+qualitative fixture-congestion event; they are never sent to the writer. Do not add a coaching event
+without a trusted structured source. Existing sidelined and lineup sources are converted into
+verified context events in Task 4 only after their source and freshness checks pass.
 
 Revoke public execute and grant only `service_role`.
 
@@ -605,7 +652,9 @@ valid `MatchOverviewContext` fixture. Its default kickoff is one day in the futu
 are `42`, `10`, and `20`, metric blocks are null, arrays are empty, and `missing` explicitly lists
 each absent block. Each test overrides only the source it exercises.
 
-Cover invalid IDs, invalid ISO timestamps, absent team names, non-finite numbers, duplicate evidence source IDs, future H2H records, and unsupported final fixture status.
+Cover invalid IDs, invalid ISO timestamps, absent team names, non-finite numbers, duplicate evidence
+source IDs, future H2H records, recent-fixture participants that do not include the expected team,
+recent fixtures at or after the upcoming kickoff, and unsupported final fixture status.
 
 - [ ] **Step 2: Run the focused test and observe the missing module**
 
@@ -629,28 +678,34 @@ export const TARGET_TABS = ['compare', 'analysis', 'headtohead', 'officials', 'd
 export type OverviewTargetTab = (typeof TARGET_TABS)[number];
 
 export const EDITORIAL_VERSIONS = {
-  policy: 'overview-policy-v1',
-  prompt: 'overview-prompt-v1',
-  style: 'overview-style-v1',
-  schema: 'overview-output-v1',
+  policy: 'overview-policy-v2',
+  prompt: 'overview-prompt-v2',
+  style: 'overview-style-v2',
+  schema: 'overview-output-v2',
   localeSet: 'overview-locales-v1',
 } as const;
+
+export type QualitativeMagnitude = 'subtle' | 'meaningful' | 'strong';
+export type QualitativeContinuity = 'isolated' | 'intermittent' | 'recurring' | 'sustained';
+export type EvidenceHorizon = 'recent' | 'role' | 'season' | 'cross_horizon';
 
 export type EditorialFinding = {
   id: string;
   scope: 'home' | 'away' | 'matchup';
   topic: 'form' | 'attack' | 'defence' | 'style' | 'discipline' | 'availability' | 'head_to_head';
   direction: 'positive' | 'negative' | 'neutral' | 'mixed';
-  strength: 'subtle' | 'meaningful' | 'strong';
+  magnitude: QualitativeMagnitude;
+  continuity: QualitativeContinuity;
+  horizon: EvidenceHorizon;
   confidence: 'limited' | 'normal' | 'high';
   priority: number;
   evidenceIds: string[];
   targetTab: OverviewTargetTab;
   freshnessKey: string;
-  semanticClaim: SemanticClaim;
+  claim: EditorialClaim;
 };
 
-export type SemanticClaim =
+export type EditorialClaim =
   | {
       kind: 'recent_form';
       subject: 'home' | 'away';
@@ -674,7 +729,17 @@ export type SemanticClaim =
       area: 'possession' | 'pressure' | 'discipline';
       state: 'high' | 'low';
     }
-  | { kind: 'availability'; subject: 'home' | 'away'; state: 'material' | 'limited' }
+  | {
+      kind: 'availability';
+      subject: 'home' | 'away';
+      state:
+        | 'material_absence'
+        | 'limited_absence'
+        | 'notable_return'
+        | 'lineup_uncertainty'
+        | 'fixture_congestion'
+        | 'coach_change';
+    }
   | {
       kind: 'profile_interaction';
       homeArea: 'attack' | 'defence' | 'control' | 'discipline';
@@ -683,20 +748,73 @@ export type SemanticClaim =
     }
   | { kind: 'head_to_head'; state: 'balanced' | 'open' | 'home_edge' | 'away_edge' };
 
-export type BriefFinding = Omit<EditorialFinding, 'priority' | 'freshnessKey'>;
+export type VerifiedContextEvent = {
+  id: string;
+  teamId: number;
+  kind: 'absence' | 'return' | 'lineup' | 'fixture_congestion' | 'coach_change';
+  state:
+    | 'material'
+    | 'limited'
+    | 'notable'
+    | 'probable'
+    | 'official'
+    | 'congested'
+    | 'appointed'
+    | 'dismissed';
+  sourceId: string;
+  confirmedAt: string;
+  expiresAt: string;
+  verification: 'confirmed';
+  evidenceIds: string[];
+};
 
-export type EditorialBrief = {
+export type PlanFinding = Omit<EditorialFinding, 'priority' | 'freshnessKey'>;
+export type EditorialAngleKind =
+  | 'divergence'
+  | 'convergence'
+  | 'recent_reversal'
+  | 'home_away_tension'
+  | 'opposed_identities'
+  | 'shared_fragility'
+  | 'availability_disruption'
+  | 'genuine_uncertainty';
+export type NarrativeShape = 'contrast' | 'parallel' | 'progressive' | 'contradiction';
+export type ContentTier = 'limited' | 'normal' | 'rich';
+
+export type ConditionalScenario = {
+  id: string;
+  kind: 'attack_vs_defence' | 'control_vs_transition' | 'discipline_pressure';
+  triggerClaimId: string;
+  responseClaimId: string;
+  confidence: 'limited' | 'normal' | 'high';
+  evidenceIds: string[];
+};
+
+export type NarrativePlan = {
+  id: string;
   fixtureId: number;
   kickoff: string;
   teams: {
     home: { id: number; name: string };
     away: { id: number; name: string };
   };
-  evidenceTier: 'rich' | 'normal' | 'limited';
-  opening: BriefFinding[];
-  home: BriefFinding[];
-  away: BriefFinding[];
-  matchup: BriefFinding[];
+  angle: { kind: EditorialAngleKind; findingIds: string[] };
+  shape: NarrativeShape;
+  contentTier: ContentTier;
+  preferredWordRange: { min: number; max: number };
+  hardMaximumWords: 250;
+  opening: PlanFinding[];
+  home: PlanFinding[];
+  away: PlanFinding[];
+  matchup: PlanFinding[];
+  scenario: ConditionalScenario | null;
+  authorizedQualitativeBands: Array<{
+    claimId: string;
+    direction: EditorialFinding['direction'];
+    magnitude: QualitativeMagnitude;
+    continuity: QualitativeContinuity;
+    horizon: EvidenceHorizon;
+  }>;
   allowedEntities: string[];
   prohibitedConcepts: string[];
 };
@@ -783,6 +901,22 @@ export type MatchOverviewContext = {
     refreshedAt: string;
   }>;
   headToHead: HeadToHeadSource[];
+  recentFixtures: {
+    home: Array<{
+      fixtureId: number;
+      kickoff: string;
+      teamId: number;
+      opponentId: number;
+      venue: 'home' | 'away';
+    }>;
+    away: Array<{
+      fixtureId: number;
+      kickoff: string;
+      teamId: number;
+      opponentId: number;
+      venue: 'home' | 'away';
+    }>;
+  };
   missing: string[];
 };
 
@@ -795,6 +929,7 @@ export type OverviewJob = {
 export type LocalizedOverviewSection = {
   heading: string;
   body: string;
+  claimIds: string[];
   evidenceIds: string[];
   targetTab?: OverviewTargetTab;
 };
@@ -803,6 +938,7 @@ export type LocalizedOverview = {
   locale: OverviewLocale;
   headline: string;
   lead: string;
+  openingClaimIds: string[];
   openingEvidenceIds: string[];
   home: LocalizedOverviewSection | null;
   away: LocalizedOverviewSection | null;
@@ -811,11 +947,13 @@ export type LocalizedOverview = {
 
 export type MatchOverviewWriterOutput = {
   schemaVersion: string;
+  narrativePlanId: string;
   localizations: LocalizedOverview[];
 };
 
 export type MatchOverviewRepairOutput = {
   schemaVersion: string;
+  narrativePlanId: string;
   localizations: LocalizedOverview[];
 };
 
@@ -838,7 +976,11 @@ versions.
 
 - [ ] **Step 4: Parse and cross-validate the RPC response**
 
-Implement `parseMatchOverviewContext` with explicit type guards. Accept `null` for absent source blocks and metric values, reject `NaN`/infinite values, verify fixture/team identity, verify H2H participants belong to the same pair, sort H2H by kickoff descending, and deduplicate `missing`.
+Implement `parseMatchOverviewContext` with explicit type guards. Accept `null` for absent source
+blocks and metric values, reject `NaN`/infinite values, verify fixture/team identity, verify H2H
+participants belong to the same pair, verify each recent fixture contains its expected team and
+precedes the upcoming kickoff, sort H2H and recent fixtures by kickoff descending, cap each recent
+fixture list at six, and deduplicate `missing`.
 
 Use stable source IDs:
 
@@ -869,22 +1011,26 @@ git commit -m "feat(match): define overview editorial contracts"
 
 ---
 
-### Task 4: Derive, Rank, and Fingerprint Editorial Findings
+### Task 4: Derive Findings, Direct the Narrative, and Fingerprint the Plan
 
 **Files:**
 
 - Create: `supabase/functions/_shared/match-overview/policy.ts`
 - Create: `supabase/functions/_shared/match-overview/engine.ts`
-- Create: `supabase/functions/_shared/match-overview/selector.ts`
+- Create: `supabase/functions/_shared/match-overview/director.ts`
 - Create: `supabase/functions/_shared/match-overview/fingerprint.ts`
 - Create: `supabase/functions/_shared/match-overview/__tests__/engine.test.ts`
-- Create: `supabase/functions/_shared/match-overview/__tests__/selector.test.ts`
+- Create: `supabase/functions/_shared/match-overview/__tests__/director.test.ts`
 - Create: `supabase/functions/_shared/match-overview/__tests__/fingerprint.test.ts`
 
 **Interfaces:**
 
-- Consumes: `MatchOverviewContext`, `EditorialFinding`, and `EditorialBrief` from Task 3.
-- Produces: `deriveEditorialFindings(context, policy)`, `selectEditorialBrief(context, findings, policy)`, `hashNormalizedSource(context)`, `hashEditorialBrief(brief)`, and `buildGenerationKey(input)`.
+- Consumes: `MatchOverviewContext`, `EditorialFinding`, `VerifiedContextEvent`, and `NarrativePlan`
+  from Task 3.
+- Produces: `deriveVerifiedContextEvents(context, now, policy)`,
+  `deriveEditorialFindings(context, events, policy)`,
+  `buildNarrativePlan(context, findings, policy)`, `hashNormalizedSource(context)`,
+  `hashNarrativePlan(plan)`, and `buildGenerationKey(input)`.
 
 - [ ] **Step 1: Write failing table-driven engine tests**
 
@@ -899,15 +1045,22 @@ Deno.test('keeps recent attack improvement and season defence concern as a contr
     }),
   });
 
-  const findings = deriveEditorialFindings(context, EDITORIAL_POLICY_V1);
+  const events = deriveVerifiedContextEvents(
+    context,
+    new Date('2026-07-28T12:00:00Z'),
+    EDITORIAL_POLICY_V2,
+  );
+  const findings = deriveEditorialFindings(context, events, EDITORIAL_POLICY_V2);
 
   assertExists(
     findings.find(
       (item) =>
         item.scope === 'home' &&
-        item.semanticClaim.kind === 'trend_vs_season' &&
-        item.semanticClaim.area === 'attack' &&
-        item.semanticClaim.state === 'improving',
+        item.claim.kind === 'trend_vs_season' &&
+        item.claim.area === 'attack' &&
+        item.claim.state === 'improving' &&
+        item.magnitude === 'meaningful' &&
+        item.horizon === 'cross_horizon',
     ),
   );
   assertExists(
@@ -916,9 +1069,42 @@ Deno.test('keeps recent attack improvement and season defence concern as a contr
     ),
   );
 });
+
+Deno.test('derives congestion only from a sufficient verified fixture window', () => {
+  const context = makeContext({
+    recentFixtures: {
+      home: completedFixturesAt(['2026-07-20', '2026-07-23', '2026-07-26']),
+      away: completedFixturesAt(['2026-07-12', '2026-07-19', '2026-07-25']),
+    },
+  });
+
+  const events = deriveVerifiedContextEvents(
+    context,
+    new Date('2026-07-28T12:00:00Z'),
+    EDITORIAL_POLICY_V2,
+  );
+
+  assertEquals(
+    events.some(
+      (event) =>
+        event.teamId === context.home.team.id &&
+        event.kind === 'fixture_congestion' &&
+        event.verification === 'confirmed',
+    ),
+    true,
+  );
+  assertEquals(
+    events.some((event) => event.teamId === context.away.team.id),
+    false,
+  );
+});
 ```
 
-Cover positive/negative/mixed form, general-versus-role differences, league baseline, missing/partial values, low samples, material absences, H2H continuity, duplicate suppression, deterministic priority ordering, and profile interaction.
+Cover positive/negative/mixed form, general-versus-role differences, league baseline,
+missing/partial values, low samples, material absences, approved lineup state, stale event
+rejection, congestion, H2H continuity, duplicate suppression, deterministic priority ordering,
+qualitative magnitude, cross-source continuity, horizon, and profile interaction. Assert that no
+event or finding is ever created for a rumour or unsupported coaching cause.
 
 Export a `makeContext` deep-merge fixture factory from
 `__tests__/fixtures/editorial-context.ts` once Task 12 creates the corpus directory; until that file
@@ -935,12 +1121,12 @@ deno test supabase/functions/_shared/match-overview/__tests__/engine.test.ts
 
 Expected: FAIL because policy and engine modules do not exist.
 
-- [ ] **Step 3: Encode policy v1 with explicit thresholds and caps**
+- [ ] **Step 3: Encode policy v2 with explicit thresholds, qualitative bands, and plan rules**
 
 Create:
 
 ```ts
-export const EDITORIAL_POLICY_V1 = {
+export const EDITORIAL_POLICY_V2 = {
   version: EDITORIAL_VERSIONS.policy,
   samples: {
     season: 5,
@@ -967,12 +1153,40 @@ export const EDITORIAL_POLICY_V1 = {
   availability: {
     coreMinutesShare: 0.55,
     materialCoreAbsences: 1,
+    sourceFreshnessHours: 72,
   },
-  caps: {
-    opening: 2,
-    home: 3,
-    away: 3,
-    matchup: 2,
+  congestion: {
+    lookbackDays: 8,
+    minimumCompletedFixtures: 3,
+    maximumAverageRestDays: 3,
+  },
+  content: {
+    limited: {
+      preferredWordRange: { min: 80, max: 120 },
+      caps: { opening: 1, home: 1, away: 1, matchup: 1 },
+    },
+    normal: {
+      preferredWordRange: { min: 130, max: 180 },
+      caps: { opening: 2, home: 2, away: 2, matchup: 1 },
+    },
+    rich: {
+      preferredWordRange: { min: 180, max: 230 },
+      caps: { opening: 2, home: 3, away: 3, matchup: 2 },
+    },
+    hardMaximumWords: 250,
+  },
+  angle: {
+    closeScoreDelta: 4,
+    baseWeights: {
+      divergence: 8,
+      convergence: 5,
+      recent_reversal: 7,
+      home_away_tension: 7,
+      opposed_identities: 8,
+      shared_fragility: 6,
+      availability_disruption: 9,
+      genuine_uncertainty: 1,
+    },
   },
   prohibitedConcepts: [
     'odds',
@@ -982,14 +1196,16 @@ export const EDITORIAL_POLICY_V1 = {
     'unsupported_xg',
     'external_news',
     'rumour',
-    'coaching_cause',
+    'unverified_coaching_cause',
+    'corporate_crisis',
   ],
 } as const;
 ```
 
-Document that ratios are admission mechanics only; they never enter `EditorialBrief`.
+Document that ratios, samples, freshness windows, and scheduling dates are admission mechanics only;
+they never enter `NarrativePlan`.
 
-- [ ] **Step 4: Implement pure finding derivation**
+- [ ] **Step 4: Implement verified-event and pure finding derivation**
 
 Use a common relative delta:
 
@@ -1007,52 +1223,115 @@ Rules must:
 - parse `standings.form` only from `W`, `D`, and `L`;
 - require each source’s minimum sample before comparison;
 - reverse the positive direction for conceded metrics and discipline;
+- map relative-delta thresholds to `subtle`, `meaningful`, and `strong` without exposing the delta;
+- set `horizon` from the compared sources and set `continuity` from agreement across independent
+  recent, role, and season sources rather than from invented match counts;
 - compare home venue sources only for the home team and away venue sources only for the away team;
 - compare team metrics with the matching league home/away baseline;
-- classify sidelined players from raw season minutes before emitting availability;
+- create confirmed absence or lineup events only from approved, fresh structured rows;
+- derive congestion only from the configured completed-fixture window;
+- leave `return` and `coach_change` dormant until an approved source supplies their required fields;
+- classify sidelined players from raw season minutes before emitting availability findings;
 - admit H2H only when sample and retained-starter continuity both pass;
 - create matchup findings only from two already-admitted team findings;
 - attach source-specific evidence IDs and target tabs;
-- produce stable IDs from scope, topic, semantic claim, and evidence IDs.
+- produce stable claim IDs from scope, topic, claim, qualitative bands, and evidence IDs.
 
-- [ ] **Step 5: Write selector and contradiction tests**
+- [ ] **Step 5: Write director tests for angles, content tiers, and scenarios**
 
-Assert exact caps and order:
+Use one fixture per initial angle and assert the complete plan decision:
 
 ```ts
-Deno.test('selects two opening facts, three per team, and two matchup facts at most', () => {
-  const brief = selectEditorialBrief(context, manyFindings, EDITORIAL_POLICY_V1);
-  assertEquals(brief.opening.length <= 2, true);
-  assertEquals(brief.home.length <= 3, true);
-  assertEquals(brief.away.length <= 3, true);
-  assertEquals(brief.matchup.length <= 2, true);
+Deno.test('uses a supported reversal angle and preserves its contradiction', () => {
+  const plan = buildNarrativePlan(reversalContext, reversalFindings, EDITORIAL_POLICY_V2);
+
+  assertEquals(plan.angle.kind, 'recent_reversal');
+  assertEquals(plan.shape, 'progressive');
+  assertEquals(plan.contentTier, 'rich');
+  assertEquals(plan.preferredWordRange, { min: 180, max: 230 });
+  assertEquals(plan.hardMaximumWords, 250);
   assertEquals(
-    brief.home.some((item) => item.direction === 'positive') &&
-      brief.home.some((item) => item.direction === 'negative'),
+    plan.home.some((item) => item.direction === 'positive') &&
+      plan.home.some((item) => item.direction === 'negative'),
+    true,
+  );
+});
+
+Deno.test('builds only a supported conditional scenario', () => {
+  const plan = buildNarrativePlan(interactionContext, interactionFindings, EDITORIAL_POLICY_V2);
+
+  assertEquals(plan.scenario?.kind, 'attack_vs_defence');
+  assertEquals(
+    plan.scenario?.evidenceIds.every((id) => allEvidenceIds.has(id)),
     true,
   );
 });
 ```
 
-Expected before implementation: FAIL because `selector.ts` does not exist.
+Expected before implementation: FAIL because `director.ts` does not exist.
 
-In `selector.test.ts`, define `context` with the same valid factory and define `manyFindings` as a
-typed array containing four home, four away, and three matchup findings with deterministic
-priorities and one meaningful contradiction.
+Also test every initial angle, all three content tiers, close-score tie-breaking, stable output for
+the same fixture, different tie outcomes across fixture IDs, no scenario when a required side is
+missing or confidence is limited, and preservation of one meaningful contradiction.
 
-- [ ] **Step 6: Implement deterministic selection**
+- [ ] **Step 6: Implement deterministic editorial direction**
 
-Sort by `priority desc`, `confidence`, `strength`, then `id`. Remove findings with identical semantic claims and overlapping evidence. Preserve one positive/negative contradiction when both have `strength !== 'subtle'`. Set evidence tier:
+Sort findings by `priority desc`, `confidence`, `magnitude`, then `id`. Remove findings with identical
+claims and overlapping evidence. Preserve one positive/negative contradiction when both have
+`magnitude !== 'subtle'`. Set content tier before applying its caps:
 
 - `rich` when both teams have at least two findings and matchup has at least one;
 - `normal` when both teams have at least one;
 - `limited` otherwise.
 
-Build `allowedEntities` from the two team names plus names of material sidelined players actually admitted. Never pass every roster name.
+Build angle candidates with these exact eligibility rules:
+
+- `divergence`: opposing positive/negative recent-form claims for the two teams;
+- `convergence`: matching non-neutral recent-form directions or an admitted similar-profile claim;
+- `recent_reversal`: a meaningful cross-horizon improving or declining claim;
+- `home_away_tension`: meaningful role findings for both teams;
+- `opposed_identities`: an admitted opposed-profile matchup claim;
+- `shared_fragility`: meaningful negative defence findings for both teams;
+- `availability_disruption`: at least one admitted material availability event;
+- `genuine_uncertainty`: fallback when no other angle qualifies or the leading evidence is mixed.
+
+Score each candidate as its configured base weight plus the sum of supporting finding priorities,
+plus confidence weights `limited=1`, `normal=2`, `high=3` and magnitude weights `subtle=1`,
+`meaningful=2`, `strong=3`. Keep candidates within `closeScoreDelta` of the maximum and choose among
+them with a stable FNV-1a hash of `fixtureId + candidate.kind`; sort by the resulting unsigned hash
+and then by kind. Choose a compatible shape with a second stable FNV-1a hash of
+`fixtureId + angle.kind + shape`; sort compatible choices by that hash and then by shape:
+
+- divergence -> `contrast` or `progressive`;
+- convergence -> `parallel` or `progressive`;
+- recent reversal -> `progressive` or `contradiction`;
+- home-away tension -> `contrast` or `progressive`;
+- opposed identities -> `contrast`;
+- shared fragility -> `parallel` or `contrast`;
+- availability disruption -> `progressive` or `contradiction`;
+- genuine uncertainty -> `contradiction` or `parallel`.
+
+The compatibility registry creates structural variation without allowing a shape that contradicts
+the evidence. Tests use fixture IDs whose expected hashes cover every allowed shape.
+
+Create scenarios only from an explicit registry:
+
+- admitted positive attack/control trigger plus admitted opposing negative defence ->
+  `attack_vs_defence`;
+- admitted control-versus-transition interaction -> `control_vs_transition`;
+- admitted discipline interaction with normal/high confidence -> `discipline_pressure`.
+
+Each scenario copies its trigger/response claim IDs and unioned evidence IDs. It contains no winner,
+score, probability, or result direction. Build `authorizedQualitativeBands` directly from selected
+findings. Build `allowedEntities` from both team names plus names of players in selected verified
+events only. Never pass the full roster. Construct a stable plan ID from fixture ID, angle, shape,
+selected claim IDs, scenario ID, and policy version.
 
 - [ ] **Step 7: Write and implement deterministic hashing**
 
-Test that key order, duplicate missing markers, and source timestamps do not change the normalized source hash, while numeric values, missingness, brief content, any version, model slug, or fixture ID do.
+Test that key order and duplicate missing markers do not change the normalized source hash, while
+numeric values, missingness, recent-fixture dates, plan content, angle, qualitative band, scenario,
+any version, model slug, or fixture ID do.
 
 Implement canonical recursive key sorting and SHA-256 via `crypto.subtle.digest`. Build:
 
@@ -1060,7 +1339,7 @@ Implement canonical recursive key sorting and SHA-256 via `crypto.subtle.digest`
 type GenerationIdentityInput = {
   fixtureId: number;
   sourceHash: string;
-  briefHash: string;
+  narrativePlanHash: string;
   modelSlug: string | null;
   versions: typeof EDITORIAL_VERSIONS;
 };
@@ -1078,7 +1357,7 @@ missing.
 Run:
 
 ```powershell
-deno test supabase/functions/_shared/match-overview/__tests__/engine.test.ts supabase/functions/_shared/match-overview/__tests__/selector.test.ts supabase/functions/_shared/match-overview/__tests__/fingerprint.test.ts
+deno test supabase/functions/_shared/match-overview/__tests__/engine.test.ts supabase/functions/_shared/match-overview/__tests__/director.test.ts supabase/functions/_shared/match-overview/__tests__/fingerprint.test.ts
 deno check supabase/functions/_shared/match-overview/engine.ts
 ```
 
@@ -1087,8 +1366,8 @@ Expected: all tests pass with no network access.
 - [ ] **Step 9: Commit the deterministic editorial engine**
 
 ```powershell
-git add supabase/functions/_shared/match-overview/policy.ts supabase/functions/_shared/match-overview/engine.ts supabase/functions/_shared/match-overview/selector.ts supabase/functions/_shared/match-overview/fingerprint.ts supabase/functions/_shared/match-overview/__tests__
-git commit -m "feat(match): derive overview editorial briefs"
+git add supabase/functions/_shared/match-overview/policy.ts supabase/functions/_shared/match-overview/engine.ts supabase/functions/_shared/match-overview/director.ts supabase/functions/_shared/match-overview/fingerprint.ts supabase/functions/_shared/match-overview/__tests__
+git commit -m "feat(match): direct overview narrative plans"
 ```
 
 ---
@@ -1106,9 +1385,9 @@ git commit -m "feat(match): derive overview editorial briefs"
 
 **Interfaces:**
 
-- Consumes: `EditorialBrief`, `MatchOverviewWriterOutput`, `SUPPORTED_LOCALES`.
-- Produces: `buildFallbackOutput(brief)`, `MATCH_OVERVIEW_JSON_SCHEMA`,
-  `buildMatchOverviewRepairSchema(locales)`, and `validateWriterOutput(output, brief)`.
+- Consumes: `NarrativePlan`, `MatchOverviewWriterOutput`, `SUPPORTED_LOCALES`.
+- Produces: `buildFallbackOutput(plan)`, `MATCH_OVERVIEW_JSON_SCHEMA`,
+  `buildMatchOverviewRepairSchema(locales)`, and `validateWriterOutput(output, plan)`.
 - Define `ValidationIssue` as
   `{ code: string; locale: OverviewLocale | null; path: string; message: string }`.
 - Validation returns
@@ -1119,8 +1398,8 @@ git commit -m "feat(match): derive overview editorial briefs"
 
 ```ts
 Deno.test('builds one distinct localization for every supported locale', () => {
-  const first = buildFallbackOutput(normalBrief);
-  const second = buildFallbackOutput(normalBrief);
+  const first = buildFallbackOutput(normalPlan);
+  const second = buildFallbackOutput(normalPlan);
 
   assertEquals(first, second);
   assertEquals(
@@ -1131,24 +1410,29 @@ Deno.test('builds one distinct localization for every supported locale', () => {
 });
 
 Deno.test('limited evidence produces honest short copy without padding', () => {
-  const output = buildFallbackOutput(limitedBrief);
+  const output = buildFallbackOutput(limitedPlan);
   for (const item of output.localizations) {
     const words = countOverviewWords(item);
-    assertEquals(words >= 55 && words <= 150, true);
+    assertEquals(words > 0 && words <= limitedPlan.preferredWordRange.max, true);
   }
 });
 ```
 
-Define `normalBrief` and `limitedBrief` in the test file as complete `EditorialBrief` constants.
-`normalBrief` has one admitted finding for each team and one matchup finding; `limitedBrief` has one
-home finding and empty away/matchup arrays. Define `countOverviewWords` by concatenating headline,
-lead, and non-null section headings/bodies, trimming, then splitting on Unicode whitespace.
+Define `normalPlan` and `limitedPlan` in the test file as complete `NarrativePlan` constants.
+`normalPlan` has one admitted finding for each team, one matchup finding, a supported
+`attack_vs_defence` scenario, and the normal preferred range; `limitedPlan` has one home finding,
+empty away/matchup arrays, no scenario, and the limited preferred range. Define
+`countOverviewWords` by concatenating headline, lead, and non-null section headings/bodies, trimming,
+then splitting on Unicode whitespace.
 
-Also assert that every fallback section uses only the brief’s evidence IDs and target tabs.
+Also assert that every fallback section uses only the plan’s claim IDs, evidence IDs, and target
+tabs; that it preserves the selected angle; and that it expresses a scenario only when the plan
+contains one.
 
 - [ ] **Step 2: Implement semantic fallback dictionaries for all locales**
 
-`fallback.ts` must contain a typed dictionary for every `SemanticClaim.kind` and state. Use these fixed structural labels:
+`fallback.ts` must contain a typed dictionary for every `EditorialClaim.kind` and state, every
+initial angle, every qualitative band, and every scenario kind. Use these fixed structural labels:
 
 | Key             | it                                                                                                                 | en                                                                                                  | es                                                                                                          | fr                                                                                                              | de                                                                                                    | pt                                                                                                  |
 | --------------- | ------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
@@ -1158,7 +1442,10 @@ Also assert that every fallback section uses only the brief’s evidence IDs and
 | matchup heading | Quando i due profili si incontrano                                                                                 | When the two profiles meet                                                                          | Cuando se cruzan los dos perfiles                                                                           | Quand les deux profils se rencontrent                                                                           | Wenn beide Profile aufeinandertreffen                                                                 | Quando os dois perfis se encontram                                                                  |
 | limited lead    | I dati disponibili permettono solo una lettura prudente: il quadro si completerà nelle sezioni di approfondimento. | The available evidence supports only a cautious reading; the detail tabs will complete the picture. | Los datos disponibles solo permiten una lectura prudente; las secciones de detalle completarán el panorama. | Les données disponibles n’autorisent qu’une lecture prudente; les rubriques détaillées compléteront le tableau. | Die verfügbaren Daten erlauben nur eine vorsichtige Einordnung; die Detailbereiche ergänzen das Bild. | Os dados disponíveis permitem apenas uma leitura prudente; as áreas de detalhe completam o cenário. |
 
-Join admitted semantic sentences with locale-specific connectors, not a single translated master paragraph. Section evidence arrays must be the stable union of the claims used in that section.
+Join admitted semantic sentences with locale-specific connectors selected by narrative shape, not a
+single translated master paragraph. Section claim and evidence arrays must be the stable union of
+the findings used in that section. The fallback may stay below the preferred range and must never
+pad; it must always remain below the 250-word hard maximum.
 
 - [ ] **Step 3: Add positive and negative style examples in every locale**
 
@@ -1175,7 +1462,9 @@ Export `MULTILINGUAL_STYLE_GUIDE` from `style-guide.ts`. Each locale has typed `
 | pt     | `A equipa da casa mostra sinais mais firmes no ataque, embora o cenário defensivo continue menos estável.`       | `Espera-nos um jogo interessante.` / `A equipa da casa vai certamente vencer.`       |
 
 These examples teach tone only. The prompt still supplies the fixture-specific admitted semantics,
-and the validator bans the negative constructions.
+angle, qualitative bands, and optional scenario, and the validator bans the negative constructions.
+Add one positive example per locale that expresses continuity without a number and one conditional
+scenario without predicting the result.
 
 - [ ] **Step 4: Define the strict writer JSON Schema**
 
@@ -1183,9 +1472,12 @@ Create a JSON Schema with:
 
 - `additionalProperties: false` at every object level;
 - exactly six localization items;
+- required top-level `narrativePlanId`;
 - locale enum limited to the supported set;
-- required `headline`, `lead`, `openingEvidenceIds`, `home`, `away`, and `matchup`;
+- required `headline`, `lead`, `openingClaimIds`, `openingEvidenceIds`, `home`, `away`, and
+  `matchup`;
 - nullable section objects;
+- required `claimIds` and `evidenceIds` in each non-null section;
 - target-tab enum;
 - bounded string lengths and evidence-array item lengths.
 
@@ -1203,7 +1495,7 @@ Use table tests for:
 ```ts
 const rejected = [
   ['digit', 'La squadra ha vinto 3 gare'],
-  ['spelled quantity', 'La squadra ha vinto tre gare'],
+  ['exact quantity in words', 'La squadra ha vinto tre gare'],
   ['percentage', 'Possesso al cinquanta per cento'],
   ['odds', 'La quota resta interessante'],
   ['score', 'L’ultimo confronto è finito due a zero'],
@@ -1213,7 +1505,12 @@ const rejected = [
 ] as const;
 ```
 
-Add missing locale, duplicate locale, identical prose reused across locales, unexpected field, unknown entity, unknown evidence ID, wrong target, excessive length, empty generic section, cross-locale evidence mismatch, and unsupported semantic-topic cases.
+Add passing cases for authorized phrases equivalent to “with continuity”, “more rarely”, “in clear
+improvement”, and a supported conditional “if … then …” construction. Add missing locale, duplicate
+locale, wrong plan ID, identical prose reused across locales, unexpected field, unknown entity,
+unknown claim ID, unknown evidence ID, wrong target, a strong phrase over a subtle band, a scenario
+when `plan.scenario` is null, excessive length, empty generic section, cross-locale claim/evidence
+mismatch, and unsupported semantic-topic cases.
 
 - [ ] **Step 6: Implement layered validation**
 
@@ -1221,23 +1518,28 @@ Validation order is:
 
 1. strict shape;
 2. exact locale set;
-3. evidence and target authorization;
-4. allowed entity names;
-5. locale plausibility using small function-word lexicons;
-6. Unicode digit, percentage, score, odds, and spelled-quantity lexicons;
-7. prohibited concepts, tipster phrasing, certainty, and clichés;
-8. section and total word bounds;
-9. evidence/topic parity across locales;
-10. non-identical localized prose.
+3. exact `narrativePlanId`;
+4. claim, evidence, and target authorization;
+5. allowed entity names;
+6. locale plausibility using small function-word lexicons;
+7. Unicode digits, percentages, scores, odds, and exact cardinal/ordinal quantity lexicons;
+8. qualitative-band and conditional-scenario authorization;
+9. prohibited concepts, tipster phrasing, certainty, unsupported causality, and clichés;
+10. rigid 250-word total maximum and non-empty substantive sections;
+11. angle, scenario, claim, evidence, and topic parity across locales;
+12. non-identical localized prose.
 
-Use per-locale quantity lexicons that cover cardinals and ordinals while deliberately excluding
-ordinary collective grammar such as `both`, `entrambi`, `ambos`, `les deux`, `beide`, and `ambas`.
-Allow the exact approved structural headings equivalent to “When the two profiles meet” before
-applying the quantity lexicon; the exception is limited to that heading and does not permit
-statistical quantities in body prose. Before quantity lint, mask exact occurrences of authorized
-entity names so clubs such as `Schalke 04` or `1860 München` remain usable; digits or quantity words
-outside the exact entity span still fail. For a rich/normal brief require 180–250 total words; for
-a limited brief allow 55–180.
+Use per-locale exact-quantity lexicons covering cardinals and ordinals while deliberately excluding
+qualitative frequency, continuity, comparison, and ordinary collective grammar. Maintain a separate
+per-locale qualitative realization registry ordered by magnitude. If a plan authorizes only
+`subtle`, reject known `meaningful` or `strong` realizations; if it authorizes `meaningful`, reject
+known `strong` realizations. Allow approved conditional markers only when `plan.scenario` is
+non-null, and reject outcome or probability clauses regardless.
+
+Before numeric lint, mask exact occurrences of authorized entity names so clubs such as `Schalke 04`
+or `1860 München` remain usable; digits or exact quantity words outside the exact entity span still
+fail. Preferred word ranges guide the prompt and evaluation only. The validator does not enforce a
+minimum and rejects only content above `plan.hardMaximumWords`, empty sections, or generic padding.
 
 Only locale-specific issues populate `repairLocales`; schema-level, entity, evidence, or cross-locale parity failures require a complete rewrite and return all six locales.
 
@@ -1256,7 +1558,7 @@ Expected: all cases pass and no test performs network I/O.
 
 ```powershell
 git add supabase/functions/_shared/match-overview/fallback.ts supabase/functions/_shared/match-overview/writer-schema.ts supabase/functions/_shared/match-overview/style-guide.ts supabase/functions/_shared/match-overview/validator.ts supabase/functions/_shared/match-overview/__tests__
-git commit -m "feat(match): validate overview editorial copy"
+git commit -m "feat(match): validate overview narrative copy"
 ```
 
 ---
@@ -1272,16 +1574,16 @@ git commit -m "feat(match): validate overview editorial copy"
 
 **Interfaces:**
 
-- Consumes: `EditorialBrief`, `MATCH_OVERVIEW_JSON_SCHEMA`,
+- Consumes: `NarrativePlan`, `MATCH_OVERVIEW_JSON_SCHEMA`,
   `buildMatchOverviewRepairSchema`, `EDITORIAL_VERSIONS`, and `validateWriterOutput`.
-- Produces: `buildWriterMessages(brief, repair?)` and `createOpenRouterWriter(config, fetchImpl)`.
+- Produces: `buildWriterMessages(plan, repair?)` and `createOpenRouterWriter(config, fetchImpl)`.
 - Writer signature:
 
 ```ts
 type MatchOverviewWriter = {
-  writeAll(brief: EditorialBrief): Promise<WriterResponse<MatchOverviewWriterOutput>>;
+  writeAll(plan: NarrativePlan): Promise<WriterResponse<MatchOverviewWriterOutput>>;
   repair(
-    brief: EditorialBrief,
+    plan: NarrativePlan,
     invalid: unknown,
     locales: OverviewLocale[],
   ): Promise<WriterResponse<MatchOverviewRepairOutput>>;
@@ -1295,7 +1597,8 @@ come from Task 3. `repair` must reject an empty locale set before network access
 
 Assert that the serialized messages:
 
-- contain team names, semantic claims, evidence IDs, prohibited concepts, versions, and all locale codes;
+- contain the plan ID, team names, angle, shape, content tier, qualitative permissions, semantic
+  claims, optional scenario, evidence IDs, prohibited concepts, versions, and all locale codes;
 - contain no raw source metric, percentage, score, standing position, user data, or device data;
 - describe the model as a writer rather than an analyst;
 - require a single JSON object and no markdown;
@@ -1303,9 +1606,10 @@ Assert that the serialized messages:
 
 ```ts
 Deno.test('the writer sees admitted semantics but no source measurements', () => {
-  const messages = buildWriterMessages(brief);
+  const messages = buildWriterMessages(plan);
   const serialized = JSON.stringify(messages);
 
+  assertStringIncludes(serialized, 'recent_reversal');
   assertStringIncludes(serialized, 'trend_vs_season');
   assertStringIncludes(serialized, 'home:recent:goals_for');
   assertEquals(serialized.includes('"goalsFor":'), false);
@@ -1320,23 +1624,30 @@ The system message must state:
 
 ```text
 You are the multilingual copy desk for WinAlyze. You do not analyze football data.
-You may express only the semantic claims admitted in EDITORIAL_BRIEF.
-Do not add quantities, causes, predictions, odds, scores, advice, news, or entities.
+You may express only the angle, claims, qualitative bands, and conditional scenario admitted in NARRATIVE_PLAN.
+Do not add digits, exact statistical quantities, unsupported causes, result predictions, odds, scores, advice, news, or entities.
+Qualitative frequency and intensity are allowed only at the band authorized for each claim.
+Treat a conditional scenario as a possible match dynamic, never as a likely or certain result.
 Write one sober, natural overview in every requested locale and return only the strict JSON object.
-Evidence IDs are opaque references: copy only authorized IDs into the section that uses them.
+Claim and evidence IDs are opaque references: copy only authorized IDs into the section that uses them.
 ```
 
 The user message serializes only:
 
 - team names and home/away roles;
-- evidence tier;
+- narrative-plan ID, angle, shape, and content tier;
+- preferred word range as guidance and the 250-word hard maximum;
 - selected semantic claims;
+- authorized direction, magnitude, continuity, and horizon for each claim;
+- the optional supported conditional scenario;
 - allowed evidence/target pairs;
 - allowed entities;
 - prohibited concepts;
-- section and total word rules;
 - the positive/negative multilingual style guide;
 - the exact requested locale set.
+
+It explicitly states that the preferred minimum is not a padding requirement and that the model may
+write less when the admitted material does not justify the range.
 
 Temperature is not part of the prompt. It is transport configuration fixed at `0.7` for the initial write and `0.2` for repair.
 
@@ -1450,7 +1761,7 @@ git commit -m "feat(match): add free-only overview writer"
 
 **Interfaces:**
 
-- Consumes: Tasks 1–6 database RPCs, engine, selector, hashes, fallback, validator, and writer.
+- Consumes: Tasks 1–6 database RPCs, engine, director, hashes, fallback, validator, and writer.
 - Produces: `createMatchOverviewRepository(client)` and `runGenerationJob(job, deps)`.
 - Pipeline result:
 
@@ -1514,7 +1825,12 @@ type PublishedGeneration = {
   id: number;
   fixtureId: number;
   sourceHash: string;
-  briefHash: string;
+  narrativePlanId: string;
+  narrativePlanHash: string;
+  angleKind: EditorialAngleKind;
+  narrativeShape: NarrativeShape;
+  contentTier: ContentTier;
+  scenarioId: string | null;
   contentMode: 'generated' | 'fallback';
   refreshKind: 'initial' | 'routine' | 'final';
   modelSlug: string | null;
@@ -1535,7 +1851,12 @@ type NewGeneration = {
   fixtureId: number;
   generationKey: string;
   sourceHash: string;
-  briefHash: string;
+  narrativePlanId: string;
+  narrativePlanHash: string;
+  angleKind: EditorialAngleKind;
+  narrativeShape: NarrativeShape;
+  contentTier: ContentTier;
+  scenarioId: string | null;
   dataSnapshotAt: string;
   scheduledAt: string;
   refreshKind: 'initial' | 'routine' | 'final';
@@ -1584,8 +1905,8 @@ Within `runGenerationJob`:
 
 1. fetch and parse context;
 2. reject work that starts after `kickoff - 30 minutes`;
-3. derive findings and brief;
-4. hash normalized source and brief;
+3. derive verified context events, editorial findings, and the narrative plan;
+4. hash normalized source and the narrative plan;
 5. compare the latest successful generated publication;
 6. skip routine/final work when hashes and all versions/model match and the article is not stale;
 7. create a `processing` generation using the full generation key;
@@ -1601,6 +1922,7 @@ Before each external request call `reserveProviderRequest`. Permit at most:
 - one initial all-locale request;
 - one repair request containing every locale identified by the validator.
 
+Pass the same immutable `NarrativePlan` to initial generation, validation, repair, and fallback.
 Name the first response `initialResponse`, retain its validator issues as
 `initialValidationIssues`, and name the optional second response `repairedResponse`. Merge repaired
 locale objects into the original set and revalidate the complete six-locale output. Then:
@@ -1648,7 +1970,8 @@ On exhausted failure:
 
 - if a previous published generation exists, mark the new row failed and leave the previous row untouched;
 - otherwise build, validate, store, and atomically publish the deterministic fallback;
-- if the brief has no admitted team or matchup finding, mark failed and let the app render the controlled limited-evidence state.
+- if the plan has no admitted team or matchup finding, mark failed and let the app render the
+  controlled limited-evidence state.
 
 Budget exhaustion, missing OpenRouter config, or unavailable approved model follows the same preserve/fallback path without a paid call.
 
@@ -2385,6 +2708,8 @@ git commit -m "feat(match): make overview the first prematch tab"
 **Files:**
 
 - Create: `supabase/functions/_shared/match-overview/__tests__/fixtures/editorial-corpus.ts`
+- Create: `supabase/functions/_shared/match-overview/similarity.ts`
+- Create: `supabase/functions/_shared/match-overview/__tests__/similarity.test.ts`
 - Create: `supabase/functions/_shared/match-overview/evaluate.ts`
 - Create: `docs/match-overview-release-runbook.md`
 - Modify: `scripts/module-runner.js`
@@ -2439,28 +2764,103 @@ Verify that `Database['public']['Functions']['get_match_overview']` has `p_fixtu
 `p_locale`, and that mobile code no longer needs an untyped RPC cast. `src/types/supabase.d.ts` is
 the existing modular-typecheck stub and remains unchanged.
 
-- [ ] **Step 3: Create the fixed ten-scenario editorial corpus**
+- [ ] **Step 3: Create the fixed fourteen-scenario editorial corpus**
 
 Define exact corpus IDs:
 
 ```ts
 export const EDITORIAL_CORPUS = [
-  'both-positive',
-  'both-struggling',
-  'favorite-contradiction',
+  'divergent-form',
+  'convergent-form',
+  'recent-reversal',
+  'home-away-tension',
+  'opposed-identities',
+  'shared-fragility',
+  'material-absence-disruption',
+  'genuine-uncertainty',
+  'fixture-congestion',
+  'lineup-uncertainty',
   'first-matchday',
-  'league-fixture',
   'cup-fixture',
   'limited-evidence',
-  'material-absences',
   'no-head-to-head',
-  'opposed-profiles',
 ] as const;
 ```
 
-Each scenario supplies a complete normalized context and expected admitted semantic-claim IDs. Tests run engine, selector, fallback, and validator across all six locales. Keep expected prose only for approved fallback regression samples; generated prose is evaluated by rules and human scoring, not snapshot equality.
+Each scenario supplies a complete normalized context and expected verified-event IDs, admitted claim
+IDs, angle, shape, content tier, qualitative bands, and optional scenario kind. Tests run engine,
+director, fallback, and validator across all six locales. Every initial angle must be expected by at
+least one scenario. Keep expected prose only for approved fallback regression samples; generated
+prose is evaluated by rules, similarity diagnostics, and human scoring, not snapshot equality.
 
-- [ ] **Step 4: Implement an explicit live model evaluator**
+- [ ] **Step 4: Write failing corpus-similarity tests**
+
+In `similarity.test.ts`, create localized articles proving that:
+
+- translated equivalents are compared only within their own locale;
+- replacing team names does not hide a copied template;
+- three-gram Jaccard overlap above `0.72` raises `three_gram_overlap`;
+- identical first six normalized non-entity lead words raise `repeated_opening`;
+- identical structural fingerprints across different angles and shapes raise
+  `identical_structure`;
+- shared football vocabulary alone stays below the threshold;
+- genuinely different structures produce no alert.
+
+- [ ] **Step 5: Run the similarity test and observe the missing module**
+
+Run:
+
+```powershell
+deno test supabase/functions/_shared/match-overview/__tests__/similarity.test.ts
+```
+
+Expected: FAIL because `similarity.ts` does not exist.
+
+- [ ] **Step 6: Implement corpus-similarity diagnostics**
+
+Create `similarity.ts` with:
+
+```ts
+export type SimilarityAlert = {
+  locale: OverviewLocale;
+  firstScenario: string;
+  secondScenario: string;
+  kind: 'three_gram_overlap' | 'repeated_opening' | 'identical_structure';
+  score: number;
+};
+
+export function evaluateCorpusSimilarity(
+  articles: Array<{
+    scenario: string;
+    angle: EditorialAngleKind;
+    shape: NarrativeShape;
+    teamNames: string[];
+    overview: LocalizedOverview;
+  }>,
+): SimilarityAlert[];
+```
+
+Normalize Unicode case and punctuation after replacing each exact authorized team name with a stable
+`<team>` placeholder, then:
+
+- calculate word three-gram Jaccard similarity for different scenarios in the same locale and alert
+  above `0.72`;
+- alert when the first six normalized non-entity words of two leads are identical;
+- create a structure fingerprint from paragraph count, sentence count per block, opening connector,
+  and closing connector, and alert on identical fingerprints only when the two plans use different
+  angles and shapes.
+
+- [ ] **Step 7: Run the similarity test**
+
+Run:
+
+```powershell
+deno test supabase/functions/_shared/match-overview/__tests__/similarity.test.ts
+```
+
+Expected: all similarity cases pass without network or filesystem access.
+
+- [ ] **Step 8: Implement an explicit live model evaluator**
 
 `evaluate.ts` must refuse network unless `MATCH_OVERVIEW_EVAL_ALLOW_NETWORK=true`. It:
 
@@ -2471,9 +2871,9 @@ Each scenario supplies a complete normalized context and expected admitted seman
 5. writes reviewable completions under the gitignored `.tmp/match-overview-eval/` directory, using
    one UTC-timestamped directory per run and one sanitized model-slug JSON file per candidate;
 6. prints JSON Lines with scenario, model, validation categories, repair need, latency, tokens, and
-   the local review-file path;
-7. exits non-zero on any schema, quantity, evidence, entity, locale, or prohibited-language
-   violation.
+   selected angle, content tier, scenario kind, similarity alerts, and local review-file path;
+7. exits non-zero on any schema, exact-quantity, qualitative-band, scenario, claim, evidence, entity,
+   locale, prohibited-language, or corpus-similarity violation.
 
 Sanitize the review filename by replacing `/`, `:`, and every non-alphanumeric separator in the
 model slug with `_`; keep the unsanitized slug inside the JSON metadata.
@@ -2494,7 +2894,7 @@ Initial candidates discovered on 2026-07-28 are:
 
 Re-query `https://openrouter.ai/api/v1/models?supported_parameters=structured_outputs&sort=pricing-low-to-high` immediately before evaluation because free availability is not stable.
 
-- [ ] **Step 5: Apply the model promotion gate**
+- [ ] **Step 9: Apply the model promotion gate**
 
 For each candidate run:
 
@@ -2519,13 +2919,16 @@ A candidate can be promoted only if:
 
 - every scenario returns all six locales;
 - automated validation is clean before or after at most one targeted repair;
+- the same angle, scenario, claim set, and qualitative bands are preserved across all locales;
+- no corpus pair triggers a similarity alert;
 - no paid charge appears in OpenRouter usage;
-- two human reviewers give every locale at least 4/5 for naturalness and factual fidelity;
+- two human reviewers give every locale at least 4/5 for naturalness, factual fidelity, usefulness,
+  critical tension, restraint, distinctiveness, and proportionality to the available evidence;
 - no locale receives more than one cliché or awkward-literal-translation flag across the corpus.
 
 Select the candidate with the lowest invalid/repair rate; use median latency as the tie-breaker. Store only that winner in `MATCH_OVERVIEW_MODEL`. Other passing slugs may remain in `MATCH_OVERVIEW_ALLOWED_MODELS`, but the worker never switches to them automatically.
 
-- [ ] **Step 6: Write the shadow-release and rollback runbook**
+- [ ] **Step 10: Write the shadow-release and rollback runbook**
 
 `docs/match-overview-release-runbook.md` contains these gates:
 
@@ -2533,7 +2936,9 @@ Select the candidate with the lowest invalid/repair rate; use median latency as 
 2. verify OpenRouter auto-recharge is off and API-key spending guardrail is set;
 3. confirm Vault/Edge secrets and cron health;
 4. run shadow generation on real fixtures without app visibility;
-5. review all locales and observe availability, fallback, rejection, latency, token, request-budget, and balance movement;
+5. review all locales and observe availability, fallback, rejection, latency, token, request-budget,
+   balance movement, angle distribution, content-tier distribution, scenario usage, and similarity
+   alerts;
 6. enable the flag internally;
 7. expand gradually only after healthy metrics;
 8. roll back instantly by disabling `feature:match_prematch_overview:enabled`;
@@ -2542,11 +2947,13 @@ Select the candidate with the lowest invalid/repair rate; use median latency as 
 
 Include diagnostic SQL that reads generation counts by status/content mode/model, per-locale
 validation issue codes, request-budget utilization, queue-to-publication delay, fallback usage, and
-article age at kickoff without selecting article bodies. Add a monthly operational check for
+article age at kickoff without selecting article bodies. Similarity calculation runs in the private
+evaluation/shadow pipeline; production analytics store only alert metadata and never article text.
+Add a monthly operational check for
 OpenRouter pricing/limit terms, free-model availability, API-key guardrails, balance movement, and
 the possible 365-day unused-credit expiry described in the approved specification.
 
-- [ ] **Step 7: Run complete verification**
+- [ ] **Step 11: Run complete verification**
 
 Run:
 
@@ -2565,10 +2972,10 @@ git diff --check
 
 Expected: every command exits zero. Live model evaluation is a separate intentional release gate and is not part of ordinary CI.
 
-- [ ] **Step 8: Commit verification and release controls**
+- [ ] **Step 12: Commit verification and release controls**
 
 ```powershell
-git add scripts/module-runner.js src/types/supabase.ts supabase/functions/_shared/match-overview/__tests__/fixtures supabase/functions/_shared/match-overview/evaluate.ts docs/match-overview-release-runbook.md supabase/README.md
+git add scripts/module-runner.js src/types/supabase.ts supabase/functions/_shared/match-overview/__tests__/fixtures supabase/functions/_shared/match-overview/__tests__/similarity.test.ts supabase/functions/_shared/match-overview/similarity.ts supabase/functions/_shared/match-overview/evaluate.ts docs/match-overview-release-runbook.md supabase/README.md
 git commit -m "chore(match): gate overview editorial rollout"
 ```
 
@@ -2586,7 +2993,14 @@ git commit -m "chore(match): gate overview editorial rollout"
 - [ ] Provider or validation failure preserves a previous publication.
 - [ ] A first-generation failure publishes deterministic fallback when evidence exists.
 - [ ] Thin evidence renders honest short prose or the controlled limited-evidence state.
-- [ ] Every visible generated paragraph maps to admitted evidence IDs.
-- [ ] Article prose passes quantity, score, odds, advice, certainty, entity, evidence, cliché, length, locale, and parity checks.
+- [ ] Every visible generated paragraph maps to admitted claim and evidence IDs.
+- [ ] Qualitative magnitude, frequency, continuity, and direction never exceed the plan’s authorized bands.
+- [ ] Conditional scenarios appear only when supported and never state a result probability or predicted winner.
+- [ ] Verified human context is fresh and sourced; rumours and unsupported coaching or corporate causes never enter the plan.
+- [ ] Article prose has no digits outside authorized entity names, no exact statistical quantities,
+      and passes score, odds, advice, certainty, causality, entity, claim, evidence, cliché, hard-length,
+      locale, scenario, and parity checks.
+- [ ] Article length follows the evidence tier without a publication minimum or padding and never exceeds 250 words.
+- [ ] Corpus similarity checks pass across every locale and initial editorial angle.
 - [ ] Product analytics measure availability and contextual evidence navigation without logging article text.
 - [ ] Shadow generation and human six-locale review pass before the app flag is widened.

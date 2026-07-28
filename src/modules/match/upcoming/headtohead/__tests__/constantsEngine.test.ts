@@ -448,9 +448,14 @@ describe('computeConstants() — dominanza alta, confine stretto', () => {
 });
 
 describe('computeConstants() — soglia di scarto, confine esatto', () => {
-  it('ammette con uno scarto esattamente di 0.2', () => {
+  it('scarta il lato basso con scarto positivo di 0.2 esatto: il segno non concorda', () => {
     // Tasso 1/5 = 0.2 esatto (dominanza bassa, ben distinta dal confine di dominanza), baseline
-    // 0: lo scarto è esattamente 0.2 in virgola mobile (1/5 - 0), non un valore approssimato.
+    // 0: lo scarto è esattamente +0.2 in virgola mobile (1/5 - 0), non un valore approssimato.
+    // Prima della regola di coerenza lato/segno questo candidato veniva ammesso: il lato basso
+    // (20%) e lo scarto minimo (0.2 in valore assoluto) erano controllati in modo indipendente.
+    // Ma un lato basso ammette solo scarti negativi (il pattern accade meno del solito): qui lo
+    // scarto è positivo (accade più del solito, la baseline è 0%), quindi lato e segno non
+    // concordano e il candidato va scartato, non ammesso.
     const result = computeConstants(
       model(
         [meeting(1, 2, 0), meeting(2, 0, 0), meeting(3, 0, 0), meeting(4, 0, 0), meeting(5, 0, 0)],
@@ -459,8 +464,7 @@ describe('computeConstants() — soglia di scarto, confine esatto', () => {
       'classic',
     );
     const candidate = result.constants.find((c) => c.predicateId === 'home_scores_2plus');
-    expect(candidate?.delta).toBe(0.2);
-    expect(candidate?.admitted).toBe(true);
+    expect(candidate).toBeUndefined();
   });
 
   it('scarta con uno scarto appena sotto 0.2 anche con dominanza netta', () => {
@@ -478,6 +482,82 @@ describe('computeConstants() — soglia di scarto, confine esatto', () => {
       'classic',
     );
     expect(result.constants.some((c) => c.predicateId === 'home_scores_2plus')).toBe(false);
+  });
+});
+
+describe('computeConstants() — coerenza tra lato di dominanza e segno dello scarto', () => {
+  it('scarta il lato alto con scarto negativo: il segno non concorda', () => {
+    // Tasso 3/4 = 0.75 esatto (dominanza alta), baseline 4/4 = 1.0 esatto: scarto -0.25 esatto
+    // (0.75 - 1.0, entrambi valori binari esatti, quindi nessuna imprecisione in virgola
+    // mobile). Prima della regola di coerenza lato/segno questo candidato veniva ammesso: il
+    // lato era dominante (0.75) e lo scarto superava 0.2 in valore assoluto. Ma un lato alto
+    // ammette solo scarti positivi (il pattern accade più del solito): qui lo scarto è negativo
+    // (accade meno del solito, la baseline è addirittura 100%), quindi lato e segno non
+    // concordano e il candidato va scartato.
+    const homeBase = [
+      baseline(2, 0, true),
+      baseline(2, 0, true),
+      baseline(2, 0, true),
+      baseline(2, 0, true),
+    ];
+    const result = computeConstants(
+      model([meeting(1, 2, 0), meeting(2, 2, 0), meeting(3, 2, 0), meeting(4, 1, 0)], homeBase),
+      'classic',
+    );
+    const candidate = result.constants.find((c) => c.predicateId === 'home_scores_2plus');
+    expect(candidate).toBeUndefined();
+  });
+
+  it('ammette con uno scarto di circa +0.2 sul lato alto (confine)', () => {
+    // Tasso 4/5 = 0.8 (lato alto, oltre la dominanza), baseline 3/5 = 0.6: la sottrazione in
+    // virgola mobile dà 0.20000000000000007, un pelo sopra 0.2 per arrotondamento (0.8 e 0.6
+    // non sono binari esatti, a differenza di 0.75/1.0 usati sopra). Non esiste, sul lato alto,
+    // una coppia di frazioni ragionevoli il cui scarto coincida bit a bit col valore letterale
+    // 0.2 (a differenza del lato basso, dove sottrarre da 0 è sufficiente): qui il confine viene
+    // verificato con toBeCloseTo e sul booleano ammesso, come indicato per i confini non coperti
+    // dalle ricette esatte.
+    const result = computeConstants(
+      model(
+        [meeting(1, 2, 0), meeting(2, 2, 0), meeting(3, 2, 0), meeting(4, 2, 0), meeting(5, 0, 0)],
+        [
+          baseline(2, 0, true),
+          baseline(2, 0, true),
+          baseline(2, 0, true),
+          baseline(0, 0, true),
+          baseline(0, 0, true),
+        ],
+      ),
+      'classic',
+    );
+    const candidate = result.constants.find((c) => c.predicateId === 'home_scores_2plus');
+    expect(candidate?.weightedRate).toBeCloseTo(0.8, 6);
+    expect(candidate?.baselineRate).toBeCloseTo(0.6, 6);
+    expect(candidate?.delta).toBeCloseTo(0.2, 6);
+    expect(candidate?.admitted).toBe(true);
+  });
+
+  it('ammette con uno scarto esattamente di -0.2 sul lato basso (confine)', () => {
+    // Tasso 0/4 = 0 esatto (lato basso), baseline 1/5 = 0.2: lo scarto è -0.2 esatto in virgola
+    // mobile. La sottrazione parte da zero (0 - 0.2), quindi è esatta quanto lo è il valore di
+    // baseline stesso (1/5 arrotonda allo stesso double del letterale 0.2). Verifica che il
+    // confine sia inclusivo (<=), non solo i casi ben oltre la soglia: con un confronto stretto
+    // (<) questo candidato, ammesso, verrebbe invece scartato.
+    const homeBase = [
+      baseline(2, 0, true),
+      baseline(0, 0, true),
+      baseline(0, 0, true),
+      baseline(0, 0, true),
+      baseline(0, 0, true),
+    ];
+    const result = computeConstants(
+      model([meeting(1, 1, 0), meeting(2, 0, 0), meeting(3, 1, 0), meeting(4, 0, 0)], homeBase),
+      'classic',
+    );
+    const candidate = result.constants.find((c) => c.predicateId === 'home_scores_2plus');
+    expect(candidate?.weightedRate).toBe(0);
+    expect(candidate?.baselineRate).toBeCloseTo(0.2, 6);
+    expect(candidate?.delta).toBe(-0.2);
+    expect(candidate?.admitted).toBe(true);
   });
 });
 

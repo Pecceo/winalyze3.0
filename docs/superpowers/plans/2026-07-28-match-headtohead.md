@@ -18,7 +18,7 @@
 - No inline styles with colour literals in components; read from `useAppTheme()`.
 - Pure functions in `utils/` must not import React, `@tanstack/react-query`, or `@/core/supabase`. A test asserts this.
 - Match-level xG does not exist (`expected_goals_*` is NULL on every row) and historical odds do not exist (`premium_odds` covers 38 fixtures). Neither may appear anywhere in this module.
-- Engine thresholds, fixed: minimum 4 meetings; dominance `p >= 0.75` or `p <= 0.25`; delta `|p - baseline| >= 0.20`; display cap 4; clear-signal label at `n >= 5` and delta `>= 0.30`.
+- Engine thresholds, fixed: minimum 4 meetings; admission requires the dominance side and the delta's sign to agree — `p >= 0.75` with delta `>= +0.20`, or `p <= 0.25` with delta `<= -0.20`; display cap 4; clear-signal label at `n >= 5` and delta `>= 0.30`.
 - Continuity weight is `w = 0.4 + 0.6 * c`, and `c` is neutral at `1` when lineup data is missing.
 - Tests are colocated in `src/modules/match/upcoming/headtohead/__tests__/` and use the `.test.ts(x)` suffix.
 - Do not use i18next plural-suffix keys (`*_one` / `*_other`). No JSON bundle in this repository uses them, so the behaviour is unproven here. Write one string per key.
@@ -1944,8 +1944,12 @@ const labelFor = (sample: number, delta: number): ConstantLabel =>
     ? 'clearSignal'
     : 'unconfirmed';
 
-const isDominant = (rate: number): boolean =>
-  rate >= THRESHOLDS.dominanceHigh || rate <= THRESHOLDS.dominanceLow;
+// Il lato di dominanza deve concordare con il segno dello scarto: una frequenza alta è ammessa
+// solo quando accade più del normale (scarto positivo), una bassa solo quando accade meno del
+// normale (scarto negativo).
+const sideAndSignAgree = (rate: number, delta: number): boolean =>
+  (rate >= THRESHOLDS.dominanceHigh && delta >= THRESHOLDS.minDelta) ||
+  (rate <= THRESHOLDS.dominanceLow && delta <= -THRESHOLDS.minDelta);
 
 export function computeConstants(model: HeadToHeadModel, family: ConstantFamily): ConstantsResult {
   const predicates = predicatesFor(family);
@@ -1988,8 +1992,7 @@ export function computeConstants(model: HeadToHeadModel, family: ConstantFamily)
     const weightedRate = weightedHits / weightTotal;
     const base = baselineRate(predicate, homeLines, awayLines);
     const delta = base === null ? null : weightedRate - base;
-    const admitted =
-      delta !== null && isDominant(weightedRate) && Math.abs(delta) >= THRESHOLDS.minDelta;
+    const admitted = delta !== null && sideAndSignAgree(weightedRate, delta);
 
     evaluated.push({
       predicateId: predicate.id,

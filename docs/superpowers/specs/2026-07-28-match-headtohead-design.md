@@ -111,8 +111,10 @@ Pipeline:
 1. Evaluate roughly fourteen binary predicates per market family against each meeting.
 2. Compute the weighted rate `p = Σ(w · x) / Σ(w)`.
 3. Compute the baseline from each team's last 10 matches, respecting home and away side.
-4. Admit a candidate only when all three hold: `n >= 4` available meetings; `p >= 75%` or `p <= 25%`;
-   and `|p - baseline| >= 20` percentage points.
+4. Admit a candidate only when `n >= 4` available meetings, and the dominance side agrees with the
+   delta's sign: `p >= 75%` with delta `>= +20` percentage points, or `p <= 25%` with delta `<= -20`
+   percentage points. A pattern billed as rare cannot also be billed as more frequent than these two
+   teams' norm, so a high rate only admits a positive delta and a low rate only a negative one.
 5. Order by absolute delta descending, not by frequency. A 6/6 rate on something that always happens
    is not news.
 6. Cap the display at four constants.

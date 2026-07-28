@@ -23,8 +23,15 @@ const labelFor = (sample: number, delta: number): ConstantLabel =>
     ? 'clearSignal'
     : 'unconfirmed';
 
-const isDominant = (rate: number): boolean =>
-  rate >= THRESHOLDS.dominanceHigh || rate <= THRESHOLDS.dominanceLow;
+/**
+ * Il lato di dominanza deve concordare con il segno dello scarto: una frequenza alta è ammessa
+ * solo quando accade più del normale (scarto positivo), una frequenza bassa solo quando accade
+ * meno del normale (scarto negativo). Altrimenti il pattern racconterebbe una direzione e il suo
+ * contrario nella stessa frase.
+ */
+const sideAndSignAgree = (rate: number, delta: number): boolean =>
+  (rate >= THRESHOLDS.dominanceHigh && delta >= THRESHOLDS.minDelta) ||
+  (rate <= THRESHOLDS.dominanceLow && delta <= -THRESHOLDS.minDelta);
 
 export function computeConstants(model: HeadToHeadModel, family: ConstantFamily): ConstantsResult {
   const predicates = predicatesFor(family);
@@ -67,8 +74,7 @@ export function computeConstants(model: HeadToHeadModel, family: ConstantFamily)
     const weightedRate = weightedHits / weightTotal;
     const base = baselineRate(predicate, homeLines, awayLines);
     const delta = base === null ? null : weightedRate - base;
-    const admitted =
-      delta !== null && isDominant(weightedRate) && Math.abs(delta) >= THRESHOLDS.minDelta;
+    const admitted = delta !== null && sideAndSignAgree(weightedRate, delta);
 
     evaluated.push({
       predicateId: predicate.id,

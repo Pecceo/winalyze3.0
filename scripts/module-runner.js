@@ -198,6 +198,22 @@ const MODULES = {
     }),
   },
 
+  'match-upcoming-headtohead': {
+    eslint: { args: ['src/modules/match/upcoming/headtohead/**/*.{ts,tsx}'] },
+    typecheck: generatedTypecheck(
+      ['src/modules/match/upcoming/headtohead/**/*', 'src/core/i18n/**/*'],
+      {
+        exclude: ['src/modules/match/upcoming/headtohead/__tests__/**', 'app/**'],
+        compilerOptions: BASE_URL_COMPILER_OPTIONS,
+      },
+    ),
+    jest: jestTask({
+      scope: 'src/modules/match/upcoming/headtohead',
+      testPathPattern: 'src/modules/match/upcoming/headtohead/__tests__',
+      useTempDir: true,
+    }),
+  },
+
   'match-upcoming-combined-formations': {
     eslint: { args: ['src/modules/match/upcoming/combined-formations/**/*.{ts,tsx}'] },
     typecheck: generatedTypecheck(

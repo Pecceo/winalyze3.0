@@ -1,0 +1,48 @@
+{
+  "disabled": "Head-to-head temporarily disabled",
+  "loading": "Loading head-to-head...",
+  "error": {
+    "generic": "Something went wrong while loading head-to-head data",
+    "timeout": "Head-to-head data timed out. Try again later."
+  },
+  "empty": {
+    "firstMeeting": {
+      "title": "First meeting between these teams",
+      "subtitle": "There are no prior meetings on record. Below is how both teams arrive."
+    }
+  },
+  "header": {
+    "meetings": "{{count}} meetings",
+    "seasons": "{{count}} seasons",
+    "venueAll": "All",
+    "venueThis": "This ground",
+    "continuity": "Squad continuity"
+  },
+  "constants": {
+    "title": "The constants",
+    "denominator": "{{admitted}} clear patterns out of {{checked}} checked",
+    "none": "No pattern is clear enough across these meetings",
+    "clearSignal": "Clear signal",
+    "unconfirmed": "Unconfirmed",
+    "baseline": "current form {{value}}%",
+    "sampleTooSmall": "At least {{count}} meetings are needed to look for patterns"
+  },
+  "averages": {
+    "title": "Averages compared"
+  },
+  "timing": {
+    "title": "When it opens up",
+    "firstGoal": "average first goal",
+    "opener": "opens the scoring",
+    "goallessHalfTime": "goalless at half time",
+    "coverage": "computed on {{covered}} of {{total}} meetings"
+  },
+  "meetings": {
+    "title": "The meetings",
+    "relevance": "relevance"
+  },
+  "scorelines": {
+    "title": "Repeated scorelines",
+    "repeated": "{{score}} occurred {{count}} times"
+  }
+}

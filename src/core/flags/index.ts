@@ -138,6 +138,9 @@ export function isMatchPreMatchMarketPickerEnabled(): boolean {
 export function isMatchPreMatchClassicMarketsEnabled(): boolean {
   return isFeatureEnabled('match_prematch_classic_markets');
 }
+export function isMatchPreMatchHeadToHeadEnabled(): boolean {
+  return isFeatureEnabled('match_prematch_head_to_head');
+}
 
 // Player
 export function isPlayerFormEnabled(): boolean {

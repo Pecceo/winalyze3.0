@@ -1,0 +1,48 @@
+{
+  "disabled": "Testa a testa temporaneamente disabilitato",
+  "loading": "Caricamento scontri diretti...",
+  "error": {
+    "generic": "Si è verificato un errore durante il caricamento degli scontri diretti",
+    "timeout": "Timeout nel caricamento degli scontri diretti. Riprova più tardi."
+  },
+  "empty": {
+    "firstMeeting": {
+      "title": "Prima sfida tra queste squadre",
+      "subtitle": "Non ci sono precedenti in archivio. Qui sotto trovi come arrivano le due squadre."
+    }
+  },
+  "header": {
+    "meetings": "{{count}} sfide",
+    "seasons": "{{count}} stagioni",
+    "venueAll": "Tutte",
+    "venueThis": "Solo qui",
+    "continuity": "Continuità rose"
+  },
+  "constants": {
+    "title": "Le costanti",
+    "denominator": "{{admitted}} andamenti netti su {{checked}} verificati",
+    "none": "Nessun andamento abbastanza netto in queste sfide",
+    "clearSignal": "Segnale netto",
+    "unconfirmed": "Da confermare",
+    "baseline": "forma attuale {{value}}%",
+    "sampleTooSmall": "Servono almeno {{count}} sfide per cercare andamenti ricorrenti"
+  },
+  "averages": {
+    "title": "Medie a confronto"
+  },
+  "timing": {
+    "title": "Quando si sblocca",
+    "firstGoal": "primo gol in media",
+    "opener": "sblocca",
+    "goallessHalfTime": "0-0 all'intervallo",
+    "coverage": "calcolato su {{covered}} sfide su {{total}}"
+  },
+  "meetings": {
+    "title": "Le sfide",
+    "relevance": "rilevanza"
+  },
+  "scorelines": {
+    "title": "Risultati ripetuti",
+    "repeated": "{{score}} uscito {{count}} volte"
+  }
+}

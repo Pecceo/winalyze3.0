@@ -11,3 +11,5 @@ export type {
   H2HOrientation,
   HeadToHeadModel,
 } from './types/domain';
+export { computeConstants } from './utils/constantsEngine';
+export type { ConstantFamily, ConstantsResult, EvaluatedCandidate } from './types/constants';

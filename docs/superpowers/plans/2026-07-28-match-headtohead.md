@@ -24,6 +24,10 @@
 - Do not use i18next plural-suffix keys (`*_one` / `*_other`). No JSON bundle in this repository uses them, so the behaviour is unproven here. Write one string per key.
 - Theme tokens that exist and may be used: colours `background surface surfaceElevated surfaceAlt card textPrimary textSecondary textMuted accent accentSoft accentContrast matchBrand border borderStrong divider danger warning success info white black transparent`; `spacing.{xs,sm,md,lg,xl,xxl}`; `radius.{xs,sm,md,lg,xl,pill}`. There is no `surfaceMuted`.
 - Verify with `npm run module:verify -- match-upcoming-headtohead` at the end of every task that touches the module.
+- **Three things are defined once and imported, never re-implemented.** If a task has you writing a second copy of any of them, stop and import instead:
+  - `buildStatline` in `utils/orient.ts` — the only place the twenty statistical fields are oriented into for/against. Used by `orientMeeting` (Task 2) and `orientBaselineMatch` (Task 5).
+  - `STAT_COLUMNS` and `toStats` in `services/statColumns.ts` — the only declaration of which `match_statistics` columns we read and how they map to the domain type. Used by `getHeadToHeadMeetings` and `getBaselineMatches` (both Task 9).
+  - `HeadToHeadView` in `views/HeadToHeadView.tsx` — the only place the block order lives. The two family views supply a family string, a testID, and their own extra blocks (Task 12).
 
 ---
 
@@ -36,7 +40,7 @@
 | `types/domain.ts`                                  | Domain model: meetings, baseline matches, goals, orientation        |
 | `types/constants.ts`                               | Constant/candidate result shapes emitted by the engine              |
 | `constants/thresholds.ts`                          | The five engine numbers, in one place                               |
-| `utils/orient.ts`                                  | Normalise a meeting to the upcoming fixture's home/away orientation |
+| `utils/orient.ts`                                  | `buildStatline` (shared field orientation) + `orientMeeting`        |
 | `utils/continuity.ts`                              | Squad-continuity share and weight                                   |
 | `utils/predicates.ts`                              | Binary predicate registry per market family                         |
 | `utils/baseline.ts`                                | Baseline rate for a predicate from each side's last 10              |
@@ -44,14 +48,17 @@
 | `utils/goalTiming.ts`                              | First goal, who opens, goalless half time, six bands                |
 | `utils/summary.ts`                                 | Balance, result timeline, streaks, venue split, repeated scorelines |
 | `services/queryKeys.ts`                            | TanStack Query key factories                                        |
+| `services/statColumns.ts`                          | The only declaration of match_statistics columns + mapper           |
 | `services/getHeadToHeadMeetings.ts`                | Meetings + match statistics                                         |
 | `services/getHeadToHeadGoals.ts`                   | Goal events for a set of fixture ids                                |
 | `services/getSquadContinuity.ts`                   | Lineups for meetings + current squads                               |
 | `services/getBaselineMatches.ts`                   | Last 10 home / last 10 away per side                                |
 | `services/queries.ts`                              | TanStack Query hooks wrapping the four services                     |
 | `hooks/useHeadToHead.ts`                           | Single orchestrator assembling `HeadToHeadModel`                    |
+| `hooks/useHeadToHeadViewModel.ts`                  | Derived state shared by both views                                  |
 | `components/*`                                     | Presentational only                                                 |
-| `views/ClassicHeadToHeadView.tsx`                  | Classic family composition                                          |
+| `views/HeadToHeadView.tsx`                         | Shared shell: block order for both families                         |
+| `views/ClassicHeadToHeadView.tsx`                  | Classic family: shell + goal timing + repeated scorelines           |
 | `views/StatisticsHeadToHeadView.tsx`               | Statistics family composition                                       |
 | `screens/PreMatchHeadToHeadScreen.tsx`             | Family selection + flag + edge states                               |
 | `i18n/register.ts`, `i18n/it.json`, `i18n/en.json` | Namespace `match.prematch.headtohead`, helper `mh()`                |
@@ -467,7 +474,8 @@ Meetings store scores in their own home/away order, which flips between the two 
 **Interfaces:**
 
 - Consumes: `H2HMeeting`, `H2HOrientation`, `H2HMeetingStats`, `H2HGoal` from `types/domain`.
-- Produces: `type OrientedMeeting`, `orientMeeting(meeting: H2HMeeting, orientation: H2HOrientation): OrientedMeeting`.
+- Produces: types `OrientedGoal`, `OrientedStatline`, `OrientedMeeting` (an intersection of `OrientedStatline` with the meeting-only fields), `StatlineSource`; functions `buildStatline(source: StatlineSource): OrientedStatline` and `orientMeeting(meeting: H2HMeeting, orientation: H2HOrientation): OrientedMeeting`.
+- `buildStatline` is the **only** place the twenty statistical fields get oriented. Task 5's `orientBaselineMatch` calls it too, so adding a statistic later means touching one function. Do not inline a second copy of this mapping anywhere.
 
 - [ ] **Step 1: Write the failing test**
 
@@ -480,7 +488,7 @@ Create `src/modules/match/upcoming/headtohead/__tests__/orient.test.ts`:
 // Utilizzo: Regressione sulla utility orient.
 
 import type { H2HMeeting, H2HOrientation } from '../types/domain';
-import { orientMeeting } from '../utils/orient';
+import { buildStatline, orientMeeting } from '../utils/orient';
 
 const ORIENTATION: H2HOrientation = { homeTeamId: 10, awayTeamId: 20 };
 
@@ -570,6 +578,38 @@ describe('orientMeeting()', () => {
     expect(result.goalsTotal).toBe(4);
     expect(result.htGoalsTotal).toBe(0);
   });
+
+  it('attribuisce i gol alla squadra indicata da forTeamId', () => {
+    const withGoals: H2HMeeting = {
+      ...baseMeeting,
+      goals: [
+        { minute: 10, teamId: 10, penalty: false },
+        { minute: 20, teamId: 20, penalty: true },
+      ],
+    };
+    const result = orientMeeting(withGoals, ORIENTATION);
+    expect(result.goals?.map((goal) => goal.isFor)).toEqual([true, false]);
+  });
+});
+
+describe('buildStatline()', () => {
+  it('attribuisce ogni gol alla squadra di riferimento quando forTeamId e null', () => {
+    const result = buildStatline({
+      wasHome: false,
+      scoreHome: 1,
+      scoreAway: 2,
+      htHome: null,
+      htAway: null,
+      stats: null,
+      goals: [
+        { minute: 10, teamId: 99, penalty: false },
+        { minute: 20, teamId: 77, penalty: false },
+      ],
+      forTeamId: null,
+    });
+    expect(result.goalsFor).toBe(2);
+    expect(result.goals?.every((goal) => goal.isFor)).toBe(true);
+  });
 });
 ```
 
@@ -590,14 +630,18 @@ Create `src/modules/match/upcoming/headtohead/utils/orient.ts`:
 
 import type { H2HGoal, H2HMeeting, H2HOrientation } from '../types/domain';
 
-export type OrientedMeeting = {
-  fixtureId: number;
-  date: string;
-  leagueName: string | null;
-  seasonName: string | null;
-  /** true se la sfida era giocata nello stesso stadio della partita in arrivo. */
-  playedAtUpcomingVenue: boolean;
-  continuity: number | null;
+export type OrientedGoal = {
+  minute: number;
+  /** true se segnato dalla squadra di riferimento. */
+  isFor: boolean;
+  penalty: boolean;
+};
+
+/**
+ * Statistiche di una partita espresse come for/against rispetto a una squadra di riferimento.
+ * Condivisa fra sfide dirette e partite di baseline: entrambe la costruiscono con buildStatline.
+ */
+export type OrientedStatline = {
   goalsFor: number;
   goalsAgainst: number;
   goalsTotal: number;
@@ -620,58 +664,52 @@ export type OrientedMeeting = {
   redCardsTotal: number | null;
   bigChancesFor: number | null;
   bigChancesAgainst: number | null;
-  /** Gol già orientati: teamId sostituito da isFor. */
   goals: OrientedGoal[] | null;
 };
 
-export type OrientedGoal = {
-  minute: number;
-  /** true se segnato dalla squadra che gioca in casa nella partita in arrivo. */
-  isFor: boolean;
-  penalty: boolean;
+export type OrientedMeeting = OrientedStatline & {
+  fixtureId: number;
+  date: string;
+  leagueName: string | null;
+  seasonName: string | null;
+  /** true se la sfida era giocata nello stesso stadio della partita in arrivo. */
+  playedAtUpcomingVenue: boolean;
+  continuity: number | null;
+};
+
+/** Input minimo per costruire una statline. forTeamId null attribuisce ogni gol alla squadra di riferimento. */
+export type StatlineSource = {
+  /** true se la squadra di riferimento giocava in casa in quella partita. */
+  wasHome: boolean;
+  scoreHome: number;
+  scoreAway: number;
+  htHome: number | null;
+  htAway: number | null;
+  stats: H2HMeetingStats | null;
+  goals: H2HGoal[] | null;
+  forTeamId: number | null;
 };
 
 const sum = (a: number | null, b: number | null): number | null =>
   a === null || b === null ? null : a + b;
 
-const orientGoals = (
-  goals: H2HGoal[] | null,
-  upcomingHomeTeamId: number,
-): OrientedGoal[] | null => {
-  if (goals === null) return null;
-  return goals.map((goal) => ({
-    minute: goal.minute,
-    isFor: goal.teamId === upcomingHomeTeamId,
-    penalty: goal.penalty,
-  }));
-};
-
-export function orientMeeting(meeting: H2HMeeting, orientation: H2HOrientation): OrientedMeeting {
-  const wasHome = meeting.homeTeamId === orientation.homeTeamId;
-  const stats = meeting.stats;
-
+/**
+ * Unico punto in cui i venti campi statistici vengono orientati.
+ * Aggiungere una statistica significa toccare solo questa funzione.
+ */
+export function buildStatline(source: StatlineSource): OrientedStatline {
+  const { wasHome, stats } = source;
   const pick = (home: number | null, away: number | null): number | null => (wasHome ? home : away);
   const pickOther = (home: number | null, away: number | null): number | null =>
     wasHome ? away : home;
 
-  const goalsFor = wasHome ? meeting.scoreHome : meeting.scoreAway;
-  const goalsAgainst = wasHome ? meeting.scoreAway : meeting.scoreHome;
-  const htFor = wasHome ? meeting.htHome : meeting.htAway;
-  const htAgainst = wasHome ? meeting.htAway : meeting.htHome;
-
   return {
-    fixtureId: meeting.fixtureId,
-    date: meeting.date,
-    leagueName: meeting.leagueName,
-    seasonName: meeting.seasonName,
-    playedAtUpcomingVenue: wasHome,
-    continuity: meeting.continuity,
-    goalsFor,
-    goalsAgainst,
-    goalsTotal: meeting.scoreHome + meeting.scoreAway,
-    htFor,
-    htAgainst,
-    htGoalsTotal: sum(meeting.htHome, meeting.htAway),
+    goalsFor: wasHome ? source.scoreHome : source.scoreAway,
+    goalsAgainst: wasHome ? source.scoreAway : source.scoreHome,
+    goalsTotal: source.scoreHome + source.scoreAway,
+    htFor: wasHome ? source.htHome : source.htAway,
+    htAgainst: wasHome ? source.htAway : source.htHome,
+    htGoalsTotal: sum(source.htHome, source.htAway),
     possessionFor: pick(stats?.possessionHome ?? null, stats?.possessionAway ?? null),
     possessionAgainst: pickOther(stats?.possessionHome ?? null, stats?.possessionAway ?? null),
     cornersFor: pick(stats?.cornersHome ?? null, stats?.cornersAway ?? null),
@@ -691,7 +729,37 @@ export function orientMeeting(meeting: H2HMeeting, orientation: H2HOrientation):
     redCardsTotal: sum(stats?.redCardsHome ?? null, stats?.redCardsAway ?? null),
     bigChancesFor: pick(stats?.bigChancesHome ?? null, stats?.bigChancesAway ?? null),
     bigChancesAgainst: pickOther(stats?.bigChancesHome ?? null, stats?.bigChancesAway ?? null),
-    goals: orientGoals(meeting.goals, orientation.homeTeamId),
+    goals:
+      source.goals === null
+        ? null
+        : source.goals.map((goal) => ({
+            minute: goal.minute,
+            isFor: source.forTeamId === null ? true : goal.teamId === source.forTeamId,
+            penalty: goal.penalty,
+          })),
+  };
+}
+
+export function orientMeeting(meeting: H2HMeeting, orientation: H2HOrientation): OrientedMeeting {
+  const wasHome = meeting.homeTeamId === orientation.homeTeamId;
+
+  return {
+    ...buildStatline({
+      wasHome,
+      scoreHome: meeting.scoreHome,
+      scoreAway: meeting.scoreAway,
+      htHome: meeting.htHome,
+      htAway: meeting.htAway,
+      stats: meeting.stats,
+      goals: meeting.goals,
+      forTeamId: orientation.homeTeamId,
+    }),
+    fixtureId: meeting.fixtureId,
+    date: meeting.date,
+    leagueName: meeting.leagueName,
+    seasonName: meeting.seasonName,
+    playedAtUpcomingVenue: wasHome,
+    continuity: meeting.continuity,
   };
 }
 ```
@@ -699,7 +767,7 @@ export function orientMeeting(meeting: H2HMeeting, orientation: H2HOrientation):
 - [ ] **Step 4: Run test to verify it passes**
 
 Run: `npx jest --config jest.config.cjs --runInBand src/modules/match/upcoming/headtohead/__tests__/orient.test.ts`
-Expected: PASS, 5 tests
+Expected: PASS, 7 tests
 
 - [ ] **Step 5: Commit**
 
@@ -989,18 +1057,13 @@ Create `src/modules/match/upcoming/headtohead/types/constants.ts`:
 // Responsabilita: Definire la forma di un candidato e di una costante ammessa.
 // Utilizzo: Consumato da predicates, baseline, constantsEngine e dalle views.
 
-import type { OrientedMeeting } from '../utils/orient';
-
 export type ConstantFamily = 'classic' | 'statistics';
 
 /** null significa: il dato necessario non e disponibile per questa partita. */
 export type PredicateOutcome = boolean | null;
 
-/** La parte di una sfida orientata su cui un predicato puo ragionare. */
-export type OrientedStatline = Omit<
-  OrientedMeeting,
-  'fixtureId' | 'date' | 'leagueName' | 'seasonName' | 'playedAtUpcomingVenue' | 'continuity'
->;
+/** La parte di una sfida orientata su cui un predicato puo ragionare. Definita in utils/orient. */
+export type { OrientedGoal, OrientedStatline } from '../utils/orient';
 
 export type BaselineScope = 'home' | 'away' | 'match';
 
@@ -1520,53 +1583,21 @@ Create `src/modules/match/upcoming/headtohead/utils/baseline.ts`:
 
 import type { OrientedStatline, Predicate, PredicateOutcome } from '../types/constants';
 import type { BaselineMatch } from '../types/domain';
-
-const sum = (a: number | null, b: number | null): number | null =>
-  a === null || b === null ? null : a + b;
+import { buildStatline } from './orient';
 
 /** Orienta una partita di baseline sul punto di vista della sua squadra di riferimento. */
 export function orientBaselineMatch(source: BaselineMatch): OrientedStatline {
-  const wasHome = source.teamWasHome;
-  const stats = source.stats;
-  const pick = (home: number | null, away: number | null): number | null => (wasHome ? home : away);
-  const pickOther = (home: number | null, away: number | null): number | null =>
-    wasHome ? away : home;
-
-  return {
-    goalsFor: wasHome ? source.scoreHome : source.scoreAway,
-    goalsAgainst: wasHome ? source.scoreAway : source.scoreHome,
-    goalsTotal: source.scoreHome + source.scoreAway,
-    htFor: wasHome ? source.htHome : source.htAway,
-    htAgainst: wasHome ? source.htAway : source.htHome,
-    htGoalsTotal: sum(source.htHome, source.htAway),
-    possessionFor: pick(stats?.possessionHome ?? null, stats?.possessionAway ?? null),
-    possessionAgainst: pickOther(stats?.possessionHome ?? null, stats?.possessionAway ?? null),
-    cornersFor: pick(stats?.cornersHome ?? null, stats?.cornersAway ?? null),
-    cornersAgainst: pickOther(stats?.cornersHome ?? null, stats?.cornersAway ?? null),
-    cornersTotal: sum(stats?.cornersHome ?? null, stats?.cornersAway ?? null),
-    shotsOnTargetFor: pick(stats?.shotsOnTargetHome ?? null, stats?.shotsOnTargetAway ?? null),
-    shotsOnTargetAgainst: pickOther(
-      stats?.shotsOnTargetHome ?? null,
-      stats?.shotsOnTargetAway ?? null,
-    ),
-    foulsFor: pick(stats?.foulsHome ?? null, stats?.foulsAway ?? null),
-    foulsAgainst: pickOther(stats?.foulsHome ?? null, stats?.foulsAway ?? null),
-    foulsTotal: sum(stats?.foulsHome ?? null, stats?.foulsAway ?? null),
-    yellowCardsFor: pick(stats?.yellowCardsHome ?? null, stats?.yellowCardsAway ?? null),
-    yellowCardsAgainst: pickOther(stats?.yellowCardsHome ?? null, stats?.yellowCardsAway ?? null),
-    cardsTotal: sum(stats?.yellowCardsHome ?? null, stats?.yellowCardsAway ?? null),
-    redCardsTotal: sum(stats?.redCardsHome ?? null, stats?.redCardsAway ?? null),
-    bigChancesFor: pick(stats?.bigChancesHome ?? null, stats?.bigChancesAway ?? null),
-    bigChancesAgainst: pickOther(stats?.bigChancesHome ?? null, stats?.bigChancesAway ?? null),
-    goals:
-      source.goals === null
-        ? null
-        : source.goals.map((goal) => ({
-            minute: goal.minute,
-            isFor: true,
-            penalty: goal.penalty,
-          })),
-  };
+  // Nella baseline ogni gol appartiene alla squadra di riferimento, quindi forTeamId resta null.
+  return buildStatline({
+    wasHome: source.teamWasHome,
+    scoreHome: source.scoreHome,
+    scoreAway: source.scoreAway,
+    htHome: source.htHome,
+    htAway: source.htAway,
+    stats: source.stats,
+    goals: source.goals,
+    forTeamId: null,
+  });
 }
 
 const rateOf = (
@@ -2710,6 +2741,7 @@ in a fixture played within the last six months, per the spec.
 **Files:**
 
 - Create: `src/modules/match/upcoming/headtohead/services/queryKeys.ts`
+- Create: `src/modules/match/upcoming/headtohead/services/statColumns.ts`
 - Create: `src/modules/match/upcoming/headtohead/services/getHeadToHeadMeetings.ts`
 - Create: `src/modules/match/upcoming/headtohead/services/getHeadToHeadGoals.ts`
 - Create: `src/modules/match/upcoming/headtohead/services/getSquadContinuity.ts`
@@ -2812,27 +2844,26 @@ export const headToHeadBaselineKey = (p: TeamPairParams) =>
 Run: `npx jest --config jest.config.cjs --runInBand src/modules/match/upcoming/headtohead/__tests__/queryKeys.test.ts`
 Expected: PASS, 3 tests
 
-- [ ] **Step 5: Write the meetings service**
+- [ ] **Step 5: Write the shared statistics-column module**
 
-Create `src/modules/match/upcoming/headtohead/services/getHeadToHeadMeetings.ts`:
+Both fetching services read the same seventeen columns and map them the same way. That mapping lives
+in one file so that adding a statistic later is a single edit.
+
+Create `src/modules/match/upcoming/headtohead/services/statColumns.ts`:
 
 ```ts
-// File: src/modules/match/upcoming/headtohead/services/getHeadToHeadMeetings.ts
-// Descrizione: Recupero delle sfide dirette gia giocate con le relative statistiche.
-// Responsabilita: Interrogare fixtures, match_statistics, leagues e seasons e restituire H2HMeeting[].
-// Utilizzo: Richiamato da useHeadToHeadMeetingsQuery.
+// File: src/modules/match/upcoming/headtohead/services/statColumns.ts
+// Descrizione: Colonne di match_statistics e mapper verso il tipo di dominio.
+// Responsabilita: Unico punto in cui si dichiara cosa leggiamo e come lo traduciamo.
+// Utilizzo: Condiviso da getHeadToHeadMeetings e getBaselineMatches.
 
-import { logger } from '@/core/logger/logger';
-import { getSupabaseClient, type SupabaseClientType } from '@/core/supabase';
+import type { H2HMeetingStats } from '../types/domain';
 
-import type { H2HMeeting, H2HMeetingStats } from '../types/domain';
+/** Riga grezza di match_statistics, ristretta alle colonne che chiediamo. */
+export type StatRow = Record<string, number | null> & { fixture_id: number };
 
-const SCOPE = 'Match.PreMatch.HeadToHead.Meetings';
-
-/** Stati considerati conclusi. Allineati a quelli usati altrove nel modulo match. */
-const FINISHED_STATUSES = ['FT', 'FT_PEN', 'AET'];
-
-const STAT_COLUMNS = [
+/** Lista pronta per .select() di PostgREST. */
+export const STAT_COLUMNS = [
   'fixture_id',
   'possession_home',
   'possession_away',
@@ -2852,16 +2883,8 @@ const STAT_COLUMNS = [
   'dangerous_attacks_away',
 ].join(',');
 
-export type GetHeadToHeadMeetingsParams = {
-  homeTeamId: string;
-  awayTeamId: string;
-  signal?: AbortSignal;
-  client?: SupabaseClientType;
-};
-
-type StatRow = Record<string, number | null> & { fixture_id: number };
-
-const toStats = (row: StatRow | undefined): H2HMeetingStats | null => {
+/** Traduce una riga grezza nel tipo di dominio. Riga assente significa statistiche non disponibili. */
+export const toStats = (row: StatRow | undefined): H2HMeetingStats | null => {
   if (!row) return null;
   return {
     possessionHome: row.possession_home ?? null,
@@ -2881,6 +2904,35 @@ const toStats = (row: StatRow | undefined): H2HMeetingStats | null => {
     dangerousAttacksHome: row.dangerous_attacks_home ?? null,
     dangerousAttacksAway: row.dangerous_attacks_away ?? null,
   };
+};
+```
+
+- [ ] **Step 6: Write the meetings service**
+
+Create `src/modules/match/upcoming/headtohead/services/getHeadToHeadMeetings.ts`:
+
+```ts
+// File: src/modules/match/upcoming/headtohead/services/getHeadToHeadMeetings.ts
+// Descrizione: Recupero delle sfide dirette gia giocate con le relative statistiche.
+// Responsabilita: Interrogare fixtures, match_statistics, leagues e seasons e restituire H2HMeeting[].
+// Utilizzo: Richiamato da useHeadToHeadMeetingsQuery.
+
+import { logger } from '@/core/logger/logger';
+import { getSupabaseClient, type SupabaseClientType } from '@/core/supabase';
+
+import type { H2HMeeting } from '../types/domain';
+import { STAT_COLUMNS, toStats, type StatRow } from './statColumns';
+
+const SCOPE = 'Match.PreMatch.HeadToHead.Meetings';
+
+/** Stati considerati conclusi. Allineati a quelli usati altrove nel modulo match. */
+const FINISHED_STATUSES = ['FT', 'FT_PEN', 'AET'];
+
+export type GetHeadToHeadMeetingsParams = {
+  homeTeamId: string;
+  awayTeamId: string;
+  signal?: AbortSignal;
+  client?: SupabaseClientType;
 };
 
 export async function getHeadToHeadMeetings(
@@ -2956,7 +3008,7 @@ export async function getHeadToHeadMeetings(
 }
 ```
 
-- [ ] **Step 6: Write the goals service**
+- [ ] **Step 7: Write the goals service**
 
 Create `src/modules/match/upcoming/headtohead/services/getHeadToHeadGoals.ts`:
 
@@ -3022,7 +3074,7 @@ export async function getHeadToHeadGoals(
 }
 ```
 
-- [ ] **Step 7: Write the failing continuity-service test**
+- [ ] **Step 8: Write the failing continuity-service test**
 
 Create `src/modules/match/upcoming/headtohead/__tests__/getSquadContinuity.test.ts`:
 
@@ -3102,12 +3154,12 @@ describe('getSquadContinuity()', () => {
 });
 ```
 
-- [ ] **Step 8: Run test to verify it fails**
+- [ ] **Step 9: Run test to verify it fails**
 
 Run: `npx jest --config jest.config.cjs --runInBand src/modules/match/upcoming/headtohead/__tests__/getSquadContinuity.test.ts`
 Expected: FAIL — `Cannot find module '../services/getSquadContinuity'`
 
-- [ ] **Step 9: Write the continuity service**
+- [ ] **Step 10: Write the continuity service**
 
 Create `src/modules/match/upcoming/headtohead/services/getSquadContinuity.ts`:
 
@@ -3215,12 +3267,12 @@ export async function getSquadContinuity(
 }
 ```
 
-- [ ] **Step 10: Run test to verify it passes**
+- [ ] **Step 11: Run test to verify it passes**
 
 Run: `npx jest --config jest.config.cjs --runInBand src/modules/match/upcoming/headtohead/__tests__/getSquadContinuity.test.ts`
 Expected: PASS, 3 tests
 
-- [ ] **Step 11: Write the baseline service**
+- [ ] **Step 12: Write the baseline service**
 
 Create `src/modules/match/upcoming/headtohead/services/getBaselineMatches.ts`:
 
@@ -3233,31 +3285,12 @@ Create `src/modules/match/upcoming/headtohead/services/getBaselineMatches.ts`:
 import { logger } from '@/core/logger/logger';
 import { getSupabaseClient, type SupabaseClientType } from '@/core/supabase';
 
-import type { BaselineMatch, H2HMeetingStats } from '../types/domain';
+import type { BaselineMatch } from '../types/domain';
+import { STAT_COLUMNS, toStats, type StatRow } from './statColumns';
 
 const SCOPE = 'Match.PreMatch.HeadToHead.Baseline';
 const FINISHED_STATUSES = ['FT', 'FT_PEN', 'AET'];
 const BASELINE_SIZE = 10;
-
-const STAT_COLUMNS = [
-  'fixture_id',
-  'possession_home',
-  'possession_away',
-  'corners_home',
-  'corners_away',
-  'shots_on_target_home',
-  'shots_on_target_away',
-  'fouls_home',
-  'fouls_away',
-  'yellow_cards_home',
-  'yellow_cards_away',
-  'red_cards_home',
-  'red_cards_away',
-  'big_chances_home',
-  'big_chances_away',
-  'dangerous_attacks_home',
-  'dangerous_attacks_away',
-].join(',');
 
 export type GetBaselineMatchesParams = {
   homeTeamId: string;
@@ -3269,30 +3302,6 @@ export type GetBaselineMatchesParams = {
 export type BaselineMatchesResult = {
   home: BaselineMatch[];
   away: BaselineMatch[];
-};
-
-type StatRow = Record<string, number | null> & { fixture_id: number };
-
-const toStats = (row: StatRow | undefined): H2HMeetingStats | null => {
-  if (!row) return null;
-  return {
-    possessionHome: row.possession_home ?? null,
-    possessionAway: row.possession_away ?? null,
-    cornersHome: row.corners_home ?? null,
-    cornersAway: row.corners_away ?? null,
-    shotsOnTargetHome: row.shots_on_target_home ?? null,
-    shotsOnTargetAway: row.shots_on_target_away ?? null,
-    foulsHome: row.fouls_home ?? null,
-    foulsAway: row.fouls_away ?? null,
-    yellowCardsHome: row.yellow_cards_home ?? null,
-    yellowCardsAway: row.yellow_cards_away ?? null,
-    redCardsHome: row.red_cards_home ?? null,
-    redCardsAway: row.red_cards_away ?? null,
-    bigChancesHome: row.big_chances_home ?? null,
-    bigChancesAway: row.big_chances_away ?? null,
-    dangerousAttacksHome: row.dangerous_attacks_home ?? null,
-    dangerousAttacksAway: row.dangerous_attacks_away ?? null,
-  };
 };
 
 const fetchSide = async (
@@ -3363,7 +3372,7 @@ export async function getBaselineMatches(
 }
 ```
 
-- [ ] **Step 12: Verify the module and commit**
+- [ ] **Step 13: Verify the module and commit**
 
 Run: `npm run module:verify -- match-upcoming-headtohead`
 Expected: all pass.
@@ -4684,11 +4693,13 @@ git commit -m "feat(headtohead): presentational components"
 
 ---
 
-## Task 12: Averages and the two views
+## Task 12: Averages, the shared view shell and the two family views
 
 **Files:**
 
 - Create: `src/modules/match/upcoming/headtohead/utils/averages.ts`
+- Create: `src/modules/match/upcoming/headtohead/hooks/useHeadToHeadViewModel.ts`
+- Create: `src/modules/match/upcoming/headtohead/views/HeadToHeadView.tsx`
 - Create: `src/modules/match/upcoming/headtohead/views/ClassicHeadToHeadView.tsx`
 - Create: `src/modules/match/upcoming/headtohead/views/StatisticsHeadToHeadView.tsx`
 - Test: `src/modules/match/upcoming/headtohead/__tests__/averages.test.ts`
@@ -4696,8 +4707,12 @@ git commit -m "feat(headtohead): presentational components"
 
 **Interfaces:**
 
-- Consumes: `computeConstants`, `computeSummary`, `filterByVenue`, `computeGoalTiming`, `orientMeeting`, `orientBaselineMatch`, the six components, `mh`.
-- Produces: `AverageMetric` type, `computeAverages(model: HeadToHeadModel, family: ConstantFamily): AverageComputation[]`; `ClassicHeadToHeadView` and `StatisticsHeadToHeadView` components taking `HeadToHeadViewProps = { model: HeadToHeadModel; homeTeamName: string; awayTeamName: string }`.
+- Consumes: `computeConstants`, `computeSummary`, `filterByVenue`, `computeGoalTiming`, `orientMeeting`, `orientBaselineMatch`, the six components, `THRESHOLDS`, `mh`.
+- Produces: `AverageMetric` and `AverageComputation` types, `computeAverages(model: HeadToHeadModel, family: ConstantFamily): AverageComputation[]`; `useHeadToHeadViewModel(model, family): HeadToHeadViewModel`; `HeadToHeadView` shell plus `HeadToHeadViewProps = { model: HeadToHeadModel; homeTeamName: string; awayTeamName: string }`; the two family views `ClassicHeadToHeadView` and `StatisticsHeadToHeadView`, both taking `HeadToHeadViewProps`.
+
+The block order lives in `HeadToHeadView` and nowhere else. A family view only supplies its
+family string, its testID, and the blocks that exist for it alone — do not re-implement the
+skeleton in either one.
 
 - [ ] **Step 1: Write the failing averages test**
 
@@ -5117,34 +5132,100 @@ describe('<StatisticsHeadToHeadView />', () => {
 });
 ```
 
-- [ ] **Step 7: Write the classic view**
+- [ ] **Step 7: Write the view-model hook**
 
-Create `src/modules/match/upcoming/headtohead/views/ClassicHeadToHeadView.tsx`:
+Both views need the same derived state: the venue filter, the four computations scoped to it, and the
+meeting rows sorted newest first. That belongs in one hook, not copied twice.
+
+Create `src/modules/match/upcoming/headtohead/hooks/useHeadToHeadViewModel.ts`:
+
+```ts
+// File: src/modules/match/upcoming/headtohead/hooks/useHeadToHeadViewModel.ts
+// Descrizione: Stato derivato condiviso dalle due viste del testa a testa.
+// Responsabilita: Filtro campo, sintesi, costanti, medie e righe ordinate per la famiglia scelta.
+// Utilizzo: Consumato da HeadToHeadView. Nessuna chiamata di rete.
+
+import { useMemo, useState } from 'react';
+
+import type { ConstantFamily, ConstantsResult } from '../types/constants';
+import type { HeadToHeadModel } from '../types/domain';
+import type { AverageComputation } from '../utils/averages';
+import { computeAverages } from '../utils/averages';
+import { computeConstants } from '../utils/constantsEngine';
+import type { OrientedMeeting } from '../utils/orient';
+import { orientMeeting } from '../utils/orient';
+import type { H2HSummary } from '../utils/summary';
+import { computeSummary, filterByVenue } from '../utils/summary';
+
+export type HeadToHeadViewModel = {
+  /** Il modello ristretto dal filtro campo. Le altre proprieta derivano da questo. */
+  scoped: HeadToHeadModel;
+  summary: H2HSummary;
+  constants: ConstantsResult;
+  averages: AverageComputation[];
+  /** Sfide orientate, dalla piu recente alla piu vecchia. */
+  rows: OrientedMeeting[];
+  onlyUpcomingVenue: boolean;
+  setOnlyUpcomingVenue: (value: boolean) => void;
+};
+
+export function useHeadToHeadViewModel(
+  model: HeadToHeadModel,
+  family: ConstantFamily,
+): HeadToHeadViewModel {
+  const [onlyUpcomingVenue, setOnlyUpcomingVenue] = useState(false);
+
+  const scoped = useMemo(() => filterByVenue(model, onlyUpcomingVenue), [model, onlyUpcomingVenue]);
+  const summary = useMemo(() => computeSummary(scoped), [scoped]);
+  const constants = useMemo(() => computeConstants(scoped, family), [scoped, family]);
+  const averages = useMemo(() => computeAverages(scoped, family), [scoped, family]);
+  const rows = useMemo(
+    () =>
+      scoped.meetings
+        .map((meeting) => orientMeeting(meeting, scoped.orientation))
+        .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()),
+    [scoped],
+  );
+
+  return {
+    scoped,
+    summary,
+    constants,
+    averages,
+    rows,
+    onlyUpcomingVenue,
+    setOnlyUpcomingVenue,
+  };
+}
+```
+
+- [ ] **Step 8: Write the shared view shell**
+
+The block order is identical in both families; only the family string and the classic-only blocks
+differ. One parameterised shell renders the skeleton and takes the family-specific content as a slot.
+
+Create `src/modules/match/upcoming/headtohead/views/HeadToHeadView.tsx`:
 
 ```tsx
-// File: src/modules/match/upcoming/headtohead/views/ClassicHeadToHeadView.tsx
-// Descrizione: Composizione del testa a testa per i mercati classici.
-// Responsabilita: Ordinare i blocchi, tenere lo stato del filtro campo e passare i dati calcolati.
-// Utilizzo: Selezionata da PreMatchHeadToHeadScreen quando la famiglia e 'classic'.
+// File: src/modules/match/upcoming/headtohead/views/HeadToHeadView.tsx
+// Descrizione: Guscio comune del testa a testa, parametrico sulla famiglia di mercato.
+// Responsabilita: Ordinare intestazione, costanti, medie, blocchi specifici e lista sfide.
+// Utilizzo: Usato da ClassicHeadToHeadView e StatisticsHeadToHeadView.
 
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 
 import { useAppTheme } from '@/core/theme';
 
 import { AveragesSection } from '../components/AveragesSection';
 import { ConstantsSection } from '../components/ConstantsSection';
-import { GoalTimingCard } from '../components/GoalTimingCard';
 import { H2HHeaderCard } from '../components/H2HHeaderCard';
 import { MeetingRow } from '../components/MeetingRow';
 import { THRESHOLDS } from '../constants/thresholds';
+import { useHeadToHeadViewModel } from '../hooks/useHeadToHeadViewModel';
 import { mh } from '../i18n/register';
+import type { ConstantFamily } from '../types/constants';
 import type { HeadToHeadModel } from '../types/domain';
-import { computeAverages } from '../utils/averages';
-import { computeConstants } from '../utils/constantsEngine';
-import { computeGoalTiming } from '../utils/goalTiming';
-import { orientMeeting } from '../utils/orient';
-import { computeSummary, filterByVenue } from '../utils/summary';
 
 export type HeadToHeadViewProps = {
   model: HeadToHeadModel;
@@ -5152,9 +5233,24 @@ export type HeadToHeadViewProps = {
   awayTeamName: string;
 };
 
-export function ClassicHeadToHeadView({ model, homeTeamName, awayTeamName }: HeadToHeadViewProps) {
+export type HeadToHeadShellProps = HeadToHeadViewProps & {
+  family: ConstantFamily;
+  testID: string;
+  /** Blocchi specifici della famiglia, inseriti fra le medie e la lista sfide. */
+  extras?: (viewModel: ReturnType<typeof useHeadToHeadViewModel>) => React.ReactNode;
+};
+
+export function HeadToHeadView({
+  model,
+  homeTeamName,
+  awayTeamName,
+  family,
+  testID,
+  extras,
+}: HeadToHeadShellProps) {
   const theme = useAppTheme();
-  const [onlyUpcomingVenue, setOnlyUpcomingVenue] = useState(false);
+  const viewModel = useHeadToHeadViewModel(model, family);
+  const { constants, summary, averages, rows } = viewModel;
 
   const styles = useMemo(
     () =>
@@ -5162,41 +5258,27 @@ export function ClassicHeadToHeadView({ model, homeTeamName, awayTeamName }: Hea
         content: { padding: theme.spacing.md },
         title: { color: theme.colors.textPrimary, marginBottom: theme.spacing.sm },
         section: { marginBottom: theme.spacing.lg },
-        muted: { color: theme.colors.textMuted },
       }) as const,
     [theme],
   );
 
-  const scoped = useMemo(() => filterByVenue(model, onlyUpcomingVenue), [model, onlyUpcomingVenue]);
-  const summary = useMemo(() => computeSummary(scoped), [scoped]);
-  const constants = useMemo(() => computeConstants(scoped, 'classic'), [scoped]);
-  const timing = useMemo(() => computeGoalTiming(scoped), [scoped]);
-  const averages = useMemo(() => computeAverages(scoped, 'classic'), [scoped]);
-  const rows = useMemo(
-    () =>
-      scoped.meetings
-        .map((meeting) => orientMeeting(meeting, scoped.orientation))
-        .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()),
-    [scoped],
-  );
-
   // Sotto la soglia minima non ci sono costanti da mostrare: la lista sale in cima
-  // perché diventa l'unica evidenza disponibile.
+  // perche diventa l unica evidenza disponibile.
   const meetingsSection = (
     <View style={styles.section} testID="headtohead.meetings">
       <Text style={styles.title}>{mh('meetings.title', 'Le sfide')}</Text>
       {rows.map((meeting) => (
-        <MeetingRow key={meeting.fixtureId} meeting={meeting} family="classic" />
+        <MeetingRow key={meeting.fixtureId} meeting={meeting} family={family} />
       ))}
     </View>
   );
 
   return (
-    <ScrollView contentContainerStyle={styles.content} testID="headtohead.view.classic">
+    <ScrollView contentContainerStyle={styles.content} testID={testID}>
       <H2HHeaderCard
         summary={summary}
-        onlyUpcomingVenue={onlyUpcomingVenue}
-        onToggleVenue={setOnlyUpcomingVenue}
+        onlyUpcomingVenue={viewModel.onlyUpcomingVenue}
+        onToggleVenue={viewModel.setOnlyUpcomingVenue}
         homeTeamName={homeTeamName}
         awayTeamName={awayTeamName}
       />
@@ -5221,29 +5303,13 @@ export function ClassicHeadToHeadView({ model, homeTeamName, awayTeamName }: Hea
             ? mh(
                 'constants.sampleTooSmall',
                 'Servono almeno {{count}} sfide per cercare andamenti ricorrenti',
-                {
-                  count: THRESHOLDS.minMeetings,
-                },
+                { count: THRESHOLDS.minMeetings },
               )
             : null
         }
       />
 
-      <GoalTimingCard summary={timing} homeTeamName={homeTeamName} />
-
-      {summary.repeatedScorelines.length > 0 ? (
-        <View style={styles.section} testID="headtohead.scorelines">
-          <Text style={styles.title}>{mh('scorelines.title', 'Risultati ripetuti')}</Text>
-          {summary.repeatedScorelines.map((entry) => (
-            <Text key={entry.scoreline} style={styles.muted}>
-              {mh('scorelines.repeated', '{{score}} uscito {{count}} volte', {
-                score: entry.scoreline,
-                count: entry.count,
-              })}
-            </Text>
-          ))}
-        </View>
-      ) : null}
+      {extras ? extras(viewModel) : null}
 
       {constants.suppressed ? null : meetingsSection}
     </ScrollView>
@@ -5251,123 +5317,109 @@ export function ClassicHeadToHeadView({ model, homeTeamName, awayTeamName }: Hea
 }
 ```
 
-- [ ] **Step 8: Write the statistics view**
+- [ ] **Step 9: Write the two family views**
+
+Create `src/modules/match/upcoming/headtohead/views/ClassicHeadToHeadView.tsx`:
+
+```tsx
+// File: src/modules/match/upcoming/headtohead/views/ClassicHeadToHeadView.tsx
+// Descrizione: Testa a testa per i mercati classici.
+// Responsabilita: Aggiungere al guscio comune i blocchi che esistono solo qui.
+// Utilizzo: Selezionata da PreMatchHeadToHeadScreen quando la famiglia e 'classic'.
+
+import React, { useMemo } from 'react';
+import { Text, View } from 'react-native';
+
+import { useAppTheme } from '@/core/theme';
+
+import { GoalTimingCard } from '../components/GoalTimingCard';
+import { mh } from '../i18n/register';
+import { computeGoalTiming } from '../utils/goalTiming';
+import type { HeadToHeadViewProps } from './HeadToHeadView';
+import { HeadToHeadView } from './HeadToHeadView';
+
+export type { HeadToHeadViewProps } from './HeadToHeadView';
+
+export function ClassicHeadToHeadView({ model, homeTeamName, awayTeamName }: HeadToHeadViewProps) {
+  const theme = useAppTheme();
+
+  const styles = useMemo(
+    () =>
+      ({
+        section: { marginBottom: theme.spacing.lg },
+        title: { color: theme.colors.textPrimary, marginBottom: theme.spacing.sm },
+        muted: { color: theme.colors.textMuted },
+      }) as const,
+    [theme],
+  );
+
+  return (
+    <HeadToHeadView
+      model={model}
+      homeTeamName={homeTeamName}
+      awayTeamName={awayTeamName}
+      family="classic"
+      testID="headtohead.view.classic"
+      extras={({ scoped, summary }) => (
+        <>
+          <GoalTimingCard summary={computeGoalTiming(scoped)} homeTeamName={homeTeamName} />
+
+          {summary.repeatedScorelines.length > 0 ? (
+            <View style={styles.section} testID="headtohead.scorelines">
+              <Text style={styles.title}>{mh('scorelines.title', 'Risultati ripetuti')}</Text>
+              {summary.repeatedScorelines.map((entry) => (
+                <Text key={entry.scoreline} style={styles.muted}>
+                  {mh('scorelines.repeated', '{{score}} uscito {{count}} volte', {
+                    score: entry.scoreline,
+                    count: entry.count,
+                  })}
+                </Text>
+              ))}
+            </View>
+          ) : null}
+        </>
+      )}
+    />
+  );
+}
+```
 
 Create `src/modules/match/upcoming/headtohead/views/StatisticsHeadToHeadView.tsx`:
 
 ```tsx
 // File: src/modules/match/upcoming/headtohead/views/StatisticsHeadToHeadView.tsx
-// Descrizione: Composizione del testa a testa per i mercati statistici.
-// Responsabilita: Ordinare i blocchi, tenere lo stato del filtro campo e passare i dati calcolati.
+// Descrizione: Testa a testa per i mercati statistici.
+// Responsabilita: Rendere il guscio comune senza blocchi aggiuntivi.
 // Utilizzo: Selezionata da PreMatchHeadToHeadScreen quando la famiglia e 'statistics'.
 
-import React, { useMemo, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import React from 'react';
 
-import { useAppTheme } from '@/core/theme';
-
-import { AveragesSection } from '../components/AveragesSection';
-import { ConstantsSection } from '../components/ConstantsSection';
-import { H2HHeaderCard } from '../components/H2HHeaderCard';
-import { MeetingRow } from '../components/MeetingRow';
-import { THRESHOLDS } from '../constants/thresholds';
-import { mh } from '../i18n/register';
-import { computeAverages } from '../utils/averages';
-import { computeConstants } from '../utils/constantsEngine';
-import { orientMeeting } from '../utils/orient';
-import { computeSummary, filterByVenue } from '../utils/summary';
-import type { HeadToHeadViewProps } from './ClassicHeadToHeadView';
+import type { HeadToHeadViewProps } from './HeadToHeadView';
+import { HeadToHeadView } from './HeadToHeadView';
 
 export function StatisticsHeadToHeadView({
   model,
   homeTeamName,
   awayTeamName,
 }: HeadToHeadViewProps) {
-  const theme = useAppTheme();
-  const [onlyUpcomingVenue, setOnlyUpcomingVenue] = useState(false);
-
-  const styles = useMemo(
-    () =>
-      ({
-        content: { padding: theme.spacing.md },
-        title: { color: theme.colors.textPrimary, marginBottom: theme.spacing.sm },
-        section: { marginBottom: theme.spacing.lg },
-      }) as const,
-    [theme],
-  );
-
-  const scoped = useMemo(() => filterByVenue(model, onlyUpcomingVenue), [model, onlyUpcomingVenue]);
-  const summary = useMemo(() => computeSummary(scoped), [scoped]);
-  const constants = useMemo(() => computeConstants(scoped, 'statistics'), [scoped]);
-  const averages = useMemo(() => computeAverages(scoped, 'statistics'), [scoped]);
-  const rows = useMemo(
-    () =>
-      scoped.meetings
-        .map((meeting) => orientMeeting(meeting, scoped.orientation))
-        .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()),
-    [scoped],
-  );
-
-  // Stessa regola della vista classica: senza costanti, la lista diventa la sezione principale.
-  const meetingsSection = (
-    <View style={styles.section} testID="headtohead.meetings">
-      <Text style={styles.title}>{mh('meetings.title', 'Le sfide')}</Text>
-      {rows.map((meeting) => (
-        <MeetingRow key={meeting.fixtureId} meeting={meeting} family="statistics" />
-      ))}
-    </View>
-  );
-
   return (
-    <ScrollView contentContainerStyle={styles.content} testID="headtohead.view.statistics">
-      <H2HHeaderCard
-        summary={summary}
-        onlyUpcomingVenue={onlyUpcomingVenue}
-        onToggleVenue={setOnlyUpcomingVenue}
-        homeTeamName={homeTeamName}
-        awayTeamName={awayTeamName}
-      />
-
-      {constants.suppressed ? meetingsSection : null}
-
-      <ConstantsSection
-        result={constants}
-        homeTeamName={homeTeamName}
-        awayTeamName={awayTeamName}
-      />
-
-      <AveragesSection
-        rows={averages.map((row) => ({
-          id: row.id,
-          label: mh(row.labelKey, row.id, { home: homeTeamName, away: awayTeamName }),
-          value: row.value.toFixed(row.decimals),
-          baseline: row.baseline === null ? null : row.baseline.toFixed(row.decimals),
-        }))}
-        sampleNote={
-          constants.suppressed
-            ? mh(
-                'constants.sampleTooSmall',
-                'Servono almeno {{count}} sfide per cercare andamenti ricorrenti',
-                {
-                  count: THRESHOLDS.minMeetings,
-                },
-              )
-            : null
-        }
-      />
-
-      {constants.suppressed ? null : meetingsSection}
-    </ScrollView>
+    <HeadToHeadView
+      model={model}
+      homeTeamName={homeTeamName}
+      awayTeamName={awayTeamName}
+      family="statistics"
+      testID="headtohead.view.statistics"
+    />
   );
 }
 ```
 
-- [ ] **Step 9: Run test to verify it passes**
+- [ ] **Step 10: Run test to verify it passes**
 
 Run: `npx jest --config jest.config.cjs --runInBand src/modules/match/upcoming/headtohead/__tests__/views.test.tsx`
 Expected: PASS, 4 tests
 
-- [ ] **Step 10: Verify the module and commit**
+- [ ] **Step 11: Verify the module and commit**
 
 Run: `npm run module:verify -- match-upcoming-headtohead`
 Expected: all pass.

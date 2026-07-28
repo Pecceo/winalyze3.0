@@ -13,7 +13,7 @@ in the existing pre-match tabs.
 
 The feature is not a prediction generator. WinAlyze owns the data, thresholds, findings, priorities,
 and editorial constraints. A language model acts only as a multilingual writer over an approved,
-language-neutral editorial brief.
+language-neutral narrative plan.
 
 ## Product Contract
 
@@ -81,7 +81,7 @@ The writer must:
 
 - vary sentence construction and rhythm;
 - use team names naturally;
-- connect facts only when the brief explicitly permits the connection;
+- connect facts only when the narrative plan explicitly permits the connection;
 - preserve meaningful contradictions;
 - foreground the selected editorial angle rather than enumerate findings;
 - express an admitted critical tension or conditional scenario when available;
@@ -95,7 +95,7 @@ The writer must avoid:
 - repeated use of “the team arrives”;
 - invented causes for statistical changes;
 - empty football clichés;
-- padding when the brief has few admitted findings.
+- padding when the narrative plan has few admitted findings.
 
 Interpretation is not treated as prediction. The article may explain why two supported profiles
 create a tension and may state a conditional match scenario. It may not turn that scenario into a
@@ -287,6 +287,47 @@ A conditional scenario contains a supported trigger, the opposing pressure or re
 and evidence identifiers. It never contains a predicted outcome. The director does not force every
 topic family, section length, or scenario to appear.
 
+The plan contract is equivalent to:
+
+```ts
+type NarrativePlan = {
+  id: string;
+  angle: {
+    kind:
+      | 'divergence'
+      | 'convergence'
+      | 'recent_reversal'
+      | 'home_away_tension'
+      | 'opposed_identities'
+      | 'shared_fragility'
+      | 'availability_disruption'
+      | 'genuine_uncertainty';
+    findingIds: string[];
+  };
+  shape: 'contrast' | 'parallel' | 'progressive' | 'contradiction';
+  contentTier: 'limited' | 'normal' | 'rich';
+  preferredWordRange: { min: number; max: number };
+  hardMaximumWords: 250;
+  openingFindingIds: string[];
+  homeFindingIds: string[];
+  awayFindingIds: string[];
+  matchupFindingIds: string[];
+  scenario: {
+    id: string;
+    triggerClaimId: string;
+    responseClaimId: string;
+    confidence: 'limited' | 'normal' | 'high';
+    evidenceIds: string[];
+  } | null;
+  authorizedQualitativeBands: string[];
+  prohibitedConcepts: string[];
+};
+```
+
+The preferred range guides generation but is not a publication minimum. Falling below it is valid
+when every included section is substantive; exceeding the plan's preferred maximum is valid only
+within the rigid 250-word ceiling and when all content maps to admitted claims.
+
 ### Editorial policy
 
 The policy controls admission thresholds, qualitative wording bands, angle eligibility, priority,
@@ -371,7 +412,7 @@ validated sources
 The initial article is queued when a future fixture first becomes eligible for generation.
 
 Every future fixture is checked daily. A routine daily generation is allowed at most once in a
-rolling 24-hour period. If normalized source data, brief content, or any relevant version is
+rolling 24-hour period. If normalized source data, narrative-plan content, or any relevant version is
 unchanged, the model call is skipped.
 
 The final match-day behavior is:
@@ -393,7 +434,8 @@ The first version uses Supabase rather than adding n8n to the critical path:
 - Supabase Cron periodically identifies due work;
 - a private durable Supabase Queue holds idempotent fixture jobs;
 - a secret-authenticated Edge Function consumes a small batch per invocation;
-- the Edge Function builds the brief, calls OpenRouter when required, validates, and publishes;
+- the Edge Function builds the narrative plan, calls OpenRouter when required, validates, and
+  publishes;
 - the app reads published content through an RLS-protected table or security-invoker read model.
 
 The queue is not exposed to mobile Data API consumers.
@@ -403,7 +445,7 @@ The queue is not exposed to mobile Data API consumers.
 The generation identity includes at least:
 
 - fixture identifier;
-- normalized brief hash;
+- normalized narrative-plan hash;
 - source-data freshness hash;
 - editorial-policy version;
 - prompt and style-guide version;
@@ -513,7 +555,8 @@ The validator requires:
 - valid and authorized claim identifiers;
 - valid and authorized evidence identifiers;
 - only allowed team and player entities;
-- content within the adaptive target budget and rigid total maximum;
+- content below the rigid total maximum, with any preferred-range variance backed by substantive
+  admitted claims rather than padding;
 - no digits or exact statistical quantities outside authorized entity names;
 - no percentages, odds, exact scores, prohibited topics, or tipster phrasing;
 - no stronger or weaker qualitative band than the plan authorizes;
@@ -528,8 +571,8 @@ then reinforced through claim, qualitative-band, entity, topic, evidence, prohib
 corpus, and human-review gates.
 
 The six locales are published only after the complete set passes. A failed locale may receive a
-targeted repair request using the same brief. The repaired complete set is then revalidated and
-published atomically.
+targeted repair request using the same narrative plan. The repaired complete set is then revalidated
+and published atomically.
 
 ## Error Contract
 
@@ -555,8 +598,9 @@ insufficient evidence for even the fallback
 Retries use bounded exponential backoff and respect OpenRouter retry guidance. Rate limits, provider
 outages, schema failures, and validation failures never surface as raw errors in the app.
 
-The deterministic fallback uses the same admitted semantic findings and app-owned localization
-templates. It is intentionally less varied but remains truthful and readable.
+The deterministic fallback uses the same narrative plan and app-owned localization templates. It is
+intentionally less varied but preserves the selected angle, authorized qualitative bands, and any
+scenario that can be expressed safely.
 
 ## OpenRouter Cost and Safety Contract
 
@@ -708,7 +752,7 @@ Product analytics measure:
 - fallback usage;
 - freshness at open and kickoff;
 - contextual navigation from overview into evidence tabs;
-- unavailable or rejected generation rates by model and locale.
+- unavailable or rejected generation rates by model and locale;
 - angle distribution and corpus-similarity alerts.
 
 The primary product signal is whether the overview helps users continue into the relevant evidence

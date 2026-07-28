@@ -79,6 +79,21 @@ describe('computeConstants() — soglia campione', () => {
     );
     expect(result.suppressed).toBe(true);
     expect(result.constants).toHaveLength(0);
+    // Il denominatore dei candidati verificati va esposto anche quando la sezione è soppressa:
+    // è il numero che la UI userebbe per dire onestamente «N pattern netti su M verificati».
+    expect(result.admittedCount).toBe(0);
+    expect(result.checkedCount).toBe(14);
+  });
+
+  it('sopprime la sezione sotto le 4 sfide (famiglia statistics)', () => {
+    const result = computeConstants(
+      model([meeting(1, 2, 0), meeting(2, 3, 0), meeting(3, 2, 1)]),
+      'statistics',
+    );
+    expect(result.suppressed).toBe(true);
+    expect(result.constants).toHaveLength(0);
+    expect(result.admittedCount).toBe(0);
+    expect(result.checkedCount).toBe(10);
   });
 
   it('non sopprime a esattamente 4 sfide', () => {
@@ -242,7 +257,36 @@ describe('computeConstants() — ordinamento, cap ed etichette', () => {
   const awayBase = [baseline(0, 0, false), baseline(0, 0, false)];
 
   it('ordina per scarto assoluto decrescente', () => {
-    const result = computeConstants(model(meetings, homeBase, awayBase), 'classic');
+    // Fixture dedicata a questo test, non condivisa con gli altri di questo blocco: con le
+    // baseline `homeBase`/`awayBase` sopra (tutte 0-0) ogni candidato ammesso avrebbe scarto
+    // assoluto esattamente 1.0, ed estrarre i delta per poi riordinarli e confrontarli con se
+    // stessi risulterebbe vero a prescindere dal comparatore usato (invertito, con il segno
+    // anziché il valore assoluto, o assente del tutto). Qui le baseline sono miste apposta,
+    // cosicché i quattro candidati ammessi e mostrati abbiano scarti assoluti realmente diversi:
+    // 1.0, 1.0, 0.9, 0.7.
+    const mixedHomeBase = [
+      baseline(0, 0, true),
+      baseline(0, 0, true),
+      baseline(0, 0, true),
+      baseline(1, 0, true),
+      baseline(1, 3, true),
+    ];
+    const mixedAwayBase = [
+      baseline(0, 0, false),
+      baseline(0, 0, false),
+      baseline(0, 3, false),
+      baseline(0, 3, false),
+      baseline(0, 2, false),
+    ];
+    const result = computeConstants(model(meetings, mixedHomeBase, mixedAwayBase), 'classic');
+    // Ordine esatto verificato contro il motore reale: con un comparatore invertito, con uno che
+    // usa il segno anziché il valore assoluto, o senza alcun ordinamento, l'ordine sarebbe diverso.
+    expect(result.constants.map((c) => c.predicateId)).toEqual([
+      'home_scores_2plus',
+      'away_clean_sheet',
+      'home_win',
+      'over_2_5',
+    ]);
     const deltas = result.constants.map((c) => Math.abs(c.delta ?? 0));
     expect([...deltas].sort((a, b) => b - a)).toEqual(deltas);
   });

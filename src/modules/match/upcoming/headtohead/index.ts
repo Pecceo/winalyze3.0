@@ -13,3 +13,7 @@ export type {
 } from './types/domain';
 export { computeConstants } from './utils/constantsEngine';
 export type { ConstantFamily, ConstantsResult, EvaluatedCandidate } from './types/constants';
+export { computeGoalTiming } from './utils/goalTiming';
+export type { GoalTimingBand, GoalTimingSummary } from './utils/goalTiming';
+export { computeSummary, filterByVenue } from './utils/summary';
+export type { H2HBalance, H2HSummary, RepeatedScoreline, ResultDot, Streak } from './utils/summary';

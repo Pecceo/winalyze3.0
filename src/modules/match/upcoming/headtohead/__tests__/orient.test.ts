@@ -1,9 +1,10 @@
 // File: src/modules/match/upcoming/headtohead/__tests__/orient.test.ts
 // Descrizione: Test della normalizzazione di una sfida sull'orientamento della partita in arrivo.
-// Responsabilità: Garantire che i valori si invertano quando la sfida era giocata a campi invertiti.
+// Responsabilità: Garantire che ogni campo di OrientedStatline si inverta senza omissioni.
 // Utilizzo: Regressione sulla utility orient.
 
-import type { H2HMeeting, H2HOrientation } from '../types/domain';
+import type { H2HMeeting, H2HMeetingStats, H2HOrientation } from '../types/domain';
+import type { OrientedStatline, StatlineSource } from '../utils/orient';
 import { buildStatline, orientMeeting } from '../utils/orient';
 
 const ORIENTATION: H2HOrientation = { homeTeamId: 10, awayTeamId: 20 };
@@ -125,5 +126,144 @@ describe('buildStatline()', () => {
     });
     expect(result.goalsFor).toBe(2);
     expect(result.goals?.every((goal) => goal.isFor)).toBe(true);
+  });
+
+  describe('copertura di tutti i campi statistici', () => {
+    // Ogni valore è distinto — non solo entro la propria coppia casa/trasferta, ma fra TUTTI i
+    // venti input — e nessuno è zero. Questo garantisce due cose insieme:
+    // 1) se pick/pickOther venissero scambiati su un campo, o sum() venisse tolto da un totale,
+    //    il confronto con questi numeri lo renderebbe visibile invece di passare per coincidenza;
+    // 2) essendo il file una sequenza di righe quasi identiche (pick/pickOther per ogni statistica),
+    //    un copia-incolla che leggesse la statistica sbagliata produrrebbe comunque un valore diverso
+    //    da quello atteso, invece di combaciare per caso con un altro campo che condivide il valore.
+    const HT_HOME = 2;
+    const HT_AWAY = 1; // primo tempo 2-1, totale 3: non degenere, un operatore sbagliato si vedrebbe.
+    const SCORE_HOME = 6;
+    const SCORE_AWAY = 4;
+    const POSSESSION_HOME = 38;
+    const POSSESSION_AWAY = 62;
+    const CORNERS_HOME = 5;
+    const CORNERS_AWAY = 13;
+    const SHOTS_ON_TARGET_HOME = 7;
+    const SHOTS_ON_TARGET_AWAY = 17;
+    const FOULS_HOME = 9;
+    const FOULS_AWAY = 19;
+    const YELLOW_CARDS_HOME = 12;
+    const YELLOW_CARDS_AWAY = 8;
+    const RED_CARDS_HOME = 21;
+    const RED_CARDS_AWAY = 23;
+    const BIG_CHANCES_HOME = 11;
+    const BIG_CHANCES_AWAY = 14;
+    const DANGEROUS_ATTACKS_HOME = 41;
+    const DANGEROUS_ATTACKS_AWAY = 59;
+
+    const stats: H2HMeetingStats = {
+      possessionHome: POSSESSION_HOME,
+      possessionAway: POSSESSION_AWAY,
+      cornersHome: CORNERS_HOME,
+      cornersAway: CORNERS_AWAY,
+      shotsOnTargetHome: SHOTS_ON_TARGET_HOME,
+      shotsOnTargetAway: SHOTS_ON_TARGET_AWAY,
+      foulsHome: FOULS_HOME,
+      foulsAway: FOULS_AWAY,
+      yellowCardsHome: YELLOW_CARDS_HOME,
+      yellowCardsAway: YELLOW_CARDS_AWAY,
+      redCardsHome: RED_CARDS_HOME,
+      redCardsAway: RED_CARDS_AWAY,
+      bigChancesHome: BIG_CHANCES_HOME,
+      bigChancesAway: BIG_CHANCES_AWAY,
+      dangerousAttacksHome: DANGEROUS_ATTACKS_HOME,
+      dangerousAttacksAway: DANGEROUS_ATTACKS_AWAY,
+    };
+
+    const baseSource: Omit<StatlineSource, 'wasHome'> = {
+      scoreHome: SCORE_HOME,
+      scoreAway: SCORE_AWAY,
+      htHome: HT_HOME,
+      htAway: HT_AWAY,
+      stats,
+      goals: null,
+      forTeamId: null,
+    };
+
+    const resultWhenHome = buildStatline({ ...baseSource, wasHome: true });
+    const resultWhenAway = buildStatline({ ...baseSource, wasHome: false });
+
+    /**
+     * Un caso per ciascun campo numerico di OrientedStatline (esclude `goals`, un array coperto
+     * dai test sopra). whenHome/whenAway sono i valori attesi quando la squadra di riferimento
+     * gioca rispettivamente in casa o in trasferta in quella sfida: se un campo mancasse dalla
+     * tabella, il test "non dimentica nessun campo" qui sotto fallirebbe.
+     */
+    const FIELD_CASES: Array<{
+      field: keyof Omit<OrientedStatline, 'goals'>;
+      whenHome: number | null;
+      whenAway: number | null;
+    }> = [
+      { field: 'goalsFor', whenHome: SCORE_HOME, whenAway: SCORE_AWAY },
+      { field: 'goalsAgainst', whenHome: SCORE_AWAY, whenAway: SCORE_HOME },
+      { field: 'goalsTotal', whenHome: SCORE_HOME + SCORE_AWAY, whenAway: SCORE_HOME + SCORE_AWAY },
+      { field: 'htFor', whenHome: HT_HOME, whenAway: HT_AWAY },
+      { field: 'htAgainst', whenHome: HT_AWAY, whenAway: HT_HOME },
+      { field: 'htGoalsTotal', whenHome: HT_HOME + HT_AWAY, whenAway: HT_HOME + HT_AWAY },
+      { field: 'possessionFor', whenHome: POSSESSION_HOME, whenAway: POSSESSION_AWAY },
+      { field: 'possessionAgainst', whenHome: POSSESSION_AWAY, whenAway: POSSESSION_HOME },
+      { field: 'cornersFor', whenHome: CORNERS_HOME, whenAway: CORNERS_AWAY },
+      { field: 'cornersAgainst', whenHome: CORNERS_AWAY, whenAway: CORNERS_HOME },
+      {
+        field: 'cornersTotal',
+        whenHome: CORNERS_HOME + CORNERS_AWAY,
+        whenAway: CORNERS_HOME + CORNERS_AWAY,
+      },
+      {
+        field: 'shotsOnTargetFor',
+        whenHome: SHOTS_ON_TARGET_HOME,
+        whenAway: SHOTS_ON_TARGET_AWAY,
+      },
+      {
+        field: 'shotsOnTargetAgainst',
+        whenHome: SHOTS_ON_TARGET_AWAY,
+        whenAway: SHOTS_ON_TARGET_HOME,
+      },
+      { field: 'foulsFor', whenHome: FOULS_HOME, whenAway: FOULS_AWAY },
+      { field: 'foulsAgainst', whenHome: FOULS_AWAY, whenAway: FOULS_HOME },
+      { field: 'foulsTotal', whenHome: FOULS_HOME + FOULS_AWAY, whenAway: FOULS_HOME + FOULS_AWAY },
+      { field: 'yellowCardsFor', whenHome: YELLOW_CARDS_HOME, whenAway: YELLOW_CARDS_AWAY },
+      { field: 'yellowCardsAgainst', whenHome: YELLOW_CARDS_AWAY, whenAway: YELLOW_CARDS_HOME },
+      {
+        field: 'cardsTotal',
+        whenHome: YELLOW_CARDS_HOME + YELLOW_CARDS_AWAY,
+        whenAway: YELLOW_CARDS_HOME + YELLOW_CARDS_AWAY,
+      },
+      {
+        field: 'redCardsTotal',
+        whenHome: RED_CARDS_HOME + RED_CARDS_AWAY,
+        whenAway: RED_CARDS_HOME + RED_CARDS_AWAY,
+      },
+      { field: 'bigChancesFor', whenHome: BIG_CHANCES_HOME, whenAway: BIG_CHANCES_AWAY },
+      { field: 'bigChancesAgainst', whenHome: BIG_CHANCES_AWAY, whenAway: BIG_CHANCES_HOME },
+    ];
+
+    it('non dimentica nessun campo di OrientedStatline nella tabella dei casi', () => {
+      const actualFields = Object.keys(resultWhenHome)
+        .filter((key) => key !== 'goals')
+        .sort();
+      const coveredFields = FIELD_CASES.map((testCase) => testCase.field).sort();
+      expect(coveredFields).toEqual(actualFields);
+    });
+
+    it.each(FIELD_CASES)(
+      '$field vale whenHome quando la squadra di riferimento gioca in casa',
+      ({ field, whenHome }) => {
+        expect(resultWhenHome[field]).toBe(whenHome);
+      },
+    );
+
+    it.each(FIELD_CASES)(
+      '$field si inverte in whenAway quando la squadra di riferimento gioca in trasferta',
+      ({ field, whenAway }) => {
+        expect(resultWhenAway[field]).toBe(whenAway);
+      },
+    );
   });
 });

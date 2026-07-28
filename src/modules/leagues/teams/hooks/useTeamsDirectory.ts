@@ -1,7 +1,7 @@
 // File: src/modules/leagues/teams/hooks/useTeamsDirectory.ts
-// Descrizione: Hook directory squadre: anagrafica + posizione/punti/forma (standings condivise)
-//   + prossima partita, con ordinamento Classifica / A–Z / Forma.
-// Responsabilità: Comporre le tre sorgenti in righe pronte per le card.
+// Descrizione: Hook directory squadre: anagrafica + posizione/punti/forma (standings condivise),
+//   con ordinamento Classifica / A–Z / Forma.
+// Responsabilità: Comporre le due sorgenti in righe pronte per le card.
 // Utilizzo: const d = useTeamsDirectory(leagueId, seasonId);
 
 import { useQuery } from '@tanstack/react-query';
@@ -9,13 +9,6 @@ import { useCallback, useMemo, useState } from 'react';
 
 import { track } from '@/core/analytics';
 import { getStandingsByLeague, standingsKeys, type Standing } from '@/modules/leagues/standings';
-
-import {
-  fetchNextFixtures,
-  type NextFixture,
-  type NextFixturesMap,
-} from '../services/fetchNextFixtures';
-import { leaguesTeamsQueryKeys } from '../services/queryKeys';
 
 import { useTeams } from './useTeams';
 
@@ -29,7 +22,6 @@ export type TeamDirectoryRow = {
   points: number | null;
   form: string | null;
   formScore: number;
-  nextFixture: NextFixture | null;
 };
 
 const SCOPE = 'leagues.teams';
@@ -63,17 +55,6 @@ export function useTeamsDirectory(leagueId: string, seasonId?: string | number |
     refetchOnReconnect: true,
   });
 
-  const nextFixturesQ = useQuery<NextFixturesMap, Error>({
-    queryKey: leaguesTeamsQueryKeys.nextFixtures(leagueId, seasonId),
-    queryFn: ({ signal }: { signal?: AbortSignal }) =>
-      fetchNextFixtures(leagueId, seasonId ?? null, signal),
-    enabled: Boolean(leagueId) && seasonId !== null && seasonId !== undefined,
-    staleTime: 10 * 60 * 1000,
-    gcTime: 30 * 60 * 1000,
-    refetchOnWindowFocus: false,
-    refetchOnReconnect: true,
-  });
-
   const setSort = useCallback((next: TeamsSort) => {
     setSortState(next);
     track('Leagues.Teams.Sort.Changed', { scope: SCOPE, sort: next });
@@ -91,8 +72,6 @@ export function useTeamsDirectory(leagueId: string, seasonId?: string | number |
         form: item.form ?? null,
       });
     });
-    const nextMap = nextFixturesQ.data ?? {};
-
     const list = teams.data.map((team) => {
       const standing = standingsByTeam.get(String(team.id)) ?? null;
       const form = standing?.form ?? null;
@@ -104,7 +83,6 @@ export function useTeamsDirectory(leagueId: string, seasonId?: string | number |
         points: standing?.points ?? null,
         form,
         formScore: computeFormScore(form),
-        nextFixture: nextMap[String(team.id)] ?? null,
       };
     });
 
@@ -120,7 +98,7 @@ export function useTeamsDirectory(leagueId: string, seasonId?: string | number |
       return a.name.localeCompare(b.name, 'it', { sensitivity: 'base' });
     });
     return list;
-  }, [teams.data, standingsQ.data, nextFixturesQ.data, sort]);
+  }, [teams.data, standingsQ.data, sort]);
 
   const hasStandings = (standingsQ.data ?? []).length > 0;
 
@@ -134,7 +112,6 @@ export function useTeamsDirectory(leagueId: string, seasonId?: string | number |
     refresh: () => {
       void teams.refresh();
       void standingsQ.refetch();
-      void nextFixturesQ.refetch();
     },
   } as const;
 }

@@ -438,11 +438,23 @@ describe('ResearchScreen', () => {
   });
 
   it('renders the new research tabs, descriptions and filter labels', () => {
-    const { getByText } = renderWithTheme(<ResearchScreen leagueId="99" />);
+    const { getByText, getByTestId } = renderWithTheme(<ResearchScreen leagueId="99" />);
 
     expect(getByText('Spento')).toBeTruthy();
     expect(getByText('Impreciso')).toBeTruthy();
     expect(getByText('Morbido')).toBeTruthy();
+    expect(
+      StyleSheet.flatten(getByTestId('league.research.category.inceppato').props.style)
+        .backgroundColor,
+    ).toBe(baseTheme.colors.transparent);
+    expect(StyleSheet.flatten(getByText('Inceppato').props.style)).toMatchObject({
+      fontFamily: baseTheme.fonts.bold,
+      fontSize: Math.max(10, baseTheme.fontSizes.xs - 1),
+    });
+    expect(
+      StyleSheet.flatten(getByTestId('league.research.position.defender').props.style)
+        .backgroundColor,
+    ).toBe(baseTheme.colors.transparent);
 
     fireEvent.press(getByText('Spento'));
     expect(

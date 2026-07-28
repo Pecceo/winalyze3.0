@@ -20,6 +20,7 @@ import { LeagueAverageBand } from '../components/LeagueAverageBand';
 import { LoadingState } from '../components/LoadingState';
 import { MetricChips } from '../components/MetricChips';
 import { RefereeRanking } from '../components/RefereeRanking';
+import { ViewModeToggle } from '../components/ViewModeToggle';
 import type { Referee } from '../types';
 import { getRefereeMetric, getRefereeMetrics } from '../utils/refereeMetrics';
 
@@ -74,8 +75,30 @@ describe('componenti ranking arbitri', () => {
 
     expect(getByText('Falli')).toBeTruthy();
     expect(getByText('Gialli')).toBeTruthy();
+    expect(StyleSheet.flatten(getByTestId('league.referee.chip.fouls').props.style)).toMatchObject({
+      backgroundColor: baseTheme.colors.transparent,
+    });
+    expect(StyleSheet.flatten(getByText('Falli').props.style)).toMatchObject({
+      fontFamily: baseTheme.fonts.bold,
+      fontSize: Math.max(10, baseTheme.fontSizes.xs - 1),
+    });
     fireEvent.press(getByTestId('league.referee.chip.yellow'));
     expect(onSelect).toHaveBeenCalledWith('yellow');
+  });
+
+  it('ViewModeToggle: usa lo stesso stile trasparente e tipografico di Standings', () => {
+    const { getByTestId, getByText } = renderWithTheme(
+      <ViewModeToggle mode="discipline" onChange={jest.fn()} />,
+    );
+
+    expect(
+      StyleSheet.flatten(getByTestId('league.referee.viewMode.discipline').props.style)
+        .backgroundColor,
+    ).toBe(baseTheme.colors.transparent);
+    expect(StyleSheet.flatten(getByText('Disciplina').props.style)).toMatchObject({
+      fontFamily: baseTheme.fonts.bold,
+      fontSize: Math.max(10, baseTheme.fontSizes.xs - 1),
+    });
   });
 
   it('LeagueAverageBand: mostra prefisso lega e media formattata', () => {

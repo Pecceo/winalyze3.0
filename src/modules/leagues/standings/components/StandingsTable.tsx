@@ -164,7 +164,7 @@ export function StandingsTable({
       },
       rankTop: { color: theme.colors.textPrimary, fontFamily: theme.fonts.bold },
       row: {
-        backgroundColor: theme.colors.surface,
+        backgroundColor: theme.colors.transparent,
         borderRadius: theme.radius.md,
         marginBottom: 4,
         overflow: 'hidden',
@@ -238,6 +238,7 @@ export function StandingsTable({
       { key: 'points', label: st('table.points', 'Pt'), width: COL.points, sortable: true },
     ];
   }, [view]);
+  const showRank = view !== 'form';
 
   const usedRules = useMemo(() => {
     if (view !== 'general') return [];
@@ -352,7 +353,11 @@ export function StandingsTable({
   return (
     <View testID="standings.table">
       <View style={styles.headerRow}>
-        <Text style={[styles.headerLabel, { width: COL.rank }]}>#</Text>
+        {showRank ? (
+          <Text style={[styles.headerLabel, { width: COL.rank }]} testID="standings.rankHeader">
+            #
+          </Text>
+        ) : null}
         <View style={styles.teamCell}>
           <Text style={styles.headerLabel}>{st('table.team', 'Squadra')}</Text>
         </View>
@@ -395,27 +400,31 @@ export function StandingsTable({
         {rows.map((row, index) => {
           const rule = view === 'general' ? getStandingRuleConfig(row.ruleTypeId) : null;
           return (
-            <View key={row.teamId} style={styles.row}>
+            <View key={row.teamId} style={styles.row} testID={`standings.row.${row.teamId}`}>
               <TouchableRipple
                 testID={`row-${index}`}
                 accessibilityRole="button"
-                accessibilityLabel={`${row.position}: ${row.name}; ${st(
-                  'table.points',
-                  'Pt',
-                )} ${row.points}`}
+                accessibilityLabel={
+                  view === 'form'
+                    ? `${row.name}; ${st('table.formPoints', 'Pt5')} ${row.formPoints}`
+                    : `${row.position}: ${row.name}; ${st('table.points', 'Pt')} ${row.points}`
+                }
                 onPress={() => onRowPress(row.teamId)}
               >
                 <View style={styles.rowContent}>
                   {rule ? <View style={[styles.zoneBar, { backgroundColor: rule.color }]} /> : null}
-                  <Text
-                    style={[
-                      styles.rank,
-                      row.position <= 3 ? styles.rankTop : null,
-                      { width: COL.rank },
-                    ]}
-                  >
-                    {row.position}
-                  </Text>
+                  {showRank ? (
+                    <Text
+                      style={[
+                        styles.rank,
+                        row.position <= 3 ? styles.rankTop : null,
+                        { width: COL.rank },
+                      ]}
+                      testID={`standings.rank.${row.teamId}`}
+                    >
+                      {row.position}
+                    </Text>
+                  ) : null}
                   <View style={styles.teamCell}>
                     <Image
                       source={row.logo ? { uri: row.logo } : null}

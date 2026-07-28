@@ -12,8 +12,8 @@
   "away": "Away",
   "unknown": "Unknown",
   "categories": {
-    "sintesi": "Summary",
     "attacco": "Attack",
+    "costruzione": "Build-up",
     "difesa": "Defense",
     "disciplina": "Discipline"
   },
@@ -35,24 +35,36 @@
     "redCards": "Reds"
   },
   "columns": {
-    "goalsFor": "Goals for",
-    "goalsAgainst": "Goals against",
-    "shotsAgainst": "Shots against"
+    "shotAccuracy": "Shot accuracy",
+    "boxShotShare": "Shots inside the box",
+    "unblockedShotShare": "Unblocked shots",
+    "dangerousAttacks": "Dangerous attacks",
+    "passes": "Passes",
+    "passAccuracy": "Pass accuracy",
+    "crossAccuracy": "Cross accuracy",
+    "concededShotAccuracy": "Conceded shot accuracy",
+    "concededBoxShotShare": "Opponent shots inside the box",
+    "savePercentage": "Save percentage",
+    "interceptions": "Interceptions",
+    "foulsDrawn": "Fouls drawn"
   },
   "cols": {
-    "goalsFor": "GF",
-    "goalsAgainst": "GA",
-    "shots": "Shots",
-    "possession": "Poss",
-    "shotsOnTarget": "SoT",
-    "corners": "Corn.",
-    "shotsAgainst": "Sh.A",
-    "saves": "Saves",
-    "tackles": "Tack.",
+    "shotAccuracy": "Shot acc.",
+    "boxShotShare": "In box",
+    "unblockedShotShare": "Unblock.",
+    "dangerousAttacks": "Dang. att.",
+    "possession": "Poss.",
+    "passes": "Passes",
+    "passAccuracy": "Pass acc.",
+    "crossAccuracy": "Cross acc.",
+    "concededShotAccuracy": "Conc. acc.",
+    "concededBoxShotShare": "Opp. box",
+    "savePercentage": "Save %",
+    "interceptions": "Interc.",
     "fouls": "Fouls",
     "yellow": "Yel.",
     "red": "Red",
-    "offsides": "Offs."
+    "foulsDrawn": "Fouls won"
   },
   "grid": {
     "team": "Team",

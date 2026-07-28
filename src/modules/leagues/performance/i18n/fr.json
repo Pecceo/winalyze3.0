@@ -12,8 +12,8 @@
   "away": "Extérieur",
   "unknown": "Inconnu",
   "categories": {
-    "sintesi": "Synthèse",
     "attacco": "Attaque",
+    "costruzione": "Construction",
     "difesa": "Défense",
     "disciplina": "Discipline"
   },
@@ -35,24 +35,36 @@
     "redCards": "Rouges"
   },
   "columns": {
-    "goalsFor": "Buts marqués",
-    "goalsAgainst": "Buts encaissés",
-    "shotsAgainst": "Tirs concédés"
+    "shotAccuracy": "Précision des tirs",
+    "boxShotShare": "Tirs dans la surface",
+    "unblockedShotShare": "Tirs non bloqués",
+    "dangerousAttacks": "Attaques dangereuses",
+    "passes": "Passes",
+    "passAccuracy": "Précision des passes",
+    "crossAccuracy": "Précision des centres",
+    "concededShotAccuracy": "Précision des tirs concédée",
+    "concededBoxShotShare": "Tirs adverses dans la surface",
+    "savePercentage": "Pourcentage d'arrêts",
+    "interceptions": "Interceptions",
+    "foulsDrawn": "Fautes subies"
   },
   "cols": {
-    "goalsFor": "BM",
-    "goalsAgainst": "BE",
-    "shots": "Tirs",
-    "possession": "Poss",
-    "shotsOnTarget": "Cadr.",
-    "corners": "Corn.",
-    "shotsAgainst": "Tirs C",
-    "saves": "Arr.",
-    "tackles": "Tacl.",
+    "shotAccuracy": "Préc. tirs",
+    "boxShotShare": "Surface",
+    "unblockedShotShare": "Non bloq.",
+    "dangerousAttacks": "Att. dang.",
+    "possession": "Poss.",
+    "passes": "Passes",
+    "passAccuracy": "Préc. pass.",
+    "crossAccuracy": "Préc. centr.",
+    "concededShotAccuracy": "Préc. conc.",
+    "concededBoxShotShare": "Surf. adv.",
+    "savePercentage": "% arrêts",
+    "interceptions": "Interc.",
     "fouls": "Faut.",
     "yellow": "Jaun.",
     "red": "Rou.",
-    "offsides": "H-j"
+    "foulsDrawn": "Fautes sub."
   },
   "grid": {
     "team": "Équipe",

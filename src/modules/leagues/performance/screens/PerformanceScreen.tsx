@@ -1,6 +1,6 @@
 // File: src/modules/leagues/performance/screens/PerformanceScreen.tsx
 // Descrizione: Screen Rendimenti: griglia "heatmap" squadre × dimensioni con chip categoria
-//   (Sintesi/Attacco/Difesa/Disciplina), colonne ordinabili, badge campione ridotto e
+//   (Attacco/Costruzione/Difesa/Disciplina), colonne ordinabili, badge campione ridotto e
 //   confronto 1-vs-1. Viste Generale/Casa/Trasferta.
 // Responsabilità: Tracking apertura, stato di presentazione (categoria/ordinamento) e composizione.
 // Utilizzo: Richiamato dalla route della tab performance della league.
@@ -62,10 +62,10 @@ function PerformanceInnerScreen({
   } = usePerformance();
 
   const categories = getCategories();
-  const [categoryKey, setCategoryKey] = useState<PerfCategoryKey>('sintesi');
+  const [categoryKey, setCategoryKey] = useState<PerfCategoryKey>('attacco');
   const activeCategory = useMemo(() => getCategoryByKey(categoryKey), [categoryKey]);
   const [sortColumnKey, setSortColumnKey] = useState<string>(
-    () => getCategoryByKey('sintesi').columns[0]?.key ?? '',
+    () => getCategoryByKey('attacco').columns[0]?.key ?? '',
   );
   const [bestFirst, setBestFirst] = useState(true);
 

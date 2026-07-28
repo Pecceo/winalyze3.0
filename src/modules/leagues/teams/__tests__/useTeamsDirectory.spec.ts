@@ -1,5 +1,5 @@
 // File: src/modules/leagues/teams/__tests__/useTeamsDirectory.spec.ts
-// Descrizione: Test hook directory (merge standings/next fixtures + sort) e compute next fixtures.
+// Descrizione: Test hook directory (merge standings + sort) e utility fixture riusabile.
 
 import { act, renderHook } from '@testing-library/react-native';
 
@@ -118,7 +118,7 @@ describe('useTeamsDirectory', () => {
     });
   });
 
-  it('merges standings and next fixtures, default sort A–Z', () => {
+  it('merges standings without starting the removed next-fixtures query, default sort A–Z', () => {
     const { result } = renderHook(() => useTeamsDirectory('444', 26781));
     // Default alfabetico: Alfa (id 1) prima di Beta (id 2)
     expect(result.current.rows.map((r) => r.id)).toEqual(['1', '2']);
@@ -126,9 +126,9 @@ describe('useTeamsDirectory', () => {
     const second = result.current.rows[1];
     expect(first?.name).toBe('Alfa');
     expect(first?.points).toBe(20);
-    expect(first?.nextFixture?.opponentName).toBe('Beta');
     expect(second?.points).toBe(30);
     expect(result.current.hasStandings).toBe(true);
+    expect(mockUseQuery).toHaveBeenCalledTimes(1);
   });
 
   it('sorts alphabetically and by form', () => {

@@ -24,6 +24,7 @@ export function ViewModeToggle({ mode, onChange }: ViewModeToggleProps) {
     } = {
       button: {
         alignItems: 'center',
+        backgroundColor: theme.colors.transparent,
         borderColor: theme.colors.border,
         borderRadius: theme.radius.pill,
         borderWidth: 1,
@@ -32,7 +33,7 @@ export function ViewModeToggle({ mode, onChange }: ViewModeToggleProps) {
         paddingVertical: theme.spacing.sm,
       },
       buttonActive: {
-        backgroundColor: theme.colors.surfaceAlt ?? theme.colors.surface,
+        backgroundColor: theme.colors.transparent,
         borderColor: theme.colors.accent,
       },
       label: {

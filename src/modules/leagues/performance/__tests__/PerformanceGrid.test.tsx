@@ -30,27 +30,27 @@ const rows: TeamStats[] = [
     team_id: 'tA',
     team: { id: 'tA', name: 'Alpha', logo: null },
     matches_played: 20,
-    avg_goals_for: 2,
-    avg_goals_against: 1,
-    avg_possession: 60,
-    avg_shots_for: 15,
+    avg_shots_for: 10,
+    avg_shots_on_target_for: 5,
+    avg_shots_inside_for: 6,
+    avg_shots_blocked_for: 2,
+    avg_dangerous_attacks_for: 44,
   }),
   team({
     team_id: 'tB',
     team: { id: 'tB', name: 'Beta', logo: null },
     matches_played: 2,
-    avg_goals_for: 1,
-    avg_goals_against: 2,
-    avg_possession: 45,
-    avg_shots_for: 9,
+    avg_shots_for: 0,
+    avg_shots_on_target_for: 0,
+    avg_dangerous_attacks_for: null,
   }),
 ];
 
 function renderGrid(overrides: Partial<React.ComponentProps<typeof PerformanceGrid>> = {}) {
   const props: React.ComponentProps<typeof PerformanceGrid> = {
     rows,
-    category: getCategoryByKey('sintesi'),
-    sortColumnKey: 'goals_for',
+    category: getCategoryByKey('attacco'),
+    sortColumnKey: 'shot_accuracy',
     bestFirst: true,
     onSortChange: jest.fn(),
     isSelected: () => false,
@@ -65,11 +65,11 @@ function renderGrid(overrides: Partial<React.ComponentProps<typeof PerformanceGr
 }
 
 describe('PerformanceGrid', () => {
-  it('mostra celle (percentuale possesso) e badge campione ridotto', () => {
-    const { getByTestId, getByText } = renderGrid();
+  it('mostra metriche derivate, trattino per valori mancanti e badge campione ridotto', () => {
+    const { getByTestId, getByText, getAllByText } = renderGrid();
     expect(getByTestId('league.performance.grid')).toBeTruthy();
-    expect(getByText('60%')).toBeTruthy();
-    expect(getByText('45%')).toBeTruthy();
+    expect(getByText('50%')).toBeTruthy();
+    expect(getAllByText('—').length).toBeGreaterThan(0);
     // tB ha 2 partite < soglia → badge
     expect(getByTestId('league.performance.lowsample.tB')).toBeTruthy();
   });
@@ -77,8 +77,8 @@ describe('PerformanceGrid', () => {
   it('il tap su un header di colonna ordina', () => {
     const onSortChange = jest.fn();
     const { getByTestId } = renderGrid({ onSortChange });
-    fireEvent.press(getByTestId('league.performance.col.possession'));
-    expect(onSortChange).toHaveBeenCalledWith('possession');
+    fireEvent.press(getByTestId('league.performance.col.dangerous_attacks'));
+    expect(onSortChange).toHaveBeenCalledWith('dangerous_attacks');
   });
 
   it('il tap su una riga seleziona la squadra', () => {

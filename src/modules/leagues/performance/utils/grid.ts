@@ -1,6 +1,6 @@
 // File: src/modules/leagues/performance/utils/grid.ts
-// Descrizione: Modello della griglia Rendimenti: colonne per categoria (Sintesi/Attacco/Difesa/
-//   Disciplina), calcolo del rank per colonna con "tier" heat (verde→rosso) e soglia campione.
+// Descrizione: Modello della griglia Rendimenti: colonne per categoria (Attacco/Costruzione/
+//   Difesa/Disciplina), calcolo del rank per colonna con "tier" heat e soglia campione.
 // Responsabilità: Fornire le colonne selezionabili, il valore/format per cella e il ranking
 //   coerente con la direzione della metrica (più è meglio / meno è meglio).
 // Utilizzo: getCategories() per i chip/colonne; computeColumnRanks(rows, column) per l'heat.
@@ -29,12 +29,12 @@ export type GridColumn = {
   key: string;
   shortTitle: string;
   title: string;
-  getValue: (row: TeamStats) => number;
-  format: (value: number) => string;
+  getValue: (row: TeamStats) => number | null;
+  format: (value: number | null) => string;
   higherIsBetter: boolean;
 };
 
-export type PerfCategoryKey = 'sintesi' | 'attacco' | 'difesa' | 'disciplina';
+export type PerfCategoryKey = 'attacco' | 'costruzione' | 'difesa' | 'disciplina';
 
 export type PerfCategory = {
   key: PerfCategoryKey;
@@ -48,7 +48,7 @@ type ColumnBase = {
   fallbackShort: string;
   titleKey: string;
   fallbackTitle: string;
-  statKey: keyof TeamStats;
+  getValue: (row: TeamStats) => number | null;
   higherIsBetter: boolean;
   percent?: boolean;
 };
@@ -58,158 +58,228 @@ function toColumn(base: ColumnBase): GridColumn {
     key: base.key,
     shortTitle: lp(base.shortKey, base.fallbackShort),
     title: lp(base.titleKey, base.fallbackTitle),
-    getValue: (row) => toNumber(row[base.statKey]),
-    format: base.percent ? (value) => formatValue('percent', value) : (value) => formatValue('number', value),
+    getValue: base.getValue,
+    format: base.percent
+      ? (value) => formatValue('percent', value)
+      : (value) => formatValue('number', value),
     higherIsBetter: base.higherIsBetter,
   };
 }
 
-// Definizioni colonne (riusate tra categorie: es. Gol fatti in Sintesi e Attacco).
+function optionalNumber(value: unknown): number | null {
+  if (value === null || value === undefined || value === '') return null;
+  const numeric = Number(value);
+  return Number.isFinite(numeric) ? numeric : null;
+}
+
+export function ratioPct(numerator: unknown, denominator: unknown): number | null {
+  const safeNumerator = optionalNumber(numerator);
+  const safeDenominator = optionalNumber(denominator);
+  if (safeNumerator === null || safeDenominator === null || safeDenominator <= 0) return null;
+  return Math.min(100, Math.max(0, (safeNumerator / safeDenominator) * 100));
+}
+
+function rawColumn(
+  definition: Omit<ColumnBase, 'getValue'> & { statKey: keyof TeamStats },
+): ColumnBase {
+  return {
+    ...definition,
+    getValue: (row) => optionalNumber(row[definition.statKey]),
+  };
+}
+
+// Performance privilegia qualità/efficienza: i volumi grezzi restano nella tab Statistiche.
 const COL = {
-  goalsFor: {
-    key: 'goals_for',
-    shortKey: 'cols.goalsFor',
-    fallbackShort: 'Gol F',
-    titleKey: 'columns.goalsFor',
-    fallbackTitle: 'Gol fatti',
-    statKey: 'avg_goals_for',
+  shotAccuracy: {
+    key: 'shot_accuracy',
+    shortKey: 'cols.shotAccuracy',
+    fallbackShort: 'Prec. tiri',
+    titleKey: 'columns.shotAccuracy',
+    fallbackTitle: 'Precisione tiri',
+    getValue: (row: TeamStats) => ratioPct(row.avg_shots_on_target_for, row.avg_shots_for),
     higherIsBetter: true,
+    percent: true,
   },
-  goalsAgainst: {
-    key: 'goals_against',
-    shortKey: 'cols.goalsAgainst',
-    fallbackShort: 'Gol S',
-    titleKey: 'columns.goalsAgainst',
-    fallbackTitle: 'Gol subiti',
-    statKey: 'avg_goals_against',
-    higherIsBetter: false,
-  },
-  shotsFor: {
-    key: 'shots_for',
-    shortKey: 'cols.shots',
-    fallbackShort: 'Tiri',
-    titleKey: 'metrics.shots',
-    fallbackTitle: 'Tiri',
-    statKey: 'avg_shots_for',
+  boxShotShare: {
+    key: 'box_shot_share',
+    shortKey: 'cols.boxShotShare',
+    fallbackShort: 'In area',
+    titleKey: 'columns.boxShotShare',
+    fallbackTitle: 'Tiri in area',
+    getValue: (row: TeamStats) => ratioPct(row.avg_shots_inside_for, row.avg_shots_for),
     higherIsBetter: true,
+    percent: true,
   },
-  possession: {
+  unblockedShotShare: {
+    key: 'unblocked_shot_share',
+    shortKey: 'cols.unblockedShotShare',
+    fallbackShort: 'Non bl.',
+    titleKey: 'columns.unblockedShotShare',
+    fallbackTitle: 'Tiri non bloccati',
+    getValue: (row: TeamStats) =>
+      ratioPct(row.avg_shots_for - row.avg_shots_blocked_for, row.avg_shots_for),
+    higherIsBetter: true,
+    percent: true,
+  },
+  dangerousAttacks: rawColumn({
+    key: 'dangerous_attacks',
+    shortKey: 'cols.dangerousAttacks',
+    fallbackShort: 'Att. per.',
+    titleKey: 'columns.dangerousAttacks',
+    fallbackTitle: 'Attacchi pericolosi',
+    statKey: 'avg_dangerous_attacks_for',
+    higherIsBetter: true,
+  }),
+  possession: rawColumn({
     key: 'possession',
     shortKey: 'cols.possession',
-    fallbackShort: 'Poss',
+    fallbackShort: 'Poss.',
     titleKey: 'metrics.possession',
     fallbackTitle: 'Possesso',
     statKey: 'avg_possession',
     higherIsBetter: true,
     percent: true,
-  },
-  shotsOnTarget: {
-    key: 'shots_on_target_for',
-    shortKey: 'cols.shotsOnTarget',
-    fallbackShort: 'T. porta',
-    titleKey: 'metrics.shotsOnTarget',
-    fallbackTitle: 'Tiri in porta',
-    statKey: 'avg_shots_on_target_for',
+  }),
+  passes: rawColumn({
+    key: 'passes',
+    shortKey: 'cols.passes',
+    fallbackShort: 'Pass.',
+    titleKey: 'columns.passes',
+    fallbackTitle: 'Passaggi',
+    statKey: 'avg_passes_for',
     higherIsBetter: true,
-  },
-  corners: {
-    key: 'corners_for',
-    shortKey: 'cols.corners',
-    fallbackShort: 'Corner',
-    titleKey: 'metrics.corners',
-    fallbackTitle: 'Corner',
-    statKey: 'avg_corners_for',
+  }),
+  passAccuracy: rawColumn({
+    key: 'pass_accuracy',
+    shortKey: 'cols.passAccuracy',
+    fallbackShort: 'Prec. pass.',
+    titleKey: 'columns.passAccuracy',
+    fallbackTitle: 'Precisione passaggi',
+    statKey: 'pass_accuracy_for_pct',
     higherIsBetter: true,
-  },
-  shotsAgainst: {
-    key: 'shots_against',
-    shortKey: 'cols.shotsAgainst',
-    fallbackShort: 'Tiri sub.',
-    titleKey: 'columns.shotsAgainst',
-    fallbackTitle: 'Tiri concessi',
-    statKey: 'avg_shots_against',
+    percent: true,
+  }),
+  crossAccuracy: rawColumn({
+    key: 'cross_accuracy',
+    shortKey: 'cols.crossAccuracy',
+    fallbackShort: 'Prec. cross',
+    titleKey: 'columns.crossAccuracy',
+    fallbackTitle: 'Precisione cross',
+    statKey: 'cross_accuracy_for_pct',
+    higherIsBetter: true,
+    percent: true,
+  }),
+  concededShotAccuracy: {
+    key: 'conceded_shot_accuracy',
+    shortKey: 'cols.concededShotAccuracy',
+    fallbackShort: 'Prec. conc.',
+    titleKey: 'columns.concededShotAccuracy',
+    fallbackTitle: 'Precisione tiri concessa',
+    getValue: (row: TeamStats) => ratioPct(row.avg_shots_on_target_against, row.avg_shots_against),
     higherIsBetter: false,
+    percent: true,
   },
-  saves: {
-    key: 'saves_for',
-    shortKey: 'cols.saves',
-    fallbackShort: 'Parate',
-    titleKey: 'metrics.saves',
-    fallbackTitle: 'Parate',
-    statKey: 'avg_saves_for',
+  concededBoxShotShare: {
+    key: 'conceded_box_shot_share',
+    shortKey: 'cols.concededBoxShotShare',
+    fallbackShort: 'Area avv.',
+    titleKey: 'columns.concededBoxShotShare',
+    fallbackTitle: 'Tiri avversari in area',
+    getValue: (row: TeamStats) => ratioPct(row.avg_shots_inside_against, row.avg_shots_against),
+    higherIsBetter: false,
+    percent: true,
+  },
+  savePercentage: {
+    key: 'save_percentage',
+    shortKey: 'cols.savePercentage',
+    fallbackShort: '% parate',
+    titleKey: 'columns.savePercentage',
+    fallbackTitle: 'Percentuale parate',
+    getValue: (row: TeamStats) => ratioPct(row.avg_saves_for, row.avg_shots_on_target_against),
     higherIsBetter: true,
+    percent: true,
   },
-  tackles: {
-    key: 'tackles_for',
-    shortKey: 'cols.tackles',
-    fallbackShort: 'Contr.',
-    titleKey: 'metrics.tackles',
-    fallbackTitle: 'Contrasti',
-    statKey: 'avg_tackles_for',
+  interceptions: rawColumn({
+    key: 'interceptions',
+    shortKey: 'cols.interceptions',
+    fallbackShort: 'Interc.',
+    titleKey: 'columns.interceptions',
+    fallbackTitle: 'Intercetti',
+    statKey: 'avg_interceptions_for',
     higherIsBetter: true,
-  },
-  fouls: {
-    key: 'fouls_for',
+  }),
+  foulsCommitted: rawColumn({
+    key: 'fouls_committed',
     shortKey: 'cols.fouls',
     fallbackShort: 'Falli',
     titleKey: 'metrics.fouls',
-    fallbackTitle: 'Falli',
+    fallbackTitle: 'Falli commessi',
     statKey: 'avg_fouls_for',
     higherIsBetter: false,
-  },
-  yellow: {
-    key: 'yellow_for',
+  }),
+  yellowCards: rawColumn({
+    key: 'yellow_cards',
     shortKey: 'cols.yellow',
     fallbackShort: 'Gialli',
     titleKey: 'metrics.yellowCards',
     fallbackTitle: 'Gialli',
     statKey: 'avg_yellow_cards_for',
     higherIsBetter: false,
-  },
-  red: {
-    key: 'red_for',
+  }),
+  redCards: rawColumn({
+    key: 'red_cards',
     shortKey: 'cols.red',
     fallbackShort: 'Rossi',
     titleKey: 'metrics.redCards',
     fallbackTitle: 'Rossi',
     statKey: 'avg_red_cards_for',
     higherIsBetter: false,
-  },
-  offsides: {
-    key: 'offsides_for',
-    shortKey: 'cols.offsides',
-    fallbackShort: 'F.gioco',
-    titleKey: 'metrics.offsides',
-    fallbackTitle: 'Fuorigioco',
-    statKey: 'avg_offsides_for',
-    higherIsBetter: false,
-  },
+  }),
+  foulsDrawn: rawColumn({
+    key: 'fouls_drawn',
+    shortKey: 'cols.foulsDrawn',
+    fallbackShort: 'Falli sub.',
+    titleKey: 'columns.foulsDrawn',
+    fallbackTitle: 'Falli subiti',
+    statKey: 'avg_fouls_against',
+    higherIsBetter: true,
+  }),
 } satisfies Record<string, ColumnBase>;
 
-const CATEGORY_BASE: { key: PerfCategoryKey; titleKey: string; fallback: string; columns: ColumnBase[] }[] = [
-  {
-    key: 'sintesi',
-    titleKey: 'categories.sintesi',
-    fallback: 'Sintesi',
-    columns: [COL.goalsFor, COL.goalsAgainst, COL.shotsFor, COL.possession],
-  },
+const CATEGORY_BASE: {
+  key: PerfCategoryKey;
+  titleKey: string;
+  fallback: string;
+  columns: ColumnBase[];
+}[] = [
   {
     key: 'attacco',
     titleKey: 'categories.attacco',
     fallback: 'Attacco',
-    columns: [COL.goalsFor, COL.shotsFor, COL.shotsOnTarget, COL.corners],
+    columns: [COL.shotAccuracy, COL.boxShotShare, COL.unblockedShotShare, COL.dangerousAttacks],
+  },
+  {
+    key: 'costruzione',
+    titleKey: 'categories.costruzione',
+    fallback: 'Costruzione',
+    columns: [COL.possession, COL.passes, COL.passAccuracy, COL.crossAccuracy],
   },
   {
     key: 'difesa',
     titleKey: 'categories.difesa',
     fallback: 'Difesa',
-    columns: [COL.goalsAgainst, COL.shotsAgainst, COL.saves, COL.tackles],
+    columns: [
+      COL.concededShotAccuracy,
+      COL.concededBoxShotShare,
+      COL.savePercentage,
+      COL.interceptions,
+    ],
   },
   {
     key: 'disciplina',
     titleKey: 'categories.disciplina',
     fallback: 'Disciplina',
-    columns: [COL.fouls, COL.yellow, COL.red, COL.offsides],
+    columns: [COL.foulsCommitted, COL.yellowCards, COL.redCards, COL.foulsDrawn],
   },
 ];
 
@@ -241,19 +311,19 @@ function tierForRank(rank: number, total: number): HeatTier {
 // Rank (con pari merito) + tier heat per ogni squadra su una colonna.
 export function computeColumnRanks(rows: TeamStats[], column: GridColumn): Map<string, ColumnRank> {
   const map = new Map<string, ColumnRank>();
-  const total = rows.length;
+  const available = rows
+    .map((row) => ({ row, value: column.getValue(row) }))
+    .filter((item): item is { row: TeamStats; value: number } => item.value !== null);
+  const total = available.length;
   if (total === 0) return map;
 
-  const ordered = [...rows].sort((left, right) => {
-    const leftValue = column.getValue(left);
-    const rightValue = column.getValue(right);
-    return column.higherIsBetter ? rightValue - leftValue : leftValue - rightValue;
+  const ordered = [...available].sort((left, right) => {
+    return column.higherIsBetter ? right.value - left.value : left.value - right.value;
   });
 
   let previousValue: number | null = null;
   let previousRank = 0;
-  ordered.forEach((row, index) => {
-    const value = column.getValue(row);
+  ordered.forEach(({ row, value }, index) => {
     const rank = previousValue !== null && value === previousValue ? previousRank : index + 1;
     previousValue = value;
     previousRank = rank;
@@ -264,10 +334,21 @@ export function computeColumnRanks(rows: TeamStats[], column: GridColumn): Map<s
 }
 
 // Ordina le squadre per una colonna (best-first di default, invertibile).
-export function sortByColumn(rows: TeamStats[], column: GridColumn, bestFirst: boolean): TeamStats[] {
+export function sortByColumn(
+  rows: TeamStats[],
+  column: GridColumn,
+  bestFirst: boolean,
+): TeamStats[] {
   return [...rows].sort((left, right) => {
     const leftValue = column.getValue(left);
     const rightValue = column.getValue(right);
+    if (leftValue === null && rightValue !== null) return 1;
+    if (leftValue !== null && rightValue === null) return -1;
+    if (leftValue === null || rightValue === null) {
+      const leftName = left.team?.name ?? '';
+      const rightName = right.team?.name ?? '';
+      return leftName.localeCompare(rightName);
+    }
     if (leftValue === rightValue) {
       const leftName = left.team?.name ?? '';
       const rightName = right.team?.name ?? '';

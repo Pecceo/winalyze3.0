@@ -1,6 +1,6 @@
 // File: src/modules/leagues/performance/components/CategoryChips.tsx
 // Descrizione: Selettore orizzontale delle categorie della griglia Rendimenti
-//   (Sintesi/Attacco/Difesa/Disciplina): cambia le colonne mostrate.
+//   (Attacco/Costruzione/Difesa/Disciplina): cambia le colonne mostrate.
 // Responsabilità: UI di selezione categoria; nessuna logica dati.
 // Utilizzo: <CategoryChips categories={...} active={key} onChange={setCategory} />
 
@@ -32,6 +32,7 @@ export const CategoryChips = memo(function CategoryChips({
       wrap: ViewStyle;
     } = {
       chip: {
+        backgroundColor: theme.colors.transparent,
         borderColor: theme.colors.border,
         borderRadius: theme.borderRadii.pill,
         borderWidth: 1,
@@ -39,13 +40,13 @@ export const CategoryChips = memo(function CategoryChips({
         paddingVertical: theme.spacing.sm,
       },
       chipActive: {
-        backgroundColor: theme.colors.surfaceAlt,
+        backgroundColor: theme.colors.transparent,
         borderColor: theme.colors.accent,
       },
       chipText: {
         color: theme.colors.textSecondary,
         fontFamily: theme.fonts.semibold,
-        fontSize: theme.fontSizes.xs,
+        fontSize: Math.max(10, theme.fontSizes.xs - 1),
       },
       chipTextActive: {
         color: theme.colors.accent,

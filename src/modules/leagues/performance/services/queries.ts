@@ -10,7 +10,14 @@ import { logger } from '@/core/logger/logger';
 import { getSupabaseClient, type SupabaseClientType } from '@/core/supabase';
 
 // Import schema/adapters modulo
-import { RawTeamStatsSchema, adaptTeamStats, type TeamStats, type ViewMode } from './schemas';
+import {
+  RawTeamMatchFlowStatsSchema,
+  RawTeamStatsSchema,
+  adaptTeamStats,
+  type RawTeamMatchFlowStats,
+  type TeamStats,
+  type ViewMode,
+} from './schemas';
 
 // Costanti dominio
 const SCOPE = 'leagues.performance';
@@ -23,6 +30,7 @@ function createAbortError() {
 
 // Tipi interni
 type StatsTable = 'team_home_stats' | 'team_away_stats' | 'team_general_stats';
+type FlowVenue = 'general' | 'home' | 'away';
 type SeasonIdInput = string | number | null | undefined;
 
 type TeamStatsQueryOptions = {
@@ -42,6 +50,22 @@ function tableFor(mode: ViewMode): StatsTable {
     default:
       return 'team_general_stats';
   }
+}
+
+function venueFor(mode: ViewMode): FlowVenue {
+  switch (mode) {
+    case 'casa':
+      return 'home';
+    case 'trasferta':
+      return 'away';
+    case 'generale':
+    default:
+      return 'general';
+  }
+}
+
+function scopeKey(teamId: string, leagueId: string, seasonId: string | null | undefined): string {
+  return `${teamId}:${leagueId}:${seasonId ?? 'all'}`;
 }
 
 // Recupero client supabase oppure eccezione (fail-fast)
@@ -143,16 +167,24 @@ export async function getTeamStatsByLeague(
       return [];
     }
 
-    let query = supabase
+    let baseQuery = supabase
       .from(table)
       .select('*, team:teams(id, name, logo)')
       .eq('league_id', leagueIdNum);
+    let flowQuery = supabase
+      .from('team_match_flow_stats')
+      .select(
+        'team_id, league_id, season_id, venue, avg_dangerous_attacks_for, avg_passes_for, pass_accuracy_for_pct, cross_accuracy_for_pct',
+      )
+      .eq('league_id', leagueIdNum)
+      .eq('venue', venueFor(mode));
 
     if (seasonIdNum !== null) {
-      query = query.eq('season_id', seasonIdNum);
+      baseQuery = baseQuery.eq('season_id', seasonIdNum);
+      flowQuery = flowQuery.eq('season_id', seasonIdNum);
     }
 
-    const { data, error } = await query;
+    const [baseResult, flowResult] = await Promise.all([baseQuery, flowQuery]);
 
     if (opts.signal?.aborted) {
       track('Leagues.Performance.Fetch.Abort', {
@@ -165,9 +197,23 @@ export async function getTeamStatsByLeague(
       throw createAbortError();
     }
 
-    if (error) throw error;
+    if (baseResult.error) throw baseResult.error;
+    if (flowResult.error) throw flowResult.error;
 
-    const rows = (data ?? []) as unknown[];
+    const rows = (baseResult.data ?? []) as unknown[];
+    const flowRows = ((flowResult.data ?? []) as unknown[])
+      .map((row): RawTeamMatchFlowStats | null => {
+        const safe = RawTeamMatchFlowStatsSchema.safeParse(row);
+        if (!safe.success) {
+          logger.warn(`${SCOPE}: invalid match-flow row`, safe.error.flatten());
+          return null;
+        }
+        return safe.data;
+      })
+      .filter((row): row is RawTeamMatchFlowStats => row !== null);
+    const flowByScope = new Map(
+      flowRows.map((row) => [scopeKey(row.team_id, row.league_id, row.season_id), row]),
+    );
 
     const parsed: TeamStats[] = rows
       .map((row): TeamStats | null => {
@@ -177,7 +223,17 @@ export async function getTeamStatsByLeague(
           return null;
         }
         // Nessun any — adattiamo con tipo esplicito
-        return adaptTeamStats(safe.data);
+        const adapted = adaptTeamStats(safe.data);
+        const flow = flowByScope.get(
+          scopeKey(adapted.team_id, adapted.league_id, adapted.season_id),
+        );
+        return {
+          ...adapted,
+          avg_dangerous_attacks_for: flow?.avg_dangerous_attacks_for ?? null,
+          avg_passes_for: flow?.avg_passes_for ?? null,
+          pass_accuracy_for_pct: flow?.pass_accuracy_for_pct ?? null,
+          cross_accuracy_for_pct: flow?.cross_accuracy_for_pct ?? null,
+        };
       })
       .filter((item: TeamStats | null): item is TeamStats => item !== null);
 

@@ -3,21 +3,21 @@
 ## 1) Titolo + TL;DR
 
 **Modulo:** `src/modules/leagues/performance`
-**Scopo:** mostrare i **rendimenti delle squadre** di una lega come **griglia "heatmap"** (squadre × dimensioni): ogni cella è colorata in base al **rank in campionato** (verde = forte, rosso = debole in quel reparto). I **gol** (fatti/subiti) sono in testa, le colonne sono **ordinabili**, le squadre con **poche partite** hanno un badge, e si possono **confrontare 2 squadre** 1-vs-1.
+**Scopo:** mostrare i **rendimenti delle squadre** di una lega come **griglia "heatmap"** (squadre × dimensioni): ogni cella è colorata in base al **rank in campionato** (verde = forte, rosso = debole in quel reparto). Le colonne confrontano qualità ed efficienza senza ripetere i gol della tab Statistiche, sono **ordinabili**, le squadre con **poche partite** hanno un badge, e si possono **confrontare 2 squadre** 1-vs-1.
 
 Cosa offre, in breve:
 
 - Una screen pronta: `PerformanceScreen` (export pubblico) con stati via `QueryState`.
-- Chip **categoria** (`Sintesi` / `Attacco` / `Difesa` / `Disciplina`) che cambiano le 4 colonne mostrate → tutte le metriche restano raggiungibili senza scroll orizzontale.
+- Chip **categoria** (`Attacco` / `Costruzione` / `Difesa` / `Disciplina`) che cambiano le 4 colonne mostrate → 16 metriche complessive senza scroll orizzontale.
 - Griglia `PerformanceGrid` con celle heat (rank→tier), header ordinabili, badge campione ridotto e selezione fino a 2 squadre.
 - Pannello `ComparePanel` di confronto 1-vs-1 sulle colonne della categoria attiva (evidenzia il migliore per direzione della metrica).
 - Toggle vista `generale` / `casa` / `trasferta` (`ViewModeToggle`).
 - Hook `useTeamPerformance(leagueId, seasonId?)` (TanStack Query): fetch, caching, view mode, selezione, analytics.
-- Servizio `getTeamStatsByLeague` da **Supabase**, validazione **Zod**, logging/analytics.
+- Servizio `getTeamStatsByLeague` da **Supabase**, merge parallelo dei dati squadra con `team_match_flow_stats`, validazione **Zod**, logging/analytics.
 
 **Design (redesign 2026-07, v2 griglia):** superata la vecchia lista "una metrica alla volta". Ora l'utente ha una **panoramica di tutta la lega** su poche dimensioni chiave, con i colori a fare da guida immediata; la profondità arriva cambiando categoria. Rispetto alla tab **Statistiche** (classifiche di lega per categoria) i Rendimenti restano una **dashboard squadre × dimensioni**, complementare e non sovrapposta.
 
-Dati usati (dalle tabelle `team_*_stats`, già scaricati con `select *`): **gol fatti/subiti**, **partite giocate** (affidabilità), possesso, tiri (totali/in porta/concessi), corner, parate, contrasti, falli, gialli/rossi, fuorigioco.
+Dati usati: le tabelle `team_*_stats` forniscono **partite giocate** (affidabilità), possesso, tiri per zona/esito, parate, intercetti, falli e cartellini; la view `team_match_flow_stats` aggiunge passaggi, precisione passaggi/cross e attacchi pericolosi nella stessa vista Generale/Casa/Trasferta.
 
 ---
 
@@ -27,7 +27,7 @@ Dati usati (dalle tabelle `team_*_stats`, già scaricati con `select *`): **gol 
 
 Include:
 
-- Griglia squadre × dimensioni, per **categoria** (Sintesi/Attacco/Difesa/Disciplina).
+- Griglia squadre × dimensioni, per **categoria** (Attacco/Costruzione/Difesa/Disciplina).
 - **Rank + tier heat** per colonna, coerente con la direzione della metrica (più è meglio / meno è meglio).
 - **Ordinamento** per colonna (tocca l'header; ritocca per invertire).
 - **Badge campione ridotto** quando `matches_played` è sotto soglia (`MIN_RELIABLE_MATCHES = 5`).
@@ -93,7 +93,7 @@ const p = useTeamPerformance(leagueId, seasonId);
 
 - `./screens/PerformanceScreen.tsx`
   - Wrapper `<PerformanceProvider>`.
-  - Stato di presentazione: `categoryKey` (default `'sintesi'`), `sortColumnKey` (default prima colonna della categoria = `'goals_for'`), `bestFirst` (default `true`).
+  - Stato di presentazione: `categoryKey` (default `'attacco'`), `sortColumnKey` (default `'shot_accuracy'`), `bestFirst` (default `true`).
   - Tracking: `Leagues.Performance.Opened`, `Leagues.Performance.Category.Changed`, `Leagues.Performance.Sort.Changed`, `Leagues.Performance.EmptyState.Rendered`.
   - Stati via `QueryState`; composizione: `ViewModeToggle` + refresh indicator + `CategoryChips` + `ScrollView`(`ComparePanel` + `PerformanceGrid`).
 
@@ -121,13 +121,13 @@ const p = useTeamPerformance(leagueId, seasonId);
 ### `services/`
 
 - `./services/queryKeys.ts` — `performanceQueryKeys.stats.byLeague(leagueId, viewMode, seasonId)`.
-- `./services/queries.ts` — tabella per `viewMode` (`team_general_stats`/`team_home_stats`/`team_away_stats`), `.select('*, team:teams(id, name, logo)')`, validazione `RawTeamStatsSchema`, mapping `adaptTeamStats`, tracking Fetch.\*.
-- `./services/schemas.ts` — `RawTeamStats`, `TeamStats` (include `matches_played`, `avg_goals_for/against`), `ViewMode`, `adaptTeamStats`.
+- `./services/queries.ts` — avvia in parallelo la tabella per `viewMode` (`team_general_stats`/`team_home_stats`/`team_away_stats`) e la view `team_match_flow_stats`, entrambe filtrate per lega/stagione/modalità; valida e unisce per team+lega+stagione, con tracking Fetch.\*.
+- `./services/schemas.ts` — `RawTeamStats`, `RawTeamMatchFlowStats`, `TeamStats` (campi flow nullable), `ViewMode`, `adaptTeamStats`.
 
 ### `utils/`
 
-- `./utils/grid.ts` — **modello griglia**: `GridColumn`, `PerfCategory`/`PerfCategoryKey`, `getCategories()`/`getCategoryByKey()`; `computeColumnRanks(rows, column)` (rank con pari merito + `HeatTier`), `sortByColumn`, `isLowSample`/`MIN_RELIABLE_MATCHES`.
-- `./utils/format.ts` — `formatValue('number'|'percent', value)` con `Intl.NumberFormat('it-IT')`.
+- `./utils/grid.ts` — **modello griglia**: 16 colonne raw/derivate, `GridColumn`, `PerfCategory`/`PerfCategoryKey`, `getCategories()`/`getCategoryByKey()`; `computeColumnRanks(rows, column)` esclude i mancanti, `sortByColumn` li mantiene in fondo, `isLowSample`/`MIN_RELIABLE_MATCHES`.
+- `./utils/format.ts` — `formatValue('number'|'percent', value)` con `Intl.NumberFormat('it-IT')`; i mancanti diventano `—`.
 
 ### `constants/`
 
@@ -136,11 +136,11 @@ const p = useTeamPerformance(leagueId, seasonId);
 ### `i18n/`
 
 - `./i18n/register.ts` — bundle it/en/de/fr/es/pt nel namespace `leagues.performance` + helper `lp(...)`.
-- Chiavi principali: `loading`, `empty`, `error.*`, `general/home/away`, `unknown`, `categories.*`, `metrics.*`, `columns.*` (titoli lunghi gol/tiri concessi), `cols.*` (titoli brevi di colonna), `grid.*` (team/lowSample/hint), `compare.*`.
+- Chiavi principali: `loading`, `empty`, `error.*`, `general/home/away`, `unknown`, `categories.*`, `metrics.*`, `columns.*` (titoli lunghi), `cols.*` (titoli brevi), `grid.*` (team/lowSample/hint), `compare.*`.
 
 ### `__tests__/`
 
-- `grid.test.ts` — categorie/colonne, rank+tier, `isLowSample`, `sortByColumn`.
+- `grid.test.ts` — categorie/16 colonne, formule derivate, rank+tier nullable, `isLowSample`, `sortByColumn`.
 - `PerformanceGrid.test.tsx` — celle/percentuali, badge campione, ordinamento header, selezione riga.
 - `ComparePanel.test.tsx` — confronto 2 squadre, hint 1 squadra, nulla con 0.
 - `PerformanceScreen.test.tsx` — vista/selezione/confronto/reset + categoria che cambia colonne.
@@ -193,26 +193,26 @@ UI (PerformanceScreen: categoryKey + sortColumnKey + bestFirst locali)
 
 ### File map (file → ruolo)
 
-| File | Ruolo |
-| ---- | ----- |
-| `./index.ts` | API pubblica (barrel) |
-| `./screens/PerformanceScreen.tsx` | Screen: provider + stati + composizione (categoria, griglia, confronto) |
-| `./context/PerformanceProvider.tsx` | Context provider + `usePerformance` |
-| `./hooks/useTeamPerformance.ts` | Hook: fetch, caching, view mode, selezione, analytics |
-| `./hooks/useTeamPerformanceEffects.ts` | Effetti: persistenza/sanitizzazione selezione + side-effects query |
-| `./services/queryKeys.ts` | Factory query keys |
-| `./services/queries.ts` | Fetch Supabase + Zod + adapter + logging/analytics |
-| `./services/schemas.ts` | Schemi Zod + `TeamStats` (gol/partite) + adapter + `ViewMode` |
-| `./components/ViewModeToggle.tsx` | Pill vista generale/casa/trasferta |
-| `./components/CategoryChips.tsx` | Chip categoria (colonne) |
-| `./components/PerformanceGrid.tsx` | Griglia heatmap (celle rank, ordinamento, badge, selezione) |
-| `./components/ComparePanel.tsx` | Confronto 1-vs-1 sulle colonne attive |
-| `./components/LoadingState.tsx` | Skeleton |
-| `./utils/grid.ts` | Modello colonne/categorie + rank/tier heat + sort + soglia campione |
-| `./utils/format.ts` | Formatter numeri/percentuali |
-| `./constants/layout.ts` | Dimensioni skeleton |
-| `./i18n/register.ts` + `*.json` | Bundle i18n (6 lingue) + `lp(...)` |
-| `./__tests__/*` | Test util/UI/hook/servizi |
+| File                                   | Ruolo                                                                   |
+| -------------------------------------- | ----------------------------------------------------------------------- |
+| `./index.ts`                           | API pubblica (barrel)                                                   |
+| `./screens/PerformanceScreen.tsx`      | Screen: provider + stati + composizione (categoria, griglia, confronto) |
+| `./context/PerformanceProvider.tsx`    | Context provider + `usePerformance`                                     |
+| `./hooks/useTeamPerformance.ts`        | Hook: fetch, caching, view mode, selezione, analytics                   |
+| `./hooks/useTeamPerformanceEffects.ts` | Effetti: persistenza/sanitizzazione selezione + side-effects query      |
+| `./services/queryKeys.ts`              | Factory query keys                                                      |
+| `./services/queries.ts`                | Fetch Supabase + Zod + adapter + logging/analytics                      |
+| `./services/schemas.ts`                | Schemi Zod + `TeamStats` (gol/partite) + adapter + `ViewMode`           |
+| `./components/ViewModeToggle.tsx`      | Pill vista generale/casa/trasferta                                      |
+| `./components/CategoryChips.tsx`       | Chip categoria (colonne)                                                |
+| `./components/PerformanceGrid.tsx`     | Griglia heatmap (celle rank, ordinamento, badge, selezione)             |
+| `./components/ComparePanel.tsx`        | Confronto 1-vs-1 sulle colonne attive                                   |
+| `./components/LoadingState.tsx`        | Skeleton                                                                |
+| `./utils/grid.ts`                      | Modello colonne/categorie + rank/tier heat + sort + soglia campione     |
+| `./utils/format.ts`                    | Formatter numeri/percentuali                                            |
+| `./constants/layout.ts`                | Dimensioni skeleton                                                     |
+| `./i18n/register.ts` + `*.json`        | Bundle i18n (6 lingue) + `lp(...)`                                      |
+| `./__tests__/*`                        | Test util/UI/hook/servizi                                               |
 
 ### Note tecniche
 

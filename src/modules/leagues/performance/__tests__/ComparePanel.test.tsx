@@ -5,6 +5,7 @@
 import { ThemeProvider } from '@shopify/restyle';
 import { fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
+import { StyleSheet } from 'react-native';
 
 import { baseTheme } from '@/core/theme/theme';
 
@@ -31,6 +32,8 @@ const teamA = team({
   avg_goals_against: 1,
   avg_possession: 60,
   avg_shots_for: 15,
+  avg_shots_on_target_for: 6,
+  avg_passes_for: 410,
 });
 const teamB = team({
   team_id: 'tB',
@@ -39,12 +42,14 @@ const teamB = team({
   avg_goals_against: 2,
   avg_possession: 45,
   avg_shots_for: 9,
+  avg_shots_on_target_for: 3,
+  avg_passes_for: 320,
 });
 
 function renderPanel(teams: TeamStats[], onReset = jest.fn()) {
   return render(
     <ThemeProvider theme={baseTheme}>
-      <ComparePanel teams={teams} category={getCategoryByKey('sintesi')} onReset={onReset} />
+      <ComparePanel teams={teams} category={getCategoryByKey('attacco')} onReset={onReset} />
     </ThemeProvider>,
   );
 }
@@ -54,8 +59,8 @@ describe('ComparePanel', () => {
     const onReset = jest.fn();
     const { getByTestId, getByText } = renderPanel([teamA, teamB], onReset);
     expect(getByTestId('performance-compare-panel')).toBeTruthy();
-    expect(getByText('60%')).toBeTruthy();
-    expect(getByText('45%')).toBeTruthy();
+    expect(getByText('40%')).toBeTruthy();
+    expect(getByText('33,3%')).toBeTruthy();
     fireEvent.press(getByTestId('performance-compare-reset'));
     expect(onReset).toHaveBeenCalled();
   });
@@ -69,5 +74,21 @@ describe('ComparePanel', () => {
     const { queryByTestId } = renderPanel([]);
     expect(queryByTestId('performance-compare-panel')).toBeNull();
     expect(queryByTestId('performance-compare-hint')).toBeNull();
+  });
+
+  it('un valore disponibile batte un valore mancante nel confronto', () => {
+    const missingPasses = team({ ...teamB, avg_passes_for: null });
+    const { getAllByText, getByText } = render(
+      <ThemeProvider theme={baseTheme}>
+        <ComparePanel
+          teams={[teamA, missingPasses]}
+          category={getCategoryByKey('costruzione')}
+          onReset={jest.fn()}
+        />
+      </ThemeProvider>,
+    );
+
+    expect(StyleSheet.flatten(getByText('410').props.style).color).toBe(baseTheme.colors.accent);
+    expect(getAllByText('—').length).toBeGreaterThan(0);
   });
 });

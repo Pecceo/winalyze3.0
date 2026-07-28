@@ -634,12 +634,13 @@ function makeStyles(theme: ReturnType<typeof useAppTheme>) {
     categoryLabel: {
       color: theme.colors.textSecondary,
       fontFamily: theme.fonts.semibold,
-      fontSize: theme.fontSizes.sm,
+      fontSize: Math.max(10, theme.fontSizes.xs - 1),
     },
-    categoryLabelActive: { color: theme.colors.accent },
+    categoryLabelActive: { color: theme.colors.accent, fontFamily: theme.fonts.bold },
     categoryScroll: { marginBottom: theme.spacing.md, marginHorizontal: -theme.spacing.lg },
     categoryTab: {
       alignItems: 'center',
+      backgroundColor: theme.colors.transparent,
       borderColor: theme.colors.border,
       borderRadius: theme.radius.pill,
       borderWidth: 1,
@@ -647,7 +648,7 @@ function makeStyles(theme: ReturnType<typeof useAppTheme>) {
       paddingVertical: theme.spacing.sm,
     },
     categoryTabActive: {
-      backgroundColor: theme.colors.surfaceAlt,
+      backgroundColor: theme.colors.transparent,
       borderColor: theme.colors.accent,
     },
     container: { backgroundColor: theme.colors.transparent, flex: 1 },
@@ -682,6 +683,7 @@ function makeStyles(theme: ReturnType<typeof useAppTheme>) {
     },
     positionBtn: {
       alignItems: 'center',
+      backgroundColor: theme.colors.transparent,
       borderColor: theme.colors.border,
       borderRadius: theme.radius.pill,
       borderWidth: 1,
@@ -689,16 +691,16 @@ function makeStyles(theme: ReturnType<typeof useAppTheme>) {
       paddingVertical: theme.spacing.sm,
     },
     positionBtnActive: {
-      backgroundColor: theme.colors.surfaceAlt,
+      backgroundColor: theme.colors.transparent,
       borderColor: theme.colors.accent,
     },
     positionRow: { flexDirection: 'row', gap: theme.spacing.sm, marginTop: theme.spacing.sm },
     positionText: {
       color: theme.colors.textSecondary,
-      fontFamily: theme.fonts.bold,
-      fontSize: theme.fontSizes.md,
+      fontFamily: theme.fonts.semibold,
+      fontSize: Math.max(10, theme.fontSizes.xs - 1),
     },
-    positionTextActive: { color: theme.colors.accent },
+    positionTextActive: { color: theme.colors.accent, fontFamily: theme.fonts.bold },
     resultsCount: {
       color: theme.colors.textMuted,
       fontFamily: theme.fonts.regular,

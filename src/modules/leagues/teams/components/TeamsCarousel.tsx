@@ -1,12 +1,11 @@
 // File: src/modules/leagues/teams/components/TeamsCarousel.tsx
 // Descrizione: Vetrina squadre in stile MLS: hero centrale con lo stemma grande scorrevole
-//   (paging), nome squadra, pannello dati della squadra attiva (posizione·punti, forma,
-//   prossima partita) e strip inferiore delle miniature.
+//   (paging), nome squadra, pannello dati della squadra attiva (posizione·punti e forma)
+//   e strip inferiore delle miniature.
 // Responsabilità: Presentazionale puro; naviga via onTeamPress.
 // Utilizzo: Usato da TeamList con le righe di useTeamsDirectory.
 
 import { Image } from 'expo-image';
-import { CalendarClock } from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   FlatList,
@@ -19,7 +18,6 @@ import {
 import type { ImageStyle, TextStyle, ViewStyle } from 'react-native';
 import { SvgUri } from 'react-native-svg';
 
-import { getLocale } from '@/core/i18n';
 import { Text, useAppTheme } from '@/core/theme';
 
 import type { TeamDirectoryRow } from '../hooks/useTeamsDirectory';
@@ -41,14 +39,6 @@ type TeamLogoArtProps = {
 const SVG_LOGO_RE = /\.svg(?:$|[?#])/i;
 
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
-
-function formatNextDate(dateISO: string): string | null {
-  const date = new Date(dateISO);
-  if (Number.isNaN(date.getTime())) return null;
-  const day = date.toLocaleDateString(getLocale(), { weekday: 'short', day: '2-digit' });
-  const time = date.toLocaleTimeString(getLocale(), { hour: '2-digit', minute: '2-digit' });
-  return `${day} · ${time}`;
-}
 
 function TeamLogoArt({
   logo,
@@ -120,9 +110,6 @@ export function TeamsCarousel({ rows, onTeamPress }: TeamsCarouselProps) {
       metaStrong: TextStyle;
       formRow: ViewStyle;
       formDot: ViewStyle;
-      nextPill: ViewStyle;
-      nextText: TextStyle;
-      nextStrong: TextStyle;
       thumbItem: ViewStyle;
       thumbItemActive: ViewStyle;
       thumbItemInactive: ViewStyle;
@@ -196,25 +183,6 @@ export function TeamsCarousel({ rows, onTeamPress }: TeamsCarouselProps) {
       metaStrong: { color: theme.colors.textPrimary, fontFamily: theme.fonts.semibold },
       formRow: { flexDirection: 'row', gap: 3 },
       formDot: { borderRadius: 4, height: 8, width: 8 },
-      nextPill: {
-        alignItems: 'center',
-        backgroundColor: theme.colors.surface,
-        borderColor: theme.colors.border,
-        borderRadius: theme.radius.pill,
-        borderWidth: 1,
-        flexDirection: 'row',
-        gap: theme.spacing.xs,
-        marginTop: theme.spacing.md,
-        maxWidth: '90%',
-        paddingHorizontal: theme.spacing.md,
-        paddingVertical: theme.spacing.xs,
-      },
-      nextText: {
-        color: theme.colors.textSecondary,
-        fontFamily: theme.fonts.medium,
-        fontSize: theme.fontSizes.xs,
-      },
-      nextStrong: { color: theme.colors.textPrimary, fontFamily: theme.fonts.semibold },
       thumbItem: {
         alignItems: 'center',
         borderRadius: theme.radius.md,
@@ -420,17 +388,6 @@ export function TeamsCarousel({ rows, onTeamPress }: TeamsCarouselProps) {
   const formDots = (activeTeam?.form ?? '').split('').slice(0, 5);
   const hasMeta =
     typeof activeTeam?.position === 'number' || typeof activeTeam?.points === 'number';
-  const nextDate = activeTeam?.nextFixture ? formatNextDate(activeTeam.nextFixture.date) : null;
-  const nextVenueLabel = activeTeam?.nextFixture
-    ? activeTeam.nextFixture.isHome
-      ? lt('card.nextHome', 'in casa vs {{opponent}}', {
-          opponent: activeTeam.nextFixture.opponentName ?? '',
-        })
-      : lt('card.nextAway', 'in trasferta vs {{opponent}}', {
-          opponent: activeTeam.nextFixture.opponentName ?? '',
-        })
-    : null;
-
   return (
     <View style={styles.container} testID="teams.carousel">
       <View style={styles.heroWrap}>
@@ -499,17 +456,6 @@ export function TeamsCarousel({ rows, onTeamPress }: TeamsCarouselProps) {
                     })}
                   </View>
                 ) : null}
-              </View>
-            ) : null}
-
-            {nextVenueLabel && nextDate ? (
-              <View style={styles.nextPill}>
-                <CalendarClock size={13} color={theme.colors.textMuted} />
-                <Text style={styles.nextText} numberOfLines={1}>
-                  {lt('card.next', 'Prossima:')}{' '}
-                  <Text style={styles.nextStrong}>{nextVenueLabel}</Text>
-                  {` · ${nextDate}`}
-                </Text>
               </View>
             ) : null}
           </>

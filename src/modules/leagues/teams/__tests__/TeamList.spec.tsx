@@ -25,23 +25,24 @@ jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, left: 0, right: 0, bottom: 0 }),
 }));
 
-const row = (over: Partial<TeamDirectoryRow> = {}): TeamDirectoryRow => ({
-  id: '1',
-  name: 'Team A',
-  logo: null,
-  position: 1,
-  points: 27,
-  form: 'WWDWL',
-  formScore: 10,
-  nextFixture: {
-    fixtureId: 'f1',
-    date: '2026-07-12T17:15:00Z',
-    isHome: false,
-    opponentId: '9',
-    opponentName: 'Sarpsborg 08',
-  },
-  ...over,
-});
+const row = (over: Partial<TeamDirectoryRow> = {}): TeamDirectoryRow =>
+  ({
+    id: '1',
+    name: 'Team A',
+    logo: null,
+    position: 1,
+    points: 27,
+    form: 'WWDWL',
+    formScore: 10,
+    nextFixture: {
+      fixtureId: 'f1',
+      date: '2026-07-12T17:15:00Z',
+      isHome: false,
+      opponentId: '9',
+      opponentName: 'Sarpsborg 08',
+    },
+    ...over,
+  }) as TeamDirectoryRow;
 
 const baseProps = {
   loading: false,
@@ -65,10 +66,10 @@ describe('TeamList', () => {
 
   it('renders the active team hero with data panel and handles press', () => {
     const onPress = jest.fn();
-    renderWithTheme(
+    const { queryByText } = renderWithTheme(
       <TeamList
         {...baseProps}
-        rows={[row(), row({ id: '2', name: 'Team B', position: 2, points: 25, nextFixture: null })]}
+        rows={[row(), row({ id: '2', name: 'Team B', position: 2, points: 25 })]}
         onTeamPress={onPress}
       />,
     );
@@ -78,7 +79,8 @@ describe('TeamList', () => {
     expect(screen.getByText('Team A')).toBeTruthy();
     expect(screen.getByText('1°')).toBeTruthy();
     expect(screen.getByText(/27 pt/)).toBeTruthy();
-    expect(screen.getByText(/in trasferta vs Sarpsborg 08/)).toBeTruthy();
+    expect(queryByText(/Prossima:/i)).toBeNull();
+    expect(queryByText(/Sarpsborg 08/i)).toBeNull();
 
     // Tap sullo stemma grande naviga alla squadra
     fireEvent.press(screen.getByTestId('team-hero-1'));
@@ -90,7 +92,7 @@ describe('TeamList', () => {
     renderWithTheme(
       <TeamList
         {...baseProps}
-        rows={[row(), row({ id: '2', name: 'Team B', nextFixture: null })]}
+        rows={[row(), row({ id: '2', name: 'Team B' })]}
         onTeamPress={onPress}
       />,
     );

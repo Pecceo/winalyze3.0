@@ -82,6 +82,11 @@ describe('StandingsTable UI', () => {
     expect(getByTestId('sort-lost')).toBeTruthy();
     expect(getByTestId('sort-goalsFor')).toBeTruthy();
     expect(getByTestId('sort-goalsAgainst')).toBeTruthy();
+    expect(StyleSheet.flatten(getByTestId('standings.row.1').props.style).backgroundColor).toBe(
+      baseTheme.colors.transparent,
+    );
+    expect(getByTestId('standings.rankHeader')).toBeTruthy();
+    expect(getByTestId('standings.rank.1')).toBeTruthy();
     expect(queryByText('Forma')).toBeNull();
     expect(queryByText('DR')).toBeNull();
     // legenda presente (una riga ha rule 180 -> Champions League)
@@ -108,7 +113,13 @@ describe('StandingsTable UI', () => {
 
     expect(getByText('Ultime 5')).toBeTruthy();
     expect(getByText('Pt5')).toBeTruthy();
+    expect(getByText('Squadra')).toBeTruthy();
     expect(queryByTestId('standings.legend')).toBeNull();
+    expect(queryByTestId('standings.rankHeader')).toBeNull();
+    expect(queryByTestId('standings.rank.1')).toBeNull();
+    expect(StyleSheet.flatten(getByTestId('standings.row.1').props.style).backgroundColor).toBe(
+      baseTheme.colors.transparent,
+    );
     expect(getByTestId('standings.form.1')).toBeTruthy();
     expect(getByTestId('sort-formPoints')).toBeTruthy();
     expect(queryByTestId('sort-over25')).toBeNull();

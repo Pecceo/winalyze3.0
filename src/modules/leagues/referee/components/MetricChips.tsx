@@ -38,6 +38,7 @@ export const MetricChips = memo(function MetricChips({
     } = {
       chip: {
         alignItems: 'center',
+        backgroundColor: theme.colors.transparent,
         borderColor: theme.colors.border,
         borderRadius: theme.borderRadii.pill,
         borderWidth: 1,
@@ -47,13 +48,13 @@ export const MetricChips = memo(function MetricChips({
         paddingVertical: theme.spacing.sm,
       },
       chipActive: {
-        backgroundColor: theme.colors.surfaceAlt,
+        backgroundColor: theme.colors.transparent,
         borderColor: theme.colors.accent,
       },
       chipText: {
         color: theme.colors.textSecondary,
         fontFamily: theme.fonts.semibold,
-        fontSize: theme.fontSizes.sm,
+        fontSize: Math.max(10, theme.fontSizes.xs - 1),
       },
       chipTextActive: { color: theme.colors.accent, fontFamily: theme.fonts.bold },
       content: { gap: theme.spacing.xs, paddingRight: theme.spacing.lg },

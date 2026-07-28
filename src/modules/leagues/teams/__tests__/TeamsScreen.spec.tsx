@@ -74,7 +74,6 @@ describe('TeamsScreen flag behavior', () => {
           points: 27,
           form: 'WWWWW',
           formScore: 15,
-          nextFixture: null,
         },
       ],
     } as unknown as DirectoryReturn);

@@ -9,32 +9,41 @@ jest.mock('@/core/logger/logger', () => ({ logger: { error: jest.fn(), warn: jes
 
 type SupabaseChain = {
   select: (sel: string) => SupabaseChain;
-  eq: jest.Mock<SupabaseChain, [string, unknown]>;
+  eq: (key: string, value: unknown) => SupabaseChain;
   then: Promise<SupabaseResult>['then'];
 };
 
 type SupabaseResult = { data: unknown; error: unknown };
 
-let mockSupabaseResult: SupabaseResult = { data: [], error: null };
-let mockEq: jest.Mock<SupabaseChain, [string, unknown]>;
+let mockSupabaseResults: Record<string, SupabaseResult> = {};
+let mockEqCalls: Array<[table: string, key: string, value: unknown]> = [];
 jest.mock('@/core/supabase', () => {
-  const chain = {} as SupabaseChain;
-  chain.select = () => chain;
-  chain.eq = jest.fn((_key: string, _value: unknown) => chain);
-  chain.then = <TResult1 = SupabaseResult, TResult2 = never>(
-    onfulfilled?: ((value: SupabaseResult) => TResult1 | PromiseLike<TResult1>) | null,
-    onrejected?: ((reason: unknown) => TResult2 | PromiseLike<TResult2>) | null,
-  ) => Promise.resolve(mockSupabaseResult).then(onfulfilled, onrejected);
-  mockEq = chain.eq;
+  const createChain = (table: string) => {
+    const chain = {} as SupabaseChain;
+    chain.select = () => chain;
+    chain.eq = (key: string, value: unknown) => {
+      mockEqCalls.push([table, key, value]);
+      return chain;
+    };
+    chain.then = <TResult1 = SupabaseResult, TResult2 = never>(
+      onfulfilled?: ((value: SupabaseResult) => TResult1 | PromiseLike<TResult1>) | null,
+      onrejected?: ((reason: unknown) => TResult2 | PromiseLike<TResult2>) | null,
+    ) =>
+      Promise.resolve(mockSupabaseResults[table] ?? { data: [], error: null }).then(
+        onfulfilled,
+        onrejected,
+      );
+    return chain;
+  };
   return {
-    getSupabaseClient: () => ({ from: () => chain }),
+    getSupabaseClient: () => ({ from: (table: string) => createChain(table) }),
   };
 });
 
 describe('services/queries.getTeamStatsByLeague - abort', () => {
   beforeEach(() => {
-    mockSupabaseResult = { data: [], error: null };
-    mockEq?.mockClear();
+    mockSupabaseResults = {};
+    mockEqCalls = [];
     jest.clearAllMocks();
   });
 
@@ -61,36 +70,97 @@ describe('services/queries.getTeamStatsByLeague - paths', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    mockSupabaseResult = { data: [], error: null };
-    mockEq?.mockClear();
+    mockSupabaseResults = {};
+    mockEqCalls = [];
   });
 
-  it('success: ritorna parsed rows e traccia Success', async () => {
-    mockSupabaseResult = {
+  it('unisce in parallelo statistiche base e flusso della stessa stagione/modalità', async () => {
+    mockSupabaseResults.team_general_stats = {
       data: [
         {
           team_id: '10',
           league_id: '99',
+          season_id: '25646',
           avg_possession: 51,
           team: { id: '10', name: 'X', logo: null },
         },
       ],
       error: null,
     };
-    const res = await getTeamStatsByLeague('99', 'generale');
+    mockSupabaseResults.team_match_flow_stats = {
+      data: [
+        {
+          team_id: '10',
+          league_id: '99',
+          season_id: '25646',
+          venue: 'general',
+          avg_dangerous_attacks_for: 47.2,
+          avg_passes_for: 442.6,
+          pass_accuracy_for_pct: 84.3,
+          cross_accuracy_for_pct: 31.7,
+        },
+      ],
+      error: null,
+    };
+
+    const res = await getTeamStatsByLeague('99', 'generale', { seasonId: 25646 });
 
     expect(res).toHaveLength(1);
-    expect(res[0]?.team_id).toBe('10');
-    expect(mockEq).toHaveBeenCalledWith('league_id', 99);
+    expect(res[0]).toMatchObject({
+      team_id: '10',
+      avg_dangerous_attacks_for: 47.2,
+      avg_passes_for: 442.6,
+      pass_accuracy_for_pct: 84.3,
+      cross_accuracy_for_pct: 31.7,
+    });
+    expect(mockEqCalls).toEqual(
+      expect.arrayContaining([
+        ['team_general_stats', 'league_id', 99],
+        ['team_general_stats', 'season_id', 25646],
+        ['team_match_flow_stats', 'league_id', 99],
+        ['team_match_flow_stats', 'season_id', 25646],
+        ['team_match_flow_stats', 'venue', 'general'],
+      ]),
+    );
     const calls = (analytics.track as jest.Mock).mock.calls.map((c: unknown[]) => c[0]);
     expect(calls).toContain('Leagues.Performance.Fetch.Success');
   });
 
-  it('filtra per stagione quando seasonId è presente', async () => {
+  it('mappa la modalità casa e lascia null i campi quando non esiste una riga flow', async () => {
+    mockSupabaseResults.team_home_stats = {
+      data: [
+        {
+          team_id: '10',
+          league_id: '99',
+          season_id: '25646',
+          team: { id: '10', name: 'X', logo: null },
+        },
+      ],
+      error: null,
+    };
+
+    const result = await getTeamStatsByLeague('99', 'casa', { seasonId: 25646 });
+
+    expect(result[0]).toMatchObject({
+      avg_dangerous_attacks_for: null,
+      avg_passes_for: null,
+      pass_accuracy_for_pct: null,
+      cross_accuracy_for_pct: null,
+    });
+    expect(mockEqCalls).toContainEqual(['team_match_flow_stats', 'venue', 'home']);
+  });
+
+  it('filtra entrambe le letture per stagione quando seasonId è presente', async () => {
     await getTeamStatsByLeague('99', 'casa', { seasonId: 25646 });
 
-    expect(mockEq).toHaveBeenCalledWith('league_id', 99);
-    expect(mockEq).toHaveBeenCalledWith('season_id', 25646);
+    expect(mockEqCalls).toEqual(
+      expect.arrayContaining([
+        ['team_home_stats', 'league_id', 99],
+        ['team_home_stats', 'season_id', 25646],
+        ['team_match_flow_stats', 'league_id', 99],
+        ['team_match_flow_stats', 'season_id', 25646],
+      ]),
+    );
   });
 
   it('leagueId non numerico: ritorna [] e traccia Empty con reason', async () => {
@@ -103,7 +173,7 @@ describe('services/queries.getTeamStatsByLeague - paths', () => {
   });
 
   it('errore supabase: rilancia e traccia Error', async () => {
-    mockSupabaseResult = { data: null, error: new Error('boom') };
+    mockSupabaseResults.team_general_stats = { data: null, error: new Error('boom') };
     await expect(getTeamStatsByLeague('99', 'generale')).rejects.toThrow('boom');
     const calls = (analytics.track as jest.Mock).mock.calls.map((c: unknown[]) => c[0]);
     expect(calls).toContain('Leagues.Performance.Fetch.Error');

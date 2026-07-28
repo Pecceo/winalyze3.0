@@ -5,6 +5,7 @@ import { ThemeProvider } from '@shopify/restyle';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import React from 'react';
+import { StyleSheet } from 'react-native';
 
 import { LeagueProvider } from '@/app-lib/league/LeagueContext';
 import { track } from '@/core/analytics';
@@ -136,7 +137,19 @@ describe('StatisticsScreen', () => {
       currentTeamOnly: true,
     });
     // chip categorie + podio + riga 4
-    expect(screen.getByTestId('league.statistics.chip.best_attack')).toBeTruthy();
+    const categoryChip = screen.getByTestId('league.statistics.chip.best_attack');
+    const modeChip = screen.getByTestId('league.statistics.viewMode.teams');
+    expect(categoryChip).toBeTruthy();
+    expect(StyleSheet.flatten(categoryChip.props.style).backgroundColor).toBe(
+      baseTheme.colors.transparent,
+    );
+    expect(StyleSheet.flatten(modeChip.props.style).backgroundColor).toBe(
+      baseTheme.colors.transparent,
+    );
+    expect(StyleSheet.flatten(screen.getByText('Miglior Attacco').props.style)).toMatchObject({
+      fontFamily: baseTheme.fonts.bold,
+      fontSize: Math.max(10, baseTheme.fontSizes.xs - 1),
+    });
     expect(screen.getByTestId('league.statistics.podium.1')).toBeTruthy();
     expect(screen.getByText('Milan')).toBeTruthy();
 

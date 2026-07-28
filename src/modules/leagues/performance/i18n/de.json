@@ -12,8 +12,8 @@
   "away": "Auswärts",
   "unknown": "Unbekannt",
   "categories": {
-    "sintesi": "Übersicht",
     "attacco": "Angriff",
+    "costruzione": "Spielaufbau",
     "difesa": "Abwehr",
     "disciplina": "Disziplin"
   },
@@ -35,24 +35,36 @@
     "redCards": "Rote"
   },
   "columns": {
-    "goalsFor": "Erzielte Tore",
-    "goalsAgainst": "Gegentore",
-    "shotsAgainst": "Gegn. Schüsse"
+    "shotAccuracy": "Schussgenauigkeit",
+    "boxShotShare": "Schüsse im Strafraum",
+    "unblockedShotShare": "Ungeblockte Schüsse",
+    "dangerousAttacks": "Gefährliche Angriffe",
+    "passes": "Pässe",
+    "passAccuracy": "Passgenauigkeit",
+    "crossAccuracy": "Flankengenauigkeit",
+    "concededShotAccuracy": "Zugelassene Schussgenauigkeit",
+    "concededBoxShotShare": "Gegnerische Strafraumschüsse",
+    "savePercentage": "Paradenquote",
+    "interceptions": "Abgefangene Bälle",
+    "foulsDrawn": "Erhaltene Fouls"
   },
   "cols": {
-    "goalsFor": "Tore",
-    "goalsAgainst": "Geg",
-    "shots": "Sch",
-    "possession": "Ball",
-    "shotsOnTarget": "aTor",
-    "corners": "Eck",
-    "shotsAgainst": "GegS",
-    "saves": "Par",
-    "tackles": "Zwk",
+    "shotAccuracy": "Schussgen.",
+    "boxShotShare": "Im Straf.",
+    "unblockedShotShare": "Ungebl.",
+    "dangerousAttacks": "Gef. Ang.",
+    "possession": "Ballbes.",
+    "passes": "Pässe",
+    "passAccuracy": "Passgen.",
+    "crossAccuracy": "Flankengen.",
+    "concededShotAccuracy": "Zug. Gen.",
+    "concededBoxShotShare": "Geg. Straf.",
+    "savePercentage": "Paraden %",
+    "interceptions": "Abgef.",
     "fouls": "Fouls",
     "yellow": "Gelb",
     "red": "Rot",
-    "offsides": "Abs"
+    "foulsDrawn": "Fouls erh."
   },
   "grid": {
     "team": "Team",

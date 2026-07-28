@@ -58,6 +58,10 @@ describe('useTeamPerformance', () => {
       avg_yellow_cards_against: 3,
       avg_red_cards_for: 0,
       avg_red_cards_against: 0,
+      avg_dangerous_attacks_for: 45,
+      avg_passes_for: 430,
+      pass_accuracy_for_pct: 84,
+      cross_accuracy_for_pct: 32,
       team: { id: 't1', name: 'Team 1', logo: null },
     },
     {
@@ -95,6 +99,10 @@ describe('useTeamPerformance', () => {
       avg_yellow_cards_against: 2,
       avg_red_cards_for: 0,
       avg_red_cards_against: 0,
+      avg_dangerous_attacks_for: 38,
+      avg_passes_for: 360,
+      pass_accuracy_for_pct: 79,
+      cross_accuracy_for_pct: 27,
       team: { id: 't2', name: 'Team 2', logo: null },
     },
   ];

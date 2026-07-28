@@ -6,6 +6,7 @@ import { ThemeProvider } from '@shopify/restyle';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import React from 'react';
+import { StyleSheet } from 'react-native';
 
 import { baseTheme } from '@/core/theme/theme';
 
@@ -63,6 +64,10 @@ const sample: TeamStats[] = [
     avg_yellow_cards_against: 3,
     avg_red_cards_for: 0,
     avg_red_cards_against: 0,
+    avg_dangerous_attacks_for: 45,
+    avg_passes_for: 430,
+    pass_accuracy_for_pct: 84,
+    cross_accuracy_for_pct: 32,
     team: { id: 't1', name: 'Team 1', logo: null },
   },
   {
@@ -100,6 +105,10 @@ const sample: TeamStats[] = [
     avg_yellow_cards_against: 2,
     avg_red_cards_for: 0,
     avg_red_cards_against: 0,
+    avg_dangerous_attacks_for: 38,
+    avg_passes_for: 360,
+    pass_accuracy_for_pct: 79,
+    cross_accuracy_for_pct: 27,
     team: { id: 't2', name: 'Team 2', logo: null },
   },
 ];
@@ -117,6 +126,14 @@ describe('PerformanceScreen', () => {
     );
 
     await waitFor(() => expect(getByTestId('screen.league.performance')).toBeTruthy());
+    expect(
+      StyleSheet.flatten(getByTestId('league.performance.category.attacco').props.style)
+        .backgroundColor,
+    ).toBe(baseTheme.colors.transparent);
+    expect(
+      StyleSheet.flatten(getByTestId('league.performance.viewMode.generale').props.style)
+        .backgroundColor,
+    ).toBe(baseTheme.colors.transparent);
     expect(fetchSpy).toHaveBeenCalledWith(
       'l1',
       'generale',
@@ -148,13 +165,15 @@ describe('PerformanceScreen', () => {
     await waitFor(() => expect(queryByTestId('performance-compare-panel')).toBeNull());
   }, 15000);
 
-  it('Sintesi mostra possesso in % e fallback nome; il chip categoria cambia le colonne', async () => {
+  it('Attacco è il default e Costruzione mostra i nuovi dati senza Sintesi', async () => {
     const data: TeamStats[] = [
       {
         ...sample[0],
         team_id: 'tx',
         team: { id: 'tx', name: '   ', logo: null },
-        avg_possession: 55,
+        avg_shots_for: 10,
+        avg_shots_on_target_for: 5,
+        avg_passes_for: 410,
       },
     ];
     jest.spyOn(queries, 'getTeamStatsByLeague').mockResolvedValueOnce(data);
@@ -162,12 +181,12 @@ describe('PerformanceScreen', () => {
     const { findByText, getByTestId } = render(wrapper(<PerformanceScreen leagueId="l1" />));
     await waitFor(() => expect(getByTestId('screen.league.performance')).toBeTruthy());
 
-    // Sintesi (default): possesso in percentuale + fallback nome sconosciuto
+    // Attacco (default): precisione tiri + fallback nome sconosciuto
     expect(await findByText('Sconosciuto')).toBeTruthy();
-    expect(await findByText(/55%/)).toBeTruthy();
+    expect(await findByText('50%')).toBeTruthy();
+    expect(getByTestId('league.performance.col.shot_accuracy')).toBeTruthy();
 
-    // Il chip categoria "Attacco" cambia le colonne (compare la colonna Corner)
-    fireEvent.press(getByTestId('league.performance.category.attacco'));
-    await waitFor(() => expect(getByTestId('league.performance.col.corners_for')).toBeTruthy());
+    fireEvent.press(getByTestId('league.performance.category.costruzione'));
+    await waitFor(() => expect(getByTestId('league.performance.col.passes')).toBeTruthy());
   });
 });

@@ -5,18 +5,18 @@
 **Modulo:** `src/modules/leagues/teams`  
 **Scopo:** **vetrina squadre** di una lega in stile MLS: uno **stemma grande** centrale
 scorrevole (paging), il **nome** squadra, un **pannello dati** sulla squadra attiva
-(**posizione+punti**, **forma a pallini**, **prossima partita** casa/trasferta + giorno/ora) e
-una **strip di miniature** in basso. Ordine **alfabetico**. Stati UI e navigazione verso la
+(**posizione+punti** e **forma a pallini**) e una **strip di miniature** in basso. Ordine
+**alfabetico**. Stati UI e navigazione verso la
 schermata Team.
 
 Cosa offre, in breve:
 
 - Una screen pronta: `TeamsScreen` (export pubblico del modulo).
-- Hook `useTeamsDirectory(leagueId, seasonId)`: compone `useTeams` (anagrafica, cache 24h),
-  le **standings condivise** (stessa query key del tab Classifica → cache riusata) e
-  `fetchNextFixtures` (prima partita futura per squadra) in righe, ordinate A–Z di default.
-- Servizi `fetchTeamsByLeague` + `fetchNextFixtures` con fetch da **Supabase**, validazione
-  runtime con **Zod** e logging.
+- Hook `useTeamsDirectory(leagueId, seasonId)`: compone `useTeams` (anagrafica, cache 24h) e
+  le **standings condivise** (stessa query key del tab Classifica → cache riusata) in righe
+  ordinate A–Z di default; non avvia richieste per la prossima partita.
+- Servizio attivo `fetchTeamsByLeague` con fetch da **Supabase**, validazione runtime con **Zod**
+  e logging. `fetchNextFixtures` resta riusabile ma non è consumato dalla schermata.
 - UI modulare: `TeamList` (stati + vetrina) + `TeamsCarousel` (hero paging + pannello dati +
   miniature) con stati loading/error/empty tramite `QueryState` + skeleton `LoadingState`.
 
@@ -170,8 +170,8 @@ Componenti principali e responsabilità:
     - **hero** paging orizzontale con lo stemma grande scorrevole (`testID="team-hero-${id}"`,
       il tap naviga alla squadra); stemma attivo pieno, adiacenti in dissolvenza.
     - **nome** squadra attiva.
-    - **pannello dati** della squadra attiva: `posizione° · punti pt`, forma a pallini
-      (V=success / N=warning / P=danger) e pill **prossima partita** (casa/trasferta + giorno/ora).
+    - **pannello dati** della squadra attiva: `posizione° · punti pt` e forma a pallini
+      (V=success / N=warning / P=danger).
     - **strip miniature** in basso (`testID="team-thumb-${id}"`): seleziona la squadra attiva.
   - Loghi SVG-aware: `SvgUri` per gli SVG, `expo-image` altrimenti, placeholder con iniziale.
 

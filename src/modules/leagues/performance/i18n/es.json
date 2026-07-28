@@ -12,8 +12,8 @@
   "away": "Fuera",
   "unknown": "Desconocido",
   "categories": {
-    "sintesi": "Resumen",
     "attacco": "Ataque",
+    "costruzione": "Construcción",
     "difesa": "Defensa",
     "disciplina": "Disciplina"
   },
@@ -35,24 +35,36 @@
     "redCards": "Rojas"
   },
   "columns": {
-    "goalsFor": "Goles a favor",
-    "goalsAgainst": "Goles en contra",
-    "shotsAgainst": "Tiros recibidos"
+    "shotAccuracy": "Precisión de tiro",
+    "boxShotShare": "Tiros dentro del área",
+    "unblockedShotShare": "Tiros no bloqueados",
+    "dangerousAttacks": "Ataques peligrosos",
+    "passes": "Pases",
+    "passAccuracy": "Precisión de pase",
+    "crossAccuracy": "Precisión de centros",
+    "concededShotAccuracy": "Precisión de tiro concedida",
+    "concededBoxShotShare": "Tiros rivales dentro del área",
+    "savePercentage": "Porcentaje de paradas",
+    "interceptions": "Intercepciones",
+    "foulsDrawn": "Faltas recibidas"
   },
   "cols": {
-    "goalsFor": "GF",
-    "goalsAgainst": "GC",
-    "shots": "Tiros",
-    "possession": "Pos",
-    "shotsOnTarget": "Puerta",
-    "corners": "Córn.",
-    "shotsAgainst": "Tiros C",
-    "saves": "Par.",
-    "tackles": "Entr.",
+    "shotAccuracy": "Prec. tiro",
+    "boxShotShare": "En área",
+    "unblockedShotShare": "No bloq.",
+    "dangerousAttacks": "At. pel.",
+    "possession": "Pos.",
+    "passes": "Pases",
+    "passAccuracy": "Prec. pase",
+    "crossAccuracy": "Prec. centro",
+    "concededShotAccuracy": "Prec. conc.",
+    "concededBoxShotShare": "Área rival",
+    "savePercentage": "% paradas",
+    "interceptions": "Interc.",
     "fouls": "Faltas",
     "yellow": "Amar.",
     "red": "Rojas",
-    "offsides": "F.j."
+    "foulsDrawn": "Faltas rec."
   },
   "grid": {
     "team": "Equipo",

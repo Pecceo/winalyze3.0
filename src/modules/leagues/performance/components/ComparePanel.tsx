@@ -162,9 +162,16 @@ export const ComparePanel = memo(function ComparePanel({
       {category.columns.map((col) => {
         const valueA = col.getValue(teamA);
         const valueB = col.getValue(teamB);
-        const aWins = valueA === valueB ? false : col.higherIsBetter ? valueA > valueB : valueA < valueB;
-        const bWins = valueA === valueB ? false : col.higherIsBetter ? valueB > valueA : valueB < valueA;
+        const bothAvailable = valueA !== null && valueB !== null;
         const tie = valueA === valueB;
+        const aWins =
+          valueA !== null &&
+          (valueB === null ||
+            (bothAvailable && !tie && (col.higherIsBetter ? valueA > valueB : valueA < valueB)));
+        const bWins =
+          valueB !== null &&
+          (valueA === null ||
+            (bothAvailable && !tie && (col.higherIsBetter ? valueB > valueA : valueB < valueA)));
         const styleA = tie ? styles.valueTie : aWins ? styles.valueWin : styles.valueLose;
         const styleB = tie ? styles.valueTie : bWins ? styles.valueWin : styles.valueLose;
         return (

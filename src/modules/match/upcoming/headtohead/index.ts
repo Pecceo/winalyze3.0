@@ -17,3 +17,5 @@ export { computeGoalTiming } from './utils/goalTiming';
 export type { GoalTimingBand, GoalTimingSummary } from './utils/goalTiming';
 export { computeSummary, filterByVenue } from './utils/summary';
 export type { H2HBalance, H2HSummary, RepeatedScoreline, ResultDot, Streak } from './utils/summary';
+export { useHeadToHead } from './hooks/useHeadToHead';
+export type { UseHeadToHeadParams, UseHeadToHeadResult } from './hooks/useHeadToHead';

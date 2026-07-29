@@ -1,0 +1,78 @@
+// File: src/modules/match/upcoming/headtohead/hooks/useHeadToHead.ts
+// Descrizione: Orchestratore che assembla il modello di dominio del testa a testa.
+// Responsabilità: Coordinare le quattro query e innestare gol e continuità nelle sfide.
+// Utilizzo: Unico punto di accesso ai dati per le views del modulo.
+
+import { useMemo } from 'react';
+
+import {
+  useHeadToHeadBaselineQuery,
+  useHeadToHeadContinuityQuery,
+  useHeadToHeadGoalsQuery,
+  useHeadToHeadMeetingsQuery,
+} from '../services/queries';
+import type { HeadToHeadModel } from '../types/domain';
+
+export type UseHeadToHeadParams = {
+  homeTeamId: string;
+  awayTeamId: string;
+  enabled?: boolean;
+};
+
+export type UseHeadToHeadResult = {
+  model: HeadToHeadModel | null;
+  isLoading: boolean;
+  isError: boolean;
+  error: Error | null;
+};
+
+export function useHeadToHead(params: UseHeadToHeadParams): UseHeadToHeadResult {
+  const { homeTeamId, awayTeamId, enabled = true } = params;
+  const active = enabled && Boolean(homeTeamId && awayTeamId);
+
+  const meetings = useHeadToHeadMeetingsQuery({ homeTeamId, awayTeamId, enabled: active });
+  const baseline = useHeadToHeadBaselineQuery({ homeTeamId, awayTeamId, enabled: active });
+
+  const fixtureIds = useMemo(
+    () => (meetings.data ?? []).map((meeting) => meeting.fixtureId),
+    [meetings.data],
+  );
+
+  const goals = useHeadToHeadGoalsQuery({ fixtureIds, enabled: active });
+  const continuity = useHeadToHeadContinuityQuery({
+    fixtureIds,
+    homeTeamId,
+    awayTeamId,
+    enabled: active,
+  });
+
+  const model = useMemo<HeadToHeadModel | null>(() => {
+    if (!active || !meetings.data) return null;
+
+    const goalsByFixture = goals.data;
+    const continuityByFixture = continuity.data;
+
+    return {
+      orientation: { homeTeamId: Number(homeTeamId), awayTeamId: Number(awayTeamId) },
+      meetings: meetings.data.map((meeting) => ({
+        ...meeting,
+        goals: goalsByFixture?.get(meeting.fixtureId) ?? null,
+        continuity: continuityByFixture?.get(meeting.fixtureId) ?? null,
+      })),
+      homeBaseline: baseline.data?.home ?? [],
+      awayBaseline: baseline.data?.away ?? [],
+    };
+  }, [active, awayTeamId, baseline.data, continuity.data, goals.data, homeTeamId, meetings.data]);
+
+  const hasMeetings = (meetings.data?.length ?? 0) > 0;
+
+  return {
+    model,
+    isLoading:
+      meetings.isLoading ||
+      baseline.isLoading ||
+      (hasMeetings && (goals.isLoading || continuity.isLoading)),
+    isError: meetings.isError || baseline.isError,
+    error: (meetings.error ?? baseline.error) as Error | null,
+  };
+}

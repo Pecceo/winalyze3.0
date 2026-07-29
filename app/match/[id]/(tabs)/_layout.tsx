@@ -90,6 +90,13 @@ export default function MatchTabsLayout() {
         options={{ tabBarTestID: 'tab.match.analysis', title: t('match.tabs.analysis', 'Analisi') }}
       />
       <TopTabs.Screen
+        name="headtohead"
+        options={{
+          tabBarTestID: 'tab.match.headToHead',
+          title: t('match.tabs.headToHead', 'Testa a testa'),
+        }}
+      />
+      <TopTabs.Screen
         name="officials"
         options={{
           tabBarTestID: 'tab.match.officials',

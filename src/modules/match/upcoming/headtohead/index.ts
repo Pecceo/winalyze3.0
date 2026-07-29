@@ -2,7 +2,16 @@
 // Descrizione: Barrel del modulo Testa a testa pre-match.
 // Responsabilità: Esporre la public API verso app/ e altri moduli.
 // Utilizzo: Importare da '@/modules/match/upcoming/headtohead'.
+export { PreMatchHeadToHeadScreen } from './screens/PreMatchHeadToHeadScreen';
+export type { PreMatchHeadToHeadScreenProps } from './screens/PreMatchHeadToHeadScreen';
+export { useHeadToHead } from './hooks/useHeadToHead';
+export type { UseHeadToHeadParams, UseHeadToHeadResult } from './hooks/useHeadToHead';
 export { THRESHOLDS } from './constants/thresholds';
+export { computeConstants } from './utils/constantsEngine';
+export { computeGoalTiming } from './utils/goalTiming';
+export { computeSummary, filterByVenue } from './utils/summary';
+export { computeAverages } from './utils/averages';
+export type { ConstantFamily, ConstantsResult, EvaluatedCandidate } from './types/constants';
 export type {
   BaselineMatch,
   H2HGoal,
@@ -11,11 +20,11 @@ export type {
   H2HOrientation,
   HeadToHeadModel,
 } from './types/domain';
-export { computeConstants } from './utils/constantsEngine';
-export type { ConstantFamily, ConstantsResult, EvaluatedCandidate } from './types/constants';
-export { computeGoalTiming } from './utils/goalTiming';
 export type { GoalTimingBand, GoalTimingSummary } from './utils/goalTiming';
-export { computeSummary, filterByVenue } from './utils/summary';
 export type { H2HBalance, H2HSummary, RepeatedScoreline, ResultDot, Streak } from './utils/summary';
-export { useHeadToHead } from './hooks/useHeadToHead';
-export type { UseHeadToHeadParams, UseHeadToHeadResult } from './hooks/useHeadToHead';
+export {
+  headToHeadBaselineKey,
+  headToHeadContinuityKey,
+  headToHeadGoalsKey,
+  headToHeadMeetingsKey,
+} from './services/queryKeys';

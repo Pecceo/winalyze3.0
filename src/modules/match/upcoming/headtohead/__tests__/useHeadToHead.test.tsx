@@ -202,7 +202,7 @@ describe('useHeadToHead()', () => {
     await waitFor(() => expect(result.current.model).not.toBeNull());
     const firstModel = result.current.model;
 
-    rerender();
+    rerender({});
 
     expect(result.current.model).toBe(firstModel);
   });

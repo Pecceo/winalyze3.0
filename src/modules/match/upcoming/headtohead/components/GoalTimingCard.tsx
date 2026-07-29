@@ -46,6 +46,7 @@ export function GoalTimingCard({ summary, homeTeamName }: GoalTimingCardProps) {
         bandBar: { backgroundColor: theme.colors.info, borderRadius: theme.radius.sm },
         labelsRow: { flexDirection: 'row', marginTop: theme.spacing.xs },
         bandLabel: { color: theme.colors.textMuted, flex: 1, textAlign: 'center' },
+        halves: { color: theme.colors.textSecondary, marginBottom: theme.spacing.sm },
         muted: { color: theme.colors.textMuted, marginTop: theme.spacing.sm },
       }) as const,
     [theme],
@@ -67,7 +68,9 @@ export function GoalTimingCard({ summary, homeTeamName }: GoalTimingCardProps) {
           <Text style={styles.tileLabel}>{mh('timing.firstGoal', 'primo gol in media')}</Text>
         </View>
         <View style={styles.tile}>
-          <Text style={styles.tileValue}>{`${summary.openedByHome}/${summary.covered}`}</Text>
+          <Text style={styles.tileValue}>
+            {`${summary.openedByHome}/${summary.openedByHome + summary.openedByAway}`}
+          </Text>
           <Text style={styles.tileLabel}>
             {`${mh('timing.opener', 'sblocca')} ${homeTeamName}`}
           </Text>
@@ -81,6 +84,13 @@ export function GoalTimingCard({ summary, homeTeamName }: GoalTimingCardProps) {
           </Text>
         </View>
       </View>
+
+      <Text style={styles.halves} testID="headtohead.timing.halves">
+        {mh('timing.halves', '{{first}} gol nel primo tempo, {{second}} nel secondo', {
+          first: summary.firstHalfGoals,
+          second: summary.secondHalfGoals,
+        })}
+      </Text>
 
       <View style={styles.bandsRow}>
         {summary.bands.map((band) => (

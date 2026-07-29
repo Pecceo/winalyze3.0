@@ -6,7 +6,10 @@
 import React, { useMemo } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 
-import { isMatchPreMatchHeadToHeadEnabled } from '@/core/flags';
+import {
+  isMatchPreMatchClassicMarketsEnabled,
+  isMatchPreMatchHeadToHeadEnabled,
+} from '@/core/flags';
 import { useAppTheme } from '@/core/theme';
 import type { MarketFamily } from '@/shared/markets/types';
 import { AppEmptyState } from '@/shared/ui/states';
@@ -29,6 +32,7 @@ export function PreMatchHeadToHeadScreen(props: PreMatchHeadToHeadScreenProps) {
   registerMatchHeadToHeadI18n();
   const theme = useAppTheme();
   const enabled = isMatchPreMatchHeadToHeadEnabled();
+  const classicEnabled = isMatchPreMatchClassicMarketsEnabled();
 
   const styles = useMemo(
     () =>
@@ -103,7 +107,7 @@ export function PreMatchHeadToHeadScreen(props: PreMatchHeadToHeadScreenProps) {
 
   return (
     <View style={styles.screen} testID="screen.match.headtohead">
-      {props.marketFamily === 'classic' ? (
+      {props.marketFamily === 'classic' && classicEnabled ? (
         <ClassicHeadToHeadView {...viewProps} />
       ) : (
         <StatisticsHeadToHeadView {...viewProps} />

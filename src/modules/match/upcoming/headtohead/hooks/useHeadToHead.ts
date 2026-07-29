@@ -56,7 +56,12 @@ export function useHeadToHead(params: UseHeadToHeadParams): UseHeadToHeadResult 
       orientation: { homeTeamId: Number(homeTeamId), awayTeamId: Number(awayTeamId) },
       meetings: meetings.data.map((meeting) => ({
         ...meeting,
-        goals: goalsByFixture?.get(meeting.fixtureId) ?? null,
+        // Una sfida senza righe nella mappa gol è genuinamente 0-0 (e quindi coperta, senza
+        // eventi da elencare) quando il risultato finale lo conferma; altrimenti mancano
+        // davvero i dati e resta null, così "coperto" non si confonde con "senza gol".
+        goals:
+          goalsByFixture?.get(meeting.fixtureId) ??
+          (meeting.scoreHome + meeting.scoreAway === 0 ? [] : null),
         continuity: continuityByFixture?.get(meeting.fixtureId) ?? null,
       })),
       homeBaseline: baseline.data?.home ?? [],

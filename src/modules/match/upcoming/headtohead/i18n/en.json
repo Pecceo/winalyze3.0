@@ -47,7 +47,7 @@
     "shotsOnTargetAgainst": "{{away}} shots on target",
     "possessionFor": "{{home}} possession",
     "foulsTotal": "Total fouls",
-    "cardsTotal": "Total cards",
+    "cardsTotal": "Total yellow cards",
     "bigChancesFor": "{{home}} big chances"
   },
   "timing": {
@@ -55,6 +55,7 @@
     "firstGoal": "average first goal",
     "opener": "opens the scoring",
     "goallessHalfTime": "goalless at half time",
+    "halves": "{{first}} goals in the first half, {{second}} in the second",
     "coverage": "computed on {{covered}} of {{total}} meetings"
   },
   "meetings": {
@@ -88,7 +89,6 @@
     "homeSot3Plus": "{{home}} 3+ shots on target",
     "awaySot3Plus": "{{away}} 3+ shots on target",
     "homePossession55Plus": "{{home}} above 55% possession",
-    "redCard": "Red card",
-    "penaltyScored": "Penalty scored"
+    "redCard": "Red card"
   }
 }

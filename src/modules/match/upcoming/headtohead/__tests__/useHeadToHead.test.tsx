@@ -232,4 +232,25 @@ describe('useHeadToHead()', () => {
     expect(result.current.model).not.toBeNull();
     expect(result.current.model?.meetings[0]?.goals).toBeNull();
   });
+
+  it('distingue uno 0-0 senza eventi (coperto, senza gol) da un risultato diverso senza eventi (dato mancante)', async () => {
+    const goalless = { ...baseMeeting, fixtureId: 501, scoreHome: 0, scoreAway: 0 };
+    const scored = { ...baseMeeting, fixtureId: 502, scoreHome: 2, scoreAway: 1 };
+    meetingsMock.mockResolvedValue([goalless, scored]);
+    goalsMock.mockResolvedValue(new Map());
+
+    const { result } = renderHook(() => useHeadToHead({ homeTeamId: '10', awayTeamId: '20' }), {
+      wrapper,
+    });
+
+    await waitFor(() => expect(result.current.model).not.toBeNull());
+
+    const meetings = result.current.model?.meetings ?? [];
+    const byFixture = new Map(meetings.map((meeting) => [meeting.fixtureId, meeting]));
+
+    // 0-0 senza voce nella mappa: la sfida è realmente coperta, solo senza gol da elencare.
+    expect(byFixture.get(501)?.goals).toEqual([]);
+    // 2-1 senza voce nella mappa: qui mancano davvero i dati, non è un pareggio a reti bianche.
+    expect(byFixture.get(502)?.goals).toBeNull();
+  });
 });

@@ -93,7 +93,7 @@ describe('computeConstants() — soglia campione', () => {
     expect(result.suppressed).toBe(true);
     expect(result.constants).toHaveLength(0);
     expect(result.admittedCount).toBe(0);
-    expect(result.checkedCount).toBe(10);
+    expect(result.checkedCount).toBe(9);
   });
 
   it('non sopprime a esattamente 4 sfide', () => {
@@ -357,7 +357,7 @@ describe('computeConstants() — famiglie', () => {
       model([meeting(1, 2, 0), meeting(2, 2, 0), meeting(3, 2, 0), meeting(4, 2, 0)]),
       'statistics',
     );
-    expect(result.checkedCount).toBe(10);
+    expect(result.checkedCount).toBe(9);
     expect(result.constants.every((c) => c.family === 'statistics')).toBe(true);
   });
 
@@ -385,7 +385,6 @@ describe('computeConstants() — famiglie', () => {
       'away_sot_3plus',
       'home_possession_55plus',
       'red_card',
-      'penalty_scored',
     ];
     expect(result.constants.some((c) => statisticsIds.includes(c.predicateId))).toBe(false);
   });

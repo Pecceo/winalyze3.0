@@ -56,15 +56,12 @@ export function ConstantCard({ candidate, label }: ConstantCardProps) {
           marginTop: theme.spacing.xs,
         },
         muted: { color: theme.colors.textMuted },
+        badge: { color: theme.colors.textMuted, marginTop: theme.spacing.xs },
       }) as const,
     [theme],
   );
 
   const baseline = candidate.baselineRate;
-  const badge =
-    candidate.label === 'clearSignal'
-      ? mh('constants.clearSignal', 'Segnale netto')
-      : mh('constants.unconfirmed', 'Da confermare');
 
   return (
     <View style={styles.root} testID={`headtohead.constant.${candidate.predicateId}`}>
@@ -86,13 +83,21 @@ export function ConstantCard({ candidate, label }: ConstantCardProps) {
       <View style={styles.footer}>
         <Text style={styles.muted}>
           {baseline === null
-            ? badge
+            ? null
             : mh('constants.baseline', 'forma attuale {{value}}%', {
                 value: Math.round(baseline * 100),
               })}
         </Text>
         <Text style={styles.muted}>{asPercent(candidate.weightedRate)}</Text>
       </View>
+
+      {candidate.label !== null ? (
+        <Text style={styles.badge} testID={`headtohead.constant.label.${candidate.predicateId}`}>
+          {candidate.label === 'clearSignal'
+            ? mh('constants.clearSignal', 'Segnale netto')
+            : mh('constants.unconfirmed', 'Da confermare')}
+        </Text>
+      ) : null}
     </View>
   );
 }

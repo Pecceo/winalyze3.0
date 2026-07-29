@@ -54,4 +54,30 @@ describe('<GoalTimingCard />', () => {
     render(<GoalTimingCard summary={{ ...summary, covered: 0 }} homeTeamName="Real" />);
     expect(screen.queryByTestId('headtohead.timing')).toBeNull();
   });
+
+  it('mostra la ripartizione primo/secondo tempo', () => {
+    render(<GoalTimingCard summary={summary} homeTeamName="Real" />);
+    const halves = screen.getByTestId('headtohead.timing.halves');
+    expect(halves).toBeTruthy();
+    expect(screen.getByText('11 gol nel primo tempo, 13 nel secondo')).toBeTruthy();
+  });
+
+  it('non mostra la ripartizione primo/secondo tempo senza sfide coperte', () => {
+    render(<GoalTimingCard summary={{ ...summary, covered: 0 }} homeTeamName="Real" />);
+    expect(screen.queryByTestId('headtohead.timing.halves')).toBeNull();
+  });
+
+  it('mostra chi sblocca sul totale delle sfide con un apertore, non su tutte le sfide coperte', () => {
+    // covered include anche le sfide 0-0 (coperte ma senza chi sblocca): il denominatore della
+    // casella "sblocca" deve restare openedByHome + openedByAway (6), non covered (8), altrimenti
+    // le sfide senza gol farebbero apparire la squadra di casa meno pericolosa di quanto sia.
+    render(
+      <GoalTimingCard
+        summary={{ ...summary, covered: 8, openedByHome: 5, openedByAway: 1 }}
+        homeTeamName="Real"
+      />,
+    );
+    expect(screen.getByText('5/6')).toBeTruthy();
+    expect(screen.queryByText('5/8')).toBeNull();
+  });
 });

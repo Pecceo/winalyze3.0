@@ -47,7 +47,7 @@
     "shotsOnTargetAgainst": "Tiri in porta {{away}}",
     "possessionFor": "Possesso {{home}}",
     "foulsTotal": "Falli totali",
-    "cardsTotal": "Cartellini totali",
+    "cardsTotal": "Cartellini gialli totali",
     "bigChancesFor": "Grandi occasioni {{home}}"
   },
   "timing": {
@@ -55,6 +55,7 @@
     "firstGoal": "primo gol in media",
     "opener": "sblocca",
     "goallessHalfTime": "0-0 all'intervallo",
+    "halves": "{{first}} gol nel primo tempo, {{second}} nel secondo",
     "coverage": "calcolato su {{covered}} sfide su {{total}}"
   },
   "meetings": {
@@ -88,7 +89,6 @@
     "homeSot3Plus": "{{home}} 3+ tiri in porta",
     "awaySot3Plus": "{{away}} 3+ tiri in porta",
     "homePossession55Plus": "{{home}} sopra il 55% di possesso",
-    "redCard": "Espulsione",
-    "penaltyScored": "Rigore realizzato"
+    "redCard": "Espulsione"
   }
 }

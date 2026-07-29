@@ -44,4 +44,25 @@ describe('<ConstantCard />', () => {
     );
     expect(screen.queryByTestId('headtohead.constant.baseline.home_scores_2plus')).toBeNull();
   });
+
+  it('mostra il badge "segnale netto" quando la label è clearSignal', () => {
+    render(
+      <ConstantCard candidate={{ ...candidate, label: 'clearSignal' }} label="Real segna 2+" />,
+    );
+    expect(screen.getByTestId('headtohead.constant.label.home_scores_2plus')).toBeTruthy();
+    expect(screen.getByText('Segnale netto')).toBeTruthy();
+  });
+
+  it('mostra il badge "da confermare" quando la label è unconfirmed', () => {
+    render(
+      <ConstantCard candidate={{ ...candidate, label: 'unconfirmed' }} label="Real segna 2+" />,
+    );
+    expect(screen.getByTestId('headtohead.constant.label.home_scores_2plus')).toBeTruthy();
+    expect(screen.getByText('Da confermare')).toBeTruthy();
+  });
+
+  it('non mostra alcun badge quando la label è null', () => {
+    render(<ConstantCard candidate={{ ...candidate, label: null }} label="Real segna 2+" />);
+    expect(screen.queryByTestId('headtohead.constant.label.home_scores_2plus')).toBeNull();
+  });
 });

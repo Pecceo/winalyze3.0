@@ -7,18 +7,23 @@ import { render, screen } from '@testing-library/react-native';
 import React from 'react';
 
 jest.mock('@/core/flags', () => ({
+  isMatchPreMatchClassicMarketsEnabled: jest.fn(() => true),
   isMatchPreMatchHeadToHeadEnabled: jest.fn(() => true),
 }));
 jest.mock('../hooks/useHeadToHead', () => ({
   useHeadToHead: jest.fn(),
 }));
 
-import { isMatchPreMatchHeadToHeadEnabled } from '@/core/flags';
+import {
+  isMatchPreMatchClassicMarketsEnabled,
+  isMatchPreMatchHeadToHeadEnabled,
+} from '@/core/flags';
 
 import { useHeadToHead } from '../hooks/useHeadToHead';
 import { PreMatchHeadToHeadScreen } from '../screens/PreMatchHeadToHeadScreen';
 
 const flagMock = isMatchPreMatchHeadToHeadEnabled as jest.Mock;
+const classicFlagMock = isMatchPreMatchClassicMarketsEnabled as jest.Mock;
 const hookMock = useHeadToHead as jest.Mock;
 
 const props = {
@@ -109,5 +114,18 @@ describe('<PreMatchHeadToHeadScreen />', () => {
   it('ripiega su statistics quando la famiglia non e specificata', () => {
     render(<PreMatchHeadToHeadScreen {...props} />);
     expect(screen.getByTestId('headtohead.view.statistics')).toBeTruthy();
+  });
+
+  it('ripiega su statistics quando il flag dei mercati classici e spento', () => {
+    classicFlagMock.mockReturnValue(false);
+    render(<PreMatchHeadToHeadScreen {...props} marketFamily="classic" />);
+    expect(screen.getByTestId('headtohead.view.statistics')).toBeTruthy();
+    expect(screen.queryByTestId('headtohead.view.classic')).toBeNull();
+  });
+
+  it('sceglie la vista classica quando il flag dei mercati classici e acceso', () => {
+    classicFlagMock.mockReturnValue(true);
+    render(<PreMatchHeadToHeadScreen {...props} marketFamily="classic" />);
+    expect(screen.getByTestId('headtohead.view.classic')).toBeTruthy();
   });
 });

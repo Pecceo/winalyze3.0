@@ -36,8 +36,6 @@ const margin2Plus = (line: OrientedStatline): PredicateOutcome =>
   Math.abs(line.goalsFor - line.goalsAgainst) >= 2;
 const bothScore = (line: OrientedStatline): PredicateOutcome =>
   line.goalsFor > 0 && line.goalsAgainst > 0;
-const penaltyScored = (line: OrientedStatline): PredicateOutcome =>
-  line.goals === null ? null : line.goals.some((goal) => goal.penalty);
 
 const CLASSIC: Predicate[] = [
   {
@@ -242,15 +240,6 @@ const STATISTICS: Predicate[] = [
     onMeeting: atLeast(1, (l) => l.redCardsTotal),
     onHomeBaseline: atLeast(1, (l) => l.redCardsTotal),
     onAwayBaseline: atLeast(1, (l) => l.redCardsTotal),
-  },
-  {
-    id: 'penalty_scored',
-    family: 'statistics',
-    labelKey: 'predicates.penaltyScored',
-    baselineScope: 'match',
-    onMeeting: penaltyScored,
-    onHomeBaseline: penaltyScored,
-    onAwayBaseline: penaltyScored,
   },
 ];
 

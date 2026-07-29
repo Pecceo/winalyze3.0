@@ -60,7 +60,7 @@ describe('registro predicati', () => {
     const classic = predicatesFor('classic');
     const statistics = predicatesFor('statistics');
     expect(classic.length).toBeGreaterThanOrEqual(14);
-    expect(statistics.length).toBeGreaterThanOrEqual(10);
+    expect(statistics.length).toBeGreaterThanOrEqual(9);
     expect(classic.some((p) => statistics.includes(p))).toBe(false);
   });
 });
@@ -165,7 +165,7 @@ describe('predicati con baseline a specchio (onMeeting e onAwayBaseline leggono 
   });
 });
 
-describe('copertura esaustiva dei 24 predicati su onMeeting', () => {
+describe('copertura esaustiva dei 23 predicati su onMeeting', () => {
   type PredicateCase = {
     id: string;
     /** Statline che deve far valutare true a onMeeting. */
@@ -180,9 +180,9 @@ describe('copertura esaustiva dei 24 predicati su onMeeting', () => {
     nullLine?: Partial<OrientedStatline>;
   };
 
-  // Un caso per ciascuno dei 24 predicati in PREDICATES, nello stesso ordine del registro
+  // Un caso per ciascuno dei 23 predicati in PREDICATES, nello stesso ordine del registro
   // (classic poi statistics). Il test "non dimentica nessun predicato" sotto confronta gli id
-  // qui presenti con PREDICATES.map(p => p.id): un venticinquesimo predicato senza un caso qui
+  // qui presenti con PREDICATES.map(p => p.id): un ventiquattresimo predicato senza un caso qui
   // fa fallire quel test, non silenziosamente passare inosservato.
   const PREDICATE_CASES: PredicateCase[] = [
     // --- classic ---
@@ -319,12 +319,6 @@ describe('copertura esaustiva dei 24 predicati su onMeeting', () => {
       trueLine: { redCardsTotal: 1 },
       falseLine: { redCardsTotal: 0 },
       nullLine: { redCardsTotal: null },
-    },
-    {
-      id: 'penalty_scored',
-      trueLine: { goals: [{ minute: 10, isFor: true, penalty: true }] },
-      falseLine: { goals: [{ minute: 10, isFor: true, penalty: false }] },
-      nullLine: { goals: null },
     },
   ];
 

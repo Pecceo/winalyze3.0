@@ -36,6 +36,20 @@
   "averages": {
     "title": "Averages compared"
   },
+  "metrics": {
+    "goalsTotal": "Total goals",
+    "goalsFor": "{{home}} goals",
+    "goalsAgainst": "{{away}} goals",
+    "htGoalsTotal": "First-half goals",
+    "cornersTotal": "Total corners",
+    "cornersFor": "{{home}} corners",
+    "shotsOnTargetFor": "{{home}} shots on target",
+    "shotsOnTargetAgainst": "{{away}} shots on target",
+    "possessionFor": "{{home}} possession",
+    "foulsTotal": "Total fouls",
+    "cardsTotal": "Total cards",
+    "bigChancesFor": "{{home}} big chances"
+  },
   "timing": {
     "title": "When it opens up",
     "firstGoal": "average first goal",

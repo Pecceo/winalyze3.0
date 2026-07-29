@@ -36,6 +36,20 @@
   "averages": {
     "title": "Medie a confronto"
   },
+  "metrics": {
+    "goalsTotal": "Gol totali",
+    "goalsFor": "Gol {{home}}",
+    "goalsAgainst": "Gol {{away}}",
+    "htGoalsTotal": "Gol primo tempo",
+    "cornersTotal": "Corner totali",
+    "cornersFor": "Corner {{home}}",
+    "shotsOnTargetFor": "Tiri in porta {{home}}",
+    "shotsOnTargetAgainst": "Tiri in porta {{away}}",
+    "possessionFor": "Possesso {{home}}",
+    "foulsTotal": "Falli totali",
+    "cardsTotal": "Cartellini totali",
+    "bigChancesFor": "Grandi occasioni {{home}}"
+  },
   "timing": {
     "title": "Quando si sblocca",
     "firstGoal": "primo gol in media",

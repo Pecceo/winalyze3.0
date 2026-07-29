@@ -18,6 +18,12 @@
     "venueThis": "This ground",
     "continuity": "Squad continuity"
   },
+  "streaks": {
+    "homeWins": "{{team}} have won {{count}} in a row",
+    "awayWins": "{{team}} have won {{count}} in a row",
+    "homeUnbeaten": "{{team}} unbeaten in {{count}} meetings",
+    "noDraw": "No draw in {{count}} meetings"
+  },
   "constants": {
     "title": "The constants",
     "denominator": "{{admitted}} clear patterns out of {{checked}} checked",

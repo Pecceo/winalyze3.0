@@ -9,7 +9,7 @@ import { Pressable, Text, View } from 'react-native';
 import { useAppTheme } from '@/core/theme';
 
 import { mh } from '../i18n/register';
-import type { H2HSummary, ResultDot } from '../utils/summary';
+import type { H2HSummary, ResultDot, Streak } from '../utils/summary';
 
 export type H2HHeaderCardProps = {
   summary: H2HSummary;
@@ -60,6 +60,7 @@ export function H2HHeaderCard({
         },
         dotText: { color: theme.colors.white },
         meta: { color: theme.colors.textMuted, textAlign: 'center' },
+        streaks: { marginTop: theme.spacing.xs },
         venueRow: { flexDirection: 'row', marginTop: theme.spacing.sm },
         venueButton: {
           borderColor: theme.colors.border,
@@ -78,6 +79,28 @@ export function H2HHeaderCard({
     if (dot === 'W') return theme.colors.success;
     if (dot === 'L') return theme.colors.danger;
     return theme.colors.textMuted;
+  };
+
+  const streakLabel = (streak: Streak): string => {
+    if (streak.kind === 'homeWins') {
+      return mh('streaks.homeWins', '{{team}} viene da {{count}} vittorie di fila', {
+        team: homeTeamName,
+        count: streak.length,
+      });
+    }
+    if (streak.kind === 'awayWins') {
+      return mh('streaks.awayWins', '{{team}} viene da {{count}} vittorie di fila', {
+        team: awayTeamName,
+        count: streak.length,
+      });
+    }
+    if (streak.kind === 'homeUnbeaten') {
+      return mh('streaks.homeUnbeaten', '{{team}} non perde da {{count}} sfide', {
+        team: homeTeamName,
+        count: streak.length,
+      });
+    }
+    return mh('streaks.noDraw', 'Non pareggiano da {{count}} sfide', { count: streak.length });
   };
 
   const { balance } = summary;
@@ -122,6 +145,20 @@ export function H2HHeaderCard({
             summary.continuityIndex * 100,
           )}%`}
         </Text>
+      ) : null}
+
+      {summary.streaks.length > 0 ? (
+        <View style={styles.streaks} testID="headtohead.header.streaks">
+          {summary.streaks.map((streak) => (
+            <Text
+              key={streak.kind}
+              style={styles.meta}
+              testID={`headtohead.header.streak.${streak.kind}`}
+            >
+              {streakLabel(streak)}
+            </Text>
+          ))}
+        </View>
       ) : null}
 
       <View style={styles.venueRow}>

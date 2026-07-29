@@ -18,6 +18,12 @@
     "venueThis": "Solo qui",
     "continuity": "Continuità rose"
   },
+  "streaks": {
+    "homeWins": "{{team}} viene da {{count}} vittorie di fila",
+    "awayWins": "{{team}} viene da {{count}} vittorie di fila",
+    "homeUnbeaten": "{{team}} non perde da {{count}} sfide",
+    "noDraw": "Non pareggiano da {{count}} sfide"
+  },
   "constants": {
     "title": "Le costanti",
     "denominator": "{{admitted}} andamenti netti su {{checked}} verificati",

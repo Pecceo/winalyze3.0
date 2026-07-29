@@ -242,6 +242,16 @@ describe('buildStatline()', () => {
       },
       { field: 'bigChancesFor', whenHome: BIG_CHANCES_HOME, whenAway: BIG_CHANCES_AWAY },
       { field: 'bigChancesAgainst', whenHome: BIG_CHANCES_AWAY, whenAway: BIG_CHANCES_HOME },
+      {
+        field: 'dangerousAttacksFor',
+        whenHome: DANGEROUS_ATTACKS_HOME,
+        whenAway: DANGEROUS_ATTACKS_AWAY,
+      },
+      {
+        field: 'dangerousAttacksAgainst',
+        whenHome: DANGEROUS_ATTACKS_AWAY,
+        whenAway: DANGEROUS_ATTACKS_HOME,
+      },
     ];
 
     it('non dimentica nessun campo di OrientedStatline nella tabella dei casi', () => {

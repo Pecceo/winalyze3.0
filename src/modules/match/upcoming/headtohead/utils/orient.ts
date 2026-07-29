@@ -39,6 +39,8 @@ export type OrientedStatline = {
   redCardsTotal: number | null;
   bigChancesFor: number | null;
   bigChancesAgainst: number | null;
+  dangerousAttacksFor: number | null;
+  dangerousAttacksAgainst: number | null;
   goals: OrientedGoal[] | null;
 };
 
@@ -104,6 +106,14 @@ export function buildStatline(source: StatlineSource): OrientedStatline {
     redCardsTotal: sum(stats?.redCardsHome ?? null, stats?.redCardsAway ?? null),
     bigChancesFor: pick(stats?.bigChancesHome ?? null, stats?.bigChancesAway ?? null),
     bigChancesAgainst: pickOther(stats?.bigChancesHome ?? null, stats?.bigChancesAway ?? null),
+    dangerousAttacksFor: pick(
+      stats?.dangerousAttacksHome ?? null,
+      stats?.dangerousAttacksAway ?? null,
+    ),
+    dangerousAttacksAgainst: pickOther(
+      stats?.dangerousAttacksHome ?? null,
+      stats?.dangerousAttacksAway ?? null,
+    ),
     goals:
       source.goals === null
         ? null

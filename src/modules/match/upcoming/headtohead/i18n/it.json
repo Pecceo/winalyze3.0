@@ -41,6 +41,8 @@
     "goalsFor": "Gol {{home}}",
     "goalsAgainst": "Gol {{away}}",
     "htGoalsTotal": "Gol primo tempo",
+    "over25Rate": "Over 2.5",
+    "bttsRate": "Gol/Gol",
     "cornersTotal": "Corner totali",
     "cornersFor": "Corner {{home}}",
     "shotsOnTargetFor": "Tiri in porta {{home}}",
@@ -48,7 +50,8 @@
     "possessionFor": "Possesso {{home}}",
     "foulsTotal": "Falli totali",
     "cardsTotal": "Cartellini gialli totali",
-    "bigChancesFor": "Grandi occasioni {{home}}"
+    "bigChancesFor": "Grandi occasioni {{home}}",
+    "dangerousAttacksFor": "Attacchi pericolosi {{home}}"
   },
   "timing": {
     "title": "Quando si sblocca",

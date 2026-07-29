@@ -3,7 +3,7 @@
 // Responsabilità: Verificare medie sugli scontri, riferimento di baseline e gestione dei dati assenti.
 // Utilizzo: Regressione sulla utility averages.
 
-import type { BaselineMatch, H2HMeeting, HeadToHeadModel } from '../types/domain';
+import type { BaselineMatch, H2HMeeting, H2HMeetingStats, HeadToHeadModel } from '../types/domain';
 import { computeAverages } from '../utils/averages';
 
 const HOME = 10;
@@ -103,5 +103,72 @@ describe('computeAverages()', () => {
     const total = rows.find((row) => row.id === 'goals_total');
     // casa: nulla. trasferta: 7+8=15 gol totali. baseline = 15, NON 7.5
     expect(total?.baseline).toBeCloseTo(15, 6);
+  });
+
+  it('emette la metrica attacchi pericolosi per la famiglia statistics ma non per classic', () => {
+    // Valori distinti e non nulli: uno scambio casa/trasferta nella lettura sarebbe comunque
+    // visibile, anche se qui verifichiamo solo la presenza/assenza della metrica per famiglia.
+    const stats: H2HMeetingStats = {
+      possessionHome: null,
+      possessionAway: null,
+      cornersHome: null,
+      cornersAway: null,
+      shotsOnTargetHome: null,
+      shotsOnTargetAway: null,
+      foulsHome: null,
+      foulsAway: null,
+      yellowCardsHome: null,
+      yellowCardsAway: null,
+      redCardsHome: null,
+      redCardsAway: null,
+      bigChancesHome: null,
+      bigChancesAway: null,
+      dangerousAttacksHome: 55,
+      dangerousAttacksAway: 41,
+    };
+    const withStats: H2HMeeting = { ...meeting(1, 2, 1), stats };
+
+    const statistics = computeAverages(model([withStats]), 'statistics');
+    const dangerousAttacks = statistics.find((row) => row.id === 'dangerous_attacks_for');
+    expect(dangerousAttacks).toBeDefined();
+    expect(dangerousAttacks?.unit).toBe('count');
+
+    const classic = computeAverages(model([withStats]), 'classic');
+    expect(classic.find((row) => row.id === 'dangerous_attacks_for')).toBeUndefined();
+  });
+
+  it('calcola la proporzione giusta per le metriche a tasso over 2.5 e gol/gol', () => {
+    const meetings = [
+      meeting(1, 2, 1), // totale 3: over 2.5 sì; 2 e 1 sono entrambi > 0: gol/gol sì
+      meeting(2, 1, 1), // totale 2: over 2.5 no; 1 e 1 sono entrambi > 0: gol/gol sì
+      meeting(3, 3, 0), // totale 3: over 2.5 sì; 0 non è > 0: gol/gol no
+      meeting(4, 4, 0), // totale 4: over 2.5 sì; 0 non è > 0: gol/gol no
+    ];
+    const rows = computeAverages(model(meetings), 'classic');
+
+    const over25 = rows.find((row) => row.id === 'over_2_5_rate');
+    const btts = rows.find((row) => row.id === 'btts_rate');
+
+    // 3 sfide su 4 sono over 2.5 (0.75), 2 su 4 sono gol/gol (0.5): valori diversi apposta, così
+    // uno scambio fra le due letture produrrebbe un numero diverso da quello atteso per l'altra
+    // metrica invece di passare per coincidenza.
+    expect(over25?.value).toBeCloseTo(0.75, 6);
+    expect(btts?.value).toBeCloseTo(0.5, 6);
+    expect(over25?.unit).toBe('percent');
+    expect(btts?.unit).toBe('percent');
+  });
+
+  it('media le due basi per le metriche a tasso, coerente con baselineScope match', () => {
+    const homeBaseline = [baseline(3, 1, true), baseline(1, 0, true)]; // totali 4,1 -> 1/2 over 2.5 = 0.5
+    const awayBaseline = [
+      baseline(2, 1, false),
+      baseline(3, 0, false),
+      baseline(2, 2, false),
+      baseline(1, 0, false),
+    ]; // totali 3,3,4,1 -> 3/4 over 2.5 = 0.75
+    const rows = computeAverages(model([meeting(1, 2, 1)], homeBaseline, awayBaseline), 'classic');
+    const over25 = rows.find((row) => row.id === 'over_2_5_rate');
+    // media fra 0.5 (casa) e 0.75 (trasferta) = 0.625: né l'una né l'altra presa da sola.
+    expect(over25?.baseline).toBeCloseTo(0.625, 6);
   });
 });

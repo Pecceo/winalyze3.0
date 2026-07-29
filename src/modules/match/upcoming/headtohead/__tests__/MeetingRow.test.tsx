@@ -38,6 +38,8 @@ const baseMeeting: OrientedMeeting = {
   redCardsTotal: 0,
   bigChancesFor: 3,
   bigChancesAgainst: 1,
+  dangerousAttacksFor: 48,
+  dangerousAttacksAgainst: 36,
   goals: null,
 };
 

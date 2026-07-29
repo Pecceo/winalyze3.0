@@ -41,6 +41,8 @@
     "goalsFor": "{{home}} goals",
     "goalsAgainst": "{{away}} goals",
     "htGoalsTotal": "First-half goals",
+    "over25Rate": "Over 2.5",
+    "bttsRate": "Both teams score",
     "cornersTotal": "Total corners",
     "cornersFor": "{{home}} corners",
     "shotsOnTargetFor": "{{home}} shots on target",
@@ -48,7 +50,8 @@
     "possessionFor": "{{home}} possession",
     "foulsTotal": "Total fouls",
     "cardsTotal": "Total yellow cards",
-    "bigChancesFor": "{{home}} big chances"
+    "bigChancesFor": "{{home}} big chances",
+    "dangerousAttacksFor": "{{home}} dangerous attacks"
   },
   "timing": {
     "title": "When it opens up",

@@ -9,12 +9,16 @@ import type { HeadToHeadModel } from '../types/domain';
 import { orientBaselineMatch } from './baseline';
 import { orientMeeting } from './orient';
 
+/** 'count' formatta con toFixed(decimals); 'percent' arrotonda a intero con il segno %. */
+export type AverageUnit = 'count' | 'percent';
+
 export type AverageMetric = {
   id: string;
   labelKey: string;
   family: ConstantFamily;
   baselineScope: BaselineScope;
   decimals: number;
+  unit: AverageUnit;
   read: (line: OrientedStatline) => number | null;
 };
 
@@ -23,6 +27,7 @@ export type AverageComputation = {
   labelKey: string;
   family: ConstantFamily;
   decimals: number;
+  unit: AverageUnit;
   /** Media sugli scontri diretti. */
   value: number;
   /** Media di riferimento dalla forma recente. Null se non calcolabile. */
@@ -36,6 +41,7 @@ const METRICS: AverageMetric[] = [
     family: 'classic',
     baselineScope: 'match',
     decimals: 2,
+    unit: 'count',
     read: (l) => l.goalsTotal,
   },
   {
@@ -44,6 +50,7 @@ const METRICS: AverageMetric[] = [
     family: 'classic',
     baselineScope: 'home',
     decimals: 2,
+    unit: 'count',
     read: (l) => l.goalsFor,
   },
   {
@@ -52,6 +59,7 @@ const METRICS: AverageMetric[] = [
     family: 'classic',
     baselineScope: 'home',
     decimals: 2,
+    unit: 'count',
     read: (l) => l.goalsAgainst,
   },
   {
@@ -60,7 +68,26 @@ const METRICS: AverageMetric[] = [
     family: 'classic',
     baselineScope: 'match',
     decimals: 2,
+    unit: 'count',
     read: (l) => l.htGoalsTotal,
+  },
+  {
+    id: 'over_2_5_rate',
+    labelKey: 'metrics.over25Rate',
+    family: 'classic',
+    baselineScope: 'match',
+    decimals: 0,
+    unit: 'percent',
+    read: (l) => (l.goalsTotal > 2.5 ? 1 : 0),
+  },
+  {
+    id: 'btts_rate',
+    labelKey: 'metrics.bttsRate',
+    family: 'classic',
+    baselineScope: 'match',
+    decimals: 0,
+    unit: 'percent',
+    read: (l) => (l.goalsFor > 0 && l.goalsAgainst > 0 ? 1 : 0),
   },
   {
     id: 'corners_total',
@@ -68,6 +95,7 @@ const METRICS: AverageMetric[] = [
     family: 'statistics',
     baselineScope: 'match',
     decimals: 1,
+    unit: 'count',
     read: (l) => l.cornersTotal,
   },
   {
@@ -76,6 +104,7 @@ const METRICS: AverageMetric[] = [
     family: 'statistics',
     baselineScope: 'home',
     decimals: 1,
+    unit: 'count',
     read: (l) => l.cornersFor,
   },
   {
@@ -84,6 +113,7 @@ const METRICS: AverageMetric[] = [
     family: 'statistics',
     baselineScope: 'home',
     decimals: 1,
+    unit: 'count',
     read: (l) => l.shotsOnTargetFor,
   },
   {
@@ -92,6 +122,7 @@ const METRICS: AverageMetric[] = [
     family: 'statistics',
     baselineScope: 'home',
     decimals: 1,
+    unit: 'count',
     read: (l) => l.shotsOnTargetAgainst,
   },
   {
@@ -100,6 +131,7 @@ const METRICS: AverageMetric[] = [
     family: 'statistics',
     baselineScope: 'home',
     decimals: 0,
+    unit: 'count',
     read: (l) => l.possessionFor,
   },
   {
@@ -108,6 +140,7 @@ const METRICS: AverageMetric[] = [
     family: 'statistics',
     baselineScope: 'match',
     decimals: 1,
+    unit: 'count',
     read: (l) => l.foulsTotal,
   },
   {
@@ -116,6 +149,7 @@ const METRICS: AverageMetric[] = [
     family: 'statistics',
     baselineScope: 'match',
     decimals: 1,
+    unit: 'count',
     read: (l) => l.cardsTotal,
   },
   {
@@ -124,7 +158,17 @@ const METRICS: AverageMetric[] = [
     family: 'statistics',
     baselineScope: 'home',
     decimals: 1,
+    unit: 'count',
     read: (l) => l.bigChancesFor,
+  },
+  {
+    id: 'dangerous_attacks_for',
+    labelKey: 'metrics.dangerousAttacksFor',
+    family: 'statistics',
+    baselineScope: 'home',
+    decimals: 1,
+    unit: 'count',
+    read: (l) => l.dangerousAttacksFor,
   },
 ];
 
@@ -172,6 +216,7 @@ export function computeAverages(
       labelKey: metric.labelKey,
       family: metric.family,
       decimals: metric.decimals,
+      unit: metric.unit,
       value,
       baseline,
     });

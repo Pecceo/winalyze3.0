@@ -29,6 +29,8 @@ const line = (over: Partial<OrientedStatline> = {}): OrientedStatline => ({
   redCardsTotal: null,
   bigChancesFor: null,
   bigChancesAgainst: null,
+  dangerousAttacksFor: null,
+  dangerousAttacksAgainst: null,
   goals: null,
   ...over,
 });

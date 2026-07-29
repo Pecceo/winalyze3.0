@@ -3,7 +3,7 @@
 // Responsabilità: Verificare quali blocchi compaiono e che il filtro campo restringa le sfide.
 // Utilizzo: Regressione sulle views classic e statistics.
 
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import React from 'react';
 
 import type { H2HMeeting, HeadToHeadModel } from '../types/domain';
@@ -70,5 +70,51 @@ describe('<StatisticsHeadToHeadView />', () => {
     expect(screen.getByTestId('headtohead.header')).toBeTruthy();
     expect(screen.getByTestId('headtohead.meetings')).toBeTruthy();
     expect(screen.queryByTestId('headtohead.timing')).toBeNull();
+  });
+});
+
+describe('formattazione delle medie in base all unità di misura', () => {
+  const rateMeeting = (fixtureId: number, scoreHome: number, scoreAway: number): H2HMeeting => ({
+    fixtureId,
+    date: `2025-0${fixtureId}-04T00:00:00Z`,
+    leagueId: 564,
+    leagueName: 'La Liga',
+    seasonName: '2025/2026',
+    homeTeamId: HOME,
+    awayTeamId: AWAY,
+    scoreHome,
+    scoreAway,
+    htHome: null,
+    htAway: null,
+    stats: null,
+    goals: null,
+    continuity: null,
+  });
+
+  // 3 sfide su 4 sono over 2.5 (totali 3, 2, 3, 4): tasso atteso 75%, non 0.75.
+  const rateModel: HeadToHeadModel = {
+    orientation: { homeTeamId: HOME, awayTeamId: AWAY },
+    meetings: [
+      rateMeeting(11, 2, 1),
+      rateMeeting(12, 1, 1),
+      rateMeeting(13, 3, 0),
+      rateMeeting(14, 4, 0),
+    ],
+    homeBaseline: [],
+    awayBaseline: [],
+  };
+
+  it('mostra una metrica percent come percentuale intera con % e lascia una metrica count invariata', () => {
+    render(
+      <ClassicHeadToHeadView model={rateModel} homeTeamName="Real" awayTeamName="Villarreal" />,
+    );
+
+    // percent: proporzione 0.75 diventa "75%", non "0.75" e non "75.00".
+    const rateRow = screen.getByTestId('headtohead.average.over_2_5_rate');
+    expect(within(rateRow).getByText('75%')).toBeTruthy();
+
+    // count: comportamento invariato con toFixed(decimals). Media gol totali (3+2+3+4)/4 = 3.00.
+    const countRow = screen.getByTestId('headtohead.average.goals_total');
+    expect(within(countRow).getByText('3.00')).toBeTruthy();
   });
 });

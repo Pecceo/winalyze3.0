@@ -1,6 +1,6 @@
 // File: src/modules/match/upcoming/headtohead/__tests__/useHeadToHead.test.tsx
 // Descrizione: Test dell'hook di orchestrazione del testa a testa.
-// Responsabilità: Verificare assemblaggio del modello, innesto di gol e continuità, stati di caricamento.
+// Responsabilità: Verificare assemblaggio del modello, innesto di gol e continuità, stati di caricamento, edge case di falsy-zero e errori nelle query dipendenti.
 // Utilizzo: Regressione su useHeadToHead.
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -205,5 +205,31 @@ describe('useHeadToHead()', () => {
     rerender();
 
     expect(result.current.model).toBe(firstModel);
+  });
+
+  it('preserva continuita esattamente a zero invece di convertirla a null', async () => {
+    continuityMock.mockResolvedValue(new Map([[1, 0]]));
+    const { result } = renderHook(() => useHeadToHead({ homeTeamId: '10', awayTeamId: '20' }), {
+      wrapper,
+    });
+
+    await waitFor(() => expect(result.current.model).not.toBeNull());
+
+    const meeting = result.current.model?.meetings[0];
+    expect(meeting?.continuity).toBe(0);
+    expect(meeting?.continuity).not.toBeNull();
+  });
+
+  it('non espone errore quando il servizio di gol fallisce', async () => {
+    goalsMock.mockRejectedValue(new Error('goals-boom'));
+    const { result } = renderHook(() => useHeadToHead({ homeTeamId: '10', awayTeamId: '20' }), {
+      wrapper,
+    });
+
+    await waitFor(() => expect(result.current.model).not.toBeNull(), { timeout: 3000 });
+
+    expect(result.current.isError).toBe(false);
+    expect(result.current.model).not.toBeNull();
+    expect(result.current.model?.meetings[0]?.goals).toBeNull();
   });
 });

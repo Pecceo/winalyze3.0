@@ -60,10 +60,22 @@ export async function getHeadToHeadMeetings(
   const seasonIds = [...new Set(rows.map((row) => row.season_id).filter(Boolean))] as number[];
 
   const [stats, leagues, seasons] = await Promise.all([
-    client.from('match_statistics').select(STAT_COLUMNS).in('fixture_id', fixtureIds),
-    client.from('leagues').select('id, name').in('id', leagueIds),
+    client
+      .from('match_statistics')
+      .select(STAT_COLUMNS)
+      .in('fixture_id', fixtureIds)
+      .abortSignal(params.signal as AbortSignal),
+    client
+      .from('leagues')
+      .select('id, name')
+      .in('id', leagueIds)
+      .abortSignal(params.signal as AbortSignal),
     seasonIds.length > 0
-      ? client.from('seasons').select('id, name').in('id', seasonIds)
+      ? client
+          .from('seasons')
+          .select('id, name')
+          .in('id', seasonIds)
+          .abortSignal(params.signal as AbortSignal)
       : Promise.resolve({ data: [], error: null }),
   ]);
 

@@ -44,7 +44,8 @@ export async function getSquadContinuity(
     .from('lineups')
     .select('fixture_id, team_id, player_id')
     .in('fixture_id', params.fixtureIds)
-    .in('team_id', [home, away]);
+    .in('team_id', [home, away])
+    .abortSignal(params.signal as AbortSignal);
 
   if (lineups.error) {
     logger.warn(`${SCOPE}.LineupsError`, { message: lineups.error.message });
@@ -59,7 +60,8 @@ export async function getSquadContinuity(
     .from('fixtures')
     .select('id')
     .or(`home_team_id.in.(${home},${away}),away_team_id.in.(${home},${away})`)
-    .gte('date', monthsAgoIso(RECENT_SQUAD_MONTHS));
+    .gte('date', monthsAgoIso(RECENT_SQUAD_MONTHS))
+    .abortSignal(params.signal as AbortSignal);
 
   if (recentFixtures.error) {
     logger.warn(`${SCOPE}.RecentFixturesError`, { message: recentFixtures.error.message });
@@ -78,7 +80,8 @@ export async function getSquadContinuity(
       .from('lineups')
       .select('team_id, player_id')
       .in('team_id', [home, away])
-      .in('fixture_id', recentFixtureIds);
+      .in('fixture_id', recentFixtureIds)
+      .abortSignal(params.signal as AbortSignal);
 
     if (recentLineups.error) {
       logger.warn(`${SCOPE}.RecentLineupsError`, { message: recentLineups.error.message });

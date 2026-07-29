@@ -58,7 +58,8 @@ const fetchSide = async (
     .in(
       'fixture_id',
       rows.map((row) => row.id),
-    );
+    )
+    .abortSignal(signal as AbortSignal);
 
   const statsById = new Map<number, StatRow>();
   for (const row of (stats.data ?? []) as StatRow[]) statsById.set(row.fixture_id, row);

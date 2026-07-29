@@ -114,7 +114,9 @@ describe('useHeadToHead()', () => {
       wrapper,
     });
 
-    await waitFor(() => expect(result.current.isError).toBe(true));
+    // Il servizio rifiuta a ogni chiamata: con retry: 1 la query ritenta una
+    // volta prima di arrendersi, quindi il timeout deve coprire quel ritardo.
+    await waitFor(() => expect(result.current.isError).toBe(true), { timeout: 3000 });
     expect(result.current.error?.message).toBe('boom');
   });
 
@@ -180,7 +182,9 @@ describe('useHeadToHead()', () => {
       wrapper,
     });
 
-    await waitFor(() => expect(result.current.isError).toBe(true));
+    // Stesso discorso del test precedente: un solo retry aggiunge circa un
+    // secondo di backoff prima che isError diventi true.
+    await waitFor(() => expect(result.current.isError).toBe(true), { timeout: 3000 });
     expect(result.current.error?.message).toBe('baseline-boom');
   });
 

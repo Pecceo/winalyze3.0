@@ -90,4 +90,18 @@ describe('computeAverages()', () => {
     expect(rows.length).toBeGreaterThan(0);
     expect(rows.every((row) => row.family === 'classic')).toBe(true);
   });
+
+  it('non dimezza la baseline di partita quando solo la casa ha riferimenti', () => {
+    const rows = computeAverages(model([meeting(1, 3, 1)], [baseline(5, 4, true)], []), 'classic');
+    const total = rows.find((row) => row.id === 'goals_total');
+    // casa: 5+4=9 gol totali. trasferta: nulla. baseline = 9, NON 4.5
+    expect(total?.baseline).toBeCloseTo(9, 6);
+  });
+
+  it('non dimezza la baseline di partita quando solo la trasferta ha riferimenti', () => {
+    const rows = computeAverages(model([meeting(1, 3, 1)], [], [baseline(7, 8, false)]), 'classic');
+    const total = rows.find((row) => row.id === 'goals_total');
+    // casa: nulla. trasferta: 7+8=15 gol totali. baseline = 15, NON 7.5
+    expect(total?.baseline).toBeCloseTo(15, 6);
+  });
 });

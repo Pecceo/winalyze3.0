@@ -17,26 +17,13 @@ import { useHeadToHeadViewModel } from '../hooks/useHeadToHeadViewModel';
 import { mh } from '../i18n/register';
 import type { ConstantFamily } from '../types/constants';
 import type { HeadToHeadModel } from '../types/domain';
-import type { AverageComputation } from '../utils/averages';
+import { formatAverage } from '../utils/format';
 
 export type HeadToHeadViewProps = {
   model: HeadToHeadModel;
   homeTeamName: string;
   awayTeamName: string;
 };
-
-/**
- * Formatta un numero di AverageComputation per la vista: le metriche 'percent' sono tassi
- * 0..1 e diventano una percentuale intera; le metriche 'count' restano toFixed(decimals).
- * Arrotonda sempre prima che il numero arrivi a schermo.
- */
-function formatAverage(
-  value: number,
-  metric: Pick<AverageComputation, 'unit' | 'decimals'>,
-): string {
-  if (metric.unit === 'percent') return `${Math.round(value * 100)}%`;
-  return value.toFixed(metric.decimals);
-}
 
 export type HeadToHeadShellProps = HeadToHeadViewProps & {
   family: ConstantFamily;

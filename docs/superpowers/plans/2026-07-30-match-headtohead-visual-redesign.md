@@ -3805,7 +3805,9 @@ describe('superfici del testa a testa', () => {
   it('la card di apertura delle costanti non ha riempimento', () => {
     render(<ClassicHeadToHeadView {...props} />);
     const hero = screen.queryAllByTestId(/^headtohead\.constant\.[a-z_0-9]+$/);
-    // Se il campione ammette almeno una costante, la sua card e' trasparente.
+    // Senza questa asserzione il ciclo sotto non girerebbe mai e il test passerebbe
+    // senza verificare niente. La fixture DEVE ammettere almeno una costante.
+    expect(hero.length).toBeGreaterThan(0);
     for (const node of hero) {
       expect(isTransparent(Object.assign({}, ...flat(node.props.style)).backgroundColor)).toBe(
         true,

@@ -17,6 +17,7 @@ Valgono per ogni task. Copiati dalla spec [2026-07-30-match-headtohead-visual-re
 - **Chip e badge** tengono `withAlpha(<colore semantico>, 0.18)`.
 - **Palette semantica**, unica in tutto il modulo: esito pro-casa → `theme.colors.success`; esito pro-ospite → `theme.colors.danger`; pareggio/neutro → `theme.colors.textMuted`; scarto positivo → `theme.colors.accent`; scarto negativo → `theme.colors.danger`; dato descrittivo → `theme.colors.info`.
 - **Zero letterali colore e zero stili inline letterali.** `react-native/no-color-literals`, `no-inline-styles` e `no-unused-styles` sono `error` a livello di repo ([.eslintrc.cjs:70-72](../../../.eslintrc.cjs)), spenti solo dentro `__tests__`. `style={[styles.fill, { width: computed }]}` è lecito: la regola flagga i valori letterali, non quelli calcolati.
+- **`withAlpha` vive in `src/shared/theme/color.ts`**, non nel modulo. Il Task 1 lo aveva creato in `utils/color.ts`; la review ha fatto emergere che nel repo esistono **36 definizioni di `withAlpha` in 15 varianti diverse**, e l'utente ha deciso di mettere quella canonica in `shared` e farla consumare **solo** dal testa a testa. L'import è `import { withAlpha } from '@/shared/theme/color';` e appartiene al **gruppo `@/`**, subito dopo `@/core/theme` — non al gruppo degli import relativi, altrimenti `import/order` fallisce. Le altre 35 copie del repo non si toccano: unificarle cambierebbe il colore renderizzato fuori da questo lavoro ed è tracciato a parte.
 - **`StyleSheet.create` obbligatorio** in ogni componente nuovo o riscritto, dentro `useMemo`. Il modulo oggi usa un oggetto letterale `as const`, che disattiva `no-unused-styles`: passando a `StyleSheet.create` quella regola diventa portante e intercetta da sola la classe di bug "stile preparato, elemento mai renderizzato".
 - **Token disponibili.** Colori: `background surface surfaceElevated surfaceAlt card textPrimary textSecondary textMuted accent accentSoft accentContrast matchBrand border borderStrong divider danger warning success info white black transparent`. **Non esiste `surfaceMuted`.** `spacing`: xs 4, sm 8, md 12, lg 16, xl 20, xxl 24. `radius`: xs 8, sm 12, md 16, lg 20, xl 28, pill 999. `fontSizes`: xs 12, sm 14, md 16, lg 18, xl 22, `2xl` 26, display 32. `fonts`: regular, medium, semibold, bold.
 - **Sotto 12px non esiste un token.** Per il testo minuscolo usare `Math.max(9, theme.fontSizes.xs - N)`, come fa [MatchItem.tsx:128](../../../src/modules/team/matches/components/MatchItem.tsx).
@@ -44,7 +45,7 @@ Se il nome del modulo non è registrato, elencare i nomi validi con `npm run mod
 
 | File                                    | Responsabilità                                                                                   |
 | --------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `utils/color.ts`                        | `withAlpha(color, alpha)` per hex e rgba. Puro                                                   |
+| ~~`utils/color.ts`~~ **superato**       | `withAlpha` vive ora in `src/shared/theme/color.ts` (decisione utente, Task 1 fix round 1)       |
 | `utils/format.ts`                       | `formatAverage`, `formatDelta`, `formatMeetingDate`, `formatMonthYear`. Puro                     |
 | `components/TeamLogo.tsx`               | Logo squadra con ripiego a iniziale                                                              |
 | `components/SurplusBar.tsx`             | Barra del sorpasso: traccia 0–100%, tacca sulla baseline, riempimento solo fra baseline e valore |
@@ -474,7 +475,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useAppTheme } from '@/core/theme';
 
 import type { H2HTeamIdentity } from '../types/domain';
-import { withAlpha } from '../utils/color';
+import { withAlpha } from '@/shared/theme/color';
 
 export type TeamLogoProps = {
   team: H2HTeamIdentity;
@@ -782,7 +783,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { useAppTheme } from '@/core/theme';
 
-import { withAlpha } from '../utils/color';
+import { withAlpha } from '@/shared/theme/color';
 
 export type SurplusBarProps = {
   /** Tasso osservato negli scontri diretti, proporzione 0..1. */
@@ -935,7 +936,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { useAppTheme } from '@/core/theme';
 
-import { withAlpha } from '../utils/color';
+import { withAlpha } from '@/shared/theme/color';
 
 export type DeltaBarProps = {
   /** Scarto grezzo. Il segno decide il lato, il valore assoluto la lunghezza. */
@@ -1185,7 +1186,7 @@ import { useAppTheme } from '@/core/theme';
 
 import { mh } from '../i18n/register';
 import type { H2HTeamIdentity } from '../types/domain';
-import { withAlpha } from '../utils/color';
+import { withAlpha } from '@/shared/theme/color';
 import type { H2HSummary, ResultDot, Streak } from '../utils/summary';
 
 import { TeamLogo } from './TeamLogo';
@@ -1748,7 +1749,7 @@ import { useAppTheme } from '@/core/theme';
 
 import { mh } from '../i18n/register';
 import type { EvaluatedCandidate } from '../types/constants';
-import { withAlpha } from '../utils/color';
+import { withAlpha } from '@/shared/theme/color';
 import { formatDelta } from '../utils/format';
 
 import { ConstantIcon } from './ConstantIcon';
@@ -2692,7 +2693,7 @@ import Svg, { Circle } from 'react-native-svg';
 import { useAppTheme } from '@/core/theme';
 
 import { mh } from '../i18n/register';
-import { withAlpha } from '../utils/color';
+import { withAlpha } from '@/shared/theme/color';
 
 export type MinuteRingProps = {
   /** Minuto medio del primo gol. Null quando nessuna sfida coperta ha gol. */
@@ -3186,7 +3187,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useAppTheme } from '@/core/theme';
 
 import { mh } from '../i18n/register';
-import { withAlpha } from '../utils/color';
+import { withAlpha } from '@/shared/theme/color';
 import { formatMonthYear } from '../utils/format';
 import type { RepeatedScoreline } from '../utils/summary';
 

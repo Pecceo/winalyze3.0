@@ -2141,7 +2141,7 @@ In `views/HeadToHeadView.tsx` la nota passata ad `AveragesSection` distingue i d
 ```tsx
 sampleNote={
   constants.suppressed
-    ? viewModel.onlyUpcomingVenue
+    ? viewModel.onlyUpcomingVenue && model.meetings.length >= THRESHOLDS.minMeetings
       ? mh(
           'constants.sampleTooSmallFiltered',
           'Solo {{count}} sfide in casa {{team}}: troppo poche per cercare andamenti. Torna a Tutte per vederli.',
@@ -2156,14 +2156,28 @@ sampleNote={
 }
 ```
 
-`scoped` va aggiunto alla destrutturazione di `viewModel`. Aggiungi a `views.test.tsx`:
+`scoped` va aggiunto alla destrutturazione di `viewModel`; `model` è già la prop non filtrata in scope. **Il secondo termine del gate è essenziale**: senza `model.meetings.length >= THRESHOLDS.minMeetings` la nota direbbe "Torna a Tutte" anche quando "Tutte" è già sotto soglia — `filterByVenue` restituisce sempre un sottoinsieme, quindi "il filtro è attivo" non implica "il filtro ha causato la soppressione". Con due squadre che si sono affrontate 3 volte, tornare a Tutte non mostra nulla di nuovo, e la nota mentirebbe.
+
+Aggiungi a `views.test.tsx` **due** casi — quello felice e il suo opposto:
 
 ```tsx
 it('distingue la mancanza di storia dal filtro appena applicato', () => {
   render(<ClassicHeadToHeadView {...props} />);
   fireEvent.press(screen.getByTestId('headtohead.header.venue.this'));
-  // Con il filtro attivo le sfide scendono a 3, sotto la soglia di 4.
+  // props ha 4 sfide non filtrate (>= soglia): filtrando scendono a 3, quindi
+  // e' davvero il filtro ad aver soppresso le costanti -> nota "Torna a Tutte".
   expect(screen.getByTestId('headtohead.averages.sampleNote')).toHaveTextContent('Torna a Tutte');
+});
+
+it('con una storia gia sotto soglia non promette che tornare a Tutte aiuti', () => {
+  // Solo 2 sfide non filtrate: "Tutte" e' gia' insufficiente. Anche col filtro
+  // attivo la nota deve restare quella generica, non il falso "Torna a Tutte".
+  const scarce = { ...model, meetings: model.meetings.slice(0, 2) };
+  render(<ClassicHeadToHeadView {...props} model={scarce} />);
+  fireEvent.press(screen.getByTestId('headtohead.header.venue.this'));
+  const note = screen.getByTestId('headtohead.averages.sampleNote');
+  expect(note).toHaveTextContent('Servono almeno');
+  expect(note).not.toHaveTextContent('Torna a Tutte');
 });
 ```
 

@@ -78,6 +78,22 @@ describe('<ClassicHeadToHeadView />', () => {
       },
     );
   });
+
+  it('non promette "torna a tutte" quando anche senza filtro le sfide erano già troppo poche', () => {
+    // Anche SENZA filtro ci sono solo 2 sfide, già sotto la soglia di 4: tornare a "Tutte"
+    // non aiuterebbe, quindi il messaggio deve restare quello generico.
+    const scarce = { ...model, meetings: model.meetings.slice(0, 2) };
+    render(<ClassicHeadToHeadView {...props} model={scarce} />);
+    fireEvent.press(screen.getByTestId('headtohead.header.venue.this'));
+    expect(screen.getByTestId('headtohead.averages.sampleNote')).toHaveTextContent(
+      'Servono almeno',
+      { exact: false },
+    );
+    expect(screen.getByTestId('headtohead.averages.sampleNote')).not.toHaveTextContent(
+      'Torna a Tutte',
+      { exact: false },
+    );
+  });
 });
 
 describe('<StatisticsHeadToHeadView />', () => {

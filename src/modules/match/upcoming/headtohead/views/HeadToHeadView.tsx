@@ -88,7 +88,7 @@ export function HeadToHeadView({
         }))}
         sampleNote={
           constants.suppressed
-            ? viewModel.onlyUpcomingVenue
+            ? viewModel.onlyUpcomingVenue && model.meetings.length >= THRESHOLDS.minMeetings
               ? mh(
                   'constants.sampleTooSmallFiltered',
                   'Solo {{count}} sfide in casa {{team}}: troppo poche per cercare andamenti. Torna a Tutte per vederli.',

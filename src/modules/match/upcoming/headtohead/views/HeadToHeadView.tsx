@@ -17,7 +17,7 @@ import { useHeadToHeadViewModel } from '../hooks/useHeadToHeadViewModel';
 import { mh } from '../i18n/register';
 import type { ConstantFamily } from '../types/constants';
 import type { H2HTeamIdentity, HeadToHeadModel } from '../types/domain';
-import { formatAverage } from '../utils/format';
+import { formatAverage, formatDelta } from '../utils/format';
 
 export type HeadToHeadViewProps = {
   model: HeadToHeadModel;
@@ -80,12 +80,17 @@ export function HeadToHeadView({
       <ConstantsSection result={constants} homeTeam={homeTeam} awayTeam={awayTeam} />
 
       <AveragesSection
-        rows={averages.map((row) => ({
-          id: row.id,
-          label: mh(row.labelKey, row.id, { home: homeTeam.name, away: awayTeam.name }),
-          value: formatAverage(row.value, row),
-          baseline: row.baseline === null ? null : formatAverage(row.baseline, row),
-        }))}
+        rows={averages.map((row) => {
+          const deltaValue = row.baseline === null ? null : row.value - row.baseline;
+          return {
+            id: row.id,
+            label: mh(row.labelKey, row.id, { home: homeTeam.name, away: awayTeam.name }),
+            value: formatAverage(row.value, row),
+            baseline: row.baseline === null ? null : formatAverage(row.baseline, row),
+            delta: deltaValue === null ? null : formatDelta(deltaValue, row),
+            deltaValue,
+          };
+        })}
         sampleNote={
           constants.suppressed
             ? viewModel.onlyUpcomingVenue && model.meetings.length >= THRESHOLDS.minMeetings

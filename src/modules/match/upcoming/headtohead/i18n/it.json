@@ -44,7 +44,10 @@
     "sampleTooSmallFiltered": "Solo {{count}} sfide in casa {{team}}: troppo poche per cercare andamenti. Torna a Tutte per vederli."
   },
   "averages": {
-    "title": "Medie a confronto"
+    "title": "Medie a confronto",
+    "colValue": "in questa sfida",
+    "colBaseline": "di solito",
+    "colDelta": "differenza"
   },
   "metrics": {
     "goalsTotal": "Gol totali",

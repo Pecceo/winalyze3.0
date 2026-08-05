@@ -44,7 +44,10 @@
     "sampleTooSmallFiltered": "Only {{count}} meetings with {{team}} at home: too few to look for patterns. Switch back to All to see them."
   },
   "averages": {
-    "title": "Averages compared"
+    "title": "Averages compared",
+    "colValue": "in this fixture",
+    "colBaseline": "normally",
+    "colDelta": "difference"
   },
   "metrics": {
     "goalsTotal": "Total goals",

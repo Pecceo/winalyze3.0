@@ -6,7 +6,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import React from 'react';
 
-import type { H2HMeeting, HeadToHeadModel } from '../types/domain';
+import type { BaselineMatch, H2HMeeting, HeadToHeadModel } from '../types/domain';
 import { ClassicHeadToHeadView } from '../views/ClassicHeadToHeadView';
 import { StatisticsHeadToHeadView } from '../views/StatisticsHeadToHeadView';
 
@@ -123,6 +123,34 @@ describe('formattazione delle medie in base all unità di misura', () => {
     continuity: null,
   });
 
+  const baselineMatch = (
+    scoreHome: number,
+    scoreAway: number,
+    teamWasHome: boolean,
+  ): BaselineMatch => ({
+    fixtureId: 900,
+    date: '2026-05-01T00:00:00Z',
+    teamWasHome,
+    scoreHome,
+    scoreAway,
+    htHome: 0,
+    htAway: 0,
+    stats: null,
+    goals: null,
+  });
+
+  /**
+   * Tasso over 2.5 basso apposta: 1 partita su 4 (totali 1, 1, 1, 4) e' over 2.5, cioe' 25%.
+   * Serve a rendere il tasso di riferimento diverso dal 75% delle sfide dirette, cosi' lo
+   * scarto e' diverso da zero e il segno e' significativo (vedi test sotto).
+   */
+  const lowRateBaseline = (teamWasHome: boolean): BaselineMatch[] => [
+    baselineMatch(0, 1, teamWasHome),
+    baselineMatch(1, 0, teamWasHome),
+    baselineMatch(0, 1, teamWasHome),
+    baselineMatch(2, 2, teamWasHome),
+  ];
+
   // 3 sfide su 4 sono over 2.5 (totali 3, 2, 3, 4): tasso atteso 75%, non 0.75.
   const rateModel: HeadToHeadModel = {
     orientation: { homeTeamId: HOME, awayTeamId: AWAY },
@@ -132,8 +160,8 @@ describe('formattazione delle medie in base all unità di misura', () => {
       rateMeeting(13, 3, 0),
       rateMeeting(14, 4, 0),
     ],
-    homeBaseline: [],
-    awayBaseline: [],
+    homeBaseline: lowRateBaseline(true),
+    awayBaseline: lowRateBaseline(false),
   };
 
   it('mostra una metrica percent come percentuale intera con % e lascia una metrica count invariata', () => {
@@ -152,5 +180,27 @@ describe('formattazione delle medie in base all unità di misura', () => {
     // count: comportamento invariato con toFixed(decimals). Media gol totali (3+2+3+4)/4 = 3.00.
     const countRow = screen.getByTestId('headtohead.average.goals_total');
     expect(within(countRow).getByText('3.00')).toBeTruthy();
+  });
+
+  // Il punto della card 3: lo scarto di una metrica percent deve passare per formatDelta con
+  // l'unita' della metrica, non per formatAverage o per il valore grezzo. Nessun altro test del
+  // modulo lo pinna attraverso la view: format.test.ts prova solo la funzione pura, isolata dal
+  // wiring in HeadToHeadView.tsx; la riga sull'unita' in AveragesSection.test.tsx usa solo
+  // metriche count. Senza questo test una regressione sulla riga di wiring
+  // (es. formatAverage al posto di formatDelta) resterebbe verde ovunque.
+  it('fa passare lo scarto di una metrica percent per formatDelta: punti interi col segno, non proporzione ne percentuale', () => {
+    render(
+      <ClassicHeadToHeadView
+        model={rateModel}
+        homeTeam={{ name: 'Real', logo: null }}
+        awayTeam={{ name: 'Villarreal', logo: null }}
+      />,
+    );
+
+    // Tasso nella sfida 75%, tasso di riferimento nella baseline 25%: scarto atteso +50 punti.
+    const rateRow = screen.getByTestId('headtohead.average.over_2_5_rate');
+    expect(within(rateRow).getByText('+50')).toBeTruthy();
+    expect(within(rateRow).queryByText('+0.50')).toBeNull();
+    expect(within(rateRow).queryByText('50%')).toBeNull();
   });
 });

@@ -4,25 +4,22 @@
 
 import { render, screen } from '@testing-library/react-native';
 import React from 'react';
-import type { ViewStyle } from 'react-native';
 
 import { DeltaBar } from '../components/DeltaBar';
-
-const flat = (style: unknown): ViewStyle[] =>
-  Array.isArray(style) ? style.flatMap(flat) : style ? [style as ViewStyle] : [];
-
-const styleOf = (testID: string): ViewStyle =>
-  Object.assign({}, ...flat(screen.getByTestId(testID).props.style)) as ViewStyle;
+import { styleOf } from '../lib/styleTestUtils';
 
 describe('<DeltaBar />', () => {
   it('riempie a destra dell asse uno scarto positivo', () => {
     render(<DeltaBar delta={0.25} scale={0.5} testID="bar" />);
     expect(screen.getByTestId('bar.half.right').props.children).toBeTruthy();
+    expect(screen.getByTestId('bar.half.left').props.children).toBeFalsy();
     expect(styleOf('bar.fill').width).toBe('50%');
   });
 
   it('riempie a sinistra dell asse uno scarto negativo', () => {
     render(<DeltaBar delta={-0.25} scale={0.5} testID="bar" />);
+    expect(screen.getByTestId('bar.half.left').props.children).toBeTruthy();
+    expect(screen.getByTestId('bar.half.right').props.children).toBeFalsy();
     expect(styleOf('bar.fill').width).toBe('50%');
     // Il ripieno negativo e' ancorato all'asse, cioe' al bordo destro della semibarra.
     expect(styleOf('bar.half.left').alignItems).toBe('flex-end');
@@ -48,6 +45,11 @@ describe('<DeltaBar />', () => {
 
   it('non divide per zero quando il fondo scala e nullo', () => {
     render(<DeltaBar delta={0.25} scale={0} testID="bar" />);
+    expect(styleOf('bar.fill').width).toBe('100%');
+  });
+
+  it('non divide per zero quando il fondo scala e negativo', () => {
+    render(<DeltaBar delta={0.25} scale={-0.1} testID="bar" />);
     expect(styleOf('bar.fill').width).toBe('100%');
   });
 });

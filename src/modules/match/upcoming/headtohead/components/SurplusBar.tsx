@@ -22,7 +22,7 @@ const TRACK_HEIGHT = 10;
 const TICK_OVERHANG = 4;
 
 const clamp01 = (ratio: number): number => Math.min(1, Math.max(0, ratio));
-const pct = (ratio: number): string => `${Math.round(clamp01(ratio) * 100)}%`;
+const pct = (ratio: number): `${number}%` => `${Math.round(clamp01(ratio) * 100)}%` as const;
 
 export function SurplusBar({ value, baseline, testID }: SurplusBarProps) {
   const theme = useAppTheme();
@@ -57,18 +57,15 @@ export function SurplusBar({ value, baseline, testID }: SurplusBarProps) {
     styles.fill,
     {
       backgroundColor: fillColor,
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      left: pct(low) as any,
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      width: pct(high - low) as any,
+      left: pct(low),
+      width: pct(high - low),
     },
   ];
 
   const tickStyle = [
     styles.tick,
     {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      left: pct(baseline) as any,
+      left: pct(baseline),
     },
   ];
 

@@ -37,7 +37,7 @@ export function DeltaBar({ delta, scale, testID }: DeltaBarProps) {
   // scale a zero significa "qualunque scarto e' pieno": senza questa guardia
   // la divisione produrrebbe Infinity o NaN.
   const ratio = scale <= 0 ? 1 : Math.min(1, Math.abs(delta) / scale);
-  const width = `${Math.round(ratio * 100)}%`;
+  const width: `${number}%` = `${Math.round(ratio * 100)}%`;
   const color = delta > 0 ? theme.colors.accent : theme.colors.danger;
 
   const fillStyle =
@@ -47,8 +47,7 @@ export function DeltaBar({ delta, scale, testID }: DeltaBarProps) {
           styles.fill,
           {
             backgroundColor: color,
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            width: width as any,
+            width,
           },
         ];
 

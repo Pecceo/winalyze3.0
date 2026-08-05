@@ -5,15 +5,9 @@
 
 import { render, screen } from '@testing-library/react-native';
 import React from 'react';
-import type { ViewStyle } from 'react-native';
 
 import { SurplusBar } from '../components/SurplusBar';
-
-const flat = (style: unknown): ViewStyle[] =>
-  Array.isArray(style) ? style.flatMap(flat) : style ? [style as ViewStyle] : [];
-
-const styleOf = (testID: string): ViewStyle =>
-  Object.assign({}, ...flat(screen.getByTestId(testID).props.style)) as ViewStyle;
+import { styleOf } from '../lib/styleTestUtils';
 
 describe('<SurplusBar />', () => {
   it('riempie da baseline a valore quando il valore e sopra', () => {

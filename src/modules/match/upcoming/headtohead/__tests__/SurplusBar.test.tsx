@@ -7,7 +7,8 @@ import { render, screen } from '@testing-library/react-native';
 import React from 'react';
 
 import { SurplusBar } from '../components/SurplusBar';
-import { styleOf } from '../lib/styleTestUtils';
+
+import { styleOf } from './styleTestUtils';
 
 describe('<SurplusBar />', () => {
   it('riempie da baseline a valore quando il valore e sopra', () => {

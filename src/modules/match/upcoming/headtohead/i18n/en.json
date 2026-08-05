@@ -15,8 +15,12 @@
     "meetings": "{{count}} meetings",
     "seasons": "{{count}} seasons",
     "venueAll": "All",
-    "venueThis": "This ground",
-    "continuity": "Squad continuity"
+    "venueThis": "{{team}} home only",
+    "continuity": "Squad continuity",
+    "dot": { "win": "W", "draw": "D", "loss": "L" },
+    "wins": "wins",
+    "draws": "draws",
+    "continuityChip": "Squads still current {{value}}%"
   },
   "streaks": {
     "homeWins": "{{team}} have won {{count}} in a row",

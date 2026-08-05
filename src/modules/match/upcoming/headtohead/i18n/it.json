@@ -15,8 +15,12 @@
     "meetings": "{{count}} sfide",
     "seasons": "{{count}} stagioni",
     "venueAll": "Tutte",
-    "venueThis": "Solo qui",
-    "continuity": "Continuità rose"
+    "venueThis": "Solo in casa {{team}}",
+    "continuity": "Continuità rose",
+    "dot": { "win": "V", "draw": "P", "loss": "S" },
+    "wins": "vittorie",
+    "draws": "pari",
+    "continuityChip": "Rose ancora attuali {{value}}%"
   },
   "streaks": {
     "homeWins": "{{team}} viene da {{count}} vittorie di fila",

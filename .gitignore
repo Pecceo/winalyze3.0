@@ -69,3 +69,6 @@ coverage/
 supabase/.temp/
 InternalBytecode.js
 DATABASE AGGIORNATO AL *.txt
+
+# graphify: grafo e cache generati, non versionati
+graphify-out/

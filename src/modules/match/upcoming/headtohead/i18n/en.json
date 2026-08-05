@@ -16,7 +16,6 @@
     "seasons": "{{count}} seasons",
     "venueAll": "All",
     "venueThis": "{{team}} home only",
-    "continuity": "Squad continuity",
     "dot": { "win": "W", "draw": "D", "loss": "L" },
     "wins": "wins",
     "draws": "draws",

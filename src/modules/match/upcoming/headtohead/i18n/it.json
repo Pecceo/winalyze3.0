@@ -16,7 +16,6 @@
     "seasons": "{{count}} stagioni",
     "venueAll": "Tutte",
     "venueThis": "Solo in casa {{team}}",
-    "continuity": "Continuità rose",
     "dot": { "win": "V", "draw": "P", "loss": "S" },
     "wins": "vittorie",
     "draws": "pari",

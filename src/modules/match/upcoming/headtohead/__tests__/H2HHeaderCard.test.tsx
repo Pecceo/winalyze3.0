@@ -5,7 +5,6 @@
 
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import React from 'react';
-import type { ViewStyle } from 'react-native';
 
 import { H2HHeaderCard } from '../components/H2HHeaderCard';
 import type { H2HSummary } from '../utils/summary';

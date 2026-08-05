@@ -178,6 +178,18 @@ export function H2HHeaderCard({
   const metaChips = chips.filter((chip) => !chip.key.startsWith('streak.'));
   const streakChips = chips.filter((chip) => chip.key.startsWith('streak.'));
 
+  // Un solo punto di render per entrambi i gruppi di chip: il testID e' l'unica cosa
+  // che deve differire fra una chip meta e una chip di striscia.
+  const renderChip = (chip: { key: string; text: string; color: string }, testID: string) => (
+    <View
+      key={chip.key}
+      style={[styles.chip, { backgroundColor: withAlpha(chip.color, 0.18) }]}
+      testID={testID}
+    >
+      <Text style={[styles.chipText, { color: chip.color }]}>{chip.text}</Text>
+    </View>
+  );
+
   return (
     <View style={styles.root} testID="headtohead.header">
       <View style={styles.confrontRow}>
@@ -255,30 +267,17 @@ export function H2HHeaderCard({
       </View>
 
       <View style={styles.chipsRow}>
-        {metaChips.map((chip) => (
-          <View
-            key={chip.key}
-            style={[styles.chip, { backgroundColor: withAlpha(chip.color, 0.18) }]}
-            testID={
-              chip.key === 'continuity'
-                ? 'headtohead.header.continuity'
-                : `headtohead.header.chip.${chip.key}`
-            }
-          >
-            <Text style={[styles.chipText, { color: chip.color }]}>{chip.text}</Text>
-          </View>
-        ))}
+        {metaChips.map((chip) =>
+          renderChip(
+            chip,
+            chip.key === 'continuity'
+              ? 'headtohead.header.continuity'
+              : `headtohead.header.chip.${chip.key}`,
+          ),
+        )}
         {streakChips.length > 0 ? (
           <View style={styles.chipsRow} testID="headtohead.header.streaks">
-            {streakChips.map((chip) => (
-              <View
-                key={chip.key}
-                style={[styles.chip, { backgroundColor: withAlpha(chip.color, 0.18) }]}
-                testID={`headtohead.header.${chip.key}`}
-              >
-                <Text style={[styles.chipText, { color: chip.color }]}>{chip.text}</Text>
-              </View>
-            ))}
+            {streakChips.map((chip) => renderChip(chip, `headtohead.header.${chip.key}`))}
           </View>
         ) : null}
       </View>

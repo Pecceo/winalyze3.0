@@ -66,6 +66,18 @@ describe('<ClassicHeadToHeadView />', () => {
     expect(screen.getByTestId('headtohead.averages.sampleNote')).toBeTruthy();
     expect(screen.getByTestId('headtohead.meetings')).toBeTruthy();
   });
+
+  it('distingue la mancanza di storia dal filtro appena applicato', () => {
+    render(<ClassicHeadToHeadView {...props} />);
+    fireEvent.press(screen.getByTestId('headtohead.header.venue.this'));
+    // Con il filtro attivo le sfide scendono a 3, sotto la soglia di 4.
+    expect(screen.getByTestId('headtohead.averages.sampleNote')).toHaveTextContent(
+      'Torna a Tutte',
+      {
+        exact: false,
+      },
+    );
+  });
 });
 
 describe('<StatisticsHeadToHeadView />', () => {

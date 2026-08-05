@@ -33,8 +33,15 @@
     "none": "Nessun andamento abbastanza netto in queste sfide",
     "clearSignal": "Segnale netto",
     "unconfirmed": "Da confermare",
-    "baseline": "forma attuale {{value}}%",
-    "sampleTooSmall": "Servono almeno {{count}} sfide per cercare andamenti ricorrenti"
+    "sampleTooSmall": "Servono almeno {{count}} sfide per cercare andamenti ricorrenti",
+    "explainer": "Quanto spesso succede in questa sfida, contro quanto succede di solito alle due squadre. Conta la differenza.",
+    "heroSentence": "Si è verificato in {{hits}} sfide su {{sample}}",
+    "inThisFixture": "in questa sfida",
+    "pointsOverNorm": "punti sopra la norma",
+    "pointsUnderNorm": "punti sotto la norma",
+    "normally": "{{value}}% di solito",
+    "baselineUnavailable": "Forma recente non disponibile per il confronto",
+    "sampleTooSmallFiltered": "Solo {{count}} sfide in casa {{team}}: troppo poche per cercare andamenti. Torna a Tutte per vederli."
   },
   "averages": {
     "title": "Medie a confronto"

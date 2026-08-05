@@ -201,7 +201,7 @@ const MODULES = {
   'match-upcoming-headtohead': {
     eslint: { args: ['src/modules/match/upcoming/headtohead/**/*.{ts,tsx}'] },
     typecheck: generatedTypecheck(
-      ['src/modules/match/upcoming/headtohead/**/*', 'src/core/i18n/**/*'],
+      ['src/modules/match/upcoming/headtohead/**/*', 'src/core/i18n/**/*', 'src/types/assets.d.ts'],
       {
         exclude: ['src/modules/match/upcoming/headtohead/__tests__/**', 'app/**'],
         compilerOptions: BASE_URL_COMPILER_OPTIONS,

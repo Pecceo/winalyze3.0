@@ -42,7 +42,7 @@ export function HeadToHeadView({
 }: HeadToHeadShellProps) {
   const theme = useAppTheme();
   const viewModel = useHeadToHeadViewModel(model, family);
-  const { constants, summary, averages, rows } = viewModel;
+  const { constants, summary, averages, rows, scoped } = viewModel;
 
   const styles = useMemo(
     () =>
@@ -88,11 +88,17 @@ export function HeadToHeadView({
         }))}
         sampleNote={
           constants.suppressed
-            ? mh(
-                'constants.sampleTooSmall',
-                'Servono almeno {{count}} sfide per cercare andamenti ricorrenti',
-                { count: THRESHOLDS.minMeetings },
-              )
+            ? viewModel.onlyUpcomingVenue
+              ? mh(
+                  'constants.sampleTooSmallFiltered',
+                  'Solo {{count}} sfide in casa {{team}}: troppo poche per cercare andamenti. Torna a Tutte per vederli.',
+                  { count: scoped.meetings.length, team: homeTeam.name },
+                )
+              : mh(
+                  'constants.sampleTooSmall',
+                  'Servono almeno {{count}} sfide per cercare andamenti ricorrenti',
+                  { count: THRESHOLDS.minMeetings },
+                )
             : null
         }
       />

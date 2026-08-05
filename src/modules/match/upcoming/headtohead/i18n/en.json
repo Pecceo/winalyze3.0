@@ -33,8 +33,15 @@
     "none": "No pattern is clear enough across these meetings",
     "clearSignal": "Clear signal",
     "unconfirmed": "Unconfirmed",
-    "baseline": "current form {{value}}%",
-    "sampleTooSmall": "At least {{count}} meetings are needed to look for patterns"
+    "sampleTooSmall": "At least {{count}} meetings are needed to look for patterns",
+    "explainer": "How often this happens in this fixture, against how often it usually happens for both teams. The difference is what counts.",
+    "heroSentence": "Happened in {{hits}} of {{sample}} meetings",
+    "inThisFixture": "in this fixture",
+    "pointsOverNorm": "points above the norm",
+    "pointsUnderNorm": "points below the norm",
+    "normally": "{{value}}% normally",
+    "baselineUnavailable": "Recent form not available for comparison",
+    "sampleTooSmallFiltered": "Only {{count}} meetings with {{team}} at home: too few to look for patterns. Switch back to All to see them."
   },
   "averages": {
     "title": "Averages compared"

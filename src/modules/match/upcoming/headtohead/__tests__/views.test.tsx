@@ -37,7 +37,11 @@ const model: HeadToHeadModel = {
   awayBaseline: [],
 };
 
-const props = { model, homeTeamName: 'Real', awayTeamName: 'Villarreal' };
+const props = {
+  model,
+  homeTeam: { name: 'Real', logo: 'https://cdn/real.png' },
+  awayTeam: { name: 'Villarreal', logo: null },
+};
 
 describe('<ClassicHeadToHeadView />', () => {
   it('mostra intestazione, medie, quando si sblocca e lista sfide', () => {
@@ -106,7 +110,11 @@ describe('formattazione delle medie in base all unità di misura', () => {
 
   it('mostra una metrica percent come percentuale intera con % e lascia una metrica count invariata', () => {
     render(
-      <ClassicHeadToHeadView model={rateModel} homeTeamName="Real" awayTeamName="Villarreal" />,
+      <ClassicHeadToHeadView
+        model={rateModel}
+        homeTeam={{ name: 'Real', logo: null }}
+        awayTeam={{ name: 'Villarreal', logo: null }}
+      />,
     );
 
     // percent: proporzione 0.75 diventa "75%", non "0.75" e non "75.00".

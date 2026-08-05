@@ -9,22 +9,23 @@ import { Pressable, Text, View } from 'react-native';
 import { useAppTheme } from '@/core/theme';
 
 import { mh } from '../i18n/register';
+import type { H2HTeamIdentity } from '../types/domain';
 import type { H2HSummary, ResultDot, Streak } from '../utils/summary';
 
 export type H2HHeaderCardProps = {
   summary: H2HSummary;
   onlyUpcomingVenue: boolean;
   onToggleVenue: (value: boolean) => void;
-  homeTeamName: string;
-  awayTeamName: string;
+  homeTeam: H2HTeamIdentity;
+  awayTeam: H2HTeamIdentity;
 };
 
 export function H2HHeaderCard({
   summary,
   onlyUpcomingVenue,
   onToggleVenue,
-  homeTeamName,
-  awayTeamName,
+  homeTeam,
+  awayTeam,
 }: H2HHeaderCardProps) {
   const theme = useAppTheme();
 
@@ -84,19 +85,19 @@ export function H2HHeaderCard({
   const streakLabel = (streak: Streak): string => {
     if (streak.kind === 'homeWins') {
       return mh('streaks.homeWins', '{{team}} viene da {{count}} vittorie di fila', {
-        team: homeTeamName,
+        team: homeTeam.name,
         count: streak.length,
       });
     }
     if (streak.kind === 'awayWins') {
       return mh('streaks.awayWins', '{{team}} viene da {{count}} vittorie di fila', {
-        team: awayTeamName,
+        team: awayTeam.name,
         count: streak.length,
       });
     }
     if (streak.kind === 'homeUnbeaten') {
       return mh('streaks.homeUnbeaten', '{{team}} non perde da {{count}} sfide', {
-        team: homeTeamName,
+        team: homeTeam.name,
         count: streak.length,
       });
     }
@@ -109,13 +110,13 @@ export function H2HHeaderCard({
     <View style={styles.root} testID="headtohead.header">
       <View style={styles.balanceRow}>
         <Text style={styles.teamName} numberOfLines={1}>
-          {homeTeamName}
+          {homeTeam.name}
         </Text>
         <Text style={styles.balance}>
           {`${balance.homeWins}-${balance.draws}-${balance.awayWins}`}
         </Text>
         <Text style={styles.teamName} numberOfLines={1}>
-          {awayTeamName}
+          {awayTeam.name}
         </Text>
       </View>
 

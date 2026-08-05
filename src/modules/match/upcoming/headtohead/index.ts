@@ -4,6 +4,8 @@
 // Utilizzo: Importare da '@/modules/match/upcoming/headtohead'.
 export { PreMatchHeadToHeadScreen } from './screens/PreMatchHeadToHeadScreen';
 export type { PreMatchHeadToHeadScreenProps } from './screens/PreMatchHeadToHeadScreen';
+export { TeamLogo } from './components/TeamLogo';
+export type { TeamLogoProps } from './components/TeamLogo';
 export { useHeadToHead } from './hooks/useHeadToHead';
 export type { UseHeadToHeadParams, UseHeadToHeadResult } from './hooks/useHeadToHead';
 export { THRESHOLDS } from './constants/thresholds';
@@ -18,6 +20,7 @@ export type {
   H2HMeeting,
   H2HMeetingStats,
   H2HOrientation,
+  H2HTeamIdentity,
   HeadToHeadModel,
 } from './types/domain';
 export type { GoalTimingBand, GoalTimingSummary } from './utils/goalTiming';

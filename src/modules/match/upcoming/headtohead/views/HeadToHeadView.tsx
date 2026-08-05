@@ -16,13 +16,13 @@ import { THRESHOLDS } from '../constants/thresholds';
 import { useHeadToHeadViewModel } from '../hooks/useHeadToHeadViewModel';
 import { mh } from '../i18n/register';
 import type { ConstantFamily } from '../types/constants';
-import type { HeadToHeadModel } from '../types/domain';
+import type { H2HTeamIdentity, HeadToHeadModel } from '../types/domain';
 import { formatAverage } from '../utils/format';
 
 export type HeadToHeadViewProps = {
   model: HeadToHeadModel;
-  homeTeamName: string;
-  awayTeamName: string;
+  homeTeam: H2HTeamIdentity;
+  awayTeam: H2HTeamIdentity;
 };
 
 export type HeadToHeadShellProps = HeadToHeadViewProps & {
@@ -34,8 +34,8 @@ export type HeadToHeadShellProps = HeadToHeadViewProps & {
 
 export function HeadToHeadView({
   model,
-  homeTeamName,
-  awayTeamName,
+  homeTeam,
+  awayTeam,
   family,
   testID,
   extras,
@@ -71,22 +71,18 @@ export function HeadToHeadView({
         summary={summary}
         onlyUpcomingVenue={viewModel.onlyUpcomingVenue}
         onToggleVenue={viewModel.setOnlyUpcomingVenue}
-        homeTeamName={homeTeamName}
-        awayTeamName={awayTeamName}
+        homeTeam={homeTeam}
+        awayTeam={awayTeam}
       />
 
       {constants.suppressed ? meetingsSection : null}
 
-      <ConstantsSection
-        result={constants}
-        homeTeamName={homeTeamName}
-        awayTeamName={awayTeamName}
-      />
+      <ConstantsSection result={constants} homeTeam={homeTeam} awayTeam={awayTeam} />
 
       <AveragesSection
         rows={averages.map((row) => ({
           id: row.id,
-          label: mh(row.labelKey, row.id, { home: homeTeamName, away: awayTeamName }),
+          label: mh(row.labelKey, row.id, { home: homeTeam.name, away: awayTeam.name }),
           value: formatAverage(row.value, row),
           baseline: row.baseline === null ? null : formatAverage(row.baseline, row),
         }))}

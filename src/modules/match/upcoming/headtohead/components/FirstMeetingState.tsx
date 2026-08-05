@@ -9,13 +9,15 @@ import { Text, View } from 'react-native';
 import { useAppTheme } from '@/core/theme';
 
 import { mh } from '../i18n/register';
-import type { HeadToHeadModel } from '../types/domain';
+import type { H2HTeamIdentity, HeadToHeadModel } from '../types/domain';
 import { orientBaselineMatch } from '../utils/baseline';
+
+import { TeamLogo } from './TeamLogo';
 
 export type FirstMeetingStateProps = {
   model: HeadToHeadModel;
-  homeTeamName: string;
-  awayTeamName: string;
+  homeTeam: H2HTeamIdentity;
+  awayTeam: H2HTeamIdentity;
 };
 
 const averageGoals = (values: number[]): string =>
@@ -23,7 +25,7 @@ const averageGoals = (values: number[]): string =>
     ? '—'
     : (values.reduce((acc, value) => acc + value, 0) / values.length).toFixed(2);
 
-export function FirstMeetingState({ model, homeTeamName, awayTeamName }: FirstMeetingStateProps) {
+export function FirstMeetingState({ model, homeTeam, awayTeam }: FirstMeetingStateProps) {
   const theme = useAppTheme();
 
   const styles = useMemo(
@@ -33,12 +35,14 @@ export function FirstMeetingState({ model, homeTeamName, awayTeamName }: FirstMe
         title: { color: theme.colors.textPrimary, marginBottom: theme.spacing.sm },
         subtitle: { color: theme.colors.textSecondary, marginBottom: theme.spacing.lg },
         row: {
+          alignItems: 'center',
           borderBottomColor: theme.colors.border,
           borderBottomWidth: 1,
           flexDirection: 'row',
           justifyContent: 'space-between',
           paddingVertical: theme.spacing.sm,
         },
+        identity: { alignItems: 'center', flexDirection: 'row', gap: theme.spacing.sm },
         label: { color: theme.colors.textSecondary },
         value: { color: theme.colors.textPrimary },
       }) as const,
@@ -61,11 +65,17 @@ export function FirstMeetingState({ model, homeTeamName, awayTeamName }: FirstMe
       </Text>
 
       <View style={styles.row}>
-        <Text style={styles.label}>{homeTeamName}</Text>
+        <View style={styles.identity}>
+          <TeamLogo team={homeTeam} size={24} />
+          <Text style={styles.label}>{homeTeam.name}</Text>
+        </View>
         <Text style={styles.value}>{averageGoals(homeGoals)}</Text>
       </View>
       <View style={styles.row}>
-        <Text style={styles.label}>{awayTeamName}</Text>
+        <View style={styles.identity}>
+          <TeamLogo team={awayTeam} size={24} />
+          <Text style={styles.label}>{awayTeam.name}</Text>
+        </View>
         <Text style={styles.value}>{averageGoals(awayGoals)}</Text>
       </View>
     </View>

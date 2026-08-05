@@ -8,16 +8,12 @@ import React from 'react';
 import type { HeadToHeadViewProps } from './HeadToHeadView';
 import { HeadToHeadView } from './HeadToHeadView';
 
-export function StatisticsHeadToHeadView({
-  model,
-  homeTeamName,
-  awayTeamName,
-}: HeadToHeadViewProps) {
+export function StatisticsHeadToHeadView({ model, homeTeam, awayTeam }: HeadToHeadViewProps) {
   return (
     <HeadToHeadView
       model={model}
-      homeTeamName={homeTeamName}
-      awayTeamName={awayTeamName}
+      homeTeam={homeTeam}
+      awayTeam={awayTeam}
       family="statistics"
       testID="headtohead.view.statistics"
     />

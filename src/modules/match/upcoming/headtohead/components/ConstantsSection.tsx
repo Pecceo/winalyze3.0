@@ -10,16 +10,17 @@ import { useAppTheme } from '@/core/theme';
 
 import { mh } from '../i18n/register';
 import type { ConstantsResult } from '../types/constants';
+import type { H2HTeamIdentity } from '../types/domain';
 
 import { ConstantCard } from './ConstantCard';
 
 export type ConstantsSectionProps = {
   result: ConstantsResult;
-  homeTeamName: string;
-  awayTeamName: string;
+  homeTeam: H2HTeamIdentity;
+  awayTeam: H2HTeamIdentity;
 };
 
-export function ConstantsSection({ result, homeTeamName, awayTeamName }: ConstantsSectionProps) {
+export function ConstantsSection({ result, homeTeam, awayTeam }: ConstantsSectionProps) {
   const theme = useAppTheme();
 
   const styles = useMemo(
@@ -48,8 +49,8 @@ export function ConstantsSection({ result, homeTeamName, awayTeamName }: Constan
             key={candidate.predicateId}
             candidate={candidate}
             label={mh(candidate.labelKey, candidate.predicateId, {
-              home: homeTeamName,
-              away: awayTeamName,
+              home: homeTeam.name,
+              away: awayTeam.name,
             })}
           />
         ))

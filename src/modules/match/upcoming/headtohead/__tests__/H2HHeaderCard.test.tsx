@@ -24,8 +24,8 @@ describe('<H2HHeaderCard />', () => {
         summary={summary}
         onlyUpcomingVenue={false}
         onToggleVenue={jest.fn()}
-        homeTeamName="Real"
-        awayTeamName="Villarreal"
+        homeTeam={{ name: 'Real', logo: null }}
+        awayTeam={{ name: 'Villarreal', logo: null }}
       />,
     );
     expect(screen.getByText('5-1-0')).toBeTruthy();
@@ -37,8 +37,8 @@ describe('<H2HHeaderCard />', () => {
         summary={summary}
         onlyUpcomingVenue={false}
         onToggleVenue={jest.fn()}
-        homeTeamName="Real"
-        awayTeamName="Villarreal"
+        homeTeam={{ name: 'Real', logo: null }}
+        awayTeam={{ name: 'Villarreal', logo: null }}
       />,
     );
     expect(screen.getAllByTestId(/^headtohead\.header\.dot\./)).toHaveLength(6);
@@ -51,8 +51,8 @@ describe('<H2HHeaderCard />', () => {
         summary={summary}
         onlyUpcomingVenue={false}
         onToggleVenue={onToggleVenue}
-        homeTeamName="Real"
-        awayTeamName="Villarreal"
+        homeTeam={{ name: 'Real', logo: null }}
+        awayTeam={{ name: 'Villarreal', logo: null }}
       />,
     );
     fireEvent.press(screen.getByTestId('headtohead.header.venue.this'));
@@ -65,8 +65,8 @@ describe('<H2HHeaderCard />', () => {
         summary={{ ...summary, continuityIndex: null }}
         onlyUpcomingVenue={false}
         onToggleVenue={jest.fn()}
-        homeTeamName="Real"
-        awayTeamName="Villarreal"
+        homeTeam={{ name: 'Real', logo: null }}
+        awayTeam={{ name: 'Villarreal', logo: null }}
       />,
     );
     expect(screen.queryByTestId('headtohead.header.continuity')).toBeNull();
@@ -78,8 +78,8 @@ describe('<H2HHeaderCard />', () => {
         summary={{ ...summary, streaks: [] }}
         onlyUpcomingVenue={false}
         onToggleVenue={jest.fn()}
-        homeTeamName="Real"
-        awayTeamName="Villarreal"
+        homeTeam={{ name: 'Real', logo: null }}
+        awayTeam={{ name: 'Villarreal', logo: null }}
       />,
     );
     expect(screen.queryByTestId('headtohead.header.streaks')).toBeNull();
@@ -99,8 +99,8 @@ describe('<H2HHeaderCard />', () => {
         }}
         onlyUpcomingVenue={false}
         onToggleVenue={jest.fn()}
-        homeTeamName="Real"
-        awayTeamName="Villarreal"
+        homeTeam={{ name: 'Real', logo: null }}
+        awayTeam={{ name: 'Villarreal', logo: null }}
       />,
     );
     expect(screen.getByTestId('headtohead.header.streaks')).toBeTruthy();
@@ -122,8 +122,8 @@ describe('<H2HHeaderCard />', () => {
         }}
         onlyUpcomingVenue={false}
         onToggleVenue={jest.fn()}
-        homeTeamName="Real Madrid"
-        awayTeamName="Villarreal CF"
+        homeTeam={{ name: 'Real Madrid', logo: null }}
+        awayTeam={{ name: 'Villarreal CF', logo: null }}
       />,
     );
     const homeLine = screen.getByTestId('headtohead.header.streak.homeWins');
@@ -140,8 +140,8 @@ describe('<H2HHeaderCard />', () => {
         summary={{ ...summary, streaks: [{ kind: 'homeUnbeaten', length: 7 }] }}
         onlyUpcomingVenue={false}
         onToggleVenue={jest.fn()}
-        homeTeamName="Real"
-        awayTeamName="Villarreal"
+        homeTeam={{ name: 'Real', logo: null }}
+        awayTeam={{ name: 'Villarreal', logo: null }}
       />,
     );
     expect(screen.getByTestId('headtohead.header.streak.homeUnbeaten')).toHaveTextContent('7', {

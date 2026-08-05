@@ -81,3 +81,10 @@ export type HeadToHeadModel = {
   /** Ultime 10 in trasferta della squadra che gioca in trasferta. */
   awayBaseline: BaselineMatch[];
 };
+
+/** Nome e logo di una squadra, per il rendering. Il logo arriva dal DB e può mancare. */
+export type H2HTeamIdentity = {
+  name: string;
+  /** URL. Null o stringa vuota: la vista mostra un ripiego con l'iniziale. */
+  logo: string | null;
+};

@@ -21,15 +21,21 @@ describe('<ConstantsSection />', () => {
     render(
       <ConstantsSection
         result={{ ...empty, suppressed: true }}
-        homeTeamName="Real"
-        awayTeamName="Villarreal"
+        homeTeam={{ name: 'Real', logo: null }}
+        awayTeam={{ name: 'Villarreal', logo: null }}
       />,
     );
     expect(screen.queryByTestId('headtohead.constants')).toBeNull();
   });
 
   it('mostra lo stato senza andamenti netti', () => {
-    render(<ConstantsSection result={empty} homeTeamName="Real" awayTeamName="Villarreal" />);
+    render(
+      <ConstantsSection
+        result={empty}
+        homeTeam={{ name: 'Real', logo: null }}
+        awayTeam={{ name: 'Villarreal', logo: null }}
+      />,
+    );
     expect(screen.getByTestId('headtohead.constants.none')).toBeTruthy();
   });
 
@@ -52,7 +58,13 @@ describe('<ConstantsSection />', () => {
         },
       ],
     };
-    render(<ConstantsSection result={result} homeTeamName="Real" awayTeamName="Villarreal" />);
+    render(
+      <ConstantsSection
+        result={result}
+        homeTeam={{ name: 'Real', logo: null }}
+        awayTeam={{ name: 'Villarreal', logo: null }}
+      />,
+    );
     expect(screen.getByTestId('headtohead.constants.denominator')).toBeTruthy();
     expect(screen.getByTestId('headtohead.constant.home_scores_2plus')).toBeTruthy();
   });

@@ -17,7 +17,7 @@ import { HeadToHeadView } from './HeadToHeadView';
 
 export type { HeadToHeadViewProps } from './HeadToHeadView';
 
-export function ClassicHeadToHeadView({ model, homeTeamName, awayTeamName }: HeadToHeadViewProps) {
+export function ClassicHeadToHeadView({ model, homeTeam, awayTeam }: HeadToHeadViewProps) {
   const theme = useAppTheme();
 
   const styles = useMemo(
@@ -33,13 +33,13 @@ export function ClassicHeadToHeadView({ model, homeTeamName, awayTeamName }: Hea
   return (
     <HeadToHeadView
       model={model}
-      homeTeamName={homeTeamName}
-      awayTeamName={awayTeamName}
+      homeTeam={homeTeam}
+      awayTeam={awayTeam}
       family="classic"
       testID="headtohead.view.classic"
       extras={({ scoped, summary }) => (
         <>
-          <GoalTimingCard summary={computeGoalTiming(scoped)} homeTeamName={homeTeamName} />
+          <GoalTimingCard summary={computeGoalTiming(scoped)} homeTeamName={homeTeam.name} />
 
           {summary.repeatedScorelines.length > 0 ? (
             <View style={styles.section} testID="headtohead.scorelines">

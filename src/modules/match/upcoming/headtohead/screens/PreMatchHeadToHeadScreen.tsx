@@ -17,14 +17,15 @@ import { AppEmptyState } from '@/shared/ui/states';
 import { FirstMeetingState } from '../components/FirstMeetingState';
 import { useHeadToHead } from '../hooks/useHeadToHead';
 import { mh, registerMatchHeadToHeadI18n } from '../i18n/register';
+import type { H2HTeamIdentity } from '../types/domain';
 import { ClassicHeadToHeadView } from '../views/ClassicHeadToHeadView';
 import { StatisticsHeadToHeadView } from '../views/StatisticsHeadToHeadView';
 
 export type PreMatchHeadToHeadScreenProps = {
   homeTeamId: string;
   awayTeamId: string;
-  homeTeam: { name: string; logo: string };
-  awayTeam: { name: string; logo: string };
+  homeTeam: { name: string; logo?: string | null };
+  awayTeam: { name: string; logo?: string | null };
   marketFamily?: MarketFamily;
 };
 
@@ -89,21 +90,20 @@ export function PreMatchHeadToHeadScreen(props: PreMatchHeadToHeadScreenProps) {
     );
   }
 
+  const homeTeam: H2HTeamIdentity = {
+    name: props.homeTeam.name,
+    logo: props.homeTeam.logo ?? null,
+  };
+  const awayTeam: H2HTeamIdentity = {
+    name: props.awayTeam.name,
+    logo: props.awayTeam.logo ?? null,
+  };
+
   if (model.meetings.length === 0) {
-    return (
-      <FirstMeetingState
-        model={model}
-        homeTeamName={props.homeTeam.name}
-        awayTeamName={props.awayTeam.name}
-      />
-    );
+    return <FirstMeetingState model={model} homeTeam={homeTeam} awayTeam={awayTeam} />;
   }
 
-  const viewProps = {
-    model,
-    homeTeamName: props.homeTeam.name,
-    awayTeamName: props.awayTeam.name,
-  };
+  const viewProps = { model, homeTeam, awayTeam };
 
   return (
     <View style={styles.screen} testID="screen.match.headtohead">

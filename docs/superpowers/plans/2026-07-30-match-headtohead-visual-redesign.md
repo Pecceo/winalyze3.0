@@ -690,7 +690,29 @@ Le due barre che curano cards 2 e 3. Si costruiscono e si testano da sole, prima
   - `<SurplusBar value={number} baseline={number} testID={string} />` — `value` e `baseline` sono proporzioni 0..1. Sottonodi con testID `${testID}.fill` e `${testID}.tick`.
   - `<DeltaBar delta={number} scale={number} testID={string} />` — `scale` è il fondo scala: `|delta| >= scale` riempie l'intera semibarra. Sottonodo `${testID}.fill`, assente quando `delta` è 0.
 
-Nei test si leggono le percentuali da `props.style`: RNTL espone lo stile come array, quindi serve un appiattitore. Va scritto in ogni file di test che ne ha bisogno — non in un helper condiviso, perché `utils/**` è vietato a React e un helper in `__tests__/` importato da un altro test è un import relativo che il modulo non ama.
+Nei test si leggono le percentuali da `props.style`: RNTL espone lo stile come array, quindi serve un appiattitore. **Vive in un helper condiviso**, `src/modules/match/upcoming/headtohead/__tests__/styleTestUtils.ts`, importato per percorso relativo da ogni file di test che ne ha bisogno — questo e i sette task successivi.
+
+Una versione precedente di questo piano imponeva di ricopiarlo in ogni file, motivandolo col fatto che un import relativo fra test darebbe fastidio alle regole del modulo. **Quella motivazione era falsa**: [.eslintrc.cjs:238-247](../../../.eslintrc.cjs) disattiva `no-restricted-imports` per tutto `**/__tests__/**`, e nessun override di modulo lo riattiva per `match/upcoming/headtohead`. Ricopiarlo avrebbe prodotto otto copie dello stesso blocco.
+
+L'helper va creato in questo task, con questo contenuto:
+
+```ts
+// File: src/modules/match/upcoming/headtohead/__tests__/styleTestUtils.ts
+// Descrizione: Lettura degli stili applicati da un nodo renderizzato.
+// Responsabilità: Appiattire l'array di stile che RNTL espone e restituirlo come oggetto.
+// Utilizzo: Test che asseriscono geometria, colori o assenza di riempimento.
+
+import { screen } from '@testing-library/react-native';
+import type { ViewStyle } from 'react-native';
+
+/** RNTL espone `props.style` come array annidato: qui diventa una lista piatta. */
+export const flat = (style: unknown): ViewStyle[] =>
+  Array.isArray(style) ? style.flatMap(flat) : style ? [style as ViewStyle] : [];
+
+/** Gli stili effettivamente applicati al nodo, fusi nell'ordine in cui li ha ricevuti. */
+export const styleOf = (testID: string): ViewStyle =>
+  Object.assign({}, ...flat(screen.getByTestId(testID).props.style)) as ViewStyle;
+```
 
 - [ ] **Step 1: Scrivi il test di `SurplusBar`**
 
@@ -708,11 +730,7 @@ import type { ViewStyle } from 'react-native';
 
 import { SurplusBar } from '../components/SurplusBar';
 
-const flat = (style: unknown): ViewStyle[] =>
-  Array.isArray(style) ? style.flatMap(flat) : style ? [style as ViewStyle] : [];
-
-const styleOf = (testID: string): ViewStyle =>
-  Object.assign({}, ...flat(screen.getByTestId(testID).props.style)) as ViewStyle;
+import { styleOf } from './styleTestUtils';
 
 describe('<SurplusBar />', () => {
   it('riempie da baseline a valore quando il valore e sopra', () => {
@@ -864,11 +882,7 @@ import type { ViewStyle } from 'react-native';
 
 import { DeltaBar } from '../components/DeltaBar';
 
-const flat = (style: unknown): ViewStyle[] =>
-  Array.isArray(style) ? style.flatMap(flat) : style ? [style as ViewStyle] : [];
-
-const styleOf = (testID: string): ViewStyle =>
-  Object.assign({}, ...flat(screen.getByTestId(testID).props.style)) as ViewStyle;
+import { styleOf } from './styleTestUtils';
 
 describe('<DeltaBar />', () => {
   it('riempie a destra dell asse uno scarto positivo', () => {
@@ -1052,11 +1066,7 @@ Aggiungi in testa al file l'appiattitore di stile e la fixture identità:
 ```tsx
 import type { ViewStyle } from 'react-native';
 
-const flat = (style: unknown): ViewStyle[] =>
-  Array.isArray(style) ? style.flatMap(flat) : style ? [style as ViewStyle] : [];
-
-const styleOf = (testID: string): ViewStyle =>
-  Object.assign({}, ...flat(screen.getByTestId(testID).props.style)) as ViewStyle;
+import { styleOf } from './styleTestUtils';
 
 const home = { name: 'Real', logo: 'https://cdn/real.png' };
 const away = { name: 'Villarreal', logo: null };
@@ -1513,11 +1523,7 @@ import type { ViewStyle } from 'react-native';
 import { ConstantHeroCard } from '../components/ConstantHeroCard';
 import type { EvaluatedCandidate } from '../types/constants';
 
-const flat = (style: unknown): ViewStyle[] =>
-  Array.isArray(style) ? style.flatMap(flat) : style ? [style as ViewStyle] : [];
-
-const styleOf = (testID: string): ViewStyle =>
-  Object.assign({}, ...flat(screen.getByTestId(testID).props.style)) as ViewStyle;
+import { styleOf } from './styleTestUtils';
 
 const candidate = (overrides: Partial<EvaluatedCandidate> = {}): EvaluatedCandidate => ({
   predicateId: 'btts',
@@ -2291,10 +2297,7 @@ it('rende la barra divergente per le righe con scarto', () => {
 // e non esiste un fondo scala assoluto sensato. Lo scarto piu' grande riempie tutto.
 it('scala le barre sullo scarto piu grande fra le righe', () => {
   render(<AveragesSection rows={rows} />);
-  const widthOf = (id: string) => {
-    const style = screen.getByTestId(`headtohead.average.delta.${id}.fill`).props.style;
-    return (Array.isArray(style) ? Object.assign({}, ...style.flat()) : style).width;
-  };
+  const widthOf = (id: string) => styleOf(`headtohead.average.delta.${id}.fill`).width;
   // |−1.3| e' il massimo: riempie tutto. |+0.80| e' circa il 62%.
   expect(widthOf('corners_total')).toBe('100%');
   expect(widthOf('goals_total')).toBe('62%');
@@ -2320,8 +2323,7 @@ it('legge la riga per intero all accessibilita', () => {
 
 it('non riempie il contenitore', () => {
   render(<AveragesSection rows={rows} />);
-  const style = screen.getByTestId('headtohead.averages.table').props.style;
-  const fill = (Array.isArray(style) ? Object.assign({}, ...style.flat()) : style).backgroundColor;
+  const fill = styleOf('headtohead.averages.table').backgroundColor;
   expect(fill === undefined || fill === 'rgba(0,0,0,0)').toBe(true);
 });
 ```
@@ -3112,10 +3114,6 @@ describe('<RepeatedScorelinesCard />', () => {
 
   it('accenta la pillola piu frequente', () => {
     render(<RepeatedScorelinesCard entries={entries} />);
-    const styleOf = (id: string) => {
-      const style = screen.getByTestId(id).props.style;
-      return Array.isArray(style) ? Object.assign({}, ...style.flat()) : style;
-    };
     expect(styleOf('headtohead.scoreline.2-1').borderColor).not.toBe(
       styleOf('headtohead.scoreline.1-1').borderColor,
     );
@@ -3139,9 +3137,7 @@ describe('<RepeatedScorelinesCard />', () => {
 
   it('non riempie le pillole', () => {
     render(<RepeatedScorelinesCard entries={entries} />);
-    const style = screen.getByTestId('headtohead.scoreline.2-1').props.style;
-    const fill = (Array.isArray(style) ? Object.assign({}, ...style.flat()) : style)
-      .backgroundColor;
+    const fill = styleOf('headtohead.scoreline.2-1').backgroundColor;
     expect(fill === undefined || fill === 'rgba(0,0,0,0)').toBe(true);
   });
 });
@@ -3428,8 +3424,7 @@ it('nella famiglia statistiche etichetta i numeri invece di allinearli nudi', ()
 
 it('non riempie la riga', () => {
   renderRow();
-  const style = screen.getByTestId('headtohead.meeting.1').props.style;
-  const fill = (Array.isArray(style) ? Object.assign({}, ...style.flat()) : style).backgroundColor;
+  const fill = styleOf('headtohead.meeting.1').backgroundColor;
   expect(fill === undefined || fill === 'rgba(0,0,0,0)').toBe(true);
 });
 ```
@@ -3749,11 +3744,9 @@ const props = {
   awayTeam: { name: 'Villarreal', logo: null },
 };
 
-const flat = (style: unknown): ViewStyle[] =>
-  Array.isArray(style) ? style.flatMap(flat) : style ? [style as ViewStyle] : [];
+import { styleOf } from './styleTestUtils';
 
-const fillOf = (testID: string): unknown =>
-  Object.assign({}, ...flat(screen.getByTestId(testID).props.style)).backgroundColor;
+const fillOf = (testID: string): unknown => styleOf(testID).backgroundColor;
 
 const isTransparent = (fill: unknown): boolean => fill === undefined || fill === 'rgba(0,0,0,0)';
 

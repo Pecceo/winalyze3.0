@@ -18,7 +18,9 @@ Valgono per ogni task. Copiati dalla spec [2026-07-30-match-headtohead-visual-re
 - **Palette semantica**, unica in tutto il modulo: esito pro-casa → `theme.colors.success`; esito pro-ospite → `theme.colors.danger`; pareggio/neutro → `theme.colors.textMuted`; scarto positivo → `theme.colors.accent`; scarto negativo → `theme.colors.danger`; dato descrittivo → `theme.colors.info`.
 - **Zero letterali colore e zero stili inline letterali.** `react-native/no-color-literals`, `no-inline-styles` e `no-unused-styles` sono `error` a livello di repo ([.eslintrc.cjs:70-72](../../../.eslintrc.cjs)), spenti solo dentro `__tests__`. `style={[styles.fill, { width: computed }]}` è lecito: la regola flagga i valori letterali, non quelli calcolati.
 - **`withAlpha` vive in `src/shared/theme/color.ts`**, non nel modulo. Il Task 1 lo aveva creato in `utils/color.ts`; la review ha fatto emergere che nel repo esistono **36 definizioni di `withAlpha` in 15 varianti diverse**, e l'utente ha deciso di mettere quella canonica in `shared` e farla consumare **solo** dal testa a testa. L'import è `import { withAlpha } from '@/shared/theme/color';` e appartiene al **gruppo `@/`**, subito dopo `@/core/theme` — non al gruppo degli import relativi, altrimenti `import/order` fallisce. Le altre 35 copie del repo non si toccano: unificarle cambierebbe il colore renderizzato fuori da questo lavoro ed è tracciato a parte.
-- **`StyleSheet.create` obbligatorio** in ogni componente nuovo o riscritto, dentro `useMemo`. Il modulo oggi usa un oggetto letterale `as const`, che disattiva `no-unused-styles`: passando a `StyleSheet.create` quella regola diventa portante e intercetta da sola la classe di bug "stile preparato, elemento mai renderizzato".
+- **`StyleSheet.create` obbligatorio** in ogni componente nuovo o riscritto, **senza `useMemo`**, nella forma `const styles = StyleSheet.create({ ... });` dentro il corpo del componente. Il modulo oggi usa un oggetto letterale `as const`, che disattiva `no-unused-styles`: passando a `StyleSheet.create` quella regola diventa portante e intercetta da sola la classe di bug "stile preparato, elemento mai renderizzato".
+  **Il `useMemo` va evitato perché rompe la regola.** `getStyleSheetName` in [eslint-plugin-react-native/lib/util/stylesheet.js:125-129](../../../node_modules/eslint-plugin-react-native/lib/util/stylesheet.js) risolve il nome della stylesheet leggendo `node.parent.id.name`. Con `useMemo(() => StyleSheet.create({...}))` il genitore del `create` è una arrow function a corpo conciso, che non ha `.id`: la stylesheet viene registrata sotto la chiave letterale `undefined`, nessun `styles.x` nel JSX può corrisponderle, e **ogni** proprietà viene segnalata come inutilizzata. Misurato sul campo nel Task 2: tre falsi positivi su tre stili tutti realmente usati.
+  I file del repo che sembrano usare quella forma senza problemi (`homepage/home/components/LeagueCard.tsx`) passano solo perché sono avvolti in `memo()`, che fa **saltare** il controllo invece di superarlo; altri hanno un `eslint-disable` esplicito. La forma nuda è già una convenzione del repo, per esempio [auth/components/AuthTextField.tsx](../../../src/modules/auth/components/AuthTextField.tsx), ed è l'unica in cui la regola valida davvero il file. Ricreare la stylesheet a ogni render è il costo accettato in cambio del controllo.
 - **Token disponibili.** Colori: `background surface surfaceElevated surfaceAlt card textPrimary textSecondary textMuted accent accentSoft accentContrast matchBrand border borderStrong divider danger warning success info white black transparent`. **Non esiste `surfaceMuted`.** `spacing`: xs 4, sm 8, md 12, lg 16, xl 20, xxl 24. `radius`: xs 8, sm 12, md 16, lg 20, xl 28, pill 999. `fontSizes`: xs 12, sm 14, md 16, lg 18, xl 22, `2xl` 26, display 32. `fonts`: regular, medium, semibold, bold.
 - **Sotto 12px non esiste un token.** Per il testo minuscolo usare `Math.max(9, theme.fontSizes.xs - N)`, come fa [MatchItem.tsx:128](../../../src/modules/team/matches/components/MatchItem.tsx).
 - **Ogni numero a schermo** passa da `Math.round` o `toFixed`. Percentuali intere. Scarti sempre col segno esplicito, `+` compreso.
@@ -486,25 +488,21 @@ export type TeamLogoProps = {
 export function TeamLogo({ team, size, testID }: TeamLogoProps) {
   const theme = useAppTheme();
 
-  const styles = useMemo(
-    () =>
-      StyleSheet.create({
-        box: {
-          alignItems: 'center',
-          borderRadius: theme.radius.sm,
-          height: size,
-          justifyContent: 'center',
-          width: size,
-        },
-        fallback: { backgroundColor: withAlpha(theme.colors.white, 0.08) },
-        initial: {
-          color: theme.colors.textSecondary,
-          fontFamily: theme.fonts.bold,
-          fontSize: Math.max(11, Math.round(size * 0.42)),
-        },
-      }),
-    [theme, size],
-  );
+  const styles = StyleSheet.create({
+    box: {
+      alignItems: 'center',
+      borderRadius: theme.radius.sm,
+      height: size,
+      justifyContent: 'center',
+      width: size,
+    },
+    fallback: { backgroundColor: withAlpha(theme.colors.white, 0.08) },
+    initial: {
+      color: theme.colors.textSecondary,
+      fontFamily: theme.fonts.bold,
+      fontSize: Math.max(11, Math.round(size * 0.42)),
+    },
+  });
 
   const hasLogo = team.logo !== null && team.logo.length > 0;
 
@@ -802,31 +800,27 @@ const pct = (ratio: number): string => `${Math.round(clamp01(ratio) * 100)}%`;
 export function SurplusBar({ value, baseline, testID }: SurplusBarProps) {
   const theme = useAppTheme();
 
-  const styles = useMemo(
-    () =>
-      StyleSheet.create({
-        // Nessun overflow hidden: la tacca sporge sopra e sotto la traccia di proposito.
-        track: {
-          backgroundColor: withAlpha(theme.colors.white, 0.08),
-          borderRadius: TRACK_HEIGHT / 2,
-          height: TRACK_HEIGHT,
-        },
-        fill: {
-          borderRadius: TRACK_HEIGHT / 2,
-          bottom: 0,
-          position: 'absolute',
-          top: 0,
-        },
-        tick: {
-          backgroundColor: theme.colors.white,
-          bottom: -TICK_OVERHANG,
-          position: 'absolute',
-          top: -TICK_OVERHANG,
-          width: 2,
-        },
-      }),
-    [theme],
-  );
+  const styles = StyleSheet.create({
+    // Nessun overflow hidden: la tacca sporge sopra e sotto la traccia di proposito.
+    track: {
+      backgroundColor: withAlpha(theme.colors.white, 0.08),
+      borderRadius: TRACK_HEIGHT / 2,
+      height: TRACK_HEIGHT,
+    },
+    fill: {
+      borderRadius: TRACK_HEIGHT / 2,
+      bottom: 0,
+      position: 'absolute',
+      top: 0,
+    },
+    tick: {
+      backgroundColor: theme.colors.white,
+      bottom: -TICK_OVERHANG,
+      position: 'absolute',
+      top: -TICK_OVERHANG,
+      width: 2,
+    },
+  });
 
   const low = Math.min(clamp01(value), clamp01(baseline));
   const high = Math.max(clamp01(value), clamp01(baseline));
@@ -951,21 +945,17 @@ const BAR_HEIGHT = 6;
 export function DeltaBar({ delta, scale, testID }: DeltaBarProps) {
   const theme = useAppTheme();
 
-  const styles = useMemo(
-    () =>
-      StyleSheet.create({
-        root: { alignItems: 'center', flexDirection: 'row' },
-        axis: {
-          backgroundColor: withAlpha(theme.colors.white, 0.28),
-          height: BAR_HEIGHT + 2,
-          width: 1,
-        },
-        fill: { borderRadius: BAR_HEIGHT / 2, height: BAR_HEIGHT },
-        halfLeft: { alignItems: 'flex-end', flex: 1 },
-        halfRight: { alignItems: 'flex-start', flex: 1 },
-      }),
-    [theme],
-  );
+  const styles = StyleSheet.create({
+    root: { alignItems: 'center', flexDirection: 'row' },
+    axis: {
+      backgroundColor: withAlpha(theme.colors.white, 0.28),
+      height: BAR_HEIGHT + 2,
+      width: 1,
+    },
+    fill: { borderRadius: BAR_HEIGHT / 2, height: BAR_HEIGHT },
+    halfLeft: { alignItems: 'flex-end', flex: 1 },
+    halfRight: { alignItems: 'flex-start', flex: 1 },
+  });
 
   // scale a zero significa "qualunque scarto e' pieno": senza questa guardia
   // la divisione produrrebbe Infinity o NaN.
@@ -1691,7 +1681,7 @@ export type ConstantIconProps = {
 };
 
 export function ConstantIcon({ predicateId, size, testID }: ConstantIconProps) {
-  const styles = useMemo(() => StyleSheet.create({ icon: { height: size, width: size } }), [size]);
+  const styles = StyleSheet.create({ icon: { height: size, width: size } });
 
   const source = ICONS[predicateId];
   if (source === undefined) return null;
@@ -1724,7 +1714,7 @@ const METRIC_ICONS: Record<string, number> = {
 export type MetricIconProps = { metricId: string; size: number; testID?: string };
 
 export function MetricIcon({ metricId, size, testID }: MetricIconProps) {
-  const styles = useMemo(() => StyleSheet.create({ icon: { height: size, width: size } }), [size]);
+  const styles = StyleSheet.create({ icon: { height: size, width: size } });
   const source = METRIC_ICONS[metricId];
   if (source === undefined) return null;
   return <Image source={source} style={styles.icon} contentFit="contain" testID={testID} />;
@@ -1770,65 +1760,61 @@ export function ConstantHeroCard({ candidate, label }: ConstantHeroCardProps) {
   const { baselineRate, delta } = candidate;
   const positive = delta !== null && delta >= 0;
 
-  const styles = useMemo(
-    () =>
-      StyleSheet.create({
-        root: {
-          backgroundColor: theme.colors.transparent,
-          borderColor: withAlpha(theme.colors.accent, 0.35),
-          borderRadius: theme.radius.md,
-          borderWidth: 1,
-          marginBottom: theme.spacing.sm,
-          padding: theme.spacing.md,
-        },
-        headRow: {
-          alignItems: 'center',
-          flexDirection: 'row',
-          gap: theme.spacing.sm,
-          marginBottom: theme.spacing.sm,
-        },
-        label: { color: theme.colors.textPrimary, flex: 1, fontSize: theme.fontSizes.sm },
-        badge: {
-          borderRadius: theme.radius.pill,
-          paddingHorizontal: theme.spacing.sm,
-          paddingVertical: 3,
-        },
-        badgeText: { fontSize: Math.max(9, theme.fontSizes.xs - 2) },
-        sentence: {
-          color: theme.colors.textSecondary,
-          fontSize: theme.fontSizes.xs,
-          marginBottom: theme.spacing.md,
-        },
-        scaleRow: {
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          marginBottom: theme.spacing.md,
-          marginTop: theme.spacing.sm,
-        },
-        scaleEdge: {
-          color: theme.colors.textMuted,
-          fontSize: Math.max(10, theme.fontSizes.xs - 1),
-        },
-        scaleTick: {
-          color: theme.colors.textPrimary,
-          fontSize: Math.max(10, theme.fontSizes.xs - 1),
-        },
-        figures: { flexDirection: 'row', gap: theme.spacing.xl },
-        figureValue: { fontFamily: theme.fonts.bold, fontSize: theme.fontSizes.lg },
-        figureLabel: {
-          color: theme.colors.textMuted,
-          fontSize: Math.max(9, theme.fontSizes.xs - 2),
-        },
-        note: { color: theme.colors.textMuted, fontSize: theme.fontSizes.xs },
-        plainTrack: {
-          backgroundColor: withAlpha(theme.colors.white, 0.08),
-          borderRadius: 5,
-          height: 10,
-        },
-        plainFill: { backgroundColor: theme.colors.info, borderRadius: 5, height: '100%' },
-      }),
-    [theme],
-  );
+  const styles = StyleSheet.create({
+    root: {
+      backgroundColor: theme.colors.transparent,
+      borderColor: withAlpha(theme.colors.accent, 0.35),
+      borderRadius: theme.radius.md,
+      borderWidth: 1,
+      marginBottom: theme.spacing.sm,
+      padding: theme.spacing.md,
+    },
+    headRow: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      gap: theme.spacing.sm,
+      marginBottom: theme.spacing.sm,
+    },
+    label: { color: theme.colors.textPrimary, flex: 1, fontSize: theme.fontSizes.sm },
+    badge: {
+      borderRadius: theme.radius.pill,
+      paddingHorizontal: theme.spacing.sm,
+      paddingVertical: 3,
+    },
+    badgeText: { fontSize: Math.max(9, theme.fontSizes.xs - 2) },
+    sentence: {
+      color: theme.colors.textSecondary,
+      fontSize: theme.fontSizes.xs,
+      marginBottom: theme.spacing.md,
+    },
+    scaleRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      marginBottom: theme.spacing.md,
+      marginTop: theme.spacing.sm,
+    },
+    scaleEdge: {
+      color: theme.colors.textMuted,
+      fontSize: Math.max(10, theme.fontSizes.xs - 1),
+    },
+    scaleTick: {
+      color: theme.colors.textPrimary,
+      fontSize: Math.max(10, theme.fontSizes.xs - 1),
+    },
+    figures: { flexDirection: 'row', gap: theme.spacing.xl },
+    figureValue: { fontFamily: theme.fonts.bold, fontSize: theme.fontSizes.lg },
+    figureLabel: {
+      color: theme.colors.textMuted,
+      fontSize: Math.max(9, theme.fontSizes.xs - 2),
+    },
+    note: { color: theme.colors.textMuted, fontSize: theme.fontSizes.xs },
+    plainTrack: {
+      backgroundColor: withAlpha(theme.colors.white, 0.08),
+      borderRadius: 5,
+      height: 10,
+    },
+    plainFill: { backgroundColor: theme.colors.info, borderRadius: 5, height: '100%' },
+  });
 
   const badgeColor = candidate.label === 'clearSignal' ? theme.colors.accent : theme.colors.warning;
   const deltaColor = positive ? theme.colors.accent : theme.colors.danger;
@@ -2036,23 +2022,19 @@ export function ConstantDeltaRow({ candidate, label }: ConstantDeltaRowProps) {
   const fraction = `${candidate.hits}/${candidate.sample}`;
   const deltaText = delta === null ? null : formatDelta(delta, POINTS);
 
-  const styles = useMemo(
-    () =>
-      StyleSheet.create({
-        root: {
-          alignItems: 'center',
-          flexDirection: 'row',
-          gap: theme.spacing.sm,
-          paddingVertical: theme.spacing.sm,
-        },
-        labelWrap: { alignItems: 'center', flex: 1, flexDirection: 'row', gap: theme.spacing.xs },
-        label: { color: theme.colors.textPrimary, flexShrink: 1, fontSize: theme.fontSizes.xs },
-        fraction: { color: theme.colors.textMuted, fontSize: theme.fontSizes.xs },
-        barWrap: { width: BAR_WIDTH },
-        delta: { fontSize: theme.fontSizes.xs, textAlign: 'right', width: 36 },
-      }),
-    [theme],
-  );
+  const styles = StyleSheet.create({
+    root: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      gap: theme.spacing.sm,
+      paddingVertical: theme.spacing.sm,
+    },
+    labelWrap: { alignItems: 'center', flex: 1, flexDirection: 'row', gap: theme.spacing.xs },
+    label: { color: theme.colors.textPrimary, flexShrink: 1, fontSize: theme.fontSizes.xs },
+    fraction: { color: theme.colors.textMuted, fontSize: theme.fontSizes.xs },
+    barWrap: { width: BAR_WIDTH },
+    delta: { fontSize: theme.fontSizes.xs, textAlign: 'right', width: 36 },
+  });
 
   return (
     <View
@@ -2399,81 +2381,77 @@ const BAR_WIDTH = 34;
 export function AveragesSection({ rows, sampleNote = null }: AveragesSectionProps) {
   const theme = useAppTheme();
 
-  const styles = useMemo(
-    () =>
-      StyleSheet.create({
-        root: { marginBottom: theme.spacing.lg },
-        title: {
-          color: theme.colors.textPrimary,
-          fontFamily: theme.fonts.semibold,
-          marginBottom: theme.spacing.sm,
-        },
-        table: {
-          backgroundColor: theme.colors.transparent,
-          borderColor: theme.colors.border,
-          borderRadius: theme.radius.md,
-          borderWidth: 1,
-          paddingHorizontal: theme.spacing.md,
-        },
-        headRow: {
-          alignItems: 'center',
-          borderBottomColor: theme.colors.border,
-          borderBottomWidth: 1,
-          flexDirection: 'row',
-          gap: theme.spacing.sm,
-          paddingVertical: theme.spacing.sm,
-        },
-        headSpacer: { flex: 1 },
-        headCell: {
-          color: theme.colors.textMuted,
-          fontSize: Math.max(9, theme.fontSizes.xs - 2),
-          textAlign: 'right',
-          width: VALUE_WIDTH,
-        },
-        headCellDelta: {
-          color: theme.colors.textMuted,
-          fontSize: Math.max(9, theme.fontSizes.xs - 2),
-          textAlign: 'right',
-          width: DELTA_WIDTH,
-        },
-        row: {
-          alignItems: 'center',
-          borderBottomColor: theme.colors.border,
-          flexDirection: 'row',
-          gap: theme.spacing.sm,
-          paddingVertical: theme.spacing.sm,
-        },
-        rowDivider: { borderBottomWidth: 1 },
-        label: { color: theme.colors.textSecondary, flex: 1, fontSize: theme.fontSizes.xs },
-        value: {
-          color: theme.colors.textPrimary,
-          fontSize: theme.fontSizes.sm,
-          textAlign: 'right',
-          width: VALUE_WIDTH,
-        },
-        baseline: {
-          color: theme.colors.textMuted,
-          fontSize: theme.fontSizes.xs,
-          textAlign: 'right',
-          width: VALUE_WIDTH,
-        },
-        deltaCell: {
-          alignItems: 'center',
-          flexDirection: 'row',
-          gap: theme.spacing.xs,
-          justifyContent: 'flex-end',
-          width: DELTA_WIDTH,
-        },
-        barWrap: { width: BAR_WIDTH },
-        delta: { fontSize: theme.fontSizes.xs, textAlign: 'right', width: 34 },
-        note: {
-          color: theme.colors.textMuted,
-          fontSize: theme.fontSizes.xs,
-          marginTop: theme.spacing.sm,
-        },
-      }),
-    [theme],
-  );
+  const styles = StyleSheet.create({
+    root: { marginBottom: theme.spacing.lg },
+    title: {
+      color: theme.colors.textPrimary,
+      fontFamily: theme.fonts.semibold,
+      marginBottom: theme.spacing.sm,
+    },
+    table: {
+      backgroundColor: theme.colors.transparent,
+      borderColor: theme.colors.border,
+      borderRadius: theme.radius.md,
+      borderWidth: 1,
+      paddingHorizontal: theme.spacing.md,
+    },
+    headRow: {
+      alignItems: 'center',
+      borderBottomColor: theme.colors.border,
+      borderBottomWidth: 1,
+      flexDirection: 'row',
+      gap: theme.spacing.sm,
+      paddingVertical: theme.spacing.sm,
+    },
+    headSpacer: { flex: 1 },
+    headCell: {
+      color: theme.colors.textMuted,
+      fontSize: Math.max(9, theme.fontSizes.xs - 2),
+      textAlign: 'right',
+      width: VALUE_WIDTH,
+    },
+    headCellDelta: {
+      color: theme.colors.textMuted,
+      fontSize: Math.max(9, theme.fontSizes.xs - 2),
+      textAlign: 'right',
+      width: DELTA_WIDTH,
+    },
+    row: {
+      alignItems: 'center',
+      borderBottomColor: theme.colors.border,
+      flexDirection: 'row',
+      gap: theme.spacing.sm,
+      paddingVertical: theme.spacing.sm,
+    },
+    rowDivider: { borderBottomWidth: 1 },
+    label: { color: theme.colors.textSecondary, flex: 1, fontSize: theme.fontSizes.xs },
+    value: {
+      color: theme.colors.textPrimary,
+      fontSize: theme.fontSizes.sm,
+      textAlign: 'right',
+      width: VALUE_WIDTH,
+    },
+    baseline: {
+      color: theme.colors.textMuted,
+      fontSize: theme.fontSizes.xs,
+      textAlign: 'right',
+      width: VALUE_WIDTH,
+    },
+    deltaCell: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      gap: theme.spacing.xs,
+      justifyContent: 'flex-end',
+      width: DELTA_WIDTH,
+    },
+    barWrap: { width: BAR_WIDTH },
+    delta: { fontSize: theme.fontSizes.xs, textAlign: 'right', width: 34 },
+    note: {
+      color: theme.colors.textMuted,
+      fontSize: theme.fontSizes.xs,
+      marginTop: theme.spacing.sm,
+    },
+  });
 
   if (rows.length === 0) return null;
 
@@ -2713,20 +2691,16 @@ export function MinuteRing({ minute, testID }: MinuteRingProps) {
   const filled =
     minute === null ? 0 : Math.min(1, Math.max(0, minute / FULL_MINUTES)) * circumference;
 
-  const styles = useMemo(
-    () =>
-      StyleSheet.create({
-        root: { alignItems: 'center', height: SIZE, justifyContent: 'center', width: SIZE },
-        centre: { alignItems: 'center', position: 'absolute' },
-        value: {
-          color: theme.colors.info,
-          fontFamily: theme.fonts.bold,
-          fontSize: theme.fontSizes.md,
-        },
-        label: { color: theme.colors.textMuted, fontSize: Math.max(9, theme.fontSizes.xs - 3) },
-      }),
-    [theme],
-  );
+  const styles = StyleSheet.create({
+    root: { alignItems: 'center', height: SIZE, justifyContent: 'center', width: SIZE },
+    centre: { alignItems: 'center', position: 'absolute' },
+    value: {
+      color: theme.colors.info,
+      fontFamily: theme.fonts.bold,
+      fontSize: theme.fontSizes.md,
+    },
+    label: { color: theme.colors.textMuted, fontSize: Math.max(9, theme.fontSizes.xs - 3) },
+  });
 
   return (
     <View
@@ -3202,41 +3176,37 @@ const DISPLAY_CAP = 3;
 export function RepeatedScorelinesCard({ entries }: RepeatedScorelinesCardProps) {
   const theme = useAppTheme();
 
-  const styles = useMemo(
-    () =>
-      StyleSheet.create({
-        root: { marginBottom: theme.spacing.lg },
-        title: {
-          color: theme.colors.textPrimary,
-          fontFamily: theme.fonts.semibold,
-          marginBottom: theme.spacing.sm,
-        },
-        row: { flexDirection: 'row', gap: theme.spacing.sm },
-        pill: {
-          alignItems: 'center',
-          backgroundColor: theme.colors.transparent,
-          borderRadius: theme.radius.md,
-          borderWidth: 1,
-          flex: 1,
-          padding: theme.spacing.sm,
-        },
-        score: { fontFamily: theme.fonts.bold, fontSize: theme.fontSizes['2xl'] },
-        chip: {
-          borderRadius: theme.radius.pill,
-          marginBottom: theme.spacing.xs,
-          marginTop: 2,
-          paddingHorizontal: theme.spacing.sm,
-          paddingVertical: 2,
-        },
-        chipText: { fontSize: Math.max(10, theme.fontSizes.xs - 1) },
-        dates: {
-          color: theme.colors.textMuted,
-          fontSize: Math.max(9, theme.fontSizes.xs - 2),
-          textAlign: 'center',
-        },
-      }),
-    [theme],
-  );
+  const styles = StyleSheet.create({
+    root: { marginBottom: theme.spacing.lg },
+    title: {
+      color: theme.colors.textPrimary,
+      fontFamily: theme.fonts.semibold,
+      marginBottom: theme.spacing.sm,
+    },
+    row: { flexDirection: 'row', gap: theme.spacing.sm },
+    pill: {
+      alignItems: 'center',
+      backgroundColor: theme.colors.transparent,
+      borderRadius: theme.radius.md,
+      borderWidth: 1,
+      flex: 1,
+      padding: theme.spacing.sm,
+    },
+    score: { fontFamily: theme.fonts.bold, fontSize: theme.fontSizes['2xl'] },
+    chip: {
+      borderRadius: theme.radius.pill,
+      marginBottom: theme.spacing.xs,
+      marginTop: 2,
+      paddingHorizontal: theme.spacing.sm,
+      paddingVertical: 2,
+    },
+    chipText: { fontSize: Math.max(10, theme.fontSizes.xs - 1) },
+    dates: {
+      color: theme.colors.textMuted,
+      fontSize: Math.max(9, theme.fontSizes.xs - 2),
+      textAlign: 'center',
+    },
+  });
 
   if (entries.length === 0) return null;
 

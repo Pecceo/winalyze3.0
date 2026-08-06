@@ -69,8 +69,11 @@
   "timing": {
     "title": "Quando si sblocca",
     "firstGoal": "primo gol in media",
-    "opener": "sblocca",
-    "goallessHalfTime": "0-0 all'intervallo",
+    "openerBar": "chi sblocca",
+    "halvesBar": "gol per tempo",
+    "firstHalf": "1º tempo",
+    "secondHalf": "2º tempo",
+    "goallessChip": "0-0 all'intervallo {{count}}/{{sample}}",
     "halves": "{{first}} gol nel primo tempo, {{second}} nel secondo",
     "coverage": "calcolato su {{covered}} sfide su {{total}}"
   },

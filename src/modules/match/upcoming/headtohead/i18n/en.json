@@ -69,8 +69,11 @@
   "timing": {
     "title": "When it opens up",
     "firstGoal": "average first goal",
-    "opener": "opens the scoring",
-    "goallessHalfTime": "goalless at half time",
+    "openerBar": "who opens the scoring",
+    "halvesBar": "goals per half",
+    "firstHalf": "1st half",
+    "secondHalf": "2nd half",
+    "goallessChip": "goalless at half time {{count}}/{{sample}}",
     "halves": "{{first}} goals in the first half, {{second}} in the second",
     "coverage": "computed on {{covered}} of {{total}} meetings"
   },

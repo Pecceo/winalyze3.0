@@ -39,7 +39,11 @@ export function ClassicHeadToHeadView({ model, homeTeam, awayTeam }: HeadToHeadV
       testID="headtohead.view.classic"
       extras={({ scoped, summary }) => (
         <>
-          <GoalTimingCard summary={computeGoalTiming(scoped)} homeTeamName={homeTeam.name} />
+          <GoalTimingCard
+            summary={computeGoalTiming(scoped)}
+            homeTeam={homeTeam}
+            awayTeam={awayTeam}
+          />
 
           {summary.repeatedScorelines.length > 0 ? (
             <View style={styles.section} testID="headtohead.scorelines">

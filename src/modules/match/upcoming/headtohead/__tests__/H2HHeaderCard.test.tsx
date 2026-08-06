@@ -143,6 +143,13 @@ describe('<H2HHeaderCard />', () => {
     expect(screen.queryByTestId('headtohead.header.continuity')).toBeNull();
   });
 
+  it('tinge la chip di continuità con il colore info', () => {
+    renderCard();
+    const continuityChipStyle = styleOf('headtohead.header.continuity');
+    // withAlpha(info, 0.18) where info = #60A5FA = rgb(96, 165, 250)
+    expect(continuityChipStyle.backgroundColor).toBe('rgba(96, 165, 250, 0.18)');
+  });
+
   it('non renderizza alcun contenitore quando non ci sono strisce', () => {
     render(
       <H2HHeaderCard

@@ -147,7 +147,7 @@ export function H2HHeaderCard({
   if (summary.continuityIndex !== null) {
     chips.push({
       key: 'continuity',
-      color: theme.colors.accent,
+      color: theme.colors.info,
       text: mh('header.continuityChip', 'Rose ancora attuali {{value}}%', {
         value: Math.round(summary.continuityIndex * 100),
       }),

@@ -20,6 +20,8 @@ export { GoalTimingCard } from './components/GoalTimingCard';
 export type { GoalTimingCardProps } from './components/GoalTimingCard';
 export { MinuteRing } from './components/MinuteRing';
 export type { MinuteRingProps } from './components/MinuteRing';
+export { RepeatedScorelinesCard } from './components/RepeatedScorelinesCard';
+export type { RepeatedScorelinesCardProps } from './components/RepeatedScorelinesCard';
 export { useHeadToHead } from './hooks/useHeadToHead';
 export type { UseHeadToHeadParams, UseHeadToHeadResult } from './hooks/useHeadToHead';
 export { THRESHOLDS } from './constants/thresholds';

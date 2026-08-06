@@ -83,7 +83,7 @@
   },
   "scorelines": {
     "title": "Repeated scorelines",
-    "repeated": "{{score}} occurred {{count}} times"
+    "times": "{{count}} times"
   },
   "predicates": {
     "homeWin": "{{home}} win",

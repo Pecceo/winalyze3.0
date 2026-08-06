@@ -83,7 +83,7 @@
   },
   "scorelines": {
     "title": "Risultati ripetuti",
-    "repeated": "{{score}} uscito {{count}} volte"
+    "times": "{{count}} volte"
   },
   "predicates": {
     "homeWin": "Vince {{home}}",

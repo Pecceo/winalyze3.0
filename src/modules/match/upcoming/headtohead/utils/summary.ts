@@ -29,6 +29,8 @@ export type RepeatedScoreline = {
   /** Orientato sulla partita in arrivo, per esempio "2-0" a favore della squadra di casa. */
   scoreline: string;
   count: number;
+  /** Date ISO delle sfide finite con questo punteggio, dalla più recente. */
+  dates: string[];
 };
 
 export type H2HSummary = {
@@ -96,10 +98,12 @@ export function computeSummary(model: HeadToHeadModel): H2HSummary {
   }
   if (noDrawRun >= MIN_STREAK) streaks.push({ kind: 'noDraw', length: noDrawRun });
 
-  const scorelineCounts = new Map<string, number>();
+  const scorelineDates = new Map<string, string[]>();
   for (const meeting of oriented) {
     const key = `${meeting.goalsFor}-${meeting.goalsAgainst}`;
-    scorelineCounts.set(key, (scorelineCounts.get(key) ?? 0) + 1);
+    const dates = scorelineDates.get(key);
+    if (dates) dates.push(meeting.date);
+    else scorelineDates.set(key, [meeting.date]);
   }
 
   const continuities = oriented
@@ -110,9 +114,9 @@ export function computeSummary(model: HeadToHeadModel): H2HSummary {
     balance,
     timeline: dots.slice(0, TIMELINE_CAP),
     streaks,
-    repeatedScorelines: [...scorelineCounts.entries()]
-      .filter(([, count]) => count >= 2)
-      .map(([scoreline, count]) => ({ scoreline, count }))
+    repeatedScorelines: [...scorelineDates.entries()]
+      .filter(([, dates]) => dates.length >= 2)
+      .map(([scoreline, dates]) => ({ scoreline, count: dates.length, dates }))
       .sort((a, b) => b.count - a.count),
     continuityIndex:
       continuities.length === 0

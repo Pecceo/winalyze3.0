@@ -41,6 +41,27 @@ const model = (meetings: H2HMeeting[]): HeadToHeadModel => ({
   awayBaseline: [],
 });
 
+/** Alias descrittivo di model(), usato dai nuovi test sui risultati ripetuti. */
+const modelWith = model;
+
+/** Sfida minimale sempre orientata in casa: utile per pinnare punteggio, conteggio e date. */
+const meetingOn = (date: string, scoreHome: number, scoreAway: number): H2HMeeting => ({
+  fixtureId: Date.parse(date),
+  date,
+  leagueId: 564,
+  leagueName: 'La Liga',
+  seasonName: null,
+  homeTeamId: HOME,
+  awayTeamId: AWAY,
+  scoreHome,
+  scoreAway,
+  htHome: null,
+  htAway: null,
+  stats: null,
+  goals: null,
+  continuity: null,
+});
+
 describe('computeSummary() — bilancio', () => {
   it('conta vittorie, pareggi e sconfitte dal punto di vista della squadra di casa', () => {
     const result = computeSummary(
@@ -137,7 +158,53 @@ describe('computeSummary() — risultati ripetuti', () => {
         meeting(3, '2025-03-15T00:00:00Z', HOME, 3, 1),
       ]),
     );
-    expect(result.repeatedScorelines).toEqual([{ scoreline: '2-0', count: 2 }]);
+    expect(result.repeatedScorelines).toEqual([
+      {
+        scoreline: '2-0',
+        count: 2,
+        dates: ['2026-01-24T00:00:00Z', '2025-10-04T00:00:00Z'],
+      },
+    ]);
+  });
+
+  it('elenca le date di ogni risultato ripetuto, dalla piu recente', () => {
+    const model = modelWith([
+      meetingOn('2023-04-10T12:00:00Z', 2, 1),
+      meetingOn('2025-03-22T12:00:00Z', 2, 1),
+      meetingOn('2024-01-15T12:00:00Z', 2, 1),
+    ]);
+    const [entry] = computeSummary(model).repeatedScorelines;
+    expect(entry?.count).toBe(3);
+    expect(entry?.dates).toEqual([
+      '2025-03-22T12:00:00Z',
+      '2024-01-15T12:00:00Z',
+      '2023-04-10T12:00:00Z',
+    ]);
+  });
+
+  // Il comparatore di ordinamento non era esercitato da nessuna fixture: senza due
+  // risultati ripetuti con conteggi diversi, qualunque comparatore passava.
+  it('ordina i risultati ripetuti dal piu frequente', () => {
+    const model = modelWith([
+      meetingOn('2025-05-01T12:00:00Z', 1, 1),
+      meetingOn('2025-04-01T12:00:00Z', 1, 1),
+      meetingOn('2025-03-01T12:00:00Z', 2, 0),
+      meetingOn('2025-02-01T12:00:00Z', 2, 0),
+      meetingOn('2025-01-01T12:00:00Z', 2, 0),
+    ]);
+    const entries = computeSummary(model).repeatedScorelines;
+    expect(entries.map((entry) => entry.scoreline)).toEqual(['2-0', '1-1']);
+  });
+
+  it('non elenca un risultato uscito una volta sola', () => {
+    const model = modelWith([
+      meetingOn('2025-05-01T12:00:00Z', 3, 0),
+      meetingOn('2025-04-01T12:00:00Z', 1, 1),
+      meetingOn('2025-03-01T12:00:00Z', 1, 1),
+    ]);
+    const entries = computeSummary(model).repeatedScorelines;
+    expect(entries).toHaveLength(1);
+    expect(entries[0]?.scoreline).toBe('1-1');
   });
 });
 

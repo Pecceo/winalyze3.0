@@ -222,6 +222,7 @@ export function GoalTimingCard({ summary, homeTeam, awayTeam }: GoalTimingCardPr
 
       <View
         style={styles.bandsRow}
+        testID="headtohead.timing.bands"
         accessibilityLabel={summary.bands
           .map((band) => `${band.from}-${band.to}: ${band.goals}`)
           .join(', ')}

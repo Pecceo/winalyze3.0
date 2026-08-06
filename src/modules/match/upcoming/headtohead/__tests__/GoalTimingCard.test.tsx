@@ -70,6 +70,14 @@ describe('<GoalTimingCard />', () => {
     expect(screen.getAllByTestId(/^headtohead\.timing\.band\.\d+$/)).toHaveLength(6);
   });
 
+  it('espone i numeri delle fasce alla lettura per lo screen reader', () => {
+    // Il grafico a fasce e' un cluster di barre nude: senza accessibilityLabel un
+    // utente di screen reader non avrebbe modo di sapere quanti gol porta ogni fascia.
+    renderCard();
+    const bandsRow = screen.getByTestId('headtohead.timing.bands');
+    expect(String(bandsRow.props.accessibilityLabel)).toContain('61-75: 5');
+  });
+
   it('scrive il numero di gol dentro ogni barra', () => {
     // La sola modifica al grafico che l utente ha chiesto.
     renderCard();

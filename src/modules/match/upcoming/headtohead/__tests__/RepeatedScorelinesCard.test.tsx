@@ -5,6 +5,9 @@
 import { render, screen, within } from '@testing-library/react-native';
 import React from 'react';
 
+import { theme } from '@/core/theme';
+import { withAlpha } from '@/shared/theme/color';
+
 import { RepeatedScorelinesCard } from '../components/RepeatedScorelinesCard';
 
 import { styleOf } from './styleTestUtils';
@@ -33,11 +36,26 @@ describe('<RepeatedScorelinesCard />', () => {
     expect(within(pill).getByText(/ott 2023/)).toBeTruthy();
   });
 
-  it('accenta la pillola piu frequente', () => {
+  // Segue la convenzione del modulo (ConstantDeltaRow, AveragesSection, GoalTimingCard,
+  // MinuteRing): ogni accessibilityLabel calcolato va pinnato, altrimenti uno scambio
+  // nell'interpolazione o un campo perso passerebbe inosservato.
+  it('la pillola espone punteggio, conteggio e date come accessibilityLabel', () => {
     render(<RepeatedScorelinesCard entries={entries} />);
-    expect(styleOf('headtohead.scoreline.2-1').borderColor).not.toBe(
-      styleOf('headtohead.scoreline.1-1').borderColor,
+    const label = String(screen.getByTestId('headtohead.scoreline.2-1').props.accessibilityLabel);
+    expect(label).toContain('2-1');
+    expect(label).toContain('3 volte');
+    expect(label).toContain('set 2024');
+  });
+
+  it('accenta la pillola piu frequente, non semplicemente una diversa dall altra', () => {
+    render(<RepeatedScorelinesCard entries={entries} />);
+    // Confronto diretto sul token, non solo "sono diversi": un "leading" invertito (es.
+    // accenta la pillola meno frequente) supererebbe un controllo di sola differenza ma
+    // fallisce qui, perche' ciascun lato e' verificato contro il colore che deve avere.
+    expect(styleOf('headtohead.scoreline.2-1').borderColor).toBe(
+      withAlpha(theme.colors.accent, 0.35),
     );
+    expect(styleOf('headtohead.scoreline.1-1').borderColor).toBe(theme.colors.border);
   });
 
   // Una quarta pillola su un telefono e' illeggibile, e il dato e' gia' ordinato.

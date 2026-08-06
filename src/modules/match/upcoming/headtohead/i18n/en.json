@@ -8,7 +8,8 @@
   "empty": {
     "firstMeeting": {
       "title": "First meeting between these teams",
-      "subtitle": "There are no prior meetings on record. Below is how both teams arrive."
+      "subtitle": "There are no prior meetings on record. Below is how both teams arrive.",
+      "column": "average goals scored in recent matches"
     }
   },
   "header": {

@@ -101,6 +101,17 @@ describe('<PreMatchHeadToHeadScreen />', () => {
     expect(screen.getByTestId('screen.match.headtohead.firstMeeting')).toBeTruthy();
   });
 
+  it('nello stato prima sfida dice cosa sono i numeri', () => {
+    hookMock.mockReturnValue({
+      model: modelWith(0),
+      isLoading: false,
+      isError: false,
+      error: null,
+    });
+    render(<PreMatchHeadToHeadScreen {...props} marketFamily="classic" />);
+    expect(screen.getByText('gol fatti in media nelle ultime partite')).toBeTruthy();
+  });
+
   it('sceglie la vista classica', () => {
     render(<PreMatchHeadToHeadScreen {...props} marketFamily="classic" />);
     expect(screen.getByTestId('headtohead.view.classic')).toBeTruthy();

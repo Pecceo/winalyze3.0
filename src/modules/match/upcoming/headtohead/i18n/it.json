@@ -8,7 +8,8 @@
   "empty": {
     "firstMeeting": {
       "title": "Prima sfida tra queste squadre",
-      "subtitle": "Non ci sono precedenti in archivio. Qui sotto trovi come arrivano le due squadre."
+      "subtitle": "Non ci sono precedenti in archivio. Qui sotto trovi come arrivano le due squadre.",
+      "column": "gol fatti in media nelle ultime partite"
     }
   },
   "header": {

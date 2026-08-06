@@ -3,8 +3,8 @@
 // Responsabilita: Spiegare l assenza di precedenti e mostrare come arrivano le due squadre.
 // Utilizzo: Renderizzato da PreMatchHeadToHeadScreen quando non ci sono sfide.
 
-import React, { useMemo } from 'react';
-import { Text, View } from 'react-native';
+import React from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { useAppTheme } from '@/core/theme';
 
@@ -28,26 +28,32 @@ const averageGoals = (values: number[]): string =>
 export function FirstMeetingState({ model, homeTeam, awayTeam }: FirstMeetingStateProps) {
   const theme = useAppTheme();
 
-  const styles = useMemo(
-    () =>
-      ({
-        root: { padding: theme.spacing.xl },
-        title: { color: theme.colors.textPrimary, marginBottom: theme.spacing.sm },
-        subtitle: { color: theme.colors.textSecondary, marginBottom: theme.spacing.lg },
-        row: {
-          alignItems: 'center',
-          borderBottomColor: theme.colors.border,
-          borderBottomWidth: 1,
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          paddingVertical: theme.spacing.sm,
-        },
-        identity: { alignItems: 'center', flexDirection: 'row', gap: theme.spacing.sm },
-        label: { color: theme.colors.textSecondary },
-        value: { color: theme.colors.textPrimary },
-      }) as const,
-    [theme],
-  );
+  // StyleSheet.create resta fuori da useMemo: react-native/no-unused-styles risolve il
+  // nome della stylesheet da node.parent.id, che un useMemo(() => StyleSheet.create(...))
+  // non espone (l'arrow function non ha .id), e marcherebbe ogni stile come inutilizzato.
+  const styles = StyleSheet.create({
+    headCell: {
+      color: theme.colors.textMuted,
+      fontSize: Math.max(9, theme.fontSizes.xs - 2),
+      textAlign: 'right',
+    },
+    headRow: { flexDirection: 'row', marginBottom: theme.spacing.xs },
+    headSpacer: { flex: 1 },
+    identity: { alignItems: 'center', flexDirection: 'row', gap: theme.spacing.sm },
+    label: { color: theme.colors.textSecondary },
+    root: { padding: theme.spacing.xl },
+    row: {
+      alignItems: 'center',
+      borderBottomColor: theme.colors.border,
+      borderBottomWidth: 1,
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      paddingVertical: theme.spacing.sm,
+    },
+    subtitle: { color: theme.colors.textSecondary, marginBottom: theme.spacing.lg },
+    title: { color: theme.colors.textPrimary, marginBottom: theme.spacing.sm },
+    value: { color: theme.colors.textPrimary },
+  });
 
   const homeGoals = model.homeBaseline.map((match) => orientBaselineMatch(match).goalsFor);
   const awayGoals = model.awayBaseline.map((match) => orientBaselineMatch(match).goalsFor);
@@ -63,6 +69,13 @@ export function FirstMeetingState({ model, homeTeam, awayTeam }: FirstMeetingSta
           'Non ci sono precedenti in archivio. Qui sotto trovi come arrivano le due squadre.',
         )}
       </Text>
+
+      <View style={styles.headRow}>
+        <View style={styles.headSpacer} />
+        <Text style={styles.headCell}>
+          {mh('empty.firstMeeting.column', 'gol fatti in media nelle ultime partite')}
+        </Text>
+      </View>
 
       <View style={styles.row}>
         <View style={styles.identity}>

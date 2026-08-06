@@ -96,6 +96,7 @@ Match top tabs:
 
 - `tab.match.compare`
 - `tab.match.analysis`
+- `tab.match.headToHead`
 - `tab.match.officials`
 - `tab.match.combinedFormations`
 - `tab.match.events`

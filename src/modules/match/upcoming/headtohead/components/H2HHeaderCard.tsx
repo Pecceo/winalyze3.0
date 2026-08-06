@@ -11,8 +11,9 @@ import { withAlpha } from '@/shared/theme/color';
 
 import { mh } from '../i18n/register';
 import type { H2HTeamIdentity } from '../types/domain';
-import type { H2HSummary, ResultDot, Streak } from '../utils/summary';
+import type { H2HSummary, Streak } from '../utils/summary';
 
+import { resultColour, resultLetter } from './resultVisual';
 import { TeamLogo } from './TeamLogo';
 
 export type H2HHeaderCardProps = {
@@ -104,18 +105,6 @@ export function H2HHeaderCard({
     venueText: { color: theme.colors.textMuted, fontSize: theme.fontSizes.xs, textAlign: 'center' },
     venueTextActive: { color: theme.colors.accent },
   });
-
-  const dotColour = (dot: ResultDot): string => {
-    if (dot === 'W') return theme.colors.success;
-    if (dot === 'L') return theme.colors.danger;
-    return theme.colors.textMuted;
-  };
-
-  const dotLetter = (dot: ResultDot): string => {
-    if (dot === 'W') return mh('header.dot.win', 'V');
-    if (dot === 'L') return mh('header.dot.loss', 'S');
-    return mh('header.dot.draw', 'P');
-  };
 
   const streakLabel = (streak: Streak): string => {
     if (streak.kind === 'homeWins') {
@@ -258,10 +247,12 @@ export function H2HHeaderCard({
         {summary.timeline.map((dot, index) => (
           <View
             key={`${dot}-${index}`}
-            style={[styles.dot, { backgroundColor: withAlpha(dotColour(dot), 0.18) }]}
+            style={[styles.dot, { backgroundColor: withAlpha(resultColour(dot, theme), 0.18) }]}
             testID={`headtohead.header.dot.${index}`}
           >
-            <Text style={[styles.dotText, { color: dotColour(dot) }]}>{dotLetter(dot)}</Text>
+            <Text style={[styles.dotText, { color: resultColour(dot, theme) }]}>
+              {resultLetter(dot)}
+            </Text>
           </View>
         ))}
       </View>

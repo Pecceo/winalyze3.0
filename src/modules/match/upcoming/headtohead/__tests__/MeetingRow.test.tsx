@@ -89,6 +89,27 @@ describe('<MeetingRow />', () => {
     expect(JSON.stringify(win)).not.toBe(JSON.stringify(loss));
   });
 
+  // Il rischio piu' facile da introdurre per errore: derivare l esito da leftGoals/rightGoals
+  // invece che da meeting.goalsFor/goalsAgainst. I due test sopra non lo avrebbero mai preso,
+  // perche' uno lascia playedAtUpcomingVenue al default e l altro non controlla il colore. Qui
+  // lo stesso risultato (vittoria vista dalla casa in arrivo) viene renderizzato una volta con
+  // la casa in arrivo fisicamente in casa e una volta in trasferta: l ordine a schermo e il
+  // punteggio si scambiano, ma il colore del bordo deve restare identico.
+  it('mantiene lo stesso colore desito indipendentemente da chi giocava in casa quella sera', () => {
+    renderRow({ playedAtUpcomingVenue: true, goalsFor: 2, goalsAgainst: 1 });
+    expect(screen.getByTestId('headtohead.meeting.team.left.1')).toHaveTextContent('Inter');
+    expect(screen.getByTestId('headtohead.meeting.result.1')).toHaveTextContent('2 - 1');
+    const homeVenueBorder = screen.getByTestId('headtohead.meeting.border.1').props.style;
+    screen.unmount();
+
+    renderRow({ playedAtUpcomingVenue: false, goalsFor: 2, goalsAgainst: 1 });
+    expect(screen.getByTestId('headtohead.meeting.team.left.1')).toHaveTextContent('Milan');
+    expect(screen.getByTestId('headtohead.meeting.result.1')).toHaveTextContent('1 - 2');
+    const awayVenueBorder = screen.getByTestId('headtohead.meeting.border.1').props.style;
+
+    expect(JSON.stringify(awayVenueBorder)).toBe(JSON.stringify(homeVenueBorder));
+  });
+
   it('mostra la chip esito con la lettera italiana', () => {
     renderRow({ goalsFor: 1, goalsAgainst: 1 });
     expect(screen.getByTestId('headtohead.meeting.chip.1')).toHaveTextContent('P');
@@ -146,6 +167,11 @@ describe('<MeetingRow />', () => {
     const stats = screen.getByTestId('headtohead.meeting.stats.1');
     expect(within(stats).getByText('corner')).toBeTruthy();
     expect(within(stats).getByText('9-4')).toBeTruthy();
+  });
+
+  it('non mostra le celle statistiche nella famiglia classic', () => {
+    renderRow({}, 'classic');
+    expect(screen.queryByTestId('headtohead.meeting.stats.1')).toBeNull();
   });
 
   it('non riempie la riga', () => {

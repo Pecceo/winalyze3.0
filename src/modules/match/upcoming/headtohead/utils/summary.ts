@@ -46,7 +46,7 @@ export type H2HSummary = {
 const TIMELINE_CAP = 8;
 const MIN_STREAK = 2;
 
-const dotOf = (meeting: OrientedMeeting): ResultDot => {
+export const dotOf = (meeting: OrientedMeeting): ResultDot => {
   if (meeting.goalsFor > meeting.goalsAgainst) return 'W';
   if (meeting.goalsFor < meeting.goalsAgainst) return 'L';
   return 'D';

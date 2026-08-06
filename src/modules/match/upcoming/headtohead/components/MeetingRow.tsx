@@ -17,8 +17,9 @@ import type { ConstantFamily } from '../types/constants';
 import type { H2HTeamIdentity } from '../types/domain';
 import { formatMeetingDate } from '../utils/format';
 import type { OrientedMeeting } from '../utils/orient';
-import type { ResultDot } from '../utils/summary';
+import { dotOf } from '../utils/summary';
 
+import { resultColour, resultLetter } from './resultVisual';
 import { TeamLogo } from './TeamLogo';
 
 export type MeetingRowProps = {
@@ -92,26 +93,11 @@ export function MeetingRow({ meeting, family, homeTeam, awayTeam }: MeetingRowPr
   const leftGoals = meeting.playedAtUpcomingVenue ? meeting.goalsFor : meeting.goalsAgainst;
   const rightGoals = meeting.playedAtUpcomingVenue ? meeting.goalsAgainst : meeting.goalsFor;
 
-  const outcome: ResultDot =
-    meeting.goalsFor > meeting.goalsAgainst
-      ? 'W'
-      : meeting.goalsFor < meeting.goalsAgainst
-        ? 'L'
-        : 'D';
-
-  const outcomeColor =
-    outcome === 'W'
-      ? theme.colors.success
-      : outcome === 'L'
-        ? theme.colors.danger
-        : theme.colors.textMuted;
-
-  const outcomeLetter =
-    outcome === 'W'
-      ? mh('header.dot.win', 'V')
-      : outcome === 'L'
-        ? mh('header.dot.loss', 'S')
-        : mh('header.dot.draw', 'P');
+  // dotOf legge meeting.goalsFor/goalsAgainst direttamente (mai leftGoals/rightGoals): l'esito
+  // resta dal punto di vista della casa in arrivo anche quando l'ordine a schermo si scambia.
+  const outcome = dotOf(meeting);
+  const outcomeColor = resultColour(outcome, theme);
+  const outcomeLetter = resultLetter(outcome);
 
   const statCells =
     family === 'statistics'
@@ -134,7 +120,7 @@ export function MeetingRow({ meeting, family, homeTeam, awayTeam }: MeetingRowPr
     <TouchableRipple
       onPress={() => router.push(`/match/${meeting.fixtureId}`)}
       accessibilityRole="button"
-      accessibilityLabel={`${left.name} ${leftGoals} ${right.name} ${rightGoals}`}
+      accessibilityLabel={`${left.name} ${leftGoals} - ${right.name} ${rightGoals}`}
       testID={`headtohead.meeting.${meeting.fixtureId}`}
       style={styles.root}
     >

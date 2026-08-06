@@ -4,7 +4,8 @@
 // Utilizzo: Regressione sulla utility summary.
 
 import type { H2HMeeting, HeadToHeadModel } from '../types/domain';
-import { computeSummary, filterByVenue } from '../utils/summary';
+import { orientMeeting } from '../utils/orient';
+import { computeSummary, dotOf, filterByVenue } from '../utils/summary';
 
 const HOME = 10;
 const AWAY = 20;
@@ -60,6 +61,28 @@ const meetingOn = (date: string, scoreHome: number, scoreAway: number): H2HMeeti
   stats: null,
   goals: null,
   continuity: null,
+});
+
+// Pin diretto: dotOf() e' esportata cosi' che H2HHeaderCard e MeetingRow possano derivare
+// l'esito senza reimplementarlo — vedi components/resultVisual.ts. computeSummary() la esercita
+// solo indirettamente tramite la timeline; questi test la fissano da sola.
+describe('dotOf()', () => {
+  const orientation = { homeTeamId: HOME, awayTeamId: AWAY };
+
+  it('vittoria quando i gol a favore superano quelli subiti', () => {
+    const oriented = orientMeeting(meeting(1, '2025-01-01T00:00:00Z', HOME, 2, 1), orientation);
+    expect(dotOf(oriented)).toBe('W');
+  });
+
+  it('pareggio quando i gol a favore e subiti sono uguali', () => {
+    const oriented = orientMeeting(meeting(2, '2025-01-01T00:00:00Z', HOME, 1, 1), orientation);
+    expect(dotOf(oriented)).toBe('D');
+  });
+
+  it('sconfitta quando i gol a favore sono meno di quelli subiti', () => {
+    const oriented = orientMeeting(meeting(3, '2025-01-01T00:00:00Z', HOME, 0, 2), orientation);
+    expect(dotOf(oriented)).toBe('L');
+  });
 });
 
 describe('computeSummary() — bilancio', () => {

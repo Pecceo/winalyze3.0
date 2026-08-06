@@ -79,7 +79,10 @@
   },
   "meetings": {
     "title": "Le sfide",
-    "relevance": "rilevanza"
+    "continuity": "Di quelle rose sono ancora in squadra il {{value}}% dei giocatori",
+    "corners": "corner",
+    "shotsOnTarget": "tiri in porta",
+    "cards": "gialli"
   },
   "scorelines": {
     "title": "Risultati ripetuti",

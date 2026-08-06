@@ -79,7 +79,10 @@
   },
   "meetings": {
     "title": "The meetings",
-    "relevance": "relevance"
+    "continuity": "Of those squads, {{value}}% of the players are still on the team",
+    "corners": "corners",
+    "shotsOnTarget": "shots on target",
+    "cards": "yellow cards"
   },
   "scorelines": {
     "title": "Repeated scorelines",

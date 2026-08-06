@@ -60,7 +60,13 @@ export function HeadToHeadView({
     <View style={styles.section} testID="headtohead.meetings">
       <Text style={styles.title}>{mh('meetings.title', 'Le sfide')}</Text>
       {rows.map((meeting) => (
-        <MeetingRow key={meeting.fixtureId} meeting={meeting} family={family} />
+        <MeetingRow
+          key={meeting.fixtureId}
+          meeting={meeting}
+          family={family}
+          homeTeam={homeTeam}
+          awayTeam={awayTeam}
+        />
       ))}
     </View>
   );

@@ -35,7 +35,6 @@ export function GoalTimingCard({ summary, homeTeam, awayTeam }: GoalTimingCardPr
   const styles = StyleSheet.create({
     bandBar: {
       alignItems: 'center',
-      backgroundColor: theme.colors.info,
       borderRadius: theme.radius.sm,
       paddingTop: 3,
     },
@@ -155,59 +154,61 @@ export function GoalTimingCard({ summary, homeTeam, awayTeam }: GoalTimingCardPr
             </View>
           ) : null}
 
-          <View>
-            <Text style={styles.barCaption}>{mh('timing.halvesBar', 'gol per tempo')}</Text>
-            <View
-              style={styles.splitBar}
-              testID="headtohead.timing.halves"
-              accessibilityLabel={mh(
-                'timing.halves',
-                '{{first}} gol nel primo tempo, {{second}} nel secondo',
-                { first: summary.firstHalfGoals, second: summary.secondHalfGoals },
-              )}
-            >
-              {summary.firstHalfGoals > 0 ? (
-                <View
-                  style={[
-                    styles.splitSegment,
-                    styles.splitLeft,
-                    {
-                      backgroundColor: withAlpha(theme.colors.info, 0.18),
-                      flex: summary.firstHalfGoals,
-                    },
-                  ]}
-                >
-                  <Text
-                    style={[styles.splitText, { color: theme.colors.info }]}
-                    testID="headtohead.timing.halves.first"
-                    numberOfLines={1}
+          {summary.firstHalfGoals + summary.secondHalfGoals > 0 ? (
+            <View>
+              <Text style={styles.barCaption}>{mh('timing.halvesBar', 'gol per tempo')}</Text>
+              <View
+                style={styles.splitBar}
+                testID="headtohead.timing.halves"
+                accessibilityLabel={mh(
+                  'timing.halves',
+                  '{{first}} gol nel primo tempo, {{second}} nel secondo',
+                  { first: summary.firstHalfGoals, second: summary.secondHalfGoals },
+                )}
+              >
+                {summary.firstHalfGoals > 0 ? (
+                  <View
+                    style={[
+                      styles.splitSegment,
+                      styles.splitLeft,
+                      {
+                        backgroundColor: withAlpha(theme.colors.info, 0.18),
+                        flex: summary.firstHalfGoals,
+                      },
+                    ]}
                   >
-                    {`${mh('timing.firstHalf', '1º tempo')} ${summary.firstHalfGoals}`}
-                  </Text>
-                </View>
-              ) : null}
-              {summary.secondHalfGoals > 0 ? (
-                <View
-                  style={[
-                    styles.splitSegment,
-                    styles.splitRight,
-                    {
-                      backgroundColor: withAlpha(theme.colors.info, 0.35),
-                      flex: summary.secondHalfGoals,
-                    },
-                  ]}
-                >
-                  <Text
-                    style={[styles.splitText, { color: theme.colors.info }]}
-                    testID="headtohead.timing.halves.second"
-                    numberOfLines={1}
+                    <Text
+                      style={[styles.splitText, { color: theme.colors.info }]}
+                      testID="headtohead.timing.halves.first"
+                      numberOfLines={1}
+                    >
+                      {`${mh('timing.firstHalf', '1º tempo')} ${summary.firstHalfGoals}`}
+                    </Text>
+                  </View>
+                ) : null}
+                {summary.secondHalfGoals > 0 ? (
+                  <View
+                    style={[
+                      styles.splitSegment,
+                      styles.splitRight,
+                      {
+                        backgroundColor: withAlpha(theme.colors.info, 0.35),
+                        flex: summary.secondHalfGoals,
+                      },
+                    ]}
                   >
-                    {`${summary.secondHalfGoals} ${mh('timing.secondHalf', '2º tempo')}`}
-                  </Text>
-                </View>
-              ) : null}
+                    <Text
+                      style={[styles.splitText, { color: theme.colors.info }]}
+                      testID="headtohead.timing.halves.second"
+                      numberOfLines={1}
+                    >
+                      {`${summary.secondHalfGoals} ${mh('timing.secondHalf', '2º tempo')}`}
+                    </Text>
+                  </View>
+                ) : null}
+              </View>
             </View>
-          </View>
+          ) : null}
         </View>
       </View>
 

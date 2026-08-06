@@ -7,6 +7,7 @@
 import { render, screen } from '@testing-library/react-native';
 import React from 'react';
 import { View } from 'react-native';
+import type { TextStyle } from 'react-native';
 
 import { GoalTimingCard } from '../components/GoalTimingCard';
 import type { GoalTimingBand, GoalTimingSummary } from '../utils/goalTiming';
@@ -103,6 +104,17 @@ describe('<GoalTimingCard />', () => {
     expect(lowGoals).not.toBe(highGoals);
   });
 
+  // Il riempimento della fascia di picco e' quasi opaco: il numero deve passare a un colore
+  // scuro per restare leggibile, non restare col colore chiaro delle altre fasce. La 61 (5 gol)
+  // e' il picco, la 46 (4 gol) no: entrambe hanno un conteggio non zero, quindi entrambe
+  // renderizzano il loro numero e il confronto non e' vacuo.
+  it('cambia il colore del numero sulla fascia di picco per contrasto sul riempimento', () => {
+    renderCard();
+    const peakColor = (styleOf('headtohead.timing.band.count.61') as TextStyle).color;
+    const otherColor = (styleOf('headtohead.timing.band.count.46') as TextStyle).color;
+    expect(peakColor).not.toBe(otherColor);
+  });
+
   it('rende chi sblocca come barra a due segmenti con i numeri dentro', () => {
     // { exact: false }: il testo del segmento e' "{squadra} {numero}", non il solo numero
     // (react-native-testing-library, a differenza di jest-dom, fa match esatto di default).
@@ -166,6 +178,15 @@ describe('<GoalTimingCard />', () => {
       exact: false,
     });
     expect(screen.queryByTestId('headtohead.timing.halves.second')).toBeNull();
+  });
+
+  it('nasconde l intera barra dei tempi quando entrambi i tempi sono a zero gol', () => {
+    // covered > 0 ma le sfide coperte non hanno prodotto gol (storia tutta 0-0): a differenza
+    // della barra di chi sblocca, questa non aveva un guard esterno, solo i due segmenti
+    // interni erano condizionati. Risultato: una splitBar vuota e senza colore, un riquadro
+    // vuoto visibile - regressione rispetto al vecchio "0 gol nel primo tempo, 0 nel secondo".
+    renderCard({ firstHalfGoals: 0, secondHalfGoals: 0 });
+    expect(screen.queryByTestId('headtohead.timing.halves')).toBeNull();
   });
 
   it('mostra 0-0 all intervallo come chip', () => {

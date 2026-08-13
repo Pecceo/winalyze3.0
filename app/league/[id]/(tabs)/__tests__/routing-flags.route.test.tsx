@@ -86,7 +86,7 @@ jest.mock('@/src/modules/leagues/detail/i18n/register', () => ({
   ld: (_k: string, fallback: string) => fallback,
 }));
 
-jest.mock('@react-navigation/material-top-tabs', () => ({
+jest.mock('expo-router/js-top-tabs', () => ({
   createMaterialTopTabNavigator: () => ({ Navigator: jest.fn() }),
 }));
 

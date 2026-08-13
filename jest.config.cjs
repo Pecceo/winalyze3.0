@@ -46,7 +46,7 @@ const collectCoverageFrom = isScopedCoverageRun
 /** @type {import('jest').Config} */
 module.exports = {
   preset: 'jest-expo',
-  setupFilesAfterEnv: ['<rootDir>/jest.setup.ts'],
+  setupFilesAfterEnv: ['<rootDir>/jest.worklets-setup.cjs', '<rootDir>/jest.setup.ts'],
   globalTeardown: '<rootDir>/scripts/jest-global-teardown.cjs',
   reporters: ['default', '<rootDir>/scripts/jest-exit-reporter.cjs'],
 
@@ -67,11 +67,13 @@ module.exports = {
     : undefined,
 
   modulePathIgnorePatterns: [
+    '<rootDir>/.tmp/',
     '<rootDir>/.worktrees/',
     '<rootDir>/src/modules/leagues/performance/__tests__/__mocks__',
   ],
   testPathIgnorePatterns: [
     '/node_modules/',
+    '<rootDir>/.tmp/',
     '<rootDir>/.worktrees/',
     '<rootDir>/src/modules/leagues/performance/__tests__/__mocks__/',
     '<rootDir>/src/modules/homepage/price/__tests__/e2e/',

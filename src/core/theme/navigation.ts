@@ -1,7 +1,7 @@
 // File: src/core/theme/navigation.ts
 // Descrizione: Tema per React Navigation derivato dai token Restyle.
 
-import { DarkTheme, DefaultTheme, type Theme } from '@react-navigation/native';
+import { DarkTheme, DefaultTheme, type Theme } from 'expo-router/react-navigation';
 
 import type { AppTheme } from './theme';
 

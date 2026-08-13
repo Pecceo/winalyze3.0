@@ -1,16 +1,18 @@
 // File: src/modules/homepage/shared/components/HomeTabBar.tsx
 // Descrizione: Tab bar custom per la homepage con stile glass e Leghe al centro.
 
-import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { BlurView } from 'expo-blur';
+import type { Tabs } from 'expo-router';
 import { BrainCircuit, CalendarClock, Swords, Trophy, User } from 'lucide-react-native';
-import React from 'react';
+import React, { type ComponentProps } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Box, Text, useAppTheme } from '@/core/theme';
 
 type IconMap = Record<string, React.ComponentType<{ color?: string; size?: number }>>;
+type TabsProps = ComponentProps<typeof Tabs>;
+type BottomTabBarProps = Parameters<NonNullable<TabsProps['tabBar']>>[0];
 
 const ICONS: IconMap = {
   today: CalendarClock,
@@ -57,7 +59,7 @@ export function HomeTabBar({ state, descriptors, navigation }: BottomTabBarProps
       justifyContent: 'space-between',
     },
     blurFill: {
-      ...StyleSheet.absoluteFillObject,
+      ...StyleSheet.absoluteFill,
       backgroundColor: theme.colors.transparent,
       borderRadius: theme.radius.xl,
     },
@@ -82,7 +84,7 @@ export function HomeTabBar({ state, descriptors, navigation }: BottomTabBarProps
       color: theme.colors.textMuted,
     },
     overlayFill: {
-      ...StyleSheet.absoluteFillObject,
+      ...StyleSheet.absoluteFill,
       backgroundColor: theme.colors.tabBarBg,
       borderRadius: theme.radius.xl,
     },

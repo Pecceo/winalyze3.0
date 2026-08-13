@@ -419,7 +419,7 @@ export function PlayerMatchStatsModal({
           textAlign: 'center',
         },
         overlay: {
-          ...StyleSheet.absoluteFillObject,
+          ...StyleSheet.absoluteFill,
           backgroundColor: theme.colors.black,
           opacity: 0.45,
         },
@@ -482,7 +482,7 @@ export function PlayerMatchStatsModal({
   return (
     <Modal visible={open} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.backdrop}>
-        <BlurView intensity={30} tint="dark" style={StyleSheet.absoluteFillObject} />
+        <BlurView intensity={30} tint="dark" style={StyleSheet.absoluteFill} />
         <View style={styles.overlay} />
         <Pressable
           style={StyleSheet.absoluteFill}

@@ -36,7 +36,7 @@ const NODES: Array<{ x: number; y: number; t: number; gold?: boolean }> = [
 ];
 
 const styles = StyleSheet.create({
-  layer: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center' },
+  layer: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   ping: { borderRadius: 999, borderWidth: 2, height: 150, width: 150 },
   wrap: { height: SIZE, width: SIZE },
 });

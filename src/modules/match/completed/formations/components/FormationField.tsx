@@ -102,7 +102,7 @@ export function FormationField({ children }: { children?: React.ReactNode }) {
           position: 'absolute',
           width: '70%',
         },
-        turf: { ...StyleSheet.absoluteFillObject },
+        turf: { ...StyleSheet.absoluteFill },
       }) as const,
     [theme],
   );

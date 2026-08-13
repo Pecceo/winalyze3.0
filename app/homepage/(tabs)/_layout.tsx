@@ -1,4 +1,3 @@
-import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { Tabs } from 'expo-router';
 import React from 'react';
 
@@ -23,7 +22,7 @@ export default function HomepageTabsLayout() {
         headerShown: false,
         sceneStyle: { backgroundColor: theme.colors.transparent },
       }}
-      tabBar={(props: BottomTabBarProps) => <HomeTabBar {...props} />}
+      tabBar={(props) => <HomeTabBar {...props} />}
     >
       <Tabs.Screen
         name="today"

@@ -1,8 +1,8 @@
+import { withLayoutContext } from 'expo-router';
 import {
   createMaterialTopTabNavigator,
   type MaterialTopTabNavigationOptions,
-} from '@react-navigation/material-top-tabs';
-import { withLayoutContext } from 'expo-router';
+} from 'expo-router/js-top-tabs';
 import React from 'react';
 
 import { useMatchContext } from '@/app-lib/match/MatchContext';

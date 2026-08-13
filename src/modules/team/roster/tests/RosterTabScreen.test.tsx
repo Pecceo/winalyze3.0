@@ -12,10 +12,6 @@ import { baseTheme } from '@/core/theme/theme';
 import * as hookModule from '@/modules/team/roster/hooks/useRoster';
 import { RosterTabScreen } from '@/modules/team/roster/screens/RosterTabScreen';
 
-jest.mock('@react-navigation/native', () => ({
-  useFocusEffect: (cb: () => void) => cb(),
-}));
-
 jest.mock('expo-router', () => ({
   router: { push: jest.fn() },
 }));

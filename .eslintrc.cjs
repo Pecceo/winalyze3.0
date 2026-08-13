@@ -73,19 +73,42 @@ module.exports = {
 
     // boundaries rules
     // Boundaries principali: impedisce accoppiamenti errati tra layer
-    'boundaries/element-types': [
+    'boundaries/dependencies': [
       'error',
       {
         default: 'allow',
-        rules: [
+        policies: [
           // shared è base: non può dipendere da feature/domain
-          { from: 'shared', disallow: ['feature', 'domain'] },
+          {
+            from: { element: { type: 'shared' } },
+            disallow: [
+              { to: { element: { type: 'feature' } } },
+              { to: { element: { type: 'domain' } } },
+            ],
+          },
           // domain non può dipendere da feature
-          { from: 'domain', disallow: ['feature'] },
+          {
+            from: { element: { type: 'domain' } },
+            disallow: { to: { element: { type: 'feature' } } },
+          },
           // feature può dipendere da shared, core e domain
-          { from: 'feature', allow: ['domain', 'shared', 'core', 'feature'] },
+          {
+            from: { element: { type: 'feature' } },
+            allow: [
+              { to: { element: { type: 'domain' } } },
+              { to: { element: { type: 'shared' } } },
+              { to: { element: { type: 'core' } } },
+              { to: { element: { type: 'feature' } } },
+            ],
+          },
           // core non dipende da feature/domain (solo eccezioni puntuali via override)
-          { from: 'core', disallow: ['feature', 'domain'] },
+          {
+            from: { element: { type: 'core' } },
+            disallow: [
+              { to: { element: { type: 'feature' } } },
+              { to: { element: { type: 'domain' } } },
+            ],
+          },
         ],
       },
     ],

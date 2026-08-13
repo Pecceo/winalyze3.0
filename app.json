@@ -2,7 +2,7 @@
   "expo": {
     "name": "WinAlyze",
     "slug": "winalyze",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "winalyze",
@@ -27,9 +27,13 @@
         "backgroundColor": "#ffffff"
       },
       "permissions": ["android.permission.INTERNET", "android.permission.VIBRATE"],
-      "blockedPermissions": ["android.permission.RECORD_AUDIO"],
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ],
       "package": "com.winalyze.app",
-      "runtimeVersion": "1.0.0"
+      "runtimeVersion": "1.0.1"
     },
     "web": {
       "bundler": "metro",
@@ -57,13 +61,15 @@
       "expo-secure-store",
       "expo-font",
       [
-        "@sentry/react-native/expo",
+        "@sentry/react-native",
         {
           "url": "https://sentry.io/",
           "project": "winalyze",
           "organization": "winalyze"
         }
       ],
+      "expo-image",
+      "expo-status-bar",
       [
         "@react-native-community/datetimepicker",
         {

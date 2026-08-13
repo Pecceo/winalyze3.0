@@ -216,7 +216,7 @@ export function LeagueHeader() {
       width: '100%',
     },
     seasonBackdrop: {
-      ...StyleSheet.absoluteFillObject,
+      ...StyleSheet.absoluteFill,
       backgroundColor: MODAL_BACKDROP,
     },
     seasonList: { gap: theme.spacing.xs, padding: theme.spacing.sm },

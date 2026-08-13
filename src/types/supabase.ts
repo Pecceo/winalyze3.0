@@ -4356,6 +4356,211 @@ export type Database = {
         }
         Relationships: []
       }
+      match_overview_generations: {
+        Row: {
+          angle_kind: string
+          attempt_count: number
+          completion_tokens: number | null
+          content_mode: string | null
+          content_tier: string
+          created_at: string
+          data_snapshot_at: string
+          finished_at: string | null
+          fixture_id: number
+          generation_key: string
+          id: number
+          latency_ms: number | null
+          locale_set_version: string
+          model_slug: string | null
+          narrative_plan_hash: string
+          narrative_plan_id: string
+          narrative_shape: string
+          policy_version: string
+          processing_started_at: string
+          prompt_tokens: number | null
+          prompt_version: string
+          provider_request_id: string | null
+          published_at: string | null
+          refresh_kind: string
+          rejection_code: string | null
+          request_budget_limit: number | null
+          request_budget_used: number | null
+          scenario_id: string | null
+          scheduled_at: string
+          schema_version: string
+          source_hash: string
+          status: string
+          style_version: string
+          validated_at: string | null
+          validation_summary: Json
+        }
+        Insert: {
+          angle_kind: string
+          attempt_count?: number
+          completion_tokens?: number | null
+          content_mode?: string | null
+          content_tier: string
+          created_at?: string
+          data_snapshot_at: string
+          finished_at?: string | null
+          fixture_id: number
+          generation_key: string
+          id?: number
+          latency_ms?: number | null
+          locale_set_version: string
+          model_slug?: string | null
+          narrative_plan_hash: string
+          narrative_plan_id: string
+          narrative_shape: string
+          policy_version: string
+          processing_started_at?: string
+          prompt_tokens?: number | null
+          prompt_version: string
+          provider_request_id?: string | null
+          published_at?: string | null
+          refresh_kind: string
+          rejection_code?: string | null
+          request_budget_limit?: number | null
+          request_budget_used?: number | null
+          scenario_id?: string | null
+          scheduled_at: string
+          schema_version: string
+          source_hash: string
+          status: string
+          style_version: string
+          validated_at?: string | null
+          validation_summary?: Json
+        }
+        Update: {
+          angle_kind?: string
+          attempt_count?: number
+          completion_tokens?: number | null
+          content_mode?: string | null
+          content_tier?: string
+          created_at?: string
+          data_snapshot_at?: string
+          finished_at?: string | null
+          fixture_id?: number
+          generation_key?: string
+          id?: number
+          latency_ms?: number | null
+          locale_set_version?: string
+          model_slug?: string | null
+          narrative_plan_hash?: string
+          narrative_plan_id?: string
+          narrative_shape?: string
+          policy_version?: string
+          processing_started_at?: string
+          prompt_tokens?: number | null
+          prompt_version?: string
+          provider_request_id?: string | null
+          published_at?: string | null
+          refresh_kind?: string
+          rejection_code?: string | null
+          request_budget_limit?: number | null
+          request_budget_used?: number | null
+          scenario_id?: string | null
+          scheduled_at?: string
+          schema_version?: string
+          source_hash?: string
+          status?: string
+          style_version?: string
+          validated_at?: string | null
+          validation_summary?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "match_overview_generations_fixture_id_fkey"
+            columns: ["fixture_id"]
+            isOneToOne: false
+            referencedRelation: "fixtures"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      match_overview_localizations: {
+        Row: {
+          away_body: string | null
+          away_claim_ids: string[]
+          away_evidence_ids: string[]
+          away_heading: string | null
+          away_target_tab: string | null
+          generation_id: number
+          headline: string
+          home_body: string | null
+          home_claim_ids: string[]
+          home_evidence_ids: string[]
+          home_heading: string | null
+          home_target_tab: string | null
+          lead: string
+          locale: string
+          matchup_body: string | null
+          matchup_claim_ids: string[]
+          matchup_evidence_ids: string[]
+          matchup_heading: string | null
+          matchup_target_tab: string | null
+          opening_claim_ids: string[]
+          opening_evidence_ids: string[]
+          validation_status: string
+        }
+        Insert: {
+          away_body?: string | null
+          away_claim_ids?: string[]
+          away_evidence_ids?: string[]
+          away_heading?: string | null
+          away_target_tab?: string | null
+          generation_id: number
+          headline: string
+          home_body?: string | null
+          home_claim_ids?: string[]
+          home_evidence_ids?: string[]
+          home_heading?: string | null
+          home_target_tab?: string | null
+          lead: string
+          locale: string
+          matchup_body?: string | null
+          matchup_claim_ids?: string[]
+          matchup_evidence_ids?: string[]
+          matchup_heading?: string | null
+          matchup_target_tab?: string | null
+          opening_claim_ids?: string[]
+          opening_evidence_ids?: string[]
+          validation_status: string
+        }
+        Update: {
+          away_body?: string | null
+          away_claim_ids?: string[]
+          away_evidence_ids?: string[]
+          away_heading?: string | null
+          away_target_tab?: string | null
+          generation_id?: number
+          headline?: string
+          home_body?: string | null
+          home_claim_ids?: string[]
+          home_evidence_ids?: string[]
+          home_heading?: string | null
+          home_target_tab?: string | null
+          lead?: string
+          locale?: string
+          matchup_body?: string | null
+          matchup_claim_ids?: string[]
+          matchup_evidence_ids?: string[]
+          matchup_heading?: string | null
+          matchup_target_tab?: string | null
+          opening_claim_ids?: string[]
+          opening_evidence_ids?: string[]
+          validation_status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "match_overview_localizations_generation_id_fkey"
+            columns: ["generation_id"]
+            isOneToOne: false
+            referencedRelation: "match_overview_generations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       match_statistics: {
         Row: {
           accurate_crosses_away: number | null
@@ -4592,6 +4797,129 @@ export type Database = {
           params?: Json
           season_bucket?: string | null
           stat?: string
+        }
+        Relationships: []
+      }
+      observability_alerts: {
+        Row: {
+          component: string
+          fingerprint: string
+          first_seen: string
+          id: number
+          last_notified_at: string | null
+          last_seen: string
+          metric: string | null
+          observed_value: string | null
+          occurrence_count: number
+          payload: Json
+          probable_cause: string | null
+          ref: string | null
+          resolved_at: string | null
+          severity: string
+          status: string
+          suggested_action: string | null
+          threshold: string | null
+        }
+        Insert: {
+          component: string
+          fingerprint: string
+          first_seen?: string
+          id?: number
+          last_notified_at?: string | null
+          last_seen?: string
+          metric?: string | null
+          observed_value?: string | null
+          occurrence_count?: number
+          payload?: Json
+          probable_cause?: string | null
+          ref?: string | null
+          resolved_at?: string | null
+          severity: string
+          status?: string
+          suggested_action?: string | null
+          threshold?: string | null
+        }
+        Update: {
+          component?: string
+          fingerprint?: string
+          first_seen?: string
+          id?: number
+          last_notified_at?: string | null
+          last_seen?: string
+          metric?: string | null
+          observed_value?: string | null
+          occurrence_count?: number
+          payload?: Json
+          probable_cause?: string | null
+          ref?: string | null
+          resolved_at?: string | null
+          severity?: string
+          status?: string
+          suggested_action?: string | null
+          threshold?: string | null
+        }
+        Relationships: []
+      }
+      observability_daily_reports: {
+        Row: {
+          generated_at: string
+          id: number
+          note: string | null
+          report_date: string
+          sent_ok: boolean | null
+          summary: Json
+        }
+        Insert: {
+          generated_at?: string
+          id?: number
+          note?: string | null
+          report_date: string
+          sent_ok?: boolean | null
+          summary?: Json
+        }
+        Update: {
+          generated_at?: string
+          id?: number
+          note?: string | null
+          report_date?: string
+          sent_ok?: boolean | null
+          summary?: Json
+        }
+        Relationships: []
+      }
+      observability_health_snapshots: {
+        Row: {
+          active_fingerprints: string[]
+          captured_at: string
+          id: number
+          metrics: Json
+          n8n_http_ok: boolean | null
+          note: string | null
+          pe_max_id: number | null
+          sync_log_max_id: number | null
+          worst_severity: string
+        }
+        Insert: {
+          active_fingerprints?: string[]
+          captured_at?: string
+          id?: number
+          metrics?: Json
+          n8n_http_ok?: boolean | null
+          note?: string | null
+          pe_max_id?: number | null
+          sync_log_max_id?: number | null
+          worst_severity?: string
+        }
+        Update: {
+          active_fingerprints?: string[]
+          captured_at?: string
+          id?: number
+          metrics?: Json
+          n8n_http_ok?: boolean | null
+          note?: string | null
+          pe_max_id?: number | null
+          sync_log_max_id?: number | null
+          worst_severity?: string
         }
         Relationships: []
       }
@@ -11058,6 +11386,39 @@ export type Database = {
         }
         Relationships: []
       }
+      team_rivals: {
+        Row: {
+          last_updated: string
+          rival_team_id: number
+          team_id: number
+        }
+        Insert: {
+          last_updated?: string
+          rival_team_id: number
+          team_id: number
+        }
+        Update: {
+          last_updated?: string
+          rival_team_id?: number
+          team_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_rivals_rival_team_id_fkey"
+            columns: ["rival_team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "team_rivals_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       team_xg_stats: {
         Row: {
           league_id: number
@@ -11825,6 +12186,10 @@ export type Database = {
           raw_model_version: string
         }[]
       }
+      archive_match_overview_job: {
+        Args: { p_msg_id: number }
+        Returns: boolean
+      }
       backfill_prediction_ai_from_settled_emissions: {
         Args: { p_fixture_id?: number }
         Returns: {
@@ -11870,11 +12235,28 @@ export type Database = {
           status_marked_rows: number
         }[]
       }
+      claim_match_overview_generation: {
+        Args: {
+          p_claim_token: string
+          p_fixture_id: number
+          p_lease_seconds: number
+          p_queue_message_id: number
+        }
+        Returns: Json
+      }
       compute_team_formation: {
         Args: { p_fixture_id: number; p_team_id: number }
         Returns: string
       }
+      create_claimed_match_overview_generation: {
+        Args: { p_claim_token: string; p_generation: Json }
+        Returns: Json
+      }
       devig_proportional: { Args: { p_odds: number[] }; Returns: number[] }
+      enqueue_due_match_overviews: {
+        Args: { p_limit: number; p_now: string }
+        Returns: number
+      }
       evaluate_prediction_emission: {
         Args: {
           p_actual_value: number
@@ -12194,6 +12576,36 @@ export type Database = {
           penalty_shootout: Json
         }[]
       }
+      get_match_overview: {
+        Args: { p_fixture_id: number; p_locale: string }
+        Returns: {
+          away: Json
+          content_mode: string
+          data_snapshot_at: string
+          fixture_id: number
+          headline: string
+          home: Json
+          lead: string
+          locale: string
+          matchup: Json
+          opening_evidence_ids: string[]
+        }[]
+      }
+      get_match_overview_context: {
+        Args: { p_fixture_id: number }
+        Returns: Json
+      }
+      get_match_overview_rollout: {
+        Args: never
+        Returns: {
+          cohort: string
+          enabled: boolean
+          expires_at: string
+          kill_switch: boolean
+          revision: number
+        }[]
+      }
+      get_match_overview_validation_entities: { Args: never; Returns: Json }
       get_open_fixture_ids: {
         Args: { p_from: string; p_limit?: number; p_to: string }
         Returns: {
@@ -12282,24 +12694,42 @@ export type Database = {
           value: number
         }[]
       }
-      get_player_synopsis_summary: {
-        Args: {
-          p_league_ids?: number[]
-          p_player_id: number
-          p_scope_mode?: string
-          p_scope_pairs?: Json
-          p_single_league_id?: number
-          p_single_season_id?: number
-        }
-        Returns: {
-          general_stats: Json
-          missing_flags: Json
-          overview: Json
-          season_stats: Json
-          sidelined_count: number
-          used_season_fallback: boolean
-        }[]
-      }
+      get_player_synopsis_summary:
+        | {
+            Args: {
+              p_league_ids?: number[]
+              p_player_id: number
+              p_scope_mode?: string
+              p_single_league_id?: number
+              p_single_season_id?: number
+            }
+            Returns: {
+              general_stats: Json
+              missing_flags: Json
+              overview: Json
+              season_stats: Json
+              sidelined_count: number
+              used_season_fallback: boolean
+            }[]
+          }
+        | {
+            Args: {
+              p_league_ids?: number[]
+              p_player_id: number
+              p_scope_mode?: string
+              p_scope_pairs?: Json
+              p_single_league_id?: number
+              p_single_season_id?: number
+            }
+            Returns: {
+              general_stats: Json
+              missing_flags: Json
+              overview: Json
+              season_stats: Json
+              sidelined_count: number
+              used_season_fallback: boolean
+            }[]
+          }
       get_players_recent_form: {
         Args: { p_last_n?: number; p_player_ids: number[] }
         Returns: {
@@ -12658,12 +13088,56 @@ export type Database = {
         Args: { p_payload: Json }
         Returns: number
       }
+      mark_match_overview_generation_failed: {
+        Args: {
+          p_claim_token: string
+          p_code: string
+          p_continue_claim: boolean
+          p_generation_id: number
+          p_metadata: Json
+          p_validation_summary: Json
+        }
+        Returns: undefined
+      }
+      match_overview_team_context: {
+        Args: {
+          p_fixture_id: number
+          p_is_home: boolean
+          p_league_id: number
+          p_season_id: number
+          p_team: Database["public"]["Tables"]["teams"]["Row"]
+          p_team_id: number
+        }
+        Returns: Json
+      }
       norm_key_name: { Args: { input: string }; Returns: string }
       norm_words: { Args: { input: string }; Returns: string }
       normalize_entity_name: { Args: { p_text: string }; Returns: string }
       normalize_percentage: { Args: { p: number }; Returns: number }
       normalize_rating: { Args: { p: number }; Returns: number }
       normalize_selection_label: { Args: { p_label: string }; Returns: string }
+      publish_match_overview_generation: {
+        Args: {
+          p_claim_token: string
+          p_content_mode: string
+          p_generation_id: number
+        }
+        Returns: undefined
+      }
+      quarantine_match_overview_job: {
+        Args: { p_msg_id: number; p_reason: string }
+        Returns: boolean
+      }
+      read_match_overview_jobs: {
+        Args: { p_batch_size: number; p_visibility_timeout_seconds: number }
+        Returns: {
+          enqueued_at: string
+          message: Json
+          msg_id: number
+          read_ct: number
+          vt: string
+        }[]
+      }
       rebuild_all_stats: { Args: never; Returns: string }
       rebuild_all_stats_for_league_season: {
         Args: { p_league_id: number; p_season_id: number }
@@ -12850,6 +13324,20 @@ export type Database = {
         Args: { p_fixture_id: number }
         Returns: undefined
       }
+      release_match_overview_generation_claim: {
+        Args: { p_claim_token: string; p_fixture_id: number }
+        Returns: boolean
+      }
+      reserve_match_overview_request: {
+        Args: {
+          p_claim_token: string
+          p_daily_limit: number
+          p_generation_id: number
+          p_request_key: string
+          p_request_kind: string
+        }
+        Returns: boolean
+      }
       search_research_players: {
         Args: {
           avg_threshold?: number
@@ -12873,6 +13361,7 @@ export type Database = {
           last_home_team_id: number
           last_home_team_logo_url: string
           last_home_team_name: string
+          last_player_team_id: number
           next_away_team_id: number
           next_away_team_logo_url: string
           next_away_team_name: string
@@ -12881,9 +13370,14 @@ export type Database = {
           next_home_team_id: number
           next_home_team_logo_url: string
           next_home_team_name: string
+          next_player_team_id: number
           player_id: number
           player_name: string
           player_photo_url: string
+          previous_team_id: number
+          previous_team_logo_url: string
+          previous_team_name: string
+          team_history: Json
           team_id: number
           team_logo_url: string
           team_name: string
@@ -12908,6 +13402,18 @@ export type Database = {
           p_model: string
         }
         Returns: number
+      }
+      store_claimed_match_overview_localizations: {
+        Args: {
+          p_claim_token: string
+          p_content_mode: string
+          p_generation_id: number
+          p_metadata: Json
+          p_output: Json
+          p_rejection_code: string
+          p_validation_summary: Json
+        }
+        Returns: undefined
       }
       sync_fixture_complete: {
         Args: {

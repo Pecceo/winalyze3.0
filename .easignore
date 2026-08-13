@@ -26,10 +26,27 @@ ios/build/
 
 # Repo tooling and docs not needed in build archives.
 .agents/
+.claude-flow/
+.claude/
+.codex/
 .copilot/
+.git
 .github/
 .maestro/
+.serena/
+.superdesign/
+.superpowers/
+.vscode/
+.worktrees/
+graphify-out/
 docs/
+
+# Root-level local assistant context and generated indexes.
+AGENTS.md
+CLAUDE.md
+WINAI_FRONTEND_HANDOFF.md
+.pinokio-terminal.json
+ruvector.db
 
 # Local credentials or packaging artifacts.
 *.jks
@@ -44,3 +61,7 @@ docs/
 *.idsig
 *.pdf
 *.log
+google-service-account*.json
+google-play-service-account*.json
+play-store-service-account*.json
+service-account-key*.json

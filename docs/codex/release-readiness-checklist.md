@@ -278,6 +278,40 @@ Aggiornamento store verificato il 2026-07-15:
 - Android submission `1826113f-3979-42aa-aa25-68e7b7d8892d` completata con successo via EAS Submit.
 - Build Android caricata su Google Play Store track `internal` con release status `COMPLETED`.
 
+Aggiornamento store verificato il 2026-08-13:
+
+- Controlli pre-build completati con successo:
+  - `npm run typecheck`
+  - `npm run lint`
+  - `npx expo install --check`
+  - suite Jest completa: 422 suite e 1826 test passati, 1 suite e 1 test saltati, 3 snapshot passati
+  - export bundle release locale riuscito per Android e iOS
+  - `npx expo config --type public --json`
+  - tipi Supabase rigenerati e verificati contro il progetto production
+  - smoke query production riuscite per `get_player_rank_facts` e `search_research_players`
+- Verifiche e hardening release:
+  - archivio EAS ridotto a `36.3 MB`; esclusi credenziali locali, cartelle degli assistenti e output temporanei
+  - `npm audit --omit=dev --audit-level=critical` senza vulnerabilità critiche; restano 20 segnalazioni high nell'albero Expo/Metro, la cui correzione automatica richiederebbe upgrade major incompatibili con questa release
+  - aggiornati `expo` a `~54.0.36`, `expo-updates` a `~29.0.19` e override `tar` a `7.5.22`
+  - corretto il casing Git dell'asset `assets/images/winalyze-logo.png` per i runner Linux EAS
+  - aggiornato `react-native-mmkv` da `2.12.2` a `3.3.3`, risolvendo l'errore Xcode 26 su `memset_s`; build native iOS e Android completate
+  - `google-service-account.json` resta locale, ignorato e non tracciato
+- Commit buildato: `a41c40ef754bf56fb34663aef10f6b5aec34f1ca` (`Upgrade MMKV for Xcode 26 compatibility`).
+- iOS build EAS `e3947482-213e-4034-9d58-7d65585c0a9e` completata con successo.
+- Build iOS caricata: `1.0.0 (16)`.
+- IPA: `https://expo.dev/artifacts/eas/LhiOsBWMjyf0cHxuTUUXtcnz6ORvNOdlNoff6wTUhWI.ipa`.
+- Durante l'avvio build EAS ha mostrato il warning Apple 401 sulla validazione remota dei provisioning profile, ma ha proseguito con certificato e profilo locali validi fino al 2027 e la build è riuscita.
+- iOS submission `ccda2918-323c-4c03-a14c-10b8217883a6` completata con stato EAS `FINISHED`; il binario è stato caricato su App Store Connect ed è in processing per TestFlight.
+- Link TestFlight: `https://appstoreconnect.apple.com/apps/6776729655/testflight/ios`.
+- Android build EAS `5bffd65d-f70d-45e5-bbb9-8dd5cd79293d` completata con successo.
+- Build Android generata: `1.0.0 (14)`.
+- AAB: `https://expo.dev/artifacts/eas/xnDY7EX_0H473uM_-GrdUNf5ZmPlwCTJlUm7SuSNc0U.aab`.
+- Android submission `60cd2479-7c30-45ea-8bf3-285d8d52aba1` completata con stato EAS `FINISHED`.
+- Build Android caricata su Google Play Store track `internal` con release status `COMPLETED`.
+- Numeri build consumati durante la diagnosi e non pubblicati:
+  - iOS `13` (preflight senza build), `14` (asset casing), `15` (MMKV 2 / Xcode 26)
+  - Android `9` (preflight senza build), `10` (asset casing), `11` (upload interrotto), `12` (build riuscita ma scartata perché precedente all'upgrade MMKV), `13` (preflight senza build)
+
 Prima dei build production:
 
 - eseguire `npm run lint`

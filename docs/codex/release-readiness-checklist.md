@@ -328,7 +328,17 @@ Preparazione candidato `1.0.1` verificata il 2026-08-20:
 - `npm audit --omit=dev` non segnala vulnerabilita critiche; restano 8 segnalazioni high transitive nell'albero Expo/Metro basate su `image-size`. Non usare `npm audit fix --force`, perche' la correzione proposta cambia la linea Expo in modo incompatibile.
 - I profili EAS production risolvono correttamente versione `1.0.1`, runtime, package/bundle id e variabili production.
 - Il workflow `.eas/workflows/e2e-p0-android.yml` e' sintatticamente valido, ma il progetto Supabase dedicato `winalyze-e2e` risulta `INACTIVE`: il contract check e la run Maestro remota restano bloccati finche' l'ambiente E2E non viene ripristinato o sostituito.
-- Nessun build EAS `1.0.1` e' stato ancora generato o inviato agli store. I build store piu' recenti restano `1.0.0 (16)` per iOS e `1.0.0 (14)` per Android.
+- Commit EAS buildato: `e6a63d36c3731adb12689d5905fe0d302ae580fe` (`chore: stabilize EAS native sync`).
+- iOS build EAS `d3bc32bd-a341-492c-be9a-4e12ade874c9` completata con successo:
+  - versione `1.0.1 (17)`
+  - SDK Expo `57.0.0`
+  - IPA `https://expo.dev/artifacts/eas/NGJVcuCwExdoesqmodstKyXMcD9OW6UWVrXP6cpz0xQ.ipa`
+- Android build EAS `7f896d15-6660-4604-848c-2c1dc0ef001a` completata con successo:
+  - versione `1.0.1 (17)`
+  - SDK Expo `57.0.0`
+  - AAB `https://expo.dev/artifacts/eas/GmobX2fwnhyRYglUTp7FVex8uWGFo3WFFPWjLlk-L-k.aab`
+- I versionCode Android `15` e `16` sono stati consumati da due preflight senza build durante la diagnosi della normalizzazione XML/Git su Windows.
+- I binari `1.0.1 (17)` non sono ancora stati inviati a TestFlight o Google Play internal; la submission richiede conferma esplicita.
 
 Prima dei build production:
 

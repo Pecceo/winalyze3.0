@@ -28,6 +28,7 @@
       },
       "permissions": ["android.permission.INTERNET", "android.permission.VIBRATE"],
       "blockedPermissions": [
+        "android.permission.CAMERA",
         "android.permission.RECORD_AUDIO",
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE"
@@ -45,7 +46,9 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Consenti l'accesso alle foto per scegliere il tuo avatar."
+          "photosPermission": "Consenti l'accesso alle foto per scegliere il tuo avatar.",
+          "cameraPermission": false,
+          "microphonePermission": false
         }
       ],
       [

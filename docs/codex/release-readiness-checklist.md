@@ -1,6 +1,6 @@
 # Release Readiness Checklist
 
-Ultimo aggiornamento: 2026-07-15
+Ultimo aggiornamento: 2026-08-20
 
 Questa checklist raccoglie i passaggi operativi per preparare WinAlyze alla prima pubblicazione con Expo EAS e Sentry.
 
@@ -56,7 +56,7 @@ Per il profilo `e2e-test` / environment `preview` servono anche:
 
 ## Sentry
 
-- Il plugin Expo `@sentry/react-native/expo` e' configurato in `app.json`.
+- Il plugin Expo `@sentry/react-native` e' configurato in `app.json`.
 - `android/sentry.properties` usa `defaults.org=winalyze` e `defaults.project=winalyze`.
 - La DSN viene letta da `EXPO_PUBLIC_SENTRY_DSN`.
 - L'ambiente Sentry viene letto da `EXPO_PUBLIC_APP_ENV`, con fallback a `NODE_ENV`.
@@ -312,6 +312,24 @@ Aggiornamento store verificato il 2026-08-13:
   - iOS `13` (preflight senza build), `14` (asset casing), `15` (MMKV 2 / Xcode 26)
   - Android `9` (preflight senza build), `10` (asset casing), `11` (upload interrotto), `12` (build riuscita ma scartata perché precedente all'upgrade MMKV), `13` (preflight senza build)
 
+Preparazione candidato `1.0.1` verificata il 2026-08-20:
+
+- Il candidato corrente usa Expo SDK 57, React Native `0.86.2` e versione pubblica `1.0.1`.
+- Le patch Expo richieste da SDK 57 sono state allineate; `npx expo install --check` passa.
+- `npx expo-doctor` passa 20 controlli su 21; resta solo il warning non-CNG atteso per la cartella `android/` nativa mantenuta nel repository.
+- Controlli completati:
+  - `npm run lint`
+  - `npm run typecheck`
+  - suite Jest completa: 422 suite e 1826 test passati, 1 suite e 1 test saltati, 3 snapshot passati
+  - export Expo Android, iOS e web riuscito
+  - `:app:assembleRelease` Android riuscito con target/compile SDK 36
+- La versione nativa Android e' stata sincronizzata a `1.0.1`; il manifest release risultante non contiene `CAMERA`, `RECORD_AUDIO` o permessi storage legacy.
+- `expo-image-picker` disabilita esplicitamente camera e microfono nella configurazione Expo; l'accesso foto resta descritto per un eventuale selettore da libreria.
+- `npm audit --omit=dev` non segnala vulnerabilita critiche; restano 8 segnalazioni high transitive nell'albero Expo/Metro basate su `image-size`. Non usare `npm audit fix --force`, perche' la correzione proposta cambia la linea Expo in modo incompatibile.
+- I profili EAS production risolvono correttamente versione `1.0.1`, runtime, package/bundle id e variabili production.
+- Il workflow `.eas/workflows/e2e-p0-android.yml` e' sintatticamente valido, ma il progetto Supabase dedicato `winalyze-e2e` risulta `INACTIVE`: il contract check e la run Maestro remota restano bloccati finche' l'ambiente E2E non viene ripristinato o sostituito.
+- Nessun build EAS `1.0.1` e' stato ancora generato o inviato agli store. I build store piu' recenti restano `1.0.0 (16)` per iOS e `1.0.0 (14)` per Android.
+
 Prima dei build production:
 
 - eseguire `npm run lint`
@@ -328,7 +346,7 @@ Nota Expo Doctor:
 
 - Al 2026-06-02 `npx expo install --check` e' pulito.
 - `npx expo-doctor` resta rosso solo per il warning non-CNG: con `android/` presente, Expo non sincronizza automaticamente alcune proprieta native da `app.json`. Per Android, manifest/package/deep link vanno quindi verificati anche nei file nativi.
-- `npx expo config --type public --json` puo' mostrare `android.permission.RECORD_AUDIO` per introspezione Expo, ma il manifest nativo release lo blocca: `android/app/src/main/AndroidManifest.xml` dichiara solo `INTERNET` e `VIBRATE`, mentre `app.json` mantiene `blockedPermissions` su `RECORD_AUDIO`.
+- `npx expo config --type public --json` espone solo `INTERNET` e `VIBRATE` come permessi Android espliciti. `app.json` e il manifest nativo bloccano inoltre `CAMERA`, `RECORD_AUDIO` e i permessi storage legacy; il manifest release fuso va comunque ricontrollato a ogni aggiornamento nativo.
 
 ## Pricing
 

@@ -18,8 +18,6 @@
     "android:emulator:start": "node ./scripts/android-tooling.cjs start-emulator",
     "android:device:wait": "node ./scripts/android-tooling.cjs wait-for-device",
     "android:app:clear": "node ./scripts/android-tooling.cjs clear-app-data",
-    "e2e:smoke:android": "maestro test .maestro/p0-01-auth-gate.yml",
-    "e2e:p0:android": "node -e \"require('fs').mkdirSync('.tmp/maestro',{recursive:true})\" && maestro --no-ansi test --format junit --output .tmp/maestro/p0-android-junit.xml --test-output-dir=.tmp/maestro/p0-android-artifacts --flatten-debug-output .maestro/p0-01-auth-gate.yml .maestro/p0-02-login-session.yml .maestro/p0-02-register-compliance.yml .maestro/p0-03-homepage-shell-discovery.yml .maestro/p0-04-league-match-journeys.yml .maestro/p0-05-league-value-surfaces.yml .maestro/p0-06-team-player-account-details.yml",
     "android:logs:perf": "node ./scripts/android-logcat-perf.cjs all",
     "android:logs:perf:home": "node ./scripts/android-logcat-perf.cjs home",
     "android:logs:perf:today": "node ./scripts/android-logcat-perf.cjs today",

@@ -24,18 +24,18 @@ tags:
     timeout: 20000
 - scrollUntilVisible:
     element:
-      id: country-header-id-${MAESTRO_E2E_LEAGUE_COUNTRY_ID || E2E_LEAGUE_COUNTRY_ID}
+      id: country-header-id-${MAESTRO_PERF_LEAGUE_COUNTRY_ID || PERF_LEAGUE_COUNTRY_ID}
     direction: DOWN
     timeout: 20000
 - tapOn:
-    id: country-header-id-${MAESTRO_E2E_LEAGUE_COUNTRY_ID || E2E_LEAGUE_COUNTRY_ID}
+    id: country-header-id-${MAESTRO_PERF_LEAGUE_COUNTRY_ID || PERF_LEAGUE_COUNTRY_ID}
 - scrollUntilVisible:
     element:
-      id: country-league-row-${MAESTRO_E2E_LEAGUE_ID || E2E_LEAGUE_ID}
+      id: country-league-row-${MAESTRO_PERF_LEAGUE_ID || PERF_LEAGUE_ID}
     direction: DOWN
     timeout: 20000
 - tapOn:
-    id: country-league-row-${MAESTRO_E2E_LEAGUE_ID || E2E_LEAGUE_ID}
+    id: country-league-row-${MAESTRO_PERF_LEAGUE_ID || PERF_LEAGUE_ID}
 - extendedWaitUntil:
     visible:
       id: screen.league
@@ -53,7 +53,7 @@ tags:
     timeout: 30000
 - extendedWaitUntil:
     visible:
-      id: standings.row.${MAESTRO_E2E_OPPONENT_TEAM_ID || E2E_OPPONENT_TEAM_ID}
+      id: standings.row.${MAESTRO_PERF_OPPONENT_TEAM_ID || PERF_OPPONENT_TEAM_ID}
     timeout: 30000
 
 - tapOn:
@@ -81,7 +81,7 @@ tags:
     timeout: 30000
 - scrollUntilVisible:
     element:
-      id: team-thumb-${MAESTRO_E2E_OPPONENT_TEAM_ID || E2E_OPPONENT_TEAM_ID}
+      id: team-thumb-${MAESTRO_PERF_OPPONENT_TEAM_ID || PERF_OPPONENT_TEAM_ID}
     direction: RIGHT
     timeout: 30000
 
@@ -98,7 +98,7 @@ tags:
     timeout: 30000
 - extendedWaitUntil:
     visible:
-      id: league.performance.team.${MAESTRO_E2E_OPPONENT_TEAM_ID || E2E_OPPONENT_TEAM_ID}
+      id: league.performance.team.${MAESTRO_PERF_OPPONENT_TEAM_ID || PERF_OPPONENT_TEAM_ID}
     timeout: 30000
 
 - scrollUntilVisible:
@@ -114,7 +114,7 @@ tags:
     timeout: 30000
 - extendedWaitUntil:
     visible:
-      id: referee-row-${MAESTRO_E2E_REFEREE_ID || E2E_REFEREE_ID}
+      id: referee-row-${MAESTRO_PERF_REFEREE_ID || PERF_REFEREE_ID}
     timeout: 30000
 
 - scrollUntilVisible:
@@ -137,11 +137,11 @@ tags:
     id: card-match
 - scrollUntilVisible:
     element:
-      id: match-${MAESTRO_E2E_QUOTES_FIXTURE_ID || E2E_QUOTES_FIXTURE_ID}
+      id: match-${MAESTRO_PERF_QUOTES_FIXTURE_ID || PERF_QUOTES_FIXTURE_ID}
     direction: DOWN
     timeout: 30000
 - tapOn:
-    id: match-${MAESTRO_E2E_QUOTES_FIXTURE_ID || E2E_QUOTES_FIXTURE_ID}
+    id: match-${MAESTRO_PERF_QUOTES_FIXTURE_ID || PERF_QUOTES_FIXTURE_ID}
 - scrollUntilVisible:
     element:
       id: card-category
@@ -161,7 +161,7 @@ tags:
     timeout: 10000
 - scrollUntilVisible:
     element:
-      id: market-${MAESTRO_E2E_QUOTES_MARKET_ID || E2E_QUOTES_MARKET_ID}
+      id: market-${MAESTRO_PERF_QUOTES_MARKET_ID || PERF_QUOTES_MARKET_ID}
     direction: DOWN
     visibilityPercentage: 1
     waitToSettleTimeoutMs: 1000
@@ -169,10 +169,10 @@ tags:
     speed: 80
     timeout: 30000
 - tapOn:
-    id: market-${MAESTRO_E2E_QUOTES_MARKET_ID || E2E_QUOTES_MARKET_ID}
+    id: market-${MAESTRO_PERF_QUOTES_MARKET_ID || PERF_QUOTES_MARKET_ID}
 - extendedWaitUntil:
     visible:
-      id: odd-${MAESTRO_E2E_QUOTES_ODD_ID || E2E_QUOTES_ODD_ID}
+      id: odd-${MAESTRO_PERF_QUOTES_ODD_ID || PERF_QUOTES_ODD_ID}
     timeout: 30000
 
 - scrollUntilVisible:
@@ -194,20 +194,20 @@ tags:
     timeout: 10000
 - scrollUntilVisible:
     element:
-      id: predictions.roundOption.${MAESTRO_E2E_UPCOMING_ROUND || E2E_UPCOMING_ROUND}
+      id: predictions.roundOption.${MAESTRO_PERF_UPCOMING_ROUND || PERF_UPCOMING_ROUND}
     direction: DOWN
     timeout: 20000
 - tapOn:
-    id: predictions.roundOption.${MAESTRO_E2E_UPCOMING_ROUND || E2E_UPCOMING_ROUND}
+    id: predictions.roundOption.${MAESTRO_PERF_UPCOMING_ROUND || PERF_UPCOMING_ROUND}
 - scrollUntilVisible:
     element:
-      id: predictions-toggle-${MAESTRO_E2E_UPCOMING_FIXTURE_ID || E2E_UPCOMING_FIXTURE_ID}
+      id: predictions-toggle-${MAESTRO_PERF_UPCOMING_FIXTURE_ID || PERF_UPCOMING_FIXTURE_ID}
     direction: DOWN
     timeout: 30000
 - tapOn:
-    id: predictions-toggle-${MAESTRO_E2E_UPCOMING_FIXTURE_ID || E2E_UPCOMING_FIXTURE_ID}
+    id: predictions-toggle-${MAESTRO_PERF_UPCOMING_FIXTURE_ID || PERF_UPCOMING_FIXTURE_ID}
 - scrollUntilVisible:
     element:
-      id: predictions-list.${MAESTRO_E2E_UPCOMING_FIXTURE_ID || E2E_UPCOMING_FIXTURE_ID}
+      id: predictions-list.${MAESTRO_PERF_UPCOMING_FIXTURE_ID || PERF_UPCOMING_FIXTURE_ID}
     direction: DOWN
     timeout: 30000

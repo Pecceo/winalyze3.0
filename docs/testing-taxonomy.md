@@ -21,15 +21,18 @@ This repo keeps release-gating tests module-first and colocated with the module 
 - If an existing module has Jest files that are currently non-runnable for reasons outside the active bundle, record a temporary `testExemption` rationale in `scripts/module-runner.js` instead of silently skipping the module or narrowing coverage ad hoc.
 - Root `tsconfig.module-*.json` files are now reserved for the smaller subset of module scopes that existing GitHub workflows still reference directly; other focused typecheck scopes should live in `scripts/module-runner.js` instead of adding new root tsconfig sprawl by default.
 
-## E2E policy
+## Release smoke policy
 
-- The old Detox/E2E attempt is legacy debt and must not be extended as-is.
-- New E2E work must follow the explicit roadmap in `docs/codex/e2e-release-roadmap.md`.
-- E2E suites stay outside `module-runner` verification and outside the full-CI Jest coverage profile.
-- Prefer a fresh black-box release suite over colocated module E2E files unless a later bundle deliberately changes this policy.
-- After `E2E-BUNDLE-01`, the repo must not expose Detox package scripts, Detox config, or colocated module `.e2e.test.js` files as a release gate.
-- The current tool decision is Maestro for the new P0/P1 black-box suite under `.maestro/`, unless a later roadmap bundle explicitly reopens that decision.
-- Older ADR, TODO, summary, or assistant-instruction references to Detox are historical after this reset and must not be used to recreate Detox scripts or flows without a new roadmap bundle.
+- The repository has no automated functional E2E release gate and no dedicated
+  seeded Supabase test project.
+- Release candidates are validated with a documented manual smoke pass on the
+  exact TestFlight and Google Play internal artifacts before store review.
+- The smoke pass covers cold start, auth/session flows, primary data screens,
+  deep links, account settings/deletion, and production crash reporting.
+- Maestro flows under `.maestro/performance/` pilot performance measurements;
+  they are not proof of functional release readiness.
+- Older Detox, E2E, P0, seed, roadmap, bundle, and status references are
+  historical and must not be treated as active tooling or release policy.
 
 ## Coverage profiles
 

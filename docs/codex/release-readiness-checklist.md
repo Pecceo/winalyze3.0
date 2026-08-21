@@ -48,12 +48,6 @@ eas env:create production --name SENTRY_AUTH_TOKEN --value "sntrys_..." --visibi
 
 `EXPO_PUBLIC_APP_ENV=production` resta anche nel profilo `production` di `eas.json`.
 
-Per il profilo `e2e-test` / environment `preview` servono anche:
-
-- `E2E_TEST_EMAIL`
-- `E2E_TEST_PASSWORD`
-- eventuali id seed `E2E_*` descritti in `.eas/workflows/e2e-p0-android.yml`
-
 ## Sentry
 
 - Il plugin Expo `@sentry/react-native` e' configurato in `app.json`.
@@ -327,7 +321,7 @@ Preparazione candidato `1.0.1` verificata il 2026-08-20:
 - `expo-image-picker` disabilita esplicitamente camera e microfono nella configurazione Expo; l'accesso foto resta descritto per un eventuale selettore da libreria.
 - `npm audit --omit=dev` non segnala vulnerabilita critiche; restano 8 segnalazioni high transitive nell'albero Expo/Metro basate su `image-size`. Non usare `npm audit fix --force`, perche' la correzione proposta cambia la linea Expo in modo incompatibile.
 - I profili EAS production risolvono correttamente versione `1.0.1`, runtime, package/bundle id e variabili production.
-- Il workflow `.eas/workflows/e2e-p0-android.yml` e' sintatticamente valido, ma il progetto Supabase dedicato `winalyze-e2e` risulta `INACTIVE`: il contract check e la run Maestro remota restano bloccati finche' l'ambiente E2E non viene ripristinato o sostituito.
+- Il release gate E2E basato su fixture statiche e sul progetto Supabase dedicato inattivo e' stato ritirato. La release richiede ora uno smoke test manuale sulle build TestFlight e Google Play internal; i flow Maestro rimasti sono esclusivamente strumenti performance.
 - Commit EAS buildato: `e6a63d36c3731adb12689d5905fe0d302ae580fe` (`chore: stabilize EAS native sync`).
 - iOS build EAS `d3bc32bd-a341-492c-be9a-4e12ade874c9` completata con successo:
   - versione `1.0.1 (17)`

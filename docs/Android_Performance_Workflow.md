@@ -4,7 +4,7 @@ Questo file spiega in modo semplice come usare Android emulator per misurare le 
 
 - misure manuali ordinate
 - percorso Android "release-like"
-- E2E / Maestro
+- smoke funzionale di release
 - automazione performance dedicata
 
 ## Strategia consigliata
@@ -21,14 +21,14 @@ Per questo progetto, il percorso migliore oggi e:
 
 La roadmap operativa vive in `docs/codex/performance-automation-roadmap.md`.
 
-### Perche non usare subito gli E2E release gate come benchmark
+### Perche non usare lo smoke di release come benchmark
 
 Sulla carta sembra efficiente, ma nella pratica mescola due problemi diversi:
 
 - **performance**: capire se qualcosa e lento, pesante o scattoso
-- **E2E release gate**: verificare che un flusso utente funzioni dall'inizio alla fine
+- **smoke di release**: verificare che i percorsi essenziali funzionino sulla build destinata allo store
 
-Usare gli E2E release gate come benchmark avrebbe questi svantaggi:
+Usare lo smoke di release come benchmark avrebbe questi svantaggi:
 
 - rallenta molto la passata iniziale
 - rischia di farci perdere tempo sul tooling invece che sulle misure
@@ -39,21 +39,16 @@ Usare gli E2E release gate come benchmark avrebbe questi svantaggi:
 
 - **Si** ad automatizzare la raccolta performance su tutti i moduli
 - **Si** a Maestro come pilota automatico dei flow performance
-- **No** a trasformare gli E2E P0 release gate in benchmark performance
+- **No** a trasformare lo smoke funzionale in benchmark performance
 - **Si, piu avanti** a Flashlight/release-like sui flussi piu importanti
 
-## Come pensare agli E2E in questo repo
+## Come separare performance e release smoke
 
-Nel repo gli E2E P0 esistono gia' con Maestro e restano orientati alla release.
-La strada consigliata per la performance non e:
-
-- un test E2E per ogni modulo
-
-La strada migliore e:
+Il vecchio gate E2E P0 e' stato ritirato. La strada migliore e:
 
 - flow Maestro performance dedicati
 - report app-specific basati sui log `perf:*:summary`
-- pochi E2E release gate ad alto valore, separati dai benchmark
+- uno smoke manuale compatto sulle build interne, separato dai benchmark
 
 Esempi di gruppi sensati:
 
@@ -64,7 +59,7 @@ Esempi di gruppi sensati:
 - account / auth
 - eventuali flussi premium o sensibili
 
-Quindi ha piu senso avere flow performance guidati da Maestro e `6-10` smoke E2E release gate ben scelti, invece di `30` E2E separati solo per seguire la struttura dei moduli.
+Quindi ha piu senso mantenere flow performance guidati da Maestro e una checklist smoke breve sulle build interne, senza ricreare un'infrastruttura E2E basata su fixture statiche.
 
 ## Cosa significa "misure manuali ordinate"
 
@@ -271,7 +266,7 @@ Gli output temporanei vanno salvati sotto `.tmp/performance/`.
 ### Runner Maestro performance homepage
 
 I flow performance homepage vivono in `.maestro/performance/` e sono separati
-dagli E2E P0 release gate. Il runner dedicato avvia Maestro e raccoglie logcat
+dallo smoke funzionale di release. Il runner dedicato avvia Maestro e raccoglie logcat
 nello stesso comando:
 
 ```bash
@@ -292,7 +287,7 @@ Precondizioni:
 - Metro/dev server attivo se stai misurando una build dev;
 - Maestro CLI disponibile su `PATH`, oppure passata al runner con `--maestro-bin <path>`;
 - sessione gia' autenticata per i warm run;
-- credenziali E2E nel solo ambiente runner se usi `setup-authenticated-home.yml`;
+- credenziali performance nel solo ambiente runner se usi `setup-authenticated-home.yml`;
 - nessun token, password o log locale committato.
 
 Se il dev-client mostra un React Native LogBox durante il flow, non registrare
@@ -311,9 +306,9 @@ Da BUNDLE-51 esistono flow performance dedicati al dominio leagues:
 - `.maestro/performance/leagues-matchday.yml`
 - `.maestro/performance/leagues-value-surfaces.yml`
 
-I flow usano la stessa league E2E dei P0 (`MAESTRO_E2E_LEAGUE_ID`,
-`MAESTRO_E2E_LEAGUE_COUNTRY_ID` e valori collegati), ma restano separati dai
-release gate. La metrica principale resta il log app-specific
+I flow usano la league indicata da `MAESTRO_PERF_LEAGUE_ID`,
+`MAESTRO_PERF_LEAGUE_COUNTRY_ID` e valori collegati, forniti dal runner.
+La metrica principale resta il log app-specific
 `perf:open:summary` emesso dai moduli leagues.
 
 Warm example:
@@ -332,8 +327,8 @@ Expo Go/dev example, quando il package nativo locale non raggiunge la Home ma
 Metro e' gia attivo:
 
 ```powershell
-$env:E2E_LEAGUE_COUNTRY_ID = '<country-id-visibile>'
-$env:E2E_LEAGUE_ID = '<league-id-visibile>'
+$env:PERF_LEAGUE_COUNTRY_ID = '<country-id-visibile>'
+$env:PERF_LEAGUE_ID = '<league-id-visibile>'
 npm run android:perf:maestro -- --flow .maestro/performance/leagues-matchday.yml --scope leagues-matchday --module leagues.matchday --run-type cold --app-id host.exp.exponent --open-url exp://<metro-host>:8081 --skip-app-relaunch --pre-flow-wait-ms 25000 --out .tmp/performance/leagues-matchday-cold.md
 npm run android:perf:maestro -- --flow .maestro/performance/leagues-matchday.yml --scope leagues-matchday --module leagues.matchday --run-type warm --app-id host.exp.exponent --skip-app-relaunch --out .tmp/performance/leagues-matchday-warm.md
 ```
@@ -341,7 +336,7 @@ npm run android:perf:maestro -- --flow .maestro/performance/leagues-matchday.yml
 `--app-id` riscrive solo la copia temporanea del flow, `--skip-app-relaunch`
 mantiene la sessione Expo Go gia aperta e `--open-url` usa `adb` per aprire il
 deep link prima del flow target. Il runner espone automaticamente le variabili
-`E2E_*` anche come `MAESTRO_E2E_*` e rimuove le credenziali dai target flow che
+`PERF_*` anche come `MAESTRO_PERF_*` e rimuove le credenziali dai target flow che
 non sono setup di login.
 
 Il report `--scope leagues` raggruppa automaticamente i moduli
@@ -355,8 +350,8 @@ Da BUNDLE-52 esiste un flow performance dedicato al percorso Team -> Player:
 
 - `.maestro/performance/team-player-details.yml`
 
-Il flow usa gli stessi selector e dati E2E del P0 team/player account, ma resta
-separato dal release gate. Parte dalla Home autenticata, cerca il team
+Il flow usa selector stabili e dati `PERF_*` forniti dal runner. Parte dalla
+Home autenticata, cerca il team
 configurato, attraversa le tab team principali, apre il player dal roster e
 visita le tab player principali. La metrica principale resta il log
 app-specific `perf:open:summary`.
@@ -384,8 +379,8 @@ Da BUNDLE-53 esistono flow performance dedicati al dominio Match:
 - `.maestro/performance/match-completed-detail.yml`
 - `.maestro/performance/match-upcoming-detail.yml`
 
-I flow usano gli stessi selector e dati E2E dei P0 match, ma restano separati
-dai release gate. Il flow completed apre un fixture completato e visita
+I flow usano selector stabili e dati `PERF_*` forniti dal runner. Il flow
+completed apre un fixture completato e visita
 Events, Statistics, Formations e Ball Coordinates. Il flow upcoming apre un
 fixture futuro e visita Compare, Analysis, Officials e Combined Formations.
 La metrica principale resta il log app-specific `perf:open:summary`.
@@ -524,18 +519,11 @@ Non ha senso farla:
 - su tutti i moduli subito
 - se non hai ancora una baseline semplice
 
-## Quando fare gli E2E
+## Quando fare lo smoke di release
 
-Ha senso farli:
-
-- dopo la passata performance iniziale
-- quando hai chiaro quali flussi sono davvero importanti
-- quando vuoi proteggere i percorsi principali da regressioni future
-
-Non ha senso farli:
-
-- come primo passo per misurare performance
-- uno per ogni modulo solo per completezza formale
+Eseguilo sull'esatto artefatto interno destinato allo store, dopo la passata
+performance e prima dell'invio alla review. Non usarlo per misurare FPS, CPU o
+tempi di rendering.
 
 ## Cosa potrebbe servirti fare tu
 
@@ -555,5 +543,5 @@ Se uno di questi casi succede, fermiamoci e lo affrontiamo in modo guidato.
 - Android emulator e la scelta giusta per iniziare
 - non conviene rifare tutto da zero se il setup di base esiste gia
 - conviene fare adesso la passata performance su tutti i moduli
-- non conviene fare ora E2E per ogni modulo
+- lo smoke di release resta una checklist compatta, non una suite per ogni modulo
 - il percorso "release-like" e utile, ma come seconda passata, non come primo step

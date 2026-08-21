@@ -22,22 +22,6 @@
         "EXPO_PUBLIC_APP_ENV": "staging"
       }
     },
-    "e2e-test": {
-      "environment": "preview",
-      "withoutCredentials": true,
-      "distribution": "internal",
-      "channel": "e2e-test",
-      "env": {
-        "EXPO_PUBLIC_APP_ENV": "preview",
-        "SENTRY_DISABLE_AUTO_UPLOAD": "true"
-      },
-      "android": {
-        "buildType": "apk"
-      },
-      "ios": {
-        "simulator": true
-      }
-    },
     "production": {
       "environment": "production",
       "channel": "production",

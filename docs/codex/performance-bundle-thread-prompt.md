@@ -36,11 +36,9 @@ Leggi sempre:
 - `package.json`
 - `git status --short`
 
-Se il bundle tocca Maestro, flow mobile, E2E, EAS o release-like, leggi anche:
+Se il bundle tocca Maestro, flow mobile o release-like, leggi anche:
 - `.maestro/README.md`
-- i flow `.maestro/*.yml` rilevanti
-- `docs/codex/e2e-release-roadmap.md`
-- `docs/codex/e2e-release-gate.md`, se esiste ed e' rilevante
+- i flow `.maestro/performance/*.yml` rilevanti
 
 Se il bundle tocca codice runtime di moduli specifici, leggi anche:
 - struttura cartelle del modulo coinvolto

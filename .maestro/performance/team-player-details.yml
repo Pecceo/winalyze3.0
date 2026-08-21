@@ -22,13 +22,13 @@ tags:
     timeout: 20000
 - tapOn:
     id: home-search-input
-- inputText: ${MAESTRO_E2E_LEAGUE_SEARCH_TEXT || E2E_LEAGUE_SEARCH_TEXT}
+- inputText: ${MAESTRO_PERF_LEAGUE_SEARCH_TEXT || PERF_LEAGUE_SEARCH_TEXT}
 - extendedWaitUntil:
     visible:
-      id: home.searchResult.team.${MAESTRO_E2E_TEAM_ID || E2E_TEAM_ID}
+      id: home.searchResult.team.${MAESTRO_PERF_TEAM_ID || PERF_TEAM_ID}
     timeout: 30000
 - tapOn:
-    id: home.searchResult.team.${MAESTRO_E2E_TEAM_ID || E2E_TEAM_ID}
+    id: home.searchResult.team.${MAESTRO_PERF_TEAM_ID || PERF_TEAM_ID}
 - extendedWaitUntil:
     visible:
       id: screen.team.overview
@@ -70,11 +70,11 @@ tags:
     timeout: 30000
 - scrollUntilVisible:
     element:
-      id: team.roster.player.${MAESTRO_E2E_PLAYER_ID || E2E_PLAYER_ID}
+      id: team.roster.player.${MAESTRO_PERF_PLAYER_ID || PERF_PLAYER_ID}
     direction: DOWN
     timeout: 30000
 - tapOn:
-    id: team.roster.player.${MAESTRO_E2E_PLAYER_ID || E2E_PLAYER_ID}
+    id: team.roster.player.${MAESTRO_PERF_PLAYER_ID || PERF_PLAYER_ID}
 
 - extendedWaitUntil:
     visible:

@@ -76,7 +76,6 @@ module.exports = {
     '<rootDir>/.tmp/',
     '<rootDir>/.worktrees/',
     '<rootDir>/src/modules/leagues/performance/__tests__/__mocks__/',
-    '<rootDir>/src/modules/homepage/price/__tests__/e2e/',
     '<rootDir>/src/modules/match/upcoming/headtohead/__tests__/styleTestUtils.ts', // shared helper, not a test suite
   ],
 

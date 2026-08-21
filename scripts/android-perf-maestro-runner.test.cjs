@@ -197,33 +197,33 @@ test('resolves repo-relative paths from the scripts directory', () => {
   assert.equal(resolved, path.resolve(__dirname, '..', '.maestro/performance/homepage-home.yml'));
 });
 
-test('maps legacy E2E credentials to Maestro-prefixed runner env', () => {
+test('maps performance credentials to Maestro-prefixed runner env', () => {
   const env = buildMaestroEnv({
-    E2E_TEST_EMAIL: 'local@example.test',
-    E2E_TEST_PASSWORD: 'secret',
+    PERF_TEST_EMAIL: 'local@example.test',
+    PERF_TEST_PASSWORD: 'secret',
   });
 
-  assert.equal(env.MAESTRO_E2E_TEST_EMAIL, 'local@example.test');
-  assert.equal(env.MAESTRO_E2E_TEST_PASSWORD, 'secret');
+  assert.equal(env.MAESTRO_PERF_TEST_EMAIL, 'local@example.test');
+  assert.equal(env.MAESTRO_PERF_TEST_PASSWORD, 'secret');
 });
 
 test('omits credential env for target-only Maestro flows', () => {
   const env = buildMaestroEnv(
     {
-      E2E_LEAGUE_ID: '8',
-      E2E_TEST_EMAIL: 'local@example.test',
-      E2E_TEST_PASSWORD: 'secret',
+      PERF_LEAGUE_ID: '8',
+      PERF_TEST_EMAIL: 'local@example.test',
+      PERF_TEST_PASSWORD: 'secret',
       KEEP_ME: 'yes',
-      MAESTRO_E2E_TEST_EMAIL: 'maestro@example.test',
-      MAESTRO_E2E_TEST_PASSWORD: 'maestro-secret',
+      MAESTRO_PERF_TEST_EMAIL: 'maestro@example.test',
+      MAESTRO_PERF_TEST_PASSWORD: 'maestro-secret',
     },
     { includeCredentials: false },
   );
 
   assert.equal(env.KEEP_ME, 'yes');
-  assert.equal(env.MAESTRO_E2E_LEAGUE_ID, '8');
-  assert.equal(env.E2E_TEST_EMAIL, undefined);
-  assert.equal(env.E2E_TEST_PASSWORD, undefined);
-  assert.equal(env.MAESTRO_E2E_TEST_EMAIL, undefined);
-  assert.equal(env.MAESTRO_E2E_TEST_PASSWORD, undefined);
+  assert.equal(env.MAESTRO_PERF_LEAGUE_ID, '8');
+  assert.equal(env.PERF_TEST_EMAIL, undefined);
+  assert.equal(env.PERF_TEST_PASSWORD, undefined);
+  assert.equal(env.MAESTRO_PERF_TEST_EMAIL, undefined);
+  assert.equal(env.MAESTRO_PERF_TEST_PASSWORD, undefined);
 });

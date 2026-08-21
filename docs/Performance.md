@@ -20,7 +20,7 @@ Serve a:
 
 ## Ambiente consigliato
 
-Per il setup pratico Android e per capire bene la differenza tra misure manuali, release-like ed E2E, vedi anche `docs/Android_Performance_Workflow.md`.
+Per il setup pratico Android e per capire bene la differenza tra misure manuali, release-like e automazione Maestro, vedi anche `docs/Android_Performance_Workflow.md`.
 
 ### Ordine consigliato
 
@@ -184,19 +184,19 @@ Lettura pratica:
 - non sembra un problema casuale: e probabilmente costo reale di fetch, grouping/rendering e contenuto a schermo
 - prima ottimizzazione da valutare: ridurre lavoro/render iniziale o virtualizzare meglio il contenuto, solo dopo avere una seconda misura di conferma
 
-### E2E / Maestro
+### Maestro performance e smoke di release
 
-Gli E2E non sono il tool principale per misurare performance.
+I flow Maestro performance non sostituiscono lo smoke test funzionale della release.
 
 Nel repo valgono queste regole pratiche:
 
 - i test modulo Jest sono il controllo principale per evitare regressioni funzionali
-- gli E2E Maestro release gate sono smoke test funzionali, non benchmark
-- non sono la metrica giusta per FPS, jank, CPU o tempi di render reali
+- lo smoke manuale sulle build interne verifica i percorsi critici, non le metriche
+- Maestro performance misura flussi mirati, ma non certifica da solo la release
 
 ### Flow Maestro performance homepage
 
-Da BUNDLE-50 esiste una suite Maestro separata dai P0 release gate:
+Da BUNDLE-50 esiste una suite Maestro dedicata alle misure performance:
 
 - `.maestro/performance/homepage-home.yml`
 - `.maestro/performance/homepage-today.yml`
@@ -229,7 +229,7 @@ Da BUNDLE-51 esiste una prima suite Maestro separata dai P0 release gate:
 - `.maestro/performance/leagues-value-surfaces.yml`
 
 I flow partono dalla Home autenticata, aprono la league configurata con le
-variabili E2E gia usate dai P0 e attraversano Matchday, Standings, Teams,
+variabili `PERF_*` fornite dal runner e attraversano Matchday, Standings, Teams,
 Statistics, Performance, Referee, Quotes e Predictions quando disponibili.
 
 Esempio warm:
@@ -248,8 +248,8 @@ Esempio Expo Go/dev, utile se il package nativo locale non raggiunge la Home ma
 Metro e' attivo:
 
 ```powershell
-$env:E2E_LEAGUE_COUNTRY_ID = '<country-id-visibile>'
-$env:E2E_LEAGUE_ID = '<league-id-visibile>'
+$env:PERF_LEAGUE_COUNTRY_ID = '<country-id-visibile>'
+$env:PERF_LEAGUE_ID = '<league-id-visibile>'
 npm run android:perf:maestro -- --flow .maestro/performance/leagues-matchday.yml --scope leagues-matchday --module leagues.matchday --run-type cold --app-id host.exp.exponent --open-url exp://<metro-host>:8081 --skip-app-relaunch --pre-flow-wait-ms 25000 --out .tmp/performance/leagues-matchday-cold.md
 npm run android:perf:maestro -- --flow .maestro/performance/leagues-matchday.yml --scope leagues-matchday --module leagues.matchday --run-type warm --app-id host.exp.exponent --skip-app-relaunch --out .tmp/performance/leagues-matchday-warm.md
 ```
@@ -284,7 +284,7 @@ Da BUNDLE-52 esiste un flow performance dedicato al percorso Team -> Player:
 - `.maestro/performance/team-player-details.yml`
 
 Il flow parte dalla Home autenticata, cerca il team configurato dalle variabili
-E2E gia usate dai P0, attraversa Overview, Matches, Statistics, Formations e
+`PERF_*`, attraversa Overview, Matches, Statistics, Formations e
 Roster, poi apre il player configurato e visita Synopsis, Statistics e Form.
 
 Esempio warm:
@@ -318,8 +318,8 @@ Da BUNDLE-53 esistono flow performance dedicati al dominio Match:
 - `.maestro/performance/match-completed-detail.yml`
 - `.maestro/performance/match-upcoming-detail.yml`
 
-I flow usano gli stessi selector e dati E2E dei P0 match, ma restano separati
-dai release gate. Il flow completed apre un fixture completato e visita
+I flow usano selector stabili e dati `PERF_*` forniti dal runner. Il flow
+completed apre un fixture completato e visita
 Events, Statistics, Formations e Ball Coordinates. Il flow upcoming apre un
 fixture futuro e visita Compare, Analysis, Officials e Combined Formations.
 La metrica principale resta il log app-specific `perf:open:summary`.
@@ -671,7 +671,7 @@ Questi strumenti sono utili, ma oggi non fanno ancora parte di un flusso documen
 
 ### Fuori scope per il primo giro
 
-- usare gli E2E release gate come metrica principale di performance
+- usare lo smoke test di release come metrica principale di performance
 - benchmark sofisticati troppo presto
 - ottimizzazioni grandi senza baseline
 - giudizi basati solo sul web

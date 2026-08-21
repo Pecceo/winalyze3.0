@@ -20,7 +20,7 @@ Use these notes to navigate and code quickly. Keep changes aligned with existing
 
 - Start app: `npm run start` (or `start-clear`, `start-tunnel`); sets `EXPO_ROUTER_APP_ROOT=app`.
 - Lint/typecheck/test all: `npm run verify`. Module-scoped: `npm run module:verify -- <modulo>` (also `module:lint|typecheck|test`). CI aliases exist (see `scripts/module-runner.js`).
-- Jest: `npm test`; release-facing Android E2E uses the Maestro P0 flows under `.maestro/`.
+- Jest: `npm test`; release candidates use a documented manual smoke pass on internal store builds. Maestro under `.maestro/performance/` is performance tooling, not a release gate.
 - Supabase types: `npm run supabase:types` and verify with `npm run verify:supabase-types`.
 
 ## Structure highlights

@@ -273,7 +273,10 @@ describe('ResearchScreen', () => {
     expect(getByTestId('league.research.lastMatchActions.modal')).toBeTruthy();
 
     fireEvent.press(getByTestId('league.research.lastMatchActions.openMatch'));
-    expect(mockRouterPush).toHaveBeenCalledWith('/match/99');
+    expect(mockRouterPush).toHaveBeenCalledWith({
+      pathname: '/match/[id]/events',
+      params: { id: '99' },
+    });
   });
 
   it('navigates directly from the next match cell', async () => {
@@ -295,7 +298,10 @@ describe('ResearchScreen', () => {
     });
 
     fireEvent.press(getByTestId('league.research.match.next.1'));
-    expect(mockRouterPush).toHaveBeenCalledWith('/match/100');
+    expect(mockRouterPush).toHaveBeenCalledWith({
+      pathname: '/match/[id]/compare',
+      params: { id: '100' },
+    });
   });
 
   it('opens the seasonal statistics modal from the new table column', async () => {

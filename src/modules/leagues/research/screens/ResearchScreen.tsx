@@ -14,6 +14,7 @@ import {
   buildPlayerCompetitionScopeCacheKey,
   type PlayerCompetitionScope,
 } from '@/modules/player/common/competitionScope';
+import { matchDetailHref } from '@/shared/navigation/detailRoutes';
 import { AppEmptyState, AppErrorState } from '@/shared/ui/states';
 
 import { FilterSlider } from '../components/FilterSlider';
@@ -365,7 +366,7 @@ export function ResearchScreen({ leagueId, seasonId }: ResearchScreenProps) {
 
   const navigateToMatch = useCallback((match: ResearchMatch, source: 'last' | 'next') => {
     track('Leagues.Research.Navigate.Match', { fixtureId: match.id, source });
-    router.push(`/match/${match.id}`);
+    router.push(matchDetailHref(match.id, { status: source === 'last' ? 'FT' : 'NS' }));
   }, []);
 
   const openLastMatchPage = () => {

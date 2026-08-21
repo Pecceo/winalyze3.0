@@ -281,7 +281,12 @@ describe('DuelsTeamsScreen', () => {
     const { getByTestId } = renderWithTheme(<DuelsTeamsScreen />);
 
     fireEvent.press(getByTestId('duelsTeams.proceed'));
-    await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/match/99'));
+    await waitFor(() =>
+      expect(mockPush).toHaveBeenCalledWith({
+        pathname: '/match/[id]/compare',
+        params: { id: '99' },
+      }),
+    );
   });
 
   it('navigates to adhoc comparison when leagues differ', async () => {

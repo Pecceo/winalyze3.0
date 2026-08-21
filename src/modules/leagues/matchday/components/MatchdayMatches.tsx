@@ -15,6 +15,7 @@ import { TouchableRipple } from 'react-native-paper';
 import { t } from '@/core/i18n';
 import { logger } from '@/core/logger/logger';
 import { useAppTheme } from '@/core/theme';
+import { matchDetailHref } from '@/shared/navigation/detailRoutes';
 import { isFinalStatus, normalizeMatchStatus } from '@/shared/utils/matchStatus';
 import { isDomesticCupFinalRound } from '@/shared/utils/roundLabels';
 
@@ -52,7 +53,7 @@ export interface MatchdayMatchesProps {
   highlightCompletedFinalWinner?: boolean;
   showDateBeforeTime?: boolean;
   oddsMap?: MatchWinnerOddsMap;
-  onNavigate?: (matchId: string) => void;
+  onNavigate?: (matchId: string, status: string) => void;
 }
 
 function sortMatchesByDateAsc(matches: MatchMini[]): MatchMini[] {
@@ -365,7 +366,11 @@ export function MatchdayMatches({
         <View style={styles.card} testID={`matchday.cardSurface.${match.id}`}>
           <TouchableRipple
             style={styles.touch}
-            onPress={() => (onNavigate ? onNavigate(match.id) : router.push(`/match/${match.id}`))}
+            onPress={() =>
+              onNavigate
+                ? onNavigate(match.id, match.status)
+                : router.push(matchDetailHref(match.id, { status: match.status }))
+            }
             accessibilityRole="button"
             accessibilityLabel={fallbackA11y}
             accessibilityHint={md('card.hint', 'Apri i dettagli della partita')}

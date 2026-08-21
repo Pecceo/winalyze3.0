@@ -7,6 +7,7 @@ import { TouchableRipple } from 'react-native-paper';
 
 import { useAppTheme } from '@/core/theme';
 import { AWAY_ICON_WHITE, HOME_ICON_WHITE } from '@/shared/assets/images';
+import { matchDetailHref } from '@/shared/navigation/detailRoutes';
 
 import { tm } from '../i18n/register';
 import type { TeamMatch } from '../types';
@@ -212,7 +213,7 @@ export function MatchItem({
   return (
     <View style={styles.card}>
       <TouchableRipple
-        onPress={() => router.push(`/match/${match.id}`)}
+        onPress={() => router.push(matchDetailHref(match.id, { status: match.status }))}
         accessibilityRole="button"
         accessibilityLabel={`${opponent.name} ${scoreLabel}`}
         style={styles.touchable}

@@ -14,6 +14,7 @@ import type { TextStyle, ViewStyle } from 'react-native';
 // Import helper/utilità
 import { useAppTheme } from '@/core/theme';
 import { useLeaguePerfOpen } from '@/modules/leagues/utils/useLeaguePerfOpen';
+import { matchDetailHref } from '@/shared/navigation/detailRoutes';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 import { isFinalStatus } from '@/shared/utils/matchStatus';
 import { track } from '@/src/core/analytics';
@@ -351,13 +352,13 @@ export function MatchdayScreen({ leagueId, seasonId, isDomesticCup = false }: Ma
             highlightCompletedFinalWinner={isDomesticCup}
             showDateBeforeTime={isDomesticCup}
             {...(oddsQ.data ? { oddsMap: oddsQ.data } : {})}
-            onNavigate={(mid) => {
+            onNavigate={(mid, status) => {
               track('Leagues.Matchday.Navigate.Match', {
                 leagueId,
                 matchId: mid,
                 seasonId: seasonId ?? null,
               });
-              router.push(`/match/${mid}`);
+              router.push(matchDetailHref(mid, { status }));
             }}
           />
         </QueryState>

@@ -298,6 +298,27 @@ describe('WinAiScreen', () => {
     expect(getByText('La più sicura')).toBeTruthy();
   });
 
+  it('opens a valuebet on the concrete prematch route', () => {
+    hooks.useWinAiSearchExperience.mockReturnValue({
+      phase: 'ready',
+      progress: 1,
+      errorMessage: null,
+      searchVersion: 1,
+      startSearch: jest.fn(),
+      confirmReveal: jest.fn(),
+      resetToIdle: jest.fn(),
+      restoreReady: jest.fn(),
+    });
+
+    const { getByText } = render(<WinAiScreen />, { wrapper });
+    fireEvent.press(getByText('Alpha'));
+
+    expect(mockRouterPush).toHaveBeenCalledWith({
+      pathname: '/match/[id]/compare',
+      params: { id: '100', returnTo: 'winai-valuebets' },
+    });
+  });
+
   it('starts in ready mode when returning from a valuebet match', () => {
     mockSearchParams.mockReturnValue({ view: 'valuebets' });
 

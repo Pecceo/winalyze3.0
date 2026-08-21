@@ -22,6 +22,7 @@ const SafeAreaViewWithStyle = SafeAreaView as unknown as React.ComponentType<
 
 // Import helper/utilita
 import { useHomepagePerfOpen } from '@/modules/homepage/shared/hooks/useHomepagePerfOpen';
+import { matchDetailHref } from '@/shared/navigation/detailRoutes';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 import { track } from '@/src/core/analytics';
 import { t } from '@/src/core/i18n';
@@ -334,7 +335,7 @@ export function DuelsTeamsScreen() {
         if (fixtureId) {
           track('Duels.ResolveFixture.Success', { fixtureId, ms });
           logger.info(DUELS_SCOPE, 'nav:to:match', { fixtureId });
-          router.push(`/match/${fixtureId}`);
+          router.push(matchDetailHref(fixtureId));
           return;
         }
         track('Duels.ResolveFixture.Empty', { ms });

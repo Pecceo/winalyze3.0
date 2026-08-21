@@ -1,11 +1,17 @@
 import { ThemeProvider } from '@shopify/restyle';
-import { render } from '@testing-library/react-native';
+import { fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
 import { StyleSheet } from 'react-native';
 
 import { baseTheme } from '@/core/theme/theme';
 
 import { LeagueCard } from '../components';
+
+const mockPush = jest.fn();
+
+jest.mock('expo-router', () => ({
+  useRouter: () => ({ push: mockPush }),
+}));
 
 describe('HomeLeagueCard', () => {
   const renderWithTheme = (ui: React.ReactElement) =>
@@ -15,6 +21,17 @@ describe('HomeLeagueCard', () => {
     const { getByText } = renderWithTheme(<LeagueCard id="1" name="Serie A" size={140} />);
 
     expect(getByText('Serie A')).toBeTruthy();
+  });
+
+  it('opens the concrete league matchday route', () => {
+    const { getByTestId } = renderWithTheme(<LeagueCard id="384" name="Serie A" size={140} />);
+
+    fireEvent.press(getByTestId('home.league.384'));
+
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: '/league/[id]/matchday',
+      params: { id: '384' },
+    });
   });
 
   it('renders the league logo directly without a white plate', () => {

@@ -399,7 +399,10 @@ describe('TodayScreen', () => {
     act(() => {
       card1.props.onPress();
     });
-    expect(mockPush).toHaveBeenCalledWith('/match/m1');
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: '/match/[id]/events',
+      params: { id: 'm1' },
+    });
 
     const card2 = root.findByProps({ testID: 'match-card-m2' });
     act(() => {

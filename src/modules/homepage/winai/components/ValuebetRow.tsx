@@ -6,6 +6,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Text as AppText, useAppTheme } from '@/core/theme';
+import { matchDetailHref } from '@/shared/navigation/detailRoutes';
 import { isHttpUrl } from '@/src/shared/utils/url';
 
 import { hw } from '../i18n/register';
@@ -212,10 +213,7 @@ export function ValuebetRow({ row, isTopValue = false }: ValuebetRowProps): Reac
 
   const openMatch = () => {
     markWinAiValuebetsReturn();
-    router.push({
-      pathname: '/match/[id]',
-      params: { id: String(row.fixtureId), returnTo: 'winai-valuebets' },
-    });
+    router.push(matchDetailHref(row.fixtureId, { returnTo: 'winai-valuebets' }));
   };
 
   return (

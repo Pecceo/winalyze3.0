@@ -141,7 +141,10 @@ describe('pre-match standalone route recovery', () => {
     expect(getByText('Analisi pre-partita non disponibile')).toBeTruthy();
 
     fireEvent.press(getByText('Apri partita'));
-    expect(mockReplace).toHaveBeenCalledWith('/match/123');
+    expect(mockReplace).toHaveBeenCalledWith({
+      pathname: '/match/[id]/compare',
+      params: { id: '123' },
+    });
   });
 
   it('renders a recovery state for compare direct access without full context', () => {
@@ -157,7 +160,10 @@ describe('pre-match standalone route recovery', () => {
     expect(getByText('Confronto pre-partita non disponibile')).toBeTruthy();
 
     fireEvent.press(getByText('Apri partita'));
-    expect(mockReplace).toHaveBeenCalledWith('/match/456');
+    expect(mockReplace).toHaveBeenCalledWith({
+      pathname: '/match/[id]/compare',
+      params: { id: '456' },
+    });
   });
 
   it('keeps the officials standalone route functional when params are complete', () => {
@@ -191,6 +197,9 @@ describe('pre-match standalone route recovery', () => {
     expect(getByText('Ufficiali pre-partita non disponibili')).toBeTruthy();
 
     fireEvent.press(getByText('Apri partita'));
-    expect(mockReplace).toHaveBeenCalledWith('/match/789');
+    expect(mockReplace).toHaveBeenCalledWith({
+      pathname: '/match/[id]/compare',
+      params: { id: '789' },
+    });
   });
 });

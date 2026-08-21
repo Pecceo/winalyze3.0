@@ -10,6 +10,7 @@ import { TouchableRipple } from 'react-native-paper';
 
 import { t } from '@/core/i18n';
 import { Text, useAppTheme } from '@/core/theme';
+import { matchDetailHref } from '@/shared/navigation/detailRoutes';
 
 import { to } from '../i18n/register';
 import type { FixtureRow } from '../types';
@@ -69,7 +70,7 @@ export function NextMatchCard({ match }: { match: FixtureRow }) {
   return (
     <View style={styles.wrapper}>
       <TouchableRipple
-        onPress={() => router.push(`/match/${match.id}`)}
+        onPress={() => router.push(matchDetailHref(match.id, { status: match.status }))}
         accessibilityRole="button"
         style={styles.card}
       >

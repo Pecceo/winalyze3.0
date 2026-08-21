@@ -15,7 +15,7 @@ import { TouchableRipple } from 'react-native-paper';
 import { t } from '@/core/i18n';
 import { logger } from '@/core/logger/logger';
 import { useAppTheme } from '@/core/theme';
-import { matchDetailHref } from '@/shared/navigation/detailRoutes';
+import { matchEntryHref } from '@/shared/navigation/detailRoutes';
 import { isFinalStatus, normalizeMatchStatus } from '@/shared/utils/matchStatus';
 import { isDomesticCupFinalRound } from '@/shared/utils/roundLabels';
 
@@ -369,7 +369,7 @@ export function MatchdayMatches({
             onPress={() =>
               onNavigate
                 ? onNavigate(match.id, match.status)
-                : router.push(matchDetailHref(match.id, { status: match.status }))
+                : router.push(matchEntryHref(match.id, { status: match.status }))
             }
             accessibilityRole="button"
             accessibilityLabel={fallbackA11y}

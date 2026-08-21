@@ -10,7 +10,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { TouchableRipple } from 'react-native-paper';
 
 import { useAppTheme } from '@/core/theme';
-import { matchDetailHref } from '@/shared/navigation/detailRoutes';
+import { matchEntryHref } from '@/shared/navigation/detailRoutes';
 import { withAlpha } from '@/shared/theme/color';
 
 import { mh } from '../i18n/register';
@@ -119,7 +119,7 @@ export function MeetingRow({ meeting, family, homeTeam, awayTeam }: MeetingRowPr
 
   return (
     <TouchableRipple
-      onPress={() => router.push(matchDetailHref(meeting.fixtureId, { status: 'FT' }))}
+      onPress={() => router.push(matchEntryHref(meeting.fixtureId, { status: 'FT' }))}
       accessibilityRole="button"
       accessibilityLabel={`${left.name} ${leftGoals} - ${right.name} ${rightGoals}`}
       testID={`headtohead.meeting.${meeting.fixtureId}`}

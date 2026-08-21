@@ -4,7 +4,16 @@ import { renderRouter, waitFor } from 'expo-router/testing-library';
 import { act } from 'react';
 import { Text } from 'react-native';
 
-import { leagueDetailHref, matchDetailHref } from '../detailRoutes';
+import LeagueIndex from '../../../../app/league/index';
+import MatchIndex from '../../../../app/match/index';
+import { AppThemeProvider } from '../../../core/theme';
+import {
+  leagueDetailHref,
+  leagueEntryHref,
+  matchComparisonEntryHref,
+  matchDetailHref,
+  matchEntryHref,
+} from '../detailRoutes';
 
 const RootLayout = () => (
   <Stack>
@@ -32,17 +41,25 @@ const Detail = ({ kind }: { kind: string }) => {
   const { id } = useLocalSearchParams();
   return <Text>{`${kind} ${String(id)}`}</Text>;
 };
+const Comparison = () => {
+  const { awayTeamId, homeTeamId } = useLocalSearchParams();
+  return <Text>{`Comparison ${String(homeTeamId)}-${String(awayTeamId)}`}</Text>;
+};
+const ThemeWrapper = ({ children }: { children: React.ReactNode }) => (
+  <AppThemeProvider>{children}</AppThemeProvider>
+);
 
 const routes = {
   _layout: RootLayout,
   index: () => <Text>Home</Text>,
   'league/_layout': NestedStackLayout,
-  'league/index': () => <Text>League fallback</Text>,
+  'league/index': LeagueIndex,
   'league/[id]/_layout': SlotLayout,
   'league/[id]/(tabs)/_layout': LeagueTabsLayout,
   'league/[id]/(tabs)/matchday': () => <Detail kind="League matchday" />,
   'match/_layout': NestedStackLayout,
-  'match/index': () => <Text>Match fallback</Text>,
+  'match/index': MatchIndex,
+  'match/comparison': Comparison,
   'match/[id]/_layout': SlotLayout,
   'match/[id]/(tabs)/_layout': MatchTabsLayout,
   'match/[id]/(tabs)/compare': () => <Detail kind="Match compare" />,
@@ -55,13 +72,38 @@ describe('detail navigation on Expo Router 57', () => {
     [matchDetailHref(123, { status: 'NS' }), '/match/123/compare', 'Match compare 123'],
     [matchDetailHref(456, { status: 'FT' }), '/match/456/events', 'Match events 456'],
   ])('resolves a concrete detail leaf instead of a parent fallback', async (href, path, text) => {
-    const result = renderRouter(routes, { initialUrl: '/' });
+    const result = renderRouter(routes, { initialUrl: '/', wrapper: ThemeWrapper });
 
     act(() => router.push(href));
 
     await waitFor(() => expect(result.getPathname()).toBe(path));
     await waitFor(() => expect(result.getByText(text)).toBeTruthy());
-    expect(result.queryByText('League fallback')).toBeNull();
-    expect(result.queryByText('Match fallback')).toBeNull();
+    expect(result.queryByText('Seleziona una lega dalla Home per vedere i dettagli.')).toBeNull();
+    expect(result.queryByText('Seleziona un match dalla Home o da una lega.')).toBeNull();
+  });
+
+  it.each([
+    [leagueEntryHref(8), '/league/8/matchday', 'League matchday 8'],
+    [matchEntryHref(123, { status: 'NS' }), '/match/123/compare', 'Match compare 123'],
+    [matchEntryHref(456, { status: 'FT' }), '/match/456/events', 'Match events 456'],
+    [
+      matchComparisonEntryHref({
+        awayLeagueId: 2,
+        awayTeamId: 20,
+        homeLeagueId: 1,
+        homeTeamId: 10,
+      }),
+      '/match/comparison',
+      'Comparison 10-20',
+    ],
+  ])('bridges through the mounted parent navigator', async (href, path, text) => {
+    const result = renderRouter(routes, { initialUrl: '/', wrapper: ThemeWrapper });
+
+    act(() => router.push(href));
+
+    await waitFor(() => expect(result.getPathname()).toBe(path));
+    await waitFor(() => expect(result.getByText(text)).toBeTruthy());
+    expect(result.queryByText('Seleziona una lega dalla Home per vedere i dettagli.')).toBeNull();
+    expect(result.queryByText('Seleziona un match dalla Home o da una lega.')).toBeNull();
   });
 });

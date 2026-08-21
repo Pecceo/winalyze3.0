@@ -9,7 +9,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import type { ImageStyle, TextStyle, ViewStyle } from 'react-native';
 
 import { Text, useAppTheme } from '@/core/theme';
-import { leagueDetailHref } from '@/shared/navigation/detailRoutes';
+import { leagueEntryHref } from '@/shared/navigation/detailRoutes';
 import { getLocale } from '@/src/core/i18n';
 import { translateCountryNameByLocale } from '@/src/shared/i18n/country';
 import { filterVisibleLeagues } from '@/src/shared/utils/hiddenLeagues';
@@ -276,7 +276,7 @@ export function CountryLeaguesAccordion({
                       <Pressable
                         accessibilityRole="button"
                         accessibilityLabel={`${hh('card.open', 'Apri campionato')}: ${leagueName}`}
-                        onPress={() => router.push(leagueDetailHref(id))}
+                        onPress={() => router.push(leagueEntryHref(id))}
                         style={styles.leagueRowPressable}
                         testID={`country-league-row-${id}`}
                       >

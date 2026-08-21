@@ -8,7 +8,7 @@ import React, { memo, useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Box, Text, useAppTheme } from '@/core/theme';
-import { leagueDetailHref } from '@/shared/navigation/detailRoutes';
+import { leagueEntryHref } from '@/shared/navigation/detailRoutes';
 import { t } from '@/src/core/i18n';
 import { isHttpUrl } from '@/src/shared/utils/url';
 
@@ -96,7 +96,7 @@ export const LeagueCard = memo(function LeagueCard({
 
   return (
     <Pressable
-      onPress={() => router.push(leagueDetailHref(id))}
+      onPress={() => router.push(leagueEntryHref(id))}
       accessibilityRole="button"
       accessibilityLabel={`Apri campionato ${displayName}`}
       testID={testID ?? `home.league.${id}`}

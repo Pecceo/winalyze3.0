@@ -283,8 +283,8 @@ describe('DuelsTeamsScreen', () => {
     fireEvent.press(getByTestId('duelsTeams.proceed'));
     await waitFor(() =>
       expect(mockPush).toHaveBeenCalledWith({
-        pathname: '/match/[id]/compare',
-        params: { id: '99' },
+        pathname: '/match',
+        params: { id: '99', target: 'compare' },
       }),
     );
   });
@@ -317,14 +317,15 @@ describe('DuelsTeamsScreen', () => {
     fireEvent.press(getByTestId('duelsTeams.proceed'));
     await waitFor(() =>
       expect(mockPush).toHaveBeenCalledWith({
-        pathname: '/match/comparison',
+        pathname: '/match',
         params: {
-          homeTeamId: '10',
+          awayLeagueId: '2',
+          awaySeasonId: '2026',
           awayTeamId: '20',
           homeLeagueId: '1',
-          awayLeagueId: '2',
           homeSeasonId: '2026',
-          awaySeasonId: '2026',
+          homeTeamId: '10',
+          target: 'comparison',
         },
       }),
     );

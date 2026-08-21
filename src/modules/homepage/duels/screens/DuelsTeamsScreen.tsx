@@ -22,7 +22,7 @@ const SafeAreaViewWithStyle = SafeAreaView as unknown as React.ComponentType<
 
 // Import helper/utilita
 import { useHomepagePerfOpen } from '@/modules/homepage/shared/hooks/useHomepagePerfOpen';
-import { matchDetailHref } from '@/shared/navigation/detailRoutes';
+import { matchComparisonEntryHref, matchEntryHref } from '@/shared/navigation/detailRoutes';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 import { track } from '@/src/core/analytics';
 import { t } from '@/src/core/i18n';
@@ -335,7 +335,7 @@ export function DuelsTeamsScreen() {
         if (fixtureId) {
           track('Duels.ResolveFixture.Success', { fixtureId, ms });
           logger.info(DUELS_SCOPE, 'nav:to:match', { fixtureId });
-          router.push(matchDetailHref(fixtureId));
+          router.push(matchEntryHref(fixtureId));
           return;
         }
         track('Duels.ResolveFixture.Empty', { ms });
@@ -361,17 +361,16 @@ export function DuelsTeamsScreen() {
       homeSeasonId: flow.homeLeague.seasonId ?? null,
       awaySeasonId: flow.awayLeague.seasonId ?? null,
     });
-    router.push({
-      pathname: '/match/comparison',
-      params: {
+    router.push(
+      matchComparisonEntryHref({
         homeTeamId: flow.homeTeam.id,
         awayTeamId: flow.awayTeam.id,
         homeLeagueId: flow.homeLeague.id,
         awayLeagueId: flow.awayLeague.id,
         homeSeasonId: flow.homeLeague.seasonId ?? undefined,
         awaySeasonId: flow.awayLeague.seasonId ?? undefined,
-      },
-    });
+      }),
+    );
   };
 
   const goHome = () => {

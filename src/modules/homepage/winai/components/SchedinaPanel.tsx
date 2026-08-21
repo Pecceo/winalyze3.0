@@ -5,7 +5,7 @@ import React, { useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Text as AppText, useAppTheme } from '@/core/theme';
-import { matchDetailHref } from '@/shared/navigation/detailRoutes';
+import { matchEntryHref } from '@/shared/navigation/detailRoutes';
 import { AppEmptyState, AppErrorState } from '@/shared/ui/states';
 
 import { WINAI_SCHEDINA_STAKE } from '../constants';
@@ -156,7 +156,7 @@ function SchedinaLegRow({ row }: { row: WinAiValuebetRow }): React.ReactElement 
   return (
     <Pressable
       accessibilityRole="button"
-      onPress={() => router.push(matchDetailHref(row.fixtureId))}
+      onPress={() => router.push(matchEntryHref(row.fixtureId))}
       style={styles.row}
     >
       <View style={styles.copy}>

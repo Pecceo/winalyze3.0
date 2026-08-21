@@ -93,7 +93,7 @@ describe('CountryLeaguesAccordion', () => {
 
     fireEvent.press(getByTestId('country-league-row-1'));
     expect(mockPush).toHaveBeenCalledWith({
-      pathname: '/league/[id]/matchday',
+      pathname: '/league',
       params: { id: '1' },
     });
   });

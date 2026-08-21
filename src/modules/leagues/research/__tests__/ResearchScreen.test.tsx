@@ -274,8 +274,8 @@ describe('ResearchScreen', () => {
 
     fireEvent.press(getByTestId('league.research.lastMatchActions.openMatch'));
     expect(mockRouterPush).toHaveBeenCalledWith({
-      pathname: '/match/[id]/events',
-      params: { id: '99' },
+      pathname: '/match',
+      params: { id: '99', target: 'events' },
     });
   });
 
@@ -299,8 +299,8 @@ describe('ResearchScreen', () => {
 
     fireEvent.press(getByTestId('league.research.match.next.1'));
     expect(mockRouterPush).toHaveBeenCalledWith({
-      pathname: '/match/[id]/compare',
-      params: { id: '100' },
+      pathname: '/match',
+      params: { id: '100', target: 'compare' },
     });
   });
 

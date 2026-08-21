@@ -6,7 +6,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Surface, TouchableRipple } from 'react-native-paper';
 
 import { useAppTheme } from '@/core/theme';
-import { matchDetailHref } from '@/shared/navigation/detailRoutes';
+import { matchEntryHref } from '@/shared/navigation/detailRoutes';
 
 import type { FixtureRow } from '../services/schemas';
 
@@ -134,7 +134,7 @@ export function MatchCard({
   const inner =
     clickable && match.status === 'FT' ? (
       <TouchableRipple
-        onPress={() => router.push(matchDetailHref(match.id, { status: match.status }))}
+        onPress={() => router.push(matchEntryHref(match.id, { status: match.status }))}
         style={styles.touch}
       >
         {content}

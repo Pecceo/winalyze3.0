@@ -1,9 +1,33 @@
+import { Redirect, useLocalSearchParams } from 'expo-router';
 import React, { useMemo } from 'react';
 import { Text, View } from 'react-native';
 
 import { useAppTheme } from '@/core/theme';
+import { matchDetailHref } from '@/shared/navigation/detailRoutes';
+
+type MatchEntryParams = {
+  awayLeagueId?: string | string[];
+  awaySeasonId?: string | string[];
+  awayTeamId?: string | string[];
+  homeLeagueId?: string | string[];
+  homeSeasonId?: string | string[];
+  homeTeamId?: string | string[];
+  id?: string | string[];
+  returnTo?: string | string[];
+  target?: string | string[];
+};
+
+function firstParam(value?: string | string[]): string | null {
+  const candidate = Array.isArray(value) ? value[0] : value;
+  const normalized = candidate?.trim();
+  return normalized ? normalized : null;
+}
 
 export default function MatchIndex() {
+  const raw = useLocalSearchParams<MatchEntryParams>();
+  const target = firstParam(raw.target);
+  const matchId = firstParam(raw.id);
+  const returnTo = firstParam(raw.returnTo) ?? undefined;
   const theme = useAppTheme();
   const styles = useMemo(
     () =>
@@ -30,6 +54,40 @@ export default function MatchIndex() {
       }) as const,
     [theme],
   );
+
+  if (matchId && (target === 'compare' || target === 'events')) {
+    return (
+      <Redirect
+        href={matchDetailHref(matchId, {
+          returnTo,
+          status: target === 'events' ? 'FT' : 'NS',
+        })}
+      />
+    );
+  }
+
+  const homeTeamId = firstParam(raw.homeTeamId);
+  const awayTeamId = firstParam(raw.awayTeamId);
+  const homeLeagueId = firstParam(raw.homeLeagueId);
+  const awayLeagueId = firstParam(raw.awayLeagueId);
+  if (target === 'comparison' && homeTeamId && awayTeamId && homeLeagueId && awayLeagueId) {
+    return (
+      <Redirect
+        href={{
+          pathname: '/match/comparison',
+          params: {
+            awayLeagueId,
+            awaySeasonId: firstParam(raw.awaySeasonId) ?? undefined,
+            awayTeamId,
+            homeLeagueId,
+            homeSeasonId: firstParam(raw.homeSeasonId) ?? undefined,
+            homeTeamId,
+          },
+        }}
+      />
+    );
+  }
+
   return (
     <View style={styles.root}>
       <Text style={styles.title}>Match</Text>

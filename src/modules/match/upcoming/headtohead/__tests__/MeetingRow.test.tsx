@@ -151,8 +151,8 @@ describe('<MeetingRow />', () => {
     renderRow();
     fireEvent.press(screen.getByTestId('headtohead.meeting.1'));
     expect(mockPush).toHaveBeenCalledWith({
-      pathname: '/match/[id]/events',
-      params: { id: '1' },
+      pathname: '/match',
+      params: { id: '1', target: 'events' },
     });
   });
 

@@ -29,7 +29,7 @@ describe('HomeLeagueCard', () => {
     fireEvent.press(getByTestId('home.league.384'));
 
     expect(mockPush).toHaveBeenCalledWith({
-      pathname: '/league/[id]/matchday',
+      pathname: '/league',
       params: { id: '384' },
     });
   });

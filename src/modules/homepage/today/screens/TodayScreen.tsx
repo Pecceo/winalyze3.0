@@ -26,7 +26,7 @@ import { getMatchStatistics } from '@/modules/match/completed/statistics/service
 import { queryKeys as completedStatsKeys } from '@/modules/match/completed/statistics/services/queryKeys';
 import { getAnalysisMatches } from '@/modules/match/upcoming/analysis/services/getAnalysisMatches';
 import { analysisFixturesKey } from '@/modules/match/upcoming/analysis/services/queryKeys';
-import { matchDetailHref } from '@/shared/navigation/detailRoutes';
+import { matchEntryHref } from '@/shared/navigation/detailRoutes';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
 import { LeagueHeader } from '../components/LeagueHeader';
@@ -813,7 +813,7 @@ export function TodayScreen() {
                               index: mi,
                               sectionIndex: idx,
                             });
-                            router.push(matchDetailHref(m.id, { status: m.status }));
+                            router.push(matchEntryHref(m.id, { status: m.status }));
                           }}
                           onPressIn={() => prefetchMatch(m)}
                           accessibilityLabel={`${ht('card.accessibility', 'Partita')}: ${

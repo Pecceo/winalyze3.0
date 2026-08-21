@@ -14,7 +14,7 @@ import type { TextStyle, ViewStyle } from 'react-native';
 // Import helper/utilità
 import { useAppTheme } from '@/core/theme';
 import { useLeaguePerfOpen } from '@/modules/leagues/utils/useLeaguePerfOpen';
-import { matchDetailHref } from '@/shared/navigation/detailRoutes';
+import { matchEntryHref } from '@/shared/navigation/detailRoutes';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 import { isFinalStatus } from '@/shared/utils/matchStatus';
 import { track } from '@/src/core/analytics';
@@ -358,7 +358,7 @@ export function MatchdayScreen({ leagueId, seasonId, isDomesticCup = false }: Ma
                 matchId: mid,
                 seasonId: seasonId ?? null,
               });
-              router.push(matchDetailHref(mid, { status }));
+              router.push(matchEntryHref(mid, { status }));
             }}
           />
         </QueryState>

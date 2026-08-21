@@ -314,8 +314,8 @@ describe('WinAiScreen', () => {
     fireEvent.press(getByText('Alpha'));
 
     expect(mockRouterPush).toHaveBeenCalledWith({
-      pathname: '/match/[id]/compare',
-      params: { id: '100', returnTo: 'winai-valuebets' },
+      pathname: '/match',
+      params: { id: '100', returnTo: 'winai-valuebets', target: 'compare' },
     });
   });
 

@@ -332,7 +332,10 @@ Preparazione candidato `1.0.1` verificata il 2026-08-20:
   - SDK Expo `57.0.0`
   - AAB `https://expo.dev/artifacts/eas/GmobX2fwnhyRYglUTp7FVex8uWGFo3WFFPWjLlk-L-k.aab`
 - I versionCode Android `15` e `16` sono stati consumati da due preflight senza build durante la diagnosi della normalizzazione XML/Git su Windows.
-- I binari `1.0.1 (17)` non sono ancora stati inviati a TestFlight o Google Play internal; la submission richiede conferma esplicita.
+- Il 2026-08-21 i binari `1.0.1 (17)` sono stati inviati agli store:
+  - iOS submission EAS `5c32e660-04bb-40ef-bb58-34d36174b825` completata; il binario e' stato caricato su App Store Connect ed e' entrato nel processing TestFlight;
+  - Android submission EAS `2e23168e-d772-4ac1-b382-17151cf85fdf` completata sul track Google Play `internal` con release status `COMPLETED`.
+- Prima dell'invio alle review pubbliche resta obbligatorio installare entrambi gli artefatti interni su dispositivi reali e registrare l'esito dello smoke test e della verifica Sentry.
 
 Prima dei build production:
 

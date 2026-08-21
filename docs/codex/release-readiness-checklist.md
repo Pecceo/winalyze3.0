@@ -337,6 +337,28 @@ Preparazione candidato `1.0.1` verificata il 2026-08-20:
   - Android submission EAS `2e23168e-d772-4ac1-b382-17151cf85fdf` completata sul track Google Play `internal` con release status `COMPLETED`.
 - Prima dell'invio alle review pubbliche resta obbligatorio installare entrambi gli artefatti interni su dispositivi reali e registrare l'esito dello smoke test e della verifica Sentry.
 
+Correzione del blocco emerso nello smoke reale del 2026-08-21:
+
+- Lo smoke iPhone sulla build `1.0.1 (17)` ha fallito il gate: i tap su leghe e partite da Leghe, Oggi, Duello e WinAI aprivano le route fallback generiche invece del dettaglio selezionato. La build `17` non deve essere promossa a review pubblica.
+- Il progetto E2E Supabase non era coinvolto e le route dinamiche risultavano presenti nell'IPA. Tutti gli ingressi affetti dipendevano pero' da una route indice dinamica intermedia e da un redirect successivo verso la tab concreta; l'esatto trigger nativo SDK 57 non e' stato riprodotto localmente.
+- Commit correttivo buildato: `592273e5471c0e1e77264a03e9c41effcf97613f` (`fix: route league and match cards to concrete tabs`). Gli ingressi interni puntano ora direttamente a `matchday`, `compare` o `events`.
+- Verifiche completate con successo:
+  - `npm run typecheck`
+  - `npm run lint`
+  - suite Jest completa: 424 suite e 1837 test passati, 1 suite e 1 test saltati, 3 snapshot passati
+  - export Expo Android, iOS e web riuscito
+  - `git diff --check`
+- iOS replacement:
+  - build EAS `491bcef0-aeb2-46e0-880d-c1223d06d44e`, versione `1.0.1 (19)`
+  - IPA `https://expo.dev/artifacts/eas/JuJi24_sc3wn31fhkFiRRfMkVvuB70K46ga7Yl4WacY.ipa`
+  - submission `28d81651-ff53-4f6c-b4b9-a1aaa15dc379` completata con stato EAS `FINISHED`; binario caricato su App Store Connect, disponibilita' TestFlight subordinata al processing Apple
+  - build number `18` consumato da un launcher EAS locale interrotto prima della creazione di un artefatto remoto
+- Android replacement:
+  - build EAS `2496f97a-2a87-41ff-a07c-5feb5da93876`, versione `1.0.1 (18)`
+  - AAB `https://expo.dev/artifacts/eas/lRptqe0XZm38LHcbqUBBX2R_bjVVCtWltNEQ5FeXR-I.aab`
+  - submission `f035ae72-7631-4d1a-b5e9-2492fcebf7d0` completata con stato EAS `FINISHED` sul track `internal`, release status `COMPLETED`
+- Gate ancora aperto: ripetere su dispositivo reale i tap da Leghe, Oggi, Duello e WinAI e verificare che il dettaglio corretto si apra senza fallback; poi completare lo smoke generale e la verifica Sentry prima di qualsiasi review pubblica.
+
 Prima dei build production:
 
 - eseguire `npm run lint`

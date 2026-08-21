@@ -1,5 +1,23 @@
 # Codex Status
 
+## 2026-08-21 - Store Smoke Routing Recovery
+
+- Status: fixed locally; replacement internal builds generated and submitted; real-device confirmation pending.
+- The first real iPhone smoke on `1.0.1 (17)` exposed a release blocker: league and match taps from Leagues, Today, Duels, and WinAI landed on the generic `/league` or `/match` fallback screens instead of the selected detail.
+- Evidence ruled out the temporary E2E Supabase project and missing bundled route modules: the production build resolves the production environment, and the inspected iOS artifact contains the dynamic league/match routes. The failing entry paths all depended on an intermediate dynamic index followed by a redirect to a concrete top-tab leaf. The exact SDK 57 iOS-native redirect failure was not reproduced locally, so this remains the best-supported mechanism rather than a fully proven framework root cause.
+- Commit `592273e5471c0e1e77264a03e9c41effcf97613f` (`fix: route league and match cards to concrete tabs`) now sends every in-app league/match entry directly to `/league/[id]/matchday`, `/match/[id]/compare`, or `/match/[id]/events`; dynamic index redirects remain only for external/deep-link compatibility.
+- Validation passed:
+  - `npm run typecheck`
+  - `npm run lint`
+  - full Jest suite: 424 suites and 1837 tests passed, 1 suite and 1 test skipped, 3 snapshots passed
+  - `npx expo export --platform all` for Android, iOS, and web
+  - `git diff --check`
+- Replacement store builds from the fixed commit:
+  - iOS `1.0.1 (19)`: EAS build `491bcef0-aeb2-46e0-880d-c1223d06d44e`, submission `28d81651-ff53-4f6c-b4b9-a1aaa15dc379` finished successfully; uploaded to App Store Connect for TestFlight processing.
+  - Android `1.0.1 (18)`: EAS build `2496f97a-2a87-41ff-a07c-5feb5da93876`, submission `f035ae72-7631-4d1a-b5e9-2492fcebf7d0` finished successfully on Google Play track `internal` with release status `COMPLETED`.
+- iOS build number `18` was consumed by an interrupted local EAS launch before a remote build artifact was created; `19` is the actual replacement binary.
+- Release gate: build `17` must not be promoted. Public review remains blocked until the replacement build passes the same real-device navigation smoke (plus the remaining release/Sentry checks).
+
 ## 2026-05-10 - Release Publication Prep
 
 - Status: completed locally

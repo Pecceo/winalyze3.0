@@ -41,6 +41,7 @@ const props = {
   model,
   homeTeam: { name: 'Real', logo: 'https://cdn/real.png' },
   awayTeam: { name: 'Villarreal', logo: null },
+  rivalry: { status: 'not_listed' as const },
 };
 
 describe('<ClassicHeadToHeadView />', () => {
@@ -170,6 +171,7 @@ describe('formattazione delle medie in base all unità di misura', () => {
         model={rateModel}
         homeTeam={{ name: 'Real', logo: null }}
         awayTeam={{ name: 'Villarreal', logo: null }}
+        rivalry={{ status: 'not_listed' }}
       />,
     );
 
@@ -194,6 +196,7 @@ describe('formattazione delle medie in base all unità di misura', () => {
         model={rateModel}
         homeTeam={{ name: 'Real', logo: null }}
         awayTeam={{ name: 'Villarreal', logo: null }}
+        rivalry={{ status: 'not_listed' }}
       />,
     );
 

@@ -29,6 +29,7 @@ export type MatchDataShape = {
   id: IdLike;
   status?: string;
   date?: string | null;
+  league_id?: IdLike | null;
   season_id?: IdLike | null;
   home_team_id: IdLike;
   away_team_id: IdLike;

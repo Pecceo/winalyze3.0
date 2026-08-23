@@ -93,6 +93,7 @@ const props = {
   model,
   homeTeam: { name: 'Real', logo: 'https://cdn/real.png' },
   awayTeam: { name: 'Villarreal', logo: null },
+  rivalry: { status: 'listed' as const, lastUpdated: '2026-08-10T15:58:15Z' },
 };
 
 /** Ogni contenitore di card o tabella del testa a testa. */
@@ -103,6 +104,7 @@ const CONTAINERS = [
   'headtohead.timing',
   'headtohead.scorelines',
   'headtohead.meeting.1',
+  'headtohead.rivalry',
 ];
 
 describe('superfici del testa a testa', () => {

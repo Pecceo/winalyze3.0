@@ -1,7 +1,7 @@
 // File: src/modules/match/upcoming/officials/services/fetchIdealXi.ts
-// Descrizione: XI ideale della squadra via RPC get_team_ideal_formation (scope 'all').
+// Descrizione: XI ideale della squadra via RPC get_team_ideal_formation.
 //   Usato come base del fallback "stimato" quando non ci sono lineup reali.
-//   Self-contained (nessun import cross-module): chiama l'RPC e mappa positions -> slot.
+//   Quando il match espone lega+stagione usa sempre quella coppia esatta.
 // Non-bloccante: errore/mancanza -> null.
 
 import { logger } from '@/core/logger/logger';
@@ -21,6 +21,11 @@ export type IdealXi = {
   formation: string;
   slots: IdealXiSlot[];
   sampleMatches: number;
+};
+
+export type IdealXiScope = {
+  leagueId?: string | number | null;
+  seasonId?: string | number | null;
 };
 
 type RpcRow = {
@@ -67,6 +72,7 @@ function mapPositions(positions: unknown): IdealXiSlot[] {
 
 export async function fetchIdealXi(
   teamId: string | number,
+  scope?: IdealXiScope,
   signal?: AbortSignal,
   client?: SupabaseClientType,
 ): Promise<IdealXi | null> {
@@ -74,6 +80,10 @@ export async function fetchIdealXi(
   if (!supabase) return null;
   const teamIdNum = toFiniteId(teamId);
   if (teamIdNum === null) return null;
+  const leagueIdNum = toFiniteId(scope?.leagueId);
+  const seasonIdNum = toFiniteId(scope?.seasonId);
+  const hasLeagueScope = leagueIdNum !== null;
+  const hasExactScope = hasLeagueScope && seasonIdNum !== null;
 
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 8_000);
@@ -94,7 +104,19 @@ export async function fetchIdealXi(
         };
       }
     )
-      .rpc('get_team_ideal_formation', { p_team_id: teamIdNum })
+      .rpc('get_team_ideal_formation', {
+        p_team_id: teamIdNum,
+        ...(hasLeagueScope
+          ? {
+              p_scope_mode: 'single',
+              p_single_league_id: leagueIdNum,
+              ...(seasonIdNum !== null ? { p_single_season_id: seasonIdNum } : {}),
+              ...(hasExactScope
+                ? { p_scope_pairs: [{ league_id: leagueIdNum, season_id: seasonIdNum }] }
+                : {}),
+            }
+          : {}),
+      })
       .abortSignal(controller.signal);
 
     const { data, error } = await builder;

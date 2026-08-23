@@ -24,7 +24,9 @@ Cosa offre, in breve:
 Include:
 
 - Feature flag gate (pre-match officials).
-- Fetch “ufficiale” da `lineups` e fallback “frequent” da `frequent_lineups` quando non ci sono dati ufficiali (`noOfficial`).
+- Fetch “ufficiale” da `lineups`; in assenza di dati usa l'XI ideale limitato alla coppia
+  `league_id + season_id` del match. Il fallback legacy `frequent_lineups` resta disponibile solo
+  quando il match non espone uno scope stagione, perché la tabella non è season-aware.
 - Fetch player stats (rating/gol/assist/minuti) per:
   - arricchire la lavagna formazioni (badge rating)
   - alimentare la modal (solo in match FT).
@@ -70,6 +72,7 @@ Comportamento click giocatore:
 - se NON FT → `router.push(/player/:id)`
 
 Riferimenti:
+
 - `./screen/OfficialsTabScreen.tsx`
 - `./types/index.ts`
 

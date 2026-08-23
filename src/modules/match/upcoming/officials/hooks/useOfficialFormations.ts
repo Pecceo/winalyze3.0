@@ -172,6 +172,9 @@ export function useOfficialFormations({
   const homeTeamIdStr = String(teams?.homeTeamId ?? matchData.home_team_id);
   const awayTeamIdStr = String(teams?.awayTeamId ?? matchData.away_team_id);
   const matchIdStr = String(matchData.id);
+  const leagueId = matchData.league_id ?? null;
+  const seasonId = matchData.season_id ?? null;
+  const hasExactSeasonScope = Boolean(leagueId && seasonId);
   const kickoff = useMemo(() => toDate(matchData.date ?? null), [matchData.date]);
   const matchStarted = isMatchStarted(matchData.status);
   const loadStartRef = useRef<number | null>(Date.now());
@@ -199,13 +202,23 @@ export function useOfficialFormations({
   const needsFallback = Boolean(enabled) && lineupsSettled && !hasLineups && !lineupsError;
 
   // 2) Fallback: XI ideale + rosa/importanza + indisponibili (+ frequent ultima spiaggia).
-  const homeIdealQuery = useIdealXiQuery(homeTeamIdStr, { enabled: needsFallback });
-  const awayIdealQuery = useIdealXiQuery(awayTeamIdStr, { enabled: needsFallback });
+  const homeIdealQuery = useIdealXiQuery(homeTeamIdStr, {
+    enabled: needsFallback,
+    leagueId,
+    seasonId,
+  });
+  const awayIdealQuery = useIdealXiQuery(awayTeamIdStr, {
+    enabled: needsFallback,
+    leagueId,
+    seasonId,
+  });
   const homeRosterQuery = useTeamRosterImportanceQuery(homeTeamIdStr, { enabled: needsFallback });
   const awayRosterQuery = useTeamRosterImportanceQuery(awayTeamIdStr, { enabled: needsFallback });
   const unavailableQuery = useUnavailablePlayersQuery(matchData.id, { enabled: needsFallback });
   const frequentQuery = useFrequentLineupsQuery(homeTeamIdStr, awayTeamIdStr, {
-    enabled: needsFallback,
+    // frequent_lineups non espone lega/stagione: non usarla quando il match ha uno scope esatto,
+    // altrimenti una formazione storica può reintrodurre giocatori trasferiti.
+    enabled: needsFallback && !hasExactSeasonScope,
   });
 
   const { homeOutIds, awayOutIds } = useMemo(() => {

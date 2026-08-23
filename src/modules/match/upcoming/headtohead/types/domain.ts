@@ -88,3 +88,13 @@ export type H2HTeamIdentity = {
   /** URL. Null o stringa vuota: la vista mostra un ripiego con l'iniziale. */
   logo: string | null;
 };
+
+/**
+ * Stato della relazione di rivalita per la coppia corrente.
+ * `not_listed` significa soltanto che la coppia non compare nella fonte disponibile;
+ * `unknown` preserva la distinzione dagli errori o da una query ancora in corso.
+ */
+export type H2HRivalryStatus =
+  | { status: 'listed'; lastUpdated: string }
+  | { status: 'not_listed' }
+  | { status: 'unknown' };

@@ -50,7 +50,12 @@ export function PreMatchHeadToHeadScreen(props: PreMatchHeadToHeadScreenProps) {
     [theme],
   );
 
-  const { model, isLoading, isError } = useHeadToHead({
+  const {
+    model,
+    isLoading,
+    isError,
+    rivalry = { status: 'unknown' },
+  } = useHeadToHead({
     homeTeamId: props.homeTeamId,
     awayTeamId: props.awayTeamId,
     enabled,
@@ -100,10 +105,12 @@ export function PreMatchHeadToHeadScreen(props: PreMatchHeadToHeadScreenProps) {
   };
 
   if (model.meetings.length === 0) {
-    return <FirstMeetingState model={model} homeTeam={homeTeam} awayTeam={awayTeam} />;
+    return (
+      <FirstMeetingState model={model} homeTeam={homeTeam} awayTeam={awayTeam} rivalry={rivalry} />
+    );
   }
 
-  const viewProps = { model, homeTeam, awayTeam };
+  const viewProps = { model, homeTeam, awayTeam, rivalry };
 
   return (
     <View style={styles.screen} testID="screen.match.headtohead">

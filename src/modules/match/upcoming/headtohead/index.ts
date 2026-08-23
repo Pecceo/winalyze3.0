@@ -22,6 +22,8 @@ export { MinuteRing } from './components/MinuteRing';
 export type { MinuteRingProps } from './components/MinuteRing';
 export { RepeatedScorelinesCard } from './components/RepeatedScorelinesCard';
 export type { RepeatedScorelinesCardProps } from './components/RepeatedScorelinesCard';
+export { RivalryContextCard } from './components/RivalryContextCard';
+export type { RivalryContextCardProps } from './components/RivalryContextCard';
 export { useHeadToHead } from './hooks/useHeadToHead';
 export type { UseHeadToHeadParams, UseHeadToHeadResult } from './hooks/useHeadToHead';
 export { THRESHOLDS } from './constants/thresholds';
@@ -36,6 +38,7 @@ export type {
   H2HMeeting,
   H2HMeetingStats,
   H2HOrientation,
+  H2HRivalryStatus,
   H2HTeamIdentity,
   HeadToHeadModel,
 } from './types/domain';
@@ -46,4 +49,5 @@ export {
   headToHeadContinuityKey,
   headToHeadGoalsKey,
   headToHeadMeetingsKey,
+  headToHeadRivalryKey,
 } from './services/queryKeys';

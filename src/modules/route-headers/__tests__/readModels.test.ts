@@ -244,6 +244,72 @@ describe('route header read models', () => {
     expect(result?.leagueData.season).toBe(24971);
   });
 
+  it('prefers the season whose database date window contains today over stale current flags', async () => {
+    const stalePayload = [
+      {
+        league: {
+          id: '462',
+          name: 'Liga Portugal',
+          country: 'Portugal',
+          logo: null,
+          countryFlag: null,
+          currentSeasonName: '2025/2026',
+          season: 25745,
+        },
+        season_options: [
+          {
+            id: 27947,
+            name: '2026/2027',
+            current: false,
+            startingAt: '2026-08-07',
+            endingAt: '2027-05-16',
+          },
+          {
+            id: 25745,
+            name: '2025/2026',
+            current: true,
+            startingAt: '2025-08-08',
+            endingAt: '2026-05-17',
+          },
+        ],
+      },
+    ];
+    const currentPayload = [
+      {
+        ...stalePayload[0],
+        league: {
+          ...stalePayload[0].league,
+          currentSeasonName: '2026/2027',
+          season: 27947,
+        },
+      },
+    ];
+    const rpc = jest
+      .fn()
+      .mockResolvedValueOnce({ data: stalePayload, error: null })
+      .mockResolvedValueOnce({ data: currentPayload, error: null });
+    const client = { rpc } as unknown as SupabaseClientType;
+
+    const result = await getLeagueHeaderReadModel(
+      462,
+      undefined,
+      client,
+      null,
+      new Date('2026-08-21T12:00:00Z'),
+    );
+
+    expect(rpc).toHaveBeenNthCalledWith(1, 'get_league_header_season_read_model', {
+      p_league_id: 462,
+      p_season_id: null,
+    });
+    expect(rpc).toHaveBeenNthCalledWith(2, 'get_league_header_season_read_model', {
+      p_league_id: 462,
+      p_season_id: 27947,
+    });
+    expect(result?.leagueData.season).toBe(27947);
+    expect(result?.leagueData.currentSeasonName).toBe('2026/2027');
+  });
+
   it('loads final match header facts through get_match_header', async () => {
     const { client, rpc } = createClient([
       {

@@ -12,17 +12,19 @@ import { AveragesSection } from '../components/AveragesSection';
 import { ConstantsSection } from '../components/ConstantsSection';
 import { H2HHeaderCard } from '../components/H2HHeaderCard';
 import { MeetingRow } from '../components/MeetingRow';
+import { RivalryContextCard } from '../components/RivalryContextCard';
 import { THRESHOLDS } from '../constants/thresholds';
 import { useHeadToHeadViewModel } from '../hooks/useHeadToHeadViewModel';
 import { mh } from '../i18n/register';
 import type { ConstantFamily } from '../types/constants';
-import type { H2HTeamIdentity, HeadToHeadModel } from '../types/domain';
+import type { H2HRivalryStatus, H2HTeamIdentity, HeadToHeadModel } from '../types/domain';
 import { formatAverage, formatDelta } from '../utils/format';
 
 export type HeadToHeadViewProps = {
   model: HeadToHeadModel;
   homeTeam: H2HTeamIdentity;
   awayTeam: H2HTeamIdentity;
+  rivalry: H2HRivalryStatus;
 };
 
 export type HeadToHeadShellProps = HeadToHeadViewProps & {
@@ -36,6 +38,7 @@ export function HeadToHeadView({
   model,
   homeTeam,
   awayTeam,
+  rivalry,
   family,
   testID,
   extras,
@@ -73,6 +76,8 @@ export function HeadToHeadView({
 
   return (
     <ScrollView contentContainerStyle={styles.content} testID={testID}>
+      <RivalryContextCard rivalry={rivalry} />
+
       <H2HHeaderCard
         summary={summary}
         onlyUpcomingVenue={viewModel.onlyUpcomingVenue}

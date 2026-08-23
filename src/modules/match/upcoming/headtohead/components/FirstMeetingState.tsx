@@ -9,15 +9,17 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useAppTheme } from '@/core/theme';
 
 import { mh } from '../i18n/register';
-import type { H2HTeamIdentity, HeadToHeadModel } from '../types/domain';
+import type { H2HRivalryStatus, H2HTeamIdentity, HeadToHeadModel } from '../types/domain';
 import { orientBaselineMatch } from '../utils/baseline';
 
+import { RivalryContextCard } from './RivalryContextCard';
 import { TeamLogo } from './TeamLogo';
 
 export type FirstMeetingStateProps = {
   model: HeadToHeadModel;
   homeTeam: H2HTeamIdentity;
   awayTeam: H2HTeamIdentity;
+  rivalry: H2HRivalryStatus;
 };
 
 const averageGoals = (values: number[]): string =>
@@ -25,7 +27,7 @@ const averageGoals = (values: number[]): string =>
     ? '—'
     : (values.reduce((acc, value) => acc + value, 0) / values.length).toFixed(2);
 
-export function FirstMeetingState({ model, homeTeam, awayTeam }: FirstMeetingStateProps) {
+export function FirstMeetingState({ model, homeTeam, awayTeam, rivalry }: FirstMeetingStateProps) {
   const theme = useAppTheme();
 
   // StyleSheet.create resta fuori da useMemo: react-native/no-unused-styles risolve il
@@ -69,6 +71,8 @@ export function FirstMeetingState({ model, homeTeam, awayTeam }: FirstMeetingSta
           'Non ci sono precedenti in archivio. Qui sotto trovi come arrivano le due squadre.',
         )}
       </Text>
+
+      <RivalryContextCard rivalry={rivalry} />
 
       <View style={styles.headRow}>
         <View style={styles.headSpacer} />

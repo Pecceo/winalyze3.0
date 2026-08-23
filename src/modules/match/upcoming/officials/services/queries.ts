@@ -27,6 +27,10 @@ import { queryKeys } from './queryKeys';
 import type { PlayerStatsRow } from './schemas';
 
 type QueryOpts = { enabled?: boolean };
+type ScopedQueryOpts = QueryOpts & {
+  leagueId?: string | number | null;
+  seasonId?: string | number | null;
+};
 
 export function useLineupsQuery(matchId: string | number | null | undefined, options?: QueryOpts) {
   const query = useQuery<Awaited<ReturnType<typeof fetchLineupsWithPlayers>>, Error>({
@@ -127,12 +131,19 @@ export function usePlayerStatsQuery(
   return query;
 }
 
-export function useIdealXiQuery(teamId: string | number | null | undefined, options?: QueryOpts) {
+export function useIdealXiQuery(
+  teamId: string | number | null | undefined,
+  options?: ScopedQueryOpts,
+) {
   return useQuery<IdealXi | null, Error>({
-    queryKey: queryKeys.idealXi(teamId ?? 'missing'),
+    queryKey: queryKeys.idealXi(teamId ?? 'missing', options?.leagueId, options?.seasonId),
     enabled: Boolean(teamId) && (options?.enabled ?? true),
     queryFn: ({ signal }: { signal?: AbortSignal }) =>
-      fetchIdealXi(teamId as string | number, signal),
+      fetchIdealXi(
+        teamId as string | number,
+        { leagueId: options?.leagueId, seasonId: options?.seasonId },
+        signal,
+      ),
     staleTime: 30 * 60_000,
     gcTime: 60 * 60_000,
     retry: 1,

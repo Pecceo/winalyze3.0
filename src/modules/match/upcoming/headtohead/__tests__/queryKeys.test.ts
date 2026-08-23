@@ -8,6 +8,7 @@ import {
   headToHeadContinuityKey,
   headToHeadGoalsKey,
   headToHeadMeetingsKey,
+  headToHeadRivalryKey,
 } from '../services/queryKeys';
 
 describe('chiavi del modulo headtohead', () => {
@@ -17,6 +18,7 @@ describe('chiavi del modulo headtohead', () => {
       headToHeadGoalsKey({ fixtureIds: [1, 2] }),
       headToHeadContinuityKey({ fixtureIds: [1, 2], homeTeamId: '10', awayTeamId: '20' }),
       headToHeadBaselineKey({ homeTeamId: '10', awayTeamId: '20' }),
+      headToHeadRivalryKey({ homeTeamId: '10', awayTeamId: '20' }),
     ];
     for (const key of keys) {
       expect(key.slice(0, 3)).toEqual(['match', 'prematch', 'headtohead']);
@@ -32,6 +34,12 @@ describe('chiavi del modulo headtohead', () => {
   it("normalizza l'ordine degli id partita", () => {
     expect(headToHeadGoalsKey({ fixtureIds: [3, 1, 2] })).toEqual(
       headToHeadGoalsKey({ fixtureIds: [1, 2, 3] }),
+    );
+  });
+
+  it("normalizza l'ordine delle squadre solo per la rivalita", () => {
+    expect(headToHeadRivalryKey({ homeTeamId: '10', awayTeamId: '20' })).toEqual(
+      headToHeadRivalryKey({ homeTeamId: '20', awayTeamId: '10' }),
     );
   });
 });

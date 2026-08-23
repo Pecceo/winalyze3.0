@@ -63,6 +63,7 @@ beforeEach(() => {
     isLoading: false,
     isError: false,
     error: null,
+    rivalry: { status: 'unknown' },
   });
 });
 
@@ -110,6 +111,18 @@ describe('<PreMatchHeadToHeadScreen />', () => {
     });
     render(<PreMatchHeadToHeadScreen {...props} marketFamily="classic" />);
     expect(screen.getByText('gol fatti in media nelle ultime partite')).toBeTruthy();
+  });
+
+  it('mostra il contesto rivalita anche quando non esistono precedenti', () => {
+    hookMock.mockReturnValue({
+      model: modelWith(0),
+      isLoading: false,
+      isError: false,
+      error: null,
+      rivalry: { status: 'listed', lastUpdated: '2026-08-10T15:58:15Z' },
+    });
+    render(<PreMatchHeadToHeadScreen {...props} marketFamily="classic" />);
+    expect(screen.getByTestId('headtohead.rivalry')).toBeTruthy();
   });
 
   it('sceglie la vista classica', () => {

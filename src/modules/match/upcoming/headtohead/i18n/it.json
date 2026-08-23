@@ -22,6 +22,10 @@
     "draws": "pari",
     "continuityChip": "Rose ancora attuali {{value}}%"
   },
+  "rivalry": {
+    "title": "Rivalità",
+    "description": "Queste squadre sono registrate come rivali: è un contesto potenzialmente più intenso. Falli e cartellini restano valutati sui dati reali della coppia."
+  },
   "streaks": {
     "homeWins": "{{team}} viene da {{count}} vittorie di fila",
     "awayWins": "{{team}} viene da {{count}} vittorie di fila",

@@ -1,6 +1,6 @@
 // File: src/modules/match/upcoming/headtohead/hooks/useHeadToHead.ts
 // Descrizione: Orchestratore che assembla il modello di dominio del testa a testa.
-// Responsabilità: Coordinare le quattro query e innestare gol e continuità nelle sfide.
+// Responsabilità: Coordinare le query e innestare gol, continuità e contesto rivalità.
 // Utilizzo: Unico punto di accesso ai dati per le views del modulo.
 
 import { useMemo } from 'react';
@@ -10,8 +10,9 @@ import {
   useHeadToHeadContinuityQuery,
   useHeadToHeadGoalsQuery,
   useHeadToHeadMeetingsQuery,
+  useHeadToHeadRivalryQuery,
 } from '../services/queries';
-import type { HeadToHeadModel } from '../types/domain';
+import type { H2HRivalryStatus, HeadToHeadModel } from '../types/domain';
 
 export type UseHeadToHeadParams = {
   homeTeamId: string;
@@ -24,7 +25,10 @@ export type UseHeadToHeadResult = {
   isLoading: boolean;
   isError: boolean;
   error: Error | null;
+  rivalry: H2HRivalryStatus;
 };
+
+const UNKNOWN_RIVALRY: H2HRivalryStatus = { status: 'unknown' };
 
 export function useHeadToHead(params: UseHeadToHeadParams): UseHeadToHeadResult {
   const { homeTeamId, awayTeamId, enabled = true } = params;
@@ -32,6 +36,7 @@ export function useHeadToHead(params: UseHeadToHeadParams): UseHeadToHeadResult 
 
   const meetings = useHeadToHeadMeetingsQuery({ homeTeamId, awayTeamId, enabled: active });
   const baseline = useHeadToHeadBaselineQuery({ homeTeamId, awayTeamId, enabled: active });
+  const rivalry = useHeadToHeadRivalryQuery({ homeTeamId, awayTeamId, enabled: active });
 
   const fixtureIds = useMemo(
     () => (meetings.data ?? []).map((meeting) => meeting.fixtureId),
@@ -79,5 +84,6 @@ export function useHeadToHead(params: UseHeadToHeadParams): UseHeadToHeadResult 
       (hasMeetings && (goals.isLoading || continuity.isLoading)),
     isError: meetings.isError || baseline.isError,
     error: (meetings.error ?? baseline.error) as Error | null,
+    rivalry: rivalry.isError || !rivalry.data ? UNKNOWN_RIVALRY : rivalry.data,
   };
 }

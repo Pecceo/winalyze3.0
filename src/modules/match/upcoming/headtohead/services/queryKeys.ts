@@ -16,6 +16,12 @@ export type FixtureSetParams = {
 
 const sortedIds = (ids: number[]): string => [...ids].sort((a, b) => a - b).join(',');
 
+const canonicalTeamPair = (p: TeamPairParams): readonly [string, string] =>
+  [p.homeTeamId, p.awayTeamId].sort((a, b) => {
+    const numericDelta = Number(a) - Number(b);
+    return Number.isFinite(numericDelta) && numericDelta !== 0 ? numericDelta : a.localeCompare(b);
+  }) as [string, string];
+
 export const headToHeadMeetingsKey = (p: TeamPairParams) =>
   [...ROOT, 'meetings', p.homeTeamId, p.awayTeamId] as const;
 
@@ -27,3 +33,9 @@ export const headToHeadContinuityKey = (p: FixtureSetParams & TeamPairParams) =>
 
 export const headToHeadBaselineKey = (p: TeamPairParams) =>
   [...ROOT, 'baseline', p.homeTeamId, p.awayTeamId] as const;
+
+/** La rivalita appartiene alla coppia, non al ruolo casa/trasferta della prossima partita. */
+export const headToHeadRivalryKey = (p: TeamPairParams) => {
+  const [firstTeamId, secondTeamId] = canonicalTeamPair(p);
+  return [...ROOT, 'rivalry', firstTeamId, secondTeamId] as const;
+};

@@ -14,12 +14,13 @@ import { HeadToHeadView } from './HeadToHeadView';
 
 export type { HeadToHeadViewProps } from './HeadToHeadView';
 
-export function ClassicHeadToHeadView({ model, homeTeam, awayTeam }: HeadToHeadViewProps) {
+export function ClassicHeadToHeadView({ model, homeTeam, awayTeam, rivalry }: HeadToHeadViewProps) {
   return (
     <HeadToHeadView
       model={model}
       homeTeam={homeTeam}
       awayTeam={awayTeam}
+      rivalry={rivalry}
       family="classic"
       testID="headtohead.view.classic"
       extras={({ scoped, summary }) => (

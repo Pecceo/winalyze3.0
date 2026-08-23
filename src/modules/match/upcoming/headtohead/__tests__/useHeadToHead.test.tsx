@@ -12,6 +12,7 @@ import { getBaselineMatches } from '../services/getBaselineMatches';
 import { getHeadToHeadGoals } from '../services/getHeadToHeadGoals';
 import { getHeadToHeadMeetings } from '../services/getHeadToHeadMeetings';
 import { getSquadContinuity } from '../services/getSquadContinuity';
+import { getTeamRivalry } from '../services/getTeamRivalry';
 
 jest.mock('../services/getHeadToHeadMeetings', () => ({
   getHeadToHeadMeetings: jest.fn(),
@@ -25,11 +26,15 @@ jest.mock('../services/getSquadContinuity', () => ({
 jest.mock('../services/getBaselineMatches', () => ({
   getBaselineMatches: jest.fn(),
 }));
+jest.mock('../services/getTeamRivalry', () => ({
+  getTeamRivalry: jest.fn(),
+}));
 
 const meetingsMock = getHeadToHeadMeetings as jest.Mock;
 const goalsMock = getHeadToHeadGoals as jest.Mock;
 const continuityMock = getSquadContinuity as jest.Mock;
 const baselineMock = getBaselineMatches as jest.Mock;
+const rivalryMock = getTeamRivalry as jest.Mock;
 
 const wrapper = ({ children }: { children: React.ReactNode }) => {
   const client = new QueryClient({
@@ -61,6 +66,7 @@ beforeEach(() => {
   goalsMock.mockResolvedValue(new Map([[1, [{ minute: 47, teamId: 10, penalty: false }]]]));
   continuityMock.mockResolvedValue(new Map([[1, 0.8]]));
   baselineMock.mockResolvedValue({ home: [], away: [] });
+  rivalryMock.mockResolvedValue({ status: 'not_listed' });
 });
 
 describe('useHeadToHead()', () => {
@@ -75,6 +81,19 @@ describe('useHeadToHead()', () => {
     expect(meeting?.goals).toEqual([{ minute: 47, teamId: 10, penalty: false }]);
     expect(meeting?.continuity).toBe(0.8);
     expect(result.current.model?.orientation).toEqual({ homeTeamId: 10, awayTeamId: 20 });
+  });
+
+  it('espone una rivalita registrata separatamente dal modello storico', async () => {
+    rivalryMock.mockResolvedValue({
+      status: 'listed',
+      lastUpdated: '2026-08-10T15:58:15Z',
+    });
+    const { result } = renderHook(() => useHeadToHead({ homeTeamId: '10', awayTeamId: '20' }), {
+      wrapper,
+    });
+
+    await waitFor(() => expect(result.current.rivalry.status).toBe('listed'));
+    expect(result.current.isError).toBe(false);
   });
 
   it('lascia goals a null quando gli eventi non coprono la sfida', async () => {
@@ -231,6 +250,19 @@ describe('useHeadToHead()', () => {
     expect(result.current.isError).toBe(false);
     expect(result.current.model).not.toBeNull();
     expect(result.current.model?.meetings[0]?.goals).toBeNull();
+  });
+
+  it('mantiene la schermata utilizzabile e distingue unknown se il lookup rivalita fallisce', async () => {
+    rivalryMock.mockRejectedValue(new Error('rivalry-boom'));
+    const { result } = renderHook(() => useHeadToHead({ homeTeamId: '10', awayTeamId: '20' }), {
+      wrapper,
+    });
+
+    await waitFor(() => expect(result.current.model).not.toBeNull());
+    await waitFor(() => expect(rivalryMock).toHaveBeenCalledTimes(2), { timeout: 3000 });
+    expect(result.current.rivalry.status).toBe('unknown');
+    expect(result.current.isError).toBe(false);
+    expect(result.current.error).toBeNull();
   });
 
   it('distingue uno 0-0 senza eventi (coperto, senza gol) da un risultato diverso senza eventi (dato mancante)', async () => {

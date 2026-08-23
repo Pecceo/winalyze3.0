@@ -80,6 +80,7 @@ export function useCombinedFormations({
       id: matchData?.id ?? '',
       status: matchData?.status,
       date: matchData?.date ?? null,
+      league_id: matchData?.league_id ?? null,
       season_id: matchData?.season_id ?? null,
       home_team_id: matchData?.home_team_id ?? '',
       away_team_id: matchData?.away_team_id ?? '',

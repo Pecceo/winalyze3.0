@@ -408,6 +408,33 @@ function normalizeLeagueSeasonOptions(options: LeagueSeasonOptionRaw[]): LeagueS
   }));
 }
 
+function toIsoDateOnly(value: string | null | undefined): string | null {
+  if (!value) return null;
+  const match = value.trim().match(/^(\d{4}-\d{2}-\d{2})/);
+  return match?.[1] ?? null;
+}
+
+export function resolveLeagueDefaultSeasonId(
+  options: LeagueSeasonOption[],
+  referenceDate: Date = new Date(),
+): number | null {
+  if (Number.isNaN(referenceDate.getTime()))
+    return options.find((option) => option.current)?.id ?? null;
+  const today = referenceDate.toISOString().slice(0, 10);
+  const activeByCalendar = options
+    .filter((option) => {
+      const start = toIsoDateOnly(option.startingAt);
+      const end = toIsoDateOnly(option.endingAt);
+      return Boolean(start && start <= today && (!end || today <= end));
+    })
+    .sort((a, b) => {
+      const startOrder = String(b.startingAt ?? '').localeCompare(String(a.startingAt ?? ''));
+      return startOrder || b.id - a.id;
+    });
+
+  return activeByCalendar[0]?.id ?? options.find((option) => option.current)?.id ?? null;
+}
+
 function normalizeMatchData(match: MatchHeaderMatch): MatchData | null {
   if (
     match.date === null ||
@@ -537,6 +564,7 @@ export async function getLeagueHeaderReadModel(
   signal?: AbortSignal,
   client?: SupabaseClientType | null,
   seasonId?: number | string | null,
+  referenceDate: Date = new Date(),
 ): Promise<LeagueHeaderReadModel | null> {
   const numericLeagueId = toPositiveInteger(leagueId);
   if (!numericLeagueId) return null;
@@ -546,28 +574,55 @@ export async function getLeagueHeaderReadModel(
   const untypedSupabase = supabase as unknown as {
     rpc: (name: string, args: Record<string, unknown>) => RpcRequest<RpcResponse>;
   };
-  let request = untypedSupabase.rpc('get_league_header_season_read_model', {
-    p_league_id: numericLeagueId,
-    p_season_id: numericSeasonId,
-  }) as unknown as RpcRequest<RpcResponse>;
-  request = attachAbortSignal(request, signal);
-  const { data, error } = await request;
-  assertRpcSuccess('get_league_header_season_read_model', error);
+  const loadSeason = async (
+    requestedSeasonId: number | null,
+  ): Promise<LeagueHeaderReadModel | null> => {
+    let request = untypedSupabase.rpc('get_league_header_season_read_model', {
+      p_league_id: numericLeagueId,
+      p_season_id: requestedSeasonId,
+    }) as unknown as RpcRequest<RpcResponse>;
+    request = attachAbortSignal(request, signal);
+    const { data, error } = await request;
+    assertRpcSuccess('get_league_header_season_read_model', error);
 
-  const parsed = LeagueHeaderReadModelRowsSchema.safeParse(normalizeRows(data));
-  if (!parsed.success) {
-    throw new Error(
-      `get_league_header_season_read_model: invalid payload (${parsed.error.issues.length} issues)`,
-    );
+    const parsed = LeagueHeaderReadModelRowsSchema.safeParse(normalizeRows(data));
+    if (!parsed.success) {
+      throw new Error(
+        `get_league_header_season_read_model: invalid payload (${parsed.error.issues.length} issues)`,
+      );
+    }
+
+    const row = parsed.data[0];
+    if (!row?.league) return null;
+    return {
+      leagueData: normalizeLeagueData(row.league),
+      seasonOptions: normalizeLeagueSeasonOptions(row.season_options),
+    };
+  };
+
+  let readModel = await loadSeason(numericSeasonId);
+  if (!readModel) return null;
+
+  const calendarSeasonId = resolveLeagueDefaultSeasonId(readModel.seasonOptions, referenceDate);
+  if (
+    numericSeasonId === null &&
+    calendarSeasonId !== null &&
+    calendarSeasonId !== readModel.leagueData.season
+  ) {
+    readModel = (await loadSeason(calendarSeasonId)) ?? readModel;
   }
 
-  const row = parsed.data[0];
-  if (!row?.league) return null;
+  if (calendarSeasonId !== null) {
+    readModel = {
+      ...readModel,
+      seasonOptions: readModel.seasonOptions.map((option) => ({
+        ...option,
+        current: option.id === calendarSeasonId,
+      })),
+    };
+  }
 
-  return {
-    leagueData: normalizeLeagueData(row.league),
-    seasonOptions: normalizeLeagueSeasonOptions(row.season_options),
-  };
+  return readModel;
 }
 
 export async function getMatchHeaderReadModel(

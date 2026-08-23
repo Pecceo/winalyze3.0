@@ -1,0 +1,26 @@
+[
+  {
+    "id": "task-tdd-match-overview-benchmark-hardening",
+    "key": "tdd-match-overview-benchmark-hardening",
+    "content": "Task completed: Harden Match Overview benchmark and validator using selected external review findings",
+    "namespace": "tasks",
+    "type": "task-outcome",
+    "metadata": {
+      "success": true,
+      "quality": 0.95
+    },
+    "createdAt": 1786729014591
+  },
+  {
+    "id": "task-tdd-ollama-num-gpu",
+    "key": "tdd-ollama-num-gpu",
+    "content": "Task completed: Add optional Ollama GPU layer control for local benchmark stability",
+    "namespace": "tasks",
+    "type": "task-outcome",
+    "metadata": {
+      "success": true,
+      "quality": 0.95
+    },
+    "createdAt": 1786729632020
+  }
+]

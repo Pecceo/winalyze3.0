@@ -22,6 +22,10 @@
     "draws": "draws",
     "continuityChip": "Squads still current {{value}}%"
   },
+  "rivalry": {
+    "title": "Rivalry",
+    "description": "These teams are registered as rivals, a context that may raise the intensity. Fouls and cards are still evaluated from the pair's actual data."
+  },
   "streaks": {
     "homeWins": "{{team}} have won {{count}} in a row",
     "awayWins": "{{team}} have won {{count}} in a row",

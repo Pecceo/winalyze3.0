@@ -1,5 +1,5 @@
 // File: src/modules/match/upcoming/headtohead/services/queries.ts
-// Descrizione: Hook TanStack Query per i quattro servizi del testa a testa.
+// Descrizione: Hook TanStack Query per i servizi del testa a testa e il contesto rivalita.
 // Responsabilità: Incapsulare chiavi, cache e abilitazione condizionale.
 // Utilizzo: Consumati esclusivamente da useHeadToHead.
 
@@ -14,16 +14,21 @@ import { getHeadToHeadGoals } from './getHeadToHeadGoals';
 import { getHeadToHeadMeetings } from './getHeadToHeadMeetings';
 import type { ContinuityByFixture } from './getSquadContinuity';
 import { getSquadContinuity } from './getSquadContinuity';
+import type { TeamRivalryLookup } from './getTeamRivalry';
+import { getTeamRivalry } from './getTeamRivalry';
 import {
   headToHeadBaselineKey,
   headToHeadContinuityKey,
   headToHeadGoalsKey,
   headToHeadMeetingsKey,
+  headToHeadRivalryKey,
 } from './queryKeys';
 
 /** Lo storico cambia solo quando finisce una partita: cache lunga. */
 const LONG_STALE = 30 * 60_000;
 const LONG_GC = 60 * 60_000;
+const RIVALRY_STALE = 24 * 60 * 60_000;
+const RIVALRY_GC = 48 * 60 * 60_000;
 
 type PairParams = { homeTeamId: string; awayTeamId: string; enabled?: boolean };
 
@@ -79,6 +84,21 @@ export function useHeadToHeadBaselineQuery(params: PairParams) {
       getBaselineMatches({ homeTeamId, awayTeamId, signal }),
     staleTime: 10 * 60_000,
     gcTime: LONG_GC,
+    retry: 1,
+    refetchOnReconnect: true,
+    refetchOnWindowFocus: false,
+    enabled: enabled && Boolean(homeTeamId && awayTeamId),
+  });
+}
+
+export function useHeadToHeadRivalryQuery(params: PairParams) {
+  const { enabled = true, homeTeamId, awayTeamId } = params;
+  return useQuery<TeamRivalryLookup, Error>({
+    queryKey: headToHeadRivalryKey({ homeTeamId, awayTeamId }),
+    queryFn: ({ signal }: { signal: AbortSignal }) =>
+      getTeamRivalry({ homeTeamId, awayTeamId, signal }),
+    staleTime: RIVALRY_STALE,
+    gcTime: RIVALRY_GC,
     retry: 1,
     refetchOnReconnect: true,
     refetchOnWindowFocus: false,

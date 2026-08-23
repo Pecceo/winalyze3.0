@@ -9,6 +9,7 @@ WinAlyze is an Expo/React Native (TypeScript) football-analysis app: homepage di
 ## Commands
 
 Install and run:
+
 ```bash
 npm install
 npm run start          # expo start
@@ -19,6 +20,7 @@ npm run web
 ```
 
 Quality gates (run before considering work done):
+
 ```bash
 npm run lint
 npm run typecheck
@@ -29,12 +31,14 @@ npm run verify:ci:strict
 ```
 
 Single test / focused run:
+
 ```bash
 npx jest --config jest.config.cjs --runInBand <path-or-pattern>
 npm run test:watch
 ```
 
 Focused **module** verification (preferred over ad-hoc scoping — see Architecture below):
+
 ```bash
 npm run module:list                       # list supported module names
 npm run module:lint -- <module>
@@ -44,19 +48,23 @@ npm run module:verify -- <module>         # all three
 # e.g. npm run module:verify -- homepage-duels
 # e.g. npm run module:verify -- match-completed-ball-coordinates
 ```
+
 Module configs (eslint/typecheck/jest scoping) live in [scripts/module-runner.js](scripts/module-runner.js). Root `tsconfig.module-*.json` files are kept only for the modules that GitHub workflows still reference directly — don't add new ones; extend `module-runner.js` instead.
 
 Supabase:
+
 ```bash
 npm run supabase:types          # regenerate types from DB schema
 npm run verify:supabase-types   # check generated types are up to date
 ```
 
 E2E (Maestro, Android):
+
 ```bash
 npm run e2e:smoke:android
 npm run e2e:p0:android
 ```
+
 Detox is legacy/retired — do not reintroduce Detox config or `.e2e.test.js` files.
 
 ## Architecture
@@ -89,3 +97,14 @@ Detox is legacy/retired — do not reintroduce Detox config or `.e2e.test.js` fi
 - iOS release path is Expo/EAS.
 - Release policy details: [docs/codex/release-config-policy.md](docs/codex/release-config-policy.md); readiness checklist: [docs/codex/release-readiness-checklist.md](docs/codex/release-readiness-checklist.md).
 - Operational history for scoped remediation work is tracked in `docs/codex/status.md` and `docs/codex/plan.md` — keep these updated when executing a scoped bundle.
+
+## graphify
+
+This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
+
+Rules:
+
+- For codebase questions, first run `graphify query "<question>"` when graphify-out/graph.json exists. Use `graphify path "<A>" "<B>"` for relationships and `graphify explain "<concept>"` for focused concepts. These return a scoped subgraph, usually much smaller than GRAPH_REPORT.md or raw grep output.
+- If graphify-out/wiki/index.md exists, use it for broad navigation instead of raw source browsing.
+- Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
+- After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).

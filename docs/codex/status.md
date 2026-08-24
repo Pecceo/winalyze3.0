@@ -978,3 +978,17 @@
   - The original anonymous calibrator request changed from HTTP 206 with one identifier to HTTP 401 / PostgreSQL `42501` with no row data.
   - Codex Security fix evidence was recorded in the original scan artifact directory at `artifacts/fix_report.md`.
 - Residual: historical prediction-row integrity was not proven and is not implied by closing the access boundary.
+
+## 2026-08-24 - BUNDLE-58 Database Function Contract Validation
+
+- Status: completed and deployed.
+- Key changes: repaired four hosted stored-function contract defects in migration `20260824215253`; added a 20-assertion pgTAP suite covering the corrected contracts plus every temporary-table lint case.
+- Validation:
+  - Fresh `npx supabase db reset --local --no-seed` passed.
+  - Prediction access pgTAP passed 24/24 and function-contract pgTAP passed 20/20.
+  - Local and hosted lint decreased from 11 to 7 errors; all seven remaining temporary-relation diagnostics have successful runtime probes and are classified as analyzer limitations.
+  - Codex Security diff scan `eeaf4c9f-c3bd-4b7b-8864-017d3cd19612` completed with full changed-source coverage and zero findings.
+  - Hosted structural checks preserved all four signatures, owner `postgres`, invoker security mode, and ACLs; a rollback-safe hosted settlement probe passed and left no fixture/emission rows.
+  - Hosted history is aligned at 95/95 and the final `db push --linked --dry-run` is empty.
+- Recovery: ignored rollback SQL hash `34f835e25ecc55765d9196a5dd05038d115c8324c90880e08480d8d547127f7f`; its four function definitions were successfully parsed in a rolled-back local transaction.
+- Residual: caller-validate and remove inherited client EXECUTE grants from the three mutable legacy RPCs before relying on them as a durable production boundary.

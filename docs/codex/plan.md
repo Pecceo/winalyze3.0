@@ -534,3 +534,18 @@
 - Security result: anonymous calibrator REST access now returns HTTP 401 / `42501`; all three prediction pipeline tables have zero client policies/ACLs while service-role CRUD remains intact.
 - Immediate next step: validate the 11 database-linter errors with real function calls or bounded fixtures, suppress only proven analyzer limitations, and repair confirmed broken functions through new forward-only migrations.
 - CI sequencing: add pull-request local reset/pgTAP/lint gates after the linter block is classified; add a manually approved GitHub production deployment job only after those gates are green. Never expose the database password or service-role key to EAS/mobile builds.
+
+## 2026-08-24 - Database Function Contract Validation Plan
+
+- Active bundle: `BUNDLE-58 Database Function Contract Validation`.
+- Milestone 1: map all 11 lint errors to exact definitions, callers, types, and safe runtime probes.
+- Milestone 2: classify analyzer-only temporary-table reports separately from confirmed missing-column, type, and table-name defects.
+- Milestone 3: implement one forward-only repair migration and focused pgTAP coverage for confirmed defects.
+- Milestone 4: fresh reset, both database test suites, lint comparison, hosted dry-run, controlled deployment, and hosted smoke verification.
+
+## 2026-08-24 - Database Function Contract Validation Post-Completion Plan
+
+- Outcome: `BUNDLE-58` completed and deployed; four runtime defects are closed, while all seven remaining temp-table lint diagnostics are covered by successful runtime tests.
+- Security result: Codex Security found no issue in the migration diff, and direct anonymous-role probes showed that repaired mutable functions remain unable to cross current invoker-rights dependencies.
+- Immediate next step: inventory callers for `refresh_prediction_calibration_buckets`, `settle_prediction_emissions_for_fixture`, and `sync_prediction_ai_settlement_from_emissions`; then revoke inherited `PUBLIC`, `anon`, and `authenticated` EXECUTE privileges if no supported client caller exists.
+- Release sequence after RPC hardening: close authentication/entitlement findings, make PR database reset/pgTAP/lint checks deterministic, and only then add a manually approved GitHub Environment deployment job. EAS/mobile must retain only the public Supabase URL and publishable key—never the database password, connection URL, access token, or service-role key.

@@ -27,14 +27,17 @@
 - `csf_b31aec8b22fd9774e09d0c3c`: fixed and dynamically verified. Anonymous calibrator access changed from HTTP 206 with one identifier to HTTP 401 / PostgreSQL `42501` with no row data.
 - Required backend behavior remains: `service_role` retains CRUD on all three tables and the focused pgTAP suite passes 24/24 assertions.
 
-## Newly measured database debt
+## Database function contract validation
 
-- `supabase db lint --local` exits successfully but reports 11 stored-function errors, one warning, and ten extra warnings from the hosted baseline.
-- Several missing temporary-table reports may be static-analysis limitations, but `get_match_ai_context` references a missing `fixtures.sofascore_url`, two functions compare text with boolean, and `settle_prediction_emissions_for_fixture` references missing singular table `prediction_settlement`; these require targeted reproduction before classification.
-- This lint debt is not caused by the ACL migration and remains a production-readiness blocker until triaged.
+- Resolved on 2026-08-24 through `BUNDLE-58`: four runtime defects were reproduced and repaired in hosted migration `20260824215253` (`fixtures.sofascore_url`, two text/boolean mismatches, and the obsolete singular settlement table contract).
+- A fresh local reset and 20-assertion function-contract pgTAP suite now pass. The hosted rollback-safe settlement probe also passed and proved that all temporary probe rows were removed.
+- Database lint decreased from 11 to 7 errors. The seven remaining diagnostics all concern function-local temporary relations; every reported function was invoked successfully through rollback-safe tests, so they are classified as `plpgsql_check` analyzer limitations rather than runtime failures.
+- Codex Security diff scan `eeaf4c9f-c3bd-4b7b-8864-017d3cd19612` completed with full changed-source coverage and zero findings. Direct `anon` role probes confirmed the repaired mutable RPCs remain blocked by invoker-rights table/function boundaries.
+- Residual hardening: three mutable legacy RPCs still carry inherited `PUBLIC`/`anon`/`authenticated` EXECUTE grants even though their current invoker-rights dependencies deny client execution. Remove those unnecessary grants in a separate caller-validated ACL bundle to prevent future privilege drift.
 
 ## Current remediation bundle
 
 - Completed: `BUNDLE-56 Prediction Pipeline Access Hardening`.
 - Completed: `BUNDLE-57 Supabase Production Baseline`.
-- Next recommended database bundle: targeted validation and repair of the 11 `plpgsql_check` errors before automating production database deployment.
+- Completed: `BUNDLE-58 Database Function Contract Validation`.
+- Next recommended security bundle: validate callers and revoke client EXECUTE from internal mutable RPCs, then continue the outstanding authentication/entitlement findings before enabling production database deployment automation.

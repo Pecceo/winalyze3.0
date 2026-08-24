@@ -18,7 +18,7 @@ import { setAnalyticsSession } from '@/core/analytics/context';
 import { bootstrapEnv } from '@/core/config/env';
 import { setLocale, type Locale } from '@/core/i18n';
 import { logger } from '@/core/logger/logger';
-import { getSupabaseClient } from '@/core/supabase';
+import { getSupabaseAuthStorageKeys, getSupabaseClient } from '@/core/supabase';
 import { withBestEffortFallback } from '@/core/utils/bestEffort';
 
 import {
@@ -29,6 +29,7 @@ import {
   setBiometricEnabled as persistBiometricEnabled,
   setBiometricPrompted as persistBiometricPrompted,
 } from './biometrics';
+import { purgeAuthStorageKeys } from './storage';
 
 type User = {
   id?: string;
@@ -627,8 +628,32 @@ export function SupabaseAuthProvider({ children }: { children: React.ReactNode }
       },
       signOut: async () => {
         if (!supabase) return;
-        await supabase.auth.signOut();
+        let signOutError: unknown = null;
+        let purgeError: unknown = null;
+
+        try {
+          const { error } = await supabase.auth.signOut();
+          signOutError = error;
+        } catch (error) {
+          signOutError = error;
+        }
+
+        try {
+          await purgeAuthStorageKeys(getSupabaseAuthStorageKeys());
+        } catch (error) {
+          purgeError = error;
+        }
+
         clearAuthState();
+
+        if (purgeError) {
+          logger.error('auth.sign_out.local_purge_failed', { error: purgeError });
+          throw purgeError;
+        }
+        if (signOutError) {
+          logger.warn('auth.sign_out.remote_failed', { error: signOutError });
+          throw signOutError;
+        }
       },
       enableBiometric,
       disableBiometric,
@@ -748,6 +773,12 @@ export function SupabaseAuthProvider({ children }: { children: React.ReactNode }
           }
         } catch (err) {
           logger.warn('auth.delete_account.local_sign_out_failed', { err });
+        }
+
+        try {
+          await purgeAuthStorageKeys(getSupabaseAuthStorageKeys());
+        } catch (err) {
+          logger.warn('auth.delete_account.local_purge_failed', { err });
         }
 
         clearAuthState();

@@ -23,6 +23,7 @@ export function ConfirmEmailScreen(): React.JSX.Element {
   const params = useLocalSearchParams();
 
   const [url, setUrl] = useState<string | null>(null);
+  const [urlResolved, setUrlResolved] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
@@ -35,14 +36,19 @@ export function ConfirmEmailScreen(): React.JSX.Element {
         const initial = await Linking.getInitialURL();
         if (active) {
           setUrl(initial);
+          setUrlResolved(true);
         }
       } catch {
         if (active) {
           setUrl(null);
+          setUrlResolved(true);
         }
       }
     })();
-    const sub = Linking.addEventListener('url', (event) => setUrl(event.url));
+    const sub = Linking.addEventListener('url', (event) => {
+      setUrl(event.url);
+      setUrlResolved(true);
+    });
     return () => {
       active = false;
       sub.remove();
@@ -50,8 +56,10 @@ export function ConfirmEmailScreen(): React.JSX.Element {
   }, []);
 
   useEffect(() => {
-    if (handledRef.current) return;
-    const tokens = parseAuthTokens(params as Record<string, string | string[] | undefined>, url);
+    if (handledRef.current || !urlResolved) return;
+    const tokens = parseAuthTokens(params as Record<string, string | string[] | undefined>, url, {
+      expectedPath: 'auth/confirm',
+    });
     if (!tokens.accessToken || !tokens.refreshToken) {
       setLoading(false);
       setError(COPY.confirmInvalidLink);
@@ -72,11 +80,11 @@ export function ConfirmEmailScreen(): React.JSX.Element {
         setLoading(false);
       }
     })();
-  }, [params, url]);
+  }, [params, url, urlResolved]);
 
   if (loading) {
     return (
-      <AuthShell>
+      <AuthShell testID="screen.auth.confirm.loading">
         <KeyboardAvoidingView
           style={styles.keyboard}
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -95,7 +103,7 @@ export function ConfirmEmailScreen(): React.JSX.Element {
 
   if (error) {
     return (
-      <AuthShell>
+      <AuthShell testID="screen.auth.confirm.error">
         <KeyboardAvoidingView
           style={styles.keyboard}
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -115,7 +123,7 @@ export function ConfirmEmailScreen(): React.JSX.Element {
 
   if (success) {
     return (
-      <AuthShell>
+      <AuthShell testID="screen.auth.confirm.success">
         <KeyboardAvoidingView
           style={styles.keyboard}
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -134,7 +142,7 @@ export function ConfirmEmailScreen(): React.JSX.Element {
   }
 
   return (
-    <AuthShell>
+    <AuthShell testID="screen.auth.confirm">
       <KeyboardAvoidingView
         style={styles.keyboard}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}

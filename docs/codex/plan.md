@@ -556,3 +556,10 @@
 - Database gate status: fresh replay, 52 pgTAP assertions, hosted ACL verification, two Codex Security diff scans, migration alignment, and final dry-run all pass. The seven remaining lint errors are recorded analyzer limitations with runtime counterevidence, not untriaged failures.
 - Immediate next step: resume the repository audit at authentication, logout/account deletion, and WinAI entitlement enforcement. These are higher priority than CI automation because automating deployment does not make an insecure application production-ready.
 - Automation sequence: after auth/entitlement closure, implement a pull-request database verification workflow and a separate manually approved production deployment workflow; keep EAS limited to public runtime configuration and Sentry/build secrets that cannot grant database administration.
+
+## 2026-08-24 - Auth Session Resilience Post-Completion Plan
+
+- Outcome: `BUNDLE-60` completed locally; logout false-success and malformed callback crash findings are closed with focused fault-injection/hostile-input tests and a zero-finding Codex Security diff scan.
+- Immediate next step: correct the two full-suite tests that refer to `20260727190000_research_season_transfer_scope.sql` and `20260727193000_player_rank_facts_typed_metrics.sql`; the actual tracked migrations are `20260727192639` and `20260727193658`.
+- Auth boundary after the test checkpoint: select a real production HTTPS domain, implement Apple Universal Links and Android App Links, align Supabase Auth redirect allowlists/email templates, and verify confirmation/recovery on physical devices. Do not mark the custom-scheme finding closed before that evidence exists.
+- Security sequence after verified links: make WinAI entitlements server-authoritative and bound the dashboard RPC, then add GitHub Actions database verification and a manually approved production deployment job. EAS must never receive database-owner, database-password, service-role, or Supabase access-token credentials.

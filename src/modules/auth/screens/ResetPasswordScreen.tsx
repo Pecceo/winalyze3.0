@@ -36,6 +36,7 @@ export function ResetPasswordScreen(): React.JSX.Element {
   const [sessionLoading, setSessionLoading] = useState(true);
   const [success, setSuccess] = useState(false);
   const [url, setUrl] = useState<string | null>(null);
+  const [urlResolved, setUrlResolved] = useState(false);
   const handledRef = useRef(false);
 
   const form = useForm(
@@ -69,14 +70,19 @@ export function ResetPasswordScreen(): React.JSX.Element {
         const initial = await Linking.getInitialURL();
         if (active) {
           setUrl(initial);
+          setUrlResolved(true);
         }
       } catch {
         if (active) {
           setUrl(null);
+          setUrlResolved(true);
         }
       }
     })();
-    const sub = Linking.addEventListener('url', (event) => setUrl(event.url));
+    const sub = Linking.addEventListener('url', (event) => {
+      setUrl(event.url);
+      setUrlResolved(true);
+    });
     return () => {
       active = false;
       sub.remove();
@@ -84,8 +90,10 @@ export function ResetPasswordScreen(): React.JSX.Element {
   }, []);
 
   useEffect(() => {
-    if (handledRef.current) return;
-    const tokens = parseAuthTokens(params as Record<string, string | string[] | undefined>, url);
+    if (handledRef.current || !urlResolved) return;
+    const tokens = parseAuthTokens(params as Record<string, string | string[] | undefined>, url, {
+      expectedPath: 'auth/reset-password',
+    });
     if (!tokens.accessToken || !tokens.refreshToken) {
       setSessionError(COPY.resetInvalidLink);
       setSessionLoading(false);
@@ -106,7 +114,7 @@ export function ResetPasswordScreen(): React.JSX.Element {
         setSessionLoading(false);
       }
     })();
-  }, [params, url]);
+  }, [params, url, urlResolved]);
 
   async function handleReset(values: Record<string, string>) {
     try {

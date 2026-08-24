@@ -16,6 +16,8 @@ const mockSignOut = jest.fn();
 const mockMaybeSingle = jest.fn();
 const mockUnsubscribe = jest.fn();
 const mockBootstrapEnv = jest.fn();
+const mockGetSupabaseAuthStorageKeys = jest.fn();
+const mockPurgeAuthStorageKeys = jest.fn();
 const fetchMock = jest.fn();
 
 jest.mock('expo-auth-session', () => ({
@@ -36,8 +38,13 @@ jest.mock('@/core/config/env', () => ({
 
 jest.mock('@/core/logger/logger', () => ({
   logger: {
+    error: jest.fn(),
     warn: jest.fn(),
   },
+}));
+
+jest.mock('../storage', () => ({
+  purgeAuthStorageKeys: (...args: unknown[]) => mockPurgeAuthStorageKeys(...args),
 }));
 
 jest.mock('../biometrics', () => ({
@@ -54,6 +61,7 @@ jest.mock('../biometrics', () => ({
 }));
 
 jest.mock('@/core/supabase', () => ({
+  getSupabaseAuthStorageKeys: () => mockGetSupabaseAuthStorageKeys(),
   getSupabaseClient: () => ({
     auth: {
       getSession: (...args: unknown[]) => mockGetSession(...args),
@@ -111,6 +119,8 @@ describe('SupabaseAuthProvider account updates', () => {
     mockMaybeSingle.mockReset();
     mockUnsubscribe.mockReset();
     mockBootstrapEnv.mockReset();
+    mockGetSupabaseAuthStorageKeys.mockReset();
+    mockPurgeAuthStorageKeys.mockReset();
     fetchMock.mockReset();
 
     global.fetch = fetchMock as unknown as typeof fetch;
@@ -163,6 +173,12 @@ describe('SupabaseAuthProvider account updates', () => {
       error: null,
     });
     mockSignOut.mockResolvedValue({ error: null });
+    mockGetSupabaseAuthStorageKeys.mockReturnValue([
+      'sb-example-auth-token',
+      'sb-example-auth-token-code-verifier',
+      'sb-example-auth-token-user',
+    ]);
+    mockPurgeAuthStorageKeys.mockResolvedValue(undefined);
     mockBootstrapEnv.mockReturnValue({
       EXPO_PUBLIC_SUPABASE_URL: 'https://example.supabase.co',
       EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'publishable-key',
@@ -261,5 +277,73 @@ describe('SupabaseAuthProvider account updates', () => {
     } finally {
       jest.useRealTimers();
     }
+  });
+
+  it('purges local credentials and rejects when remote sign-out returns an error', async () => {
+    mockSignOut.mockResolvedValueOnce({ error: new Error('network sign-out failed') });
+    const { getByTestId } = render(
+      <SupabaseAuthProvider>
+        <Harness />
+      </SupabaseAuthProvider>,
+    );
+    await waitFor(() => expect(getByTestId('provider-state').props.children).toBe('ready'));
+
+    let signOutError: unknown;
+    await act(async () => {
+      try {
+        await latestAuth?.signOut();
+      } catch (error) {
+        signOutError = error;
+      }
+    });
+
+    expect(signOutError).toEqual(expect.objectContaining({ message: 'network sign-out failed' }));
+    expect(mockPurgeAuthStorageKeys).toHaveBeenCalledWith([
+      'sb-example-auth-token',
+      'sb-example-auth-token-code-verifier',
+      'sb-example-auth-token-user',
+    ]);
+    expect(latestAuth?.session).toBeNull();
+  });
+
+  it('rejects logout when verified local credential purge fails', async () => {
+    mockPurgeAuthStorageKeys.mockRejectedValueOnce(new Error('auth:local_session_purge_failed'));
+    const { getByTestId } = render(
+      <SupabaseAuthProvider>
+        <Harness />
+      </SupabaseAuthProvider>,
+    );
+    await waitFor(() => expect(getByTestId('provider-state').props.children).toBe('ready'));
+
+    let signOutError: unknown;
+    await act(async () => {
+      try {
+        await latestAuth?.signOut();
+      } catch (error) {
+        signOutError = error;
+      }
+    });
+
+    expect(signOutError).toEqual(
+      expect.objectContaining({ message: 'auth:local_session_purge_failed' }),
+    );
+    expect(latestAuth?.session).toBeNull();
+  });
+
+  it('resolves logout only after local credential purge succeeds', async () => {
+    const { getByTestId } = render(
+      <SupabaseAuthProvider>
+        <Harness />
+      </SupabaseAuthProvider>,
+    );
+    await waitFor(() => expect(getByTestId('provider-state').props.children).toBe('ready'));
+
+    await act(async () => {
+      await expect(latestAuth?.signOut()).resolves.toBeUndefined();
+    });
+
+    expect(mockSignOut).toHaveBeenCalledTimes(1);
+    expect(mockPurgeAuthStorageKeys).toHaveBeenCalledTimes(1);
+    expect(latestAuth?.session).toBeNull();
   });
 });

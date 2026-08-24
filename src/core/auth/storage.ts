@@ -10,6 +10,7 @@ import { runBestEffort, withBestEffortFallback } from '@/core/utils/bestEffort';
 const PREFIX = 'winalyze.auth.';
 const VALID_SECURE_STORE_KEY = /^[A-Za-z0-9._-]+$/;
 const SECURE_STORE_CHUNK_SIZE = 1800;
+const MAX_SECURE_STORE_CHUNKS = 64;
 const CHUNK_MANIFEST_SUFFIX = '.chunks';
 const CHUNK_KEY_SUFFIX = '.chunk.';
 
@@ -48,7 +49,13 @@ async function readChunkManifest(storageKey: string): Promise<ChunkManifest | nu
   try {
     const parsed = JSON.parse(raw) as Partial<ChunkManifest>;
     const count = parsed.count;
-    if (parsed.version !== 1 || count === undefined || !Number.isInteger(count) || count < 1) {
+    if (
+      parsed.version !== 1 ||
+      count === undefined ||
+      !Number.isInteger(count) ||
+      count < 1 ||
+      count > MAX_SECURE_STORE_CHUNKS
+    ) {
       return null;
     }
     return { version: 1, count };
@@ -110,6 +117,9 @@ export const SecureAuthStorage = {
         }
 
         const chunks = splitIntoChunks(value);
+        if (chunks.length > MAX_SECURE_STORE_CHUNKS) {
+          throw new Error('auth:storage_value_too_large');
+        }
         await SecureStore.deleteItemAsync(storageKey);
         await Promise.all(
           chunks.map((chunk, index) =>
@@ -132,17 +142,59 @@ export const SecureAuthStorage = {
     );
   },
   removeItem: async (key: string) => {
-    await runBestEffort(
-      async () => {
-        const storageKey = toSecureStoreKey(key);
-        await deleteChunkedValue(storageKey);
-        await SecureStore.deleteItemAsync(storageKey);
-      },
-      (error) => {
-        logger.warn('auth.storage.delete_failed', { error, key });
-      },
-    );
+    try {
+      const storageKey = toSecureStoreKey(key);
+      await deleteChunkedValue(storageKey);
+      await SecureStore.deleteItemAsync(storageKey);
+    } catch (error) {
+      logger.warn('auth.storage.delete_failed', { error, key });
+      throw error;
+    }
   },
 };
+
+function createPurgeError(cause?: unknown): Error {
+  const error = new Error('auth:local_session_purge_failed') as Error & { cause?: unknown };
+  error.cause = cause;
+  return error;
+}
+
+async function exhaustivelyPurgeKey(key: string): Promise<void> {
+  const storageKey = toSecureStoreKey(key);
+  const keys = [
+    storageKey,
+    getChunkManifestKey(storageKey),
+    ...Array.from({ length: MAX_SECURE_STORE_CHUNKS }, (_, index) =>
+      getChunkKey(storageKey, index),
+    ),
+  ];
+
+  await Promise.allSettled(keys.map((candidate) => SecureStore.deleteItemAsync(candidate)));
+
+  let remaining: Array<string | null>;
+  try {
+    remaining = await Promise.all(keys.map((candidate) => SecureStore.getItemAsync(candidate)));
+  } catch (error) {
+    throw createPurgeError(error);
+  }
+
+  if (remaining.some((value) => value !== null)) {
+    throw createPurgeError();
+  }
+}
+
+export async function purgeAuthStorageKeys(keys: readonly string[]): Promise<void> {
+  try {
+    for (const key of [...new Set(keys)]) {
+      await exhaustivelyPurgeKey(key);
+    }
+  } catch (error) {
+    logger.error('auth.storage.purge_failed', { error });
+    if (error instanceof Error && error.message === 'auth:local_session_purge_failed') {
+      throw error;
+    }
+    throw createPurgeError(error);
+  }
+}
 
 export type AsyncStorageLike = typeof SecureAuthStorage;

@@ -1006,3 +1006,15 @@
   - Hosted lint remains at the seven dynamically disproven temp-table diagnostics; history is 96/96 and final dry-run is empty.
 - Recovery: pre-change ACL capture hash `f8281279068c03cc6d57d8164db0810541db9563a5cbb20e89adedbcbdd4ba13`; explicit rollback SQL hash `16d92f538904cab0e14fa02448d46feeb02b2a1719ed300d7b5bd44b8853f1c1`.
 - Residual: continue the original audit's authentication, account-deletion, and WinAI entitlement boundaries before introducing automated production database deployment.
+
+## 2026-08-24 - BUNDLE-60 Auth Session Resilience
+
+- Status: completed locally.
+- Key changes: made SecureStore deletion failures observable; added bounded exhaustive deletion and read-back verification for the Supabase session, PKCE verifier, split-user key, manifests, and chunks; made logout surface remote or local-cleanup failure; bounded and hardened callback decoding; added deterministic invalid-link screen states.
+- Validation:
+  - Focused Jest passed 5 suites and 27/27 tests.
+  - Changed-file ESLint, Prettier, and root TypeScript checks passed.
+  - Full Jest passed 426 suites / 1865 tests; two unrelated suites failed on obsolete migration filenames and are scheduled for the next isolated repair.
+  - Codex Security diff scan `55707cd3-330b-4ed1-90c7-a2ef6b04ca58` completed with 12/12 changed source/test files reviewed and zero findings. TAC advisory status was unavailable because its connector was not linked.
+- Closed findings: logout false success `csf_7eb6b6ce802d0fb5a14af927` and malformed callback crash `csf_bea0117b5b4fedcc7eb275c0`.
+- Residual: `winalyze://` remains a claimable custom scheme, not a verified origin. A real HTTPS domain, association files, hosted Supabase Auth configuration, and device tests are required before closing that separate finding.

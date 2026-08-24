@@ -43,10 +43,21 @@
 - Anonymous PostgREST probes now reject the calibration, settlement, and settlement-sync RPCs with HTTP 401 / PostgreSQL `42501`; the generic upsert helper is absent from the callable schema cache for the anonymous role (HTTP 404 / `PGRST202`).
 - Codex Security diff scan `82d9c9e0-0c3c-407e-86fd-8824baf2752c` completed with full changed-source coverage and zero findings.
 
+## Auth session resilience
+
+- Resolved locally on 2026-08-24 through `BUNDLE-60`: logout now propagates Supabase sign-out errors, always attempts a verified purge of the configured session, PKCE-verifier, and split-user SecureStore keys, and rejects if reusable bounded local storage remains.
+- SecureStore deletion failures are no longer swallowed. The explicit purge removes and reads back the main key, chunk manifest, and all 64 supported chunk slots for every configured Supabase Auth key.
+- Confirmation and password-recovery callback parsing is now non-throwing and bounded for malformed percent encoding, URL length, part count, key/value length, protocol, and expected raw callback path. Both screens wait for initial URL resolution and keep invalid input in the error state without installing a session.
+- Focused auth/client tests pass 27/27; changed-file ESLint, formatting, and root TypeScript checks pass. The full Jest run reached 426 passing suites / 1865 passing tests and exposed two unrelated test files that reference valid migrations by obsolete timestamps; those references are the next isolated repair.
+- Codex Security diff scan `55707cd3-330b-4ed1-90c7-a2ef6b04ca58` completed with all 12 changed source/test files reviewed and zero findings.
+- Closed by this bundle: `csf_7eb6b6ce802d0fb5a14af927` (logout false success) and `csf_bea0117b5b4fedcc7eb275c0` (malformed percent-encoding crash).
+- Still open: the claimable `winalyze://` scheme is not a verified origin. Closing that finding requires a real production HTTPS domain, Apple/Android association files, and matching hosted Supabase Auth redirect/template configuration plus device smoke tests.
+
 ## Current remediation bundle
 
 - Completed: `BUNDLE-56 Prediction Pipeline Access Hardening`.
 - Completed: `BUNDLE-57 Supabase Production Baseline`.
 - Completed: `BUNDLE-58 Database Function Contract Validation`.
 - Completed: `BUNDLE-59 Mutable Internal RPC Execute Hardening`.
-- Next recommended security bundle: continue the outstanding authentication/entitlement findings before enabling production database deployment automation.
+- Completed: `BUNDLE-60 Auth Session Resilience`.
+- Next checkpoint: repair the two obsolete migration-filename test references, then continue the verified-link and WinAI entitlement findings before enabling production database deployment automation.

@@ -53,6 +53,12 @@
 - Closed by this bundle: `csf_7eb6b6ce802d0fb5a14af927` (logout false success) and `csf_bea0117b5b4fedcc7eb275c0` (malformed percent-encoding crash).
 - Still open: the claimable `winalyze://` scheme is not a verified origin. Closing that finding requires a real production HTTPS domain, Apple/Android association files, and matching hosted Supabase Auth redirect/template configuration plus device smoke tests.
 
+## Migration-baseline test reference repair
+
+- Resolved locally on 2026-08-24: two static SQL-contract tests still opened pre-baseline migration timestamps that do not exist in the active chain.
+- Both tests now extract the relevant `search_research_players` and `get_player_rank_facts` definitions from the supported production baseline `20260822165712`, so they validate the source replayed by a fresh database rather than an obsolete path or archived historical SQL.
+- Focused result: 2 suites / 19 tests pass. Full Jest result: 428 suites / 1867 tests pass, with only the repository's one intentional skipped suite/test; all three snapshots pass.
+
 ## Current remediation bundle
 
 - Completed: `BUNDLE-56 Prediction Pipeline Access Hardening`.
@@ -60,4 +66,5 @@
 - Completed: `BUNDLE-58 Database Function Contract Validation`.
 - Completed: `BUNDLE-59 Mutable Internal RPC Execute Hardening`.
 - Completed: `BUNDLE-60 Auth Session Resilience`.
-- Next checkpoint: repair the two obsolete migration-filename test references, then continue the verified-link and WinAI entitlement findings before enabling production database deployment automation.
+- Completed: production-baseline static test-reference repair; the full Jest suite is green apart from one intentional skip.
+- Next recommended security bundle: continue the verified-link and WinAI entitlement findings before enabling production database deployment automation.

@@ -254,10 +254,16 @@ describe('searchResearchPlayers', () => {
 
 describe('research transfer-scope migration', () => {
   it('aggregates season totals and carries historical player teams', () => {
-    const sql = readFileSync(
-      join(process.cwd(), 'supabase/migrations/20260727190000_research_season_transfer_scope.sql'),
+    const baseline = readFileSync(
+      join(process.cwd(), 'supabase/migrations/20260822165712_production_schema_baseline.sql'),
       'utf8',
     );
+    const start = baseline.indexOf('CREATE OR REPLACE FUNCTION "public"."search_research_players"');
+    const end = baseline.indexOf('\n\nALTER FUNCTION "public"."search_research_players"', start);
+
+    expect(start).toBeGreaterThanOrEqual(0);
+    expect(end).toBeGreaterThan(start);
+    const sql = baseline.slice(start, end);
 
     expect(sql).toContain('sum(pgs.matches_played)');
     expect(sql).toContain('sum(pgs.total_shots_on_target)');

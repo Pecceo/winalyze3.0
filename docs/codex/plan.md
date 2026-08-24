@@ -563,3 +563,9 @@
 - Immediate next step: correct the two full-suite tests that refer to `20260727190000_research_season_transfer_scope.sql` and `20260727193000_player_rank_facts_typed_metrics.sql`; the actual tracked migrations are `20260727192639` and `20260727193658`.
 - Auth boundary after the test checkpoint: select a real production HTTPS domain, implement Apple Universal Links and Android App Links, align Supabase Auth redirect allowlists/email templates, and verify confirmation/recovery on physical devices. Do not mark the custom-scheme finding closed before that evidence exists.
 - Security sequence after verified links: make WinAI entitlements server-authoritative and bound the dashboard RPC, then add GitHub Actions database verification and a manually approved production deployment job. EAS must never receive database-owner, database-password, service-role, or Supabase access-token credentials.
+
+## 2026-08-24 - Production Baseline Static-Test Repair Post-Completion Plan
+
+- Outcome: the two obsolete migration-path failures are repaired against the supported `20260822165712` baseline, and full Jest is green at 428 passing suites / 1867 passing tests with one intentional skip.
+- Immediate next step: design the verified HTTPS callback boundary. This requires an actual production domain decision and access to publish Apple/Android association documents and update hosted Supabase Auth redirect/template settings; repository-only changes cannot honestly close it.
+- Parallel security priority after the domain decision: enforce WinAI entitlements at the server boundary and add explicit pagination/limits to the dashboard RPC before CI is allowed to deploy automatically to production.

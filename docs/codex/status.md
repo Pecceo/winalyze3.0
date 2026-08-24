@@ -1018,3 +1018,11 @@
   - Codex Security diff scan `55707cd3-330b-4ed1-90c7-a2ef6b04ca58` completed with 12/12 changed source/test files reviewed and zero findings. TAC advisory status was unavailable because its connector was not linked.
 - Closed findings: logout false success `csf_7eb6b6ce802d0fb5a14af927` and malformed callback crash `csf_bea0117b5b4fedcc7eb275c0`.
 - Residual: `winalyze://` remains a claimable custom scheme, not a verified origin. A real HTTPS domain, association files, hosted Supabase Auth configuration, and device tests are required before closing that separate finding.
+
+## 2026-08-24 - Production Baseline Static-Test Reference Repair
+
+- Status: completed locally.
+- Root cause: two tests referenced nonexistent pre-reconciliation timestamps. Pointing them at the active files first exposed that those files are intentionally no-op history markers, so simply renaming the path would have produced a misleading test.
+- Fix: both tests now isolate and assert the relevant function definition inside supported schema baseline `20260822165712`; the player-rank test also verifies the baseline's current quoted function grant.
+- Validation: focused Jest passed 2 suites / 19 tests; focused Prettier and ESLint passed; full Jest passed 428 suites / 1867 tests with one intentional skip and 3/3 snapshots.
+- Residual: no runtime or database migration changed. Continue with the verified-link and entitlement security boundaries.

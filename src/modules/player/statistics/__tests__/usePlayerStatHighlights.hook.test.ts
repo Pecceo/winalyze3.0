@@ -125,10 +125,16 @@ describe('usePlayerStatHighlights', () => {
 
 describe('player rank facts typed-metric migration', () => {
   it('filters the selected season before expanding typed metric columns', () => {
-    const sql = readFileSync(
-      join(process.cwd(), 'supabase/migrations/20260727193000_player_rank_facts_typed_metrics.sql'),
+    const baseline = readFileSync(
+      join(process.cwd(), 'supabase/migrations/20260822165712_production_schema_baseline.sql'),
       'utf8',
     );
+    const start = baseline.indexOf('CREATE OR REPLACE FUNCTION "public"."get_player_rank_facts"');
+    const end = baseline.indexOf('\n\nALTER FUNCTION "public"."get_player_rank_facts"', start);
+
+    expect(start).toBeGreaterThanOrEqual(0);
+    expect(end).toBeGreaterThan(start);
+    const sql = baseline.slice(start, end);
 
     expect(sql).toContain('cross join lateral');
     expect(sql).toContain('stats.league_id = $1');
@@ -137,6 +143,6 @@ describe('player rank facts typed-metric migration', () => {
     expect(sql).not.toContain('metric_scope');
     expect(sql).toContain("('passes_avg', stats.passes_avg");
     expect(sql).toContain("('passes_per90', stats.passes_per90");
-    expect(sql).toContain('grant execute on function public.get_player_rank_facts');
+    expect(baseline).toContain('GRANT ALL ON FUNCTION "public"."get_player_rank_facts"');
   });
 });

@@ -20,10 +20,6 @@ const mockGetSupabaseAuthStorageKeys = jest.fn();
 const mockPurgeAuthStorageKeys = jest.fn();
 const fetchMock = jest.fn();
 
-jest.mock('expo-auth-session', () => ({
-  makeRedirectUri: ({ path }: { path?: string }) => `winalyze://${path ?? ''}`,
-}));
-
 jest.mock('@/core/i18n', () => ({
   setLocale: (...args: unknown[]) => mockSetLocale(...args),
 }));
@@ -214,12 +210,12 @@ describe('SupabaseAuthProvider account updates', () => {
     expect(mockUpdateUser).toHaveBeenNthCalledWith(
       2,
       { email: 'new@example.com' },
-      { emailRedirectTo: 'winalyze://auth/confirm' },
+      { emailRedirectTo: 'https://winalyze.it/auth/confirm' },
     );
     expect(mockResend).toHaveBeenCalledWith({
       type: 'email_change',
       email: 'new@example.com',
-      options: { emailRedirectTo: 'winalyze://auth/confirm' },
+      options: { emailRedirectTo: 'https://winalyze.it/auth/confirm' },
     });
     expect(mockGetUser).toHaveBeenCalledTimes(1);
   });

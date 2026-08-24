@@ -30,7 +30,7 @@ jest.mock('../services/countries', () => ({
 }));
 
 jest.mock('../services/redirects', () => ({
-  getAuthRedirectUrl: () => 'winalyze://auth/confirm',
+  getAuthRedirectUrl: () => 'https://winalyze.it/auth/confirm',
 }));
 
 jest.mock('../components/BirthDatePickerDialog', () => ({
@@ -105,7 +105,7 @@ describe('RegisterScreen', () => {
 
     expect(email).toBe('user@example.com');
     expect(password).toBe('Password123');
-    expect(redirectTo).toBe('winalyze://auth/confirm');
+    expect(redirectTo).toBe('https://winalyze.it/auth/confirm');
     expect(meta).toMatchObject({
       birth_date: '1990-02-01',
       country_id: 1,

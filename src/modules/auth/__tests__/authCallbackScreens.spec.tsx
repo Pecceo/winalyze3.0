@@ -4,30 +4,16 @@ import React from 'react';
 import { ConfirmEmailScreen } from '../screens/ConfirmEmailScreen';
 import { ResetPasswordScreen } from '../screens/ResetPasswordScreen';
 
-const mockGetInitialURL = jest.fn();
-const mockRemoveUrlListener = jest.fn();
-const mockSetRecoverySession = jest.fn();
+const mockUseLinkingURL = jest.fn();
+const mockExchangeAuthCallbackCode = jest.fn();
 
-jest.mock('expo-router', () => ({
-  useLocalSearchParams: () => ({}),
-  useRouter: () => ({ replace: jest.fn() }),
+jest.mock('expo-linking', () => ({
+  useLinkingURL: () => mockUseLinkingURL(),
 }));
 
-jest.mock('react-native', () => {
-  const actual = jest.requireActual('react-native');
-  const descriptors = Object.getOwnPropertyDescriptors(actual);
-  descriptors.Linking = {
-    configurable: true,
-    enumerable: true,
-    value: {
-      ...actual.Linking,
-      addEventListener: jest.fn(() => ({ remove: mockRemoveUrlListener })),
-      getInitialURL: (...args: unknown[]) => mockGetInitialURL(...args),
-    },
-    writable: true,
-  };
-  return Object.defineProperties({}, descriptors);
-});
+jest.mock('expo-router', () => ({
+  useRouter: () => ({ replace: jest.fn() }),
+}));
 
 jest.mock('@/core/auth/useAuth', () => ({
   useAuth: () => ({ updatePassword: jest.fn() }),
@@ -85,36 +71,54 @@ jest.mock('../i18n/register', () => ({
   ta: (_key: string, fallback?: string) => fallback ?? _key,
 }));
 
-jest.mock('../services/recovery', () => ({
-  setRecoverySession: (...args: unknown[]) => mockSetRecoverySession(...args),
+jest.mock('../services/authCallback', () => ({
+  exchangeAuthCallbackCode: (...args: unknown[]) => mockExchangeAuthCallbackCode(...args),
 }));
 
 describe('auth callback screens', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    mockGetInitialURL.mockResolvedValue(null);
-    mockSetRecoverySession.mockResolvedValue(undefined);
+    mockUseLinkingURL.mockReturnValue(null);
+    mockExchangeAuthCallbackCode.mockResolvedValue(undefined);
   });
 
-  it('keeps malformed confirmation links in the invalid-link state', async () => {
-    mockGetInitialURL.mockResolvedValue(
-      'winalyze://auth/confirm#access_token=%E0%A4%A&refresh_token=refresh',
+  it('exchanges an exact HTTPS confirmation callback as PKCE', async () => {
+    mockUseLinkingURL.mockReturnValue('https://winalyze.it/auth/confirm?code=confirmation-code');
+
+    const { getByTestId } = render(<ConfirmEmailScreen />);
+
+    await waitFor(() => expect(getByTestId('screen.auth.confirm.success')).toBeTruthy());
+    expect(mockExchangeAuthCallbackCode).toHaveBeenCalledWith('confirmation-code', 'confirmation');
+  });
+
+  it('exchanges an exact HTTPS password-recovery callback as PKCE', async () => {
+    mockUseLinkingURL.mockReturnValue('https://winalyze.it/auth/reset-password?code=recovery-code');
+
+    const { getByTestId } = render(<ResetPasswordScreen />);
+
+    await waitFor(() => expect(getByTestId('screen.auth.resetPassword')).toBeTruthy());
+    expect(mockExchangeAuthCallbackCode).toHaveBeenCalledWith('recovery-code', 'recovery');
+  });
+
+  it('rejects a claimable custom-scheme confirmation callback carrying bearer tokens', async () => {
+    mockUseLinkingURL.mockReturnValue(
+      'winalyze://auth/confirm#access_token=access&refresh_token=refresh',
     );
 
     const { getByTestId } = render(<ConfirmEmailScreen />);
 
     await waitFor(() => expect(getByTestId('screen.auth.confirm.error')).toBeTruthy());
-    expect(mockSetRecoverySession).not.toHaveBeenCalled();
+    expect(mockExchangeAuthCallbackCode).not.toHaveBeenCalled();
   });
 
-  it('keeps malformed recovery links in the invalid-link state', async () => {
-    mockGetInitialURL.mockResolvedValue(
-      'winalyze://auth/reset-password#access_token=%E0%A4%A&refresh_token=refresh&type=recovery',
+  it('rejects a password-recovery callback from an unverified host', async () => {
+    mockUseLinkingURL.mockReturnValue(
+      'https://winalyze.it.evil.example/auth/reset-password?code=recovery-code',
     );
 
     const { getByTestId } = render(<ResetPasswordScreen />);
 
     await waitFor(() => expect(getByTestId('screen.auth.resetPassword.error')).toBeTruthy());
-    expect(mockSetRecoverySession).not.toHaveBeenCalled();
+    expect(mockExchangeAuthCallbackCode).not.toHaveBeenCalled();
   });
 });

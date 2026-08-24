@@ -13,6 +13,7 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.winalyze.app",
+      "associatedDomains": ["applinks:winalyze.it"],
       "infoPlist": {
         "NSFaceIDUsageDescription": "Consenti l'uso di Face ID per accedere piu rapidamente.",
         "ITSAppUsesNonExemptEncryption": false
@@ -34,6 +35,32 @@
         "android.permission.WRITE_EXTERNAL_STORAGE"
       ],
       "package": "com.winalyze.app",
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "winalyze.it",
+              "path": "/auth/confirm"
+            }
+          ],
+          "category": ["BROWSABLE", "DEFAULT"]
+        },
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "winalyze.it",
+              "path": "/auth/reset-password"
+            }
+          ],
+          "category": ["BROWSABLE", "DEFAULT"]
+        }
+      ],
       "runtimeVersion": "1.0.1"
     },
     "web": {

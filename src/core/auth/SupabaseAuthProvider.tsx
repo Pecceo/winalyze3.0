@@ -3,7 +3,6 @@
 // Responsabilità: Gestire sessione, profilo e API auth per l'app.
 
 import type { Session, User as SupabaseUser } from '@supabase/supabase-js';
-import { makeRedirectUri } from 'expo-auth-session';
 import React, {
   createContext,
   useCallback,
@@ -15,6 +14,7 @@ import React, {
 } from 'react';
 
 import { setAnalyticsSession } from '@/core/analytics/context';
+import { getAuthRedirectUrl } from '@/core/auth/links';
 import { bootstrapEnv } from '@/core/config/env';
 import { setLocale, type Locale } from '@/core/i18n';
 import { logger } from '@/core/logger/logger';
@@ -174,11 +174,6 @@ function normalizeLocale(value?: string | null): Locale | null {
     return value;
   }
   return null;
-}
-
-function getAuthEmailRedirectUrl(path: string): string {
-  const normalized = path.replace(/^\//, '');
-  return makeRedirectUri({ path: normalized });
 }
 
 function mapUser(authUser: SupabaseUser | null, profile: ProfileRow | null): User {
@@ -662,7 +657,7 @@ export function SupabaseAuthProvider({ children }: { children: React.ReactNode }
       updateEmail: async (email: string) => {
         if (!supabase) return;
         await ensureSessionForSensitiveUpdate();
-        const redirectTo = getAuthEmailRedirectUrl('auth/confirm');
+        const redirectTo = getAuthRedirectUrl('auth/confirm');
         const normalizedEmail = email.trim().toLowerCase();
         const { data, error } = await supabase.auth.updateUser(
           { email: normalizedEmail },

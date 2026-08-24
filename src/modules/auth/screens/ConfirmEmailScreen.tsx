@@ -1,9 +1,10 @@
 // File: src/modules/auth/screens/ConfirmEmailScreen.tsx
 // Descrizione: Screen conferma email con deep link.
 
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLinkingURL } from 'expo-linking';
+import { useRouter } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Linking, Platform, ScrollView } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 
 import { Text, useAppTheme } from '@/core/theme';
 
@@ -12,67 +13,34 @@ import { AuthPrimaryButton } from '../components/AuthPrimaryButton';
 import { AuthShell } from '../components/AuthShell';
 import { COPY } from '../constants/copy';
 import { registerAuthI18n } from '../i18n/register';
-import { setRecoverySession } from '../services/recovery';
-import { parseAuthTokens } from '../utils/parseAuthTokens';
+import { exchangeAuthCallbackCode } from '../services/authCallback';
+import { parseAuthCallbackCode } from '../utils/parseAuthCallbackCode';
 
 export function ConfirmEmailScreen(): React.JSX.Element {
   registerAuthI18n();
   const router = useRouter();
+  const url = useLinkingURL();
   const theme = useAppTheme();
   const styles = createStyles(theme);
-  const params = useLocalSearchParams();
-
-  const [url, setUrl] = useState<string | null>(null);
-  const [urlResolved, setUrlResolved] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
   const handledRef = useRef(false);
 
   useEffect(() => {
-    let active = true;
-    void (async () => {
-      try {
-        const initial = await Linking.getInitialURL();
-        if (active) {
-          setUrl(initial);
-          setUrlResolved(true);
-        }
-      } catch {
-        if (active) {
-          setUrl(null);
-          setUrlResolved(true);
-        }
-      }
-    })();
-    const sub = Linking.addEventListener('url', (event) => {
-      setUrl(event.url);
-      setUrlResolved(true);
-    });
-    return () => {
-      active = false;
-      sub.remove();
-    };
-  }, []);
-
-  useEffect(() => {
-    if (handledRef.current || !urlResolved) return;
-    const tokens = parseAuthTokens(params as Record<string, string | string[] | undefined>, url, {
-      expectedPath: 'auth/confirm',
-    });
-    if (!tokens.accessToken || !tokens.refreshToken) {
+    if (handledRef.current) return;
+    const code = parseAuthCallbackCode(url, 'auth/confirm');
+    if (!code) {
       setLoading(false);
       setError(COPY.confirmInvalidLink);
       return;
     }
     handledRef.current = true;
     setLoading(true);
+    setError(null);
     void (async () => {
       try {
-        await setRecoverySession({
-          accessToken: tokens.accessToken,
-          refreshToken: tokens.refreshToken,
-        });
+        await exchangeAuthCallbackCode(code, 'confirmation');
         setSuccess(true);
       } catch {
         setError(COPY.confirmInvalidLink);
@@ -80,7 +48,7 @@ export function ConfirmEmailScreen(): React.JSX.Element {
         setLoading(false);
       }
     })();
-  }, [params, url, urlResolved]);
+  }, [url]);
 
   if (loading) {
     return (

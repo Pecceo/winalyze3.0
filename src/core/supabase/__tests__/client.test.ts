@@ -83,6 +83,7 @@ describe('supabase client bootstrap', () => {
         auth: expect.objectContaining({
           autoRefreshToken: false,
           detectSessionInUrl: false,
+          flowType: 'pkce',
           lock: processLockMock,
           persistSession: true,
           storageKey: 'sb-winalyze-auth-token',

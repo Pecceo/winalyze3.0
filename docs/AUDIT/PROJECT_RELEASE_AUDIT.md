@@ -35,9 +35,18 @@
 - Codex Security diff scan `eeaf4c9f-c3bd-4b7b-8864-017d3cd19612` completed with full changed-source coverage and zero findings. Direct `anon` role probes confirmed the repaired mutable RPCs remain blocked by invoker-rights table/function boundaries.
 - Residual hardening: three mutable legacy RPCs still carry inherited `PUBLIC`/`anon`/`authenticated` EXECUTE grants even though their current invoker-rights dependencies deny client execution. Remove those unnecessary grants in a separate caller-validated ACL bundle to prevent future privilege drift.
 
+## Mutable internal RPC execute hardening
+
+- Resolved on 2026-08-24 through `BUNDLE-59`: the caller inventory expanded the three known RPCs to 35 explicit internal mutable routine signatures with inherited client EXECUTE.
+- No application, Edge Function, script, SQL-function, or hosted cron caller requires a client role for any target. Four targets are trigger functions; all four trigger bindings remain active independently of direct function EXECUTE.
+- Hosted state now has zero EXECUTE grants for `PUBLIC`, `anon`, or `authenticated` across all 35 targets, while `service_role` and `postgres` retain 35/35 and every function remains SECURITY INVOKER.
+- Anonymous PostgREST probes now reject the calibration, settlement, and settlement-sync RPCs with HTTP 401 / PostgreSQL `42501`; the generic upsert helper is absent from the callable schema cache for the anonymous role (HTTP 404 / `PGRST202`).
+- Codex Security diff scan `82d9c9e0-0c3c-407e-86fd-8824baf2752c` completed with full changed-source coverage and zero findings.
+
 ## Current remediation bundle
 
 - Completed: `BUNDLE-56 Prediction Pipeline Access Hardening`.
 - Completed: `BUNDLE-57 Supabase Production Baseline`.
 - Completed: `BUNDLE-58 Database Function Contract Validation`.
-- Next recommended security bundle: validate callers and revoke client EXECUTE from internal mutable RPCs, then continue the outstanding authentication/entitlement findings before enabling production database deployment automation.
+- Completed: `BUNDLE-59 Mutable Internal RPC Execute Hardening`.
+- Next recommended security bundle: continue the outstanding authentication/entitlement findings before enabling production database deployment automation.

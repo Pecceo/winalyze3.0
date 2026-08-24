@@ -549,3 +549,10 @@
 - Security result: Codex Security found no issue in the migration diff, and direct anonymous-role probes showed that repaired mutable functions remain unable to cross current invoker-rights dependencies.
 - Immediate next step: inventory callers for `refresh_prediction_calibration_buckets`, `settle_prediction_emissions_for_fixture`, and `sync_prediction_ai_settlement_from_emissions`; then revoke inherited `PUBLIC`, `anon`, and `authenticated` EXECUTE privileges if no supported client caller exists.
 - Release sequence after RPC hardening: close authentication/entitlement findings, make PR database reset/pgTAP/lint checks deterministic, and only then add a manually approved GitHub Environment deployment job. EAS/mobile must retain only the public Supabase URL and publishable key—never the database password, connection URL, access token, or service-role key.
+
+## 2026-08-24 - Mutable Internal RPC Execute Hardening Post-Completion Plan
+
+- Outcome: `BUNDLE-59` completed and deployed; all 35 internal mutable routines now reject direct client execution while service-role/owner execution and trigger bindings remain intact.
+- Database gate status: fresh replay, 52 pgTAP assertions, hosted ACL verification, two Codex Security diff scans, migration alignment, and final dry-run all pass. The seven remaining lint errors are recorded analyzer limitations with runtime counterevidence, not untriaged failures.
+- Immediate next step: resume the repository audit at authentication, logout/account deletion, and WinAI entitlement enforcement. These are higher priority than CI automation because automating deployment does not make an insecure application production-ready.
+- Automation sequence: after auth/entitlement closure, implement a pull-request database verification workflow and a separate manually approved production deployment workflow; keep EAS limited to public runtime configuration and Sentry/build secrets that cannot grant database administration.

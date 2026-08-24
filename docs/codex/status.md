@@ -992,3 +992,17 @@
   - Hosted history is aligned at 95/95 and the final `db push --linked --dry-run` is empty.
 - Recovery: ignored rollback SQL hash `34f835e25ecc55765d9196a5dd05038d115c8324c90880e08480d8d547127f7f`; its four function definitions were successfully parsed in a rolled-back local transaction.
 - Residual: caller-validate and remove inherited client EXECUTE grants from the three mutable legacy RPCs before relying on them as a durable production boundary.
+
+## 2026-08-24 - BUNDLE-59 Mutable Internal RPC Execute Hardening
+
+- Status: completed and deployed.
+- Key changes: expanded the known three-RPC ACL debt into an explicit 35-signature inventory and revoked EXECUTE from `PUBLIC`, `anon`, and `authenticated` without changing bodies, owners, signatures, security mode, table ACLs, RLS, cron, or triggers.
+- Caller evidence: no runtime repository caller, nested SQL-function caller, or hosted cron reference requires client execution; all four targeted trigger functions remain bound.
+- Validation:
+  - Fresh local reset passed; database pgTAP passed 24/24, 20/20, and 8/8.
+  - Codex Security scan `82d9c9e0-0c3c-407e-86fd-8824baf2752c` completed with full changed-source coverage and zero findings.
+  - Hosted ACL result: client grants 0/105 possible role/signature pairs; service-role 35/35; owner 35/35; SECURITY INVOKER 35/35; trigger bindings 4/4.
+  - Anonymous REST returns HTTP 401 / `42501` for calibration refresh, fixture settlement, and settlement sync; generic upsert is not exposed to `anon` (HTTP 404 / `PGRST202`).
+  - Hosted lint remains at the seven dynamically disproven temp-table diagnostics; history is 96/96 and final dry-run is empty.
+- Recovery: pre-change ACL capture hash `f8281279068c03cc6d57d8164db0810541db9563a5cbb20e89adedbcbdd4ba13`; explicit rollback SQL hash `16d92f538904cab0e14fa02448d46feeb02b2a1719ed300d7b5bd44b8853f1c1`.
+- Residual: continue the original audit's authentication, account-deletion, and WinAI entitlement boundaries before introducing automated production database deployment.

@@ -67,6 +67,7 @@ coverage/
 .superpowers/
 .worktrees/
 supabase/.temp/
+supabase/.branches/
 InternalBytecode.js
 DATABASE AGGIORNATO AL *.txt
 

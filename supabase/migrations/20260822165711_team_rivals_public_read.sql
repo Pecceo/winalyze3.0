@@ -1,12 +1,4 @@
--- Permette al client pubblico dell'app di leggere il solo catalogo delle rivalita.
--- Scrittura e aggiornamento restano riservati ai processi privilegiati di ingestione.
-
-grant select on table public.team_rivals to anon, authenticated;
-
-alter table public.team_rivals enable row level security;
-
-create policy team_rivals_public_read
-on public.team_rivals
-for select
-to anon, authenticated
-using (true);
+-- Historical production migration marker.
+-- The resulting schema is consolidated in 20260822165712_production_schema_baseline.sql.
+-- Exact historical SQL: ../migrations_legacy/remote-production-history/20260822165711_team_rivals_public_read.sql
+-- Archived SQL SHA-256: 39ff51719bc15571607183135dd7ca8ce077c603f51fe31996048dd64beeb20f

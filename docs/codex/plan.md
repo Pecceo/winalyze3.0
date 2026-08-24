@@ -518,3 +518,19 @@
 - Open follow-ups: run Supabase DB lint and a staging RPC smoke check once a database is reachable. The local `npx supabase db lint --local` attempt was blocked because Postgres on `127.0.0.1:54322` was not running.
 - Next recommended step: apply the new migration to the active Supabase environment, then manually verify a completed league opens its last matchday and a live season opens the active multi-day round or the next future round when today falls between rounds.
 - Scope note: no UI changes were needed; the Matchday screen continues to consume the existing read model contract.
+
+## 2026-08-24 - Supabase Production Baseline Remediation Plan
+
+- Active prerequisite: `BUNDLE-57 Supabase Production Baseline`; `BUNDLE-56 Prediction Pipeline Access Hardening` remains implemented but cannot be deployed until history replay is reliable.
+- Milestone 1: preserve the prior local migrations and exact hosted migration SQL; generate no-op history markers and a schema-only production baseline.
+- Milestone 2: prove a repository-local reset, the 24-assertion prediction access pgTAP suite, and database lint against the consolidated chain.
+- Milestone 3: run a hosted dry-run, mark only baseline version `20260822165712` as already applied, rerun the dry-run, then deploy only the reference-data seed and approved hardening migration.
+- Milestone 4: verify hosted migration alignment, service-role access, client denial, and anonymous REST denial before closing either bundle.
+- Recovery boundary: retain schema/roles/history backups and both historical source trees; revert the single baseline history record if reconciliation does not produce the expected dry-run.
+
+## 2026-08-24 - Supabase Baseline And Prediction Access Post-Completion Plan
+
+- Outcome: BUNDLE-57 and BUNDLE-56 completed; hosted/local migration versions are aligned at 94/94 and the final production dry-run is empty.
+- Security result: anonymous calibrator REST access now returns HTTP 401 / `42501`; all three prediction pipeline tables have zero client policies/ACLs while service-role CRUD remains intact.
+- Immediate next step: validate the 11 database-linter errors with real function calls or bounded fixtures, suppress only proven analyzer limitations, and repair confirmed broken functions through new forward-only migrations.
+- CI sequencing: add pull-request local reset/pgTAP/lint gates after the linter block is classified; add a manually approved GitHub production deployment job only after those gates are green. Never expose the database password or service-role key to EAS/mobile builds.

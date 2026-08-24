@@ -946,3 +946,35 @@
   - Ran `npm run module:verify -- leagues-matchday`
   - Attempted `npx supabase db lint --local`; it could not connect because the local Postgres service on `127.0.0.1:54322` was not running.
 - Residual follow-ups: run Supabase DB lint and, ideally, a staging RPC smoke check once a Supabase database is available. Manual QA should confirm finished leagues open the last matchday and in-progress leagues open the active or next matchday according to real fixture dates.
+
+## 2026-08-24 - BUNDLE-56 Validation Checkpoint
+
+- Status: implementation validated against an isolated schema-only dump of the hosted project; production deployment remains blocked on migration-history reconciliation.
+- Evidence: the hosted anonymous REST surface returned one calibrator identifier (`206`, `Content-Range: 0-0/16`) before remediation; no model payload was read. The candidate migration plus 24-assertion pgTAP test passed after a fresh reset of the isolated hosted-schema baseline.
+- Root cause discovered: the active repository chain fails at `20250103000006_create_basic_rls_policies.sql` because `public.leagues` does not yet exist, while the hosted history contains 91 later migrations not reproducible from the repository.
+- Decision: do not repair away the hosted history and do not push with `--include-all`. Execute `BUNDLE-57` first using a consolidated baseline and preserved history markers, then return to the BUNDLE-56 hosted verification.
+
+## 2026-08-24 - BUNDLE-57 Supabase Production Baseline
+
+- Status: completed.
+- Key changes: archived 64 previous local migrations and exact SQL recovered from all 91 hosted migration-history rows; replaced the broken active chain with matching no-op history markers, schema-only baseline `20260822165712`, non-destructive plan seed `20260822165713`, and preserved hosted role timeouts in `supabase/roles.sql`.
+- Recovery evidence: read-only roles/schema/history backups and ACL/policy snapshots are stored under ignored `.tmp/`; the production schema was dumped twice before deployment and both files had SHA-256 `caf0e346d42b9e23c08aaeb51b6ee6fb9532aa32d0706da776c958167b518396`.
+- Validation:
+  - `npx supabase db reset --local --no-seed` passed from the repository.
+  - Local reference plan check returned `bronze:0,silver:1,gold:2`.
+  - Before reconciliation, hosted dry-run listed baseline, plan seed, and hardening only.
+  - Marked only baseline version `20260822165712` applied; kept all 91 hosted history rows.
+  - After reconciliation, hosted dry-run listed only the plan seed and hardening.
+  - Final hosted migration state is 94/94 aligned and the dry-run is empty.
+- Residual: `supabase db lint --local` reports 11 pre-existing stored-function errors, one warning, and ten extra warnings; this is the next database remediation block.
+
+## 2026-08-24 - BUNDLE-56 Prediction Pipeline Access Hardening
+
+- Status: completed and deployed.
+- Key changes: enabled RLS on prediction emissions, settlements, and calibrators; removed every client policy; revoked table/sequence privileges from `PUBLIC`, `anon`, and `authenticated`; preserved explicit service-role access; added a 24-assertion pgTAP regression suite.
+- Validation:
+  - Fresh repository reset passed and the pgTAP suite passed 24/24.
+  - Hosted post-deployment query found zero client policies, zero client ACL entries, RLS enabled on 3/3 tables, and service-role CRUD on 3/3 tables.
+  - The original anonymous calibrator request changed from HTTP 206 with one identifier to HTTP 401 / PostgreSQL `42501` with no row data.
+  - Codex Security fix evidence was recorded in the original scan artifact directory at `artifacts/fix_report.md`.
+- Residual: historical prediction-row integrity was not proven and is not implied by closing the access boundary.

@@ -318,7 +318,7 @@ Preparazione candidato `1.0.1` verificata il 2026-08-20:
   - export Expo Android, iOS e web riuscito
   - `:app:assembleRelease` Android riuscito con target/compile SDK 36
 - La versione nativa Android e' stata sincronizzata a `1.0.1`; il manifest release risultante non contiene `CAMERA`, `RECORD_AUDIO` o permessi storage legacy.
-- `expo-image-picker` disabilita esplicitamente camera e microfono nella configurazione Expo; l'accesso foto resta descritto per un eventuale selettore da libreria.
+- Aggiornamento 2026-08-25: il selettore immagini Expo inutilizzato e il relativo mock Jest sono stati rimossi; la configurazione iOS non dichiara più l'accesso alla libreria foto.
 - `npm audit --omit=dev` non segnala vulnerabilita critiche; restano 8 segnalazioni high transitive nell'albero Expo/Metro basate su `image-size`. Non usare `npm audit fix --force`, perche' la correzione proposta cambia la linea Expo in modo incompatibile.
 - I profili EAS production risolvono correttamente versione `1.0.1`, runtime, package/bundle id e variabili production.
 - Il release gate E2E basato su fixture statiche e sul progetto Supabase dedicato inattivo e' stato ritirato. La release richiede ora uno smoke test manuale sulle build TestFlight e Google Play internal; i flow Maestro rimasti sono esclusivamente strumenti performance.

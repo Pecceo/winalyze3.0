@@ -19,6 +19,7 @@ scommessa senza una nuova valutazione legale e delle policy degli store.
 - Sorgenti vettoriali: `assets/store/source/`
 - Metadata Google Play: `assets/store/metadata/google-play-it.json`
 - Metadata Apple: `store.config.json`
+- Mappatura privacy e dichiarazioni store: `docs/release/store-privacy-declarations.md`
 
 L'app dichiara `supportsTablet: false`: non è stata validata come esperienza
 iPad e quindi non deve richiedere screenshot iPad. Qualsiasi riattivazione del

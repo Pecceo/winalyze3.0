@@ -3,6 +3,7 @@
     "name": "WinAlyze",
     "slug": "winalyze",
     "version": "1.0.1",
+    "description": "Analisi, statistiche e approfondimenti sul calcio. WinAlyze non consente scommesse né gestisce denaro.",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "winalyze",
@@ -11,7 +12,7 @@
       "silentLaunch": true
     },
     "ios": {
-      "supportsTablet": true,
+      "supportsTablet": false,
       "bundleIdentifier": "com.winalyze.app",
       "associatedDomains": ["applinks:winalyze.it"],
       "infoPlist": {
@@ -25,7 +26,7 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
-        "backgroundColor": "#ffffff"
+        "backgroundColor": "#07100D"
       },
       "permissions": ["android.permission.INTERNET", "android.permission.VIBRATE"],
       "blockedPermissions": [
@@ -84,7 +85,7 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#ffffff"
+          "backgroundColor": "#07100D"
         }
       ],
       "expo-web-browser",

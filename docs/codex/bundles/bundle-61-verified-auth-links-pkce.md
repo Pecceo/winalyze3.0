@@ -45,14 +45,27 @@
 - Google Digital Asset Links resolves package `com.winalyze.app` with SHA-256 certificate fingerprint `87:C4:14:4E:13:60:AA:3B:9F:25:0C:4C:4F:81:C8:B9:0F:9C:DA:A7:AF:86:D9:E7:75:25:32:95:7B:CA:47:4D`.
 - Browser fallbacks exist for both Auth paths and send `noindex`, `nofollow`, and `no-referrer` metadata. They do not redirect to a custom scheme and do not process callback data in JavaScript.
 
-## Hosted Supabase state and staged rollout
+## Hosted Supabase state and final cutover
 
 - Hosted project: `qxzlnjjzvljtdyewyjhb`.
 - Site URL: `https://winalyze.it`.
 - Email templates use Supabase's `ConfirmationURL`, so PKCE verification redirects to the selected allowlisted callback with a short-lived code rather than URL bearer tokens.
-- The two HTTPS callbacks are present in the hosted redirect allowlist.
-- The two legacy `winalyze://` entries are temporarily retained only until the new Android/iOS artifacts are built and inspected. This is an intentionally open security boundary, not a completed remediation: an attacker can still request an allowlisted legacy redirect outside the new client while those entries exist.
-- Final cutover must remove both custom-scheme entries before this finding is marked closed end to end.
+- On 2026-08-25, after inspecting both signed production artifacts, the Management API update changed only `uri_allow_list`; no SMTP or other Auth configuration field was round-tripped.
+- A fresh Management API GET verified that the hosted redirect allowlist is now exactly:
+  - `https://winalyze.it/auth/confirm`
+  - `https://winalyze.it/auth/reset-password`
+- Both legacy `winalyze://` entries were removed. The hosted custom-scheme callback boundary is therefore closed.
+
+## Signed production artifacts
+
+- Android EAS production build `b967eebf-a9f0-47b2-9d29-d0ab3aa41155`, version code `22`: `FINISHED`.
+  - AAB SHA-256: `A4B73E996EBB37421B9BCE7A9ED20267C810D9BD1D1FF0C6A8E5435A701F9884`.
+  - `keytool -printcert -jarfile` reports signer SHA-256 `87:C4:14:4E:13:60:AA:3B:9F:25:0C:4C:4F:81:C8:B9:0F:9C:DA:A7:AF:86:D9:E7:75:25:32:95:7B:CA:47:4D`, matching the live Digital Asset Links statement.
+  - Bundletool inspection of the signed AAB manifest reports exactly two `android:autoVerify="true"` filters: `https://winalyze.it/auth/confirm` and `https://winalyze.it/auth/reset-password`.
+- iOS EAS production build `071162d6-4dd1-4c80-8960-c63ca3b16fd3`, build number `24`: `FINISHED`.
+  - IPA SHA-256: `91E3B93D36D14C01BB9E3DF4AB529B6238DAE933812FDD450C0BADFD7A2345D7`.
+  - Direct Mach-O code-signature inspection reports application identifier `6J535B35NZ.com.winalyze.app`, signed entitlement `com.apple.developer.associated-domains = applinks:winalyze.it`, and `get-task-allow = false`.
+- Neither artifact was submitted to a store during this verification.
 
 ## Validation completed before native build
 
@@ -68,19 +81,16 @@
 
 ## Remaining release gates
 
-1. Commit the bundle and produce new signed Android and iOS EAS artifacts; an OTA update cannot add Android intent filters or iOS associated-domain entitlements.
-2. Inspect the Android signer/merged manifest and the iOS `com.apple.developer.associated-domains` entitlement in the signed artifacts.
-3. Remove both legacy custom-scheme redirects from hosted Supabase and verify the resulting exact two-entry HTTPS allowlist.
-4. Install the new artifacts and tap real confirmation/recovery emails on physical Android and iOS devices. Confirm direct app routing, successful PKCE exchange, flow mismatch rejection, one-time-code behavior, and browser fallback when the app is absent.
-5. Only after gates 1-4 may `csf_c166ef05f8b2563da63e8de5` be marked closed.
+1. Install the new artifacts and tap real confirmation/recovery emails on physical Android and iOS devices. Confirm direct app routing, successful PKCE exchange, flow mismatch rejection, one-time-code behavior, and browser fallback when the app is absent.
+2. Only after the physical-device gate may `csf_c166ef05f8b2563da63e8de5` be marked closed end to end. Signed-artifact, domain-association, server-allowlist, parser, and PKCE controls are already verified.
 
 ## Rollback
 
 - Code rollback: revert the BUNDLE-61 app commit and rebuild native artifacts; do not re-enable URL bearer-token parsing.
 - Domain rollback: revert site commit `0ff8624` only if the native rollout is also halted; removing live association files while verified-link binaries are active would break routing.
-- Hosted rollback before final cutover: retain the HTTPS entries and pause removal of legacy entries. After final cutover, re-adding a claimable custom scheme is not an acceptable security rollback; issue a fixed verified-link binary or use the HTTPS browser fallback instead.
+- Hosted rollback: retain the HTTPS entries. Re-adding a claimable custom scheme is not an acceptable security rollback; issue a fixed verified-link binary or use the HTTPS browser fallback instead.
 
 ## Status
 
-- Code, domain deployment, hosted HTTPS staging, dependency audit, tests, Expo export, Android merged-manifest validation, and Codex Security diff review: complete.
-- Signed native build inspection, legacy redirect removal, and physical-device Auth tap tests: pending release gates.
+- Code, domain deployment, hosted final cutover, dependency audit, tests, Expo export, signed Android/iOS artifact inspection, and Codex Security diff review: complete.
+- Physical-device Auth tap tests: pending. No Android device is connected to the current workstation, and iOS device execution is not available from this Windows environment.

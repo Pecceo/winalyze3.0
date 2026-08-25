@@ -65,7 +65,16 @@
 - iOS EAS production build `071162d6-4dd1-4c80-8960-c63ca3b16fd3`, build number `24`: `FINISHED`.
   - IPA SHA-256: `91E3B93D36D14C01BB9E3DF4AB529B6238DAE933812FDD450C0BADFD7A2345D7`.
   - Direct Mach-O code-signature inspection reports application identifier `6J535B35NZ.com.winalyze.app`, signed entitlement `com.apple.developer.associated-domains = applinks:winalyze.it`, and `get-task-allow = false`.
-- Neither artifact was submitted to a store during this verification.
+- Public-store checks found no released app: Apple Lookup returned zero results for `com.winalyze.app`, Google Play's public details endpoint returned HTTP 404, and App Store Connect reports no live, in-review, or pending-release version.
+- Android build 22 was submitted only to Google Play's `internal` testing track:
+  - EAS submission `f131b462-c2ce-4ab3-aefb-499e031e829d`: `FINISHED`;
+  - release status: `COMPLETED` on `internal`, not production.
+- iOS build 24 was submitted only to TestFlight internal testing:
+  - EAS submission `38a61d97-ce56-4a2e-a44c-ed92ec8603e0`: `FINISHED`;
+  - Apple processing state: `VALID`;
+  - internal state: `IN_BETA_TESTING`;
+  - external state: `READY_FOR_BETA_SUBMISSION`; it was not submitted for external Beta App Review or App Store review.
+- Older internal Android/TestFlight builds exist and can still contain the former custom-scheme implementation. Internal testers must update to Android 22 or iOS 24 before testing Auth callbacks.
 
 ## Validation completed before native build
 
@@ -81,7 +90,7 @@
 
 ## Remaining release gates
 
-1. Install the new artifacts and tap real confirmation/recovery emails on physical Android and iOS devices. Confirm direct app routing, successful PKCE exchange, flow mismatch rejection, one-time-code behavior, and browser fallback when the app is absent.
+1. Internal testers must install Android version code 22 and iOS build 24, initiate each Auth flow on that same device/app installation, and tap fresh confirmation/recovery emails. Confirm direct app routing, successful PKCE exchange, flow mismatch rejection, one-time-code behavior, and browser fallback when the app is absent. PKCE intentionally rejects a callback opened on a different device or after reinstalling the initiating app because that installation no longer has the matching verifier.
 2. Only after the physical-device gate may `csf_c166ef05f8b2563da63e8de5` be marked closed end to end. Signed-artifact, domain-association, server-allowlist, parser, and PKCE controls are already verified.
 
 ## Rollback
@@ -92,5 +101,5 @@
 
 ## Status
 
-- Code, domain deployment, hosted final cutover, dependency audit, tests, Expo export, signed Android/iOS artifact inspection, and Codex Security diff review: complete.
+- Code, domain deployment, hosted final cutover, dependency audit, tests, Expo export, signed Android/iOS artifact inspection, internal-track distribution, and Codex Security diff review: complete.
 - Physical-device Auth tap tests: pending. No Android device is connected to the current workstation, and iOS device execution is not available from this Windows environment.

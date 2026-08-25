@@ -68,3 +68,32 @@ Non salvare credenziali demo, numeri di telefono o chiavi nei file versionati.
 - Le modifiche a icona e supporto dispositivo richiedono nuove build native.
 - Prima di ogni invio: verificare App Links/Universal Links, login, recupero
   password, eliminazione account e assenza di segreti nel bundle.
+
+## Stato candidato definitivo — 2026-08-25
+
+Entrambi gli artefatti derivano dal commit `57546ce8` e sono versione
+`1.0.1 (26)`.
+
+- Android: build EAS `e8fa9af9-5fc7-47b5-874c-0f9fb8696db4`, SHA-256 AAB
+  `58AF847B878F14F9C1EB421FA4779BD726AE049039D7087515504BAD1FAAFDA9`.
+  La submission EAS `619bbfd9-f2f5-44ad-b74e-9818544b5d7f` è `FINISHED` e
+  il track `internal` espone versionCode `26` con stato `completed`. Il track
+  chiuso `Tester` contiene la stessa build con stato `draft`: non va completato
+  finché dichiarazioni e pubblico tester non sono configurati.
+- iOS: build EAS `3b8c3040-5087-491b-91dd-5e7ee446e45a`, SHA-256 IPA
+  `522395102ED70FAF938BADA8447F08D13AB2A889EDC40BADB9DC8274022503D9`.
+  La submission EAS `c909259e-0579-4f3e-a030-40d4517b950d` è `FINISHED`;
+  App Store Connect riporta processing `VALID`, stato interno
+  `IN_BETA_TESTING` ed esterno `READY_FOR_BETA_SUBMISSION`.
+- La pagina pubblica `https://winalyze.it/privacy` espone la disclosure
+  aggiornata per dati account e diagnostica Sentry.
+- Nessuna release pubblica o richiesta di review pubblica è stata avviata.
+
+Blocchi operativi residui:
+
+1. Google Play non ha ancora gruppi o liste tester configurati per `Tester`.
+2. Le dichiarazioni che Play Console e App Store Connect espongono solo via UI
+   devono essere completate e riesaminate prima di rendere attiva la closed
+   release o selezionare la build per App Review.
+3. Servono account demo store dedicato e test reali dei link di conferma email
+   e recupero password sulle build `26`.

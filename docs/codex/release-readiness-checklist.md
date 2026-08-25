@@ -386,3 +386,38 @@ La prima release e' gratuita. Il modulo pricing resta nel repository, ma:
 - la tab visibile al quinto slot e' `account`
 
 Quando il checkout sara' reale, riabilitare la feature flag `price`, ripristinare il tab visibile e aggiornare i flow Maestro/performance.
+
+## Candidato store definitivo `1.0.1 (26)` — 2026-08-25
+
+- Commit buildato: `57546ce8fd2cef6fdf663724f018ffb19f682a29`
+  (`chore(privacy): remove unused photo access`).
+- Verifica completa superata: lint, typecheck, 430 suite e 1893 test Jest
+  passati (1 suite e 1 test saltati), `expo install --check`, `npm audit` e
+  `npm audit --omit=dev` senza vulnerabilita' note.
+- Android:
+  - build EAS `e8fa9af9-5fc7-47b5-874c-0f9fb8696db4`, versionCode `26`;
+  - AAB validato con bundletool, target SDK 36 e signer SHA-256
+    `87:C4:14:4E:13:60:AA:3B:9F:25:0C:4C:4F:81:C8:B9:0F:9C:DA:A7:AF:86:D9:E7:75:25:32:95:7B:CA:47:4D`;
+  - SHA-256 AAB
+    `58AF847B878F14F9C1EB421FA4779BD726AE049039D7087515504BAD1FAAFDA9`;
+  - submission EAS `619bbfd9-f2f5-44ad-b74e-9818544b5d7f` completata sul
+    track `internal`, versione `26` con release `completed`;
+  - track chiuso `Tester` aggiornato alla versione `26` ma mantenuto `draft`;
+    nessun gruppo o elenco tester risulta ancora configurato.
+- iOS:
+  - build EAS `3b8c3040-5087-491b-91dd-5e7ee446e45a`, build number `26`;
+  - IPA verificato come iPhone-only; unica usage description nativa: Face ID;
+    Associated Domains firmato: `applinks:winalyze.it`;
+  - SHA-256 IPA
+    `522395102ED70FAF938BADA8447F08D13AB2A889EDC40BADB9DC8274022503D9`;
+  - submission EAS `c909259e-0579-4f3e-a030-40d4517b950d` completata;
+    App Store Connect riporta `VALID`, `IN_BETA_TESTING` e
+    `READY_FOR_BETA_SUBMISSION`.
+- I callback di autenticazione usano esclusivamente HTTPS verificato su
+  `winalyze.it`; il custom scheme resta registrato per routing applicativo, ma
+  non e' piu' autorizzato da Supabase come destinazione di token o codici.
+- La privacy policy pubblica aggiornata e' raggiungibile e dichiara i dati
+  account e la diagnostica Sentry. Nessuna review pubblica e nessuna release in
+  produzione sono state avviate.
+- Gate ancora aperti: dichiarazioni UI degli store, pubblico tester Google,
+  account demo, test fisici dei link autenticazione e smoke finale build `26`.

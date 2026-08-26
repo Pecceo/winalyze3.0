@@ -13,6 +13,7 @@ import { Image as RNImage } from 'react-native';
 import { track } from '@/core/analytics';
 import { logger } from '@/core/logger/logger';
 import { runBestEffort, withBestEffortFallback } from '@/core/utils/bestEffort';
+import { filterAllowedRemoteImageUris } from '@/shared/media/rightsSafeRemoteMedia';
 
 import { getTeamStatsByLeague } from '../services/queries';
 import { performanceQueryKeys } from '../services/queryKeys';
@@ -237,10 +238,12 @@ export function useTeamPerformanceQuerySideEffects({
         });
       }
 
-      const logos = queryData
-        .map((row) => row.team?.logo)
-        .filter((logo): logo is string => typeof logo === 'string' && logo.length > 0)
-        .slice(0, 20);
+      const logos = filterAllowedRemoteImageUris(
+        queryData
+          .map((row) => row.team?.logo)
+          .filter((logo): logo is string => typeof logo === 'string' && logo.length > 0)
+          .slice(0, 20),
+      );
       const logosStart = Date.now();
       void (async () => {
         await Promise.allSettled(logos.map((uri) => RNImage.prefetch(uri)));

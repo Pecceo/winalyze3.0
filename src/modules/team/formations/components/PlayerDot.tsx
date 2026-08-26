@@ -4,7 +4,6 @@
 // Utilizzo: <PlayerDot id={player.id} number={player.number} name={player.name} photo={player.photo} accentColor={color} />
 
 // Import librerie di base
-import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import React, { useCallback, useMemo } from 'react';
 import { Text, View } from 'react-native';
@@ -14,6 +13,7 @@ import { TouchableRipple } from 'react-native-paper';
 // Import componenti/moduli interni
 import { track } from '@/core/analytics';
 import { useAppTheme } from '@/core/theme';
+import { Image } from '@/shared/components/SafeImage';
 import { formatPlayerName } from '@/shared/utils/format';
 
 import { useResponsiveDotSize } from '../hooks/useResponsiveDotSize';

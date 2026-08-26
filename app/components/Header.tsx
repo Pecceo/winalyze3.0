@@ -1,11 +1,12 @@
 import { useRouter } from 'expo-router';
 import React from 'react';
-import { View, TouchableOpacity, Image, StyleSheet } from 'react-native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { HOMEPAGE_UI_TOKENS } from '@/modules/homepage/shared';
 import { SearchBar } from '@/modules/homepage/shared/search-bar/components/SearchBar';
 import { useSearch } from '@/modules/homepage/shared/search-bar/hooks/useSearch';
+import { Image } from '@/shared/components/SafeImage';
 
 interface HeaderProps {
   showSearchBar?: boolean;
@@ -35,7 +36,7 @@ const Header = ({ showSearchBar = true }: HeaderProps) => {
               <Image
                 source={{ uri: HOMEPAGE_UI_TOKENS.icons.header.account }}
                 style={styles.accountIcon}
-                resizeMode="contain"
+                contentFit="contain"
               />
             </TouchableOpacity>
           )}
@@ -45,7 +46,7 @@ const Header = ({ showSearchBar = true }: HeaderProps) => {
             <Image
               source={{ uri: HOMEPAGE_UI_TOKENS.icons.header.logo }}
               style={styles.logoImage}
-              resizeMode="contain"
+              contentFit="contain"
             />
           </View>
 

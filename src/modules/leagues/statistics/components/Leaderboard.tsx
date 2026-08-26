@@ -4,7 +4,6 @@
 // Responsabilità: Presentazionale puro su item normalizzati.
 // Utilizzo: <Leaderboard items={...} format={...} onItemPress={...} />
 
-import { Image } from 'expo-image';
 import React, { memo, useMemo } from 'react';
 import { View } from 'react-native';
 import type { ImageStyle, TextStyle, ViewStyle } from 'react-native';
@@ -12,6 +11,7 @@ import { Button, TouchableRipple } from 'react-native-paper';
 
 import { t } from '@/core/i18n';
 import { Text, useAppTheme } from '@/core/theme';
+import { Image } from '@/shared/components/SafeImage';
 
 import { ls } from '../i18n/register';
 

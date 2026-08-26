@@ -3,13 +3,13 @@
 //   ritardo hero (partite + minuti senza l'evento), volume medio e prossima/ultima partita.
 // Responsabilità: Presentazionale puro su un ResearchResult + tono pressione.
 
-import { Image } from 'expo-image';
 import { ChevronRight, Flame, Target } from 'lucide-react-native';
 import React, { memo, useMemo } from 'react';
 import { Pressable, View } from 'react-native';
 import type { ImageStyle, TextStyle, ViewStyle } from 'react-native';
 
 import { Text, useAppTheme } from '@/core/theme';
+import { Image } from '@/shared/components/SafeImage';
 
 import { lr } from '../i18n/register';
 import type { ResearchMatch, ResearchPlayer, ResearchResult, ResearchTeam } from '../types';

@@ -4,7 +4,6 @@
 // Responsabilità: Presentazionale puro; navigazione delegata via onNavigate.
 // Utilizzo: <MatchdayMatches matches={fixtures} oddsMap={odds} onNavigate={...} />
 
-import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { Trophy } from 'lucide-react-native';
 import React, { useMemo } from 'react';
@@ -15,6 +14,7 @@ import { TouchableRipple } from 'react-native-paper';
 import { t } from '@/core/i18n';
 import { logger } from '@/core/logger/logger';
 import { useAppTheme } from '@/core/theme';
+import { Image } from '@/shared/components/SafeImage';
 import { matchEntryHref } from '@/shared/navigation/detailRoutes';
 import { isFinalStatus, normalizeMatchStatus } from '@/shared/utils/matchStatus';
 import { isDomesticCupFinalRound } from '@/shared/utils/roundLabels';

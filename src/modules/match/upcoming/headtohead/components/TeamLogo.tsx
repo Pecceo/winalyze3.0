@@ -3,11 +3,11 @@
 // Responsabilità: Rendere l'immagine o il quadrato di ripiego. Nessuna logica.
 // Utilizzo: Intestazione, lista sfide e stato prima sfida.
 
-import { Image } from 'expo-image';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { useAppTheme } from '@/core/theme';
+import { Image } from '@/shared/components/SafeImage';
 import { withAlpha } from '@/shared/theme/color';
 
 import type { H2HTeamIdentity } from '../types/domain';

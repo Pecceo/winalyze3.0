@@ -3,7 +3,6 @@
 // Responsabilità: Presentazione sezionata; nessuna logica di fetch.
 
 import { BlurView } from 'expo-blur';
-import { Image } from 'expo-image';
 import React, { useMemo } from 'react';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { Button } from 'react-native-paper';
@@ -21,6 +20,7 @@ import {
   type PlayerStatFieldKey,
   type PlayerStatSectionKey,
 } from '@/modules/player/common/playerStatsCatalog';
+import { Image } from '@/shared/components/SafeImage';
 
 import { mf } from '../i18n/register';
 

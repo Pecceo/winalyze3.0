@@ -1,4 +1,3 @@
-import { Image } from 'expo-image';
 import { ChevronsLeft, ChevronsRight } from 'lucide-react-native';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -21,6 +20,7 @@ import {
   COMPARE_TOTAL_SHOTS_ICON,
   COMPARE_YELLOW_CARDS_ICON,
 } from '@/shared/assets/images';
+import { Image } from '@/shared/components/SafeImage';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
 import { ExpectedRing } from '../components/ExpectedRing';

@@ -1,4 +1,3 @@
-import { Image } from 'expo-image';
 import { ChevronDown, Languages } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
@@ -7,6 +6,7 @@ import { Modal, Portal, Surface } from 'react-native-paper';
 
 import type { Locale } from '@/core/i18n';
 import { Text, useAppTheme } from '@/core/theme';
+import { Image } from '@/shared/components/SafeImage';
 
 import { COPY } from '../constants';
 import { withAlpha } from '../utils/color';

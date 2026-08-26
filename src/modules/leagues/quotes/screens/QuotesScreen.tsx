@@ -2,8 +2,9 @@
 // Descrizione: Screen Quotes con flusso 3-card (match, categoria, mercato) e quote reali.
 
 import React, { useMemo, useRef, useState } from 'react';
-import { Alert, Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { Image } from '@/shared/components/SafeImage';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
 import { useLeaguePerfOpen } from '../../utils/useLeaguePerfOpen';

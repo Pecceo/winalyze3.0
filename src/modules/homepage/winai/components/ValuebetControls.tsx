@@ -1,6 +1,5 @@
 /* eslint-disable react-native/no-unused-styles */
 import DateTimePicker from '@react-native-community/datetimepicker';
-import { Image } from 'expo-image';
 import {
   ArrowUpDown,
   CalendarDays,
@@ -17,6 +16,7 @@ import { Modal, Portal } from 'react-native-paper';
 
 import { useLocale } from '@/core/i18n';
 import { Text as AppText, useAppTheme } from '@/core/theme';
+import { Image } from '@/shared/components/SafeImage';
 
 import { hw } from '../i18n/register';
 import type {

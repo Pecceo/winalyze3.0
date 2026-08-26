@@ -4,7 +4,6 @@
 // Utilizzo: Invocata dal route file app/homepage/duels/index.tsx (thin screen).
 
 import { useQueryClient } from '@tanstack/react-query';
-import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { ArrowLeft, Home } from 'lucide-react-native';
 import React, { useEffect, useMemo } from 'react';
@@ -22,6 +21,7 @@ const SafeAreaViewWithStyle = SafeAreaView as unknown as React.ComponentType<
 
 // Import helper/utilita
 import { useHomepagePerfOpen } from '@/modules/homepage/shared/hooks/useHomepagePerfOpen';
+import { Image } from '@/shared/components/SafeImage';
 import { matchComparisonEntryHref, matchEntryHref } from '@/shared/navigation/detailRoutes';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 import { track } from '@/src/core/analytics';

@@ -5,13 +5,13 @@
 // Responsabilità: Presentare le formazioni interleavate e propagare la selezione.
 // Utilizzo: Usato da CombinedFormationsScreen.
 
-import { Image } from 'expo-image';
 import React, { memo, useCallback, useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import type { ImageStyle, LayoutChangeEvent } from 'react-native';
 import SvgBase, { Line } from 'react-native-svg';
 
 import { useAppTheme } from '@/core/theme';
+import { Image } from '@/shared/components/SafeImage';
 import { formatPlayerName } from '@/shared/utils/format';
 
 import { cf } from '../i18n/register';

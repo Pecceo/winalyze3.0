@@ -1,7 +1,6 @@
 // File: src/modules/match/upcoming/officials/components/UnavailablePlayersCard.tsx
 // Descrizione: Sezione "Indisponibili" con layout coerente al modulo completed formations.
 
-import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { Ban, Plus } from 'lucide-react-native';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -11,6 +10,7 @@ import { Button, TouchableRipple } from 'react-native-paper';
 import { track } from '@/core/analytics';
 import { t } from '@/core/i18n';
 import { useAppTheme } from '@/core/theme';
+import { Image } from '@/shared/components/SafeImage';
 import { formatPlayerName } from '@/shared/utils/format';
 
 import { of } from '../i18n/register';

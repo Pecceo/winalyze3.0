@@ -3,7 +3,6 @@
 //   avanzamento stagione (giornata + barra) e chip navigabili (capolista, capocannoniere,
 //   gol/partita, squadre). Coerente con TeamHeader/PlayerHeader.
 
-import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { ArrowLeft, Check, ChevronDown, Home, X } from 'lucide-react-native';
@@ -13,6 +12,7 @@ import { IconButton } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Text, useAppTheme } from '@/core/theme';
+import { Image } from '@/shared/components/SafeImage';
 import { getLocale, t } from '@/src/core/i18n';
 import { ld } from '@/src/modules/leagues/detail/i18n/register';
 import { translateCountryNameByLocale } from '@/src/shared/i18n/country';

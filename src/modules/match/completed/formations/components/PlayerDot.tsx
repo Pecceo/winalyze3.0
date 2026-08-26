@@ -3,13 +3,13 @@
 // Responsabilità: Componente presentazionale interattivo
 
 // Import librerie di base
-import { Image } from 'expo-image';
 import React, { useMemo } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import type { ImageStyle } from 'react-native';
 
 import { useAppTheme } from '@/core/theme';
 import { EventIcon } from '@/shared/components/EventIcon';
+import { Image } from '@/shared/components/SafeImage';
 import { formatPlayerName } from '@/shared/utils/format';
 
 import { mf } from '../i18n/register';

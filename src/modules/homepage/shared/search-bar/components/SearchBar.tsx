@@ -1,4 +1,3 @@
-import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { Search, X } from 'lucide-react-native';
 import React from 'react';
@@ -11,6 +10,8 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+
+import { Image } from '@/shared/components/SafeImage';
 
 import type { SearchResult } from '../types';
 

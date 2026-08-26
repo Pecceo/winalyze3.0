@@ -4,11 +4,11 @@
 // Responsabilità: Presentazionale puro; riceve i valori già calcolati dal modello.
 // Utilizzo: Sotto il campo nella CombinedFormationsScreen quando c'è una selezione.
 
-import { Image } from 'expo-image';
 import React, { memo, useMemo } from 'react';
 import { Text, View } from 'react-native';
 
 import { useAppTheme } from '@/core/theme';
+import { Image } from '@/shared/components/SafeImage';
 import { formatPlayerName } from '@/shared/utils/format';
 
 import type { DuelEntry } from '../hooks/useCombinedFormations';

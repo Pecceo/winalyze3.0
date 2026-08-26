@@ -1,11 +1,11 @@
 /* eslint-disable react-native/no-unused-styles, react-native/no-raw-text */
-import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { ChevronRight, Flame } from 'lucide-react-native';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Text as AppText, useAppTheme } from '@/core/theme';
+import { Image } from '@/shared/components/SafeImage';
 import { matchEntryHref } from '@/shared/navigation/detailRoutes';
 import { isHttpUrl } from '@/src/shared/utils/url';
 

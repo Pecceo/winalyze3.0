@@ -5,8 +5,10 @@
 
 import { ChevronRight } from 'lucide-react-native';
 import React from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { TouchableRipple } from 'react-native-paper';
+
+import { Image } from '@/shared/components/SafeImage';
 
 import { tokens } from '../constants/tokens';
 import type { Fixture } from '../services/schemas';

@@ -1,13 +1,13 @@
 // File: src/modules/homepage/home/components/LeagueCard.tsx
 // Descrizione: Card compatta per carousel Leghe.
 
-import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import React, { memo, useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Box, Text, useAppTheme } from '@/core/theme';
+import { Image } from '@/shared/components/SafeImage';
 import { leagueEntryHref } from '@/shared/navigation/detailRoutes';
 import { t } from '@/src/core/i18n';
 import { isHttpUrl } from '@/src/shared/utils/url';

@@ -1,5 +1,4 @@
 // File: src/modules/team/matches/components/MatchItem.tsx
-import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -7,6 +6,7 @@ import { TouchableRipple } from 'react-native-paper';
 
 import { useAppTheme } from '@/core/theme';
 import { AWAY_ICON_WHITE, HOME_ICON_WHITE } from '@/shared/assets/images';
+import { Image } from '@/shared/components/SafeImage';
 import { matchEntryHref } from '@/shared/navigation/detailRoutes';
 
 import { tm } from '../i18n/register';

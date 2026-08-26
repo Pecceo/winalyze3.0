@@ -3,7 +3,6 @@
 // Responsabilità: Mappare predicateId su un asset già presente in shared. Nessuna logica.
 // Utilizzo: Apertura e richiami della sezione costanti.
 
-import { Image } from 'expo-image';
 import React from 'react';
 import { StyleSheet } from 'react-native';
 
@@ -16,6 +15,7 @@ import {
   COMPARE_YELLOW_CARDS_ICON,
   GOAL_ICON,
 } from '@/shared/assets/images';
+import { Image } from '@/shared/components/SafeImage';
 
 /**
  * Solo i predicati con un asset che li rappresenta davvero. Gli assenti non hanno

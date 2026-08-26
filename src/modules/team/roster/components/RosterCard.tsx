@@ -4,7 +4,6 @@
 // Utilizzo: <RosterCard player={player} />
 
 // Import librerie di base
-import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -14,6 +13,7 @@ import { Surface, TouchableRipple } from 'react-native-paper';
 import { translateDetailedPosition } from '@/app/player/utils';
 import { track } from '@/core/analytics';
 import { useAppTheme } from '@/core/theme';
+import { Image } from '@/shared/components/SafeImage';
 import { translateCountryName } from '@/shared/i18n/country';
 import { formatPlayerName } from '@/shared/utils/format';
 

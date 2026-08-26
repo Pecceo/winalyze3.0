@@ -1,7 +1,6 @@
 // File: src/modules/team/overview/components/NextMatchCard.tsx
 // Descrizione: Card "prossima partita" della squadra, tappabile verso il dettaglio match.
 
-import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { CalendarClock } from 'lucide-react-native';
 import React from 'react';
@@ -10,6 +9,7 @@ import { TouchableRipple } from 'react-native-paper';
 
 import { t } from '@/core/i18n';
 import { Text, useAppTheme } from '@/core/theme';
+import { Image } from '@/shared/components/SafeImage';
 import { matchEntryHref } from '@/shared/navigation/detailRoutes';
 
 import { to } from '../i18n/register';

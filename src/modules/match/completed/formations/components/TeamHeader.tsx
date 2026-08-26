@@ -4,11 +4,11 @@
 // Utilizzo: Usato da `MatchFormationsTabScreen` per Home e Away.
 
 // Import librerie esterne
-import { Image } from 'expo-image';
 import React, { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { useAppTheme } from '@/core/theme';
+import { Image } from '@/shared/components/SafeImage';
 
 export function TeamHeader({
   logo,

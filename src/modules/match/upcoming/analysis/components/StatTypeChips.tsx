@@ -3,7 +3,6 @@
 // Responsabilità: Selezione del tipo di statistica con stile attivo.
 // Utilizzo: Toolbar del filtro nella PreMatch Analysis.
 
-import { Image } from 'expo-image';
 import React, { useMemo } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
@@ -20,6 +19,7 @@ import {
   COMPARE_TOTAL_SHOTS_ICON,
   COMPARE_YELLOW_CARDS_ICON,
 } from '@/shared/assets/images';
+import { Image } from '@/shared/components/SafeImage';
 
 import { ta } from '../i18n/register';
 import type { StatType } from '../types';

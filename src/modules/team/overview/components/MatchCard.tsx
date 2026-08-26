@@ -1,11 +1,11 @@
 // File: src/modules/team/overview/components/MatchCard.tsx
-import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Surface, TouchableRipple } from 'react-native-paper';
 
 import { useAppTheme } from '@/core/theme';
+import { Image } from '@/shared/components/SafeImage';
 import { matchEntryHref } from '@/shared/navigation/detailRoutes';
 
 import type { FixtureRow } from '../services/schemas';

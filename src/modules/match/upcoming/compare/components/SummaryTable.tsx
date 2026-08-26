@@ -4,11 +4,11 @@
 // Utilizzo: Sezione finale dello screen Compare Pre-Match.
 
 // Import librerie di base
-import { Image } from 'expo-image';
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 
 import { useAppTheme } from '@/core/theme';
+import { Image } from '@/shared/components/SafeImage';
 
 import type { StatCard as StatCardModel } from '../hooks/usePreMatchCompare';
 // Import helper/utilità

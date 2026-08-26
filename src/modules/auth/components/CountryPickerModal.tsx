@@ -1,13 +1,13 @@
 // File: src/modules/auth/components/CountryPickerModal.tsx
 // Descrizione: Modal di selezione nazionalita per registrazione.
 
-import { Image } from 'expo-image';
 import { Check, X } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
 import { FlatList, Modal, Pressable, TextInput, View } from 'react-native';
 
 import { t, useLocale } from '@/core/i18n';
 import { Text, useAppTheme } from '@/core/theme';
+import { Image } from '@/shared/components/SafeImage';
 
 import { COPY } from '../constants/copy';
 import type { Country } from '../services/countries';

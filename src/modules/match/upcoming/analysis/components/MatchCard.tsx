@@ -3,7 +3,6 @@
 // Responsabilità: Presentare logo avversaria, barra con colore/linea e valore su tap.
 // Utilizzo: Usata nella lista partite delle colonne Home/Away della PreMatch Analysis.
 
-import { Image } from 'expo-image';
 import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
@@ -14,6 +13,7 @@ import {
   HOME_ICON_BLACK,
   HOME_ICON_WHITE,
 } from '@/shared/assets/images';
+import { Image } from '@/shared/components/SafeImage';
 
 import { ta } from '../i18n/register';
 import type { MatchData } from '../services/schemas';

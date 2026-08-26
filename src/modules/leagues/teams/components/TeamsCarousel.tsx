@@ -5,7 +5,6 @@
 // Responsabilità: Presentazionale puro; naviga via onTeamPress.
 // Utilizzo: Usato da TeamList con le righe di useTeamsDirectory.
 
-import { Image } from 'expo-image';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   FlatList,
@@ -16,9 +15,9 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import type { ImageStyle, TextStyle, ViewStyle } from 'react-native';
-import { SvgUri } from 'react-native-svg';
 
 import { Text, useAppTheme } from '@/core/theme';
+import { Image } from '@/shared/components/SafeImage';
 
 import type { TeamDirectoryRow } from '../hooks/useTeamsDirectory';
 import { lt } from '../i18n/register';
@@ -36,8 +35,6 @@ type TeamLogoArtProps = {
   placeholderTextStyle: TextStyle;
 };
 
-const SVG_LOGO_RE = /\.svg(?:$|[?#])/i;
-
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
 
 function TeamLogoArt({
@@ -50,14 +47,6 @@ function TeamLogoArt({
   const uri = typeof logo === 'string' ? logo.trim() : '';
 
   if (uri) {
-    if (SVG_LOGO_RE.test(uri) || uri.startsWith('data:image/svg+xml')) {
-      return (
-        <View style={style}>
-          <SvgUri height="100%" uri={uri} width="100%" />
-        </View>
-      );
-    }
-
     return <Image contentFit="contain" source={{ uri }} style={style} />;
   }
 

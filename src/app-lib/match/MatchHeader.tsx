@@ -1,4 +1,3 @@
-import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ArrowLeft, ChevronsDown, ChevronsUp, Home } from 'lucide-react-native';
@@ -11,6 +10,7 @@ import { t } from '@/core/i18n';
 import { Text, useAppTheme } from '@/core/theme';
 import { STADIUM_ICON_WHITE, WHISTLE_ICON_WHITE } from '@/shared/assets/images';
 import { EventIcon } from '@/shared/components/EventIcon';
+import { Image } from '@/shared/components/SafeImage';
 import { isHiddenLeagueId } from '@/shared/utils/hiddenLeagues';
 import { formatRoundLabel } from '@/shared/utils/roundLabels';
 import { markWinAiValuebetsReturn } from '@/src/modules/homepage/winai/services/navigationState';

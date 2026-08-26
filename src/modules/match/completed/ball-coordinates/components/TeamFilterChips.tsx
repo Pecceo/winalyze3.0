@@ -2,11 +2,11 @@
 // Descrizione: Selettore segmentato Casa/Trasferta (logo + nome) per la mappa tiri.
 // Utilizzo: Tab Ball Coordinates.
 
-import { Image } from 'expo-image';
 import React, { useMemo } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { useAppTheme } from '@/core/theme';
+import { Image } from '@/shared/components/SafeImage';
 
 import { bc } from '../i18n/register';
 import type { TeamFilter } from '../types';

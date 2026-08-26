@@ -4,7 +4,6 @@
 
 // Import librerie di base
 import { BlurView } from 'expo-blur';
-import { Image } from 'expo-image';
 import React, { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import type { ImageStyle, TextStyle, ViewStyle } from 'react-native';
@@ -14,6 +13,7 @@ import { Surface, TouchableRipple } from 'react-native-paper';
 import { t } from '@/core/i18n';
 import { logger } from '@/core/logger/logger';
 import { useAppTheme } from '@/core/theme';
+import { Image } from '@/shared/components/SafeImage';
 import { formatTimeLocal } from '@/shared/datetime/timezone';
 
 // Import componenti/modulo

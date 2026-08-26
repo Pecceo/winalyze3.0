@@ -1,7 +1,6 @@
 // File: src/modules/homepage/home/components/CountryLeaguesAccordion.tsx
 // Descrizione: Elenco nazioni collassabili con campionati e toggle preferiti.
 
-import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { ChevronDown, ChevronUp, Star } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
@@ -9,6 +8,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import type { ImageStyle, TextStyle, ViewStyle } from 'react-native';
 
 import { Text, useAppTheme } from '@/core/theme';
+import { Image } from '@/shared/components/SafeImage';
 import { leagueEntryHref } from '@/shared/navigation/detailRoutes';
 import { getLocale } from '@/src/core/i18n';
 import { translateCountryNameByLocale } from '@/src/shared/i18n/country';

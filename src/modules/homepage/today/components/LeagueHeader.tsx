@@ -3,7 +3,6 @@
 
 // Import librerie di base
 import { BlurView } from 'expo-blur';
-import { Image } from 'expo-image';
 import { ArrowBigDown, ArrowBigUp } from 'lucide-react-native';
 import React, { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -14,6 +13,7 @@ import { Surface, TouchableRipple } from 'react-native-paper';
 import { t } from '@/core/i18n';
 import { logger } from '@/core/logger/logger';
 import { Text as AppText, useAppTheme } from '@/core/theme';
+import { Image } from '@/shared/components/SafeImage';
 
 // Import componenti/modulo
 import { ht } from '../i18n/register';

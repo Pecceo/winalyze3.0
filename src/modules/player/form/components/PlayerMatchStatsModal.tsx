@@ -3,13 +3,13 @@
 // Responsabilità: UI presentazionale (loading/error/empty) con mapping label i18n.
 
 import { BlurView } from 'expo-blur';
-import { Image } from 'expo-image';
 import { X } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { t } from '@/core/i18n';
 import { Text, useAppTheme } from '@/core/theme';
+import { Image } from '@/shared/components/SafeImage';
 
 import { pf } from '../i18n/register';
 import type { PlayerStatsMatchRow } from '../services/getPlayerMatchStats';

@@ -1,4 +1,3 @@
-import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { ArrowLeft, Cake, Check, ChevronDown, FileText, Home, Ruler, X } from 'lucide-react-native';
@@ -23,6 +22,7 @@ import {
   resolvePlayerSeasonKey,
   type PlayerCompetitionOption,
 } from '@/modules/player/common/competitionScope';
+import { Image } from '@/shared/components/SafeImage';
 import { t } from '@/src/core/i18n';
 import { isHttpUrl } from '@/src/shared/utils/url';
 

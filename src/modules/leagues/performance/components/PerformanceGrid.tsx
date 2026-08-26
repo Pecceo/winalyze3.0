@@ -5,13 +5,13 @@
 // Responsabilità: Presentazionale su TeamStats + PerfCategory + stato ordinamento.
 // Utilizzo: <PerformanceGrid rows category sortColumnKey bestFirst onSortChange isSelected onToggleTeam />
 
-import { Image } from 'expo-image';
 import React, { memo, useMemo } from 'react';
 import { Pressable, View } from 'react-native';
 import type { ImageStyle, TextStyle, ViewStyle } from 'react-native';
 import { TouchableRipple } from 'react-native-paper';
 
 import { Text, useAppTheme } from '@/core/theme';
+import { Image } from '@/shared/components/SafeImage';
 
 import { lp } from '../i18n/register';
 import type { TeamStats } from '../services/schemas';

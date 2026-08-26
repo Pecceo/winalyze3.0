@@ -3,12 +3,12 @@
 //   (campo a fasce d'erba + linee, PlayerDot con foto/numero/capitano identici).
 // Responsabilità: Componente presentazionale interattivo (nessuna logica dati).
 
-import { Image } from 'expo-image';
 import React, { useMemo } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import type { ImageStyle } from 'react-native';
 
 import { useAppTheme } from '@/core/theme';
+import { Image } from '@/shared/components/SafeImage';
 import { formatPlayerName } from '@/shared/utils/format';
 
 import { of } from '../i18n/register';

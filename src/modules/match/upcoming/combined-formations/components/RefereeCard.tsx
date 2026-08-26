@@ -3,12 +3,12 @@
 // Responsabilità: Presentazionale puro; nulla se l'arbitro non è designato.
 // Utilizzo: Sopra il campo nella CombinedFormationsScreen.
 
-import { Image } from 'expo-image';
 import { Scale } from 'lucide-react-native';
 import React, { memo, useMemo } from 'react';
 import { Text, View } from 'react-native';
 
 import { useAppTheme } from '@/core/theme';
+import { Image } from '@/shared/components/SafeImage';
 
 import type { RefereeSeverity, RefereeView } from '../hooks/useCombinedFormations';
 import { cf } from '../i18n/register';

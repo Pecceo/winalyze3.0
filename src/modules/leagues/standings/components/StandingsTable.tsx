@@ -4,7 +4,6 @@
 // Responsabilità: Render della lista e gestione eventi UI via props.
 // Utilizzo: <StandingsTable rows={...} view={...} onSort={...} onRowPress={...} />
 
-import { Image } from 'expo-image';
 import { ArrowDown, ArrowUp } from 'lucide-react-native';
 import React, { useMemo } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
@@ -13,6 +12,7 @@ import { TouchableRipple } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Text, useAppTheme } from '@/core/theme';
+import { Image } from '@/shared/components/SafeImage';
 
 import { STANDING_RULES, getStandingRuleConfig } from '../constants/standingRules';
 import type { StandingsView, StandingsViewRow, ViewSortColumn } from '../hooks/useStandingsViews';

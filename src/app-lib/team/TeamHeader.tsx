@@ -1,4 +1,3 @@
-import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import {
@@ -30,6 +29,7 @@ import {
   getTeamSeasonOptions,
   resolveTeamSeasonKey,
 } from '@/modules/team/common/competitionScope';
+import { Image } from '@/shared/components/SafeImage';
 import { t } from '@/src/core/i18n';
 import { isHttpUrl } from '@/src/shared/utils/url';
 

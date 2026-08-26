@@ -1,9 +1,9 @@
-import { Image } from 'expo-image';
 import React, { memo } from 'react';
 import { View, Text, ActivityIndicator, StyleSheet } from 'react-native';
 
 import { t, useLocale } from '@/core/i18n';
 import { WINALYZE_LOGO } from '@/shared/assets/images';
+import { Image } from '@/shared/components/SafeImage';
 
 const LOADING_COLORS = {
   appTitle: '#ffffff',

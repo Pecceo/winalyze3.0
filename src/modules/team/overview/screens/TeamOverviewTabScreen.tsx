@@ -1,7 +1,6 @@
 // File: src/modules/team/overview/screens/TeamOverviewTabScreen.tsx
 // Descrizione: Schermo della tab Panoramica squadra: forma, prossima partita, performance, leaders, insight.
 
-import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { BarChart3, Star } from 'lucide-react-native';
 import React, { useEffect, useMemo } from 'react';
@@ -12,6 +11,7 @@ import { useAppTheme } from '@/core/theme';
 import { formatValue } from '@/modules/leagues/performance/utils/format';
 import type { TeamCompetitionScope } from '@/modules/team/common/competitionScope';
 import { useTeamPerfOpen } from '@/modules/team/performance/useTeamPerfOpen';
+import { Image } from '@/shared/components/SafeImage';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
 import { FormStreak } from '../components/FormStreak';

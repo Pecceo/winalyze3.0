@@ -2,13 +2,13 @@
 // Descrizione: Card UI per una singola partita nel form del giocatore, con esito V/N/P, rating e stato presenze.
 // Responsabilità: Mostrare info match + esito + rating (colore per fascia) + presenza.
 
-import { Image } from 'expo-image';
 import React, { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { TouchableRipple } from 'react-native-paper';
 
 import { Text, useAppTheme } from '@/core/theme';
 import { AWAY_ICON_WHITE, HOME_ICON_WHITE } from '@/shared/assets/images';
+import { Image } from '@/shared/components/SafeImage';
 
 import { pf } from '../i18n/register';
 import type { TPlayerFormMatch } from '../services/schemas';

@@ -27,7 +27,9 @@ export function useCountriesQuery() {
     queryKey: ['auth', 'countries'],
     queryFn: async () => {
       const supabase = getSupabaseClient();
-      if (!supabase) return [];
+      if (!supabase) {
+        throw new Error('Supabase client is not configured');
+      }
       const { data, error } = await supabase
         .from('countries')
         .select('id,name,code,flag_image')
@@ -41,6 +43,9 @@ export function useCountriesQuery() {
         flagImage: row.flag_image,
       }));
     },
+    retry: 3,
+    retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 5000),
+    refetchOnReconnect: true,
     staleTime: 1000 * 60 * 60,
   });
 }

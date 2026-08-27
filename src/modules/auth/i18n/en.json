@@ -118,7 +118,10 @@
   },
   "country": {
     "search": "Search country",
-    "empty": "No results"
+    "empty": "No results",
+    "loading": "Loading countries...",
+    "loadError": "We could not load the countries. Check your connection and try again.",
+    "retry": "Try again"
   },
   "footer": {
     "terms": "By continuing you accept Terms and Privacy"

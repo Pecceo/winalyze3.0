@@ -137,4 +137,10 @@ export const COPY = createLiveCopy({
   legalOpenSource: ['legal.openSource', 'Apri sul sito'],
   countrySearch: ['country.search', 'Cerca paese'],
   countryEmpty: ['country.empty', 'Nessun risultato'],
+  countryLoading: ['country.loading', 'Caricamento paesi...'],
+  countryLoadError: [
+    'country.loadError',
+    'Non siamo riusciti a caricare i paesi. Controlla la connessione e riprova.',
+  ],
+  countryRetry: ['country.retry', 'Riprova'],
 } as const);

@@ -18,6 +18,13 @@ insert into public.countries (id, name, code)
 values (-2147483000, 'WinAI entitlement probe', 'XA')
 on conflict (id) do nothing;
 
+-- Auth-schema triggers are not represented in the public-schema baseline dump.
+-- Install the production signup handler only inside this rolled-back test
+-- transaction so its metadata boundary is exercised on a clean local replay.
+create trigger winai_entitlement_probe_on_auth_user_created
+  after insert on auth.users
+  for each row execute function public.handle_new_user();
+
 insert into auth.users (id, email, raw_user_meta_data)
 values (
   '00000000-0000-4000-8000-000000000101'::uuid,

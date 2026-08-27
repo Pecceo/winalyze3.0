@@ -45,13 +45,11 @@ const EXACT_OPTIONAL_COMPILER_OPTIONS = {
 
 const EXACT_OPTIONAL_BASE_URL_COMPILER_OPTIONS = {
   ...EXACT_OPTIONAL_COMPILER_OPTIONS,
-  baseUrl: '.',
 };
 
 const BASE_URL_COMPILER_OPTIONS = {
   skipLibCheck: true,
   esModuleInterop: true,
-  baseUrl: '.',
 };
 
 const keepProject = (project) => ({ project });
@@ -119,10 +117,9 @@ const MODULES = {
           strict: true,
           exactOptionalPropertyTypes: true,
           noUncheckedIndexedAccess: true,
-          baseUrl: '.',
           paths: {
-            '@/*': ['src/*'],
-            '@/(core|modules|shared)/*': ['src/$1/*'],
+            '@/*': ['./src/*'],
+            '@/(core|modules|shared)/*': ['./src/$1/*'],
           },
         },
       },
@@ -590,7 +587,9 @@ function createGeneratedTypecheckProject(moduleName, config) {
   const project = {
     extends: './tsconfig.json',
     ...(config.compilerOptions ? { compilerOptions: config.compilerOptions } : {}),
-    include: config.include,
+    // Narrow module projects override the root `include`, so retain asset
+    // declaration modules used by transitive shared imports.
+    include: [...config.include, 'src/types/assets.d.ts'],
     ...(config.exclude?.length ? { exclude: config.exclude } : {}),
   };
 

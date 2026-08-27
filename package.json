@@ -174,7 +174,7 @@
     "lint-staged": "^16.2.7",
     "prettier": "^3.7.4",
     "react-test-renderer": "^19.1.0",
-    "supabase": "^2.70.5",
+    "supabase": "2.116.0",
     "typescript": "~6.0.3"
   },
   "overrides": {

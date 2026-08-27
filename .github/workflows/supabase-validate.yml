@@ -1,0 +1,53 @@
+name: Supabase Database Validation
+
+on:
+  pull_request:
+    branches: [master]
+    paths:
+      - 'supabase/config.toml'
+      - 'supabase/roles.sql'
+      - 'supabase/migrations/**'
+      - 'supabase/tests/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/supabase-*.yml'
+  push:
+    branches: [master]
+    paths:
+      - 'supabase/config.toml'
+      - 'supabase/roles.sql'
+      - 'supabase/migrations/**'
+      - 'supabase/tests/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/supabase-*.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: supabase-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Fresh replay, pgTAP, and lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: supabase/setup-cli@46f7f98c7f948ad727d22c1e67fab04c223a0520 # v3.0.0
+        with:
+          version: 2.116.0
+      - name: Start local Postgres
+        run: supabase db start
+      - name: Replay every active migration from a clean database
+        run: supabase db reset --local --no-seed
+      - name: Run database pgTAP regression tests
+        run: supabase test db --local supabase/tests/database
+      - name: Lint public database functions
+        run: supabase db lint --local --schema public --fail-on error
+      - name: Stop local Supabase containers
+        if: always()
+        run: supabase stop --no-backup

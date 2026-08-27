@@ -13,6 +13,7 @@ const isFullCiCoverageRun = coverageProfile === 'full-ci';
 
 const COVERAGE_EXCLUDES = [
   '!**/__tests__/**',
+  '!**/*.d.ts',
   '!**/*.stories.{ts,tsx}',
   '!**/queryKeys.ts',
   '!**/schemas.ts',

@@ -1,0 +1,61 @@
+# Production-readiness status
+
+Status date: 2026-08-27
+Active branch: `codex/expo-57-security-upgrade`
+
+## Safety boundary
+
+- No new database migration has been applied permanently to production.
+- Do not merge to `master`, deploy production migrations, or submit a public store release without an explicit action-time confirmation.
+- EAS remains responsible for mobile builds and store submissions; GitHub Actions is responsible for database validation and the intentional Supabase production deployment.
+
+## Completed and verified
+
+- Android registration was repaired for birth-date confirmation and country selection/search.
+- Android build 28 was submitted to the Google Play closed-test track.
+- WinAI entitlement checks and dashboard resource bounds were implemented and regression-tested.
+- The two hosted migration-history rows that were missing from source control were recovered into both the active chain and `supabase/migrations_legacy/remote-production-history/`.
+- CI workflows now target the real default branch (`master`), use Node 22, pin third-party actions to immutable commits, and perform a frozen Deno check.
+- Supabase CLI is pinned to `2.116.0`; the delete-account Edge Function has a committed Deno lockfile.
+- The database validation and manual production workflows are documented in `SUPABASE_PRODUCTION_DEPLOYMENT.md`.
+- The production database password and Supabase personal access token were rotated after accidental terminal-output exposure. The old token was revoked. Secret values are not stored in the repository.
+
+Latest local evidence:
+
+- `npm audit --audit-level=high`: zero vulnerabilities.
+- ESLint: passed.
+- TypeScript typecheck: passed.
+- Jest: 434 suites passed, 1 skipped; 1,913 tests passed, 1 skipped.
+- Focused coverage regression: passed and no longer tries to instrument `.d.ts` files.
+- `actionlint`: passed.
+- Frozen Deno typecheck: passed.
+- `git diff --check`: passed.
+- Repository secret-shape scan: no Supabase PAT or plaintext database-password pattern found.
+
+## Pending database changes
+
+Only these new WinAI migrations should be pending after hosted/local history alignment:
+
+- `20260827120500_winai_entitlement_boundary.sql`
+- `20260827133000_winai_dashboard_resource_bounds.sql`
+
+They have been tested without committing a production change. Before deployment, GitHub Actions must independently rebuild the local database, run pgTAP, lint the schema, link production, list migration history, and perform `supabase db push --linked --dry-run`.
+
+## Open issue
+
+The local Supabase CLI currently returns `401 Unauthorized` for management-API operations after the old token was revoked. This proves the locally stored CLI credential is not currently usable; it does **not** prove whether the separately stored GitHub Actions secret is valid.
+
+Do not assume the credential problem is resolved. Validate it through the GitHub dry-run path. If GitHub also returns 401, create and install another token only after a fresh action-time confirmation, verify it against project `qxzlnjjzvljtdyewyjhb`, then revoke the unusable replacement token.
+
+## Recommended continuation order
+
+1. Commit and push this checkpoint.
+2. Open a pull request to `master` without merging it.
+3. Wait for the ordinary CI and **Supabase Database Validation** workflows.
+4. Repair any reproducible CI failure; do not suppress it.
+5. Request confirmation before merging to `master`.
+6. On `master`, run **Supabase Production Database** in `dry-run` mode.
+7. Review and report the exact pending migration list.
+8. Request a separate explicit confirmation before selecting `deploy` and entering `DEPLOY_PRODUCTION`.
+9. Re-test registration with the first Google Play tester before inviting the remaining testers.
+10. Complete Apple/App Store metadata and the final production audit after the registration test passes.

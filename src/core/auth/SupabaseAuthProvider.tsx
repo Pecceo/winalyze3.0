@@ -54,7 +54,6 @@ type ProfileMeta = {
   username: string;
   birth_date: string;
   country_id: number;
-  plan_id?: string;
   locale?: Locale;
   legal_consent?: {
     accepted_at: string;
@@ -76,7 +75,6 @@ type ProfileUpdate = {
   username?: string;
   birth_date?: string;
   country_id?: number;
-  plan_id?: string;
   locale?: Locale;
 };
 
@@ -187,7 +185,6 @@ function mapUser(authUser: SupabaseUser | null, profile: ProfileRow | null): Use
       : typeof meta.country_id === 'number'
         ? meta.country_id
         : Number(meta.country_id);
-  const metaPlanId = typeof meta.plan_id === 'string' ? meta.plan_id : null;
   const metaLocale = typeof meta.locale === 'string' ? meta.locale : null;
 
   return {
@@ -198,7 +195,7 @@ function mapUser(authUser: SupabaseUser | null, profile: ProfileRow | null): Use
     birthDate: profile?.birth_date ?? metaBirthDate ?? null,
     countryId:
       profile?.country_id ?? (Number.isFinite(metaCountryId ?? NaN) ? metaCountryId : null),
-    planId: profile?.plan_id ?? metaPlanId ?? null,
+    planId: profile?.plan_id ?? null,
     locale: normalizeLocale(profile?.locale ?? metaLocale),
   };
 }
@@ -600,11 +597,18 @@ export function SupabaseAuthProvider({ children }: { children: React.ReactNode }
         if (!supabase) {
           throw new Error('Supabase non configurato');
         }
+        const signupMetadata: ProfileMeta = {
+          username: meta.username,
+          birth_date: meta.birth_date,
+          country_id: meta.country_id,
+          ...(meta.locale === undefined ? {} : { locale: meta.locale }),
+          ...(meta.legal_consent === undefined ? {} : { legal_consent: meta.legal_consent }),
+        };
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
           options: {
-            data: meta,
+            data: signupMetadata,
             emailRedirectTo: redirectTo,
           },
         });
@@ -790,7 +794,14 @@ export function SupabaseAuthProvider({ children }: { children: React.ReactNode }
         if (!userId) {
           throw new Error('Sessione non valida');
         }
-        const { error } = await supabase.from('profiles').update(meta).eq('id', userId);
+        const profileUpdate: ProfileUpdate = {
+          ...(meta.username === undefined ? {} : { username: meta.username }),
+          ...(meta.birth_date === undefined ? {} : { birth_date: meta.birth_date }),
+          ...(meta.country_id === undefined ? {} : { country_id: meta.country_id }),
+          ...(meta.locale === undefined ? {} : { locale: meta.locale }),
+        };
+        if (Object.keys(profileUpdate).length === 0) return;
+        const { error } = await supabase.from('profiles').update(profileUpdate).eq('id', userId);
         if (error) throw error;
         await fetchProfile(userId);
       },

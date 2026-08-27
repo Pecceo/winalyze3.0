@@ -9,11 +9,14 @@ const mockSetAnalyticsSession = jest.fn();
 const mockGetSession = jest.fn();
 const mockOnAuthStateChange = jest.fn();
 const mockSetSession = jest.fn();
+const mockSignUp = jest.fn();
 const mockUpdateUser = jest.fn();
 const mockResend = jest.fn();
 const mockGetUser = jest.fn();
 const mockSignOut = jest.fn();
 const mockMaybeSingle = jest.fn();
+const mockProfileUpdate = jest.fn();
+const mockProfileUpdateEq = jest.fn();
 const mockUnsubscribe = jest.fn();
 const mockBootstrapEnv = jest.fn();
 const mockGetSupabaseAuthStorageKeys = jest.fn();
@@ -63,6 +66,7 @@ jest.mock('@/core/supabase', () => ({
       getSession: (...args: unknown[]) => mockGetSession(...args),
       onAuthStateChange: (...args: unknown[]) => mockOnAuthStateChange(...args),
       setSession: (...args: unknown[]) => mockSetSession(...args),
+      signUp: (...args: unknown[]) => mockSignUp(...args),
       signOut: (...args: unknown[]) => mockSignOut(...args),
       updateUser: (...args: unknown[]) => mockUpdateUser(...args),
       resend: (...args: unknown[]) => mockResend(...args),
@@ -74,6 +78,12 @@ jest.mock('@/core/supabase', () => ({
           maybeSingle: (...args: unknown[]) => mockMaybeSingle(...args),
         }),
       }),
+      update: (...args: unknown[]) => {
+        mockProfileUpdate(...args);
+        return {
+          eq: (...eqArgs: unknown[]) => mockProfileUpdateEq(...eqArgs),
+        };
+      },
     }),
   }),
 }));
@@ -108,11 +118,14 @@ describe('SupabaseAuthProvider account updates', () => {
     mockGetSession.mockReset();
     mockOnAuthStateChange.mockReset();
     mockSetSession.mockReset();
+    mockSignUp.mockReset();
     mockUpdateUser.mockReset();
     mockResend.mockReset();
     mockGetUser.mockReset();
     mockSignOut.mockReset();
     mockMaybeSingle.mockReset();
+    mockProfileUpdate.mockReset();
+    mockProfileUpdateEq.mockReset();
     mockUnsubscribe.mockReset();
     mockBootstrapEnv.mockReset();
     mockGetSupabaseAuthStorageKeys.mockReset();
@@ -148,6 +161,8 @@ describe('SupabaseAuthProvider account updates', () => {
       data: { session, user: session.user },
       error: null,
     });
+    mockSignUp.mockResolvedValue({ data: { session: null }, error: null });
+    mockProfileUpdateEq.mockResolvedValue({ error: null });
     mockGetUser.mockResolvedValue({
       data: {
         user: {
@@ -218,6 +233,98 @@ describe('SupabaseAuthProvider account updates', () => {
       options: { emailRedirectTo: 'https://winalyze.it/auth/confirm' },
     });
     expect(mockGetUser).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not trust a user-editable plan from auth metadata', async () => {
+    mockGetSession.mockResolvedValueOnce({
+      data: {
+        session: {
+          ...session,
+          user: {
+            ...session.user,
+            user_metadata: { ...session.user.user_metadata, plan_id: 'gold' },
+          },
+        },
+      },
+      error: null,
+    });
+    mockMaybeSingle.mockResolvedValueOnce({ data: null, error: null });
+
+    const { getByTestId } = render(
+      <SupabaseAuthProvider>
+        <Harness />
+      </SupabaseAuthProvider>,
+    );
+
+    await waitFor(() => expect(getByTestId('provider-state').props.children).toBe('ready'));
+
+    expect(latestAuth?.user?.planId).toBeNull();
+  });
+
+  it('strips plan_id from signup metadata even when an untyped caller supplies it', async () => {
+    const { getByTestId } = render(
+      <SupabaseAuthProvider>
+        <Harness />
+      </SupabaseAuthProvider>,
+    );
+
+    await waitFor(() => expect(getByTestId('provider-state').props.children).toBe('ready'));
+
+    await act(async () => {
+      await latestAuth?.signUp(
+        'new@example.com',
+        'StrongPass123!',
+        {
+          username: 'NewUser',
+          birth_date: '1991-02-03',
+          country_id: 2,
+          locale: 'it',
+          plan_id: 'gold',
+        } as never,
+        'https://winalyze.it/auth/confirm',
+      );
+    });
+
+    expect(mockSignUp).toHaveBeenCalledWith({
+      email: 'new@example.com',
+      password: 'StrongPass123!',
+      options: {
+        data: {
+          username: 'NewUser',
+          birth_date: '1991-02-03',
+          country_id: 2,
+          locale: 'it',
+        },
+        emailRedirectTo: 'https://winalyze.it/auth/confirm',
+      },
+    });
+  });
+
+  it('strips plan_id from profile updates while preserving allowed fields', async () => {
+    const { getByTestId } = render(
+      <SupabaseAuthProvider>
+        <Harness />
+      </SupabaseAuthProvider>,
+    );
+
+    await waitFor(() => expect(getByTestId('provider-state').props.children).toBe('ready'));
+
+    await act(async () => {
+      await latestAuth?.updateProfile({
+        username: 'NextUser',
+        locale: 'en',
+        plan_id: 'gold',
+      } as never);
+    });
+
+    expect(mockProfileUpdate).toHaveBeenCalledWith({ username: 'NextUser', locale: 'en' });
+    expect(mockProfileUpdateEq).toHaveBeenCalledWith('id', 'user-1');
+
+    await act(async () => {
+      await latestAuth?.updateProfile({ plan_id: 'gold' } as never);
+    });
+
+    expect(mockProfileUpdate).toHaveBeenCalledTimes(1);
   });
 
   it('calls delete-account with string headers and clears the local session', async () => {

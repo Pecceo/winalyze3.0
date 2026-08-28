@@ -100,6 +100,15 @@ describe('auth callback screens', () => {
     expect(mockExchangeAuthCallbackCode).toHaveBeenCalledWith('recovery-code', 'recovery');
   });
 
+  it('exchanges the user-initiated custom-scheme confirmation handoff as PKCE', async () => {
+    mockUseLinkingURL.mockReturnValue('winalyze://auth/confirm?code=confirmation-code');
+
+    const { getByTestId } = render(<ConfirmEmailScreen />);
+
+    await waitFor(() => expect(getByTestId('screen.auth.confirm.success')).toBeTruthy());
+    expect(mockExchangeAuthCallbackCode).toHaveBeenCalledWith('confirmation-code', 'confirmation');
+  });
+
   it('rejects a claimable custom-scheme confirmation callback carrying bearer tokens', async () => {
     mockUseLinkingURL.mockReturnValue(
       'winalyze://auth/confirm#access_token=access&refresh_token=refresh',

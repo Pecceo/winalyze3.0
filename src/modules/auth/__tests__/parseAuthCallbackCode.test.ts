@@ -3,14 +3,18 @@ import { parseAuthCallbackCode } from '../utils/parseAuthCallbackCode';
 describe('parseAuthCallbackCode', () => {
   it.each([
     ['https://winalyze.it/auth/confirm?code=confirm-code_123', 'auth/confirm'],
+    ['https://winalyze.it/auth/confirm/?code=confirm-code_123', 'auth/confirm'],
     ['https://winalyze.it/auth/reset-password?code=recovery.code-123', 'auth/reset-password'],
-  ] as const)('accepts the exact verified callback %s', (url, path) => {
+    ['winalyze://auth/confirm?code=confirm-code_123', 'auth/confirm'],
+    ['winalyze://auth/reset-password?code=recovery.code-123', 'auth/reset-password'],
+  ] as const)('accepts a verified callback with a PKCE code %s', (url, path) => {
     expect(parseAuthCallbackCode(url, path)).toBe(new URL(url).searchParams.get('code'));
   });
 
   it.each([
-    'winalyze://auth/confirm?code=stolen',
     'winalyze://auth/confirm#access_token=access&refresh_token=refresh',
+    'winalyze://auth.evil/confirm?code=stolen',
+    'winalyze://auth/confirm/child?code=stolen',
     'http://winalyze.it/auth/confirm?code=stolen',
     'https://www.winalyze.it/auth/confirm?code=stolen',
     'https://auth.winalyze.it/auth/confirm?code=stolen',
@@ -23,7 +27,6 @@ describe('parseAuthCallbackCode', () => {
 
   it.each([
     'https://winalyze.it/auth/reset-password?code=code',
-    'https://winalyze.it/auth/confirm/?code=code',
     'https://winalyze.it/auth/confirm/child?code=code',
   ])('rejects a callback delivered to the wrong path: %s', (url) => {
     expect(parseAuthCallbackCode(url, 'auth/confirm')).toBeNull();

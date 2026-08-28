@@ -63,14 +63,40 @@ and private `winalyze` scheme. The secure-store backup/data-extraction rules
 resolved successfully from the Expo Secure Store dependency during resource
 processing.
 
+### Auth callback handoff blocker
+
+On 2026-08-28, a real Android confirmation-email test proved that the
+Supabase verification link reaches `https://winalyze.it/auth/confirm/` in the
+browser and does not open the app. This is a confirmed release blocker, not a
+tester error. The HTTPS callback is reached as an HTTP redirect from the
+Supabase link; Android does not re-run App Link resolution after that browser
+redirect. The trailing slash also differs from the exact native callback path.
+
+The required correction is a user-initiated handoff page on `winalyze.it`.
+After Supabase has verified the email, that page must expose a button which
+opens the app's registered `winalyze://auth/confirm?code=...` or
+`winalyze://auth/reset-password?code=...` callback. The app accepts only the
+exact callback shape and exchanges only the one-time PKCE code; it continues
+to reject bearer-token fragments. This design follows Supabase's current
+mobile PKCE guidance and avoids relying on a browser redirect to trigger an
+Android App Link.
+
+The source changes require two independently reviewed releases: the
+`winalyze-site` handoff page must be deployed, and a new Android closed-test
+build containing the callback parser must be installed. Neither has been
+deployed or submitted yet. Re-run the first-tester smoke test only after both
+are available; do not treat the existing build 28 result as a pass.
+
 ### Verified deep-link association documents
 
 On 2026-08-28, both public association documents returned HTTP 200 with
 `application/json`. Android `assetlinks.json` names package
 `com.winalyze.app`; Apple `apple-app-site-association` names application ID
 `6J535B35NZ.com.winalyze.app`; both restrict the supported paths to
-`/auth/confirm` and `/auth/reset-password`, matching `app.json`. The Android
-certificate fingerprint is published by the domain but has not been compared
+`/auth/confirm` and `/auth/reset-password`, matching `app.json`. These
+association files remain useful for direct verified links, but they cannot by
+themselves cause Android to leave a browser after Supabase has redirected to
+the HTTPS callback. The Android certificate fingerprint is published by the domain but has not been compared
 with the Google Play app-signing certificate; that comparison remains a
 manual console check before production release.
 

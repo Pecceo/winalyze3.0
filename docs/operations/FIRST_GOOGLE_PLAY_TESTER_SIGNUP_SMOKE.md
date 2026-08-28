@@ -24,9 +24,10 @@ and CI do not substitute for it.
    confirmation-email state without exposing a misleading success session.
 3. Open the fresh confirmation email on that same Android device and tap its
    link once.
-4. The link must open WinAlyze through `https://winalyze.it/auth/confirm`,
-   complete confirmation, and leave the tester signed in with the expected
-   profile data.
+4. The link may first open the verified `winalyze.it` page. On that page, tap
+   **Apri WinAlyze e conferma l’email** once. WinAlyze must then open, complete
+   confirmation, and leave the tester signed in with the expected profile
+   data.
 5. Close and reopen the app. The valid session/profile must remain available.
 
 ## Record only non-sensitive evidence
@@ -38,7 +39,7 @@ and the callback **path only**; redact the query string, codes, and tokens.
 ## Failure handling
 
 Do not retry the same email link repeatedly, and do not paste the link into a
-chat. Report whether the failure occurred before email delivery, while opening
-the HTTPS link, during confirmation exchange, or after app relaunch. If more
-testers have already been invited, use one of them for this gate before relying
-on the cohort as release evidence.
+chat. Report whether the failure occurred before email delivery, on the
+verified website handoff page, while opening WinAlyze, during confirmation
+exchange, or after app relaunch. If more testers have already been invited,
+use one of them for this gate before relying on the cohort as release evidence.

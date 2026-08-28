@@ -10,6 +10,27 @@ function hasAsciiControlCharacter(value: string): boolean {
   });
 }
 
+function isExpectedCallbackUrl(url: URL, expectedPath: AuthCallbackPath): boolean {
+  const httpsPath = `/${expectedPath}`;
+  if (
+    url.origin === AUTH_CALLBACK_ORIGIN &&
+    url.username === '' &&
+    url.password === '' &&
+    (url.pathname === httpsPath || url.pathname === `${httpsPath}/`)
+  ) {
+    return true;
+  }
+
+  const [host, pathname] = expectedPath.split('/');
+  return (
+    url.protocol === 'winalyze:' &&
+    url.hostname === host &&
+    url.pathname === `/${pathname}` &&
+    url.username === '' &&
+    url.password === ''
+  );
+}
+
 export function parseAuthCallbackCode(
   rawUrl: string | null | undefined,
   expectedPath: AuthCallbackPath,
@@ -23,13 +44,7 @@ export function parseAuthCallbackCode(
     return null;
   }
 
-  if (
-    url.origin !== AUTH_CALLBACK_ORIGIN ||
-    url.username !== '' ||
-    url.password !== '' ||
-    url.pathname !== `/${expectedPath}` ||
-    url.hash !== ''
-  ) {
+  if (!isExpectedCallbackUrl(url, expectedPath) || url.hash !== '') {
     return null;
   }
 

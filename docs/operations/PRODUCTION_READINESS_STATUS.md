@@ -45,6 +45,16 @@ They have been tested without committing a production change. Before deployment,
 
 ## Open issue
 
+### Android release verification
+
+`./gradlew :app:processReleaseResources` completed successfully when run with
+`SENTRY_DISABLE_AUTO_UPLOAD=true` and `NODE_ENV=production`. The same local
+release task fails without that opt-out because no local `SENTRY_AUTH_TOKEN`
+is available for source-map upload. This is expected for a machine that does
+not hold the token, but it does **not** verify that the separate EAS production
+environment has a valid Sentry upload token. Do not create or disclose a token
+to address this; verify it only during an authorized EAS production build.
+
 ### Database validation compatibility blocker
 
 The ordinary CI and all 13 module workflows passed for commit `651ee9b`. The

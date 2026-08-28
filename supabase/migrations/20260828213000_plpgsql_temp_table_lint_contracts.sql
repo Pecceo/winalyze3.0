@@ -132,7 +132,7 @@ begin
     0
   );
 
-  perform 'PRAGMA:table: [pg_temp].match_overview_due_candidates(fixture_id integer, kickoff_at timestamp with time zone, refresh_kind text, is_final_window boolean)';
+  perform 'PRAGMA:table: pg_temp.match_overview_due_candidates(fixture_id integer, kickoff_at timestamp with time zone, refresh_kind text, is_final_window boolean)';
 
   insert into private.match_overview_jobs (
     fixture_id,
@@ -1640,7 +1640,7 @@ begin
   from ranked_key
   where key_rn = 1;
 
-  perform 'PRAGMA:table: [pg_temp]._ai_stats_v24_emissions_norm(fixture_id integer, card_id text, prediction_key text, scope text, market_key text, entity_id bigint, team_id bigint, side text, direction text, line numeric, expected numeric, prob numeric, confidence numeric, odds_decimal numeric, prob_raw numeric, prob_cal numeric, market_id integer, league_id integer, market_family text, selection_label text, line_key text, total numeric, handicap numeric, implied_probability numeric, edge numeric, expected_value numeric, bet_score numeric, quality_class text, calibration_sample_size integer, probability_source text, used_lambda numeric, lambda_home numeric, lambda_away numeric, lambda_total numeric, odd_id bigint, meta jsonb, selection_key text, settlement_status text, raw_model_version text, calibration_run_id_used bigint, bookmaker_id integer, correlation_family text, calibration_metadata_exists boolean, calibration_applied boolean, calibration_source text, calibration_reason text, calibration_wins integer, calibration_losses integer, calibration_bucket_center numeric, calibration_bucket_distance numeric, calibration_guard_passed boolean, calibration_reliability_raw numeric, calibration_reliability_effective numeric, calibration_weight_effective numeric, calibration_shift_logit numeric, calibration_prob_delta numeric, odd_rn bigint, key_rn bigint)';
+  perform 'PRAGMA:table: pg_temp._ai_stats_v24_emissions_norm(fixture_id integer, card_id text, prediction_key text, scope text, market_key text, entity_id bigint, team_id bigint, side text, direction text, line numeric, expected numeric, prob numeric, confidence numeric, odds_decimal numeric, prob_raw numeric, prob_cal numeric, market_id integer, league_id integer, market_family text, selection_label text, line_key text, total numeric, handicap numeric, implied_probability numeric, edge numeric, expected_value numeric, bet_score numeric, quality_class text, calibration_sample_size integer, probability_source text, used_lambda numeric, lambda_home numeric, lambda_away numeric, lambda_total numeric, odd_id bigint, meta jsonb, selection_key text, settlement_status text, raw_model_version text, calibration_run_id_used bigint, bookmaker_id integer, correlation_family text, calibration_metadata_exists boolean, calibration_applied boolean, calibration_source text, calibration_reason text, calibration_wins integer, calibration_losses integer, calibration_bucket_center numeric, calibration_bucket_distance numeric, calibration_guard_passed boolean, calibration_reliability_raw numeric, calibration_reliability_effective numeric, calibration_weight_effective numeric, calibration_shift_logit numeric, calibration_prob_delta numeric, odd_rn bigint, key_rn bigint)';
 
   select count(*) into v_input_rows
   from jsonb_to_recordset(coalesce(p_payload, '[]'::jsonb)) as x(

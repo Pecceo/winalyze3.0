@@ -36,7 +36,7 @@ select lives_ok(
 
 select ok(
   position(
-    'pragma:table: [pg_temp].match_overview_due_candidates'
+    'pragma:table: pg_temp.match_overview_due_candidates'
     in lower(pg_get_functiondef('public.enqueue_due_match_overviews(timestamp with time zone,integer)'::regprocedure))
   ) > 0,
   'match overview scheduler declares its temporary candidate shape to plpgsql_check'
@@ -94,7 +94,7 @@ select ok(
 );
 select ok(
   position(
-    'pragma:table: [pg_temp]._ai_stats_v24_emissions_norm'
+    'pragma:table: pg_temp._ai_stats_v24_emissions_norm'
     in lower(pg_get_functiondef('public.upsert_prediction_emissions_stats_v24(jsonb)'::regprocedure))
   ) > 0,
   'prediction emission upsert declares its normalized temporary relation to plpgsql_check'

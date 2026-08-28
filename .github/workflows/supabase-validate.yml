@@ -47,7 +47,7 @@ jobs:
       - name: Run database pgTAP regression tests
         run: supabase test db --local supabase/tests/database
       - name: Lint public database functions
-        run: supabase db query --local --file supabase/scripts/validate_plpgsql.sql
+        run: supabase db lint --local --schema public --fail-on error
       - name: Stop local Supabase containers
         if: always()
         run: supabase stop --no-backup

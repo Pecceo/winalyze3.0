@@ -55,6 +55,14 @@ not hold the token, but it does **not** verify that the separate EAS production
 environment has a valid Sentry upload token. Do not create or disclose a token
 to address this; verify it only during an authorized EAS production build.
 
+The generated release manifest was inspected after that task. It contains only
+`INTERNET`, biometric/fingerprint, vibration, network-state, and the Android
+system dynamic-receiver permission; it does not include camera, microphone, or
+storage permissions. Its deep-link filters match the intended HTTPS callbacks
+and private `winalyze` scheme. The secure-store backup/data-extraction rules
+resolved successfully from the Expo Secure Store dependency during resource
+processing.
+
 ### Verified deep-link association documents
 
 On 2026-08-28, both public association documents returned HTTP 200 with

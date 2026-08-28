@@ -55,3 +55,17 @@ jobs:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
         run: supabase migration list --linked
+      - name: Build a read-only schema-drift report
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: |
+          supabase db diff --linked --schema public --output /tmp/remote-schema-drift.sql
+          echo "Schema-drift SQL lines: $(wc -l < /tmp/remote-schema-drift.sql)"
+      - name: Retain schema-drift report for review
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: remote-schema-drift
+          path: /tmp/remote-schema-drift.sql
+          if-no-files-found: error
+          retention-days: 7

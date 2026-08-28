@@ -1,9 +1,9 @@
-# First Google Play tester — registration smoke test
+# Google Play closed tester — registration smoke test
 
 ## Purpose
 
 Validate the real Android closed-test build and the production Auth callback
-path before inviting further testers. This is a manual test; automated tests
+path with at least one existing tester. This is a manual test; automated tests
 and CI do not substitute for it.
 
 ## Preconditions
@@ -39,5 +39,6 @@ and the callback **path only**; redact the query string, codes, and tokens.
 
 Do not retry the same email link repeatedly, and do not paste the link into a
 chat. Report whether the failure occurred before email delivery, while opening
-the HTTPS link, during confirmation exchange, or after app relaunch. Do not
-invite additional testers until this smoke test passes.
+the HTTPS link, during confirmation exchange, or after app relaunch. If more
+testers have already been invited, use one of them for this gate before relying
+on the cohort as release evidence.

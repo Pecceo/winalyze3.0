@@ -3,7 +3,7 @@
 Status date: 2026-08-28
 Active branch: `codex/expo-57-security-upgrade`
 
-Latest branch checkpoint: PR [#2](https://github.com/Pecceo/winalyze3.0/pull/2), commit `311c6a4`.
+Latest verified database-fix checkpoint: PR [#2](https://github.com/Pecceo/winalyze3.0/pull/2), commit `b8164789`.
 
 ## Safety boundary
 
@@ -20,6 +20,7 @@ Latest branch checkpoint: PR [#2](https://github.com/Pecceo/winalyze3.0/pull/2),
 - CI workflows now target the real default branch (`master`), use Node 22, pin third-party actions to immutable commits, and perform a frozen Deno check.
 - Supabase CLI is pinned to `2.116.0`; the delete-account Edge Function has a committed Deno lockfile.
 - The database validation and manual production workflows are documented in `SUPABASE_PRODUCTION_DEPLOYMENT.md`.
+- Strict Supabase database validation now passes fresh migration replay, 28 database-function contract assertions, the full pgTAP directory, and `supabase db lint --local --schema public --fail-on error` without filtering or suppressing findings.
 - The production database password and Supabase personal access token were rotated after accidental terminal-output exposure. The old token was revoked. Secret values are not stored in the repository.
 
 Latest local evidence:
@@ -48,12 +49,18 @@ but not in the broad form initially feared:
 
 Conclusion: there is no evidence of a large set of untracked hosted migration-history versions. There **is** a confirmed pending two-migration deployment boundary, and the raw dump comparison alone cannot authorize a production deployment. The source files do not apply themselves: any production deployment must still follow the manual GitHub dry-run and explicit deploy confirmation after the database-validation blocker is genuinely fixed.
 
+That inventory was a point-in-time read-only snapshot. This branch subsequently added the
+forward-only lint-contract migration listed below, so the reviewed source pending set is now
+three migrations. This is a source-control conclusion, not a newly executed remote inventory;
+no hosted migration or schema change was made while resolving the lint blocker.
+
 ## Pending database changes
 
 Only these new WinAI migrations should be pending after hosted/local history alignment:
 
 - `20260827120500_winai_entitlement_boundary.sql`
 - `20260827133000_winai_dashboard_resource_bounds.sql`
+- `20260828213000_plpgsql_temp_table_lint_contracts.sql`
 
 They have been tested without committing a production change. Before deployment, GitHub Actions must independently rebuild the local database, run pgTAP, lint the schema, link production, list migration history, and perform `supabase db push --linked --dry-run`.
 
@@ -114,22 +121,29 @@ the HTTPS callback. The Android certificate fingerprint is published by the doma
 with the Google Play app-signing certificate; that comparison remains a
 manual console check before production release.
 
-### Database validation compatibility blocker
+### Resolved database validation compatibility blocker
 
-The ordinary CI and all 13 module workflows passed for commit `651ee9b`. The
-Supabase Database Validation workflow still cannot pass a strict static check
-of functions which create temporary tables. An attempted compatibility helper
-was reverted because the local Supabase image does not expose
-`plpgsql_make_pragma(regprocedure)`.
+The blocker was resolved structurally in
+`20260828213000_plpgsql_temp_table_lint_contracts.sql`. The seven affected
+functions now carry 11 inline `PRAGMA:table` declarations describing their
+function-local temporary relations. This capability is present in the
+`plpgsql_check` 2.7.11 release used by the current Supabase Postgres image; it
+does not require the newer `plpgsql_make_pragma` generator.
 
-This is **not** a credential failure and it must not be treated as a passing
-database check. The helper was added upstream in `plpgsql_check` 2.10, while
-the current Supabase local stack documents an older extension release. Do not
-bypass or filter the lint findings. A valid next fix requires either a
-supported local validation image with the required extension capability, or a
-reviewable change to the affected database functions/migration strategy;
-neither option has been applied to production. The standard `supabase db
-lint` remains enabled rather than being filtered or bypassed.
+The declarations do not disable a function, hide a finding, replace the CLI
+lint command, or move SQL into dynamic execution. They provide relation shapes
+to the same static checker, which then validates the subsequent statements.
+At runtime each declaration is only a constant `PERFORM`, so no extension
+function is called and the Elo state machine, locking, transaction boundaries,
+temporary-table isolation, and result signatures are unchanged. A generated
+equivalence check confirmed that removing only the pragma statements reproduces
+all seven previous function definitions exactly.
+
+GitHub run
+[#33204743141](https://github.com/Pecceo/winalyze3.0/actions/runs/33204743141)
+passed a clean replay, the full database pgTAP directory, and the unchanged
+`supabase db lint --local --schema public --fail-on error` command. No
+production migration was applied.
 
 The local Supabase CLI currently returns `401 Unauthorized` for management-API operations after the old token was revoked. This proves the locally stored CLI credential is not currently usable. The read-only GitHub reconciliation run succeeded, so the separately stored GitHub Actions secret and database password work for that workflow without exposing their values.
 

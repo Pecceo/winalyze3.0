@@ -47,6 +47,20 @@ The current GitHub Actions token expires on **2026-11-25**. Rotate it before tha
 
 This proves that the active migration chain can recreate a database and that its database regression tests pass without using production data.
 
+### Temporary-table function contracts
+
+`plpgsql_check` 2.7.11 cannot infer relation shapes from temporary tables that
+are created inside a PL/pgSQL function. Affected functions therefore declare
+the exact shapes with inline `PERFORM 'PRAGMA:table: ...'` statements, as
+supported by that extension version. These declarations are static-analysis
+metadata, not lint exclusions: the normal `supabase db lint` command still
+checks every subsequent statement and still fails on every error.
+
+Do not replace these declarations with dynamic SQL or a function-level disable.
+When a temporary table changes, update its table pragma in the same forward-only
+migration and extend the runtime pgTAP contract. The inline string form is
+intentional because it has no runtime dependency on the lint extension.
+
 ## Recovery policy
 
 Production migrations are forward-only. If a deployment succeeds but introduces a defect, create and validate a new corrective migration; do not edit an already-applied migration or delete its history row. For destructive changes, verify the applicable Supabase backup/PITR capability and write a tested rollback plan before deployment.

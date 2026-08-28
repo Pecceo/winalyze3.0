@@ -40,11 +40,7 @@ begin
     newtable => trigger.tgnewtable,
     fatal_errors => false,
     pragmas => array(
-      select plpgsql_make_pragma(
-        routine.oid,
-        coalesce(trigger.tgrelid, 0),
-        fatal_errors => false
-      )
+      select plpgsql_make_pragma(routine.oid::regprocedure)
     )
   ) as finding
   where namespace.nspname = 'public'

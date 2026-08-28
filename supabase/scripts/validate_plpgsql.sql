@@ -7,12 +7,12 @@
 -- triggers) is still checked, and any error aborts the command. Runtime pgTAP
 -- coverage for the temporary-table routines lives in database_function_contracts.test.sql.
 
-set local search_path = extensions, public, pg_catalog;
-
 do $lint$
 declare
   diagnostics text;
 begin
+  perform set_config('search_path', 'extensions, public, pg_catalog', true);
+
   select string_agg(
     format(
       '%s:%s:%s: %s',

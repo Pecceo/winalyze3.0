@@ -47,6 +47,7 @@ but not in the broad form initially feared:
 - The expected non-ACL schema differences are the two pending dashboard indexes and the `profiles.plan_id` default / entitlement-function changes. Do **not** apply a raw schema-diff artifact: the dump also includes environment-specific role grants, and a local Supabase bootstrap's ACL output is not a safe production migration plan.
 
 Conclusion: there is no evidence of a large set of untracked hosted migration-history versions. There **is** a confirmed pending two-migration deployment boundary, and the raw dump comparison alone cannot authorize a production deployment. The source files do not apply themselves: any production deployment must still follow the manual GitHub dry-run and explicit deploy confirmation after the database-validation blocker is genuinely fixed.
+
 ## Pending database changes
 
 Only these new WinAI migrations should be pending after hosted/local history alignment:

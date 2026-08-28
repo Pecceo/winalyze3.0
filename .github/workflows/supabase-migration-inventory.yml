@@ -2,7 +2,10 @@ name: Supabase Migration Inventory
 
 on:
   workflow_dispatch:
-
+  # One-time, branch-restricted trigger for the final read-only reconciliation.
+  push:
+    branches: [codex/expo-57-security-upgrade]
+    paths: ['.github/workflows/supabase-migration-inventory.yml']
 permissions:
   contents: read
 

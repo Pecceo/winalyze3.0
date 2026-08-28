@@ -3,6 +3,8 @@
 Status date: 2026-08-27
 Active branch: `codex/expo-57-security-upgrade`
 
+Latest CI checkpoint: PR [#2](https://github.com/Pecceo/winalyze3.0/pull/2), commit `651ee9b`.
+
 ## Safety boundary
 
 - No new database migration has been applied permanently to production.
@@ -42,6 +44,22 @@ Only these new WinAI migrations should be pending after hosted/local history ali
 They have been tested without committing a production change. Before deployment, GitHub Actions must independently rebuild the local database, run pgTAP, lint the schema, link production, list migration history, and perform `supabase db push --linked --dry-run`.
 
 ## Open issue
+
+### Database validation compatibility blocker
+
+The ordinary CI and all 13 module workflows passed for commit `651ee9b`. The
+Supabase Database Validation workflow still fails before database routine
+analysis because its local Supabase image does not expose
+`plpgsql_make_pragma(regprocedure)`. That helper is required by the attempted
+strict lint implementation for functions which create temporary tables.
+
+This is **not** a credential failure and it must not be treated as a passing
+database check. The helper was added upstream in `plpgsql_check` 2.10, while
+the current Supabase local stack documents an older extension release. Do not
+bypass or filter the lint findings. A valid next fix requires either a
+supported local validation image with the required extension capability, or a
+reviewable change to the affected database functions/migration strategy;
+neither option has been applied to production.
 
 The local Supabase CLI currently returns `401 Unauthorized` for management-API operations after the old token was revoked. This proves the locally stored CLI credential is not currently usable; it does **not** prove whether the separately stored GitHub Actions secret is valid.
 

@@ -1,9 +1,9 @@
 # Production-readiness status
 
-Status date: 2026-08-27
+Status date: 2026-08-28
 Active branch: `codex/expo-57-security-upgrade`
 
-Latest CI checkpoint: PR [#2](https://github.com/Pecceo/winalyze3.0/pull/2), commit `651ee9b`.
+Latest branch checkpoint: PR [#2](https://github.com/Pecceo/winalyze3.0/pull/2), commit `311c6a4`.
 
 ## Safety boundary
 
@@ -34,6 +34,19 @@ Latest local evidence:
 - `git diff --check`: passed.
 - Repository secret-shape scan: no Supabase PAT or plaintext database-password pattern found.
 
+## Read-only migration reconciliation (2026-08-28)
+
+The concern that local migration files might only have been written for manual SQL
+Editor execution was valid and required verification. It is **partly** confirmed,
+but not in the broad form initially feared:
+
+- Read-only GitHub run [#33200489684](https://github.com/Pecceo/winalyze3.0/actions/runs/33200489684) rebuilt the active chain locally, dumped only the `public` schema locally and remotely, and compared hosted migration history. It did not read or print credential values, inspect production data, deploy a migration, or modify the hosted schema.
+- History has **98** versions on both sides, **2** local-only versions, and **0** hosted-only versions. The two local-only versions are exactly the WinAI migrations listed below.
+- The separate GitHub Actions Supabase credentials therefore work for the approved read-only workflow. The local CLI's `401 Unauthorized` remains a separate, unusable local credential and is not evidence that GitHub's secret is bad.
+- Of 188 public function names present in both schema dumps, 183 have equal normalized function bodies. The five substantive differences are all in the local-only entitlement migration: `handle_new_user` and the four `get_winai_*` page functions. All 51 hosted public policies match the reconstructed local policy definitions.
+- The expected non-ACL schema differences are the two pending dashboard indexes and the `profiles.plan_id` default / entitlement-function changes. Do **not** apply a raw schema-diff artifact: the dump also includes environment-specific role grants, and a local Supabase bootstrap's ACL output is not a safe production migration plan.
+
+Conclusion: there is no evidence of a large set of untracked hosted migration-history versions. There **is** a confirmed pending two-migration deployment boundary, and the raw dump comparison alone cannot authorize a production deployment. The source files do not apply themselves: any production deployment must still follow the manual GitHub dry-run and explicit deploy confirmation after the database-validation blocker is genuinely fixed.
 ## Pending database changes
 
 Only these new WinAI migrations should be pending after hosted/local history alignment:
@@ -117,9 +130,9 @@ reviewable change to the affected database functions/migration strategy;
 neither option has been applied to production. The standard `supabase db
 lint` remains enabled rather than being filtered or bypassed.
 
-The local Supabase CLI currently returns `401 Unauthorized` for management-API operations after the old token was revoked. This proves the locally stored CLI credential is not currently usable; it does **not** prove whether the separately stored GitHub Actions secret is valid.
+The local Supabase CLI currently returns `401 Unauthorized` for management-API operations after the old token was revoked. This proves the locally stored CLI credential is not currently usable. The read-only GitHub reconciliation run succeeded, so the separately stored GitHub Actions secret and database password work for that workflow without exposing their values.
 
-Do not assume the credential problem is resolved. Validate it through the GitHub dry-run path. If GitHub also returns 401, create and install another token only after a fresh action-time confirmation, verify it against project `qxzlnjjzvljtdyewyjhb`, then revoke the unusable replacement token.
+Do not create or replace a local token merely to remove this `401`. A new credential still requires a fresh action-time confirmation, and the production path remains the GitHub workflow.
 
 ## Recommended continuation order
 

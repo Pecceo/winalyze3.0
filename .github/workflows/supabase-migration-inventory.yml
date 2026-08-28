@@ -39,7 +39,12 @@ jobs:
       - uses: supabase/setup-cli@46f7f98c7f948ad727d22c1e67fab04c223a0520 # v3.0.0
         with:
           version: 2.116.0
-      - name: Link the hosted project without changing it
+      - name: Rebuild the local schema from active migrations
+        run: |
+          supabase start
+          supabase db reset --local --no-seed
+      - name: Dump the rebuilt local public schema
+        run: supabase db dump --local --schema public --file local-public-schema.sql      - name: Link the hosted project without changing it
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
@@ -67,6 +72,7 @@ jobs:
         with:
           name: remote-schema-drift
           path: |
+            local-public-schema.sql
             remote-schema-drift.sql
             remote-public-schema.sql
           if-no-files-found: error

@@ -1,9 +1,10 @@
 begin;
 
-select plan(20);
+select plan(28);
 
--- plpgsql_check cannot resolve these function-local temporary relations, so
--- prove the real execution paths instead of suppressing its diagnostics.
+-- Runtime execution remains the primary behavior contract. Inline table pragmas
+-- separately teach plpgsql_check the exact temporary relation shapes without
+-- disabling or filtering any of the subsequent static checks.
 select lives_ok(
   $$ select public.enqueue_due_match_overviews(now(), 1) $$,
   'match overview scheduler resolves its temporary candidate table'
@@ -31,6 +32,89 @@ select lives_ok(
 select lives_ok(
   $$ select * from public.upsert_prediction_emissions_stats_v24('[]'::jsonb) $$,
   'prediction emission upsert resolves its normalized temporary table'
+);
+
+select ok(
+  position(
+    'pragma:table: [pg_temp].match_overview_due_candidates'
+    in lower(pg_get_functiondef('public.enqueue_due_match_overviews(timestamp with time zone,integer)'::regprocedure))
+  ) > 0,
+  'match overview scheduler declares its temporary candidate shape to plpgsql_check'
+);
+select ok(
+  position(
+    'pragma:table: tmp_s'
+    in lower(pg_get_functiondef('public.fn_rebuild_calibration_run(text,integer,integer,numeric)'::regprocedure))
+  ) > 0,
+  'legacy calibration rebuild declares tmp_s to plpgsql_check'
+);
+select ok(
+  position(
+    'pragma:table: _elo'
+    in lower(pg_get_functiondef('public.fn_rebuild_team_elo(numeric,numeric,numeric)'::regprocedure))
+  ) > 0,
+  'team Elo rebuild declares its sequential temporary state to plpgsql_check'
+);
+select ok(
+  position(
+    'pragma:table: tmp_prediction_calibration_source'
+    in lower(pg_get_functiondef('public.rebuild_prediction_calibration_buckets_for_model(text,integer,numeric,integer)'::regprocedure))
+  ) > 0
+  and position(
+    'pragma:table: tmp_prediction_calibration_specific'
+    in lower(pg_get_functiondef('public.rebuild_prediction_calibration_buckets_for_model(text,integer,numeric,integer)'::regprocedure))
+  ) > 0
+  and position(
+    'pragma:table: tmp_prediction_calibration_selection_defaults'
+    in lower(pg_get_functiondef('public.rebuild_prediction_calibration_buckets_for_model(text,integer,numeric,integer)'::regprocedure))
+  ) > 0
+  and position(
+    'pragma:table: tmp_prediction_calibration_market_defaults'
+    in lower(pg_get_functiondef('public.rebuild_prediction_calibration_buckets_for_model(text,integer,numeric,integer)'::regprocedure))
+  ) > 0,
+  'calibration rebuild declares all four temporary relations to plpgsql_check'
+);
+select ok(
+  position(
+    'pragma:table: tmp_calibration_source'
+    in lower(pg_get_functiondef('public.rebuild_prediction_calibration_buckets_for_model_v2(text,integer,numeric,integer,integer,boolean,integer)'::regprocedure))
+  ) > 0,
+  'calibration rebuild v2 declares its temporary source to plpgsql_check'
+);
+select ok(
+  position(
+    'pragma:table: tmp_calibration_source('
+    in lower(pg_get_functiondef('public.rebuild_prediction_calibration_buckets_for_model_v3(text,integer,numeric,integer,integer,boolean,integer,integer)'::regprocedure))
+  ) > 0
+  and position(
+    'pragma:table: tmp_calibration_source_bucketed'
+    in lower(pg_get_functiondef('public.rebuild_prediction_calibration_buckets_for_model_v3(text,integer,numeric,integer,integer,boolean,integer,integer)'::regprocedure))
+  ) > 0,
+  'calibration rebuild v3 declares both temporary relations to plpgsql_check'
+);
+select ok(
+  position(
+    'pragma:table: [pg_temp]._ai_stats_v24_emissions_norm'
+    in lower(pg_get_functiondef('public.upsert_prediction_emissions_stats_v24(jsonb)'::regprocedure))
+  ) > 0,
+  'prediction emission upsert declares its normalized temporary relation to plpgsql_check'
+);
+select is(
+  (
+    select count(*)::integer
+    from unnest(array[
+      'public.enqueue_due_match_overviews(timestamp with time zone,integer)'::regprocedure,
+      'public.fn_rebuild_calibration_run(text,integer,integer,numeric)'::regprocedure,
+      'public.fn_rebuild_team_elo(numeric,numeric,numeric)'::regprocedure,
+      'public.rebuild_prediction_calibration_buckets_for_model(text,integer,numeric,integer)'::regprocedure,
+      'public.rebuild_prediction_calibration_buckets_for_model_v2(text,integer,numeric,integer,integer,boolean,integer)'::regprocedure,
+      'public.rebuild_prediction_calibration_buckets_for_model_v3(text,integer,numeric,integer,integer,boolean,integer,integer)'::regprocedure,
+      'public.upsert_prediction_emissions_stats_v24(jsonb)'::regprocedure
+    ]) as target(function_oid)
+    where position('plpgsql_check_pragma(' in lower(pg_get_functiondef(function_oid))) > 0
+  ),
+  0,
+  'temporary-table contracts add no runtime dependency on the lint extension'
 );
 
 select lives_ok(

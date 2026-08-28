@@ -2,6 +2,11 @@ name: Supabase Migration Inventory
 
 on:
   workflow_dispatch:
+  # Temporarily restricted to this trusted branch while the one-time remote
+  # schema audit is completed. This trigger is removed after the audit run.
+  push:
+    branches: [codex/expo-57-security-upgrade]
+    paths: ['.github/workflows/supabase-migration-inventory.yml']
 
 permissions:
   contents: read
@@ -57,10 +62,17 @@ jobs:
         run: |
           supabase db diff --linked --schema public > remote-schema-drift.sql
           echo "Schema-drift SQL lines: $(wc -l < remote-schema-drift.sql)"
-      - name: Retain schema-drift report for review
+      - name: Dump the remote public schema for offline comparison
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: supabase db dump --linked --schema public --file remote-public-schema.sql
+      - name: Retain read-only schema audit reports
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: remote-schema-drift
-          path: remote-schema-drift.sql
+          path: |
+            remote-schema-drift.sql
+            remote-public-schema.sql
           if-no-files-found: error
           retention-days: 7

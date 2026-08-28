@@ -2,6 +2,11 @@ name: Supabase Migration Inventory
 
 on:
   workflow_dispatch:
+  # This narrowly scoped push trigger runs the one-time inventory on the
+  # current trusted branch before the workflow exists on the default branch.
+  push:
+    branches: [codex/expo-57-security-upgrade]
+    paths: ['.github/workflows/supabase-migration-inventory.yml']
 
 permissions:
   contents: read

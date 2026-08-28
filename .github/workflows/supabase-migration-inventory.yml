@@ -44,7 +44,8 @@ jobs:
           supabase start
           supabase db reset --local --no-seed
       - name: Dump the rebuilt local public schema
-        run: supabase db dump --local --schema public --file local-public-schema.sql      - name: Link the hosted project without changing it
+        run: supabase db dump --local --schema public --file local-public-schema.sql
+      - name: Link the hosted project without changing it
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}

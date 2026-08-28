@@ -16,7 +16,8 @@ export type SafeImageProps = ExpoImageProps;
  */
 export const Image = memo(function SafeImage({ source, style, ...props }: SafeImageProps) {
   if (isRemoteImageSourceAllowed(source)) {
-    return <ExpoImage {...props} source={source} style={style} />;
+    const imageProps = source === undefined ? props : { ...props, source };
+    return style === undefined ? <ExpoImage {...imageProps} /> : <ExpoImage {...imageProps} style={style} />;
   }
 
   return (

@@ -56,12 +56,12 @@ export default function MatchIndex() {
   );
 
   if (matchId && (target === 'compare' || target === 'events')) {
+    const detailOptions = returnTo
+      ? { returnTo, status: target === 'events' ? 'FT' : 'NS' }
+      : { status: target === 'events' ? 'FT' : 'NS' };
     return (
       <Redirect
-        href={matchDetailHref(matchId, {
-          returnTo,
-          status: target === 'events' ? 'FT' : 'NS',
-        })}
+        href={matchDetailHref(matchId, detailOptions)}
       />
     );
   }

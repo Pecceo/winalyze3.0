@@ -22,7 +22,6 @@ describe('venueExpected', () => {
   it('falls back to general when a venue side is missing', () => {
     const value = venueExpected({
       teamVenueFor: null,
-      oppVenueAgainst: undefined,
       teamGeneralFor: 5,
       oppGeneralAgainst: 3,
     });

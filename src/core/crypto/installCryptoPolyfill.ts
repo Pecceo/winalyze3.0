@@ -32,7 +32,7 @@ export function installCryptoPolyfill(
     ? existing.getRandomValues!.bind(existing)
     : <T extends SupportedRandomArray>(array: T): T => getRandomValues(array) as T;
 
-  if (hasDigest) {
+  if (existing?.subtle?.digest) {
     cryptoWithFallbacks.subtle = existing.subtle;
   } else {
     const subtleWithFallback = Object.create(existing?.subtle ?? null) as NonNullable<

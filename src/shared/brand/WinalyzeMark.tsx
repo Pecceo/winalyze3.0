@@ -49,9 +49,13 @@ export function WinalyzeMark({
   const arrowColor = color ?? (monochrome ? BRAND_COLORS.chalk : BRAND_COLORS.mint);
   const showArea = !monochrome && area > 0;
   const tid = (suffix: string) => (testID ? `${testID}-${suffix}` : undefined);
+  const testIdProps = (suffix?: string) => {
+    const value = suffix ? tid(suffix) : testID;
+    return value ? { testID: value } : {};
+  };
 
   return (
-    <Svg width={size} height={size} viewBox={`0 0 ${MARK_VIEWBOX} ${MARK_VIEWBOX}`} testID={testID}>
+    <Svg width={size} height={size} viewBox={`0 0 ${MARK_VIEWBOX} ${MARK_VIEWBOX}`} {...testIdProps()}>
       {showArea ? (
         <Defs>
           <ClipPath id={clipId}>
@@ -72,7 +76,7 @@ export function WinalyzeMark({
       ) : null}
       {showArea ? (
         <Path
-          testID={tid('area')}
+          {...testIdProps('area')}
           d={AREA_PATH}
           fill={BRAND_COLORS.green}
           fillOpacity={0.1}
@@ -80,7 +84,7 @@ export function WinalyzeMark({
         />
       ) : null}
       <Polyline
-        testID={tid('w')}
+        {...testIdProps('w')}
         points={W_POINTS}
         fill="none"
         stroke={lineColor}
@@ -91,7 +95,7 @@ export function WinalyzeMark({
         strokeDashoffset={wDashoffset(draw)}
       />
       <G
-        testID={tid('arrow')}
+        testID={tid('arrow') ?? ''}
         opacity={arrow}
         scale={arrowScale(arrow)}
         originX={ARROW_TIP.x}
@@ -108,7 +112,7 @@ export function WinalyzeMark({
       </G>
       {pulse > 0 ? (
         <Circle
-          testID={tid('pulse')}
+          {...testIdProps('pulse')}
           cx={ARROW_TIP.x}
           cy={ARROW_TIP.y}
           r={pulseRadius(pulse)}

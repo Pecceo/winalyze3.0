@@ -2,11 +2,6 @@ name: Supabase Migration Inventory
 
 on:
   workflow_dispatch:
-  # Temporarily restricted to this trusted branch while the one-time remote
-  # schema audit is completed. This trigger is removed after the audit run.
-  push:
-    branches: [codex/expo-57-security-upgrade]
-    paths: ['.github/workflows/supabase-migration-inventory.yml']
 
 permissions:
   contents: read

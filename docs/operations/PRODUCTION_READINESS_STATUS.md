@@ -55,6 +55,17 @@ not hold the token, but it does **not** verify that the separate EAS production
 environment has a valid Sentry upload token. Do not create or disclose a token
 to address this; verify it only during an authorized EAS production build.
 
+### Verified deep-link association documents
+
+On 2026-08-28, both public association documents returned HTTP 200 with
+`application/json`. Android `assetlinks.json` names package
+`com.winalyze.app`; Apple `apple-app-site-association` names application ID
+`6J535B35NZ.com.winalyze.app`; both restrict the supported paths to
+`/auth/confirm` and `/auth/reset-password`, matching `app.json`. The Android
+certificate fingerprint is published by the domain but has not been compared
+with the Google Play app-signing certificate; that comparison remains a
+manual console check before production release.
+
 ### Database validation compatibility blocker
 
 The ordinary CI and all 13 module workflows passed for commit `651ee9b`. The

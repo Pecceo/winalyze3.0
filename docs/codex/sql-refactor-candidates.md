@@ -35,7 +35,7 @@ Scelta del tipo:
 Regole per i thread futuri:
 
 - Ogni bundle deve iniziare da verifica schema DB, RLS/grants, indici e `EXPLAIN ANALYZE` su dati reali.
-- Ogni thread di implementazione deve dichiarare almeno `$audit-bundle-executor` e `$supabase-read-model-refactor`; i bundle predictions devono dichiarare anche `$leagues-predictions-quality`.
+- Usare `$supabase-read-model-refactor` quando un follow-up valuta o implementa davvero uno spostamento di assembly client in un read model SQL; aggiungere `$audit-bundle-executor` solo quando il lavoro e formalizzato in un bundle esplicito.
 - Non mettere stringhe localizzate o messaggi UX in SQL: SQL deve restituire fatti, non copy.
 - Mantenere adapter TypeScript e Zod come confine di compatibilita.
 - Implementare prima una RPC/view piccola, poi sostituire un solo consumer, poi test di parita.
@@ -74,7 +74,6 @@ Stato bundle al 2026-04-26: `league-research-player-droughts-sql`, `player-synop
 - Nome bundle: `predictions-fixture-team-packs-sql`
 - Stato: Completato
 - Ordine consigliato: 3
-- Skill da usare: `$audit-bundle-executor`, `$supabase-read-model-refactor`, `$leagues-predictions-quality`
 - Priorita: P0
 - Moduli coinvolti: `src/modules/leagues/predictions`
 - File principali: `src/modules/leagues/predictions/services/queries.ts`
@@ -98,7 +97,6 @@ Stato bundle al 2026-04-26: `league-research-player-droughts-sql`, `player-synop
 - Nome bundle: `predictions-player-candidate-packs-sql`
 - Stato: Completato
 - Ordine consigliato: 4
-- Skill da usare: `$audit-bundle-executor`, `$supabase-read-model-refactor`, `$leagues-predictions-quality`
 - Priorita: P0
 - Moduli coinvolti: `src/modules/leagues/predictions`
 - File principali: `src/modules/leagues/predictions/services/queries.ts`
@@ -122,7 +120,6 @@ Stato bundle al 2026-04-26: `league-research-player-droughts-sql`, `player-synop
 - Nome bundle: `player-synopsis-superpowers-sql`
 - Stato: Completato
 - Ordine consigliato: 2
-- Skill da usare: `$audit-bundle-executor`, `$supabase-read-model-refactor`
 - Priorita: P0
 - Moduli coinvolti: `src/modules/player/synopsis`
 - File principali: `src/modules/player/synopsis/hooks/usePlayerSynopsis.ts`, `src/modules/player/synopsis/services/getSuperpowers.ts`
@@ -146,7 +143,6 @@ Stato bundle al 2026-04-26: `league-research-player-droughts-sql`, `player-synop
 - Nome bundle: `player-synopsis-summary-sql`
 - Stato: Completato
 - Ordine consigliato: 11
-- Skill da usare: `$audit-bundle-executor`, `$supabase-read-model-refactor`
 - Priorita: P1
 - Moduli coinvolti: `src/modules/player/synopsis`
 - File principali: `src/modules/player/synopsis/hooks/usePlayerSynopsis.ts`, servizi `getOverviewStats`, `getGeneralStats`, `getSeasonStats`, `getSidelinedCount`
@@ -170,7 +166,6 @@ Stato bundle al 2026-04-26: `league-research-player-droughts-sql`, `player-synop
 - Nome bundle: `league-research-player-droughts-sql`
 - Stato: Completato
 - Ordine consigliato: 1
-- Skill da usare: `$audit-bundle-executor`, `$supabase-read-model-refactor`
 - Priorita: P0
 - Moduli coinvolti: `src/modules/leagues/research`
 - File principali: `src/modules/leagues/research/services/queries.ts`
@@ -194,7 +189,6 @@ Stato bundle al 2026-04-26: `league-research-player-droughts-sql`, `player-synop
 - Nome bundle: `league-player-statistics-dataset-sql`
 - Stato: Completato
 - Ordine consigliato: 6
-- Skill da usare: `$audit-bundle-executor`, `$supabase-read-model-refactor`
 - Priorita: P1
 - Moduli coinvolti: `src/modules/leagues/statistics`
 - File principali: `src/modules/leagues/statistics/hooks/useLeagueStatistics.ts`, `src/modules/leagues/statistics/services/queries.ts`
@@ -218,7 +212,6 @@ Stato bundle al 2026-04-26: `league-research-player-droughts-sql`, `player-synop
 - Nome bundle: `league-team-cross-averages-sql`
 - Stato: Completato
 - Ordine consigliato: 7
-- Skill da usare: `$audit-bundle-executor`, `$supabase-read-model-refactor`
 - Priorita: P1
 - Moduli coinvolti: `src/modules/leagues/statistics`
 - File principali: `src/modules/leagues/statistics/services/queries.ts`
@@ -242,7 +235,6 @@ Stato bundle al 2026-04-26: `league-research-player-droughts-sql`, `player-synop
 - Nome bundle: `team-overview-read-model-sql`
 - Stato: Completato
 - Ordine consigliato: 10
-- Skill da usare: `$audit-bundle-executor`, `$supabase-read-model-refactor`
 - Priorita: P1
 - Moduli coinvolti: `src/modules/team/overview`
 - File principali: `src/modules/team/overview/hooks/useTeamOverview.ts`, `getTeamInsights.ts`, `getTeamLeaders.ts`, `getPerformanceHighlights.ts`, `getTeamMatches.ts`
@@ -266,7 +258,6 @@ Stato bundle al 2026-04-26: `league-research-player-droughts-sql`, `player-synop
 - Nome bundle: `league-referee-rpc-alignment`
 - Stato: Completato
 - Ordine consigliato: 5
-- Skill da usare: `$audit-bundle-executor`, `$supabase-read-model-refactor`
 - Priorita: P1
 - Moduli coinvolti: `src/modules/leagues/referee`
 - File principali: `src/modules/leagues/referee/services/queries.ts`, `supabase/migrations/20260403_0003_referees_by_league.sql`, `supabase/migrations/20260423_0003_referee_results_by_league.sql`
@@ -290,7 +281,6 @@ Stato bundle al 2026-04-26: `league-research-player-droughts-sql`, `player-synop
 - Nome bundle: `league-quotes-open-fixtures-with-odds-sql`
 - Stato: Completato
 - Ordine consigliato: 8
-- Skill da usare: `$audit-bundle-executor`, `$supabase-read-model-refactor`
 - Priorita: P1
 - Moduli coinvolti: `src/modules/leagues/quotes`
 - File principali: `src/modules/leagues/quotes/services/queries.ts`
@@ -314,7 +304,6 @@ Stato bundle al 2026-04-26: `league-research-player-droughts-sql`, `player-synop
 - Nome bundle: `player-form-matches-sql`
 - Stato: Completato
 - Ordine consigliato: 9
-- Skill da usare: `$audit-bundle-executor`, `$supabase-read-model-refactor`
 - Priorita: P1
 - Moduli coinvolti: `src/modules/player/form`
 - File principali: `src/modules/player/form/services/getPlayerFormMatches.ts`
@@ -338,7 +327,6 @@ Stato bundle al 2026-04-26: `league-research-player-droughts-sql`, `player-synop
 - Nome bundle: `league-matchday-read-model-sql`
 - Stato: Completato
 - Ordine consigliato: 13
-- Skill da usare: `$audit-bundle-executor`, `$supabase-read-model-refactor`
 - Priorita: P2
 - Moduli coinvolti: `src/modules/leagues/matchday`
 - File principali: `src/modules/leagues/matchday/services/queries.ts`, `src/modules/leagues/matchday/hooks/useMatchdayMatches.ts`
@@ -362,7 +350,6 @@ Stato bundle al 2026-04-26: `league-research-player-droughts-sql`, `player-synop
 - Nome bundle: `team-ideal-formation-sql`
 - Stato: Completato
 - Ordine consigliato: 15
-- Skill da usare: `$audit-bundle-executor`, `$supabase-read-model-refactor`
 - Priorita: P2
 - Moduli coinvolti: `src/modules/team/formations`
 - File principali: `src/modules/team/formations/services/getIdealFormation.ts`, `src/modules/team/formations/utils/formation.ts`
@@ -386,7 +373,6 @@ Stato bundle al 2026-04-26: `league-research-player-droughts-sql`, `player-synop
 - Nome bundle: `team-roster-read-model-sql`
 - Stato: Completato
 - Ordine consigliato: 14
-- Skill da usare: `$audit-bundle-executor`, `$supabase-read-model-refactor`
 - Priorita: P2
 - Moduli coinvolti: `src/modules/team/roster`
 - File principali: `src/modules/team/roster/services/getRoster.ts`
@@ -410,7 +396,6 @@ Stato bundle al 2026-04-26: `league-research-player-droughts-sql`, `player-synop
 - Nome bundle: `team-shot-heatmap-buckets-sql`
 - Stato: Completato (misurato, nessuna implementazione SQL)
 - Ordine consigliato: 19
-- Skill da usare: `$audit-bundle-executor`, `$supabase-read-model-refactor`
 - Priorita: P2
 - Moduli coinvolti: `src/modules/team/statistics`
 - File principali: `src/modules/team/statistics/services/getShotCoordinates.ts`, `src/modules/team/statistics/hooks/useShotHeatmap.ts`
@@ -434,7 +419,6 @@ Stato bundle al 2026-04-26: `league-research-player-droughts-sql`, `player-synop
 - Nome bundle: `player-stat-highlights-ranks-sql`
 - Stato: Completato
 - Ordine consigliato: 12
-- Skill da usare: `$audit-bundle-executor`, `$supabase-read-model-refactor`
 - Priorita: P2
 - Moduli coinvolti: `src/modules/player/statistics`
 - File principali: `src/modules/player/statistics/hooks/usePlayerStatHighlights.ts`
@@ -458,7 +442,6 @@ Stato bundle al 2026-04-26: `league-research-player-droughts-sql`, `player-synop
 - Nome bundle: `homepage-header-search-rpc-alignment`
 - Stato: Completato
 - Ordine consigliato: 16
-- Skill da usare: `$audit-bundle-executor`, `$supabase-read-model-refactor`
 - Priorita: P2
 - Moduli coinvolti: homepage/header search
 - File principali: `src/modules/homepage/home/services/search.ts`, `src/modules/homepage/shared/search-bar/hooks/useSearch.ts`, `app/components/Header.tsx`, `supabase/migrations/20260411_0001_home_search_entities.sql`
@@ -482,7 +465,6 @@ Stato bundle al 2026-04-26: `league-research-player-droughts-sql`, `player-synop
 - Nome bundle: `route-header-read-models-sql`
 - Stato: Completato
 - Ordine consigliato: 17
-- Skill da usare: `$audit-bundle-executor`, `$supabase-read-model-refactor`
 - Priorita: P2
 - Moduli coinvolti: route layouts team/player/league/match
 - File principali: `app/team/[id]/_layout.tsx`, `app/player/[id]/_layout.tsx`, `app/league/[id]/_layout.tsx`, `app/match/[id]/_layout.tsx`
@@ -506,7 +488,6 @@ Stato bundle al 2026-04-26: `league-research-player-droughts-sql`, `player-synop
 - Nome bundle: `home-leagues-color-projection`
 - Stato: Completato
 - Ordine consigliato: 18
-- Skill da usare: `$audit-bundle-executor`, `$supabase-read-model-refactor`
 - Priorita: P2
 - Moduli coinvolti: `src/modules/homepage/home`
 - File principali: `src/modules/homepage/home/services/getLeagues.ts`

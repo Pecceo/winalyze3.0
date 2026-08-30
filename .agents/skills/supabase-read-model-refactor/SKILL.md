@@ -1,56 +1,42 @@
 ---
 name: supabase-read-model-refactor
-description: Implement WinAlyze bundles that move frontend Supabase/TanStack Query data assembly into Postgres SQL read models: RPCs, views, materialized views, RLS/grants, migrations, TypeScript adapters, and focused tests. Use when a bundle references docs/codex/sql-refactor-candidates.md, touches supabase/migrations, or replaces client-side query merging, Promise.all fetch orchestration, ranking, grouping, aggregation, or payload-heavy Supabase reads with database-side contracts.
+description: Evaluate or implement moving proven client-side multi-query assembly, merging, grouping, ranking, or aggregation into a WinAlyze SQL read model. Excludes generic migrations, ACL-only work, writes, and deploys.
 ---
 
 # Supabase Read Model Refactor
 
-Use this skill together with `$audit-bundle-executor` when the active bundle is one of the SQL read-model candidates. If the bundle touches `src/modules/leagues/predictions`, also use `$leagues-predictions-quality`.
+Use only when database-side assembly may materially improve a read path. Touching Supabase, a migration, or a query builder is not sufficient.
 
-## Workflow
+## Decision gate
 
-1. Read the active bundle and `docs/codex/sql-refactor-candidates.md` before editing.
-2. Confirm the current frontend data path: query keys, hooks, Supabase services, adapters, Zod schemas, tests, and UI states.
-3. Measure why SQL is justified: current query count, payload shape, row counts, Promise/chunk orchestration, repeated filters, ranking, grouping, or aggregation.
-4. Verify the database contract before writing SQL: table names, columns, generated types, existing functions, grants, RLS policies, indexes, and expected anon/authenticated/service-role access.
-5. Pick the narrowest SQL shape:
-   - RPC for parameterized read models.
-   - View for stable projections.
-   - Materialized view only with a clear refresh and invalidation story.
-   - Query builder when the benefit is cosmetic or the payload is small.
-6. Create additive migrations only. Do not rewrite or delete old migrations during feature work.
-7. Keep SQL output factual. Do not put i18n strings, presentation copy, UI colors, badge labels, or screen-specific prose in SQL.
-8. Preserve a TypeScript adapter boundary. Validate RPC/view output, normalize nulls, and expose the same domain contract the UI expects.
-9. Replace one consumer at a time and keep the behavioral surface small.
-10. Add focused tests for the adapter, parity with the old behavior, empty states, partial/missing data, and explicit error contracts.
+Inspect the current consumer, query keys, service calls, adapters, schemas, tests, and database contracts. Establish evidence for at least one concrete benefit: fewer round trips, smaller payload, consistent snapshot semantics, reusable grouping/ranking/aggregation, or lower client assembly complexity.
 
-## SQL Rules
+Keep the current query builder when the data is already a small single read, the transformation is presentation-only, or the SQL version offers no demonstrated advantage. Stop before implementation if representative data or measurements contradict the proposed benefit.
 
-- Prefer `create or replace function` for RPC updates and include explicit grants when the function is app-facing.
-- Set `search_path` intentionally for security-definer functions.
-- Treat `security definer` as a privilege boundary: use it only when needed and document why.
-- Whitelist dynamic metric/category fields in SQL instead of interpolating client strings.
-- Return sample counts and data-completeness flags when aggregating.
-- Use `EXPLAIN ANALYZE` or equivalent DB-side inspection for expensive queries before claiming a performance win.
-- Do not introduce broad public-read policies casually. RLS/grants must match the existing app access model.
+## SQL and TypeScript boundary
 
-## TypeScript Rules
+Choose the narrowest read model supported by current schema and access rules:
 
-- Keep TanStack Query keys stable unless the bundle explicitly changes cache semantics.
-- Keep localization, copy generation, icons, visual sorting preferences, and final UI decoration in TypeScript.
-- Avoid fail-soft fallbacks that hide RPC/schema errors. Return explicit success, empty, and error states.
-- Preserve abort/signal behavior where the existing service supports it.
-- Update generated Supabase types only if the bundle scope includes that step.
+- parameterized RPC for request-shaped assembly;
+- view for a stable reusable projection;
+- materialized view only with an explicit refresh, staleness, ownership, and rollback story.
 
-## Validation
+Verify current tables, columns, functions, indexes, grants, RLS, generated types, and caller roles before writing SQL. Follow the migration policy documented by the current `supabase/README.md`; never rewrite applied history.
 
-- Run the smallest targeted tests for the touched module and adapter.
-- Run typecheck or module-level checks named by the active bundle.
-- Compare old and new outputs on representative fixtures/players/teams/leagues when possible.
-- Record any pre-existing unrelated failures instead of widening the refactor.
+Keep SQL factual: identifiers, measures, ranks, groups, aggregates, and data-completeness facts. Keep localization, prose, icons, visual preferences, and screen decoration in TypeScript. Preserve a typed adapter boundary that validates database output, normalizes nullability, and exposes the domain contract expected by the UI.
 
-## Stop Conditions
+Treat app-facing functions as security boundaries. Use explicit grants, intentional `search_path`, whitelisted dynamic fields, and `security definer` only when current access requirements justify it.
 
-- Stop and report if schema, RLS, or real data contradicts the bundle assumptions.
-- Stop if the SQL version does not reduce query count, payload, consistency risk, or meaningful maintenance burden.
-- Stop if the bundle starts merging unrelated modules that can be handled in separate threads.
+## Implementation and validation
+
+1. Capture the old contract and representative outputs before replacing it.
+2. Add the smallest read-model migration and typed adapter; replace one consumer at a time.
+3. Test adapter validation, parity, empty and partial data, explicit errors, and caller-role access where applicable.
+4. Run the smallest current module checks plus database validation named by the task or bundle.
+5. Use representative `EXPLAIN (ANALYZE, BUFFERS)` or equivalent evidence before claiming a performance improvement; distinguish unavailable hosted evidence from local validation.
+
+## Exclusions and stop conditions
+
+Do not use this skill for generic migrations, RLS/ACL-only hardening, simple query-builder cleanup, write transactions, unrelated schema work, or remote deployment. Those tasks need their own procedure even if they touch the same files.
+
+Stop when schema or access evidence is missing, parity cannot be established, the read model expands across unrelated modules, refresh semantics are undefined, or production/deployment access would be required without explicit authorization. Do not migrate, deploy, or mutate hosted Supabase state implicitly.

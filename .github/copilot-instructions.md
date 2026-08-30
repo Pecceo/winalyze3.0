@@ -34,7 +34,7 @@ Use these notes to navigate and code quickly. Keep changes aligned with existing
 - Respect thin-route contract: orchestrators import other `app` indexes, not `src` screens directly.
 - Keep data models validated with Zod (look for `schemas.ts`) and typed with generated Supabase types.
 - React Query: keep keys consistent; use persisted client when offline matters. Avoid ad-hoc fetches without caching.
-- Tests: prefer RTL for components; Detox only for critical flows. Use `--runInBand` already configured.
+- Tests: prefer RTL for components. No Detox/E2E release gate is active; release candidates use the documented manual smoke pass on internal store builds, while `.maestro/performance/` remains performance tooling only. Use `--runInBand` where already configured.
 - Avoid adding env secrets to git; use `expo-secure-store` for sensitive data, MMKV/async-storage for non-sensitive.
 - Animation: Reanimated is available; enable LayoutAnimation on Android as shown in `PerformanceTable`.
 

@@ -480,7 +480,7 @@ Stato bundle al 2026-04-26: `league-research-player-droughts-sql`, `player-synop
 ### Bundle 18 - Route header read models
 
 - Nome bundle: `route-header-read-models-sql`
-- Stato: Da fare
+- Stato: Completato
 - Ordine consigliato: 17
 - Skill da usare: `$audit-bundle-executor`, `$supabase-read-model-refactor`
 - Priorita: P2

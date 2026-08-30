@@ -86,6 +86,11 @@ processing.
 
 ### Auth callback handoff blocker
 
+This operational result post-dates the historical `BUNDLE-61` checkpoint and
+supersedes its original callback-parser invariant and pending-device-test state.
+The bundle document remains the record of that checkpoint, not the current
+release status.
+
 On 2026-08-28, a real Android confirmation-email test proved that the
 Supabase verification link reaches `https://winalyze.it/auth/confirm/` in the
 browser and does not open the app. This is a confirmed release blocker, not a

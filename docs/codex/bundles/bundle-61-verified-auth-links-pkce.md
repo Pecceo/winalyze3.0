@@ -1,5 +1,7 @@
 # BUNDLE-61 Verified Auth Links and PKCE
 
+> Historical checkpoint: this document preserves the goals, evidence, and release gates recorded for `BUNDLE-61`. The later operational result and current release boundary are maintained in `docs/operations/PRODUCTION_READINESS_STATUS.md`; they must not be inferred from this checkpoint alone.
+
 ## Finding and production boundary
 
 - Codex Security finding `csf_c166ef05f8b2563da63e8de5`: confirmation and password-recovery callbacks used the claimable `winalyze://` custom scheme and accepted bearer session tokens from the URL.
@@ -103,3 +105,9 @@
 
 - Code, domain deployment, hosted final cutover, dependency audit, tests, Expo export, signed Android/iOS artifact inspection, internal-track distribution, and Codex Security diff review: complete.
 - Physical-device Auth tap tests: pending. No Android device is connected to the current workstation, and iOS device execution is not available from this Windows environment.
+
+## Post-checkpoint operational update
+
+- On 2026-08-28, after this checkpoint, a real Android confirmation-email test reached the HTTPS callback in the browser and did not open the app. The test failed; it is not merely pending.
+- The current repository parser now accepts the exact `winalyze://auth/confirm?code=...` and `winalyze://auth/reset-password?code=...` one-time PKCE handoff shapes while continuing to reject bearer-token fragments. This later implementation supersedes the bundle's original no-custom-scheme parser invariant without rewriting the bundle history.
+- The required site handoff and a new Android closed-test build have not been deployed or submitted. The Auth finding therefore remains release-blocking until both are available and a fresh device test passes. See `docs/operations/PRODUCTION_READINESS_STATUS.md` for the current operational source of truth.

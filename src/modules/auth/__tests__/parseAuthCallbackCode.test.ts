@@ -26,6 +26,13 @@ describe('parseAuthCallbackCode', () => {
   });
 
   it.each([
+    'winalyze://auth:123/confirm?code=port-code',
+    'winalyze://auth:8443/confirm?code=port-code',
+  ])('rejects a custom-scheme callback with an explicit port: %s', (url) => {
+    expect(parseAuthCallbackCode(url, 'auth/confirm')).toBeNull();
+  });
+
+  it.each([
     'https://winalyze.it/auth/reset-password?code=code',
     'https://winalyze.it/auth/confirm/child?code=code',
   ])('rejects a callback delivered to the wrong path: %s', (url) => {

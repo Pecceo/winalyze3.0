@@ -25,6 +25,7 @@ function isExpectedCallbackUrl(url: URL, expectedPath: AuthCallbackPath): boolea
   return (
     url.protocol === 'winalyze:' &&
     url.hostname === host &&
+    url.port === '' &&
     url.pathname === `/${pathname}` &&
     url.username === '' &&
     url.password === ''

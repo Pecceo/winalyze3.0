@@ -51,7 +51,14 @@
 - Focused auth/client tests pass 27/27; changed-file ESLint, formatting, and root TypeScript checks pass. The full Jest run reached 426 passing suites / 1865 passing tests and exposed two unrelated test files that reference valid migrations by obsolete timestamps; those references are the next isolated repair.
 - Codex Security diff scan `55707cd3-330b-4ed1-90c7-a2ef6b04ca58` completed with all 12 changed source/test files reviewed and zero findings.
 - Closed by this bundle: `csf_7eb6b6ce802d0fb5a14af927` (logout false success) and `csf_bea0117b5b4fedcc7eb275c0` (malformed percent-encoding crash).
-- Still open: the claimable `winalyze://` scheme is not a verified origin. Closing that finding requires a real production HTTPS domain, Apple/Android association files, and matching hosted Supabase Auth redirect/template configuration plus device smoke tests.
+- State at `BUNDLE-60` closure: the claimable `winalyze://` scheme was still not a verified origin. The subsequent `BUNDLE-61` work is recorded separately below so this historical checkpoint is not mistaken for the current boundary.
+
+## Verified Auth links and PKCE checkpoints
+
+- Historical `BUNDLE-61` checkpoint: the repository, domain, hosted Auth, and signed-artifact work emitted only the two exact `https://winalyze.it/auth/*` callbacks, exchanged bounded authorization codes through PKCE, and rejected URL bearer tokens and custom-scheme redirects. The live Apple/Android association files, hosted Supabase redirect allowlist, signed Android version code `22`, signed iOS build `24`, and internal-track submissions were verified as recorded in that bundle.
+- Later operational state (2026-08-28): a real Android confirmation-email test reached `https://winalyze.it/auth/confirm/` in the browser and did not open the app. This is a confirmed release blocker, not a tap test that has merely not been run.
+- Current repository state: the callback parser accepts only the exact `winalyze://auth/confirm?code=...` and `winalyze://auth/reset-password?code=...` handoff shapes in addition to the expected HTTPS origin and paths (with or without the trailing slash), while continuing to reject bearer-token fragments. This post-bundle behavior supersedes the original parser invariant without changing the historical `BUNDLE-61` record.
+- Current release gate: the reviewed site handoff and a new Android closed-test build containing the parser have not been deployed or submitted. Until both are available and the device flow passes, `csf_c166ef05f8b2563da63e8de5` remains open end to end.
 
 ## Migration-baseline test reference repair
 
@@ -66,5 +73,6 @@
 - Completed: `BUNDLE-58 Database Function Contract Validation`.
 - Completed: `BUNDLE-59 Mutable Internal RPC Execute Hardening`.
 - Completed: `BUNDLE-60 Auth Session Resilience`.
+- Historical checkpoint: `BUNDLE-61 Verified Auth Links and PKCE` completed its recorded repository, domain, hosted Auth, signed-artifact, and internal-distribution work. A later real-device failure established a subsequent operational blocker described above.
 - Completed: production-baseline static test-reference repair; the full Jest suite is green apart from one intentional skip.
-- Next recommended security bundle: continue the verified-link and WinAI entitlement findings before enabling production database deployment automation.
+- Next recommended security step: review and release the site handoff and a new Android closed-test build, then repeat the real-device Auth flow. Keep the finding open until that flow passes; afterward continue the WinAI entitlement findings before enabling production database deployment automation.

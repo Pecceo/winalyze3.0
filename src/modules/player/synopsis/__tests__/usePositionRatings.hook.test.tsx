@@ -233,4 +233,59 @@ describe('usePositionRatings', () => {
     unmount();
     queryClient.clear();
   });
+
+  it('derives position ratings only from canonical-final lineups supplied by Synopsis', async () => {
+    mockedGetLineups.mockResolvedValue([
+      {
+        fixture_id: 'final-aet',
+        formation_field: '2:1',
+        team_id: 1087,
+        type_id: 11,
+        fixture: {
+          id: 201,
+          date: '2025-02-01T19:45:00.000Z',
+          status: 'AET',
+          home_team_id: 1087,
+          away_team_id: 340,
+          lineups_home: '433',
+          lineups_away: '352',
+        },
+      },
+      {
+        fixture_id: 'final-pen',
+        formation_field: '2:1',
+        team_id: 1087,
+        type_id: 11,
+        fixture: {
+          id: 202,
+          date: '2025-02-08T19:45:00.000Z',
+          status: 'PEN',
+          home_team_id: 1087,
+          away_team_id: 340,
+          lineups_home: '433',
+          lineups_away: '352',
+        },
+      },
+    ]);
+    mockedGetMatchRatings.mockResolvedValue([
+      { fixture_id: 'final-aet', rating: 6.5 },
+      { fixture_id: 'final-pen', rating: 7.5 },
+    ]);
+
+    const { queryClient, wrapper } = createHookHarness();
+    const { result, unmount } = renderHook(() => usePositionRatings('361906'), {
+      wrapper,
+    });
+
+    await waitFor(() => expect(result.current.data).toHaveLength(1));
+    expect(mockedGetMatchRatings).toHaveBeenCalledWith(
+      '361906',
+      ['final-aet', 'final-pen'],
+      expect.anything(),
+    );
+    expect(result.current.data[0]).toMatchObject({ matchesPlayed: 2, averageRating: 7 });
+    await waitFor(() => expect(queryClient.isFetching()).toBe(0));
+    unmount();
+    queryClient.clear();
+  });
 });

@@ -99,6 +99,29 @@ describe('Officials services', () => {
       expect(out.noOfficial).toBe(false);
       expect(out.data.length).toBe(1);
     });
+
+    it('keeps a lineup available for an upcoming fixture id', async () => {
+      const row = {
+        fixture_id: 'future-fixture',
+        team_id: 't1',
+        player_id: 'p1',
+        formation_field: '1:1',
+        captain: false,
+        player: { id: 'p1', display_name: 'A', jersey: 9, image_path: null, team_id: 't1' },
+      };
+      jest.doMock('@/core/supabase', () => ({
+        getSupabaseClient: () => ({ from: () => makeChain({ data: [row], error: null }) }),
+      }));
+      let res: unknown;
+      jest.isolateModules(() => {
+        const mod = require('../services/fetchLineupsWithPlayers');
+        res = mod.fetchLineupsWithPlayers(9001);
+      });
+
+      const out = (await (res as Promise<unknown>)) as LineupsResult;
+      expect(out).toMatchObject({ ok: true, noOfficial: false });
+      expect(out.data).toHaveLength(1);
+    });
   });
 
   describe('fetchFrequentLineups', () => {

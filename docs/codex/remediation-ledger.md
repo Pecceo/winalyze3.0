@@ -15,8 +15,9 @@ Fonte: backlog smoke test iniziale e Wave 0. Questo ledger va aggiornato a ogni 
 | TST-01  | Team Statistics: chip coerenti, ranking dopo 3 partite, Shotmap |       P1 | READY         | W2                             | Gate assente; elementi UI separabili.                               |
 | TRO-01  | Team Roster: coach stagionale/storico                           |       P1 | BLOCKED       | W3                             | Relazioni coach temporali/provider incomplete.                      |
 | TFO-01  | Team Formations: dati dopo 3 partite                            |       P1 | PENDING       | W2                             | Da allineare al contratto fixture finale.                           |
+| TIF-01  | Team Ideal Formation: escludere lineup non finali               |       P0 | VERIFIED      | W1B                            | Replay locale, pgTAP semantico e integrità RPC verificati.          |
 | PHD-01  | Player header: ordine stagioni                                  |       P2 | PENDING       | W5                             | —                                                                   |
-| PSY-01  | Player Synopsis / future fixture contamination                  |       P0 | READY         | W2                             | Root cause verificata.                                              |
+| PSY-01  | Player Synopsis / future fixture contamination                  |       P0 | VERIFIED      | W1B                            | Lineup storiche filtrate sul contratto finale canonico.             |
 | PST-01  | Player Statistics dribbling incoerente                          |       P0 | BLOCKED       | W3                             | Necessari payload provider e mapping ingest.                        |
 | PST-02  | Player Statistics: metriche portiere per non-portieri           |       P2 | PENDING       | W5                             | —                                                                   |
 | PST-03  | Player Statistics: chip coerenti                                |       P3 | PENDING       | W5                             | —                                                                   |
@@ -37,6 +38,7 @@ Fonte: backlog smoke test iniziale e Wave 0. Questo ledger va aggiornato a ogni 
 | MUH-01  | Upcoming H2H statistiche mancanti                               |       P1 | PENDING       | W4                             | —                                                                   |
 | HWI-01  | Homepage WinAI visual/copy                                      |       P3 | PENDING       | W5                             | —                                                                   |
 | HSE-01  | Home Search completezza/latenza Lautaro                         |       P1 | READY         | W1B                            | Ranking top-10 e race verificati; fuori da 1A.                      |
+| FCT-01  | Normalizzazione cross-surface degli status finali               |       P1 | PENDING       | W2                             | Player Form e Player Statistics hanno drift: solo FT / FT,AET,FTP.  |
 
 ## Regola stato
 

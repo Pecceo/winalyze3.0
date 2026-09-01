@@ -88,6 +88,16 @@ function resolveTeamResult(
   return teamWon ? 'win' : 'loss';
 }
 
+function resolveHistoricalTeamSide(match: MatchData, teamId: string): TeamSide | null {
+  if (String(match.home_team_id ?? '') === String(teamId)) return 'home';
+  if (String(match.away_team_id ?? '') === String(teamId)) return 'away';
+  return null;
+}
+
+function usesHistoricalTeamSide(market: ClassicMarketKey): boolean {
+  return market === 'one_x_two' || market === 'uo_team' || market === 'multigol_team';
+}
+
 function buildSummary(matches: ClassicAnalyzedMatch[]): ClassicSummary {
   const wins = matches.filter((item) => item.settlement === 'win').length;
   const voidCount = matches.filter((item) => item.settlement === 'void').length;
@@ -342,7 +352,12 @@ export function usePreMatchClassicAnalysis(params: UsePreMatchClassicAnalysisPar
             };
           }
 
-          const selection = buildSelection(side);
+          const historicalSide = usesHistoricalTeamSide(market)
+            ? resolveHistoricalTeamSide(match, teamId)
+            : side;
+          if (!historicalSide) return null;
+
+          const selection = buildSelection(historicalSide);
           if (!selection) return null;
 
           return {

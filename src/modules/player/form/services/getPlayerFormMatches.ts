@@ -9,6 +9,7 @@ import {
   getPlayerCompetitionLeagueIds,
   type PlayerCompetitionScope,
 } from '@/modules/player/common/competitionScope';
+import { isFinalStatus } from '@/shared/utils/matchStatus';
 
 import { injuryTranslations } from '../constants/injuries';
 
@@ -93,7 +94,7 @@ function resolveAppearance(params: {
   isRedCard?: boolean;
 } {
   const { match, lineupTypeId, stats, sidelined } = params;
-  const isFinished = match.status === 'FT';
+  const isFinished = isFinalStatus(match.status);
   const minutes = stats?.minutes_played;
   const rating = stats?.rating;
   const hasPlayed = typeof minutes === 'number' ? minutes > 0 : false;

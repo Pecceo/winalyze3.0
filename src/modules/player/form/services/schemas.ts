@@ -4,6 +4,8 @@
 import { z } from 'zod';
 import type { infer as ZInfer } from 'zod';
 
+import { isFinalStatus } from '@/shared/utils/matchStatus';
+
 const DateLikeString = z
   .union([z.string(), z.date()])
   .transform((v: string | Date) => (v instanceof Date ? v.toISOString() : v))
@@ -13,6 +15,9 @@ const DateLikeString = z
 
 const RatingSchema = z.coerce.number().min(0).max(10).nullable().optional();
 const NonNegativeIntSchema = z.coerce.number().int().min(0).nullable().optional();
+const FinalFixtureStatusSchema = z.string().refine(isFinalStatus, {
+  message: 'Expected a canonical final fixture status',
+});
 
 const TeamMiniSchema = z.object({
   id: z.coerce.number().int().positive(),
@@ -84,7 +89,7 @@ export const SidelinedRow = z.object({
 export const PlayerFormMatchRpcRow = z.object({
   id: z.coerce.number().int().positive(),
   date: DateLikeString,
-  status: z.literal('FT'),
+  status: FinalFixtureStatusSchema,
   round: z
     .union([z.string(), z.number()])
     .nullable()

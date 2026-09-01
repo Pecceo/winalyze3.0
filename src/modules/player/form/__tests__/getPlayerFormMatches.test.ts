@@ -160,6 +160,73 @@ describe('getPlayerFormMatches', () => {
     expect(res[1]?.appearance.isRedCard).toBe(true);
   });
 
+  test.each(['FT', 'AET', 'PEN', 'FTP', 'FT_PEN'])(
+    'treats canonical final status %s as a completed appearance',
+    async (status) => {
+      const client = createRpcClient({
+        data: [
+          {
+            id: 50,
+            date: '2025-03-17T12:00:00.000Z',
+            status,
+            round: '13',
+            league_id: 390,
+            season_id: 2025,
+            home_team_id: 10,
+            away_team_id: 20,
+            score_home: 1,
+            score_away: 0,
+            home_team_name: 'Home',
+            home_team_logo: null,
+            away_team_name: 'Away',
+            away_team_logo: null,
+            lineup_type_id: 11,
+            rating: 7,
+            minutes_played: 90,
+            sidelined_category: null,
+            sidelined_type_id: null,
+            sidelined_type_name: null,
+          },
+        ],
+        error: null,
+      });
+
+      const res = await getPlayerFormMatches({ playerId: 123, teamId: 10, client });
+
+      expect(res[0]?.appearance.status).toBe('starter');
+    },
+  );
+
+  test.each(['NS', 'LIVE'])(
+    'rejects non-final status %s from the historical RPC',
+    async (status) => {
+      const client = createRpcClient({
+        data: [
+          {
+            id: 51,
+            date: '2027-03-17T12:00:00.000Z',
+            status,
+            home_team_id: 10,
+            away_team_id: 20,
+            score_home: null,
+            score_away: null,
+            lineup_type_id: null,
+            rating: null,
+            minutes_played: null,
+            sidelined_category: null,
+            sidelined_type_id: null,
+            sidelined_type_name: null,
+          },
+        ],
+        error: null,
+      });
+
+      await expect(getPlayerFormMatches({ playerId: 123, teamId: 10, client })).rejects.toThrow(
+        'Player.Form.Matches.Rpc.Invalid',
+      );
+    },
+  );
+
   test('passes null teamId when current team is missing', async () => {
     const client = createRpcClient({ data: [], error: null });
 

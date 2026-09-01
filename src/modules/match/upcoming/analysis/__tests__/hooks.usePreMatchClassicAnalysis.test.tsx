@@ -348,4 +348,114 @@ describe('usePreMatchClassicAnalysis', () => {
     expect(result.current.homeSummary).toMatchObject({ wins: 1, settled: 1 });
     expect(result.current.awaySummary).toMatchObject({ wins: 0, settled: 1 });
   });
+
+  it('uses historical sides for Double Chance with Tutte', () => {
+    mockUseAnalysisMatchesQuery.mockReturnValue({
+      data: {
+        // Future home team was away and won: it must settle as X2, not 1X.
+        homeMatches: [
+          {
+            id: 301,
+            home_team_id: 30,
+            away_team_id: 10,
+            score_home: 1,
+            score_away: 2,
+            home_team: { name: 'Opp', logo: '' },
+            away_team: { name: 'Home', logo: '' },
+          },
+        ],
+        // Future away team was home and lost: it must settle as 1X, not X2.
+        awayMatches: [
+          {
+            id: 302,
+            home_team_id: 20,
+            away_team_id: 40,
+            score_home: 0,
+            score_away: 2,
+            home_team: { name: 'Away', logo: '' },
+            away_team: { name: 'Opp', logo: '' },
+          },
+        ],
+      },
+      isLoading: false,
+      isFetching: false,
+      error: null,
+      refetch: jest.fn(),
+    });
+
+    const { result } = renderHook(
+      () => usePreMatchClassicAnalysis({ homeTeam, awayTeam, leagueId: '1' }),
+      { wrapper },
+    );
+
+    act(() => {
+      result.current.onChangeLocation('Tutte');
+      result.current.onChangeMarket('double_chance');
+    });
+    expect(result.current.homeSummary).toMatchObject({ wins: 1, settled: 1 });
+    expect(result.current.awaySummary).toMatchObject({ wins: 0, settled: 1 });
+  });
+
+  it('uses historical sides for DNB and preserves draw as void', () => {
+    mockUseAnalysisMatchesQuery.mockReturnValue({
+      data: {
+        homeMatches: [
+          {
+            id: 401,
+            home_team_id: 30,
+            away_team_id: 10,
+            score_home: 1,
+            score_away: 2,
+            home_team: { name: 'Opp', logo: '' },
+            away_team: { name: 'Home', logo: '' },
+          },
+          {
+            id: 402,
+            home_team_id: 30,
+            away_team_id: 10,
+            score_home: 1,
+            score_away: 1,
+            home_team: { name: 'Opp', logo: '' },
+            away_team: { name: 'Home', logo: '' },
+          },
+        ],
+        awayMatches: [
+          {
+            id: 403,
+            home_team_id: 20,
+            away_team_id: 40,
+            score_home: 0,
+            score_away: 2,
+            home_team: { name: 'Away', logo: '' },
+            away_team: { name: 'Opp', logo: '' },
+          },
+          {
+            id: 404,
+            home_team_id: 20,
+            away_team_id: 40,
+            score_home: 1,
+            score_away: 1,
+            home_team: { name: 'Away', logo: '' },
+            away_team: { name: 'Opp', logo: '' },
+          },
+        ],
+      },
+      isLoading: false,
+      isFetching: false,
+      error: null,
+      refetch: jest.fn(),
+    });
+
+    const { result } = renderHook(
+      () => usePreMatchClassicAnalysis({ homeTeam, awayTeam, leagueId: '1' }),
+      { wrapper },
+    );
+
+    act(() => {
+      result.current.onChangeLocation('Tutte');
+      result.current.onChangeMarket('dnb');
+    });
+    expect(result.current.homeSummary).toMatchObject({ wins: 1, settled: 1, void: 1 });
+    expect(result.current.awaySummary).toMatchObject({ wins: 0, settled: 1, void: 1 });
+  });
 });

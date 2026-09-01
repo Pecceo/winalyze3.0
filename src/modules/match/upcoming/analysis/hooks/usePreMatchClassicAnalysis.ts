@@ -95,7 +95,13 @@ function resolveHistoricalTeamSide(match: MatchData, teamId: string): TeamSide |
 }
 
 function usesHistoricalTeamSide(market: ClassicMarketKey): boolean {
-  return market === 'one_x_two' || market === 'uo_team' || market === 'multigol_team';
+  return (
+    market === 'one_x_two' ||
+    market === 'double_chance' ||
+    market === 'dnb' ||
+    market === 'uo_team' ||
+    market === 'multigol_team'
+  );
 }
 
 function buildSummary(matches: ClassicAnalyzedMatch[]): ClassicSummary {

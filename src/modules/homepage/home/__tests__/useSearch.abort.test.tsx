@@ -1,6 +1,7 @@
 import { act, renderHook } from '@testing-library/react-native';
 
 import { useSearch } from '../hooks/useSearch';
+import { searchAll } from '../services/search';
 import type { SearchResult } from '../types';
 
 jest.mock('@/src/core/flags', () => ({
@@ -29,6 +30,8 @@ jest.mock('../services/search', () => ({
 }));
 
 describe('home/useSearch abort behavior', () => {
+  const mockSearchAll = searchAll as jest.MockedFunction<typeof searchAll>;
+
   beforeEach(() => {
     jest.useFakeTimers();
   });
@@ -118,6 +121,90 @@ describe('home/useSearch abort behavior', () => {
 
     act(() => {
       result.current.clearSearch();
+    });
+
+    expect(result.current.searchQuery).toBe('');
+    expect(result.current.searchResults).toEqual([]);
+    expect(result.current.searchStatus).toBe('idle');
+  });
+
+  it('debounces rapid input so only the final query reaches the RPC', async () => {
+    mockSearchAll.mockResolvedValue([{ id: 'x', name: 'Lautaro Martínez', type: 'player' }]);
+    const { result } = renderHook(() => useSearch());
+
+    await act(async () => {
+      await result.current.performSearch('lau');
+      await result.current.performSearch('lautaro');
+    });
+
+    await act(async () => {
+      await jest.advanceTimersByTimeAsync(249);
+    });
+    expect(mockSearchAll).not.toHaveBeenCalled();
+
+    await act(async () => {
+      await jest.advanceTimersByTimeAsync(1);
+    });
+    expect(mockSearchAll).toHaveBeenCalledTimes(1);
+    expect(mockSearchAll).toHaveBeenCalledWith(
+      'lautaro',
+      expect.objectContaining({ signal: expect.any(Object) }),
+    );
+  });
+
+  it('ignores a late result even when a transport does not honor abort', async () => {
+    let resolveSlow: ((results: SearchResult[]) => void) | undefined;
+    const slowRequest = new Promise<SearchResult[]>((resolve) => {
+      resolveSlow = resolve;
+    });
+    mockSearchAll
+      .mockImplementationOnce(() => slowRequest)
+      .mockResolvedValueOnce([{ id: 'new', name: 'Lautaro Martínez', type: 'player' }]);
+    const { result } = renderHook(() => useSearch());
+
+    await act(async () => {
+      await result.current.performSearch('lau');
+      await jest.advanceTimersByTimeAsync(250);
+    });
+    await act(async () => {
+      await result.current.performSearch('lautaro');
+      await jest.advanceTimersByTimeAsync(250);
+    });
+
+    expect(result.current.searchResults).toEqual([
+      { id: 'new', name: 'Lautaro Martínez', type: 'player' },
+    ]);
+
+    await act(async () => {
+      resolveSlow?.([{ id: 'old', name: 'Old result', type: 'team' }]);
+      await Promise.resolve();
+    });
+
+    expect(result.current.searchResults).toEqual([
+      { id: 'new', name: 'Lautaro Martínez', type: 'player' },
+    ]);
+    expect(result.current.searchStatus).toBe('success');
+  });
+
+  it('does not repopulate state when a pending request resolves after clear', async () => {
+    let resolvePending: ((results: SearchResult[]) => void) | undefined;
+    mockSearchAll.mockImplementationOnce(
+      () =>
+        new Promise<SearchResult[]>((resolve) => {
+          resolvePending = resolve;
+        }),
+    );
+    const { result } = renderHook(() => useSearch());
+
+    await act(async () => {
+      await result.current.performSearch('lau');
+      await jest.advanceTimersByTimeAsync(250);
+    });
+    act(() => result.current.clearSearch());
+
+    await act(async () => {
+      resolvePending?.([{ id: 'stale', name: 'Stale result', type: 'team' }]);
+      await Promise.resolve();
     });
 
     expect(result.current.searchQuery).toBe('');

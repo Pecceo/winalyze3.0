@@ -87,7 +87,9 @@ export async function searchAll(
       ).abortSignal(opts.signal);
     }
 
+    const rpcStartedAt = Date.now();
     const { data, error } = await request;
+    const rpcRoundTripMs = Date.now() - rpcStartedAt;
 
     if (opts.signal?.aborted) {
       throw createAbortError();
@@ -105,7 +107,17 @@ export async function searchAll(
       );
     }
 
-    return mapSearchResults(data ?? []);
+    const mappingStartedAt = Date.now();
+    const results = mapSearchResults(data ?? []);
+    const clientMappingMs = Date.now() - mappingStartedAt;
+
+    logger.info(`${SCOPE}.Timing`, {
+      clientMappingMs,
+      resultsCount: results.length,
+      rpcRoundTripMs,
+    });
+
+    return results;
   } catch (error) {
     if ((error as Error | undefined)?.name === 'AbortError') {
       throw error;

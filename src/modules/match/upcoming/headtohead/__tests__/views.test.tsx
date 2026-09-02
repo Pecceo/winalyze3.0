@@ -6,7 +6,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import React from 'react';
 
-import type { BaselineMatch, H2HMeeting, HeadToHeadModel } from '../types/domain';
+import type { BaselineMatch, H2HMeeting, H2HMeetingStats, HeadToHeadModel } from '../types/domain';
 import { ClassicHeadToHeadView } from '../views/ClassicHeadToHeadView';
 import { StatisticsHeadToHeadView } from '../views/StatisticsHeadToHeadView';
 
@@ -103,6 +103,60 @@ describe('<StatisticsHeadToHeadView />', () => {
     expect(screen.getByTestId('headtohead.header')).toBeTruthy();
     expect(screen.getByTestId('headtohead.meetings')).toBeTruthy();
     expect(screen.queryByTestId('headtohead.timing')).toBeNull();
+  });
+
+  it('mostra tiri, tiri in porta, falli e le metriche statistiche estese quando disponibili', () => {
+    const stats: H2HMeetingStats = {
+      possessionHome: 57,
+      possessionAway: 43,
+      cornersHome: 6,
+      cornersAway: 3,
+      shotsHome: 15,
+      shotsAway: 9,
+      shotsOnTargetHome: 7,
+      shotsOnTargetAway: 2,
+      foulsHome: 10,
+      foulsAway: 14,
+      offsidesHome: 3,
+      offsidesAway: 1,
+      savesHome: 2,
+      savesAway: 5,
+      tacklesHome: 18,
+      tacklesAway: 23,
+      yellowCardsHome: 1,
+      yellowCardsAway: 2,
+      redCardsHome: 0,
+      redCardsAway: 0,
+      bigChancesHome: 4,
+      bigChancesAway: 1,
+      dangerousAttacksHome: 51,
+      dangerousAttacksAway: 33,
+    };
+    const statisticsModel: HeadToHeadModel = {
+      ...model,
+      meetings: model.meetings.map((item) => ({ ...item, stats })),
+    };
+
+    render(<StatisticsHeadToHeadView {...props} model={statisticsModel} />);
+
+    for (const id of [
+      'shots_for',
+      'shots_against',
+      'sot_for',
+      'sot_against',
+      'fouls_total',
+      'offsides_for',
+      'offsides_against',
+      'saves_for',
+      'saves_against',
+      'tackles_for',
+      'tackles_against',
+      'corners_total',
+      'cards_total',
+      'red_cards_total',
+    ]) {
+      expect(screen.getByTestId(`headtohead.average.${id}`)).toBeTruthy();
+    }
   });
 });
 

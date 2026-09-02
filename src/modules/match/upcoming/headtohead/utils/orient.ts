@@ -28,11 +28,19 @@ export type OrientedStatline = {
   cornersFor: number | null;
   cornersAgainst: number | null;
   cornersTotal: number | null;
+  shotsFor: number | null;
+  shotsAgainst: number | null;
   shotsOnTargetFor: number | null;
   shotsOnTargetAgainst: number | null;
   foulsFor: number | null;
   foulsAgainst: number | null;
   foulsTotal: number | null;
+  offsidesFor: number | null;
+  offsidesAgainst: number | null;
+  savesFor: number | null;
+  savesAgainst: number | null;
+  tacklesFor: number | null;
+  tacklesAgainst: number | null;
   yellowCardsFor: number | null;
   yellowCardsAgainst: number | null;
   cardsTotal: number | null;
@@ -71,7 +79,7 @@ const sum = (a: number | null, b: number | null): number | null =>
   a === null || b === null ? null : a + b;
 
 /**
- * Unico punto in cui i venti campi statistici vengono orientati.
+ * Unico punto in cui i campi statistici vengono orientati.
  * Aggiungere una statistica significa toccare solo questa funzione.
  */
 export function buildStatline(source: StatlineSource): OrientedStatline {
@@ -92,6 +100,8 @@ export function buildStatline(source: StatlineSource): OrientedStatline {
     cornersFor: pick(stats?.cornersHome ?? null, stats?.cornersAway ?? null),
     cornersAgainst: pickOther(stats?.cornersHome ?? null, stats?.cornersAway ?? null),
     cornersTotal: sum(stats?.cornersHome ?? null, stats?.cornersAway ?? null),
+    shotsFor: pick(stats?.shotsHome ?? null, stats?.shotsAway ?? null),
+    shotsAgainst: pickOther(stats?.shotsHome ?? null, stats?.shotsAway ?? null),
     shotsOnTargetFor: pick(stats?.shotsOnTargetHome ?? null, stats?.shotsOnTargetAway ?? null),
     shotsOnTargetAgainst: pickOther(
       stats?.shotsOnTargetHome ?? null,
@@ -100,6 +110,12 @@ export function buildStatline(source: StatlineSource): OrientedStatline {
     foulsFor: pick(stats?.foulsHome ?? null, stats?.foulsAway ?? null),
     foulsAgainst: pickOther(stats?.foulsHome ?? null, stats?.foulsAway ?? null),
     foulsTotal: sum(stats?.foulsHome ?? null, stats?.foulsAway ?? null),
+    offsidesFor: pick(stats?.offsidesHome ?? null, stats?.offsidesAway ?? null),
+    offsidesAgainst: pickOther(stats?.offsidesHome ?? null, stats?.offsidesAway ?? null),
+    savesFor: pick(stats?.savesHome ?? null, stats?.savesAway ?? null),
+    savesAgainst: pickOther(stats?.savesHome ?? null, stats?.savesAway ?? null),
+    tacklesFor: pick(stats?.tacklesHome ?? null, stats?.tacklesAway ?? null),
+    tacklesAgainst: pickOther(stats?.tacklesHome ?? null, stats?.tacklesAway ?? null),
     yellowCardsFor: pick(stats?.yellowCardsHome ?? null, stats?.yellowCardsAway ?? null),
     yellowCardsAgainst: pickOther(stats?.yellowCardsHome ?? null, stats?.yellowCardsAway ?? null),
     cardsTotal: sum(stats?.yellowCardsHome ?? null, stats?.yellowCardsAway ?? null),

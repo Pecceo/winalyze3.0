@@ -63,10 +63,18 @@ describe('orientMeeting()', () => {
         possessionAway: 70,
         cornersHome: 2,
         cornersAway: 9,
+        shotsHome: 8,
+        shotsAway: 17,
         shotsOnTargetHome: 1,
         shotsOnTargetAway: 7,
         foulsHome: 14,
         foulsAway: 8,
+        offsidesHome: 6,
+        offsidesAway: 3,
+        savesHome: 5,
+        savesAway: 2,
+        tacklesHome: 14,
+        tacklesAway: 21,
         yellowCardsHome: 3,
         yellowCardsAway: 1,
         redCardsHome: 0,
@@ -144,10 +152,18 @@ describe('buildStatline()', () => {
     const POSSESSION_AWAY = 62;
     const CORNERS_HOME = 5;
     const CORNERS_AWAY = 13;
+    const SHOTS_HOME = 31;
+    const SHOTS_AWAY = 43;
     const SHOTS_ON_TARGET_HOME = 7;
     const SHOTS_ON_TARGET_AWAY = 17;
     const FOULS_HOME = 9;
     const FOULS_AWAY = 19;
+    const OFFSIDES_HOME = 27;
+    const OFFSIDES_AWAY = 29;
+    const SAVES_HOME = 25;
+    const SAVES_AWAY = 15;
+    const TACKLES_HOME = 35;
+    const TACKLES_AWAY = 37;
     const YELLOW_CARDS_HOME = 12;
     const YELLOW_CARDS_AWAY = 8;
     const RED_CARDS_HOME = 21;
@@ -162,10 +178,18 @@ describe('buildStatline()', () => {
       possessionAway: POSSESSION_AWAY,
       cornersHome: CORNERS_HOME,
       cornersAway: CORNERS_AWAY,
+      shotsHome: SHOTS_HOME,
+      shotsAway: SHOTS_AWAY,
       shotsOnTargetHome: SHOTS_ON_TARGET_HOME,
       shotsOnTargetAway: SHOTS_ON_TARGET_AWAY,
       foulsHome: FOULS_HOME,
       foulsAway: FOULS_AWAY,
+      offsidesHome: OFFSIDES_HOME,
+      offsidesAway: OFFSIDES_AWAY,
+      savesHome: SAVES_HOME,
+      savesAway: SAVES_AWAY,
+      tacklesHome: TACKLES_HOME,
+      tacklesAway: TACKLES_AWAY,
       yellowCardsHome: YELLOW_CARDS_HOME,
       yellowCardsAway: YELLOW_CARDS_AWAY,
       redCardsHome: RED_CARDS_HOME,
@@ -215,6 +239,8 @@ describe('buildStatline()', () => {
         whenHome: CORNERS_HOME + CORNERS_AWAY,
         whenAway: CORNERS_HOME + CORNERS_AWAY,
       },
+      { field: 'shotsFor', whenHome: SHOTS_HOME, whenAway: SHOTS_AWAY },
+      { field: 'shotsAgainst', whenHome: SHOTS_AWAY, whenAway: SHOTS_HOME },
       {
         field: 'shotsOnTargetFor',
         whenHome: SHOTS_ON_TARGET_HOME,
@@ -228,6 +254,12 @@ describe('buildStatline()', () => {
       { field: 'foulsFor', whenHome: FOULS_HOME, whenAway: FOULS_AWAY },
       { field: 'foulsAgainst', whenHome: FOULS_AWAY, whenAway: FOULS_HOME },
       { field: 'foulsTotal', whenHome: FOULS_HOME + FOULS_AWAY, whenAway: FOULS_HOME + FOULS_AWAY },
+      { field: 'offsidesFor', whenHome: OFFSIDES_HOME, whenAway: OFFSIDES_AWAY },
+      { field: 'offsidesAgainst', whenHome: OFFSIDES_AWAY, whenAway: OFFSIDES_HOME },
+      { field: 'savesFor', whenHome: SAVES_HOME, whenAway: SAVES_AWAY },
+      { field: 'savesAgainst', whenHome: SAVES_AWAY, whenAway: SAVES_HOME },
+      { field: 'tacklesFor', whenHome: TACKLES_HOME, whenAway: TACKLES_AWAY },
+      { field: 'tacklesAgainst', whenHome: TACKLES_AWAY, whenAway: TACKLES_HOME },
       { field: 'yellowCardsFor', whenHome: YELLOW_CARDS_HOME, whenAway: YELLOW_CARDS_AWAY },
       { field: 'yellowCardsAgainst', whenHome: YELLOW_CARDS_AWAY, whenAway: YELLOW_CARDS_HOME },
       {

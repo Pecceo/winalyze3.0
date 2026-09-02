@@ -10,8 +10,12 @@ import {
   COMPARE_BALL_POSSESSION_ICON,
   COMPARE_CORNERS_ICON,
   COMPARE_FOULS_ICON,
+  COMPARE_OFFSIDES_ICON,
   COMPARE_RED_CARDS_ICON,
+  COMPARE_SAVES_ICON,
   COMPARE_SHOTS_ON_TARGET_ICON,
+  COMPARE_TACKLES_ICON,
+  COMPARE_TOTAL_SHOTS_ICON,
   COMPARE_YELLOW_CARDS_ICON,
   GOAL_ICON,
 } from '@/shared/assets/images';
@@ -69,11 +73,20 @@ const METRIC_ICONS: Record<string, number> = {
   btts_rate: GOAL_ICON,
   corners_total: COMPARE_CORNERS_ICON,
   corners_for: COMPARE_CORNERS_ICON,
+  shots_for: COMPARE_TOTAL_SHOTS_ICON,
+  shots_against: COMPARE_TOTAL_SHOTS_ICON,
   sot_for: COMPARE_SHOTS_ON_TARGET_ICON,
   sot_against: COMPARE_SHOTS_ON_TARGET_ICON,
   possession_for: COMPARE_BALL_POSSESSION_ICON,
   fouls_total: COMPARE_FOULS_ICON,
+  offsides_for: COMPARE_OFFSIDES_ICON,
+  offsides_against: COMPARE_OFFSIDES_ICON,
+  saves_for: COMPARE_SAVES_ICON,
+  saves_against: COMPARE_SAVES_ICON,
+  tackles_for: COMPARE_TACKLES_ICON,
+  tackles_against: COMPARE_TACKLES_ICON,
   cards_total: COMPARE_YELLOW_CARDS_ICON,
+  red_cards_total: COMPARE_RED_CARDS_ICON,
 };
 
 export type MetricIconProps = { metricId: string; size: number; testID?: string };

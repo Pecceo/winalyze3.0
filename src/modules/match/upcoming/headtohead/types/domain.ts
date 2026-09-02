@@ -22,10 +22,18 @@ export type H2HMeetingStats = {
   possessionAway: number | null;
   cornersHome: number | null;
   cornersAway: number | null;
+  shotsHome: number | null;
+  shotsAway: number | null;
   shotsOnTargetHome: number | null;
   shotsOnTargetAway: number | null;
   foulsHome: number | null;
   foulsAway: number | null;
+  offsidesHome: number | null;
+  offsidesAway: number | null;
+  savesHome: number | null;
+  savesAway: number | null;
+  tacklesHome: number | null;
+  tacklesAway: number | null;
   yellowCardsHome: number | null;
   yellowCardsAway: number | null;
   redCardsHome: number | null;

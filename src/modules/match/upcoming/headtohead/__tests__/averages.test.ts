@@ -113,10 +113,18 @@ describe('computeAverages()', () => {
       possessionAway: null,
       cornersHome: null,
       cornersAway: null,
+      shotsHome: null,
+      shotsAway: null,
       shotsOnTargetHome: null,
       shotsOnTargetAway: null,
       foulsHome: null,
       foulsAway: null,
+      offsidesHome: null,
+      offsidesAway: null,
+      savesHome: null,
+      savesAway: null,
+      tacklesHome: null,
+      tacklesAway: null,
       yellowCardsHome: null,
       yellowCardsAway: null,
       redCardsHome: null,
@@ -135,6 +143,50 @@ describe('computeAverages()', () => {
 
     const classic = computeAverages(model([withStats]), 'classic');
     expect(classic.find((row) => row.id === 'dangerous_attacks_for')).toBeUndefined();
+  });
+
+  it('calcola le metriche statistiche estese rispettando l orientamento home/away', () => {
+    const stats: H2HMeetingStats = {
+      possessionHome: null,
+      possessionAway: null,
+      cornersHome: null,
+      cornersAway: null,
+      shotsHome: 16,
+      shotsAway: 9,
+      shotsOnTargetHome: null,
+      shotsOnTargetAway: null,
+      foulsHome: 0,
+      foulsAway: 12,
+      offsidesHome: 3,
+      offsidesAway: 1,
+      savesHome: 2,
+      savesAway: 7,
+      tacklesHome: 18,
+      tacklesAway: 24,
+      yellowCardsHome: null,
+      yellowCardsAway: null,
+      redCardsHome: null,
+      redCardsAway: null,
+      bigChancesHome: null,
+      bigChancesAway: null,
+      dangerousAttacksHome: null,
+      dangerousAttacksAway: null,
+    };
+    const awayMeeting: H2HMeeting = {
+      ...meeting(1, 1, 2),
+      homeTeamId: AWAY,
+      awayTeamId: HOME,
+      stats,
+    };
+
+    const rows = computeAverages(model([awayMeeting]), 'statistics');
+    expect(rows.find((row) => row.id === 'shots_for')?.value).toBe(9);
+    expect(rows.find((row) => row.id === 'shots_against')?.value).toBe(16);
+    expect(rows.find((row) => row.id === 'offsides_for')?.value).toBe(1);
+    expect(rows.find((row) => row.id === 'saves_for')?.value).toBe(7);
+    expect(rows.find((row) => row.id === 'tackles_against')?.value).toBe(18);
+    // Zero è un dato valido: la metrica resta visibile e non diventa "non disponibile".
+    expect(rows.find((row) => row.id === 'fouls_total')?.value).toBe(12);
   });
 
   it('calcola la proporzione giusta per le metriche a tasso over 2.5 e gol/gol', () => {

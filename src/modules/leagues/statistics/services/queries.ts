@@ -6,6 +6,7 @@
 import { track } from '@/core/analytics';
 import { logger } from '@/core/logger/logger';
 import { getSupabaseClient, type SupabaseClientType } from '@/core/supabase';
+import { MINIMUM_PLAYED_MATCHES } from '@/shared/utils/minimumPlayedMatches';
 
 import { CATEGORY_EXCLUDE_GK } from '../constants/excludeGK';
 import { ls } from '../i18n/register';
@@ -23,8 +24,7 @@ import {
 
 const SCOPE = 'leagues.statistics';
 const GK_POSITION_ID = 24;
-export const LEAGUE_STATISTICS_MIN_MATCHES = 5;
-export const LEAGUE_STATISTICS_DOMESTIC_CUP_MIN_MATCHES = 1;
+export const LEAGUE_STATISTICS_MIN_MATCHES = MINIMUM_PLAYED_MATCHES;
 const CURRENT_TEAM_CANDIDATE_LIMIT = 40;
 const MIN_MATCHES_EXEMPT_FIELDS = new Set<CategoryField>([
   'total_goals',

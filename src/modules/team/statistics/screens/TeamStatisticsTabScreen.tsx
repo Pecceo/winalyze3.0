@@ -13,6 +13,7 @@ import { useAppTheme } from '@/core/theme';
 import type { TeamCompetitionScope } from '@/modules/team/common/competitionScope';
 import { useTeamPerfOpen } from '@/modules/team/performance/useTeamPerfOpen';
 import { AppErrorState, QueryState } from '@/shared/ui/states';
+import { hasMinimumPlayedMatches } from '@/shared/utils/minimumPlayedMatches';
 
 // Import componenti/moduli interni
 import { FiltersToggle } from '../components/FiltersToggle';
@@ -286,6 +287,7 @@ export function TeamStatisticsTabScreen({ teamId, competitionScope }: TeamStatis
   }));
   const insidePercent = areas.total ? Math.round((areas.inside / areas.total) * 100) : 0;
   const outsidePercent = areas.total ? Math.round((areas.outside / areas.total) * 100) : 0;
+  const statisticsAvailable = hasMinimumPlayedMatches(data?.matches_played);
   const statisticsPerf = useMemo(() => {
     const rowsCount = data ? 1 : 0;
     const status = error || heatmapError ? 'error' : rowsCount === 0 ? 'empty' : 'success';
@@ -351,11 +353,22 @@ export function TeamStatisticsTabScreen({ teamId, competitionScope }: TeamStatis
         testID="screen.team.statistics"
       >
         <FiltersToggle value={filter} onChange={setFilter} />
-        <StatsTable
-          stats={data}
-          teamId={teamId}
-          leagueStats={singleLeagueId ? (leagueStats ?? []) : []}
-        />
+        {statisticsAvailable ? (
+          <StatsTable
+            stats={data}
+            teamId={teamId}
+            leagueStats={singleLeagueId ? (leagueStats ?? []) : []}
+          />
+        ) : (
+          <View testID="team.statistics.stats.gated">
+            <Text style={styles.heatmapErrorText}>
+              {ts(
+                'minimumMatches.hint',
+                'Le statistiche saranno disponibili dopo almeno 3 partite giocate.',
+              )}
+            </Text>
+          </View>
+        )}
         <View style={styles.sectionHeader}>
           <Text style={styles.heatmapTitle}>
             {heatmapMode === 'against'

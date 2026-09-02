@@ -7,6 +7,9 @@
     "title": "Formation indisponible",
     "hint": "Pas encore assez de données pour calculer la formation idéale. Réessayez plus tard."
   },
+  "minimumMatches": {
+    "hint": "La formation idéale sera disponible après au moins 3 matchs joués."
+  },
   "error": {
     "title": "Erreur de chargement",
     "timeout": "Le réseau pourrait être lent. Vérifiez votre connexion et réessayez.",

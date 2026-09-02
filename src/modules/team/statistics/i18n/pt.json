@@ -60,6 +60,9 @@
   "shotZone": {
     "total": "Total de remates"
   },
+  "minimumMatches": {
+    "hint": "As estatísticas estarão disponíveis após pelo menos 3 partidas disputadas."
+  },
   "labels": {
     "possession": "Posse média",
     "shotsFor": "Remates efetuados",

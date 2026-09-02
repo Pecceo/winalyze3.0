@@ -133,6 +133,24 @@ describe('fetchLeaguePlayerStatisticsDataset', () => {
     });
   });
 
+  it('sends the three-played-match threshold to the player averages read model', async () => {
+    const rpc = jest.fn().mockResolvedValue({ data: [], error: null });
+    (supabaseMod.getSupabaseClient as jest.Mock).mockReturnValue({ rpc });
+
+    await fetchLeaguePlayerStatisticsDataset({
+      leagueId: '1',
+      seasonId: 2026,
+      categories: ['rating_avg'],
+      limit: 20,
+    });
+
+    expect(LEAGUE_STATISTICS_MIN_MATCHES).toBe(3);
+    expect(rpc).toHaveBeenCalledWith(
+      'get_league_player_statistics_dataset',
+      expect.objectContaining({ p_min_matches: 3 }),
+    );
+  });
+
   it('marks missing categories as failed when the RPC omits them', async () => {
     const rpc = jest.fn().mockResolvedValue({
       data: [

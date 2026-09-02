@@ -94,6 +94,10 @@
       }
     }
   },
+  "minimumMatches": {
+    "title": "Data coming soon",
+    "hint": "Data will be available after at least 3 matches played."
+  },
   "next": {
     "title": "Next match",
     "kicker": "Next"

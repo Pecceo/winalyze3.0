@@ -109,6 +109,10 @@
       }
     }
   },
+  "minimumMatches": {
+    "title": "Dados em breve",
+    "hint": "Os dados estarão disponíveis após pelo menos 3 partidas disputadas."
+  },
   "next": {
     "title": "Próximo jogo",
     "kicker": "Próximo"

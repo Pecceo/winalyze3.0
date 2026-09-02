@@ -60,6 +60,7 @@ function aggregateWeightedStats(rows: TeamStatsRawRow[]): TeamStatsRow {
   const out: TeamStatsRow = {};
 
   for (const key of keys) {
+    if (key === 'matches_played') continue;
     let numerator = 0;
     let denominator = 0;
 
@@ -76,6 +77,11 @@ function aggregateWeightedStats(rows: TeamStatsRawRow[]): TeamStatsRow {
 
     out[key] = denominator > 0 ? numerator / denominator : null;
   }
+
+  out.matches_played = rows.reduce((total, row) => {
+    const matchesPlayed = Number(row.matches_played);
+    return total + (Number.isFinite(matchesPlayed) && matchesPlayed > 0 ? matchesPlayed : 0);
+  }, 0);
 
   return normalizeTeamStatsRow(out);
 }
@@ -372,11 +378,13 @@ export async function getTeamStats(
       }),
     ]);
 
+    const baseStats = aggregateWeightedStats(validRows);
     const normalized = mergeStatsParts([
-      aggregateWeightedStats(validRows),
+      baseStats,
       aggregateWeightedStats(flowRows),
       aggregateWeightedStats(xgRows),
     ]);
+    normalized.matches_played = baseStats.matches_played;
     track('Team.Stats.Fetch.Stats.Success' as EventName, { teamId, filter });
     return normalized;
   } catch (err) {

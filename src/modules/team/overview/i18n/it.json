@@ -103,6 +103,10 @@
       "savesAgainst": { "more": "subito più parate", "less": "subito meno parate" }
     }
   },
+  "minimumMatches": {
+    "title": "Dati in arrivo",
+    "hint": "I dati saranno disponibili dopo almeno 3 partite giocate."
+  },
   "next": {
     "title": "Prossima partita",
     "kicker": "Prossima"

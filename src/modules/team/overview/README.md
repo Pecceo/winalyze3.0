@@ -12,7 +12,7 @@ Cosa offre, in breve:
 - Una screen pronta: `TeamOverviewTabScreen`.
 - Un hook “orchestratore” `useTeamOverview(teamId, teamName?, leagueId?)` basato su **TanStack Query**.
 - Services di fetch/derivazione:
-  - `getTeamMatches` (ultime FT per forma)
+  - `getTeamMatches` (ultime fixture concluse per forma)
   - `getPerformanceHighlights` (top/bottom 5 per metriche di lega)
   - `getTeamLeaders` (leader da `player_general_stats`)
   - `getTeamInsights` (insight da tabelle `team*_stats` / last10 / last5)
@@ -198,7 +198,7 @@ Riferimento: `./hooks/useTeamOverview.ts`
 
 - `./services/getTeamMatches.ts`
   - Query su `fixtures` con join team mini (`teams!home_team_id` / `teams!away_team_id`).
-  - Filtri: `.eq('status','FT')`, `.order('date', descending)`, `.limit(limit)`.
+  - Filtri: fixture concluse secondo il contratto canonico, `.order('date', descending)`, `.limit(limit)`.
   - Validazione: `FixtureListSchema.parse(data ?? [])`.
   - Error handling: catch → log e ritorna `[]`.
 
@@ -209,7 +209,7 @@ Riferimento: `./hooks/useTeamOverview.ts`
 
 - `./services/getTeamLeaders.ts`
   - Query tabella `player_general_stats` + join `players`.
-  - Soglia `MIN_MATCHES = 5`.
+  - Soglia `MIN_MATCHES = 3`.
   - Restituisce array con (fino a) 3 leader: goals, assists, rating.
 
 - `./services/getTeamInsights.ts`

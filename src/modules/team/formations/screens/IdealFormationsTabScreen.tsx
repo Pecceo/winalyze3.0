@@ -15,6 +15,7 @@ import { useAppTheme } from '@/core/theme';
 import type { TeamCompetitionScope } from '@/modules/team/common/competitionScope';
 import { useTeamPerfOpen } from '@/modules/team/performance/useTeamPerfOpen';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
+import { hasMinimumPlayedMatches } from '@/shared/utils/minimumPlayedMatches';
 
 import { FormationField } from '../components/FormationField';
 import { FormationSkeleton } from '../components/LoadingState';
@@ -121,6 +122,7 @@ export function IdealFormationsTabScreen({ teamId, competitionScope }: Props) {
   );
   const calmLoading = useDebouncedLoading(isLoading, 200);
   const resolvedError = isError ? (error ?? new Error('generic')) : null;
+  const hasMinimumSample = hasMinimumPlayedMatches(data?.sampleMatches);
 
   const handleFieldLayout = useCallback(
     (event: { nativeEvent: { layout: { width: number } } }) => {
@@ -173,7 +175,7 @@ export function IdealFormationsTabScreen({ teamId, competitionScope }: Props) {
       ? 'disabled'
       : resolvedError
         ? 'error'
-        : players.length === 0
+        : players.length === 0 || !hasMinimumSample
           ? 'empty'
           : 'success';
 
@@ -190,6 +192,7 @@ export function IdealFormationsTabScreen({ teamId, competitionScope }: Props) {
     competitionScope?.cacheKey,
     data?.formation,
     data?.players,
+    hasMinimumSample,
     formationsEnabled,
     resolvedError,
   ]);
@@ -230,7 +233,7 @@ export function IdealFormationsTabScreen({ teamId, competitionScope }: Props) {
     <QueryState
       isLoading={false}
       error={resolvedError}
-      isEmpty={!isError && (!data || data.players.length === 0)}
+      isEmpty={!isError && (!data || data.players.length === 0 || !hasMinimumSample)}
       renderError={(err) => {
         const variant = (err as Error | undefined)?.message === 'timeout' ? 'timeout' : 'generic';
         const subtitle =
@@ -258,10 +261,17 @@ export function IdealFormationsTabScreen({ teamId, competitionScope }: Props) {
       renderEmpty={() => (
         <AppEmptyState
           title={tf('empty.title', 'Formazione non disponibile')}
-          subtitle={tf(
-            'empty.hint',
-            'Non sono ancora disponibili dati sufficienti per calcolare la formazione ideale. Riprova più tardi.',
-          )}
+          subtitle={
+            data?.players.length && !hasMinimumSample
+              ? tf(
+                  'minimumMatches.hint',
+                  'La formazione ideale sarà disponibile dopo almeno 3 partite giocate.',
+                )
+              : tf(
+                  'empty.hint',
+                  'Non sono ancora disponibili dati sufficienti per calcolare la formazione ideale. Riprova più tardi.',
+                )
+          }
           accessibilityLabel={tf('a11y.empty', 'Stato vuoto formazione')}
           testID="screen.team.formations.empty"
         />

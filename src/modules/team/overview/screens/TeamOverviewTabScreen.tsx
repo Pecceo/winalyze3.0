@@ -54,9 +54,11 @@ function ratingLeaderColor(theme: ReturnType<typeof useAppTheme>, value: number)
 function PerformanceCard({
   highlights,
   performanceEnabled,
+  hasMinimumPlayedMatches,
 }: {
   highlights: PerformanceHighlight[];
   performanceEnabled: boolean;
+  hasMinimumPlayedMatches: boolean;
 }) {
   const theme = useAppTheme();
   const styles = StyleSheet.create({
@@ -87,17 +89,27 @@ function PerformanceCard({
   });
   const title = to('performance.title', 'Indicatori di performance');
 
-  if (!highlights.length) {
+  if (!hasMinimumPlayedMatches || !highlights.length) {
     return (
       <TeamCard icon={BarChart3} title={title}>
         <AppEmptyState
           title={
-            performanceEnabled
-              ? to('performance.empty', 'Nessun dato di performance disponibile')
-              : to(
-                  'performance.singleCompetitionRequired',
-                  'Seleziona una competizione per vedere il ranking performance',
+            !hasMinimumPlayedMatches
+              ? to('minimumMatches.title', 'Dati in arrivo')
+              : performanceEnabled
+                ? to('performance.empty', 'Nessun dato di performance disponibile')
+                : to(
+                    'performance.singleCompetitionRequired',
+                    'Seleziona una competizione per vedere il ranking performance',
+                  )
+          }
+          subtitle={
+            !hasMinimumPlayedMatches
+              ? to(
+                  'minimumMatches.hint',
+                  'I dati saranno disponibili dopo almeno 3 partite giocate.',
                 )
+              : undefined
           }
         />
       </TeamCard>
@@ -154,7 +166,13 @@ function PerformanceCard({
   );
 }
 
-function LeadersCard({ leaders }: { leaders: PlayerLeaders }) {
+function LeadersCard({
+  leaders,
+  hasMinimumPlayedMatches,
+}: {
+  leaders: PlayerLeaders;
+  hasMinimumPlayedMatches: boolean;
+}) {
   const theme = useAppTheme();
   const router = useRouter();
   const avatarSize = Math.round(theme.spacing.xxl);
@@ -265,31 +283,45 @@ function LeadersCard({ leaders }: { leaders: PlayerLeaders }) {
       iconColor={theme.colors.warning}
       title={to('leaders.title', 'Giocatori chiave')}
     >
-      {tiles.map((tile, idx) => {
-        const leader = leaders[tile.key];
-        const dividerStyle = idx > 0 ? styles.rowDivider : null;
-        if (!leader) {
-          return (
-            <View key={tile.key} style={[styles.row, dividerStyle]}>
-              {renderLeaderContent(tile, leader)}
-            </View>
-          );
-        }
+      {!hasMinimumPlayedMatches ? (
+        <AppEmptyState
+          title={to('minimumMatches.title', 'Dati in arrivo')}
+          subtitle={to(
+            'minimumMatches.hint',
+            'I dati saranno disponibili dopo almeno 3 partite giocate.',
+          )}
+        />
+      ) : (
+        tiles.map((tile, idx) => {
+          const leader = leaders[tile.key];
+          const dividerStyle = idx > 0 ? styles.rowDivider : null;
+          if (!leader) {
+            return (
+              <View key={tile.key} style={[styles.row, dividerStyle]}>
+                {renderLeaderContent(tile, leader)}
+              </View>
+            );
+          }
 
-        const label = leader.displayName || leader.name;
-        return (
-          <Pressable
-            key={tile.key}
-            accessibilityRole="button"
-            accessibilityLabel={`${label} · ${tile.title}`}
-            onPress={() => router.push(`/player/${leader.id}`)}
-            style={({ pressed }) => [styles.row, dividerStyle, pressed ? styles.rowPressed : null]}
-            testID={`team.overview.leader.${tile.key}.${leader.id}`}
-          >
-            {renderLeaderContent(tile, leader)}
-          </Pressable>
-        );
-      })}
+          const label = leader.displayName || leader.name;
+          return (
+            <Pressable
+              key={tile.key}
+              accessibilityRole="button"
+              accessibilityLabel={`${label} · ${tile.title}`}
+              onPress={() => router.push(`/player/${leader.id}`)}
+              style={({ pressed }) => [
+                styles.row,
+                dividerStyle,
+                pressed ? styles.rowPressed : null,
+              ]}
+              testID={`team.overview.leader.${tile.key}.${leader.id}`}
+            >
+              {renderLeaderContent(tile, leader)}
+            </Pressable>
+          );
+        })
+      )}
     </TeamCard>
   );
 }
@@ -310,6 +342,7 @@ export function TeamOverviewTabScreen({ teamId, teamData, competitionScope }: Pr
     leaders,
     insights,
     performanceEnabled,
+    hasMinimumPlayedMatches,
     refetchAll,
   } = useTeamOverview(teamId, teamData?.name, competitionScope);
   const overviewPerf = useMemo(() => {
@@ -381,8 +414,9 @@ export function TeamOverviewTabScreen({ teamId, teamData, competitionScope }: Pr
         <PerformanceCard
           highlights={performanceHighlights}
           performanceEnabled={performanceEnabled}
+          hasMinimumPlayedMatches={hasMinimumPlayedMatches}
         />
-        <LeadersCard leaders={leaders} />
+        <LeadersCard leaders={leaders} hasMinimumPlayedMatches={hasMinimumPlayedMatches} />
         {insights.length ? <InsightsList items={insights} /> : null}
       </ScrollView>
     </QueryState>

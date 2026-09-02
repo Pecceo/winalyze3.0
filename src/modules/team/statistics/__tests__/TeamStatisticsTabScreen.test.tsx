@@ -40,7 +40,7 @@ describe('TeamStatisticsTabScreen', () => {
     (useTeamStatistics as jest.Mock).mockReturnValue({
       filter: 'all',
       setFilter: jest.fn(),
-      data: { avg_possession: 50 },
+      data: { avg_possession: 50, matches_played: 3 },
       isLoading: false,
       error: null,
       refetch: jest.fn(),
@@ -104,5 +104,36 @@ describe('TeamStatisticsTabScreen', () => {
       },
       'against',
     );
+  });
+
+  it('keeps the screen available but gates the statistics table below three played matches', () => {
+    (useTeamStatistics as jest.Mock).mockReturnValue({
+      filter: 'all',
+      setFilter: jest.fn(),
+      data: { avg_possession: 50, matches_played: 2 },
+      isLoading: false,
+      error: null,
+      refetch: jest.fn(),
+    });
+    (useShotHeatmap as jest.Mock).mockReturnValue({
+      densityPoints: [],
+      maxDensity: 0,
+      fieldWidth: 350,
+      fieldHeight: 300,
+      rawShots: [],
+      isLoading: false,
+      isError: false,
+      refetch: jest.fn(),
+    });
+
+    render(
+      <ThemeProvider theme={baseTheme}>
+        <TeamStatisticsTabScreen teamId="1" />
+      </ThemeProvider>,
+    );
+
+    expect(screen.getByTestId('team.statistics.stats.gated')).toBeTruthy();
+    expect(screen.getByText(/almeno 3 partite giocate/i)).toBeTruthy();
+    expect(screen.getByText('Shotmap tiri effettuati')).toBeTruthy();
   });
 });

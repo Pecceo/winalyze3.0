@@ -26,10 +26,7 @@ import { ViewModeToggle } from '../components/ViewModeToggle';
 import { getPlayerCategories, useLeagueStatistics } from '../hooks/useLeagueStatistics';
 import { getTeamCategories, useLeagueTeamStatistics } from '../hooks/useLeagueTeamStatistics';
 import { registerLeagueStatisticsI18n, ls } from '../i18n/register';
-import {
-  LEAGUE_STATISTICS_DOMESTIC_CUP_MIN_MATCHES,
-  LEAGUE_STATISTICS_MIN_MATCHES,
-} from '../services/queries';
+import { LEAGUE_STATISTICS_MIN_MATCHES } from '../services/queries';
 import type {
   CategoryField,
   PlayerStat,
@@ -57,9 +54,7 @@ export function StatisticsScreen({
   const resolvedSeasonId = seasonId ?? league?.leagueData?.season ?? null;
   const normalizedSubType = (league?.leagueData?.subType ?? '').trim().toLowerCase();
   const isDomesticCup = normalizedSubType === 'domestic_cup';
-  const playerMinMatches = isDomesticCup
-    ? LEAGUE_STATISTICS_DOMESTIC_CUP_MIN_MATCHES
-    : LEAGUE_STATISTICS_MIN_MATCHES;
+  const playerMinMatches = LEAGUE_STATISTICS_MIN_MATCHES;
   const currentTeamOnly = !isDomesticCup;
   const [mode, setMode] = useState<StatisticsMode>('teams');
   const players = useLeagueStatistics(leagueId, {
@@ -345,6 +340,7 @@ export function StatisticsScreen({
                   )
                 : undefined
             }
+            insufficientSample={activeMinBlocked}
             testID={`league.statistics.leaderboard.${mode}.${activeField}`}
           />
         </QueryState>

@@ -10,10 +10,11 @@ import {
   getCompetitionLeagueIds,
   type TeamCompetitionScope,
 } from '@/modules/team/common/competitionScope';
+import { MINIMUM_PLAYED_MATCHES } from '@/shared/utils/minimumPlayedMatches';
 
 import type { PlayerLeader, PlayerLeaderMetric } from '../types';
 
-const MIN_MATCHES = 5;
+const MIN_MATCHES = MINIMUM_PLAYED_MATCHES;
 
 type RawPlayerRow = {
   player_id?: string | number | null;

@@ -36,6 +36,7 @@ export type LeaderboardProps = {
   onRetry?: () => void;
   emptyTitle?: string | undefined;
   emptySubtitle?: string | undefined;
+  insufficientSample?: boolean | undefined;
   testID?: string | undefined;
 };
 
@@ -173,6 +174,7 @@ export const Leaderboard = memo(function Leaderboard({
   onRetry,
   emptyTitle,
   emptySubtitle,
+  insufficientSample = false,
   testID,
 }: LeaderboardProps) {
   const theme = useAppTheme();
@@ -205,7 +207,7 @@ export const Leaderboard = memo(function Leaderboard({
       },
       empty: {
         alignItems: 'center',
-        backgroundColor: theme.colors.surface,
+        backgroundColor: insufficientSample ? theme.colors.transparent : theme.colors.surface,
         borderColor: theme.colors.border,
         borderRadius: theme.borderRadii.md,
         borderWidth: 1,
@@ -213,11 +215,14 @@ export const Leaderboard = memo(function Leaderboard({
       },
       emptySubtitle: {
         color: theme.colors.textSecondary,
-        fontSize: theme.fontSizes.xs,
+        fontSize: insufficientSample ? theme.fontSizes.sm : theme.fontSizes.xs,
         marginTop: theme.spacing.xs,
         textAlign: 'center',
       },
-      emptyText: { color: theme.colors.textSecondary, fontSize: theme.fontSizes.sm },
+      emptyText: {
+        color: theme.colors.textSecondary,
+        fontSize: insufficientSample ? theme.fontSizes.md : theme.fontSizes.sm,
+      },
       podiumRow: {
         alignItems: 'flex-end',
         alignSelf: 'center',
@@ -284,7 +289,7 @@ export const Leaderboard = memo(function Leaderboard({
       wrap: {},
     };
     return next;
-  }, [theme]);
+  }, [insufficientSample, theme]);
 
   if (loading) {
     return (

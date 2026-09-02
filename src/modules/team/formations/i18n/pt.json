@@ -7,6 +7,9 @@
     "title": "Escalação não disponível",
     "hint": "Ainda não há dados suficientes para calcular a escalação ideal. Tente novamente mais tarde."
   },
+  "minimumMatches": {
+    "hint": "A formação ideal estará disponível após pelo menos 3 partidas disputadas."
+  },
   "error": {
     "title": "Erro ao carregar",
     "timeout": "A rede pode estar lenta. Verifique sua conexão e tente novamente.",

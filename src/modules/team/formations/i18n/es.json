@@ -7,6 +7,9 @@
     "title": "Formación no disponible",
     "hint": "Aún no hay datos suficientes para calcular la formación ideal. Inténtalo de nuevo más tarde."
   },
+  "minimumMatches": {
+    "hint": "La formación ideal estará disponible después de al menos 3 partidos jugados."
+  },
   "error": {
     "title": "Error de carga",
     "timeout": "La red podría estar lenta. Comprueba tu conexión y vuelve a intentarlo.",

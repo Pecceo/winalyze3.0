@@ -6,7 +6,7 @@ import { baseTheme } from '@/core/theme/theme';
 import { TeamOverviewTabScreen } from '@/modules/team/overview/screens/TeamOverviewTabScreen';
 
 jest.mock('../../hooks/useTeamOverview', () => ({
-  useTeamOverview: () => ({
+  useTeamOverview: jest.fn(() => ({
     loading: false,
     error: null,
     form: { results: ['W', 'D', 'L'], wins: 1, draws: 1, losses: 1 },
@@ -37,9 +37,13 @@ jest.mock('../../hooks/useTeamOverview', () => ({
     ],
     nextMatch: null,
     performanceEnabled: true,
+    hasMinimumPlayedMatches: true,
     refetchAll: jest.fn(),
-  }),
+  })),
 }));
+
+const useTeamOverview = jest.requireMock('../../hooks/useTeamOverview')
+  .useTeamOverview as jest.Mock;
 
 // Mock expo-image Image to avoid RN native linking in tests
 jest.mock('expo-image', () => ({ Image: 'ExpoImageMock' }));
@@ -53,6 +57,32 @@ jest.mock('expo-router', () => {
 
 describe('TeamOverviewTabScreen', () => {
   beforeEach(() => {
+    useTeamOverview.mockImplementation(() => ({
+      loading: false,
+      error: null,
+      form: { results: ['W', 'D', 'L'], wins: 1, draws: 1, losses: 1 },
+      performanceHighlights: [
+        {
+          key: 'avg_possession',
+          label: 'Possesso',
+          position: 2,
+          total: 20,
+          value: 60,
+          direction: 'top',
+          format: 'percent',
+        },
+      ],
+      leaders: {
+        goals: { id: '1', name: 'Player 1', metric: 'goals', value: 5, matchesPlayed: 10 },
+        assists: null,
+        rating: null,
+      },
+      insights: [],
+      nextMatch: null,
+      performanceEnabled: true,
+      hasMinimumPlayedMatches: true,
+      refetchAll: jest.fn(),
+    }));
     const { mockRouterPush } = jest.requireMock('expo-router') as {
       mockRouterPush: jest.Mock;
     };
@@ -109,5 +139,46 @@ describe('TeamOverviewTabScreen', () => {
       mockRouterPush: jest.Mock;
     };
     expect(mockRouterPush).toHaveBeenCalledWith('/player/1');
+  });
+
+  test('gates performance and key players below three played matches', async () => {
+    useTeamOverview.mockImplementation(() => ({
+      loading: false,
+      error: null,
+      form: { results: ['W', 'D'], wins: 1, draws: 1, losses: 0 },
+      performanceHighlights: [
+        {
+          key: 'avg_possession',
+          label: 'Possesso',
+          position: 2,
+          total: 20,
+          value: 60,
+          direction: 'top',
+          format: 'percent',
+        },
+      ],
+      leaders: {
+        goals: { id: '1', name: 'Player 1', metric: 'goals', value: 5, matchesPlayed: 2 },
+        assists: null,
+        rating: null,
+      },
+      insights: [],
+      nextMatch: null,
+      performanceEnabled: true,
+      hasMinimumPlayedMatches: false,
+      refetchAll: jest.fn(),
+    }));
+
+    let tree: TestRenderer.ReactTestRenderer;
+    await act(async () => {
+      tree = create(
+        <ThemeProvider theme={baseTheme}>
+          <TeamOverviewTabScreen teamId="10" />
+        </ThemeProvider>,
+      );
+    });
+
+    expect(tree!.root.findAllByProps({ testID: 'team.overview.leader.goals.1' })).toHaveLength(0);
+    expect(tree!.root.findAllByProps({ children: 'Dati in arrivo' }).length).toBeGreaterThan(0);
   });
 });

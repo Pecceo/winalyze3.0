@@ -7,6 +7,9 @@
     "title": "Aufstellung nicht verfügbar",
     "hint": "Noch nicht genügend Daten vorhanden, um die ideale Aufstellung zu berechnen. Versuche es später erneut."
   },
+  "minimumMatches": {
+    "hint": "Die ideale Formation ist nach mindestens 3 gespielten Partien verfügbar."
+  },
   "error": {
     "title": "Ladefehler",
     "timeout": "Die Verbindung könnte langsam sein. Überprüfe deine Verbindung und versuche es erneut.",

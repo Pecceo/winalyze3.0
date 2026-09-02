@@ -46,7 +46,7 @@ function buildPlayerState(overrides: Record<string, unknown> = {}) {
     retryCategory: jest.fn(),
     failedCategories: [],
     minMatchesBlockedCategories: [],
-    minimumMatchesRequired: 5,
+    minimumMatchesRequired: 3,
     ...overrides,
   };
 }
@@ -133,7 +133,7 @@ describe('StatisticsScreen', () => {
     expect(useLeagueStatistics).toHaveBeenCalledWith('L1', {
       seasonId: 2026,
       enabled: false,
-      minMatches: 5,
+      minMatches: 3,
       currentTeamOnly: true,
     });
     // chip categorie + podio + riga 4
@@ -255,8 +255,68 @@ describe('StatisticsScreen', () => {
     expect(useLeagueStatistics).toHaveBeenCalledWith('L1', {
       seasonId: 2026,
       enabled: false,
-      minMatches: 1,
+      minMatches: 3,
       currentTeamOnly: false,
     });
+  });
+
+  it('uses a transparent, larger insufficient-sample card for player averages', () => {
+    getPlayerCategories.mockReturnValue([
+      { title: 'Valutazione', field: 'rating_avg', excludeGoalkeepers: false },
+      { title: 'Gol', field: 'total_goals', excludeGoalkeepers: false },
+    ]);
+    useLeagueStatistics.mockReturnValue(
+      buildPlayerState({
+        data: {
+          rating_avg: [],
+          total_goals: [
+            {
+              id: 'p1',
+              value: 1,
+              name: 'Player 1',
+              display_name: 'Player 1',
+              country_id: null,
+              photo: 'x',
+              team_name: 'T',
+              team_logo: 'l',
+            },
+          ],
+        },
+        fullData: {
+          rating_avg: [],
+          total_goals: [
+            {
+              id: 'p1',
+              value: 1,
+              name: 'Player 1',
+              display_name: 'Player 1',
+              country_id: null,
+              photo: 'x',
+              team_name: 'T',
+              team_logo: 'l',
+            },
+          ],
+        },
+        minMatchesBlockedCategories: ['rating_avg'],
+      }),
+    );
+
+    render(
+      <ThemeProvider theme={baseTheme}>
+        <StatisticsScreen leagueId="L1" />
+      </ThemeProvider>,
+    );
+
+    fireEvent.press(screen.getByTestId('league.statistics.viewMode.players'));
+    expect(
+      StyleSheet.flatten(
+        screen.getByTestId('league.statistics.leaderboard.players.rating_avg').props.style,
+      ),
+    ).toMatchObject({ backgroundColor: baseTheme.colors.transparent });
+    expect(StyleSheet.flatten(screen.getByText('Statistiche in arrivo').props.style)).toMatchObject(
+      {
+        fontSize: baseTheme.fontSizes.md,
+      },
+    );
   });
 });

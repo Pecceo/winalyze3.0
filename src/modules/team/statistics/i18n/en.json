@@ -60,6 +60,9 @@
   "shotZone": {
     "total": "Total shots"
   },
+  "minimumMatches": {
+    "hint": "Statistics will be available after at least 3 matches played."
+  },
   "labels": {
     "possession": "Average possession",
     "shotsFor": "Shots taken",

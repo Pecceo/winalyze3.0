@@ -9,6 +9,7 @@ import {
   getCompetitionLeagueIds,
   type TeamCompetitionScope,
 } from '@/modules/team/common/competitionScope';
+import { isFinalStatus } from '@/shared/utils/matchStatus';
 
 import { FixtureListSchema, type FixtureRow } from './schemas';
 
@@ -42,7 +43,6 @@ export async function getTeamMatches(
       `,
       )
       .or(`home_team_id.eq.${teamId},away_team_id.eq.${teamId}`)
-      .eq('status', 'FT')
       .order('date', { ascending: false });
 
     if (singlePair?.leagueId) {
@@ -65,7 +65,7 @@ export async function getTeamMatches(
       season_id: fixture.season_id ?? null,
     }));
     // Normalize logo possibly null -> undefined already handled in schema
-    return scoped.rows.slice(0, limit);
+    return scoped.rows.filter((fixture) => isFinalStatus(fixture.status)).slice(0, limit);
   } catch (err) {
     logger.error('[team.overview.getTeamMatches] error', err);
     return [];

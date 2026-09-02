@@ -60,6 +60,9 @@
   "shotZone": {
     "total": "Tiros totales"
   },
+  "minimumMatches": {
+    "hint": "Las estadísticas estarán disponibles después de al menos 3 partidos jugados."
+  },
   "labels": {
     "possession": "Posesión media",
     "shotsFor": "Tiros realizados",

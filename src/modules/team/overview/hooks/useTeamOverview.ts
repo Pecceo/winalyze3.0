@@ -11,6 +11,7 @@ import {
   hasExplicitSeasonScope,
   type TeamCompetitionScope,
 } from '@/modules/team/common/competitionScope';
+import { hasMinimumPlayedMatches } from '@/shared/utils/minimumPlayedMatches';
 
 // Import componenti/moduli interni
 import { getNextMatch } from '../services/getNextMatch';
@@ -134,6 +135,7 @@ export function useTeamOverview(
     loading,
     error: error as Error | null,
     form,
+    hasMinimumPlayedMatches: hasMinimumPlayedMatches(form.results.length),
     performanceHighlights: overviewQ.data?.performanceHighlights ?? [],
     leaders,
     insights: overviewQ.data?.insights ?? [],

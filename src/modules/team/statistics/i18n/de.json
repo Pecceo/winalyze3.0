@@ -60,6 +60,9 @@
   "shotZone": {
     "total": "Gesamtschüsse"
   },
+  "minimumMatches": {
+    "hint": "Statistiken sind nach mindestens 3 gespielten Partien verfügbar."
+  },
   "labels": {
     "possession": "Durchschn. Ballbesitz",
     "shotsFor": "Schüsse abgegeben",

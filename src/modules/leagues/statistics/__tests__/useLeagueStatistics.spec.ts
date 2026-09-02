@@ -153,7 +153,7 @@ describe('useLeagueStatistics', () => {
 
     expect(result.current.status).toBe('success');
     expect(result.current.minMatchesBlockedCategories).toEqual(['rating_avg']);
-    expect(result.current.minimumMatchesRequired).toBe(5);
+    expect(result.current.minimumMatchesRequired).toBe(3);
   });
 
   it('returns full-error when every category fails', async () => {

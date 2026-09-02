@@ -78,6 +78,7 @@ describe('getTeamStats', () => {
 
     expect(res).toEqual(
       expect.objectContaining({
+        matches_played: 10,
         avg_possession: 66, // (50*2 + 70*8) / 10
         avg_shots_for: 13.2, // (10*2 + 14*8) / 10
       }),

@@ -10,6 +10,7 @@ export const FilterSchema = z.enum(['all', 'home', 'away']);
 export type Filter = ZInfer<typeof FilterSchema>;
 
 export const TeamStatsRowSchema = z.object({
+  matches_played: z.number().int().nonnegative().nullable().optional(),
   avg_possession: z.number().nullable().optional(),
   avg_goals_for: z.number().nullable().optional(),
   avg_goals_against: z.number().nullable().optional(),

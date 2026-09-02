@@ -59,7 +59,7 @@ describe('getTeamLeaders', () => {
             player_id: 3,
             league_id: 99,
             season_id: 2024,
-            matches_played: 4,
+            matches_played: 2,
             total_goals: 10,
             total_assists: 10,
             rating_avg: 9.0,
@@ -91,6 +91,34 @@ describe('getTeamLeaders', () => {
   it('returns [] when team id is invalid', async () => {
     const leaders = await getTeamLeaders('not-a-number');
     expect(leaders).toEqual([]);
+  });
+
+  it('includes a leader at exactly three played matches', async () => {
+    setSupabaseScenario({
+      result: {
+        data: [
+          {
+            player_id: 4,
+            league_id: 99,
+            season_id: 2024,
+            matches_played: 3,
+            total_goals: 2,
+            total_assists: 1,
+            rating_avg: 7.4,
+            players: { id: 4, name: 'Player D', display_name: null, image_path: null },
+          },
+        ],
+        error: null,
+      },
+    });
+
+    const leaders = await getTeamLeaders('10', {
+      mode: 'single',
+      pairs: [{ leagueId: 99, seasonId: 2024 }],
+      cacheKey: 'single:99:2024',
+    });
+
+    expect(leaders.map((leader) => leader.metric)).toEqual(['goals', 'assists', 'rating']);
   });
 
   it('returns [] on query error', async () => {

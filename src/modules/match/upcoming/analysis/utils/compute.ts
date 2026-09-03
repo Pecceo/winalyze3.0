@@ -30,12 +30,14 @@ export function getStatValue(params: GetStatValueParams): number | string | null
   const isHomeTeam = String(match.home_team_id) === String(teamId);
 
   if (mode === '1X2') {
-    return `${homeStat || 0} - ${awayStat || 0}`;
+    if (homeStat === null || awayStat === null) return null;
+    return `${homeStat} - ${awayStat}`;
   }
 
   if (mode === 'U/O Partita') {
-    const total = (homeStat || 0) + (awayStat || 0);
-    return `${total} (${homeStat || 0} + ${awayStat || 0})`;
+    if (homeStat === null || awayStat === null) return null;
+    const total = homeStat + awayStat;
+    return `${total} (${homeStat} + ${awayStat})`;
   }
 
   // U/O Squadra
@@ -121,8 +123,16 @@ export function calculateWinStats(matches: MatchData[], teamId: string, statType
     if (!match.match_statistics) continue;
     const { homeKey, awayKey } = STAT_MAPPING[statType];
     const stats = match.match_statistics as Record<string, number | null>;
-    const homeStat: number = (stats?.[homeKey as string] ?? 0) as number;
-    const awayStat: number = (stats?.[awayKey as string] ?? 0) as number;
+    const homeStat = stats?.[homeKey as string] as number | null | undefined;
+    const awayStat = stats?.[awayKey as string] as number | null | undefined;
+    if (
+      typeof homeStat !== 'number' ||
+      !Number.isFinite(homeStat) ||
+      typeof awayStat !== 'number' ||
+      !Number.isFinite(awayStat)
+    ) {
+      continue;
+    }
     const isHomeTeam = String(match.home_team_id) === String(teamId);
     total += 1;
     if ((isHomeTeam && homeStat > awayStat) || (!isHomeTeam && awayStat > homeStat)) {
@@ -141,8 +151,16 @@ export function getCardTone(
     if (!match.match_statistics) return 'neutral';
     const { homeKey, awayKey } = STAT_MAPPING[ctx.statType];
     const stats = match.match_statistics as Record<string, number | null>;
-    const homeValue: number = (stats?.[homeKey as string] ?? 0) as number;
-    const awayValue: number = (stats?.[awayKey as string] ?? 0) as number;
+    const homeValue = stats?.[homeKey as string] as number | null | undefined;
+    const awayValue = stats?.[awayKey as string] as number | null | undefined;
+    if (
+      typeof homeValue !== 'number' ||
+      !Number.isFinite(homeValue) ||
+      typeof awayValue !== 'number' ||
+      !Number.isFinite(awayValue)
+    ) {
+      return 'neutral';
+    }
     const isHomeTeam = String(match.home_team_id) === String(ctx.teamId);
     if (homeValue === awayValue) return 'warning';
     if ((isHomeTeam && homeValue > awayValue) || (!isHomeTeam && awayValue > homeValue))

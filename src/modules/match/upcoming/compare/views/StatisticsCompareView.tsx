@@ -82,7 +82,7 @@ const readStat = (stats: TeamStats | null, field: string): number | null => {
 
 // Venue utilizzabile solo se ha almeno una partita, altrimenti si ripiega sul generale.
 const usableVenue = (stats: TeamStats | null | undefined): TeamStats | null =>
-  stats && stats.matches_played > 0 ? stats : null;
+  stats && typeof stats.matches_played === 'number' && stats.matches_played > 0 ? stats : null;
 
 type CategoryExpected = {
   home: number;
@@ -307,21 +307,27 @@ export function StatisticsCompareView(props: StatisticsCompareViewProps) {
     if (possessionCard) {
       const homeFor = possessionCard.homeValue;
       const awayFor = possessionCard.awayValue;
-      const homeAgainst = Math.max(0, 100 - homeFor);
-      const awayAgainst = Math.max(0, 100 - awayFor);
+      const homeAgainst =
+        typeof homeFor === 'number' && Number.isFinite(homeFor) ? Math.max(0, 100 - homeFor) : null;
+      const awayAgainst =
+        typeof awayFor === 'number' && Number.isFinite(awayFor) ? Math.max(0, 100 - awayFor) : null;
       const homeExpected = expected(homeFor, awayAgainst);
       const awayExpected = expected(awayFor, homeAgainst);
-      const matchExpected = homeExpected + awayExpected;
+      const matchExpected =
+        homeExpected === null || awayExpected === null ? null : homeExpected + awayExpected;
       base.push({
         id: 'possession',
         title: possessionCard.title,
         image: CATEGORY_IMAGES.possession,
-        expected: {
-          home: homeExpected,
-          away: awayExpected,
-          match: matchExpected,
-          formatValue: formatPercent,
-        },
+        expected:
+          homeExpected === null || awayExpected === null || matchExpected === null
+            ? null
+            : {
+                home: homeExpected,
+                away: awayExpected,
+                match: matchExpected,
+                formatValue: formatPercent,
+              },
       });
     }
 
@@ -338,32 +344,41 @@ export function StatisticsCompareView(props: StatisticsCompareViewProps) {
           const homeExpected = venueExpected({
             teamVenueFor: forField ? readStat(homeVenue, forField) : null,
             oppVenueAgainst: againstField ? readStat(awayVenue, againstField) : null,
+            teamVenueAvailable: Boolean(homeVenue),
+            oppVenueAvailable: Boolean(awayVenue),
             teamGeneralFor: card.homeFor,
             oppGeneralAgainst: card.awayAgainst,
           });
           const awayExpected = venueExpected({
             teamVenueFor: forField ? readStat(awayVenue, forField) : null,
             oppVenueAgainst: againstField ? readStat(homeVenue, againstField) : null,
+            teamVenueAvailable: Boolean(awayVenue),
+            oppVenueAvailable: Boolean(homeVenue),
             teamGeneralFor: card.awayFor,
             oppGeneralAgainst: card.homeAgainst,
           });
-          const matchExpected = homeExpected + awayExpected;
+          const matchExpected =
+            homeExpected === null || awayExpected === null ? null : homeExpected + awayExpected;
 
-          const ou = meta.count ? overUnderForTotal(matchExpected) : null;
-          const league = meta.leagueKey
-            ? compareToLeague(matchExpected, leagueAverages[meta.leagueKey]?.matchTotal ?? null)
-            : null;
+          const ou = meta.count && matchExpected !== null ? overUnderForTotal(matchExpected) : null;
+          const league =
+            meta.leagueKey && matchExpected !== null
+              ? compareToLeague(matchExpected, leagueAverages[meta.leagueKey]?.matchTotal ?? null)
+              : null;
 
           return {
             id: key,
             title: card.title,
             image: CATEGORY_IMAGES[key],
-            expected: {
-              home: homeExpected,
-              away: awayExpected,
-              match: matchExpected,
-              formatValue: formatDefault,
-            },
+            expected:
+              homeExpected === null || awayExpected === null || matchExpected === null
+                ? null
+                : {
+                    home: homeExpected,
+                    away: awayExpected,
+                    match: matchExpected,
+                    formatValue: formatDefault,
+                  },
             ou,
             league,
           };
@@ -373,12 +388,13 @@ export function StatisticsCompareView(props: StatisticsCompareViewProps) {
 
     return base;
   }, [possessionCard, statCards, homeVenue, awayVenue, leagueAverages]);
+  const hasAvailableExpected = categories.some((category) => category.expected !== null);
   const perfMetrics = useMemo(
     () => ({
-      awayMatchesPlayed: statsQuery.data?.awayStats.matches_played ?? null,
+      awayMatchesPlayed: statsQuery.data?.awayStats?.matches_played ?? null,
       categoriesCount: categories.length,
       hasPossession: Boolean(possessionCard),
-      homeMatchesPlayed: statsQuery.data?.homeStats.matches_played ?? null,
+      homeMatchesPlayed: statsQuery.data?.homeStats?.matches_played ?? null,
       marketFamily: 'statistics',
       statCardsCount: statCards.length,
     }),
@@ -386,11 +402,15 @@ export function StatisticsCompareView(props: StatisticsCompareViewProps) {
       categories.length,
       possessionCard,
       statCards.length,
-      statsQuery.data?.awayStats.matches_played,
-      statsQuery.data?.homeStats.matches_played,
+      statsQuery.data?.awayStats?.matches_played,
+      statsQuery.data?.homeStats?.matches_played,
     ],
   );
-  const perfStatus: MatchPerfStatus = statsQuery.error ? 'error' : isEmpty ? 'empty' : 'success';
+  const perfStatus: MatchPerfStatus = statsQuery.error
+    ? 'error'
+    : isEmpty || !hasAvailableExpected
+      ? 'empty'
+      : 'success';
   useMatchPerfOpen({
     analyticsEvent: 'Match.PreMatch.Compare.Perf.Open',
     loading,
@@ -424,7 +444,7 @@ export function StatisticsCompareView(props: StatisticsCompareViewProps) {
     <QueryState
       isLoading={loading}
       error={statsQuery.error ?? null}
-      isEmpty={isEmpty}
+      isEmpty={isEmpty || !hasAvailableExpected}
       renderLoading={() => <LoadingState label={mc('loading', 'Caricamento confronto...')} />}
       renderError={(error) => (
         <View style={styles.centered}>
@@ -673,7 +693,13 @@ export function StatisticsCompareView(props: StatisticsCompareViewProps) {
                   </View>
                 ) : null}
               </View>
-            ) : null}
+            ) : (
+              <View style={styles.centered}>
+                <Text style={styles.insightLabel}>
+                  {mc('stat.insufficientData', 'Dati insufficienti per questa statistica.')}
+                </Text>
+              </View>
+            )}
           </>
         ) : null}
       </ScrollView>

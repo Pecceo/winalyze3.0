@@ -61,11 +61,14 @@ export function PossessionCard({ card }: Props) {
       fontSize: theme.fontSizes.md,
     },
   });
-  const total = card.homeValue + card.awayValue;
-  const homePct = total > 0 ? (card.homeValue / total) * 100 : 50;
-  const awayPct = total > 0 ? (card.awayValue / total) * 100 : 50;
-  const homeBetter = card.homeValue > card.awayValue;
-  const awayBetter = card.awayValue > card.homeValue;
+  const hasBothValues = card.homeValue !== null && card.awayValue !== null;
+  const homeValue = card.homeValue ?? 0;
+  const awayValue = card.awayValue ?? 0;
+  const total = hasBothValues ? homeValue + awayValue : 0;
+  const homePct = total > 0 ? (homeValue / total) * 100 : 50;
+  const awayPct = total > 0 ? (awayValue / total) * 100 : 50;
+  const homeBetter = hasBothValues && homeValue > awayValue;
+  const awayBetter = hasBothValues && awayValue > homeValue;
   const homeColor = homeBetter
     ? theme.colors.success
     : awayBetter
@@ -84,9 +87,13 @@ export function PossessionCard({ card }: Props) {
       <Text style={styles.title}>{card.title}</Text>
 
       <View style={styles.barHeaderRow}>
-        <Text style={styles.valueText}>{toFixed1(card.homeValue)}%</Text>
+        <Text style={styles.valueText}>
+          {card.homeValue === null ? '—' : `${toFixed1(card.homeValue)}%`}
+        </Text>
         <Text style={styles.labelText}>{mc('labels.possession', 'Possesso')}</Text>
-        <Text style={styles.valueText}>{toFixed1(card.awayValue)}%</Text>
+        <Text style={styles.valueText}>
+          {card.awayValue === null ? '—' : `${toFixed1(card.awayValue)}%`}
+        </Text>
       </View>
       <View style={styles.barBg}>
         <View style={homeSegmentStyle} />

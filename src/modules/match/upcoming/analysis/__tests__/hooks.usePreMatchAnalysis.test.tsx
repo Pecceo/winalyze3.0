@@ -130,6 +130,7 @@ describe('usePreMatchAnalysis', () => {
   });
 
   test('Possesso Palla normalizzato 0–100 e linea percentuale', () => {
+    jest.useFakeTimers();
     const matchStat: Record<string, number | null> = {
       possession_home: 105, // fuori range
       possession_away: -5, // fuori range
@@ -169,6 +170,7 @@ describe('usePreMatchAnalysis', () => {
     act(() => result.current.onChangeStat('Possesso Palla'));
     act(() => result.current.onChangeMode('U/O Partita'));
     act(() => result.current.onChangeLine('60'));
+    act(() => jest.advanceTimersByTime(200));
 
     const hv = result.current.getNumericForMatch(homeMatch, homeTeam.id);
     const av = result.current.getNumericForMatch(awayMatch, awayTeam.id);
@@ -177,6 +179,7 @@ describe('usePreMatchAnalysis', () => {
     expect(hv).toBeLessThanOrEqual(100);
     expect(av).toBeGreaterThanOrEqual(0);
     expect(av).toBeLessThanOrEqual(100);
+    jest.useRealTimers();
   });
 
   test('Filtro Casa/Trasferta funziona anche con dati incompleti', () => {

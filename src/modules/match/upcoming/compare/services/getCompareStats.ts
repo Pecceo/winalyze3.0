@@ -12,7 +12,7 @@ import { getSupabaseClient, mapSupabaseError, type SupabaseClientType } from '@/
 import { mc } from '../i18n/register';
 import { TeamStatsSchema } from '../schemas/teamStats';
 import type { FilterMode } from '../types/filters';
-import { defaultTeamStats, sanitizeTeamStats, type TeamStats } from '../types/teamStats';
+import { sanitizeTeamStats, type TeamStats } from '../types/teamStats';
 import { getTableNames } from '../utils/tableMap';
 
 export type GetCompareStatsParams = {
@@ -26,8 +26,8 @@ export type GetCompareStatsParams = {
 };
 
 export type GetCompareStatsResult = {
-  homeStats: TeamStats;
-  awayStats: TeamStats;
+  homeStats: TeamStats | null;
+  awayStats: TeamStats | null;
 };
 
 type SupabaseSingle<T> = {
@@ -121,7 +121,7 @@ export async function getCompareStats(
       seasonId: params.seasonId,
       filterMode,
     });
-    return { homeStats: defaultTeamStats, awayStats: defaultTeamStats };
+    return { homeStats: null, awayStats: null };
   }
 
   const abortController = new AbortController();
@@ -148,7 +148,7 @@ export async function getCompareStats(
         buildStatsQuery(awayTable, awayTeamIdNum),
       ]);
 
-    const normalize = (res: SupabaseSingle<unknown>, role: 'home' | 'away'): TeamStats => {
+    const normalize = (res: SupabaseSingle<unknown>, role: 'home' | 'away'): TeamStats | null => {
       const { data, error } = res;
 
       if (error) {
@@ -159,7 +159,7 @@ export async function getCompareStats(
             table: role === 'home' ? homeTable : awayTable,
             filterMode,
           });
-          return defaultTeamStats;
+          return null;
         }
 
         logger.error(`${SCOPE}.Fetch.Error`, {
@@ -184,7 +184,7 @@ export async function getCompareStats(
           table: role === 'home' ? homeTable : awayTable,
           filterMode,
         });
-        return defaultTeamStats;
+        return null;
       }
 
       const parsed = TeamStatsSchema.safeParse(data);
@@ -194,11 +194,11 @@ export async function getCompareStats(
           message: parsed.error.message,
         });
         const sanitizedFallback = sanitizeTeamStats(data as Partial<TeamStats>);
-        return sanitizedFallback ?? defaultTeamStats;
+        return sanitizedFallback;
       }
 
       const sanitized = sanitizeTeamStats(parsed.data);
-      return sanitized ?? defaultTeamStats;
+      return sanitized;
     };
 
     const homeStats = normalize(homeRes, 'home');

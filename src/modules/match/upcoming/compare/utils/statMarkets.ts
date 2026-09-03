@@ -21,16 +21,21 @@ export const toSafeNumber = (value: unknown): number => {
 export function venueExpected(params: {
   teamVenueFor?: number | null;
   oppVenueAgainst?: number | null;
-  teamGeneralFor: number;
-  oppGeneralAgainst: number;
-}): number {
-  const teamFor = Number.isFinite(params.teamVenueFor)
-    ? (params.teamVenueFor as number)
-    : params.teamGeneralFor;
-  const oppAgainst = Number.isFinite(params.oppVenueAgainst)
-    ? (params.oppVenueAgainst as number)
-    : params.oppGeneralAgainst;
-  return (toSafeNumber(teamFor) + toSafeNumber(oppAgainst)) / 2;
+  teamVenueAvailable?: boolean;
+  oppVenueAvailable?: boolean;
+  teamGeneralFor: number | null;
+  oppGeneralAgainst: number | null;
+}): number | null {
+  // Una row venue assente può usare il generale. Un campo NULL in una row venue
+  // esistente è invece assenza del dato e non deve essere trasformato in zero.
+  const teamFor = params.teamVenueAvailable
+    ? params.teamVenueFor
+    : (params.teamVenueFor ?? params.teamGeneralFor);
+  const oppAgainst = params.oppVenueAvailable
+    ? params.oppVenueAgainst
+    : (params.oppVenueAgainst ?? params.oppGeneralAgainst);
+  if (!Number.isFinite(teamFor) || !Number.isFinite(oppAgainst)) return null;
+  return ((teamFor as number) + (oppAgainst as number)) / 2;
 }
 
 /**

@@ -128,4 +128,88 @@ describe('ClassicCompareView', () => {
     fireEvent.press(trigger);
     expect(queryByText('DC IN Tempo X + U/O Tempo Y')).toBeNull();
   });
+
+  it('does not build a client fallback model when both team stat rows are absent', () => {
+    mockUseCompareStatsQuery.mockReturnValue({
+      data: { homeStats: null, awayStats: null },
+      isLoading: false,
+      isFetching: false,
+      error: null,
+      refetch: jest.fn(),
+    });
+
+    const { getByText, queryByText } = renderWithTheme(<ClassicCompareView {...baseProps} />);
+
+    expect(getByText('Mercati classici non disponibili')).toBeTruthy();
+    expect(queryByText('1X2')).toBeNull();
+  });
+
+  it('does not build a client fallback model from structural rows with zero samples', () => {
+    mockUseCompareStatsQuery.mockReturnValue({
+      data: {
+        homeStats: makeStats({ matches_played: 0 }),
+        awayStats: makeStats({ matches_played: 0 }),
+      },
+      isLoading: false,
+      isFetching: false,
+      error: null,
+      refetch: jest.fn(),
+    });
+
+    const { getByText } = renderWithTheme(<ClassicCompareView {...baseProps} />);
+
+    expect(getByText('Mercati classici non disponibili')).toBeTruthy();
+  });
+
+  it('keeps observed zero goal averages distinct from absent client data', () => {
+    mockUseCompareStatsQuery.mockReturnValue({
+      data: {
+        homeStats: makeStats({
+          avg_goals_for: 0,
+          avg_goals_against: 0,
+          matches_played: 1,
+        }),
+        awayStats: makeStats({
+          avg_goals_for: 0,
+          avg_goals_against: 0,
+          matches_played: 1,
+        }),
+      },
+      isLoading: false,
+      isFetching: false,
+      error: null,
+      refetch: jest.fn(),
+    });
+
+    const { getAllByText, queryByText } = renderWithTheme(<ClassicCompareView {...baseProps} />);
+
+    expect(getAllByText('1X2').length).toBeGreaterThan(0);
+    expect(queryByText('Mercati classici non disponibili')).toBeNull();
+  });
+
+  it('preserves the server-first contract when client stats are absent', () => {
+    mockUseCompareStatsQuery.mockReturnValue({
+      data: { homeStats: null, awayStats: null },
+      isLoading: false,
+      isFetching: false,
+      error: null,
+      refetch: jest.fn(),
+    });
+    mockUseCompareClassicModelQuery.mockReturnValue({
+      data: {
+        homeVenue: null,
+        awayVenue: null,
+        serverLambdas: { lambdaHome: 1.7, lambdaAway: 0.8 },
+      },
+      isLoading: false,
+      isFetching: false,
+      error: null,
+      refetch: jest.fn(),
+    });
+
+    const { getAllByText, queryByText } = renderWithTheme(<ClassicCompareView {...baseProps} />);
+
+    expect(getAllByText('1X2').length).toBeGreaterThan(0);
+    expect(queryByText('Mercati classici non disponibili')).toBeNull();
+  });
 });

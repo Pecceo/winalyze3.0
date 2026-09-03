@@ -27,6 +27,39 @@ describe('venueExpected', () => {
     });
     expect(value).toBeCloseTo(4, 5); // (5 + 3) / 2
   });
+
+  it('uses general only when the venue row is absent, not when its metric is null', () => {
+    expect(
+      venueExpected({
+        teamVenueFor: null,
+        teamVenueAvailable: false,
+        oppVenueAgainst: null,
+        oppVenueAvailable: false,
+        teamGeneralFor: 5,
+        oppGeneralAgainst: 3,
+      }),
+    ).toBe(4);
+
+    expect(
+      venueExpected({
+        teamVenueFor: null,
+        teamVenueAvailable: true,
+        oppVenueAgainst: 3,
+        oppVenueAvailable: true,
+        teamGeneralFor: 5,
+        oppGeneralAgainst: 3,
+      }),
+    ).toBeNull();
+  });
+
+  it('does not convert a missing general metric into zero', () => {
+    expect(
+      venueExpected({
+        teamGeneralFor: null,
+        oppGeneralAgainst: 3,
+      }),
+    ).toBeNull();
+  });
 });
 
 describe('poissonOverProbability', () => {

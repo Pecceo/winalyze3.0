@@ -74,6 +74,12 @@ const teamStat = (id: string, name: string, value: number) => ({
   value,
 });
 
+function teamStats(count: number, prefix = 'Team') {
+  return Array.from({ length: count }, (_, index) =>
+    teamStat(`t${index + 1}`, `${prefix} ${index + 1}`, count - index),
+  );
+}
+
 describe('StatisticsScreen', () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -318,5 +324,94 @@ describe('StatisticsScreen', () => {
         fontSize: baseTheme.fontSizes.md,
       },
     );
+  });
+
+  it.each([8, 10])('shows all %s available team results without a more action', (count) => {
+    const list = teamStats(count);
+    useLeagueTeamStatistics.mockReturnValue(
+      buildTeamState({
+        data: { best_attack: list.slice(0, 3), shots: [] },
+        fullData: { best_attack: list, shots: [] },
+      }),
+    );
+
+    render(
+      <ThemeProvider theme={baseTheme}>
+        <StatisticsScreen leagueId="L1" />
+      </ThemeProvider>,
+    );
+
+    expect(screen.getByText(`Team ${count}`)).toBeTruthy();
+    expect(screen.queryByTestId('league.statistics.show-more')).toBeNull();
+  });
+
+  it('does not show a more action when a team category has no results', () => {
+    useLeagueTeamStatistics.mockReturnValue(
+      buildTeamState({
+        data: { best_attack: [], shots: [] },
+        fullData: { best_attack: [], shots: [] },
+      }),
+    );
+
+    render(
+      <ThemeProvider theme={baseTheme}>
+        <StatisticsScreen leagueId="L1" />
+      </ThemeProvider>,
+    );
+
+    expect(screen.queryByTestId('league.statistics.show-more')).toBeNull();
+  });
+
+  it.each([11, 20])(
+    'shows ten of %s team results first and expands locally without a new fetch',
+    (count) => {
+      const list = teamStats(count);
+      const refresh = jest.fn();
+      useLeagueTeamStatistics.mockReturnValue(
+        buildTeamState({
+          refresh,
+          data: { best_attack: list.slice(0, 3), shots: [] },
+          fullData: { best_attack: list, shots: [] },
+        }),
+      );
+
+      render(
+        <ThemeProvider theme={baseTheme}>
+          <StatisticsScreen leagueId="L1" />
+        </ThemeProvider>,
+      );
+
+      expect(screen.queryByText(`Team ${count}`)).toBeNull();
+      expect(screen.getByTestId('league.statistics.show-more').props.accessibilityLabel).toBe(
+        'Elenco Top 20',
+      );
+      fireEvent.press(screen.getByTestId('league.statistics.show-more'));
+      expect(screen.getByText(`Team ${count}`)).toBeTruthy();
+      expect(screen.queryByTestId('league.statistics.show-more')).toBeNull();
+      expect(refresh).not.toHaveBeenCalled();
+    },
+  );
+
+  it('collapses an expanded team ranking when the category changes', () => {
+    const bestAttack = teamStats(11, 'Attacco');
+    const shots = teamStats(11, 'Tiri');
+    useLeagueTeamStatistics.mockReturnValue(
+      buildTeamState({
+        data: { best_attack: bestAttack.slice(0, 3), shots: shots.slice(0, 3) },
+        fullData: { best_attack: bestAttack, shots },
+      }),
+    );
+
+    render(
+      <ThemeProvider theme={baseTheme}>
+        <StatisticsScreen leagueId="L1" />
+      </ThemeProvider>,
+    );
+
+    fireEvent.press(screen.getByTestId('league.statistics.show-more'));
+    expect(screen.getByText('Attacco 11')).toBeTruthy();
+    fireEvent.press(screen.getByTestId('league.statistics.chip.shots'));
+    expect(screen.queryByText('Tiri 11')).toBeNull();
+    expect(screen.getByTestId('league.statistics.show-more')).toBeTruthy();
   });
 });

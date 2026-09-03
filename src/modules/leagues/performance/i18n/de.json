@@ -48,6 +48,24 @@
     "interceptions": "Abgefangene Bälle",
     "foulsDrawn": "Erhaltene Fouls"
   },
+  "headers": {
+    "shot_accuracy": "Präzise\nSchüsse",
+    "box_shot_share": "Schüsse\nim Strafraum",
+    "unblocked_shot_share": "Ungeblockte\nSchüsse",
+    "dangerous_attacks": "Gefährliche\nAngriffe",
+    "possession": "Ballbesitz",
+    "passes": "Pässe",
+    "pass_accuracy": "Präzise\nPässe",
+    "cross_accuracy": "Präzise\nFlanken",
+    "conceded_shot_accuracy": "Zugelassen\naufs Tor",
+    "conceded_box_shot_share": "Gegner im\nStrafraum",
+    "save_percentage": "Paraden\n%",
+    "interceptions": "Abgefangene\nBälle",
+    "fouls_committed": "Begangene\nFouls",
+    "yellow_cards": "Gelbe\nKarten",
+    "red_cards": "Rote\nKarten",
+    "fouls_drawn": "Erhaltene\nFouls"
+  },
   "cols": {
     "shotAccuracy": "Schussgen.",
     "boxShotShare": "Im Straf.",
@@ -68,7 +86,6 @@
   },
   "grid": {
     "team": "Team",
-    "lowSample": "Wenige Spiele",
     "hint": "Spalte tippen zum Sortieren · 2 Teams vergleichen"
   },
   "compare": {

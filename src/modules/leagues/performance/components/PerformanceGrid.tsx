@@ -1,7 +1,7 @@
 // File: src/modules/leagues/performance/components/PerformanceGrid.tsx
 // Descrizione: Griglia Rendimenti a "heatmap": righe = squadre, colonne = metriche della
 //   categoria attiva; ogni cella è colorata in base al rank in campionato (verde→rosso).
-//   Header di colonna ordinabili, badge "poche partite", selezione fino a 2 squadre.
+//   Header di colonna ordinabili, selezione fino a 2 squadre.
 // Responsabilità: Presentazionale su TeamStats + PerfCategory + stato ordinamento.
 // Utilizzo: <PerformanceGrid rows category sortColumnKey bestFirst onSortChange isSelected onToggleTeam />
 
@@ -17,7 +17,6 @@ import { lp } from '../i18n/register';
 import type { TeamStats } from '../services/schemas';
 import {
   computeColumnRanks,
-  isLowSample,
   sortByColumn,
   type GridColumn,
   type HeatTier,
@@ -96,7 +95,6 @@ export const PerformanceGrid = memo(function PerformanceGrid({
       logoPlaceholderText: TextStyle;
       nameWrap: ViewStyle;
       name: TextStyle;
-      lowDot: ViewStyle;
       cell: ViewStyle;
       cellValue: TextStyle;
       hint: TextStyle;
@@ -120,12 +118,14 @@ export const PerformanceGrid = memo(function PerformanceGrid({
         flexDirection: 'row',
         gap: 2,
         justifyContent: 'center',
+        minHeight: Math.round(theme.fontSizes.xs * 3.1),
         width: CELL_WIDTH,
       },
       colHeaderText: {
         color: theme.colors.textMuted,
         fontFamily: theme.fonts.semibold,
         fontSize: Math.max(9, theme.fontSizes.xs - 2),
+        lineHeight: Math.max(10, theme.fontSizes.xs - 1),
         textAlign: 'center',
       },
       colHeaderTextActive: { color: theme.colors.accent, fontFamily: theme.fonts.bold },
@@ -175,12 +175,6 @@ export const PerformanceGrid = memo(function PerformanceGrid({
         color: theme.colors.textPrimary,
         fontFamily: theme.fonts.medium,
         fontSize: theme.fontSizes.sm,
-      },
-      lowDot: {
-        backgroundColor: theme.colors.warning,
-        borderRadius: 3,
-        height: 6,
-        width: 6,
       },
       cell: {
         alignItems: 'center',
@@ -243,8 +237,11 @@ export const PerformanceGrid = memo(function PerformanceGrid({
               style={styles.colHeader}
               testID={`league.performance.col.${col.key}`}
             >
-              <Text style={[styles.colHeaderText, active ? styles.colHeaderTextActive : null]}>
-                {col.shortTitle}
+              <Text
+                numberOfLines={2}
+                style={[styles.colHeaderText, active ? styles.colHeaderTextActive : null]}
+              >
+                {col.headerTitle}
               </Text>
               {active ? <Text style={styles.colArrow}>{descending ? '↓' : '↑'}</Text> : null}
             </Pressable>
@@ -257,7 +254,6 @@ export const PerformanceGrid = memo(function PerformanceGrid({
         const selected = isSelected(teamId);
         const logo = row.team?.logo ?? null;
         const displayName = teamName(row.team?.name);
-        const lowSample = isLowSample(row);
         return (
           <View key={teamId} style={[styles.row, selected ? styles.rowSelected : null]}>
             <TouchableRipple
@@ -288,13 +284,6 @@ export const PerformanceGrid = memo(function PerformanceGrid({
                       {displayName}
                     </Text>
                   </View>
-                  {lowSample ? (
-                    <View
-                      style={styles.lowDot}
-                      testID={`league.performance.lowsample.${teamId}`}
-                      accessibilityLabel={lp('grid.lowSample', 'Poche partite giocate')}
-                    />
-                  ) : null}
                 </View>
                 {columns.map((col) => {
                   const rank = ranksByColumn.get(col.key)?.get(teamId);

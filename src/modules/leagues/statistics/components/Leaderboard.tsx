@@ -37,6 +37,9 @@ export type LeaderboardProps = {
   emptyTitle?: string | undefined;
   emptySubtitle?: string | undefined;
   insufficientSample?: boolean | undefined;
+  onShowMore?: (() => void) | undefined;
+  showMoreLabel?: string | undefined;
+  showMoreAccessibilityLabel?: string | undefined;
   testID?: string | undefined;
 };
 
@@ -175,6 +178,9 @@ export const Leaderboard = memo(function Leaderboard({
   emptyTitle,
   emptySubtitle,
   insufficientSample = false,
+  onShowMore,
+  showMoreLabel,
+  showMoreAccessibilityLabel,
   testID,
 }: LeaderboardProps) {
   const theme = useAppTheme();
@@ -185,6 +191,7 @@ export const Leaderboard = memo(function Leaderboard({
       emptySubtitle: TextStyle;
       emptyText: TextStyle;
       podiumRow: ViewStyle;
+      showMoreWrap: ViewStyle;
       retryWrap: ViewStyle;
       row: ViewStyle;
       rowAvatar: ImageStyle;
@@ -233,6 +240,7 @@ export const Leaderboard = memo(function Leaderboard({
         paddingHorizontal: theme.spacing.xs,
         width: '100%',
       },
+      showMoreWrap: { alignItems: 'center', marginTop: theme.spacing.sm },
       retryWrap: { alignItems: 'center', marginTop: theme.spacing.xs },
       row: {
         backgroundColor: theme.colors.surface,
@@ -396,6 +404,20 @@ export const Leaderboard = memo(function Leaderboard({
           </View>
         );
       })}
+
+      {onShowMore && showMoreLabel ? (
+        <View style={styles.showMoreWrap}>
+          <Button
+            mode="text"
+            onPress={onShowMore}
+            accessibilityLabel={showMoreAccessibilityLabel ?? showMoreLabel}
+            testID="league.statistics.show-more"
+            textColor={theme.colors.textPrimary}
+          >
+            {showMoreLabel}
+          </Button>
+        </View>
+      ) : null}
     </View>
   );
 });

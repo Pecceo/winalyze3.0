@@ -1,6 +1,6 @@
 // File: src/modules/leagues/performance/utils/grid.ts
 // Descrizione: Modello della griglia Rendimenti: colonne per categoria (Attacco/Costruzione/
-//   Difesa/Disciplina), calcolo del rank per colonna con "tier" heat e soglia campione.
+//   Difesa/Disciplina), calcolo del rank per colonna con "tier" heat e label leggibili.
 // Responsabilità: Fornire le colonne selezionabili, il valore/format per cella e il ranking
 //   coerente con la direzione della metrica (più è meglio / meno è meglio).
 // Utilizzo: getCategories() per i chip/colonne; computeColumnRanks(rows, column) per l'heat.
@@ -10,22 +10,11 @@ import type { TeamStats } from '../services/schemas';
 
 import { formatValue } from './format';
 
-// Sotto questa soglia di partite giocate la media è poco affidabile → badge "poche partite".
-export const MIN_RELIABLE_MATCHES = 5;
-
-export function isLowSample(row: TeamStats): boolean {
-  return toNumber(row.matches_played) < MIN_RELIABLE_MATCHES;
-}
-
-function toNumber(value: unknown): number {
-  const numeric = Number(value);
-  return Number.isFinite(numeric) ? numeric : 0;
-}
-
 // Tier di colore in base alla posizione relativa nel campionato (0 = migliore).
 export type HeatTier = 'top' | 'high' | 'mid' | 'low' | 'bottom';
 
 export type GridColumn = {
+  headerTitle: string;
   key: string;
   shortTitle: string;
   title: string;
@@ -53,8 +42,28 @@ type ColumnBase = {
   percent?: boolean;
 };
 
+const HEADER_FALLBACKS: Record<string, string> = {
+  box_shot_share: 'Tiri\nin area',
+  conceded_box_shot_share: 'Tiri avv.\nin area',
+  conceded_shot_accuracy: 'Tiri concessi\nin porta',
+  cross_accuracy: 'Cross\nprecisi',
+  dangerous_attacks: 'Attacchi\npericolosi',
+  fouls_committed: 'Falli\ncommessi',
+  fouls_drawn: 'Falli\nsubiti',
+  interceptions: 'Intercetti',
+  pass_accuracy: 'Passaggi\nprecisi',
+  passes: 'Passaggi',
+  possession: 'Possesso',
+  red_cards: 'Cartellini\nrossi',
+  save_percentage: 'Parate\n%',
+  shot_accuracy: 'Tiri\nprecisi',
+  unblocked_shot_share: 'Tiri non\nbloccati',
+  yellow_cards: 'Cartellini\ngialli',
+};
+
 function toColumn(base: ColumnBase): GridColumn {
   return {
+    headerTitle: lp(`headers.${base.key}`, HEADER_FALLBACKS[base.key] ?? base.fallbackTitle),
     key: base.key,
     shortTitle: lp(base.shortKey, base.fallbackShort),
     title: lp(base.titleKey, base.fallbackTitle),

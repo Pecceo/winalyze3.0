@@ -9,7 +9,7 @@ Cosa offre, in breve:
 
 - Una screen pronta: `PerformanceScreen` (export pubblico) con stati via `QueryState`.
 - Chip **categoria** (`Attacco` / `Costruzione` / `Difesa` / `Disciplina`) che cambiano le 4 colonne mostrate → 16 metriche complessive senza scroll orizzontale.
-- Griglia `PerformanceGrid` con celle heat (rank→tier), header ordinabili, badge campione ridotto e selezione fino a 2 squadre.
+- Griglia `PerformanceGrid` con celle heat (rank→tier), header ordinabili e selezione fino a 2 squadre.
 - Pannello `ComparePanel` di confronto 1-vs-1 sulle colonne della categoria attiva (evidenzia il migliore per direzione della metrica).
 - Toggle vista `generale` / `casa` / `trasferta` (`ViewModeToggle`).
 - Hook `useTeamPerformance(leagueId, seasonId?)` (TanStack Query): fetch, caching, view mode, selezione, analytics.
@@ -30,7 +30,6 @@ Include:
 - Griglia squadre × dimensioni, per **categoria** (Attacco/Costruzione/Difesa/Disciplina).
 - **Rank + tier heat** per colonna, coerente con la direzione della metrica (più è meglio / meno è meglio).
 - **Ordinamento** per colonna (tocca l'header; ritocca per invertire).
-- **Badge campione ridotto** quando `matches_played` è sotto soglia (`MIN_RELIABLE_MATCHES = 5`).
 - Cambio vista dati: `generale` / `casa` / `trasferta`.
 - Selezione squadre (max 2) con **confronto 1-vs-1**; persistenza selezione su `AsyncStorage` per `leagueId`.
 - Analytics (`track`), i18n locale (`lp`), logger.
@@ -107,7 +106,7 @@ const p = useTeamPerformance(leagueId, seasonId);
 - `./components/CategoryChips.tsx` — chip categoria (cambiano le colonne). `testID` `league.performance.category.<key>`.
 - `./components/PerformanceGrid.tsx` — la griglia:
   - header di colonna ordinabili (`testID` `league.performance.col.<colKey>`), freccia sull'attiva;
-  - righe squadra (`testID` `league.performance.row.<teamId>`) con logo/nome, **badge campione ridotto** (`league.performance.lowsample.<teamId>`) e celle heat (valore colorato per tier);
+  - righe squadra (`testID` `league.performance.row.<teamId>`) con logo/nome e celle heat (valore colorato per tier);
   - `heatColors(tier)` mappa i 5 tier su tinte tema (verde/ambra/rosso, `withAlpha`); il tap su header ordina, il tap su riga seleziona (max 2).
 - `./components/ComparePanel.tsx` — confronto 1-vs-1: 0 selezioni → nulla; 1 → hint (`performance-compare-hint`); 2 → pannello (`performance-compare-panel`) con, per ogni colonna, i due valori e l'evidenza del migliore (per direzione) + reset (`performance-compare-reset`).
 - `./components/LoadingState.tsx` — skeleton (usa `constants/layout`).
@@ -126,7 +125,7 @@ const p = useTeamPerformance(leagueId, seasonId);
 
 ### `utils/`
 
-- `./utils/grid.ts` — **modello griglia**: 16 colonne raw/derivate, `GridColumn`, `PerfCategory`/`PerfCategoryKey`, `getCategories()`/`getCategoryByKey()`; `computeColumnRanks(rows, column)` esclude i mancanti, `sortByColumn` li mantiene in fondo, `isLowSample`/`MIN_RELIABLE_MATCHES`.
+- `./utils/grid.ts` — **modello griglia**: 16 colonne raw/derivate, `GridColumn`, `PerfCategory`/`PerfCategoryKey`, `getCategories()`/`getCategoryByKey()`; `computeColumnRanks(rows, column)` esclude i mancanti e `sortByColumn` li mantiene in fondo.
 - `./utils/format.ts` — `formatValue('number'|'percent', value)` con `Intl.NumberFormat('it-IT')`; i mancanti diventano `—`.
 
 ### `constants/`
@@ -136,12 +135,12 @@ const p = useTeamPerformance(leagueId, seasonId);
 ### `i18n/`
 
 - `./i18n/register.ts` — bundle it/en/de/fr/es/pt nel namespace `leagues.performance` + helper `lp(...)`.
-- Chiavi principali: `loading`, `empty`, `error.*`, `general/home/away`, `unknown`, `categories.*`, `metrics.*`, `columns.*` (titoli lunghi), `cols.*` (titoli brevi), `grid.*` (team/lowSample/hint), `compare.*`.
+- Chiavi principali: `loading`, `empty`, `error.*`, `general/home/away`, `unknown`, `categories.*`, `metrics.*`, `columns.*` (titoli lunghi), `headers.*` (titoli griglia su due righe), `cols.*` (titoli brevi del confronto), `grid.*` (team/hint), `compare.*`.
 
 ### `__tests__/`
 
-- `grid.test.ts` — categorie/16 colonne, formule derivate, rank+tier nullable, `isLowSample`, `sortByColumn`.
-- `PerformanceGrid.test.tsx` — celle/percentuali, badge campione, ordinamento header, selezione riga.
+- `grid.test.ts` — categorie/16 colonne, formule derivate, rank+tier nullable, `sortByColumn`.
+- `PerformanceGrid.test.tsx` — celle/percentuali, header descrittivi, ordinamento header, selezione riga.
 - `ComparePanel.test.tsx` — confronto 2 squadre, hint 1 squadra, nulla con 0.
 - `PerformanceScreen.test.tsx` — vista/selezione/confronto/reset + categoria che cambia colonne.
 - `PerformanceScreen.states.test.tsx` — loading/error/empty/refreshing.

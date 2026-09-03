@@ -7,7 +7,7 @@ import React, { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Text, useAppTheme } from '@/core/theme';
-import { PlayerFilterChips } from '@/modules/player/common/components/FilterChips';
+import { FilterChips } from '@/shared/ui/FilterChips';
 
 import { pf } from '../i18n/register';
 import type { TPlayerFormMatch } from '../services/schemas';
@@ -282,7 +282,7 @@ export function FormHeader({
 
   return (
     <View style={styles.root} testID="player.form.header">
-      <PlayerFilterChips
+      <FilterChips
         value={limitCount}
         onChange={onLimitChange}
         disabled={refreshing}
@@ -301,7 +301,7 @@ export function FormHeader({
         chipTestID={(option) => `player.form.limit.${option}`}
       />
 
-      <PlayerFilterChips
+      <FilterChips
         value={appearanceFilter}
         onChange={onFilterChange}
         options={FILTER_OPTIONS.map((filter) => ({

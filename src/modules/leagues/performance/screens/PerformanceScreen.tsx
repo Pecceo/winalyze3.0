@@ -1,7 +1,7 @@
 // File: src/modules/leagues/performance/screens/PerformanceScreen.tsx
 // Descrizione: Screen Rendimenti: griglia "heatmap" squadre × dimensioni con chip categoria
-//   (Attacco/Costruzione/Difesa/Disciplina), colonne ordinabili, badge campione ridotto e
-//   confronto 1-vs-1. Viste Generale/Casa/Trasferta.
+//   (Attacco/Costruzione/Difesa/Disciplina), colonne ordinabili e confronto 1-vs-1.
+//   Viste Generale/Casa/Trasferta.
 // Responsabilità: Tracking apertura, stato di presentazione (categoria/ordinamento) e composizione.
 // Utilizzo: Richiamato dalla route della tab performance della league.
 

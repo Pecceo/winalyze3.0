@@ -23,5 +23,13 @@ export function FiltersToggle({
     { value: 'away', label: ts('filters.away', 'Trasferta') },
   ];
 
-  return <SegmentedToggle value={value} onChange={onChange} options={options} />;
+  return (
+    <SegmentedToggle
+      value={value}
+      onChange={onChange}
+      options={options}
+      testID="team.statistics.filters"
+      chipTestID={(filter) => `team.statistics.filter.${filter}`}
+    />
+  );
 }

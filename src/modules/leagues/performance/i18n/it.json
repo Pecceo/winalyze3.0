@@ -48,6 +48,24 @@
     "interceptions": "Intercetti",
     "foulsDrawn": "Falli subiti"
   },
+  "headers": {
+    "shot_accuracy": "Tiri\nprecisi",
+    "box_shot_share": "Tiri\nin area",
+    "unblocked_shot_share": "Tiri non\nbloccati",
+    "dangerous_attacks": "Attacchi\npericolosi",
+    "possession": "Possesso",
+    "passes": "Passaggi",
+    "pass_accuracy": "Passaggi\nprecisi",
+    "cross_accuracy": "Cross\nprecisi",
+    "conceded_shot_accuracy": "Tiri concessi\nin porta",
+    "conceded_box_shot_share": "Tiri avv.\nin area",
+    "save_percentage": "Parate\n%",
+    "interceptions": "Intercetti",
+    "fouls_committed": "Falli\ncommessi",
+    "yellow_cards": "Cartellini\ngialli",
+    "red_cards": "Cartellini\nrossi",
+    "fouls_drawn": "Falli\nsubiti"
+  },
   "cols": {
     "shotAccuracy": "Prec. tiri",
     "boxShotShare": "In area",
@@ -68,7 +86,6 @@
   },
   "grid": {
     "team": "Squadra",
-    "lowSample": "Poche partite giocate",
     "hint": "Tocca una colonna per ordinare · tocca 2 squadre per confrontarle"
   },
   "compare": {

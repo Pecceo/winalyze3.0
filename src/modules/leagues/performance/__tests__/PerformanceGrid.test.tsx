@@ -1,5 +1,5 @@
 // File: src/modules/leagues/performance/__tests__/PerformanceGrid.test.tsx
-// Descrizione: Test UI della griglia heatmap: celle valore/percentuale, badge campione ridotto,
+// Descrizione: Test UI della griglia heatmap: celle valore/percentuale, header leggibili,
 //   ordinamento su header, selezione riga.
 
 import { ThemeProvider } from '@shopify/restyle';
@@ -65,13 +65,16 @@ function renderGrid(overrides: Partial<React.ComponentProps<typeof PerformanceGr
 }
 
 describe('PerformanceGrid', () => {
-  it('mostra metriche derivate, trattino per valori mancanti e badge campione ridotto', () => {
-    const { getByTestId, getByText, getAllByText } = renderGrid();
+  it('mostra metriche derivate, trattino per valori mancanti e header descrittivi', () => {
+    const { getByTestId, getByText, getAllByText, queryByTestId } = renderGrid();
     expect(getByTestId('league.performance.grid')).toBeTruthy();
     expect(getByText('50%')).toBeTruthy();
     expect(getAllByText('—').length).toBeGreaterThan(0);
-    // tB ha 2 partite < soglia → badge
-    expect(getByTestId('league.performance.lowsample.tB')).toBeTruthy();
+    expect(getByText('Tiri\nprecisi')).toBeTruthy();
+    expect(getByTestId('league.performance.col.shot_accuracy').props.accessibilityLabel).toBe(
+      'Precisione tiri',
+    );
+    expect(queryByTestId('league.performance.lowsample.tB')).toBeNull();
   });
 
   it('il tap su un header di colonna ordina', () => {

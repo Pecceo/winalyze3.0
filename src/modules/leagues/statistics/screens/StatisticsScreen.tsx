@@ -41,6 +41,7 @@ import {
 } from '../utils/formatters';
 
 const TOP_N = 10;
+const TEAM_RESULTS_LIMIT = 20;
 
 export function StatisticsScreen({
   leagueId,
@@ -76,6 +77,7 @@ export function StatisticsScreen({
   const [teamField, setTeamField] = useState<TeamCategoryField>(
     teamCategories[0]?.field ?? 'best_attack',
   );
+  const [teamLeaderboardExpanded, setTeamLeaderboardExpanded] = useState(false);
   const modeTrackedRef = useRef(false);
   const styles = useMemo(() => {
     const next: {
@@ -152,6 +154,7 @@ export function StatisticsScreen({
 
   const onChangeCategory = useCallback(
     (field: string) => {
+      setTeamLeaderboardExpanded(false);
       if (mode === 'teams') setTeamField(field as TeamCategoryField);
       else setPlayerField(field as CategoryField);
       track('Leagues.Statistics.Category.Changed', {
@@ -163,6 +166,10 @@ export function StatisticsScreen({
     },
     [leagueId, mode, resolvedSeasonId],
   );
+  const onChangeMode = useCallback((nextMode: StatisticsMode) => {
+    setTeamLeaderboardExpanded(false);
+    setMode(nextMode);
+  }, []);
 
   const activeLoading = mode === 'teams' ? teams.loading : players.loading;
   const activeStatus = mode === 'teams' ? teams.status : players.status;
@@ -181,17 +188,21 @@ export function StatisticsScreen({
     activeIsEmpty &&
     players.minMatchesBlockedCategories.length > 0;
 
-  // Classifica della categoria attiva: liste complete già in cache -> top N normalizzato.
+  // I ranking Team arrivano già completi fino a 20: l'espansione resta esclusivamente locale.
+  const teamLeaderboardItems = useMemo<LeaderboardItem[]>(() => {
+    const list = (teams.fullData[teamField] ?? teams.data[teamField] ?? []) as TeamStat[];
+    return list.slice(0, TEAM_RESULTS_LIMIT).map((item) => ({
+      id: item.id,
+      label: item.name,
+      subLabel: null,
+      imageUri: item.logo,
+      value: item.value,
+    }));
+  }, [teamField, teams.data, teams.fullData]);
+
   const leaderboardItems = useMemo<LeaderboardItem[]>(() => {
     if (mode === 'teams') {
-      const list = (teams.fullData[teamField] ?? teams.data[teamField] ?? []) as TeamStat[];
-      return list.slice(0, TOP_N).map((item) => ({
-        id: item.id,
-        label: item.name,
-        subLabel: null,
-        imageUri: item.logo,
-        value: item.value,
-      }));
+      return teamLeaderboardItems.slice(0, teamLeaderboardExpanded ? TEAM_RESULTS_LIMIT : TOP_N);
     }
     const list = (players.fullData[playerField] ?? players.data[playerField] ?? []) as PlayerStat[];
     return list.slice(0, TOP_N).map((item) => ({
@@ -201,7 +212,16 @@ export function StatisticsScreen({
       imageUri: item.photo,
       value: item.value,
     }));
-  }, [mode, playerField, players.data, players.fullData, teamField, teams.data, teams.fullData]);
+  }, [
+    mode,
+    playerField,
+    players.data,
+    players.fullData,
+    teamLeaderboardExpanded,
+    teamLeaderboardItems,
+  ]);
+  const canShowMoreTeamResults =
+    mode === 'teams' && !teamLeaderboardExpanded && teamLeaderboardItems.length > TOP_N;
 
   const activeFailed =
     mode === 'teams'
@@ -270,7 +290,7 @@ export function StatisticsScreen({
         contentContainerStyle={styles.pad}
         testID="league.statistics.scroll"
       >
-        <ViewModeToggle mode={mode} onChange={setMode} />
+        <ViewModeToggle mode={mode} onChange={onChangeMode} />
         <QueryState
           isLoading={activeLoading}
           error={activeStatus === 'full-error' ? activeError : null}
@@ -341,6 +361,9 @@ export function StatisticsScreen({
                 : undefined
             }
             insufficientSample={activeMinBlocked}
+            onShowMore={canShowMoreTeamResults ? () => setTeamLeaderboardExpanded(true) : undefined}
+            showMoreLabel={ls('more', 'Mostra Altro')}
+            showMoreAccessibilityLabel={ls('topList', 'Elenco Top 20')}
             testID={`league.statistics.leaderboard.${mode}.${activeField}`}
           />
         </QueryState>

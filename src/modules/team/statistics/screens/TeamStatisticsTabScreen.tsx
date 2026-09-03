@@ -57,7 +57,13 @@ function HeatmapModeToggle({
 
   return (
     <View style={styles.root}>
-      <SegmentedToggle value={value} onChange={onChange} options={options} />
+      <SegmentedToggle
+        value={value}
+        onChange={onChange}
+        options={options}
+        testID="team.statistics.shotmap.mode"
+        chipTestID={(mode) => `team.statistics.shotmap.mode.${mode}`}
+      />
     </View>
   );
 }
@@ -78,7 +84,13 @@ function ShotViewToggle({
 
   return (
     <View style={styles.root}>
-      <SegmentedToggle value={value} onChange={onChange} options={options} />
+      <SegmentedToggle
+        value={value}
+        onChange={onChange}
+        options={options}
+        testID="team.statistics.shotmap.view"
+        chipTestID={(view) => `team.statistics.shotmap.view.${view}`}
+      />
     </View>
   );
 }

@@ -1,7 +1,7 @@
-// File: src/modules/player/common/components/FilterChips.tsx
-// Descrizione: Riga riusabile di chip per filtri nel dominio Player.
-// Responsabilità: mantenere coerente il pattern outline/scroll con League Statistics,
-// senza assumere nulla sulla semantica dei valori filtrati.
+// File: src/shared/ui/FilterChips.tsx
+// Descrizione: Primitive riusabile per chip di selezione orizzontali.
+// Responsabilità: mantenere un contratto visivo e accessibile comune, senza imporre
+// semantica di dominio ai valori selezionati.
 
 import React, { useMemo } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
@@ -9,13 +9,13 @@ import type { TextStyle, ViewStyle } from 'react-native';
 
 import { Text, useAppTheme } from '@/core/theme';
 
-export type PlayerFilterChipOption<T extends string | number> = {
+export type FilterChipOption<T extends string | number> = {
   value: T;
   label: string;
   accessibilityLabel?: string;
 };
 
-export function PlayerFilterChips<T extends string | number>({
+export function FilterChips<T extends string | number>({
   value,
   onChange,
   options,
@@ -25,7 +25,7 @@ export function PlayerFilterChips<T extends string | number>({
 }: {
   value: T;
   onChange: (next: T) => void;
-  options: PlayerFilterChipOption<T>[];
+  options: FilterChipOption<T>[];
   disabled?: boolean;
   testID: string;
   chipTestID: (value: T) => string;

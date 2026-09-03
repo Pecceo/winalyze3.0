@@ -5,7 +5,7 @@
 
 import React from 'react';
 
-import { PlayerFilterChips } from '@/modules/player/common/components/FilterChips';
+import { FilterChips } from '@/shared/ui/FilterChips';
 
 import { ps } from '../i18n/register';
 import type { Filter } from '../types';
@@ -24,7 +24,7 @@ export function FiltersToggle({
   onChange: (f: Filter) => void;
 }) {
   return (
-    <PlayerFilterChips
+    <FilterChips
       value={value}
       onChange={onChange}
       options={FILTERS.map((filter) => ({

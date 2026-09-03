@@ -48,6 +48,24 @@
     "interceptions": "Interceptions",
     "foulsDrawn": "Fouls drawn"
   },
+  "headers": {
+    "shot_accuracy": "Accurate\nshots",
+    "box_shot_share": "Shots\nin box",
+    "unblocked_shot_share": "Unblocked\nshots",
+    "dangerous_attacks": "Dangerous\nattacks",
+    "possession": "Possession",
+    "passes": "Passes",
+    "pass_accuracy": "Accurate\npasses",
+    "cross_accuracy": "Accurate\ncrosses",
+    "conceded_shot_accuracy": "Conceded\non target",
+    "conceded_box_shot_share": "Opponent\nin box",
+    "save_percentage": "Saves\n%",
+    "interceptions": "Interceptions",
+    "fouls_committed": "Fouls\ncommitted",
+    "yellow_cards": "Yellow\ncards",
+    "red_cards": "Red\ncards",
+    "fouls_drawn": "Fouls\ndrawn"
+  },
   "cols": {
     "shotAccuracy": "Shot acc.",
     "boxShotShare": "In box",
@@ -68,7 +86,6 @@
   },
   "grid": {
     "team": "Team",
-    "lowSample": "Few matches played",
     "hint": "Tap a column to sort · tap 2 teams to compare"
   },
   "compare": {

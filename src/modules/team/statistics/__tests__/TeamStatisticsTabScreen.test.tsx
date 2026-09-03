@@ -74,8 +74,16 @@ describe('TeamStatisticsTabScreen', () => {
     );
 
     expect(screen.getByText('Shotmap tiri effettuati')).toBeTruthy();
-    expect(screen.getByText('EFFETTUATI')).toBeTruthy();
-    expect(screen.getByText('SUBITI')).toBeTruthy();
+    expect(screen.getByTestId('team.statistics.shotmap.mode.scroll')).toBeTruthy();
+    expect(screen.getByTestId('team.statistics.shotmap.view.scroll')).toBeTruthy();
+    expect(screen.getByText('Effettuati')).toBeTruthy();
+    expect(screen.getByText('Subiti')).toBeTruthy();
+    expect(screen.getByTestId('team.statistics.shotmap.mode.for').props.accessibilityState).toEqual(
+      {
+        selected: true,
+        disabled: false,
+      },
+    );
     expect(screen.getByText('Sinistra')).toBeTruthy();
     expect(screen.getByText('Centro')).toBeTruthy();
     expect(screen.getByText('Destra')).toBeTruthy();
@@ -93,7 +101,7 @@ describe('TeamStatisticsTabScreen', () => {
       'for',
     );
 
-    fireEvent.press(screen.getByText('SUBITI'));
+    fireEvent.press(screen.getByTestId('team.statistics.shotmap.mode.against'));
 
     expect(useShotHeatmap).toHaveBeenLastCalledWith(
       '1',

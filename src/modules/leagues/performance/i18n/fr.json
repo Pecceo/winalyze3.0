@@ -48,6 +48,24 @@
     "interceptions": "Interceptions",
     "foulsDrawn": "Fautes subies"
   },
+  "headers": {
+    "shot_accuracy": "Tirs\ncadrés",
+    "box_shot_share": "Tirs dans\nla surface",
+    "unblocked_shot_share": "Tirs non\nbloqués",
+    "dangerous_attacks": "Attaques\ndangereuses",
+    "possession": "Possession",
+    "passes": "Passes",
+    "pass_accuracy": "Passes\nprécises",
+    "cross_accuracy": "Centres\nprécis",
+    "conceded_shot_accuracy": "Tirs conc.\ncadrés",
+    "conceded_box_shot_share": "Tirs adv.\ndans la surface",
+    "save_percentage": "Arrêts\n%",
+    "interceptions": "Interceptions",
+    "fouls_committed": "Fautes\ncommises",
+    "yellow_cards": "Cartons\njaunes",
+    "red_cards": "Cartons\nrouges",
+    "fouls_drawn": "Fautes\nsubies"
+  },
   "cols": {
     "shotAccuracy": "Préc. tirs",
     "boxShotShare": "Surface",
@@ -68,7 +86,6 @@
   },
   "grid": {
     "team": "Équipe",
-    "lowSample": "Peu de matchs",
     "hint": "Touchez une colonne pour trier · 2 équipes pour comparer"
   },
   "compare": {

@@ -48,6 +48,24 @@
     "interceptions": "Interceptações",
     "foulsDrawn": "Faltas sofridas"
   },
+  "headers": {
+    "shot_accuracy": "Remates\ncertos",
+    "box_shot_share": "Remates\nna área",
+    "unblocked_shot_share": "Remates não\nbloqueados",
+    "dangerous_attacks": "Ataques\nperigosos",
+    "possession": "Posse",
+    "passes": "Passes",
+    "pass_accuracy": "Passes\ncertos",
+    "cross_accuracy": "Cruzamentos\ncertos",
+    "conceded_shot_accuracy": "Remates sofr.\nà baliza",
+    "conceded_box_shot_share": "Remates adv.\nna área",
+    "save_percentage": "Defesas\n%",
+    "interceptions": "Interceções",
+    "fouls_committed": "Faltas\ncometidas",
+    "yellow_cards": "Cartões\namarelos",
+    "red_cards": "Cartões\nvermelhos",
+    "fouls_drawn": "Faltas\nsofridas"
+  },
   "cols": {
     "shotAccuracy": "Prec. chute",
     "boxShotShare": "Na área",
@@ -68,7 +86,6 @@
   },
   "grid": {
     "team": "Time",
-    "lowSample": "Poucos jogos",
     "hint": "Toque numa coluna para ordenar · 2 times para comparar"
   },
   "compare": {

@@ -2,13 +2,7 @@
 // Descrizione: Test del modello griglia: categorie/colonne, rank+tier heat, soglia campione, sort.
 
 import { RawTeamStatsSchema, adaptTeamStats, type TeamStats } from '../services/schemas';
-import {
-  computeColumnRanks,
-  getCategories,
-  getCategoryByKey,
-  isLowSample,
-  sortByColumn,
-} from '../utils/grid';
+import { computeColumnRanks, getCategories, getCategoryByKey, sortByColumn } from '../utils/grid';
 
 jest.mock('@/core/i18n', () => ({
   t: (_key: string, fallback?: string) => fallback ?? _key,
@@ -90,13 +84,6 @@ describe('metriche derivate', () => {
     });
     expect(getCategoryByKey('attacco').columns[0]?.getValue(empty)).toBeNull();
     expect(getCategoryByKey('difesa').columns[2]?.getValue(empty)).toBeNull();
-  });
-});
-
-describe('isLowSample', () => {
-  it('è vero sotto soglia (5) e falso sopra', () => {
-    expect(isLowSample(team({ matches_played: 3 }))).toBe(true);
-    expect(isLowSample(team({ matches_played: 10 }))).toBe(false);
   });
 });
 

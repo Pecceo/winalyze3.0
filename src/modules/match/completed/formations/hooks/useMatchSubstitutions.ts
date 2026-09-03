@@ -10,7 +10,12 @@ import { getGoalEvents } from '../services/getGoalEvents';
 import { getSubstitutionEvents } from '../services/getSubstitutionEvents';
 import { getTeamCoach } from '../services/getTeamCoach';
 import { formationsKeys } from '../services/queryKeys';
-import type { TCardEventRow, TGoalEventRow, TSubEventRow } from '../services/schemas';
+import type {
+  TCardEventRow,
+  TGoalEventRow,
+  TPlayerMatchStatsRow,
+  TSubEventRow,
+} from '../services/schemas';
 import type { PlayerEventIcon } from '../utils/formation';
 
 export type SubFilter = 'home' | 'away' | 'all';
@@ -21,6 +26,7 @@ export type SubstitutionItem = {
   related_player?: { display_name?: string | null; jersey?: string | number | null } | null;
   team_id?: string | number;
   iconsIn?: PlayerEventIcon[];
+  ratingIn?: number | null;
 };
 
 function toMinuteNumber(value: unknown): number | null {
@@ -51,8 +57,9 @@ export function useMatchSubstitutions(params: {
   homeTeamId: string | number;
   awayTeamId: string | number;
   enabled?: boolean;
+  playerStats?: TPlayerMatchStatsRow[];
 }) {
-  const { enabled = true, fixtureId, homeTeamId, awayTeamId } = params;
+  const { enabled = true, fixtureId, homeTeamId, awayTeamId, playerStats = [] } = params;
   const [filter, setFilter] = useState<SubFilter>('home');
   const queryEnabled = Boolean(enabled && fixtureId);
   const staleTime = 6 * 60 * 60 * 1000; // 6h
@@ -108,6 +115,10 @@ export function useMatchSubstitutions(params: {
     const subs = subsQ.data ?? [];
     const goals = goalsQ.data ?? [];
     const cards = cardsQ.data ?? [];
+    const statsByPlayerId = new Map<string, TPlayerMatchStatsRow>();
+    for (const stat of playerStats) {
+      statsByPlayerId.set(String(stat.player_id), stat);
+    }
     const eventsByPlayerId = new Map<string, PlayerEventIcon[]>();
     const addEvent = (
       playerId: string | number | null | undefined,
@@ -134,6 +145,12 @@ export function useMatchSubstitutions(params: {
     }
     const withBadges: SubstitutionItem[] = subs.map((e: TSubEventRow) => {
       const playerInId = e.player?.id;
+      const ratingValue =
+        playerInId === undefined ? null : Number(statsByPlayerId.get(String(playerInId))?.rating);
+      const ratingIn =
+        ratingValue !== null && Number.isFinite(ratingValue) && ratingValue > 0
+          ? ratingValue
+          : null;
 
       // Best-effort team id: prova più fonti per migliorare consistenza.
       const teamId =
@@ -153,6 +170,7 @@ export function useMatchSubstitutions(params: {
             }
           : null,
         team_id: teamId,
+        ratingIn,
         iconsIn:
           playerInId !== undefined
             ? (eventsByPlayerId.get(String(playerInId)) ?? []).sort((a, b) => a.minute - b.minute)
@@ -180,7 +198,7 @@ export function useMatchSubstitutions(params: {
       isEmpty: chronologicalSubs.length === 0,
       hasData: chronologicalSubs.length > 0,
     };
-  }, [subsQ.data, goalsQ.data, cardsQ.data, filter, homeTeamId, awayTeamId]);
+  }, [subsQ.data, goalsQ.data, cardsQ.data, filter, homeTeamId, awayTeamId, playerStats]);
 
   return {
     isLoading: subsQ.isLoading || goalsQ.isLoading || cardsQ.isLoading,

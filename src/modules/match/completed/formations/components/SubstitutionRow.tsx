@@ -16,11 +16,13 @@ export function SubstitutionRow({
   minute,
   playerIn,
   playerOut,
+  ratingIn,
   iconsIn,
 }: {
   minute: string | number;
   playerIn?: { display_name?: string | null; jersey?: string | number | null } | null;
   playerOut?: { display_name?: string | null; jersey?: string | number | null } | null;
+  ratingIn?: number | null;
   iconsIn?: PlayerEventIcon[];
 }) {
   const theme = useAppTheme();
@@ -50,6 +52,12 @@ export function SubstitutionRow({
         },
         nameIn: { flexShrink: 1, marginRight: theme.spacing.xs },
         nameOut: { flexShrink: 1, marginRight: theme.spacing.xs },
+        rating: {
+          color: theme.colors.textSecondary,
+          fontFamily: theme.textVariants.label.fontFamily,
+          fontSize: theme.fontSizes.sm,
+          marginLeft: 'auto',
+        },
         overflowCount: {
           color: theme.colors.textMuted,
           fontFamily: theme.textVariants.label.fontFamily,
@@ -71,6 +79,10 @@ export function SubstitutionRow({
       }) as const,
     [theme],
   );
+
+  const ratingValue = Number(ratingIn);
+  const ratingLabel =
+    Number.isFinite(ratingValue) && ratingValue > 0 ? ratingValue.toFixed(1) : '—';
 
   const renderEventIcons = (items?: PlayerEventIcon[]) => {
     if (!items || items.length === 0) return null;
@@ -99,6 +111,13 @@ export function SubstitutionRow({
             </View>
             <Text style={[styles.name, styles.nameIn]} numberOfLines={1}>
               {playerIn?.display_name ?? t('common.unknown')}
+            </Text>
+            <Text
+              style={styles.rating}
+              accessibilityLabel={`${t('match.formations.modal.stats.rating', 'Valutazione')}: ${ratingLabel}`}
+              testID="match-formations-substitution-rating"
+            >
+              {ratingLabel}
             </Text>
             {renderEventIcons(iconsIn)}
           </View>

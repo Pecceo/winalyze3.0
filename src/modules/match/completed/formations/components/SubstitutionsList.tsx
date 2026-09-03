@@ -91,6 +91,7 @@ export function SubstitutionsList({
             minute={e.minute}
             playerIn={e.player ?? null}
             playerOut={e.related_player ?? null}
+            ratingIn={e.ratingIn ?? null}
             {...(e.iconsIn ? { iconsIn: e.iconsIn } : {})}
           />
         ))

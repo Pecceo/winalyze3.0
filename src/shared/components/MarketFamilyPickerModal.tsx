@@ -22,6 +22,7 @@ type OptionCard = {
 export type MarketFamilyPickerModalProps = {
   visible: boolean;
   onSelect: (value: MarketFamily) => void;
+  presentation?: 'detailed' | 'compact';
 };
 
 function withAlpha(hex: string, alpha: number): string {
@@ -51,8 +52,10 @@ const toChips = (subtitle: string): string[] =>
 export function MarketFamilyPickerModal({
   visible,
   onSelect,
+  presentation = 'detailed',
 }: MarketFamilyPickerModalProps): React.JSX.Element {
   const theme = useAppTheme();
+  const isCompact = presentation === 'compact';
   const translateY = useRef(new Animated.Value(-80)).current;
   const opacity = useRef(new Animated.Value(0)).current;
 
@@ -165,6 +168,7 @@ export function MarketFamilyPickerModal({
           fontSize: theme.fontSizes.xl,
           textAlign: 'center',
         },
+        headerCompact: { marginBottom: theme.spacing.lg },
         headerHint: {
           color: theme.colors.textSecondary,
           fontFamily: theme.fonts.medium,
@@ -180,6 +184,7 @@ export function MarketFamilyPickerModal({
           marginBottom: theme.spacing.md,
           padding: theme.spacing.md,
         },
+        optionCompact: { paddingVertical: theme.spacing.lg },
         optionBody: { flex: 1, minWidth: 0 },
         optionHeaderRow: {
           alignItems: 'center',
@@ -217,15 +222,17 @@ export function MarketFamilyPickerModal({
     >
       <View style={styles.backdrop} pointerEvents="box-none">
         <Animated.View style={[styles.card, { opacity, transform: [{ translateY }] }]}>
-          <Text style={styles.header}>
+          <Text style={[styles.header, isCompact && styles.headerCompact]}>
             {t('match.prematch.marketPicker.title', 'Scegli i mercati da visualizzare')}
           </Text>
-          <Text style={styles.headerHint}>
-            {t(
-              'match.prematch.marketPicker.description',
-              'La scelta si applica alle tab Compare e Analysis per questa sessione.',
-            )}
-          </Text>
+          {!isCompact ? (
+            <Text style={styles.headerHint}>
+              {t(
+                'match.prematch.marketPicker.description',
+                'La scelta si applica alle tab Compare e Analysis per questa sessione.',
+              )}
+            </Text>
+          ) : null}
 
           {options.map((option) => {
             const { Icon } = option;
@@ -236,10 +243,12 @@ export function MarketFamilyPickerModal({
                 onPress={() => onSelect(option.id)}
                 accessibilityRole="button"
                 accessibilityLabel={option.title}
+                accessibilityState={{ selected: false }}
                 testID={`market-picker-option-${option.id}`}
                 style={({ pressed }) => [
                   styles.option,
                   { borderColor: withAlpha(option.accent, 0.4) },
+                  isCompact && styles.optionCompact,
                   pressed && styles.optionPressed,
                 ]}
               >
@@ -252,9 +261,11 @@ export function MarketFamilyPickerModal({
                       <Text style={styles.optionTitle}>{option.title}</Text>
                       <ChevronRight size={20} color={theme.colors.textMuted} />
                     </View>
-                    <Text style={styles.optionSubtitle} numberOfLines={2}>
-                      {option.subtitle}
-                    </Text>
+                    {!isCompact ? (
+                      <Text style={styles.optionSubtitle} numberOfLines={2}>
+                        {option.subtitle}
+                      </Text>
+                    ) : null}
                   </View>
                 </View>
 

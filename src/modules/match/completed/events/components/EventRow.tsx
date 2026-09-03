@@ -237,7 +237,7 @@ function Row({ event, homeTeamId, nextEvent, previousEvent, score = null }: Prop
       {minuteLabel ? <Text style={styles.goalMinute}>{minuteLabel}</Text> : null}
     </View>
   ) : (
-    <View style={styles.minutePill}>
+    <View style={styles.minutePill} testID="match-event-minute">
       {minuteLabel ? <Text style={styles.minuteText}>{minuteLabel}</Text> : null}
     </View>
   );
@@ -291,7 +291,7 @@ function buildStyles(theme: AppThemeShape) {
     goalMinute: { color: theme.colors.textMuted, fontSize: 10 },
     goalNode: { alignItems: 'center', gap: 2, marginVertical: 3 },
     minutePill: {
-      backgroundColor: theme.colors.surface,
+      backgroundColor: theme.colors.transparent,
       borderColor: theme.colors.border,
       borderRadius: theme.radius.pill,
       borderWidth: 1,

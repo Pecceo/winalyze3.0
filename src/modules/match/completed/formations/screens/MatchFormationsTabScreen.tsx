@@ -99,6 +99,7 @@ export function MatchFormationsTabScreen({
     fixtureId,
     homeTeamId: home.id,
     awayTeamId: away.id,
+    playerStats: formations.stats,
   });
 
   const onPressPlayer = (id: string | number) => {

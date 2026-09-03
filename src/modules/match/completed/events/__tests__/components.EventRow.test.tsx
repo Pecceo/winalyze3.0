@@ -43,6 +43,29 @@ describe('components/EventRow', () => {
     expect(getByText('M. Rossi')).toBeTruthy();
   });
 
+  test('keeps the minute badge border while using a transparent background', () => {
+    const card: RawEvent = { ...base, type: { id: 19, name: 'Yellow card' } };
+    const { getByTestId, getByText } = render(<EventRow event={card} homeTeamId="H" />);
+
+    expect(getByText('12’')).toBeTruthy();
+    expect(getByTestId('match-event-minute')).toHaveStyle({
+      backgroundColor: 'rgba(0,0,0,0)',
+      borderWidth: 1,
+    });
+  });
+
+  test('keeps stoppage-time formatting in the transparent minute badge', () => {
+    const stoppage: RawEvent = {
+      ...base,
+      minute: '45+2',
+      type: { id: 19, name: 'Yellow card' },
+    };
+    const { getByTestId, getByText } = render(<EventRow event={stoppage} homeTeamId="H" />);
+
+    expect(getByText('45+2’')).toBeTruthy();
+    expect(getByTestId('match-event-minute')).toHaveStyle({ borderWidth: 1 });
+  });
+
   test('flips side for own goal', () => {
     const own: RawEvent = { ...base, type: { id: 15, name: 'Own Goal' } };
     const { getByText } = render(<EventRow event={own} homeTeamId="H" />);

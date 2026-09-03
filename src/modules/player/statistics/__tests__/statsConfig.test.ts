@@ -14,6 +14,17 @@ describe('statsConfig', () => {
     expect(keys).toContain('saves_avg');
   });
 
+  it('keeps goalkeeper-only defense metrics out of non-goalkeeper ranking fields', () => {
+    const outfieldKeys = buildRankFields('_avg', false).map((field) => String(field.key));
+    const goalkeeperKeys = buildRankFields('_avg', true).map((field) => String(field.key));
+
+    expect(outfieldKeys).not.toContain('goals_conceded_avg');
+    expect(outfieldKeys).not.toContain('cleansheets_avg');
+    expect(goalkeeperKeys).toEqual(
+      expect.arrayContaining(['goals_conceded_avg', 'cleansheets_avg']),
+    );
+  });
+
   it('includes the expanded useful stat set without expected metrics', () => {
     const fields = buildRankFields('_avg', true);
     const keys = fields.map((field) => String(field.key));

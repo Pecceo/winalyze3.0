@@ -1,5 +1,5 @@
 import { ThemeProvider } from '@shopify/restyle';
-import { render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
 
 import { track } from '@/core/analytics';
@@ -78,9 +78,9 @@ describe('PlayerStatisticsTabScreen', () => {
       </ThemeProvider>,
     );
     expect(track).toHaveBeenCalledWith('Player.Statistics.Opened');
-    expect(getByText('TUTTE')).toBeTruthy();
-    expect(getByText('CASA')).toBeTruthy();
-    expect(getByText('TRASFERTA')).toBeTruthy();
+    expect(getByText('Tutte')).toBeTruthy();
+    expect(getByText('Casa')).toBeTruthy();
+    expect(getByText('Trasferta')).toBeTruthy();
     // assert section title is present (collapsed by default)
     expect(getByText('Offensiva')).toBeTruthy();
     expect(getByText('Heatmap Tiri')).toBeTruthy();
@@ -97,7 +97,7 @@ describe('PlayerStatisticsTabScreen', () => {
     jest.spyOn(flags, 'isPlayerStatisticsEnabled').mockReturnValue(true);
     const { queryByText } = render(
       <ThemeProvider theme={baseTheme}>
-        <PlayerStatisticsTabScreen playerId="1" playerPositionName="Goalkeeper" />
+        <PlayerStatisticsTabScreen playerId="1" playerDetailedPositionName="Portiere" />
       </ThemeProvider>,
     );
 
@@ -106,4 +106,21 @@ describe('PlayerStatisticsTabScreen', () => {
     expect(queryByText('Dentro area')).toBeNull();
     expect(usePlayerShotHeatmap).toHaveBeenCalledWith('1', undefined, { enabled: false });
   });
+
+  it.each(['Defender', 'Midfielder', 'Attacker'])(
+    'does not expose goalkeeper-only defense metrics for %s',
+    (position) => {
+      jest.spyOn(flags, 'isPlayerStatisticsEnabled').mockReturnValue(true);
+      const { getByLabelText, getByText, queryByText } = render(
+        <ThemeProvider theme={baseTheme}>
+          <PlayerStatisticsTabScreen playerId="1" playerPositionName={position} />
+        </ThemeProvider>,
+      );
+
+      fireEvent.press(getByLabelText('Difesa'));
+      expect(getByText('Intercetti')).toBeTruthy();
+      expect(queryByText('Gol subiti')).toBeNull();
+      expect(queryByText('Porta inviolata')).toBeNull();
+    },
+  );
 });

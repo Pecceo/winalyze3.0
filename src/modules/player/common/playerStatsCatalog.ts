@@ -134,6 +134,8 @@ export type PlayerStatFieldConfig = {
   key: PlayerStatFieldKey;
   format: PlayerStatFormatKind;
   direction?: PlayerStatDirection;
+  /** Dato valido solo per chi appartiene semanticamente al ruolo portiere. */
+  goalkeeperOnly?: boolean;
 };
 
 export const PLAYER_STAT_SECTIONS: Array<{
@@ -216,8 +218,8 @@ export const PLAYER_STAT_SECTIONS: Array<{
       { key: 'ball_recovery', format: 'number' },
       { key: 'possession_lost', format: 'number', direction: 'lower' },
       { key: 'shots_blocked_defensive', format: 'number' },
-      { key: 'goals_conceded', format: 'number', direction: 'lower' },
-      { key: 'cleansheets', format: 'number' },
+      { key: 'goals_conceded', format: 'number', direction: 'lower', goalkeeperOnly: true },
+      { key: 'cleansheets', format: 'number', goalkeeperOnly: true },
     ],
   },
   {

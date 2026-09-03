@@ -3,11 +3,9 @@
 // Responsabilità: Gestire la selezione del filtro con un segmented pill localizzato.
 // Utilizzo: Usato dallo screen PlayerStatisticsTabScreen.
 
-import React, { useMemo } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
-import type { TextStyle, ViewStyle } from 'react-native';
+import React from 'react';
 
-import { Text, useAppTheme } from '@/core/theme';
+import { PlayerFilterChips } from '@/modules/player/common/components/FilterChips';
 
 import { ps } from '../i18n/register';
 import type { Filter } from '../types';
@@ -25,63 +23,16 @@ export function FiltersToggle({
   value: Filter;
   onChange: (f: Filter) => void;
 }) {
-  const theme = useAppTheme();
-  const styles = useMemo(() => {
-    const next: {
-      label: TextStyle;
-      labelActive: TextStyle;
-      root: ViewStyle;
-      segment: ViewStyle;
-      segmentActive: ViewStyle;
-    } = {
-      label: {
-        color: theme.colors.textSecondary,
-        fontFamily: theme.fonts.semibold,
-        fontSize: theme.fontSizes.xs,
-        letterSpacing: 0.6,
-      },
-      labelActive: { color: theme.colors.accentContrast },
-      root: {
-        alignSelf: 'stretch',
-        backgroundColor: theme.colors.surfaceAlt,
-        borderColor: theme.colors.border,
-        borderRadius: theme.radius.pill,
-        borderWidth: StyleSheet.hairlineWidth,
-        flexDirection: 'row',
-        marginBottom: theme.spacing.md,
-        padding: 3,
-      },
-      segment: {
-        alignItems: 'center',
-        borderRadius: theme.radius.pill,
-        flex: 1,
-        paddingVertical: theme.spacing.sm,
-      },
-      segmentActive: { backgroundColor: theme.colors.accent },
-    };
-
-    return next;
-  }, [theme]);
-
   return (
-    <View style={styles.root}>
-      {FILTERS.map((f) => {
-        const selected = f.key === value;
-        return (
-          <Pressable
-            key={f.key}
-            accessibilityRole="button"
-            accessibilityState={{ selected }}
-            accessibilityLabel={ps(f.i18nKey, f.label)}
-            onPress={() => onChange(f.key)}
-            style={[styles.segment, selected ? styles.segmentActive : null]}
-          >
-            <Text style={[styles.label, selected ? styles.labelActive : null]}>
-              {ps(f.i18nKey, f.label).toUpperCase()}
-            </Text>
-          </Pressable>
-        );
-      })}
-    </View>
+    <PlayerFilterChips
+      value={value}
+      onChange={onChange}
+      options={FILTERS.map((filter) => ({
+        value: filter.key,
+        label: ps(filter.i18nKey, filter.label),
+      }))}
+      testID="player.statistics.filters"
+      chipTestID={(filter) => `player.statistics.filter.${filter}`}
+    />
   );
 }

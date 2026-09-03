@@ -127,7 +127,9 @@ export function PlayerHeader() {
       }),
     [competitionOptions],
   );
-  const displayedSeasonOptions = useMemo(() => [...seasonOptions].reverse(), [seasonOptions]);
+  // getPlayerSeasonOptions restituisce già la stagione più recente per prima. Invertirla qui
+  // farebbe dipendere l'header da un ordine opposto al contratto del dominio.
+  const displayedSeasonOptions = seasonOptions;
   const seasonStripOrderKey = useMemo(
     () => displayedSeasonOptions.map((option) => option.key).join('|'),
     [displayedSeasonOptions],

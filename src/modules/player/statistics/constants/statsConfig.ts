@@ -28,7 +28,9 @@ export type StatDirection = PlayerStatDirection;
 export type FieldConfig = PlayerStatFieldConfig;
 
 export function buildRankFields(suffix: Suffix, isGoalkeeper: boolean) {
-  const fields: FieldConfig[] = SECTION_CONFIG.flatMap((section) => section.items);
+  const fields: FieldConfig[] = SECTION_CONFIG.flatMap((section) => section.items).filter(
+    (field) => isGoalkeeper || !field.goalkeeperOnly,
+  );
   const unique = new Map<FieldKey, FieldConfig>();
   fields.forEach((field) => {
     if (!unique.has(field.key)) unique.set(field.key, field);

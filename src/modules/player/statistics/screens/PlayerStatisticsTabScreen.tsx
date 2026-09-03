@@ -11,6 +11,7 @@ import { isPlayerStatisticsEnabled } from '@/core/flags/player';
 import { useAppTheme } from '@/core/theme';
 import type { PlayerCompetitionScope } from '@/modules/player/common/competitionScope';
 import { usePlayerPerfOpen } from '@/modules/player/performance/usePlayerPerfOpen';
+import { normalizeSynopsisRole } from '@/modules/player/synopsis/utils/role';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 // SCOPE locale per analytics del modulo statistics
 const SCOPE = 'Player.Statistics' as const;
@@ -92,7 +93,11 @@ export function PlayerStatisticsTabScreen({
     playerId,
     competitionScope,
   );
-  const isGK = playerPositionName === 'Goalkeeper' || playerDetailedPositionName === 'Goalkeeper';
+  // Position e detailed_position sono il contratto ruolo già usato dal dominio Player.
+  // Se entrambe sono sconosciute, il comportamento conservativo è non esporre metriche GK-only.
+  const isGK = [playerPositionName, playerDetailedPositionName].some(
+    (position) => normalizeSynopsisRole(position) === 'GK',
+  );
   const showShotHeatmap = !isGK;
   const {
     densityPoints,

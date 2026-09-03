@@ -110,7 +110,7 @@ function buildSections(suffix: Suffix, isGoalkeeper: boolean): SectionConf[] {
     key: section.key,
     titleKey: `sections.${section.key}`,
     fallbackTitle: SECTION_TITLE_FALLBACKS[section.key],
-    items: section.items.map(field),
+    items: section.items.filter((item) => isGoalkeeper || !item.goalkeeperOnly).map(field),
   }));
 
   if (isGoalkeeper) {

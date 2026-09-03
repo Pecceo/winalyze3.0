@@ -2,6 +2,7 @@ import { buildPlayerCompetitionOptions } from '@/modules/player/common/competiti
 import {
   buildPlayerCompetitionScope,
   getPlayerSeasonOptions,
+  resolvePlayerSeasonKey,
 } from '@/modules/player/common/competitionScope';
 
 describe('player competition options', () => {
@@ -136,5 +137,44 @@ describe('player competition options', () => {
       ],
       cacheKey: 'all:1:101|2:201',
     });
+  });
+
+  it('keeps seasons in descending chronological order without mutating input or selection', () => {
+    const options = [
+      { leagueId: 1, leagueName: 'Serie A', seasonId: 2025, seasonName: '2025/26' },
+      { leagueId: 1, leagueName: 'Serie A', seasonId: 2027, seasonName: '2027/28' },
+      { leagueId: 1, leagueName: 'Serie A', seasonId: 2026, seasonName: '2026/27' },
+      { leagueId: 1, leagueName: 'Serie A', seasonId: 2024, seasonName: '2024/25' },
+    ];
+    const inputOrder = options.map((option) => option.seasonName);
+
+    const seasons = getPlayerSeasonOptions({ options, selectedCompetitionId: null });
+
+    expect(seasons.map((season) => season.label)).toEqual([
+      '2027/28',
+      '2026/27',
+      '2025/26',
+      '2024/25',
+    ]);
+    expect(options.map((option) => option.seasonName)).toEqual(inputOrder);
+    expect(
+      resolvePlayerSeasonKey({
+        options,
+        selectedCompetitionId: null,
+        selectedSeasonKey: 'name:2025/26',
+      }),
+    ).toBe('name:2025/26');
+  });
+
+  it('leaves an already descending three-season input in the same display order', () => {
+    const options = [
+      { leagueId: 1, leagueName: 'Serie A', seasonId: 2027, seasonName: '2027/28' },
+      { leagueId: 1, leagueName: 'Serie A', seasonId: 2026, seasonName: '2026/27' },
+      { leagueId: 1, leagueName: 'Serie A', seasonId: 2025, seasonName: '2025/26' },
+    ];
+
+    expect(
+      getPlayerSeasonOptions({ options, selectedCompetitionId: null }).map((item) => item.label),
+    ).toEqual(['2027/28', '2026/27', '2025/26']);
   });
 });

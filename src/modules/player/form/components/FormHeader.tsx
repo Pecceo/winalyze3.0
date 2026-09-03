@@ -4,9 +4,10 @@
 
 import { Minus, TrendingDown, TrendingUp } from 'lucide-react-native';
 import React, { useMemo } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Text, useAppTheme } from '@/core/theme';
+import { PlayerFilterChips } from '@/modules/player/common/components/FilterChips';
 
 import { pf } from '../i18n/register';
 import type { TPlayerFormMatch } from '../services/schemas';
@@ -232,29 +233,6 @@ export function FormHeader({
       textAlign: 'right',
     },
     root: { marginBottom: theme.spacing.md },
-    segment: {
-      alignItems: 'center',
-      borderRadius: theme.radius.pill,
-      flex: 1,
-      paddingVertical: theme.spacing.sm,
-    },
-    segmentActive: { backgroundColor: theme.colors.accent },
-    segmentLabel: {
-      color: theme.colors.textSecondary,
-      fontFamily: theme.fonts.semibold,
-      fontSize: theme.fontSizes.xs,
-    },
-    segmentLabelActive: { color: theme.colors.accentContrast },
-    segmentRow: {
-      alignSelf: 'stretch',
-      backgroundColor: theme.colors.surfaceAlt,
-      borderColor: theme.colors.border,
-      borderRadius: theme.radius.pill,
-      borderWidth: StyleSheet.hairlineWidth,
-      flexDirection: 'row',
-      marginBottom: theme.spacing.md,
-      padding: 3,
-    },
     trendPill: {
       alignItems: 'center',
       alignSelf: 'flex-start',
@@ -304,56 +282,35 @@ export function FormHeader({
 
   return (
     <View style={styles.root} testID="player.form.header">
-      <View style={styles.segmentRow}>
-        {LIMIT_OPTIONS.map((option) => {
-          const selected = option.value === limitCount;
-          const label =
+      <PlayerFilterChips
+        value={limitCount}
+        onChange={onLimitChange}
+        disabled={refreshing}
+        options={LIMIT_OPTIONS.map((option) => ({
+          value: option.value,
+          label:
             option.value === 'all'
               ? pf(option.labelKey, option.fallback)
-              : pf(option.labelKey, option.fallback, { count: option.value });
-          const accessibilityLabel =
+              : pf(option.labelKey, option.fallback, { count: option.value }),
+          accessibilityLabel:
             option.value === 'all'
               ? pf(option.a11yKey, option.a11yFallback)
-              : pf(option.a11yKey, option.a11yFallback, { count: option.value });
-          return (
-            <Pressable
-              key={option.value}
-              accessibilityRole="button"
-              accessibilityState={{ selected, disabled: refreshing }}
-              accessibilityLabel={accessibilityLabel}
-              disabled={refreshing}
-              onPress={() => onLimitChange(option.value)}
-              style={[styles.segment, selected ? styles.segmentActive : null]}
-              testID={`player.form.limit.${option.value}`}
-            >
-              <Text style={[styles.segmentLabel, selected ? styles.segmentLabelActive : null]}>
-                {label}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
+              : pf(option.a11yKey, option.a11yFallback, { count: option.value }),
+        }))}
+        testID="player.form.limits"
+        chipTestID={(option) => `player.form.limit.${option}`}
+      />
 
-      <View style={styles.segmentRow} testID="player.form.filters">
-        {FILTER_OPTIONS.map((filter) => {
-          const selected = filter.key === appearanceFilter;
-          return (
-            <Pressable
-              key={filter.key}
-              accessibilityRole="button"
-              accessibilityState={{ selected }}
-              accessibilityLabel={pf(filter.labelKey, filter.fallback)}
-              onPress={() => onFilterChange(filter.key)}
-              style={[styles.segment, selected ? styles.segmentActive : null]}
-              testID={`player.form.filter.${filter.key}`}
-            >
-              <Text style={[styles.segmentLabel, selected ? styles.segmentLabelActive : null]}>
-                {pf(filter.labelKey, filter.fallback).toUpperCase()}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
+      <PlayerFilterChips
+        value={appearanceFilter}
+        onChange={onFilterChange}
+        options={FILTER_OPTIONS.map((filter) => ({
+          value: filter.key,
+          label: pf(filter.labelKey, filter.fallback),
+        }))}
+        testID="player.form.filters"
+        chipTestID={(filter) => `player.form.filter.${filter}`}
+      />
 
       <View style={styles.card}>
         <View style={styles.headerRow}>

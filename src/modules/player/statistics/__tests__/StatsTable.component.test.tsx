@@ -37,6 +37,35 @@ describe('StatsTable', () => {
     expect(getByText('Parate')).toBeTruthy();
   });
 
+  it('shows conceded goals and clean sheets only to goalkeepers while keeping other defense metrics', () => {
+    const row = {
+      ...baseRow,
+      interceptions_avg: 3,
+      goals_conceded_avg: 1.2,
+      cleansheets_avg: 0.4,
+    } as PlayerStatsRow;
+    const nonGoalkeeper = render(
+      <ThemeProvider theme={baseTheme}>
+        <StatsTable row={row} suffix="_avg" isGoalkeeper={false} />
+      </ThemeProvider>,
+    );
+    fireEvent.press(nonGoalkeeper.getByLabelText('Difesa'));
+    expect(nonGoalkeeper.getByText('Intercetti')).toBeTruthy();
+    expect(nonGoalkeeper.queryByText('Gol subiti')).toBeNull();
+    expect(nonGoalkeeper.queryByText('Porta inviolata')).toBeNull();
+
+    nonGoalkeeper.unmount();
+    const goalkeeper = render(
+      <ThemeProvider theme={baseTheme}>
+        <StatsTable row={row} suffix="_avg" isGoalkeeper />
+      </ThemeProvider>,
+    );
+    fireEvent.press(goalkeeper.getByLabelText('Difesa'));
+    expect(goalkeeper.getByText('Intercetti')).toBeTruthy();
+    expect(goalkeeper.getByText('Gol subiti')).toBeTruthy();
+    expect(goalkeeper.getByText('Porta inviolata')).toBeTruthy();
+  });
+
   it('places fouls in discipline instead of offense', () => {
     const row = { ...baseRow, fouls_avg: 2, fouls_drawn_avg: 3 } as PlayerStatsRow;
     const { getByLabelText, getByText } = render(

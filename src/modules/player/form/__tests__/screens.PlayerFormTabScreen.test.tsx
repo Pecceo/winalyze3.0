@@ -55,12 +55,12 @@ describe('PlayerFormTabScreen', () => {
       isLoading: false,
       isError: false,
     });
-    const { queryByTestId, queryByText, getByText } = render(
+    const { queryByTestId, queryByText, getByTestId, getByText } = render(
       <PlayerFormTabScreen playerId="1" teamId="10" />,
     );
     expect(queryByText('Tutte le Partite (1)')).toBeNull();
-    expect(getByText('Tutte')).toBeTruthy();
-    expect(getByText('TUTTE')).toBeTruthy();
+    expect(getByTestId('player.form.limit.all')).toBeTruthy();
+    expect(getByTestId('player.form.filter.all')).toBeTruthy();
     expect(queryByTestId('player.form.filter.absent')).toBeNull();
     expect(getByText('Away')).toBeTruthy();
   });

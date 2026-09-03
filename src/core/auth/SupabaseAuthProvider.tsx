@@ -597,8 +597,9 @@ export function SupabaseAuthProvider({ children }: { children: React.ReactNode }
         if (!supabase) {
           throw new Error('Supabase non configurato');
         }
-        const signupMetadata: ProfileMeta = {
+        const signupMetadata = {
           username: meta.username,
+          name: meta.username,
           birth_date: meta.birth_date,
           country_id: meta.country_id,
           ...(meta.locale === undefined ? {} : { locale: meta.locale }),

@@ -261,7 +261,7 @@ describe('SupabaseAuthProvider account updates', () => {
     expect(latestAuth?.user?.planId).toBeNull();
   });
 
-  it('strips plan_id from signup metadata even when an untyped caller supplies it', async () => {
+  it('sets the Auth display name while preserving allowed signup metadata', async () => {
     const { getByTestId } = render(
       <SupabaseAuthProvider>
         <Harness />
@@ -279,6 +279,20 @@ describe('SupabaseAuthProvider account updates', () => {
           birth_date: '1991-02-03',
           country_id: 2,
           locale: 'it',
+          legal_consent: {
+            accepted_at: '2026-09-03T10:00:00.000Z',
+            source: 'register',
+            documents: {
+              privacy: {
+                route: '/legal/privacy',
+                url: 'https://winalyze.it/legal/privacy',
+              },
+              terms: {
+                route: '/legal/terms',
+                url: 'https://winalyze.it/legal/terms',
+              },
+            },
+          },
           plan_id: 'gold',
         } as never,
         'https://winalyze.it/auth/confirm',
@@ -291,12 +305,49 @@ describe('SupabaseAuthProvider account updates', () => {
       options: {
         data: {
           username: 'NewUser',
+          name: 'NewUser',
           birth_date: '1991-02-03',
           country_id: 2,
           locale: 'it',
+          legal_consent: {
+            accepted_at: '2026-09-03T10:00:00.000Z',
+            source: 'register',
+            documents: {
+              privacy: {
+                route: '/legal/privacy',
+                url: 'https://winalyze.it/legal/privacy',
+              },
+              terms: {
+                route: '/legal/terms',
+                url: 'https://winalyze.it/legal/terms',
+              },
+            },
+          },
         },
         emailRedirectTo: 'https://winalyze.it/auth/confirm',
       },
+    });
+  });
+
+  it('keeps surfacing signup failures to the Register screen', async () => {
+    const signupError = new Error('signup unavailable');
+    mockSignUp.mockResolvedValueOnce({ data: { session: null }, error: signupError });
+    const { getByTestId } = render(
+      <SupabaseAuthProvider>
+        <Harness />
+      </SupabaseAuthProvider>,
+    );
+
+    await waitFor(() => expect(getByTestId('provider-state').props.children).toBe('ready'));
+
+    await act(async () => {
+      await expect(
+        latestAuth?.signUp('new@example.com', 'StrongPass123!', {
+          username: 'NewUser',
+          birth_date: '1991-02-03',
+          country_id: 2,
+        }),
+      ).rejects.toThrow('signup unavailable');
     });
   });
 

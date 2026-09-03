@@ -179,13 +179,13 @@ export function FormHeader({
     },
     {
       key: 'substitute',
-      label: pf('summary.substitute', 'Sub'),
+      label: pf('summary.substitute', 'Subentrato'),
       value: summary.substituteCount,
       color: theme.colors.info,
     },
     {
       key: 'absent',
-      label: pf('summary.absent', 'Out'),
+      label: pf('summary.absent', 'Fuori'),
       value: summary.absentCount,
       color: theme.colors.textMuted,
     },

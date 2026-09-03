@@ -1,5 +1,4 @@
 /* eslint-disable react-native/no-unused-styles */
-import { LinearGradient } from 'expo-linear-gradient';
 import React, { useEffect, useMemo } from 'react';
 import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, {
@@ -96,23 +95,8 @@ export function WinAiScreen(): React.ReactElement {
           fontSize: theme.fontSizes['2xl'],
           letterSpacing: -0.7,
           lineHeight: theme.fontSizes['2xl'] + 7,
-          marginTop: theme.spacing.xl,
+          marginTop: theme.spacing.md,
           textAlign: 'center',
-        },
-        labCode: {
-          color: theme.colors.textMuted,
-          fontFamily: theme.fonts.semibold,
-          fontSize: 10,
-          letterSpacing: 1.6,
-        },
-        liveDot: {
-          backgroundColor: theme.colors.accent,
-          borderRadius: theme.radius.pill,
-          height: 7,
-          shadowColor: theme.colors.accent,
-          shadowOpacity: 0.8,
-          shadowRadius: 8,
-          width: 7,
         },
         orbitBeam: {
           backgroundColor: theme.colors.accent,
@@ -128,7 +112,7 @@ export function WinAiScreen(): React.ReactElement {
           fontFamily: theme.fonts.semibold,
           fontSize: theme.fontSizes.xs,
           letterSpacing: 2,
-          marginTop: theme.spacing.xxl,
+          marginTop: theme.spacing.lg,
           textTransform: 'uppercase',
         },
         rootContent: {
@@ -167,7 +151,7 @@ export function WinAiScreen(): React.ReactElement {
           alignSelf: 'center',
           height: stageSize,
           justifyContent: 'center',
-          marginTop: theme.spacing.xxxl,
+          marginTop: theme.spacing.xxl,
           overflow: 'hidden',
           width: stageSize,
         },
@@ -183,13 +167,6 @@ export function WinAiScreen(): React.ReactElement {
           fontFamily: theme.fonts.semibold,
           fontSize: theme.fontSizes.xs,
           textAlign: 'center',
-        },
-        stageItemState: {
-          color: theme.colors.accent,
-          fontFamily: theme.fonts.semibold,
-          fontSize: 9,
-          letterSpacing: 1.2,
-          textTransform: 'uppercase',
         },
         stageRail: {
           alignItems: 'stretch',
@@ -207,16 +184,6 @@ export function WinAiScreen(): React.ReactElement {
           backgroundColor: theme.colors.divider,
           width: StyleSheet.hairlineWidth,
         },
-        status: {
-          color: theme.colors.textSecondary,
-          fontFamily: theme.fonts.semibold,
-          fontSize: theme.fontSizes.xs,
-        },
-        statusGroup: {
-          alignItems: 'center',
-          flexDirection: 'row',
-          gap: theme.spacing.sm,
-        },
         subtitle: {
           color: theme.colors.textSecondary,
           fontFamily: theme.fonts.regular,
@@ -225,13 +192,6 @@ export function WinAiScreen(): React.ReactElement {
           marginTop: theme.spacing.md,
           maxWidth: 430,
           textAlign: 'center',
-        },
-        topRail: {
-          alignItems: 'center',
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          marginBottom: theme.spacing.xxl,
-          width: '100%',
         },
       }),
     [stageSize, theme],
@@ -248,32 +208,15 @@ export function WinAiScreen(): React.ReactElement {
       <SafeAreaView edges={['top']} style={SAFE_AREA_STYLE} testID="screen.home.winai">
         <ScrollView contentContainerStyle={styles.rootContent} showsVerticalScrollIndicator={false}>
           <Animated.View style={[styles.copy, entranceStyle]}>
-            <View style={styles.topRail}>
-              <Text style={styles.labCode}>WINALYZE / LAB 01</Text>
-              <View style={styles.statusGroup}>
-                <View style={styles.liveDot} />
-                <Text style={styles.status}>{hw('coming.status', 'Laboratorio attivo')}</Text>
-              </View>
-            </View>
-
             <Text style={styles.eyebrow}>{hw('coming.eyebrow', 'Intelligenza predittiva')}</Text>
             <Text style={styles.brand}>WinAI</Text>
 
             <View
+              accessible
               accessibilityLabel={hw('coming.signal', 'Segnale in calibrazione')}
               style={styles.signalStage}
               testID="winai-coming-soon-signal"
             >
-              <LinearGradient
-                colors={[
-                  withAlpha(theme.colors.accent, 0.18),
-                  withAlpha(theme.colors.surface, 0.04),
-                  theme.colors.transparent,
-                ]}
-                end={{ x: 0.8, y: 1 }}
-                start={{ x: 0.2, y: 0 }}
-                style={StyleSheet.absoluteFill}
-              />
               <Svg height={stageSize} style={StyleSheet.absoluteFill} width={stageSize}>
                 {SIGNAL_GRID.map((offset) => (
                   <React.Fragment key={offset}>
@@ -324,7 +267,8 @@ export function WinAiScreen(): React.ReactElement {
               </View>
             </View>
 
-            <Text style={styles.headline}>
+            <Text style={styles.release}>{hw('coming.release', 'Coming soon')}</Text>
+            <Text accessibilityRole="header" style={styles.headline}>
               {hw('coming.headline', 'Il vantaggio non si improvvisa.')}
             </Text>
             <Text style={styles.subtitle}>
@@ -340,15 +284,10 @@ export function WinAiScreen(): React.ReactElement {
                   {index > 0 ? <View style={styles.stageSeparator} /> : null}
                   <View style={styles.stageItem}>
                     <Text style={styles.stageItemLabel}>{stage}</Text>
-                    <Text style={styles.stageItemState}>
-                      {hw('coming.stage.testing', 'In test')}
-                    </Text>
                   </View>
                 </React.Fragment>
               ))}
             </View>
-
-            <Text style={styles.release}>{hw('coming.release', 'Coming soon')}</Text>
           </Animated.View>
         </ScrollView>
       </SafeAreaView>

@@ -1,13 +1,11 @@
 {
   "coming.eyebrow": "Intelligence prédictive",
-  "coming.status": "Laboratoire actif",
   "coming.signal": "Signal en calibration",
   "coming.headline": "L’avantage ne s’improvise pas.",
   "coming.subtitle": "Nous entraînons et validons WinAI avant son entrée sur le terrain.",
   "coming.stage.model": "Modèle",
   "coming.stage.data": "Données",
   "coming.stage.risk": "Contrôle du risque",
-  "coming.stage.testing": "En test",
   "coming.release": "Bientôt disponible",
   "hero.title": "Repère les cotes mal évaluées",
   "hero.subtitle": "L’IA analyse des milliers de cotes et ne t’apporte que les paris où tu as l’avantage.",

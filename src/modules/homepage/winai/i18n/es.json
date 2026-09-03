@@ -1,13 +1,11 @@
 {
   "coming.eyebrow": "Inteligencia predictiva",
-  "coming.status": "Laboratorio activo",
   "coming.signal": "Señal en calibración",
   "coming.headline": "La ventaja no se improvisa.",
   "coming.subtitle": "Estamos entrenando y validando WinAI antes de sacarlo al campo.",
   "coming.stage.model": "Modelo",
   "coming.stage.data": "Datos",
   "coming.stage.risk": "Control de riesgo",
-  "coming.stage.testing": "En pruebas",
   "coming.release": "Próximamente",
   "hero.title": "Detecta las cuotas mal puestas",
   "hero.subtitle": "La IA analiza miles de cuotas y te trae solo las apuestas donde tienes ventaja.",

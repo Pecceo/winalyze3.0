@@ -1,0 +1,23 @@
+-- PRE-ACTIVATION CORRECTION, not a capture-path mutation.
+--
+-- 325 baseline events were captured at 13:10:19-13:10:20 UTC by the first
+-- version of capture_prediction_episode_event(), whose decision_class used a
+-- single flat CASE. That version mislabels both engines: AI Stats rejections
+-- as 'unknown' (AI Stats meta carries no value_bet_block_reason) and AI 2.0
+-- acceptances as 'unknown' (their block reason is present-but-NULL). The
+-- engine-aware replacement landed 8 seconds later, at 13:10:27.
+--
+-- The ledger is append-only, so those rows are NOT updated in place. They are
+-- discarded, and capture re-baselines them naturally on the next evaluation:
+-- the baseline branch fires precisely when no prior event exists for a
+-- prediction_key, so nothing is permanently lost. Their source rows are intact
+-- in prediction_emissions and none of them had been read by anything.
+--
+-- After this the ledger contains only rows written by the corrected function,
+-- and CONTINUOUS_MEMORY_START_AT is the timestamp of this statement.
+--
+-- prediction_episode_model_snapshots is deliberately left alone: it is a
+-- content-addressed dimension, not the event ledger, and its rows are
+-- idempotent and will simply be reused.
+delete from public.prediction_episode_events
+ where evaluated_at < to_timestamp('20260906131027', 'YYYYMMDDHH24MISS');;

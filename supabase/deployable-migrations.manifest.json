@@ -678,6 +678,11 @@
       "filename": "20260914125840_compare_v2_pre_bind_frozen_source_read.sql",
       "sha256": "d067e375da9c200940601337f0d39f6cabc8dfcea96e9f03b4f0f16f616fe70d",
         "remote_history_status": "APPLIED_MATCH"
+    },
+    {
+      "filename": "20260915110107_compare_v2_bounded_shadow_persistence.sql",
+      "sha256": "bdb05e681e51f89c6ec7d84a653e191b6272c9940a9048f56e46472016e71fb3",
+      "remote_history_status": "LOCAL_ONLY_PENDING"
     }
   ]
 }

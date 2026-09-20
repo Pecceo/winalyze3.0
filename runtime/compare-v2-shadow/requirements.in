@@ -1,0 +1,4 @@
+# Exact production closure dependencies. No product, Supabase API, or scheduler SDK is used.
+numpy==2.3.5
+pandas==3.0.1
+psycopg[binary]==3.3.5

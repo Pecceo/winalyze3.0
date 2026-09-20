@@ -1,0 +1,66 @@
+{
+  "certification": "compare_v2_bounded_runtime_hosted_disposable",
+  "certified_at": "2026-09-20",
+  "status": "PASS",
+  "surface": {
+    "provider": "Supabase",
+    "project_ref": "yycydqssswwkngklmwmw",
+    "project_lifecycle": "temporary_deleted_after_evidence_capture",
+    "production_data": false,
+    "production_credentials": false,
+    "application_traffic": false
+  },
+  "transport": {
+    "host": "aws-1-eu-west-1.pooler.supabase.com",
+    "mode": "shared_session_pooler",
+    "port": 5432,
+    "tls": "sslmode=require",
+    "username_mapping": "compare_v2_shadow_runner_login.[PROJECT-REF]"
+  },
+  "runtime": {
+    "entrypoint": "runtime/compare-v2-shadow/bounded_tick.py",
+    "run_id": "74b22ff5-f65e-4938-9c71-717004b8c714",
+    "python": "CPython 3.12 Linux",
+    "psycopg": "3.3.5",
+    "entrypoint_status": "TICK_COMPLETED",
+    "orchestrator_status": "CHILD_FINALIZED",
+    "child_status": "EMISSION_PERSISTED",
+    "claim_status": "EMITTED",
+    "fixture_id": 990101,
+    "slot_number": 1
+  },
+  "synthetic_state": {
+    "logical_fixtures": 2,
+    "availability_ledger_rows": 3,
+    "historical_replay": false,
+    "backfill": false
+  },
+  "lifecycle_counts": {
+    "bounded_runs": 1,
+    "claims": 1,
+    "attempts": 1,
+    "emissions": 1,
+    "lineage": 1,
+    "fixture_claimed_events": 1,
+    "child_emitted_events": 1
+  },
+  "runtime_identity": {
+    "session_user": "compare_v2_shadow_runner_login",
+    "current_user": "compare_v2_shadow_runner_login",
+    "runtime_capability_membership": true,
+    "superuser": false,
+    "bypassrls": false,
+    "createrole": false,
+    "createdb": false,
+    "direct_attempt_insert": false,
+    "direct_control_insert": false,
+    "prepare_run_execute": false
+  },
+  "contract": {
+    "single_tick": true,
+    "loop": false,
+    "retry": false,
+    "dsn_logged": false,
+    "temporary_project_cleanup": "PASS"
+  }
+}

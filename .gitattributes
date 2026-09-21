@@ -1,3 +1,6 @@
 supabase/migrations/20260920144324_compare_v2_bounded_shadow_resume_control_contract.sql -text
 supabase/migrations/20260921081528_compare_v2_app_read_interface.sql -text
 supabase/migrations/20260921135011_compare_v2_normal_producer_control_contract.sql -text
+runtime/compare-v2-producer/*.py text eol=lf
+runtime/compare-v2-producer/*.json text eol=lf
+runtime/compare-v2-producer/*.lock text eol=lf

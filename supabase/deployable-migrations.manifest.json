@@ -682,6 +682,16 @@
     {
       "filename": "20260915110107_compare_v2_bounded_shadow_persistence.sql",
       "sha256": "bdb05e681e51f89c6ec7d84a653e191b6272c9940a9048f56e46472016e71fb3",
+      "remote_history_status": "APPLIED_MATCH"
+    },
+    {
+      "filename": "20260920144324_compare_v2_bounded_shadow_resume_control_contract.sql",
+      "sha256": "0d7ff24f40b91976a480482f039ebe4c918c566be6bdf9e850e668b72054610f",
+      "remote_history_status": "APPLIED_MATCH"
+    },
+    {
+      "filename": "20260921081528_compare_v2_app_read_interface.sql",
+      "sha256": "e65aa23559d7d9a50dcd1df592f62d036961d58fccda83346d82eddfda9cbb13",
       "remote_history_status": "LOCAL_ONLY_PENDING"
     }
   ]

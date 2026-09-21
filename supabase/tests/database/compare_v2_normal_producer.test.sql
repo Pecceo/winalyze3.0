@@ -7,10 +7,10 @@ select has_table('compare_v2','producer_claims','normal producer claims are sepa
 select has_function('compare_v2','producer_claim_next',array['uuid'],'atomic producer claim RPC exists');
 select function_privs_are('compare_v2','producer_claim_next',array['uuid'],'compare_v2_producer_runtime',array['EXECUTE'],'producer capability can claim');
 select function_privs_are('compare_v2','producer_claim_next',array['uuid'],'compare_v2_shadow_runtime',array[]::text[],'bounded runtime cannot claim producer work');
-select function_privs_are('compare_v2','producer_release_immutable_guard',array[]::text[],'compare_v2_producer_runner_login',array[]::text[],'producer login cannot execute release guard directly');
-select function_privs_are('compare_v2','producer_batch_update_guard',array[]::text[],'compare_v2_producer_runner_login',array[]::text[],'producer login cannot execute batch guard directly');
-select function_privs_are('compare_v2','producer_claim_update_guard',array[]::text[],'compare_v2_producer_runner_login',array[]::text[],'producer login cannot execute claim guard directly');
-select function_privs_are('compare_v2','producer_claim_attempt_update_guard',array[]::text[],'compare_v2_producer_runner_login',array[]::text[],'producer login cannot execute attempt guard directly');
+select ok(not has_function_privilege('compare_v2_producer_runner_login','compare_v2.producer_release_immutable_guard()','EXECUTE'),'producer login cannot execute release guard directly or through PUBLIC');
+select ok(not has_function_privilege('compare_v2_producer_runner_login','compare_v2.producer_batch_update_guard()','EXECUTE'),'producer login cannot execute batch guard directly or through PUBLIC');
+select ok(not has_function_privilege('compare_v2_producer_runner_login','compare_v2.producer_claim_update_guard()','EXECUTE'),'producer login cannot execute claim guard directly or through PUBLIC');
+select ok(not has_function_privilege('compare_v2_producer_runner_login','compare_v2.producer_claim_attempt_update_guard()','EXECUTE'),'producer login cannot execute attempt guard directly or through PUBLIC');
 select ok(not has_table_privilege('compare_v2_producer_runner_login','compare_v2.forecast_emissions','INSERT'),'producer login has no direct emission write');
 select ok(not has_function_privilege('compare_v2_producer_runner_login','compare_v2.prepare_bounded_shadow_run(jsonb,jsonb)','EXECUTE'),'producer login cannot prepare bounded runs');
 select ok(not has_function_privilege('compare_v2_producer_runner_login','compare_v2.resume_bounded_shadow_run(uuid,jsonb)','EXECUTE'),'producer login cannot resume bounded runs');

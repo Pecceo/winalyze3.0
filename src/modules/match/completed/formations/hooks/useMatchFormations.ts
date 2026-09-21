@@ -27,7 +27,6 @@ import type {
 import {
   computeFormationString,
   findMVP,
-  flipForAway,
   parseRowCol,
   sortPlayers,
   type ParsedPlayer,
@@ -197,7 +196,7 @@ export function useMatchFormations(params: {
           col: c,
           rating: stat?.rating ?? 0,
           goals: stat?.goals ?? 0,
-          assists: stat?.assist ?? 0,
+          assists: stat?.assists ?? stat?.assist ?? 0,
           captain: row.captain ?? false,
           eventIcons: (eventsByPlayerId.get(String(row.player_id)) ?? []).sort(
             (a, b) => a.minute - b.minute,
@@ -214,13 +213,11 @@ export function useMatchFormations(params: {
     const fh = computeFormationString(home);
     const fa = computeFormationString(away);
 
-    const flippedAway = flipForAway(away);
-
     const mv = findMVP(home, away);
 
     return {
       playersHome: home,
-      playersAway: flippedAway,
+      playersAway: away,
       formationHome: fh,
       formationAway: fa,
       mvp: mv,

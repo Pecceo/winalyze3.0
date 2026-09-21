@@ -6,9 +6,14 @@
     "retry": "Réessayer"
   },
   "form": {
-    "title": "Forme (5 derniers)",
-    "summary": "{{wins}}V {{draws}}N {{losses}}D",
-    "empty": "Données de forme indisponibles"
+    "title": "Forme",
+    "summary": "{{wins}}V {{draws}}P {{losses}}S",
+    "empty": "Données de forme indisponibles",
+    "win": "V",
+    "draw": "P",
+    "loss": "S",
+    "winRate": "{{value}}% de victoires",
+    "winRateLabel": "victoires"
   },
   "performance": {
     "title": "Points forts des performances",
@@ -39,6 +44,7 @@
       "shotsOnFor": "Tirs cadrés",
       "cornersFor": "Corners obtenus",
       "foulsFor": "Fautes commises",
+      "offsidesFor": "Hors-jeu effectués",
       "yellowFor": "Cartons jaunes",
       "redFor": "Cartons rouges"
     }
@@ -97,7 +103,12 @@
       }
     }
   },
+  "minimumMatches": {
+    "title": "Données à venir",
+    "hint": "Les données seront disponibles après au moins 3 matchs joués."
+  },
   "next": {
-    "title": "Prochain match"
+    "title": "Prochain match",
+    "kicker": "Prochain"
   }
 }

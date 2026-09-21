@@ -1,7 +1,31 @@
 {
   "title": "Statistiche Squadra",
+  "summary": {
+    "possession": "Possesso",
+    "shots": "Tiri",
+    "shotsOnTarget": "In porta"
+  },
+  "rank": {
+    "a11y": "Posizione {{position}} su {{total}}"
+  },
   "heatmap": {
-    "title": "Heatmap Tiri",
+    "legend": {
+      "density": "Densità tiri",
+      "low": "bassa",
+      "high": "alta",
+      "shot": "tiro",
+      "goal": "gol",
+      "xgSize": "grande = xG alto"
+    },
+    "view": { "dots": "Tiri e gol", "heatmap": "Densità" },
+    "title": "Shotmap tiri",
+    "titleFor": "Shotmap tiri effettuati",
+    "titleAgainst": "Shotmap tiri subiti",
+    "error": "Shotmap non disponibile",
+    "modes": {
+      "for": "Effettuati",
+      "against": "Subiti"
+    },
     "origins": {
       "title": "Provenienza tiri",
       "left": "Sinistra",
@@ -27,8 +51,8 @@
     "defense": "Difesa"
   },
   "legend": {
-    "positive": "Prime 5 per effettuati o ultime 5 per subiti.",
-    "negative": "Ultime 5 per effettuati o prime 5 per subiti."
+    "positive": "Tra le prime 5 del campionato.",
+    "negative": "Tra le ultime 5 del campionato."
   },
   "error": "Si è verificato un errore.",
   "errorHelper": "Controlla la connessione e riprova. Se il problema persiste, prova più tardi.",
@@ -36,31 +60,34 @@
   "shotZone": {
     "total": "Totale tiri"
   },
+  "minimumMatches": {
+    "hint": "Le statistiche saranno disponibili dopo almeno 3 partite giocate."
+  },
   "labels": {
     "possession": "Possesso medio",
-    "shotsFor": "Tiri a favore",
+    "shotsFor": "Tiri effettuati",
     "shotsAgainst": "Tiri subiti",
-    "shotsOnFor": "Tiri in porta a favore",
+    "shotsOnFor": "Tiri in porta effettuati",
     "shotsOnAgainst": "Tiri in porta subiti",
-    "shotsOffFor": "Tiri fuori a favore",
+    "shotsOffFor": "Tiri fuori effettuati",
     "shotsOffAgainst": "Tiri fuori subiti",
-    "cornersFor": "Corner a favore",
+    "cornersFor": "Corner effettuati",
     "cornersAgainst": "Corner subiti",
-    "foulsFor": "Falli commessi",
+    "foulsFor": "Falli effettuati",
     "foulsAgainst": "Falli subiti",
-    "offsidesFor": "Fuorigioco a favore",
+    "offsidesFor": "Fuorigioco effettuati",
     "offsidesAgainst": "Fuorigioco subiti",
-    "yellowFor": "Ammonizioni a favore",
+    "yellowFor": "Ammonizioni effettuate",
     "yellowAgainst": "Ammonizioni contro",
-    "redFor": "Espulsioni a favore",
+    "redFor": "Espulsioni effettuate",
     "redAgainst": "Espulsioni contro",
-    "savesFor": "Parate a favore",
+    "savesFor": "Parate effettuate",
     "savesAgainst": "Parate contro",
-    "tacklesFor": "Contrasti a favore",
+    "tacklesFor": "Contrasti effettuati",
     "tacklesAgainst": "Contrasti contro",
-    "interceptionsFor": "Intercetti a favore",
+    "interceptionsFor": "Intercetti effettuati",
     "interceptionsAgainst": "Intercetti contro",
-    "throwinsFor": "Rimesse laterali a favore",
+    "throwinsFor": "Rimesse laterali effettuate",
     "throwinsAgainst": "Rimesse laterali contro"
   }
 }

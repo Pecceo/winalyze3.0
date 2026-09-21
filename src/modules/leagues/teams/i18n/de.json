@@ -1,5 +1,18 @@
 {
   "disabled": "Funktion vorübergehend deaktiviert",
   "loading": "Teams werden geladen...",
-  "empty": "Keine Teams gefunden"
+  "empty": "Keine Teams gefunden",
+  "retry": "Erneut versuchen",
+  "sort": {
+    "position": "Tabelle",
+    "alpha": "A–Z",
+    "form": "Form"
+  },
+  "card": {
+    "position": "{{position}}. der Tabelle",
+    "points": "{{points}} Pkt",
+    "next": "Nächstes:",
+    "nextHome": "heim vs {{opponent}}",
+    "nextAway": "auswärts vs {{opponent}}"
+  }
 }

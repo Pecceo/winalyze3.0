@@ -10,6 +10,13 @@ export type Referee = {
   avgFoulsPerMatch: number;
   avgYellowCardsPerMatch: number;
   avgRedCardsPerMatch: number;
+  // Split casa/trasferta (per partita): somma casa+trasferta ≈ media totale.
+  foulsHome: number;
+  foulsAway: number;
+  yellowHome: number;
+  yellowAway: number;
+  redHome: number;
+  redAway: number;
 };
 
 export type LeagueAverages = {

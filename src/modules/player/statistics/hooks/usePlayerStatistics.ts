@@ -19,6 +19,26 @@ import type { PlayerStatsRow } from '../types';
 const SCOPE = 'Player.Statistics' as const;
 type MutablePlayerStatsRow = PlayerStatsRow & Record<string, number | string | null | undefined>;
 
+const STAT_ALIAS_PAIRS = [
+  ['dribble_attempts', 'dribble_attemps'],
+  ['aerials_won', 'areals_won'],
+  ['aerials_lost', 'areals_lost'],
+  ['aerials_won_percentage', 'areals_won_percentage'],
+  ['long_balls_won_percentage', 'long_balls_percentage'],
+] as const;
+
+function copyStatAliasValues(out: MutablePlayerStatsRow) {
+  STAT_ALIAS_PAIRS.forEach(([canonical, legacy]) => {
+    (['_avg', '_per90'] as const).forEach((suffix) => {
+      const canonicalKey = `${canonical}${suffix}`;
+      const legacyKey = `${legacy}${suffix}`;
+      if (out[canonicalKey] === undefined) {
+        out[canonicalKey] = out[legacyKey] ?? 0;
+      }
+    });
+  });
+}
+
 export function usePlayerStatistics(
   playerId: string | number,
   competitionScope?: PlayerCompetitionScope,
@@ -42,13 +62,7 @@ export function usePlayerStatistics(
         out[key] = normalizeNumber(val);
       }
     });
-    // Alias interno: gestire typo dribble_attemps_* → dribble_attempts_*
-    if (out.dribble_attempts_avg === undefined) {
-      out.dribble_attempts_avg = out.dribble_attemps_avg ?? 0;
-    }
-    if (out.dribble_attempts_per90 === undefined) {
-      out.dribble_attempts_per90 = out.dribble_attemps_per90 ?? 0;
-    }
+    copyStatAliasValues(out);
     return out;
   };
 

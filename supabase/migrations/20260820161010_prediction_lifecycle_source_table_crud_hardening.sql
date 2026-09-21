@@ -1,0 +1,4 @@
+-- Historical production migration marker.
+-- The resulting schema is consolidated in 20260822165712_production_schema_baseline.sql.
+-- Exact historical SQL: ../migrations_legacy/remote-production-history/20260820161010_prediction_lifecycle_source_table_crud_hardening.sql
+-- Archived SQL SHA-256: 70ebb863f18566af4a0ee8e3fd5739ef5915b663b2a9e2a6d35f4504402645db

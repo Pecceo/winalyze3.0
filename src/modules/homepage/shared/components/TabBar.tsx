@@ -5,9 +5,11 @@
 
 // Import librerie di base
 import React from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { TouchableRipple } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { Image } from '@/shared/components/SafeImage';
 
 // Import stili o tema
 import { HOMEPAGE_UI_TOKENS } from '../constants/ui';
@@ -57,7 +59,7 @@ export function TabBar<K extends string>({
                   <Image
                     source={{ uri: isActive ? tab.activeIcon : tab.inactiveIcon }}
                     style={styles.tabIcon}
-                    resizeMode="contain"
+                    contentFit="contain"
                   />
                   <Text
                     style={[

@@ -17,7 +17,8 @@ jest.mock('expo-linear-gradient', () => ({
 }));
 
 jest.mock('expo-router', () => ({
-  router: { back: jest.fn(), push: jest.fn() },
+  router: { back: jest.fn(), push: jest.fn(), replace: jest.fn() },
+  useLocalSearchParams: () => ({}),
 }));
 
 jest.mock('lucide-react-native', () => ({
@@ -96,6 +97,44 @@ jest.mock('../utils', () => ({
 }));
 
 describe('MatchHeader hidden league', () => {
+  it('hides synthetic match metadata and info row', () => {
+    mockMatchContext.mockReturnValue({
+      isFinished: false,
+      matchEvents: { home: [], away: [] },
+      matchData: {
+        id: -1,
+        status: 'NS',
+        date: '2026-06-10T12:00:00.000Z',
+        league_id: 1,
+        home_team_id: 10,
+        away_team_id: 11,
+        centerLabel: 'VS',
+        isSynthetic: true,
+        round: 'Confronto',
+        score_home: null,
+        score_away: null,
+        home_team: { id: 10, name: 'Home', logo: null, venue_name: null },
+        away_team: { id: 11, name: 'Away', logo: null, venue_name: null },
+        referee: { common_name: 'N/D' },
+        league: {
+          id: 1,
+          name: 'Duelli',
+          season: null,
+          current_season_name: 'Ad hoc',
+        },
+      },
+      penaltyShootout: { home: [], away: [] },
+    });
+
+    const { getByText, queryByText } = render(<MatchHeader />);
+
+    expect(getByText('VS')).toBeTruthy();
+    expect(queryByText('Duelli | Ad hoc')).toBeNull();
+    expect(queryByText('Confronto')).toBeNull();
+    expect(queryByText('N/D')).toBeNull();
+    expect(queryByText('Stadio N/D')).toBeNull();
+  });
+
   it('does not render the hidden league name in the header metadata', () => {
     mockMatchContext.mockReturnValue({
       isFinished: false,
@@ -126,7 +165,11 @@ describe('MatchHeader hidden league', () => {
     const { getByText, queryByText } = render(<MatchHeader />);
 
     expect(getByText(/Campionato \| 2024\/2025/i)).toBeTruthy();
+    expect(getByText('01/01')).toBeTruthy();
+    expect(queryByText('Mer')).toBeNull();
+    expect(queryByText('Mer 01/01')).toBeNull();
     expect(queryByText(/UEFA Europa League Play-offs/i)).toBeNull();
+    expect(queryByText(/In programma/i)).toBeNull();
   });
 
   it('renders penalty shootout detail below the base score', () => {

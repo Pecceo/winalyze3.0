@@ -8,6 +8,9 @@ import OfficialsRoute from '../officials/index';
 
 const mockUseLocalSearchParams = jest.fn();
 const mockReplace = jest.fn();
+const mockAnalysisScreen = jest.fn();
+const mockCompareScreen = jest.fn();
+const mockOfficialsScreen = jest.fn();
 
 jest.mock('expo-router', () => ({
   router: {
@@ -57,7 +60,8 @@ jest.mock('@/shared/ui/states', () => {
 });
 
 jest.mock('@/src/modules/match/upcoming/analysis', () => ({
-  PreMatchAnalysisScreen: () => {
+  PreMatchAnalysisScreen: (props: unknown) => {
+    mockAnalysisScreen(props);
     const { Text } = require('react-native');
 
     return <Text testID="analysis.screen">analysis</Text>;
@@ -65,7 +69,8 @@ jest.mock('@/src/modules/match/upcoming/analysis', () => ({
 }));
 
 jest.mock('@/modules/match/upcoming/compare', () => ({
-  PreMatchCompareScreen: () => {
+  PreMatchCompareScreen: (props: unknown) => {
+    mockCompareScreen(props);
     const { Text } = require('react-native');
 
     return <Text testID="compare.screen">compare</Text>;
@@ -73,7 +78,8 @@ jest.mock('@/modules/match/upcoming/compare', () => ({
 }));
 
 jest.mock('@/modules/match/upcoming/officials', () => ({
-  OfficialsTabScreen: () => {
+  OfficialsTabScreen: (props: unknown) => {
+    mockOfficialsScreen(props);
     const { Text } = require('react-native');
 
     return <Text testID="officials.screen">officials</Text>;
@@ -83,6 +89,9 @@ jest.mock('@/modules/match/upcoming/officials', () => ({
 describe('pre-match standalone route recovery', () => {
   beforeEach(() => {
     mockReplace.mockClear();
+    mockAnalysisScreen.mockClear();
+    mockCompareScreen.mockClear();
+    mockOfficialsScreen.mockClear();
   });
 
   it('keeps the analysis standalone route functional when params are complete', () => {
@@ -91,11 +100,32 @@ describe('pre-match standalone route recovery', () => {
       homeTeamId: '1',
       awayTeamId: '2',
       leagueId: '7',
+      seasonId: '2026',
     });
 
     const { getByTestId } = render(<AnalysisRoute />);
 
     expect(getByTestId('analysis.screen')).toBeTruthy();
+    expect(mockAnalysisScreen).toHaveBeenCalledWith(
+      expect.objectContaining({ leagueId: '7', seasonId: '2026' }),
+    );
+  });
+
+  it('passes season id through the compare standalone route when provided', () => {
+    mockUseLocalSearchParams.mockReturnValue({
+      id: '456',
+      homeTeamId: '1',
+      awayTeamId: '2',
+      leagueId: '7',
+      seasonId: '2026',
+    });
+
+    const { getByTestId } = render(<CompareRoute />);
+
+    expect(getByTestId('compare.screen')).toBeTruthy();
+    expect(mockCompareScreen).toHaveBeenCalledWith(
+      expect.objectContaining({ leagueId: '7', seasonId: '2026' }),
+    );
   });
 
   it('renders a recovery state for analysis direct access without full context', () => {
@@ -111,7 +141,10 @@ describe('pre-match standalone route recovery', () => {
     expect(getByText('Analisi pre-partita non disponibile')).toBeTruthy();
 
     fireEvent.press(getByText('Apri partita'));
-    expect(mockReplace).toHaveBeenCalledWith('/match/123');
+    expect(mockReplace).toHaveBeenCalledWith({
+      pathname: '/match/[id]/compare',
+      params: { id: '123' },
+    });
   });
 
   it('renders a recovery state for compare direct access without full context', () => {
@@ -127,7 +160,10 @@ describe('pre-match standalone route recovery', () => {
     expect(getByText('Confronto pre-partita non disponibile')).toBeTruthy();
 
     fireEvent.press(getByText('Apri partita'));
-    expect(mockReplace).toHaveBeenCalledWith('/match/456');
+    expect(mockReplace).toHaveBeenCalledWith({
+      pathname: '/match/[id]/compare',
+      params: { id: '456' },
+    });
   });
 
   it('keeps the officials standalone route functional when params are complete', () => {
@@ -136,11 +172,17 @@ describe('pre-match standalone route recovery', () => {
       homeTeamId: '1',
       awayTeamId: '2',
       status: 'NS',
+      seasonId: '2026',
     });
 
     const { getByTestId } = render(<OfficialsRoute />);
 
     expect(getByTestId('officials.screen')).toBeTruthy();
+    expect(mockOfficialsScreen).toHaveBeenCalledWith(
+      expect.objectContaining({
+        matchData: expect.objectContaining({ season_id: '2026' }),
+      }),
+    );
   });
 
   it('renders a recovery state for officials direct access without full context', () => {
@@ -155,6 +197,9 @@ describe('pre-match standalone route recovery', () => {
     expect(getByText('Ufficiali pre-partita non disponibili')).toBeTruthy();
 
     fireEvent.press(getByText('Apri partita'));
-    expect(mockReplace).toHaveBeenCalledWith('/match/789');
+    expect(mockReplace).toHaveBeenCalledWith({
+      pathname: '/match/[id]/compare',
+      params: { id: '789' },
+    });
   });
 });

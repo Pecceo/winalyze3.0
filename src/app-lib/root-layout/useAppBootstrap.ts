@@ -1,7 +1,7 @@
 import * as SplashScreen from 'expo-splash-screen';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { bootstrapEnv } from '@/core/config/env';
+import { bootstrapEnv, getRuntimeEnv } from '@/core/config/env';
 import { logger } from '@/core/logger/logger';
 import { initQueryClientPersistence } from '@/core/queryClient';
 import { initSupabaseClient } from '@/core/supabase';
@@ -16,7 +16,11 @@ export function useAppBootstrap() {
   const mountedRef = useRef(true);
 
   useEffect(() => {
-    logger.init({ dsn: process.env.EXPO_PUBLIC_SENTRY_DSN, environment: process.env.NODE_ENV });
+    const runtimeEnv = getRuntimeEnv();
+    logger.init({
+      dsn: runtimeEnv.EXPO_PUBLIC_SENTRY_DSN,
+      environment: runtimeEnv.EXPO_PUBLIC_APP_ENV ?? process.env.NODE_ENV,
+    });
 
     return () => {
       mountedRef.current = false;

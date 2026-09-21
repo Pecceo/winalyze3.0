@@ -1,60 +1,149 @@
 // File: src/modules/homepage/duels/screens/DuelsAdhocScreen.tsx
-// Descrizione: Schermata di confronto ad-hoc (senza fixtureId) dopo il wizard Duels (ex Compare Teams).
-// Responsabilità: Recupero dettagli squadre, orchestrazione Tab Confronta/Analisi riusando i componenti esistenti.
-// Nota: Per ora supporta al meglio il caso stesso campionato; per campionati diversi mostra un avviso e usa i dati disponibili.
+// Descrizione: Schermata duello ad-hoc in stile match upcoming, alimentata dal wizard Duels.
+// Responsabilità: Costruire una partita sintetica e riusare header/tab/screen pre-match.
 
-import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
-import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Button, SegmentedButtons, Surface, TouchableRipple } from 'react-native-paper';
+import React, { useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
+import type { TextStyle, ViewStyle } from 'react-native';
+import { Button, TouchableRipple } from 'react-native-paper';
 import { z } from 'zod';
 
+import type { MatchData, MatchEvents, PenaltyShootout } from '@/app-lib/match/MatchContext';
+import { MatchProvider } from '@/app-lib/match/MatchContext';
+import { MatchHeader } from '@/app-lib/match/MatchHeader';
+import { MatchTabFrame } from '@/app-lib/match/MatchTabFrame';
 import { useHomepagePerfOpen } from '@/modules/homepage/shared/hooks/useHomepagePerfOpen';
+import { PreMatchAnalysisScreen } from '@/modules/match/upcoming/analysis';
+import { CombinedFormationsScreen } from '@/modules/match/upcoming/combined-formations';
+import { PreMatchCompareScreen } from '@/modules/match/upcoming/compare';
+import { OfficialsTabScreen } from '@/modules/match/upcoming/officials';
 import { track } from '@/src/core/analytics';
 import { isMatchPreMatchMarketPickerEnabled } from '@/src/core/flags';
 import { t } from '@/src/core/i18n';
 import { logger } from '@/src/core/logger/logger';
+import { Text as AppText, useAppTheme } from '@/src/core/theme';
 import { MarketFamilyPickerModal } from '@/src/shared/components/MarketFamilyPickerModal';
 import type { MarketFamily } from '@/src/shared/markets/types';
 
-import { COLORS, RADII, SPACING, TYPO } from '../constants';
+import { RADII, SPACING } from '../constants';
 import { DUELS_SCOPE } from '../constants/scope';
-import { DICEBEAR_AVATAR_URL } from '../constants/urls';
 import { hd, registerHomepageDuelsI18n } from '../i18n/register';
+import type { Team } from '../services/schemas';
 import { fetchTeamById } from '../services/teams';
 
-// Lazy-load heavy components to decouple typechecking
-const PreMatchCompareScreenLazy = lazy(() =>
-  import('@/modules/match/upcoming/compare').then((m) => ({ default: m.PreMatchCompareScreen })),
-);
-const PreMatchAnalysisScreenLazy = lazy(() =>
-  import('@/modules/match/upcoming/analysis').then((m) => ({ default: m.PreMatchAnalysisScreen })),
-);
-const OfficialsRoute = lazy(() => import('app/match/upcoming/[id]/officials'));
-
-// Route params validation schema
 const ParamsSchema = z.object({
   homeTeamId: z.string().min(1),
   awayTeamId: z.string().min(1),
   homeLeagueId: z.string().optional(),
   awayLeagueId: z.string().optional(),
+  homeSeasonId: z.string().optional(),
+  awaySeasonId: z.string().optional(),
 });
 
-// Nome e ruolo: DuelsAdhocScreen — schermata di confronto senza fixture ufficiale.
-// Quando viene usata: navigazione post-wizard quando non esiste fixture upcoming/live.
-// Note tecniche: Lazy load di componenti pesanti; gestisce due tab locali.
+type DuelsTab = 'compare' | 'analysis' | 'officials' | 'duels';
+
+type DuelsTabStyles = {
+  tabBar: ViewStyle;
+  tabBarContent: ViewStyle;
+  tabIndicator: ViewStyle;
+  tabIndicatorActive: ViewStyle;
+  tabInner: ViewStyle;
+  tabItem: ViewStyle;
+  tabLabel: TextStyle;
+};
+
+type DuelsScreenStyles = {
+  centered: ViewStyle;
+  content: ViewStyle;
+  error: TextStyle;
+  loadingText: TextStyle;
+  muted: TextStyle;
+  retry: ViewStyle;
+  retryText: TextStyle;
+  root: ViewStyle;
+};
+
+const EMPTY_MATCH_EVENTS: MatchEvents = { away: [], home: [] };
+const EMPTY_PENALTY_SHOOTOUT: PenaltyShootout = { away: [], home: [] };
+
+const TAB_CONFIG: Array<{
+  fallback: string;
+  key: DuelsTab;
+  labelKey: string;
+  testID: string;
+}> = [
+  {
+    fallback: 'Confronta',
+    key: 'compare',
+    labelKey: 'compare.tabs.compare',
+    testID: 'tab.match.compare',
+  },
+  {
+    fallback: 'Analisi',
+    key: 'analysis',
+    labelKey: 'compare.tabs.analysis',
+    testID: 'tab.match.analysis',
+  },
+  {
+    fallback: 'Formazioni',
+    key: 'officials',
+    labelKey: 'compare.tabs.formations',
+    testID: 'tab.match.officials',
+  },
+  {
+    fallback: 'Duelli',
+    key: 'duels',
+    labelKey: 'compare.tabs.duels',
+    testID: 'tab.match.combinedFormations',
+  },
+];
+
+const withAlpha = (hex: string, alpha: number): string => {
+  const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+  if (!m) return hex;
+  const r = parseInt(m[1]!, 16);
+  const g = parseInt(m[2]!, 16);
+  const b = parseInt(m[3]!, 16);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+};
+
+const hashString = (value: string): number => {
+  let hash = 0;
+  for (let i = 0; i < value.length; i += 1) {
+    hash = (hash * 31 + value.charCodeAt(i)) >>> 0;
+  }
+  return hash;
+};
+
+const toNumericId = (value: string | number | null | undefined, fallbackSeed: string): number => {
+  const parsed = Number(value);
+  if (Number.isFinite(parsed)) return parsed;
+  return hashString(fallbackSeed) || 1;
+};
+
+const createSyntheticMatchId = (homeTeamId: string, awayTeamId: string): number => {
+  const hash = hashString(`${homeTeamId}:${awayTeamId}`) || 1;
+  return -Math.min(hash, 2_147_483_647);
+};
+
+const buildFallbackTeam = (id: string): Team => ({
+  id: String(id),
+  logo: null,
+  name: `Team ${id}`,
+  shortCode: null,
+});
 
 export function DuelsAdhocScreen() {
   registerHomepageDuelsI18n();
   const rawParams = useLocalSearchParams();
   const params = rawParams as unknown as Record<string, string | string[] | undefined>;
   const parsed = ParamsSchema.safeParse({
-    homeTeamId:
-      typeof params.homeTeamId === 'string'
-        ? params.homeTeamId
-        : Array.isArray(params.homeTeamId)
-          ? params.homeTeamId[0]
+    awayLeagueId:
+      typeof params.awayLeagueId === 'string'
+        ? params.awayLeagueId
+        : Array.isArray(params.awayLeagueId)
+          ? params.awayLeagueId[0]
           : undefined,
     awayTeamId:
       typeof params.awayTeamId === 'string'
@@ -68,57 +157,64 @@ export function DuelsAdhocScreen() {
         : Array.isArray(params.homeLeagueId)
           ? params.homeLeagueId[0]
           : undefined,
-    awayLeagueId:
-      typeof params.awayLeagueId === 'string'
-        ? params.awayLeagueId
-        : Array.isArray(params.awayLeagueId)
-          ? params.awayLeagueId[0]
+    homeSeasonId:
+      typeof params.homeSeasonId === 'string'
+        ? params.homeSeasonId
+        : Array.isArray(params.homeSeasonId)
+          ? params.homeSeasonId[0]
+          : undefined,
+    homeTeamId:
+      typeof params.homeTeamId === 'string'
+        ? params.homeTeamId
+        : Array.isArray(params.homeTeamId)
+          ? params.homeTeamId[0]
+          : undefined,
+    awaySeasonId:
+      typeof params.awaySeasonId === 'string'
+        ? params.awaySeasonId
+        : Array.isArray(params.awaySeasonId)
+          ? params.awaySeasonId[0]
           : undefined,
   });
 
-  const [activeTab, setActiveTab] = useState<'confronta' | 'analisi'>('confronta');
-  const [homeTeam, setHomeTeam] = useState<{
-    id: string;
-    name: string;
-    logo: string | null;
-  } | null>(null);
-  const [awayTeam, setAwayTeam] = useState<{
-    id: string;
-    name: string;
-    logo: string | null;
-  } | null>(null);
+  const parsedParams = parsed.success ? parsed.data : null;
+  const paramsHomeTeamId = parsedParams?.homeTeamId ?? '';
+  const paramsAwayTeamId = parsedParams?.awayTeamId ?? '';
+  const homeLeagueId = parsedParams?.homeLeagueId ?? '';
+  const awayLeagueId = parsedParams?.awayLeagueId ?? '';
+  const homeSeasonId = parsedParams?.homeSeasonId ?? '';
+  const awaySeasonId = parsedParams?.awaySeasonId ?? '';
+  const leagueIdToUse = homeLeagueId || awayLeagueId || '';
+  const seasonIdToUse = homeSeasonId || awaySeasonId || '';
+  const sameLeague = Boolean(
+    homeLeagueId && awayLeagueId && String(homeLeagueId) === String(awayLeagueId),
+  );
+
+  const [activeTab, setActiveTab] = useState<DuelsTab>('compare');
+  const [homeTeam, setHomeTeam] = useState<Team | null>(null);
+  const [awayTeam, setAwayTeam] = useState<Team | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [marketFamily, setMarketFamily] = useState<MarketFamily | null>(null);
   const pickerEnabled = isMatchPreMatchMarketPickerEnabled();
+  const theme = useAppTheme();
+  const brandBlue = theme.colors.matchBrand ?? theme.colors.info;
+  const styles = useMemo(() => createStyles(theme, brandBlue), [brandBlue, theme]);
 
-  const sameLeague = useMemo(
-    () =>
-      parsed.success &&
-      !!parsed.data.homeLeagueId &&
-      !!parsed.data.awayLeagueId &&
-      String(parsed.data.homeLeagueId) === String(parsed.data.awayLeagueId),
-    [parsed.success, parsed.data],
-  );
-  const leagueIdToUse = useMemo(
-    () => (parsed.success ? String(parsed.data.homeLeagueId ?? '') : ''),
-    [parsed.success, parsed.data],
-  );
-  const paramsHomeTeamId = parsed.success ? String(parsed.data.homeTeamId) : '';
-  const paramsAwayTeamId = parsed.success ? String(parsed.data.awayTeamId) : '';
   const duelsAdhocPerf = useMemo(() => {
     const teamsLoadedCount = Number(Boolean(homeTeam)) + Number(Boolean(awayTeam));
     const status = error ? 'error' : teamsLoadedCount < 2 ? 'empty' : 'success';
 
     return {
       metrics: {
+        activeTab,
         sameLeague,
         screen: 'adhoc',
         teamsLoadedCount,
       },
       status,
-    };
-  }, [awayTeam, error, homeTeam, sameLeague]);
+    } as const;
+  }, [activeTab, awayTeam, error, homeTeam, sameLeague]);
 
   useHomepagePerfOpen({
     analyticsEvent: 'Homepage.DuelsAdhoc.Perf.Open',
@@ -129,28 +225,25 @@ export function DuelsAdhocScreen() {
   });
 
   useEffect(() => {
-    const buildFallbackTeam = (id: string) => ({
-      id: String(id),
-      name: `Team ${id}`,
-      logo: null,
-    });
-
-    async function run(p: { homeTeamId: string; awayTeamId: string }) {
+    async function run(p: { awayTeamId: string; homeTeamId: string }) {
+      const fallbackHome = buildFallbackTeam(p.homeTeamId);
+      const fallbackAway = buildFallbackTeam(p.awayTeamId);
       try {
         setLoading(true);
         setError(null);
-        setHomeTeam(buildFallbackTeam(p.homeTeamId));
-        setAwayTeam(buildFallbackTeam(p.awayTeamId));
-        setLoading(false);
+        setHomeTeam(fallbackHome);
+        setAwayTeam(fallbackAway);
 
-        const [h, a] = await Promise.all([
-          fetchTeamById(String(p.homeTeamId)),
-          fetchTeamById(String(p.awayTeamId)),
+        const [home, away] = await Promise.all([
+          fetchTeamById(p.homeTeamId),
+          fetchTeamById(p.awayTeamId),
         ]);
-        setHomeTeam(h);
-        setAwayTeam(a);
+        setHomeTeam(home ?? fallbackHome);
+        setAwayTeam(away ?? fallbackAway);
       } catch {
         setError(hd('compare.error', 'Si e verificato un errore durante il caricamento dei dati'));
+      } finally {
+        setLoading(false);
       }
     }
 
@@ -159,7 +252,7 @@ export function DuelsAdhocScreen() {
       setLoading(false);
       return;
     }
-    run({ homeTeamId: paramsHomeTeamId, awayTeamId: paramsAwayTeamId });
+    void run({ awayTeamId: paramsAwayTeamId, homeTeamId: paramsHomeTeamId });
   }, [paramsAwayTeamId, paramsHomeTeamId]);
 
   useEffect(() => {
@@ -167,37 +260,103 @@ export function DuelsAdhocScreen() {
       setMarketFamily(null);
       return;
     }
-    if (!pickerEnabled) {
-      setMarketFamily('statistics');
-      return;
-    }
-    setMarketFamily(null);
+    setMarketFamily(pickerEnabled ? null : 'statistics');
   }, [paramsAwayTeamId, paramsHomeTeamId, pickerEnabled]);
 
-  // Effetti (useEffect): tracking ingresso screen
   useEffect(() => {
-    track('Duels.Opened', { screen: 'adhoc' });
-    logger.info(DUELS_SCOPE, 'adhoc:enter', parsed.success ? parsed.data : { invalid: true });
-  }, [parsed.success]);
+    const payload = parsed.success
+      ? {
+          awayLeagueId: awayLeagueId || undefined,
+          awaySeasonId: awaySeasonId || undefined,
+          awayTeamId: paramsAwayTeamId,
+          homeLeagueId: homeLeagueId || undefined,
+          homeSeasonId: homeSeasonId || undefined,
+          homeTeamId: paramsHomeTeamId,
+        }
+      : { invalid: true };
 
-  const handleTabChange = (value: string) => {
-    const next = value === 'analisi' ? 'analisi' : 'confronta';
+    track('Duels.Opened', { screen: 'adhoc' });
+    logger.info(DUELS_SCOPE, 'adhoc:enter', payload);
+  }, [
+    awayLeagueId,
+    awaySeasonId,
+    homeLeagueId,
+    homeSeasonId,
+    paramsAwayTeamId,
+    paramsHomeTeamId,
+    parsed.success,
+  ]);
+
+  const syntheticMatchData = useMemo<MatchData | null>(() => {
+    if (!homeTeam || !awayTeam || !paramsHomeTeamId || !paramsAwayTeamId) return null;
+
+    const syntheticId = createSyntheticMatchId(paramsHomeTeamId, paramsAwayTeamId);
+    const homeTeamNumericId = toNumericId(homeTeam.id, `home:${paramsHomeTeamId}`);
+    const awayTeamNumericId = toNumericId(awayTeam.id, `away:${paramsAwayTeamId}`);
+    const leagueNumericId = toNumericId(
+      leagueIdToUse,
+      `duel:${paramsHomeTeamId}:${paramsAwayTeamId}`,
+    );
+    const seasonNumericId = seasonIdToUse
+      ? toNumericId(seasonIdToUse, `season:${paramsHomeTeamId}:${paramsAwayTeamId}`)
+      : null;
+
+    return {
+      away_team: {
+        id: awayTeamNumericId,
+        logo: awayTeam.logo ?? null,
+        name: awayTeam.name,
+        venue_name: null,
+      },
+      away_team_id: awayTeamNumericId,
+      centerLabel: t('common.vs', 'VS').toUpperCase(),
+      date: new Date().toISOString(),
+      home_team: {
+        id: homeTeamNumericId,
+        logo: homeTeam.logo ?? null,
+        name: homeTeam.name,
+        venue_name: null,
+      },
+      home_team_id: homeTeamNumericId,
+      id: syntheticId,
+      isSynthetic: true,
+      league: {
+        current_season_name: hd('compare.synthetic.season', 'Ad hoc'),
+        id: leagueNumericId,
+        name: hd('compare.synthetic.league', 'Duelli'),
+        season: seasonNumericId,
+        sub_type: null,
+      },
+      league_id: leagueNumericId,
+      name_round: hd('compare.synthetic.round', 'Confronto'),
+      referee: { common_name: 'N/D' },
+      round: hd('compare.synthetic.round', 'Confronto'),
+      score_away: null,
+      score_home: null,
+      season_id: seasonNumericId,
+      status: 'NS',
+    };
+  }, [awayTeam, homeTeam, leagueIdToUse, paramsAwayTeamId, paramsHomeTeamId, seasonIdToUse]);
+
+  const handleTabChange = (next: DuelsTab) => {
     if (next === activeTab) return;
     setActiveTab(next);
-    track('Duels.Adhoc.Launched', { tab: next === 'confronta' ? 'compare' : 'analysis' });
-    logger.info(DUELS_SCOPE, 'adhoc:tab', { tab: next === 'confronta' ? 'compare' : 'analysis' });
+    track('Duels.Adhoc.TabChanged', { tab: next });
+    logger.info(DUELS_SCOPE, 'adhoc:tab', { tab: next });
   };
 
   if (loading) {
     return (
       <View style={styles.centered} testID="screen.home.duelsAdhoc.loading">
-        <ActivityIndicator size="large" color={COLORS.primary} />
-        <Text style={styles.muted}>{hd('compare.loading', 'Caricamento confronto...')}</Text>
+        <ActivityIndicator size="large" color={theme.colors.accent} />
+        <AppText style={styles.loadingText}>
+          {hd('compare.loading', 'Caricamento confronto...')}
+        </AppText>
       </View>
     );
   }
 
-  if (error || !homeTeam || !awayTeam) {
+  if (error || !homeTeam || !awayTeam || !syntheticMatchData) {
     return (
       <View style={styles.centered} testID="screen.home.duelsAdhoc.error">
         <Text style={error ? styles.error : styles.muted}>
@@ -205,8 +364,8 @@ export function DuelsAdhocScreen() {
         </Text>
         <Button
           mode="contained"
-          buttonColor={COLORS.primary}
-          textColor={COLORS.surface}
+          buttonColor={theme.colors.accent}
+          textColor={theme.colors.accentContrast}
           style={styles.retry}
           labelStyle={styles.retryText}
           onPress={() => {
@@ -221,231 +380,265 @@ export function DuelsAdhocScreen() {
   }
 
   return (
-    <View style={styles.safe} testID="screen.home.duelsAdhoc">
-      {/* Header */}
-      <View style={styles.header}>
-        <TouchableRipple
-          onPress={() => {
-            track('Duels.Navigate.Official', { action: 'back' });
-            router.back();
-          }}
-          accessibilityRole="button"
-          accessibilityLabel={hd('compare.back', 'Torna Indietro')}
-          testID="duelsAdhoc.back"
-          style={styles.headerBackButton}
-        >
-          <Text style={styles.headerBack}>{t('common.backSymbol')}</Text>
-        </TouchableRipple>
-        <Text style={styles.headerTitle}>{hd('compare.header.title', 'Confronta Squadre')}</Text>
-        <View style={styles.headerSpacer} />
-      </View>
-
-      <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
-        {/* Team strip */}
-        <Surface style={styles.strip} elevation={1}>
-          <View style={styles.teamCol}>
-            <Image
-              source={{ uri: homeTeam.logo ?? DICEBEAR_AVATAR_URL(homeTeam.name) }}
-              style={styles.logo}
-              contentFit="contain"
-            />
-            <Text style={styles.teamName} numberOfLines={2}>
-              {homeTeam.name}
-            </Text>
-          </View>
-          <View style={styles.vsWrap}>
-            <Text style={styles.vs}>{t('common.vs')}</Text>
-          </View>
-          <View style={styles.teamCol}>
-            <Image
-              source={{ uri: awayTeam.logo ?? DICEBEAR_AVATAR_URL(awayTeam.name) }}
-              style={styles.logo}
-              contentFit="contain"
-            />
-            <Text style={styles.teamName} numberOfLines={2}>
-              {awayTeam.name}
-            </Text>
-          </View>
-        </Surface>
-
-        {/* Cross-league notice */}
-        {!sameLeague && (
-          <Surface style={styles.notice} elevation={1}>
-            <Text style={styles.noticeText}>
-              {hd(
-                'compare.crossLeagueNotice',
-                'Le squadre appartengono a campionati diversi. I valori sono mostrati usando le rispettive basi dati; alcune metriche potrebbero non essere comparabili 1:1.',
-              )}
-            </Text>
-          </Surface>
-        )}
-
-        {/* Tabs */}
-        <SegmentedButtons
-          value={activeTab}
-          onValueChange={handleTabChange}
-          style={styles.tabs}
-          buttons={[
-            {
-              value: 'confronta',
-              label: hd('compare.tabs.compare', 'Confronta'),
-              accessibilityLabel: hd('compare.tabs.compare', 'Confronta'),
-              testID: 'duelsAdhoc.tab.compare',
-            },
-            {
-              value: 'analisi',
-              label: hd('compare.tabs.analysis', 'Analisi'),
-              accessibilityLabel: hd('compare.tabs.analysis', 'Analisi'),
-              testID: 'duelsAdhoc.tab.analysis',
-            },
-          ]}
-        />
-
-        <Suspense
-          fallback={
-            <View style={styles.centered}>
-              <ActivityIndicator size="small" color={COLORS.primary} />
-            </View>
-          }
-        >
-          {/* Panels */}
-          <View style={styles.panel}>
-            {/* Tabs Confronta/Analisi già presenti */}
-            {activeTab === 'confronta' ? (
-              marketFamily ? (
-                <PreMatchCompareScreenLazy
-                  homeTeamId={String(homeTeam.id)}
+    <View style={styles.root} testID="screen.home.duelsAdhoc">
+      <MatchProvider
+        value={{
+          isFinished: false,
+          loading: false,
+          matchData: syntheticMatchData,
+          matchEvents: EMPTY_MATCH_EVENTS,
+          matchId: String(syntheticMatchData.id),
+          penaltyShootout: EMPTY_PENALTY_SHOOTOUT,
+          prematchMarketFamily: marketFamily,
+          setPrematchMarketFamily: setMarketFamily,
+        }}
+      >
+        <MatchHeader />
+        <DuelsTopTabBar activeTab={activeTab} onChange={handleTabChange} />
+        <View style={styles.content} testID="duelsAdhoc.tabContent">
+          {activeTab === 'compare' ? (
+            <MatchTabFrame>
+              {marketFamily ? (
+                <PreMatchCompareScreen
+                  awayTeam={{
+                    logo: awayTeam.logo ?? '',
+                    name: awayTeam.name,
+                  }}
                   awayTeamId={String(awayTeam.id)}
+                  homeTeam={{
+                    logo: homeTeam.logo ?? '',
+                    name: homeTeam.name,
+                  }}
+                  homeTeamId={String(homeTeam.id)}
                   leagueId={leagueIdToUse}
                   marketFamily={marketFamily}
-                  homeTeam={{ name: homeTeam.name, logo: homeTeam.logo ?? '' }}
-                  awayTeam={{ name: awayTeam.name, logo: awayTeam.logo ?? '' }}
+                  seasonId={seasonIdToUse || null}
                 />
               ) : (
-                <View style={styles.centered}>
-                  <Text style={styles.muted}>
-                    {t(
-                      'match.prematch.marketPicker.waitingSelection',
-                      'Seleziona il tipo di mercati per continuare',
-                    )}
-                  </Text>
-                </View>
-              )
-            ) : marketFamily ? (
-              <PreMatchAnalysisScreenLazy
-                homeTeam={{
-                  id: String(homeTeam.id),
-                  name: homeTeam.name,
-                  logo: homeTeam.logo ?? '',
-                }}
-                awayTeam={{
-                  id: String(awayTeam.id),
-                  name: awayTeam.name,
-                  logo: awayTeam.logo ?? '',
-                }}
-                leagueId={leagueIdToUse}
-                marketFamily={marketFamily}
-              />
-            ) : (
-              <View style={styles.centered}>
-                <Text style={styles.muted}>
-                  {t(
-                    'match.prematch.marketPicker.waitingSelection',
-                    'Seleziona il tipo di mercati per continuare',
-                  )}
-                </Text>
-              </View>
-            )}
-
-            {/* Sezione Ufficiali / Prova sempre disponibile */}
-            <View style={styles.formationsBlock}>
-              <View style={styles.formationsHeaderRow}>
-                <Text style={styles.formationsHeaderText}>
-                  {hd('compare.formations.title', 'Formazioni')}
-                </Text>
-              </View>
-              <OfficialsRoute
+                <WaitingMarketSelection />
+              )}
+            </MatchTabFrame>
+          ) : null}
+          {activeTab === 'analysis' ? (
+            <MatchTabFrame>
+              {marketFamily ? (
+                <PreMatchAnalysisScreen
+                  awayTeam={{
+                    id: String(awayTeam.id),
+                    logo: awayTeam.logo ?? '',
+                    name: awayTeam.name,
+                  }}
+                  homeTeam={{
+                    id: String(homeTeam.id),
+                    logo: homeTeam.logo ?? '',
+                    name: homeTeam.name,
+                  }}
+                  awayLeagueId={awayLeagueId || leagueIdToUse}
+                  homeLeagueId={homeLeagueId || leagueIdToUse}
+                  leagueId={leagueIdToUse}
+                  marketFamily={marketFamily}
+                  seasonId={seasonIdToUse || null}
+                />
+              ) : (
+                <WaitingMarketSelection />
+              )}
+            </MatchTabFrame>
+          ) : null}
+          {activeTab === 'officials' ? (
+            <MatchTabFrame>
+              <OfficialsTabScreen
                 matchData={{
-                  id: `adhoc-${homeTeam.id}-${awayTeam.id}`,
-                  home_team_id: homeTeam.id,
-                  away_team_id: awayTeam.id,
-                  status: 'NS',
-                  home_team: { logo: homeTeam.logo ?? null },
                   away_team: { logo: awayTeam.logo ?? null },
+                  away_team_id: awayTeam.id,
+                  date: syntheticMatchData.date,
+                  home_team: { logo: homeTeam.logo ?? null },
+                  home_team_id: homeTeam.id,
+                  id: syntheticMatchData.id,
+                  season_id: syntheticMatchData.season_id ?? null,
+                  status: syntheticMatchData.status,
                 }}
                 teams={{
-                  homeTeamId: homeTeam.id,
+                  awayTeam: { logo: awayTeam.logo ?? null, name: awayTeam.name },
                   awayTeamId: awayTeam.id,
-                  homeTeam: { name: homeTeam.name, logo: homeTeam.logo ?? '' },
-                  awayTeam: { name: awayTeam.name, logo: awayTeam.logo ?? '' },
+                  homeTeam: { logo: homeTeam.logo ?? null, name: homeTeam.name },
+                  homeTeamId: homeTeam.id,
                 }}
               />
-            </View>
-          </View>
-        </Suspense>
-      </ScrollView>
-      <MarketFamilyPickerModal
-        visible={pickerEnabled && marketFamily === null}
-        onSelect={setMarketFamily}
-      />
+            </MatchTabFrame>
+          ) : null}
+          {activeTab === 'duels' ? (
+            <MatchTabFrame>
+              <CombinedFormationsScreen
+                matchData={{
+                  away_team: { logo: awayTeam.logo ?? null },
+                  away_team_id: awayTeam.id,
+                  away_team_logo: awayTeam.logo ?? null,
+                  home_team: { logo: homeTeam.logo ?? null },
+                  home_team_id: homeTeam.id,
+                  home_team_logo: homeTeam.logo ?? null,
+                  id: syntheticMatchData.id,
+                  league_id: syntheticMatchData.league_id,
+                  season_id: syntheticMatchData.season_id ?? null,
+                }}
+              />
+            </MatchTabFrame>
+          ) : null}
+        </View>
+        <MarketFamilyPickerModal
+          visible={pickerEnabled && marketFamily === null}
+          onSelect={setMarketFamily}
+        />
+      </MatchProvider>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  centered: { alignItems: 'center', flex: 1, justifyContent: 'center' },
-  error: { color: COLORS.danger },
-  formationsBlock: { marginTop: SPACING.md },
-  formationsHeaderRow: { flexDirection: 'row' },
-  formationsHeaderText: { color: COLORS.text, fontWeight: '600' },
-  header: {
+function DuelsTopTabBar({
+  activeTab,
+  onChange,
+}: {
+  activeTab: DuelsTab;
+  onChange: (tab: DuelsTab) => void;
+}) {
+  const theme = useAppTheme();
+  const brandBlue = theme.colors.matchBrand ?? theme.colors.info;
+  const inactiveColor = withAlpha(theme.colors.white, 0.6);
+  const styles = useMemo(() => createTabStyles(theme, brandBlue), [brandBlue, theme]);
+
+  return (
+    <ScrollView
+      horizontal
+      bounces={false}
+      showsHorizontalScrollIndicator={false}
+      style={styles.tabBar}
+      contentContainerStyle={styles.tabBarContent}
+      testID="duelsAdhoc.tabs"
+    >
+      {TAB_CONFIG.map((tab) => {
+        const active = activeTab === tab.key;
+        const label = hd(tab.labelKey, tab.fallback);
+        return (
+          <TouchableRipple
+            key={tab.key}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: active }}
+            onPress={() => onChange(tab.key)}
+            style={styles.tabItem}
+            testID={tab.testID}
+          >
+            <View style={styles.tabInner}>
+              <AppText
+                style={[styles.tabLabel, { color: active ? theme.colors.white : inactiveColor }]}
+              >
+                {label}
+              </AppText>
+              <View style={[styles.tabIndicator, active ? styles.tabIndicatorActive : null]} />
+            </View>
+          </TouchableRipple>
+        );
+      })}
+    </ScrollView>
+  );
+}
+
+function WaitingMarketSelection() {
+  const theme = useAppTheme();
+  const styles = useMemo<{ center: ViewStyle; message: TextStyle }>(
+    () => ({
+      center: {
+        alignItems: 'center',
+        flex: 1,
+        justifyContent: 'center',
+        padding: theme.spacing.xl,
+      },
+      message: {
+        color: theme.colors.textPrimary,
+        textAlign: 'center',
+      },
+    }),
+    [theme],
+  );
+
+  return (
+    <View style={styles.center}>
+      <AppText style={styles.message}>
+        {t(
+          'match.prematch.marketPicker.waitingSelection',
+          'Seleziona il tipo di mercati per continuare',
+        )}
+      </AppText>
+    </View>
+  );
+}
+
+const createStyles = (
+  theme: ReturnType<typeof useAppTheme>,
+  brandBlue: string,
+): DuelsScreenStyles => ({
+  centered: {
     alignItems: 'center',
-    backgroundColor: COLORS.surface,
-    flexDirection: 'row',
-    padding: SPACING.md,
+    backgroundColor: theme.colors.background,
+    flex: 1,
+    justifyContent: 'center',
+    padding: theme.spacing.lg,
   },
-  headerBack: { color: COLORS.text, fontSize: 20, fontWeight: 'bold' },
-  headerBackButton: {
-    borderRadius: 16,
-    paddingHorizontal: SPACING.xs,
-    paddingVertical: SPACING.xs,
+  content: {
+    backgroundColor: theme.colors.transparent,
+    flex: 1,
   },
-  headerSpacer: { width: 24 },
-  headerTitle: {
-    color: COLORS.text,
-    fontSize: TYPO.heading,
-    fontWeight: '500',
-    marginLeft: SPACING.md,
-  },
-  logo: { borderRadius: 32, height: 64, width: 64 },
-  muted: { color: COLORS.muted, marginTop: SPACING.sm },
-  notice: {
-    backgroundColor: COLORS.success,
-    borderRadius: RADII.sm,
-    marginHorizontal: SPACING.md,
-    marginTop: SPACING.sm,
-    padding: SPACING.sm,
-  },
-  noticeText: { color: COLORS.surface, fontSize: 12 },
-  panel: { backgroundColor: COLORS.transparent },
+  error: { color: theme.colors.danger, textAlign: 'center' },
+  loadingText: { color: theme.colors.textPrimary, marginTop: theme.spacing.sm },
+  muted: { color: theme.colors.textMuted, textAlign: 'center' },
   retry: {
     alignItems: 'center',
+    backgroundColor: brandBlue,
     borderRadius: RADII.sm,
     marginTop: SPACING.md,
   },
-  retryText: { color: COLORS.surface, textTransform: 'none' },
-  safe: { backgroundColor: COLORS.transparent, flex: 1 },
-  scroll: { flex: 1 },
-  scrollContent: { paddingBottom: SPACING.lg },
-  strip: {
-    backgroundColor: COLORS.surface,
-    flexDirection: 'row',
-    marginBottom: SPACING.sm,
-    padding: SPACING.md,
+  retryText: {
+    color: theme.colors.accentContrast,
+    textTransform: 'none',
   },
-  tabs: { backgroundColor: COLORS.surface, marginBottom: SPACING.sm },
-  teamCol: { alignItems: 'center', flex: 2 },
-  teamName: { color: COLORS.text, fontWeight: '500', marginTop: SPACING.sm, textAlign: 'center' },
-  vs: { color: COLORS.muted, fontSize: 20, fontWeight: 'bold' },
-  vsWrap: { alignItems: 'center', flex: 1, justifyContent: 'center' },
+  root: {
+    backgroundColor: theme.colors.background,
+    flex: 1,
+  },
+});
+
+const createTabStyles = (
+  theme: ReturnType<typeof useAppTheme>,
+  brandBlue: string,
+): DuelsTabStyles => ({
+  tabBar: {
+    backgroundColor: brandBlue,
+    flexGrow: 0,
+  },
+  tabBarContent: {
+    alignItems: 'stretch',
+    flexGrow: 1,
+  },
+  tabIndicator: {
+    backgroundColor: theme.colors.transparent,
+    height: 2,
+    marginTop: theme.spacing.xs,
+    width: '100%',
+  },
+  tabIndicatorActive: {
+    backgroundColor: theme.colors.white,
+  },
+  tabInner: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 48,
+    paddingHorizontal: theme.spacing.md,
+    paddingTop: theme.spacing.sm,
+  },
+  tabItem: {
+    minWidth: 112,
+  },
+  tabLabel: {
+    fontFamily: theme.textVariants.tabLabel.fontFamily,
+    fontSize: theme.textVariants.tabLabel.fontSize,
+    textTransform: 'none',
+  },
 });

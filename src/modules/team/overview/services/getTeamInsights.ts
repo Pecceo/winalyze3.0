@@ -5,7 +5,7 @@
 import { logger } from '@/core/logger/logger';
 import { getSupabaseClient, type SupabaseClientType } from '@/core/supabase';
 import {
-  filterRowsByCompetitionScopeWithFallback,
+  filterRowsByExactTeamCompetitionScope,
   getCompetitionLeagueIds,
   type TeamCompetitionScope,
 } from '@/modules/team/common/competitionScope';
@@ -68,6 +68,9 @@ async function fetchStatsGroup(
   const withScope = (query: StatsQuery): StatsQuery => {
     if (singlePair?.leagueId) {
       query = query.eq('league_id', singlePair.leagueId);
+      if (singlePair.seasonId) {
+        query = query.eq('season_id', singlePair.seasonId);
+      }
     } else if (scopeLeagueIds.length > 0) {
       query = query.in('league_id', scopeLeagueIds);
     }
@@ -78,14 +81,18 @@ async function fetchStatsGroup(
     withScope(fromUntyped(seasonTable).select('*').eq('team_id', teamIdNum)),
     withScope(fromUntyped(`team_last10_${recentGroup}_stats`).select('*').eq('team_id', teamIdNum)),
     withScope(fromUntyped(`team_last5_${recentGroup}_stats`).select('*').eq('team_id', teamIdNum)),
-  ])) as Array<{ data: RawStatsRow[] | null; error: unknown | null }>;
+  ])) as [
+    { data: RawStatsRow[] | null; error: unknown | null },
+    { data: RawStatsRow[] | null; error: unknown | null },
+    { data: RawStatsRow[] | null; error: unknown | null },
+  ];
 
   if (seasonRes.error || last10Res.error || last5Res.error) {
     return { season: null, last10: null, last5: null };
   }
 
   const aggregateRows = (rows: RawStatsRow[] | null | undefined): NumMap | null => {
-    const scopedRows = filterRowsByCompetitionScopeWithFallback(
+    const scopedRows = filterRowsByExactTeamCompetitionScope(
       rows ?? [],
       competitionScope,
       (row) => row,

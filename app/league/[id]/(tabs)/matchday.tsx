@@ -14,6 +14,7 @@ export default function LeagueMatchdayRoute() {
   const league = useLeagueContext();
   const theme = useAppTheme();
   const leagueId = league?.leagueId;
+  const seasonId = league?.leagueData?.season ?? null;
   const normalizedSubType = (league?.leagueData?.subType ?? '').trim().toLowerCase();
   const isDomesticCup = normalizedSubType === 'domestic_cup';
   const styles = StyleSheet.create({
@@ -24,7 +25,7 @@ export default function LeagueMatchdayRoute() {
   return (
     <LeagueTabFrame>
       {leagueId ? (
-        <MatchdayScreen leagueId={leagueId} isDomesticCup={isDomesticCup} />
+        <MatchdayScreen leagueId={leagueId} seasonId={seasonId} isDomesticCup={isDomesticCup} />
       ) : (
         <View style={styles.center}>
           <Text style={styles.message}>Lega non disponibile</Text>

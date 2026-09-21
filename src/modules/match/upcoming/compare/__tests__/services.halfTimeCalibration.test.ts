@@ -1,5 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
+import { getHalfTimeCalibration } from '../services/getHalfTimeCalibration';
 import {
   DEFAULT_FIRST_HALF_SHARE,
   blendHalfTimeShare,
@@ -120,5 +121,50 @@ describe('halfTimeCalibration', () => {
     expect(out.awayShare).toBeLessThan(0.65);
     expect(out.homeValidMatches).toBe(1);
     expect(out.awayValidMatches).toBe(1);
+  });
+
+  it('scopes fetched calibration rows to league and season', async () => {
+    const eqCalls: Array<[string, string | number]> = [];
+    type QueryMock = {
+      or: jest.Mock<QueryMock, [string]>;
+      eq: jest.Mock<QueryMock, [string, string | number]>;
+      order: jest.Mock<QueryMock, [string, { ascending: boolean }]>;
+      limit: jest.Mock<QueryMock, [number]>;
+      abortSignal: jest.Mock<Promise<{ data: never[]; error: null }>, [AbortSignal]>;
+    };
+    const query = {} as QueryMock;
+    query.or = jest.fn((_filter: string) => query);
+    query.eq = jest.fn((column: string, value: string | number) => {
+      eqCalls.push([column, value]);
+      return query;
+    });
+    query.order = jest.fn((_field: string, _options: { ascending: boolean }) => query);
+    query.limit = jest.fn((_count: number) => query);
+    query.abortSignal = jest.fn(async (_signal: AbortSignal) => ({ data: [], error: null }));
+    const client = {
+      from: jest.fn(() => ({
+        select: jest.fn(() => query),
+      })),
+    };
+
+    await getHalfTimeCalibration({
+      homeTeamId: '10',
+      awayTeamId: '20',
+      leagueId: '390',
+      seasonId: 2026,
+      client: client as never,
+    });
+
+    expect(eqCalls).toEqual([
+      ['status', 'FT'],
+      ['league_id', 390],
+      ['season_id', 2026],
+      ['status', 'FT'],
+      ['league_id', 390],
+      ['season_id', 2026],
+      ['league_id', 390],
+      ['status', 'FT'],
+      ['season_id', 2026],
+    ]);
   });
 });

@@ -8,7 +8,7 @@ const nf = (minFrac: number, maxFrac: number) =>
   });
 
 export function formatNumber(value: unknown): string {
-  if (value === null || value === undefined || value === '') return '';
+  if (value === null || value === undefined || value === '') return '—';
   const n = Number(value);
   if (!Number.isFinite(n)) return String(value);
   const hasFraction = Math.abs(n % 1) > 1e-6;
@@ -16,7 +16,7 @@ export function formatNumber(value: unknown): string {
 }
 
 export function formatPercent(value: unknown): string {
-  if (value === null || value === undefined || value === '') return '';
+  if (value === null || value === undefined || value === '') return '—';
   const n = Number(value);
   if (!Number.isFinite(n)) return String(value);
   const hasFraction = Math.abs(n % 1) > 1e-6;

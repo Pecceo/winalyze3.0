@@ -1,36 +1,99 @@
 // File: src/modules/match/completed/formations/components/PlayerStatsModal.tsx
-// Descrizione: Modal semplice per mostrare statistiche giocatore nella partita
-// Responsabilità: Presentazione; nessuna logica di fetch
+// Descrizione: Modal per mostrare le statistiche complete del giocatore nella partita.
+// Responsabilità: Presentazione sezionata; nessuna logica di fetch.
 
-// Import librerie di base
 import { BlurView } from 'expo-blur';
-import { Image } from 'expo-image';
 import React, { useMemo } from 'react';
-import { Modal, Pressable, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { Button } from 'react-native-paper';
 
 import { t } from '@/core/i18n';
 import { useAppTheme } from '@/core/theme';
+import {
+  PLAYER_GOALKEEPER_STAT_FIELDS,
+  PLAYER_STAT_LABEL_FALLBACKS,
+  PLAYER_STAT_LEGACY_KEYS_BY_CANONICAL,
+  PLAYER_STAT_SECTIONS,
+  PLAYER_STAT_SECTION_TITLE_FALLBACKS,
+  shouldHidePlayerMatchStatKey,
+  type PlayerStatFieldConfig,
+  type PlayerStatFieldKey,
+  type PlayerStatSectionKey,
+} from '@/modules/player/common/playerStatsCatalog';
+import { Image } from '@/shared/components/SafeImage';
 
 import { mf } from '../i18n/register';
 
-type StatRecord = Record<string, number | string | null | undefined>;
-
-const statLabels: Record<string, string> = {
-  minutes_played: t('player.statistics.fields.minutes_played', 'Minuti'),
-  rating: t('player.statistics.fields.rating', 'Valutazione'),
-  goals: t('player.statistics.fields.goals', 'Gol'),
-  assist: t('player.statistics.fields.assist', 'Assist'),
-  shots_total: t('player.statistics.fields.shots_total'),
-  shots_on_target: t('player.statistics.fields.shots_on_target'),
-  key_passes: t('player.statistics.fields.key_passes'),
-  tackles: t('player.statistics.fields.tackles'),
-  interceptions: t('player.statistics.fields.interceptions'),
-  saves: t('player.statistics.fields.saves'),
-  passes: t('player.statistics.fields.passes'),
-  accurate_passes: t('player.statistics.fields.accurate_passes'),
-  accurate_passes_percentage: t('player.statistics.fields.accurate_passes_percentage'),
+type StatValue = number | string | boolean | null | undefined;
+type StatRecord = Record<string, StatValue>;
+type StatItem = {
+  config: PlayerStatFieldConfig;
+  value: StatValue;
 };
+type StatSection = {
+  key: PlayerStatSectionKey;
+  items: StatItem[];
+};
+
+const ALL_SECTION_CONFIGS: Array<{ key: PlayerStatSectionKey; items: PlayerStatFieldConfig[] }> = [
+  ...PLAYER_STAT_SECTIONS,
+  { key: 'goalkeeper', items: PLAYER_GOALKEEPER_STAT_FIELDS },
+];
+
+function getStatValue(stats: StatRecord, key: PlayerStatFieldKey): StatValue {
+  const direct = stats[key];
+  if (direct !== undefined) return direct;
+
+  const legacyKeys =
+    (
+      PLAYER_STAT_LEGACY_KEYS_BY_CANONICAL as Partial<Record<PlayerStatFieldKey, readonly string[]>>
+    )[key] ?? [];
+  for (const legacyKey of legacyKeys) {
+    const legacyValue = stats[legacyKey];
+    if (legacyValue !== undefined) return legacyValue;
+  }
+
+  return undefined;
+}
+
+function buildStatSections(stats?: StatRecord | null): StatSection[] {
+  if (!stats) return [];
+
+  return ALL_SECTION_CONFIGS.map((section) => ({
+    key: section.key,
+    items: section.items
+      .map((config) => ({
+        config,
+        value: getStatValue(stats, config.key),
+      }))
+      .filter(({ config, value }) => {
+        if (shouldHidePlayerMatchStatKey(config.key)) return false;
+        return value !== null && value !== undefined;
+      }),
+  })).filter((section) => section.items.length > 0);
+}
+
+function getStatLabel(key: PlayerStatFieldKey) {
+  const fallback = PLAYER_STAT_LABEL_FALLBACKS[key];
+  return mf(`modal.stats.${key}`, t(`player.statistics.fields.${key}`, fallback));
+}
+
+function getSectionTitle(key: PlayerStatSectionKey) {
+  return mf(`modal.sections.${key}`, PLAYER_STAT_SECTION_TITLE_FALLBACKS[key]);
+}
+
+function formatStatValue(config: PlayerStatFieldConfig, value: StatValue) {
+  if (value === null || value === undefined) return '-';
+  if (typeof value === 'boolean')
+    return value ? mf('modal.boolean.yes', 'Sì') : mf('modal.boolean.no', 'No');
+  if (typeof value !== 'number') return String(value);
+
+  if (config.key === 'rating') return value.toFixed(1);
+  if (config.format === 'integer') return Number(value.toFixed(0)).toLocaleString();
+  if (config.format === 'percent') return `${value.toFixed(1)}%`;
+  if (Number.isInteger(value)) return String(value);
+  return value.toFixed(1);
+}
 
 export function PlayerStatsModal({
   visible,
@@ -48,6 +111,7 @@ export function PlayerStatsModal({
   playerImage?: string | null;
 }) {
   const theme = useAppTheme();
+  const sections = useMemo(() => buildStatSections(stats), [stats]);
   const styles = useMemo(
     () =>
       ({
@@ -74,9 +138,9 @@ export function PlayerStatsModal({
           top: 0,
         },
         btnPrimary: {
+          borderColor: theme.colors.success,
           borderRadius: theme.radius.md,
           borderWidth: 1,
-          borderColor: theme.colors.success,
         },
         btnContent: {
           paddingHorizontal: theme.spacing.xs,
@@ -87,13 +151,13 @@ export function PlayerStatsModal({
           fontFamily: theme.textVariants.label.fontFamily,
         },
         card: {
-          backgroundColor: 'rgba(0, 0, 0, 0.6)',
+          backgroundColor: 'rgba(0, 0, 0, 0.72)',
           borderRadius: theme.radius.lg,
           margin: theme.spacing.sm,
-          padding: theme.spacing.sm,
-          width: '70%',
-          height: '46%',
-          maxWidth: 320,
+          maxHeight: '78%',
+          maxWidth: 380,
+          padding: theme.spacing.md,
+          width: '86%',
         },
         closeButton: {
           alignItems: 'center',
@@ -109,12 +173,22 @@ export function PlayerStatsModal({
           fontFamily: theme.textVariants.label.fontFamily,
           fontSize: Math.max(theme.fontSizes.xl ?? theme.fontSizes.md * 2, theme.fontSizes.md * 2),
         },
+        emptyText: {
+          color: theme.colors.textMuted,
+          fontSize: theme.fontSizes.sm,
+          textAlign: 'center',
+        },
         header: {
           alignItems: 'center',
           flexDirection: 'row',
           justifyContent: 'center',
-          marginBottom: theme.spacing.xl,
+          marginBottom: theme.spacing.lg,
           paddingRight: theme.spacing.lg,
+        },
+        headerImage: {
+          borderRadius: theme.radius.pill,
+          height: theme.spacing['3xl'],
+          width: theme.spacing['3xl'],
         },
         headerImageWrap: {
           alignItems: 'center',
@@ -126,14 +200,37 @@ export function PlayerStatsModal({
           overflow: 'hidden',
           width: theme.spacing['3xl'],
         },
-        headerImage: {
-          borderRadius: theme.radius.pill,
-          height: theme.spacing['3xl'],
-          width: theme.spacing['3xl'],
+        scroll: {
+          maxHeight: 430,
         },
-        statKey: { color: theme.colors.textMuted },
-        statRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 },
-        statVal: { color: theme.colors.textPrimary },
+        section: {
+          marginBottom: theme.spacing.sm,
+        },
+        sectionTitle: {
+          color: theme.colors.textMuted,
+          fontFamily: theme.textVariants.label.fontFamily,
+          fontSize: theme.fontSizes.xs,
+          letterSpacing: 0.6,
+          marginBottom: theme.spacing.xs,
+          textTransform: 'uppercase',
+        },
+        statKey: {
+          color: theme.colors.textMuted,
+          flex: 1,
+          fontSize: theme.fontSizes.sm,
+          marginRight: theme.spacing.sm,
+        },
+        statRow: {
+          alignItems: 'center',
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          marginBottom: 6,
+        },
+        statVal: {
+          color: theme.colors.textPrimary,
+          fontFamily: theme.textVariants.label.fontFamily,
+          fontSize: theme.fontSizes.sm,
+        },
         title: {
           color: theme.colors.textPrimary,
           fontFamily: theme.textVariants.label.fontFamily,
@@ -145,13 +242,6 @@ export function PlayerStatsModal({
   );
   if (!visible) return null;
 
-  const formatStatValue = (key: string, value: StatRecord[string]) => {
-    if (key === 'accurate_passes_percentage') {
-      const num = Number(value);
-      if (Number.isFinite(num)) return `${num}%`;
-    }
-    return String(value ?? '-');
-  };
   return (
     <Modal animationType="fade" transparent visible>
       <Pressable
@@ -161,7 +251,6 @@ export function PlayerStatsModal({
         testID="player-stats-modal-backdrop"
       >
         <BlurView intensity={25} tint="dark" style={styles.blur} />
-        {/* Stop propagation: tap sulla card NON chiude */}
         <Pressable style={styles.card} testID="player-stats-modal-card" onPress={() => undefined}>
           <View>
             <View style={styles.header}>
@@ -172,19 +261,33 @@ export function PlayerStatsModal({
               ) : null}
               <Text style={styles.title}>{playerName ?? ''}</Text>
             </View>
-            <Pressable accessibilityRole="button" onPress={onClose} style={styles.closeButton}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={mf('modal.close', 'Chiudi')}
+              onPress={onClose}
+              style={styles.closeButton}
+            >
               <Text style={styles.closeText}>×</Text>
             </Pressable>
-            <View>
-              {stats
-                ? Object.entries(stats).map(([k, v]) => (
-                    <View key={k} style={styles.statRow}>
-                      <Text style={styles.statKey}>{statLabels[k] ?? k}</Text>
-                      <Text style={styles.statVal}>{formatStatValue(k, v)}</Text>
-                    </View>
-                  ))
-                : null}
-            </View>
+            {sections.length > 0 ? (
+              <ScrollView style={styles.scroll} showsVerticalScrollIndicator={false}>
+                {sections.map((section) => (
+                  <View key={section.key} style={styles.section}>
+                    <Text style={styles.sectionTitle}>{getSectionTitle(section.key)}</Text>
+                    {section.items.map(({ config, value }) => (
+                      <View key={config.key} style={styles.statRow}>
+                        <Text style={styles.statKey}>{getStatLabel(config.key)}</Text>
+                        <Text style={styles.statVal}>{formatStatValue(config, value)}</Text>
+                      </View>
+                    ))}
+                  </View>
+                ))}
+              </ScrollView>
+            ) : (
+              <Text style={styles.emptyText}>
+                {mf('modal.emptyStats', 'Nessuna statistica disponibile')}
+              </Text>
+            )}
             <View style={styles.actions}>
               <Button
                 mode="outlined"

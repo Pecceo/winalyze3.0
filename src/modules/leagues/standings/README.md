@@ -3,14 +3,24 @@
 ## 1) Titolo + TL;DR
 
 **Modulo:** `src/modules/leagues/standings`  
-**Scopo:** mostrare la **classifica** di una lega (standings) con **ordinamento**, **toggle di visualizzazione** (compact/full con label localizzate), **stati UI** (loading/error/empty) e **prefetch** dati per la schermata Team (migliora la navigazione).
+**Scopo:** mostrare la **classifica** di una lega in **4 viste tematiche** — Generale, **Casa**,
+**Trasferta** e **Forma** (ultimi cinque esiti reali + punti forma) — con righe trasparenti,
+**zone colorate** a barra laterale + legenda, forma a 5 pallini, ordinamento per colonna e
+**prefetch** Team. La vista Forma mostra soltanto squadra, ultimi cinque e Pt5, senza la posizione
+della Generale.
 
 Cosa offre, in breve:
 
 - Una screen pronta: `StandingsScreen` (export pubblico del modulo).
-- Un hook `useStandings(leagueId)` basato su **TanStack Query** che gestisce fetch, sorting e view mode.
-- Servizi `getStandingsByLeague` con fetch da **Supabase**, validazione runtime con **Zod**, logging e analytics.
-- UI modulare: `StandingsTable`, `StandingsRow`, `ViewModeToggle`, `LoadingState` + stati condivisi (`AppErrorState`, `AppEmptyState` via `QueryState`).
+- Hook `useStandingsViews(leagueId, seasonId)`: compone la classifica ufficiale
+  (`useStandings`) con gli split **derivati dalle fixtures FT** (`fetchSeasonFixtureStats`,
+  compute puro `computeTeamSplits` — validato: i punti derivati coincidono con la classifica
+  ufficiale) e produce righe per la vista attiva con sort per colonna.
+- Servizi `getStandingsByLeague` + `fetchSeasonFixtureStats` con fetch da **Supabase**,
+  validazione runtime con **Zod**, logging e analytics.
+- UI modulare: `StandingsTable` (lista verticale unica, niente scroll orizzontale),
+  `ViewModeToggle` (4 pill), `LoadingState` + stati condivisi (`AppErrorState`,
+  `AppEmptyState` via `QueryState`).
 
 **Quando usarlo**
 
@@ -92,6 +102,7 @@ Note importanti:
 - Se la feature è disabilitata: mostra `FeatureDisabledView` e non tenta il fetch.
 
 Riferimenti:
+
 - `./screens/StandingsScreen.tsx` (props + stati UI + tap row)
 - `@/src/shared/components/FeatureDisabledView` (usato quando feature flag è off)
 
@@ -120,6 +131,7 @@ Requisiti/dipendenze funzionali:
 - Deve esistere un Supabase client inizializzato (`getSupabaseClient()`), altrimenti viene lanciato un errore.
 
 Riferimenti:
+
 - `./hooks/useStandings.ts`
 - `./services/queries.ts`
 
@@ -176,6 +188,7 @@ Componenti principali e responsabilità:
 Stati error/empty sono forniti da `@/shared/ui/states` (`AppErrorState`, `AppEmptyState`) tramite `QueryState` nello screen: non esistono componenti locali `ErrorView`/`EmptyState`.
 
 Riferimenti:
+
 - `./components/StandingsTable.tsx`
 - `./components/StandingsRow.tsx`
 - `./components/ViewModeToggle.tsx`
@@ -241,6 +254,7 @@ Riferimento: `./hooks/useStandings.ts`
 > Nota: nel modulo **non esiste** un file `adapters.ts`; l’adapter è “inline” in `queries.ts`.
 
 Riferimenti:
+
 - `./services/queryKeys.ts`
 - `./services/queries.ts`
 - `./services/schemas.ts`
@@ -262,6 +276,7 @@ Non presente nella struttura fornita del modulo. I tipi “pubblici” sono defi
     - colori definiti dalla UI (theme in `StandingsRow`)
 
 Riferimenti:
+
 - `./utils/formatters.ts`
 - `./utils/formDots.ts`
 
@@ -285,6 +300,7 @@ Riferimento: `./constants/layout.ts`
   - Dizionari di stringhe UI per il modulo.
 
 Riferimenti:
+
 - `./i18n/register.ts`
 - `./i18n/it.json`
 - `./i18n/en.json`
@@ -393,6 +409,7 @@ Riferimento: `./screens/StandingsScreen.tsx`
   - `StandingsScreen` mostra `AppErrorState` (tramite `QueryState`) e collega `onRetry` a `refetch`.
 
 Riferimenti:
+
 - `./services/queries.ts`
 - `./screens/StandingsScreen.tsx`
 
@@ -403,6 +420,7 @@ Riferimenti:
 - Risorse in `./i18n/it.json` e `./i18n/en.json`.
 
 Riferimenti:
+
 - `./screens/StandingsScreen.tsx`
 - `./components/*`
 
@@ -431,6 +449,7 @@ Eventi osservabili dal codice:
 - `Leagues.Standings.ViewMode.Changed`
 
 Riferimenti:
+
 - `./screens/StandingsScreen.tsx`
 - `./hooks/useStandings.ts`
 - `./services/queries.ts`
@@ -486,30 +505,30 @@ Task disponibili nel workspace:
 
 ### File map (file → ruolo)
 
-| File | Ruolo |
-|------|------|
-| `./index.ts` | API pubblica del modulo (barrel export) |
-| `./screens/StandingsScreen.tsx` | Screen principale: gating feature, stati UI, table, prefetch, analytics |
-| `./hooks/useStandings.ts` | Hook: fetch (TanStack Query), sort, view mode, eventi analytics |
-| `./services/queryKeys.ts` | Factory query keys per caching/invalidation |
-| `./services/queries.ts` | Fetch Supabase + validazione Zod + mapping domain + error classification + logging/analytics |
-| `./services/schemas.ts` | Schemi Zod e tipi TS (`Standing`) |
-| `./components/StandingsTable.tsx` | Tabella con header ordinabili e modalità compact/full |
-| `./components/StandingsRow.tsx` | Riga tabella (logo, form dots, memo) |
-| `./components/ViewModeToggle.tsx` | Toggle UI per view mode |
-| `./components/LoadingState.tsx` | Skeleton loading |
-| `@/shared/ui/states` | `AppErrorState`, `AppEmptyState`, `QueryState` usati nello screen |
-| `./utils/formatters.ts` | formatter (`goalDifference`) |
-| `./utils/formDots.ts` | mapping form string → dots colorati |
-| `./constants/layout.ts` | helper layout per colonne/dots/logo/header |
-| `./i18n/register.ts` | Registrazione bundle i18n (it/en) + helper `st(...)` |
-| `./i18n/it.json` | Traduzioni italiane per il modulo |
-| `./i18n/en.json` | Traduzioni inglesi per il modulo |
-| `./__tests__/useStandings.spec.ts` | test hook: sort/view + debounce analytics |
-| `./__tests__/StandingsTable.ui.spec.tsx` | test UI tabella |
-| `./__tests__/StandingsScreen.error.spec.tsx` | test screen: errore + retry |
-| `./__tests__/queries.spec.ts` | test servizio: input invalido e righe scartate |
-| `./__tests__/formDots.spec.ts` | test util: form dots |
+| File                                         | Ruolo                                                                                        |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `./index.ts`                                 | API pubblica del modulo (barrel export)                                                      |
+| `./screens/StandingsScreen.tsx`              | Screen principale: gating feature, stati UI, table, prefetch, analytics                      |
+| `./hooks/useStandings.ts`                    | Hook: fetch (TanStack Query), sort, view mode, eventi analytics                              |
+| `./services/queryKeys.ts`                    | Factory query keys per caching/invalidation                                                  |
+| `./services/queries.ts`                      | Fetch Supabase + validazione Zod + mapping domain + error classification + logging/analytics |
+| `./services/schemas.ts`                      | Schemi Zod e tipi TS (`Standing`)                                                            |
+| `./components/StandingsTable.tsx`            | Tabella con header ordinabili e modalità compact/full                                        |
+| `./components/StandingsRow.tsx`              | Riga tabella (logo, form dots, memo)                                                         |
+| `./components/ViewModeToggle.tsx`            | Toggle UI per view mode                                                                      |
+| `./components/LoadingState.tsx`              | Skeleton loading                                                                             |
+| `@/shared/ui/states`                         | `AppErrorState`, `AppEmptyState`, `QueryState` usati nello screen                            |
+| `./utils/formatters.ts`                      | formatter (`goalDifference`)                                                                 |
+| `./utils/formDots.ts`                        | mapping form string → dots colorati                                                          |
+| `./constants/layout.ts`                      | helper layout per colonne/dots/logo/header                                                   |
+| `./i18n/register.ts`                         | Registrazione bundle i18n (it/en) + helper `st(...)`                                         |
+| `./i18n/it.json`                             | Traduzioni italiane per il modulo                                                            |
+| `./i18n/en.json`                             | Traduzioni inglesi per il modulo                                                             |
+| `./__tests__/useStandings.spec.ts`           | test hook: sort/view + debounce analytics                                                    |
+| `./__tests__/StandingsTable.ui.spec.tsx`     | test UI tabella                                                                              |
+| `./__tests__/StandingsScreen.error.spec.tsx` | test screen: errore + retry                                                                  |
+| `./__tests__/queries.spec.ts`                | test servizio: input invalido e righe scartate                                               |
+| `./__tests__/formDots.spec.ts`               | test util: form dots                                                                         |
 
 ### Assunzioni
 

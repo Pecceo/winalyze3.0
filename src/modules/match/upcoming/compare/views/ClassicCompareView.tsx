@@ -1,4 +1,3 @@
-import { Image } from 'expo-image';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
@@ -10,12 +9,15 @@ import {
   type MatchPerfStatus,
 } from '@/modules/match/performance/useMatchPerfOpen';
 import {
+  DEFAULT_MAX_GOALS_BUCKET,
+  DIXON_COLES_RHO,
   buildPoissonMatrix,
   computeGoalModel,
   toPercent,
   type ClassicMarketOutcome,
   type TeamSide,
 } from '@/modules/match/upcoming/classic';
+import { Image } from '@/shared/components/SafeImage';
 import type {
   ClassicMatchLinePreset,
   ClassicMultigolPreset,
@@ -26,8 +28,13 @@ import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 import { LoadingState } from '../components/LoadingState';
 import { mc } from '../i18n/register';
 import { DEFAULT_FIRST_HALF_SHARE } from '../services/halfTimeCalibration';
-import { useCompareHalfTimeCalibrationQuery, useCompareStatsQuery } from '../services/queries';
+import {
+  useCompareClassicModelQuery,
+  useCompareHalfTimeCalibrationQuery,
+  useCompareStatsQuery,
+} from '../services/queries';
 import { sanitizeTeamStats } from '../types/teamStats';
+import { hasClassicFallbackCoverage, hasServerLambdas } from '../utils/classicDataAvailability';
 
 import { resolveComboRingColor, resolveOutcomeRingColor } from './classic/colors';
 import {
@@ -114,42 +121,74 @@ export function ClassicCompareView(props: ClassicCompareViewProps) {
     homeTeamId: props.homeTeamId,
     awayTeamId: props.awayTeamId,
     leagueId: props.leagueId,
+    seasonId: props.seasonId ?? null,
     enabled: true,
   });
+  // Input extra del modello gol (venue split + lambda server). Non-bloccante.
+  const classicModelQuery = useCompareClassicModelQuery({
+    homeTeamId: props.homeTeamId,
+    awayTeamId: props.awayTeamId,
+    leagueId: props.leagueId,
+    seasonId: props.seasonId ?? null,
+    fixtureId: props.fixtureId ?? null,
+    enabled: true,
+  });
+  const classicInputs = classicModelQuery.data ?? null;
   const calibrationWarnedRef = useRef(false);
 
   const homeStats = useMemo(() => sanitizeTeamStats(statsQuery.data?.homeStats), [statsQuery.data]);
   const awayStats = useMemo(() => sanitizeTeamStats(statsQuery.data?.awayStats), [statsQuery.data]);
 
-  const hasStats = Boolean(homeStats && awayStats);
+  const hasFallbackCoverage = hasClassicFallbackCoverage(homeStats, awayStats);
+  const hasServerCoverage = hasServerLambdas(classicInputs?.serverLambdas);
+  const hasStats = hasFallbackCoverage || hasServerCoverage;
 
   const model = useMemo(() => {
-    if (!homeStats || !awayStats) return null;
+    if (!hasFallbackCoverage && !hasServerCoverage) return null;
 
     const modelOutput = computeGoalModel({
-      homeGoalsFor: homeStats.avg_goals_for,
-      homeGoalsAgainst: homeStats.avg_goals_against,
-      awayGoalsFor: awayStats.avg_goals_for,
-      awayGoalsAgainst: awayStats.avg_goals_against,
+      // Quando il server è coperto, computeGoalModel esce prima del fallback.
+      // Nel fallback questi quattro input sono già garantiti dal gate coverage.
+      homeGoalsFor: homeStats?.avg_goals_for ?? Number.NaN,
+      homeGoalsAgainst: homeStats?.avg_goals_against ?? Number.NaN,
+      awayGoalsFor: awayStats?.avg_goals_for ?? Number.NaN,
+      awayGoalsAgainst: awayStats?.avg_goals_against ?? Number.NaN,
 
       // Extra signal (già presente nel DB e già fetchato in getCompareStats)
-      homeShotsOnTargetFor: homeStats.avg_shots_on_target_for,
-      homeShotsOnTargetAgainst: homeStats.avg_shots_on_target_against,
-      awayShotsOnTargetFor: awayStats.avg_shots_on_target_for,
-      awayShotsOnTargetAgainst: awayStats.avg_shots_on_target_against,
+      homeShotsOnTargetFor: homeStats?.avg_shots_on_target_for ?? undefined,
+      homeShotsOnTargetAgainst: homeStats?.avg_shots_on_target_against ?? undefined,
+      awayShotsOnTargetFor: awayStats?.avg_shots_on_target_for ?? undefined,
+      awayShotsOnTargetAgainst: awayStats?.avg_shots_on_target_against ?? undefined,
 
-      homeShotsFor: homeStats.avg_shots_for,
-      homeShotsAgainst: homeStats.avg_shots_against,
-      awayShotsFor: awayStats.avg_shots_for,
-      awayShotsAgainst: awayStats.avg_shots_against,
+      homeShotsFor: homeStats?.avg_shots_for ?? undefined,
+      homeShotsAgainst: homeStats?.avg_shots_against ?? undefined,
+      awayShotsFor: awayStats?.avg_shots_for ?? undefined,
+      awayShotsAgainst: awayStats?.avg_shots_against ?? undefined,
 
-      matchesPlayedHome: homeStats.matches_played,
-      matchesPlayedAway: awayStats.matches_played,
+      matchesPlayedHome: homeStats?.matches_played ?? undefined,
+      matchesPlayedAway: awayStats?.matches_played ?? undefined,
+
+      // Vantaggio-campo (venue split) — non-bloccante, null se non disponibile.
+      homeVenueGoalsFor: classicInputs?.homeVenue?.goalsFor ?? null,
+      homeVenueGoalsAgainst: classicInputs?.homeVenue?.goalsAgainst ?? null,
+      homeVenueMatches: classicInputs?.homeVenue?.matchesPlayed ?? null,
+      awayVenueGoalsFor: classicInputs?.awayVenue?.goalsFor ?? null,
+      awayVenueGoalsAgainst: classicInputs?.awayVenue?.goalsAgainst ?? null,
+      awayVenueMatches: classicInputs?.awayVenue?.matchesPlayed ?? null,
+
+      // Server-first: lambda calibrati di prediction_ai, se la fixture è coperta.
+      serverLambdaHome: classicInputs?.serverLambdas?.lambdaHome ?? null,
+      serverLambdaAway: classicInputs?.serverLambdas?.lambdaAway ?? null,
     });
 
-    const matrix = buildPoissonMatrix(modelOutput.lambdaHome, modelOutput.lambdaAway).matrix;
+    const matrix = buildPoissonMatrix(
+      modelOutput.lambdaHome,
+      modelOutput.lambdaAway,
+      DEFAULT_MAX_GOALS_BUCKET,
+      DIXON_COLES_RHO,
+    ).matrix;
     return { ...modelOutput, matrix };
-  }, [awayStats, homeStats]);
+  }, [awayStats, classicInputs, hasFallbackCoverage, hasServerCoverage, homeStats]);
 
   useEffect(() => {
     if (!calibrationQuery.error || calibrationWarnedRef.current) return;
@@ -158,9 +197,10 @@ export function ClassicCompareView(props: ClassicCompareViewProps) {
       homeTeamId: props.homeTeamId,
       awayTeamId: props.awayTeamId,
       leagueId: props.leagueId,
+      seasonId: props.seasonId ?? null,
       message: calibrationQuery.error.message,
     });
-  }, [calibrationQuery.error, props.awayTeamId, props.homeTeamId, props.leagueId]);
+  }, [calibrationQuery.error, props.awayTeamId, props.homeTeamId, props.leagueId, props.seasonId]);
 
   const homeFirstHalfShare = calibrationQuery.data?.homeShare ?? DEFAULT_FIRST_HALF_SHARE;
   const awayFirstHalfShare = calibrationQuery.data?.awayShare ?? DEFAULT_FIRST_HALF_SHARE;
@@ -170,6 +210,8 @@ export function ClassicCompareView(props: ClassicCompareViewProps) {
     return buildPoissonMatrix(
       model.lambdaHome * homeFirstHalfShare,
       model.lambdaAway * awayFirstHalfShare,
+      DEFAULT_MAX_GOALS_BUCKET,
+      DIXON_COLES_RHO,
     ).matrix;
   }, [awayFirstHalfShare, homeFirstHalfShare, model]);
 
@@ -177,7 +219,8 @@ export function ClassicCompareView(props: ClassicCompareViewProps) {
     if (!model) return null;
     const lambdaHome2T = Math.max(model.lambdaHome * (1 - homeFirstHalfShare), 0);
     const lambdaAway2T = Math.max(model.lambdaAway * (1 - awayFirstHalfShare), 0);
-    return buildPoissonMatrix(lambdaHome2T, lambdaAway2T).matrix;
+    return buildPoissonMatrix(lambdaHome2T, lambdaAway2T, DEFAULT_MAX_GOALS_BUCKET, DIXON_COLES_RHO)
+      .matrix;
   }, [awayFirstHalfShare, homeFirstHalfShare, model]);
 
   const activeUoMatrix = uoPeriod === 'first_half' ? firstHalfMatrix : (model?.matrix ?? null);
@@ -337,9 +380,9 @@ export function ClassicCompareView(props: ClassicCompareViewProps) {
         : outcomes;
   const perfMetrics = useMemo(
     () => ({
-      awayMatchesPlayed: statsQuery.data?.awayStats.matches_played ?? null,
+      awayMatchesPlayed: statsQuery.data?.awayStats?.matches_played ?? null,
       hasHalfTimeCalibration: Boolean(calibrationQuery.data),
-      homeMatchesPlayed: statsQuery.data?.homeStats.matches_played ?? null,
+      homeMatchesPlayed: statsQuery.data?.homeStats?.matches_played ?? null,
       marketFamily: 'classic',
       marketsCount: MARKET_OPTIONS.length,
       modelReady: Boolean(model),
@@ -351,8 +394,8 @@ export function ClassicCompareView(props: ClassicCompareViewProps) {
       model,
       ringOutcomes.length,
       selectedMarket,
-      statsQuery.data?.awayStats.matches_played,
-      statsQuery.data?.homeStats.matches_played,
+      statsQuery.data?.awayStats?.matches_played,
+      statsQuery.data?.homeStats?.matches_played,
     ],
   );
   const perfStatus: MatchPerfStatus = statsQuery.error
@@ -364,7 +407,7 @@ export function ClassicCompareView(props: ClassicCompareViewProps) {
     analyticsEvent: 'Match.PreMatch.Compare.Perf.Open',
     loading: statsQuery.isLoading || statsQuery.isFetching,
     metrics: perfMetrics,
-    resetKey: `${props.homeTeamId}:${props.awayTeamId}:${props.leagueId}:classic`,
+    resetKey: `${props.homeTeamId}:${props.awayTeamId}:${props.leagueId}:${props.seasonId ?? 'season:unknown'}:classic`,
     scope: 'match.upcoming.compare',
     status: perfStatus,
   });

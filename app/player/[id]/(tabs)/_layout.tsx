@@ -1,5 +1,5 @@
-import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';
 import { withLayoutContext } from 'expo-router';
+import { createMaterialTopTabNavigator } from 'expo-router/js-top-tabs';
 import React from 'react';
 import { StyleSheet, Text } from 'react-native';
 

@@ -120,7 +120,7 @@ describe('DuelsTeamsScreen', () => {
   });
 
   it('renders league step and selects league', () => {
-    const league = { id: '1', name: 'League A', country: 'IT', logo: null };
+    const league = { id: '1', name: 'League A', country: 'IT', logo: null, seasonId: '2026' };
     const flow = makeFlow({
       currentStep: STEP.HomeLeague,
       selectHomeLeague: jest.fn(),
@@ -152,7 +152,7 @@ describe('DuelsTeamsScreen', () => {
     const refresh = jest.fn();
     const flow = makeFlow({
       currentStep: STEP.HomeTeam,
-      homeLeague: { id: '1', name: 'League A', country: 'IT', logo: null },
+      homeLeague: { id: '1', name: 'League A', country: 'IT', logo: null, seasonId: '2026' },
       nextDisabledReason: 'wizard.need.homeTeam',
     });
     mockUseCompareFlow.mockReturnValue(flow);
@@ -199,9 +199,9 @@ describe('DuelsTeamsScreen', () => {
   it('filters away teams, shows disabled reason, and navigates to past step', () => {
     const flow = makeFlow({
       currentStep: STEP.AwayTeam,
-      homeLeague: { id: '1', name: 'League A', country: 'IT', logo: null },
+      homeLeague: { id: '1', name: 'League A', country: 'IT', logo: null, seasonId: '2026' },
       homeTeam: makeTeam('1', 'Home Team'),
-      awayLeague: { id: '2', name: 'League B', country: 'ES', logo: null },
+      awayLeague: { id: '2', name: 'League B', country: 'ES', logo: null, seasonId: '2026' },
       nextDisabledReason: 'wizard.need.awayTeam',
     });
     mockUseCompareFlow.mockReturnValue(flow);
@@ -230,8 +230,8 @@ describe('DuelsTeamsScreen', () => {
     const flow = makeFlow({
       currentStep: STEP.Summary,
       isComplete: true,
-      homeLeague: { id: '1', name: 'League A', country: 'IT', logo: null },
-      awayLeague: { id: '1', name: 'League A', country: 'IT', logo: null },
+      homeLeague: { id: '1', name: 'League A', country: 'IT', logo: null, seasonId: '2026' },
+      awayLeague: { id: '1', name: 'League A', country: 'IT', logo: null, seasonId: '2026' },
       homeTeam: makeTeam('10', 'Home Team'),
       awayTeam: makeTeam('20', 'Away Team'),
     });
@@ -258,8 +258,8 @@ describe('DuelsTeamsScreen', () => {
     const flow = makeFlow({
       currentStep: STEP.Summary,
       isComplete: true,
-      homeLeague: { id: '1', name: 'League A', country: 'IT', logo: null },
-      awayLeague: { id: '1', name: 'League A', country: 'IT', logo: null },
+      homeLeague: { id: '1', name: 'League A', country: 'IT', logo: null, seasonId: '2026' },
+      awayLeague: { id: '1', name: 'League A', country: 'IT', logo: null, seasonId: '2026' },
       homeTeam: makeTeam('10', 'Home Team'),
       awayTeam: makeTeam('20', 'Away Team'),
     });
@@ -281,15 +281,20 @@ describe('DuelsTeamsScreen', () => {
     const { getByTestId } = renderWithTheme(<DuelsTeamsScreen />);
 
     fireEvent.press(getByTestId('duelsTeams.proceed'));
-    await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/match/99'));
+    await waitFor(() =>
+      expect(mockPush).toHaveBeenCalledWith({
+        pathname: '/match',
+        params: { id: '99', target: 'compare' },
+      }),
+    );
   });
 
   it('navigates to adhoc comparison when leagues differ', async () => {
     const flow = makeFlow({
       currentStep: STEP.Summary,
       isComplete: true,
-      homeLeague: { id: '1', name: 'League A', country: 'IT', logo: null },
-      awayLeague: { id: '2', name: 'League B', country: 'ES', logo: null },
+      homeLeague: { id: '1', name: 'League A', country: 'IT', logo: null, seasonId: '2026' },
+      awayLeague: { id: '2', name: 'League B', country: 'ES', logo: null, seasonId: '2026' },
       homeTeam: makeTeam('10', 'Home Team'),
       awayTeam: makeTeam('20', 'Away Team'),
     });
@@ -312,12 +317,15 @@ describe('DuelsTeamsScreen', () => {
     fireEvent.press(getByTestId('duelsTeams.proceed'));
     await waitFor(() =>
       expect(mockPush).toHaveBeenCalledWith({
-        pathname: '/match/comparison',
+        pathname: '/match',
         params: {
-          homeTeamId: '10',
+          awayLeagueId: '2',
+          awaySeasonId: '2026',
           awayTeamId: '20',
           homeLeagueId: '1',
-          awayLeagueId: '2',
+          homeSeasonId: '2026',
+          homeTeamId: '10',
+          target: 'comparison',
         },
       }),
     );

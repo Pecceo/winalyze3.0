@@ -1,0 +1,4 @@
+interface:
+  display_name: 'Route Contracts'
+  short_description: 'Repair non-auth route and deep-link contracts'
+  default_prompt: 'Use $route-contracts to repair a non-auth WinAlyze route-entry contract and verify navigation and direct access.'

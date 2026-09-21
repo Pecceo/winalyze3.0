@@ -23,6 +23,9 @@ const CompetitionOptionSchema = z.object({
   seasonName: NullableTextSchema,
   subType: NullableTextSchema,
   leaguePosition: z.number().nullable().optional(),
+  isCurrentSeason: z.boolean().nullable().optional(),
+  startingAt: NullableTextSchema,
+  endingAt: NullableTextSchema,
 });
 
 const CompetitionOptionsSchema = z.preprocess(
@@ -89,6 +92,35 @@ export const PlayerHeaderReadModelRowsSchema = z.array(
   }),
 );
 
+const LeagueLeaderSchema = z
+  .object({
+    teamId: z.string(),
+    name: NullableTextSchema,
+    logo: NullableTextSchema,
+    points: z.number().nullable().optional(),
+    played: z.number().nullable().optional(),
+  })
+  .nullable();
+
+const LeagueTopScorerSchema = z
+  .object({
+    playerId: z.string(),
+    name: NullableTextSchema,
+    image: NullableTextSchema,
+    goals: z.number().nullable().optional(),
+  })
+  .nullable();
+
+const LeagueProgressSchema = z
+  .object({
+    playedMatches: z.number().nullable().optional(),
+    totalMatches: z.number().nullable().optional(),
+    currentRound: z.number().nullable().optional(),
+    totalRounds: z.number().nullable().optional(),
+    avgGoals: z.number().nullable().optional(),
+  })
+  .nullable();
+
 export const LeagueHeaderLeagueSchema = z.object({
   id: z.string(),
   name: z.string(),
@@ -103,11 +135,29 @@ export const LeagueHeaderLeagueSchema = z.object({
   lastUpdated: NullableTextSchema,
   backgroundColor: NullableTextSchema,
   textColor: NullableTextSchema,
+  teamsCount: z.number().nullable().optional(),
+  leader: LeagueLeaderSchema.optional(),
+  topScorer: LeagueTopScorerSchema.optional(),
+  progress: LeagueProgressSchema.optional(),
 });
+
+export const LeagueSeasonOptionSchema = z.object({
+  id: z.number(),
+  name: z.string(),
+  current: z.boolean().default(false),
+  startingAt: NullableTextSchema,
+  endingAt: NullableTextSchema,
+});
+
+const LeagueSeasonOptionsSchema = z.preprocess(
+  (value) => (value === null || value === undefined ? [] : value),
+  z.array(LeagueSeasonOptionSchema),
+);
 
 export const LeagueHeaderReadModelRowsSchema = z.array(
   z.object({
     league: LeagueHeaderLeagueSchema.nullable(),
+    season_options: LeagueSeasonOptionsSchema,
   }),
 );
 
@@ -141,6 +191,7 @@ export const MatchHeaderMatchSchema = z.object({
   status: z.string(),
   date: z.string().nullable(),
   league_id: z.number().nullable(),
+  season_id: z.number().nullable().optional(),
   home_team_id: z.number().nullable(),
   away_team_id: z.number().nullable(),
   referee_id: z.number().nullable().optional(),

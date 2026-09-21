@@ -1,12 +1,14 @@
 import type { RawEvent } from '../types';
 import {
   EVENT_TYPE,
+  computeRunningScore,
   formatEventMinuteLabel,
   formatMinuteLabel,
   groupEventsByPeriod,
   groupByHalf,
   isHomeTeamEvent,
   isPenaltyShootoutEvent,
+  resolveEventCategory,
   toMinuteNumber,
 } from '../utils/events';
 
@@ -81,5 +83,63 @@ describe('utils/events', () => {
     });
     expect(isHomeTeamEvent(normal, homeId)).toBe(true);
     expect(isHomeTeamEvent(own, homeId)).toBe(false);
+  });
+
+  test('isHomeTeamEvent prefers participant_id over the player current team for credited goals', () => {
+    const homeId = 'H';
+    const event: RawEvent = makeEvent({
+      participant_id: homeId,
+      type: { id: 14, name: 'Goal' },
+      player: { id: 'p1', name: null, display_name: null, team_id: 'OLD' },
+    });
+
+    expect(isHomeTeamEvent(event, homeId)).toBe(true);
+  });
+
+  test('resolveEventCategory maps raw type ids to stable categories', () => {
+    const cat = (id: number) => resolveEventCategory(makeEvent({ type: { id, name: 'x' } }));
+    expect(cat(14)).toBe('goal');
+    expect(cat(16)).toBe('goal');
+    expect(cat(15)).toBe('ownGoal');
+    expect(cat(17)).toBe('penaltyMissed');
+    expect(cat(19)).toBe('yellow');
+    expect(cat(20)).toBe('red');
+    expect(cat(21)).toBe('red');
+    expect(cat(18)).toBe('substitution');
+    expect(cat(10)).toBe('var');
+    expect(cat(9999)).toBe('other');
+  });
+
+  test('computeRunningScore tracks the scoreline at each goal with own-goal flip', () => {
+    const homeId = 'H';
+    const player = (team_id: string) => ({ id: 'p', name: null, display_name: null, team_id });
+    const events: RawEvent[] = [
+      makeEvent({ id: 'a', type: { id: 14, name: 'Goal' }, player: player('H') }),
+      makeEvent({ id: 'b', type: { id: 14, name: 'Goal' }, player: player('A') }),
+      makeEvent({ id: 'c', type: { id: EVENT_TYPE.OWN_GOAL, name: 'Own' }, player: player('A') }),
+      makeEvent({ id: 'd', type: { id: 16, name: 'Penalty' }, player: player('H') }),
+      makeEvent({
+        id: 'd2',
+        participant_id: 'H',
+        type: { id: 14, name: 'Goal' },
+        player: player('OLD'),
+      }),
+      makeEvent({ id: 'e', type: { id: 19, name: 'Yellow' }, player: player('H') }),
+      makeEvent({
+        id: 'f',
+        type: { id: EVENT_TYPE.PENALTY_SHOOTOUT_GOAL, name: 'Shootout' },
+        player: player('H'),
+      }),
+    ];
+
+    const map = computeRunningScore(events, homeId);
+
+    expect(map.get('a')).toEqual({ home: 1, away: 0 });
+    expect(map.get('b')).toEqual({ home: 1, away: 1 });
+    expect(map.get('c')).toEqual({ home: 2, away: 1 });
+    expect(map.get('d')).toEqual({ home: 3, away: 1 });
+    expect(map.get('d2')).toEqual({ home: 4, away: 1 });
+    expect(map.has('e')).toBe(false);
+    expect(map.has('f')).toBe(false);
   });
 });

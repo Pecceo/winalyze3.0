@@ -3,24 +3,28 @@
   "compilerOptions": {
     "skipLibCheck": true,
     "esModuleInterop": true,
-    "baseUrl": ".",
     "paths": {
-      "@/core/*": ["src/core/*"],
-      "@/modules/*": ["src/modules/*"],
-      "@/shared/*": ["src/shared/*"],
-      "@/types/*": ["src/types/*"],
-      "@/src/*": ["src/*"],
-      "@/app/*": ["app/*"]
+      "@/core/*": ["./src/core/*"],
+      "@/modules/*": ["./src/modules/*"],
+      "@/shared/*": ["./src/shared/*"],
+      "@/types/*": ["./src/types/*"],
+      "@/assets/*": ["./assets/*"],
+      "@/src/*": ["./src/*"],
+      "@/app/*": ["./app/*"],
+      "@/app-lib/*": ["./src/app-lib/*"]
     }
   },
   "include": [
     "src/modules/homepage/duels/**/*",
+    "src/app-lib/match/**/*",
+    "src/app-lib/translations.ts",
     "src/core/i18n/**/*",
     "src/modules/homepage/duels/types/stubs/**/*",
     "src/modules/match/upcoming/**/*",
     "src/modules/match/completed/statistics/**/*",
     "src/shared/**/*",
-    "src/core/**/*"
+    "src/core/**/*",
+    "src/types/**/*.d.ts"
   ],
   "exclude": ["src/modules/homepage/duels/__tests__/**", "app/**"]
 }

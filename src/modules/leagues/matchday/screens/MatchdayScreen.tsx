@@ -1,135 +1,105 @@
 // File: src/modules/leagues/matchday/screens/MatchdayScreen.tsx
-// Descrizione: Orchestratore della tab "Giornata" per il dominio leagues.
+// Descrizione: Orchestratore della tab "Giornata": toolbar con frecce + griglia giornate,
+//   lista partite sempre espansa con quote 1X2 mediane sulle future.
 // Responsabilità: Gestire stato UI (round selezionato), invocare hooks di fetch, logging e analytics.
 // Utilizzo: import { MatchdayScreen } from '@/src/modules/leagues/matchday/screens/MatchdayScreen';
 
 // Import librerie di base
 import { router } from 'expo-router';
-import { ChevronDown, Minus, Plus } from 'lucide-react-native';
+import { ChevronLeft, ChevronRight, ChevronsUpDown } from 'lucide-react-native';
 import React, { useEffect, useMemo, useState } from 'react';
-import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import type { TextStyle, ViewStyle } from 'react-native';
-import { TouchableRipple } from 'react-native-paper';
 
 // Import helper/utilità
 import { useAppTheme } from '@/core/theme';
 import { useLeaguePerfOpen } from '@/modules/leagues/utils/useLeaguePerfOpen';
+import { matchEntryHref } from '@/shared/navigation/detailRoutes';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
+import { isFinalStatus } from '@/shared/utils/matchStatus';
 import { track } from '@/src/core/analytics';
 import { isLeaguesMatchdayEnabled } from '@/src/core/flags';
-import { t } from '@/src/core/i18n';
+import { t, useLocale } from '@/src/core/i18n';
 import { formatRoundLabel as formatSharedRoundLabel } from '@/src/shared/utils/roundLabels';
 
 // Import componenti/moduli interni
 import { LoadingState } from '../components/LoadingState';
-import { MatchdayMatches } from '../components/MatchdayMatches';
-import {
-  MATCHDAY_DROPDOWN_MAX_HEIGHT,
-  MATCHDAY_DROPDOWN_TOP,
-  MATCHDAY_DROPDOWN_WIDTH,
-} from '../constants/layout';
-import { useLeagueMatchdayReadModel } from '../hooks/useMatchdayMatches';
+import { MatchdayMatches, isLiveStatus } from '../components/MatchdayMatches';
+import { RoundGridSheet } from '../components/RoundGridSheet';
+import { useLeagueMatchdayReadModel, useMatchdayOdds } from '../hooks/useMatchdayMatches';
 import { md, registerMatchdayI18n } from '../i18n/register';
+import { formatDateRange } from '../utils/format';
 
 export interface MatchdayScreenProps {
   leagueId: string;
+  seasonId?: number | string | null;
   isDomesticCup?: boolean;
 }
 
-export function MatchdayScreen({ leagueId, isDomesticCup = false }: MatchdayScreenProps) {
+export function MatchdayScreen({ leagueId, seasonId, isDomesticCup = false }: MatchdayScreenProps) {
   registerMatchdayI18n();
   const theme = useAppTheme();
+  const locale = useLocale();
   const [selectedRound, setSelectedRound] = useState('');
-  const [showDropdown, setShowDropdown] = useState(false);
+  const [sheetVisible, setSheetVisible] = useState(false);
   const enabled = isLeaguesMatchdayEnabled();
-  const iconSize = Math.round(theme.fontSizes.lg);
+  const arrowSize = Math.round(theme.fontSizes.lg);
 
   const styles = useMemo(() => {
     const next: {
+      arrowButton: ViewStyle;
+      arrowButtonDisabled: ViewStyle;
       container: ViewStyle;
-      dropdown: ViewStyle;
-      dropdownOverlay: ViewStyle;
-      dropdownItem: ViewStyle;
-      dropdownItemText: TextStyle;
-      dropdownItemTextSelected: TextStyle;
-      dropdownScroll: ViewStyle;
-      roundLabelRow: ViewStyle;
-      roundLabelText: TextStyle;
       roundButton: ViewStyle;
+      roundLabelRow: ViewStyle;
+      roundSubtitle: TextStyle;
+      roundTitle: TextStyle;
       scrollContent: ViewStyle;
-      tabButton: ViewStyle;
-      tabButtonDisabled: ViewStyle;
-      tabLabel: TextStyle;
-      tabLabelActive: TextStyle;
       toolbar: ViewStyle;
     } = {
+      arrowButton: {
+        alignItems: 'center',
+        backgroundColor: theme.colors.surface,
+        borderColor: theme.colors.border,
+        borderRadius: theme.radius.pill,
+        borderWidth: 1,
+        height: 36,
+        justifyContent: 'center',
+        width: 36,
+      },
+      arrowButtonDisabled: { opacity: 0.4 },
       container: {
         backgroundColor: theme.colors.transparent,
         flex: 1,
         paddingHorizontal: theme.spacing.lg,
         paddingTop: theme.spacing.sm,
       },
-      dropdown: {
-        backgroundColor: theme.colors.surface,
-        borderColor: theme.colors.border,
-        borderRadius: theme.radius.sm,
-        borderWidth: StyleSheet.hairlineWidth,
-        elevation: 4,
-        left: theme.spacing.lg,
-        maxHeight: MATCHDAY_DROPDOWN_MAX_HEIGHT,
-        position: 'absolute',
-        top: MATCHDAY_DROPDOWN_TOP,
-        width: MATCHDAY_DROPDOWN_WIDTH,
-        zIndex: 10,
-      },
-      dropdownOverlay: {
-        ...StyleSheet.absoluteFillObject,
-        zIndex: 20,
-      },
-      dropdownItem: { paddingHorizontal: theme.spacing.md, paddingVertical: theme.spacing.sm },
-      dropdownItemText: {
-        color: theme.colors.textPrimary,
-        fontFamily: theme.fonts.medium,
-        fontSize: theme.fontSizes.sm,
-      },
-      dropdownItemTextSelected: {
-        color: theme.colors.textPrimary,
-        fontFamily: theme.fonts.bold,
-        fontSize: theme.fontSizes.sm,
-      },
-      dropdownScroll: { maxHeight: MATCHDAY_DROPDOWN_MAX_HEIGHT },
+      roundButton: { alignItems: 'center', flex: 1, minWidth: 0 },
       roundLabelRow: {
         alignItems: 'center',
         flexDirection: 'row',
         gap: theme.spacing.xs,
         justifyContent: 'center',
       },
-      roundLabelText: { flexShrink: 1, textAlign: 'center' },
-      roundButton: {
-        flex: 2,
-        minWidth: MATCHDAY_DROPDOWN_WIDTH,
+      roundSubtitle: {
+        color: theme.colors.textMuted,
+        fontFamily: theme.fonts.medium,
+        fontSize: theme.fontSizes.xs,
+        marginTop: 2,
+      },
+      roundTitle: {
+        color: theme.colors.textPrimary,
+        fontFamily: theme.fonts.bold,
+        fontSize: theme.fontSizes.md,
+        maxWidth: '90%',
+        textAlign: 'center',
       },
       scrollContent: { paddingBottom: theme.spacing['6xl'] },
-      tabButton: {
-        alignItems: 'center',
-        flex: 1,
-        paddingBottom: theme.spacing.xs,
-        paddingTop: theme.spacing.sm,
-      },
-      tabButtonDisabled: { opacity: 0.6 },
-      tabLabel: {
-        color: theme.colors.textSecondary,
-        fontFamily: theme.fonts.semibold,
-        fontSize: theme.fontSizes.sm,
-        letterSpacing: 0.6,
-        textTransform: 'uppercase',
-      },
-      tabLabelActive: { color: theme.colors.textPrimary },
       toolbar: {
         alignItems: 'center',
         flexDirection: 'row',
-        gap: theme.spacing.lg,
-        justifyContent: 'center',
+        gap: theme.spacing.md,
+        justifyContent: 'space-between',
         marginBottom: theme.spacing.md,
         marginTop: theme.spacing.xs,
       },
@@ -142,9 +112,11 @@ export function MatchdayScreen({ leagueId, isDomesticCup = false }: MatchdayScre
   const matchdayQ = useLeagueMatchdayReadModel(leagueId, selectedRound, {
     enabled,
     mode: queryMode,
+    ...(seasonId !== undefined ? { seasonId } : {}),
   });
   const currentRound =
     selectedRound || matchdayQ.data?.selectedRound || matchdayQ.data?.defaultRound || '';
+  const defaultRound = matchdayQ.data?.defaultRound ?? null;
   const rounds = matchdayQ.data?.rounds ?? [];
   const fixtures = matchdayQ.data?.fixtures ?? [];
 
@@ -162,10 +134,41 @@ export function MatchdayScreen({ leagueId, isDomesticCup = false }: MatchdayScre
     return formatSharedRoundLabel(round, { isDomesticCup, translate: md });
   };
 
-  // Lista round da mostrare nel dropdown: mantiene l'ordine naturale.
   const displayedRounds = useMemo(() => {
     return rounds.filter((round): round is string => typeof round === 'string');
   }, [rounds]);
+
+  // Quote 1X2 mediane: solo per le partite non ancora giocate del turno (non bloccante).
+  const upcomingFixtureIds = useMemo(
+    () =>
+      (Array.isArray(fixtures) ? fixtures : [])
+        .filter(
+          (fixture) =>
+            !isFinalStatus((fixture as { status?: string }).status) &&
+            !isLiveStatus((fixture as { status?: string }).status),
+        )
+        .map((fixture) => String((fixture as { id: string | number }).id)),
+    [fixtures],
+  );
+  const oddsQ = useMatchdayOdds(upcomingFixtureIds, { enabled: enabled && !isDomesticCup });
+
+  // Sottotitolo: range date compatto del turno, senza informazioni ridondanti.
+  const roundSubtitle = useMemo(() => {
+    const list = Array.isArray(fixtures) ? (fixtures as Array<{ date?: string }>) : [];
+    if (list.length === 0) return null;
+    const timestamps = list
+      .map((fixture) => new Date(fixture.date ?? '').getTime())
+      .filter((ms) => Number.isFinite(ms))
+      .sort((a, b) => a - b);
+    const firstTimestamp = timestamps[0];
+    const lastTimestamp = timestamps[timestamps.length - 1];
+    if (firstTimestamp === undefined || lastTimestamp === undefined) return null;
+    return formatDateRange(
+      new Date(firstTimestamp).toISOString(),
+      new Date(lastTimestamp).toISOString(),
+      locale,
+    );
+  }, [fixtures, locale]);
 
   const matchdayPerf = useMemo(() => {
     const status = !enabled
@@ -181,10 +184,11 @@ export function MatchdayScreen({ leagueId, isDomesticCup = false }: MatchdayScre
         domesticCup: isDomesticCup,
         fixturesCount: fixtures.length,
         roundsCount: displayedRounds.length,
+        oddsCount: Object.keys(oddsQ.data ?? {}).length,
       },
       status,
     } as const;
-  }, [displayedRounds.length, enabled, fixtures, isDomesticCup, matchdayQ.error]);
+  }, [displayedRounds.length, enabled, fixtures, isDomesticCup, matchdayQ.error, oddsQ.data]);
 
   useLeaguePerfOpen({
     analyticsEvent: 'Leagues.Matchday.Perf.Open',
@@ -194,7 +198,6 @@ export function MatchdayScreen({ leagueId, isDomesticCup = false }: MatchdayScre
     status: matchdayPerf.status,
   });
 
-  // Stato di refreshing: fetching in corso ma non primo loading
   const refreshing = useMemo(() => {
     return Boolean(matchdayQ.isFetching && !matchdayQ.isLoading);
   }, [matchdayQ.isFetching, matchdayQ.isLoading]);
@@ -205,14 +208,14 @@ export function MatchdayScreen({ leagueId, isDomesticCup = false }: MatchdayScre
 
   useEffect(() => {
     if (!isLeaguesMatchdayEnabled()) return;
-    track('Leagues.Matchday.Opened', { leagueId });
-  }, [leagueId]);
+    track('Leagues.Matchday.Opened', { leagueId, seasonId: seasonId ?? null });
+  }, [leagueId, seasonId]);
 
-  // Reset stato locale al cambio lega
+  // Reset stato locale al cambio lega/stagione
   useEffect(() => {
     setSelectedRound('');
-    setShowDropdown(false);
-  }, [leagueId]);
+    setSheetVisible(false);
+  }, [leagueId, seasonId]);
 
   if (!enabled) {
     return (
@@ -241,36 +244,37 @@ export function MatchdayScreen({ leagueId, isDomesticCup = false }: MatchdayScre
           onPress={() => {
             if (prevRound) setSelectedRound(prevRound);
           }}
-          style={[styles.tabButton, !prevRound ? styles.tabButtonDisabled : null]}
+          style={[styles.arrowButton, !prevRound ? styles.arrowButtonDisabled : null]}
         >
-          <Minus
-            size={iconSize}
+          <ChevronLeft
+            size={arrowSize}
             color={prevRound ? theme.colors.textPrimary : theme.colors.textMuted}
           />
         </Pressable>
 
         <Pressable
           accessibilityRole="button"
-          onPress={() => setShowDropdown((s) => !s)}
+          onPress={() => setSheetVisible(true)}
           accessibilityLabel={md('selectRound', 'Seleziona giornata')}
-          accessibilityHint={md(
-            'selectRoundHint',
-            'Apri il menu a tendina per scegliere la giornata',
-          )}
-          accessibilityState={{ expanded: showDropdown }}
+          accessibilityHint={md('selectRoundHint', 'Apri la griglia per scegliere la giornata')}
+          accessibilityState={{ expanded: sheetVisible }}
           testID="matchday.roundSelector"
-          style={[styles.tabButton, styles.roundButton]}
+          style={styles.roundButton}
         >
           <View style={styles.roundLabelRow}>
-            <Text
-              style={[styles.tabLabel, styles.tabLabelActive, styles.roundLabelText]}
-              numberOfLines={1}
-              ellipsizeMode="tail"
-            >
+            <Text style={styles.roundTitle} numberOfLines={1} ellipsizeMode="tail">
               {roundLabel}
             </Text>
-            <ChevronDown size={iconSize} color={theme.colors.textPrimary} />
+            <ChevronsUpDown
+              size={Math.round(theme.fontSizes.sm)}
+              color={theme.colors.textSecondary}
+            />
           </View>
+          {roundSubtitle ? (
+            <Text style={styles.roundSubtitle} numberOfLines={1}>
+              {roundSubtitle}
+            </Text>
+          ) : null}
         </Pressable>
 
         <Pressable
@@ -282,62 +286,29 @@ export function MatchdayScreen({ leagueId, isDomesticCup = false }: MatchdayScre
           onPress={() => {
             if (nextRound) setSelectedRound(nextRound);
           }}
-          style={[styles.tabButton, !nextRound ? styles.tabButtonDisabled : null]}
+          style={[styles.arrowButton, !nextRound ? styles.arrowButtonDisabled : null]}
         >
-          <Plus
-            size={iconSize}
+          <ChevronRight
+            size={arrowSize}
             color={nextRound ? theme.colors.textPrimary : theme.colors.textMuted}
           />
         </Pressable>
       </View>
 
-      {showDropdown && matchdayQ.data && (
-        <View style={styles.dropdownOverlay} pointerEvents="box-none">
-          <Pressable
-            style={StyleSheet.absoluteFill}
-            accessibilityRole="button"
-            accessibilityLabel={t('common.close', 'Chiudi')}
-            testID="matchday.roundOverlay"
-            onPress={() => setShowDropdown(false)}
-          />
-          <View style={styles.dropdown}>
-            <ScrollView
-              style={styles.dropdownScroll}
-              testID="matchday.roundDropdown"
-              accessibilityRole="menu"
-              accessibilityLabel={md('roundMenu', 'Menu delle giornate')}
-            >
-              {displayedRounds.map((round: string) => (
-                <TouchableRipple
-                  key={round}
-                  style={styles.dropdownItem}
-                  onPress={() => {
-                    setSelectedRound(round);
-                    setShowDropdown(false);
-                  }}
-                  accessibilityRole="menuitem"
-                  accessibilityLabel={md('selectRoundItem', 'Seleziona {{round}}', { round })}
-                  accessibilityState={{ selected: currentRound === round }}
-                  testID={`matchday.roundOption.${round}`}
-                >
-                  <Text
-                    style={
-                      currentRound === round
-                        ? styles.dropdownItemTextSelected
-                        : styles.dropdownItemText
-                    }
-                  >
-                    {formatRoundLabel(round)}
-                  </Text>
-                </TouchableRipple>
-              ))}
-            </ScrollView>
-          </View>
-        </View>
-      )}
+      <RoundGridSheet
+        visible={sheetVisible}
+        rounds={displayedRounds}
+        currentRound={currentRound}
+        defaultRound={defaultRound}
+        formatRoundLabel={formatRoundLabel}
+        onSelect={(round) => {
+          setSelectedRound(round);
+          setSheetVisible(false);
+        }}
+        onClose={() => setSheetVisible(false)}
+      />
 
       <ScrollView
-        // Evita che il dropdown venga tagliato
         contentContainerStyle={styles.scrollContent}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
         testID="matchday.scroll"
@@ -380,9 +351,14 @@ export function MatchdayScreen({ leagueId, isDomesticCup = false }: MatchdayScre
             groupByDay={!isDomesticCup}
             highlightCompletedFinalWinner={isDomesticCup}
             showDateBeforeTime={isDomesticCup}
-            onNavigate={(mid) => {
-              track('Leagues.Matchday.Navigate.Match', { leagueId, matchId: mid });
-              router.push(`/match/${mid}`);
+            {...(oddsQ.data ? { oddsMap: oddsQ.data } : {})}
+            onNavigate={(mid, status) => {
+              track('Leagues.Matchday.Navigate.Match', {
+                leagueId,
+                matchId: mid,
+                seasonId: seasonId ?? null,
+              });
+              router.push(matchEntryHref(mid, { status }));
             }}
           />
         </QueryState>

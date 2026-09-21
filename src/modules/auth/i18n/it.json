@@ -118,7 +118,10 @@
   },
   "country": {
     "search": "Cerca paese",
-    "empty": "Nessun risultato"
+    "empty": "Nessun risultato",
+    "loading": "Caricamento paesi...",
+    "loadError": "Non siamo riusciti a caricare i paesi. Controlla la connessione e riprova.",
+    "retry": "Riprova"
   },
   "footer": {
     "terms": "Continuando accetti Termini e Privacy"

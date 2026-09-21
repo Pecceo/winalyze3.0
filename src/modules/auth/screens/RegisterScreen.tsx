@@ -34,6 +34,7 @@ import type { Country } from '../services/countries';
 import { useCountriesQuery } from '../services/countries';
 import { getAuthRedirectUrl } from '../services/redirects';
 import { registerSchema } from '../services/schemas';
+import { openAndroidBirthDatePicker } from '../utils/androidBirthDatePicker';
 import { getDeviceCountryCode } from '../utils/countryPicker';
 import { mapAuthErrorMessage } from '../utils/mapAuthErrorMessage';
 
@@ -290,6 +291,16 @@ export function RegisterScreen(): React.JSX.Element {
               value={form.values.birthDate}
               onPress={() => {
                 form.clearSubmitError();
+                if (Platform.OS === 'android') {
+                  openAndroidBirthDatePicker({
+                    value: selectedBirthDateIso,
+                    onConfirm: (iso) => {
+                      form.setFieldValue('birthDate', formatBirthDate(iso) ?? '');
+                      form.setFieldTouched('birthDate');
+                    },
+                  });
+                  return;
+                }
                 setShowBirthDatePicker(true);
               }}
               error={form.errors.birthDate}
@@ -400,6 +411,11 @@ export function RegisterScreen(): React.JSX.Element {
       <CountryPickerModal
         visible={showCountryPicker}
         countries={countriesQuery.data ?? []}
+        loading={countriesQuery.isPending}
+        hasError={countriesQuery.isError}
+        onRetry={() => {
+          void countriesQuery.refetch();
+        }}
         preferredCountryCode={preferredCountryCode}
         selectedId={selectedCountry?.id ?? null}
         onSelect={(country) => {

@@ -5,5 +5,8 @@
 
 export const standingsKeys = {
   all: ['leagues', 'standings'] as const,
-  league: (leagueId: string) => [...standingsKeys.all, leagueId] as const,
+  league: (leagueId: string, seasonId?: string | number | null) =>
+    [...standingsKeys.all, leagueId, seasonId ?? 'all'] as const,
+  fixtureStats: (leagueId: string, seasonId?: string | number | null) =>
+    [...standingsKeys.all, leagueId, seasonId ?? 'all', 'fixture-stats'] as const,
 };

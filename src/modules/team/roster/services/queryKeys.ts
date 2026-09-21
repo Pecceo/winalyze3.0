@@ -5,7 +5,8 @@
 
 export const rosterKeys = {
   all: ['team', 'roster'] as const,
-  list: (teamId: string) => [...rosterKeys.all, 'list', teamId] as const,
+  list: (teamId: string, scopeKey = 'all:none') =>
+    [...rosterKeys.all, 'list', teamId, scopeKey] as const,
   listByRole: (teamId: string, role?: string) =>
     [...rosterKeys.all, 'listByRole', teamId, role ?? 'ALL'] as const,
 };

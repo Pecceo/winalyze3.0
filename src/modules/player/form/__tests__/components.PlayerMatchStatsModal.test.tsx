@@ -42,6 +42,61 @@ describe('PlayerMatchStatsModal', () => {
     expect(getByText('Gol')).toBeTruthy();
   });
 
+  it('hides expected metrics and extra stats', () => {
+    const { queryByText } = render(
+      <PlayerMatchStatsModal
+        open
+        match={match}
+        loading={false}
+        error={null}
+        data={
+          {
+            rating: 7.23,
+            expected_assists: 0.3,
+            expected_goals: 0.5,
+            expected_goals_on_target: 0.4,
+            expected_goals_prevented: 0.1,
+            extra_stats: { foo: 'bar' },
+            fixture_id: 1,
+            player_id: 9,
+          } as unknown as PlayerStatsMatchRow
+        }
+        onClose={jest.fn()}
+      />,
+    );
+
+    expect(queryByText(/Expected/i)).toBeNull();
+    expect(queryByText(/Extra Stats/i)).toBeNull();
+  });
+
+  it('renders known stat labels from the module dictionary', () => {
+    const { getByText } = render(
+      <PlayerMatchStatsModal
+        open
+        match={match}
+        loading={false}
+        error={null}
+        data={
+          {
+            clearances: 3,
+            shots_blocked_defensive: 2,
+            touches: 41,
+            captain: true,
+            fixture_id: 1,
+            player_id: 9,
+          } as PlayerStatsMatchRow
+        }
+        onClose={jest.fn()}
+      />,
+    );
+
+    expect(getByText('Respinte')).toBeTruthy();
+    expect(getByText('Tiri bloccati difensivi')).toBeTruthy();
+    expect(getByText('Tocchi')).toBeTruthy();
+    expect(getByText('Capitano')).toBeTruthy();
+    expect(getByText('Sì')).toBeTruthy();
+  });
+
   it('formats custom stats with humanized labels', () => {
     const { getByText } = render(
       <PlayerMatchStatsModal

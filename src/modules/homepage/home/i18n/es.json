@@ -1,6 +1,11 @@
 {
   "loading": "Cargando ligas...",
   "reload": "Recargar",
+  "summary": {
+    "leagues": "Ligas",
+    "countries": "Países",
+    "favorites": "Favoritos"
+  },
   "empty": {
     "title": "No hay ligas disponibles"
   },

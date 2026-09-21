@@ -84,8 +84,8 @@ function toPositiveInteger(value: unknown) {
 
 function buildTeamOverviewRpcArgs(params: {
   teamId: number;
-  competitionScope?: TeamCompetitionScope;
-  recentMatchLimit?: number;
+  competitionScope?: TeamCompetitionScope | undefined;
+  recentMatchLimit?: number | undefined;
 }) {
   const { teamId, competitionScope, recentMatchLimit = DEFAULT_RECENT_MATCH_LIMIT } = params;
   const singlePair = competitionScope?.mode === 'single' ? competitionScope.pairs[0] : null;
@@ -93,14 +93,30 @@ function buildTeamOverviewRpcArgs(params: {
     (value) => Number.isInteger(value) && value > 0,
   );
 
-  return {
+  const pLeagueIds =
+    competitionScope?.mode === 'all' && leagueIds.length > 0 ? leagueIds : undefined;
+  const pSingleLeagueId = toPositiveInteger(singlePair?.leagueId);
+  const pSingleSeasonId = toPositiveInteger(singlePair?.seasonId);
+
+  // Sotto exactOptionalPropertyTypes le chiavi opzionali vanno omesse, non impostate a undefined.
+  const args: {
+    p_team_id: number;
+    p_scope_mode: string;
+    p_recent_match_limit: number;
+    p_league_ids?: number[];
+    p_single_league_id?: number;
+    p_single_season_id?: number;
+  } = {
     p_team_id: teamId,
     p_scope_mode: competitionScope?.mode ?? 'all',
-    p_league_ids: competitionScope?.mode === 'all' && leagueIds.length > 0 ? leagueIds : null,
-    p_single_league_id: toPositiveInteger(singlePair?.leagueId) ?? null,
-    p_single_season_id: toPositiveInteger(singlePair?.seasonId) ?? null,
     p_recent_match_limit: toPositiveInteger(recentMatchLimit) ?? DEFAULT_RECENT_MATCH_LIMIT,
   };
+
+  if (pLeagueIds !== undefined) args.p_league_ids = pLeagueIds;
+  if (typeof pSingleLeagueId === 'number') args.p_single_league_id = pSingleLeagueId;
+  if (typeof pSingleSeasonId === 'number') args.p_single_season_id = pSingleSeasonId;
+
+  return args;
 }
 
 function mapPerformanceHighlights(
@@ -203,9 +219,9 @@ function mapInsights(facts: TeamOverviewInsightFactRpcItem[], teamName?: string)
 
 async function fetchTeamOverviewData(params: {
   teamId: number;
-  competitionScope?: TeamCompetitionScope;
-  recentMatchLimit?: number;
-  signal?: AbortSignal;
+  competitionScope?: TeamCompetitionScope | undefined;
+  recentMatchLimit?: number | undefined;
+  signal?: AbortSignal | undefined;
   client: SupabaseClientType;
 }) {
   const { teamId, competitionScope, recentMatchLimit, signal, client } = params;
@@ -241,11 +257,11 @@ async function fetchTeamOverviewData(params: {
 
 export async function getTeamOverview(params: {
   teamId: string | number;
-  teamName?: string;
-  competitionScope?: TeamCompetitionScope;
-  recentMatchLimit?: number;
-  signal?: AbortSignal;
-  client?: SupabaseClientType;
+  teamName?: string | undefined;
+  competitionScope?: TeamCompetitionScope | undefined;
+  recentMatchLimit?: number | undefined;
+  signal?: AbortSignal | undefined;
+  client?: SupabaseClientType | undefined;
 }): Promise<TeamOverviewData> {
   const {
     teamId,

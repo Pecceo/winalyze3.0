@@ -1,20 +1,24 @@
 // File: src/modules/player/synopsis/components/PositionRatingsField.tsx
-// Descrizione: Card che rappresenta il campo da calcio verticale con i marker per posizioni giocate, media voto e conteggio match.
-// Responsabilità: Render del campo, mapping row/col su coordinate verticali, legenda.
+// Descrizione: Campo verticale con i marker delle posizioni giocate (voto medio + gare) e posizione più giocata.
+// Responsabilità: Render del campo, mapping row/col su coordinate verticali e highlight.
 // Utilizzo: Componente della screen PlayerSynopsisTabScreen.
 
+import { LinearGradient } from 'expo-linear-gradient';
+import { Target } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
-import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { t } from '@/core/i18n';
 import { useAppTheme } from '@/core/theme';
 
 import type { PositionMatchSummary } from '../hooks/usePositionRatings';
 import { psy } from '../i18n/register';
+import { withAlpha } from '../utils/color';
 import { getRatingColor, type RatingPalette } from '../utils/field';
 
 import { PositionRoleMatchesModal } from './PositionRoleMatchesModal';
+import { SynopsisCard } from './SynopsisCard';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
@@ -71,14 +75,23 @@ export function PositionRatingsField({
   const markers = useMemo(() => buildMarkers(positions, ratingPalette), [positions, ratingPalette]);
   const selectedPosition = selectedMarkerKey ? (positions[selectedMarkerKey] ?? null) : null;
   const positionsCount = Object.keys(positions).length;
-  const markerSize = Math.round(theme.spacing['3xl']);
-  const borderWidth = StyleSheet.hairlineWidth;
-  const lineOpacity = 0.35;
+  const mostPlayedKey = useMemo(() => {
+    if (markers.length < 2) return null;
+    return (
+      markers.reduce<Marker | null>(
+        (best, marker) => (best === null || marker.count > best.count ? marker : best),
+        null,
+      )?.key ?? null
+    );
+  }, [markers]);
+  const markerSize = Math.round(theme.spacing['3xl'] * 1.4);
+  const lineOpacity = 0.32;
   const styles = StyleSheet.create({
     attackLabel: {
       color: theme.colors.textSecondary,
+      fontFamily: theme.fonts.semibold,
       fontSize: theme.fontSizes.xs,
-      letterSpacing: 1.2,
+      letterSpacing: 1.4,
       marginBottom: theme.spacing.sm,
       textAlign: 'center',
     },
@@ -97,8 +110,9 @@ export function PositionRatingsField({
     },
     defenseLabel: {
       color: theme.colors.textSecondary,
+      fontFamily: theme.fonts.semibold,
       fontSize: theme.fontSizes.xs,
-      letterSpacing: 1.2,
+      letterSpacing: 1.4,
       marginTop: theme.spacing.sm,
       textAlign: 'center',
     },
@@ -106,7 +120,9 @@ export function PositionRatingsField({
       alignSelf: 'center',
       aspectRatio: 2 / 3,
       backgroundColor: theme.colors.surfaceAlt,
+      borderColor: withAlpha(theme.colors.success, 0.25),
       borderRadius: theme.radius.md,
+      borderWidth: StyleSheet.hairlineWidth,
       maxWidth: 340,
       minHeight: 260,
       overflow: 'hidden',
@@ -165,7 +181,20 @@ export function PositionRatingsField({
       position: 'absolute',
       width: markerSize,
     },
-    markerText: { color: theme.colors.white, fontSize: theme.fontSizes.xs, fontWeight: '700' },
+    markerCount: {
+      color: withAlpha(theme.colors.white, 0.85),
+      fontSize: Math.max(9, theme.fontSizes.xs - 3),
+      marginTop: -1,
+    },
+    markerPrimary: {
+      borderColor: theme.colors.white,
+      borderWidth: 2,
+    },
+    markerText: {
+      color: theme.colors.white,
+      fontFamily: theme.fonts.bold,
+      fontSize: theme.fontSizes.sm,
+    },
     midLine: {
       backgroundColor: theme.colors.white,
       height: 2,
@@ -210,27 +239,41 @@ export function PositionRatingsField({
       right: 0,
       top: 0,
     },
-    wrapper: {
-      backgroundColor: theme.colors.transparent,
-      borderColor: theme.colors.border,
-      borderRadius: theme.radius.md,
-      borderWidth,
-      marginBottom: theme.spacing.xl,
-      padding: theme.spacing.lg,
+    stripe: {
+      height: `${100 / 6}%`,
+      left: 0,
+      position: 'absolute',
+      right: 0,
     },
   });
 
   return (
-    <Animated.View style={styles.wrapper} entering={FadeIn.duration(180)}>
+    <SynopsisCard icon={Target} title={psy('positions.title', 'Rating per posizione')}>
       <Text style={styles.attackLabel}>{psy('positions.attack', 'ATTACCO')}</Text>
       <Animated.View testID="field-grid" style={styles.field} entering={FadeInDown.duration(220)}>
+        {/* Turf tint + stripes */}
+        <LinearGradient
+          colors={[withAlpha(theme.colors.success, 0.16), withAlpha(theme.colors.success, 0.03)]}
+          style={StyleSheet.absoluteFill}
+          pointerEvents="none"
+        />
+        {[0, 2, 4].map((band) => (
+          <View
+            key={band}
+            pointerEvents="none"
+            style={[
+              styles.stripe,
+              {
+                top: `${band * (100 / 6)}%`,
+                backgroundColor: withAlpha(theme.colors.white, 0.025),
+              },
+            ]}
+          />
+        ))}
         {/* Pitch background */}
         <View style={styles.pitch}>
-          {/* Mid line */}
           <View style={styles.midLine} />
-          {/* Center circle */}
           <View style={styles.centerCircle} />
-          {/* Penalty boxes */}
           <View style={styles.penaltyTop} />
           <View style={styles.goalAreaTop} />
           <View style={styles.penaltyBottom} />
@@ -251,6 +294,7 @@ export function PositionRatingsField({
             onPress={() => setSelectedMarkerKey(marker.key)}
             style={[
               styles.marker,
+              marker.key === mostPlayedKey ? styles.markerPrimary : null,
               {
                 backgroundColor: marker.bg,
                 left: `${marker.x * 100}%`,
@@ -262,10 +306,18 @@ export function PositionRatingsField({
             entering={FadeInDown.duration(220)}
           >
             <Text style={styles.markerText}>{formatNumber(marker.avg, 1)}</Text>
+            {marker.count > 0 ? (
+              <Text style={styles.markerCount}>
+                {marker.count === 1
+                  ? psy('positions.gamesOne', '{{count}} gara', { count: marker.count })
+                  : psy('positions.games', '{{count}} gare', { count: marker.count })}
+              </Text>
+            ) : null}
           </AnimatedPressable>
         ))}
       </Animated.View>
       <Text style={styles.defenseLabel}>{psy('positions.defense', 'DIFESA')}</Text>
+
       {error ? (
         <View style={styles.footerRow}>
           <Text style={styles.footerError}>
@@ -289,7 +341,7 @@ export function PositionRatingsField({
         position={selectedPosition}
         onClose={() => setSelectedMarkerKey(null)}
       />
-    </Animated.View>
+    </SynopsisCard>
   );
 }
 function formatNumber(num: number | null | undefined, fractionDigits = 2) {

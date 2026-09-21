@@ -70,6 +70,7 @@ describe('IdealFormationsTabScreen', () => {
           { id: 11, name: 'DF1', number: 3, photo: null, row: 2, col: 1, team_id: 1 },
         ],
         formation: '1',
+        sampleMatches: 3,
       },
       isLoading: false,
       isError: false,
@@ -83,6 +84,29 @@ describe('IdealFormationsTabScreen', () => {
     expect(screen.getByText(/Formazione Ideale/i)).toBeTruthy();
     expect(screen.getByText(/GK/i)).toBeTruthy();
     expect(screen.getByText(/DF1/i)).toBeTruthy();
+    expect(screen.queryByText('POR')).toBeNull();
+    expect(screen.queryByText('DIF')).toBeNull();
+  });
+
+  test('gates an otherwise populated formation below three final fixtures', () => {
+    (useIdealFormation as unknown as jest.Mock).mockReturnValue({
+      data: {
+        players: [{ id: 10, name: 'GK', number: 1, photo: null, row: 1, col: 1, team_id: 1 }],
+        formation: '1',
+        sampleMatches: 2,
+      },
+      isLoading: false,
+      isError: false,
+      refetch: jest.fn(),
+    });
+    render(
+      <ThemeProvider theme={baseTheme}>
+        <IdealFormationsTabScreen teamId={1} />
+      </ThemeProvider>,
+    );
+
+    expect(screen.getByText(/almeno 3 partite giocate/i)).toBeTruthy();
+    expect(screen.queryByText('GK')).toBeNull();
   });
 
   test('shows empty when feature flag disabled', () => {

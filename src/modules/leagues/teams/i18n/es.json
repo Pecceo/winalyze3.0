@@ -1,5 +1,18 @@
 {
   "disabled": "Función temporalmente deshabilitada",
   "loading": "Cargando equipos...",
-  "empty": "No se encontraron equipos"
+  "empty": "No se encontraron equipos",
+  "retry": "Reintentar",
+  "sort": {
+    "position": "Clasificación",
+    "alpha": "A–Z",
+    "form": "Forma"
+  },
+  "card": {
+    "position": "{{position}}° en la tabla",
+    "points": "{{points}} pts",
+    "next": "Próximo:",
+    "nextHome": "en casa vs {{opponent}}",
+    "nextAway": "fuera vs {{opponent}}"
+  }
 }

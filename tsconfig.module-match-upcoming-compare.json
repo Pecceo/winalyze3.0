@@ -4,8 +4,7 @@
     "skipLibCheck": true,
     "esModuleInterop": true,
     "noUncheckedIndexedAccess": true,
-    "exactOptionalPropertyTypes": true,
-    "baseUrl": "."
+    "exactOptionalPropertyTypes": true
   },
   "include": [
     "src/modules/match/upcoming/compare/**/*",
@@ -13,6 +12,7 @@
     "src/core/analytics/**/*",
     "src/core/flags/**/*",
     "src/core/i18n/**/*",
-    "src/shared/**/*"
+    "src/shared/**/*",
+    "src/types/assets.d.ts"
   ]
 }

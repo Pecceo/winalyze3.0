@@ -1,0 +1,53 @@
+import { getCompareV2Payload } from '../services/compareV2';
+import { compareV2PayloadFixture } from '../services/compareV2.fixture';
+
+const rpcClient = (response: { data: unknown; error: { message: string } | null }) => ({
+  rpc: jest.fn(() => Promise.resolve(response)),
+});
+
+describe('getCompareV2Payload', () => {
+  it('returns the validated app-safe payload without client probability transforms', async () => {
+    const client = rpcClient({ data: [compareV2PayloadFixture], error: null });
+
+    const result = await getCompareV2Payload({ fixtureId: '123', client: client as never });
+
+    expect(client.rpc).toHaveBeenCalledWith('get_compare_v2_fixture_payload', {
+      p_fixture_id: 123,
+    });
+    expect(result?.markets.btts.yes_percent).toBe(60);
+    expect(result?.markets.possession.expected_home_percent).toBe(55);
+    expect(result?.markets.tackles.expected_total).toBe(22);
+  });
+
+  it('returns unavailable for no certified emission', async () => {
+    const client = rpcClient({ data: [], error: null });
+    await expect(
+      getCompareV2Payload({ fixtureId: 123, client: client as never }),
+    ).resolves.toBeNull();
+  });
+
+  it('does not query for an invalid fixture id', async () => {
+    const client = rpcClient({ data: [], error: null });
+    await expect(
+      getCompareV2Payload({ fixtureId: 'not-an-id', client: client as never }),
+    ).resolves.toBeNull();
+    expect(client.rpc).not.toHaveBeenCalled();
+  });
+
+  it('fails closed for an invalid probability payload', async () => {
+    const invalid = structuredClone(compareV2PayloadFixture);
+    invalid.markets.btts.yes_percent = 101;
+    const client = rpcClient({ data: [invalid], error: null });
+
+    await expect(
+      getCompareV2Payload({ fixtureId: 123, client: client as never }),
+    ).rejects.toThrow();
+  });
+
+  it('surfaces the RPC error without falling back to the legacy engine', async () => {
+    const client = rpcClient({ data: null, error: { message: 'permission denied' } });
+    await expect(getCompareV2Payload({ fixtureId: 123, client: client as never })).rejects.toThrow(
+      'permission denied',
+    );
+  });
+});

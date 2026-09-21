@@ -1,11 +1,14 @@
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import React from 'react';
+import { Platform } from 'react-native';
 
 import { RegisterScreen } from '../screens/RegisterScreen';
 
 const mockPush = jest.fn();
 const mockReplace = jest.fn();
 const mockSignUp = jest.fn();
+const mockOpenAndroidBirthDatePicker = jest.fn();
+const originalPlatformOs = Platform.OS;
 
 jest.mock('expo-router', () => ({
   useRouter: () => ({
@@ -30,7 +33,11 @@ jest.mock('../services/countries', () => ({
 }));
 
 jest.mock('../services/redirects', () => ({
-  getAuthRedirectUrl: () => 'winalyze://auth/confirm',
+  getAuthRedirectUrl: () => 'https://winalyze.it/auth/confirm',
+}));
+
+jest.mock('../utils/androidBirthDatePicker', () => ({
+  openAndroidBirthDatePicker: (options: unknown) => mockOpenAndroidBirthDatePicker(options),
 }));
 
 jest.mock('../components/BirthDatePickerDialog', () => ({
@@ -64,6 +71,33 @@ describe('RegisterScreen', () => {
     mockReplace.mockReset();
     mockSignUp.mockReset();
     mockSignUp.mockResolvedValue({ session: false });
+  });
+
+  afterEach(() => {
+    Object.defineProperty(Platform, 'OS', {
+      configurable: true,
+      value: originalPlatformOs,
+    });
+  });
+
+  it('uses the native Android picker and commits the selected date immediately', () => {
+    Object.defineProperty(Platform, 'OS', {
+      configurable: true,
+      value: 'android',
+    });
+    mockOpenAndroidBirthDatePicker.mockImplementationOnce(
+      ({ onConfirm }: { onConfirm: (iso: string) => void }) => {
+        onConfirm('1990-02-01');
+      },
+    );
+
+    const { getByLabelText, getByText, queryByLabelText } = render(<RegisterScreen />);
+
+    fireEvent.press(getByLabelText('Data di nascita'));
+
+    expect(mockOpenAndroidBirthDatePicker).toHaveBeenCalledTimes(1);
+    expect(getByText('01-02-1990')).toBeTruthy();
+    expect(queryByLabelText('Conferma data')).toBeNull();
   });
 
   it('blocks signup until consent is accepted, links legal routes, and records consent metadata', async () => {
@@ -105,7 +139,7 @@ describe('RegisterScreen', () => {
 
     expect(email).toBe('user@example.com');
     expect(password).toBe('Password123');
-    expect(redirectTo).toBe('winalyze://auth/confirm');
+    expect(redirectTo).toBe('https://winalyze.it/auth/confirm');
     expect(meta).toMatchObject({
       birth_date: '1990-02-01',
       country_id: 1,

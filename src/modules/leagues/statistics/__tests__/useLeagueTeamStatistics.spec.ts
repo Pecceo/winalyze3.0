@@ -39,6 +39,7 @@ function makeStanding(teamId: string, name: string, goalsFor: number, goalsAgain
     goals_against: goalsAgainst,
     form: null,
     goalDifference: goalsFor - goalsAgainst,
+    season_id: '2026',
     team: { id: teamId, name, logo: `${name}-logo` },
   };
 }
@@ -47,6 +48,7 @@ function makePerformanceTeam(teamId: string, name: string, overrides: Record<str
   return {
     team_id: teamId,
     league_id: 'L1',
+    season_id: '2026',
     avg_possession: 0,
     avg_shots_for: 0,
     avg_shots_against: 0,
@@ -148,9 +150,20 @@ describe('useLeagueTeamStatistics', () => {
       { teamId: '3', sampleMatches: 4, value: 15 },
     ]);
 
-    const { result } = renderHook(() => useLeagueTeamStatistics('L1'), { wrapper });
+    const { result } = renderHook(() => useLeagueTeamStatistics('L1', { seasonId: 2026 }), {
+      wrapper,
+    });
     await waitFor(() => expect(result.current.loading).toBe(false));
 
+    expect(fetchStandingsByLeague).toHaveBeenCalledWith(
+      expect.objectContaining({ leagueId: 'L1', seasonId: 2026 }),
+    );
+    expect(fetchTeamPerformanceByLeague).toHaveBeenCalledWith(
+      expect.objectContaining({ leagueId: 'L1', seasonId: 2026 }),
+    );
+    expect(fetchTeamCrossAveragesByLeague).toHaveBeenCalledWith(
+      expect.objectContaining({ leagueId: 'L1', seasonId: 2026 }),
+    );
     expect(result.current.status).toBe('success');
     expect(result.current.failedCategories).toEqual([]);
     expect(result.current.data.best_attack?.[0]?.name).toBe('Lazio');

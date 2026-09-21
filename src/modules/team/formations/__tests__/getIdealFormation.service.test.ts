@@ -104,9 +104,47 @@ describe('getIdealFormation service', () => {
     expect(rpc).toHaveBeenCalledWith('get_team_ideal_formation', {
       p_team_id: 1,
       p_scope_mode: 'single',
-      p_league_ids: null,
+      p_league_ids: undefined,
       p_single_league_id: 39,
       p_single_season_id: 2024,
+      p_scope_pairs: [{ league_id: 39, season_id: 2024 }],
+    });
+  });
+
+  test('passes exact league-season pairs for seasonal all-competition scope in one RPC', async () => {
+    const rpc = jest.fn(() =>
+      Promise.resolve({
+        data: [{ formation: '', positions: [] }],
+        error: null,
+      }),
+    );
+    const client = { rpc } as unknown as SupabaseClientType;
+
+    await getIdealFormation(
+      1,
+      {
+        mode: 'all',
+        pairs: [
+          { leagueId: 39, seasonId: 2024 },
+          { leagueId: 45, seasonId: 2024 },
+        ],
+        cacheKey: 'all:39:2024|45:2024',
+      },
+      undefined,
+      client,
+    );
+
+    expect(rpc).toHaveBeenCalledTimes(1);
+    expect(rpc).toHaveBeenCalledWith('get_team_ideal_formation', {
+      p_team_id: 1,
+      p_scope_mode: 'all',
+      p_league_ids: [39, 45],
+      p_single_league_id: undefined,
+      p_single_season_id: undefined,
+      p_scope_pairs: [
+        { league_id: 39, season_id: 2024 },
+        { league_id: 45, season_id: 2024 },
+      ],
     });
   });
 

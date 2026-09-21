@@ -1,10 +1,20 @@
 {
   "header": {
-    "title": "Today's Matches"
+    "title": "Matches"
+  },
+  "date": {
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "yesterday": "Yesterday",
+    "previousDay": "Previous day",
+    "nextDay": "Next day",
+    "openCalendar": "Open calendar",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month"
   },
   "empty": {
-    "title": "No matches scheduled for today",
-    "accessibility": "No matches available"
+    "title": "No matches scheduled for this date",
+    "accessibility": "No matches available for this date"
   },
   "error": {
     "accessibility": "Error loading matches"
@@ -17,6 +27,12 @@
   "card": {
     "accessibility": "Match",
     "hint": "Open match details"
+  },
+  "summary": {
+    "matches": "Matches",
+    "live": "Live",
+    "leagues": "Leagues",
+    "liveCount": "{{count}} live"
   },
   "status": {
     "finished": "Final",

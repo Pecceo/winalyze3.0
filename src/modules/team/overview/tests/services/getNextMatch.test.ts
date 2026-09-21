@@ -31,7 +31,7 @@ jest.mock(
 
 jest.mock('../../services/schemas', () => ({
   __esModule: true,
-  FixtureRowSchema: { parse: (v: any) => v },
+  FixtureListSchema: { parse: (v: any) => v },
 }));
 
 function setSupabaseScenario(s: any) {
@@ -43,7 +43,7 @@ function setSupabaseScenario(s: any) {
 
 describe('getNextMatch', () => {
   test('returns parsed match on success', async () => {
-    setSupabaseScenario({ result: { data: { id: 2 }, error: null } });
+    setSupabaseScenario({ result: { data: [{ id: 2 }], error: null } });
     const res = await getNextMatch('10');
     expect(res).toEqual({ id: 2 });
   });

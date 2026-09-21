@@ -1,6 +1,6 @@
 // File: src/modules/match/upcoming/combined-formations/__tests__/screen.CombinedFormationsScreen.test.tsx
-// Descrizione: Test screen CombinedFormationsScreen.
-// Responsabilita: Verificare feature flag, stati query e wiring props principali.
+// Descrizione: Test screen Duelli (CombinedFormationsScreen).
+// Responsabilità: Feature flag, stati query, wiring componenti e analytics.
 
 import { render } from '@testing-library/react-native';
 import React from 'react';
@@ -8,57 +8,71 @@ import React from 'react';
 import { track } from '@/core/analytics';
 import { isMatchPreMatchCombinedFormationsEnabled } from '@/core/flags';
 
-import { ControlCard, Field, LoadingState } from '../../combined-formations/components';
-import { useCombinedFormations } from '../../combined-formations/hooks/useCombinedFormations';
-import { CombinedFormationsScreen } from '../../combined-formations/screen/CombinedFormationsScreen';
+import {
+  Field,
+  LoadingState,
+  MetricPills,
+  PlayerPropPanel,
+  RefereeCard,
+  TopAngles,
+} from '../components';
+import { useCombinedFormations } from '../hooks/useCombinedFormations';
+import { CombinedFormationsScreen } from '../screen/CombinedFormationsScreen';
 
-jest.mock('@/core/analytics', () => ({
-  track: jest.fn(),
-}));
-
+jest.mock('@/core/analytics', () => ({ track: jest.fn() }));
 jest.mock('@/core/flags', () => ({
   isMatchPreMatchCombinedFormationsEnabled: jest.fn(),
 }));
-
-jest.mock('../../combined-formations/hooks/useCombinedFormations', () => ({
+jest.mock('../hooks/useCombinedFormations', () => ({
   useCombinedFormations: jest.fn(),
 }));
-
-jest.mock('../../combined-formations/components', () => ({
+jest.mock('../components', () => ({
   Field: jest.fn(() => null),
-  ControlCard: jest.fn(() => null),
   LoadingState: jest.fn(() => null),
+  MetricPills: jest.fn(() => null),
+  PlayerPropPanel: jest.fn(() => null),
+  RefereeCard: jest.fn(() => null),
+  TopAngles: jest.fn(() => null),
 }));
 
-describe('CombinedFormationsScreen', () => {
+describe('CombinedFormationsScreen (Duelli)', () => {
   const flagMock = isMatchPreMatchCombinedFormationsEnabled as jest.Mock;
   const hookMock = useCombinedFormations as jest.Mock;
   const trackMock = track as jest.Mock;
   const fieldMock = Field as unknown as jest.Mock;
-  const controlCardMock = ControlCard as unknown as jest.Mock;
   const loadingStateMock = LoadingState as unknown as jest.Mock;
+  const metricPillsMock = MetricPills as unknown as jest.Mock;
+  const panelMock = PlayerPropPanel as unknown as jest.Mock;
+  const refereeCardMock = RefereeCard as unknown as jest.Mock;
+  const topAnglesMock = TopAngles as unknown as jest.Mock;
 
   const baseHookResult = {
     loading: false,
     error: null,
+    hasData: true,
+    isEmpty: false,
+    statsReady: true,
+    hasStatsData: true,
+    lineupStatus: 'probable',
+    source: 'lineups',
     homePlayers: [],
     awayPlayers: [],
     homeFormation: '4-3-3',
     awayFormation: '3-5-2',
-    onPlayerPress: jest.fn(),
+    activeMetric: 'FALLI_FATTI' as const,
+    setActiveMetric: jest.fn(),
     selectedPlayer: null,
-    activeStatType: 'FALLI_FATTI' as const,
-    setActiveStatType: jest.fn(),
-    isX90Mode: false,
-    setIsX90Mode: jest.fn(),
+    setSelectedPlayer: jest.fn(),
+    onPlayerPress: jest.fn(),
+    selectPlayerById: jest.fn(),
     nearbyPlayers: [],
     getPlayerPosition: jest.fn(() => ({ x: 0.5, y: 0.5 })),
-    getStatValue: jest.fn(() => 0),
-    getOpponentStatValue: jest.fn(() => 0),
-    hasData: true,
-    hasStatsData: true,
-    isEmpty: false,
-    statsReady: true,
+    selectedProps: null,
+    selectedDuels: [],
+    selectedPositionGroup: null,
+    referee: null,
+    angles: [],
+    refetch: jest.fn(),
   };
 
   const matchData = {
@@ -88,16 +102,13 @@ describe('CombinedFormationsScreen', () => {
     render(<CombinedFormationsScreen matchData={matchData} />);
     expect(loadingStateMock).toHaveBeenCalled();
     expect(fieldMock).not.toHaveBeenCalled();
-    expect(controlCardMock).not.toHaveBeenCalled();
   });
 
-  test('renders content and resolves logo fallback priority', () => {
-    hookMock.mockReturnValue({ ...baseHookResult, hasStatsData: false, statsReady: false });
+  test('renders content: pills, referee, field (logo fallback), hint and angles', () => {
     const { getByText } = render(<CombinedFormationsScreen matchData={matchData} />);
-
-    expect(
-      getByText('Statistiche limitate: alcuni valori potrebbero non essere disponibili.'),
-    ).toBeTruthy();
+    expect(metricPillsMock).toHaveBeenCalled();
+    expect(refereeCardMock).toHaveBeenCalled();
+    expect(topAnglesMock).toHaveBeenCalled();
     expect(fieldMock).toHaveBeenCalledWith(
       expect.objectContaining({
         homeTeamLogo: 'home-image-path',
@@ -105,7 +116,57 @@ describe('CombinedFormationsScreen', () => {
       }),
       undefined,
     );
-    expect(controlCardMock).toHaveBeenCalled();
+    // titolo stato + hint selezione
+    expect(getByText('Probabili formazioni')).toBeTruthy();
+    expect(getByText(/Tocca un giocatore/)).toBeTruthy();
+    expect(panelMock).not.toHaveBeenCalled();
+  });
+
+  test('renders player panel when a player is selected', () => {
+    hookMock.mockReturnValue({
+      ...baseHookResult,
+      selectedPlayer: { id: 1, name: 'P1', row: 3, col: 1, team_id: 'H' },
+      selectedProps: {
+        lambdaMatch: 1.5,
+        per90: 1.4,
+        expMinutes: 85,
+        p1plus: 0.7,
+        p2plus: 0.4,
+        p3plus: 0.15,
+        pCard: 0.2,
+        hit2plus: { hits: 5, total: 10 },
+        hitCard: { hits: 1, total: 10 },
+        sparkline: [],
+        matchupMultiplier: 1,
+        sampleMatches: 10,
+      },
+      selectedPositionGroup: 'MID',
+    });
+    const { queryByText } = render(<CombinedFormationsScreen matchData={matchData} />);
+    expect(panelMock).toHaveBeenCalledWith(
+      expect.objectContaining({ side: 'home', metric: 'FALLI_FATTI' }),
+      undefined,
+    );
+    expect(queryByText(/Tocca un giocatore/)).toBeNull();
+  });
+
+  test('angle tap selects the player and tracks', () => {
+    let capturedOnAnglePress: ((id: string) => void) | undefined;
+    topAnglesMock.mockImplementation((props: { onAnglePress?: (id: string) => void }) => {
+      capturedOnAnglePress = props.onAnglePress;
+      return null;
+    });
+    const selectPlayerById = jest.fn();
+    hookMock.mockReturnValue({ ...baseHookResult, selectPlayerById });
+
+    render(<CombinedFormationsScreen matchData={matchData} />);
+    expect(capturedOnAnglePress).toBeTruthy();
+    capturedOnAnglePress?.('42');
+    expect(selectPlayerById).toHaveBeenCalledWith('42');
+    expect(trackMock).toHaveBeenCalledWith('Match.PreMatch.Combined.Angle.Pressed', {
+      matchId: 99,
+      playerId: '42',
+    });
   });
 
   test('tracks screen opened event on mount', () => {

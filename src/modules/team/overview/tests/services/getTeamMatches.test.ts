@@ -45,9 +45,22 @@ function setSupabaseScenario(s: any) {
 
 describe('getTeamMatches', () => {
   test('returns parsed fixtures on success', async () => {
-    setSupabaseScenario({ result: { data: [{ id: 1 }], error: null } });
+    setSupabaseScenario({
+      result: {
+        data: [
+          { id: 1, status: 'FT' },
+          { id: 2, status: 'AET' },
+          { id: 3, status: 'FT_PEN' },
+          { id: 4, status: 'LIVE' },
+        ],
+        error: null,
+      },
+    });
     const res = await getTeamMatches('10', undefined, 2);
-    expect(res).toEqual([{ id: 1 }]);
+    expect(res).toEqual([
+      { id: 1, status: 'FT' },
+      { id: 2, status: 'AET' },
+    ]);
   });
 
   test('returns [] on error', async () => {

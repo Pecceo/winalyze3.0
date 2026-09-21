@@ -1,6 +1,11 @@
 {
   "loading": "Caricamento campionati...",
   "reload": "Ricarica",
+  "summary": {
+    "leagues": "Campionati",
+    "countries": "Paesi",
+    "favorites": "Preferiti"
+  },
   "empty": {
     "title": "Nessun campionato disponibile"
   },

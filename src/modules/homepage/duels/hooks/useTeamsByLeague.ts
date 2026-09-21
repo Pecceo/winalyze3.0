@@ -17,16 +17,17 @@ import type { Team } from '../services/schemas';
 
 export function useTeamsByLeague(
   leagueId: string | undefined,
+  seasonId: string | number | null | undefined,
   enabled: boolean,
   side: 'home' | 'away',
 ) {
-  const abortController = useMemo(() => new AbortController(), [leagueId, side]);
+  const abortController = useMemo(() => new AbortController(), [leagueId, seasonId, side]);
   useEffect(() => () => abortController.abort(), [abortController]);
 
   const query = useQuery<Team[], Error>({
-    queryKey: duelsQueryKeys.teams.byLeague(leagueId, side),
-    queryFn: () => fetchTeamsByLeague(leagueId, { signal: abortController.signal }),
-    enabled: enabled && !!leagueId, // EX-CT-27
+    queryKey: duelsQueryKeys.teams.byLeague(leagueId, seasonId, side),
+    queryFn: () => fetchTeamsByLeague(leagueId, { seasonId, signal: abortController.signal }),
+    enabled: enabled && !!leagueId && seasonId !== null && seasonId !== undefined, // EX-CT-27
     staleTime: STALE_TEAMS_MS,
     gcTime: STALE_TEAMS_MS,
     retry: 1,
@@ -43,26 +44,29 @@ export function useTeamsByLeague(
       logger.info(DUELS_SCOPE, 'fetch:teamsByLeague:success', {
         side,
         leagueId: leagueId ?? 'none',
+        seasonId: seasonId ?? 'none',
         count: query.data.length,
       });
       if (query.data.length === 0) {
         logger.warn(DUELS_SCOPE, 'fetch:teamsByLeague:empty', {
           side,
           leagueId: leagueId ?? 'none',
+          seasonId: seasonId ?? 'none',
         });
       }
     }
-  }, [query.data, side, leagueId]);
+  }, [query.data, side, leagueId, seasonId]);
 
   useEffect(() => {
     if (query.error) {
       logger.error(DUELS_SCOPE, 'fetch:teamsByLeague:error', {
         side,
         leagueId: leagueId ?? 'none',
+        seasonId: seasonId ?? 'none',
         message: query.error.message,
       });
     }
-  }, [query.error, side, leagueId]);
+  }, [query.error, side, leagueId, seasonId]);
 
   return {
     loading: query.isLoading,

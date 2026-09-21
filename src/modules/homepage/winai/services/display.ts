@@ -195,6 +195,113 @@ export function resolveWinAiSelectionShortLabel(row: WinAiSelectionSource): stri
   return resolveWinAiSelectionLabel(row);
 }
 
+type WinAiPickLabel = { headline: string; context: string };
+type WinAiPickSource = Pick<
+  WinAiValuebetRow,
+  'marketKey' | 'selectionKey' | 'total' | 'homeTeam' | 'awayTeam' | 'marketId' | 'marketLabel'
+>;
+
+/**
+ * Esito "tecnico" da bookmaker (1/X/2, 1X, Under/Over, Goal/No Goal, Parziale/Finale…) + nome
+ * mercato standard, per TUTTI i mercati/esiti presenti in `prediction_ai`. Codici universali
+ * (1/X/2, Over/Under) hardcoded; nomi mercato e pochi atomi (Goal/No Goal, Sì/No, Pari/Dispari) via i18n.
+ */
+export function resolveWinAiPickLabel(row: WinAiPickSource): WinAiPickLabel {
+  const mk = (row.marketKey ?? '').trim().toUpperCase();
+  const sk = normalizeSelectionKey(row.selectionKey);
+  const line =
+    row.total !== null && row.total !== undefined ? formatWinAiCompact(row.total, 1) : null;
+
+  const ctx = (key: string, fallback: string): string => hw(`pick.ctx.${key}`, fallback);
+  const code = (side: string): string => (side === 'home' ? '1' : side === 'away' ? '2' : 'X');
+  const ou = (dir: string): string => `${dir === 'under' ? 'Under' : 'Over'} ${line ?? ''}`.trim();
+
+  switch (mk) {
+    case 'FULLTIME_RESULT':
+      return { headline: code(sk), context: ctx('fulltime_result', 'Esito finale') };
+    case 'HALF_TIME_RESULT':
+      return { headline: code(sk), context: ctx('half_time_result', 'Esito 1° tempo') };
+    case 'DRAW_NO_BET':
+      return { headline: sk === 'away' ? '2' : '1', context: ctx('draw_no_bet', 'Draw No Bet') };
+    case 'DOUBLE_CHANCE':
+    case 'DOUBLE_CHANCE_2H': {
+      const dc: Record<string, string> = { home_draw: '1X', home_away: '12', draw_away: 'X2' };
+      const context =
+        mk === 'DOUBLE_CHANCE_2H'
+          ? ctx('double_chance_2h', 'Doppia Chance 2° tempo')
+          : ctx('double_chance', 'Doppia Chance');
+      return { headline: dc[sk] ?? sk.toUpperCase(), context };
+    }
+    case 'HALF_TIME_FULL_TIME': {
+      const [ht, ft] = sk.split('_');
+      return {
+        headline: `${code(ht ?? '')}/${code(ft ?? '')}`,
+        context: ctx('half_time_full_time', 'Risultato Parziale/Finale'),
+      };
+    }
+    case 'RESULT_TOTAL_GOALS': {
+      const [res, dir] = sk.split('_');
+      return {
+        headline: `${code(res ?? '')} + ${ou(dir ?? 'over')}`,
+        context: ctx('result_total_goals', 'Risultato + Under/Over'),
+      };
+    }
+    case 'GOALS_OVER_UNDER':
+      if (line) return { headline: ou(sk), context: ctx('goals_over_under', 'Under/Over') };
+      break;
+    case 'GOALS_OU_1H':
+      if (line) return { headline: ou(sk), context: ctx('goals_ou_1h', 'Under/Over 1° tempo') };
+      break;
+    case 'BTTS':
+    case 'BTTS_1H':
+    case 'BTTS_2H': {
+      const context =
+        mk === 'BTTS_1H'
+          ? ctx('btts_1h', 'Goal/No Goal 1° tempo')
+          : mk === 'BTTS_2H'
+            ? ctx('btts_2h', 'Goal/No Goal 2° tempo')
+            : ctx('btts', 'Goal/No Goal');
+      return { headline: sk === 'yes' ? hw('pick.gg', 'Goal') : hw('pick.ng', 'No Goal'), context };
+    }
+    case 'HOME_TEAM_TO_SCORE':
+      return {
+        headline: sk === 'yes' ? hw('pick.yes', 'Sì') : hw('pick.no', 'No'),
+        context: ctx('home_team_to_score', 'Segna Casa'),
+      };
+    case 'AWAY_TEAM_TO_SCORE':
+      return {
+        headline: sk === 'yes' ? hw('pick.yes', 'Sì') : hw('pick.no', 'No'),
+        context: ctx('away_team_to_score', 'Segna Trasferta'),
+      };
+    case 'TEAM_CLEAN_SHEET':
+      return {
+        headline: sk === 'away' ? '2' : '1',
+        context: ctx('team_clean_sheet', 'Porta Inviolata'),
+      };
+    case 'WIN_TO_NIL':
+      return {
+        headline: sk === 'away' ? '2' : '1',
+        context: ctx('win_to_nil', 'Vince senza subire'),
+      };
+    case 'ODD_EVEN_1H':
+      return {
+        headline: sk === 'even' ? hw('pick.even', 'Pari') : hw('pick.odd', 'Dispari'),
+        context: ctx('odd_even_1h', 'Pari/Dispari 1° tempo'),
+      };
+    default:
+      break;
+  }
+
+  // Fallback per mercati non ancora mappati.
+  if (sk === 'home' || sk === 'away' || sk === 'draw' || sk === 'tie') {
+    return { headline: code(sk === 'tie' ? 'draw' : sk), context: resolveWinAiMarketLabel(row) };
+  }
+  if ((sk === 'over' || sk === 'under') && line) {
+    return { headline: ou(sk), context: resolveWinAiMarketLabel(row) };
+  }
+  return { headline: resolveWinAiSelectionLabel(row), context: resolveWinAiMarketLabel(row) };
+}
+
 export function resolveWinAiOutcomeTone(
   outcome: WinAiOutcome,
 ): 'success' | 'danger' | 'warning' | 'muted' {

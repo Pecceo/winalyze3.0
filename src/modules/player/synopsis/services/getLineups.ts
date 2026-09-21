@@ -9,6 +9,7 @@ import {
   filterRowsByPlayerCompetitionScopeWithFallback,
   type PlayerCompetitionScope,
 } from '@/modules/player/common/competitionScope';
+import { isFinalStatus } from '@/shared/utils/matchStatus';
 
 import { resolveSynopsisSupabaseClient } from './client';
 import { LineupRowSchema, type LineupRow } from './schemas';
@@ -89,8 +90,10 @@ export async function getLineups(
       }
     }
 
+    const finalFixtureRows = parsed.filter((row) => isFinalStatus(row.fixture?.status));
+
     const scoped = filterRowsByPlayerCompetitionScopeWithFallback(
-      parsed,
+      finalFixtureRows,
       competitionScope,
       (row) => ({
         league_id: row.fixture?.league_id ?? null,

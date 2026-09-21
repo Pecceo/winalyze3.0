@@ -21,6 +21,7 @@ export default function CompareRoute(props?: RouteProps) {
     homeTeamId,
     awayTeamId,
     leagueId,
+    seasonId,
     homeTeamName,
     awayTeamName,
     homeTeamLogo,
@@ -31,6 +32,7 @@ export default function CompareRoute(props?: RouteProps) {
   const resolvedHomeTeamId = props?.homeTeamId ?? getParam(homeTeamId);
   const resolvedAwayTeamId = props?.awayTeamId ?? getParam(awayTeamId);
   const resolvedLeagueId = props?.leagueId ?? getParam(leagueId);
+  const resolvedSeasonId = props?.seasonId ?? getParam(seasonId) ?? null;
 
   if (!resolvedHomeTeamId || !resolvedAwayTeamId || !resolvedLeagueId) {
     return (
@@ -57,6 +59,8 @@ export default function CompareRoute(props?: RouteProps) {
       homeTeamId={String(resolvedHomeTeamId)}
       awayTeamId={String(resolvedAwayTeamId)}
       leagueId={String(resolvedLeagueId)}
+      seasonId={resolvedSeasonId}
+      fixtureId={matchId ?? null}
       homeTeam={resolvedHomeTeam}
       awayTeam={resolvedAwayTeam}
     />

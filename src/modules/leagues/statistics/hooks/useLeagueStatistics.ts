@@ -26,6 +26,7 @@ import type { Category, CategoryField, PlayerStat } from '../services/schemas';
 const CATEGORY_BASE: Array<Omit<Category, 'title'>> = [
   { field: 'total_goals', excludeGoalkeepers: false },
   { field: 'total_assists', excludeGoalkeepers: false },
+  { field: 'goal_assist_total', excludeGoalkeepers: false },
   { field: 'rating_avg', excludeGoalkeepers: false },
   { field: 'minutes_played_avg', excludeGoalkeepers: true },
   { field: 'shots_total_avg', excludeGoalkeepers: false },
@@ -40,6 +41,7 @@ const CATEGORY_BASE: Array<Omit<Category, 'title'>> = [
 const CATEGORY_FALLBACKS: Record<CategoryField, string> = {
   total_goals: 'Gol',
   total_assists: 'Assist',
+  goal_assist_total: 'G+A',
   rating_avg: 'Valutazione',
   minutes_played_avg: 'Minuti',
   shots_total_avg: 'Tiri Totali',
@@ -87,12 +89,26 @@ function normalizeError(error: unknown, fallback: string): Error {
   return new Error(fallback);
 }
 
-export function useLeagueStatistics(leagueId: string, options?: { enabled?: boolean }) {
+export function useLeagueStatistics(
+  leagueId: string,
+  options?: {
+    enabled?: boolean;
+    seasonId?: string | number | null;
+    minMatches?: number;
+    currentTeamOnly?: boolean;
+  },
+) {
   const categories = getCategories();
   const qc = useQueryClient();
   const startedRef = useRef<number>(0);
   const isEnabled = options?.enabled ?? Boolean(leagueId);
-  const mainKey = useMemo(() => leaguesStatisticsKeys.playersDataset(leagueId), [leagueId]);
+  const seasonId = options?.seasonId ?? null;
+  const minMatches = options?.minMatches ?? LEAGUE_STATISTICS_MIN_MATCHES;
+  const currentTeamOnly = options?.currentTeamOnly ?? true;
+  const mainKey = useMemo(
+    () => leaguesStatisticsKeys.playersDataset(leagueId, seasonId, minMatches, currentTeamOnly),
+    [currentTeamOnly, leagueId, minMatches, seasonId],
+  );
   const { data, isLoading, isError, refetch, error } = useQuery<LeagueStatisticsQueryData, Error>({
     enabled: isEnabled, // EX-017
     staleTime: 30 * 60 * 1000, // EX-014
@@ -110,9 +126,11 @@ export function useLeagueStatistics(leagueId: string, options?: { enabled?: bool
       >;
       const dataset = await fetchLeaguePlayerStatisticsDataset({
         leagueId,
+        seasonId,
         categories: categories.map((category) => category.field),
         limit: 20,
-        minMatches: LEAGUE_STATISTICS_MIN_MATCHES,
+        minMatches,
+        currentTeamOnly,
         ...(signal ? { signal } : {}),
       });
 
@@ -132,9 +150,12 @@ export function useLeagueStatistics(leagueId: string, options?: { enabled?: bool
         ).setQueryData(
           leaguesStatisticsKeys.categoryTop(
             leagueId,
+            seasonId,
             cat.field,
             20,
             CATEGORY_EXCLUDE_GK[cat.field],
+            minMatches,
+            currentTeamOnly,
           ),
           { list },
         );
@@ -180,6 +201,7 @@ export function useLeagueStatistics(leagueId: string, options?: { enabled?: bool
     if (status === 'full-error') {
       track('Leagues.Statistics.Fetch.Error', {
         leagueId,
+        seasonId,
         durationMs,
         failedCategories,
         message: fullError?.message ?? ls('error', 'Si è verificato un errore'),
@@ -191,6 +213,7 @@ export function useLeagueStatistics(leagueId: string, options?: { enabled?: bool
     if (status === 'partial-error') {
       track('Leagues.Statistics.Fetch.PartialError', {
         leagueId,
+        seasonId,
         durationMs,
         failedCategories,
         message:
@@ -205,6 +228,7 @@ export function useLeagueStatistics(leagueId: string, options?: { enabled?: bool
       const total = totals.reduce((acc, arr) => acc + (arr?.length ?? 0), 0);
       track(total === 0 ? 'Leagues.Statistics.Fetch.Empty' : 'Leagues.Statistics.Fetch.Success', {
         leagueId,
+        seasonId,
         durationMs,
         total,
         mode: 'players',
@@ -224,32 +248,43 @@ export function useLeagueStatistics(leagueId: string, options?: { enabled?: bool
     leagueId,
     minMatchesBlockedCategories,
     partialError?.message,
+    seasonId,
     status,
   ]);
 
   const memo = useMemo(() => data?.map ?? ({} as TopMap), [data]);
+  const fullData = useMemo(() => data?.full ?? ({} as Record<CategoryField, PlayerStat[]>), [data]);
 
   const retryCategory = useCallback(
     async (field: CategoryField) => {
       const categoryKey = leaguesStatisticsKeys.categoryTop(
         leagueId,
+        seasonId,
         field,
         20,
         CATEGORY_EXCLUDE_GK[field],
+        minMatches,
+        currentTeamOnly,
       );
       try {
         const list = await fetchPlayerStatsByCategory({
           leagueId,
+          seasonId,
           field,
           limit: 20,
           excludeGK: CATEGORY_EXCLUDE_GK[field],
+          minMatches,
+          currentTeamOnly,
         });
         const blockedByMinimumMatches =
           list.length === 0 && shouldApplyMinimumMatches(field)
             ? await hasPlayerStatsBelowMinimumMatches({
                 leagueId,
+                seasonId,
                 field,
                 excludeGK: CATEGORY_EXCLUDE_GK[field],
+                minMatches,
+                currentTeamOnly,
               })
             : false;
 
@@ -281,11 +316,12 @@ export function useLeagueStatistics(leagueId: string, options?: { enabled?: bool
         // in caso di errore manteniamo lo stato attuale; tracking già gestito dal service/hook
       }
     },
-    [leagueId, mainKey, qc],
+    [currentTeamOnly, leagueId, mainKey, minMatches, qc, seasonId],
   );
 
   return {
     data: memo,
+    fullData,
     loading: isLoading,
     status,
     error: fullError,

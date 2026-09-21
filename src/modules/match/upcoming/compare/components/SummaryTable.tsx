@@ -4,11 +4,11 @@
 // Utilizzo: Sezione finale dello screen Compare Pre-Match.
 
 // Import librerie di base
-import { Image } from 'expo-image';
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 
 import { useAppTheme } from '@/core/theme';
+import { Image } from '@/shared/components/SafeImage';
 
 import type { StatCard as StatCardModel } from '../hooks/usePreMatchCompare';
 // Import helper/utilità
@@ -151,7 +151,8 @@ export function SummaryTable({ statCards, homeTeam, awayTeam }: Props) {
       {statCards.map((card, index) => {
         const homeExpected = expected(card.homeFor, card.awayAgainst);
         const awayExpected = expected(card.awayFor, card.homeAgainst);
-        const matchExpected = homeExpected + awayExpected;
+        const matchExpected =
+          homeExpected === null || awayExpected === null ? null : homeExpected + awayExpected;
         return (
           <View
             key={card.title}
@@ -161,13 +162,19 @@ export function SummaryTable({ statCards, homeTeam, awayTeam }: Props) {
               <Text style={styles.rowTitleText}>{card.title}</Text>
             </View>
             <View style={styles.rowCell}>
-              <Text style={styles.rowValue}>{toFixed1(homeExpected)}</Text>
+              <Text style={styles.rowValue}>
+                {homeExpected === null ? '—' : toFixed1(homeExpected)}
+              </Text>
             </View>
             <View style={styles.rowCell}>
-              <Text style={styles.rowValue}>{toFixed1(matchExpected)}</Text>
+              <Text style={styles.rowValue}>
+                {matchExpected === null ? '—' : toFixed1(matchExpected)}
+              </Text>
             </View>
             <View style={styles.rowCell}>
-              <Text style={styles.rowValue}>{toFixed1(awayExpected)}</Text>
+              <Text style={styles.rowValue}>
+                {awayExpected === null ? '—' : toFixed1(awayExpected)}
+              </Text>
             </View>
           </View>
         );

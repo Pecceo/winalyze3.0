@@ -1,0 +1,4 @@
+-- Historical production migration marker.
+-- The resulting schema is consolidated in 20260822165712_production_schema_baseline.sql.
+-- Exact historical SQL: ../migrations_legacy/remote-production-history/20260627094607_revert_computed_position_in_refresh_standings.sql
+-- Archived SQL SHA-256: ddfe7bfdc9fe1689a6789f52a6a48a58c7c24a2de7313ee9df158776cfa9ca3f

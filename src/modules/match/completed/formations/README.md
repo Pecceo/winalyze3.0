@@ -27,7 +27,7 @@ Include:
 
 - Rendering del campo e delle posizioni player (via coordinate `formation_field`).
 - Calcolo “best effort” della formazione (stringa tipo `4-3-3`) a partire dalle righe.
-- Gestione away side con flip delle righe (`flipForAway`) per visualizzare la squadra opposta “specchiata”.
+- Gestione away side invertendo l'ordine verticale delle righe in UI, senza specchiare testi o badge.
 - MVP derivato dai rating (`findMVP`) con regola: solo rating finiti e > 0.
 - Sostituzioni:
   - fetch eventi sostituzione (type=18)
@@ -119,7 +119,7 @@ Comportamenti importanti:
     - crea `ParsedPlayer` unendo lineup + stats (rating/goals/assists)
     - sorting per grid (`sortPlayers`)
     - calcolo stringa modulo (`computeFormationString`)
-    - flip away (`flipForAway`)
+    - rendering away a righe invertite (`PlayersGrid` con `invertRows`)
     - MVP (`findMVP`)
   - logging/analytics:
     - `Match.Completed.Formations.Opened` e `Rendered`
@@ -202,7 +202,7 @@ Comportamenti importanti:
 - `./utils/formation.ts`
   - `parseRowCol` supporta `r:c` e variante `schema#r-c`.
   - `computeFormationString` conta player per riga (skip row=1, GK).
-  - `flipForAway` inverte le righe usando `maxRow`.
+  - `flipForAway` resta disponibile come utility pura, ma la tab usa `invertRows` per evitare mirror visuali.
   - `findMVP` seleziona rating massimo tra finiti > 0.
 
 ---

@@ -5,10 +5,12 @@
 import { ThemeProvider } from '@shopify/restyle';
 import { render, screen } from '@testing-library/react-native';
 import React from 'react';
+import { StyleSheet } from 'react-native';
 
 // Import componenti/moduli interni
 import { baseTheme } from '@/core/theme/theme';
 import { StatsTable } from '@/modules/team/statistics/components/StatsTable';
+import type { LeagueTeamStatsRow } from '@/modules/team/statistics/services/schemas';
 
 // Import helper/utilità
 jest.mock('@/core/i18n', () => ({
@@ -42,7 +44,7 @@ describe('StatsTable', () => {
         <StatsTable stats={{ avg_shots_for: 7 }} />
       </ThemeProvider>,
     );
-    expect(screen.getByText('Tiri a favore')).toBeTruthy();
+    expect(screen.getByText('Tiri effettuati')).toBeTruthy();
     expect(screen.getByText('7')).toBeTruthy();
   });
 
@@ -52,7 +54,67 @@ describe('StatsTable', () => {
         <StatsTable stats={{ avg_tackles_for: 5.234 }} />
       </ThemeProvider>,
     );
-    expect(screen.getByText('Contrasti a favore')).toBeTruthy();
+    expect(screen.getByText('Contrasti effettuati')).toBeTruthy();
     expect(screen.getByText('5.23')).toBeTruthy();
   });
+
+  it('renders simplified league ranking legend labels', () => {
+    render(
+      <ThemeProvider theme={baseTheme}>
+        <StatsTable stats={{ avg_possession: 55 }} />
+      </ThemeProvider>,
+    );
+
+    expect(screen.getByText('Tra le prime 5 del campionato.')).toBeTruthy();
+    expect(screen.getByText('Tra le ultime 5 del campionato.')).toBeTruthy();
+  });
+
+  it('marks bottom five regular performed stats as negative', () => {
+    const leagueStats = Array.from({ length: 10 }, (_, index) => ({
+      team_id: String(index + 1),
+      avg_shots_for: 10 - index,
+    })) as LeagueTeamStatsRow[];
+
+    render(
+      <ThemeProvider theme={baseTheme}>
+        <StatsTable stats={{ avg_shots_for: 1 }} teamId="10" leagueStats={leagueStats} />
+      </ThemeProvider>,
+    );
+
+    expect(getTextColor('1')).toBe(baseTheme.colors.danger);
+  });
+
+  it('marks bottom five reversed performed stats as positive', () => {
+    const leagueStats = Array.from({ length: 10 }, (_, index) => ({
+      team_id: String(index + 1),
+      avg_fouls_for: 10 - index,
+    })) as LeagueTeamStatsRow[];
+
+    render(
+      <ThemeProvider theme={baseTheme}>
+        <StatsTable stats={{ avg_fouls_for: 1 }} teamId="10" leagueStats={leagueStats} />
+      </ThemeProvider>,
+    );
+
+    expect(getTextColor('1')).toBe(baseTheme.colors.success);
+  });
+
+  it('marks top five reversed against stats as positive', () => {
+    const leagueStats = Array.from({ length: 10 }, (_, index) => ({
+      team_id: String(index + 1),
+      avg_fouls_against: 10 - index,
+    })) as LeagueTeamStatsRow[];
+
+    render(
+      <ThemeProvider theme={baseTheme}>
+        <StatsTable stats={{ avg_fouls_against: 10 }} teamId="1" leagueStats={leagueStats} />
+      </ThemeProvider>,
+    );
+
+    expect(getTextColor('10')).toBe(baseTheme.colors.success);
+  });
 });
+
+function getTextColor(text: string) {
+  return StyleSheet.flatten(screen.getByText(text).props.style)?.color;
+}

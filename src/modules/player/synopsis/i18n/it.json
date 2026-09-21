@@ -18,31 +18,51 @@
     "error": "Impossibile caricare statistiche"
   },
   "season": {
-    "title": "Stagione in corso",
+    "title": "Stagione",
     "matches": "Partite",
     "goals": "Gol",
     "assists": "Assist",
     "yellow": "Gialli",
-    "red": "Rossi"
+    "red": "Rossi",
+    "minutesAvg": "Minuti medi",
+    "rating": "Valutazione",
+    "cards": "Cartellini",
+    "saves": "Parate",
+    "cleanSheets": "Clean sheet",
+    "starts": "Titolare",
+    "ratingLabel": "Voto medio"
+  },
+  "ratingTier": {
+    "excellent": "Eccellente",
+    "veryGood": "Ottimo",
+    "good": "Buono",
+    "fair": "Sufficiente",
+    "poor": "Insufficiente",
+    "none": "N/D"
   },
   "superpowers": {
     "title": "Superpoteri",
     "error": "Impossibile caricare",
     "empty": "Nessun superpotere",
     "loading": "Sto analizzando i superpoteri…",
-    "selectCompetition": "Seleziona una competizione",
+    "selectCompetition": "Seleziona una competizione per vedere ranking nel campionato e nei Top 5 d’Europa",
+    "inLeague": "in {{league}}",
+    "europe": "{{rank}}° in Europa",
     "templates": {
       "league": "{{rank}} per {{stat}}, come {{role}}",
       "leagueEurope": "{{rank}} per {{stat}}, {{euroRank}} nei Top 5 d'Europa, come {{role}}"
     }
   },
   "positions": {
+    "title": "Rating per posizione",
     "attack": "ATTACCO",
     "defense": "DIFESA",
     "countOne": "{{count}} posizione giocata",
     "countMany": "{{count}} posizioni giocate",
     "error": "Impossibile caricare rating",
-    "legend": "Valutazione media (partite)"
+    "games": "{{count}} gare",
+    "gamesOne": "{{count}} gara",
+    "mostPlayed": "Più giocata"
   },
   "pros": "PRO",
   "cons": "CONTRO",

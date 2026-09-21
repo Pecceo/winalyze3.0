@@ -12,27 +12,33 @@
     "invalid": "Dati arbitri non validi",
     "timeout": "Connessione lenta o server non risponde"
   },
-  "averages": {
-    "title": "Medie del Campionato",
-    "fouls": "Falli",
-    "yellow": "Gialli",
-    "red": "Rossi"
-  },
   "view": {
     "discipline": "Disciplina",
     "results": "Risultati"
   },
-  "table": {
-    "name": "Arbitro",
-    "matches": "Partite",
+  "metrics": {
     "fouls": "Falli",
     "yellow": "Gialli",
     "red": "Rossi",
-    "homeWinPct": "% Vittoria Casa",
-    "homeWinPctShort": "Casa %",
-    "drawPct": "Pareggio",
-    "drawPctShort": "X",
-    "awayWinPct": "% Vittoria Trasferta",
-    "awayWinPctShort": "Trasf. %"
+    "home": "Casa",
+    "draw": "Pareggio",
+    "away": "Trasferta"
+  },
+  "averages": {
+    "leaguePrefix": "Media"
+  },
+  "filters": {
+    "minimumMatches": "Minimo partite giocate",
+    "emptyTitle": "Nessun arbitro raggiunge il minimo selezionato",
+    "emptySubtitle": "Riduci il minimo di partite per vedere altri arbitri."
+  },
+  "vsAvg": {
+    "equal": "in media",
+    "suffix": "vs media"
+  },
+  "ranking": {
+    "matches": "{{count}} partite",
+    "splitHome": "Casa",
+    "splitAway": "Trasf"
   }
 }

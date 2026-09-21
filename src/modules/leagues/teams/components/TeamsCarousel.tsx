@@ -1,7 +1,10 @@
 // File: src/modules/leagues/teams/components/TeamsCarousel.tsx
-// Descrizione: Carousel doppio con hero centrale e strip inferiore dei loghi.
+// Descrizione: Vetrina squadre in stile MLS: hero centrale con lo stemma grande scorrevole
+//   (paging), nome squadra, pannello dati della squadra attiva (posizione·punti e forma)
+//   e strip inferiore delle miniature.
+// Responsabilità: Presentazionale puro; naviga via onTeamPress.
+// Utilizzo: Usato da TeamList con le righe di useTeamsDirectory.
 
-import { Image } from 'expo-image';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   FlatList,
@@ -12,14 +15,15 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import type { ImageStyle, TextStyle, ViewStyle } from 'react-native';
-import { SvgUri } from 'react-native-svg';
 
 import { Text, useAppTheme } from '@/core/theme';
+import { Image } from '@/shared/components/SafeImage';
 
-import type { Team } from '../services/schemas';
+import type { TeamDirectoryRow } from '../hooks/useTeamsDirectory';
+import { lt } from '../i18n/register';
 
 type TeamsCarouselProps = {
-  teams: Team[];
+  rows: TeamDirectoryRow[];
   onTeamPress: (id: string) => void;
 };
 
@@ -30,8 +34,6 @@ type TeamLogoArtProps = {
   placeholderStyle: ViewStyle;
   placeholderTextStyle: TextStyle;
 };
-
-const SVG_LOGO_RE = /\.svg(?:$|[?#])/i;
 
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
 
@@ -45,14 +47,6 @@ function TeamLogoArt({
   const uri = typeof logo === 'string' ? logo.trim() : '';
 
   if (uri) {
-    if (SVG_LOGO_RE.test(uri) || uri.startsWith('data:image/svg+xml')) {
-      return (
-        <View style={style}>
-          <SvgUri height="100%" uri={uri} width="100%" />
-        </View>
-      );
-    }
-
     return <Image contentFit="contain" source={{ uri }} style={style} />;
   }
 
@@ -63,31 +57,29 @@ function TeamLogoArt({
   );
 }
 
-export function TeamsCarousel({ teams, onTeamPress }: TeamsCarouselProps) {
+export function TeamsCarousel({ rows, onTeamPress }: TeamsCarouselProps) {
   const theme = useAppTheme();
   const { width } = useWindowDimensions();
   const largeLogoSize = Math.round(clamp(width * 0.46, 140, 210));
   const pageWidth = width;
-  const largeItemWidth = pageWidth;
   const largeInterval = pageWidth;
   const smallLogoSize = Math.round(clamp(width * 0.16, 44, 64));
   const smallItemGap = theme.spacing.sm;
-  const sidePadding = 0;
-  const largeAreaHeight = largeLogoSize + theme.spacing['6xl'];
+  const largeAreaHeight = largeLogoSize + theme.spacing['3xl'];
   const smallItemWidth = smallLogoSize + smallItemGap;
 
   const [activeIndex, setActiveIndex] = useState(0);
-  const largeListRef = useRef<FlatList<Team>>(null);
-  const smallListRef = useRef<FlatList<Team>>(null);
+  const largeListRef = useRef<FlatList<TeamDirectoryRow>>(null);
+  const smallListRef = useRef<FlatList<TeamDirectoryRow>>(null);
   const dragStartOffsetRef = useRef(0);
   const dragStartIndexRef = useRef(0);
   const programmaticScrollRef = useRef(false);
 
   useEffect(() => {
-    if (activeIndex >= teams.length) setActiveIndex(0);
-  }, [activeIndex, teams.length]);
+    if (activeIndex >= rows.length) setActiveIndex(0);
+  }, [activeIndex, rows.length]);
 
-  const activeTeam = teams[activeIndex];
+  const activeTeam = rows[activeIndex];
 
   const styles = useMemo(() => {
     const next: {
@@ -98,11 +90,15 @@ export function TeamsCarousel({ teams, onTeamPress }: TeamsCarouselProps) {
       largeItemActive: ViewStyle;
       largeItemInactive: ViewStyle;
       largeList: ViewStyle;
-      largeListContent: ViewStyle;
       largeLogo: ImageStyle;
       largeLogoPlaceholder: ViewStyle;
       largeLogoText: TextStyle;
       teamName: TextStyle;
+      metaRow: ViewStyle;
+      metaText: TextStyle;
+      metaStrong: TextStyle;
+      formRow: ViewStyle;
+      formDot: ViewStyle;
       thumbItem: ViewStyle;
       thumbItemActive: ViewStyle;
       thumbItemInactive: ViewStyle;
@@ -131,38 +127,51 @@ export function TeamsCarousel({ teams, onTeamPress }: TeamsCarouselProps) {
       largeItem: {
         alignItems: 'center',
         justifyContent: 'center',
-        width: largeItemWidth,
+        width: largeInterval,
       },
       largeItemActive: { opacity: 1, transform: [{ scale: 1 }] },
       largeItemInactive: { opacity: 0.4, transform: [{ scale: 0.82 }] },
       largeList: { flexGrow: 0, width: '100%' },
-      largeListContent: { paddingHorizontal: sidePadding },
       largeLogo: {
         height: largeLogoSize,
         width: largeLogoSize,
       },
       largeLogoPlaceholder: {
         alignItems: 'center',
-        backgroundColor: theme.colors.glassOverlay,
-        borderColor: theme.colors.glassBorder,
-        borderRadius: theme.radius.lg,
+        backgroundColor: theme.colors.surfaceAlt ?? theme.colors.surface,
+        borderColor: theme.colors.borderStrong,
+        borderRadius: theme.radius.xl,
         borderWidth: 1,
         height: largeLogoSize,
         justifyContent: 'center',
         width: largeLogoSize,
       },
       largeLogoText: {
-        color: theme.colors.textPrimary,
-        fontFamily: theme.textVariants.header.fontFamily,
+        color: theme.colors.textSecondary,
+        fontFamily: theme.fonts.bold,
         fontSize: theme.fontSizes['2xl'],
       },
       teamName: {
         color: theme.colors.textPrimary,
-        fontFamily: theme.textVariants.sectionTitle.fontFamily,
+        fontFamily: theme.fonts.bold,
         fontSize: theme.fontSizes.xl,
         marginTop: theme.spacing.md,
         textAlign: 'center',
       },
+      metaRow: {
+        alignItems: 'center',
+        flexDirection: 'row',
+        gap: theme.spacing.sm,
+        marginTop: theme.spacing.xs,
+      },
+      metaText: {
+        color: theme.colors.textSecondary,
+        fontFamily: theme.fonts.medium,
+        fontSize: theme.fontSizes.sm,
+      },
+      metaStrong: { color: theme.colors.textPrimary, fontFamily: theme.fonts.semibold },
+      formRow: { flexDirection: 'row', gap: 3 },
+      formDot: { borderRadius: 4, height: 8, width: 8 },
       thumbItem: {
         alignItems: 'center',
         borderRadius: theme.radius.md,
@@ -171,13 +180,13 @@ export function TeamsCarousel({ teams, onTeamPress }: TeamsCarouselProps) {
         width: smallLogoSize,
       },
       thumbItemActive: {
-        backgroundColor: theme.colors.transparent,
+        backgroundColor: theme.colors.surface,
         borderColor: theme.colors.accent,
-        borderWidth: 1.5,
+        borderWidth: 2,
       },
       thumbItemInactive: {
         backgroundColor: theme.colors.transparent,
-        borderColor: theme.colors.transparent,
+        borderColor: theme.colors.border,
         borderWidth: 1,
       },
       thumbList: {
@@ -186,44 +195,36 @@ export function TeamsCarousel({ teams, onTeamPress }: TeamsCarouselProps) {
       },
       thumbListContent: { paddingHorizontal: theme.spacing.lg },
       thumbLogo: {
-        height: smallLogoSize * 0.78,
-        width: smallLogoSize * 0.78,
+        height: smallLogoSize * 0.72,
+        width: smallLogoSize * 0.72,
       },
       thumbLogoPlaceholder: {
         alignItems: 'center',
-        backgroundColor: theme.colors.surfaceAlt,
+        backgroundColor: theme.colors.surfaceAlt ?? theme.colors.surface,
         borderRadius: theme.radius.sm,
-        height: smallLogoSize * 0.78,
+        height: smallLogoSize * 0.72,
         justifyContent: 'center',
-        width: smallLogoSize * 0.78,
+        width: smallLogoSize * 0.72,
       },
       thumbLogoText: {
         color: theme.colors.textMuted,
-        fontFamily: theme.textVariants.label.fontFamily,
+        fontFamily: theme.fonts.semibold,
         fontSize: theme.fontSizes.xs,
       },
       thumbSeparator: { width: smallItemGap },
     };
 
     return next;
-  }, [
-    largeAreaHeight,
-    largeItemWidth,
-    largeLogoSize,
-    sidePadding,
-    smallItemGap,
-    smallLogoSize,
-    theme,
-  ]);
+  }, [largeAreaHeight, largeInterval, largeLogoSize, smallItemGap, smallLogoSize, theme]);
 
   const getIndexFromOffset = useCallback(
     (offsetX: number) =>
-      Math.max(0, Math.min(teams.length - 1, Math.round(offsetX / largeInterval))),
-    [largeInterval, teams.length],
+      Math.max(0, Math.min(rows.length - 1, Math.round(offsetX / largeInterval))),
+    [largeInterval, rows.length],
   );
 
   const getLargeItemLayout = useCallback(
-    (_: ArrayLike<Team> | null | undefined, index: number) => ({
+    (_: ArrayLike<TeamDirectoryRow> | null | undefined, index: number) => ({
       index,
       length: largeInterval,
       offset: largeInterval * index,
@@ -232,7 +233,7 @@ export function TeamsCarousel({ teams, onTeamPress }: TeamsCarouselProps) {
   );
 
   const getSmallItemLayout = useCallback(
-    (_: ArrayLike<Team> | null | undefined, index: number) => ({
+    (_: ArrayLike<TeamDirectoryRow> | null | undefined, index: number) => ({
       index,
       length: smallItemWidth,
       offset: smallItemWidth * index,
@@ -251,7 +252,7 @@ export function TeamsCarousel({ teams, onTeamPress }: TeamsCarouselProps) {
       const direction = delta > threshold ? 1 : delta < -threshold ? -1 : 0;
       const targetIndex = Math.max(
         0,
-        Math.min(teams.length - 1, dragStartIndexRef.current + direction),
+        Math.min(rows.length - 1, dragStartIndexRef.current + direction),
       );
       const currentIndex = getIndexFromOffset(offsetX);
 
@@ -268,7 +269,7 @@ export function TeamsCarousel({ teams, onTeamPress }: TeamsCarouselProps) {
       setActiveIndex(targetIndex);
       syncSmallStrip(targetIndex);
     },
-    [getIndexFromOffset, largeInterval, syncSmallStrip, teams.length],
+    [getIndexFromOffset, largeInterval, syncSmallStrip, rows.length],
   );
 
   const handleLargeBeginDrag = useCallback(
@@ -324,7 +325,7 @@ export function TeamsCarousel({ teams, onTeamPress }: TeamsCarouselProps) {
   }, []);
 
   const renderLargeItem = useCallback(
-    ({ item, index }: { item: Team; index: number }) => {
+    ({ item, index }: { item: TeamDirectoryRow; index: number }) => {
       const isActive = index === activeIndex;
 
       return (
@@ -345,11 +346,11 @@ export function TeamsCarousel({ teams, onTeamPress }: TeamsCarouselProps) {
         </Pressable>
       );
     },
-    [activeIndex, largeLogoSize, onTeamPress, styles],
+    [activeIndex, onTeamPress, styles],
   );
 
   const renderSmallItem = useCallback(
-    ({ item, index }: { item: Team; index: number }) => {
+    ({ item, index }: { item: TeamDirectoryRow; index: number }) => {
       const isActive = index === activeIndex;
 
       return (
@@ -370,22 +371,24 @@ export function TeamsCarousel({ teams, onTeamPress }: TeamsCarouselProps) {
         </Pressable>
       );
     },
-    [activeIndex, handleSmallPress, smallLogoSize, styles],
+    [activeIndex, handleSmallPress, styles],
   );
 
+  const formDots = (activeTeam?.form ?? '').split('').slice(0, 5);
+  const hasMeta =
+    typeof activeTeam?.position === 'number' || typeof activeTeam?.points === 'number';
   return (
     <View style={styles.container} testID="teams.carousel">
       <View style={styles.heroWrap}>
         <View style={styles.largeArea} testID="teams.carousel.hero">
           <FlatList
             ref={largeListRef}
-            contentContainerStyle={styles.largeListContent}
-            data={teams}
+            data={rows}
             decelerationRate="fast"
             disableIntervalMomentum
             getItemLayout={getLargeItemLayout}
             horizontal
-            keyExtractor={(team: Team) => team.id}
+            keyExtractor={(team: TeamDirectoryRow) => team.id}
             onMomentumScrollEnd={handleLargeMomentumEnd}
             onScrollBeginDrag={handleLargeBeginDrag}
             onScrollEndDrag={handleLargeEndDrag}
@@ -399,18 +402,64 @@ export function TeamsCarousel({ teams, onTeamPress }: TeamsCarouselProps) {
             testID="teams.carousel.heroList"
           />
         </View>
-        {activeTeam ? <Text style={styles.teamName}>{activeTeam.name}</Text> : null}
+
+        {activeTeam ? (
+          <>
+            <Text style={styles.teamName} numberOfLines={1}>
+              {activeTeam.name}
+            </Text>
+
+            {hasMeta || formDots.length > 0 ? (
+              <View style={styles.metaRow}>
+                {hasMeta ? (
+                  <Text style={styles.metaText}>
+                    {typeof activeTeam.position === 'number' ? (
+                      <Text style={styles.metaStrong}>{`${activeTeam.position}°`}</Text>
+                    ) : null}
+                    {typeof activeTeam.position === 'number' &&
+                    typeof activeTeam.points === 'number'
+                      ? ' · '
+                      : ''}
+                    {typeof activeTeam.points === 'number'
+                      ? lt('card.points', '{{points}} pt', { points: String(activeTeam.points) })
+                      : ''}
+                  </Text>
+                ) : null}
+                {formDots.length > 0 ? (
+                  <View style={styles.formRow}>
+                    {formDots.map((result, index) => {
+                      const color =
+                        result === 'W'
+                          ? theme.colors.success
+                          : result === 'D'
+                            ? theme.colors.warning
+                            : result === 'L'
+                              ? theme.colors.danger
+                              : theme.colors.textMuted;
+                      return (
+                        <View
+                          key={`form-${index}`}
+                          style={[styles.formDot, { backgroundColor: color }]}
+                        />
+                      );
+                    })}
+                  </View>
+                ) : null}
+              </View>
+            ) : null}
+          </>
+        ) : null}
       </View>
 
       <FlatList
         ref={smallListRef}
         ItemSeparatorComponent={() => <View style={styles.thumbSeparator} />}
         contentContainerStyle={styles.thumbListContent}
-        data={teams}
+        data={rows}
         decelerationRate={0.999}
         getItemLayout={getSmallItemLayout}
         horizontal
-        keyExtractor={(team: Team) => team.id}
+        keyExtractor={(team: TeamDirectoryRow) => team.id}
         onScrollToIndexFailed={handleSmallScrollFail}
         renderItem={renderSmallItem}
         showsHorizontalScrollIndicator={false}
@@ -420,3 +469,5 @@ export function TeamsCarousel({ teams, onTeamPress }: TeamsCarouselProps) {
     </View>
   );
 }
+
+export { TeamsCarousel as DefaultTeamsCarousel };

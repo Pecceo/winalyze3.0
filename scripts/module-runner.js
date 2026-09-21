@@ -45,13 +45,11 @@ const EXACT_OPTIONAL_COMPILER_OPTIONS = {
 
 const EXACT_OPTIONAL_BASE_URL_COMPILER_OPTIONS = {
   ...EXACT_OPTIONAL_COMPILER_OPTIONS,
-  baseUrl: '.',
 };
 
 const BASE_URL_COMPILER_OPTIONS = {
   skipLibCheck: true,
   esModuleInterop: true,
-  baseUrl: '.',
 };
 
 const keepProject = (project) => ({ project });
@@ -119,10 +117,9 @@ const MODULES = {
           strict: true,
           exactOptionalPropertyTypes: true,
           noUncheckedIndexedAccess: true,
-          baseUrl: '.',
           paths: {
-            '@/*': ['src/*'],
-            '@/(core|modules|shared)/*': ['src/$1/*'],
+            '@/*': ['./src/*'],
+            '@/(core|modules|shared)/*': ['./src/$1/*'],
           },
         },
       },
@@ -161,6 +158,7 @@ const MODULES = {
         'src/core/flags/**/*',
         'src/core/i18n/**/*',
         'src/shared/**/*',
+        'src/types/**/*.d.ts',
       ],
       {
         compilerOptions: EXACT_OPTIONAL_BASE_URL_COMPILER_OPTIONS,
@@ -193,6 +191,22 @@ const MODULES = {
     jest: jestTask({
       scope: 'src/modules/match/upcoming/officials',
       testPathPattern: 'src/modules/match/upcoming/officials/__tests__',
+      useTempDir: true,
+    }),
+  },
+
+  'match-upcoming-headtohead': {
+    eslint: { args: ['src/modules/match/upcoming/headtohead/**/*.{ts,tsx}'] },
+    typecheck: generatedTypecheck(
+      ['src/modules/match/upcoming/headtohead/**/*', 'src/core/i18n/**/*', 'src/types/assets.d.ts'],
+      {
+        exclude: ['src/modules/match/upcoming/headtohead/__tests__/**', 'app/**'],
+        compilerOptions: BASE_URL_COMPILER_OPTIONS,
+      },
+    ),
+    jest: jestTask({
+      scope: 'src/modules/match/upcoming/headtohead',
+      testPathPattern: 'src/modules/match/upcoming/headtohead/__tests__',
       useTempDir: true,
     }),
   },
@@ -283,6 +297,23 @@ const MODULES = {
     }),
   },
 
+  'homepage-winai': {
+    eslint: { args: ['src/modules/homepage/winai/**/*.{ts,tsx,js,jsx}'] },
+    typecheck: generatedTypecheck(
+      ['src/modules/homepage/winai/**/*', 'app/homepage/(tabs)/winai.tsx'],
+      {
+        compilerOptions: {
+          skipLibCheck: true,
+          esModuleInterop: true,
+        },
+      },
+    ),
+    jest: jestTask({
+      scope: 'src/modules/homepage/winai',
+      testPathPattern: 'src/modules/homepage/winai/__tests__',
+    }),
+  },
+
   'leagues-quotes': {
     eslint: { args: ['src/modules/leagues/quotes/**/*.{ts,tsx,js,jsx}'] },
     typecheck: generatedTypecheck(
@@ -324,26 +355,6 @@ const MODULES = {
     jest: jestTask({
       scope: 'src/modules/leagues/matchday',
       testPathPattern: 'src/modules/leagues/matchday/__tests__',
-    }),
-  },
-
-  'leagues-predictions': {
-    eslint: { args: ['src/modules/leagues/predictions/**/*.{ts,tsx,js,jsx}'] },
-    typecheck: generatedTypecheck(
-      [
-        'src/modules/leagues/predictions/**/*',
-        'src/modules/leagues/matchday/**/*',
-        'src/core/flags/**/*',
-        'src/core/i18n/**/*',
-      ],
-      {
-        compilerOptions: EXACT_OPTIONAL_COMPILER_OPTIONS,
-      },
-    ),
-    jest: jestTask({
-      scope: 'src/modules/leagues/predictions',
-      testPathPattern: 'src/modules/leagues/predictions/__tests__',
-      useTempDir: true,
     }),
   },
 
@@ -488,6 +499,7 @@ const MODULES = {
         'src/modules/team/matches/**/*',
         'app/team/[id]/(tabs)/matches.tsx',
         'src/core/queryClient.ts',
+        'src/types/assets.d.ts',
       ],
       {
         exclude: ['**/__tests__/**', 'src/modules/team/matches/tests/**'],
@@ -575,7 +587,9 @@ function createGeneratedTypecheckProject(moduleName, config) {
   const project = {
     extends: './tsconfig.json',
     ...(config.compilerOptions ? { compilerOptions: config.compilerOptions } : {}),
-    include: config.include,
+    // Narrow module projects override the root `include`, so retain asset
+    // declaration modules used by transitive shared imports.
+    include: [...config.include, 'src/types/assets.d.ts'],
     ...(config.exclude?.length ? { exclude: config.exclude } : {}),
   };
 

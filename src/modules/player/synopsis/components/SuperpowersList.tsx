@@ -1,17 +1,29 @@
 // File: src/modules/player/synopsis/components/SuperpowersList.tsx
-// Descrizione: Lista di frasi “superpoteri” basate sul ranking entro la lega.
-// Responsabilità: Presentare elenco o stato vuoto; UI semplice con bullet.
+// Descrizione: Sezione "Superpoteri": ranking del giocatore nel campionato (e nei Top 5 d'Europa) con badge-medaglia.
+// Responsabilità: Presentare item strutturati con piazzamento, statistica e pill Europa; gestire stati empty/info/error.
 // Utilizzo: Componente della screen PlayerSynopsisTabScreen.
 
+import { Zap } from 'lucide-react-native';
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Button } from 'react-native-paper';
-import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { t } from '@/core/i18n';
 import { useAppTheme } from '@/core/theme';
 
 import { psy } from '../i18n/register';
+import type { SuperpowerItem } from '../services/schemas';
+import { withAlpha } from '../utils/color';
+
+import { SynopsisCard } from './SynopsisCard';
+
+function rankColor(rank: number, theme: ReturnType<typeof useAppTheme>): string {
+  if (rank <= 1) return theme.colors.tierGold;
+  if (rank === 2) return theme.colors.tierSilver;
+  if (rank === 3) return theme.colors.tierBronze;
+  return theme.colors.accent;
+}
 
 export function SuperpowersList({
   items,
@@ -19,101 +31,124 @@ export function SuperpowersList({
   error,
   onRetry,
 }: {
-  items: string[];
+  items: SuperpowerItem[];
   infoMessage?: string;
   error?: boolean;
   onRetry?: () => void;
 }) {
   const theme = useAppTheme();
   const styles = StyleSheet.create({
-    dot: {
-      backgroundColor: theme.colors.textPrimary,
-      borderRadius: 4,
-      height: 8,
-      marginRight: theme.spacing.sm,
-      width: 8,
+    badge: {
+      alignItems: 'center',
+      borderRadius: theme.radius.pill,
+      borderWidth: StyleSheet.hairlineWidth,
+      height: 32,
+      justifyContent: 'center',
+      width: 32,
+    },
+    badgeText: {
+      fontFamily: theme.fonts.bold,
+      fontSize: theme.fontSizes.sm,
     },
     empty: { color: theme.colors.textSecondary, fontSize: theme.fontSizes.sm, fontStyle: 'italic' },
     error: { color: theme.colors.danger, fontSize: theme.fontSizes.sm },
+    euroPill: {
+      backgroundColor: theme.colors.accentSoft,
+      borderRadius: theme.radius.pill,
+      paddingHorizontal: theme.spacing.sm,
+      paddingVertical: 3,
+    },
+    euroText: {
+      color: theme.colors.accent,
+      fontFamily: theme.fonts.semibold,
+      fontSize: theme.fontSizes.xs,
+    },
+    list: { gap: theme.spacing.md },
+    main: { flex: 1, minWidth: 0 },
     retry: {
       color: theme.colors.textPrimary,
       fontSize: theme.fontSizes.sm,
       fontWeight: '600',
       textDecorationLine: 'underline',
     },
-    row: { alignItems: 'center', flexDirection: 'row', marginBottom: theme.spacing.sm },
+    row: { alignItems: 'center', flexDirection: 'row', gap: theme.spacing.sm },
     rowBetween: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
-    text: {
-      color: theme.colors.textPrimary,
-      flex: 1,
-      fontSize: theme.fontSizes.sm,
-      lineHeight: 20,
-    },
-    textBold: { fontFamily: theme.fonts.bold },
-    wrapper: {
-      backgroundColor: theme.colors.transparent,
-      borderColor: theme.colors.border,
-      borderRadius: theme.radius.md,
-      borderWidth: StyleSheet.hairlineWidth,
-      marginBottom: theme.spacing.xl,
-      padding: theme.spacing.lg,
-    },
+    stat: { color: theme.colors.textPrimary, fontSize: theme.fontSizes.sm, lineHeight: 20 },
+    statBold: { color: theme.colors.textPrimary, fontFamily: theme.fonts.semibold },
+    statMuted: { color: theme.colors.textSecondary },
   });
 
-  const renderBoldText = (value: string) => {
-    const parts = value.split('**');
-    return (
-      <Text style={styles.text}>
-        {parts.map((part, idx) =>
-          idx % 2 === 1 ? (
-            <Text key={idx} style={styles.textBold}>
-              {part}
-            </Text>
-          ) : (
-            part
-          ),
-        )}
-      </Text>
+  const hasItems = Array.isArray(items) && items.length > 0;
+
+  let body: React.ReactNode;
+  if (error && !hasItems) {
+    body = (
+      <View style={styles.rowBetween}>
+        <Text style={styles.error}>{psy('superpowers.error', 'Impossibile caricare')}</Text>
+        {onRetry ? (
+          <Button
+            mode="text"
+            compact
+            onPress={onRetry}
+            accessibilityRole="button"
+            labelStyle={styles.retry}
+          >
+            {t('common.retry', 'Riprova')}
+          </Button>
+        ) : null}
+      </View>
     );
-  };
-  if (!items || items.length === 0) {
-    return (
-      <Animated.View style={styles.wrapper} entering={FadeIn.duration(180)}>
-        {error ? (
-          <View style={styles.rowBetween}>
-            <Text style={styles.error}>{psy('superpowers.error', 'Impossibile caricare')}</Text>
-            {onRetry ? (
-              <Button
-                mode="text"
-                compact
-                onPress={onRetry}
-                accessibilityRole="button"
-                labelStyle={styles.retry}
+  } else if (!hasItems) {
+    body = (
+      <Text style={styles.empty}>{infoMessage ?? psy('superpowers.empty', 'Nessun superpotere')}</Text>
+    );
+  } else {
+    body = (
+      <View style={styles.list}>
+        {items.map((item, idx) => {
+          const color = rankColor(item.leagueRank, theme);
+          return (
+            <Animated.View
+              key={`${item.metricKey}-${idx}`}
+              style={styles.row}
+              entering={FadeInDown.duration(220).delay(idx * 40)}
+            >
+              <View
+                style={[styles.badge, { backgroundColor: withAlpha(color, 0.16), borderColor: color }]}
               >
-                {t('common.retry', 'Riprova')}
-              </Button>
-            ) : null}
-          </View>
-        ) : (
-          <Text style={styles.empty}>
-            {infoMessage ?? psy('superpowers.empty', 'Nessun superpotere')}
-          </Text>
-        )}
-      </Animated.View>
+                <Text style={[styles.badgeText, { color }]}>{item.leagueRank}°</Text>
+              </View>
+              <View style={styles.main}>
+                <Text style={styles.stat} numberOfLines={2}>
+                  <Text style={styles.statBold}>{item.statLabel}</Text>
+                  {item.leagueName ? (
+                    <Text style={styles.statMuted}>
+                      {` ${psy('superpowers.inLeague', 'in {{league}}', { league: item.leagueName })}`}
+                    </Text>
+                  ) : null}
+                </Text>
+              </View>
+              {item.euroRank ? (
+                <View style={styles.euroPill}>
+                  <Text style={styles.euroText}>
+                    {psy('superpowers.europe', '{{rank}}° in Europa', { rank: item.euroRank })}
+                  </Text>
+                </View>
+              ) : null}
+            </Animated.View>
+          );
+        })}
+      </View>
     );
   }
+
   return (
-    <Animated.View style={styles.wrapper} entering={FadeIn.duration(180)}>
-      {items.map((msg, idx) => (
-        <Animated.View
-          key={idx}
-          style={styles.row}
-          entering={FadeInDown.duration(220).delay(idx * 40)}
-        >
-          <View style={styles.dot} />
-          {renderBoldText(msg)}
-        </Animated.View>
-      ))}
-    </Animated.View>
+    <SynopsisCard
+      icon={Zap}
+      iconColor={theme.colors.warning}
+      title={psy('superpowers.title', 'Superpoteri')}
+    >
+      {body}
+    </SynopsisCard>
   );
 }

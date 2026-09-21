@@ -1,3 +1,8 @@
+// File: src/modules/leagues/quotes/components/MarketList.tsx
+// Descrizione: Lista mercati selezionabili con chevron.
+// Responsabilità: Mostrare i mercati e notificare la selezione.
+
+import { ChevronRight } from 'lucide-react-native';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { TouchableRipple } from 'react-native-paper';
@@ -15,18 +20,22 @@ export function MarketList({
   return (
     <View>
       {markets.map((item) => (
-        <View key={item.id} style={styles.card}>
-          <TouchableRipple
-            onPress={() => onSelect(item)}
-            accessibilityRole="button"
-            accessibilityLabel={item.name}
-            testID={`market-${item.id}`}
-          >
-            <View style={styles.content}>
-              <Text style={styles.title}>{item.name}</Text>
-            </View>
-          </TouchableRipple>
-        </View>
+        <TouchableRipple
+          key={item.id}
+          onPress={() => onSelect(item)}
+          accessibilityRole="button"
+          accessibilityLabel={item.name}
+          testID={`market-${item.id}`}
+          style={styles.card}
+          borderless
+        >
+          <View style={styles.content}>
+            <Text style={styles.title} numberOfLines={1}>
+              {item.name}
+            </Text>
+            <ChevronRight size={16} color={tokens.colors.textMuted} />
+          </View>
+        </TouchableRipple>
       ))}
     </View>
   );
@@ -35,16 +44,21 @@ export function MarketList({
 const styles = StyleSheet.create({
   card: {
     backgroundColor: tokens.colors.transparent,
-    borderRadius: tokens.radius.md,
+    borderRadius: tokens.radius.lg,
     borderWidth: 0,
     marginBottom: tokens.spacing.sm,
   },
   content: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: tokens.spacing.sm,
+    justifyContent: 'space-between',
     paddingHorizontal: tokens.spacing.lg,
     paddingVertical: tokens.spacing.md,
   },
   title: {
     color: tokens.colors.text,
+    flex: 1,
     fontSize: 14,
     fontWeight: '500',
   },

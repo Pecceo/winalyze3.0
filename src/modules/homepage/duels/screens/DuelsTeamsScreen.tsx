@@ -4,7 +4,6 @@
 // Utilizzo: Invocata dal route file app/homepage/duels/index.tsx (thin screen).
 
 import { useQueryClient } from '@tanstack/react-query';
-import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { ArrowLeft, Home } from 'lucide-react-native';
 import React, { useEffect, useMemo } from 'react';
@@ -22,6 +21,8 @@ const SafeAreaViewWithStyle = SafeAreaView as unknown as React.ComponentType<
 
 // Import helper/utilita
 import { useHomepagePerfOpen } from '@/modules/homepage/shared/hooks/useHomepagePerfOpen';
+import { Image } from '@/shared/components/SafeImage';
+import { matchComparisonEntryHref, matchEntryHref } from '@/shared/navigation/detailRoutes';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 import { track } from '@/src/core/analytics';
 import { t } from '@/src/core/i18n';
@@ -61,10 +62,12 @@ export function DuelsTeamsScreen() {
     isLeaguesStep,
     flow.currentStep === STEP.HomeLeague ? 'home' : 'away',
   );
-  const activeLeagueId =
-    flow.currentStep === STEP.HomeTeam ? flow.homeLeague?.id : flow.awayLeague?.id;
+  const activeLeague = flow.currentStep === STEP.HomeTeam ? flow.homeLeague : flow.awayLeague;
+  const activeLeagueId = activeLeague?.id;
+  const activeSeasonId = activeLeague?.seasonId;
   const teamsQ = useTeamsByLeague(
     activeLeagueId,
+    activeSeasonId,
     (flow.currentStep === STEP.HomeTeam && !!flow.homeLeague) ||
       (flow.currentStep === STEP.AwayTeam && !!flow.awayLeague),
     flow.currentStep === STEP.HomeTeam ? 'home' : 'away',
@@ -133,9 +136,12 @@ export function DuelsTeamsScreen() {
       stepDotFill: ViewStyle;
       stepDotIdle: ViewStyle;
       stepsRow: ViewStyle;
-      title: ViewStyle;
+      titleCountChip: ViewStyle;
+      titleCountText: TextStyle;
+      titleRow: ViewStyle;
       topControls: ViewStyle;
       vs: TextStyle;
+      vsBadge: ViewStyle;
     } = {
       actionButton: {
         borderRadius: theme.radius.pill,
@@ -208,7 +214,7 @@ export function DuelsTeamsScreen() {
         borderRadius: theme.radius.pill,
         height: theme.spacing.sm,
         marginHorizontal: theme.spacing.xs,
-        width: theme.spacing.sm,
+        width: theme.spacing['2xl'],
       },
       stepDotActive: { backgroundColor: theme.colors.accent },
       stepDotDone: { backgroundColor: theme.colors.accentSoft },
@@ -219,7 +225,21 @@ export function DuelsTeamsScreen() {
         justifyContent: 'center',
         marginBottom: theme.spacing.xl,
       },
-      title: {
+      titleCountChip: {
+        backgroundColor: theme.colors.accentSoft,
+        borderRadius: theme.radius.pill,
+        paddingHorizontal: theme.spacing.sm,
+        paddingVertical: 1,
+      },
+      titleCountText: {
+        color: theme.colors.accent,
+        fontFamily: theme.fonts.bold,
+        fontSize: theme.fontSizes.xs,
+      },
+      titleRow: {
+        alignItems: 'center',
+        flexDirection: 'row',
+        gap: theme.spacing.sm,
         marginBottom: theme.spacing.md,
         marginTop: theme.spacing.sm,
       },
@@ -233,10 +253,18 @@ export function DuelsTeamsScreen() {
         zIndex: 5,
       },
       vs: {
-        color: theme.colors.textMuted,
-        fontFamily: theme.fonts.semibold,
+        color: theme.colors.accentContrast,
+        fontFamily: theme.fonts.bold,
         fontSize: theme.fontSizes.sm,
-        marginHorizontal: theme.spacing.sm,
+      },
+      vsBadge: {
+        alignItems: 'center',
+        backgroundColor: theme.colors.accent,
+        borderRadius: theme.radius.pill,
+        height: theme.spacing['3xl'],
+        justifyContent: 'center',
+        marginHorizontal: theme.spacing.xs,
+        width: theme.spacing['3xl'],
       },
     };
 
@@ -269,6 +297,15 @@ export function DuelsTeamsScreen() {
   };
   const steps = [STEP.HomeLeague, STEP.HomeTeam, STEP.AwayLeague, STEP.AwayTeam];
   const activeStep = flow.currentStep === STEP.Summary ? STEP.AwayTeam : flow.currentStep;
+  const currentCount = isLeaguesStep
+    ? (leaguesQ.data?.length ?? 0)
+    : (() => {
+        const teamsList = teamsQ.data ?? [];
+        if (flow.currentStep === STEP.AwayTeam && flow.homeTeam) {
+          return teamsList.filter((t_: Team) => t_.id !== flow.homeTeam?.id).length;
+        }
+        return teamsList.length;
+      })();
 
   const proceed = async () => {
     if (!flow.homeTeam || !flow.awayTeam || !flow.homeLeague || !flow.awayLeague) {
@@ -277,24 +314,28 @@ export function DuelsTeamsScreen() {
     }
 
     const sameLeague = String(flow.homeLeague.id) === String(flow.awayLeague.id);
-    if (sameLeague) {
+    const sameSeason =
+      String(flow.homeLeague.seasonId ?? '') === String(flow.awayLeague.seasonId ?? '');
+    if (sameLeague && sameSeason) {
       const t0 = Date.now();
       logger.info(DUELS_SCOPE, 'resolver:start', {
         homeTeamId: flow.homeTeam.id,
         awayTeamId: flow.awayTeam.id,
         leagueId: flow.homeLeague.id,
+        seasonId: flow.homeLeague.seasonId ?? null,
       });
       try {
         const fixtureId = await resolveUpcomingFixtureId({
           homeTeamId: flow.homeTeam.id,
           awayTeamId: flow.awayTeam.id,
           leagueId: flow.homeLeague.id,
+          seasonId: flow.homeLeague.seasonId,
         });
         const ms = Date.now() - t0;
         if (fixtureId) {
           track('Duels.ResolveFixture.Success', { fixtureId, ms });
           logger.info(DUELS_SCOPE, 'nav:to:match', { fixtureId });
-          router.push(`/match/${fixtureId}`);
+          router.push(matchEntryHref(fixtureId));
           return;
         }
         track('Duels.ResolveFixture.Empty', { ms });
@@ -309,22 +350,27 @@ export function DuelsTeamsScreen() {
       awayTeamId: flow.awayTeam.id,
       homeLeagueId: flow.homeLeague.id,
       awayLeagueId: flow.awayLeague.id,
+      homeSeasonId: flow.homeLeague.seasonId ?? null,
+      awaySeasonId: flow.awayLeague.seasonId ?? null,
     });
     logger.info(DUELS_SCOPE, 'nav:to:adhoc', {
       homeTeamId: flow.homeTeam.id,
       awayTeamId: flow.awayTeam.id,
       homeLeagueId: flow.homeLeague.id,
       awayLeagueId: flow.awayLeague.id,
+      homeSeasonId: flow.homeLeague.seasonId ?? null,
+      awaySeasonId: flow.awayLeague.seasonId ?? null,
     });
-    router.push({
-      pathname: '/match/comparison',
-      params: {
+    router.push(
+      matchComparisonEntryHref({
         homeTeamId: flow.homeTeam.id,
         awayTeamId: flow.awayTeam.id,
         homeLeagueId: flow.homeLeague.id,
         awayLeagueId: flow.awayLeague.id,
-      },
-    });
+        homeSeasonId: flow.homeLeague.seasonId ?? undefined,
+        awaySeasonId: flow.awayLeague.seasonId ?? undefined,
+      }),
+    );
   };
 
   const goHome = () => {
@@ -443,7 +489,9 @@ export function DuelsTeamsScreen() {
               onPress={() => flow.goTo(STEP.HomeTeam)}
               disabled={!flow.homeTeam}
             />
-            <AppText style={styles.vs}>{t('common.vs')}</AppText>
+            <View style={styles.vsBadge}>
+              <AppText style={styles.vs}>{t('common.vs')}</AppText>
+            </View>
             <TeamHeaderSlot
               side="away"
               team={flow.awayTeam}
@@ -523,9 +571,14 @@ export function DuelsTeamsScreen() {
         )}
 
         {flow.currentStep !== STEP.Summary && (
-          <AppText variant="sectionTitle" style={styles.title}>
-            {renderTitle()}
-          </AppText>
+          <View style={styles.titleRow}>
+            <AppText variant="sectionTitle">{renderTitle()}</AppText>
+            {currentCount > 0 ? (
+              <View style={styles.titleCountChip}>
+                <AppText style={styles.titleCountText}>{String(currentCount)}</AppText>
+              </View>
+            ) : null}
+          </View>
         )}
 
         <QueryState
@@ -603,9 +656,8 @@ function TeamHeaderSlot({
       slotContent: ViewStyle;
       slotFilled: ViewStyle;
       slotPlaceholder: TextStyle;
-      slotTitle: TextStyle;
     } = {
-      logo: { height: logoSize, marginBottom: theme.spacing.xs, width: logoSize },
+      logo: { height: logoSize, width: logoSize },
       slot: {
         backgroundColor: theme.colors.transparent,
         borderColor: theme.colors.border,
@@ -622,20 +674,16 @@ function TeamHeaderSlot({
         minHeight: theme.spacing['5xl'],
         width: '100%',
       },
-      slotFilled: { borderColor: theme.colors.transparent, borderWidth: 0 },
+      slotFilled: {
+        backgroundColor: theme.colors.transparent,
+        borderColor: theme.colors.transparent,
+        borderWidth: 0,
+      },
       slotPlaceholder: {
         color: theme.colors.textMuted,
         fontFamily: theme.fonts.medium,
         fontSize: theme.fontSizes.sm,
         textAlign: 'center',
-      },
-      slotTitle: {
-        color: theme.colors.textPrimary,
-        flexShrink: 1,
-        fontFamily: theme.fonts.semibold,
-        fontSize: theme.fontSizes.md,
-        textAlign: 'center',
-        width: '100%',
       },
     };
 
@@ -667,9 +715,6 @@ function TeamHeaderSlot({
             style={styles.slotContent}
           >
             <Image source={logoUri} style={styles.logo} contentFit="contain" />
-            <AppText style={styles.slotTitle} numberOfLines={2} ellipsizeMode="tail">
-              {team.name}
-            </AppText>
           </Animated.View>
         ) : (
           <AppText style={styles.slotPlaceholder}>{placeholder}</AppText>

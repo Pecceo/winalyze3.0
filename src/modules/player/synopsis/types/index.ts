@@ -9,5 +9,6 @@ export type {
   LineupRow,
   MatchRatingRow,
   PlayerSynopsisSummaryRpcRow,
+  SuperpowerItem,
 } from '../services/schemas';
 export type { PlayerSynopsisSummary } from '../services/getPlayerSynopsisSummary';

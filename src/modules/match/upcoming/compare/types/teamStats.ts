@@ -1,6 +1,6 @@
 // File: src/modules/match/upcoming/compare/types/teamStats.ts
 // Descrizione: Tipi di dominio per le statistiche squadra usate nel confronto pre-match.
-// Responsabilità: Esporre interfaccia TeamStats e default per fallback UI.
+// Responsabilità: Esporre interfaccia TeamStats preservando l'assenza dal read model.
 // Utilizzo: Tipizzazione dei servizi, hook e componenti del modulo compare.
 import type { infer as ZInfer } from 'zod';
 
@@ -35,13 +35,15 @@ export const TEAM_STATS_NUMERIC_FIELDS = [
 
 type TeamStatsField = (typeof TEAM_STATS_NUMERIC_FIELDS)[number];
 
-const toFiniteNumber = (value: unknown): number => {
+const toFiniteNumberOrNull = (value: unknown): number | null => {
+  if (value === null || value === undefined) return null;
   const numeric = typeof value === 'number' ? value : Number(value);
-  if (!Number.isFinite(numeric)) return 0;
+  if (!Number.isFinite(numeric)) return null;
   return numeric;
 };
 
-export const defaultTeamStats: TeamStats = {
+// Fixture esplicita per test: ogni valore è un'osservazione zero, non un fallback no-data.
+export const observedZeroTeamStats: TeamStats = {
   avg_shots_for: 0,
   avg_shots_against: 0,
   avg_shots_on_target_for: 0,
@@ -70,7 +72,7 @@ export function sanitizeTeamStats(stats?: Partial<TeamStats> | null): TeamStats 
   if (!stats) return null;
 
   return TEAM_STATS_NUMERIC_FIELDS.reduce((acc, key) => {
-    acc[key] = toFiniteNumber(stats[key as TeamStatsField]);
+    acc[key] = toFiniteNumberOrNull(stats[key as TeamStatsField]);
     return acc;
   }, {} as TeamStats);
 }

@@ -12,21 +12,22 @@ import { getSupabaseClient, mapSupabaseError, type SupabaseClientType } from '@/
 import { mc } from '../i18n/register';
 import { TeamStatsSchema } from '../schemas/teamStats';
 import type { FilterMode } from '../types/filters';
-import { defaultTeamStats, sanitizeTeamStats, type TeamStats } from '../types/teamStats';
+import { sanitizeTeamStats, type TeamStats } from '../types/teamStats';
 import { getTableNames } from '../utils/tableMap';
 
 export type GetCompareStatsParams = {
   homeTeamId: string;
   awayTeamId: string;
   leagueId: string;
+  seasonId?: string | number | null;
   filterMode: FilterMode;
   signal?: AbortSignal;
   client?: SupabaseClientType;
 };
 
 export type GetCompareStatsResult = {
-  homeStats: TeamStats;
-  awayStats: TeamStats;
+  homeStats: TeamStats | null;
+  awayStats: TeamStats | null;
 };
 
 type SupabaseSingle<T> = {
@@ -102,19 +103,25 @@ export async function getCompareStats(
   const homeTeamIdNum = Number(homeTeamId);
   const awayTeamIdNum = Number(awayTeamId);
   const leagueIdNum = Number(leagueId);
+  const seasonIdNum =
+    params.seasonId !== null && params.seasonId !== undefined && params.seasonId !== ''
+      ? Number(params.seasonId)
+      : null;
   if (
     !Number.isFinite(homeTeamIdNum) ||
     !Number.isFinite(awayTeamIdNum) ||
-    !Number.isFinite(leagueIdNum)
+    !Number.isFinite(leagueIdNum) ||
+    (seasonIdNum !== null && !Number.isFinite(seasonIdNum))
   ) {
     logger.warn(`${SCOPE}.Fetch.Error`, {
       reason: 'invalid-ids',
       homeTeamId,
       awayTeamId,
       leagueId,
+      seasonId: params.seasonId,
       filterMode,
     });
-    return { homeStats: defaultTeamStats, awayStats: defaultTeamStats };
+    return { homeStats: null, awayStats: null };
   }
 
   const abortController = new AbortController();
@@ -122,23 +129,26 @@ export async function getCompareStats(
   const timeoutId = setTimeout(() => abortController.abort(), 10_000);
 
   try {
+    const buildStatsQuery = (table: string, teamId: number) => {
+      let query = fromUntyped(table)
+        .select(STAT_COLUMNS)
+        .eq('team_id', teamId)
+        .eq('league_id', leagueIdNum);
+
+      if (seasonIdNum !== null) {
+        query = query.eq('season_id', seasonIdNum);
+      }
+
+      return query.abortSignal(abortController.signal).maybeSingle();
+    };
+
     const [homeRes, awayRes]: [SupabaseSingle<unknown>, SupabaseSingle<unknown>] =
       await Promise.all([
-        fromUntyped(homeTable)
-          .select(STAT_COLUMNS)
-          .eq('team_id', homeTeamIdNum)
-          .eq('league_id', leagueIdNum)
-          .abortSignal(abortController.signal)
-          .maybeSingle(),
-        fromUntyped(awayTable)
-          .select(STAT_COLUMNS)
-          .eq('team_id', awayTeamIdNum)
-          .eq('league_id', leagueIdNum)
-          .abortSignal(abortController.signal)
-          .maybeSingle(),
+        buildStatsQuery(homeTable, homeTeamIdNum),
+        buildStatsQuery(awayTable, awayTeamIdNum),
       ]);
 
-    const normalize = (res: SupabaseSingle<unknown>, role: 'home' | 'away'): TeamStats => {
+    const normalize = (res: SupabaseSingle<unknown>, role: 'home' | 'away'): TeamStats | null => {
       const { data, error } = res;
 
       if (error) {
@@ -149,7 +159,7 @@ export async function getCompareStats(
             table: role === 'home' ? homeTable : awayTable,
             filterMode,
           });
-          return defaultTeamStats;
+          return null;
         }
 
         logger.error(`${SCOPE}.Fetch.Error`, {
@@ -174,7 +184,7 @@ export async function getCompareStats(
           table: role === 'home' ? homeTable : awayTable,
           filterMode,
         });
-        return defaultTeamStats;
+        return null;
       }
 
       const parsed = TeamStatsSchema.safeParse(data);
@@ -184,11 +194,11 @@ export async function getCompareStats(
           message: parsed.error.message,
         });
         const sanitizedFallback = sanitizeTeamStats(data as Partial<TeamStats>);
-        return sanitizedFallback ?? defaultTeamStats;
+        return sanitizedFallback;
       }
 
       const sanitized = sanitizeTeamStats(parsed.data);
-      return sanitized ?? defaultTeamStats;
+      return sanitized;
     };
 
     const homeStats = normalize(homeRes, 'home');
@@ -198,6 +208,7 @@ export async function getCompareStats(
       filterMode,
       homeTable,
       awayTable,
+      seasonId: seasonIdNum,
     });
 
     return { homeStats, awayStats };

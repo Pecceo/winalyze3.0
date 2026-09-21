@@ -3,15 +3,15 @@
 ## 1) Titolo + TL;DR
 
 **Modulo:** `src/modules/team/formations`  
-**Scopo:** mostrare la **formazione ideale** di una squadra (calcolata dalle righe `lineups` con `type_id=11` da Supabase) dentro una tab “Formazioni”, con UI a campo da calcio, stati Loading/Error/Empty e navigazione al profilo giocatore.
+**Scopo:** mostrare la **formazione ideale** di una squadra (read model `get_team_ideal_formation` da Supabase) dentro una tab “Formazione”, su un **campo scuro sportivo** (righe falciate + marcature), con **dischetti a foto** e **anello colore reparto** (POR oro · DIF blu · CEN verde · ATT rosso), **modulo come chip**, sottotitolo **"su N partite"** e legenda reparti. Stati Loading/Error/Empty e navigazione al profilo giocatore.
 
 Cosa include:
 
 - Screen pronta: `IdealFormationsTabScreen`.
 - Hook: `useIdealFormation(teamId, competitionScope?)` basato su TanStack Query.
 - Service: `getIdealFormation(teamId, competitionScope?, signal?)` con RPC Supabase, timeout, validazione Zod e tracking.
-- Componenti UI: `FormationField`, `PlayerDot`, `FormationSkeleton` (in `LoadingState`), `EmptyState`, `ErrorView`.
-- Utils: parsing coordinate `row:col`, calcolo firma formazione e trasformazione legacy usata per test di parità (`buildIdealFormationFromLineups`).
+- Componenti UI: `FormationField` (pitch), `PlayerDot` (foto + anello + capitano), `FormationSkeleton` (in `LoadingState`); gli stati error/empty arrivano da `@/shared/ui/states`.
+- Utils: `utils/color.ts` (`withAlpha`), `utils/line.ts` (reparto + colore), parsing coordinate `row:col` e firma formazione (`formation.ts`).
 
 Riferimenti principali:
 
@@ -28,9 +28,10 @@ Riferimenti principali:
 
 - Recuperare dal backend (Supabase) il read model `get_team_ideal_formation`, che aggrega le righe `lineups` e restituisce fatti di posizione/giocatore.
 - Trasformare i dati raw in un payload dominio:
-  - `IdealFormation`: `{ formation: string, players: PlayerInField[] }`
-  - `PlayerInField` contiene `row` e `col` (coordinate campo).
-- Renderizzare un “campo” con posizionamento assoluto dei giocatori (layout dinamico in base alle coordinate presenti).
+  - `IdealFormation`: `{ formation: string, players: PlayerInField[], sampleMatches?: number | null }`
+  - `PlayerInField` contiene `row`/`col` (coordinate campo) e `photo` (renderizzata nel dot).
+  - `sampleMatches` = partite analizzate (dal read model RPC) → sottotitolo "su N partite".
+- Renderizzare un “campo” con posizionamento assoluto dei giocatori (layout dinamico in base alle coordinate presenti) e **colore per reparto** derivato dalla riga (`utils/line.ts`).
 - Gestire UX:
   - loading “calmo” (debounce) per evitare flicker
   - error con retry (distinguendo timeout)
@@ -81,7 +82,7 @@ Comportamento:
   - `FormationSkeleton` (in `LoadingState`) se loading dura oltre 200ms (`useDebouncedLoading`)
   - `ErrorView` se errore (`variant='timeout'` se `error.message === 'timeout'`)
   - `EmptyState` se `!data` o `data.players.length === 0`
-  - success → header + campo con righe di giocatori
+  - success → header (titolo + **chip modulo** + sottotitolo "su N partite") + **pitch** con dot a foto/anello reparto + **legenda reparti**
 
 Riferimento: `./screens/IdealFormationsTabScreen.tsx`
 
@@ -156,6 +157,10 @@ Riferimenti:
 
 ### `utils/`
 
+- `./utils/color.ts`
+  - `withAlpha(color, alpha)` per fill/border traslucidi guidati dai token (pitch, anelli, marcature).
+- `./utils/line.ts`
+  - `getLineKey(row, sortedRows)` → reparto (`GK/DEF/MID/ATT`); `getLineColor`, `lineKeyToI18n` per anello dot e legenda.
 - `./utils/formation.ts`
   - `parseFormationField('row:col')` con validazione formato (supporta `schema#r-c`)
   - `buildIdealFormationFromLineups(rows)`:
@@ -166,10 +171,10 @@ Riferimenti:
 
 ### `components/`
 
-- `FormationField`: container grafico campo (linee/aree)
-- `PlayerDot`: bottone con numero/nome + a11y + navigazione `router.push('/player/:id')`
-- `FormationSkeleton` (in `LoadingState`): placeholder (layout 4-4-2)
-- `EmptyState` / `ErrorView`: UI states localizzati
+- `FormationField`: **pitch scuro on-brand** (tint verde + righe falciate + marcature), token-only via `withAlpha`
+- `PlayerDot`: dot con **foto** + **anello colore reparto** (`accentColor`) + capitano + nome; a11y + navigazione `router.push('/player/:id')`
+- `FormationSkeleton` (in `LoadingState`): placeholder (layout 4-4-2) allineato al pitch
+- stati error/empty: `AppErrorState`/`AppEmptyState` da `@/shared/ui/states`
 
 ---
 
@@ -189,7 +194,8 @@ IdealFormationsTabScreen(teamId)
 
 UI rendering:
   - computeRowMeta + getPositionPercent per ogni giocatore
-  - FormationField → PlayerDot posizionati in assoluto
+  - getLineKey(row, rows) → colore reparto del dot
+  - FormationField (pitch) → PlayerDot (foto + anello) posizionati in assoluto + legenda reparti
 
 User action:
   - tap PlayerDot → track + router.push('/player/:id')
@@ -250,6 +256,7 @@ Nella cartella `./__tests__/` esistono test per:
   - `getIdealFormation.service.test.ts`
 - Utils:
   - `formation.utils.test.ts`
+  - `line.util.test.ts` (reparto: `getLineKey`/`getLineColor`)
 - Componenti / snapshot:
   - `FormationField.snapshot.test.tsx`
   - `FormationSkeleton.test.tsx`, `CalmLoading.test.tsx`
@@ -272,8 +279,10 @@ Nella cartella `./__tests__/` esistono test per:
 | `./services/queryKeys.ts`                | Query keys factory                              |
 | `./services/schemas.ts`                  | Schemi Zod raw e dominio                        |
 | `./utils/formation.ts`                   | Parsing + calcolo firma + fallback              |
-| `./components/FormationField.tsx`        | Campo e markings                                |
-| `./components/PlayerDot.tsx`             | Render giocatore + a11y + navigazione           |
+| `./utils/color.ts`                       | `withAlpha` per fill/border traslucidi          |
+| `./utils/line.ts`                        | Reparto da riga + colore (GK/DEF/MID/ATT)       |
+| `./components/FormationField.tsx`        | Pitch scuro: righe falciate + marcature         |
+| `./components/PlayerDot.tsx`             | Dot foto + anello reparto + a11y/nav            |
 | `./components/LoadingState.tsx`          | Skeleton UI                                     |
 | `./i18n/register.ts`                     | Registrazione bundle i18n locale                |
 | `./constants/query.ts`                   | stale/gc/timeout                                |

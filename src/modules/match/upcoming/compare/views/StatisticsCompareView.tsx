@@ -1,4 +1,3 @@
-import { Image } from 'expo-image';
 import { ChevronsLeft, ChevronsRight } from 'lucide-react-native';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -21,16 +20,26 @@ import {
   COMPARE_TOTAL_SHOTS_ICON,
   COMPARE_YELLOW_CARDS_ICON,
 } from '@/shared/assets/images';
+import { Image } from '@/shared/components/SafeImage';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
 import { ExpectedRing } from '../components/ExpectedRing';
 import { LoadingState } from '../components/LoadingState';
 import { usePreMatchCompare } from '../hooks/usePreMatchCompare';
 import { mc } from '../i18n/register';
-import { useCompareStatsQuery } from '../services/queries';
+import type { StatMarketsData } from '../services/getStatMarketsData';
+import { useCompareStatMarketsQuery, useCompareStatsQuery } from '../services/queries';
 import type { FilterMode } from '../types/filters';
+import type { TeamStats } from '../types/teamStats';
 import { expected } from '../utils/expected';
 import { toFixed1 } from '../utils/format';
+import {
+  compareToLeague,
+  overUnderForTotal,
+  venueExpected,
+  type LeagueComparison,
+  type OverUnder,
+} from '../utils/statMarkets';
 
 const FILTER_MODE_FIXED: FilterMode = 'tutte';
 
@@ -50,6 +59,31 @@ const CATEGORY_IMAGES = {
 const hasCategoryImage = (id: string): id is keyof typeof CATEGORY_IMAGES =>
   Object.prototype.hasOwnProperty.call(CATEGORY_IMAGES, id);
 
+// Mappa categoria -> campo TeamStats base, chiave media-lega e se è un conteggio (per O/U).
+type StatMeta = { base?: string; leagueKey?: string; count: boolean };
+export const STAT_MARKET_META: Record<keyof typeof CATEGORY_IMAGES, StatMeta> = {
+  shotsTotal: { base: 'avg_shots', leagueKey: 'shots', count: true },
+  shotsOnTarget: { base: 'avg_shots_on_target', leagueKey: 'shots_on_target', count: true },
+  fouls: { base: 'avg_fouls', leagueKey: 'fouls', count: true },
+  tackles: { base: 'avg_tackles', leagueKey: 'tackles', count: true },
+  offsides: { base: 'avg_offsides', leagueKey: 'offsides', count: true },
+  corners: { base: 'avg_corners', leagueKey: 'corners', count: true },
+  yellowCards: { base: 'avg_yellow_cards', leagueKey: 'cards', count: true },
+  redCards: { base: 'avg_red_cards', count: true },
+  saves: { base: 'avg_saves', count: true },
+  possession: { count: false },
+};
+
+const readStat = (stats: TeamStats | null, field: string): number | null => {
+  if (!stats) return null;
+  const value = (stats as unknown as Record<string, unknown>)[field];
+  return typeof value === 'number' && Number.isFinite(value) ? value : null;
+};
+
+// Venue utilizzabile solo se ha almeno una partita, altrimenti si ripiega sul generale.
+const usableVenue = (stats: TeamStats | null | undefined): TeamStats | null =>
+  stats && typeof stats.matches_played === 'number' && stats.matches_played > 0 ? stats : null;
+
 type CategoryExpected = {
   home: number;
   away: number;
@@ -62,6 +96,8 @@ type CompareCategory = {
   title: string;
   image: number;
   expected: CategoryExpected | null;
+  ou?: OverUnder | null;
+  league?: LeagueComparison | null;
 };
 
 type TeamInfo = { name: string; logo: string };
@@ -70,6 +106,8 @@ export type StatisticsCompareViewProps = {
   homeTeamId: string;
   awayTeamId: string;
   leagueId: string;
+  seasonId?: string | number | null;
+  fixtureId?: string | number | null;
   homeTeam: TeamInfo;
   awayTeam: TeamInfo;
   showClassicFallbackNotice?: boolean;
@@ -138,6 +176,57 @@ export function StatisticsCompareView(props: StatisticsCompareViewProps) {
     },
     expectedRowSingle: { alignItems: 'center' },
     expectedSection: { marginTop: theme.spacing.xl },
+    expectedTeamLabel: {
+      color: theme.colors.textPrimary,
+      fontFamily: theme.fonts.bold,
+      fontSize: theme.fontSizes.md,
+      marginBottom: theme.spacing.sm,
+      textAlign: 'center',
+      width: '100%',
+    },
+    expectedTeamSlot: {
+      alignItems: 'center',
+      flex: 1,
+      minWidth: 0,
+    },
+    insightLabel: {
+      color: theme.colors.textSecondary,
+      fontFamily: theme.fonts.medium,
+      fontSize: theme.fontSizes.xs,
+    },
+    insightRow: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      gap: theme.spacing.sm,
+      justifyContent: 'center',
+    },
+    insightValue: {
+      color: theme.colors.textPrimary,
+      fontFamily: theme.fonts.bold,
+      fontSize: theme.fontSizes.sm,
+    },
+    insights: {
+      borderTopColor: theme.colors.border,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      gap: theme.spacing.sm,
+      marginTop: theme.spacing.lg,
+      paddingTop: theme.spacing.md,
+    },
+    ouFill: { height: '100%' },
+    ouLabelText: {
+      color: theme.colors.textSecondary,
+      fontFamily: theme.fonts.medium,
+      fontSize: theme.fontSizes.xs,
+    },
+    ouLabels: { flexDirection: 'row', justifyContent: 'space-between' },
+    ouTrack: {
+      backgroundColor: theme.colors.surfaceAlt,
+      borderRadius: theme.radius.pill,
+      flexDirection: 'row',
+      height: 8,
+      overflow: 'hidden',
+    },
+    ouWrap: { gap: theme.spacing.xs, marginTop: theme.spacing.sm },
     ringTopLabel: {
       color: theme.colors.textPrimary,
       fontFamily: theme.fonts.bold,
@@ -172,6 +261,13 @@ export function StatisticsCompareView(props: StatisticsCompareViewProps) {
       justifyContent: 'center',
       width: storySize - 8,
     },
+    tag: {
+      backgroundColor: theme.colors.surfaceAlt,
+      borderRadius: theme.radius.pill,
+      paddingHorizontal: theme.spacing.sm,
+      paddingVertical: 2,
+    },
+    tagText: { fontFamily: theme.fonts.semibold, fontSize: theme.fontSizes.xs },
   });
 
   const statsQuery = useCompareStatsQuery({
@@ -191,27 +287,47 @@ export function StatisticsCompareView(props: StatisticsCompareViewProps) {
     enabled: true,
   });
 
+  // Dati venue-split + medie lega (non-bloccanti): rendono l'atteso venue-aware
+  // e abilitano O/U e confronto con la media di lega.
+  const statMarketsQuery = useCompareStatMarketsQuery({
+    homeTeamId: props.homeTeamId,
+    awayTeamId: props.awayTeamId,
+    leagueId: props.leagueId,
+    seasonId: props.seasonId ?? null,
+    enabled: true,
+  });
+  const statMarkets: StatMarketsData | null = statMarketsQuery.data ?? null;
+  const homeVenue = usableVenue(statMarkets?.homeVenueStats);
+  const awayVenue = usableVenue(statMarkets?.awayVenueStats);
+  const leagueAverages = statMarkets?.leagueAverages ?? {};
+
   const categories = useMemo<CompareCategory[]>(() => {
     const base: CompareCategory[] = [];
 
     if (possessionCard) {
       const homeFor = possessionCard.homeValue;
       const awayFor = possessionCard.awayValue;
-      const homeAgainst = Math.max(0, 100 - homeFor);
-      const awayAgainst = Math.max(0, 100 - awayFor);
+      const homeAgainst =
+        typeof homeFor === 'number' && Number.isFinite(homeFor) ? Math.max(0, 100 - homeFor) : null;
+      const awayAgainst =
+        typeof awayFor === 'number' && Number.isFinite(awayFor) ? Math.max(0, 100 - awayFor) : null;
       const homeExpected = expected(homeFor, awayAgainst);
       const awayExpected = expected(awayFor, homeAgainst);
-      const matchExpected = homeExpected + awayExpected;
+      const matchExpected =
+        homeExpected === null || awayExpected === null ? null : homeExpected + awayExpected;
       base.push({
         id: 'possession',
         title: possessionCard.title,
         image: CATEGORY_IMAGES.possession,
-        expected: {
-          home: homeExpected,
-          away: awayExpected,
-          match: matchExpected,
-          formatValue: formatPercent,
-        },
+        expected:
+          homeExpected === null || awayExpected === null || matchExpected === null
+            ? null
+            : {
+                home: homeExpected,
+                away: awayExpected,
+                match: matchExpected,
+                formatValue: formatPercent,
+              },
       });
     }
 
@@ -220,33 +336,65 @@ export function StatisticsCompareView(props: StatisticsCompareViewProps) {
         .map<CompareCategory | null>((card) => {
           if (!hasCategoryImage(card.id)) return null;
           const key = card.id;
-          const homeExpected = expected(card.homeFor, card.awayAgainst);
-          const awayExpected = expected(card.awayFor, card.homeAgainst);
-          const matchExpected = homeExpected + awayExpected;
+          const meta = STAT_MARKET_META[key];
+          const forField = meta.base ? `${meta.base}_for` : null;
+          const againstField = meta.base ? `${meta.base}_against` : null;
+
+          // Atteso venue-aware: casa usa i suoi numeri in casa, ospite in trasferta.
+          const homeExpected = venueExpected({
+            teamVenueFor: forField ? readStat(homeVenue, forField) : null,
+            oppVenueAgainst: againstField ? readStat(awayVenue, againstField) : null,
+            teamVenueAvailable: Boolean(homeVenue),
+            oppVenueAvailable: Boolean(awayVenue),
+            teamGeneralFor: card.homeFor,
+            oppGeneralAgainst: card.awayAgainst,
+          });
+          const awayExpected = venueExpected({
+            teamVenueFor: forField ? readStat(awayVenue, forField) : null,
+            oppVenueAgainst: againstField ? readStat(homeVenue, againstField) : null,
+            teamVenueAvailable: Boolean(awayVenue),
+            oppVenueAvailable: Boolean(homeVenue),
+            teamGeneralFor: card.awayFor,
+            oppGeneralAgainst: card.homeAgainst,
+          });
+          const matchExpected =
+            homeExpected === null || awayExpected === null ? null : homeExpected + awayExpected;
+
+          const ou = meta.count && matchExpected !== null ? overUnderForTotal(matchExpected) : null;
+          const league =
+            meta.leagueKey && matchExpected !== null
+              ? compareToLeague(matchExpected, leagueAverages[meta.leagueKey]?.matchTotal ?? null)
+              : null;
 
           return {
             id: key,
             title: card.title,
             image: CATEGORY_IMAGES[key],
-            expected: {
-              home: homeExpected,
-              away: awayExpected,
-              match: matchExpected,
-              formatValue: formatDefault,
-            },
+            expected:
+              homeExpected === null || awayExpected === null || matchExpected === null
+                ? null
+                : {
+                    home: homeExpected,
+                    away: awayExpected,
+                    match: matchExpected,
+                    formatValue: formatDefault,
+                  },
+            ou,
+            league,
           };
         })
         .filter((card): card is CompareCategory => card !== null),
     );
 
     return base;
-  }, [possessionCard, statCards]);
+  }, [possessionCard, statCards, homeVenue, awayVenue, leagueAverages]);
+  const hasAvailableExpected = categories.some((category) => category.expected !== null);
   const perfMetrics = useMemo(
     () => ({
-      awayMatchesPlayed: statsQuery.data?.awayStats.matches_played ?? null,
+      awayMatchesPlayed: statsQuery.data?.awayStats?.matches_played ?? null,
       categoriesCount: categories.length,
       hasPossession: Boolean(possessionCard),
-      homeMatchesPlayed: statsQuery.data?.homeStats.matches_played ?? null,
+      homeMatchesPlayed: statsQuery.data?.homeStats?.matches_played ?? null,
       marketFamily: 'statistics',
       statCardsCount: statCards.length,
     }),
@@ -254,16 +402,20 @@ export function StatisticsCompareView(props: StatisticsCompareViewProps) {
       categories.length,
       possessionCard,
       statCards.length,
-      statsQuery.data?.awayStats.matches_played,
-      statsQuery.data?.homeStats.matches_played,
+      statsQuery.data?.awayStats?.matches_played,
+      statsQuery.data?.homeStats?.matches_played,
     ],
   );
-  const perfStatus: MatchPerfStatus = statsQuery.error ? 'error' : isEmpty ? 'empty' : 'success';
+  const perfStatus: MatchPerfStatus = statsQuery.error
+    ? 'error'
+    : isEmpty || !hasAvailableExpected
+      ? 'empty'
+      : 'success';
   useMatchPerfOpen({
     analyticsEvent: 'Match.PreMatch.Compare.Perf.Open',
     loading,
     metrics: perfMetrics,
-    resetKey: `${props.homeTeamId}:${props.awayTeamId}:${props.leagueId}:statistics`,
+    resetKey: `${props.homeTeamId}:${props.awayTeamId}:${props.leagueId}:${props.seasonId ?? 'season:unknown'}:statistics`,
     scope: 'match.upcoming.compare',
     status: perfStatus,
   });
@@ -292,7 +444,7 @@ export function StatisticsCompareView(props: StatisticsCompareViewProps) {
     <QueryState
       isLoading={loading}
       error={statsQuery.error ?? null}
-      isEmpty={isEmpty}
+      isEmpty={isEmpty || !hasAvailableExpected}
       renderLoading={() => <LoadingState label={mc('loading', 'Caricamento confronto...')} />}
       renderError={(error) => (
         <View style={styles.centered}>
@@ -400,8 +552,15 @@ export function StatisticsCompareView(props: StatisticsCompareViewProps) {
             {selectedCategory.expected ? (
               <View style={styles.expectedSection}>
                 <View style={styles.expectedRow}>
-                  <View>
-                    <Text style={styles.ringTopLabel}>{props.homeTeam.name}</Text>
+                  <View style={styles.expectedTeamSlot} testID="match.compare.expected.homeSlot">
+                    <Text
+                      style={styles.expectedTeamLabel}
+                      numberOfLines={2}
+                      adjustsFontSizeToFit
+                      minimumFontScale={0.7}
+                    >
+                      {props.homeTeam.name}
+                    </Text>
                     <ExpectedRing
                       color={theme.colors.accent}
                       label={props.homeTeam.name}
@@ -414,8 +573,15 @@ export function StatisticsCompareView(props: StatisticsCompareViewProps) {
                         : {})}
                     />
                   </View>
-                  <View>
-                    <Text style={styles.ringTopLabel}>{props.awayTeam.name}</Text>
+                  <View style={styles.expectedTeamSlot} testID="match.compare.expected.awaySlot">
+                    <Text
+                      style={styles.expectedTeamLabel}
+                      numberOfLines={2}
+                      adjustsFontSizeToFit
+                      minimumFontScale={0.7}
+                    >
+                      {props.awayTeam.name}
+                    </Text>
                     <ExpectedRing
                       color={theme.colors.danger}
                       label={props.awayTeam.name}
@@ -455,8 +621,85 @@ export function StatisticsCompareView(props: StatisticsCompareViewProps) {
                     ]}
                   />
                 </View>
+
+                {selectedCategory.league || selectedCategory.ou ? (
+                  <View style={styles.insights}>
+                    {selectedCategory.league ? (
+                      <View style={styles.insightRow}>
+                        <Text style={styles.insightLabel}>
+                          {mc('stat.leagueAvg', 'Media lega')}
+                        </Text>
+                        <Text style={styles.insightValue}>
+                          {toFixed1(selectedCategory.league.leagueTotal)}
+                        </Text>
+                        <View style={styles.tag}>
+                          <Text
+                            style={[
+                              styles.tagText,
+                              {
+                                color:
+                                  selectedCategory.league.direction === 'above'
+                                    ? theme.colors.accent
+                                    : selectedCategory.league.direction === 'below'
+                                      ? theme.colors.info
+                                      : theme.colors.textMuted,
+                              },
+                            ]}
+                          >
+                            {`${selectedCategory.league.deltaPct >= 0 ? '+' : ''}${Math.round(
+                              selectedCategory.league.deltaPct,
+                            )}%`}
+                          </Text>
+                        </View>
+                      </View>
+                    ) : null}
+
+                    {selectedCategory.ou ? (
+                      <View style={styles.ouWrap}>
+                        <View style={styles.ouLabels}>
+                          <Text style={styles.ouLabelText}>
+                            {`${mc('stat.over', 'Over')} ${selectedCategory.ou.line} · ${Math.round(
+                              selectedCategory.ou.over * 100,
+                            )}%`}
+                          </Text>
+                          <Text style={styles.ouLabelText}>
+                            {`${mc('stat.under', 'Under')} ${selectedCategory.ou.line} · ${
+                              100 - Math.round(selectedCategory.ou.over * 100)
+                            }%`}
+                          </Text>
+                        </View>
+                        <View style={styles.ouTrack}>
+                          <View
+                            style={[
+                              styles.ouFill,
+                              {
+                                backgroundColor: theme.colors.accent,
+                                flex: Math.round(selectedCategory.ou.over * 100),
+                              },
+                            ]}
+                          />
+                          <View
+                            style={[
+                              styles.ouFill,
+                              {
+                                backgroundColor: theme.colors.danger,
+                                flex: 100 - Math.round(selectedCategory.ou.over * 100),
+                              },
+                            ]}
+                          />
+                        </View>
+                      </View>
+                    ) : null}
+                  </View>
+                ) : null}
               </View>
-            ) : null}
+            ) : (
+              <View style={styles.centered}>
+                <Text style={styles.insightLabel}>
+                  {mc('stat.insufficientData', 'Dati insufficienti per questa statistica.')}
+                </Text>
+              </View>
+            )}
           </>
         ) : null}
       </ScrollView>

@@ -187,6 +187,7 @@ export default function MatchDetailLayout() {
         <MarketFamilyPickerModal
           visible={!isFinished && pickerEnabled && prematchMarketFamily === null}
           onSelect={setPrematchMarketFamily}
+          presentation="compact"
         />
       </MatchProvider>
     </View>

@@ -13,6 +13,7 @@ import {
 } from '../services/getPlayerSynopsisSummary';
 import { getSuperpowers } from '../services/getSuperpowers';
 import { queryKeys } from '../services/queryKeys';
+import type { SuperpowerItem } from '../services/schemas';
 import { normalizeSynopsisRole } from '../utils/role';
 
 import {
@@ -41,7 +42,7 @@ export function usePlayerSynopsis(
     staleTime: 20 * 60 * 1000,
   });
 
-  const superpowers = useQuery<string[]>({
+  const superpowers = useQuery<SuperpowerItem[]>({
     enabled: !!playerId && superpowersEnabled,
     gcTime: 24 * 60 * 60 * 1000,
     queryFn: ({ signal }: { signal?: AbortSignal }) =>

@@ -1,6 +1,6 @@
 // File: src/modules/match/completed/statistics/components/StatsRow.tsx
 // Descrizione: Riga statistica con label, valori home/away e barra comparativa.
-// Responsabilità: Presentazione pura; nessuna logica di fetch.
+// Responsabilità: Presentazione pura; evidenzia il lato migliore (accent) e la traccia neutra.
 // Utilizzo: <StatsRow item={...} />
 
 // Import librerie di base
@@ -12,11 +12,12 @@ import { useAppTheme } from '@/core/theme';
 import { STAT_LABEL_FALLBACKS } from '../constants/statDefinitions';
 import { ms } from '../i18n/register';
 import type { StatItem } from '../types';
-import { formatPercent } from '../utils/format';
+import { formatPercent, withAlpha } from '../utils/format';
+
+type AppThemeShape = ReturnType<typeof useAppTheme>;
 
 type StatsRowProps = {
   item: StatItem;
-  isCategoryStart?: boolean;
 };
 
 const HIGHER_IS_BETTER = new Set<StatItem['key']>([
@@ -41,12 +42,17 @@ const LOWER_IS_BETTER = new Set<StatItem['key']>([
   'saves',
 ]);
 
+function resolveWinner(item: StatItem): 'home' | 'away' | 'tie' {
+  if (item.home === item.away) return 'tie';
+  if (HIGHER_IS_BETTER.has(item.key)) return item.home > item.away ? 'home' : 'away';
+  if (LOWER_IS_BETTER.has(item.key)) return item.home < item.away ? 'home' : 'away';
+  return 'tie';
+}
+
 // Nome e ruolo: StatsRow — componente presentazionale per singola statistica.
-// Quando viene usata: per ogni StatItem della lista.
-// Note tecniche: calcola ratio per barra e formatta percentuali.
-function StatsRowComponent({ item, isCategoryStart = false }: StatsRowProps) {
+function StatsRowComponent({ item }: StatsRowProps) {
   const theme = useAppTheme();
-  // Stato e variabili locali
+
   const { labelText, leftValue, rightValue, leftFlex, rightFlex, accessibilityLabel } =
     useMemo(() => {
       const total = item.home + item.away;
@@ -71,97 +77,38 @@ function StatsRowComponent({ item, isCategoryStart = false }: StatsRowProps) {
       };
     }, [item.away, item.home, item.i18nKey, item.key, item.kind]);
 
-  const styles = useMemo(
-    () =>
-      ({
-        awayValue: {
-          fontFamily: theme.textVariants.label.fontFamily,
-          fontSize: theme.fontSizes.sm,
-          minWidth: theme.spacing['5xl'],
-          textAlign: 'right',
-        },
-        barRow: {
-          alignSelf: 'center',
-          flexDirection: 'row',
-          height: theme.spacing.xs,
-          width: '77%',
-        },
-        categorySpacer: { marginTop: theme.spacing.sm },
-        container: { marginBottom: theme.spacing.xs },
-        headerRow: {
-          alignItems: 'center',
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          marginBottom: theme.spacing.sm,
-        },
-        homeValue: {
-          fontFamily: theme.textVariants.label.fontFamily,
-          fontSize: theme.fontSizes.sm,
-          minWidth: theme.spacing['5xl'],
-          textAlign: 'left',
-        },
-        label: {
-          color: theme.colors.textSecondary,
-          flex: 1,
-          fontFamily: theme.textVariants.body.fontFamily,
-          fontSize: theme.fontSizes.xs,
-          textAlign: 'center',
-        },
-        leftBar: {
-          borderBottomLeftRadius: theme.radius.sm,
-          borderTopLeftRadius: theme.radius.sm,
-        },
-        rightBar: {
-          borderBottomRightRadius: theme.radius.sm,
-          borderTopRightRadius: theme.radius.sm,
-        },
-      }) as const,
-    [theme],
+  const winner = resolveWinner(item);
+  const neutral = withAlpha(theme.colors.textPrimary, 0.14);
+  const homeIsWin = winner === 'home';
+  const awayIsWin = winner === 'away';
+  const homeBarColor = homeIsWin ? theme.colors.accent : neutral;
+  const awayBarColor = awayIsWin ? theme.colors.accent : neutral;
+
+  const cardColor =
+    item.key === 'yellow_cards'
+      ? theme.colors.warning
+      : item.key === 'red_cards'
+        ? theme.colors.danger
+        : null;
+
+  const styles = useMemo(() => buildStyles(theme), [theme]);
+
+  const renderValue = (value: string, isWin: boolean, side: 'left' | 'right') => (
+    <Text
+      style={[
+        styles.value,
+        side === 'left' ? styles.valueLeft : styles.valueRight,
+        isWin ? styles.valueWin : winner === 'tie' ? styles.valueTie : styles.valueMuted,
+      ]}
+      numberOfLines={1}
+    >
+      {value}
+    </Text>
   );
 
-  const { homeColor, awayColor, homeBarColor, awayBarColor } = useMemo(() => {
-    const base = theme.colors.danger;
-    if (item.home === item.away) {
-      return {
-        homeColor: theme.colors.white,
-        awayColor: theme.colors.white,
-        homeBarColor: theme.colors.textMuted,
-        awayBarColor: theme.colors.textMuted,
-      };
-    }
-    if (HIGHER_IS_BETTER.has(item.key)) {
-      const homeWins = item.home > item.away;
-      return {
-        homeColor: theme.colors.white,
-        awayColor: theme.colors.white,
-        homeBarColor: homeWins ? theme.colors.success : base,
-        awayBarColor: homeWins ? base : theme.colors.success,
-      };
-    }
-    if (LOWER_IS_BETTER.has(item.key)) {
-      const homeWins = item.home < item.away;
-      return {
-        homeColor: theme.colors.white,
-        awayColor: theme.colors.white,
-        homeBarColor: homeWins ? theme.colors.success : base,
-        awayBarColor: homeWins ? base : theme.colors.success,
-      };
-    }
-    return {
-      homeColor: theme.colors.white,
-      awayColor: theme.colors.white,
-      homeBarColor: base,
-      awayBarColor: base,
-    };
-  }, [
-    item.away,
-    item.home,
-    item.key,
-    theme.colors.success,
-    theme.colors.danger,
-    theme.colors.white,
-    theme.colors.textMuted,
-  ]);
+  const cardChip = cardColor ? (
+    <View style={[styles.cardChip, { backgroundColor: cardColor }]} />
+  ) : null;
 
   // Render JSX
   return (
@@ -169,22 +116,69 @@ function StatsRowComponent({ item, isCategoryStart = false }: StatsRowProps) {
       accessible
       accessibilityLabel={accessibilityLabel}
       accessibilityRole="summary"
-      style={[styles.container, isCategoryStart ? styles.categorySpacer : null]}
+      style={styles.container}
       testID={`match-statistics-row-${item.key}`}
     >
       <View style={styles.headerRow}>
-        <Text style={[styles.homeValue, { color: homeColor }]}>{leftValue}</Text>
+        <View style={[styles.valueCell, styles.valueCellLeft]}>
+          {renderValue(leftValue, homeIsWin, 'left')}
+          {cardChip}
+        </View>
         <Text style={styles.label} numberOfLines={1} ellipsizeMode="tail">
           {labelText}
         </Text>
-        <Text style={[styles.awayValue, { color: awayColor }]}>{rightValue}</Text>
+        <View style={[styles.valueCell, styles.valueCellRight]}>
+          {cardChip}
+          {renderValue(rightValue, awayIsWin, 'right')}
+        </View>
       </View>
       <View style={styles.barRow}>
-        <View style={[styles.leftBar, { flex: leftFlex, backgroundColor: homeBarColor }]} />
-        <View style={[styles.rightBar, { flex: rightFlex, backgroundColor: awayBarColor }]} />
+        <View style={[styles.barSeg, { flex: leftFlex, backgroundColor: homeBarColor }]} />
+        <View style={styles.barGap} />
+        <View style={[styles.barSeg, { flex: rightFlex, backgroundColor: awayBarColor }]} />
       </View>
     </View>
   );
+}
+
+function buildStyles(theme: AppThemeShape) {
+  return {
+    barGap: { width: 3 },
+    barRow: { alignSelf: 'center', flexDirection: 'row', height: 7, width: '84%' },
+    barSeg: { borderRadius: 4 },
+    cardChip: { borderRadius: 2, height: 15, width: 11 },
+    container: { marginBottom: theme.spacing.md },
+    headerRow: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      marginBottom: theme.spacing.sm,
+    },
+    label: {
+      color: theme.colors.textMuted,
+      flex: 1,
+      fontFamily: theme.textVariants.body.fontFamily,
+      fontSize: theme.fontSizes.xs,
+      textAlign: 'center',
+    },
+    value: { fontSize: theme.fontSizes.sm },
+    valueCell: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      gap: theme.spacing.xs,
+      minWidth: theme.spacing['5xl'],
+    },
+    valueCellLeft: { justifyContent: 'flex-start' },
+    valueCellRight: { justifyContent: 'flex-end' },
+    valueLeft: { textAlign: 'left' },
+    valueMuted: {
+      color: theme.colors.textSecondary,
+      fontFamily: theme.textVariants.label.fontFamily,
+    },
+    valueRight: { textAlign: 'right' },
+    valueTie: { color: theme.colors.textPrimary, fontFamily: theme.textVariants.label.fontFamily },
+    valueWin: { color: theme.colors.accent, fontFamily: theme.fonts.bold },
+  } as const;
 }
 
 export const StatsRow = memo(StatsRowComponent);

@@ -1,10 +1,14 @@
 {
   "title": "Ideal Formation",
   "module": "({{module}})",
+  "sampleMatches": "from {{count}} matches",
   "loading": "Loading ideal formation...",
   "empty": {
     "title": "Formation unavailable",
     "hint": "Not enough data yet to calculate the ideal formation. Try again later."
+  },
+  "minimumMatches": {
+    "hint": "The ideal formation will be available after at least 3 matches played."
   },
   "error": {
     "title": "Error loading",
@@ -17,6 +21,12 @@
   },
   "captain": {
     "short": "C"
+  },
+  "lines": {
+    "gk": "GK",
+    "def": "DEF",
+    "mid": "MID",
+    "att": "FWD"
   },
   "a11y": {
     "empty": "Formation empty state",

@@ -6,14 +6,15 @@
 import { logger } from '@/core/logger/logger';
 import { getSupabaseClient, type SupabaseClientType } from '@/core/supabase';
 import {
-  filterRowsByCompetitionScopeWithFallback,
+  filterRowsByExactTeamCompetitionScope,
   getCompetitionLeagueIds,
   type TeamCompetitionScope,
 } from '@/modules/team/common/competitionScope';
+import { MINIMUM_PLAYED_MATCHES } from '@/shared/utils/minimumPlayedMatches';
 
 import type { PlayerLeader, PlayerLeaderMetric } from '../types';
 
-const MIN_MATCHES = 5;
+const MIN_MATCHES = MINIMUM_PLAYED_MATCHES;
 
 type RawPlayerRow = {
   player_id?: string | number | null;
@@ -117,6 +118,9 @@ export async function getTeamLeaders(
 
     if (singlePair?.leagueId) {
       query = query.eq('league_id', singlePair.leagueId);
+      if (singlePair.seasonId) {
+        query = query.eq('season_id', singlePair.seasonId);
+      }
     } else if (scopeLeagueIds.length > 0) {
       query = query.in('league_id', scopeLeagueIds);
     }
@@ -128,7 +132,7 @@ export async function getTeamLeaders(
     }
 
     const rows = (data ?? []) as RawPlayerRow[];
-    const scopedRows = filterRowsByCompetitionScopeWithFallback(
+    const scopedRows = filterRowsByExactTeamCompetitionScope(
       rows,
       competitionScope,
       (row) => row,

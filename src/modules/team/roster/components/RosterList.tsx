@@ -1,7 +1,7 @@
 // File: src/modules/team/roster/components/RosterList.tsx
-// Descrizione: Lista virtualizzata del roster. Preferisce FlashList se disponibile, con FlatList fallback.
+// Descrizione: Lista virtualizzata del roster con intestazioni di reparto colorate e conteggio.
 // Responsabilità: Gestire la renderizzazione efficiente del roster.
-// Utilizzo: <RosterList data={players} />
+// Utilizzo: <RosterList data={players} grouped />
 
 // Import librerie di base
 import React from 'react';
@@ -13,6 +13,7 @@ import { VirtualList } from '@/shared/list/VirtualList';
 
 import { tr } from '../i18n/register';
 import type { Player } from '../types';
+import type { RoleAccentPalette, RoleKey } from '../utils/roster';
 
 import { RosterCard } from './RosterCard';
 
@@ -23,22 +24,27 @@ export type RosterListProps = {
 };
 
 type GroupItem =
-  | { kind: 'header'; key: string; label: string }
+  | { kind: 'header'; key: string; label: string; count: number; color: string }
   | { kind: 'player'; key: string; player: Player };
 
-const ROLE_ORDER: Array<{ role: Player['role']; label: string; key: string }> = [
-  { role: 'Goalkeeper', label: tr('roles.goalkeeper', 'Portieri'), key: 'gk' },
-  { role: 'Defender', label: tr('roles.defender', 'Difensori'), key: 'def' },
-  { role: 'Midfielder', label: tr('roles.midfielder', 'Centrocampisti'), key: 'mid' },
-  { role: 'Attacker', label: tr('roles.attacker', 'Attaccanti'), key: 'att' },
+const ROLE_DEFS: Array<{
+  role: Player['role'];
+  i18nKey: string;
+  fallback: string;
+  roleKey: RoleKey;
+}> = [
+  { role: 'Goalkeeper', i18nKey: 'roles.goalkeeper', fallback: 'Portieri', roleKey: 'GK' },
+  { role: 'Defender', i18nKey: 'roles.defender', fallback: 'Difensori', roleKey: 'DEF' },
+  { role: 'Midfielder', i18nKey: 'roles.midfielder', fallback: 'Centrocampisti', roleKey: 'MID' },
+  { role: 'Attacker', i18nKey: 'roles.attacker', fallback: 'Attaccanti', roleKey: 'ATT' },
 ];
 
 // Nome e ruolo: buildItems — costruisce items (header/righe) in base a raggruppamento.
-function buildItems(data: Player[], grouped: boolean): GroupItem[] {
+function buildItems(data: Player[], grouped: boolean, palette: RoleAccentPalette): GroupItem[] {
   if (!grouped) return data.map((p) => ({ kind: 'player', key: `p-${p.id}`, player: p }));
 
   const byRole: Record<string, Player[]> = {};
-  for (const { role } of ROLE_ORDER) byRole[String(role)] = [];
+  for (const { role } of ROLE_DEFS) byRole[String(role)] = [];
 
   data.forEach((p) => {
     const r = p.role ?? '';
@@ -47,10 +53,16 @@ function buildItems(data: Player[], grouped: boolean): GroupItem[] {
   });
 
   const items: GroupItem[] = [];
-  for (const { role, label, key } of ROLE_ORDER) {
+  for (const { role, i18nKey, fallback, roleKey } of ROLE_DEFS) {
     const list = byRole[String(role)] ?? [];
     if (list.length === 0) continue;
-    items.push({ kind: 'header', key: `h-${key}`, label });
+    items.push({
+      kind: 'header',
+      key: `h-${roleKey}`,
+      label: tr(i18nKey, fallback),
+      count: list.length,
+      color: palette[roleKey],
+    });
     for (const p of list) items.push({ kind: 'player', key: `p-${p.id}`, player: p });
   }
   return items;
@@ -61,18 +73,37 @@ function buildItems(data: Player[], grouped: boolean): GroupItem[] {
 // Note tecniche: usa VirtualList; stima dimensioni item e separatori leggeri.
 export function RosterList({ data, grouped = false, header }: RosterListProps) {
   const theme = useAppTheme();
+  const palette: RoleAccentPalette = {
+    GK: theme.colors.warning,
+    DEF: theme.colors.info,
+    MID: theme.colors.success,
+    ATT: theme.colors.danger,
+  };
   const styles = StyleSheet.create({
     content: { paddingBottom: theme.spacing.lg },
-    headerText: {
-      color: theme.colors.textSecondary,
-      fontFamily: theme.fonts.semibold,
-      fontSize: theme.fontSizes.sm,
-      letterSpacing: 0.4,
+    headerBar: { borderRadius: 2, height: theme.fontSizes.sm, width: 3 },
+    headerCount: {
+      color: theme.colors.textMuted,
+      fontFamily: theme.fonts.bold,
+      fontSize: theme.fontSizes.xs,
     },
-    headerWrap: { paddingBottom: theme.spacing.xs, paddingTop: theme.spacing.sm },
+    headerText: {
+      color: theme.colors.textPrimary,
+      fontFamily: theme.fonts.bold,
+      fontSize: theme.fontSizes.sm,
+      letterSpacing: 0.6,
+      textTransform: 'uppercase',
+    },
+    headerWrap: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      gap: theme.spacing.sm,
+      paddingBottom: theme.spacing.xs,
+      paddingTop: theme.spacing.md,
+    },
     sep: { height: theme.spacing.sm },
   });
-  const items = buildItems(data, grouped);
+  const items = buildItems(data, grouped, palette);
 
   // Render JSX
   return (
@@ -94,7 +125,9 @@ export function RosterList({ data, grouped = false, header }: RosterListProps) {
       renderItem={({ item }) =>
         item.kind === 'header' ? (
           <View style={styles.headerWrap}>
+            <View style={[styles.headerBar, { backgroundColor: item.color }]} />
             <Text style={styles.headerText}>{item.label}</Text>
+            <Text style={styles.headerCount}>{item.count}</Text>
           </View>
         ) : (
           <RosterCard player={item.player} />

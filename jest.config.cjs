@@ -13,6 +13,7 @@ const isFullCiCoverageRun = coverageProfile === 'full-ci';
 
 const COVERAGE_EXCLUDES = [
   '!**/__tests__/**',
+  '!**/*.d.ts',
   '!**/*.stories.{ts,tsx}',
   '!**/queryKeys.ts',
   '!**/schemas.ts',
@@ -46,7 +47,7 @@ const collectCoverageFrom = isScopedCoverageRun
 /** @type {import('jest').Config} */
 module.exports = {
   preset: 'jest-expo',
-  setupFilesAfterEnv: ['<rootDir>/jest.setup.ts'],
+  setupFilesAfterEnv: ['<rootDir>/jest.worklets-setup.cjs', '<rootDir>/jest.setup.ts'],
   globalTeardown: '<rootDir>/scripts/jest-global-teardown.cjs',
   reporters: ['default', '<rootDir>/scripts/jest-exit-reporter.cjs'],
 
@@ -66,11 +67,17 @@ module.exports = {
       }
     : undefined,
 
-  modulePathIgnorePatterns: ['<rootDir>/src/modules/leagues/performance/__tests__/__mocks__'],
+  modulePathIgnorePatterns: [
+    '<rootDir>/.tmp/',
+    '<rootDir>/.worktrees/',
+    '<rootDir>/src/modules/leagues/performance/__tests__/__mocks__',
+  ],
   testPathIgnorePatterns: [
     '/node_modules/',
+    '<rootDir>/.tmp/',
+    '<rootDir>/.worktrees/',
     '<rootDir>/src/modules/leagues/performance/__tests__/__mocks__/',
-    '<rootDir>/src/modules/homepage/price/__tests__/e2e/',
+    '<rootDir>/src/modules/match/upcoming/headtohead/__tests__/styleTestUtils.ts', // shared helper, not a test suite
   ],
 
   moduleNameMapper: {

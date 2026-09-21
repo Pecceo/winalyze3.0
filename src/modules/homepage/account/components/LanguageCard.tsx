@@ -1,5 +1,4 @@
-import { Image } from 'expo-image';
-import { ChevronDown } from 'lucide-react-native';
+import { ChevronDown, Languages } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import type { ImageStyle, TextStyle, ViewStyle } from 'react-native';
@@ -7,8 +6,10 @@ import { Modal, Portal, Surface } from 'react-native-paper';
 
 import type { Locale } from '@/core/i18n';
 import { Text, useAppTheme } from '@/core/theme';
+import { Image } from '@/shared/components/SafeImage';
 
 import { COPY } from '../constants';
+import { withAlpha } from '../utils/color';
 
 export type LanguageOption = {
   id: number;
@@ -30,6 +31,7 @@ export function LanguageCard({ value, options, flags, onChange }: Props) {
   const theme = useAppTheme();
   const [open, setOpen] = useState(false);
   const flagSize = Math.round(theme.spacing.xl);
+  const iconSize = Math.round(theme.fontSizes.md);
   const selected = options.find((opt) => opt.locale === value) ?? options[0];
 
   const styles = useMemo(() => {
@@ -41,6 +43,9 @@ export function LanguageCard({ value, options, flags, onChange }: Props) {
       flag: ImageStyle;
       flagFallback: ViewStyle;
       flagFallbackText: TextStyle;
+      header: ViewStyle;
+      headerText: ViewStyle;
+      iconChip: ViewStyle;
       modalCard: ViewStyle;
       modalList: ViewStyle;
       option: ViewStyle;
@@ -92,6 +97,16 @@ export function LanguageCard({ value, options, flags, onChange }: Props) {
       },
       flagFallbackText: {
         color: theme.colors.textSecondary,
+      },
+      header: { alignItems: 'center', flexDirection: 'row', gap: theme.spacing.md },
+      headerText: { flex: 1, minWidth: 0 },
+      iconChip: {
+        alignItems: 'center',
+        backgroundColor: withAlpha(theme.colors.warning, 0.16),
+        borderRadius: theme.radius.md,
+        height: theme.spacing['3xl'],
+        justifyContent: 'center',
+        width: theme.spacing['3xl'],
       },
       modalCard: {
         backgroundColor: theme.colors.surface,
@@ -153,12 +168,19 @@ export function LanguageCard({ value, options, flags, onChange }: Props) {
 
   return (
     <Surface style={styles.card} elevation={1}>
-      <Text variant="label" style={styles.title}>
-        {COPY.languageTitle}
-      </Text>
-      <Text variant="caption" style={styles.subtitle}>
-        {COPY.languageSubtitle}
-      </Text>
+      <View style={styles.header}>
+        <View style={styles.iconChip}>
+          <Languages size={iconSize} color={theme.colors.warning} />
+        </View>
+        <View style={styles.headerText}>
+          <Text variant="label" style={styles.title}>
+            {COPY.languageTitle}
+          </Text>
+          <Text variant="caption" style={styles.subtitle}>
+            {COPY.languageSubtitle}
+          </Text>
+        </View>
+      </View>
 
       <TouchableOpacity
         style={styles.dropdown}

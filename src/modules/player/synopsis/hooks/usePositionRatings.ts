@@ -202,7 +202,10 @@ export function normalizeLineupPosition(
   const rowCount = getRowCountForFormation(formation, coords.row);
   const colCount = getColCountForRow(coords.row, formation, coords.col);
   let col = coords.col;
-  if (isAwayFixture(lineup) && colCount >= 3) {
+
+  // Lineup columns are stored from the match-field perspective. For a neutral
+  // player card, home rows must be mirrored so tactical left/right stay stable.
+  if (isHomeFixture(lineup) && colCount >= 3) {
     col = colCount + 1 - col;
   }
   col = Math.min(Math.max(col, 1), colCount);
@@ -244,10 +247,10 @@ function getColCountForRow(row: number, formation?: string | null, fallbackCol?:
   return Math.max(expectedCount ?? 0, fallbackCol ?? 0, 1);
 }
 
-function isAwayFixture(row: Pick<LineupRow, 'fixture' | 'team_id'>) {
+function isHomeFixture(row: Pick<LineupRow, 'fixture' | 'team_id'>) {
   const fixture = row.fixture ?? null;
   if (!fixture || !row.team_id) return false;
-  return fixture.away_team_id === row.team_id;
+  return fixture.home_team_id === row.team_id;
 }
 
 function resolveFixtureFormation(row: Pick<LineupRow, 'fixture' | 'team_id'>): string | null {

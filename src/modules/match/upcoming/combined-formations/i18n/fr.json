@@ -1,66 +1,72 @@
 {
   "disabled": "Fonctionnalité désactivée",
   "empty": "Aucune donnée disponible",
-  "loading": "Chargement des compositions…",
+  "loading": "Chargement des duels…",
   "home": "Domicile",
   "away": "Extérieur",
-  "title_official": "Compositions officielles",
-  "title_probable": "Compositions probables",
-  "badge_official": "Officiel",
-  "badge_estimated": "Estimées",
-  "hint": "Conseil : touchez un joueur pour mettre en évidence les adversaires proches et voir les statistiques associées.",
-  "stats_unavailable": "Statistiques limitées : certaines valeurs peuvent ne pas être disponibles.",
-  "stats_unavailable_short": "Statistiques partielles : certaines fonctions peuvent ne pas être disponibles.",
   "error_generic": "Une erreur s'est produite",
+  "select_player": "Touchez un joueur pour analyser le duel",
   "stats": {
-    "header": "Statistiques",
-    "fouls": "Fautes commises",
-    "fouled": "Fautes subies",
+    "fouls": "Fautes",
+    "fouled": "Subies",
     "tackles": "Tacles",
-    "x90_on": "x90 : Activé",
-    "x90_off": "x90 : Désactivé"
+    "card": "Carton"
   },
-  "selected": {
-    "header": "Joueur sélectionné"
+  "status": {
+    "official": "Composition officielle",
+    "probable": "Compositions probables",
+    "estimated": "Composition estimée"
   },
-  "x90": {
-    "suffix": "(x90)"
+  "referee": {
+    "yellowsPerMatch": "jaunes/match",
+    "foulsPerMatch": "fautes/match",
+    "severity": {
+      "strict": "Sévère",
+      "balanced": "Dans la moyenne",
+      "lenient": "Clément"
+    }
+  },
+  "roles": {
+    "GK": "Gardien",
+    "DEF": "Défenseur",
+    "MID": "Milieu",
+    "FWD": "Attaquant"
+  },
+  "panel": {
+    "minutes": "~{{min}}' attendues",
+    "lambda": {
+      "metric": "{{category}} attendues",
+      "card": "prob. jaune"
+    },
+    "pills": {
+      "card": "jaune"
+    },
+    "last10": "10 derniers :",
+    "hits": {
+      "metric": "{{hits}}/{{total}} avec 2+ {{category}}",
+      "card": "{{hits}}/{{total}} avec carton"
+    },
+    "mirror": {
+      "fouls": "fautes/90",
+      "fouled": "subies/90"
+    },
+    "duels": "SES DUELS"
   },
   "nearby": {
-    "fouled": "Fautes subies par les adversaires proches",
-    "fouls": "Fautes commises par les adversaires proches",
-    "tackles": "Tacles par les adversaires proches",
-    "avg_fouled": "Moyenne des fautes subies par les joueurs proches",
-    "avg_fouls": "Moyenne des fautes commises par les joueurs proches",
-    "avg_tackles": "Moyenne des tacles par les joueurs proches"
+    "empty": "Aucun adversaire proche trouvé"
   },
-  "expected": {
-    "prefix": "Valeur attendue",
-    "player_avg": "moyenne du joueur",
-    "nearby_avg": "moyenne des proches",
-    "nearby_mean": "moyenne des proches",
-    "context_weight": "poids du contexte",
-    "confidence": "fiabilité",
-    "match_sentence": "Valeur attendue de {{value}} {{category}} dans ce match",
-    "match_prefix": "Valeur attendue de",
-    "match_suffix": "{{category}} dans ce match"
-  },
-  "select_player": "Sélectionnez un joueur pour voir les statistiques",
-  "predictions": {
-    "header": "Prévisions",
-    "cta": "Générer des prévisions",
-    "generating": "Génération des prévisions…",
-    "fouls_both_high": "{{name}} ({{playerValue}} fautes/match) pourrait commettre plusieurs fautes : les adversaires proches subissent en moyenne {{opponentAvg}} fautes.",
-    "fouls_player_high": "{{name}} ({{playerValue}} fautes/match) pourrait trouver moins de contacts : les adversaires proches ne subissent que {{opponentAvg}} fautes.",
-    "fouls_opponent_high": "{{name}} commet peu de fautes ({{playerValue}}/match), mais les adversaires proches subissent de nombreuses fautes ({{opponentAvg}}).",
-    "fouled_both_high": "{{name}} ({{playerValue}} fautes subies/match) pourrait souvent être arrêté : les adversaires proches commettent en moyenne {{opponentAvg}} fautes.",
-    "fouled_player_high": "{{name}} subit beaucoup de fautes ({{playerValue}}/match), mais les adversaires proches ne commettent que {{opponentAvg}} fautes.",
-    "fouled_opponent_high": "{{name}} subit peu de fautes ({{playerValue}}/match), mais les adversaires proches sont agressifs ({{opponentAvg}} fautes).",
-    "tackles_both_high": "{{name}} ({{playerValue}} tacles/match) jouera dans une zone très disputée (adversaires {{opponentAvg}} tacles).",
-    "tackles_player_high": "{{name}} est très actif dans les tacles ({{playerValue}}/match) contre des adversaires moins physiques ({{opponentAvg}}).",
-    "tackles_opponent_high": "{{name}} effectue peu de tacles ({{playerValue}}/match) contre des adversaires agressifs ({{opponentAvg}})."
-  },
-  "player": {
-    "selected_tag": "(sélectionné)"
+  "angles": {
+    "title": "Les meilleurs angles du match",
+    "empty": "Aucun angle pertinent pour ce match",
+    "loading": "Calcul des angles…",
+    "card": "{{name}} — candidat au jaune",
+    "fouls": "{{name}} — plus de 1.5 fautes",
+    "zone": "Duel chaud — {{name}} vs {{opponent}}",
+    "reason": {
+      "per90": "{{value}} fautes/90",
+      "hitrate": "{{hits}}/{{total}} récents avec {{threshold}}+",
+      "referee": "arbitre sévère ({{value}} jaunes/match)",
+      "duel": "en duel avec {{name}} ({{value}} subies/90)"
+    }
   }
 }

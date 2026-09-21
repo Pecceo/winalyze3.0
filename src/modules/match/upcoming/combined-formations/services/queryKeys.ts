@@ -1,23 +1,22 @@
 // File: src/modules/match/upcoming/combined-formations/services/queryKeys.ts
-// Descrizione: Chiavi TanStack Query per il modulo Combined Formations.
-// Responsabilità: Centralizzare la generazione delle queryKey per lineups e aggregati.
-// Utilizzo: Importate dalle query del modulo per caching e invalidation.
+// Descrizione: Chiavi TanStack Query del modulo Duelli (combined-formations).
+// Responsabilità: Centralizzare la generazione delle queryKey per caching/invalidation.
+// Utilizzo: Importate dalle query del modulo.
 
-export const combinedLineupsKey = (matchId: string | number) =>
-  ['match', 'prematch', 'combined', 'lineups', String(matchId)] as const;
+export const combinedRecentFormKey = (idsHash: string, lastN: number) =>
+  ['match', 'prematch', 'combined', 'recentForm', idsHash, lastN] as const;
 
-export const combinedNormalizedLineupsKey = (
+export const combinedRefereeKey = (
   matchId: string | number,
-  homeId: string | number,
-  awayId: string | number,
+  leagueId?: string | number | null,
+  seasonId?: string | number | null,
 ) =>
-  ['match', 'prematch', 'combined', 'lineupsNormalized', String(matchId), String(homeId), String(awayId)] as const;
-
-export const combinedFrequentKey = (homeId: string | number, awayId: string | number) =>
-  ['match', 'prematch', 'combined', 'frequent', String(homeId), String(awayId)] as const;
-
-export const combinedPlayerAggKey = (idsHash: string) =>
-  ['match', 'prematch', 'combined', 'playerAgg', idsHash] as const;
-
-export const combinedPlayerStatsKey = (matchId: string | number, playerId?: string | number) =>
-  ['match', 'prematch', 'combined', 'playerStats', String(matchId), playerId ?? 'all'] as const;
+  [
+    'match',
+    'prematch',
+    'combined',
+    'referee',
+    String(matchId),
+    leagueId ?? 'league:unknown',
+    seasonId ?? 'season:unknown',
+  ] as const;

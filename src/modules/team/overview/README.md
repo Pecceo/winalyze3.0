@@ -5,17 +5,19 @@
 **Modulo:** `src/modules/team/overview`  
 **Scopo:** fornire la tab **Panoramica** di una squadra: **forma recente (ultime 5)**, **highlight di performance** (se la lega è nota), **leader giocatori** (gol/assist/rating) e **insight statistici** (last10/last5 vs media stagionale).
 
+> **Redesign bold/sportivo:** in cima lo **stato di forma** (streak V/P/S + record + % vittorie, `FormStreak`) e la **prossima partita** (`NextMatchCard`, ora collegata via `getNextMatch`). Performance con **badge di ranking**, leaders ricchi (avatar + valore colorato), insight con **icone di trend**. Sistema di card condiviso `TeamCard` (sfondo transparent).
+
 Cosa offre, in breve:
 
 - Una screen pronta: `TeamOverviewTabScreen`.
 - Un hook “orchestratore” `useTeamOverview(teamId, teamName?, leagueId?)` basato su **TanStack Query**.
 - Services di fetch/derivazione:
-  - `getTeamMatches` (ultime FT per forma)
+  - `getTeamMatches` (ultime fixture concluse per forma)
   - `getPerformanceHighlights` (top/bottom 5 per metriche di lega)
   - `getTeamLeaders` (leader da `player_general_stats`)
   - `getTeamInsights` (insight da tabelle `team*_stats` / last10 / last5)
   - `getNextMatch` (prossima `NS`/`LIVE`, utile anche fuori da questa screen)
-- Componenti UI “pronti” per stati e card: `LoadingState`, `ErrorView`, `EmptyState`, `InsightsList`, `MatchCard`, `NextMatchCard`.
+- Componenti UI “pronti”: `TeamCard` (card coordinata), `FormStreak` (stato di forma), `NextMatchCard` (prossima partita), `InsightsList` (con trend), `LoadingState`, `MatchCard`; stati error/empty via `@/shared/ui/states`.
 
 **Quando usarlo**
 
@@ -94,7 +96,7 @@ Hook (comodo per comporre la stessa UI o estrarre dati):
 import { useTeamOverview } from '@/src/modules/team/overview';
 
 const o = useTeamOverview(teamId, teamName, leagueId);
-// o.loading, o.error, o.form, o.performanceHighlights, o.leaders, o.insights, o.refetchAll
+// o.loading, o.error, o.form, o.nextMatch, o.performanceHighlights, o.leaders, o.insights, o.refetchAll
 ```
 
 Servizi (uso a basso livello):
@@ -196,7 +198,7 @@ Riferimento: `./hooks/useTeamOverview.ts`
 
 - `./services/getTeamMatches.ts`
   - Query su `fixtures` con join team mini (`teams!home_team_id` / `teams!away_team_id`).
-  - Filtri: `.eq('status','FT')`, `.order('date', descending)`, `.limit(limit)`.
+  - Filtri: fixture concluse secondo il contratto canonico, `.order('date', descending)`, `.limit(limit)`.
   - Validazione: `FixtureListSchema.parse(data ?? [])`.
   - Error handling: catch → log e ritorna `[]`.
 
@@ -207,7 +209,7 @@ Riferimento: `./hooks/useTeamOverview.ts`
 
 - `./services/getTeamLeaders.ts`
   - Query tabella `player_general_stats` + join `players`.
-  - Soglia `MIN_MATCHES = 5`.
+  - Soglia `MIN_MATCHES = 3`.
   - Restituisce array con (fino a) 3 leader: goals, assists, rating.
 
 - `./services/getTeamInsights.ts`

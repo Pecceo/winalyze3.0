@@ -30,6 +30,7 @@ import type { LocationFilter, Team } from '../types';
 export type ClassicAnalyzedMatch = {
   match: MatchData;
   settlement: 'win' | 'loss' | 'void';
+  teamResult: 'win' | 'draw' | 'loss';
   scoreLabel: string;
 };
 
@@ -44,6 +45,9 @@ export type UsePreMatchClassicAnalysisParams = {
   homeTeam: Team;
   awayTeam: Team;
   leagueId: string;
+  seasonId?: string | number | null;
+  homeLeagueId?: string;
+  awayLeagueId?: string;
 };
 
 const MATCH_LINES: ClassicMatchLinePreset[] = [0.5, 1.5, 2.5, 3.5, 4.5];
@@ -72,6 +76,34 @@ const toInteger = (value: unknown): number | null => {
   return numeric;
 };
 
+function resolveTeamResult(
+  match: MatchData,
+  teamId: string,
+  scoreHome: number,
+  scoreAway: number,
+): ClassicAnalyzedMatch['teamResult'] {
+  if (scoreHome === scoreAway) return 'draw';
+  const isTeamHome = String(match.home_team_id ?? '') === String(teamId);
+  const teamWon = isTeamHome ? scoreHome > scoreAway : scoreAway > scoreHome;
+  return teamWon ? 'win' : 'loss';
+}
+
+function resolveHistoricalTeamSide(match: MatchData, teamId: string): TeamSide | null {
+  if (String(match.home_team_id ?? '') === String(teamId)) return 'home';
+  if (String(match.away_team_id ?? '') === String(teamId)) return 'away';
+  return null;
+}
+
+function usesHistoricalTeamSide(market: ClassicMarketKey): boolean {
+  return (
+    market === 'one_x_two' ||
+    market === 'double_chance' ||
+    market === 'dnb' ||
+    market === 'uo_team' ||
+    market === 'multigol_team'
+  );
+}
+
 function buildSummary(matches: ClassicAnalyzedMatch[]): ClassicSummary {
   const wins = matches.filter((item) => item.settlement === 'win').length;
   const voidCount = matches.filter((item) => item.settlement === 'void').length;
@@ -87,6 +119,8 @@ function buildSummary(matches: ClassicAnalyzedMatch[]): ClassicSummary {
 
 export function usePreMatchClassicAnalysis(params: UsePreMatchClassicAnalysisParams) {
   const { homeTeam, awayTeam, leagueId } = params;
+  const homeLeagueId = params.homeLeagueId ?? leagueId;
+  const awayLeagueId = params.awayLeagueId ?? leagueId;
 
   const [market, setMarket] = useState<ClassicMarketKey>('one_x_two');
   const [locationFilter, setLocationFilter] = useState<LocationFilter>('Casa/Trasferta');
@@ -108,16 +142,22 @@ export function usePreMatchClassicAnalysis(params: UsePreMatchClassicAnalysisPar
     if (openedTrackedRef.current) return;
     openedTrackedRef.current = true;
     track('Match.PreMatch.Analysis.Classic.Opened' as EventName, {
+      awayLeagueId,
       leagueId,
+      seasonId: params.seasonId ?? null,
+      homeLeagueId,
       homeTeamId: homeTeam.id,
       awayTeamId: awayTeam.id,
     });
-  }, [awayTeam.id, homeTeam.id, leagueId]);
+  }, [awayLeagueId, awayTeam.id, homeLeagueId, homeTeam.id, leagueId, params.seasonId]);
 
   const { data, isLoading, isFetching, error, refetch } = useAnalysisMatchesQuery({
     homeTeamId: homeTeam.id,
     awayTeamId: awayTeam.id,
     leagueId,
+    seasonId: params.seasonId ?? null,
+    homeLeagueId,
+    awayLeagueId,
   });
 
   const homeMatches = data?.homeMatches ?? [];
@@ -292,12 +332,13 @@ export function usePreMatchClassicAnalysis(params: UsePreMatchClassicAnalysisPar
   );
 
   const analyze = useCallback(
-    (matches: MatchData[], side: 'home' | 'away'): ClassicAnalyzedMatch[] => {
+    (matches: MatchData[], side: 'home' | 'away', teamId: string): ClassicAnalyzedMatch[] => {
       return matches
         .map((match) => {
           const scoreHome = toInteger(match.score_home);
           const scoreAway = toInteger(match.score_away);
           if (scoreHome === null || scoreAway === null) return null;
+          const teamResult = resolveTeamResult(match, teamId, scoreHome, scoreAway);
 
           if (market === 'combo_base' || market === 'combo_chance') {
             if (!selectedComboOutcome) return null;
@@ -312,16 +353,23 @@ export function usePreMatchClassicAnalysis(params: UsePreMatchClassicAnalysisPar
             return {
               match,
               settlement,
+              teamResult,
               scoreLabel: `${scoreHome}-${scoreAway}`,
             };
           }
 
-          const selection = buildSelection(side);
+          const historicalSide = usesHistoricalTeamSide(market)
+            ? resolveHistoricalTeamSide(match, teamId)
+            : side;
+          if (!historicalSide) return null;
+
+          const selection = buildSelection(historicalSide);
           if (!selection) return null;
 
           return {
             match,
             settlement: settleSelection(scoreHome, scoreAway, selection),
+            teamResult,
             scoreLabel: `${scoreHome}-${scoreAway}`,
           };
         })
@@ -331,12 +379,12 @@ export function usePreMatchClassicAnalysis(params: UsePreMatchClassicAnalysisPar
   );
 
   const homeAnalyzedMatches = useMemo(
-    () => analyze(filteredHomeMatches, 'home'),
-    [analyze, filteredHomeMatches],
+    () => analyze(filteredHomeMatches, 'home', homeTeam.id),
+    [analyze, filteredHomeMatches, homeTeam.id],
   );
   const awayAnalyzedMatches = useMemo(
-    () => analyze(filteredAwayMatches, 'away'),
-    [analyze, filteredAwayMatches],
+    () => analyze(filteredAwayMatches, 'away', awayTeam.id),
+    [analyze, awayTeam.id, filteredAwayMatches],
   );
 
   const homeSummary = useMemo(() => buildSummary(homeAnalyzedMatches), [homeAnalyzedMatches]);

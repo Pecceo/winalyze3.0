@@ -17,7 +17,7 @@ jest.mock('@/core/i18n', () => ({
 }));
 
 describe('FiltersToggle', () => {
-  it('renders labels and triggers onChange', () => {
+  it('uses the shared outline chips and preserves filter changes', () => {
     const onChange = jest.fn();
     render(
       <ThemeProvider theme={baseTheme}>
@@ -25,11 +25,16 @@ describe('FiltersToggle', () => {
       </ThemeProvider>,
     );
 
-    expect(screen.getByText('GENERALE')).toBeTruthy();
-    expect(screen.getByText('CASA')).toBeTruthy();
-    expect(screen.getByText('TRASFERTA')).toBeTruthy();
+    expect(screen.getByTestId('team.statistics.filters.scroll')).toBeTruthy();
+    expect(screen.getByText('Generale')).toBeTruthy();
+    expect(screen.getByText('Casa')).toBeTruthy();
+    expect(screen.getByText('Trasferta')).toBeTruthy();
+    expect(screen.getByTestId('team.statistics.filter.all').props.accessibilityState).toEqual({
+      selected: true,
+      disabled: false,
+    });
 
-    fireEvent.press(screen.getByText('CASA'));
+    fireEvent.press(screen.getByTestId('team.statistics.filter.home'));
     expect(onChange).toHaveBeenCalledWith('home');
   });
 });

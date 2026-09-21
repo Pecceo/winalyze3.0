@@ -5,15 +5,17 @@
 
 // Import librerie di base
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 // Import componenti/moduli interni
+import { useTeamContext } from '@/app-lib/team/TeamContext';
 import { track } from '@/core/analytics';
 import { isTeamFormationsEnabled } from '@/core/flags';
 import { useAppTheme } from '@/core/theme';
 import type { TeamCompetitionScope } from '@/modules/team/common/competitionScope';
 import { useTeamPerfOpen } from '@/modules/team/performance/useTeamPerfOpen';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
+import { hasMinimumPlayedMatches } from '@/shared/utils/minimumPlayedMatches';
 
 import { FormationField } from '../components/FormationField';
 import { FormationSkeleton } from '../components/LoadingState';
@@ -23,6 +25,20 @@ import { useIdealFormation } from '../hooks/useIdealFormation';
 import { useResponsiveDotSize } from '../hooks/useResponsiveDotSize';
 import { registerTeamFormationsI18n, tf } from '../i18n/register';
 import { computeRowMeta, FORMATION_POSITION_CONFIG, getPositionPercent } from '../utils/formation';
+import { getLineKey, type LinePalette } from '../utils/line';
+
+const normalizeHexColor = (value?: string | null): string | undefined => {
+  if (!value) return undefined;
+  const trimmed = value.trim();
+  if (!trimmed) return undefined;
+  const normalized = trimmed.startsWith('#') ? trimmed : `#${trimmed}`;
+  if (!/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(normalized)) return undefined;
+  if (normalized.length === 4) {
+    const [, r, g, b] = normalized;
+    return `#${r}${r}${g}${g}${b}${b}`;
+  }
+  return normalized;
+};
 
 type Props = {
   teamId: string | number;
@@ -36,34 +52,56 @@ export function IdealFormationsTabScreen({ teamId, competitionScope }: Props) {
   registerTeamFormationsI18n();
   const formationsEnabled = isTeamFormationsEnabled?.() ?? false;
   const theme = useAppTheme();
-  const dotSize = useResponsiveDotSize(36);
+  const team = useTeamContext();
+  const dotSize = Math.round(useResponsiveDotSize(36) * 1.18);
   const [fieldWidth, setFieldWidth] = useState(0);
+  const teamTextColor = useMemo(
+    () => normalizeHexColor(team?.teamData?.textColor),
+    [team?.teamData?.textColor],
+  );
+  const headerTextColor = teamTextColor ?? theme.colors.textPrimary;
+  const linePalette: LinePalette = {
+    GK: theme.colors.warning,
+    DEF: theme.colors.info,
+    MID: theme.colors.success,
+    ATT: theme.colors.danger,
+  };
   const styles = StyleSheet.create({
+    chipText: {
+      color: headerTextColor,
+      fontFamily: theme.fonts.bold,
+      fontSize: theme.fontSizes.lg,
+      letterSpacing: 1,
+    },
     container: {
       backgroundColor: theme.colors.transparent,
-      flex: 1,
+      flexGrow: 1,
       padding: theme.spacing.lg,
     },
     header: {
-      alignItems: 'center',
+      alignItems: 'flex-end',
       flexDirection: 'row',
-      justifyContent: 'center',
+      justifyContent: 'space-between',
       marginBottom: theme.spacing.md,
     },
+    headerLeft: { flex: 1, marginRight: theme.spacing.sm },
     playerSlot: {
       alignItems: 'center',
       position: 'absolute',
     },
+    scroll: {
+      backgroundColor: theme.colors.transparent,
+      flex: 1,
+    },
     subtitle: {
-      color: theme.colors.textSecondary,
+      color: headerTextColor,
       fontSize: theme.fontSizes.sm,
-      fontWeight: '500',
-      marginLeft: theme.spacing.sm,
+      marginTop: 2,
     },
     title: {
-      color: theme.colors.textPrimary,
+      color: headerTextColor,
+      fontFamily: theme.fonts.bold,
       fontSize: theme.fontSizes.lg,
-      fontWeight: '600',
     },
   });
   // Effetti (useEffect)
@@ -84,6 +122,7 @@ export function IdealFormationsTabScreen({ teamId, competitionScope }: Props) {
   );
   const calmLoading = useDebouncedLoading(isLoading, 200);
   const resolvedError = isError ? (error ?? new Error('generic')) : null;
+  const hasMinimumSample = hasMinimumPlayedMatches(data?.sampleMatches);
 
   const handleFieldLayout = useCallback(
     (event: { nativeEvent: { layout: { width: number } } }) => {
@@ -124,6 +163,7 @@ export function IdealFormationsTabScreen({ teamId, competitionScope }: Props) {
         left,
         rowSize,
         labelWidth,
+        lineKey: getLineKey(player.row, meta.rows),
         key: `${player.row}:${player.col}:${player.id}:${index}`,
       };
     });
@@ -135,7 +175,7 @@ export function IdealFormationsTabScreen({ teamId, competitionScope }: Props) {
       ? 'disabled'
       : resolvedError
         ? 'error'
-        : players.length === 0
+        : players.length === 0 || !hasMinimumSample
           ? 'empty'
           : 'success';
 
@@ -152,6 +192,7 @@ export function IdealFormationsTabScreen({ teamId, competitionScope }: Props) {
     competitionScope?.cacheKey,
     data?.formation,
     data?.players,
+    hasMinimumSample,
     formationsEnabled,
     resolvedError,
   ]);
@@ -192,7 +233,7 @@ export function IdealFormationsTabScreen({ teamId, competitionScope }: Props) {
     <QueryState
       isLoading={false}
       error={resolvedError}
-      isEmpty={!isError && (!data || data.players.length === 0)}
+      isEmpty={!isError && (!data || data.players.length === 0 || !hasMinimumSample)}
       renderError={(err) => {
         const variant = (err as Error | undefined)?.message === 'timeout' ? 'timeout' : 'generic';
         const subtitle =
@@ -220,25 +261,40 @@ export function IdealFormationsTabScreen({ teamId, competitionScope }: Props) {
       renderEmpty={() => (
         <AppEmptyState
           title={tf('empty.title', 'Formazione non disponibile')}
-          subtitle={tf(
-            'empty.hint',
-            'Non sono ancora disponibili dati sufficienti per calcolare la formazione ideale. Riprova più tardi.',
-          )}
+          subtitle={
+            data?.players.length && !hasMinimumSample
+              ? tf(
+                  'minimumMatches.hint',
+                  'La formazione ideale sarà disponibile dopo almeno 3 partite giocate.',
+                )
+              : tf(
+                  'empty.hint',
+                  'Non sono ancora disponibili dati sufficienti per calcolare la formazione ideale. Riprova più tardi.',
+                )
+          }
           accessibilityLabel={tf('a11y.empty', 'Stato vuoto formazione')}
           testID="screen.team.formations.empty"
         />
       )}
     >
-      <View style={styles.container} testID="screen.team.formations">
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.container}
+        showsVerticalScrollIndicator={false}
+        testID="screen.team.formations"
+      >
         <View style={styles.header}>
-          <Text style={styles.title} accessibilityRole="header">
-            {tf('title', 'Formazione Ideale')}
-          </Text>
-          {!!data?.formation && (
-            <Text style={styles.subtitle}>
-              {tf('module', '({{module}})', { module: data.formation })}
+          <View style={styles.headerLeft}>
+            <Text style={styles.title} accessibilityRole="header">
+              {tf('title', 'Formazione Ideale')}
             </Text>
-          )}
+            {data?.sampleMatches ? (
+              <Text style={styles.subtitle}>
+                {tf('sampleMatches', 'su {{count}} partite', { count: data.sampleMatches })}
+              </Text>
+            ) : null}
+          </View>
+          {data?.formation ? <Text style={styles.chipText}>{data.formation}</Text> : null}
         </View>
 
         <FormationField onLayout={handleFieldLayout}>
@@ -263,11 +319,13 @@ export function IdealFormationsTabScreen({ teamId, competitionScope }: Props) {
                 rowSize={player.rowSize}
                 isCaptain={player.isCaptain}
                 labelWidth={player.labelWidth}
+                photo={player.photo}
+                accentColor={linePalette[player.lineKey]}
               />
             </View>
           ))}
         </FormationField>
-      </View>
+      </ScrollView>
     </QueryState>
   );
 }

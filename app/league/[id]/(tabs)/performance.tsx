@@ -14,6 +14,7 @@ const EMPTY_MESSAGE_COLOR = '#E0E0E0';
 export default function LeaguePerformanceRoute() {
   const league = useLeagueContext();
   const leagueId = league?.leagueId;
+  const seasonId = league?.leagueData?.season ?? null;
   const leagueInfo = league?.leagueData
     ? { name: league.leagueData.name, logo: league.leagueData.logo }
     : undefined;
@@ -21,7 +22,7 @@ export default function LeaguePerformanceRoute() {
   return (
     <LeagueTabFrame>
       {leagueId ? (
-        <PerformanceScreen leagueId={leagueId} leagueInfo={leagueInfo} />
+        <PerformanceScreen leagueId={leagueId} seasonId={seasonId} leagueInfo={leagueInfo} />
       ) : (
         <View style={styles.center}>
           <Text style={styles.message}>Lega non disponibile</Text>

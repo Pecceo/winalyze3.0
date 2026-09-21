@@ -1,0 +1,521 @@
+import React, { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+
+import { Text, useAppTheme } from '@/core/theme';
+import type { MarketFamily } from '@/shared/markets/types';
+import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
+
+import { ExpectedRing } from '../components/ExpectedRing';
+import { LoadingState } from '../components/LoadingState';
+import { mc } from '../i18n/register';
+import type { CompareV2Markets } from '../services/compareV2';
+import { useCompareV2Query } from '../services/queries';
+
+type TeamInfo = { name: string; logo: string };
+
+export type CompareV2ViewProps = {
+  fixtureId?: string | number | null;
+  homeTeam: TeamInfo;
+  awayTeam: TeamInfo;
+  marketFamily: MarketFamily;
+};
+
+type ClassicMarket =
+  | 'btts'
+  | 'uo_match'
+  | 'uo_team'
+  | 'multigol_match'
+  | 'multigol_team'
+  | 'c22_2t_1x2_uo';
+type StatisticsMarket = 'possession' | 'tackles';
+
+const CLASSIC_MARKETS: { key: ClassicMarket; label: string }[] = [
+  { key: 'btts', label: 'Goal / No Goal' },
+  { key: 'uo_match', label: 'Over / Under' },
+  { key: 'uo_team', label: 'Over / Under Team' },
+  { key: 'multigol_match', label: 'Multigol' },
+  { key: 'multigol_team', label: 'Multigol Team' },
+  { key: 'c22_2t_1x2_uo', label: '2T 1X2 + O/U' },
+];
+
+const STATISTICS_MARKETS: { key: StatisticsMarket; label: string }[] = [
+  { key: 'possession', label: 'Possesso' },
+  { key: 'tackles', label: 'Contrasti' },
+];
+
+const formatPercent = (value: number) => `${value.toFixed(1)}%`;
+const formatExpected = (value: number) => value.toFixed(1);
+const staticStyles = StyleSheet.create({
+  centerText: { textAlign: 'center' },
+  choice: { borderWidth: 1 },
+  ringRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center' },
+});
+
+function ChoiceRow<T extends string>({
+  values,
+  selected,
+  onSelect,
+  testID,
+}: {
+  values: { key: T; label: string }[];
+  selected: T;
+  onSelect: (value: T) => void;
+  testID: string;
+}) {
+  const theme = useAppTheme();
+  return (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      contentContainerStyle={{ gap: theme.spacing.sm, paddingVertical: theme.spacing.sm }}
+      testID={testID}
+    >
+      {values.map((value) => {
+        const active = value.key === selected;
+        return (
+          <Pressable
+            key={value.key}
+            accessibilityRole="button"
+            accessibilityState={{ selected: active }}
+            onPress={() => onSelect(value.key)}
+            style={[
+              staticStyles.choice,
+              {
+                backgroundColor: active ? theme.colors.accent : theme.colors.surfaceAlt,
+                borderColor: active ? theme.colors.accent : theme.colors.border,
+                borderRadius: theme.radius.pill,
+                paddingHorizontal: theme.spacing.md,
+                paddingVertical: theme.spacing.sm,
+              },
+            ]}
+          >
+            <Text
+              style={{
+                color: active ? theme.colors.accentContrast : theme.colors.textSecondary,
+                fontFamily: theme.fonts.medium,
+                fontSize: theme.fontSizes.xs,
+              }}
+            >
+              {value.label}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </ScrollView>
+  );
+}
+
+function RingRow({
+  items,
+}: {
+  items: { label: string; value: number; maxValue: number; color: string; percent?: boolean }[];
+}) {
+  const theme = useAppTheme();
+  return (
+    <View style={[staticStyles.ringRow, { gap: theme.spacing.lg }]}>
+      {items.map((item) => (
+        <ExpectedRing
+          key={item.label}
+          value={item.value}
+          maxValue={item.maxValue}
+          label={item.label}
+          color={item.color}
+          trackColor={theme.colors.surfaceAlt}
+          valueFormatter={item.percent ? formatPercent : formatExpected}
+          size={104}
+        />
+      ))}
+    </View>
+  );
+}
+
+function ProbabilityPair({
+  firstLabel,
+  firstValue,
+  secondLabel,
+  secondValue,
+}: {
+  firstLabel: string;
+  firstValue: number;
+  secondLabel: string;
+  secondValue: number;
+}) {
+  const theme = useAppTheme();
+  return (
+    <RingRow
+      items={[
+        {
+          label: firstLabel,
+          value: firstValue,
+          maxValue: 100,
+          color: theme.colors.accent,
+          percent: true,
+        },
+        {
+          label: secondLabel,
+          value: secondValue,
+          maxValue: 100,
+          color: theme.colors.warning,
+          percent: true,
+        },
+      ]}
+    />
+  );
+}
+
+function StatisticsSurface({
+  markets,
+  homeTeam,
+  awayTeam,
+}: {
+  markets: CompareV2Markets;
+  homeTeam: TeamInfo;
+  awayTeam: TeamInfo;
+}) {
+  const theme = useAppTheme();
+  const [selected, setSelected] = useState<StatisticsMarket>('possession');
+  const tackles = markets.tackles;
+  const expectedMax = Math.max(1, tackles.expected_total);
+
+  return (
+    <>
+      <ChoiceRow
+        values={STATISTICS_MARKETS}
+        selected={selected}
+        onSelect={setSelected}
+        testID="compare.v2.statistics.markets"
+      />
+      {selected === 'possession' ? (
+        <RingRow
+          items={[
+            {
+              label: homeTeam.name,
+              value: markets.possession.expected_home_percent,
+              maxValue: 100,
+              color: theme.colors.accent,
+              percent: true,
+            },
+            {
+              label: awayTeam.name,
+              value: markets.possession.expected_away_percent,
+              maxValue: 100,
+              color: theme.colors.warning,
+              percent: true,
+            },
+          ]}
+        />
+      ) : (
+        <View style={{ gap: theme.spacing.xl }}>
+          <RingRow
+            items={[
+              {
+                label: homeTeam.name,
+                value: tackles.expected_home,
+                maxValue: expectedMax,
+                color: theme.colors.accent,
+              },
+              {
+                label: awayTeam.name,
+                value: tackles.expected_away,
+                maxValue: expectedMax,
+                color: theme.colors.warning,
+              },
+              {
+                label: 'Totale atteso',
+                value: tackles.expected_total,
+                maxValue: expectedMax,
+                color: theme.colors.success,
+              },
+            ]}
+          />
+          <Text style={[staticStyles.centerText, { color: theme.colors.textSecondary }]}>
+            Linea {tackles.line.toFixed(1)}
+          </Text>
+          <ProbabilityPair
+            firstLabel={`Over ${tackles.line.toFixed(1)}`}
+            firstValue={tackles.over_percent}
+            secondLabel={`Under ${tackles.line.toFixed(1)}`}
+            secondValue={tackles.under_percent}
+          />
+        </View>
+      )}
+    </>
+  );
+}
+
+function ClassicSurface({
+  markets,
+  homeTeam,
+  awayTeam,
+}: {
+  markets: CompareV2Markets;
+  homeTeam: TeamInfo;
+  awayTeam: TeamInfo;
+}) {
+  const theme = useAppTheme();
+  const [selected, setSelected] = useState<ClassicMarket>('btts');
+  const [line, setLine] = useState('2.5');
+  const [side, setSide] = useState<'home' | 'away'>('home');
+  const [range, setRange] = useState('1-3');
+  const [c22Line, setC22Line] = useState<'0.5' | '1.5' | '2.5'>('2.5');
+  const [c22Result, setC22Result] = useState<'H' | 'D' | 'A'>('H');
+  const teamName = side === 'home' ? homeTeam.name : awayTeam.name;
+  const lineValue = Number(line);
+
+  const lineOptions = ['0.5', '1.5', '2.5', '3.5', '4.5'].map((key) => ({ key, label: key }));
+  const c22LineOptions: { key: '0.5' | '1.5' | '2.5'; label: string }[] = [
+    { key: '0.5', label: '0.5' },
+    { key: '1.5', label: '1.5' },
+    { key: '2.5', label: '2.5' },
+  ];
+  const c22ResultOptions: { key: 'H' | 'D' | 'A'; label: string }[] = [
+    { key: 'H', label: homeTeam.name },
+    { key: 'D', label: 'Pareggio' },
+    { key: 'A', label: awayTeam.name },
+  ];
+  const sideOptions = [
+    { key: 'home' as const, label: homeTeam.name },
+    { key: 'away' as const, label: awayTeam.name },
+  ];
+  const rangeOptions = markets.multigol_match.ranges.map((item) => ({
+    key: item.range,
+    label: item.range,
+  }));
+
+  let content: React.ReactNode;
+  if (selected === 'btts') {
+    content = (
+      <ProbabilityPair
+        firstLabel="Goal"
+        firstValue={markets.btts.yes_percent}
+        secondLabel="No Goal"
+        secondValue={markets.btts.no_percent}
+      />
+    );
+  } else if (selected === 'uo_match') {
+    const selectedLine = markets.uo_match.lines.find((item) => item.line === lineValue)!;
+    content = (
+      <View style={{ gap: theme.spacing.lg }}>
+        <ChoiceRow
+          values={lineOptions}
+          selected={line}
+          onSelect={setLine}
+          testID="compare.v2.uo-match.lines"
+        />
+        <ProbabilityPair
+          firstLabel={`Over ${line}`}
+          firstValue={selectedLine.over_percent}
+          secondLabel={`Under ${line}`}
+          secondValue={selectedLine.under_percent}
+        />
+      </View>
+    );
+  } else if (selected === 'uo_team') {
+    const selectedLine = markets.uo_team.lines.find(
+      (item) => item.side === side && item.line === lineValue,
+    )!;
+    content = (
+      <View style={{ gap: theme.spacing.lg }}>
+        <ChoiceRow
+          values={sideOptions}
+          selected={side}
+          onSelect={setSide}
+          testID="compare.v2.uo-team.side"
+        />
+        <ChoiceRow
+          values={lineOptions}
+          selected={line}
+          onSelect={setLine}
+          testID="compare.v2.uo-team.lines"
+        />
+        <ProbabilityPair
+          firstLabel={`${teamName} Over ${line}`}
+          firstValue={selectedLine.over_percent}
+          secondLabel={`${teamName} Under ${line}`}
+          secondValue={selectedLine.under_percent}
+        />
+      </View>
+    );
+  } else if (selected === 'multigol_match') {
+    const selectedRange = markets.multigol_match.ranges.find((item) => item.range === range)!;
+    content = (
+      <View style={{ gap: theme.spacing.lg }}>
+        <ChoiceRow
+          values={rangeOptions}
+          selected={range}
+          onSelect={setRange}
+          testID="compare.v2.multigol-match.ranges"
+        />
+        <RingRow
+          items={[
+            {
+              label: `Multigol ${range}`,
+              value: selectedRange.probability_percent,
+              maxValue: 100,
+              color: theme.colors.accent,
+              percent: true,
+            },
+          ]}
+        />
+      </View>
+    );
+  } else if (selected === 'multigol_team') {
+    const selectedRange = markets.multigol_team.ranges.find(
+      (item) => item.side === side && item.range === range,
+    )!;
+    content = (
+      <View style={{ gap: theme.spacing.lg }}>
+        <ChoiceRow
+          values={sideOptions}
+          selected={side}
+          onSelect={setSide}
+          testID="compare.v2.multigol-team.side"
+        />
+        <ChoiceRow
+          values={rangeOptions}
+          selected={range}
+          onSelect={setRange}
+          testID="compare.v2.multigol-team.ranges"
+        />
+        <RingRow
+          items={[
+            {
+              label: `${teamName} ${range}`,
+              value: selectedRange.probability_percent,
+              maxValue: 100,
+              color: theme.colors.accent,
+              percent: true,
+            },
+          ]}
+        />
+      </View>
+    );
+  } else {
+    const c22LineValue = Number(c22Line);
+    const over = markets.c22_2t_1x2_uo.outcomes.find(
+      (item) =>
+        item.line === c22LineValue && item.result === c22Result && item.total_side === 'OVER',
+    );
+    const under = markets.c22_2t_1x2_uo.outcomes.find(
+      (item) =>
+        item.line === c22LineValue && item.result === c22Result && item.total_side === 'UNDER',
+    );
+    content =
+      over && under ? (
+        <View style={{ gap: theme.spacing.lg }}>
+          <ChoiceRow
+            values={c22LineOptions}
+            selected={c22Line}
+            onSelect={setC22Line}
+            testID="compare.v2.c22.lines"
+          />
+          <ChoiceRow
+            values={c22ResultOptions}
+            selected={c22Result}
+            onSelect={setC22Result}
+            testID="compare.v2.c22.result"
+          />
+          <ProbabilityPair
+            firstLabel={`${c22Result} + Over ${c22Line}`}
+            firstValue={over.probability_percent}
+            secondLabel={`${c22Result} + Under ${c22Line}`}
+            secondValue={under.probability_percent}
+          />
+        </View>
+      ) : null;
+  }
+
+  return (
+    <>
+      <ChoiceRow
+        values={CLASSIC_MARKETS}
+        selected={selected}
+        onSelect={setSelected}
+        testID="compare.v2.classic.markets"
+      />
+      {content}
+    </>
+  );
+}
+
+export function CompareV2View({ fixtureId, homeTeam, awayTeam, marketFamily }: CompareV2ViewProps) {
+  const theme = useAppTheme();
+  const query = useCompareV2Query({ fixtureId, enabled: true });
+  const contentStyle = {
+    gap: theme.spacing.xl,
+    paddingBottom: theme.spacing.xxxl,
+    paddingHorizontal: theme.spacing.lg,
+    paddingTop: theme.spacing.md,
+  } as const;
+  const provenanceStyle = {
+    borderTopColor: theme.colors.border,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    color: theme.colors.textMuted,
+    fontSize: theme.fontSizes.xs,
+    marginTop: theme.spacing.xl,
+    paddingTop: theme.spacing.md,
+    textAlign: 'center',
+  } as const;
+  const titleStyle = {
+    color: theme.colors.textPrimary,
+    fontFamily: theme.fonts.bold,
+    fontSize: theme.fontSizes.lg,
+    textAlign: 'center',
+  } as const;
+
+  const unavailable = !query.data || query.data.readiness !== 'READY';
+
+  return (
+    <QueryState
+      isLoading={query.isLoading}
+      error={query.error}
+      isEmpty={!query.isLoading && !query.error && unavailable}
+      renderLoading={() => <LoadingState label={mc('v2.loading', 'Caricamento Compare V2...')} />}
+      renderError={() => (
+        <AppErrorState
+          title={mc('v2.error.title', 'Compare V2 non disponibile')}
+          subtitle={mc('v2.error.subtitle', 'Impossibile caricare le probabilità certificate.')}
+          onRetry={() => query.refetch()}
+          retryLabel={mc('actions.retry', 'Riprova')}
+          testID="compare.v2.error"
+        />
+      )}
+      renderEmpty={() => (
+        <AppEmptyState
+          title={mc('v2.unavailable.title', 'Compare V2 non ancora disponibile')}
+          subtitle={mc(
+            'v2.unavailable.subtitle',
+            'Non esiste ancora un’emissione V2 valida per questa partita.',
+          )}
+          actionLabel={mc('actions.retry', 'Riprova')}
+          onAction={() => query.refetch()}
+          testID="compare.v2.unavailable"
+        />
+      )}
+    >
+      {query.data ? (
+        <ScrollView
+          contentContainerStyle={contentStyle}
+          showsVerticalScrollIndicator={false}
+          testID="compare.v2.ready"
+        >
+          <Text style={titleStyle}>
+            {marketFamily === 'statistics' ? 'Statistiche V2' : 'Probabilità V2'}
+          </Text>
+          {marketFamily === 'statistics' ? (
+            <StatisticsSurface
+              markets={query.data.markets}
+              homeTeam={homeTeam}
+              awayTeam={awayTeam}
+            />
+          ) : (
+            <ClassicSurface markets={query.data.markets} homeTeam={homeTeam} awayTeam={awayTeam} />
+          )}
+          <Text style={provenanceStyle} testID="compare.v2.provenance">
+            {`Compare V2 ${query.data.serving_contract_version} · ${query.data.emission_id.slice(0, 8)}`}
+          </Text>
+        </ScrollView>
+      ) : null}
+    </QueryState>
+  );
+}

@@ -1,17 +1,39 @@
-import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { ArrowLeft, Building2, CalendarClock, ChevronDown, Home } from 'lucide-react-native';
-import React, { useMemo, useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, View, type ColorValue } from 'react-native';
+import {
+  ArrowLeft,
+  Building2,
+  Calendar,
+  Check,
+  ChevronDown,
+  Home,
+  MapPin,
+  Trophy,
+} from 'lucide-react-native';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+  type ColorValue,
+  type LayoutChangeEvent,
+} from 'react-native';
 import { IconButton } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Text, useAppTheme } from '@/core/theme';
-import { STADIUM_ICON_BLACK, STADIUM_ICON_WHITE } from '@/shared/assets/images';
+import {
+  getTeamSeasonKey,
+  getTeamSeasonOptions,
+  resolveTeamSeasonKey,
+} from '@/modules/team/common/competitionScope';
+import { Image } from '@/shared/components/SafeImage';
 import { t } from '@/src/core/i18n';
 import { isHttpUrl } from '@/src/shared/utils/url';
 
+import { isDomesticCupCompetition } from './competitionRank';
 import { td } from './i18n/register';
 import { useTeamContext } from './TeamContext';
 
@@ -39,13 +61,31 @@ const withAlpha = (hex: string, alpha: number): string => {
 
 const TEAM_HEADER_BACKDROP = 'rgba(0, 0, 0, 0.64)';
 
+type SeasonOptionLayout = {
+  width: number;
+  x: number;
+};
+
+const formatCapacity = (value?: number | null): string | null => {
+  const numeric = Number(value);
+  if (!Number.isFinite(numeric) || numeric <= 0) return null;
+  return numeric.toLocaleString('it-IT');
+};
+
 export function TeamHeader() {
   const team = useTeamContext();
   const teamData = team?.teamData;
   const competitionOptions = team?.competitionOptions ?? [];
   const selectedCompetitionId = team?.selectedCompetitionId ?? null;
+  const selectedSeasonKey = team?.selectedSeasonKey ?? null;
   const canSelectCompetition = competitionOptions.length > 0;
   const [competitionModalVisible, setCompetitionModalVisible] = useState(false);
+  const [seasonStripWidth, setSeasonStripWidth] = useState(0);
+  const [seasonContentWidth, setSeasonContentWidth] = useState(0);
+  const [seasonLayoutVersion, setSeasonLayoutVersion] = useState(0);
+  const seasonStripRef = useRef<ScrollView>(null);
+  const seasonOptionLayoutsRef = useRef<Record<string, SeasonOptionLayout>>({});
+  const hasCenteredSeasonRef = useRef(false);
   const theme = useAppTheme();
   const insets = useSafeAreaInsets();
   const displayName = useMemo(() => {
@@ -54,73 +94,211 @@ export function TeamHeader() {
   }, [teamData?.name]);
   const logoUri = useMemo(() => {
     const logo = teamData?.logo ?? undefined;
-    if (isHttpUrl(logo)) return logo as string;
+    if (logo && isHttpUrl(logo)) return logo;
     return undefined;
   }, [teamData?.logo]);
+  const countryFlagUri = useMemo(() => {
+    const flag = teamData?.country?.flag_image ?? undefined;
+    if (flag && isHttpUrl(flag)) return flag;
+    return undefined;
+  }, [teamData?.country?.flag_image]);
   const resolvedPrimary = useMemo(
     () => normalizeHexColor(teamData?.primaryColor),
     [teamData?.primaryColor],
   );
   const resolvedText = useMemo(() => normalizeHexColor(teamData?.textColor), [teamData?.textColor]);
+  const seasonOptions = useMemo(
+    () =>
+      getTeamSeasonOptions({
+        options: competitionOptions,
+        selectedCompetitionId: null,
+      }),
+    [competitionOptions],
+  );
+  const displayedSeasonOptions = useMemo(() => [...seasonOptions].reverse(), [seasonOptions]);
+  const seasonStripOrderKey = useMemo(
+    () => displayedSeasonOptions.map((option) => option.key).join('|'),
+    [displayedSeasonOptions],
+  );
+  const effectiveSeasonKey = useMemo(
+    () =>
+      resolveTeamSeasonKey({
+        options: competitionOptions,
+        selectedCompetitionId: null,
+        selectedSeasonKey,
+      }),
+    [competitionOptions, selectedSeasonKey],
+  );
+  const competitionChoices = useMemo(() => {
+    const seen = new Set<number>();
+    const out: typeof competitionOptions = [];
+    for (const option of competitionOptions) {
+      if (effectiveSeasonKey && getTeamSeasonKey(option) !== effectiveSeasonKey) continue;
+      if (seen.has(option.leagueId)) continue;
+      seen.add(option.leagueId);
+      out.push(option);
+    }
+    return out;
+  }, [competitionOptions, effectiveSeasonKey]);
+  const selectedCompetition = useMemo(() => {
+    if (selectedCompetitionId === null) {
+      return null;
+    }
+    return competitionChoices.find((option) => option.leagueId === selectedCompetitionId) ?? null;
+  }, [competitionChoices, selectedCompetitionId]);
   const selectedCompetitionLabel = useMemo(() => {
     if (selectedCompetitionId === null) {
-      return td('header.competitionAll', 'Tutte le competizioni');
+      return td('header.competitionAllShort', 'Stagionale');
     }
-    const selected =
-      competitionOptions.find((option) => option.leagueId === selectedCompetitionId) ?? null;
-    return selected?.leagueName ?? td('header.competitionAll', 'Tutte le competizioni');
-  }, [competitionOptions, selectedCompetitionId]);
+    return selectedCompetition?.leagueName ?? td('header.competitionAllShort', 'Stagionale');
+  }, [selectedCompetition, selectedCompetitionId]);
+  const selectSeason = (seasonKey: string) => {
+    const selectedCompetitionSupportsSeason =
+      selectedCompetitionId === null ||
+      competitionOptions.some(
+        (option) =>
+          option.leagueId === selectedCompetitionId && getTeamSeasonKey(option) === seasonKey,
+      );
+
+    if (!selectedCompetitionSupportsSeason) {
+      team?.setSelectedCompetitionId(null);
+    }
+    team?.setSelectedSeasonKey(seasonKey);
+  };
+  const selectCompetition = (leagueId: number | null) => {
+    team?.setSelectedCompetitionId(leagueId);
+    setCompetitionModalVisible(false);
+  };
+  const centerSelectedSeason = useCallback(
+    (animated: boolean) => {
+      if (!effectiveSeasonKey || seasonStripWidth <= 0 || seasonContentWidth <= 0) {
+        return false;
+      }
+
+      const layout = seasonOptionLayoutsRef.current[effectiveSeasonKey];
+      if (!layout) return false;
+
+      const maxX = Math.max(0, seasonContentWidth - seasonStripWidth);
+      const targetX = Math.min(
+        maxX,
+        Math.max(0, layout.x + layout.width / 2 - seasonStripWidth / 2),
+      );
+
+      seasonStripRef.current?.scrollTo({ x: targetX, y: 0, animated });
+      return true;
+    },
+    [effectiveSeasonKey, seasonContentWidth, seasonStripWidth],
+  );
+  const handleSeasonStripLayout = useCallback((event: LayoutChangeEvent) => {
+    const nextWidth = event.nativeEvent.layout.width;
+    setSeasonStripWidth((current) => (Math.abs(current - nextWidth) < 1 ? current : nextWidth));
+  }, []);
+  const handleSeasonOptionLayout = useCallback((key: string, event: LayoutChangeEvent) => {
+    const { width, x } = event.nativeEvent.layout;
+    const current = seasonOptionLayoutsRef.current[key];
+    if (current && Math.abs(current.width - width) < 1 && Math.abs(current.x - x) < 1) {
+      return;
+    }
+
+    seasonOptionLayoutsRef.current[key] = { width, x };
+    setSeasonLayoutVersion((value) => value + 1);
+  }, []);
+  const handleSeasonContentSizeChange = useCallback((width: number) => {
+    setSeasonContentWidth((current) => (Math.abs(current - width) < 1 ? current : width));
+  }, []);
+
+  useEffect(() => {
+    if (!seasonStripOrderKey || !effectiveSeasonKey) return undefined;
+
+    const frame = requestAnimationFrame(() => {
+      const didCenter = centerSelectedSeason(hasCenteredSeasonRef.current);
+      if (didCenter) {
+        hasCenteredSeasonRef.current = true;
+      }
+    });
+
+    return () => cancelAnimationFrame(frame);
+  }, [centerSelectedSeason, effectiveSeasonKey, seasonLayoutVersion, seasonStripOrderKey]);
+
+  const backgroundColors = useMemo<[ColorValue, ColorValue]>(() => {
+    const primary = resolvedPrimary ?? theme.colors.surface;
+    return [primary, primary];
+  }, [resolvedPrimary, theme.colors.surface]);
 
   if (!teamData) {
     return null;
   }
   const textPrimary = resolvedText ?? theme.colors.textPrimary;
-  const textSecondary = resolvedText ? withAlpha(resolvedText, 0.72) : theme.colors.textSecondary;
   const skeletonBase = resolvedText ?? theme.colors.textPrimary;
   const skeletonColor = withAlpha(skeletonBase, theme.mode === 'dark' ? 0.18 : 0.12);
-  const textHex = resolvedText?.toLowerCase();
-  const useBlackIcons = textHex === '#000000';
-  const iconColor = useBlackIcons ? '#000000' : '#FFFFFF';
-  const stadiumIconSource = useBlackIcons ? STADIUM_ICON_BLACK : STADIUM_ICON_WHITE;
-  const backgroundColors = useMemo<[ColorValue, ColorValue]>(() => {
-    const primary = resolvedPrimary ?? theme.colors.surface;
-    return [primary, primary];
-  }, [resolvedPrimary, theme.colors.surface]);
+  const chipIconColor = withAlpha(textPrimary, 0.7);
   const logoSize = Math.round(theme.spacing['8xl']);
-  const metaIconSize = Math.round(theme.fontSizes.lg);
-  const stadiumIconSize = Math.round(theme.spacing['2xl']);
-  const foundedIconSize = Math.round(theme.fontSizes.xl);
-  const rankLabel = teamData.leaguePosition
-    ? td('header.rankInLeague', '{{position}} in classifica {{league}}', {
-        position: String(teamData.leaguePosition),
-        league: teamData.leagueName ?? '',
-      }).trim()
-    : td('header.rankUnavailable', 'Classifica non disponibile');
-  const cityLabel = teamData.city || td('header.cityUnavailable', 'N/A');
-  const stadiumLabel = teamData.venue_name || td('header.stadiumUnavailable', 'N/A');
+  const flagIconSize = Math.round(theme.spacing.xl);
+  const seasonOptionMinWidth = 74;
+  const seasonStripSidePadding =
+    seasonStripWidth > 0
+      ? Math.max(theme.spacing.sm, Math.round((seasonStripWidth - seasonOptionMinWidth) / 2))
+      : theme.spacing.sm;
+
+  const showRank =
+    teamData.showLeagueRank !== false && !isDomesticCupCompetition(selectedCompetition);
+  const rankPosition = showRank && teamData.leaguePosition ? Number(teamData.leaguePosition) : null;
+  const rankAccessibilityLabel =
+    rankPosition !== null
+      ? td('header.rankInLeague', '{{position}} in classifica {{league}}', {
+          position: String(rankPosition),
+          league: teamData.leagueName ?? '',
+        }).trim()
+      : td('header.rankUnavailable', 'Classifica non disponibile');
+
+  const cityLabel = teamData.city?.trim() || null;
   const foundedLabel =
-    teamData.founded !== null && teamData.founded !== undefined
-      ? String(teamData.founded)
-      : td('header.foundedUnavailable', 'N/A');
+    teamData.founded !== null && teamData.founded !== undefined ? String(teamData.founded) : null;
+  const venueName = teamData.venue_name?.trim() || null;
+  const capacityLabel = formatCapacity(teamData.venue_capacity);
+  const stadiumLabel = venueName
+    ? capacityLabel
+      ? `${venueName} · ${capacityLabel}`
+      : venueName
+    : null;
+
   const styles = StyleSheet.create({
-    competitionBackdrop: {
+    chip: {
       alignItems: 'center',
+      backgroundColor: withAlpha(textPrimary, 0.12),
+      borderColor: withAlpha(textPrimary, 0.22),
+      borderRadius: theme.radius.pill,
+      borderWidth: StyleSheet.hairlineWidth,
+      flexDirection: 'row',
+      gap: theme.spacing.xs,
+      paddingHorizontal: theme.spacing.sm,
+      paddingVertical: 5,
+    },
+    chipText: { color: textPrimary, flexShrink: 1, fontSize: theme.fontSizes.xs },
+    chipsRow: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: theme.spacing.sm,
+      marginTop: theme.spacing.md,
+      paddingHorizontal: theme.spacing.sm,
+    },
+    competitionBackdrop: {
+      alignItems: 'stretch',
       backgroundColor: TEAM_HEADER_BACKDROP,
       flex: 1,
-      justifyContent: 'center',
-      paddingHorizontal: theme.spacing.lg,
-      paddingVertical: theme.spacing.xl,
+      justifyContent: 'flex-end',
     },
     competitionList: {
-      paddingBottom: theme.spacing.md,
+      paddingBottom: insets.bottom + theme.spacing.md,
       paddingTop: theme.spacing.xs,
     },
     competitionModalCard: {
       backgroundColor: theme.colors.surface,
       borderColor: theme.colors.border,
-      borderRadius: theme.radius.lg,
+      borderTopLeftRadius: theme.radius.xl,
+      borderTopRightRadius: theme.radius.xl,
       borderWidth: StyleSheet.hairlineWidth,
-      maxHeight: '70%',
+      maxHeight: '58%',
       width: '100%',
     },
     competitionModalTitle: {
@@ -131,101 +309,125 @@ export function TeamHeader() {
       paddingTop: theme.spacing.md,
     },
     competitionOption: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      justifyContent: 'space-between',
       paddingHorizontal: theme.spacing.md,
-      paddingVertical: theme.spacing.sm,
+      paddingVertical: theme.spacing.md,
     },
-    competitionOptionActive: {
-      backgroundColor: theme.colors.surfaceAlt,
-    },
-    competitionOptionText: {
-      color: theme.colors.textPrimary,
-      fontSize: theme.fontSizes.md,
-    },
-    competitionOptionTextActive: {
-      fontFamily: theme.fonts.semibold,
-    },
+    competitionOptionActive: { backgroundColor: theme.colors.surfaceAlt },
+    competitionOptionText: { color: theme.colors.textPrimary, fontSize: theme.fontSizes.md },
+    competitionOptionTextActive: { fontFamily: theme.fonts.semibold },
     competitionPill: {
       alignItems: 'center',
-      alignSelf: 'center',
-      backgroundColor: withAlpha(textPrimary, 0.14),
+      backgroundColor: withAlpha(textPrimary, 0.16),
       borderColor: withAlpha(textPrimary, 0.36),
       borderRadius: theme.radius.pill,
       borderWidth: StyleSheet.hairlineWidth,
       flexDirection: 'row',
       gap: theme.spacing.xs,
-      marginTop: 2,
       maxWidth: '100%',
-      paddingHorizontal: theme.spacing.sm,
-      paddingVertical: 4,
+      paddingHorizontal: theme.spacing.md,
+      paddingVertical: 6,
     },
-    competitionPillDisabled: {
-      opacity: 0.72,
+    competitionPillDisabled: { opacity: 0.72 },
+    competitionPillLabel: {
+      color: withAlpha(textPrimary, 0.72),
+      fontFamily: theme.fonts.semibold,
+      fontSize: theme.fontSizes.xs,
     },
     competitionPillText: {
       color: textPrimary,
       fontFamily: theme.fonts.semibold,
       fontSize: theme.fontSizes.sm,
     },
-    headerBackground: {
-      paddingBottom: theme.spacing.sm,
-      width: '100%',
+    competitionPillWrap: { alignItems: 'center', flex: 1, gap: 2, minWidth: 0 },
+    countryFlag: {
+      borderColor: withAlpha(textPrimary, 0.4),
+      borderRadius: Math.round(flagIconSize / 2),
+      borderWidth: StyleSheet.hairlineWidth,
+      height: flagIconSize,
+      width: flagIconSize,
     },
+    headerBackground: { paddingBottom: theme.spacing.md, width: '100%' },
     headerBar: {
       alignItems: 'center',
       flexDirection: 'row',
       justifyContent: 'space-between',
-      paddingBottom: theme.spacing.xs,
+      paddingBottom: theme.spacing.sm,
       paddingHorizontal: theme.spacing.sm,
     },
-    headerBarTitle: {
-      color: textPrimary,
-      fontFamily: theme.textVariants.label.fontFamily,
-      fontSize: theme.fontSizes.lg,
-      textAlign: 'center',
-    },
-    headerBarTitleWrap: {
-      alignItems: 'center',
-      flex: 1,
-      minWidth: 0,
-    },
-    headerRow: {
+    heroName: { color: textPrimary, fontFamily: theme.fonts.bold, fontSize: theme.fontSizes.xl },
+    heroRow: {
       alignItems: 'center',
       flexDirection: 'row',
+      gap: theme.spacing.md,
       paddingHorizontal: theme.spacing.sm,
-      paddingTop: 0,
     },
-    headerText: {
-      flex: 1,
-      marginLeft: theme.spacing.md,
-    },
-    headerTitlePressable: {
-      alignItems: 'center',
-      minWidth: 0,
-      paddingHorizontal: theme.spacing.xs,
-      paddingVertical: 2,
-    },
+    heroText: { flex: 1, minWidth: 0 },
     iconButton: { margin: 0 },
-    logo: {
-      borderRadius: theme.radius.md,
-      height: logoSize,
-      width: logoSize,
-    },
+    logo: { borderRadius: theme.radius.md, height: logoSize, width: logoSize },
     logoPlaceholder: {
       backgroundColor: skeletonColor,
       borderRadius: theme.radius.md,
       height: logoSize,
       width: logoSize,
     },
-    metaIconWrap: { marginRight: theme.spacing.xs },
-    metaRow: { alignItems: 'center', flexDirection: 'row', marginTop: theme.spacing.xs },
-    metaText: { color: textSecondary, fontSize: theme.fontSizes.sm },
-    rankText: { color: textSecondary, fontSize: theme.fontSizes.sm },
-    stadiumIcon: {
-      height: stadiumIconSize,
-      marginBottom: theme.spacing.xs,
-      width: stadiumIconSize,
+    nameRow: { alignItems: 'center', flexDirection: 'row', gap: theme.spacing.sm },
+    rankChip: {
+      alignItems: 'center',
+      alignSelf: 'flex-start',
+      backgroundColor: withAlpha(textPrimary, 0.12),
+      borderColor: withAlpha(textPrimary, 0.22),
+      borderRadius: theme.radius.pill,
+      borderWidth: StyleSheet.hairlineWidth,
+      flexDirection: 'row',
+      gap: theme.spacing.xs,
+      marginTop: theme.spacing.sm,
+      maxWidth: '100%',
+      paddingHorizontal: theme.spacing.sm,
+      paddingVertical: 4,
+    },
+    rankLeague: { color: textPrimary, flexShrink: 1, fontSize: theme.fontSizes.xs },
+    rankPosition: {
+      color: textPrimary,
+      fontFamily: theme.fonts.bold,
+      fontSize: theme.fontSizes.xs,
+    },
+    seasonOption: {
+      alignItems: 'center',
+      backgroundColor: withAlpha(textPrimary, 0.1),
+      borderColor: withAlpha(textPrimary, 0.16),
+      borderRadius: theme.radius.pill,
+      borderWidth: StyleSheet.hairlineWidth,
+      height: 30,
+      justifyContent: 'center',
+      minWidth: seasonOptionMinWidth,
+      paddingHorizontal: theme.spacing.md,
+    },
+    seasonOptionActive: {
+      backgroundColor: withAlpha(textPrimary, 0.32),
+      borderColor: withAlpha(textPrimary, 0.74),
+    },
+    seasonOptionDisabled: { opacity: 0.56 },
+    seasonOptionText: {
+      color: textPrimary,
+      fontSize: theme.fontSizes.xs,
+    },
+    seasonOptionTextActive: {
+      fontFamily: theme.fonts.semibold,
+    },
+    seasonStrip: {
+      marginBottom: theme.spacing.md,
+      minHeight: 30,
+    },
+    seasonStripContent: {
+      alignItems: 'center',
+      gap: theme.spacing.sm,
+      paddingHorizontal: seasonStripSidePadding,
     },
   });
+
   const backgroundStyle = [
     styles.headerBackground,
     resolvedPrimary ? { backgroundColor: resolvedPrimary } : null,
@@ -250,17 +452,16 @@ export function TeamHeader() {
             accessibilityLabel={td('header.back', 'Indietro')}
             style={styles.iconButton}
           />
-          <View style={styles.headerBarTitleWrap}>
+          <View style={styles.competitionPillWrap}>
+            <Text style={styles.competitionPillLabel} numberOfLines={1}>
+              {td('header.competition', 'Competizione')}
+            </Text>
             <Pressable
               disabled={!canSelectCompetition}
               onPress={() => setCompetitionModalVisible(true)}
-              style={styles.headerTitlePressable}
               accessibilityRole="button"
               accessibilityHint={td('header.selectCompetition', 'Seleziona competizione')}
             >
-              <Text style={styles.headerBarTitle} numberOfLines={1}>
-                {displayName}
-              </Text>
               <View
                 style={[
                   styles.competitionPill,
@@ -270,7 +471,7 @@ export function TeamHeader() {
                 <Text style={styles.competitionPillText} numberOfLines={1}>
                   {selectedCompetitionLabel}
                 </Text>
-                <ChevronDown size={14} color={textPrimary} />
+                <ChevronDown size={15} color={textPrimary} />
               </View>
             </Pressable>
           </View>
@@ -286,43 +487,110 @@ export function TeamHeader() {
           />
         </View>
 
-        <View style={styles.headerRow}>
+        {seasonOptions.length > 0 ? (
+          <ScrollView
+            ref={seasonStripRef}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={styles.seasonStrip}
+            contentContainerStyle={styles.seasonStripContent}
+            onContentSizeChange={handleSeasonContentSizeChange}
+            onLayout={handleSeasonStripLayout}
+          >
+            {displayedSeasonOptions.map((option) => {
+              const selected = effectiveSeasonKey === option.key;
+              return (
+                <Pressable
+                  key={option.key}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected }}
+                  accessibilityLabel={`${td('header.season', 'Stagione')} ${option.label}`}
+                  onLayout={(event) => handleSeasonOptionLayout(option.key, event)}
+                  onPress={() => selectSeason(option.key)}
+                  style={[
+                    styles.seasonOption,
+                    selected ? styles.seasonOptionActive : null,
+                    !canSelectCompetition ? styles.seasonOptionDisabled : null,
+                  ]}
+                  disabled={!canSelectCompetition}
+                >
+                  <Text
+                    style={[
+                      styles.seasonOptionText,
+                      selected ? styles.seasonOptionTextActive : null,
+                    ]}
+                    numberOfLines={1}
+                  >
+                    {option.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </ScrollView>
+        ) : null}
+
+        <View style={styles.heroRow}>
           {logoUri ? (
-            <Image source={{ uri: logoUri }} style={styles.logo} contentFit="cover" />
+            <Image source={{ uri: logoUri }} style={styles.logo} contentFit="contain" />
           ) : (
             <View style={styles.logoPlaceholder} />
           )}
-          <View style={styles.headerText}>
-            <Text style={styles.rankText} numberOfLines={2}>
-              {rankLabel}
-            </Text>
-            <View style={styles.metaRow}>
-              <View style={styles.metaIconWrap}>
-                <Building2 size={metaIconSize} color={iconColor} />
+          <View style={styles.heroText}>
+            <View style={styles.nameRow}>
+              <Text style={styles.heroName} numberOfLines={1} adjustsFontSizeToFit>
+                {displayName}
+              </Text>
+              {countryFlagUri ? (
+                <Image
+                  source={{ uri: countryFlagUri }}
+                  style={styles.countryFlag}
+                  contentFit="cover"
+                />
+              ) : null}
+            </View>
+            {showRank ? (
+              <View style={styles.rankChip} accessibilityLabel={rankAccessibilityLabel}>
+                <Trophy size={15} color={chipIconColor} />
+                {rankPosition !== null ? (
+                  <Text numberOfLines={1}>
+                    <Text style={styles.rankPosition}>{`${rankPosition}°`}</Text>
+                    {teamData.leagueName ? (
+                      <Text style={styles.rankLeague}>{` · ${teamData.leagueName}`}</Text>
+                    ) : null}
+                  </Text>
+                ) : (
+                  <Text style={styles.rankLeague} numberOfLines={1}>
+                    {td('header.rankUnavailable', 'Classifica non disponibile')}
+                  </Text>
+                )}
               </View>
-              <Text style={styles.metaText} numberOfLines={1}>
+            ) : null}
+          </View>
+        </View>
+
+        <View style={styles.chipsRow}>
+          {cityLabel ? (
+            <View style={styles.chip}>
+              <Building2 size={15} color={chipIconColor} />
+              <Text style={styles.chipText} numberOfLines={1}>
                 {cityLabel}
               </Text>
             </View>
-            <View style={styles.metaRow}>
-              <View style={styles.metaIconWrap}>
-                <CalendarClock size={foundedIconSize} color={iconColor} />
-              </View>
-              <Text style={styles.metaText} numberOfLines={1}>
-                {foundedLabel}
-              </Text>
+          ) : null}
+          {foundedLabel ? (
+            <View style={styles.chip}>
+              <Calendar size={15} color={chipIconColor} />
+              <Text style={styles.chipText}>{foundedLabel}</Text>
             </View>
-            <View style={styles.metaRow}>
-              <Image
-                source={stadiumIconSource}
-                style={[styles.stadiumIcon, styles.metaIconWrap]}
-                contentFit="contain"
-              />
-              <Text style={styles.metaText} numberOfLines={2}>
+          ) : null}
+          {stadiumLabel ? (
+            <View style={styles.chip}>
+              <MapPin size={15} color={chipIconColor} />
+              <Text style={styles.chipText} numberOfLines={1}>
                 {stadiumLabel}
               </Text>
             </View>
-          </View>
+          ) : null}
         </View>
       </LinearGradient>
 
@@ -339,14 +607,11 @@ export function TeamHeader() {
         >
           <Pressable style={styles.competitionModalCard} onPress={() => {}}>
             <Text style={styles.competitionModalTitle}>
-              {td('header.selectCompetition', 'Seleziona competizione')}
+              {td('header.competition', 'Competizione')}
             </Text>
             <ScrollView contentContainerStyle={styles.competitionList}>
               <Pressable
-                onPress={() => {
-                  team?.setSelectedCompetitionId(null);
-                  setCompetitionModalVisible(false);
-                }}
+                onPress={() => selectCompetition(null)}
                 style={[
                   styles.competitionOption,
                   selectedCompetitionId === null ? styles.competitionOptionActive : null,
@@ -358,19 +623,19 @@ export function TeamHeader() {
                     selectedCompetitionId === null ? styles.competitionOptionTextActive : null,
                   ]}
                 >
-                  {td('header.competitionAll', 'Tutte le competizioni')}
+                  {td('header.competitionAllShort', 'Stagionale')}
                 </Text>
+                {selectedCompetitionId === null ? (
+                  <Check size={17} color={theme.colors.info} />
+                ) : null}
               </Pressable>
 
-              {competitionOptions.map((option) => {
+              {competitionChoices.map((option) => {
                 const selected = selectedCompetitionId === option.leagueId;
                 return (
                   <Pressable
                     key={String(option.leagueId)}
-                    onPress={() => {
-                      team?.setSelectedCompetitionId(option.leagueId);
-                      setCompetitionModalVisible(false);
-                    }}
+                    onPress={() => selectCompetition(option.leagueId)}
                     style={[
                       styles.competitionOption,
                       selected ? styles.competitionOptionActive : null,
@@ -384,6 +649,7 @@ export function TeamHeader() {
                     >
                       {option.leagueName}
                     </Text>
+                    {selected ? <Check size={17} color={theme.colors.info} /> : null}
                   </Pressable>
                 );
               })}

@@ -3,6 +3,7 @@
 // Note: Verifica chiamata onSelect.
 import { fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
+import { StyleSheet } from 'react-native';
 
 import { MatchList } from '../components/MatchList';
 import type { Fixture } from '../services/schemas';
@@ -25,7 +26,12 @@ describe('MatchList', () => {
 
     const { getByTestId } = render(<MatchList matches={matches} onSelect={onSelect} />);
 
-    fireEvent.press(getByTestId('match-1'));
+    const firstMatch = getByTestId('match-1');
+    fireEvent.press(firstMatch);
     expect(onSelect).toHaveBeenCalledWith(matches[0]);
+
+    const style = StyleSheet.flatten(firstMatch.props.style);
+    expect(style.backgroundColor).toBe('transparent');
+    expect(style.borderWidth).toBe(0);
   });
 });

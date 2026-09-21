@@ -1,0 +1,4 @@
+interface:
+  display_name: 'Audit Bundle Executor'
+  short_description: 'Execute or finalize one scoped audit bundle'
+  default_prompt: 'Use $audit-bundle-executor to execute or finalize the explicitly named WinAlyze bundle within its documented scope.'

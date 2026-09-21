@@ -1,7 +1,31 @@
 {
   "title": "Estatísticas da Equipa",
+  "summary": {
+    "possession": "Posse",
+    "shots": "Remates",
+    "shotsOnTarget": "No alvo"
+  },
+  "rank": {
+    "a11y": "Posição {{position}} de {{total}}"
+  },
   "heatmap": {
-    "title": "Mapa de Calor de Remates",
+    "legend": {
+      "density": "Densidade de remates",
+      "low": "baixa",
+      "high": "alta",
+      "shot": "remate",
+      "goal": "golo",
+      "xgSize": "maior = xG alto"
+    },
+    "view": { "dots": "Remates e golos", "heatmap": "Densidade" },
+    "title": "Shotmap de remates",
+    "titleFor": "Shotmap de remates feitos",
+    "titleAgainst": "Shotmap de remates sofridos",
+    "error": "Shotmap indisponível",
+    "modes": {
+      "for": "Feitos",
+      "against": "Sofridos"
+    },
     "origins": {
       "title": "Origem dos remates",
       "left": "Esquerda",
@@ -27,8 +51,8 @@
     "defense": "Defesa"
   },
   "legend": {
-    "positive": "Verde: primeiro em (a favor/posse) ou último em (contra).",
-    "negative": "Vermelho: último em (a favor/posse) ou primeiro em (contra)."
+    "positive": "Entre os 5 primeiros do campeonato.",
+    "negative": "Entre os 5 últimos do campeonato."
   },
   "error": "Ocorreu um erro.",
   "errorHelper": "Verifique a sua ligação e tente novamente. Se o problema persistir, tente mais tarde.",
@@ -36,31 +60,34 @@
   "shotZone": {
     "total": "Total de remates"
   },
+  "minimumMatches": {
+    "hint": "As estatísticas estarão disponíveis após pelo menos 3 partidas disputadas."
+  },
   "labels": {
     "possession": "Posse média",
-    "shotsFor": "Remates a favor",
+    "shotsFor": "Remates efetuados",
     "shotsAgainst": "Remates contra",
-    "shotsOnFor": "Remates à baliza (a favor)",
+    "shotsOnFor": "Remates à baliza efetuados",
     "shotsOnAgainst": "Remates à baliza (contra)",
-    "shotsOffFor": "Remates fora (a favor)",
+    "shotsOffFor": "Remates fora efetuados",
     "shotsOffAgainst": "Remates fora (contra)",
-    "cornersFor": "Cantos a favor",
+    "cornersFor": "Cantos efetuados",
     "cornersAgainst": "Cantos contra",
     "foulsFor": "Faltas cometidas",
     "foulsAgainst": "Faltas sofridas",
-    "offsidesFor": "Foras de jogo a favor",
+    "offsidesFor": "Foras de jogo cometidos",
     "offsidesAgainst": "Foras de jogo contra",
-    "yellowFor": "Cartões amarelos a favor",
+    "yellowFor": "Cartões amarelos recebidos",
     "yellowAgainst": "Cartões amarelos contra",
-    "redFor": "Cartões vermelhos a favor",
+    "redFor": "Cartões vermelhos recebidos",
     "redAgainst": "Cartões vermelhos contra",
-    "savesFor": "Defesas a favor",
+    "savesFor": "Defesas efetuadas",
     "savesAgainst": "Defesas contra",
-    "tacklesFor": "Desarmes a favor",
+    "tacklesFor": "Desarmes efetuados",
     "tacklesAgainst": "Desarmes contra",
-    "interceptionsFor": "Interceções a favor",
+    "interceptionsFor": "Interceções efetuadas",
     "interceptionsAgainst": "Interceções contra",
-    "throwinsFor": "Lançamentos a favor",
+    "throwinsFor": "Lançamentos efetuados",
     "throwinsAgainst": "Lançamentos contra"
   }
 }

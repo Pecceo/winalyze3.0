@@ -13,8 +13,11 @@ export const duelsQueryKeys = {
   },
   teams: {
     all: ['duels', 'teams'] as const,
-    byLeague: (leagueId: string | undefined, side: 'home' | 'away') =>
-      ['duels', 'teams', 'byLeague', side, leagueId ?? 'none'] as const,
+    byLeague: (
+      leagueId: string | undefined,
+      seasonId: string | number | null | undefined,
+      side: 'home' | 'away',
+    ) => ['duels', 'teams', 'byLeague', side, leagueId ?? 'none', seasonId ?? 'none'] as const,
   },
   fixture: {
     all: ['duels', 'fixture'] as const,
@@ -22,6 +25,7 @@ export const duelsQueryKeys = {
       homeTeamId: string | number,
       awayTeamId: string | number,
       leagueId: string | number | 'any',
+      seasonId: string | number | 'any',
     ) =>
       [
         'duels',
@@ -30,6 +34,7 @@ export const duelsQueryKeys = {
         String(homeTeamId),
         String(awayTeamId),
         String(leagueId),
+        String(seasonId),
       ] as const,
   },
 } as const;

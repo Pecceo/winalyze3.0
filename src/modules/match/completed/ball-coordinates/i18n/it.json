@@ -12,28 +12,46 @@
   },
   "empty": "Nessun tiro disponibile per questa partita.",
   "unknown": "Dato non disponibile",
+  "summary": {
+    "eyebrow": "Expected Goals",
+    "shots": "tiri",
+    "onTarget": "in porta",
+    "goals": "gol"
+  },
+  "view": {
+    "pitch": "Campo",
+    "goal": "Porta"
+  },
   "outcome": {
     "goal": "Gol",
     "save": "Parata",
-    "miss": "Tiro fuori",
-    "block": "Tiro murato",
-    "post": "Palo",
-    "assisted": "Assistito"
+    "miss": "Fuori",
+    "block": "Murato",
+    "post": "Palo"
   },
   "situation": {
-    "freeKick": "Punizione",
-    "setPiece": "Palla inattiva",
+    "assisted": "Su assist",
+    "openPlay": "Azione",
+    "corner": "Angolo",
     "fastBreak": "Contropiede",
-    "corner": "Calcio d'angolo",
-    "openPlay": "Azione manovrata",
+    "setPiece": "Palla inattiva",
+    "throwInSetPiece": "Rimessa laterale",
+    "freeKick": "Punizione",
     "penalty": "Rigore"
   },
   "bodyPart": {
     "head": "Testa",
     "leftFoot": "Piede sinistro",
     "rightFoot": "Piede destro",
-    "chest": "Petto",
     "other": "Altro"
+  },
+  "placement": {
+    "low": "basso",
+    "high": "alto",
+    "close": "rasente",
+    "left": "sinistra",
+    "right": "destra",
+    "centre": "centro"
   },
   "modal": {
     "player": "Giocatore",
@@ -41,13 +59,11 @@
     "minute": "Minuto",
     "situation": "Situazione",
     "bodyPart": "Parte del corpo",
-    "goalMouth": "Porta",
+    "placement": "Angolo porta",
     "close": "Chiudi"
   },
-  "navigator": {
-    "prev": "Tiro precedente",
-    "next": "Tiro successivo",
-    "label": "Tiro {x} di {y}"
+  "legend": {
+    "xgSize": "● grande = xG alto"
   },
   "filters": {
     "home": "Casa",

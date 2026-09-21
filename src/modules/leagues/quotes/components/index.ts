@@ -6,5 +6,8 @@ export { MatchList } from './MatchList';
 export { CategoryPicker } from './CategoryPicker';
 export { MarketList } from './MarketList';
 export { OddsList } from './OddsList';
+export { OutcomeCard } from './OutcomeCard';
+export { LineChips } from './LineChips';
+export { PlayerOddsList } from './PlayerOddsList';
 export { SelectionCard } from './SelectionCard';
 export { LoadingState } from './LoadingState';

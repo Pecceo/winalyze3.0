@@ -5,10 +5,11 @@
 import { logger } from '@/core/logger/logger';
 import { getSupabaseClient, type SupabaseClientType } from '@/core/supabase';
 import {
-  filterRowsByCompetitionScopeWithFallback,
+  filterRowsByExactTeamCompetitionScope,
   getCompetitionLeagueIds,
   type TeamCompetitionScope,
 } from '@/modules/team/common/competitionScope';
+import { isFinalStatus } from '@/shared/utils/matchStatus';
 
 import { FixtureListSchema, type FixtureRow } from './schemas';
 
@@ -42,31 +43,29 @@ export async function getTeamMatches(
       `,
       )
       .or(`home_team_id.eq.${teamId},away_team_id.eq.${teamId}`)
-      .eq('status', 'FT')
       .order('date', { ascending: false });
 
     if (singlePair?.leagueId) {
       query = query.eq('league_id', singlePair.leagueId);
+      if (singlePair.seasonId) {
+        query = query.eq('season_id', singlePair.seasonId);
+      }
     } else if (scopeLeagueIds.length > 0) {
       query = query.in('league_id', scopeLeagueIds);
     }
 
-    const { data, error } = await query.limit(limit);
+    const { data, error } = await query;
 
     if (error) throw error;
 
     // Validate and coerce
     const parsed = FixtureListSchema.parse(data ?? []);
-    const scoped = filterRowsByCompetitionScopeWithFallback(
-      parsed,
-      competitionScope,
-      (fixture) => ({
-        league_id: fixture.league_id ?? null,
-        season_id: fixture.season_id ?? null,
-      }),
-    );
+    const scoped = filterRowsByExactTeamCompetitionScope(parsed, competitionScope, (fixture) => ({
+      league_id: fixture.league_id ?? null,
+      season_id: fixture.season_id ?? null,
+    }));
     // Normalize logo possibly null -> undefined already handled in schema
-    return scoped.rows;
+    return scoped.rows.filter((fixture) => isFinalStatus(fixture.status)).slice(0, limit);
   } catch (err) {
     logger.error('[team.overview.getTeamMatches] error', err);
     return [];

@@ -1,10 +1,14 @@
 {
   "title": "Formazione Ideale",
   "module": "({{module}})",
+  "sampleMatches": "su {{count}} partite",
   "loading": "Caricamento formazione ideale...",
   "empty": {
     "title": "Formazione non disponibile",
     "hint": "Non sono ancora disponibili dati sufficienti per calcolare la formazione ideale. Riprova più tardi."
+  },
+  "minimumMatches": {
+    "hint": "La formazione ideale sarà disponibile dopo almeno 3 partite giocate."
   },
   "error": {
     "title": "Errore nel caricamento",
@@ -17,6 +21,12 @@
   },
   "captain": {
     "short": "C"
+  },
+  "lines": {
+    "gk": "POR",
+    "def": "DIF",
+    "mid": "CEN",
+    "att": "ATT"
   },
   "a11y": {
     "empty": "Stato vuoto formazione",

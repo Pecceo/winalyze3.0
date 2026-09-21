@@ -1,22 +1,26 @@
 // File: src/modules/match/upcoming/officials/components/UnavailablePlayersCard.tsx
 // Descrizione: Sezione "Indisponibili" con layout coerente al modulo completed formations.
 
-import { Image } from 'expo-image';
 import { router } from 'expo-router';
+import { Ban, Plus } from 'lucide-react-native';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { Button, TouchableRipple } from 'react-native-paper';
 
-import { translateInjuryType } from '@/app-lib/translations';
 import { track } from '@/core/analytics';
 import { t } from '@/core/i18n';
 import { useAppTheme } from '@/core/theme';
-import { INJURED_ICON, RED_CARD_ICON } from '@/shared/assets/images';
+import { Image } from '@/shared/components/SafeImage';
 import { formatPlayerName } from '@/shared/utils/format';
 
 import { of } from '../i18n/register';
 import type { UnavailablePlayer } from '../types';
-import { kindFromTypeId } from '../utils/icons';
+import {
+  resolveUnavailabilityKind,
+  suspensionCardColor,
+  type UnavailabilityKind,
+} from '../utils/icons';
+import { translateUnavailabilityReason } from '../utils/unavailabilityReason';
 
 type Props = {
   matchId?: string | number;
@@ -61,11 +65,10 @@ export function UnavailablePlayersCard({
 
   const unknownPlayer = of('unavailable.unknownPlayer', 'Sconosciuto');
   const unknownReason = of('unavailable.defaultReason', 'Indisponibile');
-  const unknownJersey = of('unavailable.unknownJersey', '?');
   const selectedPlayers = selectedTeam === 'home' ? home : away;
   const dotStyle = selectedTeam === 'home' ? styles.dotHome : styles.dotAway;
 
-  const fallbackReason = (kind: ReturnType<typeof kindFromTypeId>) => {
+  const fallbackReason = (kind: UnavailabilityKind) => {
     switch (kind) {
       case 'injury':
         return of('unavailable.reason.injury', 'Infortunio');
@@ -78,33 +81,30 @@ export function UnavailablePlayersCard({
     }
   };
 
+  const kindOf = (player: UnavailablePlayer): UnavailabilityKind =>
+    resolveUnavailabilityKind(
+      player.category ?? null,
+      player.type_id ?? null,
+      player.type_name ?? null,
+    );
+
   const resolveReason = (player: UnavailablePlayer) => {
-    const raw = player.type_name?.trim();
-    const kind = kindFromTypeId(player.type_id ?? null);
-    const fallback = fallbackReason(kind);
-    if (!raw) return fallback;
-    const translated = translateInjuryType(raw);
-    const normalized = raw.toLowerCase();
-    const generic =
-      normalized === 'injury' ||
-      normalized === 'suspension' ||
-      normalized === 'suspended' ||
-      normalized === 'unavailable' ||
-      normalized === 'unknown';
-    const fallbackIfUntranslated =
-      translated === raw &&
-      (normalized.includes('injury') ||
-        normalized.includes('suspension') ||
-        normalized.includes('suspended'));
-    return generic || fallbackIfUntranslated ? fallback : translated;
+    const kind = kindOf(player);
+    const fallback = fallbackReason(kind === 'unknown' ? 'unavailable' : kind);
+    return translateUnavailabilityReason({
+      typeName: player.type_name,
+      category: player.category,
+      kind,
+      fallback,
+    });
   };
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>{of('unavailable.title', 'Indisponibili').toUpperCase()}</Text>
-      <Text style={styles.invisible}>
-        {of('unavailable.countTitle', 'Indisponibili')} ({total})
-      </Text>
+      <View style={styles.titleRow}>
+        <Text style={styles.title}>{of('unavailable.title', 'Indisponibili').toUpperCase()}</Text>
+      </View>
+      <Text style={styles.invisible}>{of('unavailable.countTitle', 'Indisponibili')}</Text>
 
       <View style={styles.filterRow}>
         <TouchableRipple
@@ -142,7 +142,13 @@ export function UnavailablePlayersCard({
             style={[styles.playerRow, index === selectedPlayers.length - 1 && styles.playerRowLast]}
           >
             <View style={[styles.jersey, dotStyle]}>
-              <Text style={styles.jerseyText}>{player.player.jersey ?? unknownJersey}</Text>
+              {player.player.image_path ? (
+                <Image
+                  source={{ uri: player.player.image_path }}
+                  style={styles.playerThumb}
+                  contentFit="cover"
+                />
+              ) : null}
             </View>
 
             <TouchableRipple
@@ -169,15 +175,24 @@ export function UnavailablePlayersCard({
             </TouchableRipple>
 
             <View style={styles.iconWrap}>
-              <Image
-                source={
-                  kindFromTypeId(player.type_id ?? null) === 'suspended'
-                    ? RED_CARD_ICON
-                    : INJURED_ICON
-                }
-                style={styles.statusIcon}
-                contentFit="contain"
-              />
+              {kindOf(player) === 'suspended' ? (
+                <View
+                  style={[
+                    styles.cardBadge,
+                    suspensionCardColor(player.category ?? null) === 'yellow'
+                      ? styles.cardYellow
+                      : styles.cardRed,
+                  ]}
+                />
+              ) : kindOf(player) === 'injury' ? (
+                <View style={styles.injuryBadge}>
+                  <Plus size={12} color={theme.colors.white} strokeWidth={3} />
+                </View>
+              ) : (
+                <View style={styles.neutralBadge}>
+                  <Ban size={12} color={theme.colors.textMuted} />
+                </View>
+              )}
             </View>
           </View>
         ))}
@@ -268,11 +283,6 @@ const createStyles = (theme: ReturnType<typeof useAppTheme>) => {
     },
     dotAway: { borderColor: theme.colors.danger },
     dotHome: { borderColor: theme.colors.info },
-    jerseyText: {
-      color: theme.colors.textPrimary,
-      fontFamily: theme.textVariants.label.fontFamily,
-      fontSize: theme.fontSizes.xs,
-    },
     list: { gap: theme.spacing.xs },
     playerBody: { flex: 1 },
     playerName: {
@@ -296,6 +306,11 @@ const createStyles = (theme: ReturnType<typeof useAppTheme>) => {
     playerRowLast: {
       borderBottomWidth: 0,
     },
+    playerThumb: {
+      borderRadius: dotSize / 2,
+      height: '100%',
+      width: '100%',
+    },
     retryBtn: {
       borderRadius: theme.radius.md,
       marginLeft: theme.spacing.sm,
@@ -311,17 +326,40 @@ const createStyles = (theme: ReturnType<typeof useAppTheme>) => {
       justifyContent: 'center',
       marginTop: theme.spacing.md,
     },
-    statusIcon: {
-      height: Math.max(theme.spacing.lg, 20),
-      width: Math.max(theme.spacing.lg, 20),
+    cardBadge: { borderRadius: 3, height: 22, width: 15 },
+    cardRed: { backgroundColor: theme.colors.danger },
+    cardYellow: { backgroundColor: theme.colors.warning },
+    injuryBadge: {
+      alignItems: 'center',
+      backgroundColor: theme.colors.danger,
+      borderRadius: 11,
+      height: 22,
+      justifyContent: 'center',
+      width: 22,
+    },
+    neutralBadge: {
+      alignItems: 'center',
+      backgroundColor: surface,
+      borderColor: theme.colors.border,
+      borderRadius: 11,
+      borderWidth: 1,
+      height: 22,
+      justifyContent: 'center',
+      width: 22,
     },
     stateText: { color: theme.colors.textSecondary, marginLeft: theme.spacing.xs },
     title: {
       color: theme.colors.textPrimary,
       fontFamily: theme.fonts.bold,
       fontSize: theme.fontSizes.md,
-      marginBottom: theme.spacing.sm,
       textAlign: 'center',
+    },
+    titleRow: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      gap: theme.spacing.sm,
+      justifyContent: 'center',
+      marginBottom: theme.spacing.md,
     },
   } as const;
 };

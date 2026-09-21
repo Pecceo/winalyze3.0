@@ -1,1 +1,11 @@
-<resources/>
+<resources>
+  <color name="datePicker_windowBackground">#14171A</color>
+  <color name="datePicker_textColor">#F5F7FA</color>
+  <color name="datePicker_textColorPrimary">#F5F7FA</color>
+  <color name="datePicker_textColorPrimaryInverse">#F5F7FA</color>
+  <color name="datePicker_textColorSecondary">#CBD5E1</color>
+  <color name="datePicker_textColorSecondaryInverse">#CBD5E1</color>
+  <color name="datePicker_colorAccent">#18C36B</color>
+  <color name="datePicker_colorControlActivated">#18C36B</color>
+  <color name="datePicker_colorControlHighlight">#18C36B</color>
+</resources>

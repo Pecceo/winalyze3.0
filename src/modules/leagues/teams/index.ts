@@ -8,6 +8,7 @@ export { TeamsScreen } from './screens/TeamsScreen';
 
 // Hooks
 export { useTeams } from './hooks/useTeams';
+export { useTeamsDirectory } from './hooks/useTeamsDirectory';
 
 // Components
 export { TeamList } from './components/TeamList';

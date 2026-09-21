@@ -1,11 +1,12 @@
+import { withLayoutContext } from 'expo-router';
 import {
   createMaterialTopTabNavigator,
   type MaterialTopTabNavigationOptions,
-} from '@react-navigation/material-top-tabs';
-import { withLayoutContext } from 'expo-router';
+} from 'expo-router/js-top-tabs';
 import React from 'react';
 
 import { useMatchContext } from '@/app-lib/match/MatchContext';
+import { t } from '@/core/i18n';
 import { useAppTheme } from '@/core/theme';
 
 const TopTabs = withLayoutContext(createMaterialTopTabNavigator().Navigator, undefined, true);
@@ -82,19 +83,32 @@ export default function MatchTabsLayout() {
     <TopTabs screenOptions={screenOptions}>
       <TopTabs.Screen
         name="compare"
-        options={{ tabBarTestID: 'tab.match.compare', title: 'Confronta' }}
+        options={{ tabBarTestID: 'tab.match.compare', title: t('match.tabs.compare', 'Confronta') }}
       />
       <TopTabs.Screen
         name="analysis"
-        options={{ tabBarTestID: 'tab.match.analysis', title: 'Analisi' }}
+        options={{ tabBarTestID: 'tab.match.analysis', title: t('match.tabs.analysis', 'Analisi') }}
+      />
+      <TopTabs.Screen
+        name="headtohead"
+        options={{
+          tabBarTestID: 'tab.match.headToHead',
+          title: t('match.tabs.headToHead', 'Testa a testa'),
+        }}
       />
       <TopTabs.Screen
         name="officials"
-        options={{ tabBarTestID: 'tab.match.officials', title: 'Ufficiali' }}
+        options={{
+          tabBarTestID: 'tab.match.officials',
+          title: t('match.tabs.formations', 'Formazioni'),
+        }}
       />
       <TopTabs.Screen
-        name="prova"
-        options={{ tabBarTestID: 'tab.match.combinedFormations', title: 'Duelli' }}
+        name="duels"
+        options={{
+          tabBarTestID: 'tab.match.combinedFormations',
+          title: t('match.tabs.duels', 'Duelli'),
+        }}
       />
     </TopTabs>
   );

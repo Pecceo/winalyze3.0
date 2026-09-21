@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react-native';
 import React, { createElement } from 'react';
 
-import { useLeagueStatistics } from '../hooks/useLeagueStatistics';
+import { getPlayerCategories, useLeagueStatistics } from '../hooks/useLeagueStatistics';
 import * as svc from '../services/queries';
 import type { CategoryField } from '../services/schemas';
 
@@ -45,8 +45,16 @@ afterEach(() => {
 });
 
 describe('useLeagueStatistics', () => {
+  it('places G+A after assists and before rating', () => {
+    expect(
+      getPlayerCategories()
+        .map((category) => category.field)
+        .slice(0, 4),
+    ).toEqual(['total_goals', 'total_assists', 'goal_assist_total', 'rating_avg']);
+  });
+
   it('returns top3 per category and success status', async () => {
-    jest
+    const fetchDataset = jest
       .spyOn(svc, 'fetchLeaguePlayerStatisticsDataset')
       .mockImplementation(async ({ categories }) => {
         return {
@@ -69,9 +77,14 @@ describe('useLeagueStatistics', () => {
         };
       });
 
-    const { result } = renderHook(() => useLeagueStatistics('L1'), { wrapper });
+    const { result } = renderHook(() => useLeagueStatistics('L1', { seasonId: 2026 }), {
+      wrapper,
+    });
     await waitFor(() => expect(result.current.loading).toBe(false));
 
+    expect(fetchDataset).toHaveBeenCalledWith(
+      expect.objectContaining({ leagueId: 'L1', seasonId: 2026 }),
+    );
     expect(result.current.status).toBe('success');
     expect(result.current.failedCategories).toEqual([]);
     expect(result.current.minMatchesBlockedCategories).toEqual([]);
@@ -140,7 +153,7 @@ describe('useLeagueStatistics', () => {
 
     expect(result.current.status).toBe('success');
     expect(result.current.minMatchesBlockedCategories).toEqual(['rating_avg']);
-    expect(result.current.minimumMatchesRequired).toBe(5);
+    expect(result.current.minimumMatchesRequired).toBe(3);
   });
 
   it('returns full-error when every category fails', async () => {

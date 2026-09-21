@@ -35,6 +35,8 @@ export type PlayerContextValue = {
   competitionOptions: PlayerCompetitionOption[];
   selectedCompetitionId: number | null;
   setSelectedCompetitionId: (leagueId: number | null) => void;
+  selectedSeasonKey: string | null;
+  setSelectedSeasonKey: (seasonKey: string | null) => void;
   competitionScope: PlayerCompetitionScope;
 };
 

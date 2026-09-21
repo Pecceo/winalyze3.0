@@ -15,11 +15,22 @@
       "attacker": "A"
     }
   },
+  "roleSingular": {
+    "goalkeeper": "Portiere",
+    "defender": "Difensore",
+    "midfielder": "Centrocampista",
+    "attacker": "Attaccante"
+  },
   "captain": {
     "short": "C"
   },
   "coach": {
     "label": "Allenatore"
+  },
+  "summary": {
+    "title": "Rosa",
+    "players": "giocatori",
+    "nationalities": "Nazionalità"
   },
   "empty": "Nessun giocatore disponibile",
   "loading": "Caricamento rosa...",

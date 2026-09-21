@@ -1,4 +1,0 @@
-interface:
-  display_name: "Route Surface Polish"
-  short_description: "Release route cleanup and recovery states"
-  default_prompt: "Use $route-surface-polish to hide placeholder routes, add explicit recovery states, and clean route-surface drift."

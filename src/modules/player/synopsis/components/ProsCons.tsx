@@ -1,11 +1,17 @@
-import { ChevronDown, ChevronUp } from 'lucide-react-native';
+// File: src/modules/player/synopsis/components/ProsCons.tsx
+// Descrizione: Sezione Pro/Contro a due card colorate (forza/crescita) con dot di confidenza ed evidenza espandibile.
+// Responsabilità: Presentare gli insight role-based con gerarchia tipografica e affordance di espansione.
+// Utilizzo: Componente della screen PlayerSynopsisTabScreen.
+
+import { ChevronDown, ChevronUp, TrendingDown, TrendingUp } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { Text, useAppTheme } from '@/core/theme';
 
-import type { ProsCons as ProsConsData } from '../hooks/useProsCons';
+import type { ProConConfidence, ProsCons as ProsConsData } from '../hooks/useProsCons';
 import { psy } from '../i18n/register';
+import { withAlpha } from '../utils/color';
 
 type Props = {
   data: ProsConsData;
@@ -16,6 +22,8 @@ type Props = {
 
 type SectionTone = 'pro' | 'con';
 type Styles = ReturnType<typeof createStyles>;
+
+const CONFIDENCE_FILLED: Record<ProConConfidence, number> = { high: 3, medium: 2, low: 1 };
 
 export function ProsCons({ data, loading = false, error = false, onRetry }: Props) {
   const theme = useAppTheme();
@@ -58,6 +66,31 @@ export function ProsCons({ data, loading = false, error = false, onRetry }: Prop
   );
 }
 
+function ConfidenceDots({
+  confidence,
+  color,
+  styles,
+}: {
+  confidence: ProConConfidence;
+  color: string;
+  styles: Styles;
+}) {
+  const filled = CONFIDENCE_FILLED[confidence];
+  return (
+    <View style={styles.dots} accessibilityLabel={psy(`prosCons.confidence.${confidence}`, '')}>
+      {[0, 1, 2].map((index) => (
+        <View
+          key={index}
+          style={[
+            styles.dot,
+            { backgroundColor: index < filled ? color : styles.dotEmpty.backgroundColor },
+          ]}
+        />
+      ))}
+    </View>
+  );
+}
+
 function Section({
   tone,
   title,
@@ -83,6 +116,7 @@ function Section({
 }) {
   const theme = useAppTheme();
   const accentColor = tone === 'pro' ? theme.colors.success : theme.colors.danger;
+  const TrendIcon = tone === 'pro' ? TrendingUp : TrendingDown;
 
   const subtitle = loading
     ? psy('prosCons.loading', 'Sto analizzando il profilo statistico…')
@@ -95,7 +129,12 @@ function Section({
   return (
     <View style={styles.sectionCard}>
       <View style={styles.headerRow}>
-        <Text style={[styles.sectionTitle, { color: accentColor }]}>{title}</Text>
+        <View style={styles.headerLeft}>
+          <View style={[styles.iconChip, { backgroundColor: withAlpha(accentColor, 0.16) }]}>
+            <TrendIcon color={accentColor} size={16} strokeWidth={2.6} />
+          </View>
+          <Text style={[styles.sectionTitle, { color: accentColor }]}>{title}</Text>
+        </View>
         {error && onRetry ? (
           <Text accessibilityRole="button" onPress={onRetry} style={styles.retry}>
             {psy('prosCons.retry', 'Riprova')}
@@ -119,6 +158,11 @@ function Section({
                 >
                   <View style={styles.itemHeaderLeft}>
                     <Text style={styles.title}>{item.title}</Text>
+                    <ConfidenceDots
+                      confidence={item.confidence}
+                      color={accentColor}
+                      styles={styles}
+                    />
                   </View>
                   {isExpanded ? (
                     <ChevronUp color={accentColor} size={18} />
@@ -129,7 +173,7 @@ function Section({
                 {isExpanded ? (
                   <View style={styles.itemBody}>
                     <Text style={styles.description}>{item.description}</Text>
-                    <Text style={styles.evidence}>{item.evidence}</Text>
+                    <Text style={[styles.evidence, { color: accentColor }]}>{item.evidence}</Text>
                   </View>
                 ) : null}
               </View>
@@ -176,22 +220,45 @@ function createStyles(theme: ReturnType<typeof useAppTheme>) {
       fontSize: theme.fontSizes.sm,
       lineHeight: 19,
     },
+    dot: {
+      borderRadius: theme.radius.pill,
+      height: 6,
+      width: 6,
+    },
+    dotEmpty: {
+      backgroundColor: theme.colors.borderStrong,
+    },
+    dots: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      gap: 3,
+    },
     evidence: {
-      color: theme.colors.textSecondary,
+      fontFamily: theme.fonts.semibold,
       fontSize: theme.fontSizes.sm,
       lineHeight: 18,
+    },
+    headerLeft: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      gap: theme.spacing.sm,
     },
     headerRow: {
       alignItems: 'center',
       flexDirection: 'row',
       justifyContent: 'space-between',
-      marginBottom: theme.spacing.md,
+      marginBottom: theme.spacing.sm,
+    },
+    iconChip: {
+      alignItems: 'center',
+      borderRadius: theme.radius.sm,
+      height: 30,
+      justifyContent: 'center',
+      width: 30,
     },
     item: {
       backgroundColor: theme.colors.transparent,
-      borderColor: theme.colors.border,
       borderRadius: theme.radius.md,
-      borderWidth: StyleSheet.hairlineWidth,
       marginTop: theme.spacing.sm,
       overflow: 'hidden',
     },
@@ -209,8 +276,11 @@ function createStyles(theme: ReturnType<typeof useAppTheme>) {
       paddingVertical: theme.spacing.md,
     },
     itemHeaderLeft: {
+      alignItems: 'center',
       flex: 1,
-      gap: theme.spacing.xs,
+      flexDirection: 'row',
+      gap: theme.spacing.sm,
+      minWidth: 0,
     },
     retry: {
       color: theme.colors.textPrimary,
@@ -220,6 +290,8 @@ function createStyles(theme: ReturnType<typeof useAppTheme>) {
     },
     sectionCard: {
       backgroundColor: theme.colors.transparent,
+      borderRadius: theme.radius.lg,
+      padding: theme.spacing.lg,
     },
     sectionSubtitle: {
       color: theme.colors.textSecondary,
@@ -230,15 +302,18 @@ function createStyles(theme: ReturnType<typeof useAppTheme>) {
     sectionTitle: {
       fontFamily: theme.textVariants.sectionTitle.fontFamily,
       fontSize: theme.fontSizes.lg,
+      letterSpacing: 0.5,
     },
     title: {
       color: theme.colors.textPrimary,
+      flexShrink: 1,
       fontFamily: theme.textVariants.body.fontFamily,
       fontSize: theme.fontSizes.md,
     },
     wrapper: {
       backgroundColor: theme.colors.transparent,
       gap: theme.spacing.md,
+      marginBottom: theme.spacing.lg,
     },
   } as const;
 }

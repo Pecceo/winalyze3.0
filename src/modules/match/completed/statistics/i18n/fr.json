@@ -22,5 +22,10 @@
     "yellow_cards": "Cartons jaunes",
     "red_cards": "Cartons rouges",
     "saves": "Arrêts"
+  },
+  "categories": {
+    "attack": "Attaque",
+    "build": "Construction",
+    "discipline": "Défense et discipline"
   }
 }

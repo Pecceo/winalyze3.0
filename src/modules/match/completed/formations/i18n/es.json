@@ -5,6 +5,7 @@
     "generic": "Algo salió mal"
   },
   "subs": {
+    "title": "Sustituciones",
     "loading": "Cargando sustituciones...",
     "error": {
       "generic": "Error al cargar las sustituciones"

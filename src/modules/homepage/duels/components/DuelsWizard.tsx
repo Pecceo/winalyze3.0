@@ -3,12 +3,12 @@
 // Responsabilita: Renderizzare UI coerente con token, senza logica di fetch/flow.
 // Utilizzo: Composto dalla Screen principale.
 
-import { Image } from 'expo-image';
 import React, { useMemo } from 'react';
 import { View } from 'react-native';
 import type { ImageStyle, TextStyle, ViewStyle } from 'react-native';
 import { Button, TouchableRipple } from 'react-native-paper';
 
+import { Image } from '@/shared/components/SafeImage';
 import { t } from '@/src/core/i18n';
 import { Text as AppText, useAppTheme } from '@/src/core/theme';
 
@@ -65,6 +65,7 @@ function SelectableGrid<T>({
       },
       cardContent: { alignItems: 'center' },
       cardSelected: {
+        backgroundColor: theme.colors.accentSoft,
         borderColor: theme.colors.accent,
         borderWidth: 1.5,
       },

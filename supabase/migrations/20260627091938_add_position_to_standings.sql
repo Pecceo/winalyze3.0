@@ -1,0 +1,4 @@
+-- Historical production migration marker.
+-- The resulting schema is consolidated in 20260822165712_production_schema_baseline.sql.
+-- Exact historical SQL: ../migrations_legacy/remote-production-history/20260627091938_add_position_to_standings.sql
+-- Archived SQL SHA-256: 9f001a3e9a9696f0d239ff4814f0c012c719de0d39028013fae33db13225a76b

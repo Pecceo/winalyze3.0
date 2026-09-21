@@ -60,10 +60,7 @@ export async function getPerformanceHighlights(
         };
       });
 
-    let stats = mapStats(await runQuery(true));
-    if (!stats.length && selected.seasonId) {
-      stats = mapStats(await runQuery(false));
-    }
+    const stats = mapStats(await runQuery(true));
 
     if (!stats.length) return [];
 

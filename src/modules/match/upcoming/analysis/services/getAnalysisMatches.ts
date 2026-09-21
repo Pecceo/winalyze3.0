@@ -18,6 +18,9 @@ export type GetAnalysisMatchesParams = {
   homeTeamId: string;
   awayTeamId: string;
   leagueId: string;
+  seasonId?: string | number | null;
+  homeLeagueId?: string;
+  awayLeagueId?: string;
   client?: SupabaseClientType;
 };
 
@@ -33,16 +36,32 @@ export async function getAnalysisMatches(
   params: GetAnalysisMatchesParams,
 ): Promise<GetAnalysisMatchesResult> {
   const { homeTeamId, awayTeamId, leagueId } = params;
+  const homeLeagueId = params.homeLeagueId ?? leagueId;
+  const awayLeagueId = params.awayLeagueId ?? leagueId;
   const supabase = params.client ?? getSupabaseClient();
-  const leagueIdFilter = Number(leagueId);
+  const homeLeagueIdFilter = Number(homeLeagueId);
+  const awayLeagueIdFilter = Number(awayLeagueId);
+  const seasonIdFilter =
+    params.seasonId !== null && params.seasonId !== undefined && params.seasonId !== ''
+      ? Number(params.seasonId)
+      : null;
 
   if (!supabase) {
     logger.error(`${SCOPE}.Supabase.NotInitialized`);
     throw new Error(ta('error.generic', 'Servizio non disponibile'));
   }
 
-  if (!Number.isFinite(leagueIdFilter)) {
-    logger.error(`${SCOPE}.League.Invalid`, { leagueId });
+  if (
+    !Number.isFinite(homeLeagueIdFilter) ||
+    !Number.isFinite(awayLeagueIdFilter) ||
+    (seasonIdFilter !== null && !Number.isFinite(seasonIdFilter))
+  ) {
+    logger.error(`${SCOPE}.Scope.Invalid`, {
+      awayLeagueId,
+      homeLeagueId,
+      leagueId,
+      seasonId: params.seasonId,
+    });
     throw new Error(ta('error.generic', 'Servizio non disponibile'));
   }
 
@@ -70,30 +89,38 @@ export async function getAnalysisMatches(
       match_statistics(*)
     `;
 
-    const fetchPair = async (): Promise<[SupabaseList<MatchData>, SupabaseList<MatchData>]> => {
+    const buildTeamQuery = (
+      teamId: string,
+      leagueIdFilter: number,
+      signal: AbortSignal,
+    ): Promise<SupabaseList<MatchData>> => {
+      let query = supabase
+        .from('fixtures')
+        .select(select)
+        .or(`home_team_id.eq.${teamId},away_team_id.eq.${teamId}`)
+        .eq('status', 'FT')
+        .eq('league_id', leagueIdFilter);
+
+      if (seasonIdFilter !== null) {
+        query = query.eq('season_id', seasonIdFilter);
+      }
+
+      return query
+        .order('date', { ascending: false })
+        .limit(50)
+        .abortSignal(signal) as unknown as Promise<SupabaseList<MatchData>>;
+    };
+
+    const fetchPair = async (
+      signal: AbortSignal,
+    ): Promise<[SupabaseList<MatchData>, SupabaseList<MatchData>]> => {
       return Promise.all([
-        supabase
-          .from('fixtures')
-          .select(select)
-          .or(`home_team_id.eq.${homeTeamId},away_team_id.eq.${homeTeamId}`)
-          .eq('status', 'FT')
-          .eq('league_id', leagueIdFilter)
-          .order('date', { ascending: false })
-          .limit(50)
-          .abortSignal(abortController.signal) as unknown as Promise<SupabaseList<MatchData>>,
-        supabase
-          .from('fixtures')
-          .select(select)
-          .or(`home_team_id.eq.${awayTeamId},away_team_id.eq.${awayTeamId}`)
-          .eq('status', 'FT')
-          .eq('league_id', leagueIdFilter)
-          .order('date', { ascending: false })
-          .limit(50)
-          .abortSignal(abortController.signal) as unknown as Promise<SupabaseList<MatchData>>,
+        buildTeamQuery(homeTeamId, homeLeagueIdFilter, signal),
+        buildTeamQuery(awayTeamId, awayLeagueIdFilter, signal),
       ]);
     };
 
-    let [homeRes, awayRes] = await fetchPair();
+    let [homeRes, awayRes] = await fetchPair(abortController.signal);
 
     // Retry singolo se entrambe le risposte hanno errori di rete o nessun dato per cause transitorie
     const shouldRetry = (res: SupabaseList<MatchData>) => {
@@ -109,7 +136,12 @@ export async function getAnalysisMatches(
     };
 
     if (shouldRetry(homeRes) || shouldRetry(awayRes)) {
-      logger.warn(`${SCOPE}.Fetch.Retry`, { homeTeamId, awayTeamId });
+      logger.warn(`${SCOPE}.Fetch.Retry`, {
+        awayLeagueId,
+        awayTeamId,
+        homeLeagueId,
+        homeTeamId,
+      });
       // piccolo backoff: 300ms
       await new Promise((r) => setTimeout(r, 300));
       // reset e nuovo timeout
@@ -117,28 +149,7 @@ export async function getAnalysisMatches(
       const retryAbort = new AbortController();
       const retryTimeoutId = setTimeout(() => retryAbort.abort(), timeoutMs);
       try {
-        // esegue il pair con nuovo abort controller
-        const res = await Promise.all([
-          supabase
-            .from('fixtures')
-            .select(select)
-            .or(`home_team_id.eq.${homeTeamId},away_team_id.eq.${homeTeamId}`)
-            .eq('status', 'FT')
-            .eq('league_id', leagueIdFilter)
-            .order('date', { ascending: false })
-            .limit(50)
-            .abortSignal(retryAbort.signal) as unknown as Promise<SupabaseList<MatchData>>,
-          supabase
-            .from('fixtures')
-            .select(select)
-            .or(`home_team_id.eq.${awayTeamId},away_team_id.eq.${awayTeamId}`)
-            .eq('status', 'FT')
-            .eq('league_id', leagueIdFilter)
-            .order('date', { ascending: false })
-            .limit(50)
-            .abortSignal(retryAbort.signal) as unknown as Promise<SupabaseList<MatchData>>,
-        ]);
-        [homeRes, awayRes] = res;
+        [homeRes, awayRes] = await fetchPair(retryAbort.signal);
       } finally {
         clearTimeout(retryTimeoutId);
       }
@@ -201,7 +212,10 @@ export async function getAnalysisMatches(
     const awayMatches = validateList(awayRes, 'away');
 
     track('Match.PreMatch.Analysis.Fetch.Success' as EventName, {
+      awayLeagueId,
+      seasonId: seasonIdFilter,
       homeCount: homeMatches.length,
+      homeLeagueId,
       awayCount: awayMatches.length,
     });
 
@@ -212,7 +226,12 @@ export async function getAnalysisMatches(
     const e = err as { name?: string; message?: string } | undefined;
 
     if (e?.name === 'AbortError') {
-      logger.warn(`${SCOPE}.Fetch.Timeout`, { homeTeamId, awayTeamId });
+      logger.warn(`${SCOPE}.Fetch.Timeout`, {
+        awayLeagueId,
+        awayTeamId,
+        homeLeagueId,
+        homeTeamId,
+      });
       throw new Error(ta('error.timeout', 'Timeout nel caricamento dei dati'));
     }
 
@@ -221,8 +240,10 @@ export async function getAnalysisMatches(
     });
 
     logger.error(`${SCOPE}.Fetch.Error`, {
+      awayLeagueId,
       homeTeamId,
       awayTeamId,
+      homeLeagueId,
       error: String(e?.message ?? e ?? 'Unknown'),
     });
 

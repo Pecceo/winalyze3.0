@@ -1,9 +1,4 @@
 // File: src/modules/auth/services/redirects.ts
-// Descrizione: Helpers per redirect deep link (Expo Go / app build).
+// Descrizione: Helper per callback Auth HTTPS verificate dall'app.
 
-import { makeRedirectUri } from 'expo-auth-session';
-
-export function getAuthRedirectUrl(path: string): string {
-  const normalized = path.replace(/^\//, '');
-  return makeRedirectUri({ path: normalized });
-}
+export { getAuthRedirectUrl } from '@/core/auth/links';

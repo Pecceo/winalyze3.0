@@ -1,10 +1,14 @@
 {
   "title": "Escalação Ideal",
   "module": "({{module}})",
+  "sampleMatches": "de {{count}} partidas",
   "loading": "Carregando escalação ideal...",
   "empty": {
     "title": "Escalação não disponível",
     "hint": "Ainda não há dados suficientes para calcular a escalação ideal. Tente novamente mais tarde."
+  },
+  "minimumMatches": {
+    "hint": "A formação ideal estará disponível após pelo menos 3 partidas disputadas."
   },
   "error": {
     "title": "Erro ao carregar",
@@ -17,6 +21,12 @@
   },
   "captain": {
     "short": "C"
+  },
+  "lines": {
+    "gk": "GR",
+    "def": "DEF",
+    "mid": "MEI",
+    "att": "ATA"
   },
   "a11y": {
     "empty": "Estado da escalação vazio",

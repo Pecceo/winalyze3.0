@@ -1,6 +1,6 @@
 // File: src/modules/leagues/referee/components/ViewModeToggle.tsx
-// Descrizione: Toggle tra visualizzazione disciplina/risultati.
-// Responsabilità: UI per la selezione della tabella.
+// Descrizione: Toggle a pill tra Disciplina e Risultati.
+// Responsabilità: UI per la selezione della vista del ranking arbitri.
 // Utilizzo: <ViewModeToggle mode={mode} onChange={setMode} />
 
 import React, { useMemo } from 'react';
@@ -29,60 +29,57 @@ export function ViewModeToggle({ mode, onChange }: ViewModeToggleProps) {
     } = {
       button: {
         alignItems: 'center',
+        backgroundColor: theme.colors.transparent,
+        borderColor: theme.colors.border,
+        borderRadius: theme.borderRadii.pill,
+        borderWidth: 1,
         flex: 1,
-        paddingBottom: theme.spacing.xs,
-        paddingTop: theme.spacing.sm,
+        justifyContent: 'center',
+        paddingVertical: theme.spacing.sm,
       },
       buttonActive: {
-        borderBottomColor: theme.colors.textPrimary,
-        borderBottomWidth: 2,
+        backgroundColor: theme.colors.transparent,
+        borderColor: theme.colors.accent,
       },
       label: {
         color: theme.colors.textSecondary,
         fontFamily: theme.fonts.semibold,
-        fontSize: theme.fontSizes.sm,
-        letterSpacing: 0.6,
+        fontSize: Math.max(10, theme.fontSizes.xs - 1),
       },
-      labelActive: { color: theme.colors.textPrimary },
+      labelActive: { color: theme.colors.accent, fontFamily: theme.fonts.bold },
       root: {
         flexDirection: 'row',
-        gap: theme.spacing.lg,
-        justifyContent: 'center',
-        marginBottom: theme.spacing.lg,
+        gap: theme.spacing.xs,
+        marginBottom: theme.spacing.md,
       },
     };
 
     return next;
   }, [theme]);
-  const disciplineLabel = rf('view.discipline', 'Disciplina');
-  const resultsLabel = rf('view.results', 'Risultati');
+
+  const options: { label: string; value: RefereeViewMode }[] = [
+    { value: 'discipline', label: rf('view.discipline', 'Disciplina') },
+    { value: 'results', label: rf('view.results', 'Risultati') },
+  ];
 
   return (
     <View style={styles.root} testID="league.referee.viewMode">
-      <Pressable
-        accessibilityRole="button"
-        accessibilityState={{ selected: mode === 'discipline' }}
-        accessibilityLabel={disciplineLabel}
-        testID="league.referee.viewMode.discipline"
-        onPress={() => onChange('discipline')}
-        style={[styles.button, mode === 'discipline' ? styles.buttonActive : null]}
-      >
-        <Text style={[styles.label, mode === 'discipline' ? styles.labelActive : null]}>
-          {disciplineLabel.toUpperCase()}
-        </Text>
-      </Pressable>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityState={{ selected: mode === 'results' }}
-        accessibilityLabel={resultsLabel}
-        testID="league.referee.viewMode.results"
-        onPress={() => onChange('results')}
-        style={[styles.button, mode === 'results' ? styles.buttonActive : null]}
-      >
-        <Text style={[styles.label, mode === 'results' ? styles.labelActive : null]}>
-          {resultsLabel.toUpperCase()}
-        </Text>
-      </Pressable>
+      {options.map((option) => {
+        const selected = option.value === mode;
+        return (
+          <Pressable
+            key={option.value}
+            accessibilityRole="button"
+            accessibilityState={{ selected }}
+            accessibilityLabel={option.label}
+            testID={`league.referee.viewMode.${option.value}`}
+            onPress={() => onChange(option.value)}
+            style={[styles.button, selected ? styles.buttonActive : null]}
+          >
+            <Text style={[styles.label, selected ? styles.labelActive : null]}>{option.label}</Text>
+          </Pressable>
+        );
+      })}
     </View>
   );
 }

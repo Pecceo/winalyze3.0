@@ -3,8 +3,9 @@ import { Redirect, useLocalSearchParams } from 'expo-router';
 import { useMatchContext } from '@/app-lib/match/MatchContext';
 
 export default function MatchIndexRedirect() {
-  const { id } = useLocalSearchParams();
+  const { id, returnTo } = useLocalSearchParams();
   const matchId = Array.isArray(id) ? id[0] : id;
+  const returnToParam = Array.isArray(returnTo) ? returnTo[0] : returnTo;
   const match = useMatchContext();
 
   if (!matchId || !match || match.loading) {
@@ -12,8 +13,10 @@ export default function MatchIndexRedirect() {
   }
 
   if (match.isFinished) {
-    return <Redirect href={`/match/${matchId}/events`} />;
+    const suffix = returnToParam ? `?returnTo=${encodeURIComponent(returnToParam)}` : '';
+    return <Redirect href={`/match/${matchId}/events${suffix}`} />;
   }
 
-  return <Redirect href={`/match/${matchId}/compare`} />;
+  const suffix = returnToParam ? `?returnTo=${encodeURIComponent(returnToParam)}` : '';
+  return <Redirect href={`/match/${matchId}/compare${suffix}`} />;
 }

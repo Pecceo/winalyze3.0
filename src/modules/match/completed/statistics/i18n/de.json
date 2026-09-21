@@ -22,5 +22,10 @@
     "yellow_cards": "Gelbe Karten",
     "red_cards": "Rote Karten",
     "saves": "Paraden"
+  },
+  "categories": {
+    "attack": "Angriff",
+    "build": "Spielaufbau",
+    "discipline": "Defensive & Disziplin"
   }
 }

@@ -53,6 +53,7 @@ describe('quotes/services/queries', () => {
           {
             id: 12,
             league_id: 1,
+            season_id: 2026,
             date: '2026-03-18T20:00:00.000Z',
             round: '26',
             status: 'DA GIOCARE',
@@ -66,6 +67,7 @@ describe('quotes/services/queries', () => {
           {
             id: 11,
             league_id: 1,
+            season_id: 2026,
             date: '2026-03-12T20:00:00.000Z',
             round: '25',
             status: 'NS',
@@ -87,7 +89,44 @@ describe('quotes/services/queries', () => {
       expect(result.map((f) => f.id)).toEqual(['11', '12']);
       expect(rpc).toHaveBeenCalledWith('get_league_open_fixtures_with_odds', {
         p_league_id: 1,
-        p_limit_count: null,
+        p_limit_count: undefined,
+        p_season_id: undefined,
+      });
+    });
+
+    it('passes the selected season to the open fixtures RPC', async () => {
+      const rpc = jest.fn().mockResolvedValue({
+        data: [
+          {
+            id: 11,
+            league_id: 1,
+            season_id: 2026,
+            date: '2026-03-12T20:00:00.000Z',
+            round: '25',
+            status: 'NS',
+            home_team_id: 3,
+            home_team_name: 'Home B',
+            home_team_logo: null,
+            away_team_id: 4,
+            away_team_name: 'Away B',
+            away_team_logo: null,
+          },
+        ],
+        error: null,
+      });
+
+      const client = { rpc } as unknown as SupabaseClientType;
+
+      const result = await getUpcomingMatchesForNextRound('1', {
+        client,
+        seasonId: 2026,
+      });
+
+      expect(result[0]?.season_id).toBe('2026');
+      expect(rpc).toHaveBeenCalledWith('get_league_open_fixtures_with_odds', {
+        p_league_id: 1,
+        p_limit_count: undefined,
+        p_season_id: 2026,
       });
     });
 
@@ -315,17 +354,18 @@ describe('quotes/services/queries', () => {
       const result = await getOddsForFixtureMarket('10', '2', client);
 
       expect(result.map((r) => r.id)).toEqual(['2', '1', '3', '5']);
+      // sort_order grezzo: nessun aggiustamento hardcoded per bookmaker (bet365).
       expect(result[0]).toMatchObject({
         bookmaker_name: 'Book A',
         value: 2.2,
-        sort_order: 2,
+        sort_order: 1,
         probability: 51.2,
       });
       expect(result[1]?.line).toBe(2.5);
       expect(result[1]?.probability).toBe(47);
       expect(result[2]?.line).toBe(0);
       expect(result.find((r) => r.id === '4')).toBeUndefined();
-      expect(result.find((r) => r.id === '5')?.sort_order).toBe(1);
+      expect(result.find((r) => r.id === '5')?.sort_order).toBe(0);
     });
 
     it('drops rows without valid odd value', async () => {

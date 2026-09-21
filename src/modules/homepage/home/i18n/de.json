@@ -1,6 +1,11 @@
 {
   "loading": "Ligen werden geladen...",
   "reload": "Neu laden",
+  "summary": {
+    "leagues": "Ligen",
+    "countries": "Länder",
+    "favorites": "Favoriten"
+  },
   "empty": {
     "title": "Keine Ligen verfügbar"
   },

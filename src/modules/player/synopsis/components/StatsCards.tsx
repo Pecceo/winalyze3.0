@@ -18,9 +18,7 @@ export function StatsCards({ cards }: { cards: StatCard[] }) {
   const styles = StyleSheet.create({
     card: {
       backgroundColor: theme.colors.transparent,
-      borderColor: theme.colors.border,
       borderRadius: theme.radius.md,
-      borderWidth: StyleSheet.hairlineWidth,
       padding: theme.spacing.lg,
     },
     center: { alignItems: 'center' },

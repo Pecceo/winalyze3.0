@@ -7,6 +7,14 @@
   },
   "empty": "No hay partidos para esta temporada",
   "season": "Temporada",
+  "result": {
+    "win": "V",
+    "draw": "P",
+    "loss": "S"
+  },
+  "summary": {
+    "winRate": "{{value}}% victorias"
+  },
   "sections": {
     "upcoming": "Próximos partidos",
     "played": "Partidos jugados"
@@ -20,6 +28,7 @@
   },
   "status": {
     "scheduledShort": "VS",
-    "liveShort": "EN VIVO"
+    "liveShort": "EN VIVO",
+    "next": "Próximo"
   }
 }

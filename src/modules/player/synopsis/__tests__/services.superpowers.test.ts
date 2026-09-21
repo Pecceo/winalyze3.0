@@ -48,8 +48,13 @@ describe('player/synopsis superpowers', () => {
     );
 
     expect(res).toHaveLength(1);
-    expect(res[0]).toContain('Serie A');
-    expect(res[0]).toContain('Gol');
+    expect(res[0]).toEqual({
+      metricKey: 'total_goals',
+      statLabel: 'Gol',
+      leagueRank: 2,
+      leagueName: 'Serie A',
+      euroRank: null,
+    });
     expect(client.rpc).toHaveBeenCalledWith('get_player_superpowers', {
       p_player_id: 7,
       p_league_id: 384,
@@ -68,8 +73,8 @@ describe('player/synopsis superpowers', () => {
       client as unknown as SupabaseClientType,
     );
 
-    expect(res[0]).toContain("Top 5 d'Europa");
-    expect(res[0]).toContain('**7°**');
+    expect(res[0]?.leagueRank).toBe(2);
+    expect(res[0]?.euroRank).toBe(7);
   });
 
   it('keeps all-competition scope disabled for superpowers', async () => {

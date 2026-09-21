@@ -138,6 +138,14 @@ function quotesFlowReducer(state: QuotesState, action: QuotesAction): QuotesStat
 
 const STORAGE_PREFIX = `${SCOPE_KEY}.flow.v2`;
 
+function buildStorageKey(leagueId?: string, seasonId?: string | number | null | undefined) {
+  if (!leagueId) return null;
+  const normalizedSeason =
+    seasonId === null || seasonId === undefined || seasonId === '' ? null : String(seasonId);
+  if (!normalizedSeason) return `${STORAGE_PREFIX}:${leagueId}`;
+  return `${STORAGE_PREFIX}:${leagueId}:season:${normalizedSeason}`;
+}
+
 async function loadPersistedState(key: string): Promise<QuotesState | null> {
   return withBestEffortFallback(
     async () => {
@@ -172,19 +180,35 @@ async function persistState(key: string, state: QuotesState) {
 type UseQuotesFlowOptions = {
   leagueId?: string;
   persistSession?: boolean;
+  seasonId?: string | number | null | undefined;
 };
 
 export function useQuotesFlow(options?: UseQuotesFlowOptions) {
   const [state, dispatch] = React.useReducer(quotesFlowReducer, INITIAL_STATE);
   const [isHydrated, setIsHydrated] = React.useState(!options?.persistSession);
+  const storageKey = React.useMemo(
+    () => buildStorageKey(options?.leagueId, options?.seasonId),
+    [options?.leagueId, options?.seasonId],
+  );
 
   React.useEffect(() => {
-    if (!options?.persistSession || !options.leagueId) return;
-    const key = `${STORAGE_PREFIX}:${options.leagueId}`;
+    if (!options?.persistSession) {
+      setIsHydrated(true);
+      return;
+    }
+
+    dispatch({ type: 'RESET_ALL' });
+
+    if (!storageKey) {
+      setIsHydrated(true);
+      return;
+    }
+
+    setIsHydrated(false);
     let mounted = true;
 
     void (async () => {
-      const persisted = await loadPersistedState(key);
+      const persisted = await loadPersistedState(storageKey);
       if (!mounted) return;
       if (persisted) {
         dispatch({ type: 'HYDRATE', payload: persisted });
@@ -195,13 +219,12 @@ export function useQuotesFlow(options?: UseQuotesFlowOptions) {
     return () => {
       mounted = false;
     };
-  }, [options?.leagueId, options?.persistSession]);
+  }, [options?.persistSession, storageKey]);
 
   React.useEffect(() => {
-    if (!options?.persistSession || !options.leagueId || !isHydrated) return;
-    const key = `${STORAGE_PREFIX}:${options.leagueId}`;
-    persistState(key, state);
-  }, [isHydrated, options?.leagueId, options?.persistSession, state]);
+    if (!options?.persistSession || !storageKey || !isHydrated) return;
+    persistState(storageKey, state);
+  }, [isHydrated, options?.persistSession, state, storageKey]);
 
   const actions = React.useMemo(
     () => ({

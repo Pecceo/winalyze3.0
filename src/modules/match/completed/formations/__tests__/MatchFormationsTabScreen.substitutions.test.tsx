@@ -41,6 +41,7 @@ describe('MatchFormationsTabScreen substitutions', () => {
       formationHome: null,
       formationAway: null,
       mvpPlayerId: null,
+      stats: [{ fixture_id: 'f', player_id: 10, rating: 7.2 }],
     });
   });
 
@@ -87,6 +88,9 @@ describe('MatchFormationsTabScreen substitutions', () => {
     // Contenuti lista
     expect(getByText('In')).toBeTruthy();
     expect(getByText('Out')).toBeTruthy();
+    expect(mockUseMatchSubstitutions).toHaveBeenCalledWith(
+      expect.objectContaining({ playerStats: [{ fixture_id: 'f', player_id: 10, rating: 7.2 }] }),
+    );
   });
 
   test('renders empty state when substitutions are empty', () => {

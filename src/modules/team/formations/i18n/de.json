@@ -1,10 +1,14 @@
 {
   "title": "Ideale Aufstellung",
   "module": "({{module}})",
+  "sampleMatches": "aus {{count}} Spielen",
   "loading": "Ideale Aufstellung wird geladen...",
   "empty": {
     "title": "Aufstellung nicht verfügbar",
     "hint": "Noch nicht genügend Daten vorhanden, um die ideale Aufstellung zu berechnen. Versuche es später erneut."
+  },
+  "minimumMatches": {
+    "hint": "Die ideale Formation ist nach mindestens 3 gespielten Partien verfügbar."
   },
   "error": {
     "title": "Ladefehler",
@@ -17,6 +21,12 @@
   },
   "captain": {
     "short": "C"
+  },
+  "lines": {
+    "gk": "TW",
+    "def": "ABW",
+    "mid": "MF",
+    "att": "ANG"
   },
   "a11y": {
     "empty": "Aufstellung leer",

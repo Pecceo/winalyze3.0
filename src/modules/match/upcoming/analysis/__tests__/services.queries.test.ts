@@ -52,6 +52,53 @@ describe('useAnalysisMatchesQuery', () => {
     );
   });
 
+  it('uses team-specific league ids in key', () => {
+    renderHook(() =>
+      useAnalysisMatchesQuery({
+        leagueId: '99',
+        homeLeagueId: '99',
+        awayLeagueId: '101',
+        homeTeamId: '10',
+        awayTeamId: '20',
+      }),
+    );
+
+    const expectedKey = analysisFixturesKey('99', '10', '20', 1, {
+      awayLeagueId: '101',
+      homeLeagueId: '99',
+    });
+
+    expect(mockUseQuery).toHaveBeenCalledWith(
+      expect.objectContaining({
+        queryKey: expectedKey,
+        enabled: true,
+      }),
+    );
+  });
+
+  it('includes season id in the query key', () => {
+    renderHook(() =>
+      useAnalysisMatchesQuery({
+        leagueId: '99',
+        seasonId: 2026,
+        homeTeamId: '10',
+        awayTeamId: '20',
+      }),
+    );
+
+    const expectedKey = analysisFixturesKey('99', '10', '20', 1, {
+      awayLeagueId: '99',
+      homeLeagueId: '99',
+      seasonId: 2026,
+    });
+
+    expect(mockUseQuery).toHaveBeenCalledWith(
+      expect.objectContaining({
+        queryKey: expectedKey,
+      }),
+    );
+  });
+
   it('disables query when required ids are missing', () => {
     renderHook(() => useAnalysisMatchesQuery({ leagueId: '99', homeTeamId: '', awayTeamId: '20' }));
 

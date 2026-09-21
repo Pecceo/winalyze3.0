@@ -45,9 +45,9 @@ test('parses optional setup flow and keep-logcat mode', () => {
     '--setup-flow',
     '.maestro/performance/setup-authenticated-home.yml',
     '--flow',
-    '.maestro/performance/homepage-price.yml',
+    '.maestro/performance/homepage-account.yml',
     '--scope',
-    'price',
+    'account',
     '--keep-logcat',
     '--app-id',
     'host.exp.exponent',
@@ -74,7 +74,7 @@ test('can override a Maestro flow app id and skip relaunch in a temporary copy',
   const sourceFlow = path.join(tempDir, 'flow.yml');
   fs.writeFileSync(
     sourceFlow,
-    ['appId: com.tempo.testtempo', '---', '- launchApp', ''].join('\n'),
+    ['appId: com.winalyze.app', '---', '- launchApp', ''].join('\n'),
     'utf8',
   );
 
@@ -87,7 +87,7 @@ test('can override a Maestro flow app id and skip relaunch in a temporary copy',
     const overridden = fs.readFileSync(result.flowPath, 'utf8');
     assert.match(overridden, /^appId: host\.exp\.exponent$/m);
     assert.doesNotMatch(overridden, /^- launchApp$/m);
-    assert.match(fs.readFileSync(sourceFlow, 'utf8'), /^appId: com\.tempo\.testtempo$/m);
+    assert.match(fs.readFileSync(sourceFlow, 'utf8'), /^appId: com\.winalyze\.app$/m);
   } finally {
     result.cleanup();
     fs.rmSync(tempDir, { force: true, recursive: true });
@@ -99,7 +99,7 @@ test('can override a Maestro flow app id and skip relaunch in a temporary copy',
 test('strips only leading app relaunch commands from a Maestro flow', () => {
   const stripped = stripInitialAppRelaunchCommands(
     [
-      'appId: com.tempo.testtempo',
+      'appId: com.winalyze.app',
       '---',
       '- stopApp',
       '- launchApp',
@@ -197,33 +197,33 @@ test('resolves repo-relative paths from the scripts directory', () => {
   assert.equal(resolved, path.resolve(__dirname, '..', '.maestro/performance/homepage-home.yml'));
 });
 
-test('maps legacy E2E credentials to Maestro-prefixed runner env', () => {
+test('maps performance credentials to Maestro-prefixed runner env', () => {
   const env = buildMaestroEnv({
-    E2E_TEST_EMAIL: 'local@example.test',
-    E2E_TEST_PASSWORD: 'secret',
+    PERF_TEST_EMAIL: 'local@example.test',
+    PERF_TEST_PASSWORD: 'secret',
   });
 
-  assert.equal(env.MAESTRO_E2E_TEST_EMAIL, 'local@example.test');
-  assert.equal(env.MAESTRO_E2E_TEST_PASSWORD, 'secret');
+  assert.equal(env.MAESTRO_PERF_TEST_EMAIL, 'local@example.test');
+  assert.equal(env.MAESTRO_PERF_TEST_PASSWORD, 'secret');
 });
 
 test('omits credential env for target-only Maestro flows', () => {
   const env = buildMaestroEnv(
     {
-      E2E_LEAGUE_ID: '8',
-      E2E_TEST_EMAIL: 'local@example.test',
-      E2E_TEST_PASSWORD: 'secret',
+      PERF_LEAGUE_ID: '8',
+      PERF_TEST_EMAIL: 'local@example.test',
+      PERF_TEST_PASSWORD: 'secret',
       KEEP_ME: 'yes',
-      MAESTRO_E2E_TEST_EMAIL: 'maestro@example.test',
-      MAESTRO_E2E_TEST_PASSWORD: 'maestro-secret',
+      MAESTRO_PERF_TEST_EMAIL: 'maestro@example.test',
+      MAESTRO_PERF_TEST_PASSWORD: 'maestro-secret',
     },
     { includeCredentials: false },
   );
 
   assert.equal(env.KEEP_ME, 'yes');
-  assert.equal(env.MAESTRO_E2E_LEAGUE_ID, '8');
-  assert.equal(env.E2E_TEST_EMAIL, undefined);
-  assert.equal(env.E2E_TEST_PASSWORD, undefined);
-  assert.equal(env.MAESTRO_E2E_TEST_EMAIL, undefined);
-  assert.equal(env.MAESTRO_E2E_TEST_PASSWORD, undefined);
+  assert.equal(env.MAESTRO_PERF_LEAGUE_ID, '8');
+  assert.equal(env.PERF_TEST_EMAIL, undefined);
+  assert.equal(env.PERF_TEST_PASSWORD, undefined);
+  assert.equal(env.MAESTRO_PERF_TEST_EMAIL, undefined);
+  assert.equal(env.MAESTRO_PERF_TEST_PASSWORD, undefined);
 });

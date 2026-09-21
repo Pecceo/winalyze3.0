@@ -5,9 +5,11 @@
 import { logger } from '@/core/logger/logger';
 import { getSupabaseClient, type SupabaseClientType } from '@/core/supabase';
 import {
+  buildPlayerScopePairsPayload,
   getPlayerCompetitionLeagueIds,
   type PlayerCompetitionScope,
 } from '@/modules/player/common/competitionScope';
+import { isFinalStatus } from '@/shared/utils/matchStatus';
 
 import { injuryTranslations } from '../constants/injuries';
 
@@ -64,6 +66,11 @@ function toPositiveInteger(value: unknown): number | null {
   return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
 }
 
+function toPositiveLimit(value: unknown): number | null {
+  const parsed = toPositiveInteger(value);
+  return parsed ? Math.min(parsed, 50) : null;
+}
+
 function resolveSidelinedLabel(row: TSidelinedRow) {
   if (row.type_id && injuryTranslations[row.type_id]) return injuryTranslations[row.type_id];
   const typeName = row.type?.name ?? null;
@@ -87,7 +94,7 @@ function resolveAppearance(params: {
   isRedCard?: boolean;
 } {
   const { match, lineupTypeId, stats, sidelined } = params;
-  const isFinished = match.status === 'FT';
+  const isFinished = isFinalStatus(match.status);
   const minutes = stats?.minutes_played;
   const rating = stats?.rating;
   const hasPlayed = typeof minutes === 'number' ? minutes > 0 : false;
@@ -126,6 +133,7 @@ function mapRpcRowToFixture(row: TPlayerFormMatchRpcRow): TFixtureRow {
     season_id: row.season_id ?? undefined,
     home_team_id: row.home_team_id,
     away_team_id: row.away_team_id,
+    player_team_id: row.player_team_id ?? undefined,
     score_home: row.score_home ?? null,
     score_away: row.score_away ?? null,
     home_team: {
@@ -176,36 +184,41 @@ function mapRpcRowToSidelined(row: TPlayerFormMatchRpcRow): TSidelinedRow | null
 }
 
 function buildPlayerFormRpcArgs(params: {
-  teamId: number;
+  teamId?: number | null;
   competitionScope?: PlayerCompetitionScope | undefined;
+  limitCount?: number | null | undefined;
 }) {
-  const { teamId, competitionScope } = params;
+  const { teamId, competitionScope, limitCount } = params;
   const singlePair = competitionScope?.mode === 'single' ? competitionScope.pairs[0] : null;
   const leagueIds = (
     singlePair?.leagueId ? [singlePair.leagueId] : getPlayerCompetitionLeagueIds(competitionScope)
   ).filter((value) => Number.isInteger(value) && value > 0);
 
   return {
-    p_team_id: teamId,
+    p_team_id: teamId ?? null,
     p_league_ids: leagueIds.length > 0 ? leagueIds : null,
     p_season_id: toPositiveInteger(singlePair?.seasonId) ?? null,
-    p_limit_count: null,
+    p_limit_count: toPositiveLimit(limitCount),
+    p_scope_pairs: buildPlayerScopePairsPayload(competitionScope),
   };
 }
 
 async function fetchPlayerFormMatchRows(params: {
   playerId: number;
-  teamId: number;
+  teamId?: number | null;
   competitionScope?: PlayerCompetitionScope | undefined;
+  limitCount?: number | null | undefined;
   signal?: AbortSignal;
   client: SupabaseClientType;
 }): Promise<TPlayerFormMatchRpcRow[]> {
-  const { playerId, teamId, competitionScope, signal, client } = params;
+  const { playerId, teamId, competitionScope, limitCount, signal, client } = params;
   if (signal?.aborted) return [];
 
-  let request = client.rpc('get_player_form_matches', {
+  const rpc = (client as unknown as { rpc: (fn: string, args: Record<string, unknown>) => unknown })
+    .rpc;
+  let request = rpc.call(client, 'get_player_form_matches', {
     p_player_id: playerId,
-    ...buildPlayerFormRpcArgs({ teamId, competitionScope }),
+    ...buildPlayerFormRpcArgs({ teamId, competitionScope, limitCount }),
   }) as RpcRequest<RpcResponse>;
 
   request = attachAbortSignal(request, signal);
@@ -231,10 +244,11 @@ export async function getPlayerFormMatches(params: {
   playerId: string | number;
   teamId?: string | number | null;
   competitionScope?: PlayerCompetitionScope | undefined;
+  limitCount?: number | null;
   signal?: AbortSignal;
   client?: SupabaseClientType;
 }): Promise<TPlayerFormMatch[]> {
-  const { playerId, teamId = null, competitionScope, signal, client } = params;
+  const { playerId, teamId = null, competitionScope, limitCount, signal, client } = params;
 
   try {
     if (playerId === null || playerId === undefined || playerId === '') {
@@ -242,14 +256,9 @@ export async function getPlayerFormMatches(params: {
       return [];
     }
 
-    if (teamId === null || teamId === undefined || teamId === '') {
-      logger.info(`${SCOPE}: skipped - missing teamId`, { playerId: String(playerId) });
-      return [];
-    }
-
     const playerIdNum = toPositiveInteger(playerId);
     const teamIdNum = toPositiveInteger(teamId);
-    if (!playerIdNum || !teamIdNum) {
+    if (!playerIdNum) {
       return [];
     }
 
@@ -257,12 +266,13 @@ export async function getPlayerFormMatches(params: {
       playerId: playerIdNum,
       teamId: teamIdNum,
       competitionScope,
+      limitCount,
       client: getClientOrThrow(client),
       ...(signal ? { signal } : {}),
     });
 
     if (rows.length === 0) {
-      logger.info(`${SCOPE}.empty`, { playerId: String(playerId), teamId: teamIdNum });
+      logger.info(`${SCOPE}.empty`, { playerId: String(playerId), teamId: teamIdNum ?? null });
       return [];
     }
 
@@ -293,7 +303,7 @@ export async function getPlayerFormMatches(params: {
 
     logger.info(`${SCOPE}.success`, {
       playerId: String(playerId),
-      teamId: teamIdNum,
+      teamId: teamIdNum ?? null,
       count: parsed.data.length,
     });
 

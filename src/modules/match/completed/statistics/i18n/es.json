@@ -22,5 +22,10 @@
     "yellow_cards": "Tarjetas amarillas",
     "red_cards": "Tarjetas rojas",
     "saves": "Paradas"
+  },
+  "categories": {
+    "attack": "Ataque",
+    "build": "Construcción",
+    "discipline": "Defensa y disciplina"
   }
 }

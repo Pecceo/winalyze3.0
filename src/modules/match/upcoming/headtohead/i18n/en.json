@@ -1,0 +1,130 @@
+{
+  "disabled": "Head-to-head temporarily disabled",
+  "loading": "Loading head-to-head...",
+  "error": {
+    "generic": "Something went wrong while loading head-to-head data",
+    "timeout": "Head-to-head data timed out. Try again later."
+  },
+  "empty": {
+    "firstMeeting": {
+      "title": "First meeting between these teams",
+      "subtitle": "There are no prior meetings on record. Below is how both teams arrive.",
+      "column": "average goals scored in recent matches"
+    }
+  },
+  "header": {
+    "meetings": "{{count}} meetings",
+    "seasons": "{{count}} seasons",
+    "venueAll": "All",
+    "venueThis": "{{team}} home only",
+    "dot": { "win": "W", "draw": "D", "loss": "L" },
+    "wins": "wins",
+    "draws": "draws",
+    "continuityChip": "Squads still current {{value}}%"
+  },
+  "rivalry": {
+    "title": "Rivalry",
+    "description": "These teams are registered as rivals, a context that may raise the intensity. Fouls and cards are still evaluated from the pair's actual data."
+  },
+  "streaks": {
+    "homeWins": "{{team}} have won {{count}} in a row",
+    "awayWins": "{{team}} have won {{count}} in a row",
+    "homeUnbeaten": "{{team}} unbeaten in {{count}} meetings",
+    "noDraw": "No draw in {{count}} meetings"
+  },
+  "constants": {
+    "title": "The constants",
+    "denominator": "{{admitted}} clear patterns out of {{checked}} checked",
+    "none": "No pattern is clear enough across these meetings",
+    "clearSignal": "Clear signal",
+    "unconfirmed": "Unconfirmed",
+    "sampleTooSmall": "At least {{count}} meetings are needed to look for patterns",
+    "explainer": "How often this happens in this fixture, against how often it usually happens for both teams. The difference is what counts.",
+    "heroSentence": "Happened in {{hits}} of {{sample}} meetings",
+    "inThisFixture": "in this fixture",
+    "pointsOverNorm": "points above the norm",
+    "pointsUnderNorm": "points below the norm",
+    "normally": "{{value}}% normally",
+    "baselineUnavailable": "Recent form not available for comparison",
+    "sampleTooSmallFiltered": "Only {{count}} meetings with {{team}} at home: too few to look for patterns. Switch back to All to see them."
+  },
+  "averages": {
+    "title": "Averages compared",
+    "colValue": "in this fixture",
+    "colBaseline": "normally",
+    "colDelta": "difference"
+  },
+  "metrics": {
+    "goalsTotal": "Total goals",
+    "goalsFor": "{{home}} goals",
+    "goalsAgainst": "{{away}} goals",
+    "htGoalsTotal": "First-half goals",
+    "over25Rate": "Over 2.5",
+    "bttsRate": "Both teams score",
+    "cornersTotal": "Total corners",
+    "cornersFor": "{{home}} corners",
+    "shotsFor": "{{home}} shots",
+    "shotsAgainst": "{{away}} shots",
+    "shotsOnTargetFor": "{{home}} shots on target",
+    "shotsOnTargetAgainst": "{{away}} shots on target",
+    "possessionFor": "{{home}} possession",
+    "foulsTotal": "Total fouls",
+    "offsidesFor": "{{home}} offsides",
+    "offsidesAgainst": "{{away}} offsides",
+    "savesFor": "{{home}} saves",
+    "savesAgainst": "{{away}} saves",
+    "tacklesFor": "{{home}} tackles",
+    "tacklesAgainst": "{{away}} tackles",
+    "cardsTotal": "Total yellow cards",
+    "redCardsTotal": "Total red cards",
+    "bigChancesFor": "{{home}} big chances",
+    "dangerousAttacksFor": "{{home}} dangerous attacks"
+  },
+  "timing": {
+    "title": "When it opens up",
+    "firstGoal": "average first goal",
+    "openerBar": "who opens the scoring",
+    "halvesBar": "goals per half",
+    "firstHalf": "1st half",
+    "secondHalf": "2nd half",
+    "goallessChip": "goalless at half time {{count}}/{{sample}}",
+    "halves": "{{first}} goals in the first half, {{second}} in the second",
+    "coverage": "computed on {{covered}} of {{total}} meetings"
+  },
+  "meetings": {
+    "title": "The meetings",
+    "continuity": "Of those squads, {{value}}% of the players are still on the team",
+    "corners": "corners",
+    "shotsOnTarget": "shots on target",
+    "cards": "yellow cards"
+  },
+  "scorelines": {
+    "title": "Repeated scorelines",
+    "times": "{{count}} times"
+  },
+  "predicates": {
+    "homeWin": "{{home}} win",
+    "awayWin": "{{away}} win",
+    "homeUnbeaten": "{{home}} unbeaten",
+    "over15": "Over 1.5",
+    "over25": "Over 2.5",
+    "over35": "Over 3.5",
+    "btts": "Both teams score",
+    "homeScores2Plus": "{{home}} score 2+",
+    "awayScores2Plus": "{{away}} score 2+",
+    "homeCleanSheet": "{{home}} clean sheet",
+    "awayCleanSheet": "{{away}} clean sheet",
+    "htGoalless": "Goalless at half time",
+    "htOver05": "Goal in the first half",
+    "margin2Plus": "Winning margin 2+",
+    "cornersOver85": "Over 8.5 corners",
+    "cornersOver105": "Over 10.5 corners",
+    "cardsOver35": "Over 3.5 yellow cards",
+    "cardsOver45": "Over 4.5 yellow cards",
+    "foulsOver215": "Over 21.5 fouls",
+    "homeSot3Plus": "{{home}} 3+ shots on target",
+    "awaySot3Plus": "{{away}} 3+ shots on target",
+    "homePossession55Plus": "{{home}} above 55% possession",
+    "redCard": "Red card"
+  }
+}

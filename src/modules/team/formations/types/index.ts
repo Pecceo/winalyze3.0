@@ -18,4 +18,5 @@ export type PlayerInField = {
 export type IdealFormation = {
   players: PlayerInField[];
   formation: string; // es. "4-3-3"
+  sampleMatches?: number | null; // partite analizzate per calcolare la formazione
 };

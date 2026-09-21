@@ -16,11 +16,16 @@ const EMPTY_MESSAGE_COLOR = '#E0E0E0';
 export default function LeagueRefereeRoute() {
   const league = useLeagueContext();
   const leagueId = league?.leagueId;
+  const seasonId = league?.leagueData?.season ?? null;
 
   return (
     <LeagueTabFrame>
       {leagueId ? (
-        <RefereeScreen leagueId={leagueId} leagueName={league?.leagueData?.name ?? null} />
+        <RefereeScreen
+          leagueId={leagueId}
+          seasonId={seasonId}
+          leagueName={league?.leagueData?.name ?? null}
+        />
       ) : (
         <View style={ui.center}>
           <Text style={ui.message}>Lega non disponibile</Text>

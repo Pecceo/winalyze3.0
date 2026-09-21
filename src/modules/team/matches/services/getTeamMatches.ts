@@ -4,7 +4,7 @@
 import { logger } from '@/core/logger/logger';
 import { getSupabaseClient, type SupabaseClientType } from '@/core/supabase';
 import {
-  filterRowsByCompetitionScopeWithFallback,
+  filterRowsByExactTeamCompetitionScope,
   getCompetitionLeagueIds,
   type TeamCompetitionScope,
 } from '@/modules/team/common/competitionScope';
@@ -21,6 +21,22 @@ async function resolveSingleSeason(
     if (!supabaseClient || scope?.mode !== 'single') return {};
     const pair = scope.pairs[0];
     if (!pair?.leagueId) return {};
+
+    if (pair.seasonId) {
+      const { data, error } = await supabaseClient
+        .from('seasons')
+        .select('name')
+        .eq('id', pair.seasonId)
+        .eq('league_id', pair.leagueId)
+        .maybeSingle();
+
+      if (!error && data?.name) {
+        return {
+          seasonId: pair.seasonId,
+          seasonName: data.name,
+        };
+      }
+    }
 
     const { data, error } = await supabaseClient
       .from('leagues')
@@ -80,6 +96,9 @@ export async function getTeamMatches(
 
     if (singlePair?.leagueId) {
       query = query.eq('league_id', singlePair.leagueId);
+      if (singlePair.seasonId) {
+        query = query.eq('season_id', singlePair.seasonId);
+      }
     } else if (scopeLeagueIds.length > 0) {
       query = query.in('league_id', scopeLeagueIds);
     }
@@ -88,7 +107,7 @@ export async function getTeamMatches(
     if (error) throw error;
 
     const parsed = TeamMatchListSchema.parse(data ?? []);
-    const scoped = filterRowsByCompetitionScopeWithFallback(parsed, competitionScope, (match) => ({
+    const scoped = filterRowsByExactTeamCompetitionScope(parsed, competitionScope, (match) => ({
       league_id: match.league_id ?? null,
       season_id: match.season_id ?? null,
     }));

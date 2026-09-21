@@ -17,7 +17,6 @@ const profileSchema = z.object({
     .optional(),
   birth_date: z.string().optional(),
   country_id: z.number().int().optional(),
-  plan_id: z.string().optional(),
   locale: z.enum(['it', 'en', 'de', 'fr', 'es', 'pt']).optional(),
 });
 

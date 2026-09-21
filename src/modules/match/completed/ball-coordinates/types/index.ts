@@ -10,6 +10,7 @@ import type { infer as ZInfer } from 'zod';
 import { BallCoordinateShotSchema } from '../services/schemas';
 
 export type TeamFilter = 'home' | 'away';
+export type ShotView = 'pitch' | 'goal';
 
 // Tipi derivati da Zod: usare z.infer per garantire coerenza con strict typing
 export type BallCoordinateShot = ZInfer<typeof BallCoordinateShotSchema>;

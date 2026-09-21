@@ -9,9 +9,17 @@
   "selectRoundNext": "Seleziona giornata successiva",
   "selectRoundCup": "Seleziona turno",
   "searchRoundPlaceholder": "Cerca giornata...",
-  "selectRoundHint": "Apri il menu a tendina per scegliere la giornata",
+  "selectRoundHint": "Apri la griglia per scegliere la giornata",
   "selectRoundItem": "Seleziona {{round}}",
   "roundMenu": "Menu delle giornate",
+  "matchesCount": "{{count}} partite",
+  "sheet": {
+    "title": "Scegli la giornata",
+    "close": "Chiudi",
+    "played": "giocata",
+    "current": "corrente",
+    "future": "futura"
+  },
   "roundNumberLabel": "Giornata {{round}}",
   "roundNames": {
     "extraPreliminaryRound": "Turno extra preliminare",
@@ -44,7 +52,8 @@
   },
   "status": {
     "finished": "Finale",
-    "live": "Live"
+    "ft": "FT",
+    "live": "LIVE"
   },
   "winner": {
     "title": "Vincitrice"

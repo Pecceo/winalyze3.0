@@ -1,8 +1,8 @@
+import { withLayoutContext } from 'expo-router';
 import {
   createMaterialTopTabNavigator,
   type MaterialTopTabNavigationOptions,
-} from '@react-navigation/material-top-tabs';
-import { withLayoutContext } from 'expo-router';
+} from 'expo-router/js-top-tabs';
 import React, { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -209,15 +209,6 @@ export default function LeagueTabsLayout() {
           }}
         />
       ) : null}
-      <TopTabs.Screen
-        name="predictions"
-        options={{
-          tabBarLabel: ({ color }: { color: string }) =>
-            renderTabLabel('tab.league.predictions', ld('tabs.predictions', 'Pronostici'), color),
-          tabBarTestID: 'tab.league.predictions',
-          title: ld('tabs.predictions', 'Pronostici'),
-        }}
-      />
       {showQuotesTab ? (
         <TopTabs.Screen
           name="quotes"

@@ -40,8 +40,21 @@ describe('player/synopsis components', () => {
   });
 
   it('SuperpowersList renders items', () => {
-    const { getByText } = render(<SuperpowersList items={['Hello']} />);
-    expect(getByText(/Hello/i)).toBeTruthy();
+    const { getByText } = render(
+      <SuperpowersList
+        items={[
+          {
+            metricKey: 'total_goals',
+            statLabel: 'Gol',
+            leagueRank: 2,
+            leagueName: 'Serie A',
+            euroRank: 8,
+          },
+        ]}
+      />,
+    );
+    expect(getByText('Gol')).toBeTruthy();
+    expect(getByText('2°')).toBeTruthy();
   });
 
   it('ProsCons renders stacked sections and expands details', () => {

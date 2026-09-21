@@ -22,7 +22,7 @@ jest.mock('../hooks/useBallCoordinates', () => ({
   useBallCoordinates: (...args: unknown[]) => mockHook(...(args as unknown[])),
 }));
 
-// Nota: non mockiamo useShotDetails – lo screen non necessita interazione sulla modal per lo smoke test
+const emptySummary = { shots: 0, onTarget: 0, goals: 0, xg: 0, xgot: 0 };
 
 describe('MatchBallCoordinatesTabScreen (smoke)', () => {
   const baseProps = {
@@ -37,7 +37,6 @@ describe('MatchBallCoordinatesTabScreen (smoke)', () => {
 
   it('mostra stato Disabled quando la feature è off', () => {
     mockFlags.mockReturnValueOnce(false);
-    // hook non dovrebbe essere interrogato
     const { getByText, queryByText } = renderWithTheme(
       <MatchBallCoordinatesTabScreen {...baseProps} />,
     );
@@ -48,7 +47,6 @@ describe('MatchBallCoordinatesTabScreen (smoke)', () => {
   it('mostra Loading, Error, TableMissing ed Empty in base allo stato del hook', () => {
     mockFlags.mockReturnValue(true);
 
-    // Loading
     mockHook.mockReturnValueOnce({
       isLoading: true,
       isError: false,
@@ -60,7 +58,6 @@ describe('MatchBallCoordinatesTabScreen (smoke)', () => {
     );
     expect(getByText(bc('loading'))).toBeTruthy();
 
-    // Error
     mockHook.mockReturnValueOnce({
       isLoading: false,
       isError: true,
@@ -70,7 +67,6 @@ describe('MatchBallCoordinatesTabScreen (smoke)', () => {
     rerender(wrap(<MatchBallCoordinatesTabScreen {...baseProps} />));
     expect(getByText(bc('error.generic'))).toBeTruthy();
 
-    // TableMissing
     mockHook.mockReturnValueOnce({
       isLoading: false,
       isError: false,
@@ -80,7 +76,6 @@ describe('MatchBallCoordinatesTabScreen (smoke)', () => {
     rerender(wrap(<MatchBallCoordinatesTabScreen {...baseProps} />));
     expect(getByText(bc('tableMissing.title'))).toBeTruthy();
 
-    // Empty
     mockHook.mockReturnValueOnce({
       isLoading: false,
       isError: false,
@@ -91,30 +86,25 @@ describe('MatchBallCoordinatesTabScreen (smoke)', () => {
     expect(getByText(bc('empty'))).toBeTruthy();
   });
 
-  it('render con dati mostra il Navigator con label generata', () => {
+  it('con dati mostra sintesi xG e toggle vista', () => {
     mockFlags.mockReturnValue(true);
     mockHook.mockReturnValue({
       isLoading: false,
       isError: false,
       isEmpty: false,
       tableMissing: false,
-      shots: [
-        { id: 1, team_id: '1', time: 12, shottype: 'missed', situation: null, bodypart: null },
-        { id: 2, team_id: '1', time: 34, shottype: 'goal', situation: null, bodypart: null },
-      ],
-      count: 2,
-      selectedIndex: 0,
-      setSelectedIndex: jest.fn(),
-      next: jest.fn(),
-      prev: jest.fn(),
+      shots: [],
       filter: 'home',
       setFilter: jest.fn(),
+      view: 'pitch',
+      setView: jest.fn(),
+      summaryHome: emptySummary,
+      summaryAway: emptySummary,
     });
 
     const { getByText } = renderWithTheme(<MatchBallCoordinatesTabScreen {...baseProps} />);
-    const expected = bc('navigator.label', 'Tiro {x} di {y}')
-      .replace('{x}', '1')
-      .replace('{y}', '2');
-    expect(getByText(expected)).toBeTruthy();
+    expect(getByText(bc('summary.eyebrow', 'Expected Goals'))).toBeTruthy();
+    expect(getByText(bc('view.pitch', 'Campo'))).toBeTruthy();
+    expect(getByText(bc('view.goal', 'Porta'))).toBeTruthy();
   });
 });

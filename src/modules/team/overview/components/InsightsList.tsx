@@ -1,14 +1,16 @@
 // File: src/modules/team/overview/components/InsightsList.tsx
-// Import librerie di base
+// Descrizione: Lista insight statistici con icona di trend e accento coerente alla polarità.
+
+import { Lightbulb, TrendingDown, TrendingUp } from 'lucide-react-native';
 import React, { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { useAppTheme } from '@/core/theme';
 
-// Import helper/utilità
 import { to } from '../i18n/register';
-// Import tipi pubblici del modulo
 import type { InsightItem } from '../types';
+
+import { TeamCard } from './TeamCard';
 
 export function InsightsList({ items }: { items: InsightItem[] }) {
   const theme = useAppTheme();
@@ -20,60 +22,58 @@ export function InsightsList({ items }: { items: InsightItem[] }) {
     });
   }, [items]);
   const styles = StyleSheet.create({
-    card: {
-      backgroundColor: theme.colors.transparent,
-      borderRadius: theme.radius.md,
-      padding: theme.spacing.md,
-    },
     item: {
       alignItems: 'center',
-      backgroundColor: theme.colors.transparent,
-      borderLeftWidth: 3,
-      borderRadius: theme.radius.md,
-      marginBottom: theme.spacing.sm,
-      paddingHorizontal: theme.spacing.md,
+      flexDirection: 'row',
+      gap: theme.spacing.sm,
       paddingVertical: theme.spacing.sm,
+    },
+    itemDivider: {
+      borderTopColor: theme.colors.border,
+      borderTopWidth: StyleSheet.hairlineWidth,
     },
     message: {
       color: theme.colors.textPrimary,
       flex: 1,
-      fontSize: theme.fontSizes.md,
-      fontWeight: '500',
-    },
-    title: {
-      color: theme.colors.textPrimary,
-      fontSize: theme.fontSizes.lg,
-      fontWeight: '600',
-      marginBottom: theme.spacing.sm,
+      fontSize: theme.fontSizes.sm,
+      lineHeight: 19,
     },
   });
 
-  const resolveAccent = (insight: InsightItem) => {
+  const resolvePositive = (insight: InsightItem) => {
     if (insight.polarity) {
-      return insight.polarity === 'positive' ? theme.colors.success : theme.colors.danger;
+      return insight.polarity === 'positive';
     }
     const msg = insight.message.toLowerCase();
     const isFoulsAgainst = msg.includes('subito') && msg.includes('falli');
     const isAgainst = msg.includes('subito') || msg.includes('commesso');
     const isIncrease = insight.type === 'increase';
     if (isFoulsAgainst) {
-      return isIncrease ? theme.colors.success : theme.colors.danger;
+      return isIncrease;
     }
-    const isPositive = isAgainst ? !isIncrease : isIncrease;
-    return isPositive ? theme.colors.success : theme.colors.danger;
+    return isAgainst ? !isIncrease : isIncrease;
   };
 
   return (
-    <View style={styles.card}>
-      <Text style={styles.title}>{to('insights.title', 'Insight statistici')}</Text>
-      {sorted.map((insight, idx) => (
-        <View
-          key={`${insight.type}-${insight.period}-${idx}`}
-          style={[styles.item, { borderLeftColor: resolveAccent(insight) }]}
-        >
-          <Text style={styles.message}>{insight.message}</Text>
-        </View>
-      ))}
-    </View>
+    <TeamCard
+      icon={Lightbulb}
+      iconColor={theme.colors.warning}
+      title={to('insights.title', 'Insight statistici')}
+    >
+      {sorted.map((insight, idx) => {
+        const isPositive = resolvePositive(insight);
+        const accent = isPositive ? theme.colors.success : theme.colors.danger;
+        const TrendIcon = isPositive ? TrendingUp : TrendingDown;
+        return (
+          <View
+            key={`${insight.type}-${insight.period}-${idx}`}
+            style={[styles.item, idx > 0 ? styles.itemDivider : null]}
+          >
+            <TrendIcon color={accent} size={18} strokeWidth={2.4} />
+            <Text style={styles.message}>{insight.message}</Text>
+          </View>
+        );
+      })}
+    </TeamCard>
   );
 }

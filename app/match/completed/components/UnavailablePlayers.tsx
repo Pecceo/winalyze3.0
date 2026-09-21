@@ -1,4 +1,3 @@
-import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -6,6 +5,7 @@ import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'rea
 import { formatPlayerName } from '@/app-lib/match/utils';
 import { supabase } from '@/core/supabase';
 import { EventIcon } from '@/shared/components/EventIcon';
+import { Image } from '@/shared/components/SafeImage';
 
 const UNAVAILABLE_PLAYER_COLORS = {
   awayAccent: '#ef4444',

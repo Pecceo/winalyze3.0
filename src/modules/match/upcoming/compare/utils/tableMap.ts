@@ -6,5 +6,13 @@
 import type { FilterMode } from '../types/filters';
 
 export function getTableNames(_mode: FilterMode): { homeTable: string; awayTable: string } {
-  return { homeTable: 'team_home_stats', awayTable: 'team_away_stats' };
+  switch (_mode) {
+    case 'ultime5':
+      return { homeTable: 'team_last5_general_stats', awayTable: 'team_last5_general_stats' };
+    case 'ultime10':
+      return { homeTable: 'team_last10_general_stats', awayTable: 'team_last10_general_stats' };
+    case 'tutte':
+    default:
+      return { homeTable: 'team_general_stats', awayTable: 'team_general_stats' };
+  }
 }

@@ -1,10 +1,20 @@
 {
   "header": {
-    "title": "Matchs du jour"
+    "title": "Matchs"
+  },
+  "date": {
+    "today": "Aujourd'hui",
+    "tomorrow": "Demain",
+    "yesterday": "Hier",
+    "previousDay": "Jour précédent",
+    "nextDay": "Jour suivant",
+    "openCalendar": "Ouvrir le calendrier",
+    "previousMonth": "Mois précédent",
+    "nextMonth": "Mois suivant"
   },
   "empty": {
-    "title": "Aucun match prévu aujourd'hui",
-    "accessibility": "Aucun match disponible"
+    "title": "Aucun match prévu à cette date",
+    "accessibility": "Aucun match disponible à cette date"
   },
   "error": {
     "accessibility": "Erreur lors du chargement des matchs"
@@ -17,6 +27,12 @@
   "card": {
     "accessibility": "Match",
     "hint": "Ouvrir les détails du match"
+  },
+  "summary": {
+    "matches": "Matchs",
+    "live": "En direct",
+    "leagues": "Ligues",
+    "liveCount": "{{count}} en direct"
   },
   "status": {
     "finished": "Terminé",

@@ -2,8 +2,9 @@
 // Descrizione: Screen Quotes con flusso 3-card (match, categoria, mercato) e quote reali.
 
 import React, { useMemo, useRef, useState } from 'react';
-import { Alert, Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { Image } from '@/shared/components/SafeImage';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
 import { useLeaguePerfOpen } from '../../utils/useLeaguePerfOpen';
@@ -23,7 +24,11 @@ import {
 import { lq, registerQuotesI18n } from '../i18n/register';
 import type { Fixture } from '../services/schemas';
 
-export type QuotesScreenProps = { leagueId: string };
+export type QuotesScreenProps = {
+  leagueId: string;
+  seasonEnded?: boolean;
+  seasonId?: string | number | null | undefined;
+};
 
 const CARD_IDS: QuotesCardId[] = ['match', 'category', 'market'];
 const CARD_TEST_IDS: Record<QuotesCardId, string> = {
@@ -33,9 +38,6 @@ const CARD_TEST_IDS: Record<QuotesCardId, string> = {
 };
 
 const styles = StyleSheet.create({
-  cardOverlap: {
-    marginTop: -10,
-  },
   cardStack: {
     gap: tokens.spacing.md,
     paddingHorizontal: tokens.spacing.lg,
@@ -152,11 +154,12 @@ function SelectedMatchSummary({
   );
 }
 
-export function QuotesScreen({ leagueId }: QuotesScreenProps) {
+export function QuotesScreen({ leagueId, seasonEnded = false, seasonId }: QuotesScreenProps) {
   registerQuotesI18n();
 
   const { state, actions, cards, summaries, isHydrated } = useQuotesFlow({
     leagueId,
+    seasonId,
     persistSession: true,
   });
   const scrollRef = useRef<ScrollView>(null);
@@ -166,12 +169,14 @@ export function QuotesScreen({ leagueId }: QuotesScreenProps) {
     match: 0,
   });
   const { displayedMarkets, marketsQ, matchesQ, oddsQ, rankedOdds } = useQuotesScreenData({
+    enabled: !seasonEnded,
     leagueId,
+    seasonId,
     sanitizeSelections: actions.sanitizeSelections,
     state,
   });
 
-  useQuotesScreenTelemetry({ leagueId, state });
+  useQuotesScreenTelemetry({ leagueId, seasonId, state });
   useQuotesActiveCardScroll({
     activeCard: state.activeCard,
     cardPositions,
@@ -235,6 +240,21 @@ export function QuotesScreen({ leagueId }: QuotesScreenProps) {
     scope: 'leagues.quotes',
     status: quotesPerf.status,
   });
+
+  if (seasonEnded) {
+    return (
+      <View style={styles.container} testID="screen.league.quotes">
+        <AppEmptyState
+          subtitle={lq(
+            'seasonEndedSubtitle',
+            'La stagione è terminata: non possono esserci altre partite.',
+          )}
+          title={lq('seasonEndedTitle', 'Stagione conclusa')}
+          testID="quotes.matches.seasonEnded"
+        />
+      </View>
+    );
+  }
 
   const contentByCard: Record<QuotesCardId, React.ReactNode> = {
     category: <CategoryPicker onPick={actions.selectCategory} />,
@@ -338,7 +358,7 @@ export function QuotesScreen({ leagueId }: QuotesScreenProps) {
                     previous[cardId] === y ? previous : { ...previous, [cardId]: y },
                   );
                 }}
-                style={[index > 0 && styles.cardOverlap, { zIndex }]}
+                style={{ zIndex }}
               >
                 <SelectionCard
                   active={cardState.active}
@@ -400,7 +420,7 @@ export function QuotesScreen({ leagueId }: QuotesScreenProps) {
                 </View>
               )}
             >
-              <OddsList items={rankedOdds} />
+              <OddsList items={rankedOdds} marketId={state.market.id} category={state.category} />
             </QueryState>
           </View>
         ) : null}

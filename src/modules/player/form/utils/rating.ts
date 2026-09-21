@@ -14,3 +14,42 @@ export function getRatingColor(rating?: number | null) {
 export function isPerfectRating(rating?: number | null) {
   return rating !== null && rating !== undefined && Number(rating.toFixed(1)) === 10.0;
 }
+
+export type RatingTierKey = 'excellent' | 'good' | 'fair' | 'poor' | 'none';
+
+export type RatingTierPalette = {
+  muted: string;
+  success: string;
+  warning: string;
+  info: string;
+  danger: string;
+};
+
+// Bande allineate al rating partita (8.5 / 7.0 / 6.0), coi token del tema invece degli hex.
+export function getRatingTier(rating?: number | null): RatingTierKey {
+  if (rating === null || rating === undefined || !Number.isFinite(rating) || rating <= 0) {
+    return 'none';
+  }
+  if (rating >= 8.5) return 'excellent';
+  if (rating >= 7.0) return 'good';
+  if (rating >= 6.0) return 'fair';
+  return 'poor';
+}
+
+export function getRatingTierColor(
+  rating: number | null | undefined,
+  palette: RatingTierPalette,
+): string {
+  switch (getRatingTier(rating)) {
+    case 'excellent':
+      return palette.success;
+    case 'good':
+      return palette.warning;
+    case 'fair':
+      return palette.info;
+    case 'poor':
+      return palette.danger;
+    default:
+      return palette.muted;
+  }
+}

@@ -11,9 +11,10 @@ const PerformanceContext = createContext<PerformanceContextValue | null>(null);
 
 export function PerformanceProvider({
   leagueId,
+  seasonId,
   children,
-}: PropsWithChildren<{ leagueId: string }>) {
-  const value = useTeamPerformance(leagueId);
+}: PropsWithChildren<{ leagueId: string; seasonId?: string | number | null }>) {
+  const value = useTeamPerformance(leagueId, seasonId);
   return <PerformanceContext.Provider value={value}>{children}</PerformanceContext.Provider>;
 }
 

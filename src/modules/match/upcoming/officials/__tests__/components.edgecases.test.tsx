@@ -8,7 +8,7 @@ import { OfficialFormationsCard } from '../components/OfficialFormationsCard';
 import { UnavailablePlayersCard } from '../components/UnavailablePlayersCard';
 
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
-jest.mock('@/core/i18n', () => ({ t: (_k: string, d: string) => d }));
+jest.mock('@/core/i18n', () => ({ getLocale: () => 'it', t: (_k: string, d: string) => d }));
 jest.mock('@/core/analytics', () => ({ track: jest.fn() }));
 jest.mock('@/shared/components/EventIcon', () => ({ EventIcon: () => null }));
 
@@ -55,7 +55,7 @@ describe('UnavailablePlayersCard edge cases', () => {
       />,
     );
 
-    expect(getByText('Indisponibili (25)')).toBeTruthy();
+    expect(getByText('INDISPONIBILI')).toBeTruthy();
     expect(getByText('H. Player 0')).toBeTruthy();
     expect(queryByText('A. Player 12')).toBeNull();
 

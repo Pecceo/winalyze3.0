@@ -41,7 +41,7 @@ export function PositionRoleMatchesModal({ open, position, onClose }: Props) {
           justifyContent: 'center',
         },
         card: {
-          backgroundColor: withOpacity(theme.colors.surfaceElevated, 0.8),
+          backgroundColor: theme.colors.transparent,
           borderRadius: theme.radius.md,
           maxHeight: '82%',
           minHeight: 320,
@@ -84,7 +84,7 @@ export function PositionRoleMatchesModal({ open, position, onClose }: Props) {
           paddingBottom: theme.spacing.md,
         },
         overlay: {
-          ...StyleSheet.absoluteFillObject,
+          ...StyleSheet.absoluteFill,
           backgroundColor: theme.colors.black,
           opacity: 0.45,
         },
@@ -107,7 +107,7 @@ export function PositionRoleMatchesModal({ open, position, onClose }: Props) {
   return (
     <Modal visible={open} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.backdrop}>
-        <BlurView intensity={30} tint="dark" style={StyleSheet.absoluteFillObject} />
+        <BlurView intensity={30} tint="dark" style={StyleSheet.absoluteFill} />
         <View style={styles.overlay} />
         <Pressable
           style={StyleSheet.absoluteFill}
@@ -196,13 +196,4 @@ function formatNumber(num: number | null | undefined, fractionDigits = 2) {
   } catch {
     return String(num.toFixed?.(fractionDigits) ?? num);
   }
-}
-
-function withOpacity(color: string, opacity: number) {
-  const hex = color.replace('#', '');
-  if (!/^[0-9a-fA-F]{6}$/.test(hex)) return color;
-  const r = parseInt(hex.slice(0, 2), 16);
-  const g = parseInt(hex.slice(2, 4), 16);
-  const b = parseInt(hex.slice(4, 6), 16);
-  return `rgba(${r}, ${g}, ${b}, ${opacity})`;
 }

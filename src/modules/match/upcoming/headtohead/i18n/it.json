@@ -1,0 +1,130 @@
+{
+  "disabled": "Testa a testa temporaneamente disabilitato",
+  "loading": "Caricamento scontri diretti...",
+  "error": {
+    "generic": "Si è verificato un errore durante il caricamento degli scontri diretti",
+    "timeout": "Timeout nel caricamento degli scontri diretti. Riprova più tardi."
+  },
+  "empty": {
+    "firstMeeting": {
+      "title": "Prima sfida tra queste squadre",
+      "subtitle": "Non ci sono precedenti in archivio. Qui sotto trovi come arrivano le due squadre.",
+      "column": "gol fatti in media nelle ultime partite"
+    }
+  },
+  "header": {
+    "meetings": "{{count}} sfide",
+    "seasons": "{{count}} stagioni",
+    "venueAll": "Tutte",
+    "venueThis": "Solo in casa {{team}}",
+    "dot": { "win": "V", "draw": "P", "loss": "S" },
+    "wins": "vittorie",
+    "draws": "pari",
+    "continuityChip": "Rose ancora attuali {{value}}%"
+  },
+  "rivalry": {
+    "title": "Rivalità",
+    "description": "Queste squadre sono registrate come rivali: è un contesto potenzialmente più intenso. Falli e cartellini restano valutati sui dati reali della coppia."
+  },
+  "streaks": {
+    "homeWins": "{{team}} viene da {{count}} vittorie di fila",
+    "awayWins": "{{team}} viene da {{count}} vittorie di fila",
+    "homeUnbeaten": "{{team}} non perde da {{count}} sfide",
+    "noDraw": "Non pareggiano da {{count}} sfide"
+  },
+  "constants": {
+    "title": "Le costanti",
+    "denominator": "{{admitted}} andamenti netti su {{checked}} verificati",
+    "none": "Nessun andamento abbastanza netto in queste sfide",
+    "clearSignal": "Segnale netto",
+    "unconfirmed": "Da confermare",
+    "sampleTooSmall": "Servono almeno {{count}} sfide per cercare andamenti ricorrenti",
+    "explainer": "Quanto spesso succede in questa sfida, contro quanto succede di solito alle due squadre. Conta la differenza.",
+    "heroSentence": "Si è verificato in {{hits}} sfide su {{sample}}",
+    "inThisFixture": "in questa sfida",
+    "pointsOverNorm": "punti sopra la norma",
+    "pointsUnderNorm": "punti sotto la norma",
+    "normally": "{{value}}% di solito",
+    "baselineUnavailable": "Forma recente non disponibile per il confronto",
+    "sampleTooSmallFiltered": "Solo {{count}} sfide in casa {{team}}: troppo poche per cercare andamenti. Torna a Tutte per vederli."
+  },
+  "averages": {
+    "title": "Medie a confronto",
+    "colValue": "in questa sfida",
+    "colBaseline": "di solito",
+    "colDelta": "differenza"
+  },
+  "metrics": {
+    "goalsTotal": "Gol totali",
+    "goalsFor": "Gol {{home}}",
+    "goalsAgainst": "Gol {{away}}",
+    "htGoalsTotal": "Gol primo tempo",
+    "over25Rate": "Over 2.5",
+    "bttsRate": "Gol/Gol",
+    "cornersTotal": "Corner totali",
+    "cornersFor": "Corner {{home}}",
+    "shotsFor": "Tiri {{home}}",
+    "shotsAgainst": "Tiri {{away}}",
+    "shotsOnTargetFor": "Tiri in porta {{home}}",
+    "shotsOnTargetAgainst": "Tiri in porta {{away}}",
+    "possessionFor": "Possesso {{home}}",
+    "foulsTotal": "Falli totali",
+    "offsidesFor": "Fuorigioco {{home}}",
+    "offsidesAgainst": "Fuorigioco {{away}}",
+    "savesFor": "Parate {{home}}",
+    "savesAgainst": "Parate {{away}}",
+    "tacklesFor": "Contrasti {{home}}",
+    "tacklesAgainst": "Contrasti {{away}}",
+    "cardsTotal": "Cartellini gialli totali",
+    "redCardsTotal": "Cartellini rossi totali",
+    "bigChancesFor": "Grandi occasioni {{home}}",
+    "dangerousAttacksFor": "Attacchi pericolosi {{home}}"
+  },
+  "timing": {
+    "title": "Quando si sblocca",
+    "firstGoal": "primo gol in media",
+    "openerBar": "chi sblocca",
+    "halvesBar": "gol per tempo",
+    "firstHalf": "1º tempo",
+    "secondHalf": "2º tempo",
+    "goallessChip": "0-0 all'intervallo {{count}}/{{sample}}",
+    "halves": "{{first}} gol nel primo tempo, {{second}} nel secondo",
+    "coverage": "calcolato su {{covered}} sfide su {{total}}"
+  },
+  "meetings": {
+    "title": "Le sfide",
+    "continuity": "Di quelle rose sono ancora in squadra il {{value}}% dei giocatori",
+    "corners": "corner",
+    "shotsOnTarget": "tiri in porta",
+    "cards": "gialli"
+  },
+  "scorelines": {
+    "title": "Risultati ripetuti",
+    "times": "{{count}} volte"
+  },
+  "predicates": {
+    "homeWin": "Vince {{home}}",
+    "awayWin": "Vince {{away}}",
+    "homeUnbeaten": "{{home}} non perde",
+    "over15": "Over 1.5",
+    "over25": "Over 2.5",
+    "over35": "Over 3.5",
+    "btts": "Gol/Gol",
+    "homeScores2Plus": "{{home}} segna 2+",
+    "awayScores2Plus": "{{away}} segna 2+",
+    "homeCleanSheet": "{{home}} non subisce",
+    "awayCleanSheet": "{{away}} non subisce",
+    "htGoalless": "0-0 al primo tempo",
+    "htOver05": "Gol nel primo tempo",
+    "margin2Plus": "Scarto di 2+ gol",
+    "cornersOver85": "Più di 8.5 corner",
+    "cornersOver105": "Più di 10.5 corner",
+    "cardsOver35": "Più di 3.5 cartellini gialli",
+    "cardsOver45": "Più di 4.5 cartellini gialli",
+    "foulsOver215": "Più di 21.5 falli",
+    "homeSot3Plus": "{{home}} 3+ tiri in porta",
+    "awaySot3Plus": "{{away}} 3+ tiri in porta",
+    "homePossession55Plus": "{{home}} sopra il 55% di possesso",
+    "redCard": "Espulsione"
+  }
+}

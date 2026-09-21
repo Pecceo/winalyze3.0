@@ -1,4 +1,4 @@
-appId: com.tempo.testtempo
+appId: com.winalyze.app
 name: Performance Setup Authenticated Home
 tags:
   - performance
@@ -13,10 +13,10 @@ tags:
     timeout: 40000
 - tapOn:
     id: auth.login.emailInput
-- inputText: ${MAESTRO_E2E_TEST_EMAIL}
+- inputText: ${MAESTRO_PERF_TEST_EMAIL}
 - tapOn:
     id: auth.login.passwordInput
-- inputText: ${MAESTRO_E2E_TEST_PASSWORD}
+- inputText: ${MAESTRO_PERF_TEST_PASSWORD}
 - hideKeyboard
 - tapOn:
     id: auth.login.submit

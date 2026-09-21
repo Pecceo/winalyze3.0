@@ -3,18 +3,21 @@
 ## 1) Titolo + TL;DR
 
 **Modulo:** `src/modules/leagues/matchday`  
-**Scopo:** mostrare le partite di una **giornata (round)** per una lega con selezione round (prev/next + dropdown con ricerca), gestione stati UI (loading/error/empty) e prefetch automatico delle fixtures del round precedente/successivo.
+**Scopo:** mostrare le partite di una **giornata (round)** per una lega: toolbar con frecce ‹ › +
+griglia giornate (bottom-sheet), lista sempre espansa raggruppata per giorno, card premium con
+punteggio evidenziato (vincitrice accent) e **quote 1X2 mediane** sulle partite future.
 
 Cosa offre, in breve:
 
 - Screen pronta: `MatchdayScreen` (export pubblico del modulo).
-- Componente riusabile: `MatchdayMatches` per renderizzare la lista partite (fallback navigation via `expo-router` se `onNavigate` manca).
+- Componenti: `MatchdayMatches` (lista + card, prop `oddsMap` per le pill 1/X/2),
+  `RoundGridSheet` (griglia giornate con stato giocata/corrente/futura; lista verticale per le coppe).
 - Hook TanStack Query:
-  - `useRounds(leagueId)` → lista rounds disponibili
-  - `useDefaultRound(leagueId)` → round “corrente” stimato
-  - `useFixtures(leagueId, round)` → fixtures del round
-  - `useMatchdayMatches(leagueId, round?)` → hook composito (rounds+default+fixtures)
-- Servizi Supabase (`fixtures`) con validazione **Zod** e adapter “safe”.
+  - `useLeagueMatchdayReadModel(leagueId, round?)` → read model composito (rounds+default+fixtures)
+  - `useMatchdayOdds(fixtureIds)` → quote 1X2 mediane tra ~20 bookmaker (`premium_odds`,
+    market "Match Winner"), non bloccante
+  - `useRounds` / `useDefaultRound` / `useFixtures` (building block storici)
+- Servizi Supabase (`fixtures`, `premium_odds`) con validazione **Zod** e adapter “safe”.
 - Stato UI di caricamento riusabile: `LoadingState` (skeleton). Gli stati empty/error vengono gestiti tramite i componenti condivisi `AppEmptyState` / `AppErrorState` nel wrapper `QueryState`.
 
 **Quando usarlo**
@@ -31,9 +34,11 @@ Cosa offre, in breve:
 
 Include:
 
-- UI selezione round con dropdown + ricerca.
+- UI selezione round: frecce prev/next + griglia giornate in bottom-sheet (sottotitolo con
+  range date e conteggio partite del turno).
 - Caricamento round disponibili, round di default e fixtures per round.
-- Raggruppamento UI delle partite per giorno (header collassabile).
+- Raggruppamento UI delle partite per giorno (sempre espanso, header data leggeri).
+- Quote 1X2 mediane sulle card delle partite future (solo campionati, non coppe).
 - Prefetch automatico delle fixtures prev/next round.
 - Gestione stati loading/error/empty via `QueryState` + componenti condivisi.
 - Feature flag gate (`isLeaguesMatchdayEnabled`).

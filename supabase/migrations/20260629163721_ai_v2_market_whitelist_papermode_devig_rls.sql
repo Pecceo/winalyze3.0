@@ -1,0 +1,4 @@
+-- Historical production migration marker.
+-- The resulting schema is consolidated in 20260822165712_production_schema_baseline.sql.
+-- Exact historical SQL: ../migrations_legacy/remote-production-history/20260629163721_ai_v2_market_whitelist_papermode_devig_rls.sql
+-- Archived SQL SHA-256: 4ad50ab257f2dfedac0f68cf84f0b717ff755f32aa2cc2a6eb1f80d99d52d8b5

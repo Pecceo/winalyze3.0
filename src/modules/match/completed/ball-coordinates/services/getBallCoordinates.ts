@@ -132,6 +132,10 @@ export async function getBallCoordinates(
           situation,
           bodypart,
           time,
+          xg,
+          xgot,
+          is_goal,
+          goalmouth_location,
           player:players!player_id(id, display_name, jersey),
           team:teams!team_id(id, name, logo)
         `,

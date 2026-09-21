@@ -1,4 +1,3 @@
-import { Image } from 'expo-image';
 import { ChevronDown, ChevronUp } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
@@ -9,6 +8,7 @@ import {
   useMatchPerfOpen,
   type MatchPerfStatus,
 } from '@/modules/match/performance/useMatchPerfOpen';
+import { Image } from '@/shared/components/SafeImage';
 import type { ClassicMarketKey } from '@/shared/markets/types';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
@@ -38,10 +38,16 @@ const MARKET_OPTIONS: Array<{
   { key: 'combo_chance', label: 'COMBO CHANCE', storyTop: 'C', storyBottom: 'Chance' },
 ];
 
+// Sotto questa numerosità di partite l'hit-rate storico è poco affidabile.
+const LOW_SAMPLE_THRESHOLD = 5;
+
 export type ClassicAnalysisViewProps = {
   homeTeam: Team;
   awayTeam: Team;
   leagueId: string;
+  seasonId?: string | number | null;
+  homeLeagueId?: string;
+  awayLeagueId?: string;
 };
 
 export function ClassicAnalysisView(props: ClassicAnalysisViewProps) {
@@ -113,7 +119,7 @@ export function ClassicAnalysisView(props: ClassicAnalysisViewProps) {
     analyticsEvent: 'Match.PreMatch.Analysis.Perf.Open',
     loading,
     metrics: perfMetrics,
-    resetKey: `${props.homeTeam.id}:${props.awayTeam.id}:${props.leagueId}:classic`,
+    resetKey: `${props.homeTeam.id}:${props.awayTeam.id}:${props.homeLeagueId ?? props.leagueId}:${props.awayLeagueId ?? props.leagueId}:${props.seasonId ?? 'season:unknown'}:classic`,
     scope: 'match.upcoming.analysis',
     status: perfStatus,
   });
@@ -193,31 +199,17 @@ export function ClassicAnalysisView(props: ClassicAnalysisViewProps) {
                 accessibilityState={{ selected }}
                 testID={`classic-market-${option.key}`}
                 style={({ pressed }) => [
-                  styles.storyButton,
-                  selected && styles.storyButtonActive,
+                  styles.marketPill,
+                  selected && styles.marketPillActive,
                   pressed && styles.storyButtonPressed,
                 ]}
               >
-                <View style={styles.storyInner}>
-                  <Text
-                    style={[styles.storyTextTop, selected && styles.storyTextTopActive]}
-                    numberOfLines={1}
-                    adjustsFontSizeToFit
-                    minimumFontScale={0.72}
-                  >
-                    {option.storyTop}
-                  </Text>
-                  {option.storyBottom ? (
-                    <Text
-                      style={[styles.storyTextBottom, selected && styles.storyTextBottomActive]}
-                      numberOfLines={1}
-                      adjustsFontSizeToFit
-                      minimumFontScale={0.78}
-                    >
-                      {option.storyBottom}
-                    </Text>
-                  ) : null}
-                </View>
+                <Text
+                  style={[styles.marketPillLabel, selected && styles.marketPillLabelActive]}
+                  numberOfLines={1}
+                >
+                  {option.label}
+                </Text>
               </Pressable>
             );
           })}
@@ -555,6 +547,11 @@ export function ClassicAnalysisView(props: ClassicAnalysisViewProps) {
               percentage={homeSummary.percentage}
               label={props.homeTeam.name}
               color={theme.colors.success}
+              caption={
+                homeSummary.settled > 0 && homeSummary.settled < LOW_SAMPLE_THRESHOLD
+                  ? ta('summary.lowSample', 'pochi dati')
+                  : undefined
+              }
             />
           </View>
           <View style={styles.ringCol}>
@@ -563,6 +560,11 @@ export function ClassicAnalysisView(props: ClassicAnalysisViewProps) {
               percentage={awaySummary.percentage}
               label={props.awayTeam.name}
               color={theme.colors.success}
+              caption={
+                awaySummary.settled > 0 && awaySummary.settled < LOW_SAMPLE_THRESHOLD
+                  ? ta('summary.lowSample', 'pochi dati')
+                  : undefined
+              }
             />
           </View>
         </View>
@@ -624,32 +626,31 @@ function SettlementCard({ teamId, item }: SettlementCardProps) {
   const isItalian = getLocale() === 'it';
 
   const toneColor =
-    item.settlement === 'win'
+    item.teamResult === 'win'
       ? theme.colors.success
-      : item.settlement === 'loss'
+      : item.teamResult === 'loss'
         ? theme.colors.danger
-        : theme.colors.white;
+        : theme.colors.warning;
 
   const toneLabel =
-    item.settlement === 'win'
+    item.teamResult === 'win'
       ? isItalian
         ? 'V'
         : 'W'
-      : item.settlement === 'loss'
+      : item.teamResult === 'loss'
         ? isItalian
           ? 'S'
           : 'L'
-        : item.settlement === 'void'
-          ? isItalian
-            ? 'N'
-            : '-'
-          : '-';
+        : isItalian
+          ? 'P'
+          : 'D';
   const badgeTextColor =
-    item.settlement === 'void' ? theme.colors.black : theme.colors.accentContrast;
+    item.teamResult === 'draw' ? theme.colors.black : theme.colors.accentContrast;
 
   return (
-    <View style={[styles.card, { borderColor: toneColor }]}>
-      <View style={styles.cardTop}>
+    <View style={styles.card}>
+      <View style={[styles.cardAccent, { backgroundColor: toneColor }]} />
+      <View style={styles.cardBody}>
         {opponent?.logo ? (
           <Image source={{ uri: opponent.logo }} style={styles.logo} contentFit="contain" />
         ) : (
@@ -693,14 +694,20 @@ const createStyles = (theme: ReturnType<typeof useAppTheme>) => {
       fontSize: theme.fontSizes.xs,
     },
     card: {
-      backgroundColor: theme.colors.surface,
+      backgroundColor: theme.colors.surfaceAlt,
       borderRadius: theme.radius.md,
-      borderWidth: 1,
+      flexDirection: 'row',
       marginBottom: theme.spacing.sm,
+      overflow: 'hidden',
+    },
+    cardAccent: { width: 3 },
+    cardBody: {
+      alignItems: 'center',
+      flex: 1,
+      flexDirection: 'row',
       padding: theme.spacing.sm,
     },
     cardTextWrap: { flex: 1, marginHorizontal: theme.spacing.xs },
-    cardTop: { alignItems: 'center', flexDirection: 'row' },
     chip: {
       alignItems: 'center',
       borderColor: theme.colors.white,
@@ -827,6 +834,27 @@ const createStyles = (theme: ReturnType<typeof useAppTheme>) => {
       color: theme.colors.textMuted,
       fontFamily: theme.fonts.semibold,
       fontSize: theme.fontSizes.xs,
+    },
+    marketPill: {
+      alignItems: 'center',
+      borderColor: theme.colors.borderStrong,
+      borderRadius: theme.radius.pill,
+      borderWidth: 1,
+      justifyContent: 'center',
+      paddingHorizontal: theme.spacing.md,
+      paddingVertical: Math.max(6, Math.round(theme.spacing.xs)),
+    },
+    marketPillActive: {
+      backgroundColor: theme.colors.accent,
+      borderColor: theme.colors.accent,
+    },
+    marketPillLabel: {
+      color: theme.colors.textSecondary,
+      fontFamily: theme.fonts.semibold,
+      fontSize: theme.fontSizes.sm,
+    },
+    marketPillLabelActive: {
+      color: theme.colors.accentContrast,
     },
     opponentName: {
       color: theme.colors.textPrimary,

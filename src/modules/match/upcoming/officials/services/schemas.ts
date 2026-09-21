@@ -62,6 +62,7 @@ export const SidelinedRowSchema = z
     team_id: IdSchema.nullable().optional(),
     player_id: IdSchema.nullable().optional(),
     type_id: z.union([z.number(), z.string()]).nullable().optional(),
+    category: z.string().nullable().optional(),
     player: PlayerRefSchema.nullable().optional(),
     type: z
       .object({

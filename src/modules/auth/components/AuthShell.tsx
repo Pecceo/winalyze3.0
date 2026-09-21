@@ -1,7 +1,6 @@
 // File: src/modules/auth/components/AuthShell.tsx
 // Descrizione: Layout base con brand e background per le screen Auth.
 
-import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import React from 'react';
 import { View } from 'react-native';
@@ -9,6 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Text, useAppTheme } from '@/core/theme';
 import { WINALYZE_LOGO } from '@/shared/assets/images';
+import { Image } from '@/shared/components/SafeImage';
 
 import { COPY } from '../constants/copy';
 

@@ -69,12 +69,17 @@ export function OfficialsTabScreen({ matchData, teams }: OfficialsTabScreenProps
     loading: formationsLoading,
     error: formationsError,
     isOfficialLineup,
+    status: lineupStatus,
     hasData: formationsHasData,
     isEmpty: formationsIsEmpty,
     homePlayers,
     awayPlayers,
     homeFormation,
     awayFormation,
+    homeUnavailableIds,
+    awayUnavailableIds,
+    homeReplacedIds,
+    awayReplacedIds,
     refetch: refetchFormations,
   } = useOfficialFormations({ enabled, matchData, teams });
 
@@ -105,6 +110,19 @@ export function OfficialsTabScreen({ matchData, teams }: OfficialsTabScreenProps
     },
     [matchData.id, matchData.status],
   );
+
+  const formationsTitle = useMemo(() => {
+    switch (lineupStatus) {
+      case 'official':
+        return of('status.official', 'Formazione ufficiale');
+      case 'probable':
+        return of('status.probable', 'Probabili formazioni');
+      case 'estimated':
+        return of('status.estimated', 'Formazione stimata');
+      default:
+        return undefined;
+    }
+  }, [lineupStatus]);
 
   const shouldShowInitialLoader = formationsLoading && !formationsHasData;
   const fatalError = formationsError;
@@ -211,6 +229,7 @@ export function OfficialsTabScreen({ matchData, teams }: OfficialsTabScreenProps
       >
         <View style={styles.container}>
           <OfficialFormationsCard
+            title={formationsTitle}
             isOfficialLineup={isOfficialLineup}
             homePlayers={homePlayers}
             awayPlayers={awayPlayers}
@@ -219,6 +238,10 @@ export function OfficialsTabScreen({ matchData, teams }: OfficialsTabScreenProps
             homeTeamLogo={matchData.home_team?.logo ?? teams?.homeTeam?.logo}
             awayTeamLogo={matchData.away_team?.logo ?? teams?.awayTeam?.logo}
             onPlayerPress={onPlayerPress}
+            homeUnavailableIds={homeUnavailableIds}
+            awayUnavailableIds={awayUnavailableIds}
+            homeReplacedIds={homeReplacedIds}
+            awayReplacedIds={awayReplacedIds}
           />
 
           <UnavailablePlayersCard

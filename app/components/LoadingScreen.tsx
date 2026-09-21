@@ -1,8 +1,9 @@
-import { Image } from 'expo-image';
 import React, { memo } from 'react';
 import { View, Text, ActivityIndicator, StyleSheet } from 'react-native';
 
 import { t, useLocale } from '@/core/i18n';
+import { WINALYZE_LOGO } from '@/shared/assets/images';
+import { Image } from '@/shared/components/SafeImage';
 
 const LOADING_COLORS = {
   appTitle: '#ffffff',
@@ -19,9 +20,7 @@ const LoadingScreen = memo(function LoadingScreen() {
   return (
     <View style={styles.container}>
       <Image
-        source={{
-          uri: 'https://i.ibb.co/zhmC1hrt/stylized-a-logo.png',
-        }}
+        source={WINALYZE_LOGO}
         style={styles.logo}
         contentFit="contain"
         cachePolicy="memory-disk"

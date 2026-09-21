@@ -1,7 +1,6 @@
 // File: src/modules/homepage/home/components/HomeHeader.tsx
 // Descrizione: Header Home con logo e accesso account.
 
-import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { CircleUser } from 'lucide-react-native';
 import React, { useMemo } from 'react';
@@ -11,6 +10,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Box, useAppTheme } from '@/core/theme';
 import { WINALYZE_LOGO } from '@/shared/assets/images';
+import { Image } from '@/shared/components/SafeImage';
 
 import { useHomeTokens } from '../hooks/useHomeTokens';
 

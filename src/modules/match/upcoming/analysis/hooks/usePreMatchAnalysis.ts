@@ -12,7 +12,6 @@ import {
   calculateLineStats,
   calculateWinStats,
   getCardTone as getCardToneCompute,
-  getCardBorderColor,
   getNumericStatValue,
   getStatValue,
 } from '../utils/compute';
@@ -22,10 +21,15 @@ export type UsePreMatchAnalysisParams = {
   homeTeam: Team;
   awayTeam: Team;
   leagueId: string;
+  seasonId?: string | number | null;
+  homeLeagueId?: string;
+  awayLeagueId?: string;
 };
 
 export function usePreMatchAnalysis(params: UsePreMatchAnalysisParams) {
   const { homeTeam, awayTeam, leagueId } = params;
+  const homeLeagueId = params.homeLeagueId ?? leagueId;
+  const awayLeagueId = params.awayLeagueId ?? leagueId;
 
   // Filtri
   const [analysisMode, setAnalysisMode] = useState<AnalysisMode>('U/O Squadra');
@@ -64,11 +68,14 @@ export function usePreMatchAnalysis(params: UsePreMatchAnalysisParams) {
     if (openedTrackedRef.current) return;
     openedTrackedRef.current = true;
     track('Match.PreMatch.Analysis.Opened' as EventName, {
+      awayLeagueId,
       leagueId,
+      seasonId: params.seasonId ?? null,
+      homeLeagueId,
       homeTeamId: homeTeam.id,
       awayTeamId: awayTeam.id,
     });
-  }, []);
+  }, [awayLeagueId, awayTeam.id, homeLeagueId, homeTeam.id, leagueId, params.seasonId]);
 
   // Fetch
   const [page, setPage] = useState<number>(1);
@@ -76,6 +83,9 @@ export function usePreMatchAnalysis(params: UsePreMatchAnalysisParams) {
     homeTeamId: homeTeam.id,
     awayTeamId: awayTeam.id,
     leagueId,
+    seasonId: params.seasonId ?? null,
+    homeLeagueId,
+    awayLeagueId,
     page,
   });
 
@@ -221,12 +231,6 @@ export function usePreMatchAnalysis(params: UsePreMatchAnalysisParams) {
     getStatValue({ ...computeCtxBase, match: toStrict(match), teamId: String(teamId) });
   const getNumericForMatch = (match: MatchData, teamId: string | number) =>
     getNumericStatValue({ ...computeCtxBase, match: toStrict(match), teamId: String(teamId) });
-  const getCardColor = (match: MatchData, teamId: string | number) =>
-    getCardBorderColor(toStrict(match), {
-      ...computeCtxBase,
-      teamId: String(teamId),
-      lineValue: debouncedLineaValue,
-    });
   const getCardTone = (match: MatchData, teamId: string | number) =>
     getCardToneCompute(toStrict(match), {
       ...computeCtxBase,
@@ -292,7 +296,6 @@ export function usePreMatchAnalysis(params: UsePreMatchAnalysisParams) {
 
     getStatForMatch,
     getNumericForMatch,
-    getCardColor,
     getCardTone,
 
     onChangeMode,

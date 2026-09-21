@@ -14,6 +14,22 @@
   "header": {
     "season": "Saison",
     "start": "Start",
-    "end": "Ende"
+    "end": "Ende",
+    "back": "Zurück",
+    "home": "Home",
+    "selectSeason": "Saison auswählen",
+    "matchday": "Spieltag {{current}} von {{total}}",
+    "seasonEnded": "Saison beendet",
+    "matches": "{{played}}/{{total}} Spiele",
+    "endsOn": "Ende {{date}}",
+    "leader": "Tabellenführer",
+    "topScorer": "Torschützenkönig",
+    "points": "Pkt",
+    "goals": "Tore",
+    "goalsPerMatch": "Tore/Spiel",
+    "teams": "Teams",
+    "typeDomestic": "Liga",
+    "typeCup": "Pokal",
+    "typePlayoffs": "Play-offs"
   }
 }

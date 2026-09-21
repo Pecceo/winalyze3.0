@@ -2,6 +2,7 @@ import { router, Slot, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 
+import { getTeamRankReferenceOption } from '@/app-lib/team/competitionRank';
 import { registerTeamDetailI18n, td } from '@/app-lib/team/i18n/register';
 import { TeamProvider } from '@/app-lib/team/TeamContext';
 import { TeamHeader } from '@/app-lib/team/TeamHeader';
@@ -11,7 +12,11 @@ import {
   getTeamHeaderReadModel,
   type TeamHeaderCompetitionOption,
 } from '@/modules/route-headers/services';
-import { buildTeamCompetitionScope } from '@/modules/team/common/competitionScope';
+import {
+  buildTeamCompetitionScope,
+  getTeamSeasonKey,
+  resolveTeamSeasonKey,
+} from '@/modules/team/common/competitionScope';
 
 type Team = {
   id?: number | string;
@@ -24,6 +29,7 @@ type Team = {
   league_id?: number | null;
   leagueName?: string | null;
   leaguePosition?: number | null;
+  showLeagueRank?: boolean;
   primaryColor?: string | null;
   secondaryColor?: string | null;
   textColor?: string | null;
@@ -40,6 +46,7 @@ export default function TeamDetailLayout() {
   const [teamData, setTeamData] = useState<Team | null>(null);
   const [competitionOptions, setCompetitionOptions] = useState<TeamHeaderCompetitionOption[]>([]);
   const [selectedCompetitionId, setSelectedCompetitionId] = useState<number | null>(null);
+  const [selectedSeasonKey, setSelectedSeasonKey] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const styles = useMemo(
@@ -67,6 +74,8 @@ export default function TeamDetailLayout() {
     if (!supabase || !idParam) {
       setTeamData(null);
       setCompetitionOptions([]);
+      setSelectedCompetitionId(null);
+      setSelectedSeasonKey(null);
       setLoading(false);
       return;
     }
@@ -79,6 +88,9 @@ export default function TeamDetailLayout() {
       if (!Number.isFinite(numericId)) {
         setError(td('layout.invalidId', 'ID squadra non valido'));
         setTeamData(null);
+        setCompetitionOptions([]);
+        setSelectedCompetitionId(null);
+        setSelectedSeasonKey(null);
         return;
       }
 
@@ -93,6 +105,8 @@ export default function TeamDetailLayout() {
         );
         setTeamData(null);
         setCompetitionOptions([]);
+        setSelectedCompetitionId(null);
+        setSelectedSeasonKey(null);
         return;
       }
 
@@ -103,6 +117,9 @@ export default function TeamDetailLayout() {
         td('layout.loadDataError', 'Si è verificato un errore durante il caricamento dei dati'),
       );
       setTeamData(null);
+      setCompetitionOptions([]);
+      setSelectedCompetitionId(null);
+      setSelectedSeasonKey(null);
     } finally {
       setLoading(false);
     }
@@ -113,34 +130,70 @@ export default function TeamDetailLayout() {
   }, [idParam]);
 
   useEffect(() => {
-    if (selectedCompetitionId === null) return;
-    if (!competitionOptions.some((option) => option.leagueId === selectedCompetitionId)) {
-      setSelectedCompetitionId(null);
-    }
-  }, [competitionOptions, selectedCompetitionId]);
+    const normalizedCompetitionId =
+      selectedCompetitionId !== null &&
+      !competitionOptions.some((option) => option.leagueId === selectedCompetitionId)
+        ? null
+        : selectedCompetitionId;
 
-  const selectedOption = useMemo(() => {
-    if (selectedCompetitionId === null) return null;
-    return competitionOptions.find((option) => option.leagueId === selectedCompetitionId) ?? null;
-  }, [competitionOptions, selectedCompetitionId]);
+    if (normalizedCompetitionId !== selectedCompetitionId) {
+      setSelectedCompetitionId(null);
+      return;
+    }
+
+    const resolvedSeasonKey = resolveTeamSeasonKey({
+      options: competitionOptions,
+      selectedCompetitionId: normalizedCompetitionId,
+      selectedSeasonKey,
+    });
+
+    if (resolvedSeasonKey !== selectedSeasonKey) {
+      setSelectedSeasonKey(resolvedSeasonKey);
+    }
+  }, [competitionOptions, selectedCompetitionId, selectedSeasonKey]);
+
+  const effectiveSeasonKey = useMemo(
+    () =>
+      resolveTeamSeasonKey({
+        options: competitionOptions,
+        selectedCompetitionId: null,
+        selectedSeasonKey,
+      }),
+    [competitionOptions, selectedSeasonKey],
+  );
+
+  const rankCompetitionOptions = useMemo(
+    () =>
+      effectiveSeasonKey
+        ? competitionOptions.filter((option) => getTeamSeasonKey(option) === effectiveSeasonKey)
+        : competitionOptions,
+    [competitionOptions, effectiveSeasonKey],
+  );
+
+  const rankReferenceOption = useMemo(
+    () => getTeamRankReferenceOption(rankCompetitionOptions, selectedCompetitionId),
+    [rankCompetitionOptions, selectedCompetitionId],
+  );
 
   const competitionScope = useMemo(
     () =>
       buildTeamCompetitionScope({
         selectedCompetitionId,
+        selectedSeasonKey,
         options: competitionOptions,
       }),
-    [competitionOptions, selectedCompetitionId],
+    [competitionOptions, selectedCompetitionId, selectedSeasonKey],
   );
 
   const teamDataWithCompetition = useMemo(() => {
     if (!teamData) return null;
     return {
       ...teamData,
-      leagueName: selectedOption?.leagueName ?? null,
-      leaguePosition: selectedOption?.leaguePosition ?? null,
+      leagueName: rankReferenceOption?.leagueName ?? null,
+      leaguePosition: rankReferenceOption?.leaguePosition ?? null,
+      showLeagueRank: rankReferenceOption !== null,
     };
-  }, [selectedOption, teamData]);
+  }, [rankReferenceOption, teamData]);
 
   if (loading) {
     return (
@@ -193,6 +246,8 @@ export default function TeamDetailLayout() {
           competitionOptions,
           selectedCompetitionId,
           setSelectedCompetitionId,
+          selectedSeasonKey,
+          setSelectedSeasonKey,
           competitionScope,
         }}
       >

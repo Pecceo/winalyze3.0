@@ -92,7 +92,10 @@ describe('CountryLeaguesAccordion', () => {
     expect(mockPush).not.toHaveBeenCalled();
 
     fireEvent.press(getByTestId('country-league-row-1'));
-    expect(mockPush).toHaveBeenCalledWith('/league/1');
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: '/league',
+      params: { id: '1' },
+    });
   });
 
   it('does not render the hidden league 1371 even if it is passed to the accordion', () => {

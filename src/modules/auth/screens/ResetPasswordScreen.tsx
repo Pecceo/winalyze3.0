@@ -1,10 +1,11 @@
 // File: src/modules/auth/screens/ResetPasswordScreen.tsx
 // Descrizione: Screen per impostare una nuova password dopo deep link.
 
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLinkingURL } from 'expo-linking';
+import { useRouter } from 'expo-router';
 import { Eye, EyeOff, Lock } from 'lucide-react-native';
 import React, { useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView } from 'react-native';
 
 import { useForm } from '@/app-lib/hooks/useForm';
 import { useToggle } from '@/app-lib/hooks/useToggle';
@@ -17,25 +18,23 @@ import { AuthShell } from '../components/AuthShell';
 import { AuthTextField } from '../components/AuthTextField';
 import { COPY } from '../constants/copy';
 import { registerAuthI18n } from '../i18n/register';
-import { setRecoverySession } from '../services/recovery';
+import { exchangeAuthCallbackCode } from '../services/authCallback';
 import { mapAuthErrorMessage } from '../utils/mapAuthErrorMessage';
-import { parseAuthTokens } from '../utils/parseAuthTokens';
+import { parseAuthCallbackCode } from '../utils/parseAuthCallbackCode';
 
 export function ResetPasswordScreen(): React.JSX.Element {
   registerAuthI18n();
   const router = useRouter();
+  const url = useLinkingURL();
   const auth = useAuth();
   const theme = useAppTheme();
   const styles = createStyles(theme);
   const showPassword = useToggle(false);
   const showConfirmPassword = useToggle(false);
-  const params = useLocalSearchParams();
-
   const [sessionReady, setSessionReady] = useState(false);
   const [sessionError, setSessionError] = useState<string | null>(null);
   const [sessionLoading, setSessionLoading] = useState(true);
   const [success, setSuccess] = useState(false);
-  const [url, setUrl] = useState<string | null>(null);
   const handledRef = useRef(false);
 
   const form = useForm(
@@ -63,42 +62,19 @@ export function ResetPasswordScreen(): React.JSX.Element {
   );
 
   useEffect(() => {
-    let active = true;
-    void (async () => {
-      try {
-        const initial = await Linking.getInitialURL();
-        if (active) {
-          setUrl(initial);
-        }
-      } catch {
-        if (active) {
-          setUrl(null);
-        }
-      }
-    })();
-    const sub = Linking.addEventListener('url', (event) => setUrl(event.url));
-    return () => {
-      active = false;
-      sub.remove();
-    };
-  }, []);
-
-  useEffect(() => {
     if (handledRef.current) return;
-    const tokens = parseAuthTokens(params as Record<string, string | string[] | undefined>, url);
-    if (!tokens.accessToken || !tokens.refreshToken) {
+    const code = parseAuthCallbackCode(url, 'auth/reset-password');
+    if (!code) {
       setSessionError(COPY.resetInvalidLink);
       setSessionLoading(false);
       return;
     }
     handledRef.current = true;
     setSessionLoading(true);
+    setSessionError(null);
     void (async () => {
       try {
-        await setRecoverySession({
-          accessToken: tokens.accessToken,
-          refreshToken: tokens.refreshToken,
-        });
+        await exchangeAuthCallbackCode(code, 'recovery');
         setSessionReady(true);
       } catch {
         setSessionError(COPY.resetInvalidLink);
@@ -106,7 +82,7 @@ export function ResetPasswordScreen(): React.JSX.Element {
         setSessionLoading(false);
       }
     })();
-  }, [params, url]);
+  }, [url]);
 
   async function handleReset(values: Record<string, string>) {
     try {

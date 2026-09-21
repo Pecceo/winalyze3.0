@@ -5,12 +5,14 @@
 **Modulo:** `src/modules/player/form`  
 **Scopo:** mostrare la **forma recente** di un giocatore come lista di partite, con **stati UI** (loading/error/empty), **feature flag** e fetch dati via **TanStack Query**.
 
+> **Redesign bold/sportivo:** in cima ci sono i controlli **segmentati** (limite + filtro presenze), poi una testata con **media voto colorata**, stato trend e `Top` compatto. Lo sparkline `FormTrend` mostra tutte le barre in scroll orizzontale quando il limite è `Tutte`; il riepilogo Titolare/Sub/Out diventa una barra di impiego proporzionale. Le `MatchCard` mostrano l'**esito V/N/P** e usano colori-tema unificati.
+
 Cosa offre, in breve:
 
 - Una screen pronta: `PlayerFormTabScreen`.
 - Un hook `usePlayerForm(...)` basato su **TanStack Query** che fa fetch (`getPlayerFormMatches`) e applica una `select` per **ordinamento** e filtro “ultime N settimane”.
 - Un servizio `getPlayerFormMatches` che interroga Supabase (tabelle `fixtures`, `lineups`, `player_stats_match`, `sidelined`), valida i dati con **Zod** e normalizza la forma del match.
-- UI modulare: `MatchesList` (FlatList), `MatchCard` (card partita), `PlayerMatchStatsModal` e stati `LoadingState`/`AppEmptyState`/`AppErrorState`.
+- UI modulare: `FormHeader` (riepilogo + sparkline + controlli), `FormTrend` (andamento voti), `MatchesList` (FlatList), `MatchCard` (card partita con esito V/N/P), `PlayerMatchStatsModal` e stati `LoadingState`/`AppEmptyState`/`AppErrorState`.
 
 **Quando usarlo**
 
@@ -210,7 +212,8 @@ Riferimenti:
 ### `utils/`
 
 - `./utils/date.ts` → `formatMatchDate(input)` (dd/MM/yyyy) con fallback su input invalido.
-- `./utils/rating.ts` → `getRatingColor(rating)` e `isPerfectRating(rating)`.
+- `./utils/rating.ts` → `getRatingColor(rating)`/`isPerfectRating(rating)` (legacy hex) + `getRatingTier`/`getRatingTierColor(rating, palette)` (coi token del tema, usati da card/sparkline/header).
+- `./utils/outcome.ts` → `getMatchOutcome(match, teamId)` → `'win' | 'draw' | 'loss' | null` (esito dal punto di vista della squadra del giocatore).
 
 Riferimenti:
 

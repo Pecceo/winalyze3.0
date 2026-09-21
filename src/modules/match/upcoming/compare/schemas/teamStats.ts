@@ -8,11 +8,13 @@ import { z } from 'zod';
 const numericInput = z.union([z.number(), z.string(), z.null(), z.undefined()]);
 const numericStat = numericInput
   .transform((value) => {
+    if (value === null || value === undefined) return null;
+    if (typeof value === 'string' && value.trim() === '') return null;
     const numeric = typeof value === 'number' ? value : Number(value);
-    if (!Number.isFinite(numeric)) return 0;
+    if (!Number.isFinite(numeric)) return null;
     return numeric;
   })
-  .default(0);
+  .default(null);
 
 export const TeamStatsSchema = z
   .object({

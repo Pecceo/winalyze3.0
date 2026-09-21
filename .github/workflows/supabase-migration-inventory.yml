@@ -1,0 +1,79 @@
+name: Supabase Migration Inventory
+
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+
+concurrency:
+  group: supabase-migration-inventory
+  cancel-in-progress: false
+
+jobs:
+  inventory:
+    name: Read-only local and hosted migration inventory
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Enforce read-only configuration guardrails
+        shell: bash
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          SUPABASE_PROJECT_ID: ${{ vars.SUPABASE_PROJECT_ID }}
+          SUPABASE_ACCESS_TOKEN_EXPIRES_AT: ${{ vars.SUPABASE_ACCESS_TOKEN_EXPIRES_AT }}
+        run: |
+          set -euo pipefail
+          for required_name in SUPABASE_ACCESS_TOKEN SUPABASE_DB_PASSWORD SUPABASE_PROJECT_ID SUPABASE_ACCESS_TOKEN_EXPIRES_AT; do
+            if [[ -z "${!required_name:-}" ]]; then
+              echo "Missing required GitHub Actions configuration: $required_name" >&2
+              exit 1
+            fi
+          done
+          if (( $(date --date="$SUPABASE_ACCESS_TOKEN_EXPIRES_AT" +%s) < $(date +%s) )); then
+            echo "SUPABASE_ACCESS_TOKEN has expired." >&2
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: supabase/setup-cli@46f7f98c7f948ad727d22c1e67fab04c223a0520 # v3.0.0
+        with:
+          version: 2.116.0
+      - name: Rebuild the local schema from active migrations
+        run: |
+          supabase start
+          supabase db reset --local --no-seed
+      - name: Dump the rebuilt local public schema
+        run: supabase db dump --local --schema public --file local-public-schema.sql
+      - name: Link the hosted project without changing it
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          SUPABASE_PROJECT_ID: ${{ vars.SUPABASE_PROJECT_ID }}
+        run: supabase link --project-ref "$SUPABASE_PROJECT_ID"
+      - name: Compare local and hosted migration history
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: supabase migration list --linked
+      - name: Build a read-only schema-drift report
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: |
+          supabase db diff --linked --schema public > remote-schema-drift.sql
+          echo "Schema-drift SQL lines: $(wc -l < remote-schema-drift.sql)"
+      - name: Dump the remote public schema for offline comparison
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: supabase db dump --linked --schema public --file remote-public-schema.sql
+      - name: Retain read-only schema audit reports
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: remote-schema-drift
+          path: |
+            local-public-schema.sql
+            remote-schema-drift.sql
+            remote-public-schema.sql
+          if-no-files-found: error
+          retention-days: 7

@@ -12,10 +12,11 @@ import { TeamsScreen } from '@/modules/leagues/teams';
 export default function TeamsRoute() {
   const league = useLeagueContext();
   const leagueId = league?.leagueId;
+  const seasonId = league?.leagueData?.season ?? null;
   return (
     <LeagueTabFrame>
       {leagueId ? (
-        <TeamsScreen leagueId={leagueId} />
+        <TeamsScreen leagueId={leagueId} seasonId={seasonId} />
       ) : (
         <View style={ui.wrap}>
           <Text style={ui.text}>Lega non disponibile</Text>

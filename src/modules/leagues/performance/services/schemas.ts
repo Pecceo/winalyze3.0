@@ -2,7 +2,7 @@
 // Descrizione: Definizioni tipi dominio Performance e Zod schemas per validare record Supabase + adapter.
 // Responsabilità: Fornire contratti statici (interfacce TS) e validazione runtime (Zod) per TeamStats; conversione Raw->TeamStats.
 // Utilizzo: Importato dai servizi (queries) e dai consumer (hooks/componenti) per tipi forti e parsing sicuro.
-// Note: I campi numerici null vengono normalizzati a 0 via default dello schema.
+// Note: I campi base numerici null vengono normalizzati a 0; i dati flow mancanti restano null.
 
 // Import terze parti
 import { z } from 'zod';
@@ -20,6 +20,10 @@ export type TeamMini = ZInfer<typeof TeamMiniSchema>;
 export const RawTeamStatsSchema = z.object({
   team_id: z.coerce.string(),
   league_id: z.coerce.string(),
+  season_id: z.coerce.string().nullable().optional(),
+  matches_played: z.number().nullable().default(0),
+  avg_goals_for: z.number().nullable().default(0),
+  avg_goals_against: z.number().nullable().default(0),
   avg_possession: z.number().nullable().default(0),
   avg_shots_for: z.number().nullable().default(0),
   avg_shots_against: z.number().nullable().default(0),
@@ -53,10 +57,26 @@ export const RawTeamStatsSchema = z.object({
 });
 export type RawTeamStats = ZInfer<typeof RawTeamStatsSchema>;
 
-// Tipo adattato utilizzato dal resto del modulo (valori numerici sempre definiti)
+export const RawTeamMatchFlowStatsSchema = z.object({
+  team_id: z.coerce.string(),
+  league_id: z.coerce.string(),
+  season_id: z.coerce.string().nullable().optional(),
+  venue: z.string(),
+  avg_dangerous_attacks_for: z.coerce.number().nullable().default(null),
+  avg_passes_for: z.coerce.number().nullable().default(null),
+  pass_accuracy_for_pct: z.coerce.number().nullable().default(null),
+  cross_accuracy_for_pct: z.coerce.number().nullable().default(null),
+});
+export type RawTeamMatchFlowStats = ZInfer<typeof RawTeamMatchFlowStatsSchema>;
+
+// Tipo adattato utilizzato dal resto del modulo (base definita, campi flow esplicitamente nullable)
 export interface TeamStats {
   team_id: string;
   league_id: string;
+  season_id?: string | null;
+  matches_played: number;
+  avg_goals_for: number;
+  avg_goals_against: number;
   avg_possession: number;
   avg_shots_for: number;
   avg_shots_against: number;
@@ -86,6 +106,10 @@ export interface TeamStats {
   avg_yellow_cards_against: number;
   avg_red_cards_for: number;
   avg_red_cards_against: number;
+  avg_dangerous_attacks_for: number | null;
+  avg_passes_for: number | null;
+  pass_accuracy_for_pct: number | null;
+  cross_accuracy_for_pct: number | null;
   team: TeamMini | null;
 }
 
@@ -94,6 +118,10 @@ export function adaptTeamStats(raw: RawTeamStats): TeamStats {
   return {
     team_id: raw.team_id,
     league_id: raw.league_id,
+    season_id: raw.season_id ?? null,
+    matches_played: Number(raw.matches_played ?? 0),
+    avg_goals_for: Number(raw.avg_goals_for ?? 0),
+    avg_goals_against: Number(raw.avg_goals_against ?? 0),
     avg_possession: Number(raw.avg_possession ?? 0),
     avg_shots_for: Number(raw.avg_shots_for ?? 0),
     avg_shots_against: Number(raw.avg_shots_against ?? 0),
@@ -123,6 +151,10 @@ export function adaptTeamStats(raw: RawTeamStats): TeamStats {
     avg_yellow_cards_against: Number(raw.avg_yellow_cards_against ?? 0),
     avg_red_cards_for: Number(raw.avg_red_cards_for ?? 0),
     avg_red_cards_against: Number(raw.avg_red_cards_against ?? 0),
+    avg_dangerous_attacks_for: null,
+    avg_passes_for: null,
+    pass_accuracy_for_pct: null,
+    cross_accuracy_for_pct: null,
     team: raw.team ?? null,
   };
 }

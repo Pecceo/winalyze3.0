@@ -3,14 +3,15 @@
 ## 1) Titolo + TL;DR
 
 **Modulo:** `src/modules/team/matches`  
-**Scopo:** mostrare la lista completa delle **partite di una squadra** per la stagione corrente (giocate + future), con elenco unico ordinato per data (ultima in cima) e scroll centrato sulla prossima partita.
+**Scopo:** mostrare le **partite di una squadra** per la stagione corrente con un **riepilogo di stagione** in cima (streak ultime 5, record V/P/S, % vittorie) e l'elenco **raggruppato in sezioni**: _Prossime partite_ (future, in ordine crescente) e _Partite giocate_ (concluse, dalla più recente). La prossima gara è marcata con un badge **PROSSIMA**.
 
 In pratica:
 
-- Screen pronta: `TeamMatchesTabScreen` (tab “Partite” nella sezione Team).
-- Hook: `useTeamMatches(teamId, leagueId?)` (TanStack Query).
-- Service: `getTeamMatches(teamId, leagueId?)` (Supabase + Zod + season meta).
-- UI components: `MatchItem`, `LoadingState`, `EmptyState`, `ErrorView`.
+- Screen pronta: `TeamMatchesTabScreen` (tab “Partite” nella sezione Team), basata su `SectionList`.
+- Hook: `useTeamMatches(teamId, competitionScope?)` (TanStack Query).
+- Service: `getTeamMatches(teamId, competitionScope?)` (Supabase + Zod + season meta).
+- UI components: `SeasonSummary`, `MatchItem`, `LoadingState` (gli stati error/empty arrivano da `@/shared/ui/states`).
+- Util pure: `utils/result.ts` (esito V/P/S + colore), `utils/color.ts` (`withAlpha`).
 
 File chiave:
 
@@ -31,8 +32,8 @@ File chiave:
   - query su `leagues.current_season_id` e `leagues.current_season_name`.
   - se disponibile, filtra le fixtures per `season_id`.
 - Validare i dati runtime con Zod (`TeamMatchListSchema`).
-- Presentare un **elenco unico** ordinato per data desc (ultima partita in cima, prima in fondo).
-- Centratura iniziale sulla **prossima partita** rispetto alla data attuale.
+- Derivare un **riepilogo di stagione** dalle gare concluse (record V/P/S, % vittorie, streak ultime 5).
+- Presentare l'elenco **raggruppato** in _Prossime partite_ (asc) e _Partite giocate_ (desc) e marcare la **prossima** gara.
 - Gestire UI states standard (loading/error/empty).
 
 ### Entry point (API pubblica)
@@ -72,9 +73,9 @@ Comportamento UI:
 - Error: `ErrorView` con retry (`refetch`).
 - Empty: `EmptyState` con messaggio contestuale.
 - Success:
-  - badge “Stagione {seasonName}” (se disponibile)
-  - elenco unico (cronologia discendente)
-  - auto-scroll iniziale sulla prossima partita (viewPosition centrale)
+  - `SeasonSummary` in testa: “Stagione {seasonName}”, streak ultime 5 (V/P/S), record e % vittorie
+  - due sezioni: _Prossime partite_ (asc) e _Partite giocate_ (desc), ognuna con header ed empty-state dedicato
+  - badge **PROSSIMA** sulla prima gara futura; ogni card mostra chip esito V/P/S e punteggio colorato
 
 Riferimento: `./screens/TeamMatchesTabScreen.tsx`
 
@@ -104,11 +105,12 @@ Riferimento: `./hooks/useTeamMatches.ts`
 ### `screens/`
 
 - `./screens/TeamMatchesTabScreen.tsx`
-  - orchestration UI
-  - ordinamento locale:
-    - elenco unico `date` desc (ultima partita in cima)
-    - calcolo indice “prossima partita” (più vicina nel futuro)
-    - scroll iniziale centrato su quell’indice
+  - orchestration UI su `SectionList`
+  - raggruppamento locale (memoizzato):
+    - _Prossime partite_ = status ≠ `FT`, ordine `date` asc
+    - _Partite giocate_ = status `FT`, ordine `date` desc
+    - id della **prossima** gara (prima futura, fallback prima upcoming) → prop `isNext` su `MatchItem`
+  - `SeasonSummary` come `ListHeaderComponent`
   - logging su errore via `logger.error` (effect)
 
 ### `hooks/`
@@ -158,12 +160,12 @@ TeamMatchesTabScreen(teamId, leagueId?)
               └─ return { matches, seasonName }
 
 Rendering:
-  - sortMatchesDesc(matches)
-  - calcolo indice “prossima partita”
-  - map → <MatchItem match teamId />
+  - SeasonSummary(matches) → streak/record/% vittorie (gare FT)
+  - split upcoming (date asc) / played (date desc) + id prossima gara
+  - map → <MatchItem match teamId isNext />
 
 Interazione:
-  - MatchItem clickable solo se status === 'FT'
+  - MatchItem sempre tappabile
   - onPress → router.push('/match/:id')
 ```
 
@@ -189,14 +191,12 @@ Riferimenti:
 
 ## 7) Testing
 
-In `team/matches` non è presente una cartella `__tests__/` (dalla struttura allegata).  
-Il modulo è principalmente “integration/UI” e tipicamente viene coperto da suite più ampie (non documentate qui).
+I test sono colocati in `./tests/` (esecuzione: `npm run module:test -- team-matches`):
 
-Se si aggiungono test in futuro, i bersagli naturali sono:
-
-- ordinamento elenco e calcolo indice “prossima partita”
-- `getResult` e rendering condizionale `MatchItem` (clickable solo per FT)
-- `getTeamMatches` (mock supabase + validazione Zod)
+- `tests/utils/result.test.ts` — `getMatchResult` / colore / lettera V/P/S
+- `tests/components/MatchItem.test.tsx` — nome avversario, punteggio, “Giornata”, “VS”
+- `tests/screens/TeamMatchesTabScreen.test.tsx` — badge stagione + render lista
+- `tests/hooks/useTeamMatches.test.tsx`, `tests/services/getTeamMatches.test.ts`, `tests/components/LoadingState.test.tsx`
 
 ---
 
@@ -204,25 +204,26 @@ Se si aggiungono test in futuro, i bersagli naturali sono:
 
 ### File map (file → ruolo)
 
-| File                                 | Ruolo                                                 |
-| ------------------------------------ | ----------------------------------------------------- |
-| `./index.ts`                         | API pubblica del modulo                               |
-| `./screens/TeamMatchesTabScreen.tsx` | Screen/tab, elenco unico + scroll centrato, UI states |
-| `./hooks/useTeamMatches.ts`          | Hook TanStack Query per matches                       |
-| `./services/getTeamMatches.ts`       | Service Supabase (fixtures) + season meta             |
-| `./services/queryKeys.ts`            | Query keys factory                                    |
-| `./services/schemas.ts`              | Zod schemas + tipi `TeamMatch`                        |
-| `./types/index.ts`                   | Re-export tipi pubblici                               |
-| `./components/MatchItem.tsx`         | Card match + status badge + navigazione match FT      |
-| `./components/LoadingState.tsx`      | Loading UI                                            |
-| `./components/EmptyState.tsx`        | Empty UI                                              |
-| `./components/ErrorView.tsx`         | Error UI + retry                                      |
-| `./i18n/register.ts`                 | Registrazione bundle i18n locale                      |
-| `./constants/index.ts`               | UI tokens + palette status                            |
+| File                                 | Ruolo                                                                         |
+| ------------------------------------ | ----------------------------------------------------------------------------- |
+| `./index.ts`                         | API pubblica del modulo                                                       |
+| `./screens/TeamMatchesTabScreen.tsx` | Screen/tab: SectionList Prossime/Giocate + SeasonSummary, UI states           |
+| `./hooks/useTeamMatches.ts`          | Hook TanStack Query per matches                                               |
+| `./services/getTeamMatches.ts`       | Service Supabase (fixtures) + season meta                                     |
+| `./services/queryKeys.ts`            | Query keys factory                                                            |
+| `./services/schemas.ts`              | Zod schemas + tipi `TeamMatch`                                                |
+| `./types/index.ts`                   | Re-export tipi pubblici                                                       |
+| `./components/SeasonSummary.tsx`     | Riepilogo stagione: streak + record V/P/S + % vittorie                        |
+| `./components/MatchItem.tsx`         | Card match: chip esito V/P/S, punteggio colorato, badge PROSSIMA, navigazione |
+| `./components/LoadingState.tsx`      | Loading UI                                                                    |
+| `./utils/result.ts`                  | Esito V/P/S dal punto di vista squadra + colore                               |
+| `./utils/color.ts`                   | `withAlpha` per fill/border traslucidi                                        |
+| `./i18n/register.ts`                 | Registrazione bundle i18n locale                                              |
 
 ### Edge cases rilevanti
 
 - `leagueId` mancante → nessun filtro `season_id`, si ritorna l’intera lista match della squadra.
 - nuovi valori `status` → gestiti da `StatusSchema` (include `string`).
-- `score_home/score_away` null → `getResult` ritorna null (nessun risultato W/D/L).
-- match non `FT` → `MatchItem` non è tappabile.
+- `score_home/score_away` null → `getMatchResult` ritorna null (nessun chip esito).
+- nessuna gara conclusa → `SeasonSummary` mostra solo il titolo (niente streak/record).
+- sezione vuota → header con empty-state dedicato (`emptyStates.*`).

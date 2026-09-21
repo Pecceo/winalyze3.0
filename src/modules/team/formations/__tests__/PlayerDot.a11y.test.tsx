@@ -9,13 +9,13 @@ jest.mock('@/core/analytics', () => ({ track: jest.fn() }));
 import { PlayerDot } from '../components/PlayerDot';
 
 describe('PlayerDot accessibility', () => {
-  test('render base con numero e nome', () => {
-    const { getByText } = render(
+  test('render base con solo nome visibile', () => {
+    const { getByText, queryByText } = render(
       <ThemeProvider theme={baseTheme}>
         <PlayerDot id={10} number={1} name="Mario Rossi" />
       </ThemeProvider>,
     );
-    expect(getByText('1')).toBeTruthy();
+    expect(queryByText('1')).toBeNull();
     // Il componente formatta il nome in forma abbreviata (es. M. Rossi)
     expect(getByText(/M\. Rossi/)).toBeTruthy();
   });

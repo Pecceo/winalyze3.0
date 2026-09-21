@@ -21,7 +21,7 @@ const {
 function makeTempFlow(name = 'flow.yml') {
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'winalyze-flashlight-test-'));
   const flowPath = path.join(tempDir, name);
-  fs.writeFileSync(flowPath, ['appId: com.tempo.testtempo', '---', '- launchApp', ''].join('\n'));
+  fs.writeFileSync(flowPath, ['appId: com.winalyze.app', '---', '- launchApp', ''].join('\n'));
   return { cleanup: () => fs.rmSync(tempDir, { force: true, recursive: true }), flowPath, tempDir };
 }
 
@@ -70,7 +70,7 @@ test('builds Flashlight command around an internal Maestro iteration command', (
       path.join(tempDir, 'out'),
     ]);
     const config = resolveRunConfig(options, {
-      androidToolingContext: { appId: 'com.tempo.testtempo' },
+      androidToolingContext: { appId: 'com.winalyze.app' },
       now: new Date('2026-05-10T08:00:00.000Z'),
     });
     const { args, testCommand } = buildFlashlightArgs(config);
@@ -78,7 +78,7 @@ test('builds Flashlight command around an internal Maestro iteration command', (
     assert.deepEqual(args.slice(0, 5), [
       'test',
       '--bundleId',
-      'com.tempo.testtempo',
+      'com.winalyze.app',
       '--testCommand',
       testCommand,
     ]);
@@ -115,7 +115,7 @@ test('adds setup flow as a Flashlight beforeEach command', () => {
       'today',
     ]);
     const config = resolveRunConfig(options, {
-      androidToolingContext: { appId: 'com.tempo.testtempo' },
+      androidToolingContext: { appId: 'com.winalyze.app' },
       now: new Date('2026-05-10T08:00:00.000Z'),
     });
     const { args } = buildFlashlightArgs(config);

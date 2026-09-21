@@ -49,7 +49,11 @@ export function MatchFormationsTabScreen({
   const styles = useMemo(
     () =>
       ({
-        container: { flexGrow: 1, paddingHorizontal: theme.spacing.sm },
+        container: {
+          flexGrow: 1,
+          paddingHorizontal: theme.spacing.sm,
+          paddingTop: theme.spacing.md,
+        },
         fieldLogo: {
           alignItems: 'center',
           position: 'absolute',
@@ -95,6 +99,7 @@ export function MatchFormationsTabScreen({
     fixtureId,
     homeTeamId: home.id,
     awayTeamId: away.id,
+    playerStats: formations.stats,
   });
 
   const onPressPlayer = (id: string | number) => {
@@ -124,23 +129,7 @@ export function MatchFormationsTabScreen({
     const first: TPlayerMatchStatsRow | null = Array.isArray(playerStatsQ.data)
       ? (playerStatsQ.data[0] ?? null)
       : null;
-    const row = first;
-    if (!row) return null;
-    return {
-      minutes_played: row.minutes_played,
-      rating: row.rating,
-      goals: row.goals,
-      assist: row.assist,
-      shots_total: row.shots_total,
-      shots_on_target: row.shots_on_target,
-      key_passes: row.key_passes,
-      tackles: row.tackles,
-      interceptions: row.interceptions,
-      saves: row.saves,
-      passes: row.passes,
-      accurate_passes: row.accurate_passes,
-      accurate_passes_percentage: row.accurate_passes_percentage,
-    } as const;
+    return first;
   }, [playerStatsQ.data]);
 
   const lineupsRowsCount = Array.isArray(formations.lineups) ? formations.lineups.length : 0;
@@ -250,7 +239,7 @@ export function MatchFormationsTabScreen({
               <PlayersGrid
                 players={formations.playersAway}
                 team="away"
-                mirror
+                invertRows
                 {...(formations.mvpPlayerId ? { mvpId: formations.mvpPlayerId } : {})}
                 onPress={onPressPlayer}
               />

@@ -1,13 +1,13 @@
 // File: src/modules/homepage/home/components/SearchResultsList.tsx
 // Lista riusabile per i risultati della ricerca Home.
 
-import { Image } from 'expo-image';
 import React, { memo, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import type { ImageStyle, TextStyle, ViewStyle } from 'react-native';
 import { List } from 'react-native-paper';
 
 import { Box, Text, useAppTheme } from '@/core/theme';
+import { Image } from '@/shared/components/SafeImage';
 import { VirtualList } from '@/src/shared/list/VirtualList';
 import { isHttpUrl } from '@/src/shared/utils/url';
 

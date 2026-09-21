@@ -1,13 +1,13 @@
 // File: src/modules/auth/components/CountryPickerModal.tsx
 // Descrizione: Modal di selezione nazionalita per registrazione.
 
-import { Image } from 'expo-image';
 import { Check, X } from 'lucide-react-native';
-import React, { useMemo, useState } from 'react';
-import { FlatList, Modal, Pressable, TextInput, View } from 'react-native';
+import React, { useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator, FlatList, Modal, Pressable, TextInput, View } from 'react-native';
 
 import { t, useLocale } from '@/core/i18n';
 import { Text, useAppTheme } from '@/core/theme';
+import { Image } from '@/shared/components/SafeImage';
 
 import { COPY } from '../constants/copy';
 import type { Country } from '../services/countries';
@@ -18,8 +18,11 @@ const BACKDROP_COLOR = 'rgba(0,0,0,0.6)';
 type CountryPickerModalProps = {
   visible: boolean;
   countries: Country[];
+  loading?: boolean;
+  hasError?: boolean;
   preferredCountryCode?: string | null;
   selectedId?: number | null;
+  onRetry?: () => void;
   onSelect: (country: Country) => void;
   onClose: () => void;
 };
@@ -27,8 +30,11 @@ type CountryPickerModalProps = {
 export function CountryPickerModal({
   visible,
   countries,
+  loading = false,
+  hasError = false,
   preferredCountryCode,
   selectedId,
+  onRetry,
   onSelect,
   onClose,
 }: CountryPickerModalProps): React.JSX.Element {
@@ -36,6 +42,12 @@ export function CountryPickerModal({
   const theme = useAppTheme();
   const styles = createStyles(theme);
   const [query, setQuery] = useState('');
+
+  useEffect(() => {
+    if (visible) {
+      setQuery('');
+    }
+  }, [visible]);
 
   const filtered = useMemo(() => {
     return sortCountriesForPicker(countries, {
@@ -114,9 +126,40 @@ export function CountryPickerModal({
               );
             }}
             ListEmptyComponent={
-              <View style={styles.empty} testID="auth.register.countryModal.empty">
-                <Text variant="bodyMuted">{COPY.countryEmpty}</Text>
-              </View>
+              loading ? (
+                <View style={styles.empty} testID="auth.register.countryModal.loading">
+                  <ActivityIndicator color={theme.colors.accent} />
+                  <Text variant="bodyMuted" style={styles.stateText}>
+                    {COPY.countryLoading}
+                  </Text>
+                </View>
+              ) : hasError ? (
+                <View style={styles.empty} testID="auth.register.countryModal.error">
+                  <Text variant="bodyMuted" style={styles.stateText}>
+                    {COPY.countryLoadError}
+                  </Text>
+                  {onRetry ? (
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={COPY.countryRetry}
+                      onPress={onRetry}
+                      style={({ pressed }) => [
+                        styles.retryButton,
+                        pressed && styles.retryButtonPressed,
+                      ]}
+                      testID="auth.register.countryModal.retry"
+                    >
+                      <Text variant="label" style={styles.retryText}>
+                        {COPY.countryRetry}
+                      </Text>
+                    </Pressable>
+                  ) : null}
+                </View>
+              ) : (
+                <View style={styles.empty} testID="auth.register.countryModal.empty">
+                  <Text variant="bodyMuted">{COPY.countryEmpty}</Text>
+                </View>
+              )
             }
           />
         </View>
@@ -145,6 +188,7 @@ const createStyles = (theme: ReturnType<typeof useAppTheme>) =>
     },
     empty: {
       alignItems: 'center',
+      gap: theme.spacing.md,
       paddingVertical: theme.spacing.lg,
     },
     flag: {
@@ -200,6 +244,19 @@ const createStyles = (theme: ReturnType<typeof useAppTheme>) =>
     rowSelected: {
       backgroundColor: theme.colors.accentSoft,
     },
+    retryButton: {
+      borderColor: theme.colors.accent,
+      borderRadius: theme.radius.md,
+      borderWidth: 1,
+      paddingHorizontal: theme.spacing.lg,
+      paddingVertical: theme.spacing.sm,
+    },
+    retryButtonPressed: {
+      backgroundColor: theme.colors.accentSoft,
+    },
+    retryText: {
+      color: theme.colors.accent,
+    },
     searchInput: {
       backgroundColor: theme.colors.surfaceAlt,
       borderColor: theme.colors.border,
@@ -219,5 +276,8 @@ const createStyles = (theme: ReturnType<typeof useAppTheme>) =>
       borderTopRightRadius: theme.radius.lg,
       maxHeight: '86%',
       paddingBottom: theme.spacing.xl,
+    },
+    stateText: {
+      textAlign: 'center',
     },
   }) as const;

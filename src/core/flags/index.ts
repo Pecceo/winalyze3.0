@@ -67,15 +67,12 @@ function isFeatureEnabled(key: string, defaultEnabled = true): boolean {
 
 // Homepage / Price
 export function isPriceEnabled(): boolean {
-  return isFeatureEnabled('price');
+  return isFeatureEnabled('price', false);
 }
 
 // Leagues: sotto-moduli
 export function isLeaguesMatchdayEnabled(): boolean {
   return isFeatureEnabled('leagues_matchday');
-}
-export function isLeaguesPredictionsEnabled(): boolean {
-  return isFeatureEnabled('leagues_predictions');
 }
 export function isLeaguesStandingsEnabled(): boolean {
   return isFeatureEnabled('leagues_standings');
@@ -140,6 +137,9 @@ export function isMatchPreMatchMarketPickerEnabled(): boolean {
 }
 export function isMatchPreMatchClassicMarketsEnabled(): boolean {
   return isFeatureEnabled('match_prematch_classic_markets');
+}
+export function isMatchPreMatchHeadToHeadEnabled(): boolean {
+  return isFeatureEnabled('match_prematch_head_to_head');
 }
 
 // Player

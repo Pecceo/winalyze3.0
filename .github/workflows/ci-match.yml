@@ -2,7 +2,7 @@ name: CI (match/completed)
 
 on:
   push:
-    branches: [ main ]
+    branches: [ master ]
     paths:
       - 'src/modules/match/completed/events/**'
       - 'src/modules/match/completed/ball-coordinates/**'
@@ -11,7 +11,7 @@ on:
       - 'app/lib/supabase.ts'
       - 'tsconfig.module-match.json'
   pull_request:
-    branches: [ main ]
+    branches: [ master ]
     paths:
       - 'src/modules/match/completed/events/**'
       - 'src/modules/match/completed/ball-coordinates/**'
@@ -24,10 +24,10 @@ jobs:
   typecheck:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'npm'
       - run: npm ci
       - name: Typecheck completed events
@@ -38,10 +38,10 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'npm'
       - run: npm ci
       - name: Lint completed events
@@ -52,10 +52,10 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'npm'
       - run: npm ci
       - name: Test completed events

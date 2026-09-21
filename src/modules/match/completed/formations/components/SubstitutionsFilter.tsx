@@ -2,13 +2,13 @@
 // Descrizione: Filtro a chip per visualizzare sostituzioni Home/Away/All
 
 // Import librerie esterne
-import { Image } from 'expo-image';
 import React, { useMemo } from 'react';
 import { View } from 'react-native';
 import { TouchableRipple } from 'react-native-paper';
 
 // Import helper/utilità
 import { useAppTheme } from '@/core/theme';
+import { Image } from '@/shared/components/SafeImage';
 
 import { mf } from '../i18n/register';
 

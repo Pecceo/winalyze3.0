@@ -178,7 +178,7 @@ export const SearchBar = ({
       overlayBackdrop: {
         backgroundColor: theme.colors.black,
         opacity: 0.2,
-        ...StyleSheet.absoluteFillObject,
+        ...StyleSheet.absoluteFill,
       },
       overlayContainer: {
         borderColor: theme.colors.glassBorder,
@@ -191,10 +191,10 @@ export const SearchBar = ({
       overlayFill: {
         backgroundColor: theme.colors.glassOverlay,
         borderRadius: theme.radius.lg,
-        ...StyleSheet.absoluteFillObject,
+        ...StyleSheet.absoluteFill,
       },
       overlayRoot: {
-        ...StyleSheet.absoluteFillObject,
+        ...StyleSheet.absoluteFill,
       },
       overlaySurface: { backgroundColor: theme.colors.transparent },
       row: { alignItems: 'center', flexDirection: 'row' },

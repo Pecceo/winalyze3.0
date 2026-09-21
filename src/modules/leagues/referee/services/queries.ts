@@ -20,7 +20,13 @@ const SCOPE = 'leagues.referee';
 const TIMEOUT_MS = 8000;
 
 type FetchSource = 'referees_by_league';
-type QueryOptions = { signal?: AbortSignal; client?: SupabaseClientType; timeoutMs?: number };
+type SeasonIdInput = string | number | null | undefined;
+type QueryOptions = {
+  signal?: AbortSignal;
+  client?: SupabaseClientType;
+  seasonId?: SeasonIdInput;
+  timeoutMs?: number;
+};
 type RpcResponse = { data?: unknown; error?: unknown };
 type RpcRequest<T> = PromiseLike<T> & {
   abortSignal?: (signal: AbortSignal) => RpcRequest<T>;
@@ -88,6 +94,15 @@ function createEmptyRefereeResultsFetchResult(): RefereeResultsFetchResult {
   };
 }
 
+function toOptionalSeasonNumber(value: SeasonIdInput): number | null {
+  if (value === null || value === undefined || value === '') {
+    return null;
+  }
+
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : Number.NaN;
+}
+
 export async function getRefereesByLeague(
   leagueId: string,
   opts?: QueryOptions,
@@ -119,12 +134,21 @@ export async function getRefereesByLeague(
     if (!Number.isFinite(leagueNumeric)) {
       throw new Error(rf('error.league', 'ID campionato non valido'));
     }
+    const seasonNumeric = toOptionalSeasonNumber(opts?.seasonId);
+    if (
+      opts?.seasonId !== null &&
+      opts?.seasonId !== undefined &&
+      opts.seasonId !== '' &&
+      !Number.isFinite(seasonNumeric)
+    ) {
+      throw new Error(rf('error.season', 'ID stagione non valido'));
+    }
 
     const queryStart = Date.now();
+    const rpcParams: { league_id: number; season_id?: number } = { league_id: leagueNumeric };
+    if (seasonNumeric !== null) rpcParams.season_id = seasonNumeric;
     const request = withAbortSignal(
-      supabase.rpc('referees_by_league', {
-        league_id: leagueNumeric,
-      }) as RpcRequest<RpcResponse>,
+      supabase.rpc('referees_by_league', rpcParams) as RpcRequest<RpcResponse>,
       ac.signal,
     );
     const { data, error } = await request;
@@ -143,12 +167,13 @@ export async function getRefereesByLeague(
       track('Leagues.Referee.SchemaDrift', {
         leagueId,
         reason: 'invalid_payload',
+        seasonId: seasonNumeric,
         source: 'referees_by_league',
       });
       throw new Error(rf('error.invalid', 'Dati arbitri non validi'));
     }
 
-    const adapted = adaptReferees(safe.data, leagueNumeric);
+    const adapted = adaptReferees(safe.data, leagueNumeric, seasonNumeric ?? undefined);
     const totalMs = Date.now() - started;
 
     track('Leagues.Referee.Fetch.Success', {
@@ -156,6 +181,7 @@ export async function getRefereesByLeague(
       leagueId,
       ms: totalMs,
       queryMs,
+      seasonId: seasonNumeric,
       source: 'referees_by_league',
     });
 
@@ -172,10 +198,18 @@ export async function getRefereesByLeague(
   } catch (err) {
     if (err instanceof Error && err.name === 'AbortError') {
       if (timedOut) {
-        track('Leagues.Referee.Fetch.Timeout', { leagueId, source: 'referees_by_league' });
+        track('Leagues.Referee.Fetch.Timeout', {
+          leagueId,
+          seasonId: opts?.seasonId ?? null,
+          source: 'referees_by_league',
+        });
         throw makeTimeoutError();
       }
-      track('Leagues.Referee.Fetch.Abort', { leagueId, source: 'referees_by_league' });
+      track('Leagues.Referee.Fetch.Abort', {
+        leagueId,
+        seasonId: opts?.seasonId ?? null,
+        source: 'referees_by_league',
+      });
       throw err;
     }
 
@@ -183,6 +217,7 @@ export async function getRefereesByLeague(
     track('Leagues.Referee.Fetch.Error', {
       leagueId,
       message: err instanceof Error ? err.message : 'unknown',
+      seasonId: opts?.seasonId ?? null,
       source: 'referees_by_league',
     });
 
@@ -225,11 +260,20 @@ export async function getRefereeResultsByLeague(
     if (!Number.isFinite(leagueNumeric)) {
       throw new Error(rf('error.league', 'ID campionato non valido'));
     }
+    const seasonNumeric = toOptionalSeasonNumber(opts?.seasonId);
+    if (
+      opts?.seasonId !== null &&
+      opts?.seasonId !== undefined &&
+      opts.seasonId !== '' &&
+      !Number.isFinite(seasonNumeric)
+    ) {
+      throw new Error(rf('error.season', 'ID stagione non valido'));
+    }
 
+    const rpcParams: { league_id: number; season_id?: number } = { league_id: leagueNumeric };
+    if (seasonNumeric !== null) rpcParams.season_id = seasonNumeric;
     const request = withAbortSignal(
-      supabase.rpc('referee_results_by_league', {
-        league_id: leagueNumeric,
-      }) as RpcRequest<RpcResponse>,
+      supabase.rpc('referee_results_by_league', rpcParams) as RpcRequest<RpcResponse>,
       ac.signal,
     );
     const { data, error } = await request;
@@ -247,6 +291,7 @@ export async function getRefereeResultsByLeague(
       track('Leagues.Referee.Results.SchemaDrift', {
         leagueId,
         reason: 'invalid_payload',
+        seasonId: seasonNumeric,
       });
       throw new Error(rf('error.invalid', 'Dati arbitri non validi'));
     }
@@ -255,16 +300,23 @@ export async function getRefereeResultsByLeague(
     track('Leagues.Referee.Results.Fetch.Success', {
       count: Object.keys(adapted.resultsByReferee).length,
       leagueId,
+      seasonId: seasonNumeric,
       totalMatches: adapted.totalMatches,
     });
     return adapted;
   } catch (err) {
     if (err instanceof Error && err.name === 'AbortError') {
       if (timedOut) {
-        track('Leagues.Referee.Results.Fetch.Timeout', { leagueId });
+        track('Leagues.Referee.Results.Fetch.Timeout', {
+          leagueId,
+          seasonId: opts?.seasonId ?? null,
+        });
         throw makeTimeoutError();
       }
-      track('Leagues.Referee.Results.Fetch.Abort', { leagueId });
+      track('Leagues.Referee.Results.Fetch.Abort', {
+        leagueId,
+        seasonId: opts?.seasonId ?? null,
+      });
       throw err;
     }
 
@@ -272,6 +324,7 @@ export async function getRefereeResultsByLeague(
     track('Leagues.Referee.Results.Fetch.Error', {
       leagueId,
       message: err instanceof Error ? err.message : 'unknown',
+      seasonId: opts?.seasonId ?? null,
     });
 
     throw err instanceof Error

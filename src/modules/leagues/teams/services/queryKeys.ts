@@ -6,6 +6,9 @@
 export const leaguesTeamsQueryKeys = {
   teams: {
     all: ['leagues', 'teams'] as const,
-    byLeague: (leagueId: string) => ['leagues', 'teams', 'byLeague', leagueId] as const,
+    byLeague: (leagueId: string, seasonId?: string | number | null) =>
+      ['leagues', 'teams', 'byLeague', leagueId, 'season', seasonId ?? 'all'] as const,
   },
+  nextFixtures: (leagueId: string, seasonId?: string | number | null) =>
+    ['leagues', 'teams', 'nextFixtures', leagueId, 'season', seasonId ?? 'all'] as const,
 } as const;

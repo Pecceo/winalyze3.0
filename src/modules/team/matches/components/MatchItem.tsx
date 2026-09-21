@@ -1,5 +1,4 @@
 // File: src/modules/team/matches/components/MatchItem.tsx
-import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -7,11 +6,18 @@ import { TouchableRipple } from 'react-native-paper';
 
 import { useAppTheme } from '@/core/theme';
 import { AWAY_ICON_WHITE, HOME_ICON_WHITE } from '@/shared/assets/images';
+import { Image } from '@/shared/components/SafeImage';
+import { matchEntryHref } from '@/shared/navigation/detailRoutes';
 
 import { tm } from '../i18n/register';
 import type { TeamMatch } from '../types';
-
-type MatchResult = 'W' | 'D' | 'L';
+import { withAlpha } from '../utils/color';
+import {
+  getMatchResult,
+  getResultColor,
+  getResultLetterFallback,
+  type ResultPalette,
+} from '../utils/result';
 
 function formatDate(date: string) {
   return new Date(date).toLocaleDateString('it-IT', {
@@ -25,81 +31,104 @@ function formatTime(date: string) {
   return new Date(date).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
 }
 
-function getResult(match: TeamMatch, teamId: string): MatchResult | null {
-  if (match.status !== 'FT') return null;
-  const isHome = match.home_team_id === Number(teamId);
-  const own = isHome ? match.score_home : match.score_away;
-  const opp = isHome ? match.score_away : match.score_home;
-  if (own === null || own === undefined || opp === null || opp === undefined) return null;
-  if (own > opp) return 'W';
-  if (own < opp) return 'L';
-  return 'D';
-}
-
 export function MatchItem({
   match,
   teamId,
   subtitle,
+  isNext = false,
 }: {
   match: TeamMatch;
   teamId: string;
   subtitle?: string | null;
+  isNext?: boolean;
 }) {
   const router = useRouter();
   const theme = useAppTheme();
-  const result = getResult(match, teamId);
+  const result = getMatchResult(match, teamId);
   const isHome = match.home_team_id === Number(teamId);
   const opponent = isHome ? match.away_team : match.home_team;
   const venueIcon = isHome ? HOME_ICON_WHITE : AWAY_ICON_WHITE;
-  const resultColor =
+  const palette: ResultPalette = {
+    win: theme.colors.success,
+    draw: theme.colors.textMuted,
+    loss: theme.colors.danger,
+  };
+  const accentColor = result ? getResultColor(result, palette) : theme.colors.transparent;
+  const scoreColor =
     result === 'W'
       ? theme.colors.success
-      : result === 'D'
-        ? theme.colors.warning
-        : result === 'L'
-          ? theme.colors.danger
-          : theme.colors.transparent;
+      : result === 'L'
+        ? theme.colors.danger
+        : match.status === 'FT'
+          ? theme.colors.textPrimary
+          : theme.colors.textSecondary;
 
   const scoreLabel =
     match.status === 'FT'
       ? `${match.score_home ?? '-'} - ${match.score_away ?? '-'}`
       : match.status === 'LIVE'
         ? tm('status.liveShort', 'LIVE')
-        : match.status === 'NS'
-          ? tm('status.scheduledShort', 'VS')
-          : match.status;
+        : tm('status.scheduledShort', 'VS');
 
   const styles = StyleSheet.create({
     card: {
       backgroundColor: theme.colors.transparent,
+      borderRadius: theme.radius.md,
       marginBottom: theme.spacing.sm,
+      overflow: 'hidden',
     },
     cardContent: {
       paddingHorizontal: theme.spacing.md,
+      paddingLeft: theme.spacing.lg,
       paddingVertical: theme.spacing.sm,
       position: 'relative',
     },
+    chip: {
+      alignItems: 'center',
+      borderRadius: theme.radius.sm,
+      height: 22,
+      justifyContent: 'center',
+      width: 22,
+    },
+    chipText: { fontFamily: theme.fonts.bold, fontSize: theme.fontSizes.xs },
     date: { color: theme.colors.textPrimary, fontSize: theme.fontSizes.sm, fontWeight: '700' },
-    dateRow: { alignItems: 'center', flexDirection: 'row' },
     header: {
       alignItems: 'center',
       flexDirection: 'row',
       justifyContent: 'space-between',
       marginBottom: theme.spacing.xs,
     },
-    headerLeft: { flex: 1, marginRight: theme.spacing.sm },
-    headerRight: { alignItems: 'flex-end', justifyContent: 'center' },
-    logo: { height: 24, marginRight: theme.spacing.sm, width: 24 },
+    headerLeft: {
+      alignItems: 'center',
+      flex: 1,
+      flexDirection: 'row',
+      gap: theme.spacing.sm,
+      marginRight: theme.spacing.sm,
+    },
+    logo: { height: 26, marginRight: theme.spacing.sm, width: 26 },
     logoFallback: {
       alignItems: 'center',
       backgroundColor: theme.colors.border,
-      height: 24,
+      borderRadius: theme.radius.sm,
+      height: 26,
       justifyContent: 'center',
       marginRight: theme.spacing.sm,
-      width: 24,
+      width: 26,
     },
     logoFallbackText: { color: theme.colors.textPrimary, fontWeight: '700' },
     mainRow: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
+    nextBadge: {
+      backgroundColor: theme.colors.accent,
+      borderRadius: theme.radius.pill,
+      paddingHorizontal: theme.spacing.sm,
+      paddingVertical: 2,
+    },
+    nextBadgeText: {
+      color: theme.colors.accentContrast,
+      fontFamily: theme.fonts.bold,
+      fontSize: Math.max(9, theme.fontSizes.xs - 1),
+      letterSpacing: 0.4,
+    },
     opponentInfo: { flex: 1 },
     opponentName: {
       color: theme.colors.textPrimary,
@@ -108,43 +137,44 @@ export function MatchItem({
     },
     opponentNameRow: { alignItems: 'center', flexDirection: 'row' },
     opponentRow: { alignItems: 'center', flexDirection: 'row', flex: 1 },
-    opponentSubtitle: {
-      color: theme.colors.textMuted,
-      fontSize: theme.fontSizes.xs,
-      marginTop: 2,
-    },
-    resultBorder: {
-      bottom: 0,
-      left: 0,
-      position: 'absolute',
-      top: 0,
-      width: 4,
-    },
+    opponentSubtitle: { color: theme.colors.textMuted, fontSize: theme.fontSizes.xs, marginTop: 2 },
+    resultBorder: { borderRadius: 3, bottom: 0, left: 0, position: 'absolute', top: 0, width: 3 },
     round: { color: theme.colors.textMuted, fontSize: theme.fontSizes.xs },
-    score: { color: theme.colors.textPrimary, fontSize: theme.fontSizes.lg, fontWeight: '700' },
-    scoreUpcoming: { color: theme.colors.textSecondary },
-    time: { color: theme.colors.textSecondary, fontSize: theme.fontSizes.xs, marginLeft: 8 },
-    touchable: { borderRadius: 0 },
+    score: { fontSize: theme.fontSizes.lg, fontWeight: '700' },
+    time: { color: theme.colors.textSecondary, fontSize: theme.fontSizes.xs },
+    touchable: { borderRadius: theme.radius.md },
     venueIcon: { height: 14, marginLeft: theme.spacing.md, width: 14 },
   });
 
+  const headerRight = isNext ? (
+    <View style={styles.nextBadge}>
+      <Text style={styles.nextBadgeText}>{tm('status.next', 'Prossima').toUpperCase()}</Text>
+    </View>
+  ) : result ? (
+    <View style={[styles.chip, { backgroundColor: withAlpha(accentColor, 0.18) }]}>
+      <Text style={[styles.chipText, { color: accentColor }]}>
+        {tm(
+          `result.${result === 'W' ? 'win' : result === 'L' ? 'loss' : 'draw'}`,
+          getResultLetterFallback(result),
+        )}
+      </Text>
+    </View>
+  ) : null;
+
   const content = (
     <View style={styles.cardContent}>
-      {result ? <View style={[styles.resultBorder, { backgroundColor: resultColor }]} /> : null}
+      {result ? <View style={[styles.resultBorder, { backgroundColor: accentColor }]} /> : null}
       <View style={styles.header}>
         <View style={styles.headerLeft}>
-          <View style={styles.dateRow}>
-            <Text style={styles.date}>{formatDate(match.date)}</Text>
-            <Text style={styles.time}>{formatTime(match.date)}</Text>
-          </View>
-        </View>
-        {match.round ? (
-          <View style={styles.headerRight}>
-            <Text style={styles.round}>
-              {tm('round.label', 'Round')} {match.round}
+          <Text style={styles.date}>{formatDate(match.date)}</Text>
+          <Text style={styles.time}>{formatTime(match.date)}</Text>
+          {match.round ? (
+            <Text style={styles.round} numberOfLines={1}>
+              {`${tm('round.label', 'Round')} ${match.round}`}
             </Text>
-          </View>
-        ) : null}
+          ) : null}
+        </View>
+        {headerRight}
       </View>
 
       <View style={styles.mainRow}>
@@ -175,24 +205,22 @@ export function MatchItem({
             ) : null}
           </View>
         </View>
-        <Text style={[styles.score, match.status !== 'FT' && styles.scoreUpcoming]}>
-          {scoreLabel}
-        </Text>
+        <Text style={[styles.score, { color: scoreColor }]}>{scoreLabel}</Text>
       </View>
     </View>
   );
 
-  const inner = (
-    <TouchableRipple
-      onPress={() => router.push(`/match/${match.id}`)}
-      accessibilityRole="button"
-      accessibilityLabel={`${opponent.name} ${scoreLabel}`}
-      style={styles.touchable}
-      testID={`team.matches.card.${match.id}`}
-    >
-      {content}
-    </TouchableRipple>
+  return (
+    <View style={styles.card}>
+      <TouchableRipple
+        onPress={() => router.push(matchEntryHref(match.id, { status: match.status }))}
+        accessibilityRole="button"
+        accessibilityLabel={`${opponent.name} ${scoreLabel}`}
+        style={styles.touchable}
+        testID={`team.matches.card.${match.id}`}
+      >
+        {content}
+      </TouchableRipple>
+    </View>
   );
-
-  return <View style={styles.card}>{inner}</View>;
 }

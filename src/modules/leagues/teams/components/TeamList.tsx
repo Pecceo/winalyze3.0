@@ -1,43 +1,34 @@
 // File: src/modules/leagues/teams/components/TeamList.tsx
-// Descrizione: Lista squadre e card elemento; delega la navigazione via prop onTeamPress.
-// Responsabilità: Presentare loading/error/empty e la lista di team.
-// Utilizzo: Usato da TeamsScreen con hook useTeams.
+// Descrizione: Contenitore della tab Squadre: stati loading/error/empty + vetrina (TeamsCarousel).
+// Responsabilità: Presentare gli stati e delegare la vetrina; navigazione via onTeamPress.
+// Utilizzo: Usato da TeamsScreen con le righe di useTeamsDirectory.
 
-// Import librerie di base
 import { useMemo } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
-// Import componenti/moduli interni
 import { useAppTheme } from '@/core/theme';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
+import type { TeamDirectoryRow } from '../hooks/useTeamsDirectory';
 import { lt } from '../i18n/register';
-import type { Team } from '../services/schemas';
 
 import { LoadingState } from './LoadingState';
 import { TeamsCarousel } from './TeamsCarousel';
 
-// Import stili o tema
-// (nessuno)
-
 export type TeamListProps = {
-  teams: Team[];
+  rows: TeamDirectoryRow[];
   loading: boolean;
   error: string | null;
   onTeamPress: (id: string) => void;
-  onRefresh?: () => void; // opzionale: abilita pull-to-refresh
+  onRefresh?: () => void;
 };
 
-export function TeamList({ teams, loading, error, onTeamPress, onRefresh }: TeamListProps) {
+export function TeamList({ rows, loading, error, onTeamPress, onRefresh }: TeamListProps) {
   const theme = useAppTheme();
   const styles = useMemo(() => {
     const next: { container: ViewStyle; emptyWrap: ViewStyle } = {
-      container: {
-        flex: 1,
-        paddingBottom: theme.spacing['2xl'],
-        paddingTop: theme.spacing.md,
-      },
+      container: { flex: 1, paddingTop: theme.spacing.md },
       emptyWrap: {
         flexGrow: 1,
         justifyContent: 'center',
@@ -52,7 +43,7 @@ export function TeamList({ teams, loading, error, onTeamPress, onRefresh }: Team
     <QueryState
       isLoading={loading}
       error={error ?? null}
-      isEmpty={!teams || teams.length === 0}
+      isEmpty={!rows || rows.length === 0}
       renderLoading={() => (
         <View testID="screen.league.teams.loading">
           <LoadingState />
@@ -75,13 +66,10 @@ export function TeamList({ teams, loading, error, onTeamPress, onRefresh }: Team
       )}
     >
       <View style={styles.container} testID="teams.list">
-        <TeamsCarousel teams={teams} onTeamPress={onTeamPress} />
+        <TeamsCarousel rows={rows} onTeamPress={onTeamPress} />
       </View>
     </QueryState>
   );
 }
-
-// Nota performance: nessuna memoization qui perché la lista è corta nel contesto attuale;
-// se diventa lunga, considerare FlashList e React.memo con keyExtractor.
 
 export { TeamList as DefaultTeamList };

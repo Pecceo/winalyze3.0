@@ -13,6 +13,7 @@ import { supabase } from '@/core/supabase';
 import { useAppTheme } from '@/core/theme';
 import {
   buildPlayerCompetitionScope,
+  resolvePlayerSeasonKey,
   type PlayerCompetitionOption,
 } from '@/modules/player/common/competitionScope';
 import { getPlayerHeaderReadModel } from '@/modules/route-headers/services';
@@ -26,6 +27,7 @@ export default function PlayerDetailLayout() {
   const [playerData, setPlayerData] = useState<PlayerData | null>(null);
   const [competitionOptions, setCompetitionOptions] = useState<PlayerCompetitionOption[]>([]);
   const [selectedCompetitionId, setSelectedCompetitionId] = useState<number | null>(null);
+  const [selectedSeasonKey, setSelectedSeasonKey] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const styles = useMemo(
@@ -54,6 +56,7 @@ export default function PlayerDetailLayout() {
       setPlayerData(null);
       setCompetitionOptions([]);
       setSelectedCompetitionId(null);
+      setSelectedSeasonKey(null);
       setLoading(false);
       return;
     }
@@ -70,6 +73,7 @@ export default function PlayerDetailLayout() {
           ),
         );
         setCompetitionOptions([]);
+        setSelectedSeasonKey(null);
         return;
       }
 
@@ -83,6 +87,7 @@ export default function PlayerDetailLayout() {
           ),
         );
         setCompetitionOptions([]);
+        setSelectedSeasonKey(null);
         return;
       }
 
@@ -93,6 +98,7 @@ export default function PlayerDetailLayout() {
         pd('layout.loadDataError', 'Si è verificato un errore durante il caricamento dei dati'),
       );
       setCompetitionOptions([]);
+      setSelectedSeasonKey(null);
     } finally {
       setLoading(false);
     }
@@ -103,19 +109,36 @@ export default function PlayerDetailLayout() {
   }, [playerIdParam]);
 
   useEffect(() => {
-    if (selectedCompetitionId === null) return;
-    if (!competitionOptions.some((option) => option.leagueId === selectedCompetitionId)) {
+    const normalizedCompetitionId =
+      selectedCompetitionId !== null &&
+      !competitionOptions.some((option) => option.leagueId === selectedCompetitionId)
+        ? null
+        : selectedCompetitionId;
+
+    if (normalizedCompetitionId !== selectedCompetitionId) {
       setSelectedCompetitionId(null);
+      return;
     }
-  }, [competitionOptions, selectedCompetitionId]);
+
+    const resolvedSeasonKey = resolvePlayerSeasonKey({
+      options: competitionOptions,
+      selectedCompetitionId: normalizedCompetitionId,
+      selectedSeasonKey,
+    });
+
+    if (resolvedSeasonKey !== selectedSeasonKey) {
+      setSelectedSeasonKey(resolvedSeasonKey);
+    }
+  }, [competitionOptions, selectedCompetitionId, selectedSeasonKey]);
 
   const competitionScope = useMemo(
     () =>
       buildPlayerCompetitionScope({
         selectedCompetitionId,
+        selectedSeasonKey,
         options: competitionOptions,
       }),
-    [competitionOptions, selectedCompetitionId],
+    [competitionOptions, selectedCompetitionId, selectedSeasonKey],
   );
 
   if (loading) {
@@ -170,6 +193,8 @@ export default function PlayerDetailLayout() {
           competitionOptions,
           selectedCompetitionId,
           setSelectedCompetitionId,
+          selectedSeasonKey,
+          setSelectedSeasonKey,
           competitionScope,
         }}
       >

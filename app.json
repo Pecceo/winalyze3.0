@@ -1,8 +1,9 @@
 {
   "expo": {
-    "name": "test-tempo",
+    "name": "WinAlyze",
     "slug": "winalyze",
-    "version": "1.0.0",
+    "version": "1.0.1",
+    "description": "Analisi, statistiche e approfondimenti sul calcio. WinAlyze non consente scommesse né gestisce denaro.",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "winalyze",
@@ -11,19 +12,57 @@
       "silentLaunch": true
     },
     "ios": {
-      "supportsTablet": true,
-      "bundleIdentifier": "com.tempo.testtempo",
+      "supportsTablet": false,
+      "bundleIdentifier": "com.winalyze.app",
+      "associatedDomains": ["applinks:winalyze.it"],
       "infoPlist": {
-        "NSFaceIDUsageDescription": "Consenti l'uso di Face ID per accedere piu rapidamente."
+        "NSFaceIDUsageDescription": "Consenti l'uso di Face ID per accedere piu rapidamente.",
+        "ITSAppUsesNonExemptEncryption": false
+      },
+      "runtimeVersion": {
+        "policy": "appVersion"
       }
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
-        "backgroundColor": "#ffffff"
+        "backgroundColor": "#07100D"
       },
-      "blockedPermissions": ["android.permission.RECORD_AUDIO"],
-      "package": "com.tempo.testtempo"
+      "permissions": ["android.permission.INTERNET", "android.permission.VIBRATE"],
+      "blockedPermissions": [
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ],
+      "package": "com.winalyze.app",
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "winalyze.it",
+              "path": "/auth/confirm"
+            }
+          ],
+          "category": ["BROWSABLE", "DEFAULT"]
+        },
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "winalyze.it",
+              "path": "/auth/reset-password"
+            }
+          ],
+          "category": ["BROWSABLE", "DEFAULT"]
+        }
+      ],
+      "runtimeVersion": "1.0.1"
     },
     "web": {
       "bundler": "metro",
@@ -33,31 +72,27 @@
     "plugins": [
       "expo-router",
       [
-        "expo-image-picker",
-        {
-          "photosPermission": "Consenti l'accesso alle foto per scegliere il tuo avatar."
-        }
-      ],
-      [
         "expo-splash-screen",
         {
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#ffffff"
+          "backgroundColor": "#07100D"
         }
       ],
       "expo-web-browser",
       "expo-secure-store",
       "expo-font",
       [
-        "@sentry/react-native/expo",
+        "@sentry/react-native",
         {
           "url": "https://sentry.io/",
           "project": "winalyze",
           "organization": "winalyze"
         }
       ],
+      "expo-image",
+      "expo-status-bar",
       [
         "@react-native-community/datetimepicker",
         {
@@ -110,6 +145,9 @@
         "projectId": "0c39fd3b-9e77-47a7-98fe-521b6551002d"
       }
     },
-    "owner": "winalyzeapp"
+    "owner": "winalyzeapp",
+    "updates": {
+      "url": "https://u.expo.dev/0c39fd3b-9e77-47a7-98fe-521b6551002d"
+    }
   }
 }

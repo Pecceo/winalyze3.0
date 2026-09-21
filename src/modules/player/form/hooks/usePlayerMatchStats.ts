@@ -31,7 +31,9 @@ export function usePlayerMatchStats(params: {
   return {
     data: query.data ?? null,
     isLoading: query.isPending,
+    isFetching: query.isFetching,
     isError: query.isError,
     error: query.error as Error | null,
+    refetch: query.refetch,
   } as const;
 }

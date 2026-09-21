@@ -15,11 +15,22 @@
       "attacker": "F"
     }
   },
+  "roleSingular": {
+    "goalkeeper": "Goalkeeper",
+    "defender": "Defender",
+    "midfielder": "Midfielder",
+    "attacker": "Forward"
+  },
   "captain": {
     "short": "C"
   },
   "coach": {
     "label": "Coach"
+  },
+  "summary": {
+    "title": "Squad",
+    "players": "players",
+    "nationalities": "Nationalities"
   },
   "empty": "No players available",
   "loading": "Loading roster...",

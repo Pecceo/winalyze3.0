@@ -1,13 +1,11 @@
 // File: src/modules/player/statistics/components/FiltersToggle.tsx
-// Descrizione: Toggle filtro (all/home/away) per la tab Statistiche giocatore.
-// Responsabilità: Gestire la selezione del filtro e renderizzare le opzioni localizzate.
+// Descrizione: Controllo segmentato del filtro partite (all/home/away) per la tab Statistiche giocatore.
+// Responsabilità: Gestire la selezione del filtro con un segmented pill localizzato.
 // Utilizzo: Usato dallo screen PlayerStatisticsTabScreen.
 
-import React, { useMemo } from 'react';
-import { Pressable, View } from 'react-native';
-import type { TextStyle, ViewStyle } from 'react-native';
+import React from 'react';
 
-import { Text, useAppTheme } from '@/core/theme';
+import { FilterChips } from '@/shared/ui/FilterChips';
 
 import { ps } from '../i18n/register';
 import type { Filter } from '../types';
@@ -25,64 +23,16 @@ export function FiltersToggle({
   value: Filter;
   onChange: (f: Filter) => void;
 }) {
-  const theme = useAppTheme();
-  const styles = useMemo(() => {
-    const next: {
-      button: ViewStyle;
-      buttonActive: ViewStyle;
-      label: TextStyle;
-      labelActive: TextStyle;
-      root: ViewStyle;
-    } = {
-      button: {
-        alignItems: 'center',
-        flex: 1,
-        paddingBottom: theme.spacing.xs,
-        paddingTop: theme.spacing.sm,
-      },
-      buttonActive: {
-        borderBottomColor: theme.colors.textPrimary,
-        borderBottomWidth: 2,
-      },
-      label: {
-        color: theme.colors.textSecondary,
-        fontFamily: theme.fonts.semibold,
-        fontSize: theme.fontSizes.sm,
-        letterSpacing: 0.6,
-      },
-      labelActive: { color: theme.colors.textPrimary },
-      root: {
-        alignSelf: 'stretch',
-        flexDirection: 'row',
-        gap: theme.spacing.md,
-        justifyContent: 'center',
-        marginBottom: theme.spacing.lg,
-        width: '100%',
-      },
-    };
-
-    return next;
-  }, [theme]);
-
   return (
-    <View style={styles.root}>
-      {FILTERS.map((f) => {
-        const selected = f.key === value;
-        return (
-          <Pressable
-            key={f.key}
-            accessibilityRole="button"
-            accessibilityState={{ selected }}
-            accessibilityLabel={ps(f.i18nKey, f.label)}
-            onPress={() => onChange(f.key)}
-            style={[styles.button, selected ? styles.buttonActive : null]}
-          >
-            <Text style={[styles.label, selected ? styles.labelActive : null]}>
-              {ps(f.i18nKey, f.label).toUpperCase()}
-            </Text>
-          </Pressable>
-        );
-      })}
-    </View>
+    <FilterChips
+      value={value}
+      onChange={onChange}
+      options={FILTERS.map((filter) => ({
+        value: filter.key,
+        label: ps(filter.i18nKey, filter.label),
+      }))}
+      testID="player.statistics.filters"
+      chipTestID={(filter) => `player.statistics.filter.${filter}`}
+    />
   );
 }

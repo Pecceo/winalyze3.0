@@ -9,6 +9,7 @@ import type { infer as ZInfer } from 'zod';
 export const PlayerCategoryFieldSchema = z.union([
   z.literal('total_goals'),
   z.literal('total_assists'),
+  z.literal('goal_assist_total'),
   z.literal('rating_avg'),
   z.literal('minutes_played_avg'),
   z.literal('shots_total_avg'),

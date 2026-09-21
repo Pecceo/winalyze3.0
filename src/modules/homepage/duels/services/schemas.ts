@@ -13,6 +13,7 @@ export const LeagueSchema = z.object({
   name: z.string().min(1),
   country: z.string().min(1).optional().default('Unknown'),
   logo: z.string().nullable().optional().default(null),
+  seasonId: z.string().nullable().optional().default(null),
 });
 export type League = ZInfer<typeof LeagueSchema>;
 

@@ -1,0 +1,4 @@
+-- Historical production migration marker.
+-- The resulting schema is consolidated in 20260822165712_production_schema_baseline.sql.
+-- Exact historical SQL: ../migrations_legacy/remote-production-history/20260703165227_player_profile_season_scope.sql
+-- Archived SQL SHA-256: 302891dfdb083eb395b20f074daa23fa4c83d6009f0c9633f1ff4c754f18e543

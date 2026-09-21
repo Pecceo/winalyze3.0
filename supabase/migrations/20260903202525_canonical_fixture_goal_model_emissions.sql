@@ -76,6 +76,12 @@ comment on column public.fixture_goal_model_emissions.config_hash is
 comment on column public.fixture_goal_model_emissions.run_key is
   'Required logical identity supplied by the producer; the database never generates a run key.';
 
+-- New public functions must be owned by the dedicated creator. The database-level
+-- creator guard deliberately blocks newly created postgres-owned functions unless
+-- they belong to the immutable legacy baseline.
+grant trigger on public.fixture_goal_model_emissions to winai_function_owner;
+set local role winai_function_owner;
+
 create or replace function public.fixture_goal_model_emissions_validate_canonical_pre_match()
 returns trigger
 language plpgsql
@@ -372,6 +378,8 @@ as $$
     and emission.generated_at < fixture.date;
 $$;
 
+set local role postgres;
+
 alter table public.fixture_goal_model_emissions enable row level security;
 
 revoke all privileges on table public.fixture_goal_model_emissions
@@ -391,10 +399,5 @@ grant execute on function public.get_fixture_goal_model_canonical_emission(integ
   to service_role;
 
 alter table public.fixture_goal_model_emissions owner to postgres;
-alter function public.fixture_goal_model_emissions_validate_canonical_pre_match() owner to postgres;
-alter function public.fixture_goal_model_emissions_enforce_payload_immutability() owner to postgres;
-alter function public.fixture_goal_model_emissions_assert_lifecycle_integrity() owner to postgres;
-alter function public.emit_fixture_goal_model_emission(integer, text, text, text, text, numeric, numeric, timestamp with time zone, timestamp with time zone) owner to postgres;
-alter function public.get_fixture_goal_model_canonical_emission(integer, text) owner to postgres;
 
 commit;

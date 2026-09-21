@@ -15,8 +15,7 @@ import type { MarketFamily } from '@/shared/markets/types';
 import { AppEmptyState } from '@/shared/ui/states';
 
 import { registerMatchCompareI18n, mc } from '../i18n/register';
-import { ClassicCompareView } from '../views/ClassicCompareView';
-import { StatisticsCompareView } from '../views/StatisticsCompareView';
+import { CompareV2View } from '../views/CompareV2View';
 
 export type PreMatchCompareScreenProps = {
   homeTeamId: string;
@@ -121,19 +120,13 @@ export function PreMatchCompareScreen(props: PreMatchCompareScreenProps) {
     );
   }
 
-  if (requestedFamily === 'classic' && classicEnabled) {
-    return (
-      <View style={screenStyle} testID="screen.match.compare">
-        <ClassicCompareView {...viewProps} />
-      </View>
-    );
-  }
-
   return (
     <View style={screenStyle} testID="screen.match.compare">
-      <StatisticsCompareView
-        {...viewProps}
-        showClassicFallbackNotice={requestedFamily === 'classic' && !classicEnabled}
+      <CompareV2View
+        fixtureId={viewProps.fixtureId}
+        homeTeam={viewProps.homeTeam}
+        awayTeam={viewProps.awayTeam}
+        marketFamily={requestedFamily === 'classic' && classicEnabled ? 'classic' : 'statistics'}
       />
     </View>
   );

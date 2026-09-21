@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from producer_database import ProducerDsn, ProducerIdentity, ProducerIdentityError
+from limited_producer import OperationallyLimitedDatabase, operational_cap
 from producer_runtime import ProducerBatchRunner
 
 
@@ -107,6 +108,31 @@ class ProducerContractTests(unittest.TestCase):
         self.assertEqual(result.failed_terminal, 1)
         self.assertEqual(len(database.claims), 1)
         self.assertEqual(database.closed[1], "FAILED_TERMINAL")
+
+    def test_operational_limit_reduces_certified_batch_without_reordering(self) -> None:
+        database = FakeDatabase([claim(1), claim(2)])
+        limited = OperationallyLimitedDatabase(database, 1)
+        runner = ProducerBatchRunner(
+            limited,
+            release_id="compare_v2_producer_1_0_0",
+            package_manifest_sha256="a" * 64,
+            feature_snapshot_builder=lambda *_: {"feature_snapshot_id": "b" * 64},
+            scorer=lambda *_: {
+                "selector_outputs": {}, "selector_status_summary": {},
+                "availability_notes": [], "provenance_root_hash": "c" * 64,
+            },
+        )
+        result = runner.run()
+        self.assertEqual(result.processed, 1)
+        self.assertEqual(result.fixtures, (1,))
+        self.assertEqual(len(database.claims), 1)
+        self.assertEqual(database.persisted, 1)
+
+    def test_operational_limit_cannot_exceed_certified_release_maximum(self) -> None:
+        self.assertEqual(operational_cap("1"), 1)
+        self.assertEqual(operational_cap("20"), 20)
+        with self.assertRaises(Exception):
+            operational_cap("21")
 
 
 if __name__ == "__main__":

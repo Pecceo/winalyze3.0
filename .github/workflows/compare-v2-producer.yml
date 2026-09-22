@@ -3,13 +3,19 @@ name: Compare V2 Normal Producer
 on:
   workflow_dispatch:
     inputs:
-      confirmation:
-        description: Type RUN_ONE_COMPARE_V2_PRODUCER_BATCH to authorize one finite batch.
+      trigger_mode:
+        description: Select the fixed producer dispatch mode.
         required: true
+        type: choice
+        options:
+          - manual_canary
+          - external_canary
+          - external_scheduler
+      confirmation:
+        description: For manual_canary only, type RUN_ONE_COMPARE_V2_PRODUCER_BATCH.
+        required: false
+        default: ''
         type: string
-  schedule:
-    - cron: '7/15 * * * *'
-      timezone: 'Etc/UTC'
 
 permissions:
   contents: read
@@ -27,17 +33,31 @@ jobs:
     environment:
       name: compare-v2-producer-production
     steps:
-      - name: Validate explicit production intent
-        if: github.event_name == 'workflow_dispatch'
+      - name: Validate fixed dispatch mode
         shell: bash
         env:
+          COMPARE_V2_PRODUCER_TRIGGER_MODE: ${{ inputs.trigger_mode }}
           COMPARE_V2_PRODUCER_CONFIRMATION: ${{ inputs.confirmation }}
         run: |
           set -euo pipefail
-          if [[ "$COMPARE_V2_PRODUCER_CONFIRMATION" != 'RUN_ONE_COMPARE_V2_PRODUCER_BATCH' ]]; then
-            echo '::error::Explicit producer confirmation did not match.'
-            exit 2
-          fi
+          case "$COMPARE_V2_PRODUCER_TRIGGER_MODE" in
+            manual_canary)
+              if [[ "$COMPARE_V2_PRODUCER_CONFIRMATION" != 'RUN_ONE_COMPARE_V2_PRODUCER_BATCH' ]]; then
+                echo '::error::Explicit producer confirmation did not match.'
+                exit 2
+              fi
+              ;;
+            external_canary|external_scheduler)
+              if [[ -n "$COMPARE_V2_PRODUCER_CONFIRMATION" ]]; then
+                echo '::error::External dispatch modes do not accept confirmation input.'
+                exit 2
+              fi
+              ;;
+            *)
+              echo '::error::Unknown or missing producer trigger mode.'
+              exit 2
+              ;;
+          esac
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: dd3fbbf40f922bbe8b1e7d64c75fbd81cf660e02
@@ -58,5 +78,5 @@ jobs:
         working-directory: runtime/compare-v2-producer
         env:
           COMPARE_V2_PRODUCER_DSN: ${{ secrets.COMPARE_V2_PRODUCER_DSN }}
-          COMPARE_V2_PRODUCER_MAX_CLAIMS: ${{ github.event_name == 'schedule' && '4' || '1' }}
+          COMPARE_V2_PRODUCER_MAX_CLAIMS: ${{ inputs.trigger_mode == 'external_scheduler' && '4' || '1' }}
         run: python limited_producer.py --max-claims "$COMPARE_V2_PRODUCER_MAX_CLAIMS"

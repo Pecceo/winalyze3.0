@@ -7,6 +7,7 @@
 import { useQuery } from '@tanstack/react-query';
 
 // Import componenti/moduli interni
+import { getCompareV2Payload, type CompareV2Payload } from './compareV2';
 import type {
   ClassicGoalModelInputs,
   GetClassicGoalModelInputsParams,
@@ -23,7 +24,29 @@ import {
   compareHalfTimeCalibrationKey,
   compareStatMarketsKey,
   compareStatsKey,
+  compareV2Key,
 } from './queryKeys';
+
+export function useCompareV2Query(params: {
+  fixtureId?: string | number | null;
+  enabled?: boolean;
+}) {
+  const { fixtureId = null, enabled = true } = params;
+  const numericFixtureId = Number(fixtureId);
+  const shouldRun = enabled && Number.isInteger(numericFixtureId) && numericFixtureId > 0;
+
+  return useQuery<CompareV2Payload | null, Error>({
+    queryKey: compareV2Key(fixtureId),
+    queryFn: ({ signal }: { signal: AbortSignal }) =>
+      getCompareV2Payload({ fixtureId: fixtureId!, signal }),
+    staleTime: 10 * 60_000,
+    gcTime: 30 * 60_000,
+    retry: 1,
+    refetchOnReconnect: true,
+    refetchOnWindowFocus: false,
+    enabled: shouldRun,
+  });
+}
 
 // Nome e ruolo: useCompareStatsQuery — wrapper TanStack Query per stats confronto pre-match.
 // Quando viene usato: dagli screen/hook del modulo per ottenere i dati con caching.

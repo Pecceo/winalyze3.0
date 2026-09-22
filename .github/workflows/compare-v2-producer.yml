@@ -9,6 +9,7 @@ on:
         type: string
   schedule:
     - cron: '7,22,37,52 * * * *'
+      timezone: 'Etc/UTC'
 
 permissions:
   contents: read

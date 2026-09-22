@@ -7,6 +7,8 @@ on:
         description: Type RUN_ONE_COMPARE_V2_PRODUCER_BATCH to authorize one finite batch.
         required: true
         type: string
+  schedule:
+    - cron: '7,22,37,52 * * * *'
 
 permissions:
   contents: read
@@ -25,6 +27,7 @@ jobs:
       name: compare-v2-producer-production
     steps:
       - name: Validate explicit production intent
+        if: github.event_name == 'workflow_dispatch'
         shell: bash
         env:
           COMPARE_V2_PRODUCER_CONFIRMATION: ${{ inputs.confirmation }}
@@ -54,4 +57,5 @@ jobs:
         working-directory: runtime/compare-v2-producer
         env:
           COMPARE_V2_PRODUCER_DSN: ${{ secrets.COMPARE_V2_PRODUCER_DSN }}
-        run: python limited_producer.py --max-claims 1
+          COMPARE_V2_PRODUCER_MAX_CLAIMS: ${{ github.event_name == 'schedule' && '4' || '1' }}
+        run: python limited_producer.py --max-claims "$COMPARE_V2_PRODUCER_MAX_CLAIMS"

@@ -2,11 +2,13 @@ import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Text, useAppTheme } from '@/core/theme';
+import { COMPARE_BALL_POSSESSION_ICON, COMPARE_TACKLES_ICON } from '@/shared/assets/images';
 import type { MarketFamily } from '@/shared/markets/types';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
 import { ExpectedRing } from '../components/ExpectedRing';
 import { LoadingState } from '../components/LoadingState';
+import { V2MarketStories, type V2MarketStory } from '../components/V2MarketStories';
 import { mc } from '../i18n/register';
 import type { CompareV2Markets } from '../services/compareV2';
 import { useCompareV2Query } from '../services/queries';
@@ -29,18 +31,38 @@ type ClassicMarket =
   | 'c22_2t_1x2_uo';
 type StatisticsMarket = 'possession' | 'tackles';
 
-const CLASSIC_MARKETS: { key: ClassicMarket; label: string }[] = [
-  { key: 'btts', label: 'Goal / No Goal' },
-  { key: 'uo_match', label: 'Over / Under' },
-  { key: 'uo_team', label: 'Over / Under Team' },
-  { key: 'multigol_match', label: 'Multigol' },
-  { key: 'multigol_team', label: 'Multigol Team' },
-  { key: 'c22_2t_1x2_uo', label: '2T 1X2 + O/U' },
+const CLASSIC_MARKETS: readonly V2MarketStory<ClassicMarket>[] = [
+  { key: 'btts', title: 'BTTS', storyTop: 'BTTS' },
+  { key: 'uo_match', title: 'U/O Partita', storyTop: 'U/O', storyBottom: 'Partita' },
+  { key: 'uo_team', title: 'U/O Squadra', storyTop: 'U/O', storyBottom: 'Squadra' },
+  {
+    key: 'multigol_match',
+    title: 'Multigol Partita',
+    storyTop: 'MG',
+    storyBottom: 'Partita',
+  },
+  {
+    key: 'multigol_team',
+    title: 'Multigol Squadra',
+    storyTop: 'MG',
+    storyBottom: 'Squadra',
+  },
+  { key: 'c22_2t_1x2_uo', title: 'Combo 2T', storyTop: 'C22', storyBottom: '2T' },
 ];
 
-const STATISTICS_MARKETS: { key: StatisticsMarket; label: string }[] = [
-  { key: 'possession', label: 'Possesso' },
-  { key: 'tackles', label: 'Contrasti' },
+const STATISTICS_MARKETS: readonly V2MarketStory<StatisticsMarket>[] = [
+  {
+    key: 'possession',
+    title: 'Possesso',
+    storyTop: 'Possesso',
+    image: COMPARE_BALL_POSSESSION_ICON,
+  },
+  {
+    key: 'tackles',
+    title: 'Contrasti',
+    storyTop: 'Contrasti',
+    image: COMPARE_TACKLES_ICON,
+  },
 ];
 
 const formatPercent = (value: number) => `${value.toFixed(1)}%`;
@@ -48,6 +70,8 @@ const formatExpected = (value: number) => value.toFixed(1);
 const staticStyles = StyleSheet.create({
   centerText: { textAlign: 'center' },
   choice: { borderWidth: 1 },
+  ringItem: { alignItems: 'center', width: 122 },
+  ringLabel: { textAlign: 'center' },
   ringRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center' },
 });
 
@@ -81,18 +105,18 @@ function ChoiceRow<T extends string>({
             style={[
               staticStyles.choice,
               {
-                backgroundColor: active ? theme.colors.accent : theme.colors.surfaceAlt,
-                borderColor: active ? theme.colors.accent : theme.colors.border,
+                backgroundColor: active ? theme.colors.success : theme.colors.transparent,
+                borderColor: active ? theme.colors.success : theme.colors.borderStrong,
                 borderRadius: theme.radius.pill,
                 paddingHorizontal: theme.spacing.md,
-                paddingVertical: theme.spacing.sm,
+                paddingVertical: Math.max(4, Math.round(theme.spacing.xs)),
               },
             ]}
           >
             <Text
               style={{
                 color: active ? theme.colors.accentContrast : theme.colors.textSecondary,
-                fontFamily: theme.fonts.medium,
+                fontFamily: theme.fonts.semibold,
                 fontSize: theme.fontSizes.xs,
               }}
             >
@@ -114,16 +138,33 @@ function RingRow({
   return (
     <View style={[staticStyles.ringRow, { gap: theme.spacing.lg }]}>
       {items.map((item) => (
-        <ExpectedRing
-          key={item.label}
-          value={item.value}
-          maxValue={item.maxValue}
-          label={item.label}
-          color={item.color}
-          trackColor={theme.colors.surfaceAlt}
-          valueFormatter={item.percent ? formatPercent : formatExpected}
-          size={104}
-        />
+        <View key={item.label} style={staticStyles.ringItem}>
+          <Text
+            style={[
+              staticStyles.ringLabel,
+              {
+                color: theme.colors.textPrimary,
+                fontFamily: theme.fonts.bold,
+                fontSize: theme.fontSizes.md,
+                marginBottom: theme.spacing.sm,
+              },
+            ]}
+            numberOfLines={2}
+            adjustsFontSizeToFit
+          >
+            {item.label}
+          </Text>
+          <ExpectedRing
+            value={item.value}
+            maxValue={item.maxValue}
+            label={item.label}
+            color={item.color}
+            trackColor={theme.colors.surfaceAlt}
+            valueFormatter={item.percent ? formatPercent : formatExpected}
+            size={110}
+            showLabel={false}
+          />
+        </View>
       ))}
     </View>
   );
@@ -179,8 +220,8 @@ function StatisticsSurface({
 
   return (
     <>
-      <ChoiceRow
-        values={STATISTICS_MARKETS}
+      <V2MarketStories
+        options={STATISTICS_MARKETS}
         selected={selected}
         onSelect={setSelected}
         testID="compare.v2.statistics.markets"
@@ -273,6 +314,8 @@ function ClassicSurface({
     { key: 'D', label: 'Pareggio' },
     { key: 'A', label: awayTeam.name },
   ];
+  const c22ResultLabel =
+    c22ResultOptions.find((option) => option.key === c22Result)?.label ?? c22Result;
   const sideOptions = [
     { key: 'home' as const, label: homeTeam.name },
     { key: 'away' as const, label: awayTeam.name },
@@ -416,9 +459,9 @@ function ClassicSurface({
             testID="compare.v2.c22.result"
           />
           <ProbabilityPair
-            firstLabel={`${c22Result} + Over ${c22Line}`}
+            firstLabel={`${c22ResultLabel} + Over ${c22Line}`}
             firstValue={over.probability_percent}
-            secondLabel={`${c22Result} + Under ${c22Line}`}
+            secondLabel={`${c22ResultLabel} + Under ${c22Line}`}
             secondValue={under.probability_percent}
           />
         </View>
@@ -427,8 +470,8 @@ function ClassicSurface({
 
   return (
     <>
-      <ChoiceRow
-        values={CLASSIC_MARKETS}
+      <V2MarketStories
+        options={CLASSIC_MARKETS}
         selected={selected}
         onSelect={setSelected}
         testID="compare.v2.classic.markets"
@@ -442,7 +485,7 @@ export function CompareV2View({ fixtureId, homeTeam, awayTeam, marketFamily }: C
   const theme = useAppTheme();
   const query = useCompareV2Query({ fixtureId, enabled: true });
   const contentStyle = {
-    gap: theme.spacing.xl,
+    gap: theme.spacing.lg,
     paddingBottom: theme.spacing.xxxl,
     paddingHorizontal: theme.spacing.lg,
     paddingTop: theme.spacing.md,
@@ -456,13 +499,6 @@ export function CompareV2View({ fixtureId, homeTeam, awayTeam, marketFamily }: C
     paddingTop: theme.spacing.md,
     textAlign: 'center',
   } as const;
-  const titleStyle = {
-    color: theme.colors.textPrimary,
-    fontFamily: theme.fonts.bold,
-    fontSize: theme.fontSizes.lg,
-    textAlign: 'center',
-  } as const;
-
   const unavailable = !query.data || query.data.readiness !== 'READY';
 
   return (
@@ -499,9 +535,6 @@ export function CompareV2View({ fixtureId, homeTeam, awayTeam, marketFamily }: C
           showsVerticalScrollIndicator={false}
           testID="compare.v2.ready"
         >
-          <Text style={titleStyle}>
-            {marketFamily === 'statistics' ? 'Statistiche V2' : 'Probabilità V2'}
-          </Text>
           {marketFamily === 'statistics' ? (
             <StatisticsSurface
               markets={query.data.markets}

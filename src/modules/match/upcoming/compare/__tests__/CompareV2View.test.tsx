@@ -16,7 +16,7 @@ jest.mock('../services/queries', () => ({
 jest.mock('../components/ExpectedRing', () => ({
   ExpectedRing: ({ label, value }: { label: string; value: number }) => {
     const { Text } = jest.requireActual('react-native');
-    return <Text>{`${label}:${value}`}</Text>;
+    return <Text testID={`expected-ring.${label}`}>{`${label}:${value}`}</Text>;
   },
 }));
 
@@ -64,44 +64,93 @@ describe('CompareV2View', () => {
       refetch: jest.fn(),
     });
 
-    const { getByText, queryByText } = renderView();
+    const { getByText, queryAllByTestId, queryByTestId, queryByText } = renderView();
     expect(getByText('Compare V2 non ancora disponibile')).toBeTruthy();
     expect(queryByText('Possesso Palla')).toBeNull();
+    expect(queryByTestId('compare.v2.statistics.markets')).toBeNull();
+    expect(queryAllByTestId(/^expected-ring\./)).toHaveLength(0);
   });
 
   it('renders certified statistics values without recalculation', () => {
     mockUseCompareV2Query.mockReturnValue(readyQuery);
-    const { getByText } = renderView();
+    const { getByTestId, getByText, queryByTestId } = renderView();
 
     expect(getByText('Home:55')).toBeTruthy();
     expect(getByText('Away:45')).toBeTruthy();
     expect(getByText('Compare V2 1.0.0 · 123e4567')).toBeTruthy();
+    expect(getByTestId('compare.v2.market.possession')).toBeTruthy();
+    expect(getByTestId('compare.v2.market.tackles')).toBeTruthy();
+    expect(queryByTestId('compare.v2.market.shotsTotal')).toBeNull();
 
-    fireEvent.press(getByText('Contrasti'));
+    fireEvent.press(getByTestId('compare.v2.market.tackles'));
     expect(getByText('Totale atteso:22')).toBeTruthy();
     expect(getByText('Over 21.5:75')).toBeTruthy();
     expect(getByText('Under 21.5:25')).toBeTruthy();
   });
 
+  it('supports selector arrows and returns to the previous approved selector', () => {
+    mockUseCompareV2Query.mockReturnValue(readyQuery);
+    const { getByTestId, getByText } = renderView();
+
+    fireEvent.press(getByTestId('compare.v2.market.next'));
+    expect(getByText('Totale atteso:22')).toBeTruthy();
+    fireEvent.press(getByTestId('compare.v2.market.previous'));
+    expect(getByText('Home:55')).toBeTruthy();
+  });
+
+  it('switches full-time lines and team sides without recalculating RPC values', () => {
+    const payload = structuredClone(compareV2PayloadFixture);
+    payload.markets.uo_match.lines.find((item) => item.line === 4.5)!.over_percent = 73;
+    payload.markets.uo_match.lines.find((item) => item.line === 4.5)!.under_percent = 27;
+    payload.markets.uo_team.lines.find(
+      (item) => item.side === 'away' && item.line === 4.5,
+    )!.over_percent = 81;
+    payload.markets.uo_team.lines.find(
+      (item) => item.side === 'away' && item.line === 4.5,
+    )!.under_percent = 19;
+    mockUseCompareV2Query.mockReturnValue({ ...readyQuery, data: payload });
+    const { getByTestId, getByText } = renderView('classic');
+
+    fireEvent.press(getByTestId('compare.v2.market.uo_match'));
+    fireEvent.press(getByText('4.5'));
+    expect(getByText('Over 4.5:73')).toBeTruthy();
+    expect(getByText('Under 4.5:27')).toBeTruthy();
+
+    fireEvent.press(getByTestId('compare.v2.market.uo_team'));
+    fireEvent.press(getByText('Away'));
+    expect(getByText('Away Over 4.5:81')).toBeTruthy();
+    expect(getByText('Away Under 4.5:19')).toBeTruthy();
+  });
+
   it('keeps the C22 line independent from the full-time line selector', () => {
     mockUseCompareV2Query.mockReturnValue(readyQuery);
-    const { getByText } = renderView('classic');
+    const { getByTestId, getByText } = renderView('classic');
 
-    fireEvent.press(getByText('Over / Under'));
+    fireEvent.press(getByTestId('compare.v2.market.uo_match'));
     fireEvent.press(getByText('4.5'));
-    fireEvent.press(getByText('2T 1X2 + O/U'));
+    fireEvent.press(getByTestId('compare.v2.market.c22_2t_1x2_uo'));
 
-    expect(getByText('H + Over 2.5:65')).toBeTruthy();
-    expect(getByText('H + Under 2.5:35')).toBeTruthy();
+    expect(getByText('Home + Over 2.5:65')).toBeTruthy();
+    expect(getByText('Home + Under 2.5:35')).toBeTruthy();
   });
 
   it('does not expose unsupported legacy-only markets', () => {
     mockUseCompareV2Query.mockReturnValue(readyQuery);
-    const { queryByText } = renderView('classic');
+    const { getByTestId, queryByTestId, queryByText } = renderView('classic');
+
+    expect(getByTestId('compare.v2.market.btts')).toBeTruthy();
+    expect(getByTestId('compare.v2.market.uo_match')).toBeTruthy();
+    expect(getByTestId('compare.v2.market.uo_team')).toBeTruthy();
+    expect(getByTestId('compare.v2.market.multigol_match')).toBeTruthy();
+    expect(getByTestId('compare.v2.market.multigol_team')).toBeTruthy();
+    expect(getByTestId('compare.v2.market.c22_2t_1x2_uo')).toBeTruthy();
 
     expect(queryByText('1X2')).toBeNull();
     expect(queryByText('Doppia Chance')).toBeNull();
     expect(queryByText('Draw No Bet')).toBeNull();
+    expect(queryByTestId('compare.v2.market.one_x_two')).toBeNull();
+    expect(queryByTestId('compare.v2.market.double_chance')).toBeNull();
+    expect(queryByTestId('compare.v2.market.dnb')).toBeNull();
   });
 
   it('renders RPC errors explicitly', () => {

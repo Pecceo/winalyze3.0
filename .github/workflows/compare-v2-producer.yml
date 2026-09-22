@@ -8,7 +8,7 @@ on:
         required: true
         type: string
   schedule:
-    - cron: '7,22,37,52 * * * *'
+    - cron: '7/15 * * * *'
       timezone: 'Etc/UTC'
 
 permissions:

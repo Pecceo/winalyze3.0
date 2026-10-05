@@ -11,12 +11,13 @@ describe('getCompareV2Payload', () => {
 
     const result = await getCompareV2Payload({ fixtureId: '123', client: client as never });
 
-    expect(client.rpc).toHaveBeenCalledWith('get_compare_v2_fixture_payload', {
+    expect(client.rpc).toHaveBeenCalledWith('get_compare_v2_fixture_payload_v2', {
       p_fixture_id: 123,
     });
     expect(result?.markets.btts.yes_percent).toBe(60);
     expect(result?.markets.possession.expected_home_percent).toBe(55);
     expect(result?.markets.tackles.expected_total).toBe(22);
+    expect(result?.markets.cc_nogoal_or_under.lines[0]?.yes_percent).toBe(58);
   });
 
   it('returns unavailable for no certified emission', async () => {
@@ -42,6 +43,18 @@ describe('getCompareV2Payload', () => {
     await expect(
       getCompareV2Payload({ fixtureId: 123, client: client as never }),
     ).rejects.toThrow();
+  });
+
+  it('refuses a v1 release or a partial Wave 1 payload', async () => {
+    const old = { ...structuredClone(compareV2PayloadFixture), serving_contract_version: '1.0.0' };
+    const oldClient = rpcClient({ data: [old], error: null });
+    await expect(getCompareV2Payload({ fixtureId: 123, client: oldClient as never })).rejects.toThrow();
+    const partial = {
+      ...structuredClone(compareV2PayloadFixture),
+      markets: { ...compareV2PayloadFixture.markets, c06_gng_uo: undefined },
+    };
+    const partialClient = rpcClient({ data: [partial], error: null });
+    await expect(getCompareV2Payload({ fixtureId: 123, client: partialClient as never })).rejects.toThrow();
   });
 
   it('surfaces the RPC error without falling back to the legacy engine', async () => {

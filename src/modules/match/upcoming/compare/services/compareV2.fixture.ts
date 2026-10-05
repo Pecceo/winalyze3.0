@@ -17,7 +17,9 @@ const ranges = [
   '4-6',
   '5-6',
 ];
-const lines = [0.5, 1.5, 2.5, 3.5, 4.5];
+const lines = [0.5, 1.5, 2.5, 3.5, 4.5] as const;
+const h1MatchLines = [0.5, 1.5, 2.5] as const;
+const h1TeamLines = [0.5, 1.5] as const;
 const meta = <T extends string>(selectorId: T, family: string, period = 'FT', scope = 'match') => ({
   selector_id: selectorId,
   family,
@@ -39,7 +41,7 @@ export const compareV2PayloadFixture: CompareV2Payload = {
   source_dependency_manifest_hash: hash,
   universe_version: 'future_winalyze_v1_excludes_27_390_486_609',
   provenance_root_hash: hash,
-  serving_contract_version: '1.0.0',
+  serving_contract_version: '2.0.0',
   readiness: 'READY',
   markets: {
     possession: {
@@ -90,6 +92,56 @@ export const compareV2PayloadFixture: CompareV2Payload = {
           })),
         ),
       ),
+    },
+    uo_match_1h: {
+      ...meta('uo_match_1h', 'GOALS', 'H1'),
+      period: 'H1',
+      scope: 'match',
+      lines: h1MatchLines.map((line) => ({ line, over_percent: 51, under_percent: 49 })),
+    },
+    uo_team_1h: {
+      ...meta('uo_team_1h', 'GOALS', 'H1', 'team'),
+      period: 'H1',
+      scope: 'team',
+      lines: (['home', 'away'] as const).flatMap((side) =>
+        h1TeamLines.map((line) => ({ side, line, over_percent: 52, under_percent: 48 })),
+      ),
+    },
+    c06_gng_uo: {
+      ...meta('c06_gng_uo', 'GOAL_COMBO'),
+      outcomes: lines.flatMap((line) =>
+        (['goal', 'nogoal'] as const).flatMap((goal_side) =>
+          (['over', 'under'] as const).map((total_side) => ({
+            line, goal_side, total_side, probability_percent: 53,
+          })),
+        ),
+      ),
+    },
+    c16_uo_home_away: {
+      ...meta('c16_uo_home_away', 'GOAL_COMBO'),
+      outcomes: lines.flatMap((line) =>
+        (['over', 'under'] as const).flatMap((home_side) =>
+          (['over', 'under'] as const).map((away_side) => ({
+            line, home_side, away_side, probability_percent: 54,
+          })),
+        ),
+      ),
+    },
+    cc_goal_or_over: {
+      ...meta('cc_goal_or_over', 'GOAL_COMBO'),
+      lines: lines.map((line) => ({ line, yes_percent: 55, no_percent: 45 })),
+    },
+    cc_goal_or_under: {
+      ...meta('cc_goal_or_under', 'GOAL_COMBO'),
+      lines: lines.map((line) => ({ line, yes_percent: 56, no_percent: 44 })),
+    },
+    cc_nogoal_or_over: {
+      ...meta('cc_nogoal_or_over', 'GOAL_COMBO'),
+      lines: lines.map((line) => ({ line, yes_percent: 57, no_percent: 43 })),
+    },
+    cc_nogoal_or_under: {
+      ...meta('cc_nogoal_or_under', 'GOAL_COMBO'),
+      lines: lines.map((line) => ({ line, yes_percent: 58, no_percent: 42 })),
     },
   },
 };

@@ -26,8 +26,16 @@ type ClassicMarket =
   | 'btts'
   | 'uo_match'
   | 'uo_team'
+  | 'uo_match_1h'
+  | 'uo_team_1h'
   | 'multigol_match'
   | 'multigol_team'
+  | 'c06_gng_uo'
+  | 'c16_uo_home_away'
+  | 'cc_goal_or_over'
+  | 'cc_goal_or_under'
+  | 'cc_nogoal_or_over'
+  | 'cc_nogoal_or_under'
   | 'c22_2t_1x2_uo';
 type StatisticsMarket = 'possession' | 'tackles';
 
@@ -35,6 +43,8 @@ const CLASSIC_MARKETS: readonly V2MarketStory<ClassicMarket>[] = [
   { key: 'btts', title: 'BTTS', storyTop: 'BTTS' },
   { key: 'uo_match', title: 'U/O Partita', storyTop: 'U/O', storyBottom: 'Partita' },
   { key: 'uo_team', title: 'U/O Squadra', storyTop: 'U/O', storyBottom: 'Squadra' },
+  { key: 'uo_match_1h', title: 'U/O Partita 1T', storyTop: 'U/O', storyBottom: 'Partita 1T' },
+  { key: 'uo_team_1h', title: 'U/O Squadra 1T', storyTop: 'U/O', storyBottom: 'Squadra 1T' },
   {
     key: 'multigol_match',
     title: 'Multigol Partita',
@@ -48,6 +58,12 @@ const CLASSIC_MARKETS: readonly V2MarketStory<ClassicMarket>[] = [
     storyBottom: 'Squadra',
   },
   { key: 'c22_2t_1x2_uo', title: 'Combo 2T', storyTop: 'C22', storyBottom: '2T' },
+  { key: 'c06_gng_uo', title: 'Goal/NoGoal + U/O', storyTop: 'C06', storyBottom: 'Combo' },
+  { key: 'c16_uo_home_away', title: 'U/O Casa + Ospite', storyTop: 'C16', storyBottom: 'Combo' },
+  { key: 'cc_goal_or_over', title: 'Goal O Over', storyTop: 'Goal', storyBottom: 'O Over' },
+  { key: 'cc_goal_or_under', title: 'Goal O Under', storyTop: 'Goal', storyBottom: 'O Under' },
+  { key: 'cc_nogoal_or_over', title: 'NoGoal O Over', storyTop: 'NoGoal', storyBottom: 'O Over' },
+  { key: 'cc_nogoal_or_under', title: 'NoGoal O Under', storyTop: 'NoGoal', storyBottom: 'O Under' },
 ];
 
 const STATISTICS_MARKETS: readonly V2MarketStory<StatisticsMarket>[] = [
@@ -296,6 +312,8 @@ function ClassicSurface({
   const theme = useAppTheme();
   const [selected, setSelected] = useState<ClassicMarket>('btts');
   const [line, setLine] = useState('2.5');
+  const [h1Line, setH1Line] = useState<'0.5' | '1.5' | '2.5'>('1.5');
+  const [h1TeamLine, setH1TeamLine] = useState<'0.5' | '1.5'>('0.5');
   const [side, setSide] = useState<'home' | 'away'>('home');
   const [range, setRange] = useState('1-3');
   const [c22Line, setC22Line] = useState<'0.5' | '1.5' | '2.5'>('2.5');
@@ -304,6 +322,12 @@ function ClassicSurface({
   const lineValue = Number(line);
 
   const lineOptions = ['0.5', '1.5', '2.5', '3.5', '4.5'].map((key) => ({ key, label: key }));
+  const h1MatchLineOptions: { key: '0.5' | '1.5' | '2.5'; label: string }[] = [
+    { key: '0.5', label: '0.5' }, { key: '1.5', label: '1.5' }, { key: '2.5', label: '2.5' },
+  ];
+  const h1TeamLineOptions: { key: '0.5' | '1.5'; label: string }[] = [
+    { key: '0.5', label: '0.5' }, { key: '1.5', label: '1.5' },
+  ];
   const c22LineOptions: { key: '0.5' | '1.5' | '2.5'; label: string }[] = [
     { key: '0.5', label: '0.5' },
     { key: '1.5', label: '1.5' },
@@ -379,6 +403,35 @@ function ClassicSurface({
         />
       </View>
     );
+  } else if (selected === 'uo_match_1h') {
+    const selectedLine = markets.uo_match_1h.lines.find((item) => item.line === Number(h1Line));
+    content = selectedLine ? (
+      <View style={{ gap: theme.spacing.lg }}>
+        <ChoiceRow values={h1MatchLineOptions} selected={h1Line} onSelect={setH1Line} testID="compare.v2.uo-match-1h.lines" />
+        <ProbabilityPair
+          firstLabel={`1T Over ${h1Line}`}
+          firstValue={selectedLine.over_percent}
+          secondLabel={`1T Under ${h1Line}`}
+          secondValue={selectedLine.under_percent}
+        />
+      </View>
+    ) : null;
+  } else if (selected === 'uo_team_1h') {
+    const selectedLine = markets.uo_team_1h.lines.find(
+      (item) => item.side === side && item.line === Number(h1TeamLine),
+    );
+    content = selectedLine ? (
+      <View style={{ gap: theme.spacing.lg }}>
+        <ChoiceRow values={sideOptions} selected={side} onSelect={setSide} testID="compare.v2.uo-team-1h.side" />
+        <ChoiceRow values={h1TeamLineOptions} selected={h1TeamLine} onSelect={setH1TeamLine} testID="compare.v2.uo-team-1h.lines" />
+        <ProbabilityPair
+          firstLabel={`${teamName} 1T Over ${h1TeamLine}`}
+          firstValue={selectedLine.over_percent}
+          secondLabel={`${teamName} 1T Under ${h1TeamLine}`}
+          secondValue={selectedLine.under_percent}
+        />
+      </View>
+    ) : null;
   } else if (selected === 'multigol_match') {
     const selectedRange = markets.multigol_match.ranges.find((item) => item.range === range)!;
     content = (
@@ -433,6 +486,45 @@ function ClassicSurface({
         />
       </View>
     );
+  } else if (selected === 'c06_gng_uo') {
+    const outcomes = markets.c06_gng_uo.outcomes.filter((item) => item.line === lineValue);
+    content = (
+      <View style={{ gap: theme.spacing.lg }}>
+        <ChoiceRow values={lineOptions} selected={line} onSelect={setLine} testID="compare.v2.c06.lines" />
+        <RingRow items={outcomes.map((item) => ({
+          label: `${item.goal_side === 'goal' ? 'Goal' : 'No Goal'} + ${item.total_side === 'over' ? 'Over' : 'Under'} ${line}`,
+          value: item.probability_percent, maxValue: 100, color: theme.colors.accent, percent: true,
+        }))} />
+      </View>
+    );
+  } else if (selected === 'c16_uo_home_away') {
+    const outcomes = markets.c16_uo_home_away.outcomes.filter((item) => item.line === lineValue);
+    content = (
+      <View style={{ gap: theme.spacing.lg }}>
+        <ChoiceRow values={lineOptions} selected={line} onSelect={setLine} testID="compare.v2.c16.lines" />
+        <RingRow items={outcomes.map((item) => ({
+          label: `${homeTeam.name} ${item.home_side === 'over' ? 'Over' : 'Under'} + ${awayTeam.name} ${item.away_side === 'over' ? 'Over' : 'Under'} ${line}`,
+          value: item.probability_percent, maxValue: 100, color: theme.colors.accent, percent: true,
+        }))} />
+      </View>
+    );
+  } else if (
+    selected === 'cc_goal_or_over' || selected === 'cc_goal_or_under' ||
+    selected === 'cc_nogoal_or_over' || selected === 'cc_nogoal_or_under'
+  ) {
+    const selectedLine = markets[selected].lines.find((item) => item.line === lineValue);
+    const title = CLASSIC_MARKETS.find((item) => item.key === selected)?.title ?? selected;
+    content = selectedLine ? (
+      <View style={{ gap: theme.spacing.lg }}>
+        <ChoiceRow values={lineOptions} selected={line} onSelect={setLine} testID={`compare.v2.${selected}.lines`} />
+        <ProbabilityPair
+          firstLabel={`${title} ${line}: Sì`}
+          firstValue={selectedLine.yes_percent}
+          secondLabel={`${title} ${line}: No`}
+          secondValue={selectedLine.no_percent}
+        />
+      </View>
+    ) : null;
   } else {
     const c22LineValue = Number(c22Line);
     const over = markets.c22_2t_1x2_uo.outcomes.find(

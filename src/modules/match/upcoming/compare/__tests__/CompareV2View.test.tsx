@@ -8,6 +8,12 @@ import { compareV2PayloadFixture } from '../services/compareV2.fixture';
 import { CompareV2View } from '../views/CompareV2View';
 
 const mockUseCompareV2Query = jest.fn();
+const CLASSIC_CHANCE_LABELS = {
+  cc_goal_or_over: 'Goal O Over',
+  cc_goal_or_under: 'Goal O Under',
+  cc_nogoal_or_over: 'NoGoal O Over',
+  cc_nogoal_or_under: 'NoGoal O Under',
+} as const;
 
 jest.mock('../services/queries', () => ({
   useCompareV2Query: (...args: unknown[]) => mockUseCompareV2Query(...args),
@@ -77,7 +83,7 @@ describe('CompareV2View', () => {
 
     expect(getByText('Home:55')).toBeTruthy();
     expect(getByText('Away:45')).toBeTruthy();
-    expect(getByText('Compare V2 1.0.0 · 123e4567')).toBeTruthy();
+    expect(getByText('Compare V2 2.0.0 · 123e4567')).toBeTruthy();
     expect(getByTestId('compare.v2.market.possession')).toBeTruthy();
     expect(getByTestId('compare.v2.market.tackles')).toBeTruthy();
     expect(queryByTestId('compare.v2.market.shotsTotal')).toBeNull();
@@ -132,6 +138,36 @@ describe('CompareV2View', () => {
 
     expect(getByText('Home + Over 2.5:65')).toBeTruthy();
     expect(getByText('Home + Under 2.5:35')).toBeTruthy();
+  });
+
+  it('shows all eight Wave 1 selectors from RPC values only', () => {
+    const payload = structuredClone(compareV2PayloadFixture);
+    payload.markets.uo_match_1h.lines.find((item) => item.line === 2.5)!.over_percent = 61;
+    payload.markets.uo_team_1h.lines.find((item) => item.side === 'away' && item.line === 1.5)!.over_percent = 62;
+    payload.markets.c06_gng_uo.outcomes.find((item) => item.line === 2.5 && item.goal_side === 'goal' && item.total_side === 'over')!.probability_percent = 63;
+    payload.markets.c16_uo_home_away.outcomes.find((item) => item.line === 2.5 && item.home_side === 'over' && item.away_side === 'under')!.probability_percent = 64;
+    mockUseCompareV2Query.mockReturnValue({ ...readyQuery, data: payload });
+    const { getByTestId, getByText } = renderView('classic');
+
+    fireEvent.press(getByTestId('compare.v2.market.uo_match_1h'));
+    fireEvent.press(getByText('2.5'));
+    expect(getByText('1T Over 2.5:61')).toBeTruthy();
+    fireEvent.press(getByTestId('compare.v2.market.uo_team_1h'));
+    fireEvent.press(getByText('Away'));
+    fireEvent.press(getByText('1.5'));
+    expect(getByText('Away 1T Over 1.5:62')).toBeTruthy();
+
+    fireEvent.press(getByTestId('compare.v2.market.c06_gng_uo'));
+    expect(getByText('Goal + Over 2.5:63')).toBeTruthy();
+    fireEvent.press(getByTestId('compare.v2.market.c16_uo_home_away'));
+    expect(getByText('Home Over + Away Under 2.5:64')).toBeTruthy();
+    for (const [key, value] of [
+      ['cc_goal_or_over', 55], ['cc_goal_or_under', 56],
+      ['cc_nogoal_or_over', 57], ['cc_nogoal_or_under', 58],
+    ] as const) {
+      fireEvent.press(getByTestId(`compare.v2.market.${key}`));
+      expect(getByText(`${CLASSIC_CHANCE_LABELS[key]} 2.5: Sì:${value}`)).toBeTruthy();
+    }
   });
 
   it('does not expose unsupported legacy-only markets', () => {

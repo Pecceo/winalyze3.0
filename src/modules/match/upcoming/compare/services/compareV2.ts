@@ -41,6 +41,26 @@ const C22OutcomeSchema = z.object({
   probability_percent: ProbabilityPercentSchema,
 });
 
+const C06OutcomeSchema = z.object({
+  line: z.union([z.literal(0.5), z.literal(1.5), z.literal(2.5), z.literal(3.5), z.literal(4.5)]),
+  goal_side: z.enum(['goal', 'nogoal']),
+  total_side: z.enum(['over', 'under']),
+  probability_percent: ProbabilityPercentSchema,
+});
+
+const C16OutcomeSchema = z.object({
+  line: z.union([z.literal(0.5), z.literal(1.5), z.literal(2.5), z.literal(3.5), z.literal(4.5)]),
+  home_side: z.enum(['over', 'under']),
+  away_side: z.enum(['over', 'under']),
+  probability_percent: ProbabilityPercentSchema,
+});
+
+const ChanceLineSchema = z.object({
+  line: z.union([z.literal(0.5), z.literal(1.5), z.literal(2.5), z.literal(3.5), z.literal(4.5)]),
+  yes_percent: ProbabilityPercentSchema,
+  no_percent: ProbabilityPercentSchema,
+});
+
 export const CompareV2MarketsSchema = z.object({
   possession: MarketMetaSchema.extend({
     selector_id: z.literal('possession'),
@@ -82,6 +102,30 @@ export const CompareV2MarketsSchema = z.object({
     period: z.literal('H2'),
     outcomes: z.array(C22OutcomeSchema).length(18),
   }),
+  uo_match_1h: MarketMetaSchema.extend({
+    selector_id: z.literal('uo_match_1h'),
+    period: z.literal('H1'),
+    scope: z.literal('match'),
+    lines: z.array(OverUnderLineSchema).length(3),
+  }),
+  uo_team_1h: MarketMetaSchema.extend({
+    selector_id: z.literal('uo_team_1h'),
+    period: z.literal('H1'),
+    scope: z.literal('team'),
+    lines: z.array(TeamOverUnderLineSchema).length(4),
+  }),
+  c06_gng_uo: MarketMetaSchema.extend({
+    selector_id: z.literal('c06_gng_uo'),
+    outcomes: z.array(C06OutcomeSchema).length(20),
+  }),
+  c16_uo_home_away: MarketMetaSchema.extend({
+    selector_id: z.literal('c16_uo_home_away'),
+    outcomes: z.array(C16OutcomeSchema).length(20),
+  }),
+  cc_goal_or_over: MarketMetaSchema.extend({ selector_id: z.literal('cc_goal_or_over'), lines: z.array(ChanceLineSchema).length(5) }),
+  cc_goal_or_under: MarketMetaSchema.extend({ selector_id: z.literal('cc_goal_or_under'), lines: z.array(ChanceLineSchema).length(5) }),
+  cc_nogoal_or_over: MarketMetaSchema.extend({ selector_id: z.literal('cc_nogoal_or_over'), lines: z.array(ChanceLineSchema).length(5) }),
+  cc_nogoal_or_under: MarketMetaSchema.extend({ selector_id: z.literal('cc_nogoal_or_under'), lines: z.array(ChanceLineSchema).length(5) }),
 });
 
 export const CompareV2PayloadSchema = z.object({
@@ -96,7 +140,7 @@ export const CompareV2PayloadSchema = z.object({
   source_dependency_manifest_hash: HashSchema,
   universe_version: z.string().min(1),
   provenance_root_hash: HashSchema,
-  serving_contract_version: z.string().regex(/^\d+\.\d+\.\d+$/),
+  serving_contract_version: z.literal('2.0.0'),
   readiness: z.literal('READY'),
   markets: CompareV2MarketsSchema,
 });
@@ -110,7 +154,7 @@ type RpcRequest = PromiseLike<RpcResponse> & {
   abortSignal?: (signal: AbortSignal) => RpcRequest;
 };
 type CompareV2RpcClient = {
-  rpc: (name: 'get_compare_v2_fixture_payload', args: { p_fixture_id: number }) => RpcRequest;
+  rpc: (name: 'get_compare_v2_fixture_payload_v2', args: { p_fixture_id: number }) => RpcRequest;
 };
 
 export type GetCompareV2PayloadParams = {
@@ -130,7 +174,7 @@ export async function getCompareV2Payload({
   }
 
   const supabase = (client ?? getSupabaseClient()) as unknown as CompareV2RpcClient;
-  let request = supabase.rpc('get_compare_v2_fixture_payload', {
+  let request = supabase.rpc('get_compare_v2_fixture_payload_v2', {
     p_fixture_id: numericFixtureId,
   });
   if (signal && typeof request.abortSignal === 'function') {

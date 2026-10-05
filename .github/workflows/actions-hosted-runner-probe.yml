@@ -1,0 +1,15 @@
+name: Actions Hosted Runner Probe
+
+on:
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Probe
+        run: |
+          echo "runner-started"
+          uname -a
+          python --version

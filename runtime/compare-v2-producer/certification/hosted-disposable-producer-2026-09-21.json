@@ -1,0 +1,102 @@
+{
+  "certification": "compare_v2_normal_producer_hosted_disposable",
+  "certified_at": "2026-09-21",
+  "status": "PASS",
+  "migration": {
+    "path": "supabase/migrations/20260921135011_compare_v2_normal_producer_control_contract.sql",
+    "sha256": "abdb1f57f3078090dc95ae5db496714fe0f2d0231d755078025f130550b243bf"
+  },
+  "surface": {
+    "provider": "Supabase",
+    "project_ref": "pevolekposqlhxqzhjtr",
+    "project_lifecycle": "temporary_deleted_after_evidence_capture",
+    "production_data": false,
+    "production_credentials": false,
+    "application_traffic": false
+  },
+  "transport": {
+    "host": "aws-1-eu-west-1.pooler.supabase.com",
+    "mode": "shared_session_pooler",
+    "port": 5432,
+    "tls": "TLSv1.3; sslmode=require",
+    "username_mapping": "compare_v2_producer_runner_login.[PROJECT-REF]"
+  },
+  "runtime": {
+    "entrypoint": "runtime/compare-v2-producer/producer.py",
+    "producer_release_id": "compare_v2_producer_1_0_0",
+    "package_manifest_sha256": "21aaebb8330bd25a6e8c7a66a8e02d4e5559a125d97f9c2d4ebd757394c6c53f",
+    "python": "CPython 3.12 Linux",
+    "psycopg": "3.3.5",
+    "first_batch_status": "COMPLETED",
+    "first_batch_fixture_id": 990102,
+    "first_batch_processed": 1,
+    "first_batch_emitted": 1,
+    "first_batch_wall_seconds_including_dependency_install": 52.918,
+    "unchanged_second_batch_processed": 0,
+    "unchanged_second_batch_emitted": 0
+  },
+  "hosted_contract": {
+    "inside_horizon_selected": true,
+    "beyond_seven_days_excluded": true,
+    "excluded_league_not_claimed": true,
+    "unchanged_cycle_idempotent": true,
+    "changed_certified_source_created_new_cycle": true,
+    "new_cycle_emitted": true,
+    "previous_emission_invalidated": true,
+    "unique_active_emission_count": 1,
+    "app_rpc_readiness": "READY",
+    "overlapping_batch_rejected": true,
+    "runtime_output_redacted": true
+  },
+  "hosted_lifecycle_counts": {
+    "claims": 2,
+    "claim_attempts": 2,
+    "forecast_attempts": 2,
+    "emissions": 2,
+    "lineage": 2,
+    "active_emissions_for_fixture": 1
+  },
+  "runtime_identity": {
+    "session_user": "compare_v2_producer_runner_login",
+    "current_user": "compare_v2_producer_runner_login",
+    "runtime_capability_membership": true,
+    "superuser": false,
+    "bypassrls": false,
+    "createrole": false,
+    "createdb": false,
+    "connection_limit": 1,
+    "direct_emission_insert": false,
+    "direct_claim_read": false,
+    "bounded_prepare_execute": false,
+    "bounded_resume_execute": false,
+    "internal_guard_execute": false
+  },
+  "clean_disposable_contract_tests": {
+    "surface": "local PostgreSQL 17 Supabase stack",
+    "pgtap_tests": 57,
+    "result": "PASS",
+    "discovery": "PASS",
+    "idempotency": "PASS",
+    "concurrency": "PASS",
+    "reemission_and_supersession": "PASS",
+    "transient_retry_then_single_emission": "PASS",
+    "three_attempt_cap_and_fourth_rejection": "PASS",
+    "deterministic_failure_no_retry": "PASS",
+    "privilege_boundary": "PASS",
+    "serving_projection": "PASS"
+  },
+  "package_tests": {
+    "linux_hash_locked_install": "PASS",
+    "package_integrity": "PASS",
+    "python_unit_tests": 4,
+    "python_unit_result": "PASS",
+    "database_lint": "PASS"
+  },
+  "cleanup": {
+    "producer_login_disabled_before_delete": true,
+    "temporary_project_deleted": true,
+    "project_absent_from_management_inventory": true,
+    "temporary_credentials_cleared": true,
+    "temporary_files_removed": true
+  }
+}

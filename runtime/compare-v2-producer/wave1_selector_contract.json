@@ -1,0 +1,15 @@
+{
+  "registry_version": "compare_v2_wave1_selector_v1",
+  "frozen_selector_registry_sha256": "9f59df3f6c2ee876332704dec1369ccc1441c966e307da87fc97851661c4ebe4",
+  "derivation": "exact_enumeration_of_frozen_score_cells",
+  "selectors": [
+    {"selector_id": "uo_match_1h", "period": "H1", "scope": "match", "lines": [0.5, 1.5, 2.5], "line_contract_id": "goal_1h_match_static_v1"},
+    {"selector_id": "uo_team_1h", "period": "H1", "scope": "team", "sides": ["home", "away"], "lines": [0.5, 1.5], "line_contract_id": "goal_1h_team_static_v1"},
+    {"selector_id": "c06_gng_uo", "period": "FT", "scope": "match", "lines": [0.5, 1.5, 2.5, 3.5, 4.5], "outcomes": ["goal_over", "goal_under", "nogoal_over", "nogoal_under"], "line_contract_id": "goal_ft_match_static_v1"},
+    {"selector_id": "c16_uo_home_away", "period": "FT", "scope": "match", "lines": [0.5, 1.5, 2.5, 3.5, 4.5], "outcomes": ["home_over_away_over", "home_over_away_under", "home_under_away_over", "home_under_away_under"], "line_contract_id": "goal_ft_team_static_v1"},
+    {"selector_id": "cc_goal_or_over", "period": "FT", "scope": "match", "lines": [0.5, 1.5, 2.5, 3.5, 4.5], "outcomes": ["yes", "no"], "line_contract_id": "goal_ft_match_static_v1"},
+    {"selector_id": "cc_goal_or_under", "period": "FT", "scope": "match", "lines": [0.5, 1.5, 2.5, 3.5, 4.5], "outcomes": ["yes", "no"], "line_contract_id": "goal_ft_match_static_v1"},
+    {"selector_id": "cc_nogoal_or_over", "period": "FT", "scope": "match", "lines": [0.5, 1.5, 2.5, 3.5, 4.5], "outcomes": ["yes", "no"], "line_contract_id": "goal_ft_match_static_v1"},
+    {"selector_id": "cc_nogoal_or_under", "period": "FT", "scope": "match", "lines": [0.5, 1.5, 2.5, 3.5, 4.5], "outcomes": ["yes", "no"], "line_contract_id": "goal_ft_match_static_v1"}
+  ]
+}

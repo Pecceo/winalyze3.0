@@ -31,6 +31,7 @@ from shadow_runtime_composition import (  # noqa: E402
 
 
 DISPOSABLE_DSN = os.environ.get("COMPARE_V2_DISPOSABLE_POSTGRES_DSN")
+DISPOSABLE_SCHEMA_CURRENT = os.environ.get("COMPARE_V2_DISPOSABLE_SCHEMA_CURRENT") == "1"
 V1_PACKAGE_MANIFEST_SHA256 = "21aaebb8330bd25a6e8c7a66a8e02d4e5559a125d97f9c2d4ebd757394c6c53f"
 
 
@@ -70,6 +71,12 @@ class Wave1DatabaseLifecycleTests(unittest.TestCase):
             / "migrations"
             / "20261006051434_compare_v2_wave1_market_serving.sql"
         )
+        performance_patch_migration = _transaction_body(
+            REPOSITORY_ROOT
+            / "supabase"
+            / "migrations"
+            / "20261006094715_compare_v2_wave1_performance_patch_release.sql"
+        )
         bootstrap = (
             PACKAGE_ROOT / "certification" / "hosted_disposable_bootstrap.sql"
         ).read_text(encoding="utf-8")
@@ -78,7 +85,9 @@ class Wave1DatabaseLifecycleTests(unittest.TestCase):
         connection = psycopg.connect(DISPOSABLE_DSN, autocommit=False)
         try:
             with connection.cursor() as cursor:
-                cursor.execute(migration)
+                if not DISPOSABLE_SCHEMA_CURRENT:
+                    cursor.execute(migration)
+                    cursor.execute(performance_patch_migration)
                 cursor.execute("set local session_replication_role=replica")
                 cursor.execute(seed)
                 cursor.execute("set local session_replication_role=origin")

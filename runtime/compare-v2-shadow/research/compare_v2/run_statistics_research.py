@@ -130,12 +130,16 @@ def build_point_in_time_features(rows: pd.DataFrame) -> tuple[np.ndarray, list[s
         "home_history_log", "away_history_log", "home_recent_difference", "away_recent_difference",
         "venue_home_delta", "venue_away_delta", "home_attack_x_away_defence", "away_attack_x_home_defence",
     ]
-    for _, batch in rows.groupby("kickoff", sort=False):
-        batch_values: list[list[float]] = []
-        batch_diagnostics: list[dict[str, int]] = []
+    # ``DataFrame.groupby`` materializes thousands of tiny frames for the
+    # production history.  Preserve its sort=False grouping and equal-kickoff
+    # update barrier while iterating the immutable row tuples only once.
+    batches: dict[object, list[object]] = {}
+    for row in rows.itertuples(index=False):
+        batches.setdefault(row.kickoff, []).append(row)
+    for batch in batches.values():
         global_home = shrink(global_totals.home, global_totals.matches, 12.0, 30.0)
         global_away = shrink(global_totals.away, global_totals.matches, 10.0, 30.0)
-        for row in batch.itertuples(index=False):
+        for row in batch:
             league = league_season[(int(row.league_id), int(row.season_id))]
             home, away = teams[int(row.home_team_id)], teams[int(row.away_team_id)]
             league_home = shrink(league.home, league.matches, global_home, 18.0)
@@ -150,16 +154,14 @@ def build_point_in_time_features(rows: pd.DataFrame) -> tuple[np.ndarray, list[s
             away_form = float(np.mean(away.recent_difference)) if away.recent_difference else 0.0
             home_n = home.home_matches + home.away_matches
             away_n = away.home_matches + away.away_matches
-            batch_values.append([
+            values.append([
                 league_home, league_away, math.log1p(league.matches), home_attack, away_defence, away_attack, home_defence,
                 math.log1p(home_n), math.log1p(away_n), home_form, away_form,
                 home_attack - home_all_for, away_attack - away_all_for,
                 home_attack * away_defence, away_attack * home_defence,
             ])
-            batch_diagnostics.append({"league_season_history": league.matches, "home_history": home_n, "away_history": away_n})
-        values.extend(batch_values)
-        diagnostics.extend(batch_diagnostics)
-        for row in batch.itertuples(index=False):
+            diagnostics.append({"league_season_history": league.matches, "home_history": home_n, "away_history": away_n})
+        for row in batch:
             home_value, away_value = float(row.target_home), float(row.target_away)
             league = league_season[(int(row.league_id), int(row.season_id))]
             league.matches += 1; league.home += home_value; league.away += away_value

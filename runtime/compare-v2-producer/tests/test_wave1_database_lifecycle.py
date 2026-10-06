@@ -68,7 +68,7 @@ class Wave1DatabaseLifecycleTests(unittest.TestCase):
             REPOSITORY_ROOT
             / "supabase"
             / "migrations"
-            / "20260922200809_compare_v2_wave1_market_serving.sql"
+            / "20261006051434_compare_v2_wave1_market_serving.sql"
         )
         bootstrap = (
             PACKAGE_ROOT / "certification" / "hosted_disposable_bootstrap.sql"

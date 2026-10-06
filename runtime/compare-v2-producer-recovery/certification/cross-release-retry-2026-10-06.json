@@ -1,0 +1,21 @@
+{
+  "acl": "PASS",
+  "attempt_1_immutable": "PASS",
+  "authorization_failures": "PASS",
+  "concurrent_retry": "PASS",
+  "design": "SAME_CLAIM_EXPLICIT_EXECUTION_RELEASE",
+  "double_retry": "BLOCKED",
+  "duplicate_authorize": "IDEMPOTENT",
+  "emission_execution_release": "compare_v2_producer_1_1_1",
+  "lineage": "PASS",
+  "migration_sha256": "23991ac9a9f441863b1e01bb55f2847dea493121f6c58ebf1c8e9430705f6b1b",
+  "normal_scheduler_cross_release": "NONE",
+  "origin_release": "compare_v2_producer_1_1_0",
+  "performance_core_sha256": "7801fb34a9aea68646b03471d3f27464766a6161c412553354eb5c35191790d2",
+  "post_success_retry": "BLOCKED",
+  "producer_package_manifest_sha256": "69ac9bae99c7381c3f5b36e9de561d80f146c41d391fed61d76d152d7d8180a3",
+  "recovery_manifest_sha256": "026fa7be29b70aed8a4992731cfaa13777594d94c80cc299d7afcf7fd3c750fc",
+  "target_claim_id": "fa55a6e2-c6e6-499a-851a-41154192f624",
+  "target_fixture_id": 19609606,
+  "valid_retry": "PASS"
+}

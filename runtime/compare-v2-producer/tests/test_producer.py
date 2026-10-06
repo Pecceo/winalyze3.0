@@ -12,7 +12,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from producer_database import ProducerDsn, ProducerIdentity, ProducerIdentityError
+import limited_producer
 from limited_producer import OperationallyLimitedDatabase, operational_cap
+from producer_wave1 import score_wave1_bound_feature_snapshot
 from producer_runtime import ProducerBatchRunner
 
 
@@ -64,6 +66,12 @@ def claim(fixture_id: int) -> dict[str, object]:
 
 
 class ProducerContractTests(unittest.TestCase):
+    def test_limited_entrypoint_uses_certified_wave1_scorer(self) -> None:
+        self.assertIs(
+            limited_producer.score_wave1_bound_feature_snapshot,
+            score_wave1_bound_feature_snapshot,
+        )
+
     def test_dsn_requires_dedicated_pooler_role_and_tls(self) -> None:
         value = "postgresql://compare_v2_producer_runner_login.project:secret@pooler.example:5432/postgres?sslmode=require"
         parsed = ProducerDsn.from_environment({"COMPARE_V2_PRODUCER_DSN": value})

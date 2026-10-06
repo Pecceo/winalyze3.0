@@ -18,7 +18,8 @@ sys.path.insert(0, str(FROZEN_CLOSURE))
 from producer_database import ProducerDatabase, ProducerDatabaseError  # noqa: E402
 from producer_package import PACKAGE_MANIFEST_SHA256, PRODUCER_RELEASE_ID, verify  # noqa: E402
 from producer_runtime import ProducerBatchRunner  # noqa: E402
-from shadow_runtime_composition import build_bound_feature_snapshot, score_bound_feature_snapshot  # noqa: E402
+from shadow_runtime_composition import build_bound_feature_snapshot  # noqa: E402
+from producer_wave1 import score_wave1_bound_feature_snapshot  # noqa: E402
 
 
 CERTIFIED_RELEASE_BATCH_MAX = 20
@@ -141,7 +142,7 @@ def main(argv: list[str] | None = None) -> int:
             release_id=PRODUCER_RELEASE_ID,
             package_manifest_sha256=PACKAGE_MANIFEST_SHA256,
             feature_snapshot_builder=build_bound_feature_snapshot,
-            scorer=score_bound_feature_snapshot,
+            scorer=score_wave1_bound_feature_snapshot,
         ).run()
     except (ProducerDatabaseError, OSError, RuntimeError, ValueError):
         print(json.dumps({"producer_status": "BLOCKED_RUNTIME_ERROR"}, sort_keys=True))

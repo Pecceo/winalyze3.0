@@ -427,12 +427,6 @@ begin
   return v_emission;
 end $$;
 
-reset role;
-
-revoke all on table compare_v2.producer_cross_release_retry_authorizations
-from public,anon,authenticated,service_role,compare_v2_producer_runtime,compare_v2_producer_runner_login;
-revoke all on function compare_v2.authorize_producer_cross_release_retry(uuid,text,text)
-from public,anon,authenticated,service_role,compare_v2_producer_runtime,compare_v2_producer_runner_login;
 revoke all on function compare_v2.producer_claim_authorized_cross_release_retry(uuid,uuid)
 from public,anon,authenticated,service_role,compare_v2_producer_runner_login;
 revoke all on function compare_v2.producer_persist_emission_v2(uuid,jsonb,jsonb,jsonb,text)
@@ -441,5 +435,12 @@ grant execute on function compare_v2.producer_claim_authorized_cross_release_ret
 to compare_v2_producer_runtime;
 grant execute on function compare_v2.producer_persist_emission_v2(uuid,jsonb,jsonb,jsonb,text)
 to compare_v2_producer_runtime;
+
+reset role;
+
+revoke all on table compare_v2.producer_cross_release_retry_authorizations
+from public,anon,authenticated,service_role,compare_v2_producer_runtime,compare_v2_producer_runner_login;
+revoke all on function compare_v2.authorize_producer_cross_release_retry(uuid,text,text)
+from public,anon,authenticated,service_role,compare_v2_producer_runtime,compare_v2_producer_runner_login;
 
 commit;

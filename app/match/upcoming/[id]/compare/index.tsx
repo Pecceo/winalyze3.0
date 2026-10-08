@@ -54,6 +54,7 @@ export default function CompareRoute(props?: RouteProps) {
 
   return (
     <PreMatchCompareScreen
+      {...(matchId ? { fixtureId: matchId } : {})}
       homeTeamId={String(resolvedHomeTeamId)}
       awayTeamId={String(resolvedAwayTeamId)}
       leagueId={String(resolvedLeagueId)}

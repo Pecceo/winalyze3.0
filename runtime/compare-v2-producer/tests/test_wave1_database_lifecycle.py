@@ -21,7 +21,6 @@ sys.path.insert(0, str(PACKAGE_ROOT))
 sys.path.insert(0, str(FROZEN_CLOSURE))
 
 from producer_database import ProducerDatabase  # noqa: E402
-from producer_package import PACKAGE_MANIFEST_SHA256, PRODUCER_RELEASE_ID  # noqa: E402
 from producer_runtime import ProducerBatchRunner  # noqa: E402
 from producer_wave1 import score_wave1_bound_feature_snapshot  # noqa: E402
 from shadow_runtime_composition import (  # noqa: E402
@@ -33,6 +32,8 @@ from shadow_runtime_composition import (  # noqa: E402
 DISPOSABLE_DSN = os.environ.get("COMPARE_V2_DISPOSABLE_POSTGRES_DSN")
 DISPOSABLE_SCHEMA_CURRENT = os.environ.get("COMPARE_V2_DISPOSABLE_SCHEMA_CURRENT") == "1"
 V1_PACKAGE_MANIFEST_SHA256 = "21aaebb8330bd25a6e8c7a66a8e02d4e5559a125d97f9c2d4ebd757394c6c53f"
+WAVE1_RELEASE_ID = "compare_v2_producer_1_1_1"
+WAVE1_PACKAGE_MANIFEST_SHA256 = "69ac9bae99c7381c3f5b36e9de561d80f146c41d391fed61d76d152d7d8180a3"
 
 
 class _V1ProducerDatabase(ProducerDatabase):
@@ -40,6 +41,25 @@ class _V1ProducerDatabase(ProducerDatabase):
         row = self._one(
             """
             select compare_v2.producer_persist_emission(
+              %s::uuid,%s::jsonb,%s::jsonb,%s::jsonb,%s::text
+            )
+            """,
+            (
+                claim_attempt_id,
+                self._json(output["selector_outputs"]),
+                self._json(output["selector_status_summary"]),
+                self._json(output.get("availability_notes", [])),
+                output["provenance_root_hash"],
+            ),
+        )
+        return str(row[0])
+
+
+class _Wave1ProducerDatabase(ProducerDatabase):
+    def persist_emission(self, claim_attempt_id: str, output: dict[str, object]) -> str:
+        row = self._one(
+            """
+            select compare_v2.producer_persist_emission_v2(
               %s::uuid,%s::jsonb,%s::jsonb,%s::jsonb,%s::text
             )
             """,
@@ -91,10 +111,9 @@ class Wave1DatabaseLifecycleTests(unittest.TestCase):
                 cursor.execute("set local session_replication_role=replica")
                 cursor.execute(seed)
                 cursor.execute("set local session_replication_role=origin")
-                cursor.execute("grant compare_v2_producer_runner_login to postgres")
                 cursor.execute("set local role compare_v2_producer_runner_login")
 
-            database = ProducerDatabase(
+            database = _Wave1ProducerDatabase(
                 connection,
                 expected_username="compare_v2_producer_runner_login.disposable",
             )
@@ -132,8 +151,8 @@ class Wave1DatabaseLifecycleTests(unittest.TestCase):
             with mock.patch.object(database, "runtime_identity", return_value=None):
                 result = ProducerBatchRunner(
                     database,
-                    release_id=PRODUCER_RELEASE_ID,
-                    package_manifest_sha256=PACKAGE_MANIFEST_SHA256,
+                    release_id=WAVE1_RELEASE_ID,
+                    package_manifest_sha256=WAVE1_PACKAGE_MANIFEST_SHA256,
                     feature_snapshot_builder=build_bound_feature_snapshot,
                     scorer=score_wave1_bound_feature_snapshot,
                 ).run()

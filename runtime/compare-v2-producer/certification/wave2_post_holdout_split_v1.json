@@ -1,0 +1,102 @@
+{
+  "artifact_type": "compare_v2_wave2_post_holdout_split",
+  "artifact_version": "v1",
+  "status": "FROZEN",
+  "source_certification": {
+    "path": "runtime/compare-v2-producer/certification/wave2_holdout_certification_v1.json",
+    "sha256": "692ff4460cdd75185f3b67b281452a0c5f49682bd001ed79a88a9360fc3a4224",
+    "result": "FAIL",
+    "n": 376
+  },
+  "fixture_set_sha256": "bfe8aa29e8c065a06e3d4abdae67f3bba10ddd5d9b2fc3c294c3508eca1f0fc0",
+  "holdout": {
+    "observed": true,
+    "reusable_for_confirmation": false,
+    "new_untouched_future_holdout_required_for_any_modified_candidate": true
+  },
+  "fouls": {
+    "certification_result": "PASS",
+    "productionization_eligible_independently": true,
+    "selector_id": "fouls",
+    "family": "FOULS_FT",
+    "deployment_package_id": "fouls_ft_nb_deployment_v1",
+    "package_sha256": "009a6fd9d3cc7f06777e18194a637f4554ccb09b4a16c9bdfaeb5d6f7faa1845",
+    "independence_boundary": "The selector has its own family/package mapping and can be exposed through a fouls-only serving allowlist while all failed Wave 2 selectors remain excluded.",
+    "production_changed": false
+  },
+  "classification_contract": {
+    "basis": "Observed frozen-gate failure pattern only; this is not a causal diagnosis and authorizes no model change.",
+    "calibration_only": "Brier, binary log loss, and dynamic-line support gates pass; one or more calibration gates fail.",
+    "broad_predictive_failure": "Both proper-scoring-rule gates (Brier and binary log loss) fail, whether or not calibration gates also fail.",
+    "mixed": "A failure pattern not covered by calibration_only or broad_predictive_failure."
+  },
+  "failed_markets": {
+    "shots": {
+      "classification": "broad_predictive_failure",
+      "failed_gates": [
+        "brier_max",
+        "binary_log_loss_max",
+        "absolute_calibration_gap_max",
+        "ece_fixed_pre_holdout_deciles_max"
+      ]
+    },
+    "shots_on_target": {
+      "classification": "broad_predictive_failure",
+      "failed_gates": [
+        "brier_max",
+        "binary_log_loss_max",
+        "absolute_calibration_gap_max",
+        "ece_fixed_pre_holdout_deciles_max"
+      ]
+    },
+    "corners": {
+      "classification": "calibration_only",
+      "failed_gates": [
+        "ece_fixed_pre_holdout_deciles_max"
+      ]
+    },
+    "saves": {
+      "classification": "calibration_only",
+      "failed_gates": [
+        "absolute_calibration_gap_max",
+        "ece_fixed_pre_holdout_deciles_max"
+      ]
+    },
+    "offsides": {
+      "classification": "calibration_only",
+      "failed_gates": [
+        "ece_fixed_pre_holdout_deciles_max"
+      ]
+    }
+  },
+  "research_path": {
+    "calibration_only": "Run reliability-shape and temporal/league slice diagnostics for corners, saves, and offsides using the observed holdout as development evidence only; if a recalibrated candidate is produced, freeze it before testing on a new untouched future holdout.",
+    "broad_predictive_failure": "Run feature/model error analysis for shots and shots_on_target, then evaluate any replacement with nested temporal OOF on development data; freeze the candidate before testing on a new untouched future holdout.",
+    "old_holdout_role": "Development and diagnostic evidence only; never independent confirmation evidence again."
+  },
+  "next_tasks": {
+    "fouls": "Implement and validate a fouls-only productionization bundle with an independent selector-registry/serving allowlist; keep the five failed markets excluded. No production release is authorized by this artifact.",
+    "failed_markets": "Run one bounded diagnostic batch split by classification: reliability/slice analysis for corners, saves, and offsides; feature/model error analysis for shots and shots_on_target. Any modified candidate must be frozen and certified on a new untouched future holdout."
+  },
+  "prohibited_in_this_freeze": {
+    "tuning": true,
+    "recalibration": true,
+    "retraining": true,
+    "line_changes": true,
+    "production_changes": true
+  },
+  "independence_evidence": {
+    "selector_package_mapping": {
+      "path": "runtime/compare-v2-shadow/research/compare_v2/parametric_unified_engine.py",
+      "sha256": "b804f4fe5a69a53f859aad7d73ac149a3fbe7a5a8b8f4f4c10126ab5c280de8a"
+    },
+    "serving_overlay_pattern": {
+      "path": "runtime/compare-v2-producer/producer_wave1.py",
+      "sha256": "a10f4e7707095953adbebf4deaa81266f08f414d877d018301ccbbc2b3cffd34"
+    },
+    "deployment_manifest": {
+      "path": "runtime/compare-v2-shadow/research/compare_v2/phase_7_2_artifacts/deployment_manifest.json",
+      "sha256": "b64af12f2766a012ae097b4ae057b18ff4d5f8a86441c09afac83728cf571b93"
+    }
+  }
+}

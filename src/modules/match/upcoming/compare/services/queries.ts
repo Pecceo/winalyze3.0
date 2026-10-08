@@ -9,9 +9,10 @@ import { useQuery } from '@tanstack/react-query';
 // Import componenti/moduli interni
 import type { GetCompareStatsParams, GetCompareStatsResult } from './getCompareStats';
 import { getCompareStats } from './getCompareStats';
+import { getCompareV2Fouls } from './getCompareV2Fouls';
 import type { GetHalfTimeCalibrationParams } from './getHalfTimeCalibration';
 import { getHalfTimeCalibration } from './getHalfTimeCalibration';
-import { compareHalfTimeCalibrationKey, compareStatsKey } from './queryKeys';
+import { compareHalfTimeCalibrationKey, compareStatsKey, compareV2FoulsKey } from './queryKeys';
 
 // Nome e ruolo: useCompareStatsQuery — wrapper TanStack Query per stats confronto pre-match.
 // Quando viene usato: dagli screen/hook del modulo per ottenere i dati con caching.
@@ -59,5 +60,21 @@ export function useCompareHalfTimeCalibrationQuery(params: UseCompareHalfTimeCal
     refetchOnReconnect: true,
     refetchOnWindowFocus: false,
     enabled: shouldRun,
+  });
+}
+
+export function useCompareV2FoulsQuery(fixtureId?: string) {
+  const normalized = fixtureId?.trim() ?? '';
+  const enabled = Number.isInteger(Number(normalized)) && Number(normalized) > 0;
+  return useQuery({
+    queryKey: compareV2FoulsKey(normalized),
+    queryFn: ({ signal }: { signal: AbortSignal }) =>
+      getCompareV2Fouls({ fixtureId: normalized, signal }),
+    staleTime: 60_000,
+    gcTime: 5 * 60_000,
+    retry: 1,
+    refetchOnReconnect: true,
+    refetchOnWindowFocus: false,
+    enabled,
   });
 }

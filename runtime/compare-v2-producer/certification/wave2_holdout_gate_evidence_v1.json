@@ -1,0 +1,492 @@
+{
+  "artifact_type": "compare_v2_wave2_pre_holdout_gate_evidence",
+  "artifact_version": "v1",
+  "gate_rule": "every market must be no worse than its worst pre-holdout temporal OOF fold on all four metrics; every produced line must remain inside pre-holdout OOF line support",
+  "holdout_start": "2026-09-09T00:00:00+00:00",
+  "line_rule": "max(0.5, floor(expected_home + expected_away) + 0.5)",
+  "markets": {
+    "CORNERS_FT": {
+      "folds": [
+        {
+          "absolute_calibration_gap": 0.00529385747865696,
+          "binary_log_loss": 0.6893802658667408,
+          "brier": 0.24812235808034025,
+          "dynamic_line_max": 12.5,
+          "dynamic_line_min": 8.5,
+          "ece_fixed_pre_holdout_deciles": 0.00984293786789841,
+          "fold": 1,
+          "rows": 3114
+        },
+        {
+          "absolute_calibration_gap": 0.02329374283744101,
+          "binary_log_loss": 0.6850642349286331,
+          "brier": 0.24597500165709069,
+          "dynamic_line_max": 13.5,
+          "dynamic_line_min": 8.5,
+          "ece_fixed_pre_holdout_deciles": 0.035683857345763535,
+          "fold": 2,
+          "rows": 3725
+        },
+        {
+          "absolute_calibration_gap": 0.003554831580908857,
+          "binary_log_loss": 0.6901622699011587,
+          "brier": 0.24851282115108878,
+          "dynamic_line_max": 12.5,
+          "dynamic_line_min": 8.5,
+          "ece_fixed_pre_holdout_deciles": 0.026016233560931867,
+          "fold": 3,
+          "rows": 2975
+        },
+        {
+          "absolute_calibration_gap": 0.019174906033605443,
+          "binary_log_loss": 0.6911905773381452,
+          "brier": 0.2490233140724104,
+          "dynamic_line_max": 12.5,
+          "dynamic_line_min": 8.5,
+          "ece_fixed_pre_holdout_deciles": 0.02279937780700592,
+          "fold": 4,
+          "rows": 4099
+        },
+        {
+          "absolute_calibration_gap": 0.022968802331765348,
+          "binary_log_loss": 0.6913432010360396,
+          "brier": 0.24909857070368865,
+          "dynamic_line_max": 11.5,
+          "dynamic_line_min": 8.5,
+          "ece_fixed_pre_holdout_deciles": 0.02566919541932688,
+          "fold": 5,
+          "rows": 3177
+        }
+      ],
+      "oof_rows": 17090,
+      "pass_limits": {
+        "absolute_calibration_gap_max": 0.02329374283744101,
+        "binary_log_loss_max": 0.6913432010360396,
+        "brier_max": 0.24909857070368865,
+        "dynamic_line_max": 13.5,
+        "dynamic_line_min": 8.5,
+        "ece_fixed_pre_holdout_deciles_max": 0.035683857345763535
+      },
+      "probability_bin_edges": [
+        0.0,
+        0.42541893089434407,
+        0.43598330614253195,
+        0.44671444404268434,
+        0.457055540656358,
+        0.46751066618906306,
+        0.4780640331475113,
+        0.48836421303355976,
+        0.49857913647115054,
+        0.5079333978836954,
+        1.0
+      ],
+      "selected_model": "team_negative_binomial"
+    },
+    "FOULS_FT": {
+      "folds": [
+        {
+          "absolute_calibration_gap": 0.04214590545967367,
+          "binary_log_loss": 0.6891464185706544,
+          "brier": 0.24800243843239125,
+          "dynamic_line_max": 34.5,
+          "dynamic_line_min": 17.5,
+          "ece_fixed_pre_holdout_deciles": 0.04214590545967374,
+          "fold": 1,
+          "rows": 3107
+        },
+        {
+          "absolute_calibration_gap": 0.01588587695664273,
+          "binary_log_loss": 0.6916705802401524,
+          "brier": 0.24926292282710244,
+          "dynamic_line_max": 35.5,
+          "dynamic_line_min": 18.5,
+          "ece_fixed_pre_holdout_deciles": 0.02797859339903922,
+          "fold": 2,
+          "rows": 3723
+        },
+        {
+          "absolute_calibration_gap": 0.04654694672856802,
+          "binary_log_loss": 0.6947775659005077,
+          "brier": 0.2508125980559437,
+          "dynamic_line_max": 40.5,
+          "dynamic_line_min": 17.5,
+          "ece_fixed_pre_holdout_deciles": 0.05018676878200918,
+          "fold": 3,
+          "rows": 2971
+        },
+        {
+          "absolute_calibration_gap": 0.009916976198784677,
+          "binary_log_loss": 0.6923072858668261,
+          "brier": 0.24957985714184802,
+          "dynamic_line_max": 39.5,
+          "dynamic_line_min": 17.5,
+          "ece_fixed_pre_holdout_deciles": 0.026991008467786015,
+          "fold": 4,
+          "rows": 4099
+        },
+        {
+          "absolute_calibration_gap": 0.010040440378867976,
+          "binary_log_loss": 0.6915969427954737,
+          "brier": 0.24922571452632117,
+          "dynamic_line_max": 34.5,
+          "dynamic_line_min": 18.5,
+          "ece_fixed_pre_holdout_deciles": 0.02551060736400238,
+          "fold": 5,
+          "rows": 3179
+        }
+      ],
+      "oof_rows": 17079,
+      "pass_limits": {
+        "absolute_calibration_gap_max": 0.04654694672856802,
+        "binary_log_loss_max": 0.6947775659005077,
+        "brier_max": 0.2508125980559437,
+        "dynamic_line_max": 40.5,
+        "dynamic_line_min": 17.5,
+        "ece_fixed_pre_holdout_deciles_max": 0.05018676878200918
+      },
+      "probability_bin_edges": [
+        0.0,
+        0.45362879332201816,
+        0.4611218015158606,
+        0.4686976707929751,
+        0.4760487134273181,
+        0.48392934030328705,
+        0.49178913062712776,
+        0.49991892094072193,
+        0.5074971136516313,
+        0.5152275934274371,
+        1.0
+      ],
+      "selected_model": "team_negative_binomial"
+    },
+    "OFFSIDES_FT": {
+      "folds": [
+        {
+          "absolute_calibration_gap": 0.01915936856497985,
+          "binary_log_loss": 0.6771353875927795,
+          "brier": 0.24207532860893952,
+          "dynamic_line_max": 8.5,
+          "dynamic_line_min": 1.5,
+          "ece_fixed_pre_holdout_deciles": 0.02472483557838576,
+          "fold": 1,
+          "rows": 3114
+        },
+        {
+          "absolute_calibration_gap": 0.028441745030281296,
+          "binary_log_loss": 0.6758285668546321,
+          "brier": 0.2414465588594665,
+          "dynamic_line_max": 9.5,
+          "dynamic_line_min": 2.5,
+          "ece_fixed_pre_holdout_deciles": 0.028828197945025294,
+          "fold": 2,
+          "rows": 3728
+        },
+        {
+          "absolute_calibration_gap": 0.01670683366548864,
+          "binary_log_loss": 0.6767663290317057,
+          "brier": 0.2418918513557436,
+          "dynamic_line_max": 6.5,
+          "dynamic_line_min": 1.5,
+          "ece_fixed_pre_holdout_deciles": 0.029185504926352957,
+          "fold": 3,
+          "rows": 2975
+        },
+        {
+          "absolute_calibration_gap": 0.017050840530810185,
+          "binary_log_loss": 0.6849945367161064,
+          "brier": 0.2459609848110837,
+          "dynamic_line_max": 8.5,
+          "dynamic_line_min": 2.5,
+          "ece_fixed_pre_holdout_deciles": 0.02883549980386353,
+          "fold": 4,
+          "rows": 4100
+        },
+        {
+          "absolute_calibration_gap": 0.02002186592322952,
+          "binary_log_loss": 0.6765251005970803,
+          "brier": 0.24177994501940514,
+          "dynamic_line_max": 6.5,
+          "dynamic_line_min": 2.5,
+          "ece_fixed_pre_holdout_deciles": 0.02403368093970449,
+          "fold": 5,
+          "rows": 3196
+        }
+      ],
+      "oof_rows": 17113,
+      "pass_limits": {
+        "absolute_calibration_gap_max": 0.028441745030281296,
+        "binary_log_loss_max": 0.6849945367161064,
+        "brier_max": 0.2459609848110837,
+        "dynamic_line_max": 9.5,
+        "dynamic_line_min": 1.5,
+        "ece_fixed_pre_holdout_deciles_max": 0.029185504926352957
+      },
+      "probability_bin_edges": [
+        0.0,
+        0.37544877924829506,
+        0.3929355936172566,
+        0.4122054560042741,
+        0.43067841334860946,
+        0.4507009837155016,
+        0.4707925968609753,
+        0.49246651804743913,
+        0.5147001443726265,
+        0.5354174835881154,
+        1.0
+      ],
+      "selected_model": "team_negative_binomial"
+    },
+    "SAVES_FT": {
+      "folds": [
+        {
+          "absolute_calibration_gap": 0.030521384030385568,
+          "binary_log_loss": 0.67954917556559,
+          "brier": 0.24326021573133166,
+          "dynamic_line_max": 9.5,
+          "dynamic_line_min": 5.5,
+          "ece_fixed_pre_holdout_deciles": 0.04208702169750832,
+          "fold": 1,
+          "rows": 3114
+        },
+        {
+          "absolute_calibration_gap": 0.04142853616526815,
+          "binary_log_loss": 0.6823011030287555,
+          "brier": 0.24461346662779432,
+          "dynamic_line_max": 7.5,
+          "dynamic_line_min": 4.5,
+          "ece_fixed_pre_holdout_deciles": 0.041428536165268225,
+          "fold": 2,
+          "rows": 3728
+        },
+        {
+          "absolute_calibration_gap": 0.0013527184102309908,
+          "binary_log_loss": 0.686290593122315,
+          "brier": 0.24659127512180165,
+          "dynamic_line_max": 7.5,
+          "dynamic_line_min": 4.5,
+          "ece_fixed_pre_holdout_deciles": 0.023925136033257494,
+          "fold": 3,
+          "rows": 2975
+        },
+        {
+          "absolute_calibration_gap": 0.015462070539370099,
+          "binary_log_loss": 0.689962078154775,
+          "brier": 0.24841078318700355,
+          "dynamic_line_max": 7.5,
+          "dynamic_line_min": 4.5,
+          "ece_fixed_pre_holdout_deciles": 0.01817362329187561,
+          "fold": 4,
+          "rows": 4100
+        },
+        {
+          "absolute_calibration_gap": 0.0373089798517951,
+          "binary_log_loss": 0.6950684140644232,
+          "brier": 0.2509398992475513,
+          "dynamic_line_max": 7.5,
+          "dynamic_line_min": 4.5,
+          "ece_fixed_pre_holdout_deciles": 0.03730897985179516,
+          "fold": 5,
+          "rows": 3196
+        }
+      ],
+      "oof_rows": 17113,
+      "pass_limits": {
+        "absolute_calibration_gap_max": 0.04142853616526815,
+        "binary_log_loss_max": 0.6950684140644232,
+        "brier_max": 0.2509398992475513,
+        "dynamic_line_max": 9.5,
+        "dynamic_line_min": 4.5,
+        "ece_fixed_pre_holdout_deciles_max": 0.04208702169750832
+      },
+      "probability_bin_edges": [
+        0.0,
+        0.4067020736789319,
+        0.42156684023084345,
+        0.43680615681632184,
+        0.452562567131441,
+        0.46810797480670996,
+        0.48361893647659865,
+        0.4987709281204268,
+        0.513088816501339,
+        0.5271970694724017,
+        1.0
+      ],
+      "selected_model": "team_negative_binomial"
+    },
+    "SHOTS_FT": {
+      "folds": [
+        {
+          "absolute_calibration_gap": 0.0044310381862017745,
+          "binary_log_loss": 0.6922904791207056,
+          "brier": 0.24957152700952084,
+          "dynamic_line_max": 39.5,
+          "dynamic_line_min": 20.5,
+          "ece_fixed_pre_holdout_deciles": 0.011599836972267772,
+          "fold": 1,
+          "rows": 3114
+        },
+        {
+          "absolute_calibration_gap": 0.013517888051976512,
+          "binary_log_loss": 0.6917188102610512,
+          "brier": 0.24928661032990046,
+          "dynamic_line_max": 34.5,
+          "dynamic_line_min": 15.5,
+          "ece_fixed_pre_holdout_deciles": 0.02440203105862835,
+          "fold": 2,
+          "rows": 3725
+        },
+        {
+          "absolute_calibration_gap": 0.05104898185360873,
+          "binary_log_loss": 0.6959772735209325,
+          "brier": 0.25141196827640155,
+          "dynamic_line_max": 31.5,
+          "dynamic_line_min": 18.5,
+          "ece_fixed_pre_holdout_deciles": 0.051724748501479845,
+          "fold": 3,
+          "rows": 2975
+        },
+        {
+          "absolute_calibration_gap": 0.04085531582744578,
+          "binary_log_loss": 0.6950256151713669,
+          "brier": 0.2509361530716043,
+          "dynamic_line_max": 34.5,
+          "dynamic_line_min": 20.5,
+          "ece_fixed_pre_holdout_deciles": 0.04294920773673761,
+          "fold": 4,
+          "rows": 4099
+        },
+        {
+          "absolute_calibration_gap": 0.08081582909488683,
+          "binary_log_loss": 0.6992463920829705,
+          "brier": 0.25304333582152205,
+          "dynamic_line_max": 32.5,
+          "dynamic_line_min": 19.5,
+          "ece_fixed_pre_holdout_deciles": 0.08081582909488683,
+          "fold": 5,
+          "rows": 3177
+        }
+      ],
+      "oof_rows": 17090,
+      "pass_limits": {
+        "absolute_calibration_gap_max": 0.08081582909488683,
+        "binary_log_loss_max": 0.6992463920829705,
+        "brier_max": 0.25304333582152205,
+        "dynamic_line_max": 39.5,
+        "dynamic_line_min": 15.5,
+        "ece_fixed_pre_holdout_deciles_max": 0.08081582909488683
+      },
+      "probability_bin_edges": [
+        0.0,
+        0.4511475055503874,
+        0.45757434597427765,
+        0.4634890506481427,
+        0.4690731714018133,
+        0.47500245834491805,
+        0.4808306114013329,
+        0.48663312969595923,
+        0.4928759758936197,
+        0.4991997288904034,
+        1.0
+      ],
+      "selected_model": "team_negative_binomial"
+    },
+    "SOT_FT": {
+      "folds": [
+        {
+          "absolute_calibration_gap": 0.02812691589223587,
+          "binary_log_loss": 0.6872975798942993,
+          "brier": 0.24708664737787794,
+          "dynamic_line_max": 14.5,
+          "dynamic_line_min": 7.5,
+          "ece_fixed_pre_holdout_deciles": 0.028126915892235867,
+          "fold": 1,
+          "rows": 3077
+        },
+        {
+          "absolute_calibration_gap": 0.040595027066243294,
+          "binary_log_loss": 0.6821002898301188,
+          "brier": 0.24450320976076875,
+          "dynamic_line_max": 13.5,
+          "dynamic_line_min": 6.5,
+          "ece_fixed_pre_holdout_deciles": 0.04059502706624328,
+          "fold": 2,
+          "rows": 3722
+        },
+        {
+          "absolute_calibration_gap": 0.010888414824617831,
+          "binary_log_loss": 0.6904700394094893,
+          "brier": 0.24866357049369323,
+          "dynamic_line_max": 12.5,
+          "dynamic_line_min": 6.5,
+          "ece_fixed_pre_holdout_deciles": 0.02468744666833466,
+          "fold": 3,
+          "rows": 2975
+        },
+        {
+          "absolute_calibration_gap": 0.017579920230196555,
+          "binary_log_loss": 0.6907627077362031,
+          "brier": 0.24880717336088326,
+          "dynamic_line_max": 12.5,
+          "dynamic_line_min": 6.5,
+          "ece_fixed_pre_holdout_deciles": 0.01889007656818263,
+          "fold": 4,
+          "rows": 4099
+        },
+        {
+          "absolute_calibration_gap": 0.04471680460587946,
+          "binary_log_loss": 0.6937213206547511,
+          "brier": 0.2502782735552566,
+          "dynamic_line_max": 11.5,
+          "dynamic_line_min": 6.5,
+          "ece_fixed_pre_holdout_deciles": 0.04571650186885268,
+          "fold": 5,
+          "rows": 3177
+        }
+      ],
+      "oof_rows": 17050,
+      "pass_limits": {
+        "absolute_calibration_gap_max": 0.04471680460587946,
+        "binary_log_loss_max": 0.6937213206547511,
+        "brier_max": 0.2502782735552566,
+        "dynamic_line_max": 14.5,
+        "dynamic_line_min": 6.5,
+        "ece_fixed_pre_holdout_deciles_max": 0.04571650186885268
+      },
+      "probability_bin_edges": [
+        0.0,
+        0.42266877816376913,
+        0.43541707884718445,
+        0.4476778037674038,
+        0.46005892129286224,
+        0.4723079677400555,
+        0.4851266315887863,
+        0.4972169676549643,
+        0.5094109909920131,
+        0.521864017925729,
+        1.0
+      ],
+      "selected_model": "team_negative_binomial"
+    }
+  },
+  "selected_model": "team_negative_binomial",
+  "sources": {
+    "phase_3": {
+      "maximum_kickoff": "2026-09-07T00:30:00+00:00",
+      "path": "research/compare_v2/phase_3_artifacts/walk_forward_predictions.csv",
+      "selected_rows": 51230,
+      "sha256": "82f72ddbb2d5a9787973d9cd277e16de4a7954f82ed8a90635fa6531042d786f"
+    },
+    "phase_4": {
+      "maximum_kickoff": "2026-09-07T23:00:00+00:00",
+      "path": "research/compare_v2/phase_4_artifacts/walk_forward_predictions.csv",
+      "selected_rows": 17079,
+      "sha256": "8afe9362866ab152cd776d54e4dd56aee3ba509e519a5c0624d5cda9cbc283f7"
+    },
+    "phase_5": {
+      "maximum_kickoff": "2026-09-07T23:00:00+00:00",
+      "path": "research/compare_v2/phase_5_artifacts/walk_forward_predictions.csv",
+      "selected_rows": 34226,
+      "sha256": "9ef598758b8137c19f1abe5b5bb4305f640bb8839e3312e0f711875edbd16f7a"
+    }
+  }
+}

@@ -27,7 +27,7 @@ import { ExpectedRing } from '../components/ExpectedRing';
 import { LoadingState } from '../components/LoadingState';
 import { usePreMatchCompare } from '../hooks/usePreMatchCompare';
 import { mc } from '../i18n/register';
-import { useCompareStatsQuery } from '../services/queries';
+import { useCompareStatsQuery, useCompareV2FoulsQuery } from '../services/queries';
 import type { FilterMode } from '../types/filters';
 import { expected } from '../utils/expected';
 import { toFixed1 } from '../utils/format';
@@ -62,11 +62,17 @@ type CompareCategory = {
   title: string;
   image: number;
   expected: CategoryExpected | null;
+  certifiedFouls?: {
+    line: number;
+    overPercent: number;
+    underPercent: number;
+  };
 };
 
 type TeamInfo = { name: string; logo: string };
 
 export type StatisticsCompareViewProps = {
+  fixtureId?: string;
   homeTeamId: string;
   awayTeamId: string;
   leagueId: string;
@@ -124,6 +130,19 @@ export function StatisticsCompareView(props: StatisticsCompareViewProps) {
       justifyContent: 'center',
     },
     centered: { alignItems: 'center', padding: theme.spacing.xl },
+    certifiedDetail: {
+      alignItems: 'center',
+      backgroundColor: theme.colors.surfaceAlt,
+      borderRadius: theme.radius.md,
+      marginTop: theme.spacing.lg,
+      padding: theme.spacing.md,
+    },
+    certifiedDetailText: {
+      color: theme.colors.textSecondary,
+      fontFamily: theme.fonts.medium,
+      fontSize: theme.fontSizes.sm,
+      textAlign: 'center',
+    },
     content: {
       paddingBottom: theme.spacing.xxxl,
       paddingHorizontal: theme.spacing.lg,
@@ -179,6 +198,7 @@ export function StatisticsCompareView(props: StatisticsCompareViewProps) {
     filterMode: FILTER_MODE_FIXED,
     enabled: true,
   });
+  const foulsQuery = useCompareV2FoulsQuery(props.fixtureId);
 
   const { loading, errorMessage, statCards, possessionCard, isEmpty } = usePreMatchCompare({
     ...props,
@@ -220,8 +240,13 @@ export function StatisticsCompareView(props: StatisticsCompareViewProps) {
         .map<CompareCategory | null>((card) => {
           if (!hasCategoryImage(card.id)) return null;
           const key = card.id;
-          const homeExpected = expected(card.homeFor, card.awayAgainst);
-          const awayExpected = expected(card.awayFor, card.homeAgainst);
+          const certifiedFouls = key === 'fouls' ? foulsQuery.data : null;
+          const homeExpected = certifiedFouls
+            ? certifiedFouls.expected_home
+            : expected(card.homeFor, card.awayAgainst);
+          const awayExpected = certifiedFouls
+            ? certifiedFouls.expected_away
+            : expected(card.awayFor, card.homeAgainst);
           const matchExpected = homeExpected + awayExpected;
 
           return {
@@ -234,13 +259,22 @@ export function StatisticsCompareView(props: StatisticsCompareViewProps) {
               match: matchExpected,
               formatValue: formatDefault,
             },
+            ...(certifiedFouls
+              ? {
+                  certifiedFouls: {
+                    line: certifiedFouls.line,
+                    overPercent: certifiedFouls.over_percent,
+                    underPercent: certifiedFouls.under_percent,
+                  },
+                }
+              : {}),
           };
         })
         .filter((card): card is CompareCategory => card !== null),
     );
 
     return base;
-  }, [possessionCard, statCards]);
+  }, [foulsQuery.data, possessionCard, statCards]);
   const perfMetrics = useMemo(
     () => ({
       awayMatchesPlayed: statsQuery.data?.awayStats.matches_played ?? null,
@@ -455,6 +489,21 @@ export function StatisticsCompareView(props: StatisticsCompareViewProps) {
                     ]}
                   />
                 </View>
+                {selectedCategory.certifiedFouls ? (
+                  <View style={styles.certifiedDetail} testID="compare.v2a.fouls.market">
+                    <Text style={styles.certifiedDetailText}>
+                      {mc('wave2a.fouls.line', 'U/O {{line}}', {
+                        line: selectedCategory.certifiedFouls.line.toFixed(1),
+                      })}
+                    </Text>
+                    <Text style={styles.certifiedDetailText}>
+                      {mc('wave2a.fouls.probabilities', 'Over {{over}}% · Under {{under}}%', {
+                        over: selectedCategory.certifiedFouls.overPercent.toFixed(1),
+                        under: selectedCategory.certifiedFouls.underPercent.toFixed(1),
+                      })}
+                    </Text>
+                  </View>
+                ) : null}
               </View>
             ) : null}
           </>

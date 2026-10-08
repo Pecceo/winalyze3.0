@@ -1,0 +1,29 @@
+{
+  "registry_version": "compare_v2_wave2a_fouls_selector_v1",
+  "serving_allowlist": [
+    "fouls"
+  ],
+  "explicitly_not_production_eligible": [
+    "shotsTotal",
+    "shotsOnTarget",
+    "corners",
+    "saves",
+    "offsides"
+  ],
+  "selector": {
+    "selector_id": "fouls",
+    "family": "FOULS_FT",
+    "period": "FT",
+    "scope": "match",
+    "deployment_package_id": "fouls_ft_nb_deployment_v1",
+    "package_hash": "009a6fd9d3cc7f06777e18194a637f4554ccb09b4a16c9bdfaeb5d6f7faa1845",
+    "package_file_sha256": "4fb6fa24007d619e78972167ea8bbb15ce60245b2859cab63bd04d7857cd8dbc",
+    "line_contract_id": "fouls_ft_dynamic_half_line_v1",
+    "line_rule": "max(0.5, floor(expected_home + expected_away) + 0.5)"
+  },
+  "certification": {
+    "holdout_artifact_sha256": "692ff4460cdd75185f3b67b281452a0c5f49682bd001ed79a88a9360fc3a4224",
+    "post_holdout_split_sha256": "7de05535f99abe1d9f83214f5f6540c423bd6cbe916622e47f409e246993a2b9",
+    "result": "PASS"
+  }
+}

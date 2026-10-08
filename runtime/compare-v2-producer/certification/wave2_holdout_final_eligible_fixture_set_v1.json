@@ -1,0 +1,684 @@
+{
+  "artifact_type": "compare_v2_wave2_final_eligible_fixture_set",
+  "artifact_version": "v1",
+  "status": "FROZEN_READY_FOR_SCORING",
+  "observed_at": "2026-10-07T15:13:11.182697+00:00",
+  "holdout_start": "2026-09-09T00:00:00+00:00",
+  "markets": [
+    "shots",
+    "shots_on_target",
+    "corners",
+    "fouls",
+    "saves",
+    "offsides"
+  ],
+  "outcome_values_projected": false,
+  "holdout_scored": false,
+  "exclusion_rule": {
+    "id": "CERTIFIED_LIVE_STATISTICS_BUNDLE_REQUIRED_V1",
+    "definition": "Include a completed holdout fixture in every Wave 2 market only when a fixture_statistics_ft revision is LIVE, certified, based on live_system_observation, and lifecycle-certified as of the blinded preflight observation time; otherwise exclude the fixture from all six markets.",
+    "scope": "all six Wave 2 markets",
+    "recovery_policy": "A missing bundle is recoverable only from timestamped availability/provenance evidence that proves the statistics revision existed and was available PIT-safely; mutable current state or a present-day provider fetch is insufficient."
+  },
+  "recovery_assessment": {
+    "capture_activated_at": "2026-09-10T17:06:59.012725+00:00",
+    "statistics_revisions_found_for_missing_fixtures_any_quality_or_mode": 0,
+    "raw_match_statistics_rows_found_for_missing_fixtures": 0,
+    "recovered": [],
+    "conclusion": "NOT_RECOVERABLE_PIT_SAFELY"
+  },
+  "completed_fixture_count": 381,
+  "excluded": [
+    {
+      "league_id": 648,
+      "fixture_id": 19621874,
+      "kickoff_at": "2026-10-03T21:30:00+00:00",
+      "reason_code": "NO_CERTIFIED_LIVE_STATISTICS_REVISION",
+      "raw_match_statistics_present": false,
+      "statistics_revision_any_count": 0
+    },
+    {
+      "league_id": 648,
+      "fixture_id": 19621877,
+      "kickoff_at": "2026-10-02T23:00:00+00:00",
+      "reason_code": "NO_CERTIFIED_LIVE_STATISTICS_REVISION",
+      "raw_match_statistics_present": false,
+      "statistics_revision_any_count": 0
+    },
+    {
+      "league_id": 453,
+      "fixture_id": 19716397,
+      "kickoff_at": "2026-09-15T16:00:00+00:00",
+      "reason_code": "NO_CERTIFIED_LIVE_STATISTICS_REVISION",
+      "raw_match_statistics_present": false,
+      "statistics_revision_any_count": 0
+    },
+    {
+      "league_id": 453,
+      "fixture_id": 19716409,
+      "kickoff_at": "2026-09-15T18:30:00+00:00",
+      "reason_code": "NO_CERTIFIED_LIVE_STATISTICS_REVISION",
+      "raw_match_statistics_present": false,
+      "statistics_revision_any_count": 0
+    },
+    {
+      "league_id": 591,
+      "fixture_id": 19720018,
+      "kickoff_at": "2026-09-16T17:00:00+00:00",
+      "reason_code": "NO_CERTIFIED_LIVE_STATISTICS_REVISION",
+      "raw_match_statistics_present": false,
+      "statistics_revision_any_count": 0
+    }
+  ],
+  "available_but_policy_ineligible_count": 0,
+  "eligible_counts": {
+    "fouls": 376,
+    "saves": 376,
+    "shots": 376,
+    "corners": 376,
+    "offsides": 376,
+    "shots_on_target": 376
+  },
+  "fixture_ids": [
+    19609489,
+    19609606,
+    19609791,
+    19609806,
+    19609807,
+    19609808,
+    19609809,
+    19609810,
+    19609811,
+    19609812,
+    19609813,
+    19609814,
+    19609815,
+    19609816,
+    19609817,
+    19609818,
+    19609819,
+    19609820,
+    19609821,
+    19609822,
+    19609823,
+    19609824,
+    19609825,
+    19609826,
+    19609827,
+    19609828,
+    19609829,
+    19609830,
+    19609831,
+    19609832,
+    19609834,
+    19609836,
+    19609837,
+    19609840,
+    19609841,
+    19609843,
+    19621800,
+    19621801,
+    19621802,
+    19621803,
+    19621804,
+    19621805,
+    19621806,
+    19621807,
+    19621808,
+    19621809,
+    19621811,
+    19621819,
+    19621878,
+    19629564,
+    19629565,
+    19629566,
+    19629567,
+    19629568,
+    19629569,
+    19629570,
+    19629571,
+    19629579,
+    19635872,
+    19635873,
+    19635874,
+    19635875,
+    19635876,
+    19635877,
+    19635878,
+    19635879,
+    19635880,
+    19635886,
+    19635911,
+    19636603,
+    19636604,
+    19636605,
+    19636606,
+    19636607,
+    19636609,
+    19636610,
+    19636611,
+    19636612,
+    19636613,
+    19636614,
+    19636615,
+    19636616,
+    19636617,
+    19636618,
+    19636619,
+    19636620,
+    19636621,
+    19636622,
+    19636623,
+    19636624,
+    19636625,
+    19636626,
+    19636627,
+    19636628,
+    19636629,
+    19636630,
+    19636631,
+    19636632,
+    19636634,
+    19636635,
+    19636638,
+    19636642,
+    19636645,
+    19636647,
+    19713568,
+    19713569,
+    19713570,
+    19713571,
+    19713572,
+    19713573,
+    19713574,
+    19713575,
+    19713576,
+    19713577,
+    19713579,
+    19713584,
+    19713586,
+    19713917,
+    19713919,
+    19713921,
+    19713923,
+    19713925,
+    19713927,
+    19713930,
+    19713932,
+    19713933,
+    19713934,
+    19713936,
+    19713938,
+    19713945,
+    19714638,
+    19714639,
+    19714640,
+    19714641,
+    19714642,
+    19714643,
+    19714644,
+    19714645,
+    19714646,
+    19714647,
+    19715226,
+    19715227,
+    19715228,
+    19715229,
+    19715230,
+    19715231,
+    19715232,
+    19715233,
+    19715234,
+    19715235,
+    19715236,
+    19715237,
+    19715238,
+    19715239,
+    19715240,
+    19715241,
+    19715242,
+    19715243,
+    19715245,
+    19715246,
+    19715247,
+    19715261,
+    19715593,
+    19715594,
+    19715595,
+    19715596,
+    19715597,
+    19715598,
+    19715599,
+    19715600,
+    19715601,
+    19716339,
+    19716340,
+    19716341,
+    19716342,
+    19716343,
+    19716344,
+    19716345,
+    19716346,
+    19716347,
+    19716355,
+    19717594,
+    19717595,
+    19717596,
+    19717597,
+    19717598,
+    19717599,
+    19717600,
+    19717601,
+    19717602,
+    19717605,
+    19719081,
+    19719082,
+    19719083,
+    19719084,
+    19719085,
+    19719086,
+    19719087,
+    19719088,
+    19719089,
+    19719090,
+    19719983,
+    19719984,
+    19719985,
+    19719986,
+    19719987,
+    19719988,
+    19720013,
+    19720014,
+    19722154,
+    19722155,
+    19722156,
+    19722157,
+    19722158,
+    19722159,
+    19722160,
+    19722161,
+    19722162,
+    19722163,
+    19722168,
+    19722782,
+    19722783,
+    19722784,
+    19722785,
+    19722786,
+    19722787,
+    19722808,
+    19722809,
+    19722810,
+    19725038,
+    19725039,
+    19725040,
+    19725041,
+    19725042,
+    19725043,
+    19725044,
+    19725045,
+    19726050,
+    19726051,
+    19726052,
+    19726053,
+    19726054,
+    19726055,
+    19726056,
+    19726057,
+    19726058,
+    19729071,
+    19729072,
+    19729073,
+    19729074,
+    19729075,
+    19729076,
+    19729077,
+    19729078,
+    19729079,
+    19729080,
+    19729081,
+    19729082,
+    19729100,
+    19729106,
+    19729257,
+    19729258,
+    19729259,
+    19729260,
+    19729261,
+    19729262,
+    19732673,
+    19732674,
+    19732675,
+    19732676,
+    19732677,
+    19732678,
+    19732679,
+    19732680,
+    19732681,
+    19732682,
+    19732684,
+    19732685,
+    19732687,
+    19732688,
+    19732689,
+    19732690,
+    19732691,
+    19732692,
+    19732693,
+    19735162,
+    19735163,
+    19735164,
+    19735165,
+    19735166,
+    19735167,
+    19735168,
+    19735169,
+    19735170,
+    19735450,
+    19735451,
+    19735452,
+    19735453,
+    19735454,
+    19735455,
+    19735456,
+    19735457,
+    19735458,
+    19736795,
+    19736796,
+    19736797,
+    19736798,
+    19736799,
+    19736800,
+    19736801,
+    19736802,
+    19736803,
+    19736805,
+    19736807,
+    19736810,
+    19745045,
+    19745046,
+    19745047,
+    19745048,
+    19745049,
+    19745050,
+    19745051,
+    19745052,
+    19745053,
+    19745054,
+    19745055,
+    19745056,
+    19745057,
+    19745058,
+    19745059,
+    19745060,
+    19745061,
+    19745062,
+    19745063,
+    19745064,
+    19745065,
+    19745066,
+    19745067,
+    19745068,
+    19745069,
+    19745070,
+    19745071,
+    19745072,
+    19745073,
+    19745074,
+    19745075,
+    19745076,
+    19745077,
+    19745085,
+    19746601,
+    19746602,
+    19746603,
+    19746604,
+    19746605,
+    19746606,
+    19746607,
+    19746608,
+    19746609,
+    19746618,
+    19763865,
+    19763866,
+    19763867,
+    19763868,
+    19763869,
+    19763870,
+    19763871,
+    19768869,
+    19768870,
+    19768871,
+    19768872,
+    19768873,
+    19768874,
+    19768875,
+    19768876,
+    19768877,
+    19768878
+  ],
+  "fixture_set_canonicalization": "UTF-8 compact JSON array of ascending integer fixture IDs",
+  "fixture_set_sha256": "bfe8aa29e8c065a06e3d4abdae67f3bba10ddd5d9b2fc3c294c3508eca1f0fc0",
+  "by_league": [
+    {
+      "league_id": 8,
+      "eligible_count": 11
+    },
+    {
+      "league_id": 9,
+      "eligible_count": 14
+    },
+    {
+      "league_id": 72,
+      "eligible_count": 10
+    },
+    {
+      "league_id": 82,
+      "eligible_count": 9
+    },
+    {
+      "league_id": 85,
+      "eligible_count": 9
+    },
+    {
+      "league_id": 181,
+      "eligible_count": 6
+    },
+    {
+      "league_id": 208,
+      "eligible_count": 9
+    },
+    {
+      "league_id": 244,
+      "eligible_count": 6
+    },
+    {
+      "league_id": 262,
+      "eligible_count": 8
+    },
+    {
+      "league_id": 271,
+      "eligible_count": 7
+    },
+    {
+      "league_id": 301,
+      "eligible_count": 9
+    },
+    {
+      "league_id": 304,
+      "eligible_count": 10
+    },
+    {
+      "league_id": 325,
+      "eligible_count": 7
+    },
+    {
+      "league_id": 384,
+      "eligible_count": 13
+    },
+    {
+      "league_id": 387,
+      "eligible_count": 10
+    },
+    {
+      "league_id": 444,
+      "eligible_count": 9
+    },
+    {
+      "league_id": 453,
+      "eligible_count": 10
+    },
+    {
+      "league_id": 462,
+      "eligible_count": 12
+    },
+    {
+      "league_id": 501,
+      "eligible_count": 9
+    },
+    {
+      "league_id": 564,
+      "eligible_count": 19
+    },
+    {
+      "league_id": 567,
+      "eligible_count": 34
+    },
+    {
+      "league_id": 573,
+      "eligible_count": 11
+    },
+    {
+      "league_id": 591,
+      "eligible_count": 8
+    },
+    {
+      "league_id": 600,
+      "eligible_count": 10
+    },
+    {
+      "league_id": 636,
+      "eligible_count": 35
+    },
+    {
+      "league_id": 648,
+      "eligible_count": 13
+    },
+    {
+      "league_id": 743,
+      "eligible_count": 22
+    },
+    {
+      "league_id": 779,
+      "eligible_count": 36
+    },
+    {
+      "league_id": 968,
+      "eligible_count": 10
+    }
+  ],
+  "by_date": [
+    {
+      "kickoff_date": "2026-09-13",
+      "eligible_count": 5
+    },
+    {
+      "kickoff_date": "2026-09-14",
+      "eligible_count": 24
+    },
+    {
+      "kickoff_date": "2026-09-15",
+      "eligible_count": 12
+    },
+    {
+      "kickoff_date": "2026-09-16",
+      "eligible_count": 7
+    },
+    {
+      "kickoff_date": "2026-09-17",
+      "eligible_count": 2
+    },
+    {
+      "kickoff_date": "2026-09-18",
+      "eligible_count": 27
+    },
+    {
+      "kickoff_date": "2026-09-19",
+      "eligible_count": 117
+    },
+    {
+      "kickoff_date": "2026-09-20",
+      "eligible_count": 112
+    },
+    {
+      "kickoff_date": "2026-09-21",
+      "eligible_count": 6
+    },
+    {
+      "kickoff_date": "2026-09-22",
+      "eligible_count": 1
+    },
+    {
+      "kickoff_date": "2026-09-24",
+      "eligible_count": 1
+    },
+    {
+      "kickoff_date": "2026-09-25",
+      "eligible_count": 1
+    },
+    {
+      "kickoff_date": "2026-09-26",
+      "eligible_count": 12
+    },
+    {
+      "kickoff_date": "2026-09-27",
+      "eligible_count": 18
+    },
+    {
+      "kickoff_date": "2026-09-28",
+      "eligible_count": 3
+    },
+    {
+      "kickoff_date": "2026-09-30",
+      "eligible_count": 1
+    },
+    {
+      "kickoff_date": "2026-10-02",
+      "eligible_count": 3
+    },
+    {
+      "kickoff_date": "2026-10-03",
+      "eligible_count": 8
+    },
+    {
+      "kickoff_date": "2026-10-04",
+      "eligible_count": 9
+    },
+    {
+      "kickoff_date": "2026-10-05",
+      "eligible_count": 5
+    },
+    {
+      "kickoff_date": "2026-10-06",
+      "eligible_count": 1
+    },
+    {
+      "kickoff_date": "2026-10-07",
+      "eligible_count": 1
+    }
+  ],
+  "coverage": "PASS",
+  "ready_for_scoring": true,
+  "evidence": {
+    "blinded_preflight_query": {
+      "path": "runtime/compare-v2-producer/certification/wave2_holdout_coverage_cleanup_preflight.sql",
+      "sha256": "c00f042cf5bd1265acf04cacbb9d986bfe7619df33e9f0cf58142de08afd8a2f"
+    },
+    "frozen_protocol": {
+      "path": "runtime/compare-v2-producer/certification/wave2_holdout_protocol_v1.json"
+    },
+    "pre_holdout_gate_evidence": {
+      "path": "runtime/compare-v2-producer/certification/wave2_holdout_gate_evidence_v1.json"
+    }
+  }
+}

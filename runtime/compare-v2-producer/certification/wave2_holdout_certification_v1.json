@@ -1,0 +1,173 @@
+{
+  "artifact_type": "compare_v2_wave2_blind_holdout_certification",
+  "artifact_version": "v1",
+  "calibration_performed": false,
+  "exclusions_after_freeze": 0,
+  "fixture_set_sha256": "bfe8aa29e8c065a06e3d4abdae67f3bba10ddd5d9b2fc3c294c3508eca1f0fc0",
+  "freeze_verification": {
+    "fixture_set": "PASS",
+    "gates": "PASS",
+    "package_hashes": "PASS",
+    "protocol": "PASS",
+    "training_dataset_hashes": "PASS"
+  },
+  "holdout_scored": true,
+  "line_rule": "max(0.5, floor(expected_home + expected_away) + 0.5)",
+  "markets": {
+    "corners": {
+      "failed_gates": [
+        "ece_fixed_pre_holdout_deciles_max"
+      ],
+      "limits": {
+        "absolute_calibration_gap_max": 0.02329374283744101,
+        "binary_log_loss_max": 0.6913432010360396,
+        "brier_max": 0.24909857070368865,
+        "dynamic_line_max": 13.5,
+        "dynamic_line_min": 8.5,
+        "ece_fixed_pre_holdout_deciles_max": 0.035683857345763535
+      },
+      "metrics": {
+        "absolute_calibration_gap": 0.0014075047438232846,
+        "binary_log_loss": 0.6905904517620836,
+        "brier": 0.24872533343017253,
+        "dynamic_line_max": 11.5,
+        "dynamic_line_min": 8.5,
+        "ece_fixed_pre_holdout_deciles": 0.07178086975932504
+      },
+      "n": 376,
+      "result": "FAIL"
+    },
+    "fouls": {
+      "failed_gates": [],
+      "limits": {
+        "absolute_calibration_gap_max": 0.04654694672856802,
+        "binary_log_loss_max": 0.6947775659005077,
+        "brier_max": 0.2508125980559437,
+        "dynamic_line_max": 40.5,
+        "dynamic_line_min": 17.5,
+        "ece_fixed_pre_holdout_deciles_max": 0.05018676878200918
+      },
+      "metrics": {
+        "absolute_calibration_gap": 0.009589606629071323,
+        "binary_log_loss": 0.6902472097674679,
+        "brier": 0.24855133739187066,
+        "dynamic_line_max": 32.5,
+        "dynamic_line_min": 19.5,
+        "ece_fixed_pre_holdout_deciles": 0.04714871732643935
+      },
+      "n": 376,
+      "result": "PASS"
+    },
+    "offsides": {
+      "failed_gates": [
+        "ece_fixed_pre_holdout_deciles_max"
+      ],
+      "limits": {
+        "absolute_calibration_gap_max": 0.028441745030281296,
+        "binary_log_loss_max": 0.6849945367161064,
+        "brier_max": 0.2459609848110837,
+        "dynamic_line_max": 9.5,
+        "dynamic_line_min": 1.5,
+        "ece_fixed_pre_holdout_deciles_max": 0.029185504926352957
+      },
+      "metrics": {
+        "absolute_calibration_gap": 0.027406970724929258,
+        "binary_log_loss": 0.6761460683114776,
+        "brier": 0.24155841834623337,
+        "dynamic_line_max": 5.5,
+        "dynamic_line_min": 2.5,
+        "ece_fixed_pre_holdout_deciles": 0.08086530284022915
+      },
+      "n": 376,
+      "result": "FAIL"
+    },
+    "saves": {
+      "failed_gates": [
+        "absolute_calibration_gap_max",
+        "ece_fixed_pre_holdout_deciles_max"
+      ],
+      "limits": {
+        "absolute_calibration_gap_max": 0.04142853616526815,
+        "binary_log_loss_max": 0.6950684140644232,
+        "brier_max": 0.2509398992475513,
+        "dynamic_line_max": 9.5,
+        "dynamic_line_min": 4.5,
+        "ece_fixed_pre_holdout_deciles_max": 0.04208702169750832
+      },
+      "metrics": {
+        "absolute_calibration_gap": 0.064339362503186,
+        "binary_log_loss": 0.6895686467568412,
+        "brier": 0.2482109028088169,
+        "dynamic_line_max": 7.5,
+        "dynamic_line_min": 5.5,
+        "ece_fixed_pre_holdout_deciles": 0.0734891306109611
+      },
+      "n": 376,
+      "result": "FAIL"
+    },
+    "shots": {
+      "failed_gates": [
+        "brier_max",
+        "binary_log_loss_max",
+        "absolute_calibration_gap_max",
+        "ece_fixed_pre_holdout_deciles_max"
+      ],
+      "limits": {
+        "absolute_calibration_gap_max": 0.08081582909488683,
+        "binary_log_loss_max": 0.6992463920829705,
+        "brier_max": 0.25304333582152205,
+        "dynamic_line_max": 39.5,
+        "dynamic_line_min": 15.5,
+        "ece_fixed_pre_holdout_deciles_max": 0.08081582909488683
+      },
+      "metrics": {
+        "absolute_calibration_gap": 0.11345064361550755,
+        "binary_log_loss": 0.7034810961590143,
+        "brier": 0.2551556262955409,
+        "dynamic_line_max": 31.5,
+        "dynamic_line_min": 22.5,
+        "ece_fixed_pre_holdout_deciles": 0.11708295370580447
+      },
+      "n": 376,
+      "result": "FAIL"
+    },
+    "shots_on_target": {
+      "failed_gates": [
+        "brier_max",
+        "binary_log_loss_max",
+        "absolute_calibration_gap_max",
+        "ece_fixed_pre_holdout_deciles_max"
+      ],
+      "limits": {
+        "absolute_calibration_gap_max": 0.04471680460587946,
+        "binary_log_loss_max": 0.6937213206547511,
+        "brier_max": 0.2502782735552566,
+        "dynamic_line_max": 14.5,
+        "dynamic_line_min": 6.5,
+        "ece_fixed_pre_holdout_deciles_max": 0.04571650186885268
+      },
+      "metrics": {
+        "absolute_calibration_gap": 0.08399944115548741,
+        "binary_log_loss": 0.6981097869978156,
+        "brier": 0.2524452669730962,
+        "dynamic_line_max": 11.5,
+        "dynamic_line_min": 7.5,
+        "ece_fixed_pre_holdout_deciles": 0.08750819927685095
+      },
+      "n": 376,
+      "result": "FAIL"
+    }
+  },
+  "n": 376,
+  "protocol": {
+    "gate_source": "PRE_HOLDOUT",
+    "path": "runtime/compare-v2-producer/certification/wave2_holdout_protocol_v1.json",
+    "sha256": "828f3e4d6c60e17e0378deb2a755cbb415483b42b806b1192e4ea1b6389d1447"
+  },
+  "ready_to_productionize": false,
+  "result": "FAIL",
+  "scored_at": "2026-10-08T15:42:31.985563+00:00",
+  "scoring_input_source_revision_set_sha256": "3f68fafc2023e8a1745147e8afe5f6c09031227d882b495e5ffb56e9f4c012e0",
+  "threshold_or_line_changes": false,
+  "tuning_performed": false
+}

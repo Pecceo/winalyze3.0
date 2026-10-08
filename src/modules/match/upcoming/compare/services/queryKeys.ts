@@ -25,3 +25,6 @@ export const compareHalfTimeCalibrationKey = (p: Omit<CompareStatsKeyParams, 'fi
     p.homeTeamId,
     p.awayTeamId,
   ] as const;
+
+export const compareV2FoulsKey = (fixtureId: string) =>
+  ['match', 'prematch', 'compare', 'v2', 'fouls', fixtureId] as const;

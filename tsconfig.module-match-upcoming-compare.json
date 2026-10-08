@@ -13,6 +13,7 @@
     "src/core/analytics/**/*",
     "src/core/flags/**/*",
     "src/core/i18n/**/*",
-    "src/shared/**/*"
+    "src/shared/**/*",
+    "src/types/assets.d.ts"
   ]
 }

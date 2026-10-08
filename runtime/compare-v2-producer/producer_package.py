@@ -9,8 +9,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 REPOSITORY_ROOT = ROOT.parents[1]
 MANIFEST = ROOT / "producer_release_manifest.json"
-PRODUCER_RELEASE_ID = "compare_v2_producer_1_1_1"
-PACKAGE_MANIFEST_SHA256 = "69ac9bae99c7381c3f5b36e9de561d80f146c41d391fed61d76d152d7d8180a3"
+PRODUCER_RELEASE_ID = "compare_v2_producer_1_2_0"
+PACKAGE_MANIFEST_SHA256 = "568c4549949eb062207d18644ac5a5f958f6346bacdcb721d1c9240ef21884b0"
 
 
 def _sha(path: Path) -> str:

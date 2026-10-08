@@ -1,0 +1,87 @@
+{
+  "artifact_type": "compare_v2_wave2_holdout_certification_manifest",
+  "artifact_version": "v1",
+  "status": "GATES_FROZEN_HOLDOUT_UNSCORED",
+  "base_commit": "430c22db6d456f5becd7a08c3afe690c9a1c35b3",
+  "branch": "codex/compare-v2-wave2-holdout-protocol",
+  "deployment_manifest": {
+    "path": "runtime/compare-v2-shadow/research/compare_v2/phase_7_2_artifacts/deployment_manifest.json",
+    "sha256": "b64af12f2766a012ae097b4ae057b18ff4d5f8a86441c09afac83728cf571b93",
+    "internal_hash": "4e4279a14253685645c37f014ca33f5852c1e525084f4b80ebb3376661795593",
+    "freeze_boundary": "2026-09-08"
+  },
+  "frozen_line_contract": {
+    "rule": "max(0.5, floor(expected_home + expected_away) + 0.5)",
+    "registry_sha256": "9f59df3f6c2ee876332704dec1369ccc1441c966e307da87fc97851661c4ebe4"
+  },
+  "holdout": {
+    "start_inclusive": "2026-09-09T00:00:00+00:00",
+    "eligibility": "availability-certified completed FT fixtures strictly after 2026-09-08",
+    "required_availability_certification_basis": "live_system_observation",
+    "required_ingestion_mode": "LIVE",
+    "required_source_quality_state": "certified",
+    "excluded_league_ids": [27, 390, 486, 609],
+    "scored": false,
+    "outcomes_inspected_for_gate_definition": false
+  },
+  "gate_source": "PRE_HOLDOUT",
+  "gate_definition": {
+    "selected_model": "team_negative_binomial",
+    "temporal_folds_required": 5,
+    "market_pass_rule": "PASS only when every metric is no worse than that market's worst pre-holdout temporal OOF fold and every produced dynamic line remains within that market's pre-holdout OOF line support",
+    "wave_pass_rule": "all six market gates PASS",
+    "metrics": ["brier", "binary_log_loss", "absolute_calibration_gap", "ece_fixed_pre_holdout_deciles"],
+    "coverage_precondition": "all completed fixtures have a certified statistics revision or an evidence-backed exclusion is frozen before scoring",
+    "post_unblind_prohibitions": ["retraining", "tuning", "calibration", "line changes"]
+  },
+  "markets": {
+    "shots": {
+      "family": "SHOTS_FT",
+      "deployment_package_id": "shots_ft_nb_deployment_v1",
+      "package_sha256": "98812328a1f45d2e016c71cbdcbf79f8711fec8538a11af8a6947d0d6d1fee1d",
+      "oof_rows": 17090,
+      "pass_limits": {"brier_max": 0.25304333582152205, "binary_log_loss_max": 0.6992463920829705, "absolute_calibration_gap_max": 0.08081582909488683, "ece_fixed_pre_holdout_deciles_max": 0.08081582909488683, "dynamic_line_min": 15.5, "dynamic_line_max": 39.5}
+    },
+    "shots_on_target": {
+      "family": "SOT_FT",
+      "deployment_package_id": "sot_ft_nb_deployment_v1",
+      "package_sha256": "b7788b3e46e4ed58960dfa1ce9e20872eba55e89e4ac88dbd2dbe2b9439bdb3c",
+      "oof_rows": 17050,
+      "pass_limits": {"brier_max": 0.2502782735552566, "binary_log_loss_max": 0.6937213206547511, "absolute_calibration_gap_max": 0.04471680460587946, "ece_fixed_pre_holdout_deciles_max": 0.04571650186885268, "dynamic_line_min": 6.5, "dynamic_line_max": 14.5}
+    },
+    "corners": {
+      "family": "CORNERS_FT",
+      "deployment_package_id": "corners_ft_nb_deployment_v1",
+      "package_sha256": "7d9b6ece690bc157e6ab9689154b8d4f2230087b0e2e8f7fb6c87ca2ac4bbcff",
+      "oof_rows": 17090,
+      "pass_limits": {"brier_max": 0.24909857070368865, "binary_log_loss_max": 0.6913432010360396, "absolute_calibration_gap_max": 0.02329374283744101, "ece_fixed_pre_holdout_deciles_max": 0.035683857345763535, "dynamic_line_min": 8.5, "dynamic_line_max": 13.5}
+    },
+    "fouls": {
+      "family": "FOULS_FT",
+      "deployment_package_id": "fouls_ft_nb_deployment_v1",
+      "package_sha256": "009a6fd9d3cc7f06777e18194a637f4554ccb09b4a16c9bdfaeb5d6f7faa1845",
+      "oof_rows": 17079,
+      "pass_limits": {"brier_max": 0.2508125980559437, "binary_log_loss_max": 0.6947775659005077, "absolute_calibration_gap_max": 0.04654694672856802, "ece_fixed_pre_holdout_deciles_max": 0.05018676878200918, "dynamic_line_min": 17.5, "dynamic_line_max": 40.5}
+    },
+    "saves": {
+      "family": "SAVES_FT",
+      "deployment_package_id": "saves_ft_nb_deployment_v1",
+      "package_sha256": "7579c19bee15f95baccf711ef11765c054113bf96b65b4a895a96068d6120744",
+      "oof_rows": 17113,
+      "pass_limits": {"brier_max": 0.2509398992475513, "binary_log_loss_max": 0.6950684140644232, "absolute_calibration_gap_max": 0.04142853616526815, "ece_fixed_pre_holdout_deciles_max": 0.04208702169750832, "dynamic_line_min": 4.5, "dynamic_line_max": 9.5}
+    },
+    "offsides": {
+      "family": "OFFSIDES_FT",
+      "deployment_package_id": "offsides_ft_nb_deployment_v1",
+      "package_sha256": "58746d552590c05dfd6b530fc8c5a83e6bb212d3bd13b513cc85af3683daade3",
+      "oof_rows": 17113,
+      "pass_limits": {"brier_max": 0.2459609848110837, "binary_log_loss_max": 0.6849945367161064, "absolute_calibration_gap_max": 0.028441745030281296, "ece_fixed_pre_holdout_deciles_max": 0.029185504926352957, "dynamic_line_min": 1.5, "dynamic_line_max": 9.5}
+    }
+  },
+  "evidence": {
+    "gate_derivation_utility": {"path": "runtime/compare-v2-producer/certification/derive_wave2_holdout_gates.py", "sha256": "89f9b232a5bbc7847d8dc3ca97b790941a7a453b507694ca4f7e10971272be23"},
+    "pre_holdout_gate_evidence": {"path": "runtime/compare-v2-producer/certification/wave2_holdout_gate_evidence_v1.json", "sha256": "646d600ad8ba4852162ef8ad1d44b21ac1240631007c9e12ef34e5fcfe97b39b"},
+    "blinded_preflight_query": {"path": "runtime/compare-v2-producer/certification/wave2_holdout_blinded_preflight.sql", "sha256": "62e9460f09a4ccf00b07b9e1f0aafe6d757d14e9687c1e820f8792af60222af3"},
+    "blinded_preflight_result": {"path": "runtime/compare-v2-producer/certification/wave2_holdout_preflight_2026-10-07.json", "sha256": "7396bedce750ef3bae2a21f3a8819201b691e7e4ff79cbc529ea6899a866d883"}
+  }
+}

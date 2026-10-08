@@ -175,7 +175,7 @@ class ProducerDatabase:
     def persist_emission(self, claim_attempt_id: str, output: Mapping[str, Any]) -> str:
         row = self._one(
             """
-            select compare_v2.producer_persist_emission_v2(
+            select compare_v2.producer_persist_emission_v3(
               %s::uuid,%s::jsonb,%s::jsonb,%s::jsonb,%s::text
             )
             """,

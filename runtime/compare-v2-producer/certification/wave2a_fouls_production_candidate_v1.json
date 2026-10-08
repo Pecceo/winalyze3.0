@@ -1,0 +1,104 @@
+{
+  "artifact_type": "compare_v2_wave2a_fouls_production_candidate",
+  "artifact_version": "v1",
+  "status": "PASS",
+  "producer_release_id": "compare_v2_producer_1_2_0",
+  "serving_release_key": "compare_v2_app_v3",
+  "serving_contract_version": "3.0.0",
+  "fouls": {
+    "selector_id": "fouls",
+    "family": "FOULS_FT",
+    "deployment_package_id": "fouls_ft_nb_deployment_v1",
+    "package_hash": "009a6fd9d3cc7f06777e18194a637f4554ccb09b4a16c9bdfaeb5d6f7faa1845",
+    "package_file_sha256": "4fb6fa24007d619e78972167ea8bbb15ce60245b2859cab63bd04d7857cd8dbc",
+    "line_contract_id": "fouls_ft_dynamic_half_line_v1",
+    "line_rule": "max(0.5, floor(expected_home + expected_away) + 0.5)"
+  },
+  "serving_allowlist": [
+    "fouls"
+  ],
+  "failed_markets": {
+    "selector_ids": [
+      "shotsTotal",
+      "shotsOnTarget",
+      "corners",
+      "saves",
+      "offsides"
+    ],
+    "rpc_aliases_rejected": [
+      "shots",
+      "shots_on_target",
+      "shotsTotal",
+      "shotsOnTarget",
+      "corners",
+      "saves",
+      "offsides"
+    ],
+    "exposed": false
+  },
+  "frozen_evidence": {
+    "holdout_certification_sha256": "692ff4460cdd75185f3b67b281452a0c5f49682bd001ed79a88a9360fc3a4224",
+    "post_holdout_split_sha256": "7de05535f99abe1d9f83214f5f6540c423bd6cbe916622e47f409e246993a2b9",
+    "serving_allowlist_sha256": "370089ec4ce054611923cd18cba984c0264e135c410231f27876c8236fd37974",
+    "producer_package_manifest_sha256": "568c4549949eb062207d18644ac5a5f958f6346bacdcb721d1c9240ef21884b0",
+    "producer_wave2a_sha256": "ef1a5558756d47bd37cc61dc780a73a2524980d54fb371a3d32364fdfd4a06d8",
+    "migration_sha256": "0724205c7a35e40a64f9cca2f350f6a823bef1c3bcf9d10c2768385e3ebcab9e"
+  },
+  "gates": {
+    "math": "PASS",
+    "producer": "PASS",
+    "persistence": "PASS",
+    "rpc": "PASS",
+    "acl": "PASS",
+    "frontend": "PASS",
+    "wave1_regression": "PASS"
+  },
+  "validation": {
+    "producer_unit_tests": {
+      "result": "PASS",
+      "tests": 18,
+      "skipped": 2,
+      "skip_reason": "Database lifecycle tests are opt-in and were executed separately."
+    },
+    "database_lifecycle_tests": {
+      "result": "PASS",
+      "tests": 2,
+      "environment": "local disposable PostgreSQL transaction rollbacks"
+    },
+    "database_lint": {
+      "result": "PASS",
+      "schemas": [
+        "compare_v2",
+        "public"
+      ],
+      "errors": 0
+    },
+    "holdout_protocol_regression_tests": {
+      "result": "PASS",
+      "tests": 12
+    },
+    "frontend_module_verify": {
+      "result": "PASS",
+      "test_suites": 18,
+      "tests": 68
+    },
+    "frontend_full_typecheck": "PASS",
+    "package_integrity": "PASS"
+  },
+  "wave1_regression_evidence": {
+    "v2_rpc_market_count": 16,
+    "v3_rpc_market_count": 17,
+    "v3_added_market": "fouls",
+    "classic_compare_ui_tests": "PASS"
+  },
+  "modeling_changes": {
+    "retraining": false,
+    "tuning": false,
+    "calibration": false,
+    "line_change": false
+  },
+  "production_changed": false,
+  "deployment_authorized": false,
+  "technically_ready_for_authorized_deploy": true,
+  "commit": null
+}

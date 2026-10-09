@@ -1,0 +1,4 @@
+-- Historical production migration marker.
+-- The resulting schema is consolidated in 20260822165712_production_schema_baseline.sql.
+-- Exact historical SQL: ../migrations_legacy/remote-production-history/20260713191636_referees_by_league_add_home_away_splits.sql
+-- Archived SQL SHA-256: e38a0b31014c2e126ae18671da4ae50b1faac34b88ccf9a97085eb6868e6042f

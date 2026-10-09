@@ -1,0 +1,4 @@
+-- Historical production migration marker.
+-- The resulting schema is consolidated in 20260822165712_production_schema_baseline.sql.
+-- Exact historical SQL: ../migrations_legacy/remote-production-history/20260704092952_prediction_ai_playable_v2_stake_kelly.sql
+-- Archived SQL SHA-256: 328c28af724c9a47085dd26b790b44eece9a666b4adcd5f44d5f03476b17cab9

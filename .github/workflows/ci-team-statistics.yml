@@ -23,4 +23,4 @@ jobs:
       - name: Lint (module)
         run: npx eslint "src/modules/team/statistics/**/*.{ts,tsx}" --max-warnings=0
       - name: Tests (module)
-        run: npx jest --ci --runInBand --testPathPattern=src/modules/team/statistics/tests
+        run: npx jest --ci --runInBand --testPathPattern=src/modules/team/statistics/__tests__

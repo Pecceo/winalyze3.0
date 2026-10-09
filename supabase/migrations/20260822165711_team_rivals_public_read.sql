@@ -1,0 +1,4 @@
+-- Historical production migration marker.
+-- The resulting schema is consolidated in 20260822165712_production_schema_baseline.sql.
+-- Exact historical SQL: ../migrations_legacy/remote-production-history/20260822165711_team_rivals_public_read.sql
+-- Archived SQL SHA-256: 39ff51719bc15571607183135dd7ca8ce077c603f51fe31996048dd64beeb20f

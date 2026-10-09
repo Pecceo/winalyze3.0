@@ -1,0 +1,4 @@
+-- Historical production migration marker.
+-- The resulting schema is consolidated in 20260822165712_production_schema_baseline.sql.
+-- Exact historical SQL: ../migrations_legacy/remote-production-history/20260706173923_ai_stats_v1_delete_stale_future_emissions.sql
+-- Archived SQL SHA-256: cdc8c2e375903d30958615aa4ff69037edaeaf036517d353e0e0e37f630c85bf

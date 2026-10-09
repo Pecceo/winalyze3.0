@@ -1,0 +1,4 @@
+-- Historical production migration marker.
+-- The resulting schema is consolidated in 20260822165712_production_schema_baseline.sql.
+-- Exact historical SQL: ../migrations_legacy/remote-production-history/20260629165557_ai_v2_kelly_stake_and_consensus_edge.sql
+-- Archived SQL SHA-256: 8299e6dbf8832a25c25ab66913ecc1f10238df830abb8293466866db05f3b5dc

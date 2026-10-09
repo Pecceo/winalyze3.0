@@ -1,5 +1,7 @@
 begin;
 
+set local role winai_function_owner;
+
 -- Preserve the producer claim contract while replacing the row-by-row
 -- certification predicate with one set-based snapshot per claim phase.
 -- availability_revision_is_certified remains authoritative elsewhere; this
@@ -166,5 +168,7 @@ end $$;
 
 comment on function compare_v2.producer_claim_next(uuid) is
   'Claims the next prospective Compare V2 fixture with set-based PIT certification lookup; claim ordering, source selection, retry, idempotency, and ACL contracts are unchanged.';
+
+reset role;
 
 commit;

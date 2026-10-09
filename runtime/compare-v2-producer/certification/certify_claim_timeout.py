@@ -20,6 +20,8 @@ MIGRATION = (
     / "20261008210741_compare_v2_claim_selection_set_based_certification.sql"
 )
 DSN = os.environ.get("COMPARE_V2_CLAIM_CERT_DSN")
+EXECUTOR_DSN = os.environ.get("COMPARE_V2_CLAIM_CERT_EXECUTOR_DSN")
+RUNNER_DSN = os.environ.get("COMPARE_V2_CLAIM_CERT_RUNNER_DSN")
 
 
 LEGACY_EXPECTED_SQL = """
@@ -144,11 +146,16 @@ def timed_fetchone(connection: psycopg.Connection, query: str, params: dict) -> 
 
 
 def main() -> None:
-    if not DSN:
-        raise SystemExit("COMPARE_V2_CLAIM_CERT_DSN is required")
+    if not DSN or not EXECUTOR_DSN or not RUNNER_DSN:
+        raise SystemExit(
+            "COMPARE_V2_CLAIM_CERT_DSN and "
+            "COMPARE_V2_CLAIM_CERT_EXECUTOR_DSN and "
+            "COMPARE_V2_CLAIM_CERT_RUNNER_DSN are required"
+        )
 
     connection = psycopg.connect(DSN, autocommit=True)
     try:
+        connection.execute("set role winai_function_owner")
         connection.execute(BOOTSTRAP.read_text(encoding="utf-8"))
         cutoff = connection.execute(
             "select cutoff_at from compare_v2.certification_parameters"
@@ -163,7 +170,30 @@ def main() -> None:
         if legacy != set_based:
             raise AssertionError("set-based PIT selection differs from the legacy contract")
 
-        connection.execute(MIGRATION.read_text(encoding="utf-8"))
+        with psycopg.connect(EXECUTOR_DSN, autocommit=True) as migration_connection:
+            migration_executor = migration_connection.execute(
+                """
+                select current_user,session_user,r.rolsuper,r.rolcreaterole,r.rolinherit,
+                       pg_has_role(current_user,'winai_function_owner','SET'),
+                       pg_has_role(current_user,'winai_function_owner','USAGE')
+                from pg_roles r where r.rolname=current_user
+                """
+            ).fetchone()
+            expected_executor = (
+                "postgres",
+                "postgres",
+                False,
+                True,
+                True,
+                True,
+                False,
+            )
+            if migration_executor != expected_executor:
+                raise AssertionError(
+                    "disposable migration role does not match production: "
+                    f"{migration_executor} != {expected_executor}"
+                )
+            migration_connection.execute(MIGRATION.read_text(encoding="utf-8"))
         function_evidence = connection.execute(
             """
             select pg_get_userbyid(p.proowner),p.prosecdef,p.proconfig,
@@ -199,29 +229,28 @@ def main() -> None:
 
         claims: list[dict] = []
         claim_timings: list[float] = []
-        for release_id in (
-            "compare_v2_producer_1_1_1",
-            "compare_v2_producer_1_2_0",
-        ):
-            batch_id = connection.execute(
-                """
-                insert into compare_v2.producer_batches(
-                  producer_release_id,cutoff_at,lease_expires_at,max_claims,state
-                ) values (%s,%s,clock_timestamp()+interval '13 minutes',20,'OPEN')
-                returning batch_id
-                """,
-                (release_id, cutoff),
-            ).fetchone()[0]
-            connection.execute("set statement_timeout='10s'")
-            connection.execute("set role compare_v2_producer_runner_login")
-            started = time.perf_counter()
-            claim = connection.execute(
-                "select compare_v2.producer_claim_next(%s::uuid)", (batch_id,)
-            ).fetchone()[0]
-            claim_timings.append((time.perf_counter() - started) * 1000)
-            connection.execute("reset role")
-            connection.execute("reset statement_timeout")
-            claims.append(claim)
+        with psycopg.connect(RUNNER_DSN, autocommit=True) as runner_connection:
+            for release_id in (
+                "compare_v2_producer_1_1_1",
+                "compare_v2_producer_1_2_0",
+            ):
+                batch_id = connection.execute(
+                    """
+                    insert into compare_v2.producer_batches(
+                      producer_release_id,cutoff_at,lease_expires_at,max_claims,state
+                    ) values (%s,%s,clock_timestamp()+interval '13 minutes',20,'OPEN')
+                    returning batch_id
+                    """,
+                    (release_id, cutoff),
+                ).fetchone()[0]
+                runner_connection.execute("set statement_timeout='10s'")
+                started = time.perf_counter()
+                claim = runner_connection.execute(
+                    "select compare_v2.producer_claim_next(%s::uuid)", (batch_id,)
+                ).fetchone()[0]
+                claim_timings.append((time.perf_counter() - started) * 1000)
+                runner_connection.execute("reset statement_timeout")
+                claims.append(claim)
 
         if any(claim["fixture_id"] != legacy[0] for claim in claims):
             raise AssertionError("Wave 1/Wave 2A claim ordering differs from legacy")

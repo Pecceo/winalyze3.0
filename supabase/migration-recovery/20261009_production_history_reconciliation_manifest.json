@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "prepared_at_utc": "2026-10-09T09:38:13Z",
   "production_project_ref": "qxzlnjjzvljtdyewyjhb",
   "origin_master": "4af3dcade0c7cb69051854c73e073b2fc4051c51",
@@ -20,18 +20,14 @@
     "missing": 0,
     "conflicts": 0,
     "active_files": 162,
-    "pending": [
-      "20261008210741_compare_v2_claim_selection_set_based_certification.sql"
-    ]
+    "pending": ["20261008210741_compare_v2_claim_selection_set_based_certification.sql"]
   },
   "cli_dry_run": {
     "tool": "Supabase CLI 2.113.0",
     "default_result": "BLOCKED_AS_EXPECTED_OUT_OF_ORDER",
     "default_error_code": "LegacyDbPushMissingRemoteError",
     "include_all_result": "PASS",
-    "planned_migrations": [
-      "20261008210741_compare_v2_claim_selection_set_based_certification.sql"
-    ],
+    "planned_migrations": ["20261008210741_compare_v2_claim_selection_set_based_certification.sql"],
     "sql_executed": false
   },
   "recovered_from_production_ledger": [
@@ -42,9 +38,7 @@
       "source": "production supabase_migrations.schema_migrations.statements",
       "original_git_file_verified": false,
       "statement_count": 1,
-      "statement_sha256": [
-        "287e071391f2a6d72ce3b5ac787f51e553c8b99df4e18fc5eedb7821639dcf01"
-      ],
+      "statement_sha256": ["287e071391f2a6d72ce3b5ac787f51e553c8b99df4e18fc5eedb7821639dcf01"],
       "reconstruction": "UTF-8 statement elements in ordinal order; missing terminal semicolons added; elements separated by two LF bytes",
       "file_sha256": "052995ba8210c6b2b778f8f2af38b2719c3e91ebe240181babdbe92489a5efc4",
       "file_bytes": 9437
@@ -56,9 +50,7 @@
       "source": "production supabase_migrations.schema_migrations.statements",
       "original_git_file_verified": false,
       "statement_count": 1,
-      "statement_sha256": [
-        "74705eb5f8860380126e4bf87a19f24d2b3b1c07c9e1bcfdef56be8d610de978"
-      ],
+      "statement_sha256": ["74705eb5f8860380126e4bf87a19f24d2b3b1c07c9e1bcfdef56be8d610de978"],
       "reconstruction": "UTF-8 statement elements in ordinal order; missing terminal semicolons added; elements separated by two LF bytes",
       "file_sha256": "b8f94978385fc3a5f64906d6b13083ef6fe71a0fa9d63ee5afa7f014c1cbdda6",
       "file_bytes": 328
@@ -165,9 +157,7 @@
       "source": "production supabase_migrations.schema_migrations.statements",
       "original_git_file_verified": false,
       "statement_count": 1,
-      "statement_sha256": [
-        "cdd039d90177c2e22dc741a256752fd055f2f14b517dab1a689cb5ebc3258c85"
-      ],
+      "statement_sha256": ["cdd039d90177c2e22dc741a256752fd055f2f14b517dab1a689cb5ebc3258c85"],
       "reconstruction": "UTF-8 statement elements in ordinal order; missing terminal semicolons added; elements separated by two LF bytes",
       "file_sha256": "cdd039d90177c2e22dc741a256752fd055f2f14b517dab1a689cb5ebc3258c85",
       "file_bytes": 3950
@@ -179,9 +169,7 @@
       "source": "production supabase_migrations.schema_migrations.statements",
       "original_git_file_verified": false,
       "statement_count": 1,
-      "statement_sha256": [
-        "14d9c88b95aef386236bbb25f6300d37eb1b09d552199fb303df0757b4aebdea"
-      ],
+      "statement_sha256": ["14d9c88b95aef386236bbb25f6300d37eb1b09d552199fb303df0757b4aebdea"],
       "reconstruction": "UTF-8 statement elements in ordinal order; missing terminal semicolons added; elements separated by two LF bytes",
       "file_sha256": "14d9c88b95aef386236bbb25f6300d37eb1b09d552199fb303df0757b4aebdea",
       "file_bytes": 7242
@@ -193,9 +181,7 @@
       "source": "production supabase_migrations.schema_migrations.statements",
       "original_git_file_verified": false,
       "statement_count": 1,
-      "statement_sha256": [
-        "ec6799691fd6c4bc5eb871bc2a0f59af4e21d2ab0da3dcefd4c15c11ae5a31b2"
-      ],
+      "statement_sha256": ["ec6799691fd6c4bc5eb871bc2a0f59af4e21d2ab0da3dcefd4c15c11ae5a31b2"],
       "reconstruction": "UTF-8 statement elements in ordinal order; missing terminal semicolons added; elements separated by two LF bytes",
       "file_sha256": "ec6799691fd6c4bc5eb871bc2a0f59af4e21d2ab0da3dcefd4c15c11ae5a31b2",
       "file_bytes": 916
@@ -207,9 +193,7 @@
       "source": "production supabase_migrations.schema_migrations.statements",
       "original_git_file_verified": false,
       "statement_count": 1,
-      "statement_sha256": [
-        "6857a771204791554ced820f99b96009113b9e3bf1c58892197fcf7422a4c95e"
-      ],
+      "statement_sha256": ["6857a771204791554ced820f99b96009113b9e3bf1c58892197fcf7422a4c95e"],
       "reconstruction": "UTF-8 statement elements in ordinal order; missing terminal semicolons added; elements separated by two LF bytes",
       "file_sha256": "6857a771204791554ced820f99b96009113b9e3bf1c58892197fcf7422a4c95e",
       "file_bytes": 2155
@@ -221,9 +205,7 @@
       "source": "production supabase_migrations.schema_migrations.statements",
       "original_git_file_verified": false,
       "statement_count": 1,
-      "statement_sha256": [
-        "edc663cab782de2bdf404e1853bc7893587f3d1fc13b2560a859dddc62a20def"
-      ],
+      "statement_sha256": ["edc663cab782de2bdf404e1853bc7893587f3d1fc13b2560a859dddc62a20def"],
       "reconstruction": "UTF-8 statement elements in ordinal order; missing terminal semicolons added; elements separated by two LF bytes",
       "file_sha256": "edc663cab782de2bdf404e1853bc7893587f3d1fc13b2560a859dddc62a20def",
       "file_bytes": 2551
@@ -235,9 +217,7 @@
       "source": "production supabase_migrations.schema_migrations.statements",
       "original_git_file_verified": false,
       "statement_count": 1,
-      "statement_sha256": [
-        "cfc6427d307d446ffe011217bc358ef2bbfd1be10bdf8cb4ab0c8c1a507f29b3"
-      ],
+      "statement_sha256": ["cfc6427d307d446ffe011217bc358ef2bbfd1be10bdf8cb4ab0c8c1a507f29b3"],
       "reconstruction": "UTF-8 statement elements in ordinal order; missing terminal semicolons added; elements separated by two LF bytes",
       "file_sha256": "cfc6427d307d446ffe011217bc358ef2bbfd1be10bdf8cb4ab0c8c1a507f29b3",
       "file_bytes": 1398
@@ -249,9 +229,7 @@
       "source": "production supabase_migrations.schema_migrations.statements",
       "original_git_file_verified": false,
       "statement_count": 1,
-      "statement_sha256": [
-        "007db8a1cc0accc26fb8a588155d986e49b3645df11ce6a80ad9c3b1f36475ae"
-      ],
+      "statement_sha256": ["007db8a1cc0accc26fb8a588155d986e49b3645df11ce6a80ad9c3b1f36475ae"],
       "reconstruction": "UTF-8 statement elements in ordinal order; missing terminal semicolons added; elements separated by two LF bytes",
       "file_sha256": "007db8a1cc0accc26fb8a588155d986e49b3645df11ce6a80ad9c3b1f36475ae",
       "file_bytes": 2076
@@ -263,9 +241,7 @@
       "source": "production supabase_migrations.schema_migrations.statements",
       "original_git_file_verified": false,
       "statement_count": 1,
-      "statement_sha256": [
-        "4e09bb57b4768b6c1140df518c418d39efb3360c3aea65e7f37b10cdf1d1b541"
-      ],
+      "statement_sha256": ["4e09bb57b4768b6c1140df518c418d39efb3360c3aea65e7f37b10cdf1d1b541"],
       "reconstruction": "UTF-8 statement elements in ordinal order; missing terminal semicolons added; elements separated by two LF bytes",
       "file_sha256": "4e09bb57b4768b6c1140df518c418d39efb3360c3aea65e7f37b10cdf1d1b541",
       "file_bytes": 556
@@ -277,9 +253,7 @@
       "source": "production supabase_migrations.schema_migrations.statements",
       "original_git_file_verified": false,
       "statement_count": 1,
-      "statement_sha256": [
-        "e252e200c1ac109539ec4c40a8eda6706401b76575872a5276dd0ea5aa4e43ec"
-      ],
+      "statement_sha256": ["e252e200c1ac109539ec4c40a8eda6706401b76575872a5276dd0ea5aa4e43ec"],
       "reconstruction": "UTF-8 statement elements in ordinal order; missing terminal semicolons added; elements separated by two LF bytes",
       "file_sha256": "8f9a115efcbd8247f97009641e3577a03a4377641084b81d5a6d96934bf90885",
       "file_bytes": 243
@@ -291,9 +265,7 @@
       "source": "production supabase_migrations.schema_migrations.statements",
       "original_git_file_verified": false,
       "statement_count": 1,
-      "statement_sha256": [
-        "e7f01d15688c0f409f3217c234bc78e506329fbb0ba2594f69eaa867b9a3e188"
-      ],
+      "statement_sha256": ["e7f01d15688c0f409f3217c234bc78e506329fbb0ba2594f69eaa867b9a3e188"],
       "reconstruction": "UTF-8 statement elements in ordinal order; missing terminal semicolons added; elements separated by two LF bytes",
       "file_sha256": "e7f01d15688c0f409f3217c234bc78e506329fbb0ba2594f69eaa867b9a3e188",
       "file_bytes": 462
@@ -305,174 +277,215 @@
     "files": [
       {
         "filename": "20240322000001_create_team_formations_table.sql",
-        "sha256": "58116cb15c1a447b57cc56c4334ae772a10dbbf80e20476e14d7e32ad79342d2"
+        "sha256": "e266dcf6d7cd6a9fd7997cc522ce59a75b31f5f03dde4446e98d452c78d676da",
+        "pre_merge_checkout_sha256": "58116cb15c1a447b57cc56c4334ae772a10dbbf80e20476e14d7e32ad79342d2"
       },
       {
         "filename": "20250103000001_create_profiles_table.sql",
-        "sha256": "5b9853bec0ff5a0be18ae5ea806243ad8f4495413123fad309bef2ca896344c1"
+        "sha256": "30eea1ec3406f5a60ba3ec901fdc46d23b9456140eeb6c0017aa3438501339b0",
+        "pre_merge_checkout_sha256": "5b9853bec0ff5a0be18ae5ea806243ad8f4495413123fad309bef2ca896344c1"
       },
       {
         "filename": "20250103000002_fix_profiles_table.sql",
-        "sha256": "5b9853bec0ff5a0be18ae5ea806243ad8f4495413123fad309bef2ca896344c1"
+        "sha256": "30eea1ec3406f5a60ba3ec901fdc46d23b9456140eeb6c0017aa3438501339b0",
+        "pre_merge_checkout_sha256": "5b9853bec0ff5a0be18ae5ea806243ad8f4495413123fad309bef2ca896344c1"
       },
       {
         "filename": "20250103000003_remove_profiles_table.sql",
-        "sha256": "5b9853bec0ff5a0be18ae5ea806243ad8f4495413123fad309bef2ca896344c1"
+        "sha256": "30eea1ec3406f5a60ba3ec901fdc46d23b9456140eeb6c0017aa3438501339b0",
+        "pre_merge_checkout_sha256": "5b9853bec0ff5a0be18ae5ea806243ad8f4495413123fad309bef2ca896344c1"
       },
       {
         "filename": "20250103000004_remove_profiles_completely.sql",
-        "sha256": "5b9853bec0ff5a0be18ae5ea806243ad8f4495413123fad309bef2ca896344c1"
+        "sha256": "30eea1ec3406f5a60ba3ec901fdc46d23b9456140eeb6c0017aa3438501339b0",
+        "pre_merge_checkout_sha256": "5b9853bec0ff5a0be18ae5ea806243ad8f4495413123fad309bef2ca896344c1"
       },
       {
         "filename": "20250103000005_cleanup_auth_triggers.sql",
-        "sha256": "87614cb522c6f72c1bd04dce19dcdf5a73858c28229931235e5e05012451a727"
+        "sha256": "71cdfbb3edc70697f712d08527656f54022cdf6c64ed2103cf2d759fc1aff906",
+        "pre_merge_checkout_sha256": "87614cb522c6f72c1bd04dce19dcdf5a73858c28229931235e5e05012451a727"
       },
       {
         "filename": "20250103000006_create_basic_rls_policies.sql",
-        "sha256": "8b7543b41cf550f4b9fbc594eccfe04f3ca985d20228e9b2b1362d9355e2bfd7"
+        "sha256": "e4932f69146e8488b791ca8902e0675d7cad5a866f89fd975b47808061b2786c",
+        "pre_merge_checkout_sha256": "8b7543b41cf550f4b9fbc594eccfe04f3ca985d20228e9b2b1362d9355e2bfd7"
       },
       {
         "filename": "20251109_0001_create_plans.sql",
-        "sha256": "46c15e4452a1af449d94ee21797a09ff1b75becad340a279858f42b52eced64b"
+        "sha256": "37cd9c7b2e78c1a119c8abe907be423c8087d20d745fe5d5704751a565a2cb9c",
+        "pre_merge_checkout_sha256": "46c15e4452a1af449d94ee21797a09ff1b75becad340a279858f42b52eced64b"
       },
       {
         "filename": "20251109_0002_seed_plans.sql",
-        "sha256": "6660eecde22eea45dc8a2b6de8874ba16dae8238c1d645f26bd5fcda981a046b"
+        "sha256": "9bc72a7bdf13634a93f09bcdb7115cca118a06ad7d14e4017318c495bc82c7d7",
+        "pre_merge_checkout_sha256": "6660eecde22eea45dc8a2b6de8874ba16dae8238c1d645f26bd5fcda981a046b"
       },
       {
         "filename": "20251110_0001_create_profiles_table.sql",
-        "sha256": "3bc0b4be31c2b216f2f188e2cb378ee4eec2bdfbfcaec0f2fe97b05660628957"
+        "sha256": "582a3194d58f930ce14e626e7f629029ed59e37f4438fbcd232f6ace6e4dc7e5",
+        "pre_merge_checkout_sha256": "3bc0b4be31c2b216f2f188e2cb378ee4eec2bdfbfcaec0f2fe97b05660628957"
       },
       {
         "filename": "20251110_0002_update_profiles_plan_default.sql",
-        "sha256": "adafbb59ceddb0782c9b388fbe1ecb0277875fbd1455b46f6f614ee983b87699"
+        "sha256": "9c2c2f3782d37ef6880fb82d6f296f56bc936b675843ab55fb159a6d65a16fbc",
+        "pre_merge_checkout_sha256": "adafbb59ceddb0782c9b388fbe1ecb0277875fbd1455b46f6f614ee983b87699"
       },
       {
         "filename": "20251110_0003_remove_profiles_avatar.sql",
-        "sha256": "a8268f032a4302b9d2a281ce4ef08a49916b8deaaeff19bee8cc7d109842fb84"
+        "sha256": "1ef82200bd0554d36df6c332ded02cd2fd904238e76c7d336180772d735c7a73",
+        "pre_merge_checkout_sha256": "a8268f032a4302b9d2a281ce4ef08a49916b8deaaeff19bee8cc7d109842fb84"
       },
       {
         "filename": "20260213_0001_predictions_eval.sql",
-        "sha256": "f997ebb57b26e42c143ac886e61669134fe44cd4e17a659dc01f9d310943b035"
+        "sha256": "1c3eb68d91f6d63726a1d5cd5223466cf20f4abaa2ed1eba67f497a351ef50e9",
+        "pre_merge_checkout_sha256": "f997ebb57b26e42c143ac886e61669134fe44cd4e17a659dc01f9d310943b035"
       },
       {
         "filename": "20260214_0001_predictions_runtime_calibration.sql",
-        "sha256": "305cf1d1406ad7b758c24ceffb149daab4722b2f469a457a5f8c36f6c9faab38"
+        "sha256": "356995cd41d62455a90352d6adc8ea340567434afbd0cd25d30204980863ea14",
+        "pre_merge_checkout_sha256": "305cf1d1406ad7b758c24ceffb149daab4722b2f469a457a5f8c36f6c9faab38"
       },
       {
         "filename": "20260331_0001_auth_deploy_readiness_rls.sql",
-        "sha256": "fdbdc567e649fa4ef1f1b8e902442645c4d4a7d756aaf2cca2332589eca631a0"
+        "sha256": "230f4e3fb933af76fe21d4cc0e213d0c1b15603587f028ef406db94f43c10e93",
+        "pre_merge_checkout_sha256": "fdbdc567e649fa4ef1f1b8e902442645c4d4a7d756aaf2cca2332589eca631a0"
       },
       {
         "filename": "20260403_0001_auth_followup_public_rls.sql",
-        "sha256": "229e2790a40a615f54adcf48edb9bfd1e67f38be6b21a5682d964c4e2378d0fb"
+        "sha256": "b39c7c9bf9edcfcda10ebbf17b06f6bfc76debbb143105eed54d2d8d4b2d993c",
+        "pre_merge_checkout_sha256": "229e2790a40a615f54adcf48edb9bfd1e67f38be6b21a5682d964c4e2378d0fb"
       },
       {
         "filename": "20260403_0002_full_schema_rls.sql",
-        "sha256": "5aea2e50d95bdcdd1c8024d3cee2fe7b9dca52047d56cc401f30f3049949ca80"
+        "sha256": "c1f216de0605aa655e18de254330284cd97fa9aa0cc08e44a93abdaa3467a1ff",
+        "pre_merge_checkout_sha256": "5aea2e50d95bdcdd1c8024d3cee2fe7b9dca52047d56cc401f30f3049949ca80"
       },
       {
         "filename": "20260403_0003_referees_by_league.sql",
-        "sha256": "febe75e2647f347cf4d5a035cf112acc1e09b532490cbc81a30e26b044bc49f0"
+        "sha256": "01e20c3eafa965e7e012fbed37f3a5f4fb46215f49e7e19a33d368f141770717",
+        "pre_merge_checkout_sha256": "febe75e2647f347cf4d5a035cf112acc1e09b532490cbc81a30e26b044bc49f0"
       },
       {
         "filename": "20260403_0004_predictions_match_scope.sql",
-        "sha256": "4f4000a49ad0b0481b971f7bdc1a868c3bc6d3a2106686861b215d86f3b7a45d"
+        "sha256": "7b1cff92536ce449387baaece173983dc74133b3e716fa33f7121f134c05521c",
+        "pre_merge_checkout_sha256": "4f4000a49ad0b0481b971f7bdc1a868c3bc6d3a2106686861b215d86f3b7a45d"
       },
       {
         "filename": "20260411_0001_home_search_entities.sql",
-        "sha256": "52e2f52228230a6cdd7ea1966efc2f75e12d77431ab2a092c9a346d1421902b8"
+        "sha256": "a6dc4313c561dcd0d619aef09d7300b5d3b345568639e5e340b0b823f61784e6",
+        "pre_merge_checkout_sha256": "52e2f52228230a6cdd7ea1966efc2f75e12d77431ab2a092c9a346d1421902b8"
       },
       {
         "filename": "20260417_0001_winai_homepage_read_model.sql",
-        "sha256": "512b163d60acae4b1744460f98dc6c70d59b44630a33086539eee79e1cb8f2cf"
+        "sha256": "72c8d911a923be5ad0d2581229b2b582e7a01f0aa1892794d2ed2fefdc441901",
+        "pre_merge_checkout_sha256": "512b163d60acae4b1744460f98dc6c70d59b44630a33086539eee79e1cb8f2cf"
       },
       {
         "filename": "20260417_0002_winai_homepage_ui_support.sql",
-        "sha256": "29406c308e7bb7f80162ba2fc9531b1265e5c080025f7de87742b141046beda7"
+        "sha256": "d1918ad47e531ab717a677edcaa1f4568d308c38e997409889976de7911e8abc",
+        "pre_merge_checkout_sha256": "29406c308e7bb7f80162ba2fc9531b1265e5c080025f7de87742b141046beda7"
       },
       {
         "filename": "20260420_0001_winai_schedina_candidates.sql",
-        "sha256": "959bfdc3761d1cb089278616ddd1a9176a043e4a0d38c9ffa7f8ff7ae4ec4e6b"
+        "sha256": "74e536fce8cdfb64bb6143e0dbfdee93549f586e08f1780b669b746915de9151",
+        "pre_merge_checkout_sha256": "959bfdc3761d1cb089278616ddd1a9176a043e4a0d38c9ffa7f8ff7ae4ec4e6b"
       },
       {
         "filename": "20260422_0001_league_research_player_droughts.sql",
-        "sha256": "53d741a0e2a6f98f5c4ab287507feb19dc632739f9a68b5a0c234250cab7d6df"
+        "sha256": "d40aacd257ab56724639c21fe3adb921e361d813cd5da88fcf1553b1bfa15daa",
+        "pre_merge_checkout_sha256": "53d741a0e2a6f98f5c4ab287507feb19dc632739f9a68b5a0c234250cab7d6df"
       },
       {
         "filename": "20260422_0002_player_synopsis_superpowers.sql",
-        "sha256": "279fd5e2ca4fe95443af8df8b2af0bca0d80e5dc15147d238cce26c1142ace8e"
+        "sha256": "ee4d30d72c8d5a396338a68bfac70826d8ce2abcfa2c65334d7d6fb0d388aaa7",
+        "pre_merge_checkout_sha256": "279fd5e2ca4fe95443af8df8b2af0bca0d80e5dc15147d238cce26c1142ace8e"
       },
       {
         "filename": "20260423_0001_predictions_fixture_team_packs.sql",
-        "sha256": "1f9a52f0d9a8e795ddd871678422ae5ab70cc708031f8438213bf07dd8cb401e"
+        "sha256": "109058c88bd8b3361a76f11ec877ddb9040aa1bd8f0409ee22bcc53eef3d39c9",
+        "pre_merge_checkout_sha256": "1f9a52f0d9a8e795ddd871678422ae5ab70cc708031f8438213bf07dd8cb401e"
       },
       {
         "filename": "20260423_0002_predictions_player_candidate_packs.sql",
-        "sha256": "9fbf15a6aa541e73b4e976ba4320ccc3ac30e5c155b343303df7dbefef252c87"
+        "sha256": "1bfdaa4579de056b2cabc969050ba93adab5968b52c4810489412525d7124240",
+        "pre_merge_checkout_sha256": "9fbf15a6aa541e73b4e976ba4320ccc3ac30e5c155b343303df7dbefef252c87"
       },
       {
         "filename": "20260423_0003_referee_results_by_league.sql",
-        "sha256": "08c7b0db7d4ccd26626862d4f859a9b0ad488f41ec31cbc4ccb49d5c8583d139"
+        "sha256": "19abbf857e8c54bf90093c15d178ef87c6ca94a14c971eb5562126d67050ff70",
+        "pre_merge_checkout_sha256": "08c7b0db7d4ccd26626862d4f859a9b0ad488f41ec31cbc4ccb49d5c8583d139"
       },
       {
         "filename": "20260423_0004_league_player_statistics_dataset.sql",
-        "sha256": "feac386432c742f60aef747978ad003fb5bd785c042c1918cab2ebcf7ba9d705"
+        "sha256": "873953bbd1a4e247fbfd55bd7d19113924663289c0bc42590a741c9938005f49",
+        "pre_merge_checkout_sha256": "feac386432c742f60aef747978ad003fb5bd785c042c1918cab2ebcf7ba9d705"
       },
       {
         "filename": "20260424_0001_league_team_cross_averages.sql",
-        "sha256": "8e5d9cc15fb8a0b86a81a601be505ad25763507d0044b3888334de2895f0bc97"
+        "sha256": "0126d9c9375ec16cca1ea20cea979e60ed623652fb2ce40dd17dcd4f3a2f388f",
+        "pre_merge_checkout_sha256": "8e5d9cc15fb8a0b86a81a601be505ad25763507d0044b3888334de2895f0bc97"
       },
       {
         "filename": "20260424_0002_league_quotes_open_fixtures_with_odds.sql",
-        "sha256": "ad862c79f623145073159b488cb4abd975182de88f1dac5e457e17630911a780"
+        "sha256": "943f0787b254e17806814b5274771df3a8d25e1ab1d2b3fae56bb5b56145b28d",
+        "pre_merge_checkout_sha256": "ad862c79f623145073159b488cb4abd975182de88f1dac5e457e17630911a780"
       },
       {
         "filename": "20260424_0003_player_form_matches.sql",
-        "sha256": "f64daeb49454616c811bac6af8fdc87551fcdd8979d578d70bd7831399b2df6c"
+        "sha256": "8b812eebdf595a6ae010c4e90eec15252f4eaf238b85d5eb2609728b6a68e2ad",
+        "pre_merge_checkout_sha256": "f64daeb49454616c811bac6af8fdc87551fcdd8979d578d70bd7831399b2df6c"
       },
       {
         "filename": "20260424_0004_team_overview_read_model.sql",
-        "sha256": "b413e115646517b1c960f8cbe9414326aac3603a627c6ca284cad05afbaf2939"
+        "sha256": "122eb5a77070459446863a137f76c09cd28f7fd8a361398a23e05c33109cb214",
+        "pre_merge_checkout_sha256": "b413e115646517b1c960f8cbe9414326aac3603a627c6ca284cad05afbaf2939"
       },
       {
         "filename": "20260424_0005_player_synopsis_summary.sql",
-        "sha256": "2346aae4501d3449d943c5f6ee63aa067bab5116c3fcb9c712367f076a5c47d0"
+        "sha256": "bcdffed04624c67802b75e1ecaee88d2227db95f41f4ce210156cadbd72b6722",
+        "pre_merge_checkout_sha256": "2346aae4501d3449d943c5f6ee63aa067bab5116c3fcb9c712367f076a5c47d0"
       },
       {
         "filename": "20260425_0001_player_rank_facts.sql",
-        "sha256": "d2f7f0099e6d5130c04b681e604e21b45f375070cab1089e7435397fa019dc8f"
+        "sha256": "9ce7a2d8e86ac0d70a4f3cadd69589c33f4369de8cb15c418f2e6661fa4edb1f",
+        "pre_merge_checkout_sha256": "d2f7f0099e6d5130c04b681e604e21b45f375070cab1089e7435397fa019dc8f"
       },
       {
         "filename": "20260425_0002_league_matchday_read_model.sql",
-        "sha256": "f210c8c45803f610e5426a267bdec1417a029295f126b0fc87adc256e5031c05"
+        "sha256": "054bf3126dbd3f213774e7413138453fa15d104fa190ba9770f3ef1821de61c2",
+        "pre_merge_checkout_sha256": "f210c8c45803f610e5426a267bdec1417a029295f126b0fc87adc256e5031c05"
       },
       {
         "filename": "20260425_0003_team_roster_read_model.sql",
-        "sha256": "fd7a38c1926362dde84028a3e8adbe0735b711b0dd6e346fa71f68fbd7490c49"
+        "sha256": "934c3eb1168d041e8deb2510c9ff51990b3c0558cdbf4232dade3754b75aeb76",
+        "pre_merge_checkout_sha256": "fd7a38c1926362dde84028a3e8adbe0735b711b0dd6e346fa71f68fbd7490c49"
       },
       {
         "filename": "20260425_0004_team_ideal_formation.sql",
-        "sha256": "2b6c199128d153b6e32abf3df294ac6a25f5a00a9042ff1d282966b2df6ed59a"
+        "sha256": "8d31920bfcd401fa86969c64916595ad58dd54e5885b0fcb9580bfaa07c47d0d",
+        "pre_merge_checkout_sha256": "2b6c199128d153b6e32abf3df294ac6a25f5a00a9042ff1d282966b2df6ed59a"
       },
       {
         "filename": "20260425_0005_homepage_header_search_rpc_alignment.sql",
-        "sha256": "91f674f91e3a486f935e4c04885e1d2cbd124848ea551f22c05da1d851f19a02"
+        "sha256": "b22f81d52c32f5b157709da7ea6cfe901a6f0536d043218023e0fe03198b2726",
+        "pre_merge_checkout_sha256": "91f674f91e3a486f935e4c04885e1d2cbd124848ea551f22c05da1d851f19a02"
       },
       {
         "filename": "20260425_0006_route_header_read_models.sql",
-        "sha256": "fd4be2ae873af2cb1193a4d312866abca59d63646b0837f4c9ebf1b06a9ce98a"
+        "sha256": "1abd65e36230daea17e1d8745e539298294e041756d184aa98601afa6e61ddac",
+        "pre_merge_checkout_sha256": "fd4be2ae873af2cb1193a4d312866abca59d63646b0837f4c9ebf1b06a9ce98a"
       },
       {
         "filename": "20260426_0001_home_leagues_color_projection.sql",
-        "sha256": "5d31a3fcf9bba0d1610b5037987931cb9b8da6e045d6dda631c340217ed9ee6f"
+        "sha256": "5d6a6cfbad11eaab2aa2f8c84460ff3ae3c8b9f2317a671cac51533fa974d7af",
+        "pre_merge_checkout_sha256": "5d31a3fcf9bba0d1610b5037987931cb9b8da6e045d6dda631c340217ed9ee6f"
       }
     ],
     "note": "Preserved byte-for-byte and removed from the deployable directory; these versions are absent from the production ledger."
   },
   "comparison_method": {
     "sql": "PostgreSQL parse-tree equivalence after removing parser byte-offset metadata and normalizing CRLF/LF inside string bodies",
-    "hashes": "SHA-256 over each production statement-array element as UTF-8 plus file-byte SHA-256",
+    "hashes": "Production statement-array SHA-256 values are unchanged. File hashes use committed Git blob bytes with LF, enforced by .gitattributes and verified by npm run verify:migration-manifests.",
     "original_git_vs_recovered": "Recovered ledger SQL is complete and parse-equivalent; original Git byte identity is not verifiable for the 16 recovered versions."
   },
   "migrations": [
@@ -482,13 +495,15 @@
       "filename": "supabase/migrations/20260626164118_stats_recompute_player_aggregates_v2.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "546aaba40b02aa5cb6a244e17d9e53f25ca95fd37856ddba2c644b77db042185",
+      "file_sha256": "11b12be3e1448b4c8bb3aee05c6db02dfab1eb7b4cd85456873e6f186841c106",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "ae347a1e1e47b544a1a62d6b2ee31a7ed4a24314d3af8a43c10e1e89dabbd20b"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260626164118_stats_recompute_player_aggregates_v2.sql",
-      "archived_sql_sha256": "c3c64bf34134c52c37dc8bfa7dcc7dd3db9b6c93422e3ea4178be6bb61447a4a"
+      "archived_sql_sha256": "3edb70d57b8d0ec25f1633fe8266a561478d7a1e3d64a1ec48afb0b3681a4c45",
+      "pre_merge_checkout_sha256": "546aaba40b02aa5cb6a244e17d9e53f25ca95fd37856ddba2c644b77db042185",
+      "archived_sql_pre_merge_checkout_sha256": "c3c64bf34134c52c37dc8bfa7dcc7dd3db9b6c93422e3ea4178be6bb61447a4a"
     },
     {
       "version": "20260626164457",
@@ -496,13 +511,15 @@
       "filename": "supabase/migrations/20260626164457_stats_recompute_team_unified_v2.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "539b365e0e8147e57b5cd63f3ca0273a197875a47231427ee2429e284a64db9c",
+      "file_sha256": "09534921eb1de076e888235b710239db285f9f29e6588fa0798304fcacac329f",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "cd8d4462043b263d94e9b8e67db7b0c2eae65ad021fa458c2e70dc71da1311f8"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260626164457_stats_recompute_team_unified_v2.sql",
-      "archived_sql_sha256": "0051eb840b46292272908ab2edf12f1fba9b4eadf21a035e4ca2f8d9d76507e9"
+      "archived_sql_sha256": "8c2533d2afe146dd0334a1ae4f4b55bf12b0a771fc22b8ce80bff0a6c799673c",
+      "pre_merge_checkout_sha256": "539b365e0e8147e57b5cd63f3ca0273a197875a47231427ee2429e284a64db9c",
+      "archived_sql_pre_merge_checkout_sha256": "0051eb840b46292272908ab2edf12f1fba9b4eadf21a035e4ca2f8d9d76507e9"
     },
     {
       "version": "20260626164543",
@@ -510,13 +527,15 @@
       "filename": "supabase/migrations/20260626164543_stats_dispatchers_and_rebuild_fns.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "51c4c1d47ab5536210405cd584f659ddc9b60064c89afb7f7aa34a2399ac4f36",
+      "file_sha256": "e56f1577f0366320c8bc5d990de4706915dc0005daf02e96c7ff7ad3a4a10327",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "aab56476db1eafae0ab71328b3f7c8d22c2297340755560915c82867c9671c22"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260626164543_stats_dispatchers_and_rebuild_fns.sql",
-      "archived_sql_sha256": "12b376177fa3a9f426ede03ba693ecb8f90fd479b5334932f82fd6180bc928e9"
+      "archived_sql_sha256": "8f2ee8287cb6bd3f6911a63ccd56713555959020a422549d4a4ce488f2fdfd12",
+      "pre_merge_checkout_sha256": "51c4c1d47ab5536210405cd584f659ddc9b60064c89afb7f7aa34a2399ac4f36",
+      "archived_sql_pre_merge_checkout_sha256": "12b376177fa3a9f426ede03ba693ecb8f90fd479b5334932f82fd6180bc928e9"
     },
     {
       "version": "20260626164740",
@@ -524,13 +543,15 @@
       "filename": "supabase/migrations/20260626164740_stats_triggers_cleanup_and_rewire.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "78182e5658798c7a956dafdb599198fb4f3802365887d1634eea5eebca7e6f39",
+      "file_sha256": "da51c1d0e2f147bc7152a73c04a8aa02836b5ba996476caa61cd8017085b5668",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "1c08432b7a0b11f904593c9f8bc4aa74f9a2508ef818fe37d2dcb1deb7e35d9a"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260626164740_stats_triggers_cleanup_and_rewire.sql",
-      "archived_sql_sha256": "6ec1289dcac66fa8b159ab9961b1b1d1a35d8a19d70ed423575491f35c2d32fd"
+      "archived_sql_sha256": "9ce85eebdeabae22e2870fc9ba6509953454ad678da0808eefc96794e72023f7",
+      "pre_merge_checkout_sha256": "78182e5658798c7a956dafdb599198fb4f3802365887d1634eea5eebca7e6f39",
+      "archived_sql_pre_merge_checkout_sha256": "6ec1289dcac66fa8b159ab9961b1b1d1a35d8a19d70ed423575491f35c2d32fd"
     },
     {
       "version": "20260626164912",
@@ -538,13 +559,15 @@
       "filename": "supabase/migrations/20260626164912_stats_player_pk_to_4col.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "4b5e4516cfbdddf641ec514ab5c6255371eb636cfc0caf518a5cafdffd5cdc12",
+      "file_sha256": "86bbb9accf42af3bfd067e3c1cea40204c0e04a6cdb1225a80fb069d29d242a6",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "d021524d29383bcae5f644ae0f94372ff99911a9231980959cabb6e49d2d41e9"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260626164912_stats_player_pk_to_4col.sql",
-      "archived_sql_sha256": "8d8bf812babcbec6adfae1ea3f1356b8e45a8dfed6fe88c7c273aeef1e18e91f"
+      "archived_sql_sha256": "967c8c2b38fdc5ac79808a3fc45a8668b286d45d35fc25f47449d4b752b47cea",
+      "pre_merge_checkout_sha256": "4b5e4516cfbdddf641ec514ab5c6255371eb636cfc0caf518a5cafdffd5cdc12",
+      "archived_sql_pre_merge_checkout_sha256": "8d8bf812babcbec6adfae1ea3f1356b8e45a8dfed6fe88c7c273aeef1e18e91f"
     },
     {
       "version": "20260626170330",
@@ -552,13 +575,15 @@
       "filename": "supabase/migrations/20260626170330_stats_recompute_player_aggregates_v3_clamp_pct.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "e2764edd24766d86d851ad35318cdb89c308705198b5c65f832985c4d948f2a2",
+      "file_sha256": "02c9443c80e3030d1113f7cfdd4ade94f52263b44dcdd80ec70fff002805a031",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "e7232407507b8555c1efb32143c6e7a31d81511d5412559b0b9e003ed5563657"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260626170330_stats_recompute_player_aggregates_v3_clamp_pct.sql",
-      "archived_sql_sha256": "716652cd4094c4fc697d64b273bd01ac70c07c3faea6a40c29bb546e7847c283"
+      "archived_sql_sha256": "67792e70ec1a5175623ab2eabd7bbb6f3c1d2e6f71da0a572f049cd371f90e6c",
+      "pre_merge_checkout_sha256": "e2764edd24766d86d851ad35318cdb89c308705198b5c65f832985c4d948f2a2",
+      "archived_sql_pre_merge_checkout_sha256": "716652cd4094c4fc697d64b273bd01ac70c07c3faea6a40c29bb546e7847c283"
     },
     {
       "version": "20260627091938",
@@ -566,13 +591,15 @@
       "filename": "supabase/migrations/20260627091938_add_position_to_standings.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "b6f9707534dca5c29f5a1732edd6f03fefa7bf8d21076c7cb265443ae4df45b1",
+      "file_sha256": "b4940a2778a127c5b1b3d004634e739b99e544361d3d767be1944571213a74a8",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "98551737f0a1a746896ea59b7e0890b2f9142056e4da513a139ee0533b9d6d97"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260627091938_add_position_to_standings.sql",
-      "archived_sql_sha256": "e94da0089e39d877202227f4cb4961accf55cd3352cce4721f17978dddb580c9"
+      "archived_sql_sha256": "9f001a3e9a9696f0d239ff4814f0c012c719de0d39028013fae33db13225a76b",
+      "pre_merge_checkout_sha256": "b6f9707534dca5c29f5a1732edd6f03fefa7bf8d21076c7cb265443ae4df45b1",
+      "archived_sql_pre_merge_checkout_sha256": "e94da0089e39d877202227f4cb4961accf55cd3352cce4721f17978dddb580c9"
     },
     {
       "version": "20260627092845",
@@ -580,13 +607,15 @@
       "filename": "supabase/migrations/20260627092845_add_computed_position_to_refresh_standings.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "a3e97ac1e570e1d95f335954584e554aab3c85e311c0a71445fb019e75c5aa16",
+      "file_sha256": "33e8e47c0664c4a6d096289e8c34243c9d5d33d5674d9d88913448c7e774a605",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "8e46b28c0e5d21e1b016931d69281c3c2c4dd2db8743f24889d7137f87b99a5e"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260627092845_add_computed_position_to_refresh_standings.sql",
-      "archived_sql_sha256": "0a9552c20226cc61dfbd4517f52225e5e7af8f8e026139f50d9cdfec3c0a51b8"
+      "archived_sql_sha256": "6755bda98b5fabd0635be9e869d4a269cf1d53c74c70d1df6de7335ebadb49a2",
+      "pre_merge_checkout_sha256": "a3e97ac1e570e1d95f335954584e554aab3c85e311c0a71445fb019e75c5aa16",
+      "archived_sql_pre_merge_checkout_sha256": "0a9552c20226cc61dfbd4517f52225e5e7af8f8e026139f50d9cdfec3c0a51b8"
     },
     {
       "version": "20260627094607",
@@ -594,13 +623,15 @@
       "filename": "supabase/migrations/20260627094607_revert_computed_position_in_refresh_standings.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "469451a462d6cf885cd30a35f3f20ba978c3ef94f6ecf55fbcbaa30b66035559",
+      "file_sha256": "d73757c0bfb99f6635cb921cefe06b34fe022812be524d65c6f7ba86040ded35",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "2ac567fcdf5db497af806c8426b09c179d29f09cde2c110a6cbe8efb41011c91"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260627094607_revert_computed_position_in_refresh_standings.sql",
-      "archived_sql_sha256": "0fb8b1ec41a39aedf88e623004bd2c1a9f6b63c00da974d932b193638c822a59"
+      "archived_sql_sha256": "ddfe7bfdc9fe1689a6789f52a6a48a58c7c24a2de7313ee9df158776cfa9ca3f",
+      "pre_merge_checkout_sha256": "469451a462d6cf885cd30a35f3f20ba978c3ef94f6ecf55fbcbaa30b66035559",
+      "archived_sql_pre_merge_checkout_sha256": "0fb8b1ec41a39aedf88e623004bd2c1a9f6b63c00da974d932b193638c822a59"
     },
     {
       "version": "20260628103541",
@@ -608,13 +639,15 @@
       "filename": "supabase/migrations/20260628103541_team_roster_detailed_position.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "43fe1cf6856eee0ea1c728860894ba0b7c39f0a75278b8abb4b50b48ec7fae42",
+      "file_sha256": "ebd60017e25cab289b3e14452c95aaab7df0d936bfcc5420c73453365fc3b826",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "be9f0b8c38afb7b9460b48fa89b8afa0287f32b1d7cee29a58f07735f4d0eb1e"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260628103541_team_roster_detailed_position.sql",
-      "archived_sql_sha256": "643d9ebc6843c96fef2d55d7fc5c5ca6df5edd0b413fc9038a6f5bb069f5b896"
+      "archived_sql_sha256": "4c5809918a518291ff26241e57211e3693f8aa1ca1ec714debf9d035ff737a0a",
+      "pre_merge_checkout_sha256": "43fe1cf6856eee0ea1c728860894ba0b7c39f0a75278b8abb4b50b48ec7fae42",
+      "archived_sql_pre_merge_checkout_sha256": "643d9ebc6843c96fef2d55d7fc5c5ca6df5edd0b413fc9038a6f5bb069f5b896"
     },
     {
       "version": "20260629163721",
@@ -622,13 +655,15 @@
       "filename": "supabase/migrations/20260629163721_ai_v2_market_whitelist_papermode_devig_rls.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "4eacdecd1d02227ee509558a25b7ce9df92da118edc902771043c5fe22c56750",
+      "file_sha256": "2095aef16720003f0e4b50c81e0f01f273aba4537e094b84b8ae5a1ef5dfb023",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "17e05869e8a988a6200257ba609833f9118abcdfcc9d7cd41ba18c7ff67a74cf"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260629163721_ai_v2_market_whitelist_papermode_devig_rls.sql",
-      "archived_sql_sha256": "5d7316ff6f9c8c43356a31cc48014be66b7d9e98747a44ff657ff2c22d82264d"
+      "archived_sql_sha256": "4ad50ab257f2dfedac0f68cf84f0b717ff755f32aa2cc2a6eb1f80d99d52d8b5",
+      "pre_merge_checkout_sha256": "4eacdecd1d02227ee509558a25b7ce9df92da118edc902771043c5fe22c56750",
+      "archived_sql_pre_merge_checkout_sha256": "5d7316ff6f9c8c43356a31cc48014be66b7d9e98747a44ff657ff2c22d82264d"
     },
     {
       "version": "20260629163821",
@@ -636,13 +671,15 @@
       "filename": "supabase/migrations/20260629163821_ai_v2_market_whitelist_enable_rls.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "cb247c7f760c5bb0981a3657238dc9fc362161972efea27a7d4da8afbab3e901",
+      "file_sha256": "83e4c049d394ce8515f0311f6926d02464e00d471d784b404899e81978af32f1",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "41f333878bb57af77ea79568610e0b5a6394263702cd371a93da8ba1039a2fb9"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260629163821_ai_v2_market_whitelist_enable_rls.sql",
-      "archived_sql_sha256": "78d23117028a4fe82dcc95f02eae0f4cd03320711068084239c51c2936ee3520"
+      "archived_sql_sha256": "ff605db83397e172d8fac9071f0df30c57519011be5fc08363d748b83a725605",
+      "pre_merge_checkout_sha256": "cb247c7f760c5bb0981a3657238dc9fc362161972efea27a7d4da8afbab3e901",
+      "archived_sql_pre_merge_checkout_sha256": "78d23117028a4fe82dcc95f02eae0f4cd03320711068084239c51c2936ee3520"
     },
     {
       "version": "20260629164737",
@@ -650,13 +687,15 @@
       "filename": "supabase/migrations/20260629164737_ai_v2_emissions_devig_columns.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "13a131f4742a2c9b6f9777e2fb260a9473e5cc1645a69f837e2a2a07c138bfd1",
+      "file_sha256": "ab140077a24c69b25d73c7d1c1ba1f36bd0322451bc715ac3768b8b24b8db8d2",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "905e45098e3a084a0e89702b098e32849971a4a2ff0a0e654462c6a3efe4285d"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260629164737_ai_v2_emissions_devig_columns.sql",
-      "archived_sql_sha256": "6c41b3fc0589d971f0881bf91673ebafe22b253ff9ad1b9adbc1c376cf48a79c"
+      "archived_sql_sha256": "ace4d4f772d74889fc7f5e1dd1c4cf64a0e49f9060eec74e43c8643ff83b4834",
+      "pre_merge_checkout_sha256": "13a131f4742a2c9b6f9777e2fb260a9473e5cc1645a69f837e2a2a07c138bfd1",
+      "archived_sql_pre_merge_checkout_sha256": "6c41b3fc0589d971f0881bf91673ebafe22b253ff9ad1b9adbc1c376cf48a79c"
     },
     {
       "version": "20260629165427",
@@ -664,13 +703,15 @@
       "filename": "supabase/migrations/20260629165427_ai_v2_consensus_novig_view.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "afcc8fcb499f5f2a9b24445b98c138ddc7f2b302992553223f92ce26f47ddc9f",
+      "file_sha256": "6b610ca15d024e2ca6597bbf3419c36e650250e7bb68f003adf00b6dbecd5949",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "82ab1911eaa2ef03867bc030f4f937faa230061ea5256dd3833943b34b0f5748"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260629165427_ai_v2_consensus_novig_view.sql",
-      "archived_sql_sha256": "13b084a3c7e3851df7ee4935897e374a4117a9381043ee7386e91af567d0d160"
+      "archived_sql_sha256": "e2782140f5b4079d63dc8ec57b4f4e54dd61f2afa20fd570c0de82d8ed04ffe6",
+      "pre_merge_checkout_sha256": "afcc8fcb499f5f2a9b24445b98c138ddc7f2b302992553223f92ce26f47ddc9f",
+      "archived_sql_pre_merge_checkout_sha256": "13b084a3c7e3851df7ee4935897e374a4117a9381043ee7386e91af567d0d160"
     },
     {
       "version": "20260629165557",
@@ -678,13 +719,15 @@
       "filename": "supabase/migrations/20260629165557_ai_v2_kelly_stake_and_consensus_edge.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "0ca1224b85f79f3004fb750ca4908261becd751af35e51f435ace390b8b38e31",
+      "file_sha256": "71197d07dc57f278ef85d58bde761c808b10a1ee2178b90de64fa6b248f46ab2",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "46803e6cedd043c26611a64d276f8b0347ab1915d90e7f7ca5068358c46910cd"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260629165557_ai_v2_kelly_stake_and_consensus_edge.sql",
-      "archived_sql_sha256": "2939883bb6c3ad0959c1f36a33fb0ccd0e5abd8b4a070d08a832edc1d974751a"
+      "archived_sql_sha256": "8299e6dbf8832a25c25ab66913ecc1f10238df830abb8293466866db05f3b5dc",
+      "pre_merge_checkout_sha256": "0ca1224b85f79f3004fb750ca4908261becd751af35e51f435ace390b8b38e31",
+      "archived_sql_pre_merge_checkout_sha256": "2939883bb6c3ad0959c1f36a33fb0ccd0e5abd8b4a070d08a832edc1d974751a"
     },
     {
       "version": "20260629165709",
@@ -692,13 +735,15 @@
       "filename": "supabase/migrations/20260629165709_ai_v2_feature_snapshots.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "da04f1971500c3c47504051e5d49e9a74f99320bed3a5603472551c77085be2e",
+      "file_sha256": "459f2c88671afb9b62d49647e8022e95fe67e7000a69a192b9e303cebd60ff9a",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "132341b2918271ef5defdea8484c9a9f5416820bc17099e24d7378d98ee306a5"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260629165709_ai_v2_feature_snapshots.sql",
-      "archived_sql_sha256": "2d47fab8f5c57f034fbdf0ff391e15da9de35aefeb4cc32506f90e9efff96e96"
+      "archived_sql_sha256": "5b2bb14577352f8e8bb40b98aeeefc6fec78bc522c7d4f56769141fd5c5e2af1",
+      "pre_merge_checkout_sha256": "da04f1971500c3c47504051e5d49e9a74f99320bed3a5603472551c77085be2e",
+      "archived_sql_pre_merge_checkout_sha256": "2d47fab8f5c57f034fbdf0ff391e15da9de35aefeb4cc32506f90e9efff96e96"
     },
     {
       "version": "20260629165915",
@@ -706,13 +751,15 @@
       "filename": "supabase/migrations/20260629165915_ai_v2_rebuild_calibration_run.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "740e30e8429e812d7f90fe6edb68a76c6398ec8b5eeefcc29531da9be4107e0f",
+      "file_sha256": "06e0415388004e08746c0afbc85797281e3d7d32ef8eb8cd73a015f7e070f748",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "c969245447bfc46bc877897c9cbafc130fa868ee9316d8e7cc1422452b0a0880"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260629165915_ai_v2_rebuild_calibration_run.sql",
-      "archived_sql_sha256": "1b0051daa489bf2a8b0f8dae04e41dc0fdb7d661cfde1360417273ceae833ba0"
+      "archived_sql_sha256": "8ea85de898372859976933a36579d6a4c7989ffb0c3694a2552e8f1a2d57cab6",
+      "pre_merge_checkout_sha256": "740e30e8429e812d7f90fe6edb68a76c6398ec8b5eeefcc29531da9be4107e0f",
+      "archived_sql_pre_merge_checkout_sha256": "1b0051daa489bf2a8b0f8dae04e41dc0fdb7d661cfde1360417273ceae833ba0"
     },
     {
       "version": "20260629170000",
@@ -720,13 +767,15 @@
       "filename": "supabase/migrations/20260629170000_ai_v2_rebuild_calibration_run_fix_identity.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "e1f99c247fd63bcb9abb0205f2d837cb32e346b27111133e368b60b9c41f852b",
+      "file_sha256": "d142f360cf631d180286e5209df99be1a2899132a309e5accc91459acf66302d",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "c5cfb619b24e3c8d01808badea009dd8ca8d2740043f6e497a7995b6841214ac"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260629170000_ai_v2_rebuild_calibration_run_fix_identity.sql",
-      "archived_sql_sha256": "c2c65d7a132e35ab0343793d2234426e2985570b721627281c6c1c5185dd052c"
+      "archived_sql_sha256": "4a9d8d628beaff6c579f2b8cbd50b070b1abc0552b0edc2a40f8bf8dd803e8ec",
+      "pre_merge_checkout_sha256": "e1f99c247fd63bcb9abb0205f2d837cb32e346b27111133e368b60b9c41f852b",
+      "archived_sql_pre_merge_checkout_sha256": "c2c65d7a132e35ab0343793d2234426e2985570b721627281c6c1c5185dd052c"
     },
     {
       "version": "20260629170041",
@@ -734,13 +783,15 @@
       "filename": "supabase/migrations/20260629170041_ai_v2_calibration_runs_allow_staged.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "3ecbd4ac6b5f8a3babc560042fd1c1b323f5cb7ecde8ec8317ea3bc5fcc98fa8",
+      "file_sha256": "f0690c42e8477289b92f5b0aee6e2e1a5bd2867f9121aceb13f561ed26183784",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "a61c5d873a36e869ba6d4352c45dd3eedc716eb0b3f5db52810e572850d50ec0"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260629170041_ai_v2_calibration_runs_allow_staged.sql",
-      "archived_sql_sha256": "cea3b124c2c4ea43601d2efefc386ecbb8053a76e5f35e2d784e3260c219986f"
+      "archived_sql_sha256": "f8d228ff404dbbe379eb0c4cba9f3365ea22c58bbd7362edfc7cd11e69f7d9d7",
+      "pre_merge_checkout_sha256": "3ecbd4ac6b5f8a3babc560042fd1c1b323f5cb7ecde8ec8317ea3bc5fcc98fa8",
+      "archived_sql_pre_merge_checkout_sha256": "cea3b124c2c4ea43601d2efefc386ecbb8053a76e5f35e2d784e3260c219986f"
     },
     {
       "version": "20260629170159",
@@ -748,13 +799,15 @@
       "filename": "supabase/migrations/20260629170159_ai_v2_rebuild_calibration_run_fix_nullsel.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "90db803add4cb14434447aae3726684efe8bb78d5c6ee9259611f9383d29a0a1",
+      "file_sha256": "e2e850d63e4558575bac1e713101d8c10131a40f9f6d3ef8b1f26d7c50805f0c",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "87c3a4bbfd49d3a67d66282adbf7868195e659e73dce077b6f89f35355808e92"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260629170159_ai_v2_rebuild_calibration_run_fix_nullsel.sql",
-      "archived_sql_sha256": "41790366cdb137347c1e0943af91144b9911ed6983425bc7ce9ecb393005eef7"
+      "archived_sql_sha256": "3568b39b8d608366847447bef4f655ee670b3feedc50892282fb0732a525720d",
+      "pre_merge_checkout_sha256": "90db803add4cb14434447aae3726684efe8bb78d5c6ee9259611f9383d29a0a1",
+      "archived_sql_pre_merge_checkout_sha256": "41790366cdb137347c1e0943af91144b9911ed6983425bc7ce9ecb393005eef7"
     },
     {
       "version": "20260629171602",
@@ -762,13 +815,15 @@
       "filename": "supabase/migrations/20260629171602_ai_v2_performance_views_and_league_profiles.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "25d43c2e0937f01e0f17e2d06f9681436b0ef9f780245beaa756f651799855d3",
+      "file_sha256": "bf100487393faa99d708df3038dc38a6b8f3e10933aee2af1105657a7abbbb97",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "c07eaa957f130b456d760ecf5b3593dbc5c2a395cb4929162943fb46d7fbcf5b"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260629171602_ai_v2_performance_views_and_league_profiles.sql",
-      "archived_sql_sha256": "bf86c00ae0ca260b95188edda5b421f212b41940f8fad7ca82038ed06a541f24"
+      "archived_sql_sha256": "6be6be5ee3d2a2a83882a1a786957e1fafc5d8934d596693d8be28e75c1a1837",
+      "pre_merge_checkout_sha256": "25d43c2e0937f01e0f17e2d06f9681436b0ef9f780245beaa756f651799855d3",
+      "archived_sql_pre_merge_checkout_sha256": "bf86c00ae0ca260b95188edda5b421f212b41940f8fad7ca82038ed06a541f24"
     },
     {
       "version": "20260629171724",
@@ -776,13 +831,15 @@
       "filename": "supabase/migrations/20260629171724_ai_v2_team_xg_stats.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "d692e9fecac8ec4cdc5f413e329b94a525fa49333397c68902e16482cade7aa8",
+      "file_sha256": "2f79e06c47e5e095528071da4b0ca0a480fa3ae33fa37cb4f9a387ca228193ab",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "a0cc2eb4002ccb44da04260cdae9c7b4c6cda7eaa91ec088a34a9f6cf5cf74c2"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260629171724_ai_v2_team_xg_stats.sql",
-      "archived_sql_sha256": "6351674983a07c360f61f2c188d71c600e4f48ea4ee178dbcb2001e1b052d137"
+      "archived_sql_sha256": "4a2374da529c8e623ca01a5d5f545d3a0b0a27892a42884ff29fc1f0f8922b2a",
+      "pre_merge_checkout_sha256": "d692e9fecac8ec4cdc5f413e329b94a525fa49333397c68902e16482cade7aa8",
+      "archived_sql_pre_merge_checkout_sha256": "6351674983a07c360f61f2c188d71c600e4f48ea4ee178dbcb2001e1b052d137"
     },
     {
       "version": "20260629172053",
@@ -790,13 +847,15 @@
       "filename": "supabase/migrations/20260629172053_ai_v2_team_xg_stats_from_shots_recreate.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "58ca1aaea72bb60f6ee7d55dece5cc35d07c9c266ec08678c2fdb0d6b28150d7",
+      "file_sha256": "ed9b0f1d15825f65ee6a0d202ce26615f5ec439e25a158e03c2e76b7f3138086",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "113ea5723e93f8a4f03d5ab7e9f9a24baab62fffc8f26ae24cc9b20abc9d63ce"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260629172053_ai_v2_team_xg_stats_from_shots_recreate.sql",
-      "archived_sql_sha256": "9acf986dca6e596e9a1ea2e34f876e93b04f052f30e74d45b0f50f3e2b518407"
+      "archived_sql_sha256": "8e78b0fd0d8eba46ca7b446f3eb0814d5f35b2a2dcc823a898fab0851163bb7b",
+      "pre_merge_checkout_sha256": "58ca1aaea72bb60f6ee7d55dece5cc35d07c9c266ec08678c2fdb0d6b28150d7",
+      "archived_sql_pre_merge_checkout_sha256": "9acf986dca6e596e9a1ea2e34f876e93b04f052f30e74d45b0f50f3e2b518407"
     },
     {
       "version": "20260629172207",
@@ -804,13 +863,15 @@
       "filename": "supabase/migrations/20260629172207_ai_v2_fixture_value_context_v2_xg.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "8da22aa02b9c3df55edd719f2299d44974fc56f92cbf47fa1b50594623b51f96",
+      "file_sha256": "4c20df2892a411c0163a8c5cd341aaf93579720b98d1fe13b9e1283eaa7f1c4d",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "330343303761b4f9d3d31de5f3ad68e51c505914b378015f9aecbc9d4d5dc2cb"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260629172207_ai_v2_fixture_value_context_v2_xg.sql",
-      "archived_sql_sha256": "6f574da2b07a184e9de2b0f1f8bd1ae8e8cdb9c3ef87f5413349dc8d7dd1de8d"
+      "archived_sql_sha256": "171b2b4b9a8b8e84472c6c183483dd569cac38edfc58fdb305b7f4cce689669a",
+      "pre_merge_checkout_sha256": "8da22aa02b9c3df55edd719f2299d44974fc56f92cbf47fa1b50594623b51f96",
+      "archived_sql_pre_merge_checkout_sha256": "6f574da2b07a184e9de2b0f1f8bd1ae8e8cdb9c3ef87f5413349dc8d7dd1de8d"
     },
     {
       "version": "20260629172300",
@@ -818,13 +879,15 @@
       "filename": "supabase/migrations/20260629172300_ai_v2_feature_snapshots_v2_with_xg.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "b3f1a4ff2acc12abf794bebb5f905ab77a8fd04e9cadebba5d15ccbc44fef62a",
+      "file_sha256": "0ee37d82c06eca56d9de10b099843faaaaaebee68944f783ade081d09d24f434",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "c15442883e8ae5d42a83f79d263cdcf761c5044dd6956fd320d169fc88da0712"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260629172300_ai_v2_feature_snapshots_v2_with_xg.sql",
-      "archived_sql_sha256": "a9ec399fcb0a91ddb12303f128c3c6195189626e455252b454d292c05f9f8588"
+      "archived_sql_sha256": "6e0ac232389bc94890851d4d4c595f76308c51c3136cc2ef3e0f4eaa723bcc87",
+      "pre_merge_checkout_sha256": "b3f1a4ff2acc12abf794bebb5f905ab77a8fd04e9cadebba5d15ccbc44fef62a",
+      "archived_sql_pre_merge_checkout_sha256": "a9ec399fcb0a91ddb12303f128c3c6195189626e455252b454d292c05f9f8588"
     },
     {
       "version": "20260629174404",
@@ -832,13 +895,15 @@
       "filename": "supabase/migrations/20260629174404_ai_v2_team_xg_persist_unified_xgot.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "e54cc19c7d373d9741ce20f5a9a59ba3effa4848c4a204373217362e12708bf9",
+      "file_sha256": "9de4f14bb1588f5113f095308771427b28da407d20848674ff0920493cad61db",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "60608c2352fed97ee1b52c1903a08e55f3b518231e8f948372142da645009bfb"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260629174404_ai_v2_team_xg_persist_unified_xgot.sql",
-      "archived_sql_sha256": "56b6f3ee7cba47c54f5e8f132761678ef08aa50c883241d23be943ee3bb42570"
+      "archived_sql_sha256": "02c1e1a1fe15bf5107df4f272f5d4ec6577fad530599e2207129bbc699eee108",
+      "pre_merge_checkout_sha256": "e54cc19c7d373d9741ce20f5a9a59ba3effa4848c4a204373217362e12708bf9",
+      "archived_sql_pre_merge_checkout_sha256": "56b6f3ee7cba47c54f5e8f132761678ef08aa50c883241d23be943ee3bb42570"
     },
     {
       "version": "20260629174539",
@@ -846,13 +911,15 @@
       "filename": "supabase/migrations/20260629174539_ai_v2_context_v2_persisted_xg_plus_xgot_recreate.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "61f6cb74ebf64b8c4d9ecb322a7759a08a7580e8a35d6e7e78942a1ce6ae9429",
+      "file_sha256": "5cd2da22182f61e11b3c62b90401ab63d81aa519713bc4af494a30b856c4f544",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "fb6bda395dbddc4d902628d5e2cba5f9daa2cfb95b3ddff8e5cec83b9ff96bed"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260629174539_ai_v2_context_v2_persisted_xg_plus_xgot_recreate.sql",
-      "archived_sql_sha256": "9d9c6fedd906b63098b68664730a2b78eb25c588b557f86ae9f5b343ca7016c2"
+      "archived_sql_sha256": "db25d67fec126507abfc8bdb486e399085ed8e95b24c44e39f66103748eb515d",
+      "pre_merge_checkout_sha256": "61f6cb74ebf64b8c4d9ecb322a7759a08a7580e8a35d6e7e78942a1ce6ae9429",
+      "archived_sql_pre_merge_checkout_sha256": "9d9c6fedd906b63098b68664730a2b78eb25c588b557f86ae9f5b343ca7016c2"
     },
     {
       "version": "20260629174958",
@@ -860,13 +927,15 @@
       "filename": "supabase/migrations/20260629174958_ai_v2_team_elo.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "006f810378daf9e8cb935bb908468fda00b721ce3900d17992df50104bb750bd",
+      "file_sha256": "7def69ca874170dec7206a8adec311a87f2bfd51c950caa351acd3cebeeb45b0",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "8363fbf0c9d496f844147f876857d07b989b5698b8f2e9f57807d5923eabaa22"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260629174958_ai_v2_team_elo.sql",
-      "archived_sql_sha256": "469c68b637de32c91ba995ad6cd6e31f20a580e3c74b3ce6dad757c384c87cad"
+      "archived_sql_sha256": "88f783bb75ed5e1b93c1efba63b0ff360363d7ba9ce12176865afe3d9cc3fe20",
+      "pre_merge_checkout_sha256": "006f810378daf9e8cb935bb908468fda00b721ce3900d17992df50104bb750bd",
+      "archived_sql_pre_merge_checkout_sha256": "469c68b637de32c91ba995ad6cd6e31f20a580e3c74b3ce6dad757c384c87cad"
     },
     {
       "version": "20260629175122",
@@ -874,13 +943,15 @@
       "filename": "supabase/migrations/20260629175122_ai_v2_context_v2_elo_sot_rest.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "fd8c55347340e619cafc407dca42e5bababfefcf94d4799f47a2306bb03f5ead",
+      "file_sha256": "c2fecd833ad34aeebccd458a8cd3a47b9fab979bc92844eca90cef8044ddc8e7",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "d1cc4df814679c597b173509c7848e9c6d000ffbc20b8a9ff4dbe0633d5758fc"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260629175122_ai_v2_context_v2_elo_sot_rest.sql",
-      "archived_sql_sha256": "179a4247a5ad09048237c792ea61e013d51a3d32b3c7f631e456f0030223c408"
+      "archived_sql_sha256": "51ec99ba08ea7f0baf7f75dd0b97ddd80c026f2ff3e7b91ed3b2c194ebe00f18",
+      "pre_merge_checkout_sha256": "fd8c55347340e619cafc407dca42e5bababfefcf94d4799f47a2306bb03f5ead",
+      "archived_sql_pre_merge_checkout_sha256": "179a4247a5ad09048237c792ea61e013d51a3d32b3c7f631e456f0030223c408"
     },
     {
       "version": "20260629192643",
@@ -888,13 +959,15 @@
       "filename": "supabase/migrations/20260629192643_ai_v2_team_quality_stats.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "d36e2d82774b9cd3b4d09a157a983f72369af22bec2667eddc2d4d4569a7c28b",
+      "file_sha256": "6ba312f6dbdaead4fa9ebcbd53b9cbd46a0d377444db21a902e13599cca9bd1a",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "8f330d141a093e23d4e6d33f697705f00962ba5e41b3a71ff3721e64e268afb1"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260629192643_ai_v2_team_quality_stats.sql",
-      "archived_sql_sha256": "51a25fccc60a0c826900873ee278e961dda9796c075ebc2d809d099fdd4fd08d"
+      "archived_sql_sha256": "31fbe931b3846c07ae56492021ad2bb9b6bb40b9f937b0b7c0263ab384ce3c5d",
+      "pre_merge_checkout_sha256": "d36e2d82774b9cd3b4d09a157a983f72369af22bec2667eddc2d4d4569a7c28b",
+      "archived_sql_pre_merge_checkout_sha256": "51a25fccc60a0c826900873ee278e961dda9796c075ebc2d809d099fdd4fd08d"
     },
     {
       "version": "20260629192806",
@@ -902,13 +975,15 @@
       "filename": "supabase/migrations/20260629192806_ai_v2_context_v2_add_quality.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "b8d27db5361657f7585ba04f871147ca149fc81dd62116406cc2b82ca71fe468",
+      "file_sha256": "da1933cc53ea183f02ef7c8c1b3b2caffbabecacf092f9a184408b77101df89a",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "fcd1015ffdb1dd7421b6ca20f3677dcf019bee317df664f930b58d3e91a22853"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260629192806_ai_v2_context_v2_add_quality.sql",
-      "archived_sql_sha256": "cbc03b6487afc454987eb9370c79a12467b0c83d7357490494fec63b38d067aa"
+      "archived_sql_sha256": "de6117b3b06f8eebc8db541da250fa7ab6e5940f073b45ae98ec6c678cae4d98",
+      "pre_merge_checkout_sha256": "b8d27db5361657f7585ba04f871147ca149fc81dd62116406cc2b82ca71fe468",
+      "archived_sql_pre_merge_checkout_sha256": "cbc03b6487afc454987eb9370c79a12467b0c83d7357490494fec63b38d067aa"
     },
     {
       "version": "20260629193146",
@@ -916,13 +991,15 @@
       "filename": "supabase/migrations/20260629193146_ai_v2_injuries_infrastructure.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "3fdcad010b22e017a23e8ef63957cfebfa885e8d802dfdd097d6f4f46e60db6c",
+      "file_sha256": "0819d2d316a56c6c74435b873d55562efbe4959e4544eade5d3872675d4c7a54",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "4e827b96b010df558249ee4ed5ab82a5b157a03d097e1cdb72935bbfe94a9fb7"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260629193146_ai_v2_injuries_infrastructure.sql",
-      "archived_sql_sha256": "ffd9e1d49a4560b78c3b1b32085cbe0f922ffc110bf051813d71e95a12a9ffbb"
+      "archived_sql_sha256": "6bae05c729bdbbeb6a0e7512c872918875a90769753fd631222291771e0a7c56",
+      "pre_merge_checkout_sha256": "3fdcad010b22e017a23e8ef63957cfebfa885e8d802dfdd097d6f4f46e60db6c",
+      "archived_sql_pre_merge_checkout_sha256": "ffd9e1d49a4560b78c3b1b32085cbe0f922ffc110bf051813d71e95a12a9ffbb"
     },
     {
       "version": "20260630160235",
@@ -930,13 +1007,15 @@
       "filename": "supabase/migrations/20260630160235_referee_stats_season_aware.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "781c401ae1e24ceb8a3a175716ed8900b75285d8dfd19fd61ee12b6eb6694ab3",
+      "file_sha256": "603c070d806cfc41f00654aa2e40af468d20ca23c4ceaee696346da9460f93d9",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "72b31483b03ef3628a90753919fdbaab93bf9a9aae940f1a40fea62d81a5deb7"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260630160235_referee_stats_season_aware.sql",
-      "archived_sql_sha256": "f0909736bbd1aa3f8ff357acf5d1bc13d87af226361b0e37d8c4c7a906d3d8e8"
+      "archived_sql_sha256": "a7d76b7f993b3c3f57c869e3d72da372a4c1aad383e6412f8af623b2e14f5b7e",
+      "pre_merge_checkout_sha256": "781c401ae1e24ceb8a3a175716ed8900b75285d8dfd19fd61ee12b6eb6694ab3",
+      "archived_sql_pre_merge_checkout_sha256": "f0909736bbd1aa3f8ff357acf5d1bc13d87af226361b0e37d8c4c7a906d3d8e8"
     },
     {
       "version": "20260701194627",
@@ -944,13 +1023,15 @@
       "filename": "supabase/migrations/20260701194627_bulk_load_fixtures_rpc.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "e13c7b0578e6f7faa3fee5deae3b645c25187c090095289c445eabe0c333a62f",
+      "file_sha256": "08bebc02a3d6d579a6d8c7f01ada9fdded3f5eb3bca4abca43e2a2f13fdb6724",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "be6018a4f61f44c44e03ddc3a71f8bc45c3c94daaec4fa11f426607b35be9c0b"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260701194627_bulk_load_fixtures_rpc.sql",
-      "archived_sql_sha256": "385511dc5f0b9c92c57021c749c5b997ebcbfcf65cbf08a7c449976bab2483da"
+      "archived_sql_sha256": "7d2673ce3ac28a2de079b310308d085d1d48d21c36b947ea40112277466df18a",
+      "pre_merge_checkout_sha256": "e13c7b0578e6f7faa3fee5deae3b645c25187c090095289c445eabe0c333a62f",
+      "archived_sql_pre_merge_checkout_sha256": "385511dc5f0b9c92c57021c749c5b997ebcbfcf65cbf08a7c449976bab2483da"
     },
     {
       "version": "20260702120029",
@@ -958,13 +1039,15 @@
       "filename": "supabase/migrations/20260702120029_fixtures_autoprovision_referee_stub.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "646a70267a966f9b0f65d848656ffe1ba8e2a366af721ca8bda62524dd5a483f",
+      "file_sha256": "c25bd47c81bf1b5f46756f2c9281f5a9d61ce32858bddd3fe16590980d84652f",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "08343d62014a0d74523890a6fd31058745d46fd143b3e277f2e5ffb591729391"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260702120029_fixtures_autoprovision_referee_stub.sql",
-      "archived_sql_sha256": "b13c0fb9b9854b7603d4deea79b28e5c3c23cacf0b9adadf443c9bcfbddeb920"
+      "archived_sql_sha256": "12e314b5d27c210ebee3834bc1dd016ebb3487f444a8f0c8c955c82216de5f60",
+      "pre_merge_checkout_sha256": "646a70267a966f9b0f65d848656ffe1ba8e2a366af721ca8bda62524dd5a483f",
+      "archived_sql_pre_merge_checkout_sha256": "b13c0fb9b9854b7603d4deea79b28e5c3c23cacf0b9adadf443c9bcfbddeb920"
     },
     {
       "version": "20260703165227",
@@ -972,13 +1055,15 @@
       "filename": "supabase/migrations/20260703165227_player_profile_season_scope.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "a7be071421b556f327b2be76caa1a34b305cb61335933c1c4694f248ba391746",
+      "file_sha256": "cf94256d61fa56818e4b7d1428c07179436036fa739bc2bec9236b7dd9d20f8a",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "bae13db5c9e70164bc9d8679dbc5580ce22bd1f9d6b6d45ba15163dfcffde94f"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260703165227_player_profile_season_scope.sql",
-      "archived_sql_sha256": "607228c249ce7713478712c5b5a8146fb1f565f202450b9927d7b3030bf4ba16"
+      "archived_sql_sha256": "302891dfdb083eb395b20f074daa23fa4c83d6009f0c9633f1ff4c754f18e543",
+      "pre_merge_checkout_sha256": "a7be071421b556f327b2be76caa1a34b305cb61335933c1c4694f248ba391746",
+      "archived_sql_pre_merge_checkout_sha256": "607228c249ce7713478712c5b5a8146fb1f565f202450b9927d7b3030bf4ba16"
     },
     {
       "version": "20260704092927",
@@ -986,13 +1071,15 @@
       "filename": "supabase/migrations/20260704092927_market_whitelist_gate_bounds.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "da87cfbcf90b4f178f37391a5267bf8ffef198899aa51831bd98ca4989296661",
+      "file_sha256": "e4afe802bec2f415c65392537cc4fce97b303dccb6daf5d3b81704a72a67645a",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "ee5dad3b3c1da1345f146f1348708dc481fc04e3d14c45630f95044eb6e59e83"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260704092927_market_whitelist_gate_bounds.sql",
-      "archived_sql_sha256": "42639019f2e3520b1c01568bb528b6506f39c52b1a1ca749ff6dc58f0c3cd407"
+      "archived_sql_sha256": "fe475f0fb1dce18b0d66afd8524c136585001183f66836eb4196eb3369c44be7",
+      "pre_merge_checkout_sha256": "da87cfbcf90b4f178f37391a5267bf8ffef198899aa51831bd98ca4989296661",
+      "archived_sql_pre_merge_checkout_sha256": "42639019f2e3520b1c01568bb528b6506f39c52b1a1ca749ff6dc58f0c3cd407"
     },
     {
       "version": "20260704092952",
@@ -1000,13 +1087,15 @@
       "filename": "supabase/migrations/20260704092952_prediction_ai_playable_v2_stake_kelly.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "300a4c8e91c537bca002cae02a4b5782fe29053c0a09c93ee0e6d27ceaba6d75",
+      "file_sha256": "0985e769aed25a38b32baf5d5d1ae5c5ecbdc75506cfcfd0ad0667f8f98e2fa9",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "755f409fe69f92997b8965ebaf5baedc3081f21e0c626282f36e32f2cc5d34ae"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260704092952_prediction_ai_playable_v2_stake_kelly.sql",
-      "archived_sql_sha256": "26a83594af6cde56e14e4807d8d7bfb73d77efd9096ccd7b3a6a97096af3dc25"
+      "archived_sql_sha256": "328c28af724c9a47085dd26b790b44eece9a666b4adcd5f44d5f03476b17cab9",
+      "pre_merge_checkout_sha256": "300a4c8e91c537bca002cae02a4b5782fe29053c0a09c93ee0e6d27ceaba6d75",
+      "archived_sql_pre_merge_checkout_sha256": "26a83594af6cde56e14e4807d8d7bfb73d77efd9096ccd7b3a6a97096af3dc25"
     },
     {
       "version": "20260704093018",
@@ -1014,13 +1103,15 @@
       "filename": "supabase/migrations/20260704093018_fn_retire_stale_prediction_ai_and_market_report.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "f454b1ddf8596de2bd77c1b88277885b56ba7c58219817319b1edafbcbef0a76",
+      "file_sha256": "27da6566374d0b9edf776acdf5048c80a82833016c97685d1f4d2def8cc483c7",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "4fc450925f7f95d3c923b551d370f56bdf1e182781038e3c8c1490ce84fb5443"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260704093018_fn_retire_stale_prediction_ai_and_market_report.sql",
-      "archived_sql_sha256": "ed1f89242f7d1ba8b6984357b0890a4c74127ee0c0c4c3359d435b2ed0193ddb"
+      "archived_sql_sha256": "5a8bc6b7be99522d43a12a78325184ee021c699b29ea3fb34d97a92b7a3ef1a1",
+      "pre_merge_checkout_sha256": "f454b1ddf8596de2bd77c1b88277885b56ba7c58219817319b1edafbcbef0a76",
+      "archived_sql_pre_merge_checkout_sha256": "ed1f89242f7d1ba8b6984357b0890a4c74127ee0c0c4c3359d435b2ed0193ddb"
     },
     {
       "version": "20260704093638",
@@ -1028,13 +1119,15 @@
       "filename": "supabase/migrations/20260704093638_fn_upsert_feature_snapshot.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "80a27e6c07d1e3ddb1f9345a1fa34fdfc077b4286a683b8ca18b8407ad9449e1",
+      "file_sha256": "0b38193b7ca1f0a868de71576fcb9cdd261a8fb0d2c45d4f403b93d93707d0f4",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "c4ea3d8cf51da96e2ff192b557e04a0d93302c083f897ff6d0239dc334dc37ea"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260704093638_fn_upsert_feature_snapshot.sql",
-      "archived_sql_sha256": "34a72f6569489e6875f2bf051a86ba8210eb40e7a2bec27d132fe48b8705d77e"
+      "archived_sql_sha256": "fab7279a1279222a053274c7dff57e5515599ca7d996da41e308935c10573c8f",
+      "pre_merge_checkout_sha256": "80a27e6c07d1e3ddb1f9345a1fa34fdfc077b4286a683b8ca18b8407ad9449e1",
+      "archived_sql_pre_merge_checkout_sha256": "34a72f6569489e6875f2bf051a86ba8210eb40e7a2bec27d132fe48b8705d77e"
     },
     {
       "version": "20260704095636",
@@ -1042,13 +1135,15 @@
       "filename": "supabase/migrations/20260704095636_get_fixture_1h_goal_context.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "a5d521f9a993e7268f12242d21adfff283862b23bac1b315e1a81c10e5d09ca7",
+      "file_sha256": "03d0fd1d71d818f1aa9b5f19e25c917336ab477473919a3fef39d116d03e2b23",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "0cb7371eae4ebdc11760374fd2500fbad440a3a59a40d42f6cd1c48fc11da724"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260704095636_get_fixture_1h_goal_context.sql",
-      "archived_sql_sha256": "955a68b9b1ca91a6fc5ea8ae0b2b27fc36f0004d7393b0b6563e5f2265cf7401"
+      "archived_sql_sha256": "e78f9f677d22dd6f06186cb49eb6a62c8f7e39bf231bf9678777b839d260e38f",
+      "pre_merge_checkout_sha256": "a5d521f9a993e7268f12242d21adfff283862b23bac1b315e1a81c10e5d09ca7",
+      "archived_sql_pre_merge_checkout_sha256": "955a68b9b1ca91a6fc5ea8ae0b2b27fc36f0004d7393b0b6563e5f2265cf7401"
     },
     {
       "version": "20260704095700",
@@ -1056,13 +1151,15 @@
       "filename": "supabase/migrations/20260704095700_fn_ai_hourly_maintenance.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "bead4d63ceacfb5d2f79a1bed0472692c3b918c6b1544b933557bd19b65ee100",
+      "file_sha256": "cbe53298a57313e1fa3bb5456849c938e37d129a40eb0b8c8b148eb05cac0070",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "23452f909ede8669a83873c2bc7660e8c6e5dc68f186e43b0996e0a4344c4987"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260704095700_fn_ai_hourly_maintenance.sql",
-      "archived_sql_sha256": "5da0ea0bd9c6e59a28c17147db2fa9df6bb5f5d7d40f11b83ce7aeeff1cd5e99"
+      "archived_sql_sha256": "d95aba8214b6cd4850164671cdf61ceefe9562d2a8dedc6118f6f057a7285e13",
+      "pre_merge_checkout_sha256": "bead4d63ceacfb5d2f79a1bed0472692c3b918c6b1544b933557bd19b65ee100",
+      "archived_sql_pre_merge_checkout_sha256": "5da0ea0bd9c6e59a28c17147db2fa9df6bb5f5d7d40f11b83ce7aeeff1cd5e99"
     },
     {
       "version": "20260704152207",
@@ -1070,13 +1167,15 @@
       "filename": "supabase/migrations/20260704152207_fn_eval_calibration_run.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "6a97d0fc652e66dc5488133638855e9346a3bc6daabc31c3eed9490d01e657c9",
+      "file_sha256": "4af01c7c47abb9ea440dd049b1a9f8d76b0f8c3c9869add38ea0c9f810c294ae",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "d80a270cd8925bb77d123c9594b4987c8c8dfcc3552274258eed0700197b271a"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260704152207_fn_eval_calibration_run.sql",
-      "archived_sql_sha256": "5f7908ad7a8ca65f560477918a085fc2d53c28a42bde673443d47065522efcad"
+      "archived_sql_sha256": "393612e4eef3e9931401a98899d278a0ca54e6abdf17b475e32d3c26d086ccce",
+      "pre_merge_checkout_sha256": "6a97d0fc652e66dc5488133638855e9346a3bc6daabc31c3eed9490d01e657c9",
+      "archived_sql_pre_merge_checkout_sha256": "5f7908ad7a8ca65f560477918a085fc2d53c28a42bde673443d47065522efcad"
     },
     {
       "version": "20260704152336",
@@ -1084,13 +1183,15 @@
       "filename": "supabase/migrations/20260704152336_fn_ai_hourly_maintenance_quality_gate.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "939e7b12c033e46b2557ded3e7dfff0fb534d3c5550091e8b8b00728ac0b55a1",
+      "file_sha256": "f6d323b6dd6aa23beb44b48109c7f72c17916d323b5684cc0e8260e164eb145e",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "0484824a6f131b47eb2c3ad8cc7a3af64ea8dc818a264e9e6ccabe20c0b55094"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260704152336_fn_ai_hourly_maintenance_quality_gate.sql",
-      "archived_sql_sha256": "8d206fe769107b2c3401a9a14152010d0f56ce46b226efe659eea7c70a952efa"
+      "archived_sql_sha256": "9fe93882a5d8f07db8a57ecdc46a60bfc35e66a57bff12aa77d841148d3c7494",
+      "pre_merge_checkout_sha256": "939e7b12c033e46b2557ded3e7dfff0fb534d3c5550091e8b8b00728ac0b55a1",
+      "archived_sql_pre_merge_checkout_sha256": "8d206fe769107b2c3401a9a14152010d0f56ce46b226efe659eea7c70a952efa"
     },
     {
       "version": "20260704172849",
@@ -1098,13 +1199,15 @@
       "filename": "supabase/migrations/20260704172849_ai_stats_cards_combined_columns.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "73cbd4b4f9cdcca84aa3eaefca5db2a4701e13e0e5c1627d30d529df22d4df93",
+      "file_sha256": "537c4af4388a92cd7bdbcf9ee35287c626f74bad65566eb5739be82a30144400",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "9298f369344910c4965b6718293b28739db3a1c903feb04dcdef39bd7429ccdb"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260704172849_ai_stats_cards_combined_columns.sql",
-      "archived_sql_sha256": "dedb57c74e6b6f2bad8f9efecf9ca1ada47856871661831a8e06babfa4599dbf"
+      "archived_sql_sha256": "49a551ca325e77e235bc43aa1f64befbca0b1b181d0021b7610f5457bb5b12ba",
+      "pre_merge_checkout_sha256": "73cbd4b4f9cdcca84aa3eaefca5db2a4701e13e0e5c1627d30d529df22d4df93",
+      "archived_sql_pre_merge_checkout_sha256": "dedb57c74e6b6f2bad8f9efecf9ca1ada47856871661831a8e06babfa4599dbf"
     },
     {
       "version": "20260704172910",
@@ -1112,13 +1215,15 @@
       "filename": "supabase/migrations/20260704172910_ai_stats_league_averages.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "3f3383b2f1fee2f950f07d8115dad0cb0930c53fa11cb267c7266fd433dba3a6",
+      "file_sha256": "7f4333e02153ac45d20c4770cc7e23f0f0e464c83b33ef21719382c3cff46437",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "1e805b99c893bbe24bfc217064bc14acdf10eee2803ea9cceee8d477c1460181"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260704172910_ai_stats_league_averages.sql",
-      "archived_sql_sha256": "5d91d664f2a2d0fa9ffe5989a397f36a80725e77fac50efdb6642cb66416484a"
+      "archived_sql_sha256": "5f8507329292d277ea7f8da5c193ab194fabe7a8333d53bc895147e767f5b840",
+      "pre_merge_checkout_sha256": "3f3383b2f1fee2f950f07d8115dad0cb0930c53fa11cb267c7266fd433dba3a6",
+      "archived_sql_pre_merge_checkout_sha256": "5d91d664f2a2d0fa9ffe5989a397f36a80725e77fac50efdb6642cb66416484a"
     },
     {
       "version": "20260704172928",
@@ -1126,13 +1231,15 @@
       "filename": "supabase/migrations/20260704172928_ai_stats_registry_cleanup_and_void_1h.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "ef18837d2b6295fe585801d0a3a17e674562012333cf1f2069a803e793800f29",
+      "file_sha256": "f6a8b2f40619f2342fe1e566417c3efdd0f28c6ae3c1863319679b4048c2510d",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "754b8f96882d75616774d8ab1e72a7369fb5b66cb07dffa80c8c6db7d097ad1c"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260704172928_ai_stats_registry_cleanup_and_void_1h.sql",
-      "archived_sql_sha256": "2d767bc5a1280f995424dc25f32c7c2a5d9b65f12124786d61a6b6e4f5310ed2"
+      "archived_sql_sha256": "322896792f1e2c4cfbc74568e375615302e8cf68a395671053277fa9914db9d7",
+      "pre_merge_checkout_sha256": "ef18837d2b6295fe585801d0a3a17e674562012333cf1f2069a803e793800f29",
+      "archived_sql_pre_merge_checkout_sha256": "2d767bc5a1280f995424dc25f32c7c2a5d9b65f12124786d61a6b6e4f5310ed2"
     },
     {
       "version": "20260704173002",
@@ -1140,13 +1247,15 @@
       "filename": "supabase/migrations/20260704173002_ai_stats_whitelist_paper_and_maintenance.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "876f7edc56f816db623f3d1e93e43e086bb81328d519e1884e7ecd8d5ace34bf",
+      "file_sha256": "5153ce35b8feeaf8a99364083dfa3f39d00dc142994e8f0a2d521c000557901d",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "f672b80d05b5daa316da9883581b965f4c1b1e3cf20e5db50104fa054a6e50dd"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260704173002_ai_stats_whitelist_paper_and_maintenance.sql",
-      "archived_sql_sha256": "eec51606092b01f4d8baa99996a7842c1b275263c775c95a0591dd766c49c89d"
+      "archived_sql_sha256": "7bd35921e954b21f965fef0660933181ecc046be8f29656e349604902e14ce72",
+      "pre_merge_checkout_sha256": "876f7edc56f816db623f3d1e93e43e086bb81328d519e1884e7ecd8d5ace34bf",
+      "archived_sql_pre_merge_checkout_sha256": "eec51606092b01f4d8baa99996a7842c1b275263c775c95a0591dd766c49c89d"
     },
     {
       "version": "20260706160002",
@@ -1154,13 +1263,15 @@
       "filename": "supabase/migrations/20260706160002_ai_stats_shot_zone_caches.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "055058a660d8194d53b89a6f2b1b0c658e7eac37a4741f46573d4e5595422de6",
+      "file_sha256": "5b48fe6311387a92d313846e05b118faff3a42a7cf6a429343995cd6a08346d3",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "cebfc66e0b297653342b1e714aed95582ef34ea6503c2b4584c58f2e4082862d"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260706160002_ai_stats_shot_zone_caches.sql",
-      "archived_sql_sha256": "24c90c262ad5bc0097779e9b47ff4a7cf783dc8a2973bc4a2268b6f5bf6098bf"
+      "archived_sql_sha256": "6fca0036af78850ccaeeeb6da206be24bfb7895ae32928e3013367b715dd77bc",
+      "pre_merge_checkout_sha256": "055058a660d8194d53b89a6f2b1b0c658e7eac37a4741f46573d4e5595422de6",
+      "archived_sql_pre_merge_checkout_sha256": "24c90c262ad5bc0097779e9b47ff4a7cf783dc8a2973bc4a2268b6f5bf6098bf"
     },
     {
       "version": "20260706164628",
@@ -1168,13 +1279,15 @@
       "filename": "supabase/migrations/20260706164628_exclude_generated_columns_from_dynamic_upserts.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "262119137e7723f3bb2751b9f3156ffdf751b42f590849c478b1c0a1c4b37331",
+      "file_sha256": "9d16b73ee7a9dc9122e04b5f2066eeb42799d2283b7e0a5dcb7a4627a56312dc",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "7887ef44b7f963ac06d7f4dc44a2230d6d570257ffd8c2d28241faa001b91cfa"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260706164628_exclude_generated_columns_from_dynamic_upserts.sql",
-      "archived_sql_sha256": "904cdb7a8f621b062bab1630f0926cd529adf0b0dfef47b93dd689aa974d130a"
+      "archived_sql_sha256": "4c823537cbb49f8decf15c7b323d4dc90ef456a77d1c2e3cff4934c8fcd7bc02",
+      "pre_merge_checkout_sha256": "262119137e7723f3bb2751b9f3156ffdf751b42f590849c478b1c0a1c4b37331",
+      "archived_sql_pre_merge_checkout_sha256": "904cdb7a8f621b062bab1630f0926cd529adf0b0dfef47b93dd689aa974d130a"
     },
     {
       "version": "20260706173923",
@@ -1182,13 +1295,15 @@
       "filename": "supabase/migrations/20260706173923_ai_stats_v1_delete_stale_future_emissions.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "d68191d9c4da471761d1caecc6d61b9f3623b53e5778f0acdc90c2d858a33c40",
+      "file_sha256": "da3d5f3e8b3a0a4932a79f5255770438a241197ef0fa1f73f7a67ed8df963a35",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "459f95fb83bbceb0616241721302959829697dc1e14fd9534c645e361edcc9bc"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260706173923_ai_stats_v1_delete_stale_future_emissions.sql",
-      "archived_sql_sha256": "f4b81f2b1b7f03f64fac86877bda6872d18f2127cff1d68c03356e4bedaf4e42"
+      "archived_sql_sha256": "cdc8c2e375903d30958615aa4ff69037edaeaf036517d353e0e0e37f630c85bf",
+      "pre_merge_checkout_sha256": "d68191d9c4da471761d1caecc6d61b9f3623b53e5778f0acdc90c2d858a33c40",
+      "archived_sql_pre_merge_checkout_sha256": "f4b81f2b1b7f03f64fac86877bda6872d18f2127cff1d68c03356e4bedaf4e42"
     },
     {
       "version": "20260707063836",
@@ -1196,13 +1311,15 @@
       "filename": "supabase/migrations/20260707063836_league_statistics_team_cross_season_scope.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "568aa35af0adddd62d9ee5dc54819c0305c5ecb47b978291236a66e91d4dd5e2",
+      "file_sha256": "d130c5a5bca812e855ebabbff97df649ee321018505ef556e2c0b3faacdb210e",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "9137d725fd484b1f196f1f81df8611012f73c517f9dcdef240b0877ab7ca40a3"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260707063836_league_statistics_team_cross_season_scope.sql",
-      "archived_sql_sha256": "b0bc70dc66932b9693046545e1a9527b0c255ec9ed46f166f018ee16cb9ac499"
+      "archived_sql_sha256": "428ca9934e7ea1051bc059881b1af0c2d7339c9e35c84d9341886fb5b0161c5c",
+      "pre_merge_checkout_sha256": "568aa35af0adddd62d9ee5dc54819c0305c5ecb47b978291236a66e91d4dd5e2",
+      "archived_sql_pre_merge_checkout_sha256": "b0bc70dc66932b9693046545e1a9527b0c255ec9ed46f166f018ee16cb9ac499"
     },
     {
       "version": "20260707101413",
@@ -1210,13 +1327,15 @@
       "filename": "supabase/migrations/20260707101413_league_performance_referee_season_scope.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "9968b5f83aeef067bf595f5406bea1ab86708e11f5d107fc5666363f97f47af2",
+      "file_sha256": "5edd609d8a4e6e51f57d7b6bb27fc007e3b9ea87d420ef85212b138822072dbd",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "d205452b8a09e9b27b25b497b4751d23b210062af51aa99707b626227468c6f1"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260707101413_league_performance_referee_season_scope.sql",
-      "archived_sql_sha256": "bc6333a6fb90d9e5a6e84b95324b11a8a554b5678c9f98eabbde64c5591b6b59"
+      "archived_sql_sha256": "c03f310f43630e4a22e745dea19cd1a10380a1d2988d46a755d400863c7f25d1",
+      "pre_merge_checkout_sha256": "9968b5f83aeef067bf595f5406bea1ab86708e11f5d107fc5666363f97f47af2",
+      "archived_sql_pre_merge_checkout_sha256": "bc6333a6fb90d9e5a6e84b95324b11a8a554b5678c9f98eabbde64c5591b6b59"
     },
     {
       "version": "20260707103735",
@@ -1224,13 +1343,15 @@
       "filename": "supabase/migrations/20260707103735_league_quotes_predictions_season_scope.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "9a190110d893f13836fa50f988d6f54301f0e8e22ab5e4a4c3bc273cd71b69ab",
+      "file_sha256": "efcebe1271e2786a139fccd6597413c9b7426e01d69f30eaee7aadcc7396adff",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "c0d1df7825b9214ddc7ee8f32e394309cb572cfa328c5caf0fa9448da8f8e079"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260707103735_league_quotes_predictions_season_scope.sql",
-      "archived_sql_sha256": "980857b79410d6b8d7334dbe4b03290d424358aad010cf637873ec57c7ac0e97"
+      "archived_sql_sha256": "491dc951e7fdf35be5b091175496e287594ac502fab9fe194e44209e2d1411e5",
+      "pre_merge_checkout_sha256": "9a190110d893f13836fa50f988d6f54301f0e8e22ab5e4a4c3bc273cd71b69ab",
+      "archived_sql_pre_merge_checkout_sha256": "980857b79410d6b8d7334dbe4b03290d424358aad010cf637873ec57c7ac0e97"
     },
     {
       "version": "20260707123307",
@@ -1238,13 +1359,15 @@
       "filename": "supabase/migrations/20260707123307_player_profile_career_scope.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "6e27a7c8a56a95d771262aa80f22deb227a2f6c0a3d9156ba7bafdf3f79aa053",
+      "file_sha256": "20b8d5b86c9be3ae0c132b0f9443b7221c795dcc8ee20aa673b27719bcb46d1f",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "62497b3f4c698e31186cb17a5e3a7e41122a8b41cdd4f0e0c7caf639a85c9bca"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260707123307_player_profile_career_scope.sql",
-      "archived_sql_sha256": "d1eb9b715e8f1eaee6f2efe9b6d78c6632486d9eb081073570ceb280f53d2fc6"
+      "archived_sql_sha256": "b38dec621efd5a0d3bbe0812ebc3a5fbd94c716b25a97422eb3c13b76863f0a5",
+      "pre_merge_checkout_sha256": "6e27a7c8a56a95d771262aa80f22deb227a2f6c0a3d9156ba7bafdf3f79aa053",
+      "archived_sql_pre_merge_checkout_sha256": "d1eb9b715e8f1eaee6f2efe9b6d78c6632486d9eb081073570ceb280f53d2fc6"
     },
     {
       "version": "20260707123613",
@@ -1252,13 +1375,15 @@
       "filename": "supabase/migrations/20260707123613_player_form_player_team_scope.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "a3dc9e863ea88798e8e1d8e57f129965136481600b5fe29c39cd83e5813bd7fb",
+      "file_sha256": "f786e6495b66439e90f7d2751412f74b620354f65321803bfcde11eaabc4f2d7",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "cabfd9ecb0cf38d11d0c94fb7eb97ef9a747094fc9a85b2ddb91797720a112f4"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260707123613_player_form_player_team_scope.sql",
-      "archived_sql_sha256": "493838bb91a3451ac214af4ab6bf9d2a681b29eea27cc403e2ad5621656f53aa"
+      "archived_sql_sha256": "720080c391a0f11dbfe831b2f46d24d04208ec644550810dbad2c597861840b3",
+      "pre_merge_checkout_sha256": "a3dc9e863ea88798e8e1d8e57f129965136481600b5fe29c39cd83e5813bd7fb",
+      "archived_sql_pre_merge_checkout_sha256": "493838bb91a3451ac214af4ab6bf9d2a681b29eea27cc403e2ad5621656f53aa"
     },
     {
       "version": "20260708163404",
@@ -1266,13 +1391,15 @@
       "filename": "supabase/migrations/20260708163404_team_shot_heatmap_add_xg_is_goal.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "b529444ea021aa310e59085bcfc6d67c749da33d011d9e587ed8faaf59e23659",
+      "file_sha256": "47ec47c1bf0df63a87052a32e0837068e1e4cf80bbabe28ed4f4e4991064d5bb",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "69c2a0b6095c4c9079fb0bf9332dc69c0192279aacb8351593b5be4a6a9a6027"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260708163404_team_shot_heatmap_add_xg_is_goal.sql",
-      "archived_sql_sha256": "a70caab2915246c0ccab0bae53f81fa03e7d4e7cc493aa6e75ccc06f92c0b5cc"
+      "archived_sql_sha256": "d4fc1b1c6224d8330467cdb058beceb7c5ff23649533d3f5e25613f8d3e99374",
+      "pre_merge_checkout_sha256": "b529444ea021aa310e59085bcfc6d67c749da33d011d9e587ed8faaf59e23659",
+      "archived_sql_pre_merge_checkout_sha256": "a70caab2915246c0ccab0bae53f81fa03e7d4e7cc493aa6e75ccc06f92c0b5cc"
     },
     {
       "version": "20260708182610",
@@ -1280,13 +1407,15 @@
       "filename": "supabase/migrations/20260708182610_team_profile_season_scope.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "eac978537c60248b4dd2687273cf74dc3ee5baab472a2c0ed72e78ff7c1ea946",
+      "file_sha256": "e93ac5792f59908d3c47f2c00d127a4df15156e450cc88535c3da36fd8b133e5",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "b2aa84a70f2cd194552b2c59e7ebfcc59b86c91d37da4d98dfb8690decffa99c"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260708182610_team_profile_season_scope.sql",
-      "archived_sql_sha256": "fcfae117efd3ee2d106cea510b7f3348165addd5c7ae9f93ef6c6a86e7c28e18"
+      "archived_sql_sha256": "bae25dfcb62b9600d8c3b396dbe4097451b92334046e2e4a7799ba62812de041",
+      "pre_merge_checkout_sha256": "eac978537c60248b4dd2687273cf74dc3ee5baab472a2c0ed72e78ff7c1ea946",
+      "archived_sql_pre_merge_checkout_sha256": "fcfae117efd3ee2d106cea510b7f3348165addd5c7ae9f93ef6c6a86e7c28e18"
     },
     {
       "version": "20260708191307",
@@ -1294,13 +1423,15 @@
       "filename": "supabase/migrations/20260708191307_team_roster_formations_exact_season_scope.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "a05c88d08e68bc74472a1474c8861e9e6a9e0314c0b3517f9892d09b60aabc85",
+      "file_sha256": "480f01b5db4b14062ec4b89c7191014f8aad216006323747ddaa76ab3455aa3b",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "3d44567da19f6fd3d21ab9c4bc3e5b80572a58a98db64d8468354bbd22be75fb"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260708191307_team_roster_formations_exact_season_scope.sql",
-      "archived_sql_sha256": "08a9f68edc16a26cf412e75de5f5e0c2f566fd3493d9eed4f641719b7970d53d"
+      "archived_sql_sha256": "7a7c9541bdb262a57bee0d5ad5491ff8e748f267b502f70245ea957c93d868c9",
+      "pre_merge_checkout_sha256": "a05c88d08e68bc74472a1474c8861e9e6a9e0314c0b3517f9892d09b60aabc85",
+      "archived_sql_pre_merge_checkout_sha256": "08a9f68edc16a26cf412e75de5f5e0c2f566fd3493d9eed4f641719b7970d53d"
     },
     {
       "version": "20260709181212",
@@ -1308,13 +1439,15 @@
       "filename": "supabase/migrations/20260709181212_prediction_emissions_insert_upsert_guard.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "65b2ff983edf336b019c0bec13e52e254993e8e23517e1aa529d1b839a76d9bc",
+      "file_sha256": "975026e52daa118f16c47842a76e06a170f423b2e6e521f960c2f0fdd664e3ec",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "b642186efc514bd4f109c1a00a207c36408ac9ab8d58f931609dcd2685f5def5"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260709181212_prediction_emissions_insert_upsert_guard.sql",
-      "archived_sql_sha256": "6ca20f9d54f529ce713d7f2fd11138d2d449268442a0e86e1a61664790f148b2"
+      "archived_sql_sha256": "6206b7d510225a517776b1a3d151f2fbaf9459099aa3178e8ac4c2bb71ddb357",
+      "pre_merge_checkout_sha256": "65b2ff983edf336b019c0bec13e52e254993e8e23517e1aa529d1b839a76d9bc",
+      "archived_sql_pre_merge_checkout_sha256": "6ca20f9d54f529ce713d7f2fd11138d2d449268442a0e86e1a61664790f148b2"
     },
     {
       "version": "20260709181242",
@@ -1322,13 +1455,15 @@
       "filename": "supabase/migrations/20260709181242_prediction_emissions_upsert_guard_preserve_results.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "a30ba533c7dbafe93284d0942194aa820c0ed92218e2d4a2f60afbab90124ed8",
+      "file_sha256": "44025c19fe58fc339d2d3bed65ec76ccd8da7391a192b1087e17721df40f00ba",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "8255c80cb1a7c3970dd32d428ca4bf59e51b35d68afcea04e0f140941767b747"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260709181242_prediction_emissions_upsert_guard_preserve_results.sql",
-      "archived_sql_sha256": "5e72402683991b0ff96faf63110fdd585b8794aafe86ff8c4baf945066afdffe"
+      "archived_sql_sha256": "de8db8d3d8b4f3d4e4313c274040f53637fafadccd734293ec2e0bf0d7bb25b7",
+      "pre_merge_checkout_sha256": "a30ba533c7dbafe93284d0942194aa820c0ed92218e2d4a2f60afbab90124ed8",
+      "archived_sql_pre_merge_checkout_sha256": "5e72402683991b0ff96faf63110fdd585b8794aafe86ff8c4baf945066afdffe"
     },
     {
       "version": "20260709181935",
@@ -1336,13 +1471,15 @@
       "filename": "supabase/migrations/20260709181935_create_ai_stats_v24_safe_emissions_upsert.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "150713139492f431a86d8b6a67fa6b939665a4f29c2ed27ca2767a63ab918cbb",
+      "file_sha256": "d7901e72d5e4885257944584d07d8bf5c9fab9953d01c4c4869e66479f816966",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "df78e26ab9320bb553f4cfdd89cfe73c0e7ba4b689a739a1d6aacf37b5c00381"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260709181935_create_ai_stats_v24_safe_emissions_upsert.sql",
-      "archived_sql_sha256": "00c464c7e342a79d885980bba04be09eb3d63274989c853b6b009503ddf9afc0"
+      "archived_sql_sha256": "3ec514caa185c2374c3913e3692681a5c009ec27580270b4c5e90196bedf3d82",
+      "pre_merge_checkout_sha256": "150713139492f431a86d8b6a67fa6b939665a4f29c2ed27ca2767a63ab918cbb",
+      "archived_sql_pre_merge_checkout_sha256": "00c464c7e342a79d885980bba04be09eb3d63274989c853b6b009503ddf9afc0"
     },
     {
       "version": "20260709194812",
@@ -1350,13 +1487,15 @@
       "filename": "supabase/migrations/20260709194812_ai_backtest_signals_v1.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "546078c7079d0987803dc8b4b6dec1348232f3e059949d3ea1c088a0bac578b9",
+      "file_sha256": "ec2e1a7d9a91e5469b54c1c62c7d08bb5cf2d61d271ace12c3c0af1e797bc915",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "26ff0d6ffff2fddec10503e487c2b06f5703bf245565f938c3fe78bdcfd72343"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260709194812_ai_backtest_signals_v1.sql",
-      "archived_sql_sha256": "04c6ed0949d35c14c4eafd9d29d62a2e06e8eacdf2b00d484fa0e6b86880a182"
+      "archived_sql_sha256": "363cc2996ec96ff94f78e59a9e70a8180e8beb0ed6a59a4969b38ce22a6c9db5",
+      "pre_merge_checkout_sha256": "546078c7079d0987803dc8b4b6dec1348232f3e059949d3ea1c088a0bac578b9",
+      "archived_sql_pre_merge_checkout_sha256": "04c6ed0949d35c14c4eafd9d29d62a2e06e8eacdf2b00d484fa0e6b86880a182"
     },
     {
       "version": "20260709194954",
@@ -1364,13 +1503,15 @@
       "filename": "supabase/migrations/20260709194954_ai_backtest_decisions_v1.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "c257fa67d663cd7e284136e5f2bdd15efb713bd9b67b3736d393b02143c6b32c",
+      "file_sha256": "7926b1f8bbccb09bf4e7f32a87df893a902f5ceb1d076ee8071712fafa20566e",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "bf34902d8308d6c3dff8a695e031793440c2162d2387bb36e8219710d0178052"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260709194954_ai_backtest_decisions_v1.sql",
-      "archived_sql_sha256": "aec928f287476f60e4f5bcf06524da507494ab556818bc85776b076cb6bad0ed"
+      "archived_sql_sha256": "55302300893fbc2150ff14b664881fbde794d7a87e7baf1eaf32e7bcbc82c9f6",
+      "pre_merge_checkout_sha256": "c257fa67d663cd7e284136e5f2bdd15efb713bd9b67b3736d393b02143c6b32c",
+      "archived_sql_pre_merge_checkout_sha256": "aec928f287476f60e4f5bcf06524da507494ab556818bc85776b076cb6bad0ed"
     },
     {
       "version": "20260709195102",
@@ -1378,13 +1519,15 @@
       "filename": "supabase/migrations/20260709195102_ai_backtest_report_v1.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "3de7dcdb4bfc40cd26a532f718f537aecd10c1f6980b4a32239deff14377a749",
+      "file_sha256": "2bb2767c7bbfdc632bf90641e440d961ce78681b1758e097a02858f800dfae75",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "71b40a347d737195c7894c686f8f7192460e8d51e24177644cc215c979ae7f2d"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260709195102_ai_backtest_report_v1.sql",
-      "archived_sql_sha256": "f4a176d65000a18556fc30a8acbed2bdcd3d0c97bc57cda1b166290b96d3a4a6"
+      "archived_sql_sha256": "5a0a0210bcd05c5e10c5fb858ce9a5d6a7f614ca433c5d132f9a7a1df5cd13cc",
+      "pre_merge_checkout_sha256": "3de7dcdb4bfc40cd26a532f718f537aecd10c1f6980b4a32239deff14377a749",
+      "archived_sql_pre_merge_checkout_sha256": "f4a176d65000a18556fc30a8acbed2bdcd3d0c97bc57cda1b166290b96d3a4a6"
     },
     {
       "version": "20260709195251",
@@ -1392,13 +1535,15 @@
       "filename": "supabase/migrations/20260709195251_ai_backtest_betting_v1.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "3a0f5d63994e02afbcb5247d7e0fc7065c64a12a24b3bb8f22f685ef498ba33d",
+      "file_sha256": "7fcfcc07df8c681dfff54be9a360ab0c1fbbe944a30e272f94c3b8380979a402",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "a9f06eeb9fc702316d438813e524cf4342cd82ea262665cecba5d3da924d74fa"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260709195251_ai_backtest_betting_v1.sql",
-      "archived_sql_sha256": "c6364f356bbcbe7fbe965ecaa4a194895c2e44786c772e710e7fd3e748e13b42"
+      "archived_sql_sha256": "70a76a0ea9ebaf6b6b854a19496bcb9d5fdd2a38d4b8764c20684ed21d3b3b34",
+      "pre_merge_checkout_sha256": "3a0f5d63994e02afbcb5247d7e0fc7065c64a12a24b3bb8f22f685ef498ba33d",
+      "archived_sql_pre_merge_checkout_sha256": "c6364f356bbcbe7fbe965ecaa4a194895c2e44786c772e710e7fd3e748e13b42"
     },
     {
       "version": "20260709195514",
@@ -1406,13 +1551,15 @@
       "filename": "supabase/migrations/20260709195514_ai_backtest_betting_v3.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "cbc8e4ff5141a60e0f171878e245f47f8390fa96c89d750f29dc7e43a5988688",
+      "file_sha256": "3e75d9b5d52e16cbae149db4050c7dc4771275bf1413204ef6f07c880bc2ae39",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "70aac615820d565a01b1272cbcfe23ae1bb6ea3fb9fd0bc135a57a66a4e0feab"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260709195514_ai_backtest_betting_v3.sql",
-      "archived_sql_sha256": "a1aea5da175f740724fa75bdc7d0ba65bcf696313f98faa66490c3f90523d8ff"
+      "archived_sql_sha256": "1ae0e7f2900ff1e8b78e14899ec262ea6f2e596be98aa80483367ca5f77ea701",
+      "pre_merge_checkout_sha256": "cbc8e4ff5141a60e0f171878e245f47f8390fa96c89d750f29dc7e43a5988688",
+      "archived_sql_pre_merge_checkout_sha256": "a1aea5da175f740724fa75bdc7d0ba65bcf696313f98faa66490c3f90523d8ff"
     },
     {
       "version": "20260709203030",
@@ -1420,13 +1567,15 @@
       "filename": "supabase/migrations/20260709203030_add_get_players_recent_form_rpc.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "4ed08048e19883865a4e3def046ab53b60b04afdc81508b4bef4ec076a07d56a",
+      "file_sha256": "41e3420c8963621f6ddfe38affc266e90fb9c5e893c24aa38dc19fd23a27855b",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "9dfb5234a80e197777b221cd460d699ddb0016d66800be4028845909e9604b16"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260709203030_add_get_players_recent_form_rpc.sql",
-      "archived_sql_sha256": "d627bd3c12c3e09c63da86647cc88a8e4cca614c8fdb485587431029dc51ea09"
+      "archived_sql_sha256": "a19b4bb2c55949a19aafba36e986eb2a3f023d8217076173e01005c1f92a68c8",
+      "pre_merge_checkout_sha256": "4ed08048e19883865a4e3def046ab53b60b04afdc81508b4bef4ec076a07d56a",
+      "archived_sql_pre_merge_checkout_sha256": "d627bd3c12c3e09c63da86647cc88a8e4cca614c8fdb485587431029dc51ea09"
     },
     {
       "version": "20260709203146",
@@ -1434,13 +1583,15 @@
       "filename": "supabase/migrations/20260709203146_recent_form_rpc_add_position_id.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "6b97bc61c12f04f1db5dff9010ff5bfcd27346a78e10f81aa6bf0238c63f929c",
+      "file_sha256": "6db22dfc2c3a884b71068a7be8562ecaf1fe217d5c276e08e9bc2eab747d158d",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "66af6c7c7dae016214815ed82109fa1ecaaaf756c7a62593f725743e29150302"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260709203146_recent_form_rpc_add_position_id.sql",
-      "archived_sql_sha256": "bec102d7d30a71caaa4557caef30f777f7763a3d709cb5490c057936a5f97591"
+      "archived_sql_sha256": "9b55b1669e81b43fa240fe34052ee3c0777561a68573ea3f17cd5e925f1f25c5",
+      "pre_merge_checkout_sha256": "6b97bc61c12f04f1db5dff9010ff5bfcd27346a78e10f81aa6bf0238c63f929c",
+      "archived_sql_pre_merge_checkout_sha256": "bec102d7d30a71caaa4557caef30f777f7763a3d709cb5490c057936a5f97591"
     },
     {
       "version": "20260710061707",
@@ -1448,13 +1599,15 @@
       "filename": "supabase/migrations/20260710061707_enrich_get_league_header.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "8ddd8f14daa6f31347b6a221505bd8c2998361e3bc9ed6c949d5ce0c8aa9a653",
+      "file_sha256": "a87cbdf0d1304a2bea4eead76886e835df5d04b1215f63f597a6e914d7e52402",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "b3fe080ca6b4f6d83d6a9810dedc9de22d7f089f2d244fc072655819f84b9a8b"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260710061707_enrich_get_league_header.sql",
-      "archived_sql_sha256": "aa0b40dc16ee368ab18e43a550b1c5bdded26d0d65b8bfd574111a66abc264ba"
+      "archived_sql_sha256": "8ea1d4e29297a0a444cb246c824b13a1cbba9e7cca54ecafcef3012c9006995d",
+      "pre_merge_checkout_sha256": "8ddd8f14daa6f31347b6a221505bd8c2998361e3bc9ed6c949d5ce0c8aa9a653",
+      "archived_sql_pre_merge_checkout_sha256": "aa0b40dc16ee368ab18e43a550b1c5bdded26d0d65b8bfd574111a66abc264ba"
     },
     {
       "version": "20260710061807",
@@ -1462,13 +1615,15 @@
       "filename": "supabase/migrations/20260710061807_league_header_fix_current_round.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "7eb78614a3e3c2c722edc3741796578f279bda8001e8adb2182e190207e8291b",
+      "file_sha256": "a1a7f10897f6fb9922e63f0888ac361da2d2453961af7b337a58a18b0df63e40",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "37cee59ae5feea05442a48741c2a76d4590d5f0eab26b98468b906f28f2daccc"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260710061807_league_header_fix_current_round.sql",
-      "archived_sql_sha256": "94a4b9fb85ea3a0693946b744aece186b85cd5bb6378c8bebaabce7a16ea24bb"
+      "archived_sql_sha256": "68f2821eb44454b0b907c8900e4b0c253a0b9c9798cd748a46f185c2810e03d7",
+      "pre_merge_checkout_sha256": "7eb78614a3e3c2c722edc3741796578f279bda8001e8adb2182e190207e8291b",
+      "archived_sql_pre_merge_checkout_sha256": "94a4b9fb85ea3a0693946b744aece186b85cd5bb6378c8bebaabce7a16ea24bb"
     },
     {
       "version": "20260713191636",
@@ -1476,13 +1631,15 @@
       "filename": "supabase/migrations/20260713191636_referees_by_league_add_home_away_splits.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "8bbf688d686d5f6586e973d9e5daa1ab42b8090d5d19c5e7994fc92421996c10",
+      "file_sha256": "6ff0343868e056d9758a92583d006e0b901c2e4e810bad29c595cb231000d219",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "ef1e47c9a93b8aa80bc5a06da44d99ab353d0397f162150f0e0fa7b6509365dc"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260713191636_referees_by_league_add_home_away_splits.sql",
-      "archived_sql_sha256": "2211abe8d4a4ab337313abf054bd0841019eef776728dea178de5f55f79bb6b2"
+      "archived_sql_sha256": "e38a0b31014c2e126ae18671da4ae50b1faac34b88ccf9a97085eb6868e6042f",
+      "pre_merge_checkout_sha256": "8bbf688d686d5f6586e973d9e5daa1ab42b8090d5d19c5e7994fc92421996c10",
+      "archived_sql_pre_merge_checkout_sha256": "2211abe8d4a4ab337313abf054bd0841019eef776728dea178de5f55f79bb6b2"
     },
     {
       "version": "20260713201716",
@@ -1490,13 +1647,15 @@
       "filename": "supabase/migrations/20260713201716_league_header_season_selector.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "37f23c07fc55c0691d2aa835e1f7e3ea312dd9d293ef6b9346ff4f8f122d0a85",
+      "file_sha256": "674327a19aaf2b75ec4d164743439d8c2e1771344c8b67373938d01680b518e9",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "e36ae735fcf2a40ad27039f89a046186af936aaa0da660f1bd5c24d074ea07ae"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260713201716_league_header_season_selector.sql",
-      "archived_sql_sha256": "54c4f44a444c5fe8afcd964e5f963f959b373a211a5342b2d77c15e21038fa8e"
+      "archived_sql_sha256": "333a09c2370f65568edaac4c78c791af9a3d9a132068138749045114a4c598d7",
+      "pre_merge_checkout_sha256": "37f23c07fc55c0691d2aa835e1f7e3ea312dd9d293ef6b9346ff4f8f122d0a85",
+      "archived_sql_pre_merge_checkout_sha256": "54c4f44a444c5fe8afcd964e5f963f959b373a211a5342b2d77c15e21038fa8e"
     },
     {
       "version": "20260713201932",
@@ -1504,13 +1663,15 @@
       "filename": "supabase/migrations/20260713201932_filter_empty_league_season_options.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "d8800dc81ea96014e253f5a6671164fb489bdd9a7a338d9624152ba9a6de77c1",
+      "file_sha256": "50385b13ceab0055e40df0bff5e133c27a606b6e18aa2c55a86bd70bde9c87a3",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "0dbcd843d0749d3586f00bbdb7602e289c6ccacaf0ffe8f3b1d5644a71faaf66"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260713201932_filter_empty_league_season_options.sql",
-      "archived_sql_sha256": "4f194bdbaac8710d1d8e9b561e33a39b0596d52493ea28568599869e45c29693"
+      "archived_sql_sha256": "8dfc35e74cf6492d918af4a99a5aba144d7ad532927bcf82361bdf363396dd4d",
+      "pre_merge_checkout_sha256": "d8800dc81ea96014e253f5a6671164fb489bdd9a7a338d9624152ba9a6de77c1",
+      "archived_sql_pre_merge_checkout_sha256": "4f194bdbaac8710d1d8e9b561e33a39b0596d52493ea28568599869e45c29693"
     },
     {
       "version": "20260727192639",
@@ -1518,13 +1679,15 @@
       "filename": "supabase/migrations/20260727192639_research_season_transfer_scope.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "af448bec653156edbea04dfbb50e34ea1950ba46653afcc421c6b236f3a3e634",
+      "file_sha256": "83f4bea6b1f94dc44132151ff145f635666374b3b8e539fcdddccac48af3c062",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "a07bb08ce9ee811338d42bb231fada8c4bf8e0090893587c00f97ab884b202bf"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260727192639_research_season_transfer_scope.sql",
-      "archived_sql_sha256": "9f8b0ea790928c0b1e586de08d0947fbf19b08a32f96140ecb6a3da654fa75b4"
+      "archived_sql_sha256": "c8639bff59b2771890cad0461365d7f602f8ca66ccc0e83cdec61afbfdff1cc9",
+      "pre_merge_checkout_sha256": "af448bec653156edbea04dfbb50e34ea1950ba46653afcc421c6b236f3a3e634",
+      "archived_sql_pre_merge_checkout_sha256": "9f8b0ea790928c0b1e586de08d0947fbf19b08a32f96140ecb6a3da654fa75b4"
     },
     {
       "version": "20260727193658",
@@ -1532,13 +1695,15 @@
       "filename": "supabase/migrations/20260727193658_player_rank_facts_typed_metrics.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "f8071a8ced6a15cbc684dbb1699ef655c2972df71ce4d95c71d50ad4c99c1ec0",
+      "file_sha256": "9a819bc0ec8fd3a718db6093953da1299cd55d1a4ffe119cc0ff15eaaad3e925",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "49071c001a2070d1c4a9a395aa4961ff55d515597edc78c32e94233aafa31627"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260727193658_player_rank_facts_typed_metrics.sql",
-      "archived_sql_sha256": "34aa3ce575edda196cf6d111d011afcd7159ea593b99d0c2baf2db59613b04a6"
+      "archived_sql_sha256": "b700046aa26ef13a29d874878561c10a9dec61572a696537c7a17fe3fef06507",
+      "pre_merge_checkout_sha256": "f8071a8ced6a15cbc684dbb1699ef655c2972df71ce4d95c71d50ad4c99c1ec0",
+      "archived_sql_pre_merge_checkout_sha256": "34aa3ce575edda196cf6d111d011afcd7159ea593b99d0c2baf2db59613b04a6"
     },
     {
       "version": "20260728210000",
@@ -1546,7 +1711,7 @@
       "filename": "supabase/migrations/20260728210000_match_overview_storage.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "39b9258561933a15e80939e70dc5873e66801b484f99f401b918f1a76c6d8bd0",
+      "file_sha256": "bc48a9a63bb9071d263162e3f68eb089570f200149685c82c319266aa8936ad4",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "062717cf7747cbb519ce621ce3b816ba423a377d6d04196b540e0dbfe7602e74",
@@ -1571,7 +1736,9 @@
         "17d1f1854325f818a5ca6edcf1ddc063b6a991ff79c93560137cc468aa3b11e8"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260728210000_match_overview_storage.sql",
-      "archived_sql_sha256": "a0f227306d62d7807edc928920996ae8bb678303b19f3428a55b3cfe38921018"
+      "archived_sql_sha256": "86d76171673c2489c45ac894e59be327ba606db0315323dde9a36c2b716c195b",
+      "pre_merge_checkout_sha256": "39b9258561933a15e80939e70dc5873e66801b484f99f401b918f1a76c6d8bd0",
+      "archived_sql_pre_merge_checkout_sha256": "a0f227306d62d7807edc928920996ae8bb678303b19f3428a55b3cfe38921018"
     },
     {
       "version": "20260728211000",
@@ -1579,7 +1746,7 @@
       "filename": "supabase/migrations/20260728211000_match_overview_context_queue.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "6ce0e9e64b55239050af4a3d36604207fc8a62ea12287a3cec8a939e490f1e7e",
+      "file_sha256": "4445a20d66e7a50b03389fdb95ff6f2eb31836590a3fe82c4f94061b6376c5cc",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "86231439763aeb375be6dbf9095628f641ea620cff4bde1dc6677c8c6951d34f",
@@ -1601,7 +1768,9 @@
         "902acb5c24e4e56fcd0ae629e003d2ebc0e3e9665439fc764fcc87d3a09de661"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260728211000_match_overview_context_queue.sql",
-      "archived_sql_sha256": "032746ef74b39bd6749fa14213cd59af59f6e3cceb003195588ed001ac310f53"
+      "archived_sql_sha256": "fecf86d1b7936f9df39336a8556574f19b0127aa8fb71be8b0a0596d7cf0f6bc",
+      "pre_merge_checkout_sha256": "6ce0e9e64b55239050af4a3d36604207fc8a62ea12287a3cec8a939e490f1e7e",
+      "archived_sql_pre_merge_checkout_sha256": "032746ef74b39bd6749fa14213cd59af59f6e3cceb003195588ed001ac310f53"
     },
     {
       "version": "20260729220000",
@@ -1609,7 +1778,7 @@
       "filename": "supabase/migrations/20260729220000_match_overview_lifecycle_recovery.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "ab4d84b6ea890501f0d02d56e1d10d76281d61e8a47b58e7cb5526c1d0888ab3",
+      "file_sha256": "b7276d58f7eca26b4202a55723abde029ac2bf5ce82faf4cec4a138e2da8f913",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "025c3be341048f945cb98099d1aa1dd89e94db8e12e9465347759d3338cf86e1",
@@ -1623,7 +1792,9 @@
         "05c336da4525aeef693ee51356ceaf2601ba05de34edb3415b90181a3678ee17"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260729220000_match_overview_lifecycle_recovery.sql",
-      "archived_sql_sha256": "74a4df892a79ae78193e892c7373d385892802f07aa225da987e64f98b2efdb5"
+      "archived_sql_sha256": "cbfa9a5d5985bbc9bff599463122321fe62f6d91f4df6cf06bfe6df310e7d72f",
+      "pre_merge_checkout_sha256": "ab4d84b6ea890501f0d02d56e1d10d76281d61e8a47b58e7cb5526c1d0888ab3",
+      "archived_sql_pre_merge_checkout_sha256": "74a4df892a79ae78193e892c7373d385892802f07aa225da987e64f98b2efdb5"
     },
     {
       "version": "20260729221000",
@@ -1631,7 +1802,7 @@
       "filename": "supabase/migrations/20260729221000_match_overview_claim_recovery.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "bf36fb80adb6e33f352c8d03495453d8e1e5e58337a3a3e7e65c811e5e8a7956",
+      "file_sha256": "306f2b3a651c3cb29060c2733e873b3083bbbcc35d5fe195aee0d53df1d25b77",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "abcb71dae24083c0cd1c133ed199deb195c16efb4a52f7a05075b8014207b8ea",
@@ -1676,7 +1847,9 @@
         "baee73be31adf00253ca2590751c1875306cf1e6124862368749d47f1d276176"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260729221000_match_overview_claim_recovery.sql",
-      "archived_sql_sha256": "ade67bcf99fffe57de739d94dca4ad0c4f560965430816d6487a316341190d9f"
+      "archived_sql_sha256": "fb0064681c63b59393543fc25885e48e94c98250db12870aaa441a56923c818d",
+      "pre_merge_checkout_sha256": "bf36fb80adb6e33f352c8d03495453d8e1e5e58337a3a3e7e65c811e5e8a7956",
+      "archived_sql_pre_merge_checkout_sha256": "ade67bcf99fffe57de739d94dca4ad0c4f560965430816d6487a316341190d9f"
     },
     {
       "version": "20260730203817",
@@ -1684,13 +1857,15 @@
       "filename": "supabase/migrations/20260730203817_faseA_observability_tables.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "ff1341f98993490015352f591c1378a60486d7a341a95725d4713468f5dd6394",
+      "file_sha256": "8c2bdd2b94fbd10c77d1c80d9052b5b847a38118ca1717a279c758cd653dff49",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "7ef336068f90f97d27bf3d7de6808b6e1b6571c1d1e2b5566d22e95b041cc965"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260730203817_faseA_observability_tables.sql",
-      "archived_sql_sha256": "23e053578ac2305793cae289e8be68a6550656cb4847fcab4b28faae653b9a85"
+      "archived_sql_sha256": "d8670e7e5899d99757f0965a0f25dced492c4927a5fb05ec78798eb124242037",
+      "pre_merge_checkout_sha256": "ff1341f98993490015352f591c1378a60486d7a341a95725d4713468f5dd6394",
+      "archived_sql_pre_merge_checkout_sha256": "23e053578ac2305793cae289e8be68a6550656cb4847fcab4b28faae653b9a85"
     },
     {
       "version": "20260809070928",
@@ -1698,7 +1873,7 @@
       "filename": "supabase/migrations/20260809070928_match_overview_bounded_queue_rollout.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "32b53c85fb82c5851b991add5c8e9e478b15b31d862f3a9260503612d9c81766",
+      "file_sha256": "c7fd0462306bd739eeb80306775cdfbf072999279c40d441a3d10743e8e4b383",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "faf90e1b56b7d1a4c48724cdd79ce49d7bd8937014275e255261e924cdda1dde",
@@ -1731,7 +1906,9 @@
         "d3716dff4a6f1d215d858312d82e69e2eddc59200ed92b1ab01105b8eba7ed15"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260809070928_match_overview_bounded_queue_rollout.sql",
-      "archived_sql_sha256": "73586b12611e929389890cca5cf276d40b7d81a35418404fafae5bdef0254374"
+      "archived_sql_sha256": "b4bd873c2592cd74db940e386b2b7f853411eca6491d99c19ae8efae3095dfef",
+      "pre_merge_checkout_sha256": "32b53c85fb82c5851b991add5c8e9e478b15b31d862f3a9260503612d9c81766",
+      "archived_sql_pre_merge_checkout_sha256": "73586b12611e929389890cca5cf276d40b7d81a35418404fafae5bdef0254374"
     },
     {
       "version": "20260812105943",
@@ -1739,13 +1916,15 @@
       "filename": "supabase/migrations/20260812105943_wave0_security_hardening.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "81058ae1bdc415917838c6b632b94e6c62af429af74e112a122d9a25adcd76e7",
+      "file_sha256": "602e271b36400ea7d3e9acde34f945e27e6b888fe1d752c6a6b3c21eb148923b",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "158cc01d457c1a085e299a172a9ef58f743bdfabf911cd7a1ebeba27441496d0"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260812105943_wave0_security_hardening.sql",
-      "archived_sql_sha256": "85fa26d3f406fee419accc42ee46ee9a2b33b938fa25f2e64351914be5499b75"
+      "archived_sql_sha256": "93fc9c78b9d5925e7a1a3da0f4badd79649d2e43682b612b7df2d525eacfcf39",
+      "pre_merge_checkout_sha256": "81058ae1bdc415917838c6b632b94e6c62af429af74e112a122d9a25adcd76e7",
+      "archived_sql_pre_merge_checkout_sha256": "85fa26d3f406fee419accc42ee46ee9a2b33b938fa25f2e64351914be5499b75"
     },
     {
       "version": "20260812202916",
@@ -1753,13 +1932,15 @@
       "filename": "supabase/migrations/20260812202916_wave1_internal_ai_tables_security.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "225671f084d0b505482e689248d9c498ab9694147fc0b5bdc6f3e92fd8510965",
+      "file_sha256": "6fd9e30405205e0de1ad11b4290b5ab5904f405e0fc44546635a89d8dedac0bf",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "529fc8a18b1d2162b483a195fc9f0fa8905bd627c4e6c365888dd6f83322a96e"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260812202916_wave1_internal_ai_tables_security.sql",
-      "archived_sql_sha256": "5e70cad810b3d334edaab64e0d6608bf0c735f53a5100f1c752c4075a2c557d2"
+      "archived_sql_sha256": "ec963c176d0e529be4dd98bc65f9321ba1694550b1c2b73f9fcf2203aaa15c38",
+      "pre_merge_checkout_sha256": "225671f084d0b505482e689248d9c498ab9694147fc0b5bdc6f3e92fd8510965",
+      "archived_sql_pre_merge_checkout_sha256": "5e70cad810b3d334edaab64e0d6608bf0c735f53a5100f1c752c4075a2c557d2"
     },
     {
       "version": "20260813094423",
@@ -1767,13 +1948,15 @@
       "filename": "supabase/migrations/20260813094423_wave1_5_noncrud_privilege_hardening.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "97f6fd67f66e02e89a6afcdaa8e05da7f7e6501239b471ffa22cf3a912cf5f10",
+      "file_sha256": "686ceca2dc086b4fd8d7d878417ee11a768de1f67282940650ce01b8e182dbcc",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "4dff011b26f81af9d52ab47144fd96e759835e91b146b260371958d136ee1233"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260813094423_wave1_5_noncrud_privilege_hardening.sql",
-      "archived_sql_sha256": "b3eb9abe859e472fe8346e11fd8543f1618c5e58bc89357f51c54de7fa3c6cec"
+      "archived_sql_sha256": "b731aafa908342670e5c25803054b7a60de56a3a1bf4d623c46a0847e0e735ce",
+      "pre_merge_checkout_sha256": "97f6fd67f66e02e89a6afcdaa8e05da7f7e6501239b471ffa22cf3a912cf5f10",
+      "archived_sql_pre_merge_checkout_sha256": "b3eb9abe859e472fe8346e11fd8543f1618c5e58bc89357f51c54de7fa3c6cec"
     },
     {
       "version": "20260814102803",
@@ -1781,13 +1964,15 @@
       "filename": "supabase/migrations/20260814102803_wave2a_c002_view_security_hardening.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "22cf8d3c95140bb4f8ddd1e82f81ed76b6c5b9ef5c0061f28dca793feddc1408",
+      "file_sha256": "794495333cb1ea552c4a3828559ab2b5f37066ed0f403f0ed15b16c559257f34",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "3bb12dc46a69bcbb2794a714457602cb6ca74fb485d44059b6ffad60c611eede"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260814102803_wave2a_c002_view_security_hardening.sql",
-      "archived_sql_sha256": "bd7123144069c4d2522b87ccd9e243241eae9ffba69b5103819db9df5241a481"
+      "archived_sql_sha256": "08f3e29855bb935ebcebf8c91898dc4522b7ae5c998ffac1e81fd51d8ba9bf7d",
+      "pre_merge_checkout_sha256": "22cf8d3c95140bb4f8ddd1e82f81ed76b6c5b9ef5c0061f28dca793feddc1408",
+      "archived_sql_pre_merge_checkout_sha256": "bd7123144069c4d2522b87ccd9e243241eae9ffba69b5103819db9df5241a481"
     },
     {
       "version": "20260814153329",
@@ -1795,13 +1980,15 @@
       "filename": "supabase/migrations/20260814153329_wave2b_execute_acl_hardening.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "bfcbc824b85994e949c67b0c45189e495cb35f0c897f4c5681ca408d379ed266",
+      "file_sha256": "44ccfb03772ed5c23e64b54c0e1b10fa2420d4add7a2f25ea97661bbc4fb8893",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "2944b15e71c204b5d25a8582571313f4434026b627b5e1a377b55e82d6ccef08"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260814153329_wave2b_execute_acl_hardening.sql",
-      "archived_sql_sha256": "5ccccbe8d0411c1b15e04aa169c293a2355987a4714efab20be5898aaa3e1beb"
+      "archived_sql_sha256": "b907a1189c2341222bf9eac161f967c9d1b74f4e83b1bfe7293a7b22b301b3e8",
+      "pre_merge_checkout_sha256": "bfcbc824b85994e949c67b0c45189e495cb35f0c897f4c5681ca408d379ed266",
+      "archived_sql_pre_merge_checkout_sha256": "5ccccbe8d0411c1b15e04aa169c293a2355987a4714efab20be5898aaa3e1beb"
     },
     {
       "version": "20260819095228",
@@ -1809,13 +1996,15 @@
       "filename": "supabase/migrations/20260819095228_wave2b2_maintenance_execute_acl_hardening.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "5efc53ae894c43dd84d60e518419fbc42777bb62ba11837445c214f2c96a5be9",
+      "file_sha256": "abc5b2463d1a32b603e42a833de2a229100c32180febb7d0a87101928302f881",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "15d5cf90ae5fa92da74afeb09ceac8ad9e64877ce37ee1b9f42ad9b9b040a9f0"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260819095228_wave2b2_maintenance_execute_acl_hardening.sql",
-      "archived_sql_sha256": "206b636c323dae5cd6827f2cf77433357eb77921f98cc46313b7fa71eb57a2c4"
+      "archived_sql_sha256": "f579fdbd390b9d07f7c7fe8f0916169ab0ddd60b3b91772c5544b8136cd0373b",
+      "pre_merge_checkout_sha256": "5efc53ae894c43dd84d60e518419fbc42777bb62ba11837445c214f2c96a5be9",
+      "archived_sql_pre_merge_checkout_sha256": "206b636c323dae5cd6827f2cf77433357eb77921f98cc46313b7fa71eb57a2c4"
     },
     {
       "version": "20260819165055",
@@ -1823,13 +2012,15 @@
       "filename": "supabase/migrations/20260819165055_sensitive_prediction_calibration_table_crud_hardening.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "2daeb2b1544de5b8345251fc2585ff398e1b909d2ab5d89f3f4b93768b63db5c",
+      "file_sha256": "765bf20a1109a2badf387f79477278dace0e311d069d36a962df4ff57b60f99f",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "a3ed38d63b3da1226c157fba7a321268b7cea1c57e50b29e99e6bc93491c3783"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260819165055_sensitive_prediction_calibration_table_crud_hardening.sql",
-      "archived_sql_sha256": "1572cb11fad10d350ad6fa9fcdad8a6073f4f321f131b3fed9a09291b49679f0"
+      "archived_sql_sha256": "b5ff133d11c327065d2a4efa0e754d577bc8007d0e4afe118dca85373708db0a",
+      "pre_merge_checkout_sha256": "2daeb2b1544de5b8345251fc2585ff398e1b909d2ab5d89f3f4b93768b63db5c",
+      "archived_sql_pre_merge_checkout_sha256": "1572cb11fad10d350ad6fa9fcdad8a6073f4f321f131b3fed9a09291b49679f0"
     },
     {
       "version": "20260820161010",
@@ -1837,13 +2028,15 @@
       "filename": "supabase/migrations/20260820161010_prediction_lifecycle_source_table_crud_hardening.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "a66a093d4bc671f7dc4cec0527e04546094ee57ed054ee20b043517234f6bfbf",
+      "file_sha256": "6600603f02b9e2c36fbebba12ecba847cfa9058d38e5386e1756ffb35798a775",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "782696447f0e750201ec937e6fa294685b0fb0de36d196285ff21cbc8fb8848a"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260820161010_prediction_lifecycle_source_table_crud_hardening.sql",
-      "archived_sql_sha256": "03d750364a4a2d432af6d09d85a335ab9b88edd53c168103885b47bdd8bc2394"
+      "archived_sql_sha256": "70ebb863f18566af4a0ee8e3fd5739ef5915b663b2a9e2a6d35f4504402645db",
+      "pre_merge_checkout_sha256": "a66a093d4bc671f7dc4cec0527e04546094ee57ed054ee20b043517234f6bfbf",
+      "archived_sql_pre_merge_checkout_sha256": "03d750364a4a2d432af6d09d85a335ab9b88edd53c168103885b47bdd8bc2394"
     },
     {
       "version": "20260822165711",
@@ -1851,13 +2044,15 @@
       "filename": "supabase/migrations/20260822165711_team_rivals_public_read.sql",
       "status": "APPLIED_MARKER_WITH_ARCHIVED_SQL_MATCH",
       "source": "clean 137-file Git source plus remote-production-history SQL archive",
-      "file_sha256": "0044462ea861696e1f55d28f8d3b0cc29ef18ea450bc769239aca02615831c42",
+      "file_sha256": "b740e2af1e32fbf0b30159d8a055ea91f8acbd8e298f4b8bd704bf08855f4834",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "9776aa3877b4cd53a5d71dde5faa5d1fe531423736eb2f73c31c255a655169bd"
       ],
       "archived_sql_file": "supabase/migrations_legacy/remote-production-history/20260822165711_team_rivals_public_read.sql",
-      "archived_sql_sha256": "be13ae6a4cb02e494edbd823e6a8faee2be5411001644e59dd9a60d8a2516d48"
+      "archived_sql_sha256": "39ff51719bc15571607183135dd7ca8ce077c603f51fe31996048dd64beeb20f",
+      "pre_merge_checkout_sha256": "0044462ea861696e1f55d28f8d3b0cc29ef18ea450bc769239aca02615831c42",
+      "archived_sql_pre_merge_checkout_sha256": "be13ae6a4cb02e494edbd823e6a8faee2be5411001644e59dd9a60d8a2516d48"
     },
     {
       "version": "20260822165712",
@@ -1865,7 +2060,7 @@
       "filename": "supabase/migrations/20260822165712_production_schema_baseline.sql",
       "status": "APPLIED_SQL_MATCH",
       "source": "clean 137-file Git source",
-      "file_sha256": "a0e78ce5c16aaaecff7831bd1be193c9d2b70faf25328eef1093af6594572cd4",
+      "file_sha256": "c9ac5d524bb53693a515110ceafdbce63c0f35a1c5a7eb2ef493ff5b34824b65",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "ae196713180f4508690999a16e7c9e6dcc86093ab70a3b7e2fe41fad10ebc137",
@@ -4554,7 +4749,8 @@
         "c13f937bd6e16c1a95c741fd9d96ca6225a90b07eab6b7bc00d484c2591ff69f",
         "d80db9b458641f933b94f2020da6821d3eef885f3caf2a3fda4596abb852b231",
         "c5defdece2107a13f3b2bb070faa76e499e612b68cadf813b34c5a4fb5c1587c"
-      ]
+      ],
+      "pre_merge_checkout_sha256": "a0e78ce5c16aaaecff7831bd1be193c9d2b70faf25328eef1093af6594572cd4"
     },
     {
       "version": "20260822165713",
@@ -4562,11 +4758,12 @@
       "filename": "supabase/migrations/20260822165713_seed_reference_plans.sql",
       "status": "APPLIED_SQL_MATCH",
       "source": "clean 137-file Git source",
-      "file_sha256": "f86b773d20c6c2fc83a575678d2d4abb91b2c56c37398e911eb5870666d9b228",
+      "file_sha256": "412ec3a7c9aafe9832f14e040e8e00a69ab72f50c0927edfb1ad3eebd289b3b0",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "fdce22b15cd3b06aca9fc482c3f520648f7bc9ae85de2737e0474c13bae174d3"
-      ]
+      ],
+      "pre_merge_checkout_sha256": "f86b773d20c6c2fc83a575678d2d4abb91b2c56c37398e911eb5870666d9b228"
     },
     {
       "version": "20260824184159",
@@ -4574,7 +4771,7 @@
       "filename": "supabase/migrations/20260824184159_prediction_pipeline_client_access_hardening.sql",
       "status": "APPLIED_SQL_MATCH",
       "source": "clean 137-file Git source",
-      "file_sha256": "d57f8f8bdbf076c886ab24c7dc491d9fa20538efedc814ec9d286635c460d5a3",
+      "file_sha256": "bdfdb2a58c150642d740e57fcdd2d9682c15b348d90d1019b1ea8828323e3f19",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "fb18028cb11dfcfd3bb5a5b8e48ee9ad8af25b3d985fcf29a49caf629dc3f1c8",
@@ -4585,7 +4782,8 @@
         "9dbf8c3abf2d5b5b580584c20f87f5cf28ee3fdc43cd66323befb5cb8d492ee3",
         "b39250b2fc9d33dbcb4953849e5b220f83e00b780d0c279201a7d16e75058592",
         "a9ed1f6d2640944455ac3267bd2045c8b36a6965f98b4338cab5448ad9b9b6bc"
-      ]
+      ],
+      "pre_merge_checkout_sha256": "d57f8f8bdbf076c886ab24c7dc491d9fa20538efedc814ec9d286635c460d5a3"
     },
     {
       "version": "20260824215253",
@@ -4593,14 +4791,15 @@
       "filename": "supabase/migrations/20260824215253_database_function_contract_repairs.sql",
       "status": "APPLIED_SQL_MATCH",
       "source": "clean 137-file Git source",
-      "file_sha256": "35311469da50704ecffaef65b0813b5e6f5d153000c06aade9bbc9e855aedfae",
+      "file_sha256": "eeb66d1cef96e9b07b53a3e2dcdec115c2d37b38fc45c890cfddeda61726d5fd",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "fa05a76420c03d2d1e1f652b0cc9664e7bbe28c2c399c3a22148c92dbc816901",
         "f5ff55ce9a8a56b2c96767f08bb98516b8598e24159f75f348083040bad14b24",
         "579244b4c9ad4b8156dae1baabb4fdb96871c5eb6fb9bf92f418ad359947b440",
         "6bf213a146dadbbbe8c756f38450fa39a6fa326d7fe669e38853ef1bb88d28d9"
-      ]
+      ],
+      "pre_merge_checkout_sha256": "35311469da50704ecffaef65b0813b5e6f5d153000c06aade9bbc9e855aedfae"
     },
     {
       "version": "20260824221343",
@@ -4608,7 +4807,7 @@
       "filename": "supabase/migrations/20260824221343_mutable_internal_rpc_execute_hardening.sql",
       "status": "APPLIED_SQL_MATCH",
       "source": "clean 137-file Git source",
-      "file_sha256": "9608a55deaa48def1427ef7a874186b14a23bf45341327bfe55e01fe19cd41a7",
+      "file_sha256": "396e6b44c843458a49385136ea378592f2cdc1c6978bf4dcf474509372c858da",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "3a95265d1337ac8575e97134dce7965c15a56cb638df50369604d514692b79f3",
@@ -4652,7 +4851,8 @@
         "64baa64d001a2650db9dc4e2672da7e032a0dc9f9a89a08762ff6d72977df989",
         "a7b3a07726e5dcec40dca18c91fc6b53d2f4bba41c730f37f45fb663bd0fc721",
         "9505cacb7c710ed17125fcc6cb3669e8ddca6c8cd8af6a31f6b3cd64604c3098"
-      ]
+      ],
+      "pre_merge_checkout_sha256": "9608a55deaa48def1427ef7a874186b14a23bf45341327bfe55e01fe19cd41a7"
     },
     {
       "version": "20260826132602",
@@ -4660,11 +4860,12 @@
       "filename": "supabase/migrations/20260826132602_postgres_public_table_sequence_default_privilege_hardening.sql",
       "status": "APPLIED_SQL_MATCH",
       "source": "clean 137-file Git source",
-      "file_sha256": "3c427a66c4d659dd0fd1f7c2e4bcef7d1e9bd1959b423276b4f876adba58c77a",
+      "file_sha256": "93bbcee768917522d3ed7c4dbb94f100bf7cdd9e78442791db93d856aae42cff",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "2a635b0a40b5348aaafc6a785d6d3345c74f594682a863483ecfc03f4484dc9d"
-      ]
+      ],
+      "pre_merge_checkout_sha256": "3c427a66c4d659dd0fd1f7c2e4bcef7d1e9bd1959b423276b4f876adba58c77a"
     },
     {
       "version": "20260827090508",
@@ -4672,11 +4873,12 @@
       "filename": "supabase/migrations/20260827090508_existing_public_sequence_client_acl_hardening.sql",
       "status": "APPLIED_SQL_MATCH",
       "source": "clean 137-file Git source",
-      "file_sha256": "876d73bb70ee690931e39004ea383ec8fb844b9b3dd4dc9930d01e7110f17519",
+      "file_sha256": "ffb2b6f80f74ddbebcaf6fab4dbdbf8b16a7fe97d0e66a707e86f8a3d8caa141",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "90ead809c437b003e3df505d9ae263566385460270eed04bffea76605a35e795"
-      ]
+      ],
+      "pre_merge_checkout_sha256": "876d73bb70ee690931e39004ea383ec8fb844b9b3dd4dc9930d01e7110f17519"
     },
     {
       "version": "20260827120500",
@@ -4684,7 +4886,7 @@
       "filename": "supabase/migrations/20260827120500_winai_entitlement_boundary.sql",
       "status": "APPLIED_SQL_MATCH",
       "source": "clean 137-file Git source",
-      "file_sha256": "7ada614d3f21e6d7b44e0053a19161f75e4f9c3db318867973ef0afe0e753302",
+      "file_sha256": "a9d20167cdf0a6db4b00add8192649eb8696537132683b0e5d3826ddff65dd7b",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "b05876f466b4750f3c5c2fcd9ec1aaa09a27404a5be3274fed5d7b72f811d676",
@@ -4715,7 +4917,8 @@
         "33517eaa2f1bfaf2e8b7ba11d801eeb8a981420c401a9f8f28e0ed5c90d1b6c0",
         "16633c76bbdae2ce4a14158dc87fc3f0193f8d2b722732a7d31f19bf212b66de",
         "31304a36afddacce6955d4cf0231b17679ca2c2592fc5bdcb215263012104a17"
-      ]
+      ],
+      "pre_merge_checkout_sha256": "7ada614d3f21e6d7b44e0053a19161f75e4f9c3db318867973ef0afe0e753302"
     },
     {
       "version": "20260827133000",
@@ -4723,7 +4926,7 @@
       "filename": "supabase/migrations/20260827133000_winai_dashboard_resource_bounds.sql",
       "status": "APPLIED_SQL_MATCH",
       "source": "clean 137-file Git source",
-      "file_sha256": "7e2b38d3939cc9a0fc3d81b600c82ae0f095c6570d60547d2dc895773c886f68",
+      "file_sha256": "cc6b78fc9f58c65867857bc503af43049ab5ba628a4574010c19a51d3a1c5184",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "a7b74ccb179b2dde8207401a8e1a7327eed779a671f50f678ad2d3a0b1940793",
@@ -4732,7 +4935,8 @@
         "98693e960232ac0edd7ac71998de0ebe81a58b1eb10c5baaf6298e7548c56315",
         "b6b67703b1eb8848ec00087502745e66487109028673d14a0c8988627c05b73a",
         "11ec1112f327c41c58855f1a7da808d247edfd2c019cc15cb15d0b93a827a0fd"
-      ]
+      ],
+      "pre_merge_checkout_sha256": "7e2b38d3939cc9a0fc3d81b600c82ae0f095c6570d60547d2dc895773c886f68"
     },
     {
       "version": "20260828192032",
@@ -4752,7 +4956,7 @@
       "filename": "supabase/migrations/20260828213000_plpgsql_temp_table_lint_contracts.sql",
       "status": "APPLIED_SQL_MATCH",
       "source": "clean 137-file Git source",
-      "file_sha256": "b3062021124bf2066f7edfac64c9683429b334568f0499b2d42d27f2c7e3afb2",
+      "file_sha256": "273dc4e506f71123978c354e09b3bd777b466e9634c9ee098eca8689a58b0f4b",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "ee65f4d8f24a22eb69f1717883feb1e704c4a44020b2356831dbc46d87b54cfd",
@@ -4762,7 +4966,8 @@
         "6d378be98e923d1f0b41256b65eb94c1b842685d28f8227b0cac1e1b9b0787ec",
         "178a096772392f0a72aca9e9d242fac08cbc2036ea15b410e3f51391636544d4",
         "cf16955394cd5a4b6bf2e0ba47a3648234d54388f87c1f05d6069ac806d8f872"
-      ]
+      ],
+      "pre_merge_checkout_sha256": "b3062021124bf2066f7edfac64c9683429b334568f0499b2d42d27f2c7e3afb2"
     },
     {
       "version": "20260829101610",
@@ -4794,11 +4999,12 @@
       "filename": "supabase/migrations/20260901173000_filter_unfinished_team_ideal_formation.sql",
       "status": "APPLIED_SQL_MATCH",
       "source": "clean 137-file Git source",
-      "file_sha256": "209445b6f9d80c90cb14d8b780e6a89f85e8c0905dae38a31d3f53f31328b1c8",
+      "file_sha256": "64c5367c2b6f5dc7bb74b67422f55c8e964b00b9905d80da7ca448f3285a663c",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "f12f072353c2bc626dadee485d4f7bc7692b3a7c7998001e03db3d642efc3424"
-      ]
+      ],
+      "pre_merge_checkout_sha256": "209445b6f9d80c90cb14d8b780e6a89f85e8c0905dae38a31d3f53f31328b1c8"
     },
     {
       "version": "20260901174709",
@@ -4806,11 +5012,12 @@
       "filename": "supabase/migrations/20260901174709_normalize_player_final_fixture_statuses.sql",
       "status": "APPLIED_SQL_MATCH",
       "source": "clean 137-file Git source",
-      "file_sha256": "004dff8b5e51abaf679b2550d8251d0d4d442dcb66c2aa0c28077b9a8c216490",
+      "file_sha256": "3420986fd0000dc07c0998f5e057a41192a0c4cb13ad09a4f5cf25d73638e3fa",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "03728f5cf52127fb69c2bfb993d22c060068026515e38f12bce518f133dbc457"
-      ]
+      ],
+      "pre_merge_checkout_sha256": "004dff8b5e51abaf679b2550d8251d0d4d442dcb66c2aa0c28077b9a8c216490"
     },
     {
       "version": "20260902191331",
@@ -4818,11 +5025,12 @@
       "filename": "supabase/migrations/20260902191331_filter_recent_form_to_final_fixtures.sql",
       "status": "APPLIED_SQL_MATCH",
       "source": "clean 137-file Git source",
-      "file_sha256": "104079300c903f6ac31d34e5c2cfee2dab68fc8a94408281ed131e3f948d2333",
+      "file_sha256": "c6b8c5ed710b980f528e7903cb44fe50fa68b3a048f4f198367bf42bdac832ce",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "03e1284ce4cfed4566a33377d0c0b5d4dd09fa420e8bb85753dcf4fc5ae8080c"
-      ]
+      ],
+      "pre_merge_checkout_sha256": "104079300c903f6ac31d34e5c2cfee2dab68fc8a94408281ed131e3f948d2333"
     },
     {
       "version": "20260902201149",
@@ -4830,11 +5038,12 @@
       "filename": "supabase/migrations/20260902201149_improve_home_search_relevance.sql",
       "status": "APPLIED_SQL_MATCH",
       "source": "clean 137-file Git source",
-      "file_sha256": "8d39ad343d59dec367f62f5c425ea4fe5757a40bc02777ac4b11c8fd5c030009",
+      "file_sha256": "2c0485c47c5d6eb0a7f245313b9e834c311533766a7f7611c0d784949826e47c",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "b2339bd6712b1d24a4d80638add97425763876b4ce1b1445549fff5a83a71719"
-      ]
+      ],
+      "pre_merge_checkout_sha256": "8d39ad343d59dec367f62f5c425ea4fe5757a40bc02777ac4b11c8fd5c030009"
     },
     {
       "version": "20260902210000",
@@ -4842,11 +5051,12 @@
       "filename": "supabase/migrations/20260902210000_normalize_team_played_match_gates.sql",
       "status": "APPLIED_SQL_MATCH",
       "source": "clean 137-file Git source",
-      "file_sha256": "03d6326c7d045e748b5677c99ae355f9f447b818e7ce7962afa5f12d7b571099",
+      "file_sha256": "988f78e411cd8d6a211c60551af222fecc5908660f30be81add193a73f62c1a8",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "4eb738e6329908a0d415cc3835492a9b4486abc2d496f07abbcab45eb80fa20c"
-      ]
+      ],
+      "pre_merge_checkout_sha256": "03d6326c7d045e748b5677c99ae355f9f447b818e7ce7962afa5f12d7b571099"
     },
     {
       "version": "20260903085429",
@@ -4866,11 +5076,12 @@
       "filename": "supabase/migrations/20260903153136_align_full_rebuild_final_fixture_statuses.sql",
       "status": "APPLIED_SQL_MATCH",
       "source": "clean 137-file Git source",
-      "file_sha256": "989772c0bffe5cc77f2a3b3704a7262eb5896a83e6e8a056f44011596c211257",
+      "file_sha256": "45ddbb789aba281d82ccee34dd5c515a091a79f43f630267468c35e7307fd679",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "63241475e099c956f42599d48f704ccdf8c889af0cfdb77d657ccf2ff4548e80"
-      ]
+      ],
+      "pre_merge_checkout_sha256": "989772c0bffe5cc77f2a3b3704a7262eb5896a83e6e8a056f44011596c211257"
     },
     {
       "version": "20260903154829",
@@ -4890,7 +5101,7 @@
       "filename": "supabase/migrations/20260903202525_canonical_fixture_goal_model_emissions.sql",
       "status": "APPLIED_SQL_MATCH",
       "source": "clean 137-file Git source",
-      "file_sha256": "90663bd8a03d9ca373fc06f6feb1205c2c7b5ba89dbbea4c14753078efe73d9d",
+      "file_sha256": "a8686ad47aad7a9a62f674769960e7d1c7b7446ddf6e41bb2b5a719aaa3e8f3a",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "e6f07d43b5c21db0fbb9a31feac2dc599787763393dd5acbfad80e247eb02ad5",
@@ -4924,7 +5135,8 @@
         "329f7d5c740cbd2f4c1025c4cff6ac71f36c8acc63e2f91a46ab3b2a709f8371",
         "d99fa9971d8d18d5f2f9461e75619b7ed036645daa7aa01f01b952725e40cb86",
         "9505cacb7c710ed17125fcc6cb3669e8ddca6c8cd8af6a31f6b3cd64604c3098"
-      ]
+      ],
+      "pre_merge_checkout_sha256": "90663bd8a03d9ca373fc06f6feb1205c2c7b5ba89dbbea4c14753078efe73d9d"
     },
     {
       "version": "20260905161422",
@@ -5540,7 +5752,7 @@
       "filename": "supabase/migrations/20260921081528_compare_v2_app_read_interface.sql",
       "status": "APPLIED_SQL_MATCH",
       "source": "clean 137-file Git source",
-      "file_sha256": "c7f98b875354ff4e47542c6c56399dd86cb9f26c75862a7bd83fc06eaf109c71",
+      "file_sha256": "e65aa23559d7d9a50dcd1df592f62d036961d58fccda83346d82eddfda9cbb13",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "e6f07d43b5c21db0fbb9a31feac2dc599787763393dd5acbfad80e247eb02ad5",
@@ -5564,7 +5776,8 @@
         "5eacb6bd5a61b39a1c5341725af74dfe0f4087b294ef1ff992527bc5f758a19e",
         "74ee721f2cc88b58cf1d1c191b7343a09fa569f1a61555ab84cc6c77b51b87ad",
         "9505cacb7c710ed17125fcc6cb3669e8ddca6c8cd8af6a31f6b3cd64604c3098"
-      ]
+      ],
+      "pre_merge_checkout_sha256": "c7f98b875354ff4e47542c6c56399dd86cb9f26c75862a7bd83fc06eaf109c71"
     },
     {
       "version": "20260921135011",
@@ -5572,7 +5785,7 @@
       "filename": "supabase/migrations/20260921135011_compare_v2_normal_producer_control_contract.sql",
       "status": "APPLIED_SQL_MATCH",
       "source": "origin/master",
-      "file_sha256": "c2ff6622e0d76781f432c9e862925fb0a57b9d503d7367122b1c8e4ed9f3513c",
+      "file_sha256": "abdb1f57f3078090dc95ae5db496714fe0f2d0231d755078025f130550b243bf",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "e6f07d43b5c21db0fbb9a31feac2dc599787763393dd5acbfad80e247eb02ad5",
@@ -5639,7 +5852,8 @@
         "e848561299687d82dc958aac129e3a4a18c2308e6d55ef7a04c598a928d38853",
         "d43d90060d04c3c072e3c294084f8f8884ebec5d66461ee1e6afb829db17b9db",
         "9505cacb7c710ed17125fcc6cb3669e8ddca6c8cd8af6a31f6b3cd64604c3098"
-      ]
+      ],
+      "pre_merge_checkout_sha256": "c2ff6622e0d76781f432c9e862925fb0a57b9d503d7367122b1c8e4ed9f3513c"
     },
     {
       "version": "20260921213000",
@@ -5647,13 +5861,14 @@
       "filename": "supabase/migrations/20260921213000_compare_v2_normal_producer_guard_acl_forward_fix.sql",
       "status": "APPLIED_SQL_MATCH",
       "source": "origin/master",
-      "file_sha256": "6c11702307205363f596b62edde39bd71929edc66bea5b2f6681f871ac4027a9",
+      "file_sha256": "b61c49b27b94b0f403e46e2500e1a45ff33877fba0013cef9cf36cd1a2e08458",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "e6f07d43b5c21db0fbb9a31feac2dc599787763393dd5acbfad80e247eb02ad5",
         "be5e9febaba618b05b8c76ba8ab03475ed550f8d0348e60d4ef2f0e64d7cd8f9",
         "9505cacb7c710ed17125fcc6cb3669e8ddca6c8cd8af6a31f6b3cd64604c3098"
-      ]
+      ],
+      "pre_merge_checkout_sha256": "6c11702307205363f596b62edde39bd71929edc66bea5b2f6681f871ac4027a9"
     },
     {
       "version": "20260922114600",
@@ -5661,11 +5876,12 @@
       "filename": "supabase/migrations/20260922114600_compare_v2_direct_github_dispatch_control.sql",
       "status": "APPLIED_SQL_MATCH",
       "source": "origin/master",
-      "file_sha256": "622213fa0dcccbb6cbcb320857a768b8487d9a81c250e31f4caade5e9fbc2762",
+      "file_sha256": "f2b85b91031765f8464b5976a22055adfc3f2a175eab22cb2e6f70a46c141350",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "f2b85b91031765f8464b5976a22055adfc3f2a175eab22cb2e6f70a46c141350"
-      ]
+      ],
+      "pre_merge_checkout_sha256": "622213fa0dcccbb6cbcb320857a768b8487d9a81c250e31f4caade5e9fbc2762"
     },
     {
       "version": "20260922155449",
@@ -5673,11 +5889,12 @@
       "filename": "supabase/migrations/20260922155449_compare_v2_activate_direct_producer_cron.sql",
       "status": "APPLIED_SQL_MATCH",
       "source": "origin/master",
-      "file_sha256": "641a0858d5e1099997460fe809ab991cee7f4dfcc3c8cfa7a80a5ea76a51cf6c",
+      "file_sha256": "5596c4cd7885f60853be8c3d5198b5d8c34abbb80a3b4f1b3fb2f0ceb3b3fd23",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "f228990f72bdb16bbde8da3dc0c3c712c78acdf5d4988f8f90b3134019e016ee"
-      ]
+      ],
+      "pre_merge_checkout_sha256": "641a0858d5e1099997460fe809ab991cee7f4dfcc3c8cfa7a80a5ea76a51cf6c"
     },
     {
       "version": "20261004132641",
@@ -5732,11 +5949,12 @@
       "filename": "supabase/migrations/20261006051434_compare_v2_wave1_market_serving.sql",
       "status": "APPLIED_SQL_MATCH",
       "source": "origin/master",
-      "file_sha256": "7af940934ba5eaf1e5a5510d55609c43d05f530f612c43e997ef08a530a25783",
+      "file_sha256": "8d5de8ab66b56689a0b65fb7aefba7b3ec4f18b916055eef97f8cfe6664ee311",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "f9229f67f8137dfa740860a785ce4b25c07d7641699754248aa80f8ccd78b057"
-      ]
+      ],
+      "pre_merge_checkout_sha256": "7af940934ba5eaf1e5a5510d55609c43d05f530f612c43e997ef08a530a25783"
     },
     {
       "version": "20261006094715",
@@ -5744,7 +5962,7 @@
       "filename": "supabase/migrations/20261006094715_compare_v2_wave1_performance_patch_release.sql",
       "status": "APPLIED_SQL_MATCH",
       "source": "origin/master",
-      "file_sha256": "d64d75a2df8fcb4a6da689727ccd2802c043a20912536eb61c55cb4ac0e9aff3",
+      "file_sha256": "1911c52598b5fe80e9e26d32826b353ae79bb27c757fcbead23169867f4bcbd3",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "e6f07d43b5c21db0fbb9a31feac2dc599787763393dd5acbfad80e247eb02ad5",
@@ -5757,7 +5975,8 @@
         "2d9a2e8e146320ed306cbcb7d25c71169193178d9b6b5b5647a4ae1bcd1b2021",
         "ada7b04c3ed1c3119df69ac9e2e1927dffc20f0514acfd32b8b46a4dc418b8d0",
         "9505cacb7c710ed17125fcc6cb3669e8ddca6c8cd8af6a31f6b3cd64604c3098"
-      ]
+      ],
+      "pre_merge_checkout_sha256": "d64d75a2df8fcb4a6da689727ccd2802c043a20912536eb61c55cb4ac0e9aff3"
     },
     {
       "version": "20261006115027",
@@ -5765,7 +5984,7 @@
       "filename": "supabase/migrations/20261006115027_compare_v2_cross_release_retry_lifecycle.sql",
       "status": "APPLIED_SQL_MATCH",
       "source": "origin/master",
-      "file_sha256": "08e47b10461315fbe9fe93284d751d8aee13a6397b808f15213cb5341f8427be",
+      "file_sha256": "9e9500867a91fd20306579ac52a89b43360e1d697a58eaa21b1d650abdfd2998",
       "sql_equivalence": true,
       "remote_statement_sha256": [
         "e6f07d43b5c21db0fbb9a31feac2dc599787763393dd5acbfad80e247eb02ad5",
@@ -5791,7 +6010,8 @@
         "5acded1c20a762bd121fa33c23935736ff6cdc690e668b38c997885992eafc31",
         "261e92ad308e21a1eec891ec8925c046764960ba80a3f8f54fb9afe2e52e7927",
         "9505cacb7c710ed17125fcc6cb3669e8ddca6c8cd8af6a31f6b3cd64604c3098"
-      ]
+      ],
+      "pre_merge_checkout_sha256": "08e47b10461315fbe9fe93284d751d8aee13a6397b808f15213cb5341f8427be"
     },
     {
       "version": "20261007120000",
@@ -5999,5 +6219,488 @@
       ]
     }
   ],
-  "production_mutation": false
+  "production_mutation": false,
+  "remote_production_history_archive": {
+    "count": 93,
+    "directory": "supabase/migrations_legacy/remote-production-history",
+    "files": [
+      {
+        "filename": "20260626164118_stats_recompute_player_aggregates_v2.sql",
+        "sha256": "3edb70d57b8d0ec25f1633fe8266a561478d7a1e3d64a1ec48afb0b3681a4c45",
+        "pre_merge_checkout_sha256": "c3c64bf34134c52c37dc8bfa7dcc7dd3db9b6c93422e3ea4178be6bb61447a4a"
+      },
+      {
+        "filename": "20260626164457_stats_recompute_team_unified_v2.sql",
+        "sha256": "8c2533d2afe146dd0334a1ae4f4b55bf12b0a771fc22b8ce80bff0a6c799673c",
+        "pre_merge_checkout_sha256": "0051eb840b46292272908ab2edf12f1fba9b4eadf21a035e4ca2f8d9d76507e9"
+      },
+      {
+        "filename": "20260626164543_stats_dispatchers_and_rebuild_fns.sql",
+        "sha256": "8f2ee8287cb6bd3f6911a63ccd56713555959020a422549d4a4ce488f2fdfd12",
+        "pre_merge_checkout_sha256": "12b376177fa3a9f426ede03ba693ecb8f90fd479b5334932f82fd6180bc928e9"
+      },
+      {
+        "filename": "20260626164740_stats_triggers_cleanup_and_rewire.sql",
+        "sha256": "9ce85eebdeabae22e2870fc9ba6509953454ad678da0808eefc96794e72023f7",
+        "pre_merge_checkout_sha256": "6ec1289dcac66fa8b159ab9961b1b1d1a35d8a19d70ed423575491f35c2d32fd"
+      },
+      {
+        "filename": "20260626164912_stats_player_pk_to_4col.sql",
+        "sha256": "967c8c2b38fdc5ac79808a3fc45a8668b286d45d35fc25f47449d4b752b47cea",
+        "pre_merge_checkout_sha256": "8d8bf812babcbec6adfae1ea3f1356b8e45a8dfed6fe88c7c273aeef1e18e91f"
+      },
+      {
+        "filename": "20260626170330_stats_recompute_player_aggregates_v3_clamp_pct.sql",
+        "sha256": "67792e70ec1a5175623ab2eabd7bbb6f3c1d2e6f71da0a572f049cd371f90e6c",
+        "pre_merge_checkout_sha256": "716652cd4094c4fc697d64b273bd01ac70c07c3faea6a40c29bb546e7847c283"
+      },
+      {
+        "filename": "20260627091938_add_position_to_standings.sql",
+        "sha256": "9f001a3e9a9696f0d239ff4814f0c012c719de0d39028013fae33db13225a76b",
+        "pre_merge_checkout_sha256": "e94da0089e39d877202227f4cb4961accf55cd3352cce4721f17978dddb580c9"
+      },
+      {
+        "filename": "20260627092845_add_computed_position_to_refresh_standings.sql",
+        "sha256": "6755bda98b5fabd0635be9e869d4a269cf1d53c74c70d1df6de7335ebadb49a2",
+        "pre_merge_checkout_sha256": "0a9552c20226cc61dfbd4517f52225e5e7af8f8e026139f50d9cdfec3c0a51b8"
+      },
+      {
+        "filename": "20260627094607_revert_computed_position_in_refresh_standings.sql",
+        "sha256": "ddfe7bfdc9fe1689a6789f52a6a48a58c7c24a2de7313ee9df158776cfa9ca3f",
+        "pre_merge_checkout_sha256": "0fb8b1ec41a39aedf88e623004bd2c1a9f6b63c00da974d932b193638c822a59"
+      },
+      {
+        "filename": "20260628103541_team_roster_detailed_position.sql",
+        "sha256": "4c5809918a518291ff26241e57211e3693f8aa1ca1ec714debf9d035ff737a0a",
+        "pre_merge_checkout_sha256": "643d9ebc6843c96fef2d55d7fc5c5ca6df5edd0b413fc9038a6f5bb069f5b896"
+      },
+      {
+        "filename": "20260629163721_ai_v2_market_whitelist_papermode_devig_rls.sql",
+        "sha256": "4ad50ab257f2dfedac0f68cf84f0b717ff755f32aa2cc2a6eb1f80d99d52d8b5",
+        "pre_merge_checkout_sha256": "5d7316ff6f9c8c43356a31cc48014be66b7d9e98747a44ff657ff2c22d82264d"
+      },
+      {
+        "filename": "20260629163821_ai_v2_market_whitelist_enable_rls.sql",
+        "sha256": "ff605db83397e172d8fac9071f0df30c57519011be5fc08363d748b83a725605",
+        "pre_merge_checkout_sha256": "78d23117028a4fe82dcc95f02eae0f4cd03320711068084239c51c2936ee3520"
+      },
+      {
+        "filename": "20260629164737_ai_v2_emissions_devig_columns.sql",
+        "sha256": "ace4d4f772d74889fc7f5e1dd1c4cf64a0e49f9060eec74e43c8643ff83b4834",
+        "pre_merge_checkout_sha256": "6c41b3fc0589d971f0881bf91673ebafe22b253ff9ad1b9adbc1c376cf48a79c"
+      },
+      {
+        "filename": "20260629165427_ai_v2_consensus_novig_view.sql",
+        "sha256": "e2782140f5b4079d63dc8ec57b4f4e54dd61f2afa20fd570c0de82d8ed04ffe6",
+        "pre_merge_checkout_sha256": "13b084a3c7e3851df7ee4935897e374a4117a9381043ee7386e91af567d0d160"
+      },
+      {
+        "filename": "20260629165557_ai_v2_kelly_stake_and_consensus_edge.sql",
+        "sha256": "8299e6dbf8832a25c25ab66913ecc1f10238df830abb8293466866db05f3b5dc",
+        "pre_merge_checkout_sha256": "2939883bb6c3ad0959c1f36a33fb0ccd0e5abd8b4a070d08a832edc1d974751a"
+      },
+      {
+        "filename": "20260629165709_ai_v2_feature_snapshots.sql",
+        "sha256": "5b2bb14577352f8e8bb40b98aeeefc6fec78bc522c7d4f56769141fd5c5e2af1",
+        "pre_merge_checkout_sha256": "2d47fab8f5c57f034fbdf0ff391e15da9de35aefeb4cc32506f90e9efff96e96"
+      },
+      {
+        "filename": "20260629165915_ai_v2_rebuild_calibration_run.sql",
+        "sha256": "8ea85de898372859976933a36579d6a4c7989ffb0c3694a2552e8f1a2d57cab6",
+        "pre_merge_checkout_sha256": "1b0051daa489bf2a8b0f8dae04e41dc0fdb7d661cfde1360417273ceae833ba0"
+      },
+      {
+        "filename": "20260629170000_ai_v2_rebuild_calibration_run_fix_identity.sql",
+        "sha256": "4a9d8d628beaff6c579f2b8cbd50b070b1abc0552b0edc2a40f8bf8dd803e8ec",
+        "pre_merge_checkout_sha256": "c2c65d7a132e35ab0343793d2234426e2985570b721627281c6c1c5185dd052c"
+      },
+      {
+        "filename": "20260629170041_ai_v2_calibration_runs_allow_staged.sql",
+        "sha256": "f8d228ff404dbbe379eb0c4cba9f3365ea22c58bbd7362edfc7cd11e69f7d9d7",
+        "pre_merge_checkout_sha256": "cea3b124c2c4ea43601d2efefc386ecbb8053a76e5f35e2d784e3260c219986f"
+      },
+      {
+        "filename": "20260629170159_ai_v2_rebuild_calibration_run_fix_nullsel.sql",
+        "sha256": "3568b39b8d608366847447bef4f655ee670b3feedc50892282fb0732a525720d",
+        "pre_merge_checkout_sha256": "41790366cdb137347c1e0943af91144b9911ed6983425bc7ce9ecb393005eef7"
+      },
+      {
+        "filename": "20260629171602_ai_v2_performance_views_and_league_profiles.sql",
+        "sha256": "6be6be5ee3d2a2a83882a1a786957e1fafc5d8934d596693d8be28e75c1a1837",
+        "pre_merge_checkout_sha256": "bf86c00ae0ca260b95188edda5b421f212b41940f8fad7ca82038ed06a541f24"
+      },
+      {
+        "filename": "20260629171724_ai_v2_team_xg_stats.sql",
+        "sha256": "4a2374da529c8e623ca01a5d5f545d3a0b0a27892a42884ff29fc1f0f8922b2a",
+        "pre_merge_checkout_sha256": "6351674983a07c360f61f2c188d71c600e4f48ea4ee178dbcb2001e1b052d137"
+      },
+      {
+        "filename": "20260629172053_ai_v2_team_xg_stats_from_shots_recreate.sql",
+        "sha256": "8e78b0fd0d8eba46ca7b446f3eb0814d5f35b2a2dcc823a898fab0851163bb7b",
+        "pre_merge_checkout_sha256": "9acf986dca6e596e9a1ea2e34f876e93b04f052f30e74d45b0f50f3e2b518407"
+      },
+      {
+        "filename": "20260629172207_ai_v2_fixture_value_context_v2_xg.sql",
+        "sha256": "171b2b4b9a8b8e84472c6c183483dd569cac38edfc58fdb305b7f4cce689669a",
+        "pre_merge_checkout_sha256": "6f574da2b07a184e9de2b0f1f8bd1ae8e8cdb9c3ef87f5413349dc8d7dd1de8d"
+      },
+      {
+        "filename": "20260629172300_ai_v2_feature_snapshots_v2_with_xg.sql",
+        "sha256": "6e0ac232389bc94890851d4d4c595f76308c51c3136cc2ef3e0f4eaa723bcc87",
+        "pre_merge_checkout_sha256": "a9ec399fcb0a91ddb12303f128c3c6195189626e455252b454d292c05f9f8588"
+      },
+      {
+        "filename": "20260629174404_ai_v2_team_xg_persist_unified_xgot.sql",
+        "sha256": "02c1e1a1fe15bf5107df4f272f5d4ec6577fad530599e2207129bbc699eee108",
+        "pre_merge_checkout_sha256": "56b6f3ee7cba47c54f5e8f132761678ef08aa50c883241d23be943ee3bb42570"
+      },
+      {
+        "filename": "20260629174539_ai_v2_context_v2_persisted_xg_plus_xgot_recreate.sql",
+        "sha256": "db25d67fec126507abfc8bdb486e399085ed8e95b24c44e39f66103748eb515d",
+        "pre_merge_checkout_sha256": "9d9c6fedd906b63098b68664730a2b78eb25c588b557f86ae9f5b343ca7016c2"
+      },
+      {
+        "filename": "20260629174958_ai_v2_team_elo.sql",
+        "sha256": "88f783bb75ed5e1b93c1efba63b0ff360363d7ba9ce12176865afe3d9cc3fe20",
+        "pre_merge_checkout_sha256": "469c68b637de32c91ba995ad6cd6e31f20a580e3c74b3ce6dad757c384c87cad"
+      },
+      {
+        "filename": "20260629175122_ai_v2_context_v2_elo_sot_rest.sql",
+        "sha256": "51ec99ba08ea7f0baf7f75dd0b97ddd80c026f2ff3e7b91ed3b2c194ebe00f18",
+        "pre_merge_checkout_sha256": "179a4247a5ad09048237c792ea61e013d51a3d32b3c7f631e456f0030223c408"
+      },
+      {
+        "filename": "20260629192643_ai_v2_team_quality_stats.sql",
+        "sha256": "31fbe931b3846c07ae56492021ad2bb9b6bb40b9f937b0b7c0263ab384ce3c5d",
+        "pre_merge_checkout_sha256": "51a25fccc60a0c826900873ee278e961dda9796c075ebc2d809d099fdd4fd08d"
+      },
+      {
+        "filename": "20260629192806_ai_v2_context_v2_add_quality.sql",
+        "sha256": "de6117b3b06f8eebc8db541da250fa7ab6e5940f073b45ae98ec6c678cae4d98",
+        "pre_merge_checkout_sha256": "cbc03b6487afc454987eb9370c79a12467b0c83d7357490494fec63b38d067aa"
+      },
+      {
+        "filename": "20260629193146_ai_v2_injuries_infrastructure.sql",
+        "sha256": "6bae05c729bdbbeb6a0e7512c872918875a90769753fd631222291771e0a7c56",
+        "pre_merge_checkout_sha256": "ffd9e1d49a4560b78c3b1b32085cbe0f922ffc110bf051813d71e95a12a9ffbb"
+      },
+      {
+        "filename": "20260630160235_referee_stats_season_aware.sql",
+        "sha256": "a7d76b7f993b3c3f57c869e3d72da372a4c1aad383e6412f8af623b2e14f5b7e",
+        "pre_merge_checkout_sha256": "f0909736bbd1aa3f8ff357acf5d1bc13d87af226361b0e37d8c4c7a906d3d8e8"
+      },
+      {
+        "filename": "20260701194627_bulk_load_fixtures_rpc.sql",
+        "sha256": "7d2673ce3ac28a2de079b310308d085d1d48d21c36b947ea40112277466df18a",
+        "pre_merge_checkout_sha256": "385511dc5f0b9c92c57021c749c5b997ebcbfcf65cbf08a7c449976bab2483da"
+      },
+      {
+        "filename": "20260702120029_fixtures_autoprovision_referee_stub.sql",
+        "sha256": "12e314b5d27c210ebee3834bc1dd016ebb3487f444a8f0c8c955c82216de5f60",
+        "pre_merge_checkout_sha256": "b13c0fb9b9854b7603d4deea79b28e5c3c23cacf0b9adadf443c9bcfbddeb920"
+      },
+      {
+        "filename": "20260703165227_player_profile_season_scope.sql",
+        "sha256": "302891dfdb083eb395b20f074daa23fa4c83d6009f0c9633f1ff4c754f18e543",
+        "pre_merge_checkout_sha256": "607228c249ce7713478712c5b5a8146fb1f565f202450b9927d7b3030bf4ba16"
+      },
+      {
+        "filename": "20260704092927_market_whitelist_gate_bounds.sql",
+        "sha256": "fe475f0fb1dce18b0d66afd8524c136585001183f66836eb4196eb3369c44be7",
+        "pre_merge_checkout_sha256": "42639019f2e3520b1c01568bb528b6506f39c52b1a1ca749ff6dc58f0c3cd407"
+      },
+      {
+        "filename": "20260704092952_prediction_ai_playable_v2_stake_kelly.sql",
+        "sha256": "328c28af724c9a47085dd26b790b44eece9a666b4adcd5f44d5f03476b17cab9",
+        "pre_merge_checkout_sha256": "26a83594af6cde56e14e4807d8d7bfb73d77efd9096ccd7b3a6a97096af3dc25"
+      },
+      {
+        "filename": "20260704093018_fn_retire_stale_prediction_ai_and_market_report.sql",
+        "sha256": "5a8bc6b7be99522d43a12a78325184ee021c699b29ea3fb34d97a92b7a3ef1a1",
+        "pre_merge_checkout_sha256": "ed1f89242f7d1ba8b6984357b0890a4c74127ee0c0c4c3359d435b2ed0193ddb"
+      },
+      {
+        "filename": "20260704093638_fn_upsert_feature_snapshot.sql",
+        "sha256": "fab7279a1279222a053274c7dff57e5515599ca7d996da41e308935c10573c8f",
+        "pre_merge_checkout_sha256": "34a72f6569489e6875f2bf051a86ba8210eb40e7a2bec27d132fe48b8705d77e"
+      },
+      {
+        "filename": "20260704095636_get_fixture_1h_goal_context.sql",
+        "sha256": "e78f9f677d22dd6f06186cb49eb6a62c8f7e39bf231bf9678777b839d260e38f",
+        "pre_merge_checkout_sha256": "955a68b9b1ca91a6fc5ea8ae0b2b27fc36f0004d7393b0b6563e5f2265cf7401"
+      },
+      {
+        "filename": "20260704095700_fn_ai_hourly_maintenance.sql",
+        "sha256": "d95aba8214b6cd4850164671cdf61ceefe9562d2a8dedc6118f6f057a7285e13",
+        "pre_merge_checkout_sha256": "5da0ea0bd9c6e59a28c17147db2fa9df6bb5f5d7d40f11b83ce7aeeff1cd5e99"
+      },
+      {
+        "filename": "20260704152207_fn_eval_calibration_run.sql",
+        "sha256": "393612e4eef3e9931401a98899d278a0ca54e6abdf17b475e32d3c26d086ccce",
+        "pre_merge_checkout_sha256": "5f7908ad7a8ca65f560477918a085fc2d53c28a42bde673443d47065522efcad"
+      },
+      {
+        "filename": "20260704152336_fn_ai_hourly_maintenance_quality_gate.sql",
+        "sha256": "9fe93882a5d8f07db8a57ecdc46a60bfc35e66a57bff12aa77d841148d3c7494",
+        "pre_merge_checkout_sha256": "8d206fe769107b2c3401a9a14152010d0f56ce46b226efe659eea7c70a952efa"
+      },
+      {
+        "filename": "20260704172849_ai_stats_cards_combined_columns.sql",
+        "sha256": "49a551ca325e77e235bc43aa1f64befbca0b1b181d0021b7610f5457bb5b12ba",
+        "pre_merge_checkout_sha256": "dedb57c74e6b6f2bad8f9efecf9ca1ada47856871661831a8e06babfa4599dbf"
+      },
+      {
+        "filename": "20260704172910_ai_stats_league_averages.sql",
+        "sha256": "5f8507329292d277ea7f8da5c193ab194fabe7a8333d53bc895147e767f5b840",
+        "pre_merge_checkout_sha256": "5d91d664f2a2d0fa9ffe5989a397f36a80725e77fac50efdb6642cb66416484a"
+      },
+      {
+        "filename": "20260704172928_ai_stats_registry_cleanup_and_void_1h.sql",
+        "sha256": "322896792f1e2c4cfbc74568e375615302e8cf68a395671053277fa9914db9d7",
+        "pre_merge_checkout_sha256": "2d767bc5a1280f995424dc25f32c7c2a5d9b65f12124786d61a6b6e4f5310ed2"
+      },
+      {
+        "filename": "20260704173002_ai_stats_whitelist_paper_and_maintenance.sql",
+        "sha256": "7bd35921e954b21f965fef0660933181ecc046be8f29656e349604902e14ce72",
+        "pre_merge_checkout_sha256": "eec51606092b01f4d8baa99996a7842c1b275263c775c95a0591dd766c49c89d"
+      },
+      {
+        "filename": "20260706160002_ai_stats_shot_zone_caches.sql",
+        "sha256": "6fca0036af78850ccaeeeb6da206be24bfb7895ae32928e3013367b715dd77bc",
+        "pre_merge_checkout_sha256": "24c90c262ad5bc0097779e9b47ff4a7cf783dc8a2973bc4a2268b6f5bf6098bf"
+      },
+      {
+        "filename": "20260706164628_exclude_generated_columns_from_dynamic_upserts.sql",
+        "sha256": "4c823537cbb49f8decf15c7b323d4dc90ef456a77d1c2e3cff4934c8fcd7bc02",
+        "pre_merge_checkout_sha256": "904cdb7a8f621b062bab1630f0926cd529adf0b0dfef47b93dd689aa974d130a"
+      },
+      {
+        "filename": "20260706173923_ai_stats_v1_delete_stale_future_emissions.sql",
+        "sha256": "cdc8c2e375903d30958615aa4ff69037edaeaf036517d353e0e0e37f630c85bf",
+        "pre_merge_checkout_sha256": "f4b81f2b1b7f03f64fac86877bda6872d18f2127cff1d68c03356e4bedaf4e42"
+      },
+      {
+        "filename": "20260707063836_league_statistics_team_cross_season_scope.sql",
+        "sha256": "428ca9934e7ea1051bc059881b1af0c2d7339c9e35c84d9341886fb5b0161c5c",
+        "pre_merge_checkout_sha256": "b0bc70dc66932b9693046545e1a9527b0c255ec9ed46f166f018ee16cb9ac499"
+      },
+      {
+        "filename": "20260707101413_league_performance_referee_season_scope.sql",
+        "sha256": "c03f310f43630e4a22e745dea19cd1a10380a1d2988d46a755d400863c7f25d1",
+        "pre_merge_checkout_sha256": "bc6333a6fb90d9e5a6e84b95324b11a8a554b5678c9f98eabbde64c5591b6b59"
+      },
+      {
+        "filename": "20260707103735_league_quotes_predictions_season_scope.sql",
+        "sha256": "491dc951e7fdf35be5b091175496e287594ac502fab9fe194e44209e2d1411e5",
+        "pre_merge_checkout_sha256": "980857b79410d6b8d7334dbe4b03290d424358aad010cf637873ec57c7ac0e97"
+      },
+      {
+        "filename": "20260707123307_player_profile_career_scope.sql",
+        "sha256": "b38dec621efd5a0d3bbe0812ebc3a5fbd94c716b25a97422eb3c13b76863f0a5",
+        "pre_merge_checkout_sha256": "d1eb9b715e8f1eaee6f2efe9b6d78c6632486d9eb081073570ceb280f53d2fc6"
+      },
+      {
+        "filename": "20260707123613_player_form_player_team_scope.sql",
+        "sha256": "720080c391a0f11dbfe831b2f46d24d04208ec644550810dbad2c597861840b3",
+        "pre_merge_checkout_sha256": "493838bb91a3451ac214af4ab6bf9d2a681b29eea27cc403e2ad5621656f53aa"
+      },
+      {
+        "filename": "20260708163404_team_shot_heatmap_add_xg_is_goal.sql",
+        "sha256": "d4fc1b1c6224d8330467cdb058beceb7c5ff23649533d3f5e25613f8d3e99374",
+        "pre_merge_checkout_sha256": "a70caab2915246c0ccab0bae53f81fa03e7d4e7cc493aa6e75ccc06f92c0b5cc"
+      },
+      {
+        "filename": "20260708182610_team_profile_season_scope.sql",
+        "sha256": "bae25dfcb62b9600d8c3b396dbe4097451b92334046e2e4a7799ba62812de041",
+        "pre_merge_checkout_sha256": "fcfae117efd3ee2d106cea510b7f3348165addd5c7ae9f93ef6c6a86e7c28e18"
+      },
+      {
+        "filename": "20260708191307_team_roster_formations_exact_season_scope.sql",
+        "sha256": "7a7c9541bdb262a57bee0d5ad5491ff8e748f267b502f70245ea957c93d868c9",
+        "pre_merge_checkout_sha256": "08a9f68edc16a26cf412e75de5f5e0c2f566fd3493d9eed4f641719b7970d53d"
+      },
+      {
+        "filename": "20260709181212_prediction_emissions_insert_upsert_guard.sql",
+        "sha256": "6206b7d510225a517776b1a3d151f2fbaf9459099aa3178e8ac4c2bb71ddb357",
+        "pre_merge_checkout_sha256": "6ca20f9d54f529ce713d7f2fd11138d2d449268442a0e86e1a61664790f148b2"
+      },
+      {
+        "filename": "20260709181242_prediction_emissions_upsert_guard_preserve_results.sql",
+        "sha256": "de8db8d3d8b4f3d4e4313c274040f53637fafadccd734293ec2e0bf0d7bb25b7",
+        "pre_merge_checkout_sha256": "5e72402683991b0ff96faf63110fdd585b8794aafe86ff8c4baf945066afdffe"
+      },
+      {
+        "filename": "20260709181935_create_ai_stats_v24_safe_emissions_upsert.sql",
+        "sha256": "3ec514caa185c2374c3913e3692681a5c009ec27580270b4c5e90196bedf3d82",
+        "pre_merge_checkout_sha256": "00c464c7e342a79d885980bba04be09eb3d63274989c853b6b009503ddf9afc0"
+      },
+      {
+        "filename": "20260709194812_ai_backtest_signals_v1.sql",
+        "sha256": "363cc2996ec96ff94f78e59a9e70a8180e8beb0ed6a59a4969b38ce22a6c9db5",
+        "pre_merge_checkout_sha256": "04c6ed0949d35c14c4eafd9d29d62a2e06e8eacdf2b00d484fa0e6b86880a182"
+      },
+      {
+        "filename": "20260709194954_ai_backtest_decisions_v1.sql",
+        "sha256": "55302300893fbc2150ff14b664881fbde794d7a87e7baf1eaf32e7bcbc82c9f6",
+        "pre_merge_checkout_sha256": "aec928f287476f60e4f5bcf06524da507494ab556818bc85776b076cb6bad0ed"
+      },
+      {
+        "filename": "20260709195102_ai_backtest_report_v1.sql",
+        "sha256": "5a0a0210bcd05c5e10c5fb858ce9a5d6a7f614ca433c5d132f9a7a1df5cd13cc",
+        "pre_merge_checkout_sha256": "f4a176d65000a18556fc30a8acbed2bdcd3d0c97bc57cda1b166290b96d3a4a6"
+      },
+      {
+        "filename": "20260709195251_ai_backtest_betting_v1.sql",
+        "sha256": "70a76a0ea9ebaf6b6b854a19496bcb9d5fdd2a38d4b8764c20684ed21d3b3b34",
+        "pre_merge_checkout_sha256": "c6364f356bbcbe7fbe965ecaa4a194895c2e44786c772e710e7fd3e748e13b42"
+      },
+      {
+        "filename": "20260709195514_ai_backtest_betting_v3.sql",
+        "sha256": "1ae0e7f2900ff1e8b78e14899ec262ea6f2e596be98aa80483367ca5f77ea701",
+        "pre_merge_checkout_sha256": "a1aea5da175f740724fa75bdc7d0ba65bcf696313f98faa66490c3f90523d8ff"
+      },
+      {
+        "filename": "20260709203030_add_get_players_recent_form_rpc.sql",
+        "sha256": "a19b4bb2c55949a19aafba36e986eb2a3f023d8217076173e01005c1f92a68c8",
+        "pre_merge_checkout_sha256": "d627bd3c12c3e09c63da86647cc88a8e4cca614c8fdb485587431029dc51ea09"
+      },
+      {
+        "filename": "20260709203146_recent_form_rpc_add_position_id.sql",
+        "sha256": "9b55b1669e81b43fa240fe34052ee3c0777561a68573ea3f17cd5e925f1f25c5",
+        "pre_merge_checkout_sha256": "bec102d7d30a71caaa4557caef30f777f7763a3d709cb5490c057936a5f97591"
+      },
+      {
+        "filename": "20260710061707_enrich_get_league_header.sql",
+        "sha256": "8ea1d4e29297a0a444cb246c824b13a1cbba9e7cca54ecafcef3012c9006995d",
+        "pre_merge_checkout_sha256": "aa0b40dc16ee368ab18e43a550b1c5bdded26d0d65b8bfd574111a66abc264ba"
+      },
+      {
+        "filename": "20260710061807_league_header_fix_current_round.sql",
+        "sha256": "68f2821eb44454b0b907c8900e4b0c253a0b9c9798cd748a46f185c2810e03d7",
+        "pre_merge_checkout_sha256": "94a4b9fb85ea3a0693946b744aece186b85cd5bb6378c8bebaabce7a16ea24bb"
+      },
+      {
+        "filename": "20260713191636_referees_by_league_add_home_away_splits.sql",
+        "sha256": "e38a0b31014c2e126ae18671da4ae50b1faac34b88ccf9a97085eb6868e6042f",
+        "pre_merge_checkout_sha256": "2211abe8d4a4ab337313abf054bd0841019eef776728dea178de5f55f79bb6b2"
+      },
+      {
+        "filename": "20260713201716_league_header_season_selector.sql",
+        "sha256": "333a09c2370f65568edaac4c78c791af9a3d9a132068138749045114a4c598d7",
+        "pre_merge_checkout_sha256": "54c4f44a444c5fe8afcd964e5f963f959b373a211a5342b2d77c15e21038fa8e"
+      },
+      {
+        "filename": "20260713201932_filter_empty_league_season_options.sql",
+        "sha256": "8dfc35e74cf6492d918af4a99a5aba144d7ad532927bcf82361bdf363396dd4d",
+        "pre_merge_checkout_sha256": "4f194bdbaac8710d1d8e9b561e33a39b0596d52493ea28568599869e45c29693"
+      },
+      {
+        "filename": "20260727192639_research_season_transfer_scope.sql",
+        "sha256": "c8639bff59b2771890cad0461365d7f602f8ca66ccc0e83cdec61afbfdff1cc9",
+        "pre_merge_checkout_sha256": "9f8b0ea790928c0b1e586de08d0947fbf19b08a32f96140ecb6a3da654fa75b4"
+      },
+      {
+        "filename": "20260727193658_player_rank_facts_typed_metrics.sql",
+        "sha256": "b700046aa26ef13a29d874878561c10a9dec61572a696537c7a17fe3fef06507",
+        "pre_merge_checkout_sha256": "34aa3ce575edda196cf6d111d011afcd7159ea593b99d0c2baf2db59613b04a6"
+      },
+      {
+        "filename": "20260728210000_match_overview_storage.sql",
+        "sha256": "86d76171673c2489c45ac894e59be327ba606db0315323dde9a36c2b716c195b",
+        "pre_merge_checkout_sha256": "a0f227306d62d7807edc928920996ae8bb678303b19f3428a55b3cfe38921018"
+      },
+      {
+        "filename": "20260728211000_match_overview_context_queue.sql",
+        "sha256": "fecf86d1b7936f9df39336a8556574f19b0127aa8fb71be8b0a0596d7cf0f6bc",
+        "pre_merge_checkout_sha256": "032746ef74b39bd6749fa14213cd59af59f6e3cceb003195588ed001ac310f53"
+      },
+      {
+        "filename": "20260729220000_match_overview_lifecycle_recovery.sql",
+        "sha256": "cbfa9a5d5985bbc9bff599463122321fe62f6d91f4df6cf06bfe6df310e7d72f",
+        "pre_merge_checkout_sha256": "74a4df892a79ae78193e892c7373d385892802f07aa225da987e64f98b2efdb5"
+      },
+      {
+        "filename": "20260729221000_match_overview_claim_recovery.sql",
+        "sha256": "fb0064681c63b59393543fc25885e48e94c98250db12870aaa441a56923c818d",
+        "pre_merge_checkout_sha256": "ade67bcf99fffe57de739d94dca4ad0c4f560965430816d6487a316341190d9f"
+      },
+      {
+        "filename": "20260730203817_faseA_observability_tables.sql",
+        "sha256": "d8670e7e5899d99757f0965a0f25dced492c4927a5fb05ec78798eb124242037",
+        "pre_merge_checkout_sha256": "23e053578ac2305793cae289e8be68a6550656cb4847fcab4b28faae653b9a85"
+      },
+      {
+        "filename": "20260809070928_match_overview_bounded_queue_rollout.sql",
+        "sha256": "b4bd873c2592cd74db940e386b2b7f853411eca6491d99c19ae8efae3095dfef",
+        "pre_merge_checkout_sha256": "73586b12611e929389890cca5cf276d40b7d81a35418404fafae5bdef0254374"
+      },
+      {
+        "filename": "20260812105943_wave0_security_hardening.sql",
+        "sha256": "93fc9c78b9d5925e7a1a3da0f4badd79649d2e43682b612b7df2d525eacfcf39",
+        "pre_merge_checkout_sha256": "85fa26d3f406fee419accc42ee46ee9a2b33b938fa25f2e64351914be5499b75"
+      },
+      {
+        "filename": "20260812202916_wave1_internal_ai_tables_security.sql",
+        "sha256": "ec963c176d0e529be4dd98bc65f9321ba1694550b1c2b73f9fcf2203aaa15c38",
+        "pre_merge_checkout_sha256": "5e70cad810b3d334edaab64e0d6608bf0c735f53a5100f1c752c4075a2c557d2"
+      },
+      {
+        "filename": "20260813094423_wave1_5_noncrud_privilege_hardening.sql",
+        "sha256": "b731aafa908342670e5c25803054b7a60de56a3a1bf4d623c46a0847e0e735ce",
+        "pre_merge_checkout_sha256": "b3eb9abe859e472fe8346e11fd8543f1618c5e58bc89357f51c54de7fa3c6cec"
+      },
+      {
+        "filename": "20260814102803_wave2a_c002_view_security_hardening.sql",
+        "sha256": "08f3e29855bb935ebcebf8c91898dc4522b7ae5c998ffac1e81fd51d8ba9bf7d",
+        "pre_merge_checkout_sha256": "bd7123144069c4d2522b87ccd9e243241eae9ffba69b5103819db9df5241a481"
+      },
+      {
+        "filename": "20260814153329_wave2b_execute_acl_hardening.sql",
+        "sha256": "b907a1189c2341222bf9eac161f967c9d1b74f4e83b1bfe7293a7b22b301b3e8",
+        "pre_merge_checkout_sha256": "5ccccbe8d0411c1b15e04aa169c293a2355987a4714efab20be5898aaa3e1beb"
+      },
+      {
+        "filename": "20260819095228_wave2b2_maintenance_execute_acl_hardening.sql",
+        "sha256": "f579fdbd390b9d07f7c7fe8f0916169ab0ddd60b3b91772c5544b8136cd0373b",
+        "pre_merge_checkout_sha256": "206b636c323dae5cd6827f2cf77433357eb77921f98cc46313b7fa71eb57a2c4"
+      },
+      {
+        "filename": "20260819165055_sensitive_prediction_calibration_table_crud_hardening.sql",
+        "sha256": "b5ff133d11c327065d2a4efa0e754d577bc8007d0e4afe118dca85373708db0a",
+        "pre_merge_checkout_sha256": "1572cb11fad10d350ad6fa9fcdad8a6073f4f321f131b3fed9a09291b49679f0"
+      },
+      {
+        "filename": "20260820161010_prediction_lifecycle_source_table_crud_hardening.sql",
+        "sha256": "70ebb863f18566af4a0ee8e3fd5739ef5915b663b2a9e2a6d35f4504402645db",
+        "pre_merge_checkout_sha256": "03d750364a4a2d432af6d09d85a335ab9b88edd53c168103885b47bdd8bc2394"
+      },
+      {
+        "filename": "20260822165711_team_rivals_public_read.sql",
+        "sha256": "39ff51719bc15571607183135dd7ca8ce077c603f51fe31996048dd64beeb20f",
+        "pre_merge_checkout_sha256": "be13ae6a4cb02e494edbd823e6a8faee2be5411001644e59dd9a60d8a2516d48"
+      },
+      {
+        "filename": "20260826132602_postgres_public_table_sequence_default_privilege_hardening.sql",
+        "sha256": "851a61a92c43ae0b2029aea4ffc11a155fa389ba2b1085ead3ec39d125760664",
+        "pre_merge_checkout_sha256": "3da1fe56b0d270e1c7f009dddbc59af3eeb8dbfe160a7d928ec1eb22f7642b8d"
+      },
+      {
+        "filename": "20260827090508_existing_public_sequence_client_acl_hardening.sql",
+        "sha256": "3582a318b581df6d6901e4653ec6eb51d68fe021f254aafa06edf8104ddef726",
+        "pre_merge_checkout_sha256": "8be7a28369b872100c0981fb90b965f60c967511faaa1a08902fac8ad10d1bc4"
+      }
+    ]
+  },
+  "line_ending_reconciliation": {
+    "root_cause": "No .gitattributes plus repository core.autocrlf=true produced mixed pre-merge LF and CRLF working-tree hashes; Git normalized text blobs to LF on commit.",
+    "proof": "Every prior file hash matched either the committed Git blob exactly or the exact LF-to-CRLF transform of that blob; no unexplained hash existed.",
+    "canonical_representation": "Committed and checked-out LF bytes on Windows and Linux.",
+    "pre_merge_hashes_preserved_in": "pre_merge_checkout_sha256 fields",
+    "changed_hash_counts": {
+      "active": 116,
+      "local_only_archive": 41,
+      "remote_archive_references": 91
+    },
+    "unchanged_recovered_ledger_file_hashes": 16
+  }
 }

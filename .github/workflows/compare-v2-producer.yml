@@ -78,5 +78,5 @@ jobs:
         working-directory: runtime/compare-v2-producer
         env:
           COMPARE_V2_PRODUCER_DSN: ${{ secrets.COMPARE_V2_PRODUCER_DSN }}
-          COMPARE_V2_PRODUCER_MAX_CLAIMS: ${{ inputs.trigger_mode == 'external_scheduler' && '4' || '1' }}
+          COMPARE_V2_PRODUCER_MAX_CLAIMS: ${{ inputs.trigger_mode == 'external_scheduler' && '3' || '1' }}
         run: python limited_producer.py --max-claims "$COMPARE_V2_PRODUCER_MAX_CLAIMS"

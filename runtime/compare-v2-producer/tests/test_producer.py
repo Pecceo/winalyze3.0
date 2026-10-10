@@ -136,6 +136,26 @@ class ProducerContractTests(unittest.TestCase):
         self.assertEqual(len(database.claims), 1)
         self.assertEqual(database.persisted, 1)
 
+    def test_scheduler_cap_three_never_requests_a_fourth_claim(self) -> None:
+        database = FakeDatabase([claim(1), claim(2), claim(3), claim(4)])
+        limited = OperationallyLimitedDatabase(database, 3)
+        runner = ProducerBatchRunner(
+            limited,
+            release_id="compare_v2_producer_1_2_0",
+            package_manifest_sha256="a" * 64,
+            feature_snapshot_builder=lambda *_: {"feature_snapshot_id": "b" * 64},
+            scorer=lambda *_: {
+                "selector_outputs": {}, "selector_status_summary": {},
+                "availability_notes": [], "provenance_root_hash": "c" * 64,
+            },
+        )
+        result = runner.run()
+        self.assertEqual(result.processed, 3)
+        self.assertEqual(result.fixtures, (1, 2, 3))
+        self.assertEqual(len(database.claims), 1)
+        self.assertEqual(database.persisted, 3)
+        self.assertEqual(database.closed[1], "COMPLETED")
+
     def test_operational_limit_cannot_exceed_certified_release_maximum(self) -> None:
         self.assertEqual(operational_cap("1"), 1)
         self.assertEqual(operational_cap("20"), 20)

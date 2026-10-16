@@ -30,6 +30,55 @@ export type OfficialsTabScreenProps = {
   teams?: TeamsOverride;
 };
 
+function getFormationsTitle(status: ReturnType<typeof useOfficialFormations>['status']) {
+  switch (status) {
+    case 'official':
+      return of('status.official', 'Formazione ufficiale');
+    case 'probable':
+      return of('status.probable', 'Probabili formazioni');
+    case 'estimated':
+      return of('status.estimated', 'Formazione stimata');
+    default:
+      return undefined;
+  }
+}
+
+function deriveOfficialsViewState({
+  formationsError,
+  formationsHasData,
+  formationsIsEmpty,
+  formationsLoading,
+  unavailableError,
+  unavailableIsEmpty,
+}: {
+  formationsError: unknown;
+  formationsHasData: boolean;
+  formationsIsEmpty: boolean;
+  formationsLoading: boolean;
+  unavailableError: string | null;
+  unavailableIsEmpty: boolean;
+}) {
+  const shouldShowInitialLoader = formationsLoading && !formationsHasData;
+  const fatalError = formationsError;
+  return {
+    fatalError,
+    isContentEmpty:
+      !shouldShowInitialLoader && !fatalError && formationsIsEmpty && unavailableIsEmpty,
+    nonBlockingUnavailableError: fatalError ? null : unavailableError,
+    shouldShowInitialLoader,
+  };
+}
+
+function getOfficialsPerfStatus(
+  enabled: boolean,
+  fatalError: unknown,
+  isContentEmpty: boolean,
+): MatchPerfStatus {
+  if (!enabled) return 'disabled';
+  if (fatalError) return 'error';
+  return isContentEmpty ? 'empty' : 'success';
+}
+
 export function OfficialsTabScreen({ matchData, teams }: OfficialsTabScreenProps) {
   registerOfficialsI18n();
   const theme = useAppTheme();
@@ -111,24 +160,16 @@ export function OfficialsTabScreen({ matchData, teams }: OfficialsTabScreenProps
     [matchData.id, matchData.status],
   );
 
-  const formationsTitle = useMemo(() => {
-    switch (lineupStatus) {
-      case 'official':
-        return of('status.official', 'Formazione ufficiale');
-      case 'probable':
-        return of('status.probable', 'Probabili formazioni');
-      case 'estimated':
-        return of('status.estimated', 'Formazione stimata');
-      default:
-        return undefined;
-    }
-  }, [lineupStatus]);
-
-  const shouldShowInitialLoader = formationsLoading && !formationsHasData;
-  const fatalError = formationsError;
-  const nonBlockingUnavailableError = !fatalError ? unavailableError : null;
-  const isContentEmpty =
-    !shouldShowInitialLoader && !fatalError && formationsIsEmpty && unavailableIsEmpty;
+  const formationsTitle = getFormationsTitle(lineupStatus);
+  const { fatalError, isContentEmpty, nonBlockingUnavailableError, shouldShowInitialLoader } =
+    deriveOfficialsViewState({
+      formationsError,
+      formationsHasData,
+      formationsIsEmpty,
+      formationsLoading,
+      unavailableError,
+      unavailableIsEmpty,
+    });
   const onRetry = useCallback(() => {
     track('Match.PreMatch.Officials.Retry', { matchId: matchData.id });
     refetchFormations();
@@ -171,13 +212,7 @@ export function OfficialsTabScreen({ matchData, teams }: OfficialsTabScreenProps
     }),
     [away?.length, awayPlayers.length, home?.length, homePlayers.length, isOfficialLineup],
   );
-  const perfStatus: MatchPerfStatus = !enabled
-    ? 'disabled'
-    : fatalError
-      ? 'error'
-      : isContentEmpty
-        ? 'empty'
-        : 'success';
+  const perfStatus = getOfficialsPerfStatus(enabled, fatalError, isContentEmpty);
   useMatchPerfOpen({
     analyticsEvent: 'Match.PreMatch.Officials.Perf.Open',
     loading: enabled ? formationsLoading || unavailableLoading : false,

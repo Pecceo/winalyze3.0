@@ -37,6 +37,25 @@ describe('StatsTable', () => {
     expect(getByText('Parate')).toBeTruthy();
   });
 
+  it('keeps newly available goalkeeper sections closed until they are opened', () => {
+    const row = { ...baseRow, saves_avg: 4 } as PlayerStatsRow;
+    const view = render(
+      <ThemeProvider theme={baseTheme}>
+        <StatsTable row={row} suffix="_avg" isGoalkeeper={false} />
+      </ThemeProvider>,
+    );
+
+    view.rerender(
+      <ThemeProvider theme={baseTheme}>
+        <StatsTable row={row} suffix="_avg" isGoalkeeper />
+      </ThemeProvider>,
+    );
+
+    expect(view.queryByText('Parate')).toBeNull();
+    fireEvent.press(view.getByLabelText('Portiere'));
+    expect(view.getByText('Parate')).toBeTruthy();
+  });
+
   it('shows conceded goals and clean sheets only to goalkeepers while keeping other defense metrics', () => {
     const row = {
       ...baseRow,

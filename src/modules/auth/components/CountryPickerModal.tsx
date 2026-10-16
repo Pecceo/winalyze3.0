@@ -2,8 +2,9 @@
 // Descrizione: Modal di selezione nazionalita per registrazione.
 
 import { Check, X } from 'lucide-react-native';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { memo, useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, Modal, Pressable, TextInput, View } from 'react-native';
+import type { ListRenderItemInfo } from 'react-native';
 
 import { t, useLocale } from '@/core/i18n';
 import { Text, useAppTheme } from '@/core/theme';
@@ -27,6 +28,58 @@ type CountryPickerModalProps = {
   onClose: () => void;
 };
 
+type CountryOptionProps = {
+  accentColor: string;
+  country: Country;
+  isSelected: boolean;
+  onSelect: (country: Country) => void;
+  styles: ReturnType<typeof createStyles>;
+};
+
+const countryKeyExtractor = (country: Country) => String(country.id);
+
+const CountryOption = memo(function CountryOption({
+  accentColor,
+  country,
+  isSelected,
+  onSelect,
+  styles,
+}: CountryOptionProps) {
+  const handlePress = useCallback(() => onSelect(country), [country, onSelect]);
+  const flagSource = useMemo(
+    () => (country.flagImage ? { uri: country.flagImage } : null),
+    [country.flagImage],
+  );
+
+  return (
+    <Pressable
+      onPress={handlePress}
+      testID={`auth.register.countryOption.${country.id}`}
+      style={({ pressed }) => [
+        styles.row,
+        isSelected && styles.rowSelected,
+        pressed && styles.rowPressed,
+      ]}
+    >
+      <View style={styles.flagWrap}>
+        {flagSource ? (
+          <Image source={flagSource} style={styles.flag} contentFit="cover" />
+        ) : (
+          <View style={styles.flagFallback}>
+            <Text variant="caption" style={styles.flagFallbackText}>
+              {country.name.slice(0, 1).toUpperCase()}
+            </Text>
+          </View>
+        )}
+      </View>
+      <Text variant="body" style={styles.countryName}>
+        {country.name}
+      </Text>
+      {isSelected ? <Check size={18} color={accentColor} /> : null}
+    </Pressable>
+  );
+});
+
 export function CountryPickerModal({
   visible,
   countries,
@@ -40,14 +93,16 @@ export function CountryPickerModal({
 }: CountryPickerModalProps): React.JSX.Element {
   useLocale();
   const theme = useAppTheme();
-  const styles = createStyles(theme);
-  const [query, setQuery] = useState('');
-
-  useEffect(() => {
-    if (visible) {
-      setQuery('');
-    }
-  }, [visible]);
+  const styles = useMemo(() => createStyles(theme), [theme]);
+  const [queryState, setQueryState] = useState(() => ({ visible, value: '' }));
+  if (queryState.visible !== visible) {
+    setQueryState({ visible, value: '' });
+  }
+  const query = queryState.visible === visible ? queryState.value : '';
+  const handleQueryChange = useCallback(
+    (value: string) => setQueryState({ visible, value }),
+    [visible],
+  );
 
   const filtered = useMemo(() => {
     return sortCountriesForPicker(countries, {
@@ -56,6 +111,19 @@ export function CountryPickerModal({
       selectedId,
     });
   }, [countries, preferredCountryCode, query, selectedId]);
+
+  const renderCountry = useCallback(
+    ({ item }: ListRenderItemInfo<Country>) => (
+      <CountryOption
+        accentColor={theme.colors.accent}
+        country={item}
+        isSelected={item.id === selectedId}
+        onSelect={onSelect}
+        styles={styles}
+      />
+    ),
+    [onSelect, selectedId, styles, theme.colors.accent],
+  );
 
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
@@ -81,50 +149,17 @@ export function CountryPickerModal({
               placeholder={COPY.countrySearch}
               placeholderTextColor={theme.colors.textMuted}
               value={query}
-              onChangeText={setQuery}
+              onChangeText={handleQueryChange}
               autoCapitalize="none"
               testID="auth.register.countryModal.searchInput"
             />
           </View>
           <FlatList
             data={filtered}
-            keyExtractor={(item) => String(item.id)}
+            keyExtractor={countryKeyExtractor}
             contentContainerStyle={styles.list}
             keyboardShouldPersistTaps="always"
-            renderItem={({ item }) => {
-              const isSelected = item.id === selectedId;
-              return (
-                <Pressable
-                  onPress={() => onSelect(item)}
-                  testID={`auth.register.countryOption.${item.id}`}
-                  style={({ pressed }) => [
-                    styles.row,
-                    isSelected && styles.rowSelected,
-                    pressed && styles.rowPressed,
-                  ]}
-                >
-                  <View style={styles.flagWrap}>
-                    {item.flagImage ? (
-                      <Image
-                        source={{ uri: item.flagImage }}
-                        style={styles.flag}
-                        contentFit="cover"
-                      />
-                    ) : (
-                      <View style={styles.flagFallback}>
-                        <Text variant="caption" style={styles.flagFallbackText}>
-                          {item.name.slice(0, 1).toUpperCase()}
-                        </Text>
-                      </View>
-                    )}
-                  </View>
-                  <Text variant="body" style={styles.countryName}>
-                    {item.name}
-                  </Text>
-                  {isSelected ? <Check size={18} color={theme.colors.accent} /> : null}
-                </Pressable>
-              );
-            }}
+            renderItem={renderCountry}
             ListEmptyComponent={
               loading ? (
                 <View style={styles.empty} testID="auth.register.countryModal.loading">

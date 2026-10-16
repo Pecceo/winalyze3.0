@@ -101,13 +101,13 @@ export function ValueRadar({ scan, progress, revealed = false }: Props): React.R
           strokeWidth={1}
         />
 
-        {NODES.map((node, index) => {
+        {NODES.map((node) => {
           // Come un radar: il punto è invisibile finché non si "accende" (e poi resta acceso).
           const lit = revealed || progress >= node.t;
           if (!lit) return null;
           const color = node.gold ? theme.colors.warning : theme.colors.accent;
           return (
-            <G key={`node-${index}`}>
+            <G key={`${node.x}-${node.y}`}>
               <Circle cx={node.x} cy={node.y} r={7} fill={withAlpha(color, 0.22)} />
               <Circle cx={node.x} cy={node.y} r={3.4} fill={color} />
             </G>

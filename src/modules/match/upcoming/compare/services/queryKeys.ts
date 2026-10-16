@@ -65,3 +65,6 @@ export const compareStatMarketsKey = (p: Omit<CompareStatsKeyParams, 'filterMode
     p.homeTeamId,
     p.awayTeamId,
   ] as const;
+
+export const compareV2Key = (fixtureId: string | number | null | undefined) =>
+  ['match', 'prematch', 'compare', 'v2', fixtureId ?? 'fixture:unknown'] as const;

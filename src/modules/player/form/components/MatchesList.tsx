@@ -3,7 +3,7 @@
 // Responsabilità: Render di match con FlatList e MatchCard.
 
 import React, { type ReactElement, useCallback } from 'react';
-import { FlatList } from 'react-native';
+import { FlatList, View } from 'react-native';
 
 import { useAppTheme } from '@/core/theme';
 
@@ -39,9 +39,10 @@ export function MatchesList({
       renderItem={renderItem}
       showsVerticalScrollIndicator={false}
       contentContainerStyle={{
-        padding: theme.spacing.lg,
-        paddingBottom: theme.spacing['6xl'],
+        paddingHorizontal: theme.spacing.lg,
+        paddingTop: theme.spacing.lg,
       }}
+      ListFooterComponent={<View style={{ height: theme.spacing['6xl'] }} />}
       ListHeaderComponent={ListHeaderComponent}
       ListEmptyComponent={ListEmptyComponent}
       testID="player.form.matchList"

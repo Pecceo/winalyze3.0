@@ -1,0 +1,881 @@
+{
+  "reactDoctor": {
+    "version": "0.9.17",
+    "scope": "full",
+    "summary": {
+      "errorCount": 1,
+      "warningCount": 87,
+      "affectedFileCount": 54,
+      "totalDiagnosticCount": 88,
+      "score": 49,
+      "scoreLabel": "Critical"
+    },
+    "complete": true,
+    "files": 1491,
+    "diagnostics": [
+      {
+        "filePath": "app/legal/privacy.tsx",
+        "line": 39,
+        "severity": "warning",
+        "rule": "duplicate-jsx-subtree",
+        "message": "3 copies of this 7-node JSX tree appear across 3 files, repeating about 44 lines. Composition path: PrivacyScreen > SafeAreaView."
+      },
+      {
+        "filePath": "package.json",
+        "line": 0,
+        "severity": "warning",
+        "rule": "expo-no-conflicting-dependency-override",
+        "message": "package.json pins SDK-critical packages via overrides/resolutions (\"metro\", \"metro-config\", \"metro-transform-worker\") — these versions are tied to the Expo SDK release and overriding them is unsupported and may break Metro or native builds"
+      },
+      {
+        "filePath": "src/app-lib/league/useLeagueHeaderModel.ts",
+        "line": 48,
+        "severity": "warning",
+        "rule": "no-high-complexity-react-function",
+        "message": "`useLeagueHeaderModel` has cyclomatic complexity 31, cognitive complexity 24, and maximum nesting depth 1, so its React logic is hard to understand and change. Extract independent branches into components or hooks."
+      },
+      {
+        "filePath": "src/app-lib/match/MatchHeaderContent.tsx",
+        "line": 188,
+        "severity": "warning",
+        "rule": "no-array-index-as-key",
+        "message": "Your users can see & submit the wrong data when this list reorders or filters, so use a stable id like `key={item.id}`, not the array index \"index\"."
+      },
+      {
+        "filePath": "src/app-lib/match/MatchHeaderContent.tsx",
+        "line": 201,
+        "severity": "warning",
+        "rule": "no-array-index-as-key",
+        "message": "Your users can see & submit the wrong data when this list reorders or filters, so use a stable id like `key={item.id}`, not the array index \"index\"."
+      },
+      {
+        "filePath": "src/app-lib/match/useMatchHeaderModel.ts",
+        "line": 73,
+        "severity": "warning",
+        "rule": "no-high-complexity-react-function",
+        "message": "`useMatchHeaderModel` has cyclomatic complexity 22, cognitive complexity 21, and maximum nesting depth 1, so its React logic is hard to understand and change. Extract independent branches into components or hooks."
+      },
+      {
+        "filePath": "src/app-lib/player/usePlayerHeaderModel.ts",
+        "line": 67,
+        "severity": "warning",
+        "rule": "no-high-complexity-react-function",
+        "message": "`usePlayerHeaderModel` has cyclomatic complexity 35, cognitive complexity 33, and maximum nesting depth 1, so its React logic is hard to understand and change. Extract independent branches into components or hooks."
+      },
+      {
+        "filePath": "src/app-lib/player/usePlayerHeaderModel.ts",
+        "line": 83,
+        "severity": "warning",
+        "rule": "exhaustive-deps",
+        "message": "`options` is rebuilt every render, so `useMemo` runs every time."
+      },
+      {
+        "filePath": "src/app-lib/player/usePlayerHeaderModel.ts",
+        "line": 87,
+        "severity": "warning",
+        "rule": "exhaustive-deps",
+        "message": "`options` is rebuilt every render, so `useMemo` runs every time."
+      },
+      {
+        "filePath": "src/app-lib/player/usePlayerHeaderModel.ts",
+        "line": 109,
+        "severity": "warning",
+        "rule": "exhaustive-deps",
+        "message": "`options` is rebuilt every render, so `useMemo` runs every time."
+      },
+      {
+        "filePath": "src/app-lib/player/usePlayerHeaderModel.ts",
+        "line": 148,
+        "severity": "warning",
+        "rule": "exhaustive-deps",
+        "message": "`options` is rebuilt every render, so `useCallback` runs every time."
+      },
+      {
+        "filePath": "src/app-lib/team/useTeamHeaderModel.ts",
+        "line": 45,
+        "severity": "warning",
+        "rule": "no-high-complexity-react-function",
+        "message": "`useTeamHeaderModel` has cyclomatic complexity 27, cognitive complexity 27, and maximum nesting depth 2, so its React logic is hard to understand and change. Extract independent branches into components or hooks."
+      },
+      {
+        "filePath": "src/app-lib/team/useTeamHeaderModel.ts",
+        "line": 66,
+        "severity": "warning",
+        "rule": "exhaustive-deps",
+        "message": "`competitionOptions` is rebuilt every render, so `useMemo` runs every time."
+      },
+      {
+        "filePath": "src/app-lib/team/useTeamHeaderModel.ts",
+        "line": 76,
+        "severity": "warning",
+        "rule": "exhaustive-deps",
+        "message": "`competitionOptions` is rebuilt every render, so `useMemo` runs every time."
+      },
+      {
+        "filePath": "src/app-lib/team/useTeamHeaderModel.ts",
+        "line": 86,
+        "severity": "warning",
+        "rule": "exhaustive-deps",
+        "message": "`competitionOptions` is rebuilt every render, so `useMemo` runs every time."
+      },
+      {
+        "filePath": "src/app-lib/team/useTeamHeaderModel.ts",
+        "line": 115,
+        "severity": "warning",
+        "rule": "exhaustive-deps",
+        "message": "`competitionOptions` is rebuilt every render, so `useCallback` runs every time."
+      },
+      {
+        "filePath": "src/core/theme/mode.tsx",
+        "line": 53,
+        "severity": "warning",
+        "rule": "no-side-effect-in-state-updater-function",
+        "message": "This side-effecting call runs inside a state updater, which React may invoke more than once. Move it outside the setter after computing the next state."
+      },
+      {
+        "filePath": "src/modules/auth/components/AuthCard.tsx",
+        "line": 18,
+        "severity": "warning",
+        "rule": "rn-no-legacy-shadow-styles",
+        "message": "Shadow styles \"elevation\", \"shadowColor\", \"shadowOffset\", \"shadowOpacity\", \"shadowRadius\" only work on one platform, so your users on the other see no shadow."
+      },
+      {
+        "filePath": "src/modules/auth/components/AuthLegalDocumentScreen.tsx",
+        "line": 128,
+        "severity": "warning",
+        "rule": "no-array-index-as-key",
+        "message": "Your users can see & submit the wrong data when this list reorders or filters, so use a stable id like `key={item.id}`, not the array index \"index\"."
+      },
+      {
+        "filePath": "src/modules/homepage/account/components/BirthDateModal.tsx",
+        "line": 20,
+        "severity": "warning",
+        "rule": "no-reset-all-state-on-prop-change",
+        "message": "Your users briefly see stale state when a prop changes because this useEffect clears all state."
+      },
+      {
+        "filePath": "src/modules/homepage/account/components/BirthDateModal.tsx",
+        "line": 22,
+        "severity": "warning",
+        "rule": "no-adjust-state-on-prop-change",
+        "message": "This effect adjusts state after a prop changes, so users briefly see the stale value."
+      },
+      {
+        "filePath": "src/modules/homepage/account/components/DeleteAccountModal.tsx",
+        "line": 29,
+        "severity": "warning",
+        "rule": "no-reset-all-state-on-prop-change",
+        "message": "Your users briefly see stale state when a prop changes because this useEffect clears all state."
+      },
+      {
+        "filePath": "src/modules/homepage/account/components/DeleteAccountModal.tsx",
+        "line": 31,
+        "severity": "warning",
+        "rule": "no-adjust-state-on-prop-change",
+        "message": "This effect adjusts state after a prop changes, so users briefly see the stale value."
+      },
+      {
+        "filePath": "src/modules/homepage/account/components/DeleteAccountModal.tsx",
+        "line": 32,
+        "severity": "warning",
+        "rule": "no-adjust-state-on-prop-change",
+        "message": "This effect adjusts state after a prop changes, so users briefly see the stale value."
+      },
+      {
+        "filePath": "src/modules/homepage/account/services/queries.ts",
+        "line": 63,
+        "severity": "warning",
+        "rule": "query-mutation-missing-invalidation",
+        "message": "useMutation with no cache update here can leave your users looking at stale data after it runs."
+      },
+      {
+        "filePath": "src/modules/homepage/duels/screens/DuelsAdhocMatchContent.tsx",
+        "line": 15,
+        "severity": "warning",
+        "rule": "no-high-complexity-react-function",
+        "message": "`DuelsAdhocMatchContent` has cyclomatic complexity 27, cognitive complexity 27, and maximum nesting depth 2, so its React logic is hard to understand and change. Extract independent branches into components or hooks."
+      },
+      {
+        "filePath": "src/modules/homepage/home/components/LeagueCarousel.tsx",
+        "line": 25,
+        "severity": "warning",
+        "rule": "rerender-lazy-ref-init",
+        "message": "useRef(new Value()) rebuilds this value on every render & throws it away."
+      },
+      {
+        "filePath": "src/modules/homepage/home/components/LeagueCarousel.tsx",
+        "line": 55,
+        "severity": "warning",
+        "rule": "rn-no-inline-flatlist-renderitem",
+        "message": "Your users see extra row work when renderItem on <FlatList> is rebuilt every time the screen redraws."
+      },
+      {
+        "filePath": "src/modules/homepage/home/components/LeagueCarousel.tsx",
+        "line": 69,
+        "severity": "warning",
+        "rule": "rn-no-inline-object-in-list-item",
+        "message": "This array is rebuilt for every row, so your memo() rows still redraw."
+      },
+      {
+        "filePath": "src/modules/homepage/home/components/OptimizedHomeGrid.tsx",
+        "line": 27,
+        "severity": "warning",
+        "rule": "rn-no-dimensions-get",
+        "message": "Dimensions.get() reads the size once and never updates, so layouts built from it go stale on rotation or resize."
+      },
+      {
+        "filePath": "src/modules/homepage/home/components/OptimizedHomeGrid.tsx",
+        "line": 41,
+        "severity": "warning",
+        "rule": "rn-no-dimensions-get",
+        "message": "Your users hit a crash from Dimensions.addEventListener(), which was removed in React Native 0.72."
+      },
+      {
+        "filePath": "src/modules/homepage/home/components/RecentSearchesList.tsx",
+        "line": 103,
+        "severity": "warning",
+        "rule": "rn-list-callback-per-row",
+        "message": "This onPress is rebuilt for every row, so your memo() rows still redraw."
+      },
+      {
+        "filePath": "src/modules/homepage/home/hooks/useLeagues.ts",
+        "line": 61,
+        "severity": "warning",
+        "rule": "exhaustive-deps",
+        "message": "`useEffect` can run with a stale `query.dataUpdatedAt` & show your users old data."
+      },
+      {
+        "filePath": "src/modules/homepage/price/components/PlanCard.tsx",
+        "line": 35,
+        "severity": "warning",
+        "rule": "no-high-complexity-react-function",
+        "message": "`PlanCard` has cyclomatic complexity 17, cognitive complexity 20, and maximum nesting depth 3, so its React logic is hard to understand and change. Extract independent branches into components or hooks."
+      },
+      {
+        "filePath": "src/modules/homepage/price/components/PlanCard.tsx",
+        "line": 246,
+        "severity": "warning",
+        "rule": "no-array-index-as-key",
+        "message": "Your users can see & submit the wrong data when this list reorders or filters, so use a stable id like `key={item.id}`, not the array index \"idx\"."
+      },
+      {
+        "filePath": "src/modules/homepage/price/screens/PriceScreen.tsx",
+        "line": 191,
+        "severity": "warning",
+        "rule": "rn-no-inline-flatlist-renderitem",
+        "message": "Your users see extra row work when renderItem on <FlatList> is rebuilt every time the screen redraws."
+      },
+      {
+        "filePath": "src/modules/homepage/price/screens/PriceScreen.tsx",
+        "line": 201,
+        "severity": "warning",
+        "rule": "rn-list-callback-per-row",
+        "message": "This onSelect is rebuilt for every row, so your memo() rows still redraw."
+      },
+      {
+        "filePath": "src/modules/homepage/price/utils/index.ts",
+        "line": 37,
+        "severity": "warning",
+        "rule": "js-hoist-intl",
+        "message": "This is slow because new Intl.NumberFormat() rebuilds on every call inside a function, so move it to the top of the file, or wrap it in useMemo"
+      },
+      {
+        "filePath": "src/modules/homepage/shared/hooks/useHomepagePerfOpen.ts",
+        "line": 50,
+        "severity": "warning",
+        "rule": "rerender-lazy-ref-init",
+        "message": "useRef(nowMs()) rebuilds this value on every render & throws it away."
+      },
+      {
+        "filePath": "src/modules/homepage/today/components/LoadingState.tsx",
+        "line": 74,
+        "severity": "warning",
+        "rule": "no-nested-component-definition",
+        "message": "Your users lose all state in \"SkeletonList\" on every render because it's defined inside \"LoadingState\", so move it out to the top of the file."
+      },
+      {
+        "filePath": "src/modules/homepage/today/components/LoadingState.tsx",
+        "line": 74,
+        "severity": "warning",
+        "rule": "no-unstable-nested-components",
+        "message": "Your users lose this component's state on every render because it's defined inside another component (`LoadingState`)."
+      },
+      {
+        "filePath": "src/modules/homepage/today/screens/TodayMatchesList.tsx",
+        "line": 52,
+        "severity": "warning",
+        "rule": "rn-no-inline-flatlist-renderitem",
+        "message": "Your users see extra row work when renderItem on <SectionList> is rebuilt every time the screen redraws."
+      },
+      {
+        "filePath": "src/modules/homepage/today/screens/TodayScreenContent.tsx",
+        "line": 122,
+        "severity": "warning",
+        "rule": "no-array-index-as-key",
+        "message": "Your users can see & submit the wrong data when this list reorders or filters, so use a stable id like `key={item.id}`, not the array index \"index\"."
+      },
+      {
+        "filePath": "src/modules/homepage/winai/components/CalibrationRunChart.tsx",
+        "line": 30,
+        "severity": "warning",
+        "rule": "no-reset-all-state-on-prop-change",
+        "message": "Your users briefly see stale state when a prop changes because this useEffect clears all state."
+      },
+      {
+        "filePath": "src/modules/homepage/winai/components/CalibrationRunChart.tsx",
+        "line": 32,
+        "severity": "warning",
+        "rule": "no-adjust-state-on-prop-change",
+        "message": "This effect adjusts state after a prop changes, so users briefly see the stale value."
+      },
+      {
+        "filePath": "src/modules/homepage/winai/components/CalibrationRunChart.tsx",
+        "line": 108,
+        "severity": "warning",
+        "rule": "rn-no-legacy-shadow-styles",
+        "message": "Shadow styles \"shadowColor\", \"shadowOffset\", \"shadowOpacity\", \"shadowRadius\" only work on one platform, so your users on the other see no shadow."
+      },
+      {
+        "filePath": "src/modules/homepage/winai/components/CalibrationRunChart.tsx",
+        "line": 112,
+        "severity": "warning",
+        "rule": "rn-style-prefer-boxshadow",
+        "message": "Your users on the other platform see no shadow when you use shadowColor."
+      },
+      {
+        "filePath": "src/modules/homepage/winai/components/ValuebetControlsContent.tsx",
+        "line": 203,
+        "severity": "warning",
+        "rule": "no-high-complexity-react-function",
+        "message": "`ValuebetControlsContent` has cyclomatic complexity 13, cognitive complexity 18, and maximum nesting depth 3, so its React logic is hard to understand and change. Extract independent branches into components or hooks."
+      },
+      {
+        "filePath": "src/modules/homepage/winai/components/ValuebetControlsContent.tsx",
+        "line": 203,
+        "severity": "warning",
+        "rule": "no-giant-component",
+        "message": "Component \"ValuebetControlsContent\" is over 300 lines long, which is hard to read & change. Split it into a few smaller components."
+      },
+      {
+        "filePath": "src/modules/homepage/winai/components/ValuebetControlsContent.tsx",
+        "line": 570,
+        "severity": "warning",
+        "rule": "rn-no-inline-flatlist-renderitem",
+        "message": "Your users see extra row work when renderItem on <FlatList> is rebuilt every time the screen redraws."
+      },
+      {
+        "filePath": "src/modules/homepage/winai/components/ValuebetControlsContent.tsx",
+        "line": 572,
+        "severity": "warning",
+        "rule": "rn-list-callback-per-row",
+        "message": "This onSelect is rebuilt for every row, so your memo() rows still redraw."
+      },
+      {
+        "filePath": "src/modules/homepage/winai/components/ValuebetControlsContent.tsx",
+        "line": 572,
+        "severity": "warning",
+        "rule": "no-inline-prop-on-memo-component",
+        "message": "This redraws ValuebetOptionRow on every render because the prop is functions built right here, so memo() can't skip it. Move it to a stable value with useMemo, useCallback, or module scope"
+      },
+      {
+        "filePath": "src/modules/homepage/winai/hooks/useWinAiBankrollBetsPage.ts",
+        "line": 63,
+        "severity": "warning",
+        "rule": "no-loading-flag-reset-outside-finally",
+        "message": "This resets a loading/busy flag only on the success path: if the awaited call rejects the reset never runs and the flag stays stuck truthy (a spinner that never stops, a button disabled forever). Move the reset into a `finally` block, or mirror it on every catch, so it clears on rejection too."
+      },
+      {
+        "filePath": "src/modules/homepage/winai/hooks/useWinAiSchedinaPage.ts",
+        "line": 48,
+        "severity": "warning",
+        "rule": "no-loading-flag-reset-outside-finally",
+        "message": "This resets a loading/busy flag only on the success path: if the awaited call rejects the reset never runs and the flag stays stuck truthy (a spinner that never stops, a button disabled forever). Move the reset into a `finally` block, or mirror it on every catch, so it clears on rejection too."
+      },
+      {
+        "filePath": "src/modules/homepage/winai/hooks/useWinAiValuebetsPage.ts",
+        "line": 63,
+        "severity": "warning",
+        "rule": "no-loading-flag-reset-outside-finally",
+        "message": "This resets a loading/busy flag only on the success path: if the awaited call rejects the reset never runs and the flag stays stuck truthy (a spinner that never stops, a button disabled forever). Move the reset into a `finally` block, or mirror it on every catch, so it clears on rejection too."
+      },
+      {
+        "filePath": "src/modules/leagues/quotes/screens/QuotesScreenContent.tsx",
+        "line": 188,
+        "severity": "warning",
+        "rule": "no-call-component-as-function",
+        "message": "`QueryCardContents` is a component, so calling it as a plain function (`QueryCardContents(...)`) runs it outside React: its hooks break, it gets no fiber/state, and memoization is lost. Render it as `<QueryCardContents />` instead."
+      },
+      {
+        "filePath": "src/modules/leagues/statistics/screens/useStatisticsScreenModel.ts",
+        "line": 184,
+        "severity": "warning",
+        "rule": "no-high-complexity-react-function",
+        "message": "`useStatisticsScreenModel` has cyclomatic complexity 17, cognitive complexity 12, and maximum nesting depth 1, so its React logic is hard to understand and change. Extract independent branches into components or hooks."
+      },
+      {
+        "filePath": "src/modules/leagues/teams/components/TeamsCarouselContent.tsx",
+        "line": 44,
+        "severity": "warning",
+        "rule": "no-high-complexity-react-function",
+        "message": "`TeamsCarouselContent` has cyclomatic complexity 12, cognitive complexity 25, and maximum nesting depth 4, so its React logic is hard to understand and change. Extract independent branches into components or hooks."
+      },
+      {
+        "filePath": "src/modules/leagues/utils/useLeaguePerfOpen.ts",
+        "line": 54,
+        "severity": "warning",
+        "rule": "rerender-lazy-ref-init",
+        "message": "useRef(nowMs()) rebuilds this value on every render & throws it away."
+      },
+      {
+        "filePath": "src/modules/match/completed/ball-coordinates/hooks/useShotDetails.ts",
+        "line": 21,
+        "severity": "warning",
+        "rule": "no-adjust-state-on-prop-change",
+        "message": "This effect adjusts state after a prop changes, so users briefly see the stale value."
+      },
+      {
+        "filePath": "src/modules/match/completed/ball-coordinates/hooks/useShotDetails.ts",
+        "line": 22,
+        "severity": "warning",
+        "rule": "no-adjust-state-on-prop-change",
+        "message": "This effect adjusts state after a prop changes, so users briefly see the stale value."
+      },
+      {
+        "filePath": "src/modules/match/completed/ball-coordinates/hooks/useShotDetails.ts",
+        "line": 39,
+        "severity": "warning",
+        "rule": "exhaustive-deps",
+        "message": "`useCallback` can run with a stale `theme` & show your users old data."
+      },
+      {
+        "filePath": "src/modules/match/completed/events/__tests__/MatchEventsTabScreen.test.tsx",
+        "line": 24,
+        "severity": "warning",
+        "rule": "no-array-index-as-key",
+        "message": "Your users can see & submit the wrong data when this list reorders or filters, so use a stable id like `key={item.id}`, not the array index \"index\"."
+      },
+      {
+        "filePath": "src/modules/match/completed/events/hooks/useMatchEvents.ts",
+        "line": 42,
+        "severity": "warning",
+        "rule": "exhaustive-deps",
+        "message": "`data` is rebuilt every render, so `useMemo` runs every time."
+      },
+      {
+        "filePath": "src/modules/match/performance/useMatchPerfOpen.ts",
+        "line": 56,
+        "severity": "warning",
+        "rule": "rerender-lazy-ref-init",
+        "message": "useRef(nowMs()) rebuilds this value on every render & throws it away."
+      },
+      {
+        "filePath": "src/modules/match/shared/FixtureTeamsResolver.tsx",
+        "line": 45,
+        "severity": "warning",
+        "rule": "only-export-components",
+        "message": "This file exports non-components, so Fast Refresh can't safely preserve component state."
+      },
+      {
+        "filePath": "src/modules/match/shared/FixtureTeamsResolver.tsx",
+        "line": 68,
+        "severity": "warning",
+        "rule": "only-export-components",
+        "message": "This file exports non-components, so Fast Refresh can't safely preserve component state."
+      },
+      {
+        "filePath": "src/modules/match/shared/FixtureTeamsResolver.tsx",
+        "line": 153,
+        "severity": "warning",
+        "rule": "no-set-state-after-await-in-effect",
+        "message": "This setter runs after `await`, so overlapping re-runs of the effect can resolve out of order and write stale state; gate it behind a cancellation/ignore flag or return a cleanup that cancels the work."
+      },
+      {
+        "filePath": "src/modules/match/upcoming/analysis/views/classic/ClassicAnalysisContent.tsx",
+        "line": 332,
+        "severity": "warning",
+        "rule": "no-high-complexity-react-function",
+        "message": "`ComboControls` has cyclomatic complexity 18, cognitive complexity 16, and maximum nesting depth 1, so its React logic is hard to understand and change. Extract independent branches into components or hooks."
+      },
+      {
+        "filePath": "src/modules/match/upcoming/compare/services/schemas.ts",
+        "line": 23,
+        "severity": "warning",
+        "rule": "zod-v4-no-deprecated-schema-apis",
+        "message": "This Zod 3 schema API changed in Zod 4, so this schema can fail after the upgrade."
+      },
+      {
+        "filePath": "src/modules/match/upcoming/compare/views/CompareV2View.tsx",
+        "line": 491,
+        "severity": "warning",
+        "rule": "no-high-complexity-react-function",
+        "message": "`ClassicSurface` has cyclomatic complexity 14, cognitive complexity 16, and maximum nesting depth 2, so its React logic is hard to understand and change. Extract independent branches into components or hooks."
+      },
+      {
+        "filePath": "src/modules/match/upcoming/compare/views/classic/components/ClassicMarketControls.tsx",
+        "line": 59,
+        "severity": "warning",
+        "rule": "no-high-complexity-react-function",
+        "message": "`ClassicMarketControls` has cyclomatic complexity 24, cognitive complexity 32, and maximum nesting depth 3, so its React logic is hard to understand and change. Extract independent branches into components or hooks."
+      },
+      {
+        "filePath": "src/modules/match/upcoming/compare/views/classic/components/ClassicMarketControls.tsx",
+        "line": 59,
+        "severity": "warning",
+        "rule": "no-giant-component",
+        "message": "Component \"ClassicMarketControls\" is over 300 lines long, which is hard to read & change. Split it into a few smaller components."
+      },
+      {
+        "filePath": "src/modules/match/upcoming/compare/views/classic/components/ClassicMarketStories.tsx",
+        "line": 40,
+        "severity": "warning",
+        "rule": "rn-no-scrollview-mapped-list",
+        "message": "Your users get slow scrolling when <ScrollView> with items.map(...) builds every row at once."
+      },
+      {
+        "filePath": "src/modules/match/upcoming/compare/views/classic/components/ClassicRingsSection.tsx",
+        "line": 49,
+        "severity": "warning",
+        "rule": "no-high-complexity-react-function",
+        "message": "`ClassicRingsSection` has cyclomatic complexity 20, cognitive complexity 22, and maximum nesting depth 2, so its React logic is hard to understand and change. Extract independent branches into components or hooks."
+      },
+      {
+        "filePath": "src/modules/match/upcoming/compare/views/classic/hooks/useClassicMarketOutcomes.ts",
+        "line": 149,
+        "severity": "warning",
+        "rule": "no-spread-accumulator-in-reduce",
+        "message": "This is O(n²) because spreading the accumulator copies the entire growing collection every step. Mutate and return the accumulator instead (acc[key] = value; return acc)."
+      },
+      {
+        "filePath": "src/modules/match/upcoming/officials/hooks/usePlayerStatsModal.ts",
+        "line": 40,
+        "severity": "warning",
+        "rule": "no-adjust-state-on-prop-change",
+        "message": "This effect adjusts state after a prop changes, so users briefly see the stale value."
+      },
+      {
+        "filePath": "src/modules/match/upcoming/officials/hooks/usePlayerStatsModal.ts",
+        "line": 41,
+        "severity": "warning",
+        "rule": "no-adjust-state-on-prop-change",
+        "message": "This effect adjusts state after a prop changes, so users briefly see the stale value."
+      },
+      {
+        "filePath": "src/modules/match/upcoming/officials/hooks/usePlayerStatsModal.ts",
+        "line": 42,
+        "severity": "warning",
+        "rule": "no-adjust-state-on-prop-change",
+        "message": "This effect adjusts state after a prop changes, so users briefly see the stale value."
+      },
+      {
+        "filePath": "src/modules/match/upcoming/officials/hooks/usePlayerStatsModal.ts",
+        "line": 43,
+        "severity": "warning",
+        "rule": "no-adjust-state-on-prop-change",
+        "message": "This effect adjusts state after a prop changes, so users briefly see the stale value."
+      },
+      {
+        "filePath": "src/modules/match/upcoming/officials/hooks/usePlayerStatsModal.ts",
+        "line": 81,
+        "severity": "warning",
+        "rule": "no-adjust-state-on-prop-change",
+        "message": "This effect adjusts state after a prop changes, so users briefly see the stale value."
+      },
+      {
+        "filePath": "src/modules/match/upcoming/officials/hooks/useUnavailablePlayers.ts",
+        "line": 84,
+        "severity": "warning",
+        "rule": "exhaustive-deps",
+        "message": "`data` is rebuilt every render, so `useMemo` runs every time."
+      },
+      {
+        "filePath": "src/modules/player/performance/usePlayerPerfOpen.ts",
+        "line": 54,
+        "severity": "warning",
+        "rule": "rerender-lazy-ref-init",
+        "message": "useRef(nowMs()) rebuilds this value on every render & throws it away."
+      },
+      {
+        "filePath": "src/modules/player/synopsis/hooks/useProsCons.ts",
+        "line": 152,
+        "severity": "warning",
+        "rule": "no-high-complexity-react-function",
+        "message": "`useProsCons` has cyclomatic complexity 235, cognitive complexity 305, and maximum nesting depth 4, so its React logic is hard to understand and change. Extract independent branches into components or hooks."
+      },
+      {
+        "filePath": "src/modules/team/performance/useTeamPerfOpen.ts",
+        "line": 54,
+        "severity": "warning",
+        "rule": "rerender-lazy-ref-init",
+        "message": "useRef(nowMs()) rebuilds this value on every render & throws it away."
+      },
+      {
+        "filePath": "src/modules/team/roster/tests/RosterList.test.tsx",
+        "line": 22,
+        "severity": "warning",
+        "rule": "no-array-index-as-key",
+        "message": "Your users can see & submit the wrong data when this list reorders or filters, so use a stable id like `key={item.id}`, not the array index \"idx\"."
+      },
+      {
+        "filePath": "src/shared/list/VirtualList.tsx",
+        "line": 44,
+        "severity": "warning",
+        "rule": "rn-no-inline-flatlist-renderitem",
+        "message": "Your users see extra row work when renderItem on <FlatList> is rebuilt every time the screen redraws."
+      },
+      {
+        "filePath": "supabase/migrations_legacy/local-pre-production-baseline/20260331_0001_auth_deploy_readiness_rls.sql",
+        "line": 116,
+        "severity": "error",
+        "rule": "supabase-rls-policy-risk",
+        "message": "Supabase policy SQL disables RLS, permits writes broadly, or references a service-role bypass."
+      }
+    ]
+  },
+  "diff": {
+    "version": "0.9.17",
+    "scope": "changed",
+    "base": "master",
+    "includeUntracked": true,
+    "summary": {
+      "errorCount": 0,
+      "warningCount": 28,
+      "affectedFileCount": 15,
+      "totalDiagnosticCount": 28,
+      "score": 84,
+      "scoreLabel": "Needs work"
+    },
+    "complete": true,
+    "files": 878,
+    "diagnostics": [
+      {
+        "filePath": "src/app-lib/league/useLeagueHeaderModel.ts",
+        "line": 48,
+        "severity": "warning",
+        "rule": "no-high-complexity-react-function",
+        "message": "`useLeagueHeaderModel` has cyclomatic complexity 31, cognitive complexity 24, and maximum nesting depth 1, so its React logic is hard to understand and change. Extract independent branches into components or hooks."
+      },
+      {
+        "filePath": "src/app-lib/match/MatchHeaderContent.tsx",
+        "line": 188,
+        "severity": "warning",
+        "rule": "no-array-index-as-key",
+        "message": "Your users can see & submit the wrong data when this list reorders or filters, so use a stable id like `key={item.id}`, not the array index \"index\"."
+      },
+      {
+        "filePath": "src/app-lib/match/MatchHeaderContent.tsx",
+        "line": 201,
+        "severity": "warning",
+        "rule": "no-array-index-as-key",
+        "message": "Your users can see & submit the wrong data when this list reorders or filters, so use a stable id like `key={item.id}`, not the array index \"index\"."
+      },
+      {
+        "filePath": "src/app-lib/match/useMatchHeaderModel.ts",
+        "line": 73,
+        "severity": "warning",
+        "rule": "no-high-complexity-react-function",
+        "message": "`useMatchHeaderModel` has cyclomatic complexity 22, cognitive complexity 21, and maximum nesting depth 1, so its React logic is hard to understand and change. Extract independent branches into components or hooks."
+      },
+      {
+        "filePath": "src/app-lib/player/usePlayerHeaderModel.ts",
+        "line": 67,
+        "severity": "warning",
+        "rule": "no-high-complexity-react-function",
+        "message": "`usePlayerHeaderModel` has cyclomatic complexity 35, cognitive complexity 33, and maximum nesting depth 1, so its React logic is hard to understand and change. Extract independent branches into components or hooks."
+      },
+      {
+        "filePath": "src/app-lib/player/usePlayerHeaderModel.ts",
+        "line": 83,
+        "severity": "warning",
+        "rule": "exhaustive-deps",
+        "message": "`options` is rebuilt every render, so `useMemo` runs every time."
+      },
+      {
+        "filePath": "src/app-lib/player/usePlayerHeaderModel.ts",
+        "line": 87,
+        "severity": "warning",
+        "rule": "exhaustive-deps",
+        "message": "`options` is rebuilt every render, so `useMemo` runs every time."
+      },
+      {
+        "filePath": "src/app-lib/player/usePlayerHeaderModel.ts",
+        "line": 109,
+        "severity": "warning",
+        "rule": "exhaustive-deps",
+        "message": "`options` is rebuilt every render, so `useMemo` runs every time."
+      },
+      {
+        "filePath": "src/app-lib/player/usePlayerHeaderModel.ts",
+        "line": 148,
+        "severity": "warning",
+        "rule": "exhaustive-deps",
+        "message": "`options` is rebuilt every render, so `useCallback` runs every time."
+      },
+      {
+        "filePath": "src/app-lib/team/useTeamHeaderModel.ts",
+        "line": 45,
+        "severity": "warning",
+        "rule": "no-high-complexity-react-function",
+        "message": "`useTeamHeaderModel` has cyclomatic complexity 27, cognitive complexity 27, and maximum nesting depth 2, so its React logic is hard to understand and change. Extract independent branches into components or hooks."
+      },
+      {
+        "filePath": "src/app-lib/team/useTeamHeaderModel.ts",
+        "line": 66,
+        "severity": "warning",
+        "rule": "exhaustive-deps",
+        "message": "`competitionOptions` is rebuilt every render, so `useMemo` runs every time."
+      },
+      {
+        "filePath": "src/app-lib/team/useTeamHeaderModel.ts",
+        "line": 76,
+        "severity": "warning",
+        "rule": "exhaustive-deps",
+        "message": "`competitionOptions` is rebuilt every render, so `useMemo` runs every time."
+      },
+      {
+        "filePath": "src/app-lib/team/useTeamHeaderModel.ts",
+        "line": 86,
+        "severity": "warning",
+        "rule": "exhaustive-deps",
+        "message": "`competitionOptions` is rebuilt every render, so `useMemo` runs every time."
+      },
+      {
+        "filePath": "src/app-lib/team/useTeamHeaderModel.ts",
+        "line": 115,
+        "severity": "warning",
+        "rule": "exhaustive-deps",
+        "message": "`competitionOptions` is rebuilt every render, so `useCallback` runs every time."
+      },
+      {
+        "filePath": "src/modules/homepage/duels/screens/DuelsAdhocMatchContent.tsx",
+        "line": 15,
+        "severity": "warning",
+        "rule": "no-high-complexity-react-function",
+        "message": "`DuelsAdhocMatchContent` has cyclomatic complexity 27, cognitive complexity 27, and maximum nesting depth 2, so its React logic is hard to understand and change. Extract independent branches into components or hooks."
+      },
+      {
+        "filePath": "src/modules/homepage/today/screens/TodayMatchesList.tsx",
+        "line": 52,
+        "severity": "warning",
+        "rule": "rn-no-inline-flatlist-renderitem",
+        "message": "Your users see extra row work when renderItem on <SectionList> is rebuilt every time the screen redraws."
+      },
+      {
+        "filePath": "src/modules/homepage/today/screens/TodayScreenContent.tsx",
+        "line": 122,
+        "severity": "warning",
+        "rule": "no-array-index-as-key",
+        "message": "Your users can see & submit the wrong data when this list reorders or filters, so use a stable id like `key={item.id}`, not the array index \"index\"."
+      },
+      {
+        "filePath": "src/modules/homepage/winai/components/ValuebetControlsContent.tsx",
+        "line": 203,
+        "severity": "warning",
+        "rule": "no-high-complexity-react-function",
+        "message": "`ValuebetControlsContent` has cyclomatic complexity 13, cognitive complexity 18, and maximum nesting depth 3, so its React logic is hard to understand and change. Extract independent branches into components or hooks."
+      },
+      {
+        "filePath": "src/modules/homepage/winai/components/ValuebetControlsContent.tsx",
+        "line": 203,
+        "severity": "warning",
+        "rule": "no-giant-component",
+        "message": "Component \"ValuebetControlsContent\" is over 300 lines long, which is hard to read & change. Split it into a few smaller components."
+      },
+      {
+        "filePath": "src/modules/homepage/winai/components/ValuebetControlsContent.tsx",
+        "line": 570,
+        "severity": "warning",
+        "rule": "rn-no-inline-flatlist-renderitem",
+        "message": "Your users see extra row work when renderItem on <FlatList> is rebuilt every time the screen redraws."
+      },
+      {
+        "filePath": "src/modules/homepage/winai/components/ValuebetControlsContent.tsx",
+        "line": 572,
+        "severity": "warning",
+        "rule": "rn-list-callback-per-row",
+        "message": "This onSelect is rebuilt for every row, so your memo() rows still redraw."
+      },
+      {
+        "filePath": "src/modules/homepage/winai/components/ValuebetControlsContent.tsx",
+        "line": 572,
+        "severity": "warning",
+        "rule": "no-inline-prop-on-memo-component",
+        "message": "This redraws ValuebetOptionRow on every render because the prop is functions built right here, so memo() can't skip it. Move it to a stable value with useMemo, useCallback, or module scope"
+      },
+      {
+        "filePath": "src/modules/leagues/quotes/screens/QuotesScreenContent.tsx",
+        "line": 188,
+        "severity": "warning",
+        "rule": "no-call-component-as-function",
+        "message": "`QueryCardContents` is a component, so calling it as a plain function (`QueryCardContents(...)`) runs it outside React: its hooks break, it gets no fiber/state, and memoization is lost. Render it as `<QueryCardContents />` instead."
+      },
+      {
+        "filePath": "src/modules/leagues/statistics/screens/useStatisticsScreenModel.ts",
+        "line": 184,
+        "severity": "warning",
+        "rule": "no-high-complexity-react-function",
+        "message": "`useStatisticsScreenModel` has cyclomatic complexity 17, cognitive complexity 12, and maximum nesting depth 1, so its React logic is hard to understand and change. Extract independent branches into components or hooks."
+      },
+      {
+        "filePath": "src/modules/leagues/teams/components/TeamsCarouselContent.tsx",
+        "line": 44,
+        "severity": "warning",
+        "rule": "no-high-complexity-react-function",
+        "message": "`TeamsCarouselContent` has cyclomatic complexity 12, cognitive complexity 25, and maximum nesting depth 4, so its React logic is hard to understand and change. Extract independent branches into components or hooks."
+      },
+      {
+        "filePath": "src/modules/match/upcoming/analysis/views/classic/ClassicAnalysisContent.tsx",
+        "line": 332,
+        "severity": "warning",
+        "rule": "no-high-complexity-react-function",
+        "message": "`ComboControls` has cyclomatic complexity 18, cognitive complexity 16, and maximum nesting depth 1, so its React logic is hard to understand and change. Extract independent branches into components or hooks."
+      },
+      {
+        "filePath": "src/modules/match/upcoming/compare/views/CompareV2View.tsx",
+        "line": 491,
+        "severity": "warning",
+        "rule": "no-high-complexity-react-function",
+        "message": "`ClassicSurface` has cyclomatic complexity 14, cognitive complexity 16, and maximum nesting depth 2, so its React logic is hard to understand and change. Extract independent branches into components or hooks."
+      },
+      {
+        "filePath": "src/modules/match/upcoming/compare/views/classic/hooks/useClassicMarketOutcomes.ts",
+        "line": 149,
+        "severity": "warning",
+        "rule": "no-spread-accumulator-in-reduce",
+        "message": "This is O(n²) because spreading the accumulator copies the entire growing collection every step. Mutate and return the accumulator instead (acc[key] = value; return acc)."
+      }
+    ]
+  },
+  "npmAudit": {
+    "metadata": {
+      "info": 0,
+      "low": 0,
+      "moderate": 3,
+      "high": 16,
+      "critical": 0,
+      "total": 19
+    },
+    "advisories": [
+      {
+        "package": "braces",
+        "severity": "high",
+        "title": "braces vulnerable to stack-exhaustion denial of service through deeply nested patterns",
+        "url": "https://github.com/advisories/GHSA-vfj7-8cjw-p6xm",
+        "range": "<=3.0.3"
+      },
+      {
+        "package": "decode-uri-component",
+        "severity": "moderate",
+        "title": "decode-uri-component: Denial of service via exponential decoding of malformed percent-encoded input",
+        "url": "https://github.com/advisories/GHSA-vcc3-ghjq-m6fr",
+        "range": "<=0.4.2"
+      },
+      {
+        "package": "node-forge",
+        "severity": "high",
+        "title": "node-forge RSA PKCS#1 v1.5 signature verification accepts extra nested DigestAlgorithm elements",
+        "url": "https://github.com/advisories/GHSA-86w9-cpqp-85rv",
+        "range": "<=1.4.0"
+      }
+    ]
+  }
+}

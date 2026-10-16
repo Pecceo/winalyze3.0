@@ -2,7 +2,7 @@
 // Descrizione: Animazioni del palco "scanner del valore": opacità dei layer per fase
 // (hero idle / console di scansione / reveal), rotazione continua del radar e "ping" al reveal.
 
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import {
   cancelAnimation,
   Easing,
@@ -31,17 +31,27 @@ type Args = { phase: WinAiScanPhase; searchVersion: number };
 
 export function useScanChoreography({ phase, searchVersion }: Args) {
   const reduceMotion = useReducedMotion();
-
-  const s: WinAiScanValues = {
-    heroCopy: useSharedValue(0),
-    scanning: useSharedValue(0),
-    dossier: useSharedValue(0),
-    ctaSearch: useSharedValue(0),
-    ctaReveal: useSharedValue(0),
-    sweep: useSharedValue(0),
-    radarActive: useSharedValue(0.35),
-    ping: useSharedValue(0),
-  };
+  const heroCopy = useSharedValue(0);
+  const scanning = useSharedValue(0);
+  const dossier = useSharedValue(0);
+  const ctaSearch = useSharedValue(0);
+  const ctaReveal = useSharedValue(0);
+  const sweep = useSharedValue(0);
+  const radarActive = useSharedValue(0.35);
+  const ping = useSharedValue(0);
+  const s = useMemo<WinAiScanValues>(
+    () => ({
+      heroCopy,
+      scanning,
+      dossier,
+      ctaSearch,
+      ctaReveal,
+      sweep,
+      radarActive,
+      ping,
+    }),
+    [ctaReveal, ctaSearch, dossier, heroCopy, ping, radarActive, scanning, sweep],
+  );
 
   const set = useCallback(
     (sv: SharedValue<number>, value: number, duration = 280, delay = 0) => {
@@ -67,7 +77,7 @@ export function useScanChoreography({ phase, searchVersion }: Args) {
       false,
     );
     return () => cancelAnimation(s.sweep);
-  }, [reduceMotion]);
+  }, [reduceMotion, s.sweep]);
 
   useEffect(() => {
     if (phase === 'idle') {
@@ -119,7 +129,7 @@ export function useScanChoreography({ phase, searchVersion }: Args) {
     set(s.dossier, 0, 200);
     set(s.ctaSearch, 0, 200);
     set(s.ctaReveal, 0, 200);
-  }, [phase, searchVersion, reduceMotion, set]);
+  }, [phase, reduceMotion, s, searchVersion, set]);
 
   return { s, reduceMotion };
 }

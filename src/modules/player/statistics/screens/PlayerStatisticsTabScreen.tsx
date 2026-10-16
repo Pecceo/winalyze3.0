@@ -72,12 +72,8 @@ export function PlayerStatisticsTabScreen({
   competitionScope?: PlayerCompetitionScope;
 }) {
   registerPlayerStatisticsI18n();
-  // Effetti (useEffect)
-  useEffect(() => {
-    track(`${SCOPE}.Opened`);
-  }, []);
-
-  // Feature flag guard
+  // Feature flag guard must stay outside the hook-bearing component so hooks
+  // are called in the same order on every render.
   if (!isPlayerStatisticsEnabled()) {
     track(`${SCOPE}.Disabled`);
     return (
@@ -87,6 +83,32 @@ export function PlayerStatisticsTabScreen({
       />
     );
   }
+
+  return (
+    <EnabledPlayerStatisticsScreen
+      playerId={playerId}
+      playerPositionName={playerPositionName}
+      playerDetailedPositionName={playerDetailedPositionName}
+      competitionScope={competitionScope}
+    />
+  );
+}
+
+function EnabledPlayerStatisticsScreen({
+  playerId,
+  playerPositionName,
+  playerDetailedPositionName,
+  competitionScope,
+}: {
+  playerId: string | number;
+  playerPositionName: string | null | undefined;
+  playerDetailedPositionName: string | null | undefined;
+  competitionScope: PlayerCompetitionScope | undefined;
+}) {
+  // Effetti (useEffect)
+  useEffect(() => {
+    track(`${SCOPE}.Opened`);
+  }, []);
 
   // Data & stato
   const { filter, per90, suffix, row, query, actions } = usePlayerStatistics(

@@ -1,13 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { QueryClient } from '@tanstack/react-query';
-import {
-  useEffect,
-  useRef,
-  useState,
-  type Dispatch,
-  type MutableRefObject,
-  type SetStateAction,
-} from 'react';
+import { useEffect, useRef, useState, type MutableRefObject } from 'react';
 import { Image as RNImage } from 'react-native';
 
 import { track } from '@/core/analytics';
@@ -38,17 +31,6 @@ type UseTeamPerformanceQuerySideEffectsOptions = {
   seasonId?: string | number | null | undefined;
   scope: string;
   startRef: MutableRefObject<number>;
-  viewMode: ViewMode;
-};
-
-type UseTeamSelectionSanitizerOptions = {
-  leagueId: string;
-  maxSelectedTeams: number;
-  scope: string;
-  seasonId?: string | number | null | undefined;
-  selectedTeams: string[];
-  setSelectedTeams: Dispatch<SetStateAction<string[]>>;
-  teamStats: TeamStats[];
   viewMode: ViewMode;
 };
 
@@ -307,49 +289,4 @@ export function useTeamPerformanceQuerySideEffects({
       });
     }
   }, [leagueId, queryClient, queryData, scope, seasonId, viewMode]);
-}
-
-export function useTeamSelectionSanitizer({
-  leagueId,
-  maxSelectedTeams,
-  scope,
-  seasonId,
-  selectedTeams,
-  setSelectedTeams,
-  teamStats,
-  viewMode,
-}: UseTeamSelectionSanitizerOptions) {
-  useEffect(() => {
-    if (teamStats.length === 0) {
-      return;
-    }
-
-    const validIds = new Set(teamStats.map((team) => team.team_id));
-    const next = selectedTeams.filter((id) => validIds.has(id)).slice(0, maxSelectedTeams);
-    const hasChanged =
-      next.length !== selectedTeams.length ||
-      next.some((teamId, index) => teamId !== selectedTeams[index]);
-
-    if (!hasChanged) {
-      return;
-    }
-
-    setSelectedTeams(next);
-    track(`${scope}.Selection.Cleaned`, {
-      after: next.length,
-      before: selectedTeams.length,
-      leagueId,
-      seasonId,
-      viewMode,
-    });
-  }, [
-    leagueId,
-    maxSelectedTeams,
-    scope,
-    seasonId,
-    selectedTeams,
-    setSelectedTeams,
-    teamStats,
-    viewMode,
-  ]);
 }

@@ -21,16 +21,18 @@ type Props = {
 
 const RATING_MAX = 10;
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+let RATING_FORMATTER: Intl.NumberFormat | null = null;
+try {
+  RATING_FORMATTER = new Intl.NumberFormat('it-IT', {
+    maximumFractionDigits: 1,
+    minimumFractionDigits: 1,
+  });
+} catch {
+  RATING_FORMATTER = null;
+}
 
 function formatRating(value: number) {
-  try {
-    return new Intl.NumberFormat('it-IT', {
-      maximumFractionDigits: 1,
-      minimumFractionDigits: 1,
-    }).format(value);
-  } catch {
-    return value.toFixed(1);
-  }
+  return RATING_FORMATTER?.format(value) ?? value.toFixed(1);
 }
 
 export function RatingRing({

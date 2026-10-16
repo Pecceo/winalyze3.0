@@ -126,7 +126,14 @@ describe('RegisterScreen', () => {
     fireEvent.press(submitButtonBeforeConsent);
     expect(mockSignUp).not.toHaveBeenCalled();
 
-    fireEvent.press(getByLabelText('Accetta termini e privacy'));
+    const consentToggle = getByLabelText('Accetta termini e privacy');
+    fireEvent.press(consentToggle);
+    fireEvent.press(consentToggle);
+
+    fireEvent.press(getByLabelText('Crea account'));
+    expect(mockSignUp).not.toHaveBeenCalled();
+
+    fireEvent.press(consentToggle);
 
     const submitButton = getByLabelText('Crea account');
     fireEvent.press(submitButton);

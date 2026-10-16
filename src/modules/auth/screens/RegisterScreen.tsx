@@ -48,7 +48,7 @@ function getLocaleFromCountry(country: Country | null | undefined): 'it' | 'en' 
   return normalizedName && ITALY_NAMES.has(normalizedName) ? 'it' : 'en';
 }
 
-export function RegisterScreen(): React.JSX.Element {
+function useRegisterScreenModel() {
   registerAuthI18n();
   const router = useRouter();
   const auth = useAuth();
@@ -104,6 +104,14 @@ export function RegisterScreen(): React.JSX.Element {
   const [showCountryPicker, setShowCountryPicker] = useState(false);
   const [legalConsentAccepted, setLegalConsentAccepted] = useState(false);
   const [legalConsentError, setLegalConsentError] = useState<string | null>(null);
+
+  const toggleLegalConsent = () => {
+    const nextValue = !legalConsentAccepted;
+    setLegalConsentAccepted(nextValue);
+    if (nextValue) {
+      setLegalConsentError(null);
+    }
+  };
 
   const form = useForm(
     {
@@ -228,6 +236,48 @@ export function RegisterScreen(): React.JSX.Element {
       throw new Error(mapAuthErrorMessage(err));
     }
   }
+
+  return {
+    countriesQuery,
+    form,
+    legalConsentAccepted,
+    legalConsentError,
+    preferredCountryCode,
+    router,
+    selectedBirthDateIso,
+    selectedCountry,
+    setShowBirthDatePicker,
+    setShowCountryPicker,
+    showBirthDatePicker,
+    showConfirmPassword,
+    showCountryPicker,
+    showPassword,
+    styles,
+    theme,
+    toggleLegalConsent,
+  };
+}
+
+export function RegisterScreen(): React.JSX.Element {
+  const {
+    countriesQuery,
+    form,
+    legalConsentAccepted,
+    legalConsentError,
+    preferredCountryCode,
+    router,
+    selectedBirthDateIso,
+    selectedCountry,
+    setShowBirthDatePicker,
+    setShowCountryPicker,
+    showBirthDatePicker,
+    showConfirmPassword,
+    showCountryPicker,
+    showPassword,
+    styles,
+    theme,
+    toggleLegalConsent,
+  } = useRegisterScreenModel();
 
   return (
     <AuthShell
@@ -378,15 +428,7 @@ export function RegisterScreen(): React.JSX.Element {
             <AuthLegalConsentField
               accepted={legalConsentAccepted}
               error={legalConsentError}
-              onToggle={() => {
-                setLegalConsentAccepted((current) => {
-                  const nextValue = !current;
-                  if (nextValue) {
-                    setLegalConsentError(null);
-                  }
-                  return nextValue;
-                });
-              }}
+              onToggle={toggleLegalConsent}
             />
             <AuthPrimaryButton
               label={COPY.registerCta}

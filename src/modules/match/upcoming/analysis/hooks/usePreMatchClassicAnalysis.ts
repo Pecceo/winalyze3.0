@@ -69,6 +69,7 @@ const MULTIGOL_LINES: ClassicMultigolPreset[] = [
   '4-6',
   '5-6',
 ];
+const EMPTY_MATCHES: MatchData[] = [];
 
 const toInteger = (value: unknown): number | null => {
   const numeric = typeof value === 'number' ? value : Number(value);
@@ -160,8 +161,8 @@ export function usePreMatchClassicAnalysis(params: UsePreMatchClassicAnalysisPar
     awayLeagueId,
   });
 
-  const homeMatches = data?.homeMatches ?? [];
-  const awayMatches = data?.awayMatches ?? [];
+  const homeMatches = data?.homeMatches ?? EMPTY_MATCHES;
+  const awayMatches = data?.awayMatches ?? EMPTY_MATCHES;
   const defaultComboOption = CLASSIC_COMBO_MARKET_OPTIONS[0];
   const defaultComboChanceOption = CLASSIC_COMBO_CHANCE_OPTIONS[0];
 

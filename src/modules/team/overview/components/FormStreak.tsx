@@ -105,18 +105,19 @@ export function FormStreak({ form }: { form: FormSummary }) {
     { key: 'D', value: form.draws },
     { key: 'L', value: form.losses },
   ];
+  const chronologicalSlots = chrono.map((result, position) => ({
+    key: `form-slot:${position}`,
+    result,
+  }));
 
   return (
     <TeamCard icon={Flame} title={to('form.title', 'Stato di forma')}>
       <View style={styles.chips}>
-        {chrono.map((result, index) => {
-          const color = getResultColor(result, palette);
+        {chronologicalSlots.map((slot) => {
+          const color = getResultColor(slot.result, palette);
           return (
-            <View
-              key={`${index}-${result}`}
-              style={[styles.chip, { backgroundColor: withAlpha(color, 0.18) }]}
-            >
-              <Text style={[styles.chipText, { color }]}>{letterFor(result)}</Text>
+            <View key={slot.key} style={[styles.chip, { backgroundColor: withAlpha(color, 0.18) }]}>
+              <Text style={[styles.chipText, { color }]}>{letterFor(slot.result)}</Text>
             </View>
           );
         })}

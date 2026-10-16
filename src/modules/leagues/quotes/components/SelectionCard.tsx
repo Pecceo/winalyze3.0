@@ -24,6 +24,60 @@ type SelectionCardProps = {
   testID?: string;
 };
 
+function getSelectionHint(enabled: boolean, completed: boolean, summary: string | null) {
+  if (completed) return summary ?? lq('card.tapToChoose', 'Tocca per scegliere');
+  if (enabled) return lq('card.tapToChoose', 'Tocca per scegliere');
+  return lq('card.locked', 'Completa prima la scheda precedente');
+}
+
+function SelectionStatus({
+  active,
+  completed,
+  enabled,
+}: Pick<SelectionCardProps, 'active' | 'completed' | 'enabled'>) {
+  let icon = <View style={styles.statusDot} />;
+  if (!enabled) icon = <Lock size={13} color={tokens.colors.textMuted} />;
+  if (completed) icon = <Check size={16} color={tokens.colors.accentContrast} />;
+
+  return (
+    <View
+      style={[styles.status, active && styles.statusActive, completed && styles.statusCompleted]}
+    >
+      {icon}
+    </View>
+  );
+}
+
+function SelectionHeaderText({
+  active,
+  collapsedContent,
+  completed,
+  hint,
+  summary,
+  title,
+}: Pick<SelectionCardProps, 'active' | 'collapsedContent' | 'completed' | 'summary' | 'title'> & {
+  hint: string;
+}) {
+  if (completed && !active) {
+    return (
+      collapsedContent ?? (
+        <Text numberOfLines={2} style={styles.summaryOnly}>
+          {summary ?? title}
+        </Text>
+      )
+    );
+  }
+
+  return (
+    <>
+      <Text style={styles.title}>{title}</Text>
+      <Text numberOfLines={2} style={[styles.summary, !completed && styles.summaryMuted]}>
+        {hint}
+      </Text>
+    </>
+  );
+}
+
 export function SelectionCard({
   title,
   summary,
@@ -35,10 +89,7 @@ export function SelectionCard({
   children,
   testID,
 }: SelectionCardProps) {
-  let hint = lq('card.locked', 'Completa prima la scheda precedente');
-  if (enabled) hint = lq('card.tapToChoose', 'Tocca per scegliere');
-  if (completed) hint = summary ?? lq('card.tapToChoose', 'Tocca per scegliere');
-  const collapsedWithSelection = completed && !active;
+  const hint = getSelectionHint(enabled, completed, summary);
 
   return (
     <Animated.View
@@ -53,37 +104,17 @@ export function SelectionCard({
         accessibilityState={{ disabled: !enabled, selected: active }}
       >
         <View style={styles.headerRow}>
-          <View
-            style={[
-              styles.status,
-              active && styles.statusActive,
-              completed && styles.statusCompleted,
-            ]}
-          >
-            {completed ? (
-              <Check size={16} color={tokens.colors.accentContrast} />
-            ) : !enabled ? (
-              <Lock size={13} color={tokens.colors.textMuted} />
-            ) : (
-              <View style={styles.statusDot} />
-            )}
-          </View>
+          <SelectionStatus active={active} completed={completed} enabled={enabled} />
 
           <View style={styles.headerTextWrap}>
-            {collapsedWithSelection ? (
-              (collapsedContent ?? (
-                <Text numberOfLines={2} style={styles.summaryOnly}>
-                  {summary ?? title}
-                </Text>
-              ))
-            ) : (
-              <>
-                <Text style={styles.title}>{title}</Text>
-                <Text numberOfLines={2} style={[styles.summary, !completed && styles.summaryMuted]}>
-                  {hint}
-                </Text>
-              </>
-            )}
+            <SelectionHeaderText
+              active={active}
+              collapsedContent={collapsedContent}
+              completed={completed}
+              hint={hint}
+              summary={summary}
+              title={title}
+            />
           </View>
 
           {enabled ? (

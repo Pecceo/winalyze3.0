@@ -58,7 +58,13 @@ export function useRoster(teamId: string, competitionScope?: TeamCompetitionScop
   const scopeKey = competitionScope?.cacheKey ?? 'all:none';
 
   // Fetching
-  const query = useQuery({
+  const {
+    data: rosterData,
+    isError,
+    isLoading,
+    isSuccess,
+    refetch,
+  } = useQuery({
     queryKey: rosterKeys.list(teamId, scopeKey),
     // TanStack Query v5 passa AbortSignal al queryFn
     queryFn: ({ signal }: { signal?: AbortSignal }) =>
@@ -96,7 +102,7 @@ export function useRoster(teamId: string, competitionScope?: TeamCompetitionScop
 
   // Derivazioni
   const filtered = useMemo(() => {
-    const base = (query.data?.players ?? []) as Player[];
+    const base = (rosterData?.players ?? []) as Player[];
     const byRole = ROLE_MAP[roleFilter]
       ? base.filter((p: Player) => p.role === ROLE_MAP[roleFilter]!)
       : base;
@@ -106,7 +112,7 @@ export function useRoster(teamId: string, competitionScope?: TeamCompetitionScop
         )
       : byRole;
     return bySearch;
-  }, [query.data, roleFilter, debouncedSearch]);
+  }, [debouncedSearch, roleFilter, rosterData?.players]);
 
   // Analytics on filter change
   // Handlers
@@ -121,10 +127,13 @@ export function useRoster(teamId: string, competitionScope?: TeamCompetitionScop
 
   // Export (shape dell'hook)
   return {
-    ...query,
     data: filtered as Player[],
-    rawData: (query.data?.players ?? []) as Player[],
-    coach: query.data?.coach ?? null,
+    rawData: (rosterData?.players ?? []) as Player[],
+    coach: rosterData?.coach ?? null,
+    isError,
+    isLoading,
+    isSuccess,
+    refetch,
     roleFilter,
     setRole,
     search,

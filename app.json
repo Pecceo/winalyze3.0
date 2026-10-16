@@ -2,7 +2,7 @@
   "expo": {
     "name": "WinAlyze",
     "slug": "winalyze",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "description": "Analisi, statistiche e approfondimenti sul calcio. WinAlyze non consente scommesse né gestisce denaro.",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -62,7 +62,7 @@
           "category": ["BROWSABLE", "DEFAULT"]
         }
       ],
-      "runtimeVersion": "1.0.1"
+      "runtimeVersion": "1.0.2"
     },
     "web": {
       "bundler": "metro",

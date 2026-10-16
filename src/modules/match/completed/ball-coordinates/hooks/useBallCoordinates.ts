@@ -73,7 +73,7 @@ export function useBallCoordinates({
   const isLoading = queryEnabled ? queryLoading : false;
   const isError = queryEnabled ? queryError : false;
   const tableMissing = Boolean(data?.tableMissing);
-  const shotsAll = data?.shots ?? [];
+  const shotsAll = useMemo(() => data?.shots ?? [], [data?.shots]);
 
   const { homeShots, awayShots, summaryHome, summaryAway } = useMemo(() => {
     const home = shotsAll.filter((shot) => String(shot.team_id ?? '') === String(homeTeamId));

@@ -25,29 +25,40 @@ export function ConfirmEmailScreen(): React.JSX.Element {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
-  const handledRef = useRef(false);
+  const exchangeRef = useRef<{ code: string; promise: Promise<void> } | null>(null);
 
   useEffect(() => {
-    if (handledRef.current) return;
     const code = parseAuthCallbackCode(url, 'auth/confirm');
     if (!code) {
       setLoading(false);
       setError(COPY.confirmInvalidLink);
       return;
     }
-    handledRef.current = true;
+
+    let ignore = false;
+    const exchange =
+      exchangeRef.current?.code === code
+        ? exchangeRef.current
+        : { code, promise: exchangeAuthCallbackCode(code, 'confirmation') };
+    exchangeRef.current = exchange;
     setLoading(true);
     setError(null);
-    void (async () => {
-      try {
-        await exchangeAuthCallbackCode(code, 'confirmation');
+    void exchange.promise.then(
+      () => {
+        if (ignore) return;
         setSuccess(true);
-      } catch {
-        setError(COPY.confirmInvalidLink);
-      } finally {
         setLoading(false);
-      }
-    })();
+      },
+      () => {
+        if (ignore) return;
+        setError(COPY.confirmInvalidLink);
+        setLoading(false);
+      },
+    );
+
+    return () => {
+      ignore = true;
+    };
   }, [url]);
 
   if (loading) {

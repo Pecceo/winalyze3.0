@@ -83,6 +83,29 @@ export type WinAiValueLevel = { id: WinAiValueLevelId; flames: number; tone: Win
 const LEVEL_HIGH = 0.6;
 const LEVEL_MEDIUM = 0.35;
 export const WINAI_VALUE_FLAMES = 3;
+let EDGE_PERCENT_FORMATTER: Intl.NumberFormat | null = null;
+const SIGNED_VALUE_FORMATTERS = new Map<number, Intl.NumberFormat>();
+try {
+  EDGE_PERCENT_FORMATTER = new Intl.NumberFormat(undefined, {
+    style: 'percent',
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+    signDisplay: 'exceptZero',
+  });
+  for (let digits = 0; digits <= 20; digits += 1) {
+    SIGNED_VALUE_FORMATTERS.set(
+      digits,
+      new Intl.NumberFormat(undefined, {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits,
+        signDisplay: 'exceptZero',
+      }),
+    );
+  }
+} catch {
+  EDGE_PERCENT_FORMATTER = null;
+  SIGNED_VALUE_FORMATTERS.clear();
+}
 
 /** Livello di valore "umano" (a fiamme) per la card valuebet. */
 export function resolveWinAiValueLevel(score: number): WinAiValueLevel {
@@ -108,28 +131,14 @@ export const WINAI_CONFIDENCE_DOTS = CONFIDENCE_DOTS;
 /** Edge come percentuale con segno esplicito, es. "+7.2%". */
 export function formatWinAiEdge(edge: number | null | undefined): string {
   if (edge === null || edge === undefined || !Number.isFinite(edge)) return '-';
-  try {
-    return new Intl.NumberFormat(undefined, {
-      style: 'percent',
-      minimumFractionDigits: 1,
-      maximumFractionDigits: 1,
-      signDisplay: 'exceptZero',
-    }).format(edge);
-  } catch {
-    return `${edge >= 0 ? '+' : ''}${(edge * 100).toFixed(1)}%`;
-  }
+  return (
+    EDGE_PERCENT_FORMATTER?.format(edge) ?? `${edge >= 0 ? '+' : ''}${(edge * 100).toFixed(1)}%`
+  );
 }
 
 /** Valore numerico con segno esplicito, es. "+0.18" (per l'EV). */
 export function formatWinAiSignedValue(value: number | null | undefined, digits = 2): string {
   if (value === null || value === undefined || !Number.isFinite(value)) return '-';
-  try {
-    return new Intl.NumberFormat(undefined, {
-      minimumFractionDigits: digits,
-      maximumFractionDigits: digits,
-      signDisplay: 'exceptZero',
-    }).format(value);
-  } catch {
-    return `${value >= 0 ? '+' : ''}${value.toFixed(digits)}`;
-  }
+  const formatter = SIGNED_VALUE_FORMATTERS.get(digits);
+  return formatter?.format(value) ?? `${value >= 0 ? '+' : ''}${value.toFixed(digits)}`;
 }

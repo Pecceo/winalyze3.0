@@ -108,6 +108,7 @@ export function useAuthNavigationGuard({
   const router = useRouter();
   const segments = useSegments();
   const hasRedirectRef = useRef(false);
+  const redirectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const segmentKey = useMemo(() => segments.join('/'), [segments]);
 
   const safeReplace = useCallback(
@@ -117,7 +118,8 @@ export function useAuthNavigationGuard({
       }
 
       hasRedirectRef.current = true;
-      setTimeout(() => {
+      redirectTimerRef.current = setTimeout(() => {
+        redirectTimerRef.current = null;
         try {
           router.replace(target);
         } catch (error) {
@@ -129,8 +131,14 @@ export function useAuthNavigationGuard({
   );
 
   useEffect(() => {
-    hasRedirectRef.current = false;
-  }, [segmentKey]);
+    return () => {
+      if (redirectTimerRef.current !== null) {
+        clearTimeout(redirectTimerRef.current);
+        redirectTimerRef.current = null;
+      }
+      hasRedirectRef.current = false;
+    };
+  }, [isLoaded, isLoading, isSignedIn, segmentKey]);
 
   useEffect(() => {
     if (hasRedirectRef.current || isLoading || !isLoaded) {

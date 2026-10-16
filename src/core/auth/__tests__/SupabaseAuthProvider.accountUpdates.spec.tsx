@@ -408,6 +408,35 @@ describe('SupabaseAuthProvider account updates', () => {
     expect(mockSignOut).toHaveBeenCalledWith({ scope: 'local' });
   });
 
+  it('preserves the remote delete error without clearing the local session', async () => {
+    fetchMock.mockResolvedValueOnce({
+      ok: false,
+      status: 400,
+      json: async () => ({ error: 'Conferma non valida' }),
+    });
+    const { getByTestId } = render(
+      <SupabaseAuthProvider>
+        <Harness />
+      </SupabaseAuthProvider>,
+    );
+
+    await waitFor(() => expect(getByTestId('provider-state').props.children).toBe('ready'));
+
+    let deleteError: unknown;
+    await act(async () => {
+      try {
+        await latestAuth?.deleteAccount('NO');
+      } catch (error) {
+        deleteError = error;
+      }
+    });
+
+    expect(deleteError).toEqual(expect.objectContaining({ message: 'Conferma non valida' }));
+    expect(mockSignOut).not.toHaveBeenCalled();
+    expect(mockPurgeAuthStorageKeys).not.toHaveBeenCalled();
+    expect(latestAuth?.session?.user.id).toBe('user-1');
+  });
+
   it('does not keep the provider loading when session bootstrap stalls', async () => {
     jest.useFakeTimers();
     mockGetSession.mockImplementationOnce(() => new Promise(() => {}));

@@ -35,7 +35,7 @@ export function ResetPasswordScreen(): React.JSX.Element {
   const [sessionError, setSessionError] = useState<string | null>(null);
   const [sessionLoading, setSessionLoading] = useState(true);
   const [success, setSuccess] = useState(false);
-  const handledRef = useRef(false);
+  const exchangeRef = useRef<{ code: string; promise: Promise<void> } | null>(null);
 
   const form = useForm(
     {
@@ -62,26 +62,37 @@ export function ResetPasswordScreen(): React.JSX.Element {
   );
 
   useEffect(() => {
-    if (handledRef.current) return;
     const code = parseAuthCallbackCode(url, 'auth/reset-password');
     if (!code) {
       setSessionError(COPY.resetInvalidLink);
       setSessionLoading(false);
       return;
     }
-    handledRef.current = true;
+
+    let ignore = false;
+    const exchange =
+      exchangeRef.current?.code === code
+        ? exchangeRef.current
+        : { code, promise: exchangeAuthCallbackCode(code, 'recovery') };
+    exchangeRef.current = exchange;
     setSessionLoading(true);
     setSessionError(null);
-    void (async () => {
-      try {
-        await exchangeAuthCallbackCode(code, 'recovery');
+    void exchange.promise.then(
+      () => {
+        if (ignore) return;
         setSessionReady(true);
-      } catch {
-        setSessionError(COPY.resetInvalidLink);
-      } finally {
         setSessionLoading(false);
-      }
-    })();
+      },
+      () => {
+        if (ignore) return;
+        setSessionError(COPY.resetInvalidLink);
+        setSessionLoading(false);
+      },
+    );
+
+    return () => {
+      ignore = true;
+    };
   }, [url]);
 
   async function handleReset(values: Record<string, string>) {

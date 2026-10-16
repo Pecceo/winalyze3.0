@@ -49,7 +49,7 @@ export function SeasonSummary({
   const winRate = total > 0 ? Math.round((wins / total) * 100) : null;
   const streak = playedDesc
     .slice(0, STREAK_SIZE)
-    .map((entry) => entry.result)
+    .map((entry) => ({ key: String(entry.match.id), result: entry.result }))
     .reverse();
 
   const title = seasonName ? `${tm('season', 'Stagione')} ${seasonName}` : tm('season', 'Stagione');
@@ -125,14 +125,14 @@ export function SeasonSummary({
       {total > 0 ? (
         <>
           <View style={styles.chipsRow}>
-            {streak.map((result, index) => {
-              const color = getResultColor(result, palette);
+            {streak.map((entry) => {
+              const color = getResultColor(entry.result, palette);
               return (
                 <View
-                  key={`${index}-${result}`}
+                  key={entry.key}
                   style={[styles.chip, { backgroundColor: withAlpha(color, 0.18) }]}
                 >
-                  <Text style={[styles.chipText, { color }]}>{letterFor(result)}</Text>
+                  <Text style={[styles.chipText, { color }]}>{letterFor(entry.result)}</Text>
                 </View>
               );
             })}

@@ -108,4 +108,20 @@ describe('SecureAuthStorage', () => {
       'auth:local_session_purge_failed',
     );
   });
+
+  it('attempts every configured purge before reporting a verification failure', async () => {
+    mockGetItemAsync.mockImplementation(async (key: string) => {
+      if (key === 'winalyze.auth.sb-first-auth-token') {
+        throw new Error('secure-store-read-failed');
+      }
+      return null;
+    });
+
+    await expect(
+      purgeAuthStorageKeys(['sb-first-auth-token', 'sb-second-auth-token']),
+    ).rejects.toThrow('auth:local_session_purge_failed');
+
+    expect(mockDeleteItemAsync).toHaveBeenCalledWith('winalyze.auth.sb-second-auth-token');
+    expect(mockGetItemAsync).toHaveBeenCalledWith('winalyze.auth.sb-second-auth-token');
+  });
 });

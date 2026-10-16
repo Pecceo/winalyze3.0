@@ -2,8 +2,9 @@
 // Descrizione: Selettore orizzontale di linea (Over/Under, handicap, corner) tramite chip.
 // Responsabilità: UI di selezione linea; nessuna logica dati.
 
-import React, { memo } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { memo, useCallback } from 'react';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
+import type { ListRenderItemInfo } from 'react-native';
 import { TouchableRipple } from 'react-native-paper';
 
 import { tokens } from '../constants/tokens';
@@ -16,34 +17,54 @@ type Props = {
   onChange: (line: number) => void;
 };
 
+const LineChip = memo(function LineChip({
+  active,
+  format,
+  line,
+  onChange,
+}: {
+  active: boolean;
+  format: (line: number) => string;
+  line: number;
+  onChange: (line: number) => void;
+}) {
+  const handlePress = useCallback(() => onChange(line), [line, onChange]);
+
+  return (
+    <TouchableRipple
+      accessibilityRole="button"
+      accessibilityState={{ selected: active }}
+      borderless
+      onPress={handlePress}
+      style={[styles.chip, active && styles.chipActive]}
+      testID={`quotes.line.${line}`}
+    >
+      <Text style={[styles.chipText, active && styles.chipTextActive]}>{format(line)}</Text>
+    </TouchableRipple>
+  );
+});
+
 export const LineChips = memo(function LineChips({ label, lines, value, format, onChange }: Props) {
+  const renderLine = useCallback(
+    ({ item }: ListRenderItemInfo<number>) => (
+      <LineChip active={item === value} format={format} line={item} onChange={onChange} />
+    ),
+    [format, onChange, value],
+  );
+
   if (lines.length <= 1) return null;
 
   return (
     <View style={styles.wrap} testID="quotes.lineChips">
       <Text style={styles.label}>{label}</Text>
-      <ScrollView
+      <FlatList
+        data={lines}
         horizontal
+        keyExtractor={(line) => String(line)}
+        renderItem={renderLine}
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.content}
-      >
-        {lines.map((line) => {
-          const active = line === value;
-          return (
-            <TouchableRipple
-              key={line}
-              accessibilityRole="button"
-              accessibilityState={{ selected: active }}
-              borderless
-              onPress={() => onChange(line)}
-              style={[styles.chip, active && styles.chipActive]}
-              testID={`quotes.line.${line}`}
-            >
-              <Text style={[styles.chipText, active && styles.chipTextActive]}>{format(line)}</Text>
-            </TouchableRipple>
-          );
-        })}
-      </ScrollView>
+      />
     </View>
   );
 });

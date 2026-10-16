@@ -137,8 +137,10 @@ export function isQueryClientPersistenceReady() {
 }
 
 async function initializeQueryClientPersistence() {
-  const encryptionKey = await getOrCreateEncryptionKey();
-  const { MMKV } = await loadMMKVModule();
+  const [encryptionKey, { MMKV }] = await Promise.all([
+    getOrCreateEncryptionKey(),
+    loadMMKVModule(),
+  ]);
   const storageOptions: { id: string; encryptionKey?: string } = { id: MMKV_ID };
   if (encryptionKey) storageOptions.encryptionKey = encryptionKey;
   const storage = new MMKV(storageOptions);

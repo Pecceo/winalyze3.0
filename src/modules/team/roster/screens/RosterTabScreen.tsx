@@ -6,6 +6,7 @@
 // Import librerie di base
 import React, { useEffect, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
+import type { ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 // Import helper/utilità
@@ -31,6 +32,124 @@ type Props = {
   competitionScope?: TeamCompetitionScope;
 };
 
+type RosterState = Pick<
+  ReturnType<typeof useRoster>,
+  'coach' | 'data' | 'isError' | 'isLoading' | 'rawData' | 'refetch' | 'roleFilter' | 'setRole'
+>;
+
+type RosterStyles = {
+  container: ViewStyle;
+  listHeader: ViewStyle;
+  root: ViewStyle;
+  safeArea: ViewStyle;
+};
+
+function deriveRosterDisplay({
+  coach,
+  data,
+  isError,
+  isLoading,
+  rawData,
+  roleFilter,
+}: RosterState) {
+  const hasCoach = Boolean(coach);
+  const hasPlayers = (data?.length ?? 0) > 0;
+  const rawDataCount = rawData?.length ?? 0;
+  return {
+    hasCoach,
+    isEmpty:
+      (!isLoading && !isError && rawDataCount > 0 && !hasPlayers && !hasCoach) ||
+      (!hasPlayers && !hasCoach),
+    showCoach: roleFilter === 'ALL' && hasCoach,
+    showGrouped: roleFilter === 'ALL',
+    showSummary: rawDataCount > 0,
+  };
+}
+
+function RosterListHeader({
+  header,
+  roster,
+  showCoach,
+  showSummary,
+  styles,
+}: {
+  header: Props['header'];
+  roster: RosterState;
+  showCoach: boolean;
+  showSummary: boolean;
+  styles: RosterStyles;
+}) {
+  const { coach, rawData, roleFilter, setRole } = roster;
+  if (!header && !showSummary && !showCoach) return undefined;
+
+  return (
+    <View style={styles.listHeader}>
+      {header ?? null}
+      {showSummary ? <RosterSummary players={rawData ?? []} /> : null}
+      {showSummary ? <FiltersChips value={roleFilter} onChange={setRole} /> : null}
+      {showCoach && coach ? <RosterCard player={coach} pressable={false} /> : null}
+    </View>
+  );
+}
+
+function RosterQueryContent({
+  header,
+  roster,
+  styles,
+}: {
+  header: Props['header'];
+  roster: RosterState;
+  styles: RosterStyles;
+}) {
+  const { data, isError, isLoading, refetch } = roster;
+  const { isEmpty, showCoach, showGrouped, showSummary } = deriveRosterDisplay(roster);
+  const listHeader = (
+    <RosterListHeader
+      header={header}
+      roster={roster}
+      showCoach={showCoach}
+      showSummary={showSummary}
+      styles={styles}
+    />
+  );
+
+  return (
+    <View style={styles.root} testID="screen.team.roster">
+      <SafeAreaView style={styles.safeArea} edges={['bottom']}>
+        <View style={styles.container}>
+          <QueryState
+            isLoading={isLoading}
+            error={isError ? new Error('roster.load') : null}
+            isEmpty={isEmpty}
+            renderLoading={() => (
+              <View testID="screen.team.roster.loading">
+                <LoadingState />
+              </View>
+            )}
+            renderError={() => (
+              <AppErrorState
+                title={tr('error.generic', 'Si è verificato un errore')}
+                onRetry={refetch}
+                retryLabel={tr('retry', 'Riprova')}
+                retryTestID="team.roster.error.retry"
+                testID="screen.team.roster.error"
+              />
+            )}
+            renderEmpty={() => (
+              <AppEmptyState
+                title={tr('empty', 'Nessun giocatore disponibile')}
+                testID="screen.team.roster.empty"
+              />
+            )}
+          >
+            <RosterList data={data ?? []} grouped={showGrouped} header={listHeader} />
+          </QueryState>
+        </View>
+      </SafeAreaView>
+    </View>
+  );
+}
+
 // Nome e ruolo: RosterTabScreen — orchestratore thin della tab roster.
 // Quando viene usata: nella route tab del team.
 // Note tecniche: controlla flag feature e renderizza stati (loading/error/empty/data).
@@ -38,7 +157,7 @@ export function RosterTabScreen({ teamId, header, competitionScope }: Props) {
   registerTeamRosterI18n();
   const theme = useAppTheme();
   const enabled = isTeamRosterEnabled();
-  const styles = StyleSheet.create({
+  const styles: RosterStyles = StyleSheet.create({
     container: {
       flex: 1,
       paddingBottom: theme.spacing['6xl'],
@@ -55,10 +174,8 @@ export function RosterTabScreen({ teamId, header, competitionScope }: Props) {
     if (!enabled) track('Team.Roster.Disabled');
   }, [enabled]);
 
-  const { data, rawData, coach, isLoading, isError, roleFilter, setRole, refetch } = useRoster(
-    teamId,
-    competitionScope,
-  );
+  const roster = useRoster(teamId, competitionScope);
+  const { coach, data, isError, isLoading, rawData, roleFilter } = roster;
   const rosterPerf = useMemo(() => {
     const playersCount = data?.length ?? 0;
     const rawPlayersCount = rawData?.length ?? 0;
@@ -104,60 +221,5 @@ export function RosterTabScreen({ teamId, header, competitionScope }: Props) {
     );
   }
 
-  const showGrouped = roleFilter === 'ALL';
-  const hasCoach = !!coach;
-  const showCoach = roleFilter === 'ALL' && hasCoach;
-  const hasPlayers = (data?.length ?? 0) > 0;
-  const noResults =
-    !isLoading && !isError && (rawData?.length ?? 0) > 0 && !hasPlayers && !hasCoach;
-  const isEmpty = noResults || (!hasPlayers && !hasCoach);
-
-  const showSummary = (rawData?.length ?? 0) > 0;
-  const showFilters = (rawData?.length ?? 0) > 0;
-  const listHeader =
-    header || showSummary || showFilters || showCoach ? (
-      <View style={styles.listHeader}>
-        {header ?? null}
-        {showSummary ? <RosterSummary players={rawData ?? []} /> : null}
-        {showFilters ? <FiltersChips value={roleFilter} onChange={setRole} /> : null}
-        {showCoach && coach ? <RosterCard player={coach} pressable={false} /> : null}
-      </View>
-    ) : undefined;
-
-  // Render JSX
-  return (
-    <View style={styles.root} testID="screen.team.roster">
-      <SafeAreaView style={styles.safeArea} edges={['bottom']}>
-        <View style={styles.container}>
-          <QueryState
-            isLoading={isLoading}
-            error={isError ? new Error('roster.load') : null}
-            isEmpty={isEmpty}
-            renderLoading={() => (
-              <View testID="screen.team.roster.loading">
-                <LoadingState />
-              </View>
-            )}
-            renderError={() => (
-              <AppErrorState
-                title={tr('error.generic', 'Si è verificato un errore')}
-                onRetry={refetch}
-                retryLabel={tr('retry', 'Riprova')}
-                retryTestID="team.roster.error.retry"
-                testID="screen.team.roster.error"
-              />
-            )}
-            renderEmpty={() => (
-              <AppEmptyState
-                title={tr('empty', 'Nessun giocatore disponibile')}
-                testID="screen.team.roster.empty"
-              />
-            )}
-          >
-            <RosterList data={data ?? []} grouped={showGrouped} header={listHeader} />
-          </QueryState>
-        </View>
-      </SafeAreaView>
-    </View>
-  );
+  return <RosterQueryContent header={header} roster={roster} styles={styles} />;
 }

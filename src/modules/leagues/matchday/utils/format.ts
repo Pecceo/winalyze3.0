@@ -11,6 +11,7 @@ const timeCache = new Map<string, string>();
 const dateTimeCache = new Map<string, string>();
 const dayMonthCache = new Map<string, string>();
 const dateRangeCache = new Map<string, string>();
+const dateRangeFormatterCache = new Map<string, Intl.DateTimeFormat>();
 
 function setWithBound(cache: Map<string, string>, key: string, value: string) {
   if (cache.size > MAX_CACHE) {
@@ -51,6 +52,18 @@ function getUnavailableDateLabel(locale: string): string {
     default:
       return 'Date unavailable';
   }
+}
+
+function getDateRangeFormatter(locale: string): Intl.DateTimeFormat {
+  const cached = dateRangeFormatterCache.get(locale);
+  if (cached) return cached;
+
+  const formatter = new Intl.DateTimeFormat(locale, {
+    day: 'numeric',
+    month: 'long',
+  });
+  dateRangeFormatterCache.set(locale, formatter);
+  return formatter;
 }
 
 export function formatMatchdayHeader(dateISO: string, locale?: string): string {
@@ -101,10 +114,7 @@ export function formatDateRange(
   const last = new Date(lastDateISO);
   if (Number.isNaN(first.getTime()) || Number.isNaN(last.getTime())) return null;
 
-  const formatter = new Intl.DateTimeFormat(normalizedLocale, {
-    day: 'numeric',
-    month: 'long',
-  });
+  const formatter = getDateRangeFormatter(normalizedLocale);
   const sameDay =
     first.getFullYear() === last.getFullYear() &&
     first.getMonth() === last.getMonth() &&

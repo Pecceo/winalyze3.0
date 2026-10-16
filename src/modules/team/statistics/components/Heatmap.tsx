@@ -23,7 +23,7 @@ import {
 } from '../utils/heatmap';
 
 export type ShotMapMode = 'heatmap' | 'dots';
-export type ShotDot = { x: number; y: number; xg: number | null; isGoal: boolean };
+export type ShotDot = { key: string; x: number; y: number; xg: number | null; isGoal: boolean };
 
 const PITCH_GREEN = '#0b2c1e';
 
@@ -140,11 +140,11 @@ export function Heatmap({
 
         {/* Heatmap: isobande calde */}
         {mode === 'heatmap'
-          ? bands.map((b, idx) => {
+          ? bands.map((b) => {
               const col = getDensityColor(b.level * maxDensity, maxDensity);
               return (
                 <Path
-                  key={`band-${idx}`}
+                  key={b.level}
                   d={b.d}
                   fill={`rgba(${col.r},${col.g},${col.b},${col.a})`}
                   fillRule="evenodd"
@@ -194,11 +194,11 @@ export function Heatmap({
 
         {/* Pallini: ogni tiro (dimensione = xG); gol evidenziati */}
         {mode === 'dots'
-          ? shotDots.map((s, idx) => {
+          ? shotDots.map((s) => {
               const r = dotRadius(s.xg);
               if (s.isGoal) {
                 return (
-                  <React.Fragment key={`dot-${idx}`}>
+                  <React.Fragment key={s.key}>
                     <Circle cx={s.x} cy={s.y} r={r + 3} fill={goalHalo} />
                     <Circle
                       cx={s.x}
@@ -211,7 +211,7 @@ export function Heatmap({
                   </React.Fragment>
                 );
               }
-              return <Circle key={`dot-${idx}`} cx={s.x} cy={s.y} r={r} fill={dotFill} />;
+              return <Circle key={s.key} cx={s.x} cy={s.y} r={r} fill={dotFill} />;
             })
           : null}
       </Svg>

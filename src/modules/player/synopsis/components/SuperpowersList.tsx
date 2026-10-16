@@ -100,7 +100,9 @@ export function SuperpowersList({
     );
   } else if (!hasItems) {
     body = (
-      <Text style={styles.empty}>{infoMessage ?? psy('superpowers.empty', 'Nessun superpotere')}</Text>
+      <Text style={styles.empty}>
+        {infoMessage ?? psy('superpowers.empty', 'Nessun superpotere')}
+      </Text>
     );
   } else {
     body = (
@@ -109,12 +111,15 @@ export function SuperpowersList({
           const color = rankColor(item.leagueRank, theme);
           return (
             <Animated.View
-              key={`${item.metricKey}-${idx}`}
+              key={item.metricKey}
               style={styles.row}
               entering={FadeInDown.duration(220).delay(idx * 40)}
             >
               <View
-                style={[styles.badge, { backgroundColor: withAlpha(color, 0.16), borderColor: color }]}
+                style={[
+                  styles.badge,
+                  { backgroundColor: withAlpha(color, 0.16), borderColor: color },
+                ]}
               >
                 <Text style={[styles.badgeText, { color }]}>{item.leagueRank}°</Text>
               </View>

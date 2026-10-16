@@ -121,7 +121,10 @@ export function IdealFormationsTabScreen({ teamId, competitionScope }: Props) {
     formationsEnabled,
   );
   const calmLoading = useDebouncedLoading(isLoading, 200);
-  const resolvedError = isError ? (error ?? new Error('generic')) : null;
+  const resolvedError = useMemo(
+    () => (isError ? (error ?? new Error('generic')) : null),
+    [error, isError],
+  );
   const hasMinimumSample = hasMinimumPlayedMatches(data?.sampleMatches);
 
   const handleFieldLayout = useCallback(

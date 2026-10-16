@@ -27,7 +27,7 @@ type Props = {
   size?: number;
   strokeWidth?: number;
   valueFormatter?: (value: number) => string;
-  segments?: { value: number; color: string }[];
+  segments?: { key?: string; value: number; color: string }[];
   showLabel?: boolean;
   labelPosition?: 'top' | 'bottom';
   showValue?: boolean;
@@ -135,7 +135,12 @@ export function ExpectedRing({
       const length = Math.max(0, rawLength - SEGMENT_GAP);
       const dashOffset = -offset;
       offset += rawLength;
-      return { color: segment.color, length, dashOffset };
+      return {
+        key: segment.key ?? `${segment.color}:${segment.value}`,
+        color: segment.color,
+        length,
+        dashOffset,
+      };
     });
   }, [circumference, progress, segments, sweep]);
 
@@ -161,9 +166,9 @@ export function ExpectedRing({
             fill="none"
           />
           {safeSegments ? (
-            safeSegments.map((segment, index) => (
+            safeSegments.map((segment) => (
               <Circle
-                key={`seg-${index}`}
+                key={segment.key}
                 cx={size / 2}
                 cy={size / 2}
                 r={radius}

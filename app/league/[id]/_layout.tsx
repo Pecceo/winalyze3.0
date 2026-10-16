@@ -124,8 +124,8 @@ export default function LeagueDetailLayout() {
         }
       } finally {
         if (requestId === requestIdRef.current) {
-          if (initialLoad) setIsLoading(false);
-          else setSeasonLoading(false);
+          const finishLoading = initialLoad ? setIsLoading : setSeasonLoading;
+          finishLoading(false);
         }
       }
     },

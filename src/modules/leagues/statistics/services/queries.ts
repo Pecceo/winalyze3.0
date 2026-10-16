@@ -414,6 +414,7 @@ export async function fetchLeaguePlayerStatisticsDataset(params: {
     client,
   } = params;
   const requestedCategories = Array.from(new Set(categories));
+  const requestedCategorySet = new Set(requestedCategories);
   const emptyResult = createEmptyPlayerStatisticsDataset(requestedCategories);
 
   if (requestedCategories.length === 0) return emptyResult;
@@ -520,7 +521,7 @@ export async function fetchLeaguePlayerStatisticsDataset(params: {
 
       safe.data.forEach((row) => {
         const category = row.category_key;
-        if (!requestedCategories.includes(category)) return;
+        if (!requestedCategorySet.has(category)) return;
 
         const current = categoriesMap[category] ?? {
           list: [],

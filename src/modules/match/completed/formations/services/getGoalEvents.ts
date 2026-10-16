@@ -28,7 +28,7 @@ export async function getGoalEvents(
   try {
     let query = supabase
       .from('events')
-      .select('player_id, related_player_id, minute, type')
+      .select('id, player_id, related_player_id, minute, type')
       .eq('fixture_id', fixtureIdNum)
       .in('type', [14, 15, 16]); // goal, own goal, penalty goal
 

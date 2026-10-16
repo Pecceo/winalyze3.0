@@ -23,6 +23,25 @@ import { useShotDetails } from '../hooks/useShotDetails';
 import { bc, registerBallCoordinatesI18n } from '../i18n/register';
 import type { MatchBallCoordinatesTabProps } from '../types';
 
+const EMPTY_SUMMARY = { shots: 0, onTarget: 0, goals: 0, xg: 0, xgot: 0 } as const;
+const NOOP = () => undefined;
+
+function normalizeBallCoordinates(value: ReturnType<typeof useBallCoordinates>) {
+  return {
+    filter: value?.filter ?? 'home',
+    isEmpty: Boolean(value?.isEmpty),
+    isError: Boolean(value?.isError),
+    isLoading: Boolean(value?.isLoading),
+    setFilter: value?.setFilter ?? NOOP,
+    setView: value?.setView ?? NOOP,
+    shots: Array.isArray(value?.shots) ? value.shots : [],
+    summaryAway: value?.summaryAway ?? EMPTY_SUMMARY,
+    summaryHome: value?.summaryHome ?? EMPTY_SUMMARY,
+    tableMissing: Boolean(value?.tableMissing),
+    view: value?.view ?? 'pitch',
+  } as const;
+}
+
 export function MatchBallCoordinatesTabScreen({
   fixtureId,
   homeTeam,
@@ -59,32 +78,24 @@ export function MatchBallCoordinatesTabScreen({
     );
   }, [enabled, fixtureId]);
 
-  const ballCoordinates =
+  const ballCoordinates = normalizeBallCoordinates(
     useBallCoordinates({
       enabled,
       fixtureId,
       homeTeamId: homeTeam.id,
       awayTeamId: awayTeam.id,
-    }) ?? {};
+    }),
+  );
 
   const details = useShotDetails(fixtureId);
 
-  const shots = Array.isArray(ballCoordinates.shots) ? ballCoordinates.shots : [];
-  const filter = ballCoordinates.filter ?? 'home';
-  const setFilter = ballCoordinates.setFilter ?? (() => undefined);
-  const view = ballCoordinates.view ?? 'pitch';
-  const setView = ballCoordinates.setView ?? (() => undefined);
-  const isLoading = Boolean(ballCoordinates.isLoading);
-  const isError = Boolean(ballCoordinates.isError);
-  const isEmpty = Boolean(ballCoordinates.isEmpty);
-  const tableMissing = Boolean(ballCoordinates.tableMissing);
+  const { filter, isEmpty, isError, isLoading, setFilter, setView, shots, tableMissing, view } =
+    ballCoordinates;
   const isEmptyState = tableMissing || isEmpty;
 
   const homeName = homeTeam.name?.trim() || bc('filters.home', 'Casa');
   const awayName = awayTeam.name?.trim() || bc('filters.away', 'Trasferta');
-  const emptySummary = { shots: 0, onTarget: 0, goals: 0, xg: 0, xgot: 0 };
-  const summaryHome = ballCoordinates.summaryHome ?? emptySummary;
-  const summaryAway = ballCoordinates.summaryAway ?? emptySummary;
+  const { summaryAway, summaryHome } = ballCoordinates;
 
   if (!enabled) {
     return (

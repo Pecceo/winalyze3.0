@@ -13,6 +13,10 @@ const SCOPE = 'Match.PreMatch.HeadToHead.Continuity';
 /** Finestra che definisce la rosa attuale, come da spec di design. */
 const RECENT_SQUAD_MONTHS = 6;
 
+function getPlayersForTeam(playersByTeam: Map<number, Set<number>>, teamId: number) {
+  return playersByTeam.get(teamId) ?? new Set<number>();
+}
+
 export type GetSquadContinuityParams = {
   fixtureIds: number[];
   homeTeamId: string;
@@ -37,14 +41,14 @@ export async function getSquadContinuity(
   if (params.fixtureIds.length === 0) return result;
 
   const client = params.client ?? getSupabaseClient();
-  const home = Number(params.homeTeamId);
-  const away = Number(params.awayTeamId);
+  const homeTeamNumericId = Number(params.homeTeamId);
+  const awayTeamNumericId = Number(params.awayTeamId);
 
   const lineups = await client
     .from('lineups')
     .select('fixture_id, team_id, player_id')
     .in('fixture_id', params.fixtureIds)
-    .in('team_id', [home, away])
+    .in('team_id', [homeTeamNumericId, awayTeamNumericId])
     .abortSignal(params.signal as AbortSignal);
 
   if (lineups.error) {
@@ -59,7 +63,9 @@ export async function getSquadContinuity(
   const recentFixtures = await client
     .from('fixtures')
     .select('id')
-    .or(`home_team_id.in.(${home},${away}),away_team_id.in.(${home},${away})`)
+    .or(
+      `home_team_id.in.(${homeTeamNumericId},${awayTeamNumericId}),away_team_id.in.(${homeTeamNumericId},${awayTeamNumericId})`,
+    )
     .gte('date', monthsAgoIso(RECENT_SQUAD_MONTHS))
     .abortSignal(params.signal as AbortSignal);
 
@@ -71,15 +77,15 @@ export async function getSquadContinuity(
   const recentFixtureIds = (recentFixtures.data ?? []).map((row) => row.id);
 
   const currentSquads = new Map<number, Set<number>>([
-    [home, new Set()],
-    [away, new Set()],
+    [homeTeamNumericId, new Set()],
+    [awayTeamNumericId, new Set()],
   ]);
 
   if (recentFixtureIds.length > 0) {
     const recentLineups = await client
       .from('lineups')
       .select('team_id, player_id')
-      .in('team_id', [home, away])
+      .in('team_id', [homeTeamNumericId, awayTeamNumericId])
       .in('fixture_id', recentFixtureIds)
       .abortSignal(params.signal as AbortSignal);
 
@@ -103,19 +109,19 @@ export async function getSquadContinuity(
   }
 
   for (const [fixtureId, perFixture] of fielded.entries()) {
-    const homePlayers = perFixture.get(home) ?? new Set<number>();
-    const awayPlayers = perFixture.get(away) ?? new Set<number>();
-    const homeSquad = currentSquads.get(home) ?? new Set<number>();
-    const awaySquad = currentSquads.get(away) ?? new Set<number>();
+    const hostPlayers = getPlayersForTeam(perFixture, homeTeamNumericId);
+    const visitorPlayers = getPlayersForTeam(perFixture, awayTeamNumericId);
+    const hostSquad = getPlayersForTeam(currentSquads, homeTeamNumericId);
+    const visitorSquad = getPlayersForTeam(currentSquads, awayTeamNumericId);
 
-    const homeStillIn = [...homePlayers].filter((id) => homeSquad.has(id)).length;
-    const awayStillIn = [...awayPlayers].filter((id) => awaySquad.has(id)).length;
+    const homeStillIn = [...hostPlayers].filter((id) => hostSquad.has(id)).length;
+    const awayStillIn = [...visitorPlayers].filter((id) => visitorSquad.has(id)).length;
 
     const continuity = meetingContinuity(
       homeStillIn,
-      homePlayers.size,
+      hostPlayers.size,
       awayStillIn,
-      awayPlayers.size,
+      visitorPlayers.size,
     );
     if (continuity !== null) result.set(fixtureId, continuity);
   }

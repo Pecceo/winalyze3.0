@@ -28,6 +28,7 @@ import {
   computeFormationString,
   findMVP,
   parseRowCol,
+  playerEventIconKey,
   sortPlayers,
   type ParsedPlayer,
   type PlayerEventIcon,
@@ -146,6 +147,7 @@ export function useMatchFormations(params: {
       playerId: string | number | null | undefined,
       type: unknown,
       minute: unknown,
+      eventKey: string,
     ) => {
       if (playerId === null || playerId === undefined) return;
       const typeNum = Number(type);
@@ -153,20 +155,42 @@ export function useMatchFormations(params: {
       if (!Number.isFinite(typeNum) || !Number.isFinite(minuteNum)) return;
       const key = String(playerId);
       const existing = eventsByPlayerId.get(key) ?? [];
-      existing.push({ typeId: typeNum, minute: minuteNum });
+      existing.push({ key: eventKey, typeId: typeNum, minute: minuteNum });
       eventsByPlayerId.set(key, existing);
     };
     if (goalsQ.data) {
       for (const g of goalsQ.data) {
-        addEvent(g.player_id ?? null, g.type ?? 14, g.minute);
+        addEvent(
+          g.player_id ?? null,
+          g.type ?? 14,
+          g.minute,
+          playerEventIconKey('goal', g.id, g.player_id, g.type ?? 14, g.minute),
+        );
         if (g.related_player_id !== null && g.related_player_id !== undefined) {
-          addEvent(g.related_player_id, ASSIST_EVENT_TYPE, g.minute);
+          addEvent(
+            g.related_player_id,
+            ASSIST_EVENT_TYPE,
+            g.minute,
+            playerEventIconKey(
+              'goal',
+              g.id,
+              g.related_player_id,
+              ASSIST_EVENT_TYPE,
+              g.minute,
+              'assist',
+            ),
+          );
         }
       }
     }
     if (cardsQ.data) {
       for (const c of cardsQ.data) {
-        addEvent(c.player_id ?? null, c.type, c.minute);
+        addEvent(
+          c.player_id ?? null,
+          c.type,
+          c.minute,
+          playerEventIconKey('card', c.id, c.player_id, c.type, c.minute),
+        );
       }
     }
 

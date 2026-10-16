@@ -31,6 +31,22 @@ type RpcClient = {
   rpc: (fn: string, args: Record<string, unknown>) => Promise<RpcResponse>;
 };
 
+function toPositiveId(value: unknown): number | null {
+  return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : null;
+}
+
+function resolveHighlightScope(
+  row: PlayerStatsRow | null,
+  competitionScope?: PlayerCompetitionScope,
+) {
+  const singlePair = competitionScope?.mode === 'single' ? competitionScope.pairs[0] : null;
+  return {
+    canHighlightByScope: competitionScope ? competitionScope.mode === 'single' : true,
+    leagueId: toPositiveId(singlePair?.leagueId) ?? toPositiveId(row?.league_id),
+    seasonId: toPositiveId(singlePair?.seasonId) ?? toPositiveId(row?.season_id),
+  };
+}
+
 function resolveRpcClient(client: SupabaseClientType): RpcClient | null {
   const rpc = (client as unknown as { rpc?: RpcClient['rpc'] }).rpc;
   return typeof rpc === 'function' ? { rpc: rpc.bind(client) } : null;
@@ -108,24 +124,7 @@ export function usePlayerStatHighlights(params: {
   competitionScope?: PlayerCompetitionScope | undefined;
 }) {
   const { playerId, row, filter, per90, isGoalkeeper, competitionScope } = params;
-  const singlePair = competitionScope?.mode === 'single' ? competitionScope.pairs[0] : null;
-  const canHighlightByScope = competitionScope ? competitionScope.mode === 'single' : true;
-  const rowLeagueId =
-    typeof row?.league_id === 'number' && Number.isFinite(row.league_id) && row.league_id > 0
-      ? row.league_id
-      : null;
-  const rowSeasonId =
-    typeof row?.season_id === 'number' && Number.isFinite(row.season_id) && row.season_id > 0
-      ? row.season_id
-      : null;
-  const leagueId =
-    typeof singlePair?.leagueId === 'number' && Number.isFinite(singlePair.leagueId)
-      ? singlePair.leagueId
-      : rowLeagueId;
-  const seasonId =
-    typeof singlePair?.seasonId === 'number' && Number.isFinite(singlePair.seasonId)
-      ? singlePair.seasonId
-      : rowSeasonId;
+  const { canHighlightByScope, leagueId, seasonId } = resolveHighlightScope(row, competitionScope);
 
   const suffix: Suffix = per90 ? '_per90' : '_avg';
   const fields = useMemo(() => buildRankFields(suffix, isGoalkeeper), [suffix, isGoalkeeper]);

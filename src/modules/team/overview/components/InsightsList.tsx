@@ -66,7 +66,7 @@ export function InsightsList({ items }: { items: InsightItem[] }) {
         const TrendIcon = isPositive ? TrendingUp : TrendingDown;
         return (
           <View
-            key={`${insight.type}-${insight.period}-${idx}`}
+            key={`${insight.type}-${insight.period}-${insight.context}`}
             style={[styles.item, idx > 0 ? styles.itemDivider : null]}
           >
             <TrendIcon color={accent} size={18} strokeWidth={2.4} />

@@ -38,9 +38,9 @@ describe('PlayerDot', () => {
         team="home"
         isMvp
         eventIcons={[
-          { typeId: 14, minute: 10 },
-          { typeId: 19, minute: 15 },
-          { typeId: 9001, minute: 20 },
+          { key: 'goal-1-primary', typeId: 14, minute: 10 },
+          { key: 'card-2-primary', typeId: 19, minute: 15 },
+          { key: 'assist-3-primary', typeId: 9001, minute: 20 },
         ]}
       />,
     );

@@ -80,7 +80,7 @@ export function PlayerFormTabScreen({ playerId, teamId, competitionScope }: Prop
     limitCount: queryLimitCount,
   });
 
-  const matches = data ?? [];
+  const matches = useMemo(() => data ?? [], [data]);
   const visibleMatches = useMemo(
     () => matches.filter((match) => matchesAppearanceFilter(match, appearanceFilter)),
     [appearanceFilter, matches],
@@ -169,31 +169,6 @@ export function PlayerFormTabScreen({ playerId, teamId, competitionScope }: Prop
     setAppearanceFilter(next);
   }, []);
 
-  const header = useMemo(
-    () => (
-      <FormHeader
-        matches={visibleMatches}
-        teamId={fallbackTeamId}
-        limitCount={limitCount}
-        appearanceFilter={appearanceFilter}
-        refreshing={Boolean(isFetching)}
-        onLimitChange={handleLimitChange}
-        onFilterChange={handleAppearanceFilterChange}
-        onMatchPress={(match) => setSelectedMatch(match)}
-      />
-    ),
-    [
-      appearanceFilter,
-      handleAppearanceFilterChange,
-      handleLimitChange,
-      isFetching,
-      limitCount,
-      teamId,
-      fallbackTeamId,
-      visibleMatches,
-    ],
-  );
-
   if (!featureEnabled) {
     return (
       <AppEmptyState
@@ -206,6 +181,19 @@ export function PlayerFormTabScreen({ playerId, teamId, competitionScope }: Prop
       />
     );
   }
+
+  const header = (
+    <FormHeader
+      matches={visibleMatches}
+      teamId={fallbackTeamId}
+      limitCount={limitCount}
+      appearanceFilter={appearanceFilter}
+      refreshing={Boolean(isFetching)}
+      onLimitChange={handleLimitChange}
+      onFilterChange={handleAppearanceFilterChange}
+      onMatchPress={(match) => setSelectedMatch(match)}
+    />
+  );
 
   return (
     <QueryState

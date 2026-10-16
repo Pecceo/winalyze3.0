@@ -4,7 +4,7 @@
 //   (mercati giocatore). Neutralizza name null / sort_order con offset / linee su total|handicap.
 // Responsabilità: Orchestrazione presentazionale su OddsRow[] + tipo mercato.
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { View } from 'react-native';
 
 import type { Category } from '../constants/domain';
@@ -36,19 +36,16 @@ export function OddsList({ items, marketId, category }: Props) {
   );
 
   const [selectedLine, setSelectedLine] = useState<number | null>(view.mainLine);
-
-  useEffect(() => {
-    setSelectedLine((current) =>
-      current !== null && view.lines.includes(current) ? current : view.mainLine,
-    );
-  }, [view.lines, view.mainLine]);
+  const resolvedLine =
+    selectedLine !== null && view.lines.includes(selectedLine) ? selectedLine : view.mainLine;
+  if (selectedLine !== resolvedLine) setSelectedLine(resolvedLine);
 
   if (view.kind === 'player') {
     return <PlayerOddsList groups={view.groups} />;
   }
 
   const displayedGroups = view.hasLines
-    ? view.groups.filter((group) => group.line === selectedLine)
+    ? view.groups.filter((group) => group.line === resolvedLine)
     : view.groups;
 
   return (
@@ -57,7 +54,7 @@ export function OddsList({ items, marketId, category }: Props) {
         <LineChips
           label={lq('line.label', 'Linea')}
           lines={view.lines}
-          value={selectedLine}
+          value={resolvedLine}
           format={(line) => formatLine(line, view.kind)}
           onChange={setSelectedLine}
         />

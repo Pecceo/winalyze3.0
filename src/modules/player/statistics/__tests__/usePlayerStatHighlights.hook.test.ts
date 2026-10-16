@@ -128,7 +128,7 @@ describe('player rank facts typed-metric migration', () => {
     const baseline = readFileSync(
       join(process.cwd(), 'supabase/migrations/20260822165712_production_schema_baseline.sql'),
       'utf8',
-    );
+    ).replace(/\r\n/g, '\n');
     const start = baseline.indexOf('CREATE OR REPLACE FUNCTION "public"."get_player_rank_facts"');
     const end = baseline.indexOf('\n\nALTER FUNCTION "public"."get_player_rank_facts"', start);
 

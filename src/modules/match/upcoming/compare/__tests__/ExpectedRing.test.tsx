@@ -48,8 +48,8 @@ describe('ExpectedRing', () => {
         color="#00FF88"
         trackColor="#111111"
         segments={[
-          { value: 13.6, color: '#00FF88' },
-          { value: 10.7, color: '#EF4444' },
+          { key: 'home', value: 13.6, color: '#00FF88' },
+          { key: 'away', value: 10.7, color: '#EF4444' },
         ]}
       />,
     );

@@ -257,7 +257,7 @@ describe('research transfer-scope migration', () => {
     const baseline = readFileSync(
       join(process.cwd(), 'supabase/migrations/20260822165712_production_schema_baseline.sql'),
       'utf8',
-    );
+    ).replace(/\r\n/g, '\n');
     const start = baseline.indexOf('CREATE OR REPLACE FUNCTION "public"."search_research_players"');
     const end = baseline.indexOf('\n\nALTER FUNCTION "public"."search_research_players"', start);
 

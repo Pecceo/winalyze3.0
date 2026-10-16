@@ -4,8 +4,9 @@
 // Utilizzo: <RosterList data={players} grouped />
 
 // Import librerie di base
-import React from 'react';
-import { StyleSheet, View, Text } from 'react-native';
+import React, { memo, useCallback, useMemo } from 'react';
+import { View, Text } from 'react-native';
+import type { ViewStyle } from 'react-native';
 
 // Import componenti/moduli interni
 import { useAppTheme } from '@/core/theme';
@@ -68,18 +69,15 @@ function buildItems(data: Player[], grouped: boolean, palette: RoleAccentPalette
   return items;
 }
 
-// Nome e ruolo: RosterList — lista virtualizzata del roster.
-// Quando viene usata: nello screen della tab del roster.
-// Note tecniche: usa VirtualList; stima dimensioni item e separatori leggeri.
-export function RosterList({ data, grouped = false, header }: RosterListProps) {
-  const theme = useAppTheme();
-  const palette: RoleAccentPalette = {
-    GK: theme.colors.warning,
-    DEF: theme.colors.info,
-    MID: theme.colors.success,
-    ATT: theme.colors.danger,
-  };
-  const styles = StyleSheet.create({
+const rosterItemKeyExtractor = (item: GroupItem) => item.key;
+const getUngroupedItemLayout = (_data: ArrayLike<GroupItem> | null | undefined, index: number) => ({
+  length: 84,
+  offset: 84 * index,
+  index,
+});
+
+const createStyles = (theme: ReturnType<typeof useAppTheme>) =>
+  ({
     content: { paddingBottom: theme.spacing.lg },
     headerBar: { borderRadius: 2, height: theme.fontSizes.sm, width: 3 },
     headerCount: {
@@ -102,39 +100,66 @@ export function RosterList({ data, grouped = false, header }: RosterListProps) {
       paddingTop: theme.spacing.md,
     },
     sep: { height: theme.spacing.sm },
-  });
-  const items = buildItems(data, grouped, palette);
+  }) as const;
+
+type RosterRowProps = {
+  item: GroupItem;
+  styles: ReturnType<typeof createStyles>;
+};
+
+const RosterRow = memo(function RosterRow({ item, styles }: RosterRowProps) {
+  const headerBarColor = useMemo<ViewStyle>(
+    () => ({ backgroundColor: item.kind === 'header' ? item.color : undefined }),
+    [item],
+  );
+
+  if (item.kind === 'player') {
+    return <RosterCard player={item.player} />;
+  }
+
+  return (
+    <View style={styles.headerWrap}>
+      <View style={[styles.headerBar, headerBarColor]} />
+      <Text style={styles.headerText}>{item.label}</Text>
+      <Text style={styles.headerCount}>{item.count}</Text>
+    </View>
+  );
+});
+
+// Nome e ruolo: RosterList — lista virtualizzata del roster.
+// Quando viene usata: nello screen della tab del roster.
+// Note tecniche: usa VirtualList; stima dimensioni item e separatori leggeri.
+export function RosterList({ data, grouped = false, header }: RosterListProps) {
+  const theme = useAppTheme();
+  const palette = useMemo<RoleAccentPalette>(
+    () => ({
+      GK: theme.colors.warning,
+      DEF: theme.colors.info,
+      MID: theme.colors.success,
+      ATT: theme.colors.danger,
+    }),
+    [theme.colors.danger, theme.colors.info, theme.colors.success, theme.colors.warning],
+  );
+  const styles = useMemo(() => createStyles(theme), [theme]);
+  const items = useMemo(() => buildItems(data, grouped, palette), [data, grouped, palette]);
+  const renderItem = useCallback(
+    ({ item }: { item: GroupItem }) => <RosterRow item={item} styles={styles} />,
+    [styles],
+  );
+  const renderSeparator = useCallback(() => <View style={styles.sep} />, [styles.sep]);
 
   // Render JSX
   return (
     <VirtualList<GroupItem>
       data={items}
-      keyExtractor={(item) => item.key}
+      keyExtractor={rosterItemKeyExtractor}
       estimatedItemSize={grouped ? 96 : 84}
       // Migliora performance su liste lunghe quando non raggruppate
-      getItemLayout={
-        !grouped
-          ? (_data: GroupItem[] | null, index: number) => ({
-              length: 84,
-              offset: 84 * index,
-              index,
-            })
-          : undefined
-      }
+      getItemLayout={!grouped ? getUngroupedItemLayout : undefined}
       removeClippedSubviews={!grouped}
-      renderItem={({ item }) =>
-        item.kind === 'header' ? (
-          <View style={styles.headerWrap}>
-            <View style={[styles.headerBar, { backgroundColor: item.color }]} />
-            <Text style={styles.headerText}>{item.label}</Text>
-            <Text style={styles.headerCount}>{item.count}</Text>
-          </View>
-        ) : (
-          <RosterCard player={item.player} />
-        )
-      }
+      renderItem={renderItem}
       // Keep light spacing between rows; headers include their own padding
-      ItemSeparatorComponent={() => <View style={styles.sep} />}
+      ItemSeparatorComponent={renderSeparator}
       contentContainerStyle={styles.content}
       ListHeaderComponent={header ?? undefined}
     />

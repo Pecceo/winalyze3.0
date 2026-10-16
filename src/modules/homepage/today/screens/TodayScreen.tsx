@@ -3,35 +3,22 @@
 // Responsabilità: Orchestrare la UI della lista partite di oggi.
 // Utilizzo: Invocata dal route file app/homepage/today/index.tsx.
 
-import { useQueryClient } from '@tanstack/react-query';
+import { QueryClientContext } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react-native';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { RefreshControl, ScrollView, View } from 'react-native';
+import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { TextStyle, ViewStyle } from 'react-native';
-import { TouchableRipple } from 'react-native-paper';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-
-const SafeAreaViewWithStyle = SafeAreaView as unknown as React.ComponentType<
-  React.ComponentProps<typeof SafeAreaView> & {
-    style?: React.ComponentProps<typeof View>['style'];
-  }
->;
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { track } from '@/core/analytics';
-import { t, useLocale } from '@/core/i18n';
+import { useLocale } from '@/core/i18n';
 import { logger } from '@/core/logger/logger';
-import { Text as AppText, useAppTheme } from '@/core/theme';
+import { useAppTheme } from '@/core/theme';
 import { getMatchStatistics } from '@/modules/match/completed/statistics/services/getMatchStatistics';
 import { queryKeys as completedStatsKeys } from '@/modules/match/completed/statistics/services/queryKeys';
 import { getAnalysisMatches } from '@/modules/match/upcoming/analysis/services/getAnalysisMatches';
 import { analysisFixturesKey } from '@/modules/match/upcoming/analysis/services/queryKeys';
 import { matchEntryHref } from '@/shared/navigation/detailRoutes';
-import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
-import { LeagueHeader } from '../components/LeagueHeader';
-import { LoadingState } from '../components/LoadingState';
-import { MatchCard } from '../components/MatchCard';
 import { SCOPE } from '../constants';
 import { useCollapsibleSections } from '../hooks/useCollapsibleSections';
 import { useTodayMatches } from '../hooks/useTodayMatches';
@@ -42,10 +29,10 @@ import { groupBy } from '../utils/groupBy';
 import { profileGrouping } from '../utils/profile';
 import { countLiveMatches } from '../utils/today';
 
-const CALENDAR_WEEKDAYS = ['L', 'M', 'M', 'G', 'V', 'S', 'D'] as const;
+import { TodayScreenContent } from './TodayScreenContent';
 
 type CalendarCell = {
-  date: Date;
+  date: Date | null;
   key: string;
 };
 
@@ -57,14 +44,15 @@ function addLocalMonths(date: Date, months: number): Date {
   return startOfLocalDay(new Date(date.getFullYear(), date.getMonth() + months, 1));
 }
 
-function buildCalendarCells(monthDate: Date): Array<CalendarCell | null> {
+function buildCalendarCells(monthDate: Date): CalendarCell[] {
   const firstDay = new Date(monthDate.getFullYear(), monthDate.getMonth(), 1);
   const leadingEmptyCells = (firstDay.getDay() + 6) % 7;
   const daysInMonth = new Date(monthDate.getFullYear(), monthDate.getMonth() + 1, 0).getDate();
-  const cells: Array<CalendarCell | null> = [];
+  const monthKey = getMonthKey(monthDate);
+  const cells: CalendarCell[] = [];
 
   for (let i = 0; i < leadingEmptyCells; i += 1) {
-    cells.push(null);
+    cells.push({ date: null, key: `${monthKey}-leading-${i + 1}` });
   }
 
   for (let day = 1; day <= daysInMonth; day += 1) {
@@ -73,7 +61,7 @@ function buildCalendarCells(monthDate: Date): Array<CalendarCell | null> {
   }
 
   while (cells.length % 7 !== 0) {
-    cells.push(null);
+    cells.push({ date: null, key: `${monthKey}-trailing-${cells.length + 1}` });
   }
 
   return cells;
@@ -120,7 +108,7 @@ function formatRelativeDayLabel(date: Date, locale: string): string {
   );
 }
 
-export function TodayScreen() {
+export function useTodayScreenModel() {
   registerHomepageTodayI18n();
   const theme = useAppTheme();
   const router = useRouter();
@@ -144,10 +132,10 @@ export function TodayScreen() {
   const showDevInfo = __DEV__ && process.env.NODE_ENV !== 'test';
   const q = useTodayMatches(from, to, true);
   const { isCollapsed, toggleSection } = useCollapsibleSections();
-  const [seenLeagues, setSeenLeagues] = useState<Set<string>>(new Set());
-  const [seenMatchByLeague, setSeenMatchByLeague] = useState<Set<string>>(new Set());
-  const [seenFirstInteraction, setSeenFirstInteraction] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+  const seenLeaguesRef = useRef<Set<string>>(new Set());
+  const seenMatchByLeagueRef = useRef<Set<string>>(new Set());
+  const seenFirstInteractionRef = useRef(false);
+  const scrolledRef = useRef(false);
   const [refreshing, setRefreshing] = useState(false);
   const perfLoggedRef = useRef(false);
   const lastSelectedDateKeyRef = useRef(selectedDateKey);
@@ -156,13 +144,7 @@ export function TodayScreen() {
       ? performance.now()
       : Date.now(),
   );
-  let queryClientU: ReturnType<typeof useQueryClient> | null = null;
-  try {
-    queryClientU = useQueryClient();
-  } catch {
-    queryClientU = null;
-  }
-  const prefetchFn = queryClientU?.prefetchQuery?.bind(queryClientU);
+  const queryClient = useContext(QueryClientContext);
   const styles = useMemo(() => {
     const next: {
       calendarButton: ViewStyle;
@@ -364,9 +346,9 @@ export function TodayScreen() {
     if (lastSelectedDateKeyRef.current === selectedDateKey) return;
 
     lastSelectedDateKeyRef.current = selectedDateKey;
-    setSeenLeagues(new Set());
-    setSeenMatchByLeague(new Set());
-    setScrolled(false);
+    seenLeaguesRef.current = new Set();
+    seenMatchByLeagueRef.current = new Set();
+    scrolledRef.current = false;
     perfLoggedRef.current = false;
     perfStartRef.current =
       typeof performance !== 'undefined' && typeof performance.now === 'function'
@@ -507,14 +489,14 @@ export function TodayScreen() {
 
   const prefetchMatch = useCallback(
     (m: Match) => {
-      if (!seenFirstInteraction) {
-        setSeenFirstInteraction(true);
+      if (!seenFirstInteractionRef.current) {
+        seenFirstInteractionRef.current = true;
         track(`${SCOPE}.FirstInteraction`, { type: 'prefetch', matchId: m.id });
       }
       if (m.status === 'FT' || m.status === 'LIVE') {
         const key = completedStatsKeys.matchCompletedStatistics(m.id);
         track(`${SCOPE}.Prefetch.Enqueued`, { kind: 'completed_stats', matchId: m.id });
-        prefetchFn?.({
+        void queryClient?.prefetchQuery({
           queryKey: key,
           queryFn: () => getMatchStatistics(m.id),
           staleTime: 60_000,
@@ -527,13 +509,31 @@ export function TodayScreen() {
       if (!homeId || !awayId || !leagueId) return;
       const key = analysisFixturesKey(leagueId, homeId, awayId);
       track(`${SCOPE}.Prefetch.Enqueued`, { kind: 'prematch_analysis', leagueId, homeId, awayId });
-      prefetchFn?.({
+      void queryClient?.prefetchQuery({
         queryKey: key,
         queryFn: () => getAnalysisMatches({ leagueId, homeTeamId: homeId, awayTeamId: awayId }),
         staleTime: 60_000,
       });
     },
-    [prefetchFn, seenFirstInteraction],
+    [queryClient],
+  );
+
+  const navigateToMatch = useCallback(
+    (m: Match, leagueId: string, matchIndex: number, sectionIndex: number) => {
+      if (!seenFirstInteractionRef.current) {
+        seenFirstInteractionRef.current = true;
+        track(`${SCOPE}.FirstInteraction`, { type: 'navigate', matchId: m.id });
+      }
+      logger.info(SCOPE, 'navigate:match', { id: m.id });
+      track(`${SCOPE}.Navigate`, {
+        matchId: m.id,
+        leagueId,
+        index: matchIndex,
+        sectionIndex,
+      });
+      router.push(matchEntryHref(m.id, { status: m.status }));
+    },
+    [router],
   );
 
   const matchesForSummary: Match[] = Array.isArray(q.data) ? q.data : [];
@@ -559,293 +559,38 @@ export function TodayScreen() {
     },
   ];
 
-  return (
-    <SafeAreaViewWithStyle edges={['top']} style={styles.safeArea} testID="screen.home.today">
-      <View style={styles.simpleHeader}>
-        <View style={styles.dateNavigator}>
-          <TouchableRipple
-            accessibilityLabel={ht('date.previousDay', 'Giorno precedente')}
-            accessibilityRole="button"
-            onPress={openPreviousDay}
-            style={styles.navButton}
-            testID="today-date-prev"
-          >
-            <ChevronLeft size={22} color={theme.colors.textPrimary} />
-          </TouchableRipple>
-          <TouchableRipple
-            accessibilityLabel={`${dateHeading}, ${dateSubheading}`}
-            accessibilityRole="button"
-            onPress={toggleCalendar}
-            style={styles.dateButton}
-            testID="today-date-current"
-          >
-            <View style={styles.dateTextWrap}>
-              <AppText style={styles.dateHeading} numberOfLines={1} adjustsFontSizeToFit>
-                {dateHeading}
-              </AppText>
-              <AppText style={styles.dateSubheading} numberOfLines={1} adjustsFontSizeToFit>
-                {dateSubheading}
-              </AppText>
-            </View>
-          </TouchableRipple>
-          <TouchableRipple
-            accessibilityLabel={ht('date.nextDay', 'Giorno successivo')}
-            accessibilityRole="button"
-            onPress={openNextDay}
-            style={styles.navButton}
-            testID="today-date-next"
-          >
-            <ChevronRight size={22} color={theme.colors.textPrimary} />
-          </TouchableRipple>
-          <TouchableRipple
-            accessibilityLabel={ht('date.openCalendar', 'Apri calendario')}
-            accessibilityRole="button"
-            onPress={toggleCalendar}
-            style={[styles.calendarButton, isCalendarOpen ? styles.calendarButtonActive : null]}
-            testID="today-date-calendar"
-          >
-            <CalendarDays size={20} color={theme.colors.textPrimary} />
-          </TouchableRipple>
-        </View>
-        {isCalendarOpen ? (
-          <View style={styles.calendarPanel} testID="today-calendar-panel">
-            <View style={styles.calendarMonthHeader}>
-              <TouchableRipple
-                accessibilityLabel={ht('date.previousMonth', 'Mese precedente')}
-                accessibilityRole="button"
-                onPress={openPreviousMonth}
-                style={styles.calendarMonthButton}
-                testID="today-calendar-month-prev"
-              >
-                <ChevronLeft size={20} color={theme.colors.textPrimary} />
-              </TouchableRipple>
-              <AppText style={styles.calendarMonthTitle} numberOfLines={1}>
-                {monthLabel}
-              </AppText>
-              <TouchableRipple
-                accessibilityLabel={ht('date.nextMonth', 'Mese successivo')}
-                accessibilityRole="button"
-                onPress={openNextMonth}
-                style={styles.calendarMonthButton}
-                testID="today-calendar-month-next"
-              >
-                <ChevronRight size={20} color={theme.colors.textPrimary} />
-              </TouchableRipple>
-            </View>
-            <View style={styles.calendarGrid}>
-              {CALENDAR_WEEKDAYS.map((weekday, index) => (
-                <AppText key={`${weekday}-${index}`} style={styles.calendarWeekday}>
-                  {weekday}
-                </AppText>
-              ))}
-              {calendarCells.map((cell, index) => {
-                if (!cell) {
-                  return (
-                    <View
-                      key={`empty-${index}`}
-                      style={[styles.calendarDay, styles.calendarDayDisabled]}
-                    />
-                  );
-                }
-
-                const isSelected = cell.key === selectedDateKey;
-                return (
-                  <TouchableRipple
-                    key={cell.key}
-                    accessibilityLabel={formatDateLabel(cell.date, locale)}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: isSelected }}
-                    onPress={() => selectDate(cell.date, 'calendar')}
-                    style={[styles.calendarDay, isSelected ? styles.calendarDayActive : null]}
-                    testID={`today-calendar-day-${cell.key}`}
-                  >
-                    <AppText
-                      style={[
-                        styles.calendarDayText,
-                        isSelected ? styles.calendarDayTextActive : null,
-                      ]}
-                    >
-                      {cell.date.getDate()}
-                    </AppText>
-                  </TouchableRipple>
-                );
-              })}
-            </View>
-          </View>
-        ) : null}
-      </View>
-      <QueryState
-        isLoading={q.loading}
-        error={q.error ?? null}
-        isEmpty={sortedEntries.length === 0}
-        renderLoading={() => <LoadingState />}
-        renderError={(error) => (
-          <View style={styles.stateContainer}>
-            <AppErrorState
-              title={t('common.errorTitle', 'Errore')}
-              subtitle={getTodayErrorMessage(error)}
-              onRetry={() => {
-                track(`${SCOPE}.Retry`);
-                onRefresh();
-              }}
-              retryLabel={t('common.retry', 'Riprova')}
-              debugMessage={getDebugMessage(error)}
-              accessibilityLabel={ht('error.accessibility', 'Errore caricamento partite')}
-              testID="matches-error"
-            />
-          </View>
-        )}
-        renderEmpty={() => (
-          <View style={styles.stateContainer}>
-            <AppEmptyState
-              title={ht('empty.title', 'Nessuna partita prevista per questa data')}
-              accessibilityLabel={ht(
-                'empty.accessibility',
-                'Nessuna partita disponibile per questa data',
-              )}
-              testID="matches-empty"
-            />
-          </View>
-        )}
-      >
-        <ScrollView
-          style={styles.content}
-          contentContainerStyle={styles.contentContainer}
-          onScroll={() => {
-            if (!scrolled) {
-              setScrolled(true);
-              track(`${SCOPE}.List.Scrolled`);
-            }
-          }}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-          testID="today-scroll"
-        >
-          <View style={styles.summaryRow}>
-            {todaySummary.map((stat) => (
-              <View key={stat.key} style={styles.summaryCard}>
-                <AppText style={[styles.summaryValue, { color: stat.color }]}>
-                  {String(stat.value)}
-                </AppText>
-                <AppText style={styles.summaryLabel}>{stat.label}</AppText>
-              </View>
-            ))}
-          </View>
-          {sortedEntries.map(({ leagueId, matches }, idx) => {
-            const league = matches[0]?.league ?? null;
-            return (
-              <View
-                key={leagueId}
-                style={styles.section}
-                testID={`section-${leagueId}`}
-                onLayout={() => {
-                  if (!seenLeagues.has(leagueId)) {
-                    setSeenLeagues((prev) => {
-                      const next = new Set(prev);
-                      next.add(leagueId);
-                      return next;
-                    });
-                    track(`${SCOPE}.League.Impression`, { leagueId, index: idx });
-                  }
-                }}
-              >
-                <LeagueHeader
-                  league={league}
-                  matchCount={matches.length}
-                  liveCount={countLiveMatches(matches)}
-                  isCollapsed={isCollapsed(leagueId)}
-                  onToggle={() => {
-                    if (!seenFirstInteraction) {
-                      setSeenFirstInteraction(true);
-                      track(`${SCOPE}.FirstInteraction`, { type: 'toggle_league', leagueId });
-                    }
-                    const nextCollapsed = !isCollapsed(leagueId);
-                    track(`${SCOPE}.ToggleLeague`, {
-                      leagueId,
-                      collapsed: nextCollapsed,
-                      index: idx,
-                    });
-                    toggleSection(leagueId);
-                  }}
-                  accessibilityLabel={`${ht('league.section', 'Sezione lega')}: ${
-                    league?.name ?? ht('league.unknown', 'Campionato')
-                  } ${
-                    isCollapsed(leagueId)
-                      ? t('common.collapsed', 'chiusa')
-                      : t('common.expanded', 'aperta')
-                  }`}
-                  testID={`league-header-${leagueId}`}
-                />
-                {!isCollapsed(leagueId) && (
-                  <View>
-                    {matches.map((m, mi) => (
-                      <View
-                        key={m.id}
-                        onLayout={() => {
-                          if (mi === 0 && !seenMatchByLeague.has(leagueId)) {
-                            setSeenMatchByLeague((prev) => {
-                              const next = new Set(prev);
-                              next.add(leagueId);
-                              return next;
-                            });
-                            track(`${SCOPE}.Match.Impression`, {
-                              matchId: m.id,
-                              leagueId,
-                              index: mi,
-                              sectionIndex: idx,
-                            });
-                          }
-                        }}
-                      >
-                        <MatchCard
-                          match={m}
-                          onPress={() => {
-                            if (!seenFirstInteraction) {
-                              setSeenFirstInteraction(true);
-                              track(`${SCOPE}.FirstInteraction`, {
-                                type: 'navigate',
-                                matchId: m.id,
-                              });
-                            }
-                            logger.info(SCOPE, 'navigate:match', { id: m.id });
-                            track(`${SCOPE}.Navigate`, {
-                              matchId: m.id,
-                              leagueId,
-                              index: mi,
-                              sectionIndex: idx,
-                            });
-                            router.push(matchEntryHref(m.id, { status: m.status }));
-                          }}
-                          onPressIn={() => prefetchMatch(m)}
-                          accessibilityLabel={`${ht('card.accessibility', 'Partita')}: ${
-                            m.home_team?.name ?? t('common.unknown', 'Sconosciuto')
-                          } - ${m.away_team?.name ?? t('common.unknown', 'Sconosciuto')}`}
-                          testID={`match-card-${m.id}`}
-                        />
-                      </View>
-                    ))}
-                  </View>
-                )}
-              </View>
-            );
-          })}
-        </ScrollView>
-      </QueryState>
-    </SafeAreaViewWithStyle>
-  );
+  return {
+    calendarCells,
+    dateHeading,
+    dateSubheading,
+    isCalendarOpen,
+    isCollapsed,
+    locale,
+    monthLabel,
+    navigateToMatch,
+    onRefresh,
+    openNextDay,
+    openNextMonth,
+    openPreviousDay,
+    openPreviousMonth,
+    prefetchMatch,
+    q,
+    refreshing,
+    scrolledRef,
+    seenFirstInteractionRef,
+    seenLeaguesRef,
+    seenMatchByLeagueRef,
+    selectDate,
+    selectedDateKey,
+    sortedEntries,
+    styles,
+    theme,
+    todaySummary,
+    toggleCalendar,
+    toggleSection,
+  };
 }
 
-function getTodayErrorMessage(error: unknown): string {
-  const isProd = process.env.NODE_ENV === 'production';
-  if (isProd) {
-    return t('common.error.generic', 'Si è verificato un errore. Riprova.');
-  }
-  if (error instanceof Error && error.message) {
-    return error.message;
-  }
-  return t('common.error.generic', 'Si è verificato un errore. Riprova.');
-}
-
-function getDebugMessage(error: unknown): string | undefined {
-  if (process.env.NODE_ENV === 'production') return undefined;
-  return error instanceof Error ? error.message : undefined;
+export function TodayScreen() {
+  return <TodayScreenContent model={useTodayScreenModel()} />;
 }

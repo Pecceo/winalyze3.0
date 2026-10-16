@@ -1,7 +1,7 @@
 /* eslint-disable react-native/no-unused-styles, react-native/no-raw-text */
 import { useRouter } from 'expo-router';
 import { ChevronRight, Flame } from 'lucide-react-native';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Text as AppText, useAppTheme } from '@/core/theme';
@@ -105,11 +105,8 @@ export function ValuebetRow({ row, isTopValue = false }: ValuebetRowProps): Reac
   const router = useRouter();
   const theme = useAppTheme();
   const flagSource = isHttpUrl(row.leagueCountryFlag ?? undefined) ? row.leagueCountryFlag : null;
-  const [flagVisible, setFlagVisible] = useState(Boolean(flagSource));
-
-  useEffect(() => {
-    setFlagVisible(Boolean(flagSource));
-  }, [flagSource]);
+  const [failedFlagSource, setFailedFlagSource] = useState<string | null>(null);
+  const flagVisible = Boolean(flagSource && flagSource !== failedFlagSource);
 
   const level = resolveWinAiValueLevel(computeWinAiValueScore(row));
   const flameColor = resolveFlameColor(level.id, theme);
@@ -238,7 +235,8 @@ export function ValuebetRow({ row, isTopValue = false }: ValuebetRowProps): Reac
               source={{ uri: flagSource }}
               style={styles.flag}
               contentFit="cover"
-              onError={() => setFlagVisible(false)}
+              onError={() => setFailedFlagSource(flagSource)}
+              testID="winai-valuebet-country-flag"
             />
           ) : null}
           <AppText numberOfLines={1} variant="caption" style={styles.leagueText}>

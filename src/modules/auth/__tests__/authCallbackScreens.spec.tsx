@@ -1,4 +1,4 @@
-import { render, waitFor } from '@testing-library/react-native';
+import { act, render, waitFor } from '@testing-library/react-native';
 import React from 'react';
 
 import { ConfirmEmailScreen } from '../screens/ConfirmEmailScreen';
@@ -129,5 +129,53 @@ describe('auth callback screens', () => {
 
     await waitFor(() => expect(getByTestId('screen.auth.resetPassword.error')).toBeTruthy());
     expect(mockExchangeAuthCallbackCode).not.toHaveBeenCalled();
+  });
+
+  it('ignores a stale confirmation failure after a newer callback succeeds', async () => {
+    let rejectFirst: ((reason?: unknown) => void) | undefined;
+    const firstExchange = new Promise<void>((_resolve, reject) => {
+      rejectFirst = reject;
+    });
+    mockExchangeAuthCallbackCode.mockImplementation((code: string) =>
+      code === 'first-code' ? firstExchange : Promise.resolve(),
+    );
+    mockUseLinkingURL.mockReturnValue('winalyze://auth/confirm?code=first-code');
+
+    const screen = render(<ConfirmEmailScreen />);
+    mockUseLinkingURL.mockReturnValue('winalyze://auth/confirm?code=second-code');
+    screen.rerender(<ConfirmEmailScreen />);
+
+    await waitFor(() => expect(screen.getByTestId('screen.auth.confirm.success')).toBeTruthy());
+    await act(async () => {
+      rejectFirst?.(new Error('stale callback'));
+      await firstExchange.catch(() => undefined);
+    });
+
+    expect(screen.getByTestId('screen.auth.confirm.success')).toBeTruthy();
+    expect(screen.queryByTestId('screen.auth.confirm.error')).toBeNull();
+  });
+
+  it('ignores a stale recovery failure after a newer callback succeeds', async () => {
+    let rejectFirst: ((reason?: unknown) => void) | undefined;
+    const firstExchange = new Promise<void>((_resolve, reject) => {
+      rejectFirst = reject;
+    });
+    mockExchangeAuthCallbackCode.mockImplementation((code: string) =>
+      code === 'first-code' ? firstExchange : Promise.resolve(),
+    );
+    mockUseLinkingURL.mockReturnValue('winalyze://auth/reset-password?code=first-code');
+
+    const screen = render(<ResetPasswordScreen />);
+    mockUseLinkingURL.mockReturnValue('winalyze://auth/reset-password?code=second-code');
+    screen.rerender(<ResetPasswordScreen />);
+
+    await waitFor(() => expect(screen.getByTestId('screen.auth.resetPassword')).toBeTruthy());
+    await act(async () => {
+      rejectFirst?.(new Error('stale callback'));
+      await firstExchange.catch(() => undefined);
+    });
+
+    expect(screen.getByTestId('screen.auth.resetPassword')).toBeTruthy();
+    expect(screen.queryByTestId('screen.auth.resetPassword.error')).toBeNull();
   });
 });

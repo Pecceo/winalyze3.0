@@ -142,12 +142,12 @@ export function Heatmap({
           onPress={() => track('Player.Statistics.Heatmap.Tap', { width, height })}
         />
 
-        {bands.map((band, index) => {
+        {bands.map((band) => {
           const color = getDensityColor(band.level * maxDensity, maxDensity);
           const opacity = Math.max(0.4, Math.min(0.85, color.a));
           return (
             <Path
-              key={`band-${index}`}
+              key={band.level}
               d={band.d}
               fill={`rgba(${color.r},${color.g},${color.b},${opacity})`}
               fillRule="evenodd"

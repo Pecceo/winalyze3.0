@@ -8,6 +8,7 @@ import React from 'react';
 import { StyleSheet, View, Text } from 'react-native';
 
 import { useAppTheme } from '@/core/theme';
+import { withAlpha } from '@/shared/theme/color';
 
 import type { PossessionCard as PossessionCardModel } from '../hooks/usePreMatchCompare';
 // Import helper/utilità
@@ -15,6 +16,28 @@ import { mc } from '../i18n/register';
 import { toFixed1 } from '../utils/format';
 
 type Props = { card: PossessionCardModel };
+
+function getPossessionSegments(
+  homeValue: number | null,
+  awayValue: number | null,
+  colors: { danger: string; success: string; muted: string },
+) {
+  const hasBothValues = homeValue !== null && awayValue !== null;
+  const home = homeValue ?? 0;
+  const away = awayValue ?? 0;
+  const total = hasBothValues ? home + away : 0;
+  const homePct = total > 0 ? (home / total) * 100 : 50;
+  const awayPct = total > 0 ? (away / total) * 100 : 50;
+  const homeBetter = hasBothValues && home > away;
+  const awayBetter = hasBothValues && away > home;
+  const homeColor = homeBetter ? colors.success : awayBetter ? colors.danger : colors.muted;
+  const awayColor = awayBetter ? colors.success : homeBetter ? colors.danger : colors.muted;
+
+  return {
+    away: { backgroundColor: awayColor, flex: awayPct },
+    home: { backgroundColor: homeColor, flex: homePct },
+  } as const;
+}
 
 export function PossessionCard({ card }: Props) {
   const theme = useAppTheme();
@@ -35,13 +58,16 @@ export function PossessionCard({ card }: Props) {
     card: {
       backgroundColor: theme.colors.surface,
       borderRadius: theme.radius.lg,
-      elevation: 3,
+      boxShadow: [
+        {
+          blurRadius: 4,
+          color: withAlpha(theme.colors.black, 0.1),
+          offsetX: 0,
+          offsetY: 2,
+        },
+      ],
       marginBottom: theme.spacing.lg,
       padding: theme.spacing.lg,
-      shadowColor: theme.colors.black,
-      shadowOffset: { height: 2, width: 0 },
-      shadowOpacity: 0.1,
-      shadowRadius: 4,
     },
     labelText: {
       color: theme.colors.textSecondary,
@@ -61,26 +87,11 @@ export function PossessionCard({ card }: Props) {
       fontSize: theme.fontSizes.md,
     },
   });
-  const hasBothValues = card.homeValue !== null && card.awayValue !== null;
-  const homeValue = card.homeValue ?? 0;
-  const awayValue = card.awayValue ?? 0;
-  const total = hasBothValues ? homeValue + awayValue : 0;
-  const homePct = total > 0 ? (homeValue / total) * 100 : 50;
-  const awayPct = total > 0 ? (awayValue / total) * 100 : 50;
-  const homeBetter = hasBothValues && homeValue > awayValue;
-  const awayBetter = hasBothValues && awayValue > homeValue;
-  const homeColor = homeBetter
-    ? theme.colors.success
-    : awayBetter
-      ? theme.colors.danger
-      : theme.colors.textMuted;
-  const awayColor = awayBetter
-    ? theme.colors.success
-    : homeBetter
-      ? theme.colors.danger
-      : theme.colors.textMuted;
-  const homeSegmentStyle = { backgroundColor: homeColor, flex: homePct } as const;
-  const awaySegmentStyle = { backgroundColor: awayColor, flex: awayPct } as const;
+  const segments = getPossessionSegments(card.homeValue, card.awayValue, {
+    danger: theme.colors.danger,
+    muted: theme.colors.textMuted,
+    success: theme.colors.success,
+  });
 
   return (
     <View style={styles.card}>
@@ -96,8 +107,8 @@ export function PossessionCard({ card }: Props) {
         </Text>
       </View>
       <View style={styles.barBg}>
-        <View style={homeSegmentStyle} />
-        <View style={awaySegmentStyle} />
+        <View style={segments.home} />
+        <View style={segments.away} />
       </View>
     </View>
   );

@@ -185,8 +185,12 @@ async function exhaustivelyPurgeKey(key: string): Promise<void> {
 
 export async function purgeAuthStorageKeys(keys: readonly string[]): Promise<void> {
   try {
-    for (const key of [...new Set(keys)]) {
-      await exhaustivelyPurgeKey(key);
+    const results = await Promise.allSettled([...new Set(keys)].map(exhaustivelyPurgeKey));
+    const failure = results.find(
+      (result): result is PromiseRejectedResult => result.status === 'rejected',
+    );
+    if (failure) {
+      throw failure.reason;
     }
   } catch (error) {
     logger.error('auth.storage.purge_failed', { error });

@@ -73,4 +73,26 @@ describe('UnavailablePlayersCard edge cases', () => {
       expect.objectContaining({ matchId: 'm-edge', playerId: 'A-12', team: 'away' }),
     );
   });
+
+  it('switches immediately to the team that still has unavailable players', () => {
+    const home = [
+      { player: { id: 'H-1', display_name: 'Home Player' }, type_id: 1, type_name: 'Injury' },
+    ];
+    const away = [
+      { player: { id: 'A-1', display_name: 'Away Player' }, type_id: 1, type_name: 'Injury' },
+    ];
+    const view = render(
+      <UnavailablePlayersCard homeTeamLogo={null} awayTeamLogo={null} home={home} away={away} />,
+    );
+
+    fireEvent.press(view.getByLabelText('Trasferta'));
+    expect(view.getByText('A. Player')).toBeTruthy();
+
+    view.rerender(
+      <UnavailablePlayersCard homeTeamLogo={null} awayTeamLogo={null} home={home} away={[]} />,
+    );
+
+    expect(view.queryByText('A. Player')).toBeNull();
+    expect(view.getByText('H. Player')).toBeTruthy();
+  });
 });

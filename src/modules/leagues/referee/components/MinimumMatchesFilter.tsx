@@ -1,5 +1,5 @@
 import Slider from '@react-native-community/slider';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import type { TextStyle, ViewStyle } from 'react-native';
 
@@ -22,17 +22,13 @@ function clampMatches(value: number, maximumValue: number) {
 export function MinimumMatchesFilter({ value, maximumValue, onChange }: Props) {
   const theme = useAppTheme();
   const safeMaximum = Math.max(MIN_MATCHES, Math.round(maximumValue));
-  const [liveValue, setLiveValue] = useState(() => clampMatches(value, safeMaximum));
-
-  useEffect(() => {
-    setLiveValue(clampMatches(value, safeMaximum));
-  }, [safeMaximum, value]);
-
-  useEffect(() => {
-    if (value > safeMaximum) {
-      onChange(safeMaximum);
-    }
-  }, [onChange, safeMaximum, value]);
+  const committedValue = clampMatches(value, safeMaximum);
+  const draftScope = `${committedValue}:${safeMaximum}`;
+  const [draft, setDraft] = useState(() => ({ scope: draftScope, value: committedValue }));
+  if (draft.scope !== draftScope) {
+    setDraft({ scope: draftScope, value: committedValue });
+  }
+  const liveValue = draft.scope === draftScope ? draft.value : committedValue;
 
   const styles = useMemo(() => {
     const next: {
@@ -85,10 +81,12 @@ export function MinimumMatchesFilter({ value, maximumValue, onChange }: Props) {
         minimumValue={MIN_MATCHES}
         onSlidingComplete={(next) => {
           const snapped = clampMatches(next, safeMaximum);
-          setLiveValue(snapped);
+          setDraft({ scope: draftScope, value: snapped });
           if (snapped !== value) onChange(snapped);
         }}
-        onValueChange={(next) => setLiveValue(clampMatches(next, safeMaximum))}
+        onValueChange={(next) =>
+          setDraft({ scope: draftScope, value: clampMatches(next, safeMaximum) })
+        }
         step={1}
         style={styles.slider}
         testID="referee.minimumMatches.slider"

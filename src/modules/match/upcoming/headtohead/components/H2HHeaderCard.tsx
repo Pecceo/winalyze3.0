@@ -129,6 +129,11 @@ export function H2HHeaderCard({
   };
 
   const { balance } = summary;
+  const timelineDots = summary.timeline.map((result, position) => ({
+    fixtureId: summary.timelineFixtureIds[position],
+    position,
+    result,
+  }));
 
   const segments = [
     { key: 'home', count: balance.homeWins, color: theme.colors.success },
@@ -244,14 +249,17 @@ export function H2HHeaderCard({
       ) : null}
 
       <View style={styles.dotsRow}>
-        {summary.timeline.map((dot, index) => (
+        {timelineDots.map((dot) => (
           <View
-            key={`${dot}-${index}`}
-            style={[styles.dot, { backgroundColor: withAlpha(resultColour(dot, theme), 0.18) }]}
-            testID={`headtohead.header.dot.${index}`}
+            key={dot.fixtureId}
+            style={[
+              styles.dot,
+              { backgroundColor: withAlpha(resultColour(dot.result, theme), 0.18) },
+            ]}
+            testID={`headtohead.header.dot.${dot.position}`}
           >
-            <Text style={[styles.dotText, { color: resultColour(dot, theme) }]}>
-              {resultLetter(dot)}
+            <Text style={[styles.dotText, { color: resultColour(dot.result, theme) }]}>
+              {resultLetter(dot.result)}
             </Text>
           </View>
         ))}

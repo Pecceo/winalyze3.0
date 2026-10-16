@@ -100,11 +100,9 @@ export function WinAiScreen(): React.ReactElement {
         },
         orbitBeam: {
           backgroundColor: theme.colors.accent,
+          boxShadow: `0 0 8px ${withAlpha(theme.colors.accent, 0.9)}`,
           height: 1,
           marginLeft: stageSize * 0.44,
-          shadowColor: theme.colors.accent,
-          shadowOpacity: 0.9,
-          shadowRadius: 8,
           width: stageSize * 0.4,
         },
         release: {

@@ -4,7 +4,7 @@
 // Import librerie di base
 import { BlurView } from 'expo-blur';
 import { ArrowBigDown, ArrowBigUp } from 'lucide-react-native';
-import React, { useMemo } from 'react';
+import React, { memo, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import type { ImageStyle, TextStyle, ViewStyle } from 'react-native';
 import { Surface, TouchableRipple } from 'react-native-paper';
@@ -30,6 +30,71 @@ export type LeagueHeaderProps = {
   liveCount?: number;
 };
 
+type LeagueHeaderIndicatorStyles = {
+  countChip: ViewStyle;
+  countText: TextStyle;
+  headerRight: ViewStyle;
+  iconWrap: ViewStyle;
+  liveChip: ViewStyle;
+  liveChipText: TextStyle;
+};
+
+function resolveLeagueHeaderContent(league: League | null) {
+  const name = league?.name ?? ht('league.unknown', 'Campionato');
+  return {
+    countryFlagUri: league?.countryFlag ?? undefined,
+    leagueLogoUri:
+      league?.logo ||
+      (league?.name
+        ? `https://api.dicebear.com/7.x/initials/png?seed=${encodeURIComponent(league.name)}`
+        : undefined),
+    name,
+  };
+}
+
+const LeagueHeaderIndicators = memo(function LeagueHeaderIndicators({
+  iconColor,
+  iconSize,
+  isCollapsed,
+  liveCount,
+  matchCount,
+  styles,
+}: {
+  iconColor: string;
+  iconSize: number;
+  isCollapsed: boolean;
+  liveCount?: number;
+  matchCount?: number;
+  styles: LeagueHeaderIndicatorStyles;
+}) {
+  const Icon = isCollapsed ? ArrowBigDown : ArrowBigUp;
+  return (
+    <View style={styles.headerRight}>
+      {typeof liveCount === 'number' && liveCount > 0 ? (
+        <View style={styles.liveChip}>
+          <AppText style={styles.liveChipText}>
+            {ht('summary.liveCount', '{{count}} live', { count: liveCount })}
+          </AppText>
+        </View>
+      ) : null}
+      {typeof matchCount === 'number' ? (
+        <View style={styles.countChip}>
+          <AppText style={styles.countText}>{String(matchCount)}</AppText>
+        </View>
+      ) : null}
+      <View style={styles.iconWrap}>
+        <Icon
+          size={iconSize}
+          color={iconColor}
+          accessibilityLabel={
+            isCollapsed ? t('common.collapsed', 'collassato') : t('common.expanded', 'espanso')
+          }
+        />
+      </View>
+    </View>
+  );
+});
+
 export function LeagueHeader({
   league,
   isCollapsed,
@@ -45,13 +110,7 @@ export function LeagueHeader({
   const titleSize = Math.round((theme.fontSizes.lg + theme.fontSizes.xl) / 2);
   const iconSize = Math.round(theme.fontSizes.xl);
   const logoSize = Math.round(theme.spacing['3xl']);
-  const Icon = isCollapsed ? ArrowBigDown : ArrowBigUp;
-  const leagueLogoUri =
-    league?.logo ||
-    (league?.name
-      ? `https://api.dicebear.com/7.x/initials/png?seed=${encodeURIComponent(league.name)}`
-      : undefined);
-  const countryFlagUri = league?.countryFlag ?? undefined;
+  const { countryFlagUri, leagueLogoUri, name } = resolveLeagueHeaderContent(league);
   const styles = useMemo(() => {
     const next: {
       countChip: ViewStyle;
@@ -144,6 +203,17 @@ export function LeagueHeader({
 
     return next;
   }, [theme, cardRadius, logoSize, titleSize]);
+  const indicatorStyles = useMemo<LeagueHeaderIndicatorStyles>(
+    () => ({
+      countChip: styles.countChip,
+      countText: styles.countText,
+      headerRight: styles.headerRight,
+      iconWrap: styles.iconWrap,
+      liveChip: styles.liveChip,
+      liveChipText: styles.liveChipText,
+    }),
+    [styles],
+  );
 
   return (
     <Surface style={[styles.container, { borderColor: theme.colors.glassBorder }]} elevation={1}>
@@ -163,10 +233,7 @@ export function LeagueHeader({
         <TouchableRipple
           accessibilityRole="button"
           accessibilityLabel={
-            accessibilityLabel ??
-            `${ht('league.section', 'Sezione lega')}: ${
-              league?.name ?? ht('league.unknown', 'Campionato')
-            }`
+            accessibilityLabel ?? `${ht('league.section', 'Sezione lega')}: ${name}`
           }
           accessibilityHint={ht(
             'league.toggleHint',
@@ -189,38 +256,21 @@ export function LeagueHeader({
               />
               <View style={styles.titleRow}>
                 <AppText style={styles.title} numberOfLines={1} ellipsizeMode="tail">
-                  {league?.name ?? ht('league.unknown', 'Campionato')}
+                  {name}
                 </AppText>
                 {countryFlagUri ? (
                   <Image source={countryFlagUri} style={styles.countryFlag} contentFit="cover" />
                 ) : null}
               </View>
             </View>
-            <View style={styles.headerRight}>
-              {typeof liveCount === 'number' && liveCount > 0 ? (
-                <View style={styles.liveChip}>
-                  <AppText style={styles.liveChipText}>
-                    {ht('summary.liveCount', '{{count}} live', { count: liveCount })}
-                  </AppText>
-                </View>
-              ) : null}
-              {typeof matchCount === 'number' ? (
-                <View style={styles.countChip}>
-                  <AppText style={styles.countText}>{String(matchCount)}</AppText>
-                </View>
-              ) : null}
-              <View style={styles.iconWrap}>
-                <Icon
-                  size={iconSize}
-                  color={theme.colors.textPrimary}
-                  accessibilityLabel={
-                    isCollapsed
-                      ? t('common.collapsed', 'collassato')
-                      : t('common.expanded', 'espanso')
-                  }
-                />
-              </View>
-            </View>
+            <LeagueHeaderIndicators
+              iconColor={theme.colors.textPrimary}
+              iconSize={iconSize}
+              isCollapsed={isCollapsed}
+              liveCount={liveCount}
+              matchCount={matchCount}
+              styles={indicatorStyles}
+            />
           </View>
         </TouchableRipple>
       </View>

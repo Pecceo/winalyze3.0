@@ -31,7 +31,7 @@ export function ResetPasswordScreen(): React.JSX.Element {
   const url = useLinkingURL();
   const auth = useAuth();
   const theme = useAppTheme();
-  const styles = createStyles(theme);
+  const styles = createStyles();
   const showPassword = useToggle(false);
   const showConfirmPassword = useToggle(false);
   const [sessionReady, setSessionReady] = useState(false);
@@ -248,7 +248,7 @@ export function ResetPasswordScreen(): React.JSX.Element {
   );
 }
 
-const createStyles = (theme: ReturnType<typeof useAppTheme>) =>
+const createStyles = () =>
   ({
     error: {
       color: AUTH_COLORS.error,

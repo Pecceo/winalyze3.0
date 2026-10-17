@@ -18,7 +18,7 @@ export function AuthCard({ title, subtitle, children }: AuthCardProps): React.JS
   const theme = useAppTheme();
   const styles = StyleSheet.create({
     card: {
-      backgroundColor: 'transparent',
+      backgroundColor: AUTH_COLORS.transparent,
     },
     content: {
       gap: theme.spacing.md,

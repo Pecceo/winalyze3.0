@@ -149,7 +149,7 @@ const styles = StyleSheet.create({
   successCircle: {
     alignItems: 'center',
     alignSelf: 'center',
-    backgroundColor: 'rgba(11,188,121,0.18)',
+    backgroundColor: AUTH_COLORS.successSurface,
     borderColor: AUTH_COLORS.accentBright,
     borderRadius: 46,
     borderWidth: 3,

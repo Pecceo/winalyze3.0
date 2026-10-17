@@ -46,7 +46,7 @@ const styles = StyleSheet.create({
   copy: { flex: 1, gap: 4 },
   iconWrap: {
     alignItems: 'center',
-    backgroundColor: 'rgba(67, 104, 96, 0.22)',
+    backgroundColor: AUTH_COLORS.iconSurface,
     borderRadius: 10,
     height: 38,
     justifyContent: 'center',

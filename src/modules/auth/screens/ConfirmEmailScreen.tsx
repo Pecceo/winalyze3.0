@@ -6,7 +6,7 @@ import { useRouter } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 
-import { Text, useAppTheme } from '@/core/theme';
+import { Text } from '@/core/theme';
 
 import { AuthCard } from '../components/AuthCard';
 import { AuthPrimaryButton } from '../components/AuthPrimaryButton';
@@ -21,8 +21,7 @@ export function ConfirmEmailScreen(): React.JSX.Element {
   registerAuthI18n();
   const router = useRouter();
   const url = useLinkingURL();
-  const theme = useAppTheme();
-  const styles = createStyles(theme);
+  const styles = createStyles();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
@@ -139,7 +138,7 @@ export function ConfirmEmailScreen(): React.JSX.Element {
   );
 }
 
-const createStyles = (theme: ReturnType<typeof useAppTheme>) =>
+const createStyles = () =>
   ({
     keyboard: {
       flex: 1,

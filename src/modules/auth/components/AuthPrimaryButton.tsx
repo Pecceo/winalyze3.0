@@ -1,6 +1,8 @@
 // File: src/modules/auth/components/AuthPrimaryButton.tsx
 // Descrizione: Pulsante principale per le action Auth.
 
+import { LinearGradient } from 'expo-linear-gradient';
+import { ArrowRight } from 'lucide-react-native';
 import React from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
@@ -87,5 +89,3 @@ export function AuthPrimaryButton({
     </Pressable>
   );
 }
-import { LinearGradient } from 'expo-linear-gradient';
-import { ArrowRight } from 'lucide-react-native';

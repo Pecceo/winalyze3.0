@@ -10,4 +10,7 @@ export const AUTH_COLORS = {
   border: '#2A3D42',
   error: '#FF585D',
   black: '#020806',
+  transparent: 'transparent',
+  iconSurface: 'rgba(67, 104, 96, 0.22)',
+  successSurface: 'rgba(11,188,121,0.18)',
 } as const;

@@ -38,11 +38,15 @@ import compareTotalShotsIcon from '@/assets/images/total_shots.png';
 import varIcon from '@/assets/images/var.png';
 import whistleIconWhite from '@/assets/images/whistle_icon_white.png';
 import winalyzeLogo from '@/assets/images/winalyze-logo.png';
+import authRegistrationBackground from '@/assets/images/WinAlyze_APP01_Asset_Grafici_v1/sfondo_auth_registrazione_v1.webp';
+import authBackground from '@/assets/images/WinAlyze_APP01_Asset_Grafici_v1/sfondo_auth_stadio_v1.webp';
 import yellowCardIcon from '@/assets/images/yellow-card.png';
 import compareYellowCardsIcon from '@/assets/images/yellow_cards.png';
 
 export const ASSIST_ICON = assistIcon;
 export const WINALYZE_LOGO = winalyzeLogo;
+export const AUTH_REGISTRATION_BACKGROUND = authRegistrationBackground;
+export const AUTH_BACKGROUND = authBackground;
 export const STADIUM_ICON_WHITE = stadiumIconWhite;
 export const STADIUM_ICON_BLACK = stadiumIconBlack;
 export const WHISTLE_ICON_WHITE = whistleIconWhite;

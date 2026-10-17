@@ -6297,6 +6297,16 @@
         "file_sha256": "dfe474fdf5b0a98fa4ba84dae793d09acde75aae349cfd77860a8ba4182a01e8",
         "sql_equivalence": false,
         "remote_statement_sha256": []
+      },
+      {
+        "version": "20261008192940",
+        "name": "b7d6_shadow_schema_bootstrap",
+        "filename": "supabase/migrations/20261008192940_b7d6_shadow_schema_bootstrap.sql",
+        "status": "LOCAL_ONLY_PENDING",
+        "source": "integration branch migration; not present in the production ledger snapshot",
+        "file_sha256": "ac7d27cce032a6fa4dec4dcddc4538a267389b3ba62ed0a81ba9b77daf382bea",
+        "sql_equivalence": false,
+        "remote_statement_sha256": []
     }
   ],
   "production_mutation": false,

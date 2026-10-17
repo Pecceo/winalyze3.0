@@ -19,7 +19,6 @@ import { ClassicCompareView } from '../views/ClassicCompareView';
 import { StatisticsCompareView } from '../views/StatisticsCompareView';
 
 export type PreMatchCompareScreenProps = {
-  fixtureId?: string;
   homeTeamId: string;
   awayTeamId: string;
   leagueId: string;
@@ -134,7 +133,6 @@ export function PreMatchCompareScreen(props: PreMatchCompareScreenProps) {
     <View style={screenStyle} testID="screen.match.compare">
       <StatisticsCompareView
         {...viewProps}
-        {...(props.fixtureId ? { fixtureId: props.fixtureId } : {})}
         showClassicFallbackNotice={requestedFamily === 'classic' && !classicEnabled}
       />
     </View>

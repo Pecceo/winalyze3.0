@@ -26,7 +26,6 @@ export default function CompareTab() {
     <MatchTabFrame>
       {matchData && marketFamily ? (
         <PreMatchCompareScreen
-          fixtureId={String(matchData.id)}
           homeTeamId={String(matchData.home_team_id)}
           awayTeamId={String(matchData.away_team_id)}
           leagueId={String(matchData.league_id)}

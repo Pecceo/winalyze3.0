@@ -69,7 +69,7 @@ Questo bundle e' completo solo quando il dominio leagues ha una prima copertura 
 - Report Maestro Android reali generati per `leagues.matchday` su emulator `detox_api35` con Expo Go appId override, Metro dev attivo e dataset locale `country=1578`, `league=444`:
   - cold smoke: `.tmp/performance/leagues-matchday-cold.md`, `openMs=969`, `status=success`;
   - warm smoke: `.tmp/performance/leagues-matchday-warm.md`, `openMs=6104`, `status=success`.
-- Il package nativo `com.tempo.testtempo` resta non utilizzabile come target locale in questo ambiente perche' apre una view nativa vuota/splash; il runner supporta quindi `--app-id host.exp.exponent`, `--open-url exp://<metro-host>:8081`, `--skip-app-relaunch` e `--pre-flow-wait-ms` per ottenere report dev ripetibili via Expo Go. La baseline package-level/release-like resta fuori scope e va affrontata nel bundle dedicato.
+- Il package nativo `com.winalyze.app` resta non utilizzabile come target locale in questo ambiente perche' apre una view nativa vuota/splash; il runner supporta quindi `--app-id host.exp.exponent`, `--open-url exp://<metro-host>:8081`, `--skip-app-relaunch` e `--pre-flow-wait-ms` per ottenere report dev ripetibili via Expo Go. La baseline package-level/release-like resta fuori scope e va affrontata nel bundle dedicato.
 - Comandi di riferimento usati per chiudere il bundle:
 
 ```powershell

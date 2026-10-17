@@ -14,6 +14,22 @@
   "header": {
     "season": "Saison",
     "start": "Début",
-    "end": "Fin"
+    "end": "Fin",
+    "back": "Retour",
+    "home": "Accueil",
+    "selectSeason": "Choisir la saison",
+    "matchday": "Journée {{current}} sur {{total}}",
+    "seasonEnded": "Saison terminée",
+    "matches": "{{played}}/{{total}} matchs",
+    "endsOn": "fin {{date}}",
+    "leader": "Leader",
+    "topScorer": "Meilleur buteur",
+    "points": "pts",
+    "goals": "buts",
+    "goalsPerMatch": "buts/match",
+    "teams": "équipes",
+    "typeDomestic": "Championnat",
+    "typeCup": "Coupe",
+    "typePlayoffs": "Barrages"
   }
 }

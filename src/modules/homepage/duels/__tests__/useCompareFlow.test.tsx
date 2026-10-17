@@ -36,9 +36,9 @@ describe('useCompareFlow', () => {
     expect(result.current.currentStep).toBe(STEP.HomeLeague);
     expect(result.current.canNext).toBe(false);
 
-    const homeLeague = { id: '1', name: 'League A', country: 'IT', logo: null };
+    const homeLeague = { id: '1', name: 'League A', country: 'IT', logo: null, seasonId: '2026' };
     const homeTeam = { id: '10', name: 'Team A', shortCode: null, logo: null };
-    const awayLeague = { id: '2', name: 'League B', country: 'ES', logo: null };
+    const awayLeague = { id: '2', name: 'League B', country: 'ES', logo: null, seasonId: '2026' };
     const awayTeam = { id: '20', name: 'Team B', shortCode: null, logo: null };
 
     act(() => result.current.selectHomeLeague(homeLeague));

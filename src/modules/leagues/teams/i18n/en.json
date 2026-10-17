@@ -1,5 +1,18 @@
 {
   "disabled": "Feature temporarily disabled",
   "loading": "Loading teams...",
-  "empty": "No teams found"
+  "empty": "No teams found",
+  "retry": "Retry",
+  "sort": {
+    "position": "Standings",
+    "alpha": "A–Z",
+    "form": "Form"
+  },
+  "card": {
+    "position": "{{position}} in the table",
+    "points": "{{points}} pts",
+    "next": "Next:",
+    "nextHome": "home vs {{opponent}}",
+    "nextAway": "away vs {{opponent}}"
+  }
 }

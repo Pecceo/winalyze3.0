@@ -53,22 +53,26 @@ export function useLeagueFavorites(leagues: readonly League[]) {
     () => new Set(leagues.map((league) => String(league.id))),
     [leagues],
   );
+  const resolvedFavoriteLeagueIds = useMemo(
+    () =>
+      hydrated && validLeagueIds.size > 0
+        ? pruneFavoriteLeagueIds(favoriteLeagueIds, validLeagueIds)
+        : favoriteLeagueIds,
+    [favoriteLeagueIds, hydrated, validLeagueIds],
+  );
+  if (!sameIds(favoriteLeagueIds, resolvedFavoriteLeagueIds)) {
+    setFavoriteLeagueIds(resolvedFavoriteLeagueIds);
+  }
 
   useEffect(() => {
     if (!hydrated) return;
+    void saveFavoriteLeagueIds(resolvedFavoriteLeagueIds);
+  }, [hydrated, resolvedFavoriteLeagueIds]);
 
-    setFavoriteLeagueIds((prev) => {
-      const next = pruneFavoriteLeagueIds(prev, validLeagueIds);
-      return sameIds(prev, next) ? prev : next;
-    });
-  }, [hydrated, validLeagueIds]);
-
-  useEffect(() => {
-    if (!hydrated) return;
-    void saveFavoriteLeagueIds(favoriteLeagueIds);
-  }, [hydrated, favoriteLeagueIds]);
-
-  const favoriteLeagueIdSet = useMemo(() => new Set(favoriteLeagueIds), [favoriteLeagueIds]);
+  const favoriteLeagueIdSet = useMemo(
+    () => new Set(resolvedFavoriteLeagueIds),
+    [resolvedFavoriteLeagueIds],
+  );
 
   const favoriteLeagues = useMemo(
     () =>
@@ -87,7 +91,7 @@ export function useLeagueFavorites(leagues: readonly League[]) {
 
   return {
     hydrated,
-    favoriteLeagueIds,
+    favoriteLeagueIds: resolvedFavoriteLeagueIds,
     favoriteLeagues,
     isFavorite,
     toggleFavorite,

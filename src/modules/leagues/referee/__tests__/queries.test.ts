@@ -58,7 +58,10 @@ describe('getRefereesByLeague', () => {
 
     const result = await getRefereesByLeague('384');
 
-    expect(rpc).toHaveBeenCalledWith('referees_by_league', { league_id: 384 });
+    expect(rpc).toHaveBeenCalledWith('referees_by_league', {
+      league_id: 384,
+      season_id: undefined,
+    });
     expect(result.source).toBe('referees_by_league');
     expect(result.rpcAttempted).toBe(true);
     expect(result.rpcFailed).toBe(false);
@@ -70,12 +73,47 @@ describe('getRefereesByLeague', () => {
         avgFoulsPerMatch: 9,
         avgYellowCardsPerMatch: 2,
         avgRedCardsPerMatch: 0.5,
+        foulsHome: 0,
+        foulsAway: 0,
+        yellowHome: 0,
+        yellowAway: 0,
+        redHome: 0,
+        redAway: 0,
       },
     ]);
     expect(track).toHaveBeenCalledWith(
       'Leagues.Referee.Fetch.Success',
       expect.objectContaining({ leagueId: '384', source: 'referees_by_league' }),
     );
+  });
+
+  it('passa season_id alla RPC arbitri quando presente', async () => {
+    const rpc = jest.fn().mockResolvedValue({
+      data: [
+        {
+          id: '11',
+          common_name: 'Season Ref',
+          referee_statistics: {
+            league_id: 384,
+            season_id: 25646,
+            matches_count: 4,
+            avg_fouls_per_match: 9,
+            avg_yellow_cards_per_match: 2,
+            avg_red_cards_per_match: 0.5,
+          },
+        },
+      ],
+      error: null,
+    });
+    (getSupabaseClient as jest.Mock).mockReturnValue({ rpc });
+
+    const result = await getRefereesByLeague('384', { seasonId: 25646 });
+
+    expect(rpc).toHaveBeenCalledWith('referees_by_league', {
+      league_id: 384,
+      season_id: 25646,
+    });
+    expect(result.referees).toHaveLength(1);
   });
 
   it('propaga gli errori di Supabase sulla RPC arbitri', async () => {
@@ -148,7 +186,10 @@ describe('getRefereeResultsByLeague', () => {
 
     const result = await getRefereeResultsByLeague('88');
 
-    expect(rpc).toHaveBeenCalledWith('referee_results_by_league', { league_id: 88 });
+    expect(rpc).toHaveBeenCalledWith('referee_results_by_league', {
+      league_id: 88,
+      season_id: undefined,
+    });
     expect(result.resultsByReferee['1']).toEqual({
       awayWinPct: 0,
       drawPct: 50,
@@ -165,6 +206,21 @@ describe('getRefereeResultsByLeague', () => {
       homeWinPct: 33.33333333333333,
     });
     expect(result.totalMatches).toBe(3);
+  });
+
+  it('passa season_id alla RPC risultati arbitri quando presente', async () => {
+    const rpc = jest.fn().mockResolvedValue({
+      data: [],
+      error: null,
+    });
+    (getSupabaseClient as jest.Mock).mockReturnValue({ rpc });
+
+    await getRefereeResultsByLeague('88', { seasonId: '25646' });
+
+    expect(rpc).toHaveBeenCalledWith('referee_results_by_league', {
+      league_id: 88,
+      season_id: 25646,
+    });
   });
 
   it('propaga gli errori della RPC risultati', async () => {

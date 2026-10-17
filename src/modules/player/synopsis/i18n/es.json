@@ -18,31 +18,51 @@
     "error": "No se pueden cargar las estadísticas"
   },
   "season": {
-    "title": "Temporada actual",
+    "title": "Temporada",
     "matches": "Partidos",
     "goals": "Goles",
     "assists": "Asistencias",
     "yellow": "Tarjetas amarillas",
-    "red": "Tarjetas rojas"
+    "red": "Tarjetas rojas",
+    "minutesAvg": "Minutos medios",
+    "rating": "Valoración",
+    "cards": "Tarjetas",
+    "saves": "Paradas",
+    "cleanSheets": "Porterías a cero",
+    "starts": "Titular",
+    "ratingLabel": "Valoración media"
+  },
+  "ratingTier": {
+    "excellent": "Excelente",
+    "veryGood": "Muy bueno",
+    "good": "Bueno",
+    "fair": "Suficiente",
+    "poor": "Insuficiente",
+    "none": "N/D"
   },
   "superpowers": {
     "title": "Puntos fuertes",
     "error": "No se puede cargar",
     "empty": "Sin puntos fuertes",
     "loading": "Analizando puntos fuertes…",
-    "selectCompetition": "Selecciona una competición",
+    "selectCompetition": "Selecciona una competición para ver rankings de liga y Top 5 de Europa",
+    "inLeague": "en {{league}}",
+    "europe": "{{rank}}° en Europa",
     "templates": {
       "league": "{{rank}} en {{stat}}, como {{role}}",
       "leagueEurope": "{{rank}} en {{stat}}, {{euroRank}} en las 5 grandes ligas de Europa, como {{role}}"
     }
   },
   "positions": {
+    "title": "Valoración por posición",
     "attack": "ATAQUE",
     "defense": "DEFENSA",
     "countOne": "{{count}} posición jugada",
     "countMany": "{{count}} posiciones jugadas",
     "error": "No se pueden cargar las valoraciones",
-    "legend": "Valoración media (partidos)"
+    "games": "{{count}} partidos",
+    "gamesOne": "{{count}} partido",
+    "mostPlayed": "Más jugada"
   },
   "pros": "PROS",
   "cons": "CONTRAS",

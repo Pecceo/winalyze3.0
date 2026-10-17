@@ -1,39 +1,57 @@
 {
   "disabled": "Shot coordinates unavailable",
-  "disabledSubtitle": "The feature is temporarily disabled for this match.",
+  "disabledSubtitle": "This feature is temporarily disabled for this match.",
   "loading": "Loading shot coordinates...",
   "error": {
-    "generic": "We could not load the shot data.",
-    "tryAgain": "Please try again later while we refresh the data."
+    "generic": "We couldn't load the shot data.",
+    "tryAgain": "Try again later: the data will be updated soon."
   },
   "tableMissing": {
-    "title": "Data not synced yet",
-    "subtitle": "Shot coordinates are not available for this match yet. Come back soon."
+    "title": "Data not synced",
+    "subtitle": "Coordinates aren't available for this match yet. Check back later."
   },
   "empty": "No shots available for this match.",
   "unknown": "Not available",
+  "summary": {
+    "eyebrow": "Expected Goals",
+    "shots": "shots",
+    "onTarget": "on target",
+    "goals": "goals"
+  },
+  "view": {
+    "pitch": "Pitch",
+    "goal": "Goal"
+  },
   "outcome": {
     "goal": "Goal",
-    "save": "Save",
-    "miss": "Missed shot",
-    "block": "Blocked shot",
-    "post": "Post",
-    "assisted": "Assisted"
+    "save": "Saved",
+    "miss": "Off target",
+    "block": "Blocked",
+    "post": "Woodwork"
   },
   "situation": {
-    "freeKick": "Free kick",
-    "setPiece": "Set piece",
-    "fastBreak": "Fast break",
-    "corner": "Corner kick",
+    "assisted": "Assisted",
     "openPlay": "Open play",
+    "corner": "Corner",
+    "fastBreak": "Fast break",
+    "setPiece": "Set piece",
+    "throwInSetPiece": "Throw-in",
+    "freeKick": "Free kick",
     "penalty": "Penalty"
   },
   "bodyPart": {
     "head": "Head",
     "leftFoot": "Left foot",
     "rightFoot": "Right foot",
-    "chest": "Chest",
     "other": "Other"
+  },
+  "placement": {
+    "low": "low",
+    "high": "high",
+    "close": "close",
+    "left": "left",
+    "right": "right",
+    "centre": "centre"
   },
   "modal": {
     "player": "Player",
@@ -41,13 +59,11 @@
     "minute": "Minute",
     "situation": "Situation",
     "bodyPart": "Body part",
-    "goalMouth": "Goal",
+    "placement": "Goal placement",
     "close": "Close"
   },
-  "navigator": {
-    "prev": "Previous shot",
-    "next": "Next shot",
-    "label": "Shot {x} of {y}"
+  "legend": {
+    "xgSize": "● bigger = higher xG"
   },
   "filters": {
     "home": "Home",

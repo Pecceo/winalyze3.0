@@ -19,8 +19,8 @@ jest.mock('@/src/core/logger/logger', () => ({
 
 jest.mock('../services/queries', () => ({
   fetchLeagues: jest.fn(async () => [
-    { id: '100', name: 'Serie A', logo: null },
-    { id: '200', name: 'Premier League', logo: null },
+    { id: '100', name: 'Serie A', logo: null, seasonId: '2026' },
+    { id: '200', name: 'Premier League', logo: null, seasonId: '2026' },
   ]),
   fetchTeamsByLeague: jest.fn(async (leagueId?: string) => {
     if (!leagueId) return [];
@@ -35,6 +35,7 @@ jest.mock('../services/queries', () => ({
 
 type TeamsHookProps = {
   id: string | undefined;
+  seasonId: string | undefined;
   enabled: boolean;
 };
 
@@ -72,24 +73,24 @@ describe('useLeaguesList & useTeamsByLeague', () => {
   });
 
   test('useTeamsByLeague filtra per league e ritorna squadre', async () => {
-    const useTeamsHook = ({ id, enabled }: TeamsHookProps): TeamsHookResult =>
-      useTeamsByLeague(id, enabled, 'home');
+    const useTeamsHook = ({ id, seasonId, enabled }: TeamsHookProps): TeamsHookResult =>
+      useTeamsByLeague(id, seasonId, enabled, 'home');
 
     const { result, rerender, unmount } = renderHook(useTeamsHook, {
       wrapper: createWrapper(),
-      initialProps: { id: '100', enabled: true } satisfies TeamsHookProps,
+      initialProps: { id: '100', seasonId: '2026', enabled: true } satisfies TeamsHookProps,
     });
     await waitFor(() => expect(result.current.loading).toBe(false));
     expect(result.current.data.map((t: TTeam) => t.id).sort()).toEqual(['1', '2']);
 
-    rerender({ id: '200', enabled: true });
+    rerender({ id: '200', seasonId: '2026', enabled: true });
     await waitFor(() => expect(result.current.loading).toBe(false));
     expect(result.current.data.map((t: TTeam) => t.id)).toEqual(['10']);
     unmount();
   });
 
   test('useTeamsByLeague non chiama se disabled', async () => {
-    const { result, unmount } = renderHook(() => useTeamsByLeague('100', false, 'home'), {
+    const { result, unmount } = renderHook(() => useTeamsByLeague('100', '2026', false, 'home'), {
       wrapper: createWrapper(),
     });
     expect(result.current.loading).toBe(false);

@@ -188,4 +188,28 @@ describe('useQuotesFlow (3-card)', () => {
     const [savedKey] = setItemMock.mock.calls.at(-1)!;
     expect(savedKey).toBe(storageKey);
   });
+
+  it('separates persisted wizard state by selected season', async () => {
+    const leagueId = 'serie-a';
+    const seasonId = 2026;
+    const storageKey = `leagues.quotes.flow.v2:${leagueId}:season:${seasonId}`;
+    const getItemMock = AsyncStorage.getItem as jest.MockedFunction<typeof AsyncStorage.getItem>;
+    const setItemMock = AsyncStorage.setItem as jest.MockedFunction<typeof AsyncStorage.setItem>;
+
+    getItemMock.mockResolvedValueOnce(null);
+
+    const { result } = renderHook(() =>
+      useQuotesFlow({ persistSession: true, leagueId, seasonId }),
+    );
+
+    await waitFor(() => expect(result.current.isHydrated).toBe(true));
+
+    act(() => {
+      result.current.actions.selectMatch(MATCH_A);
+    });
+
+    await waitFor(() => expect(setItemMock).toHaveBeenCalled());
+    const [savedKey] = setItemMock.mock.calls.at(-1)!;
+    expect(savedKey).toBe(storageKey);
+  });
 });

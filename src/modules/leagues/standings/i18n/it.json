@@ -5,7 +5,12 @@
   },
   "view": {
     "simple": "Semplice",
-    "full": "Completa"
+    "full": "Completa",
+    "general": "Generale",
+    "home": "Casa",
+    "away": "Trasferta",
+    "goals": "Gol",
+    "form": "Forma"
   },
   "empty": "Nessun dato disponibile",
   "table": {
@@ -18,6 +23,20 @@
     "goalsAgainst": "GS",
     "goalDiff": "DR",
     "form": "Forma",
-    "points": "Pt"
+    "points": "Pt",
+    "avgGoals": "Gol/P",
+    "over25": "Ov 2.5",
+    "btts": "BTTS",
+    "lastFive": "Ultime 5",
+    "formPoints": "Pt5"
+  },
+  "rules": {
+    "promotion": "Promozione",
+    "uefaChampionsLeague": "UEFA Champions League",
+    "uefaEuropaLeague": "UEFA Europa League",
+    "relegation": "Retrocessione",
+    "relegationPlayOff": "Play-off retrocessione",
+    "promotionPlayOff": "Play-off promozione",
+    "uefaConferenceLeagueQualifiers": "Qualificazioni UEFA Conference League"
   }
 }

@@ -1,19 +1,17 @@
 // File: src/modules/player/synopsis/services/getSuperpowers.ts
 // Descrizione: Genera i superpoteri usando rank facts calcolati dal read model SQL.
 
-import { translatePosition } from '@/app/player/utils';
-import { t } from '@/core/i18n';
 import { logger } from '@/core/logger/logger';
 import { mapSupabaseError, type SupabaseClientType } from '@/core/supabase';
 import type { PlayerCompetitionScope } from '@/modules/player/common/competitionScope';
 
 import { getStatLabel } from '../constants/statLabels';
-import { psy } from '../i18n/register';
 
 import { resolveSynopsisSupabaseClient } from './client';
 import {
   SuperpowerListSchema,
   SuperpowerRankFactsSchema,
+  type SuperpowerItem,
   type SuperpowerRankFact,
 } from './schemas';
 
@@ -36,11 +34,6 @@ const SUPERPOWER_STATS = [
 
 type SuperpowerStatKey = (typeof SUPERPOWER_STATS)[number];
 
-type RankedMessage = {
-  rank: number;
-  message: string;
-};
-
 type RpcResponse = {
   data: unknown;
   error: unknown;
@@ -51,13 +44,6 @@ type RpcClient = {
 };
 
 const SUPERPOWER_STAT_SET = new Set<string>(SUPERPOWER_STATS);
-
-const normalizeRoleLabel = (label?: string | null): string | null => {
-  if (!label) return null;
-  const trimmed = label.trim();
-  if (!trimmed || trimmed.toLowerCase() === 'n/a') return null;
-  return trimmed.toLowerCase();
-};
 
 function toPositiveInteger(value: unknown): number | null {
   const parsed = Number(value);
@@ -117,7 +103,7 @@ export async function getSuperpowers(
   competitionScope?: PlayerCompetitionScope,
   signal?: AbortSignal,
   client?: SupabaseClientType,
-): Promise<string[]> {
+): Promise<SuperpowerItem[]> {
   try {
     const supabaseClient = resolveSynopsisSupabaseClient(client);
     const numericPlayerId = toPositiveInteger(playerId);
@@ -150,13 +136,8 @@ export async function getSuperpowers(
 
     const firstFact = rankFacts[0];
     const leagueName = firstFact?.league_name ?? null;
-    const roleLabel = normalizeRoleLabel(
-      firstFact?.position_name ? translatePosition(firstFact.position_name) : null,
-    );
-    const roleText = roleLabel ?? t('common.nd', 'N/D');
     const skipEurope = leagueId === SKIP_GLOBAL_LEAGUE_ID;
 
-    const messages: RankedMessage[] = [];
     const leagueTop = rankFacts.filter(
       (fact) =>
         fact.league_rank !== null &&
@@ -164,62 +145,36 @@ export async function getSuperpowers(
         fact.league_rank <= LEAGUE_TOP_LIMIT,
     );
 
+    // Un solo item per metrica (il miglior piazzamento), così evitiamo duplicati di stat.
+    const byMetric = new Map<string, SuperpowerItem>();
     for (const fact of leagueTop) {
       const leagueRank = fact.league_rank;
       if (!leagueRank) continue;
 
       const field = fact.metric_key as SuperpowerStatKey;
-      const euroRank = skipEurope ? null : fact.euro_rank;
-      const leagueLabel = leagueName ?? t('common.nd', 'N/D');
-      const leagueRankLabel = `**${leagueRank}° in ${leagueLabel}**`;
-      const statLabel = getStatLabel(field);
+      const euroRank = skipEurope ? null : (fact.euro_rank ?? null);
+      const qualifyingEuro = euroRank !== null && euroRank <= TOP_LIMIT ? euroRank : null;
 
-      if (euroRank && euroRank <= TOP_LIMIT) {
-        const euroRankLabel = `**${euroRank}°**`;
-        messages.push({
-          rank: leagueRank,
-          message: psy(
-            'superpowers.templates.leagueEurope',
-            `${leagueRankLabel} per ${statLabel}, ${euroRankLabel} nei Top 5 d'Europa, come ${roleText}`,
-            {
-              rank: leagueRankLabel,
-              euroRank: euroRankLabel,
-              stat: statLabel,
-              role: roleText,
-            },
-          ),
-        });
-        continue;
-      }
+      const candidate: SuperpowerItem = {
+        metricKey: field,
+        statLabel: getStatLabel(field),
+        leagueRank,
+        leagueName,
+        euroRank: qualifyingEuro,
+      };
 
-      messages.push({
-        rank: leagueRank,
-        message: psy(
-          'superpowers.templates.league',
-          `${leagueRankLabel} per ${statLabel}, come ${roleText}`,
-          {
-            rank: leagueRankLabel,
-            stat: statLabel,
-            role: roleText,
-          },
-        ),
-      });
-    }
-
-    const deduped = new Map<string, RankedMessage>();
-    for (const msg of messages) {
-      if (!deduped.has(msg.message)) {
-        deduped.set(msg.message, msg);
+      const existing = byMetric.get(field);
+      if (!existing || candidate.leagueRank < existing.leagueRank) {
+        byMetric.set(field, candidate);
       }
     }
 
-    const sorted = Array.from(deduped.values()).sort((a, b) => {
-      if (a.rank !== b.rank) return a.rank - b.rank;
-      return a.message.localeCompare(b.message);
+    const sorted = Array.from(byMetric.values()).sort((a, b) => {
+      if (a.leagueRank !== b.leagueRank) return a.leagueRank - b.leagueRank;
+      return a.statLabel.localeCompare(b.statLabel);
     });
 
-    const output = sorted.map((item) => item.message);
-    const parsed = SuperpowerListSchema.safeParse(output);
+    const parsed = SuperpowerListSchema.safeParse(sorted);
     if (!parsed.success) {
       logger.warn(`${SCOPE}.ParseError`, parsed.error.flatten());
       throw new Error(`${SCOPE}.ParseError`);

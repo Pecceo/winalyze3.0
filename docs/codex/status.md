@@ -1,5 +1,40 @@
 # Codex Status
 
+## 2026-08-21 - Store Smoke Routing Recovery
+
+- Status: fixed locally; replacement internal builds generated and submitted; real-device confirmation pending.
+- The first real iPhone smoke on `1.0.1 (17)` exposed a release blocker: league and match taps from Leagues, Today, Duels, and WinAI landed on the generic `/league` or `/match` fallback screens instead of the selected detail.
+- Evidence ruled out the temporary E2E Supabase project and missing bundled route modules: the production build resolves the production environment, and the inspected iOS artifact contains the dynamic league/match routes. The failing entry paths all depended on an intermediate dynamic index followed by a redirect to a concrete top-tab leaf. The exact SDK 57 iOS-native redirect failure was not reproduced locally, so this remains the best-supported mechanism rather than a fully proven framework root cause.
+- Commit `592273e5471c0e1e77264a03e9c41effcf97613f` (`fix: route league and match cards to concrete tabs`) now sends every in-app league/match entry directly to `/league/[id]/matchday`, `/match/[id]/compare`, or `/match/[id]/events`; dynamic index redirects remain only for external/deep-link compatibility.
+- Validation passed:
+  - `npm run typecheck`
+  - `npm run lint`
+  - full Jest suite: 424 suites and 1837 tests passed, 1 suite and 1 test skipped, 3 snapshots passed
+  - `npx expo export --platform all` for Android, iOS, and web
+  - `git diff --check`
+- Replacement store builds from the fixed commit:
+  - iOS `1.0.1 (19)`: EAS build `491bcef0-aeb2-46e0-880d-c1223d06d44e`, submission `28d81651-ff53-4f6c-b4b9-a1aaa15dc379` finished successfully; uploaded to App Store Connect for TestFlight processing.
+  - Android `1.0.1 (18)`: EAS build `2496f97a-2a87-41ff-a07c-5feb5da93876`, submission `f035ae72-7631-4d1a-b5e9-2492fcebf7d0` finished successfully on Google Play track `internal` with release status `COMPLETED`.
+- iOS build number `18` was consumed by an interrupted local EAS launch before a remote build artifact was created; `19` is the actual replacement binary.
+- Release gate: build `17` must not be promoted. Public review remains blocked until the replacement build passes the same real-device navigation smoke (plus the remaining release/Sentry checks).
+
+## 2026-05-10 - Release Publication Prep
+
+- Status: completed locally
+- Key changes: Hidden the pricing tab for the free-first release, moved `Account` into the fifth homepage tab slot, defaulted `isPriceEnabled()` to `false`, and removed the obsolete homepage price Maestro performance flow. Renamed the app identity from the initial starter naming to `WinAlyze` across Expo config, Android display/project config, native package namespace, and Maestro app ids, using `com.winalyze.app` as the proposed store identifier. Replaced the loading splash remote starter image with the local WinAlyze logo.
+- Repo hygiene: Removed obsolete tracked refactor docs under `docs/ADR`, `docs/TODO`, and `docs/SUMMARY`; deleted stale root refactor notes, generated agent snapshots, old starter-template assets, and the unused starter devtools dependency.
+- Release/Sentry: Added `docs/codex/release-readiness-checklist.md`, passed `EXPO_PUBLIC_APP_ENV` through runtime config, and initialized Sentry from the central runtime env so DSN/environment work through Expo `extra` as well as `process.env`.
+- Validation:
+  - Ran `npx jest --config jest.config.cjs --runInBand --runTestsByPath "app/homepage/(tabs)/__tests__/release-surface.route.test.tsx" "src/core/config/__tests__/env.bootstrap.test.ts"`
+  - Ran `node scripts/android-perf-maestro-runner.test.cjs`
+  - Ran `node scripts/android-perf-flashlight-runner.test.cjs`
+  - Ran `npx expo config --type public --json`
+  - Ran `npm run typecheck`
+  - Ran `npm run lint`
+  - Ran targeted Prettier check on changed non-deleted files
+  - Verified the main Android manifest does not request `RECORD_AUDIO`, `READ_EXTERNAL_STORAGE`, `WRITE_EXTERNAL_STORAGE`, or `SYSTEM_ALERT_WINDOW`
+- Residual follow-ups: Confirm `com.winalyze.app` is the final App Store Connect / Google Play identifier before first submission; configure EAS production/preview env values and `SENTRY_AUTH_TOKEN`; run a real non-dev Sentry smoke event on a release-like build before store submission.
+
 ## 2026-04-03 - BUNDLE-25 Release Config Second Wave
 
 - Status: completed
@@ -491,7 +526,7 @@
 
 - Status: completed
 - Findings closed in bundle scope: root README starter/dump surface, placeholder package name, and active legacy `compare-teams` naming in the allowed docs/comment files.
-- Key changes: Replaced the root README with a curated WinAlyze entrypoint covering stack, setup, quality gates, repo shape, and operational docs instead of the previous Expo starter plus generated tree dump. Renamed the package metadata from `test-tempo` to `winalyze`, updated the thin pre-match route comment to the current `homepage/duels` module naming, removed the completed root-identity item from `docs/Critical_points.md`, and normalized the allowed ADR/SUMMARY/Refactor references from `compare-teams` to `duels` or equivalent current wording.
+- Key changes: Replaced the root README with a curated WinAlyze entrypoint covering stack, setup, quality gates, repo shape, and operational docs instead of the previous Expo starter plus generated tree dump. Renamed the package metadata from the initial placeholder to `winalyze`, updated the thin pre-match route comment to the current `homepage/duels` module naming, removed the completed root-identity item from `docs/Critical_points.md`, and normalized the allowed ADR/SUMMARY/Refactor references from `compare-teams` to `duels` or equivalent current wording.
 - Validation:
   - Inspected `README.md` and confirmed it is now `2914` bytes / `78` lines with no cache/tree-dump sections.
   - Inspected `package.json` and confirmed the package name is now `winalyze`.
@@ -862,3 +897,132 @@
   - Re-ran `eas workflow:validate .eas/workflows/e2e-p0-android.yml --non-interactive`; EAS now reaches account validation and blocks the remote Maestro job with `Running maestro_test jobs requires a paid plan`.
   - Ran `npx expo config --type public --json` and confirmed the linked public config resolves with slug `winalyze`, owner `winalyzeapp`, and project id `0c39fd3b-9e77-47a7-98fe-521b6551002d`.
 - Residual follow-ups: upgrade/enable an Expo/EAS plan that supports Maestro jobs or keep the local `npm run e2e:p0:android` gate as the release blocker until remote Maestro is available; configure the EAS `preview` environment with `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `E2E_TEST_EMAIL`, and `E2E_TEST_PASSWORD`; then run the manual workflow on the next release candidate. Local Maestro artifacts from authenticated runs were removed after recording the validation outcome.
+
+## 2026-06-02 - Release Publication Resume And EAS/Sentry Hardening
+
+- Status: completed locally; EAS production environment variables are configured and remote production builds can be retried.
+- Context restored: the unpublished release-prep diff still contains the WinAlyze identity cleanup, hidden pricing tab, visible account tab, removal of stale ADR/TODO/SUMMARY docs, removal of the unused starter devtools dependency, and EAS/Sentry runtime configuration.
+- EAS finding: `eas build:list --platform all --limit 5` shows the production builds from 2026-05-10 failed for Android build `38bf968c-173c-48a5-bed4-3b01fe1e800d` and iOS build `14da12ea-7984-4847-a7e4-b4851b59ad1e`. Android failed at `:app:createBundleReleaseJsAndAssets_SentryUpload_com.winalyze.app@1.0.0+3_3`; iOS failed in Xcode/fastlane. Both failures require `SENTRY_AUTH_TOKEN` for Sentry sourcemap upload.
+- Environment finding: `eas env:list --environment production` now shows `EXPO_PUBLIC_APP_ENV`, `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `EXPO_PUBLIC_SENTRY_DSN`, and secret `SENTRY_AUTH_TOKEN`. Values were created from local release env without printing secrets in chat.
+- Key changes: Added `.easignore` to keep `node_modules/`, `.tmp/`, coverage, docs/tooling, and native build outputs out of EAS archives; cleaned duplicate Android permission declarations in `app.json`; added `android/.kotlin/` to `.gitignore`/`.easignore`; removed a local sensitive shell log; updated Expo SDK 54 package patch versions; added missing `expo-linking`; removed `@types/react-native`; documented EAS env commands and the May build failure in `docs/codex/release-readiness-checklist.md`.
+- Validation:
+  - Ran `npx expo install --check`: dependencies are up to date.
+  - Ran `npx expo-doctor`: 17/18 checks pass; only the expected non-CNG warning remains because native folders are present.
+  - Ran `npm run typecheck`.
+  - Ran `npm run lint`.
+  - Ran focused Jest for `app/homepage/(tabs)/__tests__/release-surface.route.test.tsx` and `src/core/config/__tests__/env.bootstrap.test.ts`.
+  - Verified `android/app/src/main/AndroidManifest.xml` declares only `INTERNET` and `VIBRATE`.
+  - Attempted local `:app:assembleRelease` with `SENTRY_DISABLE_AUTO_UPLOAD=true`; it exceeded the tool timeout and is not counted as a passing validation. Stale Android build outputs from the old starter package were removed afterward.
+- Residual follow-ups: rerun production builds, verify Sentry sourcemap upload, inspect final Android permissions from the produced artifact, then submit via App Store Connect and Google Play Console.
+
+## 2026-06-10 - Duels Upcoming Shell Polish And Cross-League Analysis
+
+- Status: completed locally.
+- Key changes: `src/modules/homepage/duels/screens/DuelsAdhocScreen.tsx` now keeps the match-upcoming shell for ad-hoc duels while passing separate `homeLeagueId` and `awayLeagueId` into the analysis tab. `src/app-lib/match/MatchHeader.tsx` hides synthetic match metadata, round, referee, and stadium rows so Duels no longer shows fake `Duelli | Ad hoc`, `Confronto`, `N/D`, or `Stadio N/D` header data. `src/modules/match/upcoming/analysis/**` now supports team-specific league filters for statistics and classic analysis, preserving the single-`leagueId` path for real upcoming fixtures.
+- Validation:
+  - Ran `npm run module:verify -- homepage-duels`
+  - Ran `npm run module:verify -- match-upcoming-analysis`
+  - Ran `npx jest src/app-lib/match/__tests__/MatchHeader.hiddenLeague.test.tsx --runInBand --no-coverage`
+  - Ran `npx eslint src/app-lib/match/MatchHeader.tsx src/app-lib/match/MatchContext.tsx src/app-lib/match/__tests__/MatchHeader.hiddenLeague.test.tsx`
+- Residual follow-ups: none identified for this route polish. Manual device QA should confirm that cross-league Duels analysis now shows both teams' columns with real league-specific histories.
+
+## 2026-06-10 - Homepage Today Date Navigation
+
+- Status: completed locally.
+- Key changes: `src/modules/homepage/today/screens/TodayScreen.tsx` now drives the matches query from a selected date instead of a fixed "today" range. The header exposes previous/next day controls, a central date label, and an inline calendar month picker for direct date selection. `src/modules/homepage/today/utils/dateRange.ts` now provides reusable local-day helpers, and today i18n strings now describe date-scoped empty states.
+- Validation:
+  - Ran `npm run module:test -- homepage-today`
+  - Ran `npm run module:lint -- homepage-today`
+  - Ran `npm run module:typecheck -- homepage-today`
+  - Ran `npm run module:verify -- homepage-today`
+- Residual follow-ups: manual device QA should confirm the header spacing and calendar panel on the smallest supported viewport. The module tests still emit the pre-existing Jest storage fallback warning from `persist.ts`, but the suite passes.
+
+## 2026-06-10 - Leagues Matchday Default Round Windows
+
+- Status: completed locally.
+- Key changes: `src/modules/leagues/matchday/services/queries.ts` now resolves the default round from round date windows: current-day fixture first, active round window second, next future round third, and final available round when the season is complete. Added `supabase/migrations/20260610_0001_league_matchday_default_round_windows.sql` to apply the same behavior to the `get_league_matchday` RPC used by the Matchday screen. The SQL resolver now mirrors TypeScript by falling back from `round` to `name_round` in classic mode when `round` is empty, and it no longer stops at `null` when the current date window contains rows without a valid round but later valid windows exist. `src/modules/leagues/matchday/services/queryKeys.ts` now versions the read-model/default-round keys so persisted MMKV query cache cannot keep serving the old `defaultRound: null` payload after the RPC upgrade. Focused tests now cover active multi-day matchdays, gaps between rounds, domestic cup `name_round`, classic `name_round` fallback, invalid data, and completed seasons.
+- Validation:
+  - Ran `npx jest src/modules/leagues/matchday/__tests__/queries.defaultRound.test.ts --runInBand --no-coverage`
+  - Ran `npm run module:verify -- leagues-matchday`
+  - Attempted `npx supabase db lint --local`; it could not connect because the local Postgres service on `127.0.0.1:54322` was not running.
+- Residual follow-ups: run Supabase DB lint and, ideally, a staging RPC smoke check once a Supabase database is available. Manual QA should confirm finished leagues open the last matchday and in-progress leagues open the active or next matchday according to real fixture dates.
+
+## 2026-08-24 - BUNDLE-56 Validation Checkpoint
+
+- Status: implementation validated against an isolated schema-only dump of the hosted project; production deployment remains blocked on migration-history reconciliation.
+- Evidence: the hosted anonymous REST surface returned one calibrator identifier (`206`, `Content-Range: 0-0/16`) before remediation; no model payload was read. The candidate migration plus 24-assertion pgTAP test passed after a fresh reset of the isolated hosted-schema baseline.
+- Root cause discovered: the active repository chain fails at `20250103000006_create_basic_rls_policies.sql` because `public.leagues` does not yet exist, while the hosted history contains 91 later migrations not reproducible from the repository.
+- Decision: do not repair away the hosted history and do not push with `--include-all`. Execute `BUNDLE-57` first using a consolidated baseline and preserved history markers, then return to the BUNDLE-56 hosted verification.
+
+## 2026-08-24 - BUNDLE-57 Supabase Production Baseline
+
+- Status: completed.
+- Key changes: archived 64 previous local migrations and exact SQL recovered from all 91 hosted migration-history rows; replaced the broken active chain with matching no-op history markers, schema-only baseline `20260822165712`, non-destructive plan seed `20260822165713`, and preserved hosted role timeouts in `supabase/roles.sql`.
+- Recovery evidence: read-only roles/schema/history backups and ACL/policy snapshots are stored under ignored `.tmp/`; the production schema was dumped twice before deployment and both files had SHA-256 `caf0e346d42b9e23c08aaeb51b6ee6fb9532aa32d0706da776c958167b518396`.
+- Validation:
+  - `npx supabase db reset --local --no-seed` passed from the repository.
+  - Local reference plan check returned `bronze:0,silver:1,gold:2`.
+  - Before reconciliation, hosted dry-run listed baseline, plan seed, and hardening only.
+  - Marked only baseline version `20260822165712` applied; kept all 91 hosted history rows.
+  - After reconciliation, hosted dry-run listed only the plan seed and hardening.
+  - Final hosted migration state is 94/94 aligned and the dry-run is empty.
+- Residual: `supabase db lint --local` reports 11 pre-existing stored-function errors, one warning, and ten extra warnings; this is the next database remediation block.
+
+## 2026-08-24 - BUNDLE-56 Prediction Pipeline Access Hardening
+
+- Status: completed and deployed.
+- Key changes: enabled RLS on prediction emissions, settlements, and calibrators; removed every client policy; revoked table/sequence privileges from `PUBLIC`, `anon`, and `authenticated`; preserved explicit service-role access; added a 24-assertion pgTAP regression suite.
+- Validation:
+  - Fresh repository reset passed and the pgTAP suite passed 24/24.
+  - Hosted post-deployment query found zero client policies, zero client ACL entries, RLS enabled on 3/3 tables, and service-role CRUD on 3/3 tables.
+  - The original anonymous calibrator request changed from HTTP 206 with one identifier to HTTP 401 / PostgreSQL `42501` with no row data.
+  - Codex Security fix evidence was recorded in the original scan artifact directory at `artifacts/fix_report.md`.
+- Residual: historical prediction-row integrity was not proven and is not implied by closing the access boundary.
+
+## 2026-08-24 - BUNDLE-58 Database Function Contract Validation
+
+- Status: completed and deployed.
+- Key changes: repaired four hosted stored-function contract defects in migration `20260824215253`; added a 20-assertion pgTAP suite covering the corrected contracts plus every temporary-table lint case.
+- Validation:
+  - Fresh `npx supabase db reset --local --no-seed` passed.
+  - Prediction access pgTAP passed 24/24 and function-contract pgTAP passed 20/20.
+  - Local and hosted lint decreased from 11 to 7 errors; all seven remaining temporary-relation diagnostics have successful runtime probes and are classified as analyzer limitations.
+  - Codex Security diff scan `eeaf4c9f-c3bd-4b7b-8864-017d3cd19612` completed with full changed-source coverage and zero findings.
+  - Hosted structural checks preserved all four signatures, owner `postgres`, invoker security mode, and ACLs; a rollback-safe hosted settlement probe passed and left no fixture/emission rows.
+  - Hosted history is aligned at 95/95 and the final `db push --linked --dry-run` is empty.
+- Recovery: ignored rollback SQL hash `34f835e25ecc55765d9196a5dd05038d115c8324c90880e08480d8d547127f7f`; its four function definitions were successfully parsed in a rolled-back local transaction.
+- Residual: caller-validate and remove inherited client EXECUTE grants from the three mutable legacy RPCs before relying on them as a durable production boundary.
+
+## 2026-08-24 - BUNDLE-59 Mutable Internal RPC Execute Hardening
+
+- Status: completed and deployed.
+- Key changes: expanded the known three-RPC ACL debt into an explicit 35-signature inventory and revoked EXECUTE from `PUBLIC`, `anon`, and `authenticated` without changing bodies, owners, signatures, security mode, table ACLs, RLS, cron, or triggers.
+- Caller evidence: no runtime repository caller, nested SQL-function caller, or hosted cron reference requires client execution; all four targeted trigger functions remain bound.
+- Validation:
+  - Fresh local reset passed; database pgTAP passed 24/24, 20/20, and 8/8.
+  - Codex Security scan `82d9c9e0-0c3c-407e-86fd-8824baf2752c` completed with full changed-source coverage and zero findings.
+  - Hosted ACL result: client grants 0/105 possible role/signature pairs; service-role 35/35; owner 35/35; SECURITY INVOKER 35/35; trigger bindings 4/4.
+  - Anonymous REST returns HTTP 401 / `42501` for calibration refresh, fixture settlement, and settlement sync; generic upsert is not exposed to `anon` (HTTP 404 / `PGRST202`).
+  - Hosted lint remains at the seven dynamically disproven temp-table diagnostics; history is 96/96 and final dry-run is empty.
+- Recovery: pre-change ACL capture hash `f8281279068c03cc6d57d8164db0810541db9563a5cbb20e89adedbcbdd4ba13`; explicit rollback SQL hash `16d92f538904cab0e14fa02448d46feeb02b2a1719ed300d7b5bd44b8853f1c1`.
+- Residual: continue the original audit's authentication, account-deletion, and WinAI entitlement boundaries before introducing automated production database deployment.
+
+## 2026-08-24 - BUNDLE-60 Auth Session Resilience
+
+- Status: completed locally.
+- Key changes: made SecureStore deletion failures observable; added bounded exhaustive deletion and read-back verification for the Supabase session, PKCE verifier, split-user key, manifests, and chunks; made logout surface remote or local-cleanup failure; bounded and hardened callback decoding; added deterministic invalid-link screen states.
+- Validation:
+  - Focused Jest passed 5 suites and 27/27 tests.
+  - Changed-file ESLint, Prettier, and root TypeScript checks passed.
+  - Full Jest passed 426 suites / 1865 tests; two unrelated suites failed on obsolete migration filenames and are scheduled for the next isolated repair.
+  - Codex Security diff scan `55707cd3-330b-4ed1-90c7-a2ef6b04ca58` completed with 12/12 changed source/test files reviewed and zero findings. TAC advisory status was unavailable because its connector was not linked.
+- Closed findings: logout false success `csf_7eb6b6ce802d0fb5a14af927` and malformed callback crash `csf_bea0117b5b4fedcc7eb275c0`.
+- Residual: `winalyze://` remains a claimable custom scheme, not a verified origin. A real HTTPS domain, association files, hosted Supabase Auth configuration, and device tests are required before closing that separate finding.
+
+## 2026-08-24 - Production Baseline Static-Test Reference Repair
+
+- Status: completed locally.
+- Root cause: two tests referenced nonexistent pre-reconciliation timestamps. Pointing them at the active files first exposed that those files are intentionally no-op history markers, so simply renaming the path would have produced a misleading test.
+- Fix: both tests now isolate and assert the relevant function definition inside supported schema baseline `20260822165712`; the player-rank test also verifies the baseline's current quoted function grant.
+- Validation: focused Jest passed 2 suites / 19 tests; focused Prettier and ESLint passed; full Jest passed 428 suites / 1867 tests with one intentional skip and 3/3 snapshots.
+- Residual: no runtime or database migration changed. Continue with the verified-link and entitlement security boundaries.

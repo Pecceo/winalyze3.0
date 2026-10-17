@@ -6,6 +6,8 @@ import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { Text, useAppTheme } from '@/core/theme';
 
+import { AUTH_COLORS } from '../constants/visual';
+
 type AuthPrimaryButtonProps = {
   label: string;
   onPress: () => void;
@@ -13,6 +15,7 @@ type AuthPrimaryButtonProps = {
   disabled?: boolean;
   accessibilityLabel?: string;
   testID?: string;
+  showArrow?: boolean;
 };
 
 export function AuthPrimaryButton({
@@ -22,24 +25,27 @@ export function AuthPrimaryButton({
   disabled,
   accessibilityLabel,
   testID,
+  showArrow = true,
 }: AuthPrimaryButtonProps): React.JSX.Element {
   const theme = useAppTheme();
   const isDisabled = Boolean(disabled || loading);
   const styles = StyleSheet.create({
     button: {
-      backgroundColor: isDisabled ? theme.colors.disabled : theme.colors.accent,
       borderRadius: theme.radius.md,
+      overflow: 'hidden',
     },
     content: {
       alignItems: 'center',
       justifyContent: 'center',
       minHeight: 52,
       paddingHorizontal: theme.spacing.lg,
+      position: 'relative',
     },
     label: {
       color: theme.colors.accentContrast,
       letterSpacing: 0.6,
     },
+    arrow: { position: 'absolute', right: 17 },
     pressed: {
       opacity: 0.9,
       transform: [{ scale: 0.99 }],
@@ -55,7 +61,16 @@ export function AuthPrimaryButton({
       testID={testID}
       style={({ pressed }) => [styles.button, pressed && !isDisabled && styles.pressed]}
     >
-      <View style={styles.content}>
+      <LinearGradient
+        colors={
+          isDisabled
+            ? ['#6C7473', '#909594']
+            : [AUTH_COLORS.accentBright, '#00C96F']
+        }
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.content}
+      >
         {loading ? (
           <ActivityIndicator color={theme.colors.accentContrast} />
         ) : (
@@ -63,7 +78,14 @@ export function AuthPrimaryButton({
             {label}
           </Text>
         )}
-      </View>
+        {!loading && showArrow ? (
+          <View style={styles.arrow}>
+            <ArrowRight color={AUTH_COLORS.black} size={20} strokeWidth={2} />
+          </View>
+        ) : null}
+      </LinearGradient>
     </Pressable>
   );
 }
+import { LinearGradient } from 'expo-linear-gradient';
+import { ArrowRight } from 'lucide-react-native';

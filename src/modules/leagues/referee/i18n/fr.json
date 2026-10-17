@@ -12,27 +12,33 @@
     "invalid": "Données d'arbitre non valides",
     "timeout": "La connexion est lente ou le serveur ne répond pas"
   },
-  "averages": {
-    "title": "Moyennes de la ligue",
-    "fouls": "Fautes",
-    "yellow": "Jaunes",
-    "red": "Rouges"
-  },
   "view": {
     "discipline": "Discipline",
     "results": "Résultats"
   },
-  "table": {
-    "name": "Arbitre",
-    "matches": "Matchs",
+  "metrics": {
     "fouls": "Fautes",
     "yellow": "Jaunes",
     "red": "Rouges",
-    "homeWinPct": "% Victoire Dom.",
-    "homeWinPctShort": "Dom. %",
-    "drawPct": "Nul",
-    "drawPctShort": "Nul",
-    "awayWinPct": "% Victoire Ext.",
-    "awayWinPctShort": "Ext. %"
+    "home": "Domicile",
+    "draw": "Nul",
+    "away": "Extérieur"
+  },
+  "averages": {
+    "leaguePrefix": "Moyenne"
+  },
+  "filters": {
+    "minimumMatches": "Nombre minimum de matchs joués",
+    "emptyTitle": "Aucun arbitre n’atteint le minimum sélectionné",
+    "emptySubtitle": "Réduisez le minimum de matchs pour voir plus d’arbitres."
+  },
+  "vsAvg": {
+    "equal": "dans la moyenne",
+    "suffix": "vs moyenne"
+  },
+  "ranking": {
+    "matches": "{{count}} matchs",
+    "splitHome": "Dom.",
+    "splitAway": "Ext."
   }
 }

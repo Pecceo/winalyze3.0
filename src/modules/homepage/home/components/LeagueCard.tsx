@@ -1,13 +1,14 @@
 // File: src/modules/homepage/home/components/LeagueCard.tsx
 // Descrizione: Card compatta per carousel Leghe.
 
-import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import React, { memo, useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Box, Text, useAppTheme } from '@/core/theme';
+import { Image } from '@/shared/components/SafeImage';
+import { leagueEntryHref } from '@/shared/navigation/detailRoutes';
 import { t } from '@/src/core/i18n';
 import { isHttpUrl } from '@/src/shared/utils/url';
 
@@ -49,7 +50,7 @@ export const LeagueCard = memo(function LeagueCard({
     () =>
       StyleSheet.create({
         card: {
-          borderColor: theme.colors.border,
+          borderColor: theme.colors.glassBorder,
           borderRadius: theme.radius.lg,
           borderWidth: StyleSheet.hairlineWidth,
           height: size,
@@ -64,12 +65,12 @@ export const LeagueCard = memo(function LeagueCard({
           padding: theme.spacing.sm,
         },
         logo: {
-          height: size * 0.55,
-          width: size * 0.55,
+          height: size * 0.56,
+          width: size * 0.56,
         },
         title: {
           color: theme.colors.textPrimary,
-          fontFamily: theme.textVariants.label.fontFamily,
+          fontFamily: theme.fonts.semibold,
           fontSize: theme.fontSizes.sm,
           marginTop: theme.spacing.sm,
           textAlign: 'center',
@@ -95,7 +96,7 @@ export const LeagueCard = memo(function LeagueCard({
 
   return (
     <Pressable
-      onPress={() => router.push(`/league/${id}`)}
+      onPress={() => router.push(leagueEntryHref(id))}
       accessibilityRole="button"
       accessibilityLabel={`Apri campionato ${displayName}`}
       testID={testID ?? `home.league.${id}`}
@@ -108,7 +109,12 @@ export const LeagueCard = memo(function LeagueCard({
         style={cardStyle}
       >
         <View style={styles.cardInner}>
-          <Image source={{ uri: logoUri }} style={styles.logo} contentFit="contain" />
+          <Image
+            source={{ uri: logoUri }}
+            style={styles.logo}
+            contentFit="contain"
+            testID={`home.league.${id}.logo`}
+          />
         </View>
       </LinearGradient>
       <Box paddingTop="sm" paddingHorizontal="xs">

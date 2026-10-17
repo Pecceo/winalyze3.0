@@ -32,11 +32,15 @@
   },
   "register": {
     "title": "Create your account",
-    "subtitle": "Essential details to get started",
+    "subtitle": "Join WinAlyze and get started",
     "cta": "Create account",
     "haveAccount": "Already have an account?",
     "goLogin": "Sign in",
     "usernameHint": "Letters and numbers only, 3-20",
+    "accountSection": "Account details",
+    "personalSection": "Personal information",
+    "securitySection": "Security",
+    "consentSection": "Consent",
     "consentCheckbox": "Accept terms and privacy",
     "consentPrefix": "I have read and accept the",
     "consentConnector": "and the",
@@ -44,15 +48,27 @@
     "responsibleGamingCta": "Read Responsible Gaming"
   },
   "forgot": {
-    "title": "Reset your password",
-    "subtitle": "We will send you a secure link",
-    "cta": "Send link"
+    "title": "Forgot your password?",
+    "subtitle": "Enter your email and we will send you a password reset link.",
+    "cta": "Send link",
+    "infoTitle": "Check your inbox",
+    "infoBody": "If you do not see the email, check your spam folder too."
   },
   "checkEmail": {
-    "title": "Check your email",
+    "title": "Email sent",
     "signupSubtitle": "We sent a confirmation link to {{email}}",
     "resetSubtitle": "We sent a reset link to {{email}}",
-    "cta": "Back to login"
+    "cta": "Back to login",
+    "helpTitle": "Cannot find the email?",
+    "helpBody": "Check your spam folder or request a new link.",
+    "resend": "Send a new link",
+    "resending": "Sending...",
+    "resent": "New link sent. Check your email.",
+    "cooldown": "You can request a new link in {{seconds}} s",
+    "invalidRequest": "Invalid request. Return to login and try again."
+  },
+  "auth": {
+    "backToLogin": "Back to login"
   },
   "confirm": {
     "title": "Confirm email",
@@ -86,12 +102,18 @@
     "username": "Your username",
     "country": "Select nationality"
   },
+  "password": {
+    "minLength": "At least 8 characters",
+    "uppercase": "One uppercase letter",
+    "lowercase": "One lowercase letter",
+    "number": "One number"
+  },
   "birthDate": {
     "confirm": "Confirm date"
   },
   "errors": {
     "invalidEmail": "Invalid email",
-    "invalidPassword": "Password too short",
+    "invalidPassword": "Use at least 8 characters, one uppercase letter, one lowercase letter, and one number",
     "passwordMismatch": "Passwords do not match",
     "invalidUsername": "Invalid username",
     "usernameTaken": "Username already in use",
@@ -118,7 +140,10 @@
   },
   "country": {
     "search": "Search country",
-    "empty": "No results"
+    "empty": "No results",
+    "loading": "Loading countries...",
+    "loadError": "We could not load the countries. Check your connection and try again.",
+    "retry": "Try again"
   },
   "footer": {
     "terms": "By continuing you accept Terms and Privacy"

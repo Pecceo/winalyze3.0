@@ -2,7 +2,13 @@ import { createClient, processLock } from '@supabase/supabase-js';
 
 import { EnvBootstrapError, resetBootstrappedEnv } from '@/core/config/env';
 
-import { getSupabaseClient, initSupabaseClient, resetSupabaseClient, supabase } from '../client';
+import {
+  getSupabaseAuthStorageKeys,
+  getSupabaseClient,
+  initSupabaseClient,
+  resetSupabaseClient,
+  supabase,
+} from '../client';
 
 jest.mock('@supabase/supabase-js', () => ({
   createClient: jest.fn(),
@@ -77,13 +83,26 @@ describe('supabase client bootstrap', () => {
         auth: expect.objectContaining({
           autoRefreshToken: false,
           detectSessionInUrl: false,
+          flowType: 'pkce',
           lock: processLockMock,
           persistSession: true,
+          storageKey: 'sb-winalyze-auth-token',
         }),
         db: { schema: 'public' },
       }),
     );
     expect(supabase).toBe(mockClient);
+  });
+
+  test('derives the complete Supabase auth storage-key inventory', () => {
+    process.env.EXPO_PUBLIC_SUPABASE_URL = 'https://winalyze.supabase.co';
+    process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY = 'anon-key';
+
+    expect(getSupabaseAuthStorageKeys()).toEqual([
+      'sb-winalyze-auth-token',
+      'sb-winalyze-auth-token-code-verifier',
+      'sb-winalyze-auth-token-user',
+    ]);
   });
 
   test('accepts the publishable key fallback after env bootstrap', () => {

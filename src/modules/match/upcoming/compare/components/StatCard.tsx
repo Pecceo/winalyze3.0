@@ -8,6 +8,7 @@ import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 
 import { useAppTheme } from '@/core/theme';
+import { withAlpha } from '@/shared/theme/color';
 
 import type { StatCard as StatCardModel } from '../hooks/usePreMatchCompare';
 // Import helper/utilità
@@ -17,7 +18,35 @@ import { isLeftBetter } from '../utils/colorLogic';
 import { expected } from '../utils/expected';
 import { toFixed1 } from '../utils/format';
 
-type BarProps = { leftValue: number; rightValue: number; colorLogic: ColorLogic; label: string };
+type BarProps = {
+  leftValue: number | null;
+  rightValue: number | null;
+  colorLogic: ColorLogic;
+  label: string;
+};
+
+function getStatBarSegments(
+  leftValue: number | null,
+  rightValue: number | null,
+  colorLogic: ColorLogic,
+  colors: { danger: string; success: string; muted: string },
+) {
+  const hasBothValues = leftValue !== null && rightValue !== null;
+  const left = leftValue ?? 0;
+  const right = rightValue ?? 0;
+  const total = hasBothValues ? left + right : 0;
+  const leftPct = total > 0 ? (left / total) * 100 : 50;
+  const rightPct = total > 0 ? (right / total) * 100 : 50;
+  const leftBetter = hasBothValues && isLeftBetter(left, right, colorLogic);
+  const rightBetter = hasBothValues && isLeftBetter(right, left, colorLogic);
+  const leftColor = leftBetter ? colors.success : rightBetter ? colors.danger : colors.muted;
+  const rightColor = rightBetter ? colors.success : leftBetter ? colors.danger : colors.muted;
+
+  return {
+    left: { backgroundColor: leftColor, flex: leftPct },
+    right: { backgroundColor: rightColor, flex: rightPct },
+  } as const;
+}
 
 // Nome e ruolo: StatBar — barra doppia per valori home/away.
 // Quando viene usata: all'interno di StatCard per ogni sezione for/against.
@@ -50,34 +79,22 @@ function StatBar({ leftValue, rightValue, colorLogic, label }: BarProps) {
       fontSize: theme.fontSizes.md,
     },
   });
-  const total = leftValue + rightValue;
-  const leftPct = total > 0 ? (leftValue / total) * 100 : 50;
-  const rightPct = total > 0 ? (rightValue / total) * 100 : 50;
-  const leftBetter = isLeftBetter(leftValue, rightValue, colorLogic);
-  const rightBetter = isLeftBetter(rightValue, leftValue, colorLogic);
-  const leftColor = leftBetter
-    ? theme.colors.success
-    : rightBetter
-      ? theme.colors.danger
-      : theme.colors.textMuted;
-  const rightColor = rightBetter
-    ? theme.colors.success
-    : leftBetter
-      ? theme.colors.danger
-      : theme.colors.textMuted;
-  const leftSegmentStyle = { backgroundColor: leftColor, flex: leftPct } as const;
-  const rightSegmentStyle = { backgroundColor: rightColor, flex: rightPct } as const;
+  const segments = getStatBarSegments(leftValue, rightValue, colorLogic, {
+    danger: theme.colors.danger,
+    muted: theme.colors.textMuted,
+    success: theme.colors.success,
+  });
 
   return (
     <View style={styles.sectionContainer}>
       <View style={styles.barHeaderRow}>
-        <Text style={styles.valueText}>{toFixed1(leftValue)}</Text>
+        <Text style={styles.valueText}>{leftValue === null ? '—' : toFixed1(leftValue)}</Text>
         <Text style={styles.labelText}>{label}</Text>
-        <Text style={styles.valueText}>{toFixed1(rightValue)}</Text>
+        <Text style={styles.valueText}>{rightValue === null ? '—' : toFixed1(rightValue)}</Text>
       </View>
       <View style={styles.barBg}>
-        <View style={leftSegmentStyle} />
-        <View style={rightSegmentStyle} />
+        <View style={segments.left} />
+        <View style={segments.right} />
       </View>
     </View>
   );
@@ -94,13 +111,16 @@ export function StatCard({ card }: Props) {
     card: {
       backgroundColor: theme.colors.surface,
       borderRadius: theme.radius.lg,
-      elevation: 3,
+      boxShadow: [
+        {
+          blurRadius: 4,
+          color: withAlpha(theme.colors.black, 0.1),
+          offsetX: 0,
+          offsetY: 2,
+        },
+      ],
       marginBottom: theme.spacing.lg,
       padding: theme.spacing.lg,
-      shadowColor: theme.colors.black,
-      shadowOffset: { height: 2, width: 0 },
-      shadowOpacity: 0.1,
-      shadowRadius: 4,
     },
     expectedCell: { alignItems: 'center', flex: 1 },
     expectedCellLabel: {
@@ -137,7 +157,8 @@ export function StatCard({ card }: Props) {
   });
   const homeExpected = expected(card.homeFor, card.awayAgainst);
   const awayExpected = expected(card.awayFor, card.homeAgainst);
-  const matchExpected = homeExpected + awayExpected;
+  const matchExpected =
+    homeExpected === null || awayExpected === null ? null : homeExpected + awayExpected;
 
   return (
     <View style={styles.card}>
@@ -163,15 +184,21 @@ export function StatCard({ card }: Props) {
           <View style={styles.expectedRow}>
             <View style={styles.expectedCell}>
               <Text style={styles.expectedCellLabel}>{mc('labels.home', 'Casa')}</Text>
-              <Text style={styles.expectedCellValue}>{toFixed1(homeExpected)}</Text>
+              <Text style={styles.expectedCellValue}>
+                {homeExpected === null ? '—' : toFixed1(homeExpected)}
+              </Text>
             </View>
             <View style={styles.expectedCell}>
               <Text style={styles.expectedCellLabel}>{mc('labels.match', 'Partita')}</Text>
-              <Text style={styles.expectedCellValue}>{toFixed1(matchExpected)}</Text>
+              <Text style={styles.expectedCellValue}>
+                {matchExpected === null ? '—' : toFixed1(matchExpected)}
+              </Text>
             </View>
             <View style={styles.expectedCell}>
               <Text style={styles.expectedCellLabel}>{mc('labels.away', 'Trasferta')}</Text>
-              <Text style={styles.expectedCellValue}>{toFixed1(awayExpected)}</Text>
+              <Text style={styles.expectedCellValue}>
+                {awayExpected === null ? '—' : toFixed1(awayExpected)}
+              </Text>
             </View>
           </View>
         </View>

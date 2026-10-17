@@ -4,6 +4,8 @@
 // Utilizzo: eseguiti tramite script test:match-upcoming-officials.
 /* eslint-disable @typescript-eslint/no-require-imports */
 
+import { logger } from '@/core/logger/logger';
+
 import { fetchUnavailablePlayers } from '../services/fetchUnavailablePlayers';
 
 // Mock logger per silenziare output
@@ -16,8 +18,14 @@ function makeChain(result: { data: unknown; error: unknown }) {
   return {
     select: () => ({
       eq: () => ({ abortSignal: () => Promise.resolve(result) }),
+      in: () => ({ abortSignal: () => Promise.resolve(result) }),
     }),
-  } as unknown as { select: () => { eq: () => { abortSignal: () => Promise<unknown> } } };
+  } as unknown as {
+    select: () => {
+      eq: () => { abortSignal: () => Promise<unknown> };
+      in: () => { abortSignal: () => Promise<unknown> };
+    };
+  };
 }
 
 describe('Officials services', () => {
@@ -91,6 +99,29 @@ describe('Officials services', () => {
       expect(out.noOfficial).toBe(false);
       expect(out.data.length).toBe(1);
     });
+
+    it('keeps a lineup available for an upcoming fixture id', async () => {
+      const row = {
+        fixture_id: 'future-fixture',
+        team_id: 't1',
+        player_id: 'p1',
+        formation_field: '1:1',
+        captain: false,
+        player: { id: 'p1', display_name: 'A', jersey: 9, image_path: null, team_id: 't1' },
+      };
+      jest.doMock('@/core/supabase', () => ({
+        getSupabaseClient: () => ({ from: () => makeChain({ data: [row], error: null }) }),
+      }));
+      let res: unknown;
+      jest.isolateModules(() => {
+        const mod = require('../services/fetchLineupsWithPlayers');
+        res = mod.fetchLineupsWithPlayers(9001);
+      });
+
+      const out = (await (res as Promise<unknown>)) as LineupsResult;
+      expect(out).toMatchObject({ ok: true, noOfficial: false });
+      expect(out.data).toHaveLength(1);
+    });
   });
 
   describe('fetchFrequentLineups', () => {
@@ -122,13 +153,7 @@ describe('Officials services', () => {
       const row = { team_id: 't1', player_id: 'p1', formation_field: '1:1', player: { id: 'p1' } };
       jest.doMock('@/core/supabase', () => ({
         getSupabaseClient: () => ({
-          from: () => ({
-            select: () => ({
-              eq: () => ({
-                abortSignal: () => Promise.resolve({ data: [row], error: null }),
-              }),
-            }),
-          }),
+          from: () => makeChain({ data: [row], error: null }),
         }),
       }));
       let res: unknown;
@@ -140,6 +165,34 @@ describe('Officials services', () => {
       const out = res as FrequentResult;
       expect(out.home.length).toBe(1);
       expect(out.away.length).toBe(1);
+    });
+
+    it('tratta PGRST200 del fallback frequent come skip non rumoroso', async () => {
+      jest.clearAllMocks();
+      jest.doMock('@/core/supabase', () => ({
+        getSupabaseClient: () => ({
+          from: () =>
+            makeChain({
+              data: null,
+              error: {
+                code: 'PGRST200',
+                message: 'Could not find a relationship between frequent_lineups and players',
+              },
+            }),
+        }),
+      }));
+      let res: unknown;
+      jest.isolateModules(() => {
+        const mod = require('../services/fetchFrequentLineups');
+        res = mod.fetchFrequentLineups(1, 2);
+      });
+      res = await (res as Promise<unknown>);
+      expect(res).toEqual({ home: [], away: [] });
+      expect(logger.warn).not.toHaveBeenCalledWith(
+        expect.stringContaining('FrequentLineups.Fetch.Error'),
+        expect.anything(),
+      );
+      expect(logger.error).not.toHaveBeenCalled();
     });
   });
 

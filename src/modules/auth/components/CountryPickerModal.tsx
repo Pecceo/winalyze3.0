@@ -1,13 +1,14 @@
 // File: src/modules/auth/components/CountryPickerModal.tsx
 // Descrizione: Modal di selezione nazionalita per registrazione.
 
-import { Image } from 'expo-image';
 import { Check, X } from 'lucide-react-native';
-import React, { useMemo, useState } from 'react';
-import { FlatList, Modal, Pressable, TextInput, View } from 'react-native';
+import React, { memo, useCallback, useMemo, useState } from 'react';
+import { ActivityIndicator, FlatList, Modal, Pressable, TextInput, View } from 'react-native';
+import type { ListRenderItemInfo } from 'react-native';
 
 import { t, useLocale } from '@/core/i18n';
 import { Text, useAppTheme } from '@/core/theme';
+import { Image } from '@/shared/components/SafeImage';
 
 import { COPY } from '../constants/copy';
 import type { Country } from '../services/countries';
@@ -18,24 +19,90 @@ const BACKDROP_COLOR = 'rgba(0,0,0,0.6)';
 type CountryPickerModalProps = {
   visible: boolean;
   countries: Country[];
+  loading?: boolean;
+  hasError?: boolean;
   preferredCountryCode?: string | null;
   selectedId?: number | null;
+  onRetry?: () => void;
   onSelect: (country: Country) => void;
   onClose: () => void;
 };
 
+type CountryOptionProps = {
+  accentColor: string;
+  country: Country;
+  isSelected: boolean;
+  onSelect: (country: Country) => void;
+  styles: ReturnType<typeof createStyles>;
+};
+
+const countryKeyExtractor = (country: Country) => String(country.id);
+
+const CountryOption = memo(function CountryOption({
+  accentColor,
+  country,
+  isSelected,
+  onSelect,
+  styles,
+}: CountryOptionProps) {
+  const handlePress = useCallback(() => onSelect(country), [country, onSelect]);
+  const flagSource = useMemo(
+    () => (country.flagImage ? { uri: country.flagImage } : null),
+    [country.flagImage],
+  );
+
+  return (
+    <Pressable
+      onPress={handlePress}
+      testID={`auth.register.countryOption.${country.id}`}
+      style={({ pressed }) => [
+        styles.row,
+        isSelected && styles.rowSelected,
+        pressed && styles.rowPressed,
+      ]}
+    >
+      <View style={styles.flagWrap}>
+        {flagSource ? (
+          <Image source={flagSource} style={styles.flag} contentFit="cover" />
+        ) : (
+          <View style={styles.flagFallback}>
+            <Text variant="caption" style={styles.flagFallbackText}>
+              {country.name.slice(0, 1).toUpperCase()}
+            </Text>
+          </View>
+        )}
+      </View>
+      <Text variant="body" style={styles.countryName}>
+        {country.name}
+      </Text>
+      {isSelected ? <Check size={18} color={accentColor} /> : null}
+    </Pressable>
+  );
+});
+
 export function CountryPickerModal({
   visible,
   countries,
+  loading = false,
+  hasError = false,
   preferredCountryCode,
   selectedId,
+  onRetry,
   onSelect,
   onClose,
 }: CountryPickerModalProps): React.JSX.Element {
   useLocale();
   const theme = useAppTheme();
-  const styles = createStyles(theme);
-  const [query, setQuery] = useState('');
+  const styles = useMemo(() => createStyles(theme), [theme]);
+  const [queryState, setQueryState] = useState(() => ({ visible, value: '' }));
+  if (queryState.visible !== visible) {
+    setQueryState({ visible, value: '' });
+  }
+  const query = queryState.visible === visible ? queryState.value : '';
+  const handleQueryChange = useCallback(
+    (value: string) => setQueryState({ visible, value }),
+    [visible],
+  );
 
   const filtered = useMemo(() => {
     return sortCountriesForPicker(countries, {
@@ -44,6 +111,19 @@ export function CountryPickerModal({
       selectedId,
     });
   }, [countries, preferredCountryCode, query, selectedId]);
+
+  const renderCountry = useCallback(
+    ({ item }: ListRenderItemInfo<Country>) => (
+      <CountryOption
+        accentColor={theme.colors.accent}
+        country={item}
+        isSelected={item.id === selectedId}
+        onSelect={onSelect}
+        styles={styles}
+      />
+    ),
+    [onSelect, selectedId, styles, theme.colors.accent],
+  );
 
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
@@ -69,54 +149,52 @@ export function CountryPickerModal({
               placeholder={COPY.countrySearch}
               placeholderTextColor={theme.colors.textMuted}
               value={query}
-              onChangeText={setQuery}
+              onChangeText={handleQueryChange}
               autoCapitalize="none"
               testID="auth.register.countryModal.searchInput"
             />
           </View>
           <FlatList
             data={filtered}
-            keyExtractor={(item) => String(item.id)}
+            keyExtractor={countryKeyExtractor}
             contentContainerStyle={styles.list}
             keyboardShouldPersistTaps="always"
-            renderItem={({ item }) => {
-              const isSelected = item.id === selectedId;
-              return (
-                <Pressable
-                  onPress={() => onSelect(item)}
-                  testID={`auth.register.countryOption.${item.id}`}
-                  style={({ pressed }) => [
-                    styles.row,
-                    isSelected && styles.rowSelected,
-                    pressed && styles.rowPressed,
-                  ]}
-                >
-                  <View style={styles.flagWrap}>
-                    {item.flagImage ? (
-                      <Image
-                        source={{ uri: item.flagImage }}
-                        style={styles.flag}
-                        contentFit="cover"
-                      />
-                    ) : (
-                      <View style={styles.flagFallback}>
-                        <Text variant="caption" style={styles.flagFallbackText}>
-                          {item.name.slice(0, 1).toUpperCase()}
-                        </Text>
-                      </View>
-                    )}
-                  </View>
-                  <Text variant="body" style={styles.countryName}>
-                    {item.name}
-                  </Text>
-                  {isSelected ? <Check size={18} color={theme.colors.accent} /> : null}
-                </Pressable>
-              );
-            }}
+            renderItem={renderCountry}
             ListEmptyComponent={
-              <View style={styles.empty} testID="auth.register.countryModal.empty">
-                <Text variant="bodyMuted">{COPY.countryEmpty}</Text>
-              </View>
+              loading ? (
+                <View style={styles.empty} testID="auth.register.countryModal.loading">
+                  <ActivityIndicator color={theme.colors.accent} />
+                  <Text variant="bodyMuted" style={styles.stateText}>
+                    {COPY.countryLoading}
+                  </Text>
+                </View>
+              ) : hasError ? (
+                <View style={styles.empty} testID="auth.register.countryModal.error">
+                  <Text variant="bodyMuted" style={styles.stateText}>
+                    {COPY.countryLoadError}
+                  </Text>
+                  {onRetry ? (
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={COPY.countryRetry}
+                      onPress={onRetry}
+                      style={({ pressed }) => [
+                        styles.retryButton,
+                        pressed && styles.retryButtonPressed,
+                      ]}
+                      testID="auth.register.countryModal.retry"
+                    >
+                      <Text variant="label" style={styles.retryText}>
+                        {COPY.countryRetry}
+                      </Text>
+                    </Pressable>
+                  ) : null}
+                </View>
+              ) : (
+                <View style={styles.empty} testID="auth.register.countryModal.empty">
+                  <Text variant="bodyMuted">{COPY.countryEmpty}</Text>
+                </View>
+              )
             }
           />
         </View>
@@ -145,6 +223,7 @@ const createStyles = (theme: ReturnType<typeof useAppTheme>) =>
     },
     empty: {
       alignItems: 'center',
+      gap: theme.spacing.md,
       paddingVertical: theme.spacing.lg,
     },
     flag: {
@@ -200,6 +279,19 @@ const createStyles = (theme: ReturnType<typeof useAppTheme>) =>
     rowSelected: {
       backgroundColor: theme.colors.accentSoft,
     },
+    retryButton: {
+      borderColor: theme.colors.accent,
+      borderRadius: theme.radius.md,
+      borderWidth: 1,
+      paddingHorizontal: theme.spacing.lg,
+      paddingVertical: theme.spacing.sm,
+    },
+    retryButtonPressed: {
+      backgroundColor: theme.colors.accentSoft,
+    },
+    retryText: {
+      color: theme.colors.accent,
+    },
     searchInput: {
       backgroundColor: theme.colors.surfaceAlt,
       borderColor: theme.colors.border,
@@ -219,5 +311,8 @@ const createStyles = (theme: ReturnType<typeof useAppTheme>) =>
       borderTopRightRadius: theme.radius.lg,
       maxHeight: '86%',
       paddingBottom: theme.spacing.xl,
+    },
+    stateText: {
+      textAlign: 'center',
     },
   }) as const;

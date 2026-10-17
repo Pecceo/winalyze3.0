@@ -18,27 +18,32 @@ import { useQuotesSelectionSanitizers } from './useQuotesScreenEffects';
 
 type UseQuotesScreenDataOptions = {
   leagueId: string;
+  seasonId?: string | number | null | undefined;
   sanitizeSelections: (payload: {
     availableMarketIds?: string[];
     availableMatchIds?: string[];
   }) => void;
   state: Pick<QuotesState, 'category' | 'market' | 'match'>;
+  enabled?: boolean;
 };
 
 export function useQuotesScreenData({
   leagueId,
+  seasonId,
   sanitizeSelections,
   state,
+  enabled = true,
 }: UseQuotesScreenDataOptions) {
   const matchesQ = useQuery<Fixture[]>({
-    queryFn: () => getUpcomingMatchesForNextRound(leagueId),
-    queryKey: queryKeys.matches.byLeague(leagueId),
+    enabled,
+    queryFn: () => getUpcomingMatchesForNextRound(leagueId, { seasonId }),
+    queryKey: queryKeys.matches.byLeague(leagueId, seasonId),
   });
 
   const fixtureId = state.match?.id ?? '';
   const category = state.category;
   const marketsQ = useQuery<Market[]>({
-    enabled: Boolean(fixtureId && category),
+    enabled: enabled && Boolean(fixtureId && category),
     queryFn: () => getMarketsForFixtureByCategory(fixtureId, category!),
     queryKey:
       fixtureId && category
@@ -48,7 +53,7 @@ export function useQuotesScreenData({
 
   const marketId = state.market?.id ?? '';
   const oddsQ = useQuery<OddsRow[]>({
-    enabled: Boolean(fixtureId && marketId),
+    enabled: enabled && Boolean(fixtureId && marketId),
     queryFn: () => getOddsForFixtureMarket(fixtureId, marketId),
     queryKey:
       fixtureId && marketId ? queryKeys.odds.byFixtureMarket(fixtureId, marketId) : ['noop-odds'],

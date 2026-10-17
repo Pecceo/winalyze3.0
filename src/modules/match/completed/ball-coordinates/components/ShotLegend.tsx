@@ -1,72 +1,58 @@
 // File: src/modules/match/completed/ball-coordinates/components/ShotLegend.tsx
-// Descrizione: Legenda dei colori associati all'esito dei tiri (goal, parata, fuori, ecc.).
-// Responsabilità: Mostrare palette e label i18n degli esiti possibili.
-// Utilizzo: Componente presentazionale usato da MatchBallCoordinatesTabScreen.
+// Descrizione: Legenda esiti tiro (5 colori) + nota sulla dimensione = xG.
+// Utilizzo: Tab Ball Coordinates.
 
-// Import librerie di base
 import React, { useMemo } from 'react';
-import { Text, View } from 'react-native';
+import { Text, View, type ViewStyle } from 'react-native';
 
 import { useAppTheme } from '@/core/theme';
 
-// Import componenti/moduli interni
 import { bc } from '../i18n/register';
-import { getShotOutcomeColors, type ShotOutcomeColors } from '../utils/shots';
+import { getOutcomeColor, isHollowOutcome, type ShotOutcome } from '../utils/shots';
 
-// Nome e ruolo: ShotLegend — legenda di supporto alla lettura dei marker.
-// Quando viene usata: sotto al navigatore dei tiri.
-// Note tecniche: keys e label i18n mantenute in utils/ui.
+const OUTCOMES: Array<{ key: ShotOutcome; labelKey: string }> = [
+  { key: 'goal', labelKey: 'outcome.goal' },
+  { key: 'save', labelKey: 'outcome.save' },
+  { key: 'miss', labelKey: 'outcome.miss' },
+  { key: 'block', labelKey: 'outcome.block' },
+  { key: 'post', labelKey: 'outcome.post' },
+];
+
 export function ShotLegend() {
   const theme = useAppTheme();
-  const outcomeColors = useMemo(() => getShotOutcomeColors(theme), [theme]);
   const styles = useMemo(
     () =>
       ({
         container: {
-          backgroundColor: theme.colors.transparent,
-          borderColor: theme.colors.border,
-          borderRadius: theme.radius.sm,
-          borderWidth: 1,
           flexDirection: 'row',
           flexWrap: 'wrap',
-          gap: theme.spacing.sm,
-          padding: theme.spacing.sm,
+          gap: theme.spacing.md,
+          paddingHorizontal: theme.spacing.xs,
         },
-        dot: {
-          borderRadius: theme.radius.pill,
-          height: 8,
-          marginRight: theme.spacing.xs,
-          width: 8,
-        },
-        row: {
-          alignItems: 'center',
-          flexDirection: 'row',
-        },
-        text: {
-          color: theme.colors.textMuted,
-          fontFamily: theme.textVariants.body.fontFamily,
-          fontSize: Math.max(theme.fontSizes.xs, 11),
-        },
+        dot: { borderRadius: 6, height: 11, width: 11 },
+        hint: { color: theme.colors.textMuted, fontSize: theme.fontSizes.xs },
+        row: { alignItems: 'center', flexDirection: 'row', gap: theme.spacing.xs },
+        text: { color: theme.colors.textSecondary, fontSize: theme.fontSizes.xs },
       }) as const,
     [theme],
   );
-  const rows: Array<{ key: keyof ShotOutcomeColors; labelKey: string }> = [
-    { key: 'goal', labelKey: 'outcome.goal' },
-    { key: 'save', labelKey: 'outcome.save' },
-    { key: 'miss', labelKey: 'outcome.miss' },
-    { key: 'block', labelKey: 'outcome.block' },
-    { key: 'post', labelKey: 'outcome.post' },
-  ];
+
   return (
     <View style={styles.container}>
-      {rows.map((r) => (
-        <View key={r.key} style={styles.row}>
-          <View style={[styles.dot, { backgroundColor: outcomeColors[r.key] }]} />
-          <Text allowFontScaling maxFontSizeMultiplier={2} style={styles.text}>
-            {bc(r.labelKey)}
-          </Text>
-        </View>
-      ))}
+      {OUTCOMES.map((item) => {
+        const color = getOutcomeColor(item.key, theme);
+        const hollow = isHollowOutcome(item.key);
+        const dotStyle: ViewStyle = hollow
+          ? { backgroundColor: theme.colors.transparent, borderColor: color, borderWidth: 2 }
+          : { backgroundColor: color };
+        return (
+          <View key={item.key} style={styles.row}>
+            <View style={[styles.dot, dotStyle]} />
+            <Text style={styles.text}>{bc(item.labelKey)}</Text>
+          </View>
+        );
+      })}
+      <Text style={styles.hint}>{bc('legend.xgSize', '◦ grande = xG alto')}</Text>
     </View>
   );
 }

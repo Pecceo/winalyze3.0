@@ -30,6 +30,7 @@
     "tackles": "Tacles",
     "total_goals": "Buts",
     "total_assists": "Passes décisives",
+    "goal_assist_total": "G+A",
     "rating_avg": "Note",
     "minutes_played_avg": "Minutes",
     "shots_total_avg": "Tirs totaux",

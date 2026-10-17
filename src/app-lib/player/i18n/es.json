@@ -7,8 +7,13 @@
   "header": {
     "back": "Atrás",
     "home": "Inicio",
-    "competitionAll": "Todas las competiciones",
-    "selectCompetition": "Seleccionar competición"
+    "competitionAll": "Temporada",
+    "competitionAllShort": "Temporada",
+    "competition": "Competición",
+    "selectCompetition": "Seleccionar competición",
+    "season": "Temporada",
+    "age": "{{count}} años",
+    "contract": "Contrato"
   },
   "layout": {
     "loadPlayerError": "Se produjo un error al cargar el jugador",

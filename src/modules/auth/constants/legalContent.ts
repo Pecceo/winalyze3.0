@@ -229,7 +229,7 @@ export const AUTH_LEGAL_CONTENT = {
               [{ text: 'dati inviati volontariamente tramite email o contatti;' }],
               [
                 {
-                  text: 'dati account necessari al funzionamento dell’app, come UID, display name, email, provider di autenticazione, data di creazione account e ultimo accesso;',
+                  text: 'dati account necessari al funzionamento dell’app, come UID, username o display name, email, data di nascita, Paese o nazionalità indicata, provider di autenticazione, data di creazione account e ultimo accesso;',
                 },
               ],
               [
@@ -238,6 +238,11 @@ export const AUTH_LEGAL_CONTENT = {
                 },
               ],
               [{ text: 'eventuali dati di supporto, privacy o cancellazione account.' }],
+              [
+                {
+                  text: 'dati diagnostici tecnici trasmessi a Sentry in caso di errori o arresti anomali, come messaggi e tracce di errore, versione dell’app, sistema operativo, modello e stato tecnico del dispositivo;',
+                },
+              ],
             ],
           },
           {
@@ -311,8 +316,7 @@ export const AUTH_LEGAL_CONTENT = {
             type: 'list',
             items: [
               [{ text: 'Supabase, per autenticazione, database e infrastruttura applicativa;' }],
-              [{ text: 'Sentry, se e quando attivato, per monitoraggio errori e stabilità;' }],
-              [{ text: 'PostHog, se e quando attivato, per analytics di prodotto;' }],
+              [{ text: 'Sentry, per monitoraggio degli errori e della stabilità tecnica;' }],
               [
                 {
                   text: 'IONOS, o altro provider scelto, per dominio, email e hosting delle pagine informative.',
@@ -340,7 +344,7 @@ export const AUTH_LEGAL_CONTENT = {
               ],
               [
                 {
-                  text: 'dati analytics o crash reporting: fino a 12 mesi, ove tali strumenti siano attivi;',
+                  text: 'dati di crash reporting e diagnostica tecnica: fino a 12 mesi;',
                 },
               ],
               [

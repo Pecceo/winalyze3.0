@@ -1,0 +1,4 @@
+interface:
+  display_name: 'CI Verification Repair'
+  short_description: 'Repair verification harness drift and false greens'
+  default_prompt: 'Use $ci-verification to diagnose and repair a WinAlyze verification-harness mismatch without weakening the gate.'

@@ -82,15 +82,57 @@ describe('usePositionRatings', () => {
         },
       }),
     ).toEqual({
-      key: '3:1:5',
+      key: '3:5:5',
       row: 3,
-      col: 1,
+      col: 5,
       colCount: 5,
       rowCount: 4,
     });
   });
 
-  it('does not mirror away rows with only two tactical slots', () => {
+  it('mirrors home rows into the neutral player-field perspective', () => {
+    expect(
+      normalizeLineupPosition({
+        formation_field: '2:4',
+        team_id: 10,
+        type_id: 11,
+        fixture: {
+          home_team_id: 10,
+          away_team_id: 20,
+          lineups_home: '4231',
+          lineups_away: '4231',
+        },
+      }),
+    ).toEqual({
+      key: '2:1:4',
+      row: 2,
+      col: 1,
+      colCount: 4,
+      rowCount: 5,
+    });
+
+    expect(
+      normalizeLineupPosition({
+        formation_field: '2:1',
+        team_id: 20,
+        type_id: 11,
+        fixture: {
+          home_team_id: 10,
+          away_team_id: 20,
+          lineups_home: '4231',
+          lineups_away: '4231',
+        },
+      }),
+    ).toEqual({
+      key: '2:1:4',
+      row: 2,
+      col: 1,
+      colCount: 4,
+      rowCount: 5,
+    });
+  });
+
+  it('keeps two-slot rows neutral', () => {
     expect(
       normalizeLineupPosition({
         formation_field: '4:1',
@@ -117,11 +159,11 @@ describe('usePositionRatings', () => {
     expect(getTacticalRowAnchor(3, 4)).toBeLessThan(0.5);
   });
 
-  it('merges mirrored home and away slots into one tactical bucket', async () => {
+  it('merges home and away provider slots into one tactical bucket', async () => {
     mockedGetLineups.mockResolvedValue([
       {
         fixture_id: 'home-1',
-        formation_field: '2:1',
+        formation_field: '2:4',
         team_id: 1087,
         type_id: 11,
         fixture: {
@@ -141,7 +183,7 @@ describe('usePositionRatings', () => {
       },
       {
         fixture_id: 'away-1',
-        formation_field: '2:4',
+        formation_field: '2:1',
         team_id: 1087,
         type_id: 11,
         fixture: {
@@ -187,6 +229,61 @@ describe('usePositionRatings', () => {
       'away-1',
       'home-1',
     ]);
+    await waitFor(() => expect(queryClient.isFetching()).toBe(0));
+    unmount();
+    queryClient.clear();
+  });
+
+  it('derives position ratings only from canonical-final lineups supplied by Synopsis', async () => {
+    mockedGetLineups.mockResolvedValue([
+      {
+        fixture_id: 'final-aet',
+        formation_field: '2:1',
+        team_id: 1087,
+        type_id: 11,
+        fixture: {
+          id: 201,
+          date: '2025-02-01T19:45:00.000Z',
+          status: 'AET',
+          home_team_id: 1087,
+          away_team_id: 340,
+          lineups_home: '433',
+          lineups_away: '352',
+        },
+      },
+      {
+        fixture_id: 'final-pen',
+        formation_field: '2:1',
+        team_id: 1087,
+        type_id: 11,
+        fixture: {
+          id: 202,
+          date: '2025-02-08T19:45:00.000Z',
+          status: 'PEN',
+          home_team_id: 1087,
+          away_team_id: 340,
+          lineups_home: '433',
+          lineups_away: '352',
+        },
+      },
+    ]);
+    mockedGetMatchRatings.mockResolvedValue([
+      { fixture_id: 'final-aet', rating: 6.5 },
+      { fixture_id: 'final-pen', rating: 7.5 },
+    ]);
+
+    const { queryClient, wrapper } = createHookHarness();
+    const { result, unmount } = renderHook(() => usePositionRatings('361906'), {
+      wrapper,
+    });
+
+    await waitFor(() => expect(result.current.data).toHaveLength(1));
+    expect(mockedGetMatchRatings).toHaveBeenCalledWith(
+      '361906',
+      ['final-aet', 'final-pen'],
+      expect.anything(),
+    );
+    expect(result.current.data[0]).toMatchObject({ matchesPlayed: 2, averageRating: 7 });
     await waitFor(() => expect(queryClient.isFetching()).toBe(0));
     unmount();
     queryClient.clear();

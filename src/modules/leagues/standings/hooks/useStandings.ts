@@ -15,8 +15,11 @@ import { getCommonAnalyticsContext } from '@/src/core/analytics/context';
 import { getStandingsByLeague, type GetStandingsByLeagueParams } from '../services/queries';
 import { standingsKeys } from '../services/queryKeys';
 import type { Standing } from '../services/schemas';
+import { normalizeDefaultStandings } from '../utils/normalizeStandings';
+import { resolveStandingPosition } from '../utils/position';
 
 export type SortColumn =
+  | 'position'
   | 'points'
   | 'played'
   | 'won'
@@ -43,17 +46,21 @@ export interface UseStandings {
 
 const SCOPE = 'leagues.standings';
 
-export function useStandings(leagueId: string): UseStandings {
-  const [sortColumn, setSortColumn] = useState<SortColumn>('points');
-  const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
+export function useStandings(leagueId: string, seasonId?: string | number | null): UseStandings {
+  const [sortColumn, setSortColumn] = useState<SortColumn>('position');
+  const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
   const [viewMode, setViewMode] = useState<ViewMode>('compact');
 
   const common = getCommonAnalyticsContext();
 
   const q = useQuery<Standing[], Error>({
-    queryKey: standingsKeys.league(leagueId),
+    queryKey: standingsKeys.league(leagueId, seasonId),
     queryFn: async ({ signal }: { signal?: AbortSignal }) =>
-      getStandingsByLeague({ leagueId, signal } as GetStandingsByLeagueParams),
+      getStandingsByLeague({
+        leagueId,
+        ...(seasonId !== undefined ? { seasonId } : {}),
+        signal,
+      } as GetStandingsByLeagueParams),
     enabled: !!leagueId,
     staleTime: 20 * 60 * 1000,
     gcTime: 60 * 60 * 1000,
@@ -62,8 +69,19 @@ export function useStandings(leagueId: string): UseStandings {
   });
 
   const data = useMemo(() => {
-    const items = q.data ?? [];
+    const items = normalizeDefaultStandings(q.data ?? []);
     const list = [...items].sort((a, b) => {
+      if (sortColumn === 'position') {
+        const av = resolveStandingPosition(a, Number.MAX_SAFE_INTEGER - 1);
+        const bv = resolveStandingPosition(b, Number.MAX_SAFE_INTEGER - 1);
+        if (av === bv) {
+          const an = a.team?.name ?? '';
+          const bn = b.team?.name ?? '';
+          return an.localeCompare(bn);
+        }
+        return sortDirection === 'asc' ? av - bv : bv - av;
+      }
+
       if (sortColumn === 'goalDifference') {
         const av = Number(a.goalDifference) || 0;
         const bv = Number(b.goalDifference) || 0;
@@ -94,7 +112,7 @@ export function useStandings(leagueId: string): UseStandings {
         setSortDirection(next);
       } else {
         setSortColumn(col);
-        setSortDirection(col === 'goals_against' ? 'asc' : 'desc');
+        setSortDirection(col === 'position' || col === 'goals_against' ? 'asc' : 'desc');
       }
       // EX-S07: debounce evento di sorting per evitare spam analytics su rapidi toggle
       queueLatestSortEvent.current = {
@@ -149,7 +167,7 @@ export function useStandings(leagueId: string): UseStandings {
     error:
       q.error && (q.error as Error)?.name === 'AbortError'
         ? null
-        : (q.error as Error)?.message ?? null,
+        : ((q.error as Error)?.message ?? null),
     rawError: (q.error as Error) ?? null,
     sortColumn,
     sortDirection,

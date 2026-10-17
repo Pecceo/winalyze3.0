@@ -14,6 +14,22 @@
   "header": {
     "season": "Season",
     "start": "Start",
-    "end": "End"
+    "end": "End",
+    "back": "Back",
+    "home": "Home",
+    "selectSeason": "Select season",
+    "matchday": "Matchday {{current}} of {{total}}",
+    "seasonEnded": "Season finished",
+    "matches": "{{played}}/{{total}} matches",
+    "endsOn": "ends {{date}}",
+    "leader": "Leader",
+    "topScorer": "Top scorer",
+    "points": "pts",
+    "goals": "goals",
+    "goalsPerMatch": "goals/match",
+    "teams": "teams",
+    "typeDomestic": "League",
+    "typeCup": "Cup",
+    "typePlayoffs": "Play-offs"
   }
 }

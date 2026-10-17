@@ -1,6 +1,7 @@
 // File: src/modules/homepage/account/components/BiometricAccessCard.tsx
 // Descrizione: Toggle biometrico per la tab Account.
 
+import { Fingerprint } from 'lucide-react-native';
 import React, { useMemo } from 'react';
 import { View } from 'react-native';
 import type { TextStyle, ViewStyle } from 'react-native';
@@ -9,6 +10,7 @@ import { Surface, Switch } from 'react-native-paper';
 import { Text, useAppTheme } from '@/core/theme';
 
 import { COPY } from '../constants';
+import { withAlpha } from '../utils/color';
 
 type Props = {
   available: boolean;
@@ -19,10 +21,14 @@ type Props = {
 
 export function BiometricAccessCard({ available, enabled, loading = false, onChange }: Props) {
   const theme = useAppTheme();
+  const iconSize = Math.round(theme.fontSizes.md);
 
   const styles = useMemo(() => {
     const next: {
       container: ViewStyle;
+      iconChip: ViewStyle;
+      infoCol: ViewStyle;
+      left: ViewStyle;
       row: ViewStyle;
       subtitle: TextStyle;
       title: TextStyle;
@@ -34,6 +40,22 @@ export function BiometricAccessCard({ available, enabled, loading = false, onCha
         marginTop: theme.spacing.xl,
         padding: theme.spacing.xl,
       },
+      iconChip: {
+        alignItems: 'center',
+        backgroundColor: withAlpha(theme.colors.accent, 0.16),
+        borderRadius: theme.radius.md,
+        height: theme.spacing['3xl'],
+        justifyContent: 'center',
+        width: theme.spacing['3xl'],
+      },
+      infoCol: { flex: 1, minWidth: 0 },
+      left: {
+        alignItems: 'center',
+        flex: 1,
+        flexDirection: 'row',
+        gap: theme.spacing.md,
+        marginRight: theme.spacing.md,
+      },
       row: {
         alignItems: 'center',
         flexDirection: 'row',
@@ -42,7 +64,6 @@ export function BiometricAccessCard({ available, enabled, loading = false, onCha
       subtitle: {
         color: theme.colors.textMuted,
         marginTop: theme.spacing.xs,
-        maxWidth: '88%',
       },
       title: {
         color: theme.colors.textPrimary,
@@ -61,13 +82,18 @@ export function BiometricAccessCard({ available, enabled, loading = false, onCha
   return (
     <Surface style={styles.container} elevation={1}>
       <View style={styles.row}>
-        <View>
-          <Text variant="label" style={styles.title}>
-            {COPY.biometricTitle}
-          </Text>
-          <Text variant="caption" style={styles.subtitle}>
-            {subtitle}
-          </Text>
+        <View style={styles.left}>
+          <View style={styles.iconChip}>
+            <Fingerprint size={iconSize} color={theme.colors.accent} />
+          </View>
+          <View style={styles.infoCol}>
+            <Text variant="label" style={styles.title}>
+              {COPY.biometricTitle}
+            </Text>
+            <Text variant="caption" style={styles.subtitle}>
+              {subtitle}
+            </Text>
+          </View>
         </View>
         <Switch
           value={available && enabled}

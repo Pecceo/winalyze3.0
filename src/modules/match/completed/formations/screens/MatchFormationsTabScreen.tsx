@@ -30,6 +30,87 @@ import { usePlayerMatchStats } from '../hooks/usePlayerMatchStats';
 import { registerMatchFormationsI18n, mf } from '../i18n/register';
 import type { TPlayerMatchStatsRow } from '../services/schemas';
 
+function getArrayCount(value: unknown): number {
+  return Array.isArray(value) ? value.length : 0;
+}
+
+function getFirstPlayerStat(value: unknown): TPlayerMatchStatsRow | null {
+  return Array.isArray(value) ? ((value[0] as TPlayerMatchStatsRow | undefined) ?? null) : null;
+}
+
+function getMatchFormationsPerfStatus({
+  enabled,
+  hasError,
+  playersCount,
+  substitutionsCount,
+}: {
+  enabled: boolean;
+  hasError: boolean;
+  playersCount: number;
+  substitutionsCount: number;
+}): MatchPerfStatus {
+  if (!enabled) return 'disabled';
+  if (hasError) return 'error';
+  return playersCount + substitutionsCount > 0 ? 'success' : 'empty';
+}
+
+function MatchSubstitutionsPanel({
+  awayLogo,
+  homeLogo,
+  subs,
+  subsCardStyle,
+  subsListStyle,
+}: {
+  awayLogo?: string;
+  homeLogo?: string;
+  subs: ReturnType<typeof useMatchSubstitutions>;
+  subsCardStyle: RN.StyleProp<RN.ViewStyle>;
+  subsListStyle: RN.StyleProp<RN.ViewStyle>;
+}) {
+  let content: React.ReactNode;
+  if (subs.isLoading) {
+    content = (
+      <RN.View testID="match.formations.substitutions.loading">
+        <LoadingState label={mf('subs.loading', 'Caricamento sostituzioni...')} />
+      </RN.View>
+    );
+  } else if (subs.isError) {
+    content = (
+      <AppErrorState
+        title={mf('subs.error.generic', 'Errore nel caricamento sostituzioni')}
+        testID="match.formations.substitutions.error"
+      />
+    );
+  } else if (subs.isEmpty) {
+    content = (
+      <AppEmptyState
+        title={mf('subs.empty', 'Nessuna sostituzione disponibile')}
+        testID="match.formations.substitutions.empty"
+      />
+    );
+  } else {
+    content = (
+      <RN.View>
+        <SubstitutionsFilter
+          value={subs.filter}
+          onChange={subs.setFilter}
+          homeLogo={homeLogo}
+          awayLogo={awayLogo}
+          showAll={false}
+        />
+        <RN.View style={subsListStyle}>
+          <SubstitutionsList
+            items={subs.filtered}
+            coachName={subs.filter === 'away' ? subs.coachAway : subs.coachHome}
+          />
+        </RN.View>
+      </RN.View>
+    );
+  }
+
+  return <RN.View style={subsCardStyle}>{content}</RN.View>;
+}
+
 export function MatchFormationsTabScreen({
   fixtureId,
   home,
@@ -49,7 +130,11 @@ export function MatchFormationsTabScreen({
   const styles = useMemo(
     () =>
       ({
-        container: { flexGrow: 1, paddingHorizontal: theme.spacing.sm },
+        container: {
+          flexGrow: 1,
+          paddingHorizontal: theme.spacing.sm,
+          paddingTop: theme.spacing.md,
+        },
         fieldLogo: {
           alignItems: 'center',
           position: 'absolute',
@@ -95,6 +180,7 @@ export function MatchFormationsTabScreen({
     fixtureId,
     homeTeamId: home.id,
     awayTeamId: away.id,
+    playerStats: formations.stats,
   });
 
   const onPressPlayer = (id: string | number) => {
@@ -120,39 +206,13 @@ export function MatchFormationsTabScreen({
     selected?.id ? { fixtureId, playerId: selected.id } : undefined,
   );
 
-  const modalStats = useMemo(() => {
-    const first: TPlayerMatchStatsRow | null = Array.isArray(playerStatsQ.data)
-      ? (playerStatsQ.data[0] ?? null)
-      : null;
-    const row = first;
-    if (!row) return null;
-    return {
-      minutes_played: row.minutes_played,
-      rating: row.rating,
-      goals: row.goals,
-      assist: row.assist,
-      shots_total: row.shots_total,
-      shots_on_target: row.shots_on_target,
-      key_passes: row.key_passes,
-      tackles: row.tackles,
-      interceptions: row.interceptions,
-      saves: row.saves,
-      passes: row.passes,
-      accurate_passes: row.accurate_passes,
-      accurate_passes_percentage: row.accurate_passes_percentage,
-    } as const;
-  }, [playerStatsQ.data]);
-
-  const lineupsRowsCount = Array.isArray(formations.lineups) ? formations.lineups.length : 0;
-  const statisticsRowsCount = Array.isArray(formations.stats) ? formations.stats.length : 0;
-  const homePlayersCount = Array.isArray(formations.playersHome)
-    ? formations.playersHome.length
-    : 0;
-  const awayPlayersCount = Array.isArray(formations.playersAway)
-    ? formations.playersAway.length
-    : 0;
-  const substitutionsCount = Array.isArray(subs.all) ? subs.all.length : 0;
-  const visibleSubstitutionsCount = Array.isArray(subs.filtered) ? subs.filtered.length : 0;
+  const modalStats = useMemo(() => getFirstPlayerStat(playerStatsQ.data), [playerStatsQ.data]);
+  const lineupsRowsCount = getArrayCount(formations.lineups);
+  const statisticsRowsCount = getArrayCount(formations.stats);
+  const homePlayersCount = getArrayCount(formations.playersHome);
+  const awayPlayersCount = getArrayCount(formations.playersAway);
+  const substitutionsCount = getArrayCount(subs.all);
+  const visibleSubstitutionsCount = getArrayCount(subs.filtered);
 
   const perfMetrics = useMemo(
     () => ({
@@ -177,13 +237,12 @@ export function MatchFormationsTabScreen({
       visibleSubstitutionsCount,
     ],
   );
-  const perfStatus: MatchPerfStatus = !enabled
-    ? 'disabled'
-    : formations.isError
-      ? 'error'
-      : homePlayersCount + awayPlayersCount + substitutionsCount > 0
-        ? 'success'
-        : 'empty';
+  const perfStatus = getMatchFormationsPerfStatus({
+    enabled,
+    hasError: formations.isError,
+    playersCount: homePlayersCount + awayPlayersCount,
+    substitutionsCount,
+  });
   useMatchPerfOpen({
     analyticsEvent: 'Match.Completed.Formations.Perf.Open',
     loading: enabled ? formations.isLoading || subs.isLoading : false,
@@ -250,7 +309,7 @@ export function MatchFormationsTabScreen({
               <PlayersGrid
                 players={formations.playersAway}
                 team="away"
-                mirror
+                invertRows
                 {...(formations.mvpPlayerId ? { mvpId: formations.mvpPlayerId } : {})}
                 onPress={onPressPlayer}
               />
@@ -258,40 +317,13 @@ export function MatchFormationsTabScreen({
           </RN.View>
         </FormationField>
 
-        {/* Substitutions */}
-        <RN.View style={styles.subsCard}>
-          {subs.isLoading ? (
-            <RN.View testID="match.formations.substitutions.loading">
-              <LoadingState label={mf('subs.loading', 'Caricamento sostituzioni...')} />
-            </RN.View>
-          ) : subs.isError ? (
-            <AppErrorState
-              title={mf('subs.error.generic', 'Errore nel caricamento sostituzioni')}
-              testID="match.formations.substitutions.error"
-            />
-          ) : subs.isEmpty ? (
-            <AppEmptyState
-              title={mf('subs.empty', 'Nessuna sostituzione disponibile')}
-              testID="match.formations.substitutions.empty"
-            />
-          ) : (
-            <RN.View>
-              <SubstitutionsFilter
-                value={subs.filter}
-                onChange={subs.setFilter}
-                homeLogo={home.logo}
-                awayLogo={away.logo}
-                showAll={false}
-              />
-              <RN.View style={styles.subsList}>
-                <SubstitutionsList
-                  items={subs.filtered}
-                  coachName={subs.filter === 'away' ? subs.coachAway : subs.coachHome}
-                />
-              </RN.View>
-            </RN.View>
-          )}
-        </RN.View>
+        <MatchSubstitutionsPanel
+          awayLogo={away.logo}
+          homeLogo={home.logo}
+          subs={subs}
+          subsCardStyle={styles.subsCard}
+          subsListStyle={styles.subsList}
+        />
 
         <PlayerStatsModal
           visible={Boolean(selected?.id)}

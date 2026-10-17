@@ -1,19 +1,29 @@
 // File: src/modules/match/upcoming/officials/components/OfficialFormationsCard.tsx
-// Descrizione: Card presentazionale delle formazioni con layout coerente al modulo completed formations.
+// Descrizione: Lavagna formazioni pre-partita, graficamente coerente con il modulo completed formations
+//   (campo a fasce d'erba + linee, PlayerDot con foto/numero/capitano identici).
+// Responsabilità: Componente presentazionale interattivo (nessuna logica dati).
 
-import { Image } from 'expo-image';
 import React, { useMemo } from 'react';
-import { Pressable, Text, View, useWindowDimensions } from 'react-native';
-import type { ViewStyle } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
+import type { ImageStyle } from 'react-native';
 
 import { useAppTheme } from '@/core/theme';
+import { Image } from '@/shared/components/SafeImage';
 import { formatPlayerName } from '@/shared/utils/format';
 
 import { of } from '../i18n/register';
 import type { PlayerView } from '../types';
 
+// Verdi del manto erboso (fasce alternate), identici a completed/formations/FormationField.
+const PITCH_DARK = '#0b2c1e';
+const PITCH_STRIPE = '#0f3b28';
+const BANDS = 8;
+
+type MarkSet = Set<string> | undefined;
+
 type Props = {
-  isOfficialLineup: boolean;
+  isOfficialLineup?: boolean;
+  title?: string;
   homePlayers: PlayerView[];
   awayPlayers: PlayerView[];
   homeFormation: string;
@@ -21,20 +31,14 @@ type Props = {
   homeTeamLogo?: string | null;
   awayTeamLogo?: string | null;
   onPlayerPress: (playerId: string | number) => void;
-};
-
-const FIELD_LAYOUT = {
-  centerCircle: 60,
-  penaltyHeight: 80,
-  smallBoxHeight: 40,
-  penaltyWidth: '70%' as const,
-  penaltyOffset: '15%' as const,
-  smallBoxWidth: '40%' as const,
-  smallBoxOffset: '30%' as const,
+  homeUnavailableIds?: MarkSet;
+  awayUnavailableIds?: MarkSet;
+  homeReplacedIds?: MarkSet;
+  awayReplacedIds?: MarkSet;
 };
 
 export function OfficialFormationsCard({
-  isOfficialLineup,
+  title,
   homePlayers,
   awayPlayers,
   homeFormation,
@@ -42,69 +46,83 @@ export function OfficialFormationsCard({
   homeTeamLogo,
   awayTeamLogo,
   onPlayerPress,
+  homeUnavailableIds,
+  awayUnavailableIds,
+  homeReplacedIds,
+  awayReplacedIds,
 }: Props) {
   const theme = useAppTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
-  const { width: windowWidth } = useWindowDimensions();
-  const fieldWidth = Math.max(240, Math.min(windowWidth - theme.spacing.lg * 2, 520));
-
-  const title = isOfficialLineup
-    ? of('officialTitle', 'Formazioni confermate')
-    : of('frequentTitle', 'Formazioni possibili');
 
   return (
     <View style={styles.container}>
-      <View style={styles.titleWrap}>
-        <Text style={styles.title}>{title}</Text>
-        <Text style={styles.invisibleText}>{title}</Text>
-      </View>
+      {title ? <Text style={styles.title}>{title}</Text> : null}
+      <View style={styles.field}>
+        <View pointerEvents="none" style={styles.turf}>
+          {Array.from({ length: BANDS }).map((_, index) => (
+            <View
+              key={`band-${index}`}
+              style={[
+                styles.band,
+                {
+                  top: `${(index * 100) / BANDS}%`,
+                  backgroundColor: index % 2 === 0 ? PITCH_DARK : PITCH_STRIPE,
+                },
+              ]}
+            />
+          ))}
+        </View>
 
-      <View style={styles.body}>
-        <View style={[styles.field, { width: fieldWidth }]}>
-          <FieldMarkings />
-          {homeTeamLogo || homeFormation ? (
-            <View pointerEvents="none" style={[styles.fieldLogo, styles.fieldLogoHome]}>
-              <View style={styles.logoWrap}>
-                {homeTeamLogo ? (
-                  <Image source={{ uri: homeTeamLogo }} style={styles.logo} contentFit="contain" />
-                ) : null}
-                {homeFormation ? (
-                  <Text style={styles.logoModule}>{`(${homeFormation})`}</Text>
-                ) : null}
-              </View>
+        <View pointerEvents="none" style={styles.markings}>
+          <View style={styles.penalty} />
+          <View style={styles.goalArea} />
+          <View style={styles.midline} />
+          <View style={styles.penaltyBottom} />
+          <View style={styles.goalAreaBottom} />
+          <View style={styles.centerCircle} />
+        </View>
+
+        {homeTeamLogo || homeFormation ? (
+          <View pointerEvents="none" style={[styles.fieldLogo, styles.fieldLogoHome]}>
+            <View style={styles.logoWrap}>
+              {homeTeamLogo ? (
+                <Image source={{ uri: homeTeamLogo }} style={styles.logo} contentFit="contain" />
+              ) : null}
+              {homeFormation ? <Text style={styles.logoModule}>{`(${homeFormation})`}</Text> : null}
             </View>
-          ) : null}
-          {awayTeamLogo || awayFormation ? (
-            <View pointerEvents="none" style={[styles.fieldLogo, styles.fieldLogoAway]}>
-              <View style={styles.logoWrap}>
-                {awayTeamLogo ? (
-                  <Image source={{ uri: awayTeamLogo }} style={styles.logo} contentFit="contain" />
-                ) : null}
-                {awayFormation ? (
-                  <Text style={styles.logoModule}>{`(${awayFormation})`}</Text>
-                ) : null}
-              </View>
+          </View>
+        ) : null}
+        {awayTeamLogo || awayFormation ? (
+          <View pointerEvents="none" style={[styles.fieldLogo, styles.fieldLogoAway]}>
+            <View style={styles.logoWrap}>
+              {awayTeamLogo ? (
+                <Image source={{ uri: awayTeamLogo }} style={styles.logo} contentFit="contain" />
+              ) : null}
+              {awayFormation ? <Text style={styles.logoModule}>{`(${awayFormation})`}</Text> : null}
             </View>
-          ) : null}
-          <View style={styles.fieldLayer}>
-            <View style={styles.halves}>
-              <View style={styles.half}>
-                {renderFormation({
-                  players: homePlayers,
-                  isHome: true,
-                  onPlayerPress,
-                  theme,
-                })}
-              </View>
-              <View style={styles.half}>
-                {renderFormation({
-                  players: awayPlayers,
-                  isHome: false,
-                  onPlayerPress,
-                  theme,
-                })}
-              </View>
-            </View>
+          </View>
+        ) : null}
+
+        <View style={styles.content}>
+          <View style={styles.half}>
+            <FormationHalf
+              players={homePlayers}
+              isHome
+              theme={theme}
+              onPlayerPress={onPlayerPress}
+              unavailableIds={homeUnavailableIds}
+              replacedIds={homeReplacedIds}
+            />
+          </View>
+          <View style={styles.half}>
+            <FormationHalf
+              players={awayPlayers}
+              isHome={false}
+              theme={theme}
+              onPlayerPress={onPlayerPress}
+              unavailableIds={awayUnavailableIds}
+              replacedIds={awayReplacedIds}
+            />
           </View>
         </View>
       </View>
@@ -112,38 +130,28 @@ export function OfficialFormationsCard({
   );
 }
 
-function FieldMarkings() {
-  const theme = useAppTheme();
-  const marks = useMemo(() => createFieldStyles(theme), [theme]);
-  return (
-    <View pointerEvents="none" style={marks.markings}>
-      <View style={marks.penaltyTop} />
-      <View style={marks.smallBoxTop} />
-      <View style={marks.midline} />
-      <View style={marks.penaltyBottom} />
-      <View style={marks.smallBoxBottom} />
-      <View style={marks.centerCircle} />
-    </View>
-  );
-}
-
-function renderFormation({
+function FormationHalf({
   players,
   isHome,
-  onPlayerPress,
   theme,
+  onPlayerPress,
+  unavailableIds,
+  replacedIds,
 }: {
   players: PlayerView[];
   isHome: boolean;
-  onPlayerPress: (id: string | number) => void;
   theme: ReturnType<typeof useAppTheme>;
+  onPlayerPress: (id: string | number) => void;
+  unavailableIds?: Set<string>;
+  replacedIds?: Set<string>;
 }) {
+  const dotColor = isHome ? theme.colors.info : theme.colors.danger;
+  const styles = useMemo(() => createDotStyles(theme, dotColor), [theme, dotColor]);
+
   if (!players || players.length === 0) {
     return (
-      <View style={createStyles(theme).emptyFormation}>
-        <Text style={createStyles(theme).emptyFormationText}>
-          {of('noFormation', 'Formazione non disponibile')}
-        </Text>
+      <View style={styles.empty}>
+        <Text style={styles.emptyText}>{of('noFormation', 'Formazione non disponibile')}</Text>
       </View>
     );
   }
@@ -156,117 +164,100 @@ function renderFormation({
     const n = Number(r);
     playersByRow[n].sort((a, b) => a.col - b.col);
   });
-
   const sortedRows = Object.keys(playersByRow)
     .map(Number)
     .sort((a, b) => (isHome ? a - b : b - a));
-
-  const dotSize = Math.max(theme.spacing['3xl'], 32);
-  const dotRadius = dotSize / 2;
-  const nameWidth = Math.max(dotSize * 3, theme.spacing['8xl']);
-  const dotColor = isHome ? theme.colors.info : theme.colors.danger;
-
-  const styles = createStyles(theme, dotSize, dotRadius, nameWidth, dotColor);
 
   return (
     <View style={styles.rows}>
       {sortedRows.map((row) => (
         <View key={row} style={styles.row}>
-          {playersByRow[row].map((player) => (
-            <Pressable
-              key={String(player.id)}
-              style={styles.playerTouch}
-              onPress={() => onPlayerPress(player.id)}
-              accessibilityRole="button"
-              accessibilityLabel={`${formatPlayerName(player.name)} ${player.jersey}`}
-            >
-              <View style={styles.playerStack}>
-                <View style={styles.dotWrap}>
-                  <View style={styles.dot}>
-                    <Text style={styles.dotText}>{player.jersey ?? '?'}</Text>
+          {(playersByRow[row] ?? []).map((player) => {
+            const isOut = unavailableIds?.has(String(player.id)) ?? false;
+            const isSub = !isOut && (replacedIds?.has(String(player.id)) ?? false);
+            const jersey = player.jersey || '?';
+            return (
+              <View key={String(player.id)} style={styles.cell}>
+                <Pressable
+                  style={styles.touch}
+                  onPress={() => onPlayerPress(player.id)}
+                  accessibilityRole="button"
+                  accessibilityLabel={formatPlayerName(player.name)}
+                  testID={`official-player-${player.id}`}
+                >
+                  <View style={styles.dotWrap}>
+                    <View style={[styles.dot, isOut ? styles.dotOut : null]}>
+                      {player.image ? (
+                        <Image
+                          source={{ uri: player.image }}
+                          style={styles.avatar}
+                          contentFit="cover"
+                          cachePolicy="memory-disk"
+                        />
+                      ) : (
+                        <Text style={styles.number}>{jersey}</Text>
+                      )}
+                    </View>
+                    {player.image ? (
+                      <View pointerEvents="none" style={styles.numberBadge}>
+                        <Text style={styles.numberBadgeText}>{jersey}</Text>
+                      </View>
+                    ) : null}
                     {player.isCaptain ? (
-                      <View style={styles.captainBadge}>
+                      <View pointerEvents="none" style={styles.captainBadge}>
                         <Text style={styles.captainText}>{of('captain.short', 'C')}</Text>
                       </View>
                     ) : null}
+                    {isOut ? (
+                      <View pointerEvents="none" style={[styles.statusBadge, styles.outBadge]} />
+                    ) : isSub ? (
+                      <View pointerEvents="none" style={[styles.statusBadge, styles.subBadge]} />
+                    ) : null}
                   </View>
-                </View>
-                <Text style={styles.playerName} numberOfLines={1}>
-                  {formatPlayerName(player.name)}
-                </Text>
+                  <Text
+                    style={[styles.name, isOut ? styles.nameOut : null]}
+                    numberOfLines={1}
+                    ellipsizeMode="tail"
+                  >
+                    {formatPlayerName(player.name)}
+                  </Text>
+                </Pressable>
               </View>
-            </Pressable>
-          ))}
+            );
+          })}
         </View>
       ))}
     </View>
   );
 }
 
-function createStyles(
-  theme: ReturnType<typeof useAppTheme>,
-  dotSize?: number,
-  dotRadius?: number,
-  nameWidth?: number,
-  dotBorderColor?: string,
-) {
-  const borderStrong = theme.colors.borderStrong ?? theme.colors.border;
-  const surface = theme.colors.surface ?? theme.colors.surfaceAlt ?? theme.colors.transparent;
-  const resolvedDotSize = dotSize ?? Math.max(theme.spacing['3xl'], 32);
-  const resolvedDotRadius = dotRadius ?? resolvedDotSize / 2;
-  const resolvedNameWidth = nameWidth ?? Math.max(resolvedDotSize * 3, theme.spacing['8xl']);
-  const borderColor = dotBorderColor ?? theme.colors.info;
-
+function createStyles(theme: ReturnType<typeof useAppTheme>) {
   return {
-    body: { flex: 1, paddingBottom: theme.spacing.lg },
-    captainBadge: {
-      alignItems: 'center',
-      backgroundColor: surface,
-      borderColor: theme.colors.warning,
-      borderRadius: theme.radius.pill,
+    band: { height: `${100 / BANDS}%`, left: 0, position: 'absolute', right: 0 },
+    centerCircle: {
+      borderColor: theme.colors.white,
+      borderRadius: 30,
       borderWidth: 1,
-      bottom: -2,
-      paddingHorizontal: 3,
-      paddingVertical: 1,
+      height: 60,
+      left: '50%',
       position: 'absolute',
-      right: -2,
-    },
-    captainText: {
-      color: theme.colors.warning,
-      fontFamily: theme.fonts.bold,
-      fontSize: Math.max(8, Math.round(theme.fontSizes.xs * 0.7)),
-      letterSpacing: 0.4,
+      top: '50%',
+      transform: [{ translateX: -30 }, { translateY: -30 }],
+      width: 60,
     },
     container: { flex: 1 },
-    dot: {
-      alignItems: 'center',
-      backgroundColor: surface,
-      borderColor,
-      borderRadius: resolvedDotRadius,
-      borderWidth: 2,
-      height: resolvedDotSize,
-      justifyContent: 'center',
-      width: resolvedDotSize,
-    },
-    dotText: {
-      color: theme.colors.textPrimary,
-      fontFamily: theme.textVariants.label.fontFamily,
-      fontSize: theme.fontSizes.xs,
-    },
-    dotWrap: { alignItems: 'center', justifyContent: 'center', position: 'relative' },
-    emptyFormation: { alignItems: 'center', flex: 1, justifyContent: 'center' },
-    emptyFormationText: { color: theme.colors.textPrimary },
+    content: { flex: 1, flexDirection: 'column', position: 'relative' },
     field: {
       alignSelf: 'center',
       aspectRatio: 1 / 2.4,
-      backgroundColor: theme.colors.transparent,
-      borderColor: borderStrong,
+      borderColor: theme.colors.borderStrong ?? theme.colors.border,
       borderRadius: theme.borderRadii.lg,
       borderWidth: 1,
+      maxWidth: 520,
       overflow: 'hidden',
       position: 'relative',
+      width: '100%',
     },
-    fieldLayer: { flex: 1, position: 'relative' },
     fieldLogo: {
       alignItems: 'center',
       opacity: 0.6,
@@ -275,9 +266,29 @@ function createStyles(
     },
     fieldLogoAway: { bottom: theme.spacing.sm },
     fieldLogoHome: { top: theme.spacing.sm },
+    goalArea: {
+      alignSelf: 'center',
+      borderBottomWidth: 1,
+      borderColor: theme.colors.white,
+      borderLeftWidth: 1,
+      borderRightWidth: 1,
+      height: '10%',
+      position: 'absolute',
+      top: 0,
+      width: '40%',
+    },
+    goalAreaBottom: {
+      alignSelf: 'center',
+      borderColor: theme.colors.white,
+      borderLeftWidth: 1,
+      borderRightWidth: 1,
+      borderTopWidth: 1,
+      bottom: 0,
+      height: '10%',
+      position: 'absolute',
+      width: '40%',
+    },
     half: { flex: 0.5, paddingBottom: theme.spacing.md, paddingTop: theme.spacing.lg },
-    halves: { flex: 1, flexDirection: 'column' },
-    invisibleText: { height: 0, opacity: 0, position: 'absolute' },
     logo: { height: theme.spacing['3xl'], width: theme.spacing['3xl'] },
     logoModule: {
       color: theme.colors.textMuted,
@@ -286,103 +297,166 @@ function createStyles(
       marginTop: 2,
     },
     logoWrap: { alignItems: 'center' },
-    playerName: {
-      color: theme.colors.textPrimary,
-      fontFamily: theme.textVariants.label.fontFamily,
-      fontSize: theme.fontSizes.xs,
-      marginTop: 2,
-      textAlign: 'center',
-      width: resolvedNameWidth,
-    },
-    playerStack: { alignItems: 'center' },
-    playerTouch: { alignItems: 'center', position: 'relative', zIndex: 1 },
-    row: { flexDirection: 'row', justifyContent: 'space-around', marginVertical: theme.spacing.xs },
-    rows: { flex: 1, justifyContent: 'space-evenly', paddingVertical: theme.spacing.xs },
-    title: {
-      color: theme.colors.textPrimary,
-      fontFamily: theme.fonts.bold,
-      fontSize: theme.fontSizes.lg,
-      textAlign: 'center',
-    },
-    titleWrap: { alignItems: 'center', marginBottom: theme.spacing.sm },
-  } as const;
-}
-
-function createFieldStyles(theme: ReturnType<typeof useAppTheme>): Record<string, ViewStyle> {
-  const borderStrong = theme.colors.borderStrong ?? theme.colors.border;
-  return {
-    centerCircle: {
-      borderColor: borderStrong,
-      borderRadius: FIELD_LAYOUT.centerCircle / 2,
-      borderWidth: 1,
-      height: FIELD_LAYOUT.centerCircle,
-      left: '50%',
-      marginLeft: -FIELD_LAYOUT.centerCircle / 2,
-      marginTop: -FIELD_LAYOUT.centerCircle / 2,
-      position: 'absolute',
-      top: '50%',
-      width: FIELD_LAYOUT.centerCircle,
-    },
     markings: {
       alignItems: 'center',
       bottom: 0,
       justifyContent: 'center',
       left: 0,
-      opacity: 0.7,
+      opacity: 0.4,
       position: 'absolute',
       right: 0,
       top: 0,
     },
     midline: {
-      backgroundColor: borderStrong,
+      backgroundColor: theme.colors.white,
       height: 1,
       position: 'absolute',
       top: '50%',
       width: '100%',
     },
+    penalty: {
+      alignSelf: 'center',
+      borderBottomWidth: 1,
+      borderColor: theme.colors.white,
+      borderLeftWidth: 1,
+      borderRightWidth: 1,
+      height: '22%',
+      position: 'absolute',
+      top: 0,
+      width: '70%',
+    },
     penaltyBottom: {
       alignSelf: 'center',
-      borderColor: borderStrong,
+      borderColor: theme.colors.white,
       borderLeftWidth: 1,
       borderRightWidth: 1,
       borderTopWidth: 1,
       bottom: 0,
-      height: FIELD_LAYOUT.penaltyHeight,
+      height: '22%',
       position: 'absolute',
-      width: FIELD_LAYOUT.penaltyWidth,
+      width: '70%',
     },
-    penaltyTop: {
-      alignSelf: 'center',
-      borderBottomWidth: 1,
-      borderColor: borderStrong,
-      borderLeftWidth: 1,
-      borderRightWidth: 1,
-      height: FIELD_LAYOUT.penaltyHeight,
+    title: {
+      color: theme.colors.textPrimary,
+      fontFamily: theme.fonts.bold,
+      fontSize: theme.fontSizes.md,
+      letterSpacing: 0.5,
+      marginBottom: theme.spacing.md,
+      textAlign: 'center',
+      textTransform: 'uppercase',
+    },
+    turf: { bottom: 0, left: 0, position: 'absolute', right: 0, top: 0 },
+  } as const;
+}
+
+function createDotStyles(theme: ReturnType<typeof useAppTheme>, dotColor: string) {
+  const dotSize = Math.round(theme.spacing['3xl'] * 1.18);
+  const dotRadius = dotSize / 2;
+  const nameWidth = Math.max(dotSize * 3, theme.spacing['8xl']);
+  const surface = theme.colors.surface ?? theme.colors.surfaceAlt;
+
+  return {
+    avatar: {
+      borderRadius: (dotSize - 5) / 2,
+      height: dotSize - 5,
+      width: dotSize - 5,
+    } satisfies ImageStyle,
+    captainBadge: {
+      alignItems: 'center',
+      backgroundColor: surface,
+      borderColor: theme.colors.warning,
+      borderRadius: theme.radius.pill,
+      borderWidth: 1,
+      paddingHorizontal: 3,
+      paddingVertical: 1,
       position: 'absolute',
-      top: 0,
-      width: FIELD_LAYOUT.penaltyWidth,
+      right: -2,
+      top: -2,
     },
-    smallBoxBottom: {
-      alignSelf: 'center',
-      borderColor: borderStrong,
-      borderLeftWidth: 1,
-      borderRightWidth: 1,
-      borderTopWidth: 1,
-      bottom: 0,
-      height: FIELD_LAYOUT.smallBoxHeight,
+    captainText: {
+      color: theme.colors.warning,
+      fontFamily: theme.fonts.bold,
+      fontSize: Math.max(8, Math.round(theme.fontSizes.xs * 0.7)),
+      letterSpacing: 0.4,
+    },
+    cell: { alignItems: 'center', flexBasis: 0, flexGrow: 1, minWidth: 0 },
+    dot: {
+      alignItems: 'center',
+      backgroundColor: surface,
+      borderColor: dotColor,
+      borderRadius: dotRadius,
+      borderWidth: 2,
+      height: dotSize,
+      justifyContent: 'center',
+      overflow: 'hidden',
+      width: dotSize,
+    },
+    dotOut: { borderColor: theme.colors.danger, opacity: 0.45 },
+    dotWrap: {
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginBottom: 4,
+      position: 'relative',
+    },
+    empty: { alignItems: 'center', flex: 1, justifyContent: 'center' },
+    emptyText: {
+      color: theme.colors.textSecondary,
+      fontFamily: theme.textVariants.label.fontFamily,
+      fontSize: theme.fontSizes.xs,
+    },
+    name: {
+      color: theme.colors.textPrimary,
+      fontFamily: theme.textVariants.label.fontFamily,
+      fontSize: Math.max(9, theme.fontSizes.xs - 2),
+      marginTop: 2,
+      textAlign: 'center',
+      width: nameWidth,
+    },
+    nameOut: { opacity: 0.45 },
+    number: {
+      color: theme.colors.textPrimary,
+      fontFamily: theme.textVariants.label.fontFamily,
+      fontSize: theme.fontSizes.xs,
+    },
+    numberBadge: {
+      alignItems: 'center',
+      backgroundColor: theme.colors.background,
+      borderColor: dotColor,
+      borderRadius: 999,
+      borderWidth: 1,
+      bottom: -5,
+      height: 16,
+      justifyContent: 'center',
+      minWidth: 16,
+      paddingHorizontal: 3,
       position: 'absolute',
-      width: FIELD_LAYOUT.smallBoxWidth,
+      right: -4,
     },
-    smallBoxTop: {
-      alignSelf: 'center',
-      borderBottomWidth: 1,
-      borderColor: borderStrong,
-      borderLeftWidth: 1,
-      borderRightWidth: 1,
-      height: FIELD_LAYOUT.smallBoxHeight,
+    numberBadgeText: {
+      color: theme.colors.white,
+      fontFamily: theme.fonts.bold,
+      fontSize: Math.max(7, theme.fontSizes.xs - 4),
+      lineHeight: Math.max(9, theme.fontSizes.xs - 2),
+    },
+    outBadge: { backgroundColor: theme.colors.danger },
+    row: {
+      flexDirection: 'row',
+      justifyContent: 'center',
+      marginVertical: theme.spacing.xs,
+      width: '100%',
+    },
+    rows: { flex: 1, justifyContent: 'space-evenly', paddingVertical: theme.spacing.xs },
+    statusBadge: {
+      borderColor: theme.colors.white,
+      borderRadius: 7,
+      borderWidth: 1,
+      height: 14,
+      left: -4,
       position: 'absolute',
-      top: 0,
-      width: FIELD_LAYOUT.smallBoxWidth,
+      top: -4,
+      width: 14,
     },
+    subBadge: { backgroundColor: theme.colors.accent },
+    touch: { alignItems: 'center', width: '100%' },
   } as const;
 }

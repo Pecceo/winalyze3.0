@@ -1,4 +1,3 @@
-import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { Tabs } from 'expo-router';
 import React from 'react';
 
@@ -23,7 +22,7 @@ export default function HomepageTabsLayout() {
         headerShown: false,
         sceneStyle: { backgroundColor: theme.colors.transparent },
       }}
-      tabBar={(props: BottomTabBarProps) => <HomeTabBar {...props} />}
+      tabBar={(props) => <HomeTabBar {...props} />}
     >
       <Tabs.Screen
         name="today"
@@ -41,11 +40,11 @@ export default function HomepageTabsLayout() {
         name="winai"
         options={{ tabBarButtonTestID: 'tab.home.winai', title: tabLabel('winai', 'WinAI') }}
       />
+      <Tabs.Screen name="price" options={{ href: null }} />
       <Tabs.Screen
-        name="price"
-        options={{ tabBarButtonTestID: 'tab.home.price', title: tabLabel('prezzi', 'Prezzi') }}
+        name="account"
+        options={{ tabBarButtonTestID: 'tab.home.account', title: tabLabel('account', 'Account') }}
       />
-      <Tabs.Screen name="account" options={{ href: null }} />
     </Tabs>
   );
 }

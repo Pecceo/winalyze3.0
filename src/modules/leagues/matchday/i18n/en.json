@@ -9,9 +9,17 @@
   "selectRoundNext": "Select next round",
   "selectRoundCup": "Select round",
   "searchRoundPlaceholder": "Search round...",
-  "selectRoundHint": "Open the dropdown to choose the round",
+  "selectRoundHint": "Open the grid to choose the round",
   "selectRoundItem": "Select {{round}}",
   "roundMenu": "Round menu",
+  "matchesCount": "{{count}} matches",
+  "sheet": {
+    "title": "Choose the round",
+    "close": "Close",
+    "played": "played",
+    "current": "current",
+    "future": "upcoming"
+  },
   "roundNumberLabel": "Round {{round}}",
   "roundNames": {
     "extraPreliminaryRound": "Extra Preliminary Round",
@@ -44,7 +52,8 @@
   },
   "status": {
     "finished": "Final",
-    "live": "Live"
+    "ft": "FT",
+    "live": "LIVE"
   },
   "winner": {
     "title": "Winner"

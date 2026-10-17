@@ -1,4 +1,3 @@
-import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -6,6 +5,7 @@ import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'rea
 import { formatPlayerName } from '@/app-lib/match/utils';
 import { supabase } from '@/core/supabase';
 import { EventIcon } from '@/shared/components/EventIcon';
+import { Image } from '@/shared/components/SafeImage';
 
 const UNAVAILABLE_PLAYER_COLORS = {
   awayAccent: '#ef4444',
@@ -57,37 +57,37 @@ export default function UnavailablePlayers({ matchData }: UnavailablePlayersProp
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    async function fetchUnavailablePlayers() {
-      if (!supabase || !matchData?.id) return;
+    if (!supabase || !matchData?.id) return;
 
-      const fixtureIdNum = Number(matchData.id);
-      if (!Number.isFinite(fixtureIdNum)) {
-        setError('ID match non valido');
-        setLoading(false);
-        return;
-      }
+    const fixtureIdNum = Number(matchData.id);
+    if (!Number.isFinite(fixtureIdNum)) {
+      setError('ID match non valido');
+      setLoading(false);
+      return;
+    }
 
-      try {
-        setLoading(true);
-        setError(null);
+    let active = true;
+    const abortController = new AbortController();
+    const timeoutId = setTimeout(() => abortController.abort(), 8000);
 
-        const abortController = new AbortController();
-        const timeoutId = setTimeout(() => abortController.abort(), 8000);
+    setLoading(true);
+    setError(null);
 
-        const { data, error: fetchError } = await supabase
-          .from('sidelined')
-          .select(
-            `
-            *,
-            player:players(id, display_name, jersey, image_path),
-            type(id, name)
-          `,
-          )
-          .eq('fixture_id', fixtureIdNum)
-          .abortSignal(abortController.signal);
+    const request = supabase
+      .from('sidelined')
+      .select(
+        `
+          *,
+          player:players(id, display_name, jersey, image_path),
+          type(id, name)
+        `,
+      )
+      .eq('fixture_id', fixtureIdNum)
+      .abortSignal(abortController.signal);
 
-        clearTimeout(timeoutId);
-
+    void Promise.resolve(request)
+      .then(({ data, error: fetchError }) => {
+        if (!active) return;
         if (fetchError) {
           setError('Errore nel caricamento dei giocatori indisponibili');
           return;
@@ -101,14 +101,24 @@ export default function UnavailablePlayers({ matchData }: UnavailablePlayersProp
           home: homePlayers,
           away: awayPlayers,
         });
-      } catch {
-        setError('Si è verificato un errore durante il caricamento dei giocatori indisponibili');
-      } finally {
-        setLoading(false);
-      }
-    }
+      })
+      .catch(() => {
+        if (active) {
+          setError('Si è verificato un errore durante il caricamento dei giocatori indisponibili');
+        }
+      })
+      .finally(() => {
+        clearTimeout(timeoutId);
+        if (active) {
+          setLoading(false);
+        }
+      });
 
-    void fetchUnavailablePlayers();
+    return () => {
+      active = false;
+      clearTimeout(timeoutId);
+      abortController.abort();
+    };
   }, [matchData?.away_team_id, matchData?.home_team_id, matchData?.id]);
 
   const getUnavailabilityIcon = (typeId: number) => {

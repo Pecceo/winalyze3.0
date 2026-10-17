@@ -9,7 +9,10 @@ import { StandingsScreen } from '../screens/StandingsScreen';
 
 type UseStandingsReturn = ReturnType<typeof import('../hooks/useStandings').useStandings>;
 
-const mockUseStandings = jest.fn<UseStandingsReturn, [string]>();
+const mockUseStandings = jest.fn<
+  UseStandingsReturn,
+  [string, string | number | null | undefined]
+>();
 const mockTrack = jest.fn();
 const mockPrefetch = jest.fn();
 
@@ -18,7 +21,8 @@ jest.mock('react-native-safe-area-context', () => ({
 }));
 
 jest.mock('../hooks/useStandings', () => ({
-  useStandings: (leagueId: string) => mockUseStandings(leagueId),
+  useStandings: (leagueId: string, seasonId?: string | number | null) =>
+    mockUseStandings(leagueId, seasonId),
 }));
 
 jest.mock('@/src/core/flags', () => ({
@@ -56,6 +60,7 @@ describe('StandingsScreen states', () => {
           team_id: 't1',
           league_id: 'l1',
           team: { id: 't1', name: 'Team 1', logo: null },
+          position: 1,
           points: 10,
           played: 5,
           won: 3,
@@ -88,6 +93,7 @@ describe('StandingsScreen states', () => {
     expect(mockPrefetch).toHaveBeenCalled();
     expect(mockTrack).toHaveBeenCalledWith('Leagues.Standings.Navigate.Team', {
       leagueId: 'l1',
+      seasonId: null,
       teamId: 't1',
     });
     expect(onNavigateTeam).toHaveBeenCalledWith('t1');

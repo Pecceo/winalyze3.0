@@ -27,10 +27,11 @@ describe('getPlayerMatchStats', () => {
     jest.resetAllMocks();
   });
 
-  it('returns null when client is missing', async () => {
+  it('throws when client is missing', async () => {
     (getSupabaseClientMock as jest.Mock).mockReturnValue(undefined);
-    const res = await getPlayerMatchStats({ fixtureId: 1, playerId: 2 });
-    expect(res).toBeNull();
+    await expect(getPlayerMatchStats({ fixtureId: 1, playerId: 2 })).rejects.toThrow(
+      'Player.Form.MatchStats.NoClient',
+    );
   });
 
   it('returns data when query succeeds', async () => {
@@ -40,10 +41,11 @@ describe('getPlayerMatchStats', () => {
     expect(res).toEqual(data);
   });
 
-  it('returns null on supabase error', async () => {
+  it('throws on supabase error', async () => {
     const client = createClient({ data: null, error: new Error('boom') });
-    const res = await getPlayerMatchStats({ fixtureId: 1, playerId: 2, client });
-    expect(res).toBeNull();
+    await expect(getPlayerMatchStats({ fixtureId: 1, playerId: 2, client })).rejects.toThrow(
+      'boom',
+    );
   });
 
   it('returns null on invalid ids', async () => {

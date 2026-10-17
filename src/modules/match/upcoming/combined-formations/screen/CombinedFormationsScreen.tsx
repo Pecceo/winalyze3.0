@@ -1,10 +1,10 @@
 // File: src/modules/match/upcoming/combined-formations/screen/CombinedFormationsScreen.tsx
-// Descrizione: Schermata combined-formations (pre-match) che orchestra controlli, campo e previsioni.
-// Responsabilità: Delegare a hook e componenti il caricamento e mostrare stati di errore/loading.
-// Utilizzo: Richiamata dalla route di match upcoming.
+// Descrizione: Schermata Duelli (pre-match): metriche, arbitro, campo dei duelli,
+//   pannello props del giocatore selezionato e migliori spunti del match.
+// Responsabilità: Orchestrare hook e componenti presentazionali; gestire stati query.
+// Utilizzo: Richiamata dalla route di match upcoming (tab Duelli).
 
-// Import librerie di base
-import React, { useEffect, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -17,7 +17,14 @@ import {
 } from '@/modules/match/performance/useMatchPerfOpen';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
-import { ControlCard, Field, LoadingState } from '../components';
+import {
+  Field,
+  LoadingState,
+  MetricPills,
+  PlayerPropPanel,
+  RefereeCard,
+  TopAngles,
+} from '../components';
 import { useCombinedFormations } from '../hooks/useCombinedFormations';
 import { cf, registerMatchCombinedFormationsI18n } from '../i18n/register';
 
@@ -25,14 +32,49 @@ import { cf, registerMatchCombinedFormationsI18n } from '../i18n/register';
 export type CombinedFormationsScreenProps = {
   matchData: {
     id: string | number;
+    league_id?: string | number | null;
+    season_id?: string | number | null;
     home_team_id: string | number;
     away_team_id: string | number;
+    status?: string;
+    date?: string | null;
     home_team?: { logo?: string | null; image_path?: string | null } | null;
     away_team?: { logo?: string | null; image_path?: string | null } | null;
     home_team_logo?: string | null;
     away_team_logo?: string | null;
   };
 };
+
+function resolvePerfStatus({
+  enabled,
+  error,
+  hasData,
+  isEmpty,
+}: {
+  enabled: boolean;
+  error: unknown;
+  hasData: boolean;
+  isEmpty: boolean;
+}): MatchPerfStatus {
+  if (!enabled) return 'disabled';
+  if (error) return 'error';
+  if (isEmpty || !hasData) return 'empty';
+  return 'success';
+}
+
+function resolveLineupStatusTitle(lineupStatus: string | null | undefined): string | null {
+  if (lineupStatus === 'official') return cf('status.official', 'Formazione ufficiale');
+  if (lineupStatus === 'probable') return cf('status.probable', 'Probabili formazioni');
+  if (lineupStatus === 'estimated') return cf('status.estimated', 'Formazione stimata');
+  return null;
+}
+
+function resolveTeamLogo(
+  team: { logo?: string | null; image_path?: string | null } | null | undefined,
+  fallback?: string | null,
+) {
+  return team?.logo ?? team?.image_path ?? fallback;
+}
 
 export const CombinedFormationsScreen: React.FC<CombinedFormationsScreenProps> = ({
   matchData,
@@ -45,47 +87,44 @@ export const CombinedFormationsScreen: React.FC<CombinedFormationsScreenProps> =
   const {
     loading,
     error,
+    hasData,
+    isEmpty,
+    statsReady,
+    lineupStatus,
     homePlayers,
     awayPlayers,
     homeFormation,
     awayFormation,
-    onPlayerPress,
+    activeMetric,
+    setActiveMetric,
     selectedPlayer,
-    activeStatType,
-    setActiveStatType,
-    isX90Mode,
-    setIsX90Mode,
+    onPlayerPress,
+    selectPlayerById,
     nearbyPlayers,
     getPlayerPosition,
-    getStatValue,
-    getOpponentStatValue,
-    hasData,
-    hasStatsData,
-    isEmpty,
-    statsReady,
+    selectedProps,
+    selectedDuels,
+    selectedPositionGroup,
+    referee,
+    angles,
   } = useCombinedFormations({ enabled, matchData });
 
   useEffect(() => {
     track('Match.PreMatch.Combined.Opened', { matchId: matchData.id });
   }, [matchData.id]);
+
   const perfMetrics = useMemo(
     () => ({
       awayPlayersCount: awayPlayers.length,
-      formationSectionsCount: Number(homePlayers.length > 0) + Number(awayPlayers.length > 0),
-      hasStatsData,
+      anglesCount: angles.length,
+      hasReferee: Boolean(referee),
       homePlayersCount: homePlayers.length,
       playersCount: homePlayers.length + awayPlayers.length,
       statsReady,
     }),
-    [awayPlayers.length, hasStatsData, homePlayers.length, statsReady],
+    [awayPlayers.length, angles.length, referee, homePlayers.length, statsReady],
   );
-  const perfStatus: MatchPerfStatus = !enabled
-    ? 'disabled'
-    : error
-      ? 'error'
-      : isEmpty || !hasData
-        ? 'empty'
-        : 'success';
+  const perfStatus = resolvePerfStatus({ enabled, error, hasData, isEmpty });
   useMatchPerfOpen({
     analyticsEvent: 'Match.PreMatch.CombinedFormations.Perf.Open',
     loading: enabled ? loading : false,
@@ -94,6 +133,30 @@ export const CombinedFormationsScreen: React.FC<CombinedFormationsScreenProps> =
     scope: 'match.upcoming.combinedFormations',
     status: perfStatus,
   });
+
+  const onAnglePress = useCallback(
+    (playerId: string) => {
+      track('Match.PreMatch.Combined.Angle.Pressed', { matchId: matchData.id, playerId });
+      selectPlayerById(playerId);
+    },
+    [matchData.id, selectPlayerById],
+  );
+
+  const onFieldPlayerPress = useCallback(
+    (player: Parameters<typeof onPlayerPress>[0]) => {
+      track('Match.PreMatch.Combined.Player.Pressed', {
+        matchId: matchData.id,
+        playerId: player.id,
+        metric: activeMetric,
+      });
+      onPlayerPress(player);
+    },
+    [matchData.id, activeMetric, onPlayerPress],
+  );
+
+  const selectedSide: 'home' | 'away' =
+    String(selectedPlayer?.team_id) === String(matchData.home_team_id) ? 'home' : 'away';
+  const statusTitle = resolveLineupStatusTitle(lineupStatus);
 
   if (!enabled) {
     return (
@@ -117,7 +180,7 @@ export const CombinedFormationsScreen: React.FC<CombinedFormationsScreenProps> =
         <AppErrorState
           testID="screen.match.combinedFormations.error"
           title={
-            typeof error === 'string' ? error : cf('error.generic', 'Si è verificato un errore')
+            typeof error === 'string' ? error : cf('error_generic', 'Si è verificato un errore')
           }
         />
       )}
@@ -134,48 +197,41 @@ export const CombinedFormationsScreen: React.FC<CombinedFormationsScreenProps> =
           showsVerticalScrollIndicator={false}
           testID="match.combinedFormations.scroll"
         >
-          {!statsReady || !hasStatsData ? (
-            <View style={styles.infoBar}>
-              <Text style={styles.infoText}>
-                {cf(
-                  'stats_unavailable',
-                  'Statistiche limitate: alcuni valori potrebbero non essere disponibili.',
-                )}
-              </Text>
-            </View>
-          ) : null}
+          <MetricPills active={activeMetric} onChange={setActiveMetric} />
+
+          <RefereeCard referee={referee} />
+
+          {statusTitle ? <Text style={styles.statusTitle}>{statusTitle}</Text> : null}
 
           <Field
             homeFormation={homeFormation}
             awayFormation={awayFormation}
             homePlayers={homePlayers}
             awayPlayers={awayPlayers}
-            homeTeamLogo={
-              matchData.home_team?.logo ??
-              matchData.home_team?.image_path ??
-              matchData.home_team_logo
-            }
-            awayTeamLogo={
-              matchData.away_team?.logo ??
-              matchData.away_team?.image_path ??
-              matchData.away_team_logo
-            }
+            homeTeamLogo={resolveTeamLogo(matchData.home_team, matchData.home_team_logo)}
+            awayTeamLogo={resolveTeamLogo(matchData.away_team, matchData.away_team_logo)}
             selectedPlayer={selectedPlayer}
             nearbyPlayers={nearbyPlayers}
             getPlayerPosition={getPlayerPosition}
-            onPlayerPress={onPlayerPress}
+            onPlayerPress={onFieldPlayerPress}
           />
-          <ControlCard
-            activeStatType={activeStatType}
-            setActiveStatType={setActiveStatType}
-            isX90Mode={isX90Mode}
-            setIsX90Mode={setIsX90Mode}
-            selectedPlayer={selectedPlayer}
-            nearbyPlayers={nearbyPlayers}
-            getStatValue={getStatValue}
-            getOpponentStatValue={getOpponentStatValue}
-            statsReady={statsReady}
-          />
+
+          {selectedPlayer && selectedProps ? (
+            <PlayerPropPanel
+              player={selectedPlayer}
+              side={selectedSide}
+              metric={activeMetric}
+              metricProps={selectedProps}
+              duels={selectedDuels}
+              positionGroup={selectedPositionGroup}
+            />
+          ) : (
+            <Text style={styles.hint}>
+              {cf('select_player', 'Tocca un giocatore per l’analisi del duello')}
+            </Text>
+          )}
+
+          <TopAngles angles={angles} statsReady={statsReady} onAnglePress={onAnglePress} />
         </ScrollView>
       </SafeAreaView>
     </QueryState>
@@ -194,24 +250,28 @@ const createStyles = (theme: ReturnType<typeof useAppTheme>) =>
       justifyContent: 'center',
       padding: theme.spacing.lg,
     },
-    infoBar: {
-      backgroundColor: theme.colors.transparent,
-      borderColor: theme.colors.transparent,
-      borderRadius: theme.radius.md,
-      borderWidth: 0,
-      marginBottom: theme.spacing.sm,
-      marginTop: theme.spacing.xs,
-      padding: theme.spacing.md,
-    },
-    infoText: {
-      color: theme.colors.textPrimary,
+    hint: {
+      color: theme.colors.textMuted,
+      fontFamily: theme.fonts.medium,
       fontSize: theme.fontSizes.sm,
+      marginTop: theme.spacing.md,
+      textAlign: 'center',
     },
     safeArea: {
       backgroundColor: theme.colors.transparent,
       flex: 1,
     },
     scrollContent: {
-      paddingVertical: theme.spacing.md,
+      padding: theme.spacing.md,
+      paddingBottom: theme.spacing.xl,
+    },
+    statusTitle: {
+      color: theme.colors.textPrimary,
+      fontFamily: theme.fonts.bold,
+      fontSize: theme.fontSizes.md,
+      letterSpacing: 0.5,
+      marginBottom: theme.spacing.md,
+      textAlign: 'center',
+      textTransform: 'uppercase',
     },
   }) as const;

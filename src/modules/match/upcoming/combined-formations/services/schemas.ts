@@ -1,39 +1,43 @@
 // File: src/modules/match/upcoming/combined-formations/services/schemas.ts
-// Descrizione: Zod schemas e tipi per il modulo Combined Formations (pre-match).
-// Responsabilità: Validare le righe di frequent_lineups e lineups (con join players).
-// Utilizzo: import { FrequentLineupRowSchema, LineupWithPlayerRowSchema } from './schemas';
+// Descrizione: Zod schemas del modulo Duelli: forma recente (RPC) e arbitro.
+// Responsabilità: Validare i payload esterni prima dell'uso nel modello.
+// Utilizzo: import { RecentFormRowSchema, RefereeStatsRowSchema } from './schemas';
 
-// Import librerie di base
 import { z } from 'zod';
 import type { infer as ZInfer } from 'zod';
 
-const IdSchema = z.union([z.string(), z.number()]).transform((v: string | number) => String(v));
-
-export const PlayerRefSchema = z.object({
-  id: IdSchema,
-  display_name: z.string().nullable().optional(),
-  jersey: z.union([z.string(), z.number()]).nullable().optional(),
-  image_path: z.string().nullable().optional(),
-  team_id: IdSchema.nullable().optional(),
+// Riga della RPC get_players_recent_form (forma recente per giocatore)
+export const RecentFormRowSchema = z.object({
+  player_id: z.number(),
+  position_id: z.number().nullable().optional(),
+  fixture_id: z.number(),
+  fixture_date: z.string(),
+  is_home: z.boolean().nullable().optional(),
+  minutes_played: z.number(),
+  fouls: z.number(),
+  fouls_drawn: z.number(),
+  tackles: z.number(),
+  yellow_cards: z.number(),
+  red_cards: z.number(),
 });
 
-// Riga da frequent_lineups con join player
-export const FrequentLineupRowSchema = z.object({
-  team_id: IdSchema,
-  player_id: IdSchema,
-  formation_field: z.string().nullable().optional(),
-  player: PlayerRefSchema.nullable().optional(),
+export type RecentFormRow = ZInfer<typeof RecentFormRowSchema>;
+
+// Anagrafica arbitro (join da fixtures.referee_id -> referees)
+export const RefereeRowSchema = z
+  .object({
+    id: z.number(),
+    display_name: z.string().nullable().optional(),
+    common_name: z.string().nullable().optional(),
+    name: z.string().nullable().optional(),
+    image_path: z.string().nullable().optional(),
+  })
+  .nullable();
+
+// Riga referee_statistics (medie per lega/stagione)
+export const RefereeStatsRowSchema = z.object({
+  referee_id: z.number(),
+  matches_count: z.number(),
+  avg_yellow_cards_per_match: z.number().nullable(),
+  avg_fouls_per_match: z.number().nullable(),
 });
-
-export type FrequentLineupRow = ZInfer<typeof FrequentLineupRowSchema>;
-
-// Riga da lineups con join player (formazioni ufficiali)
-export const LineupWithPlayerRowSchema = z.object({
-  fixture_id: IdSchema,
-  team_id: IdSchema,
-  player_id: IdSchema,
-  formation_field: z.string().nullable().optional(),
-  player: PlayerRefSchema.nullable().optional(),
-});
-
-export type LineupWithPlayerRow = ZInfer<typeof LineupWithPlayerRowSchema>;

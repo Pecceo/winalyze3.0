@@ -1,10 +1,20 @@
 {
   "header": {
-    "title": "Spiele von heute"
+    "title": "Spiele"
+  },
+  "date": {
+    "today": "Heute",
+    "tomorrow": "Morgen",
+    "yesterday": "Gestern",
+    "previousDay": "Vorheriger Tag",
+    "nextDay": "Nächster Tag",
+    "openCalendar": "Kalender öffnen",
+    "previousMonth": "Vorheriger Monat",
+    "nextMonth": "Nächster Monat"
   },
   "empty": {
-    "title": "Keine Spiele für heute geplant",
-    "accessibility": "Keine Spiele verfügbar"
+    "title": "Keine Spiele für dieses Datum geplant",
+    "accessibility": "Keine Spiele für dieses Datum verfügbar"
   },
   "error": {
     "accessibility": "Fehler beim Laden der Spiele"
@@ -17,6 +27,12 @@
   "card": {
     "accessibility": "Spiel",
     "hint": "Spieldetails öffnen"
+  },
+  "summary": {
+    "matches": "Spiele",
+    "live": "Live",
+    "leagues": "Ligen",
+    "liveCount": "{{count}} live"
   },
   "status": {
     "finished": "Beendet",

@@ -17,16 +17,19 @@ import { useLeaguePerfOpen } from '@/modules/leagues/utils/useLeaguePerfOpen';
 
 // Import componenti/moduli interni
 import { TeamList } from '../components/TeamList';
-import { useTeams } from '../hooks/useTeams';
+import { useTeamsDirectory } from '../hooks/useTeamsDirectory';
 import { registerTeamsI18n, lt } from '../i18n/register';
 
-export type TeamsScreenProps = { leagueId: string };
+export type TeamsScreenProps = { leagueId: string; seasonId?: string | number | null };
 
-export function TeamsScreen({ leagueId }: TeamsScreenProps) {
+export function TeamsScreen({ leagueId, seasonId = null }: TeamsScreenProps) {
   registerTeamsI18n();
   const router = useRouter();
   const theme = useAppTheme();
-  const { data, loading, errorMessage, refresh } = useTeams(leagueId);
+  const { rows, sort, hasStandings, loading, errorMessage, refresh } = useTeamsDirectory(
+    leagueId,
+    seasonId,
+  );
   const enabled = isLeaguesTeamsEnabled();
   const styles = useMemo(() => {
     const next: { disabledText: TextStyle; disabledWrap: ViewStyle; screen: ViewStyle } = {
@@ -44,25 +47,27 @@ export function TeamsScreen({ leagueId }: TeamsScreenProps) {
 
   // Effetti (useEffect)
   useEffect(() => {
-    track('Leagues.Teams.Opened', { leagueId });
-  }, [leagueId]);
+    track('Leagues.Teams.Opened', { leagueId, seasonId });
+  }, [leagueId, seasonId]);
 
   const teamsPerf = useMemo(() => {
     const status = !enabled
       ? 'disabled'
       : errorMessage
         ? 'error'
-        : data.length === 0
+        : rows.length === 0
           ? 'empty'
           : 'success';
 
     return {
       metrics: {
-        teamsCount: data.length,
+        teamsCount: rows.length,
+        hasStandings,
+        sort,
       },
       status,
     } as const;
-  }, [data.length, enabled, errorMessage]);
+  }, [enabled, errorMessage, hasStandings, rows.length, sort]);
 
   useLeaguePerfOpen({
     analyticsEvent: 'Leagues.Teams.Perf.Open',
@@ -85,17 +90,16 @@ export function TeamsScreen({ leagueId }: TeamsScreenProps) {
   return (
     <View testID="screen.league.teams" style={styles.screen}>
       <TeamList
-        teams={data}
+        rows={rows}
         loading={loading}
         error={errorMessage}
         onRefresh={() => {
-          // Pull-to-refresh richiama il refetch dell'hook
-          track('Leagues.Teams.PullToRefresh', { leagueId });
-          // usa il metodo refresh esposto dall'hook
+          // Richiamato dal retry dello stato di errore
+          track('Leagues.Teams.Refresh', { leagueId, seasonId });
           refresh();
         }}
         onTeamPress={(id) => {
-          track('Leagues.Teams.Navigate.Team', { leagueId, teamId: id });
+          track('Leagues.Teams.Navigate.Team', { leagueId, seasonId, teamId: id });
           router.push(`/team/${id}`);
         }}
       />

@@ -18,10 +18,11 @@ const ui = StyleSheet.create({
 export default function StatisticsRoute() {
   const league = useLeagueContext();
   const leagueId = league?.leagueId;
+  const seasonId = league?.leagueData?.season ?? null;
   return (
     <LeagueTabFrame>
       {leagueId ? (
-        <StatisticsScreen leagueId={leagueId} />
+        <StatisticsScreen leagueId={leagueId} seasonId={seasonId} />
       ) : (
         <View style={ui.invalidWrap}>
           <Text style={ui.invalidText}>Lega non disponibile</Text>

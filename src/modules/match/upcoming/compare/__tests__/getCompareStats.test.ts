@@ -5,7 +5,7 @@
 
 // Import componenti/moduli interni
 import { getCompareStats } from '../services/getCompareStats';
-import { defaultTeamStats } from '../types/teamStats';
+import { observedZeroTeamStats } from '../types/teamStats';
 
 jest.mock('@/core/analytics', () => ({ track: jest.fn() }));
 const mockWarn = jest.fn();
@@ -37,19 +37,28 @@ function makeResult(data: unknown, err: unknown = null) {
 function createSupabaseStub(
   homeResolver: (signal: AbortSignal) => Promise<unknown>,
   awayResolver: (signal: AbortSignal) => Promise<unknown>,
+  eqCalls?: Array<{ table: string; column: string; value: number }>,
 ) {
   let currentSignal: AbortSignal | null = null;
-  const chain = (resolver: (signal: AbortSignal) => Promise<unknown>) => ({
-    select: () => chain(resolver),
-    eq: () => chain(resolver),
+  let fromCallCount = 0;
+  const chain = (table: string, resolver: (signal: AbortSignal) => Promise<unknown>) => ({
+    select: () => chain(table, resolver),
+    eq: (column: string, value: number) => {
+      eqCalls?.push({ table, column, value });
+      return chain(table, resolver);
+    },
     abortSignal: (signal: AbortSignal) => {
       currentSignal = signal;
-      return chain(resolver);
+      return chain(table, resolver);
     },
     maybeSingle: () => resolver(currentSignal as AbortSignal),
   });
   return {
-    from: (table: string) => (table.includes('home') ? chain(homeResolver) : chain(awayResolver)),
+    from: (table: string) => {
+      const resolver = fromCallCount % 2 === 0 ? homeResolver : awayResolver;
+      fromCallCount += 1;
+      return chain(table, resolver);
+    },
   };
 }
 
@@ -69,8 +78,8 @@ describe('getCompareStats', () => {
   });
 
   it('returns home/away stats on success', async () => {
-    const homeData = { ...defaultTeamStats, avg_shots_for: 11 };
-    const awayData = { ...defaultTeamStats, avg_shots_for: 7 };
+    const homeData = { ...observedZeroTeamStats, avg_shots_for: 11 };
+    const awayData = { ...observedZeroTeamStats, avg_shots_for: 7 };
 
     mockGetSupabaseClient.mockReturnValue(
       createSupabaseStub(
@@ -80,8 +89,61 @@ describe('getCompareStats', () => {
     );
 
     const res = await getCompareStats(baseParams);
-    expect(res.homeStats.avg_shots_for).toBe(11);
-    expect(res.awayStats.avg_shots_for).toBe(7);
+    expect(res.homeStats?.avg_shots_for).toBe(11);
+    expect(res.awayStats?.avg_shots_for).toBe(7);
+  });
+
+  it('scopes team stats to league and season', async () => {
+    const eqCalls: Array<{ table: string; column: string; value: number }> = [];
+
+    mockGetSupabaseClient.mockReturnValue(
+      createSupabaseStub(
+        async () => makeResult(observedZeroTeamStats),
+        async () => makeResult(observedZeroTeamStats),
+        eqCalls,
+      ),
+    );
+
+    await getCompareStats({ ...baseParams, seasonId: 2026 });
+
+    expect(eqCalls).toEqual([
+      { table: 'team_general_stats', column: 'team_id', value: 1 },
+      { table: 'team_general_stats', column: 'league_id', value: 3 },
+      { table: 'team_general_stats', column: 'season_id', value: 2026 },
+      { table: 'team_general_stats', column: 'team_id', value: 2 },
+      { table: 'team_general_stats', column: 'league_id', value: 3 },
+      { table: 'team_general_stats', column: 'season_id', value: 2026 },
+    ]);
+  });
+
+  it('uses rolling general tables for rolling filters', async () => {
+    const eqCalls: Array<{ table: string; column: string; value: number }> = [];
+
+    mockGetSupabaseClient.mockReturnValue(
+      createSupabaseStub(
+        async () => makeResult(observedZeroTeamStats),
+        async () => makeResult(observedZeroTeamStats),
+        eqCalls,
+      ),
+    );
+
+    await getCompareStats({ ...baseParams, filterMode: 'ultime5', seasonId: 2026 });
+    await getCompareStats({ ...baseParams, filterMode: 'ultime10', seasonId: 2026 });
+
+    expect(eqCalls.map((call) => call.table)).toEqual([
+      'team_last5_general_stats',
+      'team_last5_general_stats',
+      'team_last5_general_stats',
+      'team_last5_general_stats',
+      'team_last5_general_stats',
+      'team_last5_general_stats',
+      'team_last10_general_stats',
+      'team_last10_general_stats',
+      'team_last10_general_stats',
+      'team_last10_general_stats',
+      'team_last10_general_stats',
+      'team_last10_general_stats',
+    ]);
   });
 
   it('throws when supabase client is unavailable', async () => {
@@ -91,7 +153,7 @@ describe('getCompareStats', () => {
     expect(mockError).toHaveBeenCalled();
   });
 
-  it('returns default stats for invalid ids', async () => {
+  it('returns no stats for invalid ids', async () => {
     mockGetSupabaseClient.mockReturnValue(
       createSupabaseStub(
         async () => makeResult(null),
@@ -106,13 +168,13 @@ describe('getCompareStats', () => {
       leagueId: 'z',
     });
 
-    expect(res.homeStats).toEqual(defaultTeamStats);
-    expect(res.awayStats).toEqual(defaultTeamStats);
+    expect(res.homeStats).toBeNull();
+    expect(res.awayStats).toBeNull();
     expect(mockWarn).toHaveBeenCalled();
   });
 
-  it('maps PGRST116 to default stats', async () => {
-    const awayData = { ...defaultTeamStats, avg_corners_for: 4 };
+  it('maps PGRST116 to no stats without fabricating zeroes', async () => {
+    const awayData = { ...observedZeroTeamStats, avg_corners_for: 4 };
 
     mockGetSupabaseClient.mockReturnValue(
       createSupabaseStub(
@@ -122,12 +184,12 @@ describe('getCompareStats', () => {
     );
 
     const res = await getCompareStats(baseParams);
-    expect(res.homeStats).toEqual(defaultTeamStats);
-    expect(res.awayStats.avg_corners_for).toBe(4);
+    expect(res.homeStats).toBeNull();
+    expect(res.awayStats?.avg_corners_for).toBe(4);
     expect(mockWarn).toHaveBeenCalled();
   });
 
-  it('returns default stats when data is empty', async () => {
+  it('returns no stats when data is empty', async () => {
     mockGetSupabaseClient.mockReturnValue(
       createSupabaseStub(
         async () => makeResult(null),
@@ -136,8 +198,8 @@ describe('getCompareStats', () => {
     );
 
     const res = await getCompareStats(baseParams);
-    expect(res.homeStats).toEqual(defaultTeamStats);
-    expect(res.awayStats).toEqual(defaultTeamStats);
+    expect(res.homeStats).toBeNull();
+    expect(res.awayStats).toBeNull();
     expect(mockWarn).toHaveBeenCalled();
   });
 
@@ -166,7 +228,7 @@ describe('getCompareStats', () => {
   it('propagates generic errors', async () => {
     mockGetSupabaseClient.mockReturnValue(
       createSupabaseStub(
-        async () => makeResult(defaultTeamStats),
+        async () => makeResult(observedZeroTeamStats),
         async () => makeResult(null, { code: 'XX', message: 'boom' }),
       ),
     );
@@ -175,27 +237,27 @@ describe('getCompareStats', () => {
     expect(mockError).toHaveBeenCalled();
   });
 
-  it('riempie i campi mancanti con 0 senza scartare i valori presenti', async () => {
+  it('preserva null per i campi mancanti senza scartare i valori presenti', async () => {
     const partial: Record<string, unknown> = { avg_shots_for: 5 }; // altri campi assenti
 
     mockGetSupabaseClient.mockReturnValue(
       createSupabaseStub(
         async () => makeResult(partial),
-        async () => makeResult(defaultTeamStats),
+        async () => makeResult(observedZeroTeamStats),
       ),
     );
 
     const res = await getCompareStats(baseParams);
-    expect(res.homeStats.avg_shots_for).toBe(5);
-    expect(res.homeStats.avg_corners_for).toBe(0);
-    expect(res.awayStats).toEqual(defaultTeamStats);
+    expect(res.homeStats?.avg_shots_for).toBe(5);
+    expect(res.homeStats?.avg_corners_for).toBeNull();
+    expect(res.awayStats).toEqual(observedZeroTeamStats);
     expect(mockWarn).not.toHaveBeenCalled();
   });
 
-  it('coerces numeric strings e sostituisce i NaN con 0 senza perdere gli altri valori', async () => {
-    const homeData: Record<string, unknown> = { ...defaultTeamStats, avg_shots_for: '12' };
+  it('coerces numeric strings e preserva NaN come assenza senza perdere gli altri valori', async () => {
+    const homeData: Record<string, unknown> = { ...observedZeroTeamStats, avg_shots_for: '12' };
     const awayData: Record<string, unknown> = {
-      ...defaultTeamStats,
+      ...observedZeroTeamStats,
       avg_offsides_against: NaN,
       avg_corners_for: 3,
     };
@@ -208,9 +270,9 @@ describe('getCompareStats', () => {
     );
 
     const res = await getCompareStats(baseParams);
-    expect(res.homeStats.avg_shots_for).toBe(12);
-    expect(res.awayStats.avg_offsides_against).toBe(0);
-    expect(res.awayStats.avg_corners_for).toBe(3);
+    expect(res.homeStats?.avg_shots_for).toBe(12);
+    expect(res.awayStats?.avg_offsides_against).toBeNull();
+    expect(res.awayStats?.avg_corners_for).toBe(3);
     // Con NaN in input, Zod può fallire la validazione (NaN non è un number valido),
     // e il service fa fallback su sanitizeTeamStats loggando un warn.
     expect(mockWarn).toHaveBeenCalled();
@@ -245,7 +307,7 @@ describe('getCompareStats', () => {
       if (signal.aborted) {
         return Promise.reject({ name: 'AbortError' });
       }
-      return makeResult(defaultTeamStats);
+      return makeResult(observedZeroTeamStats);
     };
 
     mockGetSupabaseClient.mockReturnValue(createSupabaseStub(resolver, resolver));

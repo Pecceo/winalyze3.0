@@ -19,6 +19,14 @@ function createWrapper(client: QueryClient) {
 
 describe('useReferees', () => {
   const clients: QueryClient[] = [];
+  const splitZero = {
+    foulsHome: 0,
+    foulsAway: 0,
+    yellowHome: 0,
+    yellowAway: 0,
+    redHome: 0,
+    redAway: 0,
+  };
   const sample: Referee[] = [
     {
       id: 'a',
@@ -27,6 +35,7 @@ describe('useReferees', () => {
       avgFoulsPerMatch: 10,
       avgYellowCardsPerMatch: 3,
       avgRedCardsPerMatch: 1,
+      ...splitZero,
     },
     {
       id: 'b',
@@ -35,6 +44,7 @@ describe('useReferees', () => {
       avgFoulsPerMatch: 8,
       avgYellowCardsPerMatch: 2,
       avgRedCardsPerMatch: 0.5,
+      ...splitZero,
     },
   ];
 
@@ -74,8 +84,9 @@ describe('useReferees', () => {
     expect(result.current.averages.fouls).toBeCloseTo(8.67, 2);
     expect(resultsSpy).not.toHaveBeenCalled();
 
+    // 'fouls' è la metrica attiva di default: ri-selezionarla inverte la direzione.
     act(() => {
-      result.current.setSort('matchesCount');
+      result.current.selectMetric('fouls');
     });
     await waitFor(() => expect(result.current.sortDirection).toBe('asc'));
     unmount();
@@ -113,7 +124,17 @@ describe('useReferees', () => {
     await waitFor(() => expect(result.current.sortedReferees.length).toBe(2));
     expect(resultsSpy).not.toHaveBeenCalled();
 
+    act(() => {
+      result.current.selectMetric('yellow');
+      result.current.selectMetric('yellow');
+    });
+    expect(result.current.activeMetric).toBe('yellow');
+    expect(result.current.sortDirection).toBe('asc');
+
     rerender({ mode: 'results' });
+
+    expect(result.current.activeMetric).toBe('draw');
+    expect(result.current.sortDirection).toBe('desc');
 
     await waitFor(() => expect(resultsSpy).toHaveBeenCalledTimes(1));
     await waitFor(() =>
@@ -123,6 +144,8 @@ describe('useReferees', () => {
     );
 
     rerender({ mode: 'discipline' });
+    expect(result.current.activeMetric).toBe('fouls');
+    expect(result.current.sortDirection).toBe('desc');
     rerender({ mode: 'results' });
 
     await waitFor(() =>
@@ -131,6 +154,37 @@ describe('useReferees', () => {
       }),
     );
     expect(resultsSpy).toHaveBeenCalledTimes(1);
+    unmount();
+  });
+
+  it('passa seasonId ai fetch arbitri e risultati', async () => {
+    const refereesSpy = jest.spyOn(queries, 'getRefereesByLeague').mockResolvedValue({
+      referees: sample,
+      discardedCount: 0,
+      rawCount: 2,
+      source: 'referees_by_league',
+      rpcAttempted: true,
+      rpcFailed: false,
+      timings: { queryMs: 1, totalMs: 1 },
+    });
+    const resultsSpy = jest.spyOn(queries, 'getRefereeResultsByLeague').mockResolvedValue({
+      resultsByReferee: {},
+      averages: { homeWinPct: 0, drawPct: 0, awayWinPct: 0 },
+      totalMatches: 0,
+    });
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false, gcTime: 0, staleTime: 0 } },
+    });
+    clients.push(client);
+
+    const { result, unmount } = renderHook(() => useReferees('l1', 'results', 25646), {
+      wrapper: createWrapper(client),
+    });
+
+    await waitFor(() => expect(result.current.sortedReferees.length).toBe(2));
+    await waitFor(() => expect(resultsSpy).toHaveBeenCalledTimes(1));
+    expect(refereesSpy).toHaveBeenCalledWith('l1', expect.objectContaining({ seasonId: 25646 }));
+    expect(resultsSpy).toHaveBeenCalledWith('l1', expect.objectContaining({ seasonId: 25646 }));
     unmount();
   });
 

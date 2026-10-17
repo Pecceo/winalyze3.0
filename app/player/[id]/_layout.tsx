@@ -13,6 +13,7 @@ import { supabase } from '@/core/supabase';
 import { useAppTheme } from '@/core/theme';
 import {
   buildPlayerCompetitionScope,
+  resolvePlayerSeasonKey,
   type PlayerCompetitionOption,
 } from '@/modules/player/common/competitionScope';
 import { getPlayerHeaderReadModel } from '@/modules/route-headers/services';
@@ -26,6 +27,7 @@ export default function PlayerDetailLayout() {
   const [playerData, setPlayerData] = useState<PlayerData | null>(null);
   const [competitionOptions, setCompetitionOptions] = useState<PlayerCompetitionOption[]>([]);
   const [selectedCompetitionId, setSelectedCompetitionId] = useState<number | null>(null);
+  const [selectedSeasonKey, setSelectedSeasonKey] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const styles = useMemo(
@@ -49,73 +51,104 @@ export default function PlayerDetailLayout() {
     [theme],
   );
 
-  const fetchPlayerData = async () => {
+  useEffect(() => {
     if (!supabase || !playerIdParam) {
       setPlayerData(null);
       setCompetitionOptions([]);
       setSelectedCompetitionId(null);
+      setSelectedSeasonKey(null);
       setLoading(false);
       return;
     }
 
-    try {
-      setLoading(true);
-      setError(null);
-      const playerIdNum = Number(playerIdParam);
-      if (!Number.isFinite(playerIdNum)) {
-        setError(
-          pd(
-            'layout.loadPlayerError',
-            'Si è verificato un errore durante il caricamento del giocatore',
-          ),
-        );
-        setCompetitionOptions([]);
-        return;
-      }
-
-      const readModel = await getPlayerHeaderReadModel(playerIdNum, undefined, supabase);
-
-      if (!readModel) {
-        setError(
-          pd(
-            'layout.loadPlayerError',
-            'Si è verificato un errore durante il caricamento del giocatore',
-          ),
-        );
-        setCompetitionOptions([]);
-        return;
-      }
-
-      setCompetitionOptions(readModel.competitionOptions);
-      setPlayerData(readModel.playerData);
-    } catch {
+    setLoading(true);
+    setError(null);
+    const playerIdNum = Number(playerIdParam);
+    if (!Number.isFinite(playerIdNum)) {
       setError(
-        pd('layout.loadDataError', 'Si è verificato un errore durante il caricamento dei dati'),
+        pd(
+          'layout.loadPlayerError',
+          'Si è verificato un errore durante il caricamento del giocatore',
+        ),
       );
       setCompetitionOptions([]);
-    } finally {
+      setSelectedSeasonKey(null);
       setLoading(false);
+      return;
     }
-  };
 
-  useEffect(() => {
-    fetchPlayerData();
+    let active = true;
+    const abortController = new AbortController();
+
+    void getPlayerHeaderReadModel(playerIdNum, abortController.signal, supabase)
+      .then((readModel) => {
+        if (!active) return;
+        if (!readModel) {
+          setError(
+            pd(
+              'layout.loadPlayerError',
+              'Si è verificato un errore durante il caricamento del giocatore',
+            ),
+          );
+          setCompetitionOptions([]);
+          setSelectedSeasonKey(null);
+          return;
+        }
+
+        setCompetitionOptions(readModel.competitionOptions);
+        setPlayerData(readModel.playerData);
+      })
+      .catch(() => {
+        if (!active) return;
+        setError(
+          pd('layout.loadDataError', 'Si è verificato un errore durante il caricamento dei dati'),
+        );
+        setCompetitionOptions([]);
+        setSelectedSeasonKey(null);
+      })
+      .finally(() => {
+        if (active) {
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      active = false;
+      abortController.abort();
+    };
   }, [playerIdParam]);
 
   useEffect(() => {
-    if (selectedCompetitionId === null) return;
-    if (!competitionOptions.some((option) => option.leagueId === selectedCompetitionId)) {
+    const normalizedCompetitionId =
+      selectedCompetitionId !== null &&
+      !competitionOptions.some((option) => option.leagueId === selectedCompetitionId)
+        ? null
+        : selectedCompetitionId;
+
+    if (normalizedCompetitionId !== selectedCompetitionId) {
       setSelectedCompetitionId(null);
+      return;
     }
-  }, [competitionOptions, selectedCompetitionId]);
+
+    const resolvedSeasonKey = resolvePlayerSeasonKey({
+      options: competitionOptions,
+      selectedCompetitionId: normalizedCompetitionId,
+      selectedSeasonKey,
+    });
+
+    if (resolvedSeasonKey !== selectedSeasonKey) {
+      setSelectedSeasonKey(resolvedSeasonKey);
+    }
+  }, [competitionOptions, selectedCompetitionId, selectedSeasonKey]);
 
   const competitionScope = useMemo(
     () =>
       buildPlayerCompetitionScope({
         selectedCompetitionId,
+        selectedSeasonKey,
         options: competitionOptions,
       }),
-    [competitionOptions, selectedCompetitionId],
+    [competitionOptions, selectedCompetitionId, selectedSeasonKey],
   );
 
   if (loading) {
@@ -170,6 +203,8 @@ export default function PlayerDetailLayout() {
           competitionOptions,
           selectedCompetitionId,
           setSelectedCompetitionId,
+          selectedSeasonKey,
+          setSelectedSeasonKey,
           competitionScope,
         }}
       >

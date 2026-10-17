@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import React from 'react';
+import { StyleSheet } from 'react-native';
 
 import { QuotesScreen } from '../screens/QuotesScreen';
 import * as queries from '../services/queries';
@@ -11,6 +12,7 @@ jest.mock('../services/queries', () => {
     {
       id: 'm1',
       league_id: '1',
+      season_id: '2026',
       date: '2026-03-10T20:00:00.000Z',
       round: '25',
       status: 'DA GIOCARE',
@@ -67,17 +69,21 @@ function renderWithClient(ui: React.ReactElement) {
 
 describe('QuotesScreen integration (3-card)', () => {
   beforeEach(() => {
+    jest.clearAllMocks();
     (AsyncStorage.getItem as jest.MockedFunction<typeof AsyncStorage.getItem>).mockResolvedValue(
       null,
     );
   });
 
   it('selects match/category/market and renders sorted odds list', async () => {
-    const { getByTestId, findByText, getByText, getAllByTestId } = renderWithClient(
-      <QuotesScreen leagueId="L1" />,
+    const { getByTestId, findByText, getByText } = renderWithClient(
+      <QuotesScreen leagueId="L1" seasonId={2026} />,
     );
 
     await waitFor(() => expect(getByTestId('match-m1')).toBeTruthy());
+    expect(queries.getUpcomingMatchesForNextRound).toHaveBeenCalledWith('L1', {
+      seasonId: 2026,
+    });
     fireEvent.press(getByTestId('match-m1'));
 
     fireEvent.press(getByText('Partita'));
@@ -85,19 +91,16 @@ describe('QuotesScreen integration (3-card)', () => {
     const market = await findByText('Doppia Chance');
     fireEvent.press(market);
 
-    await waitFor(() => {
-      const rows = getAllByTestId(/odd-/);
-      const ids = rows.map((node) => String(node.props.testID).replace('odd-', ''));
-      expect(ids).toEqual(['o1']);
-    });
-
-    fireEvent.press(getAllByTestId(/odd-/)[0]!);
+    // Nuova UI: un outcome normalizzato ("1") con la quota migliore, espandibile per i book.
+    await waitFor(() => expect(getByTestId('quotes.outcome.o:1|')).toBeTruthy());
+    expect(getByText('2.20')).toBeTruthy(); // best = Book A
+    fireEvent.press(getByTestId('quotes.outcome.o:1|.header'));
     await findByText('Book B');
   });
 
   it('reveals cards progressively (match -> category -> market)', async () => {
     const { getByTestId, queryByTestId, getByText } = renderWithClient(
-      <QuotesScreen leagueId="L1" />,
+      <QuotesScreen leagueId="L1" seasonId={2026} />,
     );
 
     expect(queryByTestId('card-category')).toBeNull();
@@ -111,6 +114,12 @@ describe('QuotesScreen integration (3-card)', () => {
 
     fireEvent.press(getByText('Partita'));
     await waitFor(() => expect(getByTestId('card-market')).toBeTruthy());
+
+    for (const testID of ['card-match', 'card-category', 'card-market']) {
+      const cardStyle = StyleSheet.flatten(getByTestId(testID).props.style);
+      expect(cardStyle.backgroundColor).toBe('transparent');
+      expect(cardStyle.borderWidth).toBe(0);
+    }
   });
 
   it('shows match error state and allows retry', async () => {
@@ -118,11 +127,30 @@ describe('QuotesScreen integration (3-card)', () => {
       throw new Error('boom');
     });
 
-    const { findByText, getByTestId } = renderWithClient(<QuotesScreen leagueId="L1" />);
+    const { findByText, getByTestId } = renderWithClient(
+      <QuotesScreen leagueId="L1" seasonId={2026} />,
+    );
 
     const retryButton = await findByText('Riprova');
     fireEvent.press(retryButton);
 
     await waitFor(() => expect(getByTestId('match-m1')).toBeTruthy());
+  });
+
+  it('shows a terminal empty state without retry when the season has ended', async () => {
+    const { findByText, queryByTestId, queryByText } = renderWithClient(
+      <QuotesScreen leagueId="L1" seasonEnded seasonId={2025} />,
+    );
+
+    expect(await findByText('Stagione conclusa')).toBeTruthy();
+    expect(
+      await findByText('La stagione è terminata: non possono esserci altre partite.'),
+    ).toBeTruthy();
+    expect(queryByText('Riprova')).toBeNull();
+    expect(queryByText(/Seleziona Partita/i)).toBeNull();
+    expect(queryByText('Tocca qui per azzerare tutte le selezioni')).toBeNull();
+    expect(queryByTestId('card-match')).toBeNull();
+    expect(queryByTestId('quotes.resetAll')).toBeNull();
+    expect(queries.getUpcomingMatchesForNextRound).not.toHaveBeenCalled();
   });
 });

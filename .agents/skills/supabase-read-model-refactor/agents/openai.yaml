@@ -1,4 +1,4 @@
 interface:
-  display_name: "Supabase Read Model Refactor"
-  short_description: "Move heavy Supabase queries into SQL read models"
-  default_prompt: "Use $supabase-read-model-refactor to implement a WinAlyze SQL read-model bundle safely."
+  display_name: 'Supabase Read Model Refactor'
+  short_description: 'Move proven client assembly into SQL read models'
+  default_prompt: 'Use $supabase-read-model-refactor to evaluate and implement a justified WinAlyze SQL read-model boundary.'

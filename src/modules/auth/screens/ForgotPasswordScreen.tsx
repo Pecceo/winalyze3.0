@@ -4,17 +4,20 @@
 import { useRouter } from 'expo-router';
 import { Mail } from 'lucide-react-native';
 import React from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView } from 'react-native';
 
 import { useForm } from '@/app-lib/hooks/useForm';
 import { useAuth } from '@/core/auth/useAuth';
 import { Text, useAppTheme } from '@/core/theme';
 
+import { AuthBackButton } from '../components/AuthBackButton';
 import { AuthCard } from '../components/AuthCard';
+import { AuthInfoCard } from '../components/AuthInfoCard';
 import { AuthPrimaryButton } from '../components/AuthPrimaryButton';
 import { AuthShell } from '../components/AuthShell';
 import { AuthTextField } from '../components/AuthTextField';
 import { COPY } from '../constants/copy';
+import { AUTH_COLORS } from '../constants/visual';
 import { registerAuthI18n } from '../i18n/register';
 import { getAuthRedirectUrl } from '../services/redirects';
 import { mapAuthErrorMessage } from '../utils/mapAuthErrorMessage';
@@ -68,6 +71,10 @@ export function ForgotPasswordScreen(): React.JSX.Element {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+          <AuthBackButton
+            onPress={() => router.back()}
+            testID="auth.forgotPassword.back"
+          />
           <AuthCard title={COPY.forgotTitle} subtitle={COPY.forgotSubtitle}>
             {form.submitError ? (
               <Text variant="bodyMuted" style={styles.error}>
@@ -95,6 +102,12 @@ export function ForgotPasswordScreen(): React.JSX.Element {
               disabled={!form.isTouched}
               testID="auth.forgotPassword.submit"
             />
+            <AuthInfoCard title={COPY.forgotInfoTitle} body={COPY.forgotInfoBody} />
+            <Pressable onPress={() => router.replace('/auth/login')} style={styles.backToLogin}>
+              <Text variant="caption" style={styles.backToLoginText}>
+                {COPY.backToLogin}
+              </Text>
+            </Pressable>
           </AuthCard>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -105,10 +118,12 @@ export function ForgotPasswordScreen(): React.JSX.Element {
 const createStyles = (theme: ReturnType<typeof useAppTheme>) =>
   ({
     error: {
-      color: theme.colors.danger,
+      color: AUTH_COLORS.error,
     },
+    backToLogin: { alignItems: 'center', padding: theme.spacing.sm },
+    backToLoginText: { color: AUTH_COLORS.accentBright },
     footerText: {
-      color: theme.colors.textMuted,
+      color: AUTH_COLORS.textMuted,
       textAlign: 'center',
     },
     keyboard: {

@@ -12,7 +12,6 @@ import {
   calculateLineStats,
   calculateWinStats,
   getCardTone as getCardToneCompute,
-  getCardBorderColor,
   getNumericStatValue,
   getStatValue,
 } from '../utils/compute';
@@ -22,10 +21,17 @@ export type UsePreMatchAnalysisParams = {
   homeTeam: Team;
   awayTeam: Team;
   leagueId: string;
+  seasonId?: string | number | null;
+  homeLeagueId?: string;
+  awayLeagueId?: string;
 };
+
+const EMPTY_MATCHES: MatchData[] = [];
 
 export function usePreMatchAnalysis(params: UsePreMatchAnalysisParams) {
   const { homeTeam, awayTeam, leagueId } = params;
+  const homeLeagueId = params.homeLeagueId ?? leagueId;
+  const awayLeagueId = params.awayLeagueId ?? leagueId;
 
   // Filtri
   const [analysisMode, setAnalysisMode] = useState<AnalysisMode>('U/O Squadra');
@@ -64,11 +70,14 @@ export function usePreMatchAnalysis(params: UsePreMatchAnalysisParams) {
     if (openedTrackedRef.current) return;
     openedTrackedRef.current = true;
     track('Match.PreMatch.Analysis.Opened' as EventName, {
+      awayLeagueId,
       leagueId,
+      seasonId: params.seasonId ?? null,
+      homeLeagueId,
       homeTeamId: homeTeam.id,
       awayTeamId: awayTeam.id,
     });
-  }, []);
+  }, [awayLeagueId, awayTeam.id, homeLeagueId, homeTeam.id, leagueId, params.seasonId]);
 
   // Fetch
   const [page, setPage] = useState<number>(1);
@@ -76,32 +85,38 @@ export function usePreMatchAnalysis(params: UsePreMatchAnalysisParams) {
     homeTeamId: homeTeam.id,
     awayTeamId: awayTeam.id,
     leagueId,
+    seasonId: params.seasonId ?? null,
+    homeLeagueId,
+    awayLeagueId,
     page,
   });
 
-  const homeMatches: MatchData[] = data?.homeMatches ?? [];
-  const awayMatches: MatchData[] = data?.awayMatches ?? [];
+  const homeMatches: MatchData[] = data?.homeMatches ?? EMPTY_MATCHES;
+  const awayMatches: MatchData[] = data?.awayMatches ?? EMPTY_MATCHES;
 
   // Derivati: filtri location
-  const filterMatchesByLocation = (matches: MatchData[], teamId: string) => {
-    if (locationFilter === 'Casa/Trasferta') {
-      if (teamId === homeTeam.id) {
-        return matches.filter((m) => String(m.home_team_id) === String(teamId));
+  const filterMatchesByLocation = useCallback(
+    (matches: MatchData[], teamId: string) => {
+      if (debouncedLocationFilter === 'Casa/Trasferta') {
+        if (teamId === homeTeam.id) {
+          return matches.filter((m) => String(m.home_team_id) === String(teamId));
+        }
+        if (teamId === awayTeam.id) {
+          return matches.filter((m) => String(m.away_team_id) === String(teamId));
+        }
       }
-      if (teamId === awayTeam.id) {
-        return matches.filter((m) => String(m.away_team_id) === String(teamId));
-      }
-    }
-    return matches;
-  };
+      return matches;
+    },
+    [awayTeam.id, debouncedLocationFilter, homeTeam.id],
+  );
 
   const filteredHomeMatches = useMemo(
     () => filterMatchesByLocation(homeMatches, homeTeam.id),
-    [homeMatches, homeTeam.id, debouncedLocationFilter],
+    [filterMatchesByLocation, homeMatches, homeTeam.id],
   );
   const filteredAwayMatches = useMemo(
     () => filterMatchesByLocation(awayMatches, awayTeam.id),
-    [awayMatches, awayTeam.id, debouncedLocationFilter],
+    [awayMatches, awayTeam.id, filterMatchesByLocation],
   );
 
   // Helpers compute context
@@ -160,7 +175,7 @@ export function usePreMatchAnalysis(params: UsePreMatchAnalysisParams) {
       return calculateWinStats(
         filteredHomeMatches.map(toStrict) as MatchData[],
         homeTeam.id,
-        selectedStat,
+        debouncedSelectedStat,
       );
     }
     const maybeThreshold = parseFloat(debouncedLineaValue);
@@ -190,7 +205,7 @@ export function usePreMatchAnalysis(params: UsePreMatchAnalysisParams) {
       return calculateWinStats(
         filteredAwayMatches.map(toStrict) as MatchData[],
         awayTeam.id,
-        selectedStat,
+        debouncedSelectedStat,
       );
     }
     const maybeThreshold = parseFloat(debouncedLineaValue);
@@ -221,12 +236,6 @@ export function usePreMatchAnalysis(params: UsePreMatchAnalysisParams) {
     getStatValue({ ...computeCtxBase, match: toStrict(match), teamId: String(teamId) });
   const getNumericForMatch = (match: MatchData, teamId: string | number) =>
     getNumericStatValue({ ...computeCtxBase, match: toStrict(match), teamId: String(teamId) });
-  const getCardColor = (match: MatchData, teamId: string | number) =>
-    getCardBorderColor(toStrict(match), {
-      ...computeCtxBase,
-      teamId: String(teamId),
-      lineValue: debouncedLineaValue,
-    });
   const getCardTone = (match: MatchData, teamId: string | number) =>
     getCardToneCompute(toStrict(match), {
       ...computeCtxBase,
@@ -292,7 +301,6 @@ export function usePreMatchAnalysis(params: UsePreMatchAnalysisParams) {
 
     getStatForMatch,
     getNumericForMatch,
-    getCardColor,
     getCardTone,
 
     onChangeMode,

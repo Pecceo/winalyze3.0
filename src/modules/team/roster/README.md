@@ -3,14 +3,15 @@
 ## 1) Titolo + TL;DR
 
 **Modulo:** `src/modules/team/roster`  
-**Scopo:** mostrare la **rosa** (lista giocatori + allenatore) di una squadra con **filtro per ruolo** (Tutti/Portieri/Difensori/Centrocampisti/Attaccanti), **stati UI** (loading/error/empty) e **prefetch** su focus per rendere la tab più reattiva.
+**Scopo:** mostrare la **rosa** (lista giocatori + allenatore) di una squadra con un **riepilogo** in cima (n. giocatori, ripartizione per reparto, nazionalità), **filtro per ruolo con conteggi** (Tutti/POR/DIF/CEN/ATT), card con **numero di maglia in evidenza** e ruolo, e **stati UI** (loading/error/empty). Linguaggio colore per reparto: **POR oro · DIF blu · CEN verde · ATT rosso**.
 
 Cosa offre, in breve:
 
 - Una screen pronta: `RosterTabScreen` (export pubblico del modulo).
 - Un hook `useRoster(teamId)` basato su **TanStack Query** che gestisce fetch e filtro client-side (ruolo + ricerca debounced).
 - Un service `getRoster(teamId, signal?)` con fetch da **Supabase**, validazione runtime con **Zod**, logging e analytics.
-- UI modulare: `RosterList`, `RosterCard`, `FiltersChips`, `LoadingState`, `ErrorView`, `EmptyState`.
+- UI modulare: `RosterSummary`, `RosterList`, `RosterCard`, `FiltersChips`, `LoadingState` (gli stati error/empty arrivano da `@/shared/ui/states`).
+- Util pure: `utils/roster.ts` (`summarizeRoster` + colore/label reparto), `utils/color.ts` (`withAlpha`).
 
 **Quando usarlo**
 
@@ -27,6 +28,7 @@ Cosa offre, in breve:
 Include:
 
 - Rendering lista roster (virtualizzata) con card giocatori + allenatore (navigazione al profilo giocatore).
+- Riepilogo rosa derivato (numero giocatori, ripartizione per reparto, nazionalità) e conteggi per reparto nei filtri (da `summarizeRoster`).
 - Fetch roster per `teamId` da Supabase (`players` + coach via `team_coaches`), con normalizzazione del ruolo e validazione runtime.
 - Filtri client-side:
   - ruolo (ALL/GK/DEF/MID/ATT)
@@ -144,17 +146,20 @@ Riferimento: `./screens/RosterTabScreen.tsx`
 
 ### `components/`
 
+- `./components/RosterSummary.tsx`
+  - card riepilogo: n. giocatori + ripartizione per reparto (POR/DIF/CEN/ATT) + nazionalità (da `summarizeRoster`).
+
 - `./components/FiltersChips.tsx`
-  - chips orizzontali per selezionare `RoleFilter`.
-  - label i18n locale (`filters.all`, `roles.*`).
+  - **pill segmentate** per `RoleFilter` con **conteggio** per reparto (prop `counts`); attivo = fill accent.
+  - label i18n locale (`filters.all`, `roles.short.*`).
 
 - `./components/RosterList.tsx`
   - lista virtualizzata (`VirtualList`).
-  - modalità `grouped`: costruisce items con header per ruolo via `buildItems` e `ROLE_ORDER`.
+  - modalità `grouped`: header di reparto con **barra colore + label + conteggio** via `buildItems`/`ROLE_DEFS`.
 
 - `./components/RosterCard.tsx`
-  - card per giocatore o allenatore (pressable solo per giocatori).
-  - navigazione: `router.push(/player/:id)`.
+  - card giocatore: **numero di maglia in evidenza** (colore reparto), **ruolo singolare** localizzato, **accento colore reparto**, badge capitano oro; **allenatore** reso come **striscia distinta** (branch `isCoach`).
+  - navigazione: `router.push(/player/:id)` (pressable solo per giocatori).
   - a11y: `accessibilityRole="button"` quando pressable, label con nome (+ numero se disponibile).
   - analytics: `Team.Roster.Navigate.Player` / `.Unavailable`.
 
@@ -231,7 +236,7 @@ Riferimento: `./types/index.ts`
    - loading → `LoadingState`
    - error → `ErrorView` con `onRetry={refetch}`
    - empty/no-results → `EmptyState`
-   - success → `RosterList` (+ grouped se role ALL).
+   - success → `RosterSummary` (riepilogo) + `RosterList` (+ grouped se role ALL); `FiltersChips` mostra i conteggi per reparto.
 5. Interazione:
    - tap su una `RosterCard` → `router.push('/player/:id')` + `track('Team.Roster.Navigate.Player')`.
 6. Ottimizzazione:
@@ -290,6 +295,9 @@ Cartelle individuate nel modulo:
 - `./tests/RosterCard.test.tsx`
   - `press` sulla card → `router.push('/player/:id')`.
 
+- `./tests/roster.util.test.ts`
+  - `summarizeRoster` (conteggi reparto + nazionalità distinte) e helper ruolo (`getRoleKey`/`getRoleAccent`).
+
 - `./__tests__/a11y.spec.tsx`
   - `RosterCard` espone role `button` e un `accessibilityLabel` contenente il nome.
 
@@ -323,9 +331,12 @@ Cartelle individuate nel modulo:
 | `./services/getRoster.ts`               | Service Supabase + normalizzazione ruolo + Zod + analytics            |
 | `./services/schemas.ts`                 | Schemi Zod e coercion (id/jersey)                                     |
 | `./types/index.ts`                      | Tipi `Player` e `Role`                                                |
-| `./components/FiltersChips.tsx`         | UI filtro ruolo (chips)                                               |
-| `./components/RosterList.tsx`           | VirtualList + raggruppamento per ruolo                                |
-| `./components/RosterCard.tsx`           | Card giocatore + a11y + navigazione `/player/:id`                     |
+| `./components/RosterSummary.tsx`        | Riepilogo rosa: n. giocatori + reparti + nazionalità                  |
+| `./components/FiltersChips.tsx`         | Pill filtro ruolo con conteggi                                        |
+| `./components/RosterList.tsx`           | VirtualList + header reparto colorati con conteggio                   |
+| `./components/RosterCard.tsx`           | Card giocatore (numero+ruolo) / striscia allenatore + navigazione     |
+| `./utils/roster.ts`                     | `summarizeRoster` + colore/label reparto                              |
+| `./utils/color.ts`                      | `withAlpha` per fill/border traslucidi                                |
 | `./components/LoadingState.tsx`         | Stato loading                                                         |
 | `./components/ErrorView.tsx`            | Stato errore + retry                                                  |
 | `./components/EmptyState.tsx`           | Stato vuoto                                                           |

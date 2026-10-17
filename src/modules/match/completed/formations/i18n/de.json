@@ -5,6 +5,7 @@
     "generic": "Etwas ist schiefgelaufen"
   },
   "subs": {
+    "title": "Auswechslungen",
     "loading": "Auswechslungen werden geladen...",
     "error": {
       "generic": "Fehler beim Laden der Auswechslungen"

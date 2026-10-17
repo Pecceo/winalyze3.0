@@ -37,6 +37,7 @@ export default function AnalysisTab() {
             logo: matchData.away_team?.logo ?? '',
           }}
           leagueId={String(matchData.league_id)}
+          seasonId={matchData.season_id ?? matchData.league?.season ?? null}
           marketFamily={marketFamily}
         />
       ) : (

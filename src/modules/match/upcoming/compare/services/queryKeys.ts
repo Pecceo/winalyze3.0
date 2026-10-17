@@ -7,13 +7,23 @@ import type { FilterMode } from '../types/filters';
 
 export type CompareStatsKeyParams = {
   leagueId: string;
+  seasonId?: string | number | null;
   homeTeamId: string;
   awayTeamId: string;
   filterMode: FilterMode;
 };
 
 export const compareStatsKey = (p: CompareStatsKeyParams) =>
-  ['match', 'prematch', 'compare', p.leagueId, p.homeTeamId, p.awayTeamId, p.filterMode] as const;
+  [
+    'match',
+    'prematch',
+    'compare',
+    p.leagueId,
+    p.seasonId ?? 'season:unknown',
+    p.homeTeamId,
+    p.awayTeamId,
+    p.filterMode,
+  ] as const;
 
 export const compareHalfTimeCalibrationKey = (p: Omit<CompareStatsKeyParams, 'filterMode'>) =>
   [
@@ -22,6 +32,36 @@ export const compareHalfTimeCalibrationKey = (p: Omit<CompareStatsKeyParams, 'fi
     'compare',
     'half-time-calibration',
     p.leagueId,
+    p.seasonId ?? 'season:unknown',
+    p.homeTeamId,
+    p.awayTeamId,
+  ] as const;
+
+export type CompareClassicModelKeyParams = Omit<CompareStatsKeyParams, 'filterMode'> & {
+  fixtureId?: string | number | null;
+};
+
+export const compareClassicModelKey = (p: CompareClassicModelKeyParams) =>
+  [
+    'match',
+    'prematch',
+    'compare',
+    'classic-model-inputs',
+    p.leagueId,
+    p.seasonId ?? 'season:unknown',
+    p.homeTeamId,
+    p.awayTeamId,
+    p.fixtureId ?? 'fixture:unknown',
+  ] as const;
+
+export const compareStatMarketsKey = (p: Omit<CompareStatsKeyParams, 'filterMode'>) =>
+  [
+    'match',
+    'prematch',
+    'compare',
+    'stat-markets-data',
+    p.leagueId,
+    p.seasonId ?? 'season:unknown',
     p.homeTeamId,
     p.awayTeamId,
   ] as const;

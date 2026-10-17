@@ -1,6 +1,6 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { ThemeProvider as NavigationThemeProvider } from '@react-navigation/native';
 import { Stack, useSegments } from 'expo-router';
+import { ThemeProvider as NavigationThemeProvider } from 'expo-router/react-navigation';
 import { StatusBar } from 'expo-status-bar';
 import React, { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';

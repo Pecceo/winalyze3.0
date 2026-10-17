@@ -4,8 +4,8 @@
 
 import { BlurView } from 'expo-blur';
 import { X } from 'lucide-react-native';
-import React, { useMemo } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import React, { useCallback, useMemo } from 'react';
+import { FlatList, Modal, Pressable, StyleSheet, View } from 'react-native';
 
 import { t } from '@/core/i18n';
 import { Text, useAppTheme } from '@/core/theme';
@@ -31,6 +31,20 @@ export function PositionRoleMatchesModal({ open, position, onClose }: Props) {
   const matches = position?.matches ?? [];
   const averageLabel = formatNumber(position?.avg, 1);
   const useScroll = matches.length > 2;
+  const renderMatch = useCallback(
+    ({ item }: { item: PositionMatchSummary }) => (
+      <MatchItem
+        match={item.match}
+        teamId={item.teamId}
+        subtitle={item.match.league?.name ?? null}
+      />
+    ),
+    [],
+  );
+  const matchKeyExtractor = useCallback(
+    (entry: PositionMatchSummary) => String(entry.fixtureId),
+    [],
+  );
 
   const styles = useMemo(
     () =>
@@ -41,7 +55,7 @@ export function PositionRoleMatchesModal({ open, position, onClose }: Props) {
           justifyContent: 'center',
         },
         card: {
-          backgroundColor: withOpacity(theme.colors.surfaceElevated, 0.8),
+          backgroundColor: theme.colors.transparent,
           borderRadius: theme.radius.md,
           maxHeight: '82%',
           minHeight: 320,
@@ -84,7 +98,7 @@ export function PositionRoleMatchesModal({ open, position, onClose }: Props) {
           paddingBottom: theme.spacing.md,
         },
         overlay: {
-          ...StyleSheet.absoluteFillObject,
+          ...StyleSheet.absoluteFill,
           backgroundColor: theme.colors.black,
           opacity: 0.45,
         },
@@ -107,7 +121,7 @@ export function PositionRoleMatchesModal({ open, position, onClose }: Props) {
   return (
     <Modal visible={open} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.backdrop}>
-        <BlurView intensity={30} tint="dark" style={StyleSheet.absoluteFillObject} />
+        <BlurView intensity={30} tint="dark" style={StyleSheet.absoluteFill} />
         <View style={styles.overlay} />
         <Pressable
           style={StyleSheet.absoluteFill}
@@ -144,21 +158,15 @@ export function PositionRoleMatchesModal({ open, position, onClose }: Props) {
             </View>
             {matches.length > 0 ? (
               useScroll ? (
-                <ScrollView
+                <FlatList
                   testID="position-matches-list-scroll"
                   style={styles.list}
                   contentContainerStyle={styles.listContent}
                   showsVerticalScrollIndicator={false}
-                >
-                  {matches.map((entry) => (
-                    <MatchItem
-                      key={entry.fixtureId}
-                      match={entry.match}
-                      teamId={entry.teamId}
-                      subtitle={entry.match.league?.name ?? null}
-                    />
-                  ))}
-                </ScrollView>
+                  data={matches}
+                  renderItem={renderMatch}
+                  keyExtractor={matchKeyExtractor}
+                />
               ) : (
                 <View
                   testID="position-matches-list-static"
@@ -196,13 +204,4 @@ function formatNumber(num: number | null | undefined, fractionDigits = 2) {
   } catch {
     return String(num.toFixed?.(fractionDigits) ?? num);
   }
-}
-
-function withOpacity(color: string, opacity: number) {
-  const hex = color.replace('#', '');
-  if (!/^[0-9a-fA-F]{6}$/.test(hex)) return color;
-  const r = parseInt(hex.slice(0, 2), 16);
-  const g = parseInt(hex.slice(2, 4), 16);
-  const b = parseInt(hex.slice(4, 6), 16);
-  return `rgba(${r}, ${g}, ${b}, ${opacity})`;
 }

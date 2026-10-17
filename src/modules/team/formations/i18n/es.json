@@ -1,10 +1,14 @@
 {
   "title": "Formación ideal",
   "module": "({{module}})",
+  "sampleMatches": "de {{count}} partidos",
   "loading": "Cargando formación ideal...",
   "empty": {
     "title": "Formación no disponible",
     "hint": "Aún no hay datos suficientes para calcular la formación ideal. Inténtalo de nuevo más tarde."
+  },
+  "minimumMatches": {
+    "hint": "La formación ideal estará disponible después de al menos 3 partidos jugados."
   },
   "error": {
     "title": "Error de carga",
@@ -17,6 +21,12 @@
   },
   "captain": {
     "short": "C"
+  },
+  "lines": {
+    "gk": "POR",
+    "def": "DEF",
+    "mid": "MED",
+    "att": "DEL"
   },
   "a11y": {
     "empty": "Estado vacío de formación",

@@ -35,6 +35,7 @@ export const PlayerSchema = z.object({
   captain: z.boolean().nullable().optional(),
   role: z.string().nullable().optional(),
   position: PositionSchema,
+  detailed_position: PositionSchema,
   country: CountrySchema,
 });
 

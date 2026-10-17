@@ -1,11 +1,12 @@
 // File: src/modules/team/overview/components/MatchCard.tsx
-import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Surface, TouchableRipple } from 'react-native-paper';
 
 import { useAppTheme } from '@/core/theme';
+import { Image } from '@/shared/components/SafeImage';
+import { matchEntryHref } from '@/shared/navigation/detailRoutes';
 
 import type { FixtureRow } from '../services/schemas';
 
@@ -46,7 +47,6 @@ export function MatchCard({
     card: {
       backgroundColor: theme.colors.surface,
       borderRadius: theme.radius.md,
-      elevation: 2,
       marginBottom: theme.spacing.sm,
     },
     cardContent: {
@@ -132,7 +132,10 @@ export function MatchCard({
 
   const inner =
     clickable && match.status === 'FT' ? (
-      <TouchableRipple onPress={() => router.push(`/match/${match.id}`)} style={styles.touch}>
+      <TouchableRipple
+        onPress={() => router.push(matchEntryHref(match.id, { status: match.status }))}
+        style={styles.touch}
+      >
         {content}
       </TouchableRipple>
     ) : (

@@ -1,39 +1,57 @@
 {
   "disabled": "Coordenadas de remates não disponíveis",
   "disabledSubtitle": "A funcionalidade está temporariamente desativada para este jogo.",
-  "loading": "A carregar coordenadas de remates...",
+  "loading": "A carregar coordenadas dos remates...",
   "error": {
     "generic": "Não foi possível carregar os dados dos remates.",
-    "tryAgain": "Por favor, tente novamente mais tarde enquanto atualizamos os dados."
+    "tryAgain": "Tenta novamente mais tarde: os dados serão atualizados em breve."
   },
   "tableMissing": {
-    "title": "Dados ainda não sincronizados",
-    "subtitle": "As coordenadas de remates ainda não estão disponíveis para este jogo. Volte em breve."
+    "title": "Dados não sincronizados",
+    "subtitle": "As coordenadas ainda não estão disponíveis para este jogo. Volta mais tarde."
   },
-  "empty": "Nenhum tiro disponível para esta partida.",
+  "empty": "Nenhum remate disponível para este jogo.",
   "unknown": "Não disponível",
+  "summary": {
+    "eyebrow": "Expected Goals",
+    "shots": "remates",
+    "onTarget": "à baliza",
+    "goals": "golos"
+  },
+  "view": {
+    "pitch": "Campo",
+    "goal": "Baliza"
+  },
   "outcome": {
     "goal": "Golo",
     "save": "Defesa",
-    "miss": "Remate ao lado",
-    "block": "Remate bloqueado",
-    "post": "Poste",
-    "assisted": "Assistido"
+    "miss": "Para fora",
+    "block": "Bloqueado",
+    "post": "Poste"
   },
   "situation": {
-    "freeKick": "Livre",
-    "setPiece": "Bola parada",
-    "fastBreak": "Contra-ataque",
+    "assisted": "Com assistência",
+    "openPlay": "Jogada",
     "corner": "Canto",
-    "openPlay": "Bola corrida",
+    "fastBreak": "Contra-ataque",
+    "setPiece": "Bola parada",
+    "throwInSetPiece": "Lançamento lateral",
+    "freeKick": "Livre",
     "penalty": "Penálti"
   },
   "bodyPart": {
     "head": "Cabeça",
     "leftFoot": "Pé esquerdo",
     "rightFoot": "Pé direito",
-    "chest": "Peito",
     "other": "Outro"
+  },
+  "placement": {
+    "low": "rasteiro",
+    "high": "alto",
+    "close": "rente",
+    "left": "esquerda",
+    "right": "direita",
+    "centre": "centro"
   },
   "modal": {
     "player": "Jogador",
@@ -41,20 +59,18 @@
     "minute": "Minuto",
     "situation": "Situação",
     "bodyPart": "Parte do corpo",
-    "goalMouth": "Baliza",
+    "placement": "Zona da baliza",
     "close": "Fechar"
   },
-  "navigator": {
-    "prev": "Remate anterior",
-    "next": "Remate seguinte",
-    "label": "Remate {x} de {y}"
+  "legend": {
+    "xgSize": "● maior = xG mais alto"
   },
   "filters": {
     "home": "Casa",
     "away": "Fora"
   },
   "a11y": {
-    "marker": "Remate no minuto {m}, resultado {o}",
+    "marker": "Remate ao minuto {m}, resultado {o}",
     "modalOpened": "Detalhes do remate abertos",
     "modalClosed": "Detalhes do remate fechados"
   }

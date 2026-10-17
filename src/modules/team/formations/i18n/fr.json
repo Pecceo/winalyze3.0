@@ -1,10 +1,14 @@
 {
   "title": "Formation Idéale",
   "module": "({{module}})",
+  "sampleMatches": "sur {{count}} matchs",
   "loading": "Chargement de la formation idéale...",
   "empty": {
     "title": "Formation indisponible",
     "hint": "Pas encore assez de données pour calculer la formation idéale. Réessayez plus tard."
+  },
+  "minimumMatches": {
+    "hint": "La formation idéale sera disponible après au moins 3 matchs joués."
   },
   "error": {
     "title": "Erreur de chargement",
@@ -17,6 +21,12 @@
   },
   "captain": {
     "short": "C"
+  },
+  "lines": {
+    "gk": "GB",
+    "def": "DÉF",
+    "mid": "MIL",
+    "att": "ATT"
   },
   "a11y": {
     "empty": "État de la formation vide",

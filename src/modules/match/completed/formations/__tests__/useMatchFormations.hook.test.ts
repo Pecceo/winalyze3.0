@@ -77,12 +77,12 @@ describe('useMatchFormations', () => {
     jest
       .spyOn(goalsSvc, 'getGoalEvents')
       .mockResolvedValue([
-        { player_id: 1, related_player_id: 2, minute: 10, type: 14 },
+        { id: 101, player_id: 1, related_player_id: 2, minute: 10, type: 14 },
       ] as TGoalEventRow[]);
 
     jest
       .spyOn(cardsSvc, 'getCardEvents')
-      .mockResolvedValue([{ player_id: 1, minute: 5, type: 19 }] as TCardEventRow[]);
+      .mockResolvedValue([{ id: 201, player_id: 1, minute: 5, type: 19 }] as TCardEventRow[]);
 
     const { result } = renderHook(
       () => useMatchFormations({ fixtureId: 1, homeTeamId: 10, awayTeamId: 20 }),
@@ -99,13 +99,15 @@ describe('useMatchFormations', () => {
 
     const homeGK = result.current.playersHome.find((p) => p.id === 1);
     expect(homeGK?.eventIcons).toEqual([
-      { typeId: 19, minute: 5 },
-      { typeId: 14, minute: 10 },
+      { key: 'card-201-primary', typeId: 19, minute: 5 },
+      { key: 'goal-101-primary', typeId: 14, minute: 10 },
     ]);
 
     const awayDef = result.current.playersAway.find((p) => p.id === 2);
-    expect(awayDef?.eventIcons).toEqual([{ typeId: ASSIST_EVENT_TYPE, minute: 10 }]);
-    expect(awayDef?.row).toBe(1);
+    expect(awayDef?.eventIcons).toEqual([
+      { key: 'goal-101-assist', typeId: ASSIST_EVENT_TYPE, minute: 10 },
+    ]);
+    expect(awayDef?.row).toBe(2);
 
     expect(logger.warn).toHaveBeenCalled();
   });

@@ -140,6 +140,8 @@ export const logger = {
       try {
         const config: Parameters<SentrySDK['init']>[0] = {
           enableNative: true,
+          // Mantiene fuori dagli eventi gli identificativi personali raccolti automaticamente.
+          sendDefaultPii: false,
           dsn,
         };
 

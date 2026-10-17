@@ -30,6 +30,20 @@ export const colors = {
   textDim: theme.colors.textSecondary,
   textMuted: theme.colors.textMuted,
   transparent: 'transparent',
+  // Superfici e bordi dal tema (coerenza col dominio league).
+  surface: theme.colors.surface,
+  surfaceAlt: theme.colors.surfaceAlt,
+  surfaceElevated: theme.colors.surfaceElevated,
+  border: theme.colors.border,
+  borderStrong: theme.colors.borderStrong,
+  // Ruoli semantici + tint per chip/badge.
+  accent: theme.colors.accent,
+  accentSoft: theme.colors.accentSoft,
+  accentContrast: theme.colors.accentContrast,
+  success: theme.colors.success,
+  successSoft: withAlpha(theme.colors.success, 0.16),
+  danger: theme.colors.danger,
+  dangerSoft: withAlpha(theme.colors.danger, 0.16),
 } as const;
 
 export const spacing = {

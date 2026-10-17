@@ -18,7 +18,7 @@ export default function RosterRoute() {
   return (
     <TeamTabFrame>
       {teamId ? (
-        <RosterTabScreen teamId={String(teamId)} />
+        <RosterTabScreen teamId={String(teamId)} competitionScope={team?.competitionScope} />
       ) : (
         <View style={styles.center}>
           <Text style={styles.message}>Squadra non disponibile</Text>

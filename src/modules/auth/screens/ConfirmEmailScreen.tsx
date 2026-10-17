@@ -1,9 +1,10 @@
 // File: src/modules/auth/screens/ConfirmEmailScreen.tsx
 // Descrizione: Screen conferma email con deep link.
 
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLinkingURL } from 'expo-linking';
+import { useRouter } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Linking, Platform, ScrollView } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 
 import { Text, useAppTheme } from '@/core/theme';
 
@@ -11,72 +12,59 @@ import { AuthCard } from '../components/AuthCard';
 import { AuthPrimaryButton } from '../components/AuthPrimaryButton';
 import { AuthShell } from '../components/AuthShell';
 import { COPY } from '../constants/copy';
+import { AUTH_COLORS } from '../constants/visual';
 import { registerAuthI18n } from '../i18n/register';
-import { setRecoverySession } from '../services/recovery';
-import { parseAuthTokens } from '../utils/parseAuthTokens';
+import { exchangeAuthCallbackCode } from '../services/authCallback';
+import { parseAuthCallbackCode } from '../utils/parseAuthCallbackCode';
 
 export function ConfirmEmailScreen(): React.JSX.Element {
   registerAuthI18n();
   const router = useRouter();
+  const url = useLinkingURL();
   const theme = useAppTheme();
   const styles = createStyles(theme);
-  const params = useLocalSearchParams();
-
-  const [url, setUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
-  const handledRef = useRef(false);
+  const exchangeRef = useRef<{ code: string; promise: Promise<void> } | null>(null);
 
   useEffect(() => {
-    let active = true;
-    void (async () => {
-      try {
-        const initial = await Linking.getInitialURL();
-        if (active) {
-          setUrl(initial);
-        }
-      } catch {
-        if (active) {
-          setUrl(null);
-        }
-      }
-    })();
-    const sub = Linking.addEventListener('url', (event) => setUrl(event.url));
-    return () => {
-      active = false;
-      sub.remove();
-    };
-  }, []);
-
-  useEffect(() => {
-    if (handledRef.current) return;
-    const tokens = parseAuthTokens(params as Record<string, string | string[] | undefined>, url);
-    if (!tokens.accessToken || !tokens.refreshToken) {
+    const code = parseAuthCallbackCode(url, 'auth/confirm');
+    if (!code) {
       setLoading(false);
       setError(COPY.confirmInvalidLink);
       return;
     }
-    handledRef.current = true;
+
+    let ignore = false;
+    const exchange =
+      exchangeRef.current?.code === code
+        ? exchangeRef.current
+        : { code, promise: exchangeAuthCallbackCode(code, 'confirmation') };
+    exchangeRef.current = exchange;
     setLoading(true);
-    void (async () => {
-      try {
-        await setRecoverySession({
-          accessToken: tokens.accessToken,
-          refreshToken: tokens.refreshToken,
-        });
+    setError(null);
+    void exchange.promise.then(
+      () => {
+        if (ignore) return;
         setSuccess(true);
-      } catch {
-        setError(COPY.confirmInvalidLink);
-      } finally {
         setLoading(false);
-      }
-    })();
-  }, [params, url]);
+      },
+      () => {
+        if (ignore) return;
+        setError(COPY.confirmInvalidLink);
+        setLoading(false);
+      },
+    );
+
+    return () => {
+      ignore = true;
+    };
+  }, [url]);
 
   if (loading) {
     return (
-      <AuthShell>
+      <AuthShell testID="screen.auth.confirm.loading">
         <KeyboardAvoidingView
           style={styles.keyboard}
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -95,7 +83,7 @@ export function ConfirmEmailScreen(): React.JSX.Element {
 
   if (error) {
     return (
-      <AuthShell>
+      <AuthShell testID="screen.auth.confirm.error">
         <KeyboardAvoidingView
           style={styles.keyboard}
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -115,7 +103,7 @@ export function ConfirmEmailScreen(): React.JSX.Element {
 
   if (success) {
     return (
-      <AuthShell>
+      <AuthShell testID="screen.auth.confirm.success">
         <KeyboardAvoidingView
           style={styles.keyboard}
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -134,7 +122,7 @@ export function ConfirmEmailScreen(): React.JSX.Element {
   }
 
   return (
-    <AuthShell>
+    <AuthShell testID="screen.auth.confirm">
       <KeyboardAvoidingView
         style={styles.keyboard}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -158,7 +146,7 @@ const createStyles = (theme: ReturnType<typeof useAppTheme>) =>
       justifyContent: 'center',
     },
     loadingText: {
-      color: theme.colors.textMuted,
+      color: AUTH_COLORS.textSecondary,
     },
     scroll: {
       flexGrow: 1,

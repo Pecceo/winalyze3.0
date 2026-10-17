@@ -24,20 +24,25 @@ export function SubstitutionsList({
   const styles = useMemo(
     () =>
       ({
-        container: { gap: theme.spacing.xs },
+        coachBlock: { alignItems: 'flex-end', minWidth: 0 },
         coachLabel: {
           color: theme.colors.textMuted,
           fontFamily: theme.textVariants.label.fontFamily,
-          fontSize: theme.fontSizes.sm,
+          fontSize: theme.fontSizes.xs,
         },
         coachName: {
           color: theme.colors.textPrimary,
           fontFamily: theme.textVariants.body.fontFamily,
           fontSize: theme.fontSizes.sm,
-          marginTop: 4,
+          marginTop: 1,
         },
-        coachRow: {
-          paddingVertical: theme.spacing.sm,
+        container: {
+          backgroundColor: theme.colors.transparent,
+          borderColor: theme.colors.transparent,
+          borderRadius: theme.borderRadii.md,
+          borderWidth: 0,
+          paddingHorizontal: theme.spacing.md,
+          paddingVertical: theme.spacing.md,
         },
         divider: {
           backgroundColor: theme.colors.divider,
@@ -50,16 +55,29 @@ export function SubstitutionsList({
           paddingVertical: theme.spacing.md,
         },
         emptyText: { color: theme.colors.textMuted, fontSize: theme.fontSizes.sm },
+        header: {
+          alignItems: 'center',
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+        },
+        title: {
+          color: theme.colors.textPrimary,
+          fontFamily: theme.fonts.semibold,
+          fontSize: theme.fontSizes.md,
+        },
       }) as const,
     [theme],
   );
   return (
     <View style={styles.container}>
-      <View style={styles.coachRow}>
-        <Text style={styles.coachLabel}>{mf('subs.coach.label', 'Allenatore')}</Text>
-        <Text style={styles.coachName} numberOfLines={1} ellipsizeMode="tail">
-          {coachName ? coachName : mf('subs.coach.unknown', 'Sconosciuto')}
-        </Text>
+      <View style={styles.header}>
+        <Text style={styles.title}>{mf('subs.title', 'Sostituzioni')}</Text>
+        <View style={styles.coachBlock}>
+          <Text style={styles.coachLabel}>{mf('subs.coach.label', 'Allenatore')}</Text>
+          <Text style={styles.coachName} numberOfLines={1} ellipsizeMode="tail">
+            {coachName ? coachName : mf('subs.coach.unknown', 'Sconosciuto')}
+          </Text>
+        </View>
       </View>
       <View style={styles.divider} />
       {items && items.length > 0 ? (
@@ -73,6 +91,7 @@ export function SubstitutionsList({
             minute={e.minute}
             playerIn={e.player ?? null}
             playerOut={e.related_player ?? null}
+            ratingIn={e.ratingIn ?? null}
             {...(e.iconsIn ? { iconsIn: e.iconsIn } : {})}
           />
         ))

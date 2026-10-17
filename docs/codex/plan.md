@@ -1,5 +1,13 @@
 # Codex Plan
 
+## 2026-05-10 - Release Publication Prep Follow-Up
+
+- Bundle: ad-hoc release publication prep
+- Outcome: completed locally and journaled in `status.md`
+- Open follow-ups: confirm `com.winalyze.app` as the definitive iOS/Android store identifier; configure EAS environment values and `SENTRY_AUTH_TOKEN`; run a release-like build smoke with Sentry before submission
+- Next recommended step: perform the EAS production/preview environment setup, then run `npx eas build --platform android --profile production` and `npx eas build --platform ios --profile production` when store metadata is ready
+- Scope notes: Pricing was hidden without deleting the module, Account now occupies the former pricing tab slot, and historical refactor/agent/template artifacts were removed from the tracked repo surface.
+
 ## 2026-04-04 - BUNDLE-27 Post-Completion Plan
 
 - Bundle: `BUNDLE-27 Auth Consent And Test Gate`
@@ -495,3 +503,69 @@
 - Open follow-ups: optionally align stale historical Detox mentions in `.github/copilot-instructions.md`, older ADR/TODO/summary docs, and the `detox_api35` Android AVD preference name in a future docs/tooling hygiene bundle; do not reintroduce Detox scripts or flows without reopening the roadmap decision explicitly.
 - Next recommended step: `E2E-BUNDLE-02 E2E Harness And First Smoke`, now that the legacy Detox gate ambiguity has been removed from active package/config/test surfaces.
 - Scope notes: Kept the write scope limited to `package.json`, `package-lock.json`, old Detox/E2E files, `docs/testing-taxonomy.md`, and `docs/codex/**` as required by the roadmap bundle. No Supabase credentials, staging account, or E2E data decision was needed for this reset bundle.
+
+## 2026-06-02 - Release Publication Next Plan
+
+- Outcome so far: local release-prep hardening is back in sync and journaled in `status.md`; Expo dependency compatibility is clean except for the expected non-CNG warning.
+- Immediate blocker: cleared. EAS production now has `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `EXPO_PUBLIC_SENTRY_DSN`, `EXPO_PUBLIC_APP_ENV`, and secret `SENTRY_AUTH_TOKEN`.
+- Next recommended step: run `eas build --platform android --profile production` and `eas build --platform ios --profile production`. The May 2026 failures point to Sentry auth token upload, not to separate Android package or iOS credential issues.
+- Verification after successful builds: inspect Android manifest/permissions from the generated artifact, confirm Sentry receives a non-dev event and sourcemaps, run the local Maestro P0 gate against the release candidate if an emulator/device build is available, then proceed with `eas submit --platform android --latest` and `eas submit --platform ios --latest`.
+- Scope note: keep `com.winalyze.app` fixed unless the owner explicitly changes bundle/package strategy before store submission; it is already registered on Apple from the May EAS credential flow.
+
+## 2026-06-10 - Leagues Matchday Default Round Windows Next Plan
+
+- Outcome so far: completed locally and journaled in `status.md`; Matchday default selection now uses round date windows in both TypeScript fallback logic and the `get_league_matchday` RPC migration. The matchday read-model/default-round query keys are versioned to bypass stale persisted query payloads after rollout.
+- Open follow-ups: run Supabase DB lint and a staging RPC smoke check once a database is reachable. The local `npx supabase db lint --local` attempt was blocked because Postgres on `127.0.0.1:54322` was not running.
+- Next recommended step: apply the new migration to the active Supabase environment, then manually verify a completed league opens its last matchday and a live season opens the active multi-day round or the next future round when today falls between rounds.
+- Scope note: no UI changes were needed; the Matchday screen continues to consume the existing read model contract.
+
+## 2026-08-24 - Supabase Production Baseline Remediation Plan
+
+- Active prerequisite: `BUNDLE-57 Supabase Production Baseline`; `BUNDLE-56 Prediction Pipeline Access Hardening` remains implemented but cannot be deployed until history replay is reliable.
+- Milestone 1: preserve the prior local migrations and exact hosted migration SQL; generate no-op history markers and a schema-only production baseline.
+- Milestone 2: prove a repository-local reset, the 24-assertion prediction access pgTAP suite, and database lint against the consolidated chain.
+- Milestone 3: run a hosted dry-run, mark only baseline version `20260822165712` as already applied, rerun the dry-run, then deploy only the reference-data seed and approved hardening migration.
+- Milestone 4: verify hosted migration alignment, service-role access, client denial, and anonymous REST denial before closing either bundle.
+- Recovery boundary: retain schema/roles/history backups and both historical source trees; revert the single baseline history record if reconciliation does not produce the expected dry-run.
+
+## 2026-08-24 - Supabase Baseline And Prediction Access Post-Completion Plan
+
+- Outcome: BUNDLE-57 and BUNDLE-56 completed; hosted/local migration versions are aligned at 94/94 and the final production dry-run is empty.
+- Security result: anonymous calibrator REST access now returns HTTP 401 / `42501`; all three prediction pipeline tables have zero client policies/ACLs while service-role CRUD remains intact.
+- Immediate next step: validate the 11 database-linter errors with real function calls or bounded fixtures, suppress only proven analyzer limitations, and repair confirmed broken functions through new forward-only migrations.
+- CI sequencing: add pull-request local reset/pgTAP/lint gates after the linter block is classified; add a manually approved GitHub production deployment job only after those gates are green. Never expose the database password or service-role key to EAS/mobile builds.
+
+## 2026-08-24 - Database Function Contract Validation Plan
+
+- Active bundle: `BUNDLE-58 Database Function Contract Validation`.
+- Milestone 1: map all 11 lint errors to exact definitions, callers, types, and safe runtime probes.
+- Milestone 2: classify analyzer-only temporary-table reports separately from confirmed missing-column, type, and table-name defects.
+- Milestone 3: implement one forward-only repair migration and focused pgTAP coverage for confirmed defects.
+- Milestone 4: fresh reset, both database test suites, lint comparison, hosted dry-run, controlled deployment, and hosted smoke verification.
+
+## 2026-08-24 - Database Function Contract Validation Post-Completion Plan
+
+- Outcome: `BUNDLE-58` completed and deployed; four runtime defects are closed, while all seven remaining temp-table lint diagnostics are covered by successful runtime tests.
+- Security result: Codex Security found no issue in the migration diff, and direct anonymous-role probes showed that repaired mutable functions remain unable to cross current invoker-rights dependencies.
+- Immediate next step: inventory callers for `refresh_prediction_calibration_buckets`, `settle_prediction_emissions_for_fixture`, and `sync_prediction_ai_settlement_from_emissions`; then revoke inherited `PUBLIC`, `anon`, and `authenticated` EXECUTE privileges if no supported client caller exists.
+- Release sequence after RPC hardening: close authentication/entitlement findings, make PR database reset/pgTAP/lint checks deterministic, and only then add a manually approved GitHub Environment deployment job. EAS/mobile must retain only the public Supabase URL and publishable key—never the database password, connection URL, access token, or service-role key.
+
+## 2026-08-24 - Mutable Internal RPC Execute Hardening Post-Completion Plan
+
+- Outcome: `BUNDLE-59` completed and deployed; all 35 internal mutable routines now reject direct client execution while service-role/owner execution and trigger bindings remain intact.
+- Database gate status: fresh replay, 52 pgTAP assertions, hosted ACL verification, two Codex Security diff scans, migration alignment, and final dry-run all pass. The seven remaining lint errors are recorded analyzer limitations with runtime counterevidence, not untriaged failures.
+- Immediate next step: resume the repository audit at authentication, logout/account deletion, and WinAI entitlement enforcement. These are higher priority than CI automation because automating deployment does not make an insecure application production-ready.
+- Automation sequence: after auth/entitlement closure, implement a pull-request database verification workflow and a separate manually approved production deployment workflow; keep EAS limited to public runtime configuration and Sentry/build secrets that cannot grant database administration.
+
+## 2026-08-24 - Auth Session Resilience Post-Completion Plan
+
+- Outcome: `BUNDLE-60` completed locally; logout false-success and malformed callback crash findings are closed with focused fault-injection/hostile-input tests and a zero-finding Codex Security diff scan.
+- Immediate next step: correct the two full-suite tests that refer to `20260727190000_research_season_transfer_scope.sql` and `20260727193000_player_rank_facts_typed_metrics.sql`; the actual tracked migrations are `20260727192639` and `20260727193658`.
+- Auth boundary after the test checkpoint: select a real production HTTPS domain, implement Apple Universal Links and Android App Links, align Supabase Auth redirect allowlists/email templates, and verify confirmation/recovery on physical devices. Do not mark the custom-scheme finding closed before that evidence exists.
+- Security sequence after verified links: make WinAI entitlements server-authoritative and bound the dashboard RPC, then add GitHub Actions database verification and a manually approved production deployment job. EAS must never receive database-owner, database-password, service-role, or Supabase access-token credentials.
+
+## 2026-08-24 - Production Baseline Static-Test Repair Post-Completion Plan
+
+- Outcome: the two obsolete migration-path failures are repaired against the supported `20260822165712` baseline, and full Jest is green at 428 passing suites / 1867 passing tests with one intentional skip.
+- Immediate next step: design the verified HTTPS callback boundary. This requires an actual production domain decision and access to publish Apple/Android association documents and update hosted Supabase Auth redirect/template settings; repository-only changes cannot honestly close it.
+- Parallel security priority after the domain decision: enforce WinAI entitlements at the server boundary and add explicit pagination/limits to the dashboard RPC before CI is allowed to deploy automatically to production.

@@ -9,7 +9,15 @@
   "selectRoundNext": "Sélectionner la journée suivante",
   "selectRoundCup": "Sélectionner tour",
   "searchRoundPlaceholder": "Rechercher une journée...",
-  "selectRoundHint": "Ouvrez la liste pour choisir la journée",
+  "selectRoundHint": "Ouvrez la grille pour choisir la journée",
+  "matchesCount": "{{count}} matchs",
+  "sheet": {
+    "title": "Choisissez la journée",
+    "close": "Fermer",
+    "played": "jouée",
+    "current": "en cours",
+    "future": "à venir"
+  },
   "selectRoundItem": "Sélectionner {{round}}",
   "roundMenu": "Menu des journées",
   "roundNumberLabel": "Journée {{round}}",
@@ -44,7 +52,8 @@
   },
   "status": {
     "finished": "Terminé",
-    "live": "En direct"
+    "ft": "FT",
+    "live": "LIVE"
   },
   "winner": {
     "title": "Vainqueur"

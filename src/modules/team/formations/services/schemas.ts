@@ -13,34 +13,32 @@ import type { infer as ZInfer } from 'zod';
  * Se cambi lo schema, i tipi vengono aggiornati automaticamente (ricordare un typecheck dopo modifiche sostanziali).
  */
 
-export const LineupRowSchema = z
-  .object({
-    fixture_id: z.union([z.number(), z.string()]),
-    team_id: z.union([z.number(), z.string()]),
-    player_id: z.union([z.number(), z.string()]),
-    type_id: z.union([z.number(), z.string()]).nullable().optional(),
-    formation_field: z.string().nullable().optional(), // es. "2:3"
-    fixture: z
-      .object({
-        home_team_id: z.union([z.number(), z.string()]).nullable().optional(),
-        away_team_id: z.union([z.number(), z.string()]).nullable().optional(),
-        league_id: z.union([z.number(), z.string()]).nullable().optional(),
-        season_id: z.union([z.number(), z.string()]).nullable().optional(),
-      })
-      .nullable()
-      .optional(),
-    player: z
-      .object({
-        id: z.union([z.number(), z.string()]),
-        display_name: z.string().nullable().optional(),
-        jersey: z.union([z.string(), z.number()]).nullable().optional(),
-        image_path: z.string().nullable().optional(),
-        captain: z.union([z.boolean(), z.number()]).nullable().optional(),
-      })
-      .nullable()
-      .optional(),
-  })
-  .passthrough();
+export const LineupRowSchema = z.looseObject({
+  fixture_id: z.union([z.number(), z.string()]),
+  team_id: z.union([z.number(), z.string()]),
+  player_id: z.union([z.number(), z.string()]),
+  type_id: z.union([z.number(), z.string()]).nullable().optional(),
+  formation_field: z.string().nullable().optional(), // es. "2:3"
+  fixture: z
+    .object({
+      home_team_id: z.union([z.number(), z.string()]).nullable().optional(),
+      away_team_id: z.union([z.number(), z.string()]).nullable().optional(),
+      league_id: z.union([z.number(), z.string()]).nullable().optional(),
+      season_id: z.union([z.number(), z.string()]).nullable().optional(),
+    })
+    .nullable()
+    .optional(),
+  player: z
+    .object({
+      id: z.union([z.number(), z.string()]),
+      display_name: z.string().nullable().optional(),
+      jersey: z.union([z.string(), z.number()]).nullable().optional(),
+      image_path: z.string().nullable().optional(),
+      captain: z.union([z.boolean(), z.number()]).nullable().optional(),
+    })
+    .nullable()
+    .optional(),
+});
 
 export const LineupRowsSchema = z.array(LineupRowSchema);
 
@@ -67,6 +65,7 @@ export const PlayerInFieldSchema = z.object({
 export const IdealFormationSchema = z.object({
   formation: z.string(),
   players: z.array(PlayerInFieldSchema).default([]),
+  sampleMatches: z.number().nullable().optional(),
 });
 
 export type PlayerInFieldDomain = ZInfer<typeof PlayerInFieldSchema>;

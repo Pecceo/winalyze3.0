@@ -1,5 +1,5 @@
 import type { MatchData } from '../types';
-import { calculateWinStats, getCardBorderColor, getStatValue } from '../utils/compute';
+import { calculateWinStats, getCardTone, getStatValue } from '../utils/compute';
 
 const baseMatch = (overrides: Partial<MatchData> = {}): MatchData => ({
   id: 1,
@@ -50,46 +50,92 @@ test('getStatValue U/O Squadra con Casa/Trasferta e switch isAwayStats=true', ()
   expect(valueAway).toBe(5);
 });
 
+test('orienta gli effettuati della squadra home futura sul suo lato storico reale', () => {
+  const historicalAwayMatch = baseMatch({
+    home_team_id: 30,
+    away_team_id: 10,
+    match_statistics: { shots_home: 12, shots_away: 7 },
+  });
+
+  const attempted = getStatValue({
+    match: historicalAwayMatch,
+    teamId: '10',
+    ...ctxBase,
+  });
+  const conceded = getStatValue({
+    match: historicalAwayMatch,
+    teamId: '10',
+    ...ctxBase,
+    isAwayStats: true,
+  });
+
+  expect(attempted).toBe(7);
+  expect(conceded).toBe(12);
+});
+
+test('orienta subiti ed effettuati della squadra away futura sul suo lato storico reale', () => {
+  const historicalHomeMatch = baseMatch({
+    home_team_id: 20,
+    away_team_id: 40,
+    match_statistics: { shots_home: 9, shots_away: 3 },
+  });
+
+  const conceded = getStatValue({
+    match: historicalHomeMatch,
+    teamId: '20',
+    ...ctxBase,
+  });
+  const attempted = getStatValue({
+    match: historicalHomeMatch,
+    teamId: '20',
+    ...ctxBase,
+    isAwayStats: true,
+  });
+
+  expect(conceded).toBe(3);
+  expect(attempted).toBe(9);
+});
+
 test('getStatValue 1X2 formatta "home - away"', () => {
   const match = baseMatch();
   const str = getStatValue({ match, teamId: '10', ...ctxBase, mode: '1X2' });
   expect(str).toBe('8 - 5');
 });
 
-test('getCardBorderColor in 1X2: verde se team osservato vince nel dato stat', () => {
+test('getCardTone in 1X2: success se team osservato vince nel dato stat', () => {
   const match = baseMatch();
-  const colorHome = getCardBorderColor(match, {
+  const toneHome = getCardTone(match, {
     ...ctxBase,
     teamId: '10',
     mode: '1X2',
     lineValue: undefined,
   });
-  const colorAway = getCardBorderColor(match, {
+  const toneAway = getCardTone(match, {
     ...ctxBase,
     teamId: '20',
     mode: '1X2',
     lineValue: undefined,
   });
-  expect(colorHome).toBe('#10b981'); // home 8 > 5
-  expect(colorAway).toBe('#ef4444'); // away perde
+  expect(toneHome).toBe('success'); // home 8 > 5
+  expect(toneAway).toBe('danger'); // away perde
 });
 
-test('getCardBorderColor in U/O Squadra: confronta con soglia linea', () => {
+test('getCardTone in U/O Squadra: confronta con soglia linea', () => {
   const match = baseMatch();
-  const green = getCardBorderColor(match, {
+  const green = getCardTone(match, {
     ...ctxBase,
     teamId: '10',
     mode: 'U/O Squadra',
     lineValue: '7.5',
   });
-  const red = getCardBorderColor(match, {
+  const red = getCardTone(match, {
     ...ctxBase,
     teamId: '10',
     mode: 'U/O Squadra',
     lineValue: '20.5',
   });
-  expect(green).toBe('#10b981');
-  expect(red).toBe('#ef4444');
+  expect(green).toBe('success');
+  expect(red).toBe('danger');
 });
 
 test('calculateWinStats calcola correttamente wins/percentage', () => {

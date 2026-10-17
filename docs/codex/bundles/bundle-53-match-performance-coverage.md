@@ -121,7 +121,7 @@ Validazioni locali eseguite:
 
 Aggiornamento validazione reale - 2026-05-10:
 
-- con emulator `detox_api35`, app `com.tempo.testtempo` e Maestro CLI locale
+- con emulator `detox_api35`, app `com.winalyze.app` e Maestro CLI locale
   via `--maestro-bin`, sono stati generati report reali sotto
   `.tmp/performance/baseline-51-52-53/`;
 - `.maestro/performance/match-completed-detail.yml` e' stato eseguito in tre

@@ -1,4 +1,4 @@
-/* eslint-disable react-native/no-unused-styles */
+/* eslint-disable react-native/no-unused-styles, react-native/no-raw-text */
 import {
   ChevronDown,
   ChevronRight,
@@ -19,14 +19,11 @@ import {
   formatWinAiMonthLabel,
   formatWinAiWeekLabel,
   resolveWinAiFixtureLabel,
-  resolveWinAiMarketLabel,
   resolveWinAiOutcomeLabel,
   resolveWinAiOutcomeTone,
-  resolveWinAiSelectionBaseLabel,
+  resolveWinAiPickLabel,
 } from '../services/display';
 import type { WinAiBankrollBetRow, WinAiOutcome } from '../services/schemas';
-
-import { WinAiBetTerms } from './WinAiBetTerms';
 
 type BankrollBetsListProps = {
   items: WinAiBankrollBetRow[];
@@ -249,6 +246,7 @@ export function BankrollBetsList({
   const styles = useMemo(
     () =>
       StyleSheet.create({
+        betHeadline: { color: theme.colors.textPrimary, fontFamily: theme.fonts.semibold },
         dayBlock: {
           gap: theme.spacing.sm,
         },
@@ -392,6 +390,7 @@ export function BankrollBetsList({
                                           : tone === 'danger'
                                             ? theme.colors.danger
                                             : theme.colors.warning;
+                                      const pick = resolveWinAiPickLabel(row);
 
                                       return (
                                         <View key={row.id} style={styles.row}>
@@ -417,13 +416,12 @@ export function BankrollBetsList({
                                               </View>
                                             </View>
 
-                                            <WinAiBetTerms
-                                              market={resolveWinAiMarketLabel(row)}
-                                              selection={resolveWinAiSelectionBaseLabel(
-                                                row.selectionKey,
-                                              )}
-                                              total={row.total}
-                                            />
+                                            <AppText variant="caption" numberOfLines={1}>
+                                              <AppText variant="caption" style={styles.betHeadline}>
+                                                {pick.headline}
+                                              </AppText>
+                                              {`  ·  ${pick.context}`}
+                                            </AppText>
                                           </View>
                                         </View>
                                       );

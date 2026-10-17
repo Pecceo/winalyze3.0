@@ -59,6 +59,7 @@ describe('useResearchPlayers', () => {
       {
         id: '1',
         player: { id: 1, name: 'A', photoUrl: 'x', team: null },
+        categoryAverage: 1.2,
         delayMatches: 1,
         delayMinutes: 90,
         lastMatch: null,

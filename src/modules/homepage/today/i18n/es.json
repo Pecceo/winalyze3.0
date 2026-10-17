@@ -1,10 +1,20 @@
 {
   "header": {
-    "title": "Partidos de hoy"
+    "title": "Partidos"
+  },
+  "date": {
+    "today": "Hoy",
+    "tomorrow": "Mañana",
+    "yesterday": "Ayer",
+    "previousDay": "Día anterior",
+    "nextDay": "Día siguiente",
+    "openCalendar": "Abrir calendario",
+    "previousMonth": "Mes anterior",
+    "nextMonth": "Mes siguiente"
   },
   "empty": {
-    "title": "No hay partidos programados para hoy",
-    "accessibility": "No hay partidos disponibles"
+    "title": "No hay partidos programados para esta fecha",
+    "accessibility": "No hay partidos disponibles para esta fecha"
   },
   "error": {
     "accessibility": "Error al cargar los partidos"
@@ -17,6 +27,12 @@
   "card": {
     "accessibility": "Partido",
     "hint": "Abrir detalles del partido"
+  },
+  "summary": {
+    "matches": "Partidos",
+    "live": "En vivo",
+    "leagues": "Ligas",
+    "liveCount": "{{count}} en vivo"
   },
   "status": {
     "finished": "Final",

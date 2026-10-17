@@ -20,7 +20,6 @@ import {
   classifyTeamPerformanceError,
   usePersistedTeamSelection,
   useTeamPerformanceQuerySideEffects,
-  useTeamSelectionSanitizer,
 } from './useTeamPerformanceEffects';
 
 export type SortDirection = 'asc' | 'desc';
@@ -29,13 +28,27 @@ const MAX_SELECTED_TEAMS = 2;
 const SCOPE = 'Leagues.Performance';
 const PERSIST_VERSION = 'v1';
 
-export function useTeamPerformance(leagueId: string) {
+function resolvePerformanceErrorState(rawError: unknown, teamCount: number) {
+  const errorType = rawError ? classifyTeamPerformanceError(rawError) : null;
+  const isAborted = errorType === 'abort';
+  const error = rawError && !isAborted ? lp('error.generic', 'Si e verificato un errore') : null;
+  let errorString: string | null = null;
+  if (rawError && !isAborted && rawError instanceof Error) {
+    errorString = rawError.message || error;
+  } else if (rawError && !isAborted && typeof rawError === 'string') {
+    errorString = rawError;
+  } else if (rawError) {
+    errorString = error;
+  }
+  return { error, errorString, errorType, isEmpty: isAborted ? false : teamCount === 0 };
+}
+
+export function useTeamPerformance(leagueId: string, seasonId?: string | number | null) {
   const [viewMode, setViewModeState] = useState<ViewMode>('generale');
-  const [sortColumn, setSortColumn] = useState<keyof TeamStats>('avg_possession');
-  const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
   const { selectedTeams, setSelectedTeams } = usePersistedTeamSelection({
     leagueId,
     maxSelectedTeams: MAX_SELECTED_TEAMS,
+    seasonId,
     storageVersion: PERSIST_VERSION,
   });
   const startRef = useRef<number>(0);
@@ -46,30 +59,38 @@ export function useTeamPerformance(leagueId: string) {
     const selects = selectCountRef.current;
     const deselects = deselectCountRef.current;
     if (selects > 0 || deselects > 0) {
-      track(`${SCOPE}.Selection.Summary`, { deselects, leagueId, selects, viewMode });
+      track(`${SCOPE}.Selection.Summary`, { deselects, leagueId, seasonId, selects, viewMode });
       selectCountRef.current = 0;
       deselectCountRef.current = 0;
     }
-  }, [leagueId, viewMode]);
+  }, [leagueId, seasonId, viewMode]);
 
   const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     return () => {
       void runBestEffort(flushSummary, (error) => {
-        logger.warn('leagues.performance.selection.summary_flush_failed', { error, leagueId });
+        logger.warn('leagues.performance.selection.summary_flush_failed', {
+          error,
+          leagueId,
+          seasonId,
+        });
       });
       abortRef.current?.abort();
     };
-  }, [flushSummary, leagueId]);
+  }, [flushSummary, leagueId, seasonId]);
 
   useEffect(() => {
     return () => {
       void runBestEffort(flushSummary, (error) => {
-        logger.warn('leagues.performance.selection.summary_flush_failed', { error, leagueId });
+        logger.warn('leagues.performance.selection.summary_flush_failed', {
+          error,
+          leagueId,
+          seasonId,
+        });
       });
     };
-  }, [flushSummary, leagueId]);
+  }, [flushSummary, leagueId, seasonId]);
 
   const query = useQuery<TeamStats[], Error>({
     enabled: Boolean(leagueId),
@@ -85,9 +106,12 @@ export function useTeamPerformance(leagueId: string) {
         });
       }
 
-      return getTeamStatsByLeague(leagueId, viewMode, abortRef.current.signal);
+      return getTeamStatsByLeague(leagueId, viewMode, {
+        seasonId,
+        signal: abortRef.current.signal,
+      });
     },
-    queryKey: performanceQueryKeys.stats.byLeague(leagueId, viewMode),
+    queryKey: performanceQueryKeys.stats.byLeague(leagueId, viewMode, seasonId),
     refetchOnReconnect: true,
     refetchOnWindowFocus: false,
     retry: (failureCount: number, error: unknown) => {
@@ -105,55 +129,36 @@ export function useTeamPerformance(leagueId: string) {
     queryClient,
     queryData: query.data,
     queryError: query.error,
+    seasonId,
     scope: SCOPE,
     startRef,
     viewMode,
   });
 
-  const teamStats = query.data ?? [];
+  const teamStats = useMemo(() => query.data ?? [], [query.data]);
   const isLoading = query.isLoading;
   const isRefreshing = query.isFetching && !isLoading;
 
-  useTeamSelectionSanitizer({
-    leagueId,
-    maxSelectedTeams: MAX_SELECTED_TEAMS,
-    scope: SCOPE,
-    selectedTeams,
-    setSelectedTeams,
-    teamStats,
-    viewMode,
-  });
+  useEffect(() => {
+    if (teamStats.length === 0) return;
 
-  const filteredTeams = useMemo(() => {
-    if (teamStats.length === 0) {
-      return [] as TeamStats[];
-    }
+    const validIds = new Set(teamStats.map((team) => team.team_id));
+    const next = selectedTeams.filter((id) => validIds.has(id)).slice(0, MAX_SELECTED_TEAMS);
+    const hasChanged =
+      next.length !== selectedTeams.length ||
+      next.some((teamId, index) => teamId !== selectedTeams[index]);
 
-    if (selectedTeams.length === MAX_SELECTED_TEAMS) {
-      return teamStats.filter((team) => selectedTeams.includes(team.team_id));
-    }
+    if (!hasChanged) return;
 
-    return teamStats;
-  }, [selectedTeams, teamStats]);
-
-  const sortedTeamStats = useMemo(() => {
-    if (filteredTeams.length === 0) {
-      return [] as TeamStats[];
-    }
-
-    return [...filteredTeams].sort((left, right) => {
-      const leftValue = Number(left[sortColumn] ?? 0);
-      const rightValue = Number(right[sortColumn] ?? 0);
-
-      if (leftValue === rightValue) {
-        const leftName = left.team?.name ?? '';
-        const rightName = right.team?.name ?? '';
-        return leftName.localeCompare(rightName);
-      }
-
-      return sortDirection === 'asc' ? leftValue - rightValue : rightValue - leftValue;
+    setSelectedTeams(next);
+    track(`${SCOPE}.Selection.Cleaned`, {
+      after: next.length,
+      before: selectedTeams.length,
+      leagueId,
+      seasonId,
+      viewMode,
     });
-  }, [filteredTeams, sortColumn, sortDirection]);
+  }, [leagueId, seasonId, selectedTeams, setSelectedTeams, teamStats, viewMode]);
 
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -175,20 +180,9 @@ export function useTeamPerformance(leagueId: string) {
     };
   }, []);
 
-  function setSort(column: keyof TeamStats) {
-    if (sortColumn === column) {
-      setSortDirection((currentDirection) => (currentDirection === 'asc' ? 'desc' : 'asc'));
-    } else {
-      setSortColumn(column);
-      setSortDirection('desc');
-    }
-
-    debouncedTrack(`${SCOPE}.Sort.Changed`, { column });
-  }
-
   function setViewMode(mode: ViewMode) {
     setViewModeState(mode);
-    debouncedTrack(`${SCOPE}.ViewMode.Changed`, { mode });
+    debouncedTrack(`${SCOPE}.ViewMode.Changed`, { leagueId, mode, seasonId });
   }
 
   function onTeamSelect(teamId: string) {
@@ -198,18 +192,18 @@ export function useTeamPerformance(leagueId: string) {
       }
 
       if (previousTeams.length === 0) {
-        track(`${SCOPE}.Team.Selected`, { index: 0, teamId });
+        track(`${SCOPE}.Team.Selected`, { index: 0, leagueId, seasonId, teamId });
         selectCountRef.current += 1;
         return [teamId];
       }
 
       if (previousTeams.length === 1) {
-        track(`${SCOPE}.Team.Selected`, { index: 1, teamId });
+        track(`${SCOPE}.Team.Selected`, { index: 1, leagueId, seasonId, teamId });
         selectCountRef.current += 1;
         return [previousTeams[0]!, teamId];
       }
 
-      track(`${SCOPE}.Team.Selected`, { reset: true, teamId });
+      track(`${SCOPE}.Team.Selected`, { leagueId, reset: true, seasonId, teamId });
       selectCountRef.current += 1;
       return [teamId];
     });
@@ -219,18 +213,18 @@ export function useTeamPerformance(leagueId: string) {
     setSelectedTeams((previousTeams) => {
       if (previousTeams.includes(teamId)) {
         const next = previousTeams.filter((id) => id !== teamId);
-        track(`${SCOPE}.Team.Deselected`, { teamId });
+        track(`${SCOPE}.Team.Deselected`, { leagueId, seasonId, teamId });
         deselectCountRef.current += 1;
         return next;
       }
 
       if (previousTeams.length >= MAX_SELECTED_TEAMS) {
-        track(`${SCOPE}.Team.Selected`, { reset: true, teamId });
+        track(`${SCOPE}.Team.Selected`, { leagueId, reset: true, seasonId, teamId });
         selectCountRef.current += 1;
         return [teamId];
       }
 
-      track(`${SCOPE}.Team.Selected`, { index: previousTeams.length, teamId });
+      track(`${SCOPE}.Team.Selected`, { index: previousTeams.length, leagueId, seasonId, teamId });
       selectCountRef.current += 1;
       return [...previousTeams, teamId];
     });
@@ -238,28 +232,21 @@ export function useTeamPerformance(leagueId: string) {
 
   function resetSelection() {
     setSelectedTeams([]);
-    track(`${SCOPE}.Selection.Reset`);
+    track(`${SCOPE}.Selection.Reset`, { leagueId, seasonId });
   }
 
   const canCompare = selectedTeams.length === MAX_SELECTED_TEAMS;
   const isSelected = (id: string) => selectedTeams.includes(id);
   const rawError = query.error ?? null;
-  const errorType = rawError ? classifyTeamPerformanceError(rawError) : null;
-  const isAborted = errorType === 'abort';
-  const error = rawError && !isAborted ? lp('error.generic', 'Si e verificato un errore') : null;
-  const safeErrorString = rawError
-    ? !isAborted && rawError instanceof Error
-      ? rawError.message || error
-      : !isAborted && typeof rawError === 'string'
-        ? rawError
-        : error
-    : null;
-  const isEmpty = isAborted ? false : sortedTeamStats.length === 0;
+  const { error, errorString, errorType, isEmpty } = resolvePerformanceErrorState(
+    rawError,
+    teamStats.length,
+  );
 
   return {
     canCompare,
     error,
-    errorString: safeErrorString,
+    errorString,
     errorType,
     isEmpty,
     isLoading,
@@ -270,11 +257,7 @@ export function useTeamPerformance(leagueId: string) {
     refetch: query.refetch,
     resetSelection,
     selectedTeams,
-    setSort,
     setViewMode,
-    sortColumn,
-    sortDirection,
-    sortedTeamStats,
     teamStats,
     toggleTeam,
     viewMode,

@@ -1,8 +1,10 @@
 import {
   buildCompetitionScopeCacheKey,
   buildTeamCompetitionScope,
+  getTeamSeasonOptions,
   matchesCompetitionScope,
   normalizeCompetitionPairs,
+  resolveTeamSeasonKey,
   type CompetitionPair,
 } from '@/modules/team/common/competitionScope';
 
@@ -63,9 +65,58 @@ describe('competitionScope utils', () => {
 
     expect(scope).toEqual({
       mode: 'all',
-      pairs: [{ leagueId: 1 }],
-      cacheKey: 'all:1:any',
+      pairs: [{ leagueId: 1, seasonId: 100 }],
+      cacheKey: 'all:1:100',
     });
+  });
+
+  it('orders season options chronologically even when current season is not the latest', () => {
+    const seasons = getTeamSeasonOptions({
+      selectedCompetitionId: null,
+      options: [
+        {
+          leagueId: 384,
+          leagueName: 'Serie A',
+          seasonId: 25533,
+          seasonName: '2025/2026',
+          startingAt: '2025-08-23',
+          endingAt: '2026-05-24',
+          isCurrentSeason: true,
+        },
+        {
+          leagueId: 384,
+          leagueName: 'Serie A',
+          seasonId: 27895,
+          seasonName: '2026/2027',
+          startingAt: '2026-08-23',
+          endingAt: '2027-05-30',
+          isCurrentSeason: false,
+        },
+        {
+          leagueId: 384,
+          leagueName: 'Serie A',
+          seasonId: 23746,
+          seasonName: '2024/2025',
+          startingAt: '2024-08-17',
+          endingAt: '2025-05-25',
+          isCurrentSeason: false,
+        },
+      ],
+    });
+
+    expect(seasons.map((season) => season.label)).toEqual(['2026/2027', '2025/2026', '2024/2025']);
+
+    const options = seasons.map((season) => ({
+      leagueId: season.seasonId ?? 0,
+      leagueName: 'Season',
+      seasonId: season.seasonId,
+      seasonName: season.label,
+      startingAt: season.startingAt,
+      endingAt: season.endingAt,
+      isCurrentSeason: season.isCurrentSeason,
+    }));
+
+    expect(resolveTeamSeasonKey({ options, selectedCompetitionId: null })).toBe('name:2026/2027');
   });
 
   it('matches rows against single and all scopes', () => {

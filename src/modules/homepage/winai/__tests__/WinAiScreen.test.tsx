@@ -1,5 +1,5 @@
 import { ThemeProvider } from '@shopify/restyle';
-import { fireEvent, render } from '@testing-library/react-native';
+import { render } from '@testing-library/react-native';
 import React from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -11,32 +11,19 @@ jest.mock('@/modules/homepage/shared/components/AppBackground', () => ({
   AppBackground: ({ children }: { children?: React.ReactNode }) => <>{children}</>,
 }));
 
+jest.mock('expo-linear-gradient', () => {
+  const ReactLocal = jest.requireActual('react');
+  const { View } = jest.requireActual('react-native');
+  return {
+    LinearGradient: () =>
+      ReactLocal.createElement(View, { testID: 'winai-coming-soon-signal-background' }),
+  };
+});
+
 jest.mock('../i18n/register', () => ({
-  hw: (_key: string, fallback?: string, params?: Record<string, unknown>) => {
-    let text = fallback ?? _key;
-    for (const [key, value] of Object.entries(params ?? {})) {
-      text = text.replace(`{{${key}}}`, String(value));
-    }
-    return text;
-  },
+  hw: (_key: string, fallback?: string) => fallback ?? _key,
   registerHomepageWinAiI18n: jest.fn(),
 }));
-
-jest.mock('../hooks', () => ({
-  useWinAiBankrollBetsPage: jest.fn(),
-  useWinAiDashboardMetrics: jest.fn(),
-  useWinAiSearchExperience: jest.fn(),
-  useWinAiSchedinaPage: jest.fn(),
-  useWinAiValuebetsPage: jest.fn(),
-}));
-
-const hooks = jest.requireMock('../hooks') as {
-  useWinAiBankrollBetsPage: jest.Mock;
-  useWinAiDashboardMetrics: jest.Mock;
-  useWinAiSearchExperience: jest.Mock;
-  useWinAiSchedinaPage: jest.Mock;
-  useWinAiValuebetsPage: jest.Mock;
-};
 
 function wrapper({ children }: { children: React.ReactNode }) {
   const initialMetrics = {
@@ -51,229 +38,43 @@ function wrapper({ children }: { children: React.ReactNode }) {
   );
 }
 
-const dashboardMetrics = {
-  flatSummary: {
-    strategy: 'macchiavelli',
-    bankroll: 103.2,
-    profit: 3.2,
-    turnover: 12,
-    yield: 0.26,
-    roi: 0.032,
-    wins: 7,
-    losses: 4,
-    voids: 1,
-    betsSettled: 12,
-  },
-  kellySummary: {
-    strategy: 'kelly_prudente',
-    bankroll: 105.8,
-    profit: 5.8,
-    turnover: 18,
-    yield: 0.32,
-    roi: 0.058,
-    wins: 6,
-    losses: 3,
-    voids: 1,
-    betsSettled: 10,
-  },
-  flatSeries: [
-    { step: 0, bankroll: 100, createdAt: null },
-    { step: 1, bankroll: 103.2, createdAt: '2026-04-01T10:00:00.000Z' },
-  ],
-  kellySeries: [
-    { step: 0, bankroll: 100, createdAt: null },
-    { step: 1, bankroll: 105.8, createdAt: '2026-04-01T10:00:00.000Z' },
-  ],
-  calibrationRuns: [],
-};
-
-const valuebetsState = {
-  items: [
-    {
-      id: '1',
-      fixtureId: 100,
-      leagueId: 10,
-      marketId: 20,
-      oddId: 111,
-      marketKey: 'match_total_shots',
-      selectionKey: 'over',
-      total: 2.5,
-      odd: 2,
-      outcome: 'pending',
-      createdAt: '2026-04-01T10:00:00.000Z',
-      kickoffAt: '2026-04-01T12:00:00.000Z',
-      fixtureLabel: 'Alpha vs Beta',
-      homeTeam: 'Alpha',
-      awayTeam: 'Beta',
-      homeTeamLogo: null,
-      awayTeamLogo: null,
-      leagueName: 'Serie A',
-      leagueLogo: null,
-      marketLabel: 'Shots',
-      calibrationRunId: 2,
-      modelProbability: 0.7,
-      expectedValue: 0.2,
-      edge: 0.05,
-      confidenceScore: 0.8,
-    },
-  ],
-  nextCursor: null,
-  totalMatching: 1,
-  loading: false,
-  loadingMore: false,
-  error: null,
-  hasSearched: true,
-  runSearch: jest.fn(),
-  loadMore: jest.fn(),
-};
-
-const bankrollHistoryState = {
-  items: [
-    {
-      id: 'bet-1',
-      fixtureId: 200,
-      marketId: 8,
-      marketKey: 'double_chance',
-      marketLabel: 'Double Chance',
-      selectionKey: 'yes',
-      total: 2.5,
-      odd: 2.2,
-      outcome: 'win',
-      createdAt: '2026-04-01T10:00:00.000Z',
-      settledAt: '2026-04-02T10:00:00.000Z',
-      fixtureLabel: 'Gamma vs Delta',
-      homeTeam: 'Gamma',
-      awayTeam: 'Delta',
-      modelProbability: 0.64,
-      expectedValue: 0.2,
-      edge: 0.05,
-      confidenceScore: 0.8,
-    },
-  ],
-  nextCursor: null,
-  totalMatching: 1,
-  loading: false,
-  loadingMore: false,
-  error: null,
-  hasSearched: true,
-  runSearch: jest.fn(),
-  loadMore: jest.fn(),
-};
-
-const schedinaState = {
-  tickets: [
-    {
-      kind: 'singola',
-      status: 'ready',
-      requiredLegs: 1,
-      legs: [valuebetsState.items[0]],
-      combinedOdd: 2,
-      ticketProbability: 0.7,
-      averageEdge: 0.05,
-      averageConfidence: 0.8,
-      qualityScore: 0.74,
-    },
-  ],
-  candidatesCount: 1,
-  loading: false,
-  error: null,
-  hasSearched: true,
-  runSearch: jest.fn(),
-};
+function collectTextInTree(node: unknown, text: string[] = []): string[] {
+  if (typeof node === 'string') {
+    text.push(node);
+    return text;
+  }
+  if (Array.isArray(node)) {
+    for (const child of node) collectTextInTree(child, text);
+    return text;
+  }
+  if (node && typeof node === 'object' && 'children' in node) {
+    collectTextInTree((node as { children?: unknown }).children, text);
+  }
+  return text;
+}
 
 describe('WinAiScreen', () => {
-  beforeEach(() => {
-    hooks.useWinAiDashboardMetrics.mockReturnValue({
-      data: dashboardMetrics,
-      loading: false,
-      error: null,
-      hasData: true,
-      runSearch: jest.fn(),
-      applyFallbackFromRows: jest.fn(() => dashboardMetrics),
-    });
+  it('renders the deploy-safe prelaunch signal without Lab or testing copy', () => {
+    const { getByLabelText, getByTestId, getByText, queryByTestId, queryByText, toJSON } = render(
+      <WinAiScreen />,
+      { wrapper },
+    );
 
-    hooks.useWinAiValuebetsPage.mockReturnValue(valuebetsState);
-    hooks.useWinAiBankrollBetsPage.mockReturnValue(bankrollHistoryState);
-    hooks.useWinAiSchedinaPage.mockReturnValue(schedinaState);
+    expect(getByTestId('screen.home.winai')).toBeTruthy();
+    expect(getByTestId('winai-coming-soon-signal')).toBeTruthy();
+    expect(getByLabelText('Segnale in calibrazione')).toBeTruthy();
+    expect(queryByTestId('winai-coming-soon-signal-background')).toBeNull();
+    expect(queryByText('WINALYZE / LAB 01')).toBeNull();
+    expect(queryByText('Laboratorio attivo')).toBeNull();
+    expect(queryByText('In test')).toBeNull();
+    expect(getByText('Coming soon')).toBeTruthy();
+    expect(getByText('Il vantaggio non si improvvisa.')).toBeTruthy();
+    expect(queryByTestId('winai-scan-stage')).toBeNull();
+    expect(queryByTestId('winai-tab-valuebets')).toBeNull();
 
-    hooks.useWinAiSearchExperience.mockReturnValue({
-      phase: 'idle',
-      progress: 0,
-      currentStageId: 'sync',
-      errorMessage: null,
-      searchVersion: 0,
-      startSearch: jest.fn(),
-      resetToIdle: jest.fn(),
-    });
-  });
-
-  it('renders the launch panel in idle state', () => {
-    const { getAllByText, getByText } = render(<WinAiScreen />, { wrapper });
-    expect(getByText('Scansione archivio valuebet')).toBeTruthy();
-    expect(getAllByText('Ricerca valuebet').length).toBeGreaterThan(0);
-  });
-
-  it('renders the fake search sequence while searching', () => {
-    hooks.useWinAiSearchExperience.mockReturnValue({
-      phase: 'searching',
-      progress: 0.56,
-      currentStageId: 'pricing',
-      errorMessage: null,
-      searchVersion: 1,
-      startSearch: jest.fn(),
-      resetToIdle: jest.fn(),
-    });
-
-    const { getAllByText, getByText } = render(<WinAiScreen />, { wrapper });
-    expect(getByText('Scansione in corso')).toBeTruthy();
-    expect(getAllByText('Pricing').length).toBeGreaterThan(0);
-    expect(getByText('56%')).toBeTruthy();
-  });
-
-  it('renders valuebets by default and switches to bankroll without a winrate tab', () => {
-    hooks.useWinAiSearchExperience.mockReturnValue({
-      phase: 'ready',
-      progress: 1,
-      currentStageId: 'dispatch',
-      errorMessage: null,
-      searchVersion: 1,
-      startSearch: jest.fn(),
-      resetToIdle: jest.fn(),
-    });
-
-    const { getByText, getByTestId, queryByTestId, queryByText } = render(<WinAiScreen />, {
-      wrapper,
-    });
-    expect(getByText('Alpha')).toBeTruthy();
-    expect(getByText('Beta')).toBeTruthy();
-    expect(queryByTestId('winai-tab-winrate')).toBeNull();
-    expect(getByTestId('winai-tab-schedina')).toBeTruthy();
-    expect(queryByTestId('winai-tab-book')).toBeNull();
-
-    fireEvent.press(getByTestId('winai-tab-bankroll'));
-    expect(getByText('Flat')).toBeTruthy();
-    expect(getByText('Stake')).toBeTruthy();
-    expect(getByText('Gamma vs Delta')).toBeTruthy();
-
-    fireEvent.press(getByTestId('winai-tab-schedina'));
-    expect(queryByText('Schedina WinAI')).toBeNull();
-    expect(getByText('🎯 Singola')).toBeTruthy();
-    expect(queryByText('Schedina in arrivo')).toBeNull();
-  });
-
-  it('renders the error state when the search experience fails', () => {
-    hooks.useWinAiSearchExperience.mockReturnValue({
-      phase: 'error',
-      progress: 0,
-      currentStageId: 'sync',
-      errorMessage: 'Boom',
-      searchVersion: 1,
-      startSearch: jest.fn(),
-      resetToIdle: jest.fn(),
-    });
-
-    const { getByText } = render(<WinAiScreen />, { wrapper });
-    expect(getByText('Scansione interrotta')).toBeTruthy();
-    expect(getByText('Boom')).toBeTruthy();
+    const textOrder = collectTextInTree(toJSON());
+    expect(textOrder.indexOf('Coming soon')).toBeLessThan(
+      textOrder.indexOf('Il vantaggio non si improvvisa.'),
+    );
   });
 });

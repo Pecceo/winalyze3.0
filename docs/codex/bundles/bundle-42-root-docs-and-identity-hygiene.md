@@ -4,7 +4,7 @@
 
 - `README.md` is still `260384` bytes / `4486` lines and begins with Expo starter boilerplate instead of the current project identity
 - the root README still contains repository tree dumps for `.tmp`, Jest cache artifacts, `coverage`, and `docs/TODO`
-- `package.json` still uses the placeholder package name `test-tempo`
+- `package.json` still uses the legacy placeholder package name from the initial starter
 - the legacy `compare-teams` naming is now mostly gone from runtime code, but residual docs/comments still advertise the old name and muddy the public repo surface
 
 ## Goal

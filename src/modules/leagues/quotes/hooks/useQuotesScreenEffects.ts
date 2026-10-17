@@ -12,6 +12,7 @@ import type { QuotesCardId, QuotesState } from './useQuotesFlow';
 
 type UseQuotesScreenTelemetryOptions = {
   leagueId: string;
+  seasonId?: string | number | null | undefined;
   state: QuotesState;
 };
 
@@ -32,10 +33,17 @@ type UseQuotesActiveCardScrollOptions = {
   scrollRef: RefObject<ScrollView | null>;
 };
 
-export function useQuotesScreenTelemetry({ leagueId, state }: UseQuotesScreenTelemetryOptions) {
+export function useQuotesScreenTelemetry({
+  leagueId,
+  seasonId,
+  state,
+}: UseQuotesScreenTelemetryOptions) {
   useEffect(() => {
-    track(`${SCOPE}.Opened`, buildAnalyticsRefs({ leagueId }));
-  }, [leagueId]);
+    track(`${SCOPE}.Opened`, {
+      ...buildAnalyticsRefs({ leagueId }),
+      seasonId: seasonId ?? null,
+    });
+  }, [leagueId, seasonId]);
 
   useEffect(() => {
     if (state.match) {

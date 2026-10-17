@@ -16,6 +16,11 @@ expo-env.d.ts
 *.p12
 *.key
 *.mobileprovision
+google-service-account*.json
+google-play-service-account*.json
+play-store-service-account*.json
+service-account-key*.json
+android/.kotlin/
 
 # Metro
 .metro-health-check*
@@ -59,6 +64,12 @@ coverage/
 
 # Local repo-hygiene artifacts
 .copilot/
+.superpowers/
+.worktrees/
 supabase/.temp/
+supabase/.branches/
 InternalBytecode.js
 DATABASE AGGIORNATO AL *.txt
+
+# graphify: grafo e cache generati, non versionati
+graphify-out/

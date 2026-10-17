@@ -1,5 +1,18 @@
 {
   "disabled": "Funzione temporaneamente disabilitata",
   "loading": "Caricamento squadre...",
-  "empty": "Nessuna squadra trovata"
+  "empty": "Nessuna squadra trovata",
+  "retry": "Riprova",
+  "sort": {
+    "position": "Classifica",
+    "alpha": "A–Z",
+    "form": "Forma"
+  },
+  "card": {
+    "position": "{{position}}° in classifica",
+    "points": "{{points}} pt",
+    "next": "Prossima:",
+    "nextHome": "in casa vs {{opponent}}",
+    "nextAway": "in trasferta vs {{opponent}}"
+  }
 }

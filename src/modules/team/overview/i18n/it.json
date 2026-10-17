@@ -6,9 +6,14 @@
     "retry": "Riprova"
   },
   "form": {
-    "title": "Stato di forma (ultime 5)",
-    "summary": "{{wins}}V {{draws}}N {{losses}}P",
-    "empty": "Dati forma non disponibili"
+    "title": "Stato di forma",
+    "summary": "{{wins}}V {{draws}}P {{losses}}S",
+    "empty": "Dati forma non disponibili",
+    "win": "V",
+    "draw": "P",
+    "loss": "S",
+    "winRate": "{{value}}% vittorie",
+    "winRateLabel": "vittorie"
   },
   "performance": {
     "title": "Indicatori di performance",
@@ -37,8 +42,9 @@
       "shotsFor": "Tiri effettuati",
       "shotsAgainst": "Tiri subiti",
       "shotsOnFor": "Tiri in porta effettuati",
-      "cornersFor": "Calci d'angolo a favore",
+      "cornersFor": "Calci d'angolo effettuati",
       "foulsFor": "Falli commessi",
+      "offsidesFor": "Fuorigioco effettuati",
       "yellowFor": "Cartellini gialli",
       "redFor": "Cartellini rossi"
     }
@@ -97,7 +103,12 @@
       "savesAgainst": { "more": "subito più parate", "less": "subito meno parate" }
     }
   },
+  "minimumMatches": {
+    "title": "Dati in arrivo",
+    "hint": "I dati saranno disponibili dopo almeno 3 partite giocate."
+  },
   "next": {
-    "title": "Prossima partita"
+    "title": "Prossima partita",
+    "kicker": "Prossima"
   }
 }

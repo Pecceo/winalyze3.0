@@ -1,7 +1,9 @@
 // File: src/modules/leagues/referee/hooks/useReferees.ts
 // Descrizione: Hook principale per il tab Arbitri.
-// Responsabilità: Incapsulare fetch con TanStack Query, sorting locale, medie di lega e messaggi di errore.
-// Utilizzo: const state = useReferees(leagueId);
+// Responsabilità: Fetch con TanStack Query, medie di lega, e ordinamento del ranking guidato
+//   dalla metrica attiva (chip): tap su chip attivo inverte la direzione; il cambio vista
+//   riporta alla metrica di default della vista.
+// Utilizzo: const state = useReferees(leagueId, view, seasonId);
 
 import { useQuery } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -20,11 +22,11 @@ import type {
   RefereeResults,
   RefereeResultsMap,
   RefereeViewMode,
-  SortColumn,
   SortDirection,
 } from '../types';
 import { calculateLeagueAverages } from '../utils/averages';
-import { sortReferees } from '../utils/sorting';
+import { DEFAULT_METRIC_BY_VIEW, type RefereeMetricKey } from '../utils/refereeMetrics';
+import { sortRefereesByMetric } from '../utils/sorting';
 
 const SCOPE = 'leagues.referee';
 
@@ -34,32 +36,77 @@ export type UseRefereesReturn = {
   averages: LeagueAverages;
   resultsByReferee: RefereeResultsMap;
   resultsAverages: RefereeResults;
-  sortColumn: SortColumn;
+  activeMetric: RefereeMetricKey;
   sortDirection: SortDirection;
-  setSort: (column: SortColumn) => void;
+  selectMetric: (metric: RefereeMetricKey) => void;
   isLoading: boolean;
   isRefreshing: boolean;
   errorMessage: string | null;
   emptyMessage: string | null;
   rawCount: number;
-  discardedCount: number;
-  source: RefereesFetchResult['source'];
   refetch: () => Promise<unknown>;
 };
 
-const resultsColumns = new Set<SortColumn>(['matchesCount', 'homeWinPct', 'drawPct', 'awayWinPct']);
+type SortState = {
+  viewMode: RefereeViewMode;
+  activeMetric: RefereeMetricKey;
+  sortDirection: SortDirection;
+};
+
+function resolveSortState(sortState: SortState, viewMode: RefereeViewMode) {
+  if (sortState.viewMode === viewMode) {
+    return {
+      activeMetric: sortState.activeMetric,
+      sortDirection: sortState.sortDirection,
+    };
+  }
+  return { activeMetric: DEFAULT_METRIC_BY_VIEW[viewMode], sortDirection: 'desc' as const };
+}
+
+function resolveErrorMessage(
+  queryError: Error | null,
+  resultsError: Error | null,
+  isResultsMode: boolean,
+): string | null {
+  if (queryError?.name === 'AbortError') return null;
+  if (queryError?.name === 'TimeoutError') {
+    return rf('error.timeout', 'Connessione lenta o server non risponde');
+  }
+  if (queryError) {
+    return queryError.message ?? rf('error.generic', 'Impossibile caricare gli arbitri');
+  }
+  if (isResultsMode && resultsError) {
+    return resultsError.message ?? rf('error.generic', 'Impossibile caricare gli arbitri');
+  }
+  return null;
+}
 
 export function useReferees(
   leagueId: string,
   viewMode: RefereeViewMode = 'discipline',
+  seasonId?: string | number | null,
 ): UseRefereesReturn {
-  const [sortColumn, setSortColumn] = useState<SortColumn>('matchesCount');
-  const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
+  const [sortState, setSortState] = useState<SortState>(() => ({
+    viewMode,
+    activeMetric: DEFAULT_METRIC_BY_VIEW[viewMode],
+    sortDirection: 'desc',
+  }));
+
+  useEffect(() => {
+    setSortState({
+      viewMode,
+      activeMetric: DEFAULT_METRIC_BY_VIEW[viewMode],
+      sortDirection: 'desc',
+    });
+  }, [viewMode]);
+
+  const { activeMetric, sortDirection } = resolveSortState(sortState, viewMode);
   const isResultsMode = viewMode === 'results';
 
   const query = useQuery<RefereesFetchResult, Error>({
-    queryKey: refereeKeys.byLeague(leagueId),
-    queryFn: ({ signal }: { signal: AbortSignal }) => getRefereesByLeague(leagueId, { signal }),
+    queryKey: refereeKeys.byLeague(leagueId, seasonId),
+    queryFn: ({ signal }: { signal: AbortSignal }) =>
+      getRefereesByLeague(leagueId, { seasonId, signal }),
     enabled: Boolean(leagueId),
     staleTime: 10 * 60 * 1000,
     gcTime: 60 * 60 * 1000,
@@ -68,9 +115,9 @@ export function useReferees(
     meta: { scope: SCOPE },
   });
   const resultsQuery = useQuery<RefereeResultsFetchResult, Error>({
-    queryKey: refereeKeys.resultsByLeague(leagueId),
+    queryKey: refereeKeys.resultsByLeague(leagueId, seasonId),
     queryFn: ({ signal }: { signal: AbortSignal }) =>
-      getRefereeResultsByLeague(leagueId, { signal }),
+      getRefereeResultsByLeague(leagueId, { seasonId, signal }),
     enabled: Boolean(leagueId) && isResultsMode,
     staleTime: 10 * 60 * 1000,
     gcTime: 60 * 60 * 1000,
@@ -79,10 +126,11 @@ export function useReferees(
     meta: { scope: `${SCOPE}.results` },
   });
 
-  const isAborted = query.error && (query.error as Error).name === 'AbortError';
-
-  const referees = query.data?.referees ?? [];
-  const resultsByReferee = resultsQuery.data?.resultsByReferee ?? {};
+  const referees = useMemo(() => query.data?.referees ?? [], [query.data?.referees]);
+  const resultsByReferee = useMemo(
+    () => resultsQuery.data?.resultsByReferee ?? {},
+    [resultsQuery.data?.resultsByReferee],
+  );
   const resultsAverages = resultsQuery.data?.averages ?? {
     homeWinPct: 0,
     drawPct: 0,
@@ -91,55 +139,37 @@ export function useReferees(
 
   const averages = useMemo(() => calculateLeagueAverages(referees), [referees]);
 
-  useEffect(() => {
-    if (isResultsMode && !resultsColumns.has(sortColumn)) {
-      setSortColumn('matchesCount');
-      setSortDirection('desc');
-    }
-    if (!isResultsMode && resultsColumns.has(sortColumn) && sortColumn !== 'matchesCount') {
-      setSortColumn('matchesCount');
-      setSortDirection('desc');
-    }
-  }, [sortColumn, viewMode]);
-
   const sortedReferees = useMemo(
-    () => sortReferees(referees, sortColumn, sortDirection, resultsByReferee),
-    [referees, resultsByReferee, sortColumn, sortDirection],
+    () => sortRefereesByMetric(referees, activeMetric, sortDirection, resultsByReferee),
+    [referees, resultsByReferee, activeMetric, sortDirection],
   );
 
-  const handleSort = useCallback(
-    (column: SortColumn) => {
-      if (sortColumn === column) {
-        setSortDirection((prev) => (prev === 'asc' ? 'desc' : 'asc'));
-        return;
-      }
-      setSortColumn(column);
-      setSortDirection('desc');
+  const selectMetric = useCallback(
+    (metric: RefereeMetricKey) => {
+      setSortState((current) => {
+        const currentMetric =
+          current.viewMode === viewMode ? current.activeMetric : DEFAULT_METRIC_BY_VIEW[viewMode];
+        const currentDirection = current.viewMode === viewMode ? current.sortDirection : 'desc';
+        return {
+          viewMode,
+          activeMetric: metric,
+          sortDirection:
+            metric === currentMetric ? (currentDirection === 'asc' ? 'desc' : 'asc') : 'desc',
+        };
+      });
     },
-    [sortColumn],
+    [viewMode],
   );
 
-  const isLoading =
-    isAborted ||
-    ((query as { isPending?: boolean }).isPending ?? query.isLoading) ||
-    (isResultsMode &&
-      ((resultsQuery as { isPending?: boolean }).isPending ?? resultsQuery.isLoading));
+  // Solo il PRIMO fetch attivo conta come "loading" (v5: isLoading = isPending && isFetching).
+  // Non usare isPending (vero anche per query idle/disabilitate) né isAborted (bloccherebbe lo
+  // spinner in modo permanente): in modalità risultati questo evitava che la tab restasse
+  // "in caricamento" all'infinito quando la results query è settled ma senza dati/idle.
+  const isLoading = query.isLoading || (isResultsMode && resultsQuery.isLoading);
   const isRefreshing =
     (query.isFetching || (isResultsMode && resultsQuery.isFetching)) && !isLoading;
 
-  let errorMessage: string | null = null;
-  if (query.error) {
-    if ((query.error as Error).name === 'AbortError') {
-      errorMessage = null;
-    } else if ((query.error as Error).name === 'TimeoutError') {
-      errorMessage = rf('error.timeout', 'Connessione lenta o server non risponde');
-    } else {
-      errorMessage = query.error.message ?? rf('error.generic', 'Impossibile caricare gli arbitri');
-    }
-  } else if (isResultsMode && resultsQuery.error) {
-    errorMessage =
-      resultsQuery.error.message ?? rf('error.generic', 'Impossibile caricare gli arbitri');
-  }
+  const errorMessage = resolveErrorMessage(query.error, resultsQuery.error, isResultsMode);
 
   const hasFilteredAll = (query.data?.rawCount ?? 0) > 0 && referees.length === 0;
   const emptyMessage = hasFilteredAll
@@ -147,8 +177,6 @@ export function useReferees(
     : null;
 
   const rawCount = query.data?.rawCount ?? 0;
-  const discardedCount = query.data?.discardedCount ?? 0;
-  const source = query.data?.source ?? 'referees_by_league';
   const refetch = useCallback(() => {
     return isResultsMode ? Promise.all([query.refetch(), resultsQuery.refetch()]) : query.refetch();
   }, [isResultsMode, query, resultsQuery]);
@@ -159,16 +187,14 @@ export function useReferees(
     averages,
     resultsByReferee,
     resultsAverages,
-    sortColumn,
+    activeMetric,
     sortDirection,
-    setSort: handleSort,
+    selectMetric,
     isLoading,
     isRefreshing,
     errorMessage,
     emptyMessage,
     rawCount,
-    discardedCount,
-    source,
     refetch,
   };
 }

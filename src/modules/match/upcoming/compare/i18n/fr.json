@@ -45,6 +45,11 @@
     "team": "{{stat}} attendu(e)s pour {{team}}",
     "match": "{{stat}} attendu(e)s dans le match"
   },
+  "stat": {
+    "leagueAvg": "Moyenne ligue",
+    "over": "Over",
+    "under": "Under"
+  },
   "navigation": {
     "previous": "Catégorie précédente",
     "next": "Catégorie suivante"

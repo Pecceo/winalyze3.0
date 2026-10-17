@@ -56,6 +56,38 @@ describe('usePreMatchAnalysis', () => {
     expect(Array.isArray(result.current.availableStatButtons)).toBe(true);
   });
 
+  test('inoltra i league id specifici per squadra alla query', () => {
+    mockUseAnalysisMatchesQuery.mockReturnValue({
+      data: { homeMatches: [], awayMatches: [] },
+      isLoading: false,
+      isFetching: false,
+      error: null,
+      refetch: jest.fn(),
+    });
+
+    renderHook(
+      () =>
+        usePreMatchAnalysis({
+          homeTeam,
+          awayTeam,
+          leagueId: '1',
+          seasonId: 2026,
+          homeLeagueId: '1',
+          awayLeagueId: '2',
+        }),
+      { wrapper },
+    );
+
+    expect(mockUseAnalysisMatchesQuery).toHaveBeenCalledWith(
+      expect.objectContaining({
+        awayLeagueId: '2',
+        homeLeagueId: '1',
+        leagueId: '1',
+        seasonId: 2026,
+      }),
+    );
+  });
+
   test('cambia mode e filtra Possesso Palla dai bottoni', () => {
     mockUseAnalysisMatchesQuery.mockReturnValue({
       data: { homeMatches: [], awayMatches: [] },
@@ -98,6 +130,7 @@ describe('usePreMatchAnalysis', () => {
   });
 
   test('Possesso Palla normalizzato 0–100 e linea percentuale', () => {
+    jest.useFakeTimers();
     const matchStat: Record<string, number | null> = {
       possession_home: 105, // fuori range
       possession_away: -5, // fuori range
@@ -137,6 +170,7 @@ describe('usePreMatchAnalysis', () => {
     act(() => result.current.onChangeStat('Possesso Palla'));
     act(() => result.current.onChangeMode('U/O Partita'));
     act(() => result.current.onChangeLine('60'));
+    act(() => jest.advanceTimersByTime(200));
 
     const hv = result.current.getNumericForMatch(homeMatch, homeTeam.id);
     const av = result.current.getNumericForMatch(awayMatch, awayTeam.id);
@@ -145,6 +179,7 @@ describe('usePreMatchAnalysis', () => {
     expect(hv).toBeLessThanOrEqual(100);
     expect(av).toBeGreaterThanOrEqual(0);
     expect(av).toBeLessThanOrEqual(100);
+    jest.useRealTimers();
   });
 
   test('Filtro Casa/Trasferta funziona anche con dati incompleti', () => {

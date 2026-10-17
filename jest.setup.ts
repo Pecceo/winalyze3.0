@@ -63,12 +63,6 @@ jest.mock('expo-image', () => {
   };
 });
 
-jest.mock('expo-image-picker', () => ({
-  requestMediaLibraryPermissionsAsync: jest.fn(async () => ({ status: 'granted' })),
-  launchImageLibraryAsync: jest.fn(async () => ({ canceled: true, assets: [] })),
-  MediaTypeOptions: { Images: 'Images' },
-}));
-
 // Mock leggero per lucide-react-native per evitare problemi di RN SVG in alcuni ambienti CI
 jest.mock('lucide-react-native', () => {
   const React = require('react');

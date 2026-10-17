@@ -72,7 +72,7 @@ export default function MatchDetailLayout() {
     [theme],
   );
 
-  const fetchMatchData = async () => {
+  useEffect(() => {
     if (!matchId) {
       setMatchData(null);
       setMatchEvents(EMPTY_MATCH_EVENTS);
@@ -91,36 +91,44 @@ export default function MatchDetailLayout() {
       return;
     }
 
-    try {
-      setLoading(true);
-      setError(null);
-      setMatchEvents(EMPTY_MATCH_EVENTS);
-      setPenaltyShootout(createEmptyPenaltyShootout());
+    let active = true;
+    const abortController = new AbortController();
+    const timeoutId = setTimeout(() => abortController.abort(), 10000);
 
-      const abortController = new AbortController();
-      const timeoutId = setTimeout(() => abortController.abort(), 10000);
-      const readModel = await getMatchHeaderReadModel(
-        numericMatchId,
-        abortController.signal,
-      ).finally(() => clearTimeout(timeoutId));
+    setLoading(true);
+    setError(null);
+    setMatchEvents(EMPTY_MATCH_EVENTS);
+    setPenaltyShootout(createEmptyPenaltyShootout());
 
-      if (!readModel) {
-        setError('Nessun dato disponibile per questa partita');
-        return;
-      }
+    void getMatchHeaderReadModel(numericMatchId, abortController.signal)
+      .then((readModel) => {
+        if (!active) return;
+        if (!readModel) {
+          setError('Nessun dato disponibile per questa partita');
+          return;
+        }
 
-      setMatchData(readModel.matchData);
-      setMatchEvents(readModel.matchEvents);
-      setPenaltyShootout(readModel.penaltyShootout);
-    } catch {
-      setError('Si è verificato un errore durante il caricamento dei dati');
-    } finally {
-      setLoading(false);
-    }
-  };
+        setMatchData(readModel.matchData);
+        setMatchEvents(readModel.matchEvents);
+        setPenaltyShootout(readModel.penaltyShootout);
+      })
+      .catch(() => {
+        if (active) {
+          setError('Si è verificato un errore durante il caricamento dei dati');
+        }
+      })
+      .finally(() => {
+        clearTimeout(timeoutId);
+        if (active) {
+          setLoading(false);
+        }
+      });
 
-  useEffect(() => {
-    void fetchMatchData();
+    return () => {
+      active = false;
+      clearTimeout(timeoutId);
+      abortController.abort();
+    };
   }, [matchId]);
 
   useEffect(() => {
@@ -187,6 +195,7 @@ export default function MatchDetailLayout() {
         <MarketFamilyPickerModal
           visible={!isFinished && pickerEnabled && prematchMarketFamily === null}
           onSelect={setPrematchMarketFamily}
+          presentation="compact"
         />
       </MatchProvider>
     </View>

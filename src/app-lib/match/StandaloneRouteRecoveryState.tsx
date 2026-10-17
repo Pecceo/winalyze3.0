@@ -3,6 +3,7 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { theme } from '@/core/theme';
+import { matchDetailHref } from '@/shared/navigation/detailRoutes';
 import { AppEmptyState } from '@/shared/ui/states';
 
 type MatchStandaloneRouteRecoveryStateProps = {
@@ -36,7 +37,7 @@ export function MatchStandaloneRouteRecoveryState({
           actionLabel={normalizedMatchId ? 'Apri partita' : 'Apri home'}
           onAction={() => {
             if (normalizedMatchId) {
-              router.replace(`/match/${normalizedMatchId}`);
+              router.replace(matchDetailHref(normalizedMatchId));
               return;
             }
 

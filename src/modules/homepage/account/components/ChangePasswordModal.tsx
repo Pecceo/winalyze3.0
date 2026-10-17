@@ -8,6 +8,9 @@ import type { TextStyle, ViewStyle } from 'react-native';
 import { Appbar, Button, Modal, Portal, TextInput } from 'react-native-paper';
 
 import { Text, useAppTheme } from '@/core/theme';
+import { isValidNewPassword } from '@/core/auth/passwordPolicy';
+
+import { PasswordRequirements } from '@/modules/auth/components/PasswordRequirements';
 
 import { COPY } from '../constants';
 import { useChangePassword } from '../services/mutations';
@@ -104,6 +107,8 @@ export function ChangePasswordModal({ visible, onClose }: Props) {
             testID="change-password-input"
           />
 
+          <PasswordRequirements password={password} compact />
+
           <TextInput
             mode="outlined"
             label={COPY.confirmPasswordPlaceholder}
@@ -135,6 +140,10 @@ export function ChangePasswordModal({ visible, onClose }: Props) {
             mode="outlined"
             onPress={async () => {
               setError('');
+              if (!isValidNewPassword(password)) {
+                setError(COPY.passwordPolicyMessage);
+                return;
+              }
               if (password !== confirmPassword) {
                 setError(COPY.passwordsMismatchMessage);
                 return;

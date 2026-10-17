@@ -1,0 +1,3 @@
+-- This migration is no longer needed with Clerk authentication
+-- Profiles are now managed by Clerk, not Supabase
+-- This file is kept for historical reference only

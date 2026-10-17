@@ -1,22 +1,26 @@
 // File: src/modules/match/upcoming/officials/components/UnavailablePlayersCard.tsx
 // Descrizione: Sezione "Indisponibili" con layout coerente al modulo completed formations.
 
-import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import React, { useEffect, useMemo, useState } from 'react';
+import { Ban, Plus } from 'lucide-react-native';
+import React, { memo, useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { Button, TouchableRipple } from 'react-native-paper';
 
-import { translateInjuryType } from '@/app-lib/translations';
 import { track } from '@/core/analytics';
 import { t } from '@/core/i18n';
 import { useAppTheme } from '@/core/theme';
-import { INJURED_ICON, RED_CARD_ICON } from '@/shared/assets/images';
+import { Image } from '@/shared/components/SafeImage';
 import { formatPlayerName } from '@/shared/utils/format';
 
 import { of } from '../i18n/register';
 import type { UnavailablePlayer } from '../types';
-import { kindFromTypeId } from '../utils/icons';
+import {
+  resolveUnavailabilityKind,
+  suspensionCardColor,
+  type UnavailabilityKind,
+} from '../utils/icons';
+import { translateUnavailabilityReason } from '../utils/unavailabilityReason';
 
 type Props = {
   matchId?: string | number;
@@ -30,6 +34,268 @@ type Props = {
 };
 
 type FilterValue = 'home' | 'away';
+
+type CardStyles = ReturnType<typeof createStyles>;
+
+function resolveActiveTeam(
+  selected: FilterValue,
+  homeCount: number,
+  awayCount: number,
+): FilterValue {
+  if (selected === 'home' && homeCount === 0 && awayCount > 0) return 'away';
+  if (selected === 'away' && awayCount === 0 && homeCount > 0) return 'home';
+  return selected;
+}
+
+function resolveInitialTeam(homeCount: number, awayCount: number): FilterValue {
+  if (homeCount > 0) return 'home';
+  if (awayCount > 0) return 'away';
+  return 'home';
+}
+
+function kindOf(player: UnavailablePlayer): UnavailabilityKind {
+  return resolveUnavailabilityKind(
+    player.category ?? null,
+    player.type_id ?? null,
+    player.type_name ?? null,
+  );
+}
+
+function fallbackReason(kind: UnavailabilityKind): string {
+  if (kind === 'injury') return of('unavailable.reason.injury', 'Infortunio');
+  if (kind === 'suspended') return of('unavailable.reason.suspended', 'Squalificato');
+  return of('unavailable.reason.unavailable', 'Indisponibile');
+}
+
+function resolveReason(player: UnavailablePlayer): string {
+  const kind = kindOf(player);
+  return translateUnavailabilityReason({
+    typeName: player.type_name,
+    category: player.category,
+    kind,
+    fallback: fallbackReason(kind === 'unknown' ? 'unavailable' : kind),
+  });
+}
+
+const UnavailabilityBadge = memo(function UnavailabilityBadge({
+  kind,
+  player,
+  styles,
+}: {
+  kind: UnavailabilityKind;
+  player: UnavailablePlayer;
+  styles: CardStyles;
+}) {
+  const theme = useAppTheme();
+  if (kind === 'suspended') {
+    return (
+      <View
+        style={[
+          styles.cardBadge,
+          suspensionCardColor(player.category ?? null) === 'yellow'
+            ? styles.cardYellow
+            : styles.cardRed,
+        ]}
+      />
+    );
+  }
+  if (kind === 'injury') {
+    return (
+      <View style={styles.injuryBadge}>
+        <Plus size={12} color={theme.colors.white} strokeWidth={3} />
+      </View>
+    );
+  }
+  return (
+    <View style={styles.neutralBadge}>
+      <Ban size={12} color={theme.colors.textMuted} />
+    </View>
+  );
+});
+
+const UnavailablePlayerRow = memo(function UnavailablePlayerRow({
+  activeTeam,
+  isLast,
+  matchId,
+  player,
+  styles,
+}: {
+  activeTeam: FilterValue;
+  isLast: boolean;
+  matchId?: string | number;
+  player: UnavailablePlayer;
+  styles: CardStyles;
+}) {
+  const handlePress = useCallback(() => {
+    track('Match.PreMatch.Officials.Unavailable.Player.Pressed', {
+      matchId,
+      playerId: player.player.id,
+      team: activeTeam,
+    });
+    router.push(`/player/${player.player.id}`);
+  }, [activeTeam, matchId, player.player.id]);
+  const kind = kindOf(player);
+  const dotStyle = activeTeam === 'home' ? styles.dotHome : styles.dotAway;
+
+  return (
+    <View style={[styles.playerRow, isLast && styles.playerRowLast]}>
+      <View style={[styles.jersey, dotStyle]}>
+        {player.player.image_path ? (
+          <Image
+            source={{ uri: player.player.image_path }}
+            style={styles.playerThumb}
+            contentFit="cover"
+          />
+        ) : null}
+      </View>
+      <TouchableRipple style={styles.playerBody} onPress={handlePress}>
+        <View>
+          <Text style={styles.playerName} numberOfLines={1}>
+            {player.player.display_name
+              ? formatPlayerName(player.player.display_name)
+              : of('unavailable.unknownPlayer', 'Sconosciuto')}
+          </Text>
+          <Text style={styles.playerReason} numberOfLines={1}>
+            {resolveReason(player)}
+          </Text>
+        </View>
+      </TouchableRipple>
+      <View style={styles.iconWrap}>
+        <UnavailabilityBadge kind={kind} player={player} styles={styles} />
+      </View>
+    </View>
+  );
+});
+
+const TeamFilterChip = memo(function TeamFilterChip({
+  activeTeam,
+  label,
+  logo,
+  onSelect,
+  styles,
+  team,
+}: {
+  activeTeam: FilterValue;
+  label: string;
+  logo: string | null | undefined;
+  onSelect: (team: FilterValue) => void;
+  styles: CardStyles;
+  team: FilterValue;
+}) {
+  const handlePress = useCallback(() => onSelect(team), [onSelect, team]);
+
+  return (
+    <TouchableRipple
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={handlePress}
+      style={[styles.filterChip, activeTeam === team && styles.filterChipActive]}
+    >
+      {logo ? (
+        <Image source={{ uri: logo }} style={styles.filterLogo} contentFit="contain" />
+      ) : (
+        <View style={styles.filterEmpty} />
+      )}
+    </TouchableRipple>
+  );
+});
+
+const UnavailablePlayersList = memo(function UnavailablePlayersList({
+  activeTeam,
+  error,
+  loading,
+  matchId,
+  players,
+  styles,
+}: {
+  activeTeam: FilterValue;
+  error: string | null | undefined;
+  loading: boolean | undefined;
+  matchId: string | number | undefined;
+  players: UnavailablePlayer[];
+  styles: CardStyles;
+}) {
+  if (players.length === 0 && !loading && !error) {
+    return (
+      <View style={styles.list}>
+        <Text style={styles.emptyText}>
+          {of('unavailable.none', 'Nessun giocatore indisponibile')}
+        </Text>
+      </View>
+    );
+  }
+
+  return (
+    <View style={styles.list}>
+      {players.map((player, index) => (
+        <UnavailablePlayerRow
+          key={String(player.player.id)}
+          activeTeam={activeTeam}
+          isLast={index === players.length - 1}
+          matchId={matchId}
+          player={player}
+          styles={styles}
+        />
+      ))}
+    </View>
+  );
+});
+
+const LoadingState = memo(function LoadingState({
+  hasContent,
+  loading,
+  styles,
+}: {
+  hasContent: boolean;
+  loading: boolean | undefined;
+  styles: CardStyles;
+}) {
+  const theme = useAppTheme();
+  if (!loading || hasContent) return null;
+
+  return (
+    <View style={styles.stateRow}>
+      <ActivityIndicator color={theme.colors.accent} size="small" />
+      <Text style={styles.stateText}>
+        {of('unavailable.loading', 'Caricamento indisponibili...')}
+      </Text>
+    </View>
+  );
+});
+
+const ErrorState = memo(function ErrorState({
+  error,
+  hasContent,
+  onRetry,
+  styles,
+}: {
+  error: string | null | undefined;
+  hasContent: boolean;
+  onRetry: (() => void) | undefined;
+  styles: CardStyles;
+}) {
+  const theme = useAppTheme();
+  if (!error || hasContent) return null;
+
+  return (
+    <View style={styles.stateRow}>
+      <Text style={styles.stateText}>{of('error.generic', 'Si è verificato un errore')}</Text>
+      {onRetry ? (
+        <Button
+          mode="contained"
+          onPress={onRetry}
+          style={styles.retryBtn}
+          contentStyle={styles.retryContent}
+          labelStyle={styles.retryText}
+          buttonColor={theme.colors.accent}
+          textColor={theme.colors.black}
+        >
+          {t('common.retry', 'Riprova')}
+        </Button>
+      ) : null}
+    </View>
+  );
+});
 
 export function UnavailablePlayersCard({
   matchId,
@@ -45,177 +311,49 @@ export function UnavailablePlayersCard({
   const styles = useMemo(() => createStyles(theme), [theme]);
   const total = (home?.length ?? 0) + (away?.length ?? 0);
   const hasContent = total > 0;
-  const initialTeam: FilterValue =
-    (home?.length ?? 0) > 0 ? 'home' : (away?.length ?? 0) > 0 ? 'away' : 'home';
+  const initialTeam = resolveInitialTeam(home.length, away.length);
   const [selectedTeam, setSelectedTeam] = useState<FilterValue>(initialTeam);
+  const activeTeam = resolveActiveTeam(selectedTeam, home.length, away.length);
 
-  useEffect(() => {
-    if (selectedTeam === 'home' && home.length === 0 && away.length > 0) {
-      setSelectedTeam('away');
-      return;
-    }
-    if (selectedTeam === 'away' && away.length === 0 && home.length > 0) {
-      setSelectedTeam('home');
-    }
-  }, [away.length, home.length, selectedTeam]);
-
-  const unknownPlayer = of('unavailable.unknownPlayer', 'Sconosciuto');
-  const unknownReason = of('unavailable.defaultReason', 'Indisponibile');
-  const unknownJersey = of('unavailable.unknownJersey', '?');
-  const selectedPlayers = selectedTeam === 'home' ? home : away;
-  const dotStyle = selectedTeam === 'home' ? styles.dotHome : styles.dotAway;
-
-  const fallbackReason = (kind: ReturnType<typeof kindFromTypeId>) => {
-    switch (kind) {
-      case 'injury':
-        return of('unavailable.reason.injury', 'Infortunio');
-      case 'suspended':
-        return of('unavailable.reason.suspended', 'Squalificato');
-      case 'unavailable':
-        return of('unavailable.reason.unavailable', 'Indisponibile');
-      default:
-        return unknownReason;
-    }
-  };
-
-  const resolveReason = (player: UnavailablePlayer) => {
-    const raw = player.type_name?.trim();
-    const kind = kindFromTypeId(player.type_id ?? null);
-    const fallback = fallbackReason(kind);
-    if (!raw) return fallback;
-    const translated = translateInjuryType(raw);
-    const normalized = raw.toLowerCase();
-    const generic =
-      normalized === 'injury' ||
-      normalized === 'suspension' ||
-      normalized === 'suspended' ||
-      normalized === 'unavailable' ||
-      normalized === 'unknown';
-    const fallbackIfUntranslated =
-      translated === raw &&
-      (normalized.includes('injury') ||
-        normalized.includes('suspension') ||
-        normalized.includes('suspended'));
-    return generic || fallbackIfUntranslated ? fallback : translated;
-  };
+  const selectedPlayers = activeTeam === 'home' ? home : away;
+  const handleSelectTeam = useCallback((team: FilterValue) => setSelectedTeam(team), []);
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>{of('unavailable.title', 'Indisponibili').toUpperCase()}</Text>
-      <Text style={styles.invisible}>
-        {of('unavailable.countTitle', 'Indisponibili')} ({total})
-      </Text>
+      <View style={styles.titleRow}>
+        <Text style={styles.title}>{of('unavailable.title', 'Indisponibili').toUpperCase()}</Text>
+      </View>
+      <Text style={styles.invisible}>{of('unavailable.countTitle', 'Indisponibili')}</Text>
 
       <View style={styles.filterRow}>
-        <TouchableRipple
-          accessibilityRole="button"
-          accessibilityLabel={of('unavailable.filter.home', 'Casa')}
-          onPress={() => setSelectedTeam('home')}
-          style={[styles.filterChip, selectedTeam === 'home' && styles.filterChipActive]}
-        >
-          {homeTeamLogo ? (
-            <Image source={{ uri: homeTeamLogo }} style={styles.filterLogo} contentFit="contain" />
-          ) : (
-            <View style={styles.filterEmpty} />
-          )}
-        </TouchableRipple>
-        <TouchableRipple
-          accessibilityRole="button"
-          accessibilityLabel={of('unavailable.filter.away', 'Trasferta')}
-          onPress={() => setSelectedTeam('away')}
-          style={[styles.filterChip, selectedTeam === 'away' && styles.filterChipActive]}
-        >
-          {awayTeamLogo ? (
-            <Image source={{ uri: awayTeamLogo }} style={styles.filterLogo} contentFit="contain" />
-          ) : (
-            <View style={styles.filterEmpty} />
-          )}
-        </TouchableRipple>
+        <TeamFilterChip
+          activeTeam={activeTeam}
+          label={of('unavailable.filter.home', 'Casa')}
+          logo={homeTeamLogo}
+          onSelect={handleSelectTeam}
+          styles={styles}
+          team="home"
+        />
+        <TeamFilterChip
+          activeTeam={activeTeam}
+          label={of('unavailable.filter.away', 'Trasferta')}
+          logo={awayTeamLogo}
+          onSelect={handleSelectTeam}
+          styles={styles}
+          team="away"
+        />
       </View>
 
-      <View style={styles.list}>
-        {selectedPlayers.map((player, index) => (
-          <View
-            key={
-              player.player?.id ? String(player.player.id) : `unavailable-${selectedTeam}-${index}`
-            }
-            style={[styles.playerRow, index === selectedPlayers.length - 1 && styles.playerRowLast]}
-          >
-            <View style={[styles.jersey, dotStyle]}>
-              <Text style={styles.jerseyText}>{player.player.jersey ?? unknownJersey}</Text>
-            </View>
-
-            <TouchableRipple
-              style={styles.playerBody}
-              onPress={() => {
-                track('Match.PreMatch.Officials.Unavailable.Player.Pressed', {
-                  matchId,
-                  playerId: player.player.id,
-                  team: selectedTeam,
-                });
-                router.push(`/player/${player.player.id}`);
-              }}
-            >
-              <View>
-                <Text style={styles.playerName} numberOfLines={1}>
-                  {player.player.display_name
-                    ? formatPlayerName(player.player.display_name)
-                    : unknownPlayer}
-                </Text>
-                <Text style={styles.playerReason} numberOfLines={1}>
-                  {resolveReason(player)}
-                </Text>
-              </View>
-            </TouchableRipple>
-
-            <View style={styles.iconWrap}>
-              <Image
-                source={
-                  kindFromTypeId(player.type_id ?? null) === 'suspended'
-                    ? RED_CARD_ICON
-                    : INJURED_ICON
-                }
-                style={styles.statusIcon}
-                contentFit="contain"
-              />
-            </View>
-          </View>
-        ))}
-
-        {selectedPlayers.length === 0 && !loading && !error ? (
-          <Text style={styles.emptyText}>
-            {of('unavailable.none', 'Nessun giocatore indisponibile')}
-          </Text>
-        ) : null}
-      </View>
-
-      {loading && !hasContent ? (
-        <View style={styles.stateRow}>
-          <ActivityIndicator color={theme.colors.accent} size="small" />
-          <Text style={styles.stateText}>
-            {of('unavailable.loading', 'Caricamento indisponibili...')}
-          </Text>
-        </View>
-      ) : null}
-
-      {error && !hasContent ? (
-        <View style={styles.stateRow}>
-          <Text style={styles.stateText}>{of('error.generic', 'Si è verificato un errore')}</Text>
-          {onRetry ? (
-            <Button
-              mode="contained"
-              onPress={onRetry}
-              style={styles.retryBtn}
-              contentStyle={styles.retryContent}
-              labelStyle={styles.retryText}
-              buttonColor={theme.colors.accent}
-              textColor={theme.colors.black}
-            >
-              {t('common.retry', 'Riprova')}
-            </Button>
-          ) : null}
-        </View>
-      ) : null}
+      <UnavailablePlayersList
+        activeTeam={activeTeam}
+        error={error}
+        loading={loading}
+        matchId={matchId}
+        players={selectedPlayers}
+        styles={styles}
+      />
+      <LoadingState hasContent={hasContent} loading={loading} styles={styles} />
+      <ErrorState error={error} hasContent={hasContent} onRetry={onRetry} styles={styles} />
     </View>
   );
 }
@@ -268,11 +406,6 @@ const createStyles = (theme: ReturnType<typeof useAppTheme>) => {
     },
     dotAway: { borderColor: theme.colors.danger },
     dotHome: { borderColor: theme.colors.info },
-    jerseyText: {
-      color: theme.colors.textPrimary,
-      fontFamily: theme.textVariants.label.fontFamily,
-      fontSize: theme.fontSizes.xs,
-    },
     list: { gap: theme.spacing.xs },
     playerBody: { flex: 1 },
     playerName: {
@@ -296,6 +429,11 @@ const createStyles = (theme: ReturnType<typeof useAppTheme>) => {
     playerRowLast: {
       borderBottomWidth: 0,
     },
+    playerThumb: {
+      borderRadius: dotSize / 2,
+      height: '100%',
+      width: '100%',
+    },
     retryBtn: {
       borderRadius: theme.radius.md,
       marginLeft: theme.spacing.sm,
@@ -311,17 +449,40 @@ const createStyles = (theme: ReturnType<typeof useAppTheme>) => {
       justifyContent: 'center',
       marginTop: theme.spacing.md,
     },
-    statusIcon: {
-      height: Math.max(theme.spacing.lg, 20),
-      width: Math.max(theme.spacing.lg, 20),
+    cardBadge: { borderRadius: 3, height: 22, width: 15 },
+    cardRed: { backgroundColor: theme.colors.danger },
+    cardYellow: { backgroundColor: theme.colors.warning },
+    injuryBadge: {
+      alignItems: 'center',
+      backgroundColor: theme.colors.danger,
+      borderRadius: 11,
+      height: 22,
+      justifyContent: 'center',
+      width: 22,
+    },
+    neutralBadge: {
+      alignItems: 'center',
+      backgroundColor: surface,
+      borderColor: theme.colors.border,
+      borderRadius: 11,
+      borderWidth: 1,
+      height: 22,
+      justifyContent: 'center',
+      width: 22,
     },
     stateText: { color: theme.colors.textSecondary, marginLeft: theme.spacing.xs },
     title: {
       color: theme.colors.textPrimary,
       fontFamily: theme.fonts.bold,
       fontSize: theme.fontSizes.md,
-      marginBottom: theme.spacing.sm,
       textAlign: 'center',
+    },
+    titleRow: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      gap: theme.spacing.sm,
+      justifyContent: 'center',
+      marginBottom: theme.spacing.md,
     },
   } as const;
 };

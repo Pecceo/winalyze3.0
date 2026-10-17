@@ -15,11 +15,22 @@
       "attacker": "A"
     }
   },
+  "roleSingular": {
+    "goalkeeper": "Gardien",
+    "defender": "Défenseur",
+    "midfielder": "Milieu",
+    "attacker": "Attaquant"
+  },
   "captain": {
     "short": "C"
   },
   "coach": {
     "label": "Entraîneur"
+  },
+  "summary": {
+    "title": "Effectif",
+    "players": "joueurs",
+    "nationalities": "Nationalités"
   },
   "empty": "Aucun joueur disponible",
   "loading": "Chargement de l'effectif...",

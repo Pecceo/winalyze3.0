@@ -87,15 +87,15 @@ jest.mock('expo-router', () => {
 });
 
 describe('homepage release surface', () => {
-  it('keeps the WinAI tab in the homepage layout', () => {
+  it('keeps the release tabs in the homepage layout without exposing pricing', () => {
     const { getByTestId, queryByTestId } = render(<LayoutRoute />);
 
     expect(getByTestId('homepage.tab.today')).toBeTruthy();
     expect(getByTestId('homepage.tab.duels')).toBeTruthy();
     expect(getByTestId('homepage.tab.home')).toBeTruthy();
     expect(getByTestId('homepage.tab.winai')).toBeTruthy();
-    expect(getByTestId('homepage.tab.price')).toBeTruthy();
-    expect(queryByTestId('homepage.tab.account')).toBeNull();
+    expect(getByTestId('homepage.tab.account')).toBeTruthy();
+    expect(queryByTestId('homepage.tab.price')).toBeNull();
   });
 
   it('renders the live WinAI screen for direct access', () => {

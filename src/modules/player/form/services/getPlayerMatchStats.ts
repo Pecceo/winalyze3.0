@@ -19,8 +19,9 @@ export async function getPlayerMatchStats(params: {
   const { fixtureId, playerId, signal, client } = params;
   const supabase = client ?? getSupabaseClient();
   if (!supabase) {
-    logger.error(`${SCOPE}.NoClient`);
-    return null;
+    const message = `${SCOPE}.NoClient`;
+    logger.error(message);
+    throw new Error(message);
   }
 
   const fixtureIdNum = Number(fixtureId);
@@ -28,7 +29,7 @@ export async function getPlayerMatchStats(params: {
   if (!Number.isFinite(fixtureIdNum) || !Number.isFinite(playerIdNum)) return null;
 
   try {
-    const query = supabase
+    let query = supabase
       .from('player_stats_match')
       .select('*')
       .eq('fixture_id', fixtureIdNum)
@@ -36,13 +37,15 @@ export async function getPlayerMatchStats(params: {
       .maybeSingle();
 
     if (signal) {
-      (query as { abortSignal?: (sig: AbortSignal) => typeof query }).abortSignal?.(signal);
+      query =
+        (query as { abortSignal?: (sig: AbortSignal) => typeof query }).abortSignal?.(signal) ??
+        query;
     }
 
     const { data, error } = await query;
     if (error) {
       logger.error(`${SCOPE}.Fetch.Error`, error);
-      return null;
+      throw error instanceof Error ? error : new Error(`${SCOPE}.Fetch.Error`);
     }
 
     if (!data) {
@@ -52,7 +55,10 @@ export async function getPlayerMatchStats(params: {
 
     return data as PlayerStatsMatchRow;
   } catch (err) {
+    if (signal?.aborted || (err instanceof Error && err.name === 'AbortError')) {
+      return null;
+    }
     logger.error(`${SCOPE}.Fetch.Exception`, err);
-    return null;
+    throw err instanceof Error ? err : new Error(`${SCOPE}.Fetch.Exception`);
   }
 }

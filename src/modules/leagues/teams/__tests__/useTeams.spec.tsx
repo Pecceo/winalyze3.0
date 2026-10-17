@@ -26,12 +26,13 @@ function wrapper({ children }: PropsWithChildren) {
 
 describe('useTeams', () => {
   it('returns data on success', async () => {
-    jest.spyOn(queries, 'fetchTeamsByLeague').mockResolvedValueOnce([
+    const fetchTeams = jest.spyOn(queries, 'fetchTeamsByLeague').mockResolvedValueOnce([
       { id: '1', name: 'Team A', logo: null },
       { id: '2', name: 'Team B', logo: null },
     ]);
-    const { result } = renderHook(() => useTeams('10'), { wrapper });
+    const { result } = renderHook(() => useTeams('10', 2026), { wrapper });
     await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(fetchTeams).toHaveBeenCalledWith('10', expect.objectContaining({ seasonId: 2026 }));
     expect(result.current.data).toHaveLength(2);
   });
 

@@ -21,6 +21,16 @@ describe('Player statistics components UI', () => {
     expect(getByTestId('loading-row-2')).toBeTruthy();
   });
 
+  it('renders heatmap loading skeleton', () => {
+    const { getByTestId } = render(
+      <ThemeProvider theme={baseTheme}>
+        <LoadingState variant="heatmap" />
+      </ThemeProvider>,
+    );
+
+    expect(getByTestId('player-statistics-heatmap-loading')).toBeTruthy();
+  });
+
   it('renders per90 toggle labels', () => {
     const { getByText, rerender } = render(
       <ThemeProvider theme={baseTheme}>

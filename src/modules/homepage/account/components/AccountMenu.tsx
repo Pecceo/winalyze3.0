@@ -11,15 +11,16 @@ import {
   User as UserIcon,
 } from 'lucide-react-native';
 import React, { useMemo } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import type { TextStyle, ViewStyle } from 'react-native';
-import { Divider, List, Surface } from 'react-native-paper';
+import { Surface } from 'react-native-paper';
 
 import { getFlag } from '@/core/flags';
-import { useAppTheme } from '@/core/theme';
+import { Text, useAppTheme } from '@/core/theme';
 
 import { COPY } from '../constants';
 import type { AccountMenuItem } from '../types';
+import { withAlpha } from '../utils/color';
 
 const ACCOUNT_MENU_TEST_IDS: Partial<Record<AccountMenuItem['id'], string>> = {
   'backup-codes': 'account.menu.backup-codes',
@@ -36,9 +37,11 @@ export function AccountMenu({ items }: { items: AccountMenuItem[] }): React.JSX.
     const next: {
       container: ViewStyle;
       divider: ViewStyle;
+      iconChip: ViewStyle;
+      infoCol: ViewStyle;
       inner: ViewStyle;
+      left: ViewStyle;
       row: ViewStyle;
-      rowIcon: ViewStyle;
       dangerTitle: TextStyle;
       subtitle: TextStyle;
       title: TextStyle;
@@ -51,11 +54,32 @@ export function AccountMenu({ items }: { items: AccountMenuItem[] }): React.JSX.
       },
       dangerTitle: { color: theme.colors.danger },
       divider: { backgroundColor: theme.colors.border, height: StyleSheet.hairlineWidth },
+      iconChip: {
+        alignItems: 'center',
+        borderRadius: theme.radius.md,
+        height: theme.spacing['3xl'],
+        justifyContent: 'center',
+        marginRight: theme.spacing.md,
+        width: theme.spacing['3xl'],
+      },
+      infoCol: { flex: 1, minWidth: 0 },
       inner: { borderRadius: theme.radius.lg, overflow: 'hidden' },
-      row: { paddingHorizontal: theme.spacing.xl, paddingVertical: theme.spacing.lg },
-      rowIcon: { marginRight: theme.spacing.md },
-      subtitle: { color: theme.colors.textSecondary, fontSize: theme.fontSizes.md },
-      title: { color: theme.colors.textPrimary, fontSize: theme.fontSizes.lg, fontWeight: '600' },
+      left: {
+        alignItems: 'center',
+        flex: 1,
+        flexDirection: 'row',
+        gap: theme.spacing.md,
+        minWidth: 0,
+      },
+      row: {
+        alignItems: 'center',
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        paddingHorizontal: theme.spacing.xl,
+        paddingVertical: theme.spacing.lg,
+      },
+      subtitle: { color: theme.colors.textMuted, marginTop: theme.spacing.xs },
+      title: { color: theme.colors.textPrimary },
     };
 
     return next;
@@ -69,9 +93,7 @@ export function AccountMenu({ items }: { items: AccountMenuItem[] }): React.JSX.
 
           return (
             <View key={it.id}>
-              <List.Item
-                title={it.title}
-                description={it.subtitle}
+              <Pressable
                 onPress={() => {
                   Haptics?.selectionAsync?.();
                   it.onPress();
@@ -79,20 +101,42 @@ export function AccountMenu({ items }: { items: AccountMenuItem[] }): React.JSX.
                 accessibilityRole="button"
                 accessibilityLabel={it.title}
                 testID={ACCOUNT_MENU_TEST_IDS[it.id] ?? `account.menu.${it.id}`}
-                titleStyle={[styles.title, isDeleteAccount ? styles.dangerTitle : null]}
-                descriptionStyle={styles.subtitle}
                 style={styles.row}
-                left={() => (
-                  <RowIcon
-                    id={it.id}
-                    color={isDeleteAccount ? theme.colors.danger : theme.colors.textSecondary}
-                    size={iconSize}
-                    style={styles.rowIcon}
-                  />
-                )}
-                right={() => <ChevronRight size={iconSize} color={theme.colors.textSecondary} />}
-              />
-              {idx < items.length - 1 ? <Divider style={styles.divider} /> : null}
+              >
+                <View style={styles.left}>
+                  <View
+                    style={[
+                      styles.iconChip,
+                      {
+                        backgroundColor: withAlpha(
+                          isDeleteAccount ? theme.colors.danger : theme.colors.textSecondary,
+                          0.14,
+                        ),
+                      },
+                    ]}
+                  >
+                    <RowIcon
+                      id={it.id}
+                      color={isDeleteAccount ? theme.colors.danger : theme.colors.textSecondary}
+                      size={iconSize}
+                    />
+                  </View>
+                  <View style={styles.infoCol}>
+                    <Text
+                      variant="label"
+                      style={[styles.title, isDeleteAccount ? styles.dangerTitle : null]}
+                      numberOfLines={1}
+                    >
+                      {it.title}
+                    </Text>
+                    <Text variant="caption" style={styles.subtitle} numberOfLines={1}>
+                      {it.subtitle}
+                    </Text>
+                  </View>
+                </View>
+                <ChevronRight size={iconSize} color={theme.colors.textSecondary} />
+              </Pressable>
+              {idx < items.length - 1 ? <View style={styles.divider} /> : null}
             </View>
           );
         })}
@@ -149,7 +193,7 @@ function RowIcon({
   id: AccountMenuItem['id'];
   color: string;
   size: number;
-  style: ViewStyle;
+  style?: ViewStyle;
 }) {
   switch (id) {
     case 'profile':

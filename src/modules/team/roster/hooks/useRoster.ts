@@ -9,6 +9,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 
 // Import helper/utilità
 import { track } from '@/core/analytics';
+import type { TeamCompetitionScope } from '@/modules/team/common/competitionScope';
 
 import { getRoster } from '../services/getRoster';
 // Import servizi
@@ -37,7 +38,7 @@ const ROLE_MAP: Record<RoleFilter, Role | null> = {
  *
  * Esempio d’uso: mostrare “nessun risultato” quando `rawData` ha elementi ma `data` è vuota.
  */
-export function useRoster(teamId: string) {
+export function useRoster(teamId: string, competitionScope?: TeamCompetitionScope) {
   // Stato e variabili locali
   const [roleFilter, setRoleFilter] = useState<RoleFilter>('ALL');
   const [search, setSearch] = useState<string>('');
@@ -54,11 +55,20 @@ export function useRoster(teamId: string) {
     return () => clearTimeout(h);
   }, [search]);
 
+  const scopeKey = competitionScope?.cacheKey ?? 'all:none';
+
   // Fetching
-  const query = useQuery({
-    queryKey: rosterKeys.list(teamId),
+  const {
+    data: rosterData,
+    isError,
+    isLoading,
+    isSuccess,
+    refetch,
+  } = useQuery({
+    queryKey: rosterKeys.list(teamId, scopeKey),
     // TanStack Query v5 passa AbortSignal al queryFn
-    queryFn: ({ signal }: { signal?: AbortSignal }) => getRoster(teamId, signal),
+    queryFn: ({ signal }: { signal?: AbortSignal }) =>
+      getRoster(teamId, signal, undefined, competitionScope),
     // Proietta solo i campi necessari alla UI per evitare re-render superflui
     select: (payload: RosterData) => ({
       players: payload.players.map(
@@ -70,8 +80,9 @@ export function useRoster(teamId: string) {
             jersey: p.jersey ?? null,
             captain: p.captain ?? null,
             role: p.role ?? null,
+            detailed_position: p.detailed_position ?? null,
             country: p.country ?? null,
-          } as Player),
+          }) as Player,
       ),
       coach: payload.coach
         ? {
@@ -91,7 +102,7 @@ export function useRoster(teamId: string) {
 
   // Derivazioni
   const filtered = useMemo(() => {
-    const base = (query.data?.players ?? []) as Player[];
+    const base = (rosterData?.players ?? []) as Player[];
     const byRole = ROLE_MAP[roleFilter]
       ? base.filter((p: Player) => p.role === ROLE_MAP[roleFilter]!)
       : base;
@@ -101,7 +112,7 @@ export function useRoster(teamId: string) {
         )
       : byRole;
     return bySearch;
-  }, [query.data, roleFilter, debouncedSearch]);
+  }, [debouncedSearch, roleFilter, rosterData?.players]);
 
   // Analytics on filter change
   // Handlers
@@ -116,10 +127,13 @@ export function useRoster(teamId: string) {
 
   // Export (shape dell'hook)
   return {
-    ...query,
     data: filtered as Player[],
-    rawData: (query.data?.players ?? []) as Player[],
-    coach: query.data?.coach ?? null,
+    rawData: (rosterData?.players ?? []) as Player[],
+    coach: rosterData?.coach ?? null,
+    isError,
+    isLoading,
+    isSuccess,
+    refetch,
     roleFilter,
     setRole,
     search,

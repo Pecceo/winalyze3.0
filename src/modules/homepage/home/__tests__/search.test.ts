@@ -63,6 +63,23 @@ describe('home/services/searchAll', () => {
     expect(results.map((item) => item.name)).toEqual(['Pulis', 'Pulisic', 'Alpha Pulisic']);
   });
 
+  it('keeps a qualifying player response such as Lautaro Martínez visible to the UI', () => {
+    expect(
+      mapSearchResults([
+        {
+          id: 99,
+          name: 'Lautaro Martínez',
+          image: null,
+          type: 'player',
+          team_name: 'Inter',
+          rank: 2,
+        },
+      ]),
+    ).toEqual([
+      { id: '99', image: undefined, name: 'Lautaro Martínez', teamName: 'Inter', type: 'player' },
+    ]);
+  });
+
   it('filters out players without a team while keeping referees', () => {
     const rows = [
       {
@@ -94,8 +111,8 @@ describe('home/services/searchAll', () => {
     ]);
   });
 
-  it('keeps up to the global result limit instead of hard-capping players at five', () => {
-    const playerRows = Array.from({ length: 12 }, (_, index) => ({
+  it('keeps up to the global result limit instead of hard-capping players at ten', () => {
+    const playerRows = Array.from({ length: 22 }, (_, index) => ({
       id: index + 101,
       name: `Player ${index + 1}`,
       image: null,
@@ -106,7 +123,7 @@ describe('home/services/searchAll', () => {
 
     const results = mapSearchResults(playerRows);
 
-    expect(results).toHaveLength(10);
+    expect(results).toHaveLength(20);
     expect(results.every((item) => item.type === 'player')).toBe(true);
   });
 
@@ -133,7 +150,7 @@ describe('home/services/searchAll', () => {
 
     expect(rpc).toHaveBeenCalledWith('home_search_entities', {
       search_text: 'Inter',
-      limit_count: 10,
+      limit_count: 20,
     });
     expect(abortSignal).toHaveBeenCalledWith(controller.signal);
     expect(results).toEqual([{ id: '7', image: undefined, name: 'Inter', type: 'team' }]);
@@ -155,5 +172,19 @@ describe('home/services/searchAll', () => {
       name: 'HomeSearchError',
       code: 'rpc-error',
     });
+  });
+
+  it('treats an intentional abort as a cancellation rather than an RPC error', async () => {
+    const controller = new AbortController();
+    controller.abort();
+
+    await expect(searchAll('Lautaro', { signal: controller.signal })).rejects.toMatchObject({
+      name: 'AbortError',
+    });
+  });
+
+  it.each([' ', 'a'])('does not call the RPC for a cleared or short query: %p', async (query) => {
+    await expect(searchAll(query)).resolves.toEqual([]);
+    expect(mockGetSupabaseClient).not.toHaveBeenCalled();
   });
 });

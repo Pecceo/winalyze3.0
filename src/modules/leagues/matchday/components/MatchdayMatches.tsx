@@ -1,31 +1,35 @@
 // File: src/modules/leagues/matchday/components/MatchdayMatches.tsx
-// Descrizione: Lista partite del turno (UI) per il modulo leagues/matchday.
-// Responsabilità: Renderizzare l'elenco con stile allineato a homepage-today.
-// Utilizzo: <MatchdayMatches matches={fixtures} onNavigate={...} />
+// Descrizione: Lista partite del turno: gruppi giorno sempre espansi, card premium con
+//   punteggio evidenziato (vincitrice accent), stato LIVE e quote 1X2 mediane sulle future.
+// Responsabilità: Presentazionale puro; navigazione delegata via onNavigate.
+// Utilizzo: <MatchdayMatches matches={fixtures} oddsMap={odds} onNavigate={...} />
 
-// Import librerie di base
-import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
-import { ChevronRight } from 'lucide-react-native';
-import React, { useMemo, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import type { ImageStyle, TextStyle, ViewStyle } from 'react-native';
-import { Surface, TouchableRipple } from 'react-native-paper';
+import { Trophy } from 'lucide-react-native';
+import React, { useMemo } from 'react';
+import { Text, View } from 'react-native';
+import { TouchableRipple } from 'react-native-paper';
 
-// Import helper/utilita
 import { t } from '@/core/i18n';
 import { logger } from '@/core/logger/logger';
 import { useAppTheme } from '@/core/theme';
+import { Image } from '@/shared/components/SafeImage';
+import { matchEntryHref } from '@/shared/navigation/detailRoutes';
 import { isFinalStatus } from '@/shared/utils/matchStatus';
 import { isDomesticCupFinalRound } from '@/shared/utils/roundLabels';
 
-// Import componenti/modulo
 import { md } from '../i18n/register';
+import type { MatchWinnerOdds, MatchWinnerOddsMap } from '../services/fetchMatchWinnerOdds';
 import {
   formatKickoffDateTimeCompact,
   formatKickoffTime,
   formatMatchdayHeader,
 } from '../utils/format';
+import { isLiveStatus } from '../utils/isLiveStatus';
+
+import { useMatchdayMatchesStyles } from './useMatchdayMatchesStyles';
+
+const EMPTY_MATCHES: MatchMini[] = [];
 
 // Tipi
 export interface MatchMini {
@@ -45,14 +49,9 @@ export interface MatchdayMatchesProps {
   groupByDay?: boolean;
   highlightCompletedFinalWinner?: boolean;
   showDateBeforeTime?: boolean;
-  onNavigate?: (matchId: string) => void;
+  oddsMap?: MatchWinnerOddsMap;
+  onNavigate?: (matchId: string, status: string) => void;
 }
-
-const staticStyles = StyleSheet.create({
-  chevron: { transform: [{ rotate: '0deg' }] },
-  chevronExpanded: { transform: [{ rotate: '90deg' }] },
-  headerMatchMarker: StyleSheet.absoluteFillObject,
-});
 
 function sortMatchesByDateAsc(matches: MatchMini[]): MatchMini[] {
   return [...matches].sort((a, b) => {
@@ -95,173 +94,22 @@ function resolveWinner(match: MatchMini): MatchMini['home_team'] | MatchMini['aw
   return null;
 }
 
+const formatOdd = (value: number | null) => (value !== null ? value.toFixed(2) : '–');
+
 export function MatchdayMatches({
-  matches = [],
+  matches = EMPTY_MATCHES,
   groupByDay = true,
   highlightCompletedFinalWinner = false,
   showDateBeforeTime = false,
+  oddsMap,
   onNavigate,
 }: MatchdayMatchesProps) {
   const router = useRouter();
   const theme = useAppTheme();
-  const cardRadius = theme.radius.md;
-  const headerRadius = theme.radius.md;
-  const iconSize = Math.round(theme.fontSizes.lg);
-  const timeFontSize = Math.round((theme.fontSizes.md + theme.fontSizes.lg) / 2);
-  const teamNameSize = Math.round((theme.fontSizes.xs + theme.fontSizes.sm) / 2);
-  const logoSize = Math.round(theme.spacing['4xl']);
-
-  const styles = useMemo(() => {
-    const next: {
-      card: ViewStyle;
-      container: ViewStyle;
-      groupWrap: ViewStyle;
-      headerCard: ViewStyle;
-      headerIconWrap: ViewStyle;
-      headerTitle: TextStyle;
-      headerTouch: ViewStyle;
-      headerTouchContent: ViewStyle;
-      logo: ImageStyle;
-      score: TextStyle;
-      scoreCol: ViewStyle;
-      scoreRow: ViewStyle;
-      scoreSep: TextStyle;
-      shootoutScore: TextStyle;
-      status: TextStyle;
-      teamCol: ViewStyle;
-      teamName: TextStyle;
-      teamsRow: ViewStyle;
-      touch: ViewStyle;
-      touchContent: ViewStyle;
-      time: TextStyle;
-      timeCentered: TextStyle;
-      timeRow: ViewStyle;
-      winnerBanner: ViewStyle;
-      winnerEmoji: TextStyle;
-      winnerLabel: TextStyle;
-      winnerLogo: ImageStyle;
-      winnerTextWrap: ViewStyle;
-      winnerTitle: TextStyle;
-    } = {
-      card: {
-        backgroundColor: theme.colors.transparent,
-        borderRadius: cardRadius,
-        marginBottom: theme.spacing.sm,
-      },
-      container: { backgroundColor: theme.colors.transparent, width: '100%' },
-      groupWrap: { marginBottom: theme.spacing.md },
-      headerCard: {
-        backgroundColor: theme.colors.transparent,
-        borderRadius: headerRadius,
-        marginBottom: theme.spacing.sm,
-      },
-      headerIconWrap: { alignItems: 'center', justifyContent: 'center' },
-      headerTitle: {
-        color: theme.colors.textPrimary,
-        fontFamily: theme.fonts.semibold,
-        fontSize: Math.round((theme.fontSizes.md + theme.fontSizes.lg) / 2),
-      },
-      headerTouch: { borderRadius: headerRadius, overflow: 'hidden', width: '100%' },
-      headerTouchContent: {
-        alignItems: 'center',
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        padding: theme.spacing.md,
-      },
-      logo: {
-        backgroundColor: theme.colors.transparent,
-        height: logoSize,
-        marginBottom: theme.spacing.sm,
-        width: logoSize,
-      },
-      score: {
-        color: theme.colors.textPrimary,
-        fontFamily: theme.fonts.bold,
-        fontSize: timeFontSize,
-      },
-      scoreCol: { alignItems: 'center', flex: 1 },
-      scoreRow: { alignItems: 'center', flexDirection: 'row' },
-      scoreSep: {
-        color: theme.colors.textPrimary,
-        fontFamily: theme.fonts.bold,
-        fontSize: timeFontSize,
-        marginHorizontal: theme.spacing.sm,
-      },
-      shootoutScore: {
-        color: theme.colors.textSecondary,
-        fontFamily: theme.fonts.semibold,
-        fontSize: theme.fontSizes.sm,
-        marginTop: theme.spacing.xs,
-      },
-      status: {
-        color: theme.colors.textSecondary,
-        fontFamily: theme.fonts.semibold,
-        fontSize: theme.fontSizes.sm,
-        marginTop: theme.spacing.xs,
-      },
-      teamCol: { alignItems: 'center', flex: 1 },
-      teamName: {
-        color: theme.colors.textPrimary,
-        fontFamily: theme.fonts.medium,
-        fontSize: teamNameSize,
-        textAlign: 'center',
-      },
-      teamsRow: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
-      touch: { borderRadius: cardRadius, overflow: 'hidden' },
-      touchContent: {
-        paddingHorizontal: theme.spacing.md,
-        paddingVertical: theme.spacing.sm,
-      },
-      time: {
-        color: theme.colors.textSecondary,
-        fontFamily: theme.fonts.semibold,
-        fontSize: theme.fontSizes.sm,
-      },
-      timeCentered: {
-        color: theme.colors.textSecondary,
-        fontFamily: theme.fonts.semibold,
-        fontSize: theme.fontSizes.sm,
-      },
-      timeRow: { alignItems: 'center', marginBottom: theme.spacing.xs },
-      winnerBanner: {
-        alignItems: 'center',
-        flexDirection: 'row',
-        justifyContent: 'center',
-        marginBottom: theme.spacing.lg,
-        marginTop: theme.spacing['4xl'],
-        paddingHorizontal: theme.spacing.md,
-      },
-      winnerEmoji: {
-        fontSize: theme.fontSizes['2xl'],
-        marginRight: theme.spacing.sm,
-      },
-      winnerLabel: {
-        color: theme.colors.textPrimary,
-        fontFamily: theme.fonts.bold,
-        fontSize: theme.fontSizes.lg,
-      },
-      winnerLogo: {
-        height: Math.round(theme.spacing['3xl']),
-        marginRight: theme.spacing.sm,
-        width: Math.round(theme.spacing['3xl']),
-      },
-      winnerTextWrap: {
-        alignItems: 'flex-start',
-      },
-      winnerTitle: {
-        color: theme.colors.textSecondary,
-        fontFamily: theme.fonts.semibold,
-        fontSize: theme.fontSizes.xs,
-        textTransform: 'uppercase',
-      },
-    };
-
-    return next;
-  }, [cardRadius, headerRadius, logoSize, teamNameSize, theme, timeFontSize]);
+  const styles = useMatchdayMatchesStyles();
 
   const sortedMatches = useMemo(() => sortMatchesByDateAsc(matches), [matches]);
 
-  // Group matches by day
   const matchesByDay = useMemo(() => {
     const grouped: Record<string, MatchMini[]> = {};
     sortedMatches.forEach((m) => {
@@ -272,12 +120,29 @@ export function MatchdayMatches({
     return grouped;
   }, [sortedMatches]);
 
-  const [expandedDays, setExpandedDays] = useState<Record<string, boolean>>({});
-  const toggleDay = (day: string) => setExpandedDays((prev) => ({ ...prev, [day]: !prev[day] }));
+  const renderOddsRow = (odds: MatchWinnerOdds | undefined) => {
+    if (!odds) return null;
+    if (odds.home === null && odds.draw === null && odds.away === null) return null;
+    const entries: Array<{ key: string; label: string; value: number | null }> = [
+      { key: 'home', label: '1', value: odds.home },
+      { key: 'draw', label: 'X', value: odds.draw },
+      { key: 'away', label: '2', value: odds.away },
+    ];
+    return (
+      <View style={styles.oddsRow}>
+        {entries.map((entry) => (
+          <View key={entry.key} style={styles.oddPill}>
+            <Text style={styles.oddLabel}>{entry.label}</Text>
+            <Text style={styles.oddValue}>{formatOdd(entry.value)}</Text>
+          </View>
+        ))}
+      </View>
+    );
+  };
 
   const renderMatchCard = (match: MatchMini) => {
     const isFinished = isFinalStatus(match.status);
-    const isLive = match.status === 'LIVE';
+    const isLive = isLiveStatus(match.status);
     const isUpcoming = !isFinished && !isLive;
     const penaltyShootoutLabel = t('match.header.penaltyShootoutAbbrev', 'DCR');
     const shootoutScoreLabel = hasShootoutScore(match)
@@ -310,24 +175,28 @@ export function MatchdayMatches({
         : undefined);
     const fallbackA11y = `${md('card.accessibility', 'Partita')}: ${homeName} vs ${awayName} - ${kickoffLabel}`;
 
+    const hasScore = typeof match.score_home === 'number' && typeof match.score_away === 'number';
+    const homeWins = hasScore && (match.score_home as number) > (match.score_away as number);
+    const awayWins = hasScore && (match.score_away as number) > (match.score_home as number);
+    const showScore = (isFinished || isLive) && hasScore;
+    const odds = isUpcoming ? oddsMap?.[String(match.id)] : undefined;
+
     return (
       <React.Fragment key={match.id}>
-        <Surface style={styles.card} elevation={1}>
+        <View style={styles.card} testID={`matchday.cardSurface.${match.id}`}>
           <TouchableRipple
             style={styles.touch}
-            onPress={() => (onNavigate ? onNavigate(match.id) : router.push(`/match/${match.id}`))}
+            onPress={() =>
+              onNavigate
+                ? onNavigate(match.id, match.status)
+                : router.push(matchEntryHref(match.id, { status: match.status }))
+            }
             accessibilityRole="button"
             accessibilityLabel={fallbackA11y}
             accessibilityHint={md('card.hint', 'Apri i dettagli della partita')}
             testID={`matchday.card.${match.id}`}
           >
             <View style={styles.touchContent}>
-              {!isUpcoming && (
-                <View style={styles.timeRow}>
-                  <Text style={styles.time}>{kickoffLabel}</Text>
-                </View>
-              )}
-
               <View style={styles.teamsRow}>
                 <View style={styles.teamCol}>
                   <Image
@@ -343,18 +212,37 @@ export function MatchdayMatches({
                       })
                     }
                   />
-                  <Text style={styles.teamName} numberOfLines={2}>
+                  <Text
+                    style={[styles.teamName, isFinished && awayWins ? styles.teamNameLoser : null]}
+                    numberOfLines={2}
+                  >
                     {homeName}
                   </Text>
                 </View>
 
-                <View style={styles.scoreCol}>
-                  {isFinished ? (
+                <View style={styles.centerCol}>
+                  {showScore ? (
                     <>
                       <View style={styles.scoreRow}>
-                        <Text style={styles.score}>{match.score_home ?? '-'}</Text>
-                        <Text style={styles.scoreSep}>-</Text>
-                        <Text style={styles.score}>{match.score_away ?? '-'}</Text>
+                        <Text
+                          style={[
+                            styles.score,
+                            isFinished && homeWins ? styles.scoreWinner : null,
+                            isFinished && awayWins ? styles.scoreLoser : null,
+                          ]}
+                        >
+                          {match.score_home}
+                        </Text>
+                        <Text style={styles.scoreSep}>–</Text>
+                        <Text
+                          style={[
+                            styles.score,
+                            isFinished && awayWins ? styles.scoreWinner : null,
+                            isFinished && homeWins ? styles.scoreLoser : null,
+                          ]}
+                        >
+                          {match.score_away}
+                        </Text>
                       </View>
                       {shootoutScoreLabel ? (
                         <Text style={styles.shootoutScore} numberOfLines={1}>
@@ -363,9 +251,15 @@ export function MatchdayMatches({
                       ) : null}
                     </>
                   ) : isUpcoming ? (
-                    <Text style={styles.timeCentered}>{kickoffLabel}</Text>
+                    <Text style={styles.time}>{kickoffLabel}</Text>
                   ) : null}
-                  {isLive && <Text style={styles.status}>{md('status.live', 'Live')}</Text>}
+
+                  {isLive ? (
+                    <View style={styles.livePill}>
+                      <View style={styles.liveDot} />
+                      <Text style={styles.livePillText}>{md('status.live', 'LIVE')}</Text>
+                    </View>
+                  ) : null}
                 </View>
 
                 <View style={styles.teamCol}>
@@ -382,17 +276,22 @@ export function MatchdayMatches({
                       })
                     }
                   />
-                  <Text style={styles.teamName} numberOfLines={2}>
+                  <Text
+                    style={[styles.teamName, isFinished && homeWins ? styles.teamNameLoser : null]}
+                    numberOfLines={2}
+                  >
                     {awayName}
                   </Text>
                 </View>
               </View>
+
+              {renderOddsRow(odds)}
             </View>
           </TouchableRipple>
-        </Surface>
+        </View>
         {shouldShowWinner ? (
           <View style={styles.winnerBanner} testID={`matchday.finalWinner.${match.id}`}>
-            <Text style={styles.winnerEmoji}>🏆</Text>
+            <Trophy size={22} color={theme.colors.warning} />
             {winner?.logo ? (
               <Image
                 source={winner.logo}
@@ -413,54 +312,22 @@ export function MatchdayMatches({
     );
   };
 
+  if (!groupByDay) {
+    return (
+      <View style={styles.container}>{sortedMatches.map((match) => renderMatchCard(match))}</View>
+    );
+  }
+
   return (
     <View style={styles.container}>
-      {!groupByDay ? sortedMatches.map((match) => renderMatchCard(match)) : null}
-
-      {Object.entries(matchesByDay).map(([day, dayMatches]) =>
-        groupByDay ? (
-          <View key={day} style={styles.groupWrap}>
-            <Surface style={styles.headerCard} elevation={1}>
-              <TouchableRipple
-                onPress={() => toggleDay(day)}
-                accessibilityRole="button"
-                accessibilityLabel={md('day.accessibility', 'Giornata {{day}}', { day })}
-                accessibilityHint={md(
-                  'day.toggleHint',
-                  'Tocca per espandere o comprimere le partite della giornata',
-                )}
-                accessibilityState={{ expanded: Boolean(expandedDays[day]) }}
-                testID={`matchday.header.${day}`}
-                style={styles.headerTouch}
-              >
-                <View style={styles.headerTouchContent}>
-                  {dayMatches.map((match) => (
-                    <View
-                      key={`header-marker-${match.id}`}
-                      collapsable={false}
-                      pointerEvents="none"
-                      style={staticStyles.headerMatchMarker}
-                      testID={`matchday.headerForMatch.${match.id}`}
-                    />
-                  ))}
-                  <Text style={styles.headerTitle}>{day}</Text>
-                  <View style={styles.headerIconWrap}>
-                    <ChevronRight
-                      size={iconSize}
-                      color={theme.colors.textPrimary}
-                      style={
-                        expandedDays[day] ? staticStyles.chevronExpanded : staticStyles.chevron
-                      }
-                    />
-                  </View>
-                </View>
-              </TouchableRipple>
-            </Surface>
-
-            {expandedDays[day] ? dayMatches.map((match) => renderMatchCard(match)) : null}
-          </View>
-        ) : null,
-      )}
+      {Object.entries(matchesByDay).map(([day, dayMatches]) => (
+        <View key={day} style={styles.groupWrap}>
+          <Text style={styles.dayHeader} testID={`matchday.header.${day}`}>
+            {day}
+          </Text>
+          {dayMatches.map((match) => renderMatchCard(match))}
+        </View>
+      ))}
     </View>
   );
 }

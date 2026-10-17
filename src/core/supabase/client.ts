@@ -1,3 +1,5 @@
+import '@/core/crypto/installCryptoPolyfill';
+
 import { createClient, processLock, type SupabaseClient } from '@supabase/supabase-js';
 
 import { SecureAuthStorage } from '@/core/auth/storage';
@@ -11,9 +13,25 @@ let supabaseClient: SupabaseClientInstance | null = null;
 
 export let supabase: SupabaseClientInstance | null = null;
 
+function getAuthStorageKey(supabaseUrl: string): string {
+  const hostname = new URL(supabaseUrl).hostname;
+  const projectRef = hostname.split('.')[0];
+  if (!projectRef) {
+    throw new Error('Supabase URL does not contain a project reference');
+  }
+  return `sb-${projectRef}-auth-token`;
+}
+
+export function getSupabaseAuthStorageKeys(): string[] {
+  const { EXPO_PUBLIC_SUPABASE_URL } = bootstrapEnv();
+  const storageKey = getAuthStorageKey(EXPO_PUBLIC_SUPABASE_URL);
+  return [storageKey, `${storageKey}-code-verifier`, `${storageKey}-user`];
+}
+
 function createSupabaseClient(): SupabaseClientInstance {
   const env = bootstrapEnv();
   const anonKey = env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  const storageKey = getAuthStorageKey(env.EXPO_PUBLIC_SUPABASE_URL);
 
   if (!anonKey) {
     throw new EnvBootstrapError([
@@ -23,6 +41,7 @@ function createSupabaseClient(): SupabaseClientInstance {
 
   return createClient<Database>(env.EXPO_PUBLIC_SUPABASE_URL, anonKey, {
     auth: {
+      storageKey,
       storage: {
         getItem: SecureAuthStorage.getItem,
         setItem: SecureAuthStorage.setItem,
@@ -31,6 +50,7 @@ function createSupabaseClient(): SupabaseClientInstance {
       autoRefreshToken: false,
       persistSession: true,
       detectSessionInUrl: false,
+      flowType: 'pkce',
       lock: processLock,
     },
     db: {

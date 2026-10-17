@@ -53,14 +53,8 @@ as $$
       f.away_team_id,
       f.referee_id,
       case
-        when p.mode = 'domestic_cup' then coalesce(
-          nullif(btrim(f.name_round), ''),
-          nullif(btrim(f.round), '')
-        )
-        else coalesce(
-          nullif(btrim(f.round), ''),
-          nullif(btrim(f.name_round), '')
-        )
+        when p.mode = 'domestic_cup' then nullif(btrim(coalesce(f.name_round, f.round)), '')
+        else nullif(btrim(f.round), '')
       end as resolved_round
     from public.fixtures f
     cross join params p
@@ -129,7 +123,7 @@ as $$
   default_round_value as (
     select
       case
-        when cws.row_count > 0 and cws.resolved_round is not null then cws.resolved_round
+        when cws.row_count > 0 then cws.resolved_round
         else (select nfr.resolved_round from next_fixture_round nfr limit 1)
       end as round
     from current_window_state cws

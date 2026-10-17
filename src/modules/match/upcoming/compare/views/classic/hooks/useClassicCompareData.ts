@@ -58,16 +58,28 @@ export function useClassicCompareData(props: ClassicCompareViewProps) {
       homeGoalsAgainst: homeStats?.avg_goals_against ?? Number.NaN,
       awayGoalsFor: awayStats?.avg_goals_for ?? Number.NaN,
       awayGoalsAgainst: awayStats?.avg_goals_against ?? Number.NaN,
-      homeShotsOnTargetFor: homeStats?.avg_shots_on_target_for ?? undefined,
-      homeShotsOnTargetAgainst: homeStats?.avg_shots_on_target_against ?? undefined,
-      awayShotsOnTargetFor: awayStats?.avg_shots_on_target_for ?? undefined,
-      awayShotsOnTargetAgainst: awayStats?.avg_shots_on_target_against ?? undefined,
-      homeShotsFor: homeStats?.avg_shots_for ?? undefined,
-      homeShotsAgainst: homeStats?.avg_shots_against ?? undefined,
-      awayShotsFor: awayStats?.avg_shots_for ?? undefined,
-      awayShotsAgainst: awayStats?.avg_shots_against ?? undefined,
-      matchesPlayedHome: homeStats?.matches_played ?? undefined,
-      matchesPlayedAway: awayStats?.matches_played ?? undefined,
+      ...(homeStats?.avg_shots_on_target_for !== undefined && homeStats.avg_shots_on_target_for !== null
+        ? { homeShotsOnTargetFor: homeStats.avg_shots_on_target_for }
+        : {}),
+      ...(homeStats?.avg_shots_on_target_against !== undefined && homeStats.avg_shots_on_target_against !== null
+        ? { homeShotsOnTargetAgainst: homeStats.avg_shots_on_target_against }
+        : {}),
+      ...(awayStats?.avg_shots_on_target_for !== undefined && awayStats.avg_shots_on_target_for !== null
+        ? { awayShotsOnTargetFor: awayStats.avg_shots_on_target_for }
+        : {}),
+      ...(awayStats?.avg_shots_on_target_against !== undefined && awayStats.avg_shots_on_target_against !== null
+        ? { awayShotsOnTargetAgainst: awayStats.avg_shots_on_target_against }
+        : {}),
+      ...(homeStats?.avg_shots_for !== undefined && homeStats.avg_shots_for !== null ? { homeShotsFor: homeStats.avg_shots_for } : {}),
+      ...(homeStats?.avg_shots_against !== undefined && homeStats.avg_shots_against !== null
+        ? { homeShotsAgainst: homeStats.avg_shots_against }
+        : {}),
+      ...(awayStats?.avg_shots_for !== undefined && awayStats.avg_shots_for !== null ? { awayShotsFor: awayStats.avg_shots_for } : {}),
+      ...(awayStats?.avg_shots_against !== undefined && awayStats.avg_shots_against !== null
+        ? { awayShotsAgainst: awayStats.avg_shots_against }
+        : {}),
+      ...(homeStats?.matches_played !== undefined && homeStats.matches_played !== null ? { matchesPlayedHome: homeStats.matches_played } : {}),
+      ...(awayStats?.matches_played !== undefined && awayStats.matches_played !== null ? { matchesPlayedAway: awayStats.matches_played } : {}),
       homeVenueGoalsFor: classicInputs?.homeVenue?.goalsFor ?? null,
       homeVenueGoalsAgainst: classicInputs?.homeVenue?.goalsAgainst ?? null,
       homeVenueMatches: classicInputs?.homeVenue?.matchesPlayed ?? null,

@@ -6217,6 +6217,86 @@
       "remote_statement_sha256": [
         "e7f01d15688c0f409f3217c234bc78e506329fbb0ba2594f69eaa867b9a3e188"
       ]
+      },
+      {
+        "version": "20261011193613",
+        "name": "align_players_search_index",
+        "filename": "supabase/migrations/20261011193613_align_players_search_index.sql",
+        "status": "LOCAL_ONLY_PENDING",
+        "source": "integration branch migration; not present in the production ledger snapshot",
+        "file_sha256": "1d64a195a9cd4a32c90e8cb4e503f71f4253b028d8f099aac3efc9544b658235",
+        "sql_equivalence": false,
+        "remote_statement_sha256": []
+      },
+      {
+        "version": "20261004132640",
+        "name": "corners_brain_b_roles_bootstrap",
+        "filename": "supabase/migrations/20261004132640_corners_brain_b_roles_bootstrap.sql",
+        "status": "LOCAL_ONLY_PENDING",
+        "source": "integration branch migration; not present in the production ledger snapshot",
+        "file_sha256": "1b7a85b181ebea66cb36fb68d5b0b65d9fc2c48de10ac515fbf39da48335f3f5",
+        "sql_equivalence": false,
+        "remote_statement_sha256": []
+      },
+      {
+        "version": "20260905175150",
+        "name": "compare_v2_phase_1_5_sports_time_research_dataset",
+        "filename": "supabase/migrations/20260905175150_compare_v2_phase_1_5_sports_time_research_dataset.sql",
+        "status": "LOCAL_ONLY_PENDING",
+        "source": "integration branch migration; not present in the production ledger snapshot",
+        "file_sha256": "5b776ee46673dca35d77225ecd1f2e2b732d0aee984ac1514fccf7a625a4829c",
+        "sql_equivalence": false,
+        "remote_statement_sha256": []
+      },
+      {
+        "version": "20260908071836",
+        "name": "compare_v2_phase_3_statistics_research_dataset",
+        "filename": "supabase/migrations/20260908071836_compare_v2_phase_3_statistics_research_dataset.sql",
+        "status": "LOCAL_ONLY_PENDING",
+        "source": "integration branch migration; not present in the production ledger snapshot",
+        "file_sha256": "b5dd82d92834b220dcad69311b2550031ec2464f385cb2e95176f1308ba8fe04",
+        "sql_equivalence": false,
+        "remote_statement_sha256": []
+      },
+      {
+        "version": "20260908090742",
+        "name": "compare_v2_phase_4_discipline_possession_research_dataset",
+        "filename": "supabase/migrations/20260908090742_compare_v2_phase_4_discipline_possession_research_dataset.sql",
+        "status": "LOCAL_ONLY_PENDING",
+        "source": "integration branch migration; not present in the production ledger snapshot",
+        "file_sha256": "ff91d1a65eb2adc7ed27fd63e0382d6a78b0e87ec0f0d459c47ccd8fb38215f4",
+        "sql_equivalence": false,
+        "remote_statement_sha256": []
+      },
+      {
+        "version": "20260908091822",
+        "name": "compare_v2_phase_4_coverage_aggregation_fix",
+        "filename": "supabase/migrations/20260908091822_compare_v2_phase_4_coverage_aggregation_fix.sql",
+        "status": "LOCAL_ONLY_PENDING",
+        "source": "integration branch migration; not present in the production ledger snapshot",
+        "file_sha256": "db323e0eaa0cbbc61055243e925aea571a387d44423db42ed20856cd902f5829",
+        "sql_equivalence": false,
+        "remote_statement_sha256": []
+      },
+      {
+        "version": "20260908101545",
+        "name": "compare_v2_phase_5_defensive_statistics_research_dataset",
+        "filename": "supabase/migrations/20260908101545_compare_v2_phase_5_defensive_statistics_research_dataset.sql",
+        "status": "LOCAL_ONLY_PENDING",
+        "source": "integration branch migration; not present in the production ledger snapshot",
+        "file_sha256": "8e22aa2c10fd19c5890fd813130e3a8a2d061848d038f83c71bc6b67b4bb0025",
+        "sql_equivalence": false,
+        "remote_statement_sha256": []
+      },
+      {
+        "version": "20260908204511",
+        "name": "compare_v2_phase_6_1_goal_first_half_research_dataset",
+        "filename": "supabase/migrations/20260908204511_compare_v2_phase_6_1_goal_first_half_research_dataset.sql",
+        "status": "LOCAL_ONLY_PENDING",
+        "source": "integration branch migration; not present in the production ledger snapshot",
+        "file_sha256": "dfe474fdf5b0a98fa4ba84dae793d09acde75aae349cfd77860a8ba4182a01e8",
+        "sql_equivalence": false,
+        "remote_statement_sha256": []
     }
   ],
   "production_mutation": false,

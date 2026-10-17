@@ -14,7 +14,7 @@ import {
   Swords,
   Target,
 } from 'lucide-react-native';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import type { TextStyle, ViewStyle } from 'react-native';
 
@@ -141,23 +141,7 @@ export function StatsTable({
   const theme = useAppTheme();
   const sections = useMemo(() => buildSections(suffix, isGoalkeeper), [suffix, isGoalkeeper]);
 
-  const [openSections, setOpenSections] = useState<Record<string, boolean>>(() => {
-    const initial: Record<string, boolean> = {};
-    sections.forEach((section) => {
-      initial[section.key] = false;
-    });
-    return initial;
-  });
-
-  useEffect(() => {
-    setOpenSections((prev) => {
-      const next = { ...prev };
-      sections.forEach((section) => {
-        if (next[section.key] === undefined) next[section.key] = false;
-      });
-      return next;
-    });
-  }, [sections]);
+  const [openSections, setOpenSections] = useState<Set<SectionKey>>(() => new Set());
 
   const styles = useMemo(() => createStyles(theme), [theme]);
 
@@ -173,7 +157,12 @@ export function StatsTable({
   }, [row, suffix]);
 
   const toggle = (key: SectionKey) =>
-    setOpenSections((prev) => ({ ...prev, [key]: !(prev[key] ?? true) }));
+    setOpenSections((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
 
   const hasRanks = (highlightRanks?.size ?? 0) > 0;
 
@@ -186,7 +175,7 @@ export function StatsTable({
       ) : null}
 
       {sections.map((section) => {
-        const isOpen = openSections[section.key] ?? true;
+        const isOpen = openSections.has(section.key);
         const title = ps(section.titleKey, section.fallbackTitle);
         const eliteCount = section.items.reduce(
           (acc, item) => acc + (highlightedKeys?.has(item.key) ? 1 : 0),

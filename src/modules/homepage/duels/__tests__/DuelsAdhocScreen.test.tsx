@@ -206,4 +206,38 @@ describe('DuelsAdhocScreen', () => {
     fireEvent.press(getByText('Torna Indietro'));
     expect(mockBack).toHaveBeenCalled();
   });
+
+  it('ignores a stale team request after route params change', async () => {
+    let rejectStaleHome: ((reason?: unknown) => void) | undefined;
+    const staleHome = new Promise<never>((_resolve, reject) => {
+      rejectStaleHome = reject;
+    });
+    mockFetchTeamById.mockImplementation((id: string) => {
+      if (id === '10') return staleHome;
+      return Promise.resolve({ id, name: `Team ${id}`, logo: null });
+    });
+
+    const screen = render(<DuelsAdhocScreen />);
+    mockUseLocalSearchParams.mockReturnValue({
+      homeTeamId: '30',
+      awayTeamId: '40',
+      homeLeagueId: '1',
+      awayLeagueId: '1',
+    });
+    screen.rerender(<DuelsAdhocScreen />);
+
+    await waitFor(() => expect(screen.getByText('Team 30')).toBeTruthy());
+    expect(screen.getByText('Team 40')).toBeTruthy();
+
+    await act(async () => {
+      rejectStaleHome?.(new Error('stale request'));
+      await staleHome.catch(() => undefined);
+    });
+
+    expect(
+      screen.queryByText('Si e verificato un errore durante il caricamento dei dati'),
+    ).toBeNull();
+    expect(screen.getByText('Team 30')).toBeTruthy();
+    expect(screen.getByText('Team 40')).toBeTruthy();
+  });
 });

@@ -47,7 +47,6 @@ export function MatchCard({
     card: {
       backgroundColor: theme.colors.surface,
       borderRadius: theme.radius.md,
-      elevation: 2,
       marginBottom: theme.spacing.sm,
     },
     cardContent: {

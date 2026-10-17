@@ -264,6 +264,8 @@ export function getTeamCategories(): TeamCategory[] {
   }));
 }
 
+const EMPTY_FAILED_CATEGORIES: TeamCategoryField[] = [];
+
 export function useLeagueTeamStatistics(
   leagueId: string,
   options?: { enabled?: boolean; seasonId?: string | number | null },
@@ -348,7 +350,7 @@ export function useLeagueTeamStatistics(
     },
   });
 
-  const failedCategories = data?.failed ?? [];
+  const failedCategories = data?.failed ?? EMPTY_FAILED_CATEGORIES;
   const status = useMemo<LeagueTeamStatisticsStatus>(() => {
     if (isError) return 'full-error';
     if (failedCategories.length === categories.length && categories.length > 0) return 'full-error';
@@ -445,6 +447,7 @@ export function useLeagueTeamStatistics(
             const full = { ...(current.full ?? {}) };
             const map = { ...(current.map ?? {}) } as TeamTopMap;
             const repairedFields = Object.keys(updates) as TeamCategoryField[];
+            const repairedFieldSet = new Set(repairedFields);
 
             repairedFields.forEach((nextField) => {
               const list = (updates[nextField] ?? []).slice(0, 20);
@@ -453,7 +456,7 @@ export function useLeagueTeamStatistics(
             });
 
             const failed = (current.failed ?? []).filter(
-              (failedField) => !repairedFields.includes(failedField),
+              (failedField) => !repairedFieldSet.has(failedField),
             );
 
             return {

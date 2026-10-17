@@ -14,6 +14,7 @@ import { styleOf } from './styleTestUtils';
 const summary: H2HSummary = {
   balance: { homeWins: 5, draws: 1, awayWins: 0, meetings: 6, seasons: 3 },
   timeline: ['W', 'W', 'W', 'W', 'D', 'W'],
+  timelineFixtureIds: [101, 102, 103, 104, 105, 106],
   streaks: [{ kind: 'homeWins', length: 2 }],
   repeatedScorelines: [],
   continuityIndex: 0.72,

@@ -43,6 +43,71 @@ export type LeaderboardProps = {
   testID?: string | undefined;
 };
 
+type EmptyStyles = {
+  empty: ViewStyle;
+  emptySubtitle: TextStyle;
+  emptyText: TextStyle;
+  retryWrap: ViewStyle;
+};
+
+function buildPodiumOrder(items: LeaderboardItem[]) {
+  const podium = items.slice(0, 3);
+  const order: Array<{ item: LeaderboardItem; rank: number }> = [];
+  if (podium[1]) order.push({ item: podium[1], rank: 2 });
+  if (podium[0]) order.push({ item: podium[0], rank: 1 });
+  if (podium[2]) order.push({ item: podium[2], rank: 3 });
+  return order;
+}
+
+function medalFor(rank: number, gold: string): string {
+  if (rank === 1) return gold;
+  if (rank === 2) return MEDAL_SILVER;
+  return MEDAL_BRONZE;
+}
+
+const noop = () => undefined;
+
+function EmptyLeaderboard({
+  emptySubtitle,
+  emptyTitle,
+  failed,
+  onRetry,
+  styles,
+  testID,
+}: {
+  emptySubtitle?: string;
+  emptyTitle?: string;
+  failed: boolean;
+  onRetry?: () => void;
+  styles: EmptyStyles;
+  testID?: string;
+}) {
+  const theme = useAppTheme();
+  return (
+    <View style={styles.empty} testID={testID}>
+      <Text style={styles.emptyText}>
+        {failed
+          ? ls('categoryError', 'Impossibile caricare questa categoria al momento')
+          : (emptyTitle ?? ls('empty', 'Nessun dato disponibile'))}
+      </Text>
+      {!failed && emptySubtitle ? <Text style={styles.emptySubtitle}>{emptySubtitle}</Text> : null}
+      {failed ? (
+        <View style={styles.retryWrap}>
+          <Button
+            mode="text"
+            onPress={onRetry ?? noop}
+            accessibilityLabel={ls('retryCategory', 'Riprova categoria')}
+            testID="retry-category"
+            textColor={theme.colors.textPrimary}
+          >
+            {t('common.retry', 'Riprova')}
+          </Button>
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
 function PodiumSpot({
   item,
   rank,
@@ -298,6 +363,15 @@ export const Leaderboard = memo(function Leaderboard({
     };
     return next;
   }, [insufficientSample, theme]);
+  const emptyStyles = useMemo<EmptyStyles>(
+    () => ({
+      empty: styles.empty,
+      emptySubtitle: styles.emptySubtitle,
+      emptyText: styles.emptyText,
+      retryWrap: styles.retryWrap,
+    }),
+    [styles],
+  );
 
   if (loading) {
     return (
@@ -315,42 +389,21 @@ export const Leaderboard = memo(function Leaderboard({
 
   if (items.length === 0) {
     return (
-      <View style={styles.empty} testID={testID}>
-        <Text style={styles.emptyText}>
-          {failed
-            ? ls('categoryError', 'Impossibile caricare questa categoria al momento')
-            : (emptyTitle ?? ls('empty', 'Nessun dato disponibile'))}
-        </Text>
-        {!failed && emptySubtitle ? (
-          <Text style={styles.emptySubtitle}>{emptySubtitle}</Text>
-        ) : null}
-        {failed ? (
-          <View style={styles.retryWrap}>
-            <Button
-              mode="text"
-              onPress={onRetry ?? (() => {})}
-              accessibilityLabel={ls('retryCategory', 'Riprova categoria')}
-              testID="retry-category"
-              textColor={theme.colors.textPrimary}
-            >
-              {t('common.retry', 'Riprova')}
-            </Button>
-          </View>
-        ) : null}
-      </View>
+      <EmptyLeaderboard
+        emptySubtitle={emptySubtitle}
+        emptyTitle={emptyTitle}
+        failed={failed}
+        onRetry={onRetry}
+        styles={emptyStyles}
+        testID={testID}
+      />
     );
   }
 
-  const podium = items.slice(0, 3);
   const rest = items.slice(3);
   const leaderValue = items[0]?.value ?? 0;
   // Ordine visivo del podio: 2° — 1° — 3°
-  const podiumOrder: Array<{ item: LeaderboardItem; rank: number }> = [];
-  if (podium[1]) podiumOrder.push({ item: podium[1], rank: 2 });
-  if (podium[0]) podiumOrder.push({ item: podium[0], rank: 1 });
-  if (podium[2]) podiumOrder.push({ item: podium[2], rank: 3 });
-  const medalFor = (rank: number) =>
-    rank === 1 ? theme.colors.warning : rank === 2 ? MEDAL_SILVER : MEDAL_BRONZE;
+  const podiumOrder = buildPodiumOrder(items);
 
   return (
     <View style={styles.wrap} testID={testID}>
@@ -362,7 +415,7 @@ export const Leaderboard = memo(function Leaderboard({
             rank={rank}
             format={format}
             onItemPress={onItemPress}
-            medalColor={medalFor(rank)}
+            medalColor={medalFor(rank, theme.colors.warning)}
             big={rank === 1}
           />
         ))}

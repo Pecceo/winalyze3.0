@@ -99,8 +99,11 @@ function getBadgeTextColor(theme: ReturnType<typeof useAppTheme>, item: TPlayerF
   return theme.colors.textPrimary;
 }
 
-export function MatchCard({ item, teamId, onPress }: Props) {
-  const theme = useAppTheme();
+function resolveMatchCardPresentation(
+  item: TPlayerFormMatch,
+  teamId: string | number,
+  theme: ReturnType<typeof useAppTheme>,
+) {
   const palette: RatingTierPalette = {
     muted: theme.colors.textMuted,
     success: theme.colors.success,
@@ -113,16 +116,41 @@ export function MatchCard({ item, teamId, onPress }: Props) {
   const isHome = item.home_team_id === perspectiveTeamIdNum;
   const isAway = item.away_team_id === perspectiveTeamIdNum;
   const opponent = isHome ? item.away_team : isAway ? item.home_team : item.away_team;
-  const venueIcon = isHome ? HOME_ICON_WHITE : AWAY_ICON_WHITE;
   const ratingColor = getRatingTierColor(item.rating ?? null, palette);
-  const ratingLabel =
-    item.rating !== null && item.rating !== undefined ? item.rating.toFixed(1) : '-';
   const appearanceLabel = getAppearanceLabel(item);
   const minutesLabel = getMinutesLabel(item);
-  const scoreLabel = getScoreLabel(item);
   const outcome = getMatchOutcome(item, perspectiveTeamId);
-  const accentColor = outcome ? outcomeColor(theme, outcome) : ratingColor;
-  const handlePress = onPress ?? (() => undefined);
+  return {
+    accentColor: outcome ? outcomeColor(theme, outcome) : ratingColor,
+    appearanceLabel,
+    appearanceText: [appearanceLabel, minutesLabel].filter(Boolean).join(' · '),
+    minutesLabel,
+    opponent,
+    outcome,
+    ratingColor,
+    ratingLabel: item.rating !== null && item.rating !== undefined ? item.rating.toFixed(1) : '-',
+    scoreLabel: getScoreLabel(item),
+    venueIcon: isHome ? HOME_ICON_WHITE : AWAY_ICON_WHITE,
+  };
+}
+
+const noop = () => undefined;
+
+export function MatchCard({ item, teamId, onPress }: Props) {
+  const theme = useAppTheme();
+  const {
+    accentColor,
+    appearanceLabel,
+    appearanceText,
+    minutesLabel,
+    opponent,
+    outcome,
+    ratingColor,
+    ratingLabel,
+    scoreLabel,
+    venueIcon,
+  } = resolveMatchCardPresentation(item, teamId, theme);
+  const handlePress = onPress ?? noop;
 
   const styles = StyleSheet.create({
     accentBar: {
@@ -236,8 +264,6 @@ export function MatchCard({ item, teamId, onPress }: Props) {
     () => ({ color: getBadgeTextColor(theme, item), fontSize: theme.fontSizes.xs }),
     [item, theme],
   );
-  const appearanceText = [appearanceLabel, minutesLabel].filter(Boolean).join(' · ');
-
   const content = (
     <View style={styles.cardContent}>
       <View pointerEvents="none" style={styles.accentBar} />

@@ -78,4 +78,18 @@ describe('home/useLeagueFavorites hook', () => {
     await waitFor(() => expect(result.current.hydrated).toBe(true));
     await waitFor(() => expect(result.current.favoriteLeagueIds).toEqual(['2']));
   });
+
+  it('prunes removed leagues during the rerender that changes the available set', async () => {
+    await saveFavoriteLeagueIds(['1', '2']);
+    let currentLeagues = leagues;
+    const { result, rerender } = renderHook(() => useLeagueFavorites(currentLeagues));
+
+    await waitFor(() => expect(result.current.hydrated).toBe(true));
+    expect(result.current.favoriteLeagueIds).toEqual(['1', '2']);
+
+    currentLeagues = [leagues[1]];
+    rerender({});
+
+    expect(result.current.favoriteLeagueIds).toEqual(['2']);
+  });
 });

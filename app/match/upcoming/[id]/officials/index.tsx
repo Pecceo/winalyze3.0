@@ -15,35 +15,40 @@ type Props = {
   teams?: TeamsOverride;
 };
 
-export default function OfficialsRoute(props?: Props) {
-  const {
-    id,
-    status,
-    date,
-    leagueId,
-    seasonId,
-    homeTeamId,
-    awayTeamId,
-    homeTeamLogo,
-    awayTeamLogo,
-    homeTeamName,
-    awayTeamName,
-  } = useLocalSearchParams();
+type RouteParams = {
+  id?: string | string[];
+  status?: string | string[];
+  date?: string | string[];
+  leagueId?: string | string[];
+  seasonId?: string | string[];
+  homeTeamId?: string | string[];
+  awayTeamId?: string | string[];
+  homeTeamLogo?: string | string[];
+  awayTeamLogo?: string | string[];
+  homeTeamName?: string | string[];
+  awayTeamName?: string | string[];
+};
 
-  const matchId = getParam(id);
+function resolveOfficialsRoute(raw: RouteParams, props?: Props) {
+  const matchId = getParam(raw.id);
+  const homeTeamId = getParam(raw.homeTeamId);
+  const awayTeamId = getParam(raw.awayTeamId);
+  const homeTeamLogo = getParam(raw.homeTeamLogo);
+  const awayTeamLogo = getParam(raw.awayTeamLogo);
+
   const resolvedMatchData: MatchDataShape | null =
     props?.matchData ??
-    (id && homeTeamId && awayTeamId
+    (matchId && homeTeamId && awayTeamId
       ? {
-          id: getParam(id) ?? '',
-          status: getParam(status) ?? 'NS',
-          ...(date ? { date: getParam(date) ?? null } : {}),
-          ...(leagueId ? { league_id: getParam(leagueId) ?? null } : {}),
-          ...(seasonId ? { season_id: getParam(seasonId) ?? null } : {}),
-          home_team_id: getParam(homeTeamId) ?? '',
-          away_team_id: getParam(awayTeamId) ?? '',
-          home_team: { logo: getParam(homeTeamLogo) ?? null },
-          away_team: { logo: getParam(awayTeamLogo) ?? null },
+          id: matchId,
+          status: getParam(raw.status) ?? 'NS',
+          ...(raw.date ? { date: getParam(raw.date) ?? null } : {}),
+          ...(raw.leagueId ? { league_id: getParam(raw.leagueId) ?? null } : {}),
+          ...(raw.seasonId ? { season_id: getParam(raw.seasonId) ?? null } : {}),
+          home_team_id: homeTeamId,
+          away_team_id: awayTeamId,
+          home_team: { logo: homeTeamLogo ?? null },
+          away_team: { logo: awayTeamLogo ?? null },
         }
       : null);
 
@@ -51,18 +56,19 @@ export default function OfficialsRoute(props?: Props) {
     props?.teams ??
     (homeTeamId && awayTeamId
       ? {
-          homeTeamId: getParam(homeTeamId),
-          awayTeamId: getParam(awayTeamId),
-          homeTeam: {
-            name: getParam(homeTeamName) ?? '',
-            logo: getParam(homeTeamLogo) ?? null,
-          },
-          awayTeam: {
-            name: getParam(awayTeamName) ?? '',
-            logo: getParam(awayTeamLogo) ?? null,
-          },
+          homeTeamId,
+          awayTeamId,
+          homeTeam: { name: getParam(raw.homeTeamName) ?? '', logo: homeTeamLogo ?? null },
+          awayTeam: { name: getParam(raw.awayTeamName) ?? '', logo: awayTeamLogo ?? null },
         }
       : undefined);
+
+  return { matchId, resolvedMatchData, resolvedTeams };
+}
+
+export default function OfficialsRoute(props?: Props) {
+  const raw = useLocalSearchParams<RouteParams>();
+  const { matchId, resolvedMatchData, resolvedTeams } = resolveOfficialsRoute(raw, props);
 
   if (!resolvedMatchData) {
     return (

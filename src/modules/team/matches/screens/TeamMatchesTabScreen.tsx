@@ -1,7 +1,7 @@
 // File: src/modules/team/matches/screens/TeamMatchesTabScreen.tsx
 // Descrizione: Tab "Partite": sezioni Prossime/Giocate.
 
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import { SectionList, StyleSheet, Text, View } from 'react-native';
 
 import { logger } from '@/core/logger/logger';
@@ -118,6 +118,13 @@ export function TeamMatchesTabScreen({ teamId, competitionScope }: Props) {
     status: matchesPerf.status,
   });
 
+  const renderMatchItem = useCallback(
+    ({ item }: { item: TeamMatch }) => (
+      <MatchItem match={item} teamId={teamId} isNext={item.id === nextMatchId} />
+    ),
+    [nextMatchId, teamId],
+  );
+
   const styles = StyleSheet.create({
     emptyText: {
       color: theme.colors.textMuted,
@@ -167,9 +174,7 @@ export function TeamMatchesTabScreen({ teamId, competitionScope }: Props) {
         ref={listRef}
         sections={sections}
         keyExtractor={(item) => String(item.id)}
-        renderItem={({ item }) => (
-          <MatchItem match={item} teamId={teamId} isNext={item.id === nextMatchId} />
-        )}
+        renderItem={renderMatchItem}
         renderSectionHeader={({ section }) => (
           <Text style={styles.sectionHeader}>{section.title}</Text>
         )}

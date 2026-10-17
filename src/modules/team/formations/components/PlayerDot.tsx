@@ -125,6 +125,22 @@ const createStyles = ({
   },
 });
 
+function resolveFallbackLabelWidth(density: number, dotSize: number) {
+  if (density >= 5) return dotSize * 2.6;
+  if (density === 4) return dotSize * 3;
+  if (density === 3) return dotSize * 3.4;
+  if (density === 2) return dotSize * 3.8;
+  return dotSize * 4.2;
+}
+
+function getAccessibilityLabel(disabled: boolean, name: string, number: number | string) {
+  if (disabled) return tf('a11y.placeholder', 'Posizione di formazione');
+  return tf('a11y.playerLabel', '{{name}} numero {{number}}', {
+    name: formatPlayerName(name),
+    number,
+  });
+}
+
 // Nome e ruolo: PlayerDot — rappresentazione interattiva di un singolo giocatore.
 // Quando viene usata: nelle righe della formazione per navigare al dettaglio giocatore.
 // Note tecniche: include accessibilityLabel e sfrutta expo-router per la navigazione.
@@ -148,16 +164,7 @@ export function PlayerDot({
   const ringColor = accentColor ?? theme.colors.white;
   const dotBackground = theme.colors.surface;
   const density = rowSize ?? 1;
-  const fallbackLabelWidth =
-    density >= 5
-      ? dotSize * 2.6
-      : density === 4
-        ? dotSize * 3
-        : density === 3
-          ? dotSize * 3.4
-          : density === 2
-            ? dotSize * 3.8
-            : dotSize * 4.2;
+  const fallbackLabelWidth = resolveFallbackLabelWidth(density, dotSize);
   const resolvedLabelWidth = Math.max(dotSize * 2, labelWidth ?? fallbackLabelWidth);
   const labelFontSize = Math.max(11, Math.round(theme.fontSizes.xs * (density >= 5 ? 0.9 : 1)));
   // Handlers
@@ -181,14 +188,7 @@ export function PlayerDot({
     <View style={styles.wrapper}>
       <TouchableRipple
         accessibilityRole={disabled ? 'text' : 'button'}
-        accessibilityLabel={
-          disabled
-            ? tf('a11y.placeholder', 'Posizione di formazione')
-            : tf('a11y.playerLabel', '{{name}} numero {{number}}', {
-                name: formatPlayerName(name),
-                number,
-              })
-        }
+        accessibilityLabel={getAccessibilityLabel(disabled, name, number)}
         accessibilityHint={
           disabled ? undefined : tf('a11y.playerHint', 'Tocca per aprire il profilo del giocatore')
         }

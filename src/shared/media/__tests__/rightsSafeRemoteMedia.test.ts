@@ -8,13 +8,13 @@ import {
 describe('rightsSafeRemoteMedia', () => {
   const production = { enforceProductionPolicy: true } as const;
 
-  it('blocks SportMonks and arbitrary third-party media in production', () => {
+  it('allows SportMonks but blocks arbitrary third-party media in production', () => {
     expect(
       isRemoteImageUriAllowed(
         'https://cdn.sportmonks.com/images/soccer/teams/14/346.png',
         production,
       ),
-    ).toBe(false);
+    ).toBe(true);
     expect(isRemoteImageUriAllowed('https://cdn.example.com/player.png', production)).toBe(false);
   });
 
@@ -28,6 +28,7 @@ describe('rightsSafeRemoteMedia', () => {
     );
     expect(isRemoteImageUriAllowed('http://winalyze.it/assets/mark.png', production)).toBe(false);
     expect(RIGHTS_SAFE_REMOTE_MEDIA_POLICY.productionAllowlistedHosts).toEqual([
+      'cdn.sportmonks.com',
       'winalyze.it',
       'www.winalyze.it',
     ]);
@@ -52,7 +53,7 @@ describe('rightsSafeRemoteMedia', () => {
       isRemoteImageSourceAllowed(
         [
           { uri: 'https://winalyze.it/assets/mark.png' },
-          { uri: 'https://cdn.sportmonks.com/images/player.png' },
+          { uri: 'https://cdn.example.com/images/player.png' },
         ],
         production,
       ),
@@ -65,7 +66,10 @@ describe('rightsSafeRemoteMedia', () => {
         ['https://cdn.sportmonks.com/images/team.png', 'https://winalyze.it/assets/mark.png'],
         production,
       ),
-    ).toEqual(['https://winalyze.it/assets/mark.png']);
+    ).toEqual([
+      'https://cdn.sportmonks.com/images/team.png',
+      'https://winalyze.it/assets/mark.png',
+    ]);
   });
 
   it('enforces the production policy by default when __DEV__ is false', () => {
@@ -77,7 +81,7 @@ describe('rightsSafeRemoteMedia', () => {
         isRemoteImageSourceAllowed({
           uri: 'https://cdn.sportmonks.com/images/soccer/players/1.png',
         }),
-      ).toBe(false);
+      ).toBe(true);
     } finally {
       if (descriptor) {
         Object.defineProperty(globalThis, '__DEV__', descriptor);

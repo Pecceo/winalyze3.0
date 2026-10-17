@@ -31,9 +31,9 @@ describe('SubstitutionRow', () => {
         playerOut={{ display_name: 'Out Player' }}
         ratingIn={7.25}
         iconsIn={[
-          { typeId: 14, minute: 10 },
-          { typeId: 19, minute: 20 },
-          { typeId: 9001, minute: 30 },
+          { key: 'goal-1-primary', typeId: 14, minute: 10 },
+          { key: 'card-2-primary', typeId: 19, minute: 20 },
+          { key: 'assist-3-primary', typeId: 9001, minute: 30 },
         ]}
       />,
     );

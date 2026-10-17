@@ -4,9 +4,9 @@
 // Responsabilità: UI di selezione metrica; nessuna logica dati.
 
 import { ArrowDown, ArrowUp } from 'lucide-react-native';
-import React, { memo, useMemo } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
-import type { TextStyle, ViewStyle } from 'react-native';
+import React, { memo, useCallback, useMemo } from 'react';
+import { FlatList, Pressable, View } from 'react-native';
+import type { ListRenderItemInfo, TextStyle, ViewStyle } from 'react-native';
 
 import { Text, useAppTheme } from '@/core/theme';
 
@@ -20,6 +20,47 @@ type Props = {
   onSelect: (key: RefereeMetricKey) => void;
 };
 
+type ChipStyles = {
+  chip: ViewStyle;
+  chipActive: ViewStyle;
+  chipText: TextStyle;
+  chipTextActive: TextStyle;
+  content: ViewStyle;
+  wrap: ViewStyle;
+};
+
+const MetricChip = memo(function MetricChip({
+  direction,
+  isActive,
+  metric,
+  onSelect,
+  styles,
+}: {
+  direction: SortDirection;
+  isActive: boolean;
+  metric: RefereeMetricDef;
+  onSelect: (key: RefereeMetricKey) => void;
+  styles: ChipStyles;
+}) {
+  const theme = useAppTheme();
+  const handlePress = useCallback(() => onSelect(metric.key), [metric.key, onSelect]);
+  const Arrow = direction === 'asc' ? ArrowUp : ArrowDown;
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected: isActive }}
+      accessibilityLabel={metric.title}
+      onPress={handlePress}
+      style={[styles.chip, isActive ? styles.chipActive : null]}
+      testID={`league.referee.chip.${metric.key}`}
+    >
+      <Text style={[styles.chipText, isActive ? styles.chipTextActive : null]}>{metric.title}</Text>
+      {isActive ? <Arrow size={13} color={theme.colors.accent} /> : null}
+    </Pressable>
+  );
+});
+
 export const MetricChips = memo(function MetricChips({
   metrics,
   active,
@@ -28,14 +69,7 @@ export const MetricChips = memo(function MetricChips({
 }: Props) {
   const theme = useAppTheme();
   const styles = useMemo(() => {
-    const next: {
-      chip: ViewStyle;
-      chipActive: ViewStyle;
-      chipText: TextStyle;
-      chipTextActive: TextStyle;
-      content: ViewStyle;
-      wrap: ViewStyle;
-    } = {
+    const next: ChipStyles = {
       chip: {
         alignItems: 'center',
         backgroundColor: theme.colors.transparent,
@@ -62,35 +96,29 @@ export const MetricChips = memo(function MetricChips({
     };
     return next;
   }, [theme]);
+  const renderMetric = useCallback(
+    ({ item }: ListRenderItemInfo<RefereeMetricDef>) => (
+      <MetricChip
+        direction={direction}
+        isActive={item.key === active}
+        metric={item}
+        onSelect={onSelect}
+        styles={styles}
+      />
+    ),
+    [active, direction, onSelect, styles],
+  );
 
   return (
     <View style={styles.wrap} testID="league.referee.chips">
-      <ScrollView
+      <FlatList
+        data={metrics}
         horizontal
+        keyExtractor={(metric) => metric.key}
+        renderItem={renderMetric}
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.content}
-      >
-        {metrics.map((metric) => {
-          const isActive = metric.key === active;
-          const Arrow = direction === 'asc' ? ArrowUp : ArrowDown;
-          return (
-            <Pressable
-              key={metric.key}
-              accessibilityRole="button"
-              accessibilityState={{ selected: isActive }}
-              accessibilityLabel={metric.title}
-              onPress={() => onSelect(metric.key)}
-              style={[styles.chip, isActive ? styles.chipActive : null]}
-              testID={`league.referee.chip.${metric.key}`}
-            >
-              <Text style={[styles.chipText, isActive ? styles.chipTextActive : null]}>
-                {metric.title}
-              </Text>
-              {isActive ? <Arrow size={13} color={theme.colors.accent} /> : null}
-            </Pressable>
-          );
-        })}
-      </ScrollView>
+      />
     </View>
   );
 });

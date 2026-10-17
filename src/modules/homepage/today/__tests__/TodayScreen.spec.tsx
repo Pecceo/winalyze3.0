@@ -1,4 +1,5 @@
 import { ThemeProvider } from '@shopify/restyle';
+import { QueryClientContext } from '@tanstack/react-query';
 import React from 'react';
 import TestRenderer, { act, create } from 'react-test-renderer';
 
@@ -9,10 +10,10 @@ const mockPush = jest.fn();
 const mockTrack = jest.fn();
 const mockLoggerInfo = jest.fn();
 const mockPrefetch = jest.fn();
-const mockUseQueryClient = jest.fn();
+let mockQueryClient: React.ContextType<typeof QueryClientContext>;
 
 jest.mock('@tanstack/react-query', () => ({
-  useQueryClient: () => mockUseQueryClient(),
+  QueryClientContext: jest.requireActual('react').createContext(undefined),
 }));
 jest.mock('expo-router', () => ({ useRouter: () => ({ back: mockBack, push: mockPush }) }));
 jest.mock('@/core/i18n', () => ({ t: (k: string, d?: string) => d ?? k, useLocale: () => 'it' }));
@@ -148,16 +149,20 @@ import { TodayScreen } from '../screens/TodayScreen';
 
 function render() {
   return create(
-    <ThemeProvider theme={baseTheme}>
-      <TodayScreen />
-    </ThemeProvider>,
+    <QueryClientContext.Provider value={mockQueryClient}>
+      <ThemeProvider theme={baseTheme}>
+        <TodayScreen />
+      </ThemeProvider>
+    </QueryClientContext.Provider>,
   );
 }
 
 describe('TodayScreen', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    mockUseQueryClient.mockReturnValue({ prefetchQuery: mockPrefetch });
+    mockQueryClient = { prefetchQuery: mockPrefetch } as unknown as React.ContextType<
+      typeof QueryClientContext
+    >;
     mockUseTodayMatches.mockClear();
     mockCollapsed = false;
     mockTodayMatchesState = {
@@ -459,9 +464,7 @@ describe('TodayScreen', () => {
   });
 
   test('skips prefetch when query client is unavailable', async () => {
-    mockUseQueryClient.mockImplementationOnce(() => {
-      throw new Error('no client');
-    });
+    mockQueryClient = undefined;
     mockTodayMatchesState = {
       loading: false,
       error: null,

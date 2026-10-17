@@ -42,6 +42,21 @@ const getRatingColor = (
   return theme.colors.textMuted;
 };
 
+function getPlayerDotPresentation(
+  rating: number | null | undefined,
+  team: PlayerDotProps['team'],
+  theme: ReturnType<typeof useAppTheme>,
+) {
+  const ratingValue = rating === null || rating === undefined ? null : Number(rating);
+  const showRating = ratingValue !== null && ratingValue > 0;
+  return {
+    dotColor: team === 'home' ? theme.colors.info : theme.colors.danger,
+    ratingColor: getRatingColor(ratingValue, theme),
+    ratingLabel: showRating ? ratingValue.toFixed(1) : '-',
+    showRating,
+  } as const;
+}
+
 export function PlayerDot({
   id,
   number,
@@ -59,11 +74,11 @@ export function PlayerDot({
   const theme = useAppTheme();
   const dotSize = Math.round(theme.spacing['3xl'] * 1.18);
   const dotRadius = dotSize / 2;
-  const ratingValue = rating !== null && rating !== undefined ? Number(rating) : null;
-  const showRating = ratingValue !== null && ratingValue > 0;
-  const ratingLabel = showRating ? (ratingValue as number).toFixed(1) : '-';
-  const ratingColor = getRatingColor(ratingValue, theme);
-  const dotColor = team === 'home' ? theme.colors.info : theme.colors.danger;
+  const { dotColor, ratingColor, ratingLabel, showRating } = getPlayerDotPresentation(
+    rating,
+    team,
+    theme,
+  );
   const nameWidth = Math.max(dotSize * 3, theme.spacing['8xl']);
   const mvpOffset = Math.round(dotSize * 0.5);
   const mvpSize = Math.max(theme.fontSizes.sm, Math.round(dotSize * 0.45));
@@ -230,8 +245,8 @@ export function PlayerDot({
           {isMvp ? <Text style={styles.mvp}>★</Text> : null}
           {eventIconsSorted.length > 0 ? (
             <View style={styles.eventIconsWrap}>
-              {visibleIcons.map((item, index) => (
-                <View key={`event-${index}-${item.typeId}`} style={styles.eventIcon}>
+              {visibleIcons.map((item) => (
+                <View key={item.key} style={styles.eventIcon}>
                   <EventIcon typeId={item.typeId} size="small" />
                 </View>
               ))}

@@ -97,24 +97,15 @@ function MiniStatItem({
   );
 }
 
-export function SeasonSummaryCard({
+function buildSeasonSummaryData({
   stats,
-  overview = null,
-  isGoalkeeper = false,
-  isLoading = false,
-  seasonName = null,
-  starts: startsOverride = null,
-}: Props) {
-  const theme = useAppTheme();
-  const ratingPalette: RatingPalette = {
-    muted: theme.colors.textMuted,
-    success: theme.colors.success,
-    warning: theme.colors.warning,
-    info: theme.colors.info,
-    orange: theme.colors.tierBronze,
-    danger: theme.colors.danger,
-  };
-
+  overview,
+  isGoalkeeper,
+  isLoading,
+  startsOverride,
+}: Pick<Props, 'stats' | 'overview' | 'isGoalkeeper' | 'isLoading'> & {
+  startsOverride: number | null;
+}) {
   const fallback = isLoading ? SCORE_LOADING : SCORE_FALLBACK;
   const matches = stats?.matches_played ?? overview?.matches_played ?? null;
   const goals = stats?.total_goals ?? overview?.total_goals ?? null;
@@ -124,21 +115,10 @@ export function SeasonSummaryCard({
   const starts = startsOverride ?? stats?.total_starts ?? overview?.total_starts ?? null;
   const yellow = stats?.total_yellow_cards ?? overview?.total_yellow_cards ?? null;
   const red = stats?.total_red_cards ?? overview?.total_red_cards ?? null;
-  const ratingAvg = overview?.rating_avg ?? null;
   const cards =
     yellow === null || yellow === undefined || red === null || red === undefined
       ? fallback
       : `${formatInteger(yellow, fallback)}/${formatInteger(red, fallback)}`;
-
-  const ratingColor = getRatingColor(ratingAvg, ratingPalette);
-  const tierKey = getRatingTier(ratingAvg);
-  const showTier = !isLoading && tierKey !== 'none';
-  const tierLabel = psy(`ratingTier.${tierKey}`, getRatingTierFallback(tierKey));
-
-  const title = seasonName
-    ? `${psy('season.title', 'Stagione')} ${seasonName}`
-    : psy('season.title', 'Stagione');
-
   const tiles: StatTileData[] = isGoalkeeper
     ? [
         {
@@ -176,7 +156,6 @@ export function SeasonSummaryCard({
           value: formatInteger(assists, fallback),
         },
       ];
-
   const miniStats: MiniStat[] = [
     {
       icon: UserCheck,
@@ -190,13 +169,45 @@ export function SeasonSummaryCard({
       label: psy('season.minutesAvg', 'Minuti medi'),
       value: formatInteger(overview?.minutes_played_avg ?? null, fallback),
     },
-    {
-      icon: ShieldAlert,
-      key: 'cards',
-      label: psy('season.cards', 'Cartellini'),
-      value: cards,
-    },
+    { icon: ShieldAlert, key: 'cards', label: psy('season.cards', 'Cartellini'), value: cards },
   ];
+
+  return { miniStats, ratingAvg: overview?.rating_avg ?? null, tiles };
+}
+
+export function SeasonSummaryCard({
+  stats,
+  overview = null,
+  isGoalkeeper = false,
+  isLoading = false,
+  seasonName = null,
+  starts: startsOverride = null,
+}: Props) {
+  const theme = useAppTheme();
+  const ratingPalette: RatingPalette = {
+    muted: theme.colors.textMuted,
+    success: theme.colors.success,
+    warning: theme.colors.warning,
+    info: theme.colors.info,
+    orange: theme.colors.tierBronze,
+    danger: theme.colors.danger,
+  };
+  const { miniStats, ratingAvg, tiles } = buildSeasonSummaryData({
+    isGoalkeeper,
+    isLoading,
+    overview,
+    startsOverride,
+    stats,
+  });
+
+  const ratingColor = getRatingColor(ratingAvg, ratingPalette);
+  const tierKey = getRatingTier(ratingAvg);
+  const showTier = !isLoading && tierKey !== 'none';
+  const tierLabel = psy(`ratingTier.${tierKey}`, getRatingTierFallback(tierKey));
+
+  const title = seasonName
+    ? `${psy('season.title', 'Stagione')} ${seasonName}`
+    : psy('season.title', 'Stagione');
 
   const styles = StyleSheet.create({
     card: {

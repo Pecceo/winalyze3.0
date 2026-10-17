@@ -18,9 +18,23 @@ export type ParsedPlayer = {
 };
 
 export type PlayerEventIcon = {
+  key: string;
   typeId: number;
   minute: number;
 };
+
+export function playerEventIconKey(
+  source: 'card' | 'goal',
+  eventId: string | number | null | undefined,
+  playerId: string | number | null | undefined,
+  typeId: unknown,
+  minute: unknown,
+  role: 'assist' | 'primary' = 'primary',
+): string {
+  const identity =
+    eventId ?? `${playerId ?? 'unknown'}-${typeId ?? 'unknown'}-${minute ?? 'unknown'}`;
+  return `${source}-${identity}-${role}`;
+}
 
 export function parseRowCol(formation_field?: string | null): { row: number; col: number } | null {
   if (!formation_field) return null;

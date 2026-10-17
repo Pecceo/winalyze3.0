@@ -24,32 +24,31 @@ type MatchData = {
   away_team_id: string | number;
 };
 
-export default function CombinedFormationsRoute(props?: { matchData?: MatchData }) {
-  const { id, homeTeamId, awayTeamId, leagueId, seasonId } = useLocalSearchParams();
+type RouteParams = {
+  id?: string | string[];
+  homeTeamId?: string | string[];
+  awayTeamId?: string | string[];
+  leagueId?: string | string[];
+  seasonId?: string | string[];
+};
 
-  const parsed = Params.safeParse({
-    id: props?.matchData ? String(props.matchData.id) : Array.isArray(id) ? id[0] : (id ?? ''),
-    homeTeamId: props?.matchData
-      ? String(props.matchData.home_team_id)
-      : Array.isArray(homeTeamId)
-        ? homeTeamId[0]
-        : (homeTeamId ?? ''),
-    awayTeamId: props?.matchData
-      ? String(props.matchData.away_team_id)
-      : Array.isArray(awayTeamId)
-        ? awayTeamId[0]
-        : (awayTeamId ?? ''),
-    leagueId: props?.matchData?.league_id
-      ? String(props.matchData.league_id)
-      : Array.isArray(leagueId)
-        ? leagueId[0]
-        : leagueId,
-    seasonId: props?.matchData?.season_id
-      ? String(props.matchData.season_id)
-      : Array.isArray(seasonId)
-        ? seasonId[0]
-        : seasonId,
+function firstParam(value?: string | string[]): string | undefined {
+  return Array.isArray(value) ? value[0] : value;
+}
+
+function resolveRouteParams(raw: RouteParams, matchData?: MatchData) {
+  return Params.safeParse({
+    id: matchData ? String(matchData.id) : (firstParam(raw.id) ?? ''),
+    homeTeamId: matchData ? String(matchData.home_team_id) : (firstParam(raw.homeTeamId) ?? ''),
+    awayTeamId: matchData ? String(matchData.away_team_id) : (firstParam(raw.awayTeamId) ?? ''),
+    leagueId: matchData?.league_id ? String(matchData.league_id) : firstParam(raw.leagueId),
+    seasonId: matchData?.season_id ? String(matchData.season_id) : firstParam(raw.seasonId),
   });
+}
+
+export default function CombinedFormationsRoute(props?: { matchData?: MatchData }) {
+  const raw = useLocalSearchParams<RouteParams>();
+  const parsed = resolveRouteParams(raw, props?.matchData);
 
   if (!parsed.success) {
     return (

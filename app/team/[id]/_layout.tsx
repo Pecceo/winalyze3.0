@@ -49,6 +49,7 @@ export default function TeamDetailLayout() {
   const [selectedSeasonKey, setSelectedSeasonKey] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const styles = useMemo(
     () =>
       ({
@@ -70,7 +71,7 @@ export default function TeamDetailLayout() {
     [theme],
   );
 
-  const fetchTeamData = async () => {
+  useEffect(() => {
     if (!supabase || !idParam) {
       setTeamData(null);
       setCompetitionOptions([]);
@@ -80,54 +81,64 @@ export default function TeamDetailLayout() {
       return;
     }
 
-    try {
-      setLoading(true);
-      setError(null);
+    setLoading(true);
+    setError(null);
 
-      const numericId = Number(idParam);
-      if (!Number.isFinite(numericId)) {
-        setError(td('layout.invalidId', 'ID squadra non valido'));
-        setTeamData(null);
-        setCompetitionOptions([]);
-        setSelectedCompetitionId(null);
-        setSelectedSeasonKey(null);
-        return;
-      }
+    const numericId = Number(idParam);
+    if (!Number.isFinite(numericId)) {
+      setError(td('layout.invalidId', 'ID squadra non valido'));
+      setTeamData(null);
+      setCompetitionOptions([]);
+      setSelectedCompetitionId(null);
+      setSelectedSeasonKey(null);
+      setLoading(false);
+      return;
+    }
 
-      const readModel = await getTeamHeaderReadModel(numericId, undefined, supabase);
+    let active = true;
+    const abortController = new AbortController();
 
-      if (!readModel) {
+    void getTeamHeaderReadModel(numericId, abortController.signal, supabase)
+      .then((readModel) => {
+        if (!active) return;
+        if (!readModel) {
+          setError(
+            td(
+              'layout.loadTeamError',
+              'Si è verificato un errore durante il caricamento della squadra',
+            ),
+          );
+          setTeamData(null);
+          setCompetitionOptions([]);
+          setSelectedCompetitionId(null);
+          setSelectedSeasonKey(null);
+          return;
+        }
+
+        setTeamData(readModel.teamData);
+        setCompetitionOptions(readModel.competitionOptions);
+      })
+      .catch(() => {
+        if (!active) return;
         setError(
-          td(
-            'layout.loadTeamError',
-            'Si è verificato un errore durante il caricamento della squadra',
-          ),
+          td('layout.loadDataError', 'Si è verificato un errore durante il caricamento dei dati'),
         );
         setTeamData(null);
         setCompetitionOptions([]);
         setSelectedCompetitionId(null);
         setSelectedSeasonKey(null);
-        return;
-      }
+      })
+      .finally(() => {
+        if (active) {
+          setLoading(false);
+        }
+      });
 
-      setTeamData(readModel.teamData);
-      setCompetitionOptions(readModel.competitionOptions);
-    } catch {
-      setError(
-        td('layout.loadDataError', 'Si è verificato un errore durante il caricamento dei dati'),
-      );
-      setTeamData(null);
-      setCompetitionOptions([]);
-      setSelectedCompetitionId(null);
-      setSelectedSeasonKey(null);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchTeamData();
-  }, [idParam]);
+    return () => {
+      active = false;
+      abortController.abort();
+    };
+  }, [idParam, loadAttempt]);
 
   useEffect(() => {
     const normalizedCompetitionId =
@@ -210,7 +221,7 @@ export default function TeamDetailLayout() {
         <Text style={styles.errorText}>{error}</Text>
         <TouchableOpacity
           style={styles.primaryBtn}
-          onPress={() => fetchTeamData()}
+          onPress={() => setLoadAttempt((attempt) => attempt + 1)}
           testID="team.error.retry"
         >
           <Text style={styles.primaryBtnText}>{td('layout.retry', 'Riprova')}</Text>

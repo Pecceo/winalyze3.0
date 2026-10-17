@@ -4,13 +4,51 @@
 // Responsabilità: UI di selezione categoria; nessuna logica dati.
 // Utilizzo: <CategoryChips categories={...} active={key} onChange={setCategory} />
 
-import React, { memo, useMemo } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
-import type { TextStyle, ViewStyle } from 'react-native';
+import React, { memo, useCallback, useMemo } from 'react';
+import { FlatList, Pressable, View } from 'react-native';
+import type { ListRenderItemInfo, TextStyle, ViewStyle } from 'react-native';
 
 import { Text, useAppTheme } from '@/core/theme';
 
 import type { PerfCategory, PerfCategoryKey } from '../utils/grid';
+
+type ChipStyles = {
+  chip: ViewStyle;
+  chipActive: ViewStyle;
+  chipText: TextStyle;
+  chipTextActive: TextStyle;
+  content: ViewStyle;
+  wrap: ViewStyle;
+};
+
+const CategoryChip = memo(function CategoryChip({
+  category,
+  isActive,
+  onChange,
+  styles,
+}: {
+  category: PerfCategory;
+  isActive: boolean;
+  onChange: (key: PerfCategoryKey) => void;
+  styles: ChipStyles;
+}) {
+  const handlePress = useCallback(() => onChange(category.key), [category.key, onChange]);
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected: isActive }}
+      accessibilityLabel={category.title}
+      onPress={handlePress}
+      style={[styles.chip, isActive ? styles.chipActive : null]}
+      testID={`league.performance.category.${category.key}`}
+    >
+      <Text style={[styles.chipText, isActive ? styles.chipTextActive : null]}>
+        {category.title}
+      </Text>
+    </Pressable>
+  );
+});
 
 export const CategoryChips = memo(function CategoryChips({
   categories,
@@ -23,14 +61,7 @@ export const CategoryChips = memo(function CategoryChips({
 }) {
   const theme = useAppTheme();
   const styles = useMemo(() => {
-    const next: {
-      chip: ViewStyle;
-      chipActive: ViewStyle;
-      chipText: TextStyle;
-      chipTextActive: TextStyle;
-      content: ViewStyle;
-      wrap: ViewStyle;
-    } = {
+    const next: ChipStyles = {
       chip: {
         backgroundColor: theme.colors.transparent,
         borderColor: theme.colors.border,
@@ -57,33 +88,28 @@ export const CategoryChips = memo(function CategoryChips({
     };
     return next;
   }, [theme]);
+  const renderCategory = useCallback(
+    ({ item }: ListRenderItemInfo<PerfCategory>) => (
+      <CategoryChip
+        category={item}
+        isActive={item.key === active}
+        onChange={onChange}
+        styles={styles}
+      />
+    ),
+    [active, onChange, styles],
+  );
 
   return (
     <View style={styles.wrap} testID="league.performance.categories">
-      <ScrollView
+      <FlatList
+        data={categories}
         horizontal
+        keyExtractor={(category) => category.key}
+        renderItem={renderCategory}
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.content}
-      >
-        {categories.map((category) => {
-          const isActive = category.key === active;
-          return (
-            <Pressable
-              key={category.key}
-              accessibilityRole="button"
-              accessibilityState={{ selected: isActive }}
-              accessibilityLabel={category.title}
-              onPress={() => onChange(category.key)}
-              style={[styles.chip, isActive ? styles.chipActive : null]}
-              testID={`league.performance.category.${category.key}`}
-            >
-              <Text style={[styles.chipText, isActive ? styles.chipTextActive : null]}>
-                {category.title}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </ScrollView>
+      />
     </View>
   );
 });

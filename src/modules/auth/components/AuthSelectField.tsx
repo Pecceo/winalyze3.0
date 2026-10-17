@@ -6,6 +6,8 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Text, useAppTheme } from '@/core/theme';
 
+import { AUTH_COLORS } from '../constants/visual';
+
 type AuthSelectFieldProps = {
   label: string;
   value?: string | null;
@@ -41,41 +43,38 @@ export function AuthSelectField({
       gap: theme.spacing.xs,
     },
     error: {
-      color: theme.colors.danger,
+      color: AUTH_COLORS.error,
     },
     inputWrap: {
       alignItems: 'center',
-      backgroundColor: theme.colors.surfaceAlt,
-      borderColor: error ? theme.colors.danger : theme.colors.border,
-      borderRadius: theme.radius.md,
+      backgroundColor: AUTH_COLORS.surface,
+      borderColor: error ? AUTH_COLORS.error : AUTH_COLORS.border,
+      borderRadius: 13,
       borderWidth: 1,
       flexDirection: 'row',
-      minHeight: 52,
+      minHeight: 58,
       paddingHorizontal: theme.spacing.md,
     },
     label: {
-      color: theme.colors.textSecondary,
-      letterSpacing: 0.4,
-      textTransform: 'uppercase',
+      color: AUTH_COLORS.textSecondary,
+      fontSize: 11,
+      lineHeight: 15,
     },
     placeholder: {
-      color: theme.colors.textMuted,
+      color: AUTH_COLORS.textMuted,
     },
     pressed: {
       opacity: 0.9,
     },
     value: {
-      color: theme.colors.textPrimary,
-      flex: 1,
+      color: AUTH_COLORS.text,
     },
+    valueColumn: { flex: 1, justifyContent: 'center' },
   });
   const display = value && value.trim().length > 0 ? value : (placeholder ?? '');
 
   return (
     <View style={styles.container}>
-      <Text variant="label" style={styles.label}>
-        {label}
-      </Text>
       <Pressable
         onPress={onPress}
         accessibilityRole="button"
@@ -84,9 +83,14 @@ export function AuthSelectField({
         style={({ pressed }) => [styles.inputWrap, pressed && styles.pressed]}
       >
         {leftAccessory ? <View style={styles.accessoryLeft}>{leftAccessory}</View> : null}
-        <Text variant="body" style={[styles.value, !value && styles.placeholder]}>
-          {display}
-        </Text>
+        <View style={styles.valueColumn}>
+          <Text variant="caption" style={styles.label}>
+            {label}
+          </Text>
+          <Text variant="body" style={[styles.value, !value && styles.placeholder]}>
+            {display}
+          </Text>
+        </View>
         {rightAccessory ? <View style={styles.accessoryRight}>{rightAccessory}</View> : null}
       </Pressable>
       {error ? (

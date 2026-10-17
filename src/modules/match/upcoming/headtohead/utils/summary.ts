@@ -37,6 +37,8 @@ export type H2HSummary = {
   balance: H2HBalance;
   /** Più recente per prima, al massimo otto. */
   timeline: ResultDot[];
+  /** Fixture IDs allineati alla timeline, usati come identità stabile nel rendering. */
+  timelineFixtureIds: number[];
   streaks: Streak[];
   repeatedScorelines: RepeatedScoreline[];
   /** Media 0..1 delle continuità disponibili. Null se nessuna. */
@@ -113,6 +115,7 @@ export function computeSummary(model: HeadToHeadModel): H2HSummary {
   return {
     balance,
     timeline: dots.slice(0, TIMELINE_CAP),
+    timelineFixtureIds: oriented.slice(0, TIMELINE_CAP).map((meeting) => meeting.fixtureId),
     streaks,
     repeatedScorelines: [...scorelineDates.entries()]
       .filter(([, dates]) => dates.length >= 2)

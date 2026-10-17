@@ -29,13 +29,16 @@ const QUOTE_TARGET = 2480;
 const MATCH_TARGET = 820;
 const LEAGUE_TARGET = 63;
 const STEP_STARTS = [0.05, 0.24, 0.44, 0.64, 0.82];
+let INTEGER_FORMATTER: Intl.NumberFormat | null = null;
+try {
+  INTEGER_FORMATTER = new Intl.NumberFormat();
+} catch {
+  INTEGER_FORMATTER = null;
+}
 
 function formatInt(value: number): string {
-  try {
-    return new Intl.NumberFormat().format(Math.round(value));
-  } catch {
-    return String(Math.round(value));
-  }
+  const rounded = Math.round(value);
+  return INTEGER_FORMATTER?.format(rounded) ?? String(rounded);
 }
 
 export function WinAiScanStage({

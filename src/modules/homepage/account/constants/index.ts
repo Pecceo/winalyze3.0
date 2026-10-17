@@ -41,6 +41,10 @@ export const COPY = createLiveCopy({
   confirmPasswordPlaceholder: ['password.confirmPlaceholder', 'Conferma password'],
   passwordsMismatchTitle: ['password.mismatchTitle', 'Errore'],
   passwordsMismatchMessage: ['password.mismatchMessage', 'Le password non coincidono'],
+  passwordPolicyMessage: [
+    'password.policyMessage',
+    'Usa almeno 8 caratteri, una maiuscola, una minuscola e un numero',
+  ],
   passwordChangedTitle: ['password.changedTitle', 'Password aggiornata'],
   passwordChangedMessage: ['password.changedMessage', 'La tua password è stata aggiornata.'],
   backupCodesTitle: ['backupCodes.title', 'Codici di backup'],
@@ -141,7 +145,10 @@ export const COPY = createLiveCopy({
   errorSubtitle: ['error.subtitle', 'Qualcosa è andato storto. Riprova più tardi.'],
   errorNetwork: ['error.network', 'Problema di connessione. Controlla la rete e riprova.'],
   errorInvalidEmail: ['error.invalidEmail', 'Inserisci un indirizzo email valido.'],
-  errorInvalidPassword: ['error.invalidPassword', 'La password deve contenere almeno 8 caratteri.'],
+  errorInvalidPassword: [
+    'error.invalidPassword',
+    'Usa almeno 8 caratteri, una maiuscola, una minuscola e un numero.',
+  ],
   errorSamePassword: [
     'error.samePassword',
     'La nuova password deve essere diversa da quella attuale.',

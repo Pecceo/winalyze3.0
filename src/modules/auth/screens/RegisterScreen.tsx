@@ -16,19 +16,23 @@ import {
 import { useForm } from '@/app-lib/hooks/useForm';
 import { useToggle } from '@/app-lib/hooks/useToggle';
 import { useAuth } from '@/core/auth/useAuth';
+import { isValidNewPassword } from '@/core/auth/passwordPolicy';
 import { Text, useAppTheme } from '@/core/theme';
 import { formatBirthDate, parseBirthDateInput } from '@/core/utils/birthDate';
 
+import { AuthBackButton } from '../components/AuthBackButton';
 import { AuthCard } from '../components/AuthCard';
 import { AuthLegalConsentField } from '../components/AuthLegalConsentField';
 import { AuthPrimaryButton } from '../components/AuthPrimaryButton';
 import { AuthSelectField } from '../components/AuthSelectField';
 import { AuthShell } from '../components/AuthShell';
 import { AuthTextField } from '../components/AuthTextField';
+import { PasswordRequirements } from '../components/PasswordRequirements';
 import { BirthDatePickerDialog } from '../components/BirthDatePickerDialog';
 import { CountryPickerModal } from '../components/CountryPickerModal';
 import { COPY } from '../constants/copy';
 import { buildSignupLegalConsentPayload } from '../constants/legal';
+import { AUTH_COLORS } from '../constants/visual';
 import { registerAuthI18n } from '../i18n/register';
 import type { Country } from '../services/countries';
 import { useCountriesQuery } from '../services/countries';
@@ -48,7 +52,7 @@ function getLocaleFromCountry(country: Country | null | undefined): 'it' | 'en' 
   return normalizedName && ITALY_NAMES.has(normalizedName) ? 'it' : 'en';
 }
 
-export function RegisterScreen(): React.JSX.Element {
+function useRegisterScreenModel() {
   registerAuthI18n();
   const router = useRouter();
   const auth = useAuth();
@@ -62,10 +66,10 @@ export function RegisterScreen(): React.JSX.Element {
       width: 10,
     },
     error: {
-      color: theme.colors.danger,
+      color: AUTH_COLORS.error,
     },
     footerHint: {
-      color: theme.colors.textMuted,
+      color: AUTH_COLORS.textSecondary,
     },
     footerRow: {
       alignItems: 'center',
@@ -75,11 +79,11 @@ export function RegisterScreen(): React.JSX.Element {
       marginTop: theme.spacing.sm,
     },
     footerText: {
-      color: theme.colors.textMuted,
+      color: AUTH_COLORS.textMuted,
       textAlign: 'center',
     },
     hint: {
-      color: theme.colors.textMuted,
+      color: AUTH_COLORS.textMuted,
       marginBottom: theme.spacing.xs,
       marginTop: -theme.spacing.sm,
     },
@@ -88,7 +92,13 @@ export function RegisterScreen(): React.JSX.Element {
       justifyContent: 'center',
     },
     linkStrong: {
-      color: theme.colors.accent,
+      color: AUTH_COLORS.accentBright,
+    },
+    sectionLabel: {
+      color: AUTH_COLORS.textSecondary,
+      letterSpacing: 0.5,
+      marginTop: theme.spacing.md,
+      textTransform: 'uppercase',
     },
     scroll: {
       flexGrow: 1,
@@ -104,6 +114,14 @@ export function RegisterScreen(): React.JSX.Element {
   const [showCountryPicker, setShowCountryPicker] = useState(false);
   const [legalConsentAccepted, setLegalConsentAccepted] = useState(false);
   const [legalConsentError, setLegalConsentError] = useState<string | null>(null);
+
+  const toggleLegalConsent = () => {
+    const nextValue = !legalConsentAccepted;
+    setLegalConsentAccepted(nextValue);
+    if (nextValue) {
+      setLegalConsentError(null);
+    }
+  };
 
   const form = useForm(
     {
@@ -141,7 +159,7 @@ export function RegisterScreen(): React.JSX.Element {
         initialValue: '',
         validation: {
           required: true,
-          custom: (value) => (value.length >= 8 ? null : COPY.errorInvalidPassword),
+          custom: (value) => (isValidNewPassword(value) ? null : COPY.errorInvalidPassword),
         },
       },
       confirmPassword: {
@@ -229,8 +247,51 @@ export function RegisterScreen(): React.JSX.Element {
     }
   }
 
+  return {
+    countriesQuery,
+    form,
+    legalConsentAccepted,
+    legalConsentError,
+    preferredCountryCode,
+    router,
+    selectedBirthDateIso,
+    selectedCountry,
+    setShowBirthDatePicker,
+    setShowCountryPicker,
+    showBirthDatePicker,
+    showConfirmPassword,
+    showCountryPicker,
+    showPassword,
+    styles,
+    theme,
+    toggleLegalConsent,
+  };
+}
+
+export function RegisterScreen(): React.JSX.Element {
+  const {
+    countriesQuery,
+    form,
+    legalConsentAccepted,
+    legalConsentError,
+    preferredCountryCode,
+    router,
+    selectedBirthDateIso,
+    selectedCountry,
+    setShowBirthDatePicker,
+    setShowCountryPicker,
+    showBirthDatePicker,
+    showConfirmPassword,
+    showCountryPicker,
+    showPassword,
+    styles,
+    theme,
+    toggleLegalConsent,
+  } = useRegisterScreenModel();
+
   return (
     <AuthShell
+      variant="registration"
       testID="screen.auth.register"
       footer={
         <Text variant="caption" style={styles.footerText}>
@@ -247,12 +308,16 @@ export function RegisterScreen(): React.JSX.Element {
           keyboardDismissMode="on-drag"
           keyboardShouldPersistTaps="always"
         >
+          <AuthBackButton onPress={() => router.back()} testID="auth.register.back" />
           <AuthCard title={COPY.registerTitle} subtitle={COPY.registerSubtitle}>
             {form.submitError ? (
               <Text variant="bodyMuted" style={styles.error}>
                 {form.submitError}
               </Text>
             ) : null}
+            <Text variant="label" style={styles.sectionLabel}>
+              {COPY.registerAccountSection}
+            </Text>
             <AuthTextField
               label={COPY.fieldEmail}
               placeholder={COPY.placeholderEmail}
@@ -284,6 +349,9 @@ export function RegisterScreen(): React.JSX.Element {
             />
             <Text variant="caption" style={styles.hint}>
               {COPY.registerUsernameHint}
+            </Text>
+            <Text variant="label" style={styles.sectionLabel}>
+              {COPY.registerPersonalSection}
             </Text>
             <AuthSelectField
               label={COPY.fieldBirthDate}
@@ -321,6 +389,9 @@ export function RegisterScreen(): React.JSX.Element {
               leftAccessory={<View style={styles.countryDot} />}
               rightAccessory={<ChevronDown size={18} color={theme.colors.textMuted} />}
             />
+            <Text variant="label" style={styles.sectionLabel}>
+              {COPY.registerSecuritySection}
+            </Text>
             <AuthTextField
               label={COPY.fieldPassword}
               placeholder={COPY.placeholderPassword}
@@ -348,6 +419,7 @@ export function RegisterScreen(): React.JSX.Element {
                 </Pressable>
               }
             />
+            <PasswordRequirements password={form.values.password} />
             <AuthTextField
               label={COPY.fieldConfirmPassword}
               placeholder={COPY.placeholderConfirmPassword}
@@ -375,18 +447,13 @@ export function RegisterScreen(): React.JSX.Element {
                 </Pressable>
               }
             />
+            <Text variant="label" style={styles.sectionLabel}>
+              {COPY.registerConsentSection}
+            </Text>
             <AuthLegalConsentField
               accepted={legalConsentAccepted}
               error={legalConsentError}
-              onToggle={() => {
-                setLegalConsentAccepted((current) => {
-                  const nextValue = !current;
-                  if (nextValue) {
-                    setLegalConsentError(null);
-                  }
-                  return nextValue;
-                });
-              }}
+              onToggle={toggleLegalConsent}
             />
             <AuthPrimaryButton
               label={COPY.registerCta}

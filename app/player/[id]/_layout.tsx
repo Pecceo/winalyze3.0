@@ -51,7 +51,7 @@ export default function PlayerDetailLayout() {
     [theme],
   );
 
-  const fetchPlayerData = async () => {
+  useEffect(() => {
     if (!supabase || !playerIdParam) {
       setPlayerData(null);
       setCompetitionOptions([]);
@@ -61,51 +61,61 @@ export default function PlayerDetailLayout() {
       return;
     }
 
-    try {
-      setLoading(true);
-      setError(null);
-      const playerIdNum = Number(playerIdParam);
-      if (!Number.isFinite(playerIdNum)) {
-        setError(
-          pd(
-            'layout.loadPlayerError',
-            'Si è verificato un errore durante il caricamento del giocatore',
-          ),
-        );
-        setCompetitionOptions([]);
-        setSelectedSeasonKey(null);
-        return;
-      }
-
-      const readModel = await getPlayerHeaderReadModel(playerIdNum, undefined, supabase);
-
-      if (!readModel) {
-        setError(
-          pd(
-            'layout.loadPlayerError',
-            'Si è verificato un errore durante il caricamento del giocatore',
-          ),
-        );
-        setCompetitionOptions([]);
-        setSelectedSeasonKey(null);
-        return;
-      }
-
-      setCompetitionOptions(readModel.competitionOptions);
-      setPlayerData(readModel.playerData);
-    } catch {
+    setLoading(true);
+    setError(null);
+    const playerIdNum = Number(playerIdParam);
+    if (!Number.isFinite(playerIdNum)) {
       setError(
-        pd('layout.loadDataError', 'Si è verificato un errore durante il caricamento dei dati'),
+        pd(
+          'layout.loadPlayerError',
+          'Si è verificato un errore durante il caricamento del giocatore',
+        ),
       );
       setCompetitionOptions([]);
       setSelectedSeasonKey(null);
-    } finally {
       setLoading(false);
+      return;
     }
-  };
 
-  useEffect(() => {
-    fetchPlayerData();
+    let active = true;
+    const abortController = new AbortController();
+
+    void getPlayerHeaderReadModel(playerIdNum, abortController.signal, supabase)
+      .then((readModel) => {
+        if (!active) return;
+        if (!readModel) {
+          setError(
+            pd(
+              'layout.loadPlayerError',
+              'Si è verificato un errore durante il caricamento del giocatore',
+            ),
+          );
+          setCompetitionOptions([]);
+          setSelectedSeasonKey(null);
+          return;
+        }
+
+        setCompetitionOptions(readModel.competitionOptions);
+        setPlayerData(readModel.playerData);
+      })
+      .catch(() => {
+        if (!active) return;
+        setError(
+          pd('layout.loadDataError', 'Si è verificato un errore durante il caricamento dei dati'),
+        );
+        setCompetitionOptions([]);
+        setSelectedSeasonKey(null);
+      })
+      .finally(() => {
+        if (active) {
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      active = false;
+      abortController.abort();
+    };
   }, [playerIdParam]);
 
   useEffect(() => {

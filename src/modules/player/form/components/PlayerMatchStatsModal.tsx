@@ -4,8 +4,9 @@
 
 import { BlurView } from 'expo-blur';
 import { X } from 'lucide-react-native';
-import React, { useMemo, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import React, { memo, useCallback, useMemo, useState } from 'react';
+import { ActivityIndicator, FlatList, Modal, Pressable, StyleSheet, View } from 'react-native';
+import type { ListRenderItemInfo, TextStyle, ViewStyle } from 'react-native';
 
 import { t } from '@/core/i18n';
 import { Text, useAppTheme } from '@/core/theme';
@@ -194,6 +195,98 @@ const GROUPS: Array<{ key: StatGroup; labelKey: string; fallback: string }> = [
   { key: 'discipline', labelKey: 'modal.tabs.discipline', fallback: 'Disciplina' },
 ];
 
+type StatGroupOption = (typeof GROUPS)[number];
+
+const StatGroupTab = memo(function StatGroupTab({
+  group,
+  onSelect,
+  selected,
+}: {
+  group: StatGroupOption;
+  onSelect: (group: StatGroup) => void;
+  selected: boolean;
+}) {
+  const theme = useAppTheme();
+  const styles = useMemo<
+    Record<'tab' | 'tabSelected', ViewStyle> & Record<'text' | 'textSelected', TextStyle>
+  >(
+    () => ({
+      tab: {
+        backgroundColor: theme.colors.surfaceAlt,
+        borderColor: theme.colors.border,
+        borderRadius: theme.radius.pill,
+        borderWidth: StyleSheet.hairlineWidth,
+        marginRight: theme.spacing.sm,
+        paddingHorizontal: theme.spacing.md,
+        paddingVertical: theme.spacing.xs,
+      },
+      tabSelected: {
+        backgroundColor: theme.colors.accentSoft,
+        borderColor: theme.colors.accent,
+      },
+      text: {
+        color: theme.colors.textSecondary,
+        fontFamily: theme.fonts.semibold,
+        fontSize: theme.fontSizes.xs,
+      },
+      textSelected: { color: theme.colors.textPrimary },
+    }),
+    [theme],
+  );
+  const handlePress = useCallback(() => onSelect(group.key), [group.key, onSelect]);
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+      accessibilityLabel={pf(group.labelKey, group.fallback)}
+      onPress={handlePress}
+      style={[styles.tab, selected ? styles.tabSelected : null]}
+      testID={`player-match-stats-tab-${group.key}`}
+    >
+      <Text style={[styles.text, selected ? styles.textSelected : null]}>
+        {pf(group.labelKey, group.fallback).toUpperCase()}
+      </Text>
+    </Pressable>
+  );
+});
+
+const StatEntryRow = memo(function StatEntryRow({ entry }: { entry: StatEntry }) {
+  const theme = useAppTheme();
+  const styles = useMemo<Record<'row', ViewStyle> & Record<'label' | 'value', TextStyle>>(
+    () => ({
+      label: { color: theme.colors.textSecondary, flex: 1, fontSize: theme.fontSizes.sm },
+      row: {
+        alignItems: 'center',
+        backgroundColor: theme.colors.transparent,
+        borderRadius: theme.radius.md,
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        marginBottom: theme.spacing.sm,
+        paddingHorizontal: theme.spacing.md,
+        paddingVertical: theme.spacing.sm,
+      },
+      value: {
+        color: theme.colors.textPrimary,
+        fontSize: theme.fontSizes.sm,
+        fontWeight: '600',
+      },
+    }),
+    [theme],
+  );
+  const [key, value] = entry;
+
+  return (
+    <View style={styles.row}>
+      <Text style={styles.label}>{getStatLabel(key)}</Text>
+      <Text style={styles.value}>{formatStatValue(key, value)}</Text>
+    </View>
+  );
+});
+
+const statGroupKey = (group: StatGroupOption) => group.key;
+const statEntryKey = (entry: StatEntry) => entry[0];
+
 const STAT_GROUP_BY_KEY: Partial<Record<string, Exclude<StatGroup, 'summary'>>> = {
   assists: 'attack',
   big_chances_created: 'attack',
@@ -328,6 +421,17 @@ export function PlayerMatchStatsModal({
     () => filterEntriesByGroup(entries, activeGroup),
     [activeGroup, entries],
   );
+  const handleSelectGroup = useCallback((group: StatGroup) => setActiveGroup(group), []);
+  const renderStatGroup = useCallback(
+    ({ item }: ListRenderItemInfo<StatGroupOption>) => (
+      <StatGroupTab group={item} onSelect={handleSelectGroup} selected={activeGroup === item.key} />
+    ),
+    [activeGroup, handleSelectGroup],
+  );
+  const renderStatEntry = useCallback(
+    ({ item }: ListRenderItemInfo<StatEntry>) => <StatEntryRow entry={item} />,
+    [],
+  );
   const scoreLabel = getScoreLabel(match);
   const appearanceLabel = getAppearanceLabel(match);
 
@@ -423,48 +527,11 @@ export function PlayerMatchStatsModal({
           backgroundColor: theme.colors.black,
           opacity: 0.45,
         },
-        row: {
-          alignItems: 'center',
-          backgroundColor: theme.colors.transparent,
-          borderRadius: theme.radius.md,
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          marginBottom: theme.spacing.sm,
-          paddingHorizontal: theme.spacing.md,
-          paddingVertical: theme.spacing.sm,
-        },
-        rowKey: { color: theme.colors.textSecondary, flex: 1, fontSize: theme.fontSizes.sm },
-        rowValue: {
-          color: theme.colors.textPrimary,
-          fontSize: theme.fontSizes.sm,
-          fontWeight: '600',
-        },
         score: {
           color: theme.colors.textPrimary,
           fontFamily: theme.fonts.semibold,
           fontSize: theme.fontSizes.md,
           marginHorizontal: theme.spacing.sm,
-        },
-        tab: {
-          backgroundColor: theme.colors.surfaceAlt,
-          borderColor: theme.colors.border,
-          borderRadius: theme.radius.pill,
-          borderWidth: StyleSheet.hairlineWidth,
-          marginRight: theme.spacing.sm,
-          paddingHorizontal: theme.spacing.md,
-          paddingVertical: theme.spacing.xs,
-        },
-        tabSelected: {
-          backgroundColor: theme.colors.accentSoft,
-          borderColor: theme.colors.accent,
-        },
-        tabText: {
-          color: theme.colors.textSecondary,
-          fontFamily: theme.fonts.semibold,
-          fontSize: theme.fontSizes.xs,
-        },
-        tabTextSelected: {
-          color: theme.colors.textPrimary,
         },
         tabs: {
           marginBottom: theme.spacing.md,
@@ -478,6 +545,101 @@ export function PlayerMatchStatsModal({
 
   const home = match?.home_team;
   const away = match?.away_team;
+  const metaLine = [
+    data?.rating !== null && data?.rating !== undefined
+      ? `${pf('modal.stats.rating', 'Valutazione')} ${formatStatValue('rating', data.rating)}`
+      : null,
+    data?.minutes_played !== null && data?.minutes_played !== undefined
+      ? `${formatStatValue('minutes_played', data.minutes_played)} ${pf(
+          'modal.minuteShort',
+          'min',
+        )}`
+      : null,
+    appearanceLabel,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
+  function renderTeam(team: TPlayerFormMatch['home_team'] | undefined) {
+    return (
+      <View style={styles.teamBlock}>
+        {team?.logo ? (
+          <Image source={{ uri: team.logo }} style={styles.logo} contentFit="contain" />
+        ) : (
+          <View style={styles.logoFallback}>
+            <Text style={styles.logoFallbackText}>
+              {(team?.name ?? '-').slice(0, 1).toUpperCase()}
+            </Text>
+          </View>
+        )}
+        <Text numberOfLines={1} style={styles.headerName}>
+          {team?.name ?? pf('unknownTeam', 'Sconosciuto')}
+        </Text>
+      </View>
+    );
+  }
+
+  function renderStatsContent() {
+    if (loading) {
+      return (
+        <View style={styles.centered}>
+          <ActivityIndicator color={theme.colors.accent} />
+          <Text style={styles.emptyText}>{pf('modal.loading', 'Caricamento statistiche...')}</Text>
+        </View>
+      );
+    }
+
+    if (error) {
+      return (
+        <View style={styles.centered}>
+          <Text style={styles.emptyText}>{pf('modal.error', 'Si è verificato un errore')}</Text>
+          {onRetry ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={pf('actions.retry', 'Riprova')}
+              onPress={onRetry}
+              style={styles.errorButton}
+              testID="player-match-stats-retry"
+            >
+              <Text style={styles.errorButtonText}>{pf('actions.retry', 'Riprova')}</Text>
+            </Pressable>
+          ) : null}
+        </View>
+      );
+    }
+
+    if (entries.length === 0) {
+      return (
+        <Text style={styles.emptyText}>{pf('modal.empty', 'Nessuna statistica disponibile')}</Text>
+      );
+    }
+
+    return (
+      <>
+        <FlatList
+          data={GROUPS}
+          horizontal
+          keyExtractor={statGroupKey}
+          renderItem={renderStatGroup}
+          showsHorizontalScrollIndicator={false}
+          style={styles.tabs}
+          testID="player-match-stats-tabs"
+        />
+        {visibleEntries.length > 0 ? (
+          <FlatList
+            data={visibleEntries}
+            keyExtractor={statEntryKey}
+            renderItem={renderStatEntry}
+            showsVerticalScrollIndicator={false}
+          />
+        ) : (
+          <Text style={styles.emptyText}>
+            {pf('modal.emptyGroup', 'Nessuna statistica in questa sezione')}
+          </Text>
+        )}
+      </>
+    );
+  }
 
   return (
     <Modal visible={open} transparent animationType="fade" onRequestClose={onClose}>
@@ -502,123 +664,12 @@ export function PlayerMatchStatsModal({
           </Pressable>
           <View style={styles.card}>
             <View style={styles.header}>
-              <View style={styles.teamBlock}>
-                {home?.logo ? (
-                  <Image source={{ uri: home.logo }} style={styles.logo} contentFit="contain" />
-                ) : (
-                  <View style={styles.logoFallback}>
-                    <Text style={styles.logoFallbackText}>
-                      {(home?.name ?? '-').slice(0, 1).toUpperCase()}
-                    </Text>
-                  </View>
-                )}
-                <Text numberOfLines={1} style={styles.headerName}>
-                  {home?.name ?? pf('unknownTeam', 'Sconosciuto')}
-                </Text>
-              </View>
+              {renderTeam(home)}
               <Text style={styles.score}>{scoreLabel}</Text>
-              <View style={styles.teamBlock}>
-                {away?.logo ? (
-                  <Image source={{ uri: away.logo }} style={styles.logo} contentFit="contain" />
-                ) : (
-                  <View style={styles.logoFallback}>
-                    <Text style={styles.logoFallbackText}>
-                      {(away?.name ?? '-').slice(0, 1).toUpperCase()}
-                    </Text>
-                  </View>
-                )}
-                <Text numberOfLines={1} style={styles.headerName}>
-                  {away?.name ?? pf('unknownTeam', 'Sconosciuto')}
-                </Text>
-              </View>
+              {renderTeam(away)}
             </View>
-            <Text style={styles.metaLine}>
-              {[
-                data?.rating !== null && data?.rating !== undefined
-                  ? `${pf('modal.stats.rating', 'Valutazione')} ${formatStatValue('rating', data.rating)}`
-                  : null,
-                data?.minutes_played !== null && data?.minutes_played !== undefined
-                  ? `${formatStatValue('minutes_played', data.minutes_played)} ${pf(
-                      'modal.minuteShort',
-                      'min',
-                    )}`
-                  : null,
-                appearanceLabel,
-              ]
-                .filter(Boolean)
-                .join(' · ')}
-            </Text>
-            {loading ? (
-              <View style={styles.centered}>
-                <ActivityIndicator color={theme.colors.accent} />
-                <Text style={styles.emptyText}>
-                  {pf('modal.loading', 'Caricamento statistiche...')}
-                </Text>
-              </View>
-            ) : error ? (
-              <View style={styles.centered}>
-                <Text style={styles.emptyText}>
-                  {pf('modal.error', 'Si è verificato un errore')}
-                </Text>
-                {onRetry ? (
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={pf('actions.retry', 'Riprova')}
-                    onPress={onRetry}
-                    style={styles.errorButton}
-                    testID="player-match-stats-retry"
-                  >
-                    <Text style={styles.errorButtonText}>{pf('actions.retry', 'Riprova')}</Text>
-                  </Pressable>
-                ) : null}
-              </View>
-            ) : entries.length > 0 ? (
-              <>
-                <ScrollView
-                  horizontal
-                  showsHorizontalScrollIndicator={false}
-                  style={styles.tabs}
-                  testID="player-match-stats-tabs"
-                >
-                  {GROUPS.map((group) => {
-                    const selected = activeGroup === group.key;
-                    return (
-                      <Pressable
-                        key={group.key}
-                        accessibilityRole="button"
-                        accessibilityState={{ selected }}
-                        accessibilityLabel={pf(group.labelKey, group.fallback)}
-                        onPress={() => setActiveGroup(group.key)}
-                        style={[styles.tab, selected ? styles.tabSelected : null]}
-                        testID={`player-match-stats-tab-${group.key}`}
-                      >
-                        <Text style={[styles.tabText, selected ? styles.tabTextSelected : null]}>
-                          {pf(group.labelKey, group.fallback).toUpperCase()}
-                        </Text>
-                      </Pressable>
-                    );
-                  })}
-                </ScrollView>
-                {visibleEntries.length > 0 ? (
-                  <ScrollView showsVerticalScrollIndicator={false}>
-                    {visibleEntries.map(([key, value]) => (
-                      <View key={key} style={styles.row}>
-                        <Text style={styles.rowKey}>{getStatLabel(key)}</Text>
-                        <Text style={styles.rowValue}>{formatStatValue(key, value)}</Text>
-                      </View>
-                    ))}
-                  </ScrollView>
-                ) : (
-                  <Text style={styles.emptyText}>
-                    {pf('modal.emptyGroup', 'Nessuna statistica in questa sezione')}
-                  </Text>
-                )}
-              </>
-            ) : (
-              <Text style={styles.emptyText}>
-                {pf('modal.empty', 'Nessuna statistica disponibile')}
-              </Text>
-            )}
+            <Text style={styles.metaLine}>{metaLine}</Text>
+            {renderStatsContent()}
           </View>
         </View>
       </View>

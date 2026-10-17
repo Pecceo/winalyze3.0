@@ -56,8 +56,16 @@ export function MarketFamilyPickerModal({
 }: MarketFamilyPickerModalProps): React.JSX.Element {
   const theme = useAppTheme();
   const isCompact = presentation === 'compact';
-  const translateY = useRef(new Animated.Value(-80)).current;
-  const opacity = useRef(new Animated.Value(0)).current;
+  const translateYRef = useRef<Animated.Value | null>(null);
+  const opacityRef = useRef<Animated.Value | null>(null);
+  if (translateYRef.current === null) {
+    translateYRef.current = new Animated.Value(-80);
+  }
+  if (opacityRef.current === null) {
+    opacityRef.current = new Animated.Value(0);
+  }
+  const translateY = translateYRef.current;
+  const opacity = opacityRef.current;
 
   useEffect(() => {
     if (!visible) {

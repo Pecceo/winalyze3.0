@@ -28,7 +28,14 @@ export function LoadingState({
   rows?: number;
   variant?: LoadingStateVariant;
 }) {
-  const items = useMemo(() => Array.from({ length: rows }), [rows]);
+  const items = useMemo(
+    () =>
+      Array.from({ length: rows }, (_, index) => ({
+        key: `skeleton-row-${index + 1}`,
+        testID: `loading-row-${index}`,
+      })),
+    [rows],
+  );
   const theme = useAppTheme();
   const styles = useMemo<{ container: ViewStyle; heatmapWrap: ViewStyle; row: ViewStyle }>(
     () => ({
@@ -89,8 +96,8 @@ export function LoadingState({
 
   return (
     <View style={styles.container} testID="player-statistics-loading">
-      {items.map((_, i) => (
-        <ShimmerRow key={`sk-${i}`} style={styles.row} testID={`loading-row-${i}`} />
+      {items.map((item) => (
+        <ShimmerRow key={item.key} style={styles.row} testID={item.testID} />
       ))}
     </View>
   );

@@ -3,15 +3,7 @@
 // Responsabilità: Gestire sessione, profilo e API auth per l'app.
 
 import type { Session, User as SupabaseUser } from '@supabase/supabase-js';
-import React, {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
 import { setAnalyticsSession } from '@/core/analytics/context';
 import { getAuthRedirectUrl } from '@/core/auth/links';
@@ -30,6 +22,7 @@ import {
   setBiometricPrompted as persistBiometricPrompted,
 } from './biometrics';
 import { purgeAuthStorageKeys } from './storage';
+import { SupabaseAuthContext } from './SupabaseAuthContext';
 
 type User = {
   id?: string;
@@ -90,7 +83,16 @@ type DeleteAccountResult = {
   confirmationEmailBlocked: string | null;
 };
 
-type AuthContextValue = {
+const PROFILE_LOADING_IDLE = false;
+
+type DeleteAccountResponsePayload = {
+  error?: string;
+  deletedUserId?: string;
+  confirmationEmailSent?: boolean;
+  confirmationEmailBlocked?: string | null;
+};
+
+export type AuthContextValue = {
   user: User;
   profile: Profile;
   session: Session | null;
@@ -106,6 +108,7 @@ type AuthContextValue = {
     meta: ProfileMeta,
     redirectTo?: string,
   ) => Promise<{ session: boolean }>;
+  resendSignupConfirmation: (email: string, redirectTo?: string) => Promise<void>;
   resetPassword: (email: string, redirectTo?: string) => Promise<void>;
   signOut: () => Promise<void>;
   enableBiometric: (options?: BiometricPromptOptions) => Promise<void>;
@@ -130,6 +133,7 @@ const defaultValue: AuthContextValue = {
   biometricPrompted: false,
   signIn: async () => {},
   signUp: async () => ({ session: false }),
+  resendSignupConfirmation: async () => {},
   resetPassword: async () => {},
   signOut: async () => {},
   enableBiometric: async () => {},
@@ -149,8 +153,6 @@ const defaultValue: AuthContextValue = {
 
 const AUTH_BOOTSTRAP_TIMEOUT_MS = 5000;
 const AUTH_BOOTSTRAP_TIMEOUT_MESSAGE = 'auth:bootstrap_timeout';
-
-export const SupabaseAuthContext = createContext<AuthContextValue>(defaultValue);
 
 type ProfileRow = {
   username: string | null;
@@ -226,6 +228,18 @@ function describeAsyncError(error: unknown) {
   return error instanceof Error ? { message: error.message, name: error.name } : { error };
 }
 
+async function parseDeleteAccountResponse(response: Response) {
+  return withBestEffortFallback(
+    async () => (await response.json()) as DeleteAccountResponsePayload,
+    {
+      fallback: null as DeleteAccountResponsePayload | null,
+      onFailure: (error) => {
+        logger.warn('auth.delete_account.response_parse_failed', describeAsyncError(error));
+      },
+    },
+  );
+}
+
 function withTimeout<T>(task: Promise<T>, timeoutMs: number, timeoutMessage: string): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | null = null;
   task.catch(() => undefined);
@@ -243,7 +257,7 @@ function withTimeout<T>(task: Promise<T>, timeoutMs: number, timeoutMessage: str
   });
 }
 
-export function SupabaseAuthProvider({ children }: { children: React.ReactNode }) {
+function useSupabaseAuthValue(): AuthContextValue {
   const supabase = useMemo(() => getSupabaseClient(), []);
   const [authUser, setAuthUser] = useState<SupabaseUser | null>(null);
   const [profileRow, setProfileRow] = useState<ProfileRow | null>(null);
@@ -330,7 +344,7 @@ export function SupabaseAuthProvider({ children }: { children: React.ReactNode }
       }
     } finally {
       if (mountedRef.current) {
-        setProfileLoading(false);
+        setProfileLoading(PROFILE_LOADING_IDLE);
       }
     }
   }, []);
@@ -617,6 +631,17 @@ export function SupabaseAuthProvider({ children }: { children: React.ReactNode }
         setBiometricUnlocked(true);
         return { session: !!data.session };
       },
+      resendSignupConfirmation: async (email: string, redirectTo?: string) => {
+        if (!supabase) {
+          throw new Error('Supabase non configurato');
+        }
+        const { error } = await supabase.auth.resend({
+          type: 'signup',
+          email: email.trim().toLowerCase(),
+          options: { emailRedirectTo: redirectTo },
+        });
+        if (error) throw error;
+      },
       resetPassword: async (email: string, redirectTo?: string) => {
         if (!supabase) {
           throw new Error('Supabase non configurato');
@@ -731,37 +756,12 @@ export function SupabaseAuthProvider({ children }: { children: React.ReactNode }
           },
         );
 
-        const payload = await withBestEffortFallback(
-          async () =>
-            (await response.json()) as {
-              error?: string;
-              deletedUserId?: string;
-              confirmationEmailSent?: boolean;
-              confirmationEmailBlocked?: string | null;
-            },
-          {
-            fallback: null as {
-              error?: string;
-              deletedUserId?: string;
-              confirmationEmailSent?: boolean;
-              confirmationEmailBlocked?: string | null;
-            } | null,
-            onFailure: (error) => {
-              logger.warn('auth.delete_account.response_parse_failed', describeAsyncError(error));
-            },
-          },
-        );
-
-        const parsedPayload = payload as {
-          error?: string;
-          deletedUserId?: string;
-          confirmationEmailSent?: boolean;
-          confirmationEmailBlocked?: string | null;
-        } | null;
-
         if (!response.ok) {
-          throw new Error(parsedPayload?.error ?? 'Impossibile eliminare l’account');
+          const errorPayload = await parseDeleteAccountResponse(response);
+          throw new Error(errorPayload?.error ?? 'Impossibile eliminare l’account');
         }
+
+        const parsedPayload = await parseDeleteAccountResponse(response);
 
         try {
           const { error } = await supabase.auth.signOut({ scope: 'local' });
@@ -831,9 +831,14 @@ export function SupabaseAuthProvider({ children }: { children: React.ReactNode }
     ],
   );
 
+  return value;
+}
+
+export function SupabaseAuthProvider({ children }: { children: React.ReactNode }) {
+  const value = useSupabaseAuthValue();
   return <SupabaseAuthContext.Provider value={value}>{children}</SupabaseAuthContext.Provider>;
 }
 
 export function useSupabaseAuth() {
-  return useContext(SupabaseAuthContext);
+  return useContext(SupabaseAuthContext) ?? defaultValue;
 }

@@ -90,8 +90,8 @@ export function SubstitutionRow({
     const extra = items.length - visible.length;
     return (
       <View style={styles.iconRow}>
-        {visible.map((item, index) => (
-          <EventIcon key={`event-${item.typeId}-${index}`} typeId={item.typeId} size="medium" />
+        {visible.map((item) => (
+          <EventIcon key={item.key} typeId={item.typeId} size="medium" />
         ))}
         {extra > 0 ? <Text style={styles.overflowCount}>+{extra}</Text> : null}
       </View>

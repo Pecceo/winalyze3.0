@@ -31,6 +31,38 @@ function formatTime(date: string) {
   return new Date(date).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
 }
 
+function resolveMatchItemPresentation(
+  match: TeamMatch,
+  teamId: string,
+  theme: ReturnType<typeof useAppTheme>,
+) {
+  const result = getMatchResult(match, teamId);
+  const isHome = match.home_team_id === Number(teamId);
+  const palette: ResultPalette = {
+    win: theme.colors.success,
+    draw: theme.colors.textMuted,
+    loss: theme.colors.danger,
+  };
+  const accentColor = result ? getResultColor(result, palette) : theme.colors.transparent;
+  let scoreColor = theme.colors.textSecondary;
+  if (result === 'W') scoreColor = theme.colors.success;
+  else if (result === 'L') scoreColor = theme.colors.danger;
+  else if (match.status === 'FT') scoreColor = theme.colors.textPrimary;
+
+  let scoreLabel = tm('status.scheduledShort', 'VS');
+  if (match.status === 'FT') scoreLabel = `${match.score_home ?? '-'} - ${match.score_away ?? '-'}`;
+  else if (match.status === 'LIVE') scoreLabel = tm('status.liveShort', 'LIVE');
+
+  return {
+    accentColor,
+    opponent: isHome ? match.away_team : match.home_team,
+    result,
+    scoreColor,
+    scoreLabel,
+    venueIcon: isHome ? HOME_ICON_WHITE : AWAY_ICON_WHITE,
+  };
+}
+
 export function MatchItem({
   match,
   teamId,
@@ -44,31 +76,8 @@ export function MatchItem({
 }) {
   const router = useRouter();
   const theme = useAppTheme();
-  const result = getMatchResult(match, teamId);
-  const isHome = match.home_team_id === Number(teamId);
-  const opponent = isHome ? match.away_team : match.home_team;
-  const venueIcon = isHome ? HOME_ICON_WHITE : AWAY_ICON_WHITE;
-  const palette: ResultPalette = {
-    win: theme.colors.success,
-    draw: theme.colors.textMuted,
-    loss: theme.colors.danger,
-  };
-  const accentColor = result ? getResultColor(result, palette) : theme.colors.transparent;
-  const scoreColor =
-    result === 'W'
-      ? theme.colors.success
-      : result === 'L'
-        ? theme.colors.danger
-        : match.status === 'FT'
-          ? theme.colors.textPrimary
-          : theme.colors.textSecondary;
-
-  const scoreLabel =
-    match.status === 'FT'
-      ? `${match.score_home ?? '-'} - ${match.score_away ?? '-'}`
-      : match.status === 'LIVE'
-        ? tm('status.liveShort', 'LIVE')
-        : tm('status.scheduledShort', 'VS');
+  const { accentColor, opponent, result, scoreColor, scoreLabel, venueIcon } =
+    resolveMatchItemPresentation(match, teamId, theme);
 
   const styles = StyleSheet.create({
     card: {

@@ -60,6 +60,7 @@ export const SubEventRow = z.object({
 });
 
 export const GoalEventRow = z.object({
+  id: z.number().or(z.string()).nullable().optional(),
   player_id: z.number().or(z.string()).nullable().optional(),
   related_player_id: z.number().or(z.string()).nullable().optional(),
   minute: z.union([z.string(), z.number()]).nullable().optional(),
@@ -67,6 +68,7 @@ export const GoalEventRow = z.object({
 });
 
 export const CardEventRow = z.object({
+  id: z.number().or(z.string()).nullable().optional(),
   player_id: z.number().or(z.string()).nullable().optional(),
   minute: z.union([z.string(), z.number()]).nullable().optional(),
   type: z.number().or(z.string()).nullable().optional(),

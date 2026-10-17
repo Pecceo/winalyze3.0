@@ -7,6 +7,7 @@
 import { router } from 'expo-router';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import type { ImageStyle, StyleProp, TextStyle, ViewStyle } from 'react-native';
 import { Surface, TouchableRipple } from 'react-native-paper';
 
 // Import helper/utilità
@@ -30,6 +31,120 @@ const ROLE_SINGULAR_FALLBACK: Record<string, string> = {
   attacker: 'Attaccante',
 };
 
+function getRosterCardMeta(player: Player | Coach, theme: ReturnType<typeof useAppTheme>) {
+  const jerseyLabel = 'jersey' in player ? player.jersey : null;
+  const playerRole = 'role' in player ? player.role : null;
+  const rolePalette: RoleAccentPalette = {
+    GK: theme.colors.warning,
+    DEF: theme.colors.info,
+    MID: theme.colors.success,
+    ATT: theme.colors.danger,
+  };
+  const roleI18nKey = getRoleI18nKey(playerRole);
+  const roleLabel = roleI18nKey
+    ? tr(`roleSingular.${roleI18nKey}`, ROLE_SINGULAR_FALLBACK[roleI18nKey] ?? '')
+    : null;
+  const detailedRoleLabel =
+    'detailed_position' in player && player.detailed_position?.name
+      ? translateDetailedPosition(player.detailed_position.name)
+      : null;
+
+  return {
+    accentColor: getRoleAccent(playerRole, rolePalette) ?? theme.colors.borderStrong,
+    accessibilityLabel: [player.display_name, jerseyLabel]
+      .filter((value) => value !== null && value !== undefined && value !== '')
+      .join(' '),
+    countryName: translateCountryName(player.country?.name ?? ''),
+    displayedRoleLabel: detailedRoleLabel || roleLabel,
+    hasCountry: Boolean(player.country?.name),
+    hasJersey: jerseyLabel !== null && jerseyLabel !== undefined,
+    isCoach: !('jersey' in player),
+    jerseyLabel,
+  };
+}
+
+function navigateToPlayer(player: Player | Coach) {
+  if (!player.id) {
+    track('Team.Roster.Navigate.Player.Unavailable', { reason: 'missing-id' });
+    return;
+  }
+  track('Team.Roster.Navigate.Player', { playerId: player.id });
+  router.push(`/player/${player.id}`);
+}
+
+function RosterCardInteraction({
+  accessibilityLabel,
+  children,
+  isCoach,
+  isPressable,
+  onPress,
+  playerId,
+  touchStyle,
+}: {
+  accessibilityLabel: string;
+  children: React.ReactNode;
+  isCoach: boolean;
+  isPressable: boolean;
+  onPress: () => void;
+  playerId: Player['id'] | Coach['id'];
+  touchStyle: StyleProp<ViewStyle>;
+}): React.JSX.Element {
+  const testID = isCoach ? 'team.roster.coach' : `team.roster.player.${playerId}`;
+  if (isPressable) {
+    return (
+      <TouchableRipple
+        accessibilityRole="button"
+        accessibilityHint={tr('hint.openProfile', 'Apri il profilo del giocatore')}
+        accessibilityLabel={accessibilityLabel}
+        onPress={onPress}
+        style={touchStyle}
+        testID={testID}
+      >
+        {children}
+      </TouchableRipple>
+    );
+  }
+  return (
+    <View accessibilityLabel={accessibilityLabel} testID={testID}>
+      {children}
+    </View>
+  );
+}
+
+function RosterAvatar({
+  player,
+  styles,
+}: {
+  player: Player | Coach;
+  styles: {
+    avatar: StyleProp<ViewStyle>;
+    avatarImage: StyleProp<ImageStyle>;
+    avatarWrap: StyleProp<ViewStyle>;
+    captainBadge: StyleProp<ViewStyle>;
+    captainText: StyleProp<TextStyle>;
+  };
+}): React.JSX.Element {
+  return (
+    <View style={styles.avatarWrap}>
+      <View style={styles.avatar}>
+        {player.image_path ? (
+          <Image
+            source={{ uri: player.image_path }}
+            style={styles.avatarImage}
+            contentFit="cover"
+            cachePolicy="memory-disk"
+          />
+        ) : null}
+      </View>
+      {'captain' in player && player.captain ? (
+        <View style={styles.captainBadge}>
+          <Text style={styles.captainText}>{tr('captain.short', 'C')}</Text>
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
 // Nome e ruolo: RosterCard — card presentazionale per giocatore o allenatore.
 // Quando viene usata: nelle liste del roster.
 // Note tecniche: usa router per navigare; traccia evento analytics.
@@ -40,32 +155,16 @@ export function RosterCard({ player, pressable = true }: RosterCardProps) {
   const avatarInnerSize = avatarSize - ringPadding * 2;
   const flagSize = theme.spacing.md + theme.spacing.xs;
   const isPressable = pressable === true;
-  const jerseyLabel = 'jersey' in player ? player.jersey : null;
-  const hasJersey = jerseyLabel !== null && jerseyLabel !== undefined;
-  const isCoach = !('jersey' in player);
-  const accessibilityLabel = [player.display_name, jerseyLabel]
-    .filter((value) => value !== null && value !== undefined && value !== '')
-    .join(' ');
-
-  const rolePalette: RoleAccentPalette = {
-    GK: theme.colors.warning,
-    DEF: theme.colors.info,
-    MID: theme.colors.success,
-    ATT: theme.colors.danger,
-  };
-  const playerRole = 'role' in player ? player.role : null;
-  const accentColor = getRoleAccent(playerRole, rolePalette) ?? theme.colors.borderStrong;
-  const roleI18nKey = getRoleI18nKey(playerRole);
-  const roleLabel = roleI18nKey
-    ? tr(`roleSingular.${roleI18nKey}`, ROLE_SINGULAR_FALLBACK[roleI18nKey] ?? '')
-    : null;
-  const detailedRoleLabel =
-    'detailed_position' in player && player.detailed_position?.name
-      ? translateDetailedPosition(player.detailed_position.name)
-      : null;
-  const displayedRoleLabel = detailedRoleLabel || roleLabel;
-  const countryName = translateCountryName(player.country?.name ?? '');
-  const hasCountry = Boolean(player.country?.name);
+  const {
+    accentColor,
+    accessibilityLabel,
+    countryName,
+    displayedRoleLabel,
+    hasCountry,
+    hasJersey,
+    isCoach,
+    jerseyLabel,
+  } = getRosterCardMeta(player, theme);
 
   const styles = StyleSheet.create({
     avatar: {
@@ -176,36 +275,9 @@ export function RosterCard({ player, pressable = true }: RosterCardProps) {
     touch: { borderRadius: theme.radius.md },
   });
 
-  // Handlers
-  function onPress() {
-    if (!isPressable) return;
-    if (!player.id) {
-      track('Team.Roster.Navigate.Player.Unavailable', { reason: 'missing-id' });
-      return;
-    }
-    track('Team.Roster.Navigate.Player', { playerId: player.id });
-    router.push(`/player/${player.id}`);
-  }
+  const onPress = () => navigateToPlayer(player);
 
-  const avatar = (
-    <View style={styles.avatarWrap}>
-      <View style={styles.avatar}>
-        {player.image_path ? (
-          <Image
-            source={{ uri: player.image_path }}
-            style={styles.avatarImage}
-            contentFit="cover"
-            cachePolicy="memory-disk"
-          />
-        ) : null}
-      </View>
-      {'captain' in player && player.captain ? (
-        <View style={styles.captainBadge}>
-          <Text style={styles.captainText}>{tr('captain.short', 'C')}</Text>
-        </View>
-      ) : null}
-    </View>
-  );
+  const avatar = <RosterAvatar player={player} styles={styles} />;
 
   const countryNode = hasCountry ? (
     <>
@@ -254,30 +326,21 @@ export function RosterCard({ player, pressable = true }: RosterCardProps) {
 
   const content = isCoach ? coachContent : playerContent;
 
-  const inner = isPressable ? (
-    <TouchableRipple
-      accessibilityRole="button"
-      accessibilityHint={tr('hint.openProfile', 'Apri il profilo del giocatore')}
-      accessibilityLabel={accessibilityLabel}
-      onPress={onPress}
-      style={styles.touch}
-      testID={isCoach ? 'team.roster.coach' : `team.roster.player.${player.id}`}
-    >
-      {content}
-    </TouchableRipple>
-  ) : (
-    <View
-      accessibilityLabel={accessibilityLabel}
-      testID={isCoach ? 'team.roster.coach' : `team.roster.player.${player.id}`}
-    >
-      {content}
-    </View>
-  );
-
   // Render JSX
   return (
     <Surface style={styles.card} elevation={0}>
-      <View style={styles.cardInner}>{inner}</View>
+      <View style={styles.cardInner}>
+        <RosterCardInteraction
+          accessibilityLabel={accessibilityLabel}
+          isCoach={isCoach}
+          isPressable={isPressable}
+          onPress={onPress}
+          playerId={player.id}
+          touchStyle={styles.touch}
+        >
+          {content}
+        </RosterCardInteraction>
+      </View>
     </Surface>
   );
 }

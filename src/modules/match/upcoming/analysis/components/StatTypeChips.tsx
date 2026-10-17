@@ -3,8 +3,9 @@
 // Responsabilità: Selezione del tipo di statistica con stile attivo.
 // Utilizzo: Toolbar del filtro nella PreMatch Analysis.
 
-import React, { useMemo } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import React, { memo, useCallback, useMemo } from 'react';
+import { FlatList, Pressable, View } from 'react-native';
+import type { ImageStyle, ListRenderItemInfo } from 'react-native';
 
 import { Text, useAppTheme } from '@/core/theme';
 import {
@@ -24,6 +25,64 @@ import { Image } from '@/shared/components/SafeImage';
 import { ta } from '../i18n/register';
 import type { StatType } from '../types';
 
+const ICON_MAP: Record<StatType, number> = {
+  'Tiri Totali': COMPARE_TOTAL_SHOTS_ICON,
+  'Tiri In Porta': COMPARE_SHOTS_ON_TARGET_ICON,
+  Falli: COMPARE_FOULS_ICON,
+  Contrasti: COMPARE_TACKLES_ICON,
+  Fuorigioco: COMPARE_OFFSIDES_ICON,
+  "Calci d'Angolo": COMPARE_CORNERS_ICON,
+  'Cartellini Gialli': COMPARE_YELLOW_CARDS_ICON,
+  'Cartellini Rossi': COMPARE_RED_CARDS_ICON,
+  Parate: COMPARE_SAVES_ICON,
+  'Possesso Palla': COMPARE_BALL_POSSESSION_ICON,
+};
+
+type Styles = ReturnType<typeof createStyles>;
+
+const StatTypeChip = memo(function StatTypeChip({
+  imageStyle,
+  label,
+  onChange,
+  option,
+  selected,
+  styles,
+}: {
+  imageStyle: ImageStyle;
+  label: string;
+  onChange: (value: StatType) => void;
+  option: StatType;
+  selected: boolean;
+  styles: Styles;
+}) {
+  const handlePress = useCallback(() => onChange(option), [onChange, option]);
+
+  return (
+    <Pressable
+      onPress={handlePress}
+      accessibilityRole="button"
+      accessibilityLabel={`${ta('uiTitles.stats', 'Statistiche')}: ${label}`}
+      accessibilityState={{ selected }}
+      testID={`stat-type-${option}`}
+      style={({ pressed }) => [
+        styles.storyButton,
+        selected && styles.storyButtonActive,
+        pressed && styles.storyButtonPressed,
+      ]}
+    >
+      <View style={styles.storyInner}>
+        <Image
+          source={ICON_MAP[option]}
+          contentFit="contain"
+          cachePolicy="memory-disk"
+          transition={0}
+          style={imageStyle}
+        />
+      </View>
+    </Pressable>
+  );
+});
+
 export function StatTypeChips({
   value,
   options,
@@ -37,19 +96,10 @@ export function StatTypeChips({
   const styles = useMemo(() => createStyles(theme), [theme]);
   const storySize = Math.round(theme.spacing['6xl']);
   const storyImageSize = Math.round(storySize * 0.9);
-  const storyImageStyle = { height: storyImageSize, width: storyImageSize } as const;
-  const iconMap: Record<StatType, number> = {
-    'Tiri Totali': COMPARE_TOTAL_SHOTS_ICON,
-    'Tiri In Porta': COMPARE_SHOTS_ON_TARGET_ICON,
-    Falli: COMPARE_FOULS_ICON,
-    Contrasti: COMPARE_TACKLES_ICON,
-    Fuorigioco: COMPARE_OFFSIDES_ICON,
-    "Calci d'Angolo": COMPARE_CORNERS_ICON,
-    'Cartellini Gialli': COMPARE_YELLOW_CARDS_ICON,
-    'Cartellini Rossi': COMPARE_RED_CARDS_ICON,
-    Parate: COMPARE_SAVES_ICON,
-    'Possesso Palla': COMPARE_BALL_POSSESSION_ICON,
-  };
+  const storyImageStyle = useMemo(
+    () => ({ height: storyImageSize, width: storyImageSize }),
+    [storyImageSize],
+  );
   const labels: Record<StatType, string> = useMemo(
     () => ({
       'Tiri Totali': ta('stats.tiriTotali', 'Tiri Totali'),
@@ -66,43 +116,30 @@ export function StatTypeChips({
     [],
   );
   const getLabel = (s: StatType) => labels[s] ?? s;
+  const renderStatType = useCallback(
+    ({ item }: ListRenderItemInfo<StatType>) => (
+      <StatTypeChip
+        imageStyle={storyImageStyle}
+        label={labels[item] ?? item}
+        onChange={onChange}
+        option={item}
+        selected={value === item}
+        styles={styles}
+      />
+    ),
+    [labels, onChange, storyImageStyle, styles, value],
+  );
   return (
     <View>
-      <ScrollView
+      <FlatList
+        data={options}
         horizontal
+        keyExtractor={(option) => option}
+        renderItem={renderStatType}
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.storiesContent}
         style={styles.storiesRow}
-      >
-        {options.map((s) => {
-          const selected = value === s;
-          return (
-            <Pressable
-              key={s}
-              onPress={() => onChange(s)}
-              accessibilityRole="button"
-              accessibilityLabel={`${ta('uiTitles.stats', 'Statistiche')}: ${getLabel(s)}`}
-              accessibilityState={{ selected }}
-              testID={`stat-type-${s}`}
-              style={({ pressed }) => [
-                styles.storyButton,
-                selected && styles.storyButtonActive,
-                pressed && styles.storyButtonPressed,
-              ]}
-            >
-              <View style={styles.storyInner}>
-                <Image
-                  source={iconMap[s]}
-                  contentFit="contain"
-                  cachePolicy="memory-disk"
-                  transition={0}
-                  style={storyImageStyle}
-                />
-              </View>
-            </Pressable>
-          );
-        })}
-      </ScrollView>
+      />
       <View style={styles.selectedWrap}>
         <Text style={styles.selectedLabel}>{getLabel(value)}</Text>
         <View style={styles.selectedUnderline} />

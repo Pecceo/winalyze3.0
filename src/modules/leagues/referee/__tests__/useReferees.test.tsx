@@ -124,7 +124,17 @@ describe('useReferees', () => {
     await waitFor(() => expect(result.current.sortedReferees.length).toBe(2));
     expect(resultsSpy).not.toHaveBeenCalled();
 
+    act(() => {
+      result.current.selectMetric('yellow');
+      result.current.selectMetric('yellow');
+    });
+    expect(result.current.activeMetric).toBe('yellow');
+    expect(result.current.sortDirection).toBe('asc');
+
     rerender({ mode: 'results' });
+
+    expect(result.current.activeMetric).toBe('draw');
+    expect(result.current.sortDirection).toBe('desc');
 
     await waitFor(() => expect(resultsSpy).toHaveBeenCalledTimes(1));
     await waitFor(() =>
@@ -134,6 +144,8 @@ describe('useReferees', () => {
     );
 
     rerender({ mode: 'discipline' });
+    expect(result.current.activeMetric).toBe('fouls');
+    expect(result.current.sortDirection).toBe('desc');
     rerender({ mode: 'results' });
 
     await waitFor(() =>

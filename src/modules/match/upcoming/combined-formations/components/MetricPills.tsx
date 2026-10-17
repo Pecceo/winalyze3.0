@@ -8,24 +8,10 @@ import { Pressable, Text, View } from 'react-native';
 
 import { useAppTheme } from '@/core/theme';
 
-import { cf } from '../i18n/register';
+import { metricLabel } from '../utils/metricLabel';
 import type { DuelMetric } from '../utils/propsModel';
 
 const METRICS: DuelMetric[] = ['FALLI_FATTI', 'FALLI_SUBITI', 'CONTRASTI', 'CARTELLINO'];
-
-export function metricLabel(metric: DuelMetric): string {
-  switch (metric) {
-    case 'FALLI_FATTI':
-      return cf('stats.fouls', 'Falli');
-    case 'FALLI_SUBITI':
-      return cf('stats.fouled', 'Subiti');
-    case 'CONTRASTI':
-      return cf('stats.tackles', 'Contrasti');
-    case 'CARTELLINO':
-    default:
-      return cf('stats.card', 'Cartellino');
-  }
-}
 
 export const MetricPills = memo(function MetricPills({
   active,

@@ -64,13 +64,17 @@ export function RefereeScreen({ leagueId, seasonId = null, leagueName }: Referee
     ? activeMetric
     : DEFAULT_METRIC_BY_VIEW[viewMode];
   const activeMetricDef = useMemo(() => getRefereeMetric(activeKey), [activeKey]);
-  const visibleReferees = useMemo(
-    () => sortedReferees.filter((referee) => referee.matchesCount >= minimumMatches),
-    [minimumMatches, sortedReferees],
-  );
   const maximumMatches = useMemo(
     () => Math.max(1, ...sortedReferees.map((referee) => referee.matchesCount)),
     [sortedReferees],
+  );
+  const resolvedMinimumMatches = Math.min(minimumMatches, maximumMatches);
+  if (minimumMatches !== resolvedMinimumMatches) {
+    setMinimumMatches(resolvedMinimumMatches);
+  }
+  const visibleReferees = useMemo(
+    () => sortedReferees.filter((referee) => referee.matchesCount >= resolvedMinimumMatches),
+    [resolvedMinimumMatches, sortedReferees],
   );
 
   const ui = StyleSheet.create({
@@ -187,7 +191,7 @@ export function RefereeScreen({ leagueId, seasonId = null, leagueName }: Referee
           onSelect={selectMetric}
         />
         <MinimumMatchesFilter
-          value={minimumMatches}
+          value={resolvedMinimumMatches}
           maximumValue={maximumMatches}
           onChange={setMinimumMatches}
         />

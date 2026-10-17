@@ -9,6 +9,7 @@ import { View, Text, StyleSheet } from 'react-native';
 
 import { useAppTheme } from '@/core/theme';
 import { Image } from '@/shared/components/SafeImage';
+import { withAlpha } from '@/shared/theme/color';
 
 import type { StatCard as StatCardModel } from '../hooks/usePreMatchCompare';
 // Import helper/utilità
@@ -31,13 +32,16 @@ export function SummaryTable({ statCards, homeTeam, awayTeam }: Props) {
     card: {
       backgroundColor: theme.colors.surface,
       borderRadius: theme.radius.lg,
-      elevation: 3,
+      boxShadow: [
+        {
+          blurRadius: 4,
+          color: withAlpha(theme.colors.black, 0.1),
+          offsetX: 0,
+          offsetY: 2,
+        },
+      ],
       marginBottom: theme.spacing.lg,
       padding: theme.spacing.lg,
-      shadowColor: theme.colors.black,
-      shadowOffset: { height: 2, width: 0 },
-      shadowOpacity: 0.1,
-      shadowRadius: 4,
     },
     headerCaption: {
       color: theme.colors.textSecondary,

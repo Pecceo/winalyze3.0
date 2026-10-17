@@ -4,8 +4,8 @@
 
 import { BlurView } from 'expo-blur';
 import { X } from 'lucide-react-native';
-import React, { useMemo } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import React, { useCallback, useMemo } from 'react';
+import { FlatList, Modal, Pressable, StyleSheet, View } from 'react-native';
 
 import { t } from '@/core/i18n';
 import { Text, useAppTheme } from '@/core/theme';
@@ -31,6 +31,20 @@ export function PositionRoleMatchesModal({ open, position, onClose }: Props) {
   const matches = position?.matches ?? [];
   const averageLabel = formatNumber(position?.avg, 1);
   const useScroll = matches.length > 2;
+  const renderMatch = useCallback(
+    ({ item }: { item: PositionMatchSummary }) => (
+      <MatchItem
+        match={item.match}
+        teamId={item.teamId}
+        subtitle={item.match.league?.name ?? null}
+      />
+    ),
+    [],
+  );
+  const matchKeyExtractor = useCallback(
+    (entry: PositionMatchSummary) => String(entry.fixtureId),
+    [],
+  );
 
   const styles = useMemo(
     () =>
@@ -144,21 +158,15 @@ export function PositionRoleMatchesModal({ open, position, onClose }: Props) {
             </View>
             {matches.length > 0 ? (
               useScroll ? (
-                <ScrollView
+                <FlatList
                   testID="position-matches-list-scroll"
                   style={styles.list}
                   contentContainerStyle={styles.listContent}
                   showsVerticalScrollIndicator={false}
-                >
-                  {matches.map((entry) => (
-                    <MatchItem
-                      key={entry.fixtureId}
-                      match={entry.match}
-                      teamId={entry.teamId}
-                      subtitle={entry.match.league?.name ?? null}
-                    />
-                  ))}
-                </ScrollView>
+                  data={matches}
+                  renderItem={renderMatch}
+                  keyExtractor={matchKeyExtractor}
+                />
               ) : (
                 <View
                   testID="position-matches-list-static"

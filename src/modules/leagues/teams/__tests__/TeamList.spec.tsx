@@ -100,4 +100,27 @@ describe('TeamList', () => {
     fireEvent.press(screen.getByTestId('team-hero-2'));
     expect(onPress).toHaveBeenCalledWith('2');
   });
+
+  it('settles the thumbnail strip promptly after a fling', () => {
+    renderWithTheme(<TeamList {...baseProps} rows={[row(), row({ id: '2', name: 'Team B' })]} />);
+
+    expect(screen.getByTestId('teams.carousel.thumbList').props.decelerationRate).toBe('fast');
+  });
+
+  it('falls back to the first team when the active team disappears', () => {
+    const rows = [row(), row({ id: '2', name: 'Team B', position: 2, points: 25 })];
+    const view = renderWithTheme(<TeamList {...baseProps} rows={rows} />);
+
+    fireEvent.press(view.getByTestId('team-thumb-2'));
+    expect(view.getByText('Team B')).toBeTruthy();
+
+    view.rerender(
+      <ThemeProvider theme={baseTheme}>
+        <TeamList {...baseProps} rows={[rows[0]!]} />
+      </ThemeProvider>,
+    );
+
+    expect(view.queryByText('Team B')).toBeNull();
+    expect(view.getByText('Team A')).toBeTruthy();
+  });
 });

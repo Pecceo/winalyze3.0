@@ -47,15 +47,60 @@ export type UseRefereesReturn = {
   refetch: () => Promise<unknown>;
 };
 
+type SortState = {
+  viewMode: RefereeViewMode;
+  activeMetric: RefereeMetricKey;
+  sortDirection: SortDirection;
+};
+
+function resolveSortState(sortState: SortState, viewMode: RefereeViewMode) {
+  if (sortState.viewMode === viewMode) {
+    return {
+      activeMetric: sortState.activeMetric,
+      sortDirection: sortState.sortDirection,
+    };
+  }
+  return { activeMetric: DEFAULT_METRIC_BY_VIEW[viewMode], sortDirection: 'desc' as const };
+}
+
+function resolveErrorMessage(
+  queryError: Error | null,
+  resultsError: Error | null,
+  isResultsMode: boolean,
+): string | null {
+  if (queryError?.name === 'AbortError') return null;
+  if (queryError?.name === 'TimeoutError') {
+    return rf('error.timeout', 'Connessione lenta o server non risponde');
+  }
+  if (queryError) {
+    return queryError.message ?? rf('error.generic', 'Impossibile caricare gli arbitri');
+  }
+  if (isResultsMode && resultsError) {
+    return resultsError.message ?? rf('error.generic', 'Impossibile caricare gli arbitri');
+  }
+  return null;
+}
+
 export function useReferees(
   leagueId: string,
   viewMode: RefereeViewMode = 'discipline',
   seasonId?: string | number | null,
 ): UseRefereesReturn {
-  const [activeMetric, setActiveMetric] = useState<RefereeMetricKey>(
-    DEFAULT_METRIC_BY_VIEW[viewMode],
-  );
-  const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
+  const [sortState, setSortState] = useState<SortState>(() => ({
+    viewMode,
+    activeMetric: DEFAULT_METRIC_BY_VIEW[viewMode],
+    sortDirection: 'desc',
+  }));
+
+  useEffect(() => {
+    setSortState({
+      viewMode,
+      activeMetric: DEFAULT_METRIC_BY_VIEW[viewMode],
+      sortDirection: 'desc',
+    });
+  }, [viewMode]);
+
+  const { activeMetric, sortDirection } = resolveSortState(sortState, viewMode);
   const isResultsMode = viewMode === 'results';
 
   const query = useQuery<RefereesFetchResult, Error>({
@@ -81,8 +126,11 @@ export function useReferees(
     meta: { scope: `${SCOPE}.results` },
   });
 
-  const referees = query.data?.referees ?? [];
-  const resultsByReferee = resultsQuery.data?.resultsByReferee ?? {};
+  const referees = useMemo(() => query.data?.referees ?? [], [query.data?.referees]);
+  const resultsByReferee = useMemo(
+    () => resultsQuery.data?.resultsByReferee ?? {},
+    [resultsQuery.data?.resultsByReferee],
+  );
   const resultsAverages = resultsQuery.data?.averages ?? {
     homeWinPct: 0,
     drawPct: 0,
@@ -91,12 +139,6 @@ export function useReferees(
 
   const averages = useMemo(() => calculateLeagueAverages(referees), [referees]);
 
-  // Cambio vista → metrica di default della vista + direzione discendente.
-  useEffect(() => {
-    setActiveMetric(DEFAULT_METRIC_BY_VIEW[viewMode]);
-    setSortDirection('desc');
-  }, [viewMode]);
-
   const sortedReferees = useMemo(
     () => sortRefereesByMetric(referees, activeMetric, sortDirection, resultsByReferee),
     [referees, resultsByReferee, activeMetric, sortDirection],
@@ -104,14 +146,19 @@ export function useReferees(
 
   const selectMetric = useCallback(
     (metric: RefereeMetricKey) => {
-      if (metric === activeMetric) {
-        setSortDirection((prev) => (prev === 'asc' ? 'desc' : 'asc'));
-        return;
-      }
-      setActiveMetric(metric);
-      setSortDirection('desc');
+      setSortState((current) => {
+        const currentMetric =
+          current.viewMode === viewMode ? current.activeMetric : DEFAULT_METRIC_BY_VIEW[viewMode];
+        const currentDirection = current.viewMode === viewMode ? current.sortDirection : 'desc';
+        return {
+          viewMode,
+          activeMetric: metric,
+          sortDirection:
+            metric === currentMetric ? (currentDirection === 'asc' ? 'desc' : 'asc') : 'desc',
+        };
+      });
     },
-    [activeMetric],
+    [viewMode],
   );
 
   // Solo il PRIMO fetch attivo conta come "loading" (v5: isLoading = isPending && isFetching).
@@ -122,19 +169,7 @@ export function useReferees(
   const isRefreshing =
     (query.isFetching || (isResultsMode && resultsQuery.isFetching)) && !isLoading;
 
-  let errorMessage: string | null = null;
-  if (query.error) {
-    if ((query.error as Error).name === 'AbortError') {
-      errorMessage = null;
-    } else if ((query.error as Error).name === 'TimeoutError') {
-      errorMessage = rf('error.timeout', 'Connessione lenta o server non risponde');
-    } else {
-      errorMessage = query.error.message ?? rf('error.generic', 'Impossibile caricare gli arbitri');
-    }
-  } else if (isResultsMode && resultsQuery.error) {
-    errorMessage =
-      resultsQuery.error.message ?? rf('error.generic', 'Impossibile caricare gli arbitri');
-  }
+  const errorMessage = resolveErrorMessage(query.error, resultsQuery.error, isResultsMode);
 
   const hasFilteredAll = (query.data?.rawCount ?? 0) > 0 && referees.length === 0;
   const emptyMessage = hasFilteredAll

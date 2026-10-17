@@ -160,6 +160,148 @@ function buildIdealTeam(
   return { players, meta: { replacedIds, unavailableIds: stillUnavailable } };
 }
 
+type UnavailableRow = {
+  player?: { id?: string | number | null; team_id?: string | number | null } | null;
+  teamId?: string | number | null;
+};
+
+function partitionUnavailablePlayers(
+  rows: UnavailableRow[],
+  homeTeamId: string,
+  awayTeamId: string,
+) {
+  const homeOutIds = new Set<string>();
+  const awayOutIds = new Set<string>();
+  for (const item of rows) {
+    const playerId = item.player?.id;
+    if (playerId === null || playerId === undefined) continue;
+    const teamId = String(item.teamId ?? item.player?.team_id ?? '');
+    if (teamId === homeTeamId) homeOutIds.add(String(playerId));
+    else if (teamId === awayTeamId) awayOutIds.add(String(playerId));
+  }
+  return { awayOutIds, homeOutIds };
+}
+
+function resolveTeams({
+  frequentTeams,
+  hasLineups,
+  idealHasData,
+  awayIdeal,
+  homeIdeal,
+  lineupTeams,
+  needsFallback,
+  frequentHasData,
+}: {
+  frequentTeams: TeamPlayers;
+  hasLineups: boolean;
+  idealHasData: boolean;
+  awayIdeal: ReturnType<typeof buildIdealTeam>;
+  homeIdeal: ReturnType<typeof buildIdealTeam>;
+  lineupTeams: TeamPlayers;
+  needsFallback: boolean;
+  frequentHasData: boolean;
+}) {
+  if (hasLineups) {
+    return {
+      away: lineupTeams.away,
+      awayMeta: emptyMeta(),
+      home: lineupTeams.home,
+      homeMeta: emptyMeta(),
+      source: 'lineups' as const,
+    };
+  }
+  if (needsFallback && idealHasData) {
+    return {
+      away: awayIdeal.players,
+      awayMeta: awayIdeal.meta,
+      home: homeIdeal.players,
+      homeMeta: homeIdeal.meta,
+      source: 'ideal' as const,
+    };
+  }
+  if (needsFallback && frequentHasData) {
+    return {
+      away: frequentTeams.away,
+      awayMeta: emptyMeta(),
+      home: frequentTeams.home,
+      homeMeta: emptyMeta(),
+      source: 'frequent' as const,
+    };
+  }
+  return {
+    away: [],
+    awayMeta: emptyMeta(),
+    home: [],
+    homeMeta: emptyMeta(),
+    source: 'none' as const,
+  };
+}
+
+function formationForSource({
+  source,
+  lineupPlayers,
+  idealPlayers,
+  frequentPlayers,
+}: {
+  source: 'lineups' | 'ideal' | 'frequent' | 'none';
+  lineupPlayers: ParsedPlayer[];
+  idealPlayers: ParsedPlayer[];
+  frequentPlayers: ParsedPlayer[];
+}) {
+  if (source === 'lineups') return computeFormationString(lineupPlayers);
+  if (source === 'ideal') return computeFormationString(idealPlayers);
+  if (source === 'frequent') return computeFormationString(frequentPlayers);
+  return '';
+}
+
+function shouldUseFallback({
+  enabled,
+  hasLineups,
+  isError,
+  isFetching,
+  isPending,
+}: {
+  enabled: boolean;
+  hasLineups: boolean;
+  isError: boolean;
+  isFetching: boolean;
+  isPending: boolean;
+}) {
+  return enabled && !isPending && !isFetching && !hasLineups && !isError;
+}
+
+function deriveOfficialFormationState({
+  fallbackPending,
+  idealHasData,
+  lineupsError,
+  lineupsErrorMessage,
+  lineupsFetching,
+  lineupsPending,
+  needsFallback,
+  source,
+}: {
+  fallbackPending: boolean;
+  idealHasData: boolean;
+  lineupsError: boolean;
+  lineupsErrorMessage?: string;
+  lineupsFetching: boolean;
+  lineupsPending: boolean;
+  needsFallback: boolean;
+  source: 'lineups' | 'ideal' | 'frequent' | 'none';
+}) {
+  const hasData = source !== 'none';
+  const fallbackLoading = needsFallback && !idealHasData && fallbackPending;
+  const loading = lineupsPending || lineupsFetching || (fallbackLoading && !hasData);
+  const error = lineupsError ? (lineupsErrorMessage ?? 'lineups_error') : null;
+  return {
+    error,
+    hasData,
+    isEmpty: !loading && !error && !hasData,
+    isError: Boolean(error),
+    loading,
+  };
+}
+
 export function useOfficialFormations({
   enabled = true,
   matchData,
@@ -177,7 +319,7 @@ export function useOfficialFormations({
   const hasExactSeasonScope = Boolean(leagueId && seasonId);
   const kickoff = useMemo(() => toDate(matchData.date ?? null), [matchData.date]);
   const matchStarted = isMatchStarted(matchData.status);
-  const loadStartRef = useRef<number | null>(Date.now());
+  const loadStartRef = useRef<number | null>(null);
   useEffect(() => {
     loadStartRef.current = Date.now();
   }, [matchIdStr]);
@@ -197,9 +339,14 @@ export function useOfficialFormations({
     );
   }, [lineupsQuery.data, matchIdStr, homeTeamIdStr, awayTeamIdStr]);
   const hasLineups = lineupTeams.home.length + lineupTeams.away.length > 0;
-  const lineupsSettled = !(lineupsQuery.isPending || lineupsQuery.isFetching);
   const lineupsError = lineupsQuery.isError;
-  const needsFallback = Boolean(enabled) && lineupsSettled && !hasLineups && !lineupsError;
+  const needsFallback = shouldUseFallback({
+    enabled: Boolean(enabled),
+    hasLineups,
+    isError: lineupsError,
+    isFetching: lineupsQuery.isFetching,
+    isPending: lineupsQuery.isPending,
+  });
 
   // 2) Fallback: XI ideale + rosa/importanza + indisponibili (+ frequent ultima spiaggia).
   const homeIdealQuery = useIdealXiQuery(homeTeamIdStr, {
@@ -222,16 +369,11 @@ export function useOfficialFormations({
   });
 
   const { homeOutIds, awayOutIds } = useMemo(() => {
-    const home = new Set<string>();
-    const away = new Set<string>();
-    for (const item of unavailableQuery.data ?? []) {
-      const pid = item.player?.id;
-      if (pid === null || pid === undefined) continue;
-      const teamId = String(item.teamId ?? item.player?.team_id ?? '');
-      if (teamId === homeTeamIdStr) home.add(String(pid));
-      else if (teamId === awayTeamIdStr) away.add(String(pid));
-    }
-    return { homeOutIds: home, awayOutIds: away };
+    return partitionUnavailablePlayers(
+      (unavailableQuery.data ?? []) as UnavailableRow[],
+      homeTeamIdStr,
+      awayTeamIdStr,
+    );
   }, [unavailableQuery.data, homeTeamIdStr, awayTeamIdStr]);
 
   const homeIdeal = useMemo(
@@ -253,44 +395,52 @@ export function useOfficialFormations({
   const frequentHasData = frequentTeams.home.length + frequentTeams.away.length > 0;
 
   // 3) Scelta fonte + view finale.
-  let home: ParsedPlayer[] = [];
-  let away: ParsedPlayer[] = [];
-  let homeMeta = emptyMeta();
-  let awayMeta = emptyMeta();
-  let source: 'lineups' | 'ideal' | 'frequent' | 'none' = 'none';
-  if (hasLineups) {
-    source = 'lineups';
-    home = lineupTeams.home;
-    away = lineupTeams.away;
-  } else if (needsFallback && idealHasData) {
-    source = 'ideal';
-    home = homeIdeal.players;
-    away = awayIdeal.players;
-    homeMeta = homeIdeal.meta;
-    awayMeta = awayIdeal.meta;
-  } else if (needsFallback && frequentHasData) {
-    source = 'frequent';
-    home = frequentTeams.home;
-    away = frequentTeams.away;
-  }
+  const { away, awayMeta, home, homeMeta, source } = resolveTeams({
+    awayIdeal,
+    frequentHasData,
+    frequentTeams,
+    hasLineups,
+    homeIdeal,
+    idealHasData,
+    lineupTeams,
+    needsFallback,
+  });
 
   const status: LineupStatus = classifyLineupStatus({ source, matchStarted, kickoff });
-  const homeFormation = useMemo(() => computeFormationString(home), [home]);
-  const awayFormation = useMemo(() => computeFormationString(away), [away]);
-  const hasData = source !== 'none';
-
-  const fallbackLoading =
-    needsFallback &&
-    !idealHasData &&
-    (homeIdealQuery.isPending ||
+  const homeFormation = useMemo(
+    () =>
+      formationForSource({
+        frequentPlayers: frequentTeams.home,
+        idealPlayers: homeIdeal.players,
+        lineupPlayers: lineupTeams.home,
+        source,
+      }),
+    [frequentTeams.home, homeIdeal.players, lineupTeams.home, source],
+  );
+  const awayFormation = useMemo(
+    () =>
+      formationForSource({
+        frequentPlayers: frequentTeams.away,
+        idealPlayers: awayIdeal.players,
+        lineupPlayers: lineupTeams.away,
+        source,
+      }),
+    [awayIdeal.players, frequentTeams.away, lineupTeams.away, source],
+  );
+  const { error, hasData, isEmpty, isError, loading } = deriveOfficialFormationState({
+    fallbackPending:
+      homeIdealQuery.isPending ||
       awayIdealQuery.isPending ||
       homeRosterQuery.isPending ||
-      awayRosterQuery.isPending);
-  const loading =
-    lineupsQuery.isPending || lineupsQuery.isFetching || Boolean(fallbackLoading && !hasData);
-  const error = lineupsError ? (lineupsQuery.error?.message ?? 'lineups_error') : null;
-  const isError = Boolean(error);
-  const isEmpty = !loading && !error && !hasData;
+      awayRosterQuery.isPending,
+    idealHasData,
+    lineupsError,
+    lineupsErrorMessage: lineupsQuery.error?.message,
+    lineupsFetching: lineupsQuery.isFetching,
+    lineupsPending: lineupsQuery.isPending,
+    needsFallback,
+    source,
+  });
 
   const refetch = useCallback(() => {
     void lineupsQuery.refetch();
@@ -323,10 +473,11 @@ export function useOfficialFormations({
 
   useEffect(() => {
     if (loading) return;
-    if (loadStartRef.current === null) return;
+    const loadStart = loadStartRef.current;
+    if (typeof loadStart !== 'number') return;
     track('Match.PreMatch.Officials.Formations.LoadTime', {
       matchId: matchData.id,
-      durationMs: Date.now() - loadStartRef.current,
+      durationMs: Date.now() - loadStart,
       status,
       source,
       hasData,

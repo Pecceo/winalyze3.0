@@ -113,6 +113,18 @@ describe('OddsList · over/under lines', () => {
     expect(getByText('Over 1.5')).toBeTruthy();
     expect(queryByText('Over 2.5')).toBeNull();
   });
+
+  it('falls back immediately when the selected line disappears', () => {
+    const view = render(<OddsList items={items} marketId="80" category="Partita" />);
+    fireEvent.press(view.getByTestId('quotes.line.1.5'));
+    expect(view.getByText('Over 1.5')).toBeTruthy();
+
+    const onlyMainLine = items.filter((item) => item.line === 2.5);
+    view.rerender(<OddsList items={onlyMainLine} marketId="80" category="Partita" />);
+
+    expect(view.queryByText('Over 1.5')).toBeNull();
+    expect(view.getByText('Over 2.5')).toBeTruthy();
+  });
 });
 
 describe('OddsList · player market', () => {

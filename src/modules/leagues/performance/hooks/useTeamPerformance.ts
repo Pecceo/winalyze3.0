@@ -5,7 +5,7 @@
 // Note: Mantiene logica di comparazione massima a 2 squadre; espone errore localizzato e flag di refreshing.
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { track } from '@/core/analytics';
 import { logger } from '@/core/logger/logger';
@@ -20,7 +20,6 @@ import {
   classifyTeamPerformanceError,
   usePersistedTeamSelection,
   useTeamPerformanceQuerySideEffects,
-  useTeamSelectionSanitizer,
 } from './useTeamPerformanceEffects';
 
 export type SortDirection = 'asc' | 'desc';
@@ -28,6 +27,21 @@ export type SortDirection = 'asc' | 'desc';
 const MAX_SELECTED_TEAMS = 2;
 const SCOPE = 'Leagues.Performance';
 const PERSIST_VERSION = 'v1';
+
+function resolvePerformanceErrorState(rawError: unknown, teamCount: number) {
+  const errorType = rawError ? classifyTeamPerformanceError(rawError) : null;
+  const isAborted = errorType === 'abort';
+  const error = rawError && !isAborted ? lp('error.generic', 'Si e verificato un errore') : null;
+  let errorString: string | null = null;
+  if (rawError && !isAborted && rawError instanceof Error) {
+    errorString = rawError.message || error;
+  } else if (rawError && !isAborted && typeof rawError === 'string') {
+    errorString = rawError;
+  } else if (rawError) {
+    errorString = error;
+  }
+  return { error, errorString, errorType, isEmpty: isAborted ? false : teamCount === 0 };
+}
 
 export function useTeamPerformance(leagueId: string, seasonId?: string | number | null) {
   const [viewMode, setViewModeState] = useState<ViewMode>('generale');
@@ -121,20 +135,30 @@ export function useTeamPerformance(leagueId: string, seasonId?: string | number 
     viewMode,
   });
 
-  const teamStats = query.data ?? [];
+  const teamStats = useMemo(() => query.data ?? [], [query.data]);
   const isLoading = query.isLoading;
   const isRefreshing = query.isFetching && !isLoading;
 
-  useTeamSelectionSanitizer({
-    leagueId,
-    maxSelectedTeams: MAX_SELECTED_TEAMS,
-    scope: SCOPE,
-    seasonId,
-    selectedTeams,
-    setSelectedTeams,
-    teamStats,
-    viewMode,
-  });
+  useEffect(() => {
+    if (teamStats.length === 0) return;
+
+    const validIds = new Set(teamStats.map((team) => team.team_id));
+    const next = selectedTeams.filter((id) => validIds.has(id)).slice(0, MAX_SELECTED_TEAMS);
+    const hasChanged =
+      next.length !== selectedTeams.length ||
+      next.some((teamId, index) => teamId !== selectedTeams[index]);
+
+    if (!hasChanged) return;
+
+    setSelectedTeams(next);
+    track(`${SCOPE}.Selection.Cleaned`, {
+      after: next.length,
+      before: selectedTeams.length,
+      leagueId,
+      seasonId,
+      viewMode,
+    });
+  }, [leagueId, seasonId, selectedTeams, setSelectedTeams, teamStats, viewMode]);
 
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -214,22 +238,15 @@ export function useTeamPerformance(leagueId: string, seasonId?: string | number 
   const canCompare = selectedTeams.length === MAX_SELECTED_TEAMS;
   const isSelected = (id: string) => selectedTeams.includes(id);
   const rawError = query.error ?? null;
-  const errorType = rawError ? classifyTeamPerformanceError(rawError) : null;
-  const isAborted = errorType === 'abort';
-  const error = rawError && !isAborted ? lp('error.generic', 'Si e verificato un errore') : null;
-  const safeErrorString = rawError
-    ? !isAborted && rawError instanceof Error
-      ? rawError.message || error
-      : !isAborted && typeof rawError === 'string'
-        ? rawError
-        : error
-    : null;
-  const isEmpty = isAborted ? false : teamStats.length === 0;
+  const { error, errorString, errorType, isEmpty } = resolvePerformanceErrorState(
+    rawError,
+    teamStats.length,
+  );
 
   return {
     canCompare,
     error,
-    errorString: safeErrorString,
+    errorString,
     errorType,
     isEmpty,
     isLoading,

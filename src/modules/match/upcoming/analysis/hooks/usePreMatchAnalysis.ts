@@ -26,6 +26,8 @@ export type UsePreMatchAnalysisParams = {
   awayLeagueId?: string;
 };
 
+const EMPTY_MATCHES: MatchData[] = [];
+
 export function usePreMatchAnalysis(params: UsePreMatchAnalysisParams) {
   const { homeTeam, awayTeam, leagueId } = params;
   const homeLeagueId = params.homeLeagueId ?? leagueId;
@@ -89,29 +91,32 @@ export function usePreMatchAnalysis(params: UsePreMatchAnalysisParams) {
     page,
   });
 
-  const homeMatches: MatchData[] = data?.homeMatches ?? [];
-  const awayMatches: MatchData[] = data?.awayMatches ?? [];
+  const homeMatches: MatchData[] = data?.homeMatches ?? EMPTY_MATCHES;
+  const awayMatches: MatchData[] = data?.awayMatches ?? EMPTY_MATCHES;
 
   // Derivati: filtri location
-  const filterMatchesByLocation = (matches: MatchData[], teamId: string) => {
-    if (locationFilter === 'Casa/Trasferta') {
-      if (teamId === homeTeam.id) {
-        return matches.filter((m) => String(m.home_team_id) === String(teamId));
+  const filterMatchesByLocation = useCallback(
+    (matches: MatchData[], teamId: string) => {
+      if (debouncedLocationFilter === 'Casa/Trasferta') {
+        if (teamId === homeTeam.id) {
+          return matches.filter((m) => String(m.home_team_id) === String(teamId));
+        }
+        if (teamId === awayTeam.id) {
+          return matches.filter((m) => String(m.away_team_id) === String(teamId));
+        }
       }
-      if (teamId === awayTeam.id) {
-        return matches.filter((m) => String(m.away_team_id) === String(teamId));
-      }
-    }
-    return matches;
-  };
+      return matches;
+    },
+    [awayTeam.id, debouncedLocationFilter, homeTeam.id],
+  );
 
   const filteredHomeMatches = useMemo(
     () => filterMatchesByLocation(homeMatches, homeTeam.id),
-    [homeMatches, homeTeam.id, debouncedLocationFilter],
+    [filterMatchesByLocation, homeMatches, homeTeam.id],
   );
   const filteredAwayMatches = useMemo(
     () => filterMatchesByLocation(awayMatches, awayTeam.id),
-    [awayMatches, awayTeam.id, debouncedLocationFilter],
+    [awayMatches, awayTeam.id, filterMatchesByLocation],
   );
 
   // Helpers compute context
@@ -170,7 +175,7 @@ export function usePreMatchAnalysis(params: UsePreMatchAnalysisParams) {
       return calculateWinStats(
         filteredHomeMatches.map(toStrict) as MatchData[],
         homeTeam.id,
-        selectedStat,
+        debouncedSelectedStat,
       );
     }
     const maybeThreshold = parseFloat(debouncedLineaValue);
@@ -200,7 +205,7 @@ export function usePreMatchAnalysis(params: UsePreMatchAnalysisParams) {
       return calculateWinStats(
         filteredAwayMatches.map(toStrict) as MatchData[],
         awayTeam.id,
-        selectedStat,
+        debouncedSelectedStat,
       );
     }
     const maybeThreshold = parseFloat(debouncedLineaValue);

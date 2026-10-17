@@ -58,17 +58,302 @@ export type DuelEntry = {
 const STRICT_RATIO = 1.08;
 const LENIENT_RATIO = 0.92;
 
+type FormationPlayer = {
+  id: string | number;
+  name: string;
+  jersey: string;
+  image?: string | null;
+  row: number;
+  col: number;
+};
+
+function toPlayerViews(players: FormationPlayer[], teamId: string): PlayerView[] {
+  return players.map((player) => ({
+    id: player.id,
+    name: player.name,
+    number: player.jersey,
+    photo: player.image ?? null,
+    row: player.row,
+    col: player.col,
+    team_id: teamId,
+  }));
+}
+
+type RefereeProfile = NonNullable<ReturnType<typeof useRefereeQuery>['data']>;
+
+function buildRefereeView(profile: RefereeProfile | null | undefined): RefereeView | null {
+  if (!profile) return null;
+  const foulsMultiplier = refereeMultiplier(
+    profile.foulsPerMatch,
+    profile.leagueFoulsPerMatch,
+    REFEREE_BOUNDS_FOULS,
+  );
+  const cardsMultiplier = refereeMultiplier(
+    profile.yellowsPerMatch,
+    profile.leagueYellowsPerMatch,
+    REFEREE_BOUNDS_CARDS,
+  );
+  const ratio =
+    typeof profile.yellowsPerMatch === 'number' && profile.leagueYellowsPerMatch > 0
+      ? profile.yellowsPerMatch / profile.leagueYellowsPerMatch
+      : 1;
+  const severity: RefereeSeverity =
+    ratio >= STRICT_RATIO ? 'strict' : ratio <= LENIENT_RATIO ? 'lenient' : 'balanced';
+  return {
+    name: profile.name,
+    imagePath: profile.imagePath,
+    matchesCount: profile.matchesCount,
+    yellowsPerMatch: profile.yellowsPerMatch,
+    foulsPerMatch: profile.foulsPerMatch,
+    severity,
+    foulsMultiplier,
+    cardsMultiplier,
+  };
+}
+
+function toRefereeInput(referee: RefereeView | null) {
+  return referee
+    ? { foulsMultiplier: referee.foulsMultiplier, cardsMultiplier: referee.cardsMultiplier }
+    : null;
+}
+
+function deriveStatsAvailability(
+  formMap: Record<string, RecentMatchLine[]> | null,
+  playerCount: number,
+) {
+  return {
+    hasStatsData: Boolean(formMap && Object.values(formMap).some((rows) => rows.length > 0)),
+    statsReady: Boolean(formMap) && playerCount > 0,
+  };
+}
+
+function resolveCombinedError(matchData: CombinedFormationsParams['matchData'], error: unknown) {
+  if (!matchData) return cf('error_generic', 'Dati match non disponibili');
+  if (error) return cf('error_generic', 'Si è verificato un errore');
+  return null;
+}
+
+function deriveCombinedStatus({
+  enabled,
+  formationsError,
+  formationsHasData,
+  formationsLoading,
+  matchData,
+  playerCount,
+  recentFormPending,
+}: {
+  enabled: boolean;
+  formationsError: unknown;
+  formationsHasData: boolean;
+  formationsLoading: boolean;
+  matchData: CombinedFormationsParams['matchData'];
+  playerCount: number;
+  recentFormPending: boolean;
+}) {
+  const loading = formationsLoading || (playerCount > 0 && recentFormPending && enabled);
+  const error = resolveCombinedError(matchData, formationsError);
+  const hasData = formationsHasData;
+  return {
+    error,
+    hasData,
+    isEmpty: !loading && !error && !hasData,
+    loading,
+    rawError: matchData ? formationsError : 'missing_match',
+  };
+}
+
+type SelectionState = { matchScope: string; player: PlayerView | null };
+type TeamContext = { home_team_id: string; away_team_id: string };
+
+function resolveSelection(selection: SelectionState, matchScope: string, allPlayers: PlayerView[]) {
+  const playerExists =
+    selection.player === null ||
+    allPlayers.some((player) => String(player.id) === String(selection.player?.id));
+  const current = selection.matchScope === matchScope && playerExists;
+  return { player: current ? selection.player : null, shouldReset: !current };
+}
+
+function eventCountForMetric(row: RecentMatchLine, metric: DuelMetric) {
+  if (metric === 'FALLI_FATTI') return row.fouls;
+  if (metric === 'FALLI_SUBITI') return row.fouls_drawn;
+  if (metric === 'CONTRASTI') return row.tackles;
+  return row.yellow_cards + row.red_cards;
+}
+
+function opponentPriorMean(
+  opponents: PlayerView[],
+  metric: DuelMetric,
+  positionIdFor: (playerId: string | number) => number | null,
+) {
+  if (opponents.length === 0) return priorFor(metric, 'MID');
+  return (
+    opponents
+      .map((opponent) => priorFor(metric, positionGroup(positionIdFor(opponent.id), opponent.row)))
+      .reduce((sum, value) => sum + value, 0) / opponents.length
+  );
+}
+
+function selectedMetricProps({
+  activeMetric,
+  buildPropsFor,
+  nearbyPlayers,
+  selectedPlayer,
+  statsReady,
+}: {
+  activeMetric: DuelMetric;
+  buildPropsFor: (
+    player: PlayerView,
+    metric: DuelMetric,
+    zoneOpponents: PlayerView[],
+  ) => PlayerMetricProps;
+  nearbyPlayers: PlayerView[];
+  selectedPlayer: PlayerView | null;
+  statsReady: boolean;
+}) {
+  if (!selectedPlayer || !statsReady) return null;
+  return buildPropsFor(selectedPlayer, activeMetric, nearbyPlayers);
+}
+
+function selectedPositionGroupFor(
+  selectedPlayer: PlayerView | null,
+  positionIdFor: (playerId: string | number) => number | null,
+) {
+  return selectedPlayer
+    ? positionGroup(positionIdFor(selectedPlayer.id), selectedPlayer.row)
+    : null;
+}
+
+function buildSelectedDuels({
+  activeMetric,
+  nearbyPlayers,
+  pressure90For,
+  selectedPlayer,
+  statsReady,
+}: {
+  activeMetric: DuelMetric;
+  nearbyPlayers: PlayerView[];
+  pressure90For: (player: PlayerView, metric: DuelMetric) => number;
+  selectedPlayer: PlayerView | null;
+  statsReady: boolean;
+}): DuelEntry[] {
+  if (!selectedPlayer || !statsReady) return [];
+  const mirror = mirrorMetric(activeMetric);
+  return nearbyPlayers
+    .map((player) => ({ player, pressure90: pressure90For(player, mirror) }))
+    .sort((left, right) => right.pressure90 - left.pressure90);
+}
+
+function buildCombinedAngles({
+  allPlayers,
+  awayPlayers,
+  buildPropsFor,
+  coordinatesMap,
+  homePlayers,
+  pressure90For,
+  referee,
+  statsReady,
+  teamContext,
+}: {
+  allPlayers: PlayerView[];
+  awayPlayers: PlayerView[];
+  buildPropsFor: (
+    player: PlayerView,
+    metric: DuelMetric,
+    zoneOpponents: PlayerView[],
+  ) => PlayerMetricProps;
+  coordinatesMap: ReturnType<typeof buildCartesianMap>;
+  homePlayers: PlayerView[];
+  pressure90For: (player: PlayerView, metric: DuelMetric) => number;
+  referee: RefereeView | null;
+  statsReady: boolean;
+  teamContext: TeamContext;
+}): Angle[] {
+  if (!statsReady || allPlayers.length === 0) return [];
+  const candidates: AngleCandidate[] = [];
+  for (const player of allPlayers) {
+    if (player.row === 1) continue;
+    const zone = findNearbyPlayersCartesian(
+      player,
+      allPlayers,
+      homePlayers,
+      awayPlayers,
+      teamContext,
+      undefined,
+      coordinatesMap,
+    );
+    const pressures = zone
+      .map((opponent) => ({
+        id: String(opponent.id),
+        name: opponent.name,
+        pressure90: pressure90For(opponent, 'FALLI_SUBITI'),
+      }))
+      .sort((left, right) => right.pressure90 - left.pressure90);
+    candidates.push({
+      playerId: String(player.id),
+      playerName: player.name,
+      side: String(player.team_id) === String(teamContext.home_team_id) ? 'home' : 'away',
+      foulsProps: buildPropsFor(player, 'FALLI_FATTI', zone),
+      topOpponent: pressures[0] ?? null,
+      refereeYellowsPerMatch: referee?.yellowsPerMatch ?? null,
+      isRefereeStrict: referee?.severity === 'strict',
+    });
+  }
+  return buildAngles(candidates);
+}
+
+function usePlayerSelection(allPlayers: PlayerView[], matchScope: string) {
+  const [selection, setSelection] = useState<SelectionState>(() => ({
+    matchScope,
+    player: null,
+  }));
+  const resolvedSelection = resolveSelection(selection, matchScope, allPlayers);
+  if (resolvedSelection.shouldReset) {
+    setSelection({ matchScope, player: null });
+  }
+
+  const onPlayerPress = useCallback(
+    (player: PlayerView) => {
+      setSelection((current) => {
+        const currentPlayer = current.matchScope === matchScope ? current.player : null;
+        return {
+          matchScope,
+          player: currentPlayer && String(currentPlayer.id) === String(player.id) ? null : player,
+        };
+      });
+    },
+    [matchScope],
+  );
+  const selectPlayerById = useCallback(
+    (playerId: string | number) => {
+      const player = allPlayers.find((candidate) => String(candidate.id) === String(playerId));
+      setSelection({ matchScope, player: player ?? null });
+    },
+    [allPlayers, matchScope],
+  );
+  const setSelectedPlayer = useCallback(
+    (player: PlayerView | null) => setSelection({ matchScope, player }),
+    [matchScope],
+  );
+
+  return {
+    onPlayerPress,
+    selectPlayerById,
+    selectedPlayer: resolvedSelection.player,
+    setSelectedPlayer,
+  };
+}
+
 export function useCombinedFormations({
   enabled = true,
   matchData,
 }: CombinedFormationsParams & { enabled?: boolean }) {
   const [activeMetric, setActiveMetric] = useState<DuelMetric>('FALLI_FATTI');
-  const [selectedPlayer, setSelectedPlayer] = useState<PlayerView | null>(null);
+  const matchScope = String(matchData?.id ?? '');
 
   const teamContext = useMemo(
     () => ({
-      home_team_id: matchData?.home_team_id ?? '',
-      away_team_id: matchData?.away_team_id ?? '',
+      home_team_id: String(matchData?.home_team_id ?? ''),
+      away_team_id: String(matchData?.away_team_id ?? ''),
     }),
     [matchData?.away_team_id, matchData?.home_team_id],
   );
@@ -88,33 +373,19 @@ export function useCombinedFormations({
   });
 
   const homePlayers = useMemo<PlayerView[]>(
-    () =>
-      formations.homePlayers.map((p) => ({
-        id: p.id,
-        name: p.name,
-        number: p.jersey,
-        photo: p.image ?? null,
-        row: p.row,
-        col: p.col,
-        team_id: matchData?.home_team_id ?? '',
-      })),
+    () => toPlayerViews(formations.homePlayers, String(matchData?.home_team_id ?? '')),
     [formations.homePlayers, matchData?.home_team_id],
   );
   const awayPlayers = useMemo<PlayerView[]>(
-    () =>
-      formations.awayPlayers.map((p) => ({
-        id: p.id,
-        name: p.name,
-        number: p.jersey,
-        photo: p.image ?? null,
-        row: p.row,
-        col: p.col,
-        team_id: matchData?.away_team_id ?? '',
-      })),
+    () => toPlayerViews(formations.awayPlayers, String(matchData?.away_team_id ?? '')),
     [formations.awayPlayers, matchData?.away_team_id],
   );
 
   const allPlayers = useMemo(() => [...homePlayers, ...awayPlayers], [homePlayers, awayPlayers]);
+  const { onPlayerPress, selectPlayerById, selectedPlayer, setSelectedPlayer } = usePlayerSelection(
+    allPlayers,
+    matchScope,
+  );
   const playerIds = useMemo(
     () => allPlayers.map((p) => p.id).filter((id) => Number.isFinite(Number(id))),
     [allPlayers],
@@ -132,62 +403,16 @@ export function useCombinedFormations({
   });
 
   const formMap = recentFormQuery.data ?? null;
-  const statsReady = Boolean(formMap) && playerIds.length > 0;
-  const hasStatsData = useMemo(
-    () => Boolean(formMap && Object.values(formMap).some((rows) => rows.length > 0)),
-    [formMap],
+  const { hasStatsData, statsReady } = useMemo(
+    () => deriveStatsAvailability(formMap, playerIds.length),
+    [formMap, playerIds.length],
   );
 
-  const referee = useMemo<RefereeView | null>(() => {
-    const profile = refereeQuery.data;
-    if (!profile) return null;
-    const foulsMultiplier = refereeMultiplier(
-      profile.foulsPerMatch,
-      profile.leagueFoulsPerMatch,
-      REFEREE_BOUNDS_FOULS,
-    );
-    const cardsMultiplier = refereeMultiplier(
-      profile.yellowsPerMatch,
-      profile.leagueYellowsPerMatch,
-      REFEREE_BOUNDS_CARDS,
-    );
-    const ratio =
-      typeof profile.yellowsPerMatch === 'number' && profile.leagueYellowsPerMatch > 0
-        ? profile.yellowsPerMatch / profile.leagueYellowsPerMatch
-        : 1;
-    const severity: RefereeSeverity =
-      ratio >= STRICT_RATIO ? 'strict' : ratio <= LENIENT_RATIO ? 'lenient' : 'balanced';
-    return {
-      name: profile.name,
-      imagePath: profile.imagePath,
-      matchesCount: profile.matchesCount,
-      yellowsPerMatch: profile.yellowsPerMatch,
-      foulsPerMatch: profile.foulsPerMatch,
-      severity,
-      foulsMultiplier,
-      cardsMultiplier,
-    };
-  }, [refereeQuery.data]);
+  const referee = useMemo(() => buildRefereeView(refereeQuery.data), [refereeQuery.data]);
 
-  const refereeInput = useMemo(
-    () =>
-      referee
-        ? { foulsMultiplier: referee.foulsMultiplier, cardsMultiplier: referee.cardsMultiplier }
-        : null,
-    [referee],
-  );
+  const refereeInput = useMemo(() => toRefereeInput(referee), [referee]);
 
   // 3) Selezione + geometria zone.
-  useEffect(() => {
-    setSelectedPlayer(null);
-  }, [matchData?.id]);
-
-  useEffect(() => {
-    if (!selectedPlayer) return;
-    const exists = allPlayers.some((p) => String(p.id) === String(selectedPlayer.id));
-    if (!exists) setSelectedPlayer(null);
-  }, [allPlayers, selectedPlayer]);
-
   const coordinatesMap = useMemo(
     () => buildCartesianMap(allPlayers, homePlayers, awayPlayers, teamContext),
     [allPlayers, homePlayers, awayPlayers, teamContext],
@@ -205,18 +430,6 @@ export function useCombinedFormations({
         coordinatesMap,
       ),
     [selectedPlayer, allPlayers, homePlayers, awayPlayers, teamContext, coordinatesMap],
-  );
-
-  const onPlayerPress = useCallback((p: PlayerView) => {
-    setSelectedPlayer((prev) => (prev && String(prev.id) === String(p.id) ? null : p));
-  }, []);
-
-  const selectPlayerById = useCallback(
-    (playerId: string | number) => {
-      const found = allPlayers.find((p) => String(p.id) === String(playerId)) ?? null;
-      setSelectedPlayer(found);
-    },
-    [allPlayers],
   );
 
   const getPlayerPosition = useCallback(
@@ -244,12 +457,7 @@ export function useCombinedFormations({
       const group = positionGroup(positionIdFor(opponent.id), opponent.row);
       const prior = priorFor(metric, group);
       const totalMinutes = rows.reduce((s, r) => s + Math.max(0, r.minutes_played), 0);
-      const totalEvents = rows.reduce((s, r) => {
-        if (metric === 'FALLI_FATTI') return s + r.fouls;
-        if (metric === 'FALLI_SUBITI') return s + r.fouls_drawn;
-        if (metric === 'CONTRASTI') return s + r.tackles;
-        return s + r.yellow_cards + r.red_cards;
-      }, 0);
+      const totalEvents = rows.reduce((sum, row) => sum + eventCountForMetric(row, metric), 0);
       return shrunkRatePer90(totalEvents, totalMinutes, prior);
     },
     [rowsFor, positionIdFor],
@@ -259,12 +467,7 @@ export function useCombinedFormations({
     (player: PlayerView, metric: DuelMetric, zoneOpponents: PlayerView[]): PlayerMetricProps => {
       const mirror = mirrorMetric(metric);
       const pressures = zoneOpponents.map((opp) => pressure90For(opp, mirror));
-      const priorMean =
-        zoneOpponents.length > 0
-          ? zoneOpponents
-              .map((opp) => priorFor(mirror, positionGroup(positionIdFor(opp.id), opp.row)))
-              .reduce((s, v) => s + v, 0) / zoneOpponents.length
-          : priorFor(mirror, 'MID');
+      const priorMean = opponentPriorMean(zoneOpponents, mirror, positionIdFor);
       return computePlayerMetricProps(metric, {
         rows: rowsFor(player.id),
         positionId: positionIdFor(player.id),
@@ -279,57 +482,43 @@ export function useCombinedFormations({
 
   // 5) Props del selezionato (metrica attiva) + lista duelli con pressione.
   const selectedProps = useMemo<PlayerMetricProps | null>(() => {
-    if (!selectedPlayer || !statsReady) return null;
-    return buildPropsFor(selectedPlayer, activeMetric, nearbyPlayers);
+    return selectedMetricProps({
+      activeMetric,
+      buildPropsFor,
+      nearbyPlayers,
+      selectedPlayer,
+      statsReady,
+    });
   }, [selectedPlayer, statsReady, buildPropsFor, activeMetric, nearbyPlayers]);
 
   const selectedPositionGroup = useMemo(
-    () =>
-      selectedPlayer ? positionGroup(positionIdFor(selectedPlayer.id), selectedPlayer.row) : null,
+    () => selectedPositionGroupFor(selectedPlayer, positionIdFor),
     [selectedPlayer, positionIdFor],
   );
 
   const selectedDuels = useMemo<DuelEntry[]>(() => {
-    if (!selectedPlayer || !statsReady) return [];
-    const mirror = mirrorMetric(activeMetric);
-    return nearbyPlayers
-      .map((opp) => ({ player: opp, pressure90: pressure90For(opp, mirror) }))
-      .sort((a, b) => b.pressure90 - a.pressure90);
+    return buildSelectedDuels({
+      activeMetric,
+      nearbyPlayers,
+      pressure90For,
+      selectedPlayer,
+      statsReady,
+    });
   }, [selectedPlayer, statsReady, nearbyPlayers, activeMetric, pressure90For]);
 
   // 6) Angles: candidati su tutti i giocatori di movimento.
   const angles = useMemo<Angle[]>(() => {
-    if (!statsReady || allPlayers.length === 0) return [];
-    const candidates: AngleCandidate[] = [];
-    for (const player of allPlayers) {
-      if (player.row === 1) continue;
-      const zone = findNearbyPlayersCartesian(
-        player,
-        allPlayers,
-        homePlayers,
-        awayPlayers,
-        teamContext,
-        undefined,
-        coordinatesMap,
-      );
-      const foulsProps = buildPropsFor(player, 'FALLI_FATTI', zone);
-      const pressures = zone.map((opp) => ({
-        id: String(opp.id),
-        name: opp.name,
-        pressure90: pressure90For(opp, 'FALLI_SUBITI'),
-      }));
-      pressures.sort((a, b) => b.pressure90 - a.pressure90);
-      candidates.push({
-        playerId: String(player.id),
-        playerName: player.name,
-        side: String(player.team_id) === String(teamContext.home_team_id) ? 'home' : 'away',
-        foulsProps,
-        topOpponent: pressures[0] ?? null,
-        refereeYellowsPerMatch: referee?.yellowsPerMatch ?? null,
-        isRefereeStrict: referee?.severity === 'strict',
-      });
-    }
-    return buildAngles(candidates);
+    return buildCombinedAngles({
+      allPlayers,
+      awayPlayers,
+      buildPropsFor,
+      coordinatesMap,
+      homePlayers,
+      pressure90For,
+      referee,
+      statsReady,
+      teamContext,
+    });
   }, [
     statsReady,
     allPlayers,
@@ -343,16 +532,15 @@ export function useCombinedFormations({
   ]);
 
   // 7) Stato aggregato.
-  const loading =
-    formations.loading || (playerIds.length > 0 && recentFormQuery.isPending && enabled);
-  const rawError = !matchData ? 'missing_match' : formations.error;
-  const error = useMemo(() => {
-    if (!matchData) return cf('error_generic', 'Dati match non disponibili');
-    if (formations.error) return cf('error_generic', 'Si è verificato un errore');
-    return null;
-  }, [matchData, formations.error]);
-  const hasData = formations.hasData;
-  const isEmpty = !loading && !error && !hasData;
+  const { error, hasData, isEmpty, loading, rawError } = deriveCombinedStatus({
+    enabled,
+    formationsError: formations.error,
+    formationsHasData: formations.hasData,
+    formationsLoading: formations.loading,
+    matchData,
+    playerCount: playerIds.length,
+    recentFormPending: recentFormQuery.isPending,
+  });
 
   useEffect(() => {
     if (!rawError || !matchData) return;

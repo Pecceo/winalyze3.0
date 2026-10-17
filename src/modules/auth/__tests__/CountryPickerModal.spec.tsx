@@ -1,4 +1,4 @@
-import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import { fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
 
 import { CountryPickerModal } from '../components/CountryPickerModal';
@@ -50,7 +50,16 @@ describe('CountryPickerModal', () => {
     expect(queryByText('Germany')).toBeNull();
   });
 
-  it('clears a previous search whenever the modal is opened again', async () => {
+  it('returns the selected country from a memoized row', () => {
+    const onSelect = jest.fn();
+    const { getByTestId } = render(<CountryPickerModal {...baseProps} onSelect={onSelect} />);
+
+    fireEvent.press(getByTestId('auth.register.countryOption.3'));
+
+    expect(onSelect).toHaveBeenCalledWith(COUNTRIES[2]);
+  });
+
+  it('clears a previous search whenever the modal is opened again', () => {
     const { getByTestId, rerender } = render(<CountryPickerModal {...baseProps} />);
     const searchInput = getByTestId('auth.register.countryModal.searchInput');
 
@@ -60,8 +69,6 @@ describe('CountryPickerModal', () => {
     rerender(<CountryPickerModal {...baseProps} visible={false} />);
     rerender(<CountryPickerModal {...baseProps} visible />);
 
-    await waitFor(() => {
-      expect(getByTestId('auth.register.countryModal.searchInput').props.value).toBe('');
-    });
+    expect(getByTestId('auth.register.countryModal.searchInput').props.value).toBe('');
   });
 });

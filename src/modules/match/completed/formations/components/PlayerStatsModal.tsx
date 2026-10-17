@@ -3,8 +3,9 @@
 // Responsabilità: Presentazione sezionata; nessuna logica di fetch.
 
 import { BlurView } from 'expo-blur';
-import React, { useMemo } from 'react';
-import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import React, { useCallback, useMemo } from 'react';
+import { FlatList, Modal, Pressable, Text, View } from 'react-native';
+import type { ListRenderItemInfo } from 'react-native';
 import { Button } from 'react-native-paper';
 
 import { t } from '@/core/i18n';
@@ -240,6 +241,20 @@ export function PlayerStatsModal({
       }) as const,
     [theme],
   );
+  const renderSection = useCallback(
+    ({ item: section }: ListRenderItemInfo<StatSection>) => (
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>{getSectionTitle(section.key)}</Text>
+        {section.items.map(({ config, value }) => (
+          <View key={config.key} style={styles.statRow}>
+            <Text style={styles.statKey}>{getStatLabel(config.key)}</Text>
+            <Text style={styles.statVal}>{formatStatValue(config, value)}</Text>
+          </View>
+        ))}
+      </View>
+    ),
+    [styles],
+  );
   if (!visible) return null;
 
   return (
@@ -270,19 +285,13 @@ export function PlayerStatsModal({
               <Text style={styles.closeText}>×</Text>
             </Pressable>
             {sections.length > 0 ? (
-              <ScrollView style={styles.scroll} showsVerticalScrollIndicator={false}>
-                {sections.map((section) => (
-                  <View key={section.key} style={styles.section}>
-                    <Text style={styles.sectionTitle}>{getSectionTitle(section.key)}</Text>
-                    {section.items.map(({ config, value }) => (
-                      <View key={config.key} style={styles.statRow}>
-                        <Text style={styles.statKey}>{getStatLabel(config.key)}</Text>
-                        <Text style={styles.statVal}>{formatStatValue(config, value)}</Text>
-                      </View>
-                    ))}
-                  </View>
-                ))}
-              </ScrollView>
+              <FlatList
+                data={sections}
+                keyExtractor={(section) => section.key}
+                renderItem={renderSection}
+                style={styles.scroll}
+                showsVerticalScrollIndicator={false}
+              />
             ) : (
               <Text style={styles.emptyText}>
                 {mf('modal.emptyStats', 'Nessuna statistica disponibile')}

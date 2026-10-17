@@ -11,13 +11,17 @@ export type SafeImageProps = ExpoImageProps;
  * Central image boundary for application media.
  *
  * Development keeps the existing data-rich UI. Release builds only load remote images from
- * explicitly approved, WinAlyze-controlled hosts. Sports-provider logos and photos therefore
- * become a neutral placeholder instead of being downloaded or displayed without verified rights.
+ * explicitly approved hosts. Unapproved remote media becomes a neutral placeholder instead of
+ * being downloaded or displayed.
  */
 export const Image = memo(function SafeImage({ source, style, ...props }: SafeImageProps) {
   if (isRemoteImageSourceAllowed(source)) {
     const imageProps = source === undefined ? props : { ...props, source };
-    return style === undefined ? <ExpoImage {...imageProps} /> : <ExpoImage {...imageProps} style={style} />;
+    return style === undefined ? (
+      <ExpoImage {...imageProps} />
+    ) : (
+      <ExpoImage {...imageProps} style={style} />
+    );
   }
 
   return (

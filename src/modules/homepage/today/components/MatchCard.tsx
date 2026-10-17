@@ -4,7 +4,7 @@
 
 // Import librerie di base
 import { BlurView } from 'expo-blur';
-import React, { useMemo } from 'react';
+import React, { memo, useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import type { ImageStyle, TextStyle, ViewStyle } from 'react-native';
 import { Surface, TouchableRipple } from 'react-native-paper';
@@ -29,6 +29,125 @@ export type MatchCardProps = {
   onPressIn?: () => void;
 };
 
+type TeamSideStyles = {
+  logo: ImageStyle;
+  teamCol: ViewStyle;
+  teamName: TextStyle;
+};
+
+type ScoreStyles = {
+  finishedChip: ViewStyle;
+  finishedChipText: TextStyle;
+  liveDot: ViewStyle;
+  livePill: ViewStyle;
+  livePillText: TextStyle;
+  score: TextStyle;
+  scoreCol: ViewStyle;
+  scoreRow: ViewStyle;
+  scoreSep: TextStyle;
+  timeCentered: TextStyle;
+};
+
+function resolveMatchCardModel(match: Match) {
+  const time = match.date ? formatTimeLocal(match.date) : '--:--';
+  const finished = match.status === 'FT';
+  const live = match.status === 'LIVE';
+  const homeName = match.home_team?.name ?? t('common.unknown', 'Sconosciuto');
+  const awayName = match.away_team?.name ?? t('common.unknown', 'Sconosciuto');
+  return {
+    awayLogoUri:
+      match.away_team?.logo ||
+      (match.away_team?.name
+        ? `https://api.dicebear.com/7.x/initials/png?seed=${encodeURIComponent(match.away_team.name)}`
+        : undefined),
+    awayName,
+    fallbackA11y: `${ht('card.accessibility', 'Partita')}: ${homeName} vs ${awayName} - ${time}`,
+    finished,
+    homeLogoUri:
+      match.home_team?.logo ||
+      (match.home_team?.name
+        ? `https://api.dicebear.com/7.x/initials/png?seed=${encodeURIComponent(match.home_team.name)}`
+        : undefined),
+    homeName,
+    isUpcoming: !finished && !live,
+    live,
+    time,
+  };
+}
+
+const MatchTeamSide = memo(function MatchTeamSide({
+  logoUri,
+  matchId,
+  name,
+  side,
+  styles,
+}: {
+  logoUri?: string;
+  matchId: Match['id'];
+  name: string;
+  side: 'home' | 'away';
+  styles: TeamSideStyles;
+}) {
+  return (
+    <View style={styles.teamCol}>
+      <Image
+        source={logoUri || undefined}
+        style={styles.logo}
+        contentFit="contain"
+        cachePolicy="memory-disk"
+        onError={() => logger.warn('MatchCard.logo:error', { side, uri: logoUri, id: matchId })}
+      />
+      <Text style={styles.teamName} numberOfLines={2}>
+        {name}
+      </Text>
+    </View>
+  );
+});
+
+const MatchScore = memo(function MatchScore({
+  awayScore,
+  finished,
+  homeScore,
+  isUpcoming,
+  live,
+  styles,
+  time,
+}: {
+  awayScore: Match['score_away'];
+  finished: boolean;
+  homeScore: Match['score_home'];
+  isUpcoming: boolean;
+  live: boolean;
+  styles: ScoreStyles;
+  time: string;
+}) {
+  return (
+    <View style={styles.scoreCol}>
+      {finished || live ? (
+        <View style={styles.scoreRow}>
+          <Text style={styles.score}>{homeScore ?? '-'}</Text>
+          <Text style={styles.scoreSep}>-</Text>
+          <Text style={styles.score}>{awayScore ?? '-'}</Text>
+        </View>
+      ) : isUpcoming ? (
+        <Text style={styles.timeCentered}>{time}</Text>
+      ) : null}
+      {live ? (
+        <View style={styles.livePill}>
+          <View style={styles.liveDot} />
+          <Text style={styles.livePillText}>{ht('status.live', 'Live').toUpperCase()}</Text>
+        </View>
+      ) : finished ? (
+        <View style={styles.finishedChip}>
+          <Text style={styles.finishedChipText}>
+            {ht('status.finished', 'Finale').toUpperCase()}
+          </Text>
+        </View>
+      ) : null}
+    </View>
+  );
+});
+
 export function MatchCard({
   match,
   onPress,
@@ -42,23 +161,7 @@ export function MatchCard({
   const timeFontSize = Math.round((theme.fontSizes.md + theme.fontSizes.lg) / 2);
   const teamNameSize = Math.round((theme.fontSizes.xs + theme.fontSizes.sm) / 2);
   const logoSize = Math.round(theme.spacing['4xl']);
-  const time = match.date ? formatTimeLocal(match.date) : '--:--';
-  const finished = match.status === 'FT';
-  const live = match.status === 'LIVE';
-  const isUpcoming = !finished && !live;
-  const fallbackA11y = `${ht('card.accessibility', 'Partita')}: ${
-    match.home_team?.name ?? t('common.unknown', 'Sconosciuto')
-  } vs ${match.away_team?.name ?? t('common.unknown', 'Sconosciuto')} - ${time}`;
-  const homeLogoUri =
-    match.home_team?.logo ||
-    (match.home_team?.name
-      ? `https://api.dicebear.com/7.x/initials/png?seed=${encodeURIComponent(match.home_team.name)}`
-      : undefined);
-  const awayLogoUri =
-    match.away_team?.logo ||
-    (match.away_team?.name
-      ? `https://api.dicebear.com/7.x/initials/png?seed=${encodeURIComponent(match.away_team.name)}`
-      : undefined);
+  const model = resolveMatchCardModel(match);
 
   const styles = useMemo(() => {
     const next: {
@@ -177,6 +280,25 @@ export function MatchCard({
 
     return next;
   }, [theme, cardRadius, logoSize, timeFontSize, teamNameSize]);
+  const teamSideStyles = useMemo<TeamSideStyles>(
+    () => ({ logo: styles.logo, teamCol: styles.teamCol, teamName: styles.teamName }),
+    [styles],
+  );
+  const scoreStyles = useMemo<ScoreStyles>(
+    () => ({
+      finishedChip: styles.finishedChip,
+      finishedChipText: styles.finishedChipText,
+      liveDot: styles.liveDot,
+      livePill: styles.livePill,
+      livePillText: styles.livePillText,
+      score: styles.score,
+      scoreCol: styles.scoreCol,
+      scoreRow: styles.scoreRow,
+      scoreSep: styles.scoreSep,
+      timeCentered: styles.timeCentered,
+    }),
+    [styles],
+  );
 
   return (
     <Surface style={styles.card} elevation={1}>
@@ -195,7 +317,7 @@ export function MatchCard({
         />
         <TouchableRipple
           accessibilityRole="button"
-          accessibilityLabel={accessibilityLabel ?? fallbackA11y}
+          accessibilityLabel={accessibilityLabel ?? model.fallbackA11y}
           accessibilityHint={ht('card.hint', 'Apri i dettagli della partita')}
           testID={testID ?? `match-card-${match.id}`}
           style={styles.touch}
@@ -203,76 +325,36 @@ export function MatchCard({
           onPressIn={onPressIn}
         >
           <View style={styles.touchContent}>
-            {!isUpcoming && (
+            {!model.isUpcoming && (
               <View style={styles.timeRow}>
-                <Text style={styles.time}>{time}</Text>
+                <Text style={styles.time}>{model.time}</Text>
               </View>
             )}
 
             <View style={styles.teamsRow}>
-              <View style={styles.teamCol}>
-                <Image
-                  source={homeLogoUri || undefined}
-                  style={styles.logo}
-                  contentFit="contain"
-                  cachePolicy="memory-disk"
-                  onError={() =>
-                    logger.warn('MatchCard.logo:error', {
-                      side: 'home',
-                      uri: homeLogoUri,
-                      id: match.id,
-                    })
-                  }
-                />
-                <Text style={styles.teamName} numberOfLines={2}>
-                  {match.home_team?.name ?? t('common.unknown', 'Sconosciuto')}
-                </Text>
-              </View>
-
-              <View style={styles.scoreCol}>
-                {finished || live ? (
-                  <View style={styles.scoreRow}>
-                    <Text style={styles.score}>{match.score_home ?? '-'}</Text>
-                    <Text style={styles.scoreSep}>-</Text>
-                    <Text style={styles.score}>{match.score_away ?? '-'}</Text>
-                  </View>
-                ) : isUpcoming ? (
-                  <Text style={styles.timeCentered}>{time}</Text>
-                ) : null}
-                {live ? (
-                  <View style={styles.livePill}>
-                    <View style={styles.liveDot} />
-                    <Text style={styles.livePillText}>
-                      {ht('status.live', 'Live').toUpperCase()}
-                    </Text>
-                  </View>
-                ) : finished ? (
-                  <View style={styles.finishedChip}>
-                    <Text style={styles.finishedChipText}>
-                      {ht('status.finished', 'Finale').toUpperCase()}
-                    </Text>
-                  </View>
-                ) : null}
-              </View>
-
-              <View style={styles.teamCol}>
-                <Image
-                  source={awayLogoUri || undefined}
-                  style={styles.logo}
-                  contentFit="contain"
-                  cachePolicy="memory-disk"
-                  onError={() =>
-                    logger.warn('MatchCard.logo:error', {
-                      side: 'away',
-                      uri: awayLogoUri,
-                      id: match.id,
-                    })
-                  }
-                />
-                <Text style={styles.teamName} numberOfLines={2}>
-                  {match.away_team?.name ?? t('common.unknown', 'Sconosciuto')}
-                </Text>
-              </View>
+              <MatchTeamSide
+                logoUri={model.homeLogoUri}
+                matchId={match.id}
+                name={model.homeName}
+                side="home"
+                styles={teamSideStyles}
+              />
+              <MatchScore
+                awayScore={match.score_away}
+                finished={model.finished}
+                homeScore={match.score_home}
+                isUpcoming={model.isUpcoming}
+                live={model.live}
+                styles={scoreStyles}
+                time={model.time}
+              />
+              <MatchTeamSide
+                logoUri={model.awayLogoUri}
+                matchId={match.id}
+                name={model.awayName}
+                side="away"
+                styles={teamSideStyles}
+              />
             </View>
           </View>
         </TouchableRipple>

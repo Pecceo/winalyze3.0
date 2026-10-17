@@ -42,69 +42,99 @@ const withAlpha = (hex: string, alpha: number): string => {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 };
 
-export default function LeagueTabsLayout() {
-  const theme = useAppTheme();
-  const league = useLeagueContext();
-  const auth = useSupabaseAuth();
-  const isAuthReady = !auth.loading;
-  const isMinor = isAuthReady ? isMinorFromBirthDate(auth.user?.birthDate ?? null) : false;
-  const leagueData = league?.leagueData ?? null;
-  const normalizedSubType = (leagueData?.subType ?? '').trim().toLowerCase();
-  const isDomesticCup = normalizedSubType === 'domestic_cup';
-  const isLeagueSubTypeMissing = leagueData?.subType === null || leagueData?.subType === undefined;
-  const leagueKindPending =
-    league?.loading === true || (isLeagueSubTypeMissing && leagueData?.name === 'Caricamento...');
-  const showStandingsTab = !isDomesticCup && isLeaguesStandingsEnabled();
-  const showTeamsTab = !isDomesticCup && isLeaguesTeamsEnabled();
-  const showResearchTab = !isDomesticCup && isLeaguesSearchEnabled();
-  const quotesEnabled = isLeaguesQuotesEnabled();
-  const showQuotesTab = quotesEnabled && isAuthReady && !isMinor;
-  const backgroundColor = normalizeHexColor(leagueData?.backgroundColor);
-  const textColor = normalizeHexColor(leagueData?.textColor);
-  const activeTint = textColor ?? theme.colors.textPrimary;
-  const inactiveTint = textColor ? withAlpha(textColor, 0.6) : theme.colors.textMuted;
-  const indicatorColor = textColor ?? theme.colors.textPrimary;
-  const badgeTextColor = theme.colors.accentContrast ?? theme.colors.black;
-  const styles = useMemo(
-    () => ({
-      quotesTabBadge: {
-        backgroundColor: theme.colors.accent,
-        borderRadius: 999,
-        marginLeft: theme.spacing.xs,
-        paddingHorizontal: theme.spacing.xs + 1,
-        paddingVertical: 1,
-      },
-      quotesTabBadgeText: {
-        color: badgeTextColor,
-        fontSize: 9,
-        fontWeight: '700' as const,
-        letterSpacing: 0.4,
-        textTransform: 'uppercase' as const,
-      },
-      quotesTabLabel: {
-        alignItems: 'center' as const,
-        flexDirection: 'row' as const,
-      },
-      quotesTabLabelText: {
-        fontFamily: theme.textVariants.tabLabel.fontFamily,
-        fontSize: theme.textVariants.tabLabel.fontSize,
-        fontWeight: '600' as const,
-        textTransform: 'none' as const,
-      },
-      tabsLoadingPlaceholder: {
-        backgroundColor: theme.colors.transparent,
-        flex: 1,
-      },
-    }),
-    [badgeTextColor, theme],
-  );
+type AppTheme = ReturnType<typeof useAppTheme>;
 
+type LeagueTabsModel = ReturnType<typeof resolveLeagueTabsModel>;
+type LeagueTabsStyles = ReturnType<typeof buildLeagueTabsStyles>;
+
+function resolveLeagueTabsModel({
+  authLoading,
+  backgroundColor,
+  birthDate,
+  leagueLoading,
+  leagueName,
+  leagueSubType,
+  textColor,
+  theme,
+}: {
+  authLoading: boolean;
+  backgroundColor?: string | null;
+  birthDate?: string | null;
+  leagueLoading: boolean;
+  leagueName?: string | null;
+  leagueSubType?: string | null;
+  textColor?: string | null;
+  theme: AppTheme;
+}) {
+  const isAuthReady = !authLoading;
+  const isMinor = isAuthReady ? isMinorFromBirthDate(birthDate ?? null) : false;
+  const isDomesticCup = (leagueSubType ?? '').trim().toLowerCase() === 'domestic_cup';
+  const leagueKindPending =
+    leagueLoading ||
+    ((leagueSubType === null || leagueSubType === undefined) && leagueName === 'Caricamento...');
+  const normalizedBackground = normalizeHexColor(backgroundColor);
+  const normalizedText = normalizeHexColor(textColor);
+
+  return {
+    activeTint: normalizedText ?? theme.colors.textPrimary,
+    backgroundColor: normalizedBackground ?? theme.colors.surfaceAlt,
+    inactiveTint: normalizedText ? withAlpha(normalizedText, 0.6) : theme.colors.textMuted,
+    indicatorColor: normalizedText ?? theme.colors.textPrimary,
+    leagueKindPending,
+    showQuotesTab: isLeaguesQuotesEnabled() && isAuthReady && !isMinor,
+    showResearchTab: !isDomesticCup && isLeaguesSearchEnabled(),
+    showStandingsTab: !isDomesticCup && isLeaguesStandingsEnabled(),
+    showTeamsTab: !isDomesticCup && isLeaguesTeamsEnabled(),
+  };
+}
+
+function buildLeagueTabsStyles(theme: AppTheme) {
+  return {
+    quotesTabBadge: {
+      backgroundColor: theme.colors.accent,
+      borderRadius: 999,
+      marginLeft: theme.spacing.xs,
+      paddingHorizontal: theme.spacing.xs + 1,
+      paddingVertical: 1,
+    },
+    quotesTabBadgeText: {
+      color: theme.colors.accentContrast ?? theme.colors.black,
+      fontSize: 9,
+      fontWeight: '700' as const,
+      letterSpacing: 0.4,
+      textTransform: 'uppercase' as const,
+    },
+    quotesTabLabel: {
+      alignItems: 'center' as const,
+      flexDirection: 'row' as const,
+    },
+    quotesTabLabelText: {
+      fontFamily: theme.textVariants.tabLabel.fontFamily,
+      fontSize: theme.textVariants.tabLabel.fontSize,
+      fontWeight: '600' as const,
+      textTransform: 'none' as const,
+    },
+    tabsLoadingPlaceholder: {
+      backgroundColor: theme.colors.transparent,
+      flex: 1,
+    },
+  };
+}
+
+function LeagueTabsNavigator({
+  model,
+  styles,
+  theme,
+}: {
+  model: LeagueTabsModel;
+  styles: LeagueTabsStyles;
+  theme: AppTheme;
+}): React.JSX.Element {
   const renderTabLabel = (testID: string, label: string, color: string) => (
     <Text style={[styles.quotesTabLabelText, { color }]} testID={testID}>
       {label}
     </Text>
   );
-
   const renderQuotesTabLabel = (color: string) => (
     <View style={styles.quotesTabLabel} testID="tab.league.quotes">
       <Text style={[styles.quotesTabLabelText, { color }]}>{ld('tabs.quotes', 'Quote')}</Text>
@@ -113,17 +143,16 @@ export default function LeagueTabsLayout() {
       </View>
     </View>
   );
-
   const screenOptions: MaterialTopTabNavigationOptions = {
     tabBarStyle: {
-      backgroundColor: backgroundColor ?? theme.colors.surfaceAlt,
+      backgroundColor: model.backgroundColor,
       borderBottomColor: theme.colors.border,
       borderBottomWidth: StyleSheet.hairlineWidth,
     },
     sceneStyle: { backgroundColor: theme.colors.transparent },
-    tabBarIndicatorStyle: { backgroundColor: indicatorColor },
-    tabBarActiveTintColor: activeTint,
-    tabBarInactiveTintColor: inactiveTint,
+    tabBarIndicatorStyle: { backgroundColor: model.indicatorColor },
+    tabBarActiveTintColor: model.activeTint,
+    tabBarInactiveTintColor: model.inactiveTint,
     swipeEnabled: false,
     tabBarScrollEnabled: true,
     tabBarItemStyle: { width: 'auto' },
@@ -133,10 +162,6 @@ export default function LeagueTabsLayout() {
       textTransform: 'none',
     },
   };
-
-  if (leagueKindPending) {
-    return <View style={styles.tabsLoadingPlaceholder} testID="screen.league.tabs.loading" />;
-  }
 
   return (
     <TopTabs screenOptions={screenOptions}>
@@ -149,7 +174,7 @@ export default function LeagueTabsLayout() {
           title: ld('tabs.matchday', 'Giornata'),
         }}
       />
-      {showStandingsTab ? (
+      {model.showStandingsTab ? (
         <TopTabs.Screen
           name="standings"
           options={{
@@ -169,7 +194,7 @@ export default function LeagueTabsLayout() {
           title: ld('tabs.statistics', 'Statistiche'),
         }}
       />
-      {showTeamsTab ? (
+      {model.showTeamsTab ? (
         <TopTabs.Screen
           name="teams"
           options={{
@@ -198,7 +223,7 @@ export default function LeagueTabsLayout() {
           title: ld('tabs.referee', 'Arbitri'),
         }}
       />
-      {showResearchTab ? (
+      {model.showResearchTab ? (
         <TopTabs.Screen
           name="research"
           options={{
@@ -209,7 +234,7 @@ export default function LeagueTabsLayout() {
           }}
         />
       ) : null}
-      {showQuotesTab ? (
+      {model.showQuotesTab ? (
         <TopTabs.Screen
           name="quotes"
           options={{
@@ -221,4 +246,28 @@ export default function LeagueTabsLayout() {
       ) : null}
     </TopTabs>
   );
+}
+
+export default function LeagueTabsLayout() {
+  const theme = useAppTheme();
+  const league = useLeagueContext();
+  const auth = useSupabaseAuth();
+  const leagueData = league?.leagueData ?? null;
+  const model = resolveLeagueTabsModel({
+    authLoading: auth.loading,
+    backgroundColor: leagueData?.backgroundColor,
+    birthDate: auth.user?.birthDate,
+    leagueLoading: league?.loading === true,
+    leagueName: leagueData?.name,
+    leagueSubType: leagueData?.subType,
+    textColor: leagueData?.textColor,
+    theme,
+  });
+  const styles = useMemo(() => buildLeagueTabsStyles(theme), [theme]);
+
+  if (model.leagueKindPending) {
+    return <View style={styles.tabsLoadingPlaceholder} testID="screen.league.tabs.loading" />;
+  }
+
+  return <LeagueTabsNavigator model={model} styles={styles} theme={theme} />;
 }

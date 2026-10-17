@@ -59,6 +59,8 @@ const matchData = {
   date: '2027-01-01T20:00:00Z',
 };
 
+type SetupProps = { currentMatchData: typeof matchData };
+
 function setup({
   home = [officialPlayer(11, 1, 1), officialPlayer(12, 3, 1)],
   // l'away ha anche un difensore: nell'interleave cartesiano avvicina il MID 22 al MID 12
@@ -99,7 +101,11 @@ function setup({
     isPending: false,
     refetch: jest.fn(),
   });
-  return renderHook(() => useCombinedFormations({ enabled: true, matchData }));
+  return renderHook<ReturnType<typeof useCombinedFormations>, SetupProps>(
+    ({ currentMatchData }: SetupProps) =>
+      useCombinedFormations({ enabled: true, matchData: currentMatchData }),
+    { initialProps: { currentMatchData: matchData } },
+  );
 }
 
 describe('useCombinedFormations (Duelli)', () => {
@@ -144,6 +150,17 @@ describe('useCombinedFormations (Duelli)', () => {
     const { result } = setup();
     act(() => result.current.selectPlayerById('22'));
     expect(result.current.selectedPlayer?.id).toBe(22);
+  });
+
+  it('clears the selected player synchronously when the match changes', () => {
+    const { result, rerender } = setup();
+    const selected = result.current.homePlayers.find((player) => player.id === 12);
+    act(() => result.current.onPlayerPress(selected!));
+    expect(result.current.selectedPlayer?.id).toBe(12);
+
+    rerender({ currentMatchData: { ...matchData, id: 556 } });
+
+    expect(result.current.selectedPlayer).toBeNull();
   });
 
   it('builds fouls angles for movement players', () => {

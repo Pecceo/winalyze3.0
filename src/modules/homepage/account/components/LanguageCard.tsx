@@ -1,7 +1,7 @@
 import { ChevronDown, Languages } from 'lucide-react-native';
-import React, { useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
-import type { ImageStyle, TextStyle, ViewStyle } from 'react-native';
+import React, { memo, useCallback, useMemo, useState } from 'react';
+import { FlatList, StyleSheet, TouchableOpacity, View } from 'react-native';
+import type { ImageStyle, ListRenderItemInfo, TextStyle, ViewStyle } from 'react-native';
 import { Modal, Portal, Surface } from 'react-native-paper';
 
 import type { Locale } from '@/core/i18n';
@@ -26,6 +26,75 @@ type Props = {
   flags?: FlagsById;
   onChange: (value: Locale) => void;
 };
+
+type LanguageStyles = {
+  flag: ImageStyle;
+  flagFallback: ViewStyle;
+  flagFallbackText: TextStyle;
+  option: ViewStyle;
+  optionActive: ViewStyle;
+  optionInactive: ViewStyle;
+  optionLabel: TextStyle;
+  optionLabelActive: TextStyle;
+};
+
+function LanguageFlag({
+  fallback,
+  flags,
+  id,
+  styles,
+}: {
+  fallback: string;
+  flags?: FlagsById;
+  id: number;
+  styles: LanguageStyles;
+}) {
+  const uri = flags?.[id] ?? null;
+  const source = useMemo(() => (uri ? { uri } : null), [uri]);
+
+  if (source) return <Image source={source} style={styles.flag} contentFit="cover" />;
+  return (
+    <View style={styles.flagFallback}>
+      <Text variant="caption" style={styles.flagFallbackText}>
+        {fallback}
+      </Text>
+    </View>
+  );
+}
+
+const LanguageOptionRow = memo(function LanguageOptionRow({
+  active,
+  flags,
+  onSelect,
+  option,
+  styles,
+}: {
+  active: boolean;
+  flags?: FlagsById;
+  onSelect: (locale: Locale) => void;
+  option: LanguageOption;
+  styles: LanguageStyles;
+}) {
+  const handlePress = useCallback(() => onSelect(option.locale), [onSelect, option.locale]);
+
+  return (
+    <TouchableOpacity
+      style={[styles.option, active ? styles.optionActive : styles.optionInactive]}
+      onPress={handlePress}
+      accessibilityRole="button"
+      accessibilityLabel={option.label}
+      testID={`account.language.option.${option.locale}`}
+    >
+      <LanguageFlag fallback={option.shortLabel} flags={flags} id={option.id} styles={styles} />
+      <Text
+        variant="caption"
+        style={[styles.optionLabel, active ? styles.optionLabelActive : null]}
+      >
+        {option.label}
+      </Text>
+    </TouchableOpacity>
+  );
+});
 
 export function LanguageCard({ value, options, flags, onChange }: Props) {
   const theme = useAppTheme();
@@ -152,19 +221,26 @@ export function LanguageCard({ value, options, flags, onChange }: Props) {
     return next;
   }, [theme, flagSize]);
 
-  const renderFlag = (id: number, fallback: string) => {
-    const uri = flags?.[id] ?? null;
-    if (uri) {
-      return <Image source={{ uri }} style={styles.flag} contentFit="cover" />;
-    }
-    return (
-      <View style={styles.flagFallback}>
-        <Text variant="caption" style={styles.flagFallbackText}>
-          {fallback}
-        </Text>
-      </View>
-    );
-  };
+  const handleSelect = useCallback(
+    (locale: Locale) => {
+      onChange(locale);
+      setOpen(false);
+    },
+    [onChange],
+  );
+  const renderOption = useCallback(
+    ({ item }: ListRenderItemInfo<LanguageOption>) => (
+      <LanguageOptionRow
+        active={item.locale === value}
+        flags={flags}
+        onSelect={handleSelect}
+        option={item}
+        styles={styles}
+      />
+    ),
+    [flags, handleSelect, styles, value],
+  );
+  const renderSeparator = useCallback(() => <View style={styles.optionSpacer} />, [styles]);
 
   return (
     <Surface style={styles.card} elevation={1}>
@@ -189,7 +265,14 @@ export function LanguageCard({ value, options, flags, onChange }: Props) {
         accessibilityLabel={COPY.languageTitle}
         testID="account.language.open"
       >
-        {selected ? renderFlag(selected.id, selected.shortLabel) : null}
+        {selected ? (
+          <LanguageFlag
+            fallback={selected.shortLabel}
+            flags={flags}
+            id={selected.id}
+            styles={styles}
+          />
+        ) : null}
         <Text
           variant="caption"
           style={[styles.dropdownLabel, !selected ? styles.dropdownPlaceholder : null]}
@@ -208,38 +291,15 @@ export function LanguageCard({ value, options, flags, onChange }: Props) {
           <Text variant="label" style={styles.title}>
             {COPY.languageTitle}
           </Text>
-          <ScrollView
+          <FlatList
+            data={options}
+            ItemSeparatorComponent={renderSeparator}
+            keyExtractor={(option) => option.locale}
+            renderItem={renderOption}
             style={styles.modalList}
             showsVerticalScrollIndicator={false}
             testID="account.language.options"
-          >
-            {options.map((option, index) => {
-              const isActive = option.locale === value;
-              return (
-                <View key={option.locale}>
-                  <TouchableOpacity
-                    style={[styles.option, isActive ? styles.optionActive : styles.optionInactive]}
-                    onPress={() => {
-                      onChange(option.locale);
-                      setOpen(false);
-                    }}
-                    accessibilityRole="button"
-                    accessibilityLabel={option.label}
-                    testID={`account.language.option.${option.locale}`}
-                  >
-                    {renderFlag(option.id, option.shortLabel)}
-                    <Text
-                      variant="caption"
-                      style={[styles.optionLabel, isActive ? styles.optionLabelActive : null]}
-                    >
-                      {option.label}
-                    </Text>
-                  </TouchableOpacity>
-                  {index < options.length - 1 ? <View style={styles.optionSpacer} /> : null}
-                </View>
-              );
-            })}
-          </ScrollView>
+          />
         </Modal>
       </Portal>
     </Surface>

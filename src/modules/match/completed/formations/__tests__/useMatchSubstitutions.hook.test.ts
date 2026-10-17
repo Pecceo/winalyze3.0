@@ -74,12 +74,12 @@ describe('useMatchSubstitutions', () => {
     ] as unknown as TSubEventRow[]);
 
     goalsSpy.mockResolvedValue([
-      { player_id: 10, minute: 70, type: 14 },
-      { player_id: 99, related_player_id: 10, minute: 30, type: 14 },
+      { id: 101, player_id: 10, minute: 70, type: 14 },
+      { id: 102, player_id: 99, related_player_id: 10, minute: 30, type: 14 },
     ] as unknown as TGoalEventRow[]);
 
     cardsSpy.mockResolvedValue([
-      { player_id: 10, minute: 10, type: 19 },
+      { id: 201, player_id: 10, minute: 10, type: 19 },
     ] as unknown as TCardEventRow[]);
 
     const { result } = renderHook(
@@ -91,9 +91,9 @@ describe('useMatchSubstitutions', () => {
 
     const item = result.current.filtered[0];
     expect(item?.iconsIn).toEqual([
-      { typeId: 19, minute: 10 },
-      { typeId: ASSIST_EVENT_TYPE, minute: 30 },
-      { typeId: 14, minute: 70 },
+      { key: 'card-201-primary', typeId: 19, minute: 10 },
+      { key: 'goal-102-assist', typeId: ASSIST_EVENT_TYPE, minute: 30 },
+      { key: 'goal-101-primary', typeId: 14, minute: 70 },
     ]);
     expect(result.current.isEmpty).toBe(false);
   });

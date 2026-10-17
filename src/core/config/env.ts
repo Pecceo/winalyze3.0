@@ -51,7 +51,27 @@ export class EnvBootstrapError extends Error {
 }
 
 function getRuntimeEnvValue(key: RuntimeEnvKey): string | undefined {
-  const fromProcess = process.env[key];
+  let fromProcess: string | undefined;
+  switch (key) {
+    case 'EXPO_PUBLIC_SUPABASE_URL':
+      fromProcess = process.env.EXPO_PUBLIC_SUPABASE_URL;
+      break;
+    case 'EXPO_PUBLIC_SUPABASE_ANON_KEY':
+      fromProcess = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
+      break;
+    case 'EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY':
+      fromProcess = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+      break;
+    case 'EXPO_PUBLIC_SENTRY_DSN':
+      fromProcess = process.env.EXPO_PUBLIC_SENTRY_DSN;
+      break;
+    case 'EXPO_PUBLIC_POSTHOG_API_KEY':
+      fromProcess = process.env.EXPO_PUBLIC_POSTHOG_API_KEY;
+      break;
+    case 'EXPO_PUBLIC_APP_ENV':
+      fromProcess = process.env.EXPO_PUBLIC_APP_ENV;
+      break;
+  }
   if (typeof fromProcess === 'string') {
     return fromProcess;
   }

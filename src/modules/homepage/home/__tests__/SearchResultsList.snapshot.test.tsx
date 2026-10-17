@@ -1,5 +1,5 @@
 import { ThemeProvider } from '@shopify/restyle';
-import { render } from '@testing-library/react-native';
+import { fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
 
 import { baseTheme } from '@/core/theme/theme';
@@ -68,5 +68,22 @@ describe('SearchResultsList snapshot', () => {
   "Arbitro",
 ]
 `);
+  });
+
+  it('returns the pressed search result from a memoized row', () => {
+    const item = {
+      id: 't1',
+      name: 'Team One',
+      type: 'team',
+      image: 'http://img',
+    } as SearchResult;
+    const onPressItem = jest.fn();
+    const { getByTestId } = renderWithTheme(
+      <SearchResultsList items={[item]} onPressItem={onPressItem} />,
+    );
+
+    fireEvent.press(getByTestId('home.searchResult.team.t1'));
+
+    expect(onPressItem).toHaveBeenCalledWith(item);
   });
 });

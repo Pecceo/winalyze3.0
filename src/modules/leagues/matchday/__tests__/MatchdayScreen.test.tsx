@@ -218,6 +218,37 @@ describe('MatchdayScreen', () => {
     await waitFor(() => getByText('Giornata 3'));
   });
 
+  it('resets round and closes the sheet when the league changes', async () => {
+    useLeagueMatchdayReadModel.mockImplementation((_leagueId: string, selectedRound?: string) =>
+      makeQueryMock({
+        data: {
+          rounds: ['1', '2', '3'],
+          defaultRound: '2',
+          selectedRound: selectedRound || '2',
+          fixtures: [],
+        },
+      }),
+    );
+
+    const view = renderWithTheme(<MatchdayScreen leagueId="1" seasonId={2025} />);
+    fireEvent.press(view.getByTestId('matchday.nextRoundButton'));
+    await waitFor(() => expect(view.getByText('Giornata 3')).toBeTruthy());
+    fireEvent.press(view.getByTestId('matchday.roundSelector'));
+    expect(view.getByTestId('matchday.roundSheet')).toBeTruthy();
+
+    view.rerender(
+      <ThemeProvider theme={baseTheme}>
+        <MatchdayScreen leagueId="2" seasonId={2025} />
+      </ThemeProvider>,
+    );
+
+    await waitFor(() => expect(view.getByText('Giornata 2')).toBeTruthy());
+    expect(view.queryByTestId('matchday.roundSheet')).toBeNull();
+    expect(view.getByTestId('matchday.roundSelector').props.accessibilityState).toEqual({
+      expanded: false,
+    });
+  });
+
   it('per le coppe la griglia usa la lista verticale con etichette formattate', async () => {
     useLeagueMatchdayReadModel.mockReturnValue(
       makeQueryMock({

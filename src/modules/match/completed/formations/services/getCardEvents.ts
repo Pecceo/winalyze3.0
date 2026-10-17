@@ -30,7 +30,7 @@ export async function getCardEvents(
   try {
     let query = supabase
       .from('events')
-      .select('player_id, minute, type')
+      .select('id, player_id, minute, type')
       .eq('fixture_id', fixtureIdNum)
       .in('type', [...CARD_TYPES]);
 

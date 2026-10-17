@@ -8,6 +8,30 @@ import type { WinAiOutcome, WinAiValuebetRow } from './schemas';
 type WinAiSelectionSource = Pick<WinAiValuebetRow, 'selectionKey' | 'total'>;
 type WinAiMarketSource = Pick<WinAiValuebetRow, 'marketId' | 'marketKey' | 'marketLabel'>;
 
+type WinAiDateFormatKind = 'dateTime' | 'shortDate' | 'numericDate' | 'time' | 'month' | 'day';
+
+const DATE_FORMAT_OPTIONS: Record<WinAiDateFormatKind, Intl.DateTimeFormatOptions> = {
+  dateTime: { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' },
+  shortDate: { day: '2-digit', month: 'short' },
+  numericDate: { day: '2-digit', month: '2-digit' },
+  time: { hour: '2-digit', minute: '2-digit' },
+  month: { month: 'long', year: 'numeric' },
+  day: { weekday: 'long', day: '2-digit' },
+};
+
+const dateFormatterCache = new Map<string, Intl.DateTimeFormat>();
+
+function getDateFormatter(kind: WinAiDateFormatKind): Intl.DateTimeFormat {
+  const locale = getLocale();
+  const cacheKey = `${locale}:${kind}`;
+  const cached = dateFormatterCache.get(cacheKey);
+  if (cached) return cached;
+
+  const formatter = new Intl.DateTimeFormat(locale, DATE_FORMAT_OPTIONS[kind]);
+  dateFormatterCache.set(cacheKey, formatter);
+  return formatter;
+}
+
 function formatNumber(value: number, options?: Intl.NumberFormatOptions, fallback = '-'): string {
   if (!Number.isFinite(value)) return fallback;
   try {
@@ -58,12 +82,7 @@ export function formatWinAiDateTime(value: string | null | undefined): string {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '-';
   try {
-    return new Intl.DateTimeFormat(getLocale(), {
-      day: '2-digit',
-      month: 'short',
-      hour: '2-digit',
-      minute: '2-digit',
-    }).format(date);
+    return getDateFormatter('dateTime').format(date);
   } catch {
     return date.toISOString();
   }
@@ -74,10 +93,7 @@ export function formatWinAiShortDate(value: string | null | undefined): string {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '-';
   try {
-    return new Intl.DateTimeFormat(getLocale(), {
-      day: '2-digit',
-      month: 'short',
-    }).format(date);
+    return getDateFormatter('shortDate').format(date);
   } catch {
     return date.toISOString().slice(0, 10);
   }
@@ -88,10 +104,7 @@ export function formatWinAiNumericDate(value: string | null | undefined): string
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '-';
   try {
-    return new Intl.DateTimeFormat(getLocale(), {
-      day: '2-digit',
-      month: '2-digit',
-    }).format(date);
+    return getDateFormatter('numericDate').format(date);
   } catch {
     return date.toISOString().slice(5, 10);
   }
@@ -102,10 +115,7 @@ export function formatWinAiTime(value: string | null | undefined): string {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '-';
   try {
-    return new Intl.DateTimeFormat(getLocale(), {
-      hour: '2-digit',
-      minute: '2-digit',
-    }).format(date);
+    return getDateFormatter('time').format(date);
   } catch {
     return date.toISOString().slice(11, 16);
   }
@@ -116,10 +126,7 @@ export function formatWinAiMonthLabel(value: string | null | undefined): string 
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '-';
   try {
-    return new Intl.DateTimeFormat(getLocale(), {
-      month: 'long',
-      year: 'numeric',
-    }).format(date);
+    return getDateFormatter('month').format(date);
   } catch {
     return date.toISOString().slice(0, 7);
   }
@@ -130,10 +137,7 @@ export function formatWinAiDayLabel(value: string | null | undefined): string {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '-';
   try {
-    return new Intl.DateTimeFormat(getLocale(), {
-      weekday: 'long',
-      day: '2-digit',
-    }).format(date);
+    return getDateFormatter('day').format(date);
   } catch {
     return date.toISOString().slice(0, 10);
   }

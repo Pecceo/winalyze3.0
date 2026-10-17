@@ -1,4 +1,8 @@
-const PRODUCTION_REMOTE_IMAGE_HOST_ALLOWLIST = new Set(['winalyze.it', 'www.winalyze.it']);
+const PRODUCTION_REMOTE_IMAGE_HOST_ALLOWLIST = new Set([
+  'cdn.sportmonks.com',
+  'winalyze.it',
+  'www.winalyze.it',
+]);
 
 const PRODUCTION_REMOTE_IMAGE_URL_ALLOWLIST = new Set([
   'https://i.ibb.co/5m6gnvP/PREZZI-NON-ATTIVO.png',

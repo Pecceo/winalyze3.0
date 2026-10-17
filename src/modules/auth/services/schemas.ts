@@ -3,6 +3,7 @@
 
 import { z } from 'zod';
 
+import { loginPasswordSchema, newPasswordSchema } from '@/core/auth/passwordPolicy';
 import { parseBirthDateInput } from '@/core/utils/birthDate';
 
 export const usernameSchema = z
@@ -12,7 +13,7 @@ export const usernameSchema = z
 
 export const emailSchema = z.string().trim().email('invalid_email');
 
-export const passwordSchema = z.string().min(8, 'invalid_password');
+export const passwordSchema = newPasswordSchema;
 
 export const birthDateSchema = z.string().refine((value) => Boolean(parseBirthDateInput(value)), {
   message: 'invalid_birth_date',
@@ -41,7 +42,7 @@ export type RegisterInput = z.infer<typeof registerSchema>;
 
 export const loginSchema = z.object({
   email: emailSchema,
-  password: passwordSchema,
+  password: loginPasswordSchema,
 });
 
 export type LoginInput = z.infer<typeof loginSchema>;

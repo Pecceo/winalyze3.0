@@ -9,6 +9,7 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView } from 'react-nat
 
 import { useForm } from '@/app-lib/hooks/useForm';
 import { useToggle } from '@/app-lib/hooks/useToggle';
+import { isValidNewPassword } from '@/core/auth/passwordPolicy';
 import { useAuth } from '@/core/auth/useAuth';
 import { Text, useAppTheme } from '@/core/theme';
 
@@ -16,7 +17,9 @@ import { AuthCard } from '../components/AuthCard';
 import { AuthPrimaryButton } from '../components/AuthPrimaryButton';
 import { AuthShell } from '../components/AuthShell';
 import { AuthTextField } from '../components/AuthTextField';
+import { PasswordRequirements } from '../components/PasswordRequirements';
 import { COPY } from '../constants/copy';
+import { AUTH_COLORS } from '../constants/visual';
 import { registerAuthI18n } from '../i18n/register';
 import { exchangeAuthCallbackCode } from '../services/authCallback';
 import { mapAuthErrorMessage } from '../utils/mapAuthErrorMessage';
@@ -35,7 +38,7 @@ export function ResetPasswordScreen(): React.JSX.Element {
   const [sessionError, setSessionError] = useState<string | null>(null);
   const [sessionLoading, setSessionLoading] = useState(true);
   const [success, setSuccess] = useState(false);
-  const handledRef = useRef(false);
+  const exchangeRef = useRef<{ code: string; promise: Promise<void> } | null>(null);
 
   const form = useForm(
     {
@@ -43,7 +46,7 @@ export function ResetPasswordScreen(): React.JSX.Element {
         initialValue: '',
         validation: {
           required: true,
-          custom: (value) => (value.length >= 8 ? null : COPY.errorInvalidPassword),
+          custom: (value) => (isValidNewPassword(value) ? null : COPY.errorInvalidPassword),
         },
       },
       confirmPassword: {
@@ -62,26 +65,37 @@ export function ResetPasswordScreen(): React.JSX.Element {
   );
 
   useEffect(() => {
-    if (handledRef.current) return;
     const code = parseAuthCallbackCode(url, 'auth/reset-password');
     if (!code) {
       setSessionError(COPY.resetInvalidLink);
       setSessionLoading(false);
       return;
     }
-    handledRef.current = true;
+
+    let ignore = false;
+    const exchange =
+      exchangeRef.current?.code === code
+        ? exchangeRef.current
+        : { code, promise: exchangeAuthCallbackCode(code, 'recovery') };
+    exchangeRef.current = exchange;
     setSessionLoading(true);
     setSessionError(null);
-    void (async () => {
-      try {
-        await exchangeAuthCallbackCode(code, 'recovery');
+    void exchange.promise.then(
+      () => {
+        if (ignore) return;
         setSessionReady(true);
-      } catch {
-        setSessionError(COPY.resetInvalidLink);
-      } finally {
         setSessionLoading(false);
-      }
-    })();
+      },
+      () => {
+        if (ignore) return;
+        setSessionError(COPY.resetInvalidLink);
+        setSessionLoading(false);
+      },
+    );
+
+    return () => {
+      ignore = true;
+    };
   }, [url]);
 
   async function handleReset(values: Record<string, string>) {
@@ -193,6 +207,7 @@ export function ResetPasswordScreen(): React.JSX.Element {
                 </Pressable>
               }
             />
+            <PasswordRequirements password={form.values.password} />
             <AuthTextField
               label={COPY.fieldConfirmPassword}
               placeholder={COPY.placeholderConfirmPassword}
@@ -236,14 +251,14 @@ export function ResetPasswordScreen(): React.JSX.Element {
 const createStyles = (theme: ReturnType<typeof useAppTheme>) =>
   ({
     error: {
-      color: theme.colors.danger,
+      color: AUTH_COLORS.error,
     },
     keyboard: {
       flex: 1,
       justifyContent: 'center',
     },
     loadingText: {
-      color: theme.colors.textMuted,
+      color: AUTH_COLORS.textSecondary,
     },
     scroll: {
       flexGrow: 1,

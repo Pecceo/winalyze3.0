@@ -45,6 +45,37 @@ export type CombinedFormationsScreenProps = {
   };
 };
 
+function resolvePerfStatus({
+  enabled,
+  error,
+  hasData,
+  isEmpty,
+}: {
+  enabled: boolean;
+  error: unknown;
+  hasData: boolean;
+  isEmpty: boolean;
+}): MatchPerfStatus {
+  if (!enabled) return 'disabled';
+  if (error) return 'error';
+  if (isEmpty || !hasData) return 'empty';
+  return 'success';
+}
+
+function resolveLineupStatusTitle(lineupStatus: string | null | undefined): string | null {
+  if (lineupStatus === 'official') return cf('status.official', 'Formazione ufficiale');
+  if (lineupStatus === 'probable') return cf('status.probable', 'Probabili formazioni');
+  if (lineupStatus === 'estimated') return cf('status.estimated', 'Formazione stimata');
+  return null;
+}
+
+function resolveTeamLogo(
+  team: { logo?: string | null; image_path?: string | null } | null | undefined,
+  fallback?: string | null,
+) {
+  return team?.logo ?? team?.image_path ?? fallback;
+}
+
 export const CombinedFormationsScreen: React.FC<CombinedFormationsScreenProps> = ({
   matchData,
 }) => {
@@ -93,13 +124,7 @@ export const CombinedFormationsScreen: React.FC<CombinedFormationsScreenProps> =
     }),
     [awayPlayers.length, angles.length, referee, homePlayers.length, statsReady],
   );
-  const perfStatus: MatchPerfStatus = !enabled
-    ? 'disabled'
-    : error
-      ? 'error'
-      : isEmpty || !hasData
-        ? 'empty'
-        : 'success';
+  const perfStatus = resolvePerfStatus({ enabled, error, hasData, isEmpty });
   useMatchPerfOpen({
     analyticsEvent: 'Match.PreMatch.CombinedFormations.Perf.Open',
     loading: enabled ? loading : false,
@@ -130,22 +155,8 @@ export const CombinedFormationsScreen: React.FC<CombinedFormationsScreenProps> =
   );
 
   const selectedSide: 'home' | 'away' =
-    selectedPlayer && String(selectedPlayer.team_id) === String(matchData.home_team_id)
-      ? 'home'
-      : 'away';
-
-  const statusTitle = useMemo(() => {
-    switch (lineupStatus) {
-      case 'official':
-        return cf('status.official', 'Formazione ufficiale');
-      case 'probable':
-        return cf('status.probable', 'Probabili formazioni');
-      case 'estimated':
-        return cf('status.estimated', 'Formazione stimata');
-      default:
-        return null;
-    }
-  }, [lineupStatus]);
+    String(selectedPlayer?.team_id) === String(matchData.home_team_id) ? 'home' : 'away';
+  const statusTitle = resolveLineupStatusTitle(lineupStatus);
 
   if (!enabled) {
     return (
@@ -197,16 +208,8 @@ export const CombinedFormationsScreen: React.FC<CombinedFormationsScreenProps> =
             awayFormation={awayFormation}
             homePlayers={homePlayers}
             awayPlayers={awayPlayers}
-            homeTeamLogo={
-              matchData.home_team?.logo ??
-              matchData.home_team?.image_path ??
-              matchData.home_team_logo
-            }
-            awayTeamLogo={
-              matchData.away_team?.logo ??
-              matchData.away_team?.image_path ??
-              matchData.away_team_logo
-            }
+            homeTeamLogo={resolveTeamLogo(matchData.home_team, matchData.home_team_logo)}
+            awayTeamLogo={resolveTeamLogo(matchData.away_team, matchData.away_team_logo)}
             selectedPlayer={selectedPlayer}
             nearbyPlayers={nearbyPlayers}
             getPlayerPosition={getPlayerPosition}

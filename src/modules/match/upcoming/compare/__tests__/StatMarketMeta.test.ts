@@ -1,4 +1,4 @@
-import { STAT_MARKET_META } from '../views/StatisticsCompareView';
+import { STAT_MARKET_META } from '../constants/statMarketMeta';
 
 describe('STAT_MARKET_META league keys', () => {
   test('i gialli usano la media lega "cards"', () => {

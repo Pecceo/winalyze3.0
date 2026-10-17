@@ -16,3 +16,7 @@ BEGIN
   END IF;
 END;
 $$;
+
+-- The migration executor is postgres; ownership changes below require an
+-- explicit membership so postgres can SET ROLE to the non-login owner.
+GRANT winai_shadow_owner TO postgres;

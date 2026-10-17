@@ -7,9 +7,8 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import type { TextStyle, ViewStyle } from 'react-native';
 import { Appbar, Button, Modal, Portal, TextInput } from 'react-native-paper';
 
-import { Text, useAppTheme } from '@/core/theme';
 import { isValidNewPassword } from '@/core/auth/passwordPolicy';
-
+import { Text, useAppTheme } from '@/core/theme';
 import { PasswordRequirements } from '@/modules/auth/components/PasswordRequirements';
 
 import { COPY } from '../constants';

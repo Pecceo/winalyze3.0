@@ -30,6 +30,7 @@ export function AuthPrimaryButton({
   const theme = useAppTheme();
   const isDisabled = Boolean(disabled || loading);
   const styles = StyleSheet.create({
+    arrow: { position: 'absolute', right: 17 },
     button: {
       borderRadius: theme.radius.md,
       overflow: 'hidden',
@@ -45,7 +46,6 @@ export function AuthPrimaryButton({
       color: theme.colors.accentContrast,
       letterSpacing: 0.6,
     },
-    arrow: { position: 'absolute', right: 17 },
     pressed: {
       opacity: 0.9,
       transform: [{ scale: 0.99 }],

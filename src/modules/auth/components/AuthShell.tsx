@@ -13,8 +13,8 @@ import { Image } from '@/shared/components/SafeImage';
 import { COPY } from '../constants/copy';
 import { AUTH_COLORS } from '../constants/visual';
 
-const AUTH_BACKGROUND = require('../../../../assets/images/WinAlyze_APP01_Asset_Grafici_v1/sfondo_auth_stadio_v1.webp');
 const AUTH_REGISTRATION_BACKGROUND = require('../../../../assets/images/WinAlyze_APP01_Asset_Grafici_v1/sfondo_auth_registrazione_v1.webp');
+const AUTH_BACKGROUND = require('../../../../assets/images/WinAlyze_APP01_Asset_Grafici_v1/sfondo_auth_stadio_v1.webp');
 
 const ABSOLUTE_FILL = {
   bottom: 0,

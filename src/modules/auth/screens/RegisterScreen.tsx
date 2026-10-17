@@ -15,8 +15,8 @@ import {
 
 import { useForm } from '@/app-lib/hooks/useForm';
 import { useToggle } from '@/app-lib/hooks/useToggle';
-import { useAuth } from '@/core/auth/useAuth';
 import { isValidNewPassword } from '@/core/auth/passwordPolicy';
+import { useAuth } from '@/core/auth/useAuth';
 import { Text, useAppTheme } from '@/core/theme';
 import { formatBirthDate, parseBirthDateInput } from '@/core/utils/birthDate';
 
@@ -27,9 +27,9 @@ import { AuthPrimaryButton } from '../components/AuthPrimaryButton';
 import { AuthSelectField } from '../components/AuthSelectField';
 import { AuthShell } from '../components/AuthShell';
 import { AuthTextField } from '../components/AuthTextField';
-import { PasswordRequirements } from '../components/PasswordRequirements';
 import { BirthDatePickerDialog } from '../components/BirthDatePickerDialog';
 import { CountryPickerModal } from '../components/CountryPickerModal';
+import { PasswordRequirements } from '../components/PasswordRequirements';
 import { COPY } from '../constants/copy';
 import { buildSignupLegalConsentPayload } from '../constants/legal';
 import { AUTH_COLORS } from '../constants/visual';
@@ -94,16 +94,16 @@ function useRegisterScreenModel() {
     linkStrong: {
       color: AUTH_COLORS.accentBright,
     },
+    scroll: {
+      flexGrow: 1,
+      justifyContent: 'center',
+      paddingVertical: theme.spacing.lg,
+    },
     sectionLabel: {
       color: AUTH_COLORS.textSecondary,
       letterSpacing: 0.5,
       marginTop: theme.spacing.md,
       textTransform: 'uppercase',
-    },
-    scroll: {
-      flexGrow: 1,
-      justifyContent: 'center',
-      paddingVertical: theme.spacing.lg,
     },
   });
   const showPassword = useToggle(false);

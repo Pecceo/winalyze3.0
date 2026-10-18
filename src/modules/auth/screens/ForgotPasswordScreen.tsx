@@ -4,7 +4,7 @@
 import { useRouter } from 'expo-router';
 import { Mail } from 'lucide-react-native';
 import React from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
 
 import { useForm } from '@/app-lib/hooks/useForm';
 import { useAuth } from '@/core/auth/useAuth';
@@ -71,10 +71,10 @@ export function ForgotPasswordScreen(): React.JSX.Element {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-          <AuthBackButton
-            onPress={() => router.back()}
-            testID="auth.forgotPassword.back"
-          />
+          <AuthBackButton onPress={() => router.back()} testID="auth.forgotPassword.back" />
+          <View style={styles.illustration} accessible={false}>
+            <Mail size={62} color={AUTH_COLORS.accentBright} strokeWidth={1.35} />
+          </View>
           <AuthCard title={COPY.forgotTitle} subtitle={COPY.forgotSubtitle}>
             {form.submitError ? (
               <Text variant="bodyMuted" style={styles.error}>
@@ -126,12 +126,29 @@ const createStyles = (theme: ReturnType<typeof useAppTheme>) =>
       color: AUTH_COLORS.textMuted,
       textAlign: 'center',
     },
+    illustration: {
+      alignItems: 'center',
+      alignSelf: 'center',
+      backgroundColor: AUTH_COLORS.successSurface,
+      borderColor: AUTH_COLORS.accentBright,
+      borderRadius: 24,
+      borderWidth: 1,
+      height: 104,
+      justifyContent: 'center',
+      marginBottom: 20,
+      marginTop: 8,
+      shadowColor: AUTH_COLORS.accentBright,
+      shadowOpacity: 0.28,
+      shadowRadius: 18,
+      transform: [{ rotate: '-8deg' }],
+      width: 128,
+    },
     keyboard: {
       flex: 1,
       justifyContent: 'center',
     },
     scroll: {
       flexGrow: 1,
-      justifyContent: 'center',
+      justifyContent: 'flex-start',
     },
   }) as const;

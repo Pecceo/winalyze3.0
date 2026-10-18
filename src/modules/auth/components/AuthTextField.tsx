@@ -61,6 +61,7 @@ export function AuthTextField({
       color: AUTH_COLORS.error,
     },
     input: {
+      backgroundColor: AUTH_COLORS.transparent,
       color: AUTH_COLORS.text,
       flex: 1,
       fontSize: theme.fontSizes.md,

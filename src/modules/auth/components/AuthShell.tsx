@@ -66,7 +66,7 @@ export function AuthShell({
 }
 
 const styles = StyleSheet.create({
-  body: { flex: 1 },
+  body: { alignSelf: 'center', flex: 1, maxWidth: 520, width: '100%' },
   brand: { alignItems: 'center', marginBottom: 18, marginTop: 12 },
   footer: { marginTop: 14 },
   logo: { height: 43, width: 156 },

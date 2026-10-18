@@ -7,7 +7,11 @@ import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Text } from '@/core/theme';
-import { AUTH_BACKGROUND, AUTH_REGISTRATION_BACKGROUND, WINALYZE_LOGO } from '@/shared/assets/images';
+import {
+  AUTH_BACKGROUND,
+  AUTH_REGISTRATION_BACKGROUND,
+  WINALYZE_LOGO,
+} from '@/shared/assets/images';
 import { Image } from '@/shared/components/SafeImage';
 
 import { COPY } from '../constants/copy';

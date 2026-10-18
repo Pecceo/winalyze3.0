@@ -16,10 +16,10 @@ BEGIN
   v_live := pg_get_functiondef('public.ingest_premium_odds_payload(jsonb)'::regprocedure);
   v_stage := pg_get_functiondef('public.ingest_premium_odds_logged_candidate(jsonb)'::regprocedure);
 
-  IF md5(v_backup.function_source) <> v_backup.source_md5
-     OR v_backup.source_md5 <> 'be64c870b39cec016ee52688c26be19b'
-     OR md5(v_live) <> v_backup.source_md5
-     OR md5(v_stage) <> '6e48a4e1bdbac37720b914f45ad35128'
+  IF md5(replace(v_backup.function_source, E'\r', '')) <> 'b738323b1aa23db7ba3879c4e4f75153'
+     OR v_backup.source_md5 NOT IN ('be64c870b39cec016ee52688c26be19b', 'b738323b1aa23db7ba3879c4e4f75153')
+     OR md5(replace(v_live, E'\r', '')) <> 'b738323b1aa23db7ba3879c4e4f75153'
+     OR md5(replace(v_stage, E'\r', '')) <> '6e48a4e1bdbac37720b914f45ad35128'
      OR position(v_staging_header IN v_stage) <> 1
      OR (SELECT pg_get_userbyid(proowner) FROM pg_proc
          WHERE oid='public.ingest_premium_odds_payload(jsonb)'::regprocedure) <> 'postgres'

@@ -1,7 +1,7 @@
 {
   "name": "winalyze",
   "main": "expo-router/entry",
-  "version": "1.0.1",
+  "version": "1.0.3",
   "engines": {
     "node": ">=22.13.0"
   },

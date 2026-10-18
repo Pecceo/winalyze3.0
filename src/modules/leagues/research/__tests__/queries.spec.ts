@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { track } from '@/core/analytics';
 
 import {
@@ -50,27 +53,37 @@ const createRpcRow = (overrides: Record<string, unknown> = {}) => ({
   player_id: 1,
   player_name: 'P1',
   player_photo_url: null,
-  team_id: 100,
-  team_name: 'Team A',
-  team_logo_url: null,
+  team_id: 597,
+  team_name: 'Napoli',
+  team_logo_url: 'napoli-logo',
+  previous_team_id: 1123,
+  previous_team_name: 'Hellas Verona',
+  previous_team_logo_url: 'hellas-logo',
+  team_history: [
+    { id: 1123, name: 'Hellas Verona', logo_url: 'hellas-logo' },
+    { id: 597, name: 'Napoli', logo_url: 'napoli-logo' },
+  ],
+  category_avg: 2.4,
   delay_matches: 2,
   delay_minutes: 170,
   last_fixture_id: 1000,
-  last_fixture_date: '2025-01-01T00:00:00Z',
+  last_fixture_date: '2025-01-01T20:45:00',
   last_home_team_id: 100,
   last_home_team_name: 'Team A',
   last_home_team_logo_url: 'logo-a',
   last_away_team_id: 200,
   last_away_team_name: 'Team B',
   last_away_team_logo_url: 'logo-b',
+  last_player_team_id: 1123,
   next_fixture_id: 2000,
-  next_fixture_date: '2025-04-01T00:00:00Z',
-  next_home_team_id: 100,
-  next_home_team_name: 'Team A',
-  next_home_team_logo_url: 'logo-a',
+  next_fixture_date: '2025-04-01T18:30:00',
+  next_home_team_id: 597,
+  next_home_team_name: 'Napoli',
+  next_home_team_logo_url: 'napoli-logo',
   next_away_team_id: 201,
   next_away_team_name: 'Team C',
   next_away_team_logo_url: 'logo-c',
+  next_player_team_id: 597,
   ...overrides,
 });
 
@@ -84,23 +97,32 @@ describe('mapResearchRpcRows', () => {
       player: {
         id: 1,
         name: 'P1',
-        team: { id: 100, name: 'Team A' },
+        team: { id: 597, name: 'Napoli' },
+        currentTeam: { id: 597, name: 'Napoli' },
+        previousTeam: { id: 1123, name: 'Hellas Verona' },
+        teamHistory: [
+          { id: 1123, name: 'Hellas Verona' },
+          { id: 597, name: 'Napoli' },
+        ],
       },
+      categoryAverage: 2.4,
       delayMatches: 2,
       delayMinutes: 170,
       lastMatch: {
         id: 1000,
-        date: '01/01/2025',
+        date: '01-01-2025 - 20:45',
         home: { id: 100, name: 'Team A', logoUrl: 'logo-a' },
         away: { id: 200, name: 'Team B', logoUrl: 'logo-b' },
+        playerTeamId: 1123,
       },
       nextMatch: {
         id: 2000,
-        date: '01/04/2025',
+        date: '01-04-2025 - 18:30',
+        playerTeamId: 597,
       },
     });
     expect(results[0]?.player.photoUrl).toContain('api.dicebear.com');
-    expect(results[0]?.player.team?.logoUrl).toContain('api.dicebear.com');
+    expect(results[0]?.player.team?.logoUrl).toBe('napoli-logo');
   });
 
   it('sorts results by delay minutes and matches as a client-side safety net', () => {
@@ -111,6 +133,17 @@ describe('mapResearchRpcRows', () => {
     ]);
 
     expect(results.map((row) => row.id)).toEqual(['2', '3', '1']);
+  });
+
+  it('keeps the first canonical row when the RPC repeats a player id', () => {
+    const results = mapResearchRpcRows([
+      createRpcRow({ player_id: 7, category_avg: 1.0, delay_minutes: 500, delay_matches: 5 }),
+      createRpcRow({ player_id: 7, category_avg: 1.8, delay_minutes: 500, delay_matches: 5 }),
+      createRpcRow({ player_id: 8, category_avg: 2.0, delay_minutes: 400, delay_matches: 4 }),
+    ]);
+
+    expect(results).toHaveLength(2);
+    expect(results.find((row) => row.id === '7')?.categoryAverage).toBe(1);
   });
 
   it('rejects invalid RPC payloads explicitly', () => {
@@ -148,7 +181,6 @@ describe('searchResearchPlayers', () => {
 
     expect(supabase.rpc).toHaveBeenCalledWith('search_research_players', {
       league_id: 99,
-      season_id: null,
       position_type_id: 25,
       category: 'inceppato',
       min_matches: 1,
@@ -156,6 +188,8 @@ describe('searchResearchPlayers', () => {
       min_no_event_matches: 2,
       limit_count: 100,
     });
+    const rpcArgs = (supabase.rpc as jest.Mock).mock.calls[0]?.[1] as Record<string, unknown>;
+    expect(rpcArgs).not.toHaveProperty('season_id');
     expect(supabase.request.abortSignal).toHaveBeenCalledWith(abortController.signal);
     expect(results[0]?.delayMinutes).toBe(170);
     expect(track).toHaveBeenCalledWith(
@@ -215,5 +249,27 @@ describe('searchResearchPlayers', () => {
     await expect(
       searchResearchPlayers(createFilters(), { client: supabase as never }),
     ).rejects.toMatchObject({ code: 'validation-error' });
+  });
+});
+
+describe('research transfer-scope migration', () => {
+  it('aggregates season totals and carries historical player teams', () => {
+    const baseline = readFileSync(
+      join(process.cwd(), 'supabase/migrations/20260822165712_production_schema_baseline.sql'),
+      'utf8',
+    );
+    const start = baseline.indexOf('CREATE OR REPLACE FUNCTION "public"."search_research_players"');
+    const end = baseline.indexOf('\n\nALTER FUNCTION "public"."search_research_players"', start);
+
+    expect(start).toBeGreaterThanOrEqual(0);
+    expect(end).toBeGreaterThan(start);
+    const sql = baseline.slice(start, end);
+
+    expect(sql).toContain('sum(pgs.matches_played)');
+    expect(sql).toContain('sum(pgs.total_shots_on_target)');
+    expect(sql).toContain('psm.player_team_id');
+    expect(sql).toContain('team_history');
+    expect(sql).toContain('last_player_team_id');
+    expect(sql).not.toContain('partition by ep.player_id, ep.team_id');
   });
 });

@@ -1,13 +1,12 @@
 // File: src/modules/homepage/home/components/SearchBar.tsx
 // Descrizione: Barra di ricerca Home con risultati e recenti.
 
-import { BlurView } from 'expo-blur';
 import { useRouter } from 'expo-router';
 import { Search, X } from 'lucide-react-native';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Keyboard, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
-import type { TextStyle, ViewStyle } from 'react-native';
-import { IconButton, Portal, Searchbar, Surface } from 'react-native-paper';
+import { Keyboard, View, useWindowDimensions } from 'react-native';
+import type { ViewStyle } from 'react-native';
+import { IconButton, Searchbar } from 'react-native-paper';
 
 import { track } from '@/src/core/analytics';
 import { isHomeSearchEnabled } from '@/src/core/flags';
@@ -19,8 +18,34 @@ import { hh } from '../i18n/register';
 import { addRecent, clearRecents, loadRecents } from '../lib/recents';
 import type { SearchResult, SearchStatus } from '../types';
 
-import { RecentSearchesList } from './RecentSearchesList';
-import { SearchResultsList } from './SearchResultsList';
+import { SearchBarOverlay, type SearchOverlayMode } from './SearchBarOverlay';
+import { useSearchBarStyles } from './useSearchBarStyles';
+
+function resolveOverlayMode({
+  enabled,
+  focused,
+  query,
+  recentCount,
+  resultCount,
+  status,
+}: {
+  enabled: boolean;
+  focused: boolean;
+  query: string;
+  recentCount: number;
+  resultCount: number;
+  status: SearchStatus;
+}): SearchOverlayMode | null {
+  if (!focused) return null;
+  if (query.length === 0) return recentCount > 0 ? 'recents' : null;
+  if (query.trim().length < SEARCH.MIN_CHARS) return 'hint';
+  if (!enabled) return null;
+  if (status === 'loading') return 'searching';
+  if (status === 'error') return 'error';
+  if (status === 'empty') return 'empty';
+  if (status === 'success' && resultCount > 0) return 'results';
+  return null;
+}
 
 interface SearchBarProps {
   searchQuery: string;
@@ -48,6 +73,7 @@ export const SearchBar = ({
   const router = useRouter();
   const { theme, layout } = useHomeTokens();
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
+  const { inputStyle, searchBarStyle, themedStyles } = useSearchBarStyles(theme, layout);
   const [focused, setFocused] = useState(false);
   const [recents, setRecents] = useState<string[]>([]);
   const anchorRef = useRef<View | null>(null);
@@ -80,12 +106,6 @@ export const SearchBar = ({
       setAnchor({ x, y, width, height });
     });
   }, []);
-
-  useEffect(() => {
-    if (focused) {
-      requestAnimationFrame(measureAnchor);
-    }
-  }, [focused, measureAnchor]);
 
   const handleResultPress = useCallback(
     (item: SearchResult) => {
@@ -151,86 +171,6 @@ export const SearchBar = ({
     onSearch(query);
   }, [onSearch, searchQuery]);
 
-  const trimmedQuery = searchQuery.trim();
-
-  const themedStyles = useMemo(() => {
-    const next: {
-      clearButton: ViewStyle;
-      input: TextStyle;
-      overlayBackdrop: ViewStyle;
-      overlayContainer: ViewStyle;
-      overlayFill: ViewStyle;
-      overlayRoot: ViewStyle;
-      overlaySurface: ViewStyle;
-      row: ViewStyle;
-      searchbar: ViewStyle;
-    } = {
-      clearButton: {
-        height: layout.searchHeight - Math.max(theme.spacing.sm, 8),
-        justifyContent: 'center',
-        margin: 0,
-        width: layout.searchHeight - Math.max(theme.spacing.sm, 8),
-      },
-      input: {
-        paddingLeft: 0,
-        paddingVertical: 0,
-      },
-      overlayBackdrop: {
-        backgroundColor: theme.colors.black,
-        opacity: 0.2,
-        ...StyleSheet.absoluteFillObject,
-      },
-      overlayContainer: {
-        borderColor: theme.colors.glassBorder,
-        borderRadius: theme.radius.lg,
-        borderWidth: StyleSheet.hairlineWidth,
-        overflow: 'hidden',
-        position: 'absolute',
-        zIndex: 2,
-      },
-      overlayFill: {
-        backgroundColor: theme.colors.glassOverlay,
-        borderRadius: theme.radius.lg,
-        ...StyleSheet.absoluteFillObject,
-      },
-      overlayRoot: {
-        ...StyleSheet.absoluteFillObject,
-      },
-      overlaySurface: { backgroundColor: theme.colors.transparent },
-      row: { alignItems: 'center', flexDirection: 'row' },
-      searchbar: {
-        flex: 1,
-      },
-    };
-
-    return next;
-  }, [theme]);
-
-  const searchBarStyle = useMemo(
-    () => [
-      themedStyles.searchbar,
-      {
-        backgroundColor: theme.colors.searchPill,
-        borderRadius: theme.radius.pill,
-        height: layout.searchHeight,
-        minHeight: layout.searchHeight,
-      },
-    ],
-    [themedStyles, theme.colors.searchPill, theme.radius.pill, layout.searchHeight],
-  );
-
-  const inputStyle = useMemo(() => {
-    const textStyle: TextStyle = {
-      color: theme.colors.searchPillText,
-      fontFamily: theme.textVariants.search.fontFamily,
-      fontSize: theme.textVariants.search.fontSize,
-      height: layout.searchHeight,
-      includeFontPadding: false,
-      textAlignVertical: 'center',
-    };
-    return [themedStyles.input, textStyle];
-  }, [themedStyles, theme, layout.searchHeight]);
-
   const renderRightAdornment = useCallback(
     ({ style, testID }: { color: string; style: { marginRight: number }; testID: string }) => {
       if (searchQuery.length === 0 || searching) return null;
@@ -249,8 +189,6 @@ export const SearchBar = ({
       );
     },
     [
-      hh,
-      layout.searchHeight,
       layout.searchIconSize,
       onClear,
       searchQuery.length,
@@ -261,22 +199,14 @@ export const SearchBar = ({
     ],
   );
 
-  const showResults =
-    searchStatus === 'success' &&
-    searchResults.length > 0 &&
-    trimmedQuery.length >= SEARCH.MIN_CHARS &&
-    isHomeSearchEnabled();
-  const showSearching =
-    searchStatus === 'loading' && trimmedQuery.length >= SEARCH.MIN_CHARS && isHomeSearchEnabled();
-  const showNoResults =
-    searchStatus === 'empty' && trimmedQuery.length >= SEARCH.MIN_CHARS && isHomeSearchEnabled();
-  const showError =
-    searchStatus === 'error' && trimmedQuery.length >= SEARCH.MIN_CHARS && isHomeSearchEnabled();
-  const showHint = searchQuery.length > 0 && trimmedQuery.length < SEARCH.MIN_CHARS;
-  const showRecents = focused && searchQuery.length === 0 && recents.length > 0;
-  const showOverlay =
-    focused &&
-    (showResults || showSearching || showNoResults || showError || showHint || showRecents);
+  const overlayMode = resolveOverlayMode({
+    enabled: isHomeSearchEnabled(),
+    focused,
+    query: searchQuery,
+    recentCount: recents.length,
+    resultCount: searchResults.length,
+    status: searchStatus,
+  });
 
   const overlayLeft = anchor.width > 0 ? anchor.x : layout.pagePadding;
   const overlayWidth =
@@ -333,6 +263,11 @@ export const SearchBar = ({
     [onSearchChange, onSearch],
   );
 
+  const handleOverlayDismiss = useCallback(() => {
+    Keyboard.dismiss();
+    setFocused(false);
+  }, []);
+
   return (
     <View>
       <View ref={anchorRef} style={themedStyles.row} onLayout={measureAnchor}>
@@ -361,90 +296,27 @@ export const SearchBar = ({
         />
       </View>
 
-      {showOverlay && (
-        <Portal>
-          <View style={themedStyles.overlayRoot} pointerEvents="box-none">
-            <BlurView
-              intensity={18}
-              tint={theme.mode === 'dark' ? 'dark' : 'light'}
-              style={[StyleSheet.absoluteFill, overlayBlurStyle]}
-              pointerEvents="none"
-            />
-            <View
-              style={[themedStyles.overlayBackdrop, overlayBackdropStyle]}
-              pointerEvents="none"
-            />
-            <Pressable
-              style={[StyleSheet.absoluteFill, overlayDismissStyle]}
-              onPress={() => {
-                Keyboard.dismiss();
-                setFocused(false);
-              }}
-            />
-            <View style={[themedStyles.overlayContainer, overlayContainerStyle]}>
-              <BlurView
-                intensity={40}
-                tint={theme.mode === 'dark' ? 'dark' : 'light'}
-                style={StyleSheet.absoluteFill}
-                pointerEvents="none"
-              />
-              <View style={themedStyles.overlayFill} pointerEvents="none" />
-              <Surface style={themedStyles.overlaySurface}>
-                {showResults && (
-                  <SearchResultsList items={searchResults} onPressItem={handleResultPress} />
-                )}
-                {showSearching && (
-                  <SearchResultsList
-                    items={[]}
-                    onPressItem={() => undefined}
-                    emptyLabel={
-                      isSlow
-                        ? hh(
-                            'search.searchingSlow',
-                            'Ricerca in corso, potrebbe volerci qualche secondo...',
-                          )
-                        : hh('search.searching', 'Ricerca in corso...')
-                    }
-                  />
-                )}
-                {showError && (
-                  <SearchResultsList
-                    items={[]}
-                    onPressItem={() => undefined}
-                    emptyLabel={
-                      searchErrorMessage ??
-                      hh('search.error', 'Non siamo riusciti a completare la ricerca.')
-                    }
-                  />
-                )}
-                {showNoResults && (
-                  <SearchResultsList
-                    items={[]}
-                    onPressItem={() => undefined}
-                    emptyLabel={hh('search.noResults', 'Nessun risultato trovato')}
-                  />
-                )}
-                {showHint && (
-                  <SearchResultsList
-                    items={[]}
-                    onPressItem={() => undefined}
-                    emptyLabel={`${hh('search.minChars', 'Minimo caratteri')}: ${SEARCH.MIN_CHARS}`}
-                  />
-                )}
-                {showRecents && (
-                  <RecentSearchesList
-                    items={recents}
-                    onPressItem={handleRecentPress}
-                    onClearAll={handleClearAll}
-                    headerLabel={hh('search.recents', 'Ricerche recenti')}
-                    clearLabel={hh('search.clearAll', 'Cancella tutto')}
-                  />
-                )}
-              </Surface>
-            </View>
-          </View>
-        </Portal>
-      )}
+      {overlayMode ? (
+        <SearchBarOverlay
+          backdropStyle={[themedStyles.overlayBackdrop, overlayBackdropStyle]}
+          blurStyle={overlayBlurStyle}
+          containerStyle={[themedStyles.overlayContainer, overlayContainerStyle]}
+          dismissStyle={overlayDismissStyle}
+          errorMessage={searchErrorMessage}
+          fillStyle={themedStyles.overlayFill}
+          isSlow={isSlow}
+          mode={overlayMode}
+          onClearRecents={handleClearAll}
+          onDismiss={handleOverlayDismiss}
+          onRecentPress={handleRecentPress}
+          onResultPress={handleResultPress}
+          recents={recents}
+          results={searchResults}
+          rootStyle={themedStyles.overlayRoot}
+          surfaceStyle={themedStyles.overlaySurface}
+          tint={theme.mode === 'dark' ? 'dark' : 'light'}
+        />
+      ) : null}
     </View>
   );
 };

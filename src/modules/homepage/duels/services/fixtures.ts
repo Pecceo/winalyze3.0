@@ -19,6 +19,7 @@ interface FixtureRow {
   home_team_id: number | null;
   away_team_id: number | null;
   league_id: number | null;
+  season_id: number | null;
 }
 
 const FixtureRowSchema = z.object({
@@ -28,6 +29,7 @@ const FixtureRowSchema = z.object({
   home_team_id: z.number().nullable().optional(),
   away_team_id: z.number().nullable().optional(),
   league_id: z.number().nullable().optional(),
+  season_id: z.number().nullable().optional(),
 });
 
 const SCOPE = DUELS_SCOPE;
@@ -44,10 +46,11 @@ export async function resolveUpcomingFixtureId(params: {
   homeTeamId: string | number;
   awayTeamId: string | number;
   leagueId?: string | number;
+  seasonId?: string | number | null;
   signal?: AbortSignal;
   client?: SupabaseClientType;
 }): Promise<number | null> {
-  const { homeTeamId, awayTeamId, leagueId, signal } = params;
+  const { homeTeamId, awayTeamId, leagueId, seasonId, signal } = params;
 
   // SECTION: Timeout & Abort
   const internalController = new AbortController();
@@ -78,12 +81,14 @@ export async function resolveUpcomingFixtureId(params: {
       `and(home_team_id.eq.${homeTeamId},away_team_id.eq.${awayTeamId})`,
       `and(home_team_id.eq.${awayTeamId},away_team_id.eq.${homeTeamId})`,
     ].join(',');
+    const seasonIdNum =
+      seasonId !== null && seasonId !== undefined && seasonId !== '' ? Number(seasonId) : null;
 
     // NOTE: La libreria supabase non espone direttamente signal; fallback: race manuale
     const futurePromise = (async () => {
       let query = supabase
         .from('fixtures')
-        .select('id, date, status, home_team_id, away_team_id, league_id')
+        .select('id, date, status, home_team_id, away_team_id, league_id, season_id')
         .or(orExpr)
         .gte('date', nowIso)
         .order('date', { ascending: true })
@@ -93,6 +98,9 @@ export async function resolveUpcomingFixtureId(params: {
         if (Number.isFinite(leagueIdNum)) {
           query = query.eq('league_id', leagueIdNum);
         }
+      }
+      if (seasonIdNum !== null && Number.isFinite(seasonIdNum)) {
+        query = query.eq('season_id', seasonIdNum);
       }
       return query;
     })();
@@ -132,7 +140,7 @@ export async function resolveUpcomingFixtureId(params: {
     const livePromise = (async () => {
       let liveQuery = supabase
         .from('fixtures')
-        .select('id, date, status, home_team_id, away_team_id, league_id')
+        .select('id, date, status, home_team_id, away_team_id, league_id, season_id')
         .or(orExpr)
         .eq('status', 'LIVE')
         .order('date', { ascending: true })
@@ -142,6 +150,9 @@ export async function resolveUpcomingFixtureId(params: {
         if (Number.isFinite(leagueIdNum)) {
           liveQuery = liveQuery.eq('league_id', leagueIdNum);
         }
+      }
+      if (seasonIdNum !== null && Number.isFinite(seasonIdNum)) {
+        liveQuery = liveQuery.eq('season_id', seasonIdNum);
       }
       return liveQuery;
     })();

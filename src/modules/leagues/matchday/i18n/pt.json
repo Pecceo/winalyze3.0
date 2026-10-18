@@ -9,7 +9,15 @@
   "selectRoundNext": "Selecionar próxima rodada",
   "selectRoundCup": "Selecionar eliminatória",
   "searchRoundPlaceholder": "Buscar rodada...",
-  "selectRoundHint": "Abra o menu para escolher a rodada",
+  "selectRoundHint": "Abra a grade para escolher a rodada",
+  "matchesCount": "{{count}} partidas",
+  "sheet": {
+    "title": "Escolha a rodada",
+    "close": "Fechar",
+    "played": "jogada",
+    "current": "atual",
+    "future": "próxima"
+  },
   "selectRoundItem": "Selecionar {{round}}",
   "roundMenu": "Menu de rodadas",
   "roundNumberLabel": "Rodada {{round}}",
@@ -44,7 +52,8 @@
   },
   "status": {
     "finished": "Final",
-    "live": "Ao vivo"
+    "ft": "FT",
+    "live": "LIVE"
   },
   "winner": {
     "title": "Vencedora"

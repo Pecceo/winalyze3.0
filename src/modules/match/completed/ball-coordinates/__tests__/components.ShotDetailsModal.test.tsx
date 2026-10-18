@@ -26,7 +26,7 @@ describe('ShotDetailsModal', () => {
     expect(tree).toBeNull();
   });
 
-  it('mostra dettagli corretti e chiude al tap del pulsante', () => {
+  it('mostra dettagli (esito, giocatore, squadra, minuto, xG) e chiude al tap del backdrop', () => {
     const onClose = jest.fn();
     const shot: BallCoordinateShot = {
       id: '1',
@@ -36,12 +36,16 @@ describe('ShotDetailsModal', () => {
       playercoordinates_x: 10,
       playercoordinates_y: 20,
       goalmouthcoordinates_x: null,
-      goalmouthcoordinates_y: null,
-      goalmouthcoordinates_z: null,
+      goalmouthcoordinates_y: 50,
+      goalmouthcoordinates_z: 20,
       shottype: 'goal',
       situation: 'regular',
       bodypart: 'right-foot',
       time: 12,
+      xg: 0.44,
+      xgot: 0.6,
+      is_goal: true,
+      goalmouth_location: 'low-centre',
       player: { id: 'p1', display_name: 'Mario Rossi', jersey: 9 },
       team: { id: '100', name: 'Home', logo: null },
     };
@@ -50,15 +54,12 @@ describe('ShotDetailsModal', () => {
       <ShotDetailsModal visible={true} shot={shot} onClose={onClose} />,
     );
 
-    // Etichetta outcome tradotta presente (contenuta nello stesso Text dell'icona)
     expect(getByText(new RegExp(bc('outcome.goal')))).toBeTruthy();
-    // Minuto con apice primo
-    expect(getByText('12′')).toBeTruthy();
-    // Nomi player/team
     expect(getByText('Mario Rossi')).toBeTruthy();
-    expect(getByText('Home')).toBeTruthy();
+    expect(getByText(/Home/)).toBeTruthy();
+    expect(getByText(/12′/)).toBeTruthy();
+    expect(getByText('0.44')).toBeTruthy();
 
-    // Azione di chiusura: tap sul backdrop
     fireEvent.press(getByTestId('backdrop'));
     expect(onClose).toHaveBeenCalledTimes(1);
   });

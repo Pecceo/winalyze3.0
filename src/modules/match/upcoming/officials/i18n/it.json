@@ -14,6 +14,15 @@
   "disabled": "Funzione temporaneamente disabilitata",
   "empty": "Dati non disponibili per questa partita",
   "noFormation": "Formazione non disponibile",
+  "status": {
+    "official": "Formazione ufficiale",
+    "probable": "Probabili formazioni",
+    "estimated": "Formazione stimata",
+    "kickoffLabel": "Calcio d'inizio tra",
+    "estimatedHint": "XI stimato: infortuni e squalifiche considerati",
+    "substituted": "sostituito",
+    "out": "indisponibile"
+  },
   "unavailable": {
     "title": "Indisponibili",
     "countTitle": "Indisponibili",

@@ -23,4 +23,10 @@ export { getLineups } from './services/getLineups';
 export { getMatchRatings } from './services/getMatchRatings';
 export { getSuperpowers } from './services/getSuperpowers';
 
-export type { OverviewStats, DetailedStats, LineupRow, MatchRatingRow } from './types';
+export type {
+  OverviewStats,
+  DetailedStats,
+  LineupRow,
+  MatchRatingRow,
+  SuperpowerItem,
+} from './types';

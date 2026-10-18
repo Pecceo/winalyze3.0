@@ -30,6 +30,7 @@
     "tackles": "Tackles",
     "total_goals": "Goals",
     "total_assists": "Assists",
+    "goal_assist_total": "G+A",
     "rating_avg": "Rating",
     "minutes_played_avg": "Minutes",
     "shots_total_avg": "Total shots",

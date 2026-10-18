@@ -6,11 +6,13 @@
 
 export { PerformanceScreen } from './screens/PerformanceScreen';
 export { useTeamPerformance } from './hooks/useTeamPerformance';
-export { PerformanceTable } from './components/PerformanceTable';
 export { ViewModeToggle } from './components/ViewModeToggle';
-export { ComparisonBanner } from './components/ComparisonBanner';
+export { CategoryChips } from './components/CategoryChips';
+export { ComparePanel } from './components/ComparePanel';
+export { PerformanceGrid } from './components/PerformanceGrid';
 export { PerformanceProvider, usePerformance } from './context/PerformanceProvider';
 export { getTeamStatsByLeague } from './services/queries';
+export { getCategories, getCategoryByKey, type PerfCategoryKey } from './utils/grid';
 export * from './services/schemas';
 
 // Esportazioni: componenti UI + hook + tipi dominio (schemas).

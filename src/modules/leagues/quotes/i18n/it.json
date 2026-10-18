@@ -9,6 +9,8 @@
   },
   "selectMatch": "Seleziona Partita",
   "emptyMatches": "Nessuna partita disponibile per questo campionato",
+  "seasonEndedTitle": "Stagione conclusa",
+  "seasonEndedSubtitle": "La stagione è terminata: non possono esserci altre partite.",
   "emptyMarkets": "Nessun mercato disponibile",
   "emptyMarketsSubtitle": "Cambia partita o categoria e riprova",
   "oddsListTitle": "Quote disponibili",
@@ -54,7 +56,18 @@
   "odds": {
     "probability": "Prob.",
     "expand": "Mostra altre {{count}} quote",
-    "collapse": "Nascondi quote"
+    "collapse": "Nascondi quote",
+    "compareCount": "Confronta {{count}} bookmaker"
+  },
+  "line": {
+    "label": "Linea"
+  },
+  "value": {
+    "badge": "Miglior valore"
+  },
+  "player": {
+    "search": "Cerca giocatore…",
+    "more": "+{{count}} — affina con la ricerca"
   },
   "categories": {
     "partita": "Partita",

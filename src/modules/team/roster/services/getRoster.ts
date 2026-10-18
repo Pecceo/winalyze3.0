@@ -6,6 +6,11 @@
 import { track } from '@/core/analytics';
 import { logger } from '@/core/logger/logger';
 import { getSupabaseClient, type SupabaseClientType } from '@/core/supabase';
+import {
+  buildTeamScopePairsPayload,
+  getCompetitionLeagueIds,
+  type TeamCompetitionScope,
+} from '@/modules/team/common/competitionScope';
 
 import type { RosterData } from '../types';
 
@@ -69,14 +74,32 @@ function toPositiveInteger(value: unknown): number | null {
   return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
 }
 
+function buildRosterRpcArgs(teamId: number, competitionScope?: TeamCompetitionScope) {
+  const singlePair = competitionScope?.mode === 'single' ? competitionScope.pairs[0] : null;
+  const leagueIds = getCompetitionLeagueIds(competitionScope).filter(
+    (value) => Number.isInteger(value) && value > 0,
+  );
+
+  return {
+    p_team_id: teamId,
+    p_scope_mode: competitionScope?.mode ?? 'all',
+    p_league_ids: competitionScope?.mode === 'all' && leagueIds.length > 0 ? leagueIds : null,
+    p_single_league_id: toPositiveInteger(singlePair?.leagueId) ?? null,
+    p_single_season_id: toPositiveInteger(singlePair?.seasonId) ?? null,
+    p_scope_pairs: buildTeamScopePairsPayload(competitionScope),
+  };
+}
+
 async function runRosterQuery(
   supabaseClient: SupabaseClientType,
   teamId: number,
   signal?: AbortSignal,
+  competitionScope?: TeamCompetitionScope,
 ): Promise<RpcResponse> {
-  let request = supabaseClient.rpc('get_team_roster', {
-    p_team_id: teamId,
-  }) as RpcRequest<RpcResponse>;
+  let request = supabaseClient.rpc(
+    'get_team_roster',
+    buildRosterRpcArgs(teamId, competitionScope),
+  ) as RpcRequest<RpcResponse>;
   request = attachAbortSignal(request, signal);
 
   return request;
@@ -86,6 +109,7 @@ export async function getRoster(
   teamId: string,
   signal?: AbortSignal,
   client?: SupabaseClientType,
+  competitionScope?: TeamCompetitionScope,
 ): Promise<RosterData> {
   try {
     if (signal?.aborted) {
@@ -100,7 +124,12 @@ export async function getRoster(
     }
 
     const supabaseClient = getClientOrThrow(client);
-    let { data, error } = await runRosterQuery(supabaseClient, numericTeamId, signal);
+    let { data, error } = await runRosterQuery(
+      supabaseClient,
+      numericTeamId,
+      signal,
+      competitionScope,
+    );
 
     if (getErrorCode(error) === '57014') {
       logger.warn('team.roster', 'getRoster:query:timeout', {
@@ -108,7 +137,12 @@ export async function getRoster(
         msg: getErrorMessage(error),
       });
 
-      const retryQuery = await runRosterQuery(supabaseClient, numericTeamId, signal);
+      const retryQuery = await runRosterQuery(
+        supabaseClient,
+        numericTeamId,
+        signal,
+        competitionScope,
+      );
       data = retryQuery.data;
       error = retryQuery.error;
     }

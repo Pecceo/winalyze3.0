@@ -1,11 +1,15 @@
 import { Slot, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { z } from 'zod';
 
 import { LeagueBackground } from '@/app-lib/league/LeagueBackground';
-import { LeagueProvider, type LeagueData } from '@/app-lib/league/LeagueContext';
+import {
+  LeagueProvider,
+  type LeagueData,
+  type LeagueSeasonOption,
+} from '@/app-lib/league/LeagueContext';
 import { LeagueHeader } from '@/app-lib/league/LeagueHeader';
 import { supabase } from '@/core/supabase';
 import { useAppTheme } from '@/core/theme';
@@ -61,7 +65,10 @@ export default function LeagueDetailLayout() {
     textColor: null as string | null,
   });
   const [isLoading, setIsLoading] = useState(() => Boolean(leagueId && !hiddenLeague));
+  const [seasonLoading, setSeasonLoading] = useState(false);
+  const [seasonOptions, setSeasonOptions] = useState<LeagueSeasonOption[]>([]);
   const [fetchError, setFetchError] = useState<string | null>(null);
+  const requestIdRef = useRef(0);
   const statusBarStyle = useMemo(() => {
     const candidate = normalizeHexColor(leagueData.backgroundColor);
     if (!candidate) {
@@ -71,24 +78,38 @@ export default function LeagueDetailLayout() {
     return brightness >= 160 ? 'dark' : 'light';
   }, [leagueData.backgroundColor, theme.mode]);
 
-  useEffect(() => {
-    const fetchLeague = async () => {
-      if (!leagueId || !supabase) {
+  const loadLeague = useCallback(
+    async (selectedSeasonId: number | null, initialLoad: boolean) => {
+      if (!leagueId || hiddenLeague || !supabase) {
         setIsLoading(false);
         return;
       }
-      setIsLoading(true);
-      setFetchError(null);
 
       const leagueIdNum = Number(leagueId);
-      if (!Number.isFinite(leagueIdNum)) {
+      if (!Number.isInteger(leagueIdNum) || leagueIdNum <= 0) {
         setFetchError('ID lega non valido');
         setIsLoading(false);
         return;
       }
 
+      const requestId = ++requestIdRef.current;
+      if (initialLoad) {
+        setIsLoading(true);
+        setSeasonLoading(false);
+        setSeasonOptions([]);
+      } else {
+        setSeasonLoading(true);
+      }
+      setFetchError(null);
+
       try {
-        const readModel = await getLeagueHeaderReadModel(leagueIdNum, undefined, supabase);
+        const readModel = await getLeagueHeaderReadModel(
+          leagueIdNum,
+          undefined,
+          supabase,
+          selectedSeasonId,
+        );
+        if (requestId !== requestIdRef.current) return;
 
         if (!readModel) {
           setFetchError('Errore durante il caricamento della lega');
@@ -96,15 +117,35 @@ export default function LeagueDetailLayout() {
         }
 
         setLeagueData(readModel.leagueData);
+        setSeasonOptions(readModel.seasonOptions);
       } catch {
-        setFetchError('Errore durante il caricamento dei dati');
+        if (requestId === requestIdRef.current) {
+          setFetchError('Errore durante il caricamento dei dati');
+        }
       } finally {
-        setIsLoading(false);
+        if (requestId === requestIdRef.current) {
+          const finishLoading = initialLoad ? setIsLoading : setSeasonLoading;
+          finishLoading(false);
+        }
       }
-    };
+    },
+    [hiddenLeague, leagueId],
+  );
 
-    fetchLeague();
-  }, [leagueId]);
+  useEffect(() => {
+    void loadLeague(null, true);
+    return () => {
+      requestIdRef.current += 1;
+    };
+  }, [loadLeague]);
+
+  const selectSeason = useCallback(
+    (seasonId: number) => {
+      if (seasonLoading || seasonId === leagueData.season) return;
+      void loadLeague(seasonId, false);
+    },
+    [leagueData.season, loadLeague, seasonLoading],
+  );
 
   const styles = useMemo(
     () => ({
@@ -138,6 +179,9 @@ export default function LeagueDetailLayout() {
             leagueData,
             loading: isLoading,
             error: fetchError,
+            seasonOptions,
+            seasonLoading,
+            selectSeason,
           }}
         >
           <StatusBar style={statusBarStyle} />

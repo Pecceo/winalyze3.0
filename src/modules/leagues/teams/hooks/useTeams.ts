@@ -16,7 +16,7 @@ import { fetchTeamsByLeague } from '../services/queries';
 import { leaguesTeamsQueryKeys } from '../services/queryKeys';
 import type { Team } from '../services/schemas';
 
-export function useTeams(leagueId: string | undefined) {
+export function useTeams(leagueId: string | undefined, seasonId?: string | number | null) {
   const t0Ref = useRef<number | null>(null);
 
   // Avvio timer quando parte un fetch; logging spostato in onSuccess/onError
@@ -31,9 +31,10 @@ export function useTeams(leagueId: string | undefined) {
 
   const query = useQuery<Team[], Error>({
     queryKey: leagueId
-      ? leaguesTeamsQueryKeys.teams.byLeague(leagueId)
+      ? leaguesTeamsQueryKeys.teams.byLeague(leagueId, seasonId)
       : leaguesTeamsQueryKeys.teams.all,
-    queryFn: (ctx: QueryFnCtx) => fetchTeamsByLeague(leagueId as string, { signal: ctx.signal }),
+    queryFn: (ctx: QueryFnCtx) =>
+      fetchTeamsByLeague(leagueId as string, { seasonId, signal: ctx.signal }),
     enabled: !!leagueId,
     // Cache strategy
     staleTime: DAY,
@@ -60,16 +61,26 @@ export function useTeams(leagueId: string | undefined) {
       t0Ref.current = null;
       logger.info('Leagues.Teams.Fetch.Success', {
         leagueId: leagueId ?? 'none',
+        seasonId: seasonId ?? null,
         ms,
         count: (query.data ?? []).length,
       });
-      track('Leagues.Teams.Fetch.Success', { leagueId, ms, count: (query.data ?? []).length });
+      track('Leagues.Teams.Fetch.Success', {
+        leagueId,
+        seasonId: seasonId ?? null,
+        ms,
+        count: (query.data ?? []).length,
+      });
       if ((query.data ?? []).length === 0) {
-        logger.warn('Leagues.Teams.Fetch.Empty', { leagueId: leagueId ?? 'none', ms });
-        track('Leagues.Teams.Fetch.Empty', { leagueId, ms });
+        logger.warn('Leagues.Teams.Fetch.Empty', {
+          leagueId: leagueId ?? 'none',
+          seasonId: seasonId ?? null,
+          ms,
+        });
+        track('Leagues.Teams.Fetch.Empty', { leagueId, seasonId: seasonId ?? null, ms });
       }
     }
-  }, [query.isSuccess, query.data, leagueId]);
+  }, [query.isSuccess, query.data, leagueId, seasonId]);
 
   useEffect(() => {
     if (query.isError && query.error) {
@@ -81,12 +92,18 @@ export function useTeams(leagueId: string | undefined) {
       t0Ref.current = null;
       logger.error('Leagues.Teams.Fetch.Error', {
         leagueId: leagueId ?? 'none',
+        seasonId: seasonId ?? null,
         ms,
         error: query.error,
       });
-      track('Leagues.Teams.Fetch.Error', { leagueId, ms, message: query.error.message });
+      track('Leagues.Teams.Fetch.Error', {
+        leagueId,
+        seasonId: seasonId ?? null,
+        ms,
+        message: query.error.message,
+      });
     }
-  }, [query.isError, query.error, leagueId]);
+  }, [query.isError, query.error, leagueId, seasonId]);
 
   const isAbort = query.error?.name === 'AbortError';
 
@@ -94,8 +111,8 @@ export function useTeams(leagueId: string | undefined) {
     data: query.data ?? [],
     loading: query.isLoading,
     // Surfacing
-    errorMessage: isAbort ? null : query.error?.message ?? null,
-    rawError: isAbort ? null : query.error ?? null,
+    errorMessage: isAbort ? null : (query.error?.message ?? null),
+    rawError: isAbort ? null : (query.error ?? null),
     refresh: () => query.refetch(),
   };
 }

@@ -44,7 +44,7 @@ describe('prefetchTeamOverview', () => {
       competitionScope: undefined,
       recentMatchLimit: 5,
     });
-    expect(getNextMatchMock).toHaveBeenCalledWith('10');
+    expect(getNextMatchMock).toHaveBeenCalledWith('10', undefined);
 
     prefetchQuery.mockClear();
 

@@ -29,10 +29,11 @@ describe('SubstitutionRow', () => {
         minute={60}
         playerIn={{ display_name: 'In Player' }}
         playerOut={{ display_name: 'Out Player' }}
+        ratingIn={7.25}
         iconsIn={[
-          { typeId: 14, minute: 10 },
-          { typeId: 19, minute: 20 },
-          { typeId: 9001, minute: 30 },
+          { key: 'goal-1-primary', typeId: 14, minute: 10 },
+          { key: 'card-2-primary', typeId: 19, minute: 20 },
+          { key: 'assist-3-primary', typeId: 9001, minute: 30 },
         ]}
       />,
     );
@@ -40,6 +41,8 @@ describe('SubstitutionRow', () => {
     expect(getByText("60'")).toBeTruthy();
     expect(getByText('In Player')).toBeTruthy();
     expect(getByText('Out Player')).toBeTruthy();
+    expect(getByText('7.3')).toBeTruthy();
+    expect(getByText('7.3').props.accessibilityLabel).toContain('7.3');
 
     expect(getByText('icon-14')).toBeTruthy();
     expect(getByText('icon-19')).toBeTruthy();
@@ -51,5 +54,18 @@ describe('SubstitutionRow', () => {
     const { getAllByText } = renderWithTheme(<SubstitutionRow minute={75} />);
 
     expect(getAllByText('common.unknown').length).toBeGreaterThan(0);
+  });
+
+  it('does not render a placeholder rating as a valid rating', () => {
+    const { getByTestId } = renderWithTheme(
+      <SubstitutionRow
+        minute={75}
+        playerIn={{ display_name: 'Incoming' }}
+        playerOut={{ display_name: 'Outgoing' }}
+        ratingIn={0}
+      />,
+    );
+
+    expect(getByTestId('match-formations-substitution-rating').props.children).toBe('—');
   });
 });

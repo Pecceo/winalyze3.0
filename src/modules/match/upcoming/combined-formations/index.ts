@@ -4,4 +4,3 @@
 
 export { CombinedFormationsScreen } from './screen';
 export { useCombinedFormations } from './hooks/useCombinedFormations';
-export { usePredictions } from './hooks/usePredictions';

@@ -26,7 +26,7 @@ L'obiettivo e':
 - `scripts/android-logcat-perf.cjs` filtra i log performance Android.
 - Homepage Home, Today e Duels hanno gia' baseline Android emulator.
 - Duels, Price e Account hanno telemetria `perf:open` pronta.
-- Maestro e' gia' presente come strategia E2E P0 in `.maestro/` e `docs/codex/e2e-release-roadmap.md`.
+- Maestro e' disponibile come pilota dei flow performance sotto `.maestro/performance/`.
 - La raccolta manuale dei log funziona, ma non scala a tutti i moduli.
 - I report reali dev Android per BUNDLE-51/52/53 sono stati raccolti sotto
   `.tmp/performance/baseline-51-52-53/`; restano smoke dev/cached-path, non
@@ -63,7 +63,7 @@ Ogni thread futuro deve:
 2. leggere questo documento;
 3. leggere il file bundle scelto in `docs/codex/bundles/`;
 4. leggere `docs/Performance.md` e `docs/Android_Performance_Workflow.md`;
-5. leggere i documenti E2E solo se il bundle tocca Maestro, EAS o release gate;
+5. leggere `.maestro/README.md` se il bundle tocca Maestro;
 6. controllare `git status --short` prima di modificare file;
 7. lavorare solo nei file consentiti dal bundle;
 8. evitare segreti, credenziali o dati sensibili nel repo;
@@ -83,7 +83,7 @@ Strumenti locali richiesti o utili:
 - Android SDK, `adb` ed emulator, verificabili con `npm run android:doctor`.
 - Maestro CLI per i bundle che guidano l'app.
 - Flashlight CLI solo nel bundle release-like dedicato.
-- Credenziali E2E solo fuori repo, mai in YAML, `.env` tracciati o log committati.
+- Credenziali del runner performance solo fuori repo, mai in YAML, `.env` tracciati o log committati.
 
 ## Stato bundle
 
@@ -196,4 +196,4 @@ Nei documenti tracciati vanno salvati solo risultati sintetici e utili.
 
 ## Regola finale
 
-La roadmap e' riuscita solo se, alla fine, possiamo misurare ogni modulo con un comando o una sequenza automatizzata chiara, senza leggere log a mano e senza confondere test funzionali E2E con metriche performance.
+La roadmap e' riuscita solo se, alla fine, possiamo misurare ogni modulo con un comando o una sequenza automatizzata chiara, senza leggere log a mano e senza confondere lo smoke test di release con le metriche performance.

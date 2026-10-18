@@ -8,6 +8,8 @@
   "compare.crossLeagueNotice": "Les équipes appartiennent à des ligues différentes. Les valeurs sont affichées avec leurs jeux de données respectifs ; certaines métriques peuvent ne pas être comparables 1:1.",
   "compare.tabs.compare": "Comparer",
   "compare.tabs.analysis": "Analyse",
+  "compare.tabs.formations": "Compositions",
+  "compare.tabs.duels": "Duels",
   "compare.formations.title": "Compositions",
   "compare.empty.generic": "Aucun élément disponible.",
   "compare.empty.leagues.hint": "Aucune ligue disponible. Réessayez plus tard.",

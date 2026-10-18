@@ -18,31 +18,51 @@
     "error": "Unable to load statistics"
   },
   "season": {
-    "title": "Current season",
+    "title": "Season",
     "matches": "Matches",
     "goals": "Goals",
     "assists": "Assists",
     "yellow": "Yellow cards",
-    "red": "Red cards"
+    "red": "Red cards",
+    "minutesAvg": "Avg minutes",
+    "rating": "Rating",
+    "cards": "Cards",
+    "saves": "Saves",
+    "cleanSheets": "Clean sheets",
+    "starts": "Starts",
+    "ratingLabel": "Avg rating"
+  },
+  "ratingTier": {
+    "excellent": "Excellent",
+    "veryGood": "Very good",
+    "good": "Good",
+    "fair": "Fair",
+    "poor": "Poor",
+    "none": "N/A"
   },
   "superpowers": {
     "title": "Superpowers",
     "error": "Unable to load",
     "empty": "No superpowers",
     "loading": "Analyzing superpowers…",
-    "selectCompetition": "Select a competition",
+    "selectCompetition": "Select a competition to see league and Top 5 Europe rankings",
+    "inLeague": "in {{league}}",
+    "europe": "{{rank}}° in Europe",
     "templates": {
       "league": "{{rank}} for {{stat}}, as {{role}}",
       "leagueEurope": "{{rank}} for {{stat}}, {{euroRank}} in Europe's Top 5 leagues, as {{role}}"
     }
   },
   "positions": {
+    "title": "Rating by position",
     "attack": "ATTACK",
     "defense": "DEFENSE",
     "countOne": "{{count}} position played",
     "countMany": "{{count}} positions played",
     "error": "Unable to load ratings",
-    "legend": "Average rating (matches)"
+    "games": "{{count}} games",
+    "gamesOne": "{{count}} game",
+    "mostPlayed": "Most played"
   },
   "pros": "PRO",
   "cons": "CONS",

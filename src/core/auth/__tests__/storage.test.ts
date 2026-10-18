@@ -17,7 +17,7 @@ jest.mock('@/core/logger/logger', () => ({
   },
 }));
 
-import { SecureAuthStorage } from '../storage';
+import { purgeAuthStorageKeys, SecureAuthStorage } from '../storage';
 
 describe('SecureAuthStorage', () => {
   beforeEach(() => {
@@ -81,5 +81,47 @@ describe('SecureAuthStorage', () => {
     });
 
     await expect(SecureAuthStorage.getItem('session')).resolves.toBe('aabbcc');
+  });
+
+  it('surfaces SecureStore deletion failures to the caller', async () => {
+    mockDeleteItemAsync.mockRejectedValueOnce(new Error('secure-store-delete-failed'));
+
+    await expect(SecureAuthStorage.removeItem('session')).rejects.toThrow(
+      'secure-store-delete-failed',
+    );
+  });
+
+  it('exhaustively purges and verifies configured auth storage keys', async () => {
+    await expect(purgeAuthStorageKeys(['sb-project-auth-token'])).resolves.toBeUndefined();
+
+    expect(mockDeleteItemAsync).toHaveBeenCalledWith('winalyze.auth.sb-project-auth-token');
+    expect(mockDeleteItemAsync).toHaveBeenCalledWith('winalyze.auth.sb-project-auth-token.chunks');
+    expect(mockDeleteItemAsync).toHaveBeenCalledWith('winalyze.auth.sb-project-auth-token.chunk.0');
+  });
+
+  it('fails purge verification while any reusable value remains', async () => {
+    mockGetItemAsync.mockImplementation(async (key: string) =>
+      key === 'winalyze.auth.sb-project-auth-token' ? 'persisted-session' : null,
+    );
+
+    await expect(purgeAuthStorageKeys(['sb-project-auth-token'])).rejects.toThrow(
+      'auth:local_session_purge_failed',
+    );
+  });
+
+  it('attempts every configured purge before reporting a verification failure', async () => {
+    mockGetItemAsync.mockImplementation(async (key: string) => {
+      if (key === 'winalyze.auth.sb-first-auth-token') {
+        throw new Error('secure-store-read-failed');
+      }
+      return null;
+    });
+
+    await expect(
+      purgeAuthStorageKeys(['sb-first-auth-token', 'sb-second-auth-token']),
+    ).rejects.toThrow('auth:local_session_purge_failed');
+
+    expect(mockDeleteItemAsync).toHaveBeenCalledWith('winalyze.auth.sb-second-auth-token');
+    expect(mockGetItemAsync).toHaveBeenCalledWith('winalyze.auth.sb-second-auth-token');
   });
 });

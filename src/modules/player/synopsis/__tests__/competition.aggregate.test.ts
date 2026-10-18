@@ -37,7 +37,7 @@ describe('player synopsis competition aggregation', () => {
     );
   });
 
-  it('applies season fallback for single scope when strict season has no rows', () => {
+  it('keeps an explicit season scope strict when no rows match', () => {
     const scoped = filterRowsWithOptionalScope(
       [
         { league_id: 390, season_id: 2024, value: 1 },
@@ -46,7 +46,7 @@ describe('player synopsis competition aggregation', () => {
       { mode: 'single', pairs: [{ leagueId: 390, seasonId: 2025 }], cacheKey: 'single:390:2025' },
     );
 
-    expect(scoped.rows).toHaveLength(2);
-    expect(scoped.usedSeasonFallback).toBe(true);
+    expect(scoped.rows).toHaveLength(0);
+    expect(scoped.usedSeasonFallback).toBe(false);
   });
 });

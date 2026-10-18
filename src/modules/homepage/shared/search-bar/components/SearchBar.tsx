@@ -1,7 +1,6 @@
-import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { Search, X } from 'lucide-react-native';
-import React from 'react';
+import React, { memo, useCallback, useMemo } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -11,21 +10,21 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import type { ListRenderItemInfo } from 'react-native';
+
+import { Image } from '@/shared/components/SafeImage';
 
 import type { SearchResult } from '../types';
 
 const SEARCH_BAR_COLORS = {
   emptyText: '#E0E0E0',
   overlay: '#272C32',
-  overlayShadow: '#000',
   primaryText: '#ffffff',
   resultDivider: 'rgba(255, 255, 255, 0.1)',
   searchFieldBg: 'rgba(255, 255, 255, 0.1)',
   searchFieldBorder: 'rgba(255, 255, 255, 0.2)',
   searchPlaceholder: 'rgba(255, 255, 255, 0.6)',
 } as const;
-
-const SEARCH_RESULTS_SHADOW_OFFSET = { width: 0, height: 2 } as const;
 
 type SearchBarProps = {
   searchQuery: string;
@@ -35,6 +34,51 @@ type SearchBarProps = {
   searching: boolean;
   onClear: () => void;
 };
+
+type SearchResultRowProps = {
+  isLast: boolean;
+  item: SearchResult;
+  onPress: (item: SearchResult) => void;
+};
+
+const searchResultKeyExtractor = (item: SearchResult) => `${item.type}-${item.id}`;
+
+const renderResultType = (item: SearchResult) => {
+  if (item.type === 'team') {
+    return 'Squadra';
+  }
+  if (item.type === 'player') {
+    return 'Giocatore';
+  }
+  return 'Arbitro';
+};
+
+const SearchResultRow = memo(function SearchResultRow({
+  isLast,
+  item,
+  onPress,
+}: SearchResultRowProps) {
+  const handlePress = useCallback(() => onPress(item), [item, onPress]);
+  const imageSource = useMemo(
+    () => ({
+      uri: item.image || `https://api.dicebear.com/7.x/avataaars/svg?seed=${item.name}`,
+    }),
+    [item.image, item.name],
+  );
+
+  return (
+    <TouchableOpacity
+      style={[styles.resultRow, isLast ? styles.resultRowLast : null]}
+      onPress={handlePress}
+    >
+      <Image source={imageSource} style={styles.resultImage} contentFit="contain" />
+      <View style={styles.resultContent}>
+        <Text style={styles.resultName}>{item.name}</Text>
+        <Text style={styles.resultType}>{renderResultType(item)}</Text>
+      </View>
+    </TouchableOpacity>
+  );
+});
 
 export const SearchBar = ({
   searchQuery,
@@ -46,26 +90,29 @@ export const SearchBar = ({
 }: SearchBarProps) => {
   const router = useRouter();
 
-  const handleResultPress = (item: SearchResult) => {
-    if (item.type === 'team') {
-      router.push(`/team/${item.id}`);
-    } else if (item.type === 'player') {
-      router.push(`/player/${item.id}`);
-    } else if (item.type === 'referee') {
-      router.push(`/referee/${item.id}`);
-    }
-    onClear();
-  };
-
-  const renderResultType = (item: SearchResult) => {
-    if (item.type === 'team') {
-      return 'Squadra';
-    }
-    if (item.type === 'player') {
-      return 'Giocatore';
-    }
-    return 'Arbitro';
-  };
+  const handleResultPress = useCallback(
+    (item: SearchResult) => {
+      if (item.type === 'team') {
+        router.push(`/team/${item.id}`);
+      } else if (item.type === 'player') {
+        router.push(`/player/${item.id}`);
+      } else if (item.type === 'referee') {
+        router.push(`/referee/${item.id}`);
+      }
+      onClear();
+    },
+    [onClear, router],
+  );
+  const renderSearchResult = useCallback(
+    ({ item, index }: ListRenderItemInfo<SearchResult>) => (
+      <SearchResultRow
+        isLast={index === searchResults.length - 1}
+        item={item}
+        onPress={handleResultPress}
+      />
+    ),
+    [handleResultPress, searchResults.length],
+  );
 
   return (
     <View>
@@ -117,29 +164,8 @@ export const SearchBar = ({
         <View style={styles.resultsCard}>
           <FlatList
             data={searchResults}
-            keyExtractor={(item: SearchResult) => `${item.type}-${item.id}`}
-            renderItem={({ item, index }: { item: SearchResult; index: number }) => (
-              <TouchableOpacity
-                style={[
-                  styles.resultRow,
-                  index === searchResults.length - 1 ? styles.resultRowLast : null,
-                ]}
-                onPress={() => handleResultPress(item)}
-              >
-                <Image
-                  source={{
-                    uri:
-                      item.image || `https://api.dicebear.com/7.x/avataaars/svg?seed=${item.name}`,
-                  }}
-                  style={styles.resultImage}
-                  contentFit="contain"
-                />
-                <View style={styles.resultContent}>
-                  <Text style={styles.resultName}>{item.name}</Text>
-                  <Text style={styles.resultType}>{renderResultType(item)}</Text>
-                </View>
-              </TouchableOpacity>
-            )}
+            keyExtractor={searchResultKeyExtractor}
+            renderItem={renderSearchResult}
           />
         </View>
       ) : null}
@@ -205,13 +231,9 @@ const styles = StyleSheet.create({
   resultsCard: {
     backgroundColor: SEARCH_BAR_COLORS.overlay,
     borderRadius: 8,
-    elevation: 5,
+    boxShadow: '0 2px 3.84px rgba(0, 0, 0, 0.25)',
     marginTop: 8,
     maxHeight: 320,
-    shadowColor: SEARCH_BAR_COLORS.overlayShadow,
-    shadowOffset: SEARCH_RESULTS_SHADOW_OFFSET,
-    shadowOpacity: 0.25,
-    shadowRadius: 3.84,
   },
   searchInput: {
     color: SEARCH_BAR_COLORS.primaryText,

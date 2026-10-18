@@ -4,6 +4,8 @@ import React from 'react';
 
 import { ChangePasswordModal } from '../components/ChangePasswordModal';
 
+const mockChangePassword = jest.fn();
+
 const ReactNative = jest.requireActual('react-native') as typeof import('react-native');
 const paperModule = jest.requireMock('react-native-paper') as Record<string, unknown>;
 
@@ -35,12 +37,16 @@ paperModule.Appbar = {
 
 jest.mock('../services/mutations', () => ({
   useChangePassword: () => ({
-    mutateAsync: jest.fn().mockResolvedValue(undefined),
+    mutateAsync: mockChangePassword,
     isPending: false,
   }),
 }));
 
 describe('ChangePasswordModal', () => {
+  beforeEach(() => {
+    mockChangePassword.mockReset().mockResolvedValue(undefined);
+  });
+
   it('validates mismatch and shows alert', async () => {
     const onClose = jest.fn();
     const { getAllByTestId, getByTestId } = render(
@@ -53,5 +59,22 @@ describe('ChangePasswordModal', () => {
 
     // We cannot assert native Alert; just ensure no crash.
     await waitFor(() => {});
+  });
+
+  it('blocks a new password that does not meet the approved policy', async () => {
+    const { getAllByTestId, getByTestId, getByText } = render(
+      <ChangePasswordModal visible onClose={jest.fn()} />,
+    );
+
+    fireEvent.changeText(getAllByTestId('change-password-input')[0], 'password1');
+    fireEvent.changeText(getAllByTestId('change-password-confirm-input')[0], 'password1');
+    fireEvent.press(getByTestId('change-password-submit'));
+
+    await waitFor(() => {
+      expect(
+        getByText('Usa almeno 8 caratteri, una maiuscola, una minuscola e un numero'),
+      ).toBeTruthy();
+    });
+    expect(mockChangePassword).not.toHaveBeenCalled();
   });
 });

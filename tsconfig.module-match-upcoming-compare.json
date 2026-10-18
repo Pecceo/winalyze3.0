@@ -4,8 +4,7 @@
     "skipLibCheck": true,
     "esModuleInterop": true,
     "noUncheckedIndexedAccess": true,
-    "exactOptionalPropertyTypes": true,
-    "baseUrl": "."
+    "exactOptionalPropertyTypes": true
   },
   "include": [
     "src/modules/match/upcoming/compare/**/*",

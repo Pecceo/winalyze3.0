@@ -16,6 +16,7 @@ export type TeamData = {
   league_id?: number | null;
   leagueName?: string | null;
   leaguePosition?: number | null;
+  showLeagueRank?: boolean;
   primaryColor?: string | null;
   secondaryColor?: string | null;
   textColor?: string | null;
@@ -29,6 +30,8 @@ export type TeamContextValue = {
   competitionOptions: TeamCompetitionOption[];
   selectedCompetitionId: number | null;
   setSelectedCompetitionId: (leagueId: number | null) => void;
+  selectedSeasonKey: string | null;
+  setSelectedSeasonKey: (seasonKey: string | null) => void;
   competitionScope: TeamCompetitionScope;
 };
 

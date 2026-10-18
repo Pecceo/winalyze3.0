@@ -143,15 +143,39 @@ describe('queries fixtures/rounds', () => {
       nowISO: '2026-04-18T10:00:00.000Z',
     });
 
+    const windowStart = new Date('2026-04-18T10:00:00.000Z');
+    windowStart.setHours(0, 0, 0, 0);
+    const windowEnd = new Date(windowStart);
+    windowEnd.setDate(windowEnd.getDate() + 1);
+
     expect(rpc).toHaveBeenCalledWith('get_league_matchday', {
       p_league_id: 570,
-      p_selected_round: null,
-      p_window_start: '2026-04-17T22:00:00.000Z',
-      p_window_end: '2026-04-18T22:00:00.000Z',
       p_mode: 'domestic_cup',
+      p_window_start: windowStart.toISOString(),
+      p_window_end: windowEnd.toISOString(),
     });
     expect(readModel.rounds).toEqual(['Final']);
     expect(readModel.defaultRound).toBe('Final');
     expect(readModel.fixtures[0]?.penaltyShootout).toEqual({ homeScore: 1, awayScore: 2 });
+  });
+
+  it('getLeagueMatchday passa seasonId alla RPC', async () => {
+    const rpc = jest.fn().mockResolvedValue({
+      data: [{ rounds: [], default_round: null, selected_round: null, fixtures: [] }],
+      error: null,
+    });
+
+    await getLeagueMatchday('82', {
+      client: { rpc } as unknown as SupabaseClientType,
+      seasonId: 25646,
+    });
+
+    expect(rpc).toHaveBeenCalledWith(
+      'get_league_matchday',
+      expect.objectContaining({
+        p_league_id: 82,
+        p_season_id: 25646,
+      }),
+    );
   });
 });

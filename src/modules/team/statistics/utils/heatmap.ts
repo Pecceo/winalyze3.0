@@ -36,25 +36,35 @@ export function scaleHeatmap(base: HeatmapConfig, scale: number): HeatmapConfig 
   };
 }
 
+// Spazio di riferimento (viewBox): mezzo campo d'attacco, porta in ALTO.
+// Il rendering è responsive via viewBox SVG, quindi il calcolo resta in questo spazio fisso.
+export const REF_WIDTH = 340; // larghezza campo (playercoordinates_y 0..100)
+export const REF_HEIGHT = 176; // profondità mostrata (aspect ~ campo reale: 68m × ~34m)
+export const FIELD_PADDING = 15;
+// Dati reali: p95 tiri ≈ 27, p98 ≈ 29 (unità = distanza dalla porta). Mostro il TERZO
+// d'attacco (~32 unità ≈ 34m) così il cluster riempie la mappa senza campo vuoto.
+export const PITCH_DEPTH = 32;
+// Metri per unità di distanza (campo 105m su scala 0..100 → 1 unità ≈ 1.05m).
+export const METERS_PER_UNIT = 1.05;
+
 export function convertCoordinates(
   x: number | null | undefined,
   y: number | null | undefined,
-  fieldWidth = 350,
-  fieldHeight = 300,
+  fieldWidth = REF_WIDTH,
+  fieldHeight = REF_HEIGHT,
 ) {
-  const padding = 15;
+  const padding = FIELD_PADDING;
   const usableWidth = fieldWidth - padding * 2;
   const usableHeight = fieldHeight - padding * 2;
 
-  const safeX = x !== null && x !== undefined && !Number.isNaN(x) ? x : 25;
+  // x = distanza dalla porta (0 = linea di porta, in alto); y = larghezza 0..100.
+  const safeX = x !== null && x !== undefined && !Number.isNaN(x) ? x : 16;
   const safeY = y !== null && y !== undefined && !Number.isNaN(y) ? y : 50;
 
-  // Clamp source coordinates to [0,100]
-  const nx = Math.max(0, Math.min(100, safeX));
+  const nx = Math.max(0, Math.min(PITCH_DEPTH, safeX)); // clamp alla profondità mostrata
   const ny = Math.max(0, Math.min(100, safeY));
 
-  // Map: X = lunghezza (verticale), Y = larghezza (orizzontale), scala 0..100
-  const screenY = padding + (nx / 100) * usableHeight; // FIX: 50 -> 100
+  const screenY = padding + (nx / PITCH_DEPTH) * usableHeight; // x=0 → alto (porta)
   const screenX = padding + (ny / 100) * usableWidth;
 
   return {
@@ -69,8 +79,8 @@ export function calculateKDEHeatmap(
   points: Array<{ x: number; y: number; intensity?: number }>,
   configOverride?: Partial<HeatmapConfig>,
 ) {
-  const fieldWidth = 350;
-  const fieldHeight = 300;
+  const fieldWidth = REF_WIDTH;
+  const fieldHeight = REF_HEIGHT;
   // Permette di adattare dinamicamente la risoluzione e il kernel
   const base = HEATMAP_CONFIG;
   const merged: HeatmapConfig = { ...base, ...(configOverride ?? {}) } as HeatmapConfig;
@@ -88,6 +98,7 @@ export function calculateKDEHeatmap(
 
       for (let i = 0; i < points.length; i++) {
         const p = points[i];
+        if (!p) continue;
         const dx = x - p.x;
         const dy = y - p.y;
         const distance2 = dx * dx + dy * dy;
@@ -109,43 +120,30 @@ export function getDensityColor(density: number, maxDensity: number) {
   if (maxDensity === 0) return { r: 0, g: 0, b: 0, a: 0 };
 
   const normalized = Math.min(1, Math.max(0, density / maxDensity));
-  const intensity = Math.max(HEATMAP_CONFIG.alphaFloor, normalized * HEATMAP_CONFIG.intensity);
 
-  // Muted gradient: low -> high = soft green -> soft yellow -> soft orange -> soft red
-  // Stops (approx):
-  //  - soft green:  rgb(0, 210, 120)
-  //  - soft yellow: rgb(230, 210, 0)
-  //  - soft orange: rgb(230, 140, 0)
-  //  - soft red:    rgb(220, 40, 30)
-  let r = 0;
-  let g = 0;
-  let b = 0;
+  // Rampa "calda" (leggibile sopra il campo verde): giallo → arancione → rosso.
+  // Il basso pericolo resta poco opaco così il verde del campo traspare.
+  //  - giallo:   rgb(247, 201, 72)
+  //  - arancione:rgb(247, 152, 58)
+  //  - rosso:    rgb(226, 75, 74)
+  let r: number;
+  let g: number;
+  let b: number;
 
-  if (normalized < 0.33) {
-    // soft green -> soft yellow
-    const t = normalized / 0.33;
-    r = Math.round(0 + (230 - 0) * t); // 0 -> 230
-    g = Math.round(210); // keep green capped
-    b = 0; // keep warm, avoid cyan
-  } else if (normalized < 0.66) {
-    // soft yellow -> soft orange
-    const t = (normalized - 0.33) / 0.33;
-    r = 230; // constant
-    g = Math.round(210 + (140 - 210) * t); // 210 -> 140
-    b = 0;
+  if (normalized < 0.5) {
+    const t = normalized / 0.5; // giallo -> arancione
+    r = 247;
+    g = Math.round(201 + (152 - 201) * t);
+    b = Math.round(72 + (58 - 72) * t);
   } else {
-    // soft orange -> soft red
-    const t = (normalized - 0.66) / 0.34;
-    r = Math.round(230 + (220 - 230) * t); // 230 -> 220
-    g = Math.round(140 + (40 - 140) * t); // 140 -> 40
-    b = Math.round(0 + (30 - 0) * t); // 0 -> 30 (tiny blue to calm the red)
+    const t = (normalized - 0.5) / 0.5; // arancione -> rosso
+    r = Math.round(247 + (226 - 247) * t);
+    g = Math.round(152 + (75 - 152) * t);
+    b = Math.round(58 + (74 - 58) * t);
   }
 
-  // Apply global brightness multiplier
-  const brightness = HEATMAP_CONFIG.colorBrightness ?? 1;
-  r = Math.min(255, Math.max(0, Math.round(r * brightness)));
-  g = Math.min(255, Math.max(0, Math.round(g * brightness)));
-  b = Math.min(255, Math.max(0, Math.round(b * brightness)));
+  // Alpha crescente con la densità (min per far vedere le zone tiepide sul verde).
+  const a = Math.max(0.25, normalized * 0.85);
 
-  return { r, g, b, a: intensity };
+  return { r, g, b, a };
 }

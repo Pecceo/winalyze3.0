@@ -63,7 +63,10 @@ export function StrategyToggle({ value, onChange }: StrategyToggleProps): React.
               variant="label"
               style={{ color: selected ? theme.colors.accentContrast : theme.colors.textPrimary }}
             >
-              {hw(`strategy.${option}`, option === 'macchiavelli' ? 'Flat' : 'Stake')}
+              {hw(
+                `strategy.${option}`,
+                option === 'macchiavelli' ? 'Puntata fissa' : 'Puntata a valore',
+              )}
             </AppText>
           </Pressable>
         );

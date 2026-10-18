@@ -42,7 +42,7 @@ export function HomeBackground() {
         width: secondarySize,
       },
       root: {
-        ...StyleSheet.absoluteFillObject,
+        ...StyleSheet.absoluteFill,
       },
     };
 

@@ -1,0 +1,20 @@
+[
+  [
+    "entry_1786708124173_5jmtk",
+    {
+      "id": "entry_1786708124173_5jmtk",
+      "key": "winalyze-match-overview-ollama-candidate-research-2026-08-14",
+      "namespace": "research",
+      "content": "{\"hard_fact_policy\":\"Reject contradictions or fabricated precise facts; tolerate limited same-direction intensity drift and soft editorial interpretation with penalties.\",\"primary_candidates\":[\"qwen3.5:9b\",\"qwen2.5:7b-instruct\",\"llama3.1:8b\",\"phi4-mini:3.8b\",\"hermes3:8b\"],\"exploratory_candidates\":[\"EuroLLM-9B-Instruct-2512 (needs suitable Ollama/GGUF packaging)\",\"Teuken-7B (unofficial Ollama package, 4K context)\",\"llama3.2:3b (latency baseline)\"],\"research_only_noncommercial\":[\"command-r7b\",\"aya-expanse:8b\"],\"hardware\":\"RTX 4060 Ti 8GB, 32GB RAM; prefer approximately <=6.6GB Q4 models and 8K benchmark context.\",\"excluded_or_deprioritized\":[\"qwen3.6 and GLM-4.7-flash too large\",\"gpt-oss:20b likely CPU-offload heavy\",\"Falcon3 lacks official Italian support\",\"Gemma excluded by user/local timeout\",\"Mistral Nemo and Granite slow/weak in first smoke\"]}"
+    }
+  ],
+  [
+    "entry_1786708124281_aakl9c",
+    {
+      "id": "entry_1786708124281_aakl9c",
+      "key": "pattern-1786708124281-eisque",
+      "namespace": "pattern",
+      "content": "{\"pattern\":\"For grounded editorial LLM benchmarking, separate immutable factual correctness from editorial latitude: any contradiction, reversed signal, wrong entity, or invented precise datum is a hard fail; same-direction adjective intensity and limited unsupported soft framing are scored penalties, not automatic failure. Production eligibility must be screened separately for commercial license and local hardware fit.\",\"type\":\"benchmark-evaluation\",\"confidence\":0.94,\"_fallback\":\"reasoningBank-unavailable\"}"
+    }
+  ]
+]

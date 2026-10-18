@@ -3,15 +3,22 @@
 ## 1) Titolo + TL;DR
 
 **Modulo:** `src/modules/leagues/statistics`  
-**Scopo:** mostrare le **statistiche della lega** sotto forma di **Top giocatori per categoria**: per ogni categoria viene mostrata la **Top 3** e, tramite “Mostra Altro”, si apre un **modal** con la **Top 20** della stessa categoria.
+**Scopo:** statistiche della lega come **classifica di categoria**: toggle Squadre/Giocatori,
+**chip categorie** orizzontali e per la categoria attiva **podio top-3 con medaglie**
+(oro/argento/bronzo) + **righe 4–10 con barre** proporzionali al valore del leader.
 
 Cosa offre, in breve:
 
 - Una screen pronta: `StatisticsScreen` (export pubblico del modulo).
-- Un hook `useLeagueStatistics(leagueId)` basato su **TanStack Query** che gestisce fetch multi-categoria, caching e fallimenti parziali.
-- Un hook `useCategoryModal(leagueId)` per gestire apertura/fetch del modal “Mostra Altro”.
-- Un service `fetchPlayerStatsByCategory(...)` su **Supabase**, validazione runtime con **Zod** e adapter raw→domain.
-- UI modulare: `CategorySection`, `StatisticsModal`, `PlayerRow`, `LoadingState`, `ErrorView`, `EmptyState`.
+- Hook `useLeagueStatistics(leagueId)` / `useLeagueTeamStatistics(leagueId)` basati su
+  **TanStack Query**: fetch multi-categoria, caching, fallimenti parziali; espongono sia
+  la top-3 (`data`) sia le **liste complete** (`fullData`, usate per il top 10 senza fetch extra).
+- Service su **Supabase**, validazione runtime con **Zod** e adapter raw→domain.
+- UI modulare: `ViewModeToggle` (pill), `CategoryChips`, `Leaderboard` (podio + righe con barre),
+  `LoadingState` + stati condivisi via `QueryState`. Banner errore parziale e regole
+  min-presenze per le coppe mantenuti. Il vecchio flusso "Mostra Altro" + modal è stato rimosso.
+- Nel podio il logo usa il 72% del diametro del cerchio, così stemmi con poco margine interno non
+  toccano il bordo-medaglia.
 
 **Quando usarlo**
 

@@ -5,9 +5,11 @@
 // Import librerie di base
 import React, { useMemo } from 'react';
 import { Pressable, Text, View } from 'react-native';
+import type { ImageStyle } from 'react-native';
 
 import { useAppTheme } from '@/core/theme';
 import { EventIcon } from '@/shared/components/EventIcon';
+import { Image } from '@/shared/components/SafeImage';
 import { formatPlayerName } from '@/shared/utils/format';
 
 import { mf } from '../i18n/register';
@@ -17,11 +19,13 @@ export type PlayerDotProps = {
   id: string | number;
   number?: string | number | null | undefined;
   name: string;
+  photo?: string | null | undefined;
   rating?: number | null | undefined;
   isMvp?: boolean | undefined;
   isCaptain?: boolean | undefined;
   team: 'home' | 'away';
   mirror?: boolean;
+  fitToParent?: boolean;
   eventIcons?: PlayerEventIcon[] | undefined;
   onPress?: ((id: string | number, anchor?: { x: number; y: number }) => void) | undefined;
 };
@@ -38,25 +42,43 @@ const getRatingColor = (
   return theme.colors.textMuted;
 };
 
+function getPlayerDotPresentation(
+  rating: number | null | undefined,
+  team: PlayerDotProps['team'],
+  theme: ReturnType<typeof useAppTheme>,
+) {
+  const ratingValue = rating === null || rating === undefined ? null : Number(rating);
+  const showRating = ratingValue !== null && ratingValue > 0;
+  return {
+    dotColor: team === 'home' ? theme.colors.info : theme.colors.danger,
+    ratingColor: getRatingColor(ratingValue, theme),
+    ratingLabel: showRating ? ratingValue.toFixed(1) : '-',
+    showRating,
+  } as const;
+}
+
 export function PlayerDot({
   id,
   number,
   name,
+  photo,
   rating,
   isMvp,
   isCaptain,
   team,
   mirror,
+  fitToParent,
   eventIcons,
   onPress,
 }: PlayerDotProps) {
   const theme = useAppTheme();
-  const dotSize = theme.spacing['3xl'];
+  const dotSize = Math.round(theme.spacing['3xl'] * 1.18);
   const dotRadius = dotSize / 2;
-  const ratingValue = rating !== null && rating !== undefined ? Number(rating) : null;
-  const ratingLabel = ratingValue && ratingValue > 0 ? ratingValue.toFixed(1) : '-';
-  const ratingColor = getRatingColor(ratingValue, theme);
-  const dotColor = team === 'home' ? theme.colors.info : theme.colors.danger;
+  const { dotColor, ratingColor, ratingLabel, showRating } = getPlayerDotPresentation(
+    rating,
+    team,
+    theme,
+  );
   const nameWidth = Math.max(dotSize * 3, theme.spacing['8xl']);
   const mvpOffset = Math.round(dotSize * 0.5);
   const mvpSize = Math.max(theme.fontSizes.sm, Math.round(dotSize * 0.45));
@@ -73,7 +95,7 @@ export function PlayerDot({
           borderColor: theme.colors.warning,
           borderRadius: theme.radius.pill,
           borderWidth: 1,
-          bottom: -2,
+          top: -2,
           paddingHorizontal: 3,
           paddingVertical: 1,
           position: 'absolute',
@@ -85,7 +107,11 @@ export function PlayerDot({
           fontSize: Math.max(8, Math.round(theme.fontSizes.xs * 0.7)),
           letterSpacing: 0.4,
         },
-        container: { alignItems: 'center', position: 'relative' },
+        container: {
+          alignItems: 'center',
+          position: 'relative',
+          width: fitToParent ? '100%' : undefined,
+        },
         dot: {
           alignItems: 'center',
           backgroundColor: theme.colors.surface,
@@ -94,9 +120,15 @@ export function PlayerDot({
           borderWidth: 2,
           height: dotSize,
           justifyContent: 'center',
+          overflow: 'hidden',
           width: dotSize,
         },
-        dotWrap: { alignItems: 'center', justifyContent: 'center', position: 'relative' },
+        dotWrap: {
+          alignItems: 'center',
+          justifyContent: 'center',
+          marginBottom: 4,
+          position: 'relative',
+        },
         eventIcon: { transform: [{ scale: 0.8 }] },
         eventIconsWrap: {
           flexDirection: 'column',
@@ -111,7 +143,6 @@ export function PlayerDot({
           fontSize: Math.max(8, Math.round(theme.fontSizes.xs * 0.7)),
         },
         mirrored: { transform: [{ scaleX: -1 }] },
-        mirroredText: { transform: [{ scaleX: -1 }] },
         mvp: {
           color: theme.colors.warning,
           fontSize: mvpSize,
@@ -121,8 +152,9 @@ export function PlayerDot({
         name: {
           color: theme.colors.textPrimary,
           fontFamily: theme.textVariants.label.fontFamily,
-          fontSize: theme.fontSizes.xs,
+          fontSize: Math.max(9, theme.fontSizes.xs - 2),
           marginTop: 2,
+          maxWidth: fitToParent ? '100%' : undefined,
           textAlign: 'center',
           width: nameWidth,
         },
@@ -131,15 +163,58 @@ export function PlayerDot({
           fontFamily: theme.textVariants.label.fontFamily,
           fontSize: theme.fontSizes.xs,
         },
-        rating: {
-          color: ratingColor,
-          fontFamily: theme.textVariants.label.fontFamily,
-          fontSize: theme.fontSizes.xs,
-          marginTop: 2,
+        numberBadge: {
+          alignItems: 'center',
+          backgroundColor: theme.colors.background,
+          borderColor: dotColor,
+          borderRadius: 999,
+          borderWidth: 1,
+          bottom: -5,
+          height: 16,
+          justifyContent: 'center',
+          minWidth: 16,
+          paddingHorizontal: 3,
+          position: 'absolute',
+          right: -4,
         },
-        stack: { alignItems: 'center' },
+        numberBadgeText: {
+          color: theme.colors.white,
+          fontFamily: theme.fonts.bold,
+          fontSize: Math.max(7, theme.fontSizes.xs - 4),
+          lineHeight: Math.max(9, theme.fontSizes.xs - 2),
+        },
+        ratingEmptyText: {
+          color: theme.colors.textMuted,
+          fontFamily: theme.textVariants.label.fontFamily,
+          fontSize: Math.max(9, theme.fontSizes.xs - 1),
+        },
+        ratingPill: {
+          borderRadius: theme.radius.sm,
+          marginTop: 3,
+          paddingHorizontal: 5,
+          paddingVertical: 1,
+        },
+        ratingPillEmpty: {
+          borderColor: theme.colors.border,
+          borderRadius: theme.radius.sm,
+          borderWidth: 1,
+          marginTop: 3,
+          paddingHorizontal: 5,
+          paddingVertical: 1,
+        },
+        ratingPillText: {
+          color: theme.colors.background,
+          fontFamily: theme.fonts.bold,
+          fontSize: Math.max(9, theme.fontSizes.xs - 1),
+        },
+        stack: { alignItems: 'center', width: fitToParent ? '100%' : undefined },
+        avatarImage: {
+          borderRadius: (dotSize - 5) / 2,
+          height: dotSize - 5,
+          width: dotSize - 5,
+        } satisfies ImageStyle,
       }) as const,
-    [dotColor, dotRadius, dotSize, mvpOffset, mvpSize, nameWidth, ratingColor, theme],
+    [dotColor, dotRadius, dotSize, fitToParent, mvpOffset, mvpSize, nameWidth, ratingColor, theme],
   );
   const visibleIcons = eventIconsSorted.slice(0, 2);
   const extraIcons = eventIconsSorted.length - visibleIcons.length;
@@ -167,40 +242,50 @@ export function PlayerDot({
     >
       <View style={[styles.stack, mirror ? styles.mirrored : null]}>
         <View style={styles.dotWrap}>
-          {isMvp ? <Text style={[styles.mvp, mirror ? styles.mirroredText : null]}>★</Text> : null}
+          {isMvp ? <Text style={styles.mvp}>★</Text> : null}
           {eventIconsSorted.length > 0 ? (
             <View style={styles.eventIconsWrap}>
-              {visibleIcons.map((item, index) => (
-                <View key={`event-${index}-${item.typeId}`} style={styles.eventIcon}>
+              {visibleIcons.map((item) => (
+                <View key={item.key} style={styles.eventIcon}>
                   <EventIcon typeId={item.typeId} size="small" />
                 </View>
               ))}
-              {extraIcons > 0 ? (
-                <Text style={[styles.eventOverflow, mirror ? styles.mirroredText : null]}>
-                  +{extraIcons}
-                </Text>
-              ) : null}
+              {extraIcons > 0 ? <Text style={styles.eventOverflow}>+{extraIcons}</Text> : null}
             </View>
           ) : null}
           <View style={styles.dot}>
-            <Text style={[styles.number, mirror ? styles.mirroredText : null]}>
-              {number ?? '?'}
-            </Text>
-            {isCaptain ? (
-              <View style={styles.captainBadge}>
-                <Text style={[styles.captainText, mirror ? styles.mirroredText : null]}>
-                  {mf('captain.short', 'C')}
-                </Text>
-              </View>
-            ) : null}
+            {photo ? (
+              <Image
+                source={{ uri: photo }}
+                style={styles.avatarImage}
+                contentFit="cover"
+                cachePolicy="memory-disk"
+              />
+            ) : (
+              <Text style={styles.number}>{number ?? '?'}</Text>
+            )}
           </View>
+          {photo ? (
+            <View pointerEvents="none" style={styles.numberBadge}>
+              <Text style={styles.numberBadgeText}>{number ?? '?'}</Text>
+            </View>
+          ) : null}
+          {isCaptain ? (
+            <View pointerEvents="none" style={styles.captainBadge}>
+              <Text style={styles.captainText}>{mf('captain.short', 'C')}</Text>
+            </View>
+          ) : null}
         </View>
-        <Text style={[styles.rating, mirror ? styles.mirroredText : null]}>{ratingLabel}</Text>
-        <Text
-          style={[styles.name, mirror ? styles.mirroredText : null]}
-          numberOfLines={1}
-          ellipsizeMode="tail"
-        >
+        {showRating ? (
+          <View style={[styles.ratingPill, { backgroundColor: ratingColor }]}>
+            <Text style={styles.ratingPillText}>{ratingLabel}</Text>
+          </View>
+        ) : (
+          <View style={styles.ratingPillEmpty}>
+            <Text style={styles.ratingEmptyText}>{ratingLabel}</Text>
+          </View>
+        )}
+        <Text style={styles.name} numberOfLines={1} ellipsizeMode="tail">
           {formatPlayerName(name)}
         </Text>
       </View>

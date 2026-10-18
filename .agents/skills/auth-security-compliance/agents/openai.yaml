@@ -1,0 +1,4 @@
+interface:
+  display_name: 'Auth Security & Compliance'
+  short_description: 'Repair auth lifecycle and legal boundaries'
+  default_prompt: 'Use $auth-security-compliance to repair a WinAlyze authentication or consent boundary using current repository evidence.'

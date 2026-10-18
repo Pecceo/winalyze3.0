@@ -115,6 +115,43 @@ describe('adaptReferees', () => {
     });
   });
 
+  it('preferisce le statistiche della stagione richiesta quando presenti in array', () => {
+    const raw: RawReferee[] = [
+      {
+        id: 'r4',
+        common_name: 'Season Scoped',
+        referee_statistics: [
+          {
+            league_id: 20,
+            season_id: 2025,
+            matches_count: 4,
+            avg_fouls_per_match: 6,
+            avg_yellow_cards_per_match: 2,
+            avg_red_cards_per_match: 0,
+          },
+          {
+            league_id: 20,
+            season_id: 2026,
+            matches_count: 9,
+            avg_fouls_per_match: 11,
+            avg_yellow_cards_per_match: 4,
+            avg_red_cards_per_match: 1,
+          },
+        ],
+      },
+    ];
+
+    const result = adaptReferees(raw, 20, 2026);
+
+    expect(result.referees[0]).toMatchObject({
+      id: 'r4',
+      matchesCount: 9,
+      avgFoulsPerMatch: 11,
+      avgYellowCardsPerMatch: 4,
+      avgRedCardsPerMatch: 1,
+    });
+  });
+
   it('lancia errore su formato inatteso (schema drift)', () => {
     const raw: RawReferee[] = [
       {

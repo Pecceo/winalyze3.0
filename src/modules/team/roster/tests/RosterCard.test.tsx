@@ -16,6 +16,7 @@ const player: Player = {
   jersey: 10,
   captain: true,
   role: 'Attacker',
+  detailed_position: { id: '16', name: 'Centre Forward' },
   country: { name: 'Italy', flag_image: null },
 };
 
@@ -26,6 +27,7 @@ describe('RosterCard', () => {
         <RosterCard player={player} />
       </ThemeProvider>,
     );
+    expect(screen.getByText('Punta')).toBeTruthy();
     const btn = screen.getByRole('button');
     fireEvent.press(btn);
     expect(router.push).toHaveBeenCalledWith('/player/7');

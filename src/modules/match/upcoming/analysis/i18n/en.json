@@ -15,6 +15,15 @@
     "uoMatch": "U/O Match",
     "oneXtwo": "1X2"
   },
+  "result": {
+    "win": "W",
+    "draw": "D",
+    "loss": "L"
+  },
+  "firstMatchday": {
+    "title": "First matchday of the season",
+    "subtitle": "Seasonal statistics aren't available yet: predictions will be active from matchday 2."
+  },
   "filters": {
     "location": {
       "all": "All",
@@ -50,6 +59,10 @@
     "decrementa": "Decrease",
     "effettuati": "For",
     "subiti": "Against"
+  },
+  "summary": {
+    "lowSample": "few matches",
+    "leagueAvg": "League avg"
   },
   "empty": {
     "message": "No matches found with these filters. Try changing mode/stat or disabling Home/Away.",

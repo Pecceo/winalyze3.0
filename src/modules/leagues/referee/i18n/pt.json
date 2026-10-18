@@ -12,27 +12,33 @@
     "invalid": "Dados de árbitros inválidos",
     "timeout": "A conexão está lenta ou o servidor não está respondendo"
   },
-  "averages": {
-    "title": "Médias da Liga",
-    "fouls": "Faltas",
-    "yellow": "Amarelos",
-    "red": "Vermelhos"
-  },
   "view": {
     "discipline": "Disciplina",
     "results": "Resultados"
   },
-  "table": {
-    "name": "Árbitro",
-    "matches": "Partidas",
+  "metrics": {
     "fouls": "Faltas",
     "yellow": "Amarelos",
     "red": "Vermelhos",
-    "homeWinPct": "% Vit. Casa",
-    "homeWinPctShort": "Casa %",
-    "drawPct": "Empate",
-    "drawPctShort": "Empate",
-    "awayWinPct": "% Vit. Fora",
-    "awayWinPctShort": "Fora %"
+    "home": "Casa",
+    "draw": "Empate",
+    "away": "Fora"
+  },
+  "averages": {
+    "leaguePrefix": "Média"
+  },
+  "filters": {
+    "minimumMatches": "Mínimo de partidas disputadas",
+    "emptyTitle": "Nenhum árbitro atinge o mínimo selecionado",
+    "emptySubtitle": "Reduza o mínimo de partidas para ver mais árbitros."
+  },
+  "vsAvg": {
+    "equal": "na média",
+    "suffix": "vs média"
+  },
+  "ranking": {
+    "matches": "{{count}} partidas",
+    "splitHome": "Casa",
+    "splitAway": "Fora"
   }
 }

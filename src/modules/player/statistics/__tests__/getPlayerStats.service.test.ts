@@ -84,7 +84,7 @@ describe('getPlayerStats', () => {
     expect(track).toHaveBeenCalledWith('Player.Statistics.Per90.FallbackToAvg');
   });
 
-  it('applies seasonless fallback for single scope when season data is missing', async () => {
+  it('does not relax an explicit season scope when season data is missing', async () => {
     const client = createClient([
       {
         data: [
@@ -112,7 +112,7 @@ describe('getPlayerStats', () => {
       },
     });
 
-    expect(res).toEqual(expect.objectContaining({ shots_total_avg: 2 }));
+    expect(res).toBeNull();
   });
 
   it('returns null and logs on avg fetch error', async () => {

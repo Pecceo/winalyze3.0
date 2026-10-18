@@ -42,10 +42,35 @@
   "resultsCount": "{{count}} jugadores",
   "emptyTitle": "Sin resultados",
   "emptySubtitle": "Ajusta los filtros y vuelve a intentarlo.",
-  "table": {
-    "player": "Jugador",
-    "delay": "Retraso",
-    "last": "Última vez",
-    "next": "Próximo partido"
+  "match": { "next": "Próximo", "last": "Último" },
+  "team": { "current": "Actual", "previous": "Anterior" },
+  "event": {
+    "goal": "gol",
+    "card": "tarjeta",
+    "shot": "tiro",
+    "shotOnTarget": "tiro a puerta",
+    "tackle": "tackle"
+  },
+  "volume": {
+    "shotsOnTarget": "tiros a puerta",
+    "fouls": "faltas",
+    "shots": "tiros",
+    "tackles": "tackles"
+  },
+  "pressure": { "alta": "Alta presión", "media": "Media presión", "bassa": "Baja presión" },
+  "withoutPrefix": "sin",
+  "mediaPrefix": "media",
+  "actions": {
+    "close": "Cerrar",
+    "lastMatchCell": "Abrir acciones del último partido",
+    "openMatch": "Ir al partido",
+    "openMatchStats": "Estadísticas del jugador",
+    "openNextMatch": "Abrir próximo partido",
+    "openSeasonStats": "Stats"
+  },
+  "modals": {
+    "lastMatchTitle": "Última vez",
+    "seasonStatsTitle": "Estadísticas de temporada",
+    "seasonStatsEmpty": "No hay datos disponibles"
   }
 }

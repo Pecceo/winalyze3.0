@@ -1,5 +1,5 @@
 // File: src/modules/match/completed/ball-coordinates/hooks/useBallCoordinates.ts
-// Scopo: orchestrare fetch, filtro per squadra, ordinamento e selezione shot.
+// Scopo: orchestrare fetch, filtro squadra, vista (campo/porta) e sintesi tiri per squadra.
 // Note: usa TanStack Query v5 e centralizza logging/analytics.
 
 import { useQuery } from '@tanstack/react-query';
@@ -10,7 +10,8 @@ import { logger } from '@/core/logger/logger';
 
 import { getBallCoordinates } from '../services/getBallCoordinates';
 import { queryKeys } from '../services/queryKeys';
-import type { BallCoordinateShot, BallCoordinatesResult, TeamFilter } from '../types';
+import type { BallCoordinateShot, BallCoordinatesResult, ShotView, TeamFilter } from '../types';
+import { computeTeamShotSummary, type TeamShotSummary } from '../utils/shots';
 
 export type UseBallCoordinatesParams = {
   fixtureId: string | number;
@@ -20,6 +21,13 @@ export type UseBallCoordinatesParams = {
   initialFilter?: TeamFilter;
 };
 
+const sortByTime = (list: BallCoordinateShot[]): BallCoordinateShot[] =>
+  [...list].sort((a, b) => {
+    const ta = typeof a.time === 'number' ? a.time : Number.POSITIVE_INFINITY;
+    const tb = typeof b.time === 'number' ? b.time : Number.POSITIVE_INFINITY;
+    return ta - tb;
+  });
+
 export function useBallCoordinates({
   enabled = true,
   fixtureId,
@@ -27,8 +35,8 @@ export function useBallCoordinates({
   awayTeamId,
   initialFilter = 'home',
 }: UseBallCoordinatesParams) {
-  const [filter, setFilter] = useState<TeamFilter>(initialFilter);
-  const [selectedIndex, setSelectedIndex] = useState<number>(0);
+  const [filter, setFilterState] = useState<TeamFilter>(initialFilter);
+  const [view, setViewState] = useState<ShotView>('pitch');
 
   const hasValue = (value: string | number | null | undefined) => {
     if (value === null || value === undefined) return false;
@@ -64,37 +72,28 @@ export function useBallCoordinates({
 
   const isLoading = queryEnabled ? queryLoading : false;
   const isError = queryEnabled ? queryError : false;
-
-  const teamId = filter === 'home' ? String(homeTeamId) : String(awayTeamId);
-
-  const shotsAll = data?.shots ?? [];
   const tableMissing = Boolean(data?.tableMissing);
+  const shotsAll = useMemo(() => data?.shots ?? [], [data?.shots]);
 
-  const shots = useMemo<BallCoordinateShot[]>(() => {
-    if (!queryEnabled) return [];
+  const { homeShots, awayShots, summaryHome, summaryAway } = useMemo(() => {
+    const home = shotsAll.filter((shot) => String(shot.team_id ?? '') === String(homeTeamId));
+    const away = shotsAll.filter((shot) => String(shot.team_id ?? '') === String(awayTeamId));
+    return {
+      homeShots: sortByTime(home),
+      awayShots: sortByTime(away),
+      summaryHome: computeTeamShotSummary(home),
+      summaryAway: computeTeamShotSummary(away),
+    };
+  }, [shotsAll, homeTeamId, awayTeamId]);
 
-    const validShots = shotsAll.filter(
-      (
-        shot: BallCoordinateShot | null | undefined,
-      ): shot is BallCoordinateShot & { time: number } => {
-        if (!shot) return false;
-        if (String(shot.team_id ?? '') !== teamId) return false;
-        return typeof shot.time === 'number' && Number.isFinite(shot.time);
-      },
-    );
-
-    return [...validShots].sort((a, b) => a.time - b.time);
-  }, [shotsAll, teamId, queryEnabled]);
-
+  const shots = filter === 'home' ? homeShots : awayShots;
   const count = shots.length;
-  const isEmpty = queryEnabled && !isLoading && !isError && !tableMissing && count === 0;
+  const totalCount = homeShots.length + awayShots.length;
+  const isEmpty = queryEnabled && !isLoading && !isError && !tableMissing && totalCount === 0;
 
-  const selectedShot = count > 0 ? shots[((selectedIndex % count) + count) % count] : undefined;
-
-  const onChangeFilter = useCallback(
+  const setFilter = useCallback(
     (next: TeamFilter) => {
-      setFilter(next);
-      setSelectedIndex(0);
+      setFilterState(next);
       track('Match.Completed.BallCoordinates.Filter.Changed', {
         fixtureId: String(fixtureId),
         filter: next,
@@ -103,43 +102,33 @@ export function useBallCoordinates({
     [fixtureId],
   );
 
-  const selectIndex = useCallback(
-    (idx: number) => {
-      if (count === 0) return;
-      const bounded = ((idx % count) + count) % count;
-      setSelectedIndex(bounded);
-      const shot = shots[bounded];
-      track('Match.Completed.BallCoordinates.Shot.Selected', {
+  const setView = useCallback(
+    (next: ShotView) => {
+      setViewState(next);
+      track('Match.Completed.BallCoordinates.View.Changed', {
         fixtureId: String(fixtureId),
-        index: bounded,
-        shotId: String(shot?.id ?? ''),
-        time: shot?.time ?? null,
+        view: next,
       });
     },
-    [count, shots, fixtureId],
+    [fixtureId],
   );
 
-  const next = useCallback(() => selectIndex(selectedIndex + 1), [selectIndex, selectedIndex]);
-  const prev = useCallback(() => selectIndex(selectedIndex - 1), [selectIndex, selectedIndex]);
-
   return {
-    // data
     shots,
     count,
     tableMissing,
-    selectedShot,
-    // state
     filter,
-    setFilter: onChangeFilter,
-    selectedIndex,
-    selectIndex,
-    // status
+    setFilter,
+    view,
+    setView,
+    summaryHome,
+    summaryAway,
     isLoading,
     isError,
     isEmpty,
-    // actions
-    next,
-    prev,
     refetch,
   } as const;
 }
+
+export type UseBallCoordinatesResult = ReturnType<typeof useBallCoordinates>;
+export type { TeamShotSummary };

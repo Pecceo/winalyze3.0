@@ -86,7 +86,7 @@ jest.mock('@/src/modules/leagues/detail/i18n/register', () => ({
   ld: (_k: string, fallback: string) => fallback,
 }));
 
-jest.mock('@react-navigation/material-top-tabs', () => ({
+jest.mock('expo-router/js-top-tabs', () => ({
   createMaterialTopTabNavigator: () => ({ Navigator: jest.fn() }),
 }));
 
@@ -126,10 +126,16 @@ jest.mock('expo-router', () => {
 });
 
 jest.mock('@/modules/leagues/quotes', () => ({
-  QuotesScreen: ({ leagueId }: { leagueId: string }) => {
+  QuotesScreen: ({
+    leagueId,
+    seasonId,
+  }: {
+    leagueId: string;
+    seasonId?: number | string | null;
+  }) => {
     const { Text } = require('react-native');
 
-    return <Text testID="quotes.screen">{leagueId}</Text>;
+    return <Text testID="quotes.screen">{`${leagueId}:${seasonId ?? 'none'}`}</Text>;
   },
 }));
 
@@ -261,6 +267,7 @@ describe('league routing flags', () => {
     const { getByTestId, queryByTestId } = render(<QuotesRoute />);
 
     expect(getByTestId('quotes.screen')).toBeTruthy();
+    expect(getByTestId('quotes.screen').props.children).toBe('24:2025');
     expect(queryByTestId('empty-state')).toBeNull();
   });
 

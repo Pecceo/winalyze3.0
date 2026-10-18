@@ -24,26 +24,28 @@ export function ViewModeToggle({ mode, onChange }: ViewModeToggleProps) {
     } = {
       button: {
         alignItems: 'center',
+        backgroundColor: theme.colors.transparent,
+        borderColor: theme.colors.border,
+        borderRadius: theme.radius.pill,
+        borderWidth: 1,
         flex: 1,
-        paddingBottom: theme.spacing.xs,
-        paddingTop: theme.spacing.sm,
+        justifyContent: 'center',
+        paddingVertical: theme.spacing.sm,
       },
       buttonActive: {
-        borderBottomColor: theme.colors.textPrimary,
-        borderBottomWidth: 2,
+        backgroundColor: theme.colors.transparent,
+        borderColor: theme.colors.accent,
       },
       label: {
         color: theme.colors.textSecondary,
         fontFamily: theme.fonts.semibold,
-        fontSize: theme.fontSizes.sm,
-        letterSpacing: 0.6,
+        fontSize: Math.max(10, theme.fontSizes.xs - 1),
       },
-      labelActive: { color: theme.colors.textPrimary },
+      labelActive: { color: theme.colors.accent, fontFamily: theme.fonts.bold },
       root: {
         flexDirection: 'row',
-        gap: theme.spacing.lg,
-        justifyContent: 'center',
-        marginBottom: theme.spacing.lg,
+        gap: theme.spacing.xs,
+        marginBottom: theme.spacing.sm,
       },
     };
 
@@ -63,7 +65,7 @@ export function ViewModeToggle({ mode, onChange }: ViewModeToggleProps) {
         style={[styles.button, mode === 'teams' ? styles.buttonActive : null]}
       >
         <Text style={[styles.label, mode === 'teams' ? styles.labelActive : null]}>
-          {teamsLabel.toUpperCase()}
+          {teamsLabel}
         </Text>
       </Pressable>
       <Pressable
@@ -75,7 +77,7 @@ export function ViewModeToggle({ mode, onChange }: ViewModeToggleProps) {
         style={[styles.button, mode === 'players' ? styles.buttonActive : null]}
       >
         <Text style={[styles.label, mode === 'players' ? styles.labelActive : null]}>
-          {playersLabel.toUpperCase()}
+          {playersLabel}
         </Text>
       </Pressable>
     </View>

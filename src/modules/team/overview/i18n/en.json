@@ -6,9 +6,14 @@
     "retry": "Try again"
   },
   "form": {
-    "title": "Form (last 5)",
-    "summary": "{{wins}}W {{draws}}D {{losses}}L",
-    "empty": "Form data unavailable"
+    "title": "Form",
+    "summary": "{{wins}}V {{draws}}P {{losses}}S",
+    "empty": "Form data unavailable",
+    "win": "V",
+    "draw": "P",
+    "loss": "S",
+    "winRate": "{{value}}% wins",
+    "winRateLabel": "wins"
   },
   "performance": {
     "title": "Performance highlights",
@@ -39,6 +44,7 @@
       "shotsOnFor": "Shots on target",
       "cornersFor": "Corners won",
       "foulsFor": "Fouls committed",
+      "offsidesFor": "Offsides committed",
       "yellowFor": "Yellow cards",
       "redFor": "Red cards"
     }
@@ -88,7 +94,12 @@
       }
     }
   },
+  "minimumMatches": {
+    "title": "Data coming soon",
+    "hint": "Data will be available after at least 3 matches played."
+  },
   "next": {
-    "title": "Next match"
+    "title": "Next match",
+    "kicker": "Next"
   }
 }

@@ -1,10 +1,20 @@
 {
   "header": {
-    "title": "Jogos de hoje"
+    "title": "Jogos"
+  },
+  "date": {
+    "today": "Hoje",
+    "tomorrow": "Amanhã",
+    "yesterday": "Ontem",
+    "previousDay": "Dia anterior",
+    "nextDay": "Próximo dia",
+    "openCalendar": "Abrir calendário",
+    "previousMonth": "Mês anterior",
+    "nextMonth": "Próximo mês"
   },
   "empty": {
-    "title": "Nenhum jogo marcado para hoje",
-    "accessibility": "Nenhum jogo disponível"
+    "title": "Nenhum jogo marcado para esta data",
+    "accessibility": "Nenhum jogo disponível para esta data"
   },
   "error": {
     "accessibility": "Erro ao carregar os jogos"
@@ -17,6 +27,12 @@
   "card": {
     "accessibility": "Jogo",
     "hint": "Abrir detalhes do jogo"
+  },
+  "summary": {
+    "matches": "Jogos",
+    "live": "Ao vivo",
+    "leagues": "Ligas",
+    "liveCount": "{{count}} ao vivo"
   },
   "status": {
     "finished": "Final",

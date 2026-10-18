@@ -45,8 +45,15 @@ export function PlayersGrid({
         row: {
           alignItems: 'center',
           flexDirection: 'row',
-          justifyContent: 'space-around',
+          justifyContent: 'center',
           marginVertical: theme.spacing.xs,
+          width: '100%',
+        },
+        playerCell: {
+          alignItems: 'center',
+          flexBasis: 0,
+          flexGrow: 1,
+          minWidth: 0,
         },
       }) as const,
     [mirror, theme],
@@ -54,25 +61,31 @@ export function PlayersGrid({
 
   return (
     <View style={styles.container}>
-      {ordered.map((row) => (
-        <View key={row} style={styles.row}>
-          {(rows[row] ?? []).map((p) => (
-            <PlayerDot
-              key={String(p.id)}
-              id={p.id}
-              name={p.name}
-              number={p.number ?? null}
-              rating={Number(p.rating ?? 0)}
-              isMvp={mvpId !== undefined && String(mvpId) === String(p.id)}
-              isCaptain={Boolean(p.captain)}
-              team={team}
-              mirror={mirror}
-              {...(p.eventIcons ? { eventIcons: p.eventIcons } : {})}
-              onPress={onPress}
-            />
-          ))}
-        </View>
-      ))}
+      {ordered.map((row) => {
+        const rowPlayers = rows[row] ?? [];
+        return (
+          <View key={row} style={styles.row}>
+            {rowPlayers.map((p) => (
+              <View key={String(p.id)} style={styles.playerCell}>
+                <PlayerDot
+                  id={p.id}
+                  name={p.name}
+                  number={p.number ?? null}
+                  photo={p.photo ?? null}
+                  rating={Number(p.rating ?? 0)}
+                  isMvp={mvpId !== undefined && String(mvpId) === String(p.id)}
+                  isCaptain={Boolean(p.captain)}
+                  team={team}
+                  mirror={mirror}
+                  fitToParent
+                  {...(p.eventIcons ? { eventIcons: p.eventIcons } : {})}
+                  onPress={onPress}
+                />
+              </View>
+            ))}
+          </View>
+        );
+      })}
     </View>
   );
 }

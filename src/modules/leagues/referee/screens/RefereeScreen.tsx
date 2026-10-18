@@ -1,6 +1,7 @@
 // File: src/modules/leagues/referee/screens/RefereeScreen.tsx
 // Descrizione: Screen orchestratore per la tab "Arbitri" nel dominio leagues.
-// Responsabilità: Gestire kill-switch, stati loading/empty/error, tracking e la release availability del dettaglio arbitro.
+// Responsabilità: Kill-switch, stati loading/empty/error, tracking e ranking arbitri con
+//   pills vista, chip metrica, banda media di lega.
 // Utilizzo: montato dalla route app/league/[id]/referee.
 
 // Import librerie di base
@@ -15,42 +16,73 @@ import { useLeaguePerfOpen } from '@/modules/leagues/utils/useLeaguePerfOpen';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
 // Import componenti/moduli interni
+import { LeagueAverageBand } from '../components/LeagueAverageBand';
 import { LoadingState } from '../components/LoadingState';
-import { RefereeTable } from '../components/RefereeTable';
+import { MetricChips } from '../components/MetricChips';
+import { MinimumMatchesFilter } from '../components/MinimumMatchesFilter';
+import { RefereeRanking } from '../components/RefereeRanking';
 import { ViewModeToggle } from '../components/ViewModeToggle';
 import { useReferees } from '../hooks/useReferees';
 import { registerRefereeI18n, rf } from '../i18n/register';
 import type { RefereeViewMode } from '../types';
+import {
+  DEFAULT_METRIC_BY_VIEW,
+  getRefereeMetric,
+  getRefereeMetrics,
+} from '../utils/refereeMetrics';
 
 export type RefereeScreenProps = {
   leagueId: string;
+  seasonId?: string | number | null;
   leagueName?: string | null;
 };
 
-export function RefereeScreen({ leagueId, leagueName }: RefereeScreenProps) {
+export function RefereeScreen({ leagueId, seasonId = null, leagueName }: RefereeScreenProps) {
   const theme = useAppTheme();
   registerRefereeI18n();
   const [viewMode, setViewMode] = useState<RefereeViewMode>('discipline');
+  const [minimumMatches, setMinimumMatches] = useState(1);
   const enabled = isLeaguesOfficialsEnabled();
   const {
     sortedReferees,
     averages,
     resultsByReferee,
     resultsAverages,
-    sortColumn,
+    activeMetric,
     sortDirection,
-    setSort,
+    selectMetric,
     isLoading,
     isRefreshing,
     errorMessage,
     emptyMessage,
     refetch,
-  } = useReferees(leagueId, viewMode);
+  } = useReferees(leagueId, viewMode, seasonId);
+
+  const metrics = useMemo(() => getRefereeMetrics(viewMode), [viewMode]);
+  // Guardia anti-flicker: se la metrica attiva non appartiene alla vista, usa il default.
+  const activeKey = metrics.some((m) => m.key === activeMetric)
+    ? activeMetric
+    : DEFAULT_METRIC_BY_VIEW[viewMode];
+  const activeMetricDef = useMemo(() => getRefereeMetric(activeKey), [activeKey]);
+  const maximumMatches = useMemo(
+    () => Math.max(1, ...sortedReferees.map((referee) => referee.matchesCount)),
+    [sortedReferees],
+  );
+  const resolvedMinimumMatches = Math.min(minimumMatches, maximumMatches);
+  if (minimumMatches !== resolvedMinimumMatches) {
+    setMinimumMatches(resolvedMinimumMatches);
+  }
+  const visibleReferees = useMemo(
+    () => sortedReferees.filter((referee) => referee.matchesCount >= resolvedMinimumMatches),
+    [resolvedMinimumMatches, sortedReferees],
+  );
+
   const ui = StyleSheet.create({
     container: {
       backgroundColor: theme.colors.transparent,
       flex: 1,
-      padding: theme.spacing.lg,
+      paddingHorizontal: theme.spacing.lg,
+      paddingTop: theme.spacing.sm,
     },
     disabledCard: {
       alignItems: 'center',
@@ -61,24 +93,15 @@ export function RefereeScreen({ leagueId, leagueName }: RefereeScreenProps) {
       color: theme.colors.textMuted,
       fontFamily: theme.fonts.medium,
     },
-    releaseNote: {
-      color: theme.colors.textMuted,
-      fontFamily: theme.fonts.medium,
-      marginBottom: theme.spacing.md,
-      textAlign: 'center',
-    },
   });
 
   useEffect(() => {
     if (!enabled) return;
-    track('Leagues.Referee.Opened', { leagueId });
-  }, [enabled, leagueId]);
+    track('Leagues.Referee.Opened', { leagueId, seasonId });
+  }, [enabled, leagueId, seasonId]);
 
   const refereePerf = useMemo(() => {
-    const resultsRefereesCount =
-      resultsByReferee instanceof Map
-        ? resultsByReferee.size
-        : Object.keys(resultsByReferee ?? {}).length;
+    const resultsRefereesCount = Object.keys(resultsByReferee ?? {}).length;
     const status = !enabled
       ? 'disabled'
       : errorMessage
@@ -89,14 +112,25 @@ export function RefereeScreen({ leagueId, leagueName }: RefereeScreenProps) {
 
     return {
       metrics: {
+        activeMetric: activeKey,
         hasAverages: Boolean(averages),
         refereesCount: sortedReferees.length,
         resultsRefereesCount,
+        seasonId,
         viewMode,
       },
       status,
     } as const;
-  }, [averages, enabled, errorMessage, resultsByReferee, sortedReferees.length, viewMode]);
+  }, [
+    activeKey,
+    averages,
+    enabled,
+    errorMessage,
+    resultsByReferee,
+    seasonId,
+    sortedReferees.length,
+    viewMode,
+  ]);
 
   useLeaguePerfOpen({
     analyticsEvent: 'Leagues.Referee.Perf.Open',
@@ -150,22 +184,44 @@ export function RefereeScreen({ leagueId, leagueName }: RefereeScreenProps) {
     >
       <View style={ui.container} testID="screen.league.referee">
         <ViewModeToggle mode={viewMode} onChange={setViewMode} />
-        <Text style={ui.releaseNote}>
-          {rf('detail.unavailable', 'Il dettaglio arbitro non è disponibile in questa release.')}
-        </Text>
-        <RefereeTable
-          referees={sortedReferees}
+        <MetricChips
+          metrics={metrics}
+          active={activeKey}
+          direction={sortDirection}
+          onSelect={selectMetric}
+        />
+        <MinimumMatchesFilter
+          value={resolvedMinimumMatches}
+          maximumValue={maximumMatches}
+          onChange={setMinimumMatches}
+        />
+        <LeagueAverageBand
+          metric={activeMetricDef}
           averages={averages}
-          resultsByReferee={resultsByReferee}
           resultsAverages={resultsAverages}
           leagueName={leagueName ?? null}
-          viewMode={viewMode}
-          sortColumn={sortColumn}
-          sortDirection={sortDirection}
-          refreshing={isRefreshing}
-          onRefresh={refetch}
-          onSort={setSort}
         />
+        {visibleReferees.length ? (
+          <RefereeRanking
+            referees={visibleReferees}
+            metric={activeMetricDef}
+            view={viewMode}
+            averages={averages}
+            resultsAverages={resultsAverages}
+            resultsByReferee={resultsByReferee}
+            refreshing={isRefreshing}
+            onRefresh={refetch}
+          />
+        ) : (
+          <AppEmptyState
+            subtitle={rf(
+              'filters.emptySubtitle',
+              'Riduci il minimo di partite per vedere altri arbitri.',
+            )}
+            testID="referee.filtered-empty"
+            title={rf('filters.emptyTitle', 'Nessun arbitro raggiunge il minimo selezionato')}
+          />
+        )}
       </View>
     </QueryState>
   );

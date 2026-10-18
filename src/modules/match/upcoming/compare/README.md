@@ -40,7 +40,7 @@ Include:
   - `.maybeSingle()` con gestione `no-rows` (nessuna riga)
 - Validazione e sanitizzazione dei dati:
   - `TeamStatsSchema` (Zod)
-  - `sanitizeTeamStats` + fallback `defaultTeamStats`
+  - `sanitizeTeamStats` preserva `NULL`; row assenti restano `null`
 - Derivazione di:
   - lista `StatCard[]` (tiri, tiri in porta, falli, contrasti, offside, corner, gialli, rossi, parate)
   - `PossessionCard`
@@ -163,9 +163,9 @@ Riferimenti:
   - timeout interno a 10s
   - propagazione di un eventuale `signal` esterno tramite `bindExternalAbort`
 - normalizza ciascuna risposta:
-  - `no-rows` → `defaultTeamStats`
+  - `no-rows` → `null`
   - errore generico → throw
-  - `data` nullo → `defaultTeamStats`
+  - `data` nullo → `null`
   - `TeamStatsSchema.safeParse(data)` fallisce → `sanitizeTeamStats(data)` fallback
 
 E traccia:
@@ -262,7 +262,7 @@ Riferimenti:
 `TeamStatsSchema`:
 
 - accetta input numerici/string/null/undefined per ogni campo
-- trasforma in number finito o `0`
+- trasforma in number finito o `null`, preservando l'assenza del dato
 - `.strict()`
 
 Riferimento: `./schemas/teamStats.ts`
@@ -274,10 +274,10 @@ Riferimento: `./schemas/teamStats.ts`
 ### Edge case gestiti
 
 - Feature flag disabilitata → “Disabled” + analytics/log.
-- Nessuna riga in tabella (`no-rows`) → fallback `defaultTeamStats`.
+- Nessuna riga in tabella (`no-rows`) → `null`, mai statistiche sintetiche.
 - Dati non validi → `sanitizeTeamStats` fallback.
 - Timeout fetch → errore i18n timeout.
-- Dati presenti ma tutti 0 → `isEmpty` e UI dedicata.
+- Row assenti, sample zero o metriche non disponibili → UI di dato insufficiente; zeri osservati restano valori validi.
 
 ### Logging/analytics
 

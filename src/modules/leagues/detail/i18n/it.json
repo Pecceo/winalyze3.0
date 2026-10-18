@@ -14,6 +14,22 @@
   "header": {
     "season": "Stagione",
     "start": "Inizio",
-    "end": "Fine"
+    "end": "Fine",
+    "back": "Indietro",
+    "home": "Home",
+    "selectSeason": "Seleziona stagione",
+    "matchday": "Giornata {{current}} di {{total}}",
+    "seasonEnded": "Stagione conclusa",
+    "matches": "{{played}}/{{total}} partite",
+    "endsOn": "fine {{date}}",
+    "leader": "Capolista",
+    "topScorer": "Capocannoniere",
+    "points": "pt",
+    "goals": "gol",
+    "goalsPerMatch": "gol/partita",
+    "teams": "squadre",
+    "typeDomestic": "Campionato",
+    "typeCup": "Coppa",
+    "typePlayoffs": "Play-off"
   }
 }

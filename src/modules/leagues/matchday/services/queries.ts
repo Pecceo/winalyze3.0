@@ -31,6 +31,14 @@ type RpcRequest<T> = PromiseLike<T> & {
   abortSignal?: (signal: AbortSignal) => RpcRequest<T>;
 };
 
+type RoundDateRow = { round?: unknown; name_round?: unknown; date?: unknown };
+type RoundWindow = {
+  firstDateMs: number;
+  lastDateMs: number;
+  round: string;
+};
+type SeasonScope = string | number | null | undefined;
+
 function resolveRoundColumn(mode: MatchdayRoundMode): 'round' | 'name_round' {
   return mode === 'domestic_cup' ? 'name_round' : 'round';
 }
@@ -103,6 +111,19 @@ function makeAbortError(): DOMException {
   return new DOMException('Aborted', 'AbortError');
 }
 
+function toPositiveInteger(value: unknown): number | null {
+  const parsed = Number(value);
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
+}
+
+function toOptionalPositiveInteger(value: SeasonScope): number | null {
+  return value === undefined || value === null ? null : toPositiveInteger(value);
+}
+
+function hasInvalidSeasonScope(value: SeasonScope, parsed: number | null): boolean {
+  return value !== undefined && value !== null && parsed === null;
+}
+
 function resolveLocalDayWindow(nowISO?: string): { startISO: string; nextStartISO: string } | null {
   const reference = nowISO ? new Date(nowISO) : new Date();
   if (Number.isNaN(reference.getTime())) return null;
@@ -117,6 +138,67 @@ function resolveLocalDayWindow(nowISO?: string): { startISO: string; nextStartIS
     startISO: start.toISOString(),
     nextStartISO: nextStart.toISOString(),
   };
+}
+
+function parseDateMs(value: unknown): number | null {
+  if (typeof value !== 'string' && typeof value !== 'number' && !(value instanceof Date)) {
+    return null;
+  }
+
+  const ms = new Date(value).getTime();
+  return Number.isFinite(ms) ? ms : null;
+}
+
+function buildRoundWindows(rows: RoundDateRow[], mode: MatchdayRoundMode): RoundWindow[] {
+  const windowsByRound = new Map<string, RoundWindow>();
+
+  rows.forEach((row) => {
+    const round = resolveRoundFromRow(row, mode);
+    const dateMs = parseDateMs(row.date);
+    if (!round || dateMs === null) return;
+
+    const existing = windowsByRound.get(round);
+    if (!existing) {
+      windowsByRound.set(round, {
+        firstDateMs: dateMs,
+        lastDateMs: dateMs,
+        round,
+      });
+      return;
+    }
+
+    existing.firstDateMs = Math.min(existing.firstDateMs, dateMs);
+    existing.lastDateMs = Math.max(existing.lastDateMs, dateMs);
+  });
+
+  return [...windowsByRound.values()].sort((a, b) => {
+    if (a.firstDateMs !== b.firstDateMs) return a.firstDateMs - b.firstDateMs;
+    return a.round.localeCompare(b.round);
+  });
+}
+
+function trackDefaultRoundResolved(
+  leagueId: string,
+  round: string,
+  source: 'current-day' | 'active-round' | 'next-fixture' | 'last-round',
+  roundColumn: string,
+  startedAt: number,
+) {
+  track('Leagues.Matchday.DefaultRound.Resolved', {
+    leagueId,
+    round,
+    source,
+    roundColumn,
+    durationMs: Math.round(nowMs() - startedAt),
+  });
+}
+
+function trackDefaultRoundMissed(leagueId: string, reason: string, startedAt: number) {
+  track('Leagues.Matchday.DefaultRound.Missed', {
+    leagueId,
+    reason,
+    durationMs: Math.round(nowMs() - startedAt),
+  });
 }
 
 // Garantisce che il client Supabase esista
@@ -200,7 +282,12 @@ async function attachPenaltyShootoutScores(
  */
 export async function getRoundsByLeague(
   leagueId: string,
-  opt?: { signal?: AbortSignal; client?: SupabaseClientType; mode?: MatchdayRoundMode },
+  opt?: {
+    signal?: AbortSignal;
+    client?: SupabaseClientType;
+    mode?: MatchdayRoundMode;
+    seasonId?: SeasonScope;
+  },
 ): Promise<Round[]> {
   const startedAt = nowMs();
   const mode = opt?.mode ?? 'classic';
@@ -217,11 +304,16 @@ export async function getRoundsByLeague(
   }
   const supabase = getClientOrThrow(opt?.client);
 
-  const leagueIdNum = Number(leagueId);
-  if (!Number.isFinite(leagueIdNum)) return [];
+  const leagueIdNum = toPositiveInteger(leagueId);
+  if (!leagueIdNum) return [];
+  const seasonIdNum = toOptionalPositiveInteger(opt?.seasonId);
+  if (hasInvalidSeasonScope(opt?.seasonId, seasonIdNum)) return [];
 
   const selectColumns = mode === 'domestic_cup' ? 'round,name_round,date' : 'round';
-  const roundsQuery = supabase.from('fixtures').select(selectColumns).eq('league_id', leagueIdNum);
+  let roundsQuery = supabase.from('fixtures').select(selectColumns).eq('league_id', leagueIdNum);
+  if (seasonIdNum) {
+    roundsQuery = roundsQuery.eq('season_id', seasonIdNum);
+  }
 
   const { data, error } =
     mode === 'domestic_cup'
@@ -258,6 +350,7 @@ export async function getRoundsByLeague(
     scope: SCOPE,
     what: 'rounds',
     leagueId,
+    seasonId: seasonIdNum,
     roundColumn,
     count: out.length,
     durationMs: Math.round(nowMs() - startedAt),
@@ -273,6 +366,7 @@ export async function getLeagueMatchday(
     nowISO?: string;
     client?: SupabaseClientType;
     mode?: MatchdayRoundMode;
+    seasonId?: SeasonScope;
   },
 ): Promise<MatchdayReadModel> {
   const startedAt = nowMs();
@@ -289,18 +383,25 @@ export async function getLeagueMatchday(
   }
 
   const supabase = getClientOrThrow(opt?.client);
-  const leagueIdNum = Number(leagueId);
-  if (!Number.isFinite(leagueIdNum)) {
+  const leagueIdNum = toPositiveInteger(leagueId);
+  if (!leagueIdNum) {
+    return { rounds: [], defaultRound: null, selectedRound: null, fixtures: [] };
+  }
+  const seasonIdNum = toOptionalPositiveInteger(opt?.seasonId);
+  if (hasInvalidSeasonScope(opt?.seasonId, seasonIdNum)) {
     return { rounds: [], defaultRound: null, selectedRound: null, fixtures: [] };
   }
 
   const dayWindow = resolveLocalDayWindow(opt?.nowISO);
+  const selectedRound = opt?.selectedRound?.trim();
   const params = {
     p_league_id: leagueIdNum,
-    p_selected_round: opt?.selectedRound?.trim() ? opt.selectedRound.trim() : null,
-    p_window_start: dayWindow?.startISO ?? null,
-    p_window_end: dayWindow?.nextStartISO ?? null,
     p_mode: mode,
+    ...(selectedRound ? { p_selected_round: selectedRound } : {}),
+    ...(dayWindow
+      ? { p_window_start: dayWindow.startISO, p_window_end: dayWindow.nextStartISO }
+      : {}),
+    ...(seasonIdNum !== null ? { p_season_id: seasonIdNum } : {}),
   };
 
   let request = supabase.rpc('get_league_matchday', params) as RpcRequest<{
@@ -339,6 +440,7 @@ export async function getLeagueMatchday(
     scope: SCOPE,
     what: 'readModel',
     leagueId,
+    seasonId: seasonIdNum,
     selectedRound: readModel.selectedRound,
     roundsCount: readModel.rounds.length,
     fixturesCount: readModel.fixtures.length,
@@ -357,7 +459,12 @@ export async function getLeagueMatchday(
 export async function getFixturesByLeagueAndRound(
   leagueId: string,
   round: string,
-  opt?: { signal?: AbortSignal; client?: SupabaseClientType; mode?: MatchdayRoundMode },
+  opt?: {
+    signal?: AbortSignal;
+    client?: SupabaseClientType;
+    mode?: MatchdayRoundMode;
+    seasonId?: SeasonScope;
+  },
 ): Promise<Fixture[]> {
   const startedAt = nowMs();
   const mode = opt?.mode ?? 'classic';
@@ -375,10 +482,12 @@ export async function getFixturesByLeagueAndRound(
   }
   const supabase = getClientOrThrow(opt?.client);
 
-  const leagueIdNum = Number(leagueId);
-  if (!Number.isFinite(leagueIdNum)) return [];
+  const leagueIdNum = toPositiveInteger(leagueId);
+  if (!leagueIdNum) return [];
+  const seasonIdNum = toOptionalPositiveInteger(opt?.seasonId);
+  if (hasInvalidSeasonScope(opt?.seasonId, seasonIdNum)) return [];
 
-  const { data, error } = await supabase
+  let fixturesQuery = supabase
     .from('fixtures')
     .select(
       `
@@ -389,8 +498,11 @@ export async function getFixturesByLeagueAndRound(
     `,
     )
     .eq('league_id', leagueIdNum)
-    .eq(roundColumn, round)
-    .order('date', { ascending: true });
+    .eq(roundColumn, round);
+  if (seasonIdNum) {
+    fixturesQuery = fixturesQuery.eq('season_id', seasonIdNum);
+  }
+  const { data, error } = await fixturesQuery.order('date', { ascending: true });
 
   if (error) {
     logger.error(`${SCOPE}: fixtures fetch error`, error);
@@ -399,6 +511,7 @@ export async function getFixturesByLeagueAndRound(
       reason: 'fixtures',
       leagueId,
       round,
+      seasonId: seasonIdNum,
       durationMs: Math.round(nowMs() - startedAt),
     });
     throw error;
@@ -459,6 +572,7 @@ export async function getFixturesByLeagueAndRound(
       count: parsedWithShootouts.length,
       leagueId,
       round,
+      seasonId: seasonIdNum,
       roundColumn,
       durationMs: Math.round(nowMs() - startedAt),
       ...(invalidStats?.invalidCount ? { invalidCount: invalidStats.invalidCount } : {}),
@@ -470,9 +584,10 @@ export async function getFixturesByLeagueAndRound(
 
 /**
  * Trova il round di default:
- * - Se oggi esiste almeno una fixture della lega, usa il round di oggi
- * - Se oggi non esistono fixture, usa il round della prossima fixture successiva
- * - Se non ci sono fixture future → null (normale, non errore)
+ * - Se il giorno locale corrente ha fixture, usa il loro round.
+ * - Se oggi cade fra la prima e l'ultima fixture di un round, usa quel round.
+ * - Se oggi è in un buco fra giornate, usa il prossimo round futuro.
+ * - Se la stagione è finita, usa l'ultimo round disponibile.
  */
 export async function getNextFixtureRoundForLeague(
   leagueId: string,
@@ -481,6 +596,7 @@ export async function getNextFixtureRoundForLeague(
     nowISO?: string;
     client?: SupabaseClientType;
     mode?: MatchdayRoundMode;
+    seasonId?: SeasonScope;
   },
 ): Promise<string | null> {
   const startedAt = nowMs();
@@ -498,95 +614,36 @@ export async function getNextFixtureRoundForLeague(
   }
   const supabase = getClientOrThrow(opt?.client);
 
-  const leagueIdNum = Number(leagueId);
-  if (!Number.isFinite(leagueIdNum)) return null;
+  const leagueIdNum = toPositiveInteger(leagueId);
+  if (!leagueIdNum) return null;
+  const seasonIdNum = toOptionalPositiveInteger(opt?.seasonId);
+  if (hasInvalidSeasonScope(opt?.seasonId, seasonIdNum)) return null;
 
   const dayWindow = resolveLocalDayWindow(opt?.nowISO);
   if (!dayWindow) {
-    track('Leagues.Matchday.DefaultRound.Missed', {
-      leagueId,
-      reason: 'invalid-now',
-      durationMs: Math.round(nowMs() - startedAt),
-    });
+    trackDefaultRoundMissed(leagueId, 'invalid-now', startedAt);
     return null;
   }
 
   const { startISO, nextStartISO } = dayWindow;
-
-  // 1) Se esistono partite nel giorno locale corrente scegli il loro round
-  const { data: todayData, error: todayError } = await supabase
-    .from('fixtures')
-    .select('round,name_round,date')
-    .eq('league_id', leagueIdNum)
-    .gte('date', startISO)
-    .lt('date', nextStartISO)
-    .order('date', { ascending: true })
-    .limit(20);
-
-  if (todayError) {
-    logger.warn(`${SCOPE}: default round current-day resolve failed`, todayError);
-    track('Leagues.Matchday.DefaultRound.Error', {
-      leagueId,
-      stage: 'current-day',
-      durationMs: Math.round(nowMs() - startedAt),
-    });
-    throw todayError;
-  }
-
-  if (opt?.signal?.aborted) {
-    track('Leagues.Matchday.Fetch.Timeout', {
-      scope: SCOPE,
-      what: 'defaultRound',
-      leagueId,
-      phase: 'after-current-day',
-      durationMs: Math.round(nowMs() - startedAt),
-    });
-    throw new DOMException('Aborted', 'AbortError');
-  }
-
-  const todayRows = (Array.isArray(todayData) ? todayData : []) as Array<{
-    round?: unknown;
-    name_round?: unknown;
-    date?: unknown;
-  }>;
-  const todayRound = todayRows
-    .map((row) => resolveRoundFromRow(row, mode))
-    .find((candidate): candidate is string => Boolean(normalizeRoundValue(candidate)));
-
-  if (todayRound) {
-    const roundValid = normalizeRoundValue(todayRound);
-    if (roundValid) {
-      track('Leagues.Matchday.DefaultRound.Resolved', {
-        leagueId,
-        round: roundValid,
-        source: 'current-day',
-        roundColumn,
-        durationMs: Math.round(nowMs() - startedAt),
-      });
-      return roundValid;
-    }
-  }
-
-  if (todayRows.length > 0) {
-    track('Leagues.Matchday.DefaultRound.Missed', {
-      leagueId,
-      reason: 'invalid-round-format',
-      durationMs: Math.round(nowMs() - startedAt),
-    });
+  const dayStartMs = parseDateMs(startISO);
+  const nextDayStartMs = parseDateMs(nextStartISO);
+  if (dayStartMs === null || nextDayStartMs === null) {
+    trackDefaultRoundMissed(leagueId, 'invalid-now', startedAt);
     return null;
   }
 
-  // 2) Fallback: prossimo round futuro dopo la fine del giorno corrente
-  const { data, error } = await supabase
+  let roundQuery = supabase
     .from('fixtures')
     .select('round,name_round,date')
-    .eq('league_id', leagueIdNum)
-    .gte('date', nextStartISO)
-    .order('date', { ascending: true })
-    .limit(1);
+    .eq('league_id', leagueIdNum);
+  if (seasonIdNum) {
+    roundQuery = roundQuery.eq('season_id', seasonIdNum);
+  }
+  const { data, error } = await roundQuery.order('date', { ascending: true });
 
   if (error) {
-    logger.warn(`${SCOPE}: next fixture round resolve failed`, error);
+    logger.warn(`${SCOPE}: default round resolve failed`, error);
     track('Leagues.Matchday.DefaultRound.Error', {
       leagueId,
       durationMs: Math.round(nowMs() - startedAt),
@@ -598,66 +655,57 @@ export async function getNextFixtureRoundForLeague(
     track('Leagues.Matchday.Fetch.Timeout', {
       scope: SCOPE,
       what: 'defaultRound',
+      phase: 'after-fetch',
       leagueId,
-      phase: 'after-next-fixture',
       durationMs: Math.round(nowMs() - startedAt),
     });
     throw new DOMException('Aborted', 'AbortError');
   }
-  const row = (Array.isArray(data) ? data[0] : undefined) as
-    | { round?: unknown; name_round?: unknown; date?: unknown; status?: unknown }
-    | undefined;
 
-  const candidateRound = resolveRoundFromRow(row, mode);
-  if (!row || !candidateRound) {
-    track('Leagues.Matchday.DefaultRound.Missed', {
-      leagueId,
-      reason: 'no-upcoming-fixture',
-      durationMs: Math.round(nowMs() - startedAt),
-    });
-    return null;
-  }
+  const rows = (Array.isArray(data) ? data : []) as RoundDateRow[];
+  const currentDayRows = rows.filter((row) => {
+    const dateMs = parseDateMs(row.date);
+    return dateMs !== null && dateMs >= dayStartMs && dateMs < nextDayStartMs;
+  });
+  const currentDayRound = currentDayRows
+    .map((row) => resolveRoundFromRow(row, mode))
+    .find((candidate): candidate is string => Boolean(normalizeRoundValue(candidate)));
 
-  const dateValid = row.date ? !Number.isNaN(new Date(row.date as string).getTime()) : false;
-  if (!dateValid) {
-    track('Leagues.Matchday.DefaultRound.Missed', {
-      leagueId,
-      reason: 'invalid-date',
-      durationMs: Math.round(nowMs() - startedAt),
-    });
-    return null;
-  }
-
-  try {
-    const roundValid = normalizeRoundValue(candidateRound);
-    if (!roundValid) {
-      track('Leagues.Matchday.DefaultRound.Missed', {
-        leagueId,
-        reason: 'invalid-round-format',
-        durationMs: Math.round(nowMs() - startedAt),
-      });
-      return null;
+  if (currentDayRound) {
+    const roundValid = normalizeRoundValue(currentDayRound);
+    if (roundValid) {
+      trackDefaultRoundResolved(leagueId, roundValid, 'current-day', roundColumn, startedAt);
+      return roundValid;
     }
-
-    track('Leagues.Matchday.DefaultRound.Resolved', {
-      leagueId,
-      round: roundValid,
-      source: 'next-fixture',
-      roundColumn,
-      durationMs: Math.round(nowMs() - startedAt),
-    });
-
-    return roundValid;
-  } catch (err) {
-    logger.warn(`${SCOPE}: invalid round for next fixture`, {
-      value: row.round,
-      error: err,
-    });
-    track('Leagues.Matchday.DefaultRound.Missed', {
-      leagueId,
-      reason: 'invalid-round-format',
-      durationMs: Math.round(nowMs() - startedAt),
-    });
-    return null;
   }
+
+  const windows = buildRoundWindows(rows, mode);
+  const activeRound = windows.find(
+    (window) => window.firstDateMs < nextDayStartMs && window.lastDateMs >= dayStartMs,
+  );
+
+  if (activeRound) {
+    trackDefaultRoundResolved(leagueId, activeRound.round, 'active-round', roundColumn, startedAt);
+    return activeRound.round;
+  }
+
+  const nextRound = windows.find((window) => window.firstDateMs >= nextDayStartMs);
+  if (nextRound) {
+    trackDefaultRoundResolved(leagueId, nextRound.round, 'next-fixture', roundColumn, startedAt);
+    return nextRound.round;
+  }
+
+  const lastRound = windows[windows.length - 1];
+  if (lastRound) {
+    trackDefaultRoundResolved(leagueId, lastRound.round, 'last-round', roundColumn, startedAt);
+    return lastRound.round;
+  }
+
+  const hasResolvedRound = rows.some((row) => Boolean(resolveRoundFromRow(row, mode)));
+  trackDefaultRoundMissed(
+    leagueId,
+    hasResolvedRound ? 'invalid-date' : rows.length > 0 ? 'invalid-round-format' : 'no-fixtures',
+    startedAt,
+  );
+  return null;
 }

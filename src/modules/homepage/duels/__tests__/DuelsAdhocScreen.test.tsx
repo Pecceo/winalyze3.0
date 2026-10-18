@@ -1,8 +1,9 @@
-import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import React from 'react';
 
 const mockFetchTeamById = jest.fn();
+const mockPreMatchAnalysisScreen = jest.fn();
 
 jest.mock('react', () => {
   const actual = jest.requireActual('react');
@@ -18,19 +19,28 @@ jest.mock('react', () => {
 
 jest.mock('expo-router', () => {
   const back = jest.fn();
+  const push = jest.fn();
   const useLocalSearchParams = jest.fn();
   const useFocusEffect = (effect: () => void | (() => void)) => {
     const ReactModule = jest.requireActual('react') as typeof import('react');
     ReactModule.useEffect(() => effect(), [effect]);
   };
   return {
-    router: { back },
+    router: { back, push },
     useFocusEffect,
     useLocalSearchParams,
   };
 });
 
+jest.mock('react-native-safe-area-context', () => ({
+  SafeAreaView: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+  useSafeAreaInsets: () => ({ bottom: 0, left: 0, right: 0, top: 0 }),
+}));
+
 jest.mock('@/src/core/analytics', () => ({ track: jest.fn() }));
+jest.mock('@/src/core/flags', () => ({
+  isMatchPreMatchMarketPickerEnabled: () => false,
+}));
 jest.mock('@/src/core/i18n', () => ({
   t: (key: string, fallback?: string) => fallback ?? key,
 }));
@@ -45,6 +55,41 @@ jest.mock('../i18n/register', () => ({
 jest.mock('../services/teams', () => ({
   fetchTeamById: (...args: unknown[]) => mockFetchTeamById(...args),
 }));
+
+jest.mock('@/modules/match/upcoming/compare', () => {
+  const ReactModule = jest.requireActual('react') as typeof import('react');
+  const { Text } = jest.requireActual('react-native') as typeof import('react-native');
+  const Mock = () => ReactModule.createElement(Text, null, 'Mock Compare');
+  Mock.displayName = 'MockPreMatchCompareScreen';
+  return { PreMatchCompareScreen: Mock };
+});
+
+jest.mock('@/modules/match/upcoming/analysis', () => {
+  const ReactModule = jest.requireActual('react') as typeof import('react');
+  const { Text } = jest.requireActual('react-native') as typeof import('react-native');
+  const Mock = (props: Record<string, unknown>) => {
+    mockPreMatchAnalysisScreen(props);
+    return ReactModule.createElement(Text, null, 'Mock Analysis');
+  };
+  Mock.displayName = 'MockPreMatchAnalysisScreen';
+  return { PreMatchAnalysisScreen: Mock };
+});
+
+jest.mock('@/modules/match/upcoming/officials', () => {
+  const ReactModule = jest.requireActual('react') as typeof import('react');
+  const { Text } = jest.requireActual('react-native') as typeof import('react-native');
+  const Mock = () => ReactModule.createElement(Text, null, 'Mock Officials');
+  Mock.displayName = 'MockOfficialsTabScreen';
+  return { OfficialsTabScreen: Mock };
+});
+
+jest.mock('@/modules/match/upcoming/combined-formations', () => {
+  const ReactModule = jest.requireActual('react') as typeof import('react');
+  const { Text } = jest.requireActual('react-native') as typeof import('react-native');
+  const Mock = () => ReactModule.createElement(Text, null, 'Mock Duelli');
+  Mock.displayName = 'MockCombinedFormationsScreen';
+  return { CombinedFormationsScreen: Mock };
+});
 
 import { DuelsAdhocScreen } from '../screens/DuelsAdhocScreen';
 
@@ -70,14 +115,21 @@ describe('DuelsAdhocScreen', () => {
   });
 
   it('renders teams and switches tabs', async () => {
-    const { getByText, getByTestId } = render(<DuelsAdhocScreen />);
+    const { getByLabelText, getByText, getByTestId, queryByText } = render(<DuelsAdhocScreen />);
 
+    await waitFor(() => expect(mockFetchTeamById).toHaveBeenCalledTimes(2));
+    await act(async () => undefined);
     await waitFor(() => expect(getByText('Team 10')).toBeTruthy());
     expect(getByText('Team 20')).toBeTruthy();
+    expect(getByText('VS')).toBeTruthy();
+    expect(queryByText('Ad hoc')).toBeNull();
+    expect(queryByText('Confronto')).toBeNull();
+    expect(queryByText('N/D')).toBeNull();
+    expect(queryByText('Stadio N/D')).toBeNull();
 
-    fireEvent.press(getByTestId('duelsAdhoc.tab.analysis'));
-    expect(getByTestId('duelsAdhoc.tab.analysis')).toBeTruthy();
-    fireEvent.press(getByTestId('duelsAdhoc.back'));
+    fireEvent.press(getByTestId('tab.match.analysis'));
+    await waitFor(() => expect(getByText('Mock Analysis')).toBeTruthy());
+    fireEvent.press(getByLabelText('Indietro'));
     expect(mockBack).toHaveBeenCalled();
   });
 
@@ -104,7 +156,7 @@ describe('DuelsAdhocScreen', () => {
     expect(mockBack).toHaveBeenCalled();
   });
 
-  it('shows cross-league notice when leagues differ', async () => {
+  it('renders the match-style tab bar when leagues differ', async () => {
     mockUseLocalSearchParams.mockReturnValue({
       homeTeamId: '10',
       awayTeamId: '20',
@@ -115,14 +167,32 @@ describe('DuelsAdhocScreen', () => {
       .mockResolvedValueOnce({ id: '10', name: 'Team 10', logo: null })
       .mockResolvedValueOnce({ id: '20', name: 'Team 20', logo: null });
 
-    const { getByText } = render(<DuelsAdhocScreen />);
+    const { getByTestId, getByText, queryByText } = render(<DuelsAdhocScreen />);
 
     await waitFor(() => expect(getByText('Team 10')).toBeTruthy());
+    expect(getByTestId('tab.match.compare')).toBeTruthy();
+    expect(getByTestId('tab.match.analysis')).toBeTruthy();
+    expect(getByTestId('tab.match.officials')).toBeTruthy();
+    expect(getByTestId('tab.match.combinedFormations')).toBeTruthy();
+    expect(getByText('Formazioni')).toBeTruthy();
+    expect(queryByText('Ufficiali')).toBeNull();
     expect(
-      getByText(
+      queryByText(
         'Le squadre appartengono a campionati diversi. I valori sono mostrati usando le rispettive basi dati; alcune metriche potrebbero non essere comparabili 1:1.',
       ),
-    ).toBeTruthy();
+    ).toBeNull();
+
+    fireEvent.press(getByTestId('tab.match.analysis'));
+    await waitFor(() => expect(mockPreMatchAnalysisScreen).toHaveBeenCalled());
+    const lastAnalysisCall =
+      mockPreMatchAnalysisScreen.mock.calls[mockPreMatchAnalysisScreen.mock.calls.length - 1];
+    expect(lastAnalysisCall?.[0]).toEqual(
+      expect.objectContaining({
+        awayLeagueId: '2',
+        homeLeagueId: '1',
+        leagueId: '1',
+      }),
+    );
   });
 
   it('shows error when fetch fails and allows back', async () => {
@@ -135,5 +205,39 @@ describe('DuelsAdhocScreen', () => {
     );
     fireEvent.press(getByText('Torna Indietro'));
     expect(mockBack).toHaveBeenCalled();
+  });
+
+  it('ignores a stale team request after route params change', async () => {
+    let rejectStaleHome: ((reason?: unknown) => void) | undefined;
+    const staleHome = new Promise<never>((_resolve, reject) => {
+      rejectStaleHome = reject;
+    });
+    mockFetchTeamById.mockImplementation((id: string) => {
+      if (id === '10') return staleHome;
+      return Promise.resolve({ id, name: `Team ${id}`, logo: null });
+    });
+
+    const screen = render(<DuelsAdhocScreen />);
+    mockUseLocalSearchParams.mockReturnValue({
+      homeTeamId: '30',
+      awayTeamId: '40',
+      homeLeagueId: '1',
+      awayLeagueId: '1',
+    });
+    screen.rerender(<DuelsAdhocScreen />);
+
+    await waitFor(() => expect(screen.getByText('Team 30')).toBeTruthy());
+    expect(screen.getByText('Team 40')).toBeTruthy();
+
+    await act(async () => {
+      rejectStaleHome?.(new Error('stale request'));
+      await staleHome.catch(() => undefined);
+    });
+
+    expect(
+      screen.queryByText('Si e verificato un errore durante il caricamento dei dati'),
+    ).toBeNull();
+    expect(screen.getByText('Team 30')).toBeTruthy();
+    expect(screen.getByText('Team 40')).toBeTruthy();
   });
 });

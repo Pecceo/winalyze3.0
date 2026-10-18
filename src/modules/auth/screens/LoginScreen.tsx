@@ -23,6 +23,7 @@ import { AuthPrimaryButton } from '../components/AuthPrimaryButton';
 import { AuthShell } from '../components/AuthShell';
 import { AuthTextField } from '../components/AuthTextField';
 import { COPY } from '../constants/copy';
+import { AUTH_COLORS } from '../constants/visual';
 import { registerAuthI18n } from '../i18n/register';
 import { mapAuthErrorMessage } from '../utils/mapAuthErrorMessage';
 
@@ -52,7 +53,6 @@ export function LoginScreen(): React.JSX.Element {
         initialValue: '',
         validation: {
           required: true,
-          custom: (value) => (value.length >= 8 ? null : COPY.errorInvalidPassword),
         },
       },
     },
@@ -186,17 +186,22 @@ export function LoginScreen(): React.JSX.Element {
                 {COPY.loginForgot}
               </Text>
             </Pressable>
-            <View style={styles.ctaRow}>
-              <View style={styles.ctaPrimary}>
-                <AuthPrimaryButton
-                  label={COPY.loginCta}
-                  onPress={form.handleSubmit}
-                  loading={form.isSubmitting}
-                  disabled={!form.isTouched}
-                  testID="auth.login.submit"
-                />
-              </View>
-              {canUseBiometric ? (
+            <AuthPrimaryButton
+              label={COPY.loginCta}
+              onPress={form.handleSubmit}
+              loading={form.isSubmitting}
+              disabled={!form.isTouched}
+              testID="auth.login.submit"
+            />
+            {canUseBiometric ? (
+              <>
+                <View style={styles.dividerRow}>
+                  <View style={styles.dividerLine} />
+                  <Text variant="caption" style={styles.dividerText}>
+                    oppure
+                  </Text>
+                  <View style={styles.dividerLine} />
+                </View>
                 <Pressable
                   onPress={handleBiometricLogin}
                   disabled={biometricLoading}
@@ -209,13 +214,16 @@ export function LoginScreen(): React.JSX.Element {
                   ]}
                 >
                   {biometricLoading ? (
-                    <ActivityIndicator color={theme.colors.accentContrast} />
+                    <ActivityIndicator color={AUTH_COLORS.accentBright} />
                   ) : (
-                    <Fingerprint size={20} color={theme.colors.accentContrast} />
+                    <Fingerprint size={24} color={AUTH_COLORS.accentBright} />
                   )}
+                  <Text variant="body" style={styles.biometricLabel}>
+                    {COPY.biometricCta}
+                  </Text>
                 </Pressable>
-              ) : null}
-            </View>
+              </>
+            ) : null}
             <View style={styles.footerRow}>
               <Text variant="caption" style={styles.footerHint}>
                 {COPY.loginNoAccount}
@@ -240,30 +248,28 @@ const createStyles = (theme: ReturnType<typeof useAppTheme>) =>
   ({
     biometricButton: {
       alignItems: 'center',
-      backgroundColor: theme.colors.accent,
-      borderRadius: theme.radius.md,
+      backgroundColor: 'rgba(8, 33, 29, 0.62)',
+      borderColor: AUTH_COLORS.accent,
+      borderRadius: 13,
+      borderWidth: 1,
+      flexDirection: 'row',
+      gap: theme.spacing.md,
       justifyContent: 'center',
       minHeight: 52,
-      width: 52,
     },
+    biometricLabel: { color: AUTH_COLORS.text },
     biometricPressed: {
       opacity: 0.9,
       transform: [{ scale: 0.98 }],
     },
-    ctaPrimary: {
-      flex: 1,
-    },
-    ctaRow: {
-      alignItems: 'center',
-      flexDirection: 'row',
-      gap: theme.spacing.sm,
-      marginTop: theme.spacing.md,
-    },
+    dividerLine: { backgroundColor: AUTH_COLORS.border, flex: 1, height: 1 },
+    dividerRow: { alignItems: 'center', flexDirection: 'row', gap: 12, marginVertical: 4 },
+    dividerText: { color: AUTH_COLORS.textMuted },
     error: {
-      color: theme.colors.danger,
+      color: AUTH_COLORS.error,
     },
     footerHint: {
-      color: theme.colors.textMuted,
+      color: AUTH_COLORS.textSecondary,
     },
     footerRow: {
       alignItems: 'center',
@@ -273,7 +279,7 @@ const createStyles = (theme: ReturnType<typeof useAppTheme>) =>
       marginTop: theme.spacing.sm,
     },
     footerText: {
-      color: theme.colors.textMuted,
+      color: AUTH_COLORS.textMuted,
       textAlign: 'center',
     },
     keyboard: {
@@ -281,14 +287,14 @@ const createStyles = (theme: ReturnType<typeof useAppTheme>) =>
       justifyContent: 'center',
     },
     link: {
-      color: theme.colors.textSecondary,
+      color: AUTH_COLORS.accentBright,
     },
     linkRow: {
       alignItems: 'flex-end',
       marginTop: theme.spacing.xs,
     },
     linkStrong: {
-      color: theme.colors.accent,
+      color: AUTH_COLORS.accentBright,
     },
     scroll: {
       flexGrow: 1,

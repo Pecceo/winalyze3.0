@@ -7,6 +7,8 @@ import React from 'react';
 
 import { baseTheme } from '@/core/theme/theme';
 
+jest.mock('expo-image', () => ({ Image: 'Image' }));
+
 jest.mock('../context/PerformanceProvider', () => {
   return {
     PerformanceProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
@@ -23,7 +25,9 @@ describe('PerformanceScreen (stati)', () => {
     setViewMode: jest.fn(),
     selectedTeams: [] as string[],
     resetSelection: jest.fn(),
-    sortedTeamStats: [] as unknown[],
+    toggleTeam: jest.fn(),
+    isSelected: jest.fn(() => false),
+    teamStats: [] as unknown[],
     isLoading: false,
     isRefreshing: false,
     error: null as string | null,
@@ -72,7 +76,7 @@ describe('PerformanceScreen (stati)', () => {
   it('mostra indicatore di refresh quando isRefreshing true', () => {
     (usePerformance as jest.Mock).mockReturnValue({
       ...baseState,
-      sortedTeamStats: [{ team_id: 't1' }],
+      teamStats: [{ team_id: 't1', team: { id: 't1', name: 'Team 1', logo: null } }],
       isRefreshing: true,
     });
     const { getByTestId } = render(

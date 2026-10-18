@@ -4,36 +4,54 @@
   "loading": "Schusskoordinaten werden geladen...",
   "error": {
     "generic": "Die Schussdaten konnten nicht geladen werden.",
-    "tryAgain": "Bitte versuche es später noch einmal, während wir die Daten aktualisieren."
+    "tryAgain": "Versuche es später erneut: Die Daten werden bald aktualisiert."
   },
   "tableMissing": {
-    "title": "Daten noch nicht synchronisiert",
-    "subtitle": "Die Schusskoordinaten sind für dieses Spiel noch nicht verfügbar. Schau bald wieder vorbei."
+    "title": "Daten nicht synchronisiert",
+    "subtitle": "Für dieses Spiel sind noch keine Koordinaten verfügbar. Schau später wieder vorbei."
   },
-  "empty": "Keine Schüsse für dieses Spiel verfügbar",
+  "empty": "Keine Schüsse für dieses Spiel verfügbar.",
   "unknown": "Nicht verfügbar",
+  "summary": {
+    "eyebrow": "Expected Goals",
+    "shots": "Schüsse",
+    "onTarget": "aufs Tor",
+    "goals": "Tore"
+  },
+  "view": {
+    "pitch": "Feld",
+    "goal": "Tor"
+  },
   "outcome": {
     "goal": "Tor",
     "save": "Parade",
-    "miss": "Schuss daneben",
-    "block": "Schuss geblockt",
-    "post": "Pfosten",
-    "assisted": "Vorarbeit"
+    "miss": "Daneben",
+    "block": "Geblockt",
+    "post": "Pfosten"
   },
   "situation": {
-    "freeKick": "Freistoß",
-    "setPiece": "Standardsituation",
-    "fastBreak": "Konter",
-    "corner": "Eckball",
+    "assisted": "Nach Vorlage",
     "openPlay": "Aus dem Spiel",
+    "corner": "Ecke",
+    "fastBreak": "Konter",
+    "setPiece": "Standard",
+    "throwInSetPiece": "Einwurf",
+    "freeKick": "Freistoß",
     "penalty": "Elfmeter"
   },
   "bodyPart": {
     "head": "Kopf",
     "leftFoot": "Linker Fuß",
     "rightFoot": "Rechter Fuß",
-    "chest": "Brust",
     "other": "Andere"
+  },
+  "placement": {
+    "low": "flach",
+    "high": "hoch",
+    "close": "knapp",
+    "left": "links",
+    "right": "rechts",
+    "centre": "Mitte"
   },
   "modal": {
     "player": "Spieler",
@@ -41,13 +59,11 @@
     "minute": "Minute",
     "situation": "Situation",
     "bodyPart": "Körperteil",
-    "goalMouth": "Tor",
+    "placement": "Torplatzierung",
     "close": "Schließen"
   },
-  "navigator": {
-    "prev": "Vorheriger Schuss",
-    "next": "Nächster Schuss",
-    "label": "Schuss {x} von {y}"
+  "legend": {
+    "xgSize": "● größer = höherer xG"
   },
   "filters": {
     "home": "Heim",

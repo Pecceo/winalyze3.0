@@ -6,6 +6,8 @@ import { StyleSheet, View } from 'react-native';
 
 import { Text, useAppTheme } from '@/core/theme';
 
+import { AUTH_COLORS } from '../constants/visual';
+
 type AuthCardProps = {
   title: string;
   subtitle?: string;
@@ -16,25 +18,19 @@ export function AuthCard({ title, subtitle, children }: AuthCardProps): React.JS
   const theme = useAppTheme();
   const styles = StyleSheet.create({
     card: {
-      backgroundColor: theme.colors.surface,
-      borderColor: theme.colors.border,
-      borderRadius: theme.radius.lg,
-      borderWidth: 1,
-      elevation: 6,
-      padding: theme.spacing.xl,
-      shadowColor: theme.colors.black,
-      shadowOffset: { width: 0, height: 18 },
-      shadowOpacity: 0.18,
-      shadowRadius: 30,
+      backgroundColor: AUTH_COLORS.transparent,
     },
     content: {
       gap: theme.spacing.md,
     },
     subtitle: {
+      color: AUTH_COLORS.textSecondary,
       marginBottom: theme.spacing.lg,
     },
     title: {
-      fontSize: theme.fontSizes.display,
+      color: AUTH_COLORS.text,
+      fontSize: 29,
+      lineHeight: 36,
       marginBottom: theme.spacing.xs,
     },
   });

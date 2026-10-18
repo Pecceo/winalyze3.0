@@ -3,7 +3,6 @@
 // Responsabilità: Presentare logo avversaria, barra con colore/linea e valore su tap.
 // Utilizzo: Usata nella lista partite delle colonne Home/Away della PreMatch Analysis.
 
-import { Image } from 'expo-image';
 import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
@@ -14,35 +13,80 @@ import {
   HOME_ICON_BLACK,
   HOME_ICON_WHITE,
 } from '@/shared/assets/images';
+import { Image } from '@/shared/components/SafeImage';
 
 import { ta } from '../i18n/register';
 import type { MatchData } from '../services/schemas';
 import type { StatTone } from '../utils/compute';
-
-const COLOR_TONE = {
-  success: '#10b981',
-  danger: '#ef4444',
-  warning: '#fbbf24',
-} as const;
 
 type Props = {
   match: MatchData;
   teamId: string | number;
   getValue: (m: MatchData, teamId: string | number) => number | string | null;
   getNumericValue: (m: MatchData, teamId: string | number) => number | null;
-  getBorderColor: (m: MatchData, teamId: string | number) => string;
-  getTone?: (m: MatchData, teamId: string | number) => StatTone;
+  getTone: (m: MatchData, teamId: string | number) => StatTone;
   maxValue: number;
   showLocationIcon?: boolean;
   compactBar?: boolean;
 };
+
+function getToneColor(tone: StatTone, theme: ReturnType<typeof useAppTheme>) {
+  if (tone === 'success') return theme.colors.success;
+  if (tone === 'danger') return theme.colors.danger;
+  if (tone === 'warning') return theme.colors.warning;
+  return theme.colors.surfaceAlt;
+}
+
+function getLocationIcon(isHomeTeam: boolean, showLocationIcon: boolean, useDarkIcon: boolean) {
+  if (isHomeTeam) {
+    if (showLocationIcon) return HOME_ICON_WHITE;
+    return useDarkIcon ? HOME_ICON_BLACK : HOME_ICON_WHITE;
+  }
+  if (showLocationIcon) return AWAY_ICON_WHITE;
+  return useDarkIcon ? AWAY_ICON_BLACK : AWAY_ICON_WHITE;
+}
+
+function getRatio(numericValue: number | null, maxValue: number) {
+  if (typeof numericValue !== 'number' || !Number.isFinite(numericValue)) return 0.45;
+  const safeMax = Number.isFinite(maxValue) && maxValue > 0 ? maxValue : 1;
+  return Math.min(Math.max(numericValue / safeMax, 0), 1);
+}
+
+function getFillWidth({
+  barWidth,
+  compactBar,
+  compactWidth,
+  minFillWidth,
+  ratio,
+}: {
+  barWidth: number;
+  compactBar: boolean;
+  compactWidth: number;
+  minFillWidth: number;
+  ratio: number;
+}) {
+  if (barWidth === 0) return undefined;
+  return compactBar ? compactWidth : Math.max(minFillWidth, Math.round(barWidth * ratio));
+}
+
+function getResultBadge(tone: StatTone, theme: ReturnType<typeof useAppTheme>) {
+  if (tone === 'success') {
+    return { color: theme.colors.success, letter: ta('result.win', 'V') };
+  }
+  if (tone === 'danger') {
+    return { color: theme.colors.danger, letter: ta('result.loss', 'S') };
+  }
+  if (tone === 'warning') {
+    return { color: theme.colors.warning, letter: ta('result.draw', 'P') };
+  }
+  return { color: theme.colors.surfaceAlt, letter: '–' };
+}
 
 function MatchCardBase({
   match,
   teamId,
   getValue,
   getNumericValue,
-  getBorderColor,
   getTone,
   maxValue,
   showLocationIcon = false,
@@ -57,42 +101,11 @@ function MatchCardBase({
   const opponent = isHomeTeam ? match.away_team : match.home_team;
   const statValue = getValue(match, teamId);
   const numericValue = getNumericValue(match, teamId);
-  const borderColor = getBorderColor(match, teamId);
-  const toneFromColor =
-    borderColor === COLOR_TONE.success
-      ? 'success'
-      : borderColor === COLOR_TONE.danger
-        ? 'danger'
-        : borderColor === COLOR_TONE.warning
-          ? 'warning'
-          : 'neutral';
-  const tone = getTone ? getTone(match, teamId) : toneFromColor;
-  const barColor =
-    tone === 'success'
-      ? theme.colors.success
-      : tone === 'danger'
-        ? theme.colors.danger
-        : tone === 'warning'
-          ? theme.colors.warning
-          : theme.colors.surfaceAlt;
+  const tone = getTone(match, teamId);
+  const barColor = getToneColor(tone, theme);
   const useDarkIcon = tone === 'success' || tone === 'warning';
-  const iconSource = isHomeTeam
-    ? showLocationIcon
-      ? HOME_ICON_WHITE
-      : useDarkIcon
-        ? HOME_ICON_BLACK
-        : HOME_ICON_WHITE
-    : showLocationIcon
-      ? AWAY_ICON_WHITE
-      : useDarkIcon
-        ? AWAY_ICON_BLACK
-        : AWAY_ICON_WHITE;
-
-  const safeMax = Number.isFinite(maxValue) && maxValue > 0 ? maxValue : 1;
-  const ratio =
-    typeof numericValue === 'number' && Number.isFinite(numericValue)
-      ? Math.min(Math.max(numericValue / safeMax, 0), 1)
-      : 0.45;
+  const iconSource = getLocationIcon(isHomeTeam, showLocationIcon, useDarkIcon);
+  const ratio = getRatio(numericValue, maxValue);
   const [barWidth, setBarWidth] = useState(0);
   const [showToast, setShowToast] = useState(false);
   const [toastWidth, setToastWidth] = useState(0);
@@ -110,13 +123,11 @@ function MatchCardBase({
     hideTimer.current = setTimeout(() => setShowToast(false), 1600);
   };
 
-  const fillWidth =
-    barWidth > 0
-      ? compactBar
-        ? compactWidth
-        : Math.max(minFillWidth, Math.round(barWidth * ratio))
-      : undefined;
+  const fillWidth = getFillWidth({ barWidth, compactBar, compactWidth, minFillWidth, ratio });
   const displayValue = statValue !== null ? String(statValue) : ta('labels.na', 'N/A');
+  const resultBadge = getResultBadge(tone, theme);
+  const resultBadgeTextColor =
+    tone === 'warning' ? theme.colors.black : theme.colors.accentContrast;
   const toastAnchor = barWidth > 0 ? Math.min(fillWidth ?? 0, barWidth) : 0;
   const toastVisible = showToast && barWidth > 0;
   const toastStyle = useMemo(
@@ -152,26 +163,37 @@ function MatchCardBase({
           </View>
         )}
       </View>
-      <View style={styles.barWrap}>
-        <View
-          style={styles.barTrack}
-          onLayout={(event) => setBarWidth(Math.round(event.nativeEvent.layout.width))}
-        >
-          <View style={[styles.barFill, { backgroundColor: barColor, width: fillWidth }]}>
-            {showLocationIcon ? (
-              <Image source={iconSource} style={styles.barIcon} contentFit="contain" />
-            ) : null}
+      {compactBar ? (
+        <View style={styles.resultWrap}>
+          <Text style={styles.resultScore}>{displayValue}</Text>
+          <View style={[styles.resultBadge, { backgroundColor: resultBadge.color }]}>
+            <Text style={[styles.resultBadgeText, { color: resultBadgeTextColor }]}>
+              {resultBadge.letter}
+            </Text>
           </View>
         </View>
-        {toastVisible ? (
+      ) : (
+        <View style={styles.barWrap}>
           <View
-            style={[styles.toast, toastStyle]}
-            onLayout={(e) => setToastWidth(e.nativeEvent.layout.width)}
+            style={styles.barTrack}
+            onLayout={(event) => setBarWidth(Math.round(event.nativeEvent.layout.width))}
           >
-            <Text style={styles.toastText}>{displayValue}</Text>
+            <View style={[styles.barFill, { backgroundColor: barColor, width: fillWidth }]}>
+              {showLocationIcon ? (
+                <Image source={iconSource} style={styles.barIcon} contentFit="contain" />
+              ) : null}
+            </View>
           </View>
-        ) : null}
-      </View>
+          {toastVisible ? (
+            <View
+              style={[styles.toast, toastStyle]}
+              onLayout={(e) => setToastWidth(e.nativeEvent.layout.width)}
+            >
+              <Text style={styles.toastText}>{displayValue}</Text>
+            </View>
+          ) : null}
+        </View>
+      )}
     </Pressable>
   );
 }
@@ -186,7 +208,6 @@ export const MatchCard = memo(
     prev.match.home_team_id === next.match.home_team_id &&
     prev.match.away_team_id === next.match.away_team_id &&
     prev.getValue === next.getValue &&
-    prev.getBorderColor === next.getBorderColor &&
     prev.getTone === next.getTone &&
     prev.getNumericValue === next.getNumericValue &&
     prev.maxValue === next.maxValue &&
@@ -236,6 +257,30 @@ const createStyles = (theme: ReturnType<typeof useAppTheme>) => {
       justifyContent: 'center',
       marginRight: theme.spacing.sm,
       width: logoSize,
+    },
+    resultBadge: {
+      alignItems: 'center',
+      borderRadius: theme.radius.pill,
+      justifyContent: 'center',
+      minWidth: 26,
+      paddingHorizontal: theme.spacing.sm,
+      paddingVertical: 2,
+    },
+    resultBadgeText: {
+      fontFamily: theme.fonts.bold,
+      fontSize: theme.fontSizes.sm,
+    },
+    resultScore: {
+      color: theme.colors.textSecondary,
+      fontFamily: theme.fonts.semibold,
+      fontSize: theme.fontSizes.sm,
+    },
+    resultWrap: {
+      alignItems: 'center',
+      flex: 1,
+      flexDirection: 'row',
+      gap: theme.spacing.sm,
+      justifyContent: 'space-between',
     },
     row: {
       alignItems: 'center',

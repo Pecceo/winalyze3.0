@@ -36,8 +36,8 @@ describe('homepage/duels components', () => {
     const onLeagueSelect = jest.fn();
     const onTeamSelect = jest.fn();
     const leagues = [
-      { id: '1', name: 'Serie A', country: 'IT', logo: null },
-      { id: '2', name: 'La Liga', country: 'ES', logo: null },
+      { id: '1', name: 'Serie A', country: 'IT', logo: null, seasonId: '2026' },
+      { id: '2', name: 'La Liga', country: 'ES', logo: null, seasonId: '2026' },
     ];
     const teams = [
       { id: '10', name: 'Team A', shortCode: null, logo: null },
@@ -64,8 +64,8 @@ describe('homepage/duels components', () => {
     const onProceed = jest.fn();
     const homeTeam = { id: '10', name: 'Team A', shortCode: null, logo: null };
     const awayTeam = { id: '20', name: 'Team B', shortCode: null, logo: null };
-    const homeLeague = { id: '1', name: 'Serie A', country: 'IT', logo: null };
-    const awayLeague = { id: '2', name: 'La Liga', country: 'ES', logo: null };
+    const homeLeague = { id: '1', name: 'Serie A', country: 'IT', logo: null, seasonId: '2026' };
+    const awayLeague = { id: '2', name: 'La Liga', country: 'ES', logo: null, seasonId: '2026' };
 
     const { getByText, getByTestId } = renderWithTheme(
       <Confirmation

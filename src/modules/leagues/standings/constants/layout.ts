@@ -31,10 +31,22 @@ export const getStandingsLayout = (theme: AppTheme, options?: LayoutOptions) => 
   let form = Math.round(base * 4.8);
 
   if (includeForm) {
-    // In full mode la parte destra è scrollabile: manteniamo colonne leggibili su ogni device.
+    // In full mode la parte destra mostra sempre colonne intere + mezza colonna,
+    // cosi lo scroll orizzontale resta percepibile senza copy esplicativo.
     rank = clamp(Math.round(viewportWidth * 0.08), minRank, maxRank);
     team = clamp(Math.round(viewportWidth * 0.46), minTeam, maxTeam);
-    small = Math.max(Math.round(base * 2.3), Math.round(viewportWidth * 0.14));
+    const minSmall = Math.round(base * 2.3);
+    const rightViewport = Math.max(0, viewportWidth - rank - team - theme.spacing.xs * 2);
+    const rightCellsViewport = Math.max(0, rightViewport - theme.spacing.xs * 2);
+    const wholeVisibleColumns =
+      rightCellsViewport >= minSmall * 6.5
+        ? 6
+        : rightCellsViewport >= minSmall * 5.5
+          ? 5
+          : rightCellsViewport >= minSmall * 4.5
+            ? 4
+            : 3;
+    small = Math.max(minSmall, Math.round(rightCellsViewport / (wholeVisibleColumns + 0.5)));
     form = Math.max(Math.round(small * 1.5), Math.round(base * 5));
   } else {
     // In compact mode cerchiamo il fit orizzontale completo senza scroll.

@@ -7,6 +7,14 @@
   },
   "empty": "No matches for this season",
   "season": "Season",
+  "result": {
+    "win": "V",
+    "draw": "P",
+    "loss": "S"
+  },
+  "summary": {
+    "winRate": "{{value}}% wins"
+  },
   "sections": {
     "upcoming": "Upcoming matches",
     "played": "Played matches"
@@ -20,6 +28,7 @@
   },
   "status": {
     "scheduledShort": "VS",
-    "liveShort": "LIVE"
+    "liveShort": "LIVE",
+    "next": "Next"
   }
 }

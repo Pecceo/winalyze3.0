@@ -39,4 +39,12 @@ describe('countryPicker helpers', () => {
       }).map((country) => country.name),
     ).toEqual(['France']);
   });
+
+  it('finds Italy from the tester query "ita"', () => {
+    expect(
+      sortCountriesForPicker(COUNTRIES, {
+        query: 'ita',
+      }).map((country) => country.name),
+    ).toEqual(['Italy']);
+  });
 });

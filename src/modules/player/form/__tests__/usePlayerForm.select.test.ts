@@ -53,9 +53,12 @@ describe('usePlayerForm select/sort/filter', () => {
     const wrapper = ({ children }: { children: React.ReactNode }) =>
       createElement(QueryClientProvider, { client }, children);
 
-    const { result } = renderHook(() => usePlayerForm({ playerId: 1, filterRecentWeeks: 4 }), {
-      wrapper,
-    });
+    const { result } = renderHook(
+      () => usePlayerForm({ playerId: 1, teamId: 10, filterRecentWeeks: 4 }),
+      {
+        wrapper,
+      },
+    );
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     const ids = (result.current.data ?? []).map((i: { id: string | number }) => i.id);
     expect(ids[0]).toBe(1); // 2025-01-01 prima

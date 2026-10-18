@@ -20,6 +20,7 @@ import {
 } from '@/modules/homepage/account/components/AccountMenu';
 import { BackupCodesModal } from '@/modules/homepage/account/components/BackupCodesModal';
 import { BiometricAccessCard } from '@/modules/homepage/account/components/BiometricAccessCard';
+import { BirthDateModal } from '@/modules/homepage/account/components/BirthDateModal';
 import { ChangeEmailModal } from '@/modules/homepage/account/components/ChangeEmailModal';
 import { ChangePasswordModal } from '@/modules/homepage/account/components/ChangePasswordModal';
 import { DeleteAccountModal } from '@/modules/homepage/account/components/DeleteAccountModal';
@@ -45,6 +46,92 @@ const SafeAreaViewWithStyle = SafeAreaView as unknown as React.ComponentType<
   React.ComponentProps<typeof SafeAreaView> & { style?: object }
 >;
 
+function getLanguageOptions(): LanguageOption[] {
+  return [
+    { id: 251, locale: 'it', label: COPY.languageItalian, shortLabel: 'IT' },
+    { id: 462, locale: 'en', label: COPY.languageEnglish, shortLabel: 'EN' },
+    { id: 11, locale: 'de', label: COPY.languageGerman, shortLabel: 'DE' },
+    { id: 17, locale: 'fr', label: COPY.languageFrench, shortLabel: 'FR' },
+    { id: 32, locale: 'es', label: COPY.languageSpanish, shortLabel: 'ES' },
+    { id: 20, locale: 'pt', label: COPY.languagePortuguese, shortLabel: 'PT' },
+  ];
+}
+
+function mapBiometricErrorToMessage(err: unknown): string | null {
+  const message = err instanceof Error ? err.message : '';
+  switch (message) {
+    case 'biometric:cancelled':
+      return null;
+    case 'biometric:not_available':
+    case 'biometric:not_enabled':
+      return AUTH_COPY.biometricErrorUnavailable;
+    case 'biometric:no_session':
+      return AUTH_COPY.biometricErrorNoSession;
+    case 'biometric:locked':
+      return AUTH_COPY.biometricErrorLocked;
+    case 'biometric:failed':
+      return AUTH_COPY.biometricErrorFailed;
+    default:
+      return AUTH_COPY.biometricErrorUnknown;
+  }
+}
+
+function getAccountPerf({
+  biometricAvailable,
+  biometricEnabled,
+  flagsCount,
+  menuItemsCount,
+  profileData,
+  profileIsError,
+}: {
+  biometricAvailable: boolean | undefined;
+  biometricEnabled: boolean | undefined;
+  flagsCount: number;
+  menuItemsCount: number;
+  profileData: unknown;
+  profileIsError: boolean;
+}) {
+  return {
+    metrics: { biometricAvailable, biometricEnabled, flagsCount, menuItemsCount },
+    status: profileIsError ? 'error' : profileData ? 'success' : 'empty',
+  } as const;
+}
+
+function AccountTopControls({
+  onBack,
+  onHome,
+  styles,
+  textColor,
+}: {
+  onBack: () => void;
+  onHome: () => void;
+  styles: { topButton: ViewStyle; topControls: ViewStyle };
+  textColor: string;
+}): React.JSX.Element {
+  return (
+    <View style={styles.topControls} testID="account.topControls">
+      <TouchableRipple
+        onPress={onBack}
+        accessibilityRole="button"
+        accessibilityLabel={COPY.back}
+        style={styles.topButton}
+        testID="account.back"
+      >
+        <ArrowLeft size={28} color={textColor} />
+      </TouchableRipple>
+      <TouchableRipple
+        onPress={onHome}
+        accessibilityRole="button"
+        accessibilityLabel={COPY.home}
+        style={styles.topButton}
+        testID="account.home"
+      >
+        <Home size={28} color={textColor} />
+      </TouchableRipple>
+    </View>
+  );
+}
+
 export function AccountScreen(): React.JSX.Element {
   registerHomepageAccountI18n();
   const router = useRouter();
@@ -60,6 +147,7 @@ export function AccountScreen(): React.JSX.Element {
   const [showPassword, setShowPassword] = useState(false);
   const [showBackup, setShowBackup] = useState(false);
   const [showDeleteAccount, setShowDeleteAccount] = useState(false);
+  const [showBirthDate, setShowBirthDate] = useState(false);
   const [savingPreferences, setSavingPreferences] = useState(false);
   const [savingBiometric, setSavingBiometric] = useState(false);
 
@@ -70,17 +158,14 @@ export function AccountScreen(): React.JSX.Element {
     onDelete: () => setShowDeleteAccount(true),
   });
   const accountPerf = useMemo(() => {
-    const status = profile.isError ? 'error' : profile.data ? 'success' : 'empty';
-
-    return {
-      metrics: {
-        biometricAvailable: auth.biometricAvailable,
-        biometricEnabled: auth.biometricEnabled,
-        flagsCount: flagsQuery.data?.length ?? 0,
-        menuItemsCount: menuItems.length,
-      },
-      status,
-    };
+    return getAccountPerf({
+      biometricAvailable: auth.biometricAvailable,
+      biometricEnabled: auth.biometricEnabled,
+      flagsCount: flagsQuery.data?.length ?? 0,
+      menuItemsCount: menuItems.length,
+      profileData: profile.data,
+      profileIsError: profile.isError,
+    });
   }, [
     auth.biometricAvailable,
     auth.biometricEnabled,
@@ -155,31 +240,30 @@ export function AccountScreen(): React.JSX.Element {
     setDraftTheme(mode);
   }, [mode]);
 
-  const languageOptions: LanguageOption[] = [
-    { id: 251, locale: 'it', label: COPY.languageItalian, shortLabel: 'IT' },
-    { id: 462, locale: 'en', label: COPY.languageEnglish, shortLabel: 'EN' },
-    { id: 11, locale: 'de', label: COPY.languageGerman, shortLabel: 'DE' },
-    { id: 17, locale: 'fr', label: COPY.languageFrench, shortLabel: 'FR' },
-    { id: 32, locale: 'es', label: COPY.languageSpanish, shortLabel: 'ES' },
-    { id: 20, locale: 'pt', label: COPY.languagePortuguese, shortLabel: 'PT' },
-  ];
+  const languageOptions = getLanguageOptions();
 
   const onSavePreferences = useCallback(async () => {
     if (!isDirty || savingPreferences) return;
     const previousLocale = locale;
+    const previousTheme = mode;
     setSavingPreferences(true);
     try {
+      // Tema: persistito localmente da useThemeMode (il profilo server non ha un campo tema).
+      if (draftTheme !== mode) {
+        setMode(draftTheme);
+      }
       if (draftLocale !== locale) {
         setLocale(draftLocale);
         await updateProfile.mutateAsync({ locale: draftLocale });
       }
-      if (draftTheme !== mode) {
-        setMode(draftTheme);
-      }
       showToast(COPY.preferencesSaved);
     } catch (err) {
+      // Revert coerente: ripristina sia lingua sia tema se il salvataggio fallisce.
       if (draftLocale !== previousLocale) {
         setLocale(previousLocale);
+      }
+      if (draftTheme !== previousTheme) {
+        setMode(previousTheme);
       }
       const message = mapErrorToUserMessage((err as Error | null)?.message);
       showToast(message);
@@ -187,25 +271,6 @@ export function AccountScreen(): React.JSX.Element {
       setSavingPreferences(false);
     }
   }, [draftLocale, draftTheme, isDirty, locale, mode, savingPreferences, setMode, updateProfile]);
-
-  const mapBiometricErrorToMessage = useCallback((err: unknown): string | null => {
-    const message = err instanceof Error ? err.message : '';
-    switch (message) {
-      case 'biometric:cancelled':
-        return null;
-      case 'biometric:not_available':
-      case 'biometric:not_enabled':
-        return AUTH_COPY.biometricErrorUnavailable;
-      case 'biometric:no_session':
-        return AUTH_COPY.biometricErrorNoSession;
-      case 'biometric:locked':
-        return AUTH_COPY.biometricErrorLocked;
-      case 'biometric:failed':
-        return AUTH_COPY.biometricErrorFailed;
-      default:
-        return AUTH_COPY.biometricErrorUnknown;
-    }
-  }, []);
 
   const handleBiometricChange = useCallback(
     async (nextEnabled: boolean) => {
@@ -233,73 +298,13 @@ export function AccountScreen(): React.JSX.Element {
         setSavingBiometric(false);
       }
     },
-    [auth, mapBiometricErrorToMessage, savingBiometric],
+    [auth, savingBiometric],
   );
 
-  const styles = useMemo(() => {
-    const next: {
-      content: ViewStyle;
-      logoutBtn: ViewStyle;
-      logoutContent: ViewStyle;
-      logoutText: TextStyle;
-      safeArea: ViewStyle;
-      saveButton: ViewStyle;
-      sectionLabel: TextStyle;
-      topButton: ViewStyle;
-      topControls: ViewStyle;
-    } = {
-      content: {
-        paddingBottom: contentBottomPadding,
-        paddingTop: theme.spacing.lg,
-      },
-      logoutBtn: {
-        alignItems: 'center',
-        backgroundColor: theme.colors.danger,
-        borderRadius: theme.radius.lg,
-        marginHorizontal: theme.spacing.xl,
-        marginTop: theme.spacing.xl,
-      },
-      logoutContent: { padding: theme.spacing.xl },
-      logoutText: {
-        color: theme.colors.white,
-        fontSize: theme.fontSizes.md,
-        fontWeight: '600',
-        textTransform: 'none',
-      },
-      safeArea: {
-        backgroundColor: theme.colors.background,
-        flex: 1,
-      },
-      saveButton: {
-        alignSelf: 'flex-end',
-        marginHorizontal: theme.spacing.xl,
-        marginTop: theme.spacing.lg,
-      },
-      sectionLabel: {
-        color: theme.colors.textSecondary,
-        fontSize: theme.fontSizes.sm,
-        fontWeight: '600',
-        marginHorizontal: theme.spacing.xl,
-        marginTop: theme.spacing.xl,
-        textTransform: 'uppercase',
-      },
-      topButton: {
-        alignItems: 'center',
-        borderRadius: theme.radius.md,
-        height: 44,
-        justifyContent: 'center',
-        width: 44,
-      },
-      topControls: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        marginHorizontal: theme.spacing.xl,
-        paddingTop: theme.spacing.sm,
-      },
-    };
-
-    return next;
-  }, [contentBottomPadding, theme]);
+  const styles = useMemo(
+    () => buildAccountScreenStyles(theme, contentBottomPadding),
+    [contentBottomPadding, theme],
+  );
 
   return (
     <QueryState
@@ -328,29 +333,20 @@ export function AccountScreen(): React.JSX.Element {
       }}
     >
       <SafeAreaViewWithStyle edges={['top']} style={styles.safeArea} testID="screen.account">
-        <View style={styles.topControls} testID="account.topControls">
-          <TouchableRipple
-            onPress={handleBack}
-            accessibilityRole="button"
-            accessibilityLabel={COPY.back}
-            style={styles.topButton}
-            testID="account.back"
-          >
-            <ArrowLeft size={28} color={theme.colors.textPrimary} />
-          </TouchableRipple>
-          <TouchableRipple
-            onPress={handleHome}
-            accessibilityRole="button"
-            accessibilityLabel={COPY.home}
-            style={styles.topButton}
-            testID="account.home"
-          >
-            <Home size={28} color={theme.colors.textPrimary} />
-          </TouchableRipple>
-        </View>
+        <AccountTopControls
+          onBack={handleBack}
+          onHome={handleHome}
+          styles={styles}
+          textColor={theme.colors.textPrimary}
+        />
 
         <ScrollView contentContainerStyle={styles.content} testID="account.scroll">
-          <ProfileHeaderCard email={profile.data?.email} username={profile.data?.username} />
+          <ProfileHeaderCard
+            email={profile.data?.email}
+            username={profile.data?.username}
+            birthDate={profile.data?.birthDate}
+            onEditBirthDate={() => setShowBirthDate(true)}
+          />
 
           <Text variant="caption" style={styles.sectionLabel}>
             {COPY.sectionPreferences}
@@ -414,9 +410,80 @@ export function AccountScreen(): React.JSX.Element {
           visible={showDeleteAccount}
           onClose={() => setShowDeleteAccount(false)}
         />
+        <BirthDateModal
+          visible={showBirthDate}
+          onClose={() => setShowBirthDate(false)}
+          initialValue={profile.data?.birthDate}
+        />
       </SafeAreaViewWithStyle>
     </QueryState>
   );
+}
+
+function buildAccountScreenStyles(
+  theme: ReturnType<typeof useAppTheme>,
+  contentBottomPadding: number,
+): {
+  content: ViewStyle;
+  logoutBtn: ViewStyle;
+  logoutContent: ViewStyle;
+  logoutText: TextStyle;
+  safeArea: ViewStyle;
+  saveButton: ViewStyle;
+  sectionLabel: TextStyle;
+  topButton: ViewStyle;
+  topControls: ViewStyle;
+} {
+  return {
+    content: {
+      paddingBottom: contentBottomPadding,
+      paddingTop: theme.spacing.lg,
+    },
+    logoutBtn: {
+      alignItems: 'center',
+      backgroundColor: theme.colors.danger,
+      borderRadius: theme.radius.lg,
+      marginHorizontal: theme.spacing.xl,
+      marginTop: theme.spacing.xl,
+    },
+    logoutContent: { padding: theme.spacing.xl },
+    logoutText: {
+      color: theme.colors.white,
+      fontSize: theme.fontSizes.md,
+      fontWeight: '600',
+      textTransform: 'none',
+    },
+    safeArea: {
+      backgroundColor: theme.colors.background,
+      flex: 1,
+    },
+    saveButton: {
+      alignSelf: 'flex-end',
+      marginHorizontal: theme.spacing.xl,
+      marginTop: theme.spacing.lg,
+    },
+    sectionLabel: {
+      color: theme.colors.textSecondary,
+      fontSize: theme.fontSizes.sm,
+      fontWeight: '600',
+      marginHorizontal: theme.spacing.xl,
+      marginTop: theme.spacing.xl,
+      textTransform: 'uppercase',
+    },
+    topButton: {
+      alignItems: 'center',
+      borderRadius: theme.radius.md,
+      height: 44,
+      justifyContent: 'center',
+      width: 44,
+    },
+    topControls: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      marginHorizontal: theme.spacing.xl,
+      paddingTop: theme.spacing.sm,
+    },
+  };
 }
 
 export { AccountScreen as Screen };

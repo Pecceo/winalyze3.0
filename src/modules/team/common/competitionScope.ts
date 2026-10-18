@@ -9,6 +9,9 @@ export type TeamCompetitionOption = {
   seasonId?: number;
   seasonName?: string | null;
   subType?: string | null;
+  isCurrentSeason?: boolean | null;
+  startingAt?: string | null;
+  endingAt?: string | null;
 };
 
 export type TeamCompetitionScope = {
@@ -19,9 +22,157 @@ export type TeamCompetitionScope = {
 
 export type ScopeRowLike = { league_id?: unknown; season_id?: unknown };
 
+export type TeamSeasonOption = {
+  key: string;
+  label: string;
+  seasonId?: number;
+  seasonName?: string | null;
+  isCurrentSeason: boolean;
+  startingAt?: string | null;
+  endingAt?: string | null;
+};
+
 function toPositiveNumber(value: unknown): number | null {
   const num = Number(value);
   return Number.isFinite(num) && num > 0 ? num : null;
+}
+
+function normalizeSeasonName(value?: string | null): string | null {
+  const normalized = value?.trim();
+  return normalized ? normalized : null;
+}
+
+function toSortableDate(value?: string | null): number {
+  if (!value) return Number.NEGATIVE_INFINITY;
+  const parsed = Date.parse(value);
+  return Number.isFinite(parsed) ? parsed : Number.NEGATIVE_INFINITY;
+}
+
+function toSortableSeasonLabel(value?: string | null): number {
+  const label = normalizeSeasonName(value);
+  if (!label) return Number.NEGATIVE_INFINITY;
+
+  const match = /(\d{4})(?:\D+(\d{2,4}))?/.exec(label);
+  if (!match) return Number.NEGATIVE_INFINITY;
+
+  const startYear = Number(match[1]);
+  const endRaw = match[2];
+  if (!Number.isFinite(startYear)) return Number.NEGATIVE_INFINITY;
+  if (!endRaw) return startYear;
+
+  const endYear =
+    endRaw.length === 2 ? Math.floor(startYear / 100) * 100 + Number(endRaw) : Number(endRaw);
+
+  return Number.isFinite(endYear) ? Math.max(startYear, endYear) : startYear;
+}
+
+function compareSeasonOptions(a: TeamSeasonOption, b: TeamSeasonOption): number {
+  const aDate = Math.max(toSortableDate(a.startingAt), toSortableDate(a.endingAt));
+  const bDate = Math.max(toSortableDate(b.startingAt), toSortableDate(b.endingAt));
+  if (aDate !== bDate) return bDate - aDate;
+
+  const aLabelYear = toSortableSeasonLabel(a.label);
+  const bLabelYear = toSortableSeasonLabel(b.label);
+  if (aLabelYear !== bLabelYear) return bLabelYear - aLabelYear;
+
+  const aSeasonId = a.seasonId ?? Number.NEGATIVE_INFINITY;
+  const bSeasonId = b.seasonId ?? Number.NEGATIVE_INFINITY;
+  if (aSeasonId !== bSeasonId) return bSeasonId - aSeasonId;
+
+  return b.label.localeCompare(a.label);
+}
+
+export function getTeamSeasonKey(option: {
+  seasonId?: number | null;
+  seasonName?: string | null;
+}): string {
+  const seasonName = normalizeSeasonName(option.seasonName);
+  if (seasonName) return `name:${seasonName.toLowerCase()}`;
+
+  const seasonId = toPositiveNumber(option.seasonId);
+  if (seasonId) return `id:${seasonId}`;
+
+  return 'seasonless';
+}
+
+function getTeamSeasonLabel(option: { seasonId?: number | null; seasonName?: string | null }) {
+  const seasonName = normalizeSeasonName(option.seasonName);
+  if (seasonName) return seasonName;
+
+  const seasonId = toPositiveNumber(option.seasonId);
+  if (seasonId) return String(seasonId);
+
+  return 'Tutte le stagioni';
+}
+
+function getScopedCompetitionOptions(params: {
+  options: TeamCompetitionOption[];
+  selectedCompetitionId: number | null;
+}) {
+  const selectedLeagueId = toPositiveNumber(params.selectedCompetitionId);
+  return params.options.filter((option) => {
+    const leagueId = toPositiveNumber(option.leagueId);
+    if (!leagueId) return false;
+    return !selectedLeagueId || leagueId === selectedLeagueId;
+  });
+}
+
+export function getTeamSeasonOptions(params: {
+  options: TeamCompetitionOption[];
+  selectedCompetitionId: number | null;
+}): TeamSeasonOption[] {
+  const scopedOptions = getScopedCompetitionOptions(params);
+  const keyed = scopedOptions.map((option) => ({
+    key: getTeamSeasonKey(option),
+    option,
+  }));
+  const hasSeasonedOptions = keyed.some((item) => item.key !== 'seasonless');
+  const buckets = new Map<string, TeamSeasonOption>();
+
+  for (const item of keyed) {
+    if (hasSeasonedOptions && item.key === 'seasonless') continue;
+
+    const seasonId = toPositiveNumber(item.option.seasonId) ?? undefined;
+    const next: TeamSeasonOption = {
+      key: item.key,
+      label: getTeamSeasonLabel(item.option),
+      ...(seasonId ? { seasonId } : {}),
+      seasonName: normalizeSeasonName(item.option.seasonName),
+      isCurrentSeason: Boolean(item.option.isCurrentSeason),
+      startingAt: item.option.startingAt ?? null,
+      endingAt: item.option.endingAt ?? null,
+    };
+
+    const current = buckets.get(item.key);
+    if (!current || compareSeasonOptions(next, current) < 0) {
+      buckets.set(item.key, {
+        ...next,
+        isCurrentSeason: Boolean(current?.isCurrentSeason || next.isCurrentSeason),
+      });
+    } else if (next.isCurrentSeason && !current.isCurrentSeason) {
+      buckets.set(item.key, { ...current, isCurrentSeason: true });
+    }
+  }
+
+  return Array.from(buckets.values()).sort(compareSeasonOptions);
+}
+
+export function resolveTeamSeasonKey(params: {
+  options: TeamCompetitionOption[];
+  selectedCompetitionId: number | null;
+  selectedSeasonKey?: string | null;
+}): string | null {
+  const seasonOptions = getTeamSeasonOptions(params);
+  if (!seasonOptions.length) return null;
+
+  if (
+    params.selectedSeasonKey &&
+    seasonOptions.some((item) => item.key === params.selectedSeasonKey)
+  ) {
+    return params.selectedSeasonKey;
+  }
+
+  return seasonOptions[0]?.key ?? null;
 }
 
 export function normalizeCompetitionPairs(pairs: CompetitionPair[]): CompetitionPair[] {
@@ -68,11 +219,28 @@ export function buildCompetitionScopeCacheKey(
 
 export function buildTeamCompetitionScope(params: {
   selectedCompetitionId: number | null;
+  selectedSeasonKey?: string | null;
   options: TeamCompetitionOption[];
 }): TeamCompetitionScope {
   const { selectedCompetitionId, options } = params;
+  const requestedLeagueId = toPositiveNumber(selectedCompetitionId);
+  const selectedLeagueId =
+    requestedLeagueId && options.some((option) => option.leagueId === requestedLeagueId)
+      ? requestedLeagueId
+      : null;
+  const selectedSeasonKey = resolveTeamSeasonKey({
+    ...params,
+    selectedCompetitionId: selectedLeagueId,
+  });
   type NormalizedOption = CompetitionPair;
-  const normalizedOptions = options
+  const scopedOptions = getScopedCompetitionOptions({
+    options,
+    selectedCompetitionId: selectedLeagueId,
+  });
+  const seasonScopedOptions = selectedSeasonKey
+    ? scopedOptions.filter((option) => getTeamSeasonKey(option) === selectedSeasonKey)
+    : scopedOptions;
+  const normalizedOptions = (seasonScopedOptions.length > 0 ? seasonScopedOptions : scopedOptions)
     .map((option): NormalizedOption | null => {
       const leagueId = toPositiveNumber(option.leagueId);
       if (!leagueId) return null;
@@ -81,8 +249,8 @@ export function buildTeamCompetitionScope(params: {
     })
     .filter((value): value is NormalizedOption => value !== null);
 
-  if (selectedCompetitionId !== null) {
-    const selected = normalizedOptions.find((opt) => opt.leagueId === selectedCompetitionId);
+  if (selectedLeagueId !== null) {
+    const selected = normalizedOptions.find((opt) => opt.leagueId === selectedLeagueId);
     if (selected) {
       const pairs = normalizeCompetitionPairs([selected]);
       return {
@@ -93,11 +261,7 @@ export function buildTeamCompetitionScope(params: {
     }
   }
 
-  // "Tutte le competizioni": manteniamo per default scope per lega (senza stagione)
-  // per evitare che dataset con season_id non coerenti vengano esclusi.
-  const pairs = normalizeCompetitionPairs(
-    normalizedOptions.map((option) => ({ leagueId: option.leagueId })),
-  );
+  const pairs = normalizeCompetitionPairs(normalizedOptions);
   return {
     mode: 'all',
     pairs,
@@ -178,4 +342,36 @@ export function filterRowsByCompetitionScopeWithFallback<T>(
     effectiveScope: relaxedScope,
     usedSeasonFallback: true,
   };
+}
+
+export function hasExplicitSeasonScope(scope?: TeamCompetitionScope | null): boolean {
+  return Boolean(scope?.pairs.some((pair) => toPositiveNumber(pair.seasonId)));
+}
+
+export function filterRowsByExactTeamCompetitionScope<T>(
+  rows: T[],
+  scope: TeamCompetitionScope | null | undefined,
+  toRow: (row: T) => ScopeRowLike,
+) {
+  if (!hasExplicitSeasonScope(scope)) {
+    return filterRowsByCompetitionScopeWithFallback(rows, scope, toRow);
+  }
+
+  return {
+    rows: rows.filter((row) => matchesCompetitionScope(toRow(row), scope)),
+    effectiveScope: scope,
+    usedSeasonFallback: false,
+  };
+}
+
+export function buildTeamScopePairsPayload(scope?: TeamCompetitionScope | null) {
+  const pairs = normalizeCompetitionPairs(scope?.pairs ?? [])
+    .map((pair) => {
+      const leagueId = toPositiveNumber(pair.leagueId);
+      const seasonId = toPositiveNumber(pair.seasonId);
+      return leagueId && seasonId ? { league_id: leagueId, season_id: seasonId } : null;
+    })
+    .filter((pair): pair is { league_id: number; season_id: number } => pair !== null);
+
+  return pairs.length > 0 ? pairs : null;
 }

@@ -29,6 +29,8 @@ export type MatchDataShape = {
   id: IdLike;
   status?: string;
   date?: string | null;
+  league_id?: IdLike | null;
+  season_id?: IdLike | null;
   home_team_id: IdLike;
   away_team_id: IdLike;
   home_team?: { logo?: string | null } | null;
@@ -46,6 +48,7 @@ export type UnavailablePlayer = {
   player: PlayerRef;
   type_id?: number | null;
   type_name?: string | null;
+  category?: string | null;
 };
 
 export type UnavailableSplit = {

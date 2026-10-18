@@ -1,4 +1,5 @@
 import { ThemeProvider } from '@shopify/restyle';
+import { QueryClientContext } from '@tanstack/react-query';
 import React from 'react';
 import TestRenderer, { act, create } from 'react-test-renderer';
 
@@ -9,13 +10,13 @@ const mockPush = jest.fn();
 const mockTrack = jest.fn();
 const mockLoggerInfo = jest.fn();
 const mockPrefetch = jest.fn();
-const mockUseQueryClient = jest.fn();
+let mockQueryClient: React.ContextType<typeof QueryClientContext>;
 
 jest.mock('@tanstack/react-query', () => ({
-  useQueryClient: () => mockUseQueryClient(),
+  QueryClientContext: jest.requireActual('react').createContext(undefined),
 }));
 jest.mock('expo-router', () => ({ useRouter: () => ({ back: mockBack, push: mockPush }) }));
-jest.mock('@/core/i18n', () => ({ t: (k: string, d?: string) => d ?? k }));
+jest.mock('@/core/i18n', () => ({ t: (k: string, d?: string) => d ?? k, useLocale: () => 'it' }));
 jest.mock('@/core/analytics', () => ({ track: (...args: unknown[]) => mockTrack(...args) }));
 jest.mock('@/core/logger/logger', () => ({
   logger: {
@@ -30,6 +31,14 @@ jest.mock('../i18n/register', () => ({
   registerHomepageTodayI18n: jest.fn(),
 }));
 
+jest.mock('lucide-react-native', () => ({
+  ArrowBigDown: () => null,
+  ArrowBigUp: () => null,
+  CalendarDays: () => null,
+  ChevronLeft: () => null,
+  ChevronRight: () => null,
+}));
+
 jest.mock('react-native-paper', () => {
   const ReactLocal = jest.requireActual('react');
   const mk = (name: string) => {
@@ -39,8 +48,7 @@ jest.mock('react-native-paper', () => {
   return {
     Button: mk('Button'),
     Surface: mk('Surface'),
-    TouchableRipple: ({ children, onPress, onPressIn }: any) =>
-      ReactLocal.createElement('TouchableRipple', { onPress, onPressIn }, children),
+    TouchableRipple: mk('TouchableRipple'),
   };
 });
 
@@ -54,7 +62,7 @@ jest.mock('react-native', () => {
   // Need local require to avoid out-of-scope refs inside jest.mock factory
   const ReactLocal = jest.requireActual('react');
   const mk = (name: string) => {
-    const C = ({ children }: any) => ReactLocal.createElement(name, null, children);
+    const C = ({ children, ...props }: any) => ReactLocal.createElement(name, props, children);
     return C;
   };
   return {
@@ -64,7 +72,12 @@ jest.mock('react-native', () => {
     TouchableOpacity: ({ children, onPress }: any) =>
       ReactLocal.createElement('TouchableOpacity', { onPress }, children),
     useWindowDimensions: () => ({ width: 375, height: 812, scale: 2, fontScale: 2 }),
-    StyleSheet: { create: (s: any) => s, flatten: (s: any) => s },
+    StyleSheet: {
+      absoluteFill: {},
+      create: (s: any) => s,
+      flatten: (s: any) => s,
+      hairlineWidth: 1,
+    },
     RefreshControl: (_props: any) => null,
   };
 });
@@ -108,20 +121,27 @@ jest.mock('../hooks/useCollapsibleSections', () => ({
 }));
 
 const mockRefresh = jest.fn(async () => undefined);
-let mockTodayMatchesState: {
+type MockTodayMatchesState = {
   loading: boolean;
   data: any[];
   error: Error | null;
   refresh: () => Promise<void>;
-} = {
+};
+type MockTodayMatchesArgs = [string, string, boolean?];
+
+let mockTodayMatchesState: MockTodayMatchesState = {
   loading: false,
   data: [],
   error: null,
   refresh: mockRefresh,
 };
 
+const mockUseTodayMatches = jest.fn<MockTodayMatchesState, MockTodayMatchesArgs>(
+  () => mockTodayMatchesState,
+);
+
 jest.mock('../hooks/useTodayMatches', () => ({
-  useTodayMatches: () => mockTodayMatchesState,
+  useTodayMatches: (...args: [string, string, boolean?]) => mockUseTodayMatches(...args),
 }));
 
 import { SCOPE } from '../constants';
@@ -129,16 +149,21 @@ import { TodayScreen } from '../screens/TodayScreen';
 
 function render() {
   return create(
-    <ThemeProvider theme={baseTheme}>
-      <TodayScreen />
-    </ThemeProvider>,
+    <QueryClientContext.Provider value={mockQueryClient}>
+      <ThemeProvider theme={baseTheme}>
+        <TodayScreen />
+      </ThemeProvider>
+    </QueryClientContext.Provider>,
   );
 }
 
 describe('TodayScreen', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    mockUseQueryClient.mockReturnValue({ prefetchQuery: mockPrefetch });
+    mockQueryClient = { prefetchQuery: mockPrefetch } as unknown as React.ContextType<
+      typeof QueryClientContext
+    >;
+    mockUseTodayMatches.mockClear();
     mockCollapsed = false;
     mockTodayMatchesState = {
       loading: false,
@@ -178,10 +203,7 @@ describe('TodayScreen', () => {
     const errorView = root.findByProps({ testID: 'matches-error' });
     expect(errorView).toBeTruthy();
 
-    // trova il bottone “Riprova”
-    const retry = root.findAll(
-      (n) => n.props?.accessibilityRole === 'button' && typeof n.props?.onPress === 'function',
-    )[0];
+    const retry = root.findByProps({ testID: 'error-state-retry' });
 
     await act(async () => {
       retry.props.onPress();
@@ -203,6 +225,87 @@ describe('TodayScreen', () => {
     });
     const root = tree!.root;
     expect(root.findByProps({ testID: 'matches-empty' })).toBeTruthy();
+  });
+
+  test('navigates dates from header controls', async () => {
+    mockTodayMatchesState = {
+      loading: false,
+      data: [],
+      error: null,
+      refresh: mockRefresh,
+    };
+
+    let tree!: TestRenderer.ReactTestRenderer;
+    await act(async () => {
+      tree = render();
+    });
+    const root = tree.root as unknown as TestRenderer.ReactTestInstance;
+    const firstRange = mockUseTodayMatches.mock.calls[0];
+
+    act(() => {
+      root.findByProps({ testID: 'today-date-next' }).props.onPress();
+    });
+
+    const nextRange = mockUseTodayMatches.mock.calls[mockUseTodayMatches.mock.calls.length - 1];
+    expect(nextRange?.[0]).not.toBe(firstRange?.[0]);
+    expect(mockTrack).toHaveBeenCalledWith(
+      `${SCOPE}.Date.Changed`,
+      expect.objectContaining({ source: 'next' }),
+    );
+
+    act(() => {
+      root.findByProps({ testID: 'today-date-prev' }).props.onPress();
+    });
+
+    expect(mockTrack).toHaveBeenCalledWith(
+      `${SCOPE}.Date.Changed`,
+      expect.objectContaining({ source: 'previous' }),
+    );
+  });
+
+  test('opens calendar and selects a specific date', async () => {
+    mockTodayMatchesState = {
+      loading: false,
+      data: [],
+      error: null,
+      refresh: mockRefresh,
+    };
+
+    let tree!: TestRenderer.ReactTestRenderer;
+    await act(async () => {
+      tree = render();
+    });
+    const root = tree.root as unknown as TestRenderer.ReactTestInstance;
+
+    act(() => {
+      root.findByProps({ testID: 'today-date-calendar' }).props.onPress();
+    });
+
+    expect(root.findByProps({ testID: 'today-calendar-panel' })).toBeTruthy();
+
+    act(() => {
+      root.findByProps({ testID: 'today-calendar-month-next' }).props.onPress();
+    });
+    expect(mockTrack).toHaveBeenCalledWith(
+      `${SCOPE}.Date.CalendarMonthChanged`,
+      expect.objectContaining({ direction: 'next' }),
+    );
+
+    const day = root.findAll(
+      (node) =>
+        typeof node.props?.testID === 'string' &&
+        node.props.testID.startsWith('today-calendar-day-') &&
+        typeof node.props.onPress === 'function',
+    )[0];
+
+    act(() => {
+      day.props.onPress();
+    });
+
+    expect(mockTrack).toHaveBeenCalledWith(
+      `${SCOPE}.Date.Changed`,
+      expect.objectContaining({ source: 'calendar' }),
+    );
   });
 
   test('render list (ok state)', async () => {
@@ -301,7 +404,10 @@ describe('TodayScreen', () => {
     act(() => {
       card1.props.onPress();
     });
-    expect(mockPush).toHaveBeenCalledWith('/match/m1');
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: '/match',
+      params: { id: 'm1', target: 'events' },
+    });
 
     const card2 = root.findByProps({ testID: 'match-card-m2' });
     act(() => {
@@ -358,9 +464,7 @@ describe('TodayScreen', () => {
   });
 
   test('skips prefetch when query client is unavailable', async () => {
-    mockUseQueryClient.mockImplementationOnce(() => {
-      throw new Error('no client');
-    });
+    mockQueryClient = undefined;
     mockTodayMatchesState = {
       loading: false,
       error: null,

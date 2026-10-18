@@ -18,31 +18,51 @@
     "error": "Impossible de charger les statistiques"
   },
   "season": {
-    "title": "Saison actuelle",
+    "title": "Saison",
     "matches": "Matchs",
     "goals": "Buts",
     "assists": "Passes décisives",
     "yellow": "Cartons jaunes",
-    "red": "Cartons rouges"
+    "red": "Cartons rouges",
+    "minutesAvg": "Minutes moy.",
+    "rating": "Note",
+    "cards": "Cartons",
+    "saves": "Arrêts",
+    "cleanSheets": "Clean sheets",
+    "starts": "Titulaire",
+    "ratingLabel": "Note moy."
+  },
+  "ratingTier": {
+    "excellent": "Excellent",
+    "veryGood": "Très bon",
+    "good": "Bon",
+    "fair": "Passable",
+    "poor": "Insuffisant",
+    "none": "N/D"
   },
   "superpowers": {
     "title": "Points forts",
     "error": "Impossible de charger",
     "empty": "Aucun point fort",
     "loading": "Analyse des points forts…",
-    "selectCompetition": "Sélectionnez une compétition",
+    "selectCompetition": "Sélectionnez une compétition pour voir les classements ligue et Top 5 européen",
+    "inLeague": "en {{league}}",
+    "europe": "{{rank}}° en Europe",
     "templates": {
       "league": "{{rank}} en {{stat}}, comme {{role}}",
       "leagueEurope": "{{rank}} en {{stat}}, {{euroRank}} dans le Top 5 européen, comme {{role}}"
     }
   },
   "positions": {
+    "title": "Note par position",
     "attack": "ATTAQUE",
     "defense": "DÉFENSE",
     "countOne": "{{count}} position jouée",
     "countMany": "{{count}} positions jouées",
     "error": "Impossible de charger les notes",
-    "legend": "Note moyenne (matchs)"
+    "games": "{{count}} matchs",
+    "gamesOne": "{{count}} match",
+    "mostPlayed": "Plus jouée"
   },
   "pros": "POUR",
   "cons": "CONTRE",

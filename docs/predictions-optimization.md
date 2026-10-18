@@ -1,4 +1,16 @@
-# Leagues Predictions v2.4 - Quality-First Runtime
+# Leagues Predictions v2.4 - Historical Quality-First Runtime
+
+## Stato corrente (2026-08-29)
+
+Questo documento conserva il contratto del runtime mobile `leagues/predictions` implementato e validato nell'aprile 2026. Non descrive una superficie applicativa corrente: la route `app/league/[id]/(tabs)/predictions.tsx` e il modulo `src/modules/leagues/predictions/**` sono stati rimossi il 16 luglio 2026 durante il consolidamento del codebase.
+
+Le superfici prediction ancora attive sono distinte dal runtime storico descritto sotto:
+
+- `src/modules/homepage/winai/**` consuma i read model WinAI correnti;
+- `scripts/train-calibrators.js` resta un entrypoint ops esplicito;
+- schema, migrazioni e test Supabase mantengono la pipeline prediction lato database.
+
+Nel source applicativo corrente non risultano caller dei legacy RPC `get_prediction_fixture_team_packs` e `get_prediction_fixture_player_packs`. La loro presenza nello schema o nei tipi generati non prova un uso runtime. Tutti i path, hook, test e comandi nelle sezioni seguenti sono quindi evidenza storica e non devono essere usati come istruzioni di validazione corrente. Non si assume parita uno-a-uno tra il vecchio modulo Leagues Predictions e WinAI.
 
 ## 1) Obiettivo runtime
 
@@ -232,18 +244,18 @@ Il bulk backfill resta nel perimetro ops/script:
 - `scripts/backtest.js`
 - funzioni esplicite di backfill chiamate solo quando richiesto dal flusso operativo
 
-## 7) Validazione bundle
+## 7) Validazione storica del bundle
 
-Comandi di riferimento per `BUNDLE-24`:
+I comandi seguenti registrano la validazione eseguita per `BUNDLE-24`; i path del modulo non esistono piu e i comandi non sono una validation corrente:
 
 ```bash
 npm run -s module:typecheck -- leagues-predictions
 npx jest --coverage=false --runInBand src/modules/leagues/predictions/__tests__/engine.test.ts src/modules/leagues/predictions/__tests__/engine.internals.test.ts src/modules/leagues/predictions/__tests__/marketRegistry.test.ts src/modules/leagues/predictions/__tests__/selector.test.ts src/modules/leagues/predictions/__tests__/queries.fixture-flow.test.ts src/modules/leagues/predictions/__tests__/queries.backfill.test.ts src/modules/leagues/predictions/__tests__/queries.helpers.test.ts src/modules/leagues/predictions/__tests__/queries.internals.test.ts src/modules/leagues/predictions/__tests__/useLeaguePredictions.test.tsx src/modules/leagues/predictions/__tests__/calibratorStore.test.ts
 ```
 
-## 8) Residual operational follow-up
+## 8) Follow-up operativo storico
 
-Dopo il restore locale del bundle, il controllo successivo consigliato e uno smoke test su fixture reali per verificare:
+Questo follow-up apparteneva al runtime successivamente rimosso e non e piu un'azione corrente. Dopo il restore locale del bundle, il controllo allora consigliato era uno smoke test su fixture reali per verificare:
 
 - distribuzione reale dei mercati nelle `3-5` pick finali
 - assenza di linee triviali su mercati critici

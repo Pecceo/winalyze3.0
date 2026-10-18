@@ -16,14 +16,18 @@ SELECT 'BEFORE_B7D6_OPTIMIZATION_20261009',
        md5(pg_get_functiondef(p.oid)), pg_get_userbyid(p.proowner)
 FROM pg_proc p
 WHERE p.oid='public.ingest_premium_odds_payload(jsonb)'::regprocedure
-  AND md5(pg_get_functiondef(p.oid))='be64c870b39cec016ee52688c26be19b'
+  AND (
+    md5(pg_get_functiondef(p.oid))='be64c870b39cec016ee52688c26be19b'
+    OR md5(replace(pg_get_functiondef(p.oid), E'\r', ''))='b738323b1aa23db7ba3879c4e4f75153'
+  )
   AND pg_get_userbyid(p.proowner)='postgres';
 DO $guard$
 BEGIN
  IF NOT EXISTS(
    SELECT 1 FROM private.winai_b7d6_ingest_restore_points
    WHERE version='BEFORE_B7D6_OPTIMIZATION_20261009'
-   AND source_md5='be64c870b39cec016ee52688c26be19b'
+   AND md5(replace(function_source, E'\r', ''))='b738323b1aa23db7ba3879c4e4f75153'
+   AND source_md5 IN ('be64c870b39cec016ee52688c26be19b', 'b738323b1aa23db7ba3879c4e4f75153')
  ) THEN
    RAISE EXCEPTION 'B7D6_FAIL_CLOSED backup not verified';
  END IF;

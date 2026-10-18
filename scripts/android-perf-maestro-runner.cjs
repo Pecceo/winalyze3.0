@@ -56,7 +56,7 @@ function printHelp() {
     '  node scripts/android-perf-maestro-runner.cjs --flow .maestro/performance/homepage-duels.yml --scope duels --module homepage.duels --run-type warm --out .tmp/performance/duels-warm.md',
   );
   console.log(
-    '  node scripts/android-perf-maestro-runner.cjs --setup-flow .maestro/performance/setup-authenticated-home.yml --flow .maestro/performance/homepage-price.yml --scope price --module homepage.price --run-type cold --out .tmp/performance/price-cold.md',
+    '  node scripts/android-perf-maestro-runner.cjs --setup-flow .maestro/performance/setup-authenticated-home.yml --flow .maestro/performance/homepage-account.yml --scope account --module homepage.account --run-type cold --out .tmp/performance/account-cold.md',
   );
 }
 
@@ -364,23 +364,23 @@ function buildMaestroEnv(baseEnv = process.env, envOptions = {}) {
   const includeCredentials = envOptions.includeCredentials !== false;
 
   for (const [key, value] of Object.entries(baseEnv)) {
-    if (!key.startsWith('E2E_') || value === undefined) continue;
+    if (!key.startsWith('PERF_') || value === undefined) continue;
     const maestroKey = `MAESTRO_${key}`;
     env[maestroKey] = env[maestroKey] || value;
   }
 
   if (!includeCredentials) {
-    delete env.MAESTRO_E2E_TEST_EMAIL;
-    delete env.MAESTRO_E2E_TEST_PASSWORD;
-    delete env.E2E_TEST_EMAIL;
-    delete env.E2E_TEST_PASSWORD;
+    delete env.MAESTRO_PERF_TEST_EMAIL;
+    delete env.MAESTRO_PERF_TEST_PASSWORD;
+    delete env.PERF_TEST_EMAIL;
+    delete env.PERF_TEST_PASSWORD;
     return env;
   }
 
   return {
     ...env,
-    MAESTRO_E2E_TEST_EMAIL: env.MAESTRO_E2E_TEST_EMAIL || env.E2E_TEST_EMAIL,
-    MAESTRO_E2E_TEST_PASSWORD: env.MAESTRO_E2E_TEST_PASSWORD || env.E2E_TEST_PASSWORD,
+    MAESTRO_PERF_TEST_EMAIL: env.MAESTRO_PERF_TEST_EMAIL || env.PERF_TEST_EMAIL,
+    MAESTRO_PERF_TEST_PASSWORD: env.MAESTRO_PERF_TEST_PASSWORD || env.PERF_TEST_PASSWORD,
   };
 }
 

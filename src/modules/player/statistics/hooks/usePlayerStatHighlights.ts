@@ -17,6 +17,11 @@ const TOP_LIMIT = 20;
 
 type RankField = { key: keyof PlayerStatsRow; direction: 'higher' | 'lower' };
 
+type HighlightResult = {
+  keys: Set<keyof PlayerStatsRow>;
+  ranks: Map<keyof PlayerStatsRow, number>;
+};
+
 type RpcResponse = {
   data: unknown;
   error: unknown;
@@ -25,6 +30,22 @@ type RpcResponse = {
 type RpcClient = {
   rpc: (fn: string, args: Record<string, unknown>) => Promise<RpcResponse>;
 };
+
+function toPositiveId(value: unknown): number | null {
+  return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : null;
+}
+
+function resolveHighlightScope(
+  row: PlayerStatsRow | null,
+  competitionScope?: PlayerCompetitionScope,
+) {
+  const singlePair = competitionScope?.mode === 'single' ? competitionScope.pairs[0] : null;
+  return {
+    canHighlightByScope: competitionScope ? competitionScope.mode === 'single' : true,
+    leagueId: toPositiveId(singlePair?.leagueId) ?? toPositiveId(row?.league_id),
+    seasonId: toPositiveId(singlePair?.seasonId) ?? toPositiveId(row?.season_id),
+  };
+}
 
 function resolveRpcClient(client: SupabaseClientType): RpcClient | null {
   const rpc = (client as unknown as { rpc?: RpcClient['rpc'] }).rpc;
@@ -40,12 +61,12 @@ async function fetchHighlightFields(params: {
   fields: RankField[];
   signal?: AbortSignal;
   client?: SupabaseClientType;
-}): Promise<Set<keyof PlayerStatsRow>> {
+}): Promise<HighlightResult> {
   const { playerId, leagueId, seasonId, filter, per90, fields, signal, client } = params;
   const supabase = client ?? getSupabaseClient();
-  if (!supabase) return new Set();
+  if (!supabase) return { keys: new Set(), ranks: new Map() };
 
-  if (signal?.aborted) return new Set();
+  if (signal?.aborted) return { keys: new Set(), ranks: new Map() };
 
   const rpcClient = resolveRpcClient(supabase);
   if (!rpcClient) {
@@ -62,7 +83,7 @@ async function fetchHighlightFields(params: {
     p_top_limit: TOP_LIMIT,
   });
 
-  if (signal?.aborted) return new Set();
+  if (signal?.aborted) return { keys: new Set(), ranks: new Map() };
 
   if (error) {
     const mapped = mapSupabaseError(error as { code?: string; message?: string } | null);
@@ -78,14 +99,20 @@ async function fetchHighlightFields(params: {
 
   const requested = new Set(fields.map((field) => String(field.key)));
   const highlighted = new Set<keyof PlayerStatsRow>();
+  const ranks = new Map<keyof PlayerStatsRow, number>();
   parsed.data.forEach((fact) => {
     if (fact.player_id !== String(playerId)) return;
     if (fact.rank > TOP_LIMIT) return;
     if (!requested.has(fact.metric_key)) return;
-    highlighted.add(fact.metric_key as keyof PlayerStatsRow);
+    const key = fact.metric_key as keyof PlayerStatsRow;
+    highlighted.add(key);
+    const existing = ranks.get(key);
+    if (existing === undefined || fact.rank < existing) {
+      ranks.set(key, fact.rank);
+    }
   });
 
-  return highlighted;
+  return { keys: highlighted, ranks };
 }
 
 export function usePlayerStatHighlights(params: {
@@ -97,24 +124,7 @@ export function usePlayerStatHighlights(params: {
   competitionScope?: PlayerCompetitionScope | undefined;
 }) {
   const { playerId, row, filter, per90, isGoalkeeper, competitionScope } = params;
-  const singlePair = competitionScope?.mode === 'single' ? competitionScope.pairs[0] : null;
-  const canHighlightByScope = competitionScope ? competitionScope.mode === 'single' : true;
-  const rowLeagueId =
-    typeof row?.league_id === 'number' && Number.isFinite(row.league_id) && row.league_id > 0
-      ? row.league_id
-      : null;
-  const rowSeasonId =
-    typeof row?.season_id === 'number' && Number.isFinite(row.season_id) && row.season_id > 0
-      ? row.season_id
-      : null;
-  const leagueId =
-    typeof singlePair?.leagueId === 'number' && Number.isFinite(singlePair.leagueId)
-      ? singlePair.leagueId
-      : rowLeagueId;
-  const seasonId =
-    typeof singlePair?.seasonId === 'number' && Number.isFinite(singlePair.seasonId)
-      ? singlePair.seasonId
-      : rowSeasonId;
+  const { canHighlightByScope, leagueId, seasonId } = resolveHighlightScope(row, competitionScope);
 
   const suffix: Suffix = per90 ? '_per90' : '_avg';
   const fields = useMemo(() => buildRankFields(suffix, isGoalkeeper), [suffix, isGoalkeeper]);
@@ -151,7 +161,8 @@ export function usePlayerStatHighlights(params: {
   });
 
   return {
-    highlightedKeys: query.data ?? new Set<keyof PlayerStatsRow>(),
+    highlightedKeys: query.data?.keys ?? new Set<keyof PlayerStatsRow>(),
+    highlightRanks: query.data?.ranks ?? new Map<keyof PlayerStatsRow, number>(),
     isLoading: canHighlightByScope ? query.isPending : false,
   } as const;
 }

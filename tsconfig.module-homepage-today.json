@@ -3,14 +3,13 @@
   "compilerOptions": {
     "skipLibCheck": true,
     "esModuleInterop": true,
-    "baseUrl": ".",
     "paths": {
-      "@/core/*": ["src/core/*"],
-      "@/modules/*": ["src/modules/*"],
-      "@/shared/*": ["src/shared/*"],
-      "@/types/*": ["src/types/*"],
-      "@/src/*": ["src/*"],
-      "@/app/*": ["app/*"]
+      "@/core/*": ["./src/core/*"],
+      "@/modules/*": ["./src/modules/*"],
+      "@/shared/*": ["./src/shared/*"],
+      "@/types/*": ["./src/types/*"],
+      "@/src/*": ["./src/*"],
+      "@/app/*": ["./app/*"]
     }
   },
   "include": ["src/modules/homepage/today/**/*", "src/core/i18n/**/*"],

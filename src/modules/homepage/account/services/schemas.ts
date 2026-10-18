@@ -5,9 +5,11 @@
 import { z } from 'zod';
 import type { infer as ZInfer } from 'zod';
 
+import { newPasswordSchema } from '@/core/auth/passwordPolicy';
+
 export const emailSchema = z.string().email('Email non valida').min(1, "Inserisci l'email");
 
-export const passwordSchema = z.string().min(8, 'La password deve contenere almeno 8 caratteri');
+export const passwordSchema = newPasswordSchema;
 
 export const profileSchema = z.object({
   id: z.string(),

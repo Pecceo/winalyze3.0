@@ -19,19 +19,27 @@ export function useResolveFixture(
   homeTeamId?: string | number,
   awayTeamId?: string | number,
   leagueId?: string | number,
+  seasonId?: string | number | null,
 ) {
   // Normalizzazione input (EX-CT-24)
   const home = homeTeamId ? String(homeTeamId) : undefined;
   const away = awayTeamId ? String(awayTeamId) : undefined;
   const league = leagueId ? String(leagueId) : undefined;
+  const season =
+    seasonId !== null && seasonId !== undefined && seasonId !== '' ? String(seasonId) : undefined;
   const enabled = Boolean(home && away);
 
-  const abortController = useMemo(() => new AbortController(), [home, away, league]);
+  const abortController = useMemo(() => new AbortController(), [home, away, league, season]);
   useEffect(() => () => abortController.abort(), [abortController]);
-  const t0 = useMemo(() => Date.now(), [home, away, league]);
+  const t0 = useMemo(() => Date.now(), [home, away, league, season]);
 
   const query = useQuery<number | null, Error>({
-    queryKey: duelsQueryKeys.fixture.resolve(home ?? 'none', away ?? 'none', league ?? 'any'),
+    queryKey: duelsQueryKeys.fixture.resolve(
+      home ?? 'none',
+      away ?? 'none',
+      league ?? 'any',
+      season ?? 'any',
+    ),
     enabled,
     staleTime: 10 * 60 * 1000, // 10 min (EX-CT-22)
     retry: 1,
@@ -40,6 +48,7 @@ export function useResolveFixture(
         homeTeamId: home!,
         awayTeamId: away!,
         leagueId: league,
+        seasonId: season,
         signal: abortController.signal,
       });
       const parsed = FixtureIdResultSchema.safeParse(raw);
@@ -60,6 +69,7 @@ export function useResolveFixture(
         homeTeamId: home,
         awayTeamId: away,
         leagueId: league ?? 'any',
+        seasonId: season ?? 'any',
         fixtureId: query.data ?? null,
         ms,
       });
@@ -68,11 +78,12 @@ export function useResolveFixture(
           homeTeamId: home,
           awayTeamId: away,
           leagueId: league ?? 'any',
+          seasonId: season ?? 'any',
           ms,
         });
       }
     }
-  }, [query.data, t0, home, away, league]);
+  }, [query.data, t0, home, away, league, season]);
 
   useEffect(() => {
     if (query.error) {
@@ -81,11 +92,12 @@ export function useResolveFixture(
         homeTeamId: home,
         awayTeamId: away,
         leagueId: league ?? 'any',
+        seasonId: season ?? 'any',
         message: query.error.message,
         ms,
       });
     }
-  }, [query.error, t0, home, away, league]);
+  }, [query.error, t0, home, away, league, season]);
 
   return {
     loading: query.isLoading,

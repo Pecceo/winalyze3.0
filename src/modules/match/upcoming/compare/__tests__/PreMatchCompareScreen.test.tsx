@@ -5,13 +5,14 @@
 import { ThemeProvider } from '@shopify/restyle';
 import { fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
+import { StyleSheet } from 'react-native';
 
 import { baseTheme } from '@/core/theme/theme';
 
 import { PreMatchCompareScreen } from '../screens/PreMatchCompareScreen';
 
 const mockUseCompareStatsQuery = jest.fn();
-const mockUseCompareV2FoulsQuery = jest.fn();
+const mockUseCompareStatMarketsQuery = jest.fn();
 const mockUsePreMatchCompare = jest.fn();
 const mockIsEnabled = jest.fn();
 
@@ -21,6 +22,10 @@ jest.mock('@/core/flags', () => ({
 }));
 
 jest.mock('@/core/analytics', () => ({ track: jest.fn() }));
+
+jest.mock('@/modules/match/shared/useFixtureRoundQuery', () => ({
+  useFixtureRoundQuery: () => ({ data: null, isLoading: false }),
+}));
 
 jest.mock('@/core/logger/logger', () => ({
   logger: { info: jest.fn(), error: jest.fn(), warn: jest.fn(), debug: jest.fn() },
@@ -36,7 +41,7 @@ jest.mock('../i18n/register', () => ({
 
 jest.mock('../services/queries', () => ({
   useCompareStatsQuery: (...args: unknown[]) => mockUseCompareStatsQuery(...args),
-  useCompareV2FoulsQuery: (...args: unknown[]) => mockUseCompareV2FoulsQuery(...args),
+  useCompareStatMarketsQuery: (...args: unknown[]) => mockUseCompareStatMarketsQuery(...args),
 }));
 
 jest.mock('../hooks/usePreMatchCompare', () => ({
@@ -57,15 +62,16 @@ const baseProps = {
 describe('PreMatchCompareScreen', () => {
   beforeEach(() => {
     mockUseCompareStatsQuery.mockReset();
-    mockUseCompareV2FoulsQuery.mockReset();
-    mockUseCompareV2FoulsQuery.mockReturnValue({
+    mockUseCompareStatMarketsQuery.mockReset();
+    mockUsePreMatchCompare.mockReset();
+    mockIsEnabled.mockReset();
+    mockUseCompareStatMarketsQuery.mockReturnValue({
       data: null,
       isLoading: false,
       isFetching: false,
       error: null,
+      refetch: jest.fn(),
     });
-    mockUsePreMatchCompare.mockReset();
-    mockIsEnabled.mockReset();
   });
 
   it('renders disabled state when feature flag is off', () => {
@@ -126,6 +132,46 @@ describe('PreMatchCompareScreen', () => {
     expect(getByText('Possesso Palla')).toBeTruthy();
     expect(getByText('Partita')).toBeTruthy();
     expect(getByLabelText("Possesso Palla attesi nell'incontro: 100.0%")).toBeTruthy();
+  });
+
+  it('keeps team labels centered with their expected rings', () => {
+    mockIsEnabled.mockReturnValue(true);
+    mockUseCompareStatsQuery.mockReturnValue({
+      data: null,
+      isLoading: false,
+      isFetching: false,
+      error: null,
+      refetch: jest.fn(),
+    });
+    mockUsePreMatchCompare.mockReturnValue({
+      loading: false,
+      errorMessage: null,
+      statCards: [],
+      possessionCard: { title: 'Possesso Palla', homeValue: 83.8, awayValue: 16.2 },
+      onChangeFilter: jest.fn(),
+      isEmpty: false,
+    });
+
+    const { getByTestId, getByText } = renderWithTheme(
+      <PreMatchCompareScreen
+        {...baseProps}
+        homeTeam={{ name: 'FC Barcelona', logo: 'http://home' }}
+        awayTeam={{ name: 'Paris Saint Germain', logo: 'http://away' }}
+      />,
+    );
+
+    const homeSlotStyle = StyleSheet.flatten(
+      getByTestId('match.compare.expected.homeSlot').props.style,
+    );
+    const awaySlotStyle = StyleSheet.flatten(
+      getByTestId('match.compare.expected.awaySlot').props.style,
+    );
+
+    expect(getByText('Paris Saint Germain')).toBeTruthy();
+    expect(homeSlotStyle.alignItems).toBe('center');
+    expect(awaySlotStyle.alignItems).toBe('center');
+    expect(homeSlotStyle.flex).toBe(1);
+    expect(awaySlotStyle.flex).toBe(1);
   });
 
   it('renders loading state', () => {
@@ -252,81 +298,5 @@ describe('PreMatchCompareScreen', () => {
 
     fireEvent.press(getByLabelText('Falli'));
     expect(getByText('Falli')).toBeTruthy();
-  });
-
-  it('uses only the certified fouls payload in the statistics selector', () => {
-    mockIsEnabled.mockReturnValue(true);
-    mockUseCompareStatsQuery.mockReturnValue({
-      data: null,
-      isLoading: false,
-      isFetching: false,
-      error: null,
-      refetch: jest.fn(),
-    });
-    mockUseCompareV2FoulsQuery.mockReturnValue({
-      data: {
-        selector_id: 'fouls',
-        family: 'FOULS_FT',
-        period: 'FT',
-        scope: 'match',
-        status: 'READY',
-        provenance_hash: 'a'.repeat(64),
-        package_hash: '009a6fd9d3cc7f06777e18194a637f4554ccb09b4a16c9bdfaeb5d6f7faa1845',
-        expected_home: 12.1,
-        expected_away: 13.1,
-        expected_total: 25.2,
-        line: 25.5,
-        over_percent: 44.4,
-        under_percent: 55.6,
-      },
-      isLoading: false,
-      isFetching: false,
-      error: null,
-    });
-    mockUsePreMatchCompare.mockReturnValue({
-      loading: false,
-      errorMessage: null,
-      statCards: [
-        {
-          id: 'shotsTotal',
-          title: 'Tiri Totali',
-          homeFor: 10,
-          awayFor: 8,
-          homeAgainst: 9,
-          awayAgainst: 7,
-          forColorLogic: 'higher',
-          againstColorLogic: 'lower',
-          hasExpectedValues: true,
-          forLabel: 'Effettuati',
-          againstLabel: 'Subiti',
-        },
-        {
-          id: 'fouls',
-          title: 'Falli',
-          homeFor: 1,
-          awayFor: 1,
-          homeAgainst: 1,
-          awayAgainst: 1,
-          forColorLogic: 'lower',
-          againstColorLogic: 'higher',
-          hasExpectedValues: true,
-          forLabel: 'Commessi',
-          againstLabel: 'Subiti',
-        },
-      ],
-      possessionCard: null,
-      onChangeFilter: jest.fn(),
-      isEmpty: false,
-    });
-
-    const { getByLabelText, getByTestId, getByText, queryByTestId } = renderWithTheme(
-      <PreMatchCompareScreen {...baseProps} fixtureId="99" />,
-    );
-    expect(getByText('Tiri Totali')).toBeTruthy();
-    expect(queryByTestId('compare.v2a.fouls.market')).toBeNull();
-    fireEvent.press(getByLabelText('Falli'));
-    expect(getByTestId('compare.v2a.fouls.market')).toBeTruthy();
-    expect(getByText('U/O 25.5')).toBeTruthy();
-    expect(getByText('Over 44.4% · Under 55.6%')).toBeTruthy();
   });
 });

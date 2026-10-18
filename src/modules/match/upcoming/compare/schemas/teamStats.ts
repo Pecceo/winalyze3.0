@@ -8,35 +8,35 @@ import { z } from 'zod';
 const numericInput = z.union([z.number(), z.string(), z.null(), z.undefined()]);
 const numericStat = numericInput
   .transform((value) => {
+    if (value === null || value === undefined) return null;
+    if (typeof value === 'string' && value.trim() === '') return null;
     const numeric = typeof value === 'number' ? value : Number(value);
-    if (!Number.isFinite(numeric)) return 0;
+    if (!Number.isFinite(numeric)) return null;
     return numeric;
   })
-  .default(0);
+  .default(null);
 
-export const TeamStatsSchema = z
-  .object({
-    avg_shots_for: numericStat,
-    avg_shots_against: numericStat,
-    avg_shots_on_target_for: numericStat,
-    avg_shots_on_target_against: numericStat,
-    avg_fouls_for: numericStat,
-    avg_fouls_against: numericStat,
-    avg_goals_for: numericStat,
-    avg_goals_against: numericStat,
-    avg_tackles_for: numericStat,
-    avg_tackles_against: numericStat,
-    avg_offsides_for: numericStat,
-    avg_offsides_against: numericStat,
-    avg_corners_for: numericStat,
-    avg_corners_against: numericStat,
-    avg_yellow_cards_for: numericStat,
-    avg_yellow_cards_against: numericStat,
-    avg_red_cards_for: numericStat,
-    avg_red_cards_against: numericStat,
-    avg_saves_for: numericStat,
-    avg_saves_against: numericStat,
-    avg_possession: numericStat,
-    matches_played: numericStat,
-  })
-  .strict();
+export const TeamStatsSchema = z.strictObject({
+  avg_shots_for: numericStat,
+  avg_shots_against: numericStat,
+  avg_shots_on_target_for: numericStat,
+  avg_shots_on_target_against: numericStat,
+  avg_fouls_for: numericStat,
+  avg_fouls_against: numericStat,
+  avg_goals_for: numericStat,
+  avg_goals_against: numericStat,
+  avg_tackles_for: numericStat,
+  avg_tackles_against: numericStat,
+  avg_offsides_for: numericStat,
+  avg_offsides_against: numericStat,
+  avg_corners_for: numericStat,
+  avg_corners_against: numericStat,
+  avg_yellow_cards_for: numericStat,
+  avg_yellow_cards_against: numericStat,
+  avg_red_cards_for: numericStat,
+  avg_red_cards_against: numericStat,
+  avg_saves_for: numericStat,
+  avg_saves_against: numericStat,
+  avg_possession: numericStat,
+  matches_played: numericStat,
+});

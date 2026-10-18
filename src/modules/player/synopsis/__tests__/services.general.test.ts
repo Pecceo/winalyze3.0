@@ -90,6 +90,7 @@ describe('player/synopsis services (general)', () => {
                 team_id: 99,
                 type_id: 11,
                 fixture: {
+                  status: 'FT',
                   home_team_id: 99,
                   away_team_id: 10,
                   lineups_home: '433',
@@ -110,6 +111,85 @@ describe('player/synopsis services (general)', () => {
     );
     expect(res).toHaveLength(1);
     expect(res[0]?.fixture_id).toBe('11');
+  });
+
+  it('getLineups accepts rows without formation coordinates', async () => {
+    const client = {
+      from: () => ({
+        select: () => ({
+          eq: async () => ({
+            data: [
+              {
+                fixture_id: 12,
+                formation_field: null,
+                team_id: 99,
+                type_id: 11,
+                fixture: {
+                  status: 'AET',
+                  home_team_id: 99,
+                  away_team_id: 10,
+                  lineups_home: '433',
+                  lineups_away: '352',
+                },
+              },
+            ],
+            error: null,
+          }),
+        }),
+      }),
+    };
+    const res = await getLineups(
+      '1',
+      undefined,
+      undefined,
+      client as unknown as SupabaseClientType,
+    );
+    expect(res).toHaveLength(1);
+    expect(res[0]?.formation_field).toBeNull();
+  });
+
+  it('getLineups keeps only canonical-final fixtures for historical synopsis data', async () => {
+    const lineup = (fixtureId: number, status: string) => ({
+      fixture_id: fixtureId,
+      formation_field: '2:3',
+      team_id: 99,
+      type_id: 11,
+      fixture: {
+        id: fixtureId,
+        status,
+        home_team_id: 99,
+        away_team_id: 10,
+        lineups_home: '433',
+        lineups_away: '352',
+      },
+    });
+    const client = {
+      from: () => ({
+        select: () => ({
+          eq: async () => ({
+            data: [
+              lineup(1, 'FT'),
+              lineup(2, 'AET'),
+              lineup(3, 'PEN'),
+              lineup(4, 'FTP'),
+              lineup(5, 'FT_PEN'),
+              lineup(6, 'NS'),
+              lineup(7, 'LIVE'),
+            ],
+            error: null,
+          }),
+        }),
+      }),
+    };
+
+    const rows = await getLineups(
+      '1',
+      undefined,
+      undefined,
+      client as unknown as SupabaseClientType,
+    );
+
+    expect(rows.map((row) => row.fixture_id)).toEqual(['1', '2', '3', '4', '5']);
   });
 
   it('getMatchRatings returns parsed rows', async () => {

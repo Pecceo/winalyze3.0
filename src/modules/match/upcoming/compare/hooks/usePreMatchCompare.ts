@@ -14,16 +14,16 @@ import { logger } from '@/core/logger/logger';
 import { mc } from '../i18n/register';
 import type { GetCompareStatsResult } from '../services/getCompareStats';
 import type { FilterMode } from '../types/filters';
-import { sanitizeTeamStats, TEAM_STATS_NUMERIC_FIELDS, type TeamStats } from '../types/teamStats';
-import { expected, toSafeNumber } from '../utils/expected';
+import { sanitizeTeamStats, type TeamStats } from '../types/teamStats';
+import { expected } from '../utils/expected';
 
 export type StatCard = {
   id: string;
   title: string;
-  homeFor: number;
-  awayFor: number;
-  homeAgainst: number;
-  awayAgainst: number;
+  homeFor: number | null;
+  awayFor: number | null;
+  homeAgainst: number | null;
+  awayAgainst: number | null;
   forColorLogic: 'higher' | 'lower';
   againstColorLogic: 'higher' | 'lower';
   hasExpectedValues: boolean;
@@ -33,8 +33,8 @@ export type StatCard = {
 
 export type PossessionCard = {
   title: string;
-  homeValue: number;
-  awayValue: number;
+  homeValue: number | null;
+  awayValue: number | null;
 };
 
 export type UsePreMatchCompareParams = {
@@ -89,14 +89,19 @@ export function usePreMatchCompare(params: UsePreMatchCompareParams) {
   const awayStats: TeamStats | null = useMemo(() => sanitizeTeamStats(stats?.awayStats), [stats]);
 
   const hasStats = Boolean(homeStats && awayStats);
-  const hasAnyValue = useMemo(() => {
+  const hasCoverage = useMemo(() => {
     if (!homeStats || !awayStats) return false;
-    return TEAM_STATS_NUMERIC_FIELDS.some(
-      (key) => toSafeNumber(homeStats[key]) !== 0 || toSafeNumber(awayStats[key]) !== 0,
+    return (
+      typeof homeStats.matches_played === 'number' &&
+      Number.isFinite(homeStats.matches_played) &&
+      homeStats.matches_played > 0 &&
+      typeof awayStats.matches_played === 'number' &&
+      Number.isFinite(awayStats.matches_played) &&
+      awayStats.matches_played > 0
     );
   }, [awayStats, homeStats]);
 
-  const isEmpty = !hasStats || !hasAnyValue;
+  const isEmpty = !hasStats || !hasCoverage;
 
   const statCards: StatCard[] = useMemo(() => {
     if (!homeStats || !awayStats) return [];
@@ -243,7 +248,8 @@ export function usePreMatchCompare(params: UsePreMatchCompareParams) {
     return statCards.map((card) => {
       const homeExpected = expected(card.homeFor, card.awayAgainst);
       const awayExpected = expected(card.awayFor, card.homeAgainst);
-      const matchExpected = homeExpected + awayExpected;
+      const matchExpected =
+        homeExpected === null || awayExpected === null ? null : homeExpected + awayExpected;
       return { title: card.title, homeExpected, matchExpected, awayExpected } as const;
     });
   }, [statCards]);
@@ -271,6 +277,7 @@ export function usePreMatchCompare(params: UsePreMatchCompareParams) {
     summaryRows,
     filterMode,
     hasStats,
+    hasCoverage,
     isEmpty,
     onChangeFilter,
   } as const;

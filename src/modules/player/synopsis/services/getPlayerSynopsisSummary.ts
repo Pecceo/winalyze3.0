@@ -4,6 +4,7 @@
 import { logger } from '@/core/logger/logger';
 import { mapSupabaseError, type SupabaseClientType } from '@/core/supabase';
 import {
+  buildPlayerScopePairsPayload,
   getPlayerCompetitionLeagueIds,
   type PlayerCompetitionScope,
 } from '@/modules/player/common/competitionScope';
@@ -80,6 +81,7 @@ function buildPlayerSynopsisSummaryRpcArgs(params: {
     p_league_ids: competitionScope?.mode === 'all' && leagueIds.length > 0 ? leagueIds : null,
     p_single_league_id: toPositiveInteger(singlePair?.leagueId) ?? null,
     p_single_season_id: toPositiveInteger(singlePair?.seasonId) ?? null,
+    p_scope_pairs: buildPlayerScopePairsPayload(competitionScope),
   };
 }
 

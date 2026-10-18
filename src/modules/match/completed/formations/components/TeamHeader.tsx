@@ -4,11 +4,11 @@
 // Utilizzo: Usato da `MatchFormationsTabScreen` per Home e Away.
 
 // Import librerie esterne
-import { Image } from 'expo-image';
 import React, { useMemo } from 'react';
-import { Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { useAppTheme } from '@/core/theme';
+import { Image } from '@/shared/components/SafeImage';
 
 export function TeamHeader({
   logo,
@@ -25,16 +25,26 @@ export function TeamHeader({
 }) {
   const theme = useAppTheme();
   const resolvedLogoSize = logoSize ?? theme.spacing['4xl'];
+  const moduleLabel = module ? module.replace(/^\((.*)\)$/, '$1') : null;
   const styles = useMemo(
     () =>
       ({
         container: { alignItems: 'center' },
         logo: { height: resolvedLogoSize, width: resolvedLogoSize },
-        module: {
-          color: theme.colors.textMuted,
-          fontFamily: theme.textVariants.body.fontFamily,
-          fontSize: theme.fontSizes.xs,
-          marginTop: 2,
+        moduleBadge: {
+          backgroundColor: theme.colors.surface,
+          borderColor: theme.colors.borderStrong,
+          borderRadius: theme.radius.pill,
+          borderWidth: StyleSheet.hairlineWidth,
+          marginTop: 3,
+          paddingHorizontal: theme.spacing.xs,
+          paddingVertical: 1,
+        },
+        moduleText: {
+          color: theme.colors.white,
+          fontFamily: theme.fonts.semibold,
+          fontSize: Math.max(9, theme.fontSizes.xs - 1),
+          letterSpacing: 0.3,
         },
         name: {
           color: theme.colors.textPrimary,
@@ -52,10 +62,12 @@ export function TeamHeader({
           {name}
         </Text>
       ) : null}
-      {module ? (
-        <Text style={styles.module} numberOfLines={1}>
-          {module}
-        </Text>
+      {moduleLabel ? (
+        <View style={styles.moduleBadge}>
+          <Text style={styles.moduleText} numberOfLines={1}>
+            {moduleLabel}
+          </Text>
+        </View>
       ) : null}
     </View>
   );

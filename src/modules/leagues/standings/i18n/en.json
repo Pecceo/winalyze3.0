@@ -5,7 +5,12 @@
   },
   "view": {
     "simple": "Simple",
-    "full": "Full"
+    "full": "Full",
+    "general": "Overall",
+    "home": "Home",
+    "away": "Away",
+    "goals": "Goals",
+    "form": "Form"
   },
   "empty": "No data available",
   "table": {
@@ -18,6 +23,20 @@
     "goalsAgainst": "GA",
     "goalDiff": "GD",
     "form": "Form",
-    "points": "Pts"
+    "points": "Pts",
+    "avgGoals": "G/M",
+    "over25": "Ov 2.5",
+    "btts": "BTTS",
+    "lastFive": "Last 5",
+    "formPoints": "Pts5"
+  },
+  "rules": {
+    "promotion": "Promotion",
+    "uefaChampionsLeague": "UEFA Champions League",
+    "uefaEuropaLeague": "UEFA Europa League",
+    "relegation": "Relegation",
+    "relegationPlayOff": "Relegation play-off",
+    "promotionPlayOff": "Promotion play-off",
+    "uefaConferenceLeagueQualifiers": "UEFA Conference League qualifiers"
   }
 }

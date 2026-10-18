@@ -1,15 +1,25 @@
+import { computeWinAiValueScore, resolveWinAiValueLevel } from '../utils/valueScore';
+
 import type { WinAiValuebetRow } from './schemas';
 
 export type WinAiLeagueFilter = 'all' | string;
 export type WinAiDateFilter = `date:${string}`;
 export type WinAiTimeRangeFilter = 'all' | '24h' | '3d' | '7d' | '30d' | WinAiDateFilter;
-export type WinAiOddsRangeFilter = 'all' | 'lt_180' | '180_220' | '220_300' | 'gte_300';
-export type WinAiValuebetSort = 'kickoff_near' | 'date_desc' | 'date_asc' | 'odd_desc' | 'odd_asc';
+export type WinAiOddsRangeFilter = 'all' | 'prudent' | 'balanced' | 'risky';
+export type WinAiValueFilter = 'all' | 'top' | 'good_up';
+export type WinAiValuebetSort =
+  | 'value_desc'
+  | 'kickoff_near'
+  | 'date_desc'
+  | 'date_asc'
+  | 'odd_desc'
+  | 'odd_asc';
 
 export type WinAiValuebetFilterState = {
   league: WinAiLeagueFilter;
   timeRange: WinAiTimeRangeFilter;
   oddsRange: WinAiOddsRangeFilter;
+  value: WinAiValueFilter;
   sort: WinAiValuebetSort;
 };
 
@@ -111,10 +121,16 @@ function matchesOddsRange(row: WinAiValuebetRow, range: WinAiOddsRangeFilter): b
   if (range === 'all') return true;
   if (row.odd === null || row.odd === undefined) return false;
 
-  if (range === 'lt_180') return row.odd < 1.8;
-  if (range === '180_220') return row.odd >= 1.8 && row.odd <= 2.2;
-  if (range === '220_300') return row.odd > 2.2 && row.odd < 3;
-  return row.odd >= 3;
+  if (range === 'prudent') return row.odd < 1.8;
+  if (range === 'balanced') return row.odd >= 1.8 && row.odd < 2.5;
+  return row.odd >= 2.5;
+}
+
+function matchesValue(row: WinAiValuebetRow, filter: WinAiValueFilter): boolean {
+  if (filter === 'all') return true;
+  const level = resolveWinAiValueLevel(computeWinAiValueScore(row));
+  if (filter === 'top') return level.id === 'high';
+  return level.id === 'high' || level.id === 'medium';
 }
 
 function matchesLeague(row: WinAiValuebetRow, league: WinAiLeagueFilter): boolean {
@@ -138,6 +154,13 @@ function compareByOdd(left: WinAiValuebetRow, right: WinAiValuebetRow): number {
   const rightOdd = right.odd ?? Number.NEGATIVE_INFINITY;
   if (leftOdd !== rightOdd) return rightOdd - leftOdd;
   return compareByDate(left, right);
+}
+
+function compareByValue(left: WinAiValuebetRow, right: WinAiValuebetRow, nowMs: number): number {
+  const leftScore = computeWinAiValueScore(left);
+  const rightScore = computeWinAiValueScore(right);
+  if (leftScore !== rightScore) return rightScore - leftScore;
+  return compareByNearestKickoff(left, right, nowMs);
 }
 
 function compareByNearestKickoff(
@@ -188,10 +211,12 @@ export function filterWinAiValuebets(
     (row) =>
       matchesLeague(row, state.league) &&
       matchesTimeRange(row, state.timeRange, nowMs) &&
-      matchesOddsRange(row, state.oddsRange),
+      matchesOddsRange(row, state.oddsRange) &&
+      matchesValue(row, state.value),
   );
 
   filtered.sort((left, right) => {
+    if (state.sort === 'value_desc') return compareByValue(left, right, nowMs);
     if (state.sort === 'kickoff_near') return compareByNearestKickoff(left, right, nowMs);
     if (state.sort === 'date_asc') return -compareByDate(left, right);
     if (state.sort === 'odd_desc') return compareByOdd(left, right);

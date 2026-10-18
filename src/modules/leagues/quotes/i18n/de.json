@@ -9,6 +9,8 @@
   },
   "selectMatch": "Spiel auswählen",
   "emptyMatches": "Keine Spiele für diese Liga verfügbar",
+  "seasonEndedTitle": "Saison beendet",
+  "seasonEndedSubtitle": "Die Saison ist beendet, daher kann es keine weiteren Spiele geben.",
   "emptyMarkets": "Keine Märkte verfügbar",
   "emptyMarketsSubtitle": "Ändere Spiel oder Kategorie und versuche es erneut",
   "oddsListTitle": "Verfügbare Quoten",
@@ -54,7 +56,18 @@
   "odds": {
     "probability": "Wsch.",
     "expand": "{{count}} weitere Quoten anzeigen",
-    "collapse": "Quoten ausblenden"
+    "collapse": "Quoten ausblenden",
+    "compareCount": "{{count}} Buchmacher vergleichen"
+  },
+  "line": {
+    "label": "Linie"
+  },
+  "value": {
+    "badge": "Bester Wert"
+  },
+  "player": {
+    "search": "Spieler suchen…",
+    "more": "+{{count}} — mit Suche eingrenzen"
   },
   "categories": {
     "partita": "Spiel",

@@ -42,10 +42,35 @@
   "resultsCount": "{{count}} Spieler",
   "emptyTitle": "Keine Ergebnisse",
   "emptySubtitle": "Filter anpassen und erneut versuchen.",
-  "table": {
-    "player": "Spieler",
-    "delay": "Verzug",
-    "last": "Letztes Mal",
-    "next": "Nächstes Spiel"
+  "match": { "next": "Nächstes", "last": "Letztes" },
+  "team": { "current": "Aktuell", "previous": "Vorherig" },
+  "event": {
+    "goal": "Tor",
+    "card": "Karte",
+    "shot": "Schuss",
+    "shotOnTarget": "Schuss aufs Tor",
+    "tackle": "Tackling"
+  },
+  "volume": {
+    "shotsOnTarget": "Torschüsse",
+    "fouls": "Fouls",
+    "shots": "Schüsse",
+    "tackles": "Tacklings"
+  },
+  "pressure": { "alta": "Hoher Druck", "media": "Mittlerer Druck", "bassa": "Geringer Druck" },
+  "withoutPrefix": "ohne",
+  "mediaPrefix": "Ø",
+  "actions": {
+    "close": "Schließen",
+    "lastMatchCell": "Aktionen zum letzten Spiel öffnen",
+    "openMatch": "Spiel öffnen",
+    "openMatchStats": "Spielerstatistiken",
+    "openNextMatch": "Nächstes Spiel öffnen",
+    "openSeasonStats": "Stats"
+  },
+  "modals": {
+    "lastMatchTitle": "Letztes Mal",
+    "seasonStatsTitle": "Saisonstatistiken",
+    "seasonStatsEmpty": "Keine Daten verfügbar"
   }
 }

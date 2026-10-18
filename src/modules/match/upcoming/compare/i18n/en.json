@@ -5,6 +5,10 @@
     "title": "Statistics not available",
     "subtitle": "Reload the screen or try again later to see if new data arrives."
   },
+  "firstMatchday": {
+    "title": "First matchday of the season",
+    "subtitle": "Seasonal statistics aren't available yet: predictions will be active from matchday 2."
+  },
   "error": {
     "generic": "An error occurred while loading statistics",
     "timeout": "Timeout while loading statistics. Please try again later.",
@@ -44,6 +48,11 @@
   "expected": {
     "team": "{{stat}} expected for {{team}}",
     "match": "{{stat}} expected in the match"
+  },
+  "stat": {
+    "leagueAvg": "League avg",
+    "over": "Over",
+    "under": "Under"
   },
   "navigation": {
     "previous": "Previous category",

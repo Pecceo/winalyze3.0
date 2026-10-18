@@ -13,4 +13,9 @@ describe('utils/format', () => {
     // Evita dipendenze dall ICU nel runtime dei test per il separatore migliaia
     expect(formatNumber(12.34)).toBe('12,3');
   });
+
+  it('usa un trattino lungo per i valori mancanti', () => {
+    expect(formatNumber(null)).toBe('—');
+    expect(formatPercent(undefined)).toBe('—');
+  });
 });

@@ -1,0 +1,3 @@
+-- This migration is no longer needed with Clerk authentication
+-- Auth triggers are not needed since Clerk handles authentication
+-- This file is kept for historical reference only

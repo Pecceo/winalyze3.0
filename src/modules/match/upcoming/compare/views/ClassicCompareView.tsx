@@ -1,397 +1,124 @@
-import { Image } from 'expo-image';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo } from 'react';
 import { ScrollView, View } from 'react-native';
 
 import { t } from '@/core/i18n';
-import { logger } from '@/core/logger/logger';
 import { Text, useAppTheme } from '@/core/theme';
 import {
-  useMatchPerfOpen,
   type MatchPerfStatus,
+  useMatchPerfOpen,
 } from '@/modules/match/performance/useMatchPerfOpen';
-import {
-  buildPoissonMatrix,
-  computeGoalModel,
-  toPercent,
-  type ClassicMarketOutcome,
-  type TeamSide,
-} from '@/modules/match/upcoming/classic';
-import type {
-  ClassicMatchLinePreset,
-  ClassicMultigolPreset,
-  ClassicTeamLinePreset,
-} from '@/shared/markets/types';
+import { Image } from '@/shared/components/SafeImage';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
 import { LoadingState } from '../components/LoadingState';
 import { mc } from '../i18n/register';
-import { DEFAULT_FIRST_HALF_SHARE } from '../services/halfTimeCalibration';
-import { useCompareHalfTimeCalibrationQuery, useCompareStatsQuery } from '../services/queries';
-import { sanitizeTeamStats } from '../types/teamStats';
 
 import { resolveComboRingColor, resolveOutcomeRingColor } from './classic/colors';
-import {
-  buildComboChanceOutcomeDefinitions,
-  buildComboOutcomeDefinitions,
-  computeComboProbability,
-} from './classic/comboEngine';
 import { ClassicMarketControls } from './classic/components/ClassicMarketControls';
 import { ClassicMarketStories } from './classic/components/ClassicMarketStories';
 import { ClassicRingsSection } from './classic/components/ClassicRingsSection';
-import {
-  COMBO_CHANCE_OPTIONS,
-  COMBO_OPTIONS,
-  FILTER_MODE_FIXED,
-  MARKET_OPTIONS,
-  MATCH_LINES_FIRST_HALF,
-  MATCH_LINES_FULL,
-  TEAM_LINES_FIRST_HALF,
-  TEAM_LINES_FULL,
-} from './classic/constants';
-import {
-  buildBttsProbabilities,
-  buildDoubleChanceFirstHalfOutcomes,
-  buildMultigolMatchProbabilities,
-  buildOneXTwoFirstHalfOutcomes,
-  buildPrimaryMarketOutcomes,
-  buildUoTeamProbabilities,
-} from './classic/marketOutcomes';
+import { COMBO_CHANCE_OPTIONS, COMBO_OPTIONS, MARKET_OPTIONS } from './classic/constants';
+import { useClassicCompareData } from './classic/hooks/useClassicCompareData';
+import { useClassicMarketOutcomes } from './classic/hooks/useClassicMarketOutcomes';
+import { useClassicMarketSelection } from './classic/hooks/useClassicMarketSelection';
 import { createClassicCompareStyles } from './classic/styles';
-import type {
-  ComboChanceMarketKey,
-  ComboMarketKey,
-  ClassicCompareViewProps,
-  UoPeriod,
-} from './classic/types';
-
-function normalizeLogo(logo: string) {
-  const trimmed = String(logo ?? '').trim();
-  return trimmed.length > 0 ? trimmed : null;
-}
+import type { ClassicCompareViewProps } from './classic/types';
 
 export type { ClassicCompareViewProps } from './classic/types';
+
+type ClassicCompareStyles = ReturnType<typeof createClassicCompareStyles>;
+
+function resolveClassicStatus(
+  error: unknown,
+  hasStats: boolean,
+  hasModel: boolean,
+): MatchPerfStatus {
+  if (error) return 'error';
+  if (!hasStats || !hasModel) return 'empty';
+  return 'success';
+}
+
+function resolveRingOutcomes<T>(
+  selectedMarket: string,
+  outcomes: T[],
+  comboOutcomes: T[],
+  comboChanceOutcomes: T[],
+): T[] {
+  if (selectedMarket === 'combo_base') return comboOutcomes;
+  if (selectedMarket === 'combo_chance') return comboChanceOutcomes;
+  return outcomes;
+}
+
+function ClassicTeamLogo({
+  name,
+  styles,
+  uri,
+}: {
+  name: string;
+  styles: ClassicCompareStyles;
+  uri: string;
+}): React.JSX.Element {
+  const normalized = String(uri ?? '').trim();
+  if (normalized) {
+    return <Image source={{ uri: normalized }} style={styles.teamLogo} contentFit="contain" />;
+  }
+  return (
+    <View style={styles.teamLogoFallback}>
+      <Text style={styles.teamLogoFallbackText}>{name.slice(0, 1).toUpperCase()}</Text>
+    </View>
+  );
+}
 
 export function ClassicCompareView(props: ClassicCompareViewProps) {
   const theme = useAppTheme();
   const styles = useMemo(() => createClassicCompareStyles(theme), [theme]);
-  const [selectedMarketIndex, setSelectedMarketIndex] = useState(0);
-  const [matchLine, setMatchLine] = useState<ClassicMatchLinePreset>(2.5);
-  const [teamLine, setTeamLine] = useState<ClassicTeamLinePreset>(1.5);
-  const [multigolLine, setMultigolLine] = useState<ClassicMultigolPreset>('1-3');
-  const [comboKey, setComboKey] = useState<ComboMarketKey>(COMBO_OPTIONS[0]?.key ?? 'c01_1x2_uo');
-  const [comboChanceKey, setComboChanceKey] = useState<ComboChanceMarketKey>(
-    COMBO_CHANCE_OPTIONS[0]?.key ?? 'cc_goal_or_over',
-  );
-  const [comboSegnaSide, setComboSegnaSide] = useState<TeamSide>('home');
-  const [uoPeriod, setUoPeriod] = useState<UoPeriod>('full');
-  const [isComboMenuOpen, setIsComboMenuOpen] = useState(false);
-
-  const selectedMarketOption = MARKET_OPTIONS[selectedMarketIndex] ?? MARKET_OPTIONS[0]!;
-  const selectedMarket = selectedMarketOption.key;
-  const selectedComboOption = COMBO_OPTIONS.find((option) => option.key === comboKey);
-  const comboOption = selectedComboOption ?? COMBO_OPTIONS[0]!;
-  const selectedComboChanceOption = COMBO_CHANCE_OPTIONS.find(
-    (option) => option.key === comboChanceKey,
-  );
-  const comboChanceOption = selectedComboChanceOption ?? COMBO_CHANCE_OPTIONS[0]!;
-  const isComboMarket = selectedMarket === 'combo_base' || selectedMarket === 'combo_chance';
-  const comboMenuOptions = selectedMarket === 'combo_chance' ? COMBO_CHANCE_OPTIONS : COMBO_OPTIONS;
-  const selectedComboMenuLabel =
-    selectedMarket === 'combo_chance'
-      ? (selectedComboChanceOption?.label ?? 'Combo Chance')
-      : (selectedComboOption?.label ?? 'Combo');
-  const comboUoLines =
-    comboOption.requiresUoLine === '1t' || comboOption.requiresUoLine === '2t'
-      ? MATCH_LINES_FIRST_HALF
-      : MATCH_LINES_FULL;
-
-  const statsQuery = useCompareStatsQuery({
-    ...props,
-    filterMode: FILTER_MODE_FIXED,
-    enabled: true,
-  });
-  const calibrationQuery = useCompareHalfTimeCalibrationQuery({
-    homeTeamId: props.homeTeamId,
-    awayTeamId: props.awayTeamId,
-    leagueId: props.leagueId,
-    enabled: true,
-  });
-  const calibrationWarnedRef = useRef(false);
-
-  const homeStats = useMemo(() => sanitizeTeamStats(statsQuery.data?.homeStats), [statsQuery.data]);
-  const awayStats = useMemo(() => sanitizeTeamStats(statsQuery.data?.awayStats), [statsQuery.data]);
-
-  const hasStats = Boolean(homeStats && awayStats);
-
-  const model = useMemo(() => {
-    if (!homeStats || !awayStats) return null;
-
-    const modelOutput = computeGoalModel({
-      homeGoalsFor: homeStats.avg_goals_for,
-      homeGoalsAgainst: homeStats.avg_goals_against,
-      awayGoalsFor: awayStats.avg_goals_for,
-      awayGoalsAgainst: awayStats.avg_goals_against,
-
-      // Extra signal (già presente nel DB e già fetchato in getCompareStats)
-      homeShotsOnTargetFor: homeStats.avg_shots_on_target_for,
-      homeShotsOnTargetAgainst: homeStats.avg_shots_on_target_against,
-      awayShotsOnTargetFor: awayStats.avg_shots_on_target_for,
-      awayShotsOnTargetAgainst: awayStats.avg_shots_on_target_against,
-
-      homeShotsFor: homeStats.avg_shots_for,
-      homeShotsAgainst: homeStats.avg_shots_against,
-      awayShotsFor: awayStats.avg_shots_for,
-      awayShotsAgainst: awayStats.avg_shots_against,
-
-      matchesPlayedHome: homeStats.matches_played,
-      matchesPlayedAway: awayStats.matches_played,
-    });
-
-    const matrix = buildPoissonMatrix(modelOutput.lambdaHome, modelOutput.lambdaAway).matrix;
-    return { ...modelOutput, matrix };
-  }, [awayStats, homeStats]);
-
-  useEffect(() => {
-    if (!calibrationQuery.error || calibrationWarnedRef.current) return;
-    calibrationWarnedRef.current = true;
-    logger.warn('Match.PreMatch.Compare.Classic.HalfTimeCalibration.Fallback', {
-      homeTeamId: props.homeTeamId,
-      awayTeamId: props.awayTeamId,
-      leagueId: props.leagueId,
-      message: calibrationQuery.error.message,
-    });
-  }, [calibrationQuery.error, props.awayTeamId, props.homeTeamId, props.leagueId]);
-
-  const homeFirstHalfShare = calibrationQuery.data?.homeShare ?? DEFAULT_FIRST_HALF_SHARE;
-  const awayFirstHalfShare = calibrationQuery.data?.awayShare ?? DEFAULT_FIRST_HALF_SHARE;
-
-  const firstHalfMatrix = useMemo(() => {
-    if (!model) return null;
-    return buildPoissonMatrix(
-      model.lambdaHome * homeFirstHalfShare,
-      model.lambdaAway * awayFirstHalfShare,
-    ).matrix;
-  }, [awayFirstHalfShare, homeFirstHalfShare, model]);
-
-  const secondHalfMatrix = useMemo(() => {
-    if (!model) return null;
-    const lambdaHome2T = Math.max(model.lambdaHome * (1 - homeFirstHalfShare), 0);
-    const lambdaAway2T = Math.max(model.lambdaAway * (1 - awayFirstHalfShare), 0);
-    return buildPoissonMatrix(lambdaHome2T, lambdaAway2T).matrix;
-  }, [awayFirstHalfShare, homeFirstHalfShare, model]);
-
-  const activeUoMatrix = uoPeriod === 'first_half' ? firstHalfMatrix : (model?.matrix ?? null);
-  const activeMatchLines = uoPeriod === 'first_half' ? MATCH_LINES_FIRST_HALF : MATCH_LINES_FULL;
-  const activeTeamLines = uoPeriod === 'first_half' ? TEAM_LINES_FIRST_HALF : TEAM_LINES_FULL;
-
-  useEffect(() => {
-    if (!activeTeamLines.includes(teamLine)) {
-      setTeamLine(activeTeamLines[activeTeamLines.length - 1] ?? 1.5);
-    }
-  }, [activeTeamLines, teamLine]);
-
-  useEffect(() => {
-    if (isComboMarket && !comboUoLines.includes(matchLine)) {
-      setMatchLine(comboUoLines[comboUoLines.length - 1] ?? 2.5);
-      return;
-    }
-    if (!activeMatchLines.includes(matchLine)) {
-      setMatchLine(activeMatchLines[activeMatchLines.length - 1] ?? 2.5);
-    }
-  }, [activeMatchLines, comboUoLines, isComboMarket, matchLine]);
-
-  const comboOutcomes = useMemo<ClassicMarketOutcome[]>(() => {
-    if (!firstHalfMatrix || !secondHalfMatrix || selectedMarket !== 'combo_base') return [];
-
-    const defs = buildComboOutcomeDefinitions({
-      comboKey,
-      comboLine: matchLine,
-      comboTeamLine: teamLine,
-      multigolLine,
-      segnaSide: comboSegnaSide,
-      homeLabel: props.homeTeam.name,
-      awayLabel: props.awayTeam.name,
-    });
-
-    return defs.map((def) => ({
-      id: def.id,
-      label: def.label,
-      probability: computeComboProbability(firstHalfMatrix, secondHalfMatrix, def.predicate),
-      selection: { market: 'one_x_two', pick: 'home' },
-    }));
-  }, [
-    comboKey,
-    comboSegnaSide,
-    firstHalfMatrix,
-    secondHalfMatrix,
-    matchLine,
-    multigolLine,
-    props.awayTeam.name,
-    props.homeTeam.name,
-    selectedMarket,
-    teamLine,
-  ]);
-
-  const comboChanceOutcomes = useMemo<ClassicMarketOutcome[]>(() => {
-    if (!firstHalfMatrix || !secondHalfMatrix || selectedMarket !== 'combo_chance') return [];
-
-    const defs = buildComboChanceOutcomeDefinitions({
-      comboChanceKey,
-      comboLine: matchLine,
-    });
-
-    return defs.map((def) => ({
-      id: def.id,
-      label: def.label,
-      probability: computeComboProbability(firstHalfMatrix, secondHalfMatrix, def.predicate),
-      selection: { market: 'one_x_two', pick: 'home' },
-    }));
-  }, [comboChanceKey, firstHalfMatrix, secondHalfMatrix, matchLine, selectedMarket]);
-
-  const outcomes = useMemo<ClassicMarketOutcome[]>(() => {
-    if (!model) return [];
-
-    return buildPrimaryMarketOutcomes({
-      selectedMarket,
-      modelMatrix: model.matrix,
-      activeUoMatrix,
-      matchLine,
-      multigolLine,
-      homeTeamName: props.homeTeam.name,
-      awayTeamName: props.awayTeam.name,
-    });
-  }, [
+  const selection = useClassicMarketSelection();
+  const { calibrationQuery, firstHalfMatrix, hasStats, model, secondHalfMatrix, statsQuery } =
+    useClassicCompareData(props);
+  const activeUoMatrix =
+    selection.uoPeriod === 'first_half' ? firstHalfMatrix : (model?.matrix ?? null);
+  const outcomes = useClassicMarketOutcomes({
     activeUoMatrix,
-    matchLine,
+    awayTeamName: props.awayTeam.name,
+    comboChanceKey: selection.comboChanceKey,
+    comboKey: selection.comboKey,
+    comboSegnaSide: selection.comboSegnaSide,
+    firstHalfMatrix,
+    homeTeamName: props.homeTeam.name,
+    matchLine: selection.matchLine,
     model,
-    multigolLine,
-    props.awayTeam.name,
-    props.homeTeam.name,
-    selectedMarket,
-  ]);
-
-  const oneXTwoFirstHalfOutcomes = useMemo(
-    () => buildOneXTwoFirstHalfOutcomes({ selectedMarket, firstHalfMatrix }),
-    [firstHalfMatrix, selectedMarket],
+    multigolLine: selection.multigolLine,
+    secondHalfMatrix,
+    selectedMarket: selection.selectedMarket,
+    teamLine: selection.teamLine,
+  });
+  const ringOutcomes = resolveRingOutcomes(
+    selection.selectedMarket,
+    outcomes.outcomes,
+    outcomes.comboOutcomes,
+    outcomes.comboChanceOutcomes,
   );
-
-  const doubleChanceFirstHalfOutcomes = useMemo(
-    () => buildDoubleChanceFirstHalfOutcomes({ selectedMarket, firstHalfMatrix }),
-    [firstHalfMatrix, selectedMarket],
-  );
-
-  const bttsProbabilities = useMemo(() => {
-    if (!model) return null;
-    return buildBttsProbabilities({ selectedMarket, modelMatrix: model.matrix });
-  }, [model, selectedMarket]);
-
-  const multigolMatchProbabilities = useMemo(() => {
-    if (!model) return null;
-    return buildMultigolMatchProbabilities({
-      selectedMarket,
-      modelMatrix: model.matrix,
-      multigolLine,
-    });
-  }, [model, multigolLine, selectedMarket]);
-
-  const uoTeamProbabilities = useMemo(() => {
-    if (!model) return null;
-    return buildUoTeamProbabilities({
-      selectedMarket,
-      activeUoMatrix,
-      teamLine,
-    });
-  }, [activeUoMatrix, model, selectedMarket, teamLine]);
-
-  const outcomeValues = useMemo<Record<string, number>>(
-    () =>
-      outcomes.reduce<Record<string, number>>((acc, outcome) => {
-        acc[outcome.id] = toPercent(outcome.probability);
-        return acc;
-      }, {}),
-    [outcomes],
-  );
-
-  const handleResolveOutcomeRingColor = (outcomeId: string) =>
-    resolveOutcomeRingColor({
-      outcomeId,
-      selectedMarket,
-      matchLine,
-      outcomeValues,
-      theme,
-    });
-
-  const handleResolveComboRingColor = (label: string, index: number) =>
-    resolveComboRingColor({
-      selectedMarket,
-      label,
-      index,
-      theme,
-    });
-
-  const ringOutcomes =
-    selectedMarket === 'combo_base'
-      ? comboOutcomes
-      : selectedMarket === 'combo_chance'
-        ? comboChanceOutcomes
-        : outcomes;
-  const perfMetrics = useMemo(
-    () => ({
-      awayMatchesPlayed: statsQuery.data?.awayStats.matches_played ?? null,
+  const status = resolveClassicStatus(statsQuery.error, hasStats, Boolean(model));
+  useMatchPerfOpen({
+    analyticsEvent: 'Match.PreMatch.Compare.Perf.Open',
+    loading: statsQuery.isLoading || statsQuery.isFetching,
+    metrics: {
+      awayMatchesPlayed: statsQuery.data?.awayStats?.matches_played ?? null,
       hasHalfTimeCalibration: Boolean(calibrationQuery.data),
-      homeMatchesPlayed: statsQuery.data?.homeStats.matches_played ?? null,
+      homeMatchesPlayed: statsQuery.data?.homeStats?.matches_played ?? null,
       marketFamily: 'classic',
       marketsCount: MARKET_OPTIONS.length,
       modelReady: Boolean(model),
       outcomesCount: ringOutcomes.length,
-      selectedMarket,
-    }),
-    [
-      calibrationQuery.data,
-      model,
-      ringOutcomes.length,
-      selectedMarket,
-      statsQuery.data?.awayStats.matches_played,
-      statsQuery.data?.homeStats.matches_played,
-    ],
-  );
-  const perfStatus: MatchPerfStatus = statsQuery.error
-    ? 'error'
-    : !hasStats || !model
-      ? 'empty'
-      : 'success';
-  useMatchPerfOpen({
-    analyticsEvent: 'Match.PreMatch.Compare.Perf.Open',
-    loading: statsQuery.isLoading || statsQuery.isFetching,
-    metrics: perfMetrics,
-    resetKey: `${props.homeTeamId}:${props.awayTeamId}:${props.leagueId}:classic`,
+      selectedMarket: selection.selectedMarket,
+    },
+    resetKey: `${props.homeTeamId}:${props.awayTeamId}:${props.leagueId}:${props.seasonId ?? 'season:unknown'}:classic`,
     scope: 'match.upcoming.compare',
-    status: perfStatus,
+    status,
   });
-
-  const handlePrevMarket = () => {
-    setIsComboMenuOpen(false);
-    setSelectedMarketIndex((prev) => (prev - 1 + MARKET_OPTIONS.length) % MARKET_OPTIONS.length);
-  };
-
-  const handleNextMarket = () => {
-    setIsComboMenuOpen(false);
-    setSelectedMarketIndex((prev) => (prev + 1) % MARKET_OPTIONS.length);
-  };
-
-  const renderTeamLogo = (logo: string, teamName: string) => {
-    const normalized = normalizeLogo(logo);
-    if (normalized) {
-      return <Image source={{ uri: normalized }} style={styles.teamLogo} contentFit="contain" />;
-    }
-
-    return (
-      <View style={styles.teamLogoFallback}>
-        <Text style={styles.teamLogoFallbackText}>{teamName.slice(0, 1).toUpperCase()}</Text>
-      </View>
-    );
-  };
-
+  const logo = (uri: string, name: string) => (
+    <ClassicTeamLogo name={name} styles={styles} uri={uri} />
+  );
   return (
     <QueryState
       isLoading={statsQuery.isLoading || statsQuery.isFetching}
@@ -431,62 +158,82 @@ export function ClassicCompareView(props: ClassicCompareViewProps) {
           styles={styles}
           theme={theme}
           marketOptions={MARKET_OPTIONS}
-          selectedMarketIndex={selectedMarketIndex}
-          selectedMarketTitle={selectedMarketOption.title}
-          onSelectMarket={setSelectedMarketIndex}
-          onPrevMarket={handlePrevMarket}
-          onNextMarket={handleNextMarket}
+          selectedMarketIndex={selection.selectedMarketIndex}
+          selectedMarketTitle={selection.option.title}
+          onSelectMarket={selection.selectMarket}
+          onPrevMarket={() =>
+            selection.selectMarket(
+              (selection.selectedMarketIndex - 1 + MARKET_OPTIONS.length) % MARKET_OPTIONS.length,
+            )
+          }
+          onNextMarket={() =>
+            selection.selectMarket((selection.selectedMarketIndex + 1) % MARKET_OPTIONS.length)
+          }
         />
-
         <ClassicMarketControls
           styles={styles}
           theme={theme}
-          selectedMarket={selectedMarket}
-          isComboMarket={isComboMarket}
-          uoPeriod={uoPeriod}
-          setUoPeriod={setUoPeriod}
-          activeMatchLines={activeMatchLines}
-          activeTeamLines={activeTeamLines}
-          matchLine={matchLine}
-          setMatchLine={setMatchLine}
-          teamLine={teamLine}
-          setTeamLine={setTeamLine}
-          multigolLine={multigolLine}
-          setMultigolLine={setMultigolLine}
-          isComboMenuOpen={isComboMenuOpen}
-          setIsComboMenuOpen={setIsComboMenuOpen}
-          comboMenuOptions={comboMenuOptions}
-          selectedComboMenuLabel={selectedComboMenuLabel}
-          comboKey={comboKey}
-          setComboKey={setComboKey}
-          comboChanceKey={comboChanceKey}
-          setComboChanceKey={setComboChanceKey}
-          comboOption={comboOption}
-          comboChanceOption={comboChanceOption}
-          comboUoLines={comboUoLines}
-          comboSegnaSide={comboSegnaSide}
-          setComboSegnaSide={setComboSegnaSide}
+          selectedMarket={selection.selectedMarket}
+          isComboMarket={selection.isComboMarket}
+          uoPeriod={selection.uoPeriod}
+          setUoPeriod={selection.setUoPeriod}
+          activeMatchLines={selection.activeMatchLines}
+          activeTeamLines={selection.activeTeamLines}
+          matchLine={selection.matchLine}
+          setMatchLine={selection.setMatchLine}
+          teamLine={selection.teamLine}
+          setTeamLine={selection.setTeamLine}
+          multigolLine={selection.multigolLine}
+          setMultigolLine={selection.setMultigolLine}
+          isComboMenuOpen={selection.isComboMenuOpen}
+          setIsComboMenuOpen={selection.setIsComboMenuOpen}
+          comboMenuOptions={
+            selection.selectedMarket === 'combo_chance' ? COMBO_CHANCE_OPTIONS : COMBO_OPTIONS
+          }
+          selectedComboMenuLabel={
+            selection.selectedMarket === 'combo_chance'
+              ? selection.comboChanceOption.label
+              : selection.comboOption.label
+          }
+          comboKey={selection.comboKey}
+          setComboKey={selection.setComboKey}
+          comboChanceKey={selection.comboChanceKey}
+          setComboChanceKey={selection.setComboChanceKey}
+          comboOption={selection.comboOption}
+          comboChanceOption={selection.comboChanceOption}
+          comboUoLines={selection.comboUoLines}
+          comboSegnaSide={selection.comboSegnaSide}
+          setComboSegnaSide={selection.setComboSegnaSide}
           homeTeamName={props.homeTeam.name}
           awayTeamName={props.awayTeam.name}
         />
-
         <ClassicRingsSection
           styles={styles}
           theme={theme}
-          selectedMarket={selectedMarket}
+          selectedMarket={selection.selectedMarket}
           ringOutcomes={ringOutcomes}
-          oneXTwoFirstHalfOutcomes={oneXTwoFirstHalfOutcomes}
-          doubleChanceFirstHalfOutcomes={doubleChanceFirstHalfOutcomes}
-          bttsProbabilities={bttsProbabilities}
-          multigolMatchProbabilities={multigolMatchProbabilities}
-          uoTeamProbabilities={uoTeamProbabilities}
-          teamLine={teamLine}
-          multigolLine={multigolLine}
+          oneXTwoFirstHalfOutcomes={outcomes.oneXTwoFirstHalfOutcomes}
+          doubleChanceFirstHalfOutcomes={outcomes.doubleChanceFirstHalfOutcomes}
+          bttsProbabilities={outcomes.bttsProbabilities}
+          multigolMatchProbabilities={outcomes.multigolMatchProbabilities}
+          uoTeamProbabilities={outcomes.uoTeamProbabilities}
+          teamLine={selection.teamLine}
+          multigolLine={selection.multigolLine}
           homeTeam={props.homeTeam}
           awayTeam={props.awayTeam}
-          renderTeamLogo={renderTeamLogo}
-          resolveOutcomeRingColor={handleResolveOutcomeRingColor}
-          resolveComboRingColor={handleResolveComboRingColor}
+          renderTeamLogo={logo}
+          resolveOutcomeRingColor={(outcomeId) =>
+            resolveOutcomeRingColor({
+              outcomeId,
+              selectedMarket: selection.selectedMarket,
+              matchLine: selection.matchLine,
+              outcomeValues: outcomes.outcomeValues,
+              theme,
+            })
+          }
+          resolveComboRingColor={(label, index) =>
+            resolveComboRingColor({ selectedMarket: selection.selectedMarket, label, index, theme })
+          }
         />
       </ScrollView>
     </QueryState>

@@ -1,5 +1,5 @@
 /* eslint-disable react-native/no-unused-styles */
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Text as AppText, useAppTheme } from '@/core/theme';
@@ -14,8 +14,10 @@ import {
   listWinAiLeagues,
   type WinAiOddsRangeFilter,
   type WinAiTimeRangeFilter,
+  type WinAiValueFilter,
   type WinAiValuebetSort,
 } from '../services/valuebetFilters';
+import { computeWinAiValueScore, isWinAiTopValue } from '../utils/valueScore';
 
 import { ValuebetControls } from './ValuebetControls';
 import { ValuebetRow } from './ValuebetRow';
@@ -27,17 +29,20 @@ type ValuebetListProps = {
   onLoadMore: () => void;
 };
 
+let dateOptionFormatter: Intl.DateTimeFormat | null = null;
+try {
+  dateOptionFormatter = new Intl.DateTimeFormat(undefined, {
+    day: '2-digit',
+    month: '2-digit',
+    weekday: 'short',
+  });
+} catch {
+  dateOptionFormatter = null;
+}
+
 function formatDateOptionLabel(timestamp: number): string {
   const date = new Date(timestamp);
-  try {
-    return new Intl.DateTimeFormat(undefined, {
-      day: '2-digit',
-      month: '2-digit',
-      weekday: 'short',
-    }).format(date);
-  } catch {
-    return date.toISOString().slice(0, 10);
-  }
+  return dateOptionFormatter?.format(date) ?? date.toISOString().slice(0, 10);
 }
 
 export function ValuebetList({
@@ -50,7 +55,8 @@ export function ValuebetList({
   const [league, setLeague] = useState<'all' | string>('all');
   const [timeRange, setTimeRange] = useState<WinAiTimeRangeFilter>('all');
   const [oddsRange, setOddsRange] = useState<WinAiOddsRangeFilter>('all');
-  const [sort, setSort] = useState<WinAiValuebetSort>('kickoff_near');
+  const [value, setValue] = useState<WinAiValueFilter>('all');
+  const [sort, setSort] = useState<WinAiValuebetSort>('value_desc');
 
   const leagues = useMemo(() => listWinAiLeagues(items), [items]);
   const leagueFlags = useMemo(() => {
@@ -77,24 +83,41 @@ export function ValuebetList({
     () => new Set(dateOptions.map((option) => option.key)),
     [dateOptions],
   );
+  const resolvedLeague = league !== 'all' && !leagues.includes(league) ? 'all' : league;
+  const resolvedTimeRange =
+    timeRange.startsWith('date:') && !dateOptionKeys.has(timeRange) ? 'all' : timeRange;
+  if (league !== resolvedLeague) setLeague(resolvedLeague);
+  if (timeRange !== resolvedTimeRange) setTimeRange(resolvedTimeRange);
   const filteredItems = useMemo(
-    () => filterWinAiValuebets(items, { league, oddsRange, sort, timeRange }),
-    [items, league, oddsRange, sort, timeRange],
+    () =>
+      filterWinAiValuebets(items, {
+        league: resolvedLeague,
+        oddsRange,
+        sort,
+        timeRange: resolvedTimeRange,
+        value,
+      }),
+    [items, oddsRange, resolvedLeague, resolvedTimeRange, sort, value],
   );
 
-  useEffect(() => {
-    if (league !== 'all' && !leagues.includes(league)) {
-      setLeague('all');
+  const topValueId = useMemo(() => {
+    let bestId: string | null = null;
+    let bestScore = Number.NEGATIVE_INFINITY;
+    for (const row of filteredItems) {
+      const score = computeWinAiValueScore(row);
+      if (score > bestScore) {
+        bestScore = score;
+        bestId = row.id;
+      }
     }
-  }, [league, leagues]);
+    return bestId !== null && isWinAiTopValue(bestScore) ? bestId : null;
+  }, [filteredItems]);
 
-  useEffect(() => {
-    if (timeRange.startsWith('date:') && !dateOptionKeys.has(timeRange)) {
-      setTimeRange('all');
-    }
-  }, [dateOptionKeys, timeRange]);
-
-  const hasActiveFilters = league !== 'all' || timeRange !== 'all' || oddsRange !== 'all';
+  const hasActiveFilters =
+    resolvedLeague !== 'all' ||
+    resolvedTimeRange !== 'all' ||
+    oddsRange !== 'all' ||
+    value !== 'all';
 
   const styles = useMemo(
     () =>
@@ -122,6 +145,7 @@ export function ValuebetList({
     setLeague('all');
     setTimeRange('all');
     setOddsRange('all');
+    setValue('all');
   };
 
   return (
@@ -129,7 +153,7 @@ export function ValuebetList({
       <ValuebetControls
         dateOptions={dateOptions}
         hasActiveFilters={hasActiveFilters}
-        league={league}
+        league={resolvedLeague}
         leagueFlags={leagueFlags}
         leagues={leagues}
         oddsRange={oddsRange}
@@ -138,8 +162,10 @@ export function ValuebetList({
         onReset={resetFilters}
         onSortChange={setSort}
         onTimeRangeChange={setTimeRange}
+        onValueChange={setValue}
         sort={sort}
-        timeRange={timeRange}
+        timeRange={resolvedTimeRange}
+        value={value}
       />
 
       {filteredItems.length === 0 ? (
@@ -155,7 +181,7 @@ export function ValuebetList({
       ) : (
         <View style={styles.stack}>
           {filteredItems.map((row) => (
-            <ValuebetRow key={row.id} row={row} />
+            <ValuebetRow key={row.id} row={row} isTopValue={row.id === topValueId} />
           ))}
         </View>
       )}

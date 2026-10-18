@@ -24,6 +24,7 @@ interface LeagueRow {
   id: string | number;
   name: string | null;
   logo: string | null;
+  current_season_id: string | number | null;
   country: { name: string | null } | null;
 }
 
@@ -58,7 +59,7 @@ export async function fetchLeaguesResult(
   try {
     const { data, error } = await supabase
       .from('leagues')
-      .select('id, name, country:countries(name), logo')
+      .select('id, name, current_season_id, country:countries(name), logo')
       .eq('sub_type', 'domestic')
       .order('name');
 
@@ -76,6 +77,10 @@ export async function fetchLeaguesResult(
       name: String(l.name ?? ''),
       country: String(l.country?.name ?? 'Unknown'),
       logo: l.logo ?? null,
+      seasonId:
+        l.current_season_id !== null && l.current_season_id !== undefined
+          ? String(l.current_season_id)
+          : null,
     }));
 
     return createHomepageSuccessResult(LeagueListSchema.parse(filterVisibleLeagues(adapted)));
@@ -97,12 +102,24 @@ export async function fetchLeagues(
 
 export async function fetchTeamsByLeagueResult(
   leagueId: string | undefined,
-  opts: { signal?: AbortSignal; client?: SupabaseClientType } = {},
+  opts: {
+    seasonId?: string | number | null;
+    signal?: AbortSignal;
+    client?: SupabaseClientType;
+  } = {},
 ): Promise<HomepageQueryResult<Team>> {
   if (!leagueId) return createHomepageEmptyResult<Team>();
 
   const leagueIdNum = Number(leagueId);
   if (!Number.isFinite(leagueIdNum)) return createHomepageEmptyResult<Team>();
+  const seasonIdNum =
+    opts.seasonId !== null && opts.seasonId !== undefined && opts.seasonId !== ''
+      ? Number(opts.seasonId)
+      : null;
+  if (seasonIdNum === null || !Number.isFinite(seasonIdNum)) {
+    logger.warn(SCOPE, 'fetchTeamsByLeague:missing-season', { leagueId });
+    return createHomepageEmptyResult<Team>();
+  }
   if (isHiddenLeagueId(leagueIdNum)) return createHomepageEmptyResult<Team>();
   if (opts.signal?.aborted) return createHomepageEmptyResult<Team>();
 
@@ -120,11 +137,13 @@ export async function fetchTeamsByLeagueResult(
       .from('league_teams')
       .select('team:teams(id, name, short_code, logo)')
       .eq('league_id', leagueIdNum)
+      .eq('season_id', seasonIdNum)
       .order('team_id');
 
     if (error) {
       logger.error(SCOPE, 'fetchTeamsByLeague:query-error', {
         leagueId,
+        seasonId: opts.seasonId ?? null,
         message: error.message,
       });
       return createHomepageErrorResult<Team>(error, 'query-failed');
@@ -152,6 +171,7 @@ export async function fetchTeamsByLeagueResult(
   } catch (err) {
     logger.error(SCOPE, 'fetchTeamsByLeague:exception', {
       leagueId,
+      seasonId: opts.seasonId ?? null,
       message: err instanceof Error ? err.message : String(err),
     });
     return createHomepageErrorResult<Team>(err, 'exception');
@@ -160,7 +180,11 @@ export async function fetchTeamsByLeagueResult(
 
 export async function fetchTeamsByLeague(
   leagueId: string | undefined,
-  opts: { signal?: AbortSignal; client?: SupabaseClientType } = {},
+  opts: {
+    seasonId?: string | number | null;
+    signal?: AbortSignal;
+    client?: SupabaseClientType;
+  } = {},
 ): Promise<Team[]> {
   const result = await fetchTeamsByLeagueResult(leagueId, opts);
   return unwrapHomepageQueryResult(result);

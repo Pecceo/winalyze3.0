@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react-native';
 import React, { createElement } from 'react';
@@ -60,6 +63,7 @@ describe('usePlayerStatHighlights', () => {
     );
 
     expect(result.current.highlightedKeys.size).toBe(0);
+    expect(result.current.highlightRanks.size).toBe(0);
   });
 
   it('highlights fields when player is in top 20', async () => {
@@ -88,6 +92,11 @@ describe('usePlayerStatHighlights', () => {
       p_is_goalkeeper: false,
       p_top_limit: 20,
     });
+
+    expect(result.current.highlightRanks.size).toBe(expected.size);
+    expected.forEach((key) => {
+      expect(result.current.highlightRanks.get(key)).toBe(1);
+    });
   });
 
   it('disables highlights in all-competitions scope', async () => {
@@ -111,5 +120,29 @@ describe('usePlayerStatHighlights', () => {
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(result.current.highlightedKeys.size).toBe(0);
+  });
+});
+
+describe('player rank facts typed-metric migration', () => {
+  it('filters the selected season before expanding typed metric columns', () => {
+    const baseline = readFileSync(
+      join(process.cwd(), 'supabase/migrations/20260822165712_production_schema_baseline.sql'),
+      'utf8',
+    );
+    const start = baseline.indexOf('CREATE OR REPLACE FUNCTION "public"."get_player_rank_facts"');
+    const end = baseline.indexOf('\n\nALTER FUNCTION "public"."get_player_rank_facts"', start);
+
+    expect(start).toBeGreaterThanOrEqual(0);
+    expect(end).toBeGreaterThan(start);
+    const sql = baseline.slice(start, end);
+
+    expect(sql).toContain('cross join lateral');
+    expect(sql).toContain('stats.league_id = $1');
+    expect(sql).toContain('stats.season_id = $2');
+    expect(sql).not.toContain('to_jsonb');
+    expect(sql).not.toContain('metric_scope');
+    expect(sql).toContain("('passes_avg', stats.passes_avg");
+    expect(sql).toContain("('passes_per90', stats.passes_per90");
+    expect(baseline).toContain('GRANT ALL ON FUNCTION "public"."get_player_rank_facts"');
   });
 });

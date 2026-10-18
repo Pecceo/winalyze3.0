@@ -2,14 +2,12 @@
 // Descrizione: Utility per calcolare il valore atteso (media tra for e against).
 // Responsabilità: Fornire funzione pura riutilizzata da hook e componenti summary.
 // Utilizzo: Usato in usePreMatchCompare e SummaryTable/StatCard.
-export function toSafeNumber(value: unknown): number {
-  const numeric = typeof value === 'number' ? value : Number(value);
-  if (!Number.isFinite(numeric)) return 0;
-  return numeric;
-}
-
-export function expected(homeFor: number, awayAgainst: number): number {
-  const home = toSafeNumber(homeFor);
-  const against = toSafeNumber(awayAgainst);
+export function expected(
+  homeFor: number | null | undefined,
+  awayAgainst: number | null | undefined,
+): number | null {
+  if (!Number.isFinite(homeFor) || !Number.isFinite(awayAgainst)) return null;
+  const home = homeFor as number;
+  const against = awayAgainst as number;
   return (home + against) / 2;
 }

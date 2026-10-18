@@ -15,11 +15,22 @@
       "attacker": "A"
     }
   },
+  "roleSingular": {
+    "goalkeeper": "Guarda-redes",
+    "defender": "Defesa",
+    "midfielder": "Médio",
+    "attacker": "Avançado"
+  },
   "captain": {
     "short": "C"
   },
   "coach": {
     "label": "Treinador"
+  },
+  "summary": {
+    "title": "Plantel",
+    "players": "jogadores",
+    "nationalities": "Nacionalidades"
   },
   "empty": "Nenhum jogador disponível",
   "loading": "A carregar o plantel...",

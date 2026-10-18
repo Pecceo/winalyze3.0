@@ -9,6 +9,7 @@ const envSchema = z
     // Optional keys
     EXPO_PUBLIC_SENTRY_DSN: z.string().url().optional(),
     EXPO_PUBLIC_POSTHOG_API_KEY: z.string().optional(),
+    EXPO_PUBLIC_APP_ENV: z.string().min(1).optional(),
   })
   .refine(
     (env) => Boolean(env.EXPO_PUBLIC_SUPABASE_ANON_KEY || env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY),
@@ -24,6 +25,7 @@ const RUNTIME_ENV_KEYS = [
   'EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY',
   'EXPO_PUBLIC_SENTRY_DSN',
   'EXPO_PUBLIC_POSTHOG_API_KEY',
+  'EXPO_PUBLIC_APP_ENV',
 ] as const;
 
 type RuntimeEnvKey = (typeof RUNTIME_ENV_KEYS)[number];
@@ -49,7 +51,27 @@ export class EnvBootstrapError extends Error {
 }
 
 function getRuntimeEnvValue(key: RuntimeEnvKey): string | undefined {
-  const fromProcess = process.env[key];
+  let fromProcess: string | undefined;
+  switch (key) {
+    case 'EXPO_PUBLIC_SUPABASE_URL':
+      fromProcess = process.env.EXPO_PUBLIC_SUPABASE_URL;
+      break;
+    case 'EXPO_PUBLIC_SUPABASE_ANON_KEY':
+      fromProcess = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
+      break;
+    case 'EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY':
+      fromProcess = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+      break;
+    case 'EXPO_PUBLIC_SENTRY_DSN':
+      fromProcess = process.env.EXPO_PUBLIC_SENTRY_DSN;
+      break;
+    case 'EXPO_PUBLIC_POSTHOG_API_KEY':
+      fromProcess = process.env.EXPO_PUBLIC_POSTHOG_API_KEY;
+      break;
+    case 'EXPO_PUBLIC_APP_ENV':
+      fromProcess = process.env.EXPO_PUBLIC_APP_ENV;
+      break;
+  }
   if (typeof fromProcess === 'string') {
     return fromProcess;
   }
@@ -97,6 +119,7 @@ export function validateEnv(env: Partial<Record<string, string | undefined>>) {
       EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
       EXPO_PUBLIC_SENTRY_DSN: env.EXPO_PUBLIC_SENTRY_DSN,
       EXPO_PUBLIC_POSTHOG_API_KEY: env.EXPO_PUBLIC_POSTHOG_API_KEY,
+      EXPO_PUBLIC_APP_ENV: env.EXPO_PUBLIC_APP_ENV,
     });
 
     return { ok: true, parsed } as const;

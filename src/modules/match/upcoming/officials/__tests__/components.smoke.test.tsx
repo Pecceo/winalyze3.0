@@ -10,14 +10,14 @@ import { OfficialFormationsCard } from '../components/OfficialFormationsCard';
 import { UnavailablePlayersCard } from '../components/UnavailablePlayersCard';
 
 // Mock i18n e EventIcon per evitare dipendenze esterne pesanti
-jest.mock('@/core/i18n', () => ({ t: (_k: string, d: string) => d }));
+jest.mock('@/core/i18n', () => ({ getLocale: () => 'it', t: (_k: string, d: string) => d }));
 jest.mock('@/shared/components/EventIcon', () => ({ EventIcon: () => null }));
 
 describe('OfficialFormationsCard (smoke)', () => {
-  it('renderizza titolo e formazioni e gestisce onPlayerPress', () => {
+  it('renderizza formazioni e gestisce onPlayerPress', () => {
     const onPlayerPress = jest.fn();
     const player = { id: 'p1', name: 'P1', jersey: '9', image: null, row: 1, col: 1 };
-    const { getByText, getAllByText } = render(
+    const { getByTestId, getByText } = render(
       <OfficialFormationsCard
         isOfficialLineup
         homePlayers={[player]}
@@ -30,15 +30,44 @@ describe('OfficialFormationsCard (smoke)', () => {
       />,
     );
 
-    // titolo
-    expect(getAllByText('Formazioni confermate').length).toBeGreaterThan(0);
     // modulo sotto al logo
     expect(getByText('(4-3-3)')).toBeTruthy();
     expect(getByText('(3-5-2)')).toBeTruthy();
+    // Senza foto il dot mostra il numero centrato (coerente con completed/formations PlayerDot)
+    expect(getByText('9')).toBeTruthy();
 
-    // tap sul pill (usa numero maglia)
-    fireEvent.press(getByText('9'));
+    fireEvent.press(getByTestId('official-player-p1'));
     expect(onPlayerPress).toHaveBeenCalledWith('p1');
+  });
+
+  it('renderizza tutti i dot quando una riga ha cinque giocatori', () => {
+    const onPlayerPress = jest.fn();
+    const midfielders = Array.from({ length: 5 }, (_, index) => ({
+      id: `m${index + 1}`,
+      name: `Midfielder ${index + 1}`,
+      jersey: String(index + 2),
+      image: null,
+      row: 3,
+      col: index + 1,
+    }));
+
+    const { getByTestId } = render(
+      <OfficialFormationsCard
+        isOfficialLineup
+        homePlayers={[
+          { id: 'gk', name: 'Goalkeeper', jersey: '1', image: null, row: 1, col: 1 },
+          ...midfielders,
+        ]}
+        awayPlayers={[]}
+        homeFormation="3-5-2"
+        awayFormation=""
+        onPlayerPress={onPlayerPress}
+      />,
+    );
+
+    for (const player of midfielders) {
+      expect(getByTestId(`official-player-${player.id}`)).toBeTruthy();
+    }
   });
 });
 
@@ -62,7 +91,8 @@ describe('UnavailablePlayersCard (smoke)', () => {
       <UnavailablePlayersCard homeTeamLogo={null} awayTeamLogo={null} home={home} away={away} />,
     );
 
-    expect(getByText('Indisponibili (2)')).toBeTruthy();
+    expect(getByText('INDISPONIBILI')).toBeTruthy();
+    expect(queryByText('Indisponibili (2)')).toBeNull();
     expect(getByText('M. Rossi')).toBeTruthy();
     expect(queryByText('L. Bianchi')).toBeNull();
 

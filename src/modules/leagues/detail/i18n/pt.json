@@ -14,6 +14,22 @@
   "header": {
     "season": "Temporada",
     "start": "Início",
-    "end": "Fim"
+    "end": "Fim",
+    "back": "Voltar",
+    "home": "Início",
+    "selectSeason": "Selecionar temporada",
+    "matchday": "Rodada {{current}} de {{total}}",
+    "seasonEnded": "Temporada encerrada",
+    "matches": "{{played}}/{{total}} partidas",
+    "endsOn": "fim {{date}}",
+    "leader": "Líder",
+    "topScorer": "Artilheiro",
+    "points": "pts",
+    "goals": "gols",
+    "goalsPerMatch": "gols/partida",
+    "teams": "times",
+    "typeDomestic": "Campeonato",
+    "typeCup": "Copa",
+    "typePlayoffs": "Play-offs"
   }
 }

@@ -16,6 +16,7 @@ export const defaultFormatter: ValueFormatter = (x: number) => `${x}`;
 export const CATEGORY_FORMATTERS: Record<CategoryField, ValueFormatter> = {
   total_goals: (v) => `${v}`,
   total_assists: (v) => `${v}`,
+  goal_assist_total: (v) => `${v}`,
   rating_avg: (v) => v.toFixed(1),
   minutes_played_avg: (v) => `${Math.round(v)}`,
   shots_total_avg: (v) => v.toFixed(1),
@@ -60,4 +61,16 @@ export function formatPlayerName(name: string): string {
   } catch {
     return name;
   }
+}
+
+export function compactPlayerName(name: string): string {
+  const normalized = name.trim().replace(/\s+/g, ' ');
+  const parts = normalized.split(' ').filter(Boolean);
+  if (parts.length < 2 || /^[\p{L}\p{N}]\.$/u.test(parts[0] ?? '')) return normalized;
+
+  const firstCharacter = Array.from(parts[0] ?? '')[0];
+  const surname = parts.at(-1);
+  if (!firstCharacter || !surname) return normalized;
+
+  return `${firstCharacter.toLocaleUpperCase()}. ${surname}`;
 }

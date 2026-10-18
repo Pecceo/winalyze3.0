@@ -7,8 +7,13 @@
   "header": {
     "back": "Back",
     "home": "Home",
-    "competitionAll": "All competitions",
-    "selectCompetition": "Select competition"
+    "competitionAll": "Temporada",
+    "competitionAllShort": "Temporada",
+    "competition": "Competition",
+    "selectCompetition": "Select competition",
+    "season": "Season",
+    "age": "{{count}} years",
+    "contract": "Contract"
   },
   "layout": {
     "loadPlayerError": "An error occurred while loading the player",

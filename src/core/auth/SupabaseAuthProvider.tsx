@@ -3,22 +3,14 @@
 // Responsabilità: Gestire sessione, profilo e API auth per l'app.
 
 import type { Session, User as SupabaseUser } from '@supabase/supabase-js';
-import { makeRedirectUri } from 'expo-auth-session';
-import React, {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
 import { setAnalyticsSession } from '@/core/analytics/context';
+import { getAuthRedirectUrl } from '@/core/auth/links';
 import { bootstrapEnv } from '@/core/config/env';
 import { setLocale, type Locale } from '@/core/i18n';
 import { logger } from '@/core/logger/logger';
-import { getSupabaseClient } from '@/core/supabase';
+import { getSupabaseAuthStorageKeys, getSupabaseClient } from '@/core/supabase';
 import { withBestEffortFallback } from '@/core/utils/bestEffort';
 
 import {
@@ -29,6 +21,8 @@ import {
   setBiometricEnabled as persistBiometricEnabled,
   setBiometricPrompted as persistBiometricPrompted,
 } from './biometrics';
+import { purgeAuthStorageKeys } from './storage';
+import { SupabaseAuthContext } from './SupabaseAuthContext';
 
 type User = {
   id?: string;
@@ -53,7 +47,6 @@ type ProfileMeta = {
   username: string;
   birth_date: string;
   country_id: number;
-  plan_id?: string;
   locale?: Locale;
   legal_consent?: {
     accepted_at: string;
@@ -75,7 +68,6 @@ type ProfileUpdate = {
   username?: string;
   birth_date?: string;
   country_id?: number;
-  plan_id?: string;
   locale?: Locale;
 };
 
@@ -91,7 +83,16 @@ type DeleteAccountResult = {
   confirmationEmailBlocked: string | null;
 };
 
-type AuthContextValue = {
+const PROFILE_LOADING_IDLE = false;
+
+type DeleteAccountResponsePayload = {
+  error?: string;
+  deletedUserId?: string;
+  confirmationEmailSent?: boolean;
+  confirmationEmailBlocked?: string | null;
+};
+
+export type AuthContextValue = {
   user: User;
   profile: Profile;
   session: Session | null;
@@ -107,6 +108,7 @@ type AuthContextValue = {
     meta: ProfileMeta,
     redirectTo?: string,
   ) => Promise<{ session: boolean }>;
+  resendSignupConfirmation: (email: string, redirectTo?: string) => Promise<void>;
   resetPassword: (email: string, redirectTo?: string) => Promise<void>;
   signOut: () => Promise<void>;
   enableBiometric: (options?: BiometricPromptOptions) => Promise<void>;
@@ -131,6 +133,7 @@ const defaultValue: AuthContextValue = {
   biometricPrompted: false,
   signIn: async () => {},
   signUp: async () => ({ session: false }),
+  resendSignupConfirmation: async () => {},
   resetPassword: async () => {},
   signOut: async () => {},
   enableBiometric: async () => {},
@@ -150,8 +153,6 @@ const defaultValue: AuthContextValue = {
 
 const AUTH_BOOTSTRAP_TIMEOUT_MS = 5000;
 const AUTH_BOOTSTRAP_TIMEOUT_MESSAGE = 'auth:bootstrap_timeout';
-
-export const SupabaseAuthContext = createContext<AuthContextValue>(defaultValue);
 
 type ProfileRow = {
   username: string | null;
@@ -175,11 +176,6 @@ function normalizeLocale(value?: string | null): Locale | null {
   return null;
 }
 
-function getAuthEmailRedirectUrl(path: string): string {
-  const normalized = path.replace(/^\//, '');
-  return makeRedirectUri({ path: normalized });
-}
-
 function mapUser(authUser: SupabaseUser | null, profile: ProfileRow | null): User {
   if (!authUser) return null;
   const meta = (authUser.user_metadata ?? {}) as Record<string, unknown>;
@@ -191,7 +187,6 @@ function mapUser(authUser: SupabaseUser | null, profile: ProfileRow | null): Use
       : typeof meta.country_id === 'number'
         ? meta.country_id
         : Number(meta.country_id);
-  const metaPlanId = typeof meta.plan_id === 'string' ? meta.plan_id : null;
   const metaLocale = typeof meta.locale === 'string' ? meta.locale : null;
 
   return {
@@ -202,7 +197,7 @@ function mapUser(authUser: SupabaseUser | null, profile: ProfileRow | null): Use
     birthDate: profile?.birth_date ?? metaBirthDate ?? null,
     countryId:
       profile?.country_id ?? (Number.isFinite(metaCountryId ?? NaN) ? metaCountryId : null),
-    planId: profile?.plan_id ?? metaPlanId ?? null,
+    planId: profile?.plan_id ?? null,
     locale: normalizeLocale(profile?.locale ?? metaLocale),
   };
 }
@@ -233,6 +228,18 @@ function describeAsyncError(error: unknown) {
   return error instanceof Error ? { message: error.message, name: error.name } : { error };
 }
 
+async function parseDeleteAccountResponse(response: Response) {
+  return withBestEffortFallback(
+    async () => (await response.json()) as DeleteAccountResponsePayload,
+    {
+      fallback: null as DeleteAccountResponsePayload | null,
+      onFailure: (error) => {
+        logger.warn('auth.delete_account.response_parse_failed', describeAsyncError(error));
+      },
+    },
+  );
+}
+
 function withTimeout<T>(task: Promise<T>, timeoutMs: number, timeoutMessage: string): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | null = null;
   task.catch(() => undefined);
@@ -250,7 +257,7 @@ function withTimeout<T>(task: Promise<T>, timeoutMs: number, timeoutMessage: str
   });
 }
 
-export function SupabaseAuthProvider({ children }: { children: React.ReactNode }) {
+function useSupabaseAuthValue(): AuthContextValue {
   const supabase = useMemo(() => getSupabaseClient(), []);
   const [authUser, setAuthUser] = useState<SupabaseUser | null>(null);
   const [profileRow, setProfileRow] = useState<ProfileRow | null>(null);
@@ -337,7 +344,7 @@ export function SupabaseAuthProvider({ children }: { children: React.ReactNode }
       }
     } finally {
       if (mountedRef.current) {
-        setProfileLoading(false);
+        setProfileLoading(PROFILE_LOADING_IDLE);
       }
     }
   }, []);
@@ -604,17 +611,36 @@ export function SupabaseAuthProvider({ children }: { children: React.ReactNode }
         if (!supabase) {
           throw new Error('Supabase non configurato');
         }
+        const signupMetadata = {
+          username: meta.username,
+          name: meta.username,
+          birth_date: meta.birth_date,
+          country_id: meta.country_id,
+          ...(meta.locale === undefined ? {} : { locale: meta.locale }),
+          ...(meta.legal_consent === undefined ? {} : { legal_consent: meta.legal_consent }),
+        };
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
           options: {
-            data: meta,
+            data: signupMetadata,
             emailRedirectTo: redirectTo,
           },
         });
         if (error) throw error;
         setBiometricUnlocked(true);
         return { session: !!data.session };
+      },
+      resendSignupConfirmation: async (email: string, redirectTo?: string) => {
+        if (!supabase) {
+          throw new Error('Supabase non configurato');
+        }
+        const { error } = await supabase.auth.resend({
+          type: 'signup',
+          email: email.trim().toLowerCase(),
+          options: { emailRedirectTo: redirectTo },
+        });
+        if (error) throw error;
       },
       resetPassword: async (email: string, redirectTo?: string) => {
         if (!supabase) {
@@ -627,8 +653,32 @@ export function SupabaseAuthProvider({ children }: { children: React.ReactNode }
       },
       signOut: async () => {
         if (!supabase) return;
-        await supabase.auth.signOut();
+        let signOutError: unknown = null;
+        let purgeError: unknown = null;
+
+        try {
+          const { error } = await supabase.auth.signOut();
+          signOutError = error;
+        } catch (error) {
+          signOutError = error;
+        }
+
+        try {
+          await purgeAuthStorageKeys(getSupabaseAuthStorageKeys());
+        } catch (error) {
+          purgeError = error;
+        }
+
         clearAuthState();
+
+        if (purgeError) {
+          logger.error('auth.sign_out.local_purge_failed', { error: purgeError });
+          throw purgeError;
+        }
+        if (signOutError) {
+          logger.warn('auth.sign_out.remote_failed', { error: signOutError });
+          throw signOutError;
+        }
       },
       enableBiometric,
       disableBiometric,
@@ -637,7 +687,7 @@ export function SupabaseAuthProvider({ children }: { children: React.ReactNode }
       updateEmail: async (email: string) => {
         if (!supabase) return;
         await ensureSessionForSensitiveUpdate();
-        const redirectTo = getAuthEmailRedirectUrl('auth/confirm');
+        const redirectTo = getAuthRedirectUrl('auth/confirm');
         const normalizedEmail = email.trim().toLowerCase();
         const { data, error } = await supabase.auth.updateUser(
           { email: normalizedEmail },
@@ -706,37 +756,12 @@ export function SupabaseAuthProvider({ children }: { children: React.ReactNode }
           },
         );
 
-        const payload = await withBestEffortFallback(
-          async () =>
-            (await response.json()) as {
-              error?: string;
-              deletedUserId?: string;
-              confirmationEmailSent?: boolean;
-              confirmationEmailBlocked?: string | null;
-            },
-          {
-            fallback: null as {
-              error?: string;
-              deletedUserId?: string;
-              confirmationEmailSent?: boolean;
-              confirmationEmailBlocked?: string | null;
-            } | null,
-            onFailure: (error) => {
-              logger.warn('auth.delete_account.response_parse_failed', describeAsyncError(error));
-            },
-          },
-        );
-
-        const parsedPayload = payload as {
-          error?: string;
-          deletedUserId?: string;
-          confirmationEmailSent?: boolean;
-          confirmationEmailBlocked?: string | null;
-        } | null;
-
         if (!response.ok) {
-          throw new Error(parsedPayload?.error ?? 'Impossibile eliminare l’account');
+          const errorPayload = await parseDeleteAccountResponse(response);
+          throw new Error(errorPayload?.error ?? 'Impossibile eliminare l’account');
         }
+
+        const parsedPayload = await parseDeleteAccountResponse(response);
 
         try {
           const { error } = await supabase.auth.signOut({ scope: 'local' });
@@ -748,6 +773,12 @@ export function SupabaseAuthProvider({ children }: { children: React.ReactNode }
           }
         } catch (err) {
           logger.warn('auth.delete_account.local_sign_out_failed', { err });
+        }
+
+        try {
+          await purgeAuthStorageKeys(getSupabaseAuthStorageKeys());
+        } catch (err) {
+          logger.warn('auth.delete_account.local_purge_failed', { err });
         }
 
         clearAuthState();
@@ -764,7 +795,14 @@ export function SupabaseAuthProvider({ children }: { children: React.ReactNode }
         if (!userId) {
           throw new Error('Sessione non valida');
         }
-        const { error } = await supabase.from('profiles').update(meta).eq('id', userId);
+        const profileUpdate: ProfileUpdate = {
+          ...(meta.username === undefined ? {} : { username: meta.username }),
+          ...(meta.birth_date === undefined ? {} : { birth_date: meta.birth_date }),
+          ...(meta.country_id === undefined ? {} : { country_id: meta.country_id }),
+          ...(meta.locale === undefined ? {} : { locale: meta.locale }),
+        };
+        if (Object.keys(profileUpdate).length === 0) return;
+        const { error } = await supabase.from('profiles').update(profileUpdate).eq('id', userId);
         if (error) throw error;
         await fetchProfile(userId);
       },
@@ -793,9 +831,14 @@ export function SupabaseAuthProvider({ children }: { children: React.ReactNode }
     ],
   );
 
+  return value;
+}
+
+export function SupabaseAuthProvider({ children }: { children: React.ReactNode }) {
+  const value = useSupabaseAuthValue();
   return <SupabaseAuthContext.Provider value={value}>{children}</SupabaseAuthContext.Provider>;
 }
 
 export function useSupabaseAuth() {
-  return useContext(SupabaseAuthContext);
+  return useContext(SupabaseAuthContext) ?? defaultValue;
 }

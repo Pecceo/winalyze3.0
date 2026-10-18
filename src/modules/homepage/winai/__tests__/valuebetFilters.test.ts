@@ -47,7 +47,7 @@ describe('winai valuebet filters', () => {
 
   it('filters by league, time and odds then sorts by odd ascending', () => {
     const rows = [
-      makeRow({ id: 'a', leagueName: 'Serie A', odd: 2.4, kickoffAt: '2026-04-20T12:00:00.000Z' }),
+      makeRow({ id: 'a', leagueName: 'Serie A', odd: 2.6, kickoffAt: '2026-04-20T12:00:00.000Z' }),
       makeRow({ id: 'b', leagueName: 'Serie A', odd: 1.9, kickoffAt: '2026-04-21T12:00:00.000Z' }),
       makeRow({ id: 'c', leagueName: 'La Liga', odd: 1.7, kickoffAt: '2026-04-21T12:00:00.000Z' }),
       makeRow({ id: 'd', leagueName: 'Serie A', odd: 3.3, kickoffAt: '2026-05-20T12:00:00.000Z' }),
@@ -58,7 +58,8 @@ describe('winai valuebet filters', () => {
       {
         league: 'Serie A',
         timeRange: '7d',
-        oddsRange: '180_220',
+        oddsRange: 'balanced',
+        value: 'all',
         sort: 'odd_asc',
       },
       Date.parse('2026-04-20T10:00:00.000Z'),
@@ -86,6 +87,7 @@ describe('winai valuebet filters', () => {
         league: 'all',
         timeRange: 'date:2026-04-21',
         oddsRange: 'all',
+        value: 'all',
         sort: 'kickoff_near',
       },
       nowMs,
@@ -107,11 +109,34 @@ describe('winai valuebet filters', () => {
         league: 'all',
         timeRange: 'all',
         oddsRange: 'all',
+        value: 'all',
         sort: 'kickoff_near',
       },
       Date.parse('2026-04-17T12:06:00.000Z'),
     );
 
     expect(filtered.map((row) => row.id)).toEqual(['near', 'late', 'past']);
+  });
+
+  it('sorts by value score descending', () => {
+    const rows = [
+      makeRow({ id: 'low', edge: 0.01, expectedValue: 0.02, confidenceScore: 0.2 }),
+      makeRow({ id: 'high', edge: 0.14, expectedValue: 0.24, confidenceScore: 0.95 }),
+      makeRow({ id: 'mid', edge: 0.06, expectedValue: 0.1, confidenceScore: 0.6 }),
+    ];
+
+    const filtered = filterWinAiValuebets(
+      rows,
+      {
+        league: 'all',
+        timeRange: 'all',
+        oddsRange: 'all',
+        value: 'all',
+        sort: 'value_desc',
+      },
+      Date.parse('2026-04-10T10:00:00.000Z'),
+    );
+
+    expect(filtered.map((row) => row.id)).toEqual(['high', 'mid', 'low']);
   });
 });

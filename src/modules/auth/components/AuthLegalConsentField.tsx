@@ -7,6 +7,7 @@ import { Text, useAppTheme } from '@/core/theme';
 
 import { COPY } from '../constants/copy';
 import { AUTH_LEGAL_DOCUMENTS } from '../constants/legal';
+import { AUTH_COLORS } from '../constants/visual';
 
 type AuthLegalConsentFieldProps = {
   accepted: boolean;
@@ -110,8 +111,8 @@ const createStyles = (
   ({
     checkbox: {
       alignItems: 'center',
-      backgroundColor: accepted ? theme.colors.accent : theme.colors.surfaceAlt,
-      borderColor: hasError ? theme.colors.danger : theme.colors.border,
+      backgroundColor: accepted ? AUTH_COLORS.accentBright : AUTH_COLORS.surface,
+      borderColor: hasError ? AUTH_COLORS.error : AUTH_COLORS.border,
       borderRadius: 8,
       borderWidth: 1,
       height: 24,
@@ -130,18 +131,18 @@ const createStyles = (
       gap: theme.spacing.sm,
     },
     error: {
-      color: theme.colors.danger,
+      color: AUTH_COLORS.error,
     },
     linkInline: {
-      color: theme.colors.accent,
+      color: AUTH_COLORS.accentBright,
     },
     noteBody: {
-      color: theme.colors.textMuted,
+      color: AUTH_COLORS.textSecondary,
       lineHeight: theme.fontSizes.sm * 1.5,
     },
     noteCard: {
-      backgroundColor: theme.colors.surfaceAlt,
-      borderColor: theme.colors.border,
+      backgroundColor: AUTH_COLORS.surface,
+      borderColor: AUTH_COLORS.border,
       borderRadius: theme.radius.md,
       borderWidth: 1,
       flexDirection: 'row',
@@ -157,7 +158,7 @@ const createStyles = (
       paddingTop: 2,
     },
     noteTitle: {
-      color: theme.colors.textPrimary,
+      color: AUTH_COLORS.text,
       fontWeight: '700',
     },
     row: {
@@ -165,7 +166,7 @@ const createStyles = (
       gap: theme.spacing.sm,
     },
     statement: {
-      color: theme.colors.textSecondary,
+      color: AUTH_COLORS.textSecondary,
       lineHeight: theme.fontSizes.md * 1.5,
     },
     statementRow: {

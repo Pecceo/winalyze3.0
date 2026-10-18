@@ -48,14 +48,13 @@ export function StatsCard({
   });
 
   const showHeader = Boolean(title || Icon || action);
-  const headerProps = {
-    ...(action !== undefined ? { action } : {}),
-    ...(Icon !== undefined ? { icon: Icon } : {}),
-    ...(iconColor !== undefined ? { iconColor } : {}),
-    ...(title !== undefined ? { title } : {}),
-  };
   const header = showHeader ? (
-    <CardSectionHeader {...headerProps} />
+    <CardSectionHeader
+      {...(action !== undefined ? { action } : {})}
+      {...(Icon !== undefined ? { icon: Icon } : {})}
+      {...(iconColor !== undefined ? { iconColor } : {})}
+      {...(title !== undefined ? { title } : {})}
+    />
   ) : null;
 
   return (

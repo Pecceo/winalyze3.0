@@ -50,18 +50,17 @@ export function SynopsisCard({
   const showHeader = Boolean(title || Icon || action);
   const Container = animated ? Animated.View : View;
   const containerProps = animated ? { entering: FadeIn.duration(200) } : {};
-  const headerProps = {
-    ...(action !== undefined ? { action } : {}),
-    ...(Icon !== undefined ? { icon: Icon } : {}),
-    ...(iconColor !== undefined ? { iconColor } : {}),
-    style: styles.header,
-    ...(title !== undefined ? { title } : {}),
-  };
 
   return (
     <Container style={[styles.card, style]} testID={testID} {...containerProps}>
       {showHeader ? (
-        <CardSectionHeader {...headerProps} />
+        <CardSectionHeader
+          {...(action !== undefined ? { action } : {})}
+          {...(Icon !== undefined ? { icon: Icon } : {})}
+          {...(iconColor !== undefined ? { iconColor } : {})}
+          style={styles.header}
+          {...(title !== undefined ? { title } : {})}
+        />
       ) : null}
       <View style={contentStyle}>{children}</View>
     </Container>

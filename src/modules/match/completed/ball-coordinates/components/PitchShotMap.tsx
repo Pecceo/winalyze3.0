@@ -3,14 +3,16 @@
 // Utilizzo: Vista "Campo" della tab Ball Coordinates.
 
 import React, { useMemo } from 'react';
-import { View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { useAppTheme } from '@/core/theme';
 
+import { bc } from '../i18n/register';
 import type { BallCoordinateShot } from '../types';
-import { projectToPitch } from '../utils/field';
+import { getPitchViewportDepth, projectToPitchMarker } from '../utils/field';
+import { withAlpha } from '../utils/shots';
 
-import { ShotDot } from './ShotDot';
+import { ShotMarkerLayer } from './ShotMarkerLayer';
 
 const PITCH_DARK = '#0b2c1e';
 const PITCH_STRIPE = '#0f3b28';
@@ -21,23 +23,53 @@ export function PitchShotMap({
   height,
   shots,
   onSelect,
+  resetKey,
+  detailsVisible,
 }: {
   width: number;
   height: number;
   shots: BallCoordinateShot[];
   onSelect: (shot: BallCoordinateShot) => void;
+  resetKey: string;
+  detailsVisible: boolean;
 }) {
   const theme = useAppTheme();
   const padding = theme.spacing.lg;
+  const depth = useMemo(() => getPitchViewportDepth(shots), [shots]);
+  const markers = useMemo(
+    () =>
+      shots.map((shot) => {
+        const projected = projectToPitchMarker({
+          x: shot.playercoordinates_x ?? null,
+          y: shot.playercoordinates_y ?? null,
+          width,
+          height,
+          padding,
+          depth,
+        });
+        return { shot, point: projected.point, outside: projected.outside };
+      }),
+    [depth, height, padding, shots, width],
+  );
   const styles = useMemo(
     () =>
       ({
         band: { height: `${100 / BANDS}%`, left: 0, position: 'absolute', right: 0 },
         container: {
-          borderColor: theme.colors.borderStrong,
+          backgroundColor: PITCH_DARK,
+          borderColor: withAlpha(theme.colors.accent, 0.35),
           borderRadius: theme.borderRadii.lg,
+          borderWidth: 1,
           overflow: 'hidden',
           position: 'relative',
+        },
+        direction: {
+          color: withAlpha(theme.colors.white, 0.62),
+          fontFamily: theme.fonts.semibold,
+          fontSize: theme.fontSizes.xs,
+          left: theme.spacing.sm,
+          position: 'absolute',
+          top: theme.spacing.sm,
         },
         goalArea: {
           alignSelf: 'center',
@@ -106,18 +138,17 @@ export function PitchShotMap({
         <View style={styles.goalArea} />
         <View style={styles.goalLine} />
         <View style={styles.penaltySpot} />
+        <Text style={styles.direction}>↑ {bc('view.goal', 'Porta')}</Text>
       </View>
 
-      {shots.map((shot) => {
-        const { x, y } = projectToPitch({
-          x: shot.playercoordinates_x ?? null,
-          y: shot.playercoordinates_y ?? null,
-          width,
-          height,
-          padding,
-        });
-        return <ShotDot key={String(shot.id)} shot={shot} cx={x} cy={y} onSelect={onSelect} />;
-      })}
+      <ShotMarkerLayer
+        width={width}
+        height={height}
+        markers={markers}
+        onSelect={onSelect}
+        resetKey={resetKey}
+        detailsVisible={detailsVisible}
+      />
     </View>
   );
 }

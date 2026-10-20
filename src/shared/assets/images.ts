@@ -4,6 +4,7 @@
 import assistIcon from '@/assets/images/assist.png';
 import awayIconBlack from '@/assets/images/away_icon_black.png';
 import awayIconWhite from '@/assets/images/away_icon_white.png';
+import ballCoordinatesGoalBackground from '@/assets/images/ball-coordinates-goal-v3.png';
 import ballPossessionIcon from '@/assets/images/ball_possession.png';
 import bodyIconBlack from '@/assets/images/body_icon_black.png';
 import bodyIconWhite from '@/assets/images/body_icon_white.png';
@@ -44,6 +45,7 @@ import yellowCardIcon from '@/assets/images/yellow-card.png';
 import compareYellowCardsIcon from '@/assets/images/yellow_cards.png';
 
 export const ASSIST_ICON = assistIcon;
+export const BALL_COORDINATES_GOAL_BACKGROUND = ballCoordinatesGoalBackground;
 export const WINALYZE_LOGO = winalyzeLogo;
 export const AUTH_REGISTRATION_BACKGROUND = authRegistrationBackground;
 export const AUTH_BACKGROUND = authBackground;

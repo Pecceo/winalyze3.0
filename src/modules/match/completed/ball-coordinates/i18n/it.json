@@ -4,13 +4,14 @@
   "loading": "Caricamento coordinate dei tiri...",
   "error": {
     "generic": "Non è stato possibile caricare i dati dei tiri.",
-    "tryAgain": "Riprova più tardi: i dati verranno presto aggiornati."
+    "tryAgain": "Si è verificato un errore nel recupero dei dati. Riprova tra qualche istante.",
+    "retry": "Riprova"
   },
   "tableMissing": {
     "title": "Dati non sincronizzati",
     "subtitle": "Le coordinate non sono ancora disponibili per questo match. Torna più tardi."
   },
-  "empty": "Nessun tiro disponibile per questa partita.",
+  "empty": "Coordinate non disponibili per questa partita.",
   "unknown": "Dato non disponibile",
   "summary": {
     "eyebrow": "Expected Goals",
@@ -71,6 +72,9 @@
   },
   "a11y": {
     "marker": "Tiro al minuto {m}, esito {o}",
+    "cluster": "{n} tiri sovrapposti. Tocca per separarli.",
+    "clusterListTitle": "{n} tiri nella stessa area",
+    "collapseCluster": "Chiudi i tiri separati",
     "modalOpened": "Dettagli tiro aperti",
     "modalClosed": "Dettagli tiro chiusi"
   }

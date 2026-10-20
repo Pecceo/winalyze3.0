@@ -11,7 +11,7 @@ Entry point pubblico: `MatchBallCoordinatesTabScreen` (barrel `./index.ts`).
 Colonne usate:
 
 - **Origine tiro:** `playercoordinates_x` (distanza dalla porta, ~0–90; 0 = linea di porta), `playercoordinates_y` (larghezza 0–100; 50 = centro).
-- **Specchio porta:** `goalmouthcoordinates_y` (larghezza; **pali reali ≈ 45.2 / 54.8**), `goalmouthcoordinates_z` (altezza; 0 = terra, **traversa ≈ 38**). `goalmouthcoordinates_x` è sempre 0 (ignorato).
+- **Specchio porta:** `goalmouthcoordinates_y` (larghezza; limiti interni **≈ 45.2 / 54.8**), `goalmouthcoordinates_z` (altezza; 0 = terra, limite interno traversa **≈ 38**). La proiezione fotografica è calibrata sull'intervallo simmetrico derivato dalle mediane reali del centro palla negli eventi `post` (44.65 / 55.35 e z 39.2), senza snapping per esito. `goalmouthcoordinates_x` è sempre 0 (ignorato).
 - **Metriche:** `xg`, `xgot` (numeric, presenti ~99.7%), `is_goal` (boolean, coincide con `shottype='goal'`).
 - **Classificazione:** `shottype` (5 valori: `goal`, `save`, `miss`, `block`, `post`), `situation` (8: `assisted`, `regular`, `corner`, `fast-break`, `set-piece`, `throw-in-set-piece`, `free-kick`, `penalty`), `bodypart` (`right-foot`, `left-foot`, `head`, `other`), `goalmouth_location` (es. `low-centre`, `high-left`).
 - **Contesto:** `time` (minuto), join `player` (display_name, jersey) e `team` (name, logo).
@@ -32,9 +32,9 @@ I range/pali/traversa sono **verificati sui dati reali** e centralizzati come co
 ## Grafica
 
 - **Sintesi:** Expected Goals casa–trasferta + barra + tiri / in porta / gol per squadra.
-- **Vista Campo:** mezzo campo verde (porta in alto); ogni tiro all'origine, **dimensione = xG**, colore = esito (gol verde · in porta blu · fuori vuoto · murato grigio · palo oro), gol con anello.
-- **Vista Porta:** cornice reale (pali/traversa + rete) con il placement via `goalmouth y/z`; i tiri larghi/alti compaiono fuori dalla cornice.
-- **Dettaglio:** tap su un tiro → esito, giocatore, minuto, **xG/xGOT**, situazione, parte del corpo, angolo porta.
+- **Vista Campo:** mezzo campo verde (porta in alto); ogni tiro all'origine, **dimensione = xG** su un diametro compatto di 8–18 dp, colore = esito (gol verde · in porta blu · fuori vuoto · murato grigio · palo oro), gol con anello.
+- **Vista Porta:** fotografia 4:3 con porta compatta e ampio spazio esterno; il placement via `goalmouth y/z` è calibrato sui pali/traversa misurati nell'asset e i tiri larghi/alti restano leggibili fuori dalla cornice.
+- **Dettaglio:** tap su un tiro → esito, giocatore, minuto, **xG/xGOT**, situazione, parte del corpo, angolo porta e mini-porta 4:3 non deformata.
 
 ## Test
 

@@ -7,7 +7,7 @@
 import { logger } from '@/core/logger/logger';
 import { getSupabaseClient, mapSupabaseError, type SupabaseClientType } from '@/core/supabase';
 
-import type { BallCoordinatesResult } from '../types';
+import type { BallCoordinatesErrorKind, BallCoordinatesResult } from '../types';
 
 import { BallCoordinateShotListSchema, type BallCoordinateShotDBRow } from './schemas';
 
@@ -41,26 +41,11 @@ function isTableMissingError(error: SupabaseError | null | undefined): boolean {
   return false;
 }
 
-async function withRetry<T>(
-  fn: () => Promise<T>,
-  options: { retries?: number; baseDelayMs?: number } = {},
-): Promise<T> {
-  const { retries = 1, baseDelayMs = 300 } = options;
-
-  let attempt = 0;
-  while (true) {
-    try {
-      return await fn();
-    } catch (err) {
-      attempt += 1;
-      const isAbortError = err instanceof Error && err.name === 'AbortError';
-      if (attempt > retries || isAbortError) {
-        throw err;
-      }
-      const delay = baseDelayMs * attempt;
-      await new Promise((resolve) => setTimeout(resolve, delay));
-    }
-  }
+function toErrorKind(error: unknown): BallCoordinatesErrorKind {
+  if (!(error instanceof Error)) return 'unknown';
+  if (error.name === 'AbortError') return 'aborted';
+  if (error.message === 'timeout') return 'timeout';
+  return 'unknown';
 }
 
 export async function getBallCoordinates(
@@ -82,39 +67,8 @@ export async function getBallCoordinates(
   const fixtureIdStr = String(fixtureId);
 
   try {
-    // 1) Probe: verifico se la tabella esiste / se ci sono righe
-    const probeQuery = sb.from(TABLE_NAME).select('id').eq('fixture_id', fixtureIdStr).limit(1);
-
-    const probe = await withRetry(
-      () =>
-        withTimeout<SupabaseResponse<Pick<BallCoordinateShotDBRow, 'id'>[]>>(
-          signal
-            ? (probeQuery.abortSignal(signal) as unknown as PromiseLike<
-                SupabaseResponse<Pick<BallCoordinateShotDBRow, 'id'>[]>
-              >)
-            : (probeQuery as unknown as PromiseLike<
-                SupabaseResponse<Pick<BallCoordinateShotDBRow, 'id'>[]>
-              >),
-        ),
-      { retries: 1, baseDelayMs: 300 },
-    );
-
-    if (probe.error) {
-      if (isTableMissingError(probe.error)) {
-        logger.info(`${SCOPE}.Fetch.TableMissing`, {
-          fixtureId: fixtureIdStr,
-        });
-        return { shots: [], tableMissing: true };
-      }
-
-      logger.error(`${SCOPE}.Fetch.Error`, {
-        fixtureId: fixtureIdStr,
-        error: probe.error.message ?? probe.error.code ?? 'unknown-probe-error',
-      });
-      return { shots: [], tableMissing: false };
-    }
-
-    // 2) Fetch reale dei dati
+    // Una sola richiesta per fixture: l'errore della query distingue una tabella
+    // assente da un backend non disponibile, mentre una risposta vuota resta valida.
     const dataQuery = sb
       .from(TABLE_NAME)
       .select(
@@ -143,24 +97,24 @@ export async function getBallCoordinates(
       .eq('fixture_id', fixtureIdStr)
       .order('time', { ascending: true });
 
-    const response = await withRetry(
-      () =>
-        withTimeout<SupabaseResponse<BallCoordinateShotDBRow[]>>(
-          signal
-            ? (dataQuery.abortSignal(signal) as unknown as PromiseLike<
-                SupabaseResponse<BallCoordinateShotDBRow[]>
-              >)
-            : (dataQuery as unknown as PromiseLike<SupabaseResponse<BallCoordinateShotDBRow[]>>),
-        ),
-      { retries: 1, baseDelayMs: 400 },
+    const response = await withTimeout<SupabaseResponse<BallCoordinateShotDBRow[]>>(
+      signal
+        ? (dataQuery.abortSignal(signal) as unknown as PromiseLike<
+            SupabaseResponse<BallCoordinateShotDBRow[]>
+          >)
+        : (dataQuery as unknown as PromiseLike<SupabaseResponse<BallCoordinateShotDBRow[]>>),
     );
 
     if (response.error) {
+      if (isTableMissingError(response.error)) {
+        logger.info(`${SCOPE}.Fetch.TableMissing`, { fixtureId: fixtureIdStr });
+        return { status: 'tableMissing', shots: [] };
+      }
       logger.error(`${SCOPE}.Fetch.Error`, {
         fixtureId: fixtureIdStr,
         error: response.error.message ?? response.error.code ?? 'unknown-fetch-error',
       });
-      return { shots: [], tableMissing: false };
+      return { status: 'error', shots: [], errorKind: 'backend' };
     }
 
     const raw = response.data ?? [];
@@ -171,12 +125,13 @@ export async function getBallCoordinates(
         fixtureId: fixtureIdStr,
         error: parsed.error.message,
       });
-      return { shots: [], tableMissing: false };
+      return { status: 'error', shots: [], errorKind: 'validation' };
     }
 
     const total = parsed.data.length;
     if (total === 0) {
       logger.info(`${SCOPE}.Fetch.Empty`, { fixtureId: fixtureIdStr });
+      return { status: 'empty', shots: [] };
     } else {
       const byTeam: Record<string, number> = {};
       const byOutcome: Record<string, number> = {};
@@ -197,7 +152,7 @@ export async function getBallCoordinates(
       });
     }
 
-    return { shots: parsed.data, tableMissing: false };
+    return { status: 'success', shots: parsed.data };
   } catch (err) {
     const isAbortError = err instanceof Error && err.name === 'AbortError';
     logger[isAbortError ? 'info' : 'error'](`${SCOPE}.Fetch.Error`, {
@@ -205,6 +160,6 @@ export async function getBallCoordinates(
       error: err instanceof Error ? err.message : String(err),
       aborted: isAbortError,
     });
-    return { shots: [], tableMissing: false };
+    return { status: 'error', shots: [], errorKind: toErrorKind(err) };
   }
 }

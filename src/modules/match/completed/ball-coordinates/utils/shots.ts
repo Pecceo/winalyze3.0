@@ -81,8 +81,8 @@ export function isHollowOutcome(outcome: ShotOutcome): boolean {
 // Raggio del pallino in funzione dell'xG: area ∝ xG → raggio ∝ sqrt(xG) (percezione lineare).
 export function resolveShotRadius(
   xg: number | null | undefined,
-  minRadius = 7,
-  maxRadius = 15,
+  minRadius = 4,
+  maxRadius = 9,
 ): number {
   const value = typeof xg === 'number' && Number.isFinite(xg) ? Math.max(0, Math.min(1, xg)) : 0;
   return Math.round(minRadius + (maxRadius - minRadius) * Math.sqrt(value));

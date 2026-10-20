@@ -1,93 +1,183 @@
 // File: src/modules/match/completed/ball-coordinates/utils/field.ts
-// Descrizione: Geometria pura per proiettare i tiri sul mezzo campo e nella cornice porta.
-// Responsabilità: Convertire le coordinate del DB (origine tiro + porta) in pixel schermo.
-// Utilizzo: Usato da PitchShotMap e GoalView per posizionare i pallini.
-//
-// Sistema coordinate DB (verificato su `ballcoordinates`):
-//  - playercoordinates_x = distanza dalla porta (0 = linea di porta), ~0..90 (i tiri stanno a 0..40)
-//  - playercoordinates_y = larghezza campo 0..100 (50 = centro)
-//  - goalmouthcoordinates_y = larghezza allo specchio: pali reali a ~45.2 / 54.8
-//  - goalmouthcoordinates_z = altezza allo specchio: 0 = terra, traversa ~38
+// Geometria pura per Campo e Porta. Le coordinate sorgente non vengono mai mutate.
+
+import type { BallCoordinateShot } from '../types';
 
 export type Point = { x: number; y: number };
+export type EdgeDirection = 'bottom' | 'left' | 'right' | 'top';
+export type ProjectedMarker = { point: Point; outside: EdgeDirection[] };
 
 export function clamp(value: number, min: number, max: number): number {
   if (Number.isNaN(value)) return min;
   return Math.min(Math.max(value, min), max);
 }
 
-// --- Mezzo campo (mappa tiri) ---------------------------------------------
+function finiteOr(value: number | null | undefined, fallback: number): number {
+  return typeof value === 'number' && Number.isFinite(value) ? value : fallback;
+}
 
-// Profondità mostrata (distanza dalla porta). Copre l'area tiro; oltre viene clampato.
+// --- Mezzo campo -----------------------------------------------------------
+
 export const PITCH_DEPTH = 58;
+export const PITCH_MIN_DEPTH = 44;
+export const PITCH_MAX_DEPTH = 68;
 const DEFAULT_DISTANCE = 16;
 const DEFAULT_WIDTH = 50;
 
 export type ProjectToPitchParams = {
-  x: number | null | undefined; // distanza dalla porta
-  y: number | null | undefined; // larghezza 0..100
+  x: number | null | undefined;
+  y: number | null | undefined;
   width: number;
   height: number;
   padding?: number;
+  depth?: number;
 };
 
-// Porta in ALTO: x (distanza) → verticale (0 = alto), y (larghezza) → orizzontale.
-export function projectToPitch({ x, y, width, height, padding = 0 }: ProjectToPitchParams): Point {
-  const usableWidth = Math.max(width - padding * 2, 0);
-  const usableHeight = Math.max(height - padding * 2, 0);
-  const safeX = typeof x === 'number' && Number.isFinite(x) ? x : DEFAULT_DISTANCE;
-  const safeY = typeof y === 'number' && Number.isFinite(y) ? y : DEFAULT_WIDTH;
-  const screenY = padding + (clamp(safeX, 0, PITCH_DEPTH) / PITCH_DEPTH) * usableHeight;
-  const screenX = padding + (clamp(safeY, 0, 100) / 100) * usableWidth;
-  return { x: screenX, y: screenY };
+export function getPitchViewportDepth(shots: BallCoordinateShot[]): number {
+  const farthest = shots.reduce((max, shot) => {
+    const distance = finiteOr(shot.playercoordinates_x, 0);
+    return Math.max(max, distance);
+  }, 0);
+  return clamp(Math.ceil(farthest * 1.08), PITCH_MIN_DEPTH, PITCH_MAX_DEPTH);
 }
 
-// --- Cornice porta (vista placement) --------------------------------------
+// Porta sempre in alto: la distanza cresce verso il basso. La larghezza del
+// campo è già nella prospettiva del tiratore e non deve essere ribaltata.
+export function projectToPitch({
+  x,
+  y,
+  width,
+  height,
+  padding = 0,
+  depth = PITCH_DEPTH,
+}: ProjectToPitchParams): Point {
+  const usableWidth = Math.max(width - padding * 2, 0);
+  const usableHeight = Math.max(height - padding * 2, 0);
+  const safeX = finiteOr(x, DEFAULT_DISTANCE);
+  const safeY = finiteOr(y, DEFAULT_WIDTH);
+  return {
+    x: padding + (clamp(safeY, 0, 100) / 100) * usableWidth,
+    y: padding + (clamp(safeX, 0, depth) / depth) * usableHeight,
+  };
+}
+
+export function projectToPitchMarker(params: ProjectToPitchParams): ProjectedMarker {
+  const depth = params.depth ?? PITCH_DEPTH;
+  const safeX = finiteOr(params.x, DEFAULT_DISTANCE);
+  const safeY = finiteOr(params.y, DEFAULT_WIDTH);
+  const outside: EdgeDirection[] = [];
+  if (safeY < 0) outside.push('left');
+  if (safeY > 100) outside.push('right');
+  if (safeX < 0) outside.push('top');
+  if (safeX > depth) outside.push('bottom');
+  return { point: projectToPitch({ ...params, depth }), outside };
+}
+
+// --- Porta -----------------------------------------------------------------
 
 export const GOAL_POST_LEFT = 45.2;
 export const GOAL_POST_RIGHT = 54.8;
 export const GOAL_CROSSBAR_Z = 38;
 
-const GOAL_WIDTH = GOAL_POST_RIGHT - GOAL_POST_LEFT;
-// Finestra di visualizzazione: un margine (≈ larghezza porta) attorno ai pali/traversa
-// così i tiri larghi/alti compaiono appena FUORI dalla cornice.
-const DISPLAY_Y_MIN = GOAL_POST_LEFT - GOAL_WIDTH;
-const DISPLAY_Y_MAX = GOAL_POST_RIGHT + GOAL_WIDTH;
-const DISPLAY_Z_MAX = GOAL_CROSSBAR_Z * 1.55;
+// Median contact coordinates observed on real `shottype = post` events.
+// They describe the centre of the ball at impact, which sits just outside the
+// inner goal boundary above. Projection uses these values so post markers land
+// on the photographed woodwork without outcome-specific snapping.
+export const GOAL_POST_CONTACT_LEFT = 44.65;
+export const GOAL_POST_CONTACT_RIGHT = 55.35;
+export const GOAL_CROSSBAR_CONTACT_Z = 39.2;
+export const GOAL_BACKGROUND_ASPECT_RATIO = 4 / 3;
 
-// Rettangolo della cornice (pali+traversa) come frazioni 0..1 della finestra, per disegnarla.
-export const GOAL_FRAME = {
-  left: (GOAL_POST_LEFT - DISPLAY_Y_MIN) / (DISPLAY_Y_MAX - DISPLAY_Y_MIN),
-  right: (GOAL_POST_RIGHT - DISPLAY_Y_MIN) / (DISPLAY_Y_MAX - DISPLAY_Y_MIN),
-  top: 1 - GOAL_CROSSBAR_Z / DISPLAY_Z_MAX,
+// Pixel-calibrated against ball-coordinates-goal-v3.png (1448x1086). Bright
+// neutral-pixel centroids place the posts at x=372.34/1073.75, the crossbar
+// at y=471.00 and the ground line at y=748.48. The photograph already contains
+// the exterior pitch/stadium space, so it can fill a 4:3 canvas without gutters.
+export const GOAL_VISUAL_FRAME = {
+  bottom: 0.689208,
+  left: 0.257141,
+  right: 0.74154,
+  top: 0.433702,
 } as const;
 
+// SofaScore salva goalmouthcoordinates_y con l'asse opposto alla vista del
+// tiratore: raw.draw.goal.x = 100 - goalmouthcoordinates_y.
+export function goalMouthToShooterX(gy: number): number {
+  return 100 - gy;
+}
+
 export type ProjectToGoalParams = {
-  gy: number | null | undefined; // goalmouth y (larghezza)
-  gz: number | null | undefined; // goalmouth z (altezza)
+  gy: number | null | undefined;
+  gz: number | null | undefined;
   width: number;
   height: number;
   padding?: number;
+  edgeInset?: number;
 };
 
-// Un tiro dentro [pali]×[0..traversa] cade dentro la cornice; largo/alto cade fuori.
 export function projectToGoal({ gy, gz, width, height, padding = 0 }: ProjectToGoalParams): Point {
   const usableWidth = Math.max(width - padding * 2, 0);
   const usableHeight = Math.max(height - padding * 2, 0);
-  const safeY =
-    typeof gy === 'number' && Number.isFinite(gy) ? gy : (GOAL_POST_LEFT + GOAL_POST_RIGHT) / 2;
-  const safeZ = typeof gz === 'number' && Number.isFinite(gz) ? gz : 10;
-  const fx =
-    (clamp(safeY, DISPLAY_Y_MIN, DISPLAY_Y_MAX) - DISPLAY_Y_MIN) / (DISPLAY_Y_MAX - DISPLAY_Y_MIN);
-  const fz = clamp(safeZ, 0, DISPLAY_Z_MAX) / DISPLAY_Z_MAX;
-  const screenX = padding + fx * usableWidth;
-  const screenY = padding + (1 - fz) * usableHeight; // z=0 → terra (in basso)
-  return { x: screenX, y: screenY };
+  const rawY = finiteOr(gy, 50);
+  const shooterX = goalMouthToShooterX(rawY);
+  const safeZ = finiteOr(gz, 10);
+  const frameLeft = padding + GOAL_VISUAL_FRAME.left * usableWidth;
+  const frameRight = padding + GOAL_VISUAL_FRAME.right * usableWidth;
+  const frameTop = padding + GOAL_VISUAL_FRAME.top * usableHeight;
+  const frameBottom = padding + GOAL_VISUAL_FRAME.bottom * usableHeight;
+  const rawX =
+    frameLeft +
+    ((shooterX - GOAL_POST_CONTACT_LEFT) / (GOAL_POST_CONTACT_RIGHT - GOAL_POST_CONTACT_LEFT)) *
+      (frameRight - frameLeft);
+  const rawPointY = frameBottom - (safeZ / GOAL_CROSSBAR_CONTACT_Z) * (frameBottom - frameTop);
+  return {
+    x: clamp(rawX, padding, padding + usableWidth),
+    y: clamp(rawPointY, padding, padding + usableHeight),
+  };
 }
 
-// True se il tiro è nello specchio (dentro i pali e sotto la traversa).
+export function projectToGoalMarker(params: ProjectToGoalParams): ProjectedMarker {
+  const shooterX = goalMouthToShooterX(finiteOr(params.gy, 50));
+  const z = finiteOr(params.gz, 10);
+  const usableWidth = Math.max(params.width - (params.padding ?? 0) * 2, 0);
+  const usableHeight = Math.max(params.height - (params.padding ?? 0) * 2, 0);
+  const frameWidth = GOAL_VISUAL_FRAME.right - GOAL_VISUAL_FRAME.left;
+  const frameHeight = GOAL_VISUAL_FRAME.bottom - GOAL_VISUAL_FRAME.top;
+  const relativeX =
+    GOAL_VISUAL_FRAME.left +
+    ((shooterX - GOAL_POST_CONTACT_LEFT) / (GOAL_POST_CONTACT_RIGHT - GOAL_POST_CONTACT_LEFT)) *
+      frameWidth;
+  const relativeY = GOAL_VISUAL_FRAME.bottom - (z / GOAL_CROSSBAR_CONTACT_Z) * frameHeight;
+  const outside: EdgeDirection[] = [];
+  if (relativeX < 0 || usableWidth === 0) outside.push('left');
+  if (relativeX > 1) outside.push('right');
+  if (relativeY < 0 || usableHeight === 0) outside.push('top');
+  if (relativeY > 1) outside.push('bottom');
+  const projected = projectToGoal(params);
+  const edgeInset = clamp(
+    params.edgeInset ?? params.padding ?? 0,
+    params.padding ?? 0,
+    Math.max(0, Math.min(params.width, params.height) / 2),
+  );
+  return {
+    point: {
+      x: outside.includes('left')
+        ? edgeInset
+        : outside.includes('right')
+          ? params.width - edgeInset
+          : projected.x,
+      y: outside.includes('top')
+        ? edgeInset
+        : outside.includes('bottom')
+          ? params.height - edgeInset
+          : projected.y,
+    },
+    outside,
+  };
+}
+
 export function isOnFrame(gy: number | null | undefined, gz: number | null | undefined): boolean {
   if (typeof gy !== 'number' || !Number.isFinite(gy)) return false;
   if (typeof gz !== 'number' || !Number.isFinite(gz)) return false;
-  return gy >= GOAL_POST_LEFT && gy <= GOAL_POST_RIGHT && gz <= GOAL_CROSSBAR_Z;
+  const shooterX = goalMouthToShooterX(gy);
+  return shooterX >= GOAL_POST_LEFT && shooterX <= GOAL_POST_RIGHT && gz <= GOAL_CROSSBAR_Z;
 }

@@ -1,5 +1,5 @@
 import { ThemeProvider } from '@shopify/restyle';
-import { render } from '@testing-library/react-native';
+import { fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
 
 import { baseTheme } from '@/core/theme/theme';
@@ -46,12 +46,14 @@ describe('MatchBallCoordinatesTabScreen (smoke)', () => {
 
   it('mostra Loading, Error, TableMissing ed Empty in base allo stato del hook', () => {
     mockFlags.mockReturnValue(true);
+    const refetch = jest.fn();
 
     mockHook.mockReturnValueOnce({
       isLoading: true,
       isError: false,
       isEmpty: false,
       tableMissing: false,
+      refetch,
     });
     const { getByText, rerender } = renderWithTheme(
       <MatchBallCoordinatesTabScreen {...baseProps} />,
@@ -63,9 +65,12 @@ describe('MatchBallCoordinatesTabScreen (smoke)', () => {
       isError: true,
       isEmpty: false,
       tableMissing: false,
+      refetch,
     });
     rerender(wrap(<MatchBallCoordinatesTabScreen {...baseProps} />));
     expect(getByText(bc('error.generic'))).toBeTruthy();
+    fireEvent.press(getByText(bc('error.retry', 'Riprova')));
+    expect(refetch).toHaveBeenCalledTimes(1);
 
     mockHook.mockReturnValueOnce({
       isLoading: false,

@@ -36,12 +36,12 @@ describe('utils/shots', () => {
   });
 
   test('resolveShotRadius scala con xG (0→min, 1→max)', () => {
-    expect(resolveShotRadius(0)).toBe(7);
-    expect(resolveShotRadius(1)).toBe(15);
-    expect(resolveShotRadius(null)).toBe(7);
+    expect(resolveShotRadius(0)).toBe(4);
+    expect(resolveShotRadius(1)).toBe(9);
+    expect(resolveShotRadius(null)).toBe(4);
     const mid = resolveShotRadius(0.25);
-    expect(mid).toBeGreaterThan(7);
-    expect(mid).toBeLessThan(15);
+    expect(mid).toBeGreaterThan(4);
+    expect(mid).toBeLessThan(9);
   });
 
   test('computeTeamShotSummary aggrega tiri, in porta, gol, xG e xGOT', () => {

@@ -73,12 +73,12 @@ describe('useBallCoordinates', () => {
 
   it('carica, filtra per squadra (default home), ordina per tempo e calcola le sintesi', async () => {
     (getBallCoordinates as jest.Mock).mockResolvedValue({
+      status: 'success',
       shots: [
         { id: 3, team_id: '200', time: 75, shottype: 'save', xg: 0.3 },
         { id: 1, team_id: '100', time: 45, shottype: 'goal', is_goal: true, xg: 0.5 },
         { id: 2, team_id: '100', time: 12, shottype: 'miss', xg: 0.1 },
       ],
-      tableMissing: false,
     });
 
     const { getByTestId } = withClient(
@@ -112,14 +112,14 @@ describe('useBallCoordinates', () => {
   });
 
   it('gestisce tableMissing e stato empty; non refetcha al cambio filtro', async () => {
-    (getBallCoordinates as jest.Mock).mockResolvedValue({ shots: [], tableMissing: true });
+    (getBallCoordinates as jest.Mock).mockResolvedValue({ status: 'tableMissing', shots: [] });
     const first = withClient(<HookConsumer fixtureId={333} homeTeamId={1} awayTeamId={2} />);
     await waitFor(() => expect(first.getByTestId('loading').props.children).toBe('0'));
     expect(first.getByTestId('tableMissing').props.children).toBe('1');
     expect(first.getByTestId('isEmpty').props.children).toBe('0');
     first.unmount();
 
-    (getBallCoordinates as jest.Mock).mockResolvedValueOnce({ shots: [], tableMissing: false });
+    (getBallCoordinates as jest.Mock).mockResolvedValueOnce({ status: 'empty', shots: [] });
     const second = withClient(<HookConsumer fixtureId={334} homeTeamId={1} awayTeamId={2} />);
     await waitFor(() => expect(second.getByTestId('loading').props.children).toBe('0'));
     expect(second.getByTestId('isEmpty').props.children).toBe('1');
@@ -133,5 +133,28 @@ describe('useBallCoordinates', () => {
     await waitFor(() => expect(getByTestId('loading').props.children).toBe('0'));
     expect(getBallCoordinates).not.toHaveBeenCalled();
     expect(getByTestId('ids').props.children).toBe('[]');
+  });
+
+  it('resetta filtro e vista al cambio fixture', async () => {
+    (getBallCoordinates as jest.Mock).mockResolvedValue({ status: 'empty', shots: [] });
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const wrapClient = (ui: React.ReactElement) => (
+      <QueryClientProvider client={client}>{ui}</QueryClientProvider>
+    );
+    const screen = render(
+      wrapClient(<HookConsumer fixtureId={1} homeTeamId={10} awayTeamId={20} />),
+    );
+    await waitFor(() => expect(screen.getByTestId('loading').props.children).toBe('0'));
+    fireEvent.press(screen.getByTestId('setFilterAway'));
+    fireEvent.press(screen.getByTestId('setViewGoal'));
+    expect(screen.getByTestId('filter').props.children).toBe('away');
+    expect(screen.getByTestId('view').props.children).toBe('goal');
+
+    await act(async () => {
+      screen.rerender(wrapClient(<HookConsumer fixtureId={2} homeTeamId={10} awayTeamId={20} />));
+    });
+    await waitFor(() => expect(screen.getByTestId('filter').props.children).toBe('home'));
+    expect(screen.getByTestId('view').props.children).toBe('pitch');
+    await waitFor(() => expect(screen.getByTestId('loading').props.children).toBe('0'));
   });
 });

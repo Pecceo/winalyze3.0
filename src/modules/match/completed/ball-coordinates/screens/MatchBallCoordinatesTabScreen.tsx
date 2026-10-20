@@ -22,6 +22,7 @@ import { useBallCoordinates } from '../hooks/useBallCoordinates';
 import { useShotDetails } from '../hooks/useShotDetails';
 import { bc, registerBallCoordinatesI18n } from '../i18n/register';
 import type { MatchBallCoordinatesTabProps } from '../types';
+import { GOAL_BACKGROUND_ASPECT_RATIO } from '../utils/field';
 
 const EMPTY_SUMMARY = { shots: 0, onTarget: 0, goals: 0, xg: 0, xgot: 0 } as const;
 const NOOP = () => undefined;
@@ -32,6 +33,7 @@ function normalizeBallCoordinates(value: ReturnType<typeof useBallCoordinates>) 
     isEmpty: Boolean(value?.isEmpty),
     isError: Boolean(value?.isError),
     isLoading: Boolean(value?.isLoading),
+    refetch: value?.refetch ?? NOOP,
     setFilter: value?.setFilter ?? NOOP,
     setView: value?.setView ?? NOOP,
     shots: Array.isArray(value?.shots) ? value.shots : [],
@@ -54,7 +56,7 @@ export function MatchBallCoordinatesTabScreen({
   const containerPadding = theme.spacing.lg;
   const fieldWidth = Math.max(260, Math.min(420, windowWidth - containerPadding * 2));
   const pitchHeight = Math.round(fieldWidth * 1.15);
-  const goalHeight = Math.round(fieldWidth * 0.62);
+  const goalHeight = Math.round(fieldWidth / GOAL_BACKGROUND_ASPECT_RATIO);
 
   const styles = useMemo(
     () =>
@@ -89,8 +91,18 @@ export function MatchBallCoordinatesTabScreen({
 
   const details = useShotDetails(fixtureId);
 
-  const { filter, isEmpty, isError, isLoading, setFilter, setView, shots, tableMissing, view } =
-    ballCoordinates;
+  const {
+    filter,
+    isEmpty,
+    isError,
+    isLoading,
+    refetch,
+    setFilter,
+    setView,
+    shots,
+    tableMissing,
+    view,
+  } = ballCoordinates;
   const isEmptyState = tableMissing || isEmpty;
 
   const homeName = homeTeam.name?.trim() || bc('filters.home', 'Casa');
@@ -123,6 +135,9 @@ export function MatchBallCoordinatesTabScreen({
           <AppErrorState
             title={bc('error.generic')}
             subtitle={bc('error.tryAgain', '')}
+            onRetry={() => void refetch()}
+            retryLabel={bc('error.retry', 'Riprova')}
+            retryTestID="match.coordinates.error.retry"
             testID="match.coordinates.error.state"
           />
         </View>
@@ -165,6 +180,8 @@ export function MatchBallCoordinatesTabScreen({
               height={pitchHeight}
               shots={shots}
               onSelect={details.open}
+              resetKey={`${filter}:${view}`}
+              detailsVisible={details.visible}
             />
           ) : (
             <GoalView
@@ -172,6 +189,8 @@ export function MatchBallCoordinatesTabScreen({
               height={goalHeight}
               shots={shots}
               onSelect={details.open}
+              resetKey={`${filter}:${view}`}
+              detailsVisible={details.visible}
             />
           )}
         </View>

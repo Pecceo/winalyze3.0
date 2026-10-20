@@ -16,7 +16,7 @@ export function ShotSummaryBand({ home, away }: { home: Side; away: Side }) {
   const theme = useAppTheme();
   const homeFlex = Math.max(0.03, home.summary.xg);
   const awayFlex = Math.max(0.03, away.summary.xg);
-  const neutral = withAlpha(theme.colors.textPrimary, 0.14);
+  const awayColor = withAlpha(theme.colors.info, 0.86);
 
   const styles = useMemo(
     () =>
@@ -29,7 +29,7 @@ export function ShotSummaryBand({ home, away }: { home: Side; away: Side }) {
           marginBottom: theme.spacing.md,
         },
         card: {
-          backgroundColor: theme.colors.surface,
+          backgroundColor: theme.colors.transparent,
           borderColor: theme.colors.border,
           borderRadius: theme.borderRadii.lg,
           borderWidth: 1,
@@ -72,7 +72,7 @@ export function ShotSummaryBand({ home, away }: { home: Side; away: Side }) {
     `${s.shots} ${bc('summary.shots', 'tiri')} · ${s.onTarget} ${bc('summary.onTarget', 'in porta')} · ${s.goals} ${bc('summary.goals', 'gol')}`;
 
   return (
-    <View style={styles.card}>
+    <View style={styles.card} testID="shot-summary-band">
       <Text style={styles.eyebrow}>{bc('summary.eyebrow', 'Expected Goals')}</Text>
       <View style={styles.xgRow}>
         <Text style={[styles.xgValue, { color: theme.colors.success }]}>
@@ -85,7 +85,7 @@ export function ShotSummaryBand({ home, away }: { home: Side; away: Side }) {
       </View>
       <View style={styles.bar}>
         <View style={[styles.seg, { flex: homeFlex, backgroundColor: theme.colors.success }]} />
-        <View style={[styles.seg, { flex: awayFlex, backgroundColor: neutral }]} />
+        <View style={[styles.seg, { flex: awayFlex, backgroundColor: awayColor }]} />
       </View>
       <View style={styles.teamsRow}>
         <View style={styles.teamCol}>

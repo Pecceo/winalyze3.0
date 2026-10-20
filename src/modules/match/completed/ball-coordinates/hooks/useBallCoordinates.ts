@@ -38,6 +38,11 @@ export function useBallCoordinates({
   const [filter, setFilterState] = useState<TeamFilter>(initialFilter);
   const [view, setViewState] = useState<ShotView>('pitch');
 
+  useEffect(() => {
+    setFilterState(initialFilter);
+    setViewState('pitch');
+  }, [fixtureId, initialFilter]);
+
   const hasValue = (value: string | number | null | undefined) => {
     if (value === null || value === undefined) return false;
     if (typeof value === 'string') return value.trim().length > 0;
@@ -70,10 +75,11 @@ export function useBallCoordinates({
     });
   }, [queryError, queryEnabled, fixtureId]);
 
+  const status = data?.status;
   const isLoading = queryEnabled ? queryLoading : false;
-  const isError = queryEnabled ? queryError : false;
-  const tableMissing = Boolean(data?.tableMissing);
-  const shotsAll = useMemo(() => data?.shots ?? [], [data?.shots]);
+  const isError = queryEnabled ? queryError || status === 'error' : false;
+  const tableMissing = status === 'tableMissing';
+  const shotsAll = useMemo(() => (data?.status === 'success' ? data.shots : []), [data]);
 
   const { homeShots, awayShots, summaryHome, summaryAway } = useMemo(() => {
     const home = shotsAll.filter((shot) => String(shot.team_id ?? '') === String(homeTeamId));
@@ -88,8 +94,7 @@ export function useBallCoordinates({
 
   const shots = filter === 'home' ? homeShots : awayShots;
   const count = shots.length;
-  const totalCount = homeShots.length + awayShots.length;
-  const isEmpty = queryEnabled && !isLoading && !isError && !tableMissing && totalCount === 0;
+  const isEmpty = queryEnabled && !isLoading && status === 'empty';
 
   const setFilter = useCallback(
     (next: TeamFilter) => {
@@ -126,6 +131,7 @@ export function useBallCoordinates({
     isLoading,
     isError,
     isEmpty,
+    errorKind: data?.status === 'error' ? data.errorKind : null,
     refetch,
   } as const;
 }

@@ -10,7 +10,6 @@ import { Image } from '@/shared/components/SafeImage';
 
 import { bc } from '../i18n/register';
 import type { TeamFilter } from '../types';
-import { withAlpha } from '../utils/shots';
 
 type Props = {
   filter: TeamFilter;
@@ -46,7 +45,7 @@ export function TeamFilterChips({
           paddingVertical: theme.spacing.sm,
         },
         chipActive: {
-          backgroundColor: withAlpha(theme.colors.accent, 0.14),
+          backgroundColor: theme.colors.accent,
           borderColor: theme.colors.accent,
         },
         logo: { height: 22, width: 22 },
@@ -56,7 +55,7 @@ export function TeamFilterChips({
           fontSize: theme.fontSizes.sm,
           minWidth: 0,
         },
-        nameActive: { color: theme.colors.textPrimary },
+        nameActive: { color: theme.colors.accentContrast },
         row: { flexDirection: 'row', gap: theme.spacing.sm },
       }) as const,
     [theme],

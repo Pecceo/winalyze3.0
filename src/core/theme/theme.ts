@@ -3,7 +3,8 @@
 
 import { createTheme } from '@shopify/restyle';
 
-export type ThemeMode = 'dark' | 'light';
+export type ResolvedThemeMode = 'dark' | 'light';
+export type ThemeMode = 'system' | ResolvedThemeMode;
 
 const BASE_WIDTH = 390;
 const TABLET_BREAKPOINT = 768;
@@ -94,7 +95,7 @@ const lightPalette = {
   tierGold: '#D6A84A',
 };
 
-export const buildAppTheme = (mode: ThemeMode, width: number) => {
+export const buildAppTheme = (mode: ResolvedThemeMode, width: number) => {
   const palette = mode === 'dark' ? darkPalette : lightPalette;
   const scale = buildScale(width);
 
@@ -256,4 +257,4 @@ const defaultTheme = buildAppTheme('dark', BASE_WIDTH);
 export type AppTheme = typeof defaultTheme;
 
 export const baseTheme = defaultTheme;
-export const DEFAULT_THEME_MODE: ThemeMode = 'dark';
+export const DEFAULT_THEME_MODE: ThemeMode = 'system';

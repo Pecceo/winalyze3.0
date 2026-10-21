@@ -1,4 +1,5 @@
 {
+  "title": "Account",
   "logout": {
     "label": "Log out",
     "confirmTitle": "Confirm logout?",
@@ -10,10 +11,14 @@
   "back": "Go Back",
   "home": "Home",
   "preferences": {
+    "title": "Preferences",
+    "scopeNote": "The theme stays on this device. Language is synchronized with your profile.",
     "save": "Save changes",
     "saved": "Preferences saved"
   },
   "email": {
+    "heading": "Update your email address",
+    "description": "We will send a confirmation to the new address. Until verification, the current email remains linked to the account.",
     "changeTitle": "Change Email",
     "changeCta": "Change Email",
     "newPlaceholder": "New email",
@@ -21,6 +26,10 @@
     "verifyMessage": "We sent a confirmation to your new email. Until you confirm it, your account will stay linked to the current address."
   },
   "password": {
+    "heading": "Choose a new password",
+    "description": "Use at least 8 characters, one uppercase letter, one lowercase letter and one number.",
+    "show": "Show password",
+    "hide": "Hide password",
     "changeTitle": "Change Password",
     "changeCta": "Change Password",
     "newPlaceholder": "New password",
@@ -29,13 +38,6 @@
     "mismatchMessage": "Passwords do not match",
     "changedTitle": "Password updated",
     "changedMessage": "Your password has been updated."
-  },
-  "backupCodes": {
-    "title": "Backup codes",
-    "caption": "Use a code if you can't access 2FA.",
-    "regenerateCta": "Regenerate codes",
-    "regeneratedTitle": "New codes generated",
-    "regeneratedMessage": "Save them in a safe place."
   },
   "menu": {
     "profile": {
@@ -50,30 +52,50 @@
       "title": "Change Email",
       "subtitle": "Update your email address"
     },
-    "backupCodes": {
-      "title": "Backup Codes",
-      "subtitle": "Generate and save emergency codes"
+    "deleteAccount": {
+      "title": "Delete account",
+      "subtitle": "Start the deletion request"
     }
+  },
+  "deleteAccount": {
+    "title": "Delete account",
+    "body": "This operation requests deletion of your WinAlyze account. If the service cannot complete it, you will see an error and can retry or use the support channel.",
+    "confirmation": {
+      "label": "Type ELIMINA to confirm",
+      "placeholder": "ELIMINA",
+      "error": "Type ELIMINA to confirm permanent deletion."
+    },
+    "submit": "Delete permanently",
+    "publicPage": {
+      "hint": "If you can no longer access the app, you can also use the public support page.",
+      "cta": "Open public page",
+      "error": "The public page cannot be opened right now."
+    },
+    "invalidResponseError": "The service did not correctly confirm account deletion. Please try again later.",
+    "cleanupError": "The account was deleted, but local cleanup did not complete. Close and reopen the app before signing in again."
   },
   "profile": {
     "title": "Profile",
+    "username": "Username",
+    "usernameHint": "3–20 characters: letters and numbers only.",
+    "email": "Email",
+    "country": "Nationality",
+    "countryPlaceholder": "Select nationality",
+    "save": "Save changes",
+    "saved": "Profile updated",
+    "confirm": "Confirm",
     "birthDate": {
       "title": "Date of birth",
       "placeholder": "DD-MM-YYYY",
       "missing": "Not set",
-      "invalid": "Invalid date",
-      "cta": "Save date",
-      "saved": "Birth date updated"
-    },
-    "badge": {
-      "minor": "Limited access",
-      "adult": "18+"
+      "correctionUnavailable": "Birth date correction will be available later."
     }
   },
   "sections": {
     "preferences": "Preferences",
     "security": "Security",
-    "legal": "Legal"
+    "legal": "Legal",
+    "danger": "Danger zone"
   },
   "language": {
     "title": "Language",
@@ -96,8 +118,11 @@
   },
   "legal": {
     "terms": "Terms of Service",
+    "termsSubtitle": "Terms of use",
     "privacy": "Privacy Policy",
-    "responsible": "Responsible Gaming"
+    "privacySubtitle": "Data and consent",
+    "responsible": "Responsible Gaming",
+    "responsibleSubtitle": "Protection and limits"
   },
   "user": {
     "unknownName": "User",
@@ -119,8 +144,23 @@
     "title": "An error occurred",
     "subtitle": "Something went wrong. Please try again later.",
     "network": "Connection problem. Check your network and try again.",
+    "invalidEmail": "Enter a valid email address.",
+    "invalidPassword": "Use at least 8 characters, one uppercase letter, one lowercase letter and one number.",
+    "samePassword": "The new password must be different from the current one.",
+    "emailUnchanged": "Enter an email address different from the current one.",
+    "emailDelivery": "We could not send the confirmation email. Wait a moment and try again.",
     "session": "Session expired or invalid. Please sign in again.",
+    "usernameTaken": "This username is already in use.",
+    "countryInvalid": "The selected nationality is not valid.",
+    "profileNotUpdated": "The server did not confirm the profile update. Please try again.",
     "rateLimit": "Too many requests. Please wait a moment and try again."
+  },
+  "theme": {
+    "title": "Theme",
+    "subtitle": "Choose System, Light or Dark",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark"
   },
   "retry": "Retry"
 }

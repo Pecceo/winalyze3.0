@@ -2,20 +2,12 @@
 // Descrizione: Lista menu azioni account.
 
 import * as Haptics from 'expo-haptics';
-import {
-  ChevronRight,
-  KeyRound,
-  Mail,
-  Shield,
-  Trash2,
-  User as UserIcon,
-} from 'lucide-react-native';
+import { ChevronRight, KeyRound, Mail, Trash2, User as UserIcon } from 'lucide-react-native';
 import React, { useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import type { TextStyle, ViewStyle } from 'react-native';
 import { Surface } from 'react-native-paper';
 
-import { getFlag } from '@/core/flags';
 import { Text, useAppTheme } from '@/core/theme';
 
 import { COPY } from '../constants';
@@ -23,7 +15,6 @@ import type { AccountMenuItem } from '../types';
 import { withAlpha } from '../utils/color';
 
 const ACCOUNT_MENU_TEST_IDS: Partial<Record<AccountMenuItem['id'], string>> = {
-  'backup-codes': 'account.menu.backup-codes',
   'change-email': 'account.menu.change-email',
   'change-password': 'account.menu.change-password',
   'delete-account': 'account.menu.delete-account',
@@ -148,7 +139,6 @@ export function AccountMenu({ items }: { items: AccountMenuItem[] }): React.JSX.
 export function useAccountMenuItems(params: {
   onPassword: () => void;
   onEmail: () => void;
-  onBackup: () => void;
   onDelete: () => void;
 }) {
   const items: AccountMenuItem[] = [
@@ -164,16 +154,6 @@ export function useAccountMenuItems(params: {
       subtitle: COPY.menuChangeEmailSubtitle,
       onPress: params.onEmail,
     },
-    ...(getFlag<boolean>('feature:account_backup_codes:enabled', false)
-      ? [
-          {
-            id: 'backup-codes',
-            title: COPY.menuBackupCodesTitle,
-            subtitle: COPY.menuBackupCodesSubtitle,
-            onPress: params.onBackup,
-          } as AccountMenuItem,
-        ]
-      : []),
     {
       id: 'delete-account',
       title: COPY.menuDeleteAccountTitle,
@@ -202,8 +182,6 @@ function RowIcon({
       return <KeyRound size={size} color={color} style={style} />;
     case 'change-email':
       return <Mail size={size} color={color} style={style} />;
-    case 'backup-codes':
-      return <Shield size={size} color={color} style={style} />;
     case 'delete-account':
       return <Trash2 size={size} color={color} style={style} />;
     default:

@@ -134,15 +134,6 @@ jest.mock('../components/LegalLinksCard', () => ({
     return ReactModule.createElement(ReactNative.Text, null, 'Legal links');
   },
 }));
-jest.mock('../components/ChangeEmailModal', () => ({
-  ChangeEmailModal: () => null,
-}));
-jest.mock('../components/ChangePasswordModal', () => ({
-  ChangePasswordModal: () => null,
-}));
-jest.mock('../components/BackupCodesModal', () => ({
-  BackupCodesModal: () => null,
-}));
 jest.mock('../components/DeleteAccountModal', () => ({
   DeleteAccountModal: () => null,
 }));

@@ -1,7 +1,8 @@
-import { useRouter } from 'expo-router';
+import { useRouter, type Href } from 'expo-router';
 import { ArrowLeft, ExternalLink } from 'lucide-react-native';
 import React, { useMemo } from 'react';
 import { Linking, Pressable, ScrollView, TouchableOpacity, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Text, useAppTheme } from '@/core/theme';
 
@@ -11,10 +12,12 @@ import { AUTH_LEGAL_CONTENT } from '../constants/legalContent';
 
 type AuthLegalDocumentScreenProps = {
   documentKey: AuthLegalDocumentKey;
+  fallbackHref: Href;
 };
 
 export function AuthLegalDocumentScreen({
   documentKey,
+  fallbackHref,
 }: AuthLegalDocumentScreenProps): React.JSX.Element {
   const theme = useAppTheme();
   const router = useRouter();
@@ -93,7 +96,7 @@ export function AuthLegalDocumentScreen({
         scroll: {
           flexGrow: 1,
           padding: theme.spacing.xl,
-          paddingBottom: theme.spacing['3xl'],
+          paddingBottom: theme.spacing['4xl'] + theme.spacing.xl * 4,
         },
         section: {
           borderTopColor: theme.colors.border,
@@ -135,10 +138,14 @@ export function AuthLegalDocumentScreen({
     ));
 
   return (
-    <View style={styles.container} testID={`screen.auth.legal.${documentKey}`}>
+    <SafeAreaView
+      edges={['top']}
+      style={styles.container}
+      testID={`screen.auth.legal.${documentKey}`}
+    >
       <ScrollView contentContainerStyle={styles.scroll}>
         <TouchableOpacity
-          onPress={() => router.back()}
+          onPress={() => (router.canGoBack?.() ? router.back() : router.replace(fallbackHref))}
           accessibilityRole="button"
           accessibilityLabel={COPY.legalBack}
           testID="auth.legal.back"
@@ -216,6 +223,6 @@ export function AuthLegalDocumentScreen({
           ))}
         </View>
       </ScrollView>
-    </View>
+    </SafeAreaView>
   );
 }

@@ -10,8 +10,9 @@ import { buildAppTheme } from './theme';
 
 function AppThemeInner({ children }: { children: React.ReactNode }) {
   const { width } = useWindowDimensions();
-  const { mode } = useThemeMode();
-  const theme = useMemo(() => buildAppTheme(mode, width), [mode, width]);
+  const { isReady, resolvedMode } = useThemeMode();
+  const theme = useMemo(() => buildAppTheme(resolvedMode, width), [resolvedMode, width]);
+  if (!isReady) return null;
   return <ThemeProvider theme={theme}>{children}</ThemeProvider>;
 }
 

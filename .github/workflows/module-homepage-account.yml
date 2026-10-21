@@ -4,10 +4,19 @@ on:
   pull_request:
     paths:
       - 'src/modules/homepage/account/**'
+      - 'src/modules/auth/components/AuthLegalDocumentScreen.tsx'
+      - 'src/modules/auth/components/BirthDatePickerDialog.tsx'
+      - 'src/core/auth/**'
+      - 'src/core/i18n/**'
+      - 'src/core/theme/**'
+      - 'src/app-lib/root-layout/AppShell.tsx'
       - 'tsconfig.module-homepage-account.json'
       - '.eslintrc.cjs'
       - 'package.json'
-      - 'app/homepage/account/**'
+      - 'app/homepage/(tabs)/account/**'
+      - 'app/auth/legal/**'
+      - 'app/legal/**'
+      - 'scripts/module-runner.js'
 
 jobs:
   lint_type_test:
@@ -22,6 +31,6 @@ jobs:
       - name: Typecheck (module)
         run: npx tsc -p tsconfig.module-homepage-account.json --noEmit
       - name: Lint (module)
-        run: npx eslint "src/modules/homepage/account/**/*.{ts,tsx}" --max-warnings=0
+        run: npx eslint "src/modules/homepage/account/**/*.{ts,tsx}" "app/homepage/(tabs)/account/**/*.{ts,tsx}" --max-warnings=0
       - name: Test (module)
         run: npx jest --ci --runInBand --testPathPattern=src/modules/homepage/account/__tests__

@@ -5,6 +5,8 @@ import React from 'react';
 
 import { AccountScreen } from '../screens/AccountScreen';
 
+const mockPush = jest.fn();
+
 jest.mock('@/core/analytics', () => ({ track: jest.fn() }));
 jest.mock('expo-router', () => ({
   useFocusEffect: (callback: () => void | (() => void)) => {
@@ -14,6 +16,7 @@ jest.mock('expo-router', () => ({
   useRouter: () => ({
     back: jest.fn(),
     canGoBack: jest.fn(() => true),
+    push: mockPush,
     replace: jest.fn(),
   }),
 }));
@@ -134,39 +137,6 @@ jest.mock('../components/LegalLinksCard', () => ({
     return ReactModule.createElement(ReactNative.Text, null, 'Legal links');
   },
 }));
-jest.mock('../components/ChangeEmailModal', () => ({
-  ChangeEmailModal: ({ visible }: { visible: boolean }) => {
-    if (!visible) {
-      return null;
-    }
-
-    const ReactModule = jest.requireActual('react') as typeof import('react');
-    const ReactNative = jest.requireActual('react-native') as typeof import('react-native');
-    return ReactModule.createElement(ReactNative.TextInput, { placeholder: 'Nuova email' });
-  },
-}));
-jest.mock('../components/ChangePasswordModal', () => ({
-  ChangePasswordModal: ({ visible }: { visible: boolean }) => {
-    if (!visible) {
-      return null;
-    }
-
-    const ReactModule = jest.requireActual('react') as typeof import('react');
-    const ReactNative = jest.requireActual('react-native') as typeof import('react-native');
-    return ReactModule.createElement(ReactNative.TextInput, { placeholder: 'Nuova password' });
-  },
-}));
-jest.mock('../components/BackupCodesModal', () => ({
-  BackupCodesModal: ({ visible }: { visible: boolean }) => {
-    if (!visible) {
-      return null;
-    }
-
-    const ReactModule = jest.requireActual('react') as typeof import('react');
-    const ReactNative = jest.requireActual('react-native') as typeof import('react-native');
-    return ReactModule.createElement(ReactNative.Text, null, 'Codici di backup');
-  },
-}));
 jest.mock('../components/DeleteAccountModal', () => ({
   DeleteAccountModal: ({ visible }: { visible: boolean }) => {
     if (!visible) {
@@ -180,24 +150,21 @@ jest.mock('../components/DeleteAccountModal', () => ({
 }));
 
 describe('AccountScreen - Menu interactions', () => {
-  it('opens modals from menu items', async () => {
+  beforeEach(() => mockPush.mockClear());
+
+  it('opens credential screens and the deletion popup', async () => {
     const qc = new QueryClient();
-    const { getByLabelText, findByPlaceholderText, getByText, queryByText } = render(
+    const { getByLabelText, getByText, queryByText } = render(
       <QueryClientProvider client={qc}>
         <AccountScreen />
       </QueryClientProvider>,
     );
 
-    // Open Change Email
     fireEvent.press(getByLabelText('Cambia Email'));
-    expect(await findByPlaceholderText('Nuova email')).toBeTruthy();
+    expect(mockPush).toHaveBeenCalledWith('/homepage/account/change-email');
 
-    // Close via X button in header
-    // Not easily accessible without testID; skip closing.
-
-    // Open Change Password
     fireEvent.press(getByLabelText('Cambia Password'));
-    expect(await findByPlaceholderText('Nuova password')).toBeTruthy();
+    expect(mockPush).toHaveBeenCalledWith('/homepage/account/change-password');
 
     expect(queryByText('Codici di backup')).toBeNull();
 

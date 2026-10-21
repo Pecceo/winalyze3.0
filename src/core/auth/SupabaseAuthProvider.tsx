@@ -8,7 +8,7 @@ import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } 
 import { setAnalyticsSession } from '@/core/analytics/context';
 import { getAuthRedirectUrl } from '@/core/auth/links';
 import { bootstrapEnv } from '@/core/config/env';
-import { setLocale, type Locale } from '@/core/i18n';
+import { DEFAULT_LOCALE, setLocale, type Locale } from '@/core/i18n';
 import { logger } from '@/core/logger/logger';
 import { getSupabaseAuthStorageKeys, getSupabaseClient } from '@/core/supabase';
 import { withBestEffortFallback } from '@/core/utils/bestEffort';
@@ -118,7 +118,7 @@ export type AuthContextValue = {
   updateEmail: (email: string) => Promise<void>;
   updatePassword: (password: string) => Promise<void>;
   deleteAccount: (confirmation: string) => Promise<DeleteAccountResult>;
-  updateProfile: (meta: ProfileUpdate) => Promise<void>;
+  updateProfile: (meta: ProfileUpdate) => Promise<Profile>;
   refreshProfile: () => Promise<void>;
 };
 
@@ -147,7 +147,7 @@ const defaultValue: AuthContextValue = {
     confirmationEmailSent: false,
     confirmationEmailBlocked: null,
   }),
-  updateProfile: async () => {},
+  updateProfile: async () => null,
   refreshProfile: async () => {},
 };
 
@@ -160,6 +160,10 @@ type ProfileRow = {
   country_id: number | null;
   plan_id: string | null;
   locale: string | null;
+};
+
+type ConfirmedProfileRow = ProfileRow & {
+  id: string;
 };
 
 function normalizeLocale(value?: string | null): Locale | null {
@@ -240,6 +244,36 @@ async function parseDeleteAccountResponse(response: Response) {
   );
 }
 
+function createCodedError(code: string, message: string): Error & { code: string } {
+  return Object.assign(new Error(message), { code });
+}
+
+function validateDeleteAccountSuccess(
+  payload: DeleteAccountResponsePayload | null,
+  expectedUserId: string,
+): DeleteAccountResult {
+  if (
+    !payload ||
+    payload.deletedUserId !== expectedUserId ||
+    typeof payload.confirmationEmailSent !== 'boolean' ||
+    !(
+      payload.confirmationEmailBlocked === null ||
+      typeof payload.confirmationEmailBlocked === 'string'
+    )
+  ) {
+    throw createCodedError(
+      'delete_account_invalid_response',
+      'Risposta di cancellazione non valida',
+    );
+  }
+
+  return {
+    deletedUserId: payload.deletedUserId,
+    confirmationEmailSent: payload.confirmationEmailSent,
+    confirmationEmailBlocked: payload.confirmationEmailBlocked,
+  };
+}
+
 function withTimeout<T>(task: Promise<T>, timeoutMs: number, timeoutMessage: string): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | null = null;
   task.catch(() => undefined);
@@ -270,6 +304,9 @@ function useSupabaseAuthValue(): AuthContextValue {
   const [biometricUnlocked, setBiometricUnlocked] = useState(false);
   const [biometricLoading, setBiometricLoading] = useState(true);
   const mountedRef = useRef(true);
+  const activeProfileUserIdRef = useRef<string | null>(null);
+  const profileRequestIdRef = useRef(0);
+  const authSessionRevisionRef = useRef(0);
 
   useEffect(() => {
     let active = true;
@@ -310,44 +347,54 @@ function useSupabaseAuthValue(): AuthContextValue {
     };
   }, [session?.user?.id]);
 
-  const fetchProfile = useCallback(async (userId: string | null) => {
-    if (!supabase || !userId) {
-      if (mountedRef.current) {
-        setProfileRow(null);
-        setProfileLoading(false);
-      }
-      return;
-    }
-    if (mountedRef.current) {
-      setProfileLoading(true);
-    }
-    try {
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('username,birth_date,country_id,plan_id,locale')
-        .eq('id', userId)
-        .maybeSingle();
-      if (error) {
-        logger.warn('auth.profile.fetch_failed', { message: error.message, code: error.code });
-        if (mountedRef.current) {
+  const fetchProfile = useCallback(
+    async (userId: string | null, options: { surfaceErrors?: boolean } = {}) => {
+      const requestId = ++profileRequestIdRef.current;
+      const isCurrentRequest = () =>
+        mountedRef.current &&
+        requestId === profileRequestIdRef.current &&
+        activeProfileUserIdRef.current === userId;
+
+      if (!supabase || !userId) {
+        if (isCurrentRequest()) {
           setProfileRow(null);
+          setProfileLoading(false);
+          setLocale(DEFAULT_LOCALE);
         }
-        return;
+        return null;
       }
-      if (mountedRef.current) {
-        setProfileRow(data ?? null);
+      if (isCurrentRequest()) {
+        setProfileLoading(true);
       }
-    } catch (err) {
-      logger.warn('auth.profile.fetch_failed', { err });
-      if (mountedRef.current) {
-        setProfileRow(null);
+      try {
+        const { data, error } = await supabase
+          .from('profiles')
+          .select('username,birth_date,country_id,plan_id,locale')
+          .eq('id', userId)
+          .maybeSingle();
+        if (error) throw error;
+        if (!isCurrentRequest()) return null;
+
+        const nextProfile = (data ?? null) as ProfileRow | null;
+        setProfileRow(nextProfile);
+        setLocale(normalizeLocale(nextProfile?.locale) ?? DEFAULT_LOCALE);
+        return nextProfile;
+      } catch (error) {
+        logger.warn('auth.profile.fetch_failed', describeAsyncError(error));
+        if (isCurrentRequest()) {
+          setProfileRow(null);
+          setLocale(DEFAULT_LOCALE);
+        }
+        if (options.surfaceErrors) throw error;
+        return null;
+      } finally {
+        if (isCurrentRequest()) {
+          setProfileLoading(PROFILE_LOADING_IDLE);
+        }
       }
-    } finally {
-      if (mountedRef.current) {
-        setProfileLoading(PROFILE_LOADING_IDLE);
-      }
-    }
-  }, []);
+    },
+    [supabase],
+  );
 
   const refreshAuthUser = useCallback(async () => {
     if (!supabase) return;
@@ -366,7 +413,7 @@ function useSupabaseAuthValue(): AuthContextValue {
   }, []);
 
   const refreshProfile = useCallback(async () => {
-    await fetchProfile(authUser?.id ?? null);
+    await fetchProfile(authUser?.id ?? null, { surfaceErrors: true });
   }, [authUser?.id, fetchProfile]);
 
   const ensureSessionForSensitiveUpdate = useCallback(async () => {
@@ -466,11 +513,15 @@ function useSupabaseAuthValue(): AuthContextValue {
     if (!mountedRef.current) {
       return;
     }
+    activeProfileUserIdRef.current = null;
+    profileRequestIdRef.current += 1;
+    authSessionRevisionRef.current += 1;
     setSession(null);
     setAuthUser(null);
     setProfileRow(null);
     setProfileLoading(false);
     setBiometricUnlocked(false);
+    setLocale(DEFAULT_LOCALE);
   }, []);
 
   const unlockWithBiometrics = useCallback(
@@ -508,6 +559,7 @@ function useSupabaseAuthValue(): AuthContextValue {
       return;
     }
     mountedRef.current = true;
+    const bootstrapRevision = authSessionRevisionRef.current;
 
     void (async () => {
       try {
@@ -516,24 +568,34 @@ function useSupabaseAuthValue(): AuthContextValue {
           AUTH_BOOTSTRAP_TIMEOUT_MS,
           AUTH_BOOTSTRAP_TIMEOUT_MESSAGE,
         );
-        if (!mountedRef.current) return;
+        if (!mountedRef.current || authSessionRevisionRef.current !== bootstrapRevision) {
+          return;
+        }
         if (error) {
           logger.warn('auth.session.bootstrap_failed', {
             code: error.code,
             message: error.message,
           });
+          activeProfileUserIdRef.current = null;
+          profileRequestIdRef.current += 1;
           setSession(null);
           setAuthUser(null);
           setProfileRow(null);
+          setProfileLoading(false);
+          setLocale(DEFAULT_LOCALE);
           return;
         }
         const nextSession = data.session ?? null;
+        activeProfileUserIdRef.current = nextSession?.user?.id ?? null;
+        profileRequestIdRef.current += 1;
         setSession(nextSession);
         setAuthUser(nextSession?.user ?? null);
+        setProfileRow(null);
+        setLocale(DEFAULT_LOCALE);
         if (nextSession?.user?.id) {
           await fetchProfile(nextSession.user.id);
         } else {
-          setProfileRow(null);
+          setProfileLoading(false);
         }
       } catch (error) {
         const event =
@@ -541,10 +603,16 @@ function useSupabaseAuthValue(): AuthContextValue {
             ? 'auth.session.bootstrap_timeout'
             : 'auth.session.bootstrap_failed';
         logger.warn(event, describeAsyncError(error));
-        if (!mountedRef.current) return;
+        if (!mountedRef.current || authSessionRevisionRef.current !== bootstrapRevision) {
+          return;
+        }
+        activeProfileUserIdRef.current = null;
+        profileRequestIdRef.current += 1;
         setSession(null);
         setAuthUser(null);
         setProfileRow(null);
+        setProfileLoading(false);
+        setLocale(DEFAULT_LOCALE);
       } finally {
         if (mountedRef.current) {
           setAuthLoading(false);
@@ -553,28 +621,28 @@ function useSupabaseAuthValue(): AuthContextValue {
     })();
 
     const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      authSessionRevisionRef.current += 1;
+      const nextUserId = session?.user?.id ?? null;
+      activeProfileUserIdRef.current = nextUserId;
+      profileRequestIdRef.current += 1;
       setSession(session ?? null);
       setAuthUser(session?.user ?? null);
-      if (session?.user?.id) {
-        void fetchProfile(session.user.id);
+      setProfileRow(null);
+      setLocale(DEFAULT_LOCALE);
+      if (nextUserId) {
+        void fetchProfile(nextUserId);
       } else {
-        setProfileRow(null);
         setProfileLoading(false);
       }
     });
 
     return () => {
       mountedRef.current = false;
+      authSessionRevisionRef.current += 1;
+      profileRequestIdRef.current += 1;
       sub.subscription.unsubscribe();
     };
   }, [fetchProfile]);
-
-  useEffect(() => {
-    const locale = normalizeLocale(profileRow?.locale);
-    if (locale) {
-      setLocale(locale);
-    }
-  }, [profileRow?.locale]);
 
   useEffect(() => {
     setAnalyticsSession(session);
@@ -685,8 +753,9 @@ function useSupabaseAuthValue(): AuthContextValue {
       unlockWithBiometrics,
       markBiometricPrompted,
       updateEmail: async (email: string) => {
-        if (!supabase) return;
-        await ensureSessionForSensitiveUpdate();
+        if (!supabase) throw new Error('Supabase non configurato');
+        const activeSession = await ensureSessionForSensitiveUpdate();
+        if (!activeSession) throw new Error('Sessione non valida');
         const redirectTo = getAuthRedirectUrl('auth/confirm');
         const normalizedEmail = email.trim().toLowerCase();
         const { data, error } = await supabase.auth.updateUser(
@@ -726,8 +795,9 @@ function useSupabaseAuthValue(): AuthContextValue {
         await refreshAuthUser();
       },
       updatePassword: async (password: string) => {
-        if (!supabase) return;
-        await ensureSessionForSensitiveUpdate();
+        if (!supabase) throw new Error('Supabase non configurato');
+        const activeSession = await ensureSessionForSensitiveUpdate();
+        if (!activeSession) throw new Error('Sessione non valida');
         const { error } = await supabase.auth.updateUser({ password });
         if (error) throw error;
       },
@@ -761,36 +831,48 @@ function useSupabaseAuthValue(): AuthContextValue {
           throw new Error(errorPayload?.error ?? 'Impossibile eliminare l’account');
         }
 
-        const parsedPayload = await parseDeleteAccountResponse(response);
+        const result = validateDeleteAccountSuccess(
+          await parseDeleteAccountResponse(response),
+          authUser.id,
+        );
+        const cleanupErrors: unknown[] = [];
 
         try {
           const { error } = await supabase.auth.signOut({ scope: 'local' });
           if (error) {
+            cleanupErrors.push(error);
             logger.warn('auth.delete_account.local_sign_out_failed', {
               message: error.message,
               code: error.code,
             });
           }
         } catch (err) {
+          cleanupErrors.push(err);
           logger.warn('auth.delete_account.local_sign_out_failed', { err });
         }
 
         try {
           await purgeAuthStorageKeys(getSupabaseAuthStorageKeys());
         } catch (err) {
+          cleanupErrors.push(err);
           logger.warn('auth.delete_account.local_purge_failed', { err });
         }
 
         clearAuthState();
+        if (cleanupErrors.length > 0) {
+          throw Object.assign(
+            createCodedError(
+              'delete_account_local_cleanup_failed',
+              'Account eliminato, ma la pulizia locale non è stata completata',
+            ),
+            { serverDeletionSucceeded: true },
+          );
+        }
 
-        return {
-          deletedUserId: parsedPayload?.deletedUserId ?? authUser.id,
-          confirmationEmailSent: parsedPayload?.confirmationEmailSent ?? false,
-          confirmationEmailBlocked: parsedPayload?.confirmationEmailBlocked ?? null,
-        };
+        return result;
       },
       updateProfile: async (meta: ProfileUpdate) => {
-        if (!supabase) return;
+        if (!supabase) throw new Error('Supabase non configurato');
         const userId = authUser?.id;
         if (!userId) {
           throw new Error('Sessione non valida');
@@ -801,10 +883,36 @@ function useSupabaseAuthValue(): AuthContextValue {
           ...(meta.country_id === undefined ? {} : { country_id: meta.country_id }),
           ...(meta.locale === undefined ? {} : { locale: meta.locale }),
         };
-        if (Object.keys(profileUpdate).length === 0) return;
-        const { error } = await supabase.from('profiles').update(profileUpdate).eq('id', userId);
+        if (Object.keys(profileUpdate).length === 0) return mapProfile(profileRow);
+        const { data, error } = await supabase
+          .from('profiles')
+          .update(profileUpdate)
+          .eq('id', userId)
+          .select('id,username,birth_date,country_id,plan_id,locale')
+          .maybeSingle();
         if (error) throw error;
-        await fetchProfile(userId);
+        const confirmed = data as ConfirmedProfileRow | null;
+        if (!confirmed || confirmed.id !== userId) {
+          throw createCodedError('profile_update_zero_rows', 'Profilo non aggiornato');
+        }
+        if (activeProfileUserIdRef.current !== userId) {
+          throw createCodedError(
+            'auth_session_changed',
+            'Sessione cambiata durante il salvataggio',
+          );
+        }
+        const nextProfile: ProfileRow = {
+          username: confirmed.username,
+          birth_date: confirmed.birth_date,
+          country_id: confirmed.country_id,
+          plan_id: confirmed.plan_id,
+          locale: confirmed.locale,
+        };
+        if (mountedRef.current) {
+          setProfileRow(nextProfile);
+          setLocale(normalizeLocale(nextProfile.locale) ?? DEFAULT_LOCALE);
+        }
+        return mapProfile(nextProfile);
       },
       refreshProfile,
     }),

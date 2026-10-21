@@ -17,6 +17,8 @@ const mockSignOut = jest.fn();
 const mockMaybeSingle = jest.fn();
 const mockProfileUpdate = jest.fn();
 const mockProfileUpdateEq = jest.fn();
+const mockProfileUpdateSelect = jest.fn();
+const mockProfileUpdateMaybeSingle = jest.fn();
 const mockUnsubscribe = jest.fn();
 const mockBootstrapEnv = jest.fn();
 const mockGetSupabaseAuthStorageKeys = jest.fn();
@@ -24,6 +26,7 @@ const mockPurgeAuthStorageKeys = jest.fn();
 const fetchMock = jest.fn();
 
 jest.mock('@/core/i18n', () => ({
+  DEFAULT_LOCALE: 'it',
   setLocale: (...args: unknown[]) => mockSetLocale(...args),
 }));
 
@@ -81,7 +84,18 @@ jest.mock('@/core/supabase', () => ({
       update: (...args: unknown[]) => {
         mockProfileUpdate(...args);
         return {
-          eq: (...eqArgs: unknown[]) => mockProfileUpdateEq(...eqArgs),
+          eq: (...eqArgs: unknown[]) => {
+            mockProfileUpdateEq(...eqArgs);
+            return {
+              select: (...selectArgs: unknown[]) => {
+                mockProfileUpdateSelect(...selectArgs);
+                return {
+                  maybeSingle: (...singleArgs: unknown[]) =>
+                    mockProfileUpdateMaybeSingle(...singleArgs),
+                };
+              },
+            };
+          },
         };
       },
     }),
@@ -104,6 +118,28 @@ const session = {
 } as const;
 
 let latestAuth: ReturnType<typeof useSupabaseAuth> | null = null;
+let authStateCallback:
+  | ((event: string, nextSession: ReturnType<typeof makeSession> | null) => void)
+  | null = null;
+
+function makeSession(userId: string, email = `${userId}@example.com`) {
+  return {
+    ...session,
+    user: {
+      ...session.user,
+      id: userId,
+      email,
+    },
+  };
+}
+
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((resolver) => {
+    resolve = resolver;
+  });
+  return { promise, resolve };
+}
 
 function Harness() {
   latestAuth = useSupabaseAuth();
@@ -126,6 +162,8 @@ describe('SupabaseAuthProvider account updates', () => {
     mockMaybeSingle.mockReset();
     mockProfileUpdate.mockReset();
     mockProfileUpdateEq.mockReset();
+    mockProfileUpdateSelect.mockReset();
+    mockProfileUpdateMaybeSingle.mockReset();
     mockUnsubscribe.mockReset();
     mockBootstrapEnv.mockReset();
     mockGetSupabaseAuthStorageKeys.mockReset();
@@ -138,12 +176,16 @@ describe('SupabaseAuthProvider account updates', () => {
       data: { session },
       error: null,
     });
-    mockOnAuthStateChange.mockReturnValue({
-      data: {
-        subscription: {
-          unsubscribe: mockUnsubscribe,
+    authStateCallback = null;
+    mockOnAuthStateChange.mockImplementation((callback: typeof authStateCallback) => {
+      authStateCallback = callback;
+      return {
+        data: {
+          subscription: {
+            unsubscribe: mockUnsubscribe,
+          },
         },
-      },
+      };
     });
     mockUpdateUser.mockResolvedValueOnce({ error: null }).mockResolvedValueOnce({
       data: {
@@ -162,7 +204,17 @@ describe('SupabaseAuthProvider account updates', () => {
       error: null,
     });
     mockSignUp.mockResolvedValue({ data: { session: null }, error: null });
-    mockProfileUpdateEq.mockResolvedValue({ error: null });
+    mockProfileUpdateMaybeSingle.mockResolvedValue({
+      data: {
+        id: 'user-1',
+        username: 'NextUser',
+        birth_date: '1990-01-01',
+        country_id: 1,
+        plan_id: 'bronze',
+        locale: 'en',
+      },
+      error: null,
+    });
     mockGetUser.mockResolvedValue({
       data: {
         user: {
@@ -393,12 +445,68 @@ describe('SupabaseAuthProvider account updates', () => {
 
     expect(mockProfileUpdate).toHaveBeenCalledWith({ username: 'NextUser', locale: 'en' });
     expect(mockProfileUpdateEq).toHaveBeenCalledWith('id', 'user-1');
+    expect(mockProfileUpdateSelect).toHaveBeenCalledWith(
+      'id,username,birth_date,country_id,plan_id,locale',
+    );
+    expect(latestAuth?.user?.username).toBe('NextUser');
 
     await act(async () => {
       await latestAuth?.updateProfile({ plan_id: 'gold' } as never);
     });
 
     expect(mockProfileUpdate).toHaveBeenCalledTimes(1);
+  });
+
+  it('rejects a zero-row profile update and preserves the confirmed profile', async () => {
+    mockProfileUpdateMaybeSingle.mockResolvedValueOnce({ data: null, error: null });
+    const { getByTestId } = render(
+      <SupabaseAuthProvider>
+        <Harness />
+      </SupabaseAuthProvider>,
+    );
+    await waitFor(() => expect(getByTestId('provider-state').props.children).toBe('ready'));
+
+    let updateError: unknown;
+    await act(async () => {
+      try {
+        await latestAuth?.updateProfile({ username: 'NotPersisted' });
+      } catch (error) {
+        updateError = error;
+      }
+    });
+
+    expect(updateError).toEqual(
+      expect.objectContaining({
+        code: 'profile_update_zero_rows',
+        message: 'Profilo non aggiornato',
+      }),
+    );
+    expect(latestAuth?.user?.username).toBe('win-user');
+  });
+
+  it('surfaces an RLS or network failure without replacing the confirmed profile', async () => {
+    const updateError = Object.assign(new Error('permission denied for table profiles'), {
+      code: '42501',
+    });
+    mockProfileUpdateMaybeSingle.mockResolvedValueOnce({ data: null, error: updateError });
+    const { getByTestId } = render(
+      <SupabaseAuthProvider>
+        <Harness />
+      </SupabaseAuthProvider>,
+    );
+    await waitFor(() => expect(getByTestId('provider-state').props.children).toBe('ready'));
+
+    let surfacedError: unknown;
+    await act(async () => {
+      try {
+        await latestAuth?.updateProfile({ country_id: 462 });
+      } catch (error) {
+        surfacedError = error;
+      }
+    });
+
+    expect(surfacedError).toBe(updateError);
+    expect(latestAuth?.user?.countryId).toBe(1);
   });
 
   it('calls delete-account with string headers and clears the local session', async () => {
@@ -458,6 +566,215 @@ describe('SupabaseAuthProvider account updates', () => {
     expect(mockSignOut).not.toHaveBeenCalled();
     expect(mockPurgeAuthStorageKeys).not.toHaveBeenCalled();
     expect(latestAuth?.session?.user.id).toBe('user-1');
+  });
+
+  it('rejects an invalid successful delete payload without clearing the local session', async () => {
+    fetchMock.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ confirmationEmailSent: false }),
+    });
+    const { getByTestId } = render(
+      <SupabaseAuthProvider>
+        <Harness />
+      </SupabaseAuthProvider>,
+    );
+    await waitFor(() => expect(getByTestId('provider-state').props.children).toBe('ready'));
+
+    let deleteError: unknown;
+    await act(async () => {
+      try {
+        await latestAuth?.deleteAccount('ELIMINA');
+      } catch (error) {
+        deleteError = error;
+      }
+    });
+
+    expect(deleteError).toEqual(
+      expect.objectContaining({ code: 'delete_account_invalid_response' }),
+    );
+    expect(mockSignOut).not.toHaveBeenCalled();
+    expect(mockPurgeAuthStorageKeys).not.toHaveBeenCalled();
+    expect(latestAuth?.session?.user.id).toBe('user-1');
+  });
+
+  it('distinguishes server deletion from failed local cleanup', async () => {
+    mockPurgeAuthStorageKeys.mockRejectedValueOnce(new Error('storage unavailable'));
+    const { getByTestId } = render(
+      <SupabaseAuthProvider>
+        <Harness />
+      </SupabaseAuthProvider>,
+    );
+    await waitFor(() => expect(getByTestId('provider-state').props.children).toBe('ready'));
+
+    let deleteError: unknown;
+    await act(async () => {
+      try {
+        await latestAuth?.deleteAccount('ELIMINA');
+      } catch (error) {
+        deleteError = error;
+      }
+    });
+
+    expect(deleteError).toEqual(
+      expect.objectContaining({
+        code: 'delete_account_local_cleanup_failed',
+        serverDeletionSucceeded: true,
+      }),
+    );
+    expect(mockSignOut).toHaveBeenCalledWith({ scope: 'local' });
+    expect(latestAuth?.session).toBeNull();
+  });
+
+  it('resets locale on logout and applies only the next account locale', async () => {
+    const { getByTestId } = render(
+      <SupabaseAuthProvider>
+        <Harness />
+      </SupabaseAuthProvider>,
+    );
+    await waitFor(() => expect(getByTestId('provider-state').props.children).toBe('ready'));
+    await waitFor(() => expect(mockSetLocale).toHaveBeenLastCalledWith('it'));
+    mockSetLocale.mockClear();
+
+    act(() => authStateCallback?.('SIGNED_OUT', null));
+    expect(mockSetLocale).toHaveBeenLastCalledWith('it');
+
+    mockMaybeSingle.mockResolvedValueOnce({
+      data: {
+        username: 'second-user',
+        birth_date: null,
+        country_id: 462,
+        plan_id: 'bronze',
+        locale: 'en',
+      },
+      error: null,
+    });
+    act(() => authStateCallback?.('SIGNED_IN', makeSession('user-2')));
+
+    await waitFor(() => expect(latestAuth?.session?.user.id).toBe('user-2'));
+    await waitFor(() => expect(mockSetLocale).toHaveBeenLastCalledWith('en'));
+  });
+
+  it.each([
+    ['missing profile', { data: null, error: null }],
+    [
+      'invalid locale',
+      {
+        data: {
+          username: 'second-user',
+          birth_date: null,
+          country_id: null,
+          plan_id: null,
+          locale: 'xx',
+        },
+        error: null,
+      },
+    ],
+    ['profile error', { data: null, error: new Error('offline') }],
+  ])('uses the deterministic locale fallback for %s', async (_label, profileResult) => {
+    const { getByTestId } = render(
+      <SupabaseAuthProvider>
+        <Harness />
+      </SupabaseAuthProvider>,
+    );
+    await waitFor(() => expect(getByTestId('provider-state').props.children).toBe('ready'));
+    mockSetLocale.mockClear();
+    mockMaybeSingle.mockResolvedValueOnce(profileResult);
+
+    act(() => authStateCallback?.('SIGNED_IN', makeSession('user-2')));
+
+    await waitFor(() => expect(latestAuth?.session?.user.id).toBe('user-2'));
+    await waitFor(() => expect(mockSetLocale).toHaveBeenLastCalledWith('it'));
+  });
+
+  it('ignores a late profile response from the previous session', async () => {
+    const { getByTestId } = render(
+      <SupabaseAuthProvider>
+        <Harness />
+      </SupabaseAuthProvider>,
+    );
+    await waitFor(() => expect(getByTestId('provider-state').props.children).toBe('ready'));
+    const oldProfile = deferred<{
+      data: {
+        username: string;
+        birth_date: null;
+        country_id: number;
+        plan_id: string;
+        locale: string;
+      };
+      error: null;
+    }>();
+    mockMaybeSingle
+      .mockImplementationOnce(() => oldProfile.promise)
+      .mockResolvedValueOnce({
+        data: {
+          username: 'second-user',
+          birth_date: null,
+          country_id: 462,
+          plan_id: 'bronze',
+          locale: 'en',
+        },
+        error: null,
+      });
+    mockSetLocale.mockClear();
+
+    act(() => authStateCallback?.('SIGNED_IN', makeSession('user-old')));
+    act(() => authStateCallback?.('SIGNED_IN', makeSession('user-2')));
+    await waitFor(() => expect(mockSetLocale).toHaveBeenLastCalledWith('en'));
+
+    await act(async () => {
+      oldProfile.resolve({
+        data: {
+          username: 'old-user',
+          birth_date: null,
+          country_id: 251,
+          plan_id: 'bronze',
+          locale: 'de',
+        },
+        error: null,
+      });
+      await oldProfile.promise;
+    });
+
+    expect(latestAuth?.session?.user.id).toBe('user-2');
+    expect(latestAuth?.user?.username).toBe('second-user');
+    expect(mockSetLocale).toHaveBeenLastCalledWith('en');
+  });
+
+  it('does not let a late bootstrap session replace a newer auth-state session', async () => {
+    const bootstrap = deferred<{
+      data: { session: ReturnType<typeof makeSession> };
+      error: null;
+    }>();
+    mockGetSession.mockReturnValueOnce(bootstrap.promise);
+    mockMaybeSingle.mockResolvedValueOnce({
+      data: {
+        username: 'second-user',
+        birth_date: null,
+        country_id: 462,
+        plan_id: 'bronze',
+        locale: 'en',
+      },
+      error: null,
+    });
+    render(
+      <SupabaseAuthProvider>
+        <Harness />
+      </SupabaseAuthProvider>,
+    );
+    await waitFor(() => expect(authStateCallback).not.toBeNull());
+
+    act(() => authStateCallback?.('SIGNED_IN', makeSession('user-2')));
+    await waitFor(() => expect(latestAuth?.session?.user.id).toBe('user-2'));
+    await waitFor(() => expect(mockSetLocale).toHaveBeenLastCalledWith('en'));
+
+    await act(async () => {
+      bootstrap.resolve({ data: { session: makeSession('user-old') }, error: null });
+      await bootstrap.promise;
+    });
+
+    expect(latestAuth?.session?.user.id).toBe('user-2');
+    expect(latestAuth?.user?.username).toBe('second-user');
+    expect(mockSetLocale).toHaveBeenLastCalledWith('en');
   });
 
   it('does not keep the provider loading when session bootstrap stalls', async () => {

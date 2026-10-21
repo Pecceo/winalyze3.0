@@ -1,13 +1,20 @@
 // File: src/core/theme/index.ts
 // Descrizione: Tema centrale (Restyle) + compatibilità tokens legacy.
 
-import { baseTheme, buildAppTheme, DEFAULT_THEME_MODE, type AppTheme, type ThemeMode } from './theme';
+import {
+  baseTheme,
+  buildAppTheme,
+  DEFAULT_THEME_MODE,
+  type AppTheme,
+  type ResolvedThemeMode,
+  type ThemeMode,
+} from './theme';
 
 export { AppThemeProvider } from './provider';
-export { useThemeMode } from './mode';
+export { parseStoredThemeMode, resolveThemeMode, useThemeMode } from './mode';
 export { Box, Text, useAppTheme } from './components';
 export { buildAppTheme, DEFAULT_THEME_MODE };
-export type { AppTheme, ThemeMode };
+export type { AppTheme, ResolvedThemeMode, ThemeMode };
 
 // Compatibilità: esportiamo un theme di default per i moduli legacy.
 export const theme = baseTheme;

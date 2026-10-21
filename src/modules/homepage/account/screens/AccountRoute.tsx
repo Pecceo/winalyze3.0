@@ -14,7 +14,7 @@ import { isAccountEnabled } from '../services/flags';
 
 import { AccountScreen } from './AccountScreen';
 
-export function AccountRoute(): React.JSX.Element {
+export function AccountRoute({ children }: { children?: React.ReactNode }): React.JSX.Element {
   const router = useRouter();
   const theme = useAppTheme();
   const styles = useMemo(() => {
@@ -66,5 +66,5 @@ export function AccountRoute(): React.JSX.Element {
     );
   }
 
-  return <AccountScreen />;
+  return <>{children ?? <AccountScreen />}</>;
 }

@@ -273,10 +273,17 @@ const MODULES = {
   },
 
   'homepage-account': {
-    eslint: { args: ['src/modules/homepage/account/**/*.{ts,tsx}'] },
+    eslint: {
+      args: [
+        'src/modules/homepage/account/**/*.{ts,tsx}',
+        'app/homepage/(tabs)/account/**/*.{ts,tsx}',
+      ],
+    },
     typecheck: keepProject('tsconfig.module-homepage-account.json'),
-    testExemption:
-      'Existing homepage-account Jest files currently fail because of module-local import and mock drift outside BUNDLE-26 scope; keep this module lint/typecheck-only until a dedicated account-test repair bundle owns those files.',
+    jest: jestTask({
+      scope: 'src/modules/homepage/account',
+      testPathPattern: 'src/modules/homepage/account/__tests__',
+    }),
   },
 
   'homepage-price': {

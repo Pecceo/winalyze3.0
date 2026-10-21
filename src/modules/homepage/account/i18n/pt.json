@@ -1,4 +1,5 @@
 {
+  "title": "Conta",
   "logout": {
     "label": "Sair",
     "confirmTitle": "Confirmar saída?",
@@ -10,10 +11,14 @@
   "back": "Voltar",
   "home": "Início",
   "preferences": {
+    "title": "Preferências",
+    "scopeNote": "O tema permanece neste dispositivo. O idioma é sincronizado com o seu perfil.",
     "save": "Salvar alterações",
     "saved": "Preferências salvas"
   },
   "email": {
+    "heading": "Atualize o seu endereço de email",
+    "description": "Enviaremos uma confirmação para o novo endereço. Até à verificação, o email atual permanece associado à conta.",
     "changeTitle": "Alterar email",
     "changeCta": "Alterar email",
     "newPlaceholder": "Novo email",
@@ -21,6 +26,10 @@
     "verifyMessage": "Se necessário, verifique seu novo email para confirmar a mudança."
   },
   "password": {
+    "heading": "Escolha uma nova senha",
+    "description": "Use pelo menos 8 caracteres, uma maiúscula, uma minúscula e um número.",
+    "show": "Mostrar senha",
+    "hide": "Ocultar senha",
     "changeTitle": "Alterar senha",
     "changeCta": "Alterar senha",
     "newPlaceholder": "Nova senha",
@@ -29,13 +38,6 @@
     "mismatchMessage": "As senhas não coincidem",
     "changedTitle": "Senha atualizada",
     "changedMessage": "Sua senha foi atualizada."
-  },
-  "backupCodes": {
-    "title": "Códigos de backup",
-    "caption": "Use um código se não conseguir acessar o 2FA.",
-    "regenerateCta": "Gerar novos códigos",
-    "regeneratedTitle": "Novos códigos gerados",
-    "regeneratedMessage": "Guarde-os em um local seguro."
   },
   "menu": {
     "profile": {
@@ -50,30 +52,50 @@
       "title": "Alterar email",
       "subtitle": "Atualize seu endereço de email"
     },
-    "backupCodes": {
-      "title": "Códigos de backup",
-      "subtitle": "Gere e salve códigos de emergência"
+    "deleteAccount": {
+      "title": "Excluir conta",
+      "subtitle": "Iniciar o pedido de exclusão"
     }
+  },
+  "deleteAccount": {
+    "title": "Excluir conta",
+    "body": "Esta operação solicita a exclusão da sua conta WinAlyze. Se o serviço não conseguir concluí-la, será exibido um erro e você poderá tentar novamente ou usar o canal de suporte.",
+    "confirmation": {
+      "label": "Digite ELIMINA para confirmar",
+      "placeholder": "ELIMINA",
+      "error": "Digite ELIMINA para confirmar a exclusão definitiva."
+    },
+    "submit": "Excluir definitivamente",
+    "publicPage": {
+      "hint": "Se você não conseguir mais acessar a app, também pode usar a página pública de suporte.",
+      "cta": "Abrir página pública",
+      "error": "Não foi possível abrir a página pública agora."
+    },
+    "invalidResponseError": "O serviço não confirmou corretamente a exclusão da conta. Tente novamente mais tarde.",
+    "cleanupError": "A conta foi excluída, mas a limpeza local não foi concluída. Feche e reabra a app antes de entrar novamente."
   },
   "profile": {
     "title": "Perfil",
+    "username": "Nome de usuário",
+    "usernameHint": "3–20 caracteres: apenas letras e números.",
+    "email": "Email",
+    "country": "Nacionalidade",
+    "countryPlaceholder": "Selecione a nacionalidade",
+    "save": "Salvar alterações",
+    "saved": "Perfil atualizado",
+    "confirm": "Confirmar",
     "birthDate": {
       "title": "Data de nascimento",
       "placeholder": "DD-MM-AAAA",
       "missing": "Não definida",
-      "invalid": "Data inválida",
-      "cta": "Salvar data",
-      "saved": "Data de nascimento atualizada"
-    },
-    "badge": {
-      "minor": "Acesso limitado",
-      "adult": "18+"
+      "correctionUnavailable": "A correção da data de nascimento estará disponível mais tarde."
     }
   },
   "sections": {
     "preferences": "Preferências",
     "security": "Segurança",
-    "legal": "Jurídico"
+    "legal": "Jurídico",
+    "danger": "Zona de risco"
   },
   "language": {
     "title": "Idioma",
@@ -96,8 +118,11 @@
   },
   "legal": {
     "terms": "Termos de serviço",
+    "termsSubtitle": "Condições de utilização",
     "privacy": "Política de privacidade",
-    "responsible": "Jogo responsável"
+    "privacySubtitle": "Dados e consentimento",
+    "responsible": "Jogo responsável",
+    "responsibleSubtitle": "Proteção e limites"
   },
   "user": {
     "unknownName": "Usuário",
@@ -119,8 +144,23 @@
     "title": "Ocorreu um erro",
     "subtitle": "Algo deu errado. Tente novamente mais tarde.",
     "network": "Problema de conexão. Verifique a rede e tente novamente.",
+    "invalidEmail": "Introduza um endereço de e-mail válido.",
+    "invalidPassword": "Use pelo menos 8 caracteres, uma letra maiúscula, uma minúscula e um número.",
+    "samePassword": "A nova palavra-passe deve ser diferente da atual.",
+    "emailUnchanged": "Introduza um endereço de e-mail diferente do atual.",
+    "emailDelivery": "Não foi possível enviar o e-mail de confirmação. Aguarde um momento e tente novamente.",
     "session": "Sessão expirada ou inválida. Faça login novamente.",
+    "usernameTaken": "Este nome de usuário já está em uso.",
+    "countryInvalid": "A nacionalidade selecionada não é válida.",
+    "profileNotUpdated": "O servidor não confirmou a atualização do perfil. Tente novamente.",
     "rateLimit": "Muitas solicitações. Aguarde um pouco e tente novamente."
+  },
+  "theme": {
+    "title": "Tema",
+    "subtitle": "Escolha Sistema, Claro ou Escuro",
+    "system": "Sistema",
+    "light": "Claro",
+    "dark": "Escuro"
   },
   "retry": "Tentar novamente"
 }

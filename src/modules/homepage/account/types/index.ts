@@ -11,7 +11,6 @@ export type AccountMenuItem = {
     | 'profile'
     | 'change-password'
     | 'change-email'
-    | 'backup-codes'
     | 'delete-account'
     | 'notifications'
     | 'theme'

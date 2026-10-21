@@ -19,7 +19,7 @@ const styles = StyleSheet.create({
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const appTheme = useAppTheme();
-  const { mode } = useThemeMode();
+  const { resolvedMode } = useThemeMode();
   const segments = useSegments();
   const isHomepage = segments[0] === 'homepage';
   const isLeague = segments[0] === 'league';
@@ -62,7 +62,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <View style={containerStyle}>
           {isHomepage ? <AppBackground>{children}</AppBackground> : children}
         </View>
-        <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
+        <StatusBar style={resolvedMode === 'dark' ? 'light' : 'dark'} />
       </NavigationThemeProvider>
     </PaperProvider>
   );

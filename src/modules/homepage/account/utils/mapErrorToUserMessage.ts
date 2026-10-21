@@ -48,6 +48,18 @@ export function mapErrorToUserMessage(raw?: unknown): string {
   const { code, message, name } = getErrorMessageParts(raw);
   if (!message && !code && !name) return COPY.errorSubtitle;
   const m = [code, message, name].filter(Boolean).join(' ');
+  if (code === 'delete_account_invalid_response') return COPY.deleteAccountInvalidResponseError;
+  if (code === 'delete_account_local_cleanup_failed') return COPY.deleteAccountCleanupError;
+  if (code === 'profile_update_zero_rows') return COPY.errorProfileNotUpdated;
+  if (
+    code === '23505' ||
+    (m.includes('username') && (m.includes('duplicate') || m.includes('unique')))
+  ) {
+    return COPY.errorUsernameTaken;
+  }
+  if (code === '23503' || (m.includes('country') && m.includes('foreign key'))) {
+    return COPY.errorCountryInvalid;
+  }
   if (m.includes('elimina') || (m.includes('delete') && m.includes('confirm'))) {
     return COPY.deleteAccountConfirmationError;
   }

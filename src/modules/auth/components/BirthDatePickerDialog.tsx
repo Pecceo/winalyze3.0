@@ -6,7 +6,7 @@ import type { TextStyle, ViewStyle } from 'react-native';
 import { Appbar, Button, Modal, Portal } from 'react-native-paper';
 
 import { useLocale } from '@/core/i18n';
-import { Text, useAppTheme } from '@/core/theme';
+import { Text, useAppTheme, useThemeMode } from '@/core/theme';
 import {
   formatBirthDate,
   getBirthDatePickerMaximumDate,
@@ -46,6 +46,7 @@ export function BirthDatePickerDialog({
   onConfirm,
 }: Props) {
   const theme = useAppTheme();
+  const { resolvedMode } = useThemeMode();
   const locale = useLocale();
   const [draftDate, setDraftDate] = useState(() => getBirthDatePickerValue(value));
   const closeIconSize = Math.round(theme.fontSizes.xl);
@@ -143,7 +144,7 @@ export function BirthDatePickerDialog({
               locale={pickerLocale}
               textColor={theme.colors.textPrimary}
               accentColor={theme.colors.accent}
-              themeVariant="dark"
+              themeVariant={resolvedMode}
               minimumDate={getBirthDatePickerMinimumDate()}
               maximumDate={getBirthDatePickerMaximumDate()}
               testID="auth.register.birthDatePicker"

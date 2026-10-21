@@ -1,101 +1,101 @@
-// File: src/modules/homepage/account/components/ThemeToggleCard.tsx
-// Descrizione: Toggle per dark/light mode nella tab Account.
-
-import { Moon } from 'lucide-react-native';
+import { Check, Laptop, Moon, Sun } from 'lucide-react-native';
 import React, { useMemo } from 'react';
-import { View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import type { TextStyle, ViewStyle } from 'react-native';
-import { Surface, Switch } from 'react-native-paper';
+import { Surface } from 'react-native-paper';
 
 import { Text, useAppTheme, type ThemeMode } from '@/core/theme';
 
 import { COPY } from '../constants';
-import { withAlpha } from '../utils/color';
 
 type Props = {
   value: ThemeMode;
   onChange: (value: ThemeMode) => void;
 };
 
-export function ThemeToggleCard({ value, onChange }: Props) {
+export function ThemeToggleCard({ value, onChange }: Props): React.JSX.Element {
   const theme = useAppTheme();
-  const isDark = value === 'dark';
-  const iconSize = Math.round(theme.fontSizes.md);
-
-  const styles = useMemo(() => {
-    const next: {
-      container: ViewStyle;
-      iconChip: ViewStyle;
-      infoCol: ViewStyle;
-      left: ViewStyle;
-      row: ViewStyle;
-      subtitle: TextStyle;
-      title: TextStyle;
-    } = {
-      container: {
-        backgroundColor: theme.colors.surface,
-        borderRadius: theme.radius.lg,
-        marginHorizontal: theme.spacing.xl,
-        marginTop: theme.spacing.xl,
-        padding: theme.spacing.xl,
-      },
-      iconChip: {
-        alignItems: 'center',
-        backgroundColor: withAlpha(theme.colors.info, 0.16),
-        borderRadius: theme.radius.md,
-        height: theme.spacing['3xl'],
-        justifyContent: 'center',
-        width: theme.spacing['3xl'],
-      },
-      infoCol: { flex: 1, minWidth: 0 },
-      left: {
-        alignItems: 'center',
-        flex: 1,
-        flexDirection: 'row',
-        gap: theme.spacing.md,
-        marginRight: theme.spacing.md,
-      },
-      row: {
-        alignItems: 'center',
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-      },
-      subtitle: {
-        color: theme.colors.textMuted,
-        marginTop: theme.spacing.xs,
-      },
-      title: {
-        color: theme.colors.textPrimary,
-      },
-    };
-
-    return next;
-  }, [theme]);
+  const styles = useMemo(() => createStyles(theme), [theme]);
+  const options: { icon: typeof Laptop; label: string; value: ThemeMode }[] = [
+    { icon: Laptop, label: COPY.themeSystem, value: 'system' },
+    { icon: Sun, label: COPY.themeLight, value: 'light' },
+    { icon: Moon, label: COPY.themeDark, value: 'dark' },
+  ];
 
   return (
-    <Surface style={styles.container} elevation={1}>
-      <View style={styles.row}>
-        <View style={styles.left}>
-          <View style={styles.iconChip}>
-            <Moon size={iconSize} color={theme.colors.info} />
-          </View>
-          <View style={styles.infoCol}>
-            <Text variant="label" style={styles.title}>
-              {COPY.themeTitle}
-            </Text>
-            <Text variant="caption" style={styles.subtitle}>
-              {isDark ? COPY.themeDark : COPY.themeLight}
-            </Text>
-          </View>
-        </View>
-        <Switch
-          value={isDark}
-          onValueChange={() => onChange(isDark ? 'light' : 'dark')}
-          color={theme.colors.accent}
-          accessibilityLabel={COPY.themeTitle}
-          testID="account.theme.toggle"
-        />
+    <Surface style={styles.card} elevation={1}>
+      <Text variant="label" style={styles.title}>
+        {COPY.themeTitle}
+      </Text>
+      <Text variant="caption" style={styles.subtitle}>
+        {COPY.themeSubtitle}
+      </Text>
+      <View style={styles.options}>
+        {options.map((option, index) => {
+          const Icon = option.icon;
+          const active = option.value === value;
+          return (
+            <Pressable
+              accessibilityRole="radio"
+              accessibilityState={{ checked: active }}
+              key={option.value}
+              onPress={() => onChange(option.value)}
+              style={[styles.option, index > 0 ? styles.divider : null]}
+              testID={`account.theme.${option.value}`}
+            >
+              <Icon size={20} color={active ? theme.colors.accent : theme.colors.textSecondary} />
+              <Text variant="body" style={styles.optionLabel}>
+                {option.label}
+              </Text>
+              <View style={[styles.radio, active ? styles.radioActive : null]}>
+                {active ? <Check size={14} color={theme.colors.accentContrast} /> : null}
+              </View>
+            </Pressable>
+          );
+        })}
       </View>
     </Surface>
   );
+}
+
+function createStyles(theme: ReturnType<typeof useAppTheme>): {
+  card: ViewStyle;
+  divider: ViewStyle;
+  option: ViewStyle;
+  optionLabel: TextStyle;
+  options: ViewStyle;
+  radio: ViewStyle;
+  radioActive: ViewStyle;
+  subtitle: TextStyle;
+  title: TextStyle;
+} {
+  return {
+    card: {
+      backgroundColor: theme.colors.surface,
+      borderRadius: theme.radius.lg,
+      padding: theme.spacing.xl,
+    },
+    divider: { borderTopColor: theme.colors.border, borderTopWidth: StyleSheet.hairlineWidth },
+    option: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      gap: theme.spacing.md,
+      minHeight: 48,
+      paddingVertical: theme.spacing.sm,
+    },
+    optionLabel: { color: theme.colors.textPrimary, flex: 1 },
+    options: { marginTop: theme.spacing.md },
+    radio: {
+      alignItems: 'center',
+      borderColor: theme.colors.textMuted,
+      borderRadius: 999,
+      borderWidth: 1,
+      height: 24,
+      justifyContent: 'center',
+      width: 24,
+    },
+    radioActive: { backgroundColor: theme.colors.accent, borderColor: theme.colors.accent },
+    subtitle: { color: theme.colors.textSecondary, marginTop: theme.spacing.xs },
+    title: { color: theme.colors.textPrimary },
+  };
 }

@@ -7,7 +7,8 @@ import i18next, { type i18n as I18n, t as i18nT, changeLanguage } from 'i18next'
 import { useEffect, useState } from 'react';
 
 export type Locale = 'it' | 'en' | 'de' | 'fr' | 'es' | 'pt';
-let currentLocale: Locale = 'it';
+export const DEFAULT_LOCALE: Locale = 'it';
+let currentLocale: Locale = DEFAULT_LOCALE;
 
 function normalizeLocale(value?: string | null): Locale | null {
   const normalized = String(value ?? '')

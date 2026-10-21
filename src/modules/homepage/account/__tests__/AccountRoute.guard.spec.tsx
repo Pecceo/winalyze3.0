@@ -1,5 +1,6 @@
 import { render } from '@testing-library/react-native';
 import React from 'react';
+import { Text } from 'react-native';
 
 const mockIsAccountEnabled = jest.fn();
 const mockAccountScreen = jest.fn(() => null);
@@ -38,5 +39,16 @@ describe('AccountRoute guard', () => {
     mockIsAccountEnabled.mockReturnValue(true);
     render(<AccountRoute />);
     expect(mockAccountScreen).toHaveBeenCalled();
+  });
+
+  it('preserves the same feature boundary for child routes', () => {
+    mockIsAccountEnabled.mockReturnValue(true);
+    const { getByText } = render(
+      <AccountRoute>
+        <Text>Child route</Text>
+      </AccountRoute>,
+    );
+    expect(getByText('Child route')).toBeTruthy();
+    expect(mockAccountScreen).not.toHaveBeenCalled();
   });
 });

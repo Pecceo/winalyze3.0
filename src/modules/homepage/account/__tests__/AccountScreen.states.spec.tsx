@@ -99,11 +99,7 @@ jest.mock('../components/AccountMenu', () => ({
   AccountMenu: () => null,
   useAccountMenuItems: () => [],
 }));
-jest.mock('../components/BackupCodesModal', () => ({ BackupCodesModal: () => null }));
 jest.mock('../components/BiometricAccessCard', () => ({ BiometricAccessCard: () => null }));
-jest.mock('../components/BirthDateModal', () => ({ BirthDateModal: () => null }));
-jest.mock('../components/ChangeEmailModal', () => ({ ChangeEmailModal: () => null }));
-jest.mock('../components/ChangePasswordModal', () => ({ ChangePasswordModal: () => null }));
 jest.mock('../components/DeleteAccountModal', () => ({ DeleteAccountModal: () => null }));
 jest.mock('../components/LanguageCard', () => ({ LanguageCard: () => null }));
 jest.mock('../components/LegalLinksCard', () => ({ LegalLinksCard: () => null }));

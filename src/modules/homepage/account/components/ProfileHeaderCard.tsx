@@ -16,6 +16,7 @@ type Props = {
   username?: string | null;
   birthDate?: string | null;
   onEditBirthDate?: () => void;
+  onEditProfile?: () => void;
 };
 
 function formatBirthDate(value?: string | null): string | null {
@@ -25,7 +26,13 @@ function formatBirthDate(value?: string | null): string | null {
   return `${match[3]}/${match[2]}/${match[1]}`;
 }
 
-export function ProfileHeaderCard({ email, username, birthDate, onEditBirthDate }: Props) {
+export function ProfileHeaderCard({
+  email,
+  username,
+  birthDate,
+  onEditBirthDate,
+  onEditProfile,
+}: Props) {
   const theme = useAppTheme();
   const displayName = username ?? COPY.userUnknownName;
   const initial = displayName.trim().charAt(0).toUpperCase() || '?';
@@ -103,21 +110,30 @@ export function ProfileHeaderCard({ email, username, birthDate, onEditBirthDate 
 
   return (
     <Surface style={styles.card} elevation={1}>
-      <View style={styles.row}>
-        <View style={styles.avatar}>
-          <Text style={styles.avatarText}>{initial}</Text>
-        </View>
-        <View style={styles.info}>
-          <Text style={styles.name} numberOfLines={1}>
-            {displayName}
-          </Text>
-          {email ? (
-            <Text style={styles.email} numberOfLines={1}>
-              {email}
+      <TouchableRipple
+        onPress={onEditProfile}
+        disabled={!onEditProfile}
+        accessibilityRole="button"
+        accessibilityLabel={COPY.menuProfileTitle}
+        testID="account.profile.open"
+      >
+        <View style={styles.row}>
+          <View style={styles.avatar}>
+            <Text style={styles.avatarText}>{initial}</Text>
+          </View>
+          <View style={styles.info}>
+            <Text style={styles.name} numberOfLines={1}>
+              {displayName}
             </Text>
-          ) : null}
+            {email ? (
+              <Text style={styles.email} numberOfLines={1}>
+                {email}
+              </Text>
+            ) : null}
+          </View>
+          {onEditProfile ? <ChevronRight size={iconSize} color={theme.colors.textMuted} /> : null}
         </View>
-      </View>
+      </TouchableRipple>
 
       <TouchableRipple
         onPress={onEditBirthDate}

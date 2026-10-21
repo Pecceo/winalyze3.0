@@ -3,7 +3,7 @@
 // Responsabilità: Incapsulare fetch/stato per profilo e logout utilizzando Supabase Auth provider.
 // Utilizzo: Importare gli hook in screen/componenti del modulo Account per ottenere profilo e logout.
 
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { track } from '@/core/analytics';
 import { useSupabaseAuth } from '@/core/auth/SupabaseAuthProvider';
@@ -60,6 +60,7 @@ export function useProfileQuery() {
 
 export function useLogout() {
   const auth = useSupabaseAuth();
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async () => {
       track('Account.Logout.Start');
@@ -69,6 +70,9 @@ export function useLogout() {
     },
     onError: (err: unknown) => {
       track('Account.Logout.Error', { code: mapErrorCode(err) });
+    },
+    onSettled: () => {
+      queryClient.removeQueries({ queryKey: accountKeys.root });
     },
   });
 }

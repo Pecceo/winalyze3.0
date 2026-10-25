@@ -29,8 +29,15 @@
     "league": "Campionato"
   },
   "search": {
-    "placeholder": "Cerca squadre, giocatori o arbitri",
-    "accessibilityLabel": "Cerca squadre, giocatori o arbitri",
+    "tabs": {
+      "all": "Tutti",
+      "leagues": "Campionati",
+      "teams": "Squadre",
+      "players": "Giocatori"
+    },
+    "placeholder": "Cerca campionati, squadre, giocatori…",
+    "placeholderCompact": "Cerca campionati e persone",
+    "accessibilityLabel": "Cerca campionati, squadre e giocatori",
     "clearLabel": "Cancella ricerca",
     "searchingSlow": "Ricerca in corso, potrebbe volerci qualche secondo...",
     "searching": "Ricerca in corso...",
@@ -39,8 +46,63 @@
     "minChars": "Minimo caratteri",
     "recents": "Ricerche recenti",
     "clearAll": "Cancella tutto",
+    "league": "Campionato",
     "team": "Squadra",
     "player": "Giocatore",
     "referee": "Arbitro"
+  },
+  "leagueInfo": {
+    "title": "Informazioni campionato",
+    "back": "Indietro",
+    "favorite": "Preferito",
+    "retry": "Impossibile caricare le informazioni. Tocca per riprovare.",
+    "unavailable": "Non disponibile",
+    "cta": "Vai al campionato",
+    "currentSeason": "Stagione attuale",
+    "section": "Informazioni",
+    "rows": {
+      "country": "Nazione",
+      "champion": "Campione in carica",
+      "teams": "Squadre",
+      "format": "Formato"
+    },
+    "formats": {
+      "roundTrip": "Andata e ritorno · {{days}} giornate",
+      "cup": "Coppa nazionale",
+      "unavailable": "Formato non disponibile"
+    },
+    "editorialFallback": "Una panoramica essenziale di {{league}}: storia, identità e sfide che rendono unica questa competizione.",
+    "editorial": {
+      "8": "Qui il ritmo non cala mai: stadi pieni, duelli continui e una corsa al titolo che tiene tutti con il fiato sospeso.",
+      "564": "Tra possesso palla, talento puro e rivalità centenarie, il calcio spagnolo trova il suo palcoscenico più brillante.",
+      "384": "Tattica, storia e derby incandescenti: ogni giornata aggiunge un capitolo alla tradizione italiana.",
+      "82": "Pressing, intensità e pubblico da record trasformano ogni weekend in uno spettacolo dal ritmo altissimo.",
+      "301": "È il luogo in cui le nuove stelle si affermano accanto ai grandi club, tra tecnica, fisicità e ambizione.",
+      "72": "Vivai d’eccellenza e calcio propositivo fanno di questo campionato una fucina costante di protagonisti.",
+      "462": "Tradizione, scouting e qualità tecnica si incontrano in una corsa al vertice spesso decisa nei dettagli.",
+      "9": "Una maratona senza sconti: promozione, playoff e piazze storiche rendono ogni punto preziosissimo.",
+      "85": "Il ritorno tra le grandi passa da qui, tra club blasonati, stadi caldi e una lotta serrata fino alla fine.",
+      "181": "Nel cuore dell’Austria convivono rivalità locali, giovani in ascesa e un calcio sempre più ambizioso.",
+      "208": "Talento emergente e sfide equilibrate: basta una giornata per riscrivere la corsa al titolo.",
+      "244": "Club storici e nuovi volti danno carattere a una competizione che riflette l’orgoglio calcistico croato.",
+      "262": "Organizzazione, contrasti e rivalità: qui il margine d’errore è minimo e il vertice non concede pause.",
+      "271": "Gioco coraggioso e progetti sostenibili accompagnano una corsa al titolo aperta fino all’ultimo.",
+      "304": "Fisicità, sorprese e sogni di promozione: il lato più combattivo del calcio francese vive qui.",
+      "325": "Derby accesi, passione sugli spalti e una storia che pesa in ogni sfida: il calcio greco si racconta così.",
+      "387": "Niente è scontato fino al fischio finale: tattica, carattere e continuità decidono una stagione lunghissima.",
+      "444": "Transizioni rapide, clima particolare e un calendario tutto suo disegnano una sfida diversa da ogni altra.",
+      "453": "Pressing, giovani talenti e trasferte difficili alimentano il cuore competitivo del calcio polacco.",
+      "501": "Storia e rivalità leggendarie danno a ogni derby un’intensità che va ben oltre la classifica.",
+      "567": "Tecnica e continuità valgono più di tutto in una corsa alla promozione lunga, tesa e imprevedibile.",
+      "573": "Equilibrio, dinamismo e talenti emergenti scandiscono il campionato che anima il calcio svedese.",
+      "591": "Disciplina tattica e stadi moderni fanno da cornice a una lotta serrata per ogni posizione.",
+      "600": "Colore, pressione e passione: qui il fattore campo può cambiare l’inerzia di un’intera stagione.",
+      "636": "Rivalità storiche, tecnica e temperamento rendono ogni partita una storia capace di cambiare all’improvviso.",
+      "648": "Un viaggio attraverso talenti, identità regionali e ritmi diversi: la stagione brasiliana non smette di sorprendere.",
+      "743": "Apertura, Clausura e Liguilla: una formula che richiede regolarità, sangue freddo e il momento giusto per colpire.",
+      "779": "Conference, distanze immense e playoff costruiscono un calcio in evoluzione, con una firma inconfondibilmente americana.",
+      "944": "Ambizione, talento internazionale e rivalità sempre più accese stanno cambiando il volto di questa competizione.",
+      "968": "Tecnica, disciplina e velocità si fondono in un calcio dal profilo riconoscibile e sorprendentemente moderno."
+    }
   }
 }

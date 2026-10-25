@@ -8,7 +8,7 @@ import type { League } from '../types';
 
 export type LeaguesSummary = { leaguesCount: number; countriesCount: number };
 
-// Chiave paese coerente con CountryLeaguesAccordion (country_id, poi country, poi unknown).
+// Chiave paese coerente con i dati normalizzati della lista Home.
 function countryKey(league: League): string {
   if (typeof league.country_id === 'number') return `id:${league.country_id}`;
   const country = (league.country ?? '').trim().toLowerCase();

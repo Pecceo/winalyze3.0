@@ -1,0 +1,181 @@
+{
+  "method": "Supabase list_tables read-only metadata, no execute_sql",
+  "date": "2026-10-24",
+  "projectId": "qxzlnjjzvljtdyewyjhb",
+  "note": "rows is metadata, not a verified count; view definition and policies still PENDING",
+  "tables": [
+    {
+      "name": "public.countries",
+      "rls_enabled": true,
+      "rows": 0,
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "integer",
+          "format": "int4",
+          "options": ["updatable"]
+        },
+        {
+          "name": "name",
+          "data_type": "text",
+          "format": "text",
+          "options": ["updatable"]
+        },
+        {
+          "name": "code",
+          "data_type": "text",
+          "format": "text",
+          "options": ["nullable", "updatable"]
+        },
+        {
+          "name": "flag_image",
+          "data_type": "text",
+          "format": "text",
+          "options": ["nullable", "updatable"]
+        },
+        {
+          "name": "continent",
+          "data_type": "text",
+          "format": "text",
+          "options": ["nullable", "updatable"]
+        },
+        {
+          "name": "last_updated",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": ["nullable", "updatable"],
+          "default_value": "now()"
+        },
+        {
+          "name": "continent_id",
+          "data_type": "integer",
+          "format": "int4",
+          "options": ["nullable", "updatable"]
+        }
+      ],
+      "primary_keys": ["id"]
+    },
+    {
+      "name": "public.leagues",
+      "rls_enabled": true,
+      "rows": 30,
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "integer",
+          "format": "int4",
+          "options": ["updatable"]
+        },
+        {
+          "name": "name",
+          "data_type": "text",
+          "format": "text",
+          "options": ["updatable"]
+        },
+        {
+          "name": "logo",
+          "data_type": "text",
+          "format": "text",
+          "options": ["nullable", "updatable"]
+        },
+        {
+          "name": "season",
+          "data_type": "integer",
+          "format": "int4",
+          "options": ["nullable", "updatable"]
+        },
+        {
+          "name": "current_season_id",
+          "data_type": "integer",
+          "format": "int4",
+          "options": ["nullable", "updatable"]
+        },
+        {
+          "name": "current_season_name",
+          "data_type": "text",
+          "format": "text",
+          "options": ["nullable", "updatable"]
+        },
+        {
+          "name": "data",
+          "data_type": "jsonb",
+          "format": "jsonb",
+          "options": ["nullable", "updatable"]
+        },
+        {
+          "name": "last_updated",
+          "data_type": "timestamp with time zone",
+          "format": "timestamptz",
+          "options": ["nullable", "updatable"],
+          "default_value": "now()"
+        },
+        {
+          "name": "country",
+          "data_type": "integer",
+          "format": "int4",
+          "options": ["nullable", "updatable"]
+        },
+        {
+          "name": "starting_at",
+          "data_type": "text",
+          "format": "text",
+          "options": ["nullable", "updatable"]
+        },
+        {
+          "name": "ending_at",
+          "data_type": "text",
+          "format": "text",
+          "options": ["nullable", "updatable"]
+        },
+        {
+          "name": "sub_type",
+          "data_type": "text",
+          "format": "text",
+          "options": ["nullable", "updatable"]
+        },
+        {
+          "name": "type",
+          "data_type": "text",
+          "format": "text",
+          "options": ["nullable", "updatable"]
+        }
+      ],
+      "primary_keys": ["id"]
+    },
+    {
+      "name": "public.league_colors",
+      "rls_enabled": true,
+      "rows": 10,
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "integer",
+          "format": "int4",
+          "options": ["identity", "updatable"],
+          "identity_generation": "BY DEFAULT"
+        },
+        {
+          "name": "background_color",
+          "data_type": "text",
+          "format": "text",
+          "options": ["nullable", "updatable"]
+        },
+        {
+          "name": "text_color",
+          "data_type": "text",
+          "format": "text",
+          "options": ["nullable", "updatable"]
+        }
+      ],
+      "primary_keys": ["id"]
+    }
+  ],
+  "restVerification": {
+    "view": "home_leagues_with_colors",
+    "result": "HTTP 200",
+    "rows": 30,
+    "idsExactlyMatchApprovedRegistry": true,
+    "logosAllSportmonksCDN": true,
+    "selectedColumns": ["id", "name", "logo", "country_name", "background_color"]
+  }
+}

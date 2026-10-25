@@ -11,6 +11,11 @@ jest.mock('@/src/core/flags', () => ({
 
 jest.mock('../services/search', () => ({
   __esModule: true,
+  mergeSearchResults: (leagueResults: SearchResult[], remoteResults: SearchResult[]) => [
+    ...leagueResults,
+    ...remoteResults,
+  ],
+  searchLeagueResults: jest.fn(() => []),
   searchAll: jest.fn(
     (q: string, opts?: { signal?: AbortSignal }) =>
       new Promise((resolve, reject) => {
@@ -34,6 +39,7 @@ describe('home/useSearch abort behavior', () => {
 
   beforeEach(() => {
     jest.useFakeTimers();
+    jest.requireMock('../services/search').searchLeagueResults.mockReturnValue([]);
   });
   afterEach(() => {
     jest.useRealTimers();
@@ -126,6 +132,22 @@ describe('home/useSearch abort behavior', () => {
     expect(result.current.searchQuery).toBe('');
     expect(result.current.searchResults).toEqual([]);
     expect(result.current.searchStatus).toBe('idle');
+  });
+
+  it('retains local leagues and exposes the remote error when the RPC fails', async () => {
+    const service = jest.requireMock('../services/search');
+    const league = { id: '8', name: 'Premier League', type: 'league' };
+    service.searchLeagueResults.mockReturnValueOnce([league]);
+    mockSearchAll.mockRejectedValueOnce(new Error('Remote search unavailable'));
+    const { result } = renderHook(() => useSearch());
+    await act(async () => {
+      await result.current.performSearch('premier');
+      await jest.advanceTimersByTimeAsync(250);
+    });
+    expect(result.current.searchResults).toEqual([league]);
+    expect(result.current.searchStatus).toBe('error');
+    expect(result.current.searchErrorMessage).toBe('Remote search unavailable');
+    expect(result.current.searching).toBe(false);
   });
 
   it('debounces rapid input so only the final query reaches the RPC', async () => {

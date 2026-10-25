@@ -48,24 +48,24 @@ describe('SearchResultsList snapshot', () => {
         teamName: 'Team One',
         image: undefined,
       } as SearchResult,
-      { id: 'r1', name: 'Referee One', type: 'referee', image: undefined } as SearchResult,
+      { id: 'l1', name: 'League One', type: 'league', countryName: 'Italy' } as SearchResult,
     ];
 
-    const { getByText } = renderWithTheme(
+    const { getByText, getAllByText } = renderWithTheme(
       <SearchResultsList items={items} onPressItem={jest.fn()} />,
     );
     const labels = [
-      getByText('Team One').props?.children,
+      getAllByText('Team One')[0].props?.children,
       getByText('Player One').props?.children,
-      getByText('Referee One').props?.children,
-      getByText('Arbitro').props?.children,
+      getByText('League One').props?.children,
+      getByText('Italia').props?.children,
     ];
     expect(labels).toMatchInlineSnapshot(`
 [
   "Team One",
   "Player One",
-  "Referee One",
-  "Arbitro",
+  "League One",
+  "Italia",
 ]
 `);
   });

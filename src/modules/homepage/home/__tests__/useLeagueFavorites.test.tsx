@@ -11,6 +11,19 @@ const leagues = [
 ];
 
 describe('home/useLeagueFavorites hook', () => {
+  it('keeps Home and info page favorites synchronized while both are mounted', async () => {
+    const { result } = renderHook(() => ({
+      home: useLeagueFavorites(leagues),
+      info: useLeagueFavorites([]),
+    }));
+    await waitFor(() =>
+      expect(result.current.home.hydrated && result.current.info.hydrated).toBe(true),
+    );
+    act(() => result.current.info.toggleFavorite('3'));
+    expect(result.current.home.isFavorite('3')).toBe(true);
+    act(() => result.current.home.toggleFavorite('3'));
+    expect(result.current.info.isFavorite('3')).toBe(false);
+  });
   beforeEach(() => {
     (AsyncStorage as { __reset?: () => void }).__reset?.();
   });
@@ -68,7 +81,7 @@ describe('home/useLeagueFavorites hook', () => {
     });
   });
 
-  it('prunes stale ids that are not present in leagues', async () => {
+  it('preserves ids that are absent from the current response', async () => {
     await saveFavoriteLeagueIds(['999', '2']);
 
     const { result } = renderHook(() =>
@@ -76,10 +89,11 @@ describe('home/useLeagueFavorites hook', () => {
     );
 
     await waitFor(() => expect(result.current.hydrated).toBe(true));
-    await waitFor(() => expect(result.current.favoriteLeagueIds).toEqual(['2']));
+    await waitFor(() => expect(result.current.favoriteLeagueIds).toEqual(['999', '2']));
+    expect(result.current.favoriteLeagues.map((league) => league.id)).toEqual(['2']);
   });
 
-  it('prunes removed leagues during the rerender that changes the available set', async () => {
+  it('does not erase favorites when a rerender receives a partial league set', async () => {
     await saveFavoriteLeagueIds(['1', '2']);
     let currentLeagues = leagues;
     const { result, rerender } = renderHook(() => useLeagueFavorites(currentLeagues));
@@ -90,6 +104,7 @@ describe('home/useLeagueFavorites hook', () => {
     currentLeagues = [leagues[1]];
     rerender({});
 
-    expect(result.current.favoriteLeagueIds).toEqual(['2']);
+    expect(result.current.favoriteLeagueIds).toEqual(['1', '2']);
+    expect(result.current.favoriteLeagues.map((league) => league.id)).toEqual(['2']);
   });
 });

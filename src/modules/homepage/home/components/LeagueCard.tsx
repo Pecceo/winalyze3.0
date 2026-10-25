@@ -3,14 +3,17 @@
 
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
+import { Trophy } from 'lucide-react-native';
 import React, { memo, useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Box, Text, useAppTheme } from '@/core/theme';
+import { Text, useAppTheme } from '@/core/theme';
 import { Image } from '@/shared/components/SafeImage';
 import { leagueEntryHref } from '@/shared/navigation/detailRoutes';
 import { t } from '@/src/core/i18n';
 import { isHttpUrl } from '@/src/shared/utils/url';
+
+import { LEAGUE_LOGO_CACHE_POLICY } from '../lib/leagueLogo';
 
 interface LeagueCardProps {
   id: string;
@@ -19,6 +22,15 @@ interface LeagueCardProps {
   color?: string;
   size: number;
   testID?: string;
+}
+
+function getReadableTextColor(background: string | undefined, fallback: string): string {
+  if (!background || !/^#[0-9a-fA-F]{6}$/.test(background)) return fallback;
+  const red = Number.parseInt(background.slice(1, 3), 16) / 255;
+  const green = Number.parseInt(background.slice(3, 5), 16) / 255;
+  const blue = Number.parseInt(background.slice(5, 7), 16) / 255;
+  const luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+  return luminance > 0.62 ? '#071018' : '#FFFFFF';
 }
 
 export const LeagueCard = memo(function LeagueCard({
@@ -41,10 +53,8 @@ export const LeagueCard = memo(function LeagueCard({
     if (!/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(normalized)) return undefined;
     return normalized;
   }, [color]);
-  const logoUri = useMemo(() => {
-    if (isHttpUrl(logoUrl)) return logoUrl as string;
-    return `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(displayName)}`;
-  }, [logoUrl, displayName]);
+  const logoUri = useMemo(() => (isHttpUrl(logoUrl) ? (logoUrl as string) : undefined), [logoUrl]);
+  const titleColor = getReadableTextColor(resolvedColor, theme.colors.textPrimary);
 
   const styles = useMemo(
     () =>
@@ -65,22 +75,37 @@ export const LeagueCard = memo(function LeagueCard({
           padding: theme.spacing.sm,
         },
         logo: {
-          height: size * 0.56,
-          width: size * 0.56,
+          height: size * 0.43,
+          width: size * 0.43,
+        },
+        logoSlot: {
+          alignItems: 'center',
+          borderRadius: theme.radius.md,
+          height: size * 0.57,
+          justifyContent: 'center',
+          width: size * 0.57,
+        },
+        shade: {
+          bottom: 0,
+          left: 0,
+          position: 'absolute',
+          right: 0,
+          top: 0,
         },
         title: {
-          color: theme.colors.textPrimary,
+          color: titleColor,
           fontFamily: theme.fonts.semibold,
-          fontSize: theme.fontSizes.sm,
+          fontSize: theme.fontSizes.xs,
           marginTop: theme.spacing.sm,
           textAlign: 'center',
         },
         wrapper: {
           alignItems: 'center',
+          height: size,
           width: size,
         },
       }),
-    [theme, size],
+    [theme, size, titleColor],
   );
   const backgroundColors = useMemo<[string, string]>(
     () =>
@@ -108,20 +133,29 @@ export const LeagueCard = memo(function LeagueCard({
         end={{ x: 1, y: 1 }}
         style={cardStyle}
       >
+        <LinearGradient
+          colors={['rgba(255,255,255,0.10)', 'rgba(0,0,0,0.17)']}
+          style={styles.shade}
+        />
         <View style={styles.cardInner}>
-          <Image
-            source={{ uri: logoUri }}
-            style={styles.logo}
-            contentFit="contain"
-            testID={`home.league.${id}.logo`}
-          />
+          <View style={styles.logoSlot} testID={`home.league.${id}.logoSlot`}>
+            {logoUri ? (
+              <Image
+                source={{ uri: logoUri }}
+                style={styles.logo}
+                contentFit="contain"
+                cachePolicy={LEAGUE_LOGO_CACHE_POLICY}
+                testID={`home.league.${id}.logo`}
+              />
+            ) : (
+              <Trophy size={Math.round(size * 0.28)} color={theme.colors.accent} />
+            )}
+          </View>
+          <Text style={styles.title} numberOfLines={2}>
+            {displayName}
+          </Text>
         </View>
       </LinearGradient>
-      <Box paddingTop="sm" paddingHorizontal="xs">
-        <Text style={styles.title} numberOfLines={2}>
-          {displayName}
-        </Text>
-      </Box>
     </Pressable>
   );
 });

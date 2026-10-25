@@ -6,7 +6,12 @@ import { logger } from '@/src/core/logger/logger';
 
 import { SEARCH } from '../constants';
 
-import { SearchResultListSchema, SearchRpcRowListSchema, type SearchResult } from './schemas';
+import {
+  SearchResultListSchema,
+  SearchRpcRowListSchema,
+  type League,
+  type SearchResult,
+} from './schemas';
 
 const SCOPE = 'Homepage.Home.Search';
 
@@ -117,7 +122,7 @@ export async function searchAll(
       rpcRoundTripMs,
     });
 
-    return results;
+    return await enrichSearchCountries(supabase, results, opts.signal);
   } catch (error) {
     if ((error as Error | undefined)?.name === 'AbortError') {
       throw error;
@@ -136,6 +141,66 @@ export async function searchAll(
       'Non siamo riusciti a completare la ricerca. Riprova tra poco.',
       { cause: error },
     );
+  }
+}
+
+export async function enrichSearchCountries(
+  client: SupabaseClientType,
+  results: SearchResult[],
+  signal?: AbortSignal,
+): Promise<SearchResult[]> {
+  const teamIds = results.filter((r) => r.type === 'team').map((r) => Number(r.id));
+  const playerIds = results.filter((r) => r.type === 'player').map((r) => Number(r.id));
+  if (!teamIds.length && !playerIds.length) return results;
+  try {
+    const [teams, players] = await Promise.all([
+      teamIds.length
+        ? client
+            .from('teams')
+            .select('id,country')
+            .in('id', teamIds)
+            .abortSignal(signal ?? new AbortController().signal)
+        : Promise.resolve({ data: [], error: null }),
+      playerIds.length
+        ? client
+            .from('players')
+            .select('id,country_id')
+            .in('id', playerIds)
+            .abortSignal(signal ?? new AbortController().signal)
+        : Promise.resolve({ data: [], error: null }),
+    ]);
+    if (teams.error || players.error) throw new Error('Search country lookup failed');
+    const ids = [
+      ...new Set(
+        [
+          ...(teams.data ?? []).map((r) => r.country),
+          ...(players.data ?? []).map((r) => r.country_id),
+        ].filter((id): id is number => id !== null),
+      ),
+    ];
+    if (!ids.length) return results;
+    const countries = await client
+      .from('countries')
+      .select('id,name,flag_image')
+      .in('id', ids)
+      .abortSignal(signal ?? new AbortController().signal);
+    if (countries.error) throw countries.error;
+    return results.map((result) => {
+      const countryId =
+        result.type === 'team'
+          ? teams.data?.find((r) => String(r.id) === result.id)?.country
+          : players.data?.find((r) => String(r.id) === result.id)?.country_id;
+      const country = countries.data?.find((r) => r.id === countryId);
+      return country
+        ? { ...result, countryName: country.name, countryFlag: country.flag_image ?? undefined }
+        : result;
+    });
+  } catch (error) {
+    if (signal?.aborted) throw createAbortError();
+    logger.warn(`${SCOPE}.CountriesUnavailable`, {
+      message: error instanceof Error ? error.message : String(error),
+    });
+    return results;
   }
 }
 
@@ -160,7 +225,7 @@ export function mapSearchResults(rows: unknown[]): SearchResult[] {
       return left.name.localeCompare(right.name);
     })
     .filter(
-      (row) => row.type === 'team' || row.type === 'referee' || Boolean(row.team_name?.trim()),
+      (row) => row.type !== 'referee' && (row.type !== 'player' || Boolean(row.team_name?.trim())),
     )
     .slice(0, SEARCH.RESULT_LIMIT)
     .map((row) => {
@@ -171,7 +236,9 @@ export function mapSearchResults(rows: unknown[]): SearchResult[] {
         type: row.type,
       };
 
-      return row.team_name ? { ...result, teamName: row.team_name } : result;
+      if (row.team_name) return { ...result, teamName: row.team_name };
+      if (row.country_name) return { ...result, countryName: row.country_name };
+      return result;
     });
 
   const parsedResults = SearchResultListSchema.safeParse(normalized);
@@ -188,4 +255,95 @@ export function mapSearchResults(rows: unknown[]): SearchResult[] {
   }
 
   return parsedResults.data;
+}
+
+function normalizeSearchText(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLocaleLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+function getLeagueMatchRank(name: string, query: string): number | null {
+  if (!name || !query || !name.includes(query)) return null;
+  if (name === query) return 1;
+  if (` ${name} `.includes(` ${query} `)) return 2;
+  if (name.startsWith(query)) return 3;
+  if (name.includes(` ${query}`)) return 4;
+  return 5;
+}
+
+export function searchLeagueResults(leagues: readonly League[], query: string): SearchResult[] {
+  const normalizedQuery = normalizeSearchText(query.trim().slice(0, SEARCH.QUERY_MAX_LEN));
+  if (normalizedQuery.length < SEARCH.MIN_CHARS) return [];
+
+  return leagues
+    .map((league) => ({
+      league,
+      rank: getLeagueMatchRank(normalizeSearchText(league.name ?? ''), normalizedQuery),
+    }))
+    .filter((entry): entry is { league: League; rank: number } => entry.rank !== null)
+    .sort((left, right) => {
+      if (left.rank !== right.rank) return left.rank - right.rank;
+      const byName = (left.league.name ?? '').localeCompare(right.league.name ?? '', undefined, {
+        sensitivity: 'base',
+      });
+      if (byName !== 0) return byName;
+      return String(left.league.id).localeCompare(String(right.league.id), undefined, {
+        numeric: true,
+      });
+    })
+    .slice(0, SEARCH.RESULT_LIMIT)
+    .map(({ league }) => ({
+      id: String(league.id),
+      name: league.name?.trim() || 'Campionato',
+      image: league.logo,
+      type: 'league' as const,
+      ...(league.flag ? { countryFlag: league.flag } : {}),
+      ...((league.country ?? '').trim() ? { countryName: league.country?.trim() } : {}),
+    }));
+}
+
+export function mergeSearchResults(
+  leagueResults: readonly SearchResult[],
+  remoteResults: readonly SearchResult[],
+): SearchResult[] {
+  const seen = new Set<string>();
+  const merged: SearchResult[] = [];
+  if (leagueResults.length === 0) {
+    return remoteResults
+      .filter((result) => {
+        const key = `${result.type}:${result.id}`;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      })
+      .slice(0, SEARCH.RESULT_LIMIT);
+  }
+  const groups = new Map<SearchResult['type'], SearchResult[]>();
+  // Keep relevance order within each category, sharing slots across present categories.
+  // The RPC does not expose its rank in SearchResult, so cross-source scores are not comparable.
+  [...leagueResults, ...remoteResults].forEach((result) => {
+    const key = `${result.type}:${result.id}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    const group = groups.get(result.type) ?? [];
+    group.push(result);
+    groups.set(result.type, group);
+  });
+
+  for (let index = 0; merged.length < SEARCH.RESULT_LIMIT; index += 1) {
+    let added = false;
+    for (const group of groups.values()) {
+      const result = group[index];
+      if (!result || merged.length >= SEARCH.RESULT_LIMIT) continue;
+      merged.push(result);
+      added = true;
+    }
+    if (!added) break;
+  }
+
+  return merged;
 }

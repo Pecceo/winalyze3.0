@@ -9,7 +9,7 @@ import { HomeScreen } from '../screens/HomeScreen';
 const mockUseHomeLeagues = jest.fn();
 const mockUseHomeLeagueFavorites = jest.fn();
 const mockLeagueCarousel = jest.fn();
-const mockCountryAccordion = jest.fn();
+const mockLeagueList = jest.fn();
 
 jest.mock('react-native-safe-area-context', () => {
   const actual = jest.requireActual('react-native-safe-area-context');
@@ -59,6 +59,7 @@ jest.mock('../hooks', () => ({
 jest.mock('../components', () => ({
   __esModule: true,
   HomeHeader: () => null,
+  HomeBackground: () => null,
   SearchBar: () => null,
   SectionTitle: () => null,
   LoadingState: () => null,
@@ -66,8 +67,8 @@ jest.mock('../components', () => ({
     mockLeagueCarousel(props);
     return null;
   },
-  CountryLeaguesAccordion: (props: unknown) => {
-    mockCountryAccordion(props);
+  LeagueList: (props: unknown) => {
+    mockLeagueList(props);
     return null;
   },
 }));
@@ -98,7 +99,7 @@ describe('HomeScreen favorites flow', () => {
 
     expect(getByText('Non hai ancora campionati preferiti')).toBeTruthy();
     expect(mockLeagueCarousel).not.toHaveBeenCalled();
-    expect(mockCountryAccordion).toHaveBeenCalled();
+    expect(mockLeagueList).toHaveBeenCalled();
   });
 
   it('renders favorite carousel when favorites are available', () => {

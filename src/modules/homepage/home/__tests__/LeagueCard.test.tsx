@@ -34,17 +34,19 @@ describe('HomeLeagueCard', () => {
     });
   });
 
-  it('renders the league logo directly without a white plate', () => {
+  it('renders the original league logo in a transparent slot', () => {
     const { getByTestId } = renderWithTheme(
       <LeagueCard id="384" logoUrl="https://cdn.example/serie-a.png" name="Serie A" size={140} />,
     );
 
     const logo = getByTestId('home.league.384.logo');
-    const parentStyle = StyleSheet.flatten(logo.parent?.props.style);
+    const slot = getByTestId('home.league.384.logoSlot');
+    const parentStyle = StyleSheet.flatten(slot.props.style);
     const logoStyle = StyleSheet.flatten(logo.props.style);
 
-    expect(parentStyle?.backgroundColor).not.toBe(baseTheme.colors.white);
-    expect(logoStyle).toMatchObject({ height: 78.4, width: 78.4 });
+    expect(parentStyle?.backgroundColor).toBeUndefined();
+    expect(logoStyle?.height).toBeCloseTo(60.2);
+    expect(logoStyle?.width).toBeCloseTo(60.2);
   });
 
   it('matches snapshot', () => {

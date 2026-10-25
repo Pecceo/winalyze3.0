@@ -17,6 +17,7 @@
   },
   "include": ["**/*.ts", "**/*.tsx", "**/*.d.ts"],
   "exclude": [
+    "WinAlyze_APP02_A2_KIT_CODEX_COMPLETO/**",
     "supabase/functions/**",
     "src/modules/homepage/price/types/stubs/zod.d.ts",
     "node_modules",

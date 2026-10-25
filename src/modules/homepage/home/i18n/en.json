@@ -29,8 +29,15 @@
     "league": "League"
   },
   "search": {
-    "placeholder": "Search teams, players or referees",
-    "accessibilityLabel": "Search teams, players or referees",
+    "tabs": {
+      "all": "All",
+      "leagues": "Leagues",
+      "teams": "Teams",
+      "players": "Players"
+    },
+    "placeholder": "Search leagues, teams, players…",
+    "placeholderCompact": "Search leagues and people",
+    "accessibilityLabel": "Search leagues, teams and players",
     "clearLabel": "Clear search",
     "searchingSlow": "Searching, this may take a few seconds...",
     "searching": "Searching...",
@@ -39,8 +46,63 @@
     "minChars": "Minimum characters",
     "recents": "Recent searches",
     "clearAll": "Clear all",
+    "league": "League",
     "team": "Team",
     "player": "Player",
     "referee": "Referee"
+  },
+  "leagueInfo": {
+    "title": "League information",
+    "back": "Back",
+    "favorite": "Favorite",
+    "retry": "We couldn't load this information. Tap to try again.",
+    "unavailable": "Not available",
+    "cta": "Go to league",
+    "currentSeason": "Current season",
+    "section": "Information",
+    "rows": {
+      "country": "Country",
+      "champion": "Defending champion",
+      "teams": "Teams",
+      "format": "Format"
+    },
+    "formats": {
+      "roundTrip": "Home and away · {{days}} matchdays",
+      "cup": "National cup",
+      "unavailable": "Format unavailable"
+    },
+    "editorialFallback": "A concise guide to {{league}}: its identity, history and the contests that make it unique.",
+    "editorial": {
+      "8": "High pace, full stadiums and breathless challenges: the Premier League is the great stage of English football.",
+      "9": "The Championship is a marathon of English football: pace, full stadiums and promotion to be won until the final day.",
+      "72": "Technical football and excellent academies: the Eredivisie is the Dutch top flight.",
+      "82": "Intensity, pressing and great classics: the Bundesliga lights up German football.",
+      "85": "The 2nd Bundesliga mixes tradition and ambition, with historic clubs ready to fight for a return to the big leagues.",
+      "181": "The Admiral Bundesliga tells the story of Austrian football between technique, local rivalries and growing new generations.",
+      "208": "The Belgian Pro League is a laboratory of talents and balanced duels, where every day can change the race for the title.",
+      "244": "The 1. HNL brings the character of Croatian football to the pitch, between historic clubs and young people ready to show off.",
+      "262": "The Chance Liga thrives on contrasts, rivalries and organisation: the top of Czech football does not allow breaks.",
+      "271": "The Danish Superliga values ​​courageous play and sustainable projects, in an always open title race.",
+      "301": "Elegance, talent and open duels: Ligue 1 is the pinnacle of French football.",
+      "304": "Ligue 2 is the most combative side of French football: physical matches, surprises and dreams of promotion.",
+      "325": "The Greek Super League combines passion, incandescent derbies and a football history that weighs on every challenge.",
+      "384": "Tradition, tactics and hot derbies: Serie A is the heart of Italian football.",
+      "387": "The Italian Serie B is a training ground for tactics and character, where the season is often decided in detail.",
+      "444": "The Eliteserien expresses Norwegian football: intensity, quick transitions and matches conditioned by a unique calendar.",
+      "453": "The Ekstraklasa is the competitive heart of Polish football, with pressing, young talents and always challenging away games.",
+      "462": "Passion, technique and unique atmospheres: the Primeira Liga is the stage of Portuguese football.",
+      "501": "The Scottish Premiership is steeped in history and legendary rivalries, with an intensity that makes every derby special.",
+      "564": "Technique, identity and historical rivalries: LaLiga brings together the best of Spanish football.",
+      "567": "The Spanish Liga 2 is a long and unpredictable challenge, in which technique and continuity are worth promotion.",
+      "573": "The Allsvenskan brings Swedish football into a dynamic dimension, with emerging talents and great balance.",
+      "591": "The Swiss Super League combines tactical discipline, modern stadiums and a close fight for every position.",
+      "600": "The Turkish Süper Lig is colour, pressure and passion: a championship in which the pitch factor always weighs.",
+      "636": "Argentina's Liga Profesional is technical and temperamental, with historic rivalries and matches with unpredictable endings.",
+      "648": "The Brazilian Serie A is a journey through talent, intensity and regional identity, with an always compelling season.",
+      "743": "The Liga MX alternates Apertura and Clausura, then turns on the Liguilla: a formula that rewards regularity and composure.",
+      "779": "The MLS grows between conferences, immense away games and playoffs: an evolving football with an all-American signature.",
+      "944": "The Saudi Pro League is experiencing a new season of ambition, international talent and increasingly heated rivalries.",
+      "968": "The J1 League values ​​technique, discipline and speed, with a recognizable identity in Asian football."
+    }
   }
 }

@@ -29,8 +29,15 @@
     "league": "Liga"
   },
   "search": {
-    "placeholder": "Teams, Spieler oder Schiedsrichter suchen",
-    "accessibilityLabel": "Teams, Spieler oder Schiedsrichter suchen",
+    "tabs": {
+      "all": "Alle",
+      "leagues": "Ligen",
+      "teams": "Teams",
+      "players": "Spieler"
+    },
+    "placeholder": "Ligen, Teams, Spieler suchen…",
+    "placeholderCompact": "Ligen und Personen suchen",
+    "accessibilityLabel": "Ligen, Teams und Spieler suchen",
     "clearLabel": "Suche löschen",
     "searchingSlow": "Suche läuft, das kann ein paar Sekunden dauern...",
     "searching": "Suche läuft...",
@@ -39,8 +46,63 @@
     "minChars": "Minimale Zeichen",
     "recents": "Letzte Suchen",
     "clearAll": "Alles löschen",
+    "league": "Liga",
     "team": "Team",
     "player": "Spieler",
     "referee": "Schiedsrichter"
+  },
+  "leagueInfo": {
+    "title": "Liga-Informationen",
+    "back": "Zurück",
+    "favorite": "Favorit",
+    "retry": "Die Informationen konnten nicht geladen werden. Zum erneuten Versuch tippen.",
+    "unavailable": "Nicht verfügbar",
+    "cta": "Zur Liga",
+    "currentSeason": "Aktuelle Saison",
+    "section": "Informationen",
+    "rows": {
+      "country": "Land",
+      "champion": "Amtierender Meister",
+      "teams": "Mannschaften",
+      "format": "Format"
+    },
+    "formats": {
+      "roundTrip": "Hin- und Rückrunde · {{days}} Spieltage",
+      "cup": "Nationaler Pokal",
+      "unavailable": "Format nicht verfügbar"
+    },
+    "editorialFallback": "Ein kompakter Einblick in {{league}}: Identität, Geschichte und die Duelle, die sie einzigartig machen.",
+    "editorial": {
+      "8": "Hohes Tempo, volle Stadien und atemlose Herausforderungen: Die Premier League ist die große Bühne des englischen Fußballs.",
+      "9": "Die Meisterschaft ist ein Marathon des englischen Fußballs: Tempo, volle Stadien und Aufstieg, den es bis zum letzten Tag zu gewinnen gilt.",
+      "72": "Technischer Fußball und hervorragende Akademien: Die Eredivisie ist die höchste niederländische Spielklasse.",
+      "82": "Intensität, Pressing und tolle Klassiker: Die Bundesliga bringt den deutschen Fußball zum Leuchten.",
+      "85": "Die 2. Bundesliga vereint Tradition und Ehrgeiz, mit historischen Vereinen, die bereit sind, um die Rückkehr in die großen Ligen zu kämpfen.",
+      "181": "Die Admiral Bundesliga erzählt die Geschichte des österreichischen Fußballs zwischen Technik, lokalen Rivalitäten und heranwachsenden neuen Generationen.",
+      "208": "Die belgische Pro League ist ein Labor voller Talente und ausgeglichener Duelle, in dem sich das Rennen um den Titel jeden Tag ändern kann.",
+      "244": "Die 1. HNL bringt den Charakter des kroatischen Fußballs auf den Platz, zwischen historischen Vereinen und jungen Leuten, die bereit sind, anzugeben.",
+      "262": "Die Chance Liga lebt von Kontrasten, Rivalitäten und Organisation: Die Spitze des tschechischen Fußballs duldet keine Pausen.",
+      "271": "Die dänische Superliga legt Wert auf mutiges Spiel und nachhaltige Projekte in einem stets offenen Titelrennen.",
+      "301": "Eleganz, Talent und offene Duelle: Die Ligue 1 ist die Königsklasse des französischen Fußballs.",
+      "304": "Die Ligue 2 ist die kämpferischste Seite des französischen Fußballs: physische Spiele, Überraschungen und Träume vom Aufstieg.",
+      "325": "Die griechische Superliga vereint Leidenschaft, strahlende Derbys und eine Fußballgeschichte, die jede Herausforderung belastet.",
+      "384": "Tradition, Taktik und heiße Derbys: Die Serie A ist das Herz des italienischen Fußballs.",
+      "387": "Die italienische Serie B ist ein Trainingsgelände für Taktik und Charakter, wo die Saison oft im Detail entschieden wird.",
+      "444": "Die Eliteserien ist Ausdruck des norwegischen Fußballs: Intensität, schnelle Übergänge und Spiele, die durch einen einzigartigen Kalender geprägt sind.",
+      "453": "Die Ekstraklasa ist das Wettkampfzentrum des polnischen Fußballs mit Pressing, jungen Talenten und stets herausfordernden Auswärtsspielen.",
+      "462": "Leidenschaft, Technik und einzigartige Atmosphären: Die Primeira Liga ist die Bühne des portugiesischen Fußballs.",
+      "501": "Die schottische Premier League ist reich an Geschichte und legendären Rivalitäten, mit einer Intensität, die jedes Derby zu etwas Besonderem macht.",
+      "564": "Technik, Identität und historische Rivalitäten: LaLiga vereint das Beste des spanischen Fußballs.",
+      "567": "Die spanische Liga 2 ist eine lange und unvorhersehbare Herausforderung, bei der Technik und Kontinuität eine Förderung wert sind.",
+      "573": "Die Allsvenskan bringt den schwedischen Fußball in eine dynamische Dimension, mit aufstrebenden Talenten und großer Balance.",
+      "591": "Die Schweizer Super League vereint taktische Disziplin, moderne Stadien und einen engen Kampf um jede Position.",
+      "600": "Die türkische Süper Lig ist Farbe, Druck und Leidenschaft: eine Meisterschaft, in der immer der Pitch-Faktor zählt.",
+      "636": "Argentiniens Liga Profesional ist technisch und temperamentvoll, mit historischen Rivalitäten und Spielen mit unvorhersehbaren Enden.",
+      "648": "Die brasilianische Serie A ist eine Reise durch Talent, Intensität und regionale Identität mit einer stets fesselnden Saison.",
+      "743": "Die Liga MX wechselt zwischen Apertura und Clausura und wechselt dann zur Liguilla: eine Formel, die Regelmäßigkeit und Gelassenheit belohnt.",
+      "779": "Die MLS wächst zwischen Konferenzen, riesigen Auswärtsspielen und Playoffs: ein sich entwickelnder Fußball mit rein amerikanischer Handschrift.",
+      "944": "Die Saudi Pro League erlebt eine neue Saison voller Ehrgeiz, internationaler Talente und zunehmend hitziger Rivalitäten.",
+      "968": "Die J1 League legt Wert auf Technik, Disziplin und Geschwindigkeit und hat eine erkennbare Identität im asiatischen Fußball."
+    }
   }
 }

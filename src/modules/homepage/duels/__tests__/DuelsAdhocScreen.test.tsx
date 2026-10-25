@@ -58,8 +58,22 @@ jest.mock('../services/teams', () => ({
 
 jest.mock('@/modules/match/upcoming/compare', () => {
   const ReactModule = jest.requireActual('react') as typeof import('react');
-  const { Text } = jest.requireActual('react-native') as typeof import('react-native');
-  const Mock = () => ReactModule.createElement(Text, null, 'Mock Compare');
+  const { ScrollView, Text, View } = jest.requireActual(
+    'react-native',
+  ) as typeof import('react-native');
+  const { useMatchTabScroll } = jest.requireActual(
+    '@/shared/hooks/useMatchTabScroll',
+  ) as typeof import('@/shared/hooks/useMatchTabScroll');
+  const Mock = () =>
+    ReactModule.createElement(
+      View,
+      null,
+      ReactModule.createElement(Text, null, 'Mock Compare'),
+      ReactModule.createElement(ScrollView, {
+        testID: 'duels.adhoc.scroll',
+        ...useMatchTabScroll('compare-classic'),
+      }),
+    );
   Mock.displayName = 'MockPreMatchCompareScreen';
   return { PreMatchCompareScreen: Mock };
 });
@@ -131,6 +145,15 @@ describe('DuelsAdhocScreen', () => {
     await waitFor(() => expect(getByText('Mock Analysis')).toBeTruthy());
     fireEvent.press(getByLabelText('Indietro'));
     expect(mockBack).toHaveBeenCalled();
+  });
+
+  it('leaves the shared scroll unmodified in DuelsAdhocMatchContent', async () => {
+    const screen = render(<DuelsAdhocScreen />);
+    await waitFor(() => expect(screen.getByTestId('duels.adhoc.scroll')).toBeTruthy());
+    const props = screen.getByTestId('duels.adhoc.scroll').props;
+    expect(props).not.toHaveProperty('contentOffset');
+    expect(props).not.toHaveProperty('onScroll');
+    expect(props).not.toHaveProperty('scrollEventThrottle');
   });
 
   it('shows loading state or fallback shell while fetching teams', () => {

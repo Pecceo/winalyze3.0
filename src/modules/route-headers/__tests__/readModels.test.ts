@@ -24,7 +24,108 @@ function createClient(
   return { client: { rpc, from } as unknown as SupabaseClientType, from, maybeSingle, rpc };
 }
 
+function pendingRequest<T>() {
+  let resolve!: (value: T) => void;
+  const request = new Promise<T>((complete) => {
+    resolve = complete;
+  }) as Promise<T> & {
+    abortSignal: jest.Mock;
+  };
+  request.abortSignal = jest.fn().mockReturnValue(request);
+  return { request, resolve };
+}
+
+function matchHeaderRows({
+  seasonId = null,
+  repairEvents = false,
+}: { seasonId?: number | null; repairEvents?: boolean } = {}) {
+  return [
+    {
+      match: {
+        id: 42,
+        status: 'FT',
+        date: '2026-04-25T19:45:00Z',
+        league_id: 1,
+        season_id: seasonId,
+        home_team_id: 10,
+        away_team_id: 11,
+        score_home: 1,
+        score_away: 0,
+        home_team: null,
+        away_team: null,
+        referee: null,
+        league: null,
+      },
+      events: repairEvents
+        ? { home: [], away: [{ id: 1, type: 14, minute: 10, name: 'Goal', display_name: 'Goal' }] }
+        : { home: [], away: [] },
+      penalty_shootout: { home: [], away: [] },
+    },
+  ];
+}
+
 describe('route header read models', () => {
+  it('rejects an aborted initial match RPC before starting optional queries', async () => {
+    const rpc = pendingRequest<{ data: unknown; error: null }>();
+    const from = jest.fn();
+    const client = { rpc: jest.fn(() => rpc.request), from } as unknown as SupabaseClientType;
+    const controller = new AbortController();
+    const result = getMatchHeaderReadModel(42, controller.signal, client);
+    expect(rpc.request.abortSignal).toHaveBeenCalledWith(controller.signal);
+    controller.abort();
+    rpc.resolve({ data: matchHeaderRows(), error: null });
+    await expect(result).rejects.toMatchObject({ name: 'AbortError' });
+    expect(from).not.toHaveBeenCalled();
+  });
+
+  it('passes abort to a pending seasons query and never treats abort as missing season', async () => {
+    const season = pendingRequest<{ data: { league_id: number; name: string }; error: null }>();
+    const from = jest.fn(() => ({
+      select: () => ({ eq: () => ({ maybeSingle: () => season.request }) }),
+    }));
+    const client = {
+      rpc: jest.fn().mockResolvedValue({ data: matchHeaderRows({ seasonId: 2027 }), error: null }),
+      from,
+    } as unknown as SupabaseClientType;
+    const controller = new AbortController();
+    const result = getMatchHeaderReadModel(42, controller.signal, client);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(from).toHaveBeenCalledWith('seasons');
+    expect(season.request.abortSignal).toHaveBeenCalledWith(controller.signal);
+    controller.abort();
+    season.resolve({ data: { league_id: 1, name: '2026/27' }, error: null });
+    await expect(result).rejects.toMatchObject({ name: 'AbortError' });
+    expect(from).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps a genuinely missing optional season as unknown without failing the header', async () => {
+    const { client } = createClient(matchHeaderRows({ seasonId: 2027 }));
+    const controller = new AbortController();
+    const result = await getMatchHeaderReadModel(42, controller.signal, client);
+    expect(result?.matchData.season_name).toBeNull();
+    expect(controller.signal.aborted).toBe(false);
+  });
+
+  it('passes abort to a pending events repair and never returns stale events', async () => {
+    const events = pendingRequest<{ data: unknown[]; error: null }>();
+    const from = jest.fn(() => ({
+      select: () => ({ eq: () => ({ in: () => ({ order: () => events.request }) }) }),
+    }));
+    const client = {
+      rpc: jest
+        .fn()
+        .mockResolvedValue({ data: matchHeaderRows({ repairEvents: true }), error: null }),
+      from,
+    } as unknown as SupabaseClientType;
+    const controller = new AbortController();
+    const result = getMatchHeaderReadModel(42, controller.signal, client);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(from).toHaveBeenCalledWith('events');
+    expect(events.request.abortSignal).toHaveBeenCalledWith(controller.signal);
+    controller.abort();
+    events.resolve({ data: [], error: null });
+    await expect(result).rejects.toMatchObject({ name: 'AbortError' });
+  });
   it('loads team header facts through get_team_header', async () => {
     const { client, rpc } = createClient([
       {

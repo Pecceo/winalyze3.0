@@ -94,7 +94,13 @@ export default function MatchDetailLayout() {
 
     let active = true;
     const abortController = new AbortController();
-    const timeoutId = setTimeout(() => abortController.abort(), 10000);
+    const timeoutId = setTimeout(() => {
+      abortController.abort();
+      if (!active) return;
+      active = false;
+      setError('Tempo scaduto durante il caricamento della partita');
+      setLoading(false);
+    }, 10000);
 
     setLoading(true);
     setError(null);

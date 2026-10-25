@@ -55,6 +55,33 @@ const scrollTo = (screen: ReturnType<typeof render>, y: number) => {
 };
 
 describe('Match tab scroll coordination', () => {
+  it('does not add native scroll props without a bridge', () => {
+    const standalone = render(<Surface />);
+    const props = standalone.getByTestId('scroll').props;
+    expect(props).not.toHaveProperty('contentOffset');
+    expect(props).not.toHaveProperty('onScroll');
+    expect(props).not.toHaveProperty('scrollEventThrottle');
+    standalone.unmount();
+
+    const adhocFrame = render(
+      <MatchProvider value={value}>
+        <MatchTabFrame>
+          <Surface />
+        </MatchTabFrame>
+      </MatchProvider>,
+    );
+    const adhocProps = adhocFrame.getByTestId('scroll').props;
+    expect(adhocProps).not.toHaveProperty('contentOffset');
+    expect(adhocProps).not.toHaveProperty('onScroll');
+    expect(adhocProps).not.toHaveProperty('scrollEventThrottle');
+  });
+  it('adds native scroll props inside a focused Match tab', () => {
+    const screen = render(<Screen />);
+    const props = screen.getByTestId('scroll').props;
+    expect(props.contentOffset).toEqual({ x: 0, y: 0 });
+    expect(props.onScroll).toEqual(expect.any(Function));
+    expect(props.scrollEventThrottle).toBe(32);
+  });
   it('collapses with hysteresis and expands on return to the top', () => {
     const screen = render(<Screen />);
     scrollTo(screen, 90);

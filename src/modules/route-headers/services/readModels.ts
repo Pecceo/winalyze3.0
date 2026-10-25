@@ -96,6 +96,14 @@ function attachAbortSignal<T>(request: RpcRequest<T>, signal?: AbortSignal): Rpc
   return request;
 }
 
+function assertNotAborted(signal?: AbortSignal): void {
+  if (signal?.aborted) {
+    const error = new Error('Match header request aborted');
+    error.name = 'AbortError';
+    throw error;
+  }
+}
+
 function getClient(client?: SupabaseClientType | null): SupabaseClientType {
   return client ?? getSupabaseClient();
 }
@@ -471,15 +479,20 @@ type FixtureSeasonRow = { league_id?: unknown; name?: unknown };
 async function resolveFixtureSeasonName(
   supabase: SupabaseClientType,
   matchData: MatchData,
+  signal?: AbortSignal,
 ): Promise<string | null> {
+  assertNotAborted(signal);
   const seasonId = toPositiveInteger(matchData.season_id);
   if (!seasonId) return null;
 
-  const response = (await supabase
+  let request = supabase
     .from('seasons')
     .select('league_id, name')
     .eq('id', seasonId)
-    .maybeSingle()) as { data: FixtureSeasonRow | null; error: RpcError };
+    .maybeSingle() as unknown as RpcRequest<{ data: FixtureSeasonRow | null; error: RpcError }>;
+  request = attachAbortSignal(request, signal);
+  const response = await request;
+  assertNotAborted(signal);
   if (response.error || !response.data) return null;
 
   const seasonLeagueId = toPositiveInteger(response.data.league_id);
@@ -491,10 +504,12 @@ async function repairMatchHeaderEventsIfNeeded(
   supabase: SupabaseClientType,
   matchData: MatchData,
   events: MatchEvents,
+  signal?: AbortSignal,
 ): Promise<MatchEvents> {
+  assertNotAborted(signal);
   if (!shouldRepairHeaderEvents(matchData, events)) return events;
 
-  const response = (await supabase
+  let request = supabase
     .from('events')
     .select(
       `
@@ -508,7 +523,13 @@ async function repairMatchHeaderEventsIfNeeded(
     )
     .eq('fixture_id', matchData.id)
     .in('type', [...HEADER_EVENT_TYPES])
-    .order('minute', { ascending: true })) as { data: unknown[] | null; error: RpcError };
+    .order('minute', { ascending: true }) as unknown as RpcRequest<{
+    data: unknown[] | null;
+    error: RpcError;
+  }>;
+  request = attachAbortSignal(request, signal);
+  const response = await request;
+  assertNotAborted(signal);
 
   if (response.error) return events;
 
@@ -654,6 +675,7 @@ export async function getMatchHeaderReadModel(
 ): Promise<MatchHeaderReadModel | null> {
   const numericMatchId = toPositiveInteger(matchId);
   if (!numericMatchId) return null;
+  assertNotAborted(signal);
 
   const supabase = getClient(client);
   let request = supabase.rpc('get_match_header', {
@@ -661,6 +683,7 @@ export async function getMatchHeaderReadModel(
   }) as unknown as RpcRequest<RpcResponse>;
   request = attachAbortSignal(request, signal);
   const { data, error } = await request;
+  assertNotAborted(signal);
   assertRpcSuccess('get_match_header', error);
 
   const parsed = MatchHeaderReadModelRowsSchema.safeParse(normalizeRows(data));
@@ -673,11 +696,13 @@ export async function getMatchHeaderReadModel(
 
   const matchData = normalizeMatchData(row.match);
   if (!matchData) return null;
-  const seasonName = await resolveFixtureSeasonName(supabase, matchData);
+  const seasonName = await resolveFixtureSeasonName(supabase, matchData, signal);
+  assertNotAborted(signal);
   const resolvedMatchData = { ...matchData, season_name: seasonName };
   const matchEvents = isFinalStatus(resolvedMatchData.status)
-    ? await repairMatchHeaderEventsIfNeeded(supabase, resolvedMatchData, row.events)
+    ? await repairMatchHeaderEventsIfNeeded(supabase, resolvedMatchData, row.events, signal)
     : EMPTY_MATCH_EVENTS;
+  assertNotAborted(signal);
 
   return {
     matchData: resolvedMatchData,

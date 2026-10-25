@@ -18,5 +18,5 @@ export function useMatchTabScroll(surface = 'main') {
     },
     [bridge, surface],
   );
-  return { contentOffset: initialOffset.current, onScroll, scrollEventThrottle: 32 };
+  return bridge ? { contentOffset: initialOffset.current, onScroll, scrollEventThrottle: 32 } : {};
 }

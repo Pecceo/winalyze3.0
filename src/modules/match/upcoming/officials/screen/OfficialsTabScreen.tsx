@@ -15,6 +15,7 @@ import {
   useMatchPerfOpen,
   type MatchPerfStatus,
 } from '@/modules/match/performance/useMatchPerfOpen';
+import { useMatchTabScroll } from '@/shared/hooks/useMatchTabScroll';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
 import { LoadingState } from '../components/LoadingState';
@@ -81,6 +82,7 @@ function getOfficialsPerfStatus(
 
 export function OfficialsTabScreen({ matchData, teams }: OfficialsTabScreenProps) {
   registerOfficialsI18n();
+  const matchScroll = useMatchTabScroll('officials');
   const theme = useAppTheme();
   const styles = useMemo(
     () =>
@@ -258,6 +260,7 @@ export function OfficialsTabScreen({ matchData, teams }: OfficialsTabScreenProps
       )}
     >
       <ScrollView
+        {...matchScroll}
         style={styles.scroll}
         contentContainerStyle={styles.scrollContent}
         testID="screen.match.officials"

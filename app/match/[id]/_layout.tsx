@@ -28,6 +28,7 @@ export default function MatchDetailLayout() {
   const [matchData, setMatchData] = useState<MatchData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [retryAttempt, setRetryAttempt] = useState(0);
   const theme = useAppTheme();
   const [matchEvents, setMatchEvents] = useState<MatchEvents>(EMPTY_MATCH_EVENTS);
   const [penaltyShootout, setPenaltyShootout] = useState<PenaltyShootout>(
@@ -129,7 +130,7 @@ export default function MatchDetailLayout() {
       clearTimeout(timeoutId);
       abortController.abort();
     };
-  }, [matchId]);
+  }, [matchId, retryAttempt]);
 
   useEffect(() => {
     setPrematchMarketFamily(null);
@@ -163,6 +164,14 @@ export default function MatchDetailLayout() {
             {error || 'Nessun dato disponibile per questa partita'}
           </Text>
           <TouchableOpacity
+            accessibilityRole="button"
+            style={styles.backButton}
+            onPress={() => setRetryAttempt((attempt) => attempt + 1)}
+            testID="match.error.retry"
+          >
+            <Text style={styles.backButtonText}>Riprova</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
             style={styles.backButton}
             onPress={() => router.back()}
             testID="match.error.back"
@@ -177,6 +186,7 @@ export default function MatchDetailLayout() {
   return (
     <View style={styles.root} testID="screen.match">
       <MatchProvider
+        key={matchId}
         value={{
           matchId: String(matchId ?? ''),
           isFinished,

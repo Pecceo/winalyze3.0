@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react-native';
+import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import React from 'react';
 
 import MatchDetailLayout from '../_layout';
@@ -66,5 +66,12 @@ describe('MatchDetailLayout request lifecycle', () => {
 
     expect(requestSignal?.aborted).toBe(true);
     expect(jest.getTimerCount()).toBe(0);
+  });
+  it('allows an explicit retry after a header request failure', async () => {
+    mockGetMatchHeaderReadModel.mockRejectedValue(new Error('network unavailable'));
+    const screen = render(<MatchDetailLayout />);
+    await waitFor(() => expect(screen.getByTestId('match.error.retry')).toBeTruthy());
+    fireEvent.press(screen.getByTestId('match.error.retry'));
+    await waitFor(() => expect(mockGetMatchHeaderReadModel).toHaveBeenCalledTimes(2));
   });
 });

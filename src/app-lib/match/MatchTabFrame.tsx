@@ -1,8 +1,12 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import React, { useMemo } from 'react';
+import { useFocusEffect } from 'expo-router';
+import React, { useCallback, useMemo, useRef } from 'react';
 import { View } from 'react-native';
 
 import { useAppTheme } from '@/core/theme';
+import { MatchTabScrollContext } from '@/shared/hooks/useMatchTabScroll';
+
+import { useMatchContext } from './MatchContext';
 const TINT_ALPHA = 1;
 const TINT_HEIGHT = 200;
 
@@ -15,7 +19,42 @@ const withAlpha = (hex: string, alpha: number): string => {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 };
 
-export function MatchTabFrame({ children }: { children: React.ReactNode }) {
+function MatchScrollBoundary({ children, tabKey }: { children: React.ReactNode; tabKey: string }) {
+  const match = useMatchContext();
+  const focused = useRef(false);
+  const offsets = match?.scrollOffsets;
+  const report = match?.reportTabScroll;
+  const bridge = useMemo(
+    () => ({
+      read: (surface: string) => offsets?.current.get(`${tabKey}:${surface}`) ?? 0,
+      write: (surface: string, offset: number) => {
+        if (!focused.current) return;
+        offsets?.current.set(`${tabKey}:${surface}`, offset);
+        offsets?.current.set(`${tabKey}:last`, offset);
+        report?.(offset);
+      },
+    }),
+    [offsets, tabKey, report],
+  );
+  useFocusEffect(
+    useCallback(() => {
+      focused.current = true;
+      report?.(offsets?.current.get(`${tabKey}:last`) ?? 0, true);
+      return () => {
+        focused.current = false;
+      };
+    }, [offsets, report, tabKey]),
+  );
+  return <MatchTabScrollContext.Provider value={bridge}>{children}</MatchTabScrollContext.Provider>;
+}
+
+export function MatchTabFrame({
+  children,
+  tabKey,
+}: {
+  children: React.ReactNode;
+  tabKey?: string;
+}) {
   const theme = useAppTheme();
   const tintColor = useMemo(
     () => withAlpha(theme.colors.matchBrand ?? theme.colors.info, TINT_ALPHA),
@@ -49,7 +88,9 @@ export function MatchTabFrame({ children }: { children: React.ReactNode }) {
         start={{ x: 0.5, y: 0 }}
         style={styles.tintOverlay}
       />
-      <View style={styles.content}>{children}</View>
+      <View style={styles.content}>
+        {tabKey ? <MatchScrollBoundary tabKey={tabKey}>{children}</MatchScrollBoundary> : children}
+      </View>
     </View>
   );
 }

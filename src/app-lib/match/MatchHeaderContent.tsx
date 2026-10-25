@@ -7,7 +7,7 @@ import { IconButton, TouchableRipple } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Text, useAppTheme } from '@/core/theme';
-import { STADIUM_ICON_WHITE, WHISTLE_ICON_WHITE } from '@/shared/assets/images';
+import { WHISTLE_ICON_WHITE } from '@/shared/assets/images';
 import { EventIcon } from '@/shared/components/EventIcon';
 import { Image } from '@/shared/components/SafeImage';
 
@@ -87,8 +87,13 @@ function TeamColumn({
   return (
     <View style={styles.teamColumn}>
       <TouchableRipple
+        accessibilityLabel={name || 'Squadra non disponibile'}
+        accessibilityRole="button"
+        disabled={!Number.isInteger(Number(id)) || Number(id) <= 0}
         borderless={false}
-        onPress={() => router.push(`/team/${id}`)}
+        onPress={() => {
+          if (Number.isInteger(Number(id)) && Number(id) > 0) router.push(`/team/${id}`);
+        }}
         style={styles.logoTile}
       >
         <Image
@@ -107,16 +112,23 @@ function TeamColumn({
 }
 
 function MatchCenter({ model, styles }: { model: MatchHeaderModel; styles: HeaderStyles }) {
+  const status = model.statusLabel ? (
+    <Text style={styles.statusLabel}>{model.statusLabel}</Text>
+  ) : null;
   if (model.centerLabel) {
     return (
-      <Text numberOfLines={1} style={styles.centerLabel}>
-        {model.centerLabel}
-      </Text>
+      <>
+        {status}
+        <Text numberOfLines={1} style={styles.centerLabel}>
+          {model.centerLabel}
+        </Text>
+      </>
     );
   }
-  if (model.isFinished) {
+  if (model.scoreIsVisible) {
     return (
       <>
+        {status}
         <View style={styles.scoreRow}>
           <Text style={styles.score}>{model.matchData.score_home}</Text>
           <View style={styles.scoreSep} />
@@ -132,6 +144,7 @@ function MatchCenter({ model, styles }: { model: MatchHeaderModel; styles: Heade
   }
   return (
     <>
+      {status}
       <Text
         accessibilityLabel={model.dateAccessibilityLabel}
         adjustsFontSizeToFit
@@ -257,7 +270,7 @@ function Shootout({ model, styles }: { model: MatchHeaderModel; styles: HeaderSt
 }
 
 function MatchInfo({ model, styles }: { model: MatchHeaderModel; styles: HeaderStyles }) {
-  if (!model.showInfoRow) return null;
+  if (!model.showInfoRow || model.refereeLabel === 'N/D') return null;
   return (
     <>
       <View style={styles.divider} />
@@ -266,12 +279,6 @@ function MatchInfo({ model, styles }: { model: MatchHeaderModel; styles: HeaderS
           <Image contentFit="contain" source={WHISTLE_ICON_WHITE} style={styles.infoIcon} />
           <Text numberOfLines={1} style={styles.infoText}>
             {model.refereeLabel}
-          </Text>
-        </View>
-        <View style={styles.infoChip}>
-          <Image contentFit="contain" source={STADIUM_ICON_WHITE} style={styles.infoIcon} />
-          <Text numberOfLines={1} style={styles.infoText}>
-            {model.stadiumLabel}
           </Text>
         </View>
       </View>
@@ -308,8 +315,36 @@ export function MatchHeaderContent({ model }: { model: MatchHeaderModel }) {
   );
   const backgroundColors = [brandBlue, shade(brandBlue, 0.4)] as [ColorValue, ColorValue];
 
+  if (model.headerCollapsed) {
+    return (
+      <View
+        style={[styles.headerContainer, styles.compactHeader, { paddingTop: insets.top }]}
+        testID="match.header.compact"
+      >
+        <IconButton
+          accessibilityLabel="Indietro"
+          icon={({ color, size }) => <ArrowLeft color={color} size={size} />}
+          iconColor={textPrimary}
+          onPress={model.handleBackPress}
+        />
+        <View style={styles.compactIdentity}>
+          <Text style={styles.compactTeam}>{model.matchData.home_team?.name || 'Casa'}</Text>
+          <Text style={styles.compactTeam}>{model.matchData.away_team?.name || 'Trasferta'}</Text>
+        </View>
+        <View style={styles.compactResult}>
+          <Text style={styles.statusLabel}>{model.statusLabel}</Text>
+          <Text style={styles.compactScore}>
+            {model.scoreIsVisible
+              ? `${model.matchData.score_home} – ${model.matchData.score_away}`
+              : model.formattedTime}
+          </Text>
+        </View>
+      </View>
+    );
+  }
+
   return (
-    <View style={styles.headerContainer}>
+    <View style={styles.headerContainer} testID="match.header.expanded">
       <LinearGradient
         colors={backgroundColors}
         end={{ x: 0, y: 1 }}
@@ -318,9 +353,11 @@ export function MatchHeaderContent({ model }: { model: MatchHeaderModel }) {
       >
         <HeaderBar model={model} styles={styles} textPrimary={textPrimary} topInset={insets.top} />
         <TeamsRow model={model} styles={styles} />
-        <Scorers model={model} styles={styles} textPrimary={textPrimary} />
-        <Shootout model={model} styles={styles} />
-        <MatchInfo model={model} styles={styles} />
+        {!model.headerCollapsed ? (
+          <Scorers model={model} styles={styles} textPrimary={textPrimary} />
+        ) : null}
+        {!model.headerCollapsed ? <Shootout model={model} styles={styles} /> : null}
+        {!model.headerCollapsed ? <MatchInfo model={model} styles={styles} /> : null}
       </LinearGradient>
     </View>
   );

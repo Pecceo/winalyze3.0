@@ -12,6 +12,7 @@ import type { ClassicAnalyzedMatch } from '@/modules/match/upcoming/analysis/hoo
 import { usePreMatchClassicAnalysis } from '@/modules/match/upcoming/analysis/hooks/usePreMatchClassicAnalysis';
 import { ta } from '@/modules/match/upcoming/analysis/i18n/register';
 import { Image } from '@/shared/components/SafeImage';
+import { useMatchTabScroll } from '@/shared/hooks/useMatchTabScroll';
 import type { ClassicMarketKey, ClassicMultigolPreset } from '@/shared/markets/types';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
@@ -40,6 +41,7 @@ type ContentProps = ClassicAnalysisViewProps & {
 };
 
 export function ClassicAnalysisContent({ awayTeam, homeTeam, model, styles, theme }: ContentProps) {
+  const matchScroll = useMatchTabScroll('analysis-classic');
   const [isComboMenuOpen, setIsComboMenuOpen] = useState(false);
   const [isOutcomeMenuOpen, setIsOutcomeMenuOpen] = useState(false);
   const selectedMarket = MARKET_OPTIONS.find((option) => option.key === model.market);
@@ -84,6 +86,7 @@ export function ClassicAnalysisContent({ awayTeam, homeTeam, model, styles, them
       )}
     >
       <ScrollView
+        {...matchScroll}
         style={styles.scroll}
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}

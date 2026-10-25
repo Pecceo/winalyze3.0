@@ -19,7 +19,7 @@ export default function ProvaTab() {
     [theme],
   );
   return (
-    <MatchTabFrame>
+    <MatchTabFrame tabKey="duels">
       {matchData ? (
         <CombinedFormationsScreen
           matchData={{

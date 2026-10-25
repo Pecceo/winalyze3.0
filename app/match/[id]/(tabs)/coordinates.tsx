@@ -19,7 +19,7 @@ export default function CoordinatesTab() {
     [theme],
   );
   return (
-    <MatchTabFrame>
+    <MatchTabFrame tabKey="coordinates">
       {matchData ? (
         <MatchBallCoordinatesTabScreen
           fixtureId={matchData.id}

@@ -24,7 +24,7 @@ export default function HeadToHeadTab() {
   );
 
   return (
-    <MatchTabFrame>
+    <MatchTabFrame tabKey="headtohead">
       {matchData && marketFamily ? (
         <PreMatchHeadToHeadScreen
           homeTeamId={String(matchData.home_team_id)}

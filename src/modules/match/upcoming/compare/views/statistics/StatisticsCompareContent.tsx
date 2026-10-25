@@ -10,6 +10,7 @@ import { LoadingState } from '@/modules/match/upcoming/compare/components/Loadin
 import { mc } from '@/modules/match/upcoming/compare/i18n/register';
 import { toFixed1 } from '@/modules/match/upcoming/compare/utils/format';
 import { Image } from '@/shared/components/SafeImage';
+import { useMatchTabScroll } from '@/shared/hooks/useMatchTabScroll';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
 import type { CompareCategory, CompareStoryStyles, StatisticsCompareViewProps } from './types';
@@ -229,6 +230,7 @@ function OverUnderBar({ line, over }: { line: number; over: number }) {
 }
 
 export function StatisticsCompareContent(props: ContentProps) {
+  const matchScroll = useMatchTabScroll('compare-statistics');
   const theme = useAppTheme();
   const styles = useStatisticsCompareStyles();
   const renderCategory = useCallback(
@@ -286,6 +288,7 @@ export function StatisticsCompareContent(props: ContentProps) {
       )}
     >
       <ScrollView
+        {...matchScroll}
         style={styles.screen}
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}

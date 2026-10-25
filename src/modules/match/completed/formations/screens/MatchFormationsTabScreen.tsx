@@ -14,6 +14,7 @@ import {
   useMatchPerfOpen,
   type MatchPerfStatus,
 } from '@/modules/match/performance/useMatchPerfOpen';
+import { useMatchTabScroll } from '@/shared/hooks/useMatchTabScroll';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
 // Import componenti/moduli interni
@@ -126,6 +127,7 @@ export function MatchFormationsTabScreen({
     name?: string;
     photo?: string | null;
   } | null>(null);
+  const matchScroll = useMatchTabScroll('formations');
   const theme = useAppTheme();
   const styles = useMemo(
     () =>
@@ -277,7 +279,11 @@ export function MatchFormationsTabScreen({
         />
       )}
     >
-      <RN.ScrollView contentContainerStyle={styles.container} testID="screen.match.formations">
+      <RN.ScrollView
+        {...matchScroll}
+        contentContainerStyle={styles.container}
+        testID="screen.match.formations"
+      >
         {/* Field */}
         <FormationField>
           <RN.View pointerEvents="none" style={[styles.fieldLogo, styles.fieldLogoHome]}>

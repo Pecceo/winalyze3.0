@@ -164,7 +164,7 @@ describe('MatchHeader hidden league', () => {
 
     const { getByText, queryByText } = render(<MatchHeader />);
 
-    expect(getByText(/Campionato \| 2024\/2025/i)).toBeTruthy();
+    expect(getByText(/Campionato \| Stagione non disponibile/i)).toBeTruthy();
     expect(getByText('01/01')).toBeTruthy();
     expect(queryByText('Mer')).toBeNull();
     expect(queryByText('Mer 01/01')).toBeNull();
@@ -281,13 +281,21 @@ describe('MatchHeader hidden league', () => {
       },
     });
 
-    const { getAllByText, getByText } = render(<MatchHeader />);
+    const { getAllByText, getByText, getByTestId, queryByText, rerender } = render(<MatchHeader />);
 
     expect(getAllByText('2').length).toBeGreaterThanOrEqual(2);
-    expect(getByText('3 - 4 DCR')).toBeTruthy();
+    expect(getByText('3 - 4 · tentativi registrati')).toBeTruthy();
     expect(getByText('Calci di rigore')).toBeTruthy();
     expect(getByText('Final')).toBeTruthy();
     expect(getByText('Home Scorer')).toBeTruthy();
     expect(getByText('Away Scorer')).toBeTruthy();
+    mockMatchContext.mockReturnValue({ ...mockMatchContext(), headerCollapsed: true });
+    rerender(<MatchHeader />);
+    expect(getByTestId('match.header.compact')).toBeTruthy();
+    expect(getByText('Atletico Madrid')).toBeTruthy();
+    expect(getByText('Real Sociedad')).toBeTruthy();
+    expect(getByText('2 – 2')).toBeTruthy();
+    expect(getByText('Dopo i rigori')).toBeTruthy();
+    expect(queryByText('Home Scorer')).toBeNull();
   });
 });

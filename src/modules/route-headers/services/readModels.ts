@@ -450,7 +450,8 @@ function normalizeMatchData(match: MatchHeaderMatch): MatchData | null {
     status: match.status,
     date: match.date,
     league_id: match.league_id,
-    season_id: match.season_id ?? match.league?.season ?? null,
+    season_id: match.season_id ?? null,
+    season_name: match.season_name ?? null,
     home_team_id: match.home_team_id,
     away_team_id: match.away_team_id,
     referee_id: match.referee_id ?? null,
@@ -463,6 +464,27 @@ function normalizeMatchData(match: MatchHeaderMatch): MatchData | null {
     referee: match.referee,
     league: match.league,
   };
+}
+
+type FixtureSeasonRow = { league_id?: unknown; name?: unknown };
+
+async function resolveFixtureSeasonName(
+  supabase: SupabaseClientType,
+  matchData: MatchData,
+): Promise<string | null> {
+  const seasonId = toPositiveInteger(matchData.season_id);
+  if (!seasonId) return null;
+
+  const response = (await supabase
+    .from('seasons')
+    .select('league_id, name')
+    .eq('id', seasonId)
+    .maybeSingle()) as { data: FixtureSeasonRow | null; error: RpcError };
+  if (response.error || !response.data) return null;
+
+  const seasonLeagueId = toPositiveInteger(response.data.league_id);
+  if (seasonLeagueId !== matchData.league_id) return null;
+  return toHeaderString(response.data.name);
 }
 
 async function repairMatchHeaderEventsIfNeeded(
@@ -651,12 +673,14 @@ export async function getMatchHeaderReadModel(
 
   const matchData = normalizeMatchData(row.match);
   if (!matchData) return null;
-  const matchEvents = isFinalStatus(matchData.status)
-    ? await repairMatchHeaderEventsIfNeeded(supabase, matchData, row.events)
+  const seasonName = await resolveFixtureSeasonName(supabase, matchData);
+  const resolvedMatchData = { ...matchData, season_name: seasonName };
+  const matchEvents = isFinalStatus(resolvedMatchData.status)
+    ? await repairMatchHeaderEventsIfNeeded(supabase, resolvedMatchData, row.events)
     : EMPTY_MATCH_EVENTS;
 
   return {
-    matchData,
+    matchData: resolvedMatchData,
     matchEvents,
     penaltyShootout: isFinalStatus(matchData.status)
       ? row.penalty_shootout

@@ -19,7 +19,7 @@ export default function EventsTab() {
     [theme],
   );
   return (
-    <MatchTabFrame>
+    <MatchTabFrame tabKey="events">
       {matchData ? (
         <MatchEventsTabScreen
           fixtureId={matchData.id}

@@ -8,6 +8,7 @@ import { ScrollView, View, useWindowDimensions } from 'react-native';
 import { track } from '@/core/analytics';
 import { isMatchCompletedBallCoordinatesEnabled } from '@/core/flags';
 import { useAppTheme } from '@/core/theme';
+import { useMatchTabScroll } from '@/shared/hooks/useMatchTabScroll';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
 import { GoalView } from '../components/GoalView';
@@ -50,6 +51,7 @@ export function MatchBallCoordinatesTabScreen({
   awayTeam,
 }: MatchBallCoordinatesTabProps) {
   registerBallCoordinatesI18n();
+  const matchScroll = useMatchTabScroll('coordinates');
   const theme = useAppTheme();
   const { width: windowWidth } = useWindowDimensions();
   const enabled = isMatchCompletedBallCoordinatesEnabled();
@@ -156,7 +158,11 @@ export function MatchBallCoordinatesTabScreen({
         </View>
       )}
     >
-      <ScrollView contentContainerStyle={styles.container} testID="screen.match.coordinates">
+      <ScrollView
+        {...matchScroll}
+        contentContainerStyle={styles.container}
+        testID="screen.match.coordinates"
+      >
         <ShotSummaryBand
           home={{ name: homeName, summary: summaryHome }}
           away={{ name: awayName, summary: summaryAway }}

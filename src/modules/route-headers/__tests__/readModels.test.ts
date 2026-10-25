@@ -7,14 +7,21 @@ import {
   getTeamHeaderReadModel,
 } from '../services';
 
-function createClient(data: unknown, error: unknown = null, rawEvents: unknown[] | null = null) {
+function createClient(
+  data: unknown,
+  error: unknown = null,
+  rawEvents: unknown[] | null = null,
+  season: unknown = null,
+) {
   const rpc = jest.fn().mockResolvedValue({ data, error });
   const order = jest.fn().mockResolvedValue({ data: rawEvents, error: null });
   const inFilter = jest.fn(() => ({ order }));
-  const eq = jest.fn(() => ({ in: inFilter }));
+  const maybeSingle = jest.fn().mockResolvedValue({ data: season, error: null });
+  const seasonLeagueFilter = jest.fn(() => ({ maybeSingle }));
+  const eq = jest.fn(() => ({ in: inFilter, eq: seasonLeagueFilter, maybeSingle }));
   const select = jest.fn(() => ({ eq }));
   const from = jest.fn(() => ({ select }));
-  return { client: { rpc, from } as unknown as SupabaseClientType, from, rpc };
+  return { client: { rpc, from } as unknown as SupabaseClientType, from, maybeSingle, rpc };
 }
 
 describe('route header read models', () => {
@@ -374,6 +381,43 @@ describe('route header read models', () => {
     expect(result?.matchData.season_id).toBe(2027);
     expect(result?.matchEvents.home).toHaveLength(1);
     expect(result?.penaltyShootout.home[0]?.scored).toBe(true);
+  });
+
+  it('uses the fixture season only when it belongs to the fixture league', async () => {
+    const { client } = createClient(
+      [
+        {
+          match: {
+            id: 99,
+            status: 'FT',
+            date: '2026-04-25T19:45:00Z',
+            league_id: 1,
+            season_id: 2027,
+            home_team_id: 10,
+            away_team_id: 11,
+            referee_id: null,
+            round: null,
+            name_round: null,
+            score_home: 1,
+            score_away: 0,
+            home_team: { id: 10, name: 'Home', logo: null, venue_name: 'Not fixture venue' },
+            away_team: { id: 11, name: 'Away', logo: null, venue_name: null },
+            referee: null,
+            league: { id: 1, name: 'League', season: 2028, current_season_name: 'Current' },
+          },
+          events: { home: [], away: [] },
+          penalty_shootout: { home: [], away: [] },
+        },
+      ],
+      null,
+      null,
+      { league_id: 1, name: '2025/2026' },
+    );
+
+    const result = await getMatchHeaderReadModel(99, undefined, client);
+
+    expect(result?.matchData.season_name).toBe('2025/2026');
+    expect(result?.matchData.home_team?.venue_name).toBe('Not fixture venue');
   });
 
   it('repairs final scorer sides from raw participant ids when RPC scorer totals conflict with fixture score', async () => {

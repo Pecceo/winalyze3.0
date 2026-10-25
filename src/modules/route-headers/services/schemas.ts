@@ -192,6 +192,7 @@ export const MatchHeaderMatchSchema = z.object({
   date: z.string().nullable(),
   league_id: z.number().nullable(),
   season_id: z.number().nullable().optional(),
+  season_name: NullableTextSchema,
   home_team_id: z.number().nullable(),
   away_team_id: z.number().nullable(),
   referee_id: z.number().nullable().optional(),

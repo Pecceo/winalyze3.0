@@ -5,6 +5,7 @@ import { t } from '@/core/i18n';
 import { Text, useAppTheme } from '@/core/theme';
 import { LoadingState } from '@/modules/match/upcoming/analysis/components/LoadingState';
 import { ta } from '@/modules/match/upcoming/analysis/i18n/register';
+import { useMatchTabScroll } from '@/shared/hooks/useMatchTabScroll';
 import { AppErrorState, QueryState } from '@/shared/ui/states';
 
 import type { StatisticsAnalysisViewProps } from '../StatisticsAnalysisView';
@@ -26,6 +27,7 @@ export function StatisticsAnalysisContent({
   analysis: StatisticsAnalysisState;
   presentation: Presentation;
 }) {
+  const matchScroll = useMatchTabScroll('analysis-statistics');
   const theme = useAppTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
@@ -45,6 +47,7 @@ export function StatisticsAnalysisContent({
       )}
     >
       <ScrollView
+        {...matchScroll}
         style={styles.scroll}
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}

@@ -8,6 +8,7 @@ import {
   useMatchPerfOpen,
 } from '@/modules/match/performance/useMatchPerfOpen';
 import { Image } from '@/shared/components/SafeImage';
+import { useMatchTabScroll } from '@/shared/hooks/useMatchTabScroll';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
 import { LoadingState } from '../components/LoadingState';
@@ -70,6 +71,7 @@ function ClassicTeamLogo({
 }
 
 export function ClassicCompareView(props: ClassicCompareViewProps) {
+  const matchScroll = useMatchTabScroll('compare-classic');
   const theme = useAppTheme();
   const styles = useMemo(() => createClassicCompareStyles(theme), [theme]);
   const selection = useClassicMarketSelection();
@@ -150,6 +152,7 @@ export function ClassicCompareView(props: ClassicCompareViewProps) {
       )}
     >
       <ScrollView
+        {...matchScroll}
         style={styles.scroll}
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}

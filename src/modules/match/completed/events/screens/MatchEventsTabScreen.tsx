@@ -15,6 +15,7 @@ import {
   useMatchPerfOpen,
   type MatchPerfStatus,
 } from '@/modules/match/performance/useMatchPerfOpen';
+import { useMatchTabScroll } from '@/shared/hooks/useMatchTabScroll';
 import { VirtualList } from '@/shared/list/VirtualList';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
@@ -35,6 +36,7 @@ export function MatchEventsTabScreen({ fixtureId, home_team_id }: MatchEventsTab
   const renderedTrackedRef = useRef(false);
   const openedAtRef = useRef<number | null>(null);
   const hasScrolledRef = useRef(false);
+  const matchScroll = useMatchTabScroll('events');
   const theme = useAppTheme();
   const isEnabled = isMatchCompletedEventsEnabled();
   const { data, error, errorCode, isError, isLoading, refetch, sections, status } = useMatchEvents({
@@ -288,6 +290,7 @@ export function MatchEventsTabScreen({ fixtureId, home_team_id }: MatchEventsTab
     >
       <View style={styles.container} testID="screen.match.events">
         <VirtualList<ListItem>
+          {...matchScroll}
           data={listData}
           keyExtractor={keyExtractor}
           renderItem={renderItem}

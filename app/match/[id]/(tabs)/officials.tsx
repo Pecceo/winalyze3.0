@@ -19,7 +19,7 @@ export default function OfficialsTab() {
     [theme],
   );
   return (
-    <MatchTabFrame>
+    <MatchTabFrame tabKey="officials">
       {matchData ? (
         <OfficialsTabScreen
           matchData={{

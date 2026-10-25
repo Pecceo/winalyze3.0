@@ -15,6 +15,7 @@ import {
   useMatchPerfOpen,
   type MatchPerfStatus,
 } from '@/modules/match/performance/useMatchPerfOpen';
+import { useMatchTabScroll } from '@/shared/hooks/useMatchTabScroll';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
 import {
@@ -80,6 +81,7 @@ export const CombinedFormationsScreen: React.FC<CombinedFormationsScreenProps> =
   matchData,
 }) => {
   registerMatchCombinedFormationsI18n();
+  const matchScroll = useMatchTabScroll('duels');
   const theme = useAppTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const enabled = isMatchPreMatchCombinedFormationsEnabled();
@@ -193,6 +195,7 @@ export const CombinedFormationsScreen: React.FC<CombinedFormationsScreenProps> =
     >
       <SafeAreaView style={styles.safeArea} testID="screen.match.combinedFormations">
         <ScrollView
+          {...matchScroll}
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
           testID="match.combinedFormations.scroll"

@@ -8,6 +8,7 @@ import React, { useCallback, useMemo } from 'react';
 import { Text, View } from 'react-native';
 
 import { useAppTheme } from '@/core/theme';
+import { useMatchTabScroll } from '@/shared/hooks/useMatchTabScroll';
 import { VirtualList } from '@/shared/list/VirtualList';
 
 // Import componenti/moduli interni
@@ -111,6 +112,7 @@ function PossessionHero({
 }
 
 export function StatsList({ data }: { data: StatItem[] }) {
+  const matchScroll = useMatchTabScroll('statistics');
   const theme = useAppTheme();
   const accessibilityLabel = ms(MATCH_STATISTICS_TITLE_I18N_KEY, MATCH_STATISTICS_TITLE_FALLBACK);
   const styles = useMemo(() => buildStyles(theme), [theme]);
@@ -156,6 +158,7 @@ export function StatsList({ data }: { data: StatItem[] }) {
   // Render JSX
   return (
     <VirtualList<ListItem>
+      {...matchScroll}
       accessible
       accessibilityLabel={accessibilityLabel}
       accessibilityRole="list"

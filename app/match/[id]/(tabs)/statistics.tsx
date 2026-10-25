@@ -19,7 +19,7 @@ export default function StatisticsTab() {
     [theme],
   );
   return (
-    <MatchTabFrame>
+    <MatchTabFrame tabKey="statistics">
       {matchData ? (
         <MatchStatisticsTabScreen fixtureId={matchData.id} />
       ) : (

@@ -19,7 +19,7 @@ export default function FormationsTab() {
     [theme],
   );
   return (
-    <MatchTabFrame>
+    <MatchTabFrame tabKey="formations">
       {matchData ? (
         <MatchFormationsTabScreen
           fixtureId={matchData.id}

@@ -23,7 +23,7 @@ export default function AnalysisTab() {
     [theme],
   );
   return (
-    <MatchTabFrame>
+    <MatchTabFrame tabKey="analysis">
       {matchData && marketFamily ? (
         <PreMatchAnalysisScreen
           homeTeam={{

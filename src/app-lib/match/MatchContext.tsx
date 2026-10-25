@@ -1,4 +1,4 @@
-import React, { createContext, useContext } from 'react';
+import React, { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
 
 import type { MarketFamily } from '@/shared/markets/types';
 
@@ -23,6 +23,7 @@ export type MatchData = {
   date: string;
   league_id: number;
   season_id?: number | null;
+  season_name?: string | null;
   home_team_id: number;
   away_team_id: number;
   referee_id?: number | null;
@@ -76,6 +77,9 @@ export type MatchContextValue = {
   penaltyShootout: PenaltyShootout;
   prematchMarketFamily: MarketFamily | null;
   setPrematchMarketFamily: (value: MarketFamily | null) => void;
+  reportTabScroll: (offsetY: number, focus?: boolean) => void;
+  headerCollapsed: boolean;
+  scrollOffsets: React.RefObject<Map<string, number>>;
 };
 
 const MatchContext = createContext<MatchContextValue | null>(null);
@@ -85,9 +89,20 @@ export function MatchProvider({
   value,
 }: {
   children: React.ReactNode;
-  value: MatchContextValue;
+  value: Omit<MatchContextValue, 'reportTabScroll' | 'headerCollapsed' | 'scrollOffsets'>;
 }) {
-  return <MatchContext.Provider value={value}>{children}</MatchContext.Provider>;
+  const scrollOffsets = useRef(new Map<string, number>());
+  const [headerCollapsed, setHeaderCollapsed] = useState(false);
+  const reportTabScroll = useCallback((offsetY: number, focus = false) => {
+    setHeaderCollapsed((wasCollapsed) =>
+      offsetY >= 72 ? true : offsetY <= 16 || focus ? false : wasCollapsed,
+    );
+  }, []);
+  const contextValue = useMemo(
+    () => ({ ...value, headerCollapsed, reportTabScroll, scrollOffsets }),
+    [headerCollapsed, reportTabScroll, value],
+  );
+  return <MatchContext.Provider value={contextValue}>{children}</MatchContext.Provider>;
 }
 
 export function useMatchContext() {

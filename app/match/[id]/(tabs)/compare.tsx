@@ -23,7 +23,7 @@ export default function CompareTab() {
     [theme],
   );
   return (
-    <MatchTabFrame>
+    <MatchTabFrame tabKey="compare">
       {matchData && marketFamily ? (
         <PreMatchCompareScreen
           homeTeamId={String(matchData.home_team_id)}

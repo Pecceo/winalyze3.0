@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 
 import { t } from '@/core/i18n';
 import { isHiddenLeagueId } from '@/shared/utils/hiddenLeagues';
+import { getMatchPhase, normalizeMatchStatus, type MatchPhase } from '@/shared/utils/matchStatus';
 import { formatRoundLabel } from '@/shared/utils/roundLabels';
 import { markWinAiValuebetsReturn } from '@/src/modules/homepage/winai/services/navigationState';
 import { md } from '@/src/modules/leagues/matchday/i18n/register';
@@ -23,6 +24,7 @@ type MatchHeaderRouteParams = { returnTo?: string | string[] };
 
 export type MatchHeaderModel = {
   centerLabel: string | null;
+  headerCollapsed: boolean;
   dateAccessibilityLabel: string;
   dayMonthLabel: string;
   formattedTime: string;
@@ -32,6 +34,7 @@ export type MatchHeaderModel = {
   hasScorers: boolean;
   headerMeta: string;
   isFinished: boolean;
+  phase: MatchPhase;
   matchData: MatchData;
   penaltyScoreLabel: string;
   refereeLabel: string;
@@ -44,8 +47,33 @@ export type MatchHeaderModel = {
   showInfoRow: boolean;
   shootoutTitle: string;
   stadiumLabel: string;
+  statusLabel: string;
+  scoreIsVisible: boolean;
   visibleAwayEvents: MatchEventItem[];
   visibleHomeEvents: MatchEventItem[];
+};
+
+const statusLabelFor = (phase: MatchPhase, status: string): string => {
+  if (phase === 'pre_match') return 'Pre-partita';
+  if (phase === 'live') return 'Partita in corso';
+  if (phase === 'completed')
+    return status === 'AET'
+      ? 'Dopo supplementari'
+      : ['FTP', 'FT_PEN', 'PEN'].includes(status)
+        ? 'Dopo i rigori'
+        : 'Terminata';
+  if (phase === 'anomalous') {
+    const labels: Record<string, string> = {
+      AWARDED: 'Risultato assegnato',
+      CANCL: 'Annullata',
+      CANCELLED: 'Annullata',
+      POST: 'Rinviata',
+      POSTPONED: 'Rinviata',
+      SUSPENDED: 'Sospesa',
+    };
+    return labels[status] ?? 'Stato della partita da verificare';
+  }
+  return 'Stato della partita da verificare';
 };
 
 const capitalize = (value: string): string =>
@@ -57,17 +85,6 @@ const getRoundValue = (round?: string | number | null): string | null => {
   if (!raw) return null;
   const matches = raw.match(/\d+/g);
   return matches?.length ? matches[matches.length - 1] : raw;
-};
-
-const cleanStadiumLabel = (value?: string | null): string | null => {
-  const trimmed = value?.trim();
-  if (!trimmed) return null;
-  const cleaned = trimmed
-    .replace(/^\s*stadio\b[:\-\s]*/i, '')
-    .replace(/[\s:,-]*\bstadio\s*$/i, '')
-    .replace(/\s{2,}/g, ' ')
-    .trim();
-  return cleaned || null;
 };
 
 export function useMatchHeaderModel(): MatchHeaderModel | null {
@@ -103,15 +120,23 @@ export function useMatchHeaderModel(): MatchHeaderModel | null {
   const leagueLabel = isHiddenLeagueId(matchData.league_id)
     ? t('match.header.leagueUnknown', 'Campionato')
     : matchData.league?.name?.trim() || t('match.header.leagueUnknown', 'Campionato');
-  const seasonLabel =
-    matchData.league?.current_season_name?.trim() || String(matchData.league?.season ?? 'N/D');
+  const seasonLabel = matchData.season_name?.trim() || 'Stagione non disponibile';
   const homeShootoutGoals = safeHomeShootout.filter((attempt) => attempt.scored).length;
   const awayShootoutGoals = safeAwayShootout.filter((attempt) => attempt.scored).length;
   const returnTo = Array.isArray(params.returnTo) ? params.returnTo[0] : params.returnTo;
   const centerLabel = matchData.centerLabel?.trim();
+  const phase = getMatchPhase(matchData.status);
+  const normalizedStatus = normalizeMatchStatus(matchData.status);
+  const scoreIsVisible =
+    phase === 'completed' &&
+    Number.isInteger(matchData.score_home) &&
+    Number(matchData.score_home) >= 0 &&
+    Number.isInteger(matchData.score_away) &&
+    Number(matchData.score_away) >= 0;
 
   return {
     centerLabel: centerLabel && !/^finale$/i.test(centerLabel) ? centerLabel : null,
+    headerCollapsed: match.headerCollapsed,
     dateAccessibilityLabel: `${weekdayLabel} ${dayMonthLabel}`,
     dayMonthLabel,
     formattedTime: matchDate.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }),
@@ -129,8 +154,9 @@ export function useMatchHeaderModel(): MatchHeaderModel | null {
     hasScorers: safeHomeEvents.length > 0 || safeAwayEvents.length > 0,
     headerMeta: [leagueLabel, seasonLabel].join(' | '),
     isFinished: match.isFinished,
+    phase,
     matchData,
-    penaltyScoreLabel: `${homeShootoutGoals} - ${awayShootoutGoals} ${t('match.header.penaltyShootoutAbbrev', 'DCR')}`,
+    penaltyScoreLabel: `${homeShootoutGoals} - ${awayShootoutGoals} · tentativi registrati`,
     refereeLabel: matchData.referee?.common_name?.trim() || 'N/D',
     roundLabel: rawRound
       ? formatRoundLabel(String(rawRound), { isDomesticCup, translate: md })
@@ -142,7 +168,9 @@ export function useMatchHeaderModel(): MatchHeaderModel | null {
     showHeaderMeta: !isSyntheticMatch,
     showInfoRow: !isSyntheticMatch,
     shootoutTitle: t('match.header.penaltyShootoutTitle', 'Calci di rigore'),
-    stadiumLabel: cleanStadiumLabel(matchData.home_team?.venue_name) || 'N/D',
+    stadiumLabel: 'Sede non disponibile',
+    statusLabel: isSyntheticMatch ? '' : statusLabelFor(phase, normalizedStatus),
+    scoreIsVisible,
     visibleAwayEvents,
     visibleHomeEvents,
   };

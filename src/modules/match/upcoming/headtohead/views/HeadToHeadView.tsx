@@ -7,6 +7,7 @@ import React, { useMemo } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 
 import { useAppTheme } from '@/core/theme';
+import { useMatchTabScroll } from '@/shared/hooks/useMatchTabScroll';
 
 import { AveragesSection } from '../components/AveragesSection';
 import { ConstantsSection } from '../components/ConstantsSection';
@@ -43,6 +44,7 @@ export function HeadToHeadView({
   testID,
   extras,
 }: HeadToHeadShellProps) {
+  const matchScroll = useMatchTabScroll('headtohead');
   const theme = useAppTheme();
   const viewModel = useHeadToHeadViewModel(model, family);
   const { constants, summary, averages, rows, scoped } = viewModel;
@@ -75,7 +77,7 @@ export function HeadToHeadView({
   );
 
   return (
-    <ScrollView contentContainerStyle={styles.content} testID={testID}>
+    <ScrollView {...matchScroll} contentContainerStyle={styles.content} testID={testID}>
       <RivalryContextCard rivalry={rivalry} />
 
       <H2HHeaderCard

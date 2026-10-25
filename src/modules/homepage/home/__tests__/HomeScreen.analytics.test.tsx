@@ -66,11 +66,12 @@ jest.mock('../hooks', () => ({
 jest.mock('../components', () => ({
   __esModule: true,
   HomeHeader: () => null,
+  HomeBackground: () => null,
   SearchBar: () => null,
   SectionTitle: () => null,
   LoadingState: () => null,
   LeagueCarousel: () => null,
-  CountryLeaguesAccordion: () => null,
+  LeagueList: () => null,
 }));
 
 describe('HomeScreen analytics', () => {

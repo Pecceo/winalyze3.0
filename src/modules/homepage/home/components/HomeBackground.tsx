@@ -1,64 +1,34 @@
-// File: src/modules/homepage/home/components/HomeBackground.tsx
-// Descrizione: Background premium con gradient e glow soft.
-
+// Background fotografico scoped alla sola tab Leghe.
 import { LinearGradient } from 'expo-linear-gradient';
-import React, { useMemo } from 'react';
-import { StyleSheet, View } from 'react-native';
-import type { ViewStyle } from 'react-native';
+import React from 'react';
+import { Image, StyleSheet, View } from 'react-native';
 
 import { useAppTheme } from '@/core/theme';
 
+// Metro resolves this bundled image at build time.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const stadium = require('../../../../../assets/images/WinAlyze_APP01_Asset_Grafici_v1/sfondo_auth_stadio_v1.webp');
+
 export function HomeBackground() {
   const theme = useAppTheme();
-
-  const styles = useMemo(() => {
-    const glowSize = theme.spacing['5xl'] * 5;
-    const glowOffset = theme.spacing['5xl'] * -2;
-    const secondarySize = theme.spacing['5xl'] * 4.5;
-
-    const next: {
-      glowPrimary: ViewStyle;
-      glowSecondary: ViewStyle;
-      root: ViewStyle;
-    } = {
-      glowPrimary: {
-        backgroundColor: theme.colors.glow,
-        borderRadius: glowSize,
-        height: glowSize,
-        opacity: 0.35,
-        position: 'absolute',
-        right: glowOffset,
-        top: glowOffset / 1.5,
-        width: glowSize,
-      },
-      glowSecondary: {
-        backgroundColor: theme.colors.glassShadow,
-        borderRadius: secondarySize,
-        height: secondarySize,
-        left: glowOffset,
-        opacity: 0.2,
-        position: 'absolute',
-        top: theme.spacing['4xl'] * 3,
-        width: secondarySize,
-      },
-      root: {
-        ...StyleSheet.absoluteFill,
-      },
-    };
-
-    return next;
-  }, [theme]);
-
+  const dark = theme.mode === 'dark';
   return (
-    <View style={styles.root} pointerEvents="none">
+    <View
+      style={[StyleSheet.absoluteFill, { backgroundColor: theme.colors.background }]}
+      pointerEvents="none"
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
+      <Image source={stadium} resizeMode="cover" style={StyleSheet.absoluteFill} />
       <LinearGradient
-        colors={[theme.colors.background, theme.colors.surfaceAlt]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
+        colors={
+          dark
+            ? ['rgba(3,10,18,0.25)', 'rgba(3,10,18,0.62)', '#030A12']
+            : ['rgba(255,255,255,0.72)', 'rgba(255,255,255,0.9)', theme.colors.background]
+        }
+        locations={[0, 0.4, 0.85]}
         style={StyleSheet.absoluteFill}
       />
-      <View style={styles.glowPrimary} />
-      <View style={styles.glowSecondary} />
     </View>
   );
 }

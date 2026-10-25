@@ -1,19 +1,16 @@
-// File: src/modules/homepage/home/components/SearchResultsList.tsx
-// Lista riusabile per i risultati della ricerca Home.
+import { ChevronRight, Shield, Trophy, UserRound } from 'lucide-react-native';
+import React from 'react';
+import { Keyboard, Pressable, SectionList, StyleSheet, Text, View } from 'react-native';
 
-import React, { memo, useCallback, useMemo } from 'react';
-import { StyleSheet, View } from 'react-native';
-import type { ImageStyle, TextStyle, ViewStyle } from 'react-native';
-import { List } from 'react-native-paper';
-
-import { Box, Text, useAppTheme } from '@/core/theme';
 import { Image } from '@/shared/components/SafeImage';
-import { VirtualList } from '@/src/shared/list/VirtualList';
+import { getLocale } from '@/src/core/i18n';
+import { translateCountryNameByLocale } from '@/src/shared/i18n/country';
 import { isHttpUrl } from '@/src/shared/utils/url';
 
-import { useHomeTokens } from '../hooks/useHomeTokens';
 import { hh } from '../i18n/register';
 import type { SearchResult } from '../types';
+
+import { searchColors } from './searchAppearance';
 
 interface Props {
   items: SearchResult[];
@@ -21,177 +18,124 @@ interface Props {
   emptyLabel?: string;
 }
 
-type SearchResultStyles = {
-  playerImage: ImageStyle;
-  playerImageShell: ViewStyle;
-  resultImage: ImageStyle;
-  resultImageWrap: ViewStyle;
-  resultItem: ViewStyle;
-  resultItemBorder: ViewStyle;
-  resultSubtitle: TextStyle;
-  resultTitle: TextStyle;
-};
-
-type SearchResultRowProps = {
-  item: SearchResult;
-  onPressItem: (item: SearchResult) => void;
-  styles: SearchResultStyles;
-};
-
-const searchResultKeyExtractor = (item: SearchResult) => `${item.type}-${item.id}`;
-
-const SearchResultRow = memo(function SearchResultRow({
-  item,
-  onPressItem,
-  styles,
-}: SearchResultRowProps) {
-  const handlePress = useCallback(() => onPressItem(item), [item, onPressItem]);
-  const imageSource = useMemo(
-    () => ({
-      uri: isHttpUrl(item.image)
-        ? (item.image as string)
-        : `https://api.dicebear.com/7.x/avataaars/svg?seed=${item.name}`,
-    }),
-    [item.image, item.name],
-  );
-  const renderLeft = useCallback(
-    () => (
-      <View style={styles.resultImageWrap}>
-        {item.type === 'player' ? (
-          <View style={styles.playerImageShell}>
-            <Image
-              source={imageSource}
-              style={styles.playerImage}
-              contentFit="cover"
-              cachePolicy="memory-disk"
-            />
-          </View>
-        ) : (
-          <Image
-            source={imageSource}
-            style={styles.resultImage}
-            contentFit="cover"
-            cachePolicy="memory-disk"
-          />
-        )}
-      </View>
-    ),
-    [imageSource, item.type, styles],
-  );
-
+export function SearchResultsList({ items, onPressItem, emptyLabel }: Props) {
+  const categories = [
+    { type: 'league', label: hh('search.tabs.leagues', 'Campionati') },
+    { type: 'team', label: hh('search.tabs.teams', 'Squadre') },
+    { type: 'player', label: hh('search.tabs.players', 'Giocatori') },
+  ];
+  const sections = categories
+    .map((category) => ({
+      title: category.label,
+      data: items.filter((item) => item.type === category.type),
+    }))
+    .filter((section) => section.data.length);
   return (
-    <List.Item
-      title={item.name}
-      description={getResultDescription(item)}
-      titleStyle={styles.resultTitle}
-      descriptionStyle={styles.resultSubtitle}
-      titleNumberOfLines={2}
-      descriptionNumberOfLines={2}
-      onPress={handlePress}
-      style={styles.resultItem}
-      testID={`home.searchResult.${item.type}.${item.id}`}
-      left={renderLeft}
-    />
-  );
-});
-
-export const SearchResultsList = memo(function SearchResultsList({
-  items,
-  onPressItem,
-  emptyLabel,
-}: Props) {
-  const theme = useAppTheme();
-  const { layout } = useHomeTokens();
-  const styles = useMemo(() => {
-    const next: SearchResultStyles = {
-      resultImage: {
-        borderRadius: theme.radius.md,
-        height: layout.searchResultImage,
-        width: layout.searchResultImage,
-      },
-      playerImage: {
-        borderRadius: layout.searchResultImage / 2,
-        height: layout.searchResultImage - Math.max(4, Math.round(theme.spacing.xs)),
-        width: layout.searchResultImage - Math.max(4, Math.round(theme.spacing.xs)),
-      },
-      playerImageShell: {
-        alignItems: 'center',
-        backgroundColor: theme.colors.white,
-        borderRadius: layout.searchResultImage / 2,
-        height: layout.searchResultImage,
-        justifyContent: 'center',
-        width: layout.searchResultImage,
-      },
-      resultImageWrap: {
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginRight: theme.spacing.md,
-      },
-      resultItem: { padding: theme.spacing.md },
-      resultItemBorder: {
-        borderBottomColor: theme.colors.border,
-        borderBottomWidth: StyleSheet.hairlineWidth,
-      },
-      resultSubtitle: {
-        color: theme.colors.textMuted,
-        fontFamily: theme.fonts.medium,
-        fontSize: theme.fontSizes.sm,
-        marginTop: Math.round(theme.spacing.xs / 2),
-      },
-      resultTitle: {
-        color: theme.colors.textPrimary,
-        fontFamily: theme.fonts.semibold,
-        fontSize: theme.fontSizes.md,
-      },
-    };
-
-    return next;
-  }, [theme, layout.searchResultImage]);
-
-  const renderItem = useCallback(
-    ({ item }: { item: SearchResult }) => (
-      <SearchResultRow item={item} onPressItem={onPressItem} styles={styles} />
-    ),
-    [onPressItem, styles],
-  );
-  const renderSeparator = useCallback(
-    () => <View style={styles.resultItemBorder} />,
-    [styles.resultItemBorder],
-  );
-
-  if (!items || items.length === 0) {
-    return (
-      <Box padding="lg">
-        <Text variant="caption" textAlign="center">
-          {emptyLabel ?? hh('search.searching', 'Ricerca in corso...')}
-        </Text>
-      </Box>
-    );
-  }
-
-  return (
-    <VirtualList
-      data={items}
-      keyExtractor={searchResultKeyExtractor}
-      estimatedItemSize={64}
+    <SectionList
+      style={styles.list}
+      sections={sections}
+      keyExtractor={(item) => `${item.type}-${item.id}`}
       keyboardShouldPersistTaps="handled"
-      renderItem={renderItem}
-      ItemSeparatorComponent={renderSeparator}
-      showsVerticalScrollIndicator={false}
+      keyboardDismissMode="on-drag"
+      onScrollBeginDrag={Keyboard.dismiss}
+      stickySectionHeadersEnabled={false}
+      contentContainerStyle={styles.content}
+      ListEmptyComponent={
+        <Text style={styles.empty}>
+          {emptyLabel ?? hh('search.noResults', 'Nessun risultato trovato')}
+        </Text>
+      }
+      renderSectionHeader={({ section }) => (
+        <Text style={styles.heading}>
+          {section.title} ({section.data.length})
+        </Text>
+      )}
+      renderItem={({ item }) => (
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => onPressItem(item)}
+          testID={`home.searchResult.${item.type}.${item.id}`}
+          style={styles.row}
+        >
+          {isHttpUrl(item.image) ? (
+            <Image
+              source={{ uri: item.image }}
+              style={
+                item.type === 'player'
+                  ? styles.portrait
+                  : item.type === 'team'
+                    ? styles.teamLogo
+                    : styles.logo
+              }
+              contentFit="contain"
+            />
+          ) : (
+            <View style={styles.fallback}>
+              {item.type === 'league' ? (
+                <Trophy size={24} color={searchColors.accent} />
+              ) : item.type === 'team' ? (
+                <Shield size={24} color={searchColors.accent} />
+              ) : (
+                <UserRound size={24} color={searchColors.accent} />
+              )}
+            </View>
+          )}
+          <View style={styles.copy}>
+            <Text style={styles.name} numberOfLines={1}>
+              {item.name}
+            </Text>
+            <View style={styles.subtitle}>
+              {isHttpUrl(item.countryFlag) ? (
+                <Image source={{ uri: item.countryFlag }} style={styles.flag} contentFit="cover" />
+              ) : null}
+              <Text style={styles.detail} numberOfLines={1}>
+                {item.type === 'player'
+                  ? item.teamName
+                  : translateCountryNameByLocale(
+                      item.countryName ?? hh('countries.unknown', 'Nazione sconosciuta'),
+                      getLocale(),
+                    )}
+              </Text>
+            </View>
+          </View>
+          <ChevronRight size={18} color={searchColors.chevron} />
+        </Pressable>
+      )}
     />
   );
-});
-
-function getResultDescription(item: SearchResult): string {
-  if (item.type === 'team') {
-    return hh('search.team', 'Squadra');
-  }
-
-  if (item.type === 'referee') {
-    return hh('search.referee', 'Arbitro');
-  }
-
-  return item.teamName
-    ? `${hh('search.player', 'Giocatore')} - ${item.teamName}`
-    : hh('search.player', 'Giocatore');
 }
+
+const styles = StyleSheet.create({
+  content: { paddingBottom: 24, paddingHorizontal: 16 },
+  copy: { flex: 1, gap: 4 },
+  detail: { color: searchColors.muted, flex: 1, fontSize: 12 },
+  empty: { color: searchColors.muted, fontSize: 13, padding: 20, textAlign: 'center' },
+  fallback: { alignItems: 'center', height: 36, justifyContent: 'center', width: 36 },
+  flag: { borderRadius: 3, height: 12, width: 18 },
+  heading: {
+    color: searchColors.heading,
+    fontSize: 14,
+    fontWeight: '600',
+    paddingBottom: 8,
+    paddingTop: 16,
+  },
+  list: { flex: 1 },
+  logo: { backgroundColor: searchColors.text, borderRadius: 8, height: 36, width: 36 },
+  name: { color: searchColors.text, fontSize: 14, fontWeight: '600' },
+  portrait: { borderRadius: 18, height: 36, width: 36 },
+  row: {
+    alignItems: 'center',
+    backgroundColor: searchColors.surface,
+    borderColor: searchColors.border,
+    borderRadius: 12,
+    borderWidth: 1,
+    flexDirection: 'row',
+    gap: 12,
+    marginBottom: 4,
+    minHeight: 62,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+  },
+  subtitle: { alignItems: 'center', flexDirection: 'row', gap: 6 },
+  teamLogo: { borderRadius: 8, height: 36, width: 36 },
+});

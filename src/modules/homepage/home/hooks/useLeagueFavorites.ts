@@ -5,11 +5,13 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import {
   loadFavoriteLeagueIds,
-  pruneFavoriteLeagueIds,
   saveFavoriteLeagueIds,
   toggleFavoriteLeagueId,
 } from '../lib/favorites';
 import type { League } from '../types';
+
+// Keep mounted local views in sync (Home and the independent info page).
+const favoriteListeners = new Set<(ids: string[]) => void>();
 
 function byLeagueNameAsc(a: League, b: League): number {
   const aName = (a.name ?? '').trim();
@@ -25,14 +27,16 @@ function byLeagueNameAsc(a: League, b: League): number {
   return String(a.id).localeCompare(String(b.id));
 }
 
-function sameIds(a: readonly string[], b: readonly string[]): boolean {
-  if (a.length !== b.length) return false;
-  return a.every((value, index) => value === b[index]);
-}
-
 export function useLeagueFavorites(leagues: readonly League[]) {
   const [favoriteLeagueIds, setFavoriteLeagueIds] = useState<string[]>([]);
   const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    favoriteListeners.add(setFavoriteLeagueIds);
+    return () => {
+      favoriteListeners.delete(setFavoriteLeagueIds);
+    };
+  }, []);
 
   useEffect(() => {
     let mounted = true;
@@ -49,30 +53,14 @@ export function useLeagueFavorites(leagues: readonly League[]) {
     };
   }, []);
 
-  const validLeagueIds = useMemo(
-    () => new Set(leagues.map((league) => String(league.id))),
-    [leagues],
-  );
-  const resolvedFavoriteLeagueIds = useMemo(
-    () =>
-      hydrated && validLeagueIds.size > 0
-        ? pruneFavoriteLeagueIds(favoriteLeagueIds, validLeagueIds)
-        : favoriteLeagueIds,
-    [favoriteLeagueIds, hydrated, validLeagueIds],
-  );
-  if (!sameIds(favoriteLeagueIds, resolvedFavoriteLeagueIds)) {
-    setFavoriteLeagueIds(resolvedFavoriteLeagueIds);
-  }
-
   useEffect(() => {
     if (!hydrated) return;
-    void saveFavoriteLeagueIds(resolvedFavoriteLeagueIds);
-  }, [hydrated, resolvedFavoriteLeagueIds]);
+    void saveFavoriteLeagueIds(favoriteLeagueIds);
+  }, [favoriteLeagueIds, hydrated]);
 
-  const favoriteLeagueIdSet = useMemo(
-    () => new Set(resolvedFavoriteLeagueIds),
-    [resolvedFavoriteLeagueIds],
-  );
+  // Do not prune persisted IDs against the current fetch. A partial response or a
+  // temporary visibility change must not destroy a legitimate favorite.
+  const favoriteLeagueIdSet = useMemo(() => new Set(favoriteLeagueIds), [favoriteLeagueIds]);
 
   const favoriteLeagues = useMemo(
     () =>
@@ -85,13 +73,17 @@ export function useLeagueFavorites(leagues: readonly League[]) {
     [favoriteLeagueIdSet],
   );
 
-  const toggleFavorite = useCallback((leagueId: string) => {
-    setFavoriteLeagueIds((prev) => toggleFavoriteLeagueId(prev, leagueId));
-  }, []);
+  const toggleFavorite = useCallback(
+    (leagueId: string) => {
+      const next = toggleFavoriteLeagueId(favoriteLeagueIds, leagueId);
+      favoriteListeners.forEach((listener) => listener(next));
+    },
+    [favoriteLeagueIds],
+  );
 
   return {
     hydrated,
-    favoriteLeagueIds: resolvedFavoriteLeagueIds,
+    favoriteLeagueIds,
     favoriteLeagues,
     isFavorite,
     toggleFavorite,

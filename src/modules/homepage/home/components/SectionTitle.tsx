@@ -1,43 +1,35 @@
 // File: src/modules/homepage/home/components/SectionTitle.tsx
-// Descrizione: Titolo sezione riusabile per la Home, con chip conteggio opzionale.
+// Descrizione: Titolo sezione riusabile per la Home, con icona opzionale.
 
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Text, useAppTheme } from '@/core/theme';
 
-import { withAlpha } from '../lib/color';
-
 interface SectionTitleProps {
   children: string;
-  count?: number;
+  icon?: keyof typeof MaterialCommunityIcons.glyphMap;
 }
 
-export function SectionTitle({ children, count }: SectionTitleProps) {
+export function SectionTitle({ children, icon }: SectionTitleProps) {
   const theme = useAppTheme();
   const styles = StyleSheet.create({
-    chip: {
-      backgroundColor: withAlpha(theme.colors.accent, 0.16),
-      borderRadius: theme.radius.pill,
-      paddingHorizontal: theme.spacing.sm,
-      paddingVertical: 1,
-    },
-    chipText: {
-      color: theme.colors.accent,
-      fontFamily: theme.fonts.bold,
-      fontSize: theme.fontSizes.xs,
-    },
     row: { alignItems: 'center', flexDirection: 'row', gap: theme.spacing.sm },
   });
 
   return (
     <View style={styles.row}>
-      <Text variant="sectionTitle">{children}</Text>
-      {typeof count === 'number' ? (
-        <View style={styles.chip}>
-          <Text style={styles.chipText}>{String(count)}</Text>
-        </View>
+      {icon ? (
+        <MaterialCommunityIcons
+          name={icon}
+          size={theme.fontSizes.md}
+          color={theme.colors.accent}
+          accessibilityElementsHidden
+          importantForAccessibility="no"
+        />
       ) : null}
+      <Text variant="sectionTitle">{children}</Text>
     </View>
   );
 }

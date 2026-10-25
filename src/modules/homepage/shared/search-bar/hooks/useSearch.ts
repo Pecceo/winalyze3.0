@@ -30,7 +30,10 @@ export const useSearch = (): UseSearchReturn => {
     setSearching(true);
     try {
       const results = await searchAll(normalizedQuery);
-      setSearchResults(results);
+      // This legacy search surface only has routes for these three entity types.
+      setSearchResults(
+        results.filter((result): result is SearchResult => result.type !== 'league'),
+      );
     } catch (error) {
       console.error('Search error:', error);
       setSearchResults([]);

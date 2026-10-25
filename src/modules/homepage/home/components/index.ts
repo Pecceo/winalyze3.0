@@ -3,9 +3,9 @@
 
 export { HomeBackground } from './HomeBackground';
 export { HomeHeader } from './HomeHeader';
-export { CountryLeaguesAccordion } from './CountryLeaguesAccordion';
 export { LeagueCarousel } from './LeagueCarousel';
 export { LeagueCard } from './LeagueCard';
+export { LeagueList } from './LeagueList';
 export { LoadingState } from './LoadingState';
 export { SearchBar } from './SearchBar';
 export { SectionTitle } from './SectionTitle';

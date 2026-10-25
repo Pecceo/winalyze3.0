@@ -1,5 +1,5 @@
 // File: src/modules/homepage/home/screens/HomeScreen.tsx
-// Descrizione: Home screen con ricerca, leghe preferite e campionati per nazione.
+// Descrizione: Home screen con ricerca, leghe preferite e lista diretta dei campionati.
 
 import React, { useEffect, useMemo, useRef } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
@@ -14,9 +14,10 @@ import { t } from '@/src/core/i18n';
 import { logger } from '@/src/core/logger/logger';
 
 import {
-  CountryLeaguesAccordion,
+  HomeBackground,
   HomeHeader,
   LeagueCarousel,
+  LeagueList,
   LoadingState,
   SearchBar,
   SectionTitle,
@@ -24,7 +25,6 @@ import {
 import { useHomeLeagueFavorites, useHomeLeagues, useHomeSearch, useHomeTokens } from '../hooks';
 import { hh, registerHomepageHomeI18n } from '../i18n/register';
 import { recordHomePerfMetric } from '../lib/perfRecorder';
-import { summarizeLeagues } from '../lib/summary';
 
 export function HomeScreen() {
   registerHomepageHomeI18n();
@@ -40,7 +40,7 @@ export function HomeScreen() {
     isSlow,
     performSearch,
     clearSearch,
-  } = useHomeSearch();
+  } = useHomeSearch(leagues);
   const { theme, layout } = useHomeTokens();
   const insets = useSafeAreaInsets();
   const loggedTTIRef = useRef(false);
@@ -94,9 +94,6 @@ export function HomeScreen() {
 
     return next;
   }, [theme]);
-
-  const summary = useMemo(() => summarizeLeagues(leagues ?? []), [leagues]);
-  const favoritesCount = favoriteLeagues.length;
 
   useEffect(() => {
     track('Homepage.Home.Opened');
@@ -199,9 +196,7 @@ export function HomeScreen() {
     return (
       <View>
         <View style={horizontalPaddingStyle}>
-          <SectionTitle count={favoritesCount}>
-            {hh('sections.favorites', 'Leghe preferite')}
-          </SectionTitle>
+          <SectionTitle icon="star">{hh('sections.favorites', 'Leghe preferite')}</SectionTitle>
         </View>
         <View style={favoritesWrapStyle}>
           {favoriteLeagues.length > 0 ? (
@@ -216,12 +211,10 @@ export function HomeScreen() {
         </View>
 
         <View style={allLeaguesTitleWrapStyle}>
-          <SectionTitle count={summary.leaguesCount}>
-            {hh('sections.allLeagues', 'Tutti i campionati')}
-          </SectionTitle>
+          <SectionTitle>{hh('sections.allLeagues', 'Tutti i campionati')}</SectionTitle>
         </View>
         <View style={allLeaguesContentWrapStyle}>
-          <CountryLeaguesAccordion
+          <LeagueList
             leagues={leagues || []}
             favoriteLeagueIds={favoriteLeagueIds}
             onToggleFavorite={toggleFavorite}
@@ -233,6 +226,7 @@ export function HomeScreen() {
 
   return (
     <View style={styles.screen} testID="screen.home.leagues">
+      <HomeBackground />
       <ScrollView
         contentContainerStyle={contentContainerStyle}
         showsVerticalScrollIndicator={false}

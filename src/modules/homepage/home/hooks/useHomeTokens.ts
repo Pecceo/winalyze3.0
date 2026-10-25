@@ -16,14 +16,12 @@ export function useHomeTokens() {
     const sectionGap = isTablet ? theme.spacing['2xl'] : theme.spacing.xl;
     const headerGap = isTablet ? theme.spacing.xl : theme.spacing.lg;
 
-    const cardSize = Math.round(
-      Math.min(isTablet ? 180 : 140, width * (isTablet ? 0.22 : 0.32)),
-    );
+    const cardSize = Math.round(Math.min(isTablet ? 172 : 124, width * (isTablet ? 0.21 : 0.29)));
     const cardSpacing = theme.spacing.md;
     const snapInterval = cardSize + cardSpacing;
 
-    const searchHeight = isTablet ? theme.spacing['7xl'] : theme.spacing['6xl'];
-    const searchIconSize = isTablet ? theme.fontSizes.lg : theme.fontSizes.md;
+    const searchHeight = isTablet ? 52 : 48;
+    const searchIconSize = isTablet ? 20 : 18;
 
     const newsAvatar = isTablet ? theme.spacing['3xl'] : theme.spacing['2xl'];
     const searchResultsMaxHeight = isTablet ? theme.spacing['5xl'] * 7 : theme.spacing['5xl'] * 6;

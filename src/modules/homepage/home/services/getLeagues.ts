@@ -5,6 +5,7 @@ import { filterVisibleLeagues } from '@/shared/utils/hiddenLeagues';
 import { isHttpUrl } from '@/shared/utils/url';
 import { logger } from '@/src/core/logger/logger';
 
+import { normalizeCardHex } from '../lib/leagueCardPremiumPalette';
 import {
   createHomepageEmptyResult,
   createHomepageErrorResult,
@@ -126,6 +127,15 @@ export async function getLeaguesResult(opts?: {
         name: toStr(row.name),
         logo: resolvedLogo ? String(resolvedLogo) : undefined,
         color: normalizeHexColor(row.background_color),
+        ...(row.gradient_start_color !== undefined
+          ? { gradient_start_color: normalizeCardHex(row.gradient_start_color) ?? null }
+          : {}),
+        ...(row.gradient_end_color !== undefined
+          ? { gradient_end_color: normalizeCardHex(row.gradient_end_color) ?? null }
+          : {}),
+        ...(row.logo_backplate_color !== undefined
+          ? { logo_backplate_color: normalizeCardHex(row.logo_backplate_color) ?? null }
+          : {}),
         country,
         flag: resolvedFlag ? String(resolvedFlag) : undefined,
         current_season: toStr(row.current_season_name),

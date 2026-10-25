@@ -2,11 +2,11 @@
 // Lista ricerche recenti, mostrata al focus della search bar.
 
 import React, { memo, useMemo } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, Text as AppText, View } from 'react-native';
 import type { TextStyle, ViewStyle } from 'react-native';
 import { List, TouchableRipple } from 'react-native-paper';
 
-import { Text as AppText, useAppTheme } from '@/core/theme';
+import { useAppTheme } from '@/core/theme';
 import { VirtualList } from '@/src/shared/list/VirtualList';
 
 interface Props {
@@ -38,7 +38,7 @@ export const RecentSearchesList = memo(function RecentSearchesList({
       clearLabel: {
         color: theme.colors.accent,
         fontFamily: theme.fonts.semibold,
-        fontSize: theme.fontSizes.sm,
+        fontSize: 12,
       },
       clearWrap: {
         borderRadius: theme.radius.md,
@@ -55,14 +55,14 @@ export const RecentSearchesList = memo(function RecentSearchesList({
       headerText: {
         color: theme.colors.textSecondary,
         fontFamily: theme.fonts.semibold,
-        fontSize: theme.fontSizes.sm,
+        fontSize: 13,
       },
-      item: { padding: theme.spacing.md },
+      item: { padding: 8 },
       sep: { borderBottomColor: theme.colors.border, borderBottomWidth: StyleSheet.hairlineWidth },
       text: {
         color: theme.colors.textPrimary,
         fontFamily: theme.fonts.semibold,
-        fontSize: theme.fontSizes.md,
+        fontSize: 14,
       },
     };
 

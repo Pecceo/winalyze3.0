@@ -29,8 +29,15 @@
     "league": "Liga"
   },
   "search": {
-    "placeholder": "Buscar equipes, jogadores ou árbitros",
-    "accessibilityLabel": "Buscar equipes, jogadores ou árbitros",
+    "tabs": {
+      "all": "Todos",
+      "leagues": "Ligas",
+      "teams": "Equipas",
+      "players": "Jogadores"
+    },
+    "placeholder": "Buscar ligas, equipes, jogadores…",
+    "placeholderCompact": "Buscar ligas e pessoas",
+    "accessibilityLabel": "Buscar ligas, equipes e jogadores",
     "clearLabel": "Limpar busca",
     "searchingSlow": "Buscando, isso pode levar alguns segundos...",
     "searching": "Buscando...",
@@ -39,8 +46,63 @@
     "minChars": "Caracteres mínimos",
     "recents": "Buscas recentes",
     "clearAll": "Limpar tudo",
+    "league": "Liga",
     "team": "Equipe",
     "player": "Jogador",
     "referee": "Árbitro"
+  },
+  "leagueInfo": {
+    "title": "Informações da liga",
+    "back": "Voltar",
+    "favorite": "Favorito",
+    "retry": "Não foi possível carregar as informações. Toque para tentar novamente.",
+    "unavailable": "Indisponível",
+    "cta": "Ir para a liga",
+    "currentSeason": "Época atual",
+    "section": "Informações",
+    "rows": {
+      "country": "País",
+      "champion": "Campeão em título",
+      "teams": "Equipas",
+      "format": "Formato"
+    },
+    "formats": {
+      "roundTrip": "Ida e volta · {{days}} jornadas",
+      "cup": "Taça nacional",
+      "unavailable": "Formato indisponível"
+    },
+    "editorialFallback": "Uma visão breve de {{league}}: a sua identidade, história e os duelos que a tornam única.",
+    "editorial": {
+      "8": "Ritmo acelerado, estádios lotados e desafios de tirar o fôlego: a Premier League é o grande palco do futebol inglês.",
+      "9": "O Campeonato é uma maratona do futebol inglês: ritmo, estádios lotados e promoção a ser conquistada até a última jornada.",
+      "72": "Futebol técnico e excelentes academias: a Eredivisie é a primeira divisão holandesa.",
+      "82": "Intensidade, pressão e grandes clássicos: a Bundesliga ilumina o futebol alemão.",
+      "85": "A 2ª Bundesliga mistura tradição e ambição, com clubes históricos prontos para lutar pelo regresso às grandes ligas.",
+      "181": "A Admiral Bundesliga conta a história do futebol austríaco entre técnica, rivalidades locais e novas gerações em crescimento.",
+      "208": "A Pro League Belga é um laboratório de talentos e duelos equilibrados, onde a cada dia pode mudar a corrida pelo título.",
+      "244": "O 1. HNL traz para campo o caráter do futebol croata, entre clubes históricos e jovens prontos para se exibir.",
+      "262": "A Chance Liga vive de contrastes, rivalidades e organização: o topo do futebol checo não permite pausas.",
+      "271": "A Superliga Dinamarquesa valoriza o jogo corajoso e os projetos sustentáveis, numa corrida pelo título sempre aberta.",
+      "301": "Elegância, talento e duelos abertos: a Ligue 1 é o ápice do futebol francês.",
+      "304": "A Ligue 2 é a equipa mais combativa do futebol francês: jogos físicos, surpresas e sonhos de promoção.",
+      "325": "A Superliga Grega combina paixão, derbies incandescentes e uma história do futebol que pesa em cada desafio.",
+      "384": "Tradição, tática e derbies quentes: a Série A é o coração do futebol italiano.",
+      "387": "A Série B italiana é um campo de treinamento tático e de caráter, onde a temporada é muitas vezes decidida nos detalhes.",
+      "444": "A Eliteserien expressa o futebol norueguês: intensidade, transições rápidas e jogos condicionados por um calendário único.",
+      "453": "A Ekstraklasa é o coração competitivo do futebol polaco, com pressão, jovens talentos e jogos sempre desafiantes fora de casa.",
+      "462": "Paixão, técnica e ambientes únicos: a Primeira Liga é o palco do futebol português.",
+      "501": "A Premiership escocesa está repleta de história e rivalidades lendárias, com uma intensidade que torna cada derby especial.",
+      "564": "Técnica, identidade e rivalidades históricas: LaLiga reúne o melhor do futebol espanhol.",
+      "567": "A Liga 2 espanhola é um desafio longo e imprevisível, onde a técnica e a continuidade valem a promoção.",
+      "573": "A Allsvenskan traz o futebol sueco para uma dimensão dinâmica, com talentos emergentes e grande equilíbrio.",
+      "591": "A Superliga Suíça combina disciplina tática, estádios modernos e uma luta acirrada por todas as posições.",
+      "600": "A Süper Lig turca é cor, pressão e paixão: um campeonato em que o factor campo pesa sempre.",
+      "636": "A Liga Profesional da Argentina é técnica e temperamental, com rivalidades históricas e partidas com finais imprevisíveis.",
+      "648": "A Série A do Brasil é uma jornada pelo talento, intensidade e identidade regional, com uma temporada sempre envolvente.",
+      "743": "A Liga MX alterna Apertura e Clausura, depois liga a Liguilla: uma fórmula que premia regularidade e compostura.",
+      "779": "A MLS cresce entre conferências, imensos jogos fora de casa e playoffs: um futebol em evolução com uma assinatura totalmente americana.",
+      "944": "A Saudi Pro League vive uma nova temporada de ambição, talentos internacionais e rivalidades cada vez mais acirradas.",
+      "968": "A J1 League valoriza a técnica, a disciplina e a velocidade, tendo uma identidade reconhecível no futebol asiático."
+    }
   }
 }

@@ -2,6 +2,7 @@ import * as supabase from '@/core/supabase';
 import { logger } from '@/src/core/logger/logger';
 
 import { getLeagues } from '../services/getLeagues';
+import { LeagueSchema, HomeLeagueWithColorRowSchema } from '../services/schemas';
 
 jest.mock('@/core/supabase', () => ({ getSupabaseClient: jest.fn() }));
 jest.mock('@/src/core/logger/logger', () => ({
@@ -104,6 +105,50 @@ describe('getLeagues', () => {
     expect(client.from).toHaveBeenCalledTimes(1);
     expect(client.from).toHaveBeenCalledWith('home_leagues_with_colors');
     expect(client.from).not.toHaveBeenCalledWith('league_colors');
+    expect(client.selectLeagues).toHaveBeenCalledWith(
+      'id,name,logo,current_season_name,country_id,country_name,country_flag,country_code,country_continent,background_color',
+    );
+  });
+
+  it('accepts both legacy and future optional colors without requesting nonexistent columns', async () => {
+    const row = {
+      id: 85,
+      name: 'Name from database',
+      logo: null,
+      current_season_name: null,
+      country_id: null,
+      country_name: 'Country from database',
+      country_flag: null,
+      country_code: null,
+      country_continent: null,
+      background_color: '123456',
+    };
+    expect(HomeLeagueWithColorRowSchema.safeParse(row).success).toBe(true);
+    expect(LeagueSchema.safeParse({ id: '85' }).success).toBe(true);
+    const client = createClient({
+      data: [
+        {
+          ...row,
+          gradient_start_color: 'eaf6ff',
+          gradient_end_color: '#719ec0',
+          logo_backplate_color: 'invalid',
+        },
+      ],
+      error: null,
+    });
+    (supabase.getSupabaseClient as jest.Mock).mockReturnValue(client);
+    await expect(getLeagues()).resolves.toEqual([
+      expect.objectContaining({
+        id: '85',
+        name: row.name,
+        country: row.country_name,
+        color: '#123456',
+        gradient_start_color: '#EAF6FF',
+        gradient_end_color: '#719EC0',
+        logo_backplate_color: null,
+      }),
+    ]);
+    expect(client.selectLeagues.mock.calls[0][0]).not.toContain('gradient_');
   });
 
   it('keeps leagues with missing colors and country metadata', async () => {

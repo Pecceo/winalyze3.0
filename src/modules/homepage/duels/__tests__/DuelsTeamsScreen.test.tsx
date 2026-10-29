@@ -1,334 +1,222 @@
 import { ThemeProvider } from '@shopify/restyle';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 import React from 'react';
 
 import { baseTheme } from '@/core/theme/theme';
+
 const mockPush = jest.fn();
-const mockBack = jest.fn();
-const mockUseLeaguesList = jest.fn();
-const mockUseTeamsByLeague = jest.fn();
-
 jest.mock('expo-router', () => ({
-  useFocusEffect: (effect: () => void | (() => void)) => {
-    const ReactModule = jest.requireActual('react') as typeof import('react');
-    ReactModule.useEffect(() => effect(), [effect]);
-  },
-  useRouter: () => ({ push: mockPush, back: mockBack }),
+  useFocusEffect: jest.fn(),
+  useRouter: () => ({ push: mockPush }),
 }));
-
 jest.mock('react-native-safe-area-context', () => ({
-  SafeAreaView: ({ children }: { children: React.ReactNode }) => <>{children}</>,
-  useSafeAreaInsets: () => ({ bottom: 0, left: 0, right: 0, top: 0 }),
+  useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
-
-jest.mock('@/src/core/analytics', () => ({ track: jest.fn() }));
-jest.mock('@/src/core/i18n', () => ({
-  t: (key: string, fallback?: string) => fallback ?? key,
+jest.mock('@/modules/homepage/home/components/HomeHeader', () => ({ HomeHeader: () => null }));
+jest.mock('@/modules/homepage/home/components/HomeBackground', () => ({
+  HomeBackground: () => null,
 }));
-jest.mock('@/src/core/logger/logger', () => ({
-  logger: { debug: jest.fn(), info: jest.fn(), warn: jest.fn(), error: jest.fn() },
+jest.mock('@/modules/homepage/shared/hooks/useHomepagePerfOpen', () => ({
+  useHomepagePerfOpen: jest.fn(),
 }));
 jest.mock('../i18n/register', () => ({
-  hd: (key: string, fallback?: string) => fallback ?? key,
+  hd: (_key: string, fallback: string) => fallback,
   registerHomepageDuelsI18n: jest.fn(),
 }));
-
-jest.mock('../hooks/useCompareFlow', () => {
-  const STEP = {
-    HomeLeague: 1,
-    HomeTeam: 2,
-    AwayLeague: 3,
-    AwayTeam: 4,
-    Summary: 5,
-  } as const;
-
-  return {
-    STEP,
-    useCompareFlow: jest.fn(),
-  };
-});
-jest.mock('../hooks/useLeaguesList', () => ({
-  useLeaguesList: (...args: unknown[]) => mockUseLeaguesList(...args),
+jest.mock('@/modules/homepage/home/hooks/useLeagueFavorites', () => ({
+  useLeagueFavorites: () => ({ favoriteLeagueIds: ['8'] }),
 }));
-jest.mock('../hooks/useTeamsByLeague', () => ({
-  useTeamsByLeague: (...args: unknown[]) => mockUseTeamsByLeague(...args),
+jest.mock('../services/preparation', () => ({
+  ...jest.requireActual('../services/preparation'),
+  verifyTeamContext: jest.fn(async () => ({ status: 'valid' })),
+  fetchPreparationCatalog: jest.fn(),
+  searchOtherTeams: jest.fn(async () => []),
+  fetchOfficialFixture: jest.fn(async () => null),
 }));
-jest.mock('../services/fixtures', () => ({
-  resolveUpcomingFixtureId: jest.fn(),
-}));
-
-import { STEP, useCompareFlow } from '../hooks/useCompareFlow';
+import { useDuelPreparation } from '../hooks/useDuelPreparation';
 import { DuelsTeamsScreen } from '../screens/DuelsTeamsScreen';
-import { resolveUpcomingFixtureId } from '../services/fixtures';
-
-const mockUseCompareFlow = useCompareFlow as jest.MockedFunction<typeof useCompareFlow>;
-const mockResolveUpcomingFixtureId = resolveUpcomingFixtureId as jest.MockedFunction<
-  typeof resolveUpcomingFixtureId
->;
-
-const makeTeam = (id: string, name: string, shortCode: string | null = null) => ({
-  id,
-  name,
-  shortCode,
+import {
+  fetchOfficialFixture,
+  fetchPreparationCatalog,
+  verifyTeamContext,
+} from '../services/preparation';
+let currentSession: ReturnType<typeof useDuelPreparation>['session'];
+function Capture() {
+  currentSession = useDuelPreparation().session;
+  return <DuelsTeamsScreen />;
+}
+const h = {
+  teamId: 1,
+  name: 'Arsenal',
   logo: null,
+  leagueId: 8,
+  leagueName: 'Premier League',
+  country: 'England',
+  flag: null,
+  seasonId: 80,
+  seasonName: '2026/2027',
+  verifiedAt: '',
+  status: 'valid' as const,
+};
+const a = { ...h, teamId: 2, name: 'Milan', leagueId: 384, leagueName: 'Serie A', seasonId: 3840 };
+function mount() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+  return render(
+    <ThemeProvider theme={baseTheme}>
+      <QueryClientProvider client={client}>
+        <Capture />
+      </QueryClientProvider>
+    </ThemeProvider>,
+  );
+}
+beforeEach(() => {
+  mockPush.mockClear();
+  jest.mocked(fetchOfficialFixture).mockResolvedValue(null);
+  currentSession?.reset();
+  jest.mocked(fetchPreparationCatalog).mockResolvedValue({
+    leagues: [
+      {
+        id: 8,
+        name: 'Premier League',
+        logo: null,
+        country: 'England',
+        flag: null,
+        seasonId: 80,
+        status: 'valid',
+      },
+      {
+        id: 384,
+        name: 'Serie A',
+        logo: null,
+        country: 'Italy',
+        flag: null,
+        seasonId: 3840,
+        status: 'valid',
+      },
+    ],
+    teams: [h, a],
+  });
+});
+it('shows stable empty slots and disabled CTA without the removed guidance', () => {
+  const view = mount();
+  expect(view.getByTestId('duel.start')).toBeDisabled();
+  expect(view.getByTestId('duel.select.home')).toBeTruthy();
+  expect(view.getByTestId('duel.select.away')).toBeTruthy();
+  expect(view.queryByText('Completa il Duello')).toBeNull();
+  expect(view.queryByTestId('duel.guidance')).toBeNull();
+});
+it('allows away-first selection, leaves home empty and does not open another picker automatically', async () => {
+  const view = mount();
+  fireEvent.press(view.getByTestId('duel.select.away'));
+  fireEvent.changeText(view.getByPlaceholderText('Scegli la squadra in trasferta'), 'Milan');
+  await waitFor(() => expect(view.getByTestId('duel.result.2:384:3840')).toBeTruthy());
+  fireEvent.press(view.getByTestId('duel.result.2:384:3840'));
+  await waitFor(() =>
+    expect(currentSession.getSnapshot().away).toMatchObject({
+      status: 'valid',
+      team: { teamId: 2 },
+    }),
+  );
+  await waitFor(() =>
+    expect(view.queryByPlaceholderText('Scegli la squadra in trasferta')).toBeNull(),
+  );
+  expect(currentSession.getSnapshot().away.team?.teamId).toBe(2);
+  expect(currentSession.getSnapshot().home.team).toBeNull();
+});
+it('shows only league lists before search and exposes a removable league filter', async () => {
+  const view = mount();
+  fireEvent.press(view.getByTestId('duel.select.home'));
+  await waitFor(() => expect(view.getByTestId('duel.result.league:8')).toBeTruthy());
+  expect(view.queryByTestId('duel.filter.all')).toBeNull();
+  expect(view.queryByTestId('duel.filter.favorites')).toBeNull();
+  expect(view.queryByTestId('duel.filter.leagues')).toBeNull();
+  fireEvent.press(view.getByTestId('duel.result.league:8'));
+  expect(view.getByTestId('duel.picker.clearLeague')).toBeTruthy();
+  expect(view.queryByText('2026/2027')).toBeNull();
+});
+it('closing modification preserves the pair; duplicates are visible but disabled; text resets on reopen', async () => {
+  const view = mount();
+  await act(async () => {
+    await currentSession.choose('home', h);
+    await currentSession.choose('away', a);
+  });
+  expect(view.getByTestId('duel.start')).not.toBeDisabled();
+  fireEvent.press(view.getByTestId('duel.select.away'));
+  fireEvent.changeText(view.getByPlaceholderText('Scegli la squadra in trasferta'), 'Arsenal');
+  await waitFor(() => expect(view.getByTestId('duel.result.1:8:80')).toBeDisabled());
+  fireEvent.press(view.getByTestId('duel.picker.close'));
+  expect(currentSession.getSnapshot().away.team?.teamId).toBe(2);
+  fireEvent.press(view.getByTestId('duel.select.away'));
+  expect(view.getByPlaceholderText('Scegli la squadra in trasferta').props.value).toBe('');
+});
+it('prepares without routing and exposes the missing integration, then resets', async () => {
+  const view = mount();
+  await act(async () => {
+    await currentSession.choose('home', h);
+    await currentSession.choose('away', a);
+  });
+  fireEvent.press(view.getByTestId('duel.start'));
+  await waitFor(() =>
+    expect(view.getByTestId('duel.feedback')).toHaveTextContent(
+      /L’apertura del confronto non è ancora disponibile/,
+    ),
+  );
+  expect(currentSession.getSnapshot().prepared?.away.leagueId).toBe(384);
+  fireEvent.press(view.getByTestId('duel.reset'));
+  expect(view.getByTestId('duel.start')).toBeDisabled();
 });
 
-function makeFlow(overrides: Partial<ReturnType<typeof useCompareFlow>> = {}) {
-  return {
-    currentStep: STEP.HomeLeague,
-    homeLeague: null,
-    homeTeam: null,
-    awayLeague: null,
-    awayTeam: null,
-    selectHomeLeague: jest.fn(),
-    selectHomeTeam: jest.fn(),
-    selectAwayLeague: jest.fn(),
-    selectAwayTeam: jest.fn(),
-    next: jest.fn(),
-    prev: jest.fn(),
-    goTo: jest.fn(),
-    resetAll: jest.fn(),
-    swapTeams: jest.fn(),
-    canNext: false,
-    canPrev: false,
-    nextDisabledReason: null,
-    isComplete: false,
-    STEP,
-    SCOPE: 'homepage.duels',
-    ...overrides,
-  };
-}
-
-describe('DuelsTeamsScreen', () => {
-  const renderWithTheme = (ui: React.ReactElement) => {
-    const queryClient = new QueryClient({
-      defaultOptions: { queries: { retry: false } },
-    });
-    return render(
-      <QueryClientProvider client={queryClient}>
-        <ThemeProvider theme={baseTheme}>{ui}</ThemeProvider>
-      </QueryClientProvider>,
-    );
-  };
-  beforeEach(() => {
-    jest.clearAllMocks();
-    mockUseCompareFlow.mockReset();
-    mockUseLeaguesList.mockReset();
-    mockUseTeamsByLeague.mockReset();
-    mockResolveUpcomingFixtureId.mockReset();
+it('opens the recovered official fixture with its real ID and status, including after swap', async () => {
+  jest.mocked(fetchOfficialFixture).mockResolvedValue({
+    id: 123456,
+    date: '2026-11-01T15:00:00Z',
+    status: 'NS',
+    home_team_id: 1,
+    away_team_id: 2,
+    league_id: 8,
+    season_id: 80,
   });
-
-  it('renders league step and selects league', () => {
-    const league = { id: '1', name: 'League A', country: 'IT', logo: null, seasonId: '2026' };
-    const flow = makeFlow({
-      currentStep: STEP.HomeLeague,
-      selectHomeLeague: jest.fn(),
-      nextDisabledReason: 'wizard.need.homeLeague',
-    });
-    mockUseCompareFlow.mockReturnValue(flow);
-
-    mockUseLeaguesList.mockReturnValue({
-      loading: false,
-      data: [league],
-      error: null,
-      refresh: jest.fn(),
-    });
-    mockUseTeamsByLeague.mockReturnValue({
-      loading: false,
-      data: [],
-      error: null,
-      refresh: jest.fn(),
-    });
-
-    const { getByTestId, getByText } = renderWithTheme(<DuelsTeamsScreen />);
-
-    expect(getByText('Seleziona lega')).toBeTruthy();
-    fireEvent.press(getByTestId('duelsTeams.league.1'));
-    expect(flow.selectHomeLeague).toHaveBeenCalledWith(league);
+  const view = mount();
+  await act(async () => {
+    await currentSession.choose('home', h);
+    await currentSession.choose('away', { ...h, teamId: 2, name: 'Fiorentina' });
   });
-
-  it('renders empty teams state and retries', () => {
-    const refresh = jest.fn();
-    const flow = makeFlow({
-      currentStep: STEP.HomeTeam,
-      homeLeague: { id: '1', name: 'League A', country: 'IT', logo: null, seasonId: '2026' },
-      nextDisabledReason: 'wizard.need.homeTeam',
-    });
-    mockUseCompareFlow.mockReturnValue(flow);
-    mockUseLeaguesList.mockReturnValue({
-      loading: false,
-      data: [],
-      error: null,
-      refresh: jest.fn(),
-    });
-    mockUseTeamsByLeague.mockReturnValue({ loading: false, data: [], error: null, refresh });
-
-    const { getByText } = renderWithTheme(<DuelsTeamsScreen />);
-
-    expect(getByText('Nessuna squadra trovata')).toBeTruthy();
-    expect(getByText('Nessuna squadra trovata per questa lega.')).toBeTruthy();
-    fireEvent.press(getByText('common.retry'));
-    expect(refresh).toHaveBeenCalled();
+  await waitFor(() => expect(view.getByTestId('duel.official.open')).toBeTruthy());
+  fireEvent.press(view.getByTestId('duel.official.open'));
+  expect(mockPush).toHaveBeenLastCalledWith({
+    pathname: '/match',
+    params: { id: '123456', target: 'compare' },
   });
-
-  it('renders error view and retries leagues fetch', () => {
-    const refresh = jest.fn();
-    const flow = makeFlow({ currentStep: STEP.HomeLeague });
-    mockUseCompareFlow.mockReturnValue(flow);
-    mockUseLeaguesList.mockReturnValue({
-      loading: false,
-      data: [],
-      error: { message: 'Boom' },
-      refresh,
-    });
-    mockUseTeamsByLeague.mockReturnValue({
-      loading: false,
-      data: [],
-      error: null,
-      refresh: jest.fn(),
-    });
-
-    const { getByText } = renderWithTheme(<DuelsTeamsScreen />);
-
-    expect(getByText('Boom')).toBeTruthy();
-    fireEvent.press(getByText('common.retry'));
-    expect(refresh).toHaveBeenCalled();
+  expect(view.queryByTestId('duel.edit.home')).toBeNull();
+  expect(view.getByText('Fiorentina').props.numberOfLines).toBe(1);
+  fireEvent.press(view.getByTestId('duel.swap'));
+  await waitFor(() => expect(view.getByTestId('duel.official.open')).toBeTruthy());
+  fireEvent.press(view.getByTestId('duel.official.open'));
+  expect(mockPush).toHaveBeenLastCalledWith({
+    pathname: '/match',
+    params: { id: '123456', target: 'compare' },
   });
+  fireEvent.press(view.getByTestId('duel.remove.away'));
+  expect(currentSession.getSnapshot().away.team).toBeNull();
+  expect(view.queryByTestId('duel.official.open')).toBeNull();
+});
 
-  it('filters away teams, shows disabled reason, and navigates to past step', () => {
-    const flow = makeFlow({
-      currentStep: STEP.AwayTeam,
-      homeLeague: { id: '1', name: 'League A', country: 'IT', logo: null, seasonId: '2026' },
-      homeTeam: makeTeam('1', 'Home Team'),
-      awayLeague: { id: '2', name: 'League B', country: 'ES', logo: null, seasonId: '2026' },
-      nextDisabledReason: 'wizard.need.awayTeam',
-    });
-    mockUseCompareFlow.mockReturnValue(flow);
-    mockUseLeaguesList.mockReturnValue({
-      loading: false,
-      data: [],
-      error: null,
-      refresh: jest.fn(),
-    });
-    mockUseTeamsByLeague.mockReturnValue({
-      loading: false,
-      data: [makeTeam('1', 'Home Team'), makeTeam('2', 'Away Team')],
-      error: null,
-      refresh: jest.fn(),
-    });
-
-    const { getByTestId, queryByTestId } = renderWithTheme(<DuelsTeamsScreen />);
-
-    expect(queryByTestId('duelsTeams.team.1')).toBeNull();
-    expect(getByTestId('duelsTeams.team.2')).toBeTruthy();
-    fireEvent.press(getByTestId('duelsTeams.step.2'));
-    expect(flow.goTo).toHaveBeenCalledWith(STEP.HomeTeam);
+it('explains a rejected replacement inside the picker and keeps the previous selection', async () => {
+  const view = mount();
+  await act(async () => {
+    await currentSession.choose('home', h);
   });
-
-  it('shows full-screen loading on summary step', () => {
-    const flow = makeFlow({
-      currentStep: STEP.Summary,
-      isComplete: true,
-      homeLeague: { id: '1', name: 'League A', country: 'IT', logo: null, seasonId: '2026' },
-      awayLeague: { id: '1', name: 'League A', country: 'IT', logo: null, seasonId: '2026' },
-      homeTeam: makeTeam('10', 'Home Team'),
-      awayTeam: makeTeam('20', 'Away Team'),
-    });
-    mockUseCompareFlow.mockReturnValue(flow);
-    mockUseLeaguesList.mockReturnValue({
-      loading: true,
-      data: [],
-      error: null,
-      refresh: jest.fn(),
-    });
-    mockUseTeamsByLeague.mockReturnValue({
-      loading: false,
-      data: [],
-      error: null,
-      refresh: jest.fn(),
-    });
-
-    const { getByText } = renderWithTheme(<DuelsTeamsScreen />);
-
-    expect(getByText('Caricamento...')).toBeTruthy();
-  });
-
-  it('navigates to official match when fixture resolves', async () => {
-    const flow = makeFlow({
-      currentStep: STEP.Summary,
-      isComplete: true,
-      homeLeague: { id: '1', name: 'League A', country: 'IT', logo: null, seasonId: '2026' },
-      awayLeague: { id: '1', name: 'League A', country: 'IT', logo: null, seasonId: '2026' },
-      homeTeam: makeTeam('10', 'Home Team'),
-      awayTeam: makeTeam('20', 'Away Team'),
-    });
-    mockUseCompareFlow.mockReturnValue(flow);
-    mockUseLeaguesList.mockReturnValue({
-      loading: false,
-      data: [],
-      error: null,
-      refresh: jest.fn(),
-    });
-    mockUseTeamsByLeague.mockReturnValue({
-      loading: false,
-      data: [],
-      error: null,
-      refresh: jest.fn(),
-    });
-    mockResolveUpcomingFixtureId.mockResolvedValue(99);
-
-    const { getByTestId } = renderWithTheme(<DuelsTeamsScreen />);
-
-    fireEvent.press(getByTestId('duelsTeams.proceed'));
-    await waitFor(() =>
-      expect(mockPush).toHaveBeenCalledWith({
-        pathname: '/match',
-        params: { id: '99', target: 'compare' },
-      }),
-    );
-  });
-
-  it('navigates to adhoc comparison when leagues differ', async () => {
-    const flow = makeFlow({
-      currentStep: STEP.Summary,
-      isComplete: true,
-      homeLeague: { id: '1', name: 'League A', country: 'IT', logo: null, seasonId: '2026' },
-      awayLeague: { id: '2', name: 'League B', country: 'ES', logo: null, seasonId: '2026' },
-      homeTeam: makeTeam('10', 'Home Team'),
-      awayTeam: makeTeam('20', 'Away Team'),
-    });
-    mockUseCompareFlow.mockReturnValue(flow);
-    mockUseLeaguesList.mockReturnValue({
-      loading: false,
-      data: [],
-      error: null,
-      refresh: jest.fn(),
-    });
-    mockUseTeamsByLeague.mockReturnValue({
-      loading: false,
-      data: [],
-      error: null,
-      refresh: jest.fn(),
-    });
-
-    const { getByTestId } = renderWithTheme(<DuelsTeamsScreen />);
-
-    fireEvent.press(getByTestId('duelsTeams.proceed'));
-    await waitFor(() =>
-      expect(mockPush).toHaveBeenCalledWith({
-        pathname: '/match',
-        params: {
-          awayLeagueId: '2',
-          awaySeasonId: '2026',
-          awayTeamId: '20',
-          homeLeagueId: '1',
-          homeSeasonId: '2026',
-          homeTeamId: '10',
-          target: 'comparison',
-        },
-      }),
-    );
-    expect(mockResolveUpcomingFixtureId).not.toHaveBeenCalled();
-  });
+  fireEvent.press(view.getByTestId('duel.select.home'));
+  fireEvent.changeText(view.getByPlaceholderText('Scegli la squadra in casa'), 'Milan');
+  await waitFor(() => expect(view.getByTestId('duel.result.2:384:3840')).toBeTruthy());
+  jest
+    .mocked(verifyTeamContext)
+    .mockResolvedValueOnce({ status: 'invalid', reason: 'seasonExpired' });
+  fireEvent.press(view.getByTestId('duel.result.2:384:3840'));
+  await waitFor(() =>
+    expect(view.getByText('La stagione selezionata non è più corrente.')).toBeTruthy(),
+  );
+  expect(currentSession.getSnapshot().home).toMatchObject({ team: { teamId: 1 }, status: 'valid' });
+  expect(view.getByPlaceholderText('Scegli la squadra in casa')).toBeTruthy();
 });

@@ -9,7 +9,7 @@
     "scheme": "winalyze",
     "userInterfaceStyle": "automatic",
     "developmentClient": {
-      "silentLaunch": true
+      "silentLaunch": false
     },
     "ios": {
       "supportsTablet": false,

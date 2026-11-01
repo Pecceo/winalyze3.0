@@ -43,6 +43,7 @@
         <category android:name="android.intent.category.DEFAULT"/>
         <category android:name="android.intent.category.BROWSABLE"/>
         <data android:scheme="winalyze"/>
+        <data android:scheme="exp+winalyze"/>
       </intent-filter>
     </activity>
   </application>

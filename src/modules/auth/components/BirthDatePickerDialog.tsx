@@ -1,11 +1,21 @@
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { Check, X } from 'lucide-react-native';
 import React, { useEffect, useMemo, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Keyboard,
+  Modal as NativeModal,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native';
 import type { TextStyle, ViewStyle } from 'react-native';
 import { Appbar, Button, Modal, Portal } from 'react-native-paper';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { useLocale } from '@/core/i18n';
+import { t, useLocale } from '@/core/i18n';
 import { Text, useAppTheme, useThemeMode } from '@/core/theme';
 import {
   formatBirthDate,
@@ -67,6 +77,16 @@ export function BirthDatePickerDialog({
       errorText: TextStyle;
       form: ViewStyle;
       header: ViewStyle;
+      iosConfirmButton: ViewStyle;
+      iosConfirmLabel: TextStyle;
+      iosContainer: ViewStyle;
+      iosForm: ViewStyle;
+      iosHeader: ViewStyle;
+      iosCloseButton: ViewStyle;
+      iosPicker: ViewStyle;
+      iosPickerWrap: ViewStyle;
+      iosScroll: ViewStyle;
+      iosTitle: TextStyle;
       pickerWrap: ViewStyle;
       preview: TextStyle;
       previewLabel: TextStyle;
@@ -84,6 +104,47 @@ export function BirthDatePickerDialog({
         backgroundColor: theme.colors.surface,
         borderBottomColor: theme.colors.border,
         borderBottomWidth: StyleSheet.hairlineWidth,
+      },
+      iosConfirmButton: {
+        alignItems: 'center',
+        borderColor: theme.colors.accent,
+        borderRadius: theme.radius.md,
+        borderWidth: StyleSheet.hairlineWidth,
+        flexDirection: 'row',
+        gap: theme.spacing.sm,
+        justifyContent: 'center',
+        minHeight: 48,
+        padding: theme.spacing.md,
+      },
+      iosConfirmLabel: { color: theme.colors.accent, flexShrink: 1, textAlign: 'center' },
+      iosContainer: { backgroundColor: theme.colors.background, flex: 1 },
+      iosForm: { gap: theme.spacing.lg, padding: theme.spacing.md },
+      iosHeader: {
+        alignItems: 'center',
+        backgroundColor: theme.colors.surface,
+        flexDirection: 'row',
+        gap: theme.spacing.sm,
+        padding: theme.spacing.sm,
+      },
+      iosCloseButton: {
+        alignItems: 'center',
+        justifyContent: 'center',
+        minHeight: 48,
+        width: 48,
+      },
+      iosPicker: { flexShrink: 0, width: '100%' },
+      iosPickerWrap: {
+        backgroundColor: theme.colors.surface,
+        borderRadius: theme.radius.lg,
+        flexShrink: 0,
+        paddingVertical: theme.spacing.md,
+      },
+      iosScroll: { flex: 1 },
+      iosTitle: {
+        color: theme.colors.textPrimary,
+        flex: 1,
+        fontSize: theme.fontSizes.lg,
+        fontWeight: '700',
       },
       pickerWrap: {
         alignItems: 'center',
@@ -107,6 +168,95 @@ export function BirthDatePickerDialog({
 
     return next;
   }, [theme]);
+
+  const picker = (
+    <DateTimePicker
+      value={draftDate}
+      mode="date"
+      display="spinner"
+      locale={pickerLocale}
+      textColor={theme.colors.textPrimary}
+      accentColor={theme.colors.accent}
+      themeVariant={resolvedMode}
+      minimumDate={getBirthDatePickerMinimumDate()}
+      maximumDate={getBirthDatePickerMaximumDate()}
+      style={Platform.OS === 'ios' ? styles.iosPicker : undefined}
+      testID="auth.register.birthDatePicker"
+      onChange={(_event, nextDate) => {
+        if (nextDate) setDraftDate(nextDate);
+      }}
+    />
+  );
+
+  if (Platform.OS === 'ios') {
+    return (
+      <NativeModal
+        visible={visible}
+        animationType="slide"
+        presentationStyle="fullScreen"
+        onRequestClose={onClose}
+        onShow={Keyboard.dismiss}
+        supportedOrientations={['portrait', 'landscape-left', 'landscape-right']}
+        testID="auth.register.birthDateNativeModal"
+      >
+        <SafeAreaView style={styles.iosContainer} onAccessibilityEscape={onClose}>
+          <ScrollView
+            style={styles.iosScroll}
+            contentInsetAdjustmentBehavior="never"
+            keyboardShouldPersistTaps="handled"
+            // A drag on the native wheels must not turn into a parent scroll.
+            canCancelContentTouches={false}
+            directionalLockEnabled
+            removeClippedSubviews={false}
+            testID="auth.register.birthDateModal.scroll"
+          >
+            <View style={styles.iosHeader}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t('common.close')}
+                onPress={onClose}
+                style={styles.iosCloseButton}
+                testID="auth.register.birthDateModal.close"
+              >
+                <X size={closeIconSize} color={theme.colors.textPrimary} />
+              </Pressable>
+              <Text accessibilityRole="header" style={styles.iosTitle}>
+                {title}
+              </Text>
+            </View>
+            <View style={styles.iosForm} testID="auth.register.birthDateModal">
+              <Text variant="label" style={styles.preview}>
+                {selectedLabel}
+              </Text>
+              {error ? (
+                <Text variant="caption" style={styles.errorText}>
+                  {error}
+                </Text>
+              ) : null}
+              <View style={styles.iosPickerWrap}>{picker}</View>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityState={{ disabled: loading, busy: loading }}
+                disabled={loading}
+                onPress={() => onConfirm(toBirthDateIsoFromDate(draftDate))}
+                style={styles.iosConfirmButton}
+                testID="auth.register.birthDateConfirm"
+              >
+                {loading ? (
+                  <ActivityIndicator color={theme.colors.accent} />
+                ) : (
+                  <Check size={confirmIconSize} color={theme.colors.accent} />
+                )}
+                <Text variant="label" style={styles.iosConfirmLabel}>
+                  {confirmLabel}
+                </Text>
+              </Pressable>
+            </View>
+          </ScrollView>
+        </SafeAreaView>
+      </NativeModal>
+    );
+  }
 
   return (
     <Portal>
@@ -136,25 +286,7 @@ export function BirthDatePickerDialog({
             </Text>
           ) : null}
 
-          <View style={styles.pickerWrap}>
-            <DateTimePicker
-              value={draftDate}
-              mode="date"
-              display="spinner"
-              locale={pickerLocale}
-              textColor={theme.colors.textPrimary}
-              accentColor={theme.colors.accent}
-              themeVariant={resolvedMode}
-              minimumDate={getBirthDatePickerMinimumDate()}
-              maximumDate={getBirthDatePickerMaximumDate()}
-              testID="auth.register.birthDatePicker"
-              onChange={(_event, nextDate) => {
-                if (nextDate) {
-                  setDraftDate(nextDate);
-                }
-              }}
-            />
-          </View>
+          <View style={styles.pickerWrap}>{picker}</View>
 
           <Button
             mode="outlined"

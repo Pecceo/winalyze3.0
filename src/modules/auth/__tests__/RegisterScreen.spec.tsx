@@ -1,6 +1,6 @@
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import React from 'react';
-import { Platform } from 'react-native';
+import { Keyboard, Platform } from 'react-native';
 
 import { RegisterScreen } from '../screens/RegisterScreen';
 
@@ -70,14 +70,30 @@ describe('RegisterScreen', () => {
     mockPush.mockReset();
     mockReplace.mockReset();
     mockSignUp.mockReset();
+    mockOpenAndroidBirthDatePicker.mockReset();
     mockSignUp.mockResolvedValue({ session: false });
   });
 
   afterEach(() => {
+    jest.restoreAllMocks();
     Object.defineProperty(Platform, 'OS', {
       configurable: true,
       value: originalPlatformOs,
     });
+  });
+
+  it('dismisses the iOS keyboard before displaying the birth-date dialog', () => {
+    Object.defineProperty(Platform, 'OS', { configurable: true, value: 'ios' });
+    const dismiss = jest.spyOn(Keyboard, 'dismiss');
+    const { getByLabelText, queryByLabelText } = render(<RegisterScreen />);
+
+    expect(queryByLabelText('Conferma data')).toBeNull();
+    fireEvent(getByLabelText('Username'), 'focus');
+    fireEvent.press(getByLabelText('Data di nascita'));
+
+    expect(dismiss).toHaveBeenCalledTimes(1);
+    expect(getByLabelText('Conferma data')).toBeTruthy();
+    expect(mockOpenAndroidBirthDatePicker).not.toHaveBeenCalled();
   });
 
   it('uses the native Android picker and commits the selected date immediately', () => {
@@ -90,6 +106,7 @@ describe('RegisterScreen', () => {
         onConfirm('1990-02-01');
       },
     );
+    const dismiss = jest.spyOn(Keyboard, 'dismiss');
 
     const { getByLabelText, getByText, queryByLabelText } = render(<RegisterScreen />);
 
@@ -98,6 +115,7 @@ describe('RegisterScreen', () => {
     expect(mockOpenAndroidBirthDatePicker).toHaveBeenCalledTimes(1);
     expect(getByText('01-02-1990')).toBeTruthy();
     expect(queryByLabelText('Conferma data')).toBeNull();
+    expect(dismiss).not.toHaveBeenCalled();
   });
 
   it('blocks signup until consent is accepted, links legal routes, and records consent metadata', async () => {

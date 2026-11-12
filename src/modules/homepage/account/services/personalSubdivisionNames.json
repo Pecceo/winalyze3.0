@@ -1,0 +1,41 @@
+{
+  "source": "https://github.com/unicode-org/cldr/tree/release-48/common/subdivisions",
+  "names": {
+    "it": {
+      "gbeng": "Inghilterra",
+      "gbnir": "Irlanda del Nord",
+      "gbsct": "Scozia",
+      "gbwls": "Galles"
+    },
+    "en": {
+      "gbeng": "England",
+      "gbnir": "Northern Ireland",
+      "gbsct": "Scotland",
+      "gbwls": "Wales"
+    },
+    "de": {
+      "gbeng": "England",
+      "gbnir": "Nordirland",
+      "gbsct": "Schottland",
+      "gbwls": "Wales"
+    },
+    "fr": {
+      "gbeng": "Angleterre",
+      "gbnir": "Irlande du Nord",
+      "gbsct": "Écosse",
+      "gbwls": "Pays de Galles"
+    },
+    "es": {
+      "gbeng": "Inglaterra",
+      "gbnir": "Irlanda del Norte",
+      "gbsct": "Escocia",
+      "gbwls": "Gales"
+    },
+    "pt": {
+      "gbeng": "Inglaterra",
+      "gbnir": "Irlanda do Norte",
+      "gbsct": "Escócia",
+      "gbwls": "País de Gales"
+    }
+  }
+}

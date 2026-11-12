@@ -1,4 +1,12 @@
-import { AUTH_CALLBACK_ORIGIN, type AuthCallbackPath } from '@/core/auth/links';
+import {
+  EMAIL_CONFIRMATION_PENDING_MESSAGE,
+  type EmailConfirmationInput,
+} from '@/core/auth/emailConfirmation';
+import {
+  getAuthCallbackOrigin,
+  getAuthCallbackScheme,
+  type AuthCallbackPath,
+} from '@/core/auth/links';
 
 const MAX_CALLBACK_URL_LENGTH = 4096;
 const MAX_AUTH_CODE_LENGTH = 1024;
@@ -13,7 +21,7 @@ function hasAsciiControlCharacter(value: string): boolean {
 function isExpectedCallbackUrl(url: URL, expectedPath: AuthCallbackPath): boolean {
   const httpsPath = `/${expectedPath}`;
   if (
-    url.origin === AUTH_CALLBACK_ORIGIN &&
+    url.origin === getAuthCallbackOrigin() &&
     url.username === '' &&
     url.password === '' &&
     (url.pathname === httpsPath || url.pathname === `${httpsPath}/`)
@@ -23,7 +31,7 @@ function isExpectedCallbackUrl(url: URL, expectedPath: AuthCallbackPath): boolea
 
   const [host, pathname] = expectedPath.split('/');
   return (
-    url.protocol === 'winalyze:' &&
+    url.protocol === getAuthCallbackScheme() &&
     url.hostname === host &&
     url.port === '' &&
     url.pathname === `/${pathname}` &&
@@ -45,7 +53,9 @@ export function parseAuthCallbackCode(
     return null;
   }
 
-  if (!isExpectedCallbackUrl(url, expectedPath) || url.hash !== '') {
+  try {
+    if (!isExpectedCallbackUrl(url, expectedPath) || url.hash !== '') return null;
+  } catch {
     return null;
   }
 
@@ -64,4 +74,54 @@ export function parseAuthCallbackCode(
   }
 
   return code;
+}
+
+// Confirmation has a two-step outcome as well as a code. Neither message nor
+// error parameters confer a session, and recovery retains its strict parser.
+export function parseEmailConfirmationCallback(
+  rawUrl: string | null | undefined,
+): EmailConfirmationInput {
+  const code = parseAuthCallbackCode(rawUrl, 'auth/confirm');
+  if (code) return { kind: 'code', code };
+  if (!rawUrl || rawUrl.length > MAX_CALLBACK_URL_LENGTH) return { kind: 'invalid' };
+  try {
+    const url = new URL(rawUrl);
+    if (!isExpectedCallbackUrl(url, 'auth/confirm')) return { kind: 'invalid' };
+    const query = [...url.searchParams];
+    const fragment = [...new URLSearchParams(url.hash.slice(1))];
+    const entries = [...query, ...fragment.filter(([key]) => key !== 'sb')];
+    if (fragment.some(([key, value]) => key === 'sb' && value !== '')) return { kind: 'invalid' };
+    if (
+      entries.length > 0 &&
+      entries.every(
+        ([key, value]) => key === 'message' && value === EMAIL_CONFIRMATION_PENDING_MESSAGE,
+      ) &&
+      new Set(query.map(([key]) => key)).size === query.length &&
+      new Set(fragment.map(([key]) => key)).size === fragment.length
+    )
+      return { kind: 'pending' };
+    const allowed = ['error', 'error_code', 'error_description'];
+    if (
+      !entries.length ||
+      entries.some(
+        ([key, value]) =>
+          !allowed.includes(key) || value.length > 1024 || hasAsciiControlCharacter(value),
+      ) ||
+      new Set(query.map(([key]) => key)).size !== query.length ||
+      new Set(fragment.map(([key]) => key)).size !== fragment.length
+    )
+      return { kind: 'invalid' };
+    const errorCode =
+      url.searchParams.get('error_code') ??
+      new URLSearchParams(url.hash.slice(1)).get('error_code');
+    for (const key of allowed) {
+      const values = entries.filter(([k]) => k === key).map(([, value]) => value);
+      if (new Set(values).size > 1) return { kind: 'invalid' };
+    }
+    return errorCode && /^[a-z_]{1,64}$/.test(errorCode)
+      ? { kind: 'provider-error', errorCode }
+      : { kind: 'invalid' };
+  } catch {
+    return { kind: 'invalid' };
+  }
 }

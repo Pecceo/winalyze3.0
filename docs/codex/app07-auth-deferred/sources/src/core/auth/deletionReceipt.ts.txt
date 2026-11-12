@@ -1,0 +1,185 @@
+import * as Crypto from 'expo-crypto';
+
+import { bootstrapEnv } from '@/core/config/env';
+
+import { SecureAuthStorage, purgeAuthStorageKeys } from './storage';
+
+const KEY = 'account:pending-deletion:v1';
+const HISTORY_KEY = 'account:deletion-history:v1';
+let receiptTail: Promise<unknown> = Promise.resolve();
+function withReceiptLock<T>(task: () => Promise<T>): Promise<T> {
+  const result = receiptTail.then(task, task);
+  receiptTail = result.catch(() => undefined);
+  return result;
+}
+export type DeletionReceipt = {
+  userId: string;
+  token: string;
+  startedAt: number;
+  completion?: 'confirmed' | 'cleaned';
+};
+
+function isReceipt(data: DeletionReceipt) {
+  return (
+    data?.userId &&
+    /^[a-f0-9]{64}$/.test(data.token) &&
+    Number.isFinite(data.startedAt) &&
+    [undefined, 'confirmed', 'cleaned'].includes(data.completion)
+  );
+}
+
+export async function requireDeletionContract() {
+  const env = bootstrapEnv();
+  const response = await fetch(`${env.EXPO_PUBLIC_SUPABASE_URL}/functions/v1/delete-account`, {
+    headers: { apikey: env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? '' },
+  });
+  const result = await response.json().catch(() => null);
+  if (
+    !response.ok ||
+    result?.contract !== 'app07-delete-v3' ||
+    result.freshIdentity !== true ||
+    result.initiationEnabled !== true
+  )
+    throw Object.assign(new Error('security_contract_unavailable'), {
+      code: 'security_contract_unavailable',
+    });
+}
+
+export async function readDeletionReceipt(): Promise<DeletionReceipt | null> {
+  const raw = await SecureAuthStorage.getItem(KEY);
+  if (!raw) return null;
+  const data = JSON.parse(raw) as DeletionReceipt;
+  if (!isReceipt(data)) throw new Error('invalid_deletion_receipt');
+  return data;
+}
+
+export function beginDeletionReceipt(userId: string) {
+  return withReceiptLock(async () => {
+    const previous = await readDeletionReceipt();
+    if (
+      previous &&
+      !previous.completion &&
+      previous.userId === userId &&
+      Date.now() - previous.startedAt < 86400000
+    )
+      return previous;
+    if (previous) throw new Error('deletion_state_unknown');
+    const token = Array.from(await Crypto.getRandomBytesAsync(32))
+      .map((byte) => byte.toString(16).padStart(2, '0'))
+      .join('');
+    const receipt = { userId, token, startedAt: Date.now() };
+    await SecureAuthStorage.setItem(KEY, JSON.stringify(receipt));
+    if ((await SecureAuthStorage.getItem(KEY)) !== JSON.stringify(receipt))
+      throw new Error('deletion_receipt_not_persisted');
+    return receipt;
+  });
+}
+
+async function forgetCurrent(expectedToken?: string) {
+  if (expectedToken && (await readDeletionReceipt())?.token !== expectedToken)
+    throw new Error('deletion_receipt_changed');
+  await purgeAuthStorageKeys([KEY]);
+}
+export function forgetDeletionReceipt(expectedToken?: string) {
+  return withReceiptLock(() => forgetCurrent(expectedToken));
+}
+
+export async function readDeletionHistory(): Promise<DeletionReceipt[]> {
+  const raw = await SecureAuthStorage.getItem(HISTORY_KEY);
+  const history: DeletionReceipt[] = raw ? JSON.parse(raw) : [];
+  if (!Array.isArray(history) || history.some((item) => !isReceipt(item)))
+    throw new Error('invalid_deletion_receipt');
+  return history;
+}
+
+async function storeReceiptValue(key: string, value: unknown) {
+  const serialized = JSON.stringify(value);
+  await SecureAuthStorage.setItem(key, serialized);
+  if ((await SecureAuthStorage.getItem(key)) !== serialized)
+    throw new Error('deletion_receipt_not_persisted');
+}
+
+export function recordDeletionCompletion(
+  receipt: DeletionReceipt,
+  completion: NonNullable<DeletionReceipt['completion']>,
+) {
+  return withReceiptLock(async () => {
+    const active = await readDeletionReceipt();
+    const history = await readDeletionHistory();
+    const matches = (item: DeletionReceipt) =>
+      item.token === receipt.token && item.userId === receipt.userId;
+    const update = (item: DeletionReceipt): DeletionReceipt => ({
+      ...item,
+      completion: item.completion === 'cleaned' ? 'cleaned' : completion,
+    });
+    const archived = history.some(matches);
+    if (archived)
+      await storeReceiptValue(
+        HISTORY_KEY,
+        history.map((item) => (matches(item) ? update(item) : item)),
+      );
+    if (active && matches(active)) {
+      const next = update(active);
+      await storeReceiptValue(KEY, next);
+      return next;
+    }
+    const previous = history.find(matches);
+    if (previous) return update(previous);
+    throw new Error('deletion_receipt_changed');
+  });
+}
+
+export function acknowledgeDeletionReceipt(receipt: DeletionReceipt) {
+  return withReceiptLock(async () => {
+    const active = await readDeletionReceipt();
+    const history = await readDeletionHistory();
+    const archived = history.find((item) => item.token === receipt.token);
+    const current = active?.token === receipt.token ? active : archived;
+    if (current?.userId !== receipt.userId || current.completion !== 'cleaned')
+      throw new Error('deletion_receipt_changed');
+    if (archived)
+      await storeReceiptValue(
+        HISTORY_KEY,
+        history.filter((item) => item.token !== receipt.token),
+      );
+    if (active?.token === receipt.token) await forgetCurrent(receipt.token);
+  });
+}
+
+// Only called after explicit acknowledgment of an unresolved outcome. This does
+// not cancel, repeat or certify a server deletion. Keep the capability recoverable
+// without making an old account's pending receipt block a different account forever.
+export function archiveDeletionReceipt(expected: DeletionReceipt) {
+  return withReceiptLock(async () => {
+    const current = await readDeletionReceipt();
+    if (!current || current.completion || current.token !== expected.token)
+      throw new Error('deletion_receipt_changed');
+    const history = await readDeletionHistory();
+    const next = [expected, ...history.filter((item) => item.token !== expected.token)];
+    await storeReceiptValue(HISTORY_KEY, next);
+    await forgetCurrent(expected.token);
+  });
+}
+
+export async function reconcileDeletion(receipt: DeletionReceipt) {
+  const env = bootstrapEnv();
+  const response = await fetch(`${env.EXPO_PUBLIC_SUPABASE_URL}/functions/v1/delete-account`, {
+    method: 'POST',
+    headers: {
+      apikey: env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? '',
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ action: 'status', receiptToken: receipt.token }),
+  });
+  if (!response.ok) throw new Error('deletion_state_unknown');
+  const result = await response.json();
+  if (result.state === 'completed' && result.deletedUserId !== receipt.userId)
+    throw new Error('delete_account_invalid_response');
+  if (!['completed', 'pending', 'unknown'].includes(result.state))
+    throw new Error('delete_account_invalid_response');
+  return result as {
+    state: 'completed' | 'pending' | 'unknown';
+    deletedUserId?: string;
+    confirmationEmailSent?: boolean;
+  };
+}

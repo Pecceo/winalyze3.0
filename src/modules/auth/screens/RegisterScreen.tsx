@@ -5,6 +5,7 @@ import { useRouter } from 'expo-router';
 import { Calendar, ChevronDown, Eye, EyeOff, Lock, Mail, User } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
 import {
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -369,6 +370,7 @@ export function RegisterScreen(): React.JSX.Element {
                   });
                   return;
                 }
+                if (Platform.OS === 'ios') Keyboard.dismiss();
                 setShowBirthDatePicker(true);
               }}
               error={form.errors.birthDate}

@@ -1,14 +1,25 @@
 import { useRouter, type Href } from 'expo-router';
 import { ArrowLeft, ExternalLink } from 'lucide-react-native';
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Linking, Pressable, ScrollView, TouchableOpacity, View } from 'react-native';
+import { Button } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { isOfficialWebsiteUrl } from '@/core/auth/links';
 import { Text, useAppTheme } from '@/core/theme';
+import { SECURITY_COPY } from '@/modules/homepage/account/constants/hardeningCopy';
+import { ha } from '@/modules/homepage/account/i18n/register';
 
 import { COPY } from '../constants/copy';
-import type { AuthLegalDocumentKey } from '../constants/legal';
+import { AUTH_LEGAL_DOCUMENTS, type AuthLegalDocumentKey } from '../constants/legal';
 import { AUTH_LEGAL_CONTENT } from '../constants/legalContent';
+import {
+  readPublishedLegalDocument,
+  synchronizePublishedLegalDocument,
+  type PublishedLegalDocument,
+} from '../services/publishedLegalDocument';
+
+import { OfficialLegalFrame } from './OfficialLegalFrame';
 
 type AuthLegalDocumentScreenProps = {
   documentKey: AuthLegalDocumentKey;
@@ -21,11 +32,33 @@ export function AuthLegalDocumentScreen({
 }: AuthLegalDocumentScreenProps): React.JSX.Element {
   const theme = useAppTheme();
   const router = useRouter();
-  const document = AUTH_LEGAL_CONTENT[documentKey];
+  const [cached, setCached] = useState<{
+    key: AuthLegalDocumentKey;
+    document: PublishedLegalDocument;
+  } | null>(null);
+  const publishedCopy = cached?.key === documentKey ? cached.document : null;
+  const document = publishedCopy ?? AUTH_LEGAL_CONTENT[documentKey];
+  const officialUrl = AUTH_LEGAL_DOCUMENTS[documentKey].url;
+  const [offline, setOffline] = useState(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const load = async () => {
+      const local = await readPublishedLegalDocument(documentKey);
+      if (local && !controller.signal.aborted) setCached({ key: documentKey, document: local });
+      if (controller.signal.aborted) return;
+      const published = await synchronizePublishedLegalDocument(documentKey, controller.signal);
+      if (published && !controller.signal.aborted)
+        setCached({ key: documentKey, document: published });
+    };
+    void load();
+    return () => controller.abort();
+  }, [documentKey]);
 
   const styles = useMemo(
     () =>
       ({
+        frame: { minHeight: 640, backgroundColor: theme.colors.background },
         backButton: {
           alignItems: 'center',
           flexDirection: 'row',
@@ -122,7 +155,11 @@ export function AuthLegalDocumentScreen({
   );
 
   const openSource = () => {
-    void Linking.openURL(document.sourceUrl);
+    if (!isOfficialWebsiteUrl(officialUrl)) {
+      setOffline(true);
+      return;
+    }
+    void Linking.openURL(officialUrl).catch(() => setOffline(true));
   };
 
   const renderParts = (parts: { text: string; href?: string }[], textStyle: object) =>
@@ -131,7 +168,11 @@ export function AuthLegalDocumentScreen({
         key={`${part.text}-${index}`}
         variant="caption"
         style={part.href ? [textStyle, styles.linkInline] : textStyle}
-        onPress={part.href ? () => Linking.openURL(part.href!) : undefined}
+        onPress={
+          part.href && isOfficialWebsiteUrl(part.href)
+            ? () => Linking.openURL(part.href!)
+            : undefined
+        }
       >
         {part.text}
       </Text>
@@ -169,7 +210,7 @@ export function AuthLegalDocumentScreen({
         <View style={styles.sourceRow}>
           <View style={styles.badge}>
             <Text variant="caption" style={styles.badgeText}>
-              {COPY.legalPublishedSourcePrefix} {document.sourceUrl}
+              {COPY.legalPublishedSourcePrefix} {officialUrl}
             </Text>
           </View>
           <Pressable
@@ -185,43 +226,68 @@ export function AuthLegalDocumentScreen({
             </Text>
           </Pressable>
         </View>
-        <View style={styles.content}>
-          {document.sections.map((section) => (
-            <View key={section.heading} style={styles.section}>
-              <Text variant="body" style={styles.sectionTitle}>
-                {section.heading}
-              </Text>
-              {section.blocks.map((block, index) => {
-                if (block.type === 'paragraph') {
-                  return (
-                    <Text
-                      key={`${section.heading}-paragraph-${index}`}
-                      variant="caption"
-                      style={styles.paragraph}
-                    >
-                      {renderParts(block.parts, styles.paragraph)}
-                    </Text>
-                  );
-                }
+        {offline ? (
+          <Text variant="caption" accessibilityRole="alert">
+            {publishedCopy
+              ? ha('hardening.legalSavedVersion', 'Copia offline · versione {{version}}', {
+                  version: publishedCopy.version,
+                })
+              : SECURITY_COPY.legalUnverified}
+          </Text>
+        ) : null}
+        {!offline ? (
+          <View style={styles.frame}>
+            <OfficialLegalFrame url={officialUrl} onFailure={() => setOffline(true)} />
+            <Button onPress={() => setOffline(true)}>{SECURITY_COPY.legalShowCopy}</Button>
+          </View>
+        ) : (
+          <>
+            <Text variant="bodyMuted" accessibilityRole="alert">
+              {SECURITY_COPY.legalOffline}
+            </Text>
+            <Button onPress={() => setOffline(false)}>{COPY.legalOpenSource}</Button>
+            <View style={styles.content}>
+              {document.sections.map((section) => (
+                <View key={section.heading} style={styles.section}>
+                  <Text variant="body" style={styles.sectionTitle}>
+                    {section.heading}
+                  </Text>
+                  {section.blocks.map((block, index) => {
+                    if (block.type === 'paragraph') {
+                      return (
+                        <Text
+                          key={`${section.heading}-paragraph-${index}`}
+                          variant="caption"
+                          style={styles.paragraph}
+                        >
+                          {renderParts(block.parts, styles.paragraph)}
+                        </Text>
+                      );
+                    }
 
-                return (
-                  <View key={`${section.heading}-list-${index}`} style={styles.list}>
-                    {block.items.map((item, itemIndex) => (
-                      <View key={`${section.heading}-item-${itemIndex}`} style={styles.listItem}>
-                        <Text variant="caption" style={styles.listBullet}>
-                          •
-                        </Text>
-                        <Text variant="caption" style={styles.listItemText}>
-                          {renderParts(item, styles.listItemText)}
-                        </Text>
+                    return (
+                      <View key={`${section.heading}-list-${index}`} style={styles.list}>
+                        {block.items.map((item, itemIndex) => (
+                          <View
+                            key={`${section.heading}-item-${itemIndex}`}
+                            style={styles.listItem}
+                          >
+                            <Text variant="caption" style={styles.listBullet}>
+                              •
+                            </Text>
+                            <Text variant="caption" style={styles.listItemText}>
+                              {renderParts(item, styles.listItemText)}
+                            </Text>
+                          </View>
+                        ))}
                       </View>
-                    ))}
-                  </View>
-                );
-              })}
+                    );
+                  })}
+                </View>
+              ))}
             </View>
-          ))}
-        </View>
+          </>
+        )}
       </ScrollView>
     </SafeAreaView>
   );

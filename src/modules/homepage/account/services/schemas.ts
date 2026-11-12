@@ -15,8 +15,13 @@ export const profileSchema = z.object({
   id: z.string(),
   fullName: z.string().nullable().optional(),
   email: z.string().email().nullable().optional(),
+  pendingEmail: z.string().email().nullable().optional(),
   username: z.string().nullable().optional(),
-  birthDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
+  birthDate: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .nullable()
+    .optional(),
   countryId: z.number().nullable().optional(),
   planId: z.string().nullable().optional(),
   locale: z.enum(['it', 'en', 'de', 'fr', 'es', 'pt']).nullable().optional(),

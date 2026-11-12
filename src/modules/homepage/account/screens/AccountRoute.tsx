@@ -7,7 +7,8 @@ import React, { useCallback, useMemo } from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import type { TextStyle, ViewStyle } from 'react-native';
 
-import { Text, useAppTheme } from '@/core/theme';
+import { Text } from '@/core/theme';
+import { useAccountTheme as useAppTheme } from '@/modules/homepage/account/components/accountTheme';
 
 import { COPY } from '../constants';
 import { isAccountEnabled } from '../services/flags';

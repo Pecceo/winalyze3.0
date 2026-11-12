@@ -1,0 +1,583 @@
+import type { Session } from '@supabase/supabase-js';
+import { act, render, waitFor } from '@testing-library/react-native';
+import React from 'react';
+
+import { SupabaseAuthProvider, useSupabaseAuth } from '../SupabaseAuthProvider';
+
+const mockGetSession = jest.fn();
+const mockSignIn = jest.fn();
+const mockAuthenticate = jest.fn();
+const mockPreferences = jest.fn();
+const mockAvailable = jest.fn();
+const mockRevoke = jest.fn();
+const mockPurge = jest.fn();
+const mockPersistEnabled = jest.fn();
+const mockPersistPrompted = jest.fn();
+let mockSdkSession: Session | null = null;
+let mockAuthCallback: (event: string, session: Session | null) => void;
+let auth: ReturnType<typeof useSupabaseAuth>;
+
+jest.mock('@/core/analytics/context', () => ({ setAnalyticsSession: jest.fn() }));
+jest.mock('@/core/i18n', () => ({ DEFAULT_LOCALE: 'it', setLocale: jest.fn() }));
+jest.mock('@/core/logger/logger', () => ({ logger: { warn: jest.fn(), error: jest.fn() } }));
+jest.mock('../personalData', () => ({
+  setPersonalDataOwner: jest.fn(),
+  clearAccountRecents: jest.fn(async () => undefined),
+  purgeAccountPersonalData: jest.fn(),
+}));
+jest.mock('../storage', () => ({
+  purgeAuthStorageKeys: async () => { await mockPurge(); },
+}));
+jest.mock('../biometrics', () => ({
+  isBiometricAvailable: () => mockAvailable(),
+  getBiometricPreferences: (id: string | null) => mockPreferences(id),
+  authenticateBiometric: () => mockAuthenticate(),
+  migrateLegacyBiometricPreferences: jest.fn(),
+  setBiometricEnabled: (...args: unknown[]) => mockPersistEnabled(...args),
+  setBiometricPrompted: (...args: unknown[]) => mockPersistPrompted(...args),
+}));
+jest.mock('../sessionLifecycle', () => ({
+  signInPasswordSession: (email: string, password: string) => mockSignIn({ email, password }),
+  revokeSession: (...args: unknown[]) => mockRevoke(...args),
+  purgeOwnedAuthSession: async (_id: string, owns: () => boolean, clear: () => void) => {
+    await mockPurge();
+    if (!owns()) return false;
+    mockSdkSession = null;
+    clear();
+    return true;
+  },
+}));
+jest.mock('@/core/supabase', () => ({
+  getSupabaseAuthStorageKeys: () => [],
+  getSupabaseClient: () => ({
+    auth: {
+      getSession: () => mockGetSession(),
+      signInWithPassword: (...args: unknown[]) => mockSignIn(...args),
+      signOut: async () => { await mockRevoke(); return { error: null }; },
+      onAuthStateChange: (callback: typeof mockAuthCallback) => {
+        mockAuthCallback = callback;
+        return { data: { subscription: { unsubscribe: jest.fn() } } };
+      },
+    },
+    from: () => ({
+      select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null, error: null }) }) }),
+    }),
+  }),
+}));
+
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((done) => {
+    resolve = done;
+  });
+  return { promise, resolve };
+}
+
+function session(id = 'user-a', token = 'one', sessionId = token): Session {
+  const payload = Buffer.from(
+    JSON.stringify({ sub: id, session_id: sessionId, generation: token }),
+  ).toString('base64url');
+  return {
+    access_token: `eyJhbGciOiJIUzI1NiJ9.${payload}.fixture`,
+    refresh_token: `refresh-${id}-${token}`,
+    expires_at: Math.floor(Date.now() / 1000) + 3600,
+    expires_in: 3600,
+    token_type: 'bearer',
+    user: { id, aud: 'authenticated', app_metadata: {}, user_metadata: {}, created_at: '' },
+  };
+}
+
+const preferences = (enabled = true) => ({ enabled, prompted: true, source: 'scoped' });
+function Harness() {
+  auth = useSupabaseAuth();
+  return null;
+}
+async function mount(initial: Session | null = null) {
+  mockSdkSession = initial;
+  render(
+    <SupabaseAuthProvider>
+      <Harness />
+    </SupabaseAuthProvider>,
+  );
+  await waitFor(() => expect(auth.loading).toBe(false));
+}
+async function emit(event: string, next: Session | null) {
+  await act(async () => {
+    mockSdkSession = next;
+    mockAuthCallback(event, next);
+  });
+}
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  mockGetSession
+    .mockReset()
+    .mockImplementation(async () => ({ data: { session: mockSdkSession }, error: null }));
+  mockAvailable.mockReset().mockResolvedValue(true);
+  mockPreferences.mockReset().mockImplementation(async (id) => preferences(Boolean(id)));
+  mockAuthenticate.mockReset().mockResolvedValue({ success: true });
+  mockSignIn.mockReset();
+  mockRevoke.mockReset().mockResolvedValue(undefined);
+  mockPurge.mockReset().mockResolvedValue(undefined);
+  mockPersistEnabled.mockReset().mockResolvedValue(undefined);
+  mockPersistPrompted.mockReset().mockResolvedValue(undefined);
+});
+
+describe('password authentication and biometric preferences', () => {
+  it.each([true, false])(
+    'keeps password success when enabled=%s preferences finish last',
+    async (enabled) => {
+      await mount();
+      const prefs = deferred<ReturnType<typeof preferences>>();
+      const login = deferred<{ data: { session: Session }; error: null }>();
+      mockPreferences.mockReturnValueOnce(prefs.promise);
+      mockSignIn.mockReturnValueOnce(login.promise);
+      let pending!: Promise<void>;
+      act(() => {
+        pending = auth.signIn('a@example.invalid', 'Fixture1');
+      });
+      const next = session();
+      await emit('SIGNED_IN', next);
+      await act(async () => {
+        login.resolve({ data: { session: next }, error: null });
+        await pending;
+      });
+      await act(async () => {
+        prefs.resolve(preferences(enabled));
+        await prefs.promise;
+      });
+      expect(auth.loading).toBe(false);
+      expect(auth.isSignedIn).toBe(true);
+      expect(mockAuthenticate).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([true, false])(
+    'keeps password success when enabled=%s preferences finish first',
+    async (enabled) => {
+      await mount();
+      const login = deferred<{ data: { session: Session }; error: null }>();
+      mockPreferences.mockResolvedValueOnce(preferences(enabled));
+      mockSignIn.mockReturnValueOnce(login.promise);
+      let pending!: Promise<void>;
+      act(() => {
+        pending = auth.signIn('a@example.invalid', 'Fixture1');
+      });
+      const next = session();
+      await emit('SIGNED_IN', next);
+      // A SIGNED_IN event is not completion of the pending password request.
+      expect(auth.isSignedIn).toBe(false);
+      await act(async () => {
+        login.resolve({ data: { session: next }, error: null });
+        await pending;
+      });
+      expect(auth.isSignedIn).toBe(true);
+    },
+  );
+});
+
+async function passwordLogin(next = session()) {
+  mockSignIn.mockImplementationOnce(async () => {
+    mockSdkSession = next;
+    mockAuthCallback('SIGNED_IN', next);
+    return { data: { session: next }, error: null };
+  });
+  await act(async () => {
+    await auth.signIn('a@example.invalid', 'Fixture1');
+  });
+  await waitFor(() => expect(auth.loading).toBe(false));
+}
+
+describe('restored sessions and logout', () => {
+  it.each([true, false])(
+    'restores enabled=%s sessions without treating restoration as password login',
+    async (enabled) => {
+      mockPreferences.mockResolvedValue(preferences(enabled));
+      await mount(session());
+      expect(auth.isSignedIn).toBe(!enabled);
+      expect(mockSignIn).not.toHaveBeenCalled();
+    },
+  );
+
+  it('does not unlock a restored session when preferences or hardware cannot be read', async () => {
+    mockPreferences.mockRejectedValueOnce(new Error('Keychain unavailable'));
+    await mount(session());
+    expect(auth.loading).toBe(false);
+    expect(auth.isSignedIn).toBe(false);
+  });
+
+  it('requires password when biometrics are enabled but hardware is unavailable', async () => {
+    mockAvailable.mockResolvedValue(false);
+    await mount(session());
+    expect(auth.isSignedIn).toBe(false);
+    await passwordLogin(session('user-a', 'two'));
+    expect(auth.isSignedIn).toBe(true);
+  });
+
+  it('drops the unlock and local session on logout, then allows a new password login', async () => {
+    await mount();
+    await passwordLogin();
+    expect(auth.isSignedIn).toBe(true);
+    await act(async () => {
+      await auth.signOut();
+    });
+    await waitFor(() => expect(auth.loading).toBe(false));
+    expect(mockRevoke).toHaveBeenCalledWith(session().access_token, 'local');
+    expect(mockPurge).toHaveBeenCalledTimes(1);
+    expect(auth.session).toBeNull();
+    expect(auth.isSignedIn).toBe(false);
+    expect(mockSdkSession).toBeNull();
+    await passwordLogin(session('user-a', 'two'));
+    expect(auth.isSignedIn).toBe(true);
+  });
+
+  it('ignores old account preferences after a session replacement', async () => {
+    await mount();
+    const oldPrefs = deferred<ReturnType<typeof preferences>>();
+    mockPreferences.mockReturnValueOnce(oldPrefs.promise);
+    await emit('SIGNED_IN', session('user-a'));
+    await emit('SIGNED_IN', session('user-b'));
+    expect(auth.biometricEnabled).toBe(true);
+    await act(async () => {
+      oldPrefs.resolve(preferences(false));
+      await oldPrefs.promise;
+    });
+    expect(auth.session?.user.id).toBe('user-b');
+    expect(auth.biometricEnabled).toBe(true);
+    expect(auth.isSignedIn).toBe(false);
+  });
+
+  it('discards password completion after logout', async () => {
+    await mount();
+    const login = deferred<{ data: { session: Session }; error: null }>();
+    mockSignIn.mockReturnValueOnce(login.promise);
+    let outcome!: Promise<unknown>;
+    act(() => {
+      outcome = auth.signIn('a@example.invalid', 'Fixture1').catch((error) => error);
+    });
+    const next = session();
+    await emit('SIGNED_IN', next);
+    await act(async () => {
+      await auth.signOut();
+    });
+    await act(async () => {
+      login.resolve({ data: { session: next }, error: null });
+      await outcome;
+    });
+    expect(auth.session).toBeNull();
+    expect(auth.isSignedIn).toBe(false);
+    await expect(outcome).resolves.toMatchObject({ message: 'biometric:no_session' });
+  });
+
+  it('does not let old logout cleanup erase a newer login for the same user', async () => {
+    await mount();
+    await passwordLogin();
+    const revocation = deferred<void>();
+    mockRevoke.mockReturnValueOnce(revocation.promise);
+    let logout!: Promise<void>;
+    act(() => {
+      logout = auth.signOut();
+    });
+    expect(auth.isSignedIn).toBe(false);
+    const next = session('user-a', 'new-login');
+    mockSignIn.mockImplementationOnce(async () => {
+      mockSdkSession = next;
+      mockAuthCallback('SIGNED_IN', next);
+      return { data: { session: next }, error: null };
+    });
+    let login!: Promise<void>;
+    act(() => {
+      login = auth.signIn('a@example.invalid', 'Fixture1');
+    });
+    expect(mockSignIn).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      revocation.resolve();
+      await logout;
+      await login;
+    });
+    expect(auth.session?.access_token).toBe(session('user-a', 'new-login').access_token);
+    expect(auth.isSignedIn).toBe(true);
+  });
+});
+
+describe('biometric confirmation belongs to its session', () => {
+  it('unlocks a restored session only after checking the current SDK session', async () => {
+    await mount(session());
+    expect(auth.isSignedIn).toBe(false);
+    const reads = mockGetSession.mock.calls.length;
+    await act(async () => {
+      await auth.unlockWithBiometrics({ promptMessage: 'Unlock' });
+    });
+    expect(mockGetSession).toHaveBeenCalledTimes(reads + 1);
+    expect(auth.isSignedIn).toBe(true);
+  });
+
+  it.each(['user_cancel', 'authentication_failed', 'lockout'])(
+    'does not unlock after %s',
+    async (error) => {
+      await mount(session());
+      mockAuthenticate.mockResolvedValueOnce({ success: false, error });
+      await act(async () => {
+        await expect(auth.unlockWithBiometrics({ promptMessage: 'Unlock' })).rejects.toThrow(
+          'biometric:',
+        );
+      });
+      expect(auth.isSignedIn).toBe(false);
+    },
+  );
+
+  it.each(['logout', 'other-user', 'same-user-new-session'])(
+    'discards Face ID success after %s',
+    async (change) => {
+      await mount(session());
+      const scan = deferred<{ success: boolean }>();
+      mockAuthenticate.mockReturnValueOnce(scan.promise);
+      let outcome!: Promise<unknown>;
+      act(() => {
+        outcome = auth.unlockWithBiometrics({ promptMessage: 'Unlock' }).catch((error) => error);
+      });
+      if (change === 'logout')
+        await act(async () => {
+          await auth.signOut();
+        });
+      else
+        await emit(
+          'SIGNED_IN',
+          change === 'other-user' ? session('user-b') : session('user-a', 'replacement'),
+        );
+      await act(async () => {
+        scan.resolve({ success: true });
+        await outcome;
+      });
+      await expect(outcome).resolves.toMatchObject({ message: 'biometric:no_session' });
+      expect(auth.isSignedIn).toBe(false);
+    },
+  );
+
+  it.each(['null', 'expired', 'different-session', 'sdk-error'])(
+    'rejects a %s SDK session after Face ID',
+    async (kind) => {
+      await mount(session());
+      const candidate =
+        kind === 'null'
+          ? null
+          : kind === 'different-session'
+            ? session('user-a', 'unknown')
+            : session();
+      if (candidate && kind === 'expired') candidate.expires_at = 1;
+      mockGetSession.mockResolvedValueOnce({
+        data: { session: candidate },
+        error: kind === 'sdk-error' ? new Error('Read failed') : null,
+      });
+      await act(async () => {
+        await expect(auth.unlockWithBiometrics({ promptMessage: 'Unlock' })).rejects.toThrow(
+          'biometric:no_session',
+        );
+      });
+      expect(auth.isSignedIn).toBe(false);
+    },
+  );
+
+  it('rejects an asynchronous SDK check that finishes after a session replacement', async () => {
+    const first = session();
+    await mount(first);
+    const sdk = deferred<{ data: { session: Session }; error: null }>();
+    mockGetSession.mockReturnValueOnce(sdk.promise);
+    let outcome!: Promise<unknown>;
+    act(() => {
+      outcome = auth.unlockWithBiometrics({ promptMessage: 'Unlock' }).catch((error) => error);
+    });
+    await act(async () => {
+      await Promise.resolve();
+    });
+    await emit('SIGNED_IN', session('user-b'));
+    await act(async () => {
+      sdk.resolve({ data: { session: first }, error: null });
+      await outcome;
+    });
+    await expect(outcome).resolves.toMatchObject({ message: 'biometric:no_session' });
+    expect(auth.isSignedIn).toBe(false);
+  });
+
+  it('does not unlock a replacement session while enabling biometrics', async () => {
+    mockPreferences.mockResolvedValue(preferences(false));
+    await mount(session());
+    const scan = deferred<{ success: boolean }>();
+    mockAuthenticate.mockReturnValueOnce(scan.promise);
+    let outcome!: Promise<unknown>;
+    act(() => {
+      outcome = auth.enableBiometric().catch((error) => error);
+    });
+    mockPreferences.mockResolvedValue(preferences(true));
+    await emit('SIGNED_IN', session('user-b'));
+    await act(async () => {
+      scan.resolve({ success: true });
+      await outcome;
+    });
+    expect(mockPersistEnabled).not.toHaveBeenCalled();
+    expect(auth.isSignedIn).toBe(false);
+  });
+
+  it('does not replace the current unlock after a stale preference change finishes', async () => {
+    await mount(session());
+    const persist = deferred<void>();
+    mockPersistEnabled.mockReturnValueOnce(persist.promise);
+    let outcome!: Promise<unknown>;
+    act(() => {
+      outcome = auth.disableBiometric().catch((error) => error);
+    });
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(mockPersistEnabled).toHaveBeenCalledWith('user-a', false);
+    await passwordLogin(session('user-b'));
+    await act(async () => {
+      persist.resolve();
+      await outcome;
+    });
+    expect(auth.session?.user.id).toBe('user-b');
+    expect(auth.isSignedIn).toBe(true);
+    expect(auth.biometricEnabled).toBe(true);
+  });
+
+  it('keeps a newer password unlock when an older Face ID result arrives', async () => {
+    await mount(session());
+    const scan = deferred<{ success: boolean }>();
+    mockAuthenticate.mockReturnValueOnce(scan.promise);
+    let outcome!: Promise<unknown>;
+    act(() => {
+      outcome = auth.unlockWithBiometrics({ promptMessage: 'Unlock' }).catch((error) => error);
+    });
+    await passwordLogin(session('user-b'));
+    await act(async () => {
+      scan.resolve({ success: true });
+      await outcome;
+    });
+    await expect(outcome).resolves.toMatchObject({ message: 'biometric:no_session' });
+    expect(auth.session?.user.id).toBe('user-b');
+    expect(auth.isSignedIn).toBe(true);
+  });
+
+  it('rejects a biometric callback captured from an older render/session', async () => {
+    await mount(session());
+    const oldUnlock = auth.unlockWithBiometrics;
+    await emit('SIGNED_IN', session('user-b'));
+    await act(async () => {
+      await expect(oldUnlock({ promptMessage: 'Unlock' })).rejects.toThrow('biometric:no_session');
+    });
+    expect(mockAuthenticate).not.toHaveBeenCalled();
+    expect(auth.isSignedIn).toBe(false);
+  });
+});
+
+describe('token refresh and valid-session requirements', () => {
+  it('does not transfer an unlock to a different session_id even on TOKEN_REFRESHED', async () => {
+    await mount();
+    await passwordLogin();
+    await emit('TOKEN_REFRESHED', session('user-a', 'different-login', 'other-session'));
+    await waitFor(() => expect(auth.loading).toBe(false));
+    expect(auth.isSignedIn).toBe(false);
+  });
+
+  it('accepts a same-session SDK read even when a newer token generation arrives during the read', async () => {
+    const first = session();
+    await mount(first);
+    const sdk = deferred<{ data: { session: Session }; error: null }>();
+    mockGetSession.mockReturnValueOnce(sdk.promise);
+    let pending!: Promise<void>;
+    act(() => {
+      pending = auth.unlockWithBiometrics({ promptMessage: 'Unlock' });
+    });
+    await act(async () => {
+      await Promise.resolve();
+    });
+    await emit('TOKEN_REFRESHED', session('user-a', 'refreshed', 'one'));
+    await act(async () => {
+      sdk.resolve({ data: { session: first }, error: null });
+      await pending;
+    });
+    expect(auth.isSignedIn).toBe(true);
+  });
+
+  it('does not preserve an unlock across unreadable session identity and token rotation', async () => {
+    await mount();
+    await passwordLogin();
+    const unknown = session('user-a', 'unknown');
+    unknown.access_token = 'unreadable-token';
+    await emit('TOKEN_REFRESHED', unknown);
+    await waitFor(() => expect(auth.loading).toBe(false));
+    expect(auth.isSignedIn).toBe(false);
+  });
+
+  it('preserves password unlock across refresh and duplicate SIGNED_IN events', async () => {
+    await mount();
+    await passwordLogin();
+    const refreshed = session('user-a', 'refreshed', 'one');
+    await emit('TOKEN_REFRESHED', refreshed);
+    expect(auth.isSignedIn).toBe(true);
+    await emit('SIGNED_IN', refreshed);
+    expect(auth.isSignedIn).toBe(true);
+    expect(mockAuthenticate).not.toHaveBeenCalled();
+  });
+
+  it('preserves the biometric unlock across token refresh', async () => {
+    await mount(session());
+    await act(async () => {
+      await auth.unlockWithBiometrics({ promptMessage: 'Unlock' });
+    });
+    await emit('TOKEN_REFRESHED', session('user-a', 'refreshed', 'one'));
+    expect(auth.isSignedIn).toBe(true);
+  });
+
+  it('allows same-session refresh while Face ID is pending', async () => {
+    await mount(session());
+    const scan = deferred<{ success: boolean }>();
+    mockAuthenticate.mockReturnValueOnce(scan.promise);
+    let pending!: Promise<void>;
+    act(() => {
+      pending = auth.unlockWithBiometrics({ promptMessage: 'Unlock' });
+    });
+    await emit('TOKEN_REFRESHED', session('user-a', 'refreshed', 'one'));
+    await act(async () => {
+      scan.resolve({ success: true });
+      await pending;
+    });
+    expect(auth.isSignedIn).toBe(true);
+  });
+
+  it('keeps a locked restored session locked across token refresh', async () => {
+    await mount(session());
+    await emit('TOKEN_REFRESHED', session('user-a', 'refreshed', 'one'));
+    expect(auth.isSignedIn).toBe(false);
+  });
+
+  it('accepts an expired restored session only after SDK refresh during the biometric check', async () => {
+    const expired = session();
+    expired.expires_at = 1;
+    await mount(expired);
+    const refreshed = session('user-a', 'refreshed', 'one');
+    mockGetSession.mockImplementationOnce(async () => {
+      mockSdkSession = refreshed;
+      mockAuthCallback('TOKEN_REFRESHED', refreshed);
+      return { data: { session: refreshed }, error: null };
+    });
+    await act(async () => {
+      await auth.unlockWithBiometrics({ promptMessage: 'Unlock' });
+    });
+    expect(auth.isSignedIn).toBe(true);
+    expect(auth.session?.access_token).toBe(refreshed.access_token);
+  });
+
+  it.each(['missing-token', 'expired', 'missing-expiry'])(
+    'never authenticates a %s session even with biometrics disabled',
+    async (kind) => {
+      const invalid = session();
+      if (kind === 'missing-token') invalid.refresh_token = '';
+      else if (kind === 'expired') invalid.expires_at = 1;
+      else delete invalid.expires_at;
+      mockPreferences.mockResolvedValue(preferences(false));
+      await mount(invalid);
+      expect(auth.isSignedIn).toBe(false);
+    },
+  );
+});

@@ -32,14 +32,14 @@ export const COPY = createLiveCopy({
   changeEmailHeading: ['email.heading', 'Aggiorna il tuo indirizzo email'],
   changeEmailDescription: [
     'email.description',
-    'Invieremo una conferma al nuovo indirizzo. Fino alla verifica, l’email attuale resta associata all’account.',
+    'Invieremo un link a entrambi gli indirizzi. L’indirizzo attuale resta attivo fino alla seconda conferma.',
   ],
   changeEmailCta: ['email.changeCta', 'Cambia Email'],
   newEmailPlaceholder: ['email.newPlaceholder', 'Nuova email'],
   emailVerifyTitle: ['email.verifyTitle', 'Verifica Email'],
   emailVerifyMessage: [
     'email.verifyMessage',
-    'Ti abbiamo inviato una conferma alla nuova email. Finche non la confermi, il tuo account resta legato all’indirizzo attuale.',
+    'Apri i link inviati all’indirizzo attuale e a quello nuovo. Servono entrambe le conferme.',
   ],
   changePasswordTitle: ['password.changeTitle', 'Cambia Password'],
   changePasswordHeading: ['password.heading', 'Scegli una nuova password'],

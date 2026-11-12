@@ -5,7 +5,8 @@ import type { ImageStyle, ListRenderItemInfo, TextStyle, ViewStyle } from 'react
 import { Modal, Portal, Surface } from 'react-native-paper';
 
 import type { Locale } from '@/core/i18n';
-import { Text, useAppTheme } from '@/core/theme';
+import { Text } from '@/core/theme';
+import { useAccountTheme as useAppTheme } from '@/modules/homepage/account/components/accountTheme';
 import { Image } from '@/shared/components/SafeImage';
 
 import { COPY } from '../constants';

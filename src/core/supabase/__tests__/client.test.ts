@@ -1,5 +1,6 @@
-import { createClient, processLock } from '@supabase/supabase-js';
+import { createClient } from '@supabase/supabase-js';
 
+import { authProcessLock } from '@/core/auth/sessionLock';
 import { EnvBootstrapError, resetBootstrappedEnv } from '@/core/config/env';
 
 import {
@@ -12,7 +13,6 @@ import {
 
 jest.mock('@supabase/supabase-js', () => ({
   createClient: jest.fn(),
-  processLock: jest.fn(),
 }));
 
 jest.mock('@/core/auth/storage', () => ({
@@ -32,7 +32,6 @@ const REQUIRED_ENV_KEYS = [
 type RequiredEnvKey = (typeof REQUIRED_ENV_KEYS)[number];
 
 const createClientMock = createClient as jest.Mock;
-const processLockMock = processLock as jest.Mock;
 const originalEnv = new Map<RequiredEnvKey, string | undefined>(
   REQUIRED_ENV_KEYS.map((key) => [key, process.env[key]]),
 );
@@ -43,7 +42,6 @@ function resetRuntimeState() {
   resetBootstrappedEnv();
   createClientMock.mockReset();
   createClientMock.mockReturnValue(mockClient);
-  processLockMock.mockReset();
 
   for (const [key, value] of originalEnv.entries()) {
     if (value === undefined) {
@@ -84,7 +82,7 @@ describe('supabase client bootstrap', () => {
           autoRefreshToken: false,
           detectSessionInUrl: false,
           flowType: 'pkce',
-          lock: processLockMock,
+          lock: authProcessLock,
           persistSession: true,
           storageKey: 'sb-winalyze-auth-token',
         }),

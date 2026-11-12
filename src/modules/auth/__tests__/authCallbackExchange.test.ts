@@ -16,6 +16,12 @@ const exchangeCodeForSession = jest.fn();
 const signOut = jest.fn();
 const getSupabaseClientMock = getSupabaseClient as jest.Mock;
 const purgeAuthStorageKeysMock = purgeAuthStorageKeys as jest.Mock;
+const session = {
+  access_token: 'fixture-access',
+  refresh_token: 'fixture-refresh',
+  expires_at: Math.floor(Date.now() / 1000) + 3600,
+  user: { id: 'user' },
+};
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -37,7 +43,7 @@ describe('exchangeAuthCallbackCode', () => {
     'accepts a PKCE %s exchange bound to the expected flow',
     async (flow, redirectType) => {
       exchangeCodeForSession.mockResolvedValue({
-        data: { redirectType, session: { access_token: 'session' }, user: { id: 'user' } },
+        data: { redirectType, session, user: { id: 'user' } },
         error: null,
       });
 
@@ -57,7 +63,7 @@ describe('exchangeAuthCallbackCode', () => {
     'rejects and purges a %s callback bound to another flow',
     async (flow, redirectType) => {
       exchangeCodeForSession.mockResolvedValue({
-        data: { redirectType, session: { access_token: 'session' }, user: { id: 'user' } },
+        data: { redirectType, session, user: { id: 'user' } },
         error: null,
       });
 

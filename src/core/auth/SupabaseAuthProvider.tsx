@@ -21,6 +21,7 @@ import {
   setBiometricEnabled as persistBiometricEnabled,
   setBiometricPrompted as persistBiometricPrompted,
 } from './biometrics';
+import { sameSupabaseSession } from './biometricSession';
 import { purgeAuthStorageKeys } from './storage';
 import { SupabaseAuthContext } from './SupabaseAuthContext';
 
@@ -307,6 +308,8 @@ function useSupabaseAuthValue(): AuthContextValue {
   const activeProfileUserIdRef = useRef<string | null>(null);
   const profileRequestIdRef = useRef(0);
   const authSessionRevisionRef = useRef(0);
+  const currentSessionRef = useRef<Session | null>(null);
+  const biometricSessionEpochRef = useRef(0);
 
   useEffect(() => {
     let active = true;
@@ -462,9 +465,10 @@ function useSupabaseAuthValue(): AuthContextValue {
         throw new Error('biometric:not_available');
       }
       const userId = session?.user?.id;
-      if (!userId) {
+      if (!userId || !sameSupabaseSession(session, currentSessionRef.current)) {
         throw new Error('biometric:no_session');
       }
+      const sessionRevision = biometricSessionEpochRef.current;
 
       const result = await authenticateBiometric({
         promptMessage: options?.promptMessage ?? 'Sblocca con biometria',
@@ -474,31 +478,41 @@ function useSupabaseAuthValue(): AuthContextValue {
       if (!result.success) {
         throw createBiometricError(result);
       }
+      if (!mountedRef.current || biometricSessionEpochRef.current !== sessionRevision) {
+        throw new Error('biometric:no_session');
+      }
 
       await persistBiometricEnabled(userId, true);
       await persistBiometricPrompted(userId, true);
+      if (!mountedRef.current || biometricSessionEpochRef.current !== sessionRevision) {
+        throw new Error('biometric:no_session');
+      }
       if (mountedRef.current) {
         setBiometricEnabled(true);
         setBiometricPrompted(true);
         setBiometricUnlocked(true);
       }
     },
-    [biometricAvailable, session?.user?.id],
+    [biometricAvailable, session],
   );
 
   const disableBiometric = useCallback(async () => {
     const userId = session?.user?.id;
-    if (!userId) {
+    if (!userId || !sameSupabaseSession(session, currentSessionRef.current)) {
       throw new Error('biometric:no_session');
     }
+    const sessionRevision = biometricSessionEpochRef.current;
     await persistBiometricEnabled(userId, false);
     await persistBiometricPrompted(userId, true);
+    if (!mountedRef.current || biometricSessionEpochRef.current !== sessionRevision) {
+      throw new Error('biometric:no_session');
+    }
     if (mountedRef.current) {
       setBiometricEnabled(false);
       setBiometricPrompted(true);
       setBiometricUnlocked(true);
     }
-  }, [session?.user?.id]);
+  }, [session]);
 
   const markBiometricPrompted = useCallback(async () => {
     const userId = session?.user?.id;
@@ -516,6 +530,8 @@ function useSupabaseAuthValue(): AuthContextValue {
     activeProfileUserIdRef.current = null;
     profileRequestIdRef.current += 1;
     authSessionRevisionRef.current += 1;
+    biometricSessionEpochRef.current += 1;
+    currentSessionRef.current = null;
     setSession(null);
     setAuthUser(null);
     setProfileRow(null);
@@ -532,9 +548,10 @@ function useSupabaseAuthValue(): AuthContextValue {
       if (!biometricAvailable) {
         throw new Error('biometric:not_available');
       }
-      if (!session?.user) {
+      if (!sameSupabaseSession(session, currentSessionRef.current)) {
         throw new Error('biometric:no_session');
       }
+      const sessionRevision = biometricSessionEpochRef.current;
       const result = await authenticateBiometric(options);
       if (!result.success) {
         const error = (result.error ?? '').toLowerCase();
@@ -546,11 +563,14 @@ function useSupabaseAuthValue(): AuthContextValue {
         }
         throw new Error('biometric:failed');
       }
+      if (!mountedRef.current || biometricSessionEpochRef.current !== sessionRevision) {
+        throw new Error('biometric:no_session');
+      }
       if (mountedRef.current) {
         setBiometricUnlocked(true);
       }
     },
-    [biometricAvailable, biometricEnabled, session?.user],
+    [biometricAvailable, biometricEnabled, session],
   );
 
   useEffect(() => {
@@ -586,6 +606,7 @@ function useSupabaseAuthValue(): AuthContextValue {
           return;
         }
         const nextSession = data.session ?? null;
+        currentSessionRef.current = nextSession;
         activeProfileUserIdRef.current = nextSession?.user?.id ?? null;
         profileRequestIdRef.current += 1;
         setSession(nextSession);
@@ -622,6 +643,10 @@ function useSupabaseAuthValue(): AuthContextValue {
 
     const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
       authSessionRevisionRef.current += 1;
+      if (!sameSupabaseSession(currentSessionRef.current, session)) {
+        biometricSessionEpochRef.current += 1;
+      }
+      currentSessionRef.current = session ?? null;
       const nextUserId = session?.user?.id ?? null;
       activeProfileUserIdRef.current = nextUserId;
       profileRequestIdRef.current += 1;

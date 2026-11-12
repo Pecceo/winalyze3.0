@@ -1,0 +1,99 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useSyncExternalStore } from 'react';
+
+import { purgeAuthStorageKeys } from './storage';
+
+const listeners = new Set<() => void>();
+let owner: string | null = null;
+let revision = 0;
+const writes = new Map<string | null, Promise<void>>();
+const epochs = new Map<string | null, number>();
+export const LEGACY_RECENTS_KEY = 'homepage.home.search.recents';
+export const LEGACY_FAVORITES_KEY = 'homepage.home.leagues.favorites.v1';
+
+export function getPersonalDataOwner() {
+  return owner;
+}
+
+export function setPersonalDataOwner(next: string | null) {
+  if (owner === next) return;
+  owner = next;
+  revision += 1;
+  listeners.forEach((listener) => listener());
+}
+
+export function getPersonalDataRevision() {
+  return revision;
+}
+export function usePersonalDataRevision() {
+  return useSyncExternalStore(
+    (listener) => {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+    getPersonalDataRevision,
+    () => 0,
+  );
+}
+
+export function usePersonalDataOwner() {
+  return useSyncExternalStore(
+    (listener) => {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+    getPersonalDataOwner,
+    () => null,
+  );
+}
+
+export function personalDataKey(kind: 'favorites' | 'recents', userId: string | null = owner) {
+  return `account:${userId ? encodeURIComponent(userId) : 'guest'}:${kind}:v2`;
+}
+
+export function writePersonalData(userId: string | null, task: () => Promise<void>) {
+  if (owner !== userId) return Promise.resolve();
+  const epoch = epochs.get(userId) ?? 0;
+  const next = (writes.get(userId) ?? Promise.resolve())
+    .catch(() => undefined)
+    .then(async () => {
+      if ((epochs.get(userId) ?? 0) !== epoch) return;
+      await task();
+    });
+  writes.set(userId, next);
+  return next;
+}
+
+async function removePersonalKeys(keys: string[]) {
+  await Promise.all(keys.map((key) => AsyncStorage.removeItem(key)));
+  const remaining = await Promise.all(keys.map((key) => AsyncStorage.getItem(key)));
+  if (remaining.some((value) => value !== null))
+    throw new Error('account_personal_data_cleanup_failed');
+}
+
+// Unattributed legacy favorites are deliberately never assigned to the next login.
+export async function clearAccountRecents(userId: string | null = owner) {
+  await writes.get(userId)?.catch(() => undefined);
+  await removePersonalKeys([personalDataKey('recents', userId), LEGACY_RECENTS_KEY]);
+}
+
+export async function purgeAccountPersonalData(userId: string) {
+  epochs.set(userId, (epochs.get(userId) ?? 0) + 1);
+  await writes.get(userId)?.catch(() => undefined);
+  await removePersonalKeys([
+    personalDataKey('favorites', userId),
+    personalDataKey('recents', userId),
+    LEGACY_RECENTS_KEY,
+    LEGACY_FAVORITES_KEY,
+  ]);
+  await purgeAuthStorageKeys([
+    `biometric:${userId}:enabled`,
+    `biometric:${userId}:prompted`,
+    'biometric:enabled',
+    'biometric:prompted',
+  ]);
+}

@@ -4,7 +4,8 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import type { TextStyle, ViewStyle } from 'react-native';
 import { Surface } from 'react-native-paper';
 
-import { Text, useAppTheme, type ThemeMode } from '@/core/theme';
+import { Text, type ThemeMode } from '@/core/theme';
+import { useAccountTheme as useAppTheme } from '@/modules/homepage/account/components/accountTheme';
 
 import { COPY } from '../constants';
 

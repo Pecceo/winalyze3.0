@@ -1,0 +1,9 @@
+import type { QueryClient } from '@tanstack/react-query';
+
+import { accountKeys } from './queryKeys';
+
+export async function clearDeletedAccountCache(client: QueryClient, userId: string) {
+  const queryKey = [...accountKeys.root, 'profile', userId];
+  await client.cancelQueries({ queryKey });
+  client.removeQueries({ queryKey });
+}

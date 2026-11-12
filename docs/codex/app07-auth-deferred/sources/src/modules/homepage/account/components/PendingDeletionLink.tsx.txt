@@ -1,0 +1,40 @@
+import { useFocusEffect, useRouter } from 'expo-router';
+import React, { useCallback, useRef, useState } from 'react';
+import { Button } from 'react-native-paper';
+
+import { readDeletionReceipt, readDeletionHistory } from '@/core/auth/deletionReceipt';
+
+import { SECURITY_COPY } from '../constants/hardeningCopy';
+
+export function PendingDeletionLink() {
+  const router = useRouter();
+  const [pending, setPending] = useState(false);
+  const navigating = useRef(false);
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      navigating.current = false;
+      setPending(false);
+      void Promise.all([readDeletionReceipt(), readDeletionHistory()])
+        .then(([receipt, history]) => {
+          if (active) setPending(Boolean(receipt) || history.length > 0);
+        })
+        .catch(() => undefined);
+      return () => {
+        active = false;
+      };
+    }, []),
+  );
+  return pending ? (
+    <Button
+      mode="text"
+      onPress={() => {
+        if (navigating.current) return;
+        navigating.current = true;
+        router.push('/auth/account-deleted');
+      }}
+    >
+      {SECURITY_COPY.cleanupRetry}
+    </Button>
+  ) : null;
+}

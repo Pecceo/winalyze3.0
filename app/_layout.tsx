@@ -1,5 +1,6 @@
 import { Sora_400Regular, Sora_600SemiBold, Sora_700Bold, useFonts } from '@expo-google-fonts/sora';
 import { QueryClientProvider } from '@tanstack/react-query';
+import { useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import React from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -29,6 +30,7 @@ void SplashScreen.preventAutoHideAsync();
 installReanimatedWarningPatch();
 
 function InitialLayout() {
+  const segments: readonly string[] = useSegments();
   const [fontsLoaded] = useFonts({
     'Sora-Bold': Sora_700Bold,
     'Sora-Regular': Sora_400Regular,
@@ -46,7 +48,9 @@ function InitialLayout() {
   useSupabaseAutoRefresh({ enabled: isLoaded && auth.isSignedIn });
   useBiometricPrompt({ auth, isLoaded, isLoading });
 
-  if (!fontsLoaded || isLoading || !isLoaded) {
+  const callbackInProgress = segments[0] === 'auth' &&
+    ['confirm', 'reset-password', 'account-deleted'].includes(segments[1] ?? '');
+  if (!fontsLoaded || (!callbackInProgress && (isLoading || !isLoaded))) {
     return <LoadingScreen />;
   }
 

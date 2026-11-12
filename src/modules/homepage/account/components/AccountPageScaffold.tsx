@@ -6,7 +6,8 @@ import type { ScrollViewProps, TextStyle, ViewStyle } from 'react-native';
 import { TouchableRipple } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Text, useAppTheme } from '@/core/theme';
+import { Text } from '@/core/theme';
+import { useAccountTheme as useAppTheme } from '@/modules/homepage/account/components/accountTheme';
 
 import { COPY } from '../constants';
 
@@ -16,6 +17,8 @@ type Props = {
   testID: string;
   keyboardAware?: boolean;
   scrollProps?: ScrollViewProps;
+  onHome?: () => void;
+  showNavigation?: boolean;
 };
 
 export function AccountPageScaffold({
@@ -24,6 +27,8 @@ export function AccountPageScaffold({
   scrollProps,
   testID,
   title,
+  onHome,
+  showNavigation = true,
 }: Props): React.JSX.Element {
   const router = useRouter();
   const theme = useAppTheme();
@@ -42,27 +47,37 @@ export function AccountPageScaffold({
   return (
     <SafeAreaView edges={['top']} style={styles.safeArea} testID={testID}>
       <View style={styles.header}>
-        <TouchableRipple
-          onPress={() => (router.canGoBack?.() ? router.back() : router.replace('/homepage/home'))}
-          accessibilityRole="button"
-          accessibilityLabel={COPY.back}
-          style={styles.iconButton}
-          testID={`${testID}.back`}
-        >
-          <ArrowLeft size={24} color={theme.colors.textPrimary} />
-        </TouchableRipple>
+        {showNavigation ? (
+          <TouchableRipple
+            onPress={() =>
+              router.canGoBack?.()
+                ? router.back()
+                : onHome
+                  ? onHome()
+                  : router.replace('/homepage/home')
+            }
+            accessibilityRole="button"
+            accessibilityLabel={COPY.back}
+            style={styles.iconButton}
+            testID={`${testID}.back`}
+          >
+            <ArrowLeft size={24} color={theme.colors.textPrimary} />
+          </TouchableRipple>
+        ) : null}
         <Text variant="label" style={styles.title} numberOfLines={1}>
           {title}
         </Text>
-        <TouchableRipple
-          onPress={() => router.replace('/homepage/home')}
-          accessibilityRole="button"
-          accessibilityLabel={COPY.home}
-          style={styles.iconButton}
-          testID={`${testID}.home`}
-        >
-          <Home size={22} color={theme.colors.textPrimary} />
-        </TouchableRipple>
+        {showNavigation ? (
+          <TouchableRipple
+            onPress={onHome ?? (() => router.replace('/homepage/home'))}
+            accessibilityRole="button"
+            accessibilityLabel={COPY.home}
+            style={styles.iconButton}
+            testID={`${testID}.home`}
+          >
+            <Home size={22} color={theme.colors.textPrimary} />
+          </TouchableRipple>
+        ) : null}
       </View>
       {keyboardAware ? (
         <KeyboardAvoidingView

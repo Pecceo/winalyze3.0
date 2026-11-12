@@ -5,7 +5,8 @@ import React, { useMemo } from 'react';
 import { View } from 'react-native';
 import type { TextStyle, ViewStyle } from 'react-native';
 
-import { Text, useAppTheme } from '@/core/theme';
+import { Text } from '@/core/theme';
+import { useAccountTheme as useAppTheme } from '@/modules/homepage/account/components/accountTheme';
 
 import { COPY } from '../constants';
 

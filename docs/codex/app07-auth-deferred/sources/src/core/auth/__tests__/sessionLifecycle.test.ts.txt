@@ -1,0 +1,206 @@
+import { createClient, processLock } from '@supabase/supabase-js';
+
+import { purgeOwnedAuthSession } from '../sessionLifecycle';
+import { authProcessLock } from '../sessionLock';
+import {
+  confirmPendingEmailChange,
+  getEmailChangeTarget,
+  persistEmailPkceVerifier,
+  SecureAuthStorage,
+} from '../storage';
+
+const mockMemory = new Map<string, string>();
+const mockRead = jest.fn(async (key: string) => mockMemory.get(key) ?? null);
+const mockDelete = jest.fn(async (key: string) => {
+  mockMemory.delete(key);
+});
+const key = 'sb-fixture-auth-token';
+jest.mock('expo-secure-store', () => ({
+  getItemAsync: (key: string) => mockRead(key),
+  setItemAsync: async (key: string, value: string) => {
+    mockMemory.set(key, value);
+  },
+  deleteItemAsync: (key: string) => mockDelete(key),
+}));
+jest.mock('@/core/supabase', () => ({
+  getSupabaseAuthStorageKeys: () => [
+    'sb-fixture-auth-token',
+    'sb-fixture-auth-token-code-verifier',
+    'sb-fixture-auth-token-user',
+  ],
+}));
+const makeSession = (id: string) => ({
+  access_token: `access-${id}`,
+  refresh_token: `refresh-${id}`,
+  token_type: 'bearer',
+  expires_in: 3600,
+  expires_at: Math.floor(Date.now() / 1000) + 3600,
+  user: {
+    id,
+    email: `${id}@example.invalid`,
+    aud: 'authenticated',
+    user_metadata: { padding: 'x'.repeat(4000) },
+  },
+});
+
+beforeEach(() => {
+  mockMemory.clear();
+  mockRead.mockReset().mockImplementation(async (key: string) => mockMemory.get(key) ?? null);
+  mockDelete.mockReset().mockImplementation(async (key: string) => {
+    mockMemory.delete(key);
+  });
+});
+
+it('preserves real SDK sign-in B while native cleanup A is blocked in an await', async () => {
+  const client = createClient('https://example.invalid', 'fixture', {
+    auth: {
+      storageKey: key,
+      storage: SecureAuthStorage,
+      persistSession: true,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+      lock: processLock,
+    },
+    global: {
+      fetch: async () =>
+        new Response(JSON.stringify(makeSession('b')), {
+          headers: { 'Content-Type': 'application/json' },
+        }),
+    },
+  });
+  await client.auth.initialize();
+  await SecureAuthStorage.setItem(key, JSON.stringify(makeSession('a')));
+  let owner: string | null = 'a';
+  const subscription = client.auth.onAuthStateChange((event, session) => {
+    if (event === 'SIGNED_IN') owner = session?.user.id ?? null;
+  });
+  let entered!: () => void, release!: () => void;
+  const enteredPromise = new Promise<void>((resolve) => {
+    entered = resolve;
+  });
+  const barrier = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  mockDelete.mockImplementation(async (candidate: string) => {
+    if (candidate === `winalyze.auth.${key}`) {
+      entered();
+      await barrier;
+    }
+    mockMemory.delete(candidate);
+  });
+  const cleanup = purgeOwnedAuthSession(
+    'a',
+    () => owner === 'a',
+    () => {
+      owner = null;
+    },
+  );
+  await enteredPromise;
+  const login = client.auth.signInWithPassword({
+    email: 'b@example.invalid',
+    password: 'Fixture1',
+  });
+  release();
+  await cleanup;
+  const result = await login;
+  expect(result.error).toBeNull();
+  expect(owner).toBe('b');
+  expect(JSON.parse((await SecureAuthStorage.getItem(key))!).user.id).toBe('b');
+  subscription.data.subscription.unsubscribe();
+});
+
+it('skips stale cleanup when B is already persisted, including before its callback', async () => {
+  await SecureAuthStorage.setItem(key, JSON.stringify(makeSession('b')));
+  const cleared = jest.fn();
+  expect(await purgeOwnedAuthSession('a', () => true, cleared)).toBe(false);
+  expect(cleared).not.toHaveBeenCalled();
+  expect(JSON.parse((await SecureAuthStorage.getItem(key))!).user.id).toBe('b');
+});
+
+it('keeps email PKCE across real SDK refresh, exchanges it, and clears it on logout', async () => {
+  let exchanged = false;
+  const verifier = 'a'.repeat(64);
+  const client = createClient('https://example.invalid', 'fixture', {
+    auth: {
+      storageKey: key,
+      storage: SecureAuthStorage,
+      persistSession: true,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+      flowType: 'pkce',
+      lock: processLock,
+    },
+    global: {
+      fetch: async (input, init) => {
+        if (String(input).includes('grant_type=pkce')) {
+          const body = JSON.parse(String(init?.body));
+          expect(body.auth_code).toBe('confirmation-code');
+          expect(body.code_verifier).toBe(verifier);
+          exchanged = true;
+        }
+        return new Response(JSON.stringify(makeSession('a')), {
+          headers: { 'Content-Type': 'application/json' },
+        });
+      },
+    },
+  });
+  await client.auth.initialize();
+  await SecureAuthStorage.setItem(key, JSON.stringify(makeSession('a')));
+  await persistEmailPkceVerifier(key, 'access-a', verifier);
+  expect((await client.auth.refreshSession()).error).toBeNull();
+  expect(mockMemory.has(`winalyze.auth.${key}-code-verifier`)).toBe(false);
+  expect(await SecureAuthStorage.getItem(`${key}-code-verifier`)).toBe(JSON.stringify(verifier));
+  expect((await client.auth.exchangeCodeForSession('confirmation-code')).error).toBeNull();
+  expect(exchanged).toBe(true);
+  await SecureAuthStorage.removeItem(key);
+  expect(await SecureAuthStorage.getItem(`${key}-code-verifier`)).toBeNull();
+});
+
+it('does not lend an old email verifier to B or to a replacement PKCE flow', async () => {
+  await SecureAuthStorage.setItem(key, JSON.stringify(makeSession('a')));
+  await persistEmailPkceVerifier(key, 'access-a', 'a'.repeat(64));
+  await SecureAuthStorage.removeItem(`${key}-code-verifier`);
+  await SecureAuthStorage.setItem(key, JSON.stringify(makeSession('b')));
+  expect(await SecureAuthStorage.getItem(`${key}-code-verifier`)).toBeNull();
+  await SecureAuthStorage.setItem(key, JSON.stringify(makeSession('a')));
+  await persistEmailPkceVerifier(key, 'access-a', 'a'.repeat(64));
+  await SecureAuthStorage.setItem(
+    `${key}-code-verifier`,
+    JSON.stringify('recovery/PASSWORD_RECOVERY'),
+  );
+  await SecureAuthStorage.removeItem(`${key}-code-verifier`);
+  expect(await SecureAuthStorage.getItem(`${key}-code-verifier`)).toBeNull();
+});
+
+it('binds the expected email to the local owner and removes it on logout or expiry', async () => {
+  await SecureAuthStorage.setItem(key, JSON.stringify(makeSession('a')));
+  await persistEmailPkceVerifier(key, 'access-a', 'a'.repeat(64), 'new@example.test');
+  expect(await getEmailChangeTarget(key, 'a')).toBeNull();
+  await confirmPendingEmailChange(key, 'access-a', 'new@example.test');
+  expect(await getEmailChangeTarget(key, 'a')).toBe('new@example.test');
+  expect(await getEmailChangeTarget(key, 'b')).toBeNull();
+  const now = jest.spyOn(Date, 'now').mockReturnValue(Date.now() + 3600001);
+  expect(await getEmailChangeTarget(key, 'a')).toBeNull();
+  now.mockRestore();
+  await SecureAuthStorage.removeItem(key);
+  expect(await getEmailChangeTarget(key, 'a')).toBeNull();
+});
+
+it('fails closed on unreadable native ownership rather than erasing shared credentials', async () => {
+  mockRead.mockRejectedValueOnce(new Error('native read unavailable'));
+  const cleared = jest.fn();
+  await expect(purgeOwnedAuthSession('a', () => true, cleared)).rejects.toThrow(
+    'native read unavailable',
+  );
+  expect(cleared).not.toHaveBeenCalled();
+  expect(mockDelete).not.toHaveBeenCalled();
+});
+
+it('propagates lock failures and allows a later operation without an unhandled SDK tail', async () => {
+  await expect(
+    authProcessLock('fixture-failure', -1, async () => {
+      throw new Error('expected');
+    }),
+  ).rejects.toThrow('expected');
+  await expect(authProcessLock('fixture-failure', -1, async () => 'retry')).resolves.toBe('retry');
+});

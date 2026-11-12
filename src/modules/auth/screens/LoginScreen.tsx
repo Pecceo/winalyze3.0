@@ -3,7 +3,7 @@
 
 import { useRouter } from 'expo-router';
 import { Eye, EyeOff, Fingerprint, Lock, Mail } from 'lucide-react-native';
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -36,6 +36,7 @@ export function LoginScreen(): React.JSX.Element {
   const showPassword = useToggle(false);
   const [biometricError, setBiometricError] = useState<string | null>(null);
   const [biometricLoading, setBiometricLoading] = useState(false);
+  const pendingLoginRef = useRef<Promise<void> | null>(null);
   const canUseBiometric =
     auth.biometricEnabled && auth.biometricAvailable && Boolean(auth.session?.user);
 
@@ -63,16 +64,25 @@ export function LoginScreen(): React.JSX.Element {
     },
   );
 
-  async function handleLogin(values: Record<string, string>) {
+  function handleLogin(values: Record<string, string>): Promise<void> {
+    if (pendingLoginRef.current) return pendingLoginRef.current;
     const email = (values.email ?? '').trim().toLowerCase();
     const password = values.password ?? '';
 
-    try {
-      setBiometricError(null);
-      await auth.signIn(email, password);
-    } catch (err) {
-      throw new Error(mapAuthErrorMessage(err));
-    }
+    const pending = (async () => {
+      try {
+        setBiometricError(null);
+        await auth.signIn(email, password);
+      } catch (err) {
+        throw new Error(mapAuthErrorMessage(err));
+      }
+    })();
+    pendingLoginRef.current = pending;
+    const released = () => {
+      if (pendingLoginRef.current === pending) pendingLoginRef.current = null;
+    };
+    void pending.then(released, released);
+    return pending;
   }
 
   const handleBiometricLogin = async () => {

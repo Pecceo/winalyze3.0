@@ -76,6 +76,11 @@
     "successTitle": "Email confirmed",
     "successSubtitle": "You can now access your account.",
     "invalidLink": "Invalid or expired link",
+    "pending": "Open the link sent to the other address too. Changing your email requires both confirmations.",
+    "signInRequired": "Local verification for this link is unavailable. Sign in with your password and the current account address; use the new address if you completed both confirmations.",
+    "unavailable": "Your account status could not be verified. No email-change outcome is confirmed. Return to the app and check your connection.",
+    "emailUpdatedTitle": "Email updated on the server",
+    "emailUpdatedSubtitle": "Your new account address was verified using your authenticated session.",
     "cta": "Continue"
   },
   "reset": {

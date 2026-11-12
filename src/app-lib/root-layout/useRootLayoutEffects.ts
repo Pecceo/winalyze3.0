@@ -1,6 +1,6 @@
 import { useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, AppState } from 'react-native';
 
 import { useAuth } from '@/core/auth/useAuth';
@@ -29,6 +29,8 @@ type UseAuthNavigationGuardOptions = {
   isLoaded: boolean;
   isLoading: boolean;
   isSignedIn: boolean;
+  passwordRecoveryActive?: boolean;
+  deletionTransition?: 'idle' | 'cleaning' | 'ready';
 };
 
 type UseBiometricPromptOptions = {
@@ -64,9 +66,18 @@ function getRouteSnapshot(segments: ReadonlyArray<string>): RouteSnapshot {
   const inAuthGroup = group === 'auth';
   const inHomepage = group === 'homepage';
   const inTempobook = group === 'tempobook';
+  const isPublicLegal =
+    (group === 'legal' && ['privacy', 'terms', 'responsible'].includes(screen)) ||
+    (inAuthGroup &&
+      screen === 'legal' &&
+      ['privacy', 'terms', 'gioco-responsabile'].includes(segments[2]));
 
   return {
-    allowsAnonymous: inTempobook || hasStoryboardPath(),
+    allowsAnonymous:
+      inTempobook ||
+      hasStoryboardPath() ||
+      isPublicLegal ||
+      (inAuthGroup && ['account-deleted', 'email-change'].includes(screen)),
     inAuthGroup,
     inHomepage,
     isAuthConfirm: inAuthGroup && screen === 'confirm',
@@ -104,60 +115,53 @@ export function useAuthNavigationGuard({
   isLoaded,
   isLoading,
   isSignedIn,
+  passwordRecoveryActive = false,
+  deletionTransition = 'idle',
 }: UseAuthNavigationGuardOptions) {
   const router = useRouter();
   const segments = useSegments();
-  const hasRedirectRef = useRef(false);
   const segmentKey = useMemo(() => segments.join('/'), [segments]);
-
-  const safeReplace = useCallback(
-    (target: string) => {
-      if (hasRedirectRef.current) {
-        return;
-      }
-
-      hasRedirectRef.current = true;
-      setTimeout(() => {
-        try {
-          router.replace(target);
-        } catch (error) {
-          logger.warn('safeReplace failed', { error, target });
-        }
-      }, 50);
-    },
-    [router],
-  );
+  const deletionRouted = useRef(false);
 
   useEffect(() => {
-    hasRedirectRef.current = false;
-  }, [segmentKey]);
-
-  useEffect(() => {
-    if (hasRedirectRef.current || isLoading || !isLoaded) {
-      return;
-    }
-
-    const snapshot = getRouteSnapshot(segments);
-    if (snapshot.allowsAnonymous) {
-      return;
-    }
-
-    if (!isSignedIn && !snapshot.inAuthGroup && !snapshot.isOnLogin) {
-      safeReplace('/auth/login');
-      return;
-    }
-
-    if (isSignedIn && snapshot.inAuthGroup && !snapshot.isAuthReset && !snapshot.isAuthConfirm) {
-      if (!snapshot.inHomepage) {
-        safeReplace('/homepage/');
+    if (deletionTransition === 'idle') deletionRouted.current = false;
+    if (deletionTransition === 'cleaning' || isLoading) return;
+    if (deletionTransition === 'ready') {
+      if (segmentKey !== 'auth/account-deleted' && !deletionRouted.current) {
+        deletionRouted.current = true;
+        router.replace('/auth/account-deleted');
       }
       return;
     }
-
-    if (isSignedIn && snapshot.isRoot && !snapshot.inHomepage) {
-      safeReplace('/homepage/');
-    }
-  }, [isLoaded, isLoading, isSignedIn, safeReplace, segments]);
+    if (isLoading || (!isLoaded && !passwordRecoveryActive)) return;
+    const snapshot = getRouteSnapshot(segmentKey ? segmentKey.split('/') : []);
+    if (snapshot.allowsAnonymous) return;
+    let target: string | null = null;
+    if (passwordRecoveryActive) {
+      if (!snapshot.isAuthReset) target = '/auth/reset-password';
+    } else if (!isSignedIn && !snapshot.inAuthGroup && !snapshot.isOnLogin) target = '/auth/login';
+    else if (isSignedIn && snapshot.inAuthGroup && !snapshot.isAuthReset && !snapshot.isAuthConfirm)
+      target = '/homepage/';
+    else if (isSignedIn && snapshot.isRoot && !snapshot.inHomepage) target = '/homepage/';
+    if (!target) return;
+    const timer = setTimeout(() => {
+      try {
+        router.replace(target);
+      } catch (error) {
+        logger.warn('safeReplace failed', { error, target });
+      }
+    }, 50);
+    // Route, identity, loading changes and unmount invalidate the pending redirect.
+    return () => clearTimeout(timer);
+  }, [
+    deletionTransition,
+    isLoaded,
+    isLoading,
+    isSignedIn,
+    passwordRecoveryActive,
+    router,
+    segmentKey,
+  ]);
 }
 
 function describeAsyncError(error: unknown) {

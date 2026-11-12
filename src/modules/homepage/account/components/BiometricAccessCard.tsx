@@ -7,25 +7,34 @@ import { View } from 'react-native';
 import type { TextStyle, ViewStyle } from 'react-native';
 import { Surface, Switch } from 'react-native-paper';
 
-import { Text, useAppTheme } from '@/core/theme';
+import { Text } from '@/core/theme';
+import { useAccountTheme as useAppTheme } from '@/modules/homepage/account/components/accountTheme';
 
 import { COPY } from '../constants';
 import { withAlpha } from '../utils/color';
 
 type Props = {
+  embedded?: boolean;
   available: boolean;
   enabled: boolean;
   loading?: boolean;
   onChange: (enabled: boolean) => void;
 };
 
-export function BiometricAccessCard({ available, enabled, loading = false, onChange }: Props) {
+export function BiometricAccessCard({
+  available,
+  enabled,
+  embedded = false,
+  loading = false,
+  onChange,
+}: Props) {
   const theme = useAppTheme();
   const iconSize = Math.round(theme.fontSizes.md);
 
   const styles = useMemo(() => {
     const next: {
       container: ViewStyle;
+      embedded: ViewStyle;
       iconChip: ViewStyle;
       infoCol: ViewStyle;
       left: ViewStyle;
@@ -33,6 +42,12 @@ export function BiometricAccessCard({ available, enabled, loading = false, onCha
       subtitle: TextStyle;
       title: TextStyle;
     } = {
+      embedded: {
+        marginHorizontal: 0,
+        marginTop: 0,
+        paddingVertical: theme.spacing.md,
+        borderRadius: 0,
+      },
       container: {
         backgroundColor: theme.colors.surface,
         borderRadius: theme.radius.lg,
@@ -80,7 +95,7 @@ export function BiometricAccessCard({ available, enabled, loading = false, onCha
       : COPY.biometricSubtitleDisabled;
 
   return (
-    <Surface style={styles.container} elevation={1}>
+    <Surface style={[styles.container, embedded ? styles.embedded : null]} elevation={1}>
       <View style={styles.row}>
         <View style={styles.left}>
           <View style={styles.iconChip}>
@@ -101,6 +116,12 @@ export function BiometricAccessCard({ available, enabled, loading = false, onCha
           color={theme.colors.accent}
           disabled={!available || loading}
           accessibilityLabel={COPY.biometricTitle}
+          accessibilityHint={subtitle}
+          accessibilityState={{
+            busy: loading,
+            checked: available && enabled,
+            disabled: !available || loading,
+          }}
           testID="account.biometric.toggle"
         />
       </View>

@@ -1,0 +1,40 @@
+import { getSupabaseAuthStorageKeys, getSupabaseClient } from '@/core/supabase';
+
+import { authProcessLock } from './sessionLock';
+import { purgeAuthStorageKeysIfOwned } from './storage';
+
+export async function signInPasswordSession(
+  email: string,
+  password: string,
+  isCurrent: () => boolean,
+) {
+  const client = getSupabaseClient();
+  const keys = getSupabaseAuthStorageKeys();
+  // auth-js 2.89 signInWithPassword does not acquire its session lock. Use
+  // the same lock as SDK refresh and local cleanup so an older refresh cannot
+  // persist its session after a successful password login. Other SDK session
+  // methods already lock themselves and must not be wrapped this way.
+  return authProcessLock(`lock:${keys[0]}`, -1, async () => {
+    if (!isCurrent()) throw new Error('biometric:no_session');
+    return client.auth.signInWithPassword({ email, password });
+  });
+}
+
+export async function revokeSession(jwt: string, scope: 'local' | 'global') {
+  // Stateless revocation cannot accidentally select a subsequently signed-in user.
+  const { error } = await getSupabaseClient().auth.admin.signOut(jwt, scope);
+  if (error) throw error;
+}
+
+export async function purgeOwnedAuthSession(
+  owner: string | null,
+  stillOwnsSession: () => boolean,
+  onCleared: () => void,
+) {
+  const keys = getSupabaseAuthStorageKeys();
+  // Exactly the lock name used by GoTrueClient._acquireLock. Do not call an SDK
+  // session method inside this callback: it would acquire the same lock twice.
+  return authProcessLock(`lock:${keys[0]}`, -1, () =>
+    purgeAuthStorageKeysIfOwned(keys, owner, stillOwnsSession, onCleared),
+  );
+}

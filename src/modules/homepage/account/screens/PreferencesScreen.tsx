@@ -1,14 +1,17 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { useRouter } from 'expo-router';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 import type { TextStyle, ViewStyle } from 'react-native';
 import { Button } from 'react-native-paper';
 
 import { setLocale, useLocale, type Locale } from '@/core/i18n';
-import { Text, useAppTheme, useThemeMode, type ThemeMode } from '@/core/theme';
+import { Text, useThemeMode, type ThemeMode } from '@/core/theme';
+import { useAccountTheme as useAppTheme } from '@/modules/homepage/account/components/accountTheme';
 
 import { AccountPageScaffold } from '../components/AccountPageScaffold';
 import { LanguageCard, type LanguageOption } from '../components/LanguageCard';
 import { ThemeToggleCard } from '../components/ThemeToggleCard';
+import { useUnsavedChanges } from '../components/useUnsavedChanges';
 import { COPY } from '../constants';
 import { useCountryFlagsQuery } from '../services/countries';
 import { useUpdateProfile } from '../services/mutations';
@@ -27,6 +30,7 @@ function getLanguageOptions(): LanguageOption[] {
 }
 
 export function PreferencesScreen(): React.JSX.Element {
+  const router = useRouter();
   const theme = useAppTheme();
   const locale = useLocale();
   const { mode, setMode } = useThemeMode();
@@ -35,12 +39,17 @@ export function PreferencesScreen(): React.JSX.Element {
   const [draftLocale, setDraftLocale] = useState<Locale>(locale);
   const [draftTheme, setDraftTheme] = useState<ThemeMode>(mode);
   const [saving, setSaving] = useState(false);
+  const edited = useRef(false);
+  const editRevision = useRef(0);
   const styles = useMemo(() => createStyles(theme), [theme]);
   const languageOptions = useMemo(() => getLanguageOptions(), [locale]);
   const dirty = draftLocale !== locale || draftTheme !== mode;
 
-  useEffect(() => setDraftLocale(locale), [locale]);
-  useEffect(() => setDraftTheme(mode), [mode]);
+  useEffect(() => {
+    if (saving || edited.current) return;
+    setDraftLocale(locale);
+    setDraftTheme(mode);
+  }, [locale, mode, saving]);
 
   const flags = useMemo(
     () =>
@@ -51,8 +60,15 @@ export function PreferencesScreen(): React.JSX.Element {
     [flagsQuery.data],
   );
 
+  const requestLeave = useUnsavedChanges(dirty || saving, () => {
+    edited.current = false;
+    setDraftLocale(locale);
+    setDraftTheme(mode);
+  });
+
   const save = useCallback(async () => {
     if (!dirty || saving) return;
+    const revision = editRevision.current;
     const previousLocale = locale;
     const previousTheme = mode;
     setSaving(true);
@@ -62,11 +78,10 @@ export function PreferencesScreen(): React.JSX.Element {
         setLocale(draftLocale);
         await updateProfile.mutateAsync({ locale: draftLocale });
       }
+      if (revision === editRevision.current) edited.current = false;
       showToast(COPY.preferencesSaved);
     } catch (error) {
       setLocale(previousLocale);
-      setDraftLocale(previousLocale);
-      setDraftTheme(previousTheme);
       let surfacedError = error;
       if (draftTheme !== previousTheme) {
         try {
@@ -82,19 +97,34 @@ export function PreferencesScreen(): React.JSX.Element {
   }, [dirty, draftLocale, draftTheme, locale, mode, saving, setMode, updateProfile]);
 
   return (
-    <AccountPageScaffold title={COPY.preferencesTitle} testID="screen.account.preferences">
+    <AccountPageScaffold
+      title={COPY.preferencesTitle}
+      testID="screen.account.preferences"
+      onHome={() => requestLeave(() => router.replace('/homepage/home'))}
+    >
       <Text variant="caption" style={styles.note}>
         {COPY.preferencesScopeNote}
       </Text>
       <View style={styles.section}>
-        <ThemeToggleCard value={draftTheme} onChange={setDraftTheme} />
+        <ThemeToggleCard
+          value={draftTheme}
+          onChange={(next) => {
+            edited.current = true;
+            editRevision.current++;
+            setDraftTheme(next);
+          }}
+        />
       </View>
       <View style={styles.languageSection}>
         <LanguageCard
           value={draftLocale}
           options={languageOptions}
           flags={flags}
-          onChange={setDraftLocale}
+          onChange={(next) => {
+            edited.current = true;
+            editRevision.current++;
+            setDraftLocale(next);
+          }}
         />
       </View>
       <Button

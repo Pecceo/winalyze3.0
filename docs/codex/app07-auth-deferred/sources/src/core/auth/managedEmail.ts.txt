@@ -1,0 +1,142 @@
+import * as Crypto from 'expo-crypto';
+
+import { bootstrapEnv } from '@/core/config/env';
+import { getSupabaseAuthStorageKeys } from '@/core/supabase';
+
+import { SecureAuthStorage } from './storage';
+
+export type ManagedEmailState = {
+  operationId?: string;
+  state:
+    | 'unknown'
+    | 'pending'
+    | 'ready'
+    | 'indeterminate'
+    | 'completed'
+    | 'cancelled'
+    | 'expired'
+    | 'failed';
+  pendingEmail?: string | null;
+  expiresAt?: string;
+  oldConfirmed?: boolean;
+  newConfirmed?: boolean;
+  oldDelivery?: string;
+  newDelivery?: string;
+};
+export type ManagedEmailContext = { accessToken: string; owner: string; sessionId: string };
+const states = new Set([
+  'unknown',
+  'pending',
+  'ready',
+  'indeterminate',
+  'completed',
+  'cancelled',
+  'expired',
+  'failed',
+]);
+export const managedEmailPending = (value?: ManagedEmailState | null) =>
+  !!value && ['pending', 'ready', 'indeterminate'].includes(value.state);
+
+// Claims here correlate local state only. The server independently verifies the JWT and session.
+export function managedEmailSessionId(token?: string): string | null {
+  try {
+    const part = token!.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const { session_id: id } = JSON.parse(atob(part.padEnd(Math.ceil(part.length / 4) * 4, '=')));
+    return typeof id === 'string' && /^[a-f0-9-]{36}$/.test(id) ? id : null;
+  } catch {
+    return null;
+  }
+}
+
+export function createManagedEmailClient(deps: {
+  storage: Pick<typeof SecureAuthStorage, 'getItem' | 'setItem' | 'removeItem'>;
+  prefix: string | (() => string);
+  uuid: () => string;
+  request: (context: ManagedEmailContext, body: Record<string, unknown>) => Promise<unknown>;
+}) {
+  const key = (context: ManagedEmailContext) =>
+    `${typeof deps.prefix === 'string' ? deps.prefix : deps.prefix()}.managed-email.${context.owner}.${context.sessionId}`;
+  const read = async (context: ManagedEmailContext) => {
+    const id = await deps.storage.getItem(key(context));
+    return id && /^[a-f0-9-]{36}$/.test(id) ? id : undefined;
+  };
+  const request = async (context: ManagedEmailContext, body: Record<string, unknown>) => {
+    const value = (await deps.request(context, body)) as ManagedEmailState | null;
+    if (
+      !value ||
+      !states.has(value.state) ||
+      (body.operationId && value.state !== 'unknown' && value.operationId !== body.operationId)
+    )
+      throw new Error('managed_operation_unknown');
+    return value;
+  };
+  return {
+    read,
+    start: async (
+      context: ManagedEmailContext,
+      email: string,
+      currentPassword: string,
+      locale: string,
+    ) => {
+      const operationId = deps.uuid();
+      await deps.storage.setItem(key(context), operationId);
+      if ((await deps.storage.getItem(key(context))) !== operationId)
+        throw new Error('managed_storage_unavailable');
+      return request(context, { action: 'start', operationId, email, currentPassword, locale });
+    },
+    status: async (context: ManagedEmailContext) => {
+      // Discover the latest operation owned by this exact verified session.
+      // A lost/rejected new attempt must not hide an older accepted operation.
+      const value = await request(context, { action: 'status' });
+      if (value.operationId) await deps.storage.setItem(key(context), value.operationId);
+      return value;
+    },
+    act: async (context: ManagedEmailContext, action: 'cancel' | 'complete') => {
+      const operationId = await read(context);
+      if (!operationId) throw new Error('managed_operation_unknown');
+      return request(context, { action, operationId });
+    },
+    forget: (context: ManagedEmailContext) => deps.storage.removeItem(key(context)),
+  };
+}
+
+export const managedEmailClient = createManagedEmailClient({
+  storage: SecureAuthStorage,
+  prefix: () => getSupabaseAuthStorageKeys()[0],
+  uuid: () => Crypto.randomUUID(),
+  request: async (context, body) => {
+    const env = bootstrapEnv();
+    let response: Response;
+    let result;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 25000);
+    try {
+      response = await fetch(`${env.EXPO_PUBLIC_SUPABASE_URL}/functions/v1/managed-email`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${context.accessToken}`,
+          apikey:
+            env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? '',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(body),
+        signal: controller.signal,
+      });
+      result = await response.json().catch(() => null);
+    } catch {
+      throw new Error('managed_operation_unknown');
+    } finally {
+      clearTimeout(timeout);
+    }
+    if (!response.ok) {
+      const code =
+        /^(managed_[a-z_]+|reauthentication_[a-z_]+|unauthorized|security_contract_unavailable)$/.test(
+          result?.error ?? '',
+        )
+          ? result.error
+          : 'managed_operation_unknown';
+      throw Object.assign(new Error(code), { code });
+    }
+    return result;
+  },
+});

@@ -1,0 +1,77 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+const mockData = new Map<string, string>();
+const mockSecurePurge = jest.fn(async (_keys: readonly string[]) => undefined);
+let mockStuckKey: string | null = null;
+
+jest.mock('@react-native-async-storage/async-storage', () => ({
+  __esModule: true,
+  default: {
+    removeItem: jest.fn(async (key: string) => {
+      if (key !== mockStuckKey) mockData.delete(key);
+    }),
+    getItem: jest.fn(async (key: string) => mockData.get(key) ?? null),
+  },
+}));
+jest.mock('../storage', () => ({ purgeAuthStorageKeys: (keys: string[]) => mockSecurePurge(keys) }));
+
+import {
+  LEGACY_FAVORITES_KEY,
+  LEGACY_RECENTS_KEY,
+  personalDataKey,
+  purgeAccountPersonalData,
+  setPersonalDataOwner,
+  writePersonalData,
+} from '../personalData';
+
+beforeEach(() => {
+  mockData.clear();
+  mockStuckKey = null;
+  jest.mocked(AsyncStorage.removeItem).mockImplementation(async (key: string) => {
+    if (key !== mockStuckKey) mockData.delete(key);
+  });
+  jest.mocked(AsyncStorage.getItem).mockImplementation(async (key: string) => mockData.get(key) ?? null);
+  mockSecurePurge.mockReset().mockResolvedValue(undefined);
+  setPersonalDataOwner(null);
+});
+
+test('purges the deleted account and legacy data without erasing another account', async () => {
+  for (const key of [personalDataKey('favorites', 'a'), personalDataKey('recents', 'a'), LEGACY_FAVORITES_KEY, LEGACY_RECENTS_KEY, personalDataKey('favorites', 'b')]) mockData.set(key, 'fixture');
+  await purgeAccountPersonalData('a');
+  expect([...mockData.keys()]).toEqual([personalDataKey('favorites', 'b')]);
+  expect(mockSecurePurge).toHaveBeenCalledWith(['biometric:a:enabled', 'biometric:a:prompted', 'biometric:enabled', 'biometric:prompted']);
+});
+
+test('reports incomplete deletion and permits retry', async () => {
+  const key = personalDataKey('favorites', 'a');
+  mockData.set(key, 'fixture');
+  mockStuckKey = key;
+  await expect(purgeAccountPersonalData('a')).rejects.toThrow('account_personal_data_cleanup_failed');
+  expect(mockSecurePurge).not.toHaveBeenCalled();
+  mockStuckKey = null;
+  await expect(purgeAccountPersonalData('a')).resolves.toBeUndefined();
+  expect(mockData.has(key)).toBe(false);
+});
+
+test('propagates SecureStore cleanup failure and retries safely', async () => {
+  mockSecurePurge.mockRejectedValueOnce(new Error('secure storage unavailable'));
+  await expect(purgeAccountPersonalData('a')).rejects.toThrow('secure storage unavailable');
+  await expect(purgeAccountPersonalData('a')).resolves.toBeUndefined();
+  expect(mockSecurePurge).toHaveBeenCalledTimes(2);
+});
+
+test('waits for an in-flight write before cleanup and discards queued writes', async () => {
+  setPersonalDataOwner('a');
+  let release!: () => void;
+  const barrier = new Promise<void>((resolve) => { release = resolve; });
+  let started!: () => void;
+  const ready = new Promise<void>((resolve) => { started = resolve; });
+  const key = personalDataKey('recents', 'a');
+  const first = writePersonalData('a', async () => { started(); await barrier; mockData.set(key, 'old'); });
+  await ready;
+  const queued = writePersonalData('a', async () => { mockData.set(key, 'queued'); });
+  const purge = purgeAccountPersonalData('a');
+  release();
+  await Promise.all([first, queued, purge]);
+  expect(mockData.has(key)).toBe(false);
+});

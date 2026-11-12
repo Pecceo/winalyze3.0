@@ -2,15 +2,25 @@
 // Descrizione: Lista menu azioni account.
 
 import * as Haptics from 'expo-haptics';
-import { ChevronRight, KeyRound, Mail, Trash2, User as UserIcon } from 'lucide-react-native';
+import {
+  LogOut,
+  SlidersHorizontal,
+  ChevronRight,
+  KeyRound,
+  Mail,
+  Trash2,
+  User as UserIcon,
+} from 'lucide-react-native';
 import React, { useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import type { TextStyle, ViewStyle } from 'react-native';
 import { Surface } from 'react-native-paper';
 
-import { Text, useAppTheme } from '@/core/theme';
+import { Text } from '@/core/theme';
+import { useAccountTheme as useAppTheme } from '@/modules/homepage/account/components/accountTheme';
 
 import { COPY } from '../constants';
+import { SECURITY_COPY } from '../constants/hardeningCopy';
 import type { AccountMenuItem } from '../types';
 import { withAlpha } from '../utils/color';
 
@@ -20,13 +30,20 @@ const ACCOUNT_MENU_TEST_IDS: Partial<Record<AccountMenuItem['id'], string>> = {
   'delete-account': 'account.menu.delete-account',
 };
 
-export function AccountMenu({ items }: { items: AccountMenuItem[] }): React.JSX.Element {
+export function AccountMenu({
+  items,
+  leading,
+}: {
+  items: AccountMenuItem[];
+  leading?: React.ReactNode;
+}): React.JSX.Element {
   const theme = useAppTheme();
   const iconSize = Math.round(theme.fontSizes.md);
 
   const styles = useMemo(() => {
     const next: {
       container: ViewStyle;
+      dangerContainer: ViewStyle;
       divider: ViewStyle;
       iconChip: ViewStyle;
       infoCol: ViewStyle;
@@ -37,11 +54,17 @@ export function AccountMenu({ items }: { items: AccountMenuItem[] }): React.JSX.
       subtitle: TextStyle;
       title: TextStyle;
     } = {
+      dangerContainer: {
+        borderColor: withAlpha(theme.colors.danger, 0.4),
+        backgroundColor: withAlpha(theme.colors.danger, 0.08),
+      },
       container: {
+        borderWidth: 1,
+        borderColor: theme.colors.border,
         backgroundColor: theme.colors.surface,
         borderRadius: theme.radius.lg,
         marginHorizontal: theme.spacing.xl,
-        marginTop: theme.spacing.xl,
+        marginTop: theme.spacing.sm,
       },
       dangerTitle: { color: theme.colors.danger },
       divider: { backgroundColor: theme.colors.border, height: StyleSheet.hairlineWidth },
@@ -67,7 +90,7 @@ export function AccountMenu({ items }: { items: AccountMenuItem[] }): React.JSX.
         flexDirection: 'row',
         justifyContent: 'space-between',
         paddingHorizontal: theme.spacing.xl,
-        paddingVertical: theme.spacing.lg,
+        paddingVertical: theme.spacing.md,
       },
       subtitle: { color: theme.colors.textMuted, marginTop: theme.spacing.xs },
       title: { color: theme.colors.textPrimary },
@@ -77,8 +100,16 @@ export function AccountMenu({ items }: { items: AccountMenuItem[] }): React.JSX.
   }, [theme]);
 
   return (
-    <Surface style={styles.container} elevation={1}>
+    <Surface
+      style={[
+        styles.container,
+        items.length === 1 && items[0].id === 'delete-account' ? styles.dangerContainer : null,
+      ]}
+      elevation={1}
+    >
       <View style={styles.inner}>
+        {leading}
+        {leading ? <View style={styles.divider} /> : null}
         {items.map((it, idx) => {
           const isDeleteAccount = it.id === 'delete-account';
 
@@ -116,11 +147,10 @@ export function AccountMenu({ items }: { items: AccountMenuItem[] }): React.JSX.
                     <Text
                       variant="label"
                       style={[styles.title, isDeleteAccount ? styles.dangerTitle : null]}
-                      numberOfLines={1}
                     >
                       {it.title}
                     </Text>
-                    <Text variant="caption" style={styles.subtitle} numberOfLines={1}>
+                    <Text variant="caption" style={styles.subtitle}>
                       {it.subtitle}
                     </Text>
                   </View>
@@ -157,7 +187,7 @@ export function useAccountMenuItems(params: {
     {
       id: 'delete-account',
       title: COPY.menuDeleteAccountTitle,
-      subtitle: COPY.menuDeleteAccountSubtitle,
+      subtitle: SECURITY_COPY.deleteShort,
       onPress: params.onDelete,
     },
   ];
@@ -176,12 +206,16 @@ function RowIcon({
   style?: ViewStyle;
 }) {
   switch (id) {
+    case 'app-settings':
+      return <SlidersHorizontal size={size} color={color} style={style} />;
     case 'profile':
       return <UserIcon size={size} color={color} style={style} />;
     case 'change-password':
       return <KeyRound size={size} color={color} style={style} />;
     case 'change-email':
       return <Mail size={size} color={color} style={style} />;
+    case 'logout-all':
+      return <LogOut size={size} color={color} style={style} />;
     case 'delete-account':
       return <Trash2 size={size} color={color} style={style} />;
     default:

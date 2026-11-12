@@ -15,7 +15,8 @@ export type AccountMenuItem = {
     | 'notifications'
     | 'theme'
     | 'support'
-    | 'app-settings';
+    | 'app-settings'
+    | 'logout-all';
   title: string;
   subtitle?: string;
   onPress: () => void;

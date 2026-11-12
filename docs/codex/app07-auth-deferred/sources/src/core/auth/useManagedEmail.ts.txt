@@ -1,0 +1,93 @@
+import type { Session } from '@supabase/supabase-js';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AppState } from 'react-native';
+
+import {
+  managedEmailClient,
+  managedEmailSessionId,
+  type ManagedEmailContext,
+  type ManagedEmailState,
+} from './managedEmail';
+
+export function useManagedEmail(
+  session: Session | null,
+  enabled: boolean,
+  refreshUser: () => Promise<unknown>,
+) {
+  const sid = managedEmailSessionId(session?.access_token);
+  const context =
+    session && sid && enabled
+      ? { accessToken: session.access_token, owner: session.user.id, sessionId: sid }
+      : null;
+  const current = useRef(context);
+  current.current = context;
+  const [record, setRecord] = useState<{
+    owner: string;
+    sid: string;
+    value: ManagedEmailState;
+  } | null>(null);
+  const sequence = useRef(0);
+  const busy = useRef(false);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+  const run = useCallback(
+    async (task: (ctx: ManagedEmailContext) => Promise<ManagedEmailState>) => {
+      const ctx = current.current;
+      if (!ctx) throw new Error('managed_session_changed');
+      if (busy.current) throw new Error('managed_request_in_progress');
+      busy.current = true;
+      const request = ++sequence.current;
+      try {
+        const value = await task(ctx);
+        if (
+          !mounted.current ||
+          request !== sequence.current ||
+          ctx.owner !== current.current?.owner ||
+          ctx.sessionId !== current.current?.sessionId
+        )
+          throw new Error('managed_session_changed');
+        setRecord({ owner: ctx.owner, sid: ctx.sessionId, value });
+        if (value.state === 'completed') await refreshUser();
+        return value;
+      } finally {
+        busy.current = false;
+      }
+    },
+    [refreshUser],
+  );
+  const refresh = useCallback(() => run((ctx) => managedEmailClient.status(ctx)), [run]);
+  useEffect(() => {
+    let cancelled = false;
+    const restore = async () => {
+      const ctx = current.current;
+      if (!ctx) return;
+      if (
+        (await managedEmailClient.read(ctx)) &&
+        !cancelled &&
+        ctx.owner === current.current?.owner &&
+        ctx.sessionId === current.current?.sessionId
+      )
+        await refresh();
+    };
+    void restore().catch(() => undefined);
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') void restore().catch(() => undefined);
+    });
+    return () => {
+      cancelled = true;
+      subscription.remove();
+    };
+  }, [context?.owner, sid, enabled, refresh]);
+  return {
+    state: record?.owner === context?.owner && record?.sid === sid ? (record?.value ?? null) : null,
+    refresh,
+    start: (email: string, password: string, locale: string) =>
+      run((ctx) => managedEmailClient.start(ctx, email, password, locale)),
+    act: (action: 'cancel' | 'complete') => run((ctx) => managedEmailClient.act(ctx, action)),
+  };
+}

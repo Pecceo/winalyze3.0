@@ -76,6 +76,11 @@
     "successTitle": "Email confermata",
     "successSubtitle": "Ora puoi accedere alla tua area.",
     "invalidLink": "Link non valido o scaduto",
+    "pending": "Apri anche il link inviato all’altro indirizzo. Il cambio email richiede entrambe le conferme.",
+    "signInRequired": "Non è disponibile la verifica locale di questo link. Accedi con la tua password e l’indirizzo attuale dell’account; se hai completato entrambe le conferme, usa il nuovo indirizzo.",
+    "unavailable": "Non è stato possibile verificare lo stato dell’account. Nessun esito del cambio email è confermato. Torna all’app e controlla la connessione.",
+    "emailUpdatedTitle": "Email aggiornata sul server",
+    "emailUpdatedSubtitle": "Il nuovo indirizzo dell’account è stato verificato con la tua sessione autenticata.",
     "cta": "Continua"
   },
   "reset": {

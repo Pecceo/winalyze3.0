@@ -1,0 +1,88 @@
+import { createManagedEmailClient, managedEmailSessionId } from '../managedEmail';
+
+describe('managed email durable client', () => {
+  const context = { owner: 'owner', sessionId: 'session', accessToken: 'not-persisted' };
+  const id = '00000001-0000-0000-0000-000000000001';
+  let values: Map<string, string>;
+  let request: jest.Mock;
+  const storage = {
+    getItem: async (key: string) => values.get(key) ?? null,
+    setItem: async (key: string, value: string) => {
+      values.set(key, value);
+    },
+    removeItem: async (key: string) => {
+      values.delete(key);
+    },
+  };
+  const client = () =>
+    createManagedEmailClient({ storage, prefix: 'project', uuid: () => id, request });
+  beforeEach(() => {
+    values = new Map();
+    request = jest.fn().mockResolvedValue({ operationId: id, state: 'pending' });
+  });
+  it('correlates rotating access tokens to the same session without trusting them as authentication', () => {
+    const first = `header.${btoa(JSON.stringify({ session_id: id, exp: 1 }))}.signature`;
+    const refreshed = `header.${btoa(JSON.stringify({ session_id: id, exp: 2 }))}.new-signature`;
+    expect(managedEmailSessionId(first)).toBe(id);
+    expect(managedEmailSessionId(refreshed)).toBe(id);
+    expect(managedEmailSessionId('malformed')).toBeNull();
+  });
+  it('persists only the operation identifier before sending and restores it after restart', async () => {
+    request.mockImplementation(async () => {
+      expect([...values.values()]).toEqual([id]);
+      return { operationId: id, state: 'pending' };
+    });
+    await client().start(context, 'target@example.invalid', 'private-password', 'it');
+    await client().status(context);
+    expect(request.mock.calls[1][1]).toEqual({ action: 'status' });
+    expect(JSON.stringify([...values])).not.toMatch(
+      /private-password|not-persisted|target@example/,
+    );
+  });
+  it('preserves correlation on a lost response and never repeats start automatically', async () => {
+    request.mockRejectedValueOnce(new Error('managed_operation_unknown'));
+    await expect(
+      client().start(context, 'target@example.invalid', 'password', 'it'),
+    ).rejects.toThrow();
+    await client().status(context);
+    expect(request.mock.calls.map((call) => call[1].action)).toEqual(['start', 'status']);
+  });
+  it('isolates projects, users and sessions', async () => {
+    await client().start(context, 'target@example.invalid', 'password', 'it');
+    expect(await client().read({ ...context, owner: 'other' })).toBeUndefined();
+    expect(await client().read({ ...context, sessionId: 'other' })).toBeUndefined();
+    expect(
+      await createManagedEmailClient({ storage, prefix: 'other', uuid: () => id, request }).read(
+        context,
+      ),
+    ).toBeUndefined();
+  });
+  it('does not send if persistent correlation is unavailable', async () => {
+    const unavailable = createManagedEmailClient({
+      storage: { ...storage, setItem: async () => undefined },
+      prefix: 'project',
+      uuid: () => id,
+      request,
+    });
+    await expect(
+      unavailable.start(context, 'target@example.invalid', 'password', 'it'),
+    ).rejects.toThrow('managed_storage_unavailable');
+    expect(request).not.toHaveBeenCalled();
+  });
+  it('rejects an outcome for another operation', async () => {
+    request.mockResolvedValueOnce({ operationId: 'another', state: 'completed' });
+    await expect(
+      client().start(context, 'target@example.invalid', 'password', 'it'),
+    ).rejects.toThrow('managed_operation_unknown');
+  });
+  it('recovers the accepted operation after a newer request failed before initiation', async () => {
+    request.mockRejectedValueOnce(new Error('reauthentication_failed'));
+    await expect(
+      client().start(context, 'target@example.invalid', 'wrong', 'it'),
+    ).rejects.toThrow();
+    const accepted = '00000002-0000-0000-0000-000000000002';
+    request.mockResolvedValue({ operationId: accepted, state: 'pending' });
+    expect((await client().status(context)).operationId).toBe(accepted);
+    expect(await client().read(context)).toBe(accepted);
+  });
+});

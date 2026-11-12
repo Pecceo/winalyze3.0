@@ -1,6 +1,8 @@
 import { ZodError } from 'zod';
 
 import { COPY } from '../constants';
+import { SECURITY_COPY } from '../constants/hardeningCopy';
+import { ha } from '../i18n/register';
 
 type ErrorLike = {
   code?: string;
@@ -48,6 +50,23 @@ export function mapErrorToUserMessage(raw?: unknown): string {
   const { code, message, name } = getErrorMessageParts(raw);
   if (!message && !code && !name) return COPY.errorSubtitle;
   const m = [code, message, name].filter(Boolean).join(' ');
+  if (m.includes('managed_same_email')) return COPY.errorEmailUnchanged;
+  if (m.includes('managed_invalid_email')) return COPY.errorInvalidEmail;
+  if (m.includes('managed_email_unavailable')) return ha('managedEmail.unavailable');
+  if (m.includes('managed_rate_limited')) return COPY.errorRateLimit;
+  if (m.includes('managed_session_changed')) return COPY.errorSession;
+  if (m.includes('managed_')) return ha('managedEmail.unknown');
+  if (m.includes('password_change_unknown')) return SECURITY_COPY.passwordChangeUnknown;
+  if (m.includes('email_change_unknown')) return SECURITY_COPY.emailChangeUnknown;
+  if (m.includes('reauthentication_cleanup_failed')) return SECURITY_COPY.reauthCleanupFailed;
+  if (m.includes('reauthentication_rate_limited')) return COPY.errorRateLimit;
+  if (m.includes('reauthentication_required')) return SECURITY_COPY.reauthRequired;
+  if (m.includes('reauthentication_identity_mismatch')) return SECURITY_COPY.reauthIdentityMismatch;
+  if (m.includes('reauthentication_failed')) return SECURITY_COPY.reauthFailed;
+  if (m.includes('reauthentication_')) return SECURITY_COPY.reauthUnavailable;
+  if (m.includes('security_contract_unavailable')) return SECURITY_COPY.securityUnavailable;
+  if (m.includes('deletion_pending')) return SECURITY_COPY.deletionPending;
+  if (m.includes('deletion_state_unknown')) return SECURITY_COPY.deletionUnknown;
   if (code === 'delete_account_invalid_response') return COPY.deleteAccountInvalidResponseError;
   if (code === 'delete_account_local_cleanup_failed') return COPY.deleteAccountCleanupError;
   if (code === 'profile_update_zero_rows') return COPY.errorProfileNotUpdated;

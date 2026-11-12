@@ -1,0 +1,146 @@
+import {
+  beginDeletionReceipt,
+  acknowledgeDeletionReceipt,
+  recordDeletionCompletion,
+  readDeletionReceipt,
+  archiveDeletionReceipt,
+  readDeletionHistory,
+  requireDeletionContract,
+  reconcileDeletion,
+} from '../deletionReceipt';
+import { SecureAuthStorage, purgeAuthStorageKeys } from '../storage';
+jest.mock('expo-crypto', () => ({
+  getRandomBytesAsync: jest.fn(async () => new Uint8Array(32).fill(7)),
+}));
+jest.mock('../storage', () => ({
+  SecureAuthStorage: { getItem: jest.fn(), setItem: jest.fn() },
+  purgeAuthStorageKeys: jest.fn(),
+}));
+jest.mock('@/core/config/env', () => ({
+  bootstrapEnv: () => ({
+    EXPO_PUBLIC_SUPABASE_URL: 'https://example.invalid',
+    EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'public',
+  }),
+}));
+const request = jest.fn();
+describe('deletion receipts', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    global.fetch = request;
+    request.mockReset();
+  });
+  it('does not send a destructive request to a legacy function', async () => {
+    request.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        contract: 'app07-delete-v2',
+        freshIdentity: true,
+        initiationEnabled: true,
+      }),
+    });
+    await expect(requireDeletionContract()).rejects.toMatchObject({
+      code: 'security_contract_unavailable',
+    });
+    expect(request).toHaveBeenCalledTimes(1);
+    expect(request.mock.calls[0][1]).not.toHaveProperty('method', 'POST');
+  });
+  it.each([undefined, false])(
+    'blocks before saving a receipt when initiation is not explicitly enabled: %s',
+    async (initiationEnabled) => {
+      request.mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ contract: 'app07-delete-v3', freshIdentity: true, initiationEnabled }),
+      });
+      await expect(requireDeletionContract()).rejects.toMatchObject({
+        code: 'security_contract_unavailable',
+      });
+      expect(SecureAuthStorage.setItem).not.toHaveBeenCalled();
+    },
+  );
+  it('accepts only an explicitly enabled safe backend contract', async () => {
+    request.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        contract: 'app07-delete-v3',
+        freshIdentity: true,
+        initiationEnabled: true,
+      }),
+    });
+    await expect(requireDeletionContract()).resolves.toBeUndefined();
+  });
+  it('requires a recoverable receipt to be durably saved before deletion', async () => {
+    jest.mocked(SecureAuthStorage.getItem).mockResolvedValue(null);
+    await expect(beginDeletionReceipt('u1')).rejects.toThrow('deletion_receipt_not_persisted');
+  });
+  it('cannot treat a receipt for another identity as completion', async () => {
+    request.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ state: 'completed', deletedUserId: 'u2' }),
+    });
+    await expect(
+      reconcileDeletion({ userId: 'u1', token: 'a'.repeat(64), startedAt: 0 }),
+    ).rejects.toThrow('delete_account_invalid_response');
+  });
+});
+
+it('reuses the durable capability after module restart and performs only a status request', async () => {
+  const receipt = { userId: 'u1', token: 'a'.repeat(64), startedAt: Date.now() - 1000 };
+  jest.mocked(SecureAuthStorage.getItem).mockResolvedValue(JSON.stringify(receipt));
+  // Reconstruct from persistent storage rather than in-memory request state.
+  expect(await readDeletionReceipt()).toEqual(receipt);
+  expect(await beginDeletionReceipt('u1')).toEqual(receipt);
+  request.mockResolvedValueOnce({
+    ok: true,
+    json: async () => ({ state: 'completed', deletedUserId: 'u1' }),
+  });
+  await expect(reconcileDeletion(receipt)).resolves.toMatchObject({ state: 'completed' });
+  expect(JSON.parse(request.mock.calls[0][1].body)).toEqual({
+    action: 'status',
+    receiptToken: receipt.token,
+  });
+  expect(request.mock.calls[0][1].headers).not.toHaveProperty('Authorization');
+});
+
+it('preserves an expired capability in history, releasing the active slot for another account', async () => {
+  const memory = new Map<string, string>();
+  const expired = { userId: 'u1', token: 'a'.repeat(64), startedAt: Date.now() - 86400001 };
+  memory.set('account:pending-deletion:v1', JSON.stringify(expired));
+  jest.mocked(SecureAuthStorage.getItem).mockImplementation(async (key) => memory.get(key) ?? null);
+  jest.mocked(SecureAuthStorage.setItem).mockImplementation(async (key, value) => {
+    memory.set(key, value);
+  });
+  const { purgeAuthStorageKeys } = jest.requireMock('../storage');
+  purgeAuthStorageKeys.mockImplementation(async (keys: string[]) => {
+    keys.forEach((key) => memory.delete(key));
+  });
+  await expect(beginDeletionReceipt('u2')).rejects.toThrow('deletion_state_unknown');
+  await archiveDeletionReceipt(expired);
+  expect(await readDeletionHistory()).toEqual([expired]);
+  await expect(beginDeletionReceipt('u2')).resolves.toMatchObject({ userId: 'u2' });
+});
+
+it('retains a durable result until acknowledgment and removes only that capability', async () => {
+  const memory = new Map<string, string>();
+  jest.mocked(purgeAuthStorageKeys).mockImplementation(async (keys) => {
+    keys.forEach((key) => memory.delete(key));
+  });
+  const active = { userId: 'u2', token: 'b'.repeat(64), startedAt: Date.now() };
+  const archived = { userId: 'u1', token: 'a'.repeat(64), startedAt: Date.now() };
+  memory.set('account:pending-deletion:v1', JSON.stringify(active));
+  memory.set('account:deletion-history:v1', JSON.stringify([archived]));
+  jest.mocked(SecureAuthStorage.getItem).mockImplementation(async (key) => memory.get(key) ?? null);
+  jest.mocked(SecureAuthStorage.setItem).mockImplementation(async (key, value) => {
+    memory.set(key, value);
+  });
+  await recordDeletionCompletion(archived, 'confirmed');
+  await expect(acknowledgeDeletionReceipt(archived)).rejects.toThrow('deletion_receipt_changed');
+  await recordDeletionCompletion(archived, 'cleaned');
+  await expect(readDeletionHistory()).resolves.toEqual([{ ...archived, completion: 'cleaned' }]);
+  await acknowledgeDeletionReceipt(archived);
+  expect(await readDeletionHistory()).toEqual([]);
+  expect(await readDeletionReceipt()).toEqual(active);
+  await recordDeletionCompletion(active, 'cleaned');
+  await expect(beginDeletionReceipt('u2')).rejects.toThrow('deletion_state_unknown');
+  await acknowledgeDeletionReceipt(active);
+  expect(await readDeletionReceipt()).toBeNull();
+});

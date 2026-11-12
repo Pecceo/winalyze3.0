@@ -60,7 +60,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     >
       <NavigationThemeProvider value={navigationTheme}>
         <View style={containerStyle}>
-          {isHomepage ? <AppBackground>{children}</AppBackground> : children}
+          {isHomepage ? (
+            <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+              <AppBackground>{null}</AppBackground>
+            </View>
+          ) : null}
+          {children}
         </View>
         <StatusBar style={resolvedMode === 'dark' ? 'light' : 'dark'} />
       </NavigationThemeProvider>

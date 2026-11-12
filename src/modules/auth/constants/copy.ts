@@ -70,10 +70,7 @@ export const COPY = createLiveCopy({
   ],
   forgotCta: ['forgot.cta', 'Invia link'],
   forgotInfoTitle: ['forgot.infoTitle', 'Controlla la tua casella di posta'],
-  forgotInfoBody: [
-    'forgot.infoBody',
-    "Se non vedi l'email, controlla anche la cartella spam.",
-  ],
+  forgotInfoBody: ['forgot.infoBody', "Se non vedi l'email, controlla anche la cartella spam."],
   backToLogin: ['auth.backToLogin', 'Torna al login'],
   checkEmailTitle: ['checkEmail.title', 'Email inviata'],
   checkEmailSignupSubtitle: [
@@ -103,6 +100,23 @@ export const COPY = createLiveCopy({
   confirmSuccessTitle: ['confirm.successTitle', 'Email confermata'],
   confirmSuccessSubtitle: ['confirm.successSubtitle', 'Ora puoi accedere alla tua area.'],
   confirmInvalidLink: ['confirm.invalidLink', 'Link non valido o scaduto'],
+  confirmPending: [
+    'confirm.pending',
+    'Apri anche il link inviato all’altro indirizzo. Il cambio email richiede entrambe le conferme.',
+  ],
+  confirmSignInRequired: [
+    'confirm.signInRequired',
+    'Non è disponibile la verifica locale di questo link. Accedi con la tua password e l’indirizzo attuale dell’account; se hai completato entrambe le conferme, usa il nuovo indirizzo.',
+  ],
+  confirmUnavailable: [
+    'confirm.unavailable',
+    'Non è stato possibile verificare lo stato dell’account. Nessun esito del cambio email è confermato. Torna all’app e controlla la connessione.',
+  ],
+  confirmEmailUpdatedTitle: ['confirm.emailUpdatedTitle', 'Email aggiornata sul server'],
+  confirmEmailUpdatedSubtitle: [
+    'confirm.emailUpdatedSubtitle',
+    'Il nuovo indirizzo dell’account è stato verificato con la tua sessione autenticata.',
+  ],
   confirmCta: ['confirm.cta', 'Continua'],
   resetTitle: ['reset.title', 'Nuova password'],
   resetSubtitle: ['reset.subtitle', 'Imposta una password sicura'],

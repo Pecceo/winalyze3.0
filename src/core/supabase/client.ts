@@ -1,7 +1,8 @@
 import '@/core/crypto/installCryptoPolyfill';
 
-import { createClient, processLock, type SupabaseClient } from '@supabase/supabase-js';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
+import { authProcessLock } from '@/core/auth/sessionLock';
 import { SecureAuthStorage } from '@/core/auth/storage';
 import { bootstrapEnv, EnvBootstrapError } from '@/core/config/env';
 
@@ -51,7 +52,7 @@ function createSupabaseClient(): SupabaseClientInstance {
       persistSession: true,
       detectSessionInUrl: false,
       flowType: 'pkce',
-      lock: processLock,
+      lock: authProcessLock,
     },
     db: {
       schema: 'public',

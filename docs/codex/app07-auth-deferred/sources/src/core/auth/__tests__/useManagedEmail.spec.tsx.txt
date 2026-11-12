@@ -1,0 +1,99 @@
+import type { Session } from '@supabase/supabase-js';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
+
+import { useManagedEmail } from '../useManagedEmail';
+
+const mockRead = jest.fn();
+const mockStatus = jest.fn();
+const mockStart = jest.fn();
+jest.mock('../managedEmail', () => ({
+  managedEmailSessionId: (value: string) => value?.split('|')[0] || null,
+  managedEmailClient: {
+    read: (...args: unknown[]) => mockRead(...args),
+    status: (...args: unknown[]) => mockStatus(...args),
+    start: (...args: unknown[]) => mockStart(...args),
+  },
+}));
+const session = (user = 'one', token = 'session') =>
+  ({ user: { id: user }, access_token: token }) as Session;
+const deferred = <T,>() => {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((r) => {
+    resolve = r;
+  });
+  return { resolve, promise };
+};
+describe('managed email Auth synchronization', () => {
+  beforeEach(() => {
+    mockRead.mockReset().mockResolvedValue(undefined);
+    mockStatus.mockReset();
+    mockStart.mockReset();
+  });
+  it('restores persisted state after closing and reopening the app', async () => {
+    mockRead.mockResolvedValue('operation');
+    mockStatus.mockResolvedValue({ operationId: 'operation', state: 'pending' });
+    const refresh = jest.fn();
+    const first = renderHook(() => useManagedEmail(session(), true, refresh));
+    await waitFor(() => expect(first.result.current.state?.state).toBe('pending'));
+    first.unmount();
+    mockStatus.mockResolvedValue({ operationId: 'operation', state: 'completed' });
+    const reopened = renderHook(() => useManagedEmail(session(), true, refresh));
+    await waitFor(() => expect(reopened.result.current.state?.state).toBe('completed'));
+    expect(refresh).toHaveBeenCalledTimes(1);
+    expect(mockStart).not.toHaveBeenCalled();
+  });
+  it.each([null, session('other'), session('one', 'replacement')])(
+    'discards a response after logout or identity/session replacement',
+    async (replacement) => {
+      const pending = deferred<{ state: 'pending'; operationId: string }>();
+      mockStart.mockReturnValue(pending.promise);
+      const refresh = jest.fn();
+      const hook = renderHook<ReturnType<typeof useManagedEmail>, { current: Session | null }>(
+        ({ current }) => useManagedEmail(current, true, refresh),
+        {
+          initialProps: { current: session() as Session | null },
+        },
+      );
+      let task!: Promise<unknown>;
+      act(() => {
+        task = hook.result.current
+          .start('target', 'password', 'it')
+          .catch((error) => error.message);
+      });
+      hook.rerender({ current: replacement });
+      await act(async () => {
+        pending.resolve({ state: 'pending', operationId: 'operation' });
+        expect(await task).toBe('managed_session_changed');
+      });
+      expect(hook.result.current.state).toBeNull();
+      expect(refresh).not.toHaveBeenCalled();
+    },
+  );
+  it('blocks duplicate submissions and accepts a normal token refresh of the same session', async () => {
+    const pending = deferred<{ state: 'pending' }>();
+    mockStart.mockReturnValue(pending.promise);
+    const refresh = jest.fn();
+    const hook = renderHook<ReturnType<typeof useManagedEmail>, { current: Session }>(
+      ({ current }) => useManagedEmail(current, true, refresh),
+      {
+        initialProps: { current: session() },
+      },
+    );
+    let task!: Promise<unknown>;
+    act(() => {
+      task = hook.result.current.start('target', 'password', 'it');
+    });
+    await expect(hook.result.current.start('target', 'password', 'it')).rejects.toThrow(
+      'managed_request_in_progress',
+    );
+    hook.rerender({
+      current: { ...session('one', 'session|new-jwt'), refresh_token: 'normal-refresh' },
+    });
+    await act(async () => {
+      pending.resolve({ state: 'pending' });
+      await task;
+    });
+    expect(hook.result.current.state?.state).toBe('pending');
+    expect(mockStart).toHaveBeenCalledTimes(1);
+  });
+});

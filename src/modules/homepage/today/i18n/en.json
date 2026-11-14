@@ -10,14 +10,17 @@
     "nextDay": "Next day",
     "openCalendar": "Open calendar",
     "previousMonth": "Previous month",
-    "nextMonth": "Next month"
+    "nextMonth": "Next month",
+    "returnToday": "Back to today"
   },
   "empty": {
     "title": "No matches scheduled for this date",
-    "accessibility": "No matches available for this date"
+    "accessibility": "No matches available for this date",
+    "filtered": "No matches for this filter"
   },
   "error": {
-    "accessibility": "Error loading matches"
+    "accessibility": "Error loading matches",
+    "refreshFailed": "Unable to refresh"
   },
   "league": {
     "section": "League section",
@@ -26,7 +29,8 @@
   },
   "card": {
     "accessibility": "Match",
-    "hint": "Open match details"
+    "hint": "Open match details",
+    "unavailableHint": "Show why match details are unavailable"
   },
   "summary": {
     "matches": "Matches",
@@ -36,6 +40,34 @@
   },
   "status": {
     "finished": "Final",
-    "live": "Live"
+    "live": "Live",
+    "postponed": "Postponed",
+    "suspended": "Suspended",
+    "cancelled": "Cancelled",
+    "abandoned": "Abandoned",
+    "delayed": "Delayed",
+    "awarded": "Awarded",
+    "interrupted": "Interrupted",
+    "unknown": "Unverified status"
+  },
+  "filter": {
+    "all": "All",
+    "upcoming": "Upcoming",
+    "finished": "Finished",
+    "showAll": "Show all"
+  },
+  "calendar": {
+    "title": "Select a date",
+    "close": "Close calendar",
+    "subtitle": "Choose the match day",
+    "selected": "selected day"
+  },
+  "cache": {
+    "saved": "Saved data",
+    "refreshing": "Refreshing"
+  },
+  "navigation": {
+    "unavailableTitle": "Details unavailable",
+    "unavailableStatus": "The match status does not permit opening reliable details."
   }
 }

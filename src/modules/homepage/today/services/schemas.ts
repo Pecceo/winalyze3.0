@@ -16,6 +16,7 @@ export const LeagueSchema = z.object({
   name: z.string(),
   logo: z.string().nullable().optional(),
   countryFlag: z.string().nullable().optional(),
+  countryName: z.string().nullable().optional(),
 });
 
 export const MatchSchema = z.object({

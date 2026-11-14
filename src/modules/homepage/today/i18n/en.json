@@ -52,15 +52,14 @@
   },
   "filter": {
     "all": "All",
+    "live": "Live",
     "upcoming": "Upcoming",
     "finished": "Finished",
     "showAll": "Show all"
   },
   "calendar": {
     "title": "Select a date",
-    "close": "Close calendar",
-    "subtitle": "Choose the match day",
-    "selected": "selected day"
+    "close": "Close calendar"
   },
   "cache": {
     "saved": "Saved data",

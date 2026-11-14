@@ -1,9 +1,11 @@
+import { CalendarDays, Radio, Trophy } from 'lucide-react-native';
 import React, { useEffect, useMemo, useRef } from 'react';
 import { RefreshControl, ScrollView, SectionList, View } from 'react-native';
 
 import { track } from '@/core/analytics';
 import { t } from '@/core/i18n';
 import { Text as AppText } from '@/core/theme';
+import { translateCountryNameByLocale } from '@/src/shared/i18n/country';
 
 import { LeagueHeader } from '../components/LeagueHeader';
 import { MatchCard } from '../components/MatchCard';
@@ -142,16 +144,21 @@ export function TodayMatchesList({ model, header }: { model: TodayScreenModel; h
 }
 
 export function TodaySummary({ model }: { model: TodayScreenModel }) {
+  const icons = { matches: CalendarDays, live: Radio, leagues: Trophy } as const;
   return (
     <View style={model.styles.summaryRow}>
-      {model.todaySummary.map((stat) => (
-        <View key={stat.key} style={model.styles.summaryCard}>
-          <AppText style={[model.styles.summaryValue, { color: stat.color }]}>
-            {String(stat.value)}
-          </AppText>
-          <AppText style={model.styles.summaryLabel}>{stat.label}</AppText>
-        </View>
-      ))}
+      {model.todaySummary.map((stat) => {
+        const StatIcon = icons[stat.key as keyof typeof icons];
+        return (
+          <View key={stat.key} style={model.styles.summaryCard}>
+            <View style={model.styles.summaryValueRow}>
+              <StatIcon color={model.theme.colors.accent} size={15} />
+              <AppText style={[model.styles.summaryValue, { color: stat.color }]}>{String(stat.value)}</AppText>
+            </View>
+            <AppText style={model.styles.summaryLabel}>{stat.label}</AppText>
+          </View>
+        );
+      })}
     </View>
   );
 }
@@ -188,7 +195,7 @@ function TodayLeagueHeader({
           track(`${SCOPE}.ToggleLeague`, { leagueId, collapsed: !collapsed, index });
           model.toggleSection(leagueId);
         }}
-        accessibilityLabel={`${ht('league.section', 'Sezione lega')}: ${league?.name ?? ht('league.unknown', 'Campionato')}${league?.countryName ? `, ${league.countryName}` : ''}, ${matches.length} ${ht('summary.matches', 'Partite')}, ${collapsed ? t('common.collapsed', 'chiusa') : t('common.expanded', 'aperta')}`}
+        accessibilityLabel={`${ht('league.section', 'Sezione lega')}: ${league?.name ?? ht('league.unknown', 'Campionato')}${league?.countryName ? `, ${translateCountryNameByLocale(league.countryName, model.locale)}` : ''}, ${matches.length} ${ht('summary.matches', 'Partite')}, ${collapsed ? t('common.collapsed', 'chiusa') : t('common.expanded', 'aperta')}`}
         testID={`league-header-${leagueId}`}
       />
     </View>

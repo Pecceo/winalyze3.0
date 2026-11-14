@@ -52,15 +52,14 @@
   },
   "filter": {
     "all": "Tous",
+    "live": "En direct",
     "upcoming": "À venir",
     "finished": "Terminés",
     "showAll": "Tout afficher"
   },
   "calendar": {
     "title": "Choisir une date",
-    "close": "Fermer le calendrier",
-    "subtitle": "Choisissez le jour des matchs",
-    "selected": "jour sélectionné"
+    "close": "Fermer le calendrier"
   },
   "cache": {
     "saved": "Données enregistrées",

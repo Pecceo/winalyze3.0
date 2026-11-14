@@ -10,10 +10,11 @@ import type { ImageStyle, TextStyle, ViewStyle } from 'react-native';
 import { Surface, TouchableRipple } from 'react-native-paper';
 
 // Import helper/utilità
-import { t } from '@/core/i18n';
+import { t, useLocale } from '@/core/i18n';
 import { logger } from '@/core/logger/logger';
 import { Text as AppText, useAppTheme } from '@/core/theme';
 import { Image } from '@/shared/components/SafeImage';
+import { translateCountryNameByLocale } from '@/src/shared/i18n/country';
 
 // Import componenti/modulo
 import { ht } from '../i18n/register';
@@ -101,11 +102,12 @@ export function LeagueHeader({
   liveCount,
 }: LeagueHeaderProps) {
   const theme = useAppTheme();
+  const locale = useLocale();
   const blurIntensity = theme.mode === 'dark' ? 55 : 35;
   const cardRadius = theme.radius.md;
-  const titleSize = Math.round((theme.fontSizes.lg + theme.fontSizes.xl) / 2);
-  const iconSize = Math.round(theme.fontSizes.xl);
-  const logoSize = Math.round(theme.spacing['3xl']);
+  const titleSize = theme.fontSizes.sm;
+  const iconSize = theme.fontSizes.lg;
+  const logoSize = 36;
   const { countryFlagUri, leagueLogoUri, name } = resolveLeagueHeaderContent(league);
   const styles = useMemo(() => {
     const next: {
@@ -122,6 +124,7 @@ export function LeagueHeader({
       liveChip: ViewStyle;
       liveChipText: TextStyle;
       logo: ImageStyle;
+      logoSlot: ViewStyle;
       placeholder: ViewStyle;
       row: ViewStyle;
       titleRow: ViewStyle;
@@ -171,11 +174,10 @@ export function LeagueHeader({
         fontSize: theme.fontSizes.xs,
       },
       logo: {
-        borderRadius: theme.radius.sm,
-        height: logoSize,
-        marginRight: theme.spacing.sm,
-        width: logoSize,
+        height: 28,
+        width: 28,
       },
+      logoSlot: { alignItems: 'center', backgroundColor: '#FFFFFF', borderRadius: theme.radius.sm, height: logoSize, justifyContent: 'center', marginRight: theme.spacing.sm, width: logoSize },
       placeholder: { backgroundColor: withAlpha(theme.colors.textMuted, 0.18), borderRadius: theme.radius.sm },
       row: {
         alignItems: 'center',
@@ -200,7 +202,8 @@ export function LeagueHeader({
         alignItems: 'center',
         flexDirection: 'row',
         justifyContent: 'space-between',
-        padding: theme.spacing.md,
+        paddingHorizontal: theme.spacing.sm,
+        paddingVertical: theme.spacing.xs,
         width: '100%',
       },
     };
@@ -250,22 +253,24 @@ export function LeagueHeader({
         >
           <View style={styles.touchContent}>
             <View style={styles.row}>
-              {leagueLogoUri ? <Image
-                source={leagueLogoUri || undefined}
-                style={styles.logo}
-                contentFit="contain"
-                cachePolicy="memory-disk"
-                onError={() =>
-                  logger.warn('LeagueHeader.logo:error', { uri: leagueLogoUri, id: league?.id })
-                }
-              /> : <View style={[styles.logo, styles.placeholder]} />}
+              <View style={styles.logoSlot}>
+                {leagueLogoUri ? <Image
+                  source={leagueLogoUri || undefined}
+                  style={styles.logo}
+                  contentFit="contain"
+                  cachePolicy="memory-disk"
+                  onError={() =>
+                    logger.warn('LeagueHeader.logo:error', { uri: leagueLogoUri, id: league?.id })
+                  }
+                /> : <View style={[styles.logo, styles.placeholder]} />}
+              </View>
               <View style={styles.titleRow}>
                 <AppText style={styles.title} numberOfLines={1} ellipsizeMode="tail">
                   {name}
                 </AppText>
                 {countryFlagUri || league?.countryName ? <View style={styles.countryRow}>
                   {countryFlagUri ? <Image source={countryFlagUri} style={styles.countryFlag} contentFit="cover" /> : null}
-                  {league?.countryName ? <AppText style={styles.countryName} numberOfLines={1}>{league.countryName}</AppText> : null}
+                  {league?.countryName ? <AppText style={styles.countryName} numberOfLines={1}>{translateCountryNameByLocale(league.countryName, locale)}</AppText> : null}
                 </View> : null}
               </View>
             </View>

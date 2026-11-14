@@ -21,18 +21,18 @@ const SafeAreaViewWithStyle = SafeAreaView as unknown as React.ComponentType<
 >;
 
 type TodayScreenModel = ReturnType<typeof useTodayScreenModel>;
-const todayColors = { backdrop: 'rgba(0,0,0,0.68)', border: '#315466', ink: '#03221F', lightOverlay: 'rgba(255,255,255,0.9)', lightText: '#183342', muted: '#C4D2D8', selected: '#00D995', sheet: '#071C26', sheetBorder: '#167B83', white: '#F3F8F8' };
+const todayColors = { backdrop: 'rgba(0,0,0,0.68)', border: '#315466', ink: '#03221F', lightOverlay: 'rgba(255,255,255,0.9)', lightText: '#183342', muted: '#C4D2D8', selected: '#00D995', sheet: '#071C26', sheetBorder: '#167B83', transparent: 'transparent', white: '#F3F8F8' };
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const stadium = require('../../../../../assets/images/WinAlyze_APP01_Asset_Grafici_v1/sfondo_auth_stadio_v1.webp');
 const localStyles = StyleSheet.create({
   backdrop: { backgroundColor: todayColors.backdrop, flex: 1, justifyContent: 'flex-end' },
   backdropLight: { backgroundColor: todayColors.lightOverlay },
-  filter: { alignItems: 'center', borderColor: todayColors.border, borderRadius: 24, borderWidth: 1, flex: 1, justifyContent: 'center', minHeight: 44, minWidth: 100, paddingHorizontal: 6 },
-  filterSelected: { backgroundColor: todayColors.selected, borderColor: todayColors.selected },
-  filterText: { color: todayColors.muted, fontSize: 13, fontWeight: '600', textAlign: 'center' },
+  filter: { alignItems: 'center', borderColor: todayColors.selected, borderRadius: 24, borderWidth: 1, flex: 1, justifyContent: 'center', minHeight: 44, minWidth: 0, paddingHorizontal: 4 },
+  filterSelected: { backgroundColor: todayColors.transparent, borderWidth: 1.5 },
+  filterText: { color: todayColors.muted, fontSize: 12, fontWeight: '600', textAlign: 'center' },
   filterTextLight: { color: todayColors.lightText },
-  filterTextSelected: { color: todayColors.ink },
-  filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingBottom: 12, paddingHorizontal: 16 },
+  filterTextSelected: { color: todayColors.selected },
+  filters: { flexDirection: 'row', flexWrap: 'nowrap', gap: 6, paddingBottom: 12, paddingHorizontal: 16 },
   handle: { alignSelf: 'center', backgroundColor: todayColors.border, borderRadius: 4, height: 4, marginBottom: 14, width: 44 },
   list: { flex: 1 },
   resultCount: { color: todayColors.muted, fontSize: 12, paddingBottom: 8, paddingHorizontal: 20 },
@@ -42,7 +42,6 @@ const localStyles = StyleSheet.create({
   sheetCloseText: { color: todayColors.white, fontSize: 28 },
   sheetHeader: { alignItems: 'center', flexDirection: 'row', marginBottom: 8 },
   sheetLight: { backgroundColor: todayColors.white },
-  sheetSubtitle: { color: todayColors.muted, fontSize: 13, marginBottom: 8 },
   sheetTitle: { color: todayColors.white, flex: 1, fontSize: 20, fontWeight: '700', minWidth: 0 },
   sheetTitleLight: { color: todayColors.lightText },
   summary: { paddingHorizontal: 16 },
@@ -133,7 +132,6 @@ export function TodayScreenContent({ model }: { model: TodayScreenModel }) {
               <Text accessibilityRole="header" style={[localStyles.sheetTitle, theme.mode === 'light' && localStyles.sheetTitleLight]}>{ht('calendar.title', 'Seleziona una data')}</Text>
               <TouchableRipple accessibilityRole="button" accessibilityLabel={ht('calendar.close', 'Chiudi calendario')} onPress={toggleCalendar} style={localStyles.sheetClose} testID="today-calendar-close"><Text style={[localStyles.sheetCloseText, theme.mode === 'light' && localStyles.sheetTitleLight]}>×</Text></TouchableRipple>
             </View>
-            <Text style={[localStyles.sheetSubtitle, theme.mode === 'light' && localStyles.filterTextLight]}>{ht('calendar.subtitle', 'Scegli il giorno delle partite')}</Text>
             <View style={styles.calendarMonthHeader}>
               <TouchableRipple
                 accessibilityLabel={ht('date.previousMonth', 'Mese precedente')}
@@ -191,7 +189,6 @@ export function TodayScreenContent({ model }: { model: TodayScreenModel }) {
                 );
               })}
             </View>
-            <Text style={[localStyles.sheetSubtitle, theme.mode === 'light' && localStyles.filterTextLight]}>{`${dateSubheading} · ${ht('calendar.selected', 'giorno selezionato')}`}</Text>
           </View></View></Modal>
         ) : null}
         {!isToday ? <TouchableRipple onPress={returnToToday} style={localStyles.returnToday} accessibilityRole="button" testID="today-return-today"><Text style={[localStyles.filterText, theme.mode === 'light' && localStyles.filterTextLight]}>{ht('date.returnToday', 'Torna a oggi')}</Text></TouchableRipple> : null}
@@ -200,6 +197,7 @@ export function TodayScreenContent({ model }: { model: TodayScreenModel }) {
       <View style={localStyles.filters}>
         {([
           ['all', ht('filter.all', 'Tutte')],
+          ['live', ht('filter.live', 'Live')],
           ['upcoming', ht('filter.upcoming', 'Da giocare')],
           ['finished', ht('filter.finished', 'Concluse')],
         ] as const).map(([filter, label]) => (

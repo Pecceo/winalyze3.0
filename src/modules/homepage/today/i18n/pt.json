@@ -52,15 +52,14 @@
   },
   "filter": {
     "all": "Todos",
+    "live": "Ao vivo",
     "upcoming": "Por jogar",
     "finished": "Finalizados",
     "showAll": "Mostrar todos"
   },
   "calendar": {
     "title": "Selecionar uma data",
-    "close": "Fechar calendário",
-    "subtitle": "Escolha o dia dos jogos",
-    "selected": "dia selecionado"
+    "close": "Fechar calendário"
   },
   "cache": {
     "saved": "Dados guardados",

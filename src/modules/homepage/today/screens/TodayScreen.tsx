@@ -6,7 +6,7 @@
 import { QueryClientContext } from '@tanstack/react-query';
 import { useFocusEffect, useRouter } from 'expo-router';
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, AppState } from 'react-native';
+import { Alert, AppState, StyleSheet } from 'react-native';
 import type { TextStyle, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -232,11 +232,12 @@ export function useTodayScreenModel() {
       summaryCard: ViewStyle;
       summaryLabel: TextStyle;
       summaryRow: ViewStyle;
+      summaryValueRow: ViewStyle;
       summaryValue: TextStyle;
     } = {
       calendarButton: {
         alignItems: 'center',
-        borderColor: theme.colors.borderStrong,
+        borderColor: theme.colors.accent,
         borderRadius: theme.radius.md,
         borderWidth: 1,
         height: Math.round(theme.spacing['4xl']),
@@ -255,7 +256,8 @@ export function useTodayScreenModel() {
         width: '14.285%',
       },
       calendarDayActive: {
-        backgroundColor: theme.colors.accent,
+        borderColor: theme.colors.accent,
+        borderWidth: 1.5,
       },
       calendarDayDisabled: {
         opacity: 0,
@@ -266,7 +268,7 @@ export function useTodayScreenModel() {
         fontSize: theme.fontSizes.sm,
       },
       calendarDayTextActive: {
-        color: theme.colors.accentContrast,
+        color: theme.colors.accent,
         fontFamily: theme.fonts.bold,
       },
       calendarGrid: {
@@ -276,6 +278,9 @@ export function useTodayScreenModel() {
       },
       calendarMonthButton: {
         alignItems: 'center',
+        borderColor: theme.colors.accent,
+        borderRadius: theme.radius.md,
+        borderWidth: 1,
         height: Math.round(theme.spacing.xxxl),
         justifyContent: 'center',
         width: Math.round(theme.spacing.xxxl),
@@ -345,7 +350,7 @@ export function useTodayScreenModel() {
       },
       navButton: {
         alignItems: 'center',
-        borderColor: theme.colors.borderStrong,
+        borderColor: theme.colors.accent,
         borderRadius: theme.radius.md,
         borderWidth: 1,
         height: Math.round(theme.spacing['4xl']),
@@ -368,10 +373,13 @@ export function useTodayScreenModel() {
       summaryCard: {
         alignItems: 'center',
         backgroundColor: theme.colors.surfaceElevated,
+        borderColor: theme.colors.glassBorder,
         borderRadius: theme.radius.md,
+        borderWidth: StyleSheet.hairlineWidth,
         flex: 1,
-        minWidth: 105,
-        paddingVertical: theme.spacing.md,
+        minWidth: 0,
+        paddingHorizontal: theme.spacing.xs,
+        paddingVertical: theme.spacing.sm,
       },
       summaryLabel: {
         color: theme.colors.textMuted,
@@ -383,10 +391,11 @@ export function useTodayScreenModel() {
       },
       summaryRow: {
         flexDirection: 'row',
-        flexWrap: 'wrap',
-        gap: theme.spacing.sm,
+        flexWrap: 'nowrap',
+        gap: theme.spacing.xs,
         marginBottom: theme.spacing.lg,
       },
+      summaryValueRow: { alignItems: 'center', flexDirection: 'row', gap: theme.spacing.xs },
       summaryValue: {
         color: theme.colors.textPrimary,
         fontFamily: theme.fonts.bold,

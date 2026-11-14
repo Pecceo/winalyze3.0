@@ -5,7 +5,7 @@
 import type { Match } from '../services/schemas';
 
 export type TodayPhase = 'upcoming' | 'finished' | 'special' | 'unknown';
-export type TodayFilter = 'all' | 'upcoming' | 'finished';
+export type TodayFilter = 'all' | 'live' | 'upcoming' | 'finished';
 
 // PEN is ambiguous in the provider's short labels; neither it nor INT can prove a final.
 export function classifyTodayStatus(status?: string | null): TodayPhase {
@@ -17,7 +17,9 @@ export function classifyTodayStatus(status?: string | null): TodayPhase {
 }
 
 export function filterTodayMatches(matches: readonly Match[], filter: TodayFilter): Match[] {
-  return filter === 'all' ? [...matches] : matches.filter((match) => classifyTodayStatus(match.status) === filter);
+  if (filter === 'all') return [...matches];
+  if (filter === 'live') return matches.filter((match) => isLive(match.status));
+  return matches.filter((match) => classifyTodayStatus(match.status) === filter);
 }
 
 const PRIORITY_LEAGUES = ['8', '564', '384', '82', '301', '72', '462'];

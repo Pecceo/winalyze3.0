@@ -52,15 +52,14 @@
   },
   "filter": {
     "all": "Tutte",
+    "live": "Live",
     "upcoming": "Da giocare",
     "finished": "Concluse",
     "showAll": "Mostra tutte"
   },
   "calendar": {
     "title": "Seleziona una data",
-    "close": "Chiudi calendario",
-    "subtitle": "Scegli il giorno delle partite",
-    "selected": "giorno selezionato"
+    "close": "Chiudi calendario"
   },
   "cache": {
     "saved": "Dati salvati",

@@ -52,15 +52,14 @@
   },
   "filter": {
     "all": "Alle",
+    "live": "Live",
     "upcoming": "Anstehend",
     "finished": "Beendet",
     "showAll": "Alle anzeigen"
   },
   "calendar": {
     "title": "Datum auswählen",
-    "close": "Kalender schließen",
-    "subtitle": "Spieltag auswählen",
-    "selected": "ausgewählter Tag"
+    "close": "Kalender schließen"
   },
   "cache": {
     "saved": "Gespeicherte Daten",

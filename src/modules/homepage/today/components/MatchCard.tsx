@@ -34,7 +34,9 @@ type TeamSideStyles = {
   logo: ImageStyle;
   placeholder: ViewStyle;
   teamCol: ViewStyle;
+  teamColAway: ViewStyle;
   teamName: TextStyle;
+  teamNameAway: TextStyle;
 };
 
 type ScoreStyles = {
@@ -89,18 +91,19 @@ const MatchTeamSide = memo(function MatchTeamSide({
   side: 'home' | 'away';
   styles: TeamSideStyles;
 }) {
+  const logo = logoUri ? <Image
+    source={logoUri || undefined}
+    style={styles.logo}
+    contentFit="contain"
+    cachePolicy="memory-disk"
+    onError={() => logger.warn('MatchCard.logo:error', { side, uri: logoUri, id: matchId })}
+  /> : <View style={[styles.logo, styles.placeholder]} />;
+  const nameText = <Text style={[styles.teamName, side === 'away' && styles.teamNameAway]} numberOfLines={1} ellipsizeMode="tail" adjustsFontSizeToFit minimumFontScale={0.72}>
+    {name}
+  </Text>;
   return (
-    <View style={styles.teamCol}>
-      {logoUri ? <Image
-        source={logoUri || undefined}
-        style={styles.logo}
-        contentFit="contain"
-        cachePolicy="memory-disk"
-        onError={() => logger.warn('MatchCard.logo:error', { side, uri: logoUri, id: matchId })}
-      /> : <View style={[styles.logo, styles.placeholder]} />}
-      <Text style={styles.teamName} numberOfLines={1} ellipsizeMode="tail">
-        {name}
-      </Text>
+    <View style={[styles.teamCol, side === 'away' && styles.teamColAway]}>
+      {side === 'away' ? <>{nameText}{logo}</> : <>{logo}{nameText}</>}
     </View>
   );
 });
@@ -149,8 +152,8 @@ export function MatchCard({
   const locale = useLocale();
   const cardRadius = theme.radius.md;
   const timeFontSize = Math.round((theme.fontSizes.md + theme.fontSizes.lg) / 2);
-  const teamNameSize = Math.round((theme.fontSizes.xs + theme.fontSizes.sm) / 2);
-  const logoSize = 28;
+  const teamNameSize = Math.max(11, theme.fontSizes.xs);
+  const logoSize = 24;
   const model = resolveMatchCardModel(match, locale);
 
   const styles = useMemo(() => {
@@ -168,7 +171,9 @@ export function MatchCard({
       scoreSep: TextStyle;
       specialStatus: TextStyle;
       teamCol: ViewStyle;
+      teamColAway: ViewStyle;
       teamName: TextStyle;
+      teamNameAway: TextStyle;
       teamsRow: ViewStyle;
       touch: ViewStyle;
       touchContent: ViewStyle;
@@ -206,7 +211,6 @@ export function MatchCard({
       logo: {
         backgroundColor: theme.colors.transparent,
         height: logoSize,
-        marginRight: theme.spacing.xs,
         width: logoSize,
       },
       placeholder: { backgroundColor: withAlpha(theme.colors.textMuted, 0.18), borderRadius: logoSize / 2 },
@@ -215,7 +219,7 @@ export function MatchCard({
         fontFamily: theme.fonts.bold,
         fontSize: timeFontSize,
       },
-      scoreCol: { alignItems: 'center', width: 70 },
+      scoreCol: { alignItems: 'center', width: 58 },
       scoreRow: { alignItems: 'center', flexDirection: 'row' },
       scoreSep: {
         color: theme.colors.textPrimary,
@@ -224,7 +228,8 @@ export function MatchCard({
         marginHorizontal: theme.spacing.sm,
       },
       specialStatus: { color: theme.colors.textMuted, fontFamily: theme.fonts.medium, fontSize: teamNameSize, marginTop: theme.spacing.xs, textAlign: 'center' },
-      teamCol: { alignItems: 'center', flex: 1, flexDirection: 'row', minWidth: 0 },
+      teamCol: { alignItems: 'center', columnGap: 4, flex: 1, flexDirection: 'row', minWidth: 0 },
+      teamColAway: { justifyContent: 'flex-end' },
       teamName: {
         color: theme.colors.textPrimary,
         fontFamily: theme.fonts.medium,
@@ -232,6 +237,7 @@ export function MatchCard({
         flexShrink: 1,
         textAlign: 'left',
       },
+      teamNameAway: { textAlign: 'right' },
       teamsRow: { alignItems: 'center', columnGap: 4, flexDirection: 'row', justifyContent: 'space-between' },
       touch: { borderRadius: cardRadius },
       touchContent: {
@@ -255,7 +261,7 @@ export function MatchCard({
     return next;
   }, [theme, cardRadius, logoSize, timeFontSize, teamNameSize]);
   const teamSideStyles = useMemo<TeamSideStyles>(
-    () => ({ logo: styles.logo, placeholder: styles.placeholder, teamCol: styles.teamCol, teamName: styles.teamName }),
+    () => ({ logo: styles.logo, placeholder: styles.placeholder, teamCol: styles.teamCol, teamColAway: styles.teamColAway, teamName: styles.teamName, teamNameAway: styles.teamNameAway }),
     [styles],
   );
   const scoreStyles = useMemo<ScoreStyles>(

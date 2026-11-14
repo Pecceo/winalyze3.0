@@ -92,7 +92,7 @@ const MatchTeamSide = memo(function MatchTeamSide({
   styles: TeamSideStyles;
 }) {
   const words = name.trim().split(/\s+/);
-  const allowsTwoLines = words.length > 1 && (words[0]?.length ?? 0) >= 6;
+  const allowsTwoLines = words.length >= 3 || (words.length === 2 && (words[0]?.length ?? 0) >= 6);
   const logo = logoUri ? <Image
     source={logoUri || undefined}
     style={styles.logo}

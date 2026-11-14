@@ -153,7 +153,7 @@ export function MatchCard({
   const cardRadius = theme.radius.md;
   const timeFontSize = theme.fontSizes.sm;
   const scoreFontSize = theme.fontSizes.md;
-  const teamNameSize = Math.max(11, theme.fontSizes.xs);
+  const teamNameSize = Math.max(10, theme.fontSizes.xs - 1);
   const logoSize = 24;
   const model = resolveMatchCardModel(match, locale);
 
@@ -212,7 +212,7 @@ export function MatchCard({
         fontSize: scoreFontSize,
         marginHorizontal: theme.spacing.sm,
       },
-      specialStatus: { color: theme.colors.textMuted, fontFamily: theme.fonts.medium, fontSize: teamNameSize, marginTop: theme.spacing.xs, textAlign: 'center' },
+      specialStatus: { color: theme.colors.textMuted, fontFamily: theme.fonts.medium, fontSize: theme.fontSizes.xs, marginTop: theme.spacing.xs, textAlign: 'center' },
       teamCol: { alignItems: 'center', columnGap: 4, flex: 1, flexDirection: 'row', minWidth: 0 },
       teamColAway: { justifyContent: 'flex-end' },
       teamName: {

@@ -98,7 +98,7 @@ const MatchTeamSide = memo(function MatchTeamSide({
     cachePolicy="memory-disk"
     onError={() => logger.warn('MatchCard.logo:error', { side, uri: logoUri, id: matchId })}
   /> : <View style={[styles.logo, styles.placeholder]} />;
-  const nameText = <Text style={[styles.teamName, side === 'away' && styles.teamNameAway]} numberOfLines={1} ellipsizeMode="tail" adjustsFontSizeToFit minimumFontScale={0.72}>
+  const nameText = <Text style={[styles.teamName, side === 'away' && styles.teamNameAway]} numberOfLines={1} ellipsizeMode="tail">
     {name}
   </Text>;
   return (

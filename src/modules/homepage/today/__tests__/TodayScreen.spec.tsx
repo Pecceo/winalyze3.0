@@ -206,7 +206,7 @@ describe('TodayScreen', () => {
   test('preserves the selected day on returning from a match after midnight', async () => {
     jest.useFakeTimers();
     try {
-      jest.setSystemTime(new Date(2026, 9, 29, 23, 58));
+      jest.setSystemTime(new Date('2026-10-29T22:58:00.000Z'));
       mockTodayMatchesState = { loading: false, error: null, refresh: mockRefresh, data: [
         { id: 'm1', date: '2026-10-29T18:00:00Z', status: 'NS', league: { id: '8', name: 'Premier League' }, home_team: { id: '1', name: 'A' }, away_team: { id: '2', name: 'B' } },
       ] };
@@ -214,7 +214,7 @@ describe('TodayScreen', () => {
       await act(async () => { tree = render(); });
       const originalFrom = mockUseTodayMatches.mock.calls.at(-1)?.[0];
       act(() => tree.root.findByProps({ testID: 'match-card-m1' }).props.onPress());
-      jest.setSystemTime(new Date(2026, 9, 30, 0, 5));
+      jest.setSystemTime(new Date('2026-10-29T23:05:00.000Z'));
       await act(async () => { mockFocusCallback?.(); });
       expect(mockUseTodayMatches.mock.calls.at(-1)?.[0]).toBe(originalFrom);
     } finally { jest.useRealTimers(); }
@@ -235,7 +235,7 @@ describe('TodayScreen', () => {
   test.each(['focus-first', 'active-first'])('preserves detail return over focus and active after midnight (%s)', async (order) => {
     jest.useFakeTimers();
     try {
-      jest.setSystemTime(new Date(2026, 9, 29, 23, 58));
+      jest.setSystemTime(new Date('2026-10-29T22:58:00.000Z'));
       mockTodayMatchesState = { loading: false, error: null, refresh: mockRefresh, data: [
         { id: 'm1', date: '2026-10-29T18:00:00Z', status: 'NS', league: { id: '8', name: 'Premier League' }, home_team: { id: '1', name: 'A' }, away_team: { id: '2', name: 'B' } },
       ] };
@@ -244,7 +244,7 @@ describe('TodayScreen', () => {
       await act(async () => { mockFocusCallback?.(); });
       const from = mockUseTodayMatches.mock.calls.at(-1)?.[0];
       act(() => tree.root.findByProps({ testID: 'match-card-m1' }).props.onPress());
-      jest.setSystemTime(new Date(2026, 9, 30, 0, 5));
+      jest.setSystemTime(new Date('2026-10-29T23:05:00.000Z'));
       if (order === 'active-first') await act(async () => { mockAppStateCallback?.('active'); });
       await act(async () => { mockFocusCallback?.(); });
       if (order === 'focus-first') await act(async () => { mockAppStateCallback?.('active'); });
@@ -255,7 +255,7 @@ describe('TodayScreen', () => {
   test('a later background and foreground follows today after a detail return', async () => {
     jest.useFakeTimers();
     try {
-      jest.setSystemTime(new Date(2026, 9, 29, 23, 58));
+      jest.setSystemTime(new Date('2026-10-29T22:58:00.000Z'));
       mockTodayMatchesState = { loading: false, hasData: true, error: null, refresh: mockRefresh, data: [
         { id: 'm1', date: '2026-10-29T18:00:00Z', status: 'NS', league: { id: '8', name: 'Premier League' }, home_team: { id: '1', name: 'A' }, away_team: { id: '2', name: 'B' } },
       ] };
@@ -263,7 +263,7 @@ describe('TodayScreen', () => {
       await act(async () => { tree = render(); });
       const from = mockUseTodayMatches.mock.calls.at(-1)?.[0];
       act(() => tree.root.findByProps({ testID: 'match-card-m1' }).props.onPress());
-      jest.setSystemTime(new Date(2026, 9, 30, 0, 5));
+      jest.setSystemTime(new Date('2026-10-29T23:05:00.000Z'));
       await act(async () => { mockFocusCallback?.(); mockAppStateCallback?.('active'); });
       expect(mockUseTodayMatches.mock.calls.at(-1)?.[0]).toBe(from);
       await act(async () => { mockAppStateCallback?.('background'); mockAppStateCallback?.('active'); });
@@ -322,10 +322,10 @@ describe('TodayScreen', () => {
   test('autonomous focus after midnight follows today without refreshing the previous range', async () => {
     jest.useFakeTimers();
     try {
-      jest.setSystemTime(new Date(2026, 9, 29, 23, 58));
+      jest.setSystemTime(new Date('2026-10-29T22:58:00.000Z'));
       await act(async () => { render(); });
       const previousFrom = mockUseTodayMatches.mock.calls.at(-1)?.[0];
-      jest.setSystemTime(new Date(2026, 9, 30, 0, 5));
+      jest.setSystemTime(new Date('2026-10-29T23:05:00.000Z'));
       await act(async () => { mockFocusCallback?.(); });
       expect(mockUseTodayMatches.mock.calls.at(-1)?.[0]).not.toBe(previousFrom);
       expect(mockRefresh).not.toHaveBeenCalled();

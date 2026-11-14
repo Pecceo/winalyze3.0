@@ -91,6 +91,8 @@ const MatchTeamSide = memo(function MatchTeamSide({
   side: 'home' | 'away';
   styles: TeamSideStyles;
 }) {
+  const words = name.trim().split(/\s+/);
+  const allowsTwoLines = words.length > 1 && (words[0]?.length ?? 0) >= 6;
   const logo = logoUri ? <Image
     source={logoUri || undefined}
     style={styles.logo}
@@ -98,7 +100,7 @@ const MatchTeamSide = memo(function MatchTeamSide({
     cachePolicy="memory-disk"
     onError={() => logger.warn('MatchCard.logo:error', { side, uri: logoUri, id: matchId })}
   /> : <View style={[styles.logo, styles.placeholder]} />;
-  const nameText = <Text style={[styles.teamName, side === 'away' && styles.teamNameAway]} numberOfLines={1} ellipsizeMode="tail">
+  const nameText = <Text style={[styles.teamName, side === 'away' && styles.teamNameAway]} numberOfLines={allowsTwoLines ? 2 : 1} ellipsizeMode="tail">
     {name}
   </Text>;
   return (

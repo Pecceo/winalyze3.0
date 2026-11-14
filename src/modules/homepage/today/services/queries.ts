@@ -5,7 +5,6 @@
 
 import { getSupabaseClient, type SupabaseClientType } from '@/core/supabase';
 import {
-  createHomepageEmptyResult,
   createHomepageErrorResult,
   createHomepageSuccessResult,
   type HomepageQueryResult,
@@ -17,6 +16,7 @@ import { logger } from '@/src/core/logger/logger';
 import { MatchListSchema, type Match } from './schemas';
 
 const SCOPE = 'Homepage.Today';
+const PAGE_SIZE = 500;
 
 type RawTeam = {
   id?: number | string | null;
@@ -33,9 +33,11 @@ type RawLeague = {
   country?:
     | {
         flag_image?: string | null;
+        name?: string | null;
       }
     | Array<{
         flag_image?: string | null;
+        name?: string | null;
       }>
     | null;
 };
@@ -66,11 +68,17 @@ function isAbortedRequest(error: unknown, signal?: AbortSignal): boolean {
   return error instanceof Error && error.name === 'AbortError';
 }
 
+function aborted(): Error {
+  const error = new Error('Request cancelled');
+  error.name = 'AbortError';
+  return error;
+}
+
 export async function fetchTodayMatchesResult(
   params: FetchTodayMatchesParams,
 ): Promise<HomepageQueryResult<Match>> {
   if (params.signal?.aborted) {
-    return createHomepageEmptyResult<Match>();
+    throw aborted();
   }
 
   const supabaseClient = params.client ?? getSupabaseClient();
@@ -96,7 +104,7 @@ export async function fetchTodayMatchesResult(
         id,
         name,
         logo,
-        country:countries(flag_image)
+        country:countries(name, flag_image)
       )
     `;
 
@@ -108,47 +116,51 @@ export async function fetchTodayMatchesResult(
     const dayFrom = new Date(fromISO).toISOString().slice(0, 10);
     const nextDayIso = new Date(toISO).toISOString().slice(0, 10);
 
-    let query = supabaseClient
-      .from('fixtures')
-      .select(select)
-      .gte('date', fromISO)
-      .lt('date', toISO)
-      .order('date', { ascending: true });
-
-    // Collega AbortSignal se supportato dalla versione di postgrest-js
-    if (
-      params.signal &&
-      typeof (query as { abortSignal?: (signal: AbortSignal) => typeof query }).abortSignal ===
-        'function'
-    ) {
-      query = (query as { abortSignal: (signal: AbortSignal) => typeof query }).abortSignal(
-        params.signal,
-      );
-    }
-
-    const { data, error } = (await query) as { data: unknown; error: unknown };
-
-    if (error) {
-      if (isAbortedRequest(error, params.signal)) {
-        return createHomepageEmptyResult<Match>();
+    const rows: RawMatchRow[] = [];
+    const seen = new Set<string>();
+    let expectedCount: number | null = null;
+    do {
+      if (params.signal?.aborted) throw aborted();
+      let query = supabaseClient
+        .from('fixtures')
+        .select(select, { count: 'exact' })
+        .gte('date', fromISO)
+        .lt('date', toISO)
+        .order('date', { ascending: true })
+        .order('id', { ascending: true })
+        .range(rows.length, rows.length + PAGE_SIZE - 1);
+      if (params.signal && typeof query.abortSignal === 'function') {
+        query = query.abortSignal(params.signal);
       }
-      logger.error(`${SCOPE}.Fetch.Error`, {
-        error: error instanceof Error ? error.message : String(error),
-        from: params.from,
-        to: params.to,
-      });
-      return createHomepageErrorResult<Match>(error, 'query-failed');
-    }
+      const { data, error, count } = await query;
+      if (isAbortedRequest(error, params.signal)) throw aborted();
+      if (error) return createHomepageErrorResult<Match>(error, 'query-failed');
+      if (!Array.isArray(data) || typeof count !== 'number' || !Number.isSafeInteger(count) || count < 0) {
+        return createHomepageErrorResult<Match>(new Error('Incomplete fixture response'), 'incomplete-response');
+      }
+      if (expectedCount !== null && expectedCount !== count) {
+        return createHomepageErrorResult<Match>(new Error('Fixture count changed during pagination'), 'inconsistent-response');
+      }
+      expectedCount = count;
+      for (const row of data as RawMatchRow[]) {
+        if (row.id === null || row.id === undefined || seen.has(String(row.id))) {
+          return createHomepageErrorResult<Match>(new Error('Missing or duplicate fixture ID'), 'inconsistent-response');
+        }
+        seen.add(String(row.id));
+        rows.push(row);
+      }
+      if (rows.length > count || (data.length === 0 && rows.length < count)) {
+        return createHomepageErrorResult<Match>(new Error('Incomplete fixture pages'), 'incomplete-response');
+      }
+    } while (rows.length < expectedCount);
 
-    const rows = (Array.isArray(data) ? data : []) as RawMatchRow[];
-
-    const normalized: Match[] = rows.map((row, idx) => {
+    const normalized: Match[] = rows.map((row) => {
       const home = row.home_team ?? null;
       const away = row.away_team ?? null;
       const league = row.league ?? null;
 
       return {
-        id: String(row.id ?? idx),
+        id: String(row.id),
         date: row.date ?? null,
         status: row.status ?? null,
         score_home:
@@ -181,6 +193,9 @@ export async function fetchTodayMatchesResult(
               countryFlag: (Array.isArray(league.country)
                 ? league.country[0]?.flag_image
                 : league.country?.flag_image) as string | null,
+              countryName: (Array.isArray(league.country)
+                ? league.country[0]?.name
+                : league.country?.name) ?? null,
             }
           : null,
       };
@@ -219,7 +234,7 @@ export async function fetchTodayMatchesResult(
     return createHomepageSuccessResult(parsed.data);
   } catch (err) {
     if (isAbortedRequest(err, params.signal)) {
-      return createHomepageEmptyResult<Match>();
+      throw aborted();
     }
     logger.error(`${SCOPE}.Fetch.Error`, {
       error: err instanceof Error ? err.message : String(err),

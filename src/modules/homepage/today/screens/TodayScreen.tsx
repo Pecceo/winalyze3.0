@@ -4,8 +4,9 @@
 // Utilizzo: Invocata dal route file app/homepage/today/index.tsx.
 
 import { QueryClientContext } from '@tanstack/react-query';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { Alert, AppState, StyleSheet } from 'react-native';
 import type { TextStyle, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -13,6 +14,7 @@ import { track } from '@/core/analytics';
 import { useLocale } from '@/core/i18n';
 import { logger } from '@/core/logger/logger';
 import { useAppTheme } from '@/core/theme';
+import { useLeagueFavorites } from '@/modules/homepage/home/hooks/useLeagueFavorites';
 import { getMatchStatistics } from '@/modules/match/completed/statistics/services/getMatchStatistics';
 import { queryKeys as completedStatsKeys } from '@/modules/match/completed/statistics/services/queryKeys';
 import { getAnalysisMatches } from '@/modules/match/upcoming/analysis/services/getAnalysisMatches';
@@ -21,13 +23,13 @@ import { matchEntryHref } from '@/shared/navigation/detailRoutes';
 
 import { SCOPE } from '../constants';
 import { useCollapsibleSections } from '../hooks/useCollapsibleSections';
+import { useNetworkRetry } from '../hooks/useNetworkRetry';
 import { useTodayMatches } from '../hooks/useTodayMatches';
 import { ht, registerHomepageTodayI18n } from '../i18n/register';
 import type { Match } from '../services/schemas';
-import { addLocalDays, getDayRangeUTC, getLocalDateKey, startOfLocalDay } from '../utils/dateRange';
-import { groupBy } from '../utils/groupBy';
+import { addLocalDays, getDayRangeUTC, getLocalDateKey, getTodayCivilDate, startOfLocalDay } from '../utils/dateRange';
 import { profileGrouping } from '../utils/profile';
-import { countLiveMatches } from '../utils/today';
+import { buildTodaySections, classifyTodayStatus, filterTodayMatches, type TodayFilter } from '../utils/today';
 
 import { TodayScreenContent } from './TodayScreenContent';
 
@@ -92,7 +94,7 @@ function formatDateLabel(date: Date, locale: string): string {
 
 function formatRelativeDayLabel(date: Date, locale: string): string {
   const dateKey = getLocalDateKey(date);
-  const today = startOfLocalDay(new Date());
+  const today = getTodayCivilDate();
   const todayKey = getLocalDateKey(today);
   const tomorrowKey = getLocalDateKey(addLocalDays(today, 1));
   const yesterdayKey = getLocalDateKey(addLocalDays(today, -1));
@@ -114,11 +116,23 @@ export function useTodayScreenModel() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const locale = useLocale();
-  const [selectedDate, setSelectedDate] = useState(() => startOfLocalDay(new Date()));
-  const [visibleMonth, setVisibleMonth] = useState(() => startOfLocalDay(new Date()));
+  const [selectedDate, setSelectedDate] = useState(() => getTodayCivilDate());
+  const selectedDateRef = useRef(selectedDate);
+  selectedDateRef.current = selectedDate;
+  const [selectedFilter, setSelectedFilter] = useState<TodayFilter>('all');
+  const [visibleMonth, setVisibleMonth] = useState(() => getTodayCivilDate());
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
   const selectedDateKey = getLocalDateKey(selectedDate);
+  const followingTodayRef = useRef(true);
+  const returningFromMatchRef = useRef(false);
+  type ReturnSnapshot = { date: Date; filter: TodayFilter; matchId: string; offset: number; ids: string };
+  const returnSnapshotRef = useRef<ReturnSnapshot | null>(null);
+  const [returnSnapshot, setReturnSnapshot] = useState<ReturnSnapshot | null>(null);
+  const scrollOffsetRef = useRef(0);
+  const refreshRef = useRef<() => Promise<void>>(async () => {});
   const { from, to } = useMemo(() => getDayRangeUTC(selectedDate), [selectedDate]);
+  const activeRangeRef = useRef({ from, to });
+  activeRangeRef.current = { from, to };
   const dateHeading = useMemo(
     () => formatRelativeDayLabel(selectedDate, locale),
     [locale, selectedDate],
@@ -131,7 +145,50 @@ export function useTodayScreenModel() {
   const calendarCells = useMemo(() => buildCalendarCells(visibleMonth), [visibleMonth]);
   const showDevInfo = __DEV__ && process.env.NODE_ENV !== 'test';
   const q = useTodayMatches(from, to, true);
-  const { isCollapsed, toggleSection } = useCollapsibleSections();
+  const [screenActive, setScreenActive] = useState(false);
+  useNetworkRetry({ dayKey: `${from}:${to}`, error: q.error, isFetching: q.isFetching, isActive: screenActive, refresh: q.refresh });
+  refreshRef.current = q.refresh;
+  useFocusEffect(useCallback(() => {
+    let active = true;
+    setScreenActive(AppState.currentState === undefined || AppState.currentState === null || AppState.currentState === 'active');
+    const enter = (backFromMatch: boolean) => {
+      if (!active) return;
+      let targetDate: Date;
+      if (backFromMatch && returnSnapshotRef.current) {
+        const snapshot = returnSnapshotRef.current;
+        targetDate = new Date(snapshot.date);
+        setSelectedDate(targetDate);
+        setSelectedFilter(snapshot.filter);
+        setReturnSnapshot(snapshot);
+        returnSnapshotRef.current = null;
+      } else if (!backFromMatch && followingTodayRef.current) {
+        const today = getTodayCivilDate();
+        targetDate = today;
+        setSelectedDate(today);
+      } else {
+        targetDate = selectedDateRef.current;
+        setSelectedDate((current) => new Date(current));
+      }
+      const targetRange = getDayRangeUTC(targetDate);
+      if (targetRange.from === activeRangeRef.current.from && targetRange.to === activeRangeRef.current.to) {
+        void refreshRef.current().catch(() => undefined);
+      }
+    };
+    const returning = returningFromMatchRef.current;
+    let protectReturn = returning;
+    returningFromMatchRef.current = false;
+    enter(returning);
+    const subscription = AppState.addEventListener('change', (state) => {
+      setScreenActive(state === 'active');
+      if (state === 'background') protectReturn = false;
+      if (state === 'active') {
+        if (protectReturn) void refreshRef.current().catch(() => undefined);
+        else enter(returningFromMatchRef.current);
+      }
+    });
+    return () => { active = false; setScreenActive(false); subscription.remove(); };
+  }, []));
+  const { favoriteLeagueIds } = useLeagueFavorites([]);
   const seenLeaguesRef = useRef<Set<string>>(new Set());
   const seenMatchByLeagueRef = useRef<Set<string>>(new Set());
   const seenFirstInteractionRef = useRef(false);
@@ -175,11 +232,12 @@ export function useTodayScreenModel() {
       summaryCard: ViewStyle;
       summaryLabel: TextStyle;
       summaryRow: ViewStyle;
+      summaryValueRow: ViewStyle;
       summaryValue: TextStyle;
     } = {
       calendarButton: {
         alignItems: 'center',
-        borderColor: theme.colors.borderStrong,
+        borderColor: theme.colors.accent,
         borderRadius: theme.radius.md,
         borderWidth: 1,
         height: Math.round(theme.spacing['4xl']),
@@ -198,7 +256,8 @@ export function useTodayScreenModel() {
         width: '14.285%',
       },
       calendarDayActive: {
-        backgroundColor: theme.colors.accent,
+        borderColor: theme.colors.accent,
+        borderWidth: 1.5,
       },
       calendarDayDisabled: {
         opacity: 0,
@@ -209,7 +268,7 @@ export function useTodayScreenModel() {
         fontSize: theme.fontSizes.sm,
       },
       calendarDayTextActive: {
-        color: theme.colors.accentContrast,
+        color: theme.colors.accent,
         fontFamily: theme.fonts.bold,
       },
       calendarGrid: {
@@ -219,6 +278,9 @@ export function useTodayScreenModel() {
       },
       calendarMonthButton: {
         alignItems: 'center',
+        borderColor: theme.colors.accent,
+        borderRadius: theme.radius.md,
+        borderWidth: 1,
         height: Math.round(theme.spacing.xxxl),
         justifyContent: 'center',
         width: Math.round(theme.spacing.xxxl),
@@ -256,7 +318,7 @@ export function useTodayScreenModel() {
         paddingHorizontal: theme.spacing.lg,
         paddingTop: theme.spacing.lg,
       },
-      contentContainer: { paddingBottom: theme.spacing['9xl'] + insets.bottom },
+      contentContainer: { paddingBottom: theme.spacing['9xl'] + theme.spacing['2xl'] + insets.bottom },
       dateButton: {
         borderRadius: theme.radius.md,
         flex: 1,
@@ -288,7 +350,7 @@ export function useTodayScreenModel() {
       },
       navButton: {
         alignItems: 'center',
-        borderColor: theme.colors.borderStrong,
+        borderColor: theme.colors.accent,
         borderRadius: theme.radius.md,
         borderWidth: 1,
         height: Math.round(theme.spacing['4xl']),
@@ -299,7 +361,6 @@ export function useTodayScreenModel() {
       section: { marginBottom: theme.spacing.lg },
       simpleHeader: {
         paddingBottom: theme.spacing.md,
-        paddingHorizontal: theme.spacing.lg,
         paddingTop: theme.spacing['2xl'],
       },
       stateContainer: {
@@ -311,9 +372,13 @@ export function useTodayScreenModel() {
       summaryCard: {
         alignItems: 'center',
         backgroundColor: theme.colors.surfaceElevated,
+        borderColor: theme.colors.glassBorder,
         borderRadius: theme.radius.md,
+        borderWidth: StyleSheet.hairlineWidth,
         flex: 1,
-        paddingVertical: theme.spacing.md,
+        minWidth: 0,
+        paddingHorizontal: theme.spacing.xs,
+        paddingVertical: theme.spacing.sm,
       },
       summaryLabel: {
         color: theme.colors.textMuted,
@@ -325,9 +390,11 @@ export function useTodayScreenModel() {
       },
       summaryRow: {
         flexDirection: 'row',
-        gap: theme.spacing.sm,
+        flexWrap: 'nowrap',
+        gap: theme.spacing.xs,
         marginBottom: theme.spacing.lg,
       },
+      summaryValueRow: { alignItems: 'center', flexDirection: 'row', gap: theme.spacing.xs },
       summaryValue: {
         color: theme.colors.textPrimary,
         fontFamily: theme.fonts.bold,
@@ -359,6 +426,7 @@ export function useTodayScreenModel() {
   const selectDate = useCallback((nextDate: Date, source: 'calendar' | 'next' | 'previous') => {
     const normalized = startOfLocalDay(nextDate);
     const nextDateKey = getLocalDateKey(normalized);
+    followingTodayRef.current = nextDateKey === getLocalDateKey(getTodayCivilDate());
 
     setSelectedDate(normalized);
     setVisibleMonth(normalized);
@@ -398,21 +466,6 @@ export function useTodayScreenModel() {
     });
   }, [visibleMonth]);
 
-  const grouped = useMemo(() => {
-    const t0 = Date.now();
-    const matchesSafe: Match[] = Array.isArray(q.data) ? q.data : [];
-    const g = groupBy(matchesSafe, (m) => m.league?.id ?? 'unknown');
-    const ms = Date.now() - t0;
-    if (__DEV__ && process.env.NODE_ENV !== 'test') {
-      logger.info(`${SCOPE}.Grouping`, {
-        matches: matchesSafe.length,
-        leagues: Object.keys(g).length,
-        ms,
-      });
-    }
-    return g;
-  }, [q.data]);
-
   useEffect(() => {
     if (!showDevInfo) return;
     const matchesSafe: Match[] = Array.isArray(q.data) ? q.data : [];
@@ -421,27 +474,17 @@ export function useTodayScreenModel() {
     logger.info(`${SCOPE}.GroupingProfile`, prof);
   }, [showDevInfo, q.data]);
 
-  const sortedEntries = useMemo(() => {
-    const entries = Object.entries(grouped);
-    return (
-      entries
-        .map(([leagueId, matches]) => {
-          const sortedMatches = [...matches].sort((a, b) => {
-            const da = a.date ? Date.parse(a.date) : 0;
-            const db = b.date ? Date.parse(b.date) : 0;
-            return da - db; // cronologico dentro la lega
-          });
-          const firstTs = sortedMatches[0]?.date
-            ? Date.parse(sortedMatches[0].date!)
-            : Number.MAX_SAFE_INTEGER;
-          return { leagueId, firstTs, matches: sortedMatches };
-        })
-        // Ordinamento leghe per primo kickoff (parità: id) per mantenere UX precedente
-        .sort((a, b) =>
-          a.firstTs === b.firstTs ? a.leagueId.localeCompare(b.leagueId) : a.firstTs - b.firstTs,
-        )
-    );
-  }, [grouped]);
+  const allEntries = useMemo(() => buildTodaySections(q.data, favoriteLeagueIds), [q.data, favoriteLeagueIds]);
+  const sortedEntries = useMemo(() => selectedFilter === 'all' ? allEntries : buildTodaySections(filterTodayMatches(q.data, selectedFilter), favoriteLeagueIds), [allEntries, q.data, favoriteLeagueIds, selectedFilter]);
+  useEffect(() => {
+    if (!returnSnapshot || getLocalDateKey(returnSnapshot.date) !== selectedDateKey || q.loading || q.isFetching) return;
+    if (!q.hasData || sortedEntries.length === 0) {
+      track(`${SCOPE}.Restore.Unconfirmed`, { reason: q.hasData ? 'empty' : 'unavailable' });
+      setReturnSnapshot(null);
+    }
+  }, [returnSnapshot, selectedDateKey, q.loading, q.isFetching, q.hasData, sortedEntries]);
+  const initiallyOpen = useMemo(() => new Set(allEntries.filter((entry) => entry.defaultOpen).map((entry) => entry.leagueId)), [allEntries]);
+  const { isCollapsed, toggleSection } = useCollapsibleSections(selectedDateKey, selectedFilter, initiallyOpen);
 
   useEffect(() => {
     if (q.loading || perfLoggedRef.current) return;
@@ -482,6 +525,9 @@ export function useTodayScreenModel() {
       track(`${SCOPE}.Refresh.Start`);
       await q.refresh();
       track(`${SCOPE}.Refresh.Success`);
+    } catch (error) {
+      track(`${SCOPE}.Refresh.Error`);
+      logger.error(`${SCOPE}.Refresh.Error`, error);
     } finally {
       setRefreshing(false);
     }
@@ -493,7 +539,7 @@ export function useTodayScreenModel() {
         seenFirstInteractionRef.current = true;
         track(`${SCOPE}.FirstInteraction`, { type: 'prefetch', matchId: m.id });
       }
-      if (m.status === 'FT' || m.status === 'LIVE') {
+      if (classifyTodayStatus(m.status) === 'finished') {
         const key = completedStatsKeys.matchCompletedStatistics(m.id);
         track(`${SCOPE}.Prefetch.Enqueued`, { kind: 'completed_stats', matchId: m.id });
         void queryClient?.prefetchQuery({
@@ -503,6 +549,7 @@ export function useTodayScreenModel() {
         });
         return;
       }
+      if (classifyTodayStatus(m.status) !== 'upcoming') return;
       const homeId = m.home_team?.id;
       const awayId = m.away_team?.id;
       const leagueId = m.league?.id;
@@ -520,6 +567,14 @@ export function useTodayScreenModel() {
 
   const navigateToMatch = useCallback(
     (m: Match, leagueId: string, matchIndex: number, sectionIndex: number) => {
+      const phase = classifyTodayStatus(m.status);
+      if (phase === 'special' || phase === 'unknown') {
+        Alert.alert(
+          ht('navigation.unavailableTitle', 'Dettaglio non disponibile'),
+          ht('navigation.unavailableStatus', 'Lo stato della partita non consente di aprire un dettaglio attendibile.'),
+        );
+        return;
+      }
       if (!seenFirstInteractionRef.current) {
         seenFirstInteractionRef.current = true;
         track(`${SCOPE}.FirstInteraction`, { type: 'navigate', matchId: m.id });
@@ -531,29 +586,30 @@ export function useTodayScreenModel() {
         index: matchIndex,
         sectionIndex,
       });
+      returningFromMatchRef.current = true;
+      returnSnapshotRef.current = { date: selectedDate, filter: selectedFilter, matchId: m.id, offset: scrollOffsetRef.current, ids: sortedEntries.flatMap((entry) => entry.matches.map((match) => match.id)).join(',') };
       router.push(matchEntryHref(m.id, { status: m.status }));
     },
-    [router],
+    [router, selectedDate, selectedFilter, sortedEntries],
   );
 
   const matchesForSummary: Match[] = Array.isArray(q.data) ? q.data : [];
-  const liveMatchesCount = countLiveMatches(matchesForSummary);
-  const todaySummary: { key: string; value: number; label: string; color: string }[] = [
+  const todaySummary: { key: string; value: number | string; label: string; color: string }[] = [
     {
       key: 'matches',
-      value: matchesForSummary.length,
+      value: q.hasData ? matchesForSummary.length : '—',
       label: ht('summary.matches', 'Partite'),
       color: theme.colors.textPrimary,
     },
     {
       key: 'live',
-      value: liveMatchesCount,
+      value: '—',
       label: ht('summary.live', 'Live'),
-      color: liveMatchesCount > 0 ? theme.colors.danger : theme.colors.textPrimary,
+      color: theme.colors.textPrimary,
     },
     {
       key: 'leagues',
-      value: sortedEntries.length,
+      value: q.hasData ? allEntries.length : '—',
       label: ht('summary.leagues', 'Leghe'),
       color: theme.colors.textPrimary,
     },
@@ -573,6 +629,8 @@ export function useTodayScreenModel() {
     openNextMonth,
     openPreviousDay,
     openPreviousMonth,
+    returnToToday: () => selectDate(getTodayCivilDate(), 'calendar'),
+    isToday: selectedDateKey === getLocalDateKey(getTodayCivilDate()),
     prefetchMatch,
     q,
     refreshing,
@@ -582,6 +640,12 @@ export function useTodayScreenModel() {
     seenMatchByLeagueRef,
     selectDate,
     selectedDateKey,
+    selectedFilter,
+    setSelectedFilter,
+    filteredCounts: { matches: q.hasData ? sortedEntries.reduce((total, entry) => total + entry.matches.length, 0) : '—', leagues: q.hasData ? sortedEntries.length : '—' },
+    returnSnapshot,
+    clearReturnSnapshot: () => setReturnSnapshot(null),
+    scrollOffsetRef,
     sortedEntries,
     styles,
     theme,

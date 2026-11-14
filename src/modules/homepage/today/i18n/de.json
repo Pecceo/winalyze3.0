@@ -10,14 +10,17 @@
     "nextDay": "Nächster Tag",
     "openCalendar": "Kalender öffnen",
     "previousMonth": "Vorheriger Monat",
-    "nextMonth": "Nächster Monat"
+    "nextMonth": "Nächster Monat",
+    "returnToday": "Zurück zu heute"
   },
   "empty": {
     "title": "Keine Spiele für dieses Datum geplant",
-    "accessibility": "Keine Spiele für dieses Datum verfügbar"
+    "accessibility": "Keine Spiele für dieses Datum verfügbar",
+    "filtered": "Keine Spiele für diesen Filter"
   },
   "error": {
-    "accessibility": "Fehler beim Laden der Spiele"
+    "accessibility": "Fehler beim Laden der Spiele",
+    "refreshFailed": "Aktualisierung fehlgeschlagen"
   },
   "league": {
     "section": "Ligabereich",
@@ -26,7 +29,8 @@
   },
   "card": {
     "accessibility": "Spiel",
-    "hint": "Spieldetails öffnen"
+    "hint": "Spieldetails öffnen",
+    "unavailableHint": "Anzeigen, warum die Spieldetails nicht verfügbar sind"
   },
   "summary": {
     "matches": "Spiele",
@@ -36,6 +40,33 @@
   },
   "status": {
     "finished": "Beendet",
-    "live": "Live"
+    "live": "Live",
+    "postponed": "Verschoben",
+    "suspended": "Ausgesetzt",
+    "cancelled": "Abgesagt",
+    "abandoned": "Abgebrochen",
+    "delayed": "Verspätet",
+    "awarded": "Gewertet",
+    "interrupted": "Unterbrochen",
+    "unknown": "Status ungeprüft"
+  },
+  "filter": {
+    "all": "Alle",
+    "live": "Live",
+    "upcoming": "Anstehend",
+    "finished": "Beendet",
+    "showAll": "Alle anzeigen"
+  },
+  "calendar": {
+    "title": "Datum auswählen",
+    "close": "Kalender schließen"
+  },
+  "cache": {
+    "saved": "Gespeicherte Daten",
+    "refreshing": "Aktualisierung läuft"
+  },
+  "navigation": {
+    "unavailableTitle": "Details nicht verfügbar",
+    "unavailableStatus": "Der Spielstatus lässt keine verlässlichen Details zu."
   }
 }

@@ -1,23 +1,28 @@
-// File: src/modules/homepage/today/hooks/useCollapsibleSections.ts
-// Descrizione: Gestione locale di sezioni collassabili via Set di id.
-// Responsabilità: Fornire API per collassare/espandere sezioni e innescare re-render.
-
-// Import librerie di base
 import { useCallback, useMemo, useState } from 'react';
 
-export function useCollapsibleSections() {
-  const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
+type Preferences = Record<string, Record<string, Record<string, boolean>>>;
 
-  const isCollapsed = useCallback((id: string) => collapsed.has(id), [collapsed]);
+function collapsedFor(preferences: Preferences, day: string, filter: string, id: string, initiallyOpen?: ReadonlySet<string>) {
+  const dayPrefs = preferences[day];
+  const local = dayPrefs?.[filter]?.[id];
+  if (local !== undefined) return local;
+  const base = dayPrefs?.all?.[id];
+  if (base !== undefined) return base;
+  if (filter !== 'all') return false;
+  return initiallyOpen ? !initiallyOpen.has(id) : false;
+}
 
+// Values are manual collapsed states. The 'all' view is the base for each day.
+export function useCollapsibleSections(day = 'default', filter = 'all', initiallyOpen?: ReadonlySet<string>) {
+  const [preferences, setPreferences] = useState<Preferences>({});
+  const isCollapsed = useCallback((id: string) => {
+    return collapsedFor(preferences, day, filter, id, initiallyOpen);
+  }, [preferences, day, filter, initiallyOpen]);
   const toggleSection = useCallback((id: string) => {
-    setCollapsed((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  }, []);
-
+    setPreferences((prev) => ({
+      ...prev,
+      [day]: { ...prev[day], [filter]: { ...prev[day]?.[filter], [id]: !collapsedFor(prev, day, filter, id, initiallyOpen) } },
+    }));
+  }, [day, filter, initiallyOpen]);
   return useMemo(() => ({ isCollapsed, toggleSection }), [isCollapsed, toggleSection]);
 }

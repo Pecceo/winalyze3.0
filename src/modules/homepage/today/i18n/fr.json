@@ -10,14 +10,17 @@
     "nextDay": "Jour suivant",
     "openCalendar": "Ouvrir le calendrier",
     "previousMonth": "Mois précédent",
-    "nextMonth": "Mois suivant"
+    "nextMonth": "Mois suivant",
+    "returnToday": "Revenir à aujourd’hui"
   },
   "empty": {
     "title": "Aucun match prévu à cette date",
-    "accessibility": "Aucun match disponible à cette date"
+    "accessibility": "Aucun match disponible à cette date",
+    "filtered": "Aucun match pour ce filtre"
   },
   "error": {
-    "accessibility": "Erreur lors du chargement des matchs"
+    "accessibility": "Erreur lors du chargement des matchs",
+    "refreshFailed": "Actualisation impossible"
   },
   "league": {
     "section": "Section ligue",
@@ -26,7 +29,8 @@
   },
   "card": {
     "accessibility": "Match",
-    "hint": "Ouvrir les détails du match"
+    "hint": "Ouvrir les détails du match",
+    "unavailableHint": "Afficher pourquoi les détails du match ne sont pas disponibles"
   },
   "summary": {
     "matches": "Matchs",
@@ -36,6 +40,33 @@
   },
   "status": {
     "finished": "Terminé",
-    "live": "En direct"
+    "live": "En direct",
+    "postponed": "Reporté",
+    "suspended": "Suspendu",
+    "cancelled": "Annulé",
+    "abandoned": "Abandonné",
+    "delayed": "Retardé",
+    "awarded": "Attribué",
+    "interrupted": "Interrompu",
+    "unknown": "Statut non vérifié"
+  },
+  "filter": {
+    "all": "Tous",
+    "live": "En direct",
+    "upcoming": "À venir",
+    "finished": "Terminés",
+    "showAll": "Tout afficher"
+  },
+  "calendar": {
+    "title": "Choisir une date",
+    "close": "Fermer le calendrier"
+  },
+  "cache": {
+    "saved": "Données enregistrées",
+    "refreshing": "Actualisation en cours"
+  },
+  "navigation": {
+    "unavailableTitle": "Détails indisponibles",
+    "unavailableStatus": "Le statut du match ne permet pas d’ouvrir des détails fiables."
   }
 }

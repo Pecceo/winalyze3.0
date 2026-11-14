@@ -3,17 +3,19 @@
 
 // Import librerie di base
 import { BlurView } from 'expo-blur';
-import { ArrowBigDown, ArrowBigUp } from 'lucide-react-native';
+import { ChevronDown, ChevronUp } from 'lucide-react-native';
 import React, { memo, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import type { ImageStyle, TextStyle, ViewStyle } from 'react-native';
 import { Surface, TouchableRipple } from 'react-native-paper';
+import ListLogoSvg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 // Import helper/utilità
-import { t } from '@/core/i18n';
+import { t, useLocale } from '@/core/i18n';
 import { logger } from '@/core/logger/logger';
 import { Text as AppText, useAppTheme } from '@/core/theme';
 import { Image } from '@/shared/components/SafeImage';
+import { translateCountryNameByLocale } from '@/src/shared/i18n/country';
 
 // Import componenti/modulo
 import { ht } from '../i18n/register';
@@ -43,11 +45,7 @@ function resolveLeagueHeaderContent(league: League | null) {
   const name = league?.name ?? ht('league.unknown', 'Campionato');
   return {
     countryFlagUri: league?.countryFlag ?? undefined,
-    leagueLogoUri:
-      league?.logo ||
-      (league?.name
-        ? `https://api.dicebear.com/7.x/initials/png?seed=${encodeURIComponent(league.name)}`
-        : undefined),
+    leagueLogoUri: league?.logo || undefined,
     name,
   };
 }
@@ -67,7 +65,7 @@ const LeagueHeaderIndicators = memo(function LeagueHeaderIndicators({
   matchCount?: number;
   styles: LeagueHeaderIndicatorStyles;
 }) {
-  const Icon = isCollapsed ? ArrowBigDown : ArrowBigUp;
+  const Icon = isCollapsed ? ChevronDown : ChevronUp;
   return (
     <View style={styles.headerRight}>
       {typeof liveCount === 'number' && liveCount > 0 ? (
@@ -105,24 +103,32 @@ export function LeagueHeader({
   liveCount,
 }: LeagueHeaderProps) {
   const theme = useAppTheme();
+  const locale = useLocale();
   const blurIntensity = theme.mode === 'dark' ? 55 : 35;
   const cardRadius = theme.radius.md;
-  const titleSize = Math.round((theme.fontSizes.lg + theme.fontSizes.xl) / 2);
-  const iconSize = Math.round(theme.fontSizes.xl);
-  const logoSize = Math.round(theme.spacing['3xl']);
+  const titleSize = theme.fontSizes.sm;
+  const iconSize = theme.fontSizes.lg;
+  const logoSize = 46;
+  const logoHaloId = `today-league-logo-halo-${(league?.id ?? 'unknown').replace(/[^a-zA-Z0-9_-]/g, '-')}`;
   const { countryFlagUri, leagueLogoUri, name } = resolveLeagueHeaderContent(league);
   const styles = useMemo(() => {
     const next: {
       countChip: ViewStyle;
       countText: TextStyle;
       countryFlag: ImageStyle;
+      countryName: TextStyle;
+      countryRow: ViewStyle;
       container: ViewStyle;
       containerClip: ViewStyle;
+      containerExpanded: ViewStyle;
       headerRight: ViewStyle;
       iconWrap: ViewStyle;
       liveChip: ViewStyle;
       liveChipText: TextStyle;
       logo: ImageStyle;
+      logoHalo: ViewStyle;
+      logoSlot: ViewStyle;
+      placeholder: ViewStyle;
       row: ViewStyle;
       titleRow: ViewStyle;
       title: TextStyle;
@@ -142,18 +148,21 @@ export function LeagueHeader({
       },
       countryFlag: {
         borderRadius: theme.radius.xs,
-        height: Math.round(logoSize * 0.6),
-        marginLeft: theme.spacing.sm,
-        width: Math.round(logoSize * 0.9),
+        height: 14,
+        marginRight: theme.spacing.xs,
+        width: 20,
       },
+      countryName: { color: theme.colors.textSecondary, flexShrink: 1, fontSize: theme.fontSizes.xs },
+      countryRow: { alignItems: 'center', flexDirection: 'row', marginTop: 2 },
       container: {
         backgroundColor: theme.colors.transparent,
         borderRadius: cardRadius,
         borderWidth: StyleSheet.hairlineWidth,
-        marginBottom: theme.spacing.sm,
+        marginBottom: 0,
         width: '100%',
       },
       containerClip: { borderRadius: cardRadius, overflow: 'hidden', position: 'relative' },
+      containerExpanded: { borderBottomLeftRadius: 0, borderBottomRightRadius: 0 },
       headerRight: { alignItems: 'center', flexDirection: 'row', gap: theme.spacing.sm },
       iconWrap: { alignItems: 'center', justifyContent: 'center' },
       liveChip: {
@@ -168,11 +177,12 @@ export function LeagueHeader({
         fontSize: theme.fontSizes.xs,
       },
       logo: {
-        borderRadius: theme.radius.sm,
-        height: logoSize,
-        marginRight: theme.spacing.sm,
-        width: logoSize,
+        height: 34,
+        width: 34,
       },
+      logoHalo: { left: -9, position: 'absolute', top: -9 },
+      logoSlot: { alignItems: 'center', borderRadius: theme.radius.sm, height: logoSize, justifyContent: 'center', marginRight: theme.spacing.md, width: logoSize },
+      placeholder: { backgroundColor: withAlpha(theme.colors.textMuted, 0.18), borderRadius: theme.radius.sm },
       row: {
         alignItems: 'center',
         flex: 1,
@@ -180,9 +190,9 @@ export function LeagueHeader({
         minWidth: 0,
       },
       titleRow: {
-        alignItems: 'center',
+        alignItems: 'flex-start',
         flex: 1,
-        flexDirection: 'row',
+        flexDirection: 'column',
         minWidth: 0,
       },
       title: {
@@ -196,7 +206,8 @@ export function LeagueHeader({
         alignItems: 'center',
         flexDirection: 'row',
         justifyContent: 'space-between',
-        padding: theme.spacing.md,
+        paddingHorizontal: theme.spacing.sm,
+        paddingVertical: theme.spacing.xs,
         width: '100%',
       },
     };
@@ -216,8 +227,8 @@ export function LeagueHeader({
   );
 
   return (
-    <Surface style={[styles.container, { borderColor: theme.colors.glassBorder }]} elevation={1}>
-      <View style={styles.containerClip}>
+    <Surface style={[styles.container, !isCollapsed && styles.containerExpanded, { borderColor: theme.colors.glassBorder }]} elevation={0}>
+      <View style={[styles.containerClip, !isCollapsed && styles.containerExpanded]}>
         <BlurView
           intensity={blurIntensity}
           tint={theme.mode === 'dark' ? 'dark' : 'light'}
@@ -232,6 +243,7 @@ export function LeagueHeader({
         />
         <TouchableRipple
           accessibilityRole="button"
+          accessibilityState={{ expanded: !isCollapsed }}
           accessibilityLabel={
             accessibilityLabel ?? `${ht('league.section', 'Sezione lega')}: ${name}`
           }
@@ -245,22 +257,45 @@ export function LeagueHeader({
         >
           <View style={styles.touchContent}>
             <View style={styles.row}>
-              <Image
-                source={leagueLogoUri || undefined}
-                style={styles.logo}
-                contentFit="contain"
-                cachePolicy="memory-disk"
-                onError={() =>
-                  logger.warn('LeagueHeader.logo:error', { uri: leagueLogoUri, id: league?.id })
-                }
-              />
+              <View style={styles.logoSlot}>
+                {leagueLogoUri && theme.mode === 'dark' ? (
+                  <ListLogoSvg
+                    width={64}
+                    height={64}
+                    viewBox="0 0 64 64"
+                    style={styles.logoHalo}
+                    pointerEvents="none"
+                    accessible={false}
+                  >
+                    <Defs>
+                      <RadialGradient id={logoHaloId} cx="50%" cy="50%" r="50%">
+                        <Stop offset={0} stopColor="#EFE6FF" stopOpacity={0.78} />
+                        <Stop offset={0.38} stopColor="#E7DDF7" stopOpacity={0.6} />
+                        <Stop offset={0.68} stopColor="#D8CEEB" stopOpacity={0.18} />
+                        <Stop offset={1} stopColor="#D8CEEB" stopOpacity={0} />
+                      </RadialGradient>
+                    </Defs>
+                    <Rect width={64} height={64} fill={`url(#${logoHaloId})`} />
+                  </ListLogoSvg>
+                ) : null}
+                {leagueLogoUri ? <Image
+                  source={leagueLogoUri || undefined}
+                  style={styles.logo}
+                  contentFit="contain"
+                  cachePolicy="memory-disk"
+                  onError={() =>
+                    logger.warn('LeagueHeader.logo:error', { uri: leagueLogoUri, id: league?.id })
+                  }
+                /> : <View style={[styles.logo, styles.placeholder]} />}
+              </View>
               <View style={styles.titleRow}>
                 <AppText style={styles.title} numberOfLines={1} ellipsizeMode="tail">
                   {name}
                 </AppText>
-                {countryFlagUri ? (
-                  <Image source={countryFlagUri} style={styles.countryFlag} contentFit="cover" />
-                ) : null}
+                {countryFlagUri || league?.countryName ? <View style={styles.countryRow}>
+                  {countryFlagUri ? <Image source={countryFlagUri} style={styles.countryFlag} contentFit="cover" /> : null}
+                  {league?.countryName ? <AppText style={styles.countryName} numberOfLines={1}>{translateCountryNameByLocale(league.countryName, locale)}</AppText> : null}
+                </View> : null}
               </View>
             </View>
             <LeagueHeaderIndicators

@@ -9,6 +9,6 @@
 export const matchesQueryKeys = {
   list: {
     all: ['matches', 'list'] as const,
-    today: (p: { from: string; to: string }) => ['matches', 'list', 'today', p] as const,
+    today: (p: { from: string; to: string; timeZone?: string; dayKey?: string; environment?: string }) => ['matches', 'list', 'today', p] as const,
   },
 } as const;

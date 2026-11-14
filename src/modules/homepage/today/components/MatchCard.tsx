@@ -3,14 +3,13 @@
 // Responsabilità: Mostrare orario, squadre e punteggio; notifica stato.
 
 // Import librerie di base
-import { BlurView } from 'expo-blur';
 import React, { memo, useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import type { ImageStyle, TextStyle, ViewStyle } from 'react-native';
 import { Surface, TouchableRipple } from 'react-native-paper';
 
 // Import helper/utilità
-import { t } from '@/core/i18n';
+import { t, useLocale } from '@/core/i18n';
 import { logger } from '@/core/logger/logger';
 import { useAppTheme } from '@/core/theme';
 import { Image } from '@/shared/components/SafeImage';
@@ -20,6 +19,7 @@ import { formatTimeLocal } from '@/shared/datetime/timezone';
 import { ht } from '../i18n/register';
 import type { Match } from '../services/schemas';
 import { withAlpha } from '../utils/color';
+import { classifyTodayStatus } from '../utils/today';
 
 export type MatchCardProps = {
   match: Match;
@@ -27,20 +27,19 @@ export type MatchCardProps = {
   accessibilityLabel?: string;
   testID?: string;
   onPressIn?: () => void;
+  isLast?: boolean;
 };
 
 type TeamSideStyles = {
   logo: ImageStyle;
+  placeholder: ViewStyle;
   teamCol: ViewStyle;
+  teamColAway: ViewStyle;
   teamName: TextStyle;
+  teamNameAway: TextStyle;
 };
 
 type ScoreStyles = {
-  finishedChip: ViewStyle;
-  finishedChipText: TextStyle;
-  liveDot: ViewStyle;
-  livePill: ViewStyle;
-  livePillText: TextStyle;
   score: TextStyle;
   scoreCol: ViewStyle;
   scoreRow: ViewStyle;
@@ -48,29 +47,33 @@ type ScoreStyles = {
   timeCentered: TextStyle;
 };
 
-function resolveMatchCardModel(match: Match) {
-  const time = match.date ? formatTimeLocal(match.date) : '--:--';
-  const finished = match.status === 'FT';
-  const live = match.status === 'LIVE';
+function resolveMatchCardModel(match: Match, locale: string) {
+  const time = match.date ? formatTimeLocal(match.date, { locale }) : '--:--';
+  const phase = classifyTodayStatus(match.status);
+  const finished = phase === 'finished';
   const homeName = match.home_team?.name ?? t('common.unknown', 'Sconosciuto');
   const awayName = match.away_team?.name ?? t('common.unknown', 'Sconosciuto');
+  const rawStatus = (match.status ?? '').trim().toUpperCase();
+  const statusKey = ['POST', 'POSTPONED'].includes(rawStatus) ? 'postponed'
+    : ['SUSP', 'SUSPENDED'].includes(rawStatus) ? 'suspended'
+    : ['CANCL', 'CANC', 'CANCELLED'].includes(rawStatus) ? 'cancelled'
+    : ['ABAN', 'ABANDONED'].includes(rawStatus) ? 'abandoned'
+    : ['DELAYED', 'DELA'].includes(rawStatus) ? 'delayed'
+    : ['AWARDED', 'AWAR', 'WO'].includes(rawStatus) ? 'awarded'
+    : ['INT', 'INTERRUPTED'].includes(rawStatus) ? 'interrupted' : 'unknown';
   return {
-    awayLogoUri:
-      match.away_team?.logo ||
-      (match.away_team?.name
-        ? `https://api.dicebear.com/7.x/initials/png?seed=${encodeURIComponent(match.away_team.name)}`
-        : undefined),
+    awayLogoUri: match.away_team?.logo || undefined,
     awayName,
     fallbackA11y: `${ht('card.accessibility', 'Partita')}: ${homeName} vs ${awayName} - ${time}`,
     finished,
-    homeLogoUri:
-      match.home_team?.logo ||
-      (match.home_team?.name
-        ? `https://api.dicebear.com/7.x/initials/png?seed=${encodeURIComponent(match.home_team.name)}`
-        : undefined),
+    finalLabel: rawStatus === 'AET' ? 'AET' : ['FTP', 'FT_PEN'].includes(rawStatus) ? 'PEN' : ht('status.finished', 'Finale').toUpperCase(),
+    homeLogoUri: match.home_team?.logo || undefined,
     homeName,
-    isUpcoming: !finished && !live,
-    live,
+    isUpcoming: phase === 'upcoming',
+    isSpecial: phase === 'special',
+    isUnavailable: phase === 'special' || phase === 'unknown',
+    isUnknown: phase === 'unknown',
+    statusLabel: ht(`status.${statusKey}`, 'Stato non verificato'),
     time,
   };
 }
@@ -88,18 +91,21 @@ const MatchTeamSide = memo(function MatchTeamSide({
   side: 'home' | 'away';
   styles: TeamSideStyles;
 }) {
+  const words = name.trim().split(/\s+/);
+  const allowsTwoLines = words.length >= 3 || (words.length === 2 && (words[0]?.length ?? 0) >= 6);
+  const logo = logoUri ? <Image
+    source={logoUri || undefined}
+    style={styles.logo}
+    contentFit="contain"
+    cachePolicy="memory-disk"
+    onError={() => logger.warn('MatchCard.logo:error', { side, uri: logoUri, id: matchId })}
+  /> : <View style={[styles.logo, styles.placeholder]} />;
+  const nameText = <Text style={[styles.teamName, side === 'away' && styles.teamNameAway]} numberOfLines={allowsTwoLines ? 2 : 1} ellipsizeMode="tail">
+    {name}
+  </Text>;
   return (
-    <View style={styles.teamCol}>
-      <Image
-        source={logoUri || undefined}
-        style={styles.logo}
-        contentFit="contain"
-        cachePolicy="memory-disk"
-        onError={() => logger.warn('MatchCard.logo:error', { side, uri: logoUri, id: matchId })}
-      />
-      <Text style={styles.teamName} numberOfLines={2}>
-        {name}
-      </Text>
+    <View style={[styles.teamCol, side === 'away' && styles.teamColAway]}>
+      {side === 'away' ? <>{nameText}{logo}</> : <>{logo}{nameText}</>}
     </View>
   );
 });
@@ -109,7 +115,7 @@ const MatchScore = memo(function MatchScore({
   finished,
   homeScore,
   isUpcoming,
-  live,
+  isUnknown,
   styles,
   time,
 }: {
@@ -117,33 +123,21 @@ const MatchScore = memo(function MatchScore({
   finished: boolean;
   homeScore: Match['score_home'];
   isUpcoming: boolean;
-  live: boolean;
+  isUnknown: boolean;
   styles: ScoreStyles;
   time: string;
 }) {
   return (
     <View style={styles.scoreCol}>
-      {finished || live ? (
+      {finished ? (
         <View style={styles.scoreRow}>
           <Text style={styles.score}>{homeScore ?? '-'}</Text>
           <Text style={styles.scoreSep}>-</Text>
           <Text style={styles.score}>{awayScore ?? '-'}</Text>
         </View>
       ) : isUpcoming ? (
-        <Text style={styles.timeCentered}>{time}</Text>
-      ) : null}
-      {live ? (
-        <View style={styles.livePill}>
-          <View style={styles.liveDot} />
-          <Text style={styles.livePillText}>{ht('status.live', 'Live').toUpperCase()}</Text>
-        </View>
-      ) : finished ? (
-        <View style={styles.finishedChip}>
-          <Text style={styles.finishedChipText}>
-            {ht('status.finished', 'Finale').toUpperCase()}
-          </Text>
-        </View>
-      ) : null}
+        <Text style={styles.timeCentered} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{time}</Text>
+      ) : <Text style={styles.timeCentered} numberOfLines={1}>{isUnknown ? '?' : '—'}</Text>}
     </View>
   );
 });
@@ -154,31 +148,33 @@ export function MatchCard({
   accessibilityLabel,
   testID,
   onPressIn,
+  isLast = false,
 }: MatchCardProps) {
   const theme = useAppTheme();
-  const blurIntensity = theme.mode === 'dark' ? 55 : 35;
+  const locale = useLocale();
   const cardRadius = theme.radius.md;
-  const timeFontSize = Math.round((theme.fontSizes.md + theme.fontSizes.lg) / 2);
-  const teamNameSize = Math.round((theme.fontSizes.xs + theme.fontSizes.sm) / 2);
-  const logoSize = Math.round(theme.spacing['4xl']);
-  const model = resolveMatchCardModel(match);
+  const timeFontSize = theme.fontSizes.sm;
+  const scoreFontSize = theme.fontSizes.md;
+  const teamNameSize = Math.max(10, theme.fontSizes.xs - 1);
+  const logoSize = 24;
+  const model = resolveMatchCardModel(match, locale);
 
   const styles = useMemo(() => {
     const next: {
       card: ViewStyle;
+      cardLast: ViewStyle;
       cardClip: ViewStyle;
-      finishedChip: ViewStyle;
-      finishedChipText: TextStyle;
-      liveDot: ViewStyle;
-      livePill: ViewStyle;
-      livePillText: TextStyle;
       logo: ImageStyle;
+      placeholder: ViewStyle;
       score: TextStyle;
       scoreCol: ViewStyle;
       scoreRow: ViewStyle;
       scoreSep: TextStyle;
+      specialStatus: TextStyle;
       teamCol: ViewStyle;
+      teamColAway: ViewStyle;
       teamName: TextStyle;
+      teamNameAway: TextStyle;
       teamsRow: ViewStyle;
       touch: ViewStyle;
       touchContent: ViewStyle;
@@ -187,83 +183,54 @@ export function MatchCard({
       timeRow: ViewStyle;
     } = {
       card: {
-        backgroundColor: theme.colors.transparent,
+        backgroundColor: theme.colors.surface,
         borderColor: theme.colors.glassBorder,
-        borderRadius: cardRadius,
+        borderRadius: 0,
         borderWidth: StyleSheet.hairlineWidth,
-        marginBottom: theme.spacing.sm,
+        marginBottom: 0,
       },
       cardClip: {
-        borderRadius: cardRadius,
+        borderRadius: 0,
         overflow: 'hidden',
         position: 'relative',
       },
-      finishedChip: {
-        backgroundColor: withAlpha(theme.colors.textMuted, 0.14),
-        borderRadius: theme.radius.pill,
-        marginTop: theme.spacing.xs,
-        paddingHorizontal: theme.spacing.sm,
-        paddingVertical: 1,
-      },
-      finishedChipText: {
-        color: theme.colors.textMuted,
-        fontFamily: theme.fonts.bold,
-        fontSize: Math.max(9, theme.fontSizes.xs - 1),
-        letterSpacing: 0.4,
-      },
-      liveDot: {
-        backgroundColor: theme.colors.white,
-        borderRadius: 3,
-        height: 5,
-        marginRight: 4,
-        width: 5,
-      },
-      livePill: {
-        alignItems: 'center',
-        backgroundColor: theme.colors.danger,
-        borderRadius: theme.radius.pill,
-        flexDirection: 'row',
-        marginTop: theme.spacing.xs,
-        paddingHorizontal: theme.spacing.sm,
-        paddingVertical: 1,
-      },
-      livePillText: {
-        color: theme.colors.white,
-        fontFamily: theme.fonts.bold,
-        fontSize: Math.max(9, theme.fontSizes.xs - 1),
-        letterSpacing: 0.4,
-      },
+      cardLast: { borderBottomLeftRadius: cardRadius, borderBottomRightRadius: cardRadius },
       logo: {
         backgroundColor: theme.colors.transparent,
         height: logoSize,
-        marginBottom: theme.spacing.sm,
         width: logoSize,
       },
+      placeholder: { backgroundColor: withAlpha(theme.colors.textMuted, 0.18), borderRadius: logoSize / 2 },
       score: {
         color: theme.colors.textPrimary,
         fontFamily: theme.fonts.bold,
-        fontSize: timeFontSize,
+        fontSize: scoreFontSize,
       },
-      scoreCol: { alignItems: 'center', flex: 1 },
+      scoreCol: { alignItems: 'center', width: 58 },
       scoreRow: { alignItems: 'center', flexDirection: 'row' },
       scoreSep: {
         color: theme.colors.textPrimary,
         fontFamily: theme.fonts.bold,
-        fontSize: timeFontSize,
+        fontSize: scoreFontSize,
         marginHorizontal: theme.spacing.sm,
       },
-      teamCol: { alignItems: 'center', flex: 1 },
+      specialStatus: { color: theme.colors.textMuted, fontFamily: theme.fonts.medium, fontSize: theme.fontSizes.xs, marginTop: theme.spacing.xs, textAlign: 'center' },
+      teamCol: { alignItems: 'center', columnGap: 4, flex: 1, flexDirection: 'row', minWidth: 0 },
+      teamColAway: { justifyContent: 'flex-end' },
       teamName: {
         color: theme.colors.textPrimary,
         fontFamily: theme.fonts.medium,
         fontSize: teamNameSize,
-        textAlign: 'center',
+        flexShrink: 1,
+        textAlign: 'left',
       },
-      teamsRow: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
+      teamNameAway: { textAlign: 'right' },
+      teamsRow: { alignItems: 'center', columnGap: 4, flexDirection: 'row', justifyContent: 'space-between' },
       touch: { borderRadius: cardRadius },
       touchContent: {
         paddingHorizontal: theme.spacing.md,
-        paddingVertical: theme.spacing.sm,
+        minHeight: 48,
+        paddingVertical: theme.spacing.xs,
       },
       time: {
         color: theme.colors.textPrimary,
@@ -279,18 +246,13 @@ export function MatchCard({
     };
 
     return next;
-  }, [theme, cardRadius, logoSize, timeFontSize, teamNameSize]);
+  }, [theme, cardRadius, logoSize, timeFontSize, scoreFontSize, teamNameSize]);
   const teamSideStyles = useMemo<TeamSideStyles>(
-    () => ({ logo: styles.logo, teamCol: styles.teamCol, teamName: styles.teamName }),
+    () => ({ logo: styles.logo, placeholder: styles.placeholder, teamCol: styles.teamCol, teamColAway: styles.teamColAway, teamName: styles.teamName, teamNameAway: styles.teamNameAway }),
     [styles],
   );
   const scoreStyles = useMemo<ScoreStyles>(
     () => ({
-      finishedChip: styles.finishedChip,
-      finishedChipText: styles.finishedChipText,
-      liveDot: styles.liveDot,
-      livePill: styles.livePill,
-      livePillText: styles.livePillText,
       score: styles.score,
       scoreCol: styles.scoreCol,
       scoreRow: styles.scoreRow,
@@ -301,36 +263,18 @@ export function MatchCard({
   );
 
   return (
-    <Surface style={styles.card} elevation={1}>
+    <Surface style={[styles.card, isLast && styles.cardLast]} elevation={0}>
       <View style={styles.cardClip}>
-        <BlurView
-          intensity={blurIntensity}
-          tint={theme.mode === 'dark' ? 'dark' : 'light'}
-          style={[StyleSheet.absoluteFill, { borderRadius: cardRadius }]}
-        />
-        <View
-          pointerEvents="none"
-          style={[
-            StyleSheet.absoluteFill,
-            { backgroundColor: theme.colors.tabBarBg, borderRadius: cardRadius },
-          ]}
-        />
         <TouchableRipple
           accessibilityRole="button"
-          accessibilityLabel={accessibilityLabel ?? model.fallbackA11y}
-          accessibilityHint={ht('card.hint', 'Apri i dettagli della partita')}
+          accessibilityLabel={`${accessibilityLabel ?? model.fallbackA11y}, ${model.finished ? `${match.score_home ?? '–'} - ${match.score_away ?? '–'}, ${model.finalLabel}` : model.isUpcoming ? model.time : model.statusLabel}`}
+          accessibilityHint={model.isUnavailable ? ht('card.unavailableHint', 'Mostra perché il dettaglio non è disponibile') : ht('card.hint', 'Apri i dettagli della partita')}
           testID={testID ?? `match-card-${match.id}`}
           style={styles.touch}
           onPress={onPress}
           onPressIn={onPressIn}
         >
           <View style={styles.touchContent}>
-            {!model.isUpcoming && (
-              <View style={styles.timeRow}>
-                <Text style={styles.time}>{model.time}</Text>
-              </View>
-            )}
-
             <View style={styles.teamsRow}>
               <MatchTeamSide
                 logoUri={model.homeLogoUri}
@@ -344,7 +288,7 @@ export function MatchCard({
                 finished={model.finished}
                 homeScore={match.score_home}
                 isUpcoming={model.isUpcoming}
-                live={model.live}
+                isUnknown={model.isUnknown}
                 styles={scoreStyles}
                 time={model.time}
               />
@@ -356,6 +300,7 @@ export function MatchCard({
                 styles={teamSideStyles}
               />
             </View>
+            {model.isSpecial ? <Text style={styles.specialStatus}>{model.statusLabel}</Text> : null}
           </View>
         </TouchableRipple>
       </View>

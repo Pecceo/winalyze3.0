@@ -35,6 +35,21 @@ jest.mock('../i18n/register', () => ({
   registerHomepageTodayI18n: jest.fn(),
 }));
 
+jest.mock('react-native-svg', () => {
+  const ReactLocal = jest.requireActual('react');
+  const SvgElement = ({ children, ...props }: any) =>
+    ReactLocal.createElement('SvgElement', props, children);
+
+  return {
+    __esModule: true,
+    default: SvgElement,
+    Defs: SvgElement,
+    RadialGradient: SvgElement,
+    Rect: SvgElement,
+    Stop: SvgElement,
+  };
+});
+
 jest.mock('lucide-react-native', () => ({
   ArrowBigDown: () => null,
   ArrowBigUp: () => null,
@@ -43,6 +58,8 @@ jest.mock('lucide-react-native', () => ({
   ChevronRight: () => null,
   ChevronDown: () => null,
   ChevronUp: () => null,
+  Radio: () => null,
+  Trophy: () => null,
 }));
 
 jest.mock('react-native-paper', () => {

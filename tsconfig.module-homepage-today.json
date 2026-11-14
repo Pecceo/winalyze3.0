@@ -9,7 +9,8 @@
       "@/shared/*": ["./src/shared/*"],
       "@/types/*": ["./src/types/*"],
       "@/src/*": ["./src/*"],
-      "@/app/*": ["./app/*"]
+      "@/app/*": ["./app/*"],
+      "@/app-lib/*": ["./src/app-lib/*"]
     }
   },
   "include": ["src/modules/homepage/today/**/*", "src/core/i18n/**/*"],

@@ -9,6 +9,20 @@ jest.mock('@/core/logger/logger', () => ({
   logger: { warn: jest.fn(), info: jest.fn(), error: jest.fn() },
 }));
 jest.mock('@/shared/datetime/timezone', () => ({ formatTimeLocal: () => '12:00' }));
+jest.mock('react-native-svg', () => {
+  const ReactLocal = jest.requireActual('react');
+  const SvgElement = ({ children, ...props }: any) =>
+    ReactLocal.createElement('SvgElement', props, children);
+
+  return {
+    __esModule: true,
+    default: SvgElement,
+    Defs: SvgElement,
+    RadialGradient: SvgElement,
+    Rect: SvgElement,
+    Stop: SvgElement,
+  };
+});
 jest.mock('../i18n/register', () => ({
   ht: (_k: string, d?: string) => _k === 'status.postponed' ? 'Rinviata' : d ?? _k,
   registerHomepageTodayI18n: jest.fn(),

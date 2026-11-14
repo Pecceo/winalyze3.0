@@ -151,7 +151,8 @@ export function MatchCard({
   const theme = useAppTheme();
   const locale = useLocale();
   const cardRadius = theme.radius.md;
-  const timeFontSize = Math.round((theme.fontSizes.md + theme.fontSizes.lg) / 2);
+  const timeFontSize = theme.fontSizes.sm;
+  const scoreFontSize = theme.fontSizes.md;
   const teamNameSize = Math.max(11, theme.fontSizes.xs);
   const logoSize = 24;
   const model = resolveMatchCardModel(match, locale);
@@ -161,8 +162,6 @@ export function MatchCard({
       card: ViewStyle;
       cardLast: ViewStyle;
       cardClip: ViewStyle;
-      finishedChip: ViewStyle;
-      finishedChipText: TextStyle;
       logo: ImageStyle;
       placeholder: ViewStyle;
       score: TextStyle;
@@ -194,20 +193,6 @@ export function MatchCard({
         position: 'relative',
       },
       cardLast: { borderBottomLeftRadius: cardRadius, borderBottomRightRadius: cardRadius },
-      finishedChip: {
-        alignSelf: 'center',
-        backgroundColor: withAlpha(theme.colors.textMuted, 0.14),
-        borderRadius: theme.radius.pill,
-        marginTop: theme.spacing.xs,
-        paddingHorizontal: theme.spacing.sm,
-        paddingVertical: 1,
-      },
-      finishedChipText: {
-        color: theme.colors.textMuted,
-        fontFamily: theme.fonts.bold,
-        fontSize: Math.max(9, theme.fontSizes.xs - 1),
-        letterSpacing: 0.4,
-      },
       logo: {
         backgroundColor: theme.colors.transparent,
         height: logoSize,
@@ -217,14 +202,14 @@ export function MatchCard({
       score: {
         color: theme.colors.textPrimary,
         fontFamily: theme.fonts.bold,
-        fontSize: timeFontSize,
+        fontSize: scoreFontSize,
       },
       scoreCol: { alignItems: 'center', width: 58 },
       scoreRow: { alignItems: 'center', flexDirection: 'row' },
       scoreSep: {
         color: theme.colors.textPrimary,
         fontFamily: theme.fonts.bold,
-        fontSize: timeFontSize,
+        fontSize: scoreFontSize,
         marginHorizontal: theme.spacing.sm,
       },
       specialStatus: { color: theme.colors.textMuted, fontFamily: theme.fonts.medium, fontSize: teamNameSize, marginTop: theme.spacing.xs, textAlign: 'center' },
@@ -259,7 +244,7 @@ export function MatchCard({
     };
 
     return next;
-  }, [theme, cardRadius, logoSize, timeFontSize, teamNameSize]);
+  }, [theme, cardRadius, logoSize, timeFontSize, scoreFontSize, teamNameSize]);
   const teamSideStyles = useMemo<TeamSideStyles>(
     () => ({ logo: styles.logo, placeholder: styles.placeholder, teamCol: styles.teamCol, teamColAway: styles.teamColAway, teamName: styles.teamName, teamNameAway: styles.teamNameAway }),
     [styles],
@@ -313,7 +298,6 @@ export function MatchCard({
                 styles={teamSideStyles}
               />
             </View>
-            {model.finished ? <View style={styles.finishedChip}><Text style={styles.finishedChipText}>{model.finalLabel}</Text></View> : null}
             {model.isSpecial ? <Text style={styles.specialStatus}>{model.statusLabel}</Text> : null}
           </View>
         </TouchableRipple>

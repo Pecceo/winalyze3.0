@@ -27,12 +27,12 @@ const stadium = require('../../../../../assets/images/WinAlyze_APP01_Asset_Grafi
 const localStyles = StyleSheet.create({
   backdrop: { backgroundColor: todayColors.backdrop, flex: 1, justifyContent: 'flex-end' },
   backdropLight: { backgroundColor: todayColors.lightOverlay },
-  filter: { alignItems: 'center', borderColor: todayColors.selected, borderRadius: 24, borderWidth: 1, flex: 1, justifyContent: 'center', minHeight: 44, minWidth: 0, paddingHorizontal: 4 },
-  filterSelected: { backgroundColor: todayColors.transparent, borderWidth: 1.5 },
+  filter: { alignItems: 'center', borderColor: todayColors.border, borderRadius: 24, borderWidth: 1, flex: 1, justifyContent: 'center', minHeight: 44, minWidth: 0, paddingHorizontal: 4 },
+  filterSelected: { backgroundColor: todayColors.transparent, borderColor: todayColors.selected, borderWidth: 1.5 },
   filterText: { color: todayColors.muted, fontSize: 12, fontWeight: '600', textAlign: 'center' },
   filterTextLight: { color: todayColors.lightText },
   filterTextSelected: { color: todayColors.selected },
-  filters: { flexDirection: 'row', flexWrap: 'nowrap', gap: 6, paddingBottom: 12, paddingHorizontal: 16 },
+  filters: { flexDirection: 'row', flexWrap: 'nowrap', gap: 6, paddingBottom: 12 },
   handle: { alignSelf: 'center', backgroundColor: todayColors.border, borderRadius: 4, height: 4, marginBottom: 14, width: 44 },
   list: { flex: 1 },
   resultCount: { color: todayColors.muted, fontSize: 12, paddingBottom: 8, paddingHorizontal: 20 },
@@ -44,7 +44,6 @@ const localStyles = StyleSheet.create({
   sheetLight: { backgroundColor: todayColors.white },
   sheetTitle: { color: todayColors.white, flex: 1, fontSize: 20, fontWeight: '700', minWidth: 0 },
   sheetTitleLight: { color: todayColors.lightText },
-  summary: { paddingHorizontal: 16 },
 });
 
 export function TodayScreenContent({ model }: { model: TodayScreenModel }) {
@@ -193,7 +192,7 @@ export function TodayScreenContent({ model }: { model: TodayScreenModel }) {
         ) : null}
         {!isToday ? <TouchableRipple onPress={returnToToday} style={localStyles.returnToday} accessibilityRole="button" testID="today-return-today"><Text style={[localStyles.filterText, theme.mode === 'light' && localStyles.filterTextLight]}>{ht('date.returnToday', 'Torna a oggi')}</Text></TouchableRipple> : null}
       </View>
-      <View style={localStyles.summary}><TodaySummary model={model} /></View>
+      <View><TodaySummary model={model} /></View>
       <View style={localStyles.filters}>
         {([
           ['all', ht('filter.all', 'Tutte')],

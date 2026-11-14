@@ -361,7 +361,6 @@ export function useTodayScreenModel() {
       section: { marginBottom: theme.spacing.lg },
       simpleHeader: {
         paddingBottom: theme.spacing.md,
-        paddingHorizontal: theme.spacing.lg,
         paddingTop: theme.spacing['2xl'],
       },
       stateContainer: {

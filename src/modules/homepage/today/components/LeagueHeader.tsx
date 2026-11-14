@@ -8,6 +8,7 @@ import React, { memo, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import type { ImageStyle, TextStyle, ViewStyle } from 'react-native';
 import { Surface, TouchableRipple } from 'react-native-paper';
+import ListLogoSvg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 // Import helper/utilità
 import { t, useLocale } from '@/core/i18n';
@@ -107,7 +108,8 @@ export function LeagueHeader({
   const cardRadius = theme.radius.md;
   const titleSize = theme.fontSizes.sm;
   const iconSize = theme.fontSizes.lg;
-  const logoSize = 36;
+  const logoSize = 46;
+  const logoHaloId = `today-league-logo-halo-${(league?.id ?? 'unknown').replace(/[^a-zA-Z0-9_-]/g, '-')}`;
   const { countryFlagUri, leagueLogoUri, name } = resolveLeagueHeaderContent(league);
   const styles = useMemo(() => {
     const next: {
@@ -124,6 +126,7 @@ export function LeagueHeader({
       liveChip: ViewStyle;
       liveChipText: TextStyle;
       logo: ImageStyle;
+      logoHalo: ViewStyle;
       logoSlot: ViewStyle;
       placeholder: ViewStyle;
       row: ViewStyle;
@@ -174,10 +177,11 @@ export function LeagueHeader({
         fontSize: theme.fontSizes.xs,
       },
       logo: {
-        height: 28,
-        width: 28,
+        height: 34,
+        width: 34,
       },
-      logoSlot: { alignItems: 'center', backgroundColor: '#FFFFFF', borderRadius: theme.radius.sm, height: logoSize, justifyContent: 'center', marginRight: theme.spacing.sm, width: logoSize },
+      logoHalo: { left: -9, position: 'absolute', top: -9 },
+      logoSlot: { alignItems: 'center', borderRadius: theme.radius.sm, height: logoSize, justifyContent: 'center', marginRight: theme.spacing.md, width: logoSize },
       placeholder: { backgroundColor: withAlpha(theme.colors.textMuted, 0.18), borderRadius: theme.radius.sm },
       row: {
         alignItems: 'center',
@@ -254,6 +258,26 @@ export function LeagueHeader({
           <View style={styles.touchContent}>
             <View style={styles.row}>
               <View style={styles.logoSlot}>
+                {leagueLogoUri && theme.mode === 'dark' ? (
+                  <ListLogoSvg
+                    width={64}
+                    height={64}
+                    viewBox="0 0 64 64"
+                    style={styles.logoHalo}
+                    pointerEvents="none"
+                    accessible={false}
+                  >
+                    <Defs>
+                      <RadialGradient id={logoHaloId} cx="50%" cy="50%" r="50%">
+                        <Stop offset={0} stopColor="#EFE6FF" stopOpacity={0.78} />
+                        <Stop offset={0.38} stopColor="#E7DDF7" stopOpacity={0.6} />
+                        <Stop offset={0.68} stopColor="#D8CEEB" stopOpacity={0.18} />
+                        <Stop offset={1} stopColor="#D8CEEB" stopOpacity={0} />
+                      </RadialGradient>
+                    </Defs>
+                    <Rect width={64} height={64} fill={`url(#${logoHaloId})`} />
+                  </ListLogoSvg>
+                ) : null}
                 {leagueLogoUri ? <Image
                   source={leagueLogoUri || undefined}
                   style={styles.logo}

@@ -14,6 +14,18 @@ type TestHandler = (event: Record<string, unknown>, context: TestContext) => voi
 const mockHandlers: Array<Record<string, TestHandler | undefined>> = [];
 const mockPendingRnCallbacks: Array<() => unknown> = [];
 
+function getCapturedHandlers(index = 0) {
+  const handlers = mockHandlers[index];
+  if (!handlers) throw new Error(`Expected captured scroll handlers at index ${index}`);
+  return handlers;
+}
+
+function getPendingRnCallback(index: number) {
+  const callback = mockPendingRnCallbacks[index];
+  if (!callback) throw new Error(`Expected pending RN callback at index ${index}`);
+  return callback;
+}
+
 jest.mock('react-native-reanimated', () => {
   const actual = jest.requireActual('react-native-reanimated');
   return {
@@ -66,7 +78,7 @@ describe('useLeagueTabScroll focus guard', () => {
       <LeagueTabScrollContext.Provider value={state}>{children}</LeagueTabScrollContext.Provider>
     );
     renderHook(() => useLeagueTabScroll(), { wrapper });
-    const handlers = mockHandlers[0];
+    const handlers = getCapturedHandlers();
     const context = { interacting: false, bottomBounce: false };
 
     act(() => {
@@ -93,7 +105,7 @@ describe('useLeagueTabScroll focus guard', () => {
       <LeagueTabScrollContext.Provider value={state}>{children}</LeagueTabScrollContext.Provider>
     );
     renderHook(() => useLeagueTabScroll(), { wrapper });
-    const handlers = mockHandlers[0];
+    const handlers = getCapturedHandlers();
     const context = { interacting: false, bottomBounce: false };
     const timersBeforeEndDrag = jest.getTimerCount();
 
@@ -123,7 +135,7 @@ describe('useLeagueTabScroll focus guard', () => {
       <LeagueTabScrollContext.Provider value={state}>{children}</LeagueTabScrollContext.Provider>
     );
     renderHook(() => useLeagueTabScroll(), { wrapper });
-    const handlers = mockHandlers[0];
+    const handlers = getCapturedHandlers();
     const context = { interacting: false, bottomBounce: false };
     scheduleSpy.mockImplementation((callback, ...args) => {
       mockPendingRnCallbacks.push(() => callback(...args));
@@ -139,9 +151,9 @@ describe('useLeagueTabScroll focus guard', () => {
 
     await act(async () => {
       // Deliver the current settle first, then the older end-drag and cancel callbacks.
-      mockPendingRnCallbacks[2]();
-      mockPendingRnCallbacks[0]();
-      mockPendingRnCallbacks[1]();
+      getPendingRnCallback(2)();
+      getPendingRnCallback(0)();
+      getPendingRnCallback(1)();
       expect(jest.getTimerCount()).toBeGreaterThan(0);
       jest.advanceTimersByTime(120);
       await Promise.resolve();

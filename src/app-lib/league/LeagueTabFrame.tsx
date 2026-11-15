@@ -12,6 +12,7 @@ export function LeagueTabFrame({ children }: { children: React.ReactNode }) {
   const league = useLeagueContext();
   const focused = useRef(false);
   const offset = useRef(0);
+  const previousScope = useRef(`${league?.leagueId}:${league?.leagueData?.season}`);
   const report = league?.headerScroll?.report;
   const settle = league?.headerScroll?.settle;
   const scope = `${league?.leagueId}:${league?.leagueData?.season}`;
@@ -28,11 +29,15 @@ export function LeagueTabFrame({ children }: { children: React.ReactNode }) {
         report?.(y, false, interacting);
       },
     }),
-    [report, settle],
+    [report, scope, settle],
   );
   useFocusEffect(
     useCallback(() => {
       focused.current = true;
+      if (previousScope.current !== scope) {
+        offset.current = 0;
+        previousScope.current = scope;
+      }
       report?.(offset.current, true);
       return () => {
         focused.current = false;

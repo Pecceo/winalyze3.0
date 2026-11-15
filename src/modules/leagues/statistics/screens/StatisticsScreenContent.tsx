@@ -2,7 +2,8 @@
 // Descrizione: Presentazione della schermata statistiche, separata dalla composizione del modello.
 
 import React from 'react';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import { t } from '@/core/i18n';
 import { Text } from '@/core/theme';
@@ -49,7 +50,7 @@ export function StatisticsScreenContent({ model }: { model: StatisticsScreenMode
 
   return (
     <View style={styles.container} testID="screen.league.statistics">
-      <ScrollView
+      <Animated.ScrollView
         {...leagueScroll}
         style={styles.scroll}
         contentContainerStyle={styles.pad}
@@ -132,7 +133,7 @@ export function StatisticsScreenContent({ model }: { model: StatisticsScreenMode
             testID={`league.statistics.leaderboard.${mode}.${activeField}`}
           />
         </QueryState>
-      </ScrollView>
+      </Animated.ScrollView>
     </View>
   );
 }

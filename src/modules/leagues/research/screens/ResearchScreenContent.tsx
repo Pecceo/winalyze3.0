@@ -1,5 +1,6 @@
 import React, { useCallback } from 'react';
-import { FlatList, View } from 'react-native';
+import { View } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import { useLeagueTabScroll } from '@/shared/hooks/useLeagueTabScroll';
 import { AppEmptyState, AppErrorState } from '@/shared/ui/states';
@@ -90,7 +91,7 @@ export function ResearchScreenContent({ model }: { model: Model }) {
   );
   return (
     <View style={model.styles.container} testID="screen.league.research">
-      <FlatList
+      <Animated.FlatList
         {...leagueScroll}
         data={model.results}
         keyExtractor={(item, index) => `${item.id}-${index}`}

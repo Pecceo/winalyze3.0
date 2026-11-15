@@ -6,8 +6,9 @@
 // Utilizzo: Richiamato dalla route della tab performance della league.
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, ScrollView, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 import type { ViewStyle } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import { track } from '@/core/analytics';
 import { useAppTheme } from '@/core/theme';
@@ -204,7 +205,7 @@ function PerformanceInnerScreen({
           ) : null}
         </View>
         <CategoryChips categories={categories} active={categoryKey} onChange={onCategoryChange} />
-        <ScrollView
+        <Animated.ScrollView
         {...leagueScroll}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.scrollContent}
@@ -219,7 +220,7 @@ function PerformanceInnerScreen({
             isSelected={isSelected}
             onToggleTeam={toggleTeam}
           />
-        </ScrollView>
+        </Animated.ScrollView>
       </View>
     </QueryState>
   );

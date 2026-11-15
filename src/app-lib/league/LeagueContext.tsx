@@ -1,5 +1,5 @@
 import React, { createContext, useContext } from 'react';
-import type { Animated } from 'react-native';
+import type { SharedValue } from 'react-native-reanimated';
 
 export type LeagueLeader = {
   teamId: string;
@@ -63,18 +63,13 @@ export type LeagueContextValue = {
   retry?: (() => void) | undefined;
   pendingSeason?: number | null | undefined;
   headerScroll?: {
-    progress: Animated.Value;
+    progress: SharedValue<number>;
+    reduceMotionValue: SharedValue<boolean>;
+    settling: SharedValue<boolean>;
+    settleTarget: SharedValue<number | null>;
+    settleGeneration: SharedValue<number>;
     collapsed: boolean;
     reduceMotion: boolean;
-    report: (
-      offset: number,
-      reset?: boolean,
-      interacting?: boolean,
-      maxOffset?: number,
-      suppressExpansion?: boolean,
-      allowTopReveal?: boolean,
-    ) => void;
-    settle: () => void;
   };
 };
 

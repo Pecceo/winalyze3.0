@@ -4,8 +4,9 @@
 // Responsabilità: Presentazionale su Referee[] + metrica attiva; FlatList per performance.
 
 import React, { useCallback, useMemo } from 'react';
-import { FlatList, RefreshControl, View } from 'react-native';
+import { RefreshControl, View } from 'react-native';
 import type { TextStyle, ViewStyle } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Text, useAppTheme } from '@/core/theme';
@@ -242,7 +243,7 @@ export function RefereeRanking({
   );
 
   return (
-    <FlatList
+    <Animated.FlatList
         {...leagueScroll}
       data={referees}
       keyExtractor={(item: Referee) => item.id}

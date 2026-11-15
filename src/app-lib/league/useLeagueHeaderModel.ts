@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
-import { Animated } from 'react-native';
+import { useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAppTheme } from '@/core/theme';
@@ -14,7 +14,7 @@ export function useLeagueHeaderModel() {
   const theme = useAppTheme();
   const insets = useSafeAreaInsets();
   const [seasonPickerVisible, setSeasonPickerVisible] = useState(false);
-  const [staticProgress] = useState(() => new Animated.Value(0));
+  const staticProgress = useSharedValue(0);
   const data = context?.leagueData ?? null;
   const palette = useMemo(
     () =>

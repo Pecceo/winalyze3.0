@@ -1,5 +1,7 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, StyleSheet, Text, View } from 'react-native';
+import type { ScrollView } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import { Image } from '@/shared/components/SafeImage';
 import { useLeagueTabScroll } from '@/shared/hooks/useLeagueTabScroll';
@@ -205,7 +207,7 @@ export function QuotesScreenContent(props: QuotesScreenContentProps) {
 
   return (
     <View style={styles.container} testID="screen.league.quotes">
-      <ScrollView
+      <Animated.ScrollView
         {...leagueScroll}
         contentContainerStyle={styles.scrollContent}
         ref={scrollRef}
@@ -322,7 +324,7 @@ export function QuotesScreenContent(props: QuotesScreenContentProps) {
             {lq('resetAllCta', 'Tocca qui per azzerare tutte le selezioni')}
           </Text>
         </View>
-      </ScrollView>
+      </Animated.ScrollView>
     </View>
   );
 }

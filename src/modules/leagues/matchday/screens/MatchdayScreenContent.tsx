@@ -2,7 +2,8 @@
 // Descrizione: Presentazione della tab "Giornata".
 
 import React from 'react';
-import { RefreshControl, ScrollView, View } from 'react-native';
+import { RefreshControl, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import { useLeagueTabScroll } from '@/shared/hooks/useLeagueTabScroll';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
@@ -132,14 +133,14 @@ export function MatchdayScreenContent({ model }: { model: MatchdayScreenModel })
         onSelect={onSelectRound}
         onClose={() => setSheetVisible(false)}
       />
-      <ScrollView
+      <Animated.ScrollView
         {...leagueScroll}
         contentContainerStyle={styles.scrollContent}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
         testID="matchday.scroll"
       >
         <MatchdayFixtures model={model} />
-      </ScrollView>
+      </Animated.ScrollView>
     </View>
   );
 }

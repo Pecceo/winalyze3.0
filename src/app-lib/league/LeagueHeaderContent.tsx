@@ -4,7 +4,6 @@ import { ArrowLeft, Check, ChevronDown, Home, X } from 'lucide-react-native';
 import React, { memo, useCallback, useState } from 'react';
 import {
   ActivityIndicator,
-  Animated,
   FlatList,
   Modal,
   Pressable,
@@ -13,6 +12,7 @@ import {
   type ListRenderItemInfo,
 } from 'react-native';
 import { IconButton } from 'react-native-paper';
+import Animated, { interpolate, useAnimatedStyle } from 'react-native-reanimated';
 
 import { Text } from '@/core/theme';
 import tokens from '@/modules/homepage/home/lib/a2VisualTokens.json';
@@ -130,15 +130,20 @@ function LeagueIdentity({
   styles: ReturnType<typeof useLeagueHeaderStyles>;
 }) {
   const [failedUri, setFailedUri] = useState<string | null>(null);
-  const size = model.progress.interpolate({ inputRange: [0, 1], outputRange: [68, 36] });
-  const padding = model.progress.interpolate({ inputRange: [0, 1], outputRange: [22, 8] });
+  const identityStyle = useAnimatedStyle(() => ({
+    paddingVertical: interpolate(model.progress.value, [0, 1], [22, 8]),
+  }));
+  const logoStyle = useAnimatedStyle(() => {
+    const size = interpolate(model.progress.value, [0, 1], [68, 36]);
+    return { width: size, height: size };
+  });
   return (
     <Animated.View
-      style={[styles.heroRow, { paddingVertical: padding }]}
+      style={[styles.heroRow, identityStyle]}
       testID="league-header-identity"
     >
       <Animated.View
-        style={[styles.logoWrap, { width: size, height: size }]}
+        style={[styles.logoWrap, logoStyle]}
         testID="league-header-logo-wrap"
       >
         {model.leagueLogoUri && failedUri !== model.leagueLogoUri ? (
@@ -266,15 +271,15 @@ export function LeagueHeaderContent({ model }: { model: Model }) {
         .padStart(2, '0'),
     )
     .join('')}`;
-  const topHeight = model.progress.interpolate({ inputRange: [0, 1], outputRange: [52, 0] });
-  const topOpacity = model.progress.interpolate({
-    inputRange: [0, 0.65, 1],
-    outputRange: [1, 0, 0],
-  });
-  const watermarkOpacity = model.progress.interpolate({
-    inputRange: [0, 1],
-    outputRange: [0.24, 0],
-  });
+  const topBarHeightStyle = useAnimatedStyle(() => ({
+    height: interpolate(model.progress.value, [0, 1], [52, 0]),
+  }));
+  const topBarOpacityStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(model.progress.value, [0, 0.65, 1], [1, 0, 0]),
+  }));
+  const watermarkStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(model.progress.value, [0, 1], [0.24, 0]),
+  }));
   return (
     <View>
       <View
@@ -294,7 +299,7 @@ export function LeagueHeaderContent({ model }: { model: Model }) {
           pointerEvents="none"
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
-          style={[StyleSheet.absoluteFill, { opacity: watermarkOpacity }]}
+          style={[StyleSheet.absoluteFill, watermarkStyle]}
           testID="league-header-watermark"
         >
           <LeagueWatermark uri={model.leagueLogoUri} styles={styles} />
@@ -308,7 +313,7 @@ export function LeagueHeaderContent({ model }: { model: Model }) {
           pointerEvents="none"
         />
         <Animated.View
-          style={[styles.headerBarClip, { height: topHeight, opacity: topOpacity }]}
+          style={[styles.headerBarClip, topBarHeightStyle, topBarOpacityStyle]}
           pointerEvents={model.collapsed ? 'none' : 'auto'}
           accessibilityElementsHidden={model.collapsed}
           importantForAccessibility={model.collapsed ? 'no-hide-descendants' : 'auto'}

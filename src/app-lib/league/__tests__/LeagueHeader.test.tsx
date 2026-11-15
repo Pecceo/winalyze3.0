@@ -143,7 +143,7 @@ function renderHeader(overrides: Partial<LeagueContextValue> = {}) {
   );
 }
 
-describe('LeagueHeader (bold hero)', () => {
+describe('LeagueHeader APP-08', () => {
   beforeEach(() => jest.clearAllMocks());
 
   it('renders the league logo without an opaque plate', () => {
@@ -153,21 +153,21 @@ describe('LeagueHeader (bold hero)', () => {
     expect(logoWrapStyle.backgroundColor).toBe('transparent');
   });
 
-  it('shows the rounded season percentage instead of played matches', () => {
-    const { getByText, queryByText } = renderHeader();
+  it('omits progress and season dates', () => {
+    const { queryByText } = renderHeader();
 
-    expect(getByText('37% · fine 30 nov')).toBeTruthy();
+    expect(queryByText(/37%|fine 30 nov/)).toBeNull();
     expect(queryByText(/89\/240 partite/)).toBeNull();
   });
 
-  it('renders hero and matchday progress for a domestic league', () => {
+  it('renders essential identity without subtitle or matchday', () => {
     const { getByText, queryByTestId, queryByText } = renderHeader();
 
     expect(getByText('Eliteserien')).toBeTruthy();
-    expect(getByText('Norway · Campionato')).toBeTruthy();
+    expect(queryByText('Norway · Campionato')).toBeNull();
     expect(getByText('2026')).toBeTruthy();
-    expect(getByText('Giornata 13 di 30')).toBeTruthy();
-    expect(getByText(/37%/)).toBeTruthy();
+    expect(queryByText('Giornata 13 di 30')).toBeNull();
+    expect(queryByText(/37%/)).toBeNull();
 
     expect(queryByTestId('league-header-leader')).toBeNull();
     expect(queryByTestId('league-header-scorer')).toBeNull();
@@ -190,14 +190,14 @@ describe('LeagueHeader (bold hero)', () => {
     expect(selectSeason).toHaveBeenCalledWith(24971);
   });
 
-  it('shows season ended when all matches are played', () => {
-    const { getByText } = renderHeader({
+  it('omits season progress even when all fixtures are played', () => {
+    const { queryByText } = renderHeader({
       leagueData: {
         ...baseLeague,
         progress: { ...baseLeague.progress, playedMatches: 240, currentRound: 30 },
       },
     });
-    expect(getByText('Stagione conclusa')).toBeTruthy();
+    expect(queryByText('Stagione conclusa')).toBeNull();
   });
 
   it('keeps the cup hero compact without league progress or summary chips', () => {
@@ -224,9 +224,8 @@ describe('LeagueHeader (bold hero)', () => {
     expect(queryByTestId('league-header-scorer')).toBeNull();
   });
 
-  it('renders skeleton without name while loading', () => {
-    const { queryByText } = renderHeader({ loading: true });
-    expect(queryByText('Eliteserien')).toBeNull();
-    expect(queryByText(/Giornata/)).toBeNull();
+  it('shows a neutral identity fallback when no logo is available', () => {
+    const { getByTestId } = renderHeader({ leagueData: { ...baseLeague, logo: null } });
+    expect(getByTestId('league-header-logo-fallback')).toBeTruthy();
   });
 });

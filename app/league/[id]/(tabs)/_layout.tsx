@@ -20,28 +20,6 @@ import { ld } from '@/src/modules/leagues/detail/i18n/register';
 
 const TopTabs = withLayoutContext(createMaterialTopTabNavigator().Navigator, undefined, true);
 
-const normalizeHexColor = (value?: string | null): string | undefined => {
-  if (!value) return undefined;
-  const trimmed = value.trim();
-  if (!trimmed) return undefined;
-  const normalized = trimmed.startsWith('#') ? trimmed : `#${trimmed}`;
-  if (!/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(normalized)) return undefined;
-  if (normalized.length === 4) {
-    const [, r, g, b] = normalized;
-    return `#${r}${r}${g}${g}${b}${b}`;
-  }
-  return normalized;
-};
-
-const withAlpha = (hex: string, alpha: number): string => {
-  const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-  if (!m) return hex;
-  const r = parseInt(m[1], 16);
-  const g = parseInt(m[2], 16);
-  const b = parseInt(m[3], 16);
-  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-};
-
 type AppTheme = ReturnType<typeof useAppTheme>;
 
 type LeagueTabsModel = ReturnType<typeof resolveLeagueTabsModel>;
@@ -49,22 +27,16 @@ type LeagueTabsStyles = ReturnType<typeof buildLeagueTabsStyles>;
 
 function resolveLeagueTabsModel({
   authLoading,
-  backgroundColor,
   birthDate,
   leagueLoading,
   leagueName,
   leagueSubType,
-  textColor,
-  theme,
 }: {
   authLoading: boolean;
-  backgroundColor?: string | null;
   birthDate?: string | null;
   leagueLoading: boolean;
   leagueName?: string | null;
   leagueSubType?: string | null;
-  textColor?: string | null;
-  theme: AppTheme;
 }) {
   const isAuthReady = !authLoading;
   const isMinor = isAuthReady ? isMinorFromBirthDate(birthDate ?? null) : false;
@@ -72,14 +44,12 @@ function resolveLeagueTabsModel({
   const leagueKindPending =
     leagueLoading ||
     ((leagueSubType === null || leagueSubType === undefined) && leagueName === 'Caricamento...');
-  const normalizedBackground = normalizeHexColor(backgroundColor);
-  const normalizedText = normalizeHexColor(textColor);
 
   return {
-    activeTint: normalizedText ?? theme.colors.textPrimary,
-    backgroundColor: normalizedBackground ?? theme.colors.surfaceAlt,
-    inactiveTint: normalizedText ? withAlpha(normalizedText, 0.6) : theme.colors.textMuted,
-    indicatorColor: normalizedText ?? theme.colors.textPrimary,
+    activeTint: '#FFFFFF',
+    backgroundColor: '#090C12',
+    inactiveTint: '#A7B1BF',
+    indicatorColor: '#62D9F5',
     leagueKindPending,
     showQuotesTab: isLeaguesQuotesEnabled() && isAuthReady && !isMinor,
     showResearchTab: !isDomesticCup && isLeaguesSearchEnabled(),
@@ -255,13 +225,10 @@ export default function LeagueTabsLayout() {
   const leagueData = league?.leagueData ?? null;
   const model = resolveLeagueTabsModel({
     authLoading: auth.loading,
-    backgroundColor: leagueData?.backgroundColor,
     birthDate: auth.user?.birthDate,
     leagueLoading: league?.loading === true,
     leagueName: leagueData?.name,
     leagueSubType: leagueData?.subType,
-    textColor: leagueData?.textColor,
-    theme,
   });
   const styles = useMemo(() => buildLeagueTabsStyles(theme), [theme]);
 

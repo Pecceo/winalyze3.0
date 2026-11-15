@@ -6,12 +6,14 @@
 
 import { ArrowDown, ArrowUp } from 'lucide-react-native';
 import React, { memo, useCallback, useMemo } from 'react';
-import { FlatList, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import type { ImageStyle, ListRenderItemInfo, TextStyle, ViewStyle } from 'react-native';
 import { TouchableRipple } from 'react-native-paper';
+import Animated from 'react-native-reanimated';
 
 import { Text, useAppTheme } from '@/core/theme';
 import { Image } from '@/shared/components/SafeImage';
+import { useLeagueTabScroll } from '@/shared/hooks/useLeagueTabScroll';
 
 import { STANDING_RULES, getStandingRuleConfig } from '../constants/standingRules';
 import type { StandingsView, StandingsViewRow, ViewSortColumn } from '../hooks/useStandingsViews';
@@ -135,6 +137,7 @@ export function StandingsTable({
   onRowPress,
 }: StandingsTableProps) {
   const theme = useAppTheme();
+  const leagueScroll = useLeagueTabScroll();
   const styles = useStandingsTableStyles();
 
   const columns = useMemo<ColumnDef[]>(() => {
@@ -390,7 +393,8 @@ export function StandingsTable({
         )}
       </View>
 
-      <FlatList
+      <Animated.FlatList
+        {...leagueScroll}
         contentContainerStyle={styles.rowsContent}
         data={rows}
         keyExtractor={standingRowKey}

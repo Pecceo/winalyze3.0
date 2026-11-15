@@ -1,4 +1,5 @@
 import React, { createContext, useContext } from 'react';
+import type { SharedValue } from 'react-native-reanimated';
 
 export type LeagueLeader = {
   teamId: string;
@@ -59,6 +60,17 @@ export type LeagueContextValue = {
   seasonOptions?: LeagueSeasonOption[];
   seasonLoading?: boolean;
   selectSeason?: (seasonId: number) => void;
+  retry?: (() => void) | undefined;
+  pendingSeason?: number | null | undefined;
+  headerScroll?: {
+    progress: SharedValue<number>;
+    reduceMotionValue: SharedValue<boolean>;
+    settling: SharedValue<boolean>;
+    settleTarget: SharedValue<number | null>;
+    settleGeneration: SharedValue<number>;
+    collapsed: boolean;
+    reduceMotion: boolean;
+  };
 };
 
 const LeagueContext = createContext<LeagueContextValue | null>(null);

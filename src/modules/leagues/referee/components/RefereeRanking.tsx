@@ -4,11 +4,13 @@
 // Responsabilità: Presentazionale su Referee[] + metrica attiva; FlatList per performance.
 
 import React, { useCallback, useMemo } from 'react';
-import { FlatList, RefreshControl, View } from 'react-native';
+import { RefreshControl, View } from 'react-native';
 import type { TextStyle, ViewStyle } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Text, useAppTheme } from '@/core/theme';
+import { useLeagueTabScroll } from '@/shared/hooks/useLeagueTabScroll';
 
 import { rf } from '../i18n/register';
 import type { LeagueAverages, Referee, RefereeResults, RefereeResultsMap } from '../types';
@@ -41,6 +43,7 @@ export function RefereeRanking({
   onRefresh,
 }: Props) {
   const theme = useAppTheme();
+  const leagueScroll = useLeagueTabScroll();
   const insets = useSafeAreaInsets();
 
   const leagueAvg = metric.getLeagueAvg(averages, resultsAverages);
@@ -240,7 +243,8 @@ export function RefereeRanking({
   );
 
   return (
-    <FlatList
+    <Animated.FlatList
+        {...leagueScroll}
       data={referees}
       keyExtractor={(item: Referee) => item.id}
       renderItem={renderItem}

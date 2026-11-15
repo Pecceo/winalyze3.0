@@ -1,62 +1,53 @@
-import { LinearGradient } from 'expo-linear-gradient';
-import React, { useMemo } from 'react';
+import { useFocusEffect } from 'expo-router';
+import React, { useCallback, useMemo, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { useAppTheme } from '@/core/theme';
+import { LeagueTabScrollContext } from '@/shared/hooks/useLeagueTabScroll';
 
 import { useLeagueContext } from './LeagueContext';
-
-const TINT_ALPHA = 1;
-const TINT_HEIGHT = 200;
-
-const normalizeHexColor = (value?: string | null): string | undefined => {
-  if (!value) return undefined;
-  const trimmed = value.trim();
-  if (!trimmed) return undefined;
-  const normalized = trimmed.startsWith('#') ? trimmed : `#${trimmed}`;
-  if (!/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(normalized)) return undefined;
-  if (normalized.length === 4) {
-    const [, r, g, b] = normalized;
-    return `#${r}${r}${g}${g}${b}${b}`;
-  }
-  return normalized;
-};
-
-const withAlpha = (hex: string, alpha: number): string => {
-  const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-  if (!m) return hex;
-  const r = parseInt(m[1], 16);
-  const g = parseInt(m[2], 16);
-  const b = parseInt(m[3], 16);
-  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-};
 
 export function LeagueTabFrame({ children }: { children: React.ReactNode }) {
   const theme = useAppTheme();
   const league = useLeagueContext();
-  const tintBase = useMemo(
-    () => normalizeHexColor(league?.leagueData?.backgroundColor),
-    [league?.leagueData?.backgroundColor],
+  const focused = useRef(false);
+  const offset = useRef(0);
+  const report = league?.headerScroll?.report;
+  const settle = league?.headerScroll?.settle;
+  const scope = `${league?.leagueId}:${league?.leagueData?.season}`;
+  const rootStyle = { ...styles.root, backgroundColor: theme.colors.transparent };
+  const bridge = useMemo(
+    () => ({
+      read: () => offset.current,
+      settle: () => {
+        if (focused.current) settle?.();
+      },
+      write: (y: number, interacting: boolean) => {
+        if (!focused.current) return;
+        offset.current = y;
+        report?.(y, false, interacting);
+      },
+    }),
+    [report, settle],
   );
-  const tintColor = tintBase ? withAlpha(tintBase, TINT_ALPHA) : null;
-  const styles = StyleSheet.create({
-    content: { flex: 1, zIndex: 1 },
-    root: { backgroundColor: theme.colors.transparent, flex: 1, position: 'relative' },
-    tintOverlay: { height: TINT_HEIGHT, left: 0, position: 'absolute', right: 0, top: 0 },
-  });
-
+  useFocusEffect(
+    useCallback(() => {
+      focused.current = true;
+      report?.(offset.current, true);
+      return () => {
+        focused.current = false;
+      };
+    }, [report, scope]),
+  );
   return (
-    <View style={styles.root}>
-      {tintColor ? (
-        <LinearGradient
-          colors={[tintColor, theme.colors.transparent] as const}
-          end={{ x: 0.5, y: 1 }}
-          pointerEvents="none"
-          start={{ x: 0.5, y: 0 }}
-          style={styles.tintOverlay}
-        />
-      ) : null}
-      <View style={styles.content}>{children}</View>
-    </View>
+    <LeagueTabScrollContext.Provider value={bridge}>
+      <View style={rootStyle}>
+        {/* Reset child query/local state on season commit, preserving the tab navigator. */}
+        <View key={scope} style={rootStyle}>
+          {children}
+        </View>
+      </View>
+    </LeagueTabScrollContext.Provider>
   );
 }
+const styles = StyleSheet.create({ root: { flex: 1 } });

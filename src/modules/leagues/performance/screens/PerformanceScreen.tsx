@@ -12,6 +12,7 @@ import type { ViewStyle } from 'react-native';
 import { track } from '@/core/analytics';
 import { useAppTheme } from '@/core/theme';
 import { useLeaguePerfOpen } from '@/modules/leagues/utils/useLeaguePerfOpen';
+import { useLeagueTabScroll } from '@/shared/hooks/useLeagueTabScroll';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
 import { CategoryChips } from '../components/CategoryChips';
@@ -47,6 +48,7 @@ function PerformanceInnerScreen({
   seasonId?: string | number | null;
 }) {
   const theme = useAppTheme();
+  const leagueScroll = useLeagueTabScroll();
   const {
     viewMode,
     setViewMode,
@@ -203,6 +205,7 @@ function PerformanceInnerScreen({
         </View>
         <CategoryChips categories={categories} active={categoryKey} onChange={onCategoryChange} />
         <ScrollView
+        {...leagueScroll}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.scrollContent}
         >

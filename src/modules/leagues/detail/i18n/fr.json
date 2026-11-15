@@ -31,5 +31,14 @@
     "typeDomestic": "Championnat",
     "typeCup": "Coupe",
     "typePlayoffs": "Barrages"
+  },
+  "state": {
+    "unavailable": "Ligue indisponible",
+    "unavailableDetail": "Cette compétition n’est pas disponible dans l’application.",
+    "noSeason": "Aucune saison disponible.",
+    "openError": "Impossible de charger la ligue.",
+    "seasonError": "Impossible de changer de saison. La saison précédente reste sélectionnée.",
+    "retry": "Réessayer",
+    "loadingSeason": "Chargement de la saison {{season}}…"
   }
 }

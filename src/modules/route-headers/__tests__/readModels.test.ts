@@ -7,11 +7,17 @@ import {
   getTeamHeaderReadModel,
 } from '../services';
 
-function createClient(data: unknown, error: unknown = null, rawEvents: unknown[] | null = null) {
+function createClient(
+  data: unknown,
+  error: unknown = null,
+  rawEvents: unknown[] | null = null,
+  league: { current_season_id: number | null } | null = null,
+) {
   const rpc = jest.fn().mockResolvedValue({ data, error });
   const order = jest.fn().mockResolvedValue({ data: rawEvents, error: null });
   const inFilter = jest.fn(() => ({ order }));
-  const eq = jest.fn(() => ({ in: inFilter }));
+  const maybeSingle = jest.fn().mockResolvedValue({ data: league, error: null });
+  const eq = jest.fn(() => ({ in: inFilter, maybeSingle }));
   const select = jest.fn(() => ({ eq }));
   const from = jest.fn(() => ({ select }));
   return { client: { rpc, from } as unknown as SupabaseClientType, from, rpc };
@@ -182,6 +188,7 @@ describe('route header read models', () => {
   it('passes through enriched league header facts (leader/scorer/progress)', async () => {
     const { client } = createClient([
       {
+        season_options: [{ id: 26781, name: '2026', current: true }],
         league: {
           id: '444',
           name: 'Eliteserien',
@@ -231,7 +238,7 @@ describe('route header read models', () => {
           currentSeasonName: '2025',
           season: 24971,
         },
-        season_options: [],
+        season_options: [{ id: 24971, name: '2025', current: false }],
       },
     ]);
 
@@ -244,71 +251,105 @@ describe('route header read models', () => {
     expect(result?.leagueData.season).toBe(24971);
   });
 
-  it('prefers the season whose database date window contains today over stale current flags', async () => {
-    const stalePayload = [
-      {
-        league: {
-          id: '462',
-          name: 'Liga Portugal',
-          country: 'Portugal',
-          logo: null,
-          countryFlag: null,
-          currentSeasonName: '2025/2026',
-          season: 25745,
+  it.each([
+    [25682, 25682], // valid canonical reference wins even when it has ended
+    [null, 28203],
+    [999999, 28203], // absent or foreign reference is outside the eligible set
+  ])(
+    'resolves canonical season %s as %s without rewriting current flags',
+    async (canonical, expected) => {
+      const options = [
+        { id: 28203, name: '2026/2027', current: true, startingAt: '2026-08-14' },
+        { id: 25682, name: '2025/2026', current: true, startingAt: '2025-08-08' },
+      ];
+      const payload = (season: number) => [
+        {
+          league: { id: '600', name: 'Super Lig', country: 'Turkey', season },
+          season_options: options,
         },
-        season_options: [
-          {
-            id: 27947,
-            name: '2026/2027',
-            current: false,
-            startingAt: '2026-08-07',
-            endingAt: '2027-05-16',
-          },
-          {
-            id: 25745,
-            name: '2025/2026',
-            current: true,
-            startingAt: '2025-08-08',
-            endingAt: '2026-05-17',
-          },
-        ],
-      },
-    ];
-    const currentPayload = [
-      {
-        ...stalePayload[0],
-        league: {
-          ...stalePayload[0].league,
-          currentSeasonName: '2026/2027',
-          season: 27947,
-        },
-      },
-    ];
-    const rpc = jest
-      .fn()
-      .mockResolvedValueOnce({ data: stalePayload, error: null })
-      .mockResolvedValueOnce({ data: currentPayload, error: null });
-    const client = { rpc } as unknown as SupabaseClientType;
+      ];
+      const { client, rpc } = createClient(payload(25682), null, null, {
+        current_season_id: canonical,
+      });
+      rpc
+        .mockResolvedValueOnce({ data: payload(25682), error: null })
+        .mockResolvedValueOnce({ data: payload(expected), error: null });
+      const result = await getLeagueHeaderReadModel(600, undefined, client);
+      expect(result?.leagueData.season).toBe(expected);
+      expect(result?.seasonOptions.map((option) => option.current)).toEqual([true, true]);
+      expect(rpc).toHaveBeenCalledTimes(expected === 25682 ? 1 : 2);
+    },
+  );
 
-    const result = await getLeagueHeaderReadModel(
-      462,
-      undefined,
-      client,
-      null,
-      new Date('2026-08-21T12:00:00Z'),
-    );
-
-    expect(rpc).toHaveBeenNthCalledWith(1, 'get_league_header_season_read_model', {
-      p_league_id: 462,
-      p_season_id: null,
-    });
-    expect(rpc).toHaveBeenNthCalledWith(2, 'get_league_header_season_read_model', {
-      p_league_id: 462,
-      p_season_id: 27947,
-    });
-    expect(result?.leagueData.season).toBe(27947);
-    expect(result?.leagueData.currentSeasonName).toBe('2026/2027');
+  it('returns unavailable when no usable season exists', async () => {
+    const { client } = createClient([
+      { league: { id: '8', name: 'League', country: 'England', season: 99 }, season_options: [] },
+    ]);
+    expect(await getLeagueHeaderReadModel(8, undefined, client)).toBeNull();
   });
+
+  it('rejects silent RPC substitution of an explicitly requested season', async () => {
+    const { client } = createClient([
+      {
+        league: { id: '8', name: 'League', country: 'England', season: 2 },
+        season_options: [{ id: 1, name: '2025', current: false }],
+      },
+    ]);
+    await expect(getLeagueHeaderReadModel(8, undefined, client, 1)).rejects.toThrow(
+      'different league or season',
+    );
+  });
+
+  it('rejects an already aborted league request before starting any reads', async () => {
+    const controller = new AbortController();
+    controller.abort();
+    const { client, rpc, from } = createClient(null);
+
+    await expect(getLeagueHeaderReadModel(8, controller.signal, client)).rejects.toMatchObject({
+      name: 'AbortError',
+    });
+    expect(rpc).not.toHaveBeenCalled();
+    expect(from).not.toHaveBeenCalled();
+  });
+
+  it.each([false, true])(
+    'rejects a late league response after abort (fallback request: %s)',
+    async (fallback) => {
+      const payload = (season: number) => [
+        {
+          league: { id: '8', name: 'League', country: 'England', season },
+          season_options: [
+            { id: 1, name: '2025', current: true },
+            { id: 2, name: '2026', current: false },
+          ],
+        },
+      ];
+      const { client, rpc } = createClient(payload(1), null, null, {
+        current_season_id: fallback ? 2 : 1,
+      });
+      let resolveRead!: (response: { data: ReturnType<typeof payload>; error: null }) => void;
+      let markStarted!: () => void;
+      const pending = new Promise((resolve) => {
+        resolveRead = resolve;
+      });
+      const started = new Promise<void>((resolve) => {
+        markStarted = resolve;
+      });
+      if (fallback) rpc.mockResolvedValueOnce({ data: payload(1), error: null });
+      rpc.mockImplementationOnce(() => {
+        markStarted();
+        return pending;
+      });
+      const controller = new AbortController();
+      const request = getLeagueHeaderReadModel(8, controller.signal, client);
+      await started;
+      controller.abort();
+      resolveRead({ data: payload(fallback ? 2 : 1), error: null });
+
+      await expect(request).rejects.toMatchObject({ name: 'AbortError' });
+      expect(rpc).toHaveBeenCalledTimes(fallback ? 2 : 1);
+    },
+  );
 
   it('loads final match header facts through get_match_header', async () => {
     const { client, rpc } = createClient([

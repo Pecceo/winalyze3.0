@@ -2,6 +2,7 @@ import React, { useMemo, useRef, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Image } from '@/shared/components/SafeImage';
+import { useLeagueTabScroll } from '@/shared/hooks/useLeagueTabScroll';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
 import { CategoryPicker } from '../components/CategoryPicker';
@@ -168,6 +169,7 @@ function QueryCardContents({
 }
 
 export function QuotesScreenContent(props: QuotesScreenContentProps) {
+  const leagueScroll = useLeagueTabScroll();
   const { actions, cards, oddsQ, rankedOdds, seasonEnded, state, summaries } = props;
   const scrollRef = useRef<ScrollView>(null);
   const [cardPositions, setCardPositions] = useState<Record<QuotesCardId, number>>({
@@ -204,6 +206,7 @@ export function QuotesScreenContent(props: QuotesScreenContentProps) {
   return (
     <View style={styles.container} testID="screen.league.quotes">
       <ScrollView
+        {...leagueScroll}
         contentContainerStyle={styles.scrollContent}
         ref={scrollRef}
         showsVerticalScrollIndicator={false}

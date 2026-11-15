@@ -31,5 +31,14 @@
     "typeDomestic": "League",
     "typeCup": "Cup",
     "typePlayoffs": "Play-offs"
+  },
+  "state": {
+    "unavailable": "League unavailable",
+    "unavailableDetail": "This competition is not available in the app.",
+    "noSeason": "No season available.",
+    "openError": "Unable to load the league.",
+    "seasonError": "Unable to change season. The previous season remains selected.",
+    "retry": "Retry",
+    "loadingSeason": "Loading season {{season}}…"
   }
 }

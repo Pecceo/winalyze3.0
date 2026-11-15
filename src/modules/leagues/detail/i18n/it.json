@@ -31,5 +31,14 @@
     "typeDomestic": "Campionato",
     "typeCup": "Coppa",
     "typePlayoffs": "Play-off"
+  },
+  "state": {
+    "unavailable": "Lega non disponibile",
+    "unavailableDetail": "Questo campionato non è disponibile nell’app.",
+    "noSeason": "Nessuna stagione disponibile.",
+    "openError": "Impossibile caricare la lega.",
+    "seasonError": "Impossibile cambiare stagione. La stagione precedente resta selezionata.",
+    "retry": "Riprova",
+    "loadingSeason": "Caricamento stagione {{season}}…"
   }
 }

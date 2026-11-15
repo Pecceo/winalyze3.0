@@ -1,6 +1,7 @@
 import React, { useCallback } from 'react';
 import { FlatList, View } from 'react-native';
 
+import { useLeagueTabScroll } from '@/shared/hooks/useLeagueTabScroll';
 import { AppEmptyState, AppErrorState } from '@/shared/ui/states';
 
 import { LastMatchActionsModal } from '../components/LastMatchActionsModal';
@@ -47,6 +48,7 @@ function ResearchEmptyState({ model }: { model: Model }) {
 }
 
 export function ResearchScreenContent({ model }: { model: Model }) {
+  const leagueScroll = useLeagueTabScroll();
   const renderCard = useCallback(
     ({ item }: { item: Model['results'][number] }) => (
       <ResearchResultCard
@@ -89,6 +91,7 @@ export function ResearchScreenContent({ model }: { model: Model }) {
   return (
     <View style={model.styles.container} testID="screen.league.research">
       <FlatList
+        {...leagueScroll}
         data={model.results}
         keyExtractor={(item, index) => `${item.id}-${index}`}
         renderItem={renderCard}

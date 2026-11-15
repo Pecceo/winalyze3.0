@@ -1,4 +1,5 @@
 import React, { createContext, useContext } from 'react';
+import type { Animated } from 'react-native';
 
 export type LeagueLeader = {
   teamId: string;
@@ -59,6 +60,15 @@ export type LeagueContextValue = {
   seasonOptions?: LeagueSeasonOption[];
   seasonLoading?: boolean;
   selectSeason?: (seasonId: number) => void;
+  retry?: (() => void) | undefined;
+  pendingSeason?: number | null | undefined;
+  headerScroll?: {
+    progress: Animated.Value;
+    collapsed: boolean;
+    reduceMotion: boolean;
+    report: (offset: number, reset?: boolean, interacting?: boolean) => void;
+    settle: () => void;
+  };
 };
 
 const LeagueContext = createContext<LeagueContextValue | null>(null);

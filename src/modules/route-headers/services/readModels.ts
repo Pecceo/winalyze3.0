@@ -96,6 +96,13 @@ function attachAbortSignal<T>(request: RpcRequest<T>, signal?: AbortSignal): Rpc
   return request;
 }
 
+function assertNotAborted(signal?: AbortSignal): void {
+  if (!signal?.aborted) return;
+  const error = new Error('League header request aborted');
+  error.name = 'AbortError';
+  throw error;
+}
+
 function getClient(client?: SupabaseClientType | null): SupabaseClientType {
   return client ?? getSupabaseClient();
 }
@@ -408,31 +415,18 @@ function normalizeLeagueSeasonOptions(options: LeagueSeasonOptionRaw[]): LeagueS
   }));
 }
 
-function toIsoDateOnly(value: string | null | undefined): string | null {
-  if (!value) return null;
-  const match = value.trim().match(/^(\d{4}-\d{2}-\d{2})/);
-  return match?.[1] ?? null;
-}
-
+/** D-12/D-14: canonical reference, then latest usable start date and stable ID tie-break. */
 export function resolveLeagueDefaultSeasonId(
   options: LeagueSeasonOption[],
-  referenceDate: Date = new Date(),
+  currentSeasonId: number | null,
 ): number | null {
-  if (Number.isNaN(referenceDate.getTime()))
-    return options.find((option) => option.current)?.id ?? null;
-  const today = referenceDate.toISOString().slice(0, 10);
-  const activeByCalendar = options
-    .filter((option) => {
-      const start = toIsoDateOnly(option.startingAt);
-      const end = toIsoDateOnly(option.endingAt);
-      return Boolean(start && start <= today && (!end || today <= end));
-    })
-    .sort((a, b) => {
+  if (options.some((option) => option.id === currentSeasonId)) return currentSeasonId;
+  return (
+    [...options].sort((a, b) => {
       const startOrder = String(b.startingAt ?? '').localeCompare(String(a.startingAt ?? ''));
       return startOrder || b.id - a.id;
-    });
-
-  return activeByCalendar[0]?.id ?? options.find((option) => option.current)?.id ?? null;
+    })[0]?.id ?? null
+  );
 }
 
 function normalizeMatchData(match: MatchHeaderMatch): MatchData | null {
@@ -564,7 +558,6 @@ export async function getLeagueHeaderReadModel(
   signal?: AbortSignal,
   client?: SupabaseClientType | null,
   seasonId?: number | string | null,
-  referenceDate: Date = new Date(),
 ): Promise<LeagueHeaderReadModel | null> {
   const numericLeagueId = toPositiveInteger(leagueId);
   if (!numericLeagueId) return null;
@@ -600,26 +593,40 @@ export async function getLeagueHeaderReadModel(
     };
   };
 
-  let readModel = await loadSeason(numericSeasonId);
-  if (!readModel) return null;
-
-  const calendarSeasonId = resolveLeagueDefaultSeasonId(readModel.seasonOptions, referenceDate);
+  assertNotAborted(signal);
+  // The existing RPC coalesces legacy fields and current flags. Read the canonical
+  // reference explicitly; never infer it from RPC order, today's date or current=true.
+  const loadCanonicalReference = async () => {
+    if (numericSeasonId !== null) return null;
+    let request = supabase
+      .from('leagues')
+      .select('current_season_id')
+      .eq('id', numericLeagueId)
+      .maybeSingle() as unknown as RpcRequest<RpcResponse>;
+    request = attachAbortSignal(request, signal);
+    const { data, error } = await request;
+    assertRpcSuccess('league current season', error);
+    if (!data || typeof data !== 'object') return null;
+    return toPositiveInteger((data as { current_season_id?: unknown }).current_season_id);
+  };
+  const [initial, canonicalId] = await Promise.all([
+    loadSeason(numericSeasonId),
+    loadCanonicalReference(),
+  ]);
+  assertNotAborted(signal);
+  if (!initial || initial.leagueData.id !== String(numericLeagueId)) return null;
+  const chosenId =
+    numericSeasonId ?? resolveLeagueDefaultSeasonId(initial.seasonOptions, canonicalId);
+  if (chosenId === null || !initial.seasonOptions.some((option) => option.id === chosenId))
+    return null;
+  const readModel = initial.leagueData.season === chosenId ? initial : await loadSeason(chosenId);
+  assertNotAborted(signal);
   if (
-    numericSeasonId === null &&
-    calendarSeasonId !== null &&
-    calendarSeasonId !== readModel.leagueData.season
+    !readModel ||
+    readModel.leagueData.id !== String(numericLeagueId) ||
+    readModel.leagueData.season !== chosenId
   ) {
-    readModel = (await loadSeason(calendarSeasonId)) ?? readModel;
-  }
-
-  if (calendarSeasonId !== null) {
-    readModel = {
-      ...readModel,
-      seasonOptions: readModel.seasonOptions.map((option) => ({
-        ...option,
-        current: option.id === calendarSeasonId,
-      })),
-    };
+    throw new Error('League header returned a different league or season');
   }
 
   return readModel;

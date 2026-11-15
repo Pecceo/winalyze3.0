@@ -6,6 +6,7 @@ import { ScrollView, View } from 'react-native';
 
 import { t } from '@/core/i18n';
 import { Text } from '@/core/theme';
+import { useLeagueTabScroll } from '@/shared/hooks/useLeagueTabScroll';
 import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
 
 import { CategoryChips } from '../components/CategoryChips';
@@ -19,6 +20,7 @@ import type { useStatisticsScreenModel } from './useStatisticsScreenModel';
 type StatisticsScreenModel = ReturnType<typeof useStatisticsScreenModel>;
 
 export function StatisticsScreenContent({ model }: { model: StatisticsScreenModel }) {
+  const leagueScroll = useLeagueTabScroll();
   const {
     activeCategories,
     activeError,
@@ -48,6 +50,7 @@ export function StatisticsScreenContent({ model }: { model: StatisticsScreenMode
   return (
     <View style={styles.container} testID="screen.league.statistics">
       <ScrollView
+        {...leagueScroll}
         style={styles.scroll}
         contentContainerStyle={styles.pad}
         testID="league.statistics.scroll"

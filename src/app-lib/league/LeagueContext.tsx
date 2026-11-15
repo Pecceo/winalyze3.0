@@ -66,7 +66,14 @@ export type LeagueContextValue = {
     progress: Animated.Value;
     collapsed: boolean;
     reduceMotion: boolean;
-    report: (offset: number, reset?: boolean, interacting?: boolean) => void;
+    report: (
+      offset: number,
+      reset?: boolean,
+      interacting?: boolean,
+      maxOffset?: number,
+      suppressExpansion?: boolean,
+      allowTopReveal?: boolean,
+    ) => void;
     settle: () => void;
   };
 };

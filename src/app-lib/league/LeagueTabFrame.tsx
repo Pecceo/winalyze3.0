@@ -12,6 +12,8 @@ export function LeagueTabFrame({ children }: { children: React.ReactNode }) {
   const league = useLeagueContext();
   const focused = useRef(false);
   const offset = useRef(0);
+  const maxOffset = useRef(0);
+  const allowTopReveal = useRef(false);
   const previousScope = useRef(`${league?.leagueId}:${league?.leagueData?.season}`);
   const report = league?.headerScroll?.report;
   const settle = league?.headerScroll?.settle;
@@ -23,10 +25,18 @@ export function LeagueTabFrame({ children }: { children: React.ReactNode }) {
       settle: () => {
         if (focused.current) settle?.();
       },
-      write: (y: number, interacting: boolean) => {
+      write: (
+        y: number,
+        interacting: boolean,
+        maxY: number,
+        suppressExpansion: boolean,
+        canReveal: boolean,
+      ) => {
         if (!focused.current) return;
         offset.current = y;
-        report?.(y, false, interacting);
+        maxOffset.current = maxY;
+        allowTopReveal.current = canReveal;
+        report?.(y, false, interacting, maxY, suppressExpansion, canReveal);
       },
     }),
     [report, scope, settle],
@@ -36,9 +46,11 @@ export function LeagueTabFrame({ children }: { children: React.ReactNode }) {
       focused.current = true;
       if (previousScope.current !== scope) {
         offset.current = 0;
+        maxOffset.current = 0;
+        allowTopReveal.current = false;
         previousScope.current = scope;
       }
-      report?.(offset.current, true);
+      report?.(offset.current, true, false, maxOffset.current, false, allowTopReveal.current);
       return () => {
         focused.current = false;
       };

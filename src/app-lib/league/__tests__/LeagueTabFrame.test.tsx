@@ -74,13 +74,19 @@ it('preserves the container, resets child local state on season commit, and keep
   expect(frameLayers.map((layer) => StyleSheet.flatten(layer.props.style).backgroundColor)).toEqual(
     [appTheme.colors.transparent, appTheme.colors.transparent],
   );
-  expect(report).toHaveBeenLastCalledWith(0, true);
+  expect(report).toHaveBeenLastCalledWith(0, true, false, 0, false, false);
   expect(screen.getByText('1')).toBeTruthy();
   act(() => screen.getByTestId('list').props.onScrollBeginDrag());
   act(() =>
-    screen.getByTestId('list').props.onScroll({ nativeEvent: { contentOffset: { y: 120 } } }),
+    screen.getByTestId('list').props.onScroll({
+      nativeEvent: {
+        contentOffset: { y: 120 },
+        contentSize: { height: 1000, width: 300 },
+        layoutMeasurement: { height: 500, width: 300 },
+      },
+    }),
   );
-  expect(report).toHaveBeenLastCalledWith(120, false, true);
+  expect(report).toHaveBeenLastCalledWith(120, false, true, 500, false, true);
   act(() => screen.getByTestId('list').props.onScrollEndDrag());
   screen.rerender(tree(1));
   expect(mounts).toBe(1);
@@ -92,12 +98,18 @@ it('preserves the container, resets child local state on season commit, and keep
   expect(settle).not.toHaveBeenCalled();
   act(() => screen.getByTestId('list').props.onScrollBeginDrag());
   act(() =>
-    screen.getByTestId('list').props.onScroll({ nativeEvent: { contentOffset: { y: 80 } } }),
+    screen.getByTestId('list').props.onScroll({
+      nativeEvent: {
+        contentOffset: { y: 80 },
+        contentSize: { height: 1000, width: 300 },
+        layoutMeasurement: { height: 500, width: 300 },
+      },
+    }),
   );
-  expect(report).toHaveBeenLastCalledWith(80, false, true);
+  expect(report).toHaveBeenLastCalledWith(80, false, true, 500, false, true);
   act(() => {
     mockFocusCleanup?.();
     mockFocusCleanup = mockFocusCallback?.();
   });
-  expect(report).toHaveBeenLastCalledWith(80, true);
+  expect(report).toHaveBeenLastCalledWith(80, true, false, 500, false, true);
 });

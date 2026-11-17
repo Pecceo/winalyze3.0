@@ -10,6 +10,7 @@
   "selectRoundCup": "Seleccionar ronda",
   "searchRoundPlaceholder": "Buscar jornada...",
   "selectRoundHint": "Abre la cuadrícula para elegir la jornada",
+  "roundLoading": "Ronda",
   "matchesCount": "{{count}} partidos",
   "sheet": {
     "title": "Elige la jornada",
@@ -62,17 +63,20 @@
   },
   "recovery": {
     "title": "Partidos aplazados",
+    "countOne": "1 partido",
+    "countMany": "{{count}} partidos",
+    "partialShort": "Datos parciales",
     "toggleHint": "Mostrar u ocultar partidos aplazados",
     "postponed": "Aplazado",
     "temporal": "Partido recuperado de esta jornada",
     "fromRound": "Partido recuperado de {{round}}",
     "roundOutOfSequence": "Jornada disputada fuera de orden",
-    "partial": "La verificación se limita a los datos disponibles de esta jornada",
-    "temporalPartial": "Identificado al comparar las fechas; no se ha verificado que el calendario de la jornada esté completo",
-    "identityMismatch": "Datos incoherentes de la jornada: no se pueden clasificar los aplazamientos temporales",
-    "crossRoundIncomplete": "No se pudieron verificar algunos partidos recuperados de otras jornadas",
-    "crossRoundPending": "Verificando partidos recuperados de otras jornadas",
-    "unavailable": "No se pueden verificar los partidos aplazados con los datos disponibles"
+    "partial": "Cobertura parcial",
+    "temporalPartial": "Cobertura parcial",
+    "identityMismatch": "Verificación incompleta",
+    "crossRoundIncomplete": "Cobertura parcial",
+    "crossRoundPending": "Verificando",
+    "unavailable": "Datos no disponibles"
   },
   "winner": {
     "title": "Ganadora"

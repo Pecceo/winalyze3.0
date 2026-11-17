@@ -73,12 +73,14 @@ function makeQueryMock(overrides: Partial<QueryMock> = {}): QueryMock {
   };
   const inferredMetadata = Object.fromEntries(
     (data?.rounds ?? []).map((round) => {
-      const number = /^\d+$/.test(round) ? Number(round) : null;
+      const roundLabel = round.split(':').at(-1) ?? round;
+      const stageId = round.split(':')[1] ?? 'test-stage';
+      const number = /^\d+$/.test(roundLabel) ? Number(roundLabel) : null;
       return [round, {
-        stageId: 'test-stage',
-        roundId: round,
+        stageId,
+        roundId: `id-${roundLabel}`,
         stageLabel: null,
-        roundLabel: round,
+        roundLabel,
         roundOrder: number,
         orderReliable: number !== null,
         sequenceComplete: false,
@@ -115,6 +117,124 @@ describe('MatchdayScreen', () => {
     const { getByText } = renderWithTheme(<MatchdayScreen leagueId="1" />);
 
     expect(getByText('Feature temporaneamente disabilitata')).toBeTruthy();
+  });
+
+  it('does not expose a canonical round key when its display metadata is temporarily unusable', () => {
+    const key = '2332:2449:2719';
+    useLeagueMatchdayReadModel.mockReturnValue(makeQueryMock({
+      data: {
+        rounds: [key],
+        defaultRound: key,
+        selectedRound: key,
+        fixtures: [],
+        roundMetadata: {
+          [key]: {
+            seasonId: '2332', stageId: '2449', roundId: '2719',
+            stageLabel: null, roundLabel: key, roundOrder: null,
+            orderReliable: false, sequenceComplete: false, rosterComplete: false,
+          },
+        },
+      },
+    }));
+
+    const { getByText, queryByText } = renderWithTheme(<MatchdayScreen leagueId="1" />);
+
+    expect(getByText('Turno')).toBeTruthy();
+    expect(queryByText(key)).toBeNull();
+  });
+
+  it('does not turn a numeric provider round id into a matchday number', () => {
+    const key = '2332:2449:381012';
+    useLeagueMatchdayReadModel.mockReturnValue(makeQueryMock({
+      data: {
+        rounds: [key],
+        defaultRound: key,
+        selectedRound: key,
+        fixtures: [],
+        roundMetadata: {
+          [key]: {
+            seasonId: '2332', stageId: '2449', roundId: '381012',
+            stageLabel: 'Regular Season', roundLabel: '381012', roundOrder: null,
+            orderReliable: false, sequenceComplete: false, rosterComplete: false,
+          },
+        },
+      },
+    }));
+
+    const { getByText, queryByText } = renderWithTheme(<MatchdayScreen leagueId="1" />);
+
+    expect(getByText('Turno')).toBeTruthy();
+    expect(queryByText('Giornata 381012')).toBeNull();
+    expect(queryByText('381012')).toBeNull();
+  });
+
+  it('uses trusted round order and stage label instead of a numeric provider id', () => {
+    const key = '2332:2449:381012';
+    useLeagueMatchdayReadModel.mockReturnValue(makeQueryMock({
+      data: {
+        rounds: [key],
+        defaultRound: key,
+        selectedRound: key,
+        fixtures: [],
+        roundMetadata: {
+          [key]: {
+            seasonId: '2332', stageId: '2449', roundId: '381012',
+            stageLabel: 'Regular Season', roundLabel: '381012', roundOrder: 16,
+            orderReliable: true, sequenceComplete: false, rosterComplete: false,
+          },
+        },
+      },
+    }));
+
+    const { getByText, queryByText } = renderWithTheme(<MatchdayScreen leagueId="1" />);
+
+    expect(getByText('Regular Season · Giornata 16')).toBeTruthy();
+    expect(queryByText('381012')).toBeNull();
+  });
+
+  it('shows independent numeric grids for distinct phases with reliable order', async () => {
+    const firstKey = '2026:stage-a:round-1';
+    const secondKey = '2026:stage-a:round-2';
+    const thirdKey = '2026:stage-b:round-1';
+    const fourthKey = '2026:stage-b:round-2';
+    useLeagueMatchdayReadModel.mockReturnValue(makeQueryMock({
+      data: {
+        rounds: [firstKey, secondKey, thirdKey, fourthKey],
+        defaultRound: firstKey,
+        selectedRound: firstKey,
+        fixtures: [],
+        roundMetadata: {
+          [firstKey]: {
+            seasonId: '2026', stageId: 'stage-a', roundId: 'round-1',
+            stageLabel: 'Apertura', roundLabel: '1', roundOrder: 1,
+            orderReliable: true, sequenceComplete: false, rosterComplete: false,
+          },
+          [secondKey]: {
+            seasonId: '2026', stageId: 'stage-a', roundId: 'round-2',
+            stageLabel: 'Apertura', roundLabel: '2', roundOrder: 2,
+            orderReliable: true, sequenceComplete: false, rosterComplete: false,
+          },
+          [thirdKey]: {
+            seasonId: '2026', stageId: 'stage-b', roundId: 'round-1',
+            stageLabel: 'Clausura', roundLabel: '1', roundOrder: 1,
+            orderReliable: true, sequenceComplete: false, rosterComplete: false,
+          },
+          [fourthKey]: {
+            seasonId: '2026', stageId: 'stage-b', roundId: 'round-2',
+            stageLabel: 'Clausura', roundLabel: '2', roundOrder: 2,
+            orderReliable: true, sequenceComplete: false, rosterComplete: false,
+          },
+        },
+      },
+    }));
+
+    const { getByTestId, queryByTestId } = renderWithTheme(<MatchdayScreen leagueId="1" />);
+    fireEvent.press(getByTestId('matchday.roundSelector'));
+
+    await waitFor(() => expect(getByTestId('matchday.roundGrid.2026:stage-a')).toBeTruthy());
+    expect(getByTestId('matchday.roundGrid.2026:stage-b')).toBeTruthy();
+    expect(queryByTestId('matchday.roundList.2026:stage-a')).toBeNull();
+    expect(queryByTestId('matchday.roundList.2026:stage-b')).toBeNull();
   });
 
   it('shows a completed same-date recovery from another round with its origin label', () => {
@@ -377,7 +497,7 @@ describe('MatchdayScreen', () => {
     fireEvent.press(getByTestId('matchday.nextRoundButton'));
 
     await waitFor(() => expect(getByLabelText('Caricamento partite...')).toBeTruthy());
-    expect(getByText('Giornata 2')).toBeTruthy();
+    expect(getByText('Turno')).toBeTruthy();
     expect(queryByText('Old Home')).toBeNull();
     expect(queryByText('Old Away')).toBeNull();
     expect(queryByTestId('matchday.recoveryFixture.round-1-match')).toBeNull();

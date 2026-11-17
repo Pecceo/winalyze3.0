@@ -25,6 +25,8 @@ export function useMatchdayMatchesStyles() {
       recoveryToggle: ViewStyle;
       recoveryTitle: TextStyle;
       recoveryNote: TextStyle;
+      recoveryHeading: ViewStyle;
+      recoveryCount: TextStyle;
       logo: ImageStyle;
       score: TextStyle;
       scoreLoser: TextStyle;
@@ -46,13 +48,14 @@ export function useMatchdayMatchesStyles() {
       winnerTitle: TextStyle;
     } = {
       card: {
-        backgroundColor: theme.colors.transparent,
+        backgroundColor: theme.colors.surfaceAlt ?? theme.colors.surface,
+        borderColor: theme.colors.border,
         borderRadius: theme.radius.lg,
-        borderWidth: 0,
+        borderWidth: 1,
         marginBottom: theme.spacing.sm,
         overflow: 'hidden',
       },
-      centerCol: { alignItems: 'center', width: 96 },
+      centerCol: { alignItems: 'center', width: 82 },
       container: { backgroundColor: theme.colors.transparent, width: '100%' },
       dayHeader: {
         color: theme.colors.textSecondary,
@@ -62,7 +65,7 @@ export function useMatchdayMatchesStyles() {
         marginBottom: theme.spacing.sm,
         textTransform: 'uppercase',
       },
-      groupWrap: { marginBottom: theme.spacing.md },
+      groupWrap: { marginBottom: theme.spacing.lg },
       liveDot: {
         backgroundColor: theme.colors.danger,
         borderRadius: 3,
@@ -101,26 +104,32 @@ export function useMatchdayMatchesStyles() {
         letterSpacing: 0.2,
       },
       recoverySection: {
-        borderTopColor: theme.colors.border,
-        borderTopWidth: 1,
+        backgroundColor: theme.colors.surfaceAlt ?? theme.colors.surface,
+        borderColor: theme.colors.border,
+        borderRadius: theme.radius.lg,
+        borderWidth: 1,
         marginTop: theme.spacing.md,
-        paddingTop: theme.spacing.md,
+        paddingHorizontal: theme.spacing.md,
       },
       recoveryTitle: {
         color: theme.colors.textPrimary,
         fontFamily: theme.fonts.bold,
         fontSize: theme.fontSizes.md,
-        marginBottom: theme.spacing.md,
       },
+      recoveryHeading: { alignItems: 'center', flex: 1, flexDirection: 'row', gap: theme.spacing.xs },
+      recoveryCount: { color: theme.colors.textSecondary, fontSize: theme.fontSizes.sm },
       recoveryToggle: {
-        justifyContent: 'center',
-        minHeight: 44,
+        alignItems: 'center',
+        flexDirection: 'row',
+        gap: theme.spacing.md,
+        minHeight: 58,
       },
       recoveryNote: {
         color: theme.colors.textMuted,
         fontFamily: theme.fonts.medium,
         fontSize: theme.fontSizes.xs,
         marginBottom: theme.spacing.md,
+        paddingTop: theme.spacing.sm,
       },
       logo: {
         backgroundColor: theme.colors.transparent,
@@ -163,8 +172,10 @@ export function useMatchdayMatchesStyles() {
       },
       touch: { borderRadius: theme.radius.lg },
       touchContent: {
+        minHeight: 78,
+        justifyContent: 'center',
         paddingHorizontal: theme.spacing.md,
-        paddingVertical: theme.spacing.md,
+        paddingVertical: theme.spacing.sm,
       },
       winnerBanner: {
         alignItems: 'center',

@@ -62,24 +62,36 @@ function useMatchdayStyles(): MatchdayStyles {
       toolbar: {
         arrowButton: {
           alignItems: 'center',
-          backgroundColor: theme.colors.surface,
+          backgroundColor: theme.colors.surfaceAlt ?? theme.colors.surface,
           borderColor: theme.colors.border,
           borderRadius: theme.radius.pill,
           borderWidth: 1,
-          height: 36,
+          height: 44,
           justifyContent: 'center',
-          width: 36,
+          width: 44,
         },
         arrowButtonDisabled: { opacity: 0.4 },
         container: {
           alignItems: 'center',
           flexDirection: 'row',
-          gap: theme.spacing.md,
+          gap: theme.spacing.sm,
           justifyContent: 'space-between',
-          marginBottom: theme.spacing.md,
-          marginTop: theme.spacing.xs,
+          marginBottom: theme.spacing.lg,
+          marginTop: theme.spacing.sm,
         },
-        roundButton: { alignItems: 'center', flex: 1, minWidth: 0 },
+        roundButton: {
+          alignItems: 'center',
+          backgroundColor: theme.colors.surfaceAlt ?? theme.colors.surface,
+          borderColor: theme.colors.accent,
+          borderRadius: theme.radius.pill,
+          borderWidth: 1,
+          flex: 1,
+          minHeight: 48,
+          justifyContent: 'center',
+          minWidth: 0,
+          paddingHorizontal: theme.spacing.md,
+          paddingVertical: theme.spacing.xs,
+        },
         roundLabelRow: {
           alignItems: 'center',
           flexDirection: 'row',
@@ -90,7 +102,7 @@ function useMatchdayStyles(): MatchdayStyles {
           color: theme.colors.textMuted,
           fontFamily: theme.fonts.medium,
           fontSize: theme.fontSizes.xs,
-          marginTop: 2,
+          marginTop: theme.spacing.xs,
         },
         roundTitle: {
           color: theme.colors.textPrimary,
@@ -287,33 +299,66 @@ export function useMatchdayScreenModel({
   const formatRoundLabel = useCallback(
     (round: string) => {
       const metadata = roundMetadata[round];
-      const roundLabel = formatSharedRoundLabel(metadata?.roundLabel ?? round, {
+      // `round` is a canonical season:stage:round key. During a round switch,
+      // query data can briefly still contain metadata for the previous round;
+      // never let an internal key escape into the visible label.
+      if (!metadata) return md('roundLoading', 'Turno');
+      const rawMetadataLabel = metadata.roundLabel.trim();
+      const isCanonicalRoundKey = /^\d+:[^:]+:[^:]+$/.test(round);
+      const isInternalMetadataLabel = /^\d+:[^:]+:[^:]+$/.test(rawMetadataLabel);
+      const isRoundIdLabel = rawMetadataLabel === metadata.roundId ||
+        rawMetadataLabel.toLowerCase() === `turno ${metadata.roundId}`.toLowerCase();
+      const metadataLabel = (isInternalMetadataLabel || isRoundIdLabel)
+        ? (metadata.orderReliable && metadata.roundOrder !== null ? String(metadata.roundOrder) : '')
+        : rawMetadataLabel;
+      if (
+        (isCanonicalRoundKey && rawMetadataLabel === round) ||
+        !metadataLabel
+      ) {
+        return md('roundLoading', 'Turno');
+      }
+      const roundLabel = formatSharedRoundLabel(metadataLabel, {
         isDomesticCup,
         translate: md,
       });
-      const stageLabel = metadata?.stageLabel ?? (
-        metadata && /^\d+$/.test(metadata.stageId) ? `Fase ${metadata.stageId}` : null
-      );
-      return stageLabel ? `${stageLabel} · ${roundLabel}` : roundLabel;
+      const stageLabel = metadata.stageLabel?.trim();
+      const safeStageLabel = stageLabel && stageLabel !== metadata.stageId &&
+        !/^\d+:[^:]+:[^:]+$/.test(stageLabel)
+        ? stageLabel
+        : null;
+      return safeStageLabel ? `${safeStageLabel} · ${roundLabel}` : roundLabel;
     },
     [isDomesticCup, roundMetadata],
   );
   const isNumericRound = useCallback(
     (round: string) => {
-      const current = roundMetadata[round];
-      return Boolean(
-        current?.orderReliable &&
-        current.roundOrder !== null &&
-        rounds.every((candidate) => {
-          const metadata = roundMetadata[candidate];
-          return metadata?.stageId === current.stageId && metadata.orderReliable && metadata.roundOrder !== null;
-        }),
-      );
+      const metadata = roundMetadata[round];
+      return Boolean(metadata?.orderReliable && metadata.roundOrder !== null);
     },
-    [roundMetadata, rounds],
+    [roundMetadata],
+  );
+  const stageKeyForRound = useCallback(
+    (round: string) => {
+      const metadata = roundMetadata[round];
+      return metadata ? `${metadata.seasonId}:${metadata.stageId}` : 'unknown-stage';
+    },
+    [roundMetadata],
+  );
+  const stageLabelForRound = useCallback(
+    (round: string) => {
+      const metadata = roundMetadata[round];
+      const stageLabel = metadata?.stageLabel?.trim();
+      return stageLabel && stageLabel !== metadata?.stageId && !/^\d+:[^:]+:[^:]+$/.test(stageLabel)
+        ? stageLabel
+        : '';
+    },
+    [roundMetadata],
   );
   const roundCellLabel = useCallback(
-    (round: string) => String(roundMetadata[round]?.roundOrder ?? roundMetadata[round]?.roundLabel ?? round),
+    (round: string) => {
+      const metadata = roundMetadata[round];
+      return String(metadata?.orderReliable && metadata.roundOrder !== null ? metadata.roundOrder : '—');
+    },
     [roundMetadata],
   );
   const matchdayPerf = useMemo(() => {
@@ -381,6 +426,8 @@ export function useMatchdayScreenModel({
     formatRoundLabel,
     isNumericRound,
     roundCellLabel,
+    stageKeyForRound,
+    stageLabelForRound,
     isDomesticCup,
     matchdayQ,
     nextRound,

@@ -10,6 +10,7 @@
   "selectRoundCup": "Runde wählen",
   "searchRoundPlaceholder": "Spieltag suchen...",
   "selectRoundHint": "Öffne das Raster, um den Spieltag auszuwählen",
+  "roundLoading": "Runde",
   "matchesCount": "{{count}} Spiele",
   "sheet": {
     "title": "Spieltag wählen",
@@ -62,17 +63,20 @@
   },
   "recovery": {
     "title": "Nachholspiele",
+    "countOne": "1 Spiel",
+    "countMany": "{{count}} Spiele",
+    "partialShort": "Teilweise Daten",
     "toggleHint": "Nachholspiele ein- oder ausblenden",
     "postponed": "Verschoben",
     "temporal": "Nachholspiel dieses Spieltags",
     "fromRound": "Nachholspiel aus {{round}}",
     "roundOutOfSequence": "Spieltag außerhalb der Reihenfolge",
-    "partial": "Prüfung auf die für diesen Spieltag verfügbaren Daten beschränkt",
-    "temporalPartial": "Durch Vergleich der Spieltermine erkannt; die Vollständigkeit des Spielplans ist nicht bestätigt",
-    "identityMismatch": "Widersprüchliche Spieltagsdaten: zeitliche Nachholspiele können nicht eingeordnet werden",
-    "crossRoundIncomplete": "Einige Nachholspiele aus anderen Spieltagen konnten nicht überprüft werden",
-    "crossRoundPending": "Nachholspiele aus anderen Spieltagen werden überprüft",
-    "unavailable": "Nachholspiele können mit den verfügbaren Daten nicht verifiziert werden"
+    "partial": "Teilweise Abdeckung",
+    "temporalPartial": "Teilweise Abdeckung",
+    "identityMismatch": "Prüfung unvollständig",
+    "crossRoundIncomplete": "Teilweise Abdeckung",
+    "crossRoundPending": "Prüfung läuft",
+    "unavailable": "Daten nicht verfügbar"
   },
   "winner": {
     "title": "Sieger"

@@ -108,7 +108,7 @@ describe('MatchdayMatches', () => {
     expect(getByTestId('matchday.recoveries.content')).toBeTruthy();
     expect(getByTestId('matchday.recoveryFixture.1')).toBeTruthy();
     expect(getByText('Recupero della Giornata 2')).toBeTruthy();
-    expect(getByText('Individuato dal confronto delle date; il calendario della giornata potrebbe essere incompleto')).toBeTruthy();
+    expect(getByText('Copertura parziale')).toBeTruthy();
     expect(getAllByText('Home')).toHaveLength(1);
     expect(getByText(/\d{2}-\d{2} - \d{2}:\d{2}/)).toBeTruthy();
   });
@@ -126,7 +126,7 @@ describe('MatchdayMatches', () => {
     expect(queryByTestId('matchday.recoveries')).toBeNull();
   });
 
-  it('shows a neutral coverage notice without rendering an empty recovery list', () => {
+  it('keeps partial coverage visible in the compact recovery row without a footer notice', () => {
     const { getByTestId, getByText, queryByTestId } = render(
       <ThemeProvider theme={baseTheme}>
         <MatchdayMatches
@@ -136,13 +136,14 @@ describe('MatchdayMatches', () => {
       </ThemeProvider>,
     );
 
-    expect(getByTestId('matchday.recoveries.coverage')).toBeTruthy();
-    expect(queryByTestId('matchday.recoveries')).toBeNull();
-    expect(getByText('Verifica limitata ai dati disponibili per questa giornata')).toBeTruthy();
+    expect(getByTestId('matchday.recoveries')).toBeTruthy();
+    expect(getByText('Dati parziali')).toBeTruthy();
+    expect(queryByTestId('matchday.recoveries.coverage')).toBeNull();
+    expect(queryByTestId('matchday.recoveries.content')).toBeTruthy();
   });
 
-  it('shows an explicit warning when fixture identities are inconsistent', () => {
-    const { getByTestId, getByText } = render(
+  it('shows a short incomplete-verification status when fixture identities are inconsistent', () => {
+    const { getByTestId, getByText, queryByTestId } = render(
       <ThemeProvider theme={baseTheme}>
         <MatchdayMatches
           matches={[{ ...baseMatch }]}
@@ -155,8 +156,9 @@ describe('MatchdayMatches', () => {
       </ThemeProvider>,
     );
 
-    expect(getByTestId('matchday.recoveries.coverage')).toBeTruthy();
-    expect(getByText('Giornata incoerente: non posso classificare i recuperi temporali')).toBeTruthy();
+    expect(getByTestId('matchday.recoveries')).toBeTruthy();
+    expect(getByText('Verifica incompleta')).toBeTruthy();
+    expect(queryByTestId('matchday.recoveries.coverage')).toBeNull();
   });
 
   it('supports multiple event signals without duplicating fixture cards', () => {
@@ -267,8 +269,8 @@ describe('MatchdayMatches', () => {
     expect(queryByText('2.40')).toBeNull();
 
     const cardStyle = StyleSheet.flatten(getByTestId('matchday.cardSurface.1').props.style);
-    expect(cardStyle.backgroundColor).toBe(baseTheme.colors.transparent);
-    expect(cardStyle.borderWidth).toBe(0);
+    expect(cardStyle.backgroundColor).toBe(baseTheme.colors.surfaceAlt ?? baseTheme.colors.surface);
+    expect(cardStyle.borderWidth).toBe(1);
   });
 
   it('shows compact date-time for domestic cup mode', () => {

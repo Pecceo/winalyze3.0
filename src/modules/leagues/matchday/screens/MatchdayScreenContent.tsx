@@ -92,6 +92,8 @@ export function MatchdayScreenContent({ model }: { model: MatchdayScreenModel })
     formatRoundLabel,
     isNumericRound,
     roundCellLabel,
+    stageKeyForRound,
+    stageLabelForRound,
     isDomesticCup,
     nextRound,
     onRefresh,
@@ -137,6 +139,8 @@ export function MatchdayScreenContent({ model }: { model: MatchdayScreenModel })
         currentRound={currentRound}
         defaultRound={defaultRound}
         formatRoundLabel={formatRoundLabel}
+        stageKeyForRound={stageKeyForRound}
+        stageLabelForRound={stageLabelForRound}
         isNumericRound={isNumericRound}
         roundCellLabel={roundCellLabel}
         onSelect={onSelectRound}

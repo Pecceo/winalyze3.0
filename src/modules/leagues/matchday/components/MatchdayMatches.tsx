@@ -5,7 +5,7 @@
 // Utilizzo: <MatchdayMatches matches={fixtures} onNavigate={...} />
 
 import { useRouter } from 'expo-router';
-import { Trophy } from 'lucide-react-native';
+import { ChevronDown, Clock3, Trophy } from 'lucide-react-native';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { TouchableRipple } from 'react-native-paper';
@@ -204,23 +204,23 @@ export function MatchdayMatches({
     return { matchesByDay: grouped, ordinaryMatches: ordinary };
   }, [groupByDay, recoveryEntries, sortedMatches]);
 
-  const hasRecoveryPanel = recoveryEntries.length > 0;
-  const hasRecoveryCoverageNotice = Boolean(
-    recoveryModel &&
-      recoveryEntries.length === 0 &&
-      (recoveryModel.events.length > 0 || recoveryModel.completeness !== 'complete'),
-  );
+  const hasPartialRecoveryCoverage = Boolean(recoveryModel && recoveryModel.completeness !== 'complete');
+  const hasRecoveryPanel = recoveryEntries.length > 0 || hasPartialRecoveryCoverage;
   const recoveryCoverageMessage = recoveryModel?.provenance?.includes('cross-round-fixtures-incomplete')
-    ? md('recovery.crossRoundIncomplete', 'Alcuni recuperi di altre giornate non sono verificabili')
+    ? md('recovery.crossRoundIncomplete', 'Copertura parziale')
     : recoveryModel?.provenance?.includes('cross-round-fixtures-pending')
-      ? md('recovery.crossRoundPending', 'Verifica dei recuperi delle altre giornate in corso')
+      ? md('recovery.crossRoundPending', 'Verifica in corso')
       : recoveryModel?.provenance?.includes('identity-mismatch-excluded')
-        ? md('recovery.identityMismatch', 'Giornata incoerente: non posso classificare i recuperi temporali')
+        ? md('recovery.identityMismatch', 'Verifica incompleta')
     : recoveryModel?.provenance?.includes('temporal-candidate-partial')
-      ? md('recovery.temporalPartial', 'Individuato dal confronto delle date; il calendario della giornata potrebbe essere incompleto')
+      ? md('recovery.temporalPartial', 'Copertura parziale')
       : recoveryModel?.completeness === 'partial'
-        ? md('recovery.partial', 'Verifica limitata ai dati disponibili per questa giornata')
-        : md('recovery.unavailable', 'Recuperi non verificabili con i dati disponibili');
+        ? md('recovery.partial', 'Copertura parziale')
+        : md('recovery.unavailable', 'Dati non disponibili');
+  const recoveryFixtureCount = recoveryEntries.reduce((total, entry) => total + (entry.fixture ? 1 : 0), 0);
+  const recoveryCountLabel = recoveryFixtureCount === 1
+    ? md('recovery.countOne', '1 partita')
+    : md('recovery.countMany', '{{count}} partite', { count: recoveryFixtureCount });
 
   const renderMatchCard = (match: MatchMini, isRecoveryItem = false) => {
     const isFinished = isFinalStatus(match.status);
@@ -439,9 +439,26 @@ export function MatchdayMatches({
             onPress={() => setRecoveryExpanded((expanded) => !expanded)}
             testID="matchday.recoveries.toggle"
           >
-            <Text style={styles.recoveryTitle} testID="matchday.recoveries.title">
-              {md('recovery.title', 'Recuperi')}
-            </Text>
+            <Clock3 size={22} color={theme.colors.accent} />
+            <View style={styles.recoveryHeading}>
+              <Text style={styles.recoveryTitle} testID="matchday.recoveries.title">
+                {md('recovery.title', 'Recuperi')}
+              </Text>
+              {recoveryEntries.length > 0 ? (
+                <Text style={styles.recoveryCount} testID="matchday.recoveries.count">
+                  {recoveryCountLabel}
+                </Text>
+              ) : hasPartialRecoveryCoverage ? (
+                <Text style={styles.recoveryCount} testID="matchday.recoveries.count">
+                  {md('recovery.partialShort', 'Dati parziali')}
+                </Text>
+              ) : null}
+            </View>
+            <ChevronDown
+              size={20}
+              color={theme.colors.textSecondary}
+              style={recoveryExpanded ? { transform: [{ rotate: '180deg' }] } : undefined}
+            />
           </Pressable>
           {recoveryExpanded ? (
             <View testID="matchday.recoveries.content">
@@ -481,13 +498,6 @@ export function MatchdayMatches({
               })}
             </View>
           ) : null}
-        </View>
-      ) : null}
-      {hasRecoveryCoverageNotice ? (
-        <View style={styles.recoverySection} testID="matchday.recoveries.coverage">
-          <Text style={styles.recoveryNote}>
-            {recoveryCoverageMessage}
-          </Text>
         </View>
       ) : null}
     </View>

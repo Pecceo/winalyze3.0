@@ -53,7 +53,26 @@
   "status": {
     "finished": "Final",
     "ft": "FT",
-    "live": "LIVE"
+    "live": "LIVE",
+    "postponed": "Postponed",
+    "postponedDate": "Date to be confirmed",
+    "dateUnverified": "Date unverified",
+    "unavailable": "Status unavailable",
+    "unknown": "Unrecognized status"
+  },
+  "recovery": {
+    "title": "Rescheduled matches",
+    "toggleHint": "Expand or collapse rescheduled matches",
+    "postponed": "Postponed",
+    "temporal": "Match rescheduled from this round",
+      "fromRound": "Rescheduled from {{round}}",
+    "roundOutOfSequence": "Round played out of sequence",
+    "partial": "Check is limited to the data available for this round",
+    "temporalPartial": "Identified by comparing dates; the round calendar has not been verified as complete",
+    "identityMismatch": "Inconsistent round data: temporal recoveries cannot be classified",
+      "crossRoundIncomplete": "Some matches rescheduled from other rounds could not be verified",
+      "crossRoundPending": "Checking matches rescheduled from other rounds",
+    "unavailable": "Rescheduled matches cannot be verified with the available data"
   },
   "winner": {
     "title": "Winner"

@@ -48,24 +48,52 @@ type QueryMock = {
   refetch: jest.Mock;
 };
 
-const { useLeagueMatchdayReadModel, useMatchdayOdds } = jest.requireMock(
+const { useLeagueMatchdayReadModel, useLeagueScheduleIndex, useLeagueRecoveryFixtures } = jest.requireMock(
   '../hooks/useMatchdayMatches',
 ) as {
   useLeagueMatchdayReadModel: jest.Mock;
-  useMatchdayOdds: jest.Mock;
+  useLeagueScheduleIndex: jest.Mock;
+  useLeagueRecoveryFixtures: jest.Mock;
 };
 const { isLeaguesMatchdayEnabled } = jest.requireMock('@/src/core/flags') as {
   isLeaguesMatchdayEnabled: jest.Mock;
 };
 
 function makeQueryMock(overrides: Partial<QueryMock> = {}): QueryMock {
+  const rawData = Object.prototype.hasOwnProperty.call(overrides, 'data') ? overrides.data : {
+    rounds: [],
+    defaultRound: null,
+    selectedRound: null,
+    fixtures: [],
+  };
+  const data = rawData as {
+    rounds?: string[];
+    roundMetadata?: Record<string, unknown>;
+    [key: string]: unknown;
+  };
+  const inferredMetadata = Object.fromEntries(
+    (data?.rounds ?? []).map((round) => {
+      const number = /^\d+$/.test(round) ? Number(round) : null;
+      return [round, {
+        stageId: 'test-stage',
+        roundId: round,
+        stageLabel: null,
+        roundLabel: round,
+        roundOrder: number,
+        orderReliable: number !== null,
+        sequenceComplete: false,
+        rosterComplete: false,
+      }];
+    }),
+  );
   return {
-    data: { rounds: [], defaultRound: null, selectedRound: null, fixtures: [] },
-    isLoading: false,
-    isFetching: false,
-    error: null,
-    refetch: jest.fn(),
-    ...overrides,
+    data: rawData === undefined
+      ? undefined
+      : { ...data, roundMetadata: { ...inferredMetadata, ...(data?.roundMetadata ?? {}) } },
+    isLoading: overrides.isLoading ?? false,
+    isFetching: overrides.isFetching ?? false,
+    error: overrides.error ?? null,
+    refetch: overrides.refetch ?? jest.fn(),
   };
 }
 
@@ -74,7 +102,8 @@ describe('MatchdayScreen', () => {
     mockMd.mockClear();
     isLeaguesMatchdayEnabled.mockReturnValue(true);
     useLeagueMatchdayReadModel.mockReturnValue(makeQueryMock());
-    useMatchdayOdds.mockReturnValue({ data: {}, isPending: false });
+    useLeagueScheduleIndex.mockReturnValue({ data: undefined });
+    useLeagueRecoveryFixtures.mockReturnValue({ data: [], isLoading: false, error: null });
   });
 
   const renderWithTheme = (ui: React.ReactElement) =>
@@ -86,6 +115,106 @@ describe('MatchdayScreen', () => {
     const { getByText } = renderWithTheme(<MatchdayScreen leagueId="1" />);
 
     expect(getByText('Feature temporaneamente disabilitata')).toBeTruthy();
+  });
+
+  it('shows a completed same-date recovery from another round with its origin label', () => {
+    const selectedKey = '27947:stage-a:round-selected';
+    const originKey = '27947:stage-a:round-two';
+    const selectedFixture = {
+      id: 'selected-day-match',
+      league_id: '462',
+      season_id: '27947',
+      stage_id: 'stage-a',
+      round_id: 'round-selected',
+      round: '3',
+      date: '2026-10-19T15:00:00Z',
+      status: 'FT',
+      score_home: 0,
+      score_away: 0,
+      home_team: { id: 'home-selected', name: 'Selected Home', logo: null },
+      away_team: { id: 'away-selected', name: 'Selected Away', logo: null },
+    };
+    const recoveredFixture = {
+      id: 'origin-9',
+      league_id: '462',
+      season_id: '27947',
+      stage_id: 'stage-a',
+      round_id: 'round-two',
+      round: '2',
+      date: '2026-10-19T18:00:00Z',
+      status: 'FT',
+      score_home: 1,
+      score_away: 0,
+      home_team: { id: 'home-origin', name: 'Origin Home', logo: null },
+      away_team: { id: 'away-origin', name: 'Origin Away', logo: null },
+    };
+    const sourceDates = [
+      '2026-08-14', '2026-08-15', '2026-08-15', '2026-08-15',
+      '2026-08-16', '2026-08-16', '2026-08-16', '2026-08-17',
+      '2026-10-19',
+    ];
+    useLeagueMatchdayReadModel.mockReturnValue(makeQueryMock({
+      data: {
+        rounds: [selectedKey, originKey],
+        defaultRound: selectedKey,
+        selectedRound: selectedKey,
+        fixtures: [selectedFixture],
+        roundMetadata: {
+          [selectedKey]: {
+            seasonId: '27947', stageId: 'stage-a', roundId: 'round-selected',
+            stageLabel: 'Liga Portugal', roundLabel: '3', roundOrder: 3,
+            orderReliable: true, sequenceComplete: false, rosterComplete: false,
+          },
+          [originKey]: {
+            seasonId: '27947', stageId: 'stage-a', roundId: 'round-two',
+            stageLabel: 'Liga Portugal', roundLabel: '2', roundOrder: 2,
+            orderReliable: true, sequenceComplete: false, rosterComplete: false,
+          },
+        },
+      },
+    }));
+    useLeagueScheduleIndex.mockReturnValue({
+      data: {
+        league_id: 462,
+        season_id: 27947,
+        completeness: 'complete',
+        snapshot_as_of: null,
+        unassigned_fixture_count: 0,
+        fixtures: [
+          ...sourceDates.map((date, index) => ({
+            fixture_id: `origin-${index + 1}`,
+            stage_id: 'stage-a',
+            round_id: 'round-two',
+            kickoff_at: `${date}T18:00:00Z`,
+            status: 'FT',
+            has_kickoff_at: true,
+          })),
+          {
+            fixture_id: 'selected-day-match',
+            stage_id: 'stage-a',
+            round_id: 'round-selected',
+            kickoff_at: selectedFixture.date,
+            status: 'FT',
+            has_kickoff_at: true,
+          },
+        ],
+      },
+    });
+    useLeagueRecoveryFixtures.mockReturnValue({
+      data: [recoveredFixture],
+      isLoading: false,
+      error: null,
+    });
+
+    const { getByTestId, getByText, getAllByText } = renderWithTheme(
+      <MatchdayScreen leagueId="462" seasonId="27947" />,
+    );
+
+    expect(useLeagueRecoveryFixtures).toHaveBeenCalledWith('462', '27947', ['origin-9'], true);
+    expect(getByTestId('matchday.recoveryFixture.origin-9')).toBeTruthy();
+    expect(getByText('Recupero della 2')).toBeTruthy();
+    expect(getAllByText('Origin Home')).toHaveLength(1);
+    expect(getByText('Selected Home')).toBeTruthy();
   });
 
   it('renderizza lo stato di loading', () => {
@@ -130,6 +259,39 @@ describe('MatchdayScreen', () => {
     });
   });
 
+  it('con default null invita a scegliere un turno e mantiene utilizzabile il selettore', async () => {
+    useLeagueMatchdayReadModel.mockReturnValue(
+      makeQueryMock({
+        data: {
+          rounds: ['26808:700:13'],
+          roundMetadata: {
+            '26808:700:13': {
+              seasonId: '26808',
+              stageId: '700',
+              roundId: '13',
+              stageLabel: 'Apertura',
+              roundLabel: 'Giornata 13',
+              roundOrder: null,
+              orderReliable: false,
+              sequenceComplete: false,
+              rosterComplete: false,
+            },
+          },
+          defaultRound: null,
+          selectedRound: null,
+          fixtures: [],
+        },
+      }),
+    );
+
+    const { getAllByText, getByTestId, queryByText } = renderWithTheme(<MatchdayScreen leagueId="1" />);
+
+    expect(getAllByText('Seleziona giornata')).toHaveLength(2);
+    expect(queryByText('Nessuna partita disponibile per questa giornata')).toBeNull();
+    fireEvent.press(getByTestId('matchday.roundSelector'));
+    await waitFor(() => expect(getByTestId('matchday.roundCell.26808:700:13')).toBeTruthy());
+  });
+
   it('permette la navigazione prev/next tra i round', async () => {
     useLeagueMatchdayReadModel.mockImplementation((_leagueId: string, selectedRound?: string) =>
       makeQueryMock({
@@ -153,6 +315,84 @@ describe('MatchdayScreen', () => {
     await waitFor(() => getByText('Giornata 2'));
   });
 
+  it('non presenta G1 e G3 come turni consecutivi se G2 manca', () => {
+    useLeagueMatchdayReadModel.mockReturnValue(
+      makeQueryMock({
+        data: {
+          rounds: ['1', '3'],
+          defaultRound: '1',
+          selectedRound: '1',
+          fixtures: [],
+        },
+      }),
+    );
+
+    const { getByTestId } = renderWithTheme(<MatchdayScreen leagueId="1" />);
+    expect(getByTestId('matchday.nextRoundButton').props.accessibilityState.disabled).toBe(true);
+  });
+
+  it('non mostra le fixture del round precedente durante il caricamento del nuovo round', async () => {
+    let secondRoundResolved = false;
+    const firstRound = {
+      rounds: ['1', '2'],
+      defaultRound: '1',
+      selectedRound: '1',
+      fixtures: [
+        {
+          id: 'round-1-match',
+          date: '2026-04-01T18:00:00Z',
+          status: 'POST',
+          home_team: { id: 'home-1', name: 'Old Home' },
+          away_team: { id: 'away-1', name: 'Old Away' },
+        },
+      ],
+    };
+    const secondRound = {
+      rounds: ['1', '2'],
+      defaultRound: '1',
+      selectedRound: '2',
+      fixtures: [
+        {
+          id: 'round-2-match',
+          date: '2026-04-08T18:00:00Z',
+          status: 'NS',
+          home_team: { id: 'home-2', name: 'New Home' },
+          away_team: { id: 'away-2', name: 'New Away' },
+        },
+      ],
+    };
+    useLeagueMatchdayReadModel.mockImplementation((_leagueId: string, selectedRound?: string) => {
+      if (selectedRound === '2' && !secondRoundResolved) {
+        return makeQueryMock({ data: undefined, isLoading: true, isFetching: true });
+      }
+      return makeQueryMock({ data: selectedRound === '2' ? secondRound : firstRound });
+    });
+
+    const { getByLabelText, getByTestId, getByText, queryByTestId, queryByText, rerender } = renderWithTheme(
+      <MatchdayScreen leagueId="1" />,
+    );
+
+    expect(getByText('Old Home')).toBeTruthy();
+    expect(getByTestId('matchday.recoveryFixture.round-1-match')).toBeTruthy();
+    fireEvent.press(getByTestId('matchday.nextRoundButton'));
+
+    await waitFor(() => expect(getByLabelText('Caricamento partite...')).toBeTruthy());
+    expect(getByText('Giornata 2')).toBeTruthy();
+    expect(queryByText('Old Home')).toBeNull();
+    expect(queryByText('Old Away')).toBeNull();
+    expect(queryByTestId('matchday.recoveryFixture.round-1-match')).toBeNull();
+
+    secondRoundResolved = true;
+    rerender(
+      <ThemeProvider theme={baseTheme}>
+        <MatchdayScreen leagueId="1" />
+      </ThemeProvider>,
+    );
+    await waitFor(() => expect(getByText('New Home')).toBeTruthy());
+    expect(queryByText('Old Home')).toBeNull();
+    expect(queryByTestId('matchday.recoveryFixture.round-1-match')).toBeNull();
+  });
+
   it('mostra il sottotitolo con il solo range date esteso', async () => {
     useLeagueMatchdayReadModel.mockReturnValue(
       makeQueryMock({
@@ -174,6 +414,138 @@ describe('MatchdayScreen', () => {
       expect(getByText('11 – 13 luglio')).toBeTruthy();
     });
     expect(queryByText(/2 partite/i)).toBeNull();
+  });
+
+  it('esclude dal range del turno la data non confermata di una partita rinviata', async () => {
+    useLeagueMatchdayReadModel.mockReturnValue(
+      makeQueryMock({
+        data: {
+          rounds: ['1'],
+          defaultRound: '1',
+          selectedRound: '1',
+          fixtures: [
+            { id: 'scheduled', date: '2026-07-11T18:00:00Z', status: 'NS' },
+            { id: 'postponed', date: '2026-07-13T18:00:00Z', status: 'POSTPONED' },
+          ],
+        },
+      }),
+    );
+
+    const { getByText, queryByText, getByTestId, getAllByText } = renderWithTheme(
+      <MatchdayScreen leagueId="1" />,
+    );
+
+    await waitFor(() => {
+      expect(getByText('11 luglio')).toBeTruthy();
+    });
+    expect(queryByText('11 – 13 luglio')).toBeNull();
+    expect(getByTestId('matchday.recoveries')).toBeTruthy();
+    expect(getByTestId('matchday.card.postponed')).toBeTruthy();
+    expect(getByText('Data da confermare')).toBeTruthy();
+    expect(getAllByText('Rinviata').length).toBeGreaterThan(1);
+  });
+
+  it('non crea un range data quando tutte le fixture del turno sono rinviate', async () => {
+    useLeagueMatchdayReadModel.mockReturnValue(
+      makeQueryMock({
+        data: {
+          rounds: ['1'],
+          defaultRound: '1',
+          selectedRound: '1',
+          fixtures: [
+            { id: 'postponed-a', date: '2026-07-11T18:00:00Z', status: 'POST' },
+            { id: 'postponed-b', date: '2026-07-13T18:00:00Z', status: 'POSTPONED' },
+          ],
+        },
+      }),
+    );
+
+    const { getAllByText, queryByText, getByTestId } = renderWithTheme(
+      <MatchdayScreen leagueId="1" />,
+    );
+
+    await waitFor(() => {
+      expect(getByTestId('matchday.recoveries')).toBeTruthy();
+    });
+    expect(getAllByText('Data da confermare')).toHaveLength(2);
+    expect(queryByText('11 – 13 luglio')).toBeNull();
+    expect(queryByText('11 luglio')).toBeNull();
+    expect(queryByText('13 luglio')).toBeNull();
+  });
+
+  it('mostra nel pannello Recuperi la fixture FT isolata nel tempo dello stesso round canonico', async () => {
+    const selectedRound = '27947:77482730:409386';
+    const dates = [
+      '2026-08-14', '2026-08-15', '2026-08-15', '2026-08-15',
+      '2026-08-16', '2026-08-16', '2026-08-16', '2026-08-17',
+      '2026-10-19',
+    ];
+    useLeagueMatchdayReadModel.mockReturnValue(makeQueryMock({
+      data: {
+        rounds: [selectedRound],
+        defaultRound: selectedRound,
+        selectedRound,
+        roundMetadata: {
+          [selectedRound]: {
+            seasonId: '27947',
+            stageId: '77482730',
+            roundId: '409386',
+            stageLabel: 'Liga Portugal',
+            roundLabel: '2',
+            roundOrder: 2,
+            orderReliable: true,
+            sequenceComplete: false,
+            rosterComplete: false,
+          },
+        },
+        fixtures: dates.map((date, index) => ({
+          id: index === 8 ? 'recovered-later' : `round-match-${index + 1}`,
+          league_id: '462',
+          season_id: '27947',
+          stage_id: '77482730',
+          round_id: '409386',
+          round: '2',
+          date: `${date}T18:00:00Z`,
+          status: 'FT',
+          home_team: { id: `h-${index}`, name: `Home ${index}` },
+          away_team: { id: `a-${index}`, name: `Away ${index}` },
+        })),
+      },
+    }));
+
+    const { getByTestId, getByText } = renderWithTheme(<MatchdayScreen leagueId="462" />);
+
+    await waitFor(() => {
+      expect(getByTestId('matchday.recoveryFixture.recovered-later')).toBeTruthy();
+    });
+    expect(getByText('Recupero di giornata')).toBeTruthy();
+    expect(getByTestId('matchday.recoveries.content')).toBeTruthy();
+    expect(getByTestId('matchday.recoveries.completeness')).toBeTruthy();
+  });
+
+  it('non include fixture con stato null o sconosciuto nel range data del turno', async () => {
+    useLeagueMatchdayReadModel.mockReturnValue(
+      makeQueryMock({
+        data: {
+          rounds: ['1'],
+          defaultRound: '1',
+          selectedRound: '1',
+          fixtures: [
+            { id: 'scheduled', date: '2026-07-11T18:00:00Z', status: 'NS' },
+            { id: 'null-status', date: '2026-07-13T18:00:00Z', status: null },
+          ],
+        },
+      }),
+    );
+
+    const { getByText, queryByText } = renderWithTheme(<MatchdayScreen leagueId="1" />);
+
+    await waitFor(() => {
+      expect(getByText('11 luglio')).toBeTruthy();
+    });
+    expect(queryByText('11 – 13 luglio')).toBeNull();
+    expect(getByText('Data non verificata')).toBeTruthy();
+    expect(getByText('Stato non disponibile')).toBeTruthy();
   });
 
   it('in modalita domestic_cup mostra name_round senza prefisso giornata', async () => {

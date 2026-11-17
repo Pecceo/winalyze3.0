@@ -21,6 +21,8 @@ export type RoundGridSheetProps = {
   currentRound: string;
   defaultRound: string | null;
   formatRoundLabel: (round: string) => string;
+  roundCellLabel?: (round: string) => string;
+  isNumericRound?: (round: string) => boolean;
   onSelect: (round: string) => void;
   onClose: () => void;
 };
@@ -42,6 +44,8 @@ export const RoundGridSheet = memo(function RoundGridSheet({
   currentRound,
   defaultRound,
   formatRoundLabel,
+  roundCellLabel,
+  isNumericRound,
   onSelect,
   onClose,
 }: RoundGridSheetProps) {
@@ -50,8 +54,8 @@ export const RoundGridSheet = memo(function RoundGridSheet({
 
   // Griglia solo se tutti i round sono numerici (campionati); coppe -> lista verticale.
   const isNumericSet = useMemo(
-    () => rounds.length > 0 && rounds.every((round) => /^\d+$/.test(round.trim())),
-    [rounds],
+    () => rounds.length > 0 && rounds.every((round) => isNumericRound?.(round) ?? /^\d+$/.test(round.trim())),
+    [isNumericRound, rounds],
   );
   const defaultIndex = defaultRound ? rounds.indexOf(defaultRound) : -1;
 
@@ -198,7 +202,7 @@ export const RoundGridSheet = memo(function RoundGridSheet({
                         testID={`matchday.roundCell.${round}`}
                       >
                         <Text style={[styles.cellText, isDefault ? styles.cellTextCurrent : null]}>
-                          {round}
+                          {roundCellLabel?.(round) ?? formatRoundLabel(round)}
                         </Text>
                       </Pressable>
                     );

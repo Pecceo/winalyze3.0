@@ -19,11 +19,13 @@ export function useMatchdayMatchesStyles() {
       liveDot: ViewStyle;
       livePill: ViewStyle;
       livePillText: TextStyle;
+      postponedPill: ViewStyle;
+      postponedPillText: TextStyle;
+      recoverySection: ViewStyle;
+      recoveryToggle: ViewStyle;
+      recoveryTitle: TextStyle;
+      recoveryNote: TextStyle;
       logo: ImageStyle;
-      oddLabel: TextStyle;
-      oddPill: ViewStyle;
-      oddValue: TextStyle;
-      oddsRow: ViewStyle;
       score: TextStyle;
       scoreLoser: TextStyle;
       scoreRow: ViewStyle;
@@ -83,38 +85,48 @@ export function useMatchdayMatchesStyles() {
         fontSize: Math.max(8, theme.fontSizes.xs - 2),
         letterSpacing: 0.4,
       },
+      postponedPill: {
+        alignItems: 'center',
+        backgroundColor: `${theme.colors.warning}22`,
+        borderRadius: theme.radius.pill,
+        justifyContent: 'center',
+        marginTop: 3,
+        paddingHorizontal: theme.spacing.sm,
+        paddingVertical: 2,
+      },
+      postponedPillText: {
+        color: theme.colors.warning,
+        fontFamily: theme.fonts.bold,
+        fontSize: Math.max(9, theme.fontSizes.xs - 1),
+        letterSpacing: 0.2,
+      },
+      recoverySection: {
+        borderTopColor: theme.colors.border,
+        borderTopWidth: 1,
+        marginTop: theme.spacing.md,
+        paddingTop: theme.spacing.md,
+      },
+      recoveryTitle: {
+        color: theme.colors.textPrimary,
+        fontFamily: theme.fonts.bold,
+        fontSize: theme.fontSizes.md,
+        marginBottom: theme.spacing.md,
+      },
+      recoveryToggle: {
+        justifyContent: 'center',
+        minHeight: 44,
+      },
+      recoveryNote: {
+        color: theme.colors.textMuted,
+        fontFamily: theme.fonts.medium,
+        fontSize: theme.fontSizes.xs,
+        marginBottom: theme.spacing.md,
+      },
       logo: {
         backgroundColor: theme.colors.transparent,
         height: logoSize,
         marginBottom: theme.spacing.xs,
         width: logoSize,
-      },
-      oddLabel: {
-        color: theme.colors.textMuted,
-        fontFamily: theme.fonts.medium,
-        fontSize: Math.max(9, theme.fontSizes.xs - 1),
-      },
-      oddPill: {
-        alignItems: 'center',
-        backgroundColor: theme.colors.surfaceAlt ?? theme.colors.background,
-        borderColor: theme.colors.border,
-        borderRadius: theme.radius.md,
-        borderWidth: 1,
-        flex: 1,
-        flexDirection: 'row',
-        gap: theme.spacing.xs,
-        justifyContent: 'center',
-        paddingVertical: 5,
-      },
-      oddValue: {
-        color: theme.colors.textPrimary,
-        fontFamily: theme.fonts.semibold,
-        fontSize: theme.fontSizes.xs,
-      },
-      oddsRow: {
-        flexDirection: 'row',
-        gap: theme.spacing.sm,
-        marginTop: theme.spacing.sm,
       },
       score: {
         color: theme.colors.textPrimary,

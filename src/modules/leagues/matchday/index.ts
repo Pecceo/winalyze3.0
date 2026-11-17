@@ -4,5 +4,10 @@
 
 export { MatchdayScreen } from './screens/MatchdayScreen';
 export { MatchdayMatches } from './components/MatchdayMatches';
+export type {
+  MatchdayRecoveryEvent,
+  MatchdayRecoveryKind,
+  MatchdayRecoveryReadModel,
+} from './components/MatchdayMatches';
 export { LoadingState } from './components/LoadingState';
 export * from './hooks/useMatchdayMatches';

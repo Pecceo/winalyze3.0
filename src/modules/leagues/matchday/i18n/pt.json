@@ -53,7 +53,26 @@
   "status": {
     "finished": "Final",
     "ft": "FT",
-    "live": "LIVE"
+    "live": "LIVE",
+    "postponed": "Adiado",
+    "postponedDate": "Data por confirmar",
+    "dateUnverified": "Data não verificada",
+    "unavailable": "Estado indisponível",
+    "unknown": "Estado não reconhecido"
+  },
+  "recovery": {
+    "title": "Jogos adiados",
+    "toggleHint": "Expandir ou recolher jogos adiados",
+    "postponed": "Adiado",
+    "temporal": "Jogo recuperado desta jornada",
+    "fromRound": "Jogo recuperado da {{round}}",
+    "roundOutOfSequence": "Jornada disputada fora de sequência",
+    "partial": "A verificação está limitada aos dados disponíveis para esta jornada",
+    "temporalPartial": "Identificado pela comparação das datas; não foi confirmado se o calendário da jornada está completo",
+    "identityMismatch": "Dados incoerentes da jornada: não é possível classificar recuperações temporais",
+    "crossRoundIncomplete": "Não foi possível verificar alguns jogos recuperados de outras jornadas",
+    "crossRoundPending": "Verificando jogos recuperados de outras jornadas",
+    "unavailable": "Não é possível verificar os jogos adiados com os dados disponíveis"
   },
   "winner": {
     "title": "Vencedora"

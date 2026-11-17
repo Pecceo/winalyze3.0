@@ -53,7 +53,26 @@
   "status": {
     "finished": "Finale",
     "ft": "FT",
-    "live": "LIVE"
+    "live": "LIVE",
+    "postponed": "Rinviata",
+    "postponedDate": "Data da confermare",
+    "dateUnverified": "Data non verificata",
+    "unavailable": "Stato non disponibile",
+    "unknown": "Stato non riconosciuto"
+  },
+  "recovery": {
+    "title": "Recuperi",
+    "toggleHint": "Espandi o comprimi i recuperi",
+    "postponed": "Rinviata",
+    "temporal": "Recupero di giornata",
+      "fromRound": "Recupero della {{round}}",
+    "roundOutOfSequence": "Giornata fuori sequenza",
+    "partial": "Verifica limitata ai dati disponibili per questa giornata",
+    "temporalPartial": "Individuato dal confronto delle date; il calendario della giornata potrebbe essere incompleto",
+    "identityMismatch": "Giornata incoerente: non posso classificare i recuperi temporali",
+      "crossRoundIncomplete": "Alcuni recuperi delle altre giornate non sono verificabili",
+      "crossRoundPending": "Verifica dei recuperi delle altre giornate in corso",
+    "unavailable": "Recuperi non verificabili con i dati disponibili"
   },
   "winner": {
     "title": "Vincitrice"

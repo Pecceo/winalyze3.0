@@ -1,13 +1,13 @@
 // File: src/modules/leagues/matchday/components/MatchdayMatches.tsx
-// Descrizione: Lista partite del turno: gruppi giorno sempre espansi, card premium con
-//   punteggio evidenziato (vincitrice accent), stato LIVE e quote 1X2 mediane sulle future.
+// Descrizione: Lista partite del turno: gruppi giorno sempre espansi e card premium con
+//   punteggio evidenziato (vincitrice accent).
 // Responsabilità: Presentazionale puro; navigazione delegata via onNavigate.
-// Utilizzo: <MatchdayMatches matches={fixtures} oddsMap={odds} onNavigate={...} />
+// Utilizzo: <MatchdayMatches matches={fixtures} onNavigate={...} />
 
 import { useRouter } from 'expo-router';
 import { Trophy } from 'lucide-react-native';
-import React, { useMemo } from 'react';
-import { Text, View } from 'react-native';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Pressable, Text, View } from 'react-native';
 import { TouchableRipple } from 'react-native-paper';
 
 import { t } from '@/core/i18n';
@@ -15,11 +15,10 @@ import { logger } from '@/core/logger/logger';
 import { useAppTheme } from '@/core/theme';
 import { Image } from '@/shared/components/SafeImage';
 import { matchEntryHref } from '@/shared/navigation/detailRoutes';
-import { isFinalStatus } from '@/shared/utils/matchStatus';
+import { getMatchPhase, isFinalStatus, normalizeMatchStatus } from '@/shared/utils/matchStatus';
 import { isDomesticCupFinalRound } from '@/shared/utils/roundLabels';
 
 import { md } from '../i18n/register';
-import type { MatchWinnerOdds, MatchWinnerOddsMap } from '../services/fetchMatchWinnerOdds';
 import {
   formatKickoffDateTimeCompact,
   formatKickoffTime,
@@ -30,12 +29,29 @@ import { isLiveStatus } from '../utils/isLiveStatus';
 import { useMatchdayMatchesStyles } from './useMatchdayMatchesStyles';
 
 const EMPTY_MATCHES: MatchMini[] = [];
+const POSTPONED_GROUP_KEY = '__postponed__';
+const UNKNOWN_STATUS_GROUP_KEY = '__unknown_status__';
+
+function isPostponedStatus(status: unknown): boolean {
+  return ['POST', 'POSTPONED'].includes(normalizeMatchStatus(status));
+}
+
+function isUnknownStatus(status: unknown): boolean {
+  const normalized = normalizeMatchStatus(status);
+  return normalized === 'UNKNOWN' || getMatchPhase(status) === 'unknown';
+}
+
+function unknownStatusLabel(status: unknown): string {
+  return normalizeMatchStatus(status)
+    ? md('status.unknown', 'Stato non riconosciuto')
+    : md('status.unavailable', 'Stato non disponibile');
+}
 
 // Tipi
 export interface MatchMini {
   id: string;
   date: string;
-  status: string;
+  status?: string | null;
   round?: string | null;
   score_home?: number | null | undefined;
   score_away?: number | null | undefined;
@@ -44,13 +60,35 @@ export interface MatchMini {
   away_team?: { id: string; name: string; logo?: string | null } | null;
 }
 
+export type MatchdayRecoveryKind =
+  | 'POSTPONED_STATUS'
+  | 'TEMPORAL_OUTLIER'
+  | 'ROUND_OUT_OF_SEQUENCE';
+
+export interface MatchdayRecoveryEvent {
+  eventId: string;
+  kind: MatchdayRecoveryKind;
+  fixtureIds: string[];
+  fixtures: MatchMini[];
+  originRound?: string | null;
+  originRoundVerified?: boolean;
+}
+
+export interface MatchdayRecoveryReadModel {
+  completeness: 'complete' | 'partial' | 'unavailable';
+  events: MatchdayRecoveryEvent[];
+  asOf?: string | null;
+  provenance?: string | null;
+}
+
 export interface MatchdayMatchesProps {
   matches: MatchMini[];
   groupByDay?: boolean;
   highlightCompletedFinalWinner?: boolean;
   showDateBeforeTime?: boolean;
-  oddsMap?: MatchWinnerOddsMap;
-  onNavigate?: (matchId: string, status: string) => void;
+  recoveryModel?: MatchdayRecoveryReadModel | null;
+  recoveryScopeKey?: string;
+  onNavigate?: (matchId: string, status?: string | null) => void;
 }
 
 function sortMatchesByDateAsc(matches: MatchMini[]): MatchMini[] {
@@ -94,56 +132,102 @@ function resolveWinner(match: MatchMini): MatchMini['home_team'] | MatchMini['aw
   return null;
 }
 
-const formatOdd = (value: number | null) => (value !== null ? value.toFixed(2) : '–');
-
 export function MatchdayMatches({
   matches = EMPTY_MATCHES,
   groupByDay = true,
   highlightCompletedFinalWinner = false,
   showDateBeforeTime = false,
-  oddsMap,
+  recoveryModel = null,
+  recoveryScopeKey = '',
   onNavigate,
 }: MatchdayMatchesProps) {
   const router = useRouter();
   const theme = useAppTheme();
   const styles = useMatchdayMatchesStyles();
+  const [recoveryExpanded, setRecoveryExpanded] = useState(true);
+
+  useEffect(() => {
+    setRecoveryExpanded(true);
+  }, [recoveryScopeKey]);
 
   const sortedMatches = useMemo(() => sortMatchesByDateAsc(matches), [matches]);
 
-  const matchesByDay = useMemo(() => {
+  const recoveryEntries = useMemo(() => {
+    const entriesByFixtureId = new Map<
+      string,
+      { fixture: MatchMini; kinds: MatchdayRecoveryKind[]; eventIds: string[]; originRounds: string[] }
+    >();
+    for (const event of recoveryModel?.events ?? []) {
+      const eventFixtureIds = new Set(event.fixtureIds.map(String));
+      for (const fixture of event.fixtures) {
+        const fixtureId = String(fixture.id);
+        if (!eventFixtureIds.has(fixtureId)) continue;
+        const entry = entriesByFixtureId.get(fixtureId) ?? {
+          fixture,
+          kinds: [],
+          eventIds: [],
+          originRounds: [],
+        };
+        if (!entry.kinds.includes(event.kind)) entry.kinds.push(event.kind);
+        if (!entry.eventIds.includes(event.eventId)) entry.eventIds.push(event.eventId);
+        if (
+          event.originRoundVerified &&
+          event.originRound &&
+          !entry.originRounds.includes(event.originRound)
+        ) {
+          entry.originRounds.push(event.originRound);
+        }
+        entriesByFixtureId.set(fixtureId, entry);
+      }
+    }
+    return [...entriesByFixtureId.values()];
+  }, [recoveryModel]);
+
+  const { matchesByDay, ordinaryMatches } = useMemo(() => {
     const grouped: Record<string, MatchMini[]> = {};
+    const recoveryIds = new Set(recoveryEntries.map((entry) => String(entry.fixture.id)));
+    const ordinary: MatchMini[] = [];
     sortedMatches.forEach((m) => {
-      const key = formatMatchdayHeader(m.date);
+      if (recoveryIds.has(String(m.id))) return;
+
+      ordinary.push(m);
+      const key = isUnknownStatus(m.status)
+        ? UNKNOWN_STATUS_GROUP_KEY
+        : isPostponedStatus(m.status)
+          ? POSTPONED_GROUP_KEY
+          : groupByDay
+            ? formatMatchdayHeader(m.date)
+            : '';
       if (!grouped[key]) grouped[key] = [];
       grouped[key].push(m);
     });
-    return grouped;
-  }, [sortedMatches]);
+    return { matchesByDay: grouped, ordinaryMatches: ordinary };
+  }, [groupByDay, recoveryEntries, sortedMatches]);
 
-  const renderOddsRow = (odds: MatchWinnerOdds | undefined) => {
-    if (!odds) return null;
-    if (odds.home === null && odds.draw === null && odds.away === null) return null;
-    const entries: Array<{ key: string; label: string; value: number | null }> = [
-      { key: 'home', label: '1', value: odds.home },
-      { key: 'draw', label: 'X', value: odds.draw },
-      { key: 'away', label: '2', value: odds.away },
-    ];
-    return (
-      <View style={styles.oddsRow}>
-        {entries.map((entry) => (
-          <View key={entry.key} style={styles.oddPill}>
-            <Text style={styles.oddLabel}>{entry.label}</Text>
-            <Text style={styles.oddValue}>{formatOdd(entry.value)}</Text>
-          </View>
-        ))}
-      </View>
-    );
-  };
+  const hasRecoveryPanel = recoveryEntries.length > 0;
+  const hasRecoveryCoverageNotice = Boolean(
+    recoveryModel &&
+      recoveryEntries.length === 0 &&
+      (recoveryModel.events.length > 0 || recoveryModel.completeness !== 'complete'),
+  );
+  const recoveryCoverageMessage = recoveryModel?.provenance?.includes('cross-round-fixtures-incomplete')
+    ? md('recovery.crossRoundIncomplete', 'Alcuni recuperi di altre giornate non sono verificabili')
+    : recoveryModel?.provenance?.includes('cross-round-fixtures-pending')
+      ? md('recovery.crossRoundPending', 'Verifica dei recuperi delle altre giornate in corso')
+      : recoveryModel?.provenance?.includes('identity-mismatch-excluded')
+        ? md('recovery.identityMismatch', 'Giornata incoerente: non posso classificare i recuperi temporali')
+    : recoveryModel?.provenance?.includes('temporal-candidate-partial')
+      ? md('recovery.temporalPartial', 'Individuato dal confronto delle date; il calendario della giornata potrebbe essere incompleto')
+      : recoveryModel?.completeness === 'partial'
+        ? md('recovery.partial', 'Verifica limitata ai dati disponibili per questa giornata')
+        : md('recovery.unavailable', 'Recuperi non verificabili con i dati disponibili');
 
-  const renderMatchCard = (match: MatchMini) => {
+  const renderMatchCard = (match: MatchMini, isRecoveryItem = false) => {
     const isFinished = isFinalStatus(match.status);
     const isLive = isLiveStatus(match.status);
-    const isUpcoming = !isFinished && !isLive;
+    const isPostponed = isPostponedStatus(match.status);
+    const isUnknown = isUnknownStatus(match.status);
+    const isUpcoming = !isFinished && !isLive && !isPostponed && !isUnknown;
     const penaltyShootoutLabel = t('match.header.penaltyShootoutAbbrev', 'DCR');
     const shootoutScoreLabel = hasShootoutScore(match)
       ? `${match.penaltyShootout.homeScore} - ${match.penaltyShootout.awayScore} ${penaltyShootoutLabel}`
@@ -154,7 +238,7 @@ export function MatchdayMatches({
       isFinished &&
       isDomesticCupFinalRound(match.round) &&
       winner !== null;
-    const kickoffLabel = showDateBeforeTime
+    const kickoffLabel = showDateBeforeTime || (isRecoveryItem && !isPostponed)
       ? formatKickoffDateTimeCompact(match.date)
       : formatKickoffTime(match.date);
     const homeName = match.home_team?.name ?? t('common.unknown', 'Sconosciuto');
@@ -173,13 +257,22 @@ export function MatchdayMatches({
             match.away_team.name,
           )}`
         : undefined);
-    const fallbackA11y = `${md('card.accessibility', 'Partita')}: ${homeName} vs ${awayName} - ${kickoffLabel}`;
+    const statusA11y = isPostponed
+      ? ` - ${md('status.postponed', 'Rinviata')}`
+      : isUnknown
+        ? ` - ${unknownStatusLabel(match.status)}`
+        : '';
+    const uncertaintyLabel = isPostponed
+      ? md('status.postponedDate', 'Data da confermare')
+      : isUnknown
+        ? unknownStatusLabel(match.status)
+        : null;
+    const fallbackA11y = `${md('card.accessibility', 'Partita')}: ${homeName} vs ${awayName} - ${uncertaintyLabel ?? kickoffLabel}${statusA11y}`;
 
     const hasScore = typeof match.score_home === 'number' && typeof match.score_away === 'number';
     const homeWins = hasScore && (match.score_home as number) > (match.score_away as number);
     const awayWins = hasScore && (match.score_away as number) > (match.score_home as number);
     const showScore = (isFinished || isLive) && hasScore;
-    const odds = isUpcoming ? oddsMap?.[String(match.id)] : undefined;
 
     return (
       <React.Fragment key={match.id}>
@@ -189,7 +282,7 @@ export function MatchdayMatches({
             onPress={() =>
               onNavigate
                 ? onNavigate(match.id, match.status)
-                : router.push(matchEntryHref(match.id, { status: match.status }))
+                    : router.push(matchEntryHref(match.id, { status: match.status ?? undefined }))
             }
             accessibilityRole="button"
             accessibilityLabel={fallbackA11y}
@@ -252,6 +345,14 @@ export function MatchdayMatches({
                     </>
                   ) : isUpcoming ? (
                     <Text style={styles.time}>{kickoffLabel}</Text>
+                  ) : isPostponed ? (
+                    <View style={styles.postponedPill} testID={`matchday.postponed.${match.id}`}>
+                      <Text style={styles.postponedPillText}>{md('status.postponed', 'Rinviata')}</Text>
+                    </View>
+                  ) : isUnknown ? (
+                    <View style={styles.postponedPill} testID={`matchday.unknownStatus.${match.id}`}>
+                      <Text style={styles.postponedPillText}>{unknownStatusLabel(match.status)}</Text>
+                    </View>
                   ) : null}
 
                   {isLive ? (
@@ -285,7 +386,6 @@ export function MatchdayMatches({
                 </View>
               </View>
 
-              {renderOddsRow(odds)}
             </View>
           </TouchableRipple>
         </View>
@@ -312,22 +412,84 @@ export function MatchdayMatches({
     );
   };
 
-  if (!groupByDay) {
-    return (
-      <View style={styles.container}>{sortedMatches.map((match) => renderMatchCard(match))}</View>
-    );
-  }
-
   return (
     <View style={styles.container}>
-      {Object.entries(matchesByDay).map(([day, dayMatches]) => (
-        <View key={day} style={styles.groupWrap}>
-          <Text style={styles.dayHeader} testID={`matchday.header.${day}`}>
-            {day}
-          </Text>
-          {dayMatches.map((match) => renderMatchCard(match))}
+      {groupByDay
+        ? Object.entries(matchesByDay).map(([day, dayMatches]) => (
+            <View key={day} style={styles.groupWrap}>
+              <Text style={styles.dayHeader} testID={`matchday.header.${day}`}>
+                {day === POSTPONED_GROUP_KEY
+                  ? md('status.postponedDate', 'Data da confermare')
+                  : day === UNKNOWN_STATUS_GROUP_KEY
+                    ? md('status.dateUnverified', 'Data non verificata')
+                    : day}
+              </Text>
+              {dayMatches.map((match) => renderMatchCard(match))}
+            </View>
+          ))
+        : ordinaryMatches.map((match) => renderMatchCard(match))}
+      {hasRecoveryPanel ? (
+        <View style={styles.recoverySection} testID="matchday.recoveries">
+          <Pressable
+            style={styles.recoveryToggle}
+            accessibilityRole="button"
+            accessibilityLabel={md('recovery.title', 'Recuperi')}
+            accessibilityHint={md('recovery.toggleHint', 'Espandi o comprimi i recuperi')}
+            accessibilityState={{ expanded: recoveryExpanded }}
+            onPress={() => setRecoveryExpanded((expanded) => !expanded)}
+            testID="matchday.recoveries.toggle"
+          >
+            <Text style={styles.recoveryTitle} testID="matchday.recoveries.title">
+              {md('recovery.title', 'Recuperi')}
+            </Text>
+          </Pressable>
+          {recoveryExpanded ? (
+            <View testID="matchday.recoveries.content">
+              {recoveryModel?.completeness !== 'complete' ? (
+                <Text style={styles.recoveryNote} testID="matchday.recoveries.completeness">
+                  {recoveryCoverageMessage}
+                </Text>
+              ) : null}
+              {recoveryEntries.map((entry) => {
+                return (
+                  <View
+                    key={entry.fixture.id}
+                    style={styles.groupWrap}
+                    testID={`matchday.recoveryFixture.${entry.fixture.id}`}
+                  >
+                    <Text style={styles.dayHeader} testID={`matchday.recoverySignals.${entry.fixture.id}`}>
+                      {entry.originRounds.length > 0
+                        ? md('recovery.fromRound', 'Recupero della {{round}}', { round: entry.originRounds[0] })
+                        : entry.kinds
+                        .map((kind) =>
+                          kind === 'POSTPONED_STATUS'
+                            ? md('recovery.postponed', 'Rinviata')
+                            : kind === 'TEMPORAL_OUTLIER'
+                              ? md('recovery.temporal', 'Recupero di giornata')
+                              : md('recovery.roundOutOfSequence', 'Giornata fuori sequenza'),
+                        )
+                        .join(' · ')}
+                    </Text>
+                    {entry.kinds.includes('POSTPONED_STATUS') ? (
+                      <Text style={styles.recoveryNote}>
+                        {md('status.postponedDate', 'Data da confermare')}
+                      </Text>
+                    ) : null}
+                    {renderMatchCard(entry.fixture, true)}
+                  </View>
+                );
+              })}
+            </View>
+          ) : null}
         </View>
-      ))}
+      ) : null}
+      {hasRecoveryCoverageNotice ? (
+        <View style={styles.recoverySection} testID="matchday.recoveries.coverage">
+          <Text style={styles.recoveryNote}>
+            {recoveryCoverageMessage}
+          </Text>
+        </View>
+      ) : null}
     </View>
   );
 }

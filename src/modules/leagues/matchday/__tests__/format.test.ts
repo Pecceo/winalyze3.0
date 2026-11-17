@@ -1,6 +1,15 @@
-import { formatDateRange, formatDayMonth } from '../utils/format';
+import { formatDateRange, formatDayMonth, getLocalCalendarDateKey } from '../utils/format';
 
 describe('matchday date formatting', () => {
+  it('uses one device-local calendar key for offset-qualified timestamps', () => {
+    expect(getLocalCalendarDateKey('2026-10-20T00:00:00Z'))
+      .toBe(getLocalCalendarDateKey('2026-10-20T02:00:00+02:00'));
+  });
+
+  it('returns null for invalid calendar keys', () => {
+    expect(getLocalCalendarDateKey('not-a-date')).toBeNull();
+  });
+
   it.each([
     ['it', 'mag'],
     ['en', 'May'],

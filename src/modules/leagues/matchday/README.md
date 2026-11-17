@@ -4,20 +4,18 @@
 
 **Modulo:** `src/modules/leagues/matchday`  
 **Scopo:** mostrare le partite di una **giornata (round)** per una lega: toolbar con frecce ‹ › +
-griglia giornate (bottom-sheet), lista sempre espansa raggruppata per giorno, card premium con
-punteggio evidenziato (vincitrice accent) e **quote 1X2 mediane** sulle partite future.
+griglia giornate (bottom-sheet), lista sempre espansa raggruppata per giorno e card premium con
+punteggio evidenziato (vincitrice accent).
 
 Cosa offre, in breve:
 
 - Screen pronta: `MatchdayScreen` (export pubblico del modulo).
-- Componenti: `MatchdayMatches` (lista + card, prop `oddsMap` per le pill 1/X/2),
+- Componenti: `MatchdayMatches` (lista + card),
   `RoundGridSheet` (griglia giornate con stato giocata/corrente/futura; lista verticale per le coppe).
 - Hook TanStack Query:
   - `useLeagueMatchdayReadModel(leagueId, round?)` → read model composito (rounds+default+fixtures)
-  - `useMatchdayOdds(fixtureIds)` → quote 1X2 mediane tra ~20 bookmaker (`premium_odds`,
-    market "Match Winner"), non bloccante
   - `useRounds` / `useDefaultRound` / `useFixtures` (building block storici)
-- Servizi Supabase (`fixtures`, `premium_odds`) con validazione **Zod** e adapter “safe”.
+- Servizi Supabase (`fixtures`) con validazione **Zod** e adapter “safe”.
 - Stato UI di caricamento riusabile: `LoadingState` (skeleton). Gli stati empty/error vengono gestiti tramite i componenti condivisi `AppEmptyState` / `AppErrorState` nel wrapper `QueryState`.
 
 **Quando usarlo**
@@ -35,10 +33,30 @@ Cosa offre, in breve:
 Include:
 
 - UI selezione round: frecce prev/next + griglia giornate in bottom-sheet (sottotitolo con
-  range date e conteggio partite del turno).
+  range date confermate del turno).
 - Caricamento round disponibili, round di default e fixtures per round.
 - Raggruppamento UI delle partite per giorno (sempre espanso, header data leggeri).
-- Quote 1X2 mediane sulle card delle partite future (solo campionati, non coppe).
+- Nessuna quota o dato bookmaker nell'intero modulo APP-09.
+- Stati `POST`/`POSTPONED` visibili come “Rinviata”; la data memorizzata non è mostrata come confermata.
+- Shell Recuperi collegata nel codice locale al read model dello stesso turno: `POST`/`POSTPONED`
+  restano segnali diretti; fixture terminali temporalmente anomale, con identità canonica esatta,
+  possono essere mostrate come «Recupero di giornata». La provenienza resta parziale e la UI avvisa
+  che il calendario può essere incompleto. Identità mancanti o discordanti bloccano l'inferenza
+  temporale; eventi mostrati sono rimossi dalla lista ordinaria e deduplicati.
+- D-05 approvata dal responsabile: un recupero temporale concluso di un altro round resta nella sua
+  giornata d'origine e compare anche nel pannello Recuperi del round selezionato quando entrambi
+  hanno almeno una partita nella stessa data di calendario locale. Il recupero non entra nella
+  lista ordinaria né nel conteggio del round consultato; la card conserva data reale e round d'origine.
+- Per applicare D-05, il modulo trova i candidati nell'indice stagionale leggero e richiede i dettagli
+  soltanto per gli ID corrispondenti. Prima della visualizzazione ricontrolla stagione/fase/round,
+  status concluso e data; casi mancanti o incoerenti restano non verificabili e non vengono mostrati.
+  Il pannello resta aperto di default quando contiene eventi.
+- Il read model e la UI locali sono verificati con dati sintetici; l'integrazione PostgreSQL reale
+  resta aperta perché la migrazione V2 non è applicata e il progetto Supabase non mostra ancora le
+  colonne canoniche richieste. Nessuna verifica locale viene presentata come prova del backend reale.
+- Il rilevatore di turni interi fuori sequenza (S3) resta separato nel prototipo
+  `./prototypes/recoveryClassifier.ts` e non è attivato: richiede una sequenza canonica affidabile.
+  Le soglie numeriche temporali restano sperimentali e non sono calibrate sui calendari reali.
 - Prefetch automatico delle fixtures prev/next round.
 - Gestione stati loading/error/empty via `QueryState` + componenti condivisi.
 - Feature flag gate (`isLeaguesMatchdayEnabled`).
@@ -282,7 +300,7 @@ Eventi visibili dal codice:
 
 ### i18n
 
-- Dizionari del modulo in `./i18n/{it,en}.json` (namespace `leagues.matchday`).
+- Dizionari del modulo in `./i18n/{it,en,de,es,fr,pt}.json` (namespace `leagues.matchday`).
 - Registrazione lazy tramite `./i18n/register.ts` e helper `md(...)`.
 
 ### Tokens/design system
@@ -350,7 +368,7 @@ In generale:
 | `./constants/layout.ts`            | Costanti UI (dropdown)                                        |
 | `./utils/format.ts`                | Formatter data/orario con cache                               |
 | `./i18n/register.ts`               | Registrazione namespace i18n + helper `md`                    |
-| `./i18n/{it,en}.json`              | Dizionari i18n del modulo                                     |
+| `./i18n/{it,en,de,es,fr,pt}.json`  | Dizionari i18n del modulo                                     |
 | `./__tests__/*`                    | Test hook/component/adapters                                  |
 
 ### Assunzioni

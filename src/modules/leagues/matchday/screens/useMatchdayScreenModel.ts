@@ -8,16 +8,26 @@ import type { TextStyle, ViewStyle } from 'react-native';
 import { useAppTheme } from '@/core/theme';
 import { useLeaguePerfOpen } from '@/modules/leagues/utils/useLeaguePerfOpen';
 import { matchEntryHref } from '@/shared/navigation/detailRoutes';
-import { isFinalStatus } from '@/shared/utils/matchStatus';
+import { getMatchPhase, normalizeMatchStatus } from '@/shared/utils/matchStatus';
 import { track } from '@/src/core/analytics';
 import { isLeaguesMatchdayEnabled } from '@/src/core/flags';
 import { useLocale } from '@/src/core/i18n';
 import { formatRoundLabel as formatSharedRoundLabel } from '@/src/shared/utils/roundLabels';
 
-import { useLeagueMatchdayReadModel, useMatchdayOdds } from '../hooks/useMatchdayMatches';
+import {
+  useLeagueMatchdayReadModel,
+  useLeagueRecoveryFixtures,
+  useLeagueScheduleIndex,
+} from '../hooks/useMatchdayMatches';
 import { md, registerMatchdayI18n } from '../i18n/register';
+import { buildCrossRoundRecoveryReadModel } from '../services/crossRoundRecoveryReadModel';
+import {
+  collectCrossRoundTemporalCandidates,
+  selectCrossRoundRecoveryReferences,
+} from '../services/crossRoundTemporalCandidates';
+import { buildSelectedRoundRecoveryReadModel } from '../services/recoveryReadModel';
+import type { MatchdayRoundMetadata } from '../services/schemas';
 import { formatDateRange } from '../utils/format';
-import { isLiveStatus } from '../utils/isLiveStatus';
 
 import type { MatchdayScreenProps } from './MatchdayScreen';
 
@@ -115,21 +125,61 @@ function useScopedRoundState(scopeKey: string) {
   };
 }
 
-function useRoundNavigation(rounds: string[], currentRound: string) {
+function useRoundNavigation(
+  rounds: string[],
+  currentRound: string,
+  roundMetadata: Record<string, MatchdayRoundMetadata>,
+) {
   return useMemo(() => {
     const validRounds = rounds.filter((round): round is string => typeof round === 'string');
     const index = validRounds.indexOf(currentRound);
+    const current = roundMetadata[currentRound];
+    if (!current?.orderReliable || current.roundOrder === null) {
+      return { nextRound: undefined, prevRound: undefined };
+    }
+    const adjacentRound = (candidate: string | undefined) => {
+      if (!candidate) return undefined;
+      const adjacent = roundMetadata[candidate];
+      if (
+        adjacent?.seasonId !== current.seasonId ||
+        adjacent?.stageId !== current.stageId ||
+        !adjacent.orderReliable ||
+        adjacent.roundOrder === null
+      ) return undefined;
+      return adjacent;
+    };
+    const previousKey = index > 0 ? validRounds[index - 1] : undefined;
+    const nextKey = index >= 0 && index < validRounds.length - 1 ? validRounds[index + 1] : undefined;
+    const previous = adjacentRound(previousKey);
+    const next = adjacentRound(nextKey);
+    const currentOrder = current.roundOrder;
+    const previousOrder = previous?.roundOrder;
+    const nextOrder = next?.roundOrder;
 
     return {
-      nextRound: index >= 0 && index < validRounds.length - 1 ? validRounds[index + 1] : undefined,
-      prevRound: index > 0 ? validRounds[index - 1] : undefined,
+      nextRound: next && nextOrder !== null && nextOrder !== undefined && nextOrder === currentOrder + 1
+        ? nextKey
+        : undefined,
+      prevRound: previous && previousOrder !== null && previousOrder !== undefined && previousOrder === currentOrder - 1
+        ? previousKey
+        : undefined,
     };
-  }, [currentRound, rounds]);
+  }, [currentRound, roundMetadata, rounds]);
 }
 
 function useRoundSubtitle(fixtures: unknown, locale: string) {
   return useMemo(() => {
-    const list = Array.isArray(fixtures) ? (fixtures as Array<{ date?: string }>) : [];
+    const list = Array.isArray(fixtures)
+      ? (fixtures as Array<{ date?: string; status?: string | null }>).filter(
+          (fixture) => {
+            const status = normalizeMatchStatus(fixture.status);
+            return (
+              !['POST', 'POSTPONED', 'UNKNOWN'].includes(status) &&
+              getMatchPhase(fixture.status) !== 'unknown'
+            );
+          },
+        )
+      : [];
     const timestamps = list
       .map((fixture) => new Date(fixture.date ?? '').getTime())
       .filter((milliseconds) => Number.isFinite(milliseconds))
@@ -166,28 +216,105 @@ export function useMatchdayScreenModel({
     roundState.selectedRound || matchdayQ.data?.selectedRound || matchdayQ.data?.defaultRound || '';
   const defaultRound = matchdayQ.data?.defaultRound ?? null;
   const rounds = matchdayQ.data?.rounds ?? EMPTY_ROUNDS;
+  const roundMetadata = matchdayQ.data?.roundMetadata ?? {};
   const fixtures = useMemo(() => matchdayQ.data?.fixtures ?? [], [matchdayQ.data?.fixtures]);
+  const selectedRoundMetadata = currentRound ? roundMetadata[currentRound] : undefined;
+  const scheduleIndexQ = useLeagueScheduleIndex(
+    leagueId,
+    selectedRoundMetadata?.seasonId ?? seasonId,
+    enabled,
+  );
+  const recoveryModel = useMemo(
+    () => buildSelectedRoundRecoveryReadModel(
+      fixtures,
+      scheduleIndexQ?.data?.completeness ?? 'unavailable',
+      selectedRoundMetadata,
+    ),
+    [fixtures, scheduleIndexQ?.data?.completeness, selectedRoundMetadata],
+  );
+  const crossRoundTemporalCandidates = useMemo(
+    () => collectCrossRoundTemporalCandidates(scheduleIndexQ?.data, selectedRoundMetadata),
+    [scheduleIndexQ?.data, selectedRoundMetadata],
+  );
+  const crossRoundRecoveryReferences = useMemo(
+    () => selectCrossRoundRecoveryReferences(
+      crossRoundTemporalCandidates,
+      fixtures,
+      selectedRoundMetadata,
+    ),
+    [crossRoundTemporalCandidates, fixtures, selectedRoundMetadata],
+  );
+  const crossRoundRecoveryFixturesQ = useLeagueRecoveryFixtures(
+    leagueId,
+    selectedRoundMetadata?.seasonId,
+    crossRoundRecoveryReferences.map((reference) => reference.fixtureId),
+    enabled,
+  );
+  const crossRoundRecoveryModel = useMemo(
+    () => buildCrossRoundRecoveryReadModel(
+      crossRoundRecoveryReferences,
+      crossRoundRecoveryFixturesQ.data ?? [],
+      fixtures,
+      selectedRoundMetadata,
+      roundMetadata,
+      crossRoundRecoveryFixturesQ.error
+        ? 'error'
+        : crossRoundRecoveryFixturesQ.isLoading && crossRoundRecoveryReferences.length > 0
+          ? 'pending'
+          : 'ready',
+    ),
+    [
+      crossRoundRecoveryReferences,
+      crossRoundRecoveryFixturesQ.data,
+      crossRoundRecoveryFixturesQ.error,
+      crossRoundRecoveryFixturesQ.isLoading,
+      fixtures,
+      selectedRoundMetadata,
+      roundMetadata,
+    ],
+  );
+  const combinedRecoveryModel = useMemo(() => ({
+    completeness: recoveryModel.completeness,
+    events: [...recoveryModel.events, ...crossRoundRecoveryModel.events],
+    provenance: [recoveryModel.provenance, crossRoundRecoveryModel.provenance].filter(Boolean).join(';'),
+  }), [recoveryModel, crossRoundRecoveryModel]);
   const displayedRounds = useMemo(
     () => rounds.filter((round): round is string => typeof round === 'string'),
     [rounds],
   );
-  const { nextRound, prevRound } = useRoundNavigation(rounds, currentRound);
+  const { nextRound, prevRound } = useRoundNavigation(rounds, currentRound, roundMetadata);
   const roundSubtitle = useRoundSubtitle(fixtures, locale);
-  const upcomingFixtureIds = useMemo(
-    () =>
-      (Array.isArray(fixtures) ? fixtures : [])
-        .filter(
-          (fixture) =>
-            !isFinalStatus((fixture as { status?: string }).status) &&
-            !isLiveStatus((fixture as { status?: string }).status),
-        )
-        .map((fixture) => String((fixture as { id: string | number }).id)),
-    [fixtures],
-  );
-  const oddsQ = useMatchdayOdds(upcomingFixtureIds, { enabled: enabled && !isDomesticCup });
   const formatRoundLabel = useCallback(
-    (round: string) => formatSharedRoundLabel(round, { isDomesticCup, translate: md }),
-    [isDomesticCup],
+    (round: string) => {
+      const metadata = roundMetadata[round];
+      const roundLabel = formatSharedRoundLabel(metadata?.roundLabel ?? round, {
+        isDomesticCup,
+        translate: md,
+      });
+      const stageLabel = metadata?.stageLabel ?? (
+        metadata && /^\d+$/.test(metadata.stageId) ? `Fase ${metadata.stageId}` : null
+      );
+      return stageLabel ? `${stageLabel} · ${roundLabel}` : roundLabel;
+    },
+    [isDomesticCup, roundMetadata],
+  );
+  const isNumericRound = useCallback(
+    (round: string) => {
+      const current = roundMetadata[round];
+      return Boolean(
+        current?.orderReliable &&
+        current.roundOrder !== null &&
+        rounds.every((candidate) => {
+          const metadata = roundMetadata[candidate];
+          return metadata?.stageId === current.stageId && metadata.orderReliable && metadata.roundOrder !== null;
+        }),
+      );
+    },
+    [roundMetadata, rounds],
+  );
+  const roundCellLabel = useCallback(
+    (round: string) => String(roundMetadata[round]?.roundOrder ?? roundMetadata[round]?.roundLabel ?? round),
+    [roundMetadata],
   );
   const matchdayPerf = useMemo(() => {
     const status = !enabled
@@ -202,7 +329,6 @@ export function useMatchdayScreenModel({
       metrics: {
         domesticCup: isDomesticCup,
         fixturesCount: fixtures.length,
-        oddsCount: Object.keys(oddsQ.data ?? {}).length,
         roundsCount: displayedRounds.length,
       },
       status,
@@ -213,7 +339,6 @@ export function useMatchdayScreenModel({
     fixtures.length,
     isDomesticCup,
     matchdayQ.error,
-    oddsQ.data,
   ]);
 
   useLeaguePerfOpen({
@@ -232,9 +357,9 @@ export function useMatchdayScreenModel({
     await matchdayQ.refetch();
   }, [matchdayQ]);
   const onNavigate = useCallback(
-    (matchId: string, status?: string) => {
+    (matchId: string, status?: string | null) => {
       track('Leagues.Matchday.Navigate.Match', { leagueId, matchId, seasonId: seasonId ?? null });
-      router.push(matchEntryHref(matchId, { status }));
+      router.push(matchEntryHref(matchId, { status: status ?? undefined }));
     },
     [leagueId, seasonId],
   );
@@ -248,19 +373,26 @@ export function useMatchdayScreenModel({
 
   return {
     currentRound,
+    crossRoundTemporalCandidates,
     defaultRound,
     displayedRounds,
     enabled,
     fixtures,
     formatRoundLabel,
+    isNumericRound,
+    roundCellLabel,
     isDomesticCup,
     matchdayQ,
     nextRound,
-    oddsMap: oddsQ.data,
     onNavigate,
     onRefresh,
     onSelectRound,
     prevRound,
+    recoveryModel: combinedRecoveryModel,
+    recoveryScopeKey: `${leagueId}:${seasonId ?? ''}:${currentRound}:${fixtures
+      .map((fixture) => fixture.id)
+      .sort()
+      .join(',')}`,
     refreshing: Boolean(matchdayQ.isFetching && !matchdayQ.isLoading),
     roundSubtitle,
     setSelectedRound: roundState.setSelectedRound,

@@ -15,6 +15,13 @@ jest.mock('@/src/core/supabase', () => ({
 }));
 
 describe('useMatchdayMatches options', () => {
+  it('query keys separate the same round label across canonical stages', () => {
+    expect(QK.readModel('636', '26808:700:13', 'classic', 26808)).not.toEqual(
+      QK.readModel('636', '26808:701:13', 'classic', 26808),
+    );
+    expect(QK.scheduleIndex('636', 26808)).toEqual(QK.scheduleIndex('636', '26808'));
+  });
+
   type QueryWithOptions = { options?: { refetchInterval?: unknown; refetchOnReconnect?: unknown } };
 
   function makeWrapper(qc: QueryClient) {

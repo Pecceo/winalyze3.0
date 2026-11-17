@@ -11,10 +11,16 @@ import {
   normalizeRounds,
   mapFixturesSafe,
   normalizeRoundValue,
-  toMatchdayReadModel,
+  toCanonicalMatchdayReadModel,
   type MapFixturesStats,
 } from './adapters';
-import { type Fixture, type MatchdayReadModel, type Round } from './schemas';
+import {
+  ScheduleIndexSchema,
+  type Fixture,
+  type MatchdayReadModel,
+  type Round,
+  type ScheduleIndex,
+} from './schemas';
 
 export type { SupabaseClientType } from '@/core/supabase';
 
@@ -385,26 +391,44 @@ export async function getLeagueMatchday(
   const supabase = getClientOrThrow(opt?.client);
   const leagueIdNum = toPositiveInteger(leagueId);
   if (!leagueIdNum) {
-    return { rounds: [], defaultRound: null, selectedRound: null, fixtures: [] };
+    return { rounds: [], roundMetadata: {}, defaultRound: null, selectedRound: null, fixtures: [] };
   }
   const seasonIdNum = toOptionalPositiveInteger(opt?.seasonId);
   if (hasInvalidSeasonScope(opt?.seasonId, seasonIdNum)) {
-    return { rounds: [], defaultRound: null, selectedRound: null, fixtures: [] };
+    return { rounds: [], roundMetadata: {}, defaultRound: null, selectedRound: null, fixtures: [] };
   }
 
-  const dayWindow = resolveLocalDayWindow(opt?.nowISO);
   const selectedRound = opt?.selectedRound?.trim();
+  const selectedIdentity = selectedRound?.match(/^(\d+):(\d+):(\d+)$/);
+  if (selectedRound && !selectedIdentity) {
+    throw new RangeError('Selected matchday must use the canonical seasonId:stageId:roundId key');
+  }
+  if (seasonIdNum !== null && selectedIdentity && Number(selectedIdentity[1]) !== seasonIdNum) {
+    throw new RangeError('Selected matchday season must match the active season scope');
+  }
+  const now = opt?.nowISO ? new Date(opt.nowISO) : new Date();
+  if (!Number.isFinite(now.getTime())) {
+    throw new RangeError('Matchday reference time is invalid');
+  }
+  const dayWindow = resolveLocalDayWindow(now.toISOString());
   const params = {
     p_league_id: leagueIdNum,
     p_mode: mode,
-    ...(selectedRound ? { p_selected_round: selectedRound } : {}),
+    p_now: now.toISOString(),
     ...(dayWindow
       ? { p_window_start: dayWindow.startISO, p_window_end: dayWindow.nextStartISO }
       : {}),
     ...(seasonIdNum !== null ? { p_season_id: seasonIdNum } : {}),
+    ...(selectedIdentity
+      ? {
+          p_selected_season_id: Number(selectedIdentity[1]),
+          p_stage_id: Number(selectedIdentity[2]),
+          p_round_id: Number(selectedIdentity[3]),
+        }
+      : {}),
   };
 
-  let request = supabase.rpc('get_league_matchday', params) as RpcRequest<{
+  let request = supabase.rpc('get_league_matchday_v2', params) as RpcRequest<{
     data: unknown;
     error: RpcError;
   }>;
@@ -434,7 +458,7 @@ export async function getLeagueMatchday(
   }
 
   const row = Array.isArray(data) ? data[0] : data;
-  const readModel = toMatchdayReadModel(row);
+  const readModel = toCanonicalMatchdayReadModel(row);
 
   track('Leagues.Matchday.Fetch.Success', {
     scope: SCOPE,
@@ -448,6 +472,41 @@ export async function getLeagueMatchday(
   });
 
   return readModel;
+}
+
+export async function getLeagueScheduleIndex(
+  leagueId: string,
+  seasonId: SeasonScope,
+  opt?: { signal?: AbortSignal; client?: SupabaseClientType },
+): Promise<ScheduleIndex> {
+  if (opt?.signal?.aborted) throw makeAbortError();
+  const leagueIdNum = toPositiveInteger(leagueId);
+  const seasonIdNum = toOptionalPositiveInteger(seasonId);
+  if (!leagueIdNum || seasonIdNum === null || hasInvalidSeasonScope(seasonId, seasonIdNum)) {
+    throw new RangeError('Schedule index requires valid league and season IDs');
+  }
+  const supabase = getClientOrThrow(opt?.client);
+  const request = supabase.rpc('get_league_schedule_index_v1', {
+    p_league_id: leagueIdNum,
+    p_season_id: seasonIdNum,
+  }) as RpcRequest<{ data: unknown; error: RpcError }>;
+  const { data, error } = await attachAbortSignal(request, opt?.signal);
+  if (opt?.signal?.aborted) throw makeAbortError();
+  if (error) throw error;
+  const row = Array.isArray(data) ? data[0] : data;
+  try {
+    return ScheduleIndexSchema.parse(row);
+  } catch (error) {
+    logger.warn(`${SCOPE}: invalid schedule index response`, error);
+    return {
+      league_id: leagueIdNum,
+      season_id: seasonIdNum,
+      completeness: 'unavailable',
+      snapshot_as_of: null,
+      unassigned_fixture_count: 0,
+      fixtures: [],
+    };
+  }
 }
 
 /**
@@ -580,6 +639,49 @@ export async function getFixturesByLeagueAndRound(
   }
 
   return parsedWithShootouts;
+}
+
+/** Fetches the small, explicitly identified fixture set used by D-05's recovery panel. */
+export async function getFixturesByIds(
+  leagueId: string,
+  seasonId: string | number,
+  fixtureIds: string[],
+  opt?: { signal?: AbortSignal; client?: SupabaseClientType },
+): Promise<Fixture[]> {
+  if (opt?.signal?.aborted) throw makeAbortError();
+  const leagueIdNum = toPositiveInteger(leagueId);
+  const seasonIdNum = toPositiveInteger(seasonId);
+  const ids = [...new Set(fixtureIds.map(toPositiveInteger).filter((id): id is number => id !== null))];
+  if (!leagueIdNum || !seasonIdNum || ids.length === 0) return [];
+
+  const supabase = getClientOrThrow(opt?.client);
+  let request = supabase
+    .from('fixtures')
+    .select(`
+      id, league_id, season_id, stage_id, round_id, round, name_round, date, status,
+      score_home, score_away, home_team_id, away_team_id, referee_id,
+      home_team:teams!home_team_id(id, name, logo),
+      away_team:teams!away_team_id(id, name, logo),
+      referee:referees(id, common_name)
+    `)
+    .eq('league_id', leagueIdNum)
+    .eq('season_id', seasonIdNum)
+    .in('id', ids)
+    .order('date', { ascending: true }) as RpcRequest<{ data: unknown; error: RpcError }>;
+  request = attachAbortSignal(request, opt?.signal);
+  const { data, error } = await request;
+  if (opt?.signal?.aborted) throw makeAbortError();
+  if (error) throw error;
+
+  const rows = (Array.isArray(data) ? data : []).map((row) => {
+    const value = row as { round?: unknown; name_round?: unknown };
+    return {
+      ...(row as Record<string, unknown>),
+      round: normalizeRoundValue(value.round) ?? normalizeRoundValue(value.name_round) ?? null,
+    };
+  });
+  const fixtures = mapFixturesSafe(rows, { context: { leagueId, round: 'cross-round-recovery' } });
+  return fixtures.length > 0 ? attachPenaltyShootoutScores(fixtures, supabase) : fixtures;
 }
 
 /**

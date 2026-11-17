@@ -53,7 +53,26 @@
   "status": {
     "finished": "Endstand",
     "ft": "FT",
-    "live": "LIVE"
+    "live": "LIVE",
+    "postponed": "Verschoben",
+    "postponedDate": "Termin noch zu bestätigen",
+    "dateUnverified": "Datum nicht verifiziert",
+    "unavailable": "Status nicht verfügbar",
+    "unknown": "Unbekannter Status"
+  },
+  "recovery": {
+    "title": "Nachholspiele",
+    "toggleHint": "Nachholspiele ein- oder ausblenden",
+    "postponed": "Verschoben",
+    "temporal": "Nachholspiel dieses Spieltags",
+    "fromRound": "Nachholspiel aus {{round}}",
+    "roundOutOfSequence": "Spieltag außerhalb der Reihenfolge",
+    "partial": "Prüfung auf die für diesen Spieltag verfügbaren Daten beschränkt",
+    "temporalPartial": "Durch Vergleich der Spieltermine erkannt; die Vollständigkeit des Spielplans ist nicht bestätigt",
+    "identityMismatch": "Widersprüchliche Spieltagsdaten: zeitliche Nachholspiele können nicht eingeordnet werden",
+    "crossRoundIncomplete": "Einige Nachholspiele aus anderen Spieltagen konnten nicht überprüft werden",
+    "crossRoundPending": "Nachholspiele aus anderen Spieltagen werden überprüft",
+    "unavailable": "Nachholspiele können mit den verfügbaren Daten nicht verifiziert werden"
   },
   "winner": {
     "title": "Sieger"

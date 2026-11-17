@@ -12511,6 +12511,24 @@ export type Database = {
           selected_round: string
         }[]
       }
+      get_league_matchday_v2: {
+        Args: {
+          p_league_id: number
+          p_mode?: string
+          p_now?: string
+          p_round_id?: number
+          p_season_id?: number | null
+          p_selected_season_id?: number
+          p_stage_id?: number
+          p_window_end?: string
+          p_window_start?: string
+        }
+        Returns: Json
+      }
+      get_league_schedule_index_v1: {
+        Args: { p_league_id: number; p_season_id: number }
+        Returns: Json
+      }
       get_league_open_fixtures_with_odds: {
         Args: {
           p_league_id: number

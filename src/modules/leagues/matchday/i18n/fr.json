@@ -53,7 +53,26 @@
   "status": {
     "finished": "Terminé",
     "ft": "FT",
-    "live": "LIVE"
+    "live": "LIVE",
+    "postponed": "Reporté",
+    "postponedDate": "Date à confirmer",
+    "dateUnverified": "Date non vérifiée",
+    "unavailable": "Statut indisponible",
+    "unknown": "Statut non reconnu"
+  },
+  "recovery": {
+    "title": "Matchs reportés",
+    "toggleHint": "Afficher ou masquer les matchs reportés",
+    "postponed": "Reporté",
+    "temporal": "Match reporté de cette journée",
+    "fromRound": "Match reporté de {{round}}",
+    "roundOutOfSequence": "Journée disputée dans le désordre",
+    "partial": "La vérification est limitée aux données disponibles pour cette journée",
+    "temporalPartial": "Repéré en comparant les dates ; l’exhaustivité du calendrier de la journée n’a pas été vérifiée",
+    "identityMismatch": "Données incohérentes pour cette journée : impossible de classer les reports temporels",
+    "crossRoundIncomplete": "Certains matchs reportés d’autres journées n’ont pas pu être vérifiés",
+    "crossRoundPending": "Vérification des matchs reportés d’autres journées en cours",
+    "unavailable": "Les matchs reportés ne peuvent pas être vérifiés avec les données disponibles"
   },
   "winner": {
     "title": "Vainqueur"

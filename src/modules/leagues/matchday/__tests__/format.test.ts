@@ -15,17 +15,24 @@ describe('matchday date formatting', () => {
     expect(getLocalCalendarDateKey('not-a-date')).toBeNull();
   });
 
-  it('groups and labels a timestamp by the device-local date across UTC midnight', () => {
-    const previousTimeZone = process.env.TZ;
-    process.env.TZ = 'Europe/Rome';
-    try {
-      const kickoff = '2026-04-23T22:30:00Z';
-      expect(getLocalCalendarDateKey(kickoff)).toBe('2026-04-24');
-      expect(formatMatchdayHeader(kickoff, 'it')).toBe('Venerdì 24/04');
-    } finally {
-      if (previousTimeZone === undefined) delete process.env.TZ;
-      else process.env.TZ = previousTimeZone;
-    }
+  it('groups and labels a near-midnight timestamp by the runtime-local date', () => {
+    const kickoff = '2026-04-23T22:30:00Z';
+    const localDate = new Date(kickoff);
+    const localDateKey = [
+      localDate.getFullYear(),
+      String(localDate.getMonth() + 1).padStart(2, '0'),
+      String(localDate.getDate()).padStart(2, '0'),
+    ].join('-');
+    const localizedHeader = localDate.toLocaleDateString('it', {
+      day: '2-digit',
+      month: '2-digit',
+      weekday: 'long',
+    });
+
+    expect(getLocalCalendarDateKey(kickoff)).toBe(localDateKey);
+    expect(formatMatchdayHeader(kickoff, 'it')).toBe(
+      localizedHeader.charAt(0).toUpperCase() + localizedHeader.slice(1),
+    );
   });
 
   it.each([

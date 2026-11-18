@@ -250,12 +250,27 @@ export function MatchdayMatches({
     const homeWins = hasScore && (match.score_home as number) > (match.score_away as number);
     const awayWins = hasScore && (match.score_away as number) > (match.score_home as number);
     const showScore = (isFinished || isLive) && hasScore;
+    const wrapMatchContent = (children: React.ReactNode) =>
+      isLive ? (
+        <View style={styles.liveTouchContent} testID={`matchday.liveCardContent.${match.id}`}>
+          {children}
+        </View>
+      ) : (
+        <LinearGradient
+          colors={['#172334', '#111E2D', '#101B29']}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.touchContent}
+        >
+          {children}
+        </LinearGradient>
+      );
 
     return (
       <React.Fragment key={match.id}>
-        <View style={[styles.card, isLive ? styles.cardLive : null]} testID={`matchday.cardSurface.${match.id}`}>
+        <View style={isLive ? styles.liveCard : styles.card} testID={`matchday.cardSurface.${match.id}`}>
           <TouchableRipple
-            style={isLive ? styles.touchLive : styles.touch}
+            style={isLive ? styles.liveTouch : styles.touch}
             onPress={() =>
               onNavigate
                 ? onNavigate(match.id, match.status)
@@ -266,19 +281,12 @@ export function MatchdayMatches({
             accessibilityHint={md('card.hint', 'Apri i dettagli della partita')}
             testID={`matchday.card.${match.id}`}
           >
-            <LinearGradient
-              colors={isLive
-                ? [theme.colors.surfaceAlt ?? theme.colors.surface, theme.colors.surfaceAlt ?? theme.colors.surface]
-                : ['#172334', '#111E2D', '#101B29']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={isLive ? styles.touchContentLive : styles.touchContent}
-            >
+            {wrapMatchContent(
               <View style={styles.teamsRow}>
                 <View style={styles.teamCol}>
                   <Image
                     source={homeLogoUri ?? null}
-                    style={[styles.logo, isLive ? styles.logoLive : null]}
+                    style={isLive ? styles.liveLogo : styles.logo}
                     contentFit="contain"
                     cachePolicy="memory-disk"
                     onError={() =>
@@ -292,7 +300,7 @@ export function MatchdayMatches({
                   <Text
                     style={[
                       styles.teamName,
-                      isLive ? styles.teamNameLive : null,
+                      isLive ? styles.liveTeamName : null,
                       isFinished && awayWins ? styles.teamNameLoser : null,
                     ]}
                     numberOfLines={2}
@@ -301,7 +309,7 @@ export function MatchdayMatches({
                   </Text>
                 </View>
 
-                <View style={isLive ? styles.centerColLive : styles.centerCol}>
+                <View style={isLive ? styles.liveCenterCol : styles.centerCol}>
                   {showFinalQualifier ? (
                     <View style={styles.finalPill} testID={`matchday.finalStatus.${match.id}`}>
                       <Text style={styles.finalPillText}>{normalizeMatchStatus(match.status)}</Text>
@@ -313,18 +321,18 @@ export function MatchdayMatches({
                         <Text
                           style={[
                             styles.score,
-                            isLive ? styles.scoreLive : null,
+                            isLive ? styles.liveScore : null,
                             isFinished && homeWins ? styles.scoreWinner : null,
                             isFinished && awayWins ? styles.scoreLoser : null,
                           ]}
                         >
                           {match.score_home}
                         </Text>
-                        <Text style={isLive ? styles.scoreSepLive : styles.scoreSep}>–</Text>
+                        <Text style={isLive ? styles.liveScoreSep : styles.scoreSep}>–</Text>
                         <Text
                           style={[
                             styles.score,
-                            isLive ? styles.scoreLive : null,
+                            isLive ? styles.liveScore : null,
                             isFinished && awayWins ? styles.scoreWinner : null,
                             isFinished && homeWins ? styles.scoreLoser : null,
                           ]}
@@ -339,7 +347,7 @@ export function MatchdayMatches({
                       ) : null}
                     </>
                   ) : isUpcoming ? (
-                    <Text style={isLive ? styles.timeLive : styles.time}>{kickoffLabel}</Text>
+                    <Text style={isLive ? styles.liveTime : styles.time}>{kickoffLabel}</Text>
                   ) : isPostponed ? (
                     <View style={styles.postponedPill} testID={`matchday.postponed.${match.id}`}>
                       <Text style={styles.postponedPillText}>{md('status.postponed', 'Rinviata')}</Text>
@@ -362,7 +370,7 @@ export function MatchdayMatches({
                 <View style={styles.teamCol}>
                   <Image
                     source={awayLogoUri ?? null}
-                    style={[styles.logo, isLive ? styles.logoLive : null]}
+                    style={isLive ? styles.liveLogo : styles.logo}
                     contentFit="contain"
                     cachePolicy="memory-disk"
                     onError={() =>
@@ -376,7 +384,7 @@ export function MatchdayMatches({
                   <Text
                     style={[
                       styles.teamName,
-                      isLive ? styles.teamNameLive : null,
+                      isLive ? styles.liveTeamName : null,
                       isFinished && homeWins ? styles.teamNameLoser : null,
                     ]}
                     numberOfLines={2}
@@ -389,7 +397,7 @@ export function MatchdayMatches({
                   <ChevronRight size={18} color="#AEC2D9" style={styles.navigationChevron} />
                 ) : null}
               </View>
-            </LinearGradient>
+            )}
           </TouchableRipple>
         </View>
         {shouldShowWinner ? (

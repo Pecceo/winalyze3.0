@@ -13,9 +13,9 @@ export function useMatchdayMatchesStyles() {
   return useMemo(() => {
     const styles: {
       card: ViewStyle;
-      cardLive: ViewStyle;
+      liveCard: ViewStyle;
       centerCol: ViewStyle;
-      centerColLive: ViewStyle;
+      liveCenterCol: ViewStyle;
       container: ViewStyle;
       dayHeader: TextStyle;
       finalPill: ViewStyle;
@@ -33,26 +33,26 @@ export function useMatchdayMatchesStyles() {
       recoveryTitle: TextStyle;
       recoveryCount: TextStyle;
       logo: ImageStyle;
-      logoLive: ImageStyle;
+      liveLogo: ImageStyle;
       score: TextStyle;
-      scoreLive: TextStyle;
+      liveScore: TextStyle;
       scoreLoser: TextStyle;
       scoreRow: ViewStyle;
       scoreSep: TextStyle;
-      scoreSepLive: TextStyle;
+      liveScoreSep: TextStyle;
       scoreWinner: TextStyle;
       shootoutScore: TextStyle;
       teamCol: ViewStyle;
       teamName: TextStyle;
-      teamNameLive: TextStyle;
+      liveTeamName: TextStyle;
       teamNameLoser: TextStyle;
       teamsRow: ViewStyle;
       time: TextStyle;
-      timeLive: TextStyle;
+      liveTime: TextStyle;
       touch: ViewStyle;
       touchContent: ViewStyle;
-      touchLive: ViewStyle;
-      touchContentLive: ViewStyle;
+      liveTouch: ViewStyle;
+      liveTouchContent: ViewStyle;
       winnerBanner: ViewStyle;
       winnerLabel: TextStyle;
       winnerLogo: ImageStyle;
@@ -73,22 +73,15 @@ export function useMatchdayMatchesStyles() {
         shadowRadius: 7,
         elevation: 2,
       },
-      cardLive: {
-        backgroundColor: theme.colors.surfaceAlt ?? theme.colors.surface,
-        borderColor: theme.colors.border,
+      liveCard: {
+        backgroundColor: theme.colors.transparent,
         borderRadius: theme.radius.lg,
-        borderWidth: 1,
+        borderWidth: 0,
         marginBottom: theme.spacing.sm,
-        marginHorizontal: 0,
         overflow: 'hidden',
-        shadowColor: 'transparent',
-        shadowOffset: { width: 0, height: 0 },
-        shadowOpacity: 0,
-        shadowRadius: 0,
-        elevation: 0,
       },
       centerCol: { alignItems: 'center', minWidth: 82, paddingHorizontal: theme.spacing.xs },
-      centerColLive: { alignItems: 'center', width: 82 },
+      liveCenterCol: { alignItems: 'center', width: 96 },
       container: { backgroundColor: theme.colors.transparent, width: '100%' },
       finalPill: {
         alignItems: 'center',
@@ -190,7 +183,7 @@ export function useMatchdayMatchesStyles() {
         marginBottom: theme.spacing.xs,
         width: logoSize,
       },
-      logoLive: {
+      liveLogo: {
         backgroundColor: theme.colors.transparent,
         height: liveLogoSize,
         marginBottom: theme.spacing.xs,
@@ -201,7 +194,7 @@ export function useMatchdayMatchesStyles() {
         fontFamily: theme.fonts.bold,
         fontSize: scoreFontSize,
       },
-      scoreLive: {
+      liveScore: {
         color: theme.colors.textPrimary,
         fontFamily: theme.fonts.bold,
         fontSize: scoreFontSize,
@@ -213,7 +206,7 @@ export function useMatchdayMatchesStyles() {
         fontFamily: theme.fonts.medium,
         fontSize: Math.round(theme.fontSizes.md),
       },
-      scoreSepLive: {
+      liveScoreSep: {
         color: theme.colors.textMuted,
         fontFamily: theme.fonts.medium,
         fontSize: Math.round(theme.fontSizes.md),
@@ -232,7 +225,7 @@ export function useMatchdayMatchesStyles() {
         fontSize: teamNameSize,
         textAlign: 'center',
       },
-      teamNameLive: {
+      liveTeamName: {
         color: theme.colors.textPrimary,
         fontFamily: theme.fonts.medium,
         fontSize: teamNameSize,
@@ -245,13 +238,13 @@ export function useMatchdayMatchesStyles() {
         fontFamily: theme.fonts.bold,
         fontSize: Math.round(theme.fontSizes.lg),
       },
-      timeLive: {
+      liveTime: {
         color: theme.colors.textPrimary,
         fontFamily: theme.fonts.bold,
         fontSize: Math.round(theme.fontSizes.lg),
       },
       touch: { borderRadius: theme.radius.md },
-      touchLive: { borderRadius: theme.radius.lg },
+      liveTouch: { borderRadius: theme.radius.lg },
       touchContent: {
         minHeight: 64,
         justifyContent: 'center',
@@ -259,11 +252,9 @@ export function useMatchdayMatchesStyles() {
         paddingVertical: theme.spacing.xs,
         width: '100%',
       },
-      touchContentLive: {
-        minHeight: 78,
-        justifyContent: 'center',
+      liveTouchContent: {
         paddingHorizontal: theme.spacing.md,
-        paddingVertical: theme.spacing.sm,
+        paddingVertical: theme.spacing.md,
       },
       winnerBanner: {
         alignItems: 'center',

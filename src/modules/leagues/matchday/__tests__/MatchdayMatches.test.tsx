@@ -262,8 +262,13 @@ describe('MatchdayMatches', () => {
     expect(getByText('1')).toBeTruthy();
     expect(getByText('0')).toBeTruthy();
     const cardStyle = StyleSheet.flatten(getByTestId('matchday.cardSurface.live-fixture').props.style);
-    expect(cardStyle.marginHorizontal).toBe(0);
-    expect(cardStyle.backgroundColor).toBe(baseTheme.colors.surfaceAlt ?? baseTheme.colors.surface);
+    expect(cardStyle.backgroundColor).toBe(baseTheme.colors.transparent);
+    expect(cardStyle.borderWidth).toBe(0);
+    const contentStyle = StyleSheet.flatten(
+      getByTestId('matchday.liveCardContent.live-fixture').props.style,
+    );
+    expect(contentStyle.paddingHorizontal).toBe(baseTheme.spacing.md);
+    expect(contentStyle.paddingVertical).toBe(baseTheme.spacing.md);
     expect(queryByTestId('matchday.finalStatus.live-fixture')).toBeNull();
   });
 

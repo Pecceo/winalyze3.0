@@ -113,6 +113,8 @@ describe('MatchdayMatches', () => {
     expect(getByText('Home')).toBeTruthy();
     expect(getByTestId('matchday.recoveries.title').props.children).toBe('Recuperi');
     expect(getByTestId('matchday.recoveries.count').props.children).toBe('1 partita');
+    const recoveryContentStyle = StyleSheet.flatten(getByTestId('matchday.recoveries.content').props.style);
+    expect(recoveryContentStyle.paddingTop).toBe(baseTheme.spacing.sm);
     expect(queryByText('Recupero di giornata')).toBeNull();
     expect(queryByText('Copertura parziale')).toBeNull();
   });

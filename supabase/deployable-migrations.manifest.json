@@ -965,6 +965,21 @@
       "remote_history_status": "RECOVERED_FROM_PRODUCTION_LEDGER"
     },
     {
+      "filename": "20261117184231_add_fixture_sportmonks_stage_round_ids.sql",
+      "sha256": "b4b7e2e8d1b860e13199de23550bfa77d81b8de05a4873703aecaf94da9ec605",
+      "remote_history_status": "RECOVERED_FROM_PRODUCTION_LEDGER"
+    },
+    {
+      "filename": "20261117184408_preserve_missing_fixture_stage_round_payload_keys.sql",
+      "sha256": "374179db27b0e45e69a39be51a5e5aa1b36072ce9058a7e43a270e54e84ada6f",
+      "remote_history_status": "RECOVERED_FROM_PRODUCTION_LEDGER"
+    },
+    {
+      "filename": "20261117195201_app09_canonical_matchday_read_models.sql",
+      "sha256": "ef118c540df00e8ecc7136e7fac8210c481e13ff89fb9d63972931f4fc121313",
+      "remote_history_status": "APPLIED_SQL_MATCH"
+    },
+    {
       "filename": "20261004132640_corners_brain_b_roles_bootstrap.sql",
       "sha256": "89ad716ebf764881c356aec8e3ab82fef5ba3579bc4fdf3827bceadd908131ee",
       "remote_history_status": "LOCAL_ONLY_PENDING"

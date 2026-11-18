@@ -125,6 +125,7 @@ export function useMatchdayMatchesStyles() {
       },
       recoveryContent: {
         paddingBottom: theme.spacing.xs,
+        paddingTop: theme.spacing.sm,
       },
       recoveryTitle: {
         color: theme.colors.textPrimary,

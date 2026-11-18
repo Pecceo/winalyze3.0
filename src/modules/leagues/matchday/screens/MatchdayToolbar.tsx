@@ -1,7 +1,8 @@
 // File: src/modules/leagues/matchday/screens/MatchdayToolbar.tsx
 // Descrizione: Controlli di navigazione e selezione del turno della matchday.
 
-import { ChevronLeft, ChevronRight, ChevronsUpDown } from 'lucide-react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react-native';
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import type { TextStyle, ViewStyle } from 'react-native';
@@ -15,9 +16,11 @@ type ToolbarStyles = {
   arrowButtonDisabled: ViewStyle;
   container: ViewStyle;
   roundButton: ViewStyle;
+  roundButtonInner: ViewStyle;
   roundLabelRow: ViewStyle;
   roundSubtitle: TextStyle;
   roundTitle: TextStyle;
+  selectorColumn: ViewStyle;
 };
 
 type MatchdayToolbarProps = {
@@ -60,30 +63,39 @@ export function MatchdayToolbar({
           color={prevRound ? theme.colors.textPrimary : theme.colors.textMuted}
         />
       </Pressable>
-      <Pressable
-        accessibilityRole="button"
-        onPress={onOpenRoundSelector}
-        accessibilityLabel={md('selectRound', 'Seleziona giornata')}
-        accessibilityHint={md('selectRoundHint', 'Apri la griglia per scegliere la giornata')}
-        accessibilityState={{ expanded: sheetVisible }}
-        testID="matchday.roundSelector"
-        style={styles.roundButton}
-      >
-        <View style={styles.roundLabelRow}>
-          <Text style={styles.roundTitle} numberOfLines={1} ellipsizeMode="tail">
-            {roundLabel}
-          </Text>
-          <ChevronsUpDown
-            size={Math.round(theme.fontSizes.sm)}
-            color={theme.colors.textSecondary}
-          />
-        </View>
+      <View style={styles.selectorColumn}>
+        <Pressable
+          accessibilityRole="button"
+          onPress={onOpenRoundSelector}
+          accessibilityLabel={md('selectRound', 'Seleziona giornata')}
+          accessibilityHint={md('selectRoundHint', 'Apri la griglia per scegliere la giornata')}
+          accessibilityState={{ expanded: sheetVisible }}
+          testID="matchday.roundSelector"
+          style={styles.roundButton}
+        >
+          <LinearGradient
+            colors={['#172B3C', '#0D1A2A', '#112635']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.roundButtonInner}
+          >
+            <View style={styles.roundLabelRow}>
+              <Text style={styles.roundTitle} numberOfLines={1} ellipsizeMode="tail">
+                {roundLabel}
+              </Text>
+              <ChevronDown
+                size={Math.round(theme.fontSizes.md)}
+                color="#69E6C6"
+              />
+            </View>
+          </LinearGradient>
+        </Pressable>
         {roundSubtitle ? (
           <Text style={styles.roundSubtitle} numberOfLines={1}>
             {roundSubtitle}
           </Text>
         ) : null}
-      </Pressable>
+      </View>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={md('selectRoundNext', 'Seleziona giornata successiva')}

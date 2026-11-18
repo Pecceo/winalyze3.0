@@ -4,10 +4,11 @@
 // Responsabilità: Presentazionale puro; navigazione delegata via onNavigate.
 // Utilizzo: <MatchdayMatches matches={fixtures} onNavigate={...} />
 
+import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
-import { ChevronDown, Clock3, Trophy } from 'lucide-react-native';
-import React, { useEffect, useMemo, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { ChevronRight, Trophy } from 'lucide-react-native';
+import React, { useMemo } from 'react';
+import { Text, View } from 'react-native';
 import { TouchableRipple } from 'react-native-paper';
 
 import { t } from '@/core/i18n';
@@ -23,6 +24,7 @@ import {
   formatKickoffDateTimeCompact,
   formatKickoffTime,
   formatMatchdayHeader,
+  getLocalCalendarDateKey,
 } from '../utils/format';
 import { isLiveStatus } from '../utils/isLiveStatus';
 
@@ -87,7 +89,6 @@ export interface MatchdayMatchesProps {
   highlightCompletedFinalWinner?: boolean;
   showDateBeforeTime?: boolean;
   recoveryModel?: MatchdayRecoveryReadModel | null;
-  recoveryScopeKey?: string;
   onNavigate?: (matchId: string, status?: string | null) => void;
 }
 
@@ -138,91 +139,50 @@ export function MatchdayMatches({
   highlightCompletedFinalWinner = false,
   showDateBeforeTime = false,
   recoveryModel = null,
-  recoveryScopeKey = '',
   onNavigate,
 }: MatchdayMatchesProps) {
   const router = useRouter();
   const theme = useAppTheme();
   const styles = useMatchdayMatchesStyles();
-  const [recoveryExpanded, setRecoveryExpanded] = useState(true);
-
-  useEffect(() => {
-    setRecoveryExpanded(true);
-  }, [recoveryScopeKey]);
-
   const sortedMatches = useMemo(() => sortMatchesByDateAsc(matches), [matches]);
 
-  const recoveryEntries = useMemo(() => {
-    const entriesByFixtureId = new Map<
-      string,
-      { fixture: MatchMini; kinds: MatchdayRecoveryKind[]; eventIds: string[]; originRounds: string[] }
-    >();
+  const recoveredMatches = useMemo(() => {
+    const fixturesById = new Map<string, MatchMini>();
     for (const event of recoveryModel?.events ?? []) {
       const eventFixtureIds = new Set(event.fixtureIds.map(String));
       for (const fixture of event.fixtures) {
         const fixtureId = String(fixture.id);
         if (!eventFixtureIds.has(fixtureId)) continue;
-        const entry = entriesByFixtureId.get(fixtureId) ?? {
-          fixture,
-          kinds: [],
-          eventIds: [],
-          originRounds: [],
-        };
-        if (!entry.kinds.includes(event.kind)) entry.kinds.push(event.kind);
-        if (!entry.eventIds.includes(event.eventId)) entry.eventIds.push(event.eventId);
-        if (
-          event.originRoundVerified &&
-          event.originRound &&
-          !entry.originRounds.includes(event.originRound)
-        ) {
-          entry.originRounds.push(event.originRound);
-        }
-        entriesByFixtureId.set(fixtureId, entry);
+        if (!fixturesById.has(fixtureId)) fixturesById.set(fixtureId, fixture);
       }
     }
-    return [...entriesByFixtureId.values()];
+    return [...fixturesById.values()];
   }, [recoveryModel]);
 
-  const { matchesByDay, ordinaryMatches } = useMemo(() => {
+  const { matchesByDay, visibleMatches } = useMemo(() => {
     const grouped: Record<string, MatchMini[]> = {};
-    const recoveryIds = new Set(recoveryEntries.map((entry) => String(entry.fixture.id)));
-    const ordinary: MatchMini[] = [];
-    sortedMatches.forEach((m) => {
-      if (recoveryIds.has(String(m.id))) return;
+    const fixturesById = new Map(sortedMatches.map((match) => [String(match.id), match]));
+    recoveredMatches.forEach((match) => {
+      if (!fixturesById.has(String(match.id))) fixturesById.set(String(match.id), match);
+    });
+    const visible = sortMatchesByDateAsc([...fixturesById.values()]);
 
-      ordinary.push(m);
+    visible.forEach((m) => {
       const key = isUnknownStatus(m.status)
         ? UNKNOWN_STATUS_GROUP_KEY
         : isPostponedStatus(m.status)
           ? POSTPONED_GROUP_KEY
           : groupByDay
-            ? formatMatchdayHeader(m.date)
+            ? getLocalCalendarDateKey(m.date) ?? UNKNOWN_STATUS_GROUP_KEY
             : '';
       if (!grouped[key]) grouped[key] = [];
       grouped[key].push(m);
     });
-    return { matchesByDay: grouped, ordinaryMatches: ordinary };
-  }, [groupByDay, recoveryEntries, sortedMatches]);
 
-  const hasPartialRecoveryCoverage = Boolean(recoveryModel && recoveryModel.completeness !== 'complete');
-  const hasRecoveryPanel = recoveryEntries.length > 0 || hasPartialRecoveryCoverage;
-  const recoveryCoverageMessage = recoveryModel?.provenance?.includes('cross-round-fixtures-incomplete')
-    ? md('recovery.crossRoundIncomplete', 'Copertura parziale')
-    : recoveryModel?.provenance?.includes('cross-round-fixtures-pending')
-      ? md('recovery.crossRoundPending', 'Verifica in corso')
-      : recoveryModel?.provenance?.includes('identity-mismatch-excluded')
-        ? md('recovery.identityMismatch', 'Verifica incompleta')
-    : recoveryModel?.provenance?.includes('temporal-candidate-partial')
-      ? md('recovery.temporalPartial', 'Copertura parziale')
-      : recoveryModel?.completeness === 'partial'
-        ? md('recovery.partial', 'Copertura parziale')
-        : md('recovery.unavailable', 'Dati non disponibili');
-  const recoveryFixtureCount = recoveryEntries.reduce((total, entry) => total + (entry.fixture ? 1 : 0), 0);
-  const recoveryCountLabel = recoveryFixtureCount === 1
-    ? md('recovery.countOne', '1 partita')
-    : md('recovery.countMany', '{{count}} partite', { count: recoveryFixtureCount });
+    return { matchesByDay: grouped, visibleMatches: visible };
+  }, [groupByDay, recoveredMatches, sortedMatches]);
 
-  const renderMatchCard = (match: MatchMini, isRecoveryItem = false) => {
+  const renderMatchCard = (match: MatchMini) => {
     const isFinished = isFinalStatus(match.status);
     const isLive = isLiveStatus(match.status);
     const isPostponed = isPostponedStatus(match.status);
@@ -238,7 +198,7 @@ export function MatchdayMatches({
       isFinished &&
       isDomesticCupFinalRound(match.round) &&
       winner !== null;
-    const kickoffLabel = showDateBeforeTime || (isRecoveryItem && !isPostponed)
+    const kickoffLabel = showDateBeforeTime
       ? formatKickoffDateTimeCompact(match.date)
       : formatKickoffTime(match.date);
     const homeName = match.home_team?.name ?? t('common.unknown', 'Sconosciuto');
@@ -276,9 +236,9 @@ export function MatchdayMatches({
 
     return (
       <React.Fragment key={match.id}>
-        <View style={styles.card} testID={`matchday.cardSurface.${match.id}`}>
+        <View style={[styles.card, isLive ? styles.cardLive : null]} testID={`matchday.cardSurface.${match.id}`}>
           <TouchableRipple
-            style={styles.touch}
+            style={isLive ? styles.touchLive : styles.touch}
             onPress={() =>
               onNavigate
                 ? onNavigate(match.id, match.status)
@@ -289,12 +249,19 @@ export function MatchdayMatches({
             accessibilityHint={md('card.hint', 'Apri i dettagli della partita')}
             testID={`matchday.card.${match.id}`}
           >
-            <View style={styles.touchContent}>
+            <LinearGradient
+              colors={isLive
+                ? [theme.colors.surfaceAlt ?? theme.colors.surface, theme.colors.surfaceAlt ?? theme.colors.surface]
+                : ['#172334', '#111E2D', '#101B29']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={isLive ? styles.touchContentLive : styles.touchContent}
+            >
               <View style={styles.teamsRow}>
                 <View style={styles.teamCol}>
                   <Image
                     source={homeLogoUri ?? null}
-                    style={styles.logo}
+                    style={[styles.logo, isLive ? styles.logoLive : null]}
                     contentFit="contain"
                     cachePolicy="memory-disk"
                     onError={() =>
@@ -306,30 +273,41 @@ export function MatchdayMatches({
                     }
                   />
                   <Text
-                    style={[styles.teamName, isFinished && awayWins ? styles.teamNameLoser : null]}
+                    style={[
+                      styles.teamName,
+                      isLive ? styles.teamNameLive : null,
+                      isFinished && awayWins ? styles.teamNameLoser : null,
+                    ]}
                     numberOfLines={2}
                   >
                     {homeName}
                   </Text>
                 </View>
 
-                <View style={styles.centerCol}>
+                <View style={isLive ? styles.centerColLive : styles.centerCol}>
+                  {isFinished ? (
+                    <View style={styles.finalPill} testID={`matchday.finalStatus.${match.id}`}>
+                      <Text style={styles.finalPillText}>{normalizeMatchStatus(match.status) || 'FT'}</Text>
+                    </View>
+                  ) : null}
                   {showScore ? (
                     <>
                       <View style={styles.scoreRow}>
                         <Text
                           style={[
                             styles.score,
+                            isLive ? styles.scoreLive : null,
                             isFinished && homeWins ? styles.scoreWinner : null,
                             isFinished && awayWins ? styles.scoreLoser : null,
                           ]}
                         >
                           {match.score_home}
                         </Text>
-                        <Text style={styles.scoreSep}>–</Text>
+                        <Text style={isLive ? styles.scoreSepLive : styles.scoreSep}>–</Text>
                         <Text
                           style={[
                             styles.score,
+                            isLive ? styles.scoreLive : null,
                             isFinished && awayWins ? styles.scoreWinner : null,
                             isFinished && homeWins ? styles.scoreLoser : null,
                           ]}
@@ -344,7 +322,7 @@ export function MatchdayMatches({
                       ) : null}
                     </>
                   ) : isUpcoming ? (
-                    <Text style={styles.time}>{kickoffLabel}</Text>
+                    <Text style={isLive ? styles.timeLive : styles.time}>{kickoffLabel}</Text>
                   ) : isPostponed ? (
                     <View style={styles.postponedPill} testID={`matchday.postponed.${match.id}`}>
                       <Text style={styles.postponedPillText}>{md('status.postponed', 'Rinviata')}</Text>
@@ -356,17 +334,18 @@ export function MatchdayMatches({
                   ) : null}
 
                   {isLive ? (
-                    <View style={styles.livePill}>
+                    <View style={styles.livePill} testID={`matchday.live.${match.id}`}>
                       <View style={styles.liveDot} />
                       <Text style={styles.livePillText}>{md('status.live', 'LIVE')}</Text>
                     </View>
                   ) : null}
+
                 </View>
 
                 <View style={styles.teamCol}>
                   <Image
                     source={awayLogoUri ?? null}
-                    style={styles.logo}
+                    style={[styles.logo, isLive ? styles.logoLive : null]}
                     contentFit="contain"
                     cachePolicy="memory-disk"
                     onError={() =>
@@ -378,15 +357,22 @@ export function MatchdayMatches({
                     }
                   />
                   <Text
-                    style={[styles.teamName, isFinished && homeWins ? styles.teamNameLoser : null]}
+                    style={[
+                      styles.teamName,
+                      isLive ? styles.teamNameLive : null,
+                      isFinished && homeWins ? styles.teamNameLoser : null,
+                    ]}
                     numberOfLines={2}
                   >
                     {awayName}
                   </Text>
                 </View>
-              </View>
 
-            </View>
+                {!isLive ? (
+                  <ChevronRight size={18} color="#AEC2D9" style={styles.navigationChevron} />
+                ) : null}
+              </View>
+            </LinearGradient>
           </TouchableRipple>
         </View>
         {shouldShowWinner ? (
@@ -422,84 +408,12 @@ export function MatchdayMatches({
                   ? md('status.postponedDate', 'Data da confermare')
                   : day === UNKNOWN_STATUS_GROUP_KEY
                     ? md('status.dateUnverified', 'Data non verificata')
-                    : day}
+                    : formatMatchdayHeader(dayMatches[0]?.date ?? '')}
               </Text>
               {dayMatches.map((match) => renderMatchCard(match))}
             </View>
           ))
-        : ordinaryMatches.map((match) => renderMatchCard(match))}
-      {hasRecoveryPanel ? (
-        <View style={styles.recoverySection} testID="matchday.recoveries">
-          <Pressable
-            style={styles.recoveryToggle}
-            accessibilityRole="button"
-            accessibilityLabel={md('recovery.title', 'Recuperi')}
-            accessibilityHint={md('recovery.toggleHint', 'Espandi o comprimi i recuperi')}
-            accessibilityState={{ expanded: recoveryExpanded }}
-            onPress={() => setRecoveryExpanded((expanded) => !expanded)}
-            testID="matchday.recoveries.toggle"
-          >
-            <Clock3 size={22} color={theme.colors.accent} />
-            <View style={styles.recoveryHeading}>
-              <Text style={styles.recoveryTitle} testID="matchday.recoveries.title">
-                {md('recovery.title', 'Recuperi')}
-              </Text>
-              {recoveryEntries.length > 0 ? (
-                <Text style={styles.recoveryCount} testID="matchday.recoveries.count">
-                  {recoveryCountLabel}
-                </Text>
-              ) : hasPartialRecoveryCoverage ? (
-                <Text style={styles.recoveryCount} testID="matchday.recoveries.count">
-                  {md('recovery.partialShort', 'Dati parziali')}
-                </Text>
-              ) : null}
-            </View>
-            <ChevronDown
-              size={20}
-              color={theme.colors.textSecondary}
-              style={recoveryExpanded ? { transform: [{ rotate: '180deg' }] } : undefined}
-            />
-          </Pressable>
-          {recoveryExpanded ? (
-            <View testID="matchday.recoveries.content">
-              {recoveryModel?.completeness !== 'complete' ? (
-                <Text style={styles.recoveryNote} testID="matchday.recoveries.completeness">
-                  {recoveryCoverageMessage}
-                </Text>
-              ) : null}
-              {recoveryEntries.map((entry) => {
-                return (
-                  <View
-                    key={entry.fixture.id}
-                    style={styles.groupWrap}
-                    testID={`matchday.recoveryFixture.${entry.fixture.id}`}
-                  >
-                    <Text style={styles.dayHeader} testID={`matchday.recoverySignals.${entry.fixture.id}`}>
-                      {entry.originRounds.length > 0
-                        ? md('recovery.fromRound', 'Recupero della {{round}}', { round: entry.originRounds[0] })
-                        : entry.kinds
-                        .map((kind) =>
-                          kind === 'POSTPONED_STATUS'
-                            ? md('recovery.postponed', 'Rinviata')
-                            : kind === 'TEMPORAL_OUTLIER'
-                              ? md('recovery.temporal', 'Recupero di giornata')
-                              : md('recovery.roundOutOfSequence', 'Giornata fuori sequenza'),
-                        )
-                        .join(' · ')}
-                    </Text>
-                    {entry.kinds.includes('POSTPONED_STATUS') ? (
-                      <Text style={styles.recoveryNote}>
-                        {md('status.postponedDate', 'Data da confermare')}
-                      </Text>
-                    ) : null}
-                    {renderMatchCard(entry.fixture, true)}
-                  </View>
-                );
-              })}
-            </View>
-          ) : null}
-        </View>
-      ) : null}
+        : visibleMatches.map((match) => renderMatchCard(match))}
     </View>
   );
 }

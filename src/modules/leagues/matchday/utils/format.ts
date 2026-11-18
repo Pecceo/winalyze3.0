@@ -42,7 +42,9 @@ export function getLocalCalendarDateKey(dateISO: string | null | undefined): str
   if (!dateISO) return null;
   const date = new Date(dateISO);
   if (Number.isNaN(date.getTime())) return null;
-  return `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${month}-${day}`;
 }
 
 function getUnavailableDateLabel(locale: string): string {

@@ -2,14 +2,14 @@
 // Smoke UI test for MatchdayMatches component (lista sempre espansa, senza quote).
 
 import { ThemeProvider } from '@shopify/restyle';
-import { fireEvent, render } from '@testing-library/react-native';
+import { render } from '@testing-library/react-native';
 import React from 'react';
 import { StyleSheet } from 'react-native';
 
 import { baseTheme } from '@/core/theme/theme';
 
 import { MatchdayMatches } from '../index';
-import { formatKickoffTime, formatMatchdayHeader } from '../utils/format';
+import { formatKickoffTime, formatMatchdayHeader, getLocalCalendarDateKey } from '../utils/format';
 
 const baseMatch = {
   id: '1',
@@ -55,7 +55,7 @@ describe('MatchdayMatches', () => {
   });
 
   it.each(['POST', 'POSTPONED'])(
-    'shows %s in the visible recovery section without presenting the stored date as confirmed',
+    'shows %s as postponed without presenting the stored date as confirmed',
     (status) => {
       const postponedDate = '2026-10-19T19:00:00+00:00';
       const { getByTestId, getByText, queryByText } = render(
@@ -79,13 +79,12 @@ describe('MatchdayMatches', () => {
     },
   );
 
-  it('shows a classified event expanded by default and keeps its fixture out of the ordinary list', () => {
+  it('shows a recovered fixture as an ordinary match under its played date', () => {
     const scheduledDate = '2026-10-19T19:00:00+00:00';
-    const { getByTestId, getByText, getAllByText } = render(
+    const { getByTestId, getByText, getAllByText, queryByText } = render(
       <ThemeProvider theme={baseTheme}>
         <MatchdayMatches
-          matches={[{ ...baseMatch, status: 'NS', date: scheduledDate }]}
-          recoveryScopeKey="league-season-round-2"
+          matches={[{ ...baseMatch, status: 'FT', score_home: 2, score_away: 0, date: scheduledDate }]}
           recoveryModel={{
             completeness: 'partial',
             provenance: 'temporal-candidate-partial',
@@ -94,7 +93,7 @@ describe('MatchdayMatches', () => {
                 eventId: 'temporal-1',
                 kind: 'TEMPORAL_OUTLIER',
                 fixtureIds: ['1'],
-                fixtures: [{ ...baseMatch, status: 'NS', date: scheduledDate }],
+                fixtures: [{ ...baseMatch, status: 'NS', score_home: null, score_away: null, date: scheduledDate }],
                 originRound: 'Giornata 2',
                 originRoundVerified: true,
               },
@@ -104,13 +103,15 @@ describe('MatchdayMatches', () => {
       </ThemeProvider>,
     );
 
-    expect(getByTestId('matchday.recoveries')).toBeTruthy();
-    expect(getByTestId('matchday.recoveries.content')).toBeTruthy();
-    expect(getByTestId('matchday.recoveryFixture.1')).toBeTruthy();
-    expect(getByText('Recupero della Giornata 2')).toBeTruthy();
-    expect(getByText('Copertura parziale')).toBeTruthy();
-    expect(getAllByText('Home')).toHaveLength(1);
-    expect(getByText(/\d{2}-\d{2} - \d{2}:\d{2}/)).toBeTruthy();
+    expect(getByTestId(`matchday.header.${getLocalCalendarDateKey(scheduledDate)}`)).toBeTruthy();
+    expect(getByTestId('matchday.card.1')).toBeTruthy();
+    expect(getByTestId('matchday.finalStatus.1')).toBeTruthy();
+    expect(getByTestId('matchday.card.1').props.accessibilityLabel).toContain('Home vs Away');
+    expect(getAllByText('2')).toHaveLength(1);
+    expect(getByText('Home')).toBeTruthy();
+    expect(queryByText('Recuperi')).toBeNull();
+    expect(queryByText('Recupero di giornata')).toBeNull();
+    expect(queryByText('Copertura parziale')).toBeNull();
   });
 
   it('omits the recovery section for a complete read model with no events', () => {
@@ -126,8 +127,8 @@ describe('MatchdayMatches', () => {
     expect(queryByTestId('matchday.recoveries')).toBeNull();
   });
 
-  it('keeps partial coverage visible in the compact recovery row without a footer notice', () => {
-    const { getByTestId, getByText, queryByTestId } = render(
+  it('hides recovery copy when coverage is partial but no recovery is identified', () => {
+    const { getByTestId, queryByText, queryByTestId } = render(
       <ThemeProvider theme={baseTheme}>
         <MatchdayMatches
           matches={[{ ...baseMatch }]}
@@ -136,14 +137,14 @@ describe('MatchdayMatches', () => {
       </ThemeProvider>,
     );
 
-    expect(getByTestId('matchday.recoveries')).toBeTruthy();
-    expect(getByText('Dati parziali')).toBeTruthy();
-    expect(queryByTestId('matchday.recoveries.coverage')).toBeNull();
-    expect(queryByTestId('matchday.recoveries.content')).toBeTruthy();
+    expect(getByTestId('matchday.card.1')).toBeTruthy();
+    expect(queryByTestId('matchday.recoveries')).toBeNull();
+    expect(queryByText('Dati parziali')).toBeNull();
+    expect(queryByText('Copertura parziale')).toBeNull();
   });
 
-  it('shows a short incomplete-verification status when fixture identities are inconsistent', () => {
-    const { getByTestId, getByText, queryByTestId } = render(
+  it('does not display incomplete-verification text when no recovery is identified', () => {
+    const { getByTestId, queryByText, queryByTestId } = render(
       <ThemeProvider theme={baseTheme}>
         <MatchdayMatches
           matches={[{ ...baseMatch }]}
@@ -156,14 +157,14 @@ describe('MatchdayMatches', () => {
       </ThemeProvider>,
     );
 
-    expect(getByTestId('matchday.recoveries')).toBeTruthy();
-    expect(getByText('Verifica incompleta')).toBeTruthy();
-    expect(queryByTestId('matchday.recoveries.coverage')).toBeNull();
+    expect(getByTestId('matchday.card.1')).toBeTruthy();
+    expect(queryByTestId('matchday.recoveries')).toBeNull();
+    expect(queryByText('Verifica incompleta')).toBeNull();
   });
 
   it('supports multiple event signals without duplicating fixture cards', () => {
     const recovered = { ...baseMatch, status: 'FT' };
-    const { getAllByText, getByTestId, getByText } = render(
+    const { getAllByText, getByTestId, queryByText } = render(
       <ThemeProvider theme={baseTheme}>
         <MatchdayMatches
           matches={[recovered]}
@@ -178,45 +179,10 @@ describe('MatchdayMatches', () => {
       </ThemeProvider>,
     );
 
-    expect(getByTestId('matchday.recoveryFixture.1')).toBeTruthy();
-    expect(getByText('Recupero di giornata · Giornata fuori sequenza')).toBeTruthy();
+    expect(getByTestId('matchday.card.1')).toBeTruthy();
     expect(getAllByText('Home')).toHaveLength(1);
-  });
-
-  it('lets the user collapse the panel and expands again when the round changes', () => {
-    const props = {
-      matches: [{ ...baseMatch }],
-      recoveryScopeKey: 'league-1:season-2026:stage-apertura:round-1:fixtures-1',
-      recoveryModel: {
-        completeness: 'complete' as const,
-        events: [
-          { eventId: 'post-1', kind: 'POSTPONED_STATUS' as const, fixtureIds: ['1'], fixtures: [{ ...baseMatch }] },
-        ],
-      },
-    };
-    const { getByTestId, queryByTestId, rerender } = render(
-      <ThemeProvider theme={baseTheme}>
-        <MatchdayMatches {...props} />
-      </ThemeProvider>,
-    );
-    const toggle = getByTestId('matchday.recoveries.toggle');
-    expect(toggle.props.accessibilityRole).toBe('button');
-    expect(toggle.props.accessibilityLabel).toBe('Recuperi');
-    expect(toggle.props.style.minHeight).toBeGreaterThanOrEqual(44);
-    expect(toggle.props.accessibilityState.expanded).toBe(true);
-    fireEvent.press(toggle);
-    expect(queryByTestId('matchday.recoveries.content')).toBeNull();
-    expect(getByTestId('matchday.recoveries.toggle').props.accessibilityState.expanded).toBe(false);
-
-    rerender(
-      <ThemeProvider theme={baseTheme}>
-        <MatchdayMatches
-          {...props}
-          recoveryScopeKey="league-1:season-2026:stage-clausura:round-1:fixtures-2"
-        />
-      </ThemeProvider>,
-    );
-    expect(getByTestId('matchday.recoveries.content')).toBeTruthy();
+    expect(queryByText('Recupero di giornata')).toBeNull();
+    expect(queryByText('Giornata fuori sequenza')).toBeNull();
   });
 
   it('keeps the scheduled kickoff visible for ordinary upcoming matches', () => {
@@ -228,6 +194,22 @@ describe('MatchdayMatches', () => {
     );
 
     expect(getByText(formatKickoffTime(scheduledDate))).toBeTruthy();
+  });
+
+  it('keeps the existing LIVE card layout and status presentation isolated', () => {
+    const { getByTestId, getByText, queryByTestId } = render(
+      <ThemeProvider theme={baseTheme}>
+        <MatchdayMatches matches={[{ ...baseMatch, id: 'live-fixture', status: 'LIVE', score_home: 1, score_away: 0 }]} />
+      </ThemeProvider>,
+    );
+
+    expect(getByTestId('matchday.live.live-fixture')).toBeTruthy();
+    expect(getByText('1')).toBeTruthy();
+    expect(getByText('0')).toBeTruthy();
+    const cardStyle = StyleSheet.flatten(getByTestId('matchday.cardSurface.live-fixture').props.style);
+    expect(cardStyle.marginHorizontal).toBe(0);
+    expect(cardStyle.backgroundColor).toBe(baseTheme.colors.surfaceAlt ?? baseTheme.colors.surface);
+    expect(queryByTestId('matchday.finalStatus.live-fixture')).toBeNull();
   });
 
   it.each([
@@ -269,7 +251,7 @@ describe('MatchdayMatches', () => {
     expect(queryByText('2.40')).toBeNull();
 
     const cardStyle = StyleSheet.flatten(getByTestId('matchday.cardSurface.1').props.style);
-    expect(cardStyle.backgroundColor).toBe(baseTheme.colors.surfaceAlt ?? baseTheme.colors.surface);
+    expect(cardStyle.backgroundColor).toBe('#111E2D');
     expect(cardStyle.borderWidth).toBe(1);
   });
 

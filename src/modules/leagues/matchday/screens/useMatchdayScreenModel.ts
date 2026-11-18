@@ -32,6 +32,14 @@ import { formatDateRange } from '../utils/format';
 import type { MatchdayScreenProps } from './MatchdayScreen';
 
 const EMPTY_ROUNDS: string[] = [];
+const MATCHDAY_COLORS = {
+  background: '#07111E',
+  border: '#2D4962',
+  button: '#0E1B2B',
+  buttonInner: '#0B1725',
+  glow: '#42DCC2',
+  subtitle: '#AAB9CD',
+};
 
 type MatchdayStyles = {
   container: ViewStyle;
@@ -41,9 +49,11 @@ type MatchdayStyles = {
     arrowButtonDisabled: ViewStyle;
     container: ViewStyle;
     roundButton: ViewStyle;
+    roundButtonInner: ViewStyle;
     roundLabelRow: ViewStyle;
     roundSubtitle: TextStyle;
     roundTitle: TextStyle;
+    selectorColumn: ViewStyle;
   };
 };
 
@@ -53,7 +63,7 @@ function useMatchdayStyles(): MatchdayStyles {
   return useMemo(
     () => ({
       container: {
-        backgroundColor: theme.colors.transparent,
+        backgroundColor: MATCHDAY_COLORS.background,
         flex: 1,
         paddingHorizontal: theme.spacing.lg,
         paddingTop: theme.spacing.sm,
@@ -62,17 +72,22 @@ function useMatchdayStyles(): MatchdayStyles {
       toolbar: {
         arrowButton: {
           alignItems: 'center',
-          backgroundColor: theme.colors.surfaceAlt ?? theme.colors.surface,
-          borderColor: theme.colors.border,
+          backgroundColor: MATCHDAY_COLORS.button,
+          borderColor: MATCHDAY_COLORS.border,
           borderRadius: theme.radius.pill,
           borderWidth: 1,
           height: 44,
           justifyContent: 'center',
           width: 44,
+          shadowColor: MATCHDAY_COLORS.glow,
+          shadowOffset: { width: 0, height: 0 },
+          shadowOpacity: 0.3,
+          shadowRadius: 8,
+          elevation: 3,
         },
         arrowButtonDisabled: { opacity: 0.4 },
         container: {
-          alignItems: 'center',
+          alignItems: 'flex-start',
           flexDirection: 'row',
           gap: theme.spacing.sm,
           justifyContent: 'space-between',
@@ -81,17 +96,30 @@ function useMatchdayStyles(): MatchdayStyles {
         },
         roundButton: {
           alignItems: 'center',
-          backgroundColor: theme.colors.surfaceAlt ?? theme.colors.surface,
-          borderColor: theme.colors.accent,
+          backgroundColor: MATCHDAY_COLORS.glow,
           borderRadius: theme.radius.pill,
-          borderWidth: 1,
           flex: 1,
-          minHeight: 48,
+          minHeight: 44,
           justifyContent: 'center',
           minWidth: 0,
-          paddingHorizontal: theme.spacing.md,
-          paddingVertical: theme.spacing.xs,
+          padding: 1.2,
+          shadowColor: MATCHDAY_COLORS.glow,
+          shadowOffset: { width: 0, height: 0 },
+          shadowOpacity: 0.36,
+          shadowRadius: 9,
+          elevation: 4,
         },
+        roundButtonInner: {
+          alignItems: 'center',
+          backgroundColor: MATCHDAY_COLORS.buttonInner,
+          borderRadius: theme.radius.pill,
+          flex: 1,
+          justifyContent: 'center',
+          minHeight: 42,
+          paddingHorizontal: theme.spacing.md,
+          width: '100%',
+        },
+        selectorColumn: { flex: 1, minWidth: 0 },
         roundLabelRow: {
           alignItems: 'center',
           flexDirection: 'row',
@@ -99,16 +127,17 @@ function useMatchdayStyles(): MatchdayStyles {
           justifyContent: 'center',
         },
         roundSubtitle: {
-          color: theme.colors.textMuted,
+          color: MATCHDAY_COLORS.subtitle,
           fontFamily: theme.fonts.medium,
           fontSize: theme.fontSizes.xs,
-          marginTop: theme.spacing.xs,
+          marginTop: theme.spacing.sm,
+          textAlign: 'center',
         },
         roundTitle: {
           color: theme.colors.textPrimary,
           fontFamily: theme.fonts.bold,
           fontSize: theme.fontSizes.md,
-          maxWidth: '90%',
+          flex: 1,
           textAlign: 'center',
         },
       },
@@ -321,12 +350,7 @@ export function useMatchdayScreenModel({
         isDomesticCup,
         translate: md,
       });
-      const stageLabel = metadata.stageLabel?.trim();
-      const safeStageLabel = stageLabel && stageLabel !== metadata.stageId &&
-        !/^\d+:[^:]+:[^:]+$/.test(stageLabel)
-        ? stageLabel
-        : null;
-      return safeStageLabel ? `${safeStageLabel} · ${roundLabel}` : roundLabel;
+      return roundLabel;
     },
     [isDomesticCup, roundMetadata],
   );
@@ -436,10 +460,6 @@ export function useMatchdayScreenModel({
     onSelectRound,
     prevRound,
     recoveryModel: combinedRecoveryModel,
-    recoveryScopeKey: `${leagueId}:${seasonId ?? ''}:${currentRound}:${fixtures
-      .map((fixture) => fixture.id)
-      .sort()
-      .join(',')}`,
     refreshing: Boolean(matchdayQ.isFetching && !matchdayQ.isLoading),
     roundSubtitle,
     setSelectedRound: roundState.setSelectedRound,

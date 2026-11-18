@@ -30,14 +30,18 @@ function MatchdayFixtures({ model }: { model: MatchdayScreenModel }) {
     onNavigate,
     onRefresh,
     recoveryModel,
-    recoveryScopeKey,
   } = model;
+  const hasRecoveredFixtures = Boolean(
+    recoveryModel?.events.some((event) =>
+      event.fixtures.some((fixture) => event.fixtureIds.includes(String(fixture.id))),
+    ),
+  );
 
   return (
     <QueryState
       isLoading={matchdayQ.isLoading}
       error={matchdayQ.error ?? null}
-      isEmpty={fixtures.length === 0}
+      isEmpty={fixtures.length === 0 && !hasRecoveredFixtures}
       renderLoading={() => (
         <View testID="screen.league.matchday.loading">
           <LoadingState />
@@ -75,7 +79,6 @@ function MatchdayFixtures({ model }: { model: MatchdayScreenModel }) {
         highlightCompletedFinalWinner={isDomesticCup}
         showDateBeforeTime={isDomesticCup}
         recoveryModel={recoveryModel}
-        recoveryScopeKey={recoveryScopeKey}
         onNavigate={onNavigate}
       />
     </QueryState>

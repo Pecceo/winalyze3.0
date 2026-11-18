@@ -1,4 +1,9 @@
-import { formatDateRange, formatDayMonth, getLocalCalendarDateKey } from '../utils/format';
+import {
+  formatDateRange,
+  formatDayMonth,
+  formatMatchdayHeader,
+  getLocalCalendarDateKey,
+} from '../utils/format';
 
 describe('matchday date formatting', () => {
   it('uses one device-local calendar key for offset-qualified timestamps', () => {
@@ -8,6 +13,19 @@ describe('matchday date formatting', () => {
 
   it('returns null for invalid calendar keys', () => {
     expect(getLocalCalendarDateKey('not-a-date')).toBeNull();
+  });
+
+  it('groups and labels a timestamp by the device-local date across UTC midnight', () => {
+    const previousTimeZone = process.env.TZ;
+    process.env.TZ = 'Europe/Rome';
+    try {
+      const kickoff = '2026-04-23T22:30:00Z';
+      expect(getLocalCalendarDateKey(kickoff)).toBe('2026-04-24');
+      expect(formatMatchdayHeader(kickoff, 'it')).toBe('Venerdì 24/04');
+    } finally {
+      if (previousTimeZone === undefined) delete process.env.TZ;
+      else process.env.TZ = previousTimeZone;
+    }
   });
 
   it.each([

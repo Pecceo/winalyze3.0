@@ -9,6 +9,7 @@ import React from 'react';
 import { baseTheme } from '@/core/theme/theme';
 
 import { MatchdayScreen } from '../screens/MatchdayScreen';
+import { getLocalCalendarDateKey } from '../utils/format';
 
 const mockMd = jest.fn((_k: string, fallback: string, params?: Record<string, unknown>) => {
   if (params?.round) return fallback.replace('{{round}}', String(params.round));
@@ -188,7 +189,8 @@ describe('MatchdayScreen', () => {
 
     const { getByText, queryByText } = renderWithTheme(<MatchdayScreen leagueId="1" />);
 
-    expect(getByText('Regular Season · Giornata 16')).toBeTruthy();
+    expect(getByText('Giornata 16')).toBeTruthy();
+    expect(queryByText('Regular Season · Giornata 16')).toBeNull();
     expect(queryByText('381012')).toBeNull();
   });
 
@@ -237,7 +239,7 @@ describe('MatchdayScreen', () => {
     expect(queryByTestId('matchday.roundList.2026:stage-b')).toBeNull();
   });
 
-  it('shows a completed same-date recovery from another round with its origin label', () => {
+  it('shows a completed recovery from another round in the normal group for its played date', () => {
     const selectedKey = '27947:stage-a:round-selected';
     const originKey = '27947:stage-a:round-two';
     const selectedFixture = {
@@ -326,13 +328,15 @@ describe('MatchdayScreen', () => {
       error: null,
     });
 
-    const { getByTestId, getByText, getAllByText } = renderWithTheme(
+    const { getByTestId, getByText, getAllByText, queryByText } = renderWithTheme(
       <MatchdayScreen leagueId="462" seasonId="27947" />,
     );
 
     expect(useLeagueRecoveryFixtures).toHaveBeenCalledWith('462', '27947', ['origin-9'], true);
-    expect(getByTestId('matchday.recoveryFixture.origin-9')).toBeTruthy();
-    expect(getByText('Recupero della 2')).toBeTruthy();
+    expect(getByTestId('matchday.card.origin-9')).toBeTruthy();
+    expect(getByTestId(`matchday.header.${getLocalCalendarDateKey(recoveredFixture.date)}`)).toBeTruthy();
+    expect(queryByText('Recupero della 2')).toBeNull();
+    expect(queryByText('Recupero di giornata')).toBeNull();
     expect(getAllByText('Origin Home')).toHaveLength(1);
     expect(getByText('Selected Home')).toBeTruthy();
   });
@@ -493,14 +497,14 @@ describe('MatchdayScreen', () => {
     );
 
     expect(getByText('Old Home')).toBeTruthy();
-    expect(getByTestId('matchday.recoveryFixture.round-1-match')).toBeTruthy();
+    expect(getByTestId('matchday.card.round-1-match')).toBeTruthy();
     fireEvent.press(getByTestId('matchday.nextRoundButton'));
 
     await waitFor(() => expect(getByLabelText('Caricamento partite...')).toBeTruthy());
     expect(getByText('Turno')).toBeTruthy();
     expect(queryByText('Old Home')).toBeNull();
     expect(queryByText('Old Away')).toBeNull();
-    expect(queryByTestId('matchday.recoveryFixture.round-1-match')).toBeNull();
+    expect(queryByTestId('matchday.card.round-1-match')).toBeNull();
 
     secondRoundResolved = true;
     rerender(
@@ -510,7 +514,7 @@ describe('MatchdayScreen', () => {
     );
     await waitFor(() => expect(getByText('New Home')).toBeTruthy());
     expect(queryByText('Old Home')).toBeNull();
-    expect(queryByTestId('matchday.recoveryFixture.round-1-match')).toBeNull();
+    expect(queryByTestId('matchday.card.round-1-match')).toBeNull();
   });
 
   it('mostra il sottotitolo con il solo range date esteso', async () => {
@@ -551,7 +555,7 @@ describe('MatchdayScreen', () => {
       }),
     );
 
-    const { getByText, queryByText, getByTestId, getAllByText } = renderWithTheme(
+    const { getByText, queryByText, queryByTestId, getByTestId, getAllByText } = renderWithTheme(
       <MatchdayScreen leagueId="1" />,
     );
 
@@ -559,10 +563,10 @@ describe('MatchdayScreen', () => {
       expect(getByText('11 luglio')).toBeTruthy();
     });
     expect(queryByText('11 – 13 luglio')).toBeNull();
-    expect(getByTestId('matchday.recoveries')).toBeTruthy();
+    expect(queryByTestId('matchday.recoveries')).toBeNull();
     expect(getByTestId('matchday.card.postponed')).toBeTruthy();
     expect(getByText('Data da confermare')).toBeTruthy();
-    expect(getAllByText('Rinviata').length).toBeGreaterThan(1);
+    expect(getAllByText('Rinviata')).toHaveLength(1);
   });
 
   it('non crea un range data quando tutte le fixture del turno sono rinviate', async () => {
@@ -585,15 +589,15 @@ describe('MatchdayScreen', () => {
     );
 
     await waitFor(() => {
-      expect(getByTestId('matchday.recoveries')).toBeTruthy();
+      expect(getByTestId('matchday.card.postponed-a')).toBeTruthy();
     });
-    expect(getAllByText('Data da confermare')).toHaveLength(2);
+    expect(getAllByText('Data da confermare')).toHaveLength(1);
     expect(queryByText('11 – 13 luglio')).toBeNull();
     expect(queryByText('11 luglio')).toBeNull();
     expect(queryByText('13 luglio')).toBeNull();
   });
 
-  it('mostra nel pannello Recuperi la fixture FT isolata nel tempo dello stesso round canonico', async () => {
+  it('inserisce la fixture FT isolata nello stesso round sotto la data in cui è stata giocata', async () => {
     const selectedRound = '27947:77482730:409386';
     const dates = [
       '2026-08-14', '2026-08-15', '2026-08-15', '2026-08-15',
@@ -633,14 +637,14 @@ describe('MatchdayScreen', () => {
       },
     }));
 
-    const { getByTestId, getByText } = renderWithTheme(<MatchdayScreen leagueId="462" />);
+    const { getByTestId, queryByText } = renderWithTheme(<MatchdayScreen leagueId="462" />);
 
     await waitFor(() => {
-      expect(getByTestId('matchday.recoveryFixture.recovered-later')).toBeTruthy();
+      expect(getByTestId('matchday.card.recovered-later')).toBeTruthy();
     });
-    expect(getByText('Recupero di giornata')).toBeTruthy();
-    expect(getByTestId('matchday.recoveries.content')).toBeTruthy();
-    expect(getByTestId('matchday.recoveries.completeness')).toBeTruthy();
+    expect(getByTestId(`matchday.header.${getLocalCalendarDateKey('2026-10-19T18:00:00Z')}`)).toBeTruthy();
+    expect(queryByText('Recupero di giornata')).toBeNull();
+    expect(queryByText('Copertura parziale')).toBeNull();
   });
 
   it('non include fixture con stato null o sconosciuto nel range data del turno', async () => {

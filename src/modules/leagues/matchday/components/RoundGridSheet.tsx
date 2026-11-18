@@ -6,7 +6,7 @@
 
 import { X } from 'lucide-react-native';
 import React, { memo, useMemo } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAppTheme } from '@/core/theme';
@@ -15,6 +15,7 @@ import { md } from '../i18n/register';
 
 const SHEET_BACKDROP = 'rgba(0, 0, 0, 0.64)';
 const GRID_COLUMNS = 8;
+const MIN_CELL_WIDTH = 44;
 
 export type RoundGridSheetProps = {
   visible: boolean;
@@ -56,6 +57,17 @@ export const RoundGridSheet = memo(function RoundGridSheet({
 }: RoundGridSheetProps) {
   const theme = useAppTheme();
   const insets = useSafeAreaInsets();
+  const { width: windowWidth } = useWindowDimensions();
+  const gridGap = theme.spacing.xs;
+  const gridPadding = theme.spacing.sm;
+  // The numeric grid sits inside a stage group with its own horizontal margins
+  // and then applies its own padding, so account for both levels.
+  const availableGridWidth = Math.max(0, windowWidth - gridPadding * 4);
+  const gridColumns = Math.min(
+    GRID_COLUMNS,
+    Math.max(1, Math.floor((availableGridWidth + gridGap) / (MIN_CELL_WIDTH + gridGap))),
+  );
+  const cellWidth = (availableGridWidth - gridGap * (gridColumns - 1)) / gridColumns;
 
   // Grouping keeps the same sheet across leagues while allowing numbered
   // league rounds and named cup/playoff rounds to use the appropriate control.
@@ -128,13 +140,15 @@ export const RoundGridSheet = memo(function RoundGridSheet({
           flexDirection: 'row',
           flexWrap: 'wrap',
           gap: theme.spacing.xs,
-          justifyContent: 'space-between',
+          justifyContent: 'flex-start',
           paddingHorizontal: theme.spacing.sm,
         },
         gridCellWrap: {
-          flexBasis: `${100 / GRID_COLUMNS - 1.5}%`,
-          flexGrow: 1,
-          maxWidth: `${100 / GRID_COLUMNS}%`,
+          flexBasis: cellWidth,
+          flexGrow: 0,
+          flexShrink: 0,
+          maxWidth: cellWidth,
+          minWidth: MIN_CELL_WIDTH,
         },
         handle: {
           alignSelf: 'center',
@@ -144,28 +158,6 @@ export const RoundGridSheet = memo(function RoundGridSheet({
           marginBottom: theme.spacing.md,
           width: 44,
         },
-        legendDot: { borderRadius: 3, borderWidth: 1, height: 10, width: 10 },
-        legendDotCurrent: {
-          backgroundColor: withAlpha(theme.colors.accent, 0.16),
-          borderColor: theme.colors.accent,
-        },
-        legendDotFuture: {
-          backgroundColor: theme.colors.surfaceAlt ?? theme.colors.surface,
-          borderColor: theme.colors.border,
-        },
-        legendDotPlayed: {
-          backgroundColor: theme.colors.surfaceAlt ?? theme.colors.surface,
-          borderColor: theme.colors.border,
-          opacity: 0.55,
-        },
-        legendItem: { alignItems: 'center', flexDirection: 'row', gap: theme.spacing.xs },
-        legendRow: {
-          flexDirection: 'row',
-          gap: theme.spacing.md,
-          paddingHorizontal: theme.spacing.md,
-          paddingTop: theme.spacing.md,
-        },
-        legendText: { color: theme.colors.textMuted, fontSize: theme.fontSizes.xs },
         listItem: {
           borderRadius: theme.radius.md,
           paddingHorizontal: theme.spacing.md,
@@ -215,7 +207,7 @@ export const RoundGridSheet = memo(function RoundGridSheet({
           paddingBottom: theme.spacing.md,
         },
       }),
-    [theme],
+    [cellWidth, theme],
   );
 
   const gridContentStyle = useMemo(
@@ -287,22 +279,6 @@ export const RoundGridSheet = memo(function RoundGridSheet({
                         );
                       })}
                     </View>
-                    {group.key === roundGroups[0]?.key ? (
-                      <View style={styles.legendRow}>
-                        <View style={styles.legendItem}>
-                          <View style={[styles.legendDot, styles.legendDotPlayed]} />
-                          <Text style={styles.legendText}>{md('sheet.played', 'giocata')}</Text>
-                        </View>
-                        <View style={styles.legendItem}>
-                          <View style={[styles.legendDot, styles.legendDotCurrent]} />
-                          <Text style={styles.legendText}>{md('sheet.current', 'corrente')}</Text>
-                        </View>
-                        <View style={styles.legendItem}>
-                          <View style={[styles.legendDot, styles.legendDotFuture]} />
-                          <Text style={styles.legendText}>{md('sheet.future', 'futura')}</Text>
-                        </View>
-                      </View>
-                    ) : null}
                   </>
                 ) : (
                   <View key={`${group.key}-list`} testID={`matchday.roundList.${group.key}`}>

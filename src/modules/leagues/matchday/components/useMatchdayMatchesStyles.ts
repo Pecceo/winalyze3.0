@@ -27,6 +27,11 @@ export function useMatchdayMatchesStyles() {
       navigationChevron: ViewStyle;
       postponedPill: ViewStyle;
       postponedPillText: TextStyle;
+      recoverySection: ViewStyle;
+      recoveryToggle: ViewStyle;
+      recoveryContent: ViewStyle;
+      recoveryTitle: TextStyle;
+      recoveryCount: TextStyle;
       logo: ImageStyle;
       logoLive: ImageStyle;
       score: TextStyle;
@@ -60,7 +65,7 @@ export function useMatchdayMatchesStyles() {
         borderRadius: theme.radius.md,
         borderWidth: 1,
         marginBottom: theme.spacing.sm,
-        marginHorizontal: -theme.spacing.xs,
+        marginHorizontal: 0,
         overflow: 'hidden',
         shadowColor: '#5284B5',
         shadowOffset: { width: 0, height: 2 },
@@ -102,6 +107,34 @@ export function useMatchdayMatchesStyles() {
         fontFamily: theme.fonts.semibold,
         fontSize: Math.max(9, theme.fontSizes.xs - 2),
         letterSpacing: 0.25,
+      },
+      recoverySection: {
+        marginTop: theme.spacing.sm,
+        width: '100%',
+      },
+      recoveryToggle: {
+        alignItems: 'center',
+        backgroundColor: '#101B29',
+        borderColor: '#2C4057',
+        borderRadius: theme.radius.md,
+        borderWidth: 1,
+        flexDirection: 'row',
+        gap: theme.spacing.sm,
+        minHeight: 58,
+        paddingHorizontal: theme.spacing.md,
+      },
+      recoveryContent: {
+        paddingBottom: theme.spacing.xs,
+      },
+      recoveryTitle: {
+        color: theme.colors.textPrimary,
+        fontFamily: theme.fonts.bold,
+        fontSize: theme.fontSizes.md,
+      },
+      recoveryCount: {
+        color: theme.colors.textSecondary,
+        flex: 1,
+        fontSize: theme.fontSizes.sm,
       },
       dayHeader: {
         color: '#C4D1E1',

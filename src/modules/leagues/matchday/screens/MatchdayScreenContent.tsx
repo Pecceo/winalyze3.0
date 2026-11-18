@@ -132,6 +132,7 @@ export function MatchdayScreenContent({ model }: { model: MatchdayScreenModel })
         onSelectRound={onSelectRound}
         {...(prevRound ? { prevRound } : {})}
         roundLabel={roundLabel}
+        roundLoading={model.matchdayQ.isLoading}
         roundSubtitle={roundSubtitle}
         sheetVisible={sheetVisible}
         styles={styles.toolbar}

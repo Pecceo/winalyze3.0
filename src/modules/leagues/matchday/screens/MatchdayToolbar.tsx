@@ -4,7 +4,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react-native';
 import React from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import type { TextStyle, ViewStyle } from 'react-native';
 
 import { useAppTheme } from '@/core/theme';
@@ -29,6 +29,7 @@ type MatchdayToolbarProps = {
   onSelectRound: (round: string) => void;
   prevRound?: string;
   roundLabel: string;
+  roundLoading: boolean;
   roundSubtitle: string | null;
   sheetVisible: boolean;
   styles: ToolbarStyles;
@@ -40,6 +41,7 @@ export function MatchdayToolbar({
   onSelectRound,
   prevRound,
   roundLabel,
+  roundLoading,
   roundSubtitle,
   sheetVisible,
   styles,
@@ -80,9 +82,13 @@ export function MatchdayToolbar({
             style={styles.roundButtonInner}
           >
             <View style={styles.roundLabelRow}>
-              <Text style={styles.roundTitle} numberOfLines={1} ellipsizeMode="tail">
-                {roundLabel}
-              </Text>
+              {roundLoading ? (
+                <ActivityIndicator color="#69E6C6" size="small" testID="matchday.roundLoading" />
+              ) : (
+                <Text style={styles.roundTitle} numberOfLines={1} ellipsizeMode="tail">
+                  {roundLabel}
+                </Text>
+              )}
               <ChevronDown
                 size={Math.round(theme.fontSizes.md)}
                 color="#69E6C6"

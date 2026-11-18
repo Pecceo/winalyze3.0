@@ -5,6 +5,7 @@
 import { ThemeProvider } from '@shopify/restyle';
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import React from 'react';
+import { StyleSheet } from 'react-native';
 
 import { baseTheme } from '@/core/theme/theme';
 
@@ -230,16 +231,24 @@ describe('MatchdayScreen', () => {
       },
     }));
 
-    const { getByTestId, queryByTestId } = renderWithTheme(<MatchdayScreen leagueId="1" />);
+    const { getByTestId, queryByTestId, queryByText } = renderWithTheme(<MatchdayScreen leagueId="1" />);
     fireEvent.press(getByTestId('matchday.roundSelector'));
 
     await waitFor(() => expect(getByTestId('matchday.roundGrid.2026:stage-a')).toBeTruthy());
     expect(getByTestId('matchday.roundGrid.2026:stage-b')).toBeTruthy();
     expect(queryByTestId('matchday.roundList.2026:stage-a')).toBeNull();
     expect(queryByTestId('matchday.roundList.2026:stage-b')).toBeNull();
+    expect(getByTestId('matchday.roundGrid.2026:stage-a').props.style.justifyContent).toBe('flex-start');
+    expect(queryByText('giocata')).toBeNull();
+    expect(queryByText('corrente')).toBeNull();
+    expect(queryByText('futura')).toBeNull();
+    const firstCell = StyleSheet.flatten(getByTestId(`matchday.roundCell.${firstKey}`).props.style);
+    const secondCell = StyleSheet.flatten(getByTestId(`matchday.roundCell.${secondKey}`).props.style);
+    expect(firstCell.flexBasis).toBeGreaterThanOrEqual(44);
+    expect(secondCell.flexBasis).toBe(firstCell.flexBasis);
   });
 
-  it('shows a completed recovery from another round in the normal group for its played date', () => {
+  it('shows a completed recovery from another round in the recovery section for its played date', () => {
     const selectedKey = '27947:stage-a:round-selected';
     const originKey = '27947:stage-a:round-two';
     const selectedFixture = {
@@ -334,7 +343,8 @@ describe('MatchdayScreen', () => {
 
     expect(useLeagueRecoveryFixtures).toHaveBeenCalledWith('462', '27947', ['origin-9'], true);
     expect(getByTestId('matchday.card.origin-9')).toBeTruthy();
-    expect(getByTestId(`matchday.header.${getLocalCalendarDateKey(recoveredFixture.date)}`)).toBeTruthy();
+    expect(getByTestId(`matchday.recoveries.header.${getLocalCalendarDateKey(recoveredFixture.date)}`)).toBeTruthy();
+    expect(getByTestId('matchday.recoveries.count').props.children).toBe('1 partita');
     expect(queryByText('Recupero della 2')).toBeNull();
     expect(queryByText('Recupero di giornata')).toBeNull();
     expect(getAllByText('Origin Home')).toHaveLength(1);
@@ -501,7 +511,9 @@ describe('MatchdayScreen', () => {
     fireEvent.press(getByTestId('matchday.nextRoundButton'));
 
     await waitFor(() => expect(getByLabelText('Caricamento partite...')).toBeTruthy());
-    expect(getByText('Turno')).toBeTruthy();
+    expect(getByTestId('matchday.roundLoading')).toBeTruthy();
+    expect(queryByTestId('matchday.roundLoading')).toBeTruthy();
+    expect(queryByText('Turno')).toBeNull();
     expect(queryByText('Old Home')).toBeNull();
     expect(queryByText('Old Away')).toBeNull();
     expect(queryByTestId('matchday.card.round-1-match')).toBeNull();
@@ -597,7 +609,7 @@ describe('MatchdayScreen', () => {
     expect(queryByText('13 luglio')).toBeNull();
   });
 
-  it('inserisce la fixture FT isolata nello stesso round sotto la data in cui è stata giocata', async () => {
+  it('inserisce la fixture FT isolata nello stesso round sotto Recuperi e la data giocata', async () => {
     const selectedRound = '27947:77482730:409386';
     const dates = [
       '2026-08-14', '2026-08-15', '2026-08-15', '2026-08-15',
@@ -642,7 +654,8 @@ describe('MatchdayScreen', () => {
     await waitFor(() => {
       expect(getByTestId('matchday.card.recovered-later')).toBeTruthy();
     });
-    expect(getByTestId(`matchday.header.${getLocalCalendarDateKey('2026-10-19T18:00:00Z')}`)).toBeTruthy();
+    expect(getByTestId('matchday.recoveries.count').props.children).toBe('1 partita');
+    expect(getByTestId(`matchday.recoveries.header.${getLocalCalendarDateKey('2026-10-19T18:00:00Z')}`)).toBeTruthy();
     expect(queryByText('Recupero di giornata')).toBeNull();
     expect(queryByText('Copertura parziale')).toBeNull();
   });

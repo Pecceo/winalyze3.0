@@ -2,7 +2,7 @@
 // Smoke UI test for MatchdayMatches component (lista sempre espansa, senza quote).
 
 import { ThemeProvider } from '@shopify/restyle';
-import { render } from '@testing-library/react-native';
+import { fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
 import { StyleSheet } from 'react-native';
 
@@ -79,9 +79,9 @@ describe('MatchdayMatches', () => {
     },
   );
 
-  it('shows a recovered fixture as an ordinary match under its played date', () => {
+  it('shows a recovered fixture in its own section under its played date', () => {
     const scheduledDate = '2026-10-19T19:00:00+00:00';
-    const { getByTestId, getByText, getAllByText, queryByText } = render(
+    const { getByTestId, getByText, getAllByTestId, getAllByText, queryByText, queryByTestId } = render(
       <ThemeProvider theme={baseTheme}>
         <MatchdayMatches
           matches={[{ ...baseMatch, status: 'FT', score_home: 2, score_away: 0, date: scheduledDate }]}
@@ -103,13 +103,16 @@ describe('MatchdayMatches', () => {
       </ThemeProvider>,
     );
 
-    expect(getByTestId(`matchday.header.${getLocalCalendarDateKey(scheduledDate)}`)).toBeTruthy();
+    expect(getByTestId(`matchday.recoveries.header.${getLocalCalendarDateKey(scheduledDate)}`)).toBeTruthy();
     expect(getByTestId('matchday.card.1')).toBeTruthy();
-    expect(getByTestId('matchday.finalStatus.1')).toBeTruthy();
+    expect(getAllByTestId('matchday.card.1')).toHaveLength(1);
+    expect(queryByTestId('matchday.finalStatus.1')).toBeNull();
+    expect(queryByText('FT')).toBeNull();
     expect(getByTestId('matchday.card.1').props.accessibilityLabel).toContain('Home vs Away');
     expect(getAllByText('2')).toHaveLength(1);
     expect(getByText('Home')).toBeTruthy();
-    expect(queryByText('Recuperi')).toBeNull();
+    expect(getByTestId('matchday.recoveries.title').props.children).toBe('Recuperi');
+    expect(getByTestId('matchday.recoveries.count').props.children).toBe('1 partita');
     expect(queryByText('Recupero di giornata')).toBeNull();
     expect(queryByText('Copertura parziale')).toBeNull();
   });
@@ -181,8 +184,58 @@ describe('MatchdayMatches', () => {
 
     expect(getByTestId('matchday.card.1')).toBeTruthy();
     expect(getAllByText('Home')).toHaveLength(1);
+    expect(getByTestId('matchday.recoveries.count').props.children).toBe('1 partita');
     expect(queryByText('Recupero di giornata')).toBeNull();
     expect(queryByText('Giornata fuori sequenza')).toBeNull();
+  });
+
+  it('counts distinct recovered fixtures and groups them by their actual played date', () => {
+    const firstDate = '2026-10-19T19:00:00+00:00';
+    const secondDate = '2026-10-21T19:00:00+00:00';
+    const secondMatch = { ...baseMatch, id: '2', date: secondDate, home_team: { id: 'h2', name: 'Second Home', logo: null } };
+    const { getByTestId, getAllByText } = render(
+      <ThemeProvider theme={baseTheme}>
+        <MatchdayMatches
+          matches={[]}
+          recoveryModel={{
+            completeness: 'complete',
+            events: [{
+              eventId: 'two-recoveries',
+              kind: 'TEMPORAL_OUTLIER',
+              fixtureIds: ['1', '2'],
+              fixtures: [
+                { ...baseMatch, status: 'FT', date: firstDate },
+                { ...secondMatch, status: 'FT' },
+              ],
+            }],
+          }}
+        />
+      </ThemeProvider>,
+    );
+
+    expect(getByTestId('matchday.recoveries.count').props.children).toBe('2 partite');
+    expect(getByTestId(`matchday.recoveries.header.${getLocalCalendarDateKey(firstDate)}`)).toBeTruthy();
+    expect(getByTestId(`matchday.recoveries.header.${getLocalCalendarDateKey(secondDate)}`)).toBeTruthy();
+    expect(getAllByText('Home')).toHaveLength(1);
+  });
+
+  it('allows the recovery section to collapse without losing its title or count', () => {
+    const { getByTestId, queryByTestId } = render(
+      <ThemeProvider theme={baseTheme}>
+        <MatchdayMatches
+          matches={[]}
+          recoveryModel={{
+            completeness: 'complete',
+            events: [{ eventId: 'recovery', kind: 'TEMPORAL_OUTLIER', fixtureIds: ['1'], fixtures: [baseMatch] }],
+          }}
+        />
+      </ThemeProvider>,
+    );
+
+    fireEvent.press(getByTestId('matchday.recoveries.toggle'));
+    expect(getByTestId('matchday.recoveries.title')).toBeTruthy();
+    expect(getByTestId('matchday.recoveries.count')).toBeTruthy();
+    expect(queryByTestId('matchday.recoveries.content')).toBeNull();
   });
 
   it('keeps the scheduled kickoff visible for ordinary upcoming matches', () => {
@@ -275,7 +328,7 @@ describe('MatchdayMatches', () => {
   });
 
   it('shows scores for final statuses including extra time and penalties', () => {
-    const { getByText } = render(
+    const { getByText, getByTestId } = render(
       <ThemeProvider theme={baseTheme}>
         <MatchdayMatches
           matches={[
@@ -294,6 +347,7 @@ describe('MatchdayMatches', () => {
 
     expect(getByText('3')).toBeTruthy();
     expect(getByText('4')).toBeTruthy();
+    expect(getByTestId('matchday.finalStatus.1').props.children).toBeTruthy();
   });
 
   it('shows shootout score and highlights the final winner for completed domestic cup finals', () => {

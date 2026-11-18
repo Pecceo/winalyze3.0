@@ -6,9 +6,9 @@
 
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
-import { ChevronRight, Trophy } from 'lucide-react-native';
-import React, { useMemo } from 'react';
-import { Text, View } from 'react-native';
+import { ChevronDown, ChevronRight, Clock3, Trophy } from 'lucide-react-native';
+import React, { useMemo, useState } from 'react';
+import { Pressable, Text, View } from 'react-native';
 import { TouchableRipple } from 'react-native-paper';
 
 import { t } from '@/core/i18n';
@@ -145,29 +145,38 @@ export function MatchdayMatches({
   const theme = useAppTheme();
   const styles = useMatchdayMatchesStyles();
   const sortedMatches = useMemo(() => sortMatchesByDateAsc(matches), [matches]);
+  const [recoveryExpanded, setRecoveryExpanded] = useState(true);
 
   const recoveredMatches = useMemo(() => {
     const fixturesById = new Map<string, MatchMini>();
+    const canonicalMatches = new Map(sortedMatches.map((match) => [String(match.id), match]));
     for (const event of recoveryModel?.events ?? []) {
+      // A postponement is shown as a postponed fixture, not as a played recovery.
+      if (event.kind === 'POSTPONED_STATUS') continue;
       const eventFixtureIds = new Set(event.fixtureIds.map(String));
       for (const fixture of event.fixtures) {
         const fixtureId = String(fixture.id);
         if (!eventFixtureIds.has(fixtureId)) continue;
-        if (!fixturesById.has(fixtureId)) fixturesById.set(fixtureId, fixture);
+        if (!fixturesById.has(fixtureId)) {
+          fixturesById.set(fixtureId, canonicalMatches.get(fixtureId) ?? fixture);
+        }
       }
     }
     return [...fixturesById.values()];
-  }, [recoveryModel]);
+  }, [recoveryModel, sortedMatches]);
 
-  const { matchesByDay, visibleMatches } = useMemo(() => {
+  const recoveryIds = useMemo(
+    () => new Set(recoveredMatches.map((match) => String(match.id))),
+    [recoveredMatches],
+  );
+  const ordinaryMatches = useMemo(
+    () => sortedMatches.filter((match) => !recoveryIds.has(String(match.id))),
+    [recoveryIds, sortedMatches],
+  );
+
+  const groupMatchesByDay = (items: MatchMini[]) => {
     const grouped: Record<string, MatchMini[]> = {};
-    const fixturesById = new Map(sortedMatches.map((match) => [String(match.id), match]));
-    recoveredMatches.forEach((match) => {
-      if (!fixturesById.has(String(match.id))) fixturesById.set(String(match.id), match);
-    });
-    const visible = sortMatchesByDateAsc([...fixturesById.values()]);
-
-    visible.forEach((m) => {
+    items.forEach((m) => {
       const key = isUnknownStatus(m.status)
         ? UNKNOWN_STATUS_GROUP_KEY
         : isPostponedStatus(m.status)
@@ -178,9 +187,16 @@ export function MatchdayMatches({
       if (!grouped[key]) grouped[key] = [];
       grouped[key].push(m);
     });
-
-    return { matchesByDay: grouped, visibleMatches: visible };
-  }, [groupByDay, recoveredMatches, sortedMatches]);
+    return grouped;
+  };
+  const matchesByDay = useMemo(
+    () => groupMatchesByDay(ordinaryMatches),
+    [groupByDay, ordinaryMatches],
+  );
+  const recoveryMatchesByDay = useMemo(
+    () => groupMatchesByDay(recoveredMatches),
+    [groupByDay, recoveredMatches],
+  );
 
   const renderMatchCard = (match: MatchMini) => {
     const isFinished = isFinalStatus(match.status);
@@ -230,6 +246,7 @@ export function MatchdayMatches({
     const fallbackA11y = `${md('card.accessibility', 'Partita')}: ${homeName} vs ${awayName} - ${uncertaintyLabel ?? kickoffLabel}${statusA11y}`;
 
     const hasScore = typeof match.score_home === 'number' && typeof match.score_away === 'number';
+    const showFinalQualifier = isFinished && normalizeMatchStatus(match.status) !== 'FT';
     const homeWins = hasScore && (match.score_home as number) > (match.score_away as number);
     const awayWins = hasScore && (match.score_away as number) > (match.score_home as number);
     const showScore = (isFinished || isLive) && hasScore;
@@ -285,9 +302,9 @@ export function MatchdayMatches({
                 </View>
 
                 <View style={isLive ? styles.centerColLive : styles.centerCol}>
-                  {isFinished ? (
+                  {showFinalQualifier ? (
                     <View style={styles.finalPill} testID={`matchday.finalStatus.${match.id}`}>
-                      <Text style={styles.finalPillText}>{normalizeMatchStatus(match.status) || 'FT'}</Text>
+                      <Text style={styles.finalPillText}>{normalizeMatchStatus(match.status)}</Text>
                     </View>
                   ) : null}
                   {showScore ? (
@@ -398,22 +415,64 @@ export function MatchdayMatches({
     );
   };
 
+  const renderGroupedMatches = (
+    grouped: Record<string, MatchMini[]>,
+    testIdPrefix: string,
+  ) => Object.entries(grouped).map(([day, dayMatches]) => (
+    <View key={`${testIdPrefix}.${day}`} style={styles.groupWrap}>
+      <Text style={styles.dayHeader} testID={`${testIdPrefix}.header.${day}`}>
+        {day === POSTPONED_GROUP_KEY
+          ? md('status.postponedDate', 'Data da confermare')
+          : day === UNKNOWN_STATUS_GROUP_KEY
+            ? md('status.dateUnverified', 'Data non verificata')
+            : formatMatchdayHeader(dayMatches[0]?.date ?? '')}
+      </Text>
+      {dayMatches.map((match) => renderMatchCard(match))}
+    </View>
+  ));
+
+  const recoveryCountLabel = recoveredMatches.length === 1
+    ? md('recovery.countOne', '1 partita')
+    : md('recovery.countMany', '{{count}} partite', { count: recoveredMatches.length });
+
   return (
     <View style={styles.container}>
       {groupByDay
-        ? Object.entries(matchesByDay).map(([day, dayMatches]) => (
-            <View key={day} style={styles.groupWrap}>
-              <Text style={styles.dayHeader} testID={`matchday.header.${day}`}>
-                {day === POSTPONED_GROUP_KEY
-                  ? md('status.postponedDate', 'Data da confermare')
-                  : day === UNKNOWN_STATUS_GROUP_KEY
-                    ? md('status.dateUnverified', 'Data non verificata')
-                    : formatMatchdayHeader(dayMatches[0]?.date ?? '')}
-              </Text>
-              {dayMatches.map((match) => renderMatchCard(match))}
+        ? renderGroupedMatches(matchesByDay, 'matchday')
+        : ordinaryMatches.map((match) => renderMatchCard(match))}
+      {recoveredMatches.length > 0 ? (
+        <View style={styles.recoverySection} testID="matchday.recoveries">
+          <Pressable
+            style={styles.recoveryToggle}
+            accessibilityRole="button"
+            accessibilityLabel={`${md('recovery.title', 'Recuperi')} · ${recoveryCountLabel}`}
+            accessibilityHint={md('recovery.toggleHint', 'Espandi o comprimi i recuperi')}
+            accessibilityState={{ expanded: recoveryExpanded }}
+            onPress={() => setRecoveryExpanded((expanded) => !expanded)}
+            testID="matchday.recoveries.toggle"
+          >
+            <Clock3 size={22} color="#42DCC2" />
+            <Text style={styles.recoveryTitle} testID="matchday.recoveries.title">
+              {md('recovery.title', 'Recuperi')}
+            </Text>
+            <Text style={styles.recoveryCount} testID="matchday.recoveries.count">
+              {recoveryCountLabel}
+            </Text>
+            <ChevronDown
+              size={20}
+              color="#AEC2D9"
+              style={recoveryExpanded ? { transform: [{ rotate: '180deg' }] } : undefined}
+            />
+          </Pressable>
+          {recoveryExpanded ? (
+            <View style={styles.recoveryContent} testID="matchday.recoveries.content">
+              {groupByDay
+                ? renderGroupedMatches(recoveryMatchesByDay, 'matchday.recoveries')
+                : recoveredMatches.map((match) => renderMatchCard(match))}
             </View>
-          ))
-        : visibleMatches.map((match) => renderMatchCard(match))}
+          ) : null}
+        </View>
+      ) : null}
     </View>
   );
 }

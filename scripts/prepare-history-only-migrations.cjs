@@ -110,7 +110,7 @@ function prepareHistoryOnlyProject({ repoRoot, outputDir, mode = 'history-only',
   const preconditionDir = path.join(supabaseRoot, 'migration-recovery', 'environmental-preconditions');
   const preconditionsManifest = readJson(path.join(preconditionDir, 'manifest.json'));
   const preconditions = preconditionsManifest.preconditions;
-  if (!Array.isArray(preconditions) || preconditions.length !== 2) throw new Error('Expected exactly two reviewed test-only environmental preconditions.');
+  if (!Array.isArray(preconditions) || preconditions.length !== 4) throw new Error('Expected exactly four reviewed test-only environmental preconditions.');
   const fixtureVersions = new Set();
   const validatedPreconditions = preconditions.map(item => {
     if (item.scope !== 'temporary-ci-replay-only') throw new Error(`Invalid precondition scope: ${item.filename}`);
@@ -119,23 +119,29 @@ function prepareHistoryOnlyProject({ repoRoot, outputDir, mode = 'history-only',
     }
     if (fixtureVersions.has(item.temporary_migration_version)) throw new Error(`Duplicate precondition version: ${item.temporary_migration_version}`);
     fixtureVersions.add(item.temporary_migration_version);
-    if (ids.has(item.temporary_migration_version)) throw new Error(`Precondition version collides with active migration: ${item.temporary_migration_version}`);
     if (!/^\d{14}$/.test(item.temporary_migration_version)) throw new Error(`Invalid fixture version: ${item.temporary_migration_version}`);
     const source = path.join(preconditionDir, item.filename);
     const contents = fs.readFileSync(source);
     if (sha256(contents) !== item.sha256) throw new Error(`Environmental precondition SHA-256 mismatch: ${item.filename}`);
     return { ...item, source, contents };
   }).sort((a, b) => a.temporary_migration_version.localeCompare(b.temporary_migration_version));
-  if (validatedPreconditions[0].temporary_migration_version !== '20261004132639' ||
-      validatedPreconditions[1].temporary_migration_version !== '20261020200407') {
+  const expectedFixtureVersions = ['20261004132639', '20261008192940', '20261020200407', '20261028172322'];
+  if (JSON.stringify(validatedPreconditions.map(item => item.temporary_migration_version)) !== JSON.stringify(expectedFixtureVersions)) {
     throw new Error('Environmental precondition versions do not preserve their required historical ordering.');
   }
-  const activePreconditions = validatedPreconditions.filter(item => item.apply_modes.includes(mode));
-
   const selected = mode === 'history-only' ? applied : [...applied, ...pending].sort();
+  const activePreconditions = validatedPreconditions.filter(item => item.apply_modes.includes(mode));
+  const selectedVersions = new Set(selected.map(filename => filename.slice(0, 14)));
+  for (const item of activePreconditions) {
+    if (selectedVersions.has(item.temporary_migration_version)) {
+      throw new Error(`Precondition version collides with a replayed migration: ${item.temporary_migration_version}`);
+    }
+  }
+
   const sqlFiles = selected.map(filename => path.join(migrationDir, filename));
   const rolesFile = path.join(supabaseRoot, 'roles.sql');
   if (fs.existsSync(rolesFile)) sqlFiles.push(rolesFile);
+  sqlFiles.push(...activePreconditions.map(item => item.source));
   assertNoCredentialProvisioning(sqlFiles);
 
   fs.mkdirSync(path.join(outputSupabase, 'migrations'), { recursive: true });

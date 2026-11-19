@@ -46,7 +46,9 @@ function fixture(t) {
   fs.writeFileSync(path.join(recoveryDir, '20261009_production_history_reconciliation_manifest.json'), JSON.stringify({ current_ledger_observation: observation }));
   const fixtureItems = [
     { filename: 'role.sql', version: '20261004132639', name: 'environmental_shadow_roles_state', modes: ['history-only'], sql: 'create role fixture_owner;\n' },
+    { filename: 'shadow.sql', version: '20261008192940', name: 'environmental_shadow_schema_state', modes: ['history-only'], sql: 'create schema shadow authorization postgres;\n' },
     { filename: 'tables.sql', version: '20261020200407', name: 'environmental_live_standings_dashboard_state', modes: ['history-only', 'full-active'], sql: 'create table fixture_context(id integer);\n' },
+    { filename: 'canary.sql', version: '20261028172322', name: 'environmental_app18_canary_prematch_minimal', modes: ['history-only', 'full-active'], sql: 'insert into public.fixtures(id,date,status) values (1, now(), \'NS\');\n' },
   ];
   const preconditions = fixtureItems.map(item => {
     fs.writeFileSync(path.join(preconditionDir, item.filename), item.sql);
@@ -78,18 +80,20 @@ test('prepares production history plus ordered test preconditions and preserves 
   const result = prepareHistoryOnlyProject({ repoRoot: data.root, outputDir: data.output, expectedLedgerHash: data.expectedLedgerHash });
   assert.equal(result.mode, 'history-only');
   assert.equal(result.expectedMigrationCount, 1);
-  assert.equal(result.environmentalPreconditionCount, 2);
+  assert.equal(result.environmentalPreconditionCount, 4);
   assert.equal(result.pendingExcludedCount, 1);
   const files = fs.readdirSync(path.join(data.output, 'supabase', 'migrations')).sort();
   assert.deepEqual(files, [
     '20261004132639_environmental_shadow_roles_state.sql',
+    '20261008192940_environmental_shadow_schema_state.sql',
     '20261020200407_environmental_live_standings_dashboard_state.sql',
+    '20261028172322_environmental_app18_canary_prematch_minimal.sql',
     data.appliedFile,
   ].sort());
   const inventory = JSON.parse(fs.readFileSync(result.inventoryPath, 'utf8'));
   assert.equal(inventory.production_history_migration_count, 1);
   assert.equal(inventory.replay_migration_count, 1);
-  assert.equal(inventory.environmental_preconditions.length, 2);
+  assert.equal(inventory.environmental_preconditions.length, 4);
   assert.equal(fs.existsSync(path.join(data.migrations, data.pendingFile)), true);
 });
 
@@ -98,10 +102,11 @@ test('full-active mode includes pending repository migrations and keeps their co
   t.after(() => fs.rmSync(data.output, { recursive: true, force: true }));
   const result = prepareHistoryOnlyProject({ repoRoot: data.root, outputDir: data.output, mode: 'full-active', expectedLedgerHash: data.expectedLedgerHash });
   assert.equal(result.expectedMigrationCount, 2);
-  assert.equal(result.environmentalPreconditionCount, 1);
+  assert.equal(result.environmentalPreconditionCount, 2);
   assert.equal(result.pendingIncludedCount, 1);
   assert.deepEqual(fs.readdirSync(path.join(data.output, 'supabase', 'migrations')).sort(), [
     '20261020200407_environmental_live_standings_dashboard_state.sql',
+    '20261028172322_environmental_app18_canary_prematch_minimal.sql',
     data.appliedFile,
     data.pendingFile,
   ].sort());
@@ -109,7 +114,7 @@ test('full-active mode includes pending repository migrations and keeps their co
   assert.equal(inventory.production_history_migration_count, 1);
   assert.equal(inventory.replay_migration_count, 2);
   assert.equal(inventory.local_pending_included, true);
-  assert.deepEqual(inventory.environmental_preconditions.map(item => item.version), ['20261020200407']);
+  assert.deepEqual(inventory.environmental_preconditions.map(item => item.version), ['20261020200407', '20261028172322']);
 });
 
 test('fails before copying when an active SQL hash does not match the manifest', t => {
@@ -141,5 +146,17 @@ test('fails before copying when an environmental precondition is changed', t => 
   const data = fixture(t);
   fs.appendFileSync(path.join(data.preconditionDir, 'tables.sql'), '-- changed\n');
   assert.throws(() => prepareHistoryOnlyProject({ repoRoot: data.root, outputDir: data.output, expectedLedgerHash: data.expectedLedgerHash }), /precondition SHA-256 mismatch/);
+  assert.equal(fs.existsSync(data.output), false);
+});
+
+test('includes active environmental preconditions in the static Vault provisioning guard', t => {
+  const data = fixture(t);
+  const sql = "select vault.create_secret('token', 'compare_v2_github_dispatch_token');\n";
+  fs.writeFileSync(path.join(data.preconditionDir, 'tables.sql'), sql);
+  const manifestPath = path.join(data.preconditionDir, 'manifest.json');
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  manifest.preconditions.find(item => item.filename === 'tables.sql').sha256 = hash(Buffer.from(sql));
+  fs.writeFileSync(manifestPath, JSON.stringify(manifest));
+  assert.throws(() => prepareHistoryOnlyProject({ repoRoot: data.root, outputDir: data.output, expectedLedgerHash: data.expectedLedgerHash }), /provisions compare_v2_github_dispatch_token/);
   assert.equal(fs.existsSync(data.output), false);
 });

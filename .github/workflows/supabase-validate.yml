@@ -127,7 +127,7 @@ jobs:
       - name: Reassert local Vault has no GitHub dispatch credential after replay
         run: supabase --workdir "$RUNNER_TEMP/supabase-history-only" db query --local --file "$RUNNER_TEMP/assert-local-vault-empty.sql"
       - name: Run database pgTAP regression tests against production history
-        run: supabase --workdir "$RUNNER_TEMP/supabase-history-only" test db --local supabase/tests/database
+        run: supabase --workdir "$RUNNER_TEMP/supabase-history-only" test db --local "$RUNNER_TEMP/supabase-history-only/supabase/tests/database"
       - name: Lint public database functions against production history
         run: supabase --workdir "$RUNNER_TEMP/supabase-history-only" db lint --local --schema public --fail-on error
       - name: Stop local Supabase containers

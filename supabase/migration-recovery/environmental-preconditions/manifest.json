@@ -5,18 +5,18 @@
   "permanent_migrations_modified": false,
   "preconditions": [
     {
-      "filename": "20261004_shadow_roles_snapshot.sql",
+      "filename": "20261004_shadow_roles_minimal_reconstruction.sql",
       "sha256": "af1af1526b15b05f752ccad747bb162f9a0a897cd20e5b4872225d4bdd529df8",
       "scope": "temporary-ci-replay-only",
       "apply_modes": ["history-only"],
       "temporary_migration_version": "20261004132639",
-      "temporary_migration_name": "environmental_shadow_roles_state",
+      "temporary_migration_name": "environmental_shadow_roles_minimal_reconstruction",
       "provenance": {
         "project_ref": "qxzlnjjzvljtdyewyjhb",
         "observed_at_utc": "2026-11-19",
         "source": "Read-only pg_roles and pg_auth_members inspection of production project 2025/2026.",
         "historical_creation_sql_recovered": false,
-        "classification": "Reconstruction of observed role state; not recovered original role-creation SQL.",
+        "classification": "Minimal reconstruction for replay; not a full membership snapshot and not recovered original role-creation SQL.",
         "observed_roles": [
           "winai_shadow_owner",
           "winai_shadow_reader",
@@ -25,6 +25,22 @@
         ],
         "observed_attributes": "As observed on 2026-11-19: NOLOGIN, NOSUPERUSER, NOCREATEDB, NOCREATEROLE, NOREPLICATION, NOBYPASSRLS, INHERIT; grant winai_shadow_owner to postgres. The observed INHERIT values do not establish the roles' attributes on 2026-10-04.",
         "dependency": "20261004132641_corners_brain_b_cb3_shadow_persistence_v2.sql requires these roles; LOCAL_ONLY_PENDING migration 20261004132640 is intentionally excluded from production history."
+      }
+    },
+    {
+      "filename": "20261008_shadow_schema_minimal_reconstruction.sql",
+      "sha256": "005ce29f618b0f8648eb6856abd288e572bded8ec7194e55259159644d7fd0a9",
+      "scope": "temporary-ci-replay-only",
+      "apply_modes": ["history-only"],
+      "temporary_migration_version": "20261008192940",
+      "temporary_migration_name": "environmental_shadow_schema_minimal_reconstruction",
+      "provenance": {
+        "project_ref": "qxzlnjjzvljtdyewyjhb",
+        "observed_at_utc": "2026-11-19",
+        "source": "Read-only check confirms the shadow schema exists in production; production logs confirm migration 20261008192941 created dependent objects in it.",
+        "historical_creation_sql_recovered": false,
+        "classification": "Minimal schema reconstruction for history-only replay; not recovered original DDL.",
+        "dependency": "20261008192941_b7d6_v2_prepare_private_event_inbox.sql requires schema shadow; LOCAL_ONLY_PENDING bootstrap 20261008192940 is excluded from production history."
       }
     },
     {
@@ -42,6 +58,27 @@
         "normalization": "CRLF normalized to LF and one terminal LF; verified exact normalized content against the log event.",
         "dependency": "Migration 20261020201101_winalyze_promote_live_and_standings_test_models.sql renames these two tables.",
         "scope_note": "Historical schema precondition only; does not implement or enable the excluded LIVE feature."
+      }
+    },
+    {
+      "filename": "20261028_app18_canary_prematch_minimal.sql",
+      "sha256": "4c2a1edadb44bc22018b94a89ce1ea5fc07cc9d01291554084fe39de7ec661ff",
+      "scope": "temporary-ci-replay-only",
+      "apply_modes": ["history-only", "full-active"],
+      "temporary_migration_version": "20261028172322",
+      "temporary_migration_name": "environmental_app18_canary_prematch_minimal",
+      "provenance": {
+        "project_ref": "qxzlnjjzvljtdyewyjhb",
+        "observed_backup_at_utc": "2026-10-28T17:23:23.585717Z",
+        "source": "Read-only app18.canary_baseline_backup record for fixture 19713532; reviewer independently recalculated the stored snapshot MD5 and confirmed it matches the recorded MD5.",
+        "source_snapshot_md5": "37efdc0822ae1cd72a066327fadae045",
+        "source_snapshot_state": {
+          "fixture_id": 19713532,
+          "kickoff_utc": "2026-10-28T17:30:00Z",
+          "status": "NS"
+        },
+        "scope_note": "Only the authenticated ID, kickoff, and prematch status are seeded. The source snapshot also contains 49 lineups and 49 player-stat rows; full backup reproduction is not claimed and the source MD5 is not an expected local checksum.",
+        "dependency": "20261028172323_app18_stage3_canary_parma_udinese_capture_only_20261028.sql guards on this fixture and creates a local logical backup."
       }
     }
   ]

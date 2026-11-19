@@ -181,11 +181,11 @@ select jsonb_build_object(
       'name', c.relname,
       'owner', pg_get_userbyid(c.relowner),
       'data_type', format_type(s.seqtypid, null),
-      'start_value', s.seqstart,
-      'increment', s.seqincrement,
-      'minimum', s.seqmin,
+      'start_value', s.seqstart::text,
+      'increment', s.seqincrement::text,
+      'minimum', s.seqmin::text,
       'maximum', s.seqmax::text,
-      'cache', s.seqcache,
+      'cache', s.seqcache::text,
       'cycle', s.seqcycle
     ) order by n.nspname, c.relname), '[]'::jsonb)
     from pg_class c

@@ -8,9 +8,9 @@ SELECT ok(
 );
 
 SELECT ok(
-  (SELECT rolcanlogin AND NOT rolinherit AND NOT rolsuper AND NOT rolbypassrls
+  (SELECT NOT rolcanlogin AND NOT rolinherit AND NOT rolsuper AND NOT rolbypassrls
    FROM pg_roles WHERE rolname = 'winai_shots_sot_paper_writer'),
-  'SHB-06 writer role has the observed login/inheritance and safe privilege state'
+  'SHB-06 replay role is NOLOGIN/NOINHERIT and has no superuser or BYPASSRLS privilege'
 );
 
 SELECT ok(

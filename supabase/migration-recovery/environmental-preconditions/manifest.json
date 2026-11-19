@@ -83,7 +83,7 @@
     },
     {
       "filename": "20261111_shb06_writer_role_minimal_reconstruction.sql",
-      "sha256": "eda57cd3dd7f849b2950a50b25f93f1731363b341e4af7a82d624a35eef98bbd",
+      "sha256": "00bfdfc852a185fa323717eb5da8af3a6a04e4b52dd8743227d3502bddd16d2a",
       "scope": "temporary-ci-replay-only",
       "apply_modes": ["history-only", "full-active"],
       "temporary_migration_version": "20261111080242",
@@ -95,7 +95,7 @@
         "historical_creation_sql_recovered": false,
         "classification": "Minimal role reconstruction for isolated CI replay; not recovered original SQL and not a complete historical role-membership snapshot.",
         "observed_attributes": "LOGIN, NOINHERIT, NOSUPERUSER, NOCREATEDB, NOCREATEROLE, NOREPLICATION, NOBYPASSRLS observed 2026-11-19; not established as identical on 2026-11-11.",
-        "replay_adjustment": "PASSWORD NULL includes no credential. Production membership (writer role granted to postgres with ADMIN OPTION) is omitted because neither the historical migration nor the replay requires it.",
+        "replay_adjustment": "NOLOGIN is a deliberate CI-only security restriction even though the role was LOGIN when ALTER ROLE was logged on 2026-11-05 and is LOGIN today. Production membership (writer role granted to postgres with ADMIN OPTION) is omitted because neither the historical migration nor the replay requires it.",
         "dependency": "APPLIED_SQL_MATCH migration 20261111080243_shb06_3z8_prudent_paper_private_writer.sql requires the role and grants it table policies/privileges but does not create it."
       }
     }

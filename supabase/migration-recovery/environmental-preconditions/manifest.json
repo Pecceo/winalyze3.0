@@ -5,6 +5,22 @@
   "permanent_migrations_modified": false,
   "preconditions": [
     {
+      "filename": "20260822_auth_signup_trigger_replay.sql",
+      "sha256": "ebcc98304c911671642f68ec29d2f35a6afd14cc0e6e0ddbc52d23348977750e",
+      "scope": "temporary-ci-replay-only",
+      "apply_modes": ["history-only", "full-active"],
+      "temporary_migration_version": "20260822165713",
+      "temporary_migration_name": "environmental_auth_signup_trigger_reconstruction",
+      "provenance": {
+        "project_ref": "qxzlnjjzvljtdyewyjhb",
+        "observed_at_utc": "2026-11-19",
+        "source": "Production trigger definition verified read-only and matched to supabase/migrations_legacy/local-pre-production-baseline/20251110_0001_create_profiles_table.sql.",
+        "historical_creation_sql_recovered": true,
+        "classification": "CI-only replay reconstruction. Version is ordered immediately after the 20260822165712 public-schema baseline for replay; it does not claim the trigger was created at this historical timestamp.",
+        "dependency": "The public-schema baseline contains public.handle_new_user() but omits the auth.users trigger; signup behavior tests require the production trigger to exist independently of the test body."
+      }
+    },
+    {
       "filename": "20261004_shadow_roles_minimal_reconstruction.sql",
       "sha256": "af1af1526b15b05f752ccad747bb162f9a0a897cd20e5b4872225d4bdd529df8",
       "scope": "temporary-ci-replay-only",

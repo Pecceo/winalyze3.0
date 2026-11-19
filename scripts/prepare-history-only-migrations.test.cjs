@@ -67,6 +67,7 @@ function fixture(t) {
   const recoveryDir = path.join(root, 'supabase', 'migration-recovery');
   fs.writeFileSync(path.join(recoveryDir, '20261009_production_history_reconciliation_manifest.json'), JSON.stringify({ current_ledger_observation: observation }));
   const fixtureItems = [
+    { filename: 'auth-signup-trigger.sql', version: '20260822165713', name: 'environmental_auth_signup_trigger_reconstruction', modes: ['history-only', 'full-active'], sql: 'create trigger on_auth_user_created\nafter insert on auth.users\nfor each row execute function public.handle_new_user();\n' },
     { filename: 'role.sql', version: '20261004132639', name: 'environmental_shadow_roles_state', modes: ['history-only'], sql: 'create role fixture_owner;\n' },
     { filename: 'shadow.sql', version: '20261008192940', name: 'environmental_shadow_schema_state', modes: ['history-only'], sql: 'create schema shadow authorization postgres;\n' },
     { filename: 'tables.sql', version: '20261020200407', name: 'environmental_live_standings_dashboard_state', modes: ['history-only', 'full-active'], sql: 'create table fixture_context(id integer);\n' },
@@ -103,12 +104,13 @@ test('prepares production history plus ordered test preconditions and preserves 
   const result = prepareFixture(data);
   assert.equal(result.mode, 'history-only');
   assert.equal(result.expectedMigrationCount, 1);
-  assert.equal(result.environmentalPreconditionCount, 5);
+  assert.equal(result.environmentalPreconditionCount, 6);
   assert.equal(result.pendingExcludedCount, 1);
   assert.equal(result.historyOnlyExcludedTestCount, 1);
   assert.deepEqual(fs.readdirSync(path.join(data.output, 'supabase', 'tests', 'database')).sort(), ['common.test.sql', 'replay-mode-manifest.json']);
   const files = fs.readdirSync(path.join(data.output, 'supabase', 'migrations')).sort();
   assert.deepEqual(files, [
+    '20260822165713_environmental_auth_signup_trigger_reconstruction.sql',
     '20261004132639_environmental_shadow_roles_state.sql',
     '20261008192940_environmental_shadow_schema_state.sql',
     '20261020200407_environmental_live_standings_dashboard_state.sql',
@@ -119,7 +121,7 @@ test('prepares production history plus ordered test preconditions and preserves 
   const inventory = JSON.parse(fs.readFileSync(result.inventoryPath, 'utf8'));
   assert.equal(inventory.production_history_migration_count, 1);
   assert.equal(inventory.replay_migration_count, 1);
-  assert.equal(inventory.environmental_preconditions.length, 5);
+  assert.equal(inventory.environmental_preconditions.length, 6);
   assert.deepEqual(inventory.test_profile.excluded_history_only_tests.map(item => item.filename), ['pending-only.test.sql']);
   assert.equal(fs.existsSync(path.join(data.migrations, data.pendingFile)), true);
 });
@@ -129,10 +131,11 @@ test('full-active mode includes pending repository migrations and keeps their co
   t.after(() => fs.rmSync(data.output, { recursive: true, force: true }));
   const result = prepareFixture(data, { mode: 'full-active' });
   assert.equal(result.expectedMigrationCount, 2);
-  assert.equal(result.environmentalPreconditionCount, 3);
+  assert.equal(result.environmentalPreconditionCount, 4);
   assert.equal(result.pendingIncludedCount, 1);
   assert.equal(result.historyOnlyExcludedTestCount, 0);
   assert.deepEqual(fs.readdirSync(path.join(data.output, 'supabase', 'migrations')).sort(), [
+    '20260822165713_environmental_auth_signup_trigger_reconstruction.sql',
     '20261020200407_environmental_live_standings_dashboard_state.sql',
     '20261028172322_environmental_app18_canary_prematch_minimal.sql',
     '20261111080242_environmental_shb06_writer_role_minimal_reconstruction.sql',
@@ -145,7 +148,7 @@ test('full-active mode includes pending repository migrations and keeps their co
   assert.equal(inventory.local_pending_included, true);
   assert.deepEqual(inventory.test_profile.excluded_history_only_tests, []);
   assert.equal(fs.existsSync(path.join(data.output, 'supabase', 'tests', 'database', 'pending-only.test.sql')), true);
-  assert.deepEqual(inventory.environmental_preconditions.map(item => item.version), ['20261020200407', '20261028172322', '20261111080242']);
+  assert.deepEqual(inventory.environmental_preconditions.map(item => item.version), ['20260822165713', '20261020200407', '20261028172322', '20261111080242']);
 });
 
 test('fails closed when a history-only test exclusion references a non-pending version', t => {

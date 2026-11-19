@@ -49,6 +49,7 @@ function fixture(t) {
     { filename: 'shadow.sql', version: '20261008192940', name: 'environmental_shadow_schema_state', modes: ['history-only'], sql: 'create schema shadow authorization postgres;\n' },
     { filename: 'tables.sql', version: '20261020200407', name: 'environmental_live_standings_dashboard_state', modes: ['history-only', 'full-active'], sql: 'create table fixture_context(id integer);\n' },
     { filename: 'canary.sql', version: '20261028172322', name: 'environmental_app18_canary_prematch_minimal', modes: ['history-only', 'full-active'], sql: 'insert into public.fixtures(id,date,status) values (1, now(), \'NS\');\n' },
+    { filename: 'writer-role.sql', version: '20261111080242', name: 'environmental_shb06_writer_role_minimal_reconstruction', modes: ['history-only', 'full-active'], sql: 'create role fixture_writer login noinherit password null nosuperuser nocreatedb nocreaterole noreplication nobypassrls;\n' },
   ];
   const preconditions = fixtureItems.map(item => {
     fs.writeFileSync(path.join(preconditionDir, item.filename), item.sql);
@@ -80,7 +81,7 @@ test('prepares production history plus ordered test preconditions and preserves 
   const result = prepareHistoryOnlyProject({ repoRoot: data.root, outputDir: data.output, expectedLedgerHash: data.expectedLedgerHash });
   assert.equal(result.mode, 'history-only');
   assert.equal(result.expectedMigrationCount, 1);
-  assert.equal(result.environmentalPreconditionCount, 4);
+  assert.equal(result.environmentalPreconditionCount, 5);
   assert.equal(result.pendingExcludedCount, 1);
   const files = fs.readdirSync(path.join(data.output, 'supabase', 'migrations')).sort();
   assert.deepEqual(files, [
@@ -88,12 +89,13 @@ test('prepares production history plus ordered test preconditions and preserves 
     '20261008192940_environmental_shadow_schema_state.sql',
     '20261020200407_environmental_live_standings_dashboard_state.sql',
     '20261028172322_environmental_app18_canary_prematch_minimal.sql',
+    '20261111080242_environmental_shb06_writer_role_minimal_reconstruction.sql',
     data.appliedFile,
   ].sort());
   const inventory = JSON.parse(fs.readFileSync(result.inventoryPath, 'utf8'));
   assert.equal(inventory.production_history_migration_count, 1);
   assert.equal(inventory.replay_migration_count, 1);
-  assert.equal(inventory.environmental_preconditions.length, 4);
+  assert.equal(inventory.environmental_preconditions.length, 5);
   assert.equal(fs.existsSync(path.join(data.migrations, data.pendingFile)), true);
 });
 
@@ -102,11 +104,12 @@ test('full-active mode includes pending repository migrations and keeps their co
   t.after(() => fs.rmSync(data.output, { recursive: true, force: true }));
   const result = prepareHistoryOnlyProject({ repoRoot: data.root, outputDir: data.output, mode: 'full-active', expectedLedgerHash: data.expectedLedgerHash });
   assert.equal(result.expectedMigrationCount, 2);
-  assert.equal(result.environmentalPreconditionCount, 2);
+  assert.equal(result.environmentalPreconditionCount, 3);
   assert.equal(result.pendingIncludedCount, 1);
   assert.deepEqual(fs.readdirSync(path.join(data.output, 'supabase', 'migrations')).sort(), [
     '20261020200407_environmental_live_standings_dashboard_state.sql',
     '20261028172322_environmental_app18_canary_prematch_minimal.sql',
+    '20261111080242_environmental_shb06_writer_role_minimal_reconstruction.sql',
     data.appliedFile,
     data.pendingFile,
   ].sort());
@@ -114,7 +117,7 @@ test('full-active mode includes pending repository migrations and keeps their co
   assert.equal(inventory.production_history_migration_count, 1);
   assert.equal(inventory.replay_migration_count, 2);
   assert.equal(inventory.local_pending_included, true);
-  assert.deepEqual(inventory.environmental_preconditions.map(item => item.version), ['20261020200407', '20261028172322']);
+  assert.deepEqual(inventory.environmental_preconditions.map(item => item.version), ['20261020200407', '20261028172322', '20261111080242']);
 });
 
 test('fails before copying when an active SQL hash does not match the manifest', t => {

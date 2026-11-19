@@ -1,6 +1,6 @@
 begin;
 
-select plan(8);
+select plan(9);
 
 create temporary table mutable_rpc_targets(signature text primary key) on commit drop;
 
@@ -24,7 +24,6 @@ values
   ('public.refresh_prediction_calibration_buckets()'),
   ('public.refresh_referee_statistics_key(integer,integer,integer)'),
   ('public.refresh_referee_team_statistics_key(integer,integer,integer,integer)'),
-  ('public.refresh_standings_for_context(integer,integer,integer)'),
   ('public.settle_prediction_emissions_for_fixture(bigint)'),
   ('public.snapshot_production_emissions_for_run(bigint)'),
   ('public.start_shadow_run(integer,text,text,integer,timestamp with time zone)'),
@@ -44,13 +43,13 @@ values
 
 select is(
   (select count(*)::integer from mutable_rpc_targets),
-  35,
+  34,
   'the hardened mutable routine inventory remains explicit and complete'
 );
 
 select is(
   (select count(*)::integer from mutable_rpc_targets where to_regprocedure(signature) is not null),
-  35,
+  34,
   'all targeted full signatures exist'
 );
 
@@ -71,7 +70,7 @@ select is(
     from mutable_rpc_targets
     where has_function_privilege('service_role', signature::regprocedure, 'EXECUTE')
   ),
-  35,
+  34,
   'service_role retains EXECUTE on every internal mutable routine'
 );
 
@@ -81,7 +80,7 @@ select is(
     from mutable_rpc_targets
     where has_function_privilege('postgres', signature::regprocedure, 'EXECUTE')
   ),
-  35,
+  34,
   'the database owner retains EXECUTE on every internal mutable routine'
 );
 
@@ -92,7 +91,7 @@ select is(
     join pg_proc p on p.oid = target.signature::regprocedure
     where not p.prosecdef
   ),
-  35,
+  34,
   'the hardened routines remain SECURITY INVOKER'
 );
 
@@ -115,6 +114,11 @@ select is(
 select lives_ok(
   $$ select public.settle_prediction_emissions_for_fixture(-2147483648) $$,
   'owner execution and the repaired settlement contract remain available'
+);
+
+select ok(
+  to_regprocedure('public.refresh_standings_for_context(integer,integer,integer)') is null,
+  'Legacy standings refresh function remains removed'
 );
 
 select * from finish();

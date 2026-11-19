@@ -13,6 +13,14 @@ const APPLIED_STATUSES = new Set([
 const PENDING_STATUS = 'LOCAL_ONLY_PENDING';
 const TOKEN_NAME = 'compare_v2_github_dispatch_token';
 const EXPECTED_LEDGER_HASH = '6f39ddc9677fe42d118c6237966163bbfc038c154337f4eb993466f0f2ca9a32';
+const EXPECTED_HISTORY_ONLY_EXCLUSIONS = [
+  { filename: 'compare_v2_phase_1_5_sports_time_research_dataset.test.sql', requires_pending_versions: ['20260905175150'] },
+  { filename: 'compare_v2_phase_3_statistics_research_dataset.test.sql', requires_pending_versions: ['20260908071836'] },
+  { filename: 'compare_v2_phase_4_discipline_possession_research_dataset.test.sql', requires_pending_versions: ['20260908090742', '20260908091822'] },
+  { filename: 'compare_v2_phase_5_defensive_statistics_research_dataset.test.sql', requires_pending_versions: ['20260908101545'] },
+  { filename: 'compare_v2_phase_6_1_goal_first_half_research_dataset.test.sql', requires_pending_versions: ['20260908204511'] },
+  { filename: 'home_search_index_alignment.test.sql', requires_pending_versions: ['20261011193613'] },
+];
 
 function sha256(contents) {
   return crypto.createHash('sha256').update(contents).digest('hex');
@@ -32,7 +40,7 @@ function assertNoCredentialProvisioning(sqlFiles) {
   }
 }
 
-function prepareHistoryOnlyProject({ repoRoot, outputDir, mode = 'history-only', expectedLedgerHash = EXPECTED_LEDGER_HASH }) {
+function prepareHistoryOnlyProject({ repoRoot, outputDir, mode = 'history-only', expectedLedgerHash = EXPECTED_LEDGER_HASH, expectedHistoryOnlyExclusions = EXPECTED_HISTORY_ONLY_EXCLUSIONS }) {
   if (!['history-only', 'full-active'].includes(mode)) throw new Error(`Unknown replay mode: ${mode}`);
   const root = path.resolve(repoRoot);
   const output = path.resolve(outputDir);
@@ -144,11 +152,62 @@ function prepareHistoryOnlyProject({ repoRoot, outputDir, mode = 'history-only',
   sqlFiles.push(...activePreconditions.map(item => item.source));
   assertNoCredentialProvisioning(sqlFiles);
 
+  const testsSource = path.join(supabaseRoot, 'tests');
+  const testModeManifestPath = path.join(testsSource, 'database', 'replay-mode-manifest.json');
+  if (!fs.existsSync(testModeManifestPath)) throw new Error('Database replay-mode manifest is required.');
+  const testModeManifest = readJson(testModeManifestPath);
+  if (testModeManifest.schema_version !== 1 || !Array.isArray(testModeManifest.history_only_exclusions)) {
+    throw new Error('Database replay-mode manifest is invalid.');
+  }
+  const seenTestPaths = new Set();
+  for (const item of testModeManifest.history_only_exclusions) {
+    if (typeof item.filename !== 'string' || path.basename(item.filename) !== item.filename || !item.filename.endsWith('.test.sql') ||
+        typeof item.reason !== 'string' || item.reason.trim() === '' ||
+        !Array.isArray(item.requires_pending_versions) || item.requires_pending_versions.length === 0 ||
+        new Set(item.requires_pending_versions).size !== item.requires_pending_versions.length) {
+      throw new Error('Database replay-mode manifest contains an invalid test exclusion.');
+    }
+    if (seenTestPaths.has(item.filename)) throw new Error(`Duplicate test profile entry: ${item.filename}`);
+    seenTestPaths.add(item.filename);
+    const testSource = path.join(testsSource, 'database', item.filename);
+    if (!fs.existsSync(testSource)) throw new Error(`Database replay-mode test does not exist: ${item.filename}`);
+    for (const version of item.requires_pending_versions) {
+      if (!expectedPending.includes(version)) {
+        throw new Error(`Database replay-mode test ${item.filename} requires a version not classified LOCAL_ONLY_PENDING: ${version}`);
+      }
+    }
+  }
+  const normalizedExclusions = testModeManifest.history_only_exclusions
+    .map(item => ({ filename: item.filename, requires_pending_versions: [...item.requires_pending_versions].sort() }))
+    .sort((a, b) => a.filename.localeCompare(b.filename));
+  const normalizedExpectedExclusions = expectedHistoryOnlyExclusions
+    .map(item => ({ filename: item.filename, requires_pending_versions: [...item.requires_pending_versions].sort() }))
+    .sort((a, b) => a.filename.localeCompare(b.filename));
+  if (JSON.stringify(normalizedExclusions) !== JSON.stringify(normalizedExpectedExclusions)) {
+    throw new Error('Database replay-mode exclusions differ from the frozen approved test allowlist.');
+  }
+
   fs.mkdirSync(path.join(outputSupabase, 'migrations'), { recursive: true });
   fs.copyFileSync(path.join(supabaseRoot, 'config.toml'), path.join(outputSupabase, 'config.toml'));
   if (fs.existsSync(rolesFile)) fs.copyFileSync(rolesFile, path.join(outputSupabase, 'roles.sql'));
-  const testsSource = path.join(supabaseRoot, 'tests');
-  if (fs.existsSync(testsSource)) fs.cpSync(testsSource, path.join(outputSupabase, 'tests'), { recursive: true, errorOnExist: true });
+  const testsOutput = path.join(outputSupabase, 'tests');
+  let historyOnlyExcludedTests = [];
+  if (fs.existsSync(testsSource)) {
+    fs.cpSync(testsSource, testsOutput, { recursive: true, errorOnExist: true });
+    for (const item of testModeManifest.history_only_exclusions) {
+      const testOutput = path.join(testsOutput, 'database', item.filename);
+      if (mode === 'history-only') {
+        fs.rmSync(testOutput);
+        historyOnlyExcludedTests.push({
+          filename: item.filename,
+          requires_pending_versions: [...item.requires_pending_versions].sort(),
+          reason: item.reason,
+        });
+      }
+    }
+  } else {
+    throw new Error('Database tests are required for migration replay validation.');
+  }
   for (const filename of selected) {
     fs.copyFileSync(path.join(migrationDir, filename), path.join(outputSupabase, 'migrations', filename), fs.constants.COPYFILE_EXCL);
   }
@@ -176,6 +235,11 @@ function prepareHistoryOnlyProject({ repoRoot, outputDir, mode = 'history-only',
       provenance: item.provenance,
       scope: item.scope,
     })),
+    test_profile: {
+      mode,
+      excluded_history_only_test_count: historyOnlyExcludedTests.length,
+      excluded_history_only_tests: historyOnlyExcludedTests,
+    },
     migrations: selected.map(filename => ({ version: filename.slice(0, 14), filename, sha256: byFilename.get(filename).sha256 })),
   };
   const inventoryPath = path.join(output, 'production-history-inventory.json');
@@ -187,6 +251,7 @@ function prepareHistoryOnlyProject({ repoRoot, outputDir, mode = 'history-only',
     mode,
     expectedMigrationCount: selected.length,
     environmentalPreconditionCount: activePreconditions.length,
+    historyOnlyExcludedTestCount: historyOnlyExcludedTests.length,
     pendingExcludedCount: mode === 'history-only' ? pending.length : 0,
     pendingIncludedCount: mode === 'full-active' ? pending.length : 0,
     latestProductionVersion: observation.latest_version,

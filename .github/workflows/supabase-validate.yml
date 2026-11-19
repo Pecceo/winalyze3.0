@@ -10,6 +10,7 @@ on:
       - 'supabase/tests/**'
       - 'supabase/migration-recovery/**'
       - 'scripts/prepare-history-only-migrations*'
+      - 'scripts/assert-no-pending-production-migrations*'
       - 'package.json'
       - 'package-lock.json'
       - '.github/workflows/supabase-*.yml'
@@ -22,6 +23,7 @@ on:
       - 'supabase/tests/**'
       - 'supabase/migration-recovery/**'
       - 'scripts/prepare-history-only-migrations*'
+      - 'scripts/assert-no-pending-production-migrations*'
       - 'package.json'
       - 'package-lock.json'
       - '.github/workflows/supabase-*.yml'
@@ -45,7 +47,7 @@ jobs:
         with:
           version: 2.116.0
       - name: Test temporary replay preparation
-        run: node --test scripts/prepare-history-only-migrations.test.cjs
+        run: node --test scripts/prepare-history-only-migrations.test.cjs scripts/assert-no-pending-production-migrations.test.cjs
       - name: Prepare all active migrations in an isolated temporary project
         id: prepare-full
         run: node scripts/prepare-history-only-migrations.cjs --mode full-active --output "$RUNNER_TEMP/supabase-full-active"
@@ -73,6 +75,57 @@ jobs:
         run: supabase --workdir "$RUNNER_TEMP/supabase-full-active" db reset --local --no-seed
       - name: Reassert local Vault has no GitHub dispatch credential after replay
         run: supabase --workdir "$RUNNER_TEMP/supabase-full-active" db query --local --file "$RUNNER_TEMP/assert-local-vault-empty.sql"
+      - name: Capture full-active schema catalog for H6 comparison
+        run: supabase --agent yes --workdir "$RUNNER_TEMP/supabase-full-active" db query --local --output-format json --file "$GITHUB_WORKSPACE/supabase/migration-recovery/schema_catalog_inventory.sql" > "$RUNNER_TEMP/supabase-full-active/schema-catalog-cli-response.json"
+      - name: Validate full-active schema catalog artifact JSON
+        run: |
+          jq -e '
+            . as $response |
+            if (($response | type) != "object") or (($response.rows | type) != "array") or (($response.rows | length) != 1)
+              or (($response.rows[0] | type) != "object") or (($response.rows[0] | has("schema_catalog_inventory")) | not) then false
+            else
+              $response.rows[0].schema_catalog_inventory as $inventory |
+              if (($inventory | type) != "object") or (($inventory.environment | type) != "object") or (($inventory.catalog | type) != "object") then false
+              else
+                $inventory.catalog as $catalog |
+                ((["database","server_version","server_version_num","database_search_path"] - ($inventory.environment | keys)) | length == 0)
+                and all(["database","server_version","server_version_num","database_search_path"][]; . as $key | ($inventory.environment[$key] | type) == "string" and ($inventory.environment[$key] | length) > 0)
+                and ((["schemas","relations","columns","collations","types","constraints","indexes","sequences","partitioning","functions","triggers","policies","roles","memberships","default_acl","extensions"] - ($catalog | keys)) | length == 0)
+                and all(["schemas","relations","columns","collations","types","constraints","indexes","sequences","partitioning","functions","triggers","policies","roles","memberships","default_acl","extensions"][]; . as $key | ($catalog[$key] | type) == "array")
+                and all(["schemas","relations","columns","types","functions","roles","extensions"][]; . as $key | ($catalog[$key] | length) > 0)
+              end
+            end
+          ' "$RUNNER_TEMP/supabase-full-active/schema-catalog-cli-response.json" > /dev/null
+          jq -c '.rows[0].schema_catalog_inventory' "$RUNNER_TEMP/supabase-full-active/schema-catalog-cli-response.json" > "$RUNNER_TEMP/supabase-full-active/schema-catalog-inventory.json"
+          jq -cS '.environment' "$RUNNER_TEMP/supabase-full-active/schema-catalog-inventory.json" > "$RUNNER_TEMP/supabase-full-active/schema-catalog-environment.json"
+      - name: Canonicalize and fingerprint full-active schema catalog
+        run: |
+          jq -cS '.catalog' "$RUNNER_TEMP/supabase-full-active/schema-catalog-inventory.json" > "$RUNNER_TEMP/supabase-full-active/schema-catalog-canonical.json"
+          sha256sum "$RUNNER_TEMP/supabase-full-active/schema-catalog-canonical.json" > "$RUNNER_TEMP/supabase-full-active/schema-catalog-canonical.sha256"
+          sha256sum "$GITHUB_WORKSPACE/supabase/migration-recovery/schema_catalog_inventory.sql" > "$RUNNER_TEMP/supabase-full-active/schema-catalog-query.sha256"
+          jq -n \
+            --arg commit "$GITHUB_SHA" \
+            --arg run_id "$GITHUB_RUN_ID" \
+            --arg captured_at_utc "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --arg catalog_sha256 "$(cut -d' ' -f1 "$RUNNER_TEMP/supabase-full-active/schema-catalog-canonical.sha256")" \
+            --arg query_sha256 "$(cut -d' ' -f1 "$RUNNER_TEMP/supabase-full-active/schema-catalog-query.sha256")" \
+            --slurpfile replay "$RUNNER_TEMP/supabase-full-active/production-history-inventory.json" \
+            '{mode:"full-active",commit_sha:$commit,workflow_run_id:$run_id,captured_at_utc:$captured_at_utc,project_ref:$replay[0].project_ref,ledger_observed_at_utc:$replay[0].observed_at_utc,production_history_migration_count:$replay[0].production_history_migration_count,ledger_fingerprint_sha256:$replay[0].version_list_sha256,local_pending_count:$replay[0].local_pending_count,local_pending_included:$replay[0].local_pending_included,environmental_preconditions:$replay[0].environmental_preconditions,catalog_sha256:$catalog_sha256,query_sha256:$query_sha256}' \
+            > "$RUNNER_TEMP/supabase-full-active/schema-catalog-provenance.json"
+      - name: Verify full-active schema artifacts are complete
+        run: |
+          for file in \
+            "$RUNNER_TEMP/supabase-full-active/production-history-inventory.json" \
+            "$RUNNER_TEMP/supabase-full-active/schema-catalog-cli-response.json" \
+            "$RUNNER_TEMP/supabase-full-active/schema-catalog-inventory.json" \
+            "$RUNNER_TEMP/supabase-full-active/schema-catalog-environment.json" \
+            "$RUNNER_TEMP/supabase-full-active/schema-catalog-canonical.json" \
+            "$RUNNER_TEMP/supabase-full-active/schema-catalog-canonical.sha256" \
+            "$RUNNER_TEMP/supabase-full-active/schema-catalog-query.sha256" \
+            "$RUNNER_TEMP/supabase-full-active/schema-catalog-provenance.json" \
+            "$GITHUB_WORKSPACE/supabase/migration-recovery/schema_catalog_inventory.sql"; do
+            test -s "$file" || { echo "Missing or empty required schema artifact: $file" >&2; exit 1; }
+          done
       - name: Run database pgTAP regression tests
         run: supabase --workdir "$RUNNER_TEMP/supabase-full-active" test db --local "$RUNNER_TEMP/supabase-full-active/supabase/tests/database"
       - name: Lint public database functions
@@ -85,7 +138,16 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: full-active-migration-inventory
-          path: ${{ runner.temp }}/supabase-full-active/production-history-inventory.json
+          path: |
+            ${{ runner.temp }}/supabase-full-active/production-history-inventory.json
+            ${{ runner.temp }}/supabase-full-active/schema-catalog-cli-response.json
+            ${{ runner.temp }}/supabase-full-active/schema-catalog-inventory.json
+            ${{ runner.temp }}/supabase-full-active/schema-catalog-environment.json
+            ${{ runner.temp }}/supabase-full-active/schema-catalog-canonical.json
+            ${{ runner.temp }}/supabase-full-active/schema-catalog-canonical.sha256
+            ${{ runner.temp }}/supabase-full-active/schema-catalog-query.sha256
+            ${{ runner.temp }}/supabase-full-active/schema-catalog-provenance.json
+            supabase/migration-recovery/schema_catalog_inventory.sql
           if-no-files-found: error
 
   validate-production-history:
@@ -98,7 +160,7 @@ jobs:
         with:
           version: 2.116.0
       - name: Test history-only migration selection
-        run: node --test scripts/prepare-history-only-migrations.test.cjs
+        run: node --test scripts/prepare-history-only-migrations.test.cjs scripts/assert-no-pending-production-migrations.test.cjs
       - name: Prepare exact production-history migration set
         id: prepare-history
         run: node scripts/prepare-history-only-migrations.cjs --mode history-only --output "$RUNNER_TEMP/supabase-history-only"
@@ -126,6 +188,57 @@ jobs:
         run: supabase --workdir "$RUNNER_TEMP/supabase-history-only" db reset --local --no-seed
       - name: Reassert local Vault has no GitHub dispatch credential after replay
         run: supabase --workdir "$RUNNER_TEMP/supabase-history-only" db query --local --file "$RUNNER_TEMP/assert-local-vault-empty.sql"
+      - name: Capture history-only schema catalog for H6 comparison
+        run: supabase --agent yes --workdir "$RUNNER_TEMP/supabase-history-only" db query --local --output-format json --file "$GITHUB_WORKSPACE/supabase/migration-recovery/schema_catalog_inventory.sql" > "$RUNNER_TEMP/supabase-history-only/schema-catalog-cli-response.json"
+      - name: Validate history-only schema catalog artifact JSON
+        run: |
+          jq -e '
+            . as $response |
+            if (($response | type) != "object") or (($response.rows | type) != "array") or (($response.rows | length) != 1)
+              or (($response.rows[0] | type) != "object") or (($response.rows[0] | has("schema_catalog_inventory")) | not) then false
+            else
+              $response.rows[0].schema_catalog_inventory as $inventory |
+              if (($inventory | type) != "object") or (($inventory.environment | type) != "object") or (($inventory.catalog | type) != "object") then false
+              else
+                $inventory.catalog as $catalog |
+                ((["database","server_version","server_version_num","database_search_path"] - ($inventory.environment | keys)) | length == 0)
+                and all(["database","server_version","server_version_num","database_search_path"][]; . as $key | ($inventory.environment[$key] | type) == "string" and ($inventory.environment[$key] | length) > 0)
+                and ((["schemas","relations","columns","collations","types","constraints","indexes","sequences","partitioning","functions","triggers","policies","roles","memberships","default_acl","extensions"] - ($catalog | keys)) | length == 0)
+                and all(["schemas","relations","columns","collations","types","constraints","indexes","sequences","partitioning","functions","triggers","policies","roles","memberships","default_acl","extensions"][]; . as $key | ($catalog[$key] | type) == "array")
+                and all(["schemas","relations","columns","types","functions","roles","extensions"][]; . as $key | ($catalog[$key] | length) > 0)
+              end
+            end
+          ' "$RUNNER_TEMP/supabase-history-only/schema-catalog-cli-response.json" > /dev/null
+          jq -c '.rows[0].schema_catalog_inventory' "$RUNNER_TEMP/supabase-history-only/schema-catalog-cli-response.json" > "$RUNNER_TEMP/supabase-history-only/schema-catalog-inventory.json"
+          jq -cS '.environment' "$RUNNER_TEMP/supabase-history-only/schema-catalog-inventory.json" > "$RUNNER_TEMP/supabase-history-only/schema-catalog-environment.json"
+      - name: Canonicalize and fingerprint history-only schema catalog
+        run: |
+          jq -cS '.catalog' "$RUNNER_TEMP/supabase-history-only/schema-catalog-inventory.json" > "$RUNNER_TEMP/supabase-history-only/schema-catalog-canonical.json"
+          sha256sum "$RUNNER_TEMP/supabase-history-only/schema-catalog-canonical.json" > "$RUNNER_TEMP/supabase-history-only/schema-catalog-canonical.sha256"
+          sha256sum "$GITHUB_WORKSPACE/supabase/migration-recovery/schema_catalog_inventory.sql" > "$RUNNER_TEMP/supabase-history-only/schema-catalog-query.sha256"
+          jq -n \
+            --arg commit "$GITHUB_SHA" \
+            --arg run_id "$GITHUB_RUN_ID" \
+            --arg captured_at_utc "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --arg catalog_sha256 "$(cut -d' ' -f1 "$RUNNER_TEMP/supabase-history-only/schema-catalog-canonical.sha256")" \
+            --arg query_sha256 "$(cut -d' ' -f1 "$RUNNER_TEMP/supabase-history-only/schema-catalog-query.sha256")" \
+            --slurpfile replay "$RUNNER_TEMP/supabase-history-only/production-history-inventory.json" \
+            '{mode:"history-only",commit_sha:$commit,workflow_run_id:$run_id,captured_at_utc:$captured_at_utc,project_ref:$replay[0].project_ref,ledger_observed_at_utc:$replay[0].observed_at_utc,production_history_migration_count:$replay[0].production_history_migration_count,ledger_fingerprint_sha256:$replay[0].version_list_sha256,local_pending_count:$replay[0].local_pending_count,local_pending_included:$replay[0].local_pending_included,excluded_history_only_tests:$replay[0].test_profile.excluded_history_only_tests,environmental_preconditions:$replay[0].environmental_preconditions,catalog_sha256:$catalog_sha256,query_sha256:$query_sha256}' \
+            > "$RUNNER_TEMP/supabase-history-only/schema-catalog-provenance.json"
+      - name: Verify history-only schema artifacts are complete
+        run: |
+          for file in \
+            "$RUNNER_TEMP/supabase-history-only/production-history-inventory.json" \
+            "$RUNNER_TEMP/supabase-history-only/schema-catalog-cli-response.json" \
+            "$RUNNER_TEMP/supabase-history-only/schema-catalog-inventory.json" \
+            "$RUNNER_TEMP/supabase-history-only/schema-catalog-environment.json" \
+            "$RUNNER_TEMP/supabase-history-only/schema-catalog-canonical.json" \
+            "$RUNNER_TEMP/supabase-history-only/schema-catalog-canonical.sha256" \
+            "$RUNNER_TEMP/supabase-history-only/schema-catalog-query.sha256" \
+            "$RUNNER_TEMP/supabase-history-only/schema-catalog-provenance.json" \
+            "$GITHUB_WORKSPACE/supabase/migration-recovery/schema_catalog_inventory.sql"; do
+            test -s "$file" || { echo "Missing or empty required schema artifact: $file" >&2; exit 1; }
+          done
       - name: Run database pgTAP regression tests against production history
         run: supabase --workdir "$RUNNER_TEMP/supabase-history-only" test db --local "$RUNNER_TEMP/supabase-history-only/supabase/tests/database"
       - name: Lint public database functions against production history
@@ -138,5 +251,14 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: production-history-migration-inventory
-          path: ${{ runner.temp }}/supabase-history-only/production-history-inventory.json
+          path: |
+            ${{ runner.temp }}/supabase-history-only/production-history-inventory.json
+            ${{ runner.temp }}/supabase-history-only/schema-catalog-cli-response.json
+            ${{ runner.temp }}/supabase-history-only/schema-catalog-inventory.json
+            ${{ runner.temp }}/supabase-history-only/schema-catalog-environment.json
+            ${{ runner.temp }}/supabase-history-only/schema-catalog-canonical.json
+            ${{ runner.temp }}/supabase-history-only/schema-catalog-canonical.sha256
+            ${{ runner.temp }}/supabase-history-only/schema-catalog-query.sha256
+            ${{ runner.temp }}/supabase-history-only/schema-catalog-provenance.json
+            supabase/migration-recovery/schema_catalog_inventory.sql
           if-no-files-found: error

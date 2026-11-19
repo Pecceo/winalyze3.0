@@ -133,7 +133,7 @@ function prepareHistoryOnlyProject({ repoRoot, outputDir, mode = 'history-only',
     if (sha256(contents) !== item.sha256) throw new Error(`Environmental precondition SHA-256 mismatch: ${item.filename}`);
     return { ...item, source, contents };
   }).sort((a, b) => a.temporary_migration_version.localeCompare(b.temporary_migration_version));
-  const expectedFixtureVersions = ['20260822165713', '20261004132639', '20261008192940', '20261020200407', '20261028172322', '20261111080242'];
+  const expectedFixtureVersions = ['20260822165714', '20261004132639', '20261008192940', '20261020200407', '20261028172322', '20261111080242'];
   if (JSON.stringify(validatedPreconditions.map(item => item.temporary_migration_version)) !== JSON.stringify(expectedFixtureVersions)) {
     throw new Error('Environmental precondition versions do not preserve their required historical ordering.');
   }

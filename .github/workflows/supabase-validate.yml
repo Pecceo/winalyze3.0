@@ -51,3 +51,56 @@ jobs:
       - name: Stop local Supabase containers
         if: always()
         run: supabase stop --no-backup
+
+  validate-production-history:
+    name: Replay production migration history only
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: supabase/setup-cli@46f7f98c7f948ad727d22c1e67fab04c223a0520 # v3.0.0
+        with:
+          version: 2.116.0
+      - name: Test history-only migration selection
+        run: node --test scripts/prepare-history-only-migrations.test.cjs
+      - name: Prepare exact production-history migration set
+        id: prepare-history
+        run: node scripts/prepare-history-only-migrations.cjs --output "$RUNNER_TEMP/supabase-history-only"
+      - name: Prepare local Vault assertion
+        run: |
+          cat > "$RUNNER_TEMP/assert-local-vault-empty.sql" <<'SQL'
+          do $guard$
+          begin
+            if exists (
+              select 1
+              from vault.decrypted_secrets
+              where name = 'compare_v2_github_dispatch_token'
+                and decrypted_secret <> ''
+            ) then
+              raise exception 'unexpected GitHub dispatch credential in local Vault';
+            end if;
+          end
+          $guard$;
+          SQL
+      - name: Start local Postgres with production history only
+        run: supabase --workdir "$RUNNER_TEMP/supabase-history-only" db start
+      - name: Assert the local Vault has no GitHub dispatch credential
+        run: supabase --workdir "$RUNNER_TEMP/supabase-history-only" db query --local --file "$RUNNER_TEMP/assert-local-vault-empty.sql"
+      - name: Replay exact production history from a clean database
+        run: supabase --workdir "$RUNNER_TEMP/supabase-history-only" db reset --local --no-seed
+      - name: Reassert local Vault has no GitHub dispatch credential after replay
+        run: supabase --workdir "$RUNNER_TEMP/supabase-history-only" db query --local --file "$RUNNER_TEMP/assert-local-vault-empty.sql"
+      - name: Run database pgTAP regression tests against production history
+        run: supabase --workdir "$RUNNER_TEMP/supabase-history-only" test db --local supabase/tests/database
+      - name: Lint public database functions against production history
+        run: supabase --workdir "$RUNNER_TEMP/supabase-history-only" db lint --local --schema public --fail-on error
+      - name: Stop local Supabase containers
+        if: always()
+        run: supabase --workdir "$RUNNER_TEMP/supabase-history-only" stop --no-backup
+      - name: Upload exact production-history inventory
+        if: always() && steps.prepare-history.outcome == 'success'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: production-history-migration-inventory
+          path: ${{ runner.temp }}/supabase-history-only/production-history-inventory.json
+          if-no-files-found: error

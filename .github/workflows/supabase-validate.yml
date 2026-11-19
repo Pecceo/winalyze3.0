@@ -93,6 +93,7 @@ jobs:
                 and ((["schemas","relations","columns","collations","types","constraints","indexes","sequences","partitioning","functions","triggers","policies","roles","memberships","default_acl","extensions"] - ($catalog | keys)) | length == 0)
                 and all(["schemas","relations","columns","collations","types","constraints","indexes","sequences","partitioning","functions","triggers","policies","roles","memberships","default_acl","extensions"][]; . as $key | ($catalog[$key] | type) == "array")
                 and all(["schemas","relations","columns","types","functions","roles","extensions"][]; . as $key | ($catalog[$key] | length) > 0)
+                and all($catalog.sequences[]; (.maximum | type) == "string")
               end
             end
           ' "$RUNNER_TEMP/supabase-full-active/schema-catalog-cli-response.json" > /dev/null
@@ -206,6 +207,7 @@ jobs:
                 and ((["schemas","relations","columns","collations","types","constraints","indexes","sequences","partitioning","functions","triggers","policies","roles","memberships","default_acl","extensions"] - ($catalog | keys)) | length == 0)
                 and all(["schemas","relations","columns","collations","types","constraints","indexes","sequences","partitioning","functions","triggers","policies","roles","memberships","default_acl","extensions"][]; . as $key | ($catalog[$key] | type) == "array")
                 and all(["schemas","relations","columns","types","functions","roles","extensions"][]; . as $key | ($catalog[$key] | length) > 0)
+                and all($catalog.sequences[]; (.maximum | type) == "string")
               end
             end
           ' "$RUNNER_TEMP/supabase-history-only/schema-catalog-cli-response.json" > /dev/null

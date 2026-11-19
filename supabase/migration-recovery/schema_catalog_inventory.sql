@@ -184,7 +184,7 @@ select jsonb_build_object(
       'start_value', s.seqstart,
       'increment', s.seqincrement,
       'minimum', s.seqmin,
-      'maximum', s.seqmax,
+      'maximum', s.seqmax::text,
       'cache', s.seqcache,
       'cycle', s.seqcycle
     ) order by n.nspname, c.relname), '[]'::jsonb)

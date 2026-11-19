@@ -13,19 +13,22 @@ function hash(contents) {
 }
 
 function fixture(t) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'history-only-fixture-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'history-replay-fixture-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const migrations = path.join(root, 'supabase', 'migrations');
+  const preconditionDir = path.join(root, 'supabase', 'migration-recovery', 'environmental-preconditions');
   fs.mkdirSync(migrations, { recursive: true });
+  fs.mkdirSync(preconditionDir, { recursive: true });
   fs.writeFileSync(path.join(root, 'supabase', 'config.toml'), 'project_id = "fixture"\n');
   fs.writeFileSync(path.join(root, 'supabase', 'roles.sql'), '-- no secret provisioning\n');
-  fs.writeFileSync(path.join(migrations, '20261101000000_applied.sql'), 'select 1;\n');
-  fs.writeFileSync(path.join(migrations, '20261102000000_pending.sql'), 'select 2;\n');
   const appliedFile = '20261101000000_applied.sql';
   const pendingFile = '20261102000000_pending.sql';
+  fs.writeFileSync(path.join(migrations, appliedFile), 'select 1;\n');
+  fs.writeFileSync(path.join(migrations, pendingFile), 'select 2;\n');
   const observation = {
     project_ref: 'qxzlnjjzvljtdyewyjhb',
     remote_migration_count: 1,
+    remote_version_list_sha256: hash(Buffer.from('20261101000000', 'utf8')),
     latest_version: '20261101000000',
     active_migration_count: 2,
     local_only_pending_count: 1,
@@ -40,37 +43,103 @@ function fixture(t) {
     ],
   }));
   const recoveryDir = path.join(root, 'supabase', 'migration-recovery');
-  fs.mkdirSync(recoveryDir);
   fs.writeFileSync(path.join(recoveryDir, '20261009_production_history_reconciliation_manifest.json'), JSON.stringify({ current_ledger_observation: observation }));
-  return { root, migrations, appliedFile, pendingFile, output: path.join(os.tmpdir(), `history-only-output-${process.pid}-${Date.now()}`) };
+  const fixtureItems = [
+    { filename: 'role.sql', version: '20261004132639', name: 'environmental_shadow_roles_state', modes: ['history-only'], sql: 'create role fixture_owner;\n' },
+    { filename: 'tables.sql', version: '20261020200407', name: 'environmental_live_standings_dashboard_state', modes: ['history-only', 'full-active'], sql: 'create table fixture_context(id integer);\n' },
+  ];
+  const preconditions = fixtureItems.map(item => {
+    fs.writeFileSync(path.join(preconditionDir, item.filename), item.sql);
+    return {
+      filename: item.filename,
+      sha256: hash(Buffer.from(item.sql)),
+      scope: 'temporary-ci-replay-only',
+      apply_modes: item.modes,
+      temporary_migration_version: item.version,
+      temporary_migration_name: item.name,
+      provenance: { source: 'test fixture' },
+    };
+  });
+  fs.writeFileSync(path.join(preconditionDir, 'manifest.json'), JSON.stringify({ preconditions }));
+  return {
+    root,
+    migrations,
+    appliedFile,
+    pendingFile,
+    preconditionDir,
+    output: path.join(os.tmpdir(), `history-replay-output-${process.pid}-${Date.now()}-${Math.random().toString(16).slice(2)}`),
+    expectedLedgerHash: observation.remote_version_list_sha256,
+  };
 }
 
-test('prepares only exact applied-history migrations and preserves the source tree', t => {
+test('prepares production history plus ordered test preconditions and preserves source', t => {
   const data = fixture(t);
   t.after(() => fs.rmSync(data.output, { recursive: true, force: true }));
-  const result = prepareHistoryOnlyProject({ repoRoot: data.root, outputDir: data.output });
+  const result = prepareHistoryOnlyProject({ repoRoot: data.root, outputDir: data.output, expectedLedgerHash: data.expectedLedgerHash });
+  assert.equal(result.mode, 'history-only');
   assert.equal(result.expectedMigrationCount, 1);
+  assert.equal(result.environmentalPreconditionCount, 2);
   assert.equal(result.pendingExcludedCount, 1);
-  assert.deepEqual(fs.readdirSync(path.join(data.output, 'supabase', 'migrations')), [data.appliedFile]);
+  const files = fs.readdirSync(path.join(data.output, 'supabase', 'migrations')).sort();
+  assert.deepEqual(files, [
+    '20261004132639_environmental_shadow_roles_state.sql',
+    '20261020200407_environmental_live_standings_dashboard_state.sql',
+    data.appliedFile,
+  ].sort());
   const inventory = JSON.parse(fs.readFileSync(result.inventoryPath, 'utf8'));
-  assert.deepEqual(inventory.migrations.map(item => item.filename), [data.appliedFile]);
+  assert.equal(inventory.production_history_migration_count, 1);
+  assert.equal(inventory.replay_migration_count, 1);
+  assert.equal(inventory.environmental_preconditions.length, 2);
   assert.equal(fs.existsSync(path.join(data.migrations, data.pendingFile)), true);
+});
+
+test('full-active mode includes pending repository migrations and keeps their count separate', t => {
+  const data = fixture(t);
+  t.after(() => fs.rmSync(data.output, { recursive: true, force: true }));
+  const result = prepareHistoryOnlyProject({ repoRoot: data.root, outputDir: data.output, mode: 'full-active', expectedLedgerHash: data.expectedLedgerHash });
+  assert.equal(result.expectedMigrationCount, 2);
+  assert.equal(result.environmentalPreconditionCount, 1);
+  assert.equal(result.pendingIncludedCount, 1);
+  assert.deepEqual(fs.readdirSync(path.join(data.output, 'supabase', 'migrations')).sort(), [
+    '20261020200407_environmental_live_standings_dashboard_state.sql',
+    data.appliedFile,
+    data.pendingFile,
+  ].sort());
+  const inventory = JSON.parse(fs.readFileSync(result.inventoryPath, 'utf8'));
+  assert.equal(inventory.production_history_migration_count, 1);
+  assert.equal(inventory.replay_migration_count, 2);
+  assert.equal(inventory.local_pending_included, true);
+  assert.deepEqual(inventory.environmental_preconditions.map(item => item.version), ['20261020200407']);
 });
 
 test('fails before copying when an active SQL hash does not match the manifest', t => {
   const data = fixture(t);
   fs.appendFileSync(path.join(data.migrations, data.appliedFile), '-- tampered\n');
-  assert.throws(() => prepareHistoryOnlyProject({ repoRoot: data.root, outputDir: data.output }), /SHA-256 mismatch/);
+  assert.throws(() => prepareHistoryOnlyProject({ repoRoot: data.root, outputDir: data.output, expectedLedgerHash: data.expectedLedgerHash }), /SHA-256 mismatch/);
   assert.equal(fs.existsSync(data.output), false);
 });
 
 test('fails before copying when history migrations provision the cron credential', t => {
   const data = fixture(t);
-  fs.writeFileSync(path.join(data.migrations, data.appliedFile), "select vault.create_secret('token', 'compare_v2_github_dispatch_token');\n");
+  const sql = "select vault.create_secret('token', 'compare_v2_github_dispatch_token');\n";
+  fs.writeFileSync(path.join(data.migrations, data.appliedFile), sql);
   const manifestPath = path.join(data.root, 'supabase', 'deployable-migrations.manifest.json');
   const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-  manifest.deployable_migrations[0].sha256 = hash(fs.readFileSync(path.join(data.migrations, data.appliedFile)));
+  manifest.deployable_migrations[0].sha256 = hash(Buffer.from(sql));
   fs.writeFileSync(manifestPath, JSON.stringify(manifest));
-  assert.throws(() => prepareHistoryOnlyProject({ repoRoot: data.root, outputDir: data.output }), /provisions compare_v2_github_dispatch_token/);
+  assert.throws(() => prepareHistoryOnlyProject({ repoRoot: data.root, outputDir: data.output, expectedLedgerHash: data.expectedLedgerHash }), /provisions compare_v2_github_dispatch_token/);
+  assert.equal(fs.existsSync(data.output), false);
+});
+
+test('fails before copying when the selected version set differs from the frozen ledger fingerprint', t => {
+  const data = fixture(t);
+  assert.throws(() => prepareHistoryOnlyProject({ repoRoot: data.root, outputDir: data.output, expectedLedgerHash: '0'.repeat(64) }), /version IDs do not match/);
+  assert.equal(fs.existsSync(data.output), false);
+});
+
+test('fails before copying when an environmental precondition is changed', t => {
+  const data = fixture(t);
+  fs.appendFileSync(path.join(data.preconditionDir, 'tables.sql'), '-- changed\n');
+  assert.throws(() => prepareHistoryOnlyProject({ repoRoot: data.root, outputDir: data.output, expectedLedgerHash: data.expectedLedgerHash }), /precondition SHA-256 mismatch/);
   assert.equal(fs.existsSync(data.output), false);
 });

@@ -8,6 +8,8 @@ on:
       - 'supabase/roles.sql'
       - 'supabase/migrations/**'
       - 'supabase/tests/**'
+      - 'supabase/migration-recovery/**'
+      - 'scripts/prepare-history-only-migrations*'
       - 'package.json'
       - 'package-lock.json'
       - '.github/workflows/supabase-*.yml'
@@ -18,6 +20,8 @@ on:
       - 'supabase/roles.sql'
       - 'supabase/migrations/**'
       - 'supabase/tests/**'
+      - 'supabase/migration-recovery/**'
+      - 'scripts/prepare-history-only-migrations*'
       - 'package.json'
       - 'package-lock.json'
       - '.github/workflows/supabase-*.yml'
@@ -32,7 +36,7 @@ concurrency:
 
 jobs:
   validate:
-    name: Fresh replay, pgTAP, and lint
+    name: Fresh full-active replay, pgTAP, and lint
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -40,17 +44,49 @@ jobs:
       - uses: supabase/setup-cli@46f7f98c7f948ad727d22c1e67fab04c223a0520 # v3.0.0
         with:
           version: 2.116.0
-      - name: Start local Postgres
-        run: supabase db start
-      - name: Replay every active migration from a clean database
-        run: supabase db reset --local --no-seed
+      - name: Test temporary replay preparation
+        run: node --test scripts/prepare-history-only-migrations.test.cjs
+      - name: Prepare all active migrations in an isolated temporary project
+        id: prepare-full
+        run: node scripts/prepare-history-only-migrations.cjs --mode full-active --output "$RUNNER_TEMP/supabase-full-active"
+      - name: Prepare local Vault assertion
+        run: |
+          cat > "$RUNNER_TEMP/assert-local-vault-empty.sql" <<'SQL'
+          do $guard$
+          begin
+            if exists (
+              select 1
+              from vault.decrypted_secrets
+              where name = 'compare_v2_github_dispatch_token'
+                and decrypted_secret <> ''
+            ) then
+              raise exception 'unexpected GitHub dispatch credential in local Vault';
+            end if;
+          end
+          $guard$;
+          SQL
+      - name: Start local Postgres for full-active history
+        run: supabase --workdir "$RUNNER_TEMP/supabase-full-active" db start
+      - name: Assert the local Vault has no GitHub dispatch credential
+        run: supabase --workdir "$RUNNER_TEMP/supabase-full-active" db query --local --file "$RUNNER_TEMP/assert-local-vault-empty.sql"
+      - name: Replay all active migrations from a clean database
+        run: supabase --workdir "$RUNNER_TEMP/supabase-full-active" db reset --local --no-seed
+      - name: Reassert local Vault has no GitHub dispatch credential after replay
+        run: supabase --workdir "$RUNNER_TEMP/supabase-full-active" db query --local --file "$RUNNER_TEMP/assert-local-vault-empty.sql"
       - name: Run database pgTAP regression tests
-        run: supabase test db --local supabase/tests/database
+        run: supabase --workdir "$RUNNER_TEMP/supabase-full-active" test db --local "$RUNNER_TEMP/supabase-full-active/supabase/tests/database"
       - name: Lint public database functions
-        run: supabase db lint --local --schema public --fail-on error
+        run: supabase --workdir "$RUNNER_TEMP/supabase-full-active" db lint --local --schema public --fail-on error
       - name: Stop local Supabase containers
-        if: always()
-        run: supabase stop --no-backup
+        if: always() && steps.prepare-full.outcome == 'success'
+        run: supabase --workdir "$RUNNER_TEMP/supabase-full-active" stop --no-backup
+      - name: Upload full-active replay inventory
+        if: always() && steps.prepare-full.outcome == 'success'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: full-active-migration-inventory
+          path: ${{ runner.temp }}/supabase-full-active/production-history-inventory.json
+          if-no-files-found: error
 
   validate-production-history:
     name: Replay production migration history only
@@ -65,7 +101,7 @@ jobs:
         run: node --test scripts/prepare-history-only-migrations.test.cjs
       - name: Prepare exact production-history migration set
         id: prepare-history
-        run: node scripts/prepare-history-only-migrations.cjs --output "$RUNNER_TEMP/supabase-history-only"
+        run: node scripts/prepare-history-only-migrations.cjs --mode history-only --output "$RUNNER_TEMP/supabase-history-only"
       - name: Prepare local Vault assertion
         run: |
           cat > "$RUNNER_TEMP/assert-local-vault-empty.sql" <<'SQL'
@@ -95,7 +131,7 @@ jobs:
       - name: Lint public database functions against production history
         run: supabase --workdir "$RUNNER_TEMP/supabase-history-only" db lint --local --schema public --fail-on error
       - name: Stop local Supabase containers
-        if: always()
+        if: always() && steps.prepare-history.outcome == 'success'
         run: supabase --workdir "$RUNNER_TEMP/supabase-history-only" stop --no-backup
       - name: Upload exact production-history inventory
         if: always() && steps.prepare-history.outcome == 'success'

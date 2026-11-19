@@ -12,6 +12,7 @@ const APPLIED_STATUSES = new Set([
 ]);
 const PENDING_STATUS = 'LOCAL_ONLY_PENDING';
 const TOKEN_NAME = 'compare_v2_github_dispatch_token';
+const EXPECTED_LEDGER_HASH = '6f39ddc9677fe42d118c6237966163bbfc038c154337f4eb993466f0f2ca9a32';
 
 function sha256(contents) {
   return crypto.createHash('sha256').update(contents).digest('hex');
@@ -26,12 +27,13 @@ function assertNoCredentialProvisioning(sqlFiles) {
   for (const filePath of sqlFiles) {
     const sql = fs.readFileSync(filePath, 'utf8');
     if (sql.includes(TOKEN_NAME) && provisioner.test(sql)) {
-      throw new Error(`Refusing history-only replay: ${path.basename(filePath)} provisions ${TOKEN_NAME}.`);
+      throw new Error(`Refusing replay: ${path.basename(filePath)} provisions ${TOKEN_NAME}.`);
     }
   }
 }
 
-function prepareHistoryOnlyProject({ repoRoot, outputDir }) {
+function prepareHistoryOnlyProject({ repoRoot, outputDir, mode = 'history-only', expectedLedgerHash = EXPECTED_LEDGER_HASH }) {
+  if (!['history-only', 'full-active'].includes(mode)) throw new Error(`Unknown replay mode: ${mode}`);
   const root = path.resolve(repoRoot);
   const output = path.resolve(outputDir);
   const supabaseRoot = path.join(root, 'supabase');
@@ -54,20 +56,16 @@ function prepareHistoryOnlyProject({ repoRoot, outputDir }) {
   if (observation.project_ref !== 'qxzlnjjzvljtdyewyjhb') {
     throw new Error(`Unexpected production project ref in migration manifest: ${observation.project_ref}`);
   }
-  if (observation.remote_migration_count !== recoveryObservation.remote_migration_count ||
-      observation.latest_version !== recoveryObservation.latest_version ||
-      observation.active_migration_count !== recoveryObservation.active_migration_count) {
-    throw new Error('Current production observations disagree between the migration manifests.');
+  for (const key of ['remote_migration_count', 'remote_version_list_sha256', 'latest_version', 'active_migration_count']) {
+    if (observation[key] !== recoveryObservation[key]) throw new Error(`Current production observations disagree: ${key}.`);
   }
 
   const entries = deployManifest.deployable_migrations;
   if (!Array.isArray(entries)) throw new Error('Deploy manifest has no migration inventory.');
   const byFilename = new Map(entries.map(entry => [entry.filename, entry]));
   if (byFilename.size !== entries.length) throw new Error('Deploy manifest contains duplicate filenames.');
-
   const diskFiles = fs.readdirSync(migrationDir).filter(name => name.endsWith('.sql')).sort();
-  const manifestFiles = [...byFilename.keys()].sort();
-  if (JSON.stringify(diskFiles) !== JSON.stringify(manifestFiles)) {
+  if (JSON.stringify(diskFiles) !== JSON.stringify([...byFilename.keys()].sort())) {
     throw new Error('Active SQL file inventory differs from the deploy manifest.');
   }
   if (entries.length !== observation.active_migration_count) {
@@ -82,24 +80,19 @@ function prepareHistoryOnlyProject({ repoRoot, outputDir }) {
     if (!match) throw new Error(`Invalid migration filename: ${entry.filename}`);
     if (ids.has(match[1])) throw new Error(`Duplicate migration version: ${match[1]}`);
     ids.add(match[1]);
-    if (entry.remote_history_status === PENDING_STATUS) {
-      pending.push(match[1]);
-      continue;
-    }
-    if (!APPLIED_STATUSES.has(entry.remote_history_status)) {
-      throw new Error(`Unrecognized migration status for ${entry.filename}: ${entry.remote_history_status}`);
-    }
-    const contents = fs.readFileSync(path.join(migrationDir, entry.filename));
-    if (sha256(contents) !== entry.sha256) throw new Error(`SHA-256 mismatch: ${entry.filename}`);
-    applied.push(entry.filename);
+    const source = path.join(migrationDir, entry.filename);
+    if (sha256(fs.readFileSync(source)) !== entry.sha256) throw new Error(`SHA-256 mismatch: ${entry.filename}`);
+    if (entry.remote_history_status === PENDING_STATUS) pending.push(entry.filename);
+    else if (APPLIED_STATUSES.has(entry.remote_history_status)) applied.push(entry.filename);
+    else throw new Error(`Unrecognized migration status for ${entry.filename}: ${entry.remote_history_status}`);
   }
 
   const expectedPending = [...(recoveryObservation.local_only_pending_versions || [])].sort();
-  if (JSON.stringify(pending.sort()) !== JSON.stringify(expectedPending)) {
+  const pendingVersions = pending.map(filename => filename.slice(0, 14)).sort();
+  if (JSON.stringify(pendingVersions) !== JSON.stringify(expectedPending)) {
     throw new Error('LOCAL_ONLY_PENDING versions differ from the recovery manifest.');
   }
-  if (observation.local_only_pending_count !== pending.length ||
-      recoveryObservation.local_only_pending_count !== pending.length) {
+  if (observation.local_only_pending_count !== pending.length || recoveryObservation.local_only_pending_count !== pending.length) {
     throw new Error('Pending migration count differs from the production observation.');
   }
   if (observation.remote_versions_not_in_active_files?.length || recoveryObservation.remote_versions_not_in_active_files?.length) {
@@ -109,8 +102,38 @@ function prepareHistoryOnlyProject({ repoRoot, outputDir }) {
     throw new Error(`History-only count mismatch: selected ${applied.length}, production ledger has ${observation.remote_migration_count}.`);
   }
   applied.sort();
+  const versionSetHash = sha256(Buffer.from(applied.map(filename => filename.slice(0, 14)).join('\n'), 'utf8'));
+  if (observation.remote_version_list_sha256 !== expectedLedgerHash || versionSetHash !== expectedLedgerHash) {
+    throw new Error('Selected migration version IDs do not match the independently frozen production-ledger version-list SHA-256.');
+  }
 
-  const sqlFiles = entries.map(entry => path.join(migrationDir, entry.filename));
+  const preconditionDir = path.join(supabaseRoot, 'migration-recovery', 'environmental-preconditions');
+  const preconditionsManifest = readJson(path.join(preconditionDir, 'manifest.json'));
+  const preconditions = preconditionsManifest.preconditions;
+  if (!Array.isArray(preconditions) || preconditions.length !== 2) throw new Error('Expected exactly two reviewed test-only environmental preconditions.');
+  const fixtureVersions = new Set();
+  const validatedPreconditions = preconditions.map(item => {
+    if (item.scope !== 'temporary-ci-replay-only') throw new Error(`Invalid precondition scope: ${item.filename}`);
+    if (!Array.isArray(item.apply_modes) || item.apply_modes.some(value => !['history-only', 'full-active'].includes(value)) || !item.apply_modes.includes('history-only')) {
+      throw new Error(`Invalid precondition replay modes: ${item.filename}`);
+    }
+    if (fixtureVersions.has(item.temporary_migration_version)) throw new Error(`Duplicate precondition version: ${item.temporary_migration_version}`);
+    fixtureVersions.add(item.temporary_migration_version);
+    if (ids.has(item.temporary_migration_version)) throw new Error(`Precondition version collides with active migration: ${item.temporary_migration_version}`);
+    if (!/^\d{14}$/.test(item.temporary_migration_version)) throw new Error(`Invalid fixture version: ${item.temporary_migration_version}`);
+    const source = path.join(preconditionDir, item.filename);
+    const contents = fs.readFileSync(source);
+    if (sha256(contents) !== item.sha256) throw new Error(`Environmental precondition SHA-256 mismatch: ${item.filename}`);
+    return { ...item, source, contents };
+  }).sort((a, b) => a.temporary_migration_version.localeCompare(b.temporary_migration_version));
+  if (validatedPreconditions[0].temporary_migration_version !== '20261004132639' ||
+      validatedPreconditions[1].temporary_migration_version !== '20261020200407') {
+    throw new Error('Environmental precondition versions do not preserve their required historical ordering.');
+  }
+  const activePreconditions = validatedPreconditions.filter(item => item.apply_modes.includes(mode));
+
+  const selected = mode === 'history-only' ? applied : [...applied, ...pending].sort();
+  const sqlFiles = selected.map(filename => path.join(migrationDir, filename));
   const rolesFile = path.join(supabaseRoot, 'roles.sql');
   if (fs.existsSync(rolesFile)) sqlFiles.push(rolesFile);
   assertNoCredentialProvisioning(sqlFiles);
@@ -118,59 +141,72 @@ function prepareHistoryOnlyProject({ repoRoot, outputDir }) {
   fs.mkdirSync(path.join(outputSupabase, 'migrations'), { recursive: true });
   fs.copyFileSync(path.join(supabaseRoot, 'config.toml'), path.join(outputSupabase, 'config.toml'));
   if (fs.existsSync(rolesFile)) fs.copyFileSync(rolesFile, path.join(outputSupabase, 'roles.sql'));
-  for (const relativeDir of ['tests']) {
-    const source = path.join(supabaseRoot, relativeDir);
-    if (fs.existsSync(source)) fs.cpSync(source, path.join(outputSupabase, relativeDir), { recursive: true, errorOnExist: true });
-  }
-  for (const filename of applied) {
+  const testsSource = path.join(supabaseRoot, 'tests');
+  if (fs.existsSync(testsSource)) fs.cpSync(testsSource, path.join(outputSupabase, 'tests'), { recursive: true, errorOnExist: true });
+  for (const filename of selected) {
     fs.copyFileSync(path.join(migrationDir, filename), path.join(outputSupabase, 'migrations', filename), fs.constants.COPYFILE_EXCL);
+  }
+  for (const item of activePreconditions) {
+    const fixtureFilename = `${item.temporary_migration_version}_${item.temporary_migration_name}.sql`;
+    fs.writeFileSync(path.join(outputSupabase, 'migrations', fixtureFilename), item.contents, { flag: 'wx' });
+    item.temporary_filename = fixtureFilename;
   }
 
   const inventory = {
+    replay_mode: mode,
     project_ref: observation.project_ref,
     observed_at_utc: observation.observed_at_utc,
     latest_production_version: observation.latest_version,
-    production_migration_count: applied.length,
-    excluded_local_only_pending_count: pending.length,
-    migrations: applied.map(filename => ({
-      version: filename.slice(0, 14),
-      filename,
-      sha256: byFilename.get(filename).sha256,
+    production_history_migration_count: applied.length,
+    replay_migration_count: selected.length,
+    active_repository_migration_count: entries.length,
+    local_pending_count: pending.length,
+    local_pending_included: mode === 'full-active',
+    version_list_sha256: versionSetHash,
+    environmental_preconditions: activePreconditions.map(item => ({
+      version: item.temporary_migration_version,
+      filename: item.temporary_filename,
+      sha256: item.sha256,
+      provenance: item.provenance,
+      scope: item.scope,
     })),
+    migrations: selected.map(filename => ({ version: filename.slice(0, 14), filename, sha256: byFilename.get(filename).sha256 })),
   };
-  fs.writeFileSync(path.join(output, 'production-history-inventory.json'), `${JSON.stringify(inventory, null, 2)}\n`, { flag: 'wx' });
+  const inventoryPath = path.join(output, 'production-history-inventory.json');
+  fs.writeFileSync(inventoryPath, `${JSON.stringify(inventory, null, 2)}\n`, { flag: 'wx' });
 
   return {
     outputDir: output,
     projectRef: observation.project_ref,
-    expectedMigrationCount: applied.length,
-    pendingExcludedCount: pending.length,
+    mode,
+    expectedMigrationCount: selected.length,
+    environmentalPreconditionCount: activePreconditions.length,
+    pendingExcludedCount: mode === 'history-only' ? pending.length : 0,
+    pendingIncludedCount: mode === 'full-active' ? pending.length : 0,
     latestProductionVersion: observation.latest_version,
-    inventoryPath: path.join(output, 'production-history-inventory.json'),
-    migrations: applied,
+    inventoryPath,
   };
 }
 
 function main() {
   const args = process.argv.slice(2);
-  const outputIndex = args.indexOf('--output');
-  if (outputIndex < 0 || !args[outputIndex + 1]) {
-    throw new Error('Usage: node scripts/prepare-history-only-migrations.cjs --output <temporary-directory>');
-  }
-  const result = prepareHistoryOnlyProject({ repoRoot: process.cwd(), outputDir: args[outputIndex + 1] });
-  console.log(`Prepared ${result.expectedMigrationCount} production-history migrations (${result.pendingExcludedCount} pending files excluded).`);
+  const getArg = (name, fallback) => {
+    const index = args.indexOf(name);
+    return index < 0 ? fallback : args[index + 1];
+  };
+  const output = getArg('--output');
+  const mode = getArg('--mode', 'history-only');
+  if (!output) throw new Error('Usage: node scripts/prepare-history-only-migrations.cjs --mode history-only|full-active --output <temporary-directory>');
+  const result = prepareHistoryOnlyProject({ repoRoot: process.cwd(), outputDir: output, mode });
+  console.log(`Prepared ${result.expectedMigrationCount} ${mode} migrations plus ${result.environmentalPreconditionCount} test-only environmental preconditions.`);
+  console.log(`Pending migrations excluded: ${result.pendingExcludedCount}; included: ${result.pendingIncludedCount}.`);
   console.log(`Project: ${result.projectRef}; latest ledger version: ${result.latestProductionVersion}.`);
   console.log(`Temporary Supabase project: ${result.outputDir}`);
-  console.log(`Recorded exact migration inventory: ${result.inventoryPath}`);
+  console.log(`Recorded replay inventory: ${result.inventoryPath}`);
 }
 
 if (require.main === module) {
-  try {
-    main();
-  } catch (error) {
-    console.error(error.message);
-    process.exitCode = 1;
-  }
+  try { main(); } catch (error) { console.error(error.message); process.exitCode = 1; }
 }
 
 module.exports = { prepareHistoryOnlyProject };

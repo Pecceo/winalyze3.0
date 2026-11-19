@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "purpose": "Test-only environmental state required to replay historical production migrations in isolated CI copies.",
+  "production_database_modified": false,
+  "permanent_migrations_modified": false,
+  "preconditions": [
+    {
+      "filename": "20261004_shadow_roles_snapshot.sql",
+      "sha256": "af1af1526b15b05f752ccad747bb162f9a0a897cd20e5b4872225d4bdd529df8",
+      "scope": "temporary-ci-replay-only",
+      "apply_modes": ["history-only"],
+      "temporary_migration_version": "20261004132639",
+      "temporary_migration_name": "environmental_shadow_roles_state",
+      "provenance": {
+        "project_ref": "qxzlnjjzvljtdyewyjhb",
+        "observed_at_utc": "2026-11-19",
+        "source": "Read-only pg_roles and pg_auth_members inspection of production project 2025/2026.",
+        "historical_creation_sql_recovered": false,
+        "classification": "Reconstruction of observed role state; not recovered original role-creation SQL.",
+        "observed_roles": [
+          "winai_shadow_owner",
+          "winai_shadow_reader",
+          "winai_shadow_writer",
+          "winai_shadow_settlement"
+        ],
+        "observed_attributes": "As observed on 2026-11-19: NOLOGIN, NOSUPERUSER, NOCREATEDB, NOCREATEROLE, NOREPLICATION, NOBYPASSRLS, INHERIT; grant winai_shadow_owner to postgres. The observed INHERIT values do not establish the roles' attributes on 2026-10-04.",
+        "dependency": "20261004132641_corners_brain_b_cb3_shadow_persistence_v2.sql requires these roles; LOCAL_ONLY_PENDING migration 20261004132640 is intentionally excluded from production history."
+      }
+    },
+    {
+      "filename": "20261020_dashboard_live_standings_tables.sql",
+      "sha256": "1abf2bc441fef897803a52ff09e18c6cac054ff16dcbf8a935228b16ab8e9623",
+      "scope": "temporary-ci-replay-only",
+      "apply_modes": ["history-only", "full-active"],
+      "temporary_migration_version": "20261020200407",
+      "temporary_migration_name": "environmental_live_standings_dashboard_state",
+      "provenance": {
+        "project_ref": "qxzlnjjzvljtdyewyjhb",
+        "event_timestamp_utc": "2026-10-20T20:04:07.698Z",
+        "source": "Supabase Postgres logs, source=dashboard; original event contains the complete transaction and COMMIT.",
+        "original_statement_sha256": "1abf2bc441fef897803a52ff09e18c6cac054ff16dcbf8a935228b16ab8e9623",
+        "normalization": "CRLF normalized to LF and one terminal LF; verified exact normalized content against the log event.",
+        "dependency": "Migration 20261020201101_winalyze_promote_live_and_standings_test_models.sql renames these two tables.",
+        "scope_note": "Historical schema precondition only; does not implement or enable the excluded LIVE feature."
+      }
+    }
+  ]
+}

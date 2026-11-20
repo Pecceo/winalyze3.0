@@ -7130,36 +7130,6 @@
       ]
       },
       {
-        "version": "20261117184231",
-        "name": "add_fixture_sportmonks_stage_round_ids",
-        "filename": "supabase/migrations/20261117184231_add_fixture_sportmonks_stage_round_ids.sql",
-        "status": "RECOVERED_FROM_PRODUCTION_LEDGER",
-        "source": "production ledger statement arrays; original Git file unavailable",
-        "file_sha256": "b4b7e2e8d1b860e13199de23550bfa77d81b8de05a4873703aecaf94da9ec605",
-        "sql_equivalence": true,
-        "remote_statement_sha256": ["892afa161d7529a74564acfc11070809facff9906a89a74ebca3d10958d27439"]
-      },
-      {
-        "version": "20261117184408",
-        "name": "preserve_missing_fixture_stage_round_payload_keys",
-        "filename": "supabase/migrations/20261117184408_preserve_missing_fixture_stage_round_payload_keys.sql",
-        "status": "RECOVERED_FROM_PRODUCTION_LEDGER",
-        "source": "production ledger statement arrays; original Git file unavailable",
-        "file_sha256": "374179db27b0e45e69a39be51a5e5aa1b36072ce9058a7e43a270e54e84ada6f",
-        "sql_equivalence": true,
-        "remote_statement_sha256": ["4d7080860c56d4ff7e38b1d5f48013539e7078f6b9ed6c38585204afa86e5776"]
-      },
-      {
-        "version": "20261117195201",
-        "name": "app09_canonical_matchday_read_models",
-        "filename": "supabase/migrations/20261117195201_app09_canonical_matchday_read_models.sql",
-        "status": "APPLIED_SQL_MATCH",
-        "source": "APP-09 migration file retained from the branch; normalized SQL matched the production ledger statement and filename was aligned to the recorded version",
-        "file_sha256": "ef118c540df00e8ecc7136e7fac8210c481e13ff89fb9d63972931f4fc121313",
-        "sql_equivalence": true,
-        "remote_statement_sha256": ["292a5341dfc7d973e655d6cfa279d90a866d9ad29b7d2a99ec7f12415ca6fdd0"]
-      },
-      {
         "version": "20261011193613",
         "name": "align_players_search_index",
         "filename": "supabase/migrations/20261011193613_align_players_search_index.sql",
@@ -8507,37 +8477,6 @@
       }
     ]
   },
-  "post_snapshot_reconciliations": [
-    {
-      "recorded_at_utc": "2026-11-18",
-      "source": "Supabase production schema_migrations.statement arrays, project qxzlnjjzvljtdyewyjhb",
-      "note": "Three APP-09 migrations were reconciled into the current active migration inventory after the 2026-10-09 snapshot: the two provider-writer migrations were recovered from production ledger statements, and the existing canonical read-model file matched its remote statement after filename alignment. The historical production_snapshot, prepared_at_utc, and coverage fields remain unchanged.",
-      "migrations": [
-        {
-          "version": "20261117184231",
-          "name": "add_fixture_sportmonks_stage_round_ids",
-          "filename": "supabase/migrations/20261117184231_add_fixture_sportmonks_stage_round_ids.sql",
-          "file_sha256": "b4b7e2e8d1b860e13199de23550bfa77d81b8de05a4873703aecaf94da9ec605",
-          "remote_statement_sha256": "892afa161d7529a74564acfc11070809facff9906a89a74ebca3d10958d27439"
-        },
-        {
-          "version": "20261117184408",
-          "name": "preserve_missing_fixture_stage_round_payload_keys",
-          "filename": "supabase/migrations/20261117184408_preserve_missing_fixture_stage_round_payload_keys.sql",
-          "file_sha256": "374179db27b0e45e69a39be51a5e5aa1b36072ce9058a7e43a270e54e84ada6f",
-          "remote_statement_sha256": "4d7080860c56d4ff7e38b1d5f48013539e7078f6b9ed6c38585204afa86e5776"
-        },
-        {
-          "version": "20261117195201",
-          "name": "app09_canonical_matchday_read_models",
-          "filename": "supabase/migrations/20261117195201_app09_canonical_matchday_read_models.sql",
-          "file_sha256": "ef118c540df00e8ecc7136e7fac8210c481e13ff89fb9d63972931f4fc121313",
-          "remote_statement_sha256": "292a5341dfc7d973e655d6cfa279d90a866d9ad29b7d2a99ec7f12415ca6fdd0",
-          "source_note": "Existing APP-09 branch migration; normalized SQL matched the production ledger statement."
-        }
-      ]
-    }
-  ],
   "line_ending_reconciliation": {
     "root_cause": "No .gitattributes plus repository core.autocrlf=true produced mixed pre-merge LF and CRLF working-tree hashes; Git normalized text blobs to LF on commit.",
     "proof": "Every prior file hash matched either the committed Git blob exactly or the exact LF-to-CRLF transform of that blob; no unexplained hash existed.",

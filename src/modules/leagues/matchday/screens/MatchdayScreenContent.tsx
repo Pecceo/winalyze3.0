@@ -22,20 +22,26 @@ type MatchdayScreenModel = ReturnType<typeof useMatchdayScreenModel>;
 function MatchdayFixtures({ model }: { model: MatchdayScreenModel }) {
   const {
     currentRound,
+    displayedRounds,
     fixtures,
     formatRoundLabel,
     isDomesticCup,
     matchdayQ,
-    oddsMap,
     onNavigate,
     onRefresh,
+    recoveryModel,
   } = model;
+  const hasRecoveredFixtures = Boolean(
+    recoveryModel?.events.some((event) =>
+      event.fixtures.some((fixture) => event.fixtureIds.includes(String(fixture.id))),
+    ),
+  );
 
   return (
     <QueryState
       isLoading={matchdayQ.isLoading}
       error={matchdayQ.error ?? null}
-      isEmpty={fixtures.length === 0}
+      isEmpty={fixtures.length === 0 && !hasRecoveredFixtures}
       renderLoading={() => (
         <View testID="screen.league.matchday.loading">
           <LoadingState />
@@ -60,7 +66,9 @@ function MatchdayFixtures({ model }: { model: MatchdayScreenModel }) {
               ? md('emptyForRound', 'Nessuna partita disponibile per la {{round}}', {
                   round: formatRoundLabel(currentRound),
                 })
-              : md('empty', 'Nessuna partita disponibile per questa giornata')
+              : displayedRounds.length > 0
+                ? md('selectRound', 'Seleziona giornata')
+                : md('empty', 'Nessuna partita disponibile per questa giornata')
           }
         />
       )}
@@ -70,7 +78,7 @@ function MatchdayFixtures({ model }: { model: MatchdayScreenModel }) {
         groupByDay={!isDomesticCup}
         highlightCompletedFinalWinner={isDomesticCup}
         showDateBeforeTime={isDomesticCup}
-        {...(oddsMap ? { oddsMap } : {})}
+        recoveryModel={recoveryModel}
         onNavigate={onNavigate}
       />
     </QueryState>
@@ -85,6 +93,10 @@ export function MatchdayScreenContent({ model }: { model: MatchdayScreenModel })
     displayedRounds,
     enabled,
     formatRoundLabel,
+    isNumericRound,
+    roundCellLabel,
+    stageKeyForRound,
+    stageLabelForRound,
     isDomesticCup,
     nextRound,
     onRefresh,
@@ -115,11 +127,12 @@ export function MatchdayScreenContent({ model }: { model: MatchdayScreenModel })
   return (
     <View style={styles.container} testID="screen.league.matchday">
       <MatchdayToolbar
-        nextRound={nextRound}
+        {...(nextRound ? { nextRound } : {})}
         onOpenRoundSelector={() => setSheetVisible(true)}
         onSelectRound={onSelectRound}
-        prevRound={prevRound}
+        {...(prevRound ? { prevRound } : {})}
         roundLabel={roundLabel}
+        roundLoading={model.matchdayQ.isLoading}
         roundSubtitle={roundSubtitle}
         sheetVisible={sheetVisible}
         styles={styles.toolbar}
@@ -130,6 +143,10 @@ export function MatchdayScreenContent({ model }: { model: MatchdayScreenModel })
         currentRound={currentRound}
         defaultRound={defaultRound}
         formatRoundLabel={formatRoundLabel}
+        stageKeyForRound={stageKeyForRound}
+        stageLabelForRound={stageLabelForRound}
+        isNumericRound={isNumericRound}
+        roundCellLabel={roundCellLabel}
         onSelect={onSelectRound}
         onClose={() => setSheetVisible(false)}
       />

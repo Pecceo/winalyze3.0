@@ -145,6 +145,81 @@ export function toMatchdayReadModel(row: unknown): MatchdayReadModel {
 
   return MatchdayReadModelSchema.parse({
     rounds,
+    roundMetadata: {},
+    defaultRound,
+    selectedRound,
+    fixtures,
+  });
+}
+
+/** Parses the canonical stage/round identity returned by the APP-09 V2 RPC. */
+export function toCanonicalMatchdayReadModel(row: unknown): MatchdayReadModel {
+  const input = (row ?? {}) as {
+    rounds?: unknown;
+    default_round?: unknown;
+    selected_round?: unknown;
+    input_error?: unknown;
+    fixtures?: unknown;
+  };
+  if (input.input_error === 'season_scope_conflict') {
+    throw new RangeError('Selected matchday season conflicts with the active season scope');
+  }
+  if (input.input_error === 'incomplete_canonical_selection') {
+    throw new RangeError('Selected matchday must include season, stage, and round identifiers');
+  }
+  const roundMetadata: Record<string, {
+    stageId: string;
+    seasonId: string;
+    roundId: string;
+    stageLabel: string | null;
+    roundLabel: string;
+    roundOrder: number | null;
+    orderReliable: boolean;
+    sequenceComplete: boolean;
+    rosterComplete: boolean;
+  }> = {};
+  const rounds: string[] = [];
+
+  for (const raw of Array.isArray(input.rounds) ? input.rounds : []) {
+    if (!raw || typeof raw !== 'object') continue;
+    const value = raw as Record<string, unknown>;
+    const seasonId = normalizeRoundValue(value.season_id);
+    const stageId = normalizeRoundValue(value.stage_id);
+    const roundId = normalizeRoundValue(value.round_id);
+    const roundLabel = normalizeRoundValue(value.round_label) ?? `Turno ${roundId ?? 'non disponibile'}`;
+    if (!seasonId || !stageId || !roundId) continue;
+    const key = `${seasonId}:${stageId}:${roundId}`;
+    if (roundMetadata[key]) continue;
+    const stageLabel = normalizeRoundValue(value.stage_label);
+    const orderReliable = value.order_reliable === true;
+    const roundOrder = Number(value.round_order);
+    roundMetadata[key] = {
+      stageId,
+      seasonId,
+      roundId,
+      stageLabel,
+      roundLabel,
+      roundOrder: orderReliable && Number.isInteger(roundOrder) && roundOrder > 0 ? roundOrder : null,
+      orderReliable: orderReliable && Number.isInteger(roundOrder) && roundOrder > 0,
+      sequenceComplete: value.sequence_complete === true,
+      rosterComplete: value.roster_complete === true,
+    };
+    rounds.push(key);
+  }
+
+  const validRound = (value: unknown) => {
+    const token = normalizeRoundValue(value);
+    return token && roundMetadata[token] ? token : null;
+  };
+  const defaultRound = validRound(input.default_round);
+  const selectedRound = validRound(input.selected_round);
+  const fixtures = mapFixturesSafe(Array.isArray(input.fixtures) ? input.fixtures : [], {
+    ...(selectedRound ? { context: { round: selectedRound } } : {}),
+  });
+
+  return MatchdayReadModelSchema.parse({
+    rounds,
+    roundMetadata,
     defaultRound,
     selectedRound,
     fixtures,

@@ -37,6 +37,16 @@ function normalizeDateLocale(locale?: string): string {
   return 'en';
 }
 
+/** Calendar day as displayed on the current device, independent of locale formatting. */
+export function getLocalCalendarDateKey(dateISO: string | null | undefined): string | null {
+  if (!dateISO) return null;
+  const date = new Date(dateISO);
+  if (Number.isNaN(date.getTime())) return null;
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
 function getUnavailableDateLabel(locale: string): string {
   switch (locale) {
     case 'it':

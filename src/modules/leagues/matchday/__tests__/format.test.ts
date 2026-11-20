@@ -1,6 +1,40 @@
-import { formatDateRange, formatDayMonth } from '../utils/format';
+import {
+  formatDateRange,
+  formatDayMonth,
+  formatMatchdayHeader,
+  getLocalCalendarDateKey,
+} from '../utils/format';
 
 describe('matchday date formatting', () => {
+  it('uses one device-local calendar key for offset-qualified timestamps', () => {
+    expect(getLocalCalendarDateKey('2026-10-20T00:00:00Z'))
+      .toBe(getLocalCalendarDateKey('2026-10-20T02:00:00+02:00'));
+  });
+
+  it('returns null for invalid calendar keys', () => {
+    expect(getLocalCalendarDateKey('not-a-date')).toBeNull();
+  });
+
+  it('groups and labels a near-midnight timestamp by the runtime-local date', () => {
+    const kickoff = '2026-04-23T22:30:00Z';
+    const localDate = new Date(kickoff);
+    const localDateKey = [
+      localDate.getFullYear(),
+      String(localDate.getMonth() + 1).padStart(2, '0'),
+      String(localDate.getDate()).padStart(2, '0'),
+    ].join('-');
+    const localizedHeader = localDate.toLocaleDateString('it', {
+      day: '2-digit',
+      month: '2-digit',
+      weekday: 'long',
+    });
+
+    expect(getLocalCalendarDateKey(kickoff)).toBe(localDateKey);
+    expect(formatMatchdayHeader(kickoff, 'it')).toBe(
+      localizedHeader.charAt(0).toUpperCase() + localizedHeader.slice(1),
+    );
+  });
+
   it.each([
     ['it', 'mag'],
     ['en', 'May'],

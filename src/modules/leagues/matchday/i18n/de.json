@@ -10,6 +10,7 @@
   "selectRoundCup": "Runde wählen",
   "searchRoundPlaceholder": "Spieltag suchen...",
   "selectRoundHint": "Öffne das Raster, um den Spieltag auszuwählen",
+  "roundLoading": "Runde",
   "matchesCount": "{{count}} Spiele",
   "sheet": {
     "title": "Spieltag wählen",
@@ -53,7 +54,29 @@
   "status": {
     "finished": "Endstand",
     "ft": "FT",
-    "live": "LIVE"
+    "live": "LIVE",
+    "postponed": "Verschoben",
+    "postponedDate": "Termin noch zu bestätigen",
+    "dateUnverified": "Datum nicht verifiziert",
+    "unavailable": "Status nicht verfügbar",
+    "unknown": "Unbekannter Status"
+  },
+  "recovery": {
+    "title": "Nachholspiele",
+    "countOne": "1 Spiel",
+    "countMany": "{{count}} Spiele",
+    "partialShort": "Teilweise Daten",
+    "toggleHint": "Nachholspiele ein- oder ausblenden",
+    "postponed": "Verschoben",
+    "temporal": "Nachholspiel dieses Spieltags",
+    "fromRound": "Nachholspiel aus {{round}}",
+    "roundOutOfSequence": "Spieltag außerhalb der Reihenfolge",
+    "partial": "Teilweise Abdeckung",
+    "temporalPartial": "Teilweise Abdeckung",
+    "identityMismatch": "Prüfung unvollständig",
+    "crossRoundIncomplete": "Teilweise Abdeckung",
+    "crossRoundPending": "Prüfung läuft",
+    "unavailable": "Daten nicht verfügbar"
   },
   "winner": {
     "title": "Sieger"

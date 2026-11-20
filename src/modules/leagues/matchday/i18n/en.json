@@ -10,6 +10,7 @@
   "selectRoundCup": "Select round",
   "searchRoundPlaceholder": "Search round...",
   "selectRoundHint": "Open the grid to choose the round",
+  "roundLoading": "Round",
   "selectRoundItem": "Select {{round}}",
   "roundMenu": "Round menu",
   "matchesCount": "{{count}} matches",
@@ -53,7 +54,29 @@
   "status": {
     "finished": "Final",
     "ft": "FT",
-    "live": "LIVE"
+    "live": "LIVE",
+    "postponed": "Postponed",
+    "postponedDate": "Date to be confirmed",
+    "dateUnverified": "Date unverified",
+    "unavailable": "Status unavailable",
+    "unknown": "Unrecognized status"
+  },
+  "recovery": {
+    "title": "Rescheduled matches",
+    "countOne": "1 match",
+    "countMany": "{{count}} matches",
+    "partialShort": "Partial data",
+    "toggleHint": "Expand or collapse rescheduled matches",
+    "postponed": "Postponed",
+    "temporal": "Match rescheduled from this round",
+      "fromRound": "Rescheduled from {{round}}",
+    "roundOutOfSequence": "Round played out of sequence",
+    "partial": "Partial coverage",
+    "temporalPartial": "Partial coverage",
+    "identityMismatch": "Incomplete verification",
+    "crossRoundIncomplete": "Partial coverage",
+    "crossRoundPending": "Checking",
+    "unavailable": "Data unavailable"
   },
   "winner": {
     "title": "Winner"

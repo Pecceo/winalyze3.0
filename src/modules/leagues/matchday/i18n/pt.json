@@ -10,6 +10,7 @@
   "selectRoundCup": "Selecionar eliminatória",
   "searchRoundPlaceholder": "Buscar rodada...",
   "selectRoundHint": "Abra a grade para escolher a rodada",
+  "roundLoading": "Rodada",
   "matchesCount": "{{count}} partidas",
   "sheet": {
     "title": "Escolha a rodada",
@@ -53,7 +54,29 @@
   "status": {
     "finished": "Final",
     "ft": "FT",
-    "live": "LIVE"
+    "live": "LIVE",
+    "postponed": "Adiado",
+    "postponedDate": "Data por confirmar",
+    "dateUnverified": "Data não verificada",
+    "unavailable": "Estado indisponível",
+    "unknown": "Estado não reconhecido"
+  },
+  "recovery": {
+    "title": "Jogos adiados",
+    "countOne": "1 jogo",
+    "countMany": "{{count}} jogos",
+    "partialShort": "Dados parciais",
+    "toggleHint": "Expandir ou recolher jogos adiados",
+    "postponed": "Adiado",
+    "temporal": "Jogo recuperado desta jornada",
+    "fromRound": "Jogo recuperado da {{round}}",
+    "roundOutOfSequence": "Jornada disputada fora de sequência",
+    "partial": "Cobertura parcial",
+    "temporalPartial": "Cobertura parcial",
+    "identityMismatch": "Verificação incompleta",
+    "crossRoundIncomplete": "Cobertura parcial",
+    "crossRoundPending": "Verificação em curso",
+    "unavailable": "Dados indisponíveis"
   },
   "winner": {
     "title": "Vencedora"

@@ -10,6 +10,7 @@
   "selectRoundCup": "Seleziona turno",
   "searchRoundPlaceholder": "Cerca giornata...",
   "selectRoundHint": "Apri la griglia per scegliere la giornata",
+  "roundLoading": "Turno",
   "selectRoundItem": "Seleziona {{round}}",
   "roundMenu": "Menu delle giornate",
   "matchesCount": "{{count}} partite",
@@ -53,7 +54,29 @@
   "status": {
     "finished": "Finale",
     "ft": "FT",
-    "live": "LIVE"
+    "live": "LIVE",
+    "postponed": "Rinviata",
+    "postponedDate": "Data da confermare",
+    "dateUnverified": "Data non verificata",
+    "unavailable": "Stato non disponibile",
+    "unknown": "Stato non riconosciuto"
+  },
+  "recovery": {
+    "title": "Recuperi",
+    "countOne": "1 partita",
+    "countMany": "{{count}} partite",
+    "partialShort": "Dati parziali",
+    "toggleHint": "Espandi o comprimi i recuperi",
+    "postponed": "Rinviata",
+    "temporal": "Recupero di giornata",
+      "fromRound": "Recupero della {{round}}",
+    "roundOutOfSequence": "Giornata fuori sequenza",
+    "partial": "Copertura parziale",
+    "temporalPartial": "Copertura parziale",
+    "identityMismatch": "Verifica incompleta",
+    "crossRoundIncomplete": "Copertura parziale",
+    "crossRoundPending": "Verifica in corso",
+    "unavailable": "Dati non disponibili"
   },
   "winner": {
     "title": "Vincitrice"

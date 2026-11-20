@@ -11,16 +11,17 @@ import { useEffect } from 'react';
 import { logger } from '@/src/core/logger/logger';
 
 // Import componenti/moduli interni
-import { fetchMatchWinnerOdds, type MatchWinnerOddsMap } from '../services/fetchMatchWinnerOdds';
 import {
   getFixturesByLeagueAndRound,
+  getFixturesByIds,
   getLeagueMatchday,
+  getLeagueScheduleIndex,
   getRoundsByLeague,
   getNextFixtureRoundForLeague,
   type MatchdayRoundMode,
 } from '../services/queries';
 import { matchdayQueryKeys as QK } from '../services/queryKeys';
-import type { Fixture, MatchdayReadModel, Round } from '../services/schemas';
+import type { Fixture, Round, ScheduleIndex } from '../services/schemas';
 
 // Nota: le query keys sono state estratte in services/queryKeys.ts per coerenza con il blueprint.
 const SCOPE = 'leagues.matchday';
@@ -68,27 +69,46 @@ export function useLeagueMatchdayReadModel(
     refetchOnReconnect: true,
     refetchOnWindowFocus: false,
     refetchInterval: enabled ? 5 * 60 * 1000 : false,
-    // Cambio giornata: mantieni il contenuto precedente (rounds + fixtures) mentre carica
-    // il nuovo round, così la tab non si svuota e la toolbar resta reattiva (no full-screen loader).
-    placeholderData: (prev: MatchdayReadModel | undefined) => prev,
   });
 }
 
-// Quote 1X2 mediane per le partite del turno: non bloccante, le pill appaiono quando pronte.
-export function useMatchdayOdds(
-  fixtureIds: Array<string | number>,
-  opt: { enabled?: boolean } = {},
+export function useLeagueScheduleIndex(
+  leagueId?: string,
+  seasonId?: string | number | null,
+  enabled = true,
 ) {
-  const ids = Array.from(new Set(fixtureIds.map((x) => String(x)))).sort();
-  const hash = ids.join(',');
+  const seasonKey = seasonId === undefined || seasonId === null ? null : String(seasonId);
+  return useQuery<ScheduleIndex, Error>({
+    queryKey: leagueId && seasonKey
+      ? QK.scheduleIndex(leagueId, seasonKey)
+      : ['leagues', 'matchday', 'schedule-index', 'unavailable'],
+    queryFn: ({ signal }: { signal?: AbortSignal }) =>
+      getLeagueScheduleIndex(leagueId!, seasonKey!, signal ? { signal } : undefined),
+    enabled: Boolean(leagueId && seasonKey) && enabled,
+    staleTime: 15 * 60 * 1000,
+    gcTime: 60 * 60 * 1000,
+    refetchOnReconnect: true,
+    refetchOnWindowFocus: false,
+  });
+}
 
-  return useQuery<MatchWinnerOddsMap, Error>({
-    queryKey: QK.odds(hash),
-    queryFn: ({ signal }: { signal?: AbortSignal }) => fetchMatchWinnerOdds(fixtureIds, signal),
-    enabled: ids.length > 0 && (opt.enabled ?? true),
-    staleTime: 10 * 60 * 1000,
-    gcTime: 15 * 60 * 1000,
-    retry: 1,
+export function useLeagueRecoveryFixtures(
+  leagueId: string | undefined,
+  seasonId: string | number | null | undefined,
+  fixtureIds: string[],
+  enabled = true,
+) {
+  const normalizedIds = [...new Set(fixtureIds.map(String))].sort();
+  const seasonKey = seasonId === undefined || seasonId === null ? null : String(seasonId);
+  return useQuery<Fixture[], Error>({
+    queryKey: leagueId && seasonKey
+      ? QK.recoveryFixtures(leagueId, seasonKey, normalizedIds)
+      : ['leagues', 'matchday', 'recovery-fixtures', 'unavailable'],
+    queryFn: ({ signal }: { signal?: AbortSignal }) =>
+      getFixturesByIds(leagueId!, seasonKey!, normalizedIds, signal ? { signal } : undefined),
+    enabled: Boolean(leagueId && seasonKey && enabled && normalizedIds.length > 0),
+    staleTime: FIXTURES_STALE_MS,
+    gcTime: FIXTURES_STALE_MS,
     refetchOnReconnect: true,
     refetchOnWindowFocus: false,
   });
@@ -163,8 +183,6 @@ export function useFixtures(leagueId?: string, round?: string, opt: FixturesOpt 
     refetchOnReconnect: true,
     refetchOnWindowFocus: false,
     refetchInterval,
-    // Cambio round: mantieni le fixture precedenti finché carica il nuovo round (no svuotamento).
-    placeholderData: (prev: Fixture[] | undefined) => prev,
     // L'ordinamento per data è già applicato via Supabase (.order('date', { ascending: true }))
   });
 

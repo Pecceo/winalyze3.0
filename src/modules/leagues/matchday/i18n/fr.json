@@ -10,6 +10,7 @@
   "selectRoundCup": "Sélectionner tour",
   "searchRoundPlaceholder": "Rechercher une journée...",
   "selectRoundHint": "Ouvrez la grille pour choisir la journée",
+  "roundLoading": "Tour",
   "matchesCount": "{{count}} matchs",
   "sheet": {
     "title": "Choisissez la journée",
@@ -53,7 +54,29 @@
   "status": {
     "finished": "Terminé",
     "ft": "FT",
-    "live": "LIVE"
+    "live": "LIVE",
+    "postponed": "Reporté",
+    "postponedDate": "Date à confirmer",
+    "dateUnverified": "Date non vérifiée",
+    "unavailable": "Statut indisponible",
+    "unknown": "Statut non reconnu"
+  },
+  "recovery": {
+    "title": "Matchs reportés",
+    "countOne": "1 match",
+    "countMany": "{{count}} matchs",
+    "partialShort": "Données partielles",
+    "toggleHint": "Afficher ou masquer les matchs reportés",
+    "postponed": "Reporté",
+    "temporal": "Match reporté de cette journée",
+    "fromRound": "Match reporté de {{round}}",
+    "roundOutOfSequence": "Journée disputée dans le désordre",
+    "partial": "Couverture partielle",
+    "temporalPartial": "Couverture partielle",
+    "identityMismatch": "Vérification incomplète",
+    "crossRoundIncomplete": "Couverture partielle",
+    "crossRoundPending": "Vérification en cours",
+    "unavailable": "Données indisponibles"
   },
   "winner": {
     "title": "Vainqueur"

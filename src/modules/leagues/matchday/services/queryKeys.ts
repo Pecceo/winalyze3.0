@@ -3,7 +3,7 @@
 // Responsabilità: Esporre chiavi stabili e coerenti per rounds, fixtures e round di default.
 // Utilizzo: import { matchdayQueryKeys as QK } from '@/modules/leagues/matchday/services/queryKeys';
 
-const DEFAULT_ROUND_SELECTION_VERSION = 'round-window-v2';
+const DEFAULT_ROUND_SELECTION_VERSION = 'canonical-stage-round-v3';
 
 function seasonKey(seasonId?: string | number | null): string {
   return seasonId === null || seasonId === undefined || seasonId === '' ? 'all' : String(seasonId);
@@ -51,7 +51,10 @@ export const matchdayQueryKeys = {
       seasonKey(seasonId),
       mode,
     ] as const,
-  odds: (fixtureIdsHash: string) => ['leagues', 'matchday', 'odds', fixtureIdsHash] as const,
+  scheduleIndex: (leagueId: string, seasonId: string | number) =>
+    ['leagues', 'matchday', leagueId, 'schedule-index', seasonKey(seasonId)] as const,
+  recoveryFixtures: (leagueId: string, seasonId: string | number, fixtureIds: string[]) =>
+    ['leagues', 'matchday', leagueId, 'recovery-fixtures', seasonKey(seasonId), [...fixtureIds].sort()] as const,
 };
 
 export type MatchdayQueryKey = ReturnType<
